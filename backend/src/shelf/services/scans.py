@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -85,6 +85,9 @@ OVERVIEW_HINT = (
     "print is blurry. List every book you can see, also those whose title you cannot read "
     "(leave title empty, low confidence). Do not guess titles from colour alone."
 )
+
+
+type ToFace = Callable[[int, int], Sequence[Sequence[float]]]
 
 
 class ScanError(Exception):
@@ -172,14 +175,20 @@ class ScanService:
         compartment_id: uuid.UUID | None = None,
         unit_id: uuid.UUID | None = None,
         kind: CaptureKind = CaptureKind.CLOSEUP,
-        to_face: Sequence[Sequence[float]] | None = None,
+        to_face: Sequence[Sequence[float]] | ToFace | None = None,
         taken_at: datetime | None = None,
     ) -> uuid.UUID:
-        """Store one photo. Re-encoding also strips location data."""
+        """Store one photo. Re-encoding also strips location data.
+
+        ``to_face`` maps the photo to the bookcase; give a function when the mapping depends
+        on the size the photo is stored at.
+        """
         try:
             photo = load_image(data, max_side=STORED_MAX_SIDE)
         except ValueError as exc:
             raise ScanError("That file isn't a photo I can open") from exc
+        if callable(to_face):
+            to_face = to_face(photo.shape[1], photo.shape[0])
         quality = assess_quality(photo)
         key = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
         with self.sessions.begin() as db:
@@ -211,7 +220,8 @@ class ScanService:
 
     # ---------------------------------------------------------------- one photo
 
-    async def process_photo(self, capture_id: uuid.UUID) -> None:
+    async def process_photo(self, capture_id: uuid.UUID, *, last_try: bool = True) -> None:
+        """Read one photo. After an error the photo waits for another try, if there is one."""
         job = await asyncio.to_thread(self._begin, capture_id)
         if job is None:
             return
@@ -227,7 +237,7 @@ class ScanService:
             await asyncio.to_thread(self._store, job, result, decisions)
         except Exception as exc:
             logger.exception("photo %s failed", capture_id)
-            await asyncio.to_thread(self._failed, capture_id, exc)
+            await asyncio.to_thread(self._failed, capture_id, exc, last_try)
             raise
 
     def _begin(self, capture_id: uuid.UUID) -> PhotoJob | None:
@@ -248,10 +258,10 @@ class ScanService:
                 units=unit_views(db, scan.library_id, capture.unit_id),
             )
 
-    def _failed(self, capture_id: uuid.UUID, exc: Exception) -> None:
+    def _failed(self, capture_id: uuid.UUID, exc: Exception, last_try: bool) -> None:
         with self.sessions.begin() as db:
             capture = db.get_one(Capture, capture_id)
-            capture.status = CaptureStatus.FAILED
+            capture.status = CaptureStatus.FAILED if last_try else CaptureStatus.QUEUED
             capture.error = f"{type(exc).__name__}: {exc}"[:500]
 
     def _index(self, library_id: uuid.UUID) -> LibraryIndex:
@@ -438,6 +448,12 @@ class ScanService:
                     )
                 ).all()
             )
+
+    def ready_to_settle(self, scan_id: uuid.UUID) -> bool:
+        """The person is done taking photos and every photo has been read."""
+        with self.sessions() as db:
+            status = db.scalar(select(ScanSession.status).where(ScanSession.id == scan_id))
+        return status == ScanStatus.PROCESSING and self.pending_photos(scan_id) == 0
 
     def request_finish(self, scan_id: uuid.UUID) -> bool:
         """No more photos. Returns True when everything is read and ``settle`` can run."""

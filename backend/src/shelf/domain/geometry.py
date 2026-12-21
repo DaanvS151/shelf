@@ -288,7 +288,7 @@ def describe_position(item_id: str, groups: Sequence[Group], compartment: Compar
         pos = "far left"
     elif idx == count - 1:
         pos = "far right"
-    elif idx < count - 1 - idx:
+    elif idx <= count - 1 - idx:
         pos = f"{ordinal(idx + 1)} from the left"
     else:
         pos = f"{ordinal(count - idx)} from the right"

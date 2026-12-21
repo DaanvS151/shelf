@@ -1,0 +1,612 @@
+"""The whole library as one document, for the app to keep on the phone.
+
+A home library fits in a few hundred kilobytes, so the app downloads all of it once and then
+searches, browses and draws the 3D shelves without waiting for the network (or having one).
+It asks again with the revision it has; when nothing changed the answer is empty.
+
+Everything the app shows about "where" is worked out here, so the phone, the voice assistant
+and the MCP tools always say the same thing.
+"""
+
+from __future__ import annotations
+
+import re
+import uuid
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
+from datetime import UTC, datetime
+from typing import Any
+
+import numpy as np
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from shelf.db.models import (
+    AppUser,
+    Author,
+    BookSet,
+    Capture,
+    Compartment,
+    Copy,
+    CopyStatus,
+    Detection,
+    Edition,
+    EditionContent,
+    Library,
+    Loan,
+    Membership,
+    Placement,
+    ReviewItem,
+    ReviewStatus,
+    Room,
+    Series,
+    SeriesEntry,
+    Unit,
+    UserBookState,
+    WishlistItem,
+    Work,
+    WorkAuthor,
+)
+from shelf.domain.geometry import Compartment as Shape
+from shelf.domain.types import Box, ItemKind, Orientation
+from shelf.metadata.matching import title_similarity
+from shelf.pipeline.compartment import Seen, describe
+
+FORMAT = 1
+MIN_SERIES_VOLUMES = 2
+
+
+def revision_of(db: Session, library_id: uuid.UUID) -> int:
+    return db.scalar(select(Library.revision).where(Library.id == library_id)) or 0
+
+
+def build_snapshot(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> dict[str, Any]:
+    library = db.get_one(Library, library_id)
+    units = _units(db, library_id)
+    copies = _copies(db, library_id)
+    works = _works(db, library_id, copies)
+    rooms = db.scalars(select(Room).where(Room.library_id == library_id).order_by(Room.name))
+    owned = {c["work"] for c in copies} | {w for c in copies for w in c.get("contents", [])}
+    return {
+        "format": FORMAT,
+        "revision": library.revision,
+        "generated": datetime.now(UTC).isoformat(timespec="seconds"),
+        "library": {"id": str(library.id), "name": library.name},
+        "me": str(user_id),
+        "people": _people(db, library_id),
+        "rooms": [{"id": str(r.id), "name": r.name} for r in rooms],
+        "units": units,
+        "authors": _authors(db, works),
+        "works": works,
+        "series": _series(db, works, owned),
+        "copies": copies,
+        "items": _items(db, library_id),
+        "states": _states(db, library_id),
+        "wishlist": _wishlist(db, library_id),
+    }
+
+
+def clean(record: dict[str, Any]) -> dict[str, Any]:
+    """Leave out what is empty; the app treats missing and null alike."""
+    return {k: v for k, v in record.items() if v not in (None, [], {}, "")}
+
+
+# ------------------------------------------------------------------------------ people
+
+
+def _people(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    return [
+        {"id": str(u.id), "name": u.display_name, "role": m.role.value}
+        for u, m in db.execute(
+            select(AppUser, Membership)
+            .join(Membership, Membership.user_id == AppUser.id)
+            .where(Membership.library_id == library_id)
+            .order_by(AppUser.created_at)
+        )
+    ]
+
+
+def _states(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    return [
+        clean(
+            {
+                "user": str(s.user_id),
+                "work": str(s.work_id),
+                "status": s.read_status.value,
+                "rating": s.rating,
+                "notes": s.notes,
+            }
+        )
+        for s in db.scalars(
+            select(UserBookState)
+            .join(Membership, Membership.user_id == UserBookState.user_id)
+            .where(Membership.library_id == library_id)
+        )
+    ]
+
+
+def _wishlist(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    return [
+        clean(
+            {
+                "id": str(w.id),
+                "title": w.title,
+                "authors": w.authors,
+                "work": str(w.work_id) if w.work_id else None,
+                "series": str(w.series_id) if w.series_id else None,
+                "note": w.note,
+                "by": str(w.user_id) if w.user_id else None,
+                "added": w.created_at.date().isoformat(),
+            }
+        )
+        for w in db.scalars(
+            select(WishlistItem)
+            .where(WishlistItem.library_id == library_id)
+            .order_by(WishlistItem.created_at.desc())
+        )
+    ]
+
+
+# ------------------------------------------------------------------------------ places
+
+_SHELF_LABEL = re.compile(r"^[A-Z]+\d*-(\d+)(?:-(\d+))?([a-z])?$")
+_NTH = ("", "top", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth")
+
+
+def shelf_names(shapes: Sequence[Shape]) -> dict[str, str]:
+    """What people call each compartment: "second shelf, middle"."""
+    rows: dict[int, list[Shape]] = defaultdict(list)
+    for shape in shapes:
+        match = _SHELF_LABEL.match(shape.label)
+        rows[int(match[1]) if match else 0].append(shape)
+    names = {}
+    for row, members in rows.items():
+        members.sort(key=lambda s: (s.bounds.x0, s.bounds.y0))
+        last = len(rows) > 1 and row == max(rows)
+        nth = _NTH[row] if 0 < row < len(_NTH) else f"{row}th"
+        shelf = "bottom shelf" if last else f"{nth} shelf"
+        for n, shape in enumerate(members):
+            across = _across(n, len(members))
+            names[shape.id] = f"{shelf}, {across}" if across else shelf
+    return names
+
+
+def _across(n: int, count: int) -> str:
+    if count == 1:
+        return ""
+    if count == 2:
+        return ("left", "right")[n]
+    if n == 0:
+        return "far left"
+    if n == count - 1:
+        return "far right"
+    if count % 2 and n == count // 2:
+        return "middle"
+    if n < count / 2:
+        return f"{_ordinal(n + 1)} section"
+    return f"{_ordinal(count - n)} section from the right"
+
+
+def _ordinal(n: int) -> str:
+    return _NTH[n] if 1 < n < len(_NTH) else f"{n}th"
+
+
+def _units(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    out = []
+    for unit in db.scalars(select(Unit).where(Unit.library_id == library_id).order_by(Unit.label)):
+        overview = db.get(Capture, unit.overview_capture_id) if unit.overview_capture_id else None
+        shapes = [_shape(c) for c in unit.compartments]
+        names = shelf_names(shapes)
+        out.append(
+            clean(
+                {
+                    "id": str(unit.id),
+                    "room": str(unit.room_id),
+                    "label": unit.label,
+                    "name": unit.name,
+                    "kind": unit.kind.value,
+                    "width": unit.width_mm,
+                    "height": unit.height_mm,
+                    "depth": unit.depth_mm,
+                    "outline": unit.outline,
+                    "appearance": unit.appearance,
+                    "photo": {
+                        "image": overview.image,
+                        "width": overview.width,
+                        "height": overview.height,
+                        # face millimetres -> photo pixels, to point at a book in the photo
+                        "fromFace": _inverse(overview.homography),
+                    }
+                    if overview and overview.homography
+                    else None,
+                    "compartments": [
+                        clean(
+                            {
+                                "id": str(c.id),
+                                "label": c.label,
+                                "name": names[str(c.id)],
+                                "polygon": c.polygon,
+                                "depth": c.depth_mm,
+                            }
+                        )
+                        for c in sorted(unit.compartments, key=lambda c: c.label)
+                    ],
+                }
+            )
+        )
+    return out
+
+
+def _shape(c: Compartment) -> Shape:
+    return Shape(id=str(c.id), label=c.label, polygon=[tuple(p) for p in c.polygon])
+
+
+def _inverse(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
+    inverse = np.linalg.inv(np.array(matrix, dtype=float))
+    inverse = inverse / inverse[2, 2]
+    return [[float(f"{v:.8g}") for v in row] for row in inverse]
+
+
+# ------------------------------------------------------------------------------- items
+
+
+def _items(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    """Everything standing on a shelf, in reading order, with its place in words."""
+    rows = db.execute(
+        select(Placement, Compartment, Unit, Room.name)
+        .join(Compartment, Compartment.id == Placement.compartment_id)
+        .join(Unit, Unit.id == Compartment.unit_id)
+        .join(Room, Room.id == Unit.room_id)
+        .where(Placement.library_id == library_id)
+        .order_by(Unit.label, Compartment.label, Placement.reading_order, Placement.id)
+    ).all()
+    questions = _questions(db, library_id)
+    photos = _photo_boxes(db, [p.detection_id for p, *_ in rows if p.detection_id])
+    by_shelf: dict[uuid.UUID, list[Any]] = defaultdict(list)
+    for row in rows:
+        by_shelf[row[1].id].append(row)
+    unit_shapes: dict[uuid.UUID, dict[str, str]] = {}
+    out = []
+    for members in by_shelf.values():
+        compartment, unit, room = members[0][1:]
+        if unit.id not in unit_shapes:
+            unit_shapes[unit.id] = shelf_names([_shape(c) for c in unit.compartments])
+        shape = _shape(compartment).model_copy(update={"label": "§"})
+        seen = [_seen(p) for p, *_ in members]
+        spots = describe(seen, shape)
+        shelf = unit_shapes[unit.id][str(compartment.id)]
+        for placement, *_ in members:
+            spot = spots.get(str(placement.id), "").replace(" in §", "").strip()
+            out.append(
+                clean(
+                    {
+                        "id": str(placement.id),
+                        "copy": str(placement.copy_id) if placement.copy_id else None,
+                        "kind": "prop" if placement.kind == ItemKind.NON_BOOK else "book",
+                        "label": placement.label,
+                        "shelf": str(compartment.id),
+                        "box": _round_box(placement.box),
+                        "lean": round(placement.lean_deg, 1) or None,
+                        "flat": placement.orientation == Orientation.FLAT or None,
+                        "order": placement.reading_order,
+                        "image": placement.image,
+                        "colour": placement.colour,
+                        "far": placement.provisional or None,
+                        "question": questions.get(placement.detection_id),
+                        "photo": photos.get(placement.detection_id),
+                        "where": {
+                            "room": room,
+                            "unit": unit.name,
+                            "shelf": shelf,
+                            "spot": spot,
+                            "label": compartment.label,
+                        },
+                    }
+                )
+            )
+    return out
+
+
+def _seen(p: Placement) -> Seen:
+    return Seen(
+        id=str(p.id),
+        capture_id="",
+        kind=p.kind,
+        orientation=p.orientation,
+        box=Box.model_validate(p.box) if p.box else None,
+        index=p.reading_order,
+        compartment_id=str(p.compartment_id),
+    )
+
+
+def _round_box(box: dict[str, Any] | None) -> list[int] | None:
+    return [round(box[k]) for k in ("x0", "y0", "x1", "y1")] if box else None
+
+
+def _questions(db: Session, library_id: uuid.UUID) -> dict[uuid.UUID | None, dict[str, Any]]:
+    """Open review questions by detection."""
+    return {
+        r.detection_id: clean(
+            {
+                "id": str(r.id),
+                "candidate": _brief(r.question.get("candidate")),
+                "options": [_brief(c) for c in (r.question.get("shortlist") or [])[:4]],
+                "confidence": r.question.get("confidence"),
+                "why": r.question.get("rationale"),
+            }
+        )
+        for r in db.scalars(
+            select(ReviewItem).where(
+                ReviewItem.library_id == library_id, ReviewItem.status == ReviewStatus.OPEN
+            )
+        )
+    }
+
+
+def _brief(candidate: dict[str, Any] | None) -> dict[str, Any] | None:
+    """A suggestion as the app shows it. ``raw`` goes back unchanged when it is accepted."""
+    if not candidate:
+        return None
+    return clean(
+        {
+            "title": candidate.get("title"),
+            "authors": candidate.get("authors"),
+            "year": candidate.get("publish_year"),
+            "contents": candidate.get("contents"),
+            "raw": candidate,
+        }
+    )
+
+
+def _photo_boxes(
+    db: Session, detection_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID | None, dict[str, Any]]:
+    """Which photo an item was cut from, and where in it."""
+    return {
+        d.id: clean(
+            {
+                "image": image,
+                "width": width,
+                "height": height,
+                "quad": [[round(x), round(y)] for x, y in (d.box_image or {}).get("quad", [])],
+            }
+        )
+        for d, image, width, height in db.execute(
+            select(Detection, Capture.image, Capture.width, Capture.height)
+            .join(Capture, Capture.id == Detection.capture_id)
+            .where(Detection.id.in_(detection_ids))
+        )
+    }
+
+
+# ------------------------------------------------------------------------------- books
+
+
+def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    rows = db.execute(
+        select(Copy, Edition, BookSet)
+        .outerjoin(Edition, Edition.id == Copy.edition_id)
+        .outerjoin(BookSet, BookSet.id == Edition.set_id)
+        .where(Copy.library_id == library_id, Copy.status != CopyStatus.REMOVED)
+        .order_by(Copy.created_at, Copy.id)
+    ).all()
+    contents: dict[uuid.UUID, list[str]] = defaultdict(list)
+    for edition_id, work_id in db.execute(
+        select(EditionContent.edition_id, EditionContent.work_id).order_by(EditionContent.position)
+    ):
+        contents[edition_id].append(str(work_id))
+    loans = {
+        loan.copy_id: loan
+        for loan in db.scalars(
+            select(Loan)
+            .join(Copy, Copy.id == Loan.copy_id)
+            .where(Copy.library_id == library_id, Loan.returned_on.is_(None))
+        )
+    }
+    out = []
+    for copy, edition, book_set in rows:
+        loan = loans.get(copy.id)
+        out.append(
+            clean(
+                {
+                    "id": str(copy.id),
+                    "work": str(copy.work_id),
+                    "status": copy.status.value,
+                    "publisher": edition.publisher if edition else None,
+                    "isbn": edition.isbn13 if edition else None,
+                    "language": edition.language if edition else None,
+                    "set": book_set.name if book_set else None,
+                    "volume": edition.volume_label if edition else None,
+                    "contents": contents.get(edition.id, []) if edition else [],
+                    "spine": copy.spine_image,
+                    "text": copy.spine_text,
+                    "sure": round(copy.confidence, 2) if not copy.confirmed else None,
+                    "notes": copy.notes,
+                    "loan": clean(
+                        {
+                            "to": loan.borrower,
+                            "since": loan.lent_on.isoformat(),
+                            "due": loan.due_on.isoformat() if loan.due_on else None,
+                        }
+                    )
+                    if loan
+                    else None,
+                    "added": copy.created_at.date().isoformat(),
+                }
+            )
+        )
+    return out
+
+
+def _works(
+    db: Session, library_id: uuid.UUID, copies: Sequence[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    ids = {uuid.UUID(c["work"]) for c in copies}
+    ids |= {uuid.UUID(w) for c in copies for w in c.get("contents", [])}
+    ids |= set(
+        db.scalars(
+            select(WishlistItem.work_id).where(
+                WishlistItem.library_id == library_id, WishlistItem.work_id.is_not(None)
+            )
+        )
+    )
+    authors: dict[uuid.UUID, list[str]] = defaultdict(list)
+    for work_id, author_id in db.execute(
+        select(WorkAuthor.work_id, WorkAuthor.author_id)
+        .where(WorkAuthor.work_id.in_(ids))
+        .order_by(WorkAuthor.position)
+    ):
+        authors[work_id].append(str(author_id))
+    return [
+        clean(
+            {
+                "id": str(w.id),
+                "title": w.title,
+                "subtitle": w.subtitle,
+                "authors": authors.get(w.id, []),
+                "year": w.first_publish_year,
+                "about": plain_text(w.description),
+                "aboutBy": w.description_source,
+                "subjects": tidy_subjects(w.subjects),
+                "cover": w.cover_image,
+            }
+        )
+        for w in db.scalars(select(Work).where(Work.id.in_(ids)).order_by(Work.title))
+    ]
+
+
+def _authors(db: Session, works: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    ids = {uuid.UUID(a) for w in works for a in w.get("authors", [])}
+    return [
+        clean(
+            {
+                "id": str(a.id),
+                "name": a.name,
+                "bio": plain_text(a.bio),
+                "born": a.source_ids.get("born"),
+                "died": a.source_ids.get("died"),
+            }
+        )
+        for a in db.scalars(select(Author).where(Author.id.in_(ids)).order_by(Author.name))
+    ]
+
+
+def _series(db: Session, works: Sequence[dict[str, Any]], owned: set[str]) -> list[dict[str, Any]]:
+    """Series with every known volume, and which of them are in the house."""
+    titles = {w["id"]: w["title"] for w in works}
+    entries: dict[uuid.UUID, list[SeriesEntry]] = defaultdict(list)
+    for entry in db.scalars(
+        select(SeriesEntry).where(SeriesEntry.work_id.in_([uuid.UUID(w) for w in titles]))
+    ):
+        entries[entry.series_id].append(entry)
+    out = []
+    for series in db.scalars(select(Series).where(Series.id.in_(entries)).order_by(Series.name)):
+        volumes = series_volumes(series.members, entries[series.id], titles)
+        if len(volumes) < MIN_SERIES_VOLUMES or not any(v.get("work") in owned for v in volumes):
+            continue
+        out.append({"id": str(series.id), "name": series.name, "volumes": volumes})
+    return out
+
+
+def series_volumes(
+    members: Iterable[dict[str, Any]], entries: Sequence[SeriesEntry], titles: dict[str, str]
+) -> list[dict[str, Any]]:
+    """The list of volumes, with our own works filled in where they match."""
+    left = {str(e.work_id): e for e in entries}
+    volumes = []
+    for m in members:
+        number = m.get("number")
+        mine = next(
+            (
+                w
+                for w, e in left.items()
+                if (number is not None and e.position_sort == number)
+                or title_similarity(titles[w], m["title"]) >= 0.92
+            ),
+            None,
+        )
+        if mine:
+            left.pop(mine)
+        volumes.append(
+            clean(
+                {
+                    "title": titles[mine] if mine else m["title"],
+                    "position": m.get("position"),
+                    "number": number,
+                    "year": m.get("year"),
+                    "work": mine,
+                    # Companions, maps and short stories: listed, but not counted as missing.
+                    "extra": (number is None or number != int(number)) or None,
+                }
+            )
+        )
+    for work_id, entry in left.items():
+        volumes.append(
+            clean(
+                {
+                    "title": titles[work_id],
+                    "position": entry.position_text,
+                    "number": entry.position_sort,
+                    "work": work_id,
+                    "extra": entry.position_sort is None or None,
+                }
+            )
+        )
+    volumes.sort(key=lambda v: (v.get("number") is None, v.get("number") or 0, v.get("year") or 0))
+    return volumes
+
+
+# -------------------------------------------------------------------------------- text
+
+_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\[\d+\]")
+_FOOTNOTE = re.compile(r"^\s*\[\d+\]:.*$", re.MULTILINE)
+_SOURCE = re.compile(r"\n-{3,}.*|\(?\[?source\]?\(?:?.*$|\*{3,}.*", re.IGNORECASE | re.DOTALL)
+_HTML = re.compile(r"</?[a-zA-Z][^>]*>")
+_SUBJECT_NOISE = re.compile(
+    r"^(nyt:|series:|award:|collection[id:]|in library|accessible book|protected daisy|"
+    r"open library|large type|reading level|fiction in|new york times|internet archive|"
+    r"general|[a-z]+, general|translations into)|=|\d{4}-\d{2}",
+    re.IGNORECASE,
+)
+
+
+def plain_text(text: str | None) -> str | None:
+    """Open Library descriptions carry markdown, links and "source" lines; keep the prose."""
+    if not text:
+        return None
+    text = _FOOTNOTE.sub("", text)
+    text = _SOURCE.sub("", text)
+    text = _LINK.sub(lambda m: m[1] or m[2], text)
+    text = _HTML.sub("", text).replace("**", "").replace("__", "").replace("\r", "")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip(" \n*_-")
+    return text or None
+
+
+def tidy_subjects(subjects: Iterable[Any]) -> list[str]:
+    """A handful of readable topics out of Open Library's long, noisy list."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw in subjects:
+        subject = str(raw).split(" -- ")[0].strip(" .")
+        key = subject.lower()
+        if not 3 < len(subject) < 32 or _SUBJECT_NOISE.search(subject) or key in seen:
+            continue
+        if any(key in s or s in key for s in seen):
+            continue
+        seen.add(key)
+        out.append(subject[0].upper() + subject[1:])
+        if len(out) == 6:
+            break
+    return out
+
+
+def count_open_questions(db: Session, library_id: uuid.UUID) -> int:
+    return (
+        db.scalar(
+            select(func.count(ReviewItem.id)).where(
+                ReviewItem.library_id == library_id, ReviewItem.status == ReviewStatus.OPEN
+            )
+        )
+        or 0
+    )

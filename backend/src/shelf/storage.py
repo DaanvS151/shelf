@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import uuid
 from enum import StrEnum
 from pathlib import Path
 
@@ -33,7 +34,8 @@ class Storage:
         path = self.root / key
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            partial = path.with_suffix(path.suffix + ".part")
+            # Its own name: two photos can yield the same picture at the same moment.
+            partial = path.with_suffix(f".{uuid.uuid4().hex[:8]}.part")
             partial.write_bytes(data)
             partial.replace(path)
         return key

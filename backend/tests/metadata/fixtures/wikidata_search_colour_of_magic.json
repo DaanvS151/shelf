@@ -1,35 +1,119 @@
 {
   "head": {
-    "vars": ["item", "work", "workLabel", "author", "authorLabel", "authorName", "series", "seriesLabel", "ordinal", "pubDate", "rank"]
+    "vars": [
+      "item",
+      "work",
+      "workLabel",
+      "author",
+      "authorLabel",
+      "authorName",
+      "series",
+      "seriesLabel",
+      "ordinal",
+      "pubDate",
+      "rank"
+    ]
   },
   "results": {
     "bindings": [
       {
-        "item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1194193"},
-        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1194193"},
-        "workLabel": {"xml:lang": "en", "type": "literal", "value": "The Colour of Magic"},
-        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q46248"},
-        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Terry Pratchett"},
-        "series": {"type": "uri", "value": "http://www.wikidata.org/entity/Q48906"},
-        "seriesLabel": {"xml:lang": "en", "type": "literal", "value": "Discworld"},
-        "ordinal": {"type": "literal", "value": "1"},
-        "pubDate": {"datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "1983-11-24T00:00:00Z"},
-        "rank": {"datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "0"}
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1194193"
+        },
+        "work": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1194193"
+        },
+        "workLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "The Colour of Magic"
+        },
+        "author": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q46248"
+        },
+        "authorLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Terry Pratchett"
+        },
+        "series": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q48906"
+        },
+        "seriesLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Discworld"
+        },
+        "ordinal": {
+          "type": "literal",
+          "value": "1"
+        },
+        "pubDate": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1983-11-24T00:00:00Z"
+        },
+        "label": {
+          "type": "literal",
+          "xml:lang": "en",
+          "value": "The Colour of Magic"
+        }
       },
       {
-        "item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q3000003"},
-        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q3000003"},
-        "workLabel": {"xml:lang": "en", "type": "literal", "value": "The Color of Money"},
-        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q3000004"},
-        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Walter Tevis"},
-        "rank": {"datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "1"}
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q3000003"
+        },
+        "work": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q3000003"
+        },
+        "workLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "The Color of Money"
+        },
+        "author": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q3000004"
+        },
+        "authorLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Walter Tevis"
+        },
+        "label": {
+          "type": "literal",
+          "xml:lang": "en",
+          "value": "The Colour of Magic"
+        }
       },
       {
-        "item": {"type": "uri", "value": "http://www.wikidata.org/entity/Q3000005"},
-        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q3000005"},
-        "workLabel": {"type": "literal", "value": "Q3000005"},
-        "authorName": {"type": "literal", "value": "Anonymous"},
-        "rank": {"datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "2"}
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q3000005"
+        },
+        "work": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q3000005"
+        },
+        "workLabel": {
+          "type": "literal",
+          "value": "Q3000005"
+        },
+        "authorName": {
+          "type": "literal",
+          "value": "Anonymous"
+        },
+        "label": {
+          "type": "literal",
+          "xml:lang": "en",
+          "value": "The Colour of Magic"
+        }
       }
     ]
   }

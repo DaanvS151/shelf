@@ -1,0 +1,95 @@
+"""Puts the application together: one place that knows which parts exist and how they connect."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+import httpx
+import procrastinate
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from shelf.ai.models import ModelRouter, ModelsConfig
+from shelf.config import Settings, get_settings
+from shelf.db.session import make_engine, session_factory
+from shelf.jobs import Jobs
+from shelf.metadata import MetadataResolver, OpenLibrarySource, RetryPolicy, create_http_client
+from shelf.metadata.store import PostgresCache
+from shelf.services.enrich import Enricher
+from shelf.services.lens import LensService
+from shelf.services.reviews import ReviewService
+from shelf.services.scans import ScanService
+from shelf.storage import Storage
+
+
+@dataclass
+class Services:
+    settings: Settings
+    engine: Engine
+    sessions: sessionmaker[Session]
+    storage: Storage
+    http: httpx.AsyncClient
+    router: ModelRouter
+    resolver: MetadataResolver
+    scans: ScanService
+    reviews: ReviewService
+    enricher: Enricher
+    lens: LensService
+    jobs: Jobs
+
+
+@asynccontextmanager
+async def running_services(
+    settings: Settings | None = None,
+    *,
+    router: ModelRouter | None = None,
+    connector: procrastinate.BaseConnector | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> AsyncIterator[Services]:
+    """Everything the API, the worker and the command line need, opened and closed together."""
+    settings = settings or get_settings()
+    engine = make_engine(settings.database_url)
+    sessions = session_factory(engine)
+    storage = Storage(settings.storage_dir)
+    http = create_http_client(transport=transport)
+    router = router or ModelRouter(
+        ModelsConfig.load(Path(settings.models_config)), replay_dir=settings.model_cache_dir
+    )
+    cache = PostgresCache(sessions)
+    resolver = MetadataResolver(
+        [
+            OpenLibrarySource(
+                http,
+                cache=cache,
+                max_concurrency=6,
+                retry=RetryPolicy(attempts=5),
+                fetch_descriptions=False,
+            )
+        ],
+        source_timeout=45,
+        describe_top=0,
+    )
+    services = Services(
+        settings=settings,
+        engine=engine,
+        sessions=sessions,
+        storage=storage,
+        http=http,
+        router=router,
+        resolver=resolver,
+        scans=ScanService(sessions, storage, router, resolver),
+        reviews=ReviewService(sessions, router, resolver),
+        enricher=Enricher(sessions, storage, http, router=router, cache=cache),
+        lens=LensService(router, resolver, http, cache),
+        jobs=None,  # type: ignore[arg-type]  # needs the services themselves
+    )
+    services.jobs = Jobs(services, connector)
+    try:
+        async with services.jobs.app.open_async():
+            yield services
+    finally:
+        await http.aclose()
+        engine.dispose()

@@ -1,0 +1,451 @@
+"""Filling in what a spine can't tell: synopsis, author, cover, and the series around a book.
+
+Runs in the background after a scan. Open Library supplies synopses, subjects, authors and
+covers; Wikidata supplies series and reading order, with Open Library's own series lists as a
+second opinion. Whatever is missing stays missing, except the synopsis: when no open source
+has one, a model may write a short note, marked as such.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import httpx
+import numpy as np
+from sqlalchemy import func, or_, select
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.orm import Session, sessionmaker
+
+from shelf.ai.librarian_notes import describe_book
+from shelf.ai.models import ModelRouter, Role
+from shelf.db.models import (
+    Author,
+    Copy,
+    CopyStatus,
+    Edition,
+    EditionContent,
+    Origin,
+    Series,
+    SeriesEntry,
+    WishlistItem,
+    Work,
+    WorkAuthor,
+)
+from shelf.domain.types import BookCandidate, SeriesRef
+from shelf.imaging import load_image
+from shelf.metadata.base import AsyncCache, MetadataSourceError, RetryPolicy
+from shelf.metadata.matching import author_similarity, title_similarity
+from shelf.metadata.openlibrary import (
+    AuthorRecord,
+    OpenLibrarySource,
+    WorkRecord,
+    cover_url_for_id,
+)
+from shelf.metadata.text import fold
+from shelf.metadata.wikidata import WikidataSource, ordinal_number
+from shelf.services.catalog import bump
+from shelf.storage import FileKind, Storage
+
+logger = logging.getLogger(__name__)
+
+BATCH = 25
+PARALLEL = 6
+COVER_MAX_SIDE = 900
+SERIES_MAX_AGE = timedelta(days=60)
+# "Part of the series" also covers publishers' catalogues; those aren't something to complete.
+MAX_SERIES_VOLUMES = 80
+
+
+@dataclass
+class _Book:
+    work_id: uuid.UUID
+    title: str
+    authors: list[str]
+    author_ids: list[uuid.UUID]
+    year: int | None
+    ol_key: str | None
+    language: str | None
+    has_description: bool
+    has_cover: bool
+    cover_url: str | None
+
+
+@dataclass
+class _Found:
+    record: WorkRecord | None = None
+    authors: list[AuthorRecord] = field(default_factory=list)
+    series: list[SeriesRef] = field(default_factory=list)
+    wikidata_id: str | None = None
+    description: str | None = None
+    description_source: str | None = None
+    cover: str | None = None
+    failed: bool = False  # a source was unreachable; try again another time
+
+
+class Enricher:
+    def __init__(
+        self,
+        sessions: sessionmaker[Session],
+        storage: Storage,
+        client: httpx.AsyncClient,
+        *,
+        router: ModelRouter | None = None,
+        cache: AsyncCache | None = None,
+    ) -> None:
+        self.sessions, self.storage, self.client, self.router = sessions, storage, client, router
+        self.openlibrary = OpenLibrarySource(
+            client, cache=cache, max_concurrency=PARALLEL, retry=RetryPolicy(attempts=5)
+        )
+        self.wikidata = WikidataSource(client, cache=cache, retry=RetryPolicy(attempts=4))
+
+    async def run(self, library_id: uuid.UUID) -> int:
+        """Enrich every book that needs it. Returns how many were done."""
+        done = 0
+        tried: set[uuid.UUID] = set()
+        while books := await asyncio.to_thread(self._pending, library_id, tried):
+            tried |= {b.work_id for b in books}
+            found = await self._look_up(books)
+            await asyncio.to_thread(self._save, library_id, books, found)
+            done += len(books)
+        await self.refresh_series(library_id)
+        return done
+
+    # ------------------------------------------------------------------ what to do
+
+    def _pending(self, library_id: uuid.UUID, tried: set[uuid.UUID]) -> list[_Book]:
+        owned = select(Copy.work_id).where(
+            Copy.library_id == library_id, Copy.status != CopyStatus.REMOVED
+        )
+        inside = (
+            select(EditionContent.work_id)
+            .join(Copy, Copy.edition_id == EditionContent.edition_id)
+            .where(Copy.library_id == library_id, Copy.status != CopyStatus.REMOVED)
+        )
+        wanted = select(WishlistItem.work_id).where(WishlistItem.library_id == library_id)
+        with self.sessions() as db:
+            works = db.scalars(
+                select(Work)
+                .where(
+                    Work.enriched_at.is_(None),
+                    or_(Work.id.in_(owned), Work.id.in_(inside), Work.id.in_(wanted)),
+                    Work.id.not_in(tried),
+                )
+                .order_by(Work.created_at, Work.id)
+                .limit(BATCH)
+            ).all()
+            languages = dict(
+                db.execute(
+                    select(Edition.work_id, func.max(Edition.language))
+                    .where(Edition.work_id.in_([w.id for w in works]))
+                    .group_by(Edition.work_id)
+                ).all()
+            )
+            return [
+                _Book(
+                    work_id=w.id,
+                    title=w.title,
+                    authors=[a.author.name for a in w.authors],
+                    author_ids=[a.author_id for a in w.authors],
+                    year=w.first_publish_year,
+                    ol_key=w.source_ids.get("openlibrary"),
+                    language=languages.get(w.id) or w.original_language,
+                    has_description=bool(w.description),
+                    has_cover=bool(w.cover_image),
+                    cover_url=w.cover_url,
+                )
+                for w in works
+            ]
+
+    # ------------------------------------------------------------------- looking up
+
+    async def _look_up(self, books: Sequence[_Book]) -> dict[uuid.UUID, _Found]:
+        series = await self._wikidata(books)
+        slots = asyncio.Semaphore(PARALLEL)
+
+        async def one(book: _Book) -> _Found:
+            async with slots:
+                found = await self._open_library(book)
+                ref = series.get(book.work_id)
+                if ref is not None:
+                    found.wikidata_id = ref.source_id
+                    found.series = [*ref.series, *found.series]
+                if not book.has_cover:
+                    ids = found.record.cover_ids if found.record else []
+                    found.cover = await self._cover(book.cover_url, ids)
+                if not book.has_description and not found.description and not found.failed:
+                    found.description = await self._note(book)
+                    found.description_source = "model" if found.description else None
+                return found
+
+        results = await asyncio.gather(*(one(b) for b in books))
+        return {b.work_id: r for b, r in zip(books, results, strict=True)}
+
+    async def _wikidata(self, books: Sequence[_Book]) -> dict[uuid.UUID, BookCandidate]:
+        """The Wikidata work for each book, when title and author both fit."""
+        languages = sorted({b.language for b in books if b.language and b.language != "en"})[:3]
+        try:
+            by_title = await self.wikidata.by_titles([b.title for b in books], languages=languages)
+        except MetadataSourceError as exc:
+            logger.warning("no series this time: %s", exc)
+            return {}
+        out = {}
+        for book in books:
+            fitting = [
+                c
+                for c in by_title.get(book.title, [])
+                if any(author_similarity(a, b) >= 0.8 for a in book.authors for b in c.authors)
+            ]
+            # Several items can share a name (novel, film tie-in); prefer the one with a series.
+            fitting.sort(key=lambda c: (not c.series, not any(s.position for s in c.series)))
+            if fitting:
+                out[book.work_id] = fitting[0]
+        return out
+
+    async def _open_library(self, book: _Book) -> _Found:
+        found = _Found()
+        if not book.ol_key:
+            return found
+        try:
+            found.record = await self.openlibrary.work_record(book.ol_key)
+            if found.record:
+                found.description = found.record.description
+                found.description_source = "openlibrary" if found.description else None
+                found.series = list(found.record.series)
+                found.authors = [
+                    a
+                    for a in await asyncio.gather(
+                        *(self.openlibrary.author_record(k) for k in found.record.author_keys[:3])
+                    )
+                    if a is not None
+                ]
+        except MetadataSourceError as exc:
+            logger.warning("%s: %s", book.title, exc)
+            found.failed = True
+        return found
+
+    async def _cover(self, url: str | None, cover_ids: Sequence[int]) -> str | None:
+        """Our own copy of a cover, the largest that can be had."""
+        urls = [url.replace("-M.jpg", f"-{size}.jpg") for size in "LM"] if url else []
+        for cover_id in cover_ids[:3]:
+            urls += [cover_url_for_id(cover_id, size) for size in ("L", "M")]
+        for candidate in dict.fromkeys(urls):
+            try:
+                response = await self.client.get(candidate, timeout=20)
+            except httpx.HTTPError:
+                continue
+            if response.status_code != 200 or len(response.content) < 2000:
+                continue
+            image = await asyncio.to_thread(_as_cover, response.content)
+            if image is not None:
+                return await asyncio.to_thread(self.storage.put_image, FileKind.COVER, image)
+        return None
+
+    async def _note(self, book: _Book) -> str | None:
+        if self.router is None or not book.authors:
+            return None
+        try:
+            model = await self.router.model_for(Role.LIBRARIAN)
+            return await describe_book(book.title, book.authors, book.year, model)
+        except Exception as exc:  # a nicety; never worth failing a job over
+            logger.warning("no note for %s: %s", book.title, exc)
+            return None
+
+    # -------------------------------------------------------------------- storing it
+
+    def _save(
+        self, library_id: uuid.UUID, books: Sequence[_Book], found: dict[uuid.UUID, _Found]
+    ) -> None:
+        with self.sessions.begin() as db:
+            for book in books:
+                result = found[book.work_id]
+                work = db.get_one(Work, book.work_id)
+                if result.description and not work.description:
+                    work.description = result.description
+                    work.description_source = result.description_source
+                if result.record and result.record.subjects:
+                    work.subjects = result.record.subjects
+                if result.cover:
+                    work.cover_image = result.cover
+                if result.wikidata_id and "wikidata" not in work.source_ids:
+                    work.source_ids = {**work.source_ids, "wikidata": result.wikidata_id}
+                self._save_authors(db, work, result.authors)
+                for ref in result.series:
+                    attach_series(db, work, ref)
+                if not result.failed:
+                    work.enriched_at = datetime.now(UTC)
+            bump(db, library_id)
+
+    @staticmethod
+    def _save_authors(db: Session, work: Work, records: Sequence[AuthorRecord]) -> None:
+        for link in db.scalars(select(WorkAuthor).where(WorkAuthor.work_id == work.id)):
+            author = db.get_one(Author, link.author_id)
+            if "openlibrary" in author.source_ids:
+                continue
+            record = max(
+                records, key=lambda r: author_similarity(r.name, author.name), default=None
+            )
+            if record is None or author_similarity(record.name, author.name) < 0.8:
+                continue
+            author.bio = author.bio or record.bio
+            facts = {"openlibrary": record.key, "born": record.born, "died": record.died}
+            author.source_ids = {**author.source_ids, **{k: v for k, v in facts.items() if v}}
+
+    # ------------------------------------------------------------------------ series
+
+    async def refresh_series(self, library_id: uuid.UUID) -> int:
+        """Fetch the full list of volumes for series we own something of."""
+        stale = datetime.now(UTC) - SERIES_MAX_AGE
+        with self.sessions() as db:
+            wanted = db.execute(
+                select(Series.id, Series.source_ids)
+                .join(SeriesEntry, SeriesEntry.series_id == Series.id)
+                .where(or_(Series.members_fetched_at.is_(None), Series.members_fetched_at < stale))
+                .ext(distinct_on(Series.id))
+            ).all()
+        slots = asyncio.Semaphore(4)
+
+        async def one(series_id: uuid.UUID, ids: dict[str, Any]) -> None:
+            async with slots:
+                try:
+                    members = await self._members(ids)
+                except MetadataSourceError as exc:
+                    logger.warning("series %s: %s", series_id, exc)
+                    return
+            await asyncio.to_thread(self._save_members, library_id, series_id, members)
+
+        await asyncio.gather(*(one(*row) for row in wanted))
+        return len(wanted)
+
+    async def _members(self, ids: dict[str, Any]) -> list[dict[str, Any]]:
+        lists: list[tuple[str, list[BookCandidate]]] = []
+        if qid := ids.get("wikidata"):
+            lists.append(("wikidata", await self.wikidata.series_members(qid)))
+        if key := ids.get("openlibrary"):
+            lists.append(("openlibrary", await self.openlibrary.series_members(key)))
+        return merge_members(lists)
+
+    def _save_members(
+        self, library_id: uuid.UUID, series_id: uuid.UUID, members: list[dict[str, Any]]
+    ) -> None:
+        with self.sessions.begin() as db:
+            series = db.get_one(Series, series_id)
+            series.members, series.members_fetched_at = members, datetime.now(UTC)
+            # A position learned from the full list fills gaps in what single books said.
+            for entry in db.scalars(select(SeriesEntry).where(SeriesEntry.series_id == series_id)):
+                if entry.position_sort is None:
+                    work = db.get_one(Work, entry.work_id)
+                    match = next(
+                        (m for m in members if title_similarity(m["title"], work.title) >= 0.92),
+                        None,
+                    )
+                    if match and match.get("position"):
+                        entry.position_text = match["position"]
+                        entry.position_sort = ordinal_number(match["position"])
+            bump(db, library_id)
+
+
+def _as_cover(data: bytes) -> np.ndarray | None:
+    try:
+        image = load_image(data, max_side=COVER_MAX_SIDE)
+    except ValueError:
+        return None
+    height, width = image.shape[:2]
+    blank = float(image.std()) < 6
+    return None if height < 120 or width < 60 or blank else image
+
+
+_SERIES_WORDS = {"series", "sequence", "saga", "trilogy", "cycle", "the", "books", "novels"}
+
+
+def series_name_key(name: str) -> str:
+    return " ".join(w for w in fold(name).split() if w not in _SERIES_WORDS)
+
+
+def attach_series(db: Session, work: Work, ref: SeriesRef) -> Series:
+    """Link a work to a series, recognising the same series under another source's name."""
+    series = None
+    if ref.source and ref.source_id:
+        series = db.scalar(
+            select(Series).where(Series.source_ids[ref.source].astext == ref.source_id).limit(1)
+        )
+    if series is None:
+        # Another source may call it by a slightly different name; the same book links them.
+        mine = db.scalars(
+            select(Series)
+            .join(SeriesEntry, SeriesEntry.series_id == Series.id)
+            .where(SeriesEntry.work_id == work.id)
+        ).all()
+        everywhere = db.scalars(
+            select(Series).where(func.lower(Series.name).contains(series_name_key(ref.name)[:40]))
+        ).all()
+        for known in [*mine, *everywhere]:
+            if series_name_key(known.name) == series_name_key(ref.name):
+                series = known
+                break
+        if series is not None and ref.source and ref.source_id:
+            series.source_ids = {ref.source: ref.source_id, **series.source_ids}
+            series.members_fetched_at = None
+    if series is None:
+        series = Series(
+            name=ref.name[:300],
+            origin=Origin(ref.source) if ref.source in set(Origin) else Origin.MODEL,
+            source_ids={ref.source: ref.source_id} if ref.source and ref.source_id else {},
+        )
+        db.add(series)
+        db.flush()
+    entry = db.get(SeriesEntry, (series.id, work.id))
+    if entry is None:
+        entry = SeriesEntry(series_id=series.id, work_id=work.id)
+        db.add(entry)
+    if ref.position and not entry.position_text:
+        entry.position_text = ref.position[:40]
+        entry.position_sort = ordinal_number(ref.position)
+    db.flush()
+    return series
+
+
+def merge_members(lists: Sequence[tuple[str, list[BookCandidate]]]) -> list[dict[str, Any]]:
+    """One list of volumes from several sources: same number or same title is the same book."""
+    merged: list[dict[str, Any]] = []
+    for source, members in lists:
+        for m in members:
+            position = next((s.position for s in m.series if s.position), None)
+            number = ordinal_number(position)
+            same = next(
+                (
+                    k
+                    for k in merged
+                    if (number is not None and k["number"] == number)
+                    or title_similarity(k["title"], m.title) >= 0.92
+                ),
+                None,
+            )
+            if same is not None:
+                same["ids"].setdefault(source, m.work_id)
+                if same["number"] is None and number is not None:
+                    same["position"], same["number"] = position, number
+                same["year"] = same["year"] or m.publish_year
+                same["cover"] = same["cover"] or m.cover_url
+                continue
+            merged.append(
+                {
+                    "title": m.title,
+                    "position": position,
+                    "number": number,
+                    "year": m.publish_year,
+                    "authors": m.authors[:3],
+                    "cover": m.cover_url,
+                    "ids": {source: m.work_id},
+                }
+            )
+    merged.sort(
+        key=lambda k: (k["number"] is None, k["number"] or 0, k["year"] or 9999, k["title"])
+    )
+    numbered = [m for m in merged if m["number"] is not None]
+    return merged if len(numbered) <= MAX_SERIES_VOLUMES else []

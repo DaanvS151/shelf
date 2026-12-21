@@ -93,5 +93,51 @@ def score(
         )
 
 
+# --------------------------------------------------------------------- running a library
+
+
+@app.command()
+def seed(
+    house: Annotated[Path, typer.Argument(help="House file: rooms, bookcases, compartments")],
+    name: Annotated[str, typer.Option(help="Name of the library")] = "Home",
+    people: Annotated[str, typer.Option(help="Comma-separated names; the first is the owner")] = (
+        "Owner"
+    ),
+    closeups: Annotated[Path | None, typer.Option(help="Folder with close-up photos")] = None,
+    details: Annotated[bool, typer.Option(help="Also fetch synopses, covers and series")] = True,
+) -> None:
+    """Create a library from a house file and read its photos."""
+    from shelf.seeding import seed_library
+
+    asyncio.run(
+        seed_library(
+            house,
+            name=name,
+            people=[p.strip() for p in people.split(",") if p.strip()],
+            closeups=closeups,
+            details=details,
+            say=typer.echo,
+        )
+    )
+
+
+@app.command()
+def enrich() -> None:
+    """Fetch missing synopses, covers and series for every library."""
+    from sqlalchemy import select
+
+    from shelf.db.models import Library
+    from shelf.wiring import running_services
+
+    async def run() -> None:
+        async with running_services() as services:
+            with services.sessions() as db:
+                libraries = list(db.scalars(select(Library.id)))
+            for library_id in libraries:
+                typer.echo(f"{await services.enricher.run(library_id)} books looked up")
+
+    asyncio.run(run())
+
+
 if __name__ == "__main__":
     app()

@@ -16,20 +16,20 @@ Mapping: work key -> ``work_id`` (``"/works/OL...W"``), edition key -> ``edition
 (``"/books/OL...M"``). Search results use the work key as ``source_id``; ISBN lookups use
 the edition key. Languages (MARC codes like ``eng``) are normalised to ISO 639-1.
 
-NOT VERIFIED AGAINST THE LIVE API YET: network access to openlibrary.org was blocked
-while this was written. Response shapes follow the public documentation and are pinned by
-the fixtures in ``tests/metadata/fixtures``; run the ``live`` test to check them.
+Checked against the live service in December 2026 (search, ISBN, works, authors, series).
+Covers redirect to archive.org, so a network that only allows openlibrary.org gets few.
 """
 
 from __future__ import annotations
 
 import asyncio
 import re
+from dataclasses import dataclass
 from typing import Any, Literal
 
 import httpx
 
-from shelf.domain.types import BookCandidate
+from shelf.domain.types import BookCandidate, SeriesRef
 from shelf.metadata.base import (
     AsyncCache,
     BookQuery,
@@ -62,6 +62,7 @@ type CoverSize = Literal["S", "M", "L"]
 _WORK_KEY = re.compile(r"^/works/OL\d+W$")
 _EDITION_KEY = re.compile(r"^/books/OL\d+M$")
 _AUTHOR_KEY = re.compile(r"^/authors/OL\d+A$")
+_SERIES_KEY = re.compile(r"^/series/OL\d+L$")
 _LANGUAGE_KEY = re.compile(r"^/languages/[a-z]{2,3}$")
 
 
@@ -220,6 +221,26 @@ def candidate_from_edition(
     )
 
 
+@dataclass(frozen=True)
+class AuthorRecord:
+    key: str
+    name: str
+    bio: str | None = None
+    born: str | None = None
+    died: str | None = None
+
+
+@dataclass(frozen=True)
+class WorkRecord:
+    """Everything a work page adds to a search result."""
+
+    description: str | None
+    subjects: list[str]
+    cover_ids: list[int]
+    author_keys: list[str]
+    series: list[SeriesRef]
+
+
 class OpenLibrarySource:
     """:class:`~shelf.metadata.base.MetadataSource` backed by Open Library."""
 
@@ -298,6 +319,75 @@ class OpenLibrarySource:
         if candidate.work_id and _WORK_KEY.match(candidate.work_id):
             return await self.work_description(candidate.work_id)
         return None
+
+    async def work_record(self, work_id: str) -> WorkRecord | None:
+        """The full record of a work: synopsis, subjects, covers, authors and series."""
+        work = await self._get_record(work_id) if _WORK_KEY.match(work_id) else None
+        if work is None:
+            return None
+        refs = [r for r in work.get("series") or [] if isinstance(r, dict)]
+        series = []
+        for ref in refs[:3]:
+            key = next(iter(_ref_keys([ref], _SERIES_KEY, nested="series")), None)
+            record = await self._get_record(key) if key else None
+            name = record.get("name") if record else None
+            if isinstance(name, str) and name.strip():
+                position = ref.get("position")
+                series.append(
+                    SeriesRef(
+                        name=name.strip(),
+                        position=str(position) if position else None,
+                        source=self.name,
+                        source_id=key,
+                    )
+                )
+        covers = work.get("covers")
+        return WorkRecord(
+            description=description_text(work.get("description")),
+            subjects=unique(_str_list(work.get("subjects")))[:40],
+            cover_ids=[c for c in covers if isinstance(c, int) and c > 0]
+            if isinstance(covers, list)
+            else [],
+            author_keys=_ref_keys(work.get("authors"), _AUTHOR_KEY, nested="author"),
+            series=series,
+        )
+
+    async def author_record(self, key: str) -> AuthorRecord | None:
+        record = await self._get_record(key) if _AUTHOR_KEY.match(key) else None
+        name = (record or {}).get("name") or (record or {}).get("personal_name")
+        if record is None or not isinstance(name, str) or not name.strip():
+            return None
+        born, died = record.get("birth_date"), record.get("death_date")
+        return AuthorRecord(
+            key=key,
+            name=name.strip(),
+            bio=description_text(record.get("bio")),
+            born=born if isinstance(born, str) else None,
+            died=died if isinstance(died, str) else None,
+        )
+
+    async def series_members(self, series_key: str) -> list[BookCandidate]:
+        """Every work Open Library lists in a series, with its position."""
+        if not _SERIES_KEY.match(series_key):
+            return []
+        short = series_key.removeprefix("/series/")
+        fields = "key,title,author_name,first_publish_year,series_key,series_position,edition_count"
+        docs = await self._search_docs(
+            {"q": f"series_key:{short}", "fields": fields, "limit": "200"}
+        )
+        members = []
+        for doc in docs:
+            candidate = candidate_from_search_doc(doc, covers_url=self._covers)
+            keys, positions = _str_list(doc.get("series_key")), doc.get("series_position") or []
+            if candidate is None or short not in keys:
+                continue
+            at = keys.index(short)
+            position = str(positions[at]) if at < len(positions) and positions[at] else None
+            candidate.series = [
+                SeriesRef(name="", position=position, source=self.name, source_id=series_key)
+            ]
+            members.append(candidate)
+        return members
 
     async def _search_docs(self, params: dict[str, str]) -> list[dict[str, Any]]:
         payload = await self._http.get_json(f"{self._base}/search.json", params=params)

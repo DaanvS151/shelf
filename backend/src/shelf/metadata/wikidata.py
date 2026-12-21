@@ -14,14 +14,12 @@ the standard SPARQL 1.1 JSON results format (``results.bindings``; labels via th
 
 Wikidata stores ISBNs hyphenated (``978-0-14-032872-1``) and the right hyphenation needs
 range tables, so ISBN lookups send every possible hyphenation in a ``VALUES`` block (see
-:func:`shelf.metadata.isbn.hyphenation_variants`). Title lookups use the MWAPI full-text
-search service inside SPARQL (``wikibase:api "Search"``, restricted with
-``haswbstatement:P50``); authors are then checked on our side with the fuzzy matcher.
+:func:`shelf.metadata.isbn.hyphenation_variants`).
 
-NOT VERIFIED AGAINST THE LIVE SERVICE YET: network access to wikidata.org was blocked
-while this was written. The result format is the documented standard; the MWAPI service
-parameters (``wikibase:limit "once"``, ``mwapi:srlimit``, ``wikibase:apiOrdinal``) are
-the least certain part. Run the ``live`` tests to check.
+Title lookups match labels exactly, many titles per query. That answers in well under a
+second, where full-text search inside SPARQL (MWAPI) regularly timed out when tried in
+December 2026. Exact is enough here because titles have been through Open Library first;
+authors are then checked on our side with the fuzzy matcher.
 """
 
 from __future__ import annotations
@@ -44,10 +42,15 @@ ENTITY_PREFIX = "http://www.wikidata.org/entity/"
 DEFAULT_LABEL_LANGUAGES: tuple[str, ...] = ("en", "mul")
 SPARQL_JSON = "application/sparql-results+json"
 ROW_LIMIT = 500
+TITLES_PER_QUERY = 25
+_SMALL_WORDS = {
+    *("a", "an", "the", "of", "and", "or", "in", "on", "at", "to", "for", "from", "by", "with"),
+    *("as", "is", "se", "die", "van", "der", "den", "het", "een", "und", "das", "le", "la"),
+    *("les", "de", "du", "des", "et", "en"),
+}
 
 _QID = re.compile(r"^Q[1-9]\d*$")
 _LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]+)*$")
-_WORD = re.compile(r"\w+")
 _ROMAN = re.compile(r"^(x{0,3})(ix|iv|v?i{0,3})$")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 _WORD_NUMBERS = {
@@ -146,32 +149,39 @@ def isbn_query(isbn: str, languages: Sequence[str] = ()) -> str | None:
     )
 
 
-def search_terms(text: str) -> str:
-    """Reduce free text to plain words, so it cannot inject CirrusSearch syntax."""
-    return " ".join(_WORD.findall(text))
+def label_variants(title: str) -> list[str]:
+    """Ways a title may be capitalised as a Wikidata label."""
+    title = " ".join(title.split())
+    words = (title.lower() if title.isupper() else title).split(" ")
+    heading = " ".join(
+        w if i and w.lower() in _SMALL_WORDS else w[:1].upper() + w[1:] for i, w in enumerate(words)
+    )
+    small = " ".join(
+        w.lower() if i and w.lower() in _SMALL_WORDS else w for i, w in enumerate(words)
+    )
+    return unique([title, heading, small, title[:1].upper() + title[1:].lower()])
 
 
-def title_search_query(text: str, languages: Sequence[str] = (), limit: int = 20) -> str | None:
-    """SPARQL full-text searching works by title words, or ``None`` if no words remain."""
-    terms = search_terms(text)
-    if not terms:
+def titles_query(titles: Sequence[str], languages: Sequence[str] = ()) -> str | None:
+    """SPARQL finding works by exact title, for many titles at once."""
+    codes = label_languages(languages).split(",")
+    labels = [
+        f"{sparql_string(variant)}@{code}"
+        for title in unique([t for t in titles if t.strip()])
+        for variant in label_variants(title)
+        for code in codes
+    ]
+    if not labels:
         return None
-    srsearch = sparql_string(f"{terms} haswbstatement:P50")
     return (
-        f"SELECT {_SELECT_VARS} ?rank WHERE {{\n"
-        "  SERVICE wikibase:mwapi {\n"
-        '    bd:serviceParam wikibase:endpoint "www.wikidata.org" ;\n'
-        '                    wikibase:api "Search" ;\n'
-        '                    wikibase:limit "once" ;\n'
-        f"                    mwapi:srsearch {srsearch} ;\n"
-        f'                    mwapi:srlimit "{int(limit)}" .\n'
-        "    ?item wikibase:apiOutputItem mwapi:title .\n"
-        "    ?rank wikibase:apiOrdinal true .\n"
-        "  }\n"
+        f"SELECT ?label {_SELECT_VARS} WHERE {{\n"
+        f"  VALUES ?label {{ {' '.join(labels)} }}\n"
+        "  ?item rdfs:label ?label .\n"
+        "  FILTER EXISTS { ?item wdt:P50|wdt:P2093 ?anyAuthor . }\n"
         "  FILTER NOT EXISTS { ?member wdt:P179 ?item . }\n"
         f"{_WORK_DETAILS}\n"
         f"{_label_service(languages)}\n"
-        f"}}\nORDER BY ?rank\nLIMIT {ROW_LIMIT}"
+        f"}}\nLIMIT {ROW_LIMIT * 4}"
     )
 
 
@@ -346,7 +356,6 @@ class WikidataSource:
         *,
         cache: AsyncCache | None = None,
         endpoint: str = WIKIDATA_SPARQL_URL,
-        search_limit: int = 20,
         min_relevance: float = 0.65,
         max_concurrency: int = 2,
         retry: RetryPolicy | None = None,
@@ -355,19 +364,35 @@ class WikidataSource:
             client, self.name, max_concurrency=max_concurrency, retry=retry, cache=cache
         )
         self._endpoint = endpoint
-        self._search_limit = search_limit
         self._min_relevance = min_relevance
 
     async def search(self, query: BookQuery) -> list[BookCandidate]:
-        """Find works by title (or free text) words; keep those that plausibly match."""
-        text = query.title or query.free_text
-        if not text:
+        """Find works by exact title; keep those whose author plausibly matches too."""
+        if not query.title:
             return await self.by_isbn(query.isbn) if query.isbn else []
-        sparql = title_search_query(text, query.languages, self._search_limit)
-        if sparql is None:
-            return []
-        candidates = candidates_from_bindings(await self._select(sparql))
-        return [c for c in candidates if score_candidate(query, c) >= self._min_relevance]
+        found = (await self.by_titles([query.title], languages=query.languages)).get(
+            query.title, []
+        )
+        return [c for c in found if score_candidate(query, c) >= self._min_relevance]
+
+    async def by_titles(
+        self, titles: Sequence[str], *, languages: Sequence[str] = ()
+    ) -> dict[str, list[BookCandidate]]:
+        """Works for each title, in as few requests as possible. Authors are not checked."""
+        found: dict[str, list[BookCandidate]] = {}
+        wanted = unique([t for t in titles if t.strip()])
+        for start in range(0, len(wanted), TITLES_PER_QUERY):
+            batch = wanted[start : start + TITLES_PER_QUERY]
+            sparql = titles_query(batch, languages)
+            rows = await self._select(sparql) if sparql else []
+            by_label: dict[str, list[dict[str, Any]]] = {}
+            for row in rows:
+                by_label.setdefault(binding_value(row, "label") or "", []).append(row)
+            for title in batch:
+                mine = [r for v in label_variants(title) for r in by_label.get(v, [])]
+                if mine:
+                    found[title] = candidates_from_bindings(mine)
+        return found
 
     async def by_isbn(self, isbn: str) -> list[BookCandidate]:
         """Find the work (with series) for an ISBN via its edition item."""

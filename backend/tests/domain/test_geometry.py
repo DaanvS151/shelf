@@ -191,7 +191,7 @@ def test_books_on_top_of_a_row_form_an_upper_level():
     ]
     assert describe_position("s1", groups, comp) == "on top of the upper stack on the left in A-2-3"
     assert describe_position("r2", groups, comp) == (
-        "2nd from the right of the lower row on the left in A-2-3"
+        "2nd from the left of the lower row on the left in A-2-3"
     )
     assert describe_position("u1", groups, comp) == (
         "far left of the upper row on the right in A-2-3"

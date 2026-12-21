@@ -12,13 +12,13 @@ from shelf.metadata.wikidata import (
     candidates_from_bindings,
     isbn_query,
     label_languages,
+    label_variants,
     ordinal_number,
     qid_from_uri,
-    search_terms,
     series_members_query,
     series_sort_key,
     sparql_string,
-    title_search_query,
+    titles_query,
 )
 
 
@@ -52,14 +52,19 @@ def test_isbn_query_979_has_no_isbn10_branch() -> None:
     assert "P957" not in sparql
 
 
-def test_title_search_query_sanitises_text() -> None:
-    sparql = title_search_query('Colour of Magic" } ; DROP haswbstatement:P31', ["af"])
+def test_titles_query_asks_for_many_titles_and_quotes_them() -> None:
+    sparql = titles_query(['Say "hi" } DROP', "The Last Wish"], ["af"])
     assert sparql is not None
-    assert 'mwapi:srsearch "Colour of Magic DROP haswbstatement P31 haswbstatement:P50"' in sparql
-    assert 'wikibase:language "af,en,mul"' in sparql
+    assert '"Say \\"hi\\" } DROP"@en' in sparql
+    assert '"The Last Wish"@af' in sparql and '"The Last Wish"@mul' in sparql
     assert "FILTER NOT EXISTS { ?member wdt:P179 ?item . }" in sparql
-    assert title_search_query("!!! ???") is None
-    assert search_terms("Saša Stanišić: Vor dem Fest") == "Saša Stanišić Vor dem Fest"
+    assert titles_query([" "]) is None
+
+
+def test_label_variants_cover_the_usual_capitalisations() -> None:
+    assert "The Name of the Wind" in label_variants("The name of the wind")
+    assert "The Name of the Wind" in label_variants("The Name Of The Wind")
+    assert "Fiela se kind" in label_variants("Fiela se Kind")
 
 
 def test_series_members_query_validates_qid() -> None:
@@ -121,17 +126,18 @@ async def test_search_keeps_only_plausible_matches(router, client, load_fixture)
         BookQuery(title="THE COLOUR OF MAGIC", author="Pratchett", languages=["en"])
     )
 
-    # "The Color of Money" fails the author check; the unlabeled item is dropped.
+    # The other book of that name fails the author check; the unlabeled item is dropped.
     assert [c.title for c in results] == ["The Colour of Magic"]
     assert results[0].series[0].position == "1"
-    assert "mwapi:srsearch" in _sparql_sent(router.requests[0])
+    assert '"The Colour of Magic"@en' in _sparql_sent(router.requests[0])
 
 
-async def test_search_with_free_text_and_with_nothing(router, client, load_fixture) -> None:
+async def test_many_titles_take_one_request(router, client, load_fixture) -> None:
     router.json("POST", WIKIDATA_SPARQL_URL, load_fixture("wikidata_search_colour_of_magic"))
     source = WikidataSource(client)
-    results = await source.search(BookQuery(free_text="PRATCHETT The Colour of Magic CORGI"))
-    assert [c.title for c in results] == ["The Colour of Magic"]
+    found = await source.by_titles(["The colour of magic", "Mort", "Mort"])
+    assert "The Colour of Magic" in [c.title for c in found["The colour of magic"]]
+    assert "Mort" not in found and len(router.requests) == 1
     assert await source.search(BookQuery()) == []
 
 

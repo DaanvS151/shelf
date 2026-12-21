@@ -1,0 +1,333 @@
+"""Scanning shelves, answering the questions that come out of it, and adding places."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import uuid
+from typing import Annotated, Any
+
+import cv2
+import numpy as np
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from shelf.api.deps import DbDep, ServicesDep, VisitorDep
+from shelf.db.models import (
+    Capture,
+    CaptureKind,
+    CaptureStatus,
+    Compartment,
+    Placement,
+    ScanSession,
+    ScanStatus,
+    Unit,
+)
+from shelf.domain.types import BookCandidate
+from shelf.imaging.frontview import photo_to_face
+from shelf.services.house import NewUnit, add_unit, remove_unit
+from shelf.services.scans import ScanError
+
+router = APIRouter(prefix="/api", tags=["scanning"])
+
+MAX_PHOTO_BYTES = 40 * 1024 * 1024
+CORNERS = TypeAdapter(list[tuple[float, float]])
+
+
+async def photo_bytes(file: UploadFile) -> bytes:
+    data = await file.read(MAX_PHOTO_BYTES + 1)
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(413, "That photo is too large")
+    return data
+
+
+def _scan(db: Session, visitor: VisitorDep, scan_id: uuid.UUID) -> ScanSession:
+    scan = db.get(ScanSession, scan_id)
+    if scan is None or scan.library_id != visitor.library_id:
+        raise HTTPException(404, "That scan doesn't exist")
+    return scan
+
+
+def scan_card(db: Session, scan: ScanSession, *, full: bool = True) -> dict[str, Any]:
+    photos = db.scalars(
+        select(Capture).where(Capture.scan_session_id == scan.id).order_by(Capture.created_at)
+    ).all()
+    report = scan.change_report or {}
+    card: dict[str, Any] = {
+        "id": str(scan.id),
+        "status": scan.status.value,
+        "kind": scan.kind.value,
+        "started": scan.created_at.isoformat(),
+        "finished": scan.completed_at.isoformat() if scan.completed_at else None,
+        "photos": len(photos),
+        "counts": report.get("counts", {}),
+        "shelves": report.get("compartments", []),
+        "overview": bool(photos) and all(p.kind == CaptureKind.OVERVIEW for p in photos),
+    }
+    if full:
+        card["captures"] = [_capture_card(p) for p in photos]
+        card["entries"] = report.get("entries", [])
+    return card
+
+
+def _capture_card(p: Capture) -> dict[str, Any]:
+    return {
+        "id": str(p.id),
+        "status": p.status.value,
+        "error": "This photo couldn't be read" if p.status == CaptureStatus.FAILED else None,
+        "image": p.image,
+        "width": p.width,
+        "height": p.height,
+        "unit": str(p.unit_id) if p.unit_id else None,
+        "shelf": str(p.compartment_id) if p.compartment_id else None,
+        "quality": p.quality,
+        "placed": (p.alignment or {}).get("method") not in (None, "none"),
+        "found": len((p.reading or {}).get("items", [])) or None,
+    }
+
+
+@router.get("/scans")
+def scans(visitor: VisitorDep, db: DbDep) -> list[dict[str, Any]]:
+    """Recent scans, newest first. Empty ones that were never used are left out."""
+    used = select(Capture.scan_session_id).where(Capture.scan_session_id.is_not(None))
+    rows = db.scalars(
+        select(ScanSession)
+        .where(ScanSession.library_id == visitor.library_id, ScanSession.id.in_(used))
+        .order_by(ScanSession.created_at.desc())
+        .limit(30)
+    )
+    return [scan_card(db, s, full=False) for s in rows]
+
+
+@router.post("/scans")
+def start(services: ServicesDep, visitor: VisitorDep, db: DbDep) -> dict[str, Any]:
+    """Start a scan, or carry on with this person's open one."""
+    open_scan = db.scalar(
+        select(ScanSession)
+        .where(
+            ScanSession.library_id == visitor.library_id,
+            ScanSession.user_id == visitor.user_id,
+            ScanSession.status == ScanStatus.OPEN,
+        )
+        .order_by(ScanSession.created_at.desc())
+        .limit(1)
+    )
+    if open_scan is not None:
+        return scan_card(db, open_scan)
+    scan_id = services.scans.start(visitor.library_id, visitor.user_id)
+    return scan_card(db, db.get_one(ScanSession, scan_id))
+
+
+@router.get("/scans/{scan_id}")
+def scan(scan_id: uuid.UUID, visitor: VisitorDep, db: DbDep) -> dict[str, Any]:
+    return scan_card(db, _scan(db, visitor, scan_id))
+
+
+@router.post("/scans/{scan_id}/photos")
+async def add_photo(
+    scan_id: uuid.UUID,
+    services: ServicesDep,
+    visitor: VisitorDep,
+    photo: Annotated[UploadFile, File()],
+    shelf: Annotated[uuid.UUID | None, Form()] = None,
+) -> dict[str, Any]:
+    """One close-up. Reading starts at once, while the person takes the next photo."""
+    data = await photo_bytes(photo)
+
+    def store() -> uuid.UUID:
+        with services.sessions() as db:
+            _scan(db, visitor, scan_id)
+            if shelf is not None:
+                _own_shelf(db, visitor, shelf)
+        return services.scans.add_photo(scan_id, data, compartment_id=shelf)
+
+    capture_id = await asyncio.to_thread(store)
+    await services.jobs.photo_added(capture_id)
+    with services.sessions() as db:
+        return _capture_card(db.get_one(Capture, capture_id))
+
+
+@router.delete("/scans/{scan_id}/photos/{capture_id}")
+def drop_photo(
+    scan_id: uuid.UUID, capture_id: uuid.UUID, visitor: VisitorDep, db: DbDep
+) -> dict[str, bool]:
+    """Leave out a photo that turned out blurry."""
+    scan = _scan(db, visitor, scan_id)
+    capture = db.get(Capture, capture_id)
+    if capture is None or capture.scan_session_id != scan.id:
+        raise HTTPException(404, "That photo isn't part of this scan")
+    if scan.status != ScanStatus.OPEN:
+        raise HTTPException(409, "This scan is already finished")
+    capture.scan_session_id = None
+    return {"ok": True}
+
+
+@router.post("/scans/{scan_id}/finish")
+async def finish(scan_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep) -> dict[str, Any]:
+    with services.sessions() as db:
+        _scan(db, visitor, scan_id)
+    await services.jobs.finish_scan(scan_id)
+    with services.sessions() as db:
+        return scan_card(db, db.get_one(ScanSession, scan_id))
+
+
+@router.post("/scans/{scan_id}/undo")
+def undo(
+    scan_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep, db: DbDep
+) -> dict[str, bool]:
+    _scan(db, visitor, scan_id)
+    services.scans.undo(scan_id, visitor.user_id)
+    return {"ok": True}
+
+
+# --------------------------------------------------------------------------- questions
+
+
+class Answer(BaseModel):
+    book: BookCandidate | None = None  # default: what was proposed
+
+
+class NotABook(BaseModel):
+    label: str | None = Field(default=None, max_length=200)
+
+
+class Hint(BaseModel):
+    text: str = Field(min_length=2, max_length=500)
+
+
+def _own_item(db: Session, visitor: VisitorDep, item_id: uuid.UUID) -> None:
+    placement = db.get(Placement, item_id)
+    if placement is None or placement.library_id != visitor.library_id:
+        raise ScanError("That item is no longer there; a newer scan replaced it")
+
+
+@router.post("/items/{item_id}/accept")
+async def accept(
+    item_id: uuid.UUID, body: Answer, services: ServicesDep, visitor: VisitorDep
+) -> dict[str, Any]:
+    """This item is that book."""
+
+    def save() -> uuid.UUID:
+        with services.sessions() as db:
+            _own_item(db, visitor, item_id)
+        return services.reviews.accept(item_id, visitor.user_id, body.book)
+
+    copy_id = await asyncio.to_thread(save)
+    await services.jobs.enrich(visitor.library_id)
+    return {"copy": str(copy_id)}
+
+
+@router.post("/items/{item_id}/not-a-book")
+def not_a_book(
+    item_id: uuid.UUID, body: NotABook, services: ServicesDep, visitor: VisitorDep, db: DbDep
+) -> dict[str, bool]:
+    _own_item(db, visitor, item_id)
+    services.reviews.not_a_book(item_id, visitor.user_id, body.label)
+    return {"ok": True}
+
+
+@router.post("/items/{item_id}/skip")
+def skip(
+    item_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep, db: DbDep
+) -> dict[str, bool]:
+    _own_item(db, visitor, item_id)
+    services.reviews.skip(item_id, visitor.user_id)
+    return {"ok": True}
+
+
+@router.post("/items/{item_id}/hint")
+async def hint(
+    item_id: uuid.UUID, body: Hint, services: ServicesDep, visitor: VisitorDep
+) -> dict[str, Any]:
+    """The person knows something the checker didn't; ask it to look again."""
+    with services.sessions() as db:
+        _own_item(db, visitor, item_id)
+    answer = await services.reviews.hint(item_id, visitor.user_id, body.text)
+    if "copy" in answer:
+        await services.jobs.enrich(visitor.library_id)
+    return answer
+
+
+# ------------------------------------------------------------------------------ places
+
+
+def _own_shelf(db: Session, visitor: VisitorDep, compartment_id: uuid.UUID) -> Compartment:
+    compartment = db.get(Compartment, compartment_id)
+    if compartment is None or db.get_one(Unit, compartment.unit_id).library_id != (
+        visitor.library_id
+    ):
+        raise ScanError("That shelf doesn't exist")
+    return compartment
+
+
+@router.post("/units")
+async def new_unit(
+    services: ServicesDep,
+    visitor: VisitorDep,
+    place: Annotated[str, Form(description="NewUnit as JSON")],
+    corners: Annotated[str | None, Form(description="Four corners, 0..1, clockwise")] = None,
+    photo: Annotated[UploadFile | None, File()] = None,
+) -> dict[str, Any]:
+    """A new bookcase, shelf or box, with or without a photo of the whole thing."""
+    try:
+        new = NewUnit.model_validate_json(place)
+        points = CORNERS.validate_python(json.loads(corners)) if corners else None
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, "The description of this place isn't complete") from exc
+    if points is not None and len(points) != 4:
+        raise HTTPException(422, "Mark all four corners")
+    data = await photo_bytes(photo) if photo else None
+
+    def create() -> tuple[uuid.UUID, uuid.UUID | None, uuid.UUID | None]:
+        size = _photo_size(data) if data else None
+        pixels = [(x * size[0], y * size[1]) for x, y in points] if points and size else None
+        with services.sessions.begin() as db:
+            unit, _ = add_unit(db, visitor.library_id, new, corners=pixels, photo_size=size)
+            unit_id, width, height = unit.id, unit.width_mm, unit.height_mm
+        if not (data and pixels):
+            return unit_id, None, None
+        scan_id = services.scans.start(visitor.library_id, visitor.user_id)
+        capture_id = services.scans.add_photo(
+            scan_id,
+            data,
+            unit_id=unit_id,
+            kind=CaptureKind.OVERVIEW,
+            to_face=lambda w, h: photo_to_face(
+                [(x * w, y * h) for x, y in points or []], (0, 0, width, height)
+            ).tolist(),
+        )
+        return unit_id, scan_id, capture_id
+
+    unit_id, scan_id, capture_id = await asyncio.to_thread(create)
+    if scan_id and capture_id:
+        await services.jobs.photo_added(capture_id)
+        await services.jobs.finish_scan(scan_id)
+    return {"unit": str(unit_id), "scan": str(scan_id) if scan_id else None}
+
+
+def _photo_size(data: bytes) -> tuple[int, int]:
+    image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_REDUCED_COLOR_8)
+    if image is None:
+        raise ScanError("That file isn't a photo I can open")
+    full = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    return full.shape[1], full.shape[0]
+
+
+@router.delete("/units/{unit_id}")
+def delete_unit(unit_id: uuid.UUID, visitor: VisitorDep, db: DbDep) -> dict[str, bool]:
+    remove_unit(db, visitor.library_id, unit_id)
+    return {"ok": True}
+
+
+@router.get("/scans-running")
+def running(visitor: VisitorDep, db: DbDep) -> dict[str, int]:
+    """How many scans are still being worked on."""
+    count = db.scalar(
+        select(func.count(ScanSession.id)).where(
+            ScanSession.library_id == visitor.library_id,
+            ScanSession.status == ScanStatus.PROCESSING,
+        )
+    )
+    return {"running": count or 0}
