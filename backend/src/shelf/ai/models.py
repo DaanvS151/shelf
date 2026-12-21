@@ -1,0 +1,200 @@
+"""Model endpoints, roles and fallback.
+
+Configuration lives in a YAML file (see ``config/models.example.yaml``)::
+
+    endpoints:
+      local-qwen:
+        kind: openai_compatible        # Strata, vLLM, llama.cpp, Ollama, Open WebUI...
+        base_url: http://strata:8080/v1
+        model: qwen4-35b-a3b
+        api_key_env: STRATA_API_KEY
+        local: true                    # health-checked; skipped instantly when down
+      muse-ember:
+        kind: openrouter
+        model: meta/muse-ember-1.1:free
+        api_key_env: OPENROUTER_API_KEY
+    roles:
+      spine_reader: {chain: [local-qwen, muse-ember], when_local_down: fallback}
+      verifier:     {chain: [local-qwen, muse-ember], when_local_down: fallback}
+
+Secrets are never in the file: each endpoint names the environment variable holding its key.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+import httpx
+import yaml
+from pydantic import BaseModel, Field
+from pydantic_ai.models import Model
+from pydantic_ai.models.fallback import FallbackModel
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openrouter import OpenRouterModel
+from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.providers.openrouter import OpenRouterProvider
+
+
+class EndpointKind(StrEnum):
+    OPENAI_COMPATIBLE = "openai_compatible"
+    OPENROUTER = "openrouter"
+
+
+class Role(StrEnum):
+    SPINE_READER = "spine_reader"
+    DETECTOR = "detector"
+    VERIFIER = "verifier"
+    LIBRARIAN = "librarian"
+
+
+class WhenLocalDown(StrEnum):
+    FALLBACK = "fallback"  # use the next endpoint in the chain right away
+    WAIT = "wait"  # raise LocalModelUnavailable so the job can be retried later
+
+
+class OutputMode(StrEnum):
+    TOOL = "tool"  # structured output via tool calling (default)
+    NATIVE = "native"  # provider JSON-schema mode
+    PROMPTED = "prompted"  # schema in the prompt, parsed from text (weakest servers)
+
+
+class Endpoint(BaseModel):
+    kind: EndpointKind
+    model: str
+    base_url: str | None = None
+    api_key_env: str | None = None
+    local: bool = False
+    settings: dict[str, Any] = Field(default_factory=dict)  # temperature, max_tokens, extra_body
+
+
+class RoleConfig(BaseModel):
+    chain: list[str] = Field(min_length=1)
+    when_local_down: WhenLocalDown = WhenLocalDown.FALLBACK
+    output_mode: OutputMode = OutputMode.TOOL
+
+
+class ModelsConfig(BaseModel):
+    endpoints: dict[str, Endpoint]
+    roles: dict[Role, RoleConfig]
+
+    @classmethod
+    def load(cls, path: str | Path) -> ModelsConfig:
+        data = yaml.safe_load(Path(path).read_text())
+        config = cls.model_validate(data)
+        config.check()
+        return config
+
+    def check(self) -> None:
+        for role, rc in self.roles.items():
+            missing = [name for name in rc.chain if name not in self.endpoints]
+            if missing:
+                raise ValueError(f"role {role} uses unknown endpoints: {missing}")
+
+
+class LocalModelUnavailable(RuntimeError):
+    """The role is configured to wait for its local model, and that model is down."""
+
+
+def build_endpoint_model(endpoint: Endpoint, env: dict[str, str] | None = None) -> Model:
+    """Create the Pydantic AI model object for one endpoint."""
+    env = dict(os.environ) if env is None else env
+    api_key = env.get(endpoint.api_key_env) if endpoint.api_key_env else None
+    settings = endpoint.settings or None
+    if endpoint.kind == EndpointKind.OPENAI_COMPATIBLE:
+        if not endpoint.base_url:
+            raise ValueError("openai_compatible endpoints need a base_url")
+        provider = OpenAIProvider(base_url=endpoint.base_url, api_key=api_key or "not-needed")
+        return OpenAIChatModel(endpoint.model, provider=provider, settings=settings)
+    if endpoint.kind == EndpointKind.OPENROUTER:
+        provider = OpenRouterProvider(
+            api_key=api_key,
+            base_url=endpoint.base_url,
+            app_title="Shelf home library",
+        )
+        return OpenRouterModel(endpoint.model, provider=provider, settings=settings)
+    raise ValueError(f"unsupported endpoint kind {endpoint.kind}")
+
+
+class HealthCache:
+    """Remembers whether local endpoints answered recently, so callers never wait on a dead one."""
+
+    def __init__(self, ttl_seconds: float = 30.0, timeout_seconds: float = 2.0) -> None:
+        self.ttl = ttl_seconds
+        self.timeout = timeout_seconds
+        self._seen: dict[str, tuple[float, bool]] = {}
+
+    async def is_up(self, name: str, endpoint: Endpoint, client: httpx.AsyncClient) -> bool:
+        cached = self._seen.get(name)
+        now = time.monotonic()
+        if cached and now - cached[0] < self.ttl:
+            return cached[1]
+        ok = await probe(endpoint, client, self.timeout)
+        self._seen[name] = (now, ok)
+        return ok
+
+
+async def probe(endpoint: Endpoint, client: httpx.AsyncClient, timeout: float = 2.0) -> bool:
+    """True if the endpoint's /models listing answers. Only meaningful for local endpoints."""
+    if not endpoint.base_url:
+        return True
+    url = endpoint.base_url.rstrip("/") + "/models"
+    try:
+        response = await client.get(url, timeout=timeout)
+    except httpx.HTTPError:
+        return False
+    return response.status_code < 500
+
+
+class ModelRouter:
+    """Builds the model for a role from healthy endpoints, in chain order."""
+
+    def __init__(
+        self,
+        config: ModelsConfig,
+        *,
+        env: dict[str, str] | None = None,
+        health: HealthCache | None = None,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self.config = config
+        self.env = env
+        self.health = health or HealthCache()
+        self._client = http_client
+
+    def role_config(self, role: Role) -> RoleConfig:
+        return self.config.roles[role]
+
+    async def model_for(self, role: Role) -> Model:
+        """The model to use for ``role`` right now.
+
+        Local endpoints that don't answer are skipped (or, for roles configured to wait,
+        ``LocalModelUnavailable`` is raised). Remaining endpoints are wrapped in a
+        FallbackModel so a failure mid-request still falls through to the next one.
+        """
+        rc = self.config.roles[role]
+        names: list[str] = []
+        client = self._client or httpx.AsyncClient()
+        try:
+            for name in rc.chain:
+                endpoint = self.config.endpoints[name]
+                if endpoint.local and not await self.health.is_up(name, endpoint, client):
+                    if rc.when_local_down == WhenLocalDown.WAIT:
+                        raise LocalModelUnavailable(f"{name} is not answering")
+                    continue
+                names.append(name)
+        finally:
+            if self._client is None:
+                await client.aclose()
+        if not names:
+            raise LocalModelUnavailable(f"no endpoint available for role {role}")
+        models = [build_endpoint_model(self.config.endpoints[n], self.env) for n in names]
+        return models[0] if len(models) == 1 else FallbackModel(*models)
+
+    def describe(self, role: Role) -> str:
+        """Human-readable chain, e.g. 'local-qwen (qwen4-35b-a3b) -> muse-ember (...)'."""
+        rc = self.config.roles[role]
+        return " -> ".join(f"{n} ({self.config.endpoints[n].model})" for n in rc.chain)

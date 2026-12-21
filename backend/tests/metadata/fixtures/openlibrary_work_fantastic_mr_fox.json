@@ -1,0 +1,17 @@
+{
+  "key": "/works/OL45804W",
+  "title": "Fantastic Mr Fox",
+  "authors": [
+    {"author": {"key": "/authors/OL34184A"}, "type": {"key": "/type/author_role"}}
+  ],
+  "description": {
+    "type": "/type/text",
+    "value": "Three farmers set out to catch the clever Mr. Fox, who keeps raiding their farms."
+  },
+  "covers": [6498519],
+  "subjects": ["Animals", "Foxes", "Children's fiction"],
+  "first_publish_date": "1970",
+  "type": {"key": "/type/work"},
+  "revision": 20,
+  "latest_revision": 20
+}

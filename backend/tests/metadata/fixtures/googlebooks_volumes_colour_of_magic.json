@@ -1,0 +1,57 @@
+{
+  "kind": "books#volumes",
+  "totalItems": 2,
+  "items": [
+    {
+      "kind": "books#volume",
+      "id": "gbVolume001",
+      "etag": "abc123",
+      "selfLink": "https://www.googleapis.com/books/v1/volumes/gbVolume001",
+      "volumeInfo": {
+        "title": "The Colour Of Magic",
+        "subtitle": "(Discworld Novel 1)",
+        "authors": ["Terry Pratchett"],
+        "publisher": "Corgi",
+        "publishedDate": "1985-01-10",
+        "description": "<p>On a world supported on the back of a giant turtle, the <b>Disc</b> spins.</p><p>Enter Rincewind &amp; Twoflower.</p>",
+        "industryIdentifiers": [
+          {"type": "ISBN_13", "identifier": "9780552124751"},
+          {"type": "ISBN_10", "identifier": "0552124753"}
+        ],
+        "readingModes": {"text": false, "image": false},
+        "pageCount": 288,
+        "printType": "BOOK",
+        "categories": ["Fiction"],
+        "maturityRating": "NOT_MATURE",
+        "imageLinks": {
+          "smallThumbnail": "http://books.google.com/books/content?id=gbVolume001&printsec=frontcover&img=1&zoom=5&source=gbs_api",
+          "thumbnail": "http://books.google.com/books/content?id=gbVolume001&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+        },
+        "language": "en",
+        "previewLink": "http://books.google.com/books?id=gbVolume001&dq=isbn:9780552124751&hl=&cd=1&source=gbs_api",
+        "infoLink": "http://books.google.com/books?id=gbVolume001&dq=isbn:9780552124751&hl=&source=gbs_api",
+        "canonicalVolumeLink": "https://books.google.com/books/about/The_Colour_Of_Magic.html?hl=&id=gbVolume001"
+      },
+      "saleInfo": {"country": "ZA", "saleability": "NOT_FOR_SALE", "isEbook": false},
+      "accessInfo": {"country": "ZA", "viewability": "NO_PAGES", "embeddable": false}
+    },
+    {
+      "kind": "books#volume",
+      "id": "gbVolume002",
+      "volumeInfo": {
+        "title": "The Colour of Magic",
+        "authors": ["Terry Pratchett"],
+        "publishedDate": "1983",
+        "industryIdentifiers": [
+          {"type": "OTHER", "identifier": "UOM:39015012345678"}
+        ],
+        "language": "de"
+      }
+    },
+    {
+      "kind": "books#volume",
+      "id": "gbVolume003",
+      "volumeInfo": {"authors": ["Nobody"]}
+    }
+  ]
+}

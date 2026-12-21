@@ -1,0 +1,178 @@
+"""Small text helpers shared by the metadata adapters and the matcher.
+
+Pure functions, no I/O: accent folding, language-code normalisation, year parsing and
+light HTML stripping for descriptions.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import unicodedata
+
+# Letters that Unicode decomposition does not reduce to ASCII on its own.
+_SPECIAL_FOLDS = str.maketrans(
+    {
+        "\u00df": "ss",  # sharp s
+        "\u00e6": "ae",
+        "\u00c6": "AE",
+        "\u0153": "oe",
+        "\u0152": "OE",
+        "\u00f8": "o",  # o with stroke
+        "\u00d8": "O",
+        "\u0111": "d",  # d with stroke
+        "\u0110": "D",
+        "\u0142": "l",  # l with stroke
+        "\u0141": "L",
+        "\u00fe": "th",  # thorn
+        "\u00de": "Th",
+        "\u00f0": "d",  # eth
+        "\u00d0": "D",
+        "\u0131": "i",  # dotless i
+    }
+)
+_NON_WORD = re.compile(r"[\W_]+")
+
+# MARC / ISO 639-2 (bibliographic and terminology) codes -> ISO 639-1.
+_LANGUAGE_ALIASES: dict[str, str] = {
+    "afr": "af",
+    "ara": "ar",
+    "baq": "eu",
+    "bul": "bg",
+    "cat": "ca",
+    "ces": "cs",
+    "chi": "zh",
+    "cym": "cy",
+    "cze": "cs",
+    "dan": "da",
+    "deu": "de",
+    "dut": "nl",
+    "ell": "el",
+    "eng": "en",
+    "epo": "eo",
+    "est": "et",
+    "eus": "eu",
+    "fas": "fa",
+    "fin": "fi",
+    "fra": "fr",
+    "fre": "fr",
+    "ger": "de",
+    "gle": "ga",
+    "glg": "gl",
+    "gre": "el",
+    "heb": "he",
+    "hin": "hi",
+    "hrv": "hr",
+    "hun": "hu",
+    "ice": "is",
+    "ind": "id",
+    "isl": "is",
+    "ita": "it",
+    "jpn": "ja",
+    "kor": "ko",
+    "lat": "la",
+    "lav": "lv",
+    "lit": "lt",
+    "may": "ms",
+    "msa": "ms",
+    "nld": "nl",
+    "nno": "nn",
+    "nob": "nb",
+    "nor": "no",
+    "per": "fa",
+    "pol": "pl",
+    "por": "pt",
+    "ron": "ro",
+    "rum": "ro",
+    "rus": "ru",
+    "slk": "sk",
+    "slo": "sk",
+    "slv": "sl",
+    "sot": "st",
+    "spa": "es",
+    "srp": "sr",
+    "swa": "sw",
+    "swe": "sv",
+    "tha": "th",
+    "tsn": "tn",
+    "tur": "tr",
+    "ukr": "uk",
+    "vie": "vi",
+    "wel": "cy",
+    "xho": "xh",
+    "zho": "zh",
+    "zul": "zu",
+}
+_LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}$")
+_YEAR = re.compile(r"(?<![\d-])(-?)(\d{4})(?!\d)")
+_BLOCK_TAGS = re.compile(r"<\s*(?:br|/p|/div|/li)\s*/?\s*>", re.IGNORECASE)
+_ANY_TAG = re.compile(r"<[^>]+>")
+_BLANK_RUNS = re.compile(r"\n{3,}")
+_SPACE_RUNS = re.compile(r"[ \t\u00a0]+")
+
+
+def strip_diacritics(text: str) -> str:
+    """Remove accents and fold special Latin letters: ``"Saša Stanišić"`` -> ``"Sasa Stanisic"``."""
+    decomposed = unicodedata.normalize("NFKD", text.translate(_SPECIAL_FOLDS))
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def fold(text: str) -> str:
+    """Normalise text for comparison.
+
+    Strips accents, case-folds, maps ``&`` to ``and`` and turns every run of punctuation or
+    whitespace into a single space. Letters of non-Latin scripts are kept.
+    """
+    folded = strip_diacritics(text).casefold().replace("&", " and ")
+    return _NON_WORD.sub(" ", folded).strip()
+
+
+def normalize_language(code: str | None) -> str | None:
+    """Map a language code to ISO 639-1 where we know it.
+
+    Accepts ISO 639-1 (``"en"``), MARC / ISO 639-2 (``"eng"``, ``"ger"``), Open Library
+    paths (``"/languages/eng"``) and BCP 47 tags (``"en-GB"``). Unknown but well-formed
+    codes are returned lower-cased; anything else gives ``None``.
+    """
+    if not code:
+        return None
+    value = code.strip().rsplit("/", 1)[-1].lower().replace("_", "-").split("-", 1)[0]
+    if not _LANGUAGE_CODE.match(value):
+        return None
+    return _LANGUAGE_ALIASES.get(value, value)
+
+
+def parse_year(value: str | int | None) -> int | None:
+    """Pull a four-digit year out of a date string.
+
+    Handles ``"1988"``, ``"October 1, 1988"``, ``"2005-05-01"`` and Wikidata's
+    ``"-0800-01-01T00:00:00Z"`` (800 BCE gives ``-800``).
+    """
+    if value is None:
+        return None
+    if isinstance(value, int):
+        return value
+    match = _YEAR.search(value)
+    if not match:
+        return None
+    year = int(match.group(2))
+    return -year if match.group(1) else year
+
+
+def strip_html(text: str) -> str:
+    """Turn a lightly formatted HTML description into plain text."""
+    with_breaks = _BLOCK_TAGS.sub("\n", text)
+    plain = html.unescape(_ANY_TAG.sub("", with_breaks))
+    lines = [_SPACE_RUNS.sub(" ", line).strip() for line in plain.splitlines()]
+    return _BLANK_RUNS.sub("\n\n", "\n".join(lines)).strip()
+
+
+def unique(values: list[str]) -> list[str]:
+    """Drop duplicates and empty strings, keeping first-seen order."""
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        if value and value not in seen:
+            seen.add(value)
+            result.append(value)
+    return result

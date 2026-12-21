@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+app/dist/
+app/dev-dist/
+
+# Local data and secrets
+.env
+infra/.env
+backend/config/models.yaml
+/backend/data/
+/data/
+/reports/
+
+# Copied from datasets/ at build time
+/app/public/samples/
+
+# Captures live in their own repo
+captures/

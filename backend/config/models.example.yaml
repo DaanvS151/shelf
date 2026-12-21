@@ -1,0 +1,46 @@
+# Copy to models.yaml and adjust. Secrets are never stored here: each endpoint names the
+# environment variable that holds its key.
+
+endpoints:
+  # Local Qwen4-35B-A3B served by Strata (OpenAI-compatible) on the home network / Tailscale.
+  local-qwen:
+    kind: openai_compatible
+    base_url: http://strata-host:8080/v1   # replace with the Tailscale name or IP
+    model: qwen4-35b-a3b                    # the model id Strata reports at /v1/models
+    api_key_env: STRATA_API_KEY
+    local: true
+    settings:
+      temperature: 0.1
+      max_tokens: 8192
+
+  # Cloud fallback through OpenRouter. The free route is rate-limited.
+  muse-ember:
+    kind: openrouter
+    model: meta/muse-ember-1.1:free
+    api_key_env: OPENROUTER_API_KEY
+    settings:
+      temperature: 0.1
+      max_tokens: 8192
+
+  # Strong model for development and for re-checking hard cases. Verify the exact slug on
+  # openrouter.ai/models before use.
+  claude:
+    kind: openrouter
+    model: anthropic/claude-opus-5.5
+    api_key_env: OPENROUTER_API_KEY
+    settings:
+      max_tokens: 16000
+
+roles:
+  spine_reader:
+    chain: [local-qwen, muse-ember]
+    when_local_down: fallback
+  detector:
+    chain: [local-qwen, muse-ember]
+    when_local_down: fallback
+  verifier:
+    chain: [local-qwen, muse-ember]
+    when_local_down: fallback
+  librarian:
+    chain: [local-qwen, muse-ember]
+    when_local_down: fallback

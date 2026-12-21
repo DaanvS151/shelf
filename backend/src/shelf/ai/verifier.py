@@ -1,0 +1,245 @@
+"""Verifier agent: checks one detection, searches book data, and commits an identification.
+
+One run handles one detection, so a run that waits for a person never blocks the rest of
+the shelf, and each run stays small enough for a local model.
+
+Human-in-the-loop uses Pydantic AI deferred tools: ``commit_identification`` and
+``mark_not_a_book`` raise ``ApprovalRequired`` when the agent's confidence is below the
+auto-accept threshold. The run then ends with ``DeferredToolRequests``; the app stores the
+messages, shows the review card, and resumes the run with the person's answer. A denial
+carries the person's hint back to the model, which searches again.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from pydantic import BaseModel, Field
+from pydantic_ai import (
+    Agent,
+    ApprovalRequired,
+    DeferredToolRequests,
+    DeferredToolResults,
+    ModelMessage,
+    RunContext,
+    ToolDenied,
+)
+from pydantic_ai.models import Model
+
+from shelf.ai.prompts import VERIFIER_INSTRUCTIONS, VERIFIER_VERSION
+from shelf.ai.schemas import OutcomeStatus, SpineReading, VerificationOutcome
+from shelf.domain.types import BookCandidate, TextDirection
+
+DEFAULT_AUTO_ACCEPT = 0.85
+
+
+class BookLookup(Protocol):
+    """Searches external book data (implemented by the metadata resolver)."""
+
+    async def search(
+        self, *, title: str | None, author: str | None, isbn: str | None
+    ) -> list[BookCandidate]: ...
+
+
+class CatalogLookup(Protocol):
+    """Searches the user's own catalogue."""
+
+    async def search(self, query: str) -> list[BookCandidate]: ...
+
+
+class Neighbour(BaseModel):
+    detection_id: str
+    position: str  # "left", "right", "above", "below"
+    reading: SpineReading
+
+
+class DetectionContext(BaseModel):
+    detection_id: str
+    compartment_label: str
+    reading: SpineReading
+    neighbours: list[Neighbour] = Field(default_factory=list)
+    previous_identity: BookCandidate | None = None  # what was here on the last scan
+
+
+class Commit(BaseModel):
+    detection_id: str
+    status: OutcomeStatus
+    candidate: BookCandidate | None
+    confidence: float
+    rationale: str
+    approved_by_person: bool
+
+
+@dataclass
+class VerifierDeps:
+    detection: DetectionContext
+    books: BookLookup
+    catalog: CatalogLookup | None = None
+    reread: Callable[[str, TextDirection | None], Awaitable[SpineReading]] | None = None
+    auto_accept: float = DEFAULT_AUTO_ACCEPT
+    commits: list[Commit] = field(default_factory=list)
+
+
+def _describe_detection(ctx: DetectionContext) -> str:
+    lines = [
+        f"Detection {ctx.detection_id} in compartment {ctx.compartment_label}.",
+        f"Reading: {ctx.reading.model_dump_json(exclude_none=True)}",
+    ]
+    for n in ctx.neighbours:
+        lines.append(f"Neighbour {n.position}: {n.reading.model_dump_json(exclude_none=True)}")
+    if ctx.previous_identity:
+        prev = ctx.previous_identity
+        lines.append(f"Last scan had here: {prev.title} by {', '.join(prev.authors)}")
+    return "\n".join(lines)
+
+
+def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolRequests]:
+    agent: Agent[VerifierDeps, VerificationOutcome | DeferredToolRequests] = Agent(
+        deps_type=VerifierDeps,
+        output_type=[VerificationOutcome, DeferredToolRequests],
+        instructions=VERIFIER_INSTRUCTIONS,
+        retries=2,
+        name="verifier",
+    )
+
+    @agent.tool
+    async def search_book_data(
+        ctx: RunContext[VerifierDeps],
+        title: str | None = None,
+        author: str | None = None,
+        isbn: str | None = None,
+    ) -> list[BookCandidate]:
+        """Search Open Library / Wikidata / Google Books. Give at least one argument."""
+        if not (title or author or isbn):
+            return []
+        results = await ctx.deps.books.search(title=title, author=author, isbn=isbn)
+        return results[:5]
+
+    @agent.tool
+    async def search_my_library(ctx: RunContext[VerifierDeps], query: str) -> list[BookCandidate]:
+        """Search the user's own catalogue (useful for sets, duplicates and local-only books)."""
+        if ctx.deps.catalog is None:
+            return []
+        return (await ctx.deps.catalog.search(query))[:5]
+
+    @agent.tool
+    async def reread_spine(
+        ctx: RunContext[VerifierDeps], direction: TextDirection | None = None
+    ) -> SpineReading | str:
+        """Read the spine again from a higher-resolution crop, optionally forcing a direction."""
+        if ctx.deps.reread is None:
+            return "Re-reading is not available for this detection."
+        return await ctx.deps.reread(ctx.deps.detection.detection_id, direction)
+
+    @agent.tool
+    async def commit_identification(
+        ctx: RunContext[VerifierDeps],
+        candidate: BookCandidate,
+        confidence: float,
+        rationale: str,
+    ) -> str:
+        """Save the identification. Below the auto-accept confidence a person must approve."""
+        if confidence < ctx.deps.auto_accept and not ctx.tool_call_approved:
+            raise ApprovalRequired(
+                metadata={
+                    "detection_id": ctx.deps.detection.detection_id,
+                    "kind": "identification",
+                    "confidence": confidence,
+                }
+            )
+        ctx.deps.commits.append(
+            Commit(
+                detection_id=ctx.deps.detection.detection_id,
+                status=OutcomeStatus.CONFIRMED,
+                candidate=candidate,
+                confidence=confidence,
+                rationale=rationale,
+                approved_by_person=ctx.tool_call_approved,
+            )
+        )
+        return "Saved."
+
+    @agent.tool
+    async def mark_not_a_book(
+        ctx: RunContext[VerifierDeps], what: str, confidence: float, rationale: str
+    ) -> str:
+        """Record that the item is not a book (decor, notebook, game...)."""
+        if confidence < ctx.deps.auto_accept and not ctx.tool_call_approved:
+            raise ApprovalRequired(
+                metadata={
+                    "detection_id": ctx.deps.detection.detection_id,
+                    "kind": "not_a_book",
+                    "what": what,
+                    "confidence": confidence,
+                }
+            )
+        ctx.deps.commits.append(
+            Commit(
+                detection_id=ctx.deps.detection.detection_id,
+                status=OutcomeStatus.NOT_A_BOOK,
+                candidate=None,
+                confidence=confidence,
+                rationale=f"{what}: {rationale}",
+                approved_by_person=ctx.tool_call_approved,
+            )
+        )
+        return "Saved."
+
+    return agent
+
+
+class VerifyResult(BaseModel):
+    """Either a finished outcome, or a pause waiting for a person."""
+
+    model_config = {"arbitrary_types_allowed": True}
+
+    outcome: VerificationOutcome | None = None
+    pending: DeferredToolRequests | None = None
+    messages: list[Any] = Field(default_factory=list)  # ModelMessage list, for resuming
+    commits: list[Commit] = Field(default_factory=list)
+    prompt_version: str = VERIFIER_VERSION
+
+    @property
+    def needs_person(self) -> bool:
+        return self.pending is not None
+
+
+async def verify_detection(
+    deps: VerifierDeps,
+    model: Model,
+    *,
+    agent: Agent[VerifierDeps, VerificationOutcome | DeferredToolRequests] | None = None,
+    message_history: Sequence[ModelMessage] | None = None,
+    answers: DeferredToolResults | None = None,
+) -> VerifyResult:
+    """Run (or resume) verification for one detection."""
+    agent = agent or make_verifier()
+    prompt = None if message_history else _describe_detection(deps.detection)
+    result = await agent.run(
+        prompt,
+        model=model,
+        deps=deps,
+        message_history=message_history,
+        deferred_tool_results=answers,
+    )
+    output = result.output
+    if isinstance(output, DeferredToolRequests):
+        return VerifyResult(pending=output, messages=result.all_messages(), commits=deps.commits)
+    return VerifyResult(outcome=output, messages=result.all_messages(), commits=deps.commits)
+
+
+def approve(pending: DeferredToolRequests) -> DeferredToolResults:
+    """Approve every pending call."""
+    return DeferredToolResults(approvals={call.tool_call_id: True for call in pending.approvals})
+
+
+def deny(pending: DeferredToolRequests, hint: str) -> DeferredToolResults:
+    """Refuse every pending call, passing the person's hint back to the model."""
+    return DeferredToolResults(
+        approvals={
+            call.tool_call_id: ToolDenied(f"The user says this is wrong. Their hint: {hint}")
+            for call in pending.approvals
+        }
+    )

@@ -1,0 +1,10 @@
+{
+  "key": "/works/OL453936W",
+  "title": "The Colour of Magic",
+  "authors": [
+    {"author": {"key": "/authors/OL25712A"}, "type": {"key": "/type/author_role"}}
+  ],
+  "description": "On a world supported on the back of a giant turtle, a hapless wizard guides the first tourist.",
+  "first_publish_date": "1983",
+  "type": {"key": "/type/work"}
+}

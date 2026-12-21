@@ -1,0 +1,57 @@
+[project]
+name = "shelf"
+version = "0.1.0"
+description = "Home library: scanning, inventory, location tracking and exploration"
+authors = [
+    { name = "Claude", email = "noreply@anthropic.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.3",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-ai-slim[anthropic,openai,openrouter]>=2.82.0",
+    "pydantic-evals>=2.82.0",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.5",
+    "rapidfuzz>=4.0.1",
+    "shapely>=2.2.0",
+    "sqlalchemy>=2",
+    "typer>=0.29.5",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
+
+[project.scripts]
+shelf = "shelf.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "db: needs a PostgreSQL server (set SHELF_TEST_DATABASE_URL or a local server must be startable)",
+  "live: calls real external services; skipped unless SHELF_LIVE_TESTS=1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]

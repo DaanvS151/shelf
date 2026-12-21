@@ -1,0 +1,41 @@
+# Home server stack. Run from this folder: docker compose up -d
+# Reached over Tailscale only; nothing here should be exposed to the internet.
+# NOTE: not yet run on the real server (no Docker daemon in the build environment).
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shelf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: shelf
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # named volume: much faster than a Windows bind mount
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shelf"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SHELF_DATABASE_URL: postgresql+psycopg://shelf:${POSTGRES_PASSWORD}@db:5432/shelf
+      SHELF_MODELS_CONFIG: /config/models.yaml
+      SHELF_STORAGE_DIR: /data/storage
+    volumes:
+      - ../backend/config:/config:ro
+      - storage:/data/storage
+    ports:
+      - "8000:8000"   # restrict to the Tailscale interface on the host firewall
+
+  # worker: added once the scan pipeline jobs exist (same image, different command).
+
+volumes:
+  pgdata:
+  storage:

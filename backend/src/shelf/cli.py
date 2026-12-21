@@ -1,0 +1,97 @@
+"""Command line: `uv run shelf --help`."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated
+
+import httpx
+import typer
+
+from shelf.ai.models import ModelsConfig, build_endpoint_model, probe
+from shelf.eval.bakeoff import render_markdown, rescore, run_bakeoff
+from shelf.eval.scoring import LabelFile, total
+
+app = typer.Typer(help="Shelf home library tools", no_args_is_help=True)
+models_app = typer.Typer(help="Model endpoints", no_args_is_help=True)
+app.add_typer(models_app, name="models")
+
+REPO = Path(__file__).resolve().parents[3]
+DEFAULT_CONFIG = REPO / "backend" / "config" / "models.yaml"
+DEFAULT_DATASET = REPO / "datasets" / "samples"
+
+
+@models_app.command("check")
+def models_check(
+    config: Annotated[Path, typer.Option(help="Model config YAML")] = DEFAULT_CONFIG,
+) -> None:
+    """Check which endpoints answer (lists /models for OpenAI-compatible servers)."""
+    cfg = ModelsConfig.load(config)
+
+    async def run() -> None:
+        async with httpx.AsyncClient() as client:
+            for name, ep in cfg.endpoints.items():
+                if ep.base_url:
+                    ok = await probe(ep, client, timeout=5)
+                    typer.echo(f"{'UP  ' if ok else 'DOWN'}  {name:<16} {ep.base_url}  {ep.model}")
+                else:
+                    typer.echo(f"n/a   {name:<16} {ep.kind}  {ep.model}")
+
+    asyncio.run(run())
+
+
+@app.command()
+def bakeoff(
+    endpoints: Annotated[str, typer.Option(help="Comma-separated endpoint names")],
+    config: Annotated[Path, typer.Option(help="Model config YAML")] = DEFAULT_CONFIG,
+    dataset: Annotated[Path, typer.Option(help="Folder with images")] = DEFAULT_DATASET,
+    labels: Annotated[Path | None, typer.Option(help="Labels YAML")] = None,
+    images: Annotated[str | None, typer.Option(help="Comma-separated image names")] = None,
+    out: Annotated[Path | None, typer.Option(help="Output folder")] = None,
+    max_side: Annotated[int, typer.Option(help="Longest image side sent")] = 2048,
+    concurrency: Annotated[int, typer.Option(help="Parallel requests per endpoint")] = 2,
+) -> None:
+    """Compare spine reading across model endpoints on labelled photos."""
+    cfg = ModelsConfig.load(config)
+    label_file = LabelFile.load(labels or dataset / "labels.yaml")
+    names = [n.strip() for n in endpoints.split(",") if n.strip()]
+    unknown = [n for n in names if n not in cfg.endpoints]
+    if unknown:
+        raise typer.BadParameter(f"unknown endpoints: {unknown}")
+    models = {n: (build_endpoint_model(cfg.endpoints[n]), cfg.endpoints[n].model) for n in names}
+    out_dir = out or REPO / "reports" / f"bakeoff-{datetime.now():%Y%m%d-%H%M%S}"
+    image_list = [i.strip() for i in images.split(",")] if images else None
+    report = asyncio.run(
+        run_bakeoff(
+            models,
+            dataset_dir=dataset,
+            labels=label_file,
+            out_dir=out_dir,
+            images=image_list,
+            max_side=max_side,
+            concurrency=concurrency,
+        )
+    )
+    typer.echo(render_markdown(report).split("\n## Per image")[0])
+    typer.echo(f"Full report: {out_dir / 'report.md'}")
+
+
+@app.command()
+def score(
+    run_dir: Annotated[Path, typer.Argument(help="A bake-off output folder")],
+    labels: Annotated[Path, typer.Option(help="Labels YAML")] = DEFAULT_DATASET / "labels.yaml",
+) -> None:
+    """Re-score saved bake-off outputs against (possibly corrected) labels."""
+    label_file = LabelFile.load(labels)
+    for endpoint, scores in rescore(run_dir, label_file).items():
+        t = total(scores)
+        typer.echo(
+            f"{endpoint}: {t.found_required}/{t.required} books ({100 * t.recall:.0f}%), "
+            f"authors {100 * t.author_accuracy:.0f}%, unmatched {t.unmatched_predictions}"
+        )
+
+
+if __name__ == "__main__":
+    app()

@@ -1,0 +1,58 @@
+{
+  "head": {
+    "vars": ["work", "workLabel", "author", "authorLabel", "authorName", "series", "seriesLabel", "ordinal", "pubDate"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q4000003"},
+        "workLabel": {"xml:lang": "en", "type": "literal", "value": "Equal Rites"},
+        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q46248"},
+        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Terry Pratchett"},
+        "series": {"type": "uri", "value": "http://www.wikidata.org/entity/Q48906"},
+        "seriesLabel": {"xml:lang": "en", "type": "literal", "value": "Discworld"},
+        "ordinal": {"type": "literal", "value": "3"},
+        "pubDate": {"datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "1987-01-01T00:00:00Z"}
+      },
+      {
+        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q4000010"},
+        "workLabel": {"xml:lang": "en", "type": "literal", "value": "Guards! Guards!"},
+        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q46248"},
+        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Terry Pratchett"},
+        "series": {"type": "uri", "value": "http://www.wikidata.org/entity/Q48906"},
+        "seriesLabel": {"xml:lang": "en", "type": "literal", "value": "Discworld"},
+        "ordinal": {"type": "literal", "value": "8"},
+        "pubDate": {"datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "1989-01-01T00:00:00Z"}
+      },
+      {
+        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q1194193"},
+        "workLabel": {"xml:lang": "en", "type": "literal", "value": "The Colour of Magic"},
+        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q46248"},
+        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Terry Pratchett"},
+        "series": {"type": "uri", "value": "http://www.wikidata.org/entity/Q48906"},
+        "seriesLabel": {"xml:lang": "en", "type": "literal", "value": "Discworld"},
+        "ordinal": {"type": "literal", "value": "1"},
+        "pubDate": {"datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "1983-11-24T00:00:00Z"}
+      },
+      {
+        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q4000099"},
+        "workLabel": {"xml:lang": "en", "type": "literal", "value": "The Discworld Companion"},
+        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q46248"},
+        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Terry Pratchett"},
+        "series": {"type": "uri", "value": "http://www.wikidata.org/entity/Q48906"},
+        "seriesLabel": {"xml:lang": "en", "type": "literal", "value": "Discworld"},
+        "pubDate": {"datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "1994-01-01T00:00:00Z"}
+      },
+      {
+        "work": {"type": "uri", "value": "http://www.wikidata.org/entity/Q4000002"},
+        "workLabel": {"xml:lang": "en", "type": "literal", "value": "The Light Fantastic"},
+        "author": {"type": "uri", "value": "http://www.wikidata.org/entity/Q46248"},
+        "authorLabel": {"xml:lang": "en", "type": "literal", "value": "Terry Pratchett"},
+        "series": {"type": "uri", "value": "http://www.wikidata.org/entity/Q48906"},
+        "seriesLabel": {"xml:lang": "en", "type": "literal", "value": "Discworld"},
+        "ordinal": {"type": "literal", "value": "2"},
+        "pubDate": {"datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "1986-01-01T00:00:00Z"}
+      }
+    ]
+  }
+}

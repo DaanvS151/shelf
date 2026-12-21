@@ -1,0 +1,187 @@
+# Draft labels for the sample photos.
+#
+# STATUS: DRAFT. Labelled by Claude from chat-resized photos (2576 px). NOT checked against the
+# physical books. Use for development and model comparison only; the real answer key comes from
+# the answer-key compartments in the capture guide.
+#
+# Per image:
+#   expected: items a good reader should find. Order is reading order (groups left to right;
+#             stacks top to bottom). Fields: title, authors, kind (book|container|non_book),
+#             orientation (upright|flat|leaning|face_out), optional (no penalty if missed),
+#             authors_only (title not printed on the spine; match on author).
+#   Items at photo edges that belong to a neighbouring compartment are marked optional.
+
+version: 1
+status: draft
+images:
+  a-lovely-bones.jpg:
+    expected:
+      - {title: "The Complete Canterbury Tales", authors: ["Geoffrey Chaucer"], orientation: upright}
+      - {title: "The Lovely Bones", authors: ["Alice Sebold"], orientation: flat}
+      - {title: "Q & A", authors: ["Vikas Swarup"], orientation: flat}
+      - {title: "The Book Thief", authors: ["Markus Zusak"], orientation: flat}
+      - {title: "I Am David", authors: ["Anne Holm"], orientation: flat}
+      - {title: "F.R. Leavis: A Life in Criticism", authors: ["Ian MacKillop"], orientation: flat}
+      - {title: "The Chosen", authors: ["Chaim Potok"], orientation: flat}
+      - {title: "The Ingenious Edgar Jones", authors: ["Elizabeth Garner"], orientation: flat}
+      - {title: "The Kalahari Typing School for Men", authors: ["Alexander McCall Smith"], orientation: flat}
+      - {title: "Fight Club", authors: ["Chuck Palahniuk"], orientation: flat}
+      - {title: "The Last Wish", authors: ["Andrzej Sapkowski"], orientation: flat}
+      - {title: "Ender's Game", authors: ["Orson Scott Card"], orientation: flat}
+      - title: "Les Misérables; The Autobiography of Benjamin Franklin; The French Revolution; The Divine Comedy"
+        authors: ["Victor Hugo", "Benjamin Franklin", "Thomas Carlyle", "Dante Alighieri"]
+        orientation: upright
+        notes: "Grolier Classics multi-work volume"
+      - {title: "Odhams Concise English Dictionary", authors: [], orientation: upright}
+      - {title: "Les Rougon-Macquart I", authors: ["Émile Zola"], orientation: upright}
+      - {title: null, authors: ["John le Carré"], authors_only: true, orientation: upright, optional: true,
+         notes: "Heinemann/Octopus omnibus, partly cut off at right edge"}
+
+  a-collins-dover.jpg:
+    expected:
+      - {title: "The Age of Innocence", authors: ["Edith Wharton"], orientation: flat}
+      - {title: "King Solomon's Mines", authors: ["H. Rider Haggard"], orientation: flat}
+      - {title: "Journey to the Centre of the Earth", authors: ["Jules Verne"], orientation: flat}
+      - {title: "The Scarlet Letter", authors: ["Nathaniel Hawthorne"], orientation: flat}
+      - {title: "Dune", authors: ["Frank Herbert"], orientation: flat}
+      - {title: "The Republic", authors: ["Plato"], orientation: flat}
+      - {title: "A Room with a View", authors: ["E.M. Forster"], orientation: flat}
+      - {title: "Aesop's Fables", authors: ["Aesop"], orientation: flat}
+      - {title: "The Old Man and the Sea", authors: ["Ernest Hemingway"], orientation: flat}
+      - {title: "Uncle Tom's Cabin", authors: ["Harriet Beecher Stowe"], orientation: flat}
+      - {title: "The Enchanted Island", authors: ["Ian Serraillier"], orientation: upright}
+      - {title: "The Promise", authors: ["Chaim Potok"], orientation: upright}
+      - {title: "The Book of Lights", authors: ["Chaim Potok"], orientation: upright}
+      - {title: "The Chosen", authors: ["Chaim Potok"], orientation: upright}
+      - {title: "My Name Is Asher Lev", authors: ["Chaim Potok"], orientation: upright}
+      - {title: "The Taming of the Shrew", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "A Midsummer Night's Dream", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Macbeth", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Hamlet", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Julius Caesar", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "The Merchant of Venice", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Richard III", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "King Lear", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Much Ado About Nothing", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Othello", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "Romeo and Juliet", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "The Tempest", authors: ["William Shakespeare"], orientation: upright}
+      - {title: "The Complete Canterbury Tales", authors: ["Geoffrey Chaucer"], orientation: upright,
+         optional: true, notes: "neighbouring compartment at right edge"}
+
+  a-graham-greene.jpg:
+    expected:
+      - {title: null, authors: ["Graham Greene"], authors_only: true, orientation: flat,
+         notes: "Heinemann/Octopus omnibus; spine shows author only"}
+      - {title: "Kidnapped", authors: ["Robert Louis Stevenson"], orientation: flat}
+      - {title: "Lorna Doone", authors: ["R.D. Blackmore"], orientation: flat}
+      - {title: "Little Women", authors: ["Louisa May Alcott"], orientation: flat}
+      - {title: "Uncle Tom's Cabin", authors: ["Harriet Beecher Stowe"], orientation: flat}
+      - {title: "The Master of Ballantrae", authors: ["Robert Louis Stevenson"], orientation: flat}
+      - {title: "The House of Mirth", authors: ["Edith Wharton"], orientation: flat}
+      - {title: "Howards End", authors: ["E.M. Forster"], orientation: flat}
+      - {title: "Twenty Thousand Leagues Under the Sea", authors: ["Jules Verne"], orientation: flat,
+         optional: true, notes: "cut off at bottom edge"}
+      - {title: "The Caine Mutiny", authors: ["Herman Wouk"], orientation: flat}
+      - {title: "Rebecca of Sunnybrook Farm", authors: ["Kate Douglas Wiggin"], orientation: flat}
+      - {title: null, authors: ["Colette"], authors_only: true, orientation: flat, optional: true,
+         notes: "ornate gilt; title too small to read"}
+      - {title: "The Mill on the Floss", authors: ["George Eliot"], orientation: flat}
+      - {title: "Far from the Madding Crowd", authors: ["Thomas Hardy"], orientation: flat}
+      - {title: "The Grapes of Wrath", authors: ["John Steinbeck"], orientation: flat}
+      - {title: "The Man in the Iron Mask", authors: ["Alexandre Dumas"], orientation: upright}
+      - {title: null, kind: non_book, orientation: upright, notes: "Classic Today's Notebook (purple)"}
+      - {title: null, kind: non_book, orientation: upright, notes: "Classic Today's Notebook (grey)"}
+      - {title: "Alice's Adventures in Wonderland and Through the Looking-Glass", authors: ["Lewis Carroll"], orientation: upright}
+      - {title: "The Silmarillion", authors: ["J.R.R. Tolkien"], orientation: upright}
+      - {title: "Lord Jim", authors: ["Joseph Conrad"], orientation: upright}
+      - {title: "Lord of the Flies", authors: ["William Golding"], orientation: upright}
+      - {title: "The History of Tom Jones", authors: ["Henry Fielding"], orientation: upright}
+      - {title: "The Chronicles of Narnia", authors: ["C.S. Lewis"], orientation: upright}
+      - {title: "My Name Is Asher Lev", authors: ["Chaim Potok"], orientation: upright}
+      - {title: "The Promise", authors: ["Chaim Potok"], orientation: upright}
+      - {title: "The Picture of Dorian Gray", authors: ["Oscar Wilde"], orientation: upright, optional: true}
+      - {title: "Cranford", authors: ["Elizabeth Gaskell"], orientation: upright, optional: true}
+
+  a-die-uile.jpg:
+    expected:
+      - {title: "Hoe om te skrywe", authors: [], orientation: flat, optional: true, notes: "faded cloth spine"}
+      - {title: "Die Suiderkruis", authors: [], orientation: flat}
+      - {title: "Die Uile en die rampokkers", authors: ["Cor Dirks"], orientation: flat}
+      - {title: "Die Ruiter in die Nag", authors: [], orientation: flat}
+      - {title: "Die Uile en die rampokkers", authors: ["Cor Dirks"], orientation: flat}
+      - {title: "Die Uile in die gimnasium", authors: ["Cor Dirks"], orientation: flat}
+      - {title: "The Republic of Thieves", authors: ["Scott Lynch"], orientation: upright}
+      - {title: "Johnny and the Bomb", authors: ["Terry Pratchett"], orientation: upright}
+      - {title: "Going Postal", authors: ["Terry Pratchett"], orientation: upright}
+      - {title: "Die Uile Omnibus 1", authors: ["Cor Dirks"], orientation: upright}
+      - {title: null, kind: non_book, notes: "plant pot with red flowers on top of the stack"}
+
+  a-angels-game.jpg:
+    expected:
+      - {title: "At Home", authors: ["Bill Bryson"], orientation: upright}
+      - {title: "The Angel's Game", authors: ["Carlos Ruiz Zafón"], orientation: flat}
+      - {title: "The Immorality Engine", authors: ["George Mann"], orientation: flat}
+      - {title: "The Radleys", authors: ["Matt Haig"], orientation: flat}
+      - {title: "The Jewel Trader of Pegu", authors: ["Jeffrey Hantover"], orientation: flat}
+      - {title: "The Man Who Loved Books Too Much", authors: ["Allison Hoover Bartlett"], orientation: flat}
+      - {title: "Yesterday's Weather", authors: ["Anne Enright"], orientation: flat}
+      - {title: "The Uncollected Henry James", authors: ["Henry James"], orientation: flat}
+      - {title: "How the Soldier Repairs the Gramophone", authors: ["Saša Stanišić"], orientation: flat}
+      - {title: "3 Willows", authors: ["Ann Brashares"], orientation: flat}
+      - {title: "The Marbury Lens", authors: ["Andrew Smith"], orientation: flat}
+      - {title: "The Night Circus", authors: ["Erin Morgenstern"], orientation: upright}
+      - {title: "Corner Shop", authors: ["Roopa Farooki"], orientation: upright}
+      - {title: "The Ladies of Grace Adieu", authors: ["Susanna Clarke"], orientation: upright}
+      - {title: "Egg & Spoon", authors: ["Gregory Maguire"], orientation: upright, optional: true,
+         notes: "neighbouring compartment"}
+      - {title: "To the Letter", authors: ["Simon Garfield"], orientation: upright, optional: true}
+      - {title: "The Winter Ghosts", authors: ["Kate Mosse"], orientation: upright, optional: true}
+      - {title: "After the Snow", authors: ["S.D. Crockett"], orientation: upright, optional: true}
+
+  a-sherlock-box.jpg:
+    expected:
+      - {title: "Great Expectations", authors: ["Charles Dickens"], orientation: upright}
+      - {title: "Tom Brown's Schooldays", authors: ["Thomas Hughes"], orientation: upright}
+      - {title: "English Prose: Landor to Holmes", authors: [], orientation: flat}
+      - {title: null, kind: non_book, notes: "decorative painted ball"}
+      - {title: null, kind: container, optional: true, notes: "boxed interactive Sherlock Holmes mystery"}
+      - {title: null, kind: non_book, notes: "Mortein air freshener"}
+      - {title: "Wenresepte 2", authors: [], orientation: upright, optional: true, notes: "neighbouring compartment"}
+      - {title: "Wenresepte 1", authors: [], orientation: upright, optional: true, notes: "neighbouring compartment"}
+
+  a-cookbooks.jpg:
+    expected:
+      - {title: "Wenresepte 2", authors: [], orientation: leaning}
+      - {title: "Wenresepte 1", authors: [], orientation: leaning}
+      - {title: "Wenresepte 3", authors: [], orientation: leaning}
+      - {title: "Kookboek wenresepte", authors: [], orientation: face_out, optional: true}
+      - {title: null, kind: non_book, notes: "Buddha statue"}
+      - {title: "The Complete Asian Cookbook: Sri Lanka & the Philippines", authors: ["Charmaine Solomon"], orientation: leaning}
+      - {title: "Talk with Your Mouth Full", authors: ["Dan Smith", "Steve McDonagh"], orientation: upright}
+      - {title: "Bon Appétit", authors: [], orientation: upright, optional: true}
+
+  b-monte-cristo.jpg:
+    expected:
+      - {title: "Jules Verne: Seven Novels", authors: ["Jules Verne"], orientation: upright}
+      - {title: "The Iliad and the Odyssey", authors: ["Homer"], orientation: upright}
+      - {title: "The Count of Monte Cristo", authors: ["Alexandre Dumas"], orientation: upright}
+      - {title: "The Lord of the Rings", authors: ["J.R.R. Tolkien"], orientation: upright}
+      - {title: "The Hobbit", authors: ["J.R.R. Tolkien"], orientation: leaning}
+      - {title: null, authors: ["D.H. Lawrence"], authors_only: true, orientation: flat,
+         notes: "omnibus; contents listed on spine (Sons and Lovers ...)"}
+      - {title: null, authors: ["George Orwell"], authors_only: true, orientation: flat,
+         notes: "omnibus; Animal Farm, Burmese Days, ... Nineteen Eighty-Four"}
+      - {title: null, authors: ["Herman Melville"], authors_only: true, orientation: flat,
+         notes: "Treasury of World Masterpieces: Moby Dick, The Confidence Man, The Piazza Tales, Billy Budd"}
+      - {title: null, authors: ["Thomas Hardy"], authors_only: true, orientation: flat,
+         notes: "Treasury of World Masterpieces: Tess, The Mayor of Casterbridge, Far from the Madding Crowd"}
+      - {title: "The Holy Qur'an", authors: [], orientation: flat}
+      - {title: "The Art of War", authors: ["Sun Tzu"], orientation: upright, optional: true}
+      - {title: "The Prince", authors: ["Niccolò Machiavelli"], orientation: upright}
+      - {title: "Frankenstein", authors: ["Mary Shelley"], orientation: upright}
+      - {title: "Nineteen Eighty-Four; Animal Farm", authors: ["George Orwell"], orientation: upright}
+      - {title: null, authors: ["Mark Twain"], authors_only: true, orientation: upright,
+         notes: "omnibus: Tom Sawyer, Huckleberry Finn, The Prince and the Pauper, Pudd'nhead Wilson"}
+      - {title: "Treasure Island", authors: ["Robert Louis Stevenson"], orientation: upright}
+      - {title: "Tales from King Arthur", authors: ["Andrew Lang"], orientation: upright}

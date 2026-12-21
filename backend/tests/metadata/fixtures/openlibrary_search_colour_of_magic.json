@@ -1,0 +1,40 @@
+{
+  "numFound": 3,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 3,
+  "q": "",
+  "offset": null,
+  "docs": [
+    {
+      "key": "/works/OL453936W",
+      "title": "The Colour of Magic",
+      "author_name": ["Terry Pratchett"],
+      "first_publish_year": 1983,
+      "publisher": ["Colin Smythe", "Corgi", "Harper"],
+      "isbn": ["0861400313", "9780861400317", "0552124753", "9780552124751", "not-an-isbn"],
+      "language": ["eng", "ger"],
+      "edition_key": ["OL7826547M", "OL2850474M"],
+      "cover_edition_key": "OL2850474M",
+      "cover_i": 6646093
+    },
+    {
+      "key": "/works/OL15832982W",
+      "title": "The Colour of Magic",
+      "subtitle": "The Graphic Novel",
+      "author_name": ["Terry Pratchett", "Scott Rockwell"],
+      "first_publish_year": 1991,
+      "publisher": ["Corgi"],
+      "language": ["eng"],
+      "edition_key": ["OL10000001M"],
+      "cover_i": -1
+    },
+    {
+      "key": "/works/OL99999W",
+      "title": "The Color of Money",
+      "author_name": ["Walter Tevis"],
+      "first_publish_year": 1984,
+      "edition_key": ["OL20000002M"]
+    }
+  ]
+}
