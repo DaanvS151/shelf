@@ -80,6 +80,9 @@ _SELECT_VARS = (
 )
 
 # Expects ?item bound to a work or edition item; binds ?work and the detail variables.
+# Run the steps in the order they are written. Left to itself the query planner sometimes
+# starts from every work with an author, which takes minutes instead of a tenth of a second.
+_AS_WRITTEN = '  hint:Query hint:optimizer "None" .'
 _WORK_DETAILS = """
   OPTIONAL { ?item wdt:P629 ?parentWork . }
   BIND(COALESCE(?parentWork, ?item) AS ?work)
@@ -175,6 +178,7 @@ def titles_query(titles: Sequence[str], languages: Sequence[str] = ()) -> str | 
         return None
     return (
         f"SELECT ?label {_SELECT_VARS} WHERE {{\n"
+        f"{_AS_WRITTEN}\n"
         f"  VALUES ?label {{ {' '.join(labels)} }}\n"
         "  ?item rdfs:label ?label .\n"
         "  FILTER EXISTS { ?item wdt:P50|wdt:P2093 ?anyAuthor . }\n"
@@ -192,9 +196,10 @@ def series_members_query(series_qid: str, languages: Sequence[str] = ()) -> str:
     return (
         f"SELECT ?work ?workLabel ?author ?authorLabel ?authorName "
         f"?series ?seriesLabel ?ordinal ?pubDate WHERE {{\n"
+        f"{_AS_WRITTEN}\n"
         f"  VALUES ?series {{ wd:{series_qid} }}\n"
-        "  ?work p:P179 ?seriesStatement .\n"
         "  ?seriesStatement ps:P179 ?series .\n"
+        "  ?work p:P179 ?seriesStatement .\n"
         "  FILTER NOT EXISTS { ?work wdt:P629 ?editionOf . }\n"
         "  OPTIONAL { ?seriesStatement pq:P1545 ?qualifierOrdinal . }\n"
         "  OPTIONAL { ?work wdt:P1545 ?directOrdinal . }\n"

@@ -1,0 +1,203 @@
+/** Everything the app asks the server. */
+import type { Candidate, Id, Op, Snapshot } from './data/types';
+
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** The server can't be reached. */
+export class Offline extends Error {
+  constructor() {
+    super("Can't reach the library right now");
+  }
+}
+
+export interface ScanEntry {
+  type: 'new' | 'found' | 'moved_in' | 'moved_within' | 'not_seen' | 'corrected' | 'to_review' | 'needs_photo' | string;
+  compartment?: Id;
+  copy?: Id;
+  item?: Id;
+  title?: string;
+  before?: string;
+  from?: Id;
+  again?: boolean;
+}
+
+export interface Capture {
+  id: Id;
+  status: 'uploaded' | 'reading' | 'read' | 'failed' | string;
+  error?: string | null;
+  image: string;
+  width: number;
+  height: number;
+  unit?: Id | null;
+  shelf?: Id | null;
+  quality?: { sharpness?: number; warnings?: string[] } | null;
+  placed: boolean;
+  found?: number | null;
+}
+
+export interface Scan {
+  id: Id;
+  status: 'open' | 'processing' | 'done' | 'undone' | 'failed' | string;
+  started: string;
+  finished?: string | null;
+  photos: number;
+  counts: Record<string, number>;
+  shelves: Id[];
+  overview: boolean;
+  captures?: Capture[];
+  entries?: ScanEntry[];
+}
+
+export interface Verdict {
+  title: string;
+  authors?: string[];
+  verdict: 'have' | 'inside' | 'wished' | 'missing' | 'new';
+  say?: string;
+  work?: Id;
+  where?: string;
+  cover?: string;
+  coverUrl?: string;
+  series?: { id?: Id; name: string; number?: number; have?: number[]; missing?: string[] };
+  raw?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export type LibrarianEvent =
+  | { text: string }
+  | { doing: string }
+  | { books: Id[]; done: true }
+  | { error: string };
+
+export interface Device {
+  id: Id;
+  name: string;
+  person: string;
+  kind: 'device' | 'api' | string;
+  since: string;
+  seen?: string | null;
+  this: boolean;
+}
+
+async function call(path: string, init: RequestInit = {}): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(path, { credentials: 'same-origin', ...init });
+  } catch {
+    throw new Offline();
+  }
+  if (response.ok || response.status === 304) return response;
+  // A proxy answering for a server that is down is "offline" to the person too.
+  if (response.status === 502 || response.status === 503 || response.status === 504) throw new Offline();
+  let detail = `Something went wrong (${response.status})`;
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body.detail === 'string') detail = body.detail;
+  } catch {
+    /* not JSON */
+  }
+  throw new HttpError(response.status, detail);
+}
+
+const json = async <T>(path: string, init?: RequestInit) => (await call(path, init)).json() as Promise<T>;
+const post = <T>(path: string, body?: unknown) =>
+  json<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body ?? {}),
+  });
+const remove = (path: string) => json<unknown>(path, { method: 'DELETE' });
+
+function form(fields: Record<string, string | Blob | undefined>): FormData {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(fields)) {
+    if (value === undefined) continue;
+    if (value instanceof Blob) data.append(name, value, value instanceof File ? value.name : 'photo.jpg');
+    else data.append(name, value);
+  }
+  return data;
+}
+const send = <T>(path: string, fields: Record<string, string | Blob | undefined>, signal?: AbortSignal) =>
+  json<T>(path, { method: 'POST', body: form(fields), signal });
+
+export const api = {
+  async snapshot(etag?: string): Promise<{ etag: string; snapshot: Snapshot } | null> {
+    const response = await call('/api/snapshot', { headers: etag ? { 'If-None-Match': etag } : {} });
+    if (response.status === 304) return null;
+    return { etag: response.headers.get('etag') ?? '', snapshot: (await response.json()) as Snapshot };
+  },
+  ops: async (ops: Op[]) => (await post<{ results: Record<string, unknown>[] }>('/api/ops', { ops })).results,
+
+  join: (link: string, device: string) => post<{ name: string; library: string }>('/api/join', { link, device }),
+  leave: () => post('/api/leave'),
+  devices: () => json<Device[]>('/api/devices'),
+  removeDevice: (id: Id) => remove(`/api/devices/${id}`),
+  link: (who: { person?: Id; new_person?: string }) => post<{ url: string; qr: string }>('/api/links', who),
+  token: (name: string) => post<{ token: string; url: string }>('/api/tokens', { name }),
+  about: () => json<Record<string, unknown>>('/api/about'),
+
+  catalogue: (q: { title?: string; author?: string; isbn?: string }) =>
+    json<Candidate[]>(`/api/catalogue?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][])}`),
+  history: (copy: Id) =>
+    json<{ kind: string; at: string; shelf?: string; unit?: string; by?: string; note?: string }[]>(`/api/history/${copy}`),
+
+  scans: () => json<Scan[]>('/api/scans'),
+  startScan: () => post<Scan>('/api/scans'),
+  scan: (id: Id) => json<Scan>(`/api/scans/${id}`),
+  addPhoto: (scan: Id, photo: Blob, shelf?: Id) => send<Capture>(`/api/scans/${scan}/photos`, { photo, shelf }),
+  dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
+  finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
+  undoScan: (id: Id) => post(`/api/scans/${id}/undo`),
+
+  accept: (item: Id, book?: Record<string, unknown>) => post<{ copy: Id }>(`/api/items/${item}/accept`, { book }),
+  notABook: (item: Id, label?: string) => post(`/api/items/${item}/not-a-book`, { label }),
+  skip: (item: Id) => post(`/api/items/${item}/skip`),
+  hint: (item: Id, text: string) => post<{ copy?: Id; question?: unknown }>(`/api/items/${item}/hint`, { text }),
+
+  addPlace: (place: object, photo?: Blob, corners?: [number, number][]) =>
+    send<{ unit: Id; scan: Id | null }>('/api/units', {
+      place: JSON.stringify(place),
+      photo,
+      corners: corners && JSON.stringify(corners),
+    }),
+  removePlace: (unit: Id) => remove(`/api/units/${unit}`),
+
+  lens: (what: { photo?: Blob; isbn?: string }, signal?: AbortSignal) =>
+    send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
+
+  /** The librarian's answer as it is being written. */
+  async *ask(
+    question: { text: string; conversation: string; photo?: Blob; voice?: boolean },
+    signal?: AbortSignal,
+  ): AsyncGenerator<LibrarianEvent> {
+    const response = await call('/api/ask', {
+      method: 'POST',
+      signal,
+      body: form({ ...question, voice: String(question.voice ?? false) }),
+    });
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      rest += value ?? '';
+      const lines = rest.split('\n');
+      rest = lines.pop() ?? '';
+      for (const line of lines) if (line) yield JSON.parse(line) as LibrarianEvent;
+      if (done) return;
+    }
+  },
+};
+
+/** A stored picture, scaled to about `width` screen pixels. */
+export function picture(key: string, width?: number): string {
+  if (!width) return `/media/${key}`;
+  const wanted = Math.ceil(width * Math.min(3, window.devicePixelRatio || 1));
+  const size = [96, 200, 400, 800, 1600].find((w) => w >= wanted) ?? 1600;
+  return `/media/${key}?w=${size}`;
+}

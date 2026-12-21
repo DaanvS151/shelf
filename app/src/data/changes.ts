@@ -1,0 +1,92 @@
+/** Shows a change at once, before the server has heard of it. The next snapshot replaces this. */
+import type { Copy, Id, Item, Op, Snapshot } from './types';
+
+const swap = <T>(list: T[], match: (x: T) => boolean, change: (x: T) => T) => list.map((x) => (match(x) ? change(x) : x));
+
+function onCopy(data: Snapshot, id: Id, change: (copy: Copy) => Copy): Snapshot {
+  return { ...data, copies: swap(data.copies, (c) => c.id === id, change) };
+}
+
+const back = ({ loan: _loan, ...copy }: Copy): Copy => ({ ...copy, status: 'on_shelf' });
+
+/** At the end of a shelf, without an exact place until the next scan. */
+function place(data: Snapshot, copy: Id, shelfId: Id): Snapshot {
+  const current = data.items.find((i) => i.copy === copy);
+  if (current?.shelf === shelfId) return data;
+  const unit = data.units.find((u) => u.compartments.some((c) => c.id === shelfId));
+  const shelf = unit?.compartments.find((c) => c.id === shelfId);
+  if (!unit || !shelf) return data;
+  const last = Math.max(-1, ...data.items.filter((i) => i.shelf === shelfId).map((i) => i.order ?? 0));
+  const item: Item = {
+    id: current?.id ?? `new-${copy}`,
+    copy,
+    kind: 'book',
+    image: current?.image ?? data.copies.find((c) => c.id === copy)?.spine,
+    colour: current?.colour,
+    shelf: shelfId,
+    order: last + 1,
+    where: {
+      room: data.rooms.find((r) => r.id === unit.room)?.name ?? '',
+      unit: unit.name,
+      shelf: shelf.name,
+      spot: '',
+      label: shelf.label,
+    },
+  };
+  return { ...data, items: [...data.items.filter((i) => i !== current), item] };
+}
+
+export function apply(data: Snapshot, op: Op): Snapshot {
+  switch (op.kind) {
+    case 'take_out':
+      return onCopy(data, op.copy, (c) => ({ ...c, status: 'out' }));
+    case 'lend':
+      return onCopy(data, op.copy, (c) => ({
+        ...c,
+        status: 'lent',
+        loan: { to: op.to, since: op.at.slice(0, 10), due: op.due },
+      }));
+    case 'put_back': {
+      const returned = onCopy(data, op.copy, back);
+      return op.shelf ? place(returned, op.copy, op.shelf) : returned;
+    }
+    case 'move':
+      return place(onCopy(data, op.copy, back), op.copy, op.shelf);
+    case 'remove':
+      return {
+        ...data,
+        copies: data.copies.filter((c) => c.id !== op.copy),
+        items: data.items.filter((i) => i.copy !== op.copy),
+      };
+    case 'copy_notes':
+      return onCopy(data, op.copy, (c) => ({ ...c, notes: op.notes || undefined }));
+    case 'reading': {
+      const mine = (s: { user: Id; work: Id }) => s.user === data.me && s.work === op.work;
+      const before = data.states.find(mine) ?? { user: data.me, work: op.work };
+      const state = {
+        ...before,
+        ...(op.status !== undefined && { status: op.status }),
+        ...(op.rating !== undefined && { rating: op.rating || undefined }),
+        ...(op.notes !== undefined && { notes: op.notes || undefined }),
+      };
+      return { ...data, states: [...data.states.filter((s) => !mine(s)), state] };
+    }
+    case 'wish':
+      return {
+        ...data,
+        wishlist: [
+          { id: op.id, title: op.title, authors: op.authors, series: op.series, note: op.note, by: data.me, added: op.at.slice(0, 10) },
+          ...data.wishlist,
+        ],
+      };
+    case 'unwish':
+      return { ...data, wishlist: data.wishlist.filter((w) => w.id !== op.wish) };
+    case 'rename_room':
+      return { ...data, rooms: swap(data.rooms, (r) => r.id === op.room, (r) => ({ ...r, name: op.name })) };
+    case 'rename_unit':
+      return { ...data, units: swap(data.units, (u) => u.id === op.unit, (u) => ({ ...u, name: op.name })) };
+    case 'correct':
+    case 'add_book':
+      return data; // the server has to look the book up first
+  }
+}

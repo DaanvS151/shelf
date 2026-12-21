@@ -1,189 +1,203 @@
-/**
- * Domain model for the Shelf prototype.
- *
- * Kept deliberately storage-agnostic: the same shapes are returned by the
- * fixture repository today and will be returned by the API / on-device SQLite
- * later (see repository.ts).
- */
+/** The library as the server sends it (see backend services/snapshot.py). Empty values are left out. */
 
-/** Pixel rectangle in the source photo's own coordinate space: [x0, y0, x1, y1]. */
-export type Box = readonly [x0: number, y0: number, x1: number, y1: number];
+export type Id = string;
+export type Point = [number, number];
+export type Box = [x0: number, y0: number, x1: number, y1: number];
+export type Matrix = [[number, number, number], [number, number, number], [number, number, number]];
 
-export type Language = 'en' | 'af';
+export interface Snapshot {
+  format: number;
+  revision: number;
+  generated: string;
+  library: { id: Id; name: string };
+  me: Id;
+  people: Person[];
+  rooms: Room[];
+  units: Unit[];
+  authors: Author[];
+  works: Work[];
+  series: Series[];
+  copies: Copy[];
+  items: Item[];
+  states: Reading[];
+  wishlist: Wish[];
+}
 
-export interface Photo {
-  id: string;
-  src: string;
-  /** natural size in pixels — boxes are expressed in this space */
-  width: number;
-  height: number;
-  /** the compartment this photo shows (undefined for whole-bookcase overview shots) */
-  compartmentId?: string;
-  capturedAt: string; // ISO date
+export interface Person {
+  id: Id;
+  name: string;
+  role: 'owner' | 'member';
 }
 
 export interface Room {
-  id: string;
+  id: Id;
   name: string;
 }
 
-export interface Bookcase {
-  id: string; // "A", "B"
+/** A bookcase, shelf, box, … seen from the front; millimetres, origin top left. */
+export interface Unit {
+  id: Id;
+  room: Id;
+  label: string;
   name: string;
-  roomId: string;
-  description: string;
-  overviewPhotoId: string;
+  kind: string;
+  width: number;
+  height: number;
+  depth: number;
+  outline?: Point[];
+  appearance?: { style?: string; board_mm?: number };
+  photo?: { image: string; width: number; height: number; fromFace: Matrix };
+  compartments: Compartment[];
 }
 
 export interface Compartment {
-  /** "A-2-3" = bookcase A, column 2, row 3 (counted from the top-left) */
-  id: string;
-  bookcaseId: string;
-  column: number;
-  row: number;
-  /** where this compartment sits in the bookcase overview photo */
-  overviewBox: Box;
-  /** most recent close-up photo of this compartment */
-  photoId: string;
-}
-
-export interface Placement {
-  compartmentId: string;
-  photoId: string;
-  box: Box;
-  /** clockwise rotation (deg) of the box around its centre — for leaning books */
-  angle?: number;
-  /** books lying flat in a pile vs. standing side by side */
-  arrangement: 'stack' | 'row';
-  /** 1-based: counted from the top for stacks, from the left for rows */
-  index: number;
-  /** how many books are in that stack / row */
-  of?: number;
-  /** distinguishes several stacks in one compartment, e.g. "right-hand" */
-  group?: string;
-  /** a human landmark, e.g. "under the flower pot" */
-  landmark?: string;
-}
-
-export interface SeriesRef {
-  id: string;
+  id: Id;
+  label: string;
   name: string;
+  polygon: Point[];
+  depth?: number;
+}
+
+export interface Author {
+  id: Id;
+  name: string;
+  bio?: string;
+  born?: number;
+  died?: number;
+}
+
+export interface Work {
+  id: Id;
+  title: string;
+  subtitle?: string;
+  authors?: Id[];
+  year?: number;
+  about?: string;
+  aboutBy?: string;
+  subjects?: string[];
+  cover?: string;
+}
+
+export interface Volume {
+  title: string;
+  position?: string;
   number?: number;
+  year?: number;
+  /** Set when we have it. */
+  work?: Id;
+  /** Side stories and collections, not part of the numbered run. */
+  extra?: boolean;
 }
 
 export interface Series {
-  id: string;
+  id: Id;
   name: string;
-  authors: string[];
-  /** known volumes in reading order (may be empty when only the count is known) */
-  volumes: { number: number; title: string; year?: number }[];
-  totalVolumes?: number;
+  volumes: Volume[];
 }
 
-/** Placeholder cover art until real covers are fetched (e.g. Open Library covers). */
-export interface CoverStyle {
-  bg: string;
-  fg: string;
-  accent?: string;
-}
+export type CopyStatus = 'on_shelf' | 'out' | 'lent' | 'missing';
 
-export type BookFormat = 'Hardback' | 'Paperback' | 'Leather-bound' | 'Cloth' | 'Boxed set';
-
-export interface Book {
-  id: string;
-  title: string;
-  subtitle?: string;
-  authors: string[];
-  series?: SeriesRef;
-  year?: number;
+export interface Copy {
+  id: Id;
+  work: Id;
+  status: CopyStatus;
   publisher?: string;
-  edition?: string;
-  format: BookFormat;
-  language: Language;
-  synopsis?: string;
-  authorNote?: string;
-  subjects: string[];
-  cover: CoverStyle;
-  placement: Placement;
-  addedAt: string; // ISO
-  source: 'scan' | 'review' | 'manual';
+  isbn?: string;
+  language?: string;
+  set?: string;
+  volume?: string;
+  contents?: Id[];
+  spine?: string;
+  text?: string;
+  sure?: number;
+  notes?: string;
+  loan?: { to: string; since: string; due?: string };
+  added?: string;
 }
 
 export interface Candidate {
-  id: string;
-  /** the agent may also propose that the object is not a book at all */
-  kind: 'book' | 'not_a_book';
   title: string;
-  authors: string[];
-  editionNote?: string;
+  authors?: string[];
   year?: number;
-  language?: Language;
-  format?: BookFormat;
-  publisher?: string;
-  series?: SeriesRef;
-  synopsis?: string;
-  /** agent's confidence that this candidate is correct, 0..1 */
-  confidence: number;
-  cover: CoverStyle;
+  contents?: unknown[];
+  coverUrl?: string;
+  /** Goes back to the server unchanged when the person picks it. */
+  raw: Record<string, unknown>;
 }
 
-export type ReviewStatus = 'pending' | 'skipped' | 'confirmed' | 'not_a_book';
-
-export interface ReviewItem {
-  id: string;
-  scanId: string;
-  photoId: string;
-  box: Box;
-  /** rotate the spine crop so that vertical spine text reads left-to-right */
-  cropRotation?: 0 | -90 | 90;
-  placement: Omit<Placement, 'photoId' | 'box'>;
-  /** [top guess, ...alternatives] */
-  candidates: Candidate[];
-  /** one line from the checking agent about why it is unsure */
-  rationale: string;
-  /** short chips: what made this hard */
-  flags: string[];
-  status: ReviewStatus;
-  resolvedAt?: string;
-  /** set when the resolution created a library entry */
-  bookId?: string;
+export interface Question {
+  id: Id;
+  candidate?: Candidate;
+  options?: Candidate[];
+  confidence?: number;
+  why?: string;
 }
 
-export type Resolution =
-  | { kind: 'confirm'; candidateId: string }
-  | { kind: 'pick'; candidate: Candidate } // chosen via "Search instead"
-  | { kind: 'not_a_book' }
-  | { kind: 'skip' };
-
-export interface ScanSession {
-  id: string;
+export interface Where {
+  room: string;
+  unit: string;
+  shelf: string;
+  spot: string;
   label: string;
-  startedAt: string;
-  compartmentIds: string[];
 }
 
-export interface HouseLayout {
-  rooms: Room[];
-  bookcases: Bookcase[];
-  compartments: Compartment[];
-  photos: Photo[];
-  scans: ScanSession[];
+/** Something standing on a shelf: a known book (`copy`), an unread one, or an ornament. */
+export interface Item {
+  id: Id;
+  copy?: Id;
+  kind: 'book' | 'prop';
+  label?: string;
+  shelf: Id;
+  box?: Box;
+  lean?: number;
+  flat?: boolean;
+  order?: number;
+  image?: string;
+  colour?: string;
+  /** Only seen from a distance so far. */
+  far?: boolean;
+  question?: Question;
+  photo?: { image: string; width: number; height: number; quad: Point[] };
+  where: Where;
 }
 
-export interface SearchHit {
-  book: Book;
-  score: number;
-  /** normalised query terms that matched — used for highlighting */
-  terms: string[];
+export type ReadStatus = 'unread' | 'reading' | 'read' | 'abandoned';
+
+export interface Reading {
+  user: Id;
+  work: Id;
+  status?: ReadStatus;
+  rating?: number;
+  notes?: string;
 }
 
-export interface LibraryStats {
-  books: number;
-  bookcases: number;
-  compartmentsScanned: number;
-  compartmentsTotal: number;
-  byLanguage: Record<Language, number>;
-  byBookcase: Record<string, number>;
-  seriesTracked: number;
-  reviewOpen: number;
+export interface Wish {
+  id: Id;
+  title: string;
+  authors?: string[];
+  work?: Id;
+  series?: Id;
+  note?: string;
+  by?: Id;
+  added?: string;
 }
+
+/** A change made on this phone (see backend services/ops.py). */
+export type Op = { id: Id; at: string } & (
+  | { kind: 'take_out'; copy: Id }
+  | { kind: 'lend'; copy: Id; to: string; due?: string }
+  | { kind: 'put_back'; copy: Id; shelf?: Id }
+  | { kind: 'move'; copy: Id; shelf: Id }
+  | { kind: 'remove'; copy: Id }
+  | { kind: 'copy_notes'; copy: Id; notes: string }
+  | { kind: 'correct'; copy: Id; book: Record<string, unknown> }
+  | { kind: 'add_book'; book: Record<string, unknown>; shelf?: Id }
+  | { kind: 'reading'; work: Id; status?: ReadStatus; rating?: number; notes?: string }
+  | { kind: 'wish'; title: string; authors?: string[]; series?: Id; note?: string; book?: Record<string, unknown> }
+  | { kind: 'unwish'; wish: Id }
+  | { kind: 'rename_room'; room: Id; name: string }
+  | { kind: 'rename_unit'; unit: Id; name: string }
+);
+
+type WithoutStamp<T> = T extends unknown ? Omit<T, 'id' | 'at'> : never;
+export type Change = WithoutStamp<Op>;
