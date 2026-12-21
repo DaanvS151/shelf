@@ -29,7 +29,13 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate, Box
 from shelf.metadata.isbn import extract_isbns, to_isbn10, to_isbn13
-from shelf.metadata.matching import author_similarity, display_title, same_work, title_similarity
+from shelf.metadata.matching import (
+    author_similarity,
+    display_title,
+    main_authors,
+    same_work,
+    title_similarity,
+)
 from shelf.metadata.text import fold
 from shelf.metadata.wikidata import ordinal_number
 from shelf.pipeline.identify import LibraryBook, LibraryIndex
@@ -133,8 +139,9 @@ def save_work(
         return work
     origin = _ORIGINS.get(book.source, Origin.MODEL)
     read_title = reading.title if reading else None
+    language = reading.language if reading else next(iter(book.languages), None)
     work = Work(
-        title=display_title(read_title, book.title)[:500],
+        title=display_title(read_title, book.title, language)[:500],
         subtitle=book.subtitle,
         first_publish_year=book.publish_year,
         original_language=book.languages[0] if len(book.languages) == 1 else None,
@@ -150,6 +157,7 @@ def save_work(
     names = list(book.authors)
     if reading and reading.authors and names and not any(_latin(n) for n in names):
         names = reading.authors  # "Homer", not "Ὅμηρος"
+    names = main_authors(reading.authors if reading else [], names)
     seen: set[uuid.UUID] = set()
     for position, name in enumerate(names[:6]):
         author = find_author(session, library_id, name)

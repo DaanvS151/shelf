@@ -726,6 +726,12 @@ class _Settlement:
             return True
         return any(p.covers(Point(box.center)) for p in prints)
 
+    def _scanned_before(self) -> set[str]:
+        earlier = select(ScanSession.scope).where(
+            ScanSession.library_id == self.library_id, ScanSession.status == ScanStatus.DONE
+        )
+        return {cid for scope in self.db.scalars(earlier) for cid in scope}
+
     # -- applying it
 
     def run(self) -> dict[str, Any]:
@@ -738,6 +744,7 @@ class _Settlement:
             observations(shelves),
             scope,
             covered=lambda c: self._covered(c.compartment_id, c.box),
+            first_look=scope - self._scanned_before(),
         )
         self.scan.scope = sorted(scope)
         rescan = any(c.compartment_id in scope for c in library)
@@ -758,7 +765,7 @@ class _Settlement:
                 elif assignment.kind == AssignmentKind.EXISTING and assignment.copy_id:
                     self._known(item, cid, order[item.id], assignment.copy_id)
                 else:
-                    self._new(item, cid, order[item.id])
+                    self._new(item, cid, order[item.id], again=assignment.another_copy)
             self.db.flush()
         self._moves_and_losses(report, {c.copy_id: c for c in library})
         return self._report(report)
@@ -868,7 +875,7 @@ class _Settlement:
         elif moved:
             self._event(copy, EventKind.MOVED, before)
 
-    def _new(self, item: Seen, cid: str, order: int) -> None:
+    def _new(self, item: Seen, cid: str, order: int, *, again: bool = False) -> None:
         d, decision = self.detections[item.id], self.decisions[item.id]
         reading = final_reading(d)
         book = decision.candidate or BookCandidate(
@@ -884,9 +891,8 @@ class _Settlement:
         )
         self._place(item, cid, order, copy)
         self._event(copy, EventKind.PLACED, None)
-        self.entries.append(
-            {"type": "new", "compartment": cid, "copy": str(copy.id), "title": book.title}
-        )
+        entry = {"type": "new", "compartment": cid, "copy": str(copy.id), "title": book.title}
+        self.entries.append({**entry, "again": True} if again else entry)
 
     def _unidentified(self, item: Seen, cid: str, order: int) -> None:
         d, decision = self.detections[item.id], self.decisions[item.id]

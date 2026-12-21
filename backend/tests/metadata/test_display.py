@@ -1,0 +1,49 @@
+"""Turning catalogue spellings into what people expect to see."""
+
+import pytest
+
+from shelf.metadata.matching import display_title, main_authors, tidy_author
+
+
+@pytest.mark.parametrize(
+    ("read", "catalogued", "language", "shown"),
+    [
+        ("THE IMMORTALITY GENE", "The immortality gene", "en", "The Immortality Gene"),
+        ("DA VINCI CODE", "The Da Vinci Code", "en", "The Da Vinci Code"),
+        ("Clash of Kings", "A Clash of Kings", "en", "A Clash of Kings"),
+        ("Kringe in 'n Bos", "Kringe in 'n bos", "af", "Kringe in 'n Bos"),
+        (None, "KRINGE IN 'N BOS", "af", "Kringe in 'n bos"),
+        (None, "Tales from King Arthur (Wordsworth)", "en", "Tales from King Arthur"),
+        (None, "the age Of radiance: the epic rise", "en", "The Age of Radiance: The Epic Rise"),
+        (None, "What are you looking at?", "en", "What Are You Looking At?"),
+    ],
+)
+def test_display_title(read, catalogued, language, shown):
+    assert display_title(read, catalogued, language) == shown
+
+
+@pytest.mark.parametrize(
+    ("raw", "shown"),
+    [
+        ("Kaplan, Alexander.", "Alexander Kaplan"),
+        ("KATHRYN BONELLA", "Kathryn Bonella"),
+        ("Austen, Jane, 1775-1817", "Jane Austen"),
+        ("J. R. R. TOLKIEN", "J. R. R. Tolkien"),
+        ("Martin Luther King Jr.", "Martin Luther King Jr"),
+        ("Homer", "Homer"),
+        ("Ursula K. Le Guin", "Ursula K. Le Guin"),
+    ],
+)
+def test_tidy_author(raw, shown):
+    assert tidy_author(raw) == shown
+
+
+def test_main_authors_leaves_out_translators_and_typos():
+    assert main_authors(["Leo Tolstoy"], ["Leo Tolstoy", "Phillip Breen"]) == ["Leo Tolstoy"]
+    assert main_authors(["Brooks"], ["Terry Brooks", "Terry Brroks"]) == ["Terry Brooks"]
+    assert main_authors(["Jordan", "Sanderson"], ["Robert Jordan", "Brandon Sanderson"]) == [
+        "Robert Jordan",
+        "Brandon Sanderson",
+    ]
+    assert main_authors([], ["George Eliot", "R. Landor", "S. Saunders"]) == ["George Eliot"]
+    assert main_authors(["Mikro"], []) == ["Mikro"]

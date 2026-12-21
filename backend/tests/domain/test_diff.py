@@ -207,3 +207,18 @@ def test_books_outside_the_photo_are_not_reported_missing():
     ]
     report = diff_scan(library, [], ["X"], covered=lambda c: c.box is not None and c.box.x1 < 400)
     assert report.compartments["X"].not_seen == ["a"]
+
+
+def test_a_first_look_at_a_shelf_finds_second_copies_not_moves():
+    library = [KnownCopy(copy_id="c1", identity_keys=["work:w1"], compartment_id="A", order=0)]
+    seen = [
+        Observation(observation_id="o1", compartment_id="B", order=0, identity_keys=["work:w1"])
+    ]
+    report = diff_scan(library, seen, {"B"}, first_look={"B"})
+    assert [n.another_copy for n in report.compartments["B"].new_items] == [True]
+    # Scanned before: then it did move.
+    report = diff_scan(library, seen, {"B"})
+    assert [m.copy_id for m in report.compartments["B"].moved_in] == ["c1"]
+    # A was looked at as well, and the book is gone from there.
+    report = diff_scan(library, seen, {"A", "B"}, first_look={"B"})
+    assert [m.copy_id for m in report.compartments["B"].moved_in] == ["c1"]

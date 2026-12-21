@@ -324,16 +324,84 @@ def rank_candidates(query: BookQuery, candidates: Sequence[BookCandidate]) -> li
     return sorted(scored, key=lambda c: (round(c.score or 0.0, 2), c.popularity or 0), reverse=True)
 
 
-def display_title(read: str | None, catalogued: str) -> str:
+_SMALL_WORDS = {
+    *("a", "an", "the", "of", "and", "or", "nor", "but", "in", "on", "at", "to", "for"),
+    *("from", "by", "with", "as", "into"),
+}
+_ARTICLES = ("a ", "an ", "the ", "die ", "het ", "de ", "'n ")
+
+
+def _capitalised(word: str) -> str:
+    return word[:1].upper() + word[1:]
+
+
+def title_case(title: str) -> str:
+    """English title capitals: every word but the small ones."""
+    words = (title.lower() if title.isupper() else title).split()
+    out = []
+    for i, word in enumerate(words):
+        opens = i == 0 or words[i - 1][-1] in ":.-?!"
+        small = word.lower() in _SMALL_WORDS and not opens and i < len(words) - 1
+        mixed = any(c.isupper() for c in word[1:])  # McEwan, iPhone, AD
+        out.append(word.lower() if small else word if mixed else _capitalised(word))
+    return " ".join(out)
+
+
+def display_title(read: str | None, catalogued: str, language: str | None = None) -> str:
     """The nicer spelling of the same title.
 
     Catalogues use sentence case and add notes in brackets ("The ingenious Edgar Jones",
-    "Tales from King Arthur (Wordsworth Collection)"); the spine usually looks better.
+    "Tales from King Arthur (Wordsworth Collection)"); the spine usually looks better, unless
+    it left out an article ("Da Vinci Code") or shouts in capitals.
     """
-    plain = " ".join(_PARENTHETICAL.sub(" ", catalogued).split()) or catalogued
-    if read and not read.isupper() and _clean_title(read) == _clean_title(plain):
-        return read
-    return plain
+    title = " ".join(_PARENTHETICAL.sub(" ", catalogued).split()) or catalogued
+    if read and not read.isupper() and _clean_title(read) == _clean_title(title):
+        dropped_article = title.lower().startswith(_ARTICLES) and not read.lower().startswith(
+            _ARTICLES
+        )
+        title = title if dropped_article else read
+    if language == "en":
+        return title_case(title)
+    return _capitalised(title.lower()) if title.isupper() else title
+
+
+_LIFE_DATES = re.compile(r",?\s*\(?\b(?:b\.\s*)?\d{3,4}\??\s*(?:-\s*(?:\d{3,4})?)?\)?\.?$")
+
+
+def tidy_author(name: str) -> str:
+    """A name as people write it: no "Surname, First.", no life dates, no shouting."""
+    name = _LIFE_DATES.sub("", " ".join(name.split())).strip(" ,;")
+    if name.endswith(".") and not re.search(r"\b[A-Z]\.$", name):
+        name = name[:-1]
+    if "," in name and _is_inverted_name(name):
+        last, _, first = name.partition(",")
+        if fold(first) not in _NAME_SUFFIXES:
+            name = f"{first.strip()} {last.strip()}"
+    letters = [c for c in name if c.isalpha()]
+    if len(letters) > 4 and all(c.isupper() for c in letters):
+        name = " ".join(
+            w if "." in w or len(w) == 1 else "-".join(p.capitalize() for p in w.split("-"))
+            for w in name.split()
+        )
+    return name
+
+
+def main_authors(read: Sequence[str], catalogued: Sequence[str]) -> list[str]:
+    """Who wrote it. Catalogues also list translators, narrators and misspellings.
+
+    The spine decides when it names someone the catalogue knows too. Otherwise one or two
+    names are taken as authors; a longer list usually starts with the author.
+    """
+    names: list[str] = []
+    for name in map(tidy_author, catalogued):
+        if name and not any(author_similarity(name, n) >= 0.9 for n in names):
+            names.append(name)
+    named = [n for n in names if any(author_similarity(n, r) >= 0.75 for r in read)]
+    if named:
+        return named
+    if not names:
+        return [tidy_author(r) for r in read]
+    return names if len(names) <= 2 else names[:1]
 
 
 # --------------------------------------------------------------------------- dedupe

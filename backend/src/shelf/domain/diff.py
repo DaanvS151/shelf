@@ -191,7 +191,9 @@ def _location_cost(obs: Observation, copy: KnownCopy) -> float:
 
 
 def assign_copies(
-    library: Sequence[KnownCopy], observations: Sequence[Observation]
+    library: Sequence[KnownCopy],
+    observations: Sequence[Observation],
+    may_match: Callable[[Observation, KnownCopy], bool] | None = None,
 ) -> list[Assignment]:
     """Match each observation to at most one copy, globally cheapest pairs first."""
     copies = {c.copy_id: c for c in library}
@@ -204,7 +206,7 @@ def assign_copies(
             continue
         for copy in library:
             key_cost = _key_cost(obs.identity_keys, copy.identity_keys)
-            if key_cost is None:
+            if key_cost is None or (may_match and not may_match(obs, copy)):
                 continue
             pairs.append((key_cost + _location_cost(obs, copy), obs.observation_id, copy.copy_id))
 
@@ -284,6 +286,7 @@ def diff_scan(
     observations: Sequence[Observation],
     scope: Iterable[str],
     covered: Callable[[KnownCopy], bool] | None = None,
+    first_look: Iterable[str] = (),
 ) -> ChangeReport:
     """Compare a scan session's observations with the library's last known positions.
 
@@ -291,9 +294,21 @@ def diff_scan(
     observations are added automatically. Copies last seen in a scoped compartment that
     were not observed anywhere in the session are reported as not seen, unless ``covered``
     says the photos didn't show the place where they were.
+
+    ``first_look`` lists compartments nobody has scanned before. A book seen there that we
+    also have elsewhere is a second copy, not a move, unless this scan also looked at the
+    other place and didn't find it.
     """
     scope_ids = set(scope) | {o.compartment_id for o in observations}
-    assignments = assign_copies(library, observations)
+    new_ground = set(first_look)
+
+    def may_match(obs: Observation, copy: KnownCopy) -> bool:
+        if obs.compartment_id not in new_ground or copy.compartment_id is None:
+            return True
+        looked = copy.compartment_id in scope_ids and (covered is None or covered(copy))
+        return looked or copy.compartment_id == obs.compartment_id
+
+    assignments = assign_copies(library, observations, may_match)
     by_obs = {a.observation_id: a for a in assignments}
     copies = {c.copy_id: c for c in library}
 
