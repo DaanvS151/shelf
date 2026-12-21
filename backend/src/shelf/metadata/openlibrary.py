@@ -119,6 +119,16 @@ def _str_list(value: Any) -> list[str]:
     return [item for item in value if isinstance(item, str) and item]
 
 
+def _cover_ids(value: Any) -> list[int]:
+    return [c for c in value if isinstance(c, int) and c > 0] if isinstance(value, list) else []
+
+
+def _refs(value: Any) -> list[dict[str, Any]]:
+    """``[{"key": "/languages/eng"}]``, without anything malformed."""
+    items = value if isinstance(value, list) else []
+    return [r for r in items if isinstance(r, dict) and isinstance(r.get("key"), str)]
+
+
 def _first_cover_id(value: Any) -> int | None:
     """Open Library uses ``-1`` for deleted covers."""
     if isinstance(value, int) and value > 0:
@@ -241,6 +251,16 @@ class WorkRecord:
     series: list[SeriesRef]
 
 
+@dataclass(frozen=True, slots=True)
+class EditionRecord:
+    """One printing of a work, as far as choosing a cover needs it."""
+
+    title: str
+    publishers: list[str]
+    languages: list[str]
+    cover_ids: list[int]
+
+
 class OpenLibrarySource:
     """:class:`~shelf.metadata.base.MetadataSource` backed by Open Library."""
 
@@ -341,16 +361,39 @@ class OpenLibrarySource:
                         source_id=key,
                     )
                 )
-        covers = work.get("covers")
         return WorkRecord(
             description=description_text(work.get("description")),
             subjects=unique(_str_list(work.get("subjects")))[:40],
-            cover_ids=[c for c in covers if isinstance(c, int) and c > 0]
-            if isinstance(covers, list)
-            else [],
+            cover_ids=_cover_ids(work.get("covers")),
             author_keys=_ref_keys(work.get("authors"), _AUTHOR_KEY, nested="author"),
             series=series,
         )
+
+    async def editions(self, work_id: str, limit: int = 80) -> list[EditionRecord]:
+        """The printings of a work that have a cover."""
+        if not _WORK_KEY.match(work_id):
+            return []
+        page = await self._http.get_json(
+            f"{self._base}{work_id}/editions.json",
+            params={"limit": str(limit)},
+            allow_not_found=True,
+        )
+        entries = page.get("entries") if isinstance(page, dict) else None
+        out = []
+        for entry in entries if isinstance(entries, list) else []:
+            covers = _cover_ids(entry.get("covers"))
+            title = entry.get("title")
+            if covers and isinstance(title, str):
+                codes = [r["key"].rsplit("/", 1)[-1] for r in _refs(entry.get("languages"))]
+                out.append(
+                    EditionRecord(
+                        title=title,
+                        publishers=_str_list(entry.get("publishers")),
+                        languages=[c for c in map(normalize_language, codes) if c],
+                        cover_ids=covers,
+                    )
+                )
+        return out
 
     async def author_record(self, key: str) -> AuthorRecord | None:
         record = await self._get_record(key) if _AUTHOR_KEY.match(key) else None

@@ -141,3 +141,37 @@ def enrich() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+@app.command()
+def link(
+    person: Annotated[str | None, typer.Option(help="Whose phone; default the owner")] = None,
+    address: Annotated[str, typer.Option(help="Where phones reach the server")] = (
+        "http://localhost:8000"
+    ),
+) -> None:
+    """Make a one-time link (with a QR code) that signs in a phone."""
+    import segno
+    from sqlalchemy import create_engine, select
+    from sqlalchemy.orm import Session
+
+    from shelf.config import Settings
+    from shelf.db.models import AppUser, MemberRole, Membership
+    from shelf.services.access import sign_in_link
+
+    with Session(create_engine(Settings().database_url)) as db:
+        query = select(Membership, AppUser).join(AppUser, AppUser.id == Membership.user_id)
+        members = db.execute(query.order_by(AppUser.created_at)).tuples().all()
+        fitting = [
+            m
+            for m, user in members
+            if (user.display_name == person if person else m.role == MemberRole.OWNER)
+        ]
+        if not fitting:
+            names = ", ".join(user.display_name for _, user in members) or "nobody yet"
+            raise typer.BadParameter(f"no such person; the library knows {names}")
+        token = sign_in_link(db, fitting[0].library_id, fitting[0].user_id)
+        db.commit()
+    url = f"{address.rstrip('/')}/join#{token}"
+    segno.make(url, error="l").terminal(compact=True)
+    typer.echo(f"\n{url}\nWorks once, for 24 hours.")

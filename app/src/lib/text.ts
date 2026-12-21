@@ -39,3 +39,12 @@ export function numbers(list: number[]): string {
   }
   return runs.length < 2 ? (runs[0] ?? '') : `${runs.slice(0, -1).join(', ')} and ${runs.at(-1)}`;
 }
+
+const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+
+/** "middle section, fourth shelf from the top, left half" → "middle, 4th shelf, left half" */
+export const brief = (shelf: string) =>
+  shelf
+    .replace(' section', '')
+    .replace(' shelf from the top', ' shelf')
+    .replace(/\b[a-z]+\b/g, (word) => (NTH.includes(word) ? ordinal(NTH.indexOf(word) + 1) : word));

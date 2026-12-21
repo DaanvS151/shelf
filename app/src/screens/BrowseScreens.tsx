@@ -1,0 +1,400 @@
+/** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
+import { Camera, Heart } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { api } from '../api';
+import { BookRow, Empty, GhostRow, Link, placeLine, Section, TopBar, VolumeShelf } from '../components/Bits';
+import { PlacePhoto } from '../components/PlacePhoto';
+import { BookPicker, UnitDrawing } from '../components/Pickers';
+import { ShelfRow } from '../components/ShelfRow';
+import { toast } from '../components/Toasts';
+import { sortable, type Book, type Library } from '../data/library';
+import { change, sync } from '../data/store';
+import type { Item, Series, Volume } from '../data/types';
+import { bounds } from '../lib/geometry';
+import { useSize } from '../lib/hooks';
+import { go, goBack } from '../lib/router';
+import { capital, numbers, plural, volumeNumber, when } from '../lib/text';
+
+// ------------------------------------------------------------------------------ all books
+
+type Order = 'title' | 'author' | 'new';
+
+export function BooksScreen({ library }: { library: Library }) {
+  const [order, setOrder] = useState<Order>('title');
+  const groups = useMemo(() => {
+    const surname = (b: Book) => b.authors[0]?.name.split(' ').at(-1) ?? '';
+    const key = (b: Book) =>
+      order === 'title' ? sortable(b.work.title) : order === 'author' ? sortable(`${surname(b)} ${b.byline}`) : '';
+    const added = (b: Book) => b.copies[0]?.added ?? '';
+    const books = library.owned.sort((a, b) =>
+      order === 'new' ? added(b).localeCompare(added(a)) : key(a).localeCompare(key(b)),
+    );
+    const out = new Map<string, Book[]>();
+    for (const book of books) {
+      const first = key(book).charAt(0).toUpperCase();
+      const head = order === 'new' ? capital(added(book) ? when(added(book)) : 'Earlier') : /\p{L}/u.test(first) ? first : '0–9';
+      out.set(head, [...(out.get(head) ?? []), book]);
+    }
+    return [...out];
+  }, [library, order]);
+  return (
+    <main>
+      <TopBar title={plural(library.owned.length, 'title')} />
+      <div className="list">
+        <div className="choice" role="group" aria-label="Sort by">
+          {([['title', 'Title'], ['author', 'Author'], ['new', 'Newest']] as const).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={order === value} onClick={() => setOrder(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {groups.map(([head, books]) => (
+          <section key={head} className="letter">
+            <h2>{head}</h2>
+            {books.map((book) => (
+              <BookRow key={book.work.id} book={book} />
+            ))}
+          </section>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+// --------------------------------------------------------------------------------- series
+
+export function AllSeriesScreen({ library }: { library: Library }) {
+  const gaps = library.gaps;
+  const complete = library.data.series.filter((s) => {
+    const main = s.volumes.filter((v) => !v.extra);
+    return main.length > 1 && main.every((v) => v.work);
+  });
+  return (
+    <main>
+      <TopBar title="Series" />
+      <div className="page">
+        {!library.data.series.length && <Empty title="No series found yet">
+          <p>Once books are recognised, their series are looked up on Wikidata and appear here with the gaps.</p>
+        </Empty>}
+        {complete.length > 0 && (
+          <Section title="Complete">
+            <div className="serieslist">
+              {complete.map((s) => (
+                <SeriesCard key={s.id} library={library} series={s} line={`All ${s.volumes.filter((v) => !v.extra).length}`} />
+              ))}
+            </div>
+          </Section>
+        )}
+        {gaps.length > 0 && (
+          <Section title="With gaps">
+            <div className="serieslist">
+              {gaps.map(({ series, have, missing }) => (
+                <SeriesCard key={series.id} library={library} series={series} line={`${have} of ${have + missing.length}`} />
+              ))}
+            </div>
+          </Section>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function SeriesCard({ library, series, line }: { library: Library; series: Series; line: string }) {
+  return (
+    <Link to={`/series/${series.id}`} className="seriescard">
+      <VolumeShelf library={library} series={series} limit={24} />
+      <b>{series.name}</b>
+      <span>{line}</span>
+    </Link>
+  );
+}
+
+export function SeriesScreen({ library, id }: { library: Library; id: string }) {
+  const series = library.series.get(id);
+  if (!series) return <Lost />;
+  const main = series.volumes.filter((v) => !v.extra);
+  const extras = series.volumes.filter((v) => v.extra);
+  const missing = main.filter((v) => !v.work);
+  const have = main.length - missing.length;
+  const missingNumbers = missing.flatMap((v) => (v.number !== undefined ? [v.number] : []));
+  const wished = new Set(library.data.wishlist.map((w) => sortable(w.title)));
+  const author = main.flatMap((v) => (v.work ? (library.book(v.work)?.byline ?? []) : []))[0];
+  const wish = (volume: Volume) => {
+    void change({ kind: 'wish', title: volume.title, authors: author ? [author] : [], series: series.id });
+    toast(`${volume.title} is on the wish list`);
+  };
+  const row = (volume: Volume, n: number) => {
+    const book = volume.work ? library.book(volume.work) : undefined;
+    const number = volume.number !== undefined ? volumeNumber(volume.number) : '';
+    return (
+      <li key={n} className="volume">
+        <span className="volume__number">{number}</span>
+        {book ? (
+          <BookRow book={book} />
+        ) : (
+          <>
+            <GhostRow title={volume.title} line={wished.has(sortable(volume.title)) ? 'On the wish list' : ['Not here', volume.year].filter(Boolean).join(' · ')} />
+            {!wished.has(sortable(volume.title)) && (
+              <button type="button" className="round" aria-label={`Add ${volume.title} to the wish list`} onClick={() => wish(volume)}>
+                <Heart />
+              </button>
+            )}
+          </>
+        )}
+      </li>
+    );
+  };
+  return (
+    <main>
+      <TopBar title={series.name} back="/series" />
+      <div className="page">
+        <div>
+          <VolumeShelf library={library} series={series} limit={60} />
+          <p className="lead">
+            {missing.length === 0
+              ? `You have all ${main.length}.`
+              : `You have ${have} of ${main.length}. ${missingNumbers.length && missingNumbers.length < 12 ? `Missing: ${numbers(missingNumbers)}.` : ''}`}
+          </p>
+        </div>
+        <ol>{main.map(row)}</ol>
+        {extras.length > 0 && (
+          <Section title="Side stories and collections">
+            <ol>{extras.map(row)}</ol>
+          </Section>
+        )}
+        <p className="source">Volume list from Wikidata</p>
+      </div>
+    </main>
+  );
+}
+
+// -------------------------------------------------------------------------------- author
+
+export function AuthorScreen({ library, id }: { library: Library; id: string }) {
+  const author = library.authors.get(id);
+  if (!author) return <Lost />;
+  const books = library.booksBy(id).sort((a, b) => (a.work.year ?? 9999) - (b.work.year ?? 9999));
+  const life = author.born && (author.died ? `${author.born} to ${author.died}` : `Born ${author.born}`);
+  return (
+    <main>
+      <TopBar title={author.name} />
+      <div className="page">
+        {(author.bio || life) && (
+          <div className="about">
+            {life && <p className="source">{life}</p>}
+            {author.bio && <p>{author.bio}</p>}
+          </div>
+        )}
+        <Section title={`${plural(books.length, 'book')} on your shelves`}>
+          {books.map((book) => (
+            <BookRow key={book.work.id} book={book} />
+          ))}
+        </Section>
+      </div>
+    </main>
+  );
+}
+
+// ------------------------------------------------------------------- bookcases and shelves
+
+export function UnitScreen({ library, id }: { library: Library; id: string }) {
+  const unit = library.units.get(id);
+  if (!unit) return <Lost />;
+  const count = (shelf: string) => {
+    const books = library.itemsOn(shelf).filter((i) => i.kind === 'book');
+    return { all: books.length, known: books.filter((i) => i.copy).length };
+  };
+  const total = unit.compartments.map((c) => count(c.id)).reduce((a, b) => ({ all: a.all + b.all, known: a.known + b.known }), { all: 0, known: 0 });
+  const shade = (shelf: string) => {
+    const { all, known } = count(shelf);
+    if (!all) return undefined;
+    return `color-mix(in oklab, #8fb7d6 ${Math.round((known / all) * 100)}%, #e6c39a)`;
+  };
+  return (
+    <main>
+      <TopBar title={capital(unit.name)} />
+      <div className="page">
+        <p className="lead">
+          {library.rooms.get(unit.room)?.name}. {plural(total.all, 'book')} seen, {total.known} recognised.
+        </p>
+        <UnitDrawing unit={unit} onPick={(shelf) => go(`/shelf/${shelf}`)} fill={shade} label={(shelf) => String(count(shelf).all || '')} />
+        <p className="key">
+          <span style={{ background: '#8fb7d6' }} /> recognised
+          <span style={{ background: '#e6c39a' }} /> needs a closer photo
+        </p>
+        <p className="buttons">
+          <Link className="button" to="/scan">
+            <Camera aria-hidden /> Scan shelves
+          </Link>
+          <Link className="button button--soft" to={`/explore?unit=${unit.id}`}>
+            See it in 3D
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export function ShelfScreen({ library, id }: { library: Library; id: string }) {
+  const place = library.shelves.get(id);
+  const [ref, { width }] = useSize<HTMLDivElement>();
+  if (!place) return <Lost />;
+  const items = library.itemsOn(id);
+  const [x0, y0, x1, y1] = bounds(place.shelf.polygon);
+  // Fill the width when that keeps the spines readable; otherwise scroll sideways.
+  const scale = Math.max(0.62, Math.min(1.1, (width - 36) / (x1 - x0), 330 / (y1 - y0)));
+  const open = (item: Item) => {
+    const book = library.bookOf(item);
+    go(book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`);
+  };
+  const siblings = place.unit.compartments;
+  const n = siblings.indexOf(place.shelf);
+  return (
+    <main>
+      <TopBar title={capital(place.shelf.name || place.unit.name)} back={`/unit/${place.unit.id}`} />
+      <div className="wall shelfview" ref={ref}>
+        <div className="shelfview__scroll">
+          <ShelfRow library={library} place={place} scale={scale} onPick={open} eager />
+        </div>
+      </div>
+      <div className="page">
+        <nav className="beside" aria-label="Other shelves">
+          {[siblings[n - 1], siblings[n + 1]].map((other, side) =>
+            other ? (
+              <Link key={other.id} replace to={`/shelf/${other.id}`}>
+                {side ? 'Next: ' : 'Before: '}
+                {other.name || other.label}
+              </Link>
+            ) : (
+              <span key={side} />
+            ),
+          )}
+        </nav>
+        <div>
+          {items.filter((i) => i.copy).map((item) => {
+            const book = library.bookOf(item);
+            return book && <BookRow key={item.id} book={book} note={<span>{capital(item.where.spot)}</span>} />;
+          })}
+          {items.some((i) => i.kind === 'book' && !i.copy) && (
+            <p className="hint gap-above">
+              {plural(items.filter((i) => i.kind === 'book' && !i.copy).length, 'book')} here {items.filter((i) => i.kind === 'book' && !i.copy).length === 1 ? "isn't" : "aren't"} recognised yet. A closer photo usually settles it.
+            </p>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/** Something on the shelf the app couldn't name. */
+export function ItemScreen({ library, id }: { library: Library; id: string }) {
+  const [naming, setNaming] = useState(false);
+  const item = library.items.get(id);
+  if (!item) return <Lost />;
+  const unit = library.shelves.get(item.shelf)?.unit;
+  const name = item.label ?? (item.kind === 'prop' ? 'Ornament' : 'Unread spine');
+  const answer = async (work: Promise<unknown>, text: string) => {
+    try {
+      await work;
+      toast(text);
+      await sync();
+      goBack();
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+    }
+  };
+  return (
+    <main>
+      <TopBar />
+      <div className="page">
+        <div className="where">
+          <h2>{name}</h2>
+          <p>
+            {placeLine(item)}
+            {item.where.spot && `: ${item.where.spot}`}
+          </p>
+          {unit && item.box && <PlacePhoto item={item} unit={unit} alt={name} />}
+        </div>
+        {item.kind === 'book' && (
+          <>
+            <p className="lead">
+              {item.question
+                ? 'The checker has a suggestion for this one.'
+                : item.far
+                  ? 'This spine was only seen from a distance. Take a closer photo of the shelf and it will usually be read by itself.'
+                  : "This spine couldn't be read. If you know the book, name it here."}
+            </p>
+            <p className="buttons">
+              {item.question ? (
+                <Link className="button" to={`/review?item=${item.id}`}>
+                  Look at it
+                </Link>
+              ) : (
+                <Link className="button" to="/scan">
+                  <Camera aria-hidden /> Take a closer photo
+                </Link>
+              )}
+              <button type="button" className="button button--soft" onClick={() => setNaming(true)}>
+                I know this book
+              </button>
+              <button type="button" className="button button--soft" onClick={() => void answer(api.notABook(item.id), 'Marked as an ornament')}>
+                Not a book
+              </button>
+            </p>
+          </>
+        )}
+      </div>
+      {naming && (
+        <BookPicker
+          title="Which book is it?"
+          start={item.label ?? ''}
+          onClose={() => setNaming(false)}
+          onPick={(book) => {
+            setNaming(false);
+            void answer(api.accept(item.id, book.raw), `${book.title} added`);
+          }}
+        />
+      )}
+    </main>
+  );
+}
+
+// ------------------------------------------------------------------------------- lent out
+
+export function LentScreen({ library }: { library: Library }) {
+  const lent = library.lent;
+  const out = library.data.copies.filter((c) => c.status === 'out');
+  const missing = library.data.copies.filter((c) => c.status === 'missing');
+  const row = (list: typeof out) =>
+    list.flatMap((copy) => {
+      const book = library.book(copy.work);
+      return book ? [<BookRow key={copy.id} book={book} />] : [];
+    });
+  return (
+    <main>
+      <TopBar title="Off the shelves" back="/more" />
+      <div className="page">
+        {!lent.length && !out.length && !missing.length && <Empty title="Everything is where it belongs" />}
+        {lent.length > 0 && <Section title="Lent out">{row(lent.map((l) => l.copy))}</Section>}
+        {out.length > 0 && <Section title="Somewhere in the house">{row(out)}</Section>}
+        {missing.length > 0 && <Section title="Not seen in the last scan">{row(missing)}</Section>}
+      </div>
+    </main>
+  );
+}
+
+export function Lost() {
+  return (
+    <main>
+      <TopBar />
+      <Empty title="That isn't here any more">
+        <p className="buttons">
+          <Link className="button" to="/" replace>
+            To the library
+          </Link>
+        </p>
+      </Empty>
+    </main>
+  );
+}
+

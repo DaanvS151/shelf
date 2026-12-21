@@ -46,6 +46,26 @@ class Storage:
             raise ValueError("could not encode image")
         return self.put(kind, data.tobytes(), "webp")
 
+    def scaled(self, key: str, width: int) -> Path:
+        """A smaller version for the screen, made once and kept next to the originals."""
+        original = self.path(key)
+        small = self.root / "scaled" / str(width) / f"{key.replace('/', '-')}.webp"
+        if small.exists():
+            return small
+        image = cv2.imread(str(original), cv2.IMREAD_COLOR)
+        if image is None or image.shape[1] <= width:
+            return original
+        height = max(1, round(image.shape[0] * width / image.shape[1]))
+        image = cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
+        ok, data = cv2.imencode(".webp", image, [cv2.IMWRITE_WEBP_QUALITY, 80])
+        if not ok:
+            return original
+        small.parent.mkdir(parents=True, exist_ok=True)
+        partial = small.with_suffix(f".{uuid.uuid4().hex[:8]}.part")
+        partial.write_bytes(data.tobytes())
+        partial.replace(small)
+        return small
+
     def path(self, key: str) -> Path:
         """Path for a key. Rejects anything that isn't one of ours (no path tricks)."""
         if not _KEY.match(key):

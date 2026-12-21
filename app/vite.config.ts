@@ -1,60 +1,61 @@
-import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Brand colours, kept in sync with src/styles/tokens.css
-const INK = '#14110f';
+const WALL = '#36566f'; // the same blue as --wall in src/styles/base.css
+const SERVER = process.env.SHELF_SERVER ?? 'http://127.0.0.1:8000';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     VitePWA({
+      disable: mode === 'demo',
       registerType: 'autoUpdate',
-      injectRegister: false, // registered from src/main.tsx via virtual:pwa-register
-      includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
+      injectRegister: false, // registered in src/main.tsx
+      includeAssets: ['icons/*'],
       manifest: {
         id: '/',
-        name: 'Shelf — home library',
+        name: 'Shelf',
         short_name: 'Shelf',
-        description: 'Find, catalogue and explore the books in your house.',
+        description: 'The books in this house, and where they are.',
         lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
-        theme_color: INK,
-        background_color: INK,
-        categories: ['books', 'lifestyle', 'productivity'],
+        theme_color: WALL,
+        background_color: WALL,
+        categories: ['books', 'lifestyle'],
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Search the library', short_name: 'Search', url: '/' },
-          { name: 'Review scans', short_name: 'Review', url: '/review' },
+          { name: 'Do I have this book?', short_name: 'Lens', url: '/lens' },
+          { name: 'Scan shelves', short_name: 'Scan', url: '/scan' },
         ],
       },
       workbox: {
-        // App shell + the latin font subsets. Photos are cached at runtime (below)
-        // so the install stays small.
-        globPatterns: ['**/*.{js,css,html,svg,png}', '**/*latin*.woff2'],
+        globPatterns: ['**/*.{js,css,html,svg,png}', '**/*-latin-*.woff2'],
+        maximumFileSizeToCacheInBytes: 4_000_000,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//, /^\/media\//, /^\/mcp/, /^\/health/],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/samples/'),
+            // Pictures never change under the same name.
+            urlPattern: ({ url }) => url.pathname.startsWith('/media/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'shelf-photos',
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheName: 'pictures',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 6000, purgeOnQuotaError: true },
             },
           },
         ],
       },
     }),
   ],
-  build: {
-    target: 'es2022',
-    cssCodeSplit: true,
-  },
-});
+  base: mode === 'demo' ? './' : '/',
+  build: { target: 'es2022', outDir: mode === 'demo' ? 'dist-demo' : 'dist' },
+  server: { proxy: Object.fromEntries(['/api', '/media', '/mcp', '/health'].map((path) => [path, SERVER])) },
+}));

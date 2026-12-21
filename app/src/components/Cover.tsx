@@ -21,6 +21,8 @@ export function clothFor(title: string): string {
   return CLOTHS[n % CLOTHS.length];
 }
 
+const initial = (title: string) => title.replace(/^(the|a|an|die|het|de|'n) /i, '').charAt(0).toUpperCase();
+
 export function Cover({
   title,
   author,
@@ -48,14 +50,14 @@ export function Cover({
     );
   }
   const cloth = colour ?? clothFor(title);
-  const small = width < 70;
+  const small = width < 70; // too small for words: a monogram instead
   return (
     <span
       className={`cover cover--set${small ? ' cover--small' : ''}${ghost ? ' cover--ghost' : ''}`}
-      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 5.2 : 9.5) }}
+      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 2.1 : 9.5) }}
       aria-hidden
     >
-      <b>{title}</b>
+      <b>{small ? initial(title) : title}</b>
       {author && !small && <i>{author}</i>}
     </span>
   );

@@ -9,7 +9,9 @@ has one, a model may write a short note, marked as such.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
+import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -43,6 +45,7 @@ from shelf.metadata.base import AsyncCache, MetadataSourceError, RetryPolicy
 from shelf.metadata.matching import author_similarity, title_similarity
 from shelf.metadata.openlibrary import (
     AuthorRecord,
+    EditionRecord,
     OpenLibrarySource,
     WorkRecord,
     cover_url_for_id,
@@ -57,9 +60,11 @@ logger = logging.getLogger(__name__)
 BATCH = 25
 PARALLEL = 6
 COVER_MAX_SIDE = 900
+COVER_WIDTHS = (96, 200, 400)
 SERIES_MAX_AGE = timedelta(days=60)
 # "Part of the series" also covers publishers' catalogues; those aren't something to complete.
 MAX_SERIES_VOLUMES = 80
+_NOT_A_SERIES = re.compile(r"list of |category:", re.IGNORECASE)
 
 
 @dataclass
@@ -71,6 +76,7 @@ class _Book:
     year: int | None
     ol_key: str | None
     language: str | None
+    publisher: str | None
     has_description: bool
     has_cover: bool
     cover_url: str | None
@@ -139,13 +145,15 @@ class Enricher:
                 .order_by(Work.created_at, Work.id)
                 .limit(BATCH)
             ).all()
-            languages = dict(
-                db.execute(
-                    select(Edition.work_id, func.max(Edition.language))
+            printings = {
+                work_id: (language, publisher)
+                for work_id, language, publisher in db.execute(
+                    select(Edition.work_id, func.max(Edition.language), func.max(Edition.publisher))
                     .where(Edition.work_id.in_([w.id for w in works]))
                     .group_by(Edition.work_id)
-                ).all()
-            )
+                )
+            }
+            unknown = (None, None)
             return [
                 _Book(
                     work_id=w.id,
@@ -154,7 +162,8 @@ class Enricher:
                     author_ids=[a.author_id for a in w.authors],
                     year=w.first_publish_year,
                     ol_key=w.source_ids.get("openlibrary"),
-                    language=languages.get(w.id) or w.original_language,
+                    language=printings.get(w.id, unknown)[0] or w.original_language,
+                    publisher=printings.get(w.id, unknown)[1],
                     has_description=bool(w.description),
                     has_cover=bool(w.cover_image),
                     cover_url=w.cover_url,
@@ -178,8 +187,7 @@ class Enricher:
                     found.wikidata_id = ref.source_id
                     found.series = [*ref.series, *found.series]
                 if not book.has_cover:
-                    ids = found.record.cover_ids if found.record else []
-                    found.cover = await self._cover(book.cover_url, ids)
+                    found.cover = await self._cover(book, found.record)
                 if not book.has_description and not found.description and not found.failed:
                     found.description = await self._note(book)
                     found.description_source = "model" if found.description else None
@@ -234,10 +242,17 @@ class Enricher:
             found.failed = True
         return found
 
-    async def _cover(self, url: str | None, cover_ids: Sequence[int]) -> str | None:
-        """Our own copy of a cover, the largest that can be had."""
-        urls = [url.replace("-M.jpg", f"-{size}.jpg") for size in "LM"] if url else []
-        for cover_id in cover_ids[:3]:
+    async def _cover(self, book: _Book, record: WorkRecord | None) -> str | None:
+        """Our own copy of a cover: of a printing like ours if possible, as large as we can get."""
+        editions: list[EditionRecord] = []
+        if book.ol_key:
+            with contextlib.suppress(MetadataSourceError):
+                editions = await self.openlibrary.editions(book.ol_key)
+        ids = covers_like_ours(editions, book.title, book.language, book.publisher)[:4]
+        urls = [cover_url_for_id(cover_id, size) for cover_id in ids for size in ("L", "M")]
+        if book.cover_url:
+            urls += [book.cover_url.replace("-M.jpg", f"-{size}.jpg") for size in "LM"]
+        for cover_id in record.cover_ids[:3] if record else []:
             urls += [cover_url_for_id(cover_id, size) for size in ("L", "M")]
         for candidate in dict.fromkeys(urls):
             try:
@@ -248,8 +263,14 @@ class Enricher:
                 continue
             image = await asyncio.to_thread(_as_cover, response.content)
             if image is not None:
-                return await asyncio.to_thread(self.storage.put_image, FileKind.COVER, image)
+                return await asyncio.to_thread(self._keep_cover, image)
         return None
+
+    def _keep_cover(self, image: np.ndarray) -> str:
+        key = self.storage.put_image(FileKind.COVER, image)
+        for width in COVER_WIDTHS:  # ready before anyone asks
+            self.storage.scaled(key, width)
+        return key
 
     async def _note(self, book: _Book) -> str | None:
         if self.router is None or not book.authors:
@@ -281,7 +302,8 @@ class Enricher:
                     work.source_ids = {**work.source_ids, "wikidata": result.wikidata_id}
                 self._save_authors(db, work, result.authors)
                 for ref in result.series:
-                    attach_series(db, work, ref)
+                    if not _NOT_A_SERIES.match(ref.name):
+                        attach_series(db, work, ref)
                 if not result.failed:
                     work.enriched_at = datetime.now(UTC)
             bump(db, library_id)
@@ -355,13 +377,36 @@ class Enricher:
             bump(db, library_id)
 
 
+def covers_like_ours(
+    editions: Sequence[EditionRecord], title: str, language: str | None, publisher: str | None
+) -> list[int]:
+    """Cover ids, best first: printings with our title, in our language, from our publisher.
+
+    Left out are translations, which have another title or another language.
+    """
+    ranked = []
+    for edition in editions:
+        same_title = title_similarity(title, edition.title) >= 0.85
+        same_language = language in edition.languages if language and edition.languages else None
+        if same_language is False or not (same_title or same_language):
+            continue
+        ours = fold(publisher or "")
+        same_publisher = bool(ours) and any(
+            ours in fold(p) or fold(p) in ours for p in edition.publishers if fold(p)
+        )
+        ranked.append((same_publisher, bool(same_language), same_title, edition.cover_ids[0]))
+    ranked.sort(key=lambda r: r[:3], reverse=True)
+    return list(dict.fromkeys(r[3] for r in ranked))
+
+
 def _as_cover(data: bytes) -> np.ndarray | None:
     try:
         image = load_image(data, max_side=COVER_MAX_SIDE)
     except ValueError:
         return None
     height, width = image.shape[:2]
-    blank = float(image.std()) < 6
+    spread = float(image.std())
+    blank = spread < 6 or (spread < 12 and float(image.mean()) > 235)  # a title page, or nothing
     return None if height < 120 or width < 60 or blank else image
 
 

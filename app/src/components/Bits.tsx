@@ -4,7 +4,7 @@ import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react';
 import type { Book, Library } from '../data/library';
 import type { Copy, Item, Series } from '../data/types';
 import { go, goBack } from '../lib/router';
-import { volumeNumber, when } from '../lib/text';
+import { brief, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
 import { sizeOf, Spine } from './Spine';
 
@@ -56,8 +56,8 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-/** "Study · middle section, third shelf from the top" */
-export const placeLine = (item: Item) => [item.where.room, item.where.shelf || item.where.unit].filter(Boolean).join(' · ');
+/** "Study · middle, 3rd shelf, left half" */
+export const placeLine = (item: Item) => [item.where.room, brief(item.where.shelf) || item.where.unit].filter(Boolean).join(' · ');
 
 export function statusLine(copy: Copy): string | undefined {
   if (copy.status === 'lent') {

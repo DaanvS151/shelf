@@ -7,7 +7,6 @@ import logging
 import uuid
 from typing import Any
 
-import cv2
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
@@ -17,7 +16,6 @@ from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.metadata.base import BookQuery
 from shelf.services.ops import apply_op
 from shelf.services.scans import ScanError
-from shelf.storage import Storage
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["library"])
@@ -139,27 +137,6 @@ async def picture(
     if not path.exists():
         raise HTTPException(404, "No such picture")
     if w is not None:
-        path = await asyncio.to_thread(_scaled, services.storage, f"{kind}/{name}", w)
+        width = next((s for s in WIDTHS if s >= w), WIDTHS[-1])
+        path = await asyncio.to_thread(services.storage.scaled, f"{kind}/{name}", width)
     return FileResponse(path, headers=FOREVER)
-
-
-def _scaled(storage: Storage, key: str, wanted: int) -> Any:
-    """A smaller version, made once and kept next to the originals."""
-    width = next((s for s in WIDTHS if s >= wanted), WIDTHS[-1])
-    original = storage.path(key)
-    small = storage.root / "scaled" / str(width) / f"{key.replace('/', '-')}.webp"
-    if small.exists():
-        return small
-    image = cv2.imread(str(original), cv2.IMREAD_COLOR)
-    if image is None or image.shape[1] <= width:
-        return original
-    height = max(1, round(image.shape[0] * width / image.shape[1]))
-    image = cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
-    ok, data = cv2.imencode(".webp", image, [cv2.IMWRITE_WEBP_QUALITY, 80])
-    if not ok:
-        return original
-    small.parent.mkdir(parents=True, exist_ok=True)
-    partial = small.with_suffix(f".{uuid.uuid4().hex[:6]}.part")
-    partial.write_bytes(data.tobytes())
-    partial.replace(small)
-    return small
