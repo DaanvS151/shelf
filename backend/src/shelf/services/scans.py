@@ -218,6 +218,19 @@ class ScanService:
                 db.get_one(Unit, unit_id).overview_capture_id = capture.id
             return capture.id
 
+    def set_shelf(self, scan_id: uuid.UUID, capture_id: uuid.UUID, shelf: uuid.UUID) -> None:
+        """The person says which shelf a photo shows; it has to be read again for that."""
+        with self.sessions.begin() as db:
+            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            capture = db.get(Capture, capture_id, with_for_update=True)
+            if scan is None or capture is None or capture.scan_session_id != scan_id:
+                raise ScanError("That photo isn't part of this scan")
+            if scan.status != ScanStatus.OPEN:
+                raise ScanError("This scan is already finished; start a new one")
+            capture.compartment_id = shelf
+            capture.unit_id = db.get_one(Compartment, shelf).unit_id
+            capture.status, capture.homography = CaptureStatus.QUEUED, None
+
     # ---------------------------------------------------------------- one photo
 
     async def process_photo(self, capture_id: uuid.UUID, *, last_try: bool = True) -> None:
@@ -994,6 +1007,9 @@ class _Settlement:
             "entries": self.entries,
             "compartments": sorted(self.scan.scope, key=lambda c: self.labels.get(c, c)),
             "failed_photos": len(failed),
+            "unplaced_photos": sum(
+                1 for c in self.captures.values() if not (c.homography or c.compartment_id)
+            ),
         }
 
 

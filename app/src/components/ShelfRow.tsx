@@ -22,6 +22,7 @@ export const ShelfRow = memo(function ShelfRow({
   place,
   scale,
   picked,
+  marks,
   onPick,
   headroom,
   eager = false,
@@ -30,6 +31,8 @@ export const ShelfRow = memo(function ShelfRow({
   place: Place;
   scale: number;
   picked?: Id;
+  /** Items to point out with a ribbon. */
+  marks?: Set<Id>;
   onPick: (item: Item) => void;
   /** Height to draw in mm; taller shelves are cut off above. Default: the whole shelf. */
   headroom?: number;
@@ -53,7 +56,7 @@ export const ShelfRow = memo(function ShelfRow({
           <button
             key={item.id}
             type="button"
-            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}`}
+            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ' is-marked' : ''}`}
             aria-label={title}
             onClick={() => onPick(item)}
             style={{

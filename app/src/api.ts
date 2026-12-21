@@ -17,61 +17,91 @@ export class Offline extends Error {
   }
 }
 
+export type EntryType =
+  | 'new'
+  | 'found'
+  | 'moved_in'
+  | 'moved_within'
+  | 'not_seen'
+  | 'corrected'
+  | 'to_review'
+  | 'needs_photo';
+
+/** One line of a scan report. */
 export interface ScanEntry {
-  type: 'new' | 'found' | 'moved_in' | 'moved_within' | 'not_seen' | 'corrected' | 'to_review' | 'needs_photo' | string;
+  type: EntryType;
   compartment?: Id;
   copy?: Id;
-  item?: Id;
   title?: string;
-  before?: string;
+  /** The item on the shelf, for books that are not settled. */
+  placement?: Id;
+  /** The shelf it came from. */
   from?: Id;
+  /** A second copy of a book we already had. */
   again?: boolean;
 }
 
 export interface Capture {
   id: Id;
-  status: 'uploaded' | 'reading' | 'read' | 'failed' | string;
+  status: 'queued' | 'reading' | 'done' | 'failed';
   error?: string | null;
   image: string;
   width: number;
   height: number;
   unit?: Id | null;
   shelf?: Id | null;
-  quality?: { sharpness?: number; warnings?: string[] } | null;
+  quality?: { verdict: 'ok' | 'warn' | 'retake'; reasons: string[] } | null;
+  /** Recognised where on the bookcase this was taken. */
   placed: boolean;
   found?: number | null;
 }
 
 export interface Scan {
   id: Id;
-  status: 'open' | 'processing' | 'done' | 'undone' | 'failed' | string;
+  status: 'open' | 'processing' | 'done' | 'undone' | 'failed';
   started: string;
   finished?: string | null;
   photos: number;
-  counts: Record<string, number>;
+  counts: Partial<Record<EntryType | 'unchanged', number>>;
   shelves: Id[];
   overview: boolean;
+  /** Photos that couldn't be used. */
+  lost: number;
   captures?: Capture[];
   entries?: ScanEntry[];
 }
 
+/** One book the lens saw, and what that means for this library. */
 export interface Verdict {
   title: string;
-  authors?: string[];
+  authors: string[];
+  confidence: number;
+  /** have: on our shelves; inside: in a collected edition we have; missing: a gap in a series we collect. */
   verdict: 'have' | 'inside' | 'wished' | 'missing' | 'new';
-  say?: string;
   work?: Id;
-  where?: string;
-  cover?: string;
+  copies?: Id[];
+  /** Where it is in the photo, 0 to 1000. */
+  box?: [x0: number, y0: number, x1: number, y1: number];
+  year?: number;
   coverUrl?: string;
-  series?: { id?: Id; name: string; number?: number; have?: number[]; missing?: string[] };
-  raw?: Record<string, unknown>;
-  [key: string]: unknown;
+  /** The catalogue record; goes back unchanged to add or wish for the book. */
+  book?: Record<string, unknown>;
+  series?: {
+    id?: Id;
+    name: string;
+    number?: number | null;
+    position?: string | null;
+    have: (number | null)[];
+    missing?: (number | null)[];
+    of?: number;
+  };
 }
 
 export type LibrarianEvent =
   | { text: string }
   | { doing: string }
+  /** Works to light up in the 3D room. */
+  | { show: Id[] }
   | { books: Id[]; done: true }
   | { error: string };
 
@@ -118,7 +148,7 @@ function form(fields: Record<string, string | Blob | undefined>): FormData {
   const data = new FormData();
   for (const [name, value] of Object.entries(fields)) {
     if (value === undefined) continue;
-    if (value instanceof Blob) data.append(name, value, value instanceof File ? value.name : 'photo.jpg');
+    if (value instanceof Blob) data.append(name, value, value instanceof File ? value.name : name === 'audio' ? 'speech.webm' : 'photo.jpg');
     else data.append(name, value);
   }
   return data;
@@ -140,7 +170,7 @@ export const api = {
   removeDevice: (id: Id) => remove(`/api/devices/${id}`),
   link: (who: { person?: Id; new_person?: string }) => post<{ url: string; qr: string }>('/api/links', who),
   token: (name: string) => post<{ token: string; url: string }>('/api/tokens', { name }),
-  about: () => json<Record<string, unknown>>('/api/about'),
+  about: () => json<{ version: string; voice: boolean; models: Record<string, string> }>('/api/about'),
 
   catalogue: (q: { title?: string; author?: string; isbn?: string }) =>
     json<Candidate[]>(`/api/catalogue?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][])}`),
@@ -151,6 +181,7 @@ export const api = {
   startScan: () => post<Scan>('/api/scans'),
   scan: (id: Id) => json<Scan>(`/api/scans/${id}`),
   addPhoto: (scan: Id, photo: Blob, shelf?: Id) => send<Capture>(`/api/scans/${scan}/photos`, { photo, shelf }),
+  placePhoto: (scan: Id, capture: Id, shelf: Id) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf }),
   dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),
@@ -171,9 +202,19 @@ export const api = {
   lens: (what: { photo?: Blob; isbn?: string }, signal?: AbortSignal) =>
     send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
 
+  hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),
+  async speak(text: string): Promise<Blob> {
+    const response = await call('/api/voice/speak', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    return response.blob();
+  },
+
   /** The librarian's answer as it is being written. */
   async *ask(
-    question: { text: string; conversation: string; photo?: Blob; voice?: boolean },
+    question: { text: string; conversation: string; photo?: Blob; voice?: boolean; persona?: string },
     signal?: AbortSignal,
   ): AsyncGenerator<LibrarianEvent> {
     const response = await call('/api/ask', {

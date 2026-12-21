@@ -33,6 +33,7 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate, Orientation
 from shelf.services.catalog import bump, identify_copy, save_copy, save_work
+from shelf.services.house import resize_unit
 from shelf.services.scans import ScanError, before_state
 
 logger = logging.getLogger(__name__)
@@ -127,6 +128,14 @@ class RenameUnit(_Op):
     name: str = Field(min_length=1, max_length=200)
 
 
+class MeasureUnit(_Op):
+    """The true outside width of a place, from a tape measure. Everything in it scales along."""
+
+    kind: Literal["measure_unit"]
+    unit: uuid.UUID
+    width_mm: float = Field(gt=100, lt=20000)
+
+
 type AnyOp = Annotated[
     TakeOut
     | Lend
@@ -140,7 +149,8 @@ type AnyOp = Annotated[
     | Wish
     | Unwish
     | RenameRoom
-    | RenameUnit,
+    | RenameUnit
+    | MeasureUnit,
     Field(discriminator="kind"),
 ]
 OPS: TypeAdapter[AnyOp] = TypeAdapter(AnyOp)
@@ -348,3 +358,9 @@ class _Applier:
         if unit is None or unit.library_id != self.library_id:
             raise ScanError("That bookcase doesn't exist")
         unit.name = op.name.strip()
+
+    def _measure_unit(self, op: MeasureUnit) -> None:
+        unit = self.db.get(Unit, op.unit)
+        if unit is None or unit.library_id != self.library_id or not unit.width_mm:
+            raise ScanError("That bookcase doesn't exist")
+        resize_unit(self.db, unit, op.width_mm / unit.width_mm, measured="tape")

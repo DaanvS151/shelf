@@ -96,7 +96,7 @@ def import_house(
                 height_mm=u["height_mm"],
                 depth_mm=u.get("depth_mm"),
                 outline=u["outline"],
-                appearance={**u.get("appearance", {}), "measured": u.get("measured", False)},
+                appearance={**u.get("appearance", {}), "measured": ""},
                 compartments=[
                     Compartment(label=c["label"], polygon=c["polygon"], depth_mm=c.get("depth_mm"))
                     for c in u["compartments"]
@@ -179,7 +179,10 @@ def add_unit(
         height_mm=round(height),
         depth_mm=DEFAULT_DEPTH_MM,
         outline=[[0, 0], [width, 0], [width, height], [0, height]],
-        appearance={"style": "painted-white", "measured": bool(new.width_mm or new.height_mm)},
+        appearance={
+            "style": "painted-white",
+            "measured": "tape" if new.width_mm or new.height_mm else "",
+        },
         compartments=grid(label, new.rows, width, height),
     )
     db.add(unit)
@@ -187,6 +190,63 @@ def add_unit(
     bump(db, library_id)
     to_face = photo_to_face(corners, (0, 0, width, height)) if corners else None
     return unit, to_face
+
+
+def resize_unit(db: Session, unit: Unit, factor: float, *, measured: str) -> None:
+    """Correct the scale of a place, and of everything known to stand in it.
+
+    A photo gives proportions, never size. Once one true length is known (a tape measure, or a
+    book whose edition has a published height) every millimetre follows from it.
+    """
+    from shelf.db.models import Capture, Detection, Placement
+
+    if not 0.2 < factor < 5:
+        raise ScanError("That size can't be right for this place")
+
+    def points(shape: list[Any]) -> list[Any]:
+        return [[round(x * factor, 1), round(y * factor, 1)] for x, y in shape]
+
+    def box(b: dict[str, Any] | None) -> dict[str, Any] | None:
+        return b and {k: v * factor if k in ("x0", "y0", "x1", "y1") else v for k, v in b.items()}
+
+    unit.width_mm = unit.width_mm and round(unit.width_mm * factor, 1)
+    unit.height_mm = unit.height_mm and round(unit.height_mm * factor, 1)
+    unit.depth_mm = unit.depth_mm and round(unit.depth_mm * factor, 1)
+    unit.outline = points(unit.outline)
+    look = dict(unit.appearance)
+    if look.get("board_mm"):
+        look["board_mm"] = round(look["board_mm"] * factor, 1)
+    unit.appearance = {**look, "measured": measured}
+    for c in unit.compartments:
+        c.polygon = points(c.polygon)
+        c.depth_mm = c.depth_mm and round(c.depth_mm * factor, 1)
+    shelves = [c.id for c in unit.compartments]
+    for placement in db.scalars(select(Placement).where(Placement.compartment_id.in_(shelves))):
+        placement.box = box(placement.box)
+    stretch = np.diag([factor, factor, 1.0])
+    for capture in db.scalars(select(Capture).where(Capture.unit_id == unit.id)):
+        if capture.homography:
+            capture.homography = (stretch @ np.array(capture.homography)).tolist()
+    for seen in db.scalars(select(Detection).join(Capture).where(Capture.unit_id == unit.id)):
+        seen.box_face = box(seen.box_face)
+    db.flush()
+
+
+def calibrate_house(db: Session, library_id: uuid.UUID, path: Path) -> list[str]:
+    """Apply the scale a house file worked out from books of known size. Returns what changed."""
+    changed = []
+    for u in json.loads(path.read_text())["units"]:
+        known = u.get("calibration")
+        unit = db.scalar(
+            select(Unit).where(Unit.library_id == library_id, Unit.label == u["label"])
+        )
+        if not known or unit is None or unit.appearance.get("measured") == "books":
+            continue
+        resize_unit(db, unit, known["scale"], measured="books")
+        changed.append(f"{unit.label} {unit.width_mm:.0f} x {unit.height_mm:.0f} mm")
+    if changed:
+        bump(db, library_id)
+    return changed
 
 
 def remove_unit(db: Session, library_id: uuid.UUID, unit_id: uuid.UUID) -> None:

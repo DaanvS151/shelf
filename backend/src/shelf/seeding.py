@@ -15,7 +15,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from shelf.db.models import Capture
-from shelf.services.house import create_library, import_house
+from shelf.services.house import calibrate_house, create_library, import_house
 from shelf.wiring import Services, running_services
 
 PHOTOS_AT_ONCE = 4
@@ -70,6 +70,9 @@ async def seed_library(
                 if "overview" not in p.name
             ]
             log(f"{len(photos)} close-ups: {await read_scan(services, scan_id, photos)}")
+        with services.sessions.begin() as db:
+            for line in calibrate_house(db, library_id, house):
+                log(f"scaled to books of known size: {line}")
         if details:
             log(f"{await services.enricher.run(library_id)} books looked up")
         return library_id

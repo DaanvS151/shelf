@@ -1,5 +1,5 @@
 {
- "note": "First version of the house, worked out from the two overview photos: camera position recovered from the frame corners, scale set from books of known size. Expect about 5% error until measured with a tape.",
+ "note": "First version of the house, worked out from the two overview photos: camera position recovered from the frame corners. The outlines below are as first drawn; 'calibration' holds the scale that makes them true, from books whose edition has a published size (see docs/CALIBRATION.md).",
  "rooms": [
   {
    "key": "blue-room",
@@ -19,7 +19,6 @@
    "width_mm": 2518,
    "height_mm": 2400,
    "depth_mm": 290,
-   "measured": false,
    "outline": [
     [
      0,
@@ -679,7 +678,63 @@
       ]
      ]
     }
-   ]
+   ],
+   "calibration": {
+    "scale": 0.957,
+    "uncertainty": 0.004,
+    "books": [
+     {
+      "edition": "The Lovely Bones, Picador 2003 (9780330485388)",
+      "published_mm": 196,
+      "measured_mm": 197.0
+     },
+     {
+      "edition": "Q & A, Black Swan 2006 (9780552772501)",
+      "published_mm": 198,
+      "measured_mm": 197.6
+     },
+     {
+      "edition": "The Book Thief, Black Swan 2007 (9780552773898)",
+      "published_mm": 198,
+      "measured_mm": 196.6
+     },
+     {
+      "edition": "F. R. Leavis: A Life in Criticism, Penguin 1997 (9780140250275)",
+      "published_mm": 198,
+      "measured_mm": 196.8
+     },
+     {
+      "edition": "The Chosen, Penguin (9780140030945)",
+      "published_mm": 198,
+      "measured_mm": 198.4
+     },
+     {
+      "edition": "The Ingenious Edgar Jones, Headline Review",
+      "published_mm": 198,
+      "measured_mm": 197.0
+     },
+     {
+      "edition": "The Kalahari Typing School for Men, Abacus 2004 (9780349117041)",
+      "published_mm": 196,
+      "measured_mm": 196.8
+     },
+     {
+      "edition": "The Last Wish, Gollancz",
+      "published_mm": 198,
+      "measured_mm": 198.6
+     },
+     {
+      "edition": "Hamlet, Dover Thrift (9780486272788)",
+      "published_mm": 209.6,
+      "measured_mm": 209.3
+     },
+     {
+      "edition": "3 Willows, Delacorte 2009 (9780385736763)",
+      "published_mm": 216.7,
+      "measured_mm": 217.5
+     }
+    ]
+   }
   },
   {
    "label": "B",
@@ -689,7 +744,6 @@
    "width_mm": 2122,
    "height_mm": 3440,
    "depth_mm": 330,
-   "measured": false,
    "outline": [
     [
      0,
@@ -1088,7 +1142,28 @@
       ]
      ]
     }
-   ]
+   ],
+   "calibration": {
+    "scale": 0.928,
+    "uncertainty": 0.01,
+    "books": [
+     {
+      "edition": "Jules Verne: Seven Novels, Barnes & Noble 2011 (9781435122956)",
+      "published_mm": 241,
+      "measured_mm": 240.8
+     },
+     {
+      "edition": "The Count of Monte Cristo, Barnes & Noble 2011 (9781435132115)",
+      "published_mm": 240,
+      "measured_mm": 239.2
+     },
+     {
+      "edition": "The Lord of the Rings, illustrated by Alan Lee, HarperCollins 1991 (9780261102309)",
+      "published_mm": 254,
+      "measured_mm": 253.9
+     }
+    ]
+   }
   }
  ],
  "closeups": [

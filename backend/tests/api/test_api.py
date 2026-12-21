@@ -172,6 +172,39 @@ def test_from_an_empty_house_to_a_library_and_back(phone):
     assert again.status_code == 409 and "undone" in again.json()["detail"]
 
 
+def test_a_photo_nobody_can_place_waits_for_the_person(phone):
+    """A shelf without a photo of the whole: the app asks which shelf a close-up shows."""
+    place = {"name": "Bedside table", "room": "Bedroom", "rows": [1]}
+    added = phone.client.post("/api/units", data={"place": json.dumps(place)}).json()
+    unit = next(u for u in phone.snapshot()["units"] if u["id"] == added["unit"])
+    shelf = unit["compartments"][0]["id"]
+
+    region = SHELVES["A-1-1"]
+    phone.router.shelf, phone.router.regions = START, [region]
+    scan = phone.client.post("/api/scans").json()
+    url = f"/api/scans/{scan['id']}"
+    photo = {"photo": ("p.jpg", START.photo(region), "image/jpeg")}
+    capture = phone.client.post(f"{url}/photos", files=photo).json()
+
+    def read() -> dict:
+        for _ in range(200):
+            (card,) = phone.client.get(url).json()["captures"]
+            if card["status"] == "done":
+                return card
+            time.sleep(0.05)
+        raise AssertionError(card)
+
+    assert not read()["placed"]
+    answer = phone.client.post(f"{url}/photos/{capture['id']}/shelf", json={"shelf": shelf})
+    assert answer.status_code == 200, answer.text
+    assert read()["placed"]
+    phone.client.post(f"{url}/finish")
+    assert phone.wait_for_scan(scan["id"])["counts"]["new"] == 3
+    snapshot = phone.snapshot()
+    assert {i["shelf"] for i in snapshot["items"]} == {shelf}
+    assert any(i["where"]["spot"].endswith("left") for i in snapshot["items"])
+
+
 def test_details_arrive_after_a_scan(phone):
     phone.add_bookcase(START)
     for _ in range(100):
@@ -234,6 +267,29 @@ def test_changes_from_the_phone(phone):
     assert not bad["ok"] and "library" in bad["error"]
     history = phone.client.get(f"/api/history/{dune['id']}").json()
     assert [h["kind"] for h in history] == ["moved", "lent", "placed"]
+
+
+def test_a_tape_measure_corrects_the_size_of_everything(phone):
+    phone.add_bookcase(START)
+    before = phone.snapshot()
+    unit = before["units"][0]
+    assert phone.op("measure_unit", unit=unit["id"], width_mm=unit["width"] * 0.9)["ok"]
+    after = phone.snapshot()
+    resized = after["units"][0]
+    assert resized["height"] == pytest.approx(unit["height"] * 0.9, abs=0.2)
+    assert resized["appearance"]["measured"] == "tape"
+    sizes = {i["id"]: i["box"] for i in before["items"] if i["box"]}
+    for item in after["items"]:
+        assert item["box"] == pytest.approx([v * 0.9 for v in sizes[item["id"]]], abs=1.1)
+
+    def in_photo(u: dict, x: float, y: float) -> list[float]:
+        m = u["photo"]["fromFace"]
+        a, b, w = (row[0] * x + row[1] * y + row[2] for row in m)
+        return [a / w, b / w]
+
+    x, y = unit["compartments"][0]["polygon"][2]  # still the same spot in the photo
+    assert in_photo(resized, x * 0.9, y * 0.9) == pytest.approx(in_photo(unit, x, y), abs=0.5)
+    assert not phone.op("measure_unit", unit=str(uuid.uuid4()), width_mm=900)["ok"]
 
 
 def test_lens_knows_what_we_have_and_what_is_missing(phone):

@@ -64,6 +64,7 @@ def scan_card(db: Session, scan: ScanSession, *, full: bool = True) -> dict[str,
         "photos": len(photos),
         "counts": report.get("counts", {}),
         "shelves": report.get("compartments", []),
+        "lost": report.get("failed_photos", 0) + report.get("unplaced_photos", 0),
         "overview": bool(photos) and all(p.kind == CaptureKind.OVERVIEW for p in photos),
     }
     if full:
@@ -144,6 +145,32 @@ async def add_photo(
         return services.scans.add_photo(scan_id, data, compartment_id=shelf)
 
     capture_id = await asyncio.to_thread(store)
+    await services.jobs.photo_added(capture_id)
+    with services.sessions() as db:
+        return _capture_card(db.get_one(Capture, capture_id))
+
+
+class OnShelf(BaseModel):
+    shelf: uuid.UUID
+
+
+@router.post("/scans/{scan_id}/photos/{capture_id}/shelf")
+async def set_shelf(
+    scan_id: uuid.UUID,
+    capture_id: uuid.UUID,
+    body: OnShelf,
+    services: ServicesDep,
+    visitor: VisitorDep,
+) -> dict[str, Any]:
+    """Say which shelf a photo shows, when that couldn't be worked out from the photo."""
+
+    def save() -> None:
+        with services.sessions() as db:
+            _scan(db, visitor, scan_id)
+            _own_shelf(db, visitor, body.shelf)
+        services.scans.set_shelf(scan_id, capture_id, body.shelf)
+
+    await asyncio.to_thread(save)
     await services.jobs.photo_added(capture_id)
     with services.sessions() as db:
         return _capture_card(db.get_one(Capture, capture_id))

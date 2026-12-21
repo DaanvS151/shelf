@@ -83,7 +83,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'scan':
       return <ScanScreen library={library} />;
     case 'scan-session':
-      return <ScanSessionScreen library={library} id={params.id} />;
+      return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} />;
     case 'review':
       return <ReviewScreen library={library} start={query.get('item') ?? undefined} />;
     case 'new-place':

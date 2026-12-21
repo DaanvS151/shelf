@@ -1,4 +1,129 @@
-/* being written */
-export default function ScanScreen(_: Record<string, unknown>) {
-  return null;
+/** Where scanning starts: what needs a closer look, what needs an answer, and earlier scans. */
+import { Camera, ChevronRight, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { api, type Scan } from '../api';
+import { Link, Section } from '../components/Bits';
+import { UnitDrawing } from '../components/Pickers';
+import { Spine } from '../components/Spine';
+import { Sheet } from '../components/Sheet';
+import { toast } from '../components/Toasts';
+import type { Library } from '../data/library';
+import { coverage, SHADES } from '../lib/coverage';
+import { useLoad } from '../lib/hooks';
+import { go } from '../lib/router';
+import { capital, plural, when } from '../lib/text';
+
+export default function ScanScreen({ library }: { library: Library }) {
+  const { data: scans, reload } = useLoad(api.scans, [library.data.revision]);
+  const [busy, setBusy] = useState(false);
+  const [shelf, setShelf] = useState<string>();
+  const begin = async (at?: string) => {
+    setBusy(true);
+    try {
+      const scan = await api.startScan();
+      go(`/scan/${scan.id}${at ? `?shelf=${at}` : ''}`);
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+      setBusy(false);
+      reload();
+    }
+  };
+  const questions = library.questions;
+  const place = shelf ? library.shelves.get(shelf) : undefined;
+  const seen = shelf ? coverage(library, shelf) : undefined;
+  return (
+    <main>
+      <header className="wall wall--plain">
+        <div className="page page--head">
+          <h1>Scan shelves</h1>
+          <p>Photograph a shelf from close by. The books are read, compared with what stood there before, and put in their place.</p>
+          <p className="buttons">
+            <button type="button" className="button button--light" disabled={busy} onClick={() => void begin()}>
+              <Camera aria-hidden /> {busy ? 'Opening the camera' : 'Start scanning'}
+            </button>
+          </p>
+        </div>
+      </header>
+      <div className="page">
+        {questions.length > 0 && (
+          <Link to="/review" className="ask">
+            <span className="ask__spines" aria-hidden>
+              {questions.slice(0, 4).map((i) => (
+                <Spine key={i.id} item={i} title={library.titleOf(i)} scale={0.27} />
+              ))}
+            </span>
+            <span className="ask__text">
+              <b>{plural(questions.length, 'book needs', 'books need')} a quick look</b>
+              <span>The checker has a suggestion for each. You decide.</span>
+            </span>
+            <ChevronRight aria-hidden />
+          </Link>
+        )}
+        {library.data.units.map((unit) => (
+          <Section key={unit.id} title={capital(unit.name)} more={<Link to={`/unit/${unit.id}`}>Details</Link>}>
+            <UnitDrawing unit={unit} onPick={setShelf} fill={(id) => coverage(library, id).shade} label={(id) => String(coverage(library, id).unread || '')} />
+          </Section>
+        ))}
+        <p className="key">
+          <span style={{ background: SHADES.done }} /> recognised
+          <span style={{ background: SHADES.todo }} /> still to read; the number says how many
+        </p>
+        <Link to="/places/new" className="wide">
+          <span className="wide__label">
+            <Plus aria-hidden /> Add a bookcase or another place
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+        {scans && scans.length > 0 && (
+          <Section title="Earlier scans">
+            <ul className="log">
+              {scans.map((scan) => (
+                <li key={scan.id}>
+                  <Link to={`/scan/${scan.id}`}>
+                    <b>{capital(when(scan.started))}</b>
+                    <span>{summary(scan)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+      </div>
+      {place && seen && (
+        <Sheet title={capital(place.shelf.name || place.unit.name)} onClose={() => setShelf(undefined)}>
+          <div className="stack">
+            <p>
+              {seen.books === 0
+                ? 'Nothing seen here yet.'
+                : `${plural(seen.books, 'book')} seen, ${seen.books - seen.unread} recognised.`}
+            </p>
+            <button type="button" className="button" disabled={busy} onClick={() => void begin(shelf)}>
+              <Camera aria-hidden /> Photograph this shelf
+            </button>
+            <Link className="button button--soft" to={`/shelf/${shelf}`}>
+              See what stands here
+            </Link>
+          </div>
+        </Sheet>
+      )}
+    </main>
+  );
+}
+
+/** "3 photos: 18 new, 2 moved" */
+export function summary(scan: Scan): string {
+  const photos = plural(scan.photos, 'photo');
+  if (scan.status === 'open') return `${photos}, not finished yet`;
+  if (scan.status === 'processing') return `${photos}, being read`;
+  if (scan.status === 'failed') return `${photos}, could not be finished`;
+  const { counts: c } = scan;
+  const moved = (c.moved_in ?? 0) + (c.moved_within ?? 0);
+  const parts = [
+    c.new && `${c.new} new`,
+    c.unchanged && `${c.unchanged} where they were`,
+    moved && `${moved} moved`,
+    c.found && `${c.found} back`,
+    c.not_seen && `${c.not_seen} not seen`,
+  ].filter(Boolean);
+  return `${photos}: ${parts.join(', ') || 'nothing changed'}${scan.status === 'undone' ? ' (undone)' : ''}`;
 }

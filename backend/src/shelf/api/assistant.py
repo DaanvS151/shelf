@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
 from pydantic_ai.messages import (
     FunctionToolCallEvent,
+    FunctionToolResultEvent,
     PartDeltaEvent,
     PartStartEvent,
     TextPart,
@@ -26,6 +27,7 @@ from pydantic_ai.usage import UsageLimits
 
 from shelf.ai.librarian import LibrarianDeps, librarian
 from shelf.ai.models import Role
+from shelf.ai.personas import persona as persona_named
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
 from shelf.db.models import AppUser
@@ -43,6 +45,7 @@ _DOING = {
     "lent_out": "Checking what is lent out",
     "library_overview": "Counting books",
     "look_up_book": "Looking in the catalogue",
+    "show_books": "Lighting them up",
 }
 
 
@@ -103,6 +106,7 @@ async def ask(
     text: Annotated[str, Form(max_length=4000)] = "",
     conversation: Annotated[str, Form(max_length=80)] = "",
     voice: Annotated[bool, Form()] = False,
+    persona: Annotated[str, Form(max_length=20)] = "",
     photo: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
     """Talk to the librarian. Answers as lines of JSON: text as it comes, then the books."""
@@ -119,7 +123,11 @@ async def ask(
     with services.sessions() as db:
         name = db.get_one(AppUser, visitor.user_id).display_name
     deps = LibrarianDeps(
-        view=edition.view, lookup=services.resolver.resolve, voice=voice, reader_name=name
+        view=edition.view,
+        lookup=services.resolver.resolve,
+        voice=voice,
+        reader_name=name,
+        persona=persona_named(persona),
     )
     prompt: list[Any] = [text.strip() or "What book is this? Tell me about it."]
     if picture is not None:
@@ -127,6 +135,8 @@ async def ask(
     history = conversations.get(visitor.user_id, conversation) if conversation else []
 
     async def lines() -> AsyncIterator[str]:
+        shown: list[str] = []
+
         def line(**event: Any) -> str:
             return json.dumps(event, ensure_ascii=False) + "\n"
 
@@ -148,6 +158,9 @@ async def ask(
                         yield line(text=event.delta.content_delta)
                     elif isinstance(event, FunctionToolCallEvent):
                         yield line(doing=_DOING.get(event.part.tool_name, "Thinking"))
+                    elif isinstance(event, FunctionToolResultEvent) and deps.shown != shown:
+                        shown = deps.shown
+                        yield line(show=shown)
                     elif isinstance(event, AgentRunResultEvent) and conversation:
                         messages = _without_pictures(event.result.all_messages())
                         conversations.put(visitor.user_id, conversation, messages)

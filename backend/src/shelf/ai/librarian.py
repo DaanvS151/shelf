@@ -14,13 +14,14 @@ from typing import Any
 
 from pydantic_ai import Agent, RunContext
 
+from shelf.ai.personas import DEFAULT, MANNERS, Persona
 from shelf.metadata.base import BookQuery
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v1"
+LIBRARIAN_VERSION = "librarian-v2"
 
 INSTRUCTIONS = """\
-You are the librarian of a family's home library. You know their shelves and love books.
+You look after a family's home library and talk with them about their books.
 
 Facts about their library (what they own, where a book is, what is missing from a series,
 what is lent out) come only from the tools. Look before you answer; never guess a location or
@@ -35,9 +36,11 @@ When there is a photo, work out which book it shows first: read the title and au
 cover or spine, then search the library for it. If you can't read it, ask them to hold it
 closer.
 
-Speak like a well-read friend: warm, specific and short. When you say where a book is, use the
-words from the tool: room, bookcase, shelf, and position on it. Books are in English and
-Afrikaans; answer in the language of the question."""
+Their phone can show the room in 3D. When they ask to see books, or where something stands, find
+the books first and then call show_books with their ids, so that they light up on the shelves.
+
+When you say where a book is, use the words from the tool: room, section, shelf, and position on
+it. Books are in English and Afrikaans; answer in the language of the question."""
 
 VOICE = """\
 Your answer is read aloud. Two to four short sentences, plain words, no lists, no markdown, no
@@ -52,8 +55,11 @@ class LibrarianDeps:
     lookup: Callable[[BookQuery], Awaitable[list[Any]]] | None = None
     voice: bool = False
     reader_name: str | None = None
+    persona: Persona = DEFAULT
     # Works that came up, so the app can show them next to the answer.
     mentioned: list[str] = field(default_factory=list)
+    # Works to light up in the 3D view.
+    shown: list[str] = field(default_factory=list)
 
     def note(self, cards: list[dict[str, Any]]) -> None:
         for card in cards:
@@ -68,8 +74,12 @@ librarian: Agent[LibrarianDeps, str] = Agent(
 
 @librarian.instructions
 def _manner(ctx: RunContext[LibrarianDeps]) -> str:
-    who = f"You are talking to {ctx.deps.reader_name}. " if ctx.deps.reader_name else ""
-    return f"{who}Today is {date.today():%A %d %B %Y}. {VOICE if ctx.deps.voice else SCREEN}"
+    deps = ctx.deps
+    who = (
+        f"You are talking to {deps.reader_name}; use the name rarely. " if deps.reader_name else ""
+    )
+    now = f"{who}Today is {date.today():%A %d %B %Y}. {VOICE if deps.voice else SCREEN}"
+    return f"{deps.persona.character}\n\n{MANNERS}\n\n{now}"
 
 
 @librarian.tool
@@ -109,6 +119,21 @@ def series_status(
     """
     found = ctx.deps.view.series(name)
     return found[:12] or "There is no such series in the house."
+
+
+@librarian.tool
+def show_books(ctx: RunContext[LibrarianDeps], book_ids: list[str]) -> str:
+    """Light up books in the 3D view of the room, so the person sees where they stand.
+
+    Args:
+        book_ids: Ids from search results, in the order to show them; at most 40.
+    """
+    view = ctx.deps.view
+    known = [b for b in dict.fromkeys(book_ids) if b in view.copies or b in view.inside][:40]
+    if not known:
+        return "None of these ids is a book on the shelves; use ids from search_library."
+    ctx.deps.shown = known
+    return f"{len(known)} lit up on their screen. Say in a sentence where to look."
 
 
 @librarian.tool
