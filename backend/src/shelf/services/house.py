@@ -1,0 +1,210 @@
+"""Rooms, bookcases and compartments: loading a whole house, and adding places one by one."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from pydantic import BaseModel, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from shelf.db.models import (
+    AppUser,
+    CaptureKind,
+    CaptureStatus,
+    Compartment,
+    Library,
+    MemberRole,
+    Membership,
+    Room,
+    Unit,
+    UnitKind,
+)
+from shelf.imaging.frontview import photo_to_face
+from shelf.imaging.perspective import front_view
+from shelf.services.catalog import bump
+from shelf.services.scans import ScanError, ScanService
+
+DEFAULT_DEPTH_MM = 280.0
+
+
+class NewUnit(BaseModel):
+    """A place for books, as described in the app."""
+
+    name: str = Field(min_length=1, max_length=200)
+    room: str = Field(min_length=1, max_length=200)
+    # Shelves from top to bottom, each with its number of sections side by side.
+    rows: list[int] = Field(min_length=1, max_length=20)
+    width_mm: float | None = Field(default=None, gt=100, lt=20000)
+    height_mm: float | None = Field(default=None, gt=100, lt=6000)
+
+
+def create_library(db: Session, name: str, people: list[str]) -> tuple[Library, list[AppUser]]:
+    """A library and its people. Email is optional; people sign in with device links."""
+    library = Library(name=name)
+    db.add(library)
+    db.flush()
+    users = []
+    for n, person in enumerate(people):
+        user = AppUser(display_name=person, email=f"{uuid.uuid4().hex[:12]}@shelf.local")
+        db.add(user)
+        db.flush()
+        db.add(
+            Membership(
+                library_id=library.id,
+                user_id=user.id,
+                role=MemberRole.OWNER if n == 0 else MemberRole.MEMBER,
+            )
+        )
+        users.append(user)
+    db.flush()
+    return library, users
+
+
+def _room(db: Session, library_id: uuid.UUID, name: str) -> Room:
+    room = db.scalar(select(Room).where(Room.library_id == library_id, Room.name == name))
+    if room is None:
+        room = Room(library_id=library_id, name=name)
+        db.add(room)
+        db.flush()
+    return room
+
+
+def import_house(
+    sessions: sessionmaker[Session], scans: ScanService, library_id: uuid.UUID, path: Path
+) -> dict[str, uuid.UUID]:
+    """Load rooms, bookcases and compartments from a house file (see datasets/house).
+
+    Returns the overview capture per bookcase, ready to be read.
+    """
+    house: dict[str, Any] = json.loads(path.read_text())
+    room_names = {r["key"]: r["name"] for r in house["rooms"]}
+    pending: list[tuple[uuid.UUID, str, dict[str, Any]]] = []
+    with sessions.begin() as db:
+        for u in house["units"]:
+            unit = Unit(
+                library_id=library_id,
+                room_id=_room(db, library_id, room_names[u["room"]]).id,
+                label=u["label"],
+                name=u["name"],
+                kind=UnitKind(u["kind"]),
+                width_mm=u["width_mm"],
+                height_mm=u["height_mm"],
+                depth_mm=u.get("depth_mm"),
+                outline=u["outline"],
+                appearance={**u.get("appearance", {}), "measured": u.get("measured", False)},
+                compartments=[
+                    Compartment(label=c["label"], polygon=c["polygon"], depth_mm=c.get("depth_mm"))
+                    for c in u["compartments"]
+                ],
+            )
+            db.add(unit)
+            db.flush()
+            pending.append((unit.id, unit.label, u["overview"]))
+        bump(db, library_id)
+    captures = {}
+    for unit_id, label, overview in pending:
+        scan = scans.start(library_id, None)
+        captures[label] = scans.add_photo(
+            scan,
+            (path.parent / overview["image"]).read_bytes(),
+            unit_id=unit_id,
+            kind=CaptureKind.OVERVIEW,
+            to_face=photo_to_face(overview["image_quad"], overview["face_rect"]).tolist(),
+        )
+    return captures
+
+
+def _next_label(db: Session, library_id: uuid.UUID) -> str:
+    used = set(db.scalars(select(Unit.label).where(Unit.library_id == library_id)))
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        if letter not in used:
+            return letter
+    return f"U{len(used) + 1}"
+
+
+def grid(label: str, rows: list[int], width: float, height: float) -> list[Compartment]:
+    """Compartments for shelves of equal height, each split into equal sections."""
+    board = 18.0
+    row_height = (height - board * (len(rows) + 1)) / len(rows)
+    out = []
+    for r, sections in enumerate(rows):
+        y0 = board + r * (row_height + board)
+        section_width = (width - board * (sections + 1)) / sections
+        for s in range(sections):
+            x0 = board + s * (section_width + board)
+            name = f"{label}-{r + 1}" + (f"-{s + 1}" if sections > 1 else "")
+            x1, y1 = x0 + section_width, y0 + row_height
+            out.append(Compartment(label=name, polygon=[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]))
+    return out
+
+
+def add_unit(
+    db: Session,
+    library_id: uuid.UUID,
+    new: NewUnit,
+    *,
+    corners: list[tuple[float, float]] | None = None,
+    photo_size: tuple[int, int] | None = None,
+) -> tuple[Unit, np.ndarray | None]:
+    """Add a place. With an overview photo and its four corners the proportions come from the
+    photo, so one measurement (width or height) is enough; without any, sizes are typical.
+
+    Returns the unit and, when corners were given, the photo -> face mapping.
+    """
+    width, height = new.width_mm, new.height_mm
+    if corners and photo_size:
+        aspect = front_view(corners, *photo_size).aspect
+        if width and not height:
+            height = width / aspect
+        elif height and not width:
+            width = height * aspect
+        elif not width and not height:
+            height = 330.0 * len(new.rows)
+            width = height * aspect
+    width = width or 800.0
+    height = height or 330.0 * len(new.rows)
+    label = _next_label(db, library_id)
+    unit = Unit(
+        library_id=library_id,
+        room_id=_room(db, library_id, new.room).id,
+        label=label,
+        name=new.name,
+        kind=UnitKind.BOOKCASE if corners else UnitKind.SIMPLE,
+        width_mm=round(width),
+        height_mm=round(height),
+        depth_mm=DEFAULT_DEPTH_MM,
+        outline=[[0, 0], [width, 0], [width, height], [0, height]],
+        appearance={"style": "painted-white", "measured": bool(new.width_mm or new.height_mm)},
+        compartments=grid(label, new.rows, width, height),
+    )
+    db.add(unit)
+    db.flush()
+    bump(db, library_id)
+    to_face = photo_to_face(corners, (0, 0, width, height)) if corners else None
+    return unit, to_face
+
+
+def remove_unit(db: Session, library_id: uuid.UUID, unit_id: uuid.UUID) -> None:
+    """Take an empty place out of the house."""
+    from shelf.db.models import Capture, LocationEvent, Placement
+
+    unit = db.get(Unit, unit_id)
+    if unit is None or unit.library_id != library_id:
+        raise ScanError("That place doesn't exist")
+    ids = [c.id for c in unit.compartments]
+    if db.scalar(select(func.count(Placement.id)).where(Placement.compartment_id.in_(ids))):
+        raise ScanError("There are still books there; move them first")
+    if db.scalar(select(LocationEvent.id).where(LocationEvent.compartment_id.in_(ids)).limit(1)):
+        raise ScanError("This place has a history, so it stays; rename it instead")
+    unit.overview_capture_id = None
+    for capture in db.scalars(select(Capture).where(Capture.unit_id == unit.id)):
+        capture.unit_id = capture.compartment_id = None
+        capture.status = CaptureStatus.DONE
+    db.flush()
+    db.delete(unit)
+    bump(db, library_id)

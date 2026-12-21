@@ -53,6 +53,7 @@ SEARCH_FIELDS: tuple[str, ...] = (
     "edition_key",
     "cover_edition_key",
     "cover_i",
+    "edition_count",
 )
 MAX_AUTHORS = 5
 
@@ -156,6 +157,7 @@ def candidate_from_search_doc(
             [c for raw in _str_list(doc.get("language")) if (c := normalize_language(raw))]
         ),
         cover_url=cover_url_for_id(cover_id, base=covers_url) if cover_id else None,
+        popularity=doc.get("edition_count") if isinstance(doc.get("edition_count"), int) else None,
     )
 
 

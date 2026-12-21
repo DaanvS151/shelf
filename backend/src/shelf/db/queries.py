@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from shelf.db.models import Copy, CopyStatus, Edition, Placement
 from shelf.domain.diff import KnownCopy
+from shelf.domain.types import Box
 
 
 def identity_keys(copy: Copy, edition: Edition | None) -> list[str]:
@@ -40,6 +41,7 @@ def known_copies(session: Session, library_id: uuid.UUID) -> list[KnownCopy]:
             identity_keys=identity_keys(copy, edition),
             compartment_id=str(placement.compartment_id) if placement else None,
             order=placement.reading_order if placement else None,
+            box=Box.model_validate(placement.box) if placement and placement.box else None,
         )
         for copy, edition, placement in rows
     ]

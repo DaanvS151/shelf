@@ -113,4 +113,10 @@ class BookCandidate(BaseModel):
     series: list[SeriesRef] = Field(default_factory=list)
     cover_url: str | None = None
     description: str | None = None
+    contents: list[str] = Field(
+        default_factory=list, description="Works inside an omnibus or collected-works volume"
+    )
+    set_name: str | None = None  # publisher set, e.g. "Reader's Digest Best Loved Books"
+    volume: str | None = None
+    popularity: int | None = None  # number of known editions; breaks ties between namesakes
     score: float | None = None  # source- or matcher-specific relevance in [0, 1]

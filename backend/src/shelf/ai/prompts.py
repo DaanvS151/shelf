@@ -1,7 +1,7 @@
 """Versioned prompts. Bump the version whenever the text changes; it is stored with every result."""
 
-READER_VERSION = "reader-v1"
-VERIFIER_VERSION = "verifier-v1"
+READER_VERSION = "reader-v2"
+VERIFIER_VERSION = "verifier-v2"
 
 _SHELF_FACTS = """\
 About these shelves:
@@ -45,6 +45,16 @@ Read this single spine (or cover). The crop may be rotated; the text may run in 
 direction.
 """
 
+STRIPS_TASK = """\
+This sheet shows single spines cut out of a shelf photo, straightened and enlarged, one per
+row, each with a yellow number on the left. Every strip is turned so its long side is
+horizontal, so lettering may read normally, upside down (turn it in your mind by 180
+degrees) or be stacked or crosswise. Read each strip on its own and report it under its
+number. Strips are blurry: work letter by letter, and use what you know about books to
+complete a title only when the visible letters support it (then set inferred=true). If a
+strip is unreadable, leave title empty and set confidence to 0.
+"""
+
 VERIFIER_INSTRUCTIONS = f"""\
 You verify book identifications for a home library catalogue. You get one detected item at
 a time: the readings from the spine reader, the readings of its neighbours in the same
@@ -57,13 +67,20 @@ How to work:
    subtitle, Afrikaans spellings, an omnibus or set name.
 3. Use neighbours: matching spine designs and numbering point to sets and series.
 4. Decide:
-   - identified: call commit_identification with the best candidate, your confidence and a
-     one-sentence rationale a person can check quickly;
+   - identified: call commit_identification with the ref of the search result, your
+     confidence and a one-sentence rationale a person can check quickly;
    - not a book: call mark_not_a_book;
    - impossible to identify: finish with status unreadable and explain what is missing.
-5. If commit_identification is refused with a message from the user, treat the message as
+5. Readers slip: a confident reading can carry the neighbour's author, or the English title
+   of a book the databases list under its original title. When title and author don't match
+   any record, search the title alone and the author alone before you trust either.
+6. Collected works often show only an author or a set name on the spine. Name the volume
+   the way a person would ("George Orwell: Collected Novels") and list the works inside in
+   contents only if you know this edition; otherwise leave contents empty and stay below
+   0.85 so a person can check.
+7. If commit_identification is refused with a message from the user, treat the message as
    the strongest evidence you have, search again and commit a better candidate.
-Books that are in no database (common for Afrikaans and old sets) can be committed with
-source "model" and the details read from the spine.
+Books that are in no database (common for Afrikaans and old sets) are committed without a
+ref, with the title and authors read from the spine.
 Be honest about confidence: below 0.85 a person will be asked to approve.
 """

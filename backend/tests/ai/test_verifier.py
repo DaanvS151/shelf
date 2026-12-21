@@ -70,12 +70,10 @@ def scripted(steps):
     return FunctionModel(respond, model_name="fake-verifier")
 
 
-def final(status, chosen, confidence, rationale):
+def final(status, confidence, rationale):
     def step(messages, info):
         return info.output_tools[0].name, {
-            "detection_id": "d1",
             "status": status,
-            "chosen": chosen.model_dump() if chosen else None,
             "confidence": confidence,
             "rationale": rationale,
         }
@@ -97,9 +95,9 @@ async def test_confident_identification_is_saved_without_asking():
             lambda m, i: ("search_book_data", {"title": "The Lovely Bones", "author": "Sebold"}),
             lambda m, i: (
                 "commit_identification",
-                {"candidate": LOVELY_BONES.model_dump(), "confidence": 0.96, "rationale": "Exact"},
+                {"ref": "r1", "confidence": 0.96, "rationale": "Exact"},
             ),
-            final("confirmed", LOVELY_BONES, 0.96, "Title and author read clearly; one match."),
+            final("confirmed", 0.96, "Title and author read clearly; one match."),
         ]
     )
     deps = deps_for(reading, books)
@@ -126,7 +124,7 @@ async def test_unsure_identification_waits_for_a_person_and_learns_from_a_denial
         assert denial, "the person's hint must reach the model"
         assert "Brighton Rock" in str(denial[-1].content)
         return "commit_identification", {
-            "candidate": GREENE_SEQUEL.model_dump(),
+            "ref": "r2",
             "confidence": 0.7,
             "rationale": "User says it contains Brighton Rock",
         }
@@ -136,10 +134,10 @@ async def test_unsure_identification_waits_for_a_person_and_learns_from_a_denial
             lambda m, i: ("search_book_data", {"author": "Graham Greene"}),
             lambda m, i: (
                 "commit_identification",
-                {"candidate": GREENE_OMNIBUS.model_dump(), "confidence": 0.5, "rationale": "Guess"},
+                {"ref": "r1", "confidence": 0.5, "rationale": "Guess"},
             ),
             second_commit,
-            final("confirmed", GREENE_SEQUEL, 0.7, "Approved by the user."),
+            final("confirmed", 0.7, "Approved by the user."),
         ]
     )
     deps = deps_for(reading, books)
@@ -178,13 +176,44 @@ async def test_confident_not_a_book():
                 "mark_not_a_book",
                 {"what": "air freshener", "confidence": 0.97, "rationale": "Plastic dispenser"},
             ),
-            final("not_a_book", None, 0.97, "Air freshener, not a book."),
+            final("not_a_book", 0.97, "Air freshener, not a book."),
         ]
     )
     deps = deps_for(reading, FakeBooks([]))
     result = await verify_detection(deps, model)
     assert result.outcome.status == OutcomeStatus.NOT_A_BOOK
     assert deps.commits[0].status == OutcomeStatus.NOT_A_BOOK
+
+
+async def test_a_wrong_reference_is_sent_back_and_a_local_book_needs_a_title():
+    reading = SpineReading(
+        item_kind=ItemKind.BOOK, visible_text="DIE UILE", title="Die Uile", confidence=0.9
+    )
+
+    def after_refusal(messages, info):
+        return "commit_identification", {
+            "title": "Die Uile in die gimnasium",
+            "authors": ["Cor Dirks"],
+            "confidence": 0.9,
+            "rationale": "Printed on the spine",
+        }
+
+    model = scripted(
+        [
+            lambda m, i: (
+                "commit_identification",
+                {"ref": "r9", "confidence": 0.9, "rationale": "Made-up reference"},
+            ),
+            after_refusal,
+            final("confirmed", 0.9, "Read from the spine."),
+        ]
+    )
+    deps = deps_for(reading, FakeBooks([]))
+    await verify_detection(deps, model)
+    (commit,) = deps.commits
+    assert commit.candidate.source == "model"
+    assert commit.candidate.title == "Die Uile in die gimnasium"
+    assert commit.candidate.authors == ["Cor Dirks"]
 
 
 def test_detection_prompt_includes_neighbours():

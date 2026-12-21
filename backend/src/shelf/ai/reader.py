@@ -10,8 +10,14 @@ from pydantic_ai import Agent, BinaryContent, ModelResponse, NativeOutput, Promp
 from pydantic_ai.models import Model
 
 from shelf.ai.models import OutputMode
-from shelf.ai.prompts import COMPARTMENT_TASK, READER_INSTRUCTIONS, READER_VERSION, SPINE_TASK
-from shelf.ai.schemas import CompartmentReading, SpineReading
+from shelf.ai.prompts import (
+    COMPARTMENT_TASK,
+    READER_INSTRUCTIONS,
+    READER_VERSION,
+    SPINE_TASK,
+    STRIPS_TASK,
+)
+from shelf.ai.schemas import CompartmentReading, SpineReading, StripSheetReading
 
 
 class Provenance(BaseModel):
@@ -31,6 +37,11 @@ class CompartmentResult(BaseModel):
 
 class SpineResult(BaseModel):
     reading: SpineReading
+    provenance: Provenance
+
+
+class StripsResult(BaseModel):
+    reading: StripSheetReading
     provenance: Provenance
 
 
@@ -60,6 +71,31 @@ def _provenance(result: Any, started: float) -> Provenance:
     )
 
 
+async def _read[T: BaseModel](
+    task: str,
+    image: bytes,
+    model: Model,
+    output_type: type[T],
+    *,
+    media_type: str,
+    output_mode: OutputMode,
+    hints: str | None,
+) -> tuple[T, Provenance]:
+    agent: Agent[None, T] = Agent(
+        instructions=READER_INSTRUCTIONS,
+        output_type=_output_spec(output_type, output_mode),
+        retries=2,
+        name="spine_reader",
+    )
+    prompt: list[Any] = [task]
+    if hints:
+        prompt.append(f"Context: {hints}")
+    prompt.append(BinaryContent(data=image, media_type=media_type))
+    started = time.monotonic()
+    result = await agent.run(prompt, model=model)
+    return result.output, _provenance(result, started)
+
+
 async def read_compartment(
     image: bytes,
     model: Model,
@@ -73,19 +109,16 @@ async def read_compartment(
     ``hints`` can carry context such as "compartment A-2-3; last scan held the Reader's
     Digest classics set".
     """
-    agent: Agent[None, CompartmentReading] = Agent(
-        instructions=READER_INSTRUCTIONS,
-        output_type=_output_spec(CompartmentReading, output_mode),
-        retries=2,
-        name="spine_reader",
+    reading, provenance = await _read(
+        COMPARTMENT_TASK,
+        image,
+        model,
+        CompartmentReading,
+        media_type=media_type,
+        output_mode=output_mode,
+        hints=hints,
     )
-    prompt: list[Any] = [COMPARTMENT_TASK]
-    if hints:
-        prompt.append(f"Context: {hints}")
-    prompt.append(BinaryContent(data=image, media_type=media_type))
-    started = time.monotonic()
-    result = await agent.run(prompt, model=model)
-    return CompartmentResult(reading=result.output, provenance=_provenance(result, started))
+    return CompartmentResult(reading=reading, provenance=provenance)
 
 
 async def read_spine(
@@ -97,16 +130,34 @@ async def read_spine(
     hints: str | None = None,
 ) -> SpineResult:
     """Read one spine crop (any rotation)."""
-    agent: Agent[None, SpineReading] = Agent(
-        instructions=READER_INSTRUCTIONS,
-        output_type=_output_spec(SpineReading, output_mode),
-        retries=2,
-        name="spine_reader",
+    reading, provenance = await _read(
+        SPINE_TASK,
+        crop,
+        model,
+        SpineReading,
+        media_type=media_type,
+        output_mode=output_mode,
+        hints=hints,
     )
-    prompt: list[Any] = [SPINE_TASK]
-    if hints:
-        prompt.append(f"Context: {hints}")
-    prompt.append(BinaryContent(data=crop, media_type=media_type))
-    started = time.monotonic()
-    result = await agent.run(prompt, model=model)
-    return SpineResult(reading=result.output, provenance=_provenance(result, started))
+    return SpineResult(reading=reading, provenance=provenance)
+
+
+async def read_strips(
+    sheet: bytes,
+    model: Model,
+    *,
+    media_type: str = "image/jpeg",
+    output_mode: OutputMode = OutputMode.TOOL,
+    hints: str | None = None,
+) -> StripsResult:
+    """Second look: read a sheet of numbered, straightened, enlarged spines."""
+    reading, provenance = await _read(
+        STRIPS_TASK,
+        sheet,
+        model,
+        StripSheetReading,
+        media_type=media_type,
+        output_mode=output_mode,
+        hints=hints,
+    )
+    return StripsResult(reading=reading, provenance=provenance)

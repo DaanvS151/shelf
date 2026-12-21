@@ -16,10 +16,16 @@ Everything here is pure and deterministic; persistence and UI live elsewhere.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from enum import StrEnum
 
 from pydantic import BaseModel, Field
+
+from shelf.domain.types import Box
+
+# A book that changed places with a neighbour but hardly moved is noise (a bumped shelf, a
+# slightly different camera angle), not a move.
+SAME_SPOT_MM = 50.0
 
 # Identity keys look like "edition:OL7353617M", "isbn:9780140030945", "work:OL45883W",
 # "local:<uuid>". Stronger kinds identify a specific published form.
@@ -33,6 +39,7 @@ class KnownCopy(BaseModel):
     identity_keys: list[str] = Field(min_length=1)
     compartment_id: str | None = None
     order: int | None = None  # index in that compartment's reading order
+    box: Box | None = None
 
 
 class Observation(BaseModel):
@@ -42,7 +49,8 @@ class Observation(BaseModel):
     compartment_id: str
     order: int
     identity_keys: list[str] = Field(default_factory=list)  # empty: not identified
-    copy_id: str | None = None  # set when matched directly (e.g. reference-image match)
+    copy_id: str | None = None  # set when matched directly (e.g. same spot, same look)
+    box: Box | None = None
 
 
 class AssignmentKind(StrEnum):
@@ -264,16 +272,25 @@ def lcs(a: Sequence[str], b: Sequence[str]) -> list[str]:
     return out
 
 
+def _same_spot(before: Box | None, now: Box | None) -> bool:
+    if before is None or now is None:
+        return False
+    (ax, ay), (bx, by) = before.center, now.center
+    return abs(ax - bx) <= SAME_SPOT_MM and abs(ay - by) <= SAME_SPOT_MM
+
+
 def diff_scan(
     library: Sequence[KnownCopy],
     observations: Sequence[Observation],
     scope: Iterable[str],
+    covered: Callable[[KnownCopy], bool] | None = None,
 ) -> ChangeReport:
     """Compare a scan session's observations with the library's last known positions.
 
     ``scope`` lists the compartments this session covered; compartments that appear in
     observations are added automatically. Copies last seen in a scoped compartment that
-    were not observed anywhere in the session are reported as not seen.
+    were not observed anywhere in the session are reported as not seen, unless ``covered``
+    says the photos didn't show the place where they were.
     """
     scope_ids = set(scope) | {o.compartment_id for o in observations}
     assignments = assign_copies(library, observations)
@@ -281,6 +298,7 @@ def diff_scan(
     copies = {c.copy_id: c for c in library}
 
     observed_where: dict[str, str] = {}  # copy_id -> compartment it was seen in
+    observed_box: dict[str, Box | None] = {}
     new_order: dict[str, list[tuple[int, str]]] = {cid: [] for cid in scope_ids}
     changes = {cid: CompartmentChanges(compartment_id=cid) for cid in scope_ids}
 
@@ -289,6 +307,7 @@ def diff_scan(
         comp = changes[obs.compartment_id]
         if a.kind == AssignmentKind.EXISTING and a.copy_id is not None:
             observed_where[a.copy_id] = obs.compartment_id
+            observed_box[a.copy_id] = obs.box
             new_order[obs.compartment_id].append((obs.order, a.copy_id))
         elif a.kind == AssignmentKind.NEW_COPY:
             comp.new_items.append(
@@ -314,7 +333,8 @@ def diff_scan(
         prev_set = set(prev_seq)
 
         for copy_id in new_seq:
-            if copy_id in common:
+            stayed = copy_id in prev_set and _same_spot(copies[copy_id].box, observed_box[copy_id])
+            if copy_id in common or stayed:
                 comp.unchanged.append(copy_id)
             elif copy_id in prev_set:
                 comp.moved_within.append(copy_id)
@@ -330,7 +350,8 @@ def diff_scan(
                 continue
             seen_in = observed_where.get(copy_id)
             if seen_in is None:
-                comp.not_seen.append(copy_id)
+                if covered is None or covered(copies[copy_id]):
+                    comp.not_seen.append(copy_id)
             else:
                 comp.moved_out.append(MovedOut(copy_id=copy_id, to_compartment_id=seen_in))
 

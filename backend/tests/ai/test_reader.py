@@ -1,6 +1,7 @@
 from pydantic_ai import BinaryContent, ModelMessage, ModelRequest, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
+from shelf.ai.prompts import READER_VERSION
 from shelf.ai.reader import read_compartment, read_spine
 from shelf.domain.types import ItemKind, Orientation, TextDirection
 
@@ -62,7 +63,7 @@ async def test_read_compartment_returns_structured_items_and_provenance():
     assert items[0].text_direction == TextDirection.HORIZONTAL
     assert items[1].item_kind == ItemKind.NON_BOOK
     assert result.provenance.model_name == "fake-vision"
-    assert result.provenance.prompt_version == "reader-v1"
+    assert result.provenance.prompt_version == READER_VERSION
 
 
 async def test_read_spine():

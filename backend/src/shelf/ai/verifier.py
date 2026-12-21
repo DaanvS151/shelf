@@ -23,6 +23,7 @@ from pydantic_ai import (
     DeferredToolRequests,
     DeferredToolResults,
     ModelMessage,
+    ModelRetry,
     RunContext,
     ToolDenied,
 )
@@ -80,6 +81,36 @@ class VerifierDeps:
     reread: Callable[[str, TextDirection | None], Awaitable[SpineReading]] | None = None
     auto_accept: float = DEFAULT_AUTO_ACCEPT
     commits: list[Commit] = field(default_factory=list)
+    # Search results by the short reference shown to the model. It points at a record instead
+    # of copying it out, so ids, authors and ISBNs can't get lost or garbled on the way.
+    records: dict[str, BookCandidate] = field(default_factory=dict)
+
+    def remember(self, candidates: Sequence[BookCandidate]) -> list[dict[str, Any]]:
+        shown = []
+        for c in candidates:
+            known = next(
+                (
+                    r
+                    for r, k in self.records.items()
+                    if (k.source, k.source_id) == (c.source, c.source_id)
+                ),
+                None,
+            )
+            ref = known or f"r{len(self.records) + 1}"
+            self.records[ref] = c
+            summary = {
+                "ref": ref,
+                "title": c.title,
+                "subtitle": c.subtitle,
+                "authors": c.authors[:3],
+                "year": c.publish_year,
+                "publisher": c.publisher,
+                "editions": c.popularity,
+                "series": [f"{s.name} {s.position or ''}".strip() for s in c.series[:2]],
+                "in_my_library": True if c.source == "catalog" else None,
+            }
+            shown.append({k: v for k, v in summary.items() if v})
+        return shown
 
 
 def _describe_detection(ctx: DetectionContext) -> str:
@@ -110,19 +141,19 @@ def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolReq
         title: str | None = None,
         author: str | None = None,
         isbn: str | None = None,
-    ) -> list[BookCandidate]:
-        """Search Open Library / Wikidata / Google Books. Give at least one argument."""
+    ) -> list[dict[str, Any]]:
+        """Search the open book databases. Give at least one argument."""
         if not (title or author or isbn):
             return []
         results = await ctx.deps.books.search(title=title, author=author, isbn=isbn)
-        return results[:5]
+        return ctx.deps.remember(results[:6])
 
     @agent.tool
-    async def search_my_library(ctx: RunContext[VerifierDeps], query: str) -> list[BookCandidate]:
+    async def search_my_library(ctx: RunContext[VerifierDeps], query: str) -> list[dict[str, Any]]:
         """Search the user's own catalogue (useful for sets, duplicates and local-only books)."""
         if ctx.deps.catalog is None:
             return []
-        return (await ctx.deps.catalog.search(query))[:5]
+        return ctx.deps.remember((await ctx.deps.catalog.search(query))[:5])
 
     @agent.tool
     async def reread_spine(
@@ -136,11 +167,34 @@ def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolReq
     @agent.tool
     async def commit_identification(
         ctx: RunContext[VerifierDeps],
-        candidate: BookCandidate,
         confidence: float,
         rationale: str,
+        ref: str | None = None,
+        title: str | None = None,
+        authors: list[str] | None = None,
+        contents: list[str] | None = None,
+        set_name: str | None = None,
+        volume: str | None = None,
     ) -> str:
-        """Save the identification. Below the auto-accept confidence a person must approve."""
+        """Save which book this is.
+
+        Args:
+            confidence: Your probability that this is right. Below the auto-accept level a
+                person is asked first.
+            rationale: One short sentence a person can check.
+            ref: The search result that is this book, e.g. "r3". Leave out only if the book
+                is in no database.
+            title: Needed without ref. With ref: only to give a clearer display title.
+            authors: Needed without ref.
+            contents: The works inside, for an omnibus or collected works.
+            set_name: Publisher set it belongs to, if any.
+            volume: Volume number, if any.
+        """
+        record = ctx.deps.records.get(ref) if ref else None
+        if ref and record is None:
+            raise ModelRetry(f"There is no search result {ref!r}. Known: {list(ctx.deps.records)}")
+        if record is None and not title:
+            raise ModelRetry("Give a ref from a search, or a title and authors.")
         if confidence < ctx.deps.auto_accept and not ctx.tool_call_approved:
             raise ApprovalRequired(
                 metadata={
@@ -153,7 +207,7 @@ def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolReq
             Commit(
                 detection_id=ctx.deps.detection.detection_id,
                 status=OutcomeStatus.CONFIRMED,
-                candidate=candidate,
+                candidate=committed_book(record, title, authors, contents, set_name, volume),
                 confidence=confidence,
                 rationale=rationale,
                 approved_by_person=ctx.tool_call_approved,
@@ -188,6 +242,34 @@ def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolReq
         return "Saved."
 
     return agent
+
+
+def committed_book(
+    record: BookCandidate | None,
+    title: str | None,
+    authors: list[str] | None,
+    contents: list[str] | None,
+    set_name: str | None,
+    volume: str | None,
+) -> BookCandidate:
+    """The record the model pointed at, with its additions; or a book of its own."""
+    if record is None:
+        return BookCandidate(
+            source="model",
+            title=title or "Untitled",
+            authors=authors or [],
+            contents=contents or [],
+            set_name=set_name,
+            volume=volume,
+        )
+    extra = {
+        "title": title or record.title,
+        "authors": record.authors or authors or [],
+        "contents": contents or record.contents,
+        "set_name": set_name or record.set_name,
+        "volume": volume or record.volume,
+    }
+    return record.model_copy(update=extra)
 
 
 class VerifyResult(BaseModel):

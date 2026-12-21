@@ -36,6 +36,7 @@ SUBTITLE_ONLY_FACTOR = 0.9  # query subtitle matched the candidate title
 ISBN_MATCH_FLOOR = 0.9
 LANGUAGE_ADJUSTMENT = 0.03
 PUBLISHER_BONUS = 0.03
+DERIVATIVE_PENALTY = 0.06  # adaptations and study guides rank behind the book itself
 SAME_WORK_TITLE = 0.92
 SAME_WORK_AUTHOR = 0.85
 
@@ -56,6 +57,11 @@ _TRAILING_ARTICLE = re.compile(
 _SUBTITLE_SPLIT = re.compile(r"\s*(?::|;|\(|\[|\s[-\u2013\u2014]\s)\s*")
 _PARENTHETICAL = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 _AUTHOR_SEPARATORS = re.compile(r"\s*(?:;|&|/|\band\b|\bund\b|\ben\b|\bwith\b)\s*", re.I)
+_DERIVATIVE = re.compile(
+    r"\b(?:adapt(?:ed|ation)|abridged|retold|graphic novel|study guide|summary|sparknotes|"
+    r"cliffsnotes|york notes|companion to|teacher'?s|colou?ring|screenplay|audiobook)\b",
+    re.IGNORECASE,
+)
 _VOWELS = frozenset("AEIOUY")
 _NAME_PARTICLES = frozenset(
     {"van", "von", "der", "den", "de", "du", "da", "di", "del", "della", "la", "le",
@@ -95,10 +101,24 @@ def _similarity(a: str, b: str) -> float:
     return max(fuzz.ratio(a, b), fuzz.token_sort_ratio(a, b)) / 100.0
 
 
+def _numbers_conflict(a: str, b: str) -> bool:
+    """Both titles carry numbers and they differ: volume 3 is not volume 4."""
+    numbers_a, numbers_b = set(re.findall(r"\d+", a)), set(re.findall(r"\d+", b))
+    return bool(numbers_a) and bool(numbers_b) and numbers_a != numbers_b
+
+
 def title_similarity(
     query_title: str, candidate_title: str, candidate_subtitle: str | None = None
 ) -> float:
     """How well a candidate's title (and optional subtitle) matches a queried title."""
+    if _numbers_conflict(query_title, f"{candidate_title} {candidate_subtitle or ''}"):
+        return 0.5 * _title_similarity(query_title, candidate_title, candidate_subtitle)
+    return _title_similarity(query_title, candidate_title, candidate_subtitle)
+
+
+def _title_similarity(
+    query_title: str, candidate_title: str, candidate_subtitle: str | None
+) -> float:
     query = _title_forms(query_title)
     candidate_forms = list(_title_forms(candidate_title).forms)
     if candidate_subtitle:
@@ -263,6 +283,10 @@ def _text_score(query: BookQuery, candidate: BookCandidate) -> float | None:
 
 def _hint_adjustment(query: BookQuery, candidate: BookCandidate) -> float:
     adjustment = 0.0
+    title = f"{candidate.title} {candidate.subtitle or ''}"
+    asked = f"{query.title or ''} {query.free_text or ''}"
+    if _DERIVATIVE.search(title) and not _DERIVATIVE.search(asked):
+        adjustment -= DERIVATIVE_PENALTY
     if query.languages and candidate.languages:
         overlap = set(query.languages) & set(candidate.languages)
         adjustment += LANGUAGE_ADJUSTMENT if overlap else -LANGUAGE_ADJUSTMENT
@@ -291,9 +315,25 @@ def score_candidate(query: BookQuery, candidate: BookCandidate) -> float:
 
 
 def rank_candidates(query: BookQuery, candidates: Sequence[BookCandidate]) -> list[BookCandidate]:
-    """Return copies of ``candidates`` with ``score`` set, best first (stable on ties)."""
+    """Return copies of ``candidates`` with ``score`` set, best first.
+
+    Near-ties go to the record with the most editions: catalogues hold many stray duplicates
+    of well-known books, and the main record is the one with series, synopsis and cover.
+    """
     scored = [c.model_copy(update={"score": score_candidate(query, c)}) for c in candidates]
-    return sorted(scored, key=lambda c: c.score or 0.0, reverse=True)
+    return sorted(scored, key=lambda c: (round(c.score or 0.0, 2), c.popularity or 0), reverse=True)
+
+
+def display_title(read: str | None, catalogued: str) -> str:
+    """The nicer spelling of the same title.
+
+    Catalogues use sentence case and add notes in brackets ("The ingenious Edgar Jones",
+    "Tales from King Arthur (Wordsworth Collection)"); the spine usually looks better.
+    """
+    plain = " ".join(_PARENTHETICAL.sub(" ", catalogued).split()) or catalogued
+    if read and not read.isupper() and _clean_title(read) == _clean_title(plain):
+        return read
+    return plain
 
 
 # --------------------------------------------------------------------------- dedupe
@@ -377,6 +417,7 @@ def _merge_group(group: list[BookCandidate]) -> BookCandidate:
             "series": _merge_series(group),
             "cover_url": _first([m.cover_url for m in group]),
             "description": _first([m.description for m in group]),
+            "popularity": max((m.popularity or 0 for m in group), default=0) or None,
             "score": max(scores) if scores else None,
         }
     )

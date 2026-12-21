@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from enum import StrEnum
-from itertools import pairwise
 
 from pydantic import BaseModel, Field
 from shapely.geometry import Point, Polygon
@@ -99,19 +98,20 @@ def _union(boxes: Sequence[Box]) -> Box:
     )
 
 
-def group_items(items: Sequence[PlacedItem], run_gap_factor: float = 1.5) -> list[Group]:
-    """Group the items of one compartment into upright runs and flat stacks.
+def _y_overlap_ratio(a: Box, b: Box) -> float:
+    overlap = min(a.y1, b.y1) - max(a.y0, b.y0)
+    if overlap <= 0:
+        return 0.0
+    return overlap / max(min(a.height, b.height), 1e-9)
 
-    - Flat items whose horizontal extents overlap substantially form one stack.
-    - Upright, leaning and face-out items form runs; a run is broken by a stack between
-      items or by a horizontal gap larger than ``run_gap_factor`` times the median item width.
 
-    Groups are returned left to right.
-    """
-    flats = [i for i in items if i.orientation == Orientation.FLAT]
-    standing = [i for i in items if i.orientation != Orientation.FLAT]
+def _median(values: Sequence[float]) -> float:
+    ordered = sorted(values)
+    return ordered[len(ordered) // 2]
 
-    # Stacks: union-find over flat items with strong horizontal overlap.
+
+def _stacks(flats: Sequence[PlacedItem]) -> list[Group]:
+    """Piles of flat books: strong horizontal overlap and no big vertical hole in between."""
     parent = {i.id: i.id for i in flats}
 
     def find(x: str) -> str:
@@ -124,58 +124,92 @@ def group_items(items: Sequence[PlacedItem], run_gap_factor: float = 1.5) -> lis
         for b in flats[a_idx + 1 :]:
             if _x_overlap_ratio(a.box, b.box) >= 0.5:
                 parent[find(a.id)] = find(b.id)
-    stacks: dict[str, list[PlacedItem]] = {}
+    piles: dict[str, list[PlacedItem]] = {}
     for item in flats:
-        stacks.setdefault(find(item.id), []).append(item)
+        piles.setdefault(find(item.id), []).append(item)
 
     groups: list[Group] = []
-    for members in stacks.values():
-        members.sort(key=lambda m: m.box.y0)
-        groups.append(
-            Group(
-                kind=GroupKind.STACK,
-                item_ids=[m.id for m in members],
-                box=_union([m.box for m in members]),
-            )
-        )
-
-    # Runs: walk standing items left to right, splitting at large gaps or stacks in between.
-    standing.sort(key=lambda m: m.box.center[0])
-    if standing:
-        widths = sorted(m.box.width for m in standing)
-        median_width = widths[len(widths) // 2]
-        max_gap = run_gap_factor * median_width
-        stack_boxes = [g.box for g in groups]
-
-        current: list[PlacedItem] = [standing[0]]
-        for prev, item in pairwise(standing):
-            gap = item.box.x0 - prev.box.x1
-            stack_between = any(
-                prev.box.center[0] < sb.center[0] < item.box.center[0] for sb in stack_boxes
-            )
-            if gap > max_gap or stack_between:
-                groups.append(_run(current))
+    for members in piles.values():
+        members.sort(key=lambda m: m.box.center[1])
+        max_hole = 2.0 * _median([m.box.height for m in members])
+        current = [members[0]]
+        for item in members[1:]:
+            if item.box.y0 - max(m.box.y1 for m in current) > max_hole:
+                groups.append(_group(GroupKind.STACK, current))
                 current = [item]
             else:
                 current.append(item)
-        groups.append(_run(current))
-
-    groups.sort(key=lambda g: g.box.center[0])
+        groups.append(_group(GroupKind.STACK, current))
     return groups
 
 
-def _run(members: list[PlacedItem]) -> Group:
+def group_items(items: Sequence[PlacedItem], run_gap_factor: float = 1.5) -> list[Group]:
+    """Group the items of one compartment into upright runs and flat stacks.
+
+    - Flat items whose horizontal extents overlap substantially form one stack.
+    - Upright, leaning and face-out items form runs; a run is broken by a stack between
+      items or by a horizontal gap larger than ``run_gap_factor`` times the median item width.
+    - Books standing at clearly different heights (a second layer on top of a stack, or a
+      double-height compartment) form separate runs.
+
+    Groups are returned top level first, left to right within a level.
+    """
+    groups = _stacks([i for i in items if i.orientation == Orientation.FLAT])
+    standing = sorted(
+        (i for i in items if i.orientation != Orientation.FLAT), key=lambda m: m.box.center[0]
+    )
+    if standing:
+        max_gap = run_gap_factor * _median([m.box.width for m in standing])
+        stack_boxes = [g.box for g in groups]
+        runs: list[list[PlacedItem]] = []
+        for item in standing:
+            home: list[PlacedItem] | None = None
+            for run in runs:
+                last = run[-1]
+                if _y_overlap_ratio(last.box, item.box) < 0.5:
+                    continue
+                gap = item.box.x0 - last.box.x1
+                stack_between = any(
+                    last.box.center[0] < sb.center[0] < item.box.center[0]
+                    and _y_overlap_ratio(sb, item.box) >= 0.3
+                    for sb in stack_boxes
+                )
+                if gap <= max_gap and not stack_between:
+                    home = run
+            if home is None:
+                runs.append([item])
+            else:
+                home.append(item)
+        groups += [_group(GroupKind.RUN, run) for run in runs]
+
+    return sorted(groups, key=lambda g: (_levels_above(g, groups), g.box.center[0]))
+
+
+def _sits_on(upper: Box, lower: Box) -> bool:
+    """True when ``upper`` is a separate layer above ``lower``."""
+    return (
+        _x_overlap_ratio(upper, lower) >= 0.3
+        and _y_overlap_ratio(upper, lower) < 0.3
+        and upper.center[1] < lower.center[1]
+    )
+
+
+def _levels_above(group: Group, groups: Sequence[Group]) -> int:
+    above = [g for g in groups if g is not group and _sits_on(g.box, group.box)]
+    return 1 + max(_levels_above(g, groups) for g in above) if above else 0
+
+
+def _group(kind: GroupKind, members: list[PlacedItem]) -> Group:
     return Group(
-        kind=GroupKind.RUN,
+        kind=kind,
         item_ids=[m.id for m in members],
         box=_union([m.box for m in members]),
     )
 
 
 def reading_order(groups: Sequence[Group]) -> list[str]:
-    """Flatten groups into one sequence: groups left to right, items in group order."""
-    ordered = sorted(groups, key=lambda g: g.box.center[0])
-    return [item_id for g in ordered for item_id in g.item_ids]
+    """Flatten groups into one sequence: as ``group_items`` ordered them, items in group order."""
+    return [item_id for g in groups for item_id in g.item_ids]
 
 
 def ordinal(n: int) -> str:
@@ -194,17 +228,30 @@ def _horizontal_zone(group: Group, comp_box: Box) -> str:
     return "in the middle"
 
 
+def _level(group: Group, groups: Sequence[Group]) -> str:
+    """'upper ' or 'lower ' when groups lie on top of each other, else ''."""
+    if any(g is not group and _sits_on(group.box, g.box) for g in groups):
+        return "upper "
+    if any(g is not group and _sits_on(g.box, group.box) for g in groups):
+        return "lower "
+    return ""
+
+
 def _group_phrase(group: Group, groups: Sequence[Group], compartment: Compartment) -> str:
-    """'the stack on the left', or 'the 2nd row from the left' when the zone is ambiguous."""
+    """'the stack on the left', 'the upper row in the middle', or 'the 2nd row from the left'."""
     noun = "stack" if group.kind == GroupKind.STACK else "row"
+    level = _level(group, groups)
     comp_box = compartment.bounds
     zone = _horizontal_zone(group, comp_box)
-    same_kind = sorted((g for g in groups if g.kind == group.kind), key=lambda g: g.box.center[0])
-    clash = any(g is not group and _horizontal_zone(g, comp_box) == zone for g in same_kind)
+    alike = sorted(
+        (g for g in groups if g.kind == group.kind and _level(g, groups) == level),
+        key=lambda g: g.box.center[0],
+    )
+    clash = any(g is not group and _horizontal_zone(g, comp_box) == zone for g in alike)
     if clash:
-        k = next(i for i, g in enumerate(same_kind) if g is group) + 1
-        return f"the {ordinal(k)} {noun} from the left"
-    return f"the {noun} {zone}"
+        k = next(i for i, g in enumerate(alike) if g is group) + 1
+        return f"the {ordinal(k)} {level}{noun} from the left"
+    return f"the {level}{noun} {zone}"
 
 
 def describe_position(item_id: str, groups: Sequence[Group], compartment: Compartment) -> str:

@@ -1,11 +1,57 @@
+import os
+import subprocess
+import sys
+import uuid
 from pathlib import Path
 
 import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import Session
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SAMPLES_DIR = REPO_ROOT / "datasets" / "samples"
+BACKEND = Path(__file__).resolve().parents[1]
+SAMPLES_DIR = BACKEND.parent / "datasets" / "samples"
+ADMIN_URL = os.environ.get(
+    "SHELF_TEST_DATABASE_URL", "postgresql+psycopg://shelf:shelf@localhost:5432/shelf_test"
+)
 
 
 @pytest.fixture(scope="session")
 def samples_dir() -> Path:
     return SAMPLES_DIR
+
+
+@pytest.fixture(scope="session")
+def database_url():
+    """A fresh database migrated with Alembic; skipped when no Postgres is reachable."""
+    admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            name = f"shelf_t_{uuid.uuid4().hex[:8]}"
+            conn.execute(text(f'CREATE DATABASE "{name}"'))
+    except Exception as exc:  # pragma: no cover - environment dependent
+        pytest.skip(f"PostgreSQL not available: {exc}")
+    url = make_url(ADMIN_URL).set(database=name).render_as_string(hide_password=False)
+    env = {**os.environ, "SHELF_DATABASE_URL": url}
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=BACKEND,
+        env=env,
+        check=True,
+        capture_output=True,
+    )
+    yield url
+    with admin.connect() as conn:
+        conn.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
+
+
+@pytest.fixture
+def session(database_url):
+    engine = create_engine(database_url)
+    with engine.connect() as conn:
+        trans = conn.begin()
+        with Session(bind=conn) as s:
+            yield s
+        if trans.is_active:
+            trans.rollback()
+    engine.dispose()

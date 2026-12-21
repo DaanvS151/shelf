@@ -188,7 +188,9 @@ class ModelRouter:
         env: dict[str, str] | None = None,
         health: HealthCache | None = None,
         http_client: httpx.AsyncClient | None = None,
+        replay_dir: str | Path | None = None,
     ) -> None:
+        self.replay_dir = replay_dir  # development only: record and replay answers
         self.config = config
         self.env = env
         self.health = health or HealthCache()
@@ -221,7 +223,12 @@ class ModelRouter:
         if not names:
             raise LocalModelUnavailable(f"no endpoint available for role {role}")
         models = [build_endpoint_model(self.config, n, self.env) for n in names]
-        return models[0] if len(models) == 1 else FallbackModel(*models)
+        model = models[0] if len(models) == 1 else FallbackModel(*models)
+        if self.replay_dir:
+            from shelf.ai.replay import ReplayModel
+
+            return ReplayModel(model, self.replay_dir)
+        return model
 
     def describe(self, role: Role) -> str:
         """Human-readable chain, e.g. 'local-qwen (qwen4-35b-a3b) -> muse-ember (...)'."""

@@ -109,7 +109,9 @@ def _route_fantastic_mr_fox(router, load_fixture) -> None:
         lambda request: httpx.Response(302, headers={"Location": edition_url}),
     )
     router.json("GET", edition_url, load_fixture("openlibrary_edition_fantastic_mr_fox"))
-    router.json("GET", f"{OL}/works/OL45804W.json", load_fixture("openlibrary_work_fantastic_mr_fox"))
+    router.json(
+        "GET", f"{OL}/works/OL45804W.json", load_fixture("openlibrary_work_fantastic_mr_fox")
+    )
     router.json("GET", f"{OL}/authors/OL34184A.json", load_fixture("openlibrary_author_roald_dahl"))
 
 
@@ -139,7 +141,9 @@ async def test_by_isbn_uses_work_authors_and_isbn_cover_when_edition_lacks_them(
     edition = load_fixture("openlibrary_edition_fantastic_mr_fox")
     del edition["authors"], edition["covers"]
     router.json("GET", f"{OL}/isbn/9780140328721.json", edition)
-    router.json("GET", f"{OL}/works/OL45804W.json", load_fixture("openlibrary_work_fantastic_mr_fox"))
+    router.json(
+        "GET", f"{OL}/works/OL45804W.json", load_fixture("openlibrary_work_fantastic_mr_fox")
+    )
     router.json("GET", f"{OL}/authors/OL34184A.json", load_fixture("openlibrary_author_roald_dahl"))
 
     source = OpenLibrarySource(client, fetch_descriptions=False)
@@ -166,7 +170,9 @@ async def test_by_isbn_not_found_and_invalid(router, client) -> None:
 
 
 async def test_work_description_and_describe(router, client, load_fixture) -> None:
-    router.json("GET", f"{OL}/works/OL453936W.json", load_fixture("openlibrary_work_colour_of_magic"))
+    router.json(
+        "GET", f"{OL}/works/OL453936W.json", load_fixture("openlibrary_work_colour_of_magic")
+    )
     source = OpenLibrarySource(client)
     text = await source.work_description("/works/OL453936W")
     assert text and text.startswith("On a world supported")

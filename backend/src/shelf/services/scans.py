@@ -1,0 +1,1066 @@
+"""Scan sessions: photos in, an updated library and a change report out.
+
+Life of a session:
+
+    start -> add_photo (many) -> process_photo (one job per photo, in parallel)
+          -> settle (once, when every photo is done) -> review questions -> maybe undo
+
+``process_photo`` does the slow, uncertain work (alignment, reading, identification) and only
+stores detections. ``settle`` is quick and exact: it merges overlapping photos, compares the
+shelves with what the library knew, and applies the result in one transaction.
+
+Two kinds of photos: close-ups of (part of) a compartment, and an overview of a whole
+bookcase. An overview fills the shelves provisionally: enough for the 3D twin and for most
+large titles, to be replaced as close-ups come in.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from functools import lru_cache
+from typing import Any
+
+import numpy as np
+from pydantic_ai.models import Model
+from shapely.geometry import Point, Polygon
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from shelf.ai.models import ModelRouter, Role
+from shelf.ai.schemas import SpineReading
+from shelf.db.models import (
+    Capture,
+    CaptureKind,
+    CaptureStatus,
+    Compartment,
+    Copy,
+    CopyStatus,
+    Detection,
+    DetectionStatus,
+    EventKind,
+    Loan,
+    LocationEvent,
+    Placement,
+    ReviewItem,
+    ReviewStatus,
+    ScanKind,
+    ScanSession,
+    ScanStatus,
+    Unit,
+    Work,
+)
+from shelf.db.queries import known_copies
+from shelf.domain.diff import AssignmentKind, ChangeReport, KnownCopy, diff_scan
+from shelf.domain.geometry import Compartment as Shape
+from shelf.domain.types import BookCandidate, Box, ItemKind, Orientation
+from shelf.imaging import assess_quality, encode_jpeg, load_image
+from shelf.imaging.align import align_to_overview, overview_features
+from shelf.imaging.frontview import face_view
+from shelf.imaging.rectify import map_points
+from shelf.pipeline.compartment import (
+    Seen,
+    merge_overlapping,
+    observations,
+    ordered_ids,
+    sort_into_compartments,
+)
+from shelf.pipeline.identify import Decision, Identifier, LibraryIndex, Outcome, Resolver, Spot
+from shelf.pipeline.vision import FoundItem, compartment_fit, place_on_face, read_photo
+from shelf.services.catalog import bump, library_index, save_copy
+from shelf.storage import FileKind, Storage
+
+logger = logging.getLogger(__name__)
+
+STORED_MAX_SIDE = 4096  # originals from a 50 MP phone are kept at this size, without EXIF/GPS
+OVERVIEW_CONCURRENCY = 8
+COVERED_SHARE = 0.6  # a compartment counts as scanned when this much of it was in a photo
+
+OVERVIEW_HINT = (
+    "This is an enlarged, straightened cut-out of a wide photo of the whole bookcase, so small "
+    "print is blurry. List every book you can see, also those whose title you cannot read "
+    "(leave title empty, low confidence). Do not guess titles from colour alone."
+)
+
+
+class ScanError(Exception):
+    """Something the person can act on; the message is shown in the app."""
+
+
+# ------------------------------------------------------------------------- plain data
+
+
+@dataclass
+class UnitView:
+    """A bookcase as the scanner needs it."""
+
+    id: str
+    label: str
+    overview: str | None  # storage key
+    to_face: np.ndarray | None  # overview pixels -> face mm
+    shelves: list[Shape]
+
+
+@dataclass
+class PhotoJob:
+    capture_id: uuid.UUID
+    scan_id: uuid.UUID
+    library_id: uuid.UUID
+    kind: CaptureKind
+    image: str
+    target: str | None  # compartment the person said they were photographing
+    to_face: np.ndarray | None  # known beforehand for overviews
+    units: list[UnitView]
+
+
+@dataclass
+class ReadItem:
+    """A found item plus where it belongs."""
+
+    found: FoundItem
+    unit_id: str | None
+    compartment_id: str | None
+    photo_quad: np.ndarray | None  # outline in the original photo
+
+
+@dataclass
+class ReadResult:
+    items: list[ReadItem]
+    unit_id: str | None
+    to_face: np.ndarray | None
+    alignment: dict[str, Any]
+    record: dict[str, Any] = field(default_factory=dict)
+
+
+@lru_cache(maxsize=8)
+def _overview_features(path: str) -> tuple[Any, Any]:
+    """SIFT features of an overview; a second or two to compute, reused for every close-up."""
+    return overview_features(load_image(path))
+
+
+class ScanService:
+    def __init__(
+        self,
+        sessions: sessionmaker[Session],
+        storage: Storage,
+        router: ModelRouter,
+        resolver: Resolver,
+    ) -> None:
+        self.sessions = sessions
+        self.storage = storage
+        self.router = router
+        self.resolver = resolver
+
+    # ----------------------------------------------------------------- capturing
+
+    def start(self, library_id: uuid.UUID, user_id: uuid.UUID | None) -> uuid.UUID:
+        with self.sessions.begin() as db:
+            scan = ScanSession(library_id=library_id, user_id=user_id, kind=ScanKind.INITIAL)
+            db.add(scan)
+            db.flush()
+            return scan.id
+
+    def add_photo(
+        self,
+        scan_id: uuid.UUID,
+        data: bytes,
+        *,
+        compartment_id: uuid.UUID | None = None,
+        unit_id: uuid.UUID | None = None,
+        kind: CaptureKind = CaptureKind.CLOSEUP,
+        to_face: Sequence[Sequence[float]] | None = None,
+        taken_at: datetime | None = None,
+    ) -> uuid.UUID:
+        """Store one photo. Re-encoding also strips location data."""
+        try:
+            photo = load_image(data, max_side=STORED_MAX_SIDE)
+        except ValueError as exc:
+            raise ScanError("That file isn't a photo I can open") from exc
+        quality = assess_quality(photo)
+        key = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
+        with self.sessions.begin() as db:
+            scan = db.get(ScanSession, scan_id)
+            if scan is None:
+                raise ScanError("This scan doesn't exist")
+            if scan.status != ScanStatus.OPEN:
+                raise ScanError("This scan is already finished; start a new one")
+            if compartment_id is not None:
+                compartment = db.get(Compartment, compartment_id)
+                unit_id = compartment.unit_id if compartment else unit_id
+            capture = Capture(
+                scan_session_id=scan_id,
+                unit_id=unit_id,
+                compartment_id=compartment_id,
+                kind=kind,
+                image=key,
+                width=photo.shape[1],
+                height=photo.shape[0],
+                quality=quality.model_dump(mode="json"),
+                homography=[list(map(float, row)) for row in to_face] if to_face else None,
+                taken_at=taken_at,
+            )
+            db.add(capture)
+            db.flush()
+            if kind == CaptureKind.OVERVIEW and unit_id and to_face:
+                db.get_one(Unit, unit_id).overview_capture_id = capture.id
+            return capture.id
+
+    # ---------------------------------------------------------------- one photo
+
+    async def process_photo(self, capture_id: uuid.UUID) -> None:
+        job = await asyncio.to_thread(self._begin, capture_id)
+        if job is None:
+            return
+        try:
+            photo = await asyncio.to_thread(lambda: load_image(self.storage.path(job.image)))
+            model = await self.router.model_for(Role.SPINE_READER)
+            if job.kind == CaptureKind.OVERVIEW:
+                result = await self._read_overview(job, photo, model)
+            else:
+                result = await self._read_closeup(job, photo, model)
+            index = await asyncio.to_thread(self._index, job.library_id)
+            decisions = await self._identify(job, result, index)
+            await asyncio.to_thread(self._store, job, result, decisions)
+        except Exception as exc:
+            logger.exception("photo %s failed", capture_id)
+            await asyncio.to_thread(self._failed, capture_id, exc)
+            raise
+
+    def _begin(self, capture_id: uuid.UUID) -> PhotoJob | None:
+        with self.sessions.begin() as db:
+            capture = db.get(Capture, capture_id, with_for_update=True)
+            if capture is None or capture.status == CaptureStatus.DONE:
+                return None
+            scan = db.get_one(ScanSession, capture.scan_session_id)
+            capture.status, capture.error = CaptureStatus.READING, None
+            return PhotoJob(
+                capture_id=capture.id,
+                scan_id=scan.id,
+                library_id=scan.library_id,
+                kind=capture.kind,
+                image=capture.image,
+                target=str(capture.compartment_id) if capture.compartment_id else None,
+                to_face=np.array(capture.homography) if capture.homography else None,
+                units=unit_views(db, scan.library_id, capture.unit_id),
+            )
+
+    def _failed(self, capture_id: uuid.UUID, exc: Exception) -> None:
+        with self.sessions.begin() as db:
+            capture = db.get_one(Capture, capture_id)
+            capture.status = CaptureStatus.FAILED
+            capture.error = f"{type(exc).__name__}: {exc}"[:500]
+
+    def _index(self, library_id: uuid.UUID) -> LibraryIndex:
+        with self.sessions() as db:
+            return library_index(db, library_id)
+
+    async def _read_closeup(self, job: PhotoJob, photo: np.ndarray, model: Model) -> ReadResult:
+        found = await asyncio.to_thread(self._locate, job, photo)
+        unit, to_face, alignment = found
+        reading = await read_photo(photo, model, to_face=to_face)
+        shelf = next((s for u in job.units for s in u.shelves if s.id == job.target), None)
+        if to_face is None and shelf is not None:
+            to_face = compartment_fit(reading.items, shelf.bounds)
+            if to_face is not None:
+                place_on_face(reading.items, to_face)
+                alignment = {"method": "compartment_fit"}
+                unit = next(u for u in job.units if shelf in u.shelves)
+        return ReadResult(
+            items=[
+                ReadItem(
+                    i, unit.id if unit else None, job.target, i.outline.quad if i.outline else None
+                )
+                for i in reading.items
+            ],
+            unit_id=unit.id if unit else None,
+            to_face=to_face,
+            alignment=alignment,
+            record=reading.as_record(),
+        )
+
+    def _locate(
+        self, job: PhotoJob, photo: np.ndarray
+    ) -> tuple[UnitView | None, np.ndarray | None, dict[str, Any]]:
+        """Find the photo inside a bookcase's overview: gives every book its real position."""
+        best: tuple[UnitView, Any] | None = None
+        for unit in job.units:
+            if unit.overview is None or unit.to_face is None:
+                continue
+            features = _overview_features(str(self.storage.path(unit.overview)))
+            alignment = align_to_overview(photo, overview_feats=features)
+            if alignment and (best is None or alignment.inliers > best[1].inliers):
+                best = (unit, alignment)
+        if best is None:
+            return None, None, {"method": "none"}
+        unit, alignment = best
+        to_face = unit.to_face @ np.array(alignment.homography)
+        return (
+            unit,
+            to_face,
+            {"method": alignment.method.value, "inliers": alignment.inliers, "unit": unit.label},
+        )
+
+    async def _read_overview(self, job: PhotoJob, photo: np.ndarray, model: Model) -> ReadResult:
+        unit = job.units[0] if job.units else None
+        if unit is None or job.to_face is None:
+            raise ScanError("Mark the four corners of the bookcase first")
+        to_face, back = job.to_face, np.linalg.inv(job.to_face)
+        slots = asyncio.Semaphore(OVERVIEW_CONCURRENCY)
+
+        async def one(shelf: Shape) -> tuple[list[ReadItem], dict[str, Any]]:
+            bounds = shelf.bounds
+            region = Box(
+                x0=bounds.x0 - 8, y0=max(0, bounds.y0 - 8), x1=bounds.x1 + 8, y1=bounds.y1 + 10
+            )
+            view = await asyncio.to_thread(face_view, photo, to_face, region)
+            async with slots:
+                reading = await read_photo(
+                    view.image, model, to_face=view.to_face, hints=OVERVIEW_HINT
+                )
+            to_photo = back @ view.to_face
+            items = [
+                ReadItem(
+                    i,
+                    unit.id,
+                    shelf.id,
+                    map_points(i.outline.quad, to_photo) if i.outline is not None else None,
+                )
+                for i in reading.items
+            ]
+            return items, {"compartment": shelf.label, **reading.as_record()}
+
+        results = await asyncio.gather(*(one(s) for s in unit.shelves))
+        return ReadResult(
+            items=[item for items, _ in results for item in items],
+            unit_id=unit.id,
+            to_face=to_face,
+            alignment={"method": "corners", "unit": unit.label},
+            record={"compartments": [record for _, record in results]},
+        )
+
+    async def _identify(
+        self, job: PhotoJob, result: ReadResult, index: LibraryIndex
+    ) -> list[Decision]:
+        try:
+            verifier = await self.router.model_for(Role.VERIFIER)
+        except Exception:
+            verifier = None  # readings still go in; people answer what the agent can't
+        labels = {s.id: s.label for u in job.units for s in u.shelves}
+        shelves = {u.id: u.shelves for u in job.units}
+        spots = []
+        for n, item in enumerate(result.items):
+            home = item.compartment_id
+            if item.found.face_box is not None and item.unit_id in shelves:
+                probe = Seen(id="x", capture_id="x", box=item.found.face_box, compartment_id=home)
+                home = next(iter(sort_into_compartments([probe], shelves[item.unit_id])), home)
+            spots.append(
+                Spot(
+                    id=str(n),
+                    reading=item.found.reading,
+                    compartment_id=home,
+                    compartment_label=labels.get(home or "", "?"),
+                    box=item.found.face_box,
+                    colour=item.found.colour,
+                    neighbours=_neighbours(result.items, n),
+                )
+            )
+        decisions = await Identifier(index, self.resolver, verifier).identify_all(spots)
+        out = [decisions[s.id] for s in spots]
+        if job.kind == CaptureKind.OVERVIEW:
+            # From this far away an open question is answered by a closer photo, not a person.
+            for d in out:
+                if d.outcome == Outcome.REVIEW:
+                    d.outcome, d.agent_state = Outcome.UNREADABLE, None
+        return out
+
+    def _store(self, job: PhotoJob, result: ReadResult, decisions: Sequence[Decision]) -> None:
+        with self.sessions.begin() as db:
+            capture = db.get_one(Capture, job.capture_id)
+            for old in db.scalars(select(Detection).where(Detection.capture_id == capture.id)):
+                db.delete(old)  # a retry starts clean
+            capture.status = CaptureStatus.DONE
+            capture.alignment, capture.reading = result.alignment, result.record
+            if result.unit_id:
+                capture.unit_id = uuid.UUID(result.unit_id)
+            if result.to_face is not None:
+                capture.homography = result.to_face.tolist()
+            for n, (item, decision) in enumerate(zip(result.items, decisions, strict=True)):
+                db.add(self._detection(capture, n, item, decision))
+
+    def _detection(self, capture: Capture, n: int, item: ReadItem, decision: Decision) -> Detection:
+        found = item.found
+        reading = found.reading
+        box_image = None
+        if item.photo_quad is not None:
+            quad = np.asarray(item.photo_quad, dtype=float)
+            (x0, y0), (x1, y1) = quad.min(axis=0), quad.max(axis=0)
+            box_image = {
+                **Box(x0=x0, y0=y0, x1=x1, y1=y1).model_dump(),
+                "quad": quad.round(1).tolist(),
+            }
+        return Detection(
+            capture_id=capture.id,
+            compartment_id=uuid.UUID(item.compartment_id) if item.compartment_id else None,
+            box_image=box_image,
+            box_face=found.face_box.model_dump() if found.face_box else None,
+            lean_deg=round(found.lean_deg, 1),
+            orientation=reading.orientation,
+            item_kind=reading.item_kind,
+            reading_order=n,
+            readings=[
+                {"look": "final", **reading.model_dump(mode="json", exclude_none=True)},
+                *found.readings,
+            ],
+            candidates=[
+                c.model_dump(mode="json", exclude_defaults=True) for c in decision.shortlist
+            ],
+            decision=decision.model_dump(mode="json", exclude={"shortlist"}),
+            status=_STATUS[decision.outcome],
+            image=self.storage.put_image(FileKind.SPINE, found.cut)
+            if found.cut is not None
+            else None,
+            colour=found.colour,
+        )
+
+    # ------------------------------------------------------------------ settling
+
+    def pending_photos(self, scan_id: uuid.UUID) -> int:
+        with self.sessions() as db:
+            return len(
+                db.scalars(
+                    select(Capture.id).where(
+                        Capture.scan_session_id == scan_id,
+                        Capture.status.in_([CaptureStatus.QUEUED, CaptureStatus.READING]),
+                    )
+                ).all()
+            )
+
+    def request_finish(self, scan_id: uuid.UUID) -> bool:
+        """No more photos. Returns True when everything is read and ``settle`` can run."""
+        with self.sessions.begin() as db:
+            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            if scan is None:
+                raise ScanError("This scan doesn't exist")
+            if scan.status == ScanStatus.OPEN:
+                scan.status = ScanStatus.PROCESSING
+        return self.pending_photos(scan_id) == 0
+
+    def settle(self, scan_id: uuid.UUID) -> dict[str, Any]:
+        """Apply a finished scan to the library. Running it twice changes nothing."""
+        with self.sessions.begin() as db:
+            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            if scan is None:
+                raise ScanError("This scan doesn't exist")
+            if scan.status in (ScanStatus.DONE, ScanStatus.UNDONE):
+                return scan.change_report or {}
+            report = _Settlement(db, scan).run()
+            scan.change_report = report
+            scan.status, scan.completed_at = ScanStatus.DONE, datetime.now(UTC)
+            bump(db, scan.library_id)
+            return report
+
+    def undo(self, scan_id: uuid.UUID, user_id: uuid.UUID | None = None) -> None:
+        """Put the shelves back to how they were before this scan."""
+        with self.sessions.begin() as db:
+            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            if scan is None or scan.status != ScanStatus.DONE:
+                raise ScanError("Only a finished scan can be undone")
+            _undo(db, scan, user_id)
+            scan.status = ScanStatus.UNDONE
+            bump(db, scan.library_id)
+
+
+_STATUS = {
+    Outcome.OWNED: DetectionStatus.CONFIRMED,
+    Outcome.IDENTIFIED: DetectionStatus.CONFIRMED,
+    Outcome.REVIEW: DetectionStatus.NEEDS_REVIEW,
+    Outcome.UNREADABLE: DetectionStatus.NEEDS_PHOTO,
+    Outcome.NOT_A_BOOK: DetectionStatus.NOT_A_BOOK,
+}
+
+
+def _neighbours(items: Sequence[ReadItem], n: int) -> list[tuple[str, Any]]:
+    """Two items on either side, from the same row or stack."""
+    me = items[n]
+    before, after = (
+        ("above", "below")
+        if me.found.reading.orientation == Orientation.FLAT
+        else ("left", "right")
+    )
+    out = []
+    for offset, where in ((-2, before), (-1, before), (1, after), (2, after)):
+        k = n + offset
+        if not 0 <= k < len(items):
+            continue
+        other = items[k]
+        same = (other.compartment_id, other.found.group) == (me.compartment_id, me.found.group)
+        if same and (other.found.reading.visible_text or other.found.reading.title):
+            out.append((where, other.found.reading))
+    return out
+
+
+def unit_views(db: Session, library_id: uuid.UUID, only: uuid.UUID | None = None) -> list[UnitView]:
+    query = select(Unit).where(Unit.library_id == library_id).order_by(Unit.label)
+    if only is not None:
+        query = query.where(Unit.id == only)
+    views = []
+    for unit in db.scalars(query):
+        overview = db.get(Capture, unit.overview_capture_id) if unit.overview_capture_id else None
+        views.append(
+            UnitView(
+                id=str(unit.id),
+                label=unit.label,
+                overview=overview.image if overview else None,
+                to_face=np.array(overview.homography) if overview and overview.homography else None,
+                shelves=[
+                    Shape(id=str(c.id), label=c.label, polygon=[tuple(p) for p in c.polygon])
+                    for c in sorted(unit.compartments, key=lambda c: c.label)
+                ],
+            )
+        )
+    return views
+
+
+# ----------------------------------------------------------------------------- settling
+
+
+def _placement_state(p: Placement) -> dict[str, Any]:
+    """Everything needed to put a placement back."""
+    return {
+        "compartment_id": str(p.compartment_id),
+        "copy_id": str(p.copy_id) if p.copy_id else None,
+        "kind": p.kind.value,
+        "label": p.label,
+        "confidence": p.confidence,
+        "box": p.box,
+        "lean_deg": p.lean_deg,
+        "orientation": p.orientation.value,
+        "reading_order": p.reading_order,
+        "image": p.image,
+        "colour": p.colour,
+        "provisional": p.provisional,
+        "detection_id": str(p.detection_id) if p.detection_id else None,
+        "scan_session_id": str(p.scan_session_id) if p.scan_session_id else None,
+    }
+
+
+def restore_placement(library_id: uuid.UUID, state: dict[str, Any]) -> Placement:
+    def key(name: str) -> uuid.UUID | None:
+        return uuid.UUID(state[name]) if state.get(name) else None
+
+    return Placement(
+        library_id=library_id,
+        compartment_id=key("compartment_id"),
+        copy_id=key("copy_id"),
+        kind=ItemKind(state["kind"]),
+        label=state["label"],
+        confidence=state["confidence"],
+        box=state["box"],
+        lean_deg=state["lean_deg"],
+        orientation=Orientation(state["orientation"]),
+        reading_order=state["reading_order"],
+        image=state["image"],
+        colour=state["colour"],
+        provisional=state["provisional"],
+        detection_id=key("detection_id"),
+        scan_session_id=key("scan_session_id"),
+    )
+
+
+def before_state(copy: Copy, placement: Placement | None) -> dict[str, Any]:
+    return {
+        "status": copy.status.value,
+        "placement": _placement_state(placement) if placement else None,
+    }
+
+
+class _Settlement:
+    """One scan being applied. Lives inside a single database transaction."""
+
+    def __init__(self, db: Session, scan: ScanSession) -> None:
+        self.db, self.scan, self.library_id = db, scan, scan.library_id
+        self.captures = {
+            c.id: c
+            for c in db.scalars(
+                select(Capture).where(
+                    Capture.scan_session_id == scan.id, Capture.status == CaptureStatus.DONE
+                )
+            )
+        }
+        self.detections = {
+            str(d.id): d
+            for d in db.scalars(
+                select(Detection)
+                .where(Detection.capture_id.in_(self.captures))
+                .order_by(Detection.capture_id, Detection.reading_order)
+            )
+        }
+        self.decisions = {
+            key: Decision.model_validate(d.decision) for key, d in self.detections.items()
+        }
+        self.units = unit_views(db, self.library_id)
+        self.shapes = {s.id: s for u in self.units for s in u.shelves}
+        self.unit_of = {s.id: u.id for u in self.units for s in u.shelves}
+        self.labels = {s.id: s.label for s in self.shapes.values()}
+        self.provisional = bool(self.captures) and all(
+            c.kind == CaptureKind.OVERVIEW for c in self.captures.values()
+        )
+        self.placed = {
+            str(p.copy_id): p
+            for p in db.scalars(
+                select(Placement).where(
+                    Placement.library_id == self.library_id, Placement.copy_id.is_not(None)
+                )
+            )
+        }
+        self.entries: list[dict[str, Any]] = []
+        self.to_review = self.need_photo = 0
+
+    # -- what was seen
+
+    def _seen(self) -> dict[str, list[Seen]]:
+        """Items per compartment, overlaps merged. Each bookcase has its own coordinates."""
+        by_unit: dict[str | None, list[Seen]] = {}
+        for key, d in self.detections.items():
+            capture = self.captures[d.capture_id]
+            decision = self.decisions[key]
+            reading = d.readings[0] if d.readings else {}
+            title = decision.candidate.title if decision.candidate else reading.get("title")
+            by_unit.setdefault(str(capture.unit_id) if capture.unit_id else None, []).append(
+                Seen(
+                    id=key,
+                    capture_id=str(d.capture_id),
+                    kind=ItemKind.NON_BOOK
+                    if decision.outcome == Outcome.NOT_A_BOOK
+                    else d.item_kind,
+                    title=title,
+                    confidence=decision.confidence,
+                    orientation=d.orientation,
+                    box=Box.model_validate(d.box_face) if d.box_face else None,
+                    at_edge=_at_edge(d.box_image, capture),
+                    compartment_id=str(d.compartment_id) if d.compartment_id else None,
+                    index=d.reading_order or 0,
+                    identity_keys=self._keys(key, decision),
+                    copy_id=decision.copy_id,
+                )
+            )
+        shelves: dict[str, list[Seen]] = {}
+        for unit_id, items in by_unit.items():
+            shapes = [s for s in self.shapes.values() if self.unit_of[s.id] == unit_id]
+            for cid, found in sort_into_compartments(merge_overlapping(items), shapes).items():
+                shelves.setdefault(cid, []).extend(found)
+        return shelves
+
+    def _keys(self, detection_id: str, decision: Decision) -> list[str]:
+        if decision.outcome == Outcome.OWNED:
+            keys = [f"edition:{decision.edition_id}"] if decision.edition_id else []
+            return [*keys, f"work:{decision.work_id}"]
+        if decision.outcome == Outcome.IDENTIFIED and decision.candidate:
+            book = decision.candidate
+            if book.source == "catalog" and book.work_id:
+                return [f"work:{book.work_id}"]
+            if book.work_id:
+                known = self.db.scalar(
+                    select(Work.id)
+                    .where(Work.source_ids[book.source].astext == book.work_id)
+                    .limit(1)
+                )
+                if known:
+                    return [f"work:{known}"]
+            return [f"new:{detection_id}"]
+        return []
+
+    # -- which shelves the photos really showed
+
+    def _footprints(self) -> dict[str, list[Polygon]]:
+        out: dict[str, list[Polygon]] = {}
+        for c in self.captures.values():
+            if not (c.unit_id and c.homography):
+                continue
+            corners = [(0, 0), (c.width, 0), (c.width, c.height), (0, c.height)]
+            try:
+                shape = Polygon(map_points(corners, np.array(c.homography)))
+            except ValueError:
+                continue
+            if shape.is_valid:
+                out.setdefault(str(c.unit_id), []).append(shape)
+        return out
+
+    def _scope(self, shelves: dict[str, list[Seen]]) -> set[str]:
+        scope = {cid for cid, items in shelves.items() if items and cid in self.shapes}
+        scope |= {str(c.compartment_id) for c in self.captures.values() if c.compartment_id}
+        for unit_id, prints in self.footprints.items():
+            for shape in (s for s in self.shapes.values() if self.unit_of[s.id] == unit_id):
+                polygon = shape.shape()
+                shown = max(p.intersection(polygon).area for p in prints) / polygon.area
+                if shown >= COVERED_SHARE:
+                    scope.add(shape.id)
+        return scope
+
+    def _covered(self, compartment_id: str | None, box: Box | None) -> bool:
+        """Was this spot in one of the photos?"""
+        if compartment_id is None:
+            return False
+        prints = self.footprints.get(self.unit_of.get(compartment_id, ""), [])
+        if box is None or not prints:
+            return True
+        return any(p.covers(Point(box.center)) for p in prints)
+
+    # -- applying it
+
+    def run(self) -> dict[str, Any]:
+        self.footprints = self._footprints()
+        shelves = self._seen()
+        scope = self._scope(shelves)
+        library = known_copies(self.db, self.library_id)
+        report = diff_scan(
+            library,
+            observations(shelves),
+            scope,
+            covered=lambda c: self._covered(c.compartment_id, c.box),
+        )
+        self.scan.scope = sorted(scope)
+        rescan = any(c.compartment_id in scope for c in library)
+        self.scan.kind = ScanKind.RESCAN if rescan else ScanKind.INITIAL
+        self._clear_unidentified(scope)
+        assignments = {a.observation_id: a for a in report.assignments}
+        for cid in sorted(scope, key=lambda c: self.labels.get(c, c)):
+            items = {i.id: i for i in shelves.get(cid, [])}
+            order = {item_id: n for n, item_id in enumerate(ordered_ids(list(items.values())))}
+            for item in items.values():
+                self.detections[item.id].compartment_id = uuid.UUID(cid)
+                if item.kind == ItemKind.NON_BOOK:
+                    self._place(item, cid, 0)
+                    continue
+                assignment = assignments[item.id]
+                if assignment.kind == AssignmentKind.UNIDENTIFIED:
+                    self._unidentified(item, cid, order[item.id])
+                elif assignment.kind == AssignmentKind.EXISTING and assignment.copy_id:
+                    self._known(item, cid, order[item.id], assignment.copy_id)
+                else:
+                    self._new(item, cid, order[item.id])
+            self.db.flush()
+        self._moves_and_losses(report, {c.copy_id: c for c in library})
+        return self._report(report)
+
+    def _clear_unidentified(self, scope: set[str]) -> None:
+        previous = []
+        for p in self.db.scalars(
+            select(Placement).where(
+                Placement.library_id == self.library_id,
+                Placement.compartment_id.in_([uuid.UUID(c) for c in scope]),
+            )
+        ):
+            box = Box.model_validate(p.box) if p.box else None
+            previous.append(_placement_state(p))
+            if p.copy_id is not None or not self._covered(str(p.compartment_id), box):
+                continue
+            if p.detection_id:
+                for review in self.db.scalars(
+                    select(ReviewItem).where(
+                        ReviewItem.detection_id == p.detection_id,
+                        ReviewItem.status == ReviewStatus.OPEN,
+                    )
+                ):
+                    review.status = ReviewStatus.SKIPPED
+                    review.resolution = {"superseded_by_scan": str(self.scan.id)}
+            self.db.delete(p)
+        self.scan.previous = previous
+        self.db.flush()
+
+    def _place(self, item: Seen, cid: str, order: int, copy: Copy | None = None) -> Placement:
+        d = self.detections[item.id]
+        placement = self.placed.get(str(copy.id)) if copy else None
+        if placement is None:
+            placement = Placement(library_id=self.library_id)
+            self.db.add(placement)
+        better_picture = not (self.provisional and placement.image and not placement.provisional)
+        placement.compartment_id = uuid.UUID(cid)
+        placement.copy_id = copy.id if copy else None
+        placement.kind = item.kind if item.kind != ItemKind.UNKNOWN else ItemKind.BOOK
+        placement.box, placement.lean_deg = d.box_face, d.lean_deg
+        placement.orientation, placement.reading_order = d.orientation, order
+        if better_picture:
+            placement.image, placement.colour = d.image, d.colour
+            placement.detection_id = d.id
+            placement.provisional = self.provisional
+        placement.scan_session_id = self.scan.id
+        placement.placed_at = datetime.now(UTC)
+        if copy is not None:
+            d.copy_id = copy.id
+            placement.label = placement.confidence = None
+            self.placed[str(copy.id)] = placement
+        else:
+            placement.label, placement.confidence = self._label(item), item.confidence
+        return placement
+
+    def _label(self, item: Seen) -> str | None:
+        d, decision = self.detections[item.id], self.decisions[item.id]
+        reading = d.readings[0] if d.readings else {}
+        if item.kind == ItemKind.NON_BOOK:
+            text = reading.get("notes") or reading.get("title") or reading.get("visible_text")
+        else:
+            guess = decision.candidate.title if decision.candidate else None
+            text = guess or reading.get("title") or reading.get("visible_text")
+        return " ".join(text.split())[:200] if text else None
+
+    def _event(
+        self, copy: Copy, kind: EventKind, before: dict[str, Any] | None, note: str | None = None
+    ) -> None:
+        p = self.placed.get(str(copy.id))
+        self.db.add(
+            LocationEvent(
+                library_id=self.library_id,
+                copy_id=copy.id,
+                kind=kind,
+                compartment_id=p.compartment_id if p else None,
+                box=p.box if p else None,
+                orientation=p.orientation if p else None,
+                reading_order=p.reading_order if p else None,
+                scan_session_id=self.scan.id,
+                user_id=self.scan.user_id,
+                before=before,
+                note=note,
+            )
+        )
+
+    def _known(self, item: Seen, cid: str, order: int, copy_id: str) -> None:
+        copy = self.db.get_one(Copy, uuid.UUID(copy_id))
+        placement = self.placed.get(copy_id)
+        before = before_state(copy, placement)
+        moved = placement is None or str(placement.compartment_id) != cid
+        self._place(item, cid, order, copy)
+        d = self.detections[item.id]
+        if not self.provisional or copy.spine_image is None:
+            copy.spine_image = d.image or copy.spine_image
+            if d.readings and d.readings[0].get("visible_text"):
+                copy.spine_text = d.readings[0]["visible_text"]
+        if copy.status != CopyStatus.ON_SHELF:
+            kind = EventKind.RETURNED if copy.status == CopyStatus.LENT else EventKind.FOUND
+            copy.status = CopyStatus.ON_SHELF
+            for loan in self.db.scalars(
+                select(Loan).where(Loan.copy_id == copy.id, Loan.returned_on.is_(None))
+            ):
+                loan.returned_on = datetime.now(UTC).date()
+            self._event(copy, kind, before)
+        elif placement is None or before["placement"] is None:
+            self._event(copy, EventKind.FOUND, before)
+        elif moved:
+            self._event(copy, EventKind.MOVED, before)
+
+    def _new(self, item: Seen, cid: str, order: int) -> None:
+        d, decision = self.detections[item.id], self.decisions[item.id]
+        reading = final_reading(d)
+        book = decision.candidate or BookCandidate(
+            source="catalog", title=item.title or "Untitled", work_id=decision.work_id
+        )
+        copy = save_copy(
+            self.db,
+            self.library_id,
+            book,
+            reading,
+            confidence=decision.confidence,
+            spine_image=d.image,
+        )
+        self._place(item, cid, order, copy)
+        self._event(copy, EventKind.PLACED, None)
+        self.entries.append(
+            {"type": "new", "compartment": cid, "copy": str(copy.id), "title": book.title}
+        )
+
+    def _unidentified(self, item: Seen, cid: str, order: int) -> None:
+        d, decision = self.detections[item.id], self.decisions[item.id]
+        placement = self._place(item, cid, order)
+        self.db.flush()
+        entry = {
+            "type": "needs_photo",
+            "compartment": cid,
+            "placement": str(placement.id),
+            "title": placement.label,
+        }
+        if decision.outcome == Outcome.REVIEW and not self.provisional:
+            review = ReviewItem(
+                library_id=self.library_id,
+                detection_id=d.id,
+                question={
+                    "candidate": decision.candidate.model_dump(mode="json", exclude_defaults=True)
+                    if decision.candidate
+                    else None,
+                    "shortlist": d.candidates,
+                    "confidence": decision.confidence,
+                    "rationale": decision.rationale,
+                },
+                agent_state=decision.agent_state or {},
+            )
+            self.db.add(review)
+            self.db.flush()
+            entry |= {"type": "to_review", "review": str(review.id)}
+            self.to_review += 1
+        else:
+            self.need_photo += 1
+        self.entries.append(entry)
+
+    def _moves_and_losses(self, report: ChangeReport, library: dict[str, KnownCopy]) -> None:
+        for cid, changes in report.compartments.items():
+            for copy_id in changes.not_seen:
+                copy = self.db.get_one(Copy, uuid.UUID(copy_id))
+                placement = self.placed.pop(copy_id, None)
+                before = before_state(copy, placement)
+                misread = placement is not None and placement.provisional and not copy.confirmed
+                if misread and self.provisional:
+                    self.placed[copy_id] = placement
+                    continue  # two wide photos may well disagree; keep the first
+                if placement is not None:
+                    self.db.delete(placement)
+                title = self._title(copy)
+                if misread:
+                    # It was only ever read from a wide photo; the close-up knows better.
+                    copy.status = CopyStatus.REMOVED
+                    self._event(copy, EventKind.REMOVED, before, "misread from the wide photo")
+                    self.entries.append({"type": "corrected", "compartment": cid, "title": title})
+                else:
+                    copy.status = CopyStatus.MISSING
+                    self._event(copy, EventKind.NOT_SEEN, before)
+                    self.entries.append(
+                        {"type": "not_seen", "compartment": cid, "copy": copy_id, "title": title}
+                    )
+            for kind, moves in (("moved_in", changes.moved_in), ("found", changes.found)):
+                for move in moves:
+                    copy_id = move if isinstance(move, str) else move.copy_id
+                    copy = self.db.get_one(Copy, uuid.UUID(copy_id))
+                    entry = {
+                        "type": kind,
+                        "compartment": cid,
+                        "copy": copy_id,
+                        "title": self._title(copy),
+                    }
+                    if not isinstance(move, str):
+                        entry["from"] = move.from_compartment_id
+                    self.entries.append(entry)
+            for copy_id in changes.moved_within:
+                copy = self.db.get_one(Copy, uuid.UUID(copy_id))
+                self.entries.append(
+                    {
+                        "type": "moved_within",
+                        "compartment": cid,
+                        "copy": copy_id,
+                        "title": self._title(copy),
+                    }
+                )
+        self.db.flush()
+
+    def _title(self, copy: Copy) -> str:
+        work = self.db.get(Work, copy.work_id) if copy.work_id else None
+        return work.title if work else "Untitled"
+
+    def _report(self, report: ChangeReport) -> dict[str, Any]:
+        counts: dict[str, int] = {}
+        for entry in self.entries:
+            counts[entry["type"]] = counts.get(entry["type"], 0) + 1
+        counts["unchanged"] = sum(len(c.unchanged) for c in report.compartments.values())
+        failed = self.db.scalars(
+            select(Capture.id).where(
+                Capture.scan_session_id == self.scan.id, Capture.status == CaptureStatus.FAILED
+            )
+        ).all()
+        return {
+            "counts": counts,
+            "entries": self.entries,
+            "compartments": sorted(self.scan.scope, key=lambda c: self.labels.get(c, c)),
+            "failed_photos": len(failed),
+        }
+
+
+def final_reading(d: Detection) -> SpineReading | None:
+    if not d.readings:
+        return None
+    return SpineReading.model_validate({k: v for k, v in d.readings[0].items() if k != "look"})
+
+
+def _at_edge(box: dict[str, Any] | None, capture: Capture) -> bool:
+    if box is None or capture.kind == CaptureKind.OVERVIEW:
+        return False
+    mx, my = capture.width * 0.008, capture.height * 0.008
+    return (
+        box["x0"] <= mx
+        or box["y0"] <= my
+        or box["x1"] >= capture.width - mx
+        or box["y1"] >= capture.height - my
+    )
+
+
+def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
+    scope = [uuid.UUID(c) for c in scan.scope]
+    later = db.scalar(
+        select(Placement.id)
+        .join(ScanSession, ScanSession.id == Placement.scan_session_id)
+        .where(
+            Placement.compartment_id.in_(scope),
+            ScanSession.created_at > scan.created_at,
+            ScanSession.status == ScanStatus.DONE,
+        )
+        .limit(1)
+    )
+    if later is not None:
+        raise ScanError("A newer scan covers the same shelves; undo that one first")
+    events = db.scalars(
+        select(LocationEvent)
+        .where(LocationEvent.scan_session_id == scan.id, LocationEvent.kind != EventKind.UNDONE)
+        .order_by(LocationEvent.created_at.desc())
+    ).all()
+    restored = {s["copy_id"]: s for s in scan.previous if s["copy_id"]}
+    touched: dict[uuid.UUID, dict[str, Any] | None] = {}
+    for event in events:
+        touched[event.copy_id] = event.before
+    for p in db.scalars(select(Placement).where(Placement.scan_session_id == scan.id)):
+        db.delete(p)
+    db.flush()
+    for copy_id, before in touched.items():
+        copy = db.get_one(Copy, copy_id)
+        if before is None:  # this scan added it
+            copy.status = CopyStatus.REMOVED
+        else:
+            copy.status = CopyStatus(before["status"])
+            if before["placement"]:
+                restored[str(copy_id)] = before["placement"]
+        db.add(
+            LocationEvent(
+                library_id=scan.library_id,
+                copy_id=copy_id,
+                kind=EventKind.UNDONE,
+                scan_session_id=scan.id,
+                user_id=user_id,
+                note="scan undone",
+            )
+        )
+    still_there = {
+        str(c)
+        for c in db.scalars(
+            select(Placement.copy_id).where(
+                Placement.library_id == scan.library_id, Placement.copy_id.is_not(None)
+            )
+        )
+    }
+    for copy_id, state in restored.items():
+        if copy_id not in still_there:
+            db.add(restore_placement(scan.library_id, state))
+    present = {
+        str(d)
+        for d in db.scalars(
+            select(Placement.detection_id).where(Placement.library_id == scan.library_id)
+        )
+    }
+    for state in scan.previous:
+        if state["copy_id"] is None and state["detection_id"] not in present:
+            db.add(restore_placement(scan.library_id, state))
+    for review in db.scalars(
+        select(ReviewItem)
+        .join(Detection, Detection.id == ReviewItem.detection_id)
+        .join(Capture, Capture.id == Detection.capture_id)
+        .where(Capture.scan_session_id == scan.id, ReviewItem.status == ReviewStatus.OPEN)
+    ):
+        review.status, review.resolution = ReviewStatus.SKIPPED, {"scan_undone": True}

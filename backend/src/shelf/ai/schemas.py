@@ -6,7 +6,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-from shelf.domain.types import BookCandidate, ItemKind, Orientation, TextDirection
+from shelf.domain.types import ItemKind, Orientation, TextDirection
 
 
 class NormBox(BaseModel):
@@ -69,6 +69,16 @@ class CompartmentReading(BaseModel):
     )
 
 
+class StripReading(SpineReading):
+    """One numbered strip on a second-look sheet."""
+
+    number: int = Field(description="The yellow number left of the strip")
+
+
+class StripSheetReading(BaseModel):
+    strips: list[StripReading]
+
+
 class OutcomeStatus(StrEnum):
     CONFIRMED = "confirmed"  # identified, saved
     NOT_A_BOOK = "not_a_book"
@@ -78,8 +88,6 @@ class OutcomeStatus(StrEnum):
 class VerificationOutcome(BaseModel):
     """Final answer of the verifier for one detection."""
 
-    detection_id: str
     status: OutcomeStatus
-    chosen: BookCandidate | None = None
     confidence: float = Field(ge=0, le=1)
     rationale: str = Field(description="One sentence a person can check quickly")

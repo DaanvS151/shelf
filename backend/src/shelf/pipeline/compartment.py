@@ -1,27 +1,15 @@
-"""From compartment readings to positions, observations and change reports.
+"""From single photos to whole shelves: merge overlaps, sort into compartments, order, describe.
 
-Steps for a scan session:
-
-1. ``place_reading``: each item the reader found gets a box in image pixels and, when the
-   capture is aligned to the unit overview, a box in the overview/unit frame.
-2. ``merge_overlapping``: overlapping photos see some books twice; items whose frame boxes
-   overlap strongly and whose readings agree are merged, keeping the more confident one.
-3. ``assign_compartments``: every item goes to the compartment containing it.
-4. ``observations``: per compartment, items are grouped into runs and stacks and put in
-   reading order; identified items become diff observations.
-
-Everything here is deterministic and model-free; models only produce the readings.
+Everything here is deterministic and model-free; models only produced the readings.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Iterable, Sequence
 
-import numpy as np
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
 
-from shelf.ai.schemas import CompartmentReading, ShelfItem
 from shelf.domain.diff import Observation
 from shelf.domain.geometry import (
     Compartment,
@@ -31,139 +19,153 @@ from shelf.domain.geometry import (
     group_items,
     reading_order,
 )
-from shelf.domain.types import Box, ItemKind
-from shelf.imaging.rectify import map_box_through_homography
+from shelf.domain.types import Box, ItemKind, Orientation
 
 MERGE_IOU = 0.4
-MERGE_TITLE_SIMILARITY = 75
+MERGE_TITLE_SIMILARITY = 80
+MERGE_DISTANCE_MM = 60.0  # how far two sightings of one book may lie apart (alignment error)
 
 
-class ScannedItem(BaseModel):
-    id: str  # "<capture id>:<reading index>"
+class Seen(BaseModel):
+    """One item as seen in one photo."""
+
+    id: str
     capture_id: str
-    reading: ShelfItem
-    image_box: Box | None = None  # pixels in the capture
-    frame_box: Box | None = None  # overview / unit frame
+    kind: ItemKind = ItemKind.BOOK
+    title: str | None = None
+    confidence: float = 0.0
+    orientation: Orientation = Orientation.UPRIGHT
+    box: Box | None = None  # face frame, mm
+    at_edge: bool = False  # touches the photo's border: probably cut off
+    compartment_id: str | None = None  # known when the photo was taken for one compartment
+    index: int = 0  # the reader's own order; used when there are no positions
+    identity_keys: list[str] = Field(default_factory=list)
+    copy_id: str | None = None
     merged_from: list[str] = Field(default_factory=list)
 
-    @property
-    def box(self) -> Box | None:
-        return self.frame_box or self.image_box
+
+def _distance_if_same(a: Seen, b: Seen) -> float | None:
+    """How far apart two sightings are, or None when they can't be the same object."""
+    if a.box is None or b.box is None:
+        return None
+    if (a.kind == ItemKind.NON_BOOK) != (b.kind == ItemKind.NON_BOOK):
+        return None
+    (ax, ay), (bx, by) = a.box.center, b.box.center
+    overlap = a.box.iou(b.box)
+    if a.title and b.title:
+        if fuzz.token_set_ratio(a.title.lower(), b.title.lower()) < MERGE_TITLE_SIMILARITY:
+            return None
+        if overlap == 0 and abs(ax - bx) > MERGE_DISTANCE_MM:
+            return None
+        # A spine cut off at a photo's edge has a shifted centre; sideways offset decides.
+        if abs(ay - by) > max(a.box.height, b.box.height) * 0.6:
+            return None
+        return abs(ax - bx)
+    return abs(ax - bx) + abs(ay - by) if overlap >= MERGE_IOU else None
 
 
-def place_reading(
-    reading: CompartmentReading,
-    *,
-    capture_id: str,
-    image_width: int,
-    image_height: int,
-    homography: Sequence[Sequence[float]] | None = None,
-) -> list[ScannedItem]:
-    """Attach pixel boxes (and frame boxes, given an alignment) to every item read."""
-    H = np.asarray(homography, dtype=float) if homography is not None else None
-    items = []
-    for item in reading.items:
-        image_box = frame_box = None
-        if item.box is not None:
-            image_box = Box(
-                x0=item.box.x0 * image_width / 1000,
-                y0=item.box.y0 * image_height / 1000,
-                x1=item.box.x1 * image_width / 1000,
-                y1=item.box.y1 * image_height / 1000,
+def _better(a: Seen, b: Seen) -> tuple[Seen, Seen]:
+    """(keep, drop): a whole spine beats a cut-off one, then the surer reading wins."""
+
+    def rank(s: Seen) -> tuple[bool, bool, float]:
+        return (not s.at_edge, bool(s.title), s.confidence)
+
+    return (a, b) if rank(a) >= rank(b) else (b, a)
+
+
+def merge_overlapping(items: Sequence[Seen]) -> list[Seen]:
+    """Overlapping photos see some books twice; keep each physical item once.
+
+    Photos are added one at a time and matched one to one, nearest pairs first, so two
+    copies of the same book standing side by side stay two.
+    """
+    order = {item.id: n for n, item in enumerate(items)}
+    captures = list(dict.fromkeys(i.capture_id for i in items))
+    kept: list[Seen] = []
+    for capture_id in captures:
+        fresh = [i for i in items if i.capture_id == capture_id]
+        pairs = []
+        for k, old in enumerate(kept):
+            for f, new in enumerate(fresh):
+                distance = _distance_if_same(old, new)
+                if distance is not None:
+                    pairs.append((distance, k, f))
+        pairs.sort()
+        used_old: set[int] = set()
+        used_new: set[int] = set()
+        for _, k, f in pairs:
+            if k in used_old or f in used_new:
+                continue
+            used_old.add(k)
+            used_new.add(f)
+            keep, drop = _better(kept[k], fresh[f])
+            kept[k] = keep.model_copy(
+                update={"merged_from": [*keep.merged_from, *drop.merged_from, drop.id]}
             )
-            if H is not None:
-                frame_box = map_box_through_homography(image_box, H)
-        items.append(
-            ScannedItem(
-                id=f"{capture_id}:{item.index}",
-                capture_id=capture_id,
-                reading=item,
-                image_box=image_box,
-                frame_box=frame_box,
-            )
-        )
-    return items
+        kept += [new.model_copy() for f, new in enumerate(fresh) if f not in used_new]
+    return sorted(kept, key=lambda i: order[i.id])
 
 
-def _same_item(a: ScannedItem, b: ScannedItem) -> bool:
-    if a.capture_id == b.capture_id or a.frame_box is None or b.frame_box is None:
-        return False
-    if a.frame_box.iou(b.frame_box) < MERGE_IOU:
-        return False
-    ta, tb = a.reading.title, b.reading.title
-    if ta and tb:
-        return fuzz.token_set_ratio(ta.lower(), tb.lower()) >= MERGE_TITLE_SIMILARITY
-    return a.reading.item_kind == b.reading.item_kind
-
-
-def merge_overlapping(items: Sequence[ScannedItem]) -> list[ScannedItem]:
-    """Merge the same physical item seen in two overlapping captures."""
-    ordered = sorted(items, key=lambda i: -i.reading.confidence)
-    kept: list[ScannedItem] = []
-    for item in ordered:
-        twin = next((k for k in kept if _same_item(k, item)), None)
-        if twin is None:
-            kept.append(item.model_copy(deep=True))
-        else:
-            twin.merged_from.append(item.id)
-    original_order = {i.id: n for n, i in enumerate(items)}
-    return sorted(kept, key=lambda i: original_order[i.id])
-
-
-def assign_compartments(
-    items: Sequence[ScannedItem], compartments: Sequence[Compartment]
-) -> dict[str, list[ScannedItem]]:
-    """Group items by the compartment that contains them (items without a box are dropped)."""
-    out: dict[str, list[ScannedItem]] = {c.id: [] for c in compartments}
+def sort_into_compartments(
+    items: Iterable[Seen], compartments: Sequence[Compartment]
+) -> dict[str, list[Seen]]:
+    """Which compartment each item is in: by position if known, else by what the photo was for."""
+    out: dict[str, list[Seen]] = {}
     for item in items:
-        if item.frame_box is None:
-            continue
-        comp = assign_compartment(item.frame_box, compartments)
-        if comp is not None:
-            out[comp.id].append(item)
+        home = item.compartment_id
+        if item.box is not None:
+            found = assign_compartment(item.box, compartments)
+            home = found.id if found is not None else home
+        if home is not None:
+            out.setdefault(home, []).append(item)
     return out
 
 
-def _placed(items: Sequence[ScannedItem]) -> list[PlacedItem]:
+def _placed(items: Sequence[Seen]) -> list[PlacedItem]:
     return [
-        PlacedItem(id=i.id, box=i.box, orientation=i.reading.orientation, kind=i.reading.item_kind)
+        PlacedItem(id=i.id, box=i.box, orientation=i.orientation, kind=i.kind)
         for i in items
         if i.box is not None
     ]
 
 
-def ordered_ids(items: Sequence[ScannedItem]) -> list[str]:
-    """Reading order of the items in one compartment."""
-    return reading_order(group_items(_placed(items)))
+def books_of(items: Sequence[Seen]) -> list[Seen]:
+    return [i for i in items if i.kind != ItemKind.NON_BOOK]
 
 
-def describe(items: Sequence[ScannedItem], compartment: Compartment) -> dict[str, str]:
-    """Human-readable positions for the items of one compartment."""
-    groups = group_items(_placed(items))
-    return {item_id: describe_position(item_id, groups, compartment) for g in groups for item_id in g.item_ids}
+def ordered_ids(items: Sequence[Seen]) -> list[str]:
+    """Reading order of the books in one compartment (props don't count)."""
+    books = books_of(items)
+    order = reading_order(group_items(_placed(books)))
+    unplaced = sorted((i for i in books if i.box is None), key=lambda i: i.index)
+    return order + [i.id for i in unplaced]
 
 
-def observations(
-    by_compartment: dict[str, list[ScannedItem]],
-    identity: Callable[[ScannedItem], list[str]],
-) -> list[Observation]:
-    """Diff observations for every book-like item, in each compartment's reading order.
+def describe(items: Sequence[Seen], compartment: Compartment) -> dict[str, str]:
+    """Human-readable positions for the books of one compartment."""
+    groups = group_items(_placed(books_of(items)))
+    return {
+        item_id: describe_position(item_id, groups, compartment)
+        for g in groups
+        for item_id in g.item_ids
+    }
 
-    ``identity`` returns the item's identity keys (empty when it is not identified yet).
-    Non-book items are left out: they are props, not catalogue entries.
-    """
+
+def observations(by_compartment: dict[str, list[Seen]]) -> list[Observation]:
+    """Diff observations for every book, in each compartment's reading order."""
     out: list[Observation] = []
     for compartment_id, items in by_compartment.items():
-        books = [i for i in items if i.reading.item_kind != ItemKind.NON_BOOK]
-        by_id = {i.id: i for i in books}
-        for order, item_id in enumerate(ordered_ids(books)):
+        by_id = {i.id: i for i in items}
+        for order, item_id in enumerate(ordered_ids(items)):
             item = by_id[item_id]
             out.append(
                 Observation(
                     observation_id=item.id,
                     compartment_id=compartment_id,
                     order=order,
-                    identity_keys=identity(item),
+                    identity_keys=item.identity_keys,
+                    copy_id=item.copy_id,
+                    box=item.box,
                 )
             )
     return out

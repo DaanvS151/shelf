@@ -167,3 +167,42 @@ def test_ambiguous_zones_use_ordinals():
     ]
     groups = group_items(items)
     assert describe_position("b1", groups, COMP) == "on top of the 2nd stack from the left in A-2-3"
+
+
+def test_books_on_top_of_a_row_form_an_upper_level():
+    comp = rect_compartment("c", "A-2-3", Box(x0=0, y0=0, x1=800, y1=700))
+    items = [
+        PlacedItem(id="r1", box=Box(x0=0, y0=400, x1=40, y1=700)),
+        PlacedItem(id="r2", box=Box(x0=42, y0=400, x1=80, y1=700)),
+        PlacedItem(id="r3", box=Box(x0=82, y0=400, x1=120, y1=700)),
+        PlacedItem(id="s1", box=Box(x0=0, y0=340, x1=200, y1=368), orientation=Orientation.FLAT),
+        PlacedItem(id="s2", box=Box(x0=0, y0=370, x1=200, y1=398), orientation=Orientation.FLAT),
+        PlacedItem(id="u1", box=Box(x0=500, y0=20, x1=540, y1=320)),
+        PlacedItem(id="u2", box=Box(x0=541, y0=20, x1=580, y1=320)),
+        PlacedItem(id="l1", box=Box(x0=500, y0=400, x1=540, y1=700)),
+        PlacedItem(id="l2", box=Box(x0=541, y0=400, x1=580, y1=700)),
+    ]
+    groups = group_items(items)
+    assert [g.item_ids for g in groups] == [
+        ["s1", "s2"],
+        ["u1", "u2"],
+        ["r1", "r2", "r3"],
+        ["l1", "l2"],
+    ]
+    assert describe_position("s1", groups, comp) == "on top of the upper stack on the left in A-2-3"
+    assert describe_position("r2", groups, comp) == (
+        "2nd from the right of the lower row on the left in A-2-3"
+    )
+    assert describe_position("u1", groups, comp) == (
+        "far left of the upper row on the right in A-2-3"
+    )
+
+
+def test_two_piles_above_each_other_are_not_one_stack():
+    flat = Orientation.FLAT
+    items = [
+        PlacedItem(id="a", box=Box(x0=0, y0=0, x1=200, y1=30), orientation=flat),
+        PlacedItem(id="b", box=Box(x0=0, y0=31, x1=200, y1=60), orientation=flat),
+        PlacedItem(id="c", box=Box(x0=0, y0=400, x1=200, y1=430), orientation=flat),
+    ]
+    assert [g.item_ids for g in group_items(items)] == [["a", "b"], ["c"]]

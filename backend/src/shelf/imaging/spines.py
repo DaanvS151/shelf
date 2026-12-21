@@ -91,8 +91,12 @@ def _rotated_quad(box: Box, lean_deg: float, *, standing: bool) -> Spine | None:
         across = np.array([math.cos(a), math.sin(a)])  # left -> right
         centre = np.array(box.center)
         half_l, half_t = along * length / 2, across * thickness / 2
-        quad = [centre + half_l - half_t, centre + half_l + half_t,
-                centre - half_l + half_t, centre - half_l - half_t]
+        quad = [
+            centre + half_l - half_t,
+            centre + half_l + half_t,
+            centre - half_l + half_t,
+            centre - half_l - half_t,
+        ]
         return Spine(np.array(quad, dtype=np.float32), lean_deg, thickness, length)
     thickness, length = (h * c - w * s) / denominator, (w * c - h * s) / denominator
     if thickness < 0.12 * h or length < 0.4 * w:
@@ -101,8 +105,12 @@ def _rotated_quad(box: Box, lean_deg: float, *, standing: bool) -> Spine | None:
     down = np.array([-math.sin(a), math.cos(a)])
     centre = np.array(box.center)
     half_l, half_t = along * length / 2, down * thickness / 2
-    quad = [centre - half_l - half_t, centre + half_l - half_t,
-            centre + half_l + half_t, centre - half_l + half_t]
+    quad = [
+        centre - half_l - half_t,
+        centre + half_l - half_t,
+        centre + half_l + half_t,
+        centre - half_l + half_t,
+    ]
     return Spine(np.array(quad, dtype=np.float32), lean_deg, length, thickness)
 
 
@@ -145,15 +153,17 @@ def cut_spine(image: np.ndarray, spine: Spine, *, max_long_side: int | None = No
     width, height = max(2.0, spine.width), max(2.0, spine.height)
     scale = min(1.0, max_long_side / max(width, height)) if max_long_side else 1.0
     out_w, out_h = max(2, round(width * scale)), max(2, round(height * scale))
-    target = np.array(
-        [[0, 0], [out_w, 0], [out_w, out_h], [0, out_h]], dtype=np.float32
-    )
+    target = np.array([[0, 0], [out_w, 0], [out_w, out_h], [0, out_h]], dtype=np.float32)
     h = cv2.getPerspectiveTransform(spine.quad, target)
     flags = cv2.INTER_AREA if scale < 0.6 else cv2.INTER_CUBIC
-    return cv2.warpPerspective(image, h, (out_w, out_h), flags=flags, borderMode=cv2.BORDER_REPLICATE)
+    return cv2.warpPerspective(
+        image, h, (out_w, out_h), flags=flags, borderMode=cv2.BORDER_REPLICATE
+    )
 
 
-def reading_strip(spine_image: np.ndarray, orientation: Orientation, length: int = STRIP_LENGTH) -> np.ndarray:
+def reading_strip(
+    spine_image: np.ndarray, orientation: Orientation, length: int = STRIP_LENGTH
+) -> np.ndarray:
     """Spine turned so its long side is horizontal and enlarged to a fixed length.
 
     Standing spines are turned counter-clockwise: the usual top-to-bottom lettering then
@@ -181,7 +191,15 @@ def strip_sheet(strips: Sequence[tuple[int, np.ndarray]]) -> np.ndarray:
         row = np.full((max(strip.shape[0], 34) + 14, width, 3), 24, np.uint8)
         y = (row.shape[0] - strip.shape[0]) // 2
         row[y : y + strip.shape[0], gutter : gutter + strip.shape[1]] = strip
-        cv2.putText(row, str(number), (8, row.shape[0] // 2 + 11), cv2.FONT_HERSHEY_SIMPLEX, 0.95,
-                    (60, 230, 255), 2, cv2.LINE_AA)
+        cv2.putText(
+            row,
+            str(number),
+            (8, row.shape[0] // 2 + 11),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.95,
+            (60, 230, 255),
+            2,
+            cv2.LINE_AA,
+        )
         rows.append(row)
     return np.vstack(rows)

@@ -6,6 +6,7 @@ from shelf.domain.diff import (
     diff_scan,
     lcs,
 )
+from shelf.domain.types import Box
 
 
 def placed(copy_id: str, comp: str, order: int, *keys: str) -> KnownCopy:
@@ -168,3 +169,41 @@ def test_empty_scan_of_a_compartment_reports_everything_not_seen():
     library = shelf("A-1", "a", "b")
     report = diff_scan(library, [], scope=["A-1"])
     assert report.compartments["A-1"].not_seen == ["a", "b"]
+
+
+def _at(x0: float) -> Box:
+    return Box(x0=x0, y0=0, x1=x0 + 30, y1=200)
+
+
+def test_a_nudge_is_not_a_move_but_a_real_swap_is():
+    library = [
+        KnownCopy(copy_id="a", identity_keys=["work:a"], compartment_id="X", order=0, box=_at(0)),
+        KnownCopy(copy_id="b", identity_keys=["work:b"], compartment_id="X", order=1, box=_at(30)),
+        KnownCopy(copy_id="c", identity_keys=["work:c"], compartment_id="X", order=2, box=_at(400)),
+    ]
+
+    def seen(order: list[tuple[str, float]]):
+        return [
+            Observation(
+                observation_id=k,
+                compartment_id="X",
+                order=n,
+                identity_keys=[f"work:{k}"],
+                box=_at(x),
+            )
+            for n, (k, x) in enumerate(order)
+        ]
+
+    nudged = diff_scan(library, seen([("b", 5), ("a", 36), ("c", 400)]), ["X"]).compartments["X"]
+    assert nudged.moved_within == [] and sorted(nudged.unchanged) == ["a", "b", "c"]
+    moved = diff_scan(library, seen([("c", 0), ("a", 30), ("b", 60)]), ["X"]).compartments["X"]
+    assert moved.moved_within == ["c"]
+
+
+def test_books_outside_the_photo_are_not_reported_missing():
+    library = [
+        KnownCopy(copy_id="a", identity_keys=["work:a"], compartment_id="X", order=0, box=_at(0)),
+        KnownCopy(copy_id="b", identity_keys=["work:b"], compartment_id="X", order=1, box=_at(700)),
+    ]
+    report = diff_scan(library, [], ["X"], covered=lambda c: c.box is not None and c.box.x1 < 400)
+    assert report.compartments["X"].not_seen == ["a"]

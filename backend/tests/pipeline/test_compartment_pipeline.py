@@ -1,86 +1,109 @@
-"""End-to-end (model-free) path: readings from two overlapping photos -> positions -> diff."""
+"""Model-free path: sightings from two overlapping photos -> positions -> diff."""
 
-from shelf.ai.schemas import CompartmentReading, NormBox, ShelfItem
 from shelf.domain.diff import KnownCopy, diff_scan
 from shelf.domain.geometry import rect_compartment
 from shelf.domain.types import Box, ItemKind, Orientation
 from shelf.pipeline.compartment import (
-    assign_compartments,
+    Seen,
     describe,
     merge_overlapping,
     observations,
     ordered_ids,
-    place_reading,
+    sort_into_compartments,
 )
 
-# Overview frame: two side-by-side compartments, each 1000 x 500.
+# Two side-by-side compartments, 1000 x 500 mm each.
 LEFT = rect_compartment("L", "A-2-3", Box(x0=0, y0=0, x1=1000, y1=500))
 RIGHT = rect_compartment("R", "A-2-4", Box(x0=1000, y0=0, x1=2000, y1=500))
 
 
-def it(index, title, box, orientation=Orientation.UPRIGHT, kind=ItemKind.BOOK, conf=0.9, group=0):
-    return ShelfItem(
-        index=index, group=group, item_kind=kind, orientation=orientation,
-        visible_text=title or "", title=title, confidence=conf,
-        box=NormBox(x0=box[0], y0=box[1], x1=box[2], y1=box[3]),
+def seen(id, title, box, orientation=Orientation.UPRIGHT, kind=ItemKind.BOOK, conf=0.9, **more):
+    x0, y0, x1, y1 = box
+    keys = [f"work:{title}"] if title else []
+    return Seen(
+        id=id,
+        capture_id=id.split(":")[0],
+        title=title,
+        kind=kind,
+        orientation=orientation,
+        confidence=conf,
+        box=Box(x0=x0, y0=y0, x1=x1, y1=y1),
+        identity_keys=more.pop("keys", keys),
+        **more,
     )
 
 
-def scale_and_shift(sx, sy, tx, ty):
-    return [[sx, 0, tx], [0, sy, ty], [0, 0, 1]]
-
-
 def test_two_overlapping_photos_become_one_ordered_compartment_each():
-    # Photo 1 covers x 0..1200 of the frame (image 2400x1000 px, scale 0.5).
-    photo1 = CompartmentReading(items=[
-        it(0, "The Lovely Bones", (40, 300, 300, 360), Orientation.FLAT),
-        it(1, "Q & A", (40, 360, 300, 420), Orientation.FLAT),
-        it(2, "Grolier Classics", (500, 100, 560, 480)),
-        it(3, None, (600, 300, 700, 480), kind=ItemKind.NON_BOOK),  # plant pot
-        it(4, "Canterbury Tales", (900, 100, 980, 480), conf=0.6),  # in the right compartment
-    ])
-    # Photo 2 covers x 800..2000: sees Canterbury Tales again, plus two more books.
-    photo2 = CompartmentReading(items=[
-        it(0, "The Complete Canterbury Tales", (200, 100, 266, 480), conf=0.95),
-        it(1, "Dune", (400, 100, 440, 480)),
-        it(2, "The Republic", (445, 100, 480, 480)),
-    ])
-    items = place_reading(photo1, capture_id="c1", image_width=2400, image_height=1000,
-                          homography=scale_and_shift(0.5, 0.5, 0, 0))
-    items += place_reading(photo2, capture_id="c2", image_width=2400, image_height=1000,
-                           homography=scale_and_shift(0.5, 0.5, 800, 0))
+    flat = Orientation.FLAT
+    photo1 = [
+        seen("c1:0", "The Lovely Bones", (40, 150, 340, 180), flat),
+        seen("c1:1", "Q & A", (40, 181, 340, 210), flat),
+        seen("c1:2", "Grolier Classics", (600, 100, 650, 480)),
+        seen("c1:3", None, (700, 300, 800, 480), kind=ItemKind.NON_BOOK),  # plant pot
+        seen("c1:4", "Canterbury Tales", (1080, 100, 1160, 480), conf=0.95, at_edge=True),
+    ]
+    photo2 = [
+        seen("c2:0", "The Complete Canterbury Tales", (1088, 100, 1172, 480), conf=0.8),
+        seen("c2:1", "Dune", (1280, 100, 1320, 480)),
+        seen("c2:2", None, (1325, 100, 1360, 480)),
+    ]
+    merged = merge_overlapping(photo1 + photo2)
+    titles = [m.title for m in merged]
+    # The whole spine wins over the one cut off at the photo's edge, although it was less sure.
+    assert "The Complete Canterbury Tales" in titles and "Canterbury Tales" not in titles
+    assert next(m for m in merged if m.id == "c2:0").merged_from == ["c1:4"]
 
-    merged = merge_overlapping(items)
-    titles = [m.reading.title for m in merged]
-    assert titles.count("The Complete Canterbury Tales") == 1 and "Canterbury Tales" not in titles
-    canterbury = next(m for m in merged if m.reading.title == "The Complete Canterbury Tales")
-    assert canterbury.merged_from == ["c1:4"]
+    shelves = sort_into_compartments(merged, [LEFT, RIGHT])
+    assert {i.title for i in shelves["L"]} == {
+        "The Lovely Bones",
+        "Q & A",
+        "Grolier Classics",
+        None,
+    }
+    assert ordered_ids(shelves["R"]) == ["c2:0", "c2:1", "c2:2"]
+    assert describe(shelves["L"], LEFT)["c1:0"] == "on top of the stack on the left in A-2-3"
 
-    by_comp = assign_compartments(merged, [LEFT, RIGHT])
-    left_titles = [by_comp["L"][i].reading.title for i in range(len(by_comp["L"]))]
-    assert set(left_titles) == {"The Lovely Bones", "Q & A", "Grolier Classics", None}
-
-    order = [next(i for i in merged if i.id == x).reading.title for x in ordered_ids(by_comp["R"])]
-    assert order == ["The Complete Canterbury Tales", "Dune", "The Republic"]
-
-    positions = describe(by_comp["L"], LEFT)
-    assert positions["c1:0"] == "on top of the stack on the left in A-2-3"
-
-    keys = {"The Lovely Bones": "work:lb", "Q & A": "work:qa", "Grolier Classics": "work:gr",
-            "The Complete Canterbury Tales": "work:ct", "Dune": "work:du"}
-    obs = observations(by_comp, lambda i: [keys[i.reading.title]] if i.reading.title in keys else [])
+    obs = observations(shelves)
     assert all(o.observation_id != "c1:3" for o in obs)  # the pot is a prop, not a book
 
+    def known(copy_id, title, comp, order):
+        return KnownCopy(
+            copy_id=copy_id, identity_keys=[f"work:{title}"], compartment_id=comp, order=order
+        )
+
     library = [
-        KnownCopy(copy_id="lb", identity_keys=["work:lb"], compartment_id="L", order=0),
-        KnownCopy(copy_id="qa", identity_keys=["work:qa"], compartment_id="L", order=1),
-        KnownCopy(copy_id="gr", identity_keys=["work:gr"], compartment_id="L", order=2),
-        KnownCopy(copy_id="ct", identity_keys=["work:ct"], compartment_id="R", order=0),
-        KnownCopy(copy_id="du", identity_keys=["work:du"], compartment_id="L", order=3),
-        KnownCopy(copy_id="gone", identity_keys=["work:gone"], compartment_id="R", order=1),
+        known("lb", "The Lovely Bones", "L", 0),
+        known("qa", "Q & A", "L", 1),
+        known("gr", "Grolier Classics", "L", 2),
+        known("ct", "The Complete Canterbury Tales", "R", 0),
+        known("du", "Dune", "L", 3),
+        known("gone", "Gone", "R", 1),
     ]
     report = diff_scan(library, obs, scope=["L", "R"])
     assert report.summary({"L": "A-2-3", "R": "A-2-4"}) == [
         "A-2-3: 1 moved to A-2-4, 3 unchanged",
         "A-2-4: 1 moved in from A-2-3, 1 not seen, 1 need identifying, 1 unchanged",
     ]
+
+
+def test_two_copies_side_by_side_stay_two_when_photos_overlap():
+    photo1 = [
+        seen("c1:0", "Fiela se Kind", (100, 0, 120, 200)),
+        seen("c1:1", "Fiela se Kind", (121, 0, 141, 200)),
+    ]
+    photo2 = [
+        seen("c2:0", "Fiela se Kind", (108, 0, 128, 200)),
+        seen("c2:1", "Fiela se Kind", (129, 0, 149, 200)),
+    ]
+    merged = merge_overlapping(photo1 + photo2)
+    assert len(merged) == 2
+    assert [m.merged_from for m in merged] == [["c2:0"], ["c2:1"]]
+
+
+def test_without_positions_the_readers_order_and_the_photos_compartment_count():
+    items = [
+        Seen(id="p:1", capture_id="p", title="B", compartment_id="N", index=1),
+        Seen(id="p:0", capture_id="p", title="A", compartment_id="N", index=0),
+    ]
+    shelves = sort_into_compartments(items, [])
+    assert ordered_ids(shelves["N"]) == ["p:0", "p:1"]

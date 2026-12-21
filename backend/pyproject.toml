@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=2.5.5",
     "opencv-python-headless>=5.1.0.95",
     "pillow>=13.0.0",
+    "procrastinate>=3",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "pydantic-ai-slim[anthropic,openai,openrouter]>=2.82.0",

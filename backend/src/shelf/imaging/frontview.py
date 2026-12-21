@@ -48,7 +48,9 @@ def face_view(
     face_to_view = np.array(
         [[scale, 0, -region.x0 * scale], [0, scale, -region.y0 * scale], [0, 0, 1]], dtype=float
     )
-    view = cv2.warpPerspective(photo, face_to_view @ photo_to_face_h, size, flags=cv2.INTER_LANCZOS4)
+    view = cv2.warpPerspective(
+        photo, face_to_view @ photo_to_face_h, size, flags=cv2.INTER_LANCZOS4
+    )
     if sharpen:
         blurred = cv2.GaussianBlur(view, (0, 0), scale * 0.8)
         view = cv2.addWeighted(view, 1.6, blurred, -0.6, 0)

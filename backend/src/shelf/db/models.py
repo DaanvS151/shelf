@@ -6,18 +6,21 @@ created by hand or by a model for books that exist in no database carry an
 locations, scans, history) belongs to one library.
 
 Geometry is stored as JSON in a unit's face frame (millimetres, origin top-left, y down):
-boxes as {"x0","y0","x1","y1"}, compartment outlines as [[x, y], ...].
+boxes as {"x0","y0","x1","y1"}, compartment outlines as [[x, y], ...]. Images are storage
+keys (see ``shelf.storage``), never paths.
 """
 
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any, ClassVar
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     Enum,
     Float,
@@ -69,6 +72,12 @@ class MemberRole(StrEnum):
     MEMBER = "member"
 
 
+class TokenKind(StrEnum):
+    DEVICE = "device"  # a signed-in phone or browser (cookie)
+    LINK = "link"  # one-time sign-in link, exchanged for a device token
+    API = "api"  # long-lived bearer token for tools, e.g. Open WebUI over MCP
+
+
 class Origin(StrEnum):
     OPENLIBRARY = "openlibrary"
     WIKIDATA = "wikidata"
@@ -100,6 +109,7 @@ class EventKind(StrEnum):
     LENT = "lent"
     RETURNED = "returned"
     REMOVED = "removed"
+    UNDONE = "undone"  # a scan or a mistaken change was reverted
 
 
 class ScanKind(StrEnum):
@@ -110,14 +120,28 @@ class ScanKind(StrEnum):
 class ScanStatus(StrEnum):
     OPEN = "open"  # capturing
     PROCESSING = "processing"
-    REVIEW = "review"  # waiting for a person
+    DONE = "done"  # applied; open questions live in the review queue
+    FAILED = "failed"
+    UNDONE = "undone"
+
+
+class CaptureKind(StrEnum):
+    CLOSEUP = "closeup"  # one compartment or part of it
+    OVERVIEW = "overview"  # the whole unit: outlines, twin textures, provisional first pass
+
+
+class CaptureStatus(StrEnum):
+    QUEUED = "queued"
+    READING = "reading"
     DONE = "done"
+    FAILED = "failed"
 
 
 class DetectionStatus(StrEnum):
     NEW = "new"
     READ = "read"
     NEEDS_REVIEW = "needs_review"
+    NEEDS_PHOTO = "needs_photo"  # too small or blurred to read; a closer photo will fix it
     CONFIRMED = "confirmed"
     NOT_A_BOOK = "not_a_book"
     REJECTED = "rejected"  # false detection
@@ -143,6 +167,8 @@ class Library(Base):
     __tablename__ = "library"
     id: Mapped[uuid.UUID] = _pk()
     name: Mapped[str] = mapped_column(String(200))
+    # Bumped on every change the app can see; doubles as the snapshot's ETag.
+    revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     created_at: Mapped[datetime] = _created()
 
 
@@ -159,6 +185,22 @@ class Membership(Base):
     library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"), primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id"), primary_key=True)
     role: Mapped[MemberRole] = mapped_column(_enum(MemberRole), default=MemberRole.MEMBER)
+
+
+class AccessToken(Base):
+    """Sign-in tokens. Only a hash is stored."""
+
+    __tablename__ = "access_token"
+    id: Mapped[uuid.UUID] = _pk()
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id"), index=True)
+    kind: Mapped[TokenKind] = mapped_column(_enum(TokenKind))
+    name: Mapped[str] = mapped_column(String(200))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = _created()
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # -------------------------------------------------------------------- reference data
@@ -185,6 +227,11 @@ class Work(Base):
     original_language: Mapped[str | None] = mapped_column(String(8))
     first_publish_year: Mapped[int | None] = mapped_column(Integer)
     description: Mapped[str | None] = mapped_column(Text)
+    description_source: Mapped[str | None] = mapped_column(String(40))
+    subjects: Mapped[list[Any]] = mapped_column(default=list)
+    cover_url: Mapped[str | None] = mapped_column(String(1000))  # a typical edition's cover
+    cover_image: Mapped[str | None] = mapped_column(String(200))  # our cached copy
+    enriched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     origin: Mapped[Origin] = mapped_column(_enum(Origin))
     source_ids: Mapped[dict[str, Any]] = mapped_column(default=dict)
     owner_library_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("library.id"))
@@ -260,6 +307,9 @@ class Series(Base):
     source_ids: Mapped[dict[str, Any]] = mapped_column(default=dict)
     origin: Mapped[Origin] = mapped_column(_enum(Origin))
     owner_library_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("library.id"))
+    # Every known volume, owned or not: [{title, position, year, authors, source_id}], in order.
+    members: Mapped[list[Any]] = mapped_column(default=list)
+    members_fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created()
 
 
@@ -289,11 +339,26 @@ class Copy(Base):
     status: Mapped[CopyStatus] = mapped_column(_enum(CopyStatus), default=CopyStatus.ON_SHELF)
     condition: Mapped[str | None] = mapped_column(String(100))
     notes: Mapped[str | None] = mapped_column(Text)
-    reference_image: Mapped[str | None] = mapped_column(String(500))  # confirmed spine crop
+    spine_image: Mapped[str | None] = mapped_column(String(200))  # best cut-out so far
+    spine_text: Mapped[str | None] = mapped_column(Text)  # as read; makes rescans match fast
+    confidence: Mapped[float] = mapped_column(Float, default=1.0)  # of the identification
+    confirmed: Mapped[bool] = mapped_column(Boolean, default=False)  # a person said yes
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class Loan(Base):
+    __tablename__ = "loan"
+    id: Mapped[uuid.UUID] = _pk()
+    copy_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("copy.id"), index=True)
+    borrower: Mapped[str] = mapped_column(String(200))
+    lent_on: Mapped[date] = mapped_column(Date)
+    due_on: Mapped[date | None] = mapped_column(Date)
+    returned_on: Mapped[date | None] = mapped_column(Date)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _created()
 
 
 # ---------------------------------------------------------------------- locations
@@ -346,14 +411,29 @@ class Compartment(Base):
 
 
 class Placement(Base):
-    """Where a copy is now. A projection of LocationEvent; one row per placed copy."""
+    """Everything that is on a shelf now: books, books nobody has identified yet, and props.
+
+    For copies this is a projection of LocationEvent, one row per placed copy.
+    """
 
     __tablename__ = "placement"
-    copy_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("copy.id"), primary_key=True)
+    id: Mapped[uuid.UUID] = _pk()
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"), index=True)
     compartment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("compartment.id"), index=True)
-    box: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    copy_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("copy.id"), unique=True)
+    kind: Mapped[ItemKind] = mapped_column(_enum(ItemKind), default=ItemKind.BOOK)
+    label: Mapped[str | None] = mapped_column(String(500))  # best guess, or what the prop is
+    confidence: Mapped[float | None] = mapped_column(Float)  # of the label, when unidentified
+    box: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # face frame, mm
+    lean_deg: Mapped[float] = mapped_column(Float, default=0.0)
     orientation: Mapped[Orientation] = mapped_column(_enum(Orientation))
     reading_order: Mapped[int] = mapped_column(Integer)
+    image: Mapped[str | None] = mapped_column(String(200))  # cut-out as seen on the shelf
+    colour: Mapped[str | None] = mapped_column(String(7))  # "#rrggbb", typical spine colour
+    provisional: Mapped[bool] = mapped_column(Boolean, default=False)  # only seen from afar
+    detection_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("detection.id", use_alter=True)
+    )
     scan_session_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("scan_session.id"))
     placed_at: Mapped[datetime] = _created()
 
@@ -374,19 +454,8 @@ class LocationEvent(Base):
     scan_session_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("scan_session.id"))
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("app_user.id"))
     note: Mapped[str | None] = mapped_column(Text)
+    before: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # status + placement, for undo
     created_at: Mapped[datetime] = _created()
-
-
-class Prop(Base):
-    """Non-book objects on shelves, kept for the 3D twin."""
-
-    __tablename__ = "prop"
-    id: Mapped[uuid.UUID] = _pk()
-    compartment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("compartment.id"))
-    label: Mapped[str] = mapped_column(String(200))
-    box: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
-    image: Mapped[str | None] = mapped_column(String(500))
-    scan_session_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("scan_session.id"))
 
 
 # ------------------------------------------------------------------------ scanning
@@ -401,6 +470,8 @@ class ScanSession(Base):
     status: Mapped[ScanStatus] = mapped_column(_enum(ScanStatus), default=ScanStatus.OPEN)
     scope: Mapped[list[Any]] = mapped_column(default=list)  # compartment ids covered
     change_report: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    previous: Mapped[list[Any]] = mapped_column(default=list)  # replaced non-copy placements
+    error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _created()
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -413,11 +484,18 @@ class Capture(Base):
     scan_session_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("scan_session.id"))
     unit_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("unit.id"))
     compartment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("compartment.id"))
-    image_path: Mapped[str] = mapped_column(String(500))
+    kind: Mapped[CaptureKind] = mapped_column(_enum(CaptureKind), default=CaptureKind.CLOSEUP)
+    status: Mapped[CaptureStatus] = mapped_column(
+        _enum(CaptureStatus), default=CaptureStatus.QUEUED
+    )
+    error: Mapped[str | None] = mapped_column(Text)
+    image: Mapped[str] = mapped_column(String(200))  # storage key
     width: Mapped[int] = mapped_column(Integer)
     height: Mapped[int] = mapped_column(Integer)
     quality: Mapped[dict[str, Any]] = mapped_column(default=dict)
     homography: Mapped[list[Any] | None] = mapped_column(JSONB)  # image -> unit face frame
+    alignment: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # how it was worked out
+    reading: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # raw answer + provenance
     taken_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created()
 
@@ -432,6 +510,7 @@ class Detection(Base):
     box_image: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # pixels
     box_face: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # mm
     orientation: Mapped[Orientation] = mapped_column(_enum(Orientation))
+    lean_deg: Mapped[float] = mapped_column(Float, default=0.0)
     item_kind: Mapped[ItemKind] = mapped_column(_enum(ItemKind))
     reading_order: Mapped[int | None] = mapped_column(Integer)
     readings: Mapped[list[Any]] = mapped_column(default=list)  # SpineReading dicts + provenance
@@ -441,7 +520,8 @@ class Detection(Base):
         _enum(DetectionStatus), default=DetectionStatus.NEW
     )
     copy_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("copy.id"))
-    crop_path: Mapped[str | None] = mapped_column(String(500))
+    image: Mapped[str | None] = mapped_column(String(200))  # cut-out as seen on the shelf
+    colour: Mapped[str | None] = mapped_column(String(7))
     created_at: Mapped[datetime] = _created()
 
 
@@ -450,6 +530,7 @@ class ReviewItem(Base):
 
     __tablename__ = "review_item"
     id: Mapped[uuid.UUID] = _pk()
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"), index=True)
     detection_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("detection.id"), index=True)
     status: Mapped[ReviewStatus] = mapped_column(_enum(ReviewStatus), default=ReviewStatus.OPEN)
     question: Mapped[dict[str, Any]] = mapped_column(default=dict)  # shortlist, rationale
@@ -486,3 +567,27 @@ class WishlistItem(Base):
     series_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("series.id"))
     note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _created()
+
+
+# ---------------------------------------------------------------------- bookkeeping
+
+
+class ClientOp(Base):
+    """Changes sent by the app. The id comes from the phone, so a resend is harmless."""
+
+    __tablename__ = "client_op"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id"))
+    kind: Mapped[str] = mapped_column(String(40))
+    result: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    created_at: Mapped[datetime] = _created()
+
+
+class MetadataCache(Base):
+    """Answers from Open Library, Wikidata and friends, so nothing is asked twice."""
+
+    __tablename__ = "metadata_cache"
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)
+    value: Mapped[Any] = mapped_column(JSONB)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

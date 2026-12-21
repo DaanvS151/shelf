@@ -108,6 +108,7 @@ def test_known_copies_feed_the_diff_engine(session):
     session.add_all(
         [
             Placement(
+                library_id=lib.id,
                 copy_id=c_rd.id,
                 compartment_id=a23.id,
                 orientation=Orientation.FLAT,
@@ -115,6 +116,7 @@ def test_known_copies_feed_the_diff_engine(session):
                 box={"x0": 10, "y0": 120, "x1": 300, "y1": 150},
             ),
             Placement(
+                library_id=lib.id,
                 copy_id=c_cor.id,
                 compartment_id=a24.id,
                 orientation=Orientation.FLAT,
