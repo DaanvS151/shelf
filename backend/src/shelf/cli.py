@@ -60,7 +60,7 @@ def bakeoff(
     unknown = [n for n in names if n not in cfg.endpoints]
     if unknown:
         raise typer.BadParameter(f"unknown endpoints: {unknown}")
-    models = {n: (build_endpoint_model(cfg.endpoints[n]), cfg.endpoints[n].model) for n in names}
+    models = {n: (build_endpoint_model(cfg, n), cfg.endpoints[n].model) for n in names}
     out_dir = out or REPO / "reports" / f"bakeoff-{datetime.now():%Y%m%d-%H%M%S}"
     image_list = [i.strip() for i in images.split(",")] if images else None
     report = asyncio.run(

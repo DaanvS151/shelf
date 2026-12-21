@@ -7,10 +7,12 @@ from pydantic_ai.models.openrouter import OpenRouterModel
 
 from shelf.ai.models import (
     LocalModelUnavailable,
+    ModelNotAllowed,
     ModelRouter,
     ModelsConfig,
     Role,
     WhenLocalDown,
+    build_endpoint_model,
 )
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "config" / "models.example.yaml"
@@ -36,6 +38,7 @@ def test_unknown_endpoint_is_rejected():
     with pytest.raises(ValueError, match="unknown endpoints"):
         ModelsConfig.model_validate(
             {
+                "allowed_cloud_models": ["x"],
                 "endpoints": {"a": {"kind": "openrouter", "model": "x"}},
                 "roles": {"verifier": {"chain": ["a", "missing"]}},
             }
@@ -53,7 +56,7 @@ async def test_local_down_skips_straight_to_cloud():
     router = ModelRouter(ModelsConfig.load(EXAMPLE), env=ENV, http_client=client(False))
     model = await router.model_for(Role.SPINE_READER)
     assert isinstance(model, OpenRouterModel)
-    assert model.model_name == "meta/muse-ember-1.1:free"
+    assert model.model_name == "meta/muse-ember-1.1"
 
 
 async def test_wait_policy_raises_when_local_down():
@@ -82,5 +85,34 @@ async def test_health_is_cached():
 def test_describe_chain():
     router = ModelRouter(ModelsConfig.load(EXAMPLE), env=ENV)
     assert router.describe(Role.SPINE_READER) == (
-        "local-qwen (qwen4-35b-a3b) -> muse-ember (meta/muse-ember-1.1:free)"
+        "local-qwen (qwen4-35b-a3b) -> muse-ember (meta/muse-ember-1.1)"
     )
+
+
+def test_cloud_models_must_be_allowed_explicitly():
+    config = ModelsConfig.load(EXAMPLE)
+    config.endpoints["muse-ember"].model = "some/expensive-model"
+    with pytest.raises(ModelNotAllowed, match="expensive-model"):
+        config.check()
+    config.allowed_cloud_models = []
+    config.endpoints["muse-ember"].model = "meta/muse-ember-1.1"
+    with pytest.raises(ModelNotAllowed):
+        config.check()
+
+
+def test_guard_also_applies_when_a_model_is_built_directly():
+    config = ModelsConfig.load(EXAMPLE)
+    config.endpoints["muse-ember"].model = "some/expensive-model"
+    with pytest.raises(ModelNotAllowed):
+        build_endpoint_model(config, "muse-ember", ENV)
+
+
+def test_guard_covers_openai_compatible_endpoints_that_are_not_local():
+    config = ModelsConfig.load(EXAMPLE)
+    sneaky = config.endpoints["local-qwen"]
+    sneaky.model, sneaky.base_url = "some/expensive-model", "https://openrouter.ai/api/v1"
+    with pytest.raises(ModelNotAllowed):
+        build_endpoint_model(config, "local-qwen", ENV)
+    sneaky.local, sneaky.base_url = False, "https://api.example.com/v1"
+    with pytest.raises(ModelNotAllowed):
+        build_endpoint_model(config, "local-qwen", ENV)

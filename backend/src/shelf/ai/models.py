@@ -11,8 +11,9 @@ Configuration lives in a YAML file (see ``config/models.example.yaml``)::
         local: true                    # health-checked; skipped instantly when down
       muse-ember:
         kind: openrouter
-        model: meta/muse-ember-1.1:free
+        model: meta/muse-ember-1.1
         api_key_env: OPENROUTER_API_KEY
+    allowed_cloud_models: [meta/muse-ember-1.1]   # anything else is refused
     roles:
       spine_reader: {chain: [local-qwen, muse-ember], when_local_down: fallback}
       verifier:     {chain: [local-qwen, muse-ember], when_local_down: fallback}
@@ -80,6 +81,9 @@ class RoleConfig(BaseModel):
 class ModelsConfig(BaseModel):
     endpoints: dict[str, Endpoint]
     roles: dict[Role, RoleConfig]
+    # Spending guard: cloud models must be listed here by exact id or loading fails. Nothing
+    # can be billed to the OpenRouter key by editing a role or passing another model name.
+    allowed_cloud_models: list[str] = Field(default_factory=list)
 
     @classmethod
     def load(cls, path: str | Path) -> ModelsConfig:
@@ -93,14 +97,39 @@ class ModelsConfig(BaseModel):
             missing = [name for name in rc.chain if name not in self.endpoints]
             if missing:
                 raise ValueError(f"role {role} uses unknown endpoints: {missing}")
+        for name, endpoint in self.endpoints.items():
+            self.check_allowed(name, endpoint)
+
+    def check_allowed(self, name: str, endpoint: Endpoint) -> None:
+        cloud = (
+            endpoint.kind == EndpointKind.OPENROUTER
+            or not endpoint.local
+            or "openrouter.ai" in (endpoint.base_url or "")
+        )
+        if cloud and endpoint.model not in self.allowed_cloud_models:
+            raise ModelNotAllowed(
+                f"endpoint {name}: cloud model {endpoint.model!r} is not in allowed_cloud_models"
+            )
+
+
+class ModelNotAllowed(ValueError):
+    """A cloud model that the owner has not explicitly allowed."""
 
 
 class LocalModelUnavailable(RuntimeError):
     """The role is configured to wait for its local model, and that model is down."""
 
 
-def build_endpoint_model(endpoint: Endpoint, env: dict[str, str] | None = None) -> Model:
-    """Create the Pydantic AI model object for one endpoint."""
+def build_endpoint_model(
+    config: ModelsConfig, name: str, env: dict[str, str] | None = None
+) -> Model:
+    """Create the Pydantic AI model object for one configured endpoint.
+
+    Takes the whole config on purpose: the spending guard is checked here as well, so no
+    code path can build a cloud model that isn't on the allowed list.
+    """
+    endpoint = config.endpoints[name]
+    config.check_allowed(name, endpoint)
     env = dict(os.environ) if env is None else env
     api_key = env.get(endpoint.api_key_env) if endpoint.api_key_env else None
     settings = endpoint.settings or None
@@ -191,7 +220,7 @@ class ModelRouter:
                 await client.aclose()
         if not names:
             raise LocalModelUnavailable(f"no endpoint available for role {role}")
-        models = [build_endpoint_model(self.config.endpoints[n], self.env) for n in names]
+        models = [build_endpoint_model(self.config, n, self.env) for n in names]
         return models[0] if len(models) == 1 else FallbackModel(*models)
 
     def describe(self, role: Role) -> str:
