@@ -1,0 +1,290 @@
+/** Search, and a real shelf to browse along. */
+import { ChevronRight, Search, X } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { BookRow, Empty, GhostRow, Link, Section, VolumeShelf } from '../components/Bits';
+import { Cover } from '../components/Cover';
+import { ShelfRow } from '../components/ShelfRow';
+import { Spine } from '../components/Spine';
+import { picture } from '../api';
+import type { Hit, Library, Place } from '../data/library';
+import type { Item } from '../data/types';
+import { useStore } from '../data/store';
+import { bounds } from '../lib/geometry';
+import { useSize } from '../lib/hooks';
+import { go, note } from '../lib/router';
+import { capital, plural, volumeNumber, when } from '../lib/text';
+
+export function HomeScreen({ library, query }: { library: Library; query: string }) {
+  const { online, waiting } = useStore();
+  const [text, setText] = useState(query);
+  const wanted = useDeferredValue(text);
+  const field = useRef<HTMLInputElement>(null);
+  const hits = useMemo(() => library.search(wanted), [library, wanted]);
+  const searching = text.trim() !== '';
+
+  useEffect(() => note(text ? `/?q=${encodeURIComponent(text)}` : '/'), [text]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '/' && document.activeElement !== field.current) {
+        e.preventDefault();
+        field.current?.focus();
+      }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+
+  const me = library.data.people.find((p) => p.id === library.data.me);
+  return (
+    <main className="home">
+      <header className={`wall${searching ? ' wall--slim' : ''}`}>
+        {!searching && (
+          <div className="wall__top">
+            <h1>{library.data.library.name}</h1>
+            <Link to="/more" className="me" aria-label={`You are ${me?.name ?? 'signed in'}. More`}>
+              {(me?.name ?? '?').charAt(0)}
+            </Link>
+          </div>
+        )}
+        <div className="wall__search">
+          <form
+            className="search"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              field.current?.blur();
+              if (hits.length === 1 && hits[0].kind === 'book') go(`/book/${hits[0].book.work.id}`);
+            }}
+          >
+            <Search aria-hidden />
+            <input
+              ref={field}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={`Search ${plural(library.owned.length, 'book')}`}
+              aria-label="Search the library"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            {searching && (
+              <button type="button" aria-label="Clear" onClick={() => (setText(''), field.current?.focus())}>
+                <X />
+              </button>
+            )}
+          </form>
+        </div>
+        {!searching && <Walk library={library} />}
+      </header>
+      {!online && (
+        <p className="offline">
+          No connection. {waiting ? `${plural(waiting, 'change')} will be sent later.` : 'Everything here still works.'}
+        </p>
+      )}
+      {searching ? <Results hits={hits} text={wanted.trim()} /> : <Front library={library} />}
+    </main>
+  );
+}
+
+// ------------------------------------------------------------------------------- results
+
+function Results({ hits, text }: { hits: Hit[]; text: string }) {
+  if (!hits.length) {
+    return (
+      <Empty title={`No “${text}” on your shelves`}>
+        <p>Ask the librarian about it, or keep it in mind for later.</p>
+        <p className="buttons">
+          <Link className="button" to={`/lens?ask=${encodeURIComponent(text)}`}>
+            Ask about it
+          </Link>
+          <Link className="button button--soft" to={`/wishes?add=${encodeURIComponent(text)}`}>
+            Add to wish list
+          </Link>
+        </p>
+      </Empty>
+    );
+  }
+  return (
+    <div className="results">
+      {hits.map((hit) => {
+        if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} />;
+        if (hit.kind === 'missing') {
+          const n = hit.volume.number;
+          return (
+            <GhostRow
+              key={`${hit.series.id}-${hit.volume.title}`}
+              title={hit.volume.title}
+              line={`Not here: ${hit.series.name}${n !== undefined ? `, number ${volumeNumber(n)}` : ''}`}
+              onClick={() => go(`/series/${hit.series.id}`)}
+            />
+          );
+        }
+        if (hit.kind === 'wish') {
+          return <GhostRow key={hit.wish.id} title={hit.wish.title} line="On the wish list" onClick={() => go('/wishes')} />;
+        }
+        return (
+          <Link key={hit.item.id} to={`/item/${hit.item.id}`} className="bookrow">
+            <Cover title={hit.item.label ?? '?'} colour={hit.item.colour} width={46} />
+            <span className="bookrow__text">
+              <b>{hit.item.label}</b>
+              <span>Seen on the shelf, not confirmed yet</span>
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ walking along the shelves
+
+/** Shelves in walking order, starting with a different well-photographed one every day. */
+function useWalk(library: Library): Place[] {
+  return useMemo(() => {
+    const worth = [...library.shelves.values()].filter((p) => {
+      const items = library.itemsOn(p.shelf.id);
+      const sharp = items.filter((i) => i.kind === 'book' && !i.far).length;
+      return sharp >= 5 && sharp >= items.length * 0.4;
+    });
+    const all = worth.length ? worth : [...library.shelves.values()].filter((p) => library.itemsOn(p.shelf.id).length > 2);
+    if (!all.length) return [];
+    const today = Math.floor(Date.now() / 86_400_000) % all.length;
+    return [...all.slice(today), ...all.slice(0, today)];
+  }, [library]);
+}
+
+function Walk({ library }: { library: Library }) {
+  const walk = useWalk(library);
+  const [ref, { width, height }] = useSize<HTMLDivElement>();
+  const [shown, setShown] = useState(2);
+  const [picked, setPicked] = useState<string>();
+  if (!walk.length) return <div className="walk walk--empty" />;
+  const tallest = Math.min(330, Math.max(...walk.map((p) => span(p)[1])));
+  const scale = height ? (height - 14) / tallest : 0.6;
+  const open = (item: Item) => {
+    setPicked(item.id);
+    const book = library.bookOf(item);
+    setTimeout(() => go(book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`), 130);
+  };
+  return (
+    <div
+      className="walk"
+      ref={ref}
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        if (shown < walk.length && el.scrollLeft + 2 * width > el.scrollWidth) setShown(shown + 1);
+      }}
+    >
+      {walk.slice(0, shown).map((place, n) => (
+        <figure key={place.shelf.id} className="walk__shelf">
+          <ShelfRow library={library} place={place} scale={scale} headroom={tallest} picked={picked} onPick={open} eager={!n} />
+          <figcaption>
+            <Link to={`/shelf/${place.shelf.id}`}>
+              {place.unit.name}
+              {place.shelf.name && <span> · {place.shelf.name}</span>}
+            </Link>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function span(place: Place): [width: number, height: number] {
+  const [x0, y0, x1, y1] = bounds(place.shelf.polygon);
+  return [x1 - x0, y1 - y0];
+}
+
+// ------------------------------------------------------------------------------- the rest
+
+function Front({ library }: { library: Library }) {
+  const questions = library.questions;
+  const gaps = library.gaps;
+  const lent = library.lent;
+  if (!library.data.units.length) {
+    return (
+      <Empty title="Nothing on the shelves yet">
+        <p>Take one photo of a whole bookcase and the app starts reading the spines.</p>
+        <p className="buttons">
+          <Link className="button" to="/places/new">
+            Add a bookcase
+          </Link>
+        </p>
+      </Empty>
+    );
+  }
+  return (
+    <div className="page">
+      {questions.length > 0 && (
+        <Link to="/review" className="ask">
+          <span className="ask__spines" aria-hidden>
+            {questions.slice(0, 4).map((i) => (
+              <Spine key={i.id} item={i} title={i.label ?? ''} scale={0.27} />
+            ))}
+          </span>
+          <span className="ask__text">
+            <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a quick look</b>
+            <span>The checker has a suggestion for each. You decide.</span>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+      )}
+
+      {gaps.length > 0 && (
+        <Section title="Series with gaps" more={<Link to="/series">All {library.data.series.length}</Link>}>
+          <div className="gaps">
+            {gaps.slice(0, 6).map(({ series, have, missing }) => (
+              <Link key={series.id} to={`/series/${series.id}`} className="gap">
+                <VolumeShelf library={library} series={series} limit={12} />
+                <b>{series.name}</b>
+                <span>
+                  {have} of {have + missing.length}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {lent.length > 0 && (
+        <Section title="Lent out" more={lent.length > 3 ? <Link to="/lent">All {lent.length}</Link> : undefined}>
+          {lent.slice(0, 3).map(({ copy, book }) => (
+            <BookRow
+              key={copy.id}
+              book={book}
+              note={<span className="is-away">{copy.loan ? `${copy.loan.to}, since ${when(copy.loan.since)}` : 'Lent out'}</span>}
+            />
+          ))}
+        </Section>
+      )}
+
+      <Section title="Places" more={<Link to="/explore">See them in 3D</Link>}>
+        <div className="places">
+          {library.data.units.map((unit) => {
+            const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
+            return (
+              <Link key={unit.id} to={`/unit/${unit.id}`} className="placecard">
+                {unit.photo ? (
+                  <img src={picture(unit.photo.image, 400)} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <span className="placecard__blank" />
+                )}
+                <b>{capital(unit.name)}</b>
+                <span>
+                  {library.rooms.get(unit.room)?.name} · {plural(items.length, 'book')}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Link to="/books" className="wide">
+        All {plural(library.owned.length, 'title')}, A to Z
+        <ChevronRight aria-hidden />
+      </Link>
+    </div>
+  );
+}

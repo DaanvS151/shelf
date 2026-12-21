@@ -156,7 +156,7 @@ def test_from_an_empty_house_to_a_library_and_back(phone):
     items = {i["copy"]: i for i in snapshot["items"]}
     where = items[books["The Hobbit"]["id"]]["where"]
     assert (where["room"], where["unit"]) == ("Study", "Tall bookcase")
-    assert (where["shelf"], where["spot"]) == ("top shelf, left", "2nd from the left")
+    assert (where["shelf"], where["spot"]) == ("left section", "2nd from the left")
 
     changed = START.without("Emma").plus(VBook("Piranesi", "Susanna Clarke", "A-1-1", 300))
     left, right = Box(x0=0, y0=300, x1=900, y1=700), Box(x0=700, y0=300, x1=1600, y1=700)
@@ -259,7 +259,7 @@ def test_librarian_streams_and_remembers(phone):
     answer = phone.client.post("/api/ask", data=form)
     events = [json.loads(line) for line in answer.text.splitlines()]
     text = "".join(e.get("text", "") for e in events)
-    assert text.startswith("It is in Study, Tall bookcase, top shelf, left")
+    assert text.startswith("It is in Study, Tall bookcase, left section")
     assert events[0] == {"doing": "Looking on your shelves"}
     assert events[-1]["done"] and len(events[-1]["books"]) == 1
     phone.client.post("/api/ask", data={**form, "text": "And who wrote it?"})
@@ -280,7 +280,7 @@ def test_mcp_needs_a_token_and_answers(phone):
     headers["Authorization"] = f"Bearer {token}"
     answer = phone.client.post("/mcp/", json=call, headers=headers)
     assert answer.status_code == 200, answer.text
-    assert "The Hobbit" in answer.text and "top shelf" in answer.text
+    assert "The Hobbit" in answer.text and "left section" in answer.text
 
 
 def test_other_sites_and_other_people_are_kept_out(phone):

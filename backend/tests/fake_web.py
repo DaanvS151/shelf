@@ -43,6 +43,7 @@ def _cover() -> bytes:
 class FakeWeb:
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
+        self.wikidata_down = False
 
     def transport(self) -> httpx.MockTransport:
         return httpx.MockTransport(self._answer)
@@ -53,6 +54,8 @@ class FakeWeb:
         if host == "covers.openlibrary.org":
             return httpx.Response(200, content=_cover())
         if host == "query.wikidata.org":
+            if self.wikidata_down:
+                return httpx.Response(400)
             sparql = parse_qs(request.content.decode())["query"][0]
             return httpx.Response(200, json=self._wikidata(sparql))
         if path == "/search.json":

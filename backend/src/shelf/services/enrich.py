@@ -171,7 +171,9 @@ class Enricher:
         async def one(book: _Book) -> _Found:
             async with slots:
                 found = await self._open_library(book)
-                ref = series.get(book.work_id)
+                if series is None:
+                    found.failed = True  # come back for the series; the rest is cached by then
+                ref = (series or {}).get(book.work_id)
                 if ref is not None:
                     found.wikidata_id = ref.source_id
                     found.series = [*ref.series, *found.series]
@@ -186,14 +188,17 @@ class Enricher:
         results = await asyncio.gather(*(one(b) for b in books))
         return {b.work_id: r for b, r in zip(books, results, strict=True)}
 
-    async def _wikidata(self, books: Sequence[_Book]) -> dict[uuid.UUID, BookCandidate]:
-        """The Wikidata work for each book, when title and author both fit."""
+    async def _wikidata(self, books: Sequence[_Book]) -> dict[uuid.UUID, BookCandidate] | None:
+        """The Wikidata work for each book, when title and author both fit.
+
+        None when Wikidata didn't answer.
+        """
         languages = sorted({b.language for b in books if b.language and b.language != "en"})[:3]
         try:
             by_title = await self.wikidata.by_titles([b.title for b in books], languages=languages)
         except MetadataSourceError as exc:
             logger.warning("no series this time: %s", exc)
-            return {}
+            return None
         out = {}
         for book in books:
             fitting = [

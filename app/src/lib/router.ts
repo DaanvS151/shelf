@@ -1,101 +1,113 @@
-/**
- * A ~100-line router: History API + useSyncExternalStore, with native
- * View Transitions (Chrome/Android) for screen changes when available.
- * Enough for a handful of screens; swap for a library if routing grows.
- */
+/** A small router: the History API, native view transitions, and scroll positions kept. */
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
-export type Route =
-  | { name: 'search'; q: string }
-  | { name: 'review' }
-  | { name: 'scan' }
-  | { name: 'stats' }
-  | { name: 'book'; id: string }
-  | { name: 'notfound' };
-
-export type NavDirection = 'forward' | 'back' | 'tab';
-
-function parse(): Route {
-  const { pathname, search } = window.location;
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
-  if (parts.length === 0) return { name: 'search', q: new URLSearchParams(search).get('q') ?? '' };
-  if (parts[0] === 'review') return { name: 'review' };
-  if (parts[0] === 'scan') return { name: 'scan' };
-  if (parts[0] === 'stats') return { name: 'stats' };
-  if (parts[0] === 'book' && parts[1]) return { name: 'book', id: parts[1] };
-  return { name: 'notfound' };
+export interface Route {
+  name: string;
+  params: Record<string, string>;
+  query: URLSearchParams;
+  hash: string;
 }
 
-let current: Route = parse();
+const PATHS: [pattern: string, name: string][] = [
+  ['/', 'home'],
+  ['/books', 'books'],
+  ['/book/:id', 'book'],
+  ['/series', 'all-series'],
+  ['/series/:id', 'series'],
+  ['/author/:id', 'author'],
+  ['/unit/:id', 'unit'],
+  ['/shelf/:id', 'shelf'],
+  ['/item/:id', 'item'],
+  ['/explore', 'explore'],
+  ['/scan', 'scan'],
+  ['/scan/:id', 'scan-session'],
+  ['/review', 'review'],
+  ['/lens', 'lens'],
+  ['/more', 'more'],
+  ['/wishes', 'wishes'],
+  ['/lent', 'lent'],
+  ['/people', 'people'],
+  ['/places/new', 'new-place'],
+  ['/join', 'join'],
+];
+
+/** The preview on claude.ai runs in a frame without its own address; paths live in history state. */
+const FRAMED = import.meta.env.MODE === 'demo';
+
+export function parse(path: string): Route {
+  const url = new URL(path, 'http://shelf');
+  const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  for (const [pattern, name] of PATHS) {
+    const wanted = pattern.split('/').filter(Boolean);
+    if (wanted.length !== parts.length) continue;
+    const params: Record<string, string> = {};
+    if (wanted.every((w, i) => (w[0] === ':' ? (params[w.slice(1)] = parts[i]) : w === parts[i]))) {
+      return { name, params, query: url.searchParams, hash: url.hash.slice(1) };
+    }
+  }
+  return { name: 'lost', params: {}, query: url.searchParams, hash: '' };
+}
+
+interface Entry {
+  path: string;
+  depth: number;
+  scrollY?: number;
+}
+
+const here = () => (FRAMED ? '/' : location.pathname + location.search + location.hash);
+let entry: Entry = (history.state as Entry | null)?.path ? (history.state as Entry) : { path: here(), depth: 0 };
+let route = parse(entry.path);
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
 
-if (typeof history !== 'undefined') history.scrollRestoration = 'manual';
+const write = (how: 'pushState' | 'replaceState') => history[how](entry, '', FRAMED ? undefined : entry.path);
 
-export const prefersReducedMotion = () =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+history.scrollRestoration = 'manual';
+write('replaceState');
 
-/** Run a DOM-changing update inside a view transition when the platform supports it. */
-export function withViewTransition(update: () => void, direction: NavDirection) {
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function show(direction: 'forward' | 'back' | 'tab', scrollY: number) {
+  const update = () => {
+    route = parse(entry.path);
+    listeners.forEach((l) => l());
+    window.scrollTo(0, scrollY);
   };
-  if (!doc.startViewTransition || prefersReducedMotion() || document.visibilityState !== 'visible') {
-    update();
-    return;
-  }
-  document.documentElement.dataset.nav = direction;
-  const t = doc.startViewTransition(() => flushSync(update));
-  t.finished.finally(() => {
-    delete document.documentElement.dataset.nav;
-  });
+  if (!document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return update();
+  document.documentElement.dataset.going = direction;
+  const transition = document.startViewTransition(() => flushSync(update));
+  void transition.finished.finally(() => delete document.documentElement.dataset.going);
 }
 
-function rememberScroll() {
-  history.replaceState({ ...(history.state ?? {}), scrollY: window.scrollY }, '');
-}
-
-export function navigate(to: string, opts: { replace?: boolean; direction?: NavDirection } = {}) {
-  const direction = opts.direction ?? 'forward';
-  const target = new URL(to, window.location.href);
-  if (target.pathname + target.search === window.location.pathname + window.location.search) return;
-  rememberScroll();
-  withViewTransition(() => {
-    if (opts.replace) history.replaceState({}, '', to);
-    else history.pushState({}, '', to);
-    current = parse();
-    emit();
-    window.scrollTo(0, 0);
-  }, direction);
-}
-
-/** Update the URL without a navigation (e.g. the search query while typing). */
-export function replaceQuery(path: string) {
-  history.replaceState(history.state, '', path);
-  current = parse();
-  // no emit: the screen that called this already has the value in state
-}
-
-export function back(fallback = '/') {
-  // Entries pushed by navigate() carry a state object; a deep link does not.
-  if (history.state) {
-    history.back();
+export function go(path: string, { replace = false, tab = false } = {}) {
+  if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (replace) {
+    entry = { path, depth: entry.depth };
+    write('replaceState');
   } else {
-    navigate(fallback, { replace: true, direction: 'back' });
+    entry = { ...entry, scrollY: window.scrollY };
+    write('replaceState');
+    entry = { path, depth: entry.depth + 1 };
+    write('pushState');
   }
+  show(tab ? 'tab' : 'forward', 0);
 }
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('popstate', (e) => {
-    const y = (e.state as { scrollY?: number } | null)?.scrollY ?? 0;
-    withViewTransition(() => {
-      current = parse();
-      emit();
-      window.scrollTo(0, y);
-    }, 'back');
-  });
+export function goBack(otherwise = '/') {
+  if (entry.depth > 0) history.back();
+  else go(otherwise, { replace: true });
 }
+
+/** Keep something in the address (a search text) without going anywhere. */
+export function note(path: string) {
+  entry = { ...entry, path };
+  write('replaceState');
+}
+
+window.addEventListener('popstate', (e) => {
+  entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
+  show('back', entry.scrollY ?? 0);
+});
 
 export function useRoute(): Route {
   return useSyncExternalStore(
@@ -103,6 +115,6 @@ export function useRoute(): Route {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => current,
+    () => route,
   );
 }

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND = Path(__file__).resolve().parents[1]
 SAMPLES_DIR = BACKEND.parent / "datasets" / "samples"
@@ -54,4 +54,12 @@ def session(database_url):
             yield s
         if trans.is_active:
             trans.rollback()
+    engine.dispose()
+
+
+@pytest.fixture
+def sessions(database_url):
+    """A session factory, for code that manages its own transactions."""
+    engine = create_engine(database_url)
+    yield sessionmaker(engine, expire_on_commit=False)
     engine.dispose()

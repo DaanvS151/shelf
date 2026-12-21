@@ -1,0 +1,157 @@
+/**
+ * Shows where a book stands: first the whole bookcase, then the camera moves in on the spot,
+ * then (when there is one) the close-up photo. Tap to step back or closer; pinch and drag
+ * when close. Everything moves with one transform, so it stays smooth on a phone.
+ */
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { picture } from '../api';
+import type { Item, Point, Unit } from '../data/types';
+import { bounds, corners, project } from '../lib/geometry';
+import { useSize } from '../lib/hooks';
+import { reducedMotion } from '../lib/router';
+
+interface Shot {
+  src: string;
+  width: number;
+  height: number;
+  quad: Point[];
+}
+
+interface View {
+  s: number;
+  x: number;
+  y: number;
+}
+
+type Step = 'whole' | 'spot' | 'close';
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Keep the photo over the frame. */
+function settle({ s, x, y }: View, W: number, H: number, shot: Shot): View {
+  const [w, h] = [shot.width * s, shot.height * s];
+  return { s, x: w <= W ? (W - w) / 2 : clamp(x, W - w, 0), y: h <= H ? (H - h) / 2 : clamp(y, H - h, 0) };
+}
+
+function frame(shot: Shot, W: number, H: number, near: boolean): View {
+  const [x0, y0, x1, y1] = bounds(shot.quad);
+  const cover = Math.max(W / shot.width, H / shot.height);
+  const s = near ? clamp(Math.min((0.8 * W) / (x1 - x0), (0.72 * H) / (y1 - y0)), cover, cover * 7) : cover;
+  return settle({ s, x: W / 2 - ((x0 + x1) / 2) * s, y: H / 2 - ((y0 + y1) / 2) * s }, W, H, shot);
+}
+
+export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: string }) {
+  const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
+  const shots = useMemo(() => {
+    const whole: Shot | undefined =
+      unit.photo && item.box
+        ? {
+            src: picture(unit.photo.image, 1200),
+            width: unit.photo.width,
+            height: unit.photo.height,
+            quad: corners(item.box).map((p) => project(unit.photo!.fromFace, p)),
+          }
+        : undefined;
+    const own = item.photo && item.photo.quad.length === 4 ? item.photo : undefined;
+    const close: Shot | undefined =
+      own && own.image !== unit.photo?.image ? { ...own, src: picture(own.image) } : undefined;
+    return { whole, close };
+  }, [item, unit]);
+
+  const first: Step = shots.whole ? 'whole' : 'close';
+  const last: Step = shots.close ? 'close' : 'spot';
+  const [step, setStep] = useState<Step>(first);
+  const [ready, setReady] = useState(false);
+  const [held, setHeld] = useState<View>();
+  const [moving, setMoving] = useState(false);
+
+  // Arrive like a person would: see the bookcase, walk up to it, look closer.
+  useEffect(() => {
+    if (!ready || first === last) return;
+    if (reducedMotion()) return setStep(last);
+    const timers = [setTimeout(() => setStep('spot'), 700)];
+    if (last === 'close') timers.push(setTimeout(() => setStep('close'), 2000));
+    return () => timers.forEach(clearTimeout);
+  }, [ready, first, last]);
+  useEffect(() => setHeld(undefined), [step, W, H]);
+
+  const shot = step === 'close' ? shots.close : shots.whole;
+  const resting = shot && W ? frame(shot, W, H, step !== 'whole') : undefined;
+  const view = held ?? resting;
+
+  // ------------------------------------------------------------------ touch
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const start = useRef<{ view: View; x: number; y: number; spread: number; at: number; far: boolean }>(undefined);
+  const middle = () => {
+    const [a, b = a] = [...fingers.current.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
+  };
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (!view) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    fingers.current.set(e.pointerId, { x: e.clientX - box.left, y: e.clientY - box.top });
+    if (step !== 'whole') e.currentTarget.setPointerCapture(e.pointerId);
+    start.current = { view, ...middle(), at: e.timeStamp, far: false };
+  };
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    if (!s || !shot || !resting || !fingers.current.has(e.pointerId)) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    fingers.current.set(e.pointerId, { x: e.clientX - box.left, y: e.clientY - box.top });
+    const now = middle();
+    if (Math.hypot(now.x - s.x, now.y - s.y) > 8 || Math.abs(now.spread - s.spread) > 8) s.far = true;
+    if (!s.far || step === 'whole') return;
+    setMoving(true);
+    const cover = Math.max(W / shot.width, H / shot.height);
+    const zoom = clamp(s.spread ? s.view.s * (now.spread / s.spread) : s.view.s, cover, resting.s * 4);
+    const k = zoom / s.view.s;
+    setHeld(settle({ s: zoom, x: now.x - (s.x - s.view.x) * k, y: now.y - (s.y - s.view.y) * k }, W, H, shot));
+  };
+  const up = (e: PointerEvent<HTMLDivElement>) => {
+    const s = start.current;
+    fingers.current.delete(e.pointerId);
+    if (fingers.current.size) {
+      if (view) start.current = { view, ...middle(), at: e.timeStamp, far: true };
+      return;
+    }
+    setMoving(false);
+    start.current = undefined;
+    if (s && !s.far && e.type === 'pointerup' && e.timeStamp - s.at < 500) setStep(step === 'whole' ? last : first);
+  };
+
+  if (!shots.whole && !shots.close) return null;
+  return (
+    <div
+      ref={ref}
+      className={`place${step === 'whole' ? '' : ' is-near'}${moving ? ' is-held' : ''}`}
+      role="img"
+      aria-label={alt}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+    >
+      {(['whole', 'close'] as const).map((which) => {
+        const s = shots[which];
+        if (!s || !W) return null;
+        const shown = (which === 'close') === (step === 'close');
+        // The hidden photo waits framed on the same spot, so the change reads as one movement.
+        const v = shown && view ? view : frame(s, W, H, true);
+        const path = `M${s.quad.map((p) => p.join(' ')).join('L')}Z`;
+        return (
+          <div
+            key={which}
+            className={`place__shot${shown ? ' is-shown' : ''}`}
+            style={{ width: s.width, height: s.height, transform: `translate(${v.x}px, ${v.y}px) scale(${v.s})` }}
+          >
+            <img src={s.src} alt="" draggable={false} decoding="async" onLoad={() => which === first && setReady(true)} />
+            <svg viewBox={`0 0 ${s.width} ${s.height}`} aria-hidden>
+              <path className="place__dim" fillRule="evenodd" d={`M0 0H${s.width}V${s.height}H0Z${path}`} />
+              <path className="place__line" d={path} strokeWidth={3 / v.s} />
+            </svg>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

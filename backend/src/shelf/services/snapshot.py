@@ -48,6 +48,7 @@ from shelf.db.models import (
     WorkAuthor,
 )
 from shelf.domain.geometry import Compartment as Shape
+from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
 from shelf.metadata.matching import title_similarity
 from shelf.pipeline.compartment import Seen, describe
@@ -148,47 +149,6 @@ def _wishlist(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
 
 
 # ------------------------------------------------------------------------------ places
-
-_SHELF_LABEL = re.compile(r"^[A-Z]+\d*-(\d+)(?:-(\d+))?([a-z])?$")
-_NTH = ("", "top", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth")
-
-
-def shelf_names(shapes: Sequence[Shape]) -> dict[str, str]:
-    """What people call each compartment: "second shelf, middle"."""
-    rows: dict[int, list[Shape]] = defaultdict(list)
-    for shape in shapes:
-        match = _SHELF_LABEL.match(shape.label)
-        rows[int(match[1]) if match else 0].append(shape)
-    names = {}
-    for row, members in rows.items():
-        members.sort(key=lambda s: (s.bounds.x0, s.bounds.y0))
-        last = len(rows) > 1 and row == max(rows)
-        nth = _NTH[row] if 0 < row < len(_NTH) else f"{row}th"
-        shelf = "bottom shelf" if last else f"{nth} shelf"
-        for n, shape in enumerate(members):
-            across = _across(n, len(members))
-            names[shape.id] = f"{shelf}, {across}" if across else shelf
-    return names
-
-
-def _across(n: int, count: int) -> str:
-    if count == 1:
-        return ""
-    if count == 2:
-        return ("left", "right")[n]
-    if n == 0:
-        return "far left"
-    if n == count - 1:
-        return "far right"
-    if count % 2 and n == count // 2:
-        return "middle"
-    if n < count / 2:
-        return f"{_ordinal(n + 1)} section"
-    return f"{_ordinal(count - n)} section from the right"
-
-
-def _ordinal(n: int) -> str:
-    return _NTH[n] if 1 < n < len(_NTH) else f"{n}th"
 
 
 def _units(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:

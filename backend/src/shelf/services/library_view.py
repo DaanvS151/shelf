@@ -238,9 +238,9 @@ class LibraryView:
 
 
 def where_text(item: dict[str, Any]) -> str:
-    """'Blue room, big bookcase, second shelf, middle: 3rd from the left'"""
+    """'Blue room, big bookcase, left section, top shelf: 3rd from the left'"""
     where = item["where"]
-    place = f"{where['room']}, {where['unit']}, {where['shelf']}"
+    place = ", ".join(w for w in (where["room"], where["unit"], where.get("shelf")) if w)
     return f"{place}: {where['spot']}" if where.get("spot") else place
 
 

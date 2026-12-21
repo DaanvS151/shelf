@@ -18,7 +18,7 @@ import procrastinate
 from procrastinate.exceptions import AlreadyEnqueued
 from sqlalchemy import func, select
 
-from shelf.db.models import Capture, ScanSession, ScanStatus
+from shelf.db.models import Capture, Library, ScanSession, ScanStatus
 
 if TYPE_CHECKING:
     from shelf.wiring import Services
@@ -126,6 +126,15 @@ class Jobs:
                 await app.job_manager.retry_job(job)
             for scan_id in await asyncio.to_thread(self._idle_scans):
                 await self.finish_scan(scan_id)
+
+        @app.periodic(cron="23 2 * * *")
+        @app.task(name="nightly", queue="details", queueing_lock="nightly")
+        async def nightly(timestamp: int) -> None:
+            """Look again for details that weren't to be had, and for new parts of series."""
+            with services.sessions() as db:
+                libraries = db.scalars(select(Library.id)).all()
+            for library_id in libraries:
+                await self.enrich(library_id)
 
     def _idle_scans(self) -> list[uuid.UUID]:
         before = datetime.now(UTC) - IDLE_SCAN

@@ -1,0 +1,75 @@
+/** A book's cover, or one set in type on the colour of its spine when we have no picture. */
+import { useState } from 'react';
+import { picture } from '../api';
+import type { Book } from '../data/library';
+
+/** Black or white text, whichever reads better on this colour. */
+export function inkOn(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#1b1b19' : '#fbfaf6';
+}
+
+const CLOTHS = ['#7a2e2b', '#2f4b43', '#33475f', '#6d5a36', '#4d3a55', '#8a5a34', '#37505a', '#59402f'];
+
+/** Always the same cloth for the same title. */
+export function clothFor(title: string): string {
+  let n = 0;
+  for (const c of title) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return CLOTHS[n % CLOTHS.length];
+}
+
+export function Cover({
+  title,
+  author,
+  image,
+  url,
+  colour,
+  width,
+  ghost = false,
+}: {
+  title: string;
+  author?: string;
+  image?: string;
+  url?: string;
+  colour?: string;
+  width: number;
+  ghost?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = image ? picture(image, width) : url;
+  if (src && !failed && !ghost) {
+    return (
+      <span className="cover" style={{ width }}>
+        <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      </span>
+    );
+  }
+  const cloth = colour ?? clothFor(title);
+  const small = width < 70;
+  return (
+    <span
+      className={`cover cover--set${small ? ' cover--small' : ''}${ghost ? ' cover--ghost' : ''}`}
+      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 5.2 : 9.5) }}
+      aria-hidden
+    >
+      <b>{title}</b>
+      {author && !small && <i>{author}</i>}
+    </span>
+  );
+}
+
+export function BookCover({ book, width }: { book: Book; width: number }) {
+  const place = book.places.find(Boolean);
+  return (
+    <Cover
+      title={book.work.title}
+      author={book.byline}
+      image={book.work.cover}
+      colour={place?.colour}
+      width={width}
+    />
+  );
+}
