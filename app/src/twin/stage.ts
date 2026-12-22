@@ -108,8 +108,8 @@ export class Stage {
   private width = 1;
   private height = 1;
   /** What the panels cover, in pixels. */
-  private insets = { top: 0, bottom: 0 };
-  private rest = { top: 0, bottom: 0 };
+  private insets = { top: 0, bottom: 0, right: 0 };
+  private rest = { top: 0, bottom: 0, right: 0 };
   private frame = 0;
   private last = 0;
   private ratio = 1;
@@ -395,8 +395,8 @@ export class Stage {
 
   // -------------------------------------------------------------------------------- the camera
 
-  setInsets(top: number, bottom: number) {
-    this.insets = { top, bottom };
+  setInsets(top: number, bottom: number, right = 0) {
+    this.insets = { top, bottom, right };
     this.goal = this.within(this.goal);
     this.wake();
   }
@@ -511,7 +511,7 @@ export class Stage {
     camera.lookAt(view.x, view.y, view.z);
     // The middle of what you see is the middle of the free part of the screen.
     const shift = (this.rest.bottom - this.rest.top) / 2;
-    camera.setViewOffset(this.width, this.height, 0, shift, this.width, this.height);
+    camera.setViewOffset(this.width, this.height, this.rest.right / 2, shift, this.width, this.height);
     camera.updateMatrixWorld();
   }
 
@@ -640,7 +640,7 @@ export class Stage {
       far = Math.max(far, Math.abs(step));
     }
     const whole = this.isHome && !this.visiting;
-    for (const key of ['top', 'bottom'] as const) {
+    for (const key of ['top', 'bottom', 'right'] as const) {
       const step = this.insets[key] - this.rest[key];
       this.rest[key] += step * (1 - Math.exp(-dt * 7));
       if (Math.abs(step) > 0.5) far = 1;

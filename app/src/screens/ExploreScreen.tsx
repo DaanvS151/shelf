@@ -249,7 +249,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [bottom, bottomSize] = useSize<HTMLDivElement>();
   // On a phone on its side the card is next to the book, not below it (see twin.css).
   const beside = Boolean(held) && !talking && matchMedia('(max-height: 480px)').matches;
-  useEffect(() => stage.current?.setInsets(topSize.height, beside ? 0 : bottomSize.height), [topSize.height, bottomSize.height, beside, phase]);
+  useEffect(() => stage.current?.setInsets(topSize.height, beside ? 0 : bottomSize.height, beside ? 350 : 0), [topSize.height, bottomSize.height, beside, phase]);
 
   const move = (id: Id) => {
     if (id === unit?.id) return;
@@ -278,6 +278,16 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       </main>
     );
   }
+  /** The search key: the one book there is comes off the shelf. If it isn't in this room, you go to the first room where something is. */
+  const enter = () => {
+    if (here?.length === 1) pick(here[0].id);
+    else if (!here?.length && found.length && wanted.trim()) {
+      const room = unitOf(found[0].id)!;
+      const there = found.filter((i) => unitOf(i.id) === room);
+      if (there.length === 1) pick(there[0].id);
+      else move(room);
+    }
+  };
   const inOtherRooms = units.filter((u) => u.id !== unit.id).map((u) => [u, lit?.filter((i) => unitOf(i.id) === u.id).length ?? 0] as const).filter(([, n]) => n);
 
   return (
@@ -312,7 +322,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           <button type="button" className="round" aria-label="Back" onClick={() => goBack('/')}>
             <ArrowLeft />
           </button>
-          <form className="search search--small" role="search" onSubmit={(e) => (e.preventDefault(), (document.activeElement as HTMLElement).blur(), here?.length === 1 && pick(here[0].id))}>
+          <form className="search search--small" role="search" onSubmit={(e) => (e.preventDefault(), (document.activeElement as HTMLElement).blur(), enter())}>
             <Search aria-hidden />
             <input
               type="search"
