@@ -4,8 +4,8 @@
 bookcases as a drawing, with the number of books that still need a name on every shelf. Tap a shelf
 when you have its photo. Around it stands the rest of the evening, in order: getting ready, sizes to
 fill in, the film of each room, and the ornaments. The page is one file that needs nothing else, so send it to the phone and
-open it in a browser. It keeps the ticks and the sizes by itself, or says so at the bottom if the browser doesn't
-allow that.
+open it in a browser. It keeps the ticks and the sizes by itself: in the browser, or with your account when the
+page is opened on claude.ai. If neither is possible, it says so at the bottom.
 
 It is meant for as long as the app doesn't run at home. After that, the Scan screen in the app shows
 the same drawing with the numbers of that moment.

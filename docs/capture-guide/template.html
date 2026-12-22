@@ -257,7 +257,34 @@ try {
 } catch {
   kept = false; // a page opened as a file may not be allowed to remember anything
 }
-const save = () => kept && localStorage.setItem(KEY, JSON.stringify(state));
+const again = []; // draws every tick and size again
+let account; // on claude.ai the ticks are kept with the account
+let timer;
+const save = () => {
+  if (kept) localStorage.setItem(KEY, JSON.stringify(state));
+  clearTimeout(timer);
+  timer = account && setTimeout(() => account.set(state).catch(() => tell('The last ticks aren\u2019t saved. Keep this page open.')), 400);
+};
+
+/** What stood in the account is added to what was ticked in the meantime. */
+async function remember() {
+  const [db, user] = await Promise.all([window.claude?.use('db'), window.claude?.use('user')]);
+  const id = await user?.id();
+  if (!db || !id) return;
+  const doc = db.doc(`data/users/${id}/capture`);
+  let found = await doc.get();
+  if (!found.exists && found.metadata?.fromCache) found = await doc.get();
+  if (!found.exists && found.metadata?.fromCache) return; // no line: that is not the same as nothing kept
+  const old = found.exists ? found.data() : {};
+  const both = (name) => [...new Set([...(old[name] ?? []), ...state[name]])];
+  const early = state.done.length + state.checks.length + Object.keys(state.widths).length;
+  state = { done: both('done'), checks: both('checks'), widths: { ...old.widths, ...state.widths } };
+  account = doc;
+  if (early) save();
+  again.forEach((show) => show());
+  showProgress();
+  tell('');
+}
 const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
 function svg(name, attributes, parent) {
@@ -320,6 +347,7 @@ function drawCase({ id, name, room, size: [width, height], outline, shelves }) {
       toggle();
     });
     show();
+    again.push(show);
   }
   $('cases').append(section);
 }
@@ -357,6 +385,10 @@ function askSize({ key, title, room, expected, margin, tip = '' }) {
     show();
   });
   show();
+  again.push(() => {
+    input.value = state.widths[key] ?? '';
+    show();
+  });
   $('widths').append(label);
 }
 
@@ -386,26 +418,36 @@ function showProgress() {
 }
 
 $('intro').textContent = `${books(sum(todo))} still have no name. A sharp photo of each of these ${todo.length} shelves solves most of that. The film and the other photos are for the rooms in 3D.`;
-$('counted').textContent = `Counted on ${new Date(`${counted}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.${kept ? '' : ' This browser forgets the ticks when you close the page.'}`;
+const tell = (text) => {
+  $('counted').textContent = `Counted on ${new Date(`${counted}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. ${text}`;
+};
+tell(kept ? '' : 'This browser forgets the ticks when you close the page.');
 drawExample();
 sizes.forEach(askSize);
 cases.forEach(drawCase);
 showProgress();
 for (const box of document.querySelectorAll('input[type=checkbox]')) {
-  box.checked = state.checks.includes(box.id);
+  const show = () => (box.checked = state.checks.includes(box.id));
+  show();
+  again.push(show);
   box.addEventListener('change', () => {
     state.checks = flip(state.checks, box.id);
     save();
   });
 }
-$('again').addEventListener('click', (e) => {
-  if (e.target.dataset.sure) {
-    if (kept) localStorage.removeItem(KEY);
-    location.reload();
+$('again').addEventListener('click', ({ target }) => {
+  const sure = target.dataset.sure;
+  if (sure) {
+    state = { done: [], checks: [], widths: {} };
+    save();
+    again.forEach((show) => show());
+    showProgress();
+    scrollTo(0, 0);
   }
-  e.target.dataset.sure = 'yes';
-  e.target.textContent = 'Tap again to clear everything';
+  target.dataset.sure = sure ? '' : 'yes';
+  target.textContent = sure ? 'Clear ticks and sizes' : 'Tap again to clear everything';
 });
+if (!kept) remember().catch(() => {});
 </script>
 </body>
 </html>
