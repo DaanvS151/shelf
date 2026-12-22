@@ -183,8 +183,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     self.events = { ...self.events, [copy]: [event, ...(self.events[copy] ?? [])] };
     self.write();
   };
-  const decided = (what: unknown, at = now) => {
-    self.log = [...self.log, { at, path: url.pathname, body: what }];
+  const decided = (what: unknown, at = now, answer?: Raw) => {
+    self.log = [...self.log, { at, path: url.pathname, body: what, answer }];
     self.write();
   };
 
@@ -198,9 +198,11 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const results = (body.ops as Op[]).map((op) => {
         try {
           // The app sends a change again when it isn't sure of the answer, and another tab may have sent it already.
-          if (self.log.some(({ body }) => (body as Partial<Op> | undefined)?.id === op.id)) return { id: op.id, ok: true };
-          const result: Raw = { id: op.id, ...shelf.op(op) };
-          decided(op, op.at);
+          const done = self.log.find(({ body }) => (body as Partial<Op> | undefined)?.id === op.id);
+          if (done) return { id: op.id, ok: true, ...done.answer };
+          const { ok, ...made } = shelf.op(op);
+          const result: Raw = { id: op.id, ok, ...made };
+          decided(op, op.at, Object.keys(made).length ? made : undefined);
           const event = EVENTS[op.kind];
           if ('copy' in op && event) note(op.copy, event, { at: op.at, ...(op.kind === 'lend' && { note: op.to }) });
           if (op.kind === 'add_book') note(String(result.copy), 'placed', { at: op.at });

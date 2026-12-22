@@ -109,6 +109,21 @@ describe('the preview answers like the server at home', () => {
     expect(await status('c-dune')).toBe('lent');
   });
 
+  it('with the first answer when a change is sent again, also after a reload', async () => {
+    const op = { kind: 'add_book', book: { title: 'Persuasion', authors: ['Jane Austen'] }, shelf: 'top', id: '5f0c1f3e-0000-4000-8000-000000000001', at: '2026-12-22T10:00:00Z' };
+    const lend = { kind: 'lend', copy: 'c-dune', to: 'a friend', id: '5f0c1f3e-0000-4000-8000-000000000002', at: '2026-12-22T10:00:00Z' };
+    const first = await visit();
+    const ask = async (page: typeof first) => (await page.send('POST', '/api/ops', { ops: [op, lend] })).body.results as Record<string, unknown>[];
+    const [answer, lent] = await ask(first);
+    expect(answer).toMatchObject({ id: op.id, ok: true, copy: expect.any(String) as string, work: expect.any(String) as string });
+    await first.change({ kind: 'correct', copy: String(answer.copy), book: { title: 'Sanditon', authors: ['Jane Austen'] } });
+    expect(await ask(first)).toEqual([answer, lent]);
+    await first.written();
+    const later = await visit();
+    expect(await ask(later)).toEqual([answer, lent]);
+    expect((await later.snapshot()).copies).toHaveLength(3);
+  });
+
   it('with what happened to a book, the newest first', async () => {
     const { change, send } = await visit();
     await change({ kind: 'lend', copy: 'c-dune', to: 'a friend' });

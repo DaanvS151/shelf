@@ -40,7 +40,7 @@ export interface Changes {
   /** Scans that are not finished yet. */
   open?: OpenScan[];
   /** What the person decided, so it can be brought over to the real library later. */
-  log: { at: string; path: string; body: unknown }[];
+  log: { at: string; path: string; body: unknown; /** The book or wish that came of it, for when the app asks once more. */ answer?: Record<string, unknown> }[];
   /** What happened to a book here, the newest first. */
   events?: Record<Id, Event[]>;
   /** The small pictures the account has: which document holds which. */

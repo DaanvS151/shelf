@@ -6,8 +6,9 @@
 import type { EntryType, Scan, ScanEntry } from '../api';
 import { fold, type Library } from '../data/library';
 import { heldIn, type Box, type Id, type Item, type Point, type Snapshot } from '../data/types';
-import { ordinal } from '../lib/text';
 import { bounds, sizeOf } from '../lib/geometry';
+import { likeness, SAME_BOOK, seriesNames } from '../lib/likeness';
+import { ordinal } from '../lib/text';
 import { NAMELESS } from '../twin/decor/kinds';
 import { breather } from './image';
 import { around, lay, match, median, middle, onto, reach, share, type Lie, type Mark } from './lay';
@@ -50,6 +51,14 @@ interface Stand {
   sights: Sight[];
   parts: { of: Box; things: number }[];
 }
+
+interface Compare {
+  isAsLarge: (sight: Sight, item: Item) => boolean;
+  /** How far apart their colours are, from 0 to 441; undefined when that isn't known. */
+  colours: (sight: Sight, item: Item) => number | undefined;
+}
+/** Dark red and dark blue are about 100 apart. */
+const [SAME_COLOUR, OTHER_COLOUR] = [45, 80];
 
 export type Report = Required<Pick<Scan, 'counts' | 'shelves' | 'entries' | 'books'>> & Pick<Scan, 'note'>;
 
@@ -194,10 +203,11 @@ class Settlement {
 
   /** The work this is. A book that stood on this shelf may be read a little worse than one from elsewhere. */
   private ours(book: Found, here: Set<Id | undefined>): Id | undefined {
+    const like = likeness(book, seriesNames(this.before.data.series));
     let best: Id | undefined;
-    let score = 0.86;
+    let score = SAME_BOOK;
     for (const work of this.before.data.works) {
-      const s = sameBook(book, work.title, this.shelf.namesOf(work), work.subtitle) + (here.has(work.id) ? 0.04 : 0);
+      const s = like(work.title, this.shelf.namesOf(work), work.subtitle) + (here.has(work.id) ? 0.04 : 0);
       if (s >= score) [best, score] = [work.id, s];
     }
     return best;
@@ -340,11 +350,17 @@ class Settlement {
       taken.add(copy.id);
     };
     for (const { sight, copy } of pairs.sort((a, b) => a.far - b.far)) take(sight, copy);
-    // A spine that can't be read, where a book stood that isn't seen anywhere, is that book.
-    for (const { old, sights } of this.stands.values()) {
+    // A spine that can't be read, between the books it stood between, is still that book, wherever the row is now.
+    if (!this.overview) for (const stand of this.stands.values()) this.between(stand, taken).forEach(([sight, copy]) => take(sight, copy));
+    // And so it is where a book stood that isn't seen anywhere.
+    for (const stand of this.stands.values()) {
+      const { old, sights } = stand;
+      const { colours } = this.compare(stand);
       for (const sight of sights) {
         if (sight.book || sight.object || sight.guess) continue;
-        const copy = this.before.copies.get(old.find((i) => i.copy && !taken.has(i.copy) && i.box && match(i.box, sight.box) >= 0.5)?.copy ?? '');
+        const free = old.filter((i) => i.copy && !taken.has(i.copy) && i.box && match(i.box, sight.box) >= 0.5 && (colours(sight, i) ?? 0) < OTHER_COLOUR);
+        const [there] = free.sort((a, b) => off(a, sight.box) - off(b, sight.box));
+        const copy = this.before.copies.get(there?.copy ?? '');
         if (copy && !isAway(copy)) take(sight, copy);
       }
     }
@@ -366,6 +382,79 @@ class Settlement {
         taken.add(copy.id);
       }
     }
+  }
+
+  /**
+   * The spines on a shelf that can't be read, with the books they are by what stands next to them. Between
+   * two books we know are as many things as before: then they are the same, unless they look different.
+   * With more or fewer of them, or at the end of a row, only a book that looks the same is it, and only
+   * when nothing else does. Anything else is a guess, and a wrong book is worse than an unread one.
+   */
+  private between(stand: Stand, taken: Set<Id>): [Sight, Copy][] {
+    const { old, sights } = stand;
+    const { isAsLarge, colours } = this.compare(stand);
+    const before = groupsOf(old.filter((i): i is Item & { box: Box } => i.kind === 'book' && Boolean(i.box)));
+    const pairs: [Sight, Item][] = [];
+    for (const row of groupsOf(sights.filter((s) => !s.object))) {
+      const known = row.flatMap((s, n) => (s.copy ? [n] : []));
+      for (const [k, to] of [...known, row.length].entries()) {
+        const from = known[k - 1] ?? -1;
+        const things = row.slice(from + 1, to);
+        const ends = [row[from], row[to]].map((s) => s?.copy?.id);
+        if (!things.length || !(ends[0] || ends[1])) continue;
+        const stood = before.find((g) => ends.every((id) => !id || g.some((i) => i.copy === id))) ?? [];
+        const [first, last] = ends.map((id) => (id ? stood.findIndex((i) => i.copy === id) : -1));
+        const free = stood.slice(first + 1, last < 0 ? undefined : last).filter((i) => !i.copy || (!taken.has(i.copy) && !isAway(this.before.copies.get(i.copy)!)));
+        const isWhole = ends[0] && ends[1] && things.length === free.length;
+        const looks = (s: Sight, i: Item) => (isWhole ? (colours(s, i) ?? 0) < OTHER_COLOUR : (colours(s, i) ?? OTHER_COLOUR) < SAME_COLOUR);
+        const fits = (s: Sight, i: Item) => !s.book && !s.guess && !s.cut && isAsLarge(s, i) && looks(s, i) && !this.saysOther(s, i);
+        // Next to books that didn't move, and with none gone, what is in the very place of another book isn't this one.
+        const isStill = things.length >= free.length && [[from, first], [to, last]].every(([n, m]) => m < 0 || isSpot(stood[m], row[n].box));
+        const isElsewhere = (s: Sight, i: Item) => isStill && !isSpot(i, s.box) && free.some((o) => o !== i && isSpot(o, s.box));
+        const found = things.flatMap((s, n): [Sight, Item][] => {
+          const like = (isWhole ? [free[n]] : free).filter((i) => fits(s, i));
+          return like.length === 1 && (isWhole || (things.filter((o) => fits(o, like[0])).length === 1 && !isElsewhere(s, like[0]))) ? [[s, like[0]]] : [];
+        });
+        // Books that seem to have changed places are too much alike.
+        const at = found.map(([, i]) => free.findIndex((o) => o === i));
+        pairs.push(...found.filter((_, n) => at.every((o, m) => m === n || o < at[n] === m < n)));
+      }
+    }
+    return pairs.flatMap(([sight, { copy }]) => (copy ? [[sight, this.before.copies.get(copy)!] as [Sight, Copy]] : []));
+  }
+
+  /**
+   * How something on a photo compares with a book that stood here. A photo of a row with new books in it is
+   * laid down too narrow or too wide, and in the evening everything is darker; the books we know tell how much.
+   */
+  private compare({ old, sights }: Stand): Compare {
+    const was = new Map(old.map((i) => [i.copy, i]));
+    const looks = ({ box: [a, b, c, d] = [0, 0, 0, 0], colour }: Pick<Item, 'box' | 'colour'>) => [c - a, d - b, ...(colour?.match(/[\da-f]{2}/gi) ?? []).map((v) => parseInt(v, 16))];
+    const change = (photo: View) => {
+      const known = sights.flatMap((s) => { const item = s.photo === photo && !s.cut && s.copy && was.get(s.copy.id); return item && item.box ? [[looks(item), looks(s)]] : []; });
+      return [0, 1, 2, 3, 4].map((n) => {
+        const both = known.filter((k) => k.every((x) => x.length > n));
+        const sum = (k: number) => both.reduce((all, x) => all + x[k][n], 0);
+        return both.length > 1 && sum(1) ? sum(0) / sum(1) : 1;
+      });
+    };
+    const changes = new Map([...new Set(sights.map((s) => s.photo))].map((photo) => [photo, change(photo)]));
+    return {
+      isAsLarge: ({ box, photo, lean, flat }, item) => {
+        const [size, before] = [sizeOf({ box: box.map((v, n) => v * changes.get(photo)![n % 2]) as Box, lean, flat }), sizeOf(item)];
+        return size.every((v, n) => Math.abs(v - before[n]) <= Math.max(5, 0.15 * Math.max(v, before[n])));
+      },
+      colours: (sight, item) => {
+        const [now, before] = [looks(sight), looks(item)].map((x) => x.slice(2));
+        return now.length && before.length ? Math.hypot(...now.map((v, n) => v * changes.get(sight.photo)![n + 2] - before[n])) : undefined;
+      },
+    };
+  }
+
+  /** A few words could be read on it, and none of them is on this book. */
+  private saysOther({ text = '' }: Sight, item: Item): boolean {
+    const copy = this.before.copies.get(item.copy ?? '');
+    return Boolean(text.trim() && copy?.text) && sameSpine({ title: text, text }, { title: this.titleOf(copy!) ?? '', text: copy!.text! }) === 'other';
   }
 
   /** The book that stood in this very place, if it isn't seen anywhere. */
@@ -425,12 +514,15 @@ class Settlement {
     const props = old.filter((i) => i.kind === 'prop');
     const pairs = sights.filter((s) => !s.book && !s.copy && !s.maybe && !s.guess).flatMap((sight) => {
       const { box, object } = sight;
+      const called = props.filter((item) => object && isCalled(object, item));
       return props.flatMap((item) => {
+        // A "blue vase" may be the vase, but not when another one is called just that.
+        const isIt = !called.length || called.includes(item);
         const likeness = object ? alike(object, item) : undefined;
         const [x0, y0, x1, y1] = item.box ?? [0, 0, 0, 0];
         const there = Boolean(item.box) && match(item.box!, box) >= (object ? 0.3 : 0.5);
         const near = off(item, box) < 0.6 * Math.max(x1 - x0, y1 - y0);
-        const round = there && likeness !== 'other' ? 1 : likeness === 'same' ? 2 : there ? 3 : object && near && likeness !== 'other' ? 4 : 0;
+        const round = there && likeness !== 'other' && isIt ? 1 : likeness === 'same' && isIt ? 2 : there ? 3 : object && near && likeness !== 'other' ? 4 : likeness === 'same' ? 5 : 0;
         return round ? [{ sight, item, round, far: off(item, box) }] : [];
       });
     });
@@ -613,13 +705,19 @@ function onShelf(front: Box, box: Box): Box {
 
 /** How far something is from where an item stood, in millimetres. */
 const off = ({ box: a }: Item, b: Box) => (a ? Math.hypot(a[0] + a[2] - b[0] - b[2], a[1] + a[3] - b[1] - b[3]) / 2 : 1000);
+const callings = ({ is, label }: Item) => [is, label].filter((n): n is string => Boolean(n) && n !== NAMELESS && n !== 'thing');
+const isCalled = (object: string, item: Item) => object !== NAMELESS && callings(item).some((name) => sameTitle(object, name) >= 0.8);
 /** Is an ornament that is called this the one that we have? Without a name, or with half of one, nobody can tell. */
-function alike(object: string, { is, label }: Item): 'same' | 'other' | undefined {
-  const names = [is, label].filter((n): n is string => Boolean(n) && n !== NAMELESS && n !== 'thing');
+function alike(object: string, item: Item): 'same' | 'other' | undefined {
+  const names = callings(item);
   if (object === NAMELESS) return undefined;
-  if (names.some((name) => sameTitle(object, name) >= 0.8)) return 'same';
+  if (isCalled(object, item)) return 'same';
   const words = (text: string) => fold(text).split(/[^\p{L}]+/u).filter((w) => w.length > 2);
-  return !names.length || names.some((name) => words(name).some((w) => words(object).includes(w))) ? undefined : 'other';
+  const said = words(object);
+  const isIn = (some: string[], all: string[]) => some.length > 0 && some.every((w) => all.includes(w));
+  // A "wooden owl" is the owl.
+  if (names.some((name) => isIn(words(name), said) || isIn(said, words(name)))) return 'same';
+  return !names.length || names.some((name) => words(name).some((w) => said.includes(w))) ? undefined : 'other';
 }
 /** In the same place, as far as can be told from the other side of the room. */
 const isNear = (item: Item | undefined, b: Box) => Boolean(item?.box) && off(item!, b) < 150;
@@ -701,7 +799,7 @@ function together(known: Sight[], more: Sight[]): Sight[] {
 const along = (a: Box, b: Box, n: 0 | 1) => (Math.min(a[n + 2], b[n + 2]) - Math.max(a[n], b[n])) / Math.min(a[n + 2] - a[n], b[n + 2] - b[n]);
 /** How far apart they are, from side to side (0) or from top to bottom (1). */
 const gap = (a: Box, b: Box, n: 0 | 1) => Math.max(a[n], b[n]) - Math.min(a[n + 2], b[n + 2]);
-const boxOf = (group: Item[]) => around(group.map((i) => i.box!));
+const boxOf = (group: { box?: Box }[]) => around(group.map((i) => i.box!));
 const sitsOn = (upper: Box, lower: Box) => along(upper, lower, 0) >= 0.3 && along(upper, lower, 1) < 0.3 && upper[1] + upper[3] < lower[1] + lower[3];
 
 /**
@@ -718,10 +816,10 @@ export function arranged(items: Item[], left = new Set<Id>()): Item[] {
 }
 
 /** The rows and stacks on a shelf: the top level first, each level from left to right. */
-function groupsOf(items: Item[]): Item[][] {
+function groupsOf<T extends Pick<Item, 'flat'> & { box?: Box }>(items: T[]): T[][] {
   const flat = items.filter((i) => i.flat).sort((a, b) => a.box![1] - b.box![1]);
   const thick = median(flat.map(({ box }) => box![3] - box![1]));
-  const stacks: Item[][] = [];
+  const stacks: T[][] = [];
   for (const item of flat) {
     const stack = stacks.find((s) => along(s.at(-1)!.box!, item.box!, 0) >= 0.5 && item.box![1] - s.at(-1)!.box![3] <= 2 * thick);
     if (stack) stack.push(item);
@@ -730,7 +828,7 @@ function groupsOf(items: Item[]): Item[][] {
   const standing = items.filter((i) => !i.flat).sort((a, b) => middle(a.box!) - middle(b.box!));
   const wide = median(standing.map(({ box }) => box![2] - box![0]));
   const piles = stacks.map(boxOf);
-  const rows: Item[][] = [];
+  const rows: T[][] = [];
   for (const item of standing) {
     const box = item.box!;
     const row = rows.findLast((r) => {
@@ -741,7 +839,7 @@ function groupsOf(items: Item[]): Item[][] {
     else rows.push([item]);
   }
   const groups = [...stacks, ...rows];
-  const above = (g: Item[]): number => Math.max(0, ...groups.filter((o) => o !== g && sitsOn(boxOf(o), boxOf(g))).map((o) => 1 + above(o)));
+  const above = (g: T[]): number => Math.max(0, ...groups.filter((o) => o !== g && sitsOn(boxOf(o), boxOf(g))).map((o) => 1 + above(o)));
   return groups.map((g) => ({ g, level: above(g), at: middle(boxOf(g)) })).sort((a, b) => a.level - b.level || a.at - b.at).map(({ g }) => g);
 }
 

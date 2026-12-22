@@ -49,6 +49,45 @@ describe('a book held up to the camera', () => {
     expect(lens({ title: 'Emma; Sanditon; Lady Susan', authors: ['Jane Austen'] }, library).verdict).not.toBe('have');
   });
 
+  it.each([
+    ['one of three that we lack', 'Emma; Persuasion; Sanditon', 'Jane Austen'],
+    ['one of two that we lack', 'Dune / Dune Messiah', 'Frank Herbert'],
+    ['another writer', 'Emma; Persuasion', 'Terry Pratchett'],
+  ])('is not ours when we have only a part of that collection: %s', (_, title, author) => {
+    const { data } = home();
+    const library = home({ works: [...data.works, { id: 'persuasion', title: 'Persuasion', authors: ['Jane Austen'] }], copies: [data.copies[0], { ...data.copies[1], contents: ['emma', 'persuasion'] }] });
+    expect(lens({ title, authors: [author] }, library).verdict).toBe('new');
+  });
+
+  it('is one book when what comes after the semicolon is no book that we know', () => {
+    for (const title of ['Northern Lights; A Novel', 'Northern Lights; Philip Pullman']) expect(lens({ title, authors: ['Philip Pullman'] }), title).toMatchObject({ verdict: 'have', work: 'lights' });
+  });
+
+  it('is one book when its second title comes after "or"', () => {
+    const { data } = home();
+    const library = home({ works: [{ ...data.works[0], title: 'Frankenstein' }, ...data.works.slice(1)], series: [] });
+    expect(lens({ title: 'Frankenstein; or, The Modern Prometheus', authors: ['Frank Herbert'] }, library).verdict).toBe('have');
+  });
+
+  it('is one we have when the name of its series stands before or after its title', () => {
+    for (const title of ['His Dark Materials: Northern Lights', 'His Dark Materials, Book 1: Northern Lights', 'Northern Lights - His Dark Materials', 'Northern Lights: Book One of His Dark Materials'])
+      expect(lens({ title, authors: ['Philip Pullman'] }), title).toMatchObject({ verdict: 'have', work: 'lights' });
+    for (const title of ['Dune - Dune', 'Dune: Book 1 of Dune']) expect(lens({ title, authors: ['Frank Herbert'] }), title).toMatchObject({ verdict: 'have', work: 'dune' });
+    expect(lens({ title: 'Northern Lights: His Dark Materials', authors: ['Philip Pullman'] })).toMatchObject({ verdict: 'have', work: 'lights' });
+    expect(lens({ title: 'The Subtle Knife: His Dark Materials', authors: ['Philip Pullman'] })).toMatchObject({ verdict: 'missing', series: { number: 2 } });
+  });
+
+  it.each([true, false])('goes before a gap when it is in the house, also as a part of another: that series listed first is %s', (first) => {
+    const { data } = home();
+    const inside = { id: 's3', name: 'The Lord of the Rings', volumes: [{ title: 'The Two Towers', number: 2, inside: 'rings' }] };
+    const gap = { id: 's4', name: 'Middle-earth', volumes: [{ title: 'The Two Towers', number: 2 }, { title: 'The Lord of the Rings', number: 9, work: 'rings' }] };
+    const library = home({
+      works: [...data.works, { id: 'rings', title: 'The Lord of the Rings', authors: ['jrrt'] }], authors: [...data.authors, { id: 'jrrt', name: 'J. R. R. Tolkien' }],
+      copies: [...data.copies, { id: 'c4', work: 'rings', status: 'on_shelf' }], series: first ? [gap, inside] : [inside, gap],
+    });
+    expect(lens({ title: 'The Two Towers', authors: ['J. R. R. Tolkien'] }, library)).toMatchObject({ verdict: 'inside', copies: ['c4'] });
+  });
+
   it('is one we have with its title in numbers, or after the name of its writer', () => {
     const library = home({ works: [{ id: 'dune', title: 'Nineteen Eighty-Four', authors: ['Frank Herbert'] }], series: [] });
     for (const title of ['1984', 'Frank Herbert: Nineteen Eighty-Four']) expect(lens({ title, authors: ['Frank Herbert'] }, library).verdict, title).toBe('have');

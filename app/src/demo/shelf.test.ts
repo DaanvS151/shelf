@@ -76,6 +76,42 @@ describe('a book that is added', () => {
     expect(shelf.library.booksBy('fh').map((b) => b.work.title)).toEqual(['Dune', 'Dune Messiah']);
   });
 
+  it.each([
+    ['Dune: Dune Messiah', { series: 'Dune', volume: '2' }, 'Dune Messiah'],
+    ['Dune: Dune Messiah', { series: 'Dune' }, 'Dune Messiah'],
+    ['Dune: Children of Dune', {}, 'Children of Dune'],
+    ['Children of Dune: Dune', { series: 'Dune', volume: '3' }, 'Children of Dune'],
+  ])('is not the first book of its series because that name is in its title: %s %j', (title, more, volume) => {
+    const { op, shelf, gaps } = open();
+    const { work } = op({ kind: 'add_book', book: { title, authors: ['Frank Herbert'], ...more } });
+    expect(work).not.toBe('dune');
+    expect(shelf.library.book('dune')?.copies).toHaveLength(1);
+    expect(['Dune Messiah', 'Children of Dune'].filter((t) => !gaps().includes(t))).toEqual([volume]);
+  });
+
+  it.each(['Dune - Dune', 'Dune: Book 1 of Dune', 'Dune: Dune'])('is the first book of its series all the same when only that name is with its title: %s', (title) => {
+    const { op, shelf } = open();
+    expect(op({ kind: 'add_book', book: { title, authors: ['Frank Herbert'] } }).work).toBe('dune');
+    expect(shelf.library.book('dune')?.copies).toHaveLength(2);
+  });
+
+  it('is not one of ours that looks like it, when a volume we lack fits better', () => {
+    const { op, gaps } = open({
+      works: [{ id: 'women', title: 'Little Women', authors: ['lma'] }], authors: [{ id: 'lma', name: 'Louisa May Alcott' }],
+      copies: [{ id: 'c-women', work: 'women', status: 'on_shelf' }], items: [],
+      series: [{ id: 's', name: 'March Trilogy', volumes: [{ title: 'Little Women', number: 1, work: 'women' }, { title: 'Little Men', number: 2 }] }],
+    });
+    const { work } = op({ kind: 'add_book', book: { title: 'Little Men', authors: ['Louisa May Alcott'] } });
+    expect(work).not.toBe('women');
+    expect(gaps()).toEqual([]);
+  });
+
+  it('is ours in another edition, whatever follows the title', () => {
+    const { op, shelf } = open();
+    for (const title of ['Dune: Deluxe Edition', 'Dune (Dune, Book 1)', 'Dune: A Novel']) op({ kind: 'add_book', book: { title, authors: ['Frank Herbert'] } });
+    expect(shelf.library.book('dune')?.copies).toHaveLength(4);
+  });
+
   it('is no longer a wish', () => {
     const { op, shelf } = open({ wishlist: [{ id: 'w1', title: 'Dune messiah' }, { id: 'w2', title: 'Persuasion' }] });
     op({ kind: 'add_book', book: messiah });
@@ -209,6 +245,95 @@ describe('a book that turns out to be another', () => {
     op({ kind: 'correct', copy: 'c-emma', book: messiah });
     expect(gaps()).toEqual(['Children of Dune']);
     expect(shelf.data.wishlist).toEqual([]);
+  });
+});
+
+describe('a correction that was a mistake', () => {
+  const plain = ({ data }: Shelf) => JSON.parse(JSON.stringify({ ...data, revision: 0, generated: '' })) as unknown;
+  const printed = { isbn: '9780441172719', publisher: 'Ace', language: 'en', contents: ['dune', 'emma'], art: { spine: 'art/dune.webp' }, front: 'covers/dune.webp', match: 'exact' as const, sure: 0.9 };
+  const ours = () => open({
+    works: [{ id: 'dune', title: 'Dune', subtitle: 'Book One', authors: ['fh'], year: 1965, cover: 'covers/dune.jpg' }, home().works[1]],
+    copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf', ...printed }, home().copies[1]],
+    wishlist: [{ id: 'w1', title: 'Dune Messiah', authors: ['Frank Herbert'] }],
+  });
+  const wrong: [string, Record<string, unknown>][] = [
+    ['another book', messiah],
+    ['one in a series that is new here', { title: 'Mort', authors: ['Terry Pratchett'], series: [{ name: 'Discworld', position: '4' }] }],
+    ['one that we have too', { title: 'EMMA', authors: ['Jane Austen', 'Somebody Else'] }],
+    ['another way to write it', { source: 'manual', title: 'DUNE', authors: ['Herbert, F.', 'Somebody Else'] }],
+  ];
+  it.each(wrong)('leaves nothing behind: %s', (_, book) => {
+    const { op, shelf } = ours();
+    const before = plain(shelf);
+    op({ kind: 'correct', copy: 'c-dune', book });
+    expect(plain(shelf)).not.toEqual(before);
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(plain(shelf)).toEqual(before);
+    op({ kind: 'restore', copy: 'c-dune' }); // a second time does nothing
+    expect(plain(shelf)).toEqual(before);
+  });
+
+  it.each(wrong)('leaves nothing behind when it is corrected to what it was: %s', (_, book) => {
+    const { op, shelf } = ours();
+    const before = plain(shelf);
+    const { work } = op({ kind: 'correct', copy: 'c-dune', book });
+    // This is what Undo on the page of a book asks for.
+    const back = { source: 'manual', title: 'Dune', subtitle: 'Book One', authors: ['Frank Herbert'], ...(work !== 'dune' && { work_id: 'dune' }) };
+    expect(op({ kind: 'correct', copy: 'c-dune', book: back })).toEqual({ ok: true, copy: 'c-dune', work: 'dune' });
+    expect(plain(shelf)).toEqual(before);
+  });
+
+  it('keeps what was done in the meantime', () => {
+    const { op, shelf, gaps } = ours();
+    op({ kind: 'correct', copy: 'c-dune', book: messiah });
+    op({ kind: 'add_book', book: messiah });
+    op({ kind: 'copy_notes', copy: 'c-emma', notes: 'From Anna' });
+    shelf.set({ copies: shelf.data.copies.map((c) => (c.id === 'c-dune' ? { ...c, spine: 'spines/newer.jpg' } : c)) }); // a scan saw it again
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(shelf.library.copies.get('c-dune')).toMatchObject({ work: 'dune', ...printed, spine: 'spines/newer.jpg' });
+    expect(shelf.library.copies.get('c-emma')?.notes).toBe('From Anna');
+    expect(shelf.library.owned.map((b) => b.work.title).sort()).toEqual(['Dune', 'Dune Messiah', 'Emma']);
+    expect(gaps()).toEqual(['Children of Dune']);
+  });
+
+  it('is no mistake when the same correction comes twice', () => {
+    const { op, shelf } = ours();
+    const other = { id: 'other', title: 'Dune', authors: ['fh'] }; // two works with one name
+    shelf.set({ works: [...shelf.data.works, other] });
+    const book = { title: 'Dune', authors: ['Frank Herbert'], work_id: 'other' };
+    for (let n = 0; n < 2; n++) expect(op({ kind: 'correct', copy: 'c-dune', book })).toMatchObject({ work: 'other' });
+    expect(shelf.library.copies.get('c-dune')).toMatchObject({ work: 'other', sure: 1 });
+  });
+
+  it('gives back a wish that came true with it, also for a book that is a part of another', () => {
+    const { op, shelf } = ours();
+    shelf.set({ copies: [...shelf.data.copies, { id: 'c-all', work: 'dune', status: 'on_shelf', contents: ['emma'] }], wishlist: [{ id: 'w2', title: 'Emma', authors: ['Jane Austen'] }] });
+    const before = plain(shelf);
+    op({ kind: 'correct', copy: 'c-dune', book: { title: 'Emma', authors: ['Jane Austen'] } });
+    expect(shelf.data.wishlist).toEqual([]);
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(plain(shelf)).toEqual(before);
+  });
+
+  it('leaves no volume behind in a series that got another one since', () => {
+    const { op, gaps } = ours();
+    op({ kind: 'correct', copy: 'c-dune', book: { title: 'Sandworms of Dune', authors: ['Frank Herbert'], series: [{ name: 'Dune', position: '8' }] } });
+    op({ kind: 'add_book', book: messiah });
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(gaps()).toEqual(['Children of Dune']);
+  });
+
+  it('is not put right by undoing something that was done before it', () => {
+    const { op, shelf, standing } = ours();
+    op({ kind: 'move', copy: 'c-dune', shelf: 'low' });
+    op({ kind: 'correct', copy: 'c-dune', book: messiah });
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(standing('low')).toEqual(['Emma', 'Dune']);
+    op({ kind: 'correct', copy: 'c-dune', book: messiah });
+    op({ kind: 'lend', copy: 'c-dune', to: 'a friend' });
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(shelf.library.copies.get('c-dune')).toMatchObject({ status: 'lent' });
+    expect(standing('low')).toEqual(['Emma', 'Dune Messiah']);
   });
 });
 
@@ -359,6 +484,35 @@ describe('an ornament', () => {
     op({ kind: 'reopen', item: 'owl' });
     expect(shelf.library.unread.map((i) => i.id)).toEqual(['i-unread', 'owl']);
     expect(only(shelf)?.label).toBeUndefined();
+  });
+
+  it.each([
+    ['Hedwig', { ...owl, label: 'Hedwig', is: 'Owl' }],
+    ['without a kind', owl],
+  ])('that is not a book after all has its old name and kind back, also after a reload: %s', (_, thing) => {
+    const { op, shelf } = open({ items: [...home().items, thing] });
+    op({ kind: 'reopen', item: 'owl' });
+    expect(only(shelf)).toMatchObject({ kind: 'book' });
+    const later = new Shelf(JSON.parse(JSON.stringify(shelf.data)) as Snapshot);
+    for (const one of [later, shelf]) {
+      one.skip('owl');
+      one.notABook('owl');
+      expect(only(one)).toMatchObject({ kind: 'prop', label: thing.label });
+      expect(only(one)?.is).toBe(thing.is);
+    }
+    op({ kind: 'reopen', item: 'owl' });
+    shelf.notABook('owl', 'Errol');
+    expect(only(shelf)).toMatchObject({ kind: 'prop', label: 'Errol', is: 'Owl' });
+  });
+
+  it('has them back too when it was taken for a certain book', () => {
+    const { op, shelf } = open({ items: [...home().items, { ...owl, label: 'Hedwig', is: 'Owl' }] });
+    op({ kind: 'reopen', item: 'owl' });
+    shelf.accept('owl', { title: 'Persuasion', authors: ['Jane Austen'] });
+    op({ kind: 'reopen', item: 'owl' });
+    shelf.notABook('owl');
+    expect(only(shelf)).toMatchObject({ kind: 'prop', label: 'Hedwig', is: 'Owl' });
+    expect(shelf.data.copies).toHaveLength(2);
   });
 });
 

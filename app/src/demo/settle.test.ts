@@ -175,6 +175,70 @@ describe('a row that has changed', () => {
   });
 });
 
+describe('a spine that can’t be read, in a row that moved', () => {
+  // Every book has its own thickness and colour.
+  const LOOKS: Record<string, [thick: number, colour: string]> = {
+    Dune: [30, '#a03020'], Emma: [22, '#20407a'], Stoner: [34, '#308040'], Beloved: [26, '#d0c090'], Mort: [40, '#303030'],
+    Iliad: [28, '#c08020'], Odyssey: [24, '#703080'], Aeneid: [36, '#e0e0e0'], Ramayana: [32, '#60c0c0'],
+  };
+  const ALL = ['Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Iliad', 'Odyssey'];
+  const [x, y] = [corner('a')[0] + 5, corner('a')[1] + high];
+  /** These books in a row; "?Emma" is Emma, but nobody can read that. In another light all colours are darker. */
+  const rowOf = (titles: string[], looks = LOOKS, light = 1) => {
+    let from = x;
+    return titles.map((name) => {
+      const title = name.replace('?', '');
+      const [thick, colour] = looks[title];
+      const at: Box = [from, y - 240, from + thick, y];
+      from += thick + 2;
+      const seen = `#${colour.match(/\w\w/g)!.map((v) => Math.round(parseInt(v, 16) * light).toString(16).padStart(2, '0')).join('')}`;
+      return { at, colour: seen, image: `cut-${title}`, ...(name === title ? { title } : { text: '' }) };
+    });
+  };
+  /** What a photo of this row makes of the shelf: which books are there, and which are not there any more. */
+  async function after(titles: string[], looks = LOOKS, light = 1, unread?: string) {
+    const shelf = home({ a: ALL });
+    const were = new Map(rowOf(ALL, looks).map((b, n) => [`c-${ALL[n]}`, b]));
+    shelf.set({ items: shelf.data.items.map((i) => ({ ...i, box: were.get(i.copy!)!.at, colour: were.get(i.copy!)!.colour, copy: i.copy === `c-${unread}` ? undefined : i.copy })), copies: shelf.data.copies.filter((c) => c.work !== unread) });
+    await look(shelf, view('a', of('a'), rowOf(titles, looks, light)));
+    return { there: standing(shelf, 'a'), missing: shelf.data.copies.filter((c) => c.status === 'missing').map((c) => c.work) };
+  }
+
+  it.each([
+    ['one was taken out', ['Dune', 'Emma', 'Stoner', 'Mort', '?Iliad', 'Odyssey'], ['Beloved']],
+    ['two next to each other', ['Dune', 'Emma', 'Beloved', '?Mort', '?Iliad', 'Odyssey'], ['Stoner']],
+    ['next to where one was taken out', ['Dune', 'Emma', 'Stoner', '?Mort', 'Iliad', 'Odyssey'], ['Beloved']],
+    ['at the end of the row', ['Dune', 'Emma', 'Stoner', 'Mort', 'Iliad', '?Odyssey'], ['Beloved']],
+    ['at the start of the row, with new ones before it', ['Aeneid', 'Ramayana', '?Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Iliad', 'Odyssey'], []],
+    ['with new ones before it', ['Dune', 'Emma', 'Aeneid', 'Ramayana', '?Stoner', 'Beloved', 'Mort', 'Iliad', 'Odyssey'], []],
+  ])('is still that book: %s', async (_, titles, missing) => {
+    for (const light of [1, 0.7]) expect(await after(titles, LOOKS, light)).toEqual({ there: titles.map((t) => t.replace('?', '')), missing });
+  });
+
+  it('is still that book next to one that was never read', async () => {
+    expect(await after(['Dune', 'Emma', 'Stoner', 'Mort', '?Iliad', '?Odyssey'], LOOKS, 1, 'Iliad')).toEqual({ there: ['Dune', 'Emma', 'Stoner', 'Mort', 'Not read yet', 'Odyssey'], missing: ['Beloved'] });
+  });
+
+  it('is the one that stood there when nothing moved, though its colour is more like that of the next one', async () => {
+    const shelf = home({ a: ['Dune', 'Emma', 'Stoner', 'Mort'] });
+    const colours = ['#a03020', '#208040', '#704040', '#a06030'];
+    shelf.set({ items: shelf.data.items.map((i, n) => ({ ...i, colour: colours[n] })) });
+    const seen = [...row('a', ['Dune', 'Emma']).map((b, n) => ({ ...b, colour: colours[n] })), { at: upright('a', 2), text: '', colour: '#a56535', image: 'cut-Stoner' }, { at: upright('a', 3), text: '', colour: '#703010', image: 'cut-Mort' }];
+    await look(shelf, view('a', of('a'), seen));
+    expect(shelf.library.itemsOn('a').map((i) => [shelf.library.titleOf(i), i.image])).toEqual([['Dune', 'cut-Dune'], ['Emma', 'cut-Emma'], ['Stoner', 'cut-Stoner'], ['Mort', 'cut-Mort']]);
+  });
+
+  it.each([
+    ['another one between the same two', ['Dune', 'Emma', '?Ramayana', 'Beloved', 'Mort', 'Iliad', 'Odyssey'], LOOKS, 'Stoner'],
+    ['a new one at the end', ['Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Iliad', '?Aeneid'], LOOKS, 'Odyssey'],
+    ['one that looks like two that stood there', ['Dune', 'Aeneid', 'Ramayana', '?Stoner', 'Beloved', 'Mort', 'Iliad', 'Odyssey'], { ...LOOKS, Emma: LOOKS.Stoner }, 'Stoner'],
+  ])('is left for later when it may be another: %s', async (_, titles, looks, gone) => {
+    const { there, missing } = await after(titles, looks);
+    expect(there).toEqual(titles.map((t) => (t.startsWith('?') ? 'Not read yet' : t)));
+    expect(missing).toContain(gone);
+  });
+});
+
 describe('two shelves above each other', () => {
   const [UP, DOWN] = [FULL.slice(0, 6), ['Middlemarch', 'Sanditon', 'Beowulf', 'Hamlet', 'Macbeth']];
   const [x, y] = corner('a');
@@ -209,6 +273,14 @@ describe('a photo of one shelf', () => {
   const tin = (at: Box): Item => ({ id: 'tin', kind: 'prop', label: 'Painted tin', shelf: 'a', order: 9, box: at, where: where('a') });
   const [left, bottom] = [corner('a')[0], corner('a')[1] + high];
 
+  it('is not taken for the first book of its series because that name is on it too', async () => {
+    const shelf = home({ a: ['Dune', 'Emma'] }, { series: [{ id: 's', name: 'Dune', volumes: [{ title: 'Dune', number: 1, work: 'Dune' }, { title: 'Dune Messiah', number: 2 }] }] });
+    const herbert = { title: 'Dune: Dune Messiah', authors: ['Writer of Dune'], series: [] };
+    expect(await look(shelf, view('a', of('a'), [...row('a', ['Dune', 'Emma']), { book: herbert, at: upright('a', 2) }]))).toMatchObject({ counts: { unchanged: 2, new: 1 } });
+    expect(shelf.library.book('Dune')?.copies).toHaveLength(1);
+    expect(shelf.library.gaps).toEqual([]);
+  });
+
   it('shows an ornament once, wherever it is on the shelf now', async () => {
     const shelf = home({ a: ['Dune', 'Emma', 'Stoner'] });
     shelf.set({ items: [...shelf.data.items, tin([left + 150, bottom - 100, left + 230, bottom])] });
@@ -232,6 +304,27 @@ describe('a photo of one shelf', () => {
       const props = shelf.library.itemsOn('a').filter((i) => i.kind === 'prop');
       expect(props.map((i) => [Math.round((i.box![0] - left) / 10) * 10, i.label, i.id === 'vase']).sort((a, b) => Number(a[0]) - Number(b[0]))).toEqual(there);
     });
+  });
+
+  it('keeps the names of two ornaments that changed places, whatever else is said about them', async () => {
+    const [here, there]: Box[] = [[left + 150, bottom - 120, left + 230, bottom], [left + 280, bottom - 200, left + 350, bottom]];
+    const thing = (id: string, label: string, is: string, box: Box): Item => ({ id, kind: 'prop', label, is, shelf: 'a', order: 9, box, where: where('a') });
+    const shelf = home({ a: ['Dune', 'Emma'] });
+    shelf.set({ items: [...shelf.data.items, thing('olga', 'Olga', 'owl', here), thing('vase', "Oma's vase", 'vase', there)] });
+    await look(shelf, view('a', of('a'), [...row('a', ['Dune', 'Emma']), { object: 'wooden owl', at: there }, { object: 'blue vase', at: here }]));
+    const props = shelf.library.itemsOn('a').filter((i) => i.kind === 'prop');
+    expect(props.map((i) => [i.id, i.label, i.is, Math.round(i.box![0] - left)]).sort()).toEqual([['olga', 'Olga', 'owl', 280], ['vase', "Oma's vase", 'vase', 150]]);
+  });
+
+  it.each([
+    ['a vase and a blue vase', ['vase', 'blue vase'], ['blue vase', 'vase']],
+    ['a tall vase and a glass vase', ['tall vase', 'glass vase'], ['glass vase', 'tall vase']],
+  ])('keeps the names of two things of a kind that changed places: %s', async (_, had, now) => {
+    const spots: Box[] = [[left + 150, bottom - 120, left + 230, bottom], [left + 260, bottom - 120, left + 340, bottom]];
+    const shelf = home({ a: ['Dune', 'Emma'] });
+    shelf.set({ items: [...shelf.data.items, ...had.map((is, n): Item => ({ id: is, kind: 'prop', label: `Number ${n}`, is, shelf: 'a', order: 9 + n, box: spots[n], where: where('a') }))] });
+    await look(shelf, view('a', of('a'), [...row('a', ['Dune', 'Emma']), ...now.map((object, n) => ({ object, at: spots[n] }))]));
+    expect(shelf.library.itemsOn('a').filter((i) => i.kind === 'prop').map((i) => i.id)).toEqual(now);
   });
 
   it('knows a slipcase from the books in it, and one book with a ribbon from two', async () => {
