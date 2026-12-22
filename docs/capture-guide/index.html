@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#36566f">
-<title>Photograph the shelves</title>
-<meta name="claude:search" content="A checklist for photographing two bookcases shelf by shelf, so that an app can read the books in them. Shows both bookcases as a drawing with the number of books still to read on each shelf; tap a shelf to tick it off. Also the two measurements to take, how to take a good photo, and what to do before the server runs.">
+<title>One evening with a phone</title>
+<meta name="claude:search" content="A checklist for photographing two bookcases shelf by shelf, so that an app can read the books in them. Shows both bookcases as a drawing with the number of books still to read on each shelf; tap a shelf to tick it off. Also what to measure, how to film the rooms and photograph the ornaments for 3D, and what to do before the server runs.">
 <style>
 :root {
   color-scheme: light dark;
@@ -135,7 +135,7 @@ button {
 </head>
 <body>
 <header>
-  <h1>Photograph the shelves</h1>
+  <h1>One evening with a phone</h1>
   <p id="intro"></p>
 </header>
 <div class="bar">
@@ -144,63 +144,103 @@ button {
 </div>
 <main>
   <section>
-    <h2>First, the tape measure</h2>
-    <p>One number per bookcase makes every size in the app right: the width, from outside edge to outside edge, at the front.</p>
-    <div id="widths"></div>
-    <p class="hint">In the app it goes on the page of the bookcase, under “About this place”.</p>
-  </section>
-
-  <section>
-    <h2>Before you start</h2>
+    <h2>1. Get ready</h2>
     <ul class="checks">
+      <li><label><input type="checkbox" id="phone"><span>Charge the phone and make 10 GB free. Photos as JPEG, film in 4K with 30 pictures per second, HDR off, no zoom.</span></label></li>
       <li><label><input type="checkbox" id="lens"><span>Wipe the lens, and switch on auto-rotate.</span></label></li>
-      <li><label><input type="checkbox" id="clear"><span>Move away what stands in front of the low shelves.</span></label></li>
-      <li><label><input type="checkbox" id="lamp"><span>Daylight, but no sun on the spines. In the loft, the lamp on the wall off.</span></label></li>
+      <li><label><input type="checkbox" id="clear"><span>Move away what stands in front of the low shelves, and what you don’t want to see in the app.</span></label></li>
+      <li><label><input type="checkbox" id="lamp"><span>Choose one light and keep it: daylight without sun on the spines, or curtains closed and lamps on. In the loft, the lamp on the wall off.</span></label></li>
       <li><label><input type="checkbox" id="tidy"><span>Leave the books where they are. Tidying comes after the photos.</span></label></li>
     </ul>
   </section>
 
   <section>
-    <h2>One photo per shelf</h2>
+    <h2>2. Measure</h2>
+    <p>In centimetres, at the front, from outside edge to outside edge. The width makes every size in the app right; the other sizes are for the 3D rooms.</p>
+    <div id="widths"></div>
+    <p class="hint">In the app the width goes on the page of the bookcase, under “About this place”.</p>
+  </section>
+
+  <section>
+    <h2>3. The whole bookcase</h2>
+    <p>With the phone’s own camera, straight from the front, all four corners in the picture. The white paper shows what colour the light was.</p>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="whole-A"><span>Black bookcase: once as it is, once with a white sheet of paper against the books.</span></label></li>
+      <li><label><input type="checkbox" id="whole-B"><span>Built-in bookcase: the same two photos.</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Film the room</h2>
+    <ul class="rules">
+      <li>Three to five minutes in one go, half a step a second. Walk sideways; don’t turn on the spot.</li>
+      <li>Hold a finger on the bookcase on the screen first, until focus and brightness are locked.</li>
+      <li>Three rounds: at chest height, above your head looking down, at your knees looking up.</li>
+      <li>Then along the bookcase at one metre, there and back. End where you began.</li>
+      <li>No people, pets or television in the picture.</li>
+    </ul>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="film-A"><span>Blue room</span></label></li>
+      <li><label><input type="checkbox" id="film-B"><span>Loft</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. Round the ornaments</h2>
+    <p>On a newspaper on a small table. Walk round it, and don’t turn it: twelve photos at its own height, twelve from above, a few of the details.</p>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="owl"><span>Owl</span></label></li>
+      <li><label><input type="checkbox" id="buddha"><span>Buddha</span></label></li>
+      <li><label><input type="checkbox" id="tins"><span>Green tin, and the round tin with flowers</span></label></li>
+      <li><label><input type="checkbox" id="plant"><span>Plant with red flowers</span></label></li>
+      <li><label><input type="checkbox" id="clock"><span>Clock, from where it hangs</span></label></li>
+      <li><label><input type="checkbox" id="chess"><span>A pawn, a knight, the king and the queen in both colours, and the board from above</span></label></li>
+      <li><label><input type="checkbox" id="box"><span>Dark box, closed and open</span></label></li>
+    </ul>
+    <p class="hint">Leave them on the table until the shelves are done. The spines behind them are free now.</p>
+  </section>
+
+  <section>
+    <h2>6. One photo per shelf</h2>
+    <p>This is the step that counts. Short of time? Do only this one and the widths.</p>
     <svg class="frame" viewBox="0 0 420 196" aria-hidden="true" id="example"></svg>
     <ul class="rules">
       <li>Phone sideways, straight in front, at the height of the shelf.</li>
       <li>The shelf fills the picture from side to side, with a bit of the boards around it.</li>
-      <li>From about 25 thin books: two photos, left and right, with a few books on both.</li>
+      <li>From about 25 thin books: two photos, left and right, with a few books on both. The high shelf in the middle of the black bookcase: four.</li>
       <li>Any order will do; the app sees which shelf it is. First what you can reach standing, then the low shelves from the floor, and the steps once for the high ones.</li>
       <li>Press Done in the app after each bookcase.</li>
     </ul>
+    <details>
+      <summary>The server isn’t running yet</summary>
+      <ul class="rules">
+        <li>Use the phone’s own camera: main lens, no zoom, at least 12 megapixels.</li>
+        <li>Go from the top down and from left to right, with one album per bookcase.</li>
+        <li>Later, in the app: Scan, Start scanning, and the button with the picture. It takes many photos at once.</li>
+      </ul>
+    </details>
   </section>
 
   <div id="cases" style="display: contents"></div>
 
   <section>
-    <h2>After that</h2>
+    <h2>7. After that</h2>
     <ul class="checks">
+      <li><label><input type="checkbox" id="back"><span>Put the ornaments back.</span></label></li>
+      <li><label><input type="checkbox" id="copy"><span>Look through the photos, take the blurred ones again, and copy the originals to a computer with a cable. Chat apps make photos smaller.</span></label></li>
       <li><label><input type="checkbox" id="questions"><span>Answer the questions the app has. The number on the Scan tab counts them.</span></label></li>
       <li><label><input type="checkbox" id="unread"><span>Look at the books that still have no name, and name them with “I know this book”.</span></label></li>
-      <li><label><input type="checkbox" id="rooms"><span>The other rooms: “Add a bookcase or another place”. One photo of the whole thing with its four corners, its width, and then shelf by shelf.</span></label></li>
+      <li><label><input type="checkbox" id="rooms"><span>Another day, the other rooms: “Add a bookcase or another place”. One photo of the whole thing with its four corners, its width, and then shelf by shelf.</span></label></li>
     </ul>
   </section>
-
-  <details>
-    <summary>The server isn't running yet</summary>
-    <ul class="rules">
-      <li>Use the phone's own camera: main lens, no zoom, at least 8 megapixels.</li>
-      <li>Set it to JPEG. The app can't open HEIC photos.</li>
-      <li>Go from the top down and from left to right, with one album per bookcase.</li>
-      <li>Keep the originals. Chat apps make photos smaller.</li>
-      <li>Later, in the app: Scan, Start scanning, and the button with the picture. It takes many photos at once.</li>
-    </ul>
-  </details>
 
   <section>
     <p class="hint" id="counted"></p>
-    <button type="button" id="again">Clear all ticks</button>
+    <button type="button" id="again">Clear ticks and sizes</button>
   </section>
 </main>
 <script>
-const { counted, cases } = {"counted":"2026-12-22","cases":[{"id":"A","name":"Black bookcase","room":"Blue room","size":[2518,2400],"outline":[[0,0],[2518,0],[2518,2400],[0,2400]],"expected":241,"margin":1,"shelves":[{"id":"A-1-1a","name":"left section, top shelf, left half","polygon":[[8,25],[402,25],[402,337],[8,337]],"books":6},{"id":"A-1-1b","name":"left section, top shelf, right half","polygon":[[413,25],[808,25],[808,338],[413,338]],"books":14},{"id":"A-1-2","name":"left section, second shelf from the top","polygon":[[10,386],[808,386],[808,686],[10,686]],"books":28},{"id":"A-1-3a","name":"left section, third shelf from the top, left half","polygon":[[22,712],[404,712],[404,1008],[22,1008]],"books":20},{"id":"A-1-3b","name":"left section, third shelf from the top, right half","polygon":[[416,712],[814,712],[814,1010],[416,1010]],"books":0},{"id":"A-1-4","name":"left section, fourth shelf from the top","polygon":[[22,1040],[824,1040],[824,1340],[22,1340]],"books":33},{"id":"A-1-5a","name":"left section, fifth shelf from the top, left half","polygon":[[24,1368],[428,1368],[428,1610],[24,1610]],"books":15},{"id":"A-1-5b","name":"left section, fifth shelf from the top, right half","polygon":[[445,1368],[826,1368],[826,1612],[445,1612]],"books":10},{"id":"A-1-6","name":"left section, sixth shelf from the top","polygon":[[24,1640],[830,1640],[830,1930],[24,1930]],"books":14},{"id":"A-1-7","name":"left section, bottom shelf","polygon":[[24,1985],[830,1985],[830,2290],[24,2290]],"books":11},{"id":"A-2-1a","name":"middle section, top shelf, left half","polygon":[[851,28],[1238,28],[1238,352],[851,352]],"books":7},{"id":"A-2-1b","name":"middle section, top shelf, right half","polygon":[[1261,28],[1648,28],[1648,352],[1261,352]],"books":8},{"id":"A-2-2a","name":"middle section, second shelf from the top, left half","polygon":[[852,372],[1238,372],[1238,690],[852,690]],"books":0},{"id":"A-2-2b","name":"middle section, second shelf from the top, right half","polygon":[[1262,372],[1648,372],[1648,690],[1262,690]],"books":14},{"id":"A-2-3","name":"middle section, third shelf from the top","polygon":[[856,712],[1654,712],[1654,1348],[856,1348]],"books":33},{"id":"A-2-5a","name":"middle section, fourth shelf from the top, left half","polygon":[[853,1373],[1242,1373],[1242,1614],[853,1614]],"books":11},{"id":"A-2-5b","name":"middle section, fourth shelf from the top, right half","polygon":[[1263,1373],[1652,1373],[1652,1616],[1263,1616]],"books":0},{"id":"A-2-6","name":"middle section, fifth shelf from the top","polygon":[[860,1650],[1656,1650],[1656,1962],[860,1962]],"books":13},{"id":"A-2-7","name":"middle section, bottom shelf","polygon":[[861,1985],[1657,1985],[1657,2275],[861,2275]],"books":15},{"id":"A-3-1a","name":"right section, top shelf, left half","polygon":[[1688,28],[2080,28],[2080,352],[1688,352]],"books":0},{"id":"A-3-1b","name":"right section, top shelf, right half","polygon":[[2103,28],[2496,28],[2496,352],[2103,352]],"books":1},{"id":"A-3-2","name":"right section, second shelf from the top","polygon":[[1690,372],[2496,372],[2496,692],[1690,692]],"books":34},{"id":"A-3-3a","name":"right section, third shelf from the top, left half","polygon":[[1690,712],[2080,712],[2080,1032],[1690,1032]],"books":22},{"id":"A-3-3b","name":"right section, third shelf from the top, right half","polygon":[[2098,712],[2496,712],[2496,1032],[2098,1032]],"books":9},{"id":"A-3-4","name":"right section, fourth shelf from the top","polygon":[[1690,1055],[2496,1055],[2496,1352],[1690,1352]],"books":25},{"id":"A-3-5a","name":"right section, fifth shelf from the top, left half","polygon":[[1692,1373],[2086,1373],[2086,1628],[1692,1628]],"books":0},{"id":"A-3-5b","name":"right section, fifth shelf from the top, right half","polygon":[[2101,1373],[2493,1373],[2493,1630],[2101,1630]],"books":7},{"id":"A-3-6","name":"right section, sixth shelf from the top","polygon":[[1690,1660],[2499,1660],[2499,1968],[1690,1968]],"books":20},{"id":"A-3-7","name":"right section, bottom shelf","polygon":[[1690,2000],[2499,2000],[2499,2294],[1690,2294]],"books":22}]},{"id":"B","name":"Built-in bookcase","room":"Loft","size":[2122,3440],"outline":[[0,20],[72,74],[1100,850],[2090,1597],[2122,1597],[2122,3440],[0,3440]],"expected":197,"margin":2,"shelves":[{"id":"B-1-1","name":"left section, top shelf","polygon":[[72,74],[511,405],[72,405]],"books":4},{"id":"B-1-2","name":"left section, second shelf from the top","polygon":[[72,430],[544,430],[1038,803],[1038,813],[72,813]],"books":24},{"id":"B-1-3","name":"left section, third shelf from the top","polygon":[[72,837],[1038,837],[1038,1197],[72,1197]],"books":26},{"id":"B-1-4","name":"left section, fourth shelf from the top","polygon":[[72,1220],[1038,1220],[1038,1583],[72,1583]],"books":15},{"id":"B-1-5","name":"left section, fifth shelf from the top","polygon":[[72,1610],[1038,1610],[1038,1972],[72,1972]],"books":12},{"id":"B-1-6","name":"left section, sixth shelf from the top","polygon":[[72,1998],[1038,1998],[1038,2320],[72,2320]],"books":27},{"id":"B-1-7","name":"left section, seventh shelf from the top","polygon":[[72,2352],[1038,2352],[1038,2670],[72,2670]],"books":18},{"id":"B-1-8","name":"left section, eighth shelf from the top","polygon":[[72,2702],[1038,2702],[1038,3028],[72,3028]],"books":13},{"id":"B-1-9","name":"left section, bottom shelf","polygon":[[72,3065],[1038,3065],[1038,3382],[72,3382]],"books":4},{"id":"B-2-1","name":"right section, top shelf","polygon":[[1085,839],[1553,1192],[1085,1192]],"books":5},{"id":"B-2-2","name":"right section, second shelf from the top","polygon":[[1085,1215],[1583,1215],[2050,1567],[2050,1581],[1085,1581]],"books":17},{"id":"B-2-3","name":"right section, third shelf from the top","polygon":[[1080,1610],[2050,1610],[2050,1972],[1080,1972]],"books":2},{"id":"B-2-4","name":"right section, fourth shelf from the top","polygon":[[1080,2000],[2050,2000],[2050,2320],[1080,2320]],"books":21},{"id":"B-2-5","name":"right section, fifth shelf from the top","polygon":[[1080,2352],[2050,2352],[2050,2672],[1080,2672]],"books":22},{"id":"B-2-6","name":"right section, sixth shelf from the top","polygon":[[1080,2710],[2050,2710],[2050,3022],[1080,3022]],"books":19},{"id":"B-2-7","name":"right section, bottom shelf","polygon":[[1080,3065],[2050,3065],[2050,3394],[1080,3394]],"books":13}]}]};
+const { counted, cases } = {"counted":"2026-12-22","cases":[{"id":"A","name":"Black bookcase","room":"Blue room","size":[2518,2400],"outline":[[0,0],[2518,0],[2518,2400],[0,2400]],"sizes":[{"expected":241,"margin":1},{"expected":230,"margin":1}],"shelves":[{"id":"A-1-1a","name":"left section, top shelf, left half","polygon":[[8,25],[402,25],[402,337],[8,337]],"books":6},{"id":"A-1-1b","name":"left section, top shelf, right half","polygon":[[413,25],[808,25],[808,338],[413,338]],"books":14},{"id":"A-1-2","name":"left section, second shelf from the top","polygon":[[10,386],[808,386],[808,686],[10,686]],"books":28},{"id":"A-1-3a","name":"left section, third shelf from the top, left half","polygon":[[22,712],[404,712],[404,1008],[22,1008]],"books":20},{"id":"A-1-3b","name":"left section, third shelf from the top, right half","polygon":[[416,712],[814,712],[814,1010],[416,1010]],"books":0},{"id":"A-1-4","name":"left section, fourth shelf from the top","polygon":[[22,1040],[824,1040],[824,1340],[22,1340]],"books":33},{"id":"A-1-5a","name":"left section, fifth shelf from the top, left half","polygon":[[24,1368],[428,1368],[428,1610],[24,1610]],"books":15},{"id":"A-1-5b","name":"left section, fifth shelf from the top, right half","polygon":[[445,1368],[826,1368],[826,1612],[445,1612]],"books":10},{"id":"A-1-6","name":"left section, sixth shelf from the top","polygon":[[24,1640],[830,1640],[830,1930],[24,1930]],"books":14},{"id":"A-1-7","name":"left section, bottom shelf","polygon":[[24,1985],[830,1985],[830,2290],[24,2290]],"books":11},{"id":"A-2-1a","name":"middle section, top shelf, left half","polygon":[[851,28],[1238,28],[1238,352],[851,352]],"books":7},{"id":"A-2-1b","name":"middle section, top shelf, right half","polygon":[[1261,28],[1648,28],[1648,352],[1261,352]],"books":8},{"id":"A-2-2a","name":"middle section, second shelf from the top, left half","polygon":[[852,372],[1238,372],[1238,690],[852,690]],"books":0},{"id":"A-2-2b","name":"middle section, second shelf from the top, right half","polygon":[[1262,372],[1648,372],[1648,690],[1262,690]],"books":14},{"id":"A-2-3","name":"middle section, third shelf from the top","polygon":[[856,712],[1654,712],[1654,1348],[856,1348]],"books":33},{"id":"A-2-5a","name":"middle section, fourth shelf from the top, left half","polygon":[[853,1373],[1242,1373],[1242,1614],[853,1614]],"books":11},{"id":"A-2-5b","name":"middle section, fourth shelf from the top, right half","polygon":[[1263,1373],[1652,1373],[1652,1616],[1263,1616]],"books":0},{"id":"A-2-6","name":"middle section, fifth shelf from the top","polygon":[[860,1650],[1656,1650],[1656,1962],[860,1962]],"books":13},{"id":"A-2-7","name":"middle section, bottom shelf","polygon":[[861,1985],[1657,1985],[1657,2275],[861,2275]],"books":15},{"id":"A-3-1a","name":"right section, top shelf, left half","polygon":[[1688,28],[2080,28],[2080,352],[1688,352]],"books":0},{"id":"A-3-1b","name":"right section, top shelf, right half","polygon":[[2103,28],[2496,28],[2496,352],[2103,352]],"books":1},{"id":"A-3-2","name":"right section, second shelf from the top","polygon":[[1690,372],[2496,372],[2496,692],[1690,692]],"books":34},{"id":"A-3-3a","name":"right section, third shelf from the top, left half","polygon":[[1690,712],[2080,712],[2080,1032],[1690,1032]],"books":22},{"id":"A-3-3b","name":"right section, third shelf from the top, right half","polygon":[[2098,712],[2496,712],[2496,1032],[2098,1032]],"books":9},{"id":"A-3-4","name":"right section, fourth shelf from the top","polygon":[[1690,1055],[2496,1055],[2496,1352],[1690,1352]],"books":25},{"id":"A-3-5a","name":"right section, fifth shelf from the top, left half","polygon":[[1692,1373],[2086,1373],[2086,1628],[1692,1628]],"books":0},{"id":"A-3-5b","name":"right section, fifth shelf from the top, right half","polygon":[[2101,1373],[2493,1373],[2493,1630],[2101,1630]],"books":7},{"id":"A-3-6","name":"right section, sixth shelf from the top","polygon":[[1690,1660],[2499,1660],[2499,1968],[1690,1968]],"books":20},{"id":"A-3-7","name":"right section, bottom shelf","polygon":[[1690,2000],[2499,2000],[2499,2294],[1690,2294]],"books":22}]},{"id":"B","name":"Built-in bookcase","room":"Loft","size":[2122,3440],"outline":[[0,20],[72,74],[1100,850],[2090,1597],[2122,1597],[2122,3440],[0,3440]],"sizes":[{"expected":197,"margin":2},{"expected":319,"margin":3}],"shelves":[{"id":"B-1-1","name":"left section, top shelf","polygon":[[72,74],[511,405],[72,405]],"books":4},{"id":"B-1-2","name":"left section, second shelf from the top","polygon":[[72,430],[544,430],[1038,803],[1038,813],[72,813]],"books":24},{"id":"B-1-3","name":"left section, third shelf from the top","polygon":[[72,837],[1038,837],[1038,1197],[72,1197]],"books":26},{"id":"B-1-4","name":"left section, fourth shelf from the top","polygon":[[72,1220],[1038,1220],[1038,1583],[72,1583]],"books":15},{"id":"B-1-5","name":"left section, fifth shelf from the top","polygon":[[72,1610],[1038,1610],[1038,1972],[72,1972]],"books":12},{"id":"B-1-6","name":"left section, sixth shelf from the top","polygon":[[72,1998],[1038,1998],[1038,2320],[72,2320]],"books":27},{"id":"B-1-7","name":"left section, seventh shelf from the top","polygon":[[72,2352],[1038,2352],[1038,2670],[72,2670]],"books":18},{"id":"B-1-8","name":"left section, eighth shelf from the top","polygon":[[72,2702],[1038,2702],[1038,3028],[72,3028]],"books":13},{"id":"B-1-9","name":"left section, bottom shelf","polygon":[[72,3065],[1038,3065],[1038,3382],[72,3382]],"books":4},{"id":"B-2-1","name":"right section, top shelf","polygon":[[1085,839],[1553,1192],[1085,1192]],"books":5},{"id":"B-2-2","name":"right section, second shelf from the top","polygon":[[1085,1215],[1583,1215],[2050,1567],[2050,1581],[1085,1581]],"books":17},{"id":"B-2-3","name":"right section, third shelf from the top","polygon":[[1080,1610],[2050,1610],[2050,1972],[1080,1972]],"books":2},{"id":"B-2-4","name":"right section, fourth shelf from the top","polygon":[[1080,2000],[2050,2000],[2050,2320],[1080,2320]],"books":21},{"id":"B-2-5","name":"right section, fifth shelf from the top","polygon":[[1080,2352],[2050,2352],[2050,2672],[1080,2672]],"books":22},{"id":"B-2-6","name":"right section, sixth shelf from the top","polygon":[[1080,2710],[2050,2710],[2050,3022],[1080,3022]],"books":19},{"id":"B-2-7","name":"right section, bottom shelf","polygon":[[1080,3065],[2050,3065],[2050,3394],[1080,3394]],"books":13}]}]};
 const KEY = 'capture-guide-v2';
 const $ = (id) => document.getElementById(id);
 const todo = cases.flatMap((c) => c.shelves).filter((s) => s.books);
@@ -284,25 +324,35 @@ function drawCase({ id, name, room, size: [width, height], outline, shelves }) {
   $('cases').append(section);
 }
 
-function askWidth({ id, name, room, expected, margin }) {
+const sizes = cases.flatMap(({ id, name, room, sizes: [width, height] }) => [
+  { key: id, title: `Width, ${name.toLowerCase()}`, room, ...width, tip: id === 'B' ? ' Measure below the slope of the roof.' : '' },
+  { key: `${id}-height`, title: 'Its height', room, ...height },
+  { key: `${id}-depth`, title: 'Its depth, front edge to back board', room },
+  { key: `${id}-board`, title: 'Thickness of its boards', room },
+  { key: `${id}-ceiling`, title: 'Height of the ceiling', room },
+]);
+
+function askSize({ key, title, room, expected, margin, tip = '' }) {
   const label = document.createElement('label');
   label.className = 'field card';
   label.innerHTML = '<b></b><small></small><span><input inputmode="decimal" autocomplete="off"> cm</span>';
-  label.querySelector('b').textContent = `${name}, ${room.toLowerCase()}`;
+  label.querySelector('b').textContent = title;
   const [note, input] = [label.querySelector('small'), label.querySelector('input')];
   const show = () => {
-    const width = Number(input.value.replace(',', '.'));
-    const off = width > 0 && Math.abs(width - expected) > margin;
-    note.classList.toggle('is-off', off);
+    const size = Number(input.value.replace(',', '.'));
+    const off = expected && size > 0 && Math.abs(size - expected) > margin;
+    note.classList.toggle('is-off', Boolean(off));
     note.textContent = off
       ? `The app expects about ${expected}. Measure once more; if it stays the same, the tape is right.`
-      : width > 0
-        ? 'As expected.'
-        : `Expected: about ${expected}.${id === 'B' ? ' Measure below the slope of the roof.' : ''}`;
+      : !expected
+        ? room
+        : size > 0
+          ? 'As expected.'
+          : `${room}. Expected: about ${expected}.${tip}`;
   };
-  input.value = state.widths[id] ?? '';
+  input.value = state.widths[key] ?? '';
   input.addEventListener('input', () => {
-    state.widths = { ...state.widths, [id]: input.value };
+    state.widths = { ...state.widths, [key]: input.value };
     save();
     show();
   });
@@ -335,10 +385,10 @@ function showProgress() {
   $('progress').value = sum(done);
 }
 
-$('intro').textContent = `${books(sum(todo))} still have no name. A sharp photo of each of these ${todo.length} shelves solves most of that.`;
+$('intro').textContent = `${books(sum(todo))} still have no name. A sharp photo of each of these ${todo.length} shelves solves most of that. The film and the other photos are for the rooms in 3D.`;
 $('counted').textContent = `Counted on ${new Date(`${counted}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.${kept ? '' : ' This browser forgets the ticks when you close the page.'}`;
 drawExample();
-cases.forEach(askWidth);
+sizes.forEach(askSize);
 cases.forEach(drawCase);
 showProgress();
 for (const box of document.querySelectorAll('input[type=checkbox]')) {

@@ -1,7 +1,8 @@
 # Shelf on the server at home
 
 From an empty folder to both phones signed in, on Windows 10 with Docker Desktop. Count on an hour,
-most of it waiting for downloads. Afterwards Shelf starts by itself and makes a backup every night.
+most of it waiting for downloads. The short version, with what you have to decide, is
+[HANDOVER](HANDOVER.md). Afterwards Shelf starts by itself and makes a backup every night.
 
 > **Leave what is on this computer alone.** Shelf needs one folder of its own, and Docker keeps the
 > rest inside a file on the Windows drive. No drive has to be initialised, formatted, partitioned
@@ -247,7 +248,9 @@ docker compose logs --tail 60 app
 | `password authentication failed` | `POSTGRES_PASSWORD` was changed after the first start. Put the old one back, or give the database the new one: `docker compose exec db psql -U shelf -c "ALTER USER shelf PASSWORD 'the-new-one'"` |
 | It works on the server, not on a phone | Is Tailscale on, on the phone? Is it the full https address? Does `tailscale serve status` on the server show it? |
 | The camera doesn't open | The address has to start with https. Then look at the permissions for the site in Chrome |
-| A photo stays at "Reading" | Check [the local model](#the-local-model); photos wait for it. If it is `UP`, run `docker compose restart app` |
+| A photo says "Waiting" | The model at home doesn't answer; check [the local model](#the-local-model). The photos are read by themselves within a minute after it is back |
+| A photo stays at "Reading" for more than ten minutes | `docker compose restart app` |
+| A photo says "Failed" | A model did answer, and it went wrong three times. The log says why. Then tap the photo and choose **Try again** |
 | `backup` is `unhealthy` | There has been no backup for 30 hours. `docker compose logs backup` says why |
 | Nothing works after a restart | Somebody has to sign in to Windows first |
 | A link doesn't work | It was used, or is older than a day. Make a new one |

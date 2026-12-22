@@ -196,7 +196,9 @@ in the photo. See [CALIBRATION](CALIBRATION.md).
 
 It answers at once, costs no memory next to the language model, and is there on every phone. Lost,
 for now: Whisper and Kokoro on the server. The server can pass speech on to them, but the app
-doesn't use that yet.
+doesn't use that yet. The recordings in the gallery were made with Kokoro, so that is what it would
+sound like. In the preview a page on claude.ai may not open the microphone, so there claude.ai itself
+speaks and takes dictation.
 
 The price: Chrome may send what is said to Google to recognise it.
 
@@ -227,7 +229,8 @@ misread a title, but never invent that you own it. Lost: asking the model "do we
 A few photos are too little for a scan of a room, and the phones have no LiDAR. A room modelled from
 them, with the bookcase exactly as the library knows it, is sharp from every side, and following the
 light beforehand gives real shadows that cost the phone nothing. Lost: photogrammetry and point
-clouds, and working out the light on the phone.
+clouds, and working out the light on the phone. With a film of each room a scan does become possible,
+for the room around the bookcase; see the [roadmap](ROADMAP.md#a-the-final-capture-and-much-better-3d).
 
 ## D31. three.js without a layer in between
 
@@ -242,7 +245,9 @@ never has to switch while drawing. Lost: a picture per spine, hundreds of them.
 ## D33. A preview that brings its own server
 
 The server at home was broken when the app was ready to be looked at. In the preview the same
-screens run over a copy of the library, with a small server inside the page. Lost: a demonstration
+screens run over a copy of the library, with a small server inside the page. It keeps only what
+differs from that copy, with the claude.ai account and on the phone, because somebody who scans half
+a bookcase there must not lose it. Lost: a demonstration
 server on the internet, with somebody's library on it.
 
 ## D34. Answers of models can be recorded
@@ -270,3 +275,10 @@ its own photo stands there on a card.
 With several librarians in the room, one model writes what all of them say. So they hear each other,
 the second one brings something new, and it takes as long as one answer. Lost: asking the model once
 for each of them, which gives six answers that don't know about each other.
+
+## D38. A photo waits for the model at home
+
+The model at home shares a graphics card and is often off. A photo is then not a failure: it waits,
+the app says so, and the server looks every 30 seconds. Only an answer that goes wrong counts as a
+try. A cloud model without a key is skipped, so forgetting the key can't stop the reading. Lost:
+three tries and then failed, which made you photograph a shelf again because a computer was asleep.

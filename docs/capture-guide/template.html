@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#36566f">
-<title>Photograph the shelves</title>
-<meta name="claude:search" content="A checklist for photographing two bookcases shelf by shelf, so that an app can read the books in them. Shows both bookcases as a drawing with the number of books still to read on each shelf; tap a shelf to tick it off. Also the two measurements to take, how to take a good photo, and what to do before the server runs.">
+<title>One evening with a phone</title>
+<meta name="claude:search" content="A checklist for photographing two bookcases shelf by shelf, so that an app can read the books in them. Shows both bookcases as a drawing with the number of books still to read on each shelf; tap a shelf to tick it off. Also what to measure, how to film the rooms and photograph the ornaments for 3D, and what to do before the server runs.">
 <style>
 :root {
   color-scheme: light dark;
@@ -135,7 +135,7 @@ button {
 </head>
 <body>
 <header>
-  <h1>Photograph the shelves</h1>
+  <h1>One evening with a phone</h1>
   <p id="intro"></p>
 </header>
 <div class="bar">
@@ -144,59 +144,99 @@ button {
 </div>
 <main>
   <section>
-    <h2>First, the tape measure</h2>
-    <p>One number per bookcase makes every size in the app right: the width, from outside edge to outside edge, at the front.</p>
-    <div id="widths"></div>
-    <p class="hint">In the app it goes on the page of the bookcase, under “About this place”.</p>
-  </section>
-
-  <section>
-    <h2>Before you start</h2>
+    <h2>1. Get ready</h2>
     <ul class="checks">
+      <li><label><input type="checkbox" id="phone"><span>Charge the phone and make 10 GB free. Photos as JPEG, film in 4K with 30 pictures per second, HDR off, no zoom.</span></label></li>
       <li><label><input type="checkbox" id="lens"><span>Wipe the lens, and switch on auto-rotate.</span></label></li>
-      <li><label><input type="checkbox" id="clear"><span>Move away what stands in front of the low shelves.</span></label></li>
-      <li><label><input type="checkbox" id="lamp"><span>Daylight, but no sun on the spines. In the loft, the lamp on the wall off.</span></label></li>
+      <li><label><input type="checkbox" id="clear"><span>Move away what stands in front of the low shelves, and what you don’t want to see in the app.</span></label></li>
+      <li><label><input type="checkbox" id="lamp"><span>Choose one light and keep it: daylight without sun on the spines, or curtains closed and lamps on. In the loft, the lamp on the wall off.</span></label></li>
       <li><label><input type="checkbox" id="tidy"><span>Leave the books where they are. Tidying comes after the photos.</span></label></li>
     </ul>
   </section>
 
   <section>
-    <h2>One photo per shelf</h2>
+    <h2>2. Measure</h2>
+    <p>In centimetres, at the front, from outside edge to outside edge. The width makes every size in the app right; the other sizes are for the 3D rooms.</p>
+    <div id="widths"></div>
+    <p class="hint">In the app the width goes on the page of the bookcase, under “About this place”.</p>
+  </section>
+
+  <section>
+    <h2>3. The whole bookcase</h2>
+    <p>With the phone’s own camera, straight from the front, all four corners in the picture. The white paper shows what colour the light was.</p>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="whole-A"><span>Black bookcase: once as it is, once with a white sheet of paper against the books.</span></label></li>
+      <li><label><input type="checkbox" id="whole-B"><span>Built-in bookcase: the same two photos.</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Film the room</h2>
+    <ul class="rules">
+      <li>Three to five minutes in one go, half a step a second. Walk sideways; don’t turn on the spot.</li>
+      <li>Hold a finger on the bookcase on the screen first, until focus and brightness are locked.</li>
+      <li>Three rounds: at chest height, above your head looking down, at your knees looking up.</li>
+      <li>Then along the bookcase at one metre, there and back. End where you began.</li>
+      <li>No people, pets or television in the picture.</li>
+    </ul>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="film-A"><span>Blue room</span></label></li>
+      <li><label><input type="checkbox" id="film-B"><span>Loft</span></label></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. Round the ornaments</h2>
+    <p>On a newspaper on a small table. Walk round it, and don’t turn it: twelve photos at its own height, twelve from above, a few of the details.</p>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="owl"><span>Owl</span></label></li>
+      <li><label><input type="checkbox" id="buddha"><span>Buddha</span></label></li>
+      <li><label><input type="checkbox" id="tins"><span>Green tin, and the round tin with flowers</span></label></li>
+      <li><label><input type="checkbox" id="plant"><span>Plant with red flowers</span></label></li>
+      <li><label><input type="checkbox" id="clock"><span>Clock, from where it hangs</span></label></li>
+      <li><label><input type="checkbox" id="chess"><span>A pawn, a knight, the king and the queen in both colours, and the board from above</span></label></li>
+      <li><label><input type="checkbox" id="box"><span>Dark box, closed and open</span></label></li>
+    </ul>
+    <p class="hint">Leave them on the table until the shelves are done. The spines behind them are free now.</p>
+  </section>
+
+  <section>
+    <h2>6. One photo per shelf</h2>
+    <p>This is the step that counts. Short of time? Do only this one and the widths.</p>
     <svg class="frame" viewBox="0 0 420 196" aria-hidden="true" id="example"></svg>
     <ul class="rules">
       <li>Phone sideways, straight in front, at the height of the shelf.</li>
       <li>The shelf fills the picture from side to side, with a bit of the boards around it.</li>
-      <li>From about 25 thin books: two photos, left and right, with a few books on both.</li>
+      <li>From about 25 thin books: two photos, left and right, with a few books on both. The high shelf in the middle of the black bookcase: four.</li>
       <li>Any order will do; the app sees which shelf it is. First what you can reach standing, then the low shelves from the floor, and the steps once for the high ones.</li>
       <li>Press Done in the app after each bookcase.</li>
     </ul>
+    <details>
+      <summary>The server isn’t running yet</summary>
+      <ul class="rules">
+        <li>Use the phone’s own camera: main lens, no zoom, at least 12 megapixels.</li>
+        <li>Go from the top down and from left to right, with one album per bookcase.</li>
+        <li>Later, in the app: Scan, Start scanning, and the button with the picture. It takes many photos at once.</li>
+      </ul>
+    </details>
   </section>
 
   <div id="cases" style="display: contents"></div>
 
   <section>
-    <h2>After that</h2>
+    <h2>7. After that</h2>
     <ul class="checks">
+      <li><label><input type="checkbox" id="back"><span>Put the ornaments back.</span></label></li>
+      <li><label><input type="checkbox" id="copy"><span>Look through the photos, take the blurred ones again, and copy the originals to a computer with a cable. Chat apps make photos smaller.</span></label></li>
       <li><label><input type="checkbox" id="questions"><span>Answer the questions the app has. The number on the Scan tab counts them.</span></label></li>
       <li><label><input type="checkbox" id="unread"><span>Look at the books that still have no name, and name them with “I know this book”.</span></label></li>
-      <li><label><input type="checkbox" id="rooms"><span>The other rooms: “Add a bookcase or another place”. One photo of the whole thing with its four corners, its width, and then shelf by shelf.</span></label></li>
+      <li><label><input type="checkbox" id="rooms"><span>Another day, the other rooms: “Add a bookcase or another place”. One photo of the whole thing with its four corners, its width, and then shelf by shelf.</span></label></li>
     </ul>
   </section>
 
-  <details>
-    <summary>The server isn't running yet</summary>
-    <ul class="rules">
-      <li>Use the phone's own camera: main lens, no zoom, at least 8 megapixels.</li>
-      <li>Set it to JPEG. The app can't open HEIC photos.</li>
-      <li>Go from the top down and from left to right, with one album per bookcase.</li>
-      <li>Keep the originals. Chat apps make photos smaller.</li>
-      <li>Later, in the app: Scan, Start scanning, and the button with the picture. It takes many photos at once.</li>
-    </ul>
-  </details>
-
   <section>
     <p class="hint" id="counted"></p>
-    <button type="button" id="again">Clear all ticks</button>
+    <button type="button" id="again">Clear ticks and sizes</button>
   </section>
 </main>
 <script>
@@ -284,25 +324,35 @@ function drawCase({ id, name, room, size: [width, height], outline, shelves }) {
   $('cases').append(section);
 }
 
-function askWidth({ id, name, room, expected, margin }) {
+const sizes = cases.flatMap(({ id, name, room, sizes: [width, height] }) => [
+  { key: id, title: `Width, ${name.toLowerCase()}`, room, ...width, tip: id === 'B' ? ' Measure below the slope of the roof.' : '' },
+  { key: `${id}-height`, title: 'Its height', room, ...height },
+  { key: `${id}-depth`, title: 'Its depth, front edge to back board', room },
+  { key: `${id}-board`, title: 'Thickness of its boards', room },
+  { key: `${id}-ceiling`, title: 'Height of the ceiling', room },
+]);
+
+function askSize({ key, title, room, expected, margin, tip = '' }) {
   const label = document.createElement('label');
   label.className = 'field card';
   label.innerHTML = '<b></b><small></small><span><input inputmode="decimal" autocomplete="off"> cm</span>';
-  label.querySelector('b').textContent = `${name}, ${room.toLowerCase()}`;
+  label.querySelector('b').textContent = title;
   const [note, input] = [label.querySelector('small'), label.querySelector('input')];
   const show = () => {
-    const width = Number(input.value.replace(',', '.'));
-    const off = width > 0 && Math.abs(width - expected) > margin;
-    note.classList.toggle('is-off', off);
+    const size = Number(input.value.replace(',', '.'));
+    const off = expected && size > 0 && Math.abs(size - expected) > margin;
+    note.classList.toggle('is-off', Boolean(off));
     note.textContent = off
       ? `The app expects about ${expected}. Measure once more; if it stays the same, the tape is right.`
-      : width > 0
-        ? 'As expected.'
-        : `Expected: about ${expected}.${id === 'B' ? ' Measure below the slope of the roof.' : ''}`;
+      : !expected
+        ? room
+        : size > 0
+          ? 'As expected.'
+          : `${room}. Expected: about ${expected}.${tip}`;
   };
-  input.value = state.widths[id] ?? '';
+  input.value = state.widths[key] ?? '';
   input.addEventListener('input', () => {
-    state.widths = { ...state.widths, [id]: input.value };
+    state.widths = { ...state.widths, [key]: input.value };
     save();
     show();
   });
@@ -335,10 +385,10 @@ function showProgress() {
   $('progress').value = sum(done);
 }
 
-$('intro').textContent = `${books(sum(todo))} still have no name. A sharp photo of each of these ${todo.length} shelves solves most of that.`;
+$('intro').textContent = `${books(sum(todo))} still have no name. A sharp photo of each of these ${todo.length} shelves solves most of that. The film and the other photos are for the rooms in 3D.`;
 $('counted').textContent = `Counted on ${new Date(`${counted}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.${kept ? '' : ' This browser forgets the ticks when you close the page.'}`;
 drawExample();
-cases.forEach(askWidth);
+sizes.forEach(askSize);
 cases.forEach(drawCase);
 showProgress();
 for (const box of document.querySelectorAll('input[type=checkbox]')) {

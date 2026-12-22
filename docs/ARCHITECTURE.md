@@ -6,12 +6,15 @@ is in [DECISIONS](DECISIONS.md).
 - [The parts](#the-parts)
 - [What is stored](#what-is-stored)
 - [From a photo to books on a shelf](#from-a-photo-to-books-on-a-shelf)
+- [What was read, shown on the photo](#what-was-read-shown-on-the-photo)
 - [The second scan of a shelf](#the-second-scan-of-a-shelf)
 - [How doubts reach a person](#how-doubts-reach-a-person)
 - [On the phone: fast, and without a connection](#on-the-phone-fast-and-without-a-connection)
 - [The librarian](#the-librarian)
 - [The lens](#the-lens)
 - [The rooms in 3D](#the-rooms-in-3d)
+- [How a book gets into the 3D room](#how-a-book-gets-into-the-3d-room)
+- [Ornaments](#ornaments)
 - [Models, and how to swap them](#models-and-how-to-swap-them)
 - [What is known about a book](#what-is-known-about-a-book)
 - [Work in the background](#work-in-the-background)
@@ -38,7 +41,7 @@ flowchart LR
     server -->|first| local
   end
   app -->|"https, over Tailscale"| server
-  server -->|"when that fails"| cloud["Cloud model<br/>through OpenRouter"]
+  server -->|"when that fails, and<br/>there is a key"| cloud["Cloud model<br/>through OpenRouter"]
   server --> sources["Open Library<br/>Wikidata"]
   other["Another program"] -->|MCP| server
 ```
@@ -104,6 +107,12 @@ takes the next one ([`services/scans.py`](../backend/src/shelf/services/scans.py
 blurred, crooked or full of glare is read all the same, but the app says what is wrong and suggests
 another try.
 
+**Is there a model?** If the model at home doesn't answer and there is no key for a cloud model, the
+photo waits. The server looks again every 30 seconds, for as long as it takes, and the app says
+"Waiting for the model at home to wake up" ([`jobs.py`](../backend/src/shelf/jobs.py)). So you can
+photograph with the model switched off. A photo is only given up when a model did answer and it went
+wrong three times. Then the app offers "Try again".
+
 **Which shelf is it?** The photo is compared with the wide photo of each bookcase: points that look
 the same in both (SIFT), and at least twelve of them that agree on one perspective
 ([`imaging/align.py`](../backend/src/shelf/imaging/align.py)). From then on every pixel has a place
@@ -138,6 +147,18 @@ readable book that no database knows is kept, after a check, with the title on i
 straightened, and eight are read at once. What comes out is provisional. It fills the shelves, but
 raises no questions, and a photo from close by always replaces it.
 
+## What was read, shown on the photo
+
+Everything the reader saw keeps its place in the photo, with four corners, so that a leaning book
+gets a leaning outline. The server sends those along with the photo, as parts of its width and
+height, and with what became of each: named, to ask you about, unreadable, or not a book
+(`_outline` in [`api/scans.py`](../backend/src/shelf/api/scans.py)).
+
+After **Done** the photos come by one after the other. A light passes over a photo while it is being
+read. Then the outlines appear in reading order, with the titles below. In the report the same
+photos stand under "The photos": tap one, and then a spine, to see how it was read
+([`components/ReadPhoto.tsx`](../app/src/components/ReadPhoto.tsx)).
+
 ## The second scan of a shelf
 
 There is no difference between a first scan and a later one, except for what the library knows
@@ -154,7 +175,10 @@ already. When all photos of a scan have been read, everything is compared in one
    the same place costs nothing, another shelf costs more. On the first look at a shelf, a book that
    is also known elsewhere counts as a second copy, unless this scan looked there too and didn't
    find it. In all other cases it has moved.
-4. **Did it move?** The order on the shelf is compared with the longest row of books that kept their
+4. **Read differently?** A book that is gone, with a new one in exactly its spot, is often one book
+   that was read in another way. If the titles are nearly the same, or fairly alike and it looks the
+   same, it is that book. If only one of those holds, the app asks.
+5. **Did it move?** The order on the shelf is compared with the longest row of books that kept their
    order. A few centimetres of shifting is not moving.
 
 | The report says | when |
@@ -169,7 +193,8 @@ already. When all photos of a scan have been read, everything is compared in one
 A lent book that stands on its shelf again is back: the loan is closed by itself.
 
 The result is applied at once, in one transaction. "Undo this scan" puts everything back as it was,
-unless a newer scan covers the same shelves; then that one has to go first. A scan nobody finishes
+unless a newer scan covers the same shelves; then that one has to go first. A book that somebody
+lent, moved or took along since then stays as they said. A scan nobody finishes
 is finished by itself, about half an hour after its last photo.
 
 ## How doubts reach a person
@@ -222,7 +247,7 @@ sequenceDiagram
   S-->>A: Done, or why not
 ```
 
-**The whole library is on the phone.** It is one JSON document: 948 KB for these 827 books, 252 KB
+**The whole library is on the phone.** It is one JSON document: 948 KB for these 827 books, 251 KB
 as it is sent. The server keeps it ready for each person and gives it a revision number, so asking
 for news costs next to nothing when there is none
 ([`services/snapshot.py`](../backend/src/shelf/services/snapshot.py),
@@ -238,8 +263,11 @@ refuses something, the app says why and lets that change go.
 is kept as well. A new version is fetched in the background, after which the app reloads itself
 once.
 
-Not everything can work like that. Reading photos, the lens, the librarian, looking up a book by
-title and the 3D rooms need the server.
+**The 3D rooms** are kept from the first time they are opened, spines included, and so are the
+portraits of the librarians.
+
+Not everything can work like that. Reading photos, the lens, the librarian, and looking up a book
+that isn't here need the server.
 
 ## The librarian
 
@@ -260,22 +288,42 @@ its cover, or, in the 3D room, takes it off the shelf.
 more; `paces` in the model configuration says how that is done for each model. If an answer fails
 before a word was said, it is tried once more.
 
-**Voice** is done by the phone: its own speech recognition, and its own voices, which start with the
-first sentence while the rest is still being written.
-
 **Characters** are texts in [`ai/personas.py`](../backend/src/shelf/ai/personas.py): people with a
-taste and a way of speaking, some made for this app and some out of a novel, and one without any
-character. They come with manners, such as answering first and not making anything up about a book.
+taste and a way of speaking. There are fourteen: four made for this app, nine out of a novel or a
+series, and one without any character. All follow the same manners, such as answering first and not
+making anything up about a book. Their names, faces and voices for the phone are in
+[`lib/persona.ts`](../app/src/lib/persona.ts), under the same keys. A new librarian needs both, a
+portrait in two sizes and a recording in `app/public/people`.
+
+**Notes about their own book.** Whoever comes out of a novel has a list of notes about it (`own`),
+for when that book comes up. The model gets three of them with a question and others with the next,
+because otherwise it would tell the same thing every time. In the app a small drawing passes by
+when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conversation.
 
 **The book club** is up to six of them in one room. It is still one question to the model and one
 answer: the model writes who says what, each turn on a line of its own with a name in front, and the
 app gives every turn its own face and voice ([`lib/turns.ts`](../app/src/lib/turns.ts)). A plain
-question is answered by one of them, a matter of taste by two or three.
+question is answered by one of them, a matter of taste by two or three. Whoever speaks second appears
+a moment later.
 
-**A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The server
-keeps it in memory only; after a restart it begins anew. A photo can go along with a question.
+**A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The phone
+keeps what was said and shows it again when you come back. What the model has to remember is only in
+the memory of the server; after a restart it begins anew. An answer that was stopped halfway counts as far as it came. A photo
+can go along with a question.
 
-Another program can look things up through MCP at `/mcp/`, with a token from More, "Connect another
+**Voices** come from different places ([`lib/voice.ts`](../app/src/lib/voice.ts)):
+
+| | Speaking | Hearing |
+|---|---|---|
+| The app at home | The phone's own voices, for each librarian another voice, speed and pitch | The phone's own speech recognition |
+| The preview on claude.ai | The voices claude.ai offers a page, four for the whole cast at different speeds; the phone's own if those aren't there | The dictation of claude.ai. Without it there is only typing |
+| The gallery, the button on a portrait | A recording for each, made beforehand with Kokoro | |
+
+Speaking begins with the first sentence, while the rest is still being written. In the book club
+everybody has a voice of their own. The screen of the phone stays on during a spoken conversation. The server can already pass speech on to a voice server with
+Kokoro (`SHELF_VOICE_URL`), but the app doesn't ask for it yet; see the [roadmap](ROADMAP.md#d-the-same-voices-at-home).
+
+Another program can look things up through MCP at `/mcp` (with or without a slash behind it), with a token from More, "Connect another
 app". It can search, see a book, a series, what is lent out and an overview, and it can't change
 anything.
 
@@ -288,6 +336,11 @@ another volume, it is on the wish list, it is missing from a series you have, or
 last part Open Library and Wikidata get eight seconds; after that the answer comes without them. A
 barcode needs no model at all, and is recognised by the phone.
 
+**Find it with the camera,** on the page of a book, uses the same reading the other way round
+([`lib/finding.ts`](../app/src/lib/finding.ts)). The model hears which book somebody is looking for.
+If it is in the photo, the app points at it. If not, the other books in the photo tell which shelf
+this is, and so which way to go.
+
 ## The rooms in 3D
 
 Made once, in Blender ([`twin/`](../twin)):
@@ -295,7 +348,7 @@ Made once, in Blender ([`twin/`](../twin)):
 1. `textures.py` draws the surfaces: wood, plaster, floor. None of them is a photo.
 2. `rooms.py` builds the room from sizes estimated in the photos, and the bookcase from the library
    itself, every shelf where it was measured. The books are there as plain blocks, so that they cast
-   shadows.
+   shadows. No spine is drawn here.
 3. `bake.py` follows the light through the room, by day and in the evening, and stores it in images:
    one for the bookcase, one for the room, and one for the light that reaches the spines.
 4. `publish.py` puts the result in `app/public/rooms`, about 3 MB for both rooms together.
@@ -313,12 +366,46 @@ Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
   has to be made again.
 - A bookcase nobody modelled gets a simple room, made on the spot from its measurements
   (`plain.ts`).
-- Ornaments are objects of their own (`decor/`). Each kind is made in code and does something when
-  it is tapped; one that nobody has made yet is its own photo on a card. The app recognises the kind
-  by its name, so a wrong name can be put right on the page of the ornament. Blender only has a
-  plain shape in its place, for the shadow.
+- A photo of a low shelf is dark, and in the room the shadow of the shelf would fall on those spines
+  a second time. So the app measures how light each shelf is on the photo, and evens that out first
+  (`exposure.ts`).
 
-To make the rooms again, for example when a bookcase has been filled differently, use a separate
+### How a book gets into the 3D room
+
+By itself. Nothing is rendered again, because Blender only made the room and its light.
+
+1. A photo is read. Each spine is cut out of it, straight, and stored with its place in millimetres.
+2. The app fetches the library, and asks the server for the sheet of spines of this bookcase. The
+   name of that sheet is made from what is on it. If a spine was added or replaced, that is another
+   name, so the server puts a new sheet together from the cut-outs and keeps it.
+3. The app gives each book a place, a size and a piece of the sheet. Depth isn't visible in a photo,
+   so that follows from the height.
+4. The light on the spines is a picture as well, laid over the front of the bookcase. A book on
+   another shelf catches the light of that shelf.
+
+So taking out, lending, moving, a new scan and a better photo are all visible the next time the room
+is opened. A book without a usable picture gets its title in type, and one that was put on a shelf by
+hand goes where there is room.
+
+What doesn't change by itself is the shadow the books threw on the wood when the light was
+calculated. That only shows when a whole shelf has been emptied or filled.
+
+### Ornaments
+
+They are objects of their own ([`twin/decor`](../app/src/twin/decor)). Each kind is made in code, is
+only fetched when it is there, and does something when it is tapped: chess, an owl, a Buddha,
+flowers, keys, a pen, an exercise ball, an air freshener, a music box, a clock, and two kinds of tin.
+On its own page an ornament can be turned round.
+
+The app recognises the kind by the name in the library (`kinds.ts`), so a wrong name can be put
+right on the page of the ornament. One that nobody has made yet is its own photo on a card. Blender
+only has a plain shape in its place, for the shadow. The shape of the Buddha comes from `buddha.py`
+and travels along in the code.
+
+### Making the rooms again
+
+That is only worth it when a bookcase has been filled very differently, or with better measurements
+of the room. Use a separate
 Python environment with `bpy`, `numpy`, `shapely`, `opencv-python-headless`, `pillow`, `fonttools`,
 `brotli` and `pyoidn`; the rooms that are there now were made with Blender 5.3 as `bpy`. The library
 comes from `shelf preview`, as `library.json`.
@@ -372,10 +459,14 @@ roles:
 A local model is asked first whether it is there, for two seconds at most, and the answer is
 remembered for half a minute. If it isn't, or gives an error, the next one in the chain takes over.
 
+**A cloud model without a key is skipped,** as if it weren't in the chain. So without
+`OPENROUTER_API_KEY` nothing leaves the house and nothing breaks: photos wait for the model at home,
+and the librarian says that it can't answer right now. Whoever does have a key but wants a job to
+stay at home can give that role `when_local_down: wait`. Photos then wait for the local model too.
+
 **To swap a model** change the file and start the server again. For a new local model that is
 `base_url` and `model`; for a new cloud model it also has to be in `allowed_cloud_models`. That list
-is a guard against spending: with a cloud model that isn't on it, the server doesn't start. A cloud
-model in a chain needs its key even while the local one answers, so without a key take it out.
+is a guard against spending: with a cloud model that isn't on it, the server doesn't start.
 
 **To choose one,** compare them on the sample photos, for which somebody wrote down what is in them:
 
@@ -412,7 +503,7 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 | Read a photo | As soon as it arrives. Three tries |
 | Settle a scan | When the person is done and all photos are read. One at a time per library |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
-| Tidy up | Every ten minutes: finish scans that somebody walked away from, and pick up jobs of a server that stopped |
+| Tidy up | Every ten minutes: finish scans that somebody walked away from, and pick up jobs of a server that stopped. Finished jobs are deleted after 14 days, at night |
 
 At home a second container makes a backup every night; see [SERVER](SERVER.md).
 
@@ -436,28 +527,46 @@ What leaves the house:
 ## The preview without a server
 
 `npx vite build --mode demo` makes a version of the app that carries its own server
-([`app/src/demo`](../app/src/demo)), meant as a page on claude.ai. The screens are the same; a
-request to `/api` ends up in `demo/server.ts` instead of on the network, and answers in the same
-way. The library is a copy, written by `uv run shelf preview`.
+([`app/src/demo`](../app/src/demo)), as a private page on claude.ai. The screens are the same. A
+request to `/api` ends up in `demo/server.ts` instead of on the network, and answers in the same way.
+The library is a copy, written by `uv run shelf preview`: the data, the instructions of the reader
+and the librarians, and all pictures in four packs.
 
-Reading photos, the lens and the librarian run on Claude, on the account of whoever looks at it,
-with the instructions of the real server. What somebody changes there is kept for them alone. Every
-decision is also written down, so that it could be brought into the real library later; nothing
-reads that list yet.
+Reading photos, the lens and the librarian run on Claude, on the account of whoever looks at it. It
+gets the instructions of the real server. A page gets few images to work with, so a photo goes along
+as a whole and in up to three closer views, and there is no second look or checker. The real app
+reads more carefully.
+
+**What is changed there is kept** ([`demo/changes.ts`](../app/src/demo/changes.ts)):
+
+- Only the differences with the copy are kept, so a newer preview starts from the newer library.
+- They go to the storage claude.ai gives a page for this account, and to the phone. So another phone
+  with the same account shows them too, and without that storage the phone alone remembers them.
+- Before writing, the page looks what is there and puts its own changes on top. Two phones or two
+  tabs don't undo each other. The save before it stays until the new one is complete.
+- Spines cut out of new photos are large on the phone and small with the account.
+- An unfinished scan goes on after a reload. A photo that wasn't read yet is kept for a day.
+- **More, Start again** throws all of it away.
+
+Every decision is also written down in a list, so that it could be brought into the real library
+later. Nothing reads that list yet. So keep the photos you scan in the preview: at home you give them
+to the app once more.
 
 ## Limits to know about
 
 - **A photo that hasn't been sent yet is only in memory.** If the app is closed before it could be
   sent, it is gone. Keep the app open until every photo has been received.
-- **When no model answers, a photo fails** after three quick tries. It doesn't wait for the model to
-  come back; the photo has to be taken or chosen again. `when_local_down: wait` in the model
-  configuration makes no difference to that.
+- **With a cloud key but no internet, a photo can fail.** The server then has a model to ask, gets no
+  answer, and gives up after three tries. "Try again" on that photo helps once there is a connection.
+- **HEIC photos can't be opened.** Set the phone's camera to JPEG.
 - **The wide photo of a bookcase can't be replaced.** It is the map on which all other photos are
   placed. After a bookcase has been filled very differently, new photos may no longer be recognised
   by themselves, and somebody has to choose the shelf.
 - **A bookcase is flat.** Books in a second row behind the first are not seen.
 - **The voice server is not used.** The server can pass speech on to one (`SHELF_VOICE_URL`), but
   the app always uses the phone's own voice.
-- **The 3D rooms need a connection,** also when they were opened before.
+- **The 3D rooms need a connection the first time.** After that the phone has them.
+- **A photo is kept at 4096 pixels at most,** and the spines in the 3D room at 2.4 pixels per
+  millimetre at most. That is enough to read them; it isn't as sharp as the bookcase itself.
 - **A box set is one book.** The tables have room for the volumes in it (`container_copy_id`), but
   nothing fills it in.

@@ -53,8 +53,13 @@ def main() -> None:
                 "room": rooms[unit["room"]],
                 "size": [unit["width_mm"], unit["height_mm"]],
                 "outline": unit["outline"],
-                "expected": round(unit["width_mm"] * size["scale"] / 10),
-                "margin": round(unit["width_mm"] * size["uncertainty"] / 10),
+                "sizes": [
+                    {
+                        "expected": round(unit[side] * size["scale"] / 10),
+                        "margin": round(unit[side] * size["uncertainty"] / 10),
+                    }
+                    for side in ("width_mm", "height_mm")
+                ],
                 "shelves": [
                     {
                         "id": shelf["label"],

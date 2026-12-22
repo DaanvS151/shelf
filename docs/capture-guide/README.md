@@ -2,8 +2,9 @@
 
 `index.html` is the short version of [CAPTURE_GUIDE](../CAPTURE_GUIDE.md) for on the phone: both
 bookcases as a drawing, with the number of books that still need a name on every shelf. Tap a shelf
-when you have its photo. The page is one file that needs nothing else, so send it to the phone and
-open it in a browser. It keeps the ticks by itself, or says so at the bottom if the browser doesn't
+when you have its photo. Around it stands the rest of the evening, in order: getting ready, sizes to
+fill in, the film of each room, and the ornaments. The page is one file that needs nothing else, so send it to the phone and
+open it in a browser. It keeps the ticks and the sizes by itself, or says so at the bottom if the browser doesn't
 allow that.
 
 It is meant for as long as the app doesn't run at home. After that, the Scan screen in the app shows

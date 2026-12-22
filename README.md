@@ -4,10 +4,28 @@ Shelf knows the books in a house: which ones there are, on which shelf each one 
 missing from a series, and who borrowed what. You photograph a bookcase, it reads the spines, and
 from then on it can tell you where to reach.
 
-It runs on a computer at home. Two people use it on their phones as an app that opens at once and
+<p>
+  <img src="docs/pictures/home.webp" width="32%" alt="The front page: search, a shelf of real spines, books that need a look, and series with gaps">
+  <img src="docs/pictures/room.webp" width="32%" alt="A room in 3D with the bookcase and all its books">
+  <img src="docs/pictures/book.webp" width="32%" alt="The page of a book: the book as an object, its place in words, and its spine outlined on the photo of the shelf">
+</p>
+<p>
+  <img src="docs/pictures/reading.webp" width="32%" alt="A photo of a shelf with every spine outlined as it was read">
+  <img src="docs/pictures/book-club.webp" width="32%" alt="The book club, before the first question">
+</p>
+
+It runs on a computer at home. The family uses it on their phones, as an app that opens at once and
 keeps working without a connection. Reading spines and answering questions is done by a language
-model: one on the same computer first, and one in the cloud when that one doesn't answer. What it
-knows about books comes from open sources, Open Library and Wikidata.
+model: the one on the same computer first. A cloud model steps in when that one doesn't answer, but
+only if you gave it a key. What the app knows about books comes from open sources, Open Library and
+Wikidata.
+
+There are two ways to run it:
+
+| | Where | Who reads and answers | What you change |
+|---|---|---|---|
+| **The app** | On your own server, see [HANDOVER](docs/HANDOVER.md) | The model at home, or the cloud model | Is the library, for everybody |
+| **The preview** | A private page on claude.ai, without a server | Claude, on your own account | Is kept for you alone, on a copy of the library |
 
 ## How far the library is
 
@@ -21,8 +39,8 @@ December 2026 it held:
 | Waiting for somebody's answer | 15 |
 | Not readable in these photos | 634 |
 
-So the next step is better photos: [the capture guide](docs/CAPTURE_GUIDE.md) says what to
-photograph, and in which order. Installing it at home is in [docs/SERVER.md](docs/SERVER.md).
+So the next step is better photos. [The capture guide](docs/CAPTURE_GUIDE.md) is a plan for one
+evening with a phone. Installing it at home begins with [the handover](docs/HANDOVER.md).
 
 ## What it can do
 
@@ -34,12 +52,14 @@ it by hand.
 **See where it stands.** The page of a book shows the book as you would hold it, with its own spine,
 so you know what to look for. It says on which shelf that is, and shows the photo: first the
 bookcase, then the shelf, then the spine. From there you take it out, lend it, move it or put it
-back, and see where it has been. It also has the synopsis, the series with its gaps, and for each
+back, and see where it has been. Can't see it? "Find it with the camera" looks along the shelf with
+you. It also has the synopsis, the series with its gaps, and for each
 person how far they are, their stars and their notes.
 
 **Scan.** One photo per shelf. The app finds out by itself which shelf a photo shows, compares it
 with what it knew, and says what is new, what moved and what it no longer sees. The result is
-applied at once and can be undone as a whole.
+applied at once and can be undone as a whole. Every spine is outlined on the photo, so you can see
+how it was read. If the model at home is asleep, the photos wait for it.
 
 **Answer a question.** What it isn't sure of, it asks: yes, another book, or not a book. A hint in
 your own words sends it off to try again.
@@ -49,7 +69,7 @@ whether you have it or whether it fills a gap in a series.
 
 **Talk to the librarian.** By voice or in writing. The librarian knows the whole catalogue by heart
 and shows the books it names. You choose who answers: one of the app's own librarians, somebody out
-of a novel, or the book club: up to six of them who talk it over.
+of a novel, or the book club: up to six of them who talk it over, each with a voice of their own.
 
 **Walk through the rooms.** Both rooms in 3D, modelled from the photos, by daylight or lamplight,
 with the real spines on the shelves. A search lights books up; a tap takes one down. The whole
@@ -62,8 +82,22 @@ centimetres every size is right as well.
 **Share it.** A one-time link or QR code signs a phone in; there are no passwords. Another program
 can look things up through MCP.
 
-Searching, looking around and changing things work without a connection; changes are sent later.
-Scanning, the lens, the librarian and the 3D rooms need the server.
+Searching, looking around and changing things work without a connection; changes are sent later. So
+do the 3D rooms, once they have been opened. Scanning, the lens and the librarian need the server.
+
+## Before this is ever sold
+
+Vimes, Granny Weatherwax, Gandalf, Atticus Finch, Mma Ramotswe and, in part, Hercule Poirot come from
+novels that are still under copyright. Among your own family that is fine. They have to come out
+before the app is published or sold:
+
+- `GUESTS` in `backend/src/shelf/ai/personas.py`, with the texts above it;
+- the same people in `PERSONAS` in `app/src/lib/persona.ts`, and `FIRST_CLUB` below it;
+- their drawings in `app/src/eggs`, and the two hats in the picture `app/public/people/room.webp`;
+- their portraits and recordings in `app/public/people`, and `docs/pictures/book-club.webp`.
+
+Elizabeth Bennet, Jo March and Becky Sharp come from books that are free. The photos in
+`datasets/samples`, the covers and the ornaments belong to this house, so those come out too.
 
 ## Run it for development
 
@@ -118,7 +152,8 @@ uv run shelf link --address http://localhost:5173
 
 After `npm run build` the server serves the app itself, on its own address. Browsers only allow the
 camera, and some other things the app needs, on `localhost` or over https, so for a phone follow
-[docs/SERVER.md](docs/SERVER.md). `http://localhost:8000/api/docs` lists the API.
+[docs/SERVER.md](docs/SERVER.md). The addresses of the API are in
+`backend/src/shelf/api`, a file for each subject; the server has no page that lists them.
 
 ### Settings
 
@@ -134,7 +169,8 @@ Environment variables, or lines in `backend/.env`:
 | `SHELF_RUN_JOBS` | `true` | Do the background work in this process |
 | `SHELF_JOB_CONCURRENCY` | `6` | How many jobs at once |
 | `SHELF_MODEL_CACHE_DIR` | none | Record the answers of models here and replay them, so that a second run costs nothing |
-| `SHELF_VOICE_URL` | none | A voice server; the app doesn't use it yet |
+| `SHELF_VOICE_URL` | none | A voice server. The app doesn't use it yet, see the [roadmap](docs/ROADMAP.md#d-the-same-voices-at-home) |
+| `SHELF_HEARING_MODEL`, `SHELF_SPEAKING_MODEL`, `SHELF_SPEAKING_VOICE` | see `config.py` | What to ask that voice server for |
 
 The keys of the models are not among them. They are read from the environment only, under the names
 that `models.yaml` gives them:
@@ -143,9 +179,8 @@ that `models.yaml` gives them:
 export OPENROUTER_API_KEY=...
 ```
 
-Without a key for a cloud model, take that model out of the lists under `roles` in `models.yaml`.
-Otherwise nothing is read, not even by a local model that works. How to add or swap a model is in
-[ARCHITECTURE](docs/ARCHITECTURE.md#models-and-how-to-swap-them).
+A cloud model without a key is skipped. If no model is left, photos wait until the local one answers.
+How to add or swap a model is in [ARCHITECTURE](docs/ARCHITECTURE.md#models-and-how-to-swap-them).
 
 ## Where things are
 
@@ -155,10 +190,11 @@ app/                    the app: React, TypeScript, Vite, three.js
   src/components          what they share
   src/data                the library on the phone: search, changes, what still has to be sent
   src/lib                 voice, photos, addresses, geometry
-  src/twin                the rooms in 3D
+  src/twin                the rooms in 3D, and the ornaments in twin/decor
+  src/eggs                small drawings for when it's about a librarian's own book
   src/demo                the server of the preview, inside the page
   public/rooms            the rooms as Blender made them
-  public/people           portraits of the librarians
+  public/people           portraits of the librarians, and what they sound like
   e2e                     tests in a browser
 backend/                the server: FastAPI, SQLAlchemy, Postgres
   src/shelf/api           the addresses the app talks to
@@ -235,7 +271,8 @@ uv run shelf enrich
 ```
 
 **Make the preview,** a version of the app that needs no server. First the page, then the data,
-because the build empties its folder.
+because the build empties its folder. The result in `app/dist-demo` goes to claude.ai as a private
+page.
 
 ```sh
 cd app && npx vite build --mode demo
@@ -249,10 +286,11 @@ cd ../backend && uv run shelf preview ../app/dist-demo/data
 
 | | |
 |---|---|
-| [CAPTURE_GUIDE](docs/CAPTURE_GUIDE.md) | What to photograph and measure at home, and in which order |
+| [HANDOVER](docs/HANDOVER.md) | One page: from nothing to the app on both phones |
+| [CAPTURE_GUIDE](docs/CAPTURE_GUIDE.md) | One evening with a phone: what to measure, photograph and film, and what for |
 | [capture-guide/](docs/capture-guide/README.md) | The same as a checklist for on the phone |
 | [SERVER](docs/SERVER.md) | Installing it at home, phones, backups, and what to do when something is wrong |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How it works |
 | [DECISIONS](docs/DECISIONS.md) | Why it works that way, and what was not chosen |
 | [CALIBRATION](docs/CALIBRATION.md) | How the sizes of the bookcases were found, and how to correct them |
-| [ROADMAP](docs/ROADMAP.md) | What is done, what is waiting, what could come next |
+| [ROADMAP](docs/ROADMAP.md) | What is waiting, what comes next, what each takes and gives |
