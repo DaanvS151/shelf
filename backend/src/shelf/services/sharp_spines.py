@@ -16,7 +16,7 @@ from shelf.storage import Storage
 
 logger = logging.getLogger(__name__)
 
-AT_ONCE = 24
+AT_ONCE = 4  # a server that stops waits for these
 
 
 def sharpen_spines(
@@ -35,15 +35,17 @@ def sharpen_spines(
         for key in dict.fromkeys(pictures)
         if key and storage.best(key) == key and storage.path(key).exists()
     ]
-    done = 0
-    for key in waiting[:limit]:
+    done = left = 0
+    for n, key in enumerate(waiting, 1):
         spine = cv2.imread(str(storage.path(key)), cv2.IMREAD_COLOR)
         if spine is None:
             logger.warning("the picture %s can't be opened", key)
             continue
         storage.put_sharp(key, sharpened(spine))
         done += 1
-    left = max(0, len(waiting) - limit) if done else 0
+        if done == limit:
+            left = len(waiting) - n
+            break
     if waiting and not left:
         with sessions.begin() as db:
             bump(db, library_id)

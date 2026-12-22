@@ -66,6 +66,7 @@ interface Thing {
 const MM = 0.001;
 const NEAR = 0.42;
 const SURE = 620; // pixels per metre: enough to hit the book you mean
+const DRAG = 4.2; // how soon it stops gliding
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, v: number) => {
@@ -627,7 +628,7 @@ export class Stage {
     if (!this.fingers.size && (Math.abs(speed.x) > 0.002 || Math.abs(speed.y) > 0.002)) {
       // it glides on after you let go
       this.goal = this.within({ ...goal, x: goal.x + speed.x * dt, y: goal.y + speed.y * dt });
-      const slow = Math.exp(-dt * 4.2);
+      const slow = Math.exp(-dt * DRAG);
       speed.x *= slow;
       speed.y *= slow;
     }
@@ -651,8 +652,9 @@ export class Stage {
 
   /** Asks for sharp pictures of the books that are in view, or will be once the camera has arrived. */
   private lookCloser() {
-    const { books, closeUps, shown, goal } = this;
+    const { books, closeUps, shown, speed } = this;
     if (!books || !closeUps || !shown?.spine || this.visiting) return;
+    const goal = this.within({ ...this.goal, x: this.goal.x + speed.x / DRAG, y: this.goal.y + speed.y / DRAG }); // where it glides to
     const density = Math.min(devicePixelRatio || 1, 2.5) / this.scaleAt(goal.d);
     const [wide, high] = [this.halfWide() * goal.d, this.halfTall() * goal.d];
     const seen: (Wanted & { off: number })[] = [];
@@ -869,7 +871,10 @@ export class Stage {
     }, false);
     on('contextmenu', (e) => e.preventDefault(), false);
     on('webglcontextlost' as 'click', (e) => e.preventDefault(), false);
-    on('webglcontextrestored' as 'click', () => this.wake());
+    on('webglcontextrestored' as 'click', () => {
+      this.closeUps?.again(); // the rest is drawn from what is still in memory
+      this.wake();
+    });
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(canvas);
     signal.addEventListener('abort', () => observer.disconnect());

@@ -29,7 +29,30 @@ export async function use<T>(name: string): Promise<T | null> {
   }
 }
 
+/** The things in a list as far as it has been written: `{"items":[{…},{…},{…` has two. */
+export function written(text: string): Record<string, unknown>[] {
+  const all: Record<string, unknown>[] = [];
+  let [depth, start, quoted] = [0, 0, false];
+  for (let n = text.indexOf('[') + 1; n < text.length; n++) {
+    const c = text[n];
+    if (quoted) {
+      if (c === '\\') n++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '{' && !depth++) start = n;
+    else if (c === '}' && depth && !--depth) {
+      try {
+        all.push(JSON.parse(text.slice(start, n + 1)) as Record<string, unknown>);
+      } catch {
+        /* one that can't be understood doesn't spoil the others */
+      }
+    } else if (c === ']' && !depth) break;
+  }
+  return all;
+}
+
 const SAID: Record<string, string> = {
+  usage_limit: 'You have reached the limit of your Claude account for now. Try again later.',
   not_granted: 'This preview needs your permission to use Claude. Reload the page and allow it.',
   sampling_disabled: 'Claude is not available for this account.',
   rate_limited: 'Too many questions in a short time. Try again in a minute.',
@@ -62,6 +85,6 @@ export function listed(answer: unknown, name: string): Record<string, unknown>[]
 }
 
 export const explain = (error: unknown): Error => {
-  const code = (error as { code?: string }).code;
-  return code ? new Trouble(code) : (error as Error);
+  const { code, reason } = error as { code?: string; reason?: string };
+  return code ? new Trouble(reason ?? code) : (error as Error);
 };

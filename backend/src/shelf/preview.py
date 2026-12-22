@@ -39,6 +39,9 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
         json.dumps(build_snapshot(db, library_id, member.user_id, storage.best), default=str)
     )
     items = snapshot["items"]
+    # The page shows a book in the colour of its artwork, when it has that.
+    shades = [i.get("colour") for i in items]
+    shades += [c.get("art", {}).get("colour") for c in snapshot["copies"]]
     sheets = {}
     for unit in snapshot["units"]:
         shelves = {c["id"] for c in unit["compartments"]}
@@ -75,7 +78,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
             },
             "lens": lens.INSTRUCTIONS,
             "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
-            "colours": {i["colour"]: colour_name(i["colour"]) for i in items if i.get("colour")},
+            "colours": {shade: colour_name(shade) for shade in shades if shade},
         },
         "history": {
             c["id"]: copy_history(db, library_id, uuid.UUID(c["id"]), limit=12)

@@ -6,7 +6,7 @@ import { ArrowRight, Camera, Images, Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { api, Offline } from '../api';
 import { TopBar } from '../components/Bits';
-import { PhotoButton } from '../components/Camera';
+import { NoCamera, PhotoButton } from '../components/Camera';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { sync } from '../data/store';
@@ -89,6 +89,7 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
             <PhotoButton onPhotos={([p]) => void choose(p)} className="button button--soft">
               <Images aria-hidden /> Choose a photo
             </PhotoButton>
+            <NoCamera />
             <button type="button" className="textlink" onClick={() => (setPicture(undefined), setStep('shelves'))}>
               Go on without a photo
             </button>

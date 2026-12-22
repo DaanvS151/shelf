@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Item } from '../data/types';
+import type { Solid } from './arrange';
 import { plainRoom } from './plain';
 import { picture } from './room';
 import { Stage, type Shown } from './stage';
@@ -74,5 +75,34 @@ describe('a room', () => {
     await expect(show(() => Promise.reject(new TypeError('Failed to fetch')))).rejects.toThrow('Failed to fetch');
     await expect(show(async () => new Response('', { status: 502 }))).rejects.toThrow('502');
     expect(plainRoom).not.toHaveBeenCalled();
+  });
+});
+
+describe('sharp spines', () => {
+  it('are asked for where you will stop gliding, not for every book that passes', () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const solids = Array.from({ length: 60 }, (_, n) => ({ id: `b${n}`, size: [0.03, 0.2, 0.14], item: {} }) as Solid);
+    const look = vi.fn();
+    const on = stage({
+      books: { solids, fineness: () => 500 },
+      closeUps: { look },
+      shown: { unit: { width: 1800, height: 2000 }, spine: (s: Solid) => `/${s.id}` },
+      arrangement: { poses: new Map(solids.map((s, n) => [s.id, { x: n * 0.03, y: 0.1, roll: 0 }])) },
+      camera: { fov: 60 },
+      height: 860,
+      halfWide: () => 0.27,
+      halfTall: () => 0.5,
+      fingers: new Map(),
+      insets: {},
+      rest: {},
+      goal: { x: 0.2, y: 0.1, z: 0, d: 0.5, yaw: 0, pitch: 0 },
+      view: { x: 0.2, y: 0.1, z: 0, d: 0.5, yaw: 0, pitch: 0 },
+      speed: { x: 1.2, y: 0 },
+    });
+    for (let n = 0; n < 120; n++) on.move(1 / 60), on.lookCloser();
+    expect(on.goal.x).toBeGreaterThan(0.45);
+    const asked = look.mock.calls.map(([wanted]) => wanted.map((w: { id: string }) => w.id).sort().join());
+    expect(asked[0]).not.toBe('');
+    expect(new Set(asked).size).toBeLessThan(3); // it would be 19
   });
 });

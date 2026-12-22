@@ -117,6 +117,15 @@ def test_the_catalogue_says_everything_once():
     assert "Dune: have 1. Dune; missing 2. Dune Messiah" in text
 
 
+def test_a_book_with_artwork_is_described_as_it_was_printed():
+    """The photo was dark, and showed a part of the cover next to the spine."""
+    home = snapshot()
+    home["copies"][0]["art"] = {"spine": "art/1.webp", "share": [0.25, 0.75], "colour": "#53b0da"}
+    assert "· 16 mm thick, blue ·" in LibraryView(home).catalogue()
+    home["items"][0] |= {"flat": True, "box": [0, 160, 200, 200]}
+    assert "· 20 mm thick, blue ·" in LibraryView(home).catalogue()
+
+
 def test_books_keep_their_number_during_a_conversation():
     numbers = {"w2": 1}
     text = LibraryView(snapshot()).catalogue(numbers)

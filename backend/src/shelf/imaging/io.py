@@ -13,6 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
 
 ImageSource = str | Path | bytes | bytearray | memoryview
 
@@ -27,7 +28,8 @@ MAX_UNSCALED_PIXELS = 100_000_000
 
 # What cameras, phones and cover sites make. Pillow opens many more kinds, some with the help of
 # other programs; a photo is never one of those.
-FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "AVIF")
+FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "AVIF", "HEIF")
+register_heif_opener()  # HEIC, what many phones make unless somebody changed their settings
 
 DEFAULT_JPEG_QUALITY = 90
 MODEL_MAX_SIDE = 2048

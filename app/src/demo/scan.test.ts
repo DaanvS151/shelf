@@ -51,14 +51,14 @@ const row = (...spines: (string | Raw)[]): Raw[] =>
 /** A page where a photo is no more than its size, and Claude reads what the test says is on it. */
 function preview(data = library(), past: Scan[] = []) {
   const readings: (Raw[] | Error | Promise<Raw[]>)[] = [];
-  const sample = {
-    limits: async () => ({ images: { maxCount: 1 } }),
-    json: async () => {
+  const sample = Object.assign(
+    async () => {
       const reading = await readings.shift();
       if (reading instanceof Error) throw reading;
-      return { items: reading };
+      return { text: JSON.stringify({ items: reading }), truncated: false };
     },
-  };
+    { limits: async () => ({ images: { maxCount: 1 } }) },
+  );
   vi.stubGlobal('window', { claude: { use: async (what: string) => (what === 'sample' ? sample : null) } });
   const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
   const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
@@ -102,6 +102,18 @@ describe('a shelf that is photographed again', () => {
     expect(standing('top')).toEqual(TOP.map(titleOf));
     expect(shelf.library.itemsOn('top').map((i) => i.id)).toEqual(before);
     expect(standing('low')).toEqual(LOW.map(titleOf));
+  });
+
+  it('and shows less than stood there, leaves the rest as it was measured, artwork or not', async () => {
+    const data = library();
+    const copies = data.copies.map((c): Copy => ({ ...c, art: { spine: `art/${c.work}.webp`, share: [0.4, 1], finish: 'matt', colour: '#224466' } }));
+    const { scan, shelf } = preview({ ...data, copies });
+    const measured = () => shelf.data.items.map(({ copy, box, colour, ...rest }) => [copy, box, colour, 'art' in rest]);
+    const before = measured();
+    await scan(['top', row({ kind: 'book', text: 'something', title: null, confidence: 0.2, box: [900, 150, 950, 900] })]);
+    expect(measured().filter(([copy]) => copy)).toEqual(before);
+    await scan(['top', row(...TOP.slice(0, 1), ...TOP.slice(2))]); // Emma isn't there any more
+    expect(shelf.data.copies.find((c) => c.id === 'c-Emma')).toMatchObject({ status: 'missing', stood: { box: [42, 70, 70, 330] } });
   });
 
   it('knows its books by half a name, a misread letter and no accents', async () => {
@@ -216,6 +228,18 @@ describe('several photos in one scan', () => {
     expect(standing('top')).toEqual(long.map(titleOf));
   });
 
+  it('leave the spines that nobody can read alone when they show one other book', async () => {
+    const data = library();
+    const items = data.items.map((i): Item => (i.shelf === 'top' ? { ...i, copy: undefined } : i));
+    const { scan, shelf } = preview({ ...data, items });
+    const done = await scan(['top', row('Piranesi / Susanna Clarke')]);
+    expect(said(done)).toEqual([['new', 'Piranesi']]);
+    const there = shelf.data.items.filter((i) => i.shelf === 'top');
+    expect(there.slice(0, 5).map((i) => i.id)).toEqual(items.slice(0, 5).map((i) => i.id));
+    expect(there.slice(5)).toMatchObject([{ order: 5 }]);
+    expect(there[5].box).toBeUndefined();
+  });
+
   it('can share a long shelf when its books are new, and keep them in order', async () => {
     const { scan, standing } = preview(library({ top: TOP, low: [] }));
     await scan(['low', row(...LOW)], ['low', row('Piranesi / Susanna Clarke', 'Solaris / Stanisław Lem', 'Beowulf')]);
@@ -261,6 +285,28 @@ describe('several photos in one scan', () => {
     const { scan } = preview();
     const done = await scan(['top', row(...TOP)], [undefined, row('Ulysses / James Joyce', 'Piranesi / Susanna Clarke')], [undefined, row(...LOW.slice(0, 2), ...TOP.slice(0, 2))]);
     expect(done).toMatchObject({ lost: 2, captures: [{ placed: true }, { placed: false }, { placed: false }] });
+  });
+
+  it('of one book or a few in somebody’s hand say whether we have them, until it is known which shelf it is', async () => {
+    const { scans, readings, read, op } = preview();
+    const { id } = scans.start();
+    const take = async (...spines: Raw[]) => {
+      readings.push(spines);
+      await scans.add(id, new Blob(['photo']));
+      await read(id);
+      return scans.get(id).captures!.at(-1)!;
+    };
+    expect((await take(...row('Emma / Jane Austen', 'Piranesi / Susanna Clarke'))).loose).toMatchObject([
+      { verdict: 'have', title: 'Emma', copies: ['c-Emma'] },
+      { verdict: 'new', title: 'Piranesi', authors: ['Susanna Clarke'], box: [110, 150, 160, 900] },
+    ]);
+    op({ kind: 'add_book', book: { source: 'manual', title: 'Piranesi', authors: ['Susanna Clarke'] }, shelf: 'low' });
+    expect(scans.get(id).captures![0].loose).toMatchObject([{ verdict: 'have' }, { verdict: 'have', title: 'Piranesi' }]);
+    scans.place(id, scans.get(id).captures![0].id, 'low');
+    expect(scans.get(id).captures![0].loose).toBeUndefined();
+    expect((await take(...row('Mort / Terry Pratchett', { text: 'a blur', title: null, confidence: 0.2 }))).loose).toBeUndefined();
+    expect((await take(...row('A / B', 'C / D', 'E / F', 'G / H'))).loose).toBeUndefined();
+    expect((await take(...row({ kind: 'object', label: 'a vase', title: null }))).loose).toBeUndefined();
   });
 
   it('are read two at a time, while the others wait their turn', async () => {

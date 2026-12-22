@@ -199,7 +199,8 @@ class ScanService:
         taken_at: datetime | None = None,
     ) -> uuid.UUID:
         """Store one photo. Re-encoding also strips location data. A phone that never heard back
-        sends its photo again; that is still the same one.
+        sends its photo again; that is still the same one. When it comes again with a shelf that
+        nobody had named before, it is read again for that shelf.
 
         ``to_face`` maps the photo to the bookcase, at the size it is stored at (``open_photo``).
         """
@@ -208,16 +209,26 @@ class ScanService:
         quality = assess_quality(photo)
         key = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
         with self.sessions.begin() as db:
-            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            scan = _hold(db, scan_id)
             if scan is None:
                 raise ScanError("This scan doesn't exist")
-            known = select(Capture.id).where(
+            known = select(Capture).where(
                 Capture.scan_session_id == scan_id, Capture.image == key, Capture.kind == kind
             )
-            if (already := db.scalars(known).first()) is not None:
-                return already
+            if compartment_id is not None:
+                named = Capture.compartment_id
+                known = known.where(or_(named == compartment_id, named.is_(None))).order_by(
+                    named.nulls_last()
+                )
+            already = db.scalars(known).first()
+            if already and compartment_id in (None, already.compartment_id):
+                return already.id
             if scan.status != ScanStatus.OPEN:
                 raise ScanError("This scan is already finished; start a new one")
+            if already and compartment_id is not None:
+                db.refresh(already, with_for_update=True)  # it may be being read
+                self._queue_again(db, already, compartment_id)
+                return already.id
             if compartment_id is not None:
                 compartment = db.get(Compartment, compartment_id)
                 unit_id = compartment.unit_id if compartment else unit_id
@@ -244,17 +255,21 @@ class ScanService:
     ) -> None:
         """Read a photo once more: it failed, or the person says which shelf it shows."""
         with self.sessions.begin() as db:
-            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            scan = _hold(db, scan_id)
             capture = db.get(Capture, capture_id, with_for_update=True)
             if scan is None or capture is None or capture.scan_session_id != scan_id:
                 raise ScanError("That photo isn't part of this scan")
             if scan.status != ScanStatus.OPEN:
                 raise ScanError("This scan is already finished; start a new one")
-            if shelf is not None:
-                capture.compartment_id = shelf
-                capture.unit_id = db.get_one(Compartment, shelf).unit_id
-            capture.status, capture.homography = CaptureStatus.QUEUED, None
-            capture.error = None
+            self._queue_again(db, capture, shelf)
+
+    @staticmethod
+    def _queue_again(db: Session, capture: Capture, shelf: uuid.UUID | None) -> None:
+        if shelf is not None:
+            capture.compartment_id = shelf
+            capture.unit_id = db.get_one(Compartment, shelf).unit_id
+        capture.status, capture.homography = CaptureStatus.QUEUED, None
+        capture.error = None
 
     # ---------------------------------------------------------------- one photo
 
@@ -572,6 +587,12 @@ def _measured_since(db: Session, job: PhotoJob, unit_id: str | None) -> float:
     return now / unit.width if unit and unit.width and now else 1.0
 
 
+def _hold(db: Session, scan_id: uuid.UUID) -> ScanSession | None:
+    """The scan, which nobody finishes meanwhile. Its photos can still be written to, or this and
+    whoever is storing what was read on one of them may end up waiting for each other."""
+    return db.get(ScanSession, scan_id, with_for_update={"key_share": True})
+
+
 def _to_change(db: Session, scan_id: uuid.UUID) -> ScanSession:
     """The scan, once nobody else is changing the library it belongs to."""
     library_id = db.scalar(select(ScanSession.library_id).where(ScanSession.id == scan_id))
@@ -741,6 +762,22 @@ class _Settlement:
 
     # -- what was seen
 
+    def _only_a_few(self) -> set[uuid.UUID]:
+        """Photos of a book or two on a shelf that somebody chose, where much more stands. They
+        say that these books are there, not where exactly, and nothing about the others."""
+        stand = Counter(
+            self.db.scalars(
+                select(Placement.compartment_id).where(Placement.library_id == self.library_id)
+            )
+        )
+        shown = Counter(d.capture_id for d in self.detections.values())
+        return {
+            c.id
+            for c in self.captures.values()
+            if (c.alignment or {}).get("method") == "compartment_fit"
+            and shown[c.id] < stand[c.compartment_id] / 2
+        }
+
     def _seen(self) -> dict[str, list[Seen]]:
         """Items per compartment, overlaps merged. Each bookcase has its own coordinates."""
         by_unit: dict[str | None, list[Seen]] = {}
@@ -759,7 +796,9 @@ class _Settlement:
                     title=title,
                     confidence=decision.confidence,
                     orientation=d.orientation,
-                    box=Box.model_validate(d.box_face) if d.box_face else None,
+                    box=Box.model_validate(d.box_face)
+                    if d.box_face and d.capture_id not in self.few
+                    else None,
                     at_edge=_at_edge(d.box_image, capture),
                     compartment_id=str(d.compartment_id) if d.compartment_id else None,
                     index=d.reading_order or 0,
@@ -830,7 +869,8 @@ class _Settlement:
             if (c.alignment or {}).get("method") == "compartment_fit":
                 # Stretched to fill the shelf somebody chose, so its edges say nothing.
                 if chosen := self.shapes.get(str(c.compartment_id)):
-                    out.setdefault(str(c.unit_id), []).append(chosen.shape())
+                    shown = Polygon() if c.id in self.few else chosen.shape()
+                    out.setdefault(str(c.unit_id), []).append(shown)
                 continue
             corners = [(0, 0), (c.width, 0), (c.width, c.height), (0, c.height)]
             try:
@@ -878,6 +918,7 @@ class _Settlement:
     # -- applying it
 
     def run(self) -> dict[str, Any]:
+        self.few = self._only_a_few()
         self.footprints = self._footprints()
         shelves = self._seen()
         scope = self._scope(shelves)

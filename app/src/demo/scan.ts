@@ -10,8 +10,9 @@ import { bounds, corners, fromSquare, project, unlean } from '../lib/geometry';
 import { ordinal } from '../lib/text';
 import { find, peek, photoOf, setAside, undoOf } from './aside';
 import { asText, breather, cut, fromText, load, partOf, straighten } from './image';
+import { check } from './lens';
 import { namesIn, pictureData } from './packs';
-import { readPhoto, type SavePicture, type Seen } from './reading';
+import { readPhoto, type Read, type SavePicture, type Seen } from './reading';
 import { settle, takeBack, touched, type View } from './settle';
 import { Refusal, Shelf } from './shelf';
 
@@ -37,6 +38,8 @@ interface Shot extends Capture {
   /** The photo is exactly the front of the shelf. */
   exact?: boolean;
   seen?: Seen[];
+  /** What has been read while it is still being read. */
+  sofar?: Read[];
   /** Breaks off the reading. */
   stop?: AbortController;
 }
@@ -48,16 +51,23 @@ interface Session extends Omit<Scan, 'captures' | 'photos' | 'undoable'> {
 
 const DAY = 24 * 3600 * 1000;
 const UNDO = 5; // only the latest scans can be undone
+/** A photo with no more books than this, on no shelf we know, is of books in somebody's hand. */
+const IN_HAND = 3;
 const LOST = 'This photo got lost. Take it again';
 
 const newestFirst = (a: { started: string }, b: { started: string }) => b.started.localeCompare(a.started);
 const isUnfinished = ({ status }: Session) => status === 'open' || status === 'processing' || status === 'failed';
 const said = (error: unknown) => (error as Error).message.replace(/\.$/, '');
 
-const shown = ({ photo: _p, aside: _s, exact: _e, seen, stop: _t, ...capture }: Shot): Capture => ({ ...capture, spines: seen?.map((s) => outline(s, capture)) });
+const books = (read: Read[]) => read.filter((s) => !s.object).length;
+
+const shown = ({ photo: _p, aside: _s, exact: _e, seen, sofar, stop: _t, ...capture }: Shot): Capture => {
+  const read = seen ?? sofar;
+  return { ...capture, spines: read?.map((s) => outline(s, capture)), found: capture.found ?? (read && books(read)) };
+};
 
 /** Where something is in the photo, for the screen that shows what was read. */
-function outline({ box, lean, book, object, confidence, text }: Seen, { width, height }: { width: number; height: number }): Outline {
+function outline({ box, lean, book, object, confidence, text }: Read, { width, height }: { width: number; height: number }): Outline {
   const px = box.map((v, n) => (v / 1000) * (n % 2 ? height : width)) as Box;
   const [w, h] = lean ? unlean(px, lean) : [px[2] - px[0], px[3] - px[1]];
   const a = (lean * Math.PI) / 180;
@@ -71,7 +81,7 @@ const told = ({ undo: _, ...scan }: PastScan): Scan => scan;
 /** An unread photo takes a hundred times the room of what is read from it, so it isn't kept for longer than a day. */
 const forLater = ({ id, status, started, overview, error, shots }: Session): OpenScan => ({
   id, status, started, overview, error,
-  shots: shots.map((s) => ({ ...shown(s), spines: undefined, exact: s.exact, seen: s.seen, aside: (s.aside && Date.now() - Date.parse(started) < DAY) || undefined })),
+  shots: shots.map((s) => ({ ...shown({ ...s, sofar: undefined }), spines: undefined, exact: s.exact, seen: s.seen, aside: (s.aside && Date.now() - Date.parse(started) < DAY) || undefined })),
 });
 
 /** Other pages with the same scans: another phone, or another tab. */
@@ -101,11 +111,18 @@ export class Scans {
 
   get(id: Id): Scan {
     const session = this.mine.get(id);
-    if (session) return { ...card(session), entries: session.entries, captures: session.shots.map(shown) };
+    if (session) return { ...card(session), entries: session.entries, captures: session.shots.map((shot) => ({ ...shown(shot), loose: this.loose(shot) })) };
     const past = this.past.find((s) => s.id === id);
     if (!past) throw new Refusal("That scan doesn't exist");
     // Of a scan from an earlier visit the photos may not be here any more.
     return { ...told(past), captures: past.captures?.filter((c) => pictureData(c.image)), undoable: past.status === 'done' && Boolean(past.undo) };
+  }
+
+  /** The books on a photo of one or a few by themselves, and whether we have them. */
+  private loose({ status, placed, seen = [] }: Shot) {
+    if (status !== 'done' || placed || books(seen) > IN_HAND) return undefined;
+    const known = seen.flatMap(({ book, confidence, box: [x0, y0, x1, y1] }) => (book ? [check(book, this.shelf.library, { confidence, box: { x0, y0, x1, y1 } })] : []));
+    return known.length && known.length === books(seen) ? known : undefined;
   }
 
   has = (id: Id) => this.mine.has(id) || this.past.some((s) => s.id === id);
@@ -235,11 +252,11 @@ export class Scans {
     shot.status = 'reading';
     shot.stop = new AbortController();
     try {
-      const seen = await readPhoto(shot.photo!, this.instructions, this.save, shot.stop);
+      const seen = await readPhoto(shot.photo!, this.instructions, this.save, shot.stop, (sofar) => (shot.sofar = sofar));
       if (!shot.shelf) await this.recognise(shot, seen);
-      Object.assign(shot, { status: 'done', seen, found: seen.filter((s) => !s.object).length, photo: undefined, aside: undefined });
+      Object.assign(shot, { status: 'done', seen, found: books(seen), photo: undefined, aside: undefined, sofar: undefined });
     } catch (error) {
-      Object.assign(shot, { status: 'failed', error: said(error) });
+      Object.assign(shot, { status: 'failed', error: said(error), sofar: undefined });
     }
     this.next();
     this.keep();

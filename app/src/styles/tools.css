@@ -361,6 +361,28 @@ details.more[open] > summary::after {
 .shooting__buttons > :last-child {
   justify-self: end;
 }
+/* Without a live camera: the camera app, the phone's photos, and Done. */
+.shooting__ways {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 4px 14px 0;
+}
+.shooting__ways > .button {
+  padding-inline: 14px;
+}
+.shooting__ways > :first-child,
+.shooting__ways > .hint {
+  grid-column: 1 / -1;
+}
+.shooting__ways > .hint {
+  color: #b9c4cc;
+  text-align: center;
+}
+.button--dim {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
 .shots--report {
   margin-inline: calc(var(--side) * -1);
   padding: 4px var(--side) 10px;
@@ -372,6 +394,7 @@ details.more[open] > summary::after {
   text-align: center;
 }
 .shooting__how p {
+  text-wrap: balance;
   max-width: 34ch;
 }
 .goodphoto {
@@ -521,6 +544,9 @@ details.more[open] > summary::after {
 @media (orientation: landscape) and (max-height: 560px) {
   .shooting {
     grid-template: 1fr / 1fr 132px;
+  }
+  .shooting:has(.shooting__ways) {
+    grid-template-columns: 1fr 290px;
   }
   .shooting__tray {
     display: grid;
@@ -957,6 +983,16 @@ details.more[open] > summary::after {
 }
 li.is-marked .chip {
   background: var(--card);
+}
+.chip--main {
+  background: var(--action);
+  color: var(--on-action);
+}
+/* In a sheet or on a page, which scroll by themselves. */
+.verdicts--inhand {
+  margin: -10px 0 0;
+  padding: 0;
+  overflow: visible;
 }
 /* One book: the answer is the biggest thing on the screen. */
 .verdicts.is-one .verdict__head {

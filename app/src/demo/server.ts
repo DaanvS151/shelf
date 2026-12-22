@@ -260,6 +260,9 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       if (part === 'finish') return json(scans.finish(id));
       if (part === 'undo') return json((await scans.undo(id), {}));
       if (last === 'shelf') return json(scans.place(id, sub, body.shelf as Id));
+      // A photo that goes on after a reload may be of a scan that wasn't kept, or that the account knows.
+      if (!scans.has(id)) await answered();
+      scans.at(id);
       return json(await scans.add(id, file('photo')!, word('shelf')));
     case 'DELETE scans':
       scans.drop(id, sub);

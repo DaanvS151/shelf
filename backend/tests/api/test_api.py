@@ -1,15 +1,18 @@
 """The API as the app uses it, on a real database with the job queue running."""
 
+import errno
 import json
 import re
 import time
 import uuid
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 from sqlalchemy import text
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from shelf.ai.models import Pace, Role
 from shelf.api import app as app_module
@@ -161,6 +164,33 @@ def by_title(snapshot: dict) -> dict[str, dict]:
     return {works[c["work"]]["title"]: c for c in snapshot["copies"]}
 
 
+def test_a_photo_of_books_in_somebodys_hand_says_whether_we_have_them(phone):
+    phone.add_bookcase(START)
+    scan = phone.client.post("/api/scans").json()["id"]
+    books = row("A-1-1", "Emma / Jane Austen", "Piranesi / Susanna Clarke")
+    held = VirtualShelf([replace(b, look=f"the cover of {b.title}") for b in books])
+    hand = Box(x0=0, y0=380, x1=100, y1=700)
+    phone.router.shelf, phone.router.regions = held, [hand]
+    sent = {"photo": ("p.jpg", held.photo(hand), "image/jpeg")}
+    phone.client.post(f"/api/scans/{scan}/photos", files=sent)
+    for _ in range(200):
+        (photo,) = phone.client.get(f"/api/scans/{scan}").json()["captures"]
+        if photo["status"] == "done":
+            break
+        time.sleep(0.1)
+    emma, piranesi = photo["loose"]
+    ours = by_title(phone.snapshot())["Emma"]["id"]
+    assert (emma["verdict"], emma["copies"]) == ("have", [ours])
+    assert (piranesi["verdict"], piranesi["title"]) == ("new", "Piranesi")
+
+    # It gets its place at once, and the photo isn't needed any more.
+    added = phone.op("add_book", book=piranesi["book"], shelf=None)
+    assert added["ok"], added
+    (photo,) = phone.client.get(f"/api/scans/{scan}").json()["captures"]
+    assert [b["verdict"] for b in photo["loose"]] == ["have", "have"]
+    assert phone.client.delete(f"/api/scans/{scan}/photos/{photo['id']}").status_code == 200
+
+
 def test_from_an_empty_house_to_a_library_and_back(phone):
     assert phone.snapshot()["copies"] == []
     first = phone.add_bookcase(START)
@@ -204,6 +234,72 @@ def test_a_photo_that_is_sent_twice_is_there_once(phone):
     phone.client.post(f"{url}/finish")
     assert send()["id"] == first["id"]
     assert len(phone.client.get(url).json()["captures"]) == 1
+
+
+def test_the_same_photo_with_its_shelf_is_read_for_that_shelf(phone):
+    """Somebody chose a photo, it couldn't be placed, and they choose it again with its shelf."""
+    place = {"name": "Bedside table", "room": "Bedroom", "rows": [1, 1]}
+    added = phone.client.post("/api/units", data={"place": json.dumps(place)}).json()
+    unit = next(u for u in phone.snapshot()["units"] if u["id"] == added["unit"])
+    top, bottom = (c["id"] for c in unit["compartments"])
+    phone.router.shelf, phone.router.regions = START, [SHELVES["A-1-1"]]
+    url = f"/api/scans/{phone.client.post('/api/scans').json()['id']}"
+    photo = {"photo": ("p.jpg", START.photo(SHELVES["A-1-1"]), "image/jpeg")}
+
+    def send(shelf: str | None = None) -> dict:
+        data = {"shelf": shelf} if shelf else {}
+        return phone.client.post(f"{url}/photos", files=photo, data=data).json()
+
+    def read() -> list[dict]:
+        for _ in range(200):
+            captures = phone.client.get(url).json()["captures"]
+            if all(c["status"] == "done" for c in captures):
+                return captures
+            time.sleep(0.05)
+        raise AssertionError(captures)
+
+    first = send()
+    assert not read()[0]["placed"]
+    again = send(top)
+    assert again["id"] == first["id"] and again["shelf"] == top
+    assert read()[0]["placed"]
+    # It never heard back, and sends it once more. For another shelf it is another photo.
+    assert send(top)["id"] == send()["id"] == first["id"]
+    assert send(bottom)["id"] != first["id"]
+    assert sorted(c["shelf"] for c in read()) == sorted([top, bottom])
+
+
+def test_a_photo_that_comes_too_late_with_its_shelf_is_refused(phone):
+    """So the phone keeps it for a new scan, instead of thinking that the shelf was noted."""
+    phone.add_bookcase(START)
+    shelf = phone.snapshot()["units"][0]["compartments"][0]["id"]
+    phone.router.shelf, phone.router.regions = START, [SHELVES["A-1-1"]]
+    url = f"/api/scans/{phone.client.post('/api/scans').json()['id']}"
+    photo = {"photo": ("p.jpg", START.photo(SHELVES["A-1-1"]), "image/jpeg")}
+    assert phone.client.post(f"{url}/photos", files=photo).status_code == 200
+    phone.client.post(f"{url}/finish")
+    late = phone.client.post(f"{url}/photos", files=photo, data={"shelf": shelf})
+    assert late.status_code == 409 and "finished" in late.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("trouble", "status", "told"),
+    [
+        (OSError(errno.ENOSPC, "No space left on device"), 507, "The disk of the server is full"),
+        (PoolTimeout("too many at once"), 503, "The library can't be reached right now"),
+    ],
+)
+def test_trouble_at_home_is_not_blamed_on_the_photo(phone, monkeypatch, trouble, status, told):
+    def put(*_):
+        raise trouble
+
+    url = f"/api/scans/{phone.client.post('/api/scans').json()['id']}/photos"
+    photo = {"photo": ("p.jpg", START.photo(SHELVES["A-1-1"]), "image/jpeg")}
+    monkeypatch.setattr(phone.client.app.state.services.storage, "put", put)
+    answer = phone.client.post(url, files=photo)
+    assert (answer.status_code, answer.json()["detail"]) == (status, told)
+    monkeypatch.undo()
+    assert phone.client.post(url, files=photo).status_code == 200
 
 
 def test_a_photo_nobody_can_place_waits_for_the_person(phone):
@@ -253,7 +349,8 @@ def test_details_arrive_after_a_scan(phone):
     for _ in range(100):
         snapshot = phone.snapshot()
         dune = next(w for w in snapshot["works"] if w["title"] == "Dune")
-        if snapshot["series"] and all("about" in w for w in snapshot["works"]):
+        told = all("about" in w for w in snapshot["works"])
+        if snapshot["series"] and told and "cover" in dune:  # the picture comes last
             break
         time.sleep(0.1)
     assert dune["about"] == "What Dune is about, in one line."

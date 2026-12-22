@@ -2,9 +2,10 @@
 import { Camera as CameraIcon, Check, ChevronRight, ImagePlus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, picture, type Capture, type EntryType, type Scan, type ScanEntry } from '../api';
-import { Empty, Link, TopBar } from '../components/Bits';
+import { Empty, Link, Section, TopBar } from '../components/Bits';
+import { InHand } from '../components/InHand';
 import { ReadPhoto, tally } from '../components/ReadPhoto';
-import { Finder, GoodPhoto, PhotoButton, TorchButton, useCamera } from '../components/Camera';
+import { Finder, GoodPhoto, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { ShelfPicker, UnitDrawing } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { ShelfRow } from '../components/ShelfRow';
@@ -16,8 +17,11 @@ import { SHADES } from '../lib/coverage';
 import { tick, useLoad, useSize } from '../lib/hooks';
 import { bounds } from '../lib/geometry';
 import { go, goBack } from '../lib/router';
-import { allSent, moveTo, send, tidy, useShots } from '../lib/sending';
+import { isHeic } from '../lib/files';
+import { allSent, forget, leaveOut, moveTo, send, sendAgain, tidy, tooLate, useShots, type Shot } from '../lib/sending';
 import { capital, plural } from '../lib/text';
+
+const PREVIEW = import.meta.env.MODE === 'demo';
 
 export default function ScanSessionScreen({ library, id, shelf }: { library: Library; id: Id; shelf?: Id }) {
   const { data: scan, error, reload } = useLoad(() => api.scan(id), [id, library.data.revision]);
@@ -44,6 +48,9 @@ export default function ScanSessionScreen({ library, id, shelf }: { library: Lib
         <Empty title="This scan can't be opened">
           <p>{error}</p>
         </Empty>
+        <div className="page">
+          <Late scan={id} />
+        </div>
       </main>
     );
   }
@@ -57,6 +64,7 @@ export default function ScanSessionScreen({ library, id, shelf }: { library: Lib
 
 function Shooting({ library, id, scan, first, reload }: { library: Library; id: Id; scan: Scan; first?: Id; reload: () => void }) {
   const camera = useCamera();
+  const blind = camera.state === 'none';
   const [target, setTarget] = useState(first);
   const [choosing, setChoosing] = useState(false);
   const shots = useShots(id);
@@ -71,7 +79,10 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
     if (settled) reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled]);
-  useEffect(() => () => tidy(id), [id]);
+  useEffect(() => {
+    sendAgain(id);
+    return () => tidy(id);
+  }, [id]);
   const add = (photos: Blob[]) => {
     send(id, photos, target);
     setTarget(undefined); // the next photo is most likely of the next shelf
@@ -87,8 +98,17 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
   const finish = async () => {
     setFinishing(true);
     try {
+      sendAgain(id);
       await allSent(id);
+      const now = (await api.scan(id)).captures ?? [];
+      if (now.length && now.every((c) => c.loose)) {
+        // Nothing to compare: what is left is about these books themselves.
+        setFinishing(false);
+        setOpen(now[0].id);
+        return;
+      }
       await api.finishScan(id);
+      tooLate(id);
       reload();
     } catch (error) {
       toast((error as Error).message, { bad: true });
@@ -96,11 +116,19 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
     }
   };
 
-  const cards: { key: string; url: string; capture?: Capture; waiting?: boolean }[] = [
-    ...captures.map((c) => ({ key: c.id, url: shots.find((s) => s.id === c.id)?.url ?? picture(c.image, 66), capture: c })),
-    ...shots.filter((s) => !captures.some((c) => c.id === s.id)).map((s) => ({ key: s.key, url: s.url, waiting: s.waiting })),
+  const cards: { key: string; url: string; capture?: Capture; shot?: Shot }[] = [
+    ...captures.map((c) => ({ key: c.id, url: shots.find((s) => s.id === c.id && !isHeic(s.photo))?.url ?? picture(c.image, 66), capture: c })),
+    ...shots.filter((s) => !captures.some((c) => c.id === s.id)).map((s) => ({ key: s.key, url: s.url, shot: s })),
   ];
   const opened = captures.find((c) => c.id === open);
+  // One book in the hand: the answer comes up by itself, once.
+  const told = useRef(new Set<Id>());
+  const loose = captures.find((c) => c.loose && !told.current.has(c.id))?.id;
+  useEffect(() => {
+    if (!loose || open || choosing) return;
+    told.current.add(loose);
+    setOpen(loose);
+  }, [loose, open, choosing]);
   const covered = new Set(captures.flatMap((c) => (c.shelf ? [c.shelf] : [])));
   const latest = captures.findLast((c) => c.unit)?.unit ?? (target && library.shelves.get(target)?.unit.id);
   const unit = latest ? library.units.get(latest) : undefined;
@@ -118,11 +146,11 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
           </button>
           <TorchButton camera={camera} />
         </div>
-        {camera.state === 'none' && (
+        {blind && (
           <div className="finder__none shooting__how">
-            <GoodPhoto />
+            {!cards.length && <GoodPhoto />}
             <h2>{cards.length ? 'Next shelf' : aim ? 'Photograph this shelf' : 'Photograph a shelf'}</h2>
-            <p>Stand right in front of it, close enough to read the spines yourself.</p>
+            <p>Stand right in front of it, close enough to read the spines yourself. A single book in your hand works too.</p>
           </div>
         )}
         {unit && (
@@ -133,11 +161,11 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
       </Finder>
       <div className="shooting__tray">
         <ul className="shots" ref={strip}>
-          {cards.map(({ key, url, capture, waiting }) => {
-            const note = shotNote(capture, waiting);
+          {cards.map(({ key, url, capture, shot }) => {
+            const note = shotNote(capture, shot);
             return (
               <li key={key}>
-                <button type="button" className={note.bad ? 'is-bad' : ''} onClick={() => capture && setOpen(capture.id)} aria-label={`Photo: ${note.text}`}>
+                <button type="button" className={note.bad ? 'is-bad' : ''} onClick={() => (capture ? setOpen(capture.id) : sendAgain(id))} aria-label={`Photo: ${note.text}`}>
                   <img src={url} alt="" />
                   <span className={note.busy ? 'is-busy' : ''}>{note.text}</span>
                 </button>
@@ -146,20 +174,20 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
           })}
           {!cards.length && <li className="shots__none">Your photos appear here while they are being read.</li>}
         </ul>
-        <div className="shooting__buttons">
-          <PhotoButton multiple onPhotos={add} className="round" label="Choose photos">
-            <ImagePlus />
-          </PhotoButton>
-          {camera.state === 'none' ? (
-            <PhotoButton from="camera" onPhotos={add} className="shutter shutter--camera" label="Take a photo">
-              <CameraIcon />
+        <div className={blind ? 'shooting__ways' : 'shooting__buttons'}>
+          {blind && (
+            <PhotoButton from="camera" heicToo={!PREVIEW} onPhotos={add} className="button button--light">
+              <CameraIcon aria-hidden /> Take a photo
             </PhotoButton>
-          ) : (
-            <button type="button" className="shutter" aria-label="Take the photo" disabled={camera.state !== 'on'} onClick={() => void shoot()} />
           )}
+          <PhotoButton multiple heicToo={!PREVIEW} onPhotos={add} className={blind ? 'button button--dim' : 'round'} label={blind ? undefined : 'Choose photos'}>
+            <ImagePlus aria-hidden /> {blind && 'Choose photos'}
+          </PhotoButton>
+          {!blind && <button type="button" className="shutter" aria-label="Take the photo" disabled={camera.state !== 'on'} onClick={() => void shoot()} />}
           <button type="button" className="button button--light" disabled={!cards.length || finishing} onClick={() => void finish()}>
             {finishing ? 'One moment' : 'Done'}
           </button>
+          {blind && <NoCamera many />}
         </div>
       </div>
       {choosing && (
@@ -178,12 +206,13 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
   );
 }
 
-function shotNote(capture?: Capture, waiting?: boolean): { text: string; busy?: boolean; bad?: boolean } {
-  if (!capture) return waiting ? { text: 'No signal', bad: true } : { text: 'Sending', busy: true };
+function shotNote(capture?: Capture, shot?: Shot): { text: string; busy?: boolean; bad?: boolean } {
+  if (!capture) return shot?.stuck ? { text: 'Not sent', bad: true } : shot?.waiting ? { text: 'No signal', bad: true } : { text: 'Sending', busy: true };
   if (capture.status === 'failed') return { text: 'Failed', bad: true };
   if (capture.quality?.verdict === 'retake') return { text: 'Again?', bad: true };
   if (capture.waiting) return { text: 'Waiting', busy: true };
   if (capture.status !== 'done') return { text: 'Reading', busy: true };
+  if (capture.loose) return { text: plural(capture.loose.length, 'book') };
   if (!capture.placed) return { text: 'Where?', bad: true };
   return { text: plural(capture.found ?? 0, 'book') };
 }
@@ -201,9 +230,38 @@ function ShotSheet({ library, scan, capture, onClose, reload }: { library: Libra
   };
   const shelf = capture.shelf ? library.shelves.get(capture.shelf)?.shelf.name : undefined;
   const lost = capture.status === 'done' && !capture.placed;
+  const [settled, setSettled] = useState(false);
+  const leaveOutPhoto = () => run(api.dropPhoto(scan, capture.id).then(() => forget(scan, capture.id)));
   if (placing) {
     return (
       <ShelfPicker library={library} title="Which shelf is this?" onClose={onClose} onPick={(s) => void run(api.placePhoto(scan, capture.id, s))} />
+    );
+  }
+  if (capture.loose) {
+    const one = capture.loose.length === 1;
+    // What we have, or has its place by now, needs no scan any more.
+    const over = settled || capture.loose.every((v) => v.verdict === 'have' || v.verdict === 'inside');
+    return (
+      <Sheet title={one ? 'This book' : 'These books'} onClose={() => (over ? void leaveOutPhoto() : onClose())}>
+        <div className="stack">
+          <InHand library={library} books={capture.loose} onDone={() => setSettled(true)} />
+          {over && (
+            <button type="button" className="button" onClick={() => void leaveOutPhoto()}>
+              Next
+            </button>
+          )}
+          {!settled && (
+            <button type="button" className="button button--soft" onClick={() => setPlacing(true)}>
+              This is a photo of a shelf
+            </button>
+          )}
+          {!over && (
+            <button type="button" className="button button--soft" onClick={() => void leaveOutPhoto()}>
+              Leave this photo out
+            </button>
+          )}
+        </div>
+      </Sheet>
     );
   }
   return (
@@ -225,7 +283,7 @@ function ShotSheet({ library, scan, capture, onClose, reload }: { library: Libra
             Try again
           </button>
         )}
-        <button type="button" className="button button--soft" onClick={() => void run(api.dropPhoto(scan, capture.id))}>
+        <button type="button" className="button button--soft" onClick={() => void leaveOutPhoto()}>
           Leave this photo out
         </button>
       </div>
@@ -308,10 +366,13 @@ function Late({ scan, tone = '' }: { scan: Id; tone?: string }) {
   if (!late) return null;
   return (
     <>
-      <p>{plural(late, 'photo')} came after this scan was finished.</p>
+      <p>{plural(late, 'photo')} came too late for this scan.</p>
       <p className="buttons">
         <button type="button" className={`button ${tone}`} onClick={() => void again()}>
           Read {late === 1 ? 'it' : 'them'} in a new scan
+        </button>
+        <button type="button" className="button button--soft" onClick={() => leaveOut(scan)}>
+          Leave {late === 1 ? 'it' : 'them'} out
         </button>
       </p>
     </>
@@ -329,13 +390,17 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
   const c = scan.counts;
   const open = entries.flatMap((e) => (e.type === 'to_review' && e.placement && library.items.get(e.placement)?.question ? e.placement : []));
   const moved = c.moved_in ?? 0;
-  const unplaced = scan.captures?.filter((p) => p.status === 'done' && !p.placed).length ?? 0;
-  const rest = [
-    c.unchanged && `${plural(c.unchanged, 'book')} ${c.unchanged === 1 ? 'was' : 'were'} where you left ${c.unchanged === 1 ? 'it' : 'them'}`,
-    moved && `${moved} moved here from another shelf`,
-    c.found && `${c.found} came back`,
-    c.not_seen && `${c.not_seen} ${c.not_seen === 1 ? "wasn't" : "weren't"} there any more`,
-    c.needs_photo && `${c.needs_photo} couldn't be read`,
+  const hands = scan.captures?.flatMap((p) => p.loose ?? []) ?? [];
+  const lost = scan.lost - (scan.captures?.filter((p) => p.loose).length ?? 0);
+  const unplaced = scan.captures?.filter((p) => p.status === 'done' && !p.placed && !p.loose).length ?? 0;
+  // The most telling of these is the headline, the others follow it.
+  const [head = hands.length ? plural(hands.length, 'book') : 'All as it was', ...rest] = [
+    c.new && plural(c.new, 'new book'),
+    moved && `${plural(moved, 'book')} moved here from another shelf`,
+    c.found && `${plural(c.found, 'book')} came back`,
+    c.not_seen && `${plural(c.not_seen, 'book')} ${c.not_seen === 1 ? "isn't" : "aren't"} there any more`,
+    c.needs_photo && `${plural(c.needs_photo, 'book')} couldn't be read`,
+    c.unchanged && `${plural(c.unchanged, 'book')} ${c.unchanged === 1 ? 'is' : 'are'} where you left ${c.unchanged === 1 ? 'it' : 'them'}`,
   ].filter(Boolean);
   const undo = async () => {
     setUndoing(true);
@@ -356,9 +421,9 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
       <header className="wall wall--plain">
         <TopBar back="/scan" />
         <div className="page page--head">
-          <h1>{scan.status === 'undone' ? 'Undone' : c.new ? plural(c.new, 'new book') : rest.length ? 'Nothing new here' : 'Nothing changed'}</h1>
-          {scan.status === 'undone' ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{rest.join(', ')}.</p>}
-          {scan.lost > 0 && <p>{plural(scan.lost, 'photo')} couldn't be used{unplaced ? `: I don't know which shelf ${unplaced === 1 ? 'one of them shows' : 'they show'}` : ''}.</p>}
+          <h1>{scan.status === 'undone' ? 'Undone' : head}</h1>
+          {scan.status === 'undone' ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{capital(rest.join(', '))}.</p>}
+          {lost > 0 && <p>{plural(lost, 'photo')} couldn't be used{unplaced ? `: I don't know which shelf ${unplaced === 1 ? 'one of them shows' : 'they show'}` : ''}.</p>}
           {scan.overview && <p>This was a first look from a distance. Photograph each shelf from close by to read the rest.</p>}
           <Late scan={scan.id} tone="button--light" />
           {open.length > 0 && (
@@ -372,6 +437,11 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
       </header>
       <div className="page">
         {scan.status !== 'undone' && byShelf.map(([shelf, list]) => <ShelfReport key={shelf} library={library} shelf={shelf} entries={list} />)}
+        {scan.status === 'done' && hands.length > 0 && (
+          <Section title="Not on a shelf">
+            <InHand library={library} books={hands} />
+          </Section>
+        )}
         <Photos captures={scan.captures?.filter((c) => c.spines?.length) ?? []} />
         {scan.status === 'done' && scan.undoable !== false && (
           <button type="button" className="button button--soft" disabled={undoing} onClick={() => void undo()}>
@@ -387,6 +457,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
 function Failed({ library, scan, reload }: { library: Library; scan: Scan; reload: () => void }) {
   const [placing, setPlacing] = useState<Capture>();
   const lost = scan.captures?.filter((c) => c.status === 'done' && !c.placed && c.found) ?? [];
+  const [settled, setSettled] = useState(false);
   // A photo that was read and has no books in it will have none the next time.
   const again = scan.error && scan.captures?.some((c) => c.status !== 'done' || (c.placed && c.found));
   const run = async (work: Promise<unknown>) => {
@@ -401,7 +472,22 @@ function Failed({ library, scan, reload }: { library: Library; scan: Scan; reloa
   return (
     <main>
       <TopBar back="/scan" />
-      {lost.length ? (
+      {lost.length > 0 && lost.every((c) => c.loose) ? (
+        <div className="page lostphotos">
+          <h1>{lost.flatMap((c) => c.loose!).length > 1 ? 'These books' : 'This book'}</h1>
+          <InHand library={library} books={lost.flatMap((c) => c.loose!)} onDone={() => setSettled(true)} />
+          <p className="buttons">
+            <button type="button" className={`button${settled ? '' : ' button--soft'}`} onClick={() => void Promise.all(lost.map((c) => api.dropPhoto(scan.id, c.id))).finally(() => go('/scan', { replace: true }))}>
+              {settled ? 'Done' : 'Leave it'}
+            </button>
+            {!settled && lost.length === 1 && (
+              <button type="button" className="button button--soft" onClick={() => setPlacing(lost[0])}>
+                This is a photo of a shelf
+              </button>
+            )}
+          </p>
+        </div>
+      ) : lost.length ? (
         <div className="page lostphotos">
           <h1>{lost.length > 1 ? 'Which shelves are these?' : 'Which shelf is this?'}</h1>
           <p>I don't recognise the books in {lost.length > 1 ? 'these photos' : 'this photo'}, so nothing has been changed yet.</p>

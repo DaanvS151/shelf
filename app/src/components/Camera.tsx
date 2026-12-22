@@ -1,6 +1,7 @@
 /** The phone's camera inside the app: live view, sharp stills, the torch, and another way in without one. */
 import { Flashlight, FlashlightOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { photosIn } from '../lib/files';
 
 export interface Camera {
   video: RefObject<HTMLVideoElement | null>;
@@ -16,6 +17,9 @@ const WANTED: MediaStreamConstraints = {
   audio: false,
   video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } },
 };
+
+/** Some browsers never answer when they are asked for the camera. After this many seconds there is another way in. */
+const PATIENCE = 6;
 
 /** `on` false leaves the camera alone, so nobody is asked for permission before they want it. */
 export function useCamera(on = true): Camera {
@@ -55,9 +59,11 @@ export function useCamera(on = true): Camera {
     // The camera belongs to whoever is on screen; give it back when the app isn't.
     const onVisibility = () => (document.hidden ? close() : void open());
     void open();
+    const waited = setTimeout(() => setState((now) => (now === 'starting' ? 'none' : now)), PATIENCE * 1000);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       gone = true;
+      clearTimeout(waited);
       document.removeEventListener('visibilitychange', onVisibility);
       close();
     };
@@ -112,13 +118,20 @@ export function TorchButton({ camera }: { camera: Camera }) {
   );
 }
 
-/** Opens the phone's own camera app or its photos; works everywhere. */
+/** Asking for the camera app has given a photo on this visit. In an app around the page it may do nothing. */
+let cameraWorks = false;
+
+/**
+ * Opens the phone's own camera app or its photos; works everywhere. When the camera app was asked for
+ * and no photo came, for whatever reason, the next press opens the photos.
+ */
 export function PhotoButton({
   onPhotos,
   from = 'photos',
   multiple = false,
   className = 'button',
   label,
+  heicToo = false,
   children,
 }: {
   onPhotos: (photos: File[]) => void;
@@ -126,26 +139,45 @@ export function PhotoButton({
   multiple?: boolean;
   className?: string;
   label?: string;
+  /** Whoever gets the photo opens HEIC, also when this browser can't. */
+  heicToo?: boolean;
   children: ReactNode;
 }) {
+  const inVain = useRef(false);
   return (
     <label className={className} aria-label={label}>
       <input
         type="file"
         accept="image/*"
-        capture={from === 'camera' ? 'environment' : undefined}
         multiple={multiple}
         className="unseen"
-        onChange={(e) => {
-          const photos = [...(e.target.files ?? [])];
-          e.target.value = '';
-          if (photos.length) onPhotos(photos);
+        onClick={({ currentTarget: input }) => {
+          if (from === 'photos') return;
+          if (inVain.current) input.removeAttribute('capture');
+          else input.setAttribute('capture', 'environment');
+          inVain.current = true;
+        }}
+        onChange={async ({ currentTarget: input }) => {
+          const files = [...(input.files ?? [])];
+          input.value = '';
+          const photos = await photosIn(files, heicToo);
+          if (!photos.length) return;
+          if (input.hasAttribute('capture')) cameraWorks = true;
+          inVain.current = !cameraWorks;
+          onPhotos(photos);
         }}
       />
       {children}
     </label>
   );
 }
+
+/** For whoever presses the button and sees no camera. */
+export const NoCamera = ({ many = false }: { many?: boolean }) => (
+  <p className="hint">
+    Camera doesn't open? Take the {many ? 'photos' : 'photo'} with your camera app, then choose {many ? 'them' : 'it'} here.
+  </p>
+);
 
 /** One shelf from side to side, as it should be in the photo. */
 export function GoodPhoto() {

@@ -8,6 +8,8 @@ import { api, HttpError, Offline } from '../api';
 import { toast } from '../components/Toasts';
 import { local } from '../data/local';
 import type { Id } from '../data/types';
+import { opens } from './files';
+import { shrink } from './photo';
 
 export interface Shot {
   key: string;
@@ -19,7 +21,15 @@ export interface Shot {
   waiting?: boolean;
   /** The scan was finished before it got there, on another phone say. It is kept for a new scan. */
   late?: boolean;
+  /** The server had trouble with it a few times. It is tried again when somebody asks, or next time. */
+  stuck?: boolean;
 }
+
+/** From this size on it is one of 50 or 100 megapixels. The server keeps no more than `LONGEST` of it. */
+const HEAVY = 12_000_000;
+const LONGEST = 4096;
+/** Answers that are about the photo itself; anything else is no fault of the photo, and it is kept. */
+const REFUSED = [409, 413, 422];
 
 const NONE: Shot[] = [];
 const shots = new Map<Id, Shot[]>();
@@ -58,6 +68,13 @@ export async function resume() {
   }
 }
 
+/** Once more, for the photos that wouldn't go. */
+export function sendAgain(scan: Id) {
+  if (!of(scan).some((s) => s.stuck || s.late)) return;
+  set(scan, of(scan).map((s) => ({ ...s, stuck: false, late: false })));
+  carryOn(scan);
+}
+
 /** Nothing of these photos stays on the phone, or is still sent. */
 export function forgetPhotos() {
   for (const scan of shots.keys()) drop(scan, () => true);
@@ -71,33 +88,58 @@ function carryOn(scan: Id) {
 export const allSent = async (scan: Id) => underway.get(scan);
 
 async function drain(scan: Id) {
-  for (let shot; (shot = of(scan).find((s) => !s.id && !s.late)); ) {
-    const { key, photo, shelf } = shot;
+  let failed = 0; // times in a row
+  for (let shot; (shot = of(scan).find((s) => !s.id && !s.late && !s.stuck)); ) {
+    const { key, shelf } = shot;
     try {
+      const photo = shot.photo.size < HEAVY ? shot.photo : await smaller(scan, shot);
       const capture = await api.addPhoto(scan, photo, shelf);
+      failed = 0;
       letGo(key);
       patch(scan, key, { id: capture.id, waiting: false });
       if (!listeners.size) tidy(scan);
       if (capture.quality?.verdict === 'retake') toast(`${capture.quality.reasons[0]}. Take that one again.`, { bad: true });
     } catch (error) {
-      if (error instanceof Offline) {
-        patch(scan, key, { waiting: true });
-        await new Promise((next) => setTimeout(next, 4000));
-        continue;
-      }
-      const now = error instanceof HttpError && error.status === 409 ? await api.scan(scan).catch(() => undefined) : undefined;
-      if (now && now.status !== 'open') {
-        patch(scan, key, { late: true });
-        const late = of(scan).find((s) => s.key === key);
-        if (late) keep(scan, late);
-        continue;
-      }
+      let trouble = error as Error;
+      // Refused: because of the photo, or because the scan is over? Asking that can go wrong as well.
+      const now = trouble instanceof HttpError && trouble.status === 409 ? await api.scan(scan).catch((e: Error) => void (trouble = e)) : undefined;
+      const status = trouble instanceof HttpError ? trouble.status : 0;
       // Signed out: it may only be sent again by somebody who is let in.
-      if (error instanceof HttpError && error.status === 401) return;
-      drop(scan, (s) => s.key === key);
-      toast((error as Error).message, { bad: true });
+      if (status === 401) return;
+      if (status === 404 || (now && now.status !== 'open')) tooLate(scan, key);
+      else if (trouble instanceof Offline) {
+        patch(scan, key, { waiting: true });
+        await pause(4);
+      } else if (REFUSED.includes(status) || (status === 400 && !(await opens(shot.photo)))) {
+        drop(scan, (s) => s.key === key);
+        toast(trouble.message, { bad: true });
+      } else if (++failed < 3) await pause(failed * 3);
+      else {
+        patch(scan, key, { stuck: true, waiting: false });
+        if (failed === 3) toast(`${trouble.message.replace(/\.$/, '')}. The photo is kept, and you can send it again.`, { bad: true });
+      }
     }
   }
+}
+
+const pause = (seconds: number) => new Promise((next) => setTimeout(next, seconds * 1000));
+
+/** A very large photo is made smaller, once, before it is sent. */
+async function smaller(scan: Id, shot: Shot): Promise<Blob> {
+  const photo = await shrink(shot.photo, LONGEST, 0.92);
+  if (photo === shot.photo || !of(scan).some((s) => s.key === shot.key)) return photo;
+  const small = { ...shot, photo, url: URL.createObjectURL(photo) };
+  URL.revokeObjectURL(shot.url);
+  patch(scan, shot.key, small);
+  keep(scan, small);
+  return photo;
+}
+
+/** The scan went on without what hadn't arrived: this photo, or all of them. They are kept for a new one. */
+export function tooLate(scan: Id, key?: string) {
+  const isLate = (s: Shot) => !s.id && (!key || s.key === key);
+  set(scan, of(scan).map((s) => (isLate(s) ? { ...s, late: true, stuck: false, waiting: false } : s)));
+  of(scan).filter(isLate).forEach((s) => keep(scan, s));
 }
 
 function drop(scan: Id, which: (shot: Shot) => boolean) {
@@ -107,6 +149,12 @@ function drop(scan: Id, which: (shot: Shot) => boolean) {
 
 /** What has arrived needn't be kept here once nobody looks at it. */
 export const tidy = (scan: Id) => drop(scan, (s) => Boolean(s.id));
+
+/** Somebody left this photo out of the scan. */
+export const forget = (scan: Id, capture: Id) => drop(scan, (s) => s.id === capture);
+
+/** The photos that came too late aren't needed any more. */
+export const leaveOut = (scan: Id) => drop(scan, (s) => Boolean(s.late));
 
 /** The photos that came too late for one scan go to another. */
 export function moveTo(scan: Id, next: Id) {

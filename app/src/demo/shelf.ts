@@ -1,4 +1,7 @@
-/** The library of the preview, and every change the server would make to it. Data is never edited in place. */
+/**
+ * The library of the preview, and every change the server would make to it. Data is never edited in place.
+ * What is kept comes from `data`: the items of `library` are as they are shown, narrowed to their artwork.
+ */
 import { apply, now } from '../data/changes';
 import { Library } from '../data/library';
 import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Work } from '../data/types';
@@ -150,14 +153,14 @@ export class Shelf {
       }
       case 'remove': {
         const copy = this.copy(op.copy);
-        this.before.set(op.copy, { copy, item: this.library.placeOf(copy), series: this.data.series });
+        this.before.set(op.copy, { copy, item: this.data.items.find((i) => i.copy === op.copy), series: this.data.series });
         this.set(apply(this.data, op));
         this.tidy();
         return { ok: true };
       }
       case 'move': {
         const copy = this.copy(op.copy);
-        this.before.set(op.copy, { copy, item: this.library.placeOf(copy), series: this.data.series });
+        this.before.set(op.copy, { copy, item: this.data.items.find((i) => i.copy === op.copy), series: this.data.series });
         this.set(apply(this.data, op));
         return { ok: true };
       }
@@ -339,8 +342,8 @@ export class Shelf {
 
   /** It has been settled what this is. When that isn't the book that was thought to stand here, that one is missing. */
   private settle(id: Id, change: Partial<Item>) {
-    const before = this.library.items.get(id)?.copy;
-    if (before && 'copy' in change && change.copy !== before) this.set({ copies: this.data.copies.map((c) => (c.id === before ? missed(c, this.library.items.get(id)) : c)) });
+    const before = this.data.items.find((i) => i.id === id);
+    if (before?.copy && 'copy' in change && change.copy !== before.copy) this.set({ copies: this.data.copies.map((c) => (c.id === before.copy ? missed(c, before) : c)) });
     this.set({ items: this.data.items.map((i) => (i.id === id ? { ...i, question: undefined, ...change } : i)) });
   }
 

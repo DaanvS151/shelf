@@ -88,6 +88,20 @@ def test_non_rgb_modes_become_three_channel_bgr():
         assert img.shape == (30, 40, 3), mode
 
 
+def test_heic_photos_open_upright():
+    """What many phones make unless somebody changed the settings of the camera."""
+    exif = Image.Exif()
+    exif[EXIF_ORIENTATION] = 6
+    buf = io.BytesIO()
+    Image.fromarray(marked_rgb(400, 200)).save(buf, format="HEIF", exif=exif.tobytes())
+    img = load_image(buf.getvalue(), max_side=300)
+    assert img.shape == (300, 150, 3)
+    assert img[10, -10, 2] > 200 and img[10, 10, 2] < 160  # the red block, now at the right
+    for broken in (buf.getvalue()[:400], buf.getvalue()[:-200], buf.getvalue()[:40]):
+        with pytest.raises(ValueError):
+            load_image(broken)
+
+
 def test_oversized_image_is_rejected(monkeypatch):
     monkeypatch.setattr(imio, "MAX_IMAGE_PIXELS", 100 * 100)
     with pytest.raises(ValueError, match="over the limit"):

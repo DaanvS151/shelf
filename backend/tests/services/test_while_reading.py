@@ -1,9 +1,10 @@
 """What people do while their photo is still being read. That can take minutes."""
 
+import threading
 import uuid
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from shelf.db.models import Capture, CaptureKind, CaptureStatus, CopyStatus, Placement
 from shelf.domain.types import Box
@@ -133,3 +134,39 @@ async def test_a_book_removed_before_the_scan_is_finished(rig):
     counts = rig.scans.settle(scan)["counts"]
     assert counts["needs_photo"] == 1 and "new" not in counts
     assert rig.status_of("Dune") == [CopyStatus.REMOVED]
+
+
+@pytest.mark.parametrize("sent_again", [True, False])
+def test_a_shelf_named_while_the_photo_is_being_stored(rig, sent_again):
+    """Both write to the same photo of the same scan. One waits for the other, not each for each."""
+    scan = rig.scans.start(rig.house.library, rig.house.user)
+    photo, shelf = START.photo(LEFT), rig.house.shelves["A-1-1"]
+    capture = rig.scans.add_photo(scan, photo)
+    trouble = []
+
+    def name():
+        try:
+            if sent_again:
+                rig.scans.add_photo(scan, photo, compartment_id=shelf)
+            else:
+                rig.scans.read_again(scan, capture, shelf)
+        except Exception as exc:
+            trouble.append(exc)
+
+    waits = text("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'")
+    with rig.sessions.begin() as db:
+        reading = db.get_one(Capture, capture, with_for_update=True)
+        reading.status = CaptureStatus.READING
+        db.flush()
+        person = threading.Thread(target=name)
+        person.start()
+        with rig.sessions() as other:
+            while person.is_alive() and not other.scalar(waits):
+                other.rollback()
+        reading.homography = STRAIGHT
+        db.flush()
+    person.join()
+    assert trouble == []
+    with rig.sessions() as db:
+        after = db.get_one(Capture, capture)
+        assert (after.status, after.compartment_id) == (CaptureStatus.QUEUED, shelf)

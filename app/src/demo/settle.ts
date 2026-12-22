@@ -87,11 +87,17 @@ class Settlement {
     const placed: Item[] = [];
     for (const [id, stand] of this.stands) {
       const here: Item[] = [];
+      const loose = new Set<Item>();
       for (const sight of stand.sights) {
-        here.push(this.place(id, stand, sight));
+        const item = this.place(id, stand, sight);
+        here.push(item);
+        if (sight.guess) loose.add(item);
         await this.breathe();
       }
-      placed.push(...arranged([...here, ...this.staying(id, stand, new Set(here.map((i) => i.id)))]));
+      const staying = this.staying(id, stand, new Set(here.map((i) => i.id)));
+      // Two things can't stand in one spot. The one whose spot is a guess has no exact place then.
+      const free = here.map((i) => (loose.has(i) && staying.some((s) => s.box && share(s.box, i.box!) > 0.2) ? { ...i, box: undefined, flat: undefined, lean: undefined } : i));
+      placed.push(...arranged([...free, ...staying]));
     }
     const { data } = this.shelf;
     const now = new Set(placed.map((i) => i.id));
@@ -159,12 +165,14 @@ class Settlement {
     this.views = views.filter((v) => v.seen.length);
   }
 
-  private marksOn = (shelf: Id) => this.before.itemsOn(shelf).flatMap((i) => (i.box ? [{ box: i.box, who: this.workOf(i) }] : []));
+  /** What stood on a shelf, as it was measured. The library shows it narrowed to its artwork, which is not to be kept. */
+  private stoodOn = (shelf: Id) => this.before.data.items.filter((i) => i.shelf === shelf);
+  private marksOn = (shelf: Id) => this.stoodOn(shelf).flatMap((i) => (i.box ? [{ box: i.box, who: this.workOf(i) }] : []));
 
   /** Lays the photos of a shelf on it, the one with the most books we know first. */
   private async look(id: Id, who: Map<Seen, Id>): Promise<Stand> {
     const front = this.shelf.floorOf(id);
-    const old = this.before.itemsOn(id);
+    const old = this.stoodOn(id);
     const marks = this.marksOn(id);
     const stand: Stand = { old, sights: [], parts: [] };
     const rest = this.views.filter((v) => v.shelf === id);
@@ -318,6 +326,8 @@ class Settlement {
 
   /** What stood here and wasn't seen: it stays, unless a photo shows that it has gone. */
   private staying(shelf: Id, { old, sights, parts }: Stand, here: Set<Id>): Item[] {
+    // One or two books by themselves say nothing about what else stands here, wherever they are taken to be.
+    const telling = sights.length >= old.length / 2 ? sights : sights.filter((s) => !s.guess);
     const elsewhere = new Set([...this.stands.values()].flatMap((s) => s.sights.flatMap((x) => x.copy?.id ?? [])));
     const photoOf = (item?: Item) => sights.find((s) => item?.copy && (s.copy ?? s.maybe)?.id === item.copy)?.photo;
     return old.filter((item, n) => {
@@ -327,7 +337,7 @@ class Settlement {
       const shown = parts.filter((p) => covers(p.of, item));
       const gone = shown.length ? gap || shown.some((p) => p.things >= 0.7 * old.filter((i) => covers(p.of, i)).length) : gap && !item.box;
       const copy = item.copy && this.before.copies.get(item.copy);
-      if (!copy) return !gone && !sights.some((s) => item.box && share(s.box, item.box) >= 0.5);
+      if (!copy) return !gone && !telling.some((s) => item.box && share(s.box, item.box) >= 0.5);
       if (!gone || isAway(copy)) return true;
       const misread = item.far && copy.sure !== undefined && copy.sure < 1;
       if (misread && this.overview) return true; // two wide photos may well disagree

@@ -4,15 +4,16 @@
  * sees. Barcodes are recognised by themselves. With a book to find, a photo of a shelf shows which
  * one it is, or which way to go.
  */
-import { BookOpenText, Camera as CameraIcon, Check, ChevronRight, Heart, Images, MoveRight, Plus, X } from 'lucide-react';
+import { BookOpenText, Camera as CameraIcon, ChevronRight, Heart, Images, MoveRight, Plus, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, Offline, type Verdict } from '../api';
 import { Link, statusLine } from '../components/Bits';
-import { Finder, GoodPhoto, PhotoButton, TorchButton, useCamera } from '../components/Camera';
+import { Finder, GoodPhoto, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { Cover } from '../components/Cover';
 import { ShelfPicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
+import { Badge, copyIn, VerdictCard } from '../components/VerdictCard';
 import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
@@ -207,6 +208,7 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
             <GoodPhoto />
             <h2>{sought ? 'Is it on this shelf?' : 'Do I have this?'}</h2>
             <p>{sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
+            <NoCamera />
           </div>
         )}
       </Finder>
@@ -361,14 +363,6 @@ function Pointer({ books, hunt: { target, near }, width, height }: { books: Verd
   );
 }
 
-function Badge({ tone }: { tone: Told['tone'] }) {
-  return (
-    <span className={`badge is-${tone}`} aria-hidden>
-      {tone === 'have' ? <Check /> : tone === 'wish' ? <Heart /> : tone === 'gap' ? <Plus /> : null}
-    </span>
-  );
-}
-
 // --------------------------------------------------------------------------- the answer
 
 function Verdicts({ books, code, library, marked, onMark, onAsk }: { books: Verdict[]; code?: string; library: Library; marked?: number; onMark: (n: number) => void; onAsk: (text: string) => void }) {
@@ -407,7 +401,7 @@ function Verdicts({ books, code, library, marked, onMark, onAsk }: { books: Verd
       <ul className={`verdicts${books.length === 1 ? ' is-one' : ''}`} ref={list}>
         {told.map(({ verdict, told: t, n }) => (
           <li key={n} data-n={n} className={marked === n ? 'is-marked' : ''} onPointerDown={() => verdict.box && onMark(n)}>
-            <VerdictCard n={n} verdict={verdict} told={t} library={library} big={books.length === 1} onAsk={onAsk} />
+            <Seen n={n} verdict={verdict} told={t} library={library} big={books.length === 1} onAsk={onAsk} />
           </li>
         ))}
       </ul>
@@ -438,18 +432,15 @@ function Sought({ library, book, asked, hunt: found, reading }: { library: Libra
   );
 }
 
-function VerdictCard({ n, verdict: v, told, library, big, onAsk }: { n: number; verdict: Verdict; told: Told; library: Library; big: boolean; onAsk: (text: string) => void }) {
+function Seen({ n, verdict: v, told, library, big, onAsk }: { n: number; verdict: Verdict; told: Told; library: Library; big: boolean; onAsk: (text: string) => void }) {
   const [placing, setPlacing] = useState(false);
   const [kept, setKept] = useState(() => last?.kept.get(n));
   const keep = (how: 'wish' | 'added') => {
     setKept(how);
     last?.kept.set(n, how);
   };
-  const book = v.work ? library.book(v.work) : undefined;
-  const ours = v.copies?.flatMap((id) => library.copies.get(id) ?? []) ?? [];
-  const copy = ours.find((c) => c.status === 'on_shelf' && library.placeOf(c)) ?? ours.find(statusLine) ?? ours[0]; // the one that `told` is about
+  const copy = copyIn(v, library);
   const item = copy && library.placeOf(copy);
-  const away = copy && statusLine(copy);
   const wish = () => {
     void change({ kind: 'wish', title: v.title, authors: v.authors, series: v.series?.id, book: v.book });
     keep('wish');
@@ -462,54 +453,43 @@ function VerdictCard({ n, verdict: v, told, library, big, onAsk }: { n: number; 
     toast(`${v.title} is in your library`);
   };
   return (
-    <article className={`verdict is-${told.tone}`}>
-      <Cover title={v.title} author={v.authors[0]} image={book?.work.cover} url={v.coverUrl} colour={item?.colour} width={big ? 88 : 46} />
-      <div className="verdict__text">
-        <p className="verdict__head">
-          <Badge tone={told.tone} /> {kept === 'wish' ? 'On your wish list' : kept === 'added' ? 'Now in your library' : told.head}
-        </p>
-        <h3>{v.title}</h3>
-        <p>{[v.authors.slice(0, 2).join(' & '), v.year].filter(Boolean).join(' · ')}</p>
-        {told.line && <p className={away ? 'is-missing' : 'verdict__line'}>{told.line}</p>}
-        <p className="verdict__buttons">
-          {(v.verdict === 'have' || v.verdict === 'inside') && v.work ? (
-            <Link className="chip" to={`/book/${v.work}${copy ? `?copy=${copy.id}` : ''}`}>
-              <BookOpenText aria-hidden /> {item ? 'Show me where' : 'Open'}
-            </Link>
-          ) : told.item ? (
-            <Link className="chip" to={`/item/${told.item}`}>
-              <BookOpenText aria-hidden /> Look at it
-            </Link>
-          ) : (
-            kept !== 'added' && (
-              <>
-                {!kept && v.verdict !== 'wished' && (
-                  <button type="button" className="chip" onClick={wish}>
-                    <Heart aria-hidden /> Wish list
-                  </button>
-                )}
-                <button type="button" className="chip" onClick={() => setPlacing(true)}>
-                  <Plus aria-hidden /> I bought it
-                </button>
-              </>
-            )
-          )}
-          {big && (
-            <button type="button" className="chip" onClick={() => onAsk(`Tell me about ${v.title}${v.authors[0] ? ` by ${v.authors[0]}` : ''}.`)}>
-              Tell me about it
+    <VerdictCard verdict={v} told={kept ? { ...told, head: kept === 'wish' ? 'On your wish list' : 'Now in your library' } : told} library={library} big={big}>
+      {(v.verdict === 'have' || v.verdict === 'inside') && v.work ? (
+        <Link className="chip" to={`/book/${v.work}${copy ? `?copy=${copy.id}` : ''}`}>
+          <BookOpenText aria-hidden /> {item ? 'Show me where' : 'Open'}
+        </Link>
+      ) : told.item ? (
+        <Link className="chip" to={`/item/${told.item}`}>
+          <BookOpenText aria-hidden /> Look at it
+        </Link>
+      ) : (
+        kept !== 'added' && (
+          <>
+            {!kept && v.verdict !== 'wished' && (
+              <button type="button" className="chip" onClick={wish}>
+                <Heart aria-hidden /> Wish list
+              </button>
+            )}
+            <button type="button" className="chip" onClick={() => setPlacing(true)}>
+              <Plus aria-hidden /> I bought it
             </button>
-          )}
-          {!big && v.series?.id && v.verdict === 'missing' && (
-            <Link className="chip" to={`/series/${v.series.id}`}>
-              The series <ChevronRight aria-hidden />
-            </Link>
-          )}
-        </p>
-      </div>
+          </>
+        )
+      )}
+      {big && (
+        <button type="button" className="chip" onClick={() => onAsk(`Tell me about ${v.title}${v.authors[0] ? ` by ${v.authors[0]}` : ''}.`)}>
+          Tell me about it
+        </button>
+      )}
+      {!big && v.series?.id && v.verdict === 'missing' && (
+        <Link className="chip" to={`/series/${v.series.id}`}>
+          The series <ChevronRight aria-hidden />
+        </Link>
+      )}
       {placing && (
         <ShelfPicker library={library} title="Where will it stand?" onClose={() => setPlacing(false)} onPick={add} later={() => add()} />
       )}
-    </article>
+    </VerdictCard>
   );
 }
 

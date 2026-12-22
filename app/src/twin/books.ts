@@ -31,6 +31,9 @@ export interface Atlas {
   at: Record<Id, [x: number, y: number, w: number, h: number]>;
 }
 
+/** Where a picture is on its sheet: its corner and its size, as parts of the whole. */
+export type Place = [x: number, y: number, wide: number, high: number];
+
 /**
  * One book, one unit in every direction: the spine is at z = 0 and slightly round, the pages
  * run back to z = -1. `face`: 0 spine, 1 front cover, 2 back cover, 3 head, 4 tail, 5 fore edge.
@@ -155,7 +158,10 @@ void main() {
   vec3 paper = vec3(0.70, 0.62, 0.48) * (0.82 + 0.3 * fract(vMark.y * 7.0));
   vec3 base;
   bool pictured = vCloth.w > 1.5 && vCloth.w < 2.5 ? vFace > 0.5 && vFace < 1.5 : vFace < 0.5;
-  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : mix(texture2D(sheet, vPicture).rgb, texture2D(close, vClose).rgb, vSkin.x) * vMark.z;
+  // from afar the large sheet is fine enough, and calmer: the one for close by has no smaller versions of itself
+  vec2 dots = vPicture * vec2(textureSize(sheet, 0));
+  float sharper = vSkin.x * (1.0 - smoothstep(0.9, 1.3, min(length(dFdx(dots)), length(dFdy(dots)))));
+  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : mix(texture2D(sheet, vPicture).rgb, texture2D(close, vClose).rgb, sharper) * vMark.z;
   else if (vFace < 2.5) base = cover;
   else {
     // pages between two boards
@@ -328,7 +334,7 @@ export class Books {
   }
 
   /** From now on this book is shown from there; without a place it goes back to the large sheet at once. */
-  closer(id: Id, place: [number, number, number, number] | undefined) {
+  closer(id: Id, place: Place | undefined) {
     const n = this.slot.get(id);
     if (n === undefined) return;
     if (place) {

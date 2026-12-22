@@ -283,7 +283,7 @@ class LibraryView:
             inside = [self.works[w]["title"] for w in copy["contents"] if w != work["id"]]
             parts.append(f"contains {', '.join(inside)}")
         if item is not None:
-            parts += [_looks(item), item["where"].get("spot") or ""]
+            parts += [_looks(item, copy.get("art") or {}), item["where"].get("spot") or ""]
         if copy["status"] != "on_shelf":
             status = _STATUS.get(copy["status"], copy["status"])
             if copy.get("loan"):
@@ -360,14 +360,17 @@ def where_text(item: dict[str, Any]) -> str:
     return f"{place}: {where['spot']}" if where.get("spot") else place
 
 
-def _looks(item: dict[str, Any]) -> str:
-    """ "31 mm thick, dark red": how to recognise it, and roughly how long it is."""
+def _looks(item: dict[str, Any], art: dict[str, Any]) -> str:
+    """ "31 mm thick, dark red": how to recognise it. What was printed (``art``) knows better than
+    the photo, which can be dark, or show a part of the cover next to the spine."""
     looks = []
     box = item.get("box")
     if box and not (item.get("lean") and abs(item["lean"]) > 6):
-        looks.append(f"{box[3] - box[1] if item.get('flat') else box[2] - box[0]:.0f} mm thick")
-    if item.get("colour"):
-        looks.append(colour_name(item["colour"]))
+        start, end = art.get("share") or (0, 1)
+        thick = box[3] - box[1] if item.get("flat") else box[2] - box[0]
+        looks.append(f"{thick * (end - start):.0f} mm thick")
+    if colour := art.get("colour") or item.get("colour"):
+        looks.append(colour_name(colour))
     return ", ".join(looks)
 
 

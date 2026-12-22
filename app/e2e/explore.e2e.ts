@@ -4,10 +4,13 @@ import { misfits } from './misfits';
 
 type Dot = { x: number; y: number; red: number; green: number; blue: number };
 
-/** The room as it is drawn, without the buttons that lie over it: one dot for every four pixels. */
+/** The room as it is drawn, without the buttons that lie over it. */
+const drawing = (page: Page) => page.locator('canvas').screenshot({ style: '.twin > :not(canvas), .twin > :not(canvas) *, .nav { visibility: hidden; transition: none }' });
+
+/** The same: one dot for every four pixels. */
 async function look(page: Page): Promise<Dot[]> {
   const canvas = page.locator('canvas');
-  const picture = await canvas.screenshot({ style: '.twin > :not(canvas), .nav { visibility: hidden }' });
+  const picture = await drawing(page);
   const { x: left, y: top, width, height } = (await canvas.boundingBox())!;
   const dots = await page.evaluate(
     async ({ picture, wide, high }) => {
@@ -155,6 +158,73 @@ test.describe('with a connection that comes and goes', () => {
     await light.tap();
     await expect(light).toHaveAttribute('aria-label', was!);
     await expect.poll(async () => Math.abs(brightness(await look(phone)) - first)).toBeGreaterThan(20);
+  });
+});
+
+test.describe('on a screen with fine dots', () => {
+  test.use({ deviceScaleFactor: 2.5 });
+
+  /** In how many colours of its dots one drawing clearly differs from another. */
+  const changed = (page: Page, ...drawings: Buffer[]) =>
+    page.evaluate(
+      async (drawings) => {
+        const [one, two] = await Promise.all(
+          drawings.map(async (drawing) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${drawing}`;
+            await image.decode();
+            const pen = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+            pen.drawImage(image, 0, 0);
+            return pen.getImageData(0, 0, image.width, image.height).data;
+          }),
+        );
+        return one.filter((v, n) => Math.abs(v - two[n]) > 25).length;
+      },
+      drawings.map((drawing) => drawing.toString('base64')),
+    );
+  /** The drawing once nothing moves any more. */
+  async function atRest(page: Page) {
+    let now = await drawing(page);
+    await expect(async () => {
+      const before = now;
+      await page.waitForTimeout(500);
+      now = await drawing(page);
+      expect(now.equals(before)).toBe(true);
+    }).toPass({ timeout: 30_000 });
+    return now;
+  }
+
+  test('spines are sharp close by, also after the browser took the drawing away, and calm from afar', async ({ phone }) => {
+    test.slow();
+    await menu(phone, 'Explore').tap();
+    await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+    await phone.touchscreen.tap(206, 130); // on the wall: then the hint is gone, which moves the picture a little
+    const whole = await atRest(phone);
+
+    let sharp = 0;
+    phone.on('requestfinished', (request) => void (request.url().includes('/media/') && sharp++));
+    await phone.getByRole('searchbox').fill('hobbit');
+    await expect(phone.getByText('1 book here')).toBeVisible();
+    await phone.getByRole('button', { name: 'Clear' }).tap();
+    await phone.locator('canvas').focus();
+    for (let n = 0; n < 3; n++) await phone.keyboard.press('+');
+    await expect.poll(() => sharp).toBeGreaterThan(3); // the books on this shelf
+    const near = await atRest(phone);
+
+    await phone.locator('canvas').evaluate(async (canvas) => {
+      const drawn = (canvas as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+      const heard = (name: string) => new Promise((done) => canvas.addEventListener(name, done, { once: true }));
+      const lost = heard('webglcontextlost');
+      drawn.loseContext();
+      await lost;
+      await new Promise((done) => setTimeout(done)); // it can only be given back after everybody heard
+      const restored = heard('webglcontextrestored');
+      drawn.restoreContext();
+      await restored;
+    });
+    await expect.poll(async () => changed(phone, near, await drawing(phone))).toBeLessThan(20);
+    await phone.getByRole('button', { name: 'Whole bookcase' }).tap();
+    expect(await changed(phone, whole, await atRest(phone))).toBeLessThan(20);
   });
 });
 

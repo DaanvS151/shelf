@@ -52,6 +52,7 @@ async def furnish(home: Home, folder: Path, books: Any) -> None:
         db.get_one(Copy, uuid.UUID(home.id(books[1].title))).art = {
             "spine": storage.put(FileKind.ART, picture(80 + seed, 600)),
             "front": storage.put(FileKind.ART, picture(400 + seed, 600)),
+            "colour": "#1e6b3a",
         }
 
 
@@ -89,6 +90,11 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
     assert library == json.loads(json.dumps(home.see()))
     assert [e["kind"] for e in extra["history"][home.id("Beloved")]] == ["lent"]
     assert len(extra["scans"]) == 1 and len(extra["sheets"]) == 2
+
+    # The librarian of the page has a word for every colour that a book is shown in.
+    colours = extra["prompts"]["colours"]
+    assert colours["#1e6b3a"] == "green"
+    assert {i["colour"] for i in library["items"] if i.get("colour")} <= set(colours)
 
     packed = pictures(files)
     named = set(PICTURE.findall(files["library.json"].decode() + files["extra.json"].decode()))

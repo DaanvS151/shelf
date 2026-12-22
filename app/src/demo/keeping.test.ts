@@ -123,7 +123,7 @@ async function open() {
 function reads(answer: () => Promise<unknown>, size = 100) {
   const around = (window as unknown as { claude: { use: (what: string) => Promise<unknown> } }).claude;
   const { use } = around;
-  around.use = async (what) => (what === 'sample' ? { limits: async () => ({ images: { maxCount: 1 } }), json: answer } : use(what));
+  around.use = async (what) => (what === 'sample' ? Object.assign(async () => ({ text: JSON.stringify(await answer()), truncated: false }), { limits: async () => ({ images: { maxCount: 1 } }) }) : use(what));
   const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
   const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob([new Uint8Array(size)])) }) });

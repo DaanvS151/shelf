@@ -6,7 +6,7 @@
  */
 import { LinearFilter, SRGBColorSpace, Texture, Vector2, WebGLRenderTarget, type WebGLRenderer } from 'three';
 import type { Id } from '../data/types';
-import type { Books } from './books';
+import type { Books, Place } from './books';
 import { bytes } from '../api';
 
 const HALF = 2048;
@@ -56,8 +56,8 @@ export function layOut(wanted: Wanted[], density: number, side = HALF): Spot[] {
 export class CloseUps {
   private readonly target = new WebGLRenderTarget(HALF * 2, HALF, { depthBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter, colorSpace: SRGBColorSpace });
   private half = 0;
-  /** What is on each half: the book, and how fine. */
-  private readonly on: Map<Id, number>[] = [new Map(), new Map()];
+  /** What is on each half: how fine that book is there, and its place. */
+  private readonly on: Map<Id, { fine: number; place: Place }>[] = [new Map(), new Map()];
   private loading?: AbortController;
   private asked = '';
 
@@ -72,41 +72,48 @@ export class CloseUps {
     const worth = wanted.filter((w) => fine > WORTH * this.books.fineness(w.id));
     const name = worth.map((w) => w.id).sort().join();
     if (name === this.asked) return;
-    const now = this.on[this.half];
-    if (worth.every((w) => (now.get(w.id) ?? 0) > fine * 0.8)) return;
-    this.asked = name;
     this.loading?.abort();
+    const now = this.on[this.half];
+    if (worth.every((w) => (now.get(w.id)?.fine ?? 0) > fine * 0.8)) return void (this.asked = '');
+    this.asked = name;
     this.loading = new AbortController();
     void this.fill(layOut(worth, fine), worth, this.loading.signal);
   }
 
   private async fill(spots: Spot[], wanted: Wanted[], signal: AbortSignal) {
     const other = 1 - this.half;
-    // Something may still be shown from there, if the last view never got complete.
-    for (const id of this.on[other].keys()) if (!this.on[this.half].has(id)) this.books.closer(id, undefined);
-    this.on[other].clear();
-    const queue = [...spots];
-    const work = async () => {
-      for (let spot = queue.shift(); spot && !signal.aborted; spot = queue.shift()) {
-        const image = await createImageBitmap(await bytes(spot.url, signal), {
-          imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: spot.w, resizeHeight: spot.h, resizeQuality: 'high',
-        }).catch(() => undefined);
-        if (!image) continue; // it stays as it is
-        if (signal.aborted) return image.close();
-        this.put(image, spot, other);
-        const size = wanted.find((w) => w.id === spot.id)!.size;
-        this.on[other].set(spot.id, spot.h / size[1]);
-        const [x, y] = [(other * HALF + spot.x + 0.5) / (2 * HALF), (spot.y + 0.5) / HALF];
-        this.books.closer(spot.id, [x, y, (spot.w - 1) / (2 * HALF), (spot.h - 1) / HALF]);
-        this.wake();
-      }
-    };
-    await Promise.all(Array.from({ length: TOGETHER }, work)).catch(() => {});
-    if (signal.aborted) return;
-    for (const id of this.on[this.half].keys()) if (!this.on[other].has(id)) this.books.closer(id, undefined);
-    this.on[this.half].clear();
-    this.half = other;
-    this.wake();
+    const next = this.on[other];
+    // It is painted over, so what is still shown from it goes back to its place on the other half, or to the large sheet.
+    for (const id of next.keys()) this.books.closer(id, this.on[this.half].get(id)?.place);
+    next.clear();
+    // What doesn't arrive is asked for again, later each time, or as soon as the connection is back.
+    for (let [queue, wait] = [spots, 2000]; queue.length; wait *= 2) {
+      const missed: Spot[] = [];
+      const work = async () => {
+        for (let spot = queue.shift(); spot && !signal.aborted; spot = queue.shift()) {
+          const { id, url, x, y, w, h } = spot;
+          const image = await bytes(url, signal)
+            .then((blob) => createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }))
+            .catch(() => undefined);
+          if (signal.aborted) return image?.close();
+          if (!image) {
+            missed.push(spot); // it stays as it is
+            continue;
+          }
+          this.put(image, spot, other);
+          const place: Place = [(other * HALF + x + 0.5) / (2 * HALF), (y + 0.5) / HALF, (w - 1) / (2 * HALF), (h - 1) / HALF];
+          next.set(id, { fine: h / wanted.find((one) => one.id === id)!.size[1], place });
+          this.books.closer(id, place);
+          this.wake();
+        }
+      };
+      await Promise.all(Array.from({ length: TOGETHER }, work));
+      if (signal.aborted) return;
+      if (next.size) this.half = other;
+      this.wake();
+      queue = missed;
+      if (queue.length) await later(wait, signal);
+    }
   }
 
   private put(image: ImageBitmap, spot: Spot, half: number) {
@@ -117,8 +124,26 @@ export class CloseUps {
     image.close();
   }
 
+  /** The browser took away what was drawn here: everything starts afresh. */
+  again() {
+    this.loading?.abort();
+    this.asked = '';
+    for (const half of this.on) {
+      for (const id of half.keys()) this.books.closer(id, undefined);
+      half.clear();
+    }
+    this.renderer.initRenderTarget(this.target);
+  }
+
   dispose() {
     this.loading?.abort();
     this.target.dispose();
   }
 }
+
+/** So many milliseconds from now, or once there is a connection again. */
+const later = (ms: number, signal: AbortSignal) =>
+  new Promise<unknown>((go) => {
+    setTimeout(go, ms);
+    addEventListener('online', go, { once: true, signal });
+  });

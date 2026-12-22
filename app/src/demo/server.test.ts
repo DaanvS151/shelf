@@ -134,6 +134,15 @@ describe('the preview answers like the server at home', () => {
     expect(await answer).toMatchObject({ status: 200, body: { id: 'lost', status: 'open', photos: 0 } });
     expect((await send('GET', '/api/scans')).body).toEqual([scanAtHome]);
   });
+  it('and a photo that goes on after that reload is taken, unless its scan is over', async () => {
+    const { send } = await visit();
+    const photo = new FormData();
+    photo.append('photo', new Blob(['no photo']));
+    const answer = send('POST', '/api/scans/lost/photos', photo);
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(await answer).toMatchObject({ body: { detail: "That file isn't a photo I can open" } }); // so it did look
+    expect(await send('POST', '/api/scans/home/photos', photo)).toMatchObject({ status: 409, body: { detail: 'That scan has been finished' } });
+  });
 });
 
 describe('the next visit', () => {

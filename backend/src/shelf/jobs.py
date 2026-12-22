@@ -65,6 +65,7 @@ class Jobs:
         self.app = procrastinate.App(
             connector=connector or queue_connector(services.settings.database_url)
         )
+        self._resumed = False
         self._register()
 
     # ------------------------------------------------------------- putting work on it
@@ -165,7 +166,7 @@ class Jobs:
         @app.periodic(cron="*/10 * * * *")
         @app.task(name="tidy", queue="scan", queueing_lock="tidy")
         async def tidy(timestamp: int) -> None:
-            """Finish scans somebody walked away from, and revive jobs of a dead worker."""
+            """Finish scans somebody walked away from, and jobs of a server that went down."""
             for job in await app.job_manager.get_stalled_jobs(
                 seconds_since_heartbeat=STALLED_SECONDS
             ):
@@ -174,6 +175,11 @@ class Jobs:
                 await self.photo_added(capture_id)
             for scan_id in await asyncio.to_thread(self._idle_scans):
                 await self.finish_scan(scan_id)
+            if not self._resumed:
+                # The first time after a start: it was stopped halfway, or a backup was put back.
+                for library_id in await asyncio.to_thread(self._libraries):
+                    await self.sharpen(library_id)
+                self._resumed = True
 
         @app.periodic(cron="23 2 * * *")
         @app.task(name="nightly", queue="details", queueing_lock="nightly")
@@ -186,11 +192,13 @@ class Jobs:
                 include_cancelled=True,
                 include_aborted=True,
             )
-            with services.sessions() as db:
-                libraries = db.scalars(select(Library.id)).all()
-            for library_id in libraries:
+            for library_id in await asyncio.to_thread(self._libraries):
                 await self.enrich(library_id)
                 await self.sharpen(library_id)
+
+    def _libraries(self) -> list[uuid.UUID]:
+        with self.services.sessions() as db:
+            return list(db.scalars(select(Library.id)))
 
     async def _forgotten_photos(self) -> list[uuid.UUID]:
         """Photos that wait to be read while no job is going to: the server went down in between."""

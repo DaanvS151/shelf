@@ -41,7 +41,7 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
       <header className="wall wall--plain">
         <div className="page page--head">
           <h1>Scan shelves</h1>
-          <p>{empty ? 'First the bookcase itself: one photo of all of it. Then each shelf from close by.' : 'Photograph a shelf from close by. The books are read, compared with what stood there before, and put in their place.'}</p>
+          <p>{empty ? 'First the bookcase itself: one photo of all of it. Then each shelf from close by.' : 'Photograph a shelf from close by, or a new book in your hand. The books are read, compared with what you have, and put in their place.'}</p>
           <p className="buttons">
             {empty ? (
               <Link className="button button--light" to="/places/new">

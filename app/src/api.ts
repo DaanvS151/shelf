@@ -63,6 +63,8 @@ export interface Capture {
   placed: boolean;
   found?: number | null;
   spines?: Outline[] | null;
+  /** One to three books that aren't on a shelf we know: which they are, and whether we have them. */
+  loose?: Verdict[] | null;
   /** The model at home isn't on. The photo is read as soon as it is. */
   waiting?: boolean | null;
 }

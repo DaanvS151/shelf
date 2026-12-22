@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Change, Item, Snapshot, Unit } from '../data/types';
+import type { Art, Change, Item, Snapshot, Unit } from '../data/types';
 import { project } from '../lib/geometry';
 import { found, Refusal, Shelf } from './shelf';
 
@@ -145,6 +145,34 @@ describe('a book that was moved', () => {
     op({ kind: 'copy_notes', copy: 'c-dune', notes: 'Signed' });
     op({ kind: 'restore', copy: 'c-dune' });
     expect(standing('low')).toEqual(['Emma', 'Dune']);
+  });
+});
+
+describe('a book that is shown as it was printed', () => {
+  const art: Art = { spine: 'art/dune.webp', share: [0, 0.5], finish: 'matt', colour: '#224466' };
+  const parts = { copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf' as const, art }, { id: 'c-emma', work: 'emma', status: 'on_shelf' as const }] };
+
+  it('is as thick as it was after it came back, however often that happens', () => {
+    const { op, shelf } = open(parts);
+    const before = shelf.data.items;
+    expect(shelf.library.items.get('i-dune')?.box).toEqual([10, 100, 25, 320]); // half of what was measured is its spine
+    for (let n = 0; n < 2; n++) {
+      op({ kind: 'move', copy: 'c-dune', shelf: 'low' });
+      op({ kind: 'restore', copy: 'c-dune' });
+      expect(shelf.data.items).toEqual(before);
+      op({ kind: 'remove', copy: 'c-dune' });
+      op({ kind: 'restore', copy: 'c-dune' });
+      expect(shelf.data.items).toEqual(before);
+    }
+  });
+
+  it('is so too when it was taken for another book, and put back', () => {
+    const items = home().items.map((i) => (i.id === 'i-dune' ? { ...i, question: { candidate: { title: 'Dune', raw: { title: 'Dune', work_id: 'dune' } } } } : i));
+    const { op, shelf } = open({ ...parts, items });
+    shelf.accept('i-dune', { title: 'Persuasion', authors: ['Jane Austen'] });
+    op({ kind: 'put_back', copy: 'c-dune' });
+    expect(shelf.data.items.find((i) => i.copy === 'c-dune')).toMatchObject({ box: [10, 100, 40, 320] });
+    expect(shelf.library.placeOf(shelf.library.copies.get('c-dune')!)?.box).toEqual([10, 100, 25, 320]);
   });
 });
 

@@ -65,3 +65,19 @@ def test_the_library_shows_them_once_all_are_done(sessions, tmp_path):
     assert kinds == ["sharp", "sharp", "spines"]
     for key in photographed.values():
         assert key.startswith("spines/")
+
+
+@pytest.mark.db
+def test_a_picture_that_cannot_be_opened_does_not_hold_up_the_others(sessions, tmp_path):
+    home, storage = Home(sessions), Storage(tmp_path)
+    with sessions.begin() as db:
+        ours = select(Placement).where(Placement.library_id == home.library)
+        broken, *others = db.scalars(ours.order_by(Placement.provisional, Placement.id)).all()[:3]
+        for n, place in enumerate(others):
+            place.image = storage.put_image(FileKind.SPINE, spine(300 + n, 40))
+        broken.image = "spines/" + "0" * 24 + ".webp"
+        storage.path(broken.image).write_bytes(b"half a picture")
+        whole = [place.image for place in others]
+    while sharpen_spines(sessions, storage, home.library, limit=1):
+        pass
+    assert all(storage.best(key) != key for key in whole)

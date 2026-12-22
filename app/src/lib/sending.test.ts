@@ -1,9 +1,12 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, HttpError, Offline, type Capture, type Scan } from '../api';
-import { allSent, forgetPhotos, moveTo, send, tidy } from './sending';
+import { local } from '../data/local';
+import { allSent, forget, forgetPhotos, leaveOut, moveTo, send, sendAgain, tidy, tooLate, useShots } from './sending';
 
 const told = vi.hoisted(() => [] as string[]);
+// Outside a component the hook only has to hand over what there is now.
+vi.mock('react', async (original) => ({ ...(await original<typeof import('react')>()), useSyncExternalStore: (look: (l: () => void) => void, now: () => unknown) => (look(() => {}), now()) }));
 vi.mock('../components/Toasts', () => ({ toast: (text: string) => void told.push(text) }));
 
 vi.stubGlobal('indexedDB', new IDBFactory());
@@ -21,11 +24,13 @@ async function reopened() {
   return { ...sending, arrived };
 }
 
+const shotsOf = (scan: string) => useShots(scan).map((s) => s.id);
 const photo = (name: string) => new Blob([name]);
 /** What reached the server, per scan. */
 let there: Record<string, string[]>;
 let answers: (() => Promise<void> | void)[];
-beforeEach(() => {
+beforeEach(async () => {
+  await local.clear();
   told.length = 0;
   there = {};
   answers = [];
@@ -35,6 +40,11 @@ beforeEach(() => {
     return { id: `c${there[scan].length}` } as Capture;
   });
 });
+/** What stands on the phone, for when the app is closed. */
+const kept = async () => (await local.all<{ photo: Blob; late?: boolean }>('photo/')).length;
+const fails = (error: Error) => () => {
+  throw error;
+};
 const finished = () => {
   throw new HttpError(409, 'This scan is already finished; start a new one');
 };
@@ -105,5 +115,88 @@ describe('photos on their way to a scan', () => {
     await allSent('five');
     expect(there).toEqual({ five: ['b'] });
     expect(told).toEqual(["That file isn't a photo I can open"]);
+  });
+
+  it('are not lost when nobody can say whether the scan is over', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    vi.spyOn(api, 'scan').mockRejectedValueOnce(new Offline()).mockRejectedValueOnce(new HttpError(500, 'Oops')).mockResolvedValue({ status: 'done' } as Scan);
+    answers = [finished, finished, finished, finished];
+    send('eight', [photo('a'), photo('b')]);
+    const all = allSent('eight');
+    await vi.advanceTimersByTimeAsync(60_000);
+    vi.useRealTimers();
+    await all;
+    expect(told).toEqual([]);
+    expect(await kept()).toBe(2);
+    moveTo('eight', 'nine');
+    await allSent('nine');
+    expect(there).toEqual({ nine: ['a', 'b'] });
+  });
+
+  it('are kept when the server is in trouble, and sent when somebody asks', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const full = fails(new HttpError(507, 'The disk of the server is full'));
+    answers = [full, full, full, full];
+    send('ten', [photo('a'), photo('b')], 'top');
+    const all = allSent('ten');
+    await vi.advanceTimersByTimeAsync(60_000);
+    vi.useRealTimers();
+    await all;
+    expect(there).toEqual({});
+    expect(told).toEqual(['The disk of the server is full. The photo is kept, and you can send it again.']);
+    expect(await kept()).toBe(2);
+    sendAgain('ten');
+    await allSent('ten');
+    expect(there).toEqual({ ten: ['a', 'b'] });
+    expect(await kept()).toBe(0);
+  });
+
+  it('that never got there before the scan was finished can go to a new one', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const oops = fails(new HttpError(500, 'Something went wrong (500)'));
+    answers = [oops, oops, oops];
+    send('eleven', [photo('a')]);
+    const all = allSent('eleven');
+    await vi.advanceTimersByTimeAsync(60_000);
+    vi.useRealTimers();
+    await all;
+    tooLate('eleven');
+    moveTo('eleven', 'twelve');
+    await allSent('twelve');
+    expect(there).toEqual({ twelve: ['a'] });
+  });
+
+  it('of a scan that is gone are kept until somebody leaves them out', async () => {
+    answers = [fails(new HttpError(404, "That scan doesn't exist"))];
+    send('gone', [photo('a')]);
+    await allSent('gone');
+    expect(told).toEqual([]);
+    expect(await kept()).toBe(1);
+    leaveOut('gone');
+    await vi.waitFor(async () => expect(await kept()).toBe(0));
+    moveTo('gone', 'next');
+    await allSent('next');
+    expect(there).toEqual({});
+  });
+
+  it('are made smaller first when they have a hundred megapixels', async () => {
+    const drawn = { width: 0, height: 0, getContext: () => ({ drawImage: () => {} }), toBlob: (done: (b: Blob) => void) => done(new Blob(['small'])) };
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 12_000, height: 9000, close: () => {} }));
+    vi.stubGlobal('document', { createElement: () => drawn });
+    send('thirteen', [new Blob([new Uint8Array(30_000_000)], { type: 'image/jpeg' })]);
+    await allSent('thirteen');
+    expect([drawn.width, drawn.height]).toEqual([4096, 3072]);
+    expect(there).toEqual({ thirteen: ['small'] });
+    vi.unstubAllGlobals();
+    vi.stubGlobal('indexedDB', new IDBFactory());
+    vi.stubGlobal('IDBKeyRange', IDBKeyRange);
+  });
+
+  it('that were left out of the scan are gone here as well', async () => {
+    useShots('fourteen'); // somebody stands at the camera, so what has arrived stays in the strip
+    send('fourteen', [photo('a'), photo('b')]);
+    await allSent('fourteen');
+    forget('fourteen', 'c1');
+    expect(shotsOf('fourteen')).toEqual(['c2']);
   });
 });

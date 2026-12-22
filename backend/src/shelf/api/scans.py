@@ -14,8 +14,9 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from shelf.ai.lens import LensBook
 from shelf.ai.models import MODEL_TROUBLE
-from shelf.api.deps import DbDep, ServicesDep, VisitorDep
+from shelf.api.deps import DbDep, RoomDep, ServicesDep, VisitorDep
 from shelf.db.models import (
     Capture,
     CaptureKind,
@@ -31,6 +32,7 @@ from shelf.db.models import (
 from shelf.domain.types import BookCandidate, ItemKind
 from shelf.imaging.frontview import photo_to_face
 from shelf.services.house import NewUnit, add_unit, remove_unit
+from shelf.services.lens import own
 from shelf.services.scans import ScanError, open_photo
 from shelf.services.snapshot import question_for_the_app
 
@@ -38,6 +40,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["scanning"])
 
 MAX_PHOTO_BYTES = 40 * 1024 * 1024
+IN_HAND = 3  # a photo with no more books than this, on no shelf we know, is not of a shelf
 CORNERS = TypeAdapter(list[tuple[float, float]])
 
 
@@ -182,8 +185,41 @@ def start(services: ServicesDep, visitor: VisitorDep, db: DbDep) -> dict[str, An
 
 
 @router.get("/scans/{scan_id}")
-def scan(scan_id: uuid.UUID, visitor: VisitorDep, db: DbDep) -> dict[str, Any]:
-    return scan_card(db, _scan(db, visitor, scan_id))
+def scan(scan_id: uuid.UUID, visitor: VisitorDep, db: DbDep, room: RoomDep) -> dict[str, Any]:
+    card = scan_card(db, _scan(db, visitor, scan_id))
+    for photo in card["captures"]:
+        if photo["status"] == CaptureStatus.DONE and not photo["placed"] and photo["found"]:
+            photo["loose"] = _in_hand(db, photo, visitor, room)
+    return card
+
+
+def _in_hand(
+    db: Session, photo: dict[str, Any], visitor: VisitorDep, room: RoomDep
+) -> list[dict[str, Any]] | None:
+    """A photo of a few books that are on no shelf we know: somebody holds them. Which they are,
+    and whether we have them. None when there are more, or when one can't be read."""
+    if photo["found"] > IN_HAND:
+        return None
+    seen = db.scalars(
+        select(Detection)
+        .where(Detection.capture_id == uuid.UUID(photo["id"]))
+        .order_by(Detection.reading_order, Detection.id)
+    )
+    view = room.current(visitor.library_id, visitor.user_id).view
+    answers = []
+    for d in seen:
+        if d.item_kind == ItemKind.NON_BOOK or d.status == DetectionStatus.NOT_A_BOOK:
+            continue
+        found = d.candidates[0] if d.candidates else None
+        book = found or (d.readings[0] if d.readings else {})
+        if not book.get("title"):
+            return None
+        authors = book.get("authors") or []
+        answer = own(LensBook(title=book["title"], authors=authors, confidence=1), view)
+        if answer["verdict"] in ("new", "missing", "wished") and found:
+            answer |= {"book": found, "year": found.get("year")}
+        answers.append(answer)
+    return answers
 
 
 @router.post("/scans/{scan_id}/photos")
@@ -247,7 +283,7 @@ def drop_photo(
     capture = db.get(Capture, capture_id)
     if capture is None or capture.scan_session_id != scan.id:
         raise HTTPException(404, "That photo isn't part of this scan")
-    if scan.status != ScanStatus.OPEN:
+    if scan.status not in (ScanStatus.OPEN, ScanStatus.FAILED):
         raise HTTPException(409, "This scan is already finished")
     capture.scan_session_id = None
     return {"ok": True}

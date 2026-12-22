@@ -53,7 +53,7 @@ function preview(data: Snapshot, past: Scan[] = [], open: OpenScan[] = []) {
     if (reading instanceof Error) throw reading;
     return { items: reading };
   });
-  vi.stubGlobal('window', { claude: { use: async (what: string) => (what === 'sample' ? { limits: async () => ({ images: { maxCount: 1 } }), json: asked } : null) } });
+  vi.stubGlobal('window', { claude: { use: async (what: string) => (what === 'sample' ? Object.assign(async () => ({ text: JSON.stringify(await asked()), truncated: false }), { limits: async () => ({ images: { maxCount: 1 } }) }) : null) } });
   const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
   const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob(['cut out'])) }) });

@@ -1,5 +1,7 @@
 """The whole scanning loop on a virtual bookcase and a real database."""
 
+from dataclasses import replace
+
 import pytest
 from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
@@ -195,6 +197,25 @@ async def test_a_photo_of_half_a_shelf_says_nothing_about_the_other_half(rig):
     only_left_books = Box(x0=0, y0=400, x1=130, y1=700)
     _, report = await rig.scan(START, only_left_books)
     assert rig.titles(report, "not_seen") == []
+
+
+async def test_one_book_on_a_shelf_that_somebody_chose_says_nothing_about_the_others(rig):
+    worn = VirtualShelf([*START.books[:3], *(replace(b, title=None) for b in START.books[3:])])
+    await rig.overview(worn)
+    await rig.scan(worn)
+    before = rig.shelf_titles("A-1-1")
+    strange = VirtualShelf(row("A-1-1", "Piranesi / Susanna Clarke"))
+    scan = rig.scans.start(rig.house.library, rig.house.user)
+    hand = Box(x0=0, y0=380, x1=60, y1=700)
+    photo = strange.photo(hand)
+    capture = rig.scans.add_photo(scan, photo, compartment_id=rig.house.shelves["A-1-1"])
+    rig.router.shelf, rig.router.regions = strange, [hand]
+    await rig.scans.process_photo(capture)
+    assert rig.scans.request_finish(scan)
+    report = rig.scans.settle(scan)
+    assert rig.titles(report, "new") == ["Piranesi"]
+    assert rig.titles(report, "not_seen") == []
+    assert sorted(map(str, rig.shelf_titles("A-1-1"))) == sorted(map(str, [*before, "Piranesi"]))
 
 
 async def test_worn_spines_are_recognised_by_place_and_look(rig):

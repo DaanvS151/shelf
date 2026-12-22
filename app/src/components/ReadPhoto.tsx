@@ -17,23 +17,24 @@ export function tally(spines: Outline[]): string {
 
 /**
  * With `live` the outlines appear in reading order while the books take their place on a shelf below,
- * and `onRead` tells when the last one is there. Until there is something to show a light passes over
- * the photo. Otherwise a spine can be tapped.
+ * also those that are read while the rest still has to be, and `onRead` tells when the last one is
+ * there. As long as it is being read a light passes over the photo. Otherwise a spine can be tapped.
  */
 export function ReadPhoto({ capture, live = false, onRead }: { capture: Capture; live?: boolean; onRead?: () => void }) {
   const spines = capture.spines ?? [];
   const reading = capture.status === 'queued' || capture.status === 'reading';
-  const playing = live && !reading && !reducedMotion();
+  const playing = live && !reducedMotion();
   const [upTo, setUpTo] = useState(0);
   const [picked, setPicked] = useState<number>();
   useEffect(() => {
-    if (!live || reading) return;
+    if (!live) return;
     if (upTo >= spines.length || !playing) {
+      if (reading) return; // there is more to come
       const timer = setTimeout(() => onRead?.(), spines.length ? 1800 : 500);
       return () => clearTimeout(timer);
     }
     // A full shelf takes no longer than some eight seconds.
-    const timer = setTimeout(() => setUpTo((n) => n + 1), Math.min(EACH, 8000 / spines.length));
+    const timer = setTimeout(() => setUpTo((n) => n + 1), reading ? EACH : Math.min(EACH, 8000 / spines.length));
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, reading, playing, upTo, spines.length]);

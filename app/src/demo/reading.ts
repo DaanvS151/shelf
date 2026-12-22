@@ -1,7 +1,7 @@
 /** Claude reads a photo of a shelf: every thing in it, each with a picture of its own. */
 import type { Box, Matrix } from '../data/types';
 import { unlean } from '../lib/geometry';
-import { claude, explain, listed, Trouble, type Sample } from './claude';
+import { claude, explain, Trouble, written, type Sample } from './claude';
 import { breather, colourOf, cut, load, straighten, views } from './image';
 import { found, type Found, type Raw } from './shelf';
 
@@ -18,8 +18,15 @@ it leans to the right, negative to the left. "box" is [left, top, right, bottom]
 the whole photo's width and height. Leave "title" out when you can't read it, and "year" and
 "series" unless you are certain. Leave out every other field that has nothing to say, too.`;
 
-/** One thing on a shelf as read from a photo. */
-export interface Seen {
+/** An answer can break off: a full shelf is a long one. */
+const goOn = (had: Raw[]) => `
+You have listed ${had.length} items of this photo already; the last ones were:
+${had.slice(-4).map((raw) => JSON.stringify({ title: raw.title, text: raw.text, box: raw.box })).join('\n')}
+Go on with what comes after those, in the same format, without repeating any. If that was
+everything, answer {"items":[]}.`;
+
+/** What was read of one thing on a shelf. */
+export interface Read {
   book?: Found;
   /** What it is, when it isn't a book. */
   object?: string;
@@ -29,6 +36,10 @@ export interface Seen {
   box: Box;
   flat: boolean;
   lean: number;
+}
+
+/** And with a picture of its own. */
+export interface Seen extends Read {
   image: string;
   colour?: string;
 }
@@ -36,12 +47,15 @@ export interface Seen {
 export type SavePicture = (picture: Blob) => string;
 
 const PAUSES = [10, 60]; // seconds before the second and the third try
-const PATIENCE = 300; // seconds for one photo
+const PATIENCE = 300; // seconds without anything new
 /** These stay as they are however often we ask. */
-const FINAL = ['not_granted', 'sampling_disabled', 'session_expired', 'images_unavailable', 'image_rejected', 'refused'];
+const FINAL = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'session_expired', 'images_unavailable', 'image_rejected', 'refused'];
 
-/** Reads a photo, in at most three tries. What it throws can be told to the owner. */
-export async function readPhoto(photo: Blob, instructions: string, save: SavePicture, stop: AbortController): Promise<Seen[]> {
+/**
+ * Reads a photo, in at most three tries. `sofar` hears what has been read while Claude is still
+ * writing. What it throws can be told to the owner.
+ */
+export async function readPhoto(photo: Blob, instructions: string, save: SavePicture, stop: AbortController, sofar: (read: Read[]) => void = () => {}): Promise<Seen[]> {
   const { signal } = stop;
   const unlessStopped = <T>(work: Promise<T>) =>
     new Promise<T>((done, fail) => {
@@ -51,15 +65,22 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
   // Only the time that the page is awake counts: in a phone that is put away everything stands still.
   let waited = 0;
   const clock = setInterval(() => (waited += 5) >= PATIENCE && stop.abort(new Error('Reading this photo took too long')), 5000);
+  const had: Raw[] = [];
+  const hear = (more: Raw[]) => {
+    waited = 0;
+    if (!signal.aborted) sofar([...had, ...more].flatMap((raw) => thing(raw) ?? []));
+  };
   try {
     const sample = await unlessStopped(claude());
+    const images = await unlessStopped(pictures(sample, photo));
     for (let n = 0; ; n++) {
       try {
-        return await unlessStopped(once(sample, photo, instructions, save, signal));
+        await unlessStopped(ask(sample, images, instructions, had, hear, signal));
+        return await unlessStopped(withPictures(photo, had, save, signal));
       } catch (error) {
-        const { code } = error as { code?: string };
+        const { code, reason } = error as { code?: string; reason?: string };
         if (signal.aborted) throw error;
-        if (n === PAUSES.length || FINAL.includes(code ?? '')) throw explain(code ? error : new Trouble(''));
+        if (n === PAUSES.length || reason === 'usage_limit' || FINAL.includes(code ?? '')) throw explain(code ? error : new Trouble(''));
         await unlessStopped(new Promise((next) => setTimeout(next, PAUSES[n] * 1000)));
       }
     }
@@ -68,23 +89,63 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
   }
 }
 
-async function once(sample: Sample, photo: Blob, instructions: string, save: SavePicture, signal: AbortSignal): Promise<Seen[]> {
+async function pictures(sample: Sample, photo: Blob): Promise<Blob[]> {
   const most = (await sample.limits()).images?.maxCount ?? 1;
   const whole = await load(photo);
-  const images = await views(whole, Math.min(4, most));
-  whole.close(); // 50 MB that nobody needs while Claude is reading
-  const answer = await sample.json(`${instructions}\n${FORMAT}`, { images, modelTier: 'default', cache: false, signal });
-  const items = listed(answer, 'items');
+  try {
+    return await views(whole, Math.min(4, most));
+  } finally {
+    whole.close(); // 50 MB that nobody needs while Claude is reading
+  }
+}
+
+/** Without what was in the first part of the answer as well: nothing stands twice in one place. */
+const fresh = (more: Raw[], had: Raw[]) =>
+  more.filter((raw) => {
+    const box = boxIn(raw);
+    return box && !had.some((h) => boxIn(h)?.every((v, n) => Math.abs(v - box[n]) < 8));
+  });
+
+/** Adds everything in the photo to `had`. What was heard before an answer broke off isn't asked again. */
+async function ask(sample: Sample, images: Blob[], instructions: string, had: Raw[], hear: (more: Raw[]) => void, signal: AbortSignal) {
+  for (let round = 0; ; round++) {
+    let count = 0;
+    const onText = ({ text }: { text: string }) => {
+      const more = fresh(written(text), had);
+      if (more.length > count) hear(more);
+      count = more.length;
+    };
+    try {
+      const { text, truncated } = await sample(`${instructions}\n${FORMAT}${had.length ? goOn(had) : ''}`, { images, modelTier: 'default', cache: false, signal, onText });
+      const more = fresh(written(text), had);
+      had.push(...more);
+      hear([]);
+      if (!truncated && /\[[^]*\]/.test(text)) return;
+      if (!more.length || round === 3) throw new Trouble('');
+    } catch (error) {
+      had.push(...fresh(written((error as { text?: string }).text ?? ''), had));
+      throw error;
+    }
+  }
+}
+
+async function withPictures(photo: Blob, had: Raw[], save: SavePicture, signal: AbortSignal): Promise<Seen[]> {
   const image = await load(photo);
   const breathe = breather();
   const seen: Seen[] = [];
-  for (const raw of items) {
-    const box = boxIn(raw);
-    if (box) seen.push(await thing(raw, box, image, save));
-    await breathe();
-    signal.throwIfAborted();
+  try {
+    for (const raw of had) {
+      const read = thing(raw);
+      if (read) {
+        const picture = await upright(image, read.box, read.lean);
+        seen.push({ ...read, image: save(picture), colour: await colourOf(picture) });
+      }
+      await breathe();
+      signal.throwIfAborted();
+    }
+  } finally {
+    image.close();
   }
-  image.close();
   return seen;
 }
 
@@ -93,10 +154,10 @@ function boxIn({ box }: Raw): Box | undefined {
   return all.length === 4 && all[2] - all[0] > 2 && all[3] - all[1] > 2 ? (all as Box) : undefined;
 }
 
-async function thing(raw: Raw, box: Box, photo: ImageBitmap, save: SavePicture): Promise<Seen> {
+function thing(raw: Raw): Read | undefined {
+  const box = boxIn(raw);
+  if (!box) return undefined;
   const flat = Boolean(raw.flat);
-  const lean = flat ? 0 : Math.max(-45, Math.min(45, Number(raw.lean) || 0));
-  const picture = await upright(photo, box, lean);
   const title = typeof raw.title === 'string' ? raw.title.trim() : '';
   // A "book set" is a book; a "bookend", a "notebook" and whatever else it may be called are not.
   const object = typeof raw.kind === 'string' && !/^\s*books?(?![a-z])/i.test(raw.kind);
@@ -107,9 +168,7 @@ async function thing(raw: Raw, box: Box, photo: ImageBitmap, save: SavePicture):
     confidence: Math.min(1, Math.max(0, Number(raw.confidence) || 0)),
     box,
     flat,
-    lean,
-    image: save(picture),
-    colour: await colourOf(picture),
+    lean: flat ? 0 : Math.max(-45, Math.min(45, Number(raw.lean) || 0)),
   };
 }
 

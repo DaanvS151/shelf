@@ -293,6 +293,22 @@ async def test_every_library_gets_new_details_at_night_once(work, sessions):
     assert asked.count(work.home.library) == 1 and asked.count(others.library) == 1
 
 
+async def test_sharpening_goes_on_after_a_start(work, monkeypatch):
+    """The server stopped halfway, or a backup was put back, and those leave the sharp ones out."""
+    asked = []
+
+    def sharpen(sessions: Any, storage: Any, library: uuid.UUID) -> int:
+        asked.append(library)
+        return 2 - asked.count(library)  # two rounds of work
+
+    monkeypatch.setattr("shelf.jobs.sharpen_spines", sharpen)
+    monkeypatch.setattr(work.services.settings, "sharpen", True)
+    await work.tick("tidy")
+    assert asked.count(work.home.library) == 2
+    await work.tick("tidy")
+    assert asked.count(work.home.library) == 2  # after that a scan or the night asks for it
+
+
 async def test_finished_jobs_are_not_kept_for_ever(database_url, tmp_path):
     """There are some hundred a day, and a backup takes them all along."""
     settings = Settings(database_url=database_url, storage_dir=str(tmp_path), run_jobs=False)

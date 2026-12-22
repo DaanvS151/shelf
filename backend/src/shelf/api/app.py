@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import errno
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -14,6 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.routing import Route
 
@@ -84,10 +86,19 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
         return JSONResponse({"detail": str(exc)}, status_code=409)
 
     @app.exception_handler(OperationalError)
-    async def away(_: Request, exc: OperationalError) -> JSONResponse:
-        """The database is starting up, or being restarted. The app tries again by itself."""
-        logger.warning("the database is not answering: %s", exc.orig)
+    @app.exception_handler(PoolTimeout)
+    async def away(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+        """The database is starting up, being restarted, or busy. The app tries again by itself."""
+        logger.warning("the database is not answering: %s", exc)
         return JSONResponse({"detail": "The library can't be reached right now"}, status_code=503)
+
+    @app.exception_handler(OSError)
+    async def full(_: Request, exc: OSError) -> JSONResponse:
+        """A full disk. The app keeps the photo, and says this."""
+        if exc.errno not in (errno.ENOSPC, errno.EDQUOT):
+            raise exc
+        logger.error("no room to keep a file: %s", exc)
+        return JSONResponse({"detail": "The disk of the server is full"}, status_code=507)
 
     @app.get("/health")
     def health(services: ServicesDep) -> JSONResponse:
