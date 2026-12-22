@@ -56,7 +56,8 @@ vec3 unpack(vec4 t, float scale) { return t.rgb * t.rgb * t.rgb * scale; }
 vec3 seenLight(vec3 day, vec3 night) {
   vec3 l = mix(day, night * vec3(1.18, 1.46, 1.86), evening);
   float m = max(max(l.r, l.g), max(l.b, 1e-4));
-  return l * (1.75 * (1.0 - exp(-pow(m / 1.2, 0.78))) / m);
+  // In the evening it adapts less: round the lamp it is light, and further away it is evening.
+  return l * (mix(1.75, 1.68, evening) * (1.0 - exp(-pow(m / mix(1.2, 1.4, evening), mix(0.78, 1.04, evening)))) / m);
 }
 
 vec3 mirror(vec3 d, float blur) {
