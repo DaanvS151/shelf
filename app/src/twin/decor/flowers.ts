@@ -41,6 +41,8 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
   const plaster = kit.keep(await pictured(PLASTER));
   const s = spec.size[1] / 0.172;
   const { alone } = kit.where;
+  /** The shelf above, from its own foot. */
+  const roof = (spec.size[1] + (spec.over ?? 1)) / s;
   const group = new Group();
   const stands = new Group();
   stands.scale.setScalar(s);
@@ -116,6 +118,7 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
       p.x += swing * 0.018;
       if (bud) p.addScaledVector(r.looks, mix(-0.026, rise, up));
       const big = r.size * (bud ? up : mix(1, breath, 0.4));
+      p.y = Math.min(p.y, roof - big * 0.85);
       home.compose(p, q, size.setScalar(big));
       // A bud opens petal by petal, the outer ones first; the others only stretch.
       const open = bud ? smooth(0.7 + leaf.turn * 1.1, 1.7 + leaf.turn * 1.1, late) * (1 - smooth(closes + (1 - leaf.turn) * 0.45, closes + 0.75 + (1 - leaf.turn) * 0.45, t)) : 1;

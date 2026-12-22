@@ -47,6 +47,8 @@ export interface Spec {
   size: [width: number, height: number];
   /** How deep it can be where it stands. */
   deepest: number;
+  /** How much room there is above it, up to the next shelf. */
+  over?: number;
   colour?: string;
   /** Address of its photo, cut out of the photo of the shelf. */
   photo?: string;

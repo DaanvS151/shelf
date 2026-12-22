@@ -243,7 +243,8 @@ export class Stage {
         const [wide, high] = placed.spec.size;
         const foot = placed.onShelf ? this.standing(x - wide / 2, x + wide / 2, y) : y;
         // Its top is where it was seen. A foot that something small hid from the camera is lower than was measured.
-        const ornament = await make({ ...placed.spec, size: [wide, high + y - foot] }, kit);
+        const over = placed.onShelf ? this.roofOver(x, y) - y - high : undefined;
+        const ornament = await make({ ...placed.spec, size: [wide, high + y - foot], over }, kit);
         if (signal.aborted || this.gone) return kit.dispose();
         ornament.group.position.set(x, foot, placed.onShelf ? -ornament.size[2] / 2 - 0.014 : z);
         ornament.group.rotation.y = placed.turn;
@@ -284,10 +285,12 @@ export class Stage {
 
   /** On the shelf or on the books below it, whichever carries it. */
   private standing(from: number, to: number, y: number): number {
-    const x = (from + to) / 2;
-    const space = this.spaces.find((s) => x > s.left - 0.02 && x < s.right + 0.02 && y > s.floor - 0.05 && y < s.tallest);
+    const space = this.spaceOf((from + to) / 2, y);
     return space && this.books && this.arrangement && this.order === 'real' ? footOf(space, blocksOf(this.books.solids, this.arrangement.poses, space.shelf), from, to, y) : y;
   }
+
+  private spaceOf = (x: number, y: number) => this.spaces.find((s) => x > s.left - 0.02 && x < s.right + 0.02 && y > s.floor - 0.05 && y < s.tallest);
+  private roofOver = (x: number, y: number) => this.spaceOf(x, y)?.tallest ?? Infinity;
 
   private footprints(): Footprint[] {
     return this.things.flatMap(({ placed: { at, onShelf, rows }, ornament: { size } }) => {
@@ -606,6 +609,7 @@ export class Stage {
       }
       const held = this.hero ?? this.returning.at(-1);
       if (held) mood.shade.value.set(held.slot.x, held.slot.y - 0.02, 0.42, 0.5 * held.progress);
+      mood.near.value = smooth(2.4, 1.0, this.view.d);
       // Furniture steps aside when we come to the shelves, but not when it is what we came for.
       const aside = this.visiting && !this.visiting.thing.placed.onShelf ? 0 : smooth(2.5, 1.7, this.view.d + this.view.z * 1.6);
       if (Math.abs(aside - mood.aside.value) > 0.001) moving = true;

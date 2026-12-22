@@ -36,6 +36,8 @@ export function moods() {
     shade: { value: new Vector4(0, 0, 1, 0) },
     /** How far furniture before the bookcase has stepped aside. */
     aside: { value: 0 },
+    /** 1: right before a shelf, where the eye gets used to the dusk. */
+    near: { value: 0 },
   };
 }
 export type Moods = ReturnType<typeof moods>;
@@ -43,7 +45,7 @@ export type Moods = ReturnType<typeof moods>;
 export const colour3 = (c: readonly number[]) => new Vector3(c[0], c[1], c[2]);
 
 export const LIGHT = /* glsl */ `
-uniform float evening;
+uniform float evening, near;
 uniform sampler2D dayAround, eveningAround;
 uniform vec2 aroundScale;
 uniform vec4 shade;
@@ -57,7 +59,8 @@ vec3 seenLight(vec3 day, vec3 night) {
   vec3 l = mix(day, night * vec3(1.18, 1.46, 1.86), evening);
   float m = max(max(l.r, l.g), max(l.b, 1e-4));
   // In the evening it adapts less: round the lamp it is light, and further away it is evening.
-  return l * (mix(1.75, 1.68, evening) * (1.0 - exp(-pow(m / mix(1.2, 1.4, evening), mix(0.78, 1.04, evening)))) / m);
+  float dusk = evening * (1.0 - 0.75 * near);
+  return l * (mix(1.75, 1.68, dusk) * (1.0 - exp(-pow(m / mix(1.2, 1.4, dusk), mix(0.78, 1.04, dusk)))) / m);
 }
 
 vec3 mirror(vec3 d, float blur) {
