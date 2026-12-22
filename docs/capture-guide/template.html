@@ -1,284 +1,361 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookcase capture checklist</title>
-<meta name="claude:search" content="A step-by-step checklist for photographing and measuring two home bookcases before a trip, so a book-cataloguing app can be built remotely. Tick items off on a phone; ticks are remembered in the browser. Includes a labelled drawing of a cubby bookcase, measurement fields with a copy button, and a home-server readiness list.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#36566f">
+<title>Photograph the shelves</title>
+<meta name="claude:search" content="A checklist for photographing two bookcases shelf by shelf, so that an app can read the books in them. Shows both bookcases as a drawing with the number of books still to read on each shelf; tap a shelf to tick it off. Also the two measurements to take, how to take a good photo, and what to do before the server runs.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161c);--ink:light-dark(#1a1d21,#e9e6df);--soft:light-dark(#5a6068,#a7adb4);--line:light-dark(#e3e0da,#26303a);--wall:#2e4a63;--wood:light-dark(#9a5f2c,#c98a52);--red:light-dark(#b3262a,#ff6b5e);--card:light-dark(#f6f3ee,#161e26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1100px;margin:0 auto}
-header{background:var(--wall);color:#f4f1ea}
-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,48px);align-items:center}
-@media(max-width:820px){header .wrap{grid-template-columns:minmax(0,1fr)}}
-h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0 0 .4em}
-h1{font-size:clamp(32px,5vw,50px)}
-h2{font-size:clamp(24px,3.2vw,34px)}
-header p{color:#d9e2ea;max-width:60ch}
-svg{width:100%;height:auto;display:block}
-svg .lab{font:600 11px "Source Sans 3",sans-serif;fill:#e4e7ea;paint-order:stroke;stroke:#15181c;stroke-width:3px}
-svg .cap{font:600 15px "Source Sans 3",sans-serif;fill:#f4f1ea}
-.progress{margin-top:18px}
-.bar{height:12px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#e8483f;transition:width .3s}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-.count{font-weight:700;margin-top:6px}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
-nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:20px;background:var(--card)}
-nav a.done{background:var(--wood);color:#fff}
-section{border-bottom:1px solid var(--line)}
-.meta{color:var(--soft);font-weight:600;margin:0 0 14px}
-ul.check{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-ul.check li label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--card);cursor:pointer;min-height:44px}
-ul.check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--red)}
-ul.check input:checked+span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--soft)}
-ul.check small{display:block;color:var(--soft);font-size:15px;text-decoration:none}
-.note{border-left:4px solid var(--wood);padding:8px 14px;margin:16px 0;background:var(--card);border-radius:0 10px 10px 0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
-.fields{display:grid;gap:10px}
-.fields label{display:grid;gap:4px;font-weight:600;font-size:15px}
-.fields input,.fields textarea{font:16px "Source Sans 3",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-.fields textarea{min-height:70px}
-button{font:700 16px "Source Sans 3",sans-serif;padding:12px 18px;min-height:44px;border-radius:10px;border:0;background:var(--wall);color:#fff;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-#copied{color:var(--soft);font-weight:600}
-.key{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.key div{background:var(--card);border-radius:10px;padding:12px 14px}
-.key b{display:block}
-footer{color:var(--soft);font-size:15px}
+:root {
+  color-scheme: light dark;
+  --wall: light-dark(#36566f, #22394d);
+  --bg: light-dark(#f6f7f5, #10161b);
+  --card: light-dark(#ffffff, #1a232b);
+  --soft: light-dark(#e8ecee, #243039);
+  --ink: light-dark(#17222c, #eef1f1);
+  --ink-2: light-dark(#51606c, #a7b4be);
+  --line: light-dark(#dde2e3, #2b3741);
+  --action: light-dark(#2c4c66, #e4ebf0);
+  --on-action: light-dark(#ffffff, #14212c);
+  --ribbon: light-dark(#b3202c, #f0777c);
+  --title: Literata, Georgia, serif;
+  --ui: 'Instrument Sans', system-ui, sans-serif;
+  --done: #8fb7d6;
+  --few: #f2dfc8;
+  --many: #dda560;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--ui);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+header, main, .bar { padding-inline: max(18px, calc((100vw - 620px) / 2)); }
+header { padding-block: 34px 26px; background: var(--wall); color: #fff; }
+h1, h2 { margin: 0; font-family: var(--title); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 33px; }
+h2 { font-size: 24px; }
+p { margin: 0; text-wrap: pretty; }
+header p { margin-top: 12px; color: #dbe4eb; font-size: 17px; }
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.bar p { display: flex; justify-content: space-between; gap: 12px; }
+.bar span { color: var(--ink-2); }
+progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 7px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--soft);
+  accent-color: var(--done);
+}
+progress::-webkit-progress-bar { background: var(--soft); }
+progress::-webkit-progress-value { border-radius: 4px; background: #5f93ba; transition: width 0.3s; }
+progress::-moz-progress-bar { border-radius: 4px; background: #5f93ba; }
+main { display: grid; gap: 40px; padding-block: 28px 60px; }
+section { display: grid; gap: 14px; }
+.hint { color: var(--ink-2); }
+.card { padding: 14px 16px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+#widths { display: grid; gap: 8px; }
+.field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 14px; }
+.field b, .field small { grid-column: 1; }
+.field small { color: var(--ink-2); font-size: 14px; }
+.field small.is-off { color: var(--ribbon); }
+.field span { grid-area: 1 / 2 / 3 / 3; display: flex; align-items: center; gap: 7px; }
+.field input {
+  width: 92px;
+  padding: 11px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 18px var(--ui);
+  text-align: right;
+}
+.checks { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.checks label {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 13px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.checks input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: #36566f; }
+.checks input:checked + span { color: var(--ink-2); }
+.rules { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.rules li { padding-left: 15px; border-left: 3px solid var(--done); }
+.frame { display: block; width: 100%; max-width: 420px; margin-inline: auto; }
+.drawing { display: block; width: 100%; overflow: visible; touch-action: manipulation; }
+.drawing text { font: 600 108px var(--ui); fill: #33230f; text-anchor: middle; pointer-events: none; }
+.drawing path { fill: none; stroke: #1c3a52; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.case-A { fill: #15191d; stroke: light-dark(#15191d, #3b444c); stroke-width: 12; }
+.case-B { fill: #8a5f38; }
+.shelf { fill: color-mix(in oklab, var(--many) var(--full), var(--few)); transition: fill 0.2s; }
+.shelf.is-done { fill: var(--done); }
+[role='checkbox'] { cursor: pointer; }
+[role='checkbox']:focus-visible { outline: none; }
+[role='checkbox']:focus-visible .shelf { stroke: var(--ribbon); stroke-width: 22; }
+.said { min-height: 1.5em; font-weight: 600; }
+.said.is-quiet { color: var(--ink-2); font-weight: 400; }
+summary { padding: 13px 0; font-weight: 600; cursor: pointer; }
+details { border-block: 1px solid var(--line); }
+details .rules { padding-bottom: 16px; }
+button {
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--ink);
+  font: 600 16px var(--ui);
+  cursor: pointer;
+}
+:focus-visible { outline: 3px solid var(--ribbon); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<header class="band">
- <div class="wrap">
-  <div>
-   <h1>Bookcase capture checklist</h1>
-   <p>Everything that needs the books, the house or the home server, done before you leave. With this, the rest of the build can happen remotely. Plan on about half a day.</p>
-   <div class="progress" aria-live="polite">
-    <div class="bar"><i id="pbar"></i></div>
-    <div class="count" id="pcount">0 of 0 done</div>
-   </div>
-  </div>
-  <div>__SVG__<p style="margin:6px 0 0;font-size:14px;color:#c4cfd9">Drawing of bookcase A is approximate; label the real split cubbies as you find them.</p></div>
- </div>
+<header>
+  <h1>Photograph the shelves</h1>
+  <p id="intro"></p>
 </header>
-
-<nav aria-label="Sections"><div class="scroll" id="toc">
- <a href="#prep">Prepare</a><a href="#label">Label</a><a href="#clear">Clear</a><a href="#overview">Overviews</a><a href="#shoot">Compartments</a><a href="#inside">Inside</a><a href="#answer">Answer key</a><a href="#measure">Measure</a><a href="#rooms">Rooms</a><a href="#server">Server</a><a href="#handover">Hand over</a>
-</div></nav>
-
+<div class="bar">
+  <p aria-live="polite"><b id="shelves"></b><span id="books"></span></p>
+  <progress id="progress" aria-label="Books on the shelves that are done"></progress>
+</div>
 <main>
-<section class="band" id="prep"><div class="wrap">
- <h2>Prepare the phone</h2>
- <p class="meta">10 minutes</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-prep-1"><span>Charge the phone and free up at least 10 GB.<small>Roughly 300 photos and a few short videos.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-prep-2"><span>Camera on the main 1× lens at its highest resolution. No zoom, no ultra-wide.</span></label></li>
-  <li><label><input type="checkbox" id="c-prep-3"><span>Flash off, HDR on or auto. Wipe the lens.</span></label></li>
-  <li><label><input type="checkbox" id="c-prep-4"><span>Video set to 1080p, 30 fps.<small>Keeps each clip under GitHub's 100 MB file limit.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-prep-5"><span>Room lights on. Daytime is best. Switch off the loft wall lamp if it causes glare on gilt spines.</span></label></li>
- </ul>
-</div></section>
+  <section>
+    <h2>First, the tape measure</h2>
+    <p>One number per bookcase makes every size in the app right: the width, from outside edge to outside edge, at the front.</p>
+    <div id="widths"></div>
+    <p class="hint">In the app it goes on the page of the bookcase, under “About this place”.</p>
+  </section>
 
-<section class="band" id="label"><div class="wrap">
- <h2>Label the compartments</h2>
- <p class="meta">15 minutes</p>
- <div class="key">
-  <div><b>Bookcases</b>A = black cubby wall (blue room). B = wooden built-in under the roof.</div>
-  <div><b>Units</b>Columns counted from the left: A has 3, B has 2.</div>
-  <div><b>Rows</b>Counted from the top. Split cubbies get a and b, left to right: A-1-1a, A-1-1b.</div>
- </div>
- <ul class="check" style="margin-top:14px">
-  <li><label><input type="checkbox" id="c-label-1"><span>Write a sticky note for every compartment (A-1-1a, A-1-1b … B-2-8).</span></label></li>
-  <li><label><input type="checkbox" id="c-label-2"><span>Stick each note on the shelf edge, bottom-left of its compartment, where it shows in a straight-on photo.</span></label></li>
-  <li><label><input type="checkbox" id="c-label-3"><span>Under the sloped roof, label the small triangular spaces too.</span></label></li>
- </ul>
- <p class="note">If you have a printer, ask for printed markers instead. They also give scale and camera angle automatically.</p>
-</div></section>
+  <section>
+    <h2>Before you start</h2>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="lens"><span>Wipe the lens, and switch on auto-rotate.</span></label></li>
+      <li><label><input type="checkbox" id="clear"><span>Move away what stands in front of the low shelves.</span></label></li>
+      <li><label><input type="checkbox" id="lamp"><span>Daylight, but no sun on the spines. In the loft, the lamp on the wall off.</span></label></li>
+      <li><label><input type="checkbox" id="tidy"><span>Leave the books where they are. Tidying comes after the photos.</span></label></li>
+    </ul>
+  </section>
 
-<section class="band" id="clear"><div class="wrap">
- <h2>Clear the view, then put it back</h2>
- <p class="meta">5 minutes per bookcase</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-clear-1"><span>Bookcase A: move the exercise ball and the box in front of the bottom-left compartments.</span></label></li>
-  <li><label><input type="checkbox" id="c-clear-2"><span>Lift decor that hides spines just for the photo, such as the pot on the Die Uile stack. Leave decor that hides nothing. The app needs to learn to ignore it.</span></label></li>
-  <li><label><input type="checkbox" id="c-clear-3"><span>Bookcase B: move the chess pieces in front of the books, the chess table and the suitcase.</span></label></li>
-  <li><label><input type="checkbox" id="c-clear-4"><span>Afterwards, put everything back as it was.</span></label></li>
- </ul>
-</div></section>
+  <section>
+    <h2>One photo per shelf</h2>
+    <svg class="frame" viewBox="0 0 420 196" aria-hidden="true" id="example"></svg>
+    <ul class="rules">
+      <li>Phone sideways, straight in front, at the height of the shelf.</li>
+      <li>The shelf fills the picture from side to side, with a bit of the boards around it.</li>
+      <li>From about 25 thin books: two photos, left and right, with a few books on both.</li>
+      <li>Any order will do; the app sees which shelf it is. First what you can reach standing, then the low shelves from the floor, and the steps once for the high ones.</li>
+      <li>Press Done in the app after each bookcase.</li>
+    </ul>
+  </section>
 
-<section class="band" id="overview"><div class="wrap">
- <h2>Overview photos</h2>
- <p class="meta">10 minutes</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-ov-1"><span>A: the whole bookcase, straight on, from far enough that all edges and the floor show (landscape).</span></label></li>
-  <li><label><input type="checkbox" id="c-ov-2"><span>A: one straight-on photo per unit (3).</span></label></li>
-  <li><label><input type="checkbox" id="c-ov-3"><span>B: the whole built-in, straight on, including the roof slope (portrait).</span></label></li>
-  <li><label><input type="checkbox" id="c-ov-4"><span>B: one straight-on photo per column (2).</span></label></li>
-  <li><label><input type="checkbox" id="c-ov-5"><span>Both: one photo from 45° on each side.</span></label></li>
- </ul>
-</div></section>
+  <div id="cases" style="display: contents"></div>
 
-<section class="band" id="shoot"><div class="wrap">
- <h2>One photo per compartment</h2>
- <p class="meta">About 1 to 1.5 hours per bookcase</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-sh-1"><span>Hold the phone parallel to the shelf, at shelf height, straight on.<small>Your Angel's Game and Lovely Bones shots are good examples; the cookbook shot is too angled.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-sh-2"><span>Fit the whole compartment, including the bottom row, plus a little of each neighbour, with the sticky note visible.<small>The Graham Greene shot cut off Twenty Thousand Leagues at the bottom.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-sh-3"><span>Tap on the spines to focus. Zoom into the photo and check the small print is sharp before moving on.</span></label></li>
-  <li><label><input type="checkbox" id="c-sh-4"><span>Add two closer shots (left half, right half) where lettering is tiny: gilt leather sets, slim Dover spines, the matching green and red sets in B.</span></label></li>
-  <li><label><input type="checkbox" id="c-sh-5"><span>For each unit, one shot with a bank card lying on the shelf edge, for scale.</span></label></li>
-  <li><label><input type="checkbox" id="c-sh-6"><span>A slow video pan along each row, as a backup.</span></label></li>
-  <li><label><input type="checkbox" id="c-sh-7"><span>Books two rows deep: photograph the front row, take it out, photograph the back row, put it back.</span></label></li>
-  <li><label><input type="checkbox" id="c-sh-8"><span>Bookcase A done.</span></label></li>
-  <li><label><input type="checkbox" id="c-sh-9"><span>Bookcase B done.</span></label></li>
- </ul>
-</div></section>
+  <section>
+    <h2>After that</h2>
+    <ul class="checks">
+      <li><label><input type="checkbox" id="questions"><span>Answer the questions the app has. The number on the Scan tab counts them.</span></label></li>
+      <li><label><input type="checkbox" id="unread"><span>Look at the books that still have no name, and name them with “I know this book”.</span></label></li>
+      <li><label><input type="checkbox" id="rooms"><span>The other rooms: “Add a bookcase or another place”. One photo of the whole thing with its four corners, its width, and then shelf by shelf.</span></label></li>
+    </ul>
+  </section>
 
-<section class="band" id="inside"><div class="wrap">
- <h2>Photograph what spines don't show</h2>
- <p class="meta">30 minutes</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-in-1"><span>Omnibus volumes: the title page or contents page.<small>Graham Greene and John le Carré (Heinemann/Octopus), Grolier Classics, Die Uile Omnibus 1, and any spine that shows only an author.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-in-2"><span>Box sets: take the contents out, photograph their spines lined up, put them back in order.<small>Dover Shakespeare, Treasure Island / King Arthur.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-in-3"><span>Ornate volumes with no readable title: the title page.</span></label></li>
-  <li><label><input type="checkbox" id="c-in-4"><span>Any spine you can't read from arm's length: pull the book and photograph its cover.</span></label></li>
-  <li><label><input type="checkbox" id="c-in-5"><span>Face-out books and boxed items (the kookboek, the Sherlock Holmes box): photograph the front.</span></label></li>
- </ul>
-</div></section>
+  <details>
+    <summary>The server isn't running yet</summary>
+    <ul class="rules">
+      <li>Use the phone's own camera: main lens, no zoom, at least 8 megapixels.</li>
+      <li>Set it to JPEG. The app can't open HEIC photos.</li>
+      <li>Go from the top down and from left to right, with one album per bookcase.</li>
+      <li>Keep the originals. Chat apps make photos smaller.</li>
+      <li>Later, in the app: Scan, Start scanning, and the button with the picture. It takes many photos at once.</li>
+    </ul>
+  </details>
 
-<section class="band" id="answer"><div class="wrap">
- <h2>Answer key: six compartments, book by book</h2>
- <p class="meta">About 2 hours. This is the exact truth we test the models against.</p>
- <p>Go in reading order (rows left to right, stacks top to bottom). For each book, photograph the front cover, then the barcode, or the copyright page if the book is too old to have a barcode. Put every book back in exactly the same place.</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-ak-1"><span>The Angel's Game compartment (A, easy)</span></label></li>
-  <li><label><input type="checkbox" id="c-ak-2"><span>The Lovely Bones compartment (A, stack plus leather multi-work volumes)</span></label></li>
-  <li><label><input type="checkbox" id="c-ak-3"><span>The Graham Greene compartment (A, ornate gilt, notebooks, omnibus)</span></label></li>
-  <li><label><input type="checkbox" id="c-ak-4"><span>The Die Uile compartment (A, Afrikaans, faded, decor)</span></label></li>
-  <li><label><input type="checkbox" id="c-ak-5"><span>The Monte Cristo / Octopus compartment (B)</span></label></li>
-  <li><label><input type="checkbox" id="c-ak-6"><span>One row of the matching green or red leather sets (B)</span></label></li>
- </ul>
-</div></section>
-
-<section class="band" id="measure"><div class="wrap">
- <h2>Measurements</h2>
- <p class="meta">30 minutes. Millimetres. Type them here, then tap Copy and paste them into the chat.</p>
- <div class="grid2">
-  <div class="fields">
-   <h3>Bookcase A (black cubbies)</h3>
-   <label>Room and wall<input id="m-a-room" placeholder="e.g. blue room, wall opposite the window"></label>
-   <label>Overall width × height × depth<input id="m-a-overall" placeholder="e.g. 2400 × 2100 × 300"></label>
-   <label>Width of each unit, left to right<input id="m-a-units" placeholder="e.g. 800, 800, 800"></label>
-   <label>Shelf heights from the floor, unit 1 (top of each board)<input id="m-a-h1"></label>
-   <label>Shelf heights from the floor, unit 2<input id="m-a-h2"></label>
-   <label>Shelf heights from the floor, unit 3<input id="m-a-h3"></label>
-   <label>Board thickness, and where the split cubbies' divider sits<input id="m-a-board"></label>
-  </div>
-  <div class="fields">
-   <h3>Bookcase B (built-in under the roof)</h3>
-   <label>Room and wall<input id="m-b-room" placeholder="e.g. loft, wall with the wall lamp"></label>
-   <label>Width of each column, left to right<input id="m-b-units"></label>
-   <label>Depth<input id="m-b-depth"></label>
-   <label>Shelf heights from the floor, left column<input id="m-b-h1"></label>
-   <label>Shelf heights from the floor, right column<input id="m-b-h2"></label>
-   <label>Roof slope: height where it starts, height where it ends, horizontal distance between them<input id="m-b-slope"></label>
-   <label>Anything else (odd compartments, notes)<textarea id="m-notes"></textarea></label>
-  </div>
- </div>
- <div class="row"><button type="button" id="copy">Copy measurements</button><span id="copied" aria-live="polite"></span></div>
- <ul class="check" style="margin-top:18px">
-  <li><label><input type="checkbox" id="c-me-1"><span>Also photograph the tape measure laid along the roof slope.</span></label></li>
- </ul>
-</div></section>
-
-<section class="band" id="rooms"><div class="wrap">
- <h2>Rooms and 3D material</h2>
- <p class="meta">20 minutes</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-rm-1"><span>From the doorway: a few photos of each bookcase in its room.</span></label></li>
-  <li><label><input type="checkbox" id="c-rm-2"><span>A rough floor-plan sketch on paper, with approximate room sizes and where each bookcase stands. Photograph it.</span></label></li>
-  <li><label><input type="checkbox" id="c-rm-3"><span>A slow walk-around video of each bookcase, about 60 seconds, end to end at two heights.<small>Most important for B: the roof shape is hard to rebuild from straight-on photos.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-rm-4"><span>Close-ups of the materials: the black finish on A, the wood grain on B.</span></label></li>
- </ul>
-</div></section>
-
-<section class="band" id="server"><div class="wrap">
- <h2>Home server, ready for weeks alone</h2>
- <p class="meta">1 to 2 hours. Most of this needs you at the machine.</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-sv-1"><span>BIOS: power on after power loss. Windows: sleep and hibernate off.</span></label></li>
-  <li><label><input type="checkbox" id="c-sv-2"><span>Docker comes back after a reboot: Windows auto-login with Docker Desktop starting at sign-in, or the Docker engine running as a service in WSL2.</span></label></li>
-  <li><label><input type="checkbox" id="c-sv-3"><span>Tailscale running unattended as a service, with key expiry turned off for this machine in the admin console.</span></label></li>
-  <li><label><input type="checkbox" id="c-sv-4"><span>OpenSSH Server enabled in Windows optional features. Test logging in from your laptop over Tailscale.</span></label></li>
-  <li><label><input type="checkbox" id="c-sv-5"><span>Strata starts on its own, answers over Tailscale, and requires an API key.<small>If it runs on a separate PC that sleeps, set up Wake-on-LAN from the server.</small></span></label></li>
-  <li><label><input type="checkbox" id="c-sv-6"><span>A smart plug on the server, for a last-resort power cycle.</span></label></li>
-  <li><label><input type="checkbox" id="c-sv-7"><span>Reboot the server, then test everything from your laptop on a phone hotspot, not home Wi-Fi.</span></label></li>
- </ul>
-</div></section>
-
-<section class="band" id="handover"><div class="wrap">
- <h2>Get the photos to safety</h2>
- <p class="meta">20 minutes plus upload time</p>
- <ul class="check">
-  <li><label><input type="checkbox" id="c-ho-1"><span>Copy the original files (not chat-shared copies) to the home server.</span></label></li>
-  <li><label><input type="checkbox" id="c-ho-2"><span>Upload the photos to the private captures repo on GitHub (Add file → Upload files, up to 100 at a time). Videos stay on the server.</span></label></li>
-  <li><label><input type="checkbox" id="c-ho-3"><span>Keep them on the phone until both copies are confirmed.</span></label></li>
-  <li><label><input type="checkbox" id="c-ho-4"><span>Paste your measurements into the chat.</span></label></li>
- </ul>
-</div></section>
+  <section>
+    <p class="hint" id="counted"></p>
+    <button type="button" id="again">Clear all ticks</button>
+  </section>
 </main>
-
-<footer class="band"><div class="wrap">Ticks and measurements are saved in this browser only. Nothing here is sent anywhere.</div></footer>
-
 <script>
-{
-  const KEY = "capture-guide-v1";
-  let state = {};
-  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  const boxes = [...document.querySelectorAll('ul.check input[type=checkbox]')];
-  const fields = [...document.querySelectorAll('.fields input, .fields textarea')];
-  boxes.forEach(b => { b.checked = !!state[b.id]; });
-  fields.forEach(f => { if (typeof state[f.id] === "string") f.value = state[f.id]; });
+const { counted, cases } = __DATA__;
+const KEY = 'capture-guide-v2';
+const $ = (id) => document.getElementById(id);
+const todo = cases.flatMap((c) => c.shelves).filter((s) => s.books);
+const sum = (shelves) => shelves.reduce((n, s) => n + s.books, 0);
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const books = (n) => `${n} ${n === 1 ? 'book' : 'books'}`;
+const most = Math.max(...todo.map((s) => s.books));
 
-  const pbar = document.getElementById("pbar");
-  const pcount = document.getElementById("pcount");
-  const links = [...document.querySelectorAll("#toc a")];
-  const update = () => {
-    const done = boxes.filter(b => b.checked).length;
-    pbar.style.width = (boxes.length ? 100 * done / boxes.length : 0) + "%";
-    pcount.textContent = done + " of " + boxes.length + " done";
-    links.forEach(a => {
-      const sec = document.querySelector(a.getAttribute("href"));
-      const bs = sec ? [...sec.querySelectorAll("ul.check input")] : [];
-      a.classList.toggle("done", bs.length > 0 && bs.every(b => b.checked));
+let kept = true;
+let state = { done: [], checks: [], widths: {} };
+try {
+  state = { ...state, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+  localStorage.setItem(KEY, JSON.stringify(state));
+} catch {
+  kept = false; // a page opened as a file may not be allowed to remember anything
+}
+const save = () => kept && localStorage.setItem(KEY, JSON.stringify(state));
+const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+function svg(name, attributes, parent) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  parent.append(element);
+  return element;
+}
+
+function drawCase({ id, name, room, size: [width, height], outline, shelves }) {
+  const mine = shelves.filter((s) => s.books);
+  const section = document.createElement('section');
+  section.innerHTML = `<div><h2></h2><p class="hint"></p></div>`;
+  section.querySelector('h2').textContent = name;
+  section.querySelector('p').textContent = `${room}: ${books(sum(mine))} on ${mine.length} shelves`;
+  const drawing = svg('svg', { class: 'drawing', viewBox: `-10 -10 ${width + 20} ${height + 20}` }, section);
+  const said = document.createElement('p');
+  said.className = 'said is-quiet';
+  said.textContent = 'Tap a shelf when you have its photo. The darker, the more books.';
+  said.setAttribute('aria-live', 'polite');
+  section.append(said);
+  svg('polygon', { class: `case-${id}`, points: outline.join(' ') }, drawing);
+  for (const shelf of shelves) {
+    const group = svg('g', {}, drawing);
+    const front = svg('polygon', { class: 'shelf', points: shelf.polygon.join(' '), style: `--full: ${(100 * shelf.books) / most}%` }, group);
+    const xs = shelf.polygon.map((p) => p[0]);
+    const ys = shelf.polygon.map((p) => p[1]);
+    // Under the slope of the roof the low side has the room.
+    const x = shelf.polygon.length === 3 ? xs.reduce((a, b) => a + b) / 3 : (Math.min(...xs) + Math.max(...xs)) / 2;
+    const y = shelf.polygon.length === 3 ? ys.reduce((a, b) => a + b) / 3 : (Math.min(...ys) + Math.max(...ys)) / 2;
+    if (!shelf.books) {
+      front.classList.add('is-done');
+      continue;
+    }
+    const number = svg('text', { x, y, dy: '0.36em' }, group);
+    number.textContent = shelf.books;
+    const tick = svg('path', { d: `M${x - 62} ${y + 4}l42 44l82-92` }, group);
+    group.setAttribute('role', 'checkbox');
+    group.setAttribute('tabindex', '0');
+    group.setAttribute('aria-label', `${shelf.name}, ${books(shelf.books)}`);
+    const show = () => {
+      const done = state.done.includes(shelf.id);
+      front.classList.toggle('is-done', done);
+      group.setAttribute('aria-checked', done);
+      number.style.display = done ? 'none' : '';
+      tick.style.display = done ? '' : 'none';
+      return done;
+    };
+    const toggle = () => {
+      state.done = flip(state.done, shelf.id);
+      save();
+      said.textContent = `${capital(shelf.name)}: ${show() ? 'done' : `still to do, ${books(shelf.books)}`}.`;
+      said.classList.remove('is-quiet');
+      showProgress();
+    };
+    group.addEventListener('click', toggle);
+    group.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      toggle();
     });
-  };
-  boxes.forEach(b => b.addEventListener("change", () => { state[b.id] = b.checked; save(); update(); }));
-  fields.forEach(f => f.addEventListener("input", () => { state[f.id] = f.value; save(); }));
-  update();
+    show();
+  }
+  $('cases').append(section);
+}
 
-  document.getElementById("copy").addEventListener("click", async () => {
-    const out = fields.map(f => {
-      const label = f.closest("label")?.childNodes[0]?.textContent.trim() || f.id;
-      const group = f.closest(".fields")?.querySelector("h3")?.textContent || "";
-      return group + " | " + label + ": " + (f.value.trim() || "-");
-    }).join("\n");
-    const msg = document.getElementById("copied");
-    try { await navigator.clipboard.writeText(out); msg.textContent = "Copied. Paste it into the chat."; }
-    catch (e) { msg.textContent = "Copy was blocked. Select the fields and copy them by hand."; }
+function askWidth({ id, name, room, expected, margin }) {
+  const label = document.createElement('label');
+  label.className = 'field card';
+  label.innerHTML = '<b></b><small></small><span><input inputmode="decimal" autocomplete="off"> cm</span>';
+  label.querySelector('b').textContent = `${name}, ${room.toLowerCase()}`;
+  const [note, input] = [label.querySelector('small'), label.querySelector('input')];
+  const show = () => {
+    const width = Number(input.value.replace(',', '.'));
+    const off = width > 0 && Math.abs(width - expected) > margin;
+    note.classList.toggle('is-off', off);
+    note.textContent = off
+      ? `The app expects about ${expected}. Measure once more; if it stays the same, the tape is right.`
+      : width > 0
+        ? 'As expected.'
+        : `Expected: about ${expected}.${id === 'B' ? ' Measure below the slope of the roof.' : ''}`;
+  };
+  input.value = state.widths[id] ?? '';
+  input.addEventListener('input', () => {
+    state.widths = { ...state.widths, [id]: input.value };
+    save();
+    show();
+  });
+  show();
+  $('widths').append(label);
+}
+
+/** What a good photo looks like: a phone on its side with one shelf in it. */
+function drawExample() {
+  const frame = $('example');
+  svg('rect', { x: 6, y: 6, width: 408, height: 184, rx: 26, fill: '#0c1014' }, frame);
+  svg('rect', { x: 34, y: 16, width: 330, height: 164, rx: 5, fill: '#2a3036' }, frame);
+  svg('rect', { x: 46, y: 38, width: 306, height: 118, fill: '#4a525a' }, frame);
+  svg('circle', { cx: 389, cy: 98, r: 13, fill: 'none', stroke: '#fff', 'stroke-width': 3.5 }, frame);
+  const colours = ['#7a2e2b', '#2f5069', '#c9b98a', '#5d6b45', '#8a5a34', '#d8d2c4', '#3f3a5e', '#a8763b'];
+  let x = 49;
+  for (let n = 0; x < 330; n++) {
+    const [w, h] = [9 + ((n * 7) % 9), 80 + ((n * 23) % 29)];
+    svg('rect', { x, y: 156 - h, width: w, height: h, rx: 1, fill: colours[(n * 5) % 8] }, frame);
+    svg('rect', { x: x + w / 2 - 1, y: 156 - h + 12, width: 2, height: h * 0.55, fill: '#fff', opacity: 0.5 }, frame);
+    x += w + 1;
+  }
+}
+
+function showProgress() {
+  const done = todo.filter((s) => state.done.includes(s.id));
+  $('shelves').textContent = done.length === todo.length ? 'All shelves done' : `${done.length} of ${todo.length} shelves`;
+  $('books').textContent = done.length === todo.length ? 'Now the app may read' : `${books(sum(todo) - sum(done))} to go`;
+  $('progress').max = sum(todo);
+  $('progress').value = sum(done);
+}
+
+$('intro').textContent = `${books(sum(todo))} still have no name. A sharp photo of each of these ${todo.length} shelves solves most of that.`;
+$('counted').textContent = `Counted on ${new Date(`${counted}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.${kept ? '' : ' This browser forgets the ticks when you close the page.'}`;
+drawExample();
+cases.forEach(askWidth);
+cases.forEach(drawCase);
+showProgress();
+for (const box of document.querySelectorAll('input[type=checkbox]')) {
+  box.checked = state.checks.includes(box.id);
+  box.addEventListener('change', () => {
+    state.checks = flip(state.checks, box.id);
+    save();
   });
 }
+$('again').addEventListener('click', (e) => {
+  if (e.target.dataset.sure) {
+    if (kept) localStorage.removeItem(KEY);
+    location.reload();
+  }
+  e.target.dataset.sure = 'yes';
+  e.target.textContent = 'Tap again to clear everything';
+});
 </script>
 </body>
 </html>

@@ -1,27 +1,272 @@
 # Decisions
 
-Short records of choices made, newest last. Each says what was decided, why, and what would change it.
+Why Shelf is built the way it is, oldest first. Each one says what was decided, why, and what lost.
+D1 to D12 were made before there was any code. Under each of those stands what became of it.
 
-**D1. Web-first app, Capacitor as the escape hatch.** One TypeScript codebase runs on Android, laptop and TV (3D twin), and can be built and tested in cloud sessions. The camera sits behind its own interface; if the browser camera is not good enough on the user's phone, wrap with Capacitor and swap in a native camera plugin. *Revisit after the camera test on the real phone.*
+Changed since: [D4](#d4-models-by-role-the-local-one-first),
+[D8](#d8-two-scans-are-compared-as-rows-of-books),
+[D10](#d10-omnibuses-and-box-sets-have-their-own-place-in-the-data) and
+[D11](#d11-made-elsewhere-installed-at-home).
 
-**D2. Python backend (FastAPI, SQLAlchemy, Postgres).** Best ecosystem for image processing and OCR; Pydantic AI is Python. *Stable.*
+## D1. A web app, installed on the phone
 
-**D3. Pydantic AI for all model calls and agents; no custom agent loop.** It gives the loop, tools, validated structured output with retries, provider switching, fallback, approval pauses (deferred tools), evals and tracing. pi (TypeScript, coding-agent oriented) and Open WebUI as an engine were considered and rejected for the backend; Open WebUI becomes a model hub and a chat front end via MCP. *Stable.*
+One codebase in TypeScript runs on a phone, a laptop and a television, and can be tried out without
+a phone at hand. Lost: an app written for Android. Capacitor, a native shell around the same pages,
+is the way out if the browser's camera isn't good enough.
 
-**D4. Models by role, local first.** Roles (`spine_reader`, `detector`, `verifier`, `librarian`) map to endpoint chains in `config/models.yaml`. Local Qwen4-35B-A3B (Strata, OpenAI-compatible) first, OpenRouter (Muse Ember 1.1, Claude for development) as fallback. A health check skips a dead local endpoint instantly; bulk jobs can be set to wait for it. Every result records which model produced it. *Intelligence before cost.*
+*Still so.* The browser gives the full resolution of the sensor and the torch, so nothing asked for
+Capacitor yet. The proof is a scan with the two phones themselves.
 
-**D5. One verifier run per detection.** A run that waits for a person must not block the rest of the shelf, and small runs suit a 3B-active local model. Neighbours' readings are given as context. *Revisit if set-level reasoning suffers.*
+## D2. A server in Python
 
-**D6. Positions are geometry, descriptions are derived.** A placement stores a box in the unit's face frame (mm), orientation and reading order; "3rd from the top of the stack on the left" is generated. Compartments are polygons, so sloped-roof triangles work. *Stable.*
+FastAPI, SQLAlchemy and Postgres. Image processing and the agent library both live in Python.
 
-**D7. History is append-only.** `location_event` is the record; `placement` is the current projection. Bad scans can be undone; "last seen" is a query. *Stable.*
+*Still so.*
 
-**D8. Rescans diff by sequence alignment.** LCS over each compartment's reading order, after assigning observations to specific copies (nearest previous position wins among duplicates; conflicting editions never match). Removing one book doesn't make the rest look moved. *Stable.*
+## D3. Pydantic AI for everything that talks to a model
 
-**D9. Books in no database are first-class.** Works, editions and authors may originate from a model reading or manual entry and stay private to the library (`owner_library_id`). Needed for Afrikaans books and old sets. *Stable.*
+It has the loop, tools, structured answers that are checked and asked for again, streaming, a chain
+of models, and runs that can stop for a person and continue later. Lost: a loop of our own, pi, and
+Open WebUI as the engine. Open WebUI can still be a front end, through MCP (D22).
 
-**D10. Omnibus and containers modelled explicitly.** `edition_content` lists works inside an omnibus edition; `copy.container_copy_id` puts books inside a slipcase or box set; `book_set` + `volume_label` model publisher sets. *Stable.*
+*Still so.* That a run can stop and continue is what makes hints work.
 
-**D11. Development in cloud sessions, deployment on the home server.** Work continues while the user travels; the server is a deploy target reached over Tailscale; a GitHub self-hosted runner deploys on push. Photos live in a separate private captures repo. *Revisit if the captures outgrow GitHub.*
+## D4. Models by role, the local one first
 
-**D12. Permissive licences preferred.** Avoid AGPL dependencies (e.g. some YOLO distributions) so a product path stays open.
+Code asks for a role; the configuration says which models play it, in which order. The model at home
+comes first and a cloud model takes over when it doesn't answer. Every reading remembers which model
+it came from. Lost: naming models in the code, and choosing by price. A better answer goes before a
+cheaper one.
+
+*Changed.* There are four roles, but `detector` has nothing to do: the reader finds the spines
+itself (D15). New are a tempo for when somebody is waiting, and a list of cloud models that may be
+used (D13).
+
+## D5. One checker per doubtful spine
+
+A run that waits for a person shouldn't hold up the rest of the shelf, and a small question suits a
+small model. The neighbours on the shelf are given along. Lost: one conversation about a whole
+shelf.
+
+*Still so.* Up to twelve run side by side, and only for the spines that need it.
+
+## D6. A position is geometry, a description is worked out
+
+Stored are an outline in millimetres on the front of the bookcase, and the order on the shelf. "Top
+shelf, left half" is made from that. Shelves are polygons, so a sloping roof is no special case.
+Lost: storing shelf and position as text or numbers, which need updating whenever a neighbour moves.
+
+*Still so.*
+
+## D7. History is only added to
+
+`location_event` is the record, `placement` what follows from it now. That makes undoing a scan
+possible, and "where has it been" a question the database can answer.
+
+*Still so.*
+
+## D8. Two scans are compared as rows of books
+
+First every book seen gets matched with a copy, then the order is compared by the longest row that
+stayed the same. Taking one book out doesn't make the rest look moved. Lost: comparing position by
+position.
+
+*Changed, on three points.* A book within 5 centimetres of its old spot hasn't moved, whatever the
+order says. A book whose spot was in no photo isn't judged. And on the first look at a shelf, a book
+that is known elsewhere is a second copy.
+
+## D9. A book that no database knows is a real book
+
+Works, editions and authors may come from a spine or from a person, and then belong to this library
+only (`owner_library_id`). Local books and old sets need it. Lost: only accepting books with a
+number in some database.
+
+*Still so.*
+
+## D10. Omnibuses and box sets have their own place in the data
+
+`edition_content` lists the works in one volume, a set and a volume label describe a publisher's
+set, and `copy.container_copy_id` puts books in a box.
+
+*Changed.* The first two are used: an omnibus counts for each volume in it. A box is one book for
+now, because a photo of the outside doesn't show what is inside. Nothing fills in
+`container_copy_id`.
+
+## D11. Made elsewhere, installed at home
+
+Building and testing doesn't need the server at home; it only runs the result.
+
+*Changed.* There is no runner that installs every version by itself, and no separate repository for
+photos: the ten sample photos are in `datasets/samples`, and new ones go straight into the app.
+Installing and updating is a command, described in [SERVER](SERVER.md).
+
+## D12. Free licences
+
+No AGPL, so that everything stays possible with this code.
+
+*Still so,* checked on 22 December 2026. Every package in the app is MIT, ISC or (the fonts) OFL. On
+the server the Postgres driver, psycopg, is LGPL and the list of certificates, certifi, is MPL; the
+rest is as free as the app. Blender is GPL, but it only makes the rooms; nothing of it is in the
+app.
+
+---
+
+The rest came while building.
+
+## D13. A list of cloud models that may be used
+
+A cloud model has to be in `allowed_cloud_models` by its exact name, or the server doesn't start.
+Without it, a mistake in a name or a role could send hundreds of photos to an expensive model. Lost:
+trusting whoever edits the file, and a limit on the key alone.
+
+## D14. First a wide photo, then shelf by shelf
+
+One photo of the whole bookcase fills all its shelves at once, provisionally, and is the map on
+which every later photo finds its place. Photos from close by replace what it says. Lost: only
+photos from close by, with an empty library until the last shelf is done.
+
+## D15. The reader finds the spines
+
+The model that reads also says where each spine is, and image processing makes the outline exact.
+Lost: a detector trained for this, which would need many hand-drawn examples and one more model in
+memory.
+
+## D16. A photo finds its own shelf
+
+It is compared with the wide photo, which also gives every book its place in millimetres. So two
+photos may overlap, and nobody has to say where they are standing. Lost: labels or printed codes on
+the shelves, and choosing the shelf for every photo. Choosing still works, for when it isn't
+recognised.
+
+## D17. A second look at doubtful spines, twelve at a time
+
+Spines that weren't clear are cut out, turned upright, enlarged and shown again on one sheet. It
+costs one question per twelve spines, and because the second reading knows nothing of the first, two
+that agree mean something. Lost: one question per spine, and sending larger photos.
+
+## D18. A scan is applied at once, and can be undone
+
+Nearly everything in a scan is right, and going through it to say so is work nobody will do. So only
+doubts become questions, and one button takes the whole scan back. Lost: a list of changes to
+approve first.
+
+## D19. Jobs in Postgres, in the server itself
+
+Reading photos and looking up details are rows in the same database, and the same process works
+through them. Nothing is lost in a restart, and a backup of the database has it all. Lost: Redis
+with a worker of its own, which means two more things to keep running at home.
+
+## D20. The whole library on the phone
+
+It is one document of a few hundred kilobytes. With that, searching and leafing through is instant,
+works without a connection, and there is one simple rule: the server's version is the right one.
+Lost: asking the server for every screen, and a database in the browser that has to be kept in step.
+
+It holds as long as the library fits. Ten times as many books would still be a few megabytes.
+
+## D21. Changes are small messages with a number from the phone
+
+"Lend this copy to somebody" is shown at once and sent when possible. Sending it twice does no harm,
+because the server remembers the numbers. Lost: only changing things with a connection, and merging
+two versions of the whole library.
+
+## D22. One address for everything
+
+The server hands out the app, its data, the pictures and MCP, so there is one address to remember
+and one certificate. Lost: a separate web server in front of it.
+
+## D23. Links instead of passwords
+
+A link or QR code that works once signs a phone in for a year. Two people don't need accounts, and a
+lost phone can be signed out. Lost: passwords, and letting in everybody on the home network.
+
+## D24. Open sources for book data
+
+Open Library and Wikidata may be asked without a key, and what they say may be kept. Wikidata knows
+the order of a series, which is what finding gaps needs. Lost: Google Books, whose data isn't open;
+an adapter was written, but it isn't connected.
+
+## D25. Real sizes from books of a known edition
+
+Books with a published height were used as a ruler, so the bookcases have about the right size
+before anybody has measured. A tape measurement replaces it. Lost: waiting for that, and a bank card
+in the photo. See [CALIBRATION](CALIBRATION.md).
+
+## D26. The phone's own hearing and voice
+
+It answers at once, costs no memory next to the language model, and is there on every phone. Lost,
+for now: Whisper and Kokoro on the server. The server can pass speech on to them, but the app
+doesn't use that yet.
+
+The price: Chrome may send what is said to Google to recognise it.
+
+## D27. The librarian knows the catalogue by heart
+
+The whole list of books goes along with every question. That way it misses nothing, can combine
+("something short, funny, and not read yet"), and needn't look anything up before it speaks. Lost:
+searching first, by words or by meaning, which finds what you ask for but not what you should have
+asked. Above 2000 titles it does search.
+
+## D28. Librarians with a character
+
+Somebody with a taste gives better advice than a neutral voice, and is nicer to talk to. All follow
+the same rules about what they may claim, and there is a plain one for whoever prefers that. Lost:
+one neutral assistant.
+
+Some of them come out of novels that are still in copyright. At home that is fine, but before this
+is ever published or sold they have to go: `GUESTS` in `ai/personas.py`, the ones with a `from` in
+the app's `lib/persona.ts`, and their portraits in `public/people`.
+
+## D29. The lens reads, the library decides
+
+The model only says which books are in the picture. Whether you have them is looked up. So it can
+misread a title, but never invent that you own it. Lost: asking the model "do we have this?".
+
+## D30. Rooms built in Blender, with their light in pictures
+
+A few photos are too little for a scan of a room, and the phones have no LiDAR. A room modelled from
+them, with the bookcase exactly as the library knows it, is sharp from every side, and following the
+light beforehand gives real shadows that cost the phone nothing. Lost: photogrammetry and point
+clouds, and working out the light on the phone.
+
+## D31. three.js without a layer in between
+
+All books of a room are one object with one drawing instruction and a shader of its own. React has
+nothing to manage there. Lost: React Three Fiber.
+
+## D32. One sheet of spines per bookcase
+
+The server puts all cut-outs of a bookcase on one large picture. The phone fetches one file and
+never has to switch while drawing. Lost: a picture per spine, hundreds of them.
+
+## D33. A preview that brings its own server
+
+The server at home was broken when the app was ready to be looked at. In the preview the same
+screens run over a copy of the library, with a small server inside the page. Lost: a demonstration
+server on the internet, with somebody's library on it.
+
+## D34. Answers of models can be recorded
+
+While developing, a question that was asked before gets the same answer again. Runs over real photos
+then cost nothing and can be compared. Lost: made-up answers, which never go wrong in the way real
+ones do. The tests use a drawn bookcase, so they don't need a recording.
+
+## D35. A backup is one file
+
+`shelf backup` writes all tables and pictures to a zip over the normal database connection, and
+`shelf restore` brings an old one up to date. Lost: `pg_dump` with a copy of the folder next to it,
+which are two halves to keep together, and which needs a version that fits the database.
+
+## D36. Ornaments are made in code
+
+In a room with its light in pictures nothing can move, and an ornament that does something when it
+is tapped has to. So those are drawn by the phone itself, each from a small piece of code that is
+only fetched when there is such an ornament. Lost: leaving them in the room as Blender made it, and
+ready-made models, which are large and never the ones in this house. As long as nobody has made one,
+its own photo stands there on a card.
+
+## D37. The book club is one answer
+
+With several librarians in the room, one model writes what all of them say. So they hear each other,
+the second one brings something new, and it takes as long as one answer. Lost: asking the model once
+for each of them, which gives six answers that don't know about each other.

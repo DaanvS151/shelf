@@ -1,62 +1,258 @@
-# Shelf (working name)
+# Shelf
 
-A home-library app: scan bookshelves with a phone, identify every book with AI (an agent checks the vision work and asks a person only when unsure), record exactly where each physical copy sits, keep that current with quick rescans, search and explore, and check "do I already own this?" in a bookshop. Later: a voice librarian and a 3D digital twin of the bookcases.
+Shelf knows the books in a house: which ones there are, on which shelf each one stands, what is
+missing from a series, and who borrowed what. You photograph a bookcase, it reads the spines, and
+from then on it can tell you where to reach.
 
-- Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
-- Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
-- Capture checklist (before the trip): [docs/CAPTURE_GUIDE.md](docs/CAPTURE_GUIDE.md)
+It runs on a computer at home. Two people use it on their phones as an app that opens at once and
+keeps working without a connection. Reading spines and answering questions is done by a language
+model: one on the same computer first, and one in the cloud when that one doesn't answer. What it
+knows about books comes from open sources, Open Library and Wikidata.
 
-## Layout
+## How far the library is
 
+The first library was read from ten photos: two of whole bookcases and eight close-ups. On 22
+December 2026 it held:
+
+| | |
+|---|---|
+| Books seen | 827, on 45 shelves in two bookcases |
+| Known by title | 178 |
+| Waiting for somebody's answer | 15 |
+| Not readable in these photos | 634 |
+
+So the next step is better photos: [the capture guide](docs/CAPTURE_GUIDE.md) says what to
+photograph, and in which order. Installing it at home is in [docs/SERVER.md](docs/SERVER.md).
+
+## What it can do
+
+**Find a book.** Search answers while you type, on the phone itself. Typing mistakes, missing
+accents and half words are forgiven. It also finds the volumes you don't have yet, wishes, and
+spines that nobody has put a name to. Nothing found? Ask about it, put it on the wish list, or add
+it by hand.
+
+**See where it stands.** The page of a book shows the book as you would hold it, with its own spine,
+so you know what to look for. It says on which shelf that is, and shows the photo: first the
+bookcase, then the shelf, then the spine. From there you take it out, lend it, move it or put it
+back, and see where it has been. It also has the synopsis, the series with its gaps, and for each
+person how far they are, their stars and their notes.
+
+**Scan.** One photo per shelf. The app finds out by itself which shelf a photo shows, compares it
+with what it knew, and says what is new, what moved and what it no longer sees. The result is
+applied at once and can be undone as a whole.
+
+**Answer a question.** What it isn't sure of, it asks: yes, another book, or not a book. A hint in
+your own words sends it off to try again.
+
+**Lens.** For in a shop. Point the camera at a book, a pile, a whole shelf or a barcode, and hear
+whether you have it or whether it fills a gap in a series.
+
+**Talk to the librarian.** By voice or in writing. The librarian knows the whole catalogue by heart
+and shows the books it names. You choose who answers: one of the app's own librarians, somebody out
+of a novel, or the book club: up to six of them who talk it over.
+
+**Walk through the rooms.** Both rooms in 3D, modelled from the photos, by daylight or lamplight,
+with the real spines on the shelves. A search lights books up; a tap takes one down. The whole
+bookcase can be sorted by colour, height, author or year, and put back as it really stands. Tap the
+ornaments as well.
+
+**Add a place.** Any other bookcase needs one photo and the number of shelves. With its width in
+centimetres every size is right as well.
+
+**Share it.** A one-time link or QR code signs a phone in; there are no passwords. Another program
+can look things up through MCP.
+
+Searching, looking around and changing things work without a connection; changes are sent later.
+Scanning, the lens, the librarian and the 3D rooms need the server.
+
+## Run it for development
+
+You need Python 3.13 with [uv](https://docs.astral.sh/uv/), Node 22 or newer, and PostgreSQL 16 with
+a user, a password and a database that are all called `shelf`. With Docker that is:
+
+```sh
+docker run -d --name shelf-dev-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=shelf -e POSTGRES_PASSWORD=shelf postgres:16
 ```
-backend/            Python 3.13 (uv): FastAPI, SQLAlchemy/Alembic, Pydantic AI
-  src/shelf/domain/   pure logic: geometry (compartments, runs, stacks), rescan diff
-  src/shelf/ai/       model roles + fallback, spine reader, verifier agent
-  src/shelf/imaging/  quality checks, crops, tiles, perspective correction
-  src/shelf/metadata/ Open Library, Wikidata, Google Books, ISBN tools
-  src/shelf/db/       schema, migrations, queries
-  src/shelf/eval/     scoring and the spine-reading bake-off
-  config/             models.example.yaml (copy to models.yaml)
-app/                web app (Vite + React + TypeScript, installable PWA), prototype
-datasets/samples/   10 sample shelf photos + DRAFT labels (private photos: keep repo private)
-infra/              docker-compose for the home server
-docs/               design docs and the capture checklist page
-```
 
-## Backend
+**The server.** Start everything from `backend/`, because paths in the settings are relative.
 
 ```sh
 cd backend
 uv sync
-uv run pytest            # DB tests need PostgreSQL (SHELF_TEST_DATABASE_URL), else they skip
-uv run ruff check . && uv run ruff format --check .
+cp config/models.example.yaml config/models.yaml   # then fill in where your models are, see below
+uv run alembic upgrade head                        # makes the tables
 ```
 
-## Spine-reading bake-off (run on the home server)
-
-Compares how well each model reads the sample photos. Works on Windows, macOS or Linux.
+**A library.** One of these two:
 
 ```sh
-# Windows: install uv first:  powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+# The two bookcases, read again from the sample photos. Every photo goes to the models in
+# models.yaml, so with a cloud model this costs money.
+uv run shelf seed ../datasets/house/house.json --closeups ../datasets/samples
+
+# An empty library. Bookcases are then added in the app, under Scan.
+echo '{"rooms": [], "units": []}' > empty.json
+uv run shelf seed empty.json --no-details
+```
+
+**Start it.** The server also does the work in the background; Vite serves the app and passes
+everything else on to port 8000.
+
+```sh
+uv run uvicorn --factory shelf.api.app:create_app --port 8000
+```
+
+```sh
+cd app
+npm ci
+npm run dev
+```
+
+**Sign in.** This prints a link and a QR code for the owner; `--person` makes one for somebody else.
+
+```sh
 cd backend
-uv sync
-cp config/models.example.yaml config/models.yaml   # set Strata's Tailscale address and model id
-# set the keys in the environment (PowerShell: $env:OPENROUTER_API_KEY="..."; $env:STRATA_API_KEY="...")
+uv run shelf link --address http://localhost:5173
+```
+
+After `npm run build` the server serves the app itself, on its own address. Browsers only allow the
+camera, and some other things the app needs, on `localhost` or over https, so for a phone follow
+[docs/SERVER.md](docs/SERVER.md). `http://localhost:8000/api/docs` lists the API.
+
+### Settings
+
+Environment variables, or lines in `backend/.env`:
+
+| Setting | Default | |
+|---|---|---|
+| `SHELF_DATABASE_URL` | `postgresql+psycopg://shelf:shelf@localhost:5432/shelf` | |
+| `SHELF_STORAGE_DIR` | `data/storage` | Photos, spines and covers |
+| `SHELF_MODELS_CONFIG` | `config/models.yaml` | Which model does what |
+| `SHELF_APP_DIR` | `../app/dist` | The built app |
+| `SHELF_CONTACT` | none | An e-mail address that goes along with questions to Open Library, which then answers three times as many per second |
+| `SHELF_RUN_JOBS` | `true` | Do the background work in this process |
+| `SHELF_JOB_CONCURRENCY` | `6` | How many jobs at once |
+| `SHELF_MODEL_CACHE_DIR` | none | Record the answers of models here and replay them, so that a second run costs nothing |
+| `SHELF_VOICE_URL` | none | A voice server; the app doesn't use it yet |
+
+The keys of the models are not among them. They are read from the environment only, under the names
+that `models.yaml` gives them:
+
+```sh
+export OPENROUTER_API_KEY=...
+```
+
+Without a key for a cloud model, take that model out of the lists under `roles` in `models.yaml`.
+Otherwise nothing is read, not even by a local model that works. How to add or swap a model is in
+[ARCHITECTURE](docs/ARCHITECTURE.md#models-and-how-to-swap-them).
+
+## Where things are
+
+```
+app/                    the app: React, TypeScript, Vite, three.js
+  src/screens             the screens
+  src/components          what they share
+  src/data                the library on the phone: search, changes, what still has to be sent
+  src/lib                 voice, photos, addresses, geometry
+  src/twin                the rooms in 3D
+  src/demo                the server of the preview, inside the page
+  public/rooms            the rooms as Blender made them
+  public/people           portraits of the librarians
+  e2e                     tests in a browser
+backend/                the server: FastAPI, SQLAlchemy, Postgres
+  src/shelf/api           the addresses the app talks to
+  src/shelf/services      scans, changes, questions, book details, places, sign-in
+  src/shelf/pipeline      from a photo to known books
+  src/shelf/imaging       finding a photo in the bookcase, straightening, cutting out spines
+  src/shelf/ai            the models by role; reader, checker, librarian and lens
+  src/shelf/metadata      Open Library, Wikidata, comparing titles
+  src/shelf/domain        comparing shelves, geometry, names of shelves
+  src/shelf/db            the tables
+  src/shelf/eval          comparing models on the sample photos
+  migrations              changes to the tables
+  config                  models.example.yaml
+twin/                   the Blender scripts that make the rooms
+datasets/               the sample photos, what is in them, and the layout of both bookcases
+infra/                  Docker Compose for the server at home
+docs/                   see below
+```
+
+## Test it
+
+```sh
+cd backend
+uv run pytest                                      # needs Postgres, see below
+uv run ruff check && uv run ruff format --check
+
+cd app
+npm run typecheck
+npm test                                           # the parts
+npx playwright test                                # the whole app in a browser
+```
+
+The tests that need Postgres start from a database called `shelf_test`, and make and drop a
+temporary one of their own. So make that one once, as a user who may make databases:
+
+```sh
+docker exec shelf-dev-db createdb -U shelf shelf_test
+```
+
+Without it those tests are skipped, and the browser tests don't start. `SHELF_TEST_DATABASE_URL`
+points them at another server. Nothing real is asked: a drawn bookcase, a stand-in model and a
+stand-in Open Library take the place of the outside world. Tests of the real services run only with
+`SHELF_LIVE_TESTS=1`.
+
+The browser tests build the app, start the real server on a database of its own, and stop it
+afterwards. They need Playwright's browser once: `npx playwright install chromium`.
+
+## Other things you may want to do
+
+All from `backend/`, unless it says otherwise.
+
+**Compare models on the sample photos.** The names are those in `models.yaml`. The results come in
+`reports/` at the top of the repository and can be scored again later.
+
+```sh
 uv run shelf models check
 uv run shelf bakeoff --endpoints local-qwen,muse-ember
+uv run shelf score ../reports/bakeoff-<time>
 ```
 
-The report lands in `reports/bakeoff-<time>/report.md`, with each model's raw output saved so it can be re-scored after the labels are corrected: `uv run shelf score reports/bakeoff-<time>`.
-
-The labels in `datasets/samples/labels.yaml` are a **draft** made from chat-resized photos; treat the numbers as indicative until the real answer key exists.
-
-## Home server
+**Save the library with all its pictures in one file, and put it back.** The server at home does the
+first every night. Stop the server before the second; if there is a library already, `--replace`
+throws that away.
 
 ```sh
-cd infra
-cp .env.example .env      # fill in
-docker compose up -d
+uv run shelf backup shelf.zip
+uv run shelf restore shelf.zip
 ```
 
-Not yet run on the real server.
+**Look up missing synopses, covers and series.** This also happens by itself at night.
+
+```sh
+uv run shelf enrich
+```
+
+**Make the preview,** a version of the app that needs no server. First the page, then the data,
+because the build empties its folder.
+
+```sh
+cd app && npx vite build --mode demo
+cd ../backend && uv run shelf preview ../app/dist-demo/data
+```
+
+**Make the 3D rooms again,** for example when a bookcase has been filled differently: see
+[ARCHITECTURE](docs/ARCHITECTURE.md#the-rooms-in-3d).
+
+## Documents
+
+| | |
+|---|---|
+| [CAPTURE_GUIDE](docs/CAPTURE_GUIDE.md) | What to photograph and measure at home, and in which order |
+| [capture-guide/](docs/capture-guide/README.md) | The same as a checklist for on the phone |
+| [SERVER](docs/SERVER.md) | Installing it at home, phones, backups, and what to do when something is wrong |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | How it works |
+| [DECISIONS](docs/DECISIONS.md) | Why it works that way, and what was not chosen |
+| [CALIBRATION](docs/CALIBRATION.md) | How the sizes of the bookcases were found, and how to correct them |
+| [ROADMAP](docs/ROADMAP.md) | What is done, what is waiting, what could come next |

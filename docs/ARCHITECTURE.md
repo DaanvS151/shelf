@@ -1,175 +1,463 @@
-# Shelf: architecture (v0.1)
+# How Shelf works
 
-*Working name. Initial design, 19 December 2026. Open questions are listed at the end.*
+What is there, and how the parts work together. Why it was built this way, and what was not chosen,
+is in [DECISIONS](DECISIONS.md).
 
-Shelf is a home-library app: it scans bookshelves with a phone camera, identifies every book, records exactly where each physical copy sits, keeps those positions current as books move, and lets you search, explore and check "do I already own this?" in a bookshop. Later it adds a voice librarian and a 3D digital twin of the bookcases.
+- [The parts](#the-parts)
+- [What is stored](#what-is-stored)
+- [From a photo to books on a shelf](#from-a-photo-to-books-on-a-shelf)
+- [The second scan of a shelf](#the-second-scan-of-a-shelf)
+- [How doubts reach a person](#how-doubts-reach-a-person)
+- [On the phone: fast, and without a connection](#on-the-phone-fast-and-without-a-connection)
+- [The librarian](#the-librarian)
+- [The lens](#the-lens)
+- [The rooms in 3D](#the-rooms-in-3d)
+- [Models, and how to swap them](#models-and-how-to-swap-them)
+- [What is known about a book](#what-is-known-about-a-book)
+- [Work in the background](#work-in-the-background)
+- [Who gets in](#who-gets-in)
+- [The preview without a server](#the-preview-without-a-server)
+- [Limits to know about](#limits-to-know-about)
 
-## 1. Goals
+## The parts
 
-- **Know every book and where it is.** Position precise enough to walk up and put a finger on it.
-- **Keep it current cheaply.** A rescan of a compartment is one photo; the app reports what changed.
-- **Agent first, human last.** Models read and verify; a person only confirms what the agent cannot settle.
-- **Intelligence before cost.** Use the strongest available model for each job; cost is a secondary concern because the primary model runs locally.
-- **No vendor lock-in.** Any model behind an OpenAI-compatible API works; open data sources; open-source libraries (permissive licences preferred over AGPL so a product path stays open).
-- **Fast.** Search, "where is it" and "do I own this" answer instantly and offline from data on the phone.
-- **Built like a product.** Multi-tenant from day one, self-hostable, containerised.
-
-Non-goals for v1: social features, reading-progress tracking beyond read/unread, e-books.
-
-## 2. System overview
-
+```mermaid
+flowchart LR
+  subgraph phone["Phone"]
+    app["App<br/>React, three.js"]
+    kept[("Library and<br/>unsent changes")]
+    app --- kept
+  end
+  subgraph home["Computer at home"]
+    server["Server<br/>FastAPI and the job queue"]
+    db[("Postgres")]
+    pictures[("Pictures<br/>on disk")]
+    local["Local model"]
+    server --- db
+    server --- pictures
+    server -->|first| local
+  end
+  app -->|"https, over Tailscale"| server
+  server -->|"when that fails"| cloud["Cloud model<br/>through OpenRouter"]
+  server --> sources["Open Library<br/>Wikidata"]
+  other["Another program"] -->|MCP| server
 ```
- Phone (web app, installable; Capacitor wrapper optional)        Home server (Docker Compose, Windows 10 + WSL2)
- ├─ local catalog (SQLite in the browser)  ◄──── sync ────►      ├─ api      FastAPI: REST + MCP server
- ├─ camera capture + on-device barcode scan                      ├─ worker   scan pipeline jobs, agents
- ├─ review queue, search, where-is-it                            ├─ postgres catalog, locations, events
- ├─ 3D viewer (three.js)                                         └─ storage  photos and crops (disk / S3-compatible)
- └─ voice UI                                                              │
-                                                     ┌────────────────────┴──────────────────┐
-                                           Models (by role, with fallback)          Book data sources
-                                           ├─ local: Qwen4-35B-A3B via Strata       ├─ Open Library (primary)
-                                           │   (OpenAI-compatible, over Tailscale)  ├─ Wikidata (series, authors)
-                                           └─ cloud: OpenRouter (Muse Ember 1.1,    ├─ Google Books (optional)
-                                               Claude for development)              └─ own records (Afrikaans etc.)
+
+One process does everything on the server: it answers the app, works through the jobs, serves the
+files of the app itself and speaks MCP. Postgres holds all data, the job queue included. Pictures
+are ordinary files, named after their content, so a picture never changes under its name and a phone
+may keep it for ever.
+
+The app is a website that installs itself on the phone (a PWA). It doesn't depend on Android.
+
+## What is stored
+
+| Tables | |
+|---|---|
+| `work`, `edition`, `author` | What was written, in which printing, and by whom |
+| `copy` | One book in this house. Two copies of the same edition are two rows |
+| `series`, `series_entry` | All volumes of a series, also those nobody here has |
+| `room`, `unit`, `compartment` | A room, a bookcase or other place, and a shelf or part of one |
+| `placement` | What stands where now: outline, order on the shelf, and the photo it was seen in |
+| `location_event` | Everything that ever happened to a copy. Only added to, never changed |
+| `scan_session`, `capture`, `detection` | A scan, its photos, and each thing seen in them, with every reading |
+| `review_item` | A question for a person, with the conversation of the checker that asked it |
+| `loan`, `user_book_state`, `wishlist_item` | Who has it, how far each person is, and wishes |
+| `client_op` | Changes that were applied already, by the number the phone gave them |
+| `metadata_cache` | Answers of Open Library and Wikidata |
+
+Everything belongs to a `library`, and people are members of it.
+
+**A position is geometry.** Each outline is stored in millimetres on the front of the bookcase,
+measured from its top left corner. "Third shelf from the top, right section, seventh from the left"
+is worked out from that when it is needed
+([`domain/shelf_names.py`](../backend/src/shelf/domain/shelf_names.py)), so it can't get out of
+step. Only a short code such as `A-2-3` is stored with a shelf. How the millimetres were found is in
+[CALIBRATION](CALIBRATION.md).
+
+## From a photo to books on a shelf
+
+```mermaid
+flowchart TD
+  photo["Photo from the phone"] --> check["Store it, and judge<br/>sharpness, light and tilt"]
+  check --> find["Find it in the wide photo<br/>of the bookcase"]
+  find --> read["The reader lists everything<br/>it sees, with a box around it"]
+  read --> cut["Each spine: exact outline,<br/>straight cut-out, colour"]
+  cut --> sure{"Title read<br/>with confidence?"}
+  sure -->|no| look["Second look: enlarged,<br/>twelve spines to a sheet"]
+  sure -->|yes| who
+  look --> who{"Which book is it?"}
+  who -->|"not clear"| checker["The checker looks it up<br/>and weighs it"]
+  who -->|"ours already, or<br/>in Open Library"| settle
+  who -->|"hardly readable"| settle
+  checker --> settle["Settle: compare all photos<br/>with the library, in one go"]
+  settle --> book["A book in its place"]
+  settle --> person["A question for a person,<br/>if the checker wasn't sure"]
+  settle --> closer["A spine without a name,<br/>until there is a better photo"]
 ```
 
-Everything server-side runs in containers on the home server and is reached over Tailscale. Nothing is exposed to the public internet.
+The steps up to the last one are done for each photo on its own, several at a time, while the person
+takes the next one ([`services/scans.py`](../backend/src/shelf/services/scans.py)).
 
-## 3. Components
+**It comes in.** The app sends the photo as the camera made it. The server keeps it at no more than
+4096 pixels, without the place and time that phones write into photos. A photo that is too dark,
+blurred, crooked or full of glare is read all the same, but the app says what is wrong and suggests
+another try.
 
-### 3.1 Phone app
-- **Web-first:** TypeScript + React + Vite, installable PWA. If the browser camera proves too limited on the user's phone (focus, lens choice, background uploads), the same app is wrapped with Capacitor and the camera module is swapped for a native plugin. The camera sits behind its own interface from day one so that swap is contained.
-- **Local-first data:** the full catalog (a few MB) lives on the phone in SQLite (WASM, stored in OPFS). Search, where-is-it and do-I-own-this never wait on the network. Photos and crops are fetched on demand and cached.
-- **On-device work:** barcode scanning (zxing, compiled to WASM, in a Web Worker), capture quality checks (blur, tilt, glare) before upload.
-- **3D:** three.js (React Three Fiber), instanced meshes and a texture atlas of real spine crops.
+**Which shelf is it?** The photo is compared with the wide photo of each bookcase: points that look
+the same in both (SIFT), and at least twelve of them that agree on one perspective
+([`imaging/align.py`](../backend/src/shelf/imaging/align.py)). From then on every pixel has a place
+in millimetres on the bookcase. If nothing fits, the shelf the person chose is used, and the photo
+is taken to show that shelf from end to end. Without that, the app asks which shelf it was.
 
-### 3.2 API server
-- Python 3.13, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2.
-- REST API generated into a typed TypeScript client (OpenAPI).
-- Also exposes an **MCP server** (Streamable HTTP) with library tools (`search_library`, `where_is`, `book_info`, `series_gaps`), so Open WebUI, Claude Desktop or any MCP client can chat with the library.
+**Read it.** The reader gets the photo at up to 2048 pixels and lists everything it sees, books and
+other things, with a box, title, author, language and how sure it is. The boxes are rough, so the
+server finds the real outline of every spine itself, leaning ones included, and cuts it out straight
+([`pipeline/vision.py`](../backend/src/shelf/pipeline/vision.py)).
 
-### 3.3 Worker
-- Runs the scan pipeline as background jobs (Postgres-backed queue to start; durable-execution integration later if needed).
-- The phone uploads and moves on; results arrive in the review queue while the user keeps scanning.
+**A second look.** Spines without a title, or read with less than 0.7 confidence, are cut from the
+full photo, turned upright, enlarged and shown again, twelve to a sheet. When both looks agree the
+confidence goes up; when they contradict each other it stays at 0.6 at most.
 
-### 3.4 AI layer
-- **Pydantic AI** provides the agent loop, tool calling, structured output with validation and retries, provider switching, approval pauses (deferred tools), streaming, evals (pydantic-evals) and OpenTelemetry tracing. We write tools, prompts and output schemas; no custom loop code.
-- **Models are assigned by role**, each role mapping to an ordered list of model endpoints (first available wins via `FallbackModel`):
+**Which book is it?** Cheap steps first
+([`pipeline/identify.py`](../backend/src/shelf/pipeline/identify.py)):
 
-| Role | Job | Default chain |
+1. The library itself. The same title and author, a little easier when the book stood in this place
+   before. A worn spine nobody can read is recognised by its place, size and colour.
+2. An ISBN on the spine, or a title in Open Library that fits, together with its author. A title
+   alone is enough only if no other well-known book has it.
+3. The checker, a small agent that searches book data and the library, looks at the neighbours on
+   the shelf, and decides. It may save an answer by itself from a confidence of 0.85.
+4. A person.
+
+What was read with less than 0.45 confidence, and wasn't recognised in the first step, goes no
+further. It stays on the shelf as a spine without a name until there is a better photo. A clearly
+readable book that no database knows is kept, after a check, with the title on its spine.
+
+**Wide photos** go the same way, shelf by shelf: every shelf is cut out of the photo and
+straightened, and eight are read at once. What comes out is provisional. It fills the shelves, but
+raises no questions, and a photo from close by always replaces it.
+
+## The second scan of a shelf
+
+There is no difference between a first scan and a later one, except for what the library knows
+already. When all photos of a scan have been read, everything is compared in one go
+([`domain/diff.py`](../backend/src/shelf/domain/diff.py),
+[`pipeline/compartment.py`](../backend/src/shelf/pipeline/compartment.py)):
+
+1. **Overlapping photos.** The same book in two photos becomes one, nearest pairs first and never
+   further than 60 mm apart. A whole spine wins from one that was cut off by the edge of the photo.
+   Two copies side by side stay two.
+2. **What was in the picture?** Shelves where something was seen, that the person chose, or of which
+   one photo shows at least 60%. A book whose spot was in no photo is never reported as gone.
+3. **Who is who?** Every book seen is matched with a copy, cheapest pairs first: the same edition in
+   the same place costs nothing, another shelf costs more. On the first look at a shelf, a book that
+   is also known elsewhere counts as a second copy, unless this scan looked there too and didn't
+   find it. In all other cases it has moved.
+4. **Did it move?** The order on the shelf is compared with the longest row of books that kept their
+   order. A few centimetres of shifting is not moving.
+
+| The report says | when |
+|---|---|
+| New | it wasn't in the library |
+| Came from another shelf, moved on this shelf | it was, somewhere else |
+| Found again | it was missing, or had no place yet |
+| Not seen | it should have been in the photo. It is marked missing, not removed |
+| Corrected | it had only been read from the wide photo, and wrongly |
+| A question, or needs a photo | nobody knows yet what it is |
+
+A lent book that stands on its shelf again is back: the loan is closed by itself.
+
+The result is applied at once, in one transaction. "Undo this scan" puts everything back as it was,
+unless a newer scan covers the same shelves; then that one has to go first. A scan nobody finishes
+is finished by itself, about half an hour after its last photo.
+
+## How doubts reach a person
+
+```mermaid
+sequenceDiagram
+  participant C as Checker
+  participant S as Server
+  participant P as Person
+  C->>S: Save "Works", 0.6 sure
+  S->>S: Below 0.85: stop, keep the conversation
+  S->>P: Question, with the spine and what the checker saw
+  alt Yes, or another book
+    P->>S: That's it
+    S->>S: The spine becomes a book in the library
+  else A hint
+    P->>S: "It's the one with Billy Budd"
+    S->>C: Goes on where it stopped, with the hint
+    C->>S: Saves it, or asks again
+  end
+```
+
+A question is a detection with a proposal, a few alternatives and a reason
+([`services/reviews.py`](../backend/src/shelf/services/reviews.py)). In the app they come one after
+the other under Scan, each with the spine large on the screen. "Not a book" turns it into an
+ornament, "I don't know either" takes it off the list.
+
+The checker isn't started again for a hint. Its conversation is stored in the database with the
+question, and continues with "the person says this is wrong" and the hint.
+
+A spine that can't be read is not a question, because a person can't answer it from the same photo.
+Those are counted on the drawing of the bookcase under Scan: the number on a shelf is what is still
+to be read there. Whoever knows the book can still name it: tap the spine, "I know this book".
+
+## On the phone: fast, and without a connection
+
+```mermaid
+sequenceDiagram
+  participant A as Screen
+  participant K as Kept on the phone
+  participant S as Server
+  A->>K: Open the app
+  K-->>A: Library as it was, shown at once
+  A->>S: Anything newer than this?
+  S-->>A: No, or the whole library again
+  Note over A,S: Somebody lends a book
+  A->>A: Shown as lent immediately
+  A->>K: Change, with its own number
+  A->>S: Change, as soon as there is a connection
+  S-->>A: Done, or why not
+```
+
+**The whole library is on the phone.** It is one JSON document: 948 KB for these 827 books, 252 KB
+as it is sent. The server keeps it ready for each person and gives it a revision number, so asking
+for news costs next to nothing when there is none
+([`services/snapshot.py`](../backend/src/shelf/services/snapshot.py),
+[`app/src/data`](../app/src/data)). Everything on the screen is worked out from it on the phone,
+search included. That is why the app reacts at once, and why it doesn't care about the connection.
+
+**Changes are shown first and sent later.** Taking out, lending, moving, notes and the rest get a
+number on the phone, go into a list, and are sent in order. If the answer got lost they are sent
+again, and the server, which remembers the numbers, does nothing the second time. When the server
+refuses something, the app says why and lets that change go.
+
+**Pictures** are fetched in the size the screen needs and kept, up to 6000 of them. The app itself
+is kept as well. A new version is fetched in the background, after which the app reloads itself
+once.
+
+Not everything can work like that. Reading photos, the lens, the librarian, looking up a book by
+title and the 3D rooms need the server.
+
+## The librarian
+
+The model gets the whole catalogue with every question, shelf by shelf: a line per title with its
+author, year, series, spot and colour, and whether you have read it. That is possible up to 2000
+titles, roughly 80,000 tokens. So it needn't search, and it can answer "something short and funny
+that I haven't read". A larger library is searched with a tool instead
+([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)).
+
+For more it has tools: the details of a book, the state of a series, and Open Library for books that
+aren't here.
+
+**Books in the answer.** After a title the model writes its number, as in `[b12]`. The server takes
+those out while the answer streams by, and tells the app which book was just named. The app shows
+its cover, or, in the 3D room, takes it off the shelf.
+
+**Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
+more; `paces` in the model configuration says how that is done for each model. If an answer fails
+before a word was said, it is tried once more.
+
+**Voice** is done by the phone: its own speech recognition, and its own voices, which start with the
+first sentence while the rest is still being written.
+
+**Characters** are texts in [`ai/personas.py`](../backend/src/shelf/ai/personas.py): people with a
+taste and a way of speaking, some made for this app and some out of a novel, and one without any
+character. They come with manners, such as answering first and not making anything up about a book.
+
+**The book club** is up to six of them in one room. It is still one question to the model and one
+answer: the model writes who says what, each turn on a line of its own with a name in front, and the
+app gives every turn its own face and voice ([`lib/turns.ts`](../app/src/lib/turns.ts)). A plain
+question is answered by one of them, a matter of taste by two or three.
+
+**A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The server
+keeps it in memory only; after a restart it begins anew. A photo can go along with a question.
+
+Another program can look things up through MCP at `/mcp/`, with a token from More, "Connect another
+app". It can search, see a book, a series, what is lent out and an overview, and it can't change
+anything.
+
+## The lens
+
+The camera picture goes to the model, which does one thing: say which books are in it, 15 at most.
+What to say about them is decided by the library
+([`services/lens.py`](../backend/src/shelf/services/lens.py)): you have it, you have it inside
+another volume, it is on the wish list, it is missing from a series you have, or it is new. For that
+last part Open Library and Wikidata get eight seconds; after that the answer comes without them. A
+barcode needs no model at all, and is recognised by the phone.
+
+## The rooms in 3D
+
+Made once, in Blender ([`twin/`](../twin)):
+
+1. `textures.py` draws the surfaces: wood, plaster, floor. None of them is a photo.
+2. `rooms.py` builds the room from sizes estimated in the photos, and the bookcase from the library
+   itself, every shelf where it was measured. The books are there as plain blocks, so that they cast
+   shadows.
+3. `bake.py` follows the light through the room, by day and in the evening, and stores it in images:
+   one for the bookcase, one for the room, and one for the light that reaches the spines.
+4. `publish.py` puts the result in `app/public/rooms`, about 3 MB for both rooms together.
+
+Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
+
+- The light is in the images, so a phone only has to multiply. Day changes into evening by blending
+  two of them.
+- All books are drawn at once, as one object with as many copies as there are books. Their spines
+  come from one large picture per bookcase that the server puts together from the cut-outs
+  ([`services/atlas.py`](../backend/src/shelf/services/atlas.py)). A book without a usable picture
+  gets a spine with its title set in type.
+- Nothing is drawn while nothing moves, so the phone stays cool.
+- The room is stretched to the measured size of the bookcase, so after a tape measurement nothing
+  has to be made again.
+- A bookcase nobody modelled gets a simple room, made on the spot from its measurements
+  (`plain.ts`).
+- Ornaments are objects of their own (`decor/`). Each kind is made in code and does something when
+  it is tapped; one that nobody has made yet is its own photo on a card. The app recognises the kind
+  by its name, so a wrong name can be put right on the page of the ornament. Blender only has a
+  plain shape in its place, for the shadow.
+
+To make the rooms again, for example when a bookcase has been filled differently, use a separate
+Python environment with `bpy`, `numpy`, `shapely`, `opencv-python-headless`, `pillow`, `fonttools`,
+`brotli` and `pyoidn`; the rooms that are there now were made with Blender 5.3 as `bpy`. The library
+comes from `shelf preview`, as `library.json`.
+
+```sh
+cd backend && uv run shelf preview /tmp/shelf && cd ../twin
+python textures.py /tmp/textures
+# A quick look, before the long calculation:
+python rooms.py /tmp/shelf/library.json /tmp/textures /tmp/rooms preview blue-room day
+# The rooms for the app:
+python rooms.py /tmp/shelf/library.json /tmp/textures /tmp/rooms bake blue-room --fine
+python rooms.py /tmp/shelf/library.json /tmp/textures /tmp/rooms bake loft --fine
+python publish.py /tmp/rooms /tmp/textures ../app/public/rooms /tmp/shelf/library.json
+```
+
+## Models, and how to swap them
+
+Code never names a model. It asks for a role, and `backend/config/models.yaml` says which models
+play it, in which order. [`models.example.yaml`](../backend/config/models.example.yaml) is the
+example to start from; at home the same settings are part of
+[`infra/docker-compose.yml`](../infra/docker-compose.yml).
+
+| Role | What it does | Needs |
 |---|---|---|
-| `spine_reader` | Read one spine crop (or a compartment tile) into structured text | local Qwen4 → OpenRouter |
-| `verifier` | Check readings against candidates, neighbours and set clues; decide or shortlist | local Qwen4 (high reasoning) → OpenRouter |
-| `detector` | Find item boxes and orientations in a compartment photo | local Qwen4 → OpenRouter |
-| `librarian` | Voice/chat assistant over the library | local Qwen4 → OpenRouter |
-| `embedder` | Text embeddings for semantic search | local (later) |
+| `spine_reader` | Reads photos and enlarged spines | Vision, structured answers |
+| `verifier` | The checker | Tools |
+| `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
+| `detector` | Nothing; it may be left out | |
 
-- **Per-job fallback policy:** interactive jobs (voice, bookshop, single-compartment rescan) fall back to cloud immediately; bulk jobs (first full scan, re-verification) can be set to wait for the local model.
-- **Health check:** the local endpoint is probed periodically so a powered-off machine switches to fallback instantly instead of on timeout.
-- **Provenance:** every model output stores the model name, prompt version and time. When a stronger model is configured, low-confidence results can be re-checked.
-- **Portability:** local and OpenRouter endpoints are OpenAI-compatible. Claude can be reached via OpenRouter (or natively through Pydantic AI). Swapping models is configuration.
+```yaml
+allowed_cloud_models: [meta/muse-ember-1.1]
+endpoints:
+  local-qwen:
+    kind: openai_compatible            # anything that speaks like OpenAI
+    base_url: http://strata-host:8080/v1
+    model: qwen4-35b-a3b
+    api_key_env: STRATA_API_KEY        # the name of the variable, never the key
+    local: true                        # ask first whether it is awake
+    paces:
+      instant: {extra_body: {chat_template_kwargs: {enable_thinking: false}}}
+  muse-ember:
+    kind: openrouter
+    model: meta/muse-ember-1.1
+    api_key_env: OPENROUTER_API_KEY
+roles:
+  spine_reader: {chain: [local-qwen, muse-ember]}
+  verifier: {chain: [local-qwen, muse-ember]}
+  librarian: {chain: [local-qwen, muse-ember]}
+```
 
-### 3.5 Book data
-- **Open Library** (primary): search, editions vs works, covers.
-- **Wikidata**: series membership and order (P179 + P1545), author information.
-- **Google Books** (optional toggle; free but not open).
-- **Own records**: many books here (Afrikaans titles, Huisgenoot cookbooks, old sets) are in no database. The app creates its own work/edition records from spine and cover photos; these are first-class.
-- Every source sits behind one adapter interface; responses are cached so each book is fetched once.
+A local model is asked first whether it is there, for two seconds at most, and the answer is
+remembered for half a minute. If it isn't, or gives an error, the next one in the chain takes over.
 
-### 3.6 Storage
-- Postgres for everything structured. Use Docker named volumes (not Windows bind mounts) for performance.
-- Photos: original captures, normalised copies, spine crops, cover photos. Local disk to start, S3-compatible later (the code uses a storage interface).
+**To swap a model** change the file and start the server again. For a new local model that is
+`base_url` and `model`; for a new cloud model it also has to be in `allowed_cloud_models`. That list
+is a guard against spending: with a cloud model that isn't on it, the server doesn't start. A cloud
+model in a chain needs its key even while the local one answers, so without a key take it out.
 
-## 4. Data model
+**To choose one,** compare them on the sample photos, for which somebody wrote down what is in them:
 
-Tenancy: every row belongs to a **library** (a household); users are **members**. Shared per library: books and locations. Per user: read status, rating, notes, wishlist.
+```sh
+uv run shelf models check                                  # which endpoints answer
+uv run shelf bakeoff --endpoints local-qwen,muse-ember     # books found, authors right, time
+```
 
-**Books**
-- `work`: the abstract book ("The Book Thief"). Authors, original language, series memberships.
-- `edition`: a published form (ISBN, publisher, year, format, language, physical dimensions if known).
-- `copy`: one physical item you own. Has an edition (or only a work if the edition is unknown), condition, acquisition notes, reference spine image.
-- `copy_content`: a copy can contain **several works** (Grolier Classics volumes, Heinemann/Octopus and "Treasury of World Masterpieces" omnibuses, Die Uile Omnibus).
-- `copy.container_id`: a copy can sit **inside a container copy** (Dover Shakespeare slipcase, Treasure Island + King Arthur slipcase).
-- `set` / `set_member`: publisher sets and numbered volumes (C J Langenhoven vols 1-16, Reader's Digest classics). Helps the verifier ("this matches the set's spine design") and allows "volume 13 is missing".
-- `series` / `series_entry`: narrative series with positions (Discworld, Die Uile).
-- Duplicates are simply several copies of one work or edition.
+While developing, `SHELF_MODEL_CACHE_DIR` records every answer. The same question then gets the same
+answer again, without a model. That doesn't work for the librarian, whose answers are streamed.
 
-**Locations**
-- `room` → `unit` → `compartment`.
-- A **unit** is a freestanding bookcase, a built-in, or a simple container (nightstand, box). Simple units track membership only, not positions.
-- A unit has a **face frame**: a 2D coordinate system in millimetres on its front (origin top-left). Compartments are **polygons** in that frame (bookcase B has triangular compartments under the roof slope).
-- Compartment labels: `<bookcase>-<unit column>-<row>[a|b]`, e.g. `A-2-3`, `A-1-1b`.
+## What is known about a book
 
-**Placements and history**
-- `placement`: where a copy currently is: compartment, box in the face frame, orientation (upright, flat, leaning, face-out), group (an upright run or a flat stack) and order within the group. Human-readable descriptions ("3rd from the top of the stack on the left") are generated, never stored.
-- `location_event`: append-only history (placed, moved, not seen, marked out, lent, returned, removed). The current placement is a projection of events, so a bad scan can be undone and "last seen 12 March on B-3-2" is a query.
-- `prop`: non-book objects on shelves (pot, Buddha, chess pieces, notebooks), kept out of the catalog but stored with positions so the 3D twin looks like the real bookcase.
+[`services/enrich.py`](../backend/src/shelf/services/enrich.py) looks up what the spine doesn't say:
 
-**Scanning**
-- `scan_session` (who, when, scope) → `capture` (one photo, quality report, alignment to the unit's overview) → `detection` (box, orientation, item kind, readings, candidates, decision, status, provenance) → `review_item` (what the human needs to decide).
+- **Open Library**: synopsis, subjects, years, authors, and the cover. It prefers the cover of a
+  printing like the one on the shelf, by ISBN, publisher and language.
+- **Wikidata**: which series a book belongs to, in which order, and which volumes there are. That is
+  how the gaps are found. Series are looked up again after 60 days, for new volumes.
+- **The model**: if nobody has a synopsis, a short note from memory. The page then says "Written by
+  the librarian from memory", and a book it doesn't know gets none.
 
-## 5. Scan pipeline (initial scan)
+Both sources are asked at a steady pace, and faster if `SHELF_CONTACT` has an e-mail address. All
+answers are kept in the database. There is an adapter for Google Books as well, which isn't
+connected.
 
-1. **Set up the unit once** (the "add a location" flow): room, unit, overview photo; the app proposes compartment outlines (including odd shapes) and the user corrects them; a few measurements or a marker/card in frame give the scale.
-2. **Capture**: one photo per compartment (plus half-compartment close-ups for tiny gilt lettering). On-device quality check asks for an immediate retake if blurry, tilted or glary.
-3. **Align**: each capture is registered to the unit overview (feature matching + homography). This assigns compartments automatically and lets overlapping photos be de-duplicated by position.
-4. **Detect**: find every item's box and orientation, classify book / container / non-book. Vision-model grounding first; a fine-tuned open detector later, trained on the confirmed scans.
-5. **Read**: each crop is read in all plausible text directions (horizontal for stacks, top-to-bottom, bottom-to-top). The reader extracts title, author, publisher, volume number, set name, language, and any ISBN printed on the spine (old Penguins, Dover).
-6. **Match**: ISBN first; otherwise catalog, then Open Library / Wikidata / Google Books, ranked by fuzzy title + author matching.
-7. **Verify (agent)**: the verifier sees the readings, candidates, neighbours, set clues and its own tools (re-read at higher resolution, search again, compare cover). It either decides, or produces a ranked shortlist with a short rationale.
-8. **Human review**: only undecided items reach the review queue. Confirming is one tap; a rejection with a hint ("it's the sequel") goes back to the agent, which retries (Pydantic AI deferred tools: approval required below the confidence threshold).
-9. **Commit**: placements written as events; confirmed crops become each copy's reference image (used for rescans, the 3D texture and the test set).
+## Work in the background
 
-## 6. Rescan and change report
+Jobs are rows in Postgres (Procrastinate), and the server process works through them
+([`jobs.py`](../backend/src/shelf/jobs.py)). After a restart halfway a scan it goes on where it was.
 
-1. Scope = the compartments covered by this scan session.
-2. Detect and align as above.
-3. **Fast path:** compare each new crop with the reference crops of the copies expected in that compartment (image similarity). Matches are confirmed by the verifier with context; uniform leather sets (identical spines) always go through reading, because images can't tell those volumes apart.
-4. Unmatched items go through the full read/match/verify path.
-5. **Assign copies**: when several copies share an identity (duplicates), prefer the copy last placed nearest to the observed position.
-6. **Diff** each compartment's previous and new reading order (sequence alignment, like a text diff): unchanged, moved within, moved in from another compartment, moved out, new, not seen, unidentified.
-7. "Not seen" first checks whether the copy appeared elsewhere in the same session; otherwise the user is asked: out, lent, or gone?
-8. Report: "A-2-3: 2 new, 1 moved in from A-1-1, 1 not seen, 31 unchanged". Accept all or fix items.
+| Job | When |
+|---|---|
+| Read a photo | As soon as it arrives. Three tries |
+| Settle a scan | When the person is done and all photos are read. One at a time per library |
+| Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
+| Tidy up | Every ten minutes: finish scans that somebody walked away from, and pick up jobs of a server that stopped |
 
-## 7. Other features
+At home a second container makes a backup every night; see [SERVER](SERVER.md).
 
-- **Search**: instant on-device full-text (title, author, series, publisher, notes), typo-tolerant, English and Afrikaans; semantic search later via embeddings.
-- **Where is it**: v1 shows the compartment photo with the book highlighted and a breadcrumb; v2 live camera overlay by aligning the camera frame to the stored photo (no LiDAR or ARCore needed).
-- **Bookshop mode**: on-device barcode scan; cover recognition as backup; work-level matching so other editions count; series gaps ("you own 1, 2, 4; this is 5; missing 3"); wishlist. Works offline for books you own.
-- **Voice librarian**: speech-to-text on the home server (Whisper), `librarian` agent with library tools, streamed speech output (Kokoro/Piper or the phone's voice). Owned books are recognised locally so the first sentence starts within about a second.
-- **3D twin**: units modelled from measurements and the rectified photos; each book sized from the photo and textured with its real spine; props from the `prop` table; per-unit materials from close-up photos of the wood/paint.
-- **MCP server**: the library as tools for Open WebUI and other assistants.
+## Who gets in
 
-## 8. Evaluation
+The server isn't on the internet: phones reach it over Tailscale. On top of that every phone signs
+in once with a link or QR code that works one time, for 24 hours. The owner makes them under More,
+"People and phones", and can sign a phone out from there. The very first one comes from
+`uv run shelf link`. There are no passwords, and the database only holds hashes of links and tokens
+([`services/access.py`](../backend/src/shelf/services/access.py)).
 
-- **Answer-key compartments** (photographed book by book: cover, barcode or copyright page) are ground truth.
-- Every model, prompt or pipeline change runs against them (pydantic-evals) and reports accuracy, latency and cost per model and role.
-- **Bake-off CLI** (`shelf bakeoff`) runs the spine reader over a dataset with several model configurations and writes a comparison report. Runs anywhere with Python, including the home server against the local model.
+What leaves the house:
 
-## 9. Deployment and operations
+- titles, authors and ISBNs, to Open Library and Wikidata. The server asks for them, but covers in a
+  list of search results are fetched by the phone itself;
+- photos, and questions together with the catalogue, to the cloud model, but only when the local one
+  doesn't answer;
+- what you say to the librarian: recognising speech is done by the browser, and Chrome may send the
+  recording to Google for that. Typing avoids it.
 
-- **Home server**: Windows 10 + Docker Desktop (WSL2). Docker Desktop only starts after login, so either auto-login or run the Docker engine as a service inside WSL2. BIOS "power on after power loss", no sleep, smart plug as last-resort power cycle.
-- **Network**: Tailscale only (unattended mode, key expiry disabled for the server). Windows 10 no longer receives security updates; keep it off the public internet.
-- **Deploys**: GitHub Actions self-hosted runner on the server (outbound connections only) pulls and runs `docker compose up -d` on push to `main`.
-- **Backups**: nightly `pg_dump` + photo folder to a second disk or cloud bucket. Original captures are irreplaceable and are backed up first.
+## The preview without a server
 
-## 10. Security and privacy
+`npx vite build --mode demo` makes a version of the app that carries its own server
+([`app/src/demo`](../app/src/demo)), meant as a page on claude.ai. The screens are the same; a
+request to `/api` ends up in `demo/server.ts` instead of on the network, and answers in the same
+way. The library is a copy, written by `uv run shelf preview`.
 
-- No public exposure; Tailscale ACLs; API keys for the model endpoint.
-- Photos show the inside of the home: they stay in private storage; cloud model calls send only crops or compartment photos.
-- Secrets never in the repo; `.env` on the server, network secrets in cloud dev environments.
+Reading photos, the lens and the librarian run on Claude, on the account of whoever looks at it,
+with the instructions of the real server. What somebody changes there is kept for them alone. Every
+decision is also written down, so that it could be brought into the real library later; nothing
+reads that list yet.
 
-## 11. Development workflow
+## Limits to know about
 
-- Development happens in Claude Code cloud sessions against GitHub; the home server is the deployment target.
-- Two private repos: code, and captures (photos stay out of the code repo).
-- Cloud sessions reach OpenRouter and the book-data sources; they cannot reach the Tailscale network, so local-model checks run on the server (bake-off CLI over SSH).
-
-## 12. Open questions
-
-1. Departure date (decides how much of the capture plan fits).
-2. Printer available for shelf-ID markers? (Otherwise sticky notes + a bank card for scale.)
-3. Is Strata on the home server or a separate PC? Windows 10 Home or Pro?
-4. Any compartments two rows deep?
-5. Final app platform: web-first assumed; decided by the camera test on the user's phone.
-6. Product name.
+- **A photo that hasn't been sent yet is only in memory.** If the app is closed before it could be
+  sent, it is gone. Keep the app open until every photo has been received.
+- **When no model answers, a photo fails** after three quick tries. It doesn't wait for the model to
+  come back; the photo has to be taken or chosen again. `when_local_down: wait` in the model
+  configuration makes no difference to that.
+- **The wide photo of a bookcase can't be replaced.** It is the map on which all other photos are
+  placed. After a bookcase has been filled very differently, new photos may no longer be recognised
+  by themselves, and somebody has to choose the shelf.
+- **A bookcase is flat.** Books in a second row behind the first are not seen.
+- **The voice server is not used.** The server can pass speech on to one (`SHELF_VOICE_URL`), but
+  the app always uses the phone's own voice.
+- **The 3D rooms need a connection,** also when they were opened before.
+- **A box set is one book.** The tables have room for the volumes in it (`container_copy_id`), but
+  nothing fills it in.
