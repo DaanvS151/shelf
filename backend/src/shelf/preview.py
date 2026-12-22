@@ -1,0 +1,110 @@
+"""The data for a preview of the app that runs without a server (see ``app/src/demo``).
+
+A page on its own can't ask a server for hundreds of small pictures, so they go along in a few
+packs. Everything the page knows about the library, the librarian's instructions included, comes
+from here, so the preview can't drift away from the real thing.
+"""
+
+from __future__ import annotations
+
+import json
+import struct
+import uuid
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from shelf.ai import lens, librarian, prompts
+from shelf.ai.personas import MANNERS, PERSONAS
+from shelf.api.scans import scan_card
+from shelf.db.models import Membership, ScanSession
+from shelf.domain.colour import colour_name
+from shelf.services.atlas import atlas_for
+from shelf.services.history import copy_history
+from shelf.services.snapshot import build_snapshot
+from shelf.storage import Storage
+
+PHOTO_WIDTH = 1600
+
+
+def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -> dict[str, int]:
+    """Writes the files and returns their sizes in bytes."""
+    to.mkdir(parents=True, exist_ok=True)
+    library_id = member.library_id
+    snapshot = json.loads(json.dumps(build_snapshot(db, library_id, member.user_id), default=str))
+    items = snapshot["items"]
+    sheets = {}
+    for unit in snapshot["units"]:
+        shelves = {c["id"] for c in unit["compartments"]}
+        sheets[unit["id"]] = atlas_for(storage, [i for i in items if i["shelf"] in shelves])
+    scans = [
+        json.loads(json.dumps(scan_card(db, scan), default=str))
+        for scan in db.scalars(
+            select(ScanSession)
+            .where(ScanSession.library_id == library_id)
+            .order_by(ScanSession.created_at.desc())
+            .limit(12)
+        )
+    ]
+    extra = {
+        "prompts": {
+            "instructions": librarian.INSTRUCTIONS,
+            "manners": MANNERS,
+            "voice": librarian.VOICE,
+            "screen": librarian.SCREEN,
+            "personas": {p.key: p.character for p in PERSONAS.values()},
+            "lens": lens.INSTRUCTIONS,
+            "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
+            "colours": {i["colour"]: colour_name(i["colour"]) for i in items if i.get("colour")},
+        },
+        "history": {
+            c["id"]: copy_history(db, library_id, uuid.UUID(c["id"]), limit=12)
+            for c in snapshot["copies"]
+        },
+        "scans": scans,
+        "sheets": sheets,
+    }
+    photos = {u["photo"]["image"] for u in snapshot["units"] if u.get("photo")}
+    photos |= {i["photo"]["image"] for i in items if i.get("photo")}
+    photos |= {c["image"] for scan in scans for c in scan.get("captures", [])}
+    packs: dict[str, Iterable[tuple[str, Path]]] = {
+        "covers": [
+            (w["cover"], storage.path(w["cover"])) for w in snapshot["works"] if w.get("cover")
+        ],
+        "spines": [(i["image"], storage.path(i["image"])) for i in items if i.get("image")],
+        "sheets": [(s["image"], storage.path(s["image"])) for s in sheets.values()],
+        "photos": [(key, storage.scaled(key, PHOTO_WIDTH)) for key in sorted(photos)],
+    }
+    sizes = {
+        "library.json": _json(to / "library.json", snapshot),
+        "extra.json": _json(to / "extra.json", extra),
+    }
+    for name, files in packs.items():
+        sizes[f"{name}.bin"] = _pack(to / f"{name}.bin", files)
+    return sizes
+
+
+def _json(path: Path, value: Any) -> int:
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+    return path.stat().st_size
+
+
+def _pack(path: Path, files: Iterable[tuple[str, Path]]) -> int:
+    """The length of the index, the index (name to start, size and type), then the pictures."""
+    index: dict[str, tuple[int, int, str]] = {}
+    parts: list[bytes] = []
+    start = 0
+    for key, file in files:
+        if key in index or not file.exists():
+            continue
+        data = file.read_bytes()
+        kind = "image/jpeg" if data[:2] == b"\xff\xd8" else "image/webp"
+        index[key] = (start, len(data), kind)
+        parts.append(data)
+        start += len(data)
+    head = json.dumps(index, separators=(",", ":")).encode()
+    path.write_bytes(b"".join([struct.pack("<I", len(head)), head, *parts]))
+    return path.stat().st_size

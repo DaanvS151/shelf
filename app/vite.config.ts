@@ -1,13 +1,25 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const WALL = '#36566f'; // the same blue as --wall in src/styles/base.css
 const SERVER = process.env.SHELF_SERVER ?? 'http://127.0.0.1:8000';
 
+/** The preview is a page on claude.ai, which wants to know in words what a page is. */
+const describe: Plugin = {
+  name: 'describe-the-preview',
+  transformIndexHtml: (html) =>
+    html.replace(
+      '</title>',
+      `</title>
+    <meta name="claude:search" content="A working preview of Shelf, an app for the books in a house. Search the library, see on which shelf each book stands, walk through the rooms in 3D with the real spines, and talk to a librarian about what to read. Point the camera at a book to hear whether it is already at home or fills a gap in a series, and photograph a shelf to have it read and compared." />`,
+    ),
+};
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    ...(mode === 'demo' ? [describe] : []),
     VitePWA({
       disable: mode === 'demo',
       registerType: 'autoUpdate',

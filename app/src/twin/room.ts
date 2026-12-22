@@ -22,6 +22,7 @@ import {
   Texture,
   Vector2,
 } from 'three';
+import { bytes } from '../api';
 import { colour3, LIGHT, moods, nothing, type Moods, type Time } from './light';
 
 export interface Lit {
@@ -95,10 +96,8 @@ const SHINY: Record<string, [gloss: number, blur: number]> = {
 };
 
 export async function picture(url: string, { colour = false, repeat = false, signal }: { colour?: boolean; repeat?: boolean; signal?: AbortSignal } = {}): Promise<Texture> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
   // Decoded off the main thread, so nothing stutters while it loads.
-  const bitmap = await createImageBitmap(await response.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const bitmap = await createImageBitmap(await bytes(url, signal), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const texture = new Texture(bitmap);
   texture.flipY = false;
   texture.minFilter = LinearMipmapLinearFilter;

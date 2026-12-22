@@ -43,6 +43,9 @@ function show() {
   set({ phase: 'ready', library: new Library(outbox.reduce(apply, kept.snapshot)), waiting: outbox.length });
 }
 
+/** Show the library again, because its pictures have arrived. */
+export const redraw = show;
+
 /** Called when the server refuses a change, with its reason. */
 export function onRefusal(listener: (message: string) => void) {
   complaints.add(listener);

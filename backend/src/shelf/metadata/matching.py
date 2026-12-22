@@ -347,6 +347,30 @@ def title_case(title: str) -> str:
     return " ".join(out)
 
 
+_LEADING = {a.strip() for a in _ARTICLES}
+_CONTENTS_NOTE = re.compile(r"\.\s+(?:contains|includes)\b.*$", re.IGNORECASE | re.DOTALL)
+_OR = re.compile(r"^[\s;:,.]*or\b", re.IGNORECASE)
+_LONG_ADDITION = 6  # words; "The Lord of the Rings: The Return of the King" adds five
+
+
+def without_addition(read: str | None, catalogued: str) -> str:
+    """The catalogue's title as far as the spine has it.
+
+    Catalogues run title and subtitle together ("The Age of Radiance the Epic Rise and Dramatic
+    Fall of the Atomic Era"). What is on the spine is what people call the book. A short addition
+    may tell one volume from another, so that stays.
+    """
+    words, wanted = catalogued.split(), fold(read or "").split()
+    for n in range(1, len(words)):
+        start = fold(" ".join(words[:n])).split()
+        if start == wanted or (len(start) > 1 and start[1:] == wanted and start[0] in _LEADING):
+            rest = " ".join(words[n:])
+            if len(words) - n >= _LONG_ADDITION or _OR.match(rest):
+                return " ".join(words[:n]).rstrip(" ;:,.-")
+            break
+    return catalogued
+
+
 def display_title(read: str | None, catalogued: str, language: str | None = None) -> str:
     """The nicer spelling of the same title.
 
@@ -354,7 +378,9 @@ def display_title(read: str | None, catalogued: str, language: str | None = None
     "Tales from King Arthur (Wordsworth Collection)"); the spine usually looks better, unless
     it left out an article ("Da Vinci Code") or shouts in capitals.
     """
-    title = " ".join(_PARENTHETICAL.sub(" ", catalogued).split()) or catalogued
+    title = _CONTENTS_NOTE.sub("", catalogued)
+    title = " ".join(_PARENTHETICAL.sub(" ", title).split()) or catalogued
+    title = without_addition(read, re.sub(r"\s+([:;,])", r"\1", title))
     if read and not read.isupper() and _clean_title(read) == _clean_title(title):
         dropped_article = title.lower().startswith(_ARTICLES) and not read.lower().startswith(
             _ARTICLES

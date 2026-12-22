@@ -173,5 +173,27 @@ def link(
     typer.echo(f"\n{url}\nWorks once, for 24 hours.")
 
 
+@app.command(name="preview")
+def preview_data(
+    to: Annotated[Path, typer.Argument(help="Folder for the files, usually app/dist-demo/data")],
+) -> None:
+    """Write the library as files, for a preview of the app that needs no server."""
+    from sqlalchemy import create_engine, select
+    from sqlalchemy.orm import Session
+
+    from shelf.config import Settings
+    from shelf.db.models import MemberRole, Membership
+    from shelf.preview import write_preview
+    from shelf.storage import Storage
+
+    settings = Settings()
+    with Session(create_engine(settings.database_url)) as db:
+        owner = db.scalars(select(Membership).where(Membership.role == MemberRole.OWNER)).first()
+        if owner is None:
+            raise typer.BadParameter("there is no library yet")
+        for name, size in write_preview(db, Storage(settings.storage_dir), owner, to).items():
+            typer.echo(f"{size / 1000:8.0f} KB  {name}")
+
+
 if __name__ == "__main__":
     app()

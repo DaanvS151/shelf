@@ -55,12 +55,31 @@ interface Entry {
   scrollY?: number;
 }
 
-const here = () => (FRAMED ? '/' : location.pathname + location.search + location.hash);
+/** Allowing the camera or a new version reloads the frame, so it remembers where it was for a while. */
+const STAY = 10 * 60_000;
+function remembered(): string {
+  try {
+    const { path, at } = JSON.parse(sessionStorage.getItem('at') ?? '{}') as { path?: string; at?: number };
+    return path && Date.now() - (at ?? 0) < STAY ? path : '/';
+  } catch {
+    return '/';
+  }
+}
+
+const here = () => (FRAMED ? remembered() : location.pathname + location.search + location.hash);
 let entry: Entry = (history.state as Entry | null)?.path ? (history.state as Entry) : { path: here(), depth: 0 };
 let route = parse(entry.path);
 const listeners = new Set<() => void>();
 
-const write = (how: 'pushState' | 'replaceState') => history[how](entry, '', FRAMED ? undefined : entry.path);
+function write(how: 'pushState' | 'replaceState') {
+  history[how](entry, '', FRAMED ? undefined : entry.path);
+  if (!FRAMED) return;
+  try {
+    sessionStorage.setItem('at', JSON.stringify({ path: entry.path, at: Date.now() }));
+  } catch {
+    /* then it starts at the beginning */
+  }
+}
 
 history.scrollRestoration = 'manual';
 write('replaceState');

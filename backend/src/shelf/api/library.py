@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.metadata.base import BookQuery
 from shelf.services.atlas import atlas_for
+from shelf.services.history import copy_history
 from shelf.services.ops import apply_op
 from shelf.services.scans import ScanError
 
@@ -94,31 +95,8 @@ async def catalogue(
 @router.get("/history/{copy_id}")
 def history(copy_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep) -> list[dict[str, Any]]:
     """Where a copy has been."""
-    from sqlalchemy import select
-
-    from shelf.db.models import AppUser, Compartment, LocationEvent, Unit
-
     with services.sessions() as db:
-        rows = db.execute(
-            select(LocationEvent, Compartment.label, Unit.name, AppUser.display_name)
-            .outerjoin(Compartment, Compartment.id == LocationEvent.compartment_id)
-            .outerjoin(Unit, Unit.id == Compartment.unit_id)
-            .outerjoin(AppUser, AppUser.id == LocationEvent.user_id)
-            .where(LocationEvent.copy_id == copy_id, LocationEvent.library_id == visitor.library_id)
-            .order_by(LocationEvent.created_at.desc())
-            .limit(50)
-        )
-        return [
-            {
-                "kind": event.kind.value,
-                "at": event.created_at.isoformat(),
-                "shelf": label,
-                "unit": unit,
-                "by": person,
-                "note": event.note,
-            }
-            for event, label, unit, person in rows
-        ]
+        return copy_history(db, visitor.library_id, copy_id)
 
 
 @router.get("/units/{unit_id}/spines")

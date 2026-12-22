@@ -122,9 +122,15 @@ details.more[open] > summary::after {
   border-top: 1px solid var(--line);
 }
 .log b {
+  display: -webkit-box;
+  overflow: hidden;
   font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .log span {
+  flex: none;
+  max-width: 46%;
   color: var(--ink-2);
   font-size: 14.5px;
   text-align: right;

@@ -9,6 +9,7 @@ __pycache__/
 node_modules/
 app/dist/
 app/dev-dist/
+app/dist-demo/
 
 # Local data and secrets
 .env

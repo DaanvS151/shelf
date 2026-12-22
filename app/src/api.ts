@@ -1,5 +1,6 @@
 /** Everything the app asks the server. */
 import type { Candidate, Id, Op, Question, Snapshot } from './data/types';
+import { dataAt, pictureUrl } from './demo/packs';
 
 export class HttpError extends Error {
   constructor(
@@ -123,10 +124,13 @@ export interface Device {
   this: boolean;
 }
 
+const PREVIEW = import.meta.env.MODE === 'demo';
+
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(path, { credentials: 'same-origin', ...init });
+    // The preview on claude.ai brings its own server along, inside the page.
+    response = PREVIEW ? await (await import('./demo/server')).handle(path, init) : await fetch(path, { credentials: 'same-origin', ...init });
   } catch {
     throw new Offline();
   }
@@ -247,8 +251,18 @@ export const api = {
 
 /** A stored picture, scaled to about `width` screen pixels. */
 export function picture(key: string, width?: number): string {
+  if (PREVIEW) return pictureUrl(key);
   if (!width) return `/media/${key}`;
   const wanted = Math.ceil(width * Math.min(3, window.devicePixelRatio || 1));
   const size = [96, 200, 400, 800, 1600].find((w) => w >= wanted) ?? 1600;
   return `/media/${key}?w=${size}`;
+}
+
+/** What is behind an address, for the 3D view to work with. */
+export async function bytes(url: string, signal?: AbortSignal): Promise<Blob> {
+  const here = PREVIEW ? dataAt(url) : undefined;
+  if (here) return here;
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.blob();
 }

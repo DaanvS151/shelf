@@ -34,9 +34,11 @@ export const settings = {
 export interface Voice {
   say: (text: string) => Promise<void>;
   stop: () => void;
+  /** Can take the next sentence while it is still saying this one, so there is no pause between them. */
+  ahead?: boolean;
 }
 
-const phone: Voice = {
+export const phone: Voice = {
   say: (text) =>
     new Promise((done) => {
       const synth = window.speechSynthesis;
@@ -100,8 +102,8 @@ export function speak(text: string): Promise<void> {
   const mine = turn;
   left++;
   tell();
-  line = line
-    .then(() => (mine === turn ? voice.say(words) : undefined))
+  const before = line;
+  line = (voice.ahead ? Promise.all([before, voice.say(words)]) : before.then(() => (mine === turn ? voice.say(words) : undefined)))
     .catch(() => undefined)
     .then(() => {
       if (mine === turn) left--;
@@ -161,7 +163,7 @@ export interface Hearing {
 
 export type Trouble = 'refused' | 'nothing' | 'failed';
 
-interface Ear {
+export interface Ear {
   words: (heard: string, final: boolean) => void;
   done: (heard: string, trouble?: Trouble) => void;
   /** How loud it is, 0 to 1, for the picture. */
@@ -170,11 +172,15 @@ interface Ear {
 
 const Recognition = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;
 let serverEars = false;
+let ownEars: ((ear: Ear) => Hearing) | null | undefined;
 export const allowServerEars = () => void (serverEars = true);
-export const canHear = () => Boolean(Recognition()) || (serverEars && Boolean(navigator.mediaDevices));
+/** Let a host page listen, or (`null`) say that nothing can be heard there. */
+export const useEars = (listen: ((ear: Ear) => Hearing) | null) => void (ownEars = listen);
+export const canHear = () => (ownEars === undefined ? Boolean(Recognition()) || (serverEars && Boolean(navigator.mediaDevices)) : ownEars !== null);
 
 export function listen(ear: Ear): Hearing {
   hush();
+  if (ownEars) return ownEars(ear);
   const Speech = Recognition();
   return Speech ? withPhone(new Speech(), ear) : withServer(ear);
 }

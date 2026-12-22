@@ -18,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
+if (import.meta.env.MODE === 'demo') void import('./demo/voice').then(({ lendVoice }) => lendVoice());
 if (import.meta.env.PROD && import.meta.env.MODE !== 'demo') {
   void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
 }

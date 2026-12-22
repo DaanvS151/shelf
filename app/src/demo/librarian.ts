@@ -1,0 +1,200 @@
+/** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
+import type { LibrarianEvent } from '../api';
+import type { Library } from '../data/library';
+import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
+import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
+
+/** Taken from the server's code when the preview is made, so both librarians are the same. */
+export interface Prompts {
+  instructions: string;
+  manners: string;
+  voice: string;
+  screen: string;
+  personas: Record<string, string>;
+  lens: string;
+  reader: string;
+  colours: Record<string, string>;
+}
+
+const LANGUAGES: Record<string, string> = { af: 'Afrikaans', nl: 'Dutch', fr: 'French', de: 'German', zu: 'Zulu' };
+const READ: Record<string, string> = { read: 'they have read it', reading: 'they are reading it', abandoned: 'they gave up on it' };
+const AWAY: Record<string, string> = { out: 'TAKEN OFF THE SHELF, SOMEWHERE IN THE HOUSE', lent: 'LENT OUT', missing: 'NOT SEEN AT THE LAST SCAN' };
+
+const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
+const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
+
+/** The whole library as one text, shelf by shelf (backend services/library_view.py). */
+export function catalogue(library: Library, numbers: Map<Id, number>, colours: Record<string, string>): string {
+  const { data } = library;
+  const entry = (copy: Copy, item?: Item) => {
+    const book = library.book(copy.work)!;
+    if (!numbers.has(copy.work)) numbers.set(copy.work, numbers.size + 1);
+    const state = data.states.find((s) => s.user === data.me && s.work === copy.work);
+    const series = library.seriesWith(copy.work)[0];
+    const at = series?.volumes.find((v) => v.work === copy.work);
+    const thick = item?.box && Math.abs(item.lean ?? 0) <= 6 ? `${Math.round(item.flat ? item.box[3] - item.box[1] : item.box[2] - item.box[0])} mm thick` : '';
+    return [
+      `b${numbers.get(copy.work)} ${book.work.title}`,
+      book.authors.slice(0, 2).map((a) => a.name).join(', '),
+      book.work.year,
+      copy.language && copy.language !== 'en' && `in ${LANGUAGES[copy.language] ?? copy.language}`,
+      series && `${series.name} ${at?.position ?? ''}`.trim(),
+      copy.contents && `contains ${copy.contents.filter((w) => w !== copy.work).flatMap((w) => library.works.get(w)?.title ?? []).join(', ')}`,
+      [thick, item?.colour && colours[item.colour]].filter(Boolean).join(', '),
+      item?.where.spot,
+      copy.loan ? `LENT TO ${copy.loan.to} SINCE ${copy.loan.since}` : AWAY[copy.status],
+      READ[state?.status ?? ''],
+      state?.rating && `they gave it ${state.rating} of 5`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
+  const lines: string[] = [];
+  let unread = 0;
+  for (const unit of data.units) {
+    const crowded = data.units.filter((u) => u.room === unit.room).length > 1;
+    for (const shelf of unit.compartments) {
+      const items = library.itemsOn(shelf.id);
+      const known = items.filter((i) => i.copy);
+      const more = items.filter((i) => i.kind === 'book' && !i.copy).length;
+      if (!known.length && !more) continue;
+      unread += more;
+      const place = [library.rooms.get(unit.room)?.name, crowded && unit.name, shelf.name].filter(Boolean).join(', ');
+      lines.push(`\n## ${place}${more ? ` (and ${more} not read yet)` : ''}`, ...known.map((i) => entry(library.copies.get(i.copy!)!, i)));
+    }
+  }
+  const loose = data.copies.filter((c) => !library.placeOf(c));
+  if (loose.length) lines.push('\n## Not on a shelf', ...loose.map((c) => entry(c)));
+  if (data.wishlist.length) lines.push('\n## On the wish list, not in the house', ...data.wishlist.map((w) => [w.title, w.authors?.[0], w.note].filter(Boolean).join(' · ')));
+  const gaps = data.series.flatMap((s) => {
+    const main = s.volumes.filter((v) => !v.extra);
+    const [have, missing] = [main.filter(heldIn), main.filter((v) => !heldIn(v))];
+    return have.length && missing.length ? `${s.name}: have ${some(have.map(volume))}; missing ${some(missing.map(volume))}` : [];
+  });
+  if (gaps.length) lines.push('\n## Series with books missing', ...gaps);
+  const head = `${library.owned.length} titles read so far${unread ? `; ${unread} more books stand on the shelves whose spines nobody has read yet, so a book that isn't listed may still be here` : ''}`;
+  return `${head}.\n${lines.join('\n')}`;
+}
+
+/** Takes the numbers out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book. */
+export class Citations {
+  private held = '';
+  constructor(private readonly works: Map<number, Id>) {}
+
+  *feed(text: string, last = false): Generator<{ text: string } | { book: Id }> {
+    this.held += text;
+    for (;;) {
+      const mark = /\s*\[\s*(b\d+(?:\s*[,;&]\s*b?\d+)*)\s*\]/i.exec(this.held);
+      if (!mark) break;
+      if (mark.index) yield { text: this.held.slice(0, mark.index) };
+      this.held = this.held.slice(mark.index + mark[0].length);
+      for (const n of mark[1].match(/\d+/g) ?? []) {
+        const work = this.works.get(Number(n));
+        if (work) yield { book: work };
+      }
+    }
+    // Something that may still become a number waits for the rest.
+    const end = last ? this.held.length : /\s*(?:\[[^\]\n]{0,40})?$/.exec(this.held)!.index;
+    if (end) yield { text: this.held.slice(0, end) };
+    this.held = this.held.slice(end);
+  }
+}
+
+interface Talk {
+  turns: Turn[];
+  numbers: Map<Id, number>;
+}
+
+const talks = new Map<string, Talk>();
+
+export interface Asked {
+  text: string;
+  conversation: string;
+  photo?: Blob;
+  voice?: boolean;
+  persona?: string;
+}
+
+function tools(library: Library, numbers: Map<Id, number>) {
+  const workOf = (book: unknown) => {
+    const n = Number(String(book).replace(/\D/g, ''));
+    return [...numbers].find(([, number]) => number === n)?.[0];
+  };
+  return [
+    {
+      name: 'book_details',
+      description: "The synopsis, the author, the edition and the reader's own notes for a book in the house. Only needed when you don't know the book well enough yourself, or when they ask about the edition or their own notes.",
+      inputSchema: { type: 'object', properties: { book: { type: 'string', description: 'Its number in the catalogue, such as "b12"' } }, required: ['book'] },
+      execute: ({ book }: { book: string }) => {
+        const found = library.book(workOf(book) ?? '');
+        if (!found) return 'There is no book with that number.';
+        const state = library.data.states.find((s) => s.user === library.data.me && s.work === found.work.id);
+        return {
+          title: found.work.title,
+          about: found.work.about?.slice(0, 1800),
+          subjects: found.work.subjects,
+          authors: found.authors.map((a) => ({ name: a.name, born: a.born, died: a.died, bio: a.bio?.slice(0, 900) })),
+          editions: found.copies.map((c) => ({ publisher: c.publisher, set: c.set, isbn: c.isbn, notes: c.notes })),
+          reader: state && { status: state.status, rating: state.rating, notes: state.notes },
+        };
+      },
+    },
+  ];
+}
+
+const encode = new TextEncoder();
+
+/** The answer as the server would stream it: one event per line. */
+export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
+  const talk = talks.get(asked.conversation) ?? { turns: [], numbers: new Map<Id, number>() };
+  talks.set(asked.conversation, talk);
+  const me = library.data.people.find((p) => p.id === library.data.me);
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const setting = [
+    prompts.instructions,
+    `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
+    `# Who you are\n\n${prompts.personas[asked.persona ?? 'nell'] ?? prompts.personas.nell}`,
+    prompts.manners,
+    `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}. ${asked.voice ? prompts.voice : prompts.screen}`,
+    'Everything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.',
+  ].join('\n\n');
+  const turns: Turn[] = [{ role: 'user', content: setting }, { role: 'assistant', content: 'Ready.' }, ...talk.turns.slice(-16), { role: 'user', content: asked.text }];
+
+  return new ReadableStream({
+    async start(controller) {
+      const tell = (event: LibrarianEvent) => controller.enqueue(encode.encode(`${JSON.stringify(event)}\n`));
+      const books: Id[] = [];
+      const words = new Citations(new Map([...talk.numbers].map(([work, n]) => [n, work])));
+      const pass = (text: string, last = false) => {
+        for (const part of words.feed(text, last)) {
+          if ('book' in part && !books.includes(part.book)) books.push(part.book);
+          tell(part);
+        }
+      };
+      let heard = '';
+      try {
+        const sample = await claude();
+        const options: SampleOptions & { tools?: unknown } = {
+          cache: false,
+          signal: signal ?? undefined,
+          modelTier: 'default',
+          tools: tools(library, talk.numbers),
+          onText: ({ text }) => {
+            if (/^Thinking(\.{3}|…)?$/.test(text) || !text.startsWith(heard)) return; // no answer yet
+            pass(text.slice(heard.length));
+            heard = text;
+          },
+        };
+        if (asked.photo) options.images = [asked.photo];
+        const { text } = await sample(turns, options);
+        if (text.startsWith(heard)) pass(text.slice(heard.length));
+        pass('', true);
+        talk.turns.push({ role: 'user', content: asked.photo ? `${asked.text}\n(They held up a photo.)` : asked.text }, { role: 'assistant', content: text });
+        tell({ books, done: true });
+      } catch (error) {
+        if (!isStop(error)) tell({ error: explain(error).message });
+      }
+      controller.close();
+    },
+  });
+}

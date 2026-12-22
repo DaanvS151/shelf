@@ -16,6 +16,22 @@ from shelf.metadata.matching import display_title, main_authors, tidy_author
         (None, "Tales from King Arthur (Wordsworth)", "en", "Tales from King Arthur"),
         (None, "the age Of radiance: the epic rise", "en", "The Age of Radiance: The Epic Rise"),
         (None, "What are you looking at?", "en", "What Are You Looking At?"),
+        (
+            "THE AGE OF RADIANCE",
+            "The age of radiance the epic rise and dramatic fall of the atomic era",
+            "en",
+            "The Age of Radiance",
+        ),
+        ("Frankenstein", "Frankenstein; Or, the Modern Prometheus", "en", "Frankenstein"),
+        (
+            "The Lord of the Rings",
+            "The Lord of the Rings: The Return of the King",
+            "en",
+            "The Lord of the Rings: The Return of the King",
+        ),
+        ("Mark Twain", "Mark Twain: Novels", "en", "Mark Twain: Novels"),
+        (None, "F. Scott Fitzgerald : Classic Works", "en", "F. Scott Fitzgerald: Classic Works"),
+        (None, 'Condensations. Contains "Les Miserables" by Hugo', "en", "Condensations"),
     ],
 )
 def test_display_title(read, catalogued, language, shown):
