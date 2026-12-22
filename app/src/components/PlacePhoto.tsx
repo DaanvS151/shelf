@@ -78,6 +78,7 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
   const shot = step === 'close' ? shots.close : shots.whole;
   const resting = shot && W ? frame(shot, W, H, step !== 'whole') : undefined;
   const view = held ?? resting;
+  const close = Boolean(held && resting && held.s > resting.s * 1.04);
 
   // ------------------------------------------------------------------ touch
   const fingers = useRef(new Map<number, { x: number; y: number }>());
@@ -123,7 +124,7 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
   return (
     <div
       ref={ref}
-      className={`place${step === 'whole' ? '' : ' is-near'}${moving ? ' is-held' : ''}`}
+      className={`place${step === 'whole' ? '' : ' is-near'}${close ? ' is-close' : ''}${moving ? ' is-held' : ''}${ready ? '' : ' is-waiting'}`}
       role="img"
       aria-label={alt}
       onPointerDown={down}
@@ -144,7 +145,7 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
             className={`place__shot${shown ? ' is-shown' : ''}`}
             style={{ width: s.width, height: s.height, transform: `translate(${v.x}px, ${v.y}px) scale(${v.s})` }}
           >
-            <img src={s.src} alt="" draggable={false} decoding="async" onLoad={() => which === first && setReady(true)} />
+            <img src={s.src} alt="" draggable={false} decoding="async" onLoad={(e) => which === first && e.currentTarget.naturalWidth > 1 && setReady(true)} />
             <svg viewBox={`0 0 ${s.width} ${s.height}`} aria-hidden>
               <path className="place__dim" fillRule="evenodd" d={`M0 0H${s.width}V${s.height}H0Z${path}`} />
               <path className="place__line" d={path} strokeWidth={3 / v.s} />

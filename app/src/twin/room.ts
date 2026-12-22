@@ -21,8 +21,10 @@ import {
   SRGBColorSpace,
   Texture,
   Vector2,
+  Vector3,
 } from 'three';
 import { bytes } from '../api';
+import type { Fixture } from './decor';
 import { colour3, LIGHT, moods, nothing, type Moods, type Time } from './light';
 
 export interface Lit {
@@ -51,6 +53,10 @@ export interface RoomFile {
   light: Record<'case' | 'room' | 'spines', Partial<Record<Time, Lit>>>;
   around: Partial<Record<Time, Lit>>;
   plain: Record<string, [colour: number[], rough: number, metal: number]>;
+  /** What can be tapped here besides the things on the shelves. */
+  fixtures?: Fixture[];
+  /** Where most of the light comes from. */
+  from?: Record<Time, [x: number, y: number, z: number]>;
 }
 
 /** Where you can stand. */
@@ -80,6 +86,8 @@ export interface RoomModel {
   unit: { width: number; height: number };
   /** The light on the spines, and the light on a book held out into the room. */
   spines: Light & { open: Record<Time, Color> };
+  fixtures: Fixture[];
+  from: Record<Time, Vector3>;
   /** Loads the other time of day if it isn't there yet. */
   ready: (time: Time) => Promise<void>;
   dispose: () => void;
@@ -301,6 +309,8 @@ export async function loadRoom(scene: string, time: Time, signal: AbortSignal): 
     bounds: file.bounds,
     unit: file.unit,
     spines: { ...lights.spines, open },
+    fixtures: file.fixtures ?? [],
+    from: { day: new Vector3(...(file.from?.day ?? [-0.6, 2.2, 2.6])), evening: new Vector3(...(file.from?.evening ?? [file.unit.width / 2, 2.3, 1.6])) },
     ready,
     dispose: () => kept.forEach((k) => k.dispose()),
   };

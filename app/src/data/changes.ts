@@ -85,6 +85,7 @@ export function apply(data: Snapshot, op: Op): Snapshot {
       return { ...data, rooms: swap(data.rooms, (r) => r.id === op.room, (r) => ({ ...r, name: op.name })) };
     case 'rename_unit':
       return { ...data, units: swap(data.units, (u) => u.id === op.unit, (u) => ({ ...u, name: op.name })) };
+    case 'restore':
     case 'correct':
     case 'add_book':
     case 'measure_unit':

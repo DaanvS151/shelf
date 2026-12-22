@@ -1,7 +1,8 @@
 /** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
-import { Camera, Heart, Pencil, Ruler, Trash2 } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { Camera, Heart, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
+import { lazy, Suspense, useMemo, useRef, useState, type FormEvent } from 'react';
 import { api } from '../api';
+import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, Link, placeLine, Section, TopBar, VolumeShelf } from '../components/Bits';
 import { BookCover } from '../components/Cover';
 import { PlacePhoto } from '../components/PlacePhoto';
@@ -14,7 +15,7 @@ import { change, sync } from '../data/store';
 import { heldIn } from '../data/types';
 import type { Item, Series, Unit, Volume } from '../data/types';
 import { bounds } from '../lib/geometry';
-import { useSize } from '../lib/hooks';
+import { useSideways, useSize } from '../lib/hooks';
 import { go, goBack } from '../lib/router';
 import { capital, numbers, plural, volumeNumber, when } from '../lib/text';
 
@@ -24,6 +25,7 @@ type Order = 'title' | 'author' | 'new';
 
 export function BooksScreen({ library }: { library: Library }) {
   const [order, setOrder] = useState<Order>('title');
+  const [adding, setAdding] = useState(false);
   const groups = useMemo(() => {
     const surname = (b: Book) => b.authors[0]?.name.split(' ').at(-1) ?? '';
     const key = (b: Book) =>
@@ -42,7 +44,12 @@ export function BooksScreen({ library }: { library: Library }) {
   }, [library, order]);
   return (
     <main>
-      <TopBar title={plural(library.owned.length, 'title')} />
+      <TopBar title={plural(library.owned.length, 'title')}>
+        <button type="button" className="round" aria-label="Add a book" onClick={() => setAdding(true)}>
+          <Plus />
+        </button>
+      </TopBar>
+      {adding && <AddBook library={library} onClose={() => setAdding(false)} />}
       <div className="list">
         <div className="choice" role="group" aria-label="Sort by">
           {([['title', 'Title'], ['author', 'Author'], ['new', 'Newest']] as const).map(([value, label]) => (
@@ -361,14 +368,17 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
 export function ShelfScreen({ library, id }: { library: Library; id: string }) {
   const place = library.shelves.get(id);
   const [ref, { width }] = useSize<HTMLDivElement>();
+  const row = useRef<HTMLDivElement>(null);
+  const keep = useSideways(`shelf-${id}`, row, width > 0);
   if (!place) return <Lost />;
   const items = library.itemsOn(id);
   const [x0, y0, x1, y1] = bounds(place.shelf.polygon);
   // Fill the width when that keeps the spines readable; otherwise scroll sideways.
   const scale = Math.max(0.62, Math.min(1.1, (width - 36) / (x1 - x0), 330 / (y1 - y0)));
-  const open = (item: Item) => {
+  const open = (item: Item, from: HTMLElement) => {
     const book = library.bookOf(item);
-    go(book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`);
+    if (book) go(`/book/${book.work.id}?copy=${item.copy}`, { from });
+    else go(`/item/${item.id}`);
   };
   const siblings = place.unit.compartments;
   const n = siblings.indexOf(place.shelf);
@@ -376,7 +386,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
     <main>
       <TopBar title={capital(place.shelf.name || place.unit.name)} back={`/unit/${place.unit.id}`} />
       <div className="wall shelfview" ref={ref}>
-        <div className="shelfview__scroll">
+        <div className="shelfview__scroll" ref={row} onScroll={keep}>
           <ShelfRow library={library} place={place} scale={scale} onPick={open} eager />
         </div>
       </div>
@@ -409,13 +419,65 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
   );
 }
 
+const Figure = lazy(() => import('../components/Figure'));
+
+/** An ornament: the thing itself, where it stands, and what you call it. */
+function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
+  const [naming, setNaming] = useState(false);
+  const unit = library.shelves.get(item.shelf)?.unit;
+  const name = item.label ?? 'Ornament';
+  const rename = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const text = String(new FormData(e.currentTarget).get('name')).trim();
+    setNaming(false);
+    if (!text || text === name) return;
+    try {
+      await api.notABook(item.id, text);
+      await sync();
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+    }
+  };
+  return (
+    <main>
+      <header className="wall wall--thing">
+        <TopBar>
+          <button type="button" className="round" aria-label="Change the name" onClick={() => setNaming(true)}>
+            <Pencil />
+          </button>
+        </TopBar>
+        <Suspense fallback={<div className="figure" />}>
+          <Figure item={item} name={name} />
+        </Suspense>
+        <h1>{name}</h1>
+      </header>
+      <div className="page">
+        <div className="where">
+          <h2>{placeLine(item)}</h2>
+          {item.where.spot && <p>{capital(item.where.spot)}</p>}
+          {unit && item.box && <PlacePhoto item={item} unit={unit} alt={name} />}
+        </div>
+      </div>
+      {naming && (
+        <Sheet title="What do you call it?" onClose={() => setNaming(false)}>
+          <form className="stack" onSubmit={(e) => void rename(e)}>
+            <input name="name" defaultValue={name} aria-label="Name" maxLength={80} autoComplete="off" autoFocus />
+            <button className="button">Keep this name</button>
+          </form>
+        </Sheet>
+      )}
+    </main>
+  );
+}
+
 /** Something on the shelf the app couldn't name. */
 export function ItemScreen({ library, id }: { library: Library; id: string }) {
   const [naming, setNaming] = useState(false);
   const item = library.items.get(id);
   if (!item) return <Lost />;
+  if (item.kind === 'prop') return <OrnamentScreen library={library} item={item} />;
   const unit = library.shelves.get(item.shelf)?.unit;
-  const name = item.label ?? (item.kind === 'prop' ? 'Ornament' : 'Unread spine');
+  const name = item.label ?? 'Unread spine';
   const answer = async (work: Promise<unknown>, text: string) => {
     try {
       await work;

@@ -53,6 +53,8 @@ interface Entry {
   path: string;
   depth: number;
   scrollY?: number;
+  /** The spine or cover that was tapped to leave this screen. */
+  held?: string;
 }
 
 /** Allowing the camera or a new version reloads the frame, so it remembers where it was for a while. */
@@ -86,31 +88,72 @@ write('replaceState');
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function show(direction: 'forward' | 'back' | 'tab', scrollY: number, still = false) {
+/** How the book on this screen was picked up; the book page starts from there. */
+let carried: 'spine' | 'cover' = 'spine';
+export const carriedAs = () => carried;
+
+const inView = (el: Element) => {
+  const { top, bottom, left, right } = el.getBoundingClientRect();
+  return bottom > 0 && top < innerHeight && right > 0 && left < innerWidth;
+};
+
+interface Showing {
+  still?: boolean;
+  /** Leaves this screen and travels to the next one… */
+  from?: HTMLElement | null;
+  /** …where it arrives at this place. */
+  to?: string;
+}
+
+function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, from, to }: Showing = {}) {
   const update = () => {
     route = parse(entry.path);
     listeners.forEach((l) => l());
     window.scrollTo(0, scrollY);
   };
   if (still || !document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return update();
+  const travellers: HTMLElement[] = [];
+  const travel = (el?: HTMLElement | null) => {
+    if (!el || !inView(el)) return;
+    el.style.viewTransitionName = 'held';
+    travellers.push(el);
+  };
+  const settle = () => travellers.forEach((el) => (el.style.viewTransitionName = ''));
   document.documentElement.dataset.going = direction;
-  const transition = document.startViewTransition(() => flushSync(update));
-  void transition.finished.finally(() => delete document.documentElement.dataset.going);
+  travel(from);
+  const transition = document.startViewTransition(() => {
+    settle();
+    flushSync(update);
+    if (to) travel(document.querySelector<HTMLElement>(to));
+  });
+  void transition.finished.finally(() => {
+    settle();
+    delete document.documentElement.dataset.going;
+  });
 }
 
-/** `still`: the screen itself shows the change, so nothing slides. */
-export function go(path: string, { replace = false, tab = false, still = false } = {}) {
+interface Going {
+  replace?: boolean;
+  tab?: boolean;
+  /** The screen itself shows the change, so nothing slides. */
+  still?: boolean;
+  /** The spine or cover that was tapped (it has `data-held`): it flies to the book page, and back later. */
+  from?: HTMLElement | null;
+}
+
+export function go(path: string, { replace, tab, still, from }: Going = {}) {
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
   if (replace) {
     entry = { path, depth: entry.depth };
     write('replaceState');
   } else {
-    entry = { ...entry, scrollY: window.scrollY };
+    entry = { ...entry, scrollY: window.scrollY, held: from?.dataset.held };
     write('replaceState');
     entry = { path, depth: entry.depth + 1 };
     write('pushState');
   }
-  show(tab ? 'tab' : 'forward', 0, still);
+  carried = from?.dataset.held?.startsWith('cover') ? 'cover' : 'spine';
+  show(tab ? 'tab' : 'forward', 0, { still, from, to: from ? '.held' : undefined });
 }
 
 export function goBack(otherwise = '/') {
@@ -128,7 +171,10 @@ window.addEventListener('popstate', (e) => {
   const before = route.name;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
   // Within the 3D view the camera makes the move.
-  show('back', entry.scrollY ?? 0, before === 'explore' && parse(entry.path).name === 'explore');
+  const still = before === 'explore' && parse(entry.path).name === 'explore';
+  const { held } = entry;
+  carried = 'cover';
+  show('back', entry.scrollY ?? 0, { still, from: held ? document.querySelector<HTMLElement>('.held') : undefined, to: held && `[data-held="${held}"]` });
 });
 
 export function useRoute(): Route {

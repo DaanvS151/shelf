@@ -1,7 +1,7 @@
 /** The library of the preview, and every change the server would make to it. Data is never edited in place. */
 import { apply } from '../data/changes';
 import { Library } from '../data/library';
-import { heldIn, type Box, type Candidate, type Id, type Item, type Op, type Snapshot, type Unit, type Where, type Work } from '../data/types';
+import { heldIn, type Box, type Candidate, type Copy, type Id, type Item, type Op, type Snapshot, type Unit, type Where, type Work } from '../data/types';
 import { bounds } from '../lib/geometry';
 import { sameAuthors, sameBook, sameTitle, seriesKey } from './match';
 
@@ -47,6 +47,9 @@ export const candidate = (book: Found): Candidate => ({ title: book.title, autho
 
 export class Refusal extends Error {}
 
+/** Items as the server lists them: shelf by shelf, in reading order. */
+export const inOrder = (items: Item[]) => [...items].sort((a, b) => a.where.label.localeCompare(b.where.label) || (a.order ?? 0) - (b.order ?? 0));
+
 const ordinal = (position?: string) => {
   const n = position ? parseFloat(position.replace(',', '.').replace(/^[^\d]*/, '')) : NaN;
   return Number.isFinite(n) ? n : undefined;
@@ -54,6 +57,8 @@ const ordinal = (position?: string) => {
 
 export class Shelf {
   private view?: Library;
+  /** Taken out of the library since this page was opened, in case that was a mistake. */
+  private readonly removed = new Map<Id, { copy: Copy; item?: Item }>();
   constructor(
     public data: Snapshot,
     private readonly changed: () => void = () => undefined,
@@ -96,6 +101,22 @@ export class Shelf {
         const unit = this.library.units.get(op.unit);
         if (!unit) throw new Refusal("That bookcase doesn't exist");
         this.resize(unit, op.width_mm / unit.width);
+        return { ok: true };
+      }
+      case 'remove': {
+        const copy = this.copy(op.copy);
+        this.removed.set(op.copy, { copy, item: this.library.placeOf(copy) });
+        this.set(apply(this.data, op));
+        this.tidy();
+        return { ok: true };
+      }
+      case 'restore': {
+        const gone = this.removed.get(op.copy);
+        if (!gone) throw new Refusal("That book isn't in the library any more");
+        this.removed.delete(op.copy);
+        this.set({ copies: [...this.data.copies, gone.copy], items: gone.item ? inOrder([...this.data.items, gone.item]) : this.data.items });
+        const work = this.library.works.get(gone.copy.work);
+        if (work) this.join(work, { title: work.title, authors: this.namesOf(work), series: [] });
         return { ok: true };
       }
       case 'reading':

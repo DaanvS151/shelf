@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { brief, capital, numbers, ordinal, plural, volumeNumber, when } from './text';
+
+it('counts in words', () => {
+  expect(plural(0, 'book')).toBe('0 books');
+  expect(plural(1, 'book')).toBe('1 book');
+  expect(plural(1234, 'book')).toBe('1,234 books');
+  expect(plural(1, 'shelf', 'shelves')).toBe('1 shelf');
+  expect(plural(2, 'shelf', 'shelves')).toBe('2 shelves');
+});
+
+it('knows first from eleventh', () => {
+  expect([1, 2, 3, 4, 10, 11, 12, 13, 20, 21, 22, 23, 101, 111, 112].map(ordinal)).toEqual([
+    '1st', '2nd', '3rd', '4th', '10th', '11th', '12th', '13th', '20th', '21st', '22nd', '23rd', '101st', '111th', '112th',
+  ]);
+});
+
+it('starts a sentence with a capital, also an accented one', () => {
+  expect(capital('middle section')).toBe('Middle section');
+  expect(capital('émile')).toBe('Émile');
+  expect(capital('')).toBe('');
+});
+
+describe('a date', () => {
+  const now = new Date(2027, 0, 2, 0, 30); // half past twelve in the night, on this phone's clock
+  it.each([
+    ['2027-01-02', 'today'],
+    ['2027-01-01', 'yesterday'],
+    ['2026-12-31', '31 Dec 2026'],
+    ['2024-03-03', '3 Mar 2024'],
+  ])('%s is written as "%s"', (iso, words) => {
+    expect(when(iso, now)).toBe(words);
+  });
+
+  it('leaves out the year when it is this one', () => {
+    expect(when('2026-12-12', new Date(2026, 11, 22))).toBe('12 Dec');
+  });
+
+  it('goes by the day here, not by 24 hours', () => {
+    const lateLastNight = new Date(2027, 0, 1, 23, 50).toISOString();
+    expect(when(lateLastNight, now)).toBe('yesterday');
+    expect(when(new Date(2027, 0, 2, 0, 5).toISOString(), now)).toBe('today');
+  });
+});
+
+describe('volumes', () => {
+  it('have a number as it is printed on the spine', () => {
+    expect([8, 8.0, 2.5, 0].map(volumeNumber)).toEqual(['8', '8', '2.5', '0']);
+  });
+
+  it('are read out as people say them', () => {
+    expect(numbers([])).toBe('');
+    expect(numbers([4])).toBe('4');
+    expect(numbers([4, 3])).toBe('3 and 4');
+    expect(numbers([5, 1, 2])).toBe('1, 2 and 5');
+    expect(numbers([1, 2, 3, 4])).toBe('1 to 4');
+    expect(numbers([1, 2, 3, 5, 6, 8, 9, 10])).toBe('1 to 3, 5, 6 and 8 to 10');
+    expect(numbers([2, 2.5, 3])).toBe('2, 2.5 and 3');
+  });
+});
+
+it('a place fits on one line under a title', () => {
+  expect(brief('middle section, fourth shelf from the top, left half')).toBe('middle, 4th shelf, left half');
+  expect(brief('second section from the left, twelfth shelf from the top')).toBe('2nd from the left, 12th shelf');
+  expect(brief('top shelf')).toBe('top shelf');
+  expect(brief('bottom shelf, right half')).toBe('bottom shelf, right half');
+  expect(brief('')).toBe('');
+});

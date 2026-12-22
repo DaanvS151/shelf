@@ -83,10 +83,8 @@ async function start(): Promise<Server> {
   if (before) show(before);
   quiet = false;
   void (async () => {
-    for (const name of ['spines', 'sheets', 'photos']) {
-      await pack(name);
-      redraw();
-    }
+    await Promise.all(['spines', 'photos'].map((name) => pack(name).then(redraw)));
+    await pack('sheets'); // for the 3D rooms, which also ask for it themselves
   })();
   return self;
 }
@@ -141,9 +139,11 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST ops': {
       const results = (body.ops as Op[]).map((op) => {
         try {
-          const result = { id: op.id, ...shelf.op(op) };
+          const result: Raw = { id: op.id, ...shelf.op(op) };
           decided(op);
-          if ('copy' in op) note(op.copy, EVENTS[op.kind] ?? op.kind, op.kind === 'lend' ? { note: op.to } : {});
+          const event = EVENTS[op.kind];
+          if ('copy' in op && event) note(op.copy, event, op.kind === 'lend' ? { note: op.to } : {});
+          if (op.kind === 'add_book') note(String(result.copy), 'placed');
           return result;
         } catch (error) {
           return { id: op.id, ok: false, error: (error as Error).message };
@@ -174,7 +174,6 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return json(await newPlace(self, JSON.parse(word('place') ?? '{}') as NewPlace, file('photo'), word('corners')));
     case 'DELETE units': {
       const gone = new Set(library.units.get(id)?.compartments.map((c) => c.id));
-      if (library.data.items.some((i) => gone.has(i.shelf) && i.copy)) throw new Refusal('There are still books here. Move them to another place first.');
       shelf.set({ units: library.data.units.filter((u) => u.id !== id), items: library.data.items.filter((i) => !gone.has(i.shelf)) });
       return json({});
     }
@@ -182,7 +181,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       if (part === 'accept') {
         const done = shelf.accept(id, body.book as Raw | undefined);
         decided({ book: body.book });
-        note(done.copy, 'identified');
+        note(done.copy, 'placed');
         return json(done);
       }
       if (part === 'not-a-book') shelf.notABook(id, body.label as string | undefined);
@@ -221,7 +220,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   }
 }
 
-const EVENTS: Record<string, string> = { take_out: 'taken_out', lend: 'lent', put_back: 'returned', move: 'moved', correct: 'corrected', remove: 'removed' };
+/** What the real server writes in a book's history for each change (backend db/models.py EventKind). */
+const EVENTS: Partial<Record<Op['kind'], string>> = { take_out: 'marked_out', lend: 'lent', put_back: 'returned', move: 'moved', remove: 'removed', restore: 'undone' };
 
 // --------------------------------------------------------------------- questions for Claude
 

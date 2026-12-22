@@ -59,6 +59,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [talking, setTalking] = useState(false);
   const [typing, setTyping] = useState(false);
   const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
+  const [line, setLine] = useState<string>(); // what an ornament has to say
   const talk = useTalk();
   const wanted = useDeferredValue(query);
 
@@ -93,6 +94,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         pick: (solid?: Solid) => acts.current.pick(solid?.id),
         open: () => acts.current.open(),
         touched: () => acts.current.touched(),
+        say: setLine,
       });
     } catch {
       setPhase('none'); // no 3D on this device
@@ -290,7 +292,12 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       </div>
 
       <div className="twin__bottom" ref={bottom}>
-        {fresh && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
+        {line && !held && !talking && (
+          <p className="twin__hint twin__line" role="status">
+            {line}
+          </p>
+        )}
+        {fresh && !line && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
         {held && !talking && <HeldCard library={library} item={held} sorted={order !== 'real'} onTurn={() => stage.current?.flip()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
         {talking && (

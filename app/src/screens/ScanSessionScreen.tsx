@@ -370,9 +370,10 @@ function ShelfReport({ library, shelf, entries }: { library: Library; shelf: Id;
   const told = entries.filter((e) => !QUIET.includes(e.type));
   const fresh = told.filter((e) => e.type === 'new');
   const others = told.filter((e) => e.type !== 'new');
-  const open = (item: Item) => {
+  const open = (item: Item, from: HTMLElement) => {
     const book = library.bookOf(item);
-    go(book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`);
+    if (book) go(`/book/${book.work.id}?copy=${item.copy}`, { from });
+    else go(`/item/${item.id}`);
   };
   const row = (e: ScanEntry, n: number) => {
     const copy = e.copy ? library.copies.get(e.copy) : undefined;

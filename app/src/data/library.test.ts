@@ -1,0 +1,221 @@
+import { describe, expect, it } from 'vitest';
+import { Library, names, type Hit } from './library';
+import type { Item, Snapshot, Unit } from './types';
+
+/** A library with only what a test is about. */
+const library = (parts: Partial<Snapshot>) =>
+  new Library({
+    format: 1, revision: 1, generated: '', library: { id: 'l', name: 'Home' }, me: 'me', people: [],
+    rooms: [], units: [], authors: [], works: [], series: [], copies: [], items: [], states: [], wishlist: [],
+    ...parts,
+  });
+
+/** One copy of each book. A title is its own id here, and so is an author's name. */
+function books(...list: [title: string, author?: string][]): Partial<Snapshot> {
+  const authors = [...new Set(list.flatMap(([, author]) => author ?? []))];
+  return {
+    authors: authors.map((name) => ({ id: name, name })),
+    works: list.map(([title, author]) => ({ id: title, title, authors: author ? [author] : [] })),
+    copies: list.map(([title]) => ({ id: `copy of ${title}`, work: title, status: 'on_shelf' })),
+  };
+}
+
+const where: Item['where'] = { room: 'Study', unit: 'White bookcase', shelf: 'top shelf', spot: '', label: 'A-1' };
+
+describe('search', () => {
+  const home = library({
+    ...books(
+      ['The Hobbit', 'J. R. R. Tolkien'],
+      ['The Silmarillion', 'J. R. R. Tolkien'],
+      ["L'Étranger", 'Albert Camus'],
+      ['Wuthering Heights', 'Emily Brontë'],
+      ['Fiela se Kind', 'Dalene Matthee'],
+      ['Kringe in ’n bos', 'Dalene Matthee'],
+      ['Die Swerfjare van Poppie Nongena', 'Elsa Joubert'],
+      ['The Eye of the World', 'Robert Jordan'],
+      ['Jonathan Strange & Mr Norrell', 'Susanna Clarke'],
+      ['The Lord of the Rings', 'J. R. R. Tolkien'],
+    ),
+    series: [
+      {
+        id: 'wot',
+        name: 'The Wheel of Time',
+        volumes: [
+          { title: 'The Eye of the World', number: 1, work: 'The Eye of the World' },
+          { title: 'The Great Hunt', number: 2 },
+        ],
+      },
+      { id: 'lotr', name: 'The Lord of the Rings', volumes: [{ title: 'The Two Towers', number: 2, inside: 'The Lord of the Rings' }] },
+    ],
+    wishlist: [{ id: 'w1', title: 'Stoner', authors: ['John Williams'] }],
+    items: [
+      { id: 'i1', kind: 'book', label: 'Treasury of World Masterpieces', shelf: 's', where },
+      { id: 'i2', kind: 'book', shelf: 's', where },
+    ],
+  });
+  const said = (hit: Hit) => {
+    if (hit.kind === 'book') return hit.book.work.title;
+    if (hit.kind === 'missing') return `not here: ${hit.volume.title}`;
+    return hit.kind === 'wish' ? `wish: ${hit.wish.title}` : `unsure: ${hit.item.label}`;
+  };
+  const found = (typed: string) => home.search(typed).map(said);
+
+  it.each([
+    ['without the article', 'hobbit', 'The Hobbit'],
+    ['with the article', 'the hobbit', 'The Hobbit'],
+    ['without accents', 'letranger', "L'Étranger"],
+    ['with an accent and a typographic apostrophe', 'L’ÉTRANGER', "L'Étranger"],
+    ['an accent in the name', 'bronte', 'Wuthering Heights'],
+    ['a half-typed last word', 'wuthering he', 'Wuthering Heights'],
+    ['a typo', 'wuthring heights', 'Wuthering Heights'],
+    ['a typo in a name', 'joubart', 'Die Swerfjare van Poppie Nongena'],
+    ['surname and title, in any order', 'matthee fiela', 'Fiela se Kind'],
+    ['an Afrikaans title', 'fiela se kind', 'Fiela se Kind'],
+    ["Afrikaans, 'n as the phone types it", "kringe in 'n bos", 'Kringe in ’n bos'],
+    ['Afrikaans, without the apostrophe', 'kringe in n bos', 'Kringe in ’n bos'],
+    ['an Afrikaans title without its article', 'swerfjare', 'Die Swerfjare van Poppie Nongena'],
+  ])('%s: "%s"', (_what, typed, title) => {
+    expect(found(typed)).toEqual([title]);
+  });
+
+  it('gives every book by an author for the surname', () => {
+    expect(found('matthee').sort()).toEqual(['Fiela se Kind', 'Kringe in ’n bos']);
+  });
+
+  it('gives a series by its name, our own volumes before the ones that are not here', () => {
+    expect(found('wheel of time')).toEqual(['The Eye of the World', 'not here: The Great Hunt']);
+    expect(home.search('great hunt')).toMatchObject([{ kind: 'missing', series: { id: 'wot' }, volume: { number: 2 } }]);
+  });
+
+  it('finds wishes, and books on a shelf that nobody has confirmed', () => {
+    expect(found('stoner')).toEqual(['wish: Stoner']);
+    expect(found('john williams')).toEqual(['wish: Stoner']);
+    expect(found('masterpieces')).toEqual(['unsure: Treasury of World Masterpieces']);
+  });
+
+  it('says nothing for nothing, and for what is not there', () => {
+    expect(found('')).toEqual([]);
+    expect(found('  ')).toEqual([]);
+    expect(found('?!')).toEqual([]);
+    expect(found('hobbit camus')).toEqual([]);
+  });
+
+  // "&" is dropped when titles are indexed, and every typed word has to be there.
+  it.fails('takes "and" for "&"', () => {
+    expect(found('jonathan strange and mr norrell')).toEqual(['Jonathan Strange & Mr Norrell']);
+  });
+
+  // "J. R. R." is indexed as three letters, so the way people type it matches nothing.
+  it.fails('takes initials typed as one word', () => {
+    expect(found('jrr tolkien')).toHaveLength(3);
+  });
+
+  // Volumes inside a one-volume edition are neither indexed with that book nor as missing.
+  it.fails('finds a volume by its title inside our one-volume edition', () => {
+    expect(found('two towers')).toEqual(['The Lord of the Rings']);
+  });
+});
+
+describe('the list of titles', () => {
+  const sorted = (...titles: string[]) => library(books(...titles.map((t) => [t] as [string]))).owned.map((b) => b.work.title);
+
+  it('goes by the first real word, whatever the language or the accents', () => {
+    expect(
+      sorted('The Hobbit', 'Die Swerfjare van Poppie Nongena', "'n Droë wit seisoen", 'A Memory of Light', 'Émile', 'Het Achterhuis', 'Dune', 'Anathem', '’n Vurk in die pad'),
+    ).toEqual(['Het Achterhuis', 'Anathem', "'n Droë wit seisoen", 'Dune', 'Émile', 'The Hobbit', 'A Memory of Light', 'Die Swerfjare van Poppie Nongena', '’n Vurk in die pad']);
+  });
+
+  // Word processors, and so catalogues, often write ‘n with the opening quote. It ends up under 0–9.
+  it.fails('knows ‘n with the wrong quote', () => {
+    expect(sorted('Dune', '‘n Droë wit seisoen', 'Anathem')).toEqual(['Anathem', '‘n Droë wit seisoen', 'Dune']);
+  });
+
+  it('has a book once, however many copies there are, and leaves out what we only wish for', () => {
+    const { works, copies } = books(['Dune'], ['Stoner']);
+    const home = library({ works, copies: [copies![0], { ...copies![0], id: 'second' }] });
+    expect(home.owned.map((b) => [b.work.title, b.copies.length])).toEqual([['Dune', 2]]);
+  });
+});
+
+it('writes the names under a title', () => {
+  expect(names([])).toBe('');
+  expect(names(['Terry Pratchett'])).toBe('Terry Pratchett');
+  expect(names(['Terry Pratchett', 'Neil Gaiman'])).toBe('Terry Pratchett & Neil Gaiman');
+  expect(names(['Homer', 'Virgil', 'Ovid'])).toBe('Homer and 2 others');
+});
+
+describe('one book', () => {
+  const unit: Unit = {
+    id: 'u', room: 'r', label: 'A', name: 'White bookcase', kind: 'bookcase', width: 800, height: 660, depth: 280,
+    compartments: [{ id: 's', label: 'A-1', name: 'top shelf', polygon: [[0, 0], [800, 0], [800, 330], [0, 330]] }],
+  };
+
+  it('inside a collected volume is ours too, and stands where the volume stands', () => {
+    const { authors, works } = books(['The Complete Novels', 'Jane Austen'], ['Emma', 'Jane Austen'], ['Persuasion', 'Jane Austen']);
+    const home = library({
+      authors,
+      works,
+      rooms: [{ id: 'r', name: 'Study' }],
+      units: [unit],
+      copies: [{ id: 'c', work: 'The Complete Novels', status: 'on_shelf', contents: ['Emma', 'Persuasion'] }],
+      items: [{ id: 'i', copy: 'c', kind: 'book', shelf: 's', where }],
+    });
+    expect(home.book('Emma')).toMatchObject({ byline: 'Jane Austen', copies: [{ id: 'c' }], places: [{ id: 'i' }] });
+    expect(home.booksBy('Jane Austen')).toHaveLength(3);
+    expect(home.shelves.get('s')).toMatchObject({ room: { name: 'Study' }, unit: { name: 'White bookcase' } });
+  });
+
+  it('has a reading for each person', () => {
+    const states = [
+      { user: 'me', work: 'Dune', rating: 5 },
+      { user: 'you', work: 'Dune', rating: 2 },
+    ];
+    const home = library({ ...books(['Dune']), states });
+    expect(home.reading('Dune')?.rating).toBe(5);
+    expect(home.reading('Dune', 'you')?.rating).toBe(2);
+    expect(home.reading('Emma')).toBeUndefined();
+  });
+});
+
+describe('what needs doing', () => {
+  it('keeps open questions, unread spines and ornaments apart', () => {
+    const home = library({
+      ...books(['Dune']),
+      items: [
+        { id: 'known', copy: 'copy of Dune', kind: 'book', shelf: 's', where },
+        { id: 'asked', label: 'Emma?', kind: 'book', shelf: 's', where, question: { confidence: 0.6 } },
+        { id: 'blank', kind: 'book', shelf: 's', where },
+        { id: 'owl', kind: 'prop', shelf: 's', where },
+      ],
+    });
+    expect(home.questions.map((i) => i.id)).toEqual(['asked']);
+    expect(home.unread.map((i) => i.id)).toEqual(['blank']);
+    expect(home.itemsOn('s').map((i) => home.titleOf(i))).toEqual(['Dune', 'Emma?', 'Not read yet', 'Ornament']);
+  });
+
+  it('knows what is lent out', () => {
+    const { works, copies } = books(['Dune'], ['Emma']);
+    const home = library({ works, copies: [copies![0], { ...copies![1], status: 'lent', loan: { to: 'the neighbours', since: '2026-12-01' } }] });
+    expect(home.lent.map(({ book, copy }) => [book.work.title, copy.loan?.to])).toEqual([['Emma', 'the neighbours']]);
+  });
+
+  it('lists series with gaps, nearly complete ones first; side stories are no gap', () => {
+    const volumes = (have: number, of: number, extra?: string) => [
+      ...Array.from({ length: of }, (_, n) => ({ title: `Part ${n + 1}`, number: n + 1, work: n < have ? 'Dune' : undefined })),
+      ...(extra ? [{ title: extra, extra: true }] : []),
+    ];
+    const home = library({
+      ...books(['Dune']),
+      series: [
+        { id: 'begun', name: 'Begun', volumes: volumes(1, 9) },
+        { id: 'nearly', name: 'Nearly', volumes: volumes(4, 5, 'A map') },
+        { id: 'whole', name: 'Whole', volumes: volumes(3, 3, 'A short story') },
+        { id: 'none', name: 'None', volumes: volumes(0, 3) },
+      ],
+    });
+    expect(home.gaps.map((g) => [g.series.id, g.have, g.missing.map((v) => v.title)])).toEqual([
+      ['nearly', 4, ['Part 5']],
+      ['begun', 1, ['Part 2', 'Part 3', 'Part 4', 'Part 5', 'Part 6', 'Part 7', 'Part 8', 'Part 9']],
+    ]);
+  });
+});

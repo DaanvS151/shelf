@@ -61,14 +61,14 @@
   width: min(66vw, 420px);
   height: auto;
   max-height: 56vh;
-  animation: breathe 1.6s infinite alternate ease-in-out;
+  animation: loom 1.6s infinite alternate ease-in-out;
 }
 .twin__wait .drawing :is(polygon) {
   fill: none;
   stroke: rgb(255 255 255 / 0.55);
   stroke-width: 9;
 }
-@keyframes breathe {
+@keyframes loom {
   from {
     opacity: 0.35;
   }

@@ -1,6 +1,7 @@
 /** Search, and a real shelf to browse along. */
 import { ChevronRight, Search, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, Link, Section, VolumeShelf } from '../components/Bits';
 import { Cover } from '../components/Cover';
 import { ShelfRow } from '../components/ShelfRow';
@@ -10,7 +11,7 @@ import type { Hit, Library, Place } from '../data/library';
 import type { Item } from '../data/types';
 import { useStore } from '../data/store';
 import { bounds } from '../lib/geometry';
-import { useSize } from '../lib/hooks';
+import { useSideways, useSize } from '../lib/hooks';
 import { go, note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 
@@ -83,14 +84,15 @@ export function HomeScreen({ library, query }: { library: Library; query: string
           No connection. {waiting ? `${plural(waiting, 'change')} will be sent later.` : 'Everything here still works.'}
         </p>
       )}
-      {searching ? <Results hits={hits} text={wanted.trim()} /> : <Front library={library} />}
+      {searching ? <Results library={library} hits={hits} text={wanted.trim()} /> : <Front library={library} />}
     </main>
   );
 }
 
 // ------------------------------------------------------------------------------- results
 
-function Results({ hits, text }: { hits: Hit[]; text: string }) {
+function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
+  const [adding, setAdding] = useState(false);
   if (!hits.length) {
     return (
       <Empty title={`No “${text}” on your shelves`}>
@@ -102,7 +104,11 @@ function Results({ hits, text }: { hits: Hit[]; text: string }) {
           <Link className="button button--soft" to={`/wishes?add=${encodeURIComponent(text)}`}>
             Add to wish list
           </Link>
+          <button type="button" className="button button--soft" onClick={() => setAdding(true)}>
+            We do have it
+          </button>
         </p>
+        {adding && <AddBook library={library} title={text} onClose={() => setAdding(false)} />}
       </Empty>
     );
   }
@@ -155,18 +161,22 @@ function useWalk(library: Library): Place[] {
   }, [library]);
 }
 
+/** How many shelves of the walk have been drawn; kept for when somebody comes back from a book. */
+let reached = 2;
+
 function Walk({ library }: { library: Library }) {
   const walk = useWalk(library);
-  const [ref, { width, height }] = useSize<HTMLDivElement>();
-  const [shown, setShown] = useState(2);
+  const [ref, { width, height }, box] = useSize<HTMLDivElement>();
+  const [shown, setShown] = useState(reached);
+  const keep = useSideways('walk', box, height > 0);
   const [picked, setPicked] = useState<string>();
   if (!walk.length) return <div className="walk walk--empty" />;
   const tallest = Math.min(330, Math.max(...walk.map((p) => span(p)[1])));
   const scale = height ? (height - 14) / tallest : 0.6;
-  const open = (item: Item) => {
+  const open = (item: Item, from: HTMLElement) => {
     setPicked(item.id);
     const book = library.bookOf(item);
-    setTimeout(() => go(book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`), 130);
+    setTimeout(() => (book ? go(`/book/${book.work.id}?copy=${item.copy}`, { from }) : go(`/item/${item.id}`)), 110);
   };
   return (
     <div
@@ -174,7 +184,8 @@ function Walk({ library }: { library: Library }) {
       ref={ref}
       onScroll={(e) => {
         const el = e.currentTarget;
-        if (shown < walk.length && el.scrollLeft + 2 * width > el.scrollWidth) setShown(shown + 1);
+        keep(e);
+        if (shown < walk.length && el.scrollLeft + 2 * width > el.scrollWidth) setShown((reached = shown + 1));
       }}
     >
       {walk.slice(0, shown).map((place, n) => (

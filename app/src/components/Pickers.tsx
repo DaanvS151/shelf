@@ -55,18 +55,21 @@ export function UnitDrawing({
 export function ShelfPicker({
   library,
   title,
+  at,
   onPick,
   onClose,
   later,
 }: {
   library: Library;
   title: string;
+  /** The shelf it stands on now. */
+  at?: Id;
   onPick: (shelf: Id) => void;
   onClose: () => void;
   /** Offer to choose a shelf another time. */
   later?: () => void;
 }) {
-  const [unitId, setUnit] = useState(library.data.units[0]?.id);
+  const [unitId, setUnit] = useState(() => (at && library.shelves.get(at)?.unit.id) || library.data.units[0]?.id);
   const [picked, setPicked] = useState<Id>();
   const unit = library.units.get(unitId);
   return (
@@ -81,7 +84,7 @@ export function ShelfPicker({
             ))}
           </div>
         )}
-        {unit && <UnitDrawing unit={unit} picked={picked} onPick={setPicked} />}
+        {unit && <UnitDrawing unit={unit} picked={picked} onPick={setPicked} label={(shelf) => (shelf === at ? 'Now' : undefined)} />}
         <button type="button" className="button" disabled={!picked} onClick={() => picked && onPick(picked)}>
           {picked ? capital(library.shelves.get(picked)?.shelf.name || 'Put it here') : 'Tap a shelf'}
         </button>
@@ -99,12 +102,15 @@ export function ShelfPicker({
 export function BookPicker({
   title,
   start = '',
+  eager = false,
   options = [],
   onPick,
   onClose,
 }: {
   title: string;
   start?: string;
+  /** Look `start` up at once, instead of waiting for a better title. */
+  eager?: boolean;
   options?: Candidate[];
   onPick: (book: Candidate) => void;
   onClose: () => void;
@@ -114,7 +120,7 @@ export function BookPicker({
   const [found, setFound] = useState<Candidate[]>();
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (name.trim().length < 3 || (name === start && !author)) return;
+    if (name.trim().length < 3 || (!eager && name === start && !author)) return;
     const timer = setTimeout(() => {
       setBusy(true);
       api
@@ -123,7 +129,7 @@ export function BookPicker({
         .finally(() => setBusy(false));
     }, 450);
     return () => clearTimeout(timer);
-  }, [name, author, start]);
+  }, [name, author, start, eager]);
   const typed: Candidate = {
     title: name.trim(),
     authors: author.trim() ? [author.trim()] : [],

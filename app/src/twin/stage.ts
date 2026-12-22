@@ -3,10 +3,13 @@
  *
  * It draws only while something moves, so a phone in your hand stays cool.
  */
-import { NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Box3, Matrix4, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Id, Unit } from '../data/types';
-import { asItIs, solidsOf, sorted, spacesOf, type Arrangement, type Order, type Plate, type Solid, type Space } from './arrange';
+import { asItIs, solidsOf, sorted, spacesOf, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
+import { maker, ornamentsOf, type Placed } from './decor';
+import { Kit, type Angle, type Ornament } from './decor/kit';
+import { Sounds } from './decor/sound';
 import { Hero, type HeroBook } from './hero';
 import type { Time } from './light';
 import { plainRoom } from './plain';
@@ -20,6 +23,8 @@ export interface Hooks {
   open: () => void;
   /** The person moved something: hints can go. */
   touched: () => void;
+  /** An ornament has something to say, or nothing any more. */
+  say: (text: string | undefined) => void;
 }
 
 export interface Shown {
@@ -33,10 +38,23 @@ export interface Shown {
 interface View {
   x: number;
   y: number;
-  /** Distance to the front of the shelves. */
+  /** How far before the shelves the point is that we look at. */
+  z: number;
+  /** Distance to that point. */
   d: number;
   yaw: number;
   pitch: number;
+}
+
+/** An ornament where it stands. */
+interface Thing {
+  placed: Placed;
+  ornament: Ornament;
+  kit: Kit;
+  /** Moving by itself since somebody tapped it. */
+  playing: boolean;
+  /** 1 in its place, 0 put away while the books are sorted. */
+  there: number;
 }
 
 const MM = 0.001;
@@ -57,13 +75,18 @@ export class Stage {
   private books?: Books;
   private hero?: Hero;
   private returning: Hero[] = [];
+  private things: Thing[] = [];
+  private readonly sounds = new Sounds();
+  /** The ornament we went to look at, from its own best side. */
+  private visiting?: { thing: Thing; view: Angle; back: View };
   private shown?: Shown;
   private spaces: Space[] = [];
   private arrangement?: Arrangement;
   private order: Order = 'real';
   private time: Time = 'day';
   private dusk = 0; // where the light is on its way from day (0) to evening (1)
-  private view: View = { x: 1, y: 1.1, d: 4, yaw: 0, pitch: 0.05 };
+  private passing?: number; // the time of day an ornament asks for
+  private view: View = { x: 1, y: 1.1, z: 0, d: 4, yaw: 0, pitch: 0.05 };
   private goal: View = { ...this.view };
   private orbit = { yaw: 0, pitch: 0 };
   private speed = { x: 0, y: 0 };
@@ -90,6 +113,27 @@ export class Stage {
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.25;
     this.listen();
+    if (import.meta.env.DEV) Object.assign(window, { stage: this }); // to look at one moment of it (see advance)
+  }
+
+  /** Runs on by this many seconds at once, for looking at one moment. */
+  advance(seconds: number) {
+    cancelAnimationFrame(this.frame);
+    for (let t = 0; t < seconds; t += 1 / 60) {
+      this.last = this.clock;
+      this.tick(this.clock + 1000 / 60, false);
+    }
+    this.last = this.clock;
+    this.tick(this.clock + 1);
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
+  private clock = performance.now();
+  /** Taps an ornament, for the same purpose. */
+  tapKind(kind: string) {
+    const thing = this.things.find((t) => t.placed.spec.kind === kind);
+    if (thing) this.play(thing);
+    return Boolean(thing);
   }
 
   // ----------------------------------------------------------------------------- what is shown
@@ -122,6 +166,54 @@ export class Stage {
     this.arrange(this.order, false);
     this.home(true);
     this.wake();
+    void this.furnish(signal);
+  }
+
+  /** Puts the ornaments in their places, one after the other so nothing stutters. */
+  private async furnish(signal: AbortSignal) {
+    const { room, shown } = this;
+    if (!room || !shown) return;
+    const { unit, library } = shown;
+    const [wide, high] = [(unit.width * MM) / room.unit.width, (unit.height * MM) / room.unit.height];
+    for (const placed of ornamentsOf(library, unit, room.fixtures, { wide, tall: high })) {
+      const books = {
+        hop: (x: number, y: number, strength = 0.02) => (this.books?.hop(x, y, strength), this.wake()),
+        sway: (x: number, y: number, strength: number, beat: number) =>
+          this.books?.sway(this.spaces.find((s) => x > s.left - 0.02 && x < s.right + 0.02 && y > s.floor - 0.03 && y < s.tallest), strength, beat),
+        light: (evening?: number) => {
+          this.passing = evening;
+          if (evening !== undefined) void Promise.all([room.ready('day'), room.ready('evening')]).then(() => this.wake());
+          this.wake();
+        },
+      };
+      const front = !placed.onShelf && placed.spec.kind !== 'chess';
+      const kit = new Kit({ mood: room.mood, spines: room.spines, unit: { width: unit.width * MM, height: unit.height * MM }, from: room.from, alone: false, front }, this.sounds, this.calm, (text) => this.hooks.say(text), books);
+      try {
+        const make = await maker(placed.spec.kind);
+        if (signal.aborted || this.gone) return kit.dispose();
+        const ornament = await make(placed.spec, kit);
+        if (signal.aborted || this.gone) return kit.dispose();
+        const [x, y, z] = placed.at;
+        ornament.group.position.set(x, y, placed.onShelf ? -ornament.size[2] / 2 - 0.014 : z);
+        ornament.group.rotation.y = placed.turn;
+        const there = this.order === 'real' || !placed.onShelf ? 1 : 0;
+        ornament.group.scale.setScalar(Math.max(there, 1e-4));
+        this.things.push({ placed, ornament, kit, playing: false, there });
+        this.scene.add(ornament.group);
+        this.wake();
+      } catch (error) {
+        kit.dispose();
+        if (!signal.aborted) console.warn(placed.spec.kind, error); // the shelf is fine without it
+      }
+    }
+    if (this.order === 'real' && this.books) this.arrange('real', false); // books stand back a little behind them
+  }
+
+  private footprints(): Footprint[] {
+    return this.things.flatMap(({ placed: { at, onShelf, rows }, ornament: { size } }) => {
+      if (onShelf) return [[at[0] - size[0] / 2, at[1], at[0] + size[0] / 2, at[1] + size[1], size[2] + 0.012] satisfies Footprint];
+      return rows.map((row): Footprint => [row[0][0] - 0.012, row[0][1], row.at(-1)![0] + 0.012, row[0][1] + 0.08, 0.042]);
+    });
   }
 
   /** The books changed but the bookcase didn't: keep the camera and the room. */
@@ -137,6 +229,8 @@ export class Stage {
     this.books = new Books(solidsOf(library, unit), this.room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => library.titleOf(s.item));
     this.scene.add(this.books.mesh);
     this.arrange(this.order, false);
+    this.unfurnish();
+    void this.furnish(this.loading.signal);
   }
 
   /** Sorts the books, or puts them back as they really stand. */
@@ -145,8 +239,9 @@ export class Stage {
     const { books, shown } = this;
     if (!books || !shown) return;
     this.release(true);
+    if (order !== 'real') this.leave();
     const { library, unit } = shown;
-    this.arrangement = order === 'real' ? asItIs(books.solids, unit) : sorted(library, books.solids, unit, order);
+    this.arrangement = order === 'real' ? asItIs(books.solids, unit, this.footprints()) : sorted(library, books.solids, unit, order);
     books.arrange(this.arrangement.poses, performance.now(), fly && !this.calm);
     this.label(this.arrangement.plates);
     if (fly) this.home();
@@ -170,13 +265,14 @@ export class Stage {
   choose(book: HeroBook | undefined) {
     if (!book) return this.release();
     if (this.hero?.book.solid.id === book.solid.id) return;
+    this.leave();
     this.release(true);
     const slot = this.books?.poses.get(book.solid.id);
     if (!slot || !this.room) return;
     this.hero = new Hero(book, slot, this.room, () => this.wake());
     this.scene.add(this.hero.group);
     this.books?.takeOut(book.solid.id);
-    this.goal = this.within({ x: slot.x, y: slot.y, d: 1.3, yaw: 0, pitch: 0.03 });
+    this.goal = this.within({ x: slot.x, y: slot.y, z: 0, d: 1.3, yaw: 0, pitch: 0.03 });
     this.orbit.yaw = this.orbit.pitch = 0;
     this.speed.x = this.speed.y = 0;
     this.wake();
@@ -208,8 +304,9 @@ export class Stage {
   home(now = false) {
     if (!this.shown) return;
     const { width, height } = this.shown.unit;
+    this.leave();
     this.orbit.yaw = this.orbit.pitch = 0;
-    this.goal = this.within({ x: (width * MM) / 2, y: (height * MM) / 2, d: 99, yaw: 0, pitch: 0.04 });
+    this.goal = this.within({ x: (width * MM) / 2, y: (height * MM) / 2, z: 0, d: 99, yaw: 0, pitch: 0.04 });
     if (now) {
       this.rest = { ...this.insets };
       // Come in from a little further, so you arrive in the room.
@@ -225,12 +322,14 @@ export class Stage {
   private frameBooks(ids: Id[]) {
     const poses = ids.flatMap((id) => this.arrangement?.poses.get(id) ?? []);
     if (!poses.length) return;
+    this.leave();
     const [xs, ys] = [poses.map((p) => p.x), poses.map((p) => p.y)];
     const [w, h] = [Math.max(...xs) - Math.min(...xs) + 0.35, Math.max(...ys) - Math.min(...ys) + 0.4];
     this.orbit.yaw = this.orbit.pitch = 0;
     this.goal = this.within({
       x: (Math.max(...xs) + Math.min(...xs)) / 2,
       y: (Math.max(...ys) + Math.min(...ys)) / 2,
+      z: 0,
       d: Math.max(0.9, w / (2 * this.halfWide()), h / (2 * this.halfTall())),
       yaw: 0,
       pitch: 0.03,
@@ -241,7 +340,7 @@ export class Stage {
     const wide = space.right - space.left;
     const d = clamp((Math.min(wide, 0.95) * 1.06) / (2 * this.halfWide()), 0.95, 2);
     const middle = wide < 1 ? (space.left + space.right) / 2 : x;
-    this.goal = this.within({ x: middle, y: (space.floor + space.tallest) / 2, d, yaw: 0, pitch: 0.03 });
+    this.goal = this.within({ x: middle, y: (space.floor + space.tallest) / 2, z: 0, d, yaw: 0, pitch: 0.03 });
     this.wake();
   }
 
@@ -264,6 +363,10 @@ export class Stage {
   /** Keeps the camera where there is something to see. */
   private within(v: View): View {
     if (!this.shown) return v;
+    if (this.visiting) {
+      const { view } = this.visiting;
+      return { x: view.x, y: view.y, z: view.z, d: clamp(v.d, view.d * 0.45, view.d * 1.5), yaw: clamp(v.yaw, view.yaw - 1.3, view.yaw + 1.3), pitch: clamp(v.pitch, 0.04, 1.4) };
+    }
     const [w, h] = [this.shown.unit.width * MM, this.shown.unit.height * MM];
     const d = clamp(v.d, NEAR, this.farthest());
     const far = this.farness(d);
@@ -274,7 +377,7 @@ export class Stage {
     const [x0, x1] = span(w, this.halfWide(), 0.02 + 0.2 * far);
     const [y0, y1] = span(h, this.halfTall(), 0.02 + 0.1 * far);
     const turn = mix(0.05, 0.62, far);
-    return { x: clamp(v.x, x0, x1), y: clamp(v.y, y0, y1), d, yaw: clamp(v.yaw, -turn, turn), pitch: clamp(v.pitch, mix(-0.03, -0.16, far), mix(0.06, 0.34, far)) };
+    return { x: clamp(v.x, x0, x1), y: clamp(v.y, y0, y1), z: 0, d, yaw: clamp(v.yaw, -turn, turn), pitch: clamp(v.pitch, mix(-0.03, -0.16, far), mix(0.06, 0.34, far)) };
   }
 
   /** Metres per pixel on the front of the shelves. */
@@ -286,7 +389,7 @@ export class Stage {
     const { view, camera, orbit } = this;
     const [yaw, pitch] = [view.yaw + orbit.yaw, view.pitch + orbit.pitch];
     const out = new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(view.d);
-    const at = out.add(new Vector3(view.x, view.y, 0));
+    const at = out.add(new Vector3(view.x, view.y, view.z));
     const b = this.room?.bounds;
     if (b) {
       at.x = clamp(at.x, b.left + 0.16, b.right - 0.16);
@@ -294,7 +397,7 @@ export class Stage {
       at.y = clamp(at.y, 0.18, b.ceiling - b.slope * at.x - 0.16);
     }
     camera.position.copy(at);
-    camera.lookAt(view.x, view.y, 0);
+    camera.lookAt(view.x, view.y, view.z);
     // The middle of what you see is the middle of the free part of the screen.
     const shift = (this.rest.bottom - this.rest.top) / 2;
     camera.setViewOffset(this.width, this.height, 0, shift, this.width, this.height);
@@ -306,17 +409,19 @@ export class Stage {
   private wake() {
     if (this.frame || this.gone) return;
     this.last = performance.now();
-    this.frame = requestAnimationFrame(this.tick);
+    this.frame = requestAnimationFrame((now) => this.tick(now));
   }
 
-  private tick = (now: number) => {
+  private tick = (now: number, draw = true) => {
     this.frame = 0;
+    this.clock = now;
     const raw = now - this.last;
     const dt = Math.min(0.05, Math.max(0.001, raw / 1000));
     this.last = now;
     let moving = this.move(dt);
     moving = (this.books?.step(now, dt) ?? false) || moving;
     this.placeCamera();
+    moving = this.stepThings(dt) || moving;
     const room = this.free();
     for (const hero of [...this.returning, ...(this.hero ? [this.hero] : [])]) moving = hero.step(dt, this.camera, room) || moving;
     for (const hero of this.returning.filter((h) => h.progress <= 0)) {
@@ -327,16 +432,18 @@ export class Stage {
     }
     const mood = this.room?.mood;
     if (mood) {
-      const aim = this.time === 'evening' ? 1 : 0;
+      const aim = this.passing ?? (this.time === 'evening' ? 1 : 0);
       if (this.dusk !== aim) {
-        this.dusk = this.calm ? aim : clamp(this.dusk + Math.sign(aim - this.dusk) * dt * 0.75, 0, 1);
+        const step = dt * (this.passing === undefined ? 0.75 : 4);
+        this.dusk = this.calm || Math.abs(aim - this.dusk) < step ? aim : this.dusk + Math.sign(aim - this.dusk) * step;
         mood.evening.value = this.dusk * this.dusk * (3 - 2 * this.dusk);
         moving = true;
       }
       const held = this.hero ?? this.returning.at(-1);
       if (held) mood.shade.value.set(held.slot.x, held.slot.y - 0.02, 0.42, 0.5 * held.progress);
-      mood.aside.value = smooth(2.5, 1.7, this.view.d);
+      mood.aside.value = smooth(2.5, 1.7, this.view.d + this.view.z * 1.6);
     }
+    if (!draw) return;
     this.placePlates();
     this.renderer.render(this.scene, this.camera);
     // Slower than the screen: draw fewer pixels while moving, and all of them once at rest.
@@ -344,7 +451,7 @@ export class Stage {
       this.slow = mix(this.slow, raw, 0.1);
       if (this.slow > 26 && this.ratio > 1) this.scaleTo(Math.max(1, this.ratio * 0.85));
       this.sharp = false;
-      this.frame = requestAnimationFrame(this.tick);
+      this.frame = requestAnimationFrame((next) => this.tick(next));
     } else if (!this.sharp) {
       this.sharp = true;
       this.slow = 12;
@@ -373,7 +480,7 @@ export class Stage {
     }
     const k = this.calm ? 1 : 1 - Math.exp(-dt * (this.fingers.size ? 26 : 5.2));
     let far = 0;
-    for (const key of ['x', 'y', 'd', 'yaw', 'pitch'] as const) {
+    for (const key of ['x', 'y', 'z', 'd', 'yaw', 'pitch'] as const) {
       const step = this.goal[key] - view[key];
       view[key] += step * k;
       far = Math.max(far, Math.abs(step));
@@ -388,6 +495,95 @@ export class Stage {
   }
 
   // ------------------------------------------------------------------------------------ labels
+
+  // --------------------------------------------------------------------------------- ornaments
+
+  private stepThings(dt: number): boolean {
+    const seen = { camera: this.camera, evening: this.dusk };
+    let moving = false;
+    for (const thing of this.things) {
+      const aim = this.order === 'real' || !thing.placed.onShelf ? 1 : 0;
+      if (thing.there !== aim) {
+        thing.there = this.calm ? aim : clamp(thing.there + Math.sign(aim - thing.there) * dt * 2.6, 0, 1);
+        thing.ornament.group.scale.setScalar(Math.max(1e-4, thing.there * (1 + 0.5 * Math.sin(Math.PI * thing.there) * 0.4)));
+        moving = true;
+      }
+      const busy = thing.ornament.step(dt, seen);
+      if (thing.playing && !busy) {
+        thing.playing = false;
+        if (this.visiting?.thing === thing) this.leave();
+      }
+      moving = busy || moving;
+    }
+    return moving;
+  }
+
+  private play(thing: Thing) {
+    this.hooks.pick(undefined);
+    thing.playing = true;
+    thing.ornament.play();
+    const { view, size } = thing.ornament;
+    if (view) {
+      if (this.visiting?.thing !== thing) {
+        this.leave();
+        this.visiting = { thing, view, back: { ...this.goal } };
+        this.orbit.yaw = this.orbit.pitch = 0;
+        this.goal = { ...view };
+      }
+    } else if (thing.placed.onShelf) {
+      const [x, y] = thing.placed.at;
+      this.leave();
+      this.goal = this.within({ x, y: y + size[1] * 0.75, z: 0, d: Math.min(this.goal.d, clamp(Math.max(size[0], size[1]) * 5, 0.75, 1.3)), yaw: 0, pitch: 0.03 });
+    }
+    this.speed.x = this.speed.y = 0;
+    this.wake();
+  }
+
+  /** Back from an ornament to where we were. */
+  private leave() {
+    const { visiting } = this;
+    if (!visiting) return;
+    this.visiting = undefined;
+    if (visiting.thing.playing) visiting.thing.ornament.stop?.();
+    this.goal = this.within(visiting.back);
+    this.wake();
+  }
+
+  /** The ornament under a finger: what it really covers, and from afar a little round it. */
+  private thingAt(x: number, y: number): Thing | undefined {
+    const ray = new Raycaster();
+    ray.setFromCamera(new Vector2((x / this.width) * 2 - 1, 1 - (y / this.height) * 2), this.camera);
+    const [box, inverse, hit] = [new Box3(), new Matrix4(), new Vector3()];
+    let best: Thing | undefined;
+    let nearest = Infinity;
+    const aside = this.room ? this.room.mood.aside.value > 0.5 : false;
+    for (const thing of this.things) {
+      if (!thing.there) continue;
+      const { size, group } = thing.ornament;
+      const boxes = [box.clone().set(new Vector3(-size[0] / 2, 0, -size[2] / 2), new Vector3(size[0] / 2, size[1], size[2] / 2)).applyMatrix4(group.matrixWorld)];
+      if (!thing.placed.onShelf && aside) boxes.length = 0; // it has stepped out of the way
+      for (const row of thing.placed.rows) {
+        const [first, last] = [row[0], row.at(-1)!];
+        boxes.push(new Box3(new Vector3(first[0] - 0.012, first[1], first[2] - 0.02), new Vector3(last[0] + 0.012, last[1] + 0.085, last[2] + 0.02)));
+      }
+      for (const b of boxes) {
+        const local = ray.ray.clone().applyMatrix4(inverse.identity());
+        if (!local.intersectBox(b.expandByScalar(4 * this.scaleAt(this.view.d)), hit)) continue;
+        const far = hit.distanceTo(this.camera.position);
+        if (far < nearest) [best, nearest] = [thing, far];
+      }
+    }
+    return best;
+  }
+
+  private unfurnish() {
+    this.visiting = this.passing = undefined;
+    for (const { ornament, kit } of this.things.splice(0)) {
+      this.scene.remove(ornament.group);
+      kit.dispose();
+    }
+    this.hooks.say(undefined);
+  }
 
   private label(plates: Plate[]) {
     this.plates.splice(0).forEach((p) => p.el.remove());
@@ -526,6 +722,10 @@ export class Stage {
   private lastMove?: number;
 
   private pan(dx: number, dy: number) {
+    if (this.visiting) {
+      this.goal = this.within({ ...this.goal, yaw: this.goal.yaw - dx * 0.006, pitch: this.goal.pitch + dy * 0.005 });
+      return;
+    }
     const m = this.scaleAt(this.goal.d);
     const far = this.farness(this.goal.d);
     this.goal = this.within({ ...this.goal, x: this.goal.x - dx * m, y: this.goal.y + dy * m, yaw: this.goal.yaw - dx * 0.0034 * far, pitch: this.goal.pitch + dy * 0.0016 * far });
@@ -568,6 +768,9 @@ export class Stage {
   private tap(x: number, y: number, when: number) {
     this.hooks.touched();
     if (this.hitsHero(x, y)) return this.hooks.open();
+    const thing = this.thingAt(x, y);
+    if (thing) return this.play(thing);
+    if (this.visiting) return this.leave();
     const at = this.pointAt(x, y);
     const twice = when - this.lastTap.t < 320 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30;
     this.lastTap = { t: when, x, y };
@@ -611,6 +814,7 @@ export class Stage {
     this.hero = undefined;
     if (this.books) this.scene.remove(this.books.mesh);
     this.books?.dispose();
+    this.unfurnish();
     if (this.room) this.scene.remove(this.room.group);
     this.room?.dispose();
     this.books = undefined;
@@ -624,6 +828,7 @@ export class Stage {
     this.off.abort();
     cancelAnimationFrame(this.frame);
     this.clear();
+    this.sounds.dispose();
     this.renderer.dispose();
   }
 }

@@ -10,6 +10,7 @@ import {
   ShaderMaterial,
   SRGBColorSpace,
   Vector2,
+  Vector4,
   type Texture,
 } from 'three';
 import { inkOn } from '../components/Cover';
@@ -71,6 +72,9 @@ attribute vec4 dims;   // thickness, height, depth, yaw
 attribute vec4 spot;   // where its picture is on the sheet
 attribute vec4 cloth;  // colour of the cover; kind of picture
 attribute vec2 mark;   // -1 steps back .. 0 .. 1 found; a steady random number
+uniform vec4 hop;      // a bump runs along the shelves: from where, for how long already, how high
+uniform vec4 rock;     // one shelf dances: its left, right and floor, and how far they lean
+uniform float beat;
 varying vec3 vWorld, vNormal, vLocal;
 varying vec2 vPicture, vMark;
 varying vec4 vCloth;
@@ -92,6 +96,19 @@ void main() {
   n.zx = turned(vec2(n.z, n.x), dims.w);
   p.xy = turned(p.xy, place.w);
   n.xy = turned(n.xy, place.w);
+  float away = distance(place.xy, hop.xy);
+  float late = hop.z - away * 0.3;
+  if (hop.w > 0.0 && late > 0.0 && late < 0.36) {
+    float up = sin(late / 0.36 * 3.14159) * hop.w * exp(-away * 0.8) * (0.65 + 0.7 * fract(mark.y * 13.0));
+    p.xy = turned(p.xy, up * 3.0 * (fract(mark.y * 29.0) - 0.5));
+    p.y += up;
+  }
+  if (rock.w > 0.0 && abs(place.w) < 0.6 && place.x > rock.x && place.x < rock.y && abs(place.y - dims.y * 0.5 - rock.z) < 0.03) {
+    float lean = rock.w * sin(beat * 3.14159 - place.x * 1.4);
+    vec2 foot = vec2(0.0, dims.y * 0.5);
+    p.xy = turned(p.xy + foot, lean) - foot;
+    p.y += abs(cos(beat * 3.14159 - place.x * 1.4)) * rock.w * 0.05;
+  }
   vec4 w = modelMatrix * vec4(p + place.xyz, 1.0);
   vWorld = w.xyz;
   vNormal = n;
@@ -190,6 +207,9 @@ export class Books {
   private readonly textures: Texture[];
   private fading = false;
   private away?: Id;
+  private readonly hopping = { value: new Vector4(0, 0, 9, 0) };
+  private readonly rocking = { value: new Vector4(0, 0, 0, 0) };
+  private readonly beat = { value: 0 };
 
   constructor(readonly solids: Solid[], room: RoomModel, unit: { width: number; height: number }, atlas: Atlas | undefined, sheet: Texture | undefined, titles: (s: Solid) => string) {
     const count = solids.length;
@@ -234,6 +254,9 @@ export class Books {
         unitSize: { value: new Vector2(unit.width, unit.height) },
         dayOpen: { value: room.spines.open.day },
         eveningOpen: { value: room.spines.open.evening },
+        hop: this.hopping,
+        rock: this.rocking,
+        beat: this.beat,
       },
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
@@ -274,6 +297,17 @@ export class Books {
   seek(found: Set<Id> | undefined) {
     this.solids.forEach((s, n) => (this.marks[n] = !found ? 0 : found.has(s.id) ? 1 : -1));
     this.fading = true;
+  }
+
+  /** A bump runs along the shelves from this point; `strength` is how high the nearest books jump, in metres. */
+  hop(x: number, y: number, strength: number) {
+    this.hopping.value.set(x, y, 0, strength);
+  }
+
+  /** The standing books of one shelf rock to and fro. */
+  sway(shelf: { left: number; right: number; floor: number } | undefined, strength: number, beat: number) {
+    if (shelf) this.rocking.value.set(shelf.left, shelf.right, shelf.floor, strength);
+    this.beat.value = beat;
   }
 
   /** Leaves a gap where the chosen book was. */
@@ -324,7 +358,9 @@ export class Books {
       this.mark.needsUpdate = this.place.needsUpdate = moving;
       this.fading = moving;
     }
-    return this.flights.size > 0 || this.fading;
+    const hop = this.hopping.value;
+    if (hop.w > 0 && (hop.z += dt) > 1.6) hop.w = 0;
+    return this.flights.size > 0 || this.fading || hop.w > 0;
   }
 
   /** The book at this spot on the front of the shelves; `slack` in metres for a thick finger. */

@@ -508,6 +508,18 @@ select:focus {
 [data-going='back']::view-transition-new(root) {
   animation: return 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* The book somebody tapped flies to its own page, and back to its place. */
+::view-transition-group(held) {
+  z-index: 5;
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(held),
+::view-transition-new(held) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 @keyframes arrive {
   from {
     translate: 36px 0;

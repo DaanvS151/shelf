@@ -1,5 +1,5 @@
 /** A simple room for a bookcase nobody has modelled: its own shelves, a wall and a floor. */
-import { BufferAttribute, BufferGeometry, Color, DataTexture, Group, Mesh, ShapeUtils, Vector2, type Texture } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DataTexture, Group, Mesh, ShapeUtils, Vector2, Vector3, type Texture } from 'three';
 import type { Point, Unit } from '../data/types';
 import { moods } from './light';
 import { picture, surface, type RoomModel } from './room';
@@ -127,6 +127,8 @@ export async function plainRoom(unit: Unit, signal: AbortSignal): Promise<RoomMo
       scale: { value: new Vector2(1.9, 1.9) },
       open: { day: new Color(0.62, 0.63, 0.64), evening: new Color(0.6, 0.41, 0.25) },
     },
+    fixtures: [],
+    from: { day: new Vector3(-1.2, 2.3, 2.6), evening: new Vector3((unit.width * MM) / 2 + 0.4, 2.4, 1.6) },
     ready: async () => {},
     dispose: () => kept.forEach((k) => k.dispose()),
   };

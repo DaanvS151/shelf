@@ -5,6 +5,7 @@ import { api } from '../api';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Empty, Link, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookCover } from '../components/Cover';
+import { Held } from '../components/Held';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
@@ -54,10 +55,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </button>
         </TopBar>
         <div className="book__head">
-          <div className="book__object">
-            {item && <Spine item={item} title={work.title} scale={0} className="book__spine" eager />}
-            <BookCover book={book} width={136} />
-          </div>
+          <Held key={copy?.id ?? work.id} book={book} item={item} />
           <div>
             <h1>{work.title}</h1>
             {work.subtitle && <p className="book__subtitle">{work.subtitle}</p>}
@@ -196,6 +194,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         <ShelfPicker
           library={library}
           title="Where does it stand now?"
+          at={item?.shelf}
           onClose={() => setOpen(undefined)}
           onPick={(shelf) => {
             setOpen(undefined);
@@ -232,8 +231,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                   className="is-bad"
                   onClick={() => {
                     setOpen(undefined);
-                    void change({ kind: 'remove', copy: copy.id });
-                    toast('Removed from the library');
+                    undoable(`${work.title} is out of the library`, { kind: 'remove', copy: copy.id }, { kind: 'restore', copy: copy.id });
                     goBack();
                   }}
                 >
@@ -396,13 +394,13 @@ function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClos
 const EVENTS: Record<string, string> = {
   placed: 'Added',
   moved: 'Moved',
-  confirmed: 'Seen in a scan',
+  found: 'Found again',
   not_seen: 'Not seen in a scan',
   marked_out: 'Taken off the shelf',
   lent: 'Lent out',
   returned: 'Put back',
   removed: 'Removed',
-  restored: 'Restored',
+  undone: 'Put back as it was',
 };
 
 function History({ copy, onClose }: { copy: Copy; onClose: () => void }) {

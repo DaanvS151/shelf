@@ -194,6 +194,7 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'put_back'; copy: Id; shelf?: Id }
   | { kind: 'move'; copy: Id; shelf: Id }
   | { kind: 'remove'; copy: Id }
+  | { kind: 'restore'; copy: Id }
   | { kind: 'copy_notes'; copy: Id; notes: string }
   | { kind: 'correct'; copy: Id; book: Record<string, unknown> }
   | { kind: 'add_book'; book: Record<string, unknown>; shelf?: Id }

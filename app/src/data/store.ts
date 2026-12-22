@@ -100,6 +100,17 @@ async function fetchSnapshot() {
 
 /** Make a change: shown now, sent as soon as possible. Resolves to the server's answer. */
 export async function change(what: Change): Promise<Record<string, unknown> | undefined> {
+  if (what.kind === 'restore') {
+    // Not sent yet? Then the server never needs to know.
+    await sending;
+    const left = outbox.filter((op) => !(op.kind === 'remove' && op.copy === what.copy));
+    if (left.length < outbox.length) {
+      outbox = left;
+      show();
+      void local.set('outbox', outbox);
+      return undefined;
+    }
+  }
   const op = { ...what, id: crypto.randomUUID(), at: new Date().toISOString() } as Op;
   outbox = [...outbox, op];
   show();

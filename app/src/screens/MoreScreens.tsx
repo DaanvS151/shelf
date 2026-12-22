@@ -375,7 +375,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </Section>
         )}
       </div>
-      {adding !== undefined && <BookPicker title="Which book?" start={adding} onClose={() => setAdding(undefined)} onPick={save} />}
+      {adding !== undefined && <BookPicker title="Which book?" start={adding} eager onClose={() => setAdding(undefined)} onPick={save} />}
       {bought && <ShelfPicker library={library} title={`Where will ${bought.title} stand?`} onClose={() => setBought(undefined)} onPick={get} later={() => get()} />}
     </main>
   );

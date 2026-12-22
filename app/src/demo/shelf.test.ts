@@ -1,0 +1,266 @@
+import { describe, expect, it } from 'vitest';
+import type { Change, Item, Snapshot, Unit } from '../data/types';
+import { project } from '../lib/geometry';
+import { found, Refusal, Shelf } from './shelf';
+
+const where = (label: string, shelf: string): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot: '', label });
+const bookcase: Unit = {
+  id: 'u', room: 'r', label: 'A', name: 'White bookcase', kind: 'bookcase', width: 800, height: 660, depth: 280,
+  outline: [[0, 0], [800, 0], [800, 660], [0, 660]],
+  photo: { image: 'photos/a.jpg', width: 1600, height: 1320, fromFace: [[2, 0.1, 5], [0, 2, 7], [0, 0.0001, 1]] },
+  compartments: [
+    { id: 'top', label: 'A-1', name: 'top shelf', polygon: [[0, 0], [800, 0], [800, 330], [0, 330]] },
+    { id: 'low', label: 'A-2', name: 'bottom shelf', polygon: [[0, 330], [800, 330], [800, 660], [0, 660]] },
+  ],
+};
+
+/** Dune is number 1 of its series; the next two are not here. An unread spine stands next to it. */
+const home = (parts: Partial<Snapshot> = {}): Snapshot => ({
+  format: 1, revision: 1, generated: '', library: { id: 'l', name: 'Home' }, me: 'me', people: [{ id: 'me', name: 'Me', role: 'owner' }],
+  rooms: [{ id: 'r', name: 'Study' }],
+  units: [bookcase],
+  authors: [{ id: 'fh', name: 'Frank Herbert' }, { id: 'ja', name: 'Jane Austen' }],
+  works: [{ id: 'dune', title: 'Dune', authors: ['fh'] }, { id: 'emma', title: 'Emma', authors: ['ja'] }],
+  series: [
+    {
+      id: 's', name: 'Dune',
+      volumes: [{ title: 'Dune', number: 1, work: 'dune' }, { title: 'Dune Messiah', number: 2 }, { title: 'Children of Dune', number: 3 }],
+    },
+  ],
+  copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf' }, { id: 'c-emma', work: 'emma', status: 'on_shelf' }],
+  items: [
+    { id: 'i-dune', copy: 'c-dune', kind: 'book', shelf: 'top', order: 0, box: [10, 100, 40, 320], where: where('A-1', 'top shelf') },
+    { id: 'i-unread', kind: 'book', shelf: 'top', order: 1, box: [42, 110, 60, 320], image: 'spines/unread.jpg', where: where('A-1', 'top shelf') },
+    { id: 'i-emma', copy: 'c-emma', kind: 'book', shelf: 'low', order: 0, box: [10, 430, 30, 650], where: where('A-2', 'bottom shelf') },
+  ],
+  states: [], wishlist: [],
+  ...parts,
+});
+
+function open(parts?: Partial<Snapshot>) {
+  const shelf = new Shelf(home(parts));
+  let n = 0;
+  return {
+    shelf,
+    op: (change: Change) => shelf.op({ ...change, id: `op${++n}`, at: '2026-12-22T21:15:00.000Z' }),
+    gaps: () => shelf.library.gaps.flatMap((g) => g.missing.map((v) => v.title)),
+    standing: (id: string) => shelf.library.itemsOn(id).map((i) => shelf.library.titleOf(i)),
+  };
+}
+const messiah = { title: 'Dune Messiah', authors: ['Frank Herbert'], year: 1969, series: [{ name: 'Dune', position: '2' }] };
+
+describe('a book that is added', () => {
+  it('stands at the end of its shelf and closes the gap in its series', () => {
+    const { op, gaps, standing } = open();
+    expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
+    op({ kind: 'add_book', book: messiah, shelf: 'low' });
+    expect(gaps()).toEqual(['Children of Dune']);
+    expect(standing('low')).toEqual(['Emma', 'Dune Messiah']);
+  });
+
+  it('closes it too when nobody says it belongs to a series, but not for another writer’s book of that name', () => {
+    const ours = open();
+    ours.op({ kind: 'add_book', book: { title: 'Dune Messiah', authors: ['F. Herbert'] } });
+    expect(ours.gaps()).toEqual(['Children of Dune']);
+    const other = open();
+    other.op({ kind: 'add_book', book: { title: 'Dune Messiah', authors: ['Somebody Else'] } });
+    expect(other.gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
+  });
+
+  it('is a second copy when we have it already, under the same writer', () => {
+    const { op, shelf } = open();
+    op({ kind: 'add_book', book: { title: 'DUNE', authors: ['Herbert, Frank'] } });
+    op({ kind: 'add_book', book: messiah });
+    expect(shelf.library.book('dune')?.copies).toHaveLength(2);
+    expect(shelf.data.authors.map((a) => a.name)).toEqual(['Frank Herbert', 'Jane Austen']);
+    expect(shelf.library.booksBy('fh').map((b) => b.work.title)).toEqual(['Dune', 'Dune Messiah']);
+  });
+
+  it('is no longer a wish', () => {
+    const { op, shelf } = open({ wishlist: [{ id: 'w1', title: 'Dune messiah' }, { id: 'w2', title: 'Persuasion' }] });
+    op({ kind: 'add_book', book: messiah });
+    expect(shelf.data.wishlist.map((w) => w.title)).toEqual(['Persuasion']);
+  });
+
+  it('begins a series that is new here, and the next volume finds its place in it', () => {
+    const { op, shelf } = open();
+    op({ kind: 'add_book', book: { title: 'Mort', authors: ['Terry Pratchett'], series: [{ name: 'Discworld', position: '4' }] } });
+    op({ kind: 'add_book', book: { title: 'Equal Rites', authors: ['Terry Pratchett'], series: 'Discworld series', volume: 3 } });
+    expect(shelf.data.series.find((s) => s.name === 'Discworld')?.volumes.map((v) => [v.number, v.title])).toEqual([[3, 'Equal Rites'], [4, 'Mort']]);
+  });
+});
+
+describe('a book that goes', () => {
+  it('leaves its gap again, and closes it when that was a mistake', () => {
+    const { op, shelf, gaps, standing } = open();
+    op({ kind: 'add_book', book: messiah });
+    op({ kind: 'remove', copy: 'c-dune' });
+    expect(gaps()).toEqual(['Dune', 'Children of Dune']);
+    expect(standing('top')).toEqual(['Not read yet']);
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(gaps()).toEqual(['Children of Dune']);
+    expect(standing('top')).toEqual(['Dune', 'Not read yet']);
+    expect(shelf.library.items.get('i-dune')?.box).toEqual([10, 100, 40, 320]);
+  });
+
+  it('leaves no gap when there is another copy', () => {
+    const { op, gaps } = open({ copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf' }, { id: 'c-dune-2', work: 'dune', status: 'on_shelf' }] });
+    op({ kind: 'remove', copy: 'c-dune' });
+    expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
+  });
+
+  // tidy() looks at volumes with a book of their own (`work`), not at those `inside` another.
+  it.fails('takes its volumes along when it was the whole series in one', () => {
+    const { op, shelf } = open({
+      works: [{ id: 'all', title: 'The Lord of the Rings' }, { id: 'hobbit', title: 'The Hobbit' }],
+      copies: [{ id: 'c-all', work: 'all', status: 'on_shelf' }, { id: 'c-hobbit', work: 'hobbit', status: 'on_shelf' }],
+      items: [],
+      series: [{ id: 's', name: 'Middle-earth', volumes: [{ title: 'The Hobbit', number: 0, work: 'hobbit' }, { title: 'The Fellowship of the Ring', number: 1, inside: 'all' }, { title: 'The Two Towers', number: 2, inside: 'all' }] }],
+    });
+    op({ kind: 'remove', copy: 'c-all' });
+    expect(shelf.library.gaps.map((g) => g.missing.map((v) => v.title))).toEqual([['The Fellowship of the Ring', 'The Two Towers']]);
+  });
+
+  it('can’t go twice, or be lent afterwards', () => {
+    const { op } = open();
+    op({ kind: 'remove', copy: 'c-emma' });
+    expect(() => op({ kind: 'remove', copy: 'c-emma' })).toThrow(Refusal);
+    expect(() => op({ kind: 'lend', copy: 'c-emma', to: 'a friend' })).toThrow("That book isn't in the library any more");
+    expect(() => op({ kind: 'restore', copy: 'never here' })).toThrow(Refusal);
+  });
+});
+
+describe('a book that turns out to be another', () => {
+  it('stays where it stands, opens one gap and closes the other', () => {
+    const { op, shelf, gaps, standing } = open();
+    op({ kind: 'correct', copy: 'c-dune', book: messiah });
+    expect(standing('top')).toEqual(['Dune Messiah', 'Not read yet']);
+    expect(shelf.library.items.get('i-dune')?.copy).toBe('c-dune');
+    expect(gaps()).toEqual(['Dune', 'Children of Dune']);
+  });
+
+  // save() returns a work it knows without putting it in its series, and only addCopy() grants wishes.
+  // It is known without being here after it was wished for from the lens, or removed.
+  it.fails('closes the gap and grants the wish too when the library has heard of it before', () => {
+    const { op, shelf, gaps } = open({
+      works: [{ id: 'dune', title: 'Dune', authors: ['fh'] }, { id: 'emma', title: 'Emma', authors: ['ja'] }, { id: 'messiah', title: 'Dune Messiah', authors: ['fh'] }],
+      wishlist: [{ id: 'w1', title: 'Dune Messiah', work: 'messiah' }],
+    });
+    op({ kind: 'correct', copy: 'c-emma', book: messiah });
+    expect(gaps()).toEqual(['Children of Dune']);
+    expect(shelf.data.wishlist).toEqual([]);
+  });
+});
+
+describe('a wish', () => {
+  it('leaves the gap it is meant for', () => {
+    const { op, shelf, gaps } = open();
+    op({ kind: 'wish', title: 'Dune Messiah', authors: ['Frank Herbert'], series: 's' });
+    expect(shelf.data.wishlist).toMatchObject([{ title: 'Dune Messiah', series: 's', by: 'me' }]);
+    expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
+  });
+
+  // The wished book becomes a work, join() writes that in the series, and a volume with a work is one we have.
+  it.fails('leaves the gap too when it comes from the lens, with a record that names the series', () => {
+    const { op, gaps } = open();
+    op({ kind: 'wish', title: 'Dune Messiah', authors: ['Frank Herbert'], book: messiah });
+    expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
+  });
+});
+
+describe('a spine nobody could read', () => {
+  const asked = (question: Item['question']) => home().items.map((i) => (i.id === 'i-unread' ? { ...i, label: 'Dune M…', question } : i));
+  const suggestion = { candidate: { title: 'Dune Messiah', raw: messiah }, confidence: 0.7 };
+
+  it('becomes the book that was suggested', () => {
+    const { shelf, gaps, standing } = open({ items: asked(suggestion) });
+    const { copy } = shelf.accept('i-unread');
+    expect(standing('top')).toEqual(['Dune', 'Dune Messiah']);
+    expect(shelf.library.questions).toEqual([]);
+    expect(shelf.library.copies.get(copy)?.spine).toBe('spines/unread.jpg');
+    expect(gaps()).toEqual(['Children of Dune']);
+  });
+
+  it('becomes another book when the person knows better', () => {
+    const { shelf, standing } = open({ items: asked(suggestion) });
+    shelf.accept('i-unread', { title: 'Persuasion', authors: ['Jane Austen'] });
+    expect(standing('top')).toEqual(['Dune', 'Persuasion']);
+    expect(shelf.library.booksBy('ja').map((b) => b.work.title)).toEqual(['Emma', 'Persuasion']);
+  });
+
+  it('may be the copy that was missing, and is not a second one then', () => {
+    const { shelf } = open({ copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf' }, { id: 'c-emma', work: 'emma', status: 'missing' }], items: home().items.filter((i) => i.id !== 'i-emma') });
+    expect(shelf.accept('i-unread', { title: 'Emma', authors: ['Jane Austen'] }).copy).toBe('c-emma');
+    expect(shelf.library.book('emma')?.copies).toMatchObject([{ id: 'c-emma', status: 'on_shelf' }]);
+  });
+
+  it('is a second copy when the first one is only lent out', () => {
+    const { shelf } = open({ copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf' }, { id: 'c-emma', work: 'emma', status: 'lent' }], items: home().items.filter((i) => i.id !== 'i-emma') });
+    shelf.accept('i-unread', { title: 'Emma', authors: ['Jane Austen'] });
+    expect(shelf.library.book('emma')?.copies).toHaveLength(2);
+  });
+
+  it('may be no book at all, or be left for later', () => {
+    const { shelf, standing } = open({ items: asked(suggestion) });
+    shelf.skip('i-unread');
+    expect(shelf.library.questions).toEqual([]);
+    expect(shelf.library.unread.map((i) => i.id)).toEqual(['i-unread']);
+    shelf.notABook('i-unread', 'a brass owl');
+    expect(standing('top')).toEqual(['Dune', 'a brass owl']);
+    expect(shelf.library.unread).toEqual([]);
+  });
+
+  it('is only settled once, and not without an answer', () => {
+    const { shelf } = open();
+    expect(() => shelf.accept('i-unread')).toThrow('There is no suggestion to accept; search for the book');
+    shelf.accept('i-unread', messiah);
+    expect(() => shelf.accept('i-unread', messiah)).toThrow('That book has already been identified');
+    expect(() => shelf.accept('gone', messiah)).toThrow(Refusal);
+  });
+});
+
+describe('a bookcase that has been measured', () => {
+  it('grows with everything in it, and its photo still fits', () => {
+    const { op, shelf } = open();
+    const inPhoto = (unit: Unit, n: number) => project(unit.photo!.fromFace, unit.compartments[1].polygon[n]);
+    const before = [0, 1, 2, 3].map((n) => inPhoto(bookcase, n));
+    op({ kind: 'measure_unit', unit: 'u', width_mm: 1000 });
+    const unit = shelf.library.units.get('u')!;
+    expect(unit).toMatchObject({ width: 1000, height: 825, appearance: { measured: 'tape' } });
+    expect(unit.compartments[1].polygon).toEqual([[0, 412.5], [1000, 412.5], [1000, 825], [0, 825]]);
+    expect(shelf.library.items.get('i-dune')?.box).toEqual([12.5, 125, 50, 400]);
+    before.forEach((point, n) => inPhoto(unit, n).forEach((v, i) => expect(v).toBeCloseTo(point[i], 6)));
+  });
+
+  it('leaves the other bookcases as they are', () => {
+    const other: Unit = { ...bookcase, id: 'u2', label: 'B', compartments: bookcase.compartments.map((c) => ({ ...c, id: `${c.id}-2` })) };
+    const { op, shelf } = open({ units: [bookcase, other], items: home().items.map((i) => (i.id === 'i-emma' ? { ...i, shelf: 'low-2' } : i)) });
+    op({ kind: 'measure_unit', unit: 'u', width_mm: 1000 });
+    expect(shelf.library.units.get('u2')).toEqual(other);
+    expect(shelf.library.items.get('i-emma')?.box).toEqual([10, 430, 30, 650]);
+    expect(() => op({ kind: 'measure_unit', unit: 'gone', width_mm: 1000 })).toThrow(Refusal);
+  });
+});
+
+it('a room or bookcase with another name has it with every book in it', () => {
+  const { op, shelf } = open();
+  op({ kind: 'rename_room', room: 'r', name: 'Library' });
+  op({ kind: 'rename_unit', unit: 'u', name: 'Tall bookcase' });
+  expect(shelf.library.items.get('i-emma')?.where).toEqual({ ...where('A-2', 'bottom shelf'), room: 'Library', unit: 'Tall bookcase' });
+});
+
+describe('a book as it comes in', () => {
+  it('may be read from a photo', () => {
+    expect(found({ title: ' Dune Messiah ', authors: ['Frank Herbert', ''], series: 'Dune', volume: 2, year: '1969', language: 'en' })).toMatchObject({
+      title: 'Dune Messiah', authors: ['Frank Herbert'], series: [{ name: 'Dune', position: '2' }], year: 1969, language: 'en',
+    });
+  });
+  it('may be a record from a catalogue', () => {
+    expect(found({ title: 'Dune Messiah', authors: ['Frank Herbert'], series: [{ name: 'Dune', position: '2' }], publish_year: 1969, isbn13: ['9780441172696'], description: 'Paul rules.' })).toMatchObject({
+      series: [{ name: 'Dune', position: '2' }], year: 1969, isbn: '9780441172696', about: 'Paul rules.',
+    });
+  });
+  it('may have half of it missing', () => {
+    expect(found({ authors: 'Homer', year: 'long ago', series: '' })).toMatchObject({ title: 'Untitled', authors: ['Homer'], year: undefined, series: [] });
+  });
+});

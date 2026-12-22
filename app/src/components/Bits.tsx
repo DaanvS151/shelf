@@ -19,7 +19,7 @@ export function Link({
     onClick?.(e);
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    go(to, { replace });
+    go(to, { replace, from: to.startsWith('/book/') ? e.currentTarget.querySelector<HTMLElement>('[data-held]') : undefined });
   };
   return <a href={to} onClick={click} {...rest} />;
 }

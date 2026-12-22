@@ -8,6 +8,7 @@ import { clothFor } from '../components/Cover';
 import { sizeOf } from '../components/Spine';
 import type { Library } from '../data/library';
 import type { Compartment, Id, Item, Unit } from '../data/types';
+import { kindOf } from './decor/kinds';
 
 export type Order = 'real' | 'colour' | 'height' | 'author' | 'year';
 
@@ -59,12 +60,13 @@ export function chance(id: string): number {
 }
 
 const BOXY = /box|notebook|album|folder|binder|file|dvd|case|magazine/i;
+const modelled = (label?: string) => !['standee', undefined].includes(kindOf(label));
 
-/** Everything on a bookcase that has the shape of a book. Vases and the like are left out. */
+/** Everything on a bookcase that has the shape of a book. Ornaments have their own shapes (decor/). */
 export function solidsOf(library: Library, unit: Unit): Solid[] {
   return unit.compartments.flatMap((shelf) =>
     library.itemsOn(shelf.id).flatMap((item) => {
-      if (item.kind === 'prop' && !BOXY.test(item.label ?? '')) return [];
+      if (item.kind === 'prop' && (!BOXY.test(item.label ?? '') || modelled(item.label))) return [];
       const [t, h] = sizeOf(item).map((mm) => Math.max(3, mm) * MM);
       const deepest = Math.max(0.12, (shelf.depth ?? unit.depth) * MM - 0.05);
       const faceOut = !item.flat && t > 0.06 && t > h * 0.42;
@@ -82,7 +84,16 @@ export function solidsOf(library: Library, unit: Unit): Solid[] {
 
 // ---------------------------------------------------------------------------- as it is
 
-export function asItIs(solids: Solid[], unit: Unit): Arrangement {
+/** An ornament that takes its place on a shelf: left, bottom, right, top and depth. */
+export type Footprint = [left: number, low: number, right: number, high: number, deep: number];
+
+/** Books behind an ornament stand that much further back. */
+const behind = (things: Footprint[], box: Item['box'] & object, tall: number) => {
+  const [l, r, low, high] = [box[0] * MM, box[2] * MM, tall - box[3] * MM, tall - box[1] * MM];
+  return Math.max(0, ...things.filter((t) => Math.min(r, t[2]) - Math.max(l, t[0]) > 0.006 && Math.min(high, t[3]) - Math.max(low, t[1]) > 0.012).map((t) => t[4]));
+};
+
+export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): Arrangement {
   const poses = new Map<Id, Pose>();
   const tall = unit.height * MM;
   const later: Solid[] = [];
@@ -99,7 +110,7 @@ export function asItIs(solids: Solid[], unit: Unit): Arrangement {
       to - from > high - low ? (low + high) / 2 : Math.min(high - (to - from) / 2, Math.max(low + (to - from) / 2, (from + to) / 2));
     const x = inside(box[0] * MM, box[2] * MM, space?.left, space?.right);
     const y = inside(tall - box[3] * MM, tall - box[1] * MM, space?.floor, space?.tallest);
-    const z = FRONT - 0.012 * chance(s.id);
+    const z = FRONT - 0.012 * chance(s.id) - Math.min(behind(things, box, tall), 0.16);
     if (s.faceOut) poses.set(s.id, { x: x - s.size[2] / 2, y, z: z - s.size[0] / 2, roll: 0, yaw: -QUARTER });
     else poses.set(s.id, { x, y, z, roll: flat ? QUARTER : (-(lean ?? 0) * Math.PI) / 180, yaw: 0 });
   }

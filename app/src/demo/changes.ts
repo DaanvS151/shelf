@@ -7,6 +7,7 @@ import type { Scan } from '../api';
 import { local } from '../data/local';
 import type { Snapshot } from '../data/types';
 import { use } from './claude';
+import { inOrder } from './shelf';
 
 const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist'] as const;
 type List = (typeof LISTS)[number];
@@ -48,7 +49,7 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
   }
   // Books keep their order on the shelf, also where some were replaced and others are new.
   const shelves = new Set(next.units.flatMap((u) => u.compartments.map((c) => c.id)));
-  next.items = next.items.filter((i) => shelves.has(i.shelf)).sort((a, b) => a.where.label.localeCompare(b.where.label) || (a.order ?? 0) - (b.order ?? 0));
+  next.items = inOrder(next.items.filter((i) => shelves.has(i.shelf)));
   return next;
 }
 

@@ -31,6 +31,7 @@ export function Cover({
   colour,
   width,
   ghost = false,
+  held,
 }: {
   title: string;
   author?: string;
@@ -39,12 +40,14 @@ export function Cover({
   colour?: string;
   width: number;
   ghost?: boolean;
+  /** Its name when it travels to the book page (see lib/router.ts). */
+  held?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const src = image ? picture(image, width) : url;
   if (src && !failed && !ghost) {
     return (
-      <span className="cover" style={{ width }}>
+      <span className="cover" style={{ width }} data-held={held}>
         <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
       </span>
     );
@@ -55,6 +58,7 @@ export function Cover({
     <span
       className={`cover cover--set${small ? ' cover--small' : ''}${ghost ? ' cover--ghost' : ''}`}
       style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 2.1 : 9.5) }}
+      data-held={held}
       aria-hidden
     >
       <b>{small ? initial(title) : title}</b>
@@ -72,6 +76,7 @@ export function BookCover({ book, width }: { book: Book; width: number }) {
       image={book.work.cover}
       colour={place?.colour}
       width={width}
+      held={`cover-${book.work.id}`}
     />
   );
 }
