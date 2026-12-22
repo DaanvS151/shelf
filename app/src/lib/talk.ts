@@ -21,6 +21,8 @@ export interface Exchange {
   heard: string;
   /** What they showed with it. */
   photo?: string;
+  /** What was in front of them when they asked (see subject.ts). */
+  about?: string;
   said: Said[];
   trouble?: string;
 }
@@ -123,16 +125,17 @@ function remember(name: string, id: string, past: Exchange[]) {
   keep.set(name, past.length ? JSON.stringify({ ...kept, past: kept.past.map(({ photo: _, ...rest }) => rest) }) : undefined);
 }
 
-const NOTHING = { heard: '', said: [], photo: undefined, trouble: undefined, doing: undefined };
-const settle = ({ past, heard, said, photo, trouble }: TalkState): Exchange[] => (heard || said.length ? [...past, { heard, said, photo, trouble }] : past);
+const NOTHING = { heard: '', said: [], photo: undefined, about: undefined, trouble: undefined, doing: undefined };
+const settle = ({ past, heard, said, photo, about, trouble }: TalkState): Exchange[] => (heard || said.length ? [...past, { heard, said, photo, about, trouble }] : past);
 
 // ----------------------------------------------------------------------------------- talking
 
 /**
- * `see` gives what the camera sees, if it should go along with the question. A talk with a
- * `name` is still there when somebody comes back to it.
+ * `screen` tells what they have in front of them at the moment they ask, and what that is about; `see`
+ * gives what the camera sees, if it should go along with the question. A talk with a `name` is still
+ * there when somebody comes back to it.
  */
-export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): Talk {
+export function useTalk(screen: (about?: string) => { about?: string; tells: string }, { see, name }: { see?: () => Promise<Blob | undefined>; name?: string } = {}): Talk {
   const [kept] = useState(() => remembered(name));
   const [state, setState] = useState<TalkState>({ ...NOTHING, phase: 'idle', aloud: false, past: kept.past });
   const conversation = useRef(kept.id);
@@ -141,6 +144,8 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
   const level = useRef(0);
   const look = useRef(see);
   look.current = see;
+  const front = useRef(screen);
+  front.current = screen;
   const shownPhoto = useRef<Blob>(undefined);
   useAwake(state.aloud && state.phase !== 'idle');
 
@@ -165,14 +170,15 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
   }, [quiet]);
 
   const actions = useMemo(() => {
-    const ask = async (text: string, { aloud = false, photo }: { aloud?: boolean; photo?: Blob } = {}, before = settle) => {
+    const ask = async (text: string, { aloud = false, photo, about: again }: { aloud?: boolean; photo?: Blob; about?: string } = {}, before = settle) => {
       quiet();
       const mine = new AbortController();
       running.current = mine;
       shownPhoto.current = photo;
       const spoken = aloud && settings.sound;
       const { room } = persona;
-      setState((s) => ({ ...NOTHING, phase: 'thinking', aloud: spoken, past: before(s), heard: text, photo: photo && URL.createObjectURL(photo) }));
+      const { about, tells } = front.current(again);
+      setState((s) => ({ ...NOTHING, phase: 'thinking', aloud: spoken, past: before(s), heard: text, photo: photo && URL.createObjectURL(photo), about }));
       const readers: Reader[] = [];
       const named: [turn: number, book: Id][] = [];
       let answer = '';
@@ -198,6 +204,7 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
           photo: view && (await shrink(view, 1280)),
           voice: spoken,
           persona: room.map((p) => p.key).join(','),
+          screen: tells,
           clock: new Date().toTimeString().slice(0, 5),
         };
         for await (const event of api.ask(question, mine.signal)) {
@@ -261,7 +268,7 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
     const again = () => {
       const all = settle(latest.current);
       const failed = all.at(-1);
-      if (failed) void ask(failed.heard, { aloud: latest.current.aloud, photo: shownPhoto.current }, () => all.slice(0, -1));
+      if (failed) void ask(failed.heard, { aloud: latest.current.aloud, photo: shownPhoto.current, about: failed.about }, () => all.slice(0, -1));
     };
     return { ask: ((text, how) => ask(text, how)) as Talk['ask'], again, listen: () => listen(), forget };
   }, [quiet]);

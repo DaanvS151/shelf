@@ -11,6 +11,7 @@ import type { Id, Item, Unit } from '../data/types';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
 import { go, goBack } from '../lib/router';
+import { onScreen } from '../lib/subject';
 import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { solidsOf, type Order, type Solid } from '../twin/arrange';
@@ -97,11 +98,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
   const [line, setLine] = useState<string>(); // what an ornament has to say
   const [close, setClose] = useState(false);
-  const talk = useTalk();
   const wanted = useDeferredValue(query);
 
   const heldId = asked ?? named;
   const held = heldId ? library.items.get(heldId) : undefined;
+  // The book in your hand, or else the bookcase you stand in front of.
+  const front = held ? `item:${held.id}` : unit && `unit:${unit.id}`;
+  const talk = useTalk((about = front) => ({ about, tells: onScreen(library, about, 'They are walking along their shelves in 3D.') }));
 
   const pick = useCallback(
     (id: Id | undefined) => {

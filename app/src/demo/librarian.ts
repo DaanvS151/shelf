@@ -4,6 +4,7 @@ import type { Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
 import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
+import { onScreen, withNumbers } from '../lib/subject';
 import type { Exchange } from '../lib/talk';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
 
@@ -110,21 +111,26 @@ export class Citations {
 interface Talk {
   turns: Turn[];
   numbers: Map<Id, number>;
+  /** What was in front of them at the last question; told once. */
+  screen?: string;
 }
 
 const talks = new Map<string, Talk>();
 
 /** What was said before this page was loaded again, as the app kept it (lib/talk.ts). */
-function before(conversation: string): Turn[] {
+function before(conversation: string, library: Library): Turn[] {
   const kept = JSON.parse(keep.get('talk') ?? '{}') as { id?: string; past?: Exchange[] };
   if (kept.id !== conversation) return [];
   return (kept.past ?? [])
     .filter(({ heard, said }) => heard && said.length)
-    .flatMap(({ heard, said }) => [
-      { role: 'user', content: heard },
+    .flatMap(({ heard, said, about }) => [
+      { role: 'user', content: about ? question(onScreen(library, about).split('\n', 1)[0], heard) : heard },
       { role: 'assistant', content: said.length > 1 ? said.map((turn) => `${personaOf(turn.who).called}: ${turn.text}`).join('\n') : said[0].text },
     ]);
 }
+
+/** A question, after what was in front of them when they asked it. The server says it the same way (api/assistant.py). */
+const question = (screen: string, text: string) => (screen ? `(${screen})\n\n${text}` : text);
 
 export interface Asked {
   text: string;
@@ -132,6 +138,8 @@ export interface Asked {
   photo?: Blob;
   voice?: boolean;
   persona?: string;
+  /** What they have in front of them (lib/subject.ts). */
+  screen?: string;
 }
 
 /** What is known about one book, beyond its line in the catalogue. */
@@ -203,7 +211,7 @@ const encode = new TextEncoder();
 
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
-  const talk = talks.get(asked.conversation) ?? { turns: before(asked.conversation), numbers: new Map<Id, number>() };
+  const talk = talks.get(asked.conversation) ?? { turns: before(asked.conversation, library), numbers: new Map<Id, number>() };
   talks.set(asked.conversation, talk);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const length = asked.persona?.includes(',') ? [prompts.roomVoice, prompts.roomScreen] : [prompts.voice, prompts.screen];
@@ -214,7 +222,9 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
     `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
   ].join('\n\n');
-  const turns: Turn[] = [...talk.turns.slice(-16), { role: 'user', content: asked.text }];
+  const screen = withNumbers(asked.screen ?? '', talk.numbers);
+  const said = question(screen === talk.screen ? screen.split('\n', 1)[0] : screen, asked.text);
+  const turns: Turn[] = [...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said }];
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
     { role: 'assistant', content: 'Ready.' },
@@ -232,7 +242,10 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
         }
       };
       let heard = '';
-      const remember = () => talk.turns.push({ role: 'user', content: asked.photo ? `${asked.text}\n(They held up a photo.)` : asked.text }, { role: 'assistant', content: heard });
+      const remember = () => {
+        talk.screen = screen;
+        talk.turns.push({ role: 'user', content: asked.photo ? `${said}\n(They held up a photo.)` : said }, { role: 'assistant', content: heard });
+      };
       const answer = async () => {
         const sample = await claude();
         const able = (await sample.limits?.().catch(() => undefined))?.tools;

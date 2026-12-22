@@ -22,6 +22,7 @@ import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useSize } from '../lib/hooks';
 import { shrink } from '../lib/photo';
 import { cameBack, go, goBack, reducedMotion } from '../lib/router';
+import { onScreen, seenThroughLens } from '../lib/subject';
 import { useTalk } from '../lib/talk';
 import { capital, plural } from '../lib/text';
 import { inOrder, tellAll, type Told } from '../lib/verdict';
@@ -67,7 +68,8 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
   const current = useRef<Shot>(undefined);
   current.current = shot;
   const see = useCallback(async () => current.current?.photo ?? (state === 'on' ? await shoot() : undefined), [shoot, state]);
-  const talk = useTalk(see);
+  // What was read in the photo is known, so nobody has to read it again.
+  const talk = useTalk((about = wanted && `book:${wanted}`) => ({ about, tells: onScreen(library, about, shot && books?.length ? seenThroughLens(library, books, marked) : undefined) }), { see });
   const inTalk = talk.phase !== 'idle' || Boolean(talk.answer || talk.trouble);
 
   // Arrived here with a question from somewhere else.

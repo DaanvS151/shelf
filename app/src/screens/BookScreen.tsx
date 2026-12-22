@@ -3,7 +3,7 @@ import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronRight, HandHeart, M
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
-import { Faces } from '../components/Faces';
+import { AskRow } from '../components/AskRow';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Empty, Link, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookCover } from '../components/Cover';
@@ -17,7 +17,6 @@ import { change } from '../data/store';
 import { heldIn } from '../data/types';
 import type { Copy, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
-import { nameOf, persona } from '../lib/persona';
 import { go, goBack } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 
@@ -154,11 +153,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </Section>
         )}
 
-        <Link className="askrow" to={`/ask?book=${work.id}`}>
-          <Faces room={persona.room} size={40} />
-          <span>Ask {nameOf(persona.room)} about it</span>
-          <ChevronRight aria-hidden />
-        </Link>
+        <AskRow about={`book:${work.id}`} />
 
         {(copy?.contents?.length ?? 0) > 0 && !inside && (
           <Section title="In this volume">

@@ -250,7 +250,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'POST ask':
-      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photo: file('photo'), voice: word('voice') === 'true', persona: word('persona') }, library, extra.prompts, init.signal));
+      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photo: file('photo'), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen') }, library, extra.prompts, init.signal));
     case 'GET scans':
       if (!id) return json(scans.list());
       if (!scans.has(id)) await answered();

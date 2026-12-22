@@ -8,6 +8,7 @@ import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
 import { forgetPhotos, resume } from './lib/sending';
 import { useRoute, type Route } from './lib/router';
+import { lookedAt, subjectOn } from './lib/subject';
 import { askHome } from './lib/voice';
 import { BookScreen } from './screens/BookScreen';
 import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
@@ -32,6 +33,7 @@ export function App() {
   const { phase, library, online } = useStore();
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
   useEffect(() => (PREVIEW ? stay() : undefined), [route]);
+  useEffect(() => lookedAt(subjectOn(route)), [route]);
   useEffect(() => {
     if (!PREVIEW && phase === 'ready' && online) void askHome();
   }, [phase, online]);
@@ -103,9 +105,9 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'lens':
       return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} wanted={query.get('find') ?? undefined} asked={query.get('copy') ?? undefined} />;
     case 'ask':
-      return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('book') ?? undefined} />;
+      return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('about') ?? undefined} />;
     case 'librarians':
-      return <LibrariansScreen />;
+      return <LibrariansScreen about={query.get('about') ?? undefined} />;
     case 'scan':
       return <ScanScreen library={library} at={query.get('shelf') ?? undefined} />;
     case 'scan-session':

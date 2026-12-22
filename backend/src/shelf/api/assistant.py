@@ -38,6 +38,7 @@ from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
 from shelf.db.models import AppUser
 from shelf.imaging import encode_jpeg, load_image
+from shelf.services.library_view import LibraryView
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["assistant"])
@@ -97,6 +98,7 @@ class Conversation:
 
     messages: list[ModelMessage] = field(default_factory=list)
     numbers: dict[str, int] = field(default_factory=dict)
+    screen: str = ""  # what was in front of them at the last question; told once
     last: float = field(default_factory=time.monotonic)
 
 
@@ -135,10 +137,12 @@ async def ask(
     voice: Annotated[bool, Form()] = False,
     persona: Annotated[str, Form(max_length=120)] = "",
     clock: Annotated[str, Form(pattern=r"^(\d{1,2}:\d{2})?$")] = "",
+    screen: Annotated[str, Form(max_length=20_000)] = "",
     photo: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
     """Talk to the librarian, or to several (``persona=vimes,gandalf``), who then answer as a
-    group: each turn on its own line, "Vimes: No.". Answers as lines of JSON:
+    group: each turn on its own line, "Vimes: No.". ``screen`` tells what they have in front of
+    them (see the app's ``lib/subject.ts``), so "this" is about that. Answers as lines of JSON:
 
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named, ``{"doing"}`` while
     something is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
@@ -168,7 +172,12 @@ async def ask(
         turn=len(talk.messages) + sum(text.encode()),
         numbers=talk.numbers,
     )
-    prompt: list[Any] = [text.strip() or "What book is this? Tell me about it."]
+    seen = _with_numbers(screen.strip(), edition.view, talk.numbers)
+    prompt: list[Any] = [
+        *([f"({seen.partition(chr(10))[0] if seen == talk.screen else seen})"] if seen else []),
+        text.strip() or "What book is this? Tell me about it.",
+    ]
+    talk.screen = seen
     if picture is not None:
         prompt.append(picture)
 
@@ -212,6 +221,17 @@ async def ask(
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
+
+
+def _with_numbers(screen: str, view: LibraryView, numbers: dict[str, int]) -> str:
+    """ "Dune [book:<id>]" as the librarian knows it: "Dune [b12]"."""
+
+    def number(mark: re.Match[str]) -> str:
+        work = mark.group(1)
+        owned = view.copies.get(work) or view.inside.get(work)
+        return f" [b{numbers.setdefault(work, len(numbers) + 1)}]" if owned else ""
+
+    return re.sub(r" \[book:([^\]]+)\]", number, screen)
 
 
 def _line(event: dict[str, Any]) -> str:

@@ -253,7 +253,7 @@ export const api = {
 
   /** The librarian's answer as it is being written. */
   async *ask(
-    question: { text: string; conversation: string; photo?: Blob; voice?: boolean; persona?: string; clock?: string },
+    question: { text: string; conversation: string; photo?: Blob; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string },
     signal?: AbortSignal,
   ): AsyncGenerator<LibrarianEvent> {
     const response = await call('/api/ask', {

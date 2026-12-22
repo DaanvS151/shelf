@@ -196,6 +196,20 @@ async def test_the_librarian_knows_who_is_asking(phone):
     assert "You're talking to" not in nameless
 
 
+async def test_this_is_what_they_have_open(phone):
+    """Nobody says the title of the book that is on their screen."""
+    dune = next(w["id"] for w in LIBRARY["works"] if w["title"] == "Dune")
+    screen = f"On their screen: the book Dune [book:{dune}] by Frank Herbert.\nA desert planet."
+    await phone.ask("Did you like this?", screen=screen, conversation="tonight")
+    await phone.ask("Who wrote it?", screen=screen, conversation="tonight")
+    await phone.ask("And this?", screen="On their screen: the series Discworld.")
+    first, second, third = phone.heard
+    assert re.search(r"the book Dune \[b\d+\] by Frank Herbert\.\\+nA desert planet", first)
+    assert second.count("the book Dune") == 2 and second.count("A desert planet") == 1
+    assert "the series Discworld" in third and "Dune [b" not in third
+    assert "[book:" not in first + second + third
+
+
 async def test_a_library_too_large_to_know_by_heart_is_searched(phone, monkeypatch):
     await phone.ask()
     monkeypatch.setattr(librarian_module, "BY_HEART", 0)

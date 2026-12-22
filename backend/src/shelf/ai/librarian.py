@@ -50,9 +50,19 @@ Where a book is: room, section, shelf, then its position there, in the words of 
 an answer in another language, translate those words too ("fourth shelf from the top" is "vierde
 rak van bo"). Answer in the language of the question; books are in English and Afrikaans.
 
-A photo is what their phone's camera sees at this moment. If they ask about "this" or "it", read
-the title and author on the cover or spine first, then check the catalogue. If you can't read it,
-ask them to hold it closer. If the photo has nothing to do with the question, don't mention it."""
+What they have in front of them stands in brackets before their question: the book, series, author
+or shelf that is open on their screen, what is known about it, and what they looked at just before.
+They don't see that text, but they know you can see it. "This", "it", "the ending", "the writer",
+"these", "here", or a question that names nothing at all, is about that, unless the talk has moved
+on to something else since. So answer straight away, as somebody who is looking at it with them;
+never ask which book they mean when it stands there, and don't repeat what it says unless they ask.
+With nothing open, they mean what you were just talking about, or else what they looked at last.
+Only when there is none of that either, ask in a few words which book they mean.
+
+Sometimes a photo comes along: what their phone's camera sees at this moment. "This" is then what
+is in the photo. Read the title and author on the cover or spine first, then check the catalogue.
+If you can't read it, ask them to hold it closer. If the photo has nothing to do with the question,
+don't mention it. Without a photo never speak of a camera, or of holding something up."""
 
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no

@@ -6,7 +6,7 @@ import { toast } from '../components/Toasts';
 import { MOST, nameOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
 import { hush, introduce, warmUp } from '../lib/voice';
 
-export default function LibrariansScreen() {
+export default function LibrariansScreen({ about }: { /** What they were talking about, to go on with it. */ about?: string }) {
   const [room, setRoom] = useState(persona.room);
   const many = room.length > 1;
   const [playing, setPlaying] = useState<string>();
@@ -81,7 +81,7 @@ export default function LibrariansScreen() {
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
       </div>
       <div className="librarians__go">
-        <Link className="button" to="/ask">
+        <Link className="button" to={about ? `/ask?about=${encodeURIComponent(about)}` : '/ask'}>
           <MessagesSquare aria-hidden />
           Talk to {nameOf(room)}
         </Link>

@@ -609,3 +609,43 @@
     animation: none;
   }
 }
+
+/* What the talk is about */
+.topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 12px 4px 5px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.topic > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topic > span:only-child {
+  padding-left: 7px;
+}
+.composer__topic {
+  display: flex;
+  align-items: center;
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.composer__topic button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 36px;
+  color: var(--ink-2);
+}
+.composer__topic svg {
+  width: 17px;
+}

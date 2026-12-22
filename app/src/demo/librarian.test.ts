@@ -192,6 +192,24 @@ describe('a talk', () => {
     expect(asked.map((turns) => turns.slice(2).map((t) => t.content))).toEqual([['Is Emma any good?', 'Vimes: No.\nGranny: Yes.', 'And who wrote it?'], ['Another talk']]);
   });
 
+  it('is about what they have open, told whole once and in a line after that', async () => {
+    const asked = claude(() => ['Yes.']);
+    const screen = 'On their screen: the book Dune [book:dune] by Frank Herbert.\nA desert planet.';
+    await answer('Did you like this?', 't10', { screen });
+    await answer('Who wrote it?', 't10', { screen });
+    await answer('And this?', 't10', { screen: 'On their screen: the series Dune.' });
+    const head = 'On their screen: the book Dune [b1] by Frank Herbert.';
+    expect(asked[1].slice(2).map((t) => t.content)).toEqual([`(${head}\nA desert planet.)\n\nDid you like this?`, 'Yes.', `(${head})\n\nWho wrote it?`]);
+    expect(asked[2].at(-1)!.content).toBe('(On their screen: the series Dune.)\n\nAnd this?');
+  });
+
+  it('knows after a reload what the last questions were about', async () => {
+    keep.set('talk', JSON.stringify({ id: 't11', at: 0, past: [{ heard: 'Did you like this?', about: 'book:dune', said: [{ who: 'nell', text: 'Yes.', books: [] }] }] }));
+    const asked = claude(() => ['Frank Herbert.']);
+    await answer('Who wrote it?', 't11');
+    expect(asked[0][2].content).toBe('(On their screen: the book Dune [b1] by Frank Herbert.)\n\nDid you like this?');
+  });
+
   it('also remembers an answer that was stopped halfway', async () => {
     const asked: Turn[][] = [];
     const sample = async (turns: Turn[], { onText }: { onText: (u: { text: string }) => void }) => {

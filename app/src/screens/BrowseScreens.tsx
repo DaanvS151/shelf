@@ -3,6 +3,7 @@ import { Camera, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Ruler, Trash2 }
 import { lazy, Suspense, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
+import { AskRow } from '../components/AskRow';
 import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, Link, placeLine, Section, TopBar, VolumeShelf } from '../components/Bits';
 import { BookRows, jumpTo } from '../components/BookRows';
@@ -225,6 +226,7 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
             <ol>{extras.map(row)}</ol>
           </Section>
         )}
+        <AskRow about={`series:${id}`}>about this series</AskRow>
         <p className="source">Volume list from Wikidata</p>
       </div>
     </main>
@@ -254,6 +256,7 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
             <BookRow key={book.work.id} book={book} />
           ))}
         </Section>
+        <AskRow about={`author:${id}`}>about this author</AskRow>
       </div>
     </main>
   );
@@ -477,6 +480,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
           </div>
         )}
         {!items.length && <Empty title="Nothing stands here" />}
+        {known.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
       </div>
     </main>
   );
@@ -520,6 +524,7 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
           {item.where.spot && <p>{capital(item.where.spot)}</p>}
           {unit && item.box && <PlacePhoto item={item} unit={unit} alt={name} />}
         </div>
+        <AskRow about={`item:${item.id}`} />
       </div>
       {naming && (
         <Sheet title="What do you call it?" onClose={() => setNaming(false)}>
