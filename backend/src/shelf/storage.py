@@ -24,6 +24,7 @@ class FileKind(StrEnum):
     COVER = "covers"
     TEXTURE = "textures"
     ATLAS = "atlases"
+    ART = "art"  # how a book really looks, from its published cover
 
 
 class Storage:

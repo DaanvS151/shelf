@@ -54,6 +54,13 @@ export async function claude(): Promise<Sample> {
   return sample;
 }
 
+/** The things in a list Claude was asked for. It may answer with anything at all. */
+export function listed(answer: unknown, name: string): Record<string, unknown>[] {
+  const list = (answer as Record<string, unknown> | null | undefined)?.[name];
+  if (!Array.isArray(list)) throw new Trouble('');
+  return list.filter((e) => typeof e === 'object' && e !== null);
+}
+
 export const explain = (error: unknown): Error => {
   const code = (error as { code?: string }).code;
   return code ? new Trouble(code) : (error as Error);

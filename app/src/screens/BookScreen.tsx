@@ -293,7 +293,7 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
         !away && <p>Place unknown. Move it to a shelf, or scan the shelf it stands on.</p>
       )}
       {(copy.status === 'on_shelf' || copy.status === 'missing') && (
-        <Link className="where__find" to={`/lens?find=${book.work.id}`}>
+        <Link className="where__find" to={`/lens?find=${book.work.id}&copy=${copy.id}`}>
           <Camera aria-hidden />
           <span>
             Find it with the camera
@@ -316,15 +316,19 @@ const STATUSES: [ReadStatus, string][] = [
 function Yours({ library, book }: { library: Library; book: Book }) {
   const mine = library.reading(book.work.id);
   const others = library.data.people.filter((p) => p.id !== library.data.me);
-  const [notes, setNotes] = useState(mine?.notes ?? '');
+  const [typed, setTyped] = useState<string>(); // until it is saved; otherwise the field shows what is known, also from another phone
   const work = book.work.id;
   // Kept after a pause in typing, and on the way out: the phone's back button doesn't blur the field.
   const save = useRef(() => {});
-  save.current = () => void (notes !== (mine?.notes ?? '') && change({ kind: 'reading', work, notes }));
+  save.current = () => {
+    if (typed === undefined) return;
+    if (typed !== (mine?.notes ?? '')) void change({ kind: 'reading', work, notes: typed });
+    setTyped(undefined);
+  };
   useEffect(() => {
     const pause = setTimeout(() => save.current(), 1200);
     return () => clearTimeout(pause);
-  }, [notes]);
+  }, [typed]);
   useEffect(() => {
     const leave = () => save.current();
     addEventListener('pagehide', leave);
@@ -362,8 +366,8 @@ function Yours({ library, book }: { library: Library; book: Book }) {
       </div>
       <textarea
         id="notes"
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
+        value={typed ?? mine?.notes ?? ''}
+        onChange={(e) => setTyped(e.target.value)}
         onBlur={() => save.current()}
         placeholder="Notes to yourself"
         aria-label="Your notes"

@@ -158,7 +158,7 @@ export function Held({ book, item }: { book: Book; item?: Item }) {
         <span className="held__pages" />
         <span className="held__spine">{item ? <Spine item={item} title={work.title} scale={height / tall} style={{ width: depth, height }} eager /> : <i>{work.title}</i>}</span>
         <span className="held__front">
-          <BookCover book={book} width={width} />
+          <BookCover book={book} width={width} copy={item?.copy} />
         </span>
       </span>
     </button>

@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, TypeAdapter
+from pydantic import BaseModel, BeforeValidator, Field, TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -33,11 +33,12 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate, Orientation
 from shelf.services.catalog import bump, identify_copy, one_at_a_time, save_copy, save_work
-from shelf.services.house import resize_unit
+from shelf.services.house import Name, resize_unit
 from shelf.services.scans import (
     ScanError,
     before_state,
     close_loans,
+    day,
     reopen_loan,
     restore_placement,
 )
@@ -60,7 +61,7 @@ class TakeOut(_CopyOp):
 
 class Lend(_CopyOp):
     kind: Literal["lend"]
-    to: str = Field(min_length=1, max_length=200)
+    to: Name
     due: date | None = None
 
 
@@ -127,9 +128,6 @@ class Wish(_Op):
 class Unwish(_Op):
     kind: Literal["unwish"]
     wish: uuid.UUID
-
-
-type Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 class RenameRoom(_Op):
@@ -281,8 +279,7 @@ class _Applier:
         before = before_state(copy, self._placement(copy))
         close_loans(self.db, copy)
         copy.status = CopyStatus.LENT
-        lent_on = (op.at or datetime.now(UTC)).date()
-        self.db.add(Loan(copy_id=copy.id, borrower=op.to, lent_on=lent_on, due_on=op.due))
+        self.db.add(Loan(copy_id=copy.id, borrower=op.to, lent_on=day(op.at), due_on=op.due))
         self._event(copy, EventKind.LENT, before, op.to)
 
     def _put_back(self, op: PutBack) -> None:

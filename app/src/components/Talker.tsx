@@ -17,7 +17,7 @@ const TALL = 132;
 
 /** Upright books with a photographed spine; always the same ones, so they become familiar. */
 function voices(library: Library, count: number) {
-  const fit = library.data.items.filter((i) => {
+  const fit = [...library.items.values()].filter((i) => {
     if (!i.image || !i.copy || i.flat || i.far) return false;
     const [thick, tall] = sizeOf(i);
     return thick > 14 && thick < 46 && tall > 150;

@@ -20,7 +20,7 @@ from shelf.storage import FileKind, Storage
 
 logger = logging.getLogger(__name__)
 
-LAYOUT = 3  # raise when the arrangement below changes
+LAYOUT = 4  # raise when the arrangement below changes
 WIDTH = 2048
 TALLEST = 4096  # what every phone's graphics chip can hold
 SHARP, FAR = 2.4, 1.3  # pixels per millimetre: read from close by, or only seen from afar
@@ -29,13 +29,18 @@ GAP = 2
 _building = threading.Lock()
 
 
-def atlas_for(storage: Storage, items: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def atlas_for(
+    storage: Storage, items: Sequence[dict[str, Any]], copies: Sequence[dict[str, Any]] = ()
+) -> dict[str, Any]:
     """The picture and where each item is on it: ``{image, width, height, at: {id: [x,y,w,h]}}``.
 
-    Made once for each set of spines and kept on disk.
+    A photographed spine lies the way the book did; one that was made from the published cover
+    always stands upright. Made once for each set of spines and kept on disk.
     """
-    shown = [i for i in items if i.get("image") and i.get("box")]
-    recipe = [[i["id"], i["image"], *_size(i), bool(i.get("far"))] for i in shown]
+    looks = {c["id"]: c["art"] for c in copies if c.get("art")}
+    items = [i | {"art": looks[i["copy"]]} if i.get("copy") in looks else i for i in items]
+    shown = [i for i in items if _picture(i) and i.get("box")]
+    recipe = [[i["id"], _picture(i), *_size(i), _far(i)] for i in shown]
     name = hashlib.sha256(json.dumps([LAYOUT, recipe]).encode()).hexdigest()[:24]
     index = storage.root / "atlases" / f"{name}.json"
     if not index.exists():
@@ -50,6 +55,14 @@ def atlas_for(storage: Storage, items: Sequence[dict[str, Any]]) -> dict[str, An
     return result
 
 
+def _picture(item: dict[str, Any]) -> str | None:
+    return (item.get("art") or {}).get("spine") or item.get("image")
+
+
+def _far(item: dict[str, Any]) -> bool:
+    return bool(item.get("far")) and not item.get("art")
+
+
 def _size(item: dict[str, Any]) -> tuple[float, float]:
     x0, y0, x1, y1 = item["box"]
     return x1 - x0, y1 - y0
@@ -58,16 +71,14 @@ def _size(item: dict[str, Any]) -> tuple[float, float]:
 def _build(storage: Storage, items: Sequence[dict[str, Any]]) -> dict[str, Any]:
     pictures: list[tuple[str, np.ndarray, float]] = []
     for item in items:
-        image = cv2.imread(str(storage.path(item["image"])), cv2.IMREAD_COLOR)
+        image = cv2.imread(str(storage.path(_picture(item) or "")), cv2.IMREAD_COLOR)
         if image is None:
             logger.warning("the picture of item %s is gone", item["id"])
             continue
         # A leaning book is stored upright, so its longest side is the reliable one.
         longest = max(_size(item))
         density = max(image.shape[:2]) / longest
-        pictures.append(
-            (item["id"], image, min(1.0, (FAR if item.get("far") else SHARP) / density))
-        )
+        pictures.append((item["id"], image, min(1.0, (FAR if _far(item) else SHARP) / density)))
     shrink = 1.0
     while True:
         sizes = [

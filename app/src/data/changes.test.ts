@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply } from './changes';
+import { apply, now } from './changes';
 import type { Change, Item, Snapshot } from './types';
 
 const where = (label: string, shelf: string): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot: 'left half', label });
@@ -158,4 +158,18 @@ it('the library underneath is never touched, because waiting changes are shown o
     { kind: 'remove', copy: 'c-dune' },
   );
   expect(home).toEqual(before);
+});
+
+describe('the time of a change', () => {
+  const at = (minutes: number) => {
+    const date = new Date('2026-12-21T22:30:00Z');
+    date.getTimezoneOffset = () => -minutes;
+    return now(date);
+  };
+  it('has the date at home, and is still the same moment', () => {
+    expect(at(120)).toBe('2026-12-22T00:30:00.000+02:00');
+    expect(at(-210)).toBe('2026-12-21T19:00:00.000-03:30');
+    expect(at(0)).toBe('2026-12-21T22:30:00.000+00:00');
+    for (const minutes of [120, -210, 0, 345]) expect(Date.parse(at(minutes))).toBe(Date.parse('2026-12-21T22:30:00Z'));
+  });
 });

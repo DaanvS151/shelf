@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from sqlalchemy import select
 
-from shelf.db.models import AppUser, Capture, CaptureKind, Membership, Unit, Work
+from shelf.db.models import AppUser, Capture, CaptureKind, Copy, Membership, Unit, Work
 from shelf.preview import write_preview
 from shelf.services import access
 from shelf.services.house import NewUnit, add_unit
@@ -49,6 +49,10 @@ async def furnish(home: Home, folder: Path, books: Any) -> None:
         db.get_one(Unit, home.unit).overview_capture_id = photo.id
         work = db.get_one(Work, uuid.UUID(home.copy(books[0].title)["work"]))
         work.cover_image = storage.put(FileKind.COVER, picture(300 + seed, 450))
+        db.get_one(Copy, uuid.UUID(home.id(books[1].title))).art = {
+            "spine": storage.put(FileKind.ART, picture(80 + seed, 600)),
+            "front": storage.put(FileKind.ART, picture(400 + seed, 600)),
+        }
 
 
 def export(home: Home, folder: Path, to: Path) -> dict[str, bytes]:
@@ -88,7 +92,7 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
 
     packed = pictures(files)
     named = set(PICTURE.findall(files["library.json"].decode() + files["extra.json"].decode()))
-    assert named == set(packed) and len(named) >= 7
+    assert named == set(packed) and len(named) >= 9
     for kind, data in packed.values():
         image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
         assert image is not None and image.shape[1] <= 2048

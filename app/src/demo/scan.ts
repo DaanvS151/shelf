@@ -5,25 +5,35 @@
  * screens can't tell the difference.
  */
 import type { Capture, Outline, Scan } from '../api';
-import type { Box, Compartment, Id, Point, Snapshot, Unit } from '../data/types';
+import type { Box, Compartment, Id, Point, Unit } from '../data/types';
 import { bounds, corners, fromSquare, project, unlean } from '../lib/geometry';
 import { ordinal } from '../lib/text';
+import { find, peek, photoOf, setAside, undoOf } from './aside';
 import { asText, breather, cut, fromText, load, partOf, straighten } from './image';
-import { pictureData } from './packs';
+import { namesIn, pictureData } from './packs';
 import { readPhoto, type SavePicture, type Seen } from './reading';
-import { settle, takeBack, type View } from './settle';
+import { settle, takeBack, touched, type View } from './settle';
 import { Refusal, Shelf } from './shelf';
 
-/** An unfinished scan as it is kept. A photo is small there, and text; once it has been read it isn't needed any more. */
+/**
+ * An unfinished scan as it is kept. As long as a photo hasn't been read it is set aside, small and as
+ * text (aside.ts). An earlier version of this preview had it right here, as `photo`.
+ */
 export interface OpenScan extends Pick<Session, 'id' | 'status' | 'started' | 'overview' | 'error'> {
-  shots: (Capture & { exact?: boolean; seen?: Seen[]; photo?: string })[];
+  shots: (Capture & { exact?: boolean; seen?: Seen[]; aside?: boolean; photo?: string })[];
+}
+
+/** A finished scan as it is kept. */
+export interface PastScan extends Scan {
+  /** What it changed has been set aside, so it can be undone. These are the pictures that takes. */
+  undo?: string[];
 }
 
 interface Shot extends Capture {
   /** As long as it hasn't been read. */
   photo?: Blob;
-  /** The same photo as it is kept. */
-  small?: string;
+  /** The same photo has been set aside, for after a reload. */
+  aside?: boolean;
   /** The photo is exactly the front of the shelf. */
   exact?: boolean;
   seen?: Seen[];
@@ -33,18 +43,18 @@ interface Shot extends Capture {
 
 interface Session extends Omit<Scan, 'captures' | 'photos' | 'undoable'> {
   shots: Shot[];
-  /** The library before and after this scan, to be able to undo it. */
-  change?: [before: Snapshot, after: Snapshot];
+  undo?: string[];
 }
 
 const DAY = 24 * 3600 * 1000;
+const UNDO = 5; // only the latest scans can be undone
 const LOST = 'This photo got lost. Take it again';
 
 const newestFirst = (a: { started: string }, b: { started: string }) => b.started.localeCompare(a.started);
 const isUnfinished = ({ status }: Session) => status === 'open' || status === 'processing' || status === 'failed';
 const said = (error: unknown) => (error as Error).message.replace(/\.$/, '');
 
-const shown = ({ photo: _p, small: _s, exact: _e, seen, stop: _t, ...capture }: Shot): Capture => ({ ...capture, spines: seen?.map((s) => outline(s, capture)) });
+const shown = ({ photo: _p, aside: _s, exact: _e, seen, stop: _t, ...capture }: Shot): Capture => ({ ...capture, spines: seen?.map((s) => outline(s, capture)) });
 
 /** Where something is in the photo, for the screen that shows what was read. */
 function outline({ box, lean, book, object, confidence, text }: Seen, { width, height }: { width: number; height: number }): Outline {
@@ -56,12 +66,22 @@ function outline({ box, lean, book, object, confidence, text }: Seen, { width, h
   const quad = [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)];
   return { quad, title: book?.title ?? object ?? text?.slice(0, 60), state: object ? 'object' : !book ? 'unread' : confidence >= 0.8 ? 'sure' : 'unsure' };
 }
-const card = ({ shots, change, entries: _e, ...scan }: Session): Scan => ({ ...scan, photos: shots.length, undoable: scan.status === 'done' ? Boolean(change) : undefined });
+const card = ({ shots, undo, entries: _e, ...scan }: Session): Scan => ({ ...scan, photos: shots.length, undoable: scan.status === 'done' ? Boolean(undo) : undefined });
+const told = ({ undo: _, ...scan }: PastScan): Scan => scan;
 /** An unread photo takes a hundred times the room of what is read from it, so it isn't kept for longer than a day. */
 const forLater = ({ id, status, started, overview, error, shots }: Session): OpenScan => ({
   id, status, started, overview, error,
-  shots: shots.map((s) => ({ ...shown(s), spines: undefined, exact: s.exact, seen: s.seen, photo: Date.now() - Date.parse(started) < DAY ? s.small : undefined })),
+  shots: shots.map((s) => ({ ...shown(s), spines: undefined, exact: s.exact, seen: s.seen, aside: (s.aside && Date.now() - Date.parse(started) < DAY) || undefined })),
 });
+
+/** Other pages with the same scans: another phone, or another tab. */
+export interface Others {
+  /** May this page finish this scan? Afterwards it knows what the others did. */
+  turn: (scan: Id) => Promise<boolean>;
+  /** What a scan changed, wherever that was set aside. */
+  undoing: (scan: Id) => Promise<string | undefined>;
+}
+const ALONE: Others = { turn: async () => true, undoing: async (scan) => find(undoOf(scan), async () => undefined) };
 
 export class Scans {
   /** The scans of this visit, and the unfinished ones from before. */
@@ -72,11 +92,12 @@ export class Scans {
     private readonly instructions: string,
     private readonly save: SavePicture,
     /** Scans from before: made at home, or earlier in this preview. */
-    private past: Scan[],
-    private readonly kept: (past: Scan[], open: OpenScan[]) => void,
+    private past: PastScan[],
+    private readonly kept: (past: PastScan[], open: OpenScan[]) => void,
+    private readonly others: Others = ALONE,
   ) {}
 
-  list = (): Scan[] => [...[...this.mine.values()].filter((s) => s.shots.length).map(card), ...this.past.filter((s) => !this.mine.has(s.id))].sort(newestFirst);
+  list = (): Scan[] => [...[...this.mine.values()].filter((s) => s.shots.length).map(card), ...this.past.filter((s) => !this.mine.has(s.id)).map(told)].sort(newestFirst);
 
   get(id: Id): Scan {
     const session = this.mine.get(id);
@@ -84,7 +105,7 @@ export class Scans {
     const past = this.past.find((s) => s.id === id);
     if (!past) throw new Refusal("That scan doesn't exist");
     // Of a scan from an earlier visit the photos may not be here any more.
-    return { ...past, captures: past.captures?.filter((c) => pictureData(c.image)), undoable: false };
+    return { ...told(past), captures: past.captures?.filter((c) => pictureData(c.image)), undoable: past.status === 'done' && Boolean(past.undo) };
   }
 
   has = (id: Id) => this.mine.has(id) || this.past.some((s) => s.id === id);
@@ -110,13 +131,22 @@ export class Scans {
   /** What is kept for the next visit. */
   private keep() {
     const mine = [...this.mine.values()].sort(newestFirst);
-    const past = [...mine.filter((s) => !isUnfinished(s)).map((s) => this.get(s.id)), ...this.past.filter((s) => !this.mine.has(s.id))];
+    const late = [...mine, ...this.past].filter((s) => s.undo).sort(newestFirst).slice(UNDO);
+    for (const session of mine) if (late.includes(session)) session.undo = undefined;
+    this.past = this.past.map((s) => (late.includes(s) ? { ...s, undo: undefined } : s));
+    const past = [...mine.filter((s) => !isUnfinished(s)).map((s): PastScan => ({ ...this.get(s.id), undo: s.undo })), ...this.past.filter((s) => !this.mine.has(s.id))];
     this.kept(past.sort(newestFirst).slice(0, 20), mine.filter((s) => isUnfinished(s) && s.shots.length).slice(0, 5).map(forLater));
   }
 
   /** Takes over what was kept earlier, or arrives late from the account. What is going on here goes on. */
-  recall(past: Scan[], open: OpenScan[]) {
+  recall(past: PastScan[], open: OpenScan[]) {
     this.past = past;
+    for (const { id, status } of past) {
+      const mine = this.mine.get(id);
+      if (!mine || mine.status === status) continue;
+      for (const shot of mine.shots) shot.stop?.abort(); // it was finished on another phone, or undone there
+      this.mine.delete(id);
+    }
     for (const scan of open) {
       if (this.mine.get(scan.id)?.shots.length || past.some((s) => s.id === scan.id)) continue;
       const session: Session = { ...scan, counts: {}, shelves: [], lost: 0, shots: scan.shots.map((shot) => this.revive(shot)) };
@@ -126,11 +156,14 @@ export class Scans {
     this.next();
   }
 
-  private revive({ photo: small, ...shot }: OpenScan['shots'][number]): Shot {
+  private revive({ photo: old, aside: _a, ...shot }: OpenScan['shots'][number]): Shot {
+    const small = old ?? peek(photoOf(shot.id));
+    if (old) setAside(photoOf(shot.id), old);
+    const aside = Boolean(small);
     const photo = small ? fromText(small) : undefined;
     const image = photo && !pictureData(shot.image) ? this.save(photo) : shot.image;
-    if (shot.seen || shot.status === 'failed') return { ...shot, image, photo, small };
-    return { ...shot, image, photo, small, ...(photo ? { status: 'queued' } : { status: 'failed', error: LOST }) };
+    if (shot.seen || shot.status === 'failed') return { ...shot, image, photo, aside };
+    return { ...shot, image, photo, aside, ...(photo ? { status: 'queued' } : { status: 'failed', error: LOST }) };
   }
 
   // ------------------------------------------------------------------------------- photos
@@ -153,11 +186,13 @@ export class Scans {
     const shot: Shot = {
       id: crypto.randomUUID(), status: 'queued', width, height, placed: false, exact, photo,
       image: this.save(await cut(image, whole, 1400)),
-      small: await asText(await cut(image, whole, 1280, 0.5)),
+      aside: true,
       quality: Math.min(width, height) < 700 ? { verdict: 'warn', reasons: ['This photo is small, so some titles may be hard to read'] } : undefined,
     };
+    const small = await asText(await cut(image, whole, 1280, 0.5));
     image.close();
     if (shelf) this.put(shot, shelf);
+    setAside(photoOf(shot.id), small);
     session.shots.push(shot);
     this.next();
     this.keep();
@@ -202,7 +237,7 @@ export class Scans {
     try {
       const seen = await readPhoto(shot.photo!, this.instructions, this.save, shot.stop);
       if (!shot.shelf) await this.recognise(shot, seen);
-      Object.assign(shot, { status: 'done', seen, found: seen.filter((s) => !s.object).length, photo: undefined, small: undefined });
+      Object.assign(shot, { status: 'done', seen, found: seen.filter((s) => !s.object).length, photo: undefined, aside: undefined });
     } catch (error) {
       Object.assign(shot, { status: 'failed', error: said(error) });
     }
@@ -251,9 +286,15 @@ export class Scans {
         if (read.length && read.every((s) => !s.found)) throw new Refusal(read.length > 1 ? 'I see no books in these photos' : 'I see no books in this photo');
         throw new Refusal(read.length ? 'I can’t tell which shelf this is' : (session.shots.find((s) => s.error)?.error ?? 'The photos couldn’t be read'));
       }
+      // Another phone may have it open as well. Then one of them puts the books in their place.
+      while (this.mine.get(session.id) === session && !(await this.others.turn(session.id))) await new Promise((next) => setTimeout(next, 3000));
+      if (this.mine.get(session.id) !== session) return;
       const { before, after, report } = await this.compare(views, session.overview);
+      if (this.mine.get(session.id) !== session) return;
+      const change = touched(before, after);
+      setAside(undoOf(session.id), JSON.stringify(change));
+      Object.assign(session, report, { status: 'done', finished: new Date().toISOString(), undo: namesIn(change) });
       this.shelf.set(after);
-      Object.assign(session, report, { status: 'done', finished: new Date().toISOString(), change: [before, this.shelf.data] });
     } catch (error) {
       Object.assign(session, { status: 'failed', error: error instanceof Refusal ? error.message : 'Something went wrong while comparing' });
     }
@@ -276,13 +317,18 @@ export class Scans {
   /** Has this shelf been photographed from close by? */
   private scannedBefore = (shelf: Id) => this.list().some((s) => s.status === 'done' && !s.overview && s.shelves.includes(shelf));
 
-  undo(id: Id) {
-    const session = this.mine.get(id);
-    if (!session?.change) throw new Refusal('This scan can’t be undone any more');
-    const newer = this.list().some((s) => s.id !== id && s.status === 'done' && s.finished! > session.finished! && s.shelves.some((x) => session.shelves.includes(x)));
+  async undo(id: Id) {
+    const change = await this.others.undoing(id).catch(() => {
+      throw new Refusal('I can’t reach what this scan changed right now. Try again in a moment.');
+    });
+    const scan = this.mine.get(id) ?? this.past.find((s) => s.id === id);
+    if (scan?.status !== 'done' || !scan.undo || !change) throw new Refusal('This scan can’t be undone any more');
+    const newer = this.list().some((s) => s.id !== id && s.status === 'done' && s.finished! > scan.finished! && s.shelves.some((x) => scan.shelves.includes(x)));
     if (newer) throw new Refusal('A newer scan covers the same shelves. Undo that one first.');
-    takeBack(this.shelf, ...session.change);
-    Object.assign(session, { status: 'undone', change: undefined });
+    const undone = { status: 'undone', undo: undefined } as const;
+    if (this.mine.has(id)) Object.assign(scan, undone);
+    else this.past = this.past.map((s) => (s === scan ? { ...s, ...undone } : s));
+    takeBack(this.shelf, ...(JSON.parse(change) as ReturnType<typeof touched>));
     this.keep();
   }
 

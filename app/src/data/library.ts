@@ -90,7 +90,11 @@ export class Library {
     this.works = byId(data.works);
     this.authors = byId(data.authors);
     this.copies = byId(data.copies);
-    this.items = byId(data.items);
+    const items = data.items.map((i) => {
+      const art = i.copy && this.copies.get(i.copy)?.art;
+      return art ? { ...i, art } : i;
+    });
+    this.items = byId(items);
     this.series = byId(data.series);
     for (const unit of data.units) {
       for (const shelf of unit.compartments) {
@@ -100,7 +104,7 @@ export class Library {
     for (const copy of data.copies) {
       for (const work of new Set([copy.work, ...(copy.contents ?? [])])) push(this.copiesOf, work, copy);
     }
-    for (const item of data.items) {
+    for (const item of items) {
       if (item.copy) this.itemOf.set(item.copy, item);
       push(this.onShelf, item.shelf, item);
     }

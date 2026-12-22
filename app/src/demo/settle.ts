@@ -5,13 +5,13 @@
  */
 import type { EntryType, Scan, ScanEntry } from '../api';
 import type { Library } from '../data/library';
-import type { Box, Copy, Id, Item, Snapshot } from '../data/types';
+import type { Box, Id, Item, Snapshot } from '../data/types';
 import { ordinal } from '../lib/text';
 import { breather } from './image';
 import { around, lay, match, median, middle, onto, reach, share, type Lie } from './lay';
 import { sameBook, sameSpine, sameTitle } from './match';
 import type { Seen } from './reading';
-import { candidate, inOrder, worded, type Found, type Shelf } from './shelf';
+import { candidate, inOrder, missed, textOf, worded, type Copy, type Found, type Shelf } from './shelf';
 
 /** A photo that was read, and the shelf it shows. */
 export interface View {
@@ -332,7 +332,7 @@ class Settlement {
       const misread = item.far && copy.sure !== undefined && copy.sure < 1;
       if (misread && this.overview) return true; // two wide photos may well disagree
       if (misread) this.misread.push(copy.id);
-      else this.changed.set(copy.id, { ...copy, status: 'missing' });
+      else this.changed.set(copy.id, missed(copy, item));
       this.entries.push({ type: misread ? 'corrected' : 'not_seen', compartment: shelf, copy: misread ? undefined : copy.id, title: this.titleOf(copy) });
       return false;
     });
@@ -459,7 +459,7 @@ function spotsIn(group: Item[], groups: Item[][]): [Id, string][] {
 // ------------------------------------------------------------------------------ taking it back
 
 type Named = { id: Id };
-const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const same = (a: unknown, b: unknown) => a === b || textOf(a) === textOf(b);
 
 /** What a scan did to a list: how each thing was, and what became of it. */
 function changes<T extends Named>(before: T[], after: T[]): Map<Id, { was?: T; became?: T }> {
@@ -472,11 +472,21 @@ function changes<T extends Named>(before: T[], after: T[]): Map<Id, { was?: T; b
   return out;
 }
 
+const TOUCHED = ['authors', 'works', 'series', 'copies', 'items', 'wishlist'] as const;
+type Part = Pick<Snapshot, (typeof TOUCHED)[number]>;
+
+/** The library before and after a scan, as far as they differ. */
+export function touched(before: Snapshot, after: Snapshot): [before: Part, after: Part] {
+  const all = TOUCHED.map((list) => [list, [...changes<Named>(before[list], after[list]).values()]] as const);
+  const part = (which: 'was' | 'became') => Object.fromEntries(all.map(([list, both]) => [list, both.flatMap((e) => e[which] ?? [])])) as unknown as Part;
+  return [part('was'), part('became')];
+}
+
 /**
  * Takes back what a scan did (the library `before` and `after` it), and nothing else: what was lent,
  * corrected, starred, wished for or moved since then stays as it is.
  */
-export function takeBack(shelf: Shelf, before: Snapshot, after: Snapshot) {
+export function takeBack(shelf: Shelf, before: Part, after: Part) {
   const now = shelf.data;
   const has = <T extends Named>(list: T[]) => { const ids = new Set(list.map((e) => e.id)); return (id?: Id) => ids.has(id!); };
 
@@ -490,7 +500,7 @@ export function takeBack(shelf: Shelf, before: Snapshot, after: Snapshot) {
     const { was, became } = copies.get(copy.id) ?? {};
     if (!became) return [copy];
     if (!was) return standing.has(copy.id) || !same(copy, became) ? [copy] : []; // a new book, unless something was done with it
-    const lent = copy.status === became.status && same(copy.loan, became.loan) ? { status: was.status, loan: was.loan } : {};
+    const lent = copy.status === became.status && same(copy.loan, became.loan) ? { status: was.status, loan: was.loan, stood: (was as Copy).stood } : {};
     return [{ ...copy, ...lent, spine: copy.spine === became.spine ? was.spine : copy.spine }];
   });
   const all = [...kept, ...[...copies.values()].flatMap(({ was, became }) => (was && !became && !has(now.copies)(was.id) ? [was] : []))];

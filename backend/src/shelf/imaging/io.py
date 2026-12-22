@@ -12,7 +12,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import ExifTags, Image, ImageOps
+from PIL import Image, ImageOps
 
 ImageSource = str | Path | bytes | bytearray | memoryview
 
@@ -115,17 +115,6 @@ def _open(source: ImageSource) -> Image.Image:
         return Image.open(fp, formats=FORMATS)
     except Image.DecompressionBombError as exc:
         raise ValueError(str(exc)) from exc
-
-
-def photo_size(data: bytes) -> tuple[int, int]:
-    """Width and height of a photo as people see it, from its first bytes only."""
-    try:
-        with _open(data) as im:
-            _check_size(im)
-            turned = im.getexif().get(ExifTags.Base.Orientation, 1) >= 5
-            return im.size[::-1] if turned else im.size
-    except (OSError, SyntaxError) as exc:
-        raise ValueError("This picture can't be opened") from exc
 
 
 def _check_size(im: Image.Image) -> None:

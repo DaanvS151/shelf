@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import numpy as np
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -35,12 +35,14 @@ from shelf.services.scans import ScanError, ScanService
 
 DEFAULT_DEPTH_MM = 280.0
 
+type Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
 
 class NewUnit(BaseModel):
     """A place for books, as described in the app."""
 
-    name: str = Field(min_length=1, max_length=200)
-    room: str = Field(min_length=1, max_length=200)
+    name: Name
+    room: Name
     # Shelves from top to bottom, each with its number of sections side by side.
     rows: list[Annotated[int, Field(ge=1, le=12)]] = Field(min_length=1, max_length=20)
     # Where the boards between the shelves are, as shares of the height from the top. Without

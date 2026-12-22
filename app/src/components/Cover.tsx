@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { picture } from '../api';
 import type { Book } from '../data/library';
+import type { Id } from '../data/types';
 
 /** Black or white text, whichever reads better on this colour. */
 export function inkOn(hex: string): string {
@@ -67,13 +68,14 @@ export function Cover({
   );
 }
 
-export function BookCover({ book, width }: { book: Book; width: number }) {
+/** The cover of a book, or of one copy of it: two printings can look quite different. */
+export function BookCover({ book, width, copy }: { book: Book; width: number; copy?: Id }) {
   const place = book.places.find(Boolean);
   return (
     <Cover
       title={book.work.title}
       author={book.byline}
-      image={book.work.cover}
+      image={book.copies.find((c) => c.id === copy)?.front ?? book.work.cover}
       colour={place?.colour}
       width={width}
       held={`cover-${book.work.id}`}

@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { api, HttpError, Offline } from '../api';
-import { apply } from './changes';
+import { apply, now } from './changes';
 import { Library } from './library';
 import { local } from './local';
 import type { Change, Op, Snapshot } from './types';
@@ -117,7 +117,7 @@ export async function change(what: Change): Promise<Record<string, unknown> | un
       return undefined;
     }
   }
-  const op = { ...what, id: crypto.randomUUID(), at: new Date().toISOString() } as Op;
+  const op = { ...what, id: crypto.randomUUID(), at: now() } as Op;
   outbox = [...outbox, op];
   show();
   void local.set('outbox', outbox);

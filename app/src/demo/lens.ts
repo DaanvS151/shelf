@@ -2,7 +2,7 @@
 import type { Verdict } from '../api';
 import { fold, type Library } from '../data/library';
 import { heldIn, type Id, type Series, type Volume, type Work } from '../data/types';
-import { claude, explain } from './claude';
+import { claude, explain, listed } from './claude';
 import { cut, load } from './image';
 import { sameAuthors, sameTitle, seriesKey } from './match';
 import { found, type Found, type Raw } from './shelf';
@@ -34,13 +34,13 @@ export async function look(photo: Blob, library: Library, instructions: string, 
   const small = await cut(image, [0, 0, image.width, image.height], 1500);
   image.close();
   const sample = await claude();
-  let read: { books?: Raw[] };
+  let read: unknown;
   try {
-    read = await sample.json<{ books?: Raw[] }>(`${instructions}\n${wanted ? lookingFor(wanted, library) : ''}${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
+    read = await sample.json(`${instructions}\n${wanted ? lookingFor(wanted, library) : ''}${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
   } catch (error) {
     throw explain(error);
   }
-  return (read.books ?? []).filter((b) => typeof b.title === 'string' && b.title).map((raw) => check(found(raw), library, raw));
+  return listed(read, 'books').filter((b) => typeof b.title === 'string' && b.title).map((raw) => check(found(raw), library, raw, wanted));
 }
 
 const SAME_BOOK = 0.86;
@@ -60,9 +60,10 @@ const parts = (title: string) => {
 /**
  * Do we have it? The title is compared with every book we have, and with every volume we lack of
  * the series we collect. Whatever fits best is what it is: "The Black Company: Shadows Linger" is
- * the gap, not the first volume that is called The Black Company.
+ * the gap, not the first volume that is called The Black Company. Of two books with the same
+ * title it is the one that is `wanted`, if that is one of them.
  */
-export function check(book: Found, library: Library, raw: Raw = {}): Verdict {
+export function check(book: Found, library: Library, raw: Raw = {}, wanted?: Id): Verdict {
   const { data } = library;
   const answer: Verdict = { title: book.title, authors: book.authors, confidence: Number(raw.confidence ?? 1), verdict: 'new', year: book.year, book: { ...book } };
   const box = raw.box as { x0: number; y0: number; x1: number; y1: number } | undefined;
@@ -74,7 +75,7 @@ export function check(book: Found, library: Library, raw: Raw = {}): Verdict {
   let gap: [Series, Volume] | undefined;
   for (const ours of data.works) {
     const s = likeness(book, names, ours.title, namesOf(ours.id, library), ours.subtitle);
-    if (s > score) [score, work] = [s, ours];
+    if (s > score || (ours.id === wanted && s === score)) [score, work] = [s, ours];
   }
   for (const series of data.series) {
     const writers = writersOf(series, library);

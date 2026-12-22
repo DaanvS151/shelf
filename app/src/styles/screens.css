@@ -856,7 +856,7 @@
   display: grid;
   gap: 8px;
 }
-.copies a {
+.copies :is(a, button) {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -864,11 +864,12 @@
   border-radius: var(--round);
   background: var(--card);
   border: 1.5px solid transparent;
+  text-align: left;
 }
 .copies a.is-here {
   border-color: var(--action);
 }
-.copies a > span:last-child {
+.copies :is(a, button) > span:last-child {
   display: grid;
   font-weight: 600;
   line-height: 1.35;

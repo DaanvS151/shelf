@@ -32,6 +32,8 @@ const extra = { prompts: { personas: {}, lens: '', reader: '', colours: {} }, hi
 type Kept = Map<string, Record<string, unknown>>;
 let kept: Kept;
 let line: (what: 'get' | 'set', path: string) => Promise<void> | void;
+/** For these the first answer comes from the cache: there would be nothing. */
+let cached: (path: string) => boolean;
 let library: Snapshot;
 let fetched: string[];
 let broken: (path: string) => boolean;
@@ -64,18 +66,32 @@ beforeEach(() => {
   anotherPhone();
   kept = new Map();
   line = () => {};
+  cached = () => false;
   library = published();
   fetched = [];
   broken = () => false;
+  const held = new Map<string, string>();
   const doc = (path: string) => ({
+    acquire: async ({ holder, ttlMs }: { holder: string; ttlMs: number }) => {
+      const before = held.get(path);
+      if (before && before !== holder) return { acquired: false };
+      held.set(path, holder);
+      setTimeout(() => held.delete(path), ttlMs);
+      return { acquired: true };
+    },
     get: async () => {
       await line('get', path);
-      return { exists: kept.has(path), data: () => structuredClone(kept.get(path)) };
+      if (cached(path)) return { exists: false, data: () => undefined, metadata: { fromCache: true } };
+      return { exists: kept.has(path), data: () => structuredClone(kept.get(path)), metadata: { fromCache: false } };
     },
     set: async (data: Record<string, unknown>) => {
       await line('set', path);
       expect(JSON.stringify(data).length).toBeLessThan(260_000);
       kept.set(path, structuredClone(data));
+    },
+    delete: async () => {
+      await line('set', path);
+      kept.delete(path);
     },
   });
   vi.stubGlobal('window', Object.assign(new EventTarget(), { claude: { use: async (what: string) => ({ db: { doc }, user: { id: async () => 'somebody' } })[what] ?? null } }));
@@ -103,6 +119,34 @@ async function open() {
   const snapshot = () => get<Snapshot>('/api/snapshot');
   return { handle, get, change, snapshot, save, packs, said, wishes: async () => (await snapshot()).wishlist.map((w) => w.title).sort() };
 }
+/** Claude reads photos here. `answer` is what it says, `size` how large a picture on a canvas becomes. */
+function reads(answer: () => Promise<unknown>, size = 100) {
+  const around = (window as unknown as { claude: { use: (what: string) => Promise<unknown> } }).claude;
+  const { use } = around;
+  around.use = async (what) => (what === 'sample' ? { limits: async () => ({ images: { maxCount: 1 } }), json: answer } : use(what));
+  const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
+  const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob([new Uint8Array(size)])) }) });
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 1600, height: 600, close: () => {} }));
+  vi.stubGlobal('OffscreenCanvas', class {
+    getContext = () => ({ drawImage: () => {} });
+    convertToBlob = async () => new Blob([new Uint8Array(100)], { type: 'image/webp' });
+  });
+}
+const spine = (title: string, n: number) => ({ kind: 'book', title, text: title, authors: [`Writer of ${title}`], confidence: 0.95, box: [20 + n * 40, 120, 55 + n * 40, 987] });
+type Page = Awaited<ReturnType<typeof open>>;
+const post = async (page: Page, path: string, body: BodyInit = '{}') => (await page.handle(path, { method: 'POST', body })).json() as Promise<{ id: string }>;
+async function photograph(page: Page, scan: string) {
+  const form = new FormData();
+  form.append('photo', new Blob(['photo']));
+  form.append('shelf', 'low');
+  await post(page, `/api/scans/${scan}/photos`, form);
+}
+async function standing(page: Page, shelf: string) {
+  const { items, copies, works } = await page.snapshot();
+  return items.filter((i) => i.shelf === shelf).map((i) => works.find((w) => w.id === copies.find((c) => c.id === i.copy)?.work)?.title);
+}
+
 const wish = (title: string): Change => ({ kind: 'wish', title });
 const old = (changes: Partial<Changes>, saved = '2026-12-21T10:00:00.000Z') => JSON.stringify({ saved, lists: {}, scans: [], log: [], ...changes });
 
@@ -125,6 +169,24 @@ describe('a line that fails', () => {
     const later = await open();
     await pass(2);
     expect(await later.wishes()).toEqual(['Mort', 'Persuasion']);
+  });
+
+  it('nor is an old answer, that says there is nothing', async () => {
+    const before = await open();
+    await before.change(wish('Persuasion'), { kind: 'lend', copy: 'c-emma', to: 'a friend' });
+    await pass(40); // so long that the first phone doesn't look any more
+    anotherPhone();
+    let old = 5;
+    cached = () => old-- > 0;
+    const page = await open();
+    await page.change(wish('Mort'));
+    await pass(30);
+    anotherPhone();
+    const later = await open();
+    await later.snapshot();
+    await pass(2);
+    expect(await later.wishes()).toEqual(['Mort', 'Persuasion']);
+    expect((await later.snapshot()).copies.find((c) => c.id === 'c-emma')!.status).toBe('lent');
   });
 
   it('is tried again after 2, 5, 15 and 30 seconds, and as soon as the phone is back online', async () => {
@@ -219,6 +281,45 @@ describe('more than one at a time', () => {
     await again.snapshot();
     await pass(2);
     expect(await again.wishes()).toEqual(['Persuasion']);
+  });
+
+  it('two tabs that send the same change do it once', async () => {
+    const [one, two] = [await open(), await open()];
+    await Promise.all([one.snapshot(), two.snapshot()]);
+    await pass(2);
+    const body = JSON.stringify({ ops: [{ kind: 'add_book', book: { title: 'Mort', authors: ['Terry Pratchett'], series: 'Discworld', volume: 4 }, shelf: 'low', id: crypto.randomUUID(), at: '2026-12-22T10:00:00Z' }] });
+    for (const page of [one, one, two]) expect(await post(page, '/api/ops', body)).toMatchObject({ results: [{ ok: true }] });
+    await pass(12);
+    for (const page of [one, two]) (page.save(), await pass(1));
+    for (const page of [one, two, await open()]) {
+      const { copies, works, authors, series } = await page.snapshot();
+      expect([copies, works, authors, series].map((list) => list.length)).toEqual([4, 4, 1, 2]);
+      expect(await standing(page, 'low')).toEqual(['Mort']);
+    }
+  });
+
+  it('a scan that is open on both is finished once', async () => {
+    reads(async () => (await new Promise((done) => setTimeout(done, 40_000)), { items: ['Mort', 'Piranesi', 'Solaris'].map(spine) }));
+    const phone = await open();
+    await phone.snapshot();
+    await pass(2);
+    const { id } = await post(phone, '/api/scans');
+    await photograph(phone, id);
+    await post(phone, `/api/scans/${id}/finish`);
+    await pass(3);
+    anotherPhone();
+    const laptop = await open();
+    await laptop.snapshot();
+    await pass(120);
+    for (const page of [phone, laptop]) (page.save(), await pass(2));
+    anotherPhone();
+    const later = await open();
+    await later.snapshot();
+    await pass(3);
+    for (const page of [phone, laptop, later]) {
+      expect(await standing(page, 'low')).toEqual(['Mort', 'Piranesi', 'Solaris']);
+      expect(await page.get('/api/scans')).toMatchObject([{ id, status: 'done' }]);
+    }
   });
 
   it('a tab that closes too early takes nothing of the other with it', async () => {
@@ -334,6 +435,130 @@ describe('a save that breaks off', () => {
   });
 });
 
+describe('a scan', () => {
+  it('can be undone after a reload, and on another phone', async () => {
+    reads(async () => ({ items: ['Mort', 'Piranesi'].map(spine) }));
+    for (const other of [false, true]) {
+      kept.clear();
+      anotherPhone();
+      const page = await open();
+      const { id } = await post(page, '/api/scans');
+      await photograph(page, id);
+      await post(page, `/api/scans/${id}/finish`);
+      await pass(6);
+      expect(await standing(page, 'low')).toEqual(['Mort', 'Piranesi']);
+      await page.change({ kind: 'lend', copy: 'c-emma', to: 'a friend' });
+      await pass(6);
+      if (other) anotherPhone();
+      const later = await open();
+      await later.snapshot();
+      await pass(3);
+      expect(await later.get(`/api/scans/${id}`)).toMatchObject({ undoable: true });
+      expect((await later.handle(`/api/scans/${id}/undo`, { method: 'POST' })).status).toBe(200);
+      expect(await standing(later, 'low')).toEqual([]);
+      expect((await later.snapshot()).copies.map((c) => c.status)).toEqual(['on_shelf', 'lent', 'on_shelf']);
+      await pass(6);
+      expect([...kept.keys()].filter((path) => path.includes('undo-'))).toEqual([]);
+    }
+  });
+
+  it('with many photos waiting doesn’t send them again and again', async () => {
+    const PHOTO = 95_000;
+    reads(() => new Promise(() => {}), PHOTO);
+    const page = await open();
+    const { id } = await post(page, '/api/scans');
+    for (let n = 0; n < 10; n++) (await photograph(page, id), await pass(3));
+    await pass(40);
+    let [up, down] = [0, 0];
+    line = (what, path) => void (what === 'get' ? (down += JSON.stringify(kept.get(path) ?? '').length) : up++);
+    await page.change(wish('Mort'));
+    await pass(40);
+    expect(up).toBeLessThan(4);
+    expect(down).toBeLessThan(PHOTO);
+    expect([...kept.keys()].filter((path) => path.includes('photo-'))).toHaveLength(10);
+    // They are still there on another phone, and go when the scan needs them no more.
+    anotherPhone();
+    const other = await open();
+    await other.snapshot();
+    await pass(3);
+    const { captures } = await other.get<{ captures: { id: string; status: string }[] }>(`/api/scans/${id}`);
+    expect(captures.map((c) => c.status).sort()).toEqual([...Array<string>(8).fill('queued'), 'reading', 'reading']);
+    await page.handle(`/api/scans/${id}/photos/${captures[0].id}`, { method: 'DELETE' });
+    await pass(5);
+    expect([...kept.keys()].filter((path) => path.includes('photo-'))).toHaveLength(9);
+  });
+
+  it('that an earlier version kept goes on, with its photos', async () => {
+    reads(async () => ({ items: [spine('Mort', 0)] }));
+    const shot = { id: 'shot', status: 'queued', width: 1600, height: 600, image: 'preview/lost', placed: true, shelf: 'low', unit: 'u', photo: btoa('photo') };
+    const open_ = [{ id: 'scan', status: 'processing', started: new Date().toISOString(), overview: false, shots: [shot] }];
+    kept.set(`${HOME}/kept`, { id: 'x', saved: '1', past: [], text: old({ open: open_ as unknown as Changes['open'] }) });
+    const page = await open();
+    await page.snapshot();
+    await pass(12);
+    expect(await standing(page, 'low')).toEqual(['Mort']);
+  });
+});
+
+describe('a newer library', () => {
+  const mort = (): Change => ({ kind: 'add_book', book: { title: 'Mort', authors: ['Terry Pratchett'], series: 'Discworld', volume: 4 }, shelf: 'low' });
+  /** Published again, after Mort was scanned at home as well. */
+  function published2() {
+    library = { ...published(), generated: '2026-12-24T10:00:00Z' };
+    library.authors.push({ id: 'tp', name: 'Terry Pratchett' });
+    library.works.push({ id: 'mort', title: 'Mort', authors: ['tp'] });
+    library.series.push({ id: 'dw', name: 'Discworld', volumes: [{ number: 3, title: 'Equal Rites' }, { number: 4, title: 'Mort', work: 'mort' }] });
+    library.copies.push({ id: 'c-mort', work: 'mort', status: 'on_shelf', added: '2026-12-23' });
+    library.items.push({ ...library.items[0], id: 'i-mort', copy: 'c-mort', shelf: 'low', order: 0 });
+  }
+
+  it('has a book once that was added in both, with what was done to it since', async () => {
+    const page = await open();
+    await page.change(mort());
+    const [copy] = (await page.snapshot()).copies.slice(-1);
+    await page.change({ kind: 'lend', copy: copy.id, to: 'a friend' }, { kind: 'copy_notes', copy: copy.id, notes: 'From the market' }, { kind: 'reading', work: copy.work, rating: 5 });
+    await pass(5);
+    published2();
+    for (const again of [false, true]) {
+      if (again) anotherPhone();
+      const later = await open();
+      await later.snapshot();
+      await pass(5);
+      const { copies, works, authors, series, states } = await later.snapshot();
+      expect([copies, works, authors, series].map((list) => list.length)).toEqual([4, 4, 1, 2]);
+      expect(await standing(later, 'low')).toEqual(['Mort']);
+      expect(copies.at(-1)).toMatchObject({ id: 'c-mort', status: 'lent', loan: { to: 'a friend' }, notes: 'From the market' });
+      expect(states).toMatchObject([{ work: 'mort', rating: 5 }]);
+      expect(series[1].volumes.map((v) => v.work)).toEqual([undefined, 'mort']);
+      expect(await later.get('/api/history/c-mort')).toHaveLength(2);
+    }
+  });
+
+  it('keeps a second copy that was really added here', async () => {
+    published2();
+    library.generated = '2026-12-01T10:00:00Z';
+    library.copies.at(-1)!.added = '2026-11-01';
+    const page = await open();
+    await page.change(mort());
+    await pass(5);
+    library.generated = '2026-12-24T10:00:00Z';
+    expect(await standing(await open(), 'low')).toEqual(['Mort', 'Mort']);
+  });
+
+  it('knows more volumes of a series than there were when one was added here', async () => {
+    const page = await open();
+    await page.change({ kind: 'add_book', book: { title: 'Children of Dune', authors: [], series: 'Dune', volume: 3 }, shelf: 'low' });
+    await pass(5);
+    library = { ...published(), generated: '2026-12-24T10:00:00Z' };
+    library.works.push({ id: 'messiah', title: 'Dune Messiah' });
+    library.copies.push({ id: 'c-messiah', work: 'messiah', status: 'on_shelf' });
+    library.series[0].volumes = [{ number: 1, title: 'dune', work: 'dune' }, { number: 2, title: 'Dune Messiah', work: 'messiah' }, { number: 4, title: 'God Emperor of Dune' }];
+    const later = await open();
+    const [{ volumes }] = (await later.snapshot()).series;
+    expect(volumes.map((v) => [v.number, Boolean(v.work)])).toEqual([[1, true], [2, true], [3, true], [4, false]]);
+  });
+});
+
 describe('what the first preview kept', () => {
   const many = Object.fromEntries(Array.from({ length: 3000 }, (_, n) => [`0a1b2c3d-0000-4000-8000-${String(n).padStart(12, '0')}`, n]));
   const lists = (word: string): Changes['lists'] => ({ wishlist: Object.fromEntries(Object.entries(many).map(([id, n]) => [id, { id, title: `${word} "${n}" {`, authors: ['Somebody'], by: 'me', added: '2026-12-20' }])) });
@@ -398,6 +623,30 @@ describe('what the first preview kept', () => {
 });
 
 describe('starting again', () => {
+  it('leaves nothing, also not when another phone still knew it', async () => {
+    vi.stubGlobal('location', { reload: () => {} });
+    const one = await open();
+    await one.change({ kind: 'lend', copy: 'c-emma', to: 'Secret friend' });
+    await pass(5);
+    const first = indexedDB;
+    anotherPhone();
+    const two = await open();
+    await two.snapshot();
+    await pass(3);
+    const [{ pictures }, { local }] = await Promise.all([import('./changes'), import('../data/local')]);
+    pictures.add('preview/a', new Blob(['a spine']));
+    await pass(1);
+    void two.handle('/api/leave', { method: 'POST' });
+    await pass(8);
+    expect([await local.get('pictures'), await local.get('picture:preview/a')]).toEqual([[], undefined]);
+    vi.stubGlobal('indexedDB', first);
+    const again = await open();
+    await again.snapshot();
+    await pass(5);
+    expect(JSON.stringify([...kept.values()])).not.toContain('Secret friend');
+    expect(await again.get('/api/history/c-emma')).toEqual([]);
+  });
+
   it('says so when the account can’t be reached, and keeps everything', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { reload });
@@ -454,6 +703,46 @@ describe('pictures', () => {
     await later.snapshot();
     await pass(5);
     expect((await later.snapshot()).copies.filter((c) => c.spine?.startsWith('preview/'))).toHaveLength(60);
+  });
+});
+
+describe('a great many pictures', () => {
+  /** Copies with these pictures for their spines. */
+  const spines = (names: string[]): Changes['lists'] => ({ copies: Object.fromEntries(names.map((spine, n) => [`c${n}`, { id: `c${n}`, work: 'emma', status: 'on_shelf', spine }])) });
+  beforeEach(() => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 300, height: 3000, close: () => {} }));
+    vi.stubGlobal('OffscreenCanvas', class {
+      getContext = () => ({ drawImage: () => {} });
+      convertToBlob = async () => new Blob([new Uint8Array(4500)], { type: 'image/webp' });
+    });
+  });
+
+  it('all go with the account, for the whole library', async () => {
+    const names = Array.from({ length: 860 }, (_, n) => `preview/${n}`);
+    kept.set(`${HOME}/changes`, { text: old({ lists: spines(names) }), parts: 1, saved: '1' });
+    const page = await open();
+    for (const name of names) page.packs.keepPicture(name, new Blob(['large']));
+    await page.snapshot();
+    await pass(60);
+    anotherPhone();
+    const later = await open();
+    await later.snapshot();
+    await pass(5);
+    expect((await later.snapshot()).copies.filter((c) => c.spine?.startsWith('preview/'))).toHaveLength(860);
+  });
+
+  it('are swept from this phone when nothing shows them any more', async () => {
+    kept.set(`${HOME}/changes`, { text: old({ lists: spines(['preview/used']) }), parts: 1, saved: '1' });
+    vi.resetModules();
+    const { local } = await import('../data/local');
+    await local.set('pictures', ['preview/used', 'preview/old']);
+    for (const name of ['used', 'old']) await local.set(`picture:preview/${name}`, new Blob([name]));
+    await open().then((page) => page.snapshot());
+    await pass(10);
+    expect(await local.get('picture:preview/old')).toBeDefined();
+    await pass(300);
+    expect([await local.get('pictures'), await local.get('picture:preview/old')]).toEqual([['preview/used'], undefined]);
+    expect(await local.get('picture:preview/used')).toBeDefined();
   });
 });
 

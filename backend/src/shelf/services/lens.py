@@ -78,7 +78,7 @@ class LensService:
                 filter(None, [view.works[wanted]["title"], ", ".join(view.author_names(wanted))])
             )
             reading = await read_lens(encode_jpeg(image, 85), model, wanted=name)
-            return await asyncio.to_thread(lambda: [own(b, view) for b in reading.books])
+            return await asyncio.to_thread(lambda: [own(b, view, wanted) for b in reading.books])
         reading = await read_lens(encode_jpeg(image, 85), model)
         return await self.check(reading.books, view)
 
@@ -189,12 +189,13 @@ class LensService:
 # --------------------------------------------------------------- what the library says
 
 
-def own(book: LensBook, view: LibraryView) -> dict[str, Any]:
+def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[str, Any]:
     """Do we have it? Decided by our own library alone, so it is there at once.
 
     The title is compared with every book we have and also with every volume we *lack* of
     the series we collect. Whatever fits best is what it is: "The Black Company: Shadows
-    Linger" is the gap, not the first volume that is called The Black Company.
+    Linger" is the gap, not the first volume that is called The Black Company. Of two books
+    with the same title it is the one that is ``wanted``, if that is one of them.
     """
     answer: dict[str, Any] = {
         "title": book.title,
@@ -211,7 +212,7 @@ def own(book: LensBook, view: LibraryView) -> dict[str, Any]:
         score = _likeness(
             book, work["title"], work.get("subtitle"), view.author_names(work_id), names
         )
-        if score > best[0]:
+        if score > best[0] or (work_id == wanted and score == best[0]):
             best = (score, work_id, None, None)
     for series in view.snapshot["series"]:
         writers = _writers(series, view)

@@ -341,6 +341,7 @@ class Copy(Base):
     notes: Mapped[str | None] = mapped_column(Text)
     spine_image: Mapped[str | None] = mapped_column(String(200))  # best cut-out so far
     spine_text: Mapped[str | None] = mapped_column(Text)  # as read; makes rescans match fast
+    art: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # see services/artwork.py
     confidence: Mapped[float] = mapped_column(Float, default=1.0)  # of the identification
     confirmed: Mapped[bool] = mapped_column(Boolean, default=False)  # a person said yes
     created_at: Mapped[datetime] = _created()
@@ -455,7 +456,10 @@ class LocationEvent(Base):
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("app_user.id"))
     note: Mapped[str | None] = mapped_column(Text)
     before: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # status + placement, for undo
-    created_at: Mapped[datetime] = _created()
+    # The moment itself. now() is when the transaction began, and it may have waited for a scan.
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=func.clock_timestamp(), server_default=func.now()
+    )
 
 
 # ------------------------------------------------------------------------ scanning

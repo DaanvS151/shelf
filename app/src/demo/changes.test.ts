@@ -139,6 +139,7 @@ describe('keeping it', () => {
         return { exists: account.has(path), data: () => account.get(path) };
       },
       set: async (data: Record<string, unknown>) => void account.set(path, data),
+      delete: async () => void account.delete(path),
     });
     vi.stubGlobal('window', { claude: { use: async (what: string) => ({ db: { doc }, user: { id: async () => 'somebody' } })[what] } });
   }

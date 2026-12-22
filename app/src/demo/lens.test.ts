@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Library } from '../data/library';
 import type { Snapshot } from '../data/types';
-import { check } from './lens';
+import { check, look } from './lens';
 import { found, type Raw } from './shelf';
 
 /** Dune (1 of 6) and Northern Lights (1 of 3) stand here, Emma inside a collection, and Stoner is wished for. */
@@ -40,6 +40,14 @@ describe('a book held up to the camera', () => {
 
   it('is one we have inside another book', () => {
     expect(lens({ title: 'Emma', authors: ['Jane Austen'] })).toMatchObject({ verdict: 'inside', work: 'emma', copies: ['c2'] });
+  });
+
+  it('is the one that is looked for, of two with the same title', () => {
+    const one = home();
+    const two = new Library({ ...one.data, works: [...one.data.works, { id: 'other', title: 'Dune', authors: [] }], copies: [...one.data.copies, { id: 'c9', work: 'other', status: 'on_shelf' }] });
+    const read = { title: 'Dune', authors: [] };
+    expect(check(found(read), two, read)).toMatchObject({ work: 'dune' });
+    expect(check(found(read), two, read, 'other')).toMatchObject({ work: 'other', copies: ['c9'] });
   });
 
   it('is not ours because a book of that name is', () => {
@@ -84,5 +92,23 @@ describe('a book held up to the camera', () => {
       series: [{ id: 's3', name: 'The Lord of the Rings', volumes: ['The Fellowship of the Ring', 'The Two Towers', 'The Return of the King'].map((title, n) => ({ title, number: n + 1, inside: 'rings' })) }],
     });
     expect(lens({ title: 'The Two Towers', authors: ['J. R. R. Tolkien'], series: 'The Lord of the Rings', volume: '2' }, library).verdict).not.toBe('missing');
+  });
+});
+
+describe('an answer that is no list of books', () => {
+  const answers = (answer: unknown) => {
+    vi.stubGlobal('window', { claude: { use: async () => ({ json: async () => answer }) } });
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 800, height: 600, close: () => {} }));
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ drawImage: () => {} }), toBlob: (done: (b: Blob) => void) => done(new Blob()) }) });
+    return look(new Blob(['photo']), home(), '');
+  };
+
+  it.each([[null], [[]], [{}], [{ books: null }], [{ books: { title: 'Dune' } }]])('is a reason to try again: %j', async (answer) => {
+    await expect(answers(answer)).rejects.toThrow('Claude didn’t answer. Try again in a moment.');
+  });
+
+  it('is used as far as it is one', async () => {
+    const books = await answers({ books: [null, 'Dune', { title: 7 }, { title: 'Dune', authors: [null, 'Frank Herbert'], series: [null, 1961] }] });
+    expect(books).toMatchObject([{ title: 'Dune', verdict: 'have' }]);
   });
 });

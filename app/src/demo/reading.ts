@@ -1,7 +1,7 @@
 /** Claude reads a photo of a shelf: every thing in it, each with a picture of its own. */
 import type { Box, Matrix } from '../data/types';
 import { unlean } from '../lib/geometry';
-import { claude, explain, Trouble, type Sample } from './claude';
+import { claude, explain, listed, Trouble, type Sample } from './claude';
 import { breather, colourOf, cut, load, straighten, views } from './image';
 import { found, type Found, type Raw } from './shelf';
 
@@ -73,12 +73,12 @@ async function once(sample: Sample, photo: Blob, instructions: string, save: Sav
   const whole = await load(photo);
   const images = await views(whole, Math.min(4, most));
   whole.close(); // 50 MB that nobody needs while Claude is reading
-  const answer = await sample.json<{ items?: Raw[] } | null>(`${instructions}\n${FORMAT}`, { images, modelTier: 'default', cache: false, signal });
-  if (!Array.isArray(answer?.items)) throw new Error('That is no list of books');
+  const answer = await sample.json(`${instructions}\n${FORMAT}`, { images, modelTier: 'default', cache: false, signal });
+  const items = listed(answer, 'items');
   const image = await load(photo);
   const breathe = breather();
   const seen: Seen[] = [];
-  for (const raw of answer.items) {
+  for (const raw of items) {
     const box = boxIn(raw);
     if (box) seen.push(await thing(raw, box, image, save));
     await breathe();

@@ -299,6 +299,21 @@ def _items(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
     return out
 
 
+def _spine_art(art: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The spine as it was printed, upright, and how it sits in what the photo showed."""
+    if not art or not art.get("spine"):
+        return None
+    whole = art.get("share") in (None, [0, 1])
+    return clean(
+        {
+            "spine": art["spine"],
+            "share": None if whole else art["share"],
+            "flipped": art.get("flipped") or None,
+            "finish": art.get("finish"),
+        }
+    )
+
+
 def _seen(p: Placement) -> Seen:
     return Seen(
         id=str(p.id),
@@ -414,6 +429,9 @@ def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
                     "volume": edition.volume_label if edition else None,
                     "contents": contents.get(edition.id, []) if edition else [],
                     "spine": copy.spine_image,
+                    "art": _spine_art(copy.art),
+                    "front": (copy.art or {}).get("front"),
+                    "match": (copy.art or {}).get("match"),
                     "text": copy.spine_text,
                     "sure": round(copy.confidence, 2) if not copy.confirmed else None,
                     "notes": copy.notes,
@@ -445,6 +463,8 @@ def _works(
             )
         )
     )
+    # The printing in the house, rather than any other.
+    fronts = {c["work"]: c["front"] for c in reversed(copies) if c.get("front")}
     authors: dict[uuid.UUID, list[str]] = defaultdict(list)
     for work_id, author_id in db.execute(
         select(WorkAuthor.work_id, WorkAuthor.author_id)
@@ -463,7 +483,7 @@ def _works(
                 "about": plain_text(w.description),
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
-                "cover": w.cover_image,
+                "cover": fronts.get(str(w.id)) or w.cover_image,
             }
         )
         for w in db.scalars(select(Work).where(Work.id.in_(ids)).order_by(Work.title))

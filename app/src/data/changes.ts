@@ -42,6 +42,14 @@ function place(data: Snapshot, copy: Id, shelfId: Id): Snapshot {
   return { ...data, items: [...data.items.filter((i) => i !== current), item] };
 }
 
+/** The time here, with how far that is from UTC: a book lent just after midnight was lent today. */
+export function now(date = new Date()): string {
+  const ahead = -date.getTimezoneOffset();
+  const two = (n: number) => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  const here = new Date(date.getTime() + ahead * 60_000).toISOString().slice(0, -1);
+  return `${here}${ahead < 0 ? '-' : '+'}${two(ahead / 60)}:${two(ahead % 60)}`;
+}
+
 export function apply(data: Snapshot, op: Op): Snapshot {
   switch (op.kind) {
     case 'take_out':

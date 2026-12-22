@@ -38,7 +38,9 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     sheets = {}
     for unit in snapshot["units"]:
         shelves = {c["id"] for c in unit["compartments"]}
-        sheets[unit["id"]] = atlas_for(storage, [i for i in items if i["shelf"] in shelves])
+        sheets[unit["id"]] = atlas_for(
+            storage, [i for i in items if i["shelf"] in shelves], snapshot["copies"]
+        )
     scans = [
         json.loads(json.dumps(scan_card(db, scan), default=str))
         for scan in db.scalars(
@@ -83,9 +85,17 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     photos |= {c["image"] for scan in scans for c in scan.get("captures", [])}
     packs: dict[str, Iterable[tuple[str, Path]]] = {
         "covers": [
-            (w["cover"], storage.path(w["cover"])) for w in snapshot["works"] if w.get("cover")
+            (key, storage.path(key))
+            for key in [w.get("cover") for w in snapshot["works"]]
+            + [c.get("front") for c in snapshot["copies"]]
+            if key
         ],
-        "spines": [(i["image"], storage.path(i["image"])) for i in items if i.get("image")],
+        "spines": [
+            (key, storage.path(key))
+            for key in [i.get("image") for i in items]
+            + [c.get("art", {}).get("spine") for c in snapshot["copies"]]
+            if key
+        ],
         "sheets": [(s["image"], storage.path(s["image"])) for s in sheets.values()],
         "photos": [(key, storage.scaled(key, PHOTO_WIDTH)) for key in sorted(photos)],
     }

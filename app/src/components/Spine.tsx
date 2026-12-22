@@ -1,4 +1,4 @@
-/** The real spine of a book, cut out of the photo, drawn standing up or lying down. */
+/** The spine of a book, as printed or else cut out of the photo, drawn standing up or lying down. */
 import type { CSSProperties } from 'react';
 import { picture } from '../api';
 import type { Item } from '../data/types';
@@ -34,10 +34,12 @@ export function Spine({
 }) {
   const [thickness, height] = sizeOf(item).map((mm) => Math.max(3, mm * scale));
   const [w, h] = lying ? [height, thickness] : [thickness, height];
-  // The cut-out is stored the way the book lay on the shelf; turn it when we show it otherwise.
-  const turned = Boolean(item.flat) !== lying;
+  // The cut-out is stored the way the book lay on the shelf, and what was printed upright; turn it
+  // when we show it otherwise.
+  const image = item.art?.spine ?? item.image;
+  const turned = Boolean(item.flat && !item.art) !== lying;
   const [iw, ih] = turned ? [h, w] : [w, h];
-  if (!item.image) {
+  if (!image) {
     const cloth = item.colour ?? clothFor(title);
     return (
       <span
@@ -51,7 +53,7 @@ export function Spine({
   return (
     <span className={`spine ${className}`} style={{ width: w, height: h, background: item.colour, ...style }}>
       <img
-        src={picture(item.image)}
+        src={picture(image)}
         alt=""
         width={iw}
         height={ih}

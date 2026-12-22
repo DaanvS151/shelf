@@ -121,6 +121,11 @@ export interface Copy {
   volume?: string;
   contents?: Id[];
   spine?: string;
+  /** How its spine was printed: shown instead of the photo wherever we have it. */
+  art?: Art;
+  /** The cover of the printing we have, and how sure that is. */
+  front?: string;
+  match?: 'exact' | 'same art' | 'other printing';
   text?: string;
   sure?: number;
   notes?: string;
@@ -154,6 +159,16 @@ export interface Where {
 }
 
 /** Something standing on a shelf: a known book (`copy`), an unread one, or an ornament. */
+/** A spine as it was printed, upright. */
+export interface Art {
+  spine: string;
+  /** The part of what was measured that is really its spine, from left to right. */
+  share?: [from: number, to: number];
+  /** It stands on its head. */
+  flipped?: boolean;
+  finish?: 'matt' | 'gloss' | 'cloth' | 'leather';
+}
+
 export interface Item {
   id: Id;
   copy?: Id;
@@ -166,7 +181,10 @@ export interface Item {
   /** Its cover faces the room. */
   front?: boolean;
   order?: number;
+  /** Its spine, cut out of the photo, the way it lies on the shelf. */
   image?: string;
+  /** The same as its copy has; the library puts it here. */
+  art?: Art;
   colour?: string;
   /** Only seen from a distance so far. */
   far?: boolean;

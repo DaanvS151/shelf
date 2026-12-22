@@ -120,7 +120,8 @@ def spines(
     if unit is None:
         raise HTTPException(404, "That bookcase isn't here any more")
     shelves = {c["id"] for c in unit["compartments"]}
-    return atlas_for(services.storage, [i for i in snapshot["items"] if i["shelf"] in shelves])
+    items = [i for i in snapshot["items"] if i["shelf"] in shelves]
+    return atlas_for(services.storage, items, snapshot["copies"])
 
 
 # --------------------------------------------------------------------------- pictures

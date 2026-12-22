@@ -54,6 +54,16 @@ def test_each_spine_is_where_the_index_says(storage):
     assert atlas["at"]["i3"][3] == pytest.approx(200 * FAR, abs=2)
 
 
+def test_a_spine_from_the_published_cover_stands_upright_and_is_sharp(storage):
+    art = storage.put_image(FileKind.ART, np.full((900, 150, 3), (10, 120, 60), np.uint8), 95)
+    lying = item(storage, 1, [0, 0, 240, 40], (0, 200, 0), flat=True, far=True, copy="c")
+    atlas = atlas_for(storage, [lying], [{"id": "c", "art": {"spine": art}}])
+    x, y, w, h = atlas["at"]["i1"]
+    assert h == pytest.approx(240 * SHARP, abs=2) and w == pytest.approx(40 * SHARP, abs=2)
+    sheet = cv2.imread(str(storage.path(atlas["image"])))
+    assert np.abs(sheet[y : y + h, x : x + w].astype(int) - (10, 120, 60)).max() < 40
+
+
 def test_it_is_made_once_and_again_when_a_spine_changes(storage):
     items = [item(storage, 1, [0, 0, 30, 200], (0, 0, 200))]
     first = atlas_for(storage, items)

@@ -57,7 +57,7 @@ Every line in `.env` is explained in the file. These matter now:
 | Setting | |
 |---|---|
 | `POSTGRES_PASSWORD` | Required. A long row of letters and digits; you never have to type it again. Choose it before the first start |
-| `TZ` | Your time zone, for the time of the nightly backup |
+| `TZ` | Your time zone, for the time of the nightly backup and the date on a loan |
 | `BACKUP_FOLDER` | Preferably a folder on another drive, such as `D:/Shelf backups`, with forward slashes. The folder is made; whatever else is on that drive stays as it is |
 | `LOCAL_MODEL_URL`, `LOCAL_MODEL` | Where Strata listens and what it calls the model |
 | `OPENROUTER_API_KEY` | Optional. With a key, Muse Ember steps in when the local model doesn't answer; that costs money, and the photo or question then leaves the house. Without one, photos wait for the local model |

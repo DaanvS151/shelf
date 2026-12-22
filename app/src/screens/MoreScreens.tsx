@@ -1,6 +1,6 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
 import { Check, ChevronRight, Copy, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
 import { Faces } from '../components/Faces';
@@ -13,6 +13,7 @@ import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data
 import { useLoad } from '../lib/hooks';
 import { keep } from '../lib/keep';
 import { nameOf, persona } from '../lib/persona';
+import { note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { settings, type Tongue } from '../lib/voice';
 
@@ -276,6 +277,7 @@ const writers = (library: Library, series: Series) =>
 function Wishes({ library, add }: { library: Library; add?: string }) {
   const [adding, setAdding] = useState(add);
   const [bought, setBought] = useState<Wish>();
+  useEffect(() => void (add && note('/wishes')), [add]); // asked once, not again on the way back
   const wishes = library.data.wishlist;
   const gaps = library.gaps.filter((s) => s.have > 1).slice(0, 8);
   const wished = (title: string) => wishes.some((w) => w.title === title);

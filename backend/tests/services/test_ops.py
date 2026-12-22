@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from collections.abc import Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -253,6 +254,29 @@ def without_numbers(snapshot: dict[str, Any]) -> dict[str, Any]:
     """What a person sees of it: not the revision, nor the ids of items on a shelf."""
     items = [{**i, "id": None} for i in snapshot["items"]]
     return {**snapshot, "items": items, "revision": None}
+
+
+@pytest.fixture
+def amsterdam(monkeypatch):
+    monkeypatch.setenv("TZ", "Europe/Amsterdam")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.mark.parametrize(
+    ("at", "since"),
+    [
+        ("2026-07-09T22:30:00Z", "2026-07-10"),  # half past twelve at night
+        ("2026-07-09T21:30:00Z", "2026-07-09"),
+        ("2026-07-10T00:30:00+02:00", "2026-07-10"),
+        ("2026-07-10T09:00:00+09:00", "2026-07-10"),
+    ],
+)
+def test_a_loan_begins_on_the_date_it_is_at_home(home, amsterdam, at, since):
+    home.op("lend", copy=home.id("Beloved"), to="Anna", at=at)
+    assert home.copy("Beloved")["loan"]["since"] == since
 
 
 @pytest.mark.parametrize(

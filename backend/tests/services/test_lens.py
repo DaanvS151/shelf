@@ -329,6 +329,14 @@ async def test_looking_for_one_book_on_a_shelf(lens, web):
     assert "looks for Dune by Frank Herbert" in lens.router.questions[0]
 
 
+async def test_of_two_books_with_one_title_it_is_the_one_that_is_looked_for(lens):
+    ours = our_library()
+    ours.works["other"] = {"id": "other", "title": "Dune", "authors": []}
+    lens.router = Reader(seen("Dune"))
+    (answer,) = await lens.look(photo(), ours, "other")
+    assert answer["work"] == "other"
+
+
 async def test_nothing_readable_in_the_photo(lens, web):
     assert await lens.look(photo(), our_library()) == []
     assert web.requests == []

@@ -102,3 +102,9 @@ def test_boards_that_make_no_sense_are_refused(boards):
 def test_shelves_that_make_no_sense_are_refused(rows):
     with pytest.raises(ValidationError):
         NewUnit(name="Pine", room="Loft", rows=rows)
+
+
+def test_a_place_and_its_room_have_a_name():
+    with pytest.raises(ValidationError):
+        NewUnit(name="Pine", room="  ", rows=[1])
+    assert NewUnit(name=" Pine ", room="Loft ", rows=[1]).room == "Loft"

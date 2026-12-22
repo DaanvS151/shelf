@@ -32,16 +32,19 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
 
   // The library is fetched again once the answers stop coming.
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const answers = useRef<Promise<unknown>[]>([]);
+  const fetchAgain = useRef(() => void Promise.allSettled(answers.current).then(sync)); // once the server has them all
   useEffect(() => {
     if (!settled.size) return;
     clearTimeout(waiting.current);
-    waiting.current = setTimeout(() => void sync(), item ? 2500 : 0);
+    waiting.current = setTimeout(fetchAgain.current, item ? 2500 : 0);
   }, [settled, item]);
-  useEffect(() => () => void sync(), []);
+  useEffect(() => fetchAgain.current, []);
 
   const settle = (id: Id, answer: Promise<unknown>) => {
     tick();
     setSettled((s) => new Set(s).add(id));
+    answers.current.push(answer);
     answer.catch((error) => {
       setSettled((s) => new Set([...s].filter((x) => x !== id)));
       toast(error instanceof Offline ? 'No connection. This one is back in the list.' : (error as Error).message, { bad: true });

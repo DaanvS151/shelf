@@ -140,6 +140,22 @@ def enrich() -> None:
 
 
 @app.command()
+def artwork(
+    folder: Annotated[Path, typer.Argument(help="One folder for each copy, named after its id")],
+) -> None:
+    """Give books their real spine and cover, made from the published artwork."""
+    from shelf.config import Settings
+    from shelf.db.session import make_engine, session_factory
+    from shelf.services.artwork import load_artwork
+    from shelf.storage import Storage
+
+    settings = Settings()
+    with session_factory(make_engine(settings.database_url)).begin() as db:
+        done = load_artwork(db, Storage(settings.storage_dir), folder)
+    typer.echo(f"{done['spines']} spines and {done['fronts']} covers, {done['skipped']} left out")
+
+
+@app.command()
 def link(
     person: Annotated[str | None, typer.Option(help="Whose phone; default the owner")] = None,
     address: Annotated[str, typer.Option(help="Where phones reach the server")] = (

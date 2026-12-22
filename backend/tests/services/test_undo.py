@@ -1,11 +1,14 @@
 """Undoing a scan: everything as it was, except what people said about a book since."""
 
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
-from shelf.services.scans import ScanError, ScanService
+from shelf.services.scans import ScanError, ScanService, _Settlement
 from shelf.storage import Storage
 from tests.services.test_ops import BOOKS, Home
-from tests.virtual_shelf import FakeResolver, FakeRouter, row
+from tests.virtual_shelf import SHELVES, FakeResolver, FakeRouter, VirtualShelf, row
 
 pytestmark = pytest.mark.db
 
@@ -70,3 +73,53 @@ async def test_the_last_scan_of_a_shelf_goes_first_also_when_it_found_nothing(ho
     undo(second)
     undo(first)
     assert home.titles(home.left) == [b.title for b in LEFT]
+
+
+async def test_a_book_that_was_removed_since_does_not_leave_its_spine_behind(home, undo, tmp_path):
+    """Nothing had changed for it in that scan, so the scan has no story about it."""
+    scan = await home.scan_left(tmp_path, LEFT)
+    home.op("remove", copy=home.id("Beloved"))
+    undo(scan)
+    seen = home.see()
+    assert {i["copy"] for i in seen["items"]} == {c["id"] for c in seen["copies"]}
+    assert home.titles(home.left) == ["Middlemarch", "The Trial"]
+
+
+async def test_a_book_the_scan_added_stays_where_a_later_scan_saw_it(home, tmp_path):
+    router, view = FakeRouter(), SHELVES["A-1-2"]
+    scans = ScanService(home.sessions, Storage(tmp_path), router, FakeResolver())
+
+    async def scan_right(*titles: str) -> None:
+        router.shelf, router.regions = VirtualShelf(row("A-1-2", *titles)), [view]
+        scan = scans.start(home.library, home.user)
+        photo = router.shelf.photo(view)
+        await scans.process_photo(
+            scans.add_photo(scan, photo, compartment_id=uuid.UUID(home.right))
+        )
+        scans.request_finish(scan)
+        scans.settle(scan)
+
+    await scan_right("Stoner / John Williams")
+    first = await home.scan_left(tmp_path, PLUS_ONE)
+    await scan_right("Stoner / John Williams", "Kindred / Octavia E. Butler")
+    kindred, place = home.copy("Kindred"), home.item("Kindred")
+    scans.undo(first, home.user)
+    assert (home.copy("Kindred"), home.item("Kindred")) == (kindred, place)
+    assert home.titles(home.left) == [b.title for b in LEFT]
+
+
+async def test_a_loan_that_waited_for_the_scan_came_after_it(home, undo, tmp_path, monkeypatch):
+    await home.scan_left(tmp_path, [b for b in LEFT if b.title != "Beloved"])
+    beloved, report = home.id("Beloved"), _Settlement._report
+    with ThreadPoolExecutor(1) as other_phone:
+
+        def lent_meanwhile(settlement, changes):
+            lending = other_phone.submit(home.op, "lend", copy=beloved, to="Anna")
+            home.until_waiting(lending)
+            return report(settlement, changes)
+
+        monkeypatch.setattr(_Settlement, "_report", lent_meanwhile)
+        found = await home.scan_left(tmp_path, LEFT)
+    undo(found)
+    lent = home.copy("Beloved")
+    assert (lent["status"], lent["loan"]["to"]) == ("lent", "Anna")

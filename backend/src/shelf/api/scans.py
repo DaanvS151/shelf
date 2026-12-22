@@ -29,10 +29,9 @@ from shelf.db.models import (
     Unit,
 )
 from shelf.domain.types import BookCandidate, ItemKind
-from shelf.imaging import photo_size
 from shelf.imaging.frontview import photo_to_face
 from shelf.services.house import NewUnit, add_unit, remove_unit
-from shelf.services.scans import ScanError
+from shelf.services.scans import ScanError, open_photo
 from shelf.services.snapshot import question_for_the_app
 
 logger = logging.getLogger(__name__)
@@ -40,6 +39,17 @@ router = APIRouter(prefix="/api", tags=["scanning"])
 
 MAX_PHOTO_BYTES = 40 * 1024 * 1024
 CORNERS = TypeAdapter(list[tuple[float, float]])
+
+
+def _is_a_front(corners: Sequence[tuple[float, float]]) -> bool:
+    """Whether these can be the corners of something rectangular: four turns to the right."""
+    if len(corners) != 4:
+        return False
+    turns = []
+    for n, (x, y) in enumerate(corners):
+        (x1, y1), (x2, y2) = corners[(n + 1) % 4], corners[(n + 2) % 4]
+        turns.append((x1 - x) * (y2 - y1) - (y1 - y) * (x2 - x1))
+    return all(turn > 1e-4 for turn in turns)
 
 
 async def photo_bytes(file: UploadFile) -> bytes:
@@ -105,7 +115,7 @@ def _capture_card(p: Capture, seen: Sequence[Detection] = ()) -> dict[str, Any]:
         "shelf": str(p.compartment_id) if p.compartment_id else None,
         "quality": p.quality,
         "placed": (p.alignment or {}).get("method") not in (None, "none"),
-        "found": len((p.reading or {}).get("items", [])) or None,
+        "found": sum(d.item_kind != ItemKind.NON_BOOK for d in seen) or None,
         "spines": [s for d in seen if (s := _outline(p, d))] or None,
     }
 
@@ -361,30 +371,26 @@ async def new_unit(
         points = CORNERS.validate_python(json.loads(corners)) if corners else None
     except (ValidationError, ValueError) as exc:
         raise HTTPException(422, "The description of this place isn't complete") from exc
-    if points is not None and len(points) != 4:
-        raise HTTPException(422, "Mark all four corners")
+    if points is not None and not _is_a_front(points):
+        raise HTTPException(422, "Mark all four corners, clockwise from the top left")
     data = await photo_bytes(photo) if photo else None
 
     def create() -> tuple[uuid.UUID, uuid.UUID | None, uuid.UUID | None]:
-        try:
-            size = photo_size(data) if data else None
-        except ValueError as exc:
-            raise ScanError("That file isn't a photo I can open") from exc
+        picture = open_photo(data) if data is not None else None  # before anything is saved
+        size = (picture.shape[1], picture.shape[0]) if picture is not None else None
         pixels = [(x * size[0], y * size[1]) for x, y in points] if points and size else None
         with services.sessions.begin() as db:
             unit, _ = add_unit(db, visitor.library_id, new, corners=pixels, photo_size=size)
             unit_id, width, height = unit.id, unit.width_mm, unit.height_mm
-        if not (data and pixels):
+        if picture is None or pixels is None:
             return unit_id, None, None
         scan_id = services.scans.start(visitor.library_id, visitor.user_id)
         capture_id = services.scans.add_photo(
             scan_id,
-            data,
+            picture,
             unit_id=unit_id,
             kind=CaptureKind.OVERVIEW,
-            to_face=lambda w, h: photo_to_face(
-                [(x * w, y * h) for x, y in points or []], (0, 0, width, height)
-            ).tolist(),
+            to_face=photo_to_face(pixels, (0, 0, width, height)).tolist(),
         )
         return unit_id, scan_id, capture_id
 

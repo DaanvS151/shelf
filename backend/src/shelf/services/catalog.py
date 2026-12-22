@@ -334,6 +334,8 @@ def identify_copy(
     """Correct which book an existing copy is."""
     work = save_work(session, copy.library_id, book, reading)
     edition = save_edition(session, copy.library_id, work, book, reading)
+    if copy.work_id != work.id:
+        copy.art = None  # that was how the other book looks
     copy.work_id, copy.edition_id = work.id, edition.id if edition else None
     copy.confirmed, copy.confidence = confirmed, 1.0 if confirmed else copy.confidence
     session.flush()
