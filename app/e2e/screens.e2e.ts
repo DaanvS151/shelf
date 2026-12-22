@@ -30,7 +30,7 @@ async function walk(page: Page): Promise<Stop[]> {
     ['/?q=children', 'Not here: Dune, number 3'],
     [`/book/${id}`, 'You and this book'],
     [`/book/${id}`, "We don't have this any more", tap('More')],
-    [`/book/${id}`, 'Which book is it?', tap('More', 'This is a different book')],
+    [`/book/${id}`, 'Which book is it?', tap('More', 'Correct the title or author')],
     [`/book/${id}`, 'Where it has been', tap('More', 'Where it has been')],
     [`/book/${id}`, 'Who is borrowing it?', tap('Lend')],
     [`/book/${id}`, 'Where does it stand now?', tap('Move')],

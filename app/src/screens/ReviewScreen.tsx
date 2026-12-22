@@ -1,5 +1,5 @@
 /** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. */
-import { ArrowLeft, Check, MessageCircleQuestion } from 'lucide-react';
+import { ArrowLeft, Check, MessageCircleQuestion, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline } from '../api';
 import { Empty, Link } from '../components/Bits';
@@ -10,12 +10,13 @@ import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
-import { sync } from '../data/store';
+import { change, sync } from '../data/store';
 import type { Id, Item, Question } from '../data/types';
 import { tick, useSize } from '../lib/hooks';
 import { goBack } from '../lib/router';
 import { capital, plural } from '../lib/text';
 import { sizeOf } from '../lib/geometry';
+import { plainly } from '../lib/why';
 
 export default function ReviewScreen({ library, start, only }: { library: Library; start?: Id; /** Those of one scan. */ only?: Id[] }) {
   // The list as it was when we sat down; answers come off it one by one.
@@ -24,39 +25,57 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     const at = Math.max(0, open.findIndex((i) => i.id === start));
     return [...open.slice(at), ...open.slice(0, at)];
   });
-  const [settled, setSettled] = useState<ReadonlySet<Id>>(new Set());
+  const [settled, setSettled] = useState<{ id: Id; undo: () => void }[]>([]);
   const [later, setLater] = useState<Id[]>([]);
   const [changed, setChanged] = useState<Record<Id, Question>>({});
-  const left = round.filter((i) => !settled.has(i.id));
+  const left = round.filter((i) => !settled.some((s) => s.id === i.id));
   const queue = [...left.filter((i) => !later.includes(i.id)), ...later.flatMap((id) => left.find((i) => i.id === id) ?? [])];
   const item = queue[0];
 
   // The library is fetched again once the answers stop coming.
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const answers = useRef<Promise<unknown>[]>([]);
-  const fetchAgain = useRef(() => void Promise.allSettled(answers.current).then(sync)); // once the server has them all
+  const sending = useRef<Promise<unknown>>(Promise.resolve()); // one after another, or an Undo could be there before its answer
+  const fetchAgain = useRef(() => void sending.current.then(sync));
   useEffect(() => {
-    if (!settled.size) return;
+    if (!settled.length) return;
     clearTimeout(waiting.current);
     waiting.current = setTimeout(fetchAgain.current, item ? 2500 : 0);
   }, [settled, item]);
   useEffect(() => fetchAgain.current, []);
 
-  const settle = (id: Id, answer: Promise<unknown>) => {
+  const settle = (id: Id, said: string, answer: () => Promise<unknown>) => {
     tick();
-    setSettled((s) => new Set(s).add(id));
-    answers.current.push(answer);
-    answer.catch((error) => {
-      setSettled((s) => new Set([...s].filter((x) => x !== id)));
+    let given = true;
+    const back = () => {
+      given = false;
+      setSettled((all) => all.filter((s) => s.id !== id));
+      setLater((all) => all.filter((x) => x !== id)); // so it is the next one again
+    };
+    const undo = () => {
+      if (!given) return;
+      back();
+      sending.current = sending.current.then(() => change({ kind: 'reopen', item: id }));
+    };
+    setSettled((all) => [...all, { id, undo }]);
+    toast(said, { action: { label: 'Undo', run: undo } });
+    sending.current = sending.current.then(answer).catch((error) => {
+      back();
       toast(error instanceof Offline ? 'No connection. This one is back in the list.' : (error as Error).message, { bad: true });
     });
   };
+  const last = settled.at(-1);
+  const previous =
+    last &&
+    (() => {
+      last.undo();
+      toast('Your answer is taken back');
+    });
 
   if (!item) {
-    const others = library.questions.filter((i) => !settled.has(i.id)).length;
+    const others = library.questions.filter((i) => !settled.some((s) => s.id === i.id)).length;
     return (
       <main>
-        <Bar done={round.length} total={round.length} />
+        <Bar done={round.length} total={round.length} onPrevious={previous} />
         <Empty title={round.length ? 'All done' : 'Nothing to answer'}>
           <p>{round.length ? `${plural(round.length, 'book')} settled. Thank you.` : 'Every book that could be read has a name.'}</p>
           <p className="buttons">
@@ -80,12 +99,12 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
   }
   return (
     <main className="review">
-      <Bar done={settled.size} total={round.length} />
+      <Bar done={settled.length} total={round.length} onPrevious={previous} />
       <Card
         key={item.id}
         library={library}
         item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
-        onSettle={(answer) => settle(item.id, answer)}
+        onSettle={(said, answer) => settle(item.id, said, answer)}
         onLater={queue.length > 1 ? () => setLater((l) => [...l.filter((x) => x !== item.id), item.id]) : undefined}
         onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
       />
@@ -93,7 +112,7 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
   );
 }
 
-function Bar({ done, total }: { done: number; total: number }) {
+function Bar({ done, total, onPrevious }: { done: number; total: number; onPrevious?: () => void }) {
   return (
     <div className="topbar">
       <button type="button" className="round" aria-label="Back" onClick={() => goBack('/scan')}>
@@ -101,6 +120,11 @@ function Bar({ done, total }: { done: number; total: number }) {
       </button>
       <progress value={done} max={Math.max(1, total)} aria-label={`${done} of ${total}`} />
       <span className="topbar__count">{total ? `${Math.min(done + 1, total)} of ${total}` : ''}</span>
+      {onPrevious && (
+        <button type="button" className="round" aria-label="Previous question" onClick={onPrevious}>
+          <Undo2 />
+        </button>
+      )}
     </div>
   );
 }
@@ -108,7 +132,8 @@ function Bar({ done, total }: { done: number; total: number }) {
 interface CardProps {
   library: Library;
   item: Item;
-  onSettle: (answer: Promise<unknown>) => void;
+  /** What to say about it, and how to send it. */
+  onSettle: (said: string, answer: () => Promise<unknown>) => void;
   onLater?: () => void;
   onChanged: (question: Question) => void;
 }
@@ -119,6 +144,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
   const ours = item.copy ? library.bookOf(item) : undefined; // it stood here before, and now it was read in another way
   const [picking, setPicking] = useState(false);
   const [hinting, setHinting] = useState(false);
+  const why = question.why && plainly(question.why, guess?.title);
   const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
   const options = useMemo(
     () => (question.options ?? []).filter((o) => o.title !== guess?.title || o.authors?.[0] !== guess?.authors?.[0]),
@@ -143,24 +169,24 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
         )}
         <div className="review__answers">
           {guess && (
-            <button type="button" className="button review__yes" onClick={() => onSettle(api.accept(item.id))}>
+            <button type="button" className="button review__yes" onClick={() => onSettle(ours ? `Still ${guess.title}` : `${guess.title} added`, () => api.accept(item.id))}>
               <Check aria-hidden /> {ours ? 'Yes, still that one' : "Yes, that's it"}
             </button>
           )}
           <button type="button" className={`button ${guess ? 'button--soft' : ''}`} onClick={() => setPicking(true)}>
             {guess ? 'Another book' : 'Find it'}
           </button>
-          <button type="button" className="button button--soft" onClick={() => onSettle(api.notABook(item.id))}>
+          <button type="button" className="button button--soft" onClick={() => onSettle('Not a book', () => api.notABook(item.id))}>
             Not a book
           </button>
         </div>
-        {question.why &&
+        {why &&
           (ours ? (
-            <p>{question.why}</p>
+            <p>{why}</p>
           ) : (
             <details className="more">
               <summary>What the checker saw</summary>
-              <p>{question.why}</p>
+              <p>{why}</p>
             </details>
           ))}
         <p className="review__else">
@@ -172,7 +198,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
               Later
             </button>
           )}
-          <button type="button" className="textlink" onClick={() => onSettle(api.skip(item.id))}>
+          <button type="button" className="textlink" onClick={() => onSettle('Nobody will ask again', () => api.skip(item.id))}>
             I don't know either
           </button>
         </p>
@@ -180,12 +206,11 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
       {picking && (
         <BookPicker
           title="Which book is it?"
-          start={guess?.title}
           options={options}
           onClose={() => setPicking(false)}
           onPick={(book) => {
             setPicking(false);
-            onSettle(api.accept(item.id, book.raw));
+            onSettle(`${book.title} added`, () => api.accept(item.id, book.raw));
           }}
         />
       )}
@@ -195,8 +220,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
           onClose={() => setHinting(false)}
           onSolved={(news) => {
             setHinting(false);
-            toast(news);
-            onSettle(Promise.resolve());
+            onSettle(news, () => Promise.resolve()); // the server has done it already
           }}
           onChanged={(q) => {
             setHinting(false);

@@ -102,9 +102,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
 
   const heldId = asked ?? named;
   const held = heldId ? library.items.get(heldId) : undefined;
-  // The book in your hand, or else the bookcase you stand in front of.
-  const front = held ? `item:${held.id}` : unit && `unit:${unit.id}`;
-  const talk = useTalk((about = front) => ({ about, tells: onScreen(library, about, 'They are walking along their shelves in 3D.') }));
+  // The book in your hand, or else the ornament, the shelf or the bookcase you stand in front of.
+  const front = () => {
+    if (held) return `item:${held.id}`;
+    const { item, shelf } = stage.current?.facing ?? {};
+    return item && library.items.has(item) ? `item:${item}` : shelf ? `shelf:${shelf}` : unit && `unit:${unit.id}`;
+  };
+  const talk = useTalk((about = front()) => ({ about, tells: onScreen(library, about, 'They are walking along their shelves in 3D.') }));
 
   const pick = useCallback(
     (id: Id | undefined) => {
@@ -224,9 +228,17 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     setUnitId(room);
     if (asked || room !== unit?.id) letGo(`/explore?unit=${room}`);
   };
-  const last = talking ? spoken.at(-1)?.id : undefined;
+  /** Of a book we have twice, the copy they are looking at, or else the one in this room. */
+  const nearest = (work?: Id) => {
+    const places = library.book(work ?? '')?.places.filter((p) => p !== undefined) ?? [];
+    const { shelf } = stage.current?.facing ?? {};
+    const score = (p: Item) =>
+      (p.id === heldId ? 8 : 0) + (shelf && p.shelf === shelf ? 4 : 0) + (library.copies.get(p.copy ?? '')?.status === 'on_shelf' ? 2 : 0) + (unitOf(p.id) === unit?.id ? 1 : 0);
+    return places.sort((a, b) => score(b) - score(a))[0]?.id;
+  };
+  const last = talking ? talk.books.filter((id) => library.book(id)?.places.some(Boolean)).at(-1) : undefined;
   useEffect(() => {
-    queueMicrotask(() => bring(last)); // the address can't change in the middle of drawing
+    queueMicrotask(() => bring(nearest(last))); // the address can't change in the middle of drawing
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [last]);
 
@@ -369,7 +381,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         <button type="button" className="round" aria-label={time === 'day' ? 'Make it evening' : 'Make it day'} onClick={() => setTime(time === 'day' ? 'evening' : 'day')}>
           {time === 'day' ? <Moon /> : <Sun />}
         </button>
-        <button type="button" className="round" aria-label="Talk" aria-pressed={talking} onClick={() => (talking ? closeTalk() : (setTalking(true), setQuery(''), talk.listen()))}>
+        <button type="button" className="round" aria-label="Talk" aria-pressed={talking && !typing} onClick={() => (talking ? closeTalk() : (setTalking(true), setQuery(''), talk.listen()))}>
           <Mic />
         </button>
         <Link to={`/unit/${unit.id}`} className="round" aria-label="See the shelves as photos">
@@ -391,7 +403,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             <button type="button" className="round twin__close" aria-label="Stop talking" onClick={closeTalk}>
               <X />
             </button>
-            <Answer library={library} talk={talk} waiting={typing} onPick={(work) => bring(library.book(work)?.places.find((p) => p !== undefined)?.id)} />
+            <Answer library={library} talk={talk} waiting={typing} onPick={(work) => bring(nearest(work))} />
             <div className="twin__ask">
               {!typing && <TalkButton library={library} talk={talk} count={7} />}
               <TypeQuestion talk={talk} onTyping={setTyping} />
@@ -461,7 +473,7 @@ function FoundStrip({ library, items, onPick }: { library: Library; items: Item[
           return (
             <li key={item.id}>
               <button type="button" onClick={() => onPick(item.id)}>
-                {book && <BookCover book={book} width={34} />}
+                {book && <BookCover book={book} width={34} copy={item.copy} />}
                 <span>{library.titleOf(item)}</span>
               </button>
             </li>

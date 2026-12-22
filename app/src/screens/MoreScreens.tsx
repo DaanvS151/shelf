@@ -2,15 +2,16 @@
 import { Check, ChevronRight, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
-import { Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
+import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
 import { Faces } from '../components/Faces';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { CopyLine } from '../components/CopyLine';
 import { toast } from '../components/Toasts';
-import type { Library } from '../data/library';
+import type { Book, Library } from '../data/library';
 import { change, forget } from '../data/store';
 import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
+import { isSame } from '../lib/same';
 import { useLoad } from '../lib/hooks';
 import { keep } from '../lib/keep';
 import { nameOf, persona } from '../lib/persona';
@@ -87,7 +88,7 @@ function More({ library }: { library: Library }) {
       <div className="page">
         <div className="sets">
           <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
-          <Row to="/lent" title="Off the shelves" line={lent ? `${plural(lent, 'book')} lent out or taken out` : 'Everything is in its place'} />
+          <Row to="/lent" title="Off the shelves" line={lent ? `${plural(lent, 'book')} lent out or taken out` : 'Nothing is lent out or taken out'} />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
         </div>
 
@@ -140,10 +141,12 @@ function More({ library }: { library: Library }) {
               </button>
             ))}
           </Choice>
-          <div className="sets">
-            {owner && <Row onClick={() => setConnecting(true)} title="Connect another app" line="Open WebUI and other assistants can look things up here" />}
-            {!PREVIEW && <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />}
-          </div>
+          {!PREVIEW && (
+            <div className="sets">
+              {owner && <Row onClick={() => setConnecting(true)} title="Connect another app" line="Let another assistant look things up in your library" />}
+              <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />
+            </div>
+          )}
         </Section>
         {PREVIEW && (
           <Section title="This preview">
@@ -218,12 +221,12 @@ function Choice({ label, children }: { label: string; children: ReactNode }) {
 
 function Connect({ onClose }: { onClose: () => void }) {
   const [made, setMade] = useState<{ token: string; url: string }>();
-  const [name, setName] = useState('Open WebUI');
+  const [name, setName] = useState('My assistant');
   return (
     <Sheet title="Connect another app" onClose={onClose}>
       {made ? (
         <div className="stack">
-          <p>Add this MCP server in the other app. The key is shown only once.</p>
+          <p>Give the other app this address and this key. The key is shown only once.</p>
           <CopyLine label="Address" text={made.url} />
           <CopyLine label="Key" text={made.token} />
           <button type="button" className="button" onClick={onClose}>
@@ -261,14 +264,21 @@ const writers = (library: Library, series: Series) =>
 function Wishes({ library, add }: { library: Library; add?: string }) {
   const [adding, setAdding] = useState(add);
   const [bought, setBought] = useState<Wish>();
+  const [ours, setOurs] = useState<{ book: Candidate; have: Book }>();
   useEffect(() => void (add && note('/wishes')), [add]); // asked once, not again on the way back
   const wishes = library.data.wishlist;
   const gaps = library.gaps.filter((s) => s.have > 1).slice(0, 8);
   const wished = (title: string) => wishes.some((w) => w.title === title);
-  const save = (book: Candidate) => {
+  const wish = (book: Candidate) => {
     void change({ kind: 'wish', title: book.title, authors: book.authors, book: book.raw });
-    setAdding(undefined);
     toast(`${book.title} is on the wish list`);
+  };
+  const pick = (book: Candidate) => {
+    setAdding(undefined);
+    const have = library.owned.find((b) => isSame(book, { title: b.work.title, subtitle: b.work.subtitle, authors: b.authors.map((a) => a.name) }));
+    if (wishes.some((w) => isSame(book, w))) toast(`${book.title} is on the wish list already`);
+    else if (have) setOurs({ book, have });
+    else wish(book);
   };
   const get = (shelf?: Id) => {
     const wish = bought!;
@@ -356,7 +366,17 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </Section>
         )}
       </div>
-      {adding !== undefined && <BookPicker title="Which book?" start={adding} eager onClose={() => setAdding(undefined)} onPick={save} />}
+      {adding !== undefined && <BookPicker title="Which book?" start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
+      {ours && (
+        <Sheet title="You have this one" onClose={() => setOurs(undefined)}>
+          <div className="stack">
+            <BookRow book={ours.have} />
+            <button type="button" className="button button--soft" onClick={() => (setOurs(undefined), wish(ours.book))}>
+              Wish for it anyway
+            </button>
+          </div>
+        </Sheet>
+      )}
       {bought && <ShelfPicker library={library} title={`Where will ${bought.title} stand?`} onClose={() => setBought(undefined)} onPick={get} later={() => get()} />}
     </main>
   );
@@ -389,7 +409,7 @@ function People({ library }: { library: Library }) {
       <TopBar title="People and phones" back="/more" />
       <div className="page">
         {library.data.people.map((person) => (
-          <Section key={person.id} title={person.name} more={owner && <button type="button" className="textlink" onClick={() => void make({ person: person.id }, person.name)}>Add a phone</button>}>
+          <Section key={person.id} title={person.name} more={owner && !PREVIEW && <button type="button" className="textlink" onClick={() => void make({ person: person.id }, person.name)}>Add a phone</button>}>
             <ul className="devices">
               {devices
                 ?.filter((d) => d.person === person.name)
@@ -412,10 +432,14 @@ function People({ library }: { library: Library }) {
           </Section>
         ))}
         {error && !devices && <p className="hint">The list of phones needs a connection to the library at home.</p>}
-        {owner && (
-          <button type="button" className="button" onClick={() => setInviting(true)}>
-            <UserPlus aria-hidden /> Invite somebody
-          </button>
+        {PREVIEW ? (
+          <p className="hint">Once the app runs at home you can add phones here, and invite the others in the house.</p>
+        ) : (
+          owner && (
+            <button type="button" className="button" onClick={() => setInviting(true)}>
+              <UserPlus aria-hidden /> Invite somebody
+            </button>
+          )
         )}
       </div>
       {inviting && (

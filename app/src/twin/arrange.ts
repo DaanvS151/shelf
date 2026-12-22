@@ -8,7 +8,7 @@ import { clothFor } from '../components/Cover';
 import type { Library } from '../data/library';
 import type { Compartment, Id, Item, Unit } from '../data/types';
 import type { Placed } from './decor';
-import { kindOf } from './decor/kinds';
+import { kindOf, NAMELESS, whatIs } from './decor/kinds';
 import { sizeOf } from '../lib/geometry';
 
 export type Order = 'real' | 'colour' | 'height' | 'author' | 'year';
@@ -63,13 +63,15 @@ export function chance(id: string): number {
 }
 
 const BOXY = /box|notebook|album|folder|binder|file|dvd|case|magazine/i;
-const modelled = (label?: string) => !['standee', undefined].includes(kindOf(label));
+const modelled = (item: Item) => !['standee', undefined].includes(kindOf(item));
+/** What was taken for a book has the shape of one. */
+const isBoxy = (item: Item) => item.is === NAMELESS || (BOXY.test(whatIs(item) ?? '') && !modelled(item));
 
 /** Everything on a bookcase that has the shape of a book. Ornaments have their own shapes (decor/). */
 export function solidsOf(library: Library, unit: Unit): Solid[] {
   return unit.compartments.flatMap((shelf) =>
     library.itemsOn(shelf.id).flatMap((item) => {
-      if (item.kind === 'prop' && (!BOXY.test(item.label ?? '') || modelled(item.label))) return [];
+      if (item.kind === 'prop' && !isBoxy(item)) return [];
       const [t, h] = sizeOf(item).map((mm) => Math.max(3, mm) * MM);
       const deepest = Math.max(0.12, (shelf.depth ?? unit.depth) * MM - 0.05);
       const faceOut = Boolean(item.front) && !item.flat;
@@ -102,6 +104,10 @@ const behind = (things: Footprint[], box: Item['box'] & object, tall: number) =>
   const [l, r, low, high] = [box[0] * MM, box[2] * MM, tall - box[3] * MM, tall - box[1] * MM];
   return Math.max(0, ...things.filter((t) => Math.min(r, t[2]) - Math.max(l, t[0]) > 0.006 && Math.min(high, t[3]) - Math.max(low, t[1]) > 0.012).map((t) => t[4]));
 };
+
+/** The shelf at this point of the bookcase, in metres. Boards belong to the shelf above them. */
+export const shelfAt = (spaces: Space[], x: number, y: number): Id | undefined =>
+  spaces.filter((s) => x >= s.left && x <= s.right && y < s.tallest).sort((a, b) => b.floor - a.floor).find((s) => y > s.floor - 0.03)?.shelf;
 
 export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): Arrangement {
   const poses = new Map<Id, Pose>();

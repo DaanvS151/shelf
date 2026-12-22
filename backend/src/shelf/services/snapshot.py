@@ -50,9 +50,10 @@ from shelf.db.models import (
 from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
-from shelf.metadata.matching import authors_similarity, title_similarity
+from shelf.metadata.matching import authors_similarity, title_case, title_similarity
 from shelf.metadata.text import plain_text
 from shelf.pipeline.compartment import Seen, describe
+from shelf.services.scans import _short_name
 
 FORMAT = 1
 MIN_SERIES_VOLUMES = 2
@@ -259,6 +260,7 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
     ).all()
     questions = _questions(db, library_id)
     photos = _photo_boxes(db, [p.detection_id for p, *_ in rows if p.detection_id])
+    things = what_they_are(db, [p for p, *_ in rows if p.kind == ItemKind.NON_BOOK])
     by_shelf: dict[uuid.UUID, list[Any]] = defaultdict(list)
     for row in rows:
         by_shelf[row[1].id].append(row)
@@ -284,7 +286,8 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
                         "id": str(placement.id),
                         "copy": str(placement.copy_id) if placement.copy_id else None,
                         "kind": "prop" if placement.kind == ItemKind.NON_BOOK else "book",
-                        "label": placement.label,
+                        "label": _spelled(placement),
+                        "is": things.get(placement.id),
                         "shelf": str(compartment.id),
                         "box": _round_box(placement.box),
                         "size": placement.size,
@@ -308,6 +311,16 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
                 )
             )
     return out
+
+
+def _spelled(placement: Placement) -> str | None:
+    """A book nobody named yet is called what its spine says, without the shouting and the bars
+    between the lines."""
+    label = placement.label
+    if not label or placement.kind == ItemKind.NON_BOOK:
+        return label
+    lines = [" ".join(line.split()) for line in label.split("|")]
+    return ", ".join(title_case(line) if line.isupper() else line for line in lines if line)
 
 
 def _spine_art(art: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -352,6 +365,32 @@ def _questions(db: Session, library_id: uuid.UUID) -> dict[uuid.UUID | None, dic
             )
         )
     }
+
+
+def what_they_are(db: Session, ornaments: Sequence[Placement]) -> dict[uuid.UUID, str]:
+    """What each ornament is, when it is called something else."""
+    found = [p.detection_id for p in ornaments if p.detection_id]
+    said = {
+        r.detection_id: (r.resolution or {}).get("is")
+        for r in db.scalars(
+            select(ReviewItem)
+            .where(ReviewItem.detection_id.in_(found))
+            .order_by(ReviewItem.created_at)
+        )
+    }
+    seen = {
+        d.id: _described(d.readings[0])
+        for d in db.scalars(select(Detection).where(Detection.id.in_(found)))
+        if d.readings and d.item_kind == ItemKind.NON_BOOK
+    }
+    what = {p.id: said.get(p.detection_id) or seen.get(p.detection_id) for p in ornaments}
+    return {p.id: name for p in ornaments if (name := what[p.id]) and name != p.label}
+
+
+def _described(reading: dict[str, Any]) -> str | None:
+    """What a photo showed, as a scan names it (see ``_label`` in services/scans.py)."""
+    text = reading.get("notes") or reading.get("title") or reading.get("visible_text")
+    return _short_name(text) if text else None
 
 
 def question_for_the_app(question: dict[str, Any]) -> dict[str, Any]:
@@ -463,6 +502,15 @@ def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
     return out
 
 
+# "…to an end.Taking us from": the source lost the space or the line break between the two.
+_GLUED = re.compile(r"(?<=[a-z\d.][.!?…])(?=[A-Z][a-z])")
+_PRINTING = re.compile(r"\s*From the [\w ]{0,20}(?:Hardcover|Paperback) edition\.?$")
+
+
+def _readable(about: str | None) -> str | None:
+    return _PRINTING.sub("", _GLUED.sub(" ", about)) if about else None
+
+
 def _works(
     db: Session, library_id: uuid.UUID, copies: Sequence[dict[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -492,7 +540,7 @@ def _works(
                 "subtitle": w.subtitle,
                 "authors": authors.get(w.id, []),
                 "year": w.first_publish_year,
-                "about": plain_text(w.description),
+                "about": _readable(plain_text(w.description)),
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
                 "cover": fronts.get(str(w.id)) or w.cover_image,

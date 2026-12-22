@@ -13,9 +13,12 @@ import { sync } from '../data/store';
 import type { Point } from '../data/types';
 import { fromSquare, inverse, isFront, project } from '../lib/geometry';
 import { tick, useSize } from '../lib/hooks';
+import { centimetres, LIKE_THIS } from '../lib/measure';
 import { shrink } from '../lib/photo';
 import { finish, go } from '../lib/router';
-import { ordinal, plural } from '../lib/text';
+import { capital, ordinal, plural } from '../lib/text';
+
+const PREVIEW = import.meta.env.MODE === 'demo';
 
 type Step = 'photo' | 'corners' | 'shelves' | 'name';
 
@@ -25,6 +28,18 @@ interface Picture {
   width: number;
   height: number;
 }
+
+/** What somebody typed about it. */
+interface Named {
+  name: string;
+  room: string;
+  /** The room is not one of those that are there. */
+  other: boolean;
+  width: string;
+}
+
+/** The photo seems to be of something else. Whoever took it knows better. */
+const DOUBT = "I don't see a bookcase or a shelf in this photo. If it is one, just go on.";
 
 const START: Point[] = [
   [0.14, 0.12],
@@ -45,7 +60,25 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
   const [rows, setRows] = useState<number[]>([1, 1, 1, 1, 1]);
   const [boards, setBoards] = useState(evenly(5));
   const [busy, setBusy] = useState(false);
+  const rooms = library.data.rooms.map((r) => r.name);
+  const [named, setNamed] = useState<Named>({ name: '', room: rooms[0] ?? '', other: !rooms.length, width: '' });
+  const counted = useRef(false); // somebody said themselves how many shelves there are
+  const [doubt, setDoubt] = useState(false);
 
+  useEffect(() => {
+    setDoubt(false);
+    if (!PREVIEW || !picture) return;
+    const stop = new AbortController();
+    void import('../demo/glance')
+      .then(({ glance }) => glance(picture.blob, stop.signal))
+      .then((seen) => {
+        if (!seen || stop.signal.aborted) return;
+        setDoubt(!seen.place);
+        const { shelves } = seen;
+        if (shelves && !counted.current) (setRows(Array<number>(shelves).fill(1)), setBoards(evenly(shelves)));
+      });
+    return () => stop.abort();
+  }, [picture]);
   useEffect(() => () => void (picture && URL.revokeObjectURL(picture.url)), [picture]);
   const choose = async (file: File) => {
     const blob = await shrink(file, 4000, 0.92); // every book in it is read once, so keep it sharp
@@ -59,10 +92,14 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       toast("That file isn't a photo I can open", { bad: true });
     }
   };
-  const save = async (name: string, room: string, width?: number) => {
+  const save = async () => {
+    const name = capital(named.name.trim());
+    const room = named.room.trim();
+    const known = rooms.find((r) => r.toLowerCase() === room.toLowerCase());
+    const cm = centimetres(named.width);
     setBusy(true);
     try {
-      const made = await api.addPlace({ name, room, rows, boards, width_mm: width }, picture?.blob, picture && corners);
+      const made = await api.addPlace({ name, room: known ?? capital(room), rows, boards, width_mm: cm && cm * 10 }, picture?.blob, picture && corners);
       tick([18, 60, 18]);
       await sync();
       toast(`${name} is in the library`);
@@ -100,7 +137,16 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
         <>
           <Corners picture={picture} corners={corners} onChange={setCorners} />
           <Foot>
-            <p>Drag each corner to the outside edge of the bookcase.</p>
+            {doubt ? (
+              <>
+                <p role="status">{DOUBT}</p>
+                <PhotoButton onPhotos={([p]) => void choose(p)} className="button button--soft">
+                  <Images aria-hidden /> Choose another photo
+                </PhotoButton>
+              </>
+            ) : (
+              <p>Drag each corner to the outside edge of the bookcase.</p>
+            )}
             <button type="button" className="button" disabled={!isFront(corners)} onClick={() => setStep('shelves')}>
               Next <ArrowRight aria-hidden />
             </button>
@@ -108,9 +154,9 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
         </>
       )}
       {step === 'shelves' && (
-        <Shelves picture={picture} corners={corners} rows={rows} boards={boards} onChange={(r, b) => (setRows(r), setBoards(b))} onNext={() => setStep('name')} />
+        <Shelves doubt={doubt} picture={picture} corners={corners} rows={rows} boards={boards} onChange={(r, b) => ((counted.current = true), setRows(r), setBoards(b))} onNext={() => setStep('name')} />
       )}
-      {step === 'name' && <Name library={library} photographed={Boolean(picture)} busy={busy} onSave={save} />}
+      {step === 'name' && <Name doubt={doubt} rooms={rooms} named={named} onChange={setNamed} photographed={Boolean(picture)} busy={busy} onSave={() => void save()} />}
     </main>
   );
 }
@@ -219,6 +265,7 @@ function Corners({ picture, corners, onChange }: { picture: Picture; corners: Po
 }
 
 interface ShelvesProps {
+  doubt: boolean;
   picture?: Picture;
   corners: Point[];
   rows: number[];
@@ -227,7 +274,7 @@ interface ShelvesProps {
   onNext: () => void;
 }
 
-function Shelves({ picture, corners, rows, boards, onChange, onNext }: ShelvesProps) {
+function Shelves({ doubt, picture, corners, rows, boards, onChange, onNext }: ShelvesProps) {
   const plain = { width: 300, height: clamp(rows.length * 74 + 40, 160, 520) };
   const { ref, box, at, ready } = useStage(picture?.width ?? plain.width, picture?.height ?? plain.height);
   const front: Point[] = useMemo(() => (picture ? corners : [[0.02, 0.02], [0.98, 0.02], [0.98, 0.98], [0.02, 0.98]]), [picture, corners]);
@@ -318,6 +365,7 @@ function Shelves({ picture, corners, rows, boards, onChange, onNext }: ShelvesPr
       <Foot>
         <Stepper label="Shelves" value={rows.length} onChange={setCount} />
         <Stepper label={picked === undefined ? 'Sections side by side' : `Sections in the ${ordinal(picked + 1)} shelf`} value={shown} onChange={(n) => setSections(n)} />
+        {doubt && <p role="status">{DOUBT}</p>}
         <p className="hint">{picture ? 'Drag the lines onto the boards. Tap a shelf to give it its own number of sections.' : 'Tap a shelf to give it its own number of sections.'}</p>
         <button type="button" className="button" onClick={onNext}>
           Next <ArrowRight aria-hidden />
@@ -342,46 +390,67 @@ function Stepper({ label, value, onChange }: { label: string; value?: number; on
   );
 }
 
-function Name({ library, photographed, busy, onSave }: { library: Library; photographed: boolean; busy: boolean; onSave: (name: string, room: string, width?: number) => void }) {
-  const rooms = library.data.rooms.map((r) => r.name);
-  const [name, setName] = useState('');
-  const [room, setRoom] = useState(rooms[0] ?? '');
-  const [other, setOther] = useState(!rooms.length);
-  const [width, setWidth] = useState('');
-  const cm = Number(width.replace(',', '.'));
-  const bad = width.trim() !== '' && !(cm >= 15 && cm <= 1500);
+interface NameProps {
+  doubt: boolean;
+  rooms: string[];
+  named: Named;
+  photographed: boolean;
+  busy: boolean;
+  onChange: (named: Named) => void;
+  onSave: () => void;
+}
+
+function Name({ doubt, rooms, named, photographed, busy, onChange, onSave }: NameProps) {
+  const { name, room, other, width } = named;
+  const [told, setTold] = useState(false); // not while somebody is still typing
+  const say = (more: Partial<Named>) => onChange({ ...named, ...more });
+  const wrong = width.trim() !== '' && centimetres(width) === undefined;
   return (
     <form
       className="page stack"
       onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim() && room.trim() && !bad) onSave(name.trim(), room.trim(), width.trim() ? cm * 10 : undefined);
+        setTold(true);
+        if (name.trim() && room.trim() && !wrong && !busy) onSave();
       }}
     >
       <label className="field">
         <span>Name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="White bookcase" autoFocus enterKeyHint="next" maxLength={80} />
+        <input value={name} onChange={(e) => say({ name: e.target.value })} placeholder="White bookcase" autoFocus={!name} autoCapitalize="sentences" autoComplete="off" enterKeyHint="next" maxLength={80} />
       </label>
       <fieldset className="field">
         <legend>Room</legend>
         <div className="chips">
           {rooms.map((r) => (
-            <button key={r} type="button" className="chip" aria-pressed={!other && r === room} onClick={() => (setRoom(r), setOther(false))}>
+            <button key={r} type="button" className="chip" aria-pressed={!other && r === room} onClick={() => say({ room: r, other: false })}>
               {r}
             </button>
           ))}
-          <button type="button" className="chip" aria-pressed={other} onClick={() => (setOther(true), setRoom(''))}>
+          <button type="button" className="chip" aria-pressed={other} onClick={() => !other && say({ room: '', other: true })}>
             <Plus aria-hidden /> Another room
           </button>
         </div>
-        {other && <input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="Kids' room" aria-label="Name of the room" autoFocus={rooms.length > 0} maxLength={80} />}
+        {other && <input value={room} onChange={(e) => say({ room: e.target.value })} placeholder="Kids' room" aria-label="Name of the room" autoFocus={rooms.length > 0 && !room} autoCapitalize="sentences" autoComplete="off" maxLength={80} />}
       </fieldset>
       <label className="field">
         <span>Width in centimetres, if you have a tape measure at hand</span>
-        <input value={width} onChange={(e) => setWidth(e.target.value)} inputMode="decimal" placeholder="80" aria-invalid={bad} />
-        <small>{photographed ? 'Outside edge to outside edge. The height follows from the photo. You can add this later.' : 'Outside edge to outside edge. You can add this later.'}</small>
+        <input
+          value={width}
+          onChange={(e) => (setTold(false), say({ width: e.target.value }))}
+          onBlur={() => setTold(true)}
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="80"
+          aria-invalid={told && wrong}
+        />
+        {told && wrong ? (
+          <small className="is-bad">{LIKE_THIS}. You can also leave it empty.</small>
+        ) : (
+          <small>{photographed ? 'Outside edge to outside edge. The height follows from the photo. You can add this later.' : 'Outside edge to outside edge. You can add this later.'}</small>
+        )}
       </label>
-      <button type="submit" className="button" disabled={busy || !name.trim() || !room.trim() || bad}>
+      {doubt && <p role="status">{DOUBT}</p>}
+      <button type="submit" className="button" disabled={busy || !name.trim() || !room.trim()}>
         {busy ? 'Saving' : photographed ? 'Add it and read the photo' : 'Add it'}
       </button>
     </form>

@@ -49,6 +49,7 @@ export interface Talk extends TalkState {
   /** The last question once more, when its answer went wrong. */
   again: () => void;
   listen: () => void;
+  type: () => string;
   stop: () => void;
   /** That was the question; no need to wait for the silence after it. */
   done: () => void;
@@ -147,6 +148,7 @@ export class Conversation {
   private running?: AbortController;
   private hearing?: Hearing;
   private photo?: Blob;
+  private byHand = false;
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -200,6 +202,7 @@ export class Conversation {
   }
 
   enter() {
+    if (this.name) tidings.set(this.name, false);
     this.watched = true;
   }
 
@@ -305,7 +308,10 @@ export class Conversation {
       if (!whole) throw new Error(BROKEN);
       tell(false);
       if (!this.state.said.length) throw new Error(EMPTY);
-      if (!this.watched) this.came?.(this.state.said);
+      if (!this.watched) {
+        this.came?.(this.state.said);
+        if (this.name) tidings.set(this.name, true);
+      }
       await read;
     } catch (error) {
       if (!over()) this.set({ phase: 'idle', doing: undefined, trouble: troubleWith(error) });
@@ -313,11 +319,26 @@ export class Conversation {
     }
     if (over()) return;
     // A spoken conversation goes on until somebody says nothing, or taps to stop.
-    if (this.state.aloud && settings.sound) this.hear(true);
+    if (this.state.aloud && settings.sound && !this.byHand) this.hear(true);
     else this.set({ phase: 'idle', doing: undefined });
   }
 
-  listen = () => this.hear(false);
+  listen = () => {
+    this.byHand = false;
+    this.hear(false);
+  };
+
+  /**
+   * Somebody would rather type: from now on nobody listens, but an answer that is under way still
+   * comes. Gives what was heard of a question so far, to go on with.
+   */
+  type = (): string => {
+    this.byHand = true;
+    const { phase, heard } = this.state;
+    if (phase !== 'listening') return '';
+    this.stop();
+    return heard;
+  };
 
   private hear(again: boolean) {
     this.quiet();
@@ -357,6 +378,23 @@ export class Conversation {
 
 const open = new Map<string, Conversation>();
 
+/** Talks with an answer nobody has read yet. */
+const tidings = {
+  of: new Set<string>(),
+  told: new Set<() => void>(),
+  set(name: string, waits: boolean) {
+    if (this.of.has(name) === waits) return;
+    if (waits) this.of.add(name);
+    else this.of.delete(name);
+    this.told.forEach((tell) => tell());
+  },
+};
+const onTidings = (tell: () => void) => (tidings.told.add(tell), () => void tidings.told.delete(tell));
+
+/** Whether an answer waits in this talk. */
+export const useAnswerWaits = (name: string) => useSyncExternalStore(onTidings, () => tidings.of.has(name));
+
+
 function conversation(name: string | undefined, came?: (answer: Said[]) => void): Conversation {
   if (!name) return new Conversation();
   const there = open.get(name);
@@ -383,8 +421,8 @@ export function useTalk(screen: Front, { see, name, came }: { see?: () => Promis
   const shown = (state.phase === 'listening' && !state.heard && state.past.at(-1)) || state;
   const answer = shown.said.map((s) => s.text).join('\n\n');
   const books = useMemo(() => shown.said.flatMap((s) => s.books), [shown.said]);
-  const { ask, again, listen, stop, done, forget, level } = talk;
-  return { ...state, shown, answer, books, ask, again, listen, stop, done, forget, level };
+  const { ask, again, listen, type, stop, done, forget, level } = talk;
+  return { ...state, shown, answer, books, ask, again, listen, type, stop, done, forget, level };
 }
 
 /** Who is speaking at this moment. */

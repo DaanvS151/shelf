@@ -441,18 +441,16 @@
   height: 14px;
   vertical-align: -2px;
 }
-.mine {
-  display: inline-flex;
+.opinion {
   margin-left: 8px;
-  color: light-dark(#8a6a12, #e2c26a);
   vertical-align: -1px;
 }
-svg.mine,
-.mine svg {
+svg.opinion,
+.opinion svg {
   width: 13px;
   height: 13px;
 }
-.mine svg {
+.opinion svg {
   fill: currentColor;
 }
 .is-away,
@@ -1019,7 +1017,7 @@ svg.mine,
   color: var(--ink-2);
   font-weight: 600;
 }
-.wishes[aria-pressed='true'] svg {
+.heart[aria-pressed='true'] svg {
   fill: var(--ribbon);
   color: var(--ribbon);
 }

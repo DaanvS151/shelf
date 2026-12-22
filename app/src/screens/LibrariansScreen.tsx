@@ -6,6 +6,9 @@ import { toast } from '../components/Toasts';
 import { MOST, nameOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
 import { hush, introduce, warmUp } from '../lib/voice';
 
+/** What somebody says is there to be read along, also when it starts below the screen. */
+const inView = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
 export default function LibrariansScreen({ about }: { /** What they were talking about, to go on with it. */ about?: string }) {
   const [room, setRoom] = useState(persona.room);
   const many = room.length > 1;
@@ -45,7 +48,7 @@ export default function LibrariansScreen({ about }: { /** What they were talking
               </span>
               <b>{p.name}</b>
               {p.from && <small>{p.from}</small>}
-              {playing === p.key ? <q>{p.sample}</q> : <span>{p.line}</span>}
+              {playing === p.key ? <q ref={inView}>{p.sample}</q> : <span>{p.line}</span>}
             </button>
             <button type="button" className="round cast__hear" aria-label={playing === p.key ? 'Stop' : `Hear ${p.name}`} onClick={() => void play(p)}>
               {playing === p.key ? <Square /> : <Play />}

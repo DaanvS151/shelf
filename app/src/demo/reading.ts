@@ -71,7 +71,7 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
     if (!signal.aborted) sofar([...had, ...more].flatMap((raw) => thing(raw) ?? []));
   };
   try {
-    const sample = await unlessStopped(claude());
+    const sample = await unlessStopped(claude(true));
     const images = await unlessStopped(pictures(sample, photo));
     for (let n = 0; ; n++) {
       try {

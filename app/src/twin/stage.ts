@@ -5,7 +5,7 @@
  */
 import { Box3, type BufferGeometry, CustomToneMapping, Matrix4, type Mesh, PerspectiveCamera, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Id, Unit } from '../data/types';
-import { asItIs, blocksOf, footOf, solidsOf, sorted, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
+import { asItIs, blocksOf, footOf, solidsOf, sorted, shelfAt, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
 import { CloseUps, type Wanted } from './close';
 import { maker, ornamentsOf, type Placed } from './decor';
@@ -92,6 +92,7 @@ export class Stage {
   private readonly sounds = new Sounds();
   /** The ornament we went to look at, from its own best side. */
   private visiting?: { thing: Thing; view: Angle; back: View };
+  private visited?: { id: Id; at: number };
   private shown?: Shown;
   private spaces: Space[] = [];
   private arrangement?: Arrangement;
@@ -416,6 +417,13 @@ export class Stage {
     this.wake();
   }
 
+  /** What somebody has right in front of them: the ornament they just woke up, or the shelf they came close to. */
+  get facing(): { item?: Id; shelf?: Id } {
+    if (this.visited && (this.visiting || performance.now() - this.visited.at < 45_000)) return { item: this.visited.id };
+    if (this.isHome || this.order !== 'real' || this.goal.d > 2.1) return {};
+    return { shelf: shelfAt(this.spaces, this.goal.x, this.goal.y) };
+  }
+
   get isHome() {
     return this.goal.d > this.farthest() * 0.9;
   }
@@ -444,6 +452,7 @@ export class Stage {
   }
 
   private frameShelf(space: Space, x: number) {
+    this.visited = undefined;
     const d = this.shelfDistance(space);
     const half = this.halfWide() * d;
     const [from, to] = [space.left + half - 0.03, space.right - half + 0.03];
@@ -712,6 +721,7 @@ export class Stage {
     this.hooks.touched();
     this.hooks.pick(undefined);
     thing.playing = true;
+    this.visited = { id: thing.placed.id, at: performance.now() };
     thing.ornament.play();
     const { view, size } = thing.ornament;
     if (view) {

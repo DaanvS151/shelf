@@ -1,5 +1,5 @@
 /** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
-import { Camera, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
+import { BookOpen, Camera, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
@@ -14,10 +14,13 @@ import { Sheet } from '../components/Sheet';
 import { ShelfRow } from '../components/ShelfRow';
 import { toast } from '../components/Toasts';
 import { sortable, sortBy, surnameFirst, type Book, type Library } from '../data/library';
+import { now } from '../data/changes';
 import { change, sync } from '../data/store';
 import { heldIn, runOf } from '../data/types';
 import type { Item, Reading, Series, Unit, Volume, Wish } from '../data/types';
 import { bounds } from '../lib/geometry';
+import { renamed } from '../twin/decor/kinds';
+import { centimetres, LIKE_THIS } from '../lib/measure';
 import { tick, useSideways, useSize } from '../lib/hooks';
 import { go, goBack, note } from '../lib/router';
 import { brief, capital, numbers, plural, volumeNumber, when, yearIn } from '../lib/text';
@@ -204,7 +207,7 @@ export function AllSeriesScreen({ library }: { library: Library }) {
           <Section title="Complete">
             <div className="serieslist">
               {complete.map((s) => (
-                <SeriesCard key={s.id} library={library} series={s} line={`All ${runOf(s).length}`} />
+                <SeriesCard key={s.id} library={library} series={s} line={runOf(s).length === 2 ? 'Both volumes' : `All ${plural(runOf(s).length, 'volume')}`} />
               ))}
             </div>
           </Section>
@@ -289,7 +292,7 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
             <GhostRow title={volume.title} line={wanted ? 'On the wish list' : ['Not here', volume.year].filter(Boolean).join(' · ')} />
             <button
               type="button"
-              className="round wishes"
+              className="round heart"
               aria-pressed={Boolean(wanted)}
               aria-label={wanted ? `Take ${volume.title} off the wish list` : `Add ${volume.title} to the wish list`}
               onClick={() => (wanted ? unwish(wanted) : wish(volume))}
@@ -405,46 +408,36 @@ export function UnitScreen({ library, id }: { library: Library; id: string }) {
 const KNOWN_BY = {
   tape: 'Measured with a tape.',
   books: 'Worked out from books of known size.',
-  guess: 'Guessed from the photo; measure the width to make every size right.',
+  guess: 'A guess. Measure the width to make every size right.',
 };
 
 function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
   const [sheet, setSheet] = useState<'name' | 'size' | 'remove'>();
-  const [busy, setBusy] = useState(false);
   const room = library.rooms.get(unit.room);
-  const books = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.copy).length;
+  const [wrong, setWrong] = useState<string>();
   const known = KNOWN_BY[unit.appearance?.measured || 'guess'];
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const typed = new FormData(e.currentTarget);
     const text = (key: string) => String(typed.get(key) ?? '').trim();
     if (sheet === 'size') {
-      const cm = Number(text('width').replace(',', '.'));
-      if (!(cm >= 15 && cm <= 1500)) return toast('Give the width in centimetres, such as 80', { bad: true });
+      const cm = centimetres(text('width'));
+      if (!cm) return setWrong(`${LIKE_THIS}.`);
       void change({ kind: 'measure_unit', unit: unit.id, width_mm: cm * 10 });
       toast('Every size in this bookcase follows');
     } else {
-      if (text('name') && text('name') !== unit.name) void change({ kind: 'rename_unit', unit: unit.id, name: text('name') });
-      if (room && text('room') && text('room') !== room.name) void change({ kind: 'rename_room', room: room.id, name: text('room') });
+      const [name, called] = [capital(text('name')), capital(text('room'))];
+      if (!name || !called) return setWrong(name ? 'The room needs a name.' : 'It needs a name.');
+      if (name !== unit.name) void change({ kind: 'rename_unit', unit: unit.id, name });
+      if (room && called !== room.name) void change({ kind: 'rename_room', room: room.id, name: called });
     }
     setSheet(undefined);
   };
-  const remove = async () => {
-    setBusy(true);
-    try {
-      await api.removePlace(unit.id);
-      await sync();
-      toast(`${capital(unit.name)} is gone`);
-      goBack('/');
-    } catch (error) {
-      toast((error as Error).message, { bad: true });
-      setBusy(false);
-    }
-  };
+  const show = (which: typeof sheet) => (setWrong(undefined), setSheet(which));
   return (
     <Section title="About this place">
       <div className="sets">
-        <button type="button" className="set" onClick={() => setSheet('size')}>
+        <button type="button" className="set" onClick={() => show('size')}>
           <span className="set__text">
             <b>
               {Math.round(unit.width / 10)} × {Math.round(unit.height / 10)} cm
@@ -453,7 +446,7 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
           </span>
           <Ruler aria-hidden />
         </button>
-        <button type="button" className="set" onClick={() => setSheet('name')}>
+        <button type="button" className="set" onClick={() => show('name')}>
           <span className="set__text">
             <b>Change the name</b>
             <span>{[capital(unit.name), room?.name].filter(Boolean).join(', ')}</span>
@@ -468,39 +461,33 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
         </button>
       </div>
       {sheet === 'remove' ? (
-        <Sheet title={`Remove ${unit.name}?`} onClose={() => setSheet(undefined)}>
-          <div className="stack">
-            <p>
-              {books
-                ? `${plural(books, 'book')} still ${books === 1 ? 'stands' : 'stand'} here. Move them to another shelf first, or scan them where they are now.`
-                : 'No books stand here. Ornaments and spines without a name go with it.'}
-            </p>
-            <button type="button" className="button button--bad" disabled={busy || books > 0} onClick={() => void remove()}>
-              {busy ? 'Removing' : 'Remove it'}
-            </button>
-          </div>
-        </Sheet>
+        <RemovePlace library={library} unit={unit} onClose={() => setSheet(undefined)} />
       ) : (
         sheet && (
           <Sheet title={sheet === 'size' ? 'How wide is it?' : 'What is it called?'} onClose={() => setSheet(undefined)}>
-            <form className="stack" onSubmit={submit}>
+            <form className="stack" onSubmit={submit} onInput={() => setWrong(undefined)}>
               {sheet === 'size' ? (
                 <label className="field">
                   <span>Width in centimetres</span>
-                  <input name="width" inputMode="decimal" defaultValue={(unit.width / 10).toFixed(1)} data-first />
+                  <input name="width" inputMode="decimal" autoComplete="off" defaultValue={Math.round(unit.width) / 10} onFocus={(e) => e.target.select()} data-first />
                   <small>Outside edge to outside edge, at the front. The height and every book follow from it.</small>
                 </label>
               ) : (
                 <>
                   <label className="field">
                     <span>Name</span>
-                    <input name="name" defaultValue={unit.name} maxLength={80} />
+                    <input name="name" autoComplete="off" defaultValue={capital(unit.name)} maxLength={80} onFocus={(e) => e.target.select()} data-first />
                   </label>
                   <label className="field">
                     <span>Room</span>
-                    <input name="room" defaultValue={room?.name} maxLength={80} />
+                    <input name="room" autoComplete="off" defaultValue={room && capital(room.name)} maxLength={80} />
                   </label>
                 </>
+              )}
+              {wrong && (
+                <p className="is-bad" role="alert">
+                  {wrong}
+                </p>
               )}
               <button type="submit" className="button">
                 Save
@@ -510,6 +497,57 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
         )
       )}
     </Section>
+  );
+}
+
+/** A place goes. Its books stay in the library, or go along with it. */
+function RemovePlace({ library, unit, onClose }: { library: Library; unit: Unit; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const items = unit.compartments.flatMap((c) => library.itemsOn(c.id));
+  const copies = items.flatMap((i) => library.copies.get(i.copy ?? '') ?? []);
+  const here = copies.filter((c) => c.status === 'on_shelf');
+  const away = copies.length - here.length;
+  const unnamed = items.length - copies.length;
+  const remove = async (booksToo: boolean) => {
+    setBusy(true);
+    try {
+      await sync(); // what was done here just now goes first
+      for (let n = 0; booksToo && n < here.length; n += 100) {
+        const results = await api.ops(here.slice(n, n + 100).map((c) => ({ kind: 'remove', copy: c.id, id: crypto.randomUUID(), at: now() })));
+        const refused = results.find((r) => !r.ok);
+        if (refused) throw new Error(String(refused.error));
+      }
+      await api.removePlace(unit.id);
+      await sync();
+      toast(`${capital(unit.name)} is gone${here.length ? (booksToo ? ', and its books too' : '. Its books are still in the library') : ''}`);
+      goBack('/');
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+      setBusy(false);
+      void sync();
+    }
+  };
+  return (
+    <Sheet title={`Remove ${capital(unit.name)}?`} onClose={onClose}>
+      <div className="stack">
+        <p>
+          {here.length
+            ? `${plural(here.length, 'book')} ${here.length === 1 ? 'stands' : 'stand'} here. You can keep ${here.length === 1 ? 'it' : 'them'} in the library, without a place until you move or scan ${here.length === 1 ? 'it' : 'them'} somewhere else.`
+            : 'No books stand here.'}
+          {away > 0 && ` ${away} more ${away === 1 ? 'belongs here but is' : 'belong here but are'} not on the shelf now. ${away === 1 ? 'It stays' : 'Those stay'} in the library.`}
+          {unnamed > 0 && ' Ornaments and spines without a name go with it.'}
+          {" This can't be undone."}
+        </p>
+        {here.length > 0 && (
+          <button type="button" className="button" disabled={busy} onClick={() => void remove(false)}>
+            Remove it, keep the {here.length === 1 ? 'book' : 'books'}
+          </button>
+        )}
+        <button type="button" className="button button--bad" disabled={busy} onClick={() => void remove(true)}>
+          {busy ? 'Removing' : here.length ? `Remove it and its ${plural(here.length, 'book')}` : 'Remove it'}
+        </button>
+      </div>
+    </Sheet>
   );
 }
 
@@ -593,17 +631,28 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
   const [naming, setNaming] = useState(false);
   const unit = library.shelves.get(item.shelf)?.unit;
   const name = item.label ?? 'Ornament';
-  const rename = async (e: FormEvent<HTMLFormElement>) => {
+  const { id, label, is } = item;
+  const asItWas = () => label && change({ kind: 'name_item', item: id, label, is });
+  const rename = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const text = String(new FormData(e.currentTarget).get('name')).trim();
     setNaming(false);
-    if (!text || text === name) return;
-    try {
-      await api.notABook(item.id, text);
-      await sync();
-    } catch (error) {
-      toast((error as Error).message, { bad: true });
-    }
+    if (!text || text === label) return;
+    void change({ kind: 'name_item', item: id, ...renamed(item, text) });
+    toast(`It's called ${text} now`, label ? { action: { label: 'Undo', run: () => void asItWas() } } : {});
+  };
+  const isBook = () => {
+    const done = change({ kind: 'reopen', item: id });
+    const undo = async () => {
+      try {
+        await done;
+        await api.notABook(id, label);
+        await (asItWas() || sync());
+      } catch (error) {
+        toast((error as Error).message, { bad: true });
+      }
+    };
+    toast('Back among the books', { action: { label: 'Undo', run: () => void undo() } });
   };
   return (
     <main>
@@ -625,11 +674,16 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
           {unit && <PlacePhoto item={item} unit={unit} alt={name} />}
         </div>
         <AskRow about={`item:${item.id}`} />
+        <p>
+          <button type="button" className="textlink" onClick={isBook}>
+            <BookOpen aria-hidden /> It is a book after all
+          </button>
+        </p>
       </div>
       {naming && (
         <Sheet title="What do you call it?" onClose={() => setNaming(false)}>
-          <form className="stack" onSubmit={(e) => void rename(e)}>
-            <input name="name" defaultValue={name} aria-label="Name" maxLength={80} autoComplete="off" data-first />
+          <form className="stack" onSubmit={rename}>
+            <input name="name" defaultValue={label} placeholder="A name" aria-label="Name" required maxLength={80} autoComplete="off" data-first />
             <button className="button">Keep this name</button>
           </form>
         </Sheet>
@@ -649,7 +703,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
   const answer = async (work: Promise<unknown>, text: string) => {
     try {
       await work;
-      toast(text);
+      toast(text, { action: { label: 'Undo', run: () => void change({ kind: 'reopen', item: id }) } });
       await sync();
       goBack();
     } catch (error) {
@@ -690,7 +744,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
               <button type="button" className="button button--soft" onClick={() => setNaming(true)}>
                 I know this book
               </button>
-              <button type="button" className="button button--soft" onClick={() => void answer(api.notABook(item.id), 'Marked as an ornament')}>
+              <button type="button" className="button button--soft" onClick={() => void answer(api.notABook(item.id), 'Not a book')}>
                 Not a book
               </button>
             </p>

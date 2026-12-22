@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { brief, capital, numbers, ordinal, plural, prose, volumeNumber, when, yearIn } from './text';
+import { brief, capital, numbers, ordinal, plural, prose, tidied, volumeNumber, when, whoIs, yearIn } from './text';
 
 it('counts in words', () => {
   expect(plural(0, 'book')).toBe('0 books');
@@ -88,4 +88,18 @@ it('sets titles in italics and leaves out what belongs to the database', () => {
 
 it('finds the year in any kind of date', () => {
   expect(['24 Aug 1936', '1936-08-24', '1936', '620 BC', '21', undefined].map(yearIn)).toEqual(['1936', '1936', '1936', '620 BC', undefined, undefined]);
+});
+
+describe('what was typed in a hurry', () => {
+  it.each([
+    ['die uile omnibus 1', 'Die Uile Omnibus 1'],
+    ['the lord of the rings', 'The Lord of the Rings'],
+    ['CIRCE', 'Circe'],
+    ['IQ84', 'IQ84'],
+    ['  Fiela se   Kind ', 'Fiela se Kind'],
+    ["'n vlieg", "'N Vlieg"],
+  ])('%s becomes %s', (typed, tidy) => expect(tidied(typed)).toBe(tidy));
+  it('a borrower is a name or somebody of ours', () => {
+    expect([whoIs('jan pieters'), whoIs('my sister')]).toEqual(['Jan Pieters', 'My sister']);
+  });
 });

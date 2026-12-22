@@ -2,7 +2,7 @@
 import type { Library } from '../../data/library';
 import type { Id, Item, Unit } from '../../data/types';
 import { picture } from '../../api';
-import { kindOf } from './kinds';
+import { kindOf, whatIs } from './kinds';
 import type { Maker, Spec } from './kit';
 
 /** Each is fetched when it is needed for the first time. */
@@ -49,7 +49,7 @@ export interface Placed {
 const MM = 0.001;
 
 export function specOf(item: Item, deepest = 0.24): Spec | undefined {
-  const name = kindOf(item.label);
+  const name = kindOf(item);
   if (item.kind !== 'prop' || !name) return undefined;
   const kind = canMake(name) ? name : 'standee';
   const [x0, y0, x1, y1] = item.box ?? [0, 0, 100, 150];
@@ -64,7 +64,7 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
   const chess: Item[] = [];
   for (const shelf of unit.compartments) {
     for (const item of library.itemsOn(shelf.id)) {
-      const kind = item.kind === 'prop' ? kindOf(item.label) : undefined;
+      const kind = item.kind === 'prop' ? kindOf(item) : undefined;
       if (!kind || !item.box || fixtures.some((f) => f.kind === kind && kind !== 'chess')) continue;
       if (kind === 'chess') {
         chess.push(item);
@@ -99,8 +99,8 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
 function rowsOf(pieces: Item[], tall: number): Record<string, [number, number, number][]> {
   const out: Record<string, [number, number, number][]> = {};
   const board = /board/i;
-  const dark = pieces.filter((p) => /black|dark/i.test(p.label ?? '') && !board.test(p.label ?? ''));
-  const light = pieces.filter((p) => !dark.includes(p) && !board.test(p.label ?? ''));
+  const dark = pieces.filter((p) => /black|dark/i.test(whatIs(p) ?? '') && !board.test(whatIs(p) ?? ''));
+  const light = pieces.filter((p) => !dark.includes(p) && !board.test(whatIs(p) ?? ''));
   for (const [name, row] of [['dark', dark], ['light', light]] as const) {
     if (!row.length) continue;
     const left = Math.min(...row.map((p) => p.box![0]));

@@ -9,7 +9,7 @@ import { nameOf, persona, personaOf } from "../lib/persona";
 import { reducedMotion } from "../lib/router";
 import { canHear, useSpeaker, type Talk } from "../lib/talk";
 import { settings } from "../lib/voice";
-import { Link, placeLine, statusLine } from "./Bits";
+import { copiesLine, Link, placeLine, statusLine } from "./Bits";
 import { BookCover, Cover } from "./Cover";
 import { Face } from "./Faces";
 import { Spine } from "./Spine";
@@ -186,8 +186,9 @@ export function Mentioned({
               <span>
                 <b>{book.work.title}</b>
                 <small>
-                  {(book.copies.length === 1 && statusLine(book.copies[0])) ||
-                    (place ? placeLine(place) : book.copies.map(statusLine).find(Boolean))}
+                  {book.copies.length > 1
+                    ? copiesLine(book)
+                    : statusLine(book.copies[0]) || (place ? placeLine(place) : "No place yet")}
                 </small>
               </span>
             </Link>
@@ -313,6 +314,7 @@ export function TypeQuestion({
         aria-label="Type a question"
         onClick={() => (
           setTyping(true),
+          setText(talk.type()),
           setTimeout(() => field.current?.focus(), 40)
         )}
       >

@@ -518,7 +518,8 @@ export function takeBack(shelf: Shelf, before: Part, after: Part) {
 
   const owned = has(all);
   const known = has(stay);
-  const back = [...items.values()].flatMap(({ was }) => (was && !known(was.id) && (!was.copy || (owned(was.copy) && !standing.has(was.copy))) ? [was] : []));
+  const shelves = new Set(now.units.flatMap((u) => u.compartments.map((c) => c.id))); // one may have been removed since
+  const back = [...items.values()].flatMap(({ was }) => (was && shelves.has(was.shelf) && !known(was.id) && (!was.copy || (owned(was.copy) && !standing.has(was.copy))) ? [was] : []));
 
   const wishes = [...changes(before.wishlist, after.wishlist).values()].flatMap(({ was, became }) => (was && !became && !has(now.wishlist)(was.id) ? [was] : []));
   const wishlist = [...now.wishlist, ...wishes];

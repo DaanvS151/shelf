@@ -19,6 +19,7 @@ import { bounds } from '../lib/geometry';
 import { go, goBack } from '../lib/router';
 import { isHeic } from '../lib/files';
 import { allSent, forget, leaveOut, moveTo, send, sendAgain, tidy, tooLate, useShots, type Shot } from '../lib/sending';
+import { fresh as freshIn, isDoubtful, told } from '../lib/report';
 import { capital, plural } from '../lib/text';
 
 const PREVIEW = import.meta.env.MODE === 'demo';
@@ -314,7 +315,7 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
     <main className="wall waiting">
       <div>
         <header>
-          <h1>{finished ? 'All read' : read < captures.length ? (many ? `Reading photo ${read + 1} of ${captures.length}` : 'Reading your photo') : 'Comparing with last time'}</h1>
+          <h1>{finished ? 'All read' : read < captures.length ? (many ? `Reading ${scan.overview ? 'shelf' : 'photo'} ${read + 1} of ${captures.length}` : 'Reading your photo') : 'Comparing with last time'}</h1>
           <p>{found ? `${plural(found, 'book')} ${finished ? 'on this scan' : 'so far'}` : finished ? '' : 'A full shelf takes up to a minute.'}</p>
         </header>
         {shown && <ReadPhoto key={shown.id} capture={shown} live onRead={next} />}
@@ -387,21 +388,15 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
     for (const e of scan.entries ?? []) if (e.compartment) out.set(e.compartment, [...(out.get(e.compartment) ?? []), e]);
     return [...out].filter(([s]) => library.shelves.has(s));
   }, [scan, library]);
-  const c = scan.counts;
   const open = entries.flatMap((e) => (e.type === 'to_review' && e.placement && library.items.get(e.placement)?.question ? e.placement : []));
-  const moved = c.moved_in ?? 0;
   const hands = scan.captures?.flatMap((p) => p.loose ?? []) ?? [];
   const lost = scan.lost - (scan.captures?.filter((p) => p.loose).length ?? 0);
   const unplaced = scan.captures?.filter((p) => p.status === 'done' && !p.placed && !p.loose).length ?? 0;
   // The most telling of these is the headline, the others follow it.
-  const [head = hands.length ? plural(hands.length, 'book') : 'All as it was', ...rest] = [
-    c.new && plural(c.new, 'new book'),
-    moved && `${plural(moved, 'book')} moved here from another shelf`,
-    c.found && `${plural(c.found, 'book')} came back`,
-    c.not_seen && `${plural(c.not_seen, 'book')} ${c.not_seen === 1 ? "isn't" : "aren't"} there any more`,
-    c.needs_photo && `${plural(c.needs_photo, 'book')} couldn't be read`,
-    c.unchanged && `${plural(c.unchanged, 'book')} ${c.unchanged === 1 ? 'is' : 'are'} where you left ${c.unchanged === 1 ? 'it' : 'them'}`,
-  ].filter(Boolean);
+  const [head, ...rest] = told(scan, hands.length ? plural(hands.length, 'book') : scan.overview ? 'No books seen yet' : 'All as it was');
+  const undone = scan.status === 'undone';
+  const place = scan.overview ? library.units.get(scan.captures?.find((p) => p.unit)?.unit ?? '') : undefined;
+  const doubtful = place && isDoubtful(scan);
   const undo = async () => {
     setUndoing(true);
     try {
@@ -421,11 +416,19 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
       <header className="wall wall--plain">
         <TopBar back="/scan" />
         <div className="page page--head">
-          <h1>{scan.status === 'undone' ? 'Undone' : head}</h1>
-          {scan.status === 'undone' ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{capital(rest.join(', '))}.</p>}
-          {lost > 0 && <p>{plural(lost, 'photo')} couldn't be used{unplaced ? `: I don't know which shelf ${unplaced === 1 ? 'one of them shows' : 'they show'}` : ''}.</p>}
-          {scan.overview && <p>This was a first look from a distance. Photograph each shelf from close by to read the rest.</p>}
+          <h1>{undone ? 'Undone' : head}</h1>
+          {undone ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{capital(rest.join(', '))}.</p>}
+          {!undone && lost > 0 && <p>{scan.overview ? plural(lost, 'shelf', 'shelves') : plural(lost, 'photo')} couldn't be {scan.overview ? 'read' : 'used'}{unplaced ? `: I don't know which shelf ${unplaced === 1 ? 'one of them shows' : 'they show'}` : ''}.</p>}
+          {doubtful && <p>There is hardly anything on these shelves. Was it a photo of something else? Then you can remove {capital(place.name)} again.</p>}
+          {!undone && scan.overview && !doubtful && <p>{place ? 'This was a first look from a distance. Photograph each shelf from close by to read the rest.' : 'This place has been removed since.'}</p>}
           <Late scan={scan.id} tone="button--light" />
+          {doubtful && (
+            <p className="buttons">
+              <Link className="button button--light" to={`/unit/${place.id}`}>
+                Go to {capital(place.name)} <ChevronRight aria-hidden />
+              </Link>
+            </p>
+          )}
           {open.length > 0 && (
             <p className="buttons">
               <Link className="button button--light" to={`/review?only=${open}`}>
@@ -436,7 +439,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
         </div>
       </header>
       <div className="page">
-        {scan.status !== 'undone' && byShelf.map(([shelf, list]) => <ShelfReport key={shelf} library={library} shelf={shelf} entries={list} />)}
+        {!undone && byShelf.map(([shelf, list]) => <ShelfReport key={shelf} library={library} shelf={shelf} entries={list} />)}
         {scan.status === 'done' && hands.length > 0 && (
           <Section title="Not on a shelf">
             <InHand library={library} books={hands} />
@@ -459,6 +462,7 @@ function Failed({ library, scan, reload }: { library: Library; scan: Scan; reloa
   const lost = scan.captures?.filter((c) => c.status === 'done' && !c.placed && c.found) ?? [];
   const [settled, setSettled] = useState(false);
   // A photo that was read and has no books in it will have none the next time.
+  const place = scan.overview ? library.units.get(scan.captures?.find((c) => c.unit)?.unit ?? '') : undefined;
   const again = scan.error && scan.captures?.some((c) => c.status !== 'done' || (c.placed && c.found));
   const run = async (work: Promise<unknown>) => {
     try {
@@ -501,16 +505,19 @@ function Failed({ library, scan, reload }: { library: Library; scan: Scan; reloa
           ))}
         </div>
       ) : (
-        <Empty title="This scan couldn't be finished">
-          <p>{scan.error ? `${scan.error}. ` : ''}Nothing on your shelves was changed.</p>
+        <Empty title={place && !again ? 'No books seen yet' : "This scan couldn't be finished"}>
+          <p>
+            {scan.error ? `${scan.error}. ` : ''}
+            {place ? `${capital(place.name)} is in the library. You can photograph its shelves from close by, or remove it when the photo was of something else.` : 'Nothing on your shelves was changed.'}
+          </p>
           <p className="buttons">
             {again && (
               <button type="button" className="button" onClick={() => void run(Promise.resolve())}>
                 Try again
               </button>
             )}
-            <Link className={`button${again ? ' button--soft' : ''}`} to="/scan" replace>
-              Take other photos
+            <Link className={`button${again ? ' button--soft' : ''}`} to={place ? `/unit/${place.id}` : '/scan'} replace>
+              {place ? `Go to ${capital(place.name)}` : 'Take other photos'}
             </Link>
           </p>
         </Empty>
@@ -606,7 +613,7 @@ function ShelfReport({ library, shelf, entries }: { library: Library; shelf: Id;
       {fresh.length > 0 &&
         (fresh.length > 5 ? (
           <details className="more">
-            <summary>{plural(fresh.length, 'new book')}</summary>
+            <summary>{freshIn(fresh)}</summary>
             <ul className="log">{fresh.map(row)}</ul>
           </details>
         ) : (

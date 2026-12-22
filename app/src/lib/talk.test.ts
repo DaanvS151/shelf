@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, type LibrarianEvent } from '../api';
 import { keep } from './keep';
 import { Conversation, STOPPED, type Said } from './talk';
+import { useEars, type Ear } from './voice';
 
 type Asked = Parameters<typeof api.ask>[0];
 
@@ -158,5 +159,27 @@ describe('a talk', () => {
     await rest();
     talk.leave();
     expect(talk.state.phase).toBe('idle');
+  });
+
+  it('stops listening for whoever takes the keyboard, and keeps what was heard so far', async () => {
+    const { says, ends, rest } = librarian();
+    let ear: Ear | undefined;
+    let ears = 0;
+    useEars((e) => ((ear = e), ears++, { stop: () => undefined, cancel: () => undefined }) as unknown as ReturnType<NonNullable<Parameters<typeof useEars>[0]>>);
+    const talk = new Conversation();
+    talk.enter();
+    talk.listen();
+    ear!.words('Where is', false);
+    expect(talk.type()).toBe('Where is');
+    expect(talk.state.phase).toBe('idle');
+    talk.listen();
+    ear!.done('Where is Dune?');
+    expect(talk.type()).toBe('');
+    await rest();
+    await says('In the loft.');
+    await ends();
+    expect(text(talk)).toBe('In the loft.');
+    expect(ears).toBe(2);
+    useEars(null);
   });
 });

@@ -43,7 +43,17 @@ from shelf.services.catalog import (
     save_copy,
     save_work,
 )
-from shelf.services.scans import ScanError, before_state, close_loans, final_reading
+from shelf.services.scans import (
+    ScanError,
+    before_state,
+    close_loans,
+    final_reading,
+    reopen_loan,
+    restore_placement,
+)
+from shelf.services.snapshot import what_they_are
+
+NAMELESS = "object"  # it is no book, and nobody said what it is (app: twin/decor/kinds.ts)
 
 
 class ReviewService:
@@ -73,11 +83,10 @@ class ReviewService:
                 if not proposal:
                     raise ScanError("There is no suggestion to accept; search for the book")
                 book = BookCandidate.model_validate(proposal)
+            was = _as_it_was(db, placement)
             copy = attach(db, placement, detection, book, user_id)
-            if review is not None:
-                review.status, review.resolved_by = ReviewStatus.RESOLVED, user_id
-                review.resolved_at = datetime.now(UTC)
-                review.resolution = {"copy": str(copy.id)}
+            answer = {"copy": str(copy.id), "was": was}
+            _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
             _update_report(
                 db, placement, {"type": "new", "copy": str(copy.id), "title": book.title}
             )
@@ -89,21 +98,29 @@ class ReviewService:
     ) -> None:
         with self.sessions.begin() as db:
             placement = _open_item(db, placement_id)
+            bump(db, placement.library_id)
+            if placement.kind == ItemKind.NON_BOOK:
+                if label:
+                    what = what_they_are(db, [placement]).get(placement.id)
+                    name_item(db, placement, user_id, label, what)
+                return
+            answer = {"is": label or NAMELESS, "was": _as_it_was(db, placement)}
             placement.kind = ItemKind.NON_BOOK
-            placement.label = (label or placement.label or "object")[:200]
+            placement.label = (label or placement.label or "")[:200] or None
             detection = _detection(db, placement)
             if detection is not None:
                 detection.status = DetectionStatus.NOT_A_BOOK
-            answer = {"not_a_book": placement.label}
+            answer["not_a_book"] = placement.label
             _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
-            _update_report(db, placement, {"type": "prop", "title": placement.label})
-            bump(db, placement.library_id)
+            title = placement.label or "Ornament"
+            _update_report(db, placement, {"type": "prop", "title": title})
 
     def skip(self, placement_id: uuid.UUID, user_id: uuid.UUID | None) -> None:
         """Nobody knows; stop asking. The item stays on the shelf as unknown."""
         with self.sessions.begin() as db:
             placement = _open_item(db, placement_id)
-            _answered(db, placement, user_id, ReviewStatus.SKIPPED)
+            was = _as_it_was(db, placement)
+            _answered(db, placement, user_id, ReviewStatus.SKIPPED, {"was": was})
             _update_report(db, placement, {"type": "needs_photo"})
             bump(db, placement.library_id)
 
@@ -142,9 +159,9 @@ class ReviewService:
             )
             return {"copy": str(copy_id), "title": decision.candidate.title}
         if decision.outcome == Outcome.NOT_A_BOOK:
-            what = decision.rationale.partition(":")[0].strip() or "object"
+            what = decision.rationale.partition(":")[0].strip()
             await asyncio.to_thread(self.not_a_book, placement_id, user_id, what)
-            return {"prop": what}
+            return {"prop": what or "an ornament"}
         return await asyncio.to_thread(self._new_question, placement_id, decision)
 
     def _hint_state(self, placement_id: uuid.UUID) -> tuple[Any, Spot, Decision, dict[str, Any]]:
@@ -230,7 +247,7 @@ def attach(
     )
     if lost is not None:
         stood = db.scalar(select(Placement).where(Placement.copy_id == lost.id))
-        before = before_state(lost, stood)
+        before = {**before_state(lost, stood), "spine": lost.spine_image}
         db.execute(delete(Placement).where(Placement.copy_id == lost.id))
         close_loans(db, lost)
         copy, kind = lost, EventKind.FOUND
@@ -271,6 +288,102 @@ def attach(
     return copy
 
 
+def name_item(
+    db: Session, placement: Placement, user_id: uuid.UUID | None, label: str, what: str | None
+) -> None:
+    """An ornament gets another name. What it is stays with the answer about it."""
+    if placement.kind != ItemKind.NON_BOOK:
+        raise ScanError("That isn't an ornament any more")
+    review = _last_review(db, placement)
+    known = (review.resolution if review else None) or {}
+    what = what or placement.label
+    placement.label = label[:200]
+    answer = {**known, "is": what, "not_a_book": placement.label}
+    _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
+    _update_report(db, placement, {"type": "prop", "title": placement.label})
+
+
+def reopen(db: Session, placement: Placement, user_id: uuid.UUID | None) -> None:
+    """The answer about this item was a mistake: back to how it was, with its question."""
+    review, detection = _last_review(db, placement), _detection(db, placement)
+    was = ((review.resolution if review else None) or {}).get("was")
+    if placement.copy_id is not None:
+        if was is None:
+            raise ScanError("It is too late to undo that")
+        _detach(db, placement, user_id)
+    elif was is None and placement.kind != ItemKind.NON_BOOK:
+        return  # the other phone was first
+    was = was or {"kind": ItemKind.BOOK, "entry": {"type": "needs_photo"}}
+    placement.kind, placement.label = ItemKind(was["kind"]), was.get("label")
+    placement.confidence = was.get("confidence")
+    if detection is not None:
+        detection.copy_id = None
+        detection.status = DetectionStatus(was.get("detection") or DetectionStatus.NEEDS_PHOTO)
+    if review is not None and was.get("status"):
+        review.status, review.resolution = ReviewStatus(was["status"]), was["resolution"]
+        if review.status == ReviewStatus.OPEN:
+            review.resolved_by = review.resolved_at = None
+    elif review is not None:
+        db.delete(review)
+    _update_report(db, placement, {"copy": None, **(was.get("entry") or {})})
+
+
+def _as_it_was(db: Session, placement: Placement) -> dict[str, Any]:
+    """All that an answer changes about an item, for ``reopen``."""
+    review, detection = _last_review(db, placement), _detection(db, placement)
+    scan = db.get(ScanSession, placement.scan_session_id) if placement.scan_session_id else None
+    entries = (scan.change_report or {}).get("entries", []) if scan else []
+    return {
+        "kind": placement.kind.value,
+        "label": placement.label,
+        "confidence": placement.confidence,
+        "status": review.status.value if review else None,
+        "resolution": review.resolution if review else None,
+        "detection": detection.status.value if detection else None,
+        "entry": next((e for e in entries if e.get("placement") == str(placement.id)), None),
+    }
+
+
+def _detach(db: Session, placement: Placement, user_id: uuid.UUID | None) -> None:
+    """The book that this item was taken for is where it was before, or not here at all."""
+    copy = db.get_one(Copy, placement.copy_id)
+    now = before_state(copy, placement)
+    before = db.scalar(
+        select(LocationEvent.before)
+        .where(
+            LocationEvent.copy_id == copy.id,
+            LocationEvent.kind.in_([EventKind.PLACED, EventKind.FOUND]),
+        )
+        .order_by(LocationEvent.created_at.desc())
+        .limit(1)
+    )
+    placement.copy_id = None
+    db.flush()
+    close_loans(db, copy)
+    if before is None:
+        copy.status = CopyStatus.REMOVED
+    else:
+        copy.status, copy.spine_image = CopyStatus(before["status"]), before.get("spine")
+        if copy.status == CopyStatus.LENT:
+            reopen_loan(db, copy)
+        stood = before["placement"]
+        if stood and db.get(Compartment, uuid.UUID(stood["compartment_id"])):
+            back = restore_placement(copy.library_id, stood)
+            back.id = uuid.UUID(stood["id"])
+            db.add(back)
+    db.add(
+        LocationEvent(
+            library_id=copy.library_id,
+            copy_id=copy.id,
+            kind=EventKind.UNDONE,
+            user_id=user_id,
+            before=now,
+            note="identified by mistake",
+        )
+    )
+    db.flush()
+
+
 def _open_item(db: Session, placement_id: uuid.UUID) -> Placement:
     library_id = db.scalar(select(Placement.library_id).where(Placement.id == placement_id))
     if library_id is not None:
@@ -300,22 +413,29 @@ def _review(db: Session, placement: Placement) -> ReviewItem | None:
     )
 
 
-def _answered(
-    db: Session,
-    placement: Placement,
-    user_id: uuid.UUID | None,
-    status: ReviewStatus,
-    resolution: dict[str, Any] | None = None,
-) -> None:
-    """Keep what a person said about an item, so that no later scan asks it again."""
+def _last_review(db: Session, placement: Placement) -> ReviewItem | None:
+    """The last question about an item, answered or not."""
     if placement.detection_id is None:
-        return
-    review = db.scalar(
+        return None
+    return db.scalar(
         select(ReviewItem)
         .where(ReviewItem.detection_id == placement.detection_id)
         .order_by(ReviewItem.created_at.desc())
         .limit(1)
     )
+
+
+def _answered(
+    db: Session,
+    placement: Placement,
+    user_id: uuid.UUID | None,
+    status: ReviewStatus,
+    resolution: dict[str, Any],
+) -> None:
+    """Keep what a person said about an item, so that no later scan asks it again."""
+    if placement.detection_id is None:
+        return
+    review = _last_review(db, placement)
     if review is None:
         review = ReviewItem(library_id=placement.library_id, detection_id=placement.detection_id)
         db.add(review)
@@ -331,7 +451,9 @@ def _update_report(db: Session, placement: Placement, change: dict[str, Any]) ->
     if scan is None or not scan.change_report:
         return
     entries = [
-        {**e, **change} if e.get("placement") == str(placement.id) else e
+        {k: v for k, v in {**e, **change}.items() if v is not None}
+        if e.get("placement") == str(placement.id)
+        else e
         for e in scan.change_report["entries"]
     ]
     # Another book turned out to stand where one of ours was asked about: then ours is gone.
@@ -339,7 +461,8 @@ def _update_report(db: Session, placement: Placement, change: dict[str, Any]) ->
         gone = {"type": "not_seen", "compartment": e["compartment"], "copy": e["stood"]}
         entries = [o for o in entries if (o["type"], o.get("copy")) != ("not_seen", e["stood"])]
         copy = db.get(Copy, uuid.UUID(e["stood"]))
-        if copy is not None and copy.status == CopyStatus.MISSING:
+        gone_for_good = copy is not None and copy.status == CopyStatus.MISSING
+        if gone_for_good and e["type"] != "to_review":
             entries.append({**gone, "title": db.get_one(Work, copy.work_id).title})
     counts: dict[str, int] = {}
     for entry in entries:

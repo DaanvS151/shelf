@@ -67,7 +67,10 @@ void main() {
   vec3 v = normalize(cameraPosition - vWorld);
   vec3 open = seenLight(dayOpen, eveningOpen);
   float lit = 0.62 + 0.62 * max(dot(n, key), 0.0);
-  vec3 seen = base * open * lit * mix(0.8, 1.75, forth);
+  vec3 light = open * lit * mix(0.8, 1.75, forth);
+  // In your hand its paper is white and no lighter: more light would wash a red cover out to pink.
+  light *= mix(1.0, min(1.0, 1.02 / (toneMappingExposure * max(light.r, max(light.g, light.b)))), forth);
+  vec3 seen = base * light;
   float f = 0.035 + 0.6 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
   seen += mirror(reflect(-v, n), 2.4) * f * sheen;
   if (bound > 0.5) seen = gilded(seen, base, n, v, 1.6);

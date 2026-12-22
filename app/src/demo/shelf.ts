@@ -6,6 +6,7 @@ import { apply, now } from '../data/changes';
 import { Library } from '../data/library';
 import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Work } from '../data/types';
 import { bounds } from '../lib/geometry';
+import { NAMELESS, renamed } from '../twin/decor/kinds';
 import { sameAuthors, sameBook, sameTitle, seriesKey } from './match';
 
 export type Raw = Record<string, unknown>;
@@ -61,6 +62,9 @@ export type Copy = Book & { stood?: Item };
 
 export const missed = (copy: Copy, stood?: Item): Copy => ({ ...copy, status: 'missing', stood: stood && { ...stood, question: undefined } });
 
+/** A spine that was said to be no book, and how it was before. */
+export type Thing = Item & { was?: Pick<Item, 'label' | 'question' | 'copy'> };
+
 /** Items as the server lists them: shelf by shelf, in reading order. */
 export const inOrder = (items: Item[]) => [...items].sort((a, b) => a.where.label.localeCompare(b.where.label) || (a.order ?? 0) - (b.order ?? 0));
 
@@ -85,17 +89,23 @@ export class Shelf {
   private readonly before = new Map<Id, { copy: Copy; item?: Item; series: Series[] }>();
   /** The change being made. Another tab may be making it too, and then what is new has the same name in both. */
   private making?: { op: Id; names: Set<Id> };
+  /** The library around the last answer about an unnamed spine. */
+  private readonly answers = new Map<Id, { before: Snapshot; after: Snapshot }>();
+  /** The items as they came along with the preview. */
+  private readonly home: ReadonlyMap<Id, Item>;
   constructor(
     public data: Snapshot,
     private readonly changed: () => void = () => undefined,
-  ) {}
+  ) {
+    this.home = new Map(data.items.map((i) => [i.id, i]));
+  }
 
   get library(): Library {
     return (this.view ??= new Library(this.data));
   }
 
   set(next: Partial<Snapshot>) {
-    this.data = { ...this.data, ...next, revision: this.data.revision + 1, generated: new Date().toISOString() };
+    this.data = { ...this.data, ...next, ...(next.items && { items: this.recalled(next.items) }), revision: this.data.revision + 1, generated: new Date().toISOString() };
     this.view = undefined;
     this.changed();
   }
@@ -200,8 +210,12 @@ export class Shelf {
       case 'unwish':
       case 'rename_room':
       case 'rename_unit':
+      case 'name_item':
         this.set(apply(this.data, op));
         if (op.kind === 'rename_room' || op.kind === 'rename_unit') this.reword();
+        return { ok: true };
+      case 'reopen':
+        this.reopen(op.item);
         return { ok: true };
       default:
         this.copy(op.copy);
@@ -356,13 +370,53 @@ export class Shelf {
   }
 
   /** It has been settled what this is. When that isn't the book that was thought to stand here, that one is missing. */
-  private settle(id: Id, change: Partial<Item>) {
+  private settle(id: Id, change: Partial<Thing>) {
     const before = this.data.items.find((i) => i.id === id);
     if (before?.copy && 'copy' in change && change.copy !== before.copy) this.set({ copies: this.data.copies.map((c) => (c.id === before.copy ? missed(c, before) : c)) });
     this.set({ items: this.data.items.map((i) => (i.id === id ? { ...i, question: undefined, ...change } : i)) });
   }
 
-  accept(id: Id, raw?: Raw): { copy: Id; title: string } {
+  /** Does what somebody answered about an item, and remembers how everything was. */
+  private answer<T>(id: Id, answer: () => T): T {
+    const before = this.data;
+    const done = answer();
+    this.answers.set(id, { before, after: this.data });
+    return done;
+  }
+
+  /** The last answer was a mistake: the item as it was, with its question, and what came of the answer gone. */
+  private reopen(id: Id) {
+    const item: Thing | undefined = this.library.items.get(id);
+    if (!item) throw new Refusal('That item is no longer there; a newer scan replaced it');
+    const last = this.answers.get(id);
+    this.answers.delete(id);
+    const before: Thing | undefined = last?.before.items.find((i) => i.id === id) ?? (item.kind === 'prop' ? { ...item, is: undefined, label: undefined, ...item.was, was: undefined, kind: 'book' } : undefined);
+    if (!before) return;
+    if (last) this.set(undone(this.data, last.before, last.after, item.copy !== before.copy ? item.copy : undefined));
+    else if (before.copy) this.set({ copies: this.data.copies.map((c) => (c.id === before.copy ? { ...c, status: 'on_shelf' } : c)) });
+    const { kind, copy, label, is, question, was } = before;
+    this.set({ items: this.data.items.map((i) => (i.id === id ? { ...i, kind, copy, label, is, question, was } : i)) });
+    this.tidy();
+  }
+
+  /** An ornament that is seen or named again is still what it was, also when it got its name before the two were kept apart. */
+  private recalled(items: Thing[]): Item[] {
+    const before = new Map(this.data.items.map((i) => [i.id, i as Thing]));
+    return items.map((i) => {
+      if (i.kind !== 'prop' || i.is) return i;
+      const known = before.get(i.id);
+      if (known?.kind === 'prop' && known.is) return { ...i, is: known.is, was: known.was };
+      const home = this.home.get(i.id);
+      if (home?.kind === 'prop') return home.label && home.label !== i.label ? { ...i, is: home.is ?? home.label } : i;
+      if (i.label !== 'object') return i;
+      // Neither a photo nor a person had a name for it.
+      return home ? { ...i, is: NAMELESS, label: home.label, was: { label: home.label, question: home.question, copy: home.copy } } : { ...i, is: 'thing', label: undefined };
+    });
+  }
+
+  accept = (id: Id, raw?: Raw) => this.answer(id, () => this.identify(id, raw));
+
+  private identify(id: Id, raw?: Raw): { copy: Id; title: string } {
     const item = this.open(id);
     const chosen = raw ?? item.question?.candidate?.raw;
     if (!chosen) throw new Refusal('There is no suggestion to accept; search for the book');
@@ -374,13 +428,36 @@ export class Shelf {
     const lost = this.data.copies.find((c) => c.work === work && !this.library.placeOf(c) && c.status !== 'lent' && c.status !== 'out');
     const copy = lost?.id ?? this.addCopy(work, { spine: item.image });
     if (lost) this.set({ copies: this.data.copies.map((c) => (c === lost ? { ...c, status: 'on_shelf', spine: item.image ?? c.spine } : c)) });
-    this.settle(id, { copy, label: undefined, kind: 'book' });
+    this.settle(id, { copy, label: undefined, is: undefined, was: undefined, kind: 'book' });
     return { copy, title: this.library.works.get(work)!.title };
   }
 
-  notABook = (id: Id, label?: string) => this.settle(this.open(id).id, { kind: 'prop', copy: undefined, label: label || 'object' });
-  skip = (id: Id) => this.settle(this.open(id).id, {});
+  /** It is an ornament, called this. Without a name it keeps what was read on it. */
+  notABook(id: Id, name?: string) {
+    const item = this.open(id);
+    if (item.kind === 'prop') return this.settle(id, name ? renamed(item, name) : {});
+    const { label, question, copy } = item;
+    this.answer(id, () => this.settle(id, { kind: 'prop', copy: undefined, label: name || label, is: name || NAMELESS, was: { label, question, copy } }));
+  }
+  skip = (id: Id) => this.answer(id, () => this.settle(this.open(id).id, {}));
   ask = (id: Id, question: Item['question']) => this.settle(this.open(id).id, { question });
 
   floorOf = (shelfId: Id) => bounds(this.library.shelves.get(shelfId)!.shelf.polygon);
+}
+
+/** What an answer changed goes back to how it was, unless something else was done with it since. `made`: the copy it gave a place. */
+function undone(now: Snapshot, before: Snapshot, after: Snapshot, made?: Id): Partial<Snapshot> {
+  const back = <T extends { id: Id }>(list: (from: Snapshot) => T[]): T[] => {
+    if (list(now) === list(after)) return list(before);
+    const [was, left, here] = [before, after, now].map((from) => new Map(list(from).map((x) => [x.id, x])));
+    const kept = list(now).flatMap((x) => (left.get(x.id) !== was.get(x.id) && (x.id === made || textOf(x) === textOf(left.get(x.id))) ? (was.get(x.id) ?? []) : [x]));
+    return [...kept, ...list(before).filter((x) => !left.has(x.id) && !here.has(x.id))];
+  };
+  const copies = back((s) => s.copies);
+  const work = now.copies.find((c) => c.id === made)?.work;
+  if (copies.some((c) => c.work === work || c.contents?.includes(work ?? ''))) return { copies }; // we have it all the same
+  const works = back((s) => s.works);
+  const written = new Set(works.flatMap((w) => w.authors ?? []));
+  const authors = back((s) => s.authors);
+  return { copies, works, authors: [...authors, ...now.authors.filter((a) => written.has(a.id) && !authors.some((b) => b.id === a.id))], series: back((s) => s.series), wishlist: back((s) => s.wishlist) };
 }

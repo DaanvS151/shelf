@@ -24,6 +24,9 @@ export function tidied(typed: string): string {
     .join(' ');
 }
 
+/** Who borrows a book: "jan pieters" is a name, "my sister" is not. */
+export const whoIs = (typed: string) => (/^(my|our|the|ons|die|mijn) /i.test(typed.trim()) ? capital(typed.trim()) : tidied(typed));
+
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const dayYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 

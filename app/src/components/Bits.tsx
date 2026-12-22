@@ -80,34 +80,36 @@ export const PlaceLine = ({ item }: { item: Item }) => (
 function Mine({ of: { status, rating } }: { of: Reading }) {
   if (rating) {
     return (
-      <span className="mine" role="img" aria-label={`You gave it ${rating} out of 5`}>
+      <span className="opinion" role="img" aria-label={`You gave it ${rating} out of 5`}>
         {Array.from({ length: rating }, (_, n) => (
           <Star key={n} aria-hidden />
         ))}
       </span>
     );
   }
-  if (status === 'read') return <Check className="mine" role="img" aria-label="You have read it" />;
-  if (status === 'reading') return <BookOpen className="mine" role="img" aria-label="You are reading it" />;
+  if (status === 'read') return <Check className="opinion" role="img" aria-label="You have read it" />;
+  if (status === 'reading') return <BookOpen className="opinion" role="img" aria-label="You are reading it" />;
   return null;
 }
 
 /** Where the copies of one book are, when there are more. */
-function Copies({ book }: { book: Book }) {
+export function copiesLine(book: Book): string {
   const where = book.copies.map((copy, n) => (copy.status !== 'on_shelf' && statusLine(copy)) || (book.places[n] ? book.places[n].where.room : 'no place yet'));
-  return (
-    <span className="bookrow__place">
-      <MapPin aria-hidden /> {capital(new Set(where).size === 1 ? `${where.length} copies, ${where[0]}` : `${where.length} copies: ${where.join(' and ')}`)}
-    </span>
-  );
+  return capital(new Set(where).size === 1 ? `${where.length} copies, ${where[0]}` : `${where.length} copies: ${where.join(' and ')}`);
 }
+
+const Copies = ({ book }: { book: Book }) => (
+  <span className="bookrow__place">
+    <MapPin aria-hidden /> {copiesLine(book)}
+  </span>
+);
 
 export function BookRow({ book, copy, note }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode }) {
   const away = copy ? statusLine(copy) : book.copies.map(statusLine).find(Boolean);
   const place = copy ? book.places[book.copies.indexOf(copy)] : book.places.find(Boolean);
   return (
     <Link to={`/book/${book.work.id}${copy ? `?copy=${copy.id}` : ''}`} className="bookrow">
-      <BookCover book={book} width={46} />
+      <BookCover book={book} width={46} copy={copy?.id} />
       <span className="bookrow__text">
         <b>{book.work.title}</b>
         <span>
@@ -115,7 +117,7 @@ export function BookRow({ book, copy, note }: { book: Book; /** When it is about
           {book.mine && <Mine of={book.mine} />}
         </span>
         {note ??
-          (!copy && book.copies.length > 1 ? <Copies book={book} /> : away ? <span className="is-away">{away}</span> : place && <PlaceLine item={place} />)}
+          (!copy && book.copies.length > 1 ? <Copies book={book} /> : away ? <span className="is-away">{away}</span> : place ? <PlaceLine item={place} /> : <span className="bookrow__place">No place yet</span>)}
       </span>
     </Link>
   );

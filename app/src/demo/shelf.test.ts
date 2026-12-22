@@ -276,6 +276,90 @@ describe('a spine nobody could read', () => {
     expect(() => shelf.accept('i-unread', messiah)).toThrow('That book has already been identified');
     expect(() => shelf.accept('gone', messiah)).toThrow(Refusal);
   });
+
+  describe('when the answer was a mistake', () => {
+    const plain = ({ data }: Shelf) => JSON.parse(JSON.stringify({ ...data, revision: 0, generated: '' })) as unknown;
+    const wished = { id: 'w', title: 'Dune Messiah', authors: ['Frank Herbert'] };
+    const left: [string, (shelf: Shelf) => unknown][] = [
+      ['the suggestion', (s) => s.accept('i-unread')],
+      ['another book', (s) => s.accept('i-unread', { title: 'Magrat', authors: ['Terry Pratchett'], series: [{ name: 'Discworld', position: '3' }] })],
+      ['a copy that was missing', (s) => s.accept('i-unread', { title: 'Emma', authors: ['Jane Austen'] })],
+      ['no book', (s) => s.notABook('i-unread')],
+      ['nobody knows', (s) => s.skip('i-unread')],
+    ];
+    it.each(left)('has everything back as it was: %s', (_, answer) => {
+      const items = asked(suggestion).filter((i) => i.id !== 'i-emma');
+      const { op, shelf } = open({ items, wishlist: [wished, { id: 'w2', title: 'Persuasion' }], copies: [home().copies[0], { id: 'c-emma', work: 'emma', status: 'missing' }] });
+      const before = plain(shelf);
+      answer(shelf);
+      expect(plain(shelf)).not.toEqual(before);
+      op({ kind: 'reopen', item: 'i-unread' });
+      expect(plain(shelf)).toEqual(before);
+      op({ kind: 'reopen', item: 'i-unread' }); // a second time does nothing
+      expect(plain(shelf)).toEqual(before);
+    });
+
+    it('leaves alone what was done since', () => {
+      const spine = { ...home().items[1], id: 'i-next' };
+      const { op, shelf, gaps } = open({ items: [...asked(suggestion), spine] });
+      shelf.accept('i-unread');
+      shelf.accept('i-next', { title: 'Children of Dune', authors: ['Frank Herbert'], series: [{ name: 'Dune', position: '3' }] });
+      op({ kind: 'copy_notes', copy: 'c-dune', notes: 'From Anna' });
+      op({ kind: 'reopen', item: 'i-unread' });
+      expect(gaps()).toEqual(['Dune Messiah']);
+      expect(shelf.library.copies.get('c-dune')?.notes).toBe('From Anna');
+      expect(shelf.library.questions.map((i) => i.id)).toEqual(['i-unread']);
+      expect(shelf.data.copies).toHaveLength(3);
+    });
+
+    it('keeps a book that was found twice', () => {
+      const { op, shelf } = open({ items: [...asked(suggestion), { ...home().items[1], id: 'i-next' }] });
+      shelf.accept('i-unread');
+      shelf.accept('i-next', messiah);
+      op({ kind: 'reopen', item: 'i-unread' });
+      const [book] = shelf.library.owned.filter((b) => b.work.title === 'Dune Messiah');
+      expect(book.copies).toHaveLength(1);
+      expect(book.byline).toBe('Frank Herbert');
+    });
+
+    it('is a book after all, also after a reload and with a name', () => {
+      const { shelf } = open({ items: asked(suggestion) });
+      shelf.notABook('i-unread');
+      expect(shelf.library.items.get('i-unread')).toMatchObject({ kind: 'prop', label: 'Dune M…', is: 'object' }); // still found by what is on it
+      shelf.op({ kind: 'name_item', item: 'i-unread', label: 'Diary', is: 'Diary', id: 'n', at: '' });
+      const later = new Shelf(JSON.parse(JSON.stringify(shelf.data)) as Snapshot);
+      later.op({ kind: 'reopen', item: 'i-unread', id: 'o', at: '' });
+      expect(later.library.items.get('i-unread')).toMatchObject({ kind: 'book', label: 'Dune M…', question: suggestion });
+      expect(later.library.questions).toHaveLength(1);
+    });
+  });
+});
+
+describe('an ornament', () => {
+  const owl: Item = { id: 'owl', kind: 'prop', label: 'Owl', shelf: 'low', order: 1, box: [100, 500, 200, 650], where: where('A-2', 'bottom shelf') };
+  const only = (shelf: Shelf) => shelf.library.items.get('owl');
+
+  it('stays what it is when it gets a name, and when a scan sees it again', () => {
+    const { shelf } = open({ items: [...home().items, owl] });
+    shelf.notABook('owl', 'Hedwig');
+    expect(only(shelf)).toMatchObject({ label: 'Hedwig', is: 'Owl' });
+    shelf.set({ items: [...home().items, { ...owl, label: 'Hedwig' }] });
+    expect(only(shelf)).toMatchObject({ label: 'Hedwig', is: 'Owl' });
+  });
+
+  it('that got its name earlier is known again', () => {
+    const { shelf } = open({ items: [...home().items, owl] });
+    shelf.set({ items: [{ ...home().items[1], kind: 'prop', label: 'object' }, { ...owl, label: 'Hedwig' }] });
+    expect(only(shelf)).toMatchObject({ label: 'Hedwig', is: 'Owl' });
+    expect(shelf.library.titleOf(shelf.library.items.get('i-unread')!)).toBe('Ornament');
+  });
+
+  it('may turn out to be a book', () => {
+    const { op, shelf } = open({ items: [...home().items, owl] });
+    op({ kind: 'reopen', item: 'owl' });
+    expect(shelf.library.unread.map((i) => i.id)).toEqual(['i-unread', 'owl']);
+    expect(only(shelf)?.label).toBeUndefined();
+  });
 });
 
 describe('a bookcase that has been measured', () => {

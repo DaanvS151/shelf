@@ -35,6 +35,7 @@ from shelf.domain.geometry import size_of
 from shelf.domain.types import BookCandidate, Box, Orientation
 from shelf.services.catalog import bump, identify_copy, one_at_a_time, save_copy, save_work
 from shelf.services.house import Name, resize_unit
+from shelf.services.reviews import name_item, reopen
 from shelf.services.scans import (
     ScanError,
     before_state,
@@ -152,6 +153,24 @@ class MeasureUnit(_Op):
     width_mm: float = Field(gt=100, lt=20000)
 
 
+class _ItemOp(_Op):
+    item_id: uuid.UUID = Field(alias="item")
+
+
+class NameItem(_ItemOp):
+    """What an ornament is called, and what it is."""
+
+    kind: Literal["name_item"]
+    label: Name
+    what: Name | None = Field(default=None, alias="is")
+
+
+class Reopen(_ItemOp):
+    """The answer about what an item is was a mistake: ask it again, as it was asked."""
+
+    kind: Literal["reopen"]
+
+
 type AnyOp = Annotated[
     TakeOut
     | Lend
@@ -167,7 +186,9 @@ type AnyOp = Annotated[
     | Unwish
     | RenameRoom
     | RenameUnit
-    | MeasureUnit,
+    | MeasureUnit
+    | NameItem
+    | Reopen,
     Field(discriminator="kind"),
 ]
 OPS: TypeAdapter[AnyOp] = TypeAdapter(AnyOp)
@@ -242,6 +263,12 @@ class _Applier:
                 note=note,
             )
         )
+
+    def _item(self, placement_id: uuid.UUID) -> Placement:
+        placement = self.db.get(Placement, placement_id)
+        if placement is None or placement.library_id != self.library_id:
+            raise ScanError("That item is no longer there; a newer scan replaced it")
+        return placement
 
     def _place(self, copy: Copy, compartment: Compartment) -> None:
         """At the end of the shelf, without a measured position until the next scan."""
@@ -440,3 +467,9 @@ class _Applier:
         if unit is None or unit.library_id != self.library_id or not unit.width_mm:
             raise ScanError("That bookcase doesn't exist")
         resize_unit(self.db, unit, op.width_mm / unit.width_mm, measured="tape")
+
+    def _name_item(self, op: NameItem) -> None:
+        name_item(self.db, self._item(op.item_id), self.user_id, op.label, op.what)
+
+    def _reopen(self, op: Reopen) -> None:
+        reopen(self.db, self._item(op.item_id), self.user_id)

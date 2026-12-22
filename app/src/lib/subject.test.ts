@@ -26,6 +26,9 @@ const library = new Library({
   states: [{ user: 'me', work: 'dune', status: 'read', rating: 4, notes: 'The appendix!' }],
 } as Snapshot);
 
+/** The owl has a name now. */
+const named = new Library({ ...library.data, items: library.data.items.map((i) => (i.id === 'owl' ? { ...i, label: 'Hedwig', is: 'Wooden owl' } : i)) });
+
 beforeEach(() => {
   keep.set('looked', undefined);
 });
@@ -50,6 +53,8 @@ describe('what a question is about', () => {
     expect(onScreen(library, 'author:fh')).toContain('On their shelves: Dune [book:dune]');
     expect(onScreen(library, 'shelf:top')).toContain('Also there: Wooden owl.');
     expect(onScreen(library, 'item:owl')).toContain('not a book: Wooden owl');
+    expect(onScreen(named, 'item:owl')).toContain('not a book: Hedwig (Wooden owl)');
+    expect(onScreen(named, 'shelf:top')).toContain('Also there: Hedwig (Wooden owl).');
     expect(onScreen(library, 'item:dim')).toContain('it says "TIDES"');
     expect(onScreen(library, 'unit:u')).toContain('white bookcase');
   });

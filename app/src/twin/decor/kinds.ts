@@ -1,4 +1,5 @@
-/** Which ornament is which, by what the library calls it. */
+/** Which ornament is which, by what it is, or else by what the library calls it. */
+import type { Item } from '../../data/types';
 
 const KINDS: [kind: string, name: RegExp][] = [
   ['chess', /chess/i],
@@ -16,8 +17,24 @@ const KINDS: [kind: string, name: RegExp][] = [
 
 const UNSURE = /uncertain|unclear|out of focus|partly|something/i;
 
-/** The ornament for this name. 'standee' is its own photo on a card, for things nobody has modelled. */
-export function kindOf(label = ''): string | undefined {
-  const known = KINDS.find(([, name]) => name.test(label))?.[0];
-  return known ?? (label && !UNSURE.test(label) ? 'standee' : undefined);
+/** Somebody said that this spine is no book, and not what it is then. Its name is still what was read on it. */
+export const NAMELESS = 'object';
+
+type Thing = Pick<Item, 'is' | 'label'>;
+const figure = (name?: string) => name && KINDS.find(([, words]) => words.test(name))?.[0];
+
+/** What it is, whatever it is called. */
+export const whatIs = ({ is, label }: Thing) => (is === NAMELESS ? undefined : (is ?? label));
+
+/** Which ornament this is. 'standee' is its own photo on a card, for things nobody has modelled. */
+export function kindOf({ is, label }: Thing): string | undefined {
+  if (is === NAMELESS) return 'standee'; // a title says nothing: "The Keys of the Kingdom" are no keys
+  const name = label ?? is;
+  return figure(is) || figure(label) || (name && !UNSURE.test(name) ? 'standee' : undefined);
+}
+
+/** It gets another name, and stays what it is. */
+export function renamed({ is, label }: Thing, name: string): { label: string; is: string } {
+  if (is === NAMELESS) return { label: name, is: name };
+  return { label: name, is: (figure(is) ? is : figure(label) ? label : (is ?? label)) ?? name };
 }

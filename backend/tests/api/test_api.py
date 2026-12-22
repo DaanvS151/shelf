@@ -393,7 +393,8 @@ def test_changes_from_the_phone(phone):
     assert phone.op("move", copy=dune["id"], shelf=shelves[1]["id"])["ok"]
     snapshot = phone.snapshot()
     item = next(i for i in snapshot["items"] if i.get("copy") == dune["id"])
-    assert item["shelf"] == shelves[1]["id"] and "loan" not in by_title(snapshot)["Dune"]
+    assert item["shelf"] == shelves[1]["id"]
+    assert by_title(snapshot)["Dune"]["loan"]["to"] == "Anna"  # another place, still not at home
 
     assert phone.op("reading", work=dune["work"], status="read", rating=5)["ok"]
     assert phone.snapshot()["states"][0]["rating"] == 5

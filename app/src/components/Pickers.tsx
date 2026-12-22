@@ -189,7 +189,7 @@ export function BookPicker({
               </span>
             </button>
           ))}
-          {found && !found.length && !busy && <p>The open catalogue doesn't know it. You can still use what you typed.</p>}
+          {found && !found.length && !busy && <p>No book found by that name. You can still use what you typed.</p>}
           {trouble && !busy && <p>{trouble} You can still use what you typed.</p>}
         </div>
         <button type="button" className="button button--soft" disabled={name.trim().length < 2} onClick={() => onPick(typed)}>

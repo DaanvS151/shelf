@@ -112,6 +112,10 @@ export function apply(data: Snapshot, op: Op): Snapshot {
         units: swap(data.units, (u) => u.id === op.unit, (u) => ({ ...u, name: op.name })),
         items: reword(data, (u) => u.id === op.unit, { unit: op.name }),
       };
+    case 'reopen': // of a book only the server knows what it was before
+      return { ...data, items: swap(data.items, (i) => i.id === op.item && i.kind === 'prop', (i) => ({ ...i, kind: 'book', is: undefined })) };
+    case 'name_item':
+      return { ...data, items: swap(data.items, (i) => i.id === op.item && i.kind === 'prop', (i) => ({ ...i, label: op.label, is: op.is })) };
     case 'restore':
     case 'correct':
     case 'add_book':

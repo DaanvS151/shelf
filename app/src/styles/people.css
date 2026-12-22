@@ -39,6 +39,20 @@
   border-radius: 13px;
   transition: scale var(--quick);
 }
+.wall__ask.has-answer {
+  position: relative;
+}
+.wall__ask.has-answer::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--wall);
+  border-radius: 50%;
+  background: var(--ribbon-solid);
+}
 .wall__ask:active {
   scale: 0.95;
 }
@@ -55,6 +69,9 @@
   border-radius: 14px;
   background: var(--soft);
   font-weight: 600;
+}
+.page > .askrow {
+  margin-top: 0;
 }
 .askrow > span:nth-child(2) {
   flex: 1;
@@ -105,7 +122,7 @@
   letter-spacing: -0.01em;
 }
 .librarians .page {
-  padding-bottom: 96px;
+  padding-bottom: 10px;
 }
 .librarians .choice {
   margin-top: 4px;
@@ -177,6 +194,7 @@
   line-height: 1.38;
 }
 .cast q {
+  scroll-margin-block: 16px calc(var(--nav) + 90px); /* clear of the strip below */
   color: var(--ink);
   font: 450 15.5px/1.42 var(--title);
 }
@@ -192,18 +210,16 @@
   height: 19px;
   fill: currentColor;
 }
+/* A strip of its own, so that the button never lies on what somebody reads. */
 .librarians__go {
   position: sticky;
-  bottom: calc(var(--nav) + 14px);
+  bottom: var(--nav);
   z-index: 4;
   display: grid;
   justify-content: center;
-  margin-top: -76px;
-  pointer-events: none;
-}
-.librarians__go .button {
-  pointer-events: auto;
-  box-shadow: 0 6px 22px rgb(6 18 28 / 0.4);
+  padding: 10px var(--side);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 
 /* ----------------------------------------------------------------- talking */

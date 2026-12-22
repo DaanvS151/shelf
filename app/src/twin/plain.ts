@@ -2,6 +2,7 @@
 import { BufferAttribute, BufferGeometry, Color, DataTexture, Group, Mesh, ShapeUtils, Vector2, Vector3, type Texture } from 'three';
 import type { Point, Unit } from '../data/types';
 import { moods } from './light';
+import { styleOf } from './made';
 import { picture, surface, type RoomModel } from './room';
 
 const MM = 0.001;
@@ -9,6 +10,8 @@ const STYLES: Record<string, [colour: number[], map?: string]> = {
   'painted-black': [[1, 1, 1], 'paint-black'],
   'stained-pine': [[1, 1, 1], 'pine'],
   pine: [[1, 1, 1], 'pine'],
+  'dark-wood': [[0.5, 0.42, 0.36], 'pine'],
+  grey: [[0.24, 0.24, 0.25]],
   white: [[0.8, 0.79, 0.76]],
 };
 
@@ -98,7 +101,7 @@ export function shapeOf(unit: Unit): { frame: Pile; wall: Pile; floor: Pile } {
 
 export async function plainRoom(unit: Unit, signal: AbortSignal): Promise<RoomModel> {
   const mood = moods();
-  const [colour, map] = STYLES[unit.appearance?.style ?? ''] ?? STYLES.white;
+  const [colour, map] = STYLES[await styleOf(unit, signal)] ?? STYLES.white;
   const get = (name: string) => picture(`${import.meta.env.BASE_URL}rooms/${name}.webp`, { colour: true, repeat: true, signal });
   const [wood, plaster, boards] = await Promise.all([map ? get(map) : undefined, get('plaster'), get('pine')]);
   const shape = shapeOf(unit);

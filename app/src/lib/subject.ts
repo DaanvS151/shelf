@@ -10,6 +10,7 @@ import type { Verdict } from '../api';
 import type { Book, Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id } from '../data/types';
 import { keep } from './keep';
+import { whatIs } from '../twin/decor/kinds';
 import { brief, capital } from './text';
 import type { Route } from './router';
 
@@ -97,7 +98,8 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const place = [item.where.room, item.where.unit, item.where.shelf, item.where.spot].filter(Boolean).join(', ');
     if (item.kind === 'prop') {
       const title = item.label ?? 'Ornament';
-      return { key, title, line: item.where.room, questions: ['What do you make of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}`, more: [`It stands in: ${place}.`] };
+      const what = whatIs(item) ?? 'nobody has said what it is';
+      return { key, title, line: item.where.room, questions: ['What do you make of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}${what === title ? '' : ` (${what})`}`, more: [`It stands in: ${place}.`] };
     }
     const guess = item.question?.candidate?.title;
     return {
@@ -139,7 +141,10 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const items = library.itemsOn(id);
     const books = items.flatMap((i) => library.bookOf(i) ?? []);
     const unread = items.filter((i) => i.kind === 'book' && !i.copy).length;
-    const things = items.flatMap((i) => (i.kind === 'prop' && i.label ? [i.label] : []));
+    const things = items.flatMap((i) => {
+      const what = i.kind === 'prop' ? whatIs(i) : undefined;
+      return what ? [what === i.label || !i.label ? what : `${i.label} (${what})`] : [];
+    });
     return {
       key, title: capital(brief(place.shelf.name) || place.unit.name), line: place.room.name,
       questions: ['What would you take from here?', 'What have I been overlooking here?', 'What do these say about us?'],

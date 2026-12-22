@@ -259,6 +259,102 @@ async def test_a_newer_scan_takes_the_question_away(desk, home):
         desk.reviews.accept(old, home.user)
 
 
+# ------------------------------------------------------------------ the answer was a mistake
+
+
+ANSWERS = {
+    "the suggestion": lambda desk, user: desk.reviews.accept(desk.item, user),
+    "another book": lambda desk, user: desk.reviews.accept(
+        desk.item, user, BookCandidate(**KINDRED)
+    ),
+    "not a book": lambda desk, user: desk.reviews.not_a_book(desk.item, user),
+    "a tin": lambda desk, user: desk.reviews.not_a_book(desk.item, user, "Biscuit tin"),
+    "nobody knows": lambda desk, user: desk.reviews.skip(desk.item, user),
+}
+
+
+def the_same(seen: dict[str, Any]) -> dict[str, Any]:
+    return {**seen, "revision": 0}
+
+
+@pytest.mark.parametrize("answer", ANSWERS)
+async def test_everything_is_as_it_was_before_the_answer(desk, home, answer):
+    await desk.scan()
+    before, counts = the_same(home.see()), desk.counts()
+    ANSWERS[answer](desk, home.user)
+    assert the_same(home.see()) != before
+    for _ in range(2):  # the other phone does it too
+        home.op("reopen", item=str(desk.item))
+        assert the_same(home.see()) == before
+        assert desk.counts() == counts
+    desk.reviews.accept(desk.item, home.user)  # and it can be answered again
+    assert home.titles(home.left)[-1] == "The Castle"
+
+
+@pytest.mark.parametrize("away", ["take_out", "lend", None])
+async def test_a_book_that_was_not_found_after_all_is_where_it_was(desk, home, away):
+    beloved = home.copy("Beloved")
+    if away:
+        home.op(away, copy=beloved["id"], **({"to": "Anna"} if away == "lend" else {}))
+    await desk.scan(books=[b for b in LEFT if b.title != "Beloved"])
+    before, counts = the_same(home.see()), desk.counts()
+    ours = BookCandidate(source="catalog", work_id=beloved["work"], title="Beloved")
+    desk.reviews.accept(desk.item, home.user, ours)
+    home.op("reopen", item=str(desk.item))
+    assert the_same(home.see()) == before
+    assert desk.counts() == counts
+
+
+async def test_a_spine_nobody_had_an_idea_about(desk, home):
+    await desk.scan()
+    desk.reviews.skip(desk.item, home.user)
+    before = the_same(home.see())
+    desk.reviews.accept(desk.item, home.user, BookCandidate(**KINDRED))
+    home.op("reopen", item=str(desk.item))
+    assert the_same(home.see()) == before and not desk.asked()
+
+
+async def test_a_thing_with_a_name_is_a_book_after_all(desk, home):
+    await desk.scan()
+    before = desk.asked()
+    desk.reviews.not_a_book(desk.item, home.user)
+    assert (desk.shown()["label"], desk.shown()["is"]) == ("The Castle", "object")
+    home.op("name_item", item=str(desk.item), label="Oom Koos", **{"is": "Cigar box"})
+    assert (desk.shown()["label"], desk.shown()["is"]) == ("Oom Koos", "Cigar box")
+    home.op("reopen", item=str(desk.item))
+    assert desk.asked() == before
+
+
+async def test_an_owl_by_another_name_is_still_an_owl(desk, home):
+    owl = VBook("Brass owl", None, "A-1-1", 300, w=90, h=160, kind="non_book")
+
+    async def seen() -> dict[str, Any]:
+        await home.scan_left(desk.folder, [*LEFT, owl])
+        return thing()
+
+    def thing() -> dict[str, Any]:
+        return next(i for i in home.see()["items"] if i.get("label") in ("Brass owl", "Hedwig"))
+
+    address = (await seen())["id"]
+    assert "is" not in thing()
+    home.op("name_item", item=address, label="Hedwig", **{"is": "Brass owl"})
+    assert (thing()["label"], thing()["is"]) == ("Hedwig", "Brass owl")
+    assert ((await seen())["label"], thing()["is"]) == ("Hedwig", "Brass owl")
+    desk.reviews.not_a_book(uuid.UUID(address), home.user, "Hedwig")  # an older app
+    assert thing()["is"] == "Brass owl"
+
+
+async def test_a_real_ornament_can_be_called_a_book(desk, home):
+    owl = VBook("Brass owl", None, "A-1-1", 300, w=90, h=160, kind="non_book")
+    await home.scan_left(desk.folder, [*LEFT, owl])
+    address = next(i["id"] for i in home.see()["items"] if i["kind"] == "prop")
+    home.op("reopen", item=address)
+    (item,) = (i for i in home.see()["items"] if i["id"] == address)
+    assert item["kind"] == "book" and "label" not in item
+    with pytest.raises(ScanError, match="isn't an ornament"):
+        home.op("name_item", item=address, label="Hedwig")
+
+
 # ------------------------------------------------------------------------------- hints
 
 

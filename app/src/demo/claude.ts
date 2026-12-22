@@ -72,11 +72,43 @@ export class Trouble extends Error {
 
 export const isStop = (error: unknown) => (error as { code?: string }).code === 'cancelled';
 
-/** Claude, or a clear message why not. */
-export async function claude(): Promise<Sample> {
+const PAUSE = 900; // ms, for a connection to come back
+
+/**
+ * A connection that broke, not an answer nobody wanted to give. A phone breaks it itself, when
+ * somebody looks at another app or goes back while an answer is under way.
+ */
+const broke = (error: unknown) => {
+  const { code, reason } = (error ?? {}) as { code?: unknown; reason?: string };
+  return code ? (reason ?? code) === 'upstream_error' : error instanceof TypeError;
+};
+
+/** Asks once more when the connection broke before a word of the answer came. */
+function patient<T>(ask: (input: string | Turn[], options?: SampleOptions) => Promise<T>) {
+  return async (input: string | Turn[], options: SampleOptions = {}): Promise<T> => {
+    let heard = false;
+    const { onText, signal } = options;
+    const first = onText ? { ...options, onText: (update: Parameters<typeof onText>[0]) => ((heard = true), onText(update)) } : options;
+    try {
+      return await ask(input, first);
+    } catch (error) {
+      if (heard || !broke(error) || signal?.aborted) throw error;
+      await new Promise((next) => setTimeout(next, PAUSE));
+      if (signal?.aborted || globalThis.navigator?.onLine === false) throw error;
+      return ask(input, options);
+    }
+  };
+}
+
+/** Claude, or a clear message why not. `plain` is for whoever has its own way to try again. */
+export async function claude(plain = false): Promise<Sample> {
   const sample = await use<Sample>('sample');
   if (!sample) throw new Trouble('nobody');
-  return sample;
+  if (plain) return sample;
+  return Object.assign(patient((input, options) => sample(input, options)), {
+    json: patient((input, options) => sample.json(input, options)) as Sample['json'],
+    limits: sample.limits?.bind(sample),
+  });
 }
 
 /** The things in a list Claude was asked for. It may answer with anything at all. */
@@ -93,5 +125,7 @@ export const explain = (error: unknown): Error => {
   if (globalThis.navigator?.onLine === false) return new Trouble('offline');
   if (typeof code === 'string' && code) return new Trouble(reason ?? code);
   const ours = error instanceof Error && !(error instanceof TypeError) && !(error instanceof DOMException) && message;
-  return ours ? error : new Trouble('');
+  if (ours) return error;
+  console.warn(error); // for whoever has to find out why
+  return new Trouble('');
 };

@@ -344,6 +344,12 @@ details.more[open] > summary::after {
   outline: 2.5px solid #f0777c;
   outline-offset: -2.5px;
 }
+.ask__photo {
+  width: 56px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
 .is-busy {
   animation: breathe 1.3s ease-in-out infinite alternate;
 }
@@ -1527,6 +1533,9 @@ li.is-marked .chip {
 .field small {
   color: var(--ink-2);
   font-size: 14px;
+}
+.field .is-bad {
+  color: var(--ribbon);
 }
 .field input[aria-invalid='true'] {
   border-color: var(--ribbon);

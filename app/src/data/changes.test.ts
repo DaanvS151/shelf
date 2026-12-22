@@ -193,3 +193,12 @@ describe('the time of a change', () => {
     for (const minutes of [120, -210, 0, 345]) expect(Date.parse(at(minutes))).toBe(Date.parse('2026-12-21T22:30:00Z'));
   });
 });
+
+it('shows an ornament with its new name, and as a book when it is one after all', () => {
+  const owl: Item = { id: 'owl', kind: 'prop', label: 'Owl', shelf: 'low', where: where('A-2', 'bottom shelf') };
+  const act = (data: Snapshot, change: Change) => apply(data, { ...change, id: 'x', at: '' });
+  const named = act({ ...home, items: [...home.items, owl] }, { kind: 'name_item', item: 'owl', label: 'Hedwig', is: 'Owl' });
+  expect(named.items.at(-1)).toMatchObject({ kind: 'prop', label: 'Hedwig', is: 'Owl' });
+  expect(act(named, { kind: 'reopen', item: 'owl' }).items.at(-1)).toMatchObject({ kind: 'book', is: undefined });
+  expect(act(home, { kind: 'name_item', item: home.items[0].id, label: 'Hedwig' }).items[0].label).toBe(home.items[0].label); // a book has a title
+});

@@ -177,7 +177,10 @@ export interface Item {
   id: Id;
   copy?: Id;
   kind: 'book' | 'prop';
+  /** What it says on the spine, or what an ornament is called. */
   label?: string;
+  /** What an ornament is, when it is called something else: an owl by the name of Hedwig. See twin/decor/kinds.ts. */
+  is?: string;
   shelf: Id;
   box?: Box;
   /** Thickness and height, of a book that was moved by hand and has no box until the next photo. */
@@ -238,6 +241,9 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'rename_room'; room: Id; name: string }
   | { kind: 'rename_unit'; unit: Id; name: string }
   | { kind: 'measure_unit'; unit: Id; width_mm: number }
+  | { kind: 'name_item'; item: Id; label: string; is?: string }
+  /** The answer about what this is was a mistake: everything as it was before, the question too. */
+  | { kind: 'reopen'; item: Id }
 );
 
 type WithoutStamp<T> = T extends unknown ? Omit<T, 'id' | 'at'> : never;

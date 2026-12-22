@@ -23,14 +23,34 @@ def remove(home: Home) -> None:
         remove_unit(db, home.library, home.unit)
 
 
-def test_a_bookcase_with_books_in_it_stays(home):
-    home.op("take_out", copy=home.id("Beloved"))
-    for title in ("Middlemarch", "The Trial", "Stoner"):
-        home.op("remove", copy=home.id(title))
-    before = home.see()
-    with pytest.raises(ScanError, match="still books there"):
-        remove(home)  # the one that is out has to come back somewhere
-    assert home.see() == before
+def test_the_books_of_a_bookcase_that_goes_stay_in_the_library(home):
+    home.op("lend", copy=home.id("Beloved"), to="Anna")
+    remove(home)
+    seen = home.see()
+    assert (seen["units"], seen["rooms"], seen["items"]) == ([], [], [])
+    assert len(seen["copies"]) == len(BOOKS)
+    assert home.copy("Beloved")["loan"]["to"] == "Anna"
+    with home.sessions.begin() as db:
+        unit, _ = add_unit(db, home.library, NewUnit(name="New", room="Loft", rows=[1]))
+        shelf = str(unit.compartments[0].id)
+    home.op("put_back", copy=home.id("Beloved"), shelf=shelf)
+    home.op("move", copy=home.id("Stoner"), shelf=shelf)
+    assert sorted(home.titles(shelf)) == ["Beloved", "Stoner"]
+
+
+async def test_a_book_does_not_go_back_to_a_bookcase_that_is_gone(home, tmp_path):
+    """A scan saw it here, it came from there, and there was removed since."""
+    with home.sessions.begin() as db:
+        unit, _ = add_unit(db, home.library, NewUnit(name="Old", room="Loft", rows=[1]))
+        old, shelf = unit.id, str(unit.compartments[0].id)
+    await home.scan_left(tmp_path, BOOKS[:3])
+    home.op("move", copy=home.id("Beloved"), shelf=shelf)
+    scan = await home.scan_left(tmp_path, BOOKS[:3])
+    assert home.item("Beloved")["shelf"] == home.left
+    with home.sessions.begin() as db:
+        remove_unit(db, home.library, old)
+    ScanService(home.sessions, Storage(tmp_path), FakeRouter(), FakeResolver()).undo(scan)
+    assert home.copy("Beloved") and home.item("Beloved") is None
 
 
 async def test_an_empty_bookcase_goes_and_the_story_of_its_books_stays(home, tmp_path):

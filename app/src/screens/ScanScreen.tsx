@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api, type Scan } from '../api';
 import { Link, Section } from '../components/Bits';
 import { UnitDrawing } from '../components/Pickers';
+import { Reading } from '../components/Reading';
 import { Spine } from '../components/Spine';
 import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toasts';
@@ -56,6 +57,7 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
         </div>
       </header>
       <div className="page">
+        <Reading library={library} />
         {sending && (
           <Link to={`/scan/${sending}`} className="wide">
             <span className="wide__label">
@@ -145,16 +147,16 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
   );
 }
 
-/** "3 photos: 18 new, 2 moved" */
+/** "3 photos: 18 added, 2 moved" */
 export function summary(scan: Scan): string {
-  const photos = plural(scan.photos, 'photo');
+  const photos = scan.overview && scan.photos > 1 ? plural(scan.photos, 'shelf', 'shelves') : plural(scan.photos, 'photo');
   if (scan.status === 'open') return `${photos}, not finished yet`;
   if (scan.status === 'processing') return `${photos}, being read`;
   if (scan.status === 'failed') return `${photos}, could not be finished`;
   const { counts: c } = scan;
   const moved = (c.moved_in ?? 0) + (c.moved_within ?? 0);
   const parts = [
-    c.new && `${c.new} new`,
+    c.new && `${c.new} added`, // some may be second copies
     c.unchanged && `${c.unchanged} where they were`,
     moved && `${moved} moved`,
     c.found && `${c.found} back`,

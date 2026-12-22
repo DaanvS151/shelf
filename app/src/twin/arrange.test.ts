@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Library } from '../data/library';
 import type { Item, Snapshot, Unit } from '../data/types';
-import { asItIs, inOrder, lastName, lch, solidsOf, sorted, spacesOf, withoutSolids, type Order, type Pose, type Solid } from './arrange';
+import { asItIs, inOrder, lastName, lch, shelfAt, solidsOf, sorted, spacesOf, withoutSolids, type Order, type Pose, type Solid } from './arrange';
 import { ornamentsOf } from './decor';
 
 const square = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [
@@ -105,6 +105,17 @@ describe('as it is', () => {
     expect(ornaments.map((o) => o.spec.kind)).toEqual(['owl', 'standee']);
     expect([...ornaments, ...solidsOf(lib, unit)].map((o) => o.id).sort()).toEqual(['i0', 'i1', 'i2']);
   });
+
+  it('goes by what a thing is, not by its name', () => {
+    const lib = library([
+      { kind: 'prop', label: 'Hedwig', is: 'clay owl', box: [0, 0, 50, 50] },
+      { kind: 'prop', label: 'The Keys of the Kingdom', is: 'object', box: [60, 0, 90, 50] }, // taken for a book, and no book
+      { kind: 'prop', label: 'Our diary', is: 'notebook', box: [100, 0, 150, 50] },
+    ]);
+    const ornaments = withoutSolids(ornamentsOf(lib, unit, [], { wide: 1, tall: 1 }), solidsOf(lib, unit));
+    expect(ornaments.map((o) => o.spec.kind)).toEqual(['owl']);
+    expect(solidsOf(lib, unit).map((s) => s.id)).toEqual(['i1', 'i2']);
+  });
 });
 
 describe('sorted', () => {
@@ -172,4 +183,14 @@ it('knows surnames and colours', () => {
   expect(lch('#ffffff')[0]).toBeCloseTo(1, 2);
   expect(lch('#808080')[1]).toBeLessThan(0.01);
   expect(lch('#ff0000')[2]).toBeCloseTo(29, 0);
+});
+
+describe('the shelf in front of you', () => {
+  const at = (x: number, y: number) => shelfAt(spacesOf(unit), x, y);
+  it('is the one at the middle of what you see', () => {
+    expect(at(0.5, 0.2)).toBe('low');
+    expect(at(0.2, 0.5)).toBe('left');
+    expect(at(0.8, 0.5)).toBe('right');
+  });
+  it('is none beside the bookcase', () => expect(at(-0.4, 0.5)).toBeUndefined());
 });

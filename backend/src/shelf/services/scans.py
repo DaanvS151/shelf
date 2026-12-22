@@ -1469,7 +1469,8 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
         )
     }
     for copy_id, state in restored.items():
-        if copy_id not in still_there:
+        # The bookcase it came from may have been removed since.
+        if copy_id not in still_there and db.get(Compartment, uuid.UUID(state["compartment_id"])):
             db.add(restore_placement(scan.library_id, state))
     present = {
         str(d)

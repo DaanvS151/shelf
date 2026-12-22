@@ -18,7 +18,7 @@ import { heldIn } from '../data/types';
 import type { Copy, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
 import { go, goBack } from '../lib/router';
-import { capital, plural, tidied, volumeNumber, when } from '../lib/text';
+import { capital, plural, volumeNumber, when, whoIs } from '../lib/text';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
 /** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
@@ -240,7 +240,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           onPick={async (candidate) => {
             setOpen(undefined);
             const answer = await change({ kind: 'correct', copy: copy.id, book: candidate.raw });
-            if (answer) toast(`This is ${candidate.title} now`);
+            if (answer) toast(`Corrected to ${candidate.title}`);
             if (answer?.work) go(`/book/${String(answer.work)}?copy=${copy.id}`, { replace: true });
           }}
         />
@@ -252,7 +252,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
             {copy && (
               <>
                 <button type="button" onClick={() => setOpen('wrong')}>
-                  This is a different book
+                  Correct the title or author
                 </button>
                 <button type="button" onClick={() => setOpen('history')}>
                   Where it has been
@@ -407,7 +407,7 @@ function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClos
   const [to, setTo] = useState('');
   const before = [...new Set(library.data.copies.flatMap((c) => c.loan?.to ?? []))];
   const lend = (name: string) => {
-    const to = tidied(name);
+    const to = whoIs(name);
     void change({ kind: 'lend', copy: copy.id, to });
     toast(`Lent to ${to}`, { action: { label: 'Undo', run: () => void change({ kind: copy.status === 'out' ? 'take_out' : 'put_back', copy: copy.id }) } });
     onClose();

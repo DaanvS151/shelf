@@ -264,17 +264,19 @@ describe('a new place', () => {
     expect(data.units[2].room).toBe('r');
   });
 
-  it('can go again once its books are elsewhere, and they are still ours', async () => {
+  it('can go again with its room, and its books stay in the library without a place', async () => {
     const { send, change, snapshot } = await visit();
     const { body } = await send('POST', '/api/units', form({ place: JSON.stringify({ name: 'Box', room: 'Hall', rows: [1] }) }));
     const box = (await snapshot()).units.find((u) => u.id === body.unit)!;
     await change({ kind: 'move', copy: 'c-dune', shelf: box.compartments[0].id });
-    expect((await send('DELETE', `/api/units/${box.id}`)).status).toBe(409);
-    await change({ kind: 'move', copy: 'c-dune', shelf: (await snapshot()).units[0].compartments[0].id });
     await send('DELETE', `/api/units/${box.id}`);
     const data = await snapshot();
     expect(data.units.map((u) => u.label)).toEqual(['A']);
-    expect(data.copies.map((c) => c.id)).toContain('c-dune');
+    expect(data.rooms.map((r) => r.name)).toEqual(['Study']);
+    expect(data.copies.find((c) => c.id === 'c-dune')).toMatchObject({ status: 'on_shelf' });
+    expect(data.items.map((i) => i.id)).toEqual(['i-unread']);
+    await change({ kind: 'move', copy: 'c-dune', shelf: 'top' });
+    expect((await snapshot()).items).toHaveLength(2);
   });
 });
 

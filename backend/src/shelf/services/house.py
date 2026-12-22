@@ -292,8 +292,9 @@ def calibrate_house(db: Session, library_id: uuid.UUID, path: Path) -> list[str]
 
 
 def remove_unit(db: Session, library_id: uuid.UUID, unit_id: uuid.UUID) -> None:
-    """Take a place out of the house once its books are elsewhere. Ornaments and spines nobody
-    named go with it. The story of the books that stood there stays, with its name in words."""
+    """Take a place out of the house. Its books stay in the library, without a place; ornaments
+    and spines nobody named go with it. The story of the books that stood there stays, with its
+    name in words."""
     from shelf.db.models import Capture, Detection, LocationEvent, Placement, ReviewItem
 
     one_at_a_time(db, library_id)
@@ -302,8 +303,6 @@ def remove_unit(db: Session, library_id: uuid.UUID, unit_id: uuid.UUID) -> None:
         raise ScanError("That place doesn't exist")
     ids = [c.id for c in unit.compartments]
     standing = db.scalars(select(Placement).where(Placement.compartment_id.in_(ids))).all()
-    if any(p.copy_id for p in standing):
-        raise ScanError("There are still books there; move them first")
     names = shelf_names(
         [Shape(id=str(c.id), label=c.label, polygon=c.polygon) for c in unit.compartments]
     )

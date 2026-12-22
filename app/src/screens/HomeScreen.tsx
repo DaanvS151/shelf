@@ -4,6 +4,7 @@ import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useSta
 import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
 import { Faces } from '../components/Faces';
+import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
 import { picture } from '../api';
@@ -13,6 +14,7 @@ import { useStore } from '../data/store';
 import { bounds, sizeOf } from '../lib/geometry';
 import { useSideways, useSize } from '../lib/hooks';
 import { nameOf, persona } from '../lib/persona';
+import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
 import { brief, capital, plural, volumeNumber, when } from '../lib/text';
 
@@ -30,6 +32,7 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
   const field = useRef<HTMLInputElement>(null);
   const hits = useMemo(() => library.search(wanted, MOST), [library, wanted]);
   const searching = text.trim() !== '';
+  const answer = useAnswerWaits('talk');
 
   useEffect(() => {
     (text && !had.current ? push : note)(text ? `/?q=${encodeURIComponent(text)}` : '/');
@@ -93,7 +96,7 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
             )}
           </form>
           {!searching && (
-            <Link to="/ask" className="wall__ask" aria-label={`Ask ${nameOf(persona.room)}`}>
+            <Link to="/ask" className={`wall__ask${answer ? ' has-answer' : ''}`} aria-label={answer ? `Read what ${nameOf(persona.room)} answered` : `Ask ${nameOf(persona.room)}`}>
               <Faces room={persona.room} size={52} most={2} />
             </Link>
           )}
@@ -272,6 +275,8 @@ function Front({ library }: { library: Library }) {
         <Link to="/series">Series</Link>
         <Link to="/books?sort=new">Newest</Link>
       </nav>
+
+      <Reading library={library} />
 
       {questions.length > 0 && (
         <Link to="/review" className="ask">

@@ -389,6 +389,33 @@ describe('a scan that was a mistake', () => {
     await expect(scans.undo(done.id)).rejects.toThrow();
   });
 
+  describe('when a place was removed since', () => {
+    const box: Unit = { ...bookcase, id: 'box', label: 'B', name: 'Box', compartments: [{ ...bookcase.compartments[1], id: 'low', label: 'B-1' }] };
+    const two = () => preview({ ...library(), units: [{ ...bookcase, compartments: bookcase.compartments.slice(0, 1) }, box] });
+    const without = (shelf: Shelf, unit: string) => {
+      const gone = shelf.library.units.get(unit)!.compartments.map((c) => c.id);
+      shelf.set({ units: shelf.data.units.filter((u) => u.id !== unit), items: shelf.data.items.filter((i) => !gone.includes(i.shelf)) });
+    };
+
+    it('stays, if it was a scan of that place', async () => {
+      const { scan, scans, shelf } = two();
+      const done = await scan(['low', row(...LOW)]);
+      expect(scans.get(done.id).undoable).toBe(true);
+      without(shelf, 'box');
+      expect(scans.get(done.id).undoable).toBe(false);
+      await expect(scans.undo(done.id)).rejects.toThrow('was removed since');
+    });
+
+    it('puts no book back in it', async () => {
+      const { scan, scans, shelf, copy } = two();
+      const done = await scan(['top', row(...TOP, 'Ulysses / James Joyce')]);
+      without(shelf, 'box');
+      await scans.undo(done.id);
+      expect(copy('Ulysses')?.status).toBe('on_shelf');
+      expect(shelf.data.items.filter((i) => i.shelf === 'low' || i.copy === 'c-Ulysses')).toEqual([]);
+    });
+  });
+
   it('takes nothing else along when it is taken back', async () => {
     const { scan, scans, shelf, op } = preview();
     const done = await scan(['top', row(...TOP, 'Piranesi / Susanna Clarke')]);
@@ -527,6 +554,19 @@ describe('a new bookcase', () => {
         expect(x).toBeCloseTo(corners[n][0] * 1500, 0);
         expect(y).toBeCloseTo(corners[n][1] * 1500, 0);
       });
+    });
+
+    it('is read no further once it has been removed', async () => {
+      const { scans, shelf, saved } = preview();
+      const unit = build({ ...place, rows: [1, 1] }, 'C', 'r', photo);
+      shelf.set({ units: [...shelf.data.units, unit] });
+      await scans.overview(unit, (await createImageBitmap(new Blob())) as ImageBitmap); // nobody answers
+      expect(scans.list()).toMatchObject([{ status: 'processing' }]);
+      scans.leave(unit.id);
+      expect(scans.list()).toEqual([]);
+      await new Promise((next) => setTimeout(next, 700));
+      expect(saved.at(-1)).toEqual([]);
+      expect(scans.list()).toEqual([]);
     });
 
     it('is filled from that one photo, shelf by shelf, and marked as seen from afar', async () => {

@@ -6,6 +6,7 @@
  */
 import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
+import { deviceName } from '../lib/device';
 import { keep } from '../lib/keep';
 import { refresh } from '../data/store';
 import type { Candidate, Id, Op, Point, Snapshot } from '../data/types';
@@ -215,7 +216,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       location.reload();
       return new Promise(() => undefined);
     case 'GET devices':
-      return json([{ id: 'this', name: 'This phone', person: me ?? 'You', kind: 'device', since: library.data.generated, this: true }] satisfies Device[]);
+      return json([{ id: 'this', name: deviceName(), person: me ?? 'You', kind: 'device', since: library.data.generated, this: true }] satisfies Device[]);
     case 'DELETE devices':
     case 'POST links':
     case 'POST tokens':
@@ -232,9 +233,12 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST units':
       return json(await newPlace(self, JSON.parse(word('place') ?? '{}') as NewPlace, file('photo'), word('corners')));
     case 'DELETE units': {
+      // Its books stay in the library, without a place. A room goes with its last place.
       const gone = new Set(library.units.get(id)?.compartments.map((c) => c.id));
-      if (library.data.items.some((i) => i.copy && gone.has(i.shelf))) throw new Refusal('There are still books there; move them first');
-      shelf.set({ units: library.data.units.filter((u) => u.id !== id), items: library.data.items.filter((i) => !gone.has(i.shelf)) });
+      const { rooms, units, items } = shelf.data;
+      const rest = units.filter((u) => u.id !== id);
+      shelf.set({ units: rest, rooms: rooms.filter((r) => rest.some((u) => u.room === r.id)), items: items.filter((i) => !gone.has(i.shelf)) });
+      scans.leave(id);
       return json({});
     }
     case 'POST items': {

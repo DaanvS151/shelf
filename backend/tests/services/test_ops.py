@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from shelf.api.app import create_app
 from shelf.config import Settings
 from shelf.db.models import Capture, CaptureKind, Placement, Unit
-from shelf.domain.types import BookCandidate, Orientation
+from shelf.domain.types import BookCandidate, ItemKind, Orientation
 from shelf.services import access
 from shelf.services.catalog import save_copy
 from shelf.services.house import NewUnit, add_unit, remove_unit
@@ -483,6 +483,18 @@ def test_a_slip_of_the_tape_measure_changes_nothing(home, width_mm, error):
 def every_change(home: Home) -> dict[str, dict[str, Any]]:
     """One of each kind, all of them possible in this house and in this order."""
     copy, seen = {"copy": home.id("Beloved")}, home.see()
+    with home.sessions.begin() as db:
+        owl = Placement(
+            library_id=home.library,
+            compartment_id=uuid.UUID(home.left),
+            kind=ItemKind.NON_BOOK,
+            label="Brass owl",
+            orientation=Orientation.UPRIGHT,
+            reading_order=9,
+        )
+        db.add(owl)
+        db.flush()
+        thing = {"item": str(owl.id)}
     return {
         "take_out": copy,
         "lend": {**copy, "to": "The neighbours"},
@@ -499,6 +511,8 @@ def every_change(home: Home) -> dict[str, dict[str, Any]]:
         "rename_room": {"room": seen["rooms"][0]["id"], "name": "Library"},
         "rename_unit": {"unit": str(home.unit), "name": "Oak bookcase"},
         "measure_unit": {"unit": str(home.unit), "width_mm": 1500},
+        "name_item": {**thing, "label": "Hedwig", "is": "Brass owl"},
+        "reopen": thing,
     }
 
 
@@ -541,9 +555,9 @@ def test_an_old_change_sent_again_does_not_undo_a_newer_one(home):
 def test_books_and_places_of_another_library_are_out_of_reach(home, sessions):
     others = Home(sessions)
     others.op("wish", title="Wild Seed")
+    tries = every_change(others)
     ours, theirs = home.see(), others.see()
 
-    tries = every_change(others)
     for harmless in ("reading", "wish", "unwish"):
         del tries[harmless]
     beloved = {"copy": home.id("Beloved"), "shelf": others.left}

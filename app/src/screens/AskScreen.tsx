@@ -317,7 +317,7 @@ function Lines({ library, exchange, shown = [], topic, speaker, onAgain }: { lib
         );
       })}
       {exchange.trouble && (
-        <li className={`chat__trouble${exchange.trouble === STOPPED ? ' is-stopped' : ''}`}>
+        <li className={`chat__trouble${exchange.trouble === STOPPED || !onAgain ? ' is-stopped' : ''}`}>
           {exchange.trouble}
           {exchange.heard && onAgain && (
             <button type="button" onClick={onAgain}>

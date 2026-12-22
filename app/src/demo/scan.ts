@@ -113,12 +113,15 @@ export class Scans {
 
   get(id: Id): Scan {
     const session = this.mine.get(id);
-    if (session) return { ...card(session), entries: session.entries, captures: session.shots.map((shot) => ({ ...shown(shot), loose: this.loose(shot) })) };
+    if (session) return { ...card(session), undoable: session.status === 'done' ? Boolean(session.undo) && this.stand(session) : undefined, entries: session.entries, captures: session.shots.map((shot) => ({ ...shown(shot), loose: this.loose(shot) })) };
     const past = this.past.find((s) => s.id === id);
     if (!past) throw new Refusal("That scan doesn't exist");
     // Of a scan from an earlier visit the photos may not be here any more.
-    return { ...told(past), captures: past.captures?.filter((c) => pictureData(c.image)), undoable: past.status === 'done' && Boolean(past.undo) };
+    return { ...told(past), captures: past.captures?.filter((c) => pictureData(c.image)), undoable: past.status === 'done' && Boolean(past.undo) && this.stand(past) };
   }
+
+  /** The shelves of this scan are all still there. */
+  private stand = ({ shelves }: Pick<Scan, 'shelves'>) => shelves.every((id) => this.shelf.library.shelves.has(id));
 
   /** The books on a photo of one or a few by themselves, and whether we have them. */
   private loose({ status, placed, seen = [] }: Shot) {
@@ -245,6 +248,22 @@ export class Scans {
     this.keep();
   }
 
+  /** A place is gone: nobody needs its first look any more, and other photos of it are of a shelf we don't know. */
+  leave(unit: Id) {
+    for (const session of this.mine.values()) {
+      if (!isUnfinished(session)) continue;
+      const here = session.shots.filter((s) => s.unit === unit);
+      if (!session.overview) for (const shot of here) Object.assign(shot, { shelf: undefined, unit: undefined, placed: false });
+      else if (here.length) {
+        for (const shot of here) shot.stop?.abort(new Error('Its place is gone'));
+        session.shots = [];
+        this.mine.delete(session.id);
+      }
+    }
+    this.next();
+    this.keep();
+  }
+
   private again(shot: Shot) {
     Object.assign(shot, shot.photo ? { status: 'queued', error: undefined } : { error: LOST });
     this.next();
@@ -306,7 +325,8 @@ export class Scans {
       const views = session.shots.flatMap(({ shelf, seen, width, height, exact }): View[] =>
         shelf && seen && this.shelf.library.shelves.has(shelf) && this.isOf(shelf, seen) ? [{ shelf, seen, width, height, exact }] : [],
       );
-      session.lost = session.shots.length - views.length;
+      // In a first look a shelf without books is just empty.
+      session.lost = session.overview ? session.shots.filter((s) => !s.seen).length : session.shots.length - views.length;
       if (!views.length) {
         const read = session.shots.filter((s) => s.status === 'done');
         if (read.length && read.every((s) => !s.found)) throw new Refusal(read.length > 1 ? 'I see no books in these photos' : 'I see no books in this photo');
@@ -349,6 +369,7 @@ export class Scans {
     });
     const scan = this.mine.get(id) ?? this.past.find((s) => s.id === id);
     if (scan?.status !== 'done' || !scan.undo || !change) throw new Refusal('This scan can’t be undone any more');
+    if (!this.stand(scan)) throw new Refusal('One of these shelves was removed since, so this scan has to stay');
     const newer = this.list().some((s) => s.id !== id && s.status === 'done' && s.finished! > scan.finished! && s.shelves.some((x) => scan.shelves.includes(x)));
     if (newer) throw new Refusal('A newer scan covers the same shelves. Undo that one first.');
     const undone = { status: 'undone', undo: undefined } as const;

@@ -282,17 +282,41 @@ def save_edition(
     )
     session.add(edition)
     session.flush()
-    author = work_authors(session, work.id)[:1]
-    seen: set[uuid.UUID] = {work.id}
-    for position, title in enumerate(contents):
-        inside = save_work(
-            session, library_id, BookCandidate(source="model", title=title, authors=author)
-        )
-        if inside.id not in seen:
-            seen.add(inside.id)
-            session.add(EditionContent(edition_id=edition.id, work_id=inside.id, position=position))
+    inside = _save_contents(session, library_id, work, contents)
+    for position, part in enumerate(inside):
+        session.add(EditionContent(edition_id=edition.id, work_id=part, position=position))
     session.flush()
     return edition
+
+
+def _save_contents(
+    session: Session, library_id: uuid.UUID, work: Work, titles: Sequence[str]
+) -> list[uuid.UUID]:
+    """The works in a collection. When one person wrote it, that is who wrote what is in it too;
+    otherwise it can only be a work we know by that title, or one without an author."""
+    authors = work_authors(session, work.id)
+    inside: dict[uuid.UUID, None] = {}
+    for title in titles:
+        book = BookCandidate(source="model", title=title, authors=authors)
+        part = _find_work(session, library_id, book)
+        if part is None and len(authors) != 1:
+            part = _only_work_titled(session, library_id, title)
+            book.authors = []
+        part = part or save_work(session, library_id, book)
+        inside[part.id] = None
+    return [] if list(inside) == [work.id] else list(inside)
+
+
+def _only_work_titled(session: Session, library_id: uuid.UUID, title: str) -> Work | None:
+    found = session.scalars(
+        select(Work)
+        .where(
+            func.lower(func.unaccent(Work.title)) == func.lower(func.unaccent(title)),
+            or_(Work.owner_library_id.is_(None), Work.owner_library_id == library_id),
+        )
+        .limit(2)
+    ).all()
+    return found[0] if len(found) == 1 else None
 
 
 def save_copy(

@@ -12,7 +12,7 @@ from sqlalchemy import select
 
 from shelf.db.models import Origin, Placement, Series, SeriesEntry, Work
 from shelf.domain.types import ItemKind, Orientation
-from shelf.services.snapshot import tidy_subjects
+from shelf.services.snapshot import _readable, tidy_subjects
 from tests.services.test_ops import Home, server, signed_in
 from tests.virtual_shelf import row
 
@@ -240,3 +240,30 @@ def test_topics_are_readable():
         "Life on other planets",
         "Deserts",
     ]
+
+
+def test_a_book_nobody_named_is_not_shown_as_raw_spine_text(home):
+    ours = select(Placement).where(Placement.library_id == home.library).limit(2)
+    with home.sessions.begin() as db:
+        spine, tin = db.scalars(ours)
+        spine.copy_id = tin.copy_id = None
+        spine.label = "GRAHAM GREENE |  Heinemann"
+        tin.kind, tin.label = ItemKind.NON_BOOK, "TEA | COFFEE"
+    labels = {i["label"] for i in home.see()["items"] if "label" in i}
+    assert labels == {"Graham Greene, Heinemann", "TEA | COFFEE"}
+
+
+@pytest.mark.parametrize(
+    ("catalogued", "shown"),
+    [
+        (
+            "A golden era comes to an end.Taking us there.",
+            "A golden era comes to an end. Taking us there.",
+        ),
+        ("Try me...Test me...Taste me.", "Try me... Test me... Taste me."),
+        ("By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.", None),
+        ("He keeps his family alive.From the Hardcover edition.", "He keeps his family alive."),
+    ],
+)
+def test_what_a_book_is_about_reads_as_sentences(catalogued, shown):
+    assert _readable(catalogued) == (shown or catalogued)
