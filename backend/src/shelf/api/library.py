@@ -13,7 +13,8 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.exc import OperationalError
 from starlette.concurrency import run_in_threadpool
 
-from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
+from shelf.api.deps import COOKIE, RoomDep, ServicesDep, VisitorDep, stay_signed_in
+from shelf.db.models import TokenKind
 from shelf.metadata.base import BookQuery
 from shelf.services.atlas import atlas_for
 from shelf.services.history import copy_history
@@ -36,11 +37,14 @@ def snapshot(request: Request, visitor: VisitorDep, room: RoomDep) -> Response:
     etag = room.etag(visitor.library_id, visitor.user_id, revision)
     headers = {"ETag": etag, "Cache-Control": "private, no-cache", "Vary": "Cookie"}
     if request.headers.get("if-none-match") == etag:
-        return Response(status_code=304, headers=headers)
-    edition = room.current(visitor.library_id, visitor.user_id)
-    headers["ETag"] = edition.etag
-    headers["Content-Encoding"] = "gzip"
-    return Response(edition.packed, media_type="application/json", headers=headers)
+        response = Response(status_code=304, headers=headers)
+    else:
+        edition = room.current(visitor.library_id, visitor.user_id)
+        headers |= {"ETag": edition.etag, "Content-Encoding": "gzip"}
+        response = Response(edition.packed, media_type="application/json", headers=headers)
+    if visitor.kind == TokenKind.DEVICE and COOKIE in request.cookies:
+        stay_signed_in(request, response, request.cookies[COOKIE])
+    return response
 
 
 class Changes(BaseModel):

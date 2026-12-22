@@ -10,7 +10,7 @@ from typing import Annotated, Any
 
 import numpy as np
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.db.models import (
@@ -21,13 +21,16 @@ from shelf.db.models import (
     Library,
     MemberRole,
     Membership,
+    ReviewStatus,
     Room,
     Unit,
     UnitKind,
 )
+from shelf.domain.geometry import Compartment as Shape
+from shelf.domain.shelf_names import shelf_names
 from shelf.imaging.frontview import photo_to_face
 from shelf.imaging.perspective import front_view
-from shelf.services.catalog import bump
+from shelf.services.catalog import bump, one_at_a_time
 from shelf.services.scans import ScanError, ScanService
 
 DEFAULT_DEPTH_MM = 280.0
@@ -287,21 +290,48 @@ def calibrate_house(db: Session, library_id: uuid.UUID, path: Path) -> list[str]
 
 
 def remove_unit(db: Session, library_id: uuid.UUID, unit_id: uuid.UUID) -> None:
-    """Take an empty place out of the house."""
-    from shelf.db.models import Capture, LocationEvent, Placement
+    """Take a place out of the house once its books are elsewhere. Ornaments and spines nobody
+    named go with it. The story of the books that stood there stays, with its name in words."""
+    from shelf.db.models import Capture, Detection, LocationEvent, Placement, ReviewItem
 
+    one_at_a_time(db, library_id)
     unit = db.get(Unit, unit_id)
     if unit is None or unit.library_id != library_id:
         raise ScanError("That place doesn't exist")
     ids = [c.id for c in unit.compartments]
-    if db.scalar(select(func.count(Placement.id)).where(Placement.compartment_id.in_(ids))):
+    standing = db.scalars(select(Placement).where(Placement.compartment_id.in_(ids))).all()
+    if any(p.copy_id for p in standing):
         raise ScanError("There are still books there; move them first")
-    if db.scalar(select(LocationEvent.id).where(LocationEvent.compartment_id.in_(ids)).limit(1)):
-        raise ScanError("This place has a history, so it stays; rename it instead")
+    names = shelf_names(
+        [Shape(id=str(c.id), label=c.label, polygon=c.polygon) for c in unit.compartments]
+    )
+    for event in db.scalars(select(LocationEvent).where(LocationEvent.compartment_id.in_(ids))):
+        stood = {"unit": unit.name, "shelf": names[str(event.compartment_id)]}
+        event.before = {**(event.before or {}), "stood": stood}
+        event.compartment_id = None
+    db.execute(
+        update(ReviewItem)
+        .where(
+            ReviewItem.detection_id.in_([p.detection_id for p in standing if p.detection_id]),
+            ReviewItem.status == ReviewStatus.OPEN,
+        )
+        .values(status=ReviewStatus.SKIPPED)
+    )
+    for placement in standing:
+        db.delete(placement)
+    db.execute(
+        update(Detection).where(Detection.compartment_id.in_(ids)).values(compartment_id=None)
+    )
     unit.overview_capture_id = None
-    for capture in db.scalars(select(Capture).where(Capture.unit_id == unit.id)):
-        capture.unit_id = capture.compartment_id = None
-        capture.status = CaptureStatus.DONE
+    db.execute(
+        update(Capture)
+        .where(or_(Capture.unit_id == unit.id, Capture.compartment_id.in_(ids)))
+        .values(unit_id=None, compartment_id=None, status=CaptureStatus.DONE)
+    )
     db.flush()
+    room_id = unit.room_id
     db.delete(unit)
+    db.flush()
+    if not db.scalar(select(func.count(Unit.id)).where(Unit.room_id == room_id)):
+        db.delete(db.get_one(Room, room_id))
     bump(db, library_id)

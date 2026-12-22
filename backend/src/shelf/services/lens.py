@@ -60,14 +60,25 @@ class LensService:
             client, cache=cache, retry=RetryPolicy(attempts=2, backoff_max=2)
         )
 
-    async def look(self, photo: bytes, view: LibraryView) -> list[dict[str, Any]]:
+    async def look(
+        self, photo: bytes, view: LibraryView, wanted: str | None = None
+    ) -> list[dict[str, Any]]:
         """Every book in a photo, each with a verdict.
+
+        ``wanted`` is the book of ours (its id) that somebody is looking for. Then only our own
+        shelves matter, and no catalogue is asked.
 
         Raises:
             ValueError: If the photo can't be opened.
         """
         image = await asyncio.to_thread(load_image, photo, max_side=PHOTO_MAX_SIDE)
         model = await self.router.model_for(Role.LIBRARIAN, Pace.BRISK)
+        if wanted in view.works:
+            name = " by ".join(
+                filter(None, [view.works[wanted]["title"], ", ".join(view.author_names(wanted))])
+            )
+            reading = await read_lens(encode_jpeg(image, 85), model, wanted=name)
+            return await asyncio.to_thread(lambda: [own(b, view) for b in reading.books])
         reading = await read_lens(encode_jpeg(image, 85), model)
         return await self.check(reading.books, view)
 

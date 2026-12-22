@@ -33,7 +33,7 @@ class Services:
     storage: Storage
     http: httpx.AsyncClient
     router: ModelRouter
-    resolver: MetadataResolver
+    resolver: MetadataResolver  # for somebody who waits for the answer
     scans: ScanService
     reviews: ReviewService
     enricher: Enricher
@@ -74,7 +74,7 @@ async def running_services(
         patience = 45 if urgent else 900
         return MetadataResolver([source], source_timeout=patience, describe_top=0)
 
-    resolver = look_up(5, urgent=False)
+    in_the_background, at_once = look_up(5, urgent=False), look_up(3, urgent=True)
     services = Services(
         settings=settings,
         engine=engine,
@@ -82,12 +82,11 @@ async def running_services(
         storage=storage,
         http=http,
         router=router,
-        resolver=resolver,
-        scans=ScanService(sessions, storage, router, resolver),
-        reviews=ReviewService(sessions, router, resolver),
+        resolver=at_once,
+        scans=ScanService(sessions, storage, router, in_the_background),
+        reviews=ReviewService(sessions, router, at_once),
         enricher=Enricher(sessions, storage, http, router=router, cache=cache),
-        # Somebody is waiting for this one, phone in hand.
-        lens=LensService(router, look_up(3, urgent=True), http, cache),
+        lens=LensService(router, at_once, http, cache),
         jobs=None,  # type: ignore[arg-type]  # needs the services themselves
     )
     services.jobs = Jobs(services, connector)

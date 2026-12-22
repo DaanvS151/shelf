@@ -27,7 +27,6 @@ from shelf.db.models import (
     Detection,
     DetectionStatus,
     EventKind,
-    Loan,
     LocationEvent,
     Placement,
     ReviewItem,
@@ -36,8 +35,14 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate, ItemKind
 from shelf.pipeline.identify import Decision, Identifier, Outcome, Resolver, Spot, decision_from
-from shelf.services.catalog import bump, library_index, save_copy, save_work
-from shelf.services.scans import ScanError, before_state, final_reading
+from shelf.services.catalog import (
+    bump,
+    library_index,
+    one_at_a_time,
+    save_copy,
+    save_work,
+)
+from shelf.services.scans import ScanError, before_state, close_loans, final_reading
 
 
 class ReviewService:
@@ -226,10 +231,7 @@ def attach(
         stood = db.scalar(select(Placement).where(Placement.copy_id == lost.id))
         before = before_state(lost, stood)
         db.execute(delete(Placement).where(Placement.copy_id == lost.id))
-        for loan in db.scalars(
-            select(Loan).where(Loan.copy_id == lost.id, Loan.returned_on.is_(None))
-        ):
-            loan.returned_on = datetime.now(UTC).date()
+        close_loans(db, lost)
         copy, kind = lost, EventKind.FOUND
         copy.status, copy.confirmed = CopyStatus.ON_SHELF, True
         copy.spine_image = placement.image or copy.spine_image
@@ -269,7 +271,10 @@ def attach(
 
 
 def _open_item(db: Session, placement_id: uuid.UUID) -> Placement:
-    placement = db.get(Placement, placement_id, with_for_update=True)  # two people, one question
+    library_id = db.scalar(select(Placement.library_id).where(Placement.id == placement_id))
+    if library_id is not None:
+        one_at_a_time(db, library_id)  # two people, one question
+    placement = db.get(Placement, placement_id)
     if placement is None:
         raise ScanError("That item is no longer there; a newer scan replaced it")
     if placement.copy_id is not None:

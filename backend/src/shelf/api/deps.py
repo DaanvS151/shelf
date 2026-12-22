@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated
 from urllib.parse import urlsplit
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from shelf.db.models import MemberRole, TokenKind
@@ -14,6 +14,7 @@ from shelf.services.reading_room import ReadingRoom
 from shelf.wiring import Services
 
 COOKIE = "shelf_device"
+ONE_YEAR = 365 * 24 * 3600
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
@@ -23,6 +24,26 @@ def get_services(request: Request) -> Services:
 
 def get_reading_room(request: Request) -> ReadingRoom:
     return request.app.state.reading_room
+
+
+def address(request: Request) -> str:
+    """The address the person typed, also behind Tailscale's or another proxy."""
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "localhost")
+    return f"{proto}://{host}"
+
+
+def stay_signed_in(request: Request, response: Response, token: str) -> None:
+    """For a year from now. Browsers don't keep a cookie much longer, so it is given again and
+    again, or every phone would be out on the same day."""
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=ONE_YEAR,
+        httponly=True,
+        samesite="lax",
+        secure=address(request).startswith("https://"),
+    )
 
 
 def from_our_own_pages(request: Request) -> bool:

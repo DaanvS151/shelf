@@ -12,7 +12,7 @@ from shelf.imaging.crops import (
     reading_variants,
     rotate_to_horizontal,
 )
-from shelf.imaging.io import encode_jpeg, load_image, prepare_for_model
+from shelf.imaging.io import encode_jpeg, load_image, photo_size, prepare_for_model
 from shelf.imaging.quality import QualityIssue, QualityReport, Verdict, assess_quality
 from shelf.imaging.rectify import (
     Rectified,
@@ -37,6 +37,7 @@ __all__ = [
     "map_box_through_homography",
     "map_points",
     "order_corners",
+    "photo_size",
     "prepare_for_model",
     "reading_variants",
     "rectify_quad",

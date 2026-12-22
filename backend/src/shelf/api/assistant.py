@@ -19,10 +19,13 @@ from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import (
     FunctionToolCallEvent,
+    ModelRequest,
+    ModelResponse,
     PartDeltaEvent,
     PartStartEvent,
     TextPart,
     TextPartDelta,
+    UserPromptPart,
 )
 from pydantic_ai.usage import UsageLimits
 
@@ -38,6 +41,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["assistant"])
 
 PHOTO_MAX_SIDE = 1280
+CANT_OPEN = "This picture can't be opened. Try another photo"
 MAX_STEPS = 8
 HOLD = 200  # characters; about what a model says before it looks something up
 _DOING = {
@@ -58,10 +62,12 @@ async def lens(
     visitor: VisitorDep,
     photo: Annotated[UploadFile | None, File()] = None,
     isbn: Annotated[str | None, Form()] = None,
+    wanted: Annotated[str | None, Form()] = None,
 ) -> dict[str, Any]:
     """Which books are in this photo (or behind this barcode), and do we have them?
 
-    With both, the photo is only read when no catalogue knows the barcode.
+    With both, the photo is only read when no catalogue knows the barcode. ``wanted`` is the
+    book of ours that somebody is looking for on this shelf.
     """
     if not isbn and photo is None:
         raise HTTPException(422, "Send a photo or an ISBN")
@@ -71,9 +77,9 @@ async def lens(
     if not books and photo is not None:
         data = await photo_bytes(photo)
         try:
-            books = await services.lens.look(data, edition.view)
+            books = await services.lens.look(data, edition.view, wanted)
         except ValueError as exc:
-            raise HTTPException(422, "This picture can't be opened. Try another photo") from exc
+            raise HTTPException(422, CANT_OPEN) from exc
         except MODEL_TROUBLE as exc:
             logger.warning("the lens could not read a photo: %r", exc)
             raise HTTPException(409, "The reader isn't answering. Try again in a moment") from exc
@@ -139,9 +145,12 @@ async def ask(
         raise HTTPException(422, "Say something or show a book")
     picture = None
     if photo is not None:
-        image = await asyncio.to_thread(
-            load_image, await photo_bytes(photo), max_side=PHOTO_MAX_SIDE
-        )
+        try:
+            image = await asyncio.to_thread(
+                load_image, await photo_bytes(photo), max_side=PHOTO_MAX_SIDE
+            )
+        except ValueError as exc:
+            raise HTTPException(422, CANT_OPEN) from exc
         picture = BinaryContent(data=encode_jpeg(image, 85), media_type="image/jpeg")
     edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
     with services.sessions() as db:
@@ -161,20 +170,28 @@ async def ask(
     if picture is not None:
         prompt.append(picture)
 
+    before = talk.messages
+    said = TextPart("")
+    # Somebody may stop the answer halfway. What was said by then counts for the next question.
+    so_far = _without_pictures(
+        [*before, ModelRequest(parts=[UserPromptPart(prompt)]), ModelResponse(parts=[said])]
+    )
+
     async def lines() -> AsyncIterator[str]:
         books: list[str] = []
         for pace in (Pace.INSTANT if voice else Pace.BRISK, Pace.BRISK):
-            silent = True
             try:
                 async with librarian.run_stream_events(
                     prompt,
                     model=await services.router.model_for(Role.LIBRARIAN, pace),
                     deps=deps,
-                    message_history=talk.messages,
+                    message_history=before,
                     usage_limits=UsageLimits(request_limit=MAX_STEPS),
                 ) as events:
                     async for event in _telling(events, talk, books):
-                        silent = silent and "text" not in event
+                        if "text" in event:
+                            said.content += event["text"]
+                            talk.messages = so_far
                         yield _line(event)
                 yield _line({"books": books, "done": True})
                 return
@@ -184,7 +201,7 @@ async def ask(
             except Exception as exc:
                 trouble = "The librarian can't answer right now. Try again in a moment."
                 logger.warning("the librarian failed: %r", exc)
-                if not silent:  # half an answer is out; saying it twice is worse
+                if said.content:  # half an answer is out; saying it twice is worse
                     break
         yield _line({"error": trouble})
 

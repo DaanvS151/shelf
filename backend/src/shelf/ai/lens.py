@@ -48,11 +48,27 @@ _agent: Agent[None, LensReading] = Agent(
 )
 
 
+def question(wanted: str | None = None) -> str:
+    """What is asked about the photo; ``wanted`` is the book somebody is looking for."""
+    if not wanted:
+        return "Which books are in this photo?"
+    return (
+        f"Somebody stands at a shelf and looks for {wanted}. Look at every spine. List that book "
+        "first if its title can really be read in this photo, with a tight box round it; leave it "
+        "out if it can't. Then list the other books you can read, spread over the whole photo, "
+        "each with its box: they tell which shelf this is."
+    )
+
+
 async def read_lens(
-    image: bytes, model: Model, *, settings: ModelSettings | None = None
+    image: bytes,
+    model: Model,
+    *,
+    wanted: str | None = None,
+    settings: ModelSettings | None = None,
 ) -> LensReading:
     result = await _agent.run(
-        ["Which books are in this photo?", BinaryContent(data=image, media_type="image/jpeg")],
+        [question(wanted), BinaryContent(data=image, media_type="image/jpeg")],
         model=model,
         model_settings=settings,
     )

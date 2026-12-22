@@ -12,7 +12,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import ExifTags, Image, ImageOps
 
 ImageSource = str | Path | bytes | bytearray | memoryview
 
@@ -21,6 +21,13 @@ ImageSource = str | Path | bytes | bytearray | memoryview
 # (raising only, never lowering) and enforce this one ourselves before decoding.
 MAX_IMAGE_PIXELS = 260_000_000
 Image.MAX_IMAGE_PIXELS = max(Image.MAX_IMAGE_PIXELS or 0, MAX_IMAGE_PIXELS)
+# Only a JPEG can be read at a smaller size straight away. Anything else takes three bytes a pixel
+# first, a few times over, and a file of some kilobytes can hold a very large even surface.
+MAX_UNSCALED_PIXELS = 100_000_000
+
+# What cameras, phones and cover sites make. Pillow opens many more kinds, some with the help of
+# other programs; a photo is never one of those.
+FORMATS = ("JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "AVIF")
 
 DEFAULT_JPEG_QUALITY = 90
 MODEL_MAX_SIDE = 2048
@@ -39,11 +46,11 @@ def load_image(source: ImageSource, *, max_side: int | None = None) -> np.ndarra
             1/8 scale first, which is much faster than decoding a 50 MP photo fully.
 
     Raises:
-        ValueError: If the image is larger than ``MAX_IMAGE_PIXELS``.
+        ValueError: If it is no picture we can open, or one that is far too large.
     """
     try:
         with _open(source) as im:
-            _check_size(im.size)
+            _check_size(im)
             if max_side is not None:
                 _draft_for(im, max_side)
             upright = ImageOps.exif_transpose(im)
@@ -105,14 +112,25 @@ def _open(source: ImageSource) -> Image.Image:
         Path(source) if isinstance(source, str | Path) else io.BytesIO(bytes(source))
     )
     try:
-        return Image.open(fp)
+        return Image.open(fp, formats=FORMATS)
     except Image.DecompressionBombError as exc:
         raise ValueError(str(exc)) from exc
 
 
-def _check_size(size: tuple[int, int]) -> None:
-    w, h = size
-    if w * h > MAX_IMAGE_PIXELS:
+def photo_size(data: bytes) -> tuple[int, int]:
+    """Width and height of a photo as people see it, from its first bytes only."""
+    try:
+        with _open(data) as im:
+            _check_size(im)
+            turned = im.getexif().get(ExifTags.Base.Orientation, 1) >= 5
+            return im.size[::-1] if turned else im.size
+    except (OSError, SyntaxError) as exc:
+        raise ValueError("This picture can't be opened") from exc
+
+
+def _check_size(im: Image.Image) -> None:
+    w, h = im.size
+    if w * h > (MAX_IMAGE_PIXELS if im.format in ("JPEG", "MPO") else MAX_UNSCALED_PIXELS):
         raise ValueError(f"image is {w}x{h} ({w * h / 1e6:.0f} MP), over the limit")
 
 

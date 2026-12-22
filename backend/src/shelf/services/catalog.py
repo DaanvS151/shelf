@@ -30,6 +30,7 @@ from shelf.db.models import (
 from shelf.domain.types import BookCandidate, Box
 from shelf.metadata.isbn import extract_isbns, to_isbn10, to_isbn13
 from shelf.metadata.matching import (
+    SAME_WORK_TITLE,
     author_similarity,
     display_title,
     main_authors,
@@ -55,9 +56,11 @@ def bump(session: Session, library_id: uuid.UUID) -> None:
     )
 
 
-def _one_at_a_time(session: Session, library_id: uuid.UUID) -> None:
-    """Wait for others who are adding books, so that nobody adds the same one next to them. It is
-    the lock that ``bump`` takes too, and it doesn't hold up those who only refer to the library."""
+def one_at_a_time(session: Session, library_id: uuid.UUID) -> None:
+    """Wait for others who are changing this library, so that nobody adds the same book next to
+    them. It is the lock that ``bump`` takes too, and it doesn't hold up those who only refer to the
+    library. Take it before touching anything else, or two changes may end up waiting for each
+    other."""
     session.execute(
         select(Library.id).where(Library.id == library_id).with_for_update(key_share=True)
     )
@@ -103,11 +106,12 @@ def work_authors(session: Session, work_id: uuid.UUID) -> list[str]:
 
 
 def _find_work(session: Session, library_id: uuid.UUID, book: BookCandidate) -> Work | None:
+    ours = or_(Work.owner_library_id.is_(None), Work.owner_library_id == library_id)
     if book.source == "catalog" and book.work_id:
-        return session.get(Work, uuid.UUID(book.work_id))
+        return session.scalar(select(Work).where(Work.id == uuid.UUID(book.work_id), ours))
     if book.work_id:
         known = session.scalar(
-            select(Work).where(Work.source_ids[book.source].astext == book.work_id).limit(1)
+            select(Work).where(Work.source_ids[book.source].astext == book.work_id, ours).limit(1)
         )
         if known is not None:
             return known
@@ -117,11 +121,10 @@ def _find_work(session: Session, library_id: uuid.UUID, book: BookCandidate) -> 
         return None
     longest = max(words, key=len)
     for work in session.scalars(
-        select(Work).where(
-            func.lower(func.unaccent(Work.title)).contains(longest),
-            or_(Work.owner_library_id.is_(None), Work.owner_library_id == library_id),
-        )
+        select(Work).where(func.lower(func.unaccent(Work.title)).contains(longest), ours)
     ):
+        if title_similarity(work.title, book.title, book.subtitle) < SAME_WORK_TITLE:
+            continue  # many titles share a word
         names = work_authors(session, work.id)
         as_candidate = BookCandidate(source="ours", title=work.title, authors=names)
         if names or book.authors:
@@ -141,7 +144,7 @@ def save_work(
     """Find or create the work for a book. Books in no database stay private to the library."""
     work = _find_work(session, library_id, book)
     if work is None:
-        _one_at_a_time(session, library_id)
+        one_at_a_time(session, library_id)
         work = _find_work(session, library_id, book)
     if work is not None:
         if book.work_id and book.source not in work.source_ids and book.source in _ORIGINS:
@@ -254,7 +257,11 @@ def save_edition(
     if not (printed or set_name or volume or publisher or contents):
         return None
     if printed:
-        known = session.scalar(select(Edition).where(Edition.isbn13 == printed).limit(1))
+        known = session.scalar(
+            select(Edition)
+            .where(Edition.isbn13 == printed, Edition.owner_library_id == library_id)
+            .limit(1)
+        )
         if known is not None:
             return known
     book_set = _find_set(session, library_id, set_name, publisher) if set_name else None

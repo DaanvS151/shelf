@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterator
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -474,6 +474,23 @@ def test_a_change_that_arrives_twice_counts_once(home):
         seen = home.see()
         assert home.op(kind, id=change, **fields) == answer, kind
         assert home.see() == seen, kind  # not even a new revision to fetch
+
+
+def test_a_change_sent_again_while_the_first_is_being_saved(home):
+    """The phone lost its patience. It must hear that it went well, not that it can't be saved."""
+    wish = {"id": str(uuid.uuid4()), "kind": "wish", "title": "Wild Seed"}
+
+    def send() -> dict[str, Any]:
+        with home.sessions.begin() as db:
+            return apply_op(db, home.library, home.user, wish)
+
+    with home.sessions() as first, ThreadPoolExecutor(1) as phone:
+        answer = apply_op(first, home.library, home.user, wish)
+        again = phone.submit(send)
+        home.until_waiting(again)
+        first.commit()
+        assert again.result() == answer
+    assert len(home.see()["wishlist"]) == 1
 
 
 def test_an_old_change_sent_again_does_not_undo_a_newer_one(home):

@@ -2,7 +2,7 @@
 
 import httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from shelf.db.models import Series, SeriesEntry, Work
 from shelf.domain.types import BookCandidate
@@ -15,6 +15,13 @@ from tests.fake_web import AUTHORS, FakeWeb, _cover
 from tests.virtual_shelf import build_house
 
 pytestmark = pytest.mark.db
+
+
+@pytest.fixture(autouse=True)
+def nothing_known_yet(sessions):
+    """Libraries share what the catalogues say, so other tests may have looked these books up."""
+    with sessions.begin() as db:
+        db.execute(text("TRUNCATE work CASCADE"))
 
 
 async def test_books_wait_for_their_series_when_wikidata_is_down(sessions, tmp_path):
@@ -135,3 +142,15 @@ async def test_a_book_of_ours_that_is_on_the_list_is_not_missing(sessions, tmp_p
         (series,) = build_snapshot(db, house.library, house.user)["series"]
     assert [v.get("work") is not None for v in series["volumes"]] == [True, True, False]
     assert series["volumes"][1]["work"] == str(messiah)
+
+
+async def test_a_cover_is_only_fetched_from_the_site_that_has_them(sessions, tmp_path):
+    """The address comes along with a book from the app, and this server stands inside the house."""
+    web = FakeWeb()
+    with sessions.begin() as db:
+        library_id = build_house(db).library
+        own(db, library_id, "Emma", "Austen", cover_url="http://192.168.1.1/restart-M.jpg")
+    async with create_http_client(transport=web.transport()) as client:
+        await Enricher(sessions, Storage(tmp_path), client).run(library_id)
+    assert web.requests
+    assert "192.168.1.1" not in {request.url.host for request in web.requests}

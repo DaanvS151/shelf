@@ -26,7 +26,7 @@ from shelf.ai.personas import DEFAULT, Persona, briefing
 from shelf.metadata.base import BookQuery
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v3"
+LIBRARIAN_VERSION = "librarian-v4"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -42,7 +42,9 @@ About books in general (what they're like, the author, what to read next) use yo
 Recommend from their own shelves unless they ask for something new. Don't give away endings.
 
 Each time you name a book from the catalogue, write its number right after the title, like this:
-Dune [b12]. The app hides the numbers and shows the book. Don't use brackets for anything else.
+Dune [b12]. If they have just named it themselves you can leave the title out: then the number
+stands at the end of your first sentence. The app hides the numbers and shows the book. Don't use
+brackets for anything else.
 
 Where a book is: room, section, shelf, then its position there, in the words of the catalogue. In
 an answer in another language, translate those words too ("fourth shelf from the top" is "vierde

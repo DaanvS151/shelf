@@ -154,6 +154,16 @@ def test_a_phone_stays_signed_in_with_and_without_https(client, home, address):
     assert phone.get("/api/snapshot").status_code == 200
 
 
+def test_a_phone_that_is_used_is_never_signed_out_by_the_calendar(client, home):
+    phone = signed_in(client, home)
+    first = phone.get("/api/snapshot")
+    again = phone.get("/api/snapshot", headers={"If-None-Match": first.headers["etag"]})
+    assert (first.status_code, again.status_code) == (200, 304)
+    for answer in (first, again):
+        assert f"max-age={365 * 24 * 3600}" in answer.headers["set-cookie"].lower()
+    assert phone.get("/api/snapshot").status_code == 200
+
+
 def test_an_invitation_leads_to_the_address_people_use(client, home):
     """The server sits behind a proxy that knows the real name."""
     proxy = {"X-Forwarded-Proto": "https", "X-Forwarded-Host": "books.home.test"}

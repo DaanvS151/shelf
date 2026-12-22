@@ -150,6 +150,7 @@ class Reader:
     def __init__(self, *books: LensBook, error: Exception | None = None) -> None:
         self.books, self.error = books, error
         self.photos: list[np.ndarray] = []
+        self.questions: list[str] = []
 
     async def model_for(self, role, pace=None):
         def read(messages, info):
@@ -158,6 +159,7 @@ class Reader:
             (photo,) = (
                 c.data for c in messages[0].parts[0].content if isinstance(c, BinaryContent)
             )
+            self.questions.append(messages[0].parts[0].content[0])
             self.photos.append(cv2.imdecode(np.frombuffer(photo, np.uint8), cv2.IMREAD_COLOR))
             books = [b.model_dump(mode="json", exclude_none=True) for b in self.books]
             return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"books": books})])
@@ -314,6 +316,17 @@ async def test_a_whole_shop_shelf_is_answered_book_by_book(lens):
     assert answers[1]["box"] == [70, 20, 120, 900]  # so the photo can show which one is meant
     (sent,) = lens.router.photos
     assert sent.shape == (1200, 1600, 3)  # small enough to answer while somebody waits
+
+
+async def test_looking_for_one_book_on_a_shelf(lens, web):
+    """The reader is told what is looked for; only our own shelves matter, so nobody is asked."""
+    lens.router = Reader(seen("Dune", "Frank Herbert"), seen("Something Else", "A Stranger"))
+    ours = our_library()
+    dune = next(work for work, data in ours.works.items() if data["title"] == "Dune")
+    answers = await lens.look(photo(), ours, dune)
+    assert [a.get("work") for a in answers] == [dune, None]
+    assert web.requests == []
+    assert "looks for Dune by Frank Herbert" in lens.router.questions[0]
 
 
 async def test_nothing_readable_in_the_photo(lens, web):

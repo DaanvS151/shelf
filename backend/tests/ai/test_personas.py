@@ -1,5 +1,6 @@
 """What the model is told about who it is when somebody asks the librarian something."""
 
+import asyncio
 import json
 import re
 import uuid
@@ -18,6 +19,7 @@ from shelf.ai.personas import (
     GUESTS,
     MANNERS,
     MOST,
+    NOTES,
     OWN,
     PERSONAS,
     briefing,
@@ -40,6 +42,8 @@ LIBRARY = {
     "states": [],
 }
 
+LONG = ("Sand, spice and a boy who sees too much. " * 6).strip()  # enough to be the answer itself
+
 
 class Phone:
     """Asks through the API, and remembers what the model was told each time."""
@@ -49,6 +53,7 @@ class Phone:
         self.tools: list[set[str]] = []
         self.heard: list[str] = []
         self.name: str | None = None  # of the person asking
+        self.answer = ["In the loft."]
         self.user = uuid.uuid4()
         model = FunctionModel(stream_function=self._model)
         person = SimpleNamespace(get_one=lambda table, id: SimpleNamespace(display_name=self.name))
@@ -65,6 +70,7 @@ class Phone:
             get_reading_room: lambda: SimpleNamespace(current=lambda library, user: edition),
             get_visitor: lambda: SimpleNamespace(library_id=uuid.uuid4(), user_id=self.user),
         }
+        self.app = app
         self.http = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="https://shelf.test"
         )
@@ -80,13 +86,42 @@ class Phone:
         self.told.append(info.instructions)
         self.tools.append({t.name for t in info.function_tools})
         self.heard.append(str([p.content for m in messages for p in m.parts]))
-        yield "In the loft."
+        for text in self.answer:
+            yield text
+            await asyncio.sleep(0)
 
     async def ask(self, text: str = "Where is Dune?", **form) -> str:
         answer = await self.http.post("/api/ask", data={"text": text, **form})
         events = [json.loads(line) for line in answer.text.splitlines()]
         assert events[-1].get("done"), events
         return "".join(e.get("text", "") for e in events)
+
+    async def hang_up_on(self, text: str, **form) -> None:
+        """Asks, and is gone as soon as something of the answer has come."""
+        request = self.http.build_request("POST", "/api/ask", data={"text": text, **form})
+        heard = asyncio.Event()
+        coming = [{"type": "http.request", "body": request.read(), "more_body": False}]
+
+        async def receive():
+            if coming:
+                return coming.pop()
+            await heard.wait()
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            if b'"text"' in message.get("body", b""):
+                heard.set()
+                await asyncio.sleep(3600)  # nobody takes the rest
+
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/ask",
+            "raw_path": b"/api/ask",
+            "query_string": b"",
+            "headers": [(k.lower(), v) for k, v in request.headers.raw],
+        }
+        await asyncio.wait_for(self.app(scope, receive, send), 5)
 
 
 @pytest.fixture
@@ -104,7 +139,7 @@ def characters_in(told: str) -> list[str]:
 async def test_whoever_was_picked_reaches_the_model_whole_and_alone(phone, who):
     assert await phone.ask(persona=who) == "In the loft."
     assert characters_in(phone.told[0]) == [who]
-    assert "Manners, whoever you are" in phone.told[0]
+    assert "Manners:" in phone.told[0]
     assert "Frank Herbert" in phone.told[0]  # they all know the same books
 
 
@@ -131,6 +166,16 @@ async def test_somebody_else_can_take_over_halfway_a_conversation(phone):
     await phone.ask("And who wrote it?", persona="theo", conversation="tonight")
     assert [characters_in(t) for t in phone.told] == [["nell"], ["theo"]]
     assert "Where is Dune?" in phone.heard[1]  # Theo knows what was asked before
+
+
+async def test_an_answer_that_was_stopped_halfway_still_counts(phone):
+    """Somebody hangs up while it is being written, and asks on."""
+    phone.answer = [LONG, "This is never heard."]
+    await phone.hang_up_on("What is Dune about?", conversation="tonight")
+    phone.answer = ["In the loft."]
+    await phone.ask("And where is it?", conversation="tonight")
+    assert "What is Dune about?" in phone.heard[1]
+    assert LONG in phone.heard[1] and "never heard" not in phone.heard[1]
 
 
 async def test_reading_aloud_and_reading_on_a_phone_need_other_answers(phone):
@@ -197,11 +242,29 @@ def test_who_is_asked():
     assert len(company(",".join(PERSONAS))) == MOST
 
 
-def test_another_note_comes_first_with_every_question():
-    gandalf = PERSONAS["gandalf"]
-    first = [told(gandalf, n).split("Notes about your own book:\n- ")[1] for n in (0, 1)]
-    assert first[0].startswith(gandalf.notes[0]) and first[1].startswith(gandalf.notes[1])
-    assert all(note in told(gandalf, 5) for note in gandalf.notes)
+def test_with_every_question_they_have_other_things_on_their_mind():
+    for guest in GUESTS:
+        fresh = [[n for n in guest.notes if n in told(guest, turn)] for turn in range(9)]
+        assert all(len(notes) == NOTES for notes in fresh), guest.key
+        assert {n for notes in fresh for n in notes} >= set(guest.notes[:9])
+
+
+def test_what_they_are_told_doesnt_teach_them_dashes():
+    """A model writes the way it is written to, and nobody says a dash."""
+    for p in PERSONAS.values():
+        assert not re.search(r"\N{EM DASH}|\N{EN DASH}", briefing([p])), p.key
+
+
+@pytest.mark.parametrize("keys", ["nell", "vimes,granny"])
+def test_the_character_stands_closest_to_the_question(keys):
+    text = briefing(company(keys))
+    assert text.index("Manners:") < min(text.index(p.character) for p in company(keys))
+
+
+def test_nobody_hides_that_it_is_a_program():
+    for p in PERSONAS.values():
+        answer = p.character.split("Are you an AI?")[-1]
+        assert re.search(r"program|software", answer), p.key
 
 
 def test_in_a_room_everybody_is_introduced_and_somebody_else_comes_first():

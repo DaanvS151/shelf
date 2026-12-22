@@ -32,7 +32,7 @@ from shelf.backup import BackupError, Contents, nightly_backup, restore_backup, 
 from shelf.config import Settings
 from shelf.services.access import sign_in_link
 from shelf.services.house import create_library
-from tests.conftest import ADMIN_URL, BACKEND
+from tests.conftest import ADMIN_URL, BACKEND, drop_database
 from tests.fake_web import FakeWeb
 from tests.virtual_shelf import HEIGHT, SHELVES, WIDTH, FakeRouter, VBook, VirtualShelf, row
 
@@ -150,9 +150,8 @@ def new_place(tmp_path_factory) -> Iterator[Callable[[], Place]]:
         return place
 
     yield make
-    with admin.connect() as db:
-        for place in places:
-            db.execute(text(f'DROP DATABASE "{place.name}" WITH (FORCE)'))
+    for place in places:
+        drop_database(admin, place.name)
 
 
 @pytest.fixture(scope="module")

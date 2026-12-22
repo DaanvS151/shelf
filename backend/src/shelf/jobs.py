@@ -1,8 +1,7 @@
 """Background work: reading photos, applying scans, filling in book details.
 
 Jobs live in Postgres (Procrastinate), so nothing is lost when the server restarts halfway
-through a scan and there is no extra service to run. By default the API process works
-through them itself; ``shelf worker`` runs them separately.
+through a scan and there is no extra service to run: the API process works through them itself.
 """
 
 from __future__ import annotations
@@ -31,6 +30,7 @@ MODEL_AWAY = {"seconds": 30}  # how long a photo waits before it asks again
 SETTLE_TRIES = 3
 IDLE_SCAN = timedelta(minutes=30)
 STALLED_SECONDS = 180
+KEEP_FINISHED_HOURS = 14 * 24  # long enough to see what went wrong last week
 
 
 class _PhotoTries(procrastinate.RetryStrategy):
@@ -158,7 +158,14 @@ class Jobs:
         @app.periodic(cron="23 2 * * *")
         @app.task(name="nightly", queue="details", queueing_lock="nightly")
         async def nightly(timestamp: int) -> None:
-            """Look again for details that weren't to be had, and for new parts of series."""
+            """Look again for details that weren't to be had, and for new parts of series.
+            Old jobs go; there would be some hundred more of them every day."""
+            await app.job_manager.delete_old_jobs(
+                KEEP_FINISHED_HOURS,
+                include_failed=True,
+                include_cancelled=True,
+                include_aborted=True,
+            )
             with services.sessions() as db:
                 libraries = db.scalars(select(Library.id)).all()
             for library_id in libraries:

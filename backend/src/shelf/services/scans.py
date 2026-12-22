@@ -20,7 +20,7 @@ import asyncio
 import logging
 import re
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import lru_cache
@@ -30,7 +30,7 @@ import numpy as np
 from pydantic_ai.models import Model
 from shapely.geometry import Point, Polygon
 from shapely.geometry.base import BaseGeometry
-from sqlalchemy import select
+from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import LocalModelUnavailable, ModelRouter, Role
@@ -44,6 +44,7 @@ from shelf.db.models import (
     CopyStatus,
     Detection,
     DetectionStatus,
+    Edition,
     EventKind,
     Loan,
     LocationEvent,
@@ -64,6 +65,7 @@ from shelf.imaging import assess_quality, encode_jpeg, load_image
 from shelf.imaging.align import align_to_overview, overview_features
 from shelf.imaging.frontview import face_view
 from shelf.imaging.rectify import map_points
+from shelf.metadata.matching import title_similarity
 from shelf.pipeline.compartment import (
     Seen,
     merge_overlapping,
@@ -71,9 +73,18 @@ from shelf.pipeline.compartment import (
     ordered_ids,
     sort_into_compartments,
 )
-from shelf.pipeline.identify import Decision, Identifier, LibraryIndex, Outcome, Resolver, Spot
+from shelf.pipeline.identify import (
+    Decision,
+    Identifier,
+    LibraryIndex,
+    Outcome,
+    Resolver,
+    Spot,
+    same_look,
+    volume_number,
+)
 from shelf.pipeline.vision import FoundItem, compartment_fit, place_on_face, read_photo
-from shelf.services.catalog import bump, library_index, save_copy
+from shelf.services.catalog import bump, library_index, one_at_a_time, save_copy, work_authors
 from shelf.storage import FileKind, Storage
 
 logger = logging.getLogger(__name__)
@@ -268,6 +279,8 @@ class ScanService:
             capture = db.get(Capture, capture_id, with_for_update=True)
             if capture is None or capture.status == CaptureStatus.DONE:
                 return None
+            if capture.scan_session_id is None:
+                return None  # it was left out before anybody looked at it
             scan = db.get_one(ScanSession, capture.scan_session_id)
             capture.status, capture.error = CaptureStatus.READING, None
             return PhotoJob(
@@ -512,9 +525,7 @@ class ScanService:
     def settle(self, scan_id: uuid.UUID) -> dict[str, Any]:
         """Apply a finished scan to the library. Running it twice changes nothing."""
         with self.sessions.begin() as db:
-            scan = db.get(ScanSession, scan_id, with_for_update=True)
-            if scan is None:
-                raise ScanError("This scan doesn't exist")
+            scan = _to_change(db, scan_id)
             if scan.status in (ScanStatus.DONE, ScanStatus.UNDONE):
                 return scan.change_report or {}
             report = _Settlement(db, scan).run()
@@ -526,12 +537,21 @@ class ScanService:
     def undo(self, scan_id: uuid.UUID, user_id: uuid.UUID | None = None) -> None:
         """Put the shelves back to how they were before this scan."""
         with self.sessions.begin() as db:
-            scan = db.get(ScanSession, scan_id, with_for_update=True)
-            if scan is None or scan.status != ScanStatus.DONE:
+            scan = _to_change(db, scan_id)
+            if scan.status != ScanStatus.DONE:
                 raise ScanError("Only a finished scan can be undone")
             _undo(db, scan, user_id)
             scan.status = ScanStatus.UNDONE
             bump(db, scan.library_id)
+
+
+def _to_change(db: Session, scan_id: uuid.UUID) -> ScanSession:
+    """The scan, once nobody else is changing the library it belongs to."""
+    library_id = db.scalar(select(ScanSession.library_id).where(ScanSession.id == scan_id))
+    if library_id is None:
+        raise ScanError("This scan doesn't exist")
+    one_at_a_time(db, library_id)
+    return db.get_one(ScanSession, scan_id, with_for_update=True)
 
 
 _STATUS = {
@@ -687,6 +707,7 @@ class _Settlement:
                 )
             )
         }
+        self.in_doubt: dict[str, Copy] = {}  # may be this book, which stood in the same spot
         self.entries: list[dict[str, Any]] = []
         self.to_review = self.need_photo = 0
 
@@ -806,13 +827,20 @@ class _Settlement:
         shelves = self._seen()
         scope = self._scope(shelves)
         library = known_copies(self.db, self.library_id)
-        report = diff_scan(
-            library,
-            observations(shelves),
-            scope,
-            covered=lambda c: self._covered(c.compartment_id, c.box),
-            first_look=scope - self._scanned_before(),
-        )
+        first_look = scope - self._scanned_before()
+
+        def compare() -> ChangeReport:
+            return diff_scan(
+                library,
+                observations(shelves),
+                scope,
+                covered=lambda c: self._covered(c.compartment_id, c.box),
+                first_look=first_look,
+            )
+
+        report = compare()
+        if self._read_differently(report, shelves):
+            report = compare()
         self.scan.scope = sorted(scope)
         rescan = any(c.compartment_id in scope for c in library)
         self.scan.kind = ScanKind.RESCAN if rescan else ScanKind.INITIAL
@@ -838,6 +866,47 @@ class _Settlement:
             self.db.delete(gone)
         self._moves_and_losses(report, {c.copy_id: c for c in library})
         return self._report(report)
+
+    def _read_differently(self, report: ChangeReport, shelves: dict[str, list[Seen]]) -> bool:
+        """A book that is gone, and a new one in exactly the same spot: often it is one book, read
+        in another way. When title and looks are alike it is. When only one of them is, we ask."""
+        found = False
+        for cid, changes in report.compartments.items():
+            items = {i.id: i for i in shelves.get(cid, [])}
+            new = [items[n.observation_id] for n in changes.new_items]
+            for copy_id in changes.not_seen:
+                stood, copy = self.placed[copy_id], self.db.get_one(Copy, uuid.UUID(copy_id))
+                if not stood.box or (stood.provisional and not copy.confirmed):
+                    continue  # a wide photo was only guessing
+                box = Box.model_validate(stood.box)
+                here = [i for i in new if i.box and i.box.iou(box) >= 0.5]
+                item = max(here, key=lambda i: i.box.iou(box), default=None)
+                if item is None or self._other_volume(copy, item):
+                    continue
+                colour = self.detections[item.id].colour
+                looks = same_look(item.box, colour, box, stood.colour) is not None
+                alike = self._titles_alike(copy, item)
+                if alike >= 0.85 or (alike >= 0.6 and looks):
+                    item.copy_id = copy_id
+                elif alike >= 0.6 or looks:
+                    item.identity_keys, self.in_doubt[item.id] = [], copy
+                else:
+                    continue
+                new.remove(item)
+                found = True
+        return found
+
+    def _titles_alike(self, copy: Copy, item: Seen) -> float:
+        work, reading = self.db.get_one(Work, copy.work_id), final_reading(self.detections[item.id])
+        titles = [item.title, reading.title if reading else None]
+        return max(title_similarity(t, work.title, work.subtitle) for t in titles if t)
+
+    def _other_volume(self, copy: Copy, item: Seen) -> bool:
+        edition = self.db.get(Edition, copy.edition_id) if copy.edition_id else None
+        reading = final_reading(self.detections[item.id])
+        ours = volume_number(edition.volume_label if edition else None)
+        theirs = volume_number(reading.volume if reading else None)
+        return bool(ours and theirs and ours != theirs)
 
     def _clear_unidentified(self, scope: set[str]) -> None:
         """What is no copy is seen afresh. Ornaments and what a person answered are kept aside."""
@@ -1002,10 +1071,7 @@ class _Settlement:
         if copy.status != CopyStatus.ON_SHELF:
             kind = EventKind.RETURNED if copy.status == CopyStatus.LENT else EventKind.FOUND
             copy.status = CopyStatus.ON_SHELF
-            for loan in self.db.scalars(
-                select(Loan).where(Loan.copy_id == copy.id, Loan.returned_on.is_(None))
-            ):
-                loan.returned_on = datetime.now(UTC).date()
+            close_loans(self.db, copy)
             self._event(copy, kind, before)
         elif placement is None or before["placement"] is None:
             self._event(copy, EventKind.FOUND, before)
@@ -1043,6 +1109,19 @@ class _Settlement:
             "placement": str(placement.id),
             "title": placement.label,
         }
+        shortlist, rationale = d.candidates, decision.rationale
+        ours = self.in_doubt.get(item.id)
+        if ours is not None:
+            decision.outcome, d.status = Outcome.REVIEW, DetectionStatus.NEEDS_REVIEW
+            title = self._title(ours)
+            ours = BookCandidate(
+                source="catalog",
+                title=title,
+                authors=work_authors(self.db, ours.work_id),
+                work_id=str(ours.work_id),
+            )
+            shortlist = [ours.model_dump(mode="json", exclude_defaults=True), *shortlist]
+            rationale = f"{title} stood in this spot, and looked the same"
         if decision.outcome == Outcome.REVIEW and not self.provisional:
             review = ReviewItem(
                 library_id=self.library_id,
@@ -1051,9 +1130,9 @@ class _Settlement:
                     "candidate": decision.candidate.model_dump(mode="json", exclude_defaults=True)
                     if decision.candidate
                     else None,
-                    "shortlist": d.candidates,
+                    "shortlist": shortlist,
                     "confidence": decision.confidence,
-                    "rationale": decision.rationale,
+                    "rationale": rationale,
                 },
                 agent_state=decision.agent_state or {},
             )
@@ -1088,6 +1167,8 @@ class _Settlement:
                 else:
                     copy.status = CopyStatus.MISSING
                     self._event(copy, EventKind.NOT_SEEN, before)
+                    if copy in self.in_doubt.values():
+                        continue  # the question about its spot says so
                     self.entries.append(
                         {"type": "not_seen", "compartment": cid, "copy": copy_id, "title": title}
                     )
@@ -1159,19 +1240,53 @@ def _at_edge(box: dict[str, Any] | None, capture: Capture) -> bool:
     )
 
 
-def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
-    scope = [uuid.UUID(c) for c in scan.scope]
-    later = db.scalar(
-        select(Placement.id)
-        .join(ScanSession, ScanSession.id == Placement.scan_session_id)
-        .where(
-            Placement.compartment_id.in_(scope),
-            ScanSession.created_at > scan.created_at,
-            ScanSession.status == ScanStatus.DONE,
-        )
-        .limit(1)
+def close_loans(db: Session, copy: Copy) -> None:
+    for loan in db.scalars(select(Loan).where(Loan.copy_id == copy.id, Loan.returned_on.is_(None))):
+        loan.returned_on = datetime.now(UTC).date()
+
+
+def reopen_loan(db: Session, copy: Copy) -> None:
+    """It turns out not to be back after all."""
+    loan = db.scalar(
+        select(Loan).where(Loan.copy_id == copy.id).order_by(Loan.created_at.desc()).limit(1)
     )
-    if later is not None:
+    if loan is not None:
+        loan.returned_on = None
+
+
+def _changed_since(
+    db: Session, scan: ScanSession, copies: Iterable[uuid.UUID]
+) -> Sequence[uuid.UUID]:
+    """Which of these books were moved, lent or seen elsewhere after this scan."""
+    return db.scalars(
+        select(LocationEvent.copy_id)
+        .distinct()
+        .outerjoin(ScanSession, ScanSession.id == LocationEvent.scan_session_id)
+        .where(
+            LocationEvent.copy_id.in_(copies),
+            LocationEvent.created_at > scan.completed_at,
+            LocationEvent.kind != EventKind.UNDONE,
+            or_(
+                LocationEvent.scan_session_id.is_(None),
+                and_(ScanSession.id != scan.id, ScanSession.status == ScanStatus.DONE),
+            ),
+        )
+    ).all()
+
+
+def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
+    scope = set(scan.scope)
+    there = db.scalars(select(Compartment.id).where(Compartment.id.in_(map(uuid.UUID, scope))))
+    if len(there.all()) < len(scope):
+        raise ScanError("One of these shelves was removed since, so this scan has to stay")
+    later = db.scalars(
+        select(ScanSession.scope).where(
+            ScanSession.library_id == scan.library_id,
+            ScanSession.status == ScanStatus.DONE,
+            ScanSession.completed_at > scan.completed_at,
+        )
+    )
+    if any(scope & set(other) for other in later):
         raise ScanError("A newer scan covers the same shelves; undo that one first")
     events = db.scalars(
         select(LocationEvent)
@@ -1182,6 +1297,16 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
     touched: dict[uuid.UUID, dict[str, Any] | None] = {}
     for event in events:
         touched[event.copy_id] = event.before
+    # Somebody lent it, moved it or took it along since: what they said goes for that book.
+    for copy_id in _changed_since(db, scan, touched):
+        if touched[copy_id] is not None:
+            del touched[copy_id]
+            restored.pop(str(copy_id), None)
+            db.execute(
+                update(Placement)
+                .where(Placement.copy_id == copy_id, Placement.scan_session_id == scan.id)
+                .values(scan_session_id=None)
+            )
     for p in db.scalars(select(Placement).where(Placement.scan_session_id == scan.id)):
         db.delete(p)
     db.flush()
@@ -1189,8 +1314,12 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
         copy = db.get_one(Copy, copy_id)
         if before is None:  # this scan added it
             copy.status = CopyStatus.REMOVED
+            db.execute(delete(Placement).where(Placement.copy_id == copy_id))
+            close_loans(db, copy)
         else:
             copy.status = CopyStatus(before["status"])
+            if copy.status == CopyStatus.LENT:
+                reopen_loan(db, copy)
             if before["placement"]:
                 restored[str(copy_id)] = before["placement"]
         db.add(

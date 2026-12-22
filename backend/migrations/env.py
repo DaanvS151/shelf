@@ -21,7 +21,8 @@ from shelf.db.models import Base  # noqa: E402
 
 target_metadata = Base.metadata
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", get_settings().database_url)
+    # A % is something of its own in an ini file, and quite usual in an address with a password.
+    config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

@@ -23,7 +23,7 @@ import httpx
 import numpy as np
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from shelf.ai.librarian_notes import describe_book
 from shelf.ai.models import ModelRouter, Role
@@ -45,6 +45,7 @@ from shelf.imaging import load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
 from shelf.metadata.matching import author_similarity, same_work, title_similarity
 from shelf.metadata.openlibrary import (
+    COVERS_URL,
     AuthorRecord,
     EditionRecord,
     OpenLibrarySource,
@@ -285,7 +286,7 @@ class Enricher:
                 editions = await self.openlibrary.editions(book.ol_key)
         ids = covers_like_ours(editions, book.title, book.language, book.publisher)[:4]
         urls = [cover_url_for_id(cover_id, size) for cover_id in ids for size in ("L", "M")]
-        if book.cover_url:
+        if book.cover_url and book.cover_url.startswith(f"{COVERS_URL}/"):  # it came from the app
             urls += [book.cover_url.replace("-M.jpg", f"-{size}.jpg") for size in "LM"]
         for cover_id in record.cover_ids[:3] if record else []:
             urls += [cover_url_for_id(cover_id, size) for size in ("L", "M")]
@@ -425,10 +426,11 @@ def link_series(db: Session, library_id: uuid.UUID) -> int:
     mine = Copy.library_id == library_id
     inside = select(EditionContent.work_id).join(Copy, Copy.edition_id == EditionContent.edition_id)
     ours = db.scalars(
-        select(Work).where(
-            or_(Work.id.in_(select(Copy.work_id).where(mine)), Work.id.in_(inside.where(mine)))
-        )
+        select(Work)
+        .where(or_(Work.id.in_(select(Copy.work_id).where(mine)), Work.id.in_(inside.where(mine))))
+        .options(selectinload(Work.authors).joinedload(WorkAuthor.author))
     ).all()
+    everybody = {name for w in ours for name in _names(w)}
     linked: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
     for entry in db.scalars(select(SeriesEntry)):
         linked[entry.series_id].add(entry.work_id)
@@ -438,8 +440,11 @@ def link_series(db: Session, library_id: uuid.UUID) -> int:
         writers = {name for w in ours if w.id in here for name in _names(w)}
         if not writers:
             continue  # nobody in this house has anything of it
+        # Few in this house wrote anything like it, and comparing all titles takes seconds.
+        theirs = writers.union(*(m.get("authors") or () for m in series.members))
+        likely = {n for n in everybody if any(author_similarity(n, t) >= 0.85 for t in theirs)}
         for work in ours:
-            if work.id in here:
+            if work.id in here or likely.isdisjoint(_names(work)):
                 continue
             volume = next((m for m in series.members if _is_member(work, m, writers)), None)
             if volume is not None:

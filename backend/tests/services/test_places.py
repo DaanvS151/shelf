@@ -1,9 +1,71 @@
-"""Adding bookcases: where the shelves are, and what a description may say."""
+"""Adding and removing bookcases: where the shelves are, and what a description may say."""
+
+import uuid
 
 import pytest
 from pydantic import ValidationError
 
-from shelf.services.house import NewUnit, grid
+from shelf.services.history import copy_history
+from shelf.services.house import NewUnit, add_unit, grid, remove_unit
+from shelf.services.scans import ScanError, ScanService
+from shelf.storage import Storage
+from tests.services.test_ops import BOOKS, Home
+from tests.virtual_shelf import FakeResolver, FakeRouter, VBook
+
+
+@pytest.fixture
+def home(sessions):
+    return Home(sessions)
+
+
+def remove(home: Home) -> None:
+    with home.sessions.begin() as db:
+        remove_unit(db, home.library, home.unit)
+
+
+def test_a_bookcase_with_books_in_it_stays(home):
+    home.op("take_out", copy=home.id("Beloved"))
+    for title in ("Middlemarch", "The Trial", "Stoner"):
+        home.op("remove", copy=home.id(title))
+    before = home.see()
+    with pytest.raises(ScanError, match="still books there"):
+        remove(home)  # the one that is out has to come back somewhere
+    assert home.see() == before
+
+
+async def test_an_empty_bookcase_goes_and_the_story_of_its_books_stays(home, tmp_path):
+    ornament = VBook("Brass owl", None, "A-1-1", 500, kind="non_book")
+    await home.scan_left(tmp_path, [*BOOKS[:3], ornament])
+    with home.sessions.begin() as db:
+        new = NewUnit(name="New bookcase", room="Loft", rows=[1])
+        unit, _ = add_unit(db, home.library, new)
+        shelf = str(unit.compartments[0].id)
+    for b in BOOKS:
+        home.op("move", copy=home.id(b.title), shelf=shelf)
+    home.op("move", copy=home.id("Stoner"), shelf=home.right)
+    home.op("move", copy=home.id("Stoner"), shelf=shelf)
+    remove(home)
+    seen = home.see()
+    assert [u["name"] for u in seen["units"]] == ["New bookcase"]
+    assert [r["name"] for r in seen["rooms"]] == ["Loft"]
+    assert {i["shelf"] for i in seen["items"]} == {shelf}
+    with home.sessions() as db:
+        now, back, _ = copy_history(db, home.library, uuid.UUID(home.id("Stoner")))
+    assert (now["unit"], back["unit"], back["shelf"]) == (
+        "New bookcase",
+        "Test bookcase",
+        "right section",
+    )
+
+
+async def test_a_scan_of_a_bookcase_that_is_gone_can_not_be_undone(home, tmp_path):
+    scan = await home.scan_left(tmp_path, BOOKS[:3])
+    for b in BOOKS:
+        home.op("remove", copy=home.id(b.title))
+    remove(home)
+    scans = ScanService(home.sessions, Storage(tmp_path), FakeRouter(), FakeResolver())
+    with pytest.raises(ScanError, match="removed since"):
+        scans.undo(scan)
 
 
 def heights(compartments):

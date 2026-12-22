@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import uuid
 from typing import Any
 
@@ -9,14 +10,12 @@ import segno
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from shelf.api.deps import COOKIE, DbDep, OwnerDep, VisitorDep
+from shelf.api.deps import COOKIE, DbDep, OwnerDep, VisitorDep, address, stay_signed_in
 from shelf.db.models import AppUser, Library, TokenKind
 from shelf.services import access
 from shelf.services.catalog import bump
 
 router = APIRouter(prefix="/api", tags=["access"])
-
-ONE_YEAR = 365 * 24 * 3600
 
 
 class Join(BaseModel):
@@ -33,15 +32,13 @@ class TokenName(BaseModel):
     name: str = Field(min_length=1, max_length=100)
 
 
-def address(request: Request) -> str:
-    """The address the person typed, also behind Tailscale's or another proxy."""
-    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "localhost")
-    return f"{proto}://{host}"
-
-
 def qr_svg(text: str) -> str:
-    return segno.make(text, error="m").svg_inline(scale=6, border=2, dark="#16202c", light=None)
+    """A picture of its own, for an <img>. That is why it names its namespace."""
+    out = io.BytesIO()
+    segno.make(text, error="m").save(
+        out, kind="svg", scale=6, border=2, dark="#16202c", light=None, xmldecl=False
+    )
+    return out.getvalue().decode()
 
 
 @router.post("/join")
@@ -50,14 +47,7 @@ def join(body: Join, request: Request, response: Response, db: DbDep) -> dict[st
         token = access.join(db, body.link, body.device)
     except access.AccessDenied as exc:
         raise HTTPException(403, str(exc)) from exc
-    response.set_cookie(
-        COOKIE,
-        token,
-        max_age=ONE_YEAR,
-        httponly=True,
-        samesite="lax",
-        secure=address(request).startswith("https://"),
-    )
+    stay_signed_in(request, response, token)
     visitor = access.recognise(db, token, TokenKind.DEVICE)
     assert visitor is not None
     user = db.get_one(AppUser, visitor.user_id)

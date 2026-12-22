@@ -32,9 +32,15 @@ from shelf.db.models import (
     Work,
 )
 from shelf.domain.types import BookCandidate, Orientation
-from shelf.services.catalog import bump, identify_copy, save_copy, save_work
+from shelf.services.catalog import bump, identify_copy, one_at_a_time, save_copy, save_work
 from shelf.services.house import resize_unit
-from shelf.services.scans import ScanError, before_state, restore_placement
+from shelf.services.scans import (
+    ScanError,
+    before_state,
+    close_loans,
+    reopen_loan,
+    restore_placement,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +178,11 @@ def apply_op(
 ) -> dict[str, Any]:
     """Apply one change inside the caller's transaction. Repeats return the first result."""
     op = OPS.validate_python(raw)
-    done = db.get(ClientOp, op.id)
+    # First of all: the phone may be sending it again while the first one is still being saved.
+    one_at_a_time(db, library_id)
+    done = db.scalar(
+        select(ClientOp).where(ClientOp.id == op.id, ClientOp.library_id == library_id)
+    )
     if done is not None:
         return done.result
     result = _Applier(db, library_id, user_id).apply(op)
@@ -233,12 +243,6 @@ class _Applier:
             )
         )
 
-    def _close_loans(self, copy: Copy) -> None:
-        for loan in self.db.scalars(
-            select(Loan).where(Loan.copy_id == copy.id, Loan.returned_on.is_(None))
-        ):
-            loan.returned_on = datetime.now(UTC).date()
-
     def _place(self, copy: Copy, compartment: Compartment) -> None:
         """At the end of the shelf, without a measured position until the next scan."""
         placement = self._placement(copy)
@@ -268,14 +272,14 @@ class _Applier:
     def _take_out(self, op: TakeOut) -> None:
         copy = self._copy(op.copy_id)
         before = before_state(copy, self._placement(copy))
-        self._close_loans(copy)
+        close_loans(self.db, copy)
         copy.status = CopyStatus.OUT
         self._event(copy, EventKind.MARKED_OUT, before)
 
     def _lend(self, op: Lend) -> None:
         copy = self._copy(op.copy_id)
         before = before_state(copy, self._placement(copy))
-        self._close_loans(copy)
+        close_loans(self.db, copy)
         copy.status = CopyStatus.LENT
         lent_on = (op.at or datetime.now(UTC)).date()
         self.db.add(Loan(copy_id=copy.id, borrower=op.to, lent_on=lent_on, due_on=op.due))
@@ -284,7 +288,7 @@ class _Applier:
     def _put_back(self, op: PutBack) -> None:
         copy = self._copy(op.copy_id)
         before = before_state(copy, self._placement(copy))
-        self._close_loans(copy)
+        close_loans(self.db, copy)
         copy.status = CopyStatus.ON_SHELF
         if op.shelf is not None:
             self._place(copy, self._shelf(op.shelf))
@@ -307,7 +311,7 @@ class _Applier:
     def _move(self, op: Move) -> None:
         copy = self._copy(op.copy_id)
         before = before_state(copy, self._placement(copy))
-        self._close_loans(copy)
+        close_loans(self.db, copy)
         copy.status = CopyStatus.ON_SHELF
         self._place(copy, self._shelf(op.shelf))
         self._event(copy, EventKind.MOVED, before)
@@ -318,7 +322,7 @@ class _Applier:
             return  # the other phone was first
         placement = self._placement(copy)
         before = before_state(copy, placement)
-        self._close_loans(copy)
+        close_loans(self.db, copy)
         copy.status = CopyStatus.REMOVED
         if placement is not None:
             self.db.delete(placement)
@@ -344,14 +348,7 @@ class _Applier:
             self.db.flush()
         copy.status = CopyStatus(before.get("status", CopyStatus.ON_SHELF))
         if copy.status == CopyStatus.LENT:
-            loan = self.db.scalar(
-                select(Loan)
-                .where(Loan.copy_id == copy.id)
-                .order_by(Loan.created_at.desc())
-                .limit(1)
-            )
-            if loan is not None:
-                loan.returned_on = None
+            reopen_loan(self.db, copy)
         place = before.get("placement")
         if place and self.db.get(Compartment, uuid.UUID(place["compartment_id"])):
             self.db.add(restore_placement(self.library_id, place))

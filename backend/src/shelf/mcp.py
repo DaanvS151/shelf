@@ -97,6 +97,8 @@ class TokenGate:
             )
             await answer(scope, receive, send)
             return
+        if not scope["path"].endswith("/"):
+            scope = {**scope, "path": f"{scope['path']}/", "root_path": scope["path"]}
         reset = _view.set(await asyncio.to_thread(self.view_for, visitor))
         try:
             await self.app(scope, receive, send)

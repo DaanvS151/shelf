@@ -49,6 +49,7 @@ OWNED = 0.86  # match score for "this is our copy"
 FOUND = 0.9  # match score for a database hit, title and author
 CLEARLY_MORE_POPULAR = 5  # times as many editions as the next namesake
 GUESS_WORTH_CHECKING = 0.45  # below this a closer photo beats an agent run
+SAME_SPOT_MM = 45.0  # how far a book that nobody touched may seem to have moved
 
 
 class Outcome(StrEnum):
@@ -103,7 +104,7 @@ class LibraryMatch(BaseModel):
     score: float
 
 
-def _number(text: str | None) -> str | None:
+def volume_number(text: str | None) -> str | None:
     digits = "".join(ch for ch in text or "" if ch.isdigit())
     return digits.lstrip("0") or None
 
@@ -141,7 +142,7 @@ class LibraryIndex:
                 continue
             agreement = authors_similarity(author, book.authors) if author else None
             score = score * 0.97 if agreement is None else 0.7 * score + 0.3 * agreement
-            ours, theirs = _number(book.volume), _number(volume)
+            ours, theirs = volume_number(book.volume), volume_number(volume)
             if ours and theirs and ours != theirs:
                 continue
             if bool(ours) != bool(theirs):
@@ -169,21 +170,15 @@ class LibraryIndex:
         self, compartment_id: str | None, box: Box | None, colour: str | None
     ) -> LibraryBook | None:
         """The copy that stood in exactly this spot, with this size and colour."""
-        if compartment_id is None or box is None or colour is None:
+        if compartment_id is None:
             return None
-        best, best_distance = None, 45.0
-        for book in self.books:
-            if book.compartment_id != compartment_id or book.box is None or book.colour is None:
-                continue
-            if _off(box.width, book.box.width) > 0.25 or _off(box.height, book.box.height) > 0.1:
-                continue
-            if _colour_distance(colour, book.colour) > 70:
-                continue
-            (ax, ay), (bx, by) = box.center, book.box.center
-            distance = max(abs(ax - bx), abs(ay - by))
-            if distance < best_distance:
-                best, best_distance = book, distance
-        return best
+        here = [
+            (distance, n)
+            for n, book in enumerate(self.books)
+            if book.compartment_id == compartment_id
+            and (distance := same_look(box, colour, book.box, book.colour)) is not None
+        ]
+        return self.books[min(here)[1]] if here else None
 
     async def search(self, query: str) -> list[BookCandidate]:
         """The verifier's view of the library (``CatalogLookup``)."""
@@ -199,6 +194,22 @@ class LibraryIndex:
             )
             for m in self.match(query, limit=5)
         ]
+
+
+def same_look(
+    box: Box | None, colour: str | None, other_box: Box | None, other_colour: str | None
+) -> float | None:
+    """How many millimetres apart two spines stand that could be one book: as large, of the same
+    colour and in the same spot. None when they can't be."""
+    if box is None or colour is None or other_box is None or other_colour is None:
+        return None
+    if _off(box.width, other_box.width) > 0.25 or _off(box.height, other_box.height) > 0.1:
+        return None
+    if _colour_distance(colour, other_colour) > 70:
+        return None
+    (ax, ay), (bx, by) = box.center, other_box.center
+    distance = max(abs(ax - bx), abs(ay - by))
+    return distance if distance < SAME_SPOT_MM else None
 
 
 def _off(a: float, b: float) -> float:
@@ -435,8 +446,8 @@ class Identifier:
                 )
         if not reading.title or reading.confidence < GUESS_WORTH_CHECKING:
             twin = self.library.by_look(spot.compartment_id, spot.box, spot.colour)
-            number = _number(reading.volume)
-            if twin is not None and number and number != _number(twin.volume):
+            number = volume_number(reading.volume)
+            if twin is not None and number and number != volume_number(twin.volume):
                 twin = None  # volume 13 moved up into the place of 12
             if twin is not None:
                 return Decision(

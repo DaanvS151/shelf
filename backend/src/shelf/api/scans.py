@@ -9,8 +9,6 @@ import uuid
 from collections.abc import Sequence
 from typing import Annotated, Any
 
-import cv2
-import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlalchemy import func, select
@@ -31,6 +29,7 @@ from shelf.db.models import (
     Unit,
 )
 from shelf.domain.types import BookCandidate, ItemKind
+from shelf.imaging import photo_size
 from shelf.imaging.frontview import photo_to_face
 from shelf.services.house import NewUnit, add_unit, remove_unit
 from shelf.services.scans import ScanError
@@ -57,12 +56,9 @@ def _scan(db: Session, visitor: VisitorDep, scan_id: uuid.UUID) -> ScanSession:
     return scan
 
 
-def scan_card(db: Session, scan: ScanSession, *, full: bool = True) -> dict[str, Any]:
-    photos = db.scalars(
-        select(Capture).where(Capture.scan_session_id == scan.id).order_by(Capture.created_at)
-    ).all()
+def _summary(scan: ScanSession, photos: Sequence[CaptureKind]) -> dict[str, Any]:
     report = scan.change_report or {}
-    card: dict[str, Any] = {
+    return {
         "id": str(scan.id),
         "status": scan.status.value,
         "kind": scan.kind.value,
@@ -72,19 +68,27 @@ def scan_card(db: Session, scan: ScanSession, *, full: bool = True) -> dict[str,
         "counts": report.get("counts", {}),
         "shelves": report.get("compartments", []),
         "lost": report.get("failed_photos", 0) + report.get("unplaced_photos", 0),
-        "overview": bool(photos) and all(p.kind == CaptureKind.OVERVIEW for p in photos),
+        "overview": bool(photos) and all(kind == CaptureKind.OVERVIEW for kind in photos),
     }
-    if full:
-        seen: dict[uuid.UUID, list[Detection]] = {p.id: [] for p in photos}
-        for d in db.scalars(
-            select(Detection)
-            .where(Detection.capture_id.in_(seen))
-            .order_by(Detection.reading_order, Detection.id)
-        ):
-            seen[d.capture_id].append(d)
-        card["captures"] = [_capture_card(p, seen[p.id]) for p in photos]
-        card["entries"] = report.get("entries", [])
-    return card
+
+
+def scan_card(db: Session, scan: ScanSession) -> dict[str, Any]:
+    """A scan with its photos, what was seen in them, and what it changed."""
+    photos = db.scalars(
+        select(Capture).where(Capture.scan_session_id == scan.id).order_by(Capture.created_at)
+    ).all()
+    seen: dict[uuid.UUID, list[Detection]] = {p.id: [] for p in photos}
+    for d in db.scalars(
+        select(Detection)
+        .where(Detection.capture_id.in_(seen))
+        .order_by(Detection.reading_order, Detection.id)
+    ):
+        seen[d.capture_id].append(d)
+    return {
+        **_summary(scan, [p.kind for p in photos]),
+        "captures": [_capture_card(p, seen[p.id]) for p in photos],
+        "entries": (scan.change_report or {}).get("entries", []),
+    }
 
 
 def _capture_card(p: Capture, seen: Sequence[Detection] = ()) -> dict[str, Any]:
@@ -139,8 +143,13 @@ def scans(visitor: VisitorDep, db: DbDep) -> list[dict[str, Any]]:
         .where(ScanSession.library_id == visitor.library_id, ScanSession.id.in_(used))
         .order_by(ScanSession.created_at.desc())
         .limit(30)
-    )
-    return [scan_card(db, s, full=False) for s in rows]
+    ).all()
+    kinds: dict[uuid.UUID, list[CaptureKind]] = {s.id: [] for s in rows}
+    for scan_id, kind in db.execute(
+        select(Capture.scan_session_id, Capture.kind).where(Capture.scan_session_id.in_(kinds))
+    ):
+        kinds[scan_id].append(kind)
+    return [_summary(s, kinds[s.id]) for s in rows]
 
 
 @router.post("/scans")
@@ -357,7 +366,10 @@ async def new_unit(
     data = await photo_bytes(photo) if photo else None
 
     def create() -> tuple[uuid.UUID, uuid.UUID | None, uuid.UUID | None]:
-        size = _photo_size(data) if data else None
+        try:
+            size = photo_size(data) if data else None
+        except ValueError as exc:
+            raise ScanError("That file isn't a photo I can open") from exc
         pixels = [(x * size[0], y * size[1]) for x, y in points] if points and size else None
         with services.sessions.begin() as db:
             unit, _ = add_unit(db, visitor.library_id, new, corners=pixels, photo_size=size)
@@ -381,14 +393,6 @@ async def new_unit(
         await services.jobs.photo_added(capture_id)
         await services.jobs.finish_scan(scan_id)
     return {"unit": str(unit_id), "scan": str(scan_id) if scan_id else None}
-
-
-def _photo_size(data: bytes) -> tuple[int, int]:
-    image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_REDUCED_COLOR_8)
-    if image is None:
-        raise ScanError("That file isn't a photo I can open")
-    full = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    return full.shape[1], full.shape[0]
 
 
 @router.delete("/units/{unit_id}")

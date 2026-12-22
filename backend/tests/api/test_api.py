@@ -342,11 +342,19 @@ def test_a_barcode_nobody_knows_is_answered_from_the_cover(phone):
     assert book["verdict"] == "have"
 
 
+def test_who_looks_up_a_title_goes_before_the_photos(phone):
+    """During a scan hundreds of spines wait for Open Library, at one question a second."""
+    (found,) = phone.client.get("/api/catalogue", params={"title": "Piranesi"}).json()
+    assert found["authors"] == ["Susanna Clarke"]
+    assert phone.web.requests[-1].extensions.get("urgent")
+
+
 def test_a_picture_that_cannot_be_opened_is_explained(phone):
     for data in (b"not a picture", START.photo(ALL)[:300]):
         photo = {"photo": ("IMG_1.HEIC", data, "image/heic")}
-        answer = phone.client.post("/api/lens", files=photo)
-        assert answer.status_code == 422 and "can't be opened" in answer.json()["detail"]
+        for way in ("/api/lens", "/api/ask"):
+            answer = phone.client.post(way, files=photo)
+            assert answer.status_code == 422 and "can't be opened" in answer.json()["detail"]
 
 
 def test_librarian_streams_and_remembers(phone):

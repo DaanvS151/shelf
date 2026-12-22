@@ -31,12 +31,13 @@ def copy_history(
         names |= shelf_names(
             [Shape(id=str(c.id), label=c.label, polygon=c.polygon) for c in unit.compartments]
         )
+    gone = {event.id: (event.before or {}).get("stood", {}) for event, *_ in rows}
     return [
         {
             "kind": event.kind.value,
             "at": event.created_at.isoformat(),
-            "shelf": names[str(compartment.id)] if compartment else None,
-            "unit": unit.name if unit else None,
+            "shelf": names[str(compartment.id)] if compartment else gone[event.id].get("shelf"),
+            "unit": unit.name if unit else gone[event.id].get("unit"),
             "by": person,
             "note": event.note,
         }

@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from procrastinate.testing import InMemoryConnector
 from pydantic_ai import ModelHTTPError
+from sqlalchemy import select
 
 from shelf.ai.models import LocalModelUnavailable, Role
 from shelf.config import Settings
@@ -161,6 +162,17 @@ async def test_a_photo_is_not_read_twice(work):
 # ------------------------------------------------------------------------------ scans
 
 
+async def test_a_photo_left_out_before_it_was_read_is_never_read(work):
+    scan = await work.scan(0, 0)
+    with work.home.sessions.begin() as db:
+        dropped = db.scalars(select(Capture).where(Capture.scan_session_id == scan)).first()
+        dropped.scan_session_id, dropped_id = None, dropped.id
+    await work.run()
+    with work.home.sessions() as db:
+        assert db.get_one(Capture, dropped_id).reading is None
+    assert {job["status"] for job in work.queue.jobs.values()} == {"succeeded"}
+
+
 async def test_a_scan_is_finished_once_however_often_it_is_asked(work):
     scan = await work.scan(0, 0)
     for _ in range(2):  # a double tap
@@ -239,3 +251,32 @@ async def test_every_library_gets_new_details_at_night_once(work, sessions):
     await work.tick("nightly")
     asked = work.details.asked[1:]
     assert asked.count(work.home.library) == 1 and asked.count(others.library) == 1
+
+
+async def test_finished_jobs_are_not_kept_for_ever(database_url, tmp_path):
+    """There are some hundred a day, and a backup takes them all along."""
+    settings = Settings(database_url=database_url, storage_dir=str(tmp_path), run_jobs=False)
+    parts = {"router": FakeRouter(), "transport": FakeWeb().transport()}
+    async with running_services(settings, **parts) as services:
+        queue = services.jobs.app
+
+        async def left() -> list[tuple[str, str]]:
+            rows = await queue.connector.execute_query_all_async(
+                "SELECT args->>'n' AS n, status::text FROM procrastinate_jobs"
+                " WHERE task_name = 'enrich' AND args ? 'n' ORDER BY 1"
+            )
+            return [(r["n"], r["status"]) for r in rows]
+
+        for n in ("done long ago", "failed long ago", "done today", "still waiting"):
+            await queue.configure_task("enrich", queue="nobody").defer_async(n=n)
+        await queue.connector.execute_query_async(
+            "UPDATE procrastinate_jobs SET status = CASE split_part(args->>'n', ' ', 1)"
+            " WHEN 'done' THEN 'succeeded' WHEN 'failed' THEN 'failed' ELSE 'todo' END"
+            "::procrastinate_job_status WHERE args ? 'n'"
+        )
+        await queue.connector.execute_query_async(
+            "UPDATE procrastinate_events SET at = now() - interval '20 days' WHERE job_id IN"
+            " (SELECT id FROM procrastinate_jobs WHERE args->>'n' NOT LIKE '%%today')"
+        )
+        await queue.tasks["nightly"](timestamp=0)
+        assert await left() == [("done today", "succeeded"), ("still waiting", "todo")]

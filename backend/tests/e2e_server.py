@@ -48,7 +48,7 @@ from shelf.services.access import sign_in_link
 from shelf.services.house import NewUnit, add_unit, create_library
 from shelf.wiring import Services
 from tests import fake_web
-from tests.conftest import ADMIN_URL, BACKEND
+from tests.conftest import ADMIN_URL, BACKEND, drop_database
 from tests.virtual_shelf import HEIGHT, SHELVES, WIDTH, VBook, VirtualShelf, row
 
 LONG = "The Guernsey Literary and Potato Peel Pie Society"
@@ -128,7 +128,8 @@ class Drawings:
             answer = {"items": self._items(messages)}
         elif "books" in wanted:
             fields = ("title", "authors", "confidence", "box")
-            answer = {"books": [{f: i[f] for f in fields} for i in self._items(messages)]}
+            books = [i for i in self._items(messages) if i["title"]]
+            answer = {"books": [{f: b[f] for f in fields} for b in books]}
         else:
             answer = {"known": False, "note": ""}
         return ModelResponse(parts=[ToolCallPart(tool.name, answer)])
@@ -181,7 +182,9 @@ def take_photos(folder: Path) -> None:
     """The photos a test can choose on its phone."""
     folder.mkdir()
     for name, data in {
+        "left-shelf": HOME.photo(LEFT),
         "left-shelf-later": LATER.photo(LEFT),
+        "right-shelf": HOME.photo(RIGHT),
         "second-bookcase": on_a_wall(SECOND),
         "in-the-hand": HOME.photo(IN_THE_HAND),
         "in-the-shop": SHOP.photo(IN_THE_SHOP),
@@ -257,8 +260,7 @@ def temporary_database() -> Iterator[str]:
         )
         yield url
     finally:
-        with admin.connect() as conn:
-            conn.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
+        drop_database(admin, name)
 
 
 async def serve(app: FastAPI, about: dict[str, str]) -> None:

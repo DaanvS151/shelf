@@ -1,7 +1,8 @@
 """Who may come in: sign-in links, signed-in devices and tokens for other programs.
 
 There are no passwords. The owner opens a one-time link (or scans its QR code) on a phone and
-that phone stays signed in. Only hashes of tokens are stored.
+that phone stays signed in. Only hashes of tokens are stored. Links and tokens are 192 random
+bits, so nobody guesses one, and there is no need to count how often somebody tries.
 """
 
 from __future__ import annotations

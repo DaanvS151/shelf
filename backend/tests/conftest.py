@@ -5,7 +5,7 @@ import uuid
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -19,6 +19,18 @@ ADMIN_URL = os.environ.get(
 @pytest.fixture(scope="session")
 def samples_dir() -> Path:
     return SAMPLES_DIR
+
+
+def drop_database(admin: Engine, name: str) -> None:
+    """Ends our own connections first. WITH (FORCE) also tries to end Postgres' own tidying, which
+    our user may not do; without it, Postgres stops that by itself."""
+    ours = "datname = :name AND usename = current_user"
+    with admin.connect() as conn:
+        conn.execute(
+            text(f"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE {ours}"),
+            {"name": name},
+        )
+        conn.execute(text(f'DROP DATABASE "{name}"'))
 
 
 @pytest.fixture(scope="session")
@@ -41,8 +53,7 @@ def database_url():
         capture_output=True,
     )
     yield url
-    with admin.connect() as conn:
-        conn.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
+    drop_database(admin, name)
 
 
 @pytest.fixture

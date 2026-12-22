@@ -15,10 +15,13 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.routing import Route
 
 from shelf import __version__
 from shelf.api import assistant, auth, library, scans
+from shelf.api.body_limit import BodyLimit
 from shelf.api.deps import ServicesDep, VisitorDep
+from shelf.api.headers import SafeHeaders
 from shelf.config import Settings, get_settings
 from shelf.db.models import TokenKind
 from shelf.mcp import TokenGate, mcp_app
@@ -31,13 +34,6 @@ from shelf.wiring import Services, running_services
 logger = logging.getLogger(__name__)
 
 WORKER_PAUSE = 5  # seconds before the queue is tried again
-
-CONTENT_POLICY = (
-    "default-src 'self'; img-src 'self' data: blob: https://covers.openlibrary.org "
-    "https://archive.org https://*.archive.org; style-src 'self' 'unsafe-inline'; "
-    "worker-src 'self' blob:; connect-src 'self' blob: data:; media-src 'self' blob:; "
-    "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
-)
 
 
 async def _keep_working(services: Services, concurrency: int) -> None:
@@ -76,19 +72,12 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
                     with contextlib.suppress(asyncio.CancelledError, Exception):
                         await worker
 
-    app = FastAPI(
-        title="Shelf", version=__version__, lifespan=lifespan, docs_url="/api/docs", redoc_url=None
-    )
+    # Without the pages that list the API: they would be there for people who didn't sign in, and
+    # load their scripts from elsewhere.
+    app = FastAPI(title="Shelf", version=__version__, lifespan=lifespan, openapi_url=None)
     app.add_middleware(GZipMiddleware, minimum_size=1500, compresslevel=5)
-
-    @app.middleware("http")
-    async def guard(request: Request, call_next: Any) -> Response:
-        response = await call_next(request)
-        response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("Referrer-Policy", "same-origin")
-        if response.headers.get("content-type", "").startswith("text/html"):
-            response.headers.setdefault("Content-Security-Policy", CONTENT_POLICY)
-        return response
+    app.add_middleware(BodyLimit, limit=scans.MAX_PHOTO_BYTES + 1024 * 1024)
+    app.add_middleware(SafeHeaders)
 
     @app.exception_handler(ScanError)
     async def explain(_: Request, exc: ScanError) -> JSONResponse:
@@ -137,7 +126,9 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
     def view_for(visitor: Visitor) -> LibraryView:
         return app.state.reading_room.current(visitor.library_id, visitor.user_id).view
 
-    app.mount("/mcp", TokenGate(protocol, known, view_for))
+    gate = TokenGate(protocol, known, view_for)
+    app.router.routes.append(Route("/mcp", gate))  # people leave out the slash at the end
+    app.mount("/mcp", gate)
     _serve_the_app(app, Path(settings.app_dir))
     return app
 
