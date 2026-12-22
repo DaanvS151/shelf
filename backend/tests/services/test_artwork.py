@@ -53,7 +53,10 @@ def test_a_book_looks_as_it_was_printed(home, tmp_path):
         "share": [0.1, 1],
         "flipped": True,
         "finish": "cloth",
+        "colour": copy["art"]["colour"],
     }
+    printed = [int(copy["art"]["colour"][n : n + 2], 16) for n in (1, 3, 5)]
+    assert np.abs(np.subtract(printed, (160, 90, 40))).max() <= 3  # not the light of the room
     assert copy["match"] == "exact"
     work = next(w for w in after["works"] if w["id"] == copy["work"])
     assert work["cover"] == copy["front"]

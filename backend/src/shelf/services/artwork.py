@@ -26,6 +26,7 @@ from pydantic import BaseModel, ValidationError, model_validator
 from sqlalchemy.orm import Session
 
 from shelf.db.models import Copy, CopyStatus
+from shelf.pipeline.vision import typical_colour
 from shelf.services.catalog import bump
 from shelf.storage import FileKind, Storage
 
@@ -75,6 +76,9 @@ def load_artwork(
         counts["fronts"] += bool(front)
         if spine:
             art |= {"share": list(made.share), "flipped": made.flipped, "finish": made.finish}
+            printed = cv2.imread(str(storage.path(spine)), cv2.IMREAD_COLOR)
+            if printed is not None:
+                art["colour"] = typical_colour(printed)
         if art and made.match:
             art["match"] = made.match
         if copy.art != (art or None):

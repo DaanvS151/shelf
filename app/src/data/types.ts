@@ -167,6 +167,8 @@ export interface Art {
   /** It stands on its head. */
   flipped?: boolean;
   finish?: 'matt' | 'gloss' | 'cloth' | 'leather';
+  /** What colour it was printed in, without the light of a photo. */
+  colour?: string;
 }
 
 export interface Item {

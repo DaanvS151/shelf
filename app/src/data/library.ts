@@ -110,7 +110,7 @@ export class Library {
     const items = data.items.map((i) => {
       const art = i.copy && this.copies.get(i.copy)?.art;
       // It has a spine to show, so it stands that way, even when more of its cover was in the photo.
-      return art ? { ...i, art, box: spineOnly(i, art), front: undefined } : i;
+      return art ? { ...i, art, box: spineOnly(i, art), front: undefined, colour: art.colour ?? i.colour } : i;
     });
     this.items = byId(items);
     this.series = byId(data.series);

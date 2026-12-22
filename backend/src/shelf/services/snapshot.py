@@ -320,6 +320,7 @@ def _spine_art(art: dict[str, Any] | None) -> dict[str, Any] | None:
             "share": None if whole else art["share"],
             "flipped": art.get("flipped") or None,
             "finish": art.get("finish"),
+            "colour": art.get("colour"),
         }
     )
 
