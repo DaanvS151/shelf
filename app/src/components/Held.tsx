@@ -9,7 +9,8 @@ import type { Item } from '../data/types';
 import { carriedAs, reducedMotion } from '../lib/router';
 import { prose } from '../lib/text';
 import { BookCover, clothFor, inkOn } from './Cover';
-import { sizeOf, Spine } from './Spine';
+import { Spine } from './Spine';
+import { sizeOf } from '../lib/geometry';
 
 // Degrees round the upright axis. At 0 you look straight at the cover.
 const FRONT = 28;
@@ -34,7 +35,7 @@ export function restNear(angle: number): number {
 
 export function Held({ book, item }: { book: Book; item?: Item }) {
   const { work } = book;
-  const [thick, tall] = item?.box ? sizeOf(item) : [24, 200];
+  const [thick, tall] = item?.box || item?.size ? sizeOf(item) : [24, 200];
   const height = clamp(tall * 0.98, 172, 224);
   const width = Math.round((height * 2) / 3);
   const depth = clamp((thick / tall) * height, 9, 66);

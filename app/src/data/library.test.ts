@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { sizeOf } from '../components/Spine';
 import { Library, names, type Hit } from './library';
 import { runOf, type Art, type Item, type Snapshot, type Unit } from './types';
+import { sizeOf } from '../lib/geometry';
 
 /** The upright box around a rectangle that was turned about its middle. */
 function rotated(x: number, y: number, w: number, h: number, degrees: number): [number, number, number, number] {

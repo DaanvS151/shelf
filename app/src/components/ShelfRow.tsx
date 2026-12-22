@@ -2,8 +2,8 @@
 import { memo } from 'react';
 import type { Library, Place } from '../data/library';
 import type { Id, Item } from '../data/types';
-import { bounds } from '../lib/geometry';
-import { sizeOf, Spine } from './Spine';
+import { bounds, sizeOf } from '../lib/geometry';
+import { Spine } from './Spine';
 
 /** Books a person moved by hand have no measured spot yet: line them up at the end. */
 function lineUp(items: Item[], floor: number, start: number): Item[] {
@@ -11,7 +11,7 @@ function lineUp(items: Item[], floor: number, start: number): Item[] {
   return items.map((item) => {
     if (item.box) return item;
     const [w, h] = sizeOf(item);
-    const placed: Item = { ...item, flat: item.flat, box: [x, floor - h, x + w, floor] };
+    const placed: Item = { ...item, size: [w, h], box: [x, floor - h, x + w, floor] };
     x += w + 1;
     return placed;
   });
@@ -49,7 +49,8 @@ export const ShelfRow = memo(function ShelfRow({
         const [x0, y0, x1, y1] = item.box!;
         const title = library.titleOf(item);
         const [thickness, long] = sizeOf(item);
-        const [w, h] = item.flat ? [long, thickness] : [thickness, long];
+        const lies = Boolean(item.flat && !item.size);
+        const [w, h] = lies ? [long, thickness] : [thickness, long];
         // Measured boxes stop a few millimetres above the board; let the lowest ones touch it.
         const drop = floor - y1 < 14 ? floor - y1 : floor - lowest;
         return (
@@ -68,7 +69,7 @@ export const ShelfRow = memo(function ShelfRow({
               rotate: item.lean ? `${item.lean}deg` : undefined,
             }}
           >
-            <Spine item={item} title={title} scale={scale} lying={Boolean(item.flat)} eager={eager} />
+            <Spine item={item} title={title} scale={scale} lying={lies} eager={eager} />
           </button>
         );
       })}

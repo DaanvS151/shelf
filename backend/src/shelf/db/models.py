@@ -426,6 +426,7 @@ class Placement(Base):
     label: Mapped[str | None] = mapped_column(String(500))  # best guess, or what the prop is
     confidence: Mapped[float | None] = mapped_column(Float)  # of the label, when unidentified
     box: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # face frame, mm
+    size: Mapped[list[int] | None] = mapped_column(JSONB)  # thick and tall, while it has no box
     lean_deg: Mapped[float] = mapped_column(Float, default=0.0)
     orientation: Mapped[Orientation] = mapped_column(_enum(Orientation))
     reading_order: Mapped[int] = mapped_column(Integer)

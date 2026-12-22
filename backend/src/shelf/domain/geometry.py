@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from enum import StrEnum
+from math import cos, radians, sin
 
 from pydantic import BaseModel, Field
 from shapely.geometry import Point, Polygon
@@ -50,6 +51,17 @@ class Group(BaseModel):
     kind: GroupKind
     item_ids: list[str]  # in reading order: left->right for runs, top->bottom for stacks
     box: Box
+
+
+def size_of(box: Box, lean_deg: float = 0.0, flat: bool = False) -> list[int]:
+    """How thick and how tall a book is, however it stands in its box (app lib/geometry.ts)."""
+    w, h = box.x1 - box.x0, box.y1 - box.y0
+    c, s = cos(radians(abs(lean_deg))), sin(radians(abs(lean_deg)))
+    if lean_deg and (d := c * c - s * s) >= 0.2:
+        thick, tall = (w * c - h * s) / d, (h * c - w * s) / d
+        if thick > 2 and tall > 2:
+            w, h = thick, tall
+    return [round(h), round(w)] if flat else [round(w), round(h)]
 
 
 def rect_compartment(id: str, label: str, box: Box) -> Compartment:

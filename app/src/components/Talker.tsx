@@ -10,7 +10,8 @@ import { settings } from "../lib/voice";
 import { Link, placeLine, statusLine } from "./Bits";
 import { BookCover } from "./Cover";
 import { Face } from "./Faces";
-import { sizeOf, Spine } from "./Spine";
+import { Spine } from "./Spine";
+import { sizeOf } from "../lib/geometry";
 
 const LOW = 74;
 const TALL = 132;

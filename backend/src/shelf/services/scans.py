@@ -676,6 +676,7 @@ def _placement_state(p: Placement) -> dict[str, Any]:
         "label": p.label,
         "confidence": p.confidence,
         "box": p.box,
+        "size": p.size,
         "lean_deg": p.lean_deg,
         "orientation": p.orientation.value,
         "reading_order": p.reading_order,
@@ -699,6 +700,7 @@ def restore_placement(library_id: uuid.UUID, state: dict[str, Any]) -> Placement
         label=state["label"],
         confidence=state["confidence"],
         box=state["box"],
+        size=state.get("size"),
         lean_deg=state["lean_deg"],
         orientation=Orientation(state["orientation"]),
         reading_order=state["reading_order"],
@@ -1109,6 +1111,8 @@ class _Settlement:
         placement.copy_id = copy.id if copy else None
         placement.kind = item.kind if item.kind != ItemKind.UNKNOWN else ItemKind.BOOK
         placement.box, placement.lean_deg = d.box_face, d.lean_deg
+        if placement.box:
+            placement.size = None
         placement.orientation, placement.reading_order = d.orientation, order
         if better_picture:
             placement.image, placement.colour = d.image, d.colour

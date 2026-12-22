@@ -6,6 +6,7 @@ import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
 import { onScreen, withNumbers } from '../lib/subject';
 import type { Exchange } from '../lib/talk';
+import { sizeOf } from '../lib/geometry';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
 
 /** Taken from the server's code when the preview is made, so both librarians are the same. */
@@ -40,7 +41,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
     const state = data.states.find((s) => s.user === data.me && s.work === copy.work);
     const series = library.seriesWith(copy.work)[0];
     const at = series?.volumes.find((v) => v.work === copy.work);
-    const thick = item?.box && Math.abs(item.lean ?? 0) <= 6 ? `${Math.round(item.flat ? item.box[3] - item.box[1] : item.box[2] - item.box[0])} mm thick` : '';
+    const thick = item && (item.box || item.size) && Math.abs(item.lean ?? 0) <= 6 ? `${Math.round(sizeOf(item)[0])} mm thick` : '';
     return [
       `b${numbers.get(copy.work)} ${book.work.title}`,
       book.authors.slice(0, 2).map((a) => a.name).join(', '),

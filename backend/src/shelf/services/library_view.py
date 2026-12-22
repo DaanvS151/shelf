@@ -364,8 +364,10 @@ def _looks(item: dict[str, Any], art: dict[str, Any]) -> str:
     """ "31 mm thick, dark red": how to recognise it. What was printed (``art``) knows better than
     the photo, which can be dark, or show a part of the cover next to the spine."""
     looks = []
-    box = item.get("box")
-    if box and not (item.get("lean") and abs(item["lean"]) > 6):
+    box, size = item.get("box"), item.get("size")
+    if size:
+        looks.append(f"{size[0]} mm thick")
+    elif box and not (item.get("lean") and abs(item["lean"]) > 6):
         start, end = art.get("share") or (0, 1)
         thick = box[3] - box[1] if item.get("flat") else box[2] - box[0]
         looks.append(f"{thick * (end - start):.0f} mm thick")

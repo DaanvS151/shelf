@@ -223,11 +223,15 @@ def test_a_loan_ends_when_the_book_is_back(home, back):
 
 @pytest.mark.parametrize("kind", ["put_back", "move"])
 def test_on_another_shelf_a_book_comes_last_until_a_scan_measures_it(home, kind):
+    x0, y0, x1, y1 = home.item("Middlemarch")["box"]
     home.op(kind, copy=home.id("Middlemarch"), shelf=home.right)
     assert home.titles(home.left) == ["Beloved", "The Trial"]
     assert home.titles(home.right) == ["Stoner", "Middlemarch"]
     item = home.item("Middlemarch")
     assert item["where"]["shelf"] == "right section" and "box" not in item
+    assert item["size"] == pytest.approx([x1 - x0, y1 - y0], abs=1)  # as thick and tall as it was
+    home.op(kind, copy=home.id("Middlemarch"), shelf=home.left)
+    assert home.item("Middlemarch")["size"] == item["size"]
 
 
 def test_moving_a_book_to_the_shelf_it_is_on_keeps_its_exact_spot(home):

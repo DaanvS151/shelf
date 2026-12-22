@@ -6,8 +6,9 @@ import type { Copy, Item, Series } from '../data/types';
 import { go, goBack } from '../lib/router';
 import { brief, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
-import { sizeOf, Spine } from './Spine';
+import { Spine } from './Spine';
 import { heldIn, runOf } from '../data/types';
+import { sizeOf } from '../lib/geometry';
 
 export function Link({
   to,

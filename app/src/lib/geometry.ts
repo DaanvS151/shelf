@@ -1,4 +1,4 @@
-import type { Box, Matrix, Point } from '../data/types';
+import type { Box, Matrix, Point, Item } from '../data/types';
 
 /** Where a point on the front of a bookcase (mm) appears in its photo (px). */
 export function project(m: Matrix, [x, y]: Point): Point {
@@ -32,6 +32,16 @@ export function unlean([x0, y0, x1, y1]: Box, degrees: number): [width: number, 
   const w = (W * c - H * s) / d;
   const h = (H * c - W * s) / d;
   return w > 2 && h > 2 ? [w, h] : [W, H];
+}
+
+const USUAL: [number, number] = [28, 205];
+
+/** Thickness and height of a book in millimetres, whichever way it lies. */
+export function sizeOf(item: Pick<Item, 'box' | 'lean' | 'flat' | 'size'>): [thickness: number, height: number] {
+  if (item.size) return item.size;
+  if (!item.box) return USUAL;
+  const [w, h] = item.lean ? unlean(item.box, item.lean) : [item.box[2] - item.box[0], item.box[3] - item.box[1]];
+  return item.flat ? [h, w] : [w, h];
 }
 
 /** The mapping from the unit square to four points (clockwise from the top left). */

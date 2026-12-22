@@ -31,7 +31,8 @@ from shelf.db.models import (
     WishlistItem,
     Work,
 )
-from shelf.domain.types import BookCandidate, Orientation
+from shelf.domain.geometry import size_of
+from shelf.domain.types import BookCandidate, Box, Orientation
 from shelf.services.catalog import bump, identify_copy, one_at_a_time, save_copy, save_work
 from shelf.services.house import Name, resize_unit
 from shelf.services.scans import (
@@ -260,6 +261,12 @@ class _Applier:
             )
             self.db.add(placement)
         placement.compartment_id = compartment.id
+        if placement.orientation == Orientation.FACE_OUT:
+            placement.orientation = Orientation.UPRIGHT  # we saw its cover, not how thick it is
+        elif placement.box:
+            placement.size = size_of(
+                Box(**placement.box), placement.lean_deg, placement.orientation == Orientation.FLAT
+            )
         placement.box, placement.lean_deg = None, 0.0
         placement.reading_order = 0 if last is None else last + 1
         placement.detection_id = placement.scan_session_id = None

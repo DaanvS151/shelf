@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { sizeOf } from './Spine';
+import { sizeOf } from '../lib/geometry';
 
 it('a book is as thick and as high as it looks on its shelf, standing or lying down', () => {
   expect(sizeOf({ box: [100, 50, 130, 260] })).toEqual([30, 210]);

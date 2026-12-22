@@ -1,4 +1,5 @@
 /** Shows a change at once, before the server has heard of it. The next snapshot replaces this. */
+import { sizeOf } from '../lib/geometry';
 import type { Copy, Id, Item, Op, Snapshot, Unit } from './types';
 
 const swap = <T>(list: T[], match: (x: T) => boolean, change: (x: T) => T) => list.map((x) => (match(x) ? change(x) : x));
@@ -38,6 +39,9 @@ function place(data: Snapshot, copy: Id, shelfId: Id): Snapshot {
       spot: '',
       label: shelf.label,
     },
+    // As thick and as tall as it was. Of a book with its cover to the room we don't know how thick it is.
+    size: current && (current.size ?? (current.box && !current.front ? (sizeOf(current).map(Math.round) as [number, number]) : undefined)),
+    flat: current?.flat,
   };
   return { ...data, items: [...data.items.filter((i) => i !== current), item] };
 }

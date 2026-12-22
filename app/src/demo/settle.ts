@@ -7,6 +7,7 @@ import type { EntryType, Scan, ScanEntry } from '../api';
 import type { Library } from '../data/library';
 import type { Box, Id, Item, Snapshot } from '../data/types';
 import { ordinal } from '../lib/text';
+import { sizeOf } from '../lib/geometry';
 import { breather } from './image';
 import { around, lay, match, median, middle, onto, reach, share, type Lie } from './lay';
 import { sameBook, sameSpine, sameTitle } from './match';
@@ -96,7 +97,7 @@ class Settlement {
       }
       const staying = this.staying(id, stand, new Set(here.map((i) => i.id)));
       // Two things can't stand in one spot. The one whose spot is a guess has no exact place then.
-      const free = here.map((i) => (loose.has(i) && staying.some((s) => s.box && share(s.box, i.box!) > 0.2) ? { ...i, box: undefined, flat: undefined, lean: undefined } : i));
+      const free = here.map((i) => (loose.has(i) && staying.some((s) => s.box && share(s.box, i.box!) > 0.2) ? { ...i, box: undefined, size: sizeOf(i), lean: undefined } : i));
       placed.push(...arranged([...free, ...staying]));
     }
     const { data } = this.shelf;
@@ -416,7 +417,7 @@ export function arranged(items: Item[]): Item[] {
   const groups = groupsOf(items.filter((i) => i.box));
   const spots = new Map(groups.flatMap((g) => spotsIn(g, groups)));
   // What was put here by hand has no exact place yet: that comes last.
-  return [...groups.flat(), ...items.filter((i) => !i.box)].map((item, order) => ({ ...item, order, where: { ...item.where, spot: spots.get(item.id) ?? '' } }));
+  return [...groups.flat(), ...items.filter((i) => !i.box)].map((item, order) => ({ ...item, size: item.box ? undefined : item.size, order, where: { ...item.where, spot: spots.get(item.id) ?? '' } }));
 }
 
 /** The rows and stacks on a shelf: the top level first, each level from left to right. */

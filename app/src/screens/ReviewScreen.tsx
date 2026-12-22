@@ -7,7 +7,7 @@ import { Cover } from '../components/Cover';
 import { BookPicker } from '../components/Pickers';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { Sheet } from '../components/Sheet';
-import { sizeOf, Spine } from '../components/Spine';
+import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { sync } from '../data/store';
@@ -15,6 +15,7 @@ import type { Id, Item, Question } from '../data/types';
 import { tick, useSize } from '../lib/hooks';
 import { goBack } from '../lib/router';
 import { capital, plural } from '../lib/text';
+import { sizeOf } from '../lib/geometry';
 
 export default function ReviewScreen({ library, start, only }: { library: Library; start?: Id; /** Those of one scan. */ only?: Id[] }) {
   // The list as it was when we sat down; answers come off it one by one.

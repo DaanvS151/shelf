@@ -2,17 +2,8 @@
 import type { CSSProperties } from 'react';
 import { picture } from '../api';
 import type { Item } from '../data/types';
-import { unlean } from '../lib/geometry';
+import { sizeOf } from '../lib/geometry';
 import { clothFor, inkOn } from './Cover';
-
-const USUAL: [number, number] = [28, 205];
-
-/** Thickness and height of a book in millimetres, whichever way it lies. */
-export function sizeOf(item: Pick<Item, 'box' | 'lean' | 'flat'>): [thickness: number, height: number] {
-  if (!item.box) return USUAL;
-  const [w, h] = item.lean ? unlean(item.box, item.lean) : [item.box[2] - item.box[0], item.box[3] - item.box[1]];
-  return item.flat ? [h, w] : [w, h];
-}
 
 export function Spine({
   item,

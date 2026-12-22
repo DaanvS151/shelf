@@ -287,6 +287,7 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
                         "label": placement.label,
                         "shelf": str(compartment.id),
                         "box": _round_box(placement.box),
+                        "size": placement.size,
                         "lean": round(placement.lean_deg, 1) or None,
                         "flat": placement.orientation == Orientation.FLAT or None,
                         "front": placement.orientation == Orientation.FACE_OUT or None,

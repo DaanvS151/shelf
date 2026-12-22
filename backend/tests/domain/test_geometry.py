@@ -1,3 +1,5 @@
+from math import cos, radians, sin
+
 from shelf.domain.geometry import (
     Compartment,
     GroupKind,
@@ -8,6 +10,7 @@ from shelf.domain.geometry import (
     ordinal,
     reading_order,
     rect_compartment,
+    size_of,
 )
 from shelf.domain.types import Box, Orientation
 
@@ -206,3 +209,11 @@ def test_two_piles_above_each_other_are_not_one_stack():
         PlacedItem(id="c", box=Box(x0=0, y0=400, x1=200, y1=430), orientation=flat),
     ]
     assert [g.item_ids for g in group_items(items)] == [["a", "b"], ["c"]]
+
+
+def test_the_size_of_a_book_is_the_same_whichever_way_it_stands():
+    assert size_of(Box(x0=100, y0=50, x1=130, y1=260)) == [30, 210]
+    assert size_of(Box(x0=100, y0=230, x1=310, y1=260), flat=True) == [30, 210]
+    c, s = cos(radians(15)), sin(radians(15))
+    leaning = Box(x0=0, y0=0, x1=30 * c + 210 * s, y1=210 * c + 30 * s)
+    assert size_of(leaning, -15) == [30, 210]

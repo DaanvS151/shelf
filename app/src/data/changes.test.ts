@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sizeOf } from '../lib/geometry';
 import { apply, now } from './changes';
 import type { Change, Item, Snapshot } from './types';
 
@@ -69,6 +70,18 @@ describe('a copy', () => {
     expect(moved.where.spot).toBe('');
     expect(moved.box).toBeUndefined(); // the old measurements say nothing about the new shelf
     expect(moved.order).toBeGreaterThan(spot(data, 'c-stoner')!.order!);
+    expect(moved.size).toEqual(sizeOf(spot(home, 'c-dune')!).map(Math.round)); // but it is as thick and as tall as it was
+    const again = spot(apply(data, { kind: 'move', copy: 'c-dune', shelf: 'top', id: 'x', at: '2026-01-01T00:00:00Z' }), 'c-dune')!;
+    expect(again.size).toEqual(moved.size);
+  });
+
+  it('that lay on its side and moves is still as thick, and one that showed its cover is not as thick as that is wide', () => {
+    const moved = (as: Partial<Item>) => {
+      const items = home.items.map((i) => (i.copy === 'c-dune' ? { ...i, box: [0, 100, 210, 130] as Item['box'], ...as } : i));
+      return spot(apply({ ...home, items }, { kind: 'move', copy: 'c-dune', shelf: 'low', id: 'x', at: '2026-01-01T00:00:00Z' }), 'c-dune')!;
+    };
+    expect(moved({ flat: true })).toMatchObject({ size: [30, 210], flat: true });
+    expect(moved({ front: true }).size).toBeUndefined();
   });
 
   it('that moves to a shelf nobody knows, or the one it is on, stays exactly where it is', () => {

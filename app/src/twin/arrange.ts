@@ -5,11 +5,11 @@
  * towards you; the front of the bookcase is z = 0.
  */
 import { clothFor } from '../components/Cover';
-import { sizeOf } from '../components/Spine';
 import type { Library } from '../data/library';
 import type { Compartment, Id, Item, Unit } from '../data/types';
 import type { Placed } from './decor';
 import { kindOf } from './decor/kinds';
+import { sizeOf } from '../lib/geometry';
 
 export type Order = 'real' | 'colour' | 'height' | 'author' | 'year';
 

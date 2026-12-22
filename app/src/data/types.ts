@@ -178,7 +178,10 @@ export interface Item {
   label?: string;
   shelf: Id;
   box?: Box;
+  /** Thickness and height, of a book that was moved by hand and has no box until the next photo. */
+  size?: [thickness: number, height: number];
   lean?: number;
+  /** It lies, or did when its spine was cut out of the photo. */
   flat?: boolean;
   /** Its cover faces the room. */
   front?: boolean;
