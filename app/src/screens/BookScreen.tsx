@@ -18,7 +18,7 @@ import { heldIn } from '../data/types';
 import type { Copy, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
 import { go, goBack } from '../lib/router';
-import { capital, plural, volumeNumber, when } from '../lib/text';
+import { capital, plural, tidied, volumeNumber, when } from '../lib/text';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
 /** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
@@ -55,6 +55,12 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
     copy?.language && copy.language !== 'en' && language(copy.language),
   ].filter(Boolean);
 
+  /** Somebody taps "It's back" with the wrong book in their hand. */
+  const backAgain = (): Parameters<typeof change>[0] | undefined => {
+    if (!copy) return undefined;
+    if (copy.status === 'lent') return copy.loan && { kind: 'lend', copy: copy.id, to: copy.loan.to, since: copy.loan.since, due: copy.loan.due };
+    return copy.status === 'out' ? { kind: 'take_out', copy: copy.id } : undefined;
+  };
   const undoable = (text: string, what: Parameters<typeof change>[0], undo?: Parameters<typeof change>[0]) => {
     void change(what);
     toast(text, undo && { action: { label: 'Undo', run: () => void change(undo) } });
@@ -109,10 +115,18 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                 </button>
               </>
             ) : (
-              <button type="button" className="is-main" onClick={() => undoable('Back on the shelf', { kind: 'put_back', copy: copy.id })}>
-                <Undo2 aria-hidden />
-                It's back
-              </button>
+              <>
+                <button type="button" className="is-main" onClick={() => undoable('Back on the shelf', { kind: 'put_back', copy: copy.id }, backAgain())}>
+                  <Undo2 aria-hidden />
+                  It's back
+                </button>
+                {copy.status === 'out' && (
+                  <button type="button" onClick={() => setOpen('lend')}>
+                    <HandHeart aria-hidden />
+                    Lend
+                  </button>
+                )}
+              </>
             )}
             <button type="button" onClick={() => setOpen('move')}>
               <Move aria-hidden />
@@ -209,12 +223,12 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
       {open === 'move' && copy && (
         <ShelfPicker
           library={library}
-          title="Where does it stand now?"
+          title={copy.status === 'lent' ? 'Where does it belong?' : 'Where does it stand now?'}
           at={item?.shelf}
           onClose={() => setOpen(undefined)}
           onPick={(shelf) => {
             setOpen(undefined);
-            undoable('Moved', { kind: 'move', copy: copy.id, shelf }, item && { kind: 'restore', copy: copy.id });
+            undoable(copy.status === 'lent' ? `Moved. ${copy.loan?.to ?? 'Somebody'} still has it` : 'Moved', { kind: 'move', copy: copy.id, shelf }, item && { kind: 'restore', copy: copy.id });
           }}
         />
       )}
@@ -226,6 +240,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           onPick={async (candidate) => {
             setOpen(undefined);
             const answer = await change({ kind: 'correct', copy: copy.id, book: candidate.raw });
+            if (answer) toast(`This is ${candidate.title} now`);
             if (answer?.work) go(`/book/${String(answer.work)}?copy=${copy.id}`, { replace: true });
           }}
         />
@@ -275,13 +290,16 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
       )}
       {item ? (
         <>
-          <h2>
-            {away && copy.status !== 'missing' ? 'Belongs in the ' : ''}
-            {item.where.room}, {item.where.unit}
-          </h2>
-          <p>
-            {capital([item.where.shelf, item.where.spot].filter(Boolean).join(': ') || 'Exact spot not measured yet')}
-          </p>
+          <Link to={`/shelf/${item.shelf}`} className="where__shelf">
+            <h2>
+              {away && copy.status !== 'missing' ? 'Belongs in the ' : ''}
+              {item.where.room}, {item.where.unit}
+            </h2>
+            <p>
+              {capital([item.where.shelf, item.where.spot].filter(Boolean).join(': ') || 'Exact spot not measured yet')}
+              <ChevronRight aria-hidden />
+            </p>
+          </Link>
           {!item.box && item.where.shelf && <p className="hint">Its exact spot comes with the next photo of this shelf.</p>}
           {unit && <PlacePhoto item={item} unit={unit} alt={`${book.work.title} on the shelf`} />}
         </>
@@ -389,8 +407,9 @@ function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClos
   const [to, setTo] = useState('');
   const before = [...new Set(library.data.copies.flatMap((c) => c.loan?.to ?? []))];
   const lend = (name: string) => {
-    void change({ kind: 'lend', copy: copy.id, to: name.trim() });
-    toast(`Lent to ${name.trim()}`, { action: { label: 'Undo', run: () => void change({ kind: 'put_back', copy: copy.id }) } });
+    const to = tidied(name);
+    void change({ kind: 'lend', copy: copy.id, to });
+    toast(`Lent to ${to}`, { action: { label: 'Undo', run: () => void change({ kind: copy.status === 'out' ? 'take_out' : 'put_back', copy: copy.id }) } });
     onClose();
   };
   return (
@@ -402,7 +421,7 @@ function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClos
           if (to.trim()) lend(to);
         }}
       >
-        <input id="borrower" data-first value={to} onChange={(e) => setTo(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" />
+        <input id="borrower" data-first value={to} onChange={(e) => setTo(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" autoCapitalize="words" />
         {before.length > 0 && (
           <div className="chips">
             {before.map((name) => (

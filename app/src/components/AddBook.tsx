@@ -14,6 +14,6 @@ export function AddBook({ library, title = '', onClose }: { library: Library; ti
     onClose();
   };
   const pick = (which: Candidate) => (library.data.units.length ? setBook(which) : add(which));
-  if (!book) return <BookPicker title="Which book do you have?" start={title} eager onClose={onClose} onPick={pick} />;
+  if (!book) return <BookPicker title="Which book do you have?" start={title} eager library={library} onClose={onClose} onPick={pick} />;
   return <ShelfPicker library={library} title={`Where does ${book.title} stand?`} onClose={onClose} onPick={(shelf) => add(book, shelf)} later={() => add(book)} />;
 }

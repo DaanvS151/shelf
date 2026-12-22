@@ -4,6 +4,7 @@ import { App } from './App';
 import { toast } from './components/Toasts';
 import { start } from './data/store';
 import { keep } from './lib/keep';
+import { guardTaps } from './lib/taps';
 import './styles/base.css';
 import './styles/screens.css';
 import './styles/tools.css';
@@ -13,6 +14,7 @@ import './styles/twin.css';
 const theme = keep.get('theme');
 if (theme) document.documentElement.dataset.theme = theme;
 
+guardTaps();
 void start();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

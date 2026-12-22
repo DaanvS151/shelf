@@ -1,10 +1,11 @@
 /** Choosing a shelf on a drawing of the bookcase, and naming a book by hand. */
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { Library } from '../data/library';
+import { sortable, type Library } from '../data/library';
 import type { Candidate, Id, Unit } from '../data/types';
 import { bounds } from '../lib/geometry';
-import { brief, capital } from '../lib/text';
+import { brief, capital, tidied } from '../lib/text';
+import { BookRow } from './Bits';
 import { Cover } from './Cover';
 import { Sheet } from './Sheet';
 
@@ -109,6 +110,7 @@ export function BookPicker({
   options = [],
   onPick,
   onClose,
+  library,
 }: {
   title: string;
   start?: string;
@@ -117,6 +119,8 @@ export function BookPicker({
   options?: Candidate[];
   onPick: (book: Candidate) => void;
   onClose: () => void;
+  /** To say so when it is there already. */
+  library?: Library;
 }) {
   const [name, setName] = useState(start);
   const [author, setAuthor] = useState('');
@@ -142,16 +146,20 @@ export function BookPicker({
       setBusy(false);
     };
   }, [name, author, start, eager]);
-  const typed: Candidate = {
-    title: name.trim(),
-    authors: author.trim() ? [author.trim()] : [],
-    raw: { source: 'manual', title: name.trim(), authors: author.trim() ? [author.trim()] : [] },
-  };
+  const [plain, by] = [tidied(name), tidied(author)];
+  const typed: Candidate = { title: plain, authors: by ? [by] : [], raw: { source: 'manual', title: plain, authors: by ? [by] : [] } };
+  const ours = library && plain.length > 2 ? library.owned.find((b) => sortable(b.work.title) === sortable(plain) && (!by || b.byline.toLowerCase().includes(by.toLowerCase()))) : undefined;
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="stack">
-        <input id="pick-title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" data-first={start ? undefined : true} />
-        <input id="pick-author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" />
+        <input id="pick-title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} />
+        <input id="pick-author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" autoCapitalize="words" />
+        {ours && (
+          <div className="stack stack--tight">
+            <p>You already have this one. Go on if it is a second copy.</p>
+            <BookRow book={ours} />
+          </div>
+        )}
         <div className="found" aria-busy={busy}>
           {(found ?? options).map((c, n) => (
             <button key={n} type="button" className="bookrow" onClick={() => onPick(c)}>
@@ -162,11 +170,11 @@ export function BookPicker({
               </span>
             </button>
           ))}
-          {found && !found.length && !busy && <p>The open catalogue doesn't know it. You can still use the title as typed.</p>}
-          {trouble && !busy && <p>{trouble} You can still use the title as typed.</p>}
+          {found && !found.length && !busy && <p>The open catalogue doesn't know it. You can still use what you typed.</p>}
+          {trouble && !busy && <p>{trouble} You can still use what you typed.</p>}
         </div>
         <button type="button" className="button button--soft" disabled={name.trim().length < 2} onClick={() => onPick(typed)}>
-          Use “{name.trim() || '…'}” as typed
+          Use “{plain || '…'}”{by && ` by ${by}`}
         </button>
       </div>
     </Sheet>

@@ -64,6 +64,7 @@ class Lend(_CopyOp):
     kind: Literal["lend"]
     to: Name
     due: date | None = None
+    since: date | None = None  # when that wasn't now
 
 
 class PutBack(_CopyOp):
@@ -286,7 +287,9 @@ class _Applier:
         before = before_state(copy, self._placement(copy))
         close_loans(self.db, copy)
         copy.status = CopyStatus.LENT
-        self.db.add(Loan(copy_id=copy.id, borrower=op.to, lent_on=day(op.at), due_on=op.due))
+        self.db.add(
+            Loan(copy_id=copy.id, borrower=op.to, lent_on=op.since or day(op.at), due_on=op.due)
+        )
         self._event(copy, EventKind.LENT, before, op.to)
 
     def _put_back(self, op: PutBack) -> None:
@@ -315,8 +318,8 @@ class _Applier:
     def _move(self, op: Move) -> None:
         copy = self._copy(op.copy_id)
         before = before_state(copy, self._placement(copy))
-        close_loans(self.db, copy)
-        copy.status = CopyStatus.ON_SHELF
+        if copy.status != CopyStatus.LENT:  # who has it, still has it: only its place is another
+            copy.status = CopyStatus.ON_SHELF
         self._place(copy, self._shelf(op.shelf))
         self._event(copy, EventKind.MOVED, before)
 

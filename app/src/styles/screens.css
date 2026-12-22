@@ -1133,7 +1133,7 @@
   fill: var(--ribbon-solid) !important;
 }
 .drawing text {
-  fill: #17222c;
+  fill: light-dark(#17222c, #fff);
   font: 600 88px var(--ui);
   pointer-events: none;
 }

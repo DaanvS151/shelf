@@ -186,9 +186,8 @@ export function Mentioned({
               <span>
                 <b>{book.work.title}</b>
                 <small>
-                  {place
-                    ? placeLine(place)
-                    : book.copies.map(statusLine).find(Boolean)}
+                  {(book.copies.length === 1 && statusLine(book.copies[0])) ||
+                    (place ? placeLine(place) : book.copies.map(statusLine).find(Boolean))}
                 </small>
               </span>
             </Link>

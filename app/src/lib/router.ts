@@ -144,11 +144,65 @@ interface Going {
   from?: HTMLElement | null;
 }
 
+// ---------------------------------------------------------------------------- over a screen
+
+/**
+ * A sheet lies over a screen and has a step of its own in the history, so that the phone's back
+ * closes only the sheet. `entry` stays that of the screen under it.
+ */
+const covers: (() => void)[] = [];
+let covered = false;
+let uncovering = false;
+const waiting: (() => void)[] = [];
+
+/** Something opens over this screen; `close` is called when somebody goes back. Gives what to call when it has gone. */
+export function cover(close: () => void): () => void {
+  covers.push(close);
+  if (!covered) {
+    entry = { ...entry, scrollY: window.scrollY };
+    write('replaceState');
+    write('pushState');
+    covered = true;
+  }
+  return () => {
+    const at = covers.indexOf(close);
+    if (at >= 0) covers.splice(at, 1);
+    // One sheet often makes way for the next, or for another screen.
+    setTimeout(() => {
+      if (covers.length || !covered || uncovering) return;
+      uncovering = true;
+      history.back();
+    });
+  };
+}
+
+/** The step of the sheet is being taken back: then first that. */
+const later = (what: () => void) => uncovering && waiting.push(what) > 0;
+
+/** The sheet's step becomes that of the next screen. */
+function uncover(): boolean {
+  const was = covered;
+  covered = false;
+  covers.length = 0;
+  return was;
+}
+
+// ------------------------------------------------------------------------------------ going
+
 export function go(path: string, { replace, tab, still, from }: Going = {}) {
+  if (later(() => go(path, { replace, tab, still, from }))) return;
   returned = false;
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
+  const over = uncover();
+  if (replace && over) {
+    landing = { path, still };
+    return history.back();
+  }
   if (replace) {
     entry = { path, depth: entry.depth, under: entry.under };
+    write('replaceState');
+  } else if (over) {
+    entry = { path, depth: entry.depth + 1, under: entry.path };
     write('replaceState');
   } else {
     entry = { ...entry, scrollY: window.scrollY, held: from?.dataset.held };
@@ -161,7 +215,8 @@ export function go(path: string, { replace, tab, still, from }: Going = {}) {
 }
 
 export function goBack(otherwise = '/') {
-  if (entry.depth > 0) history.back();
+  if (later(() => goBack(otherwise))) return;
+  if (entry.depth > 0) history.go(uncover() ? -2 : -1);
   else go(otherwise, { replace: true });
 }
 
@@ -170,22 +225,26 @@ let landing: { path: string; still?: boolean } | undefined;
 
 /** The end of a row of steps: the first of them makes way for this screen, and back doesn't lead into them. */
 export function finish(path: string, steps: number) {
+  if (later(() => finish(path, steps))) return;
   if (entry.depth < steps) return go(path, { replace: true });
   landing = { path };
-  history.go(-steps);
+  history.go(-steps - (uncover() ? 1 : 0));
 }
 
 /** What this screen had opened on top of itself is closed again. Back then doesn't lead to the same screen once more. */
 export function letGo(path: string) {
+  if (later(() => letGo(path))) return;
   if (landing) landing.path = path; // pressed twice
   else if (entry.under && parse(entry.under).name === route.name) {
     landing = { path, still: true };
-    history.back();
+    history.go(uncover() ? -2 : -1);
   } else go(path, { replace: true, still: true });
 }
 
 /** The same screen shows something new, and back leads to how it was. */
 export function push(path: string) {
+  if (later(() => push(path))) return;
+  uncover();
   entry = { ...entry, scrollY: window.scrollY };
   write('replaceState');
   entry = { path, depth: entry.depth + 1, under: entry.path };
@@ -199,6 +258,14 @@ export function note(path: string) {
 }
 
 window.addEventListener('popstate', (e) => {
+  if (covered && !landing) {
+    // Only the sheet goes. What the screen under it noted meanwhile counts.
+    [covered, uncovering] = [false, false];
+    write('replaceState');
+    covers.at(-1)?.();
+    for (const next of waiting.splice(0)) next();
+    return;
+  }
   const before = route.name;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
   if (landing) {

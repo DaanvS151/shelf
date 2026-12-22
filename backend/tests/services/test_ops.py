@@ -210,15 +210,24 @@ def test_a_loan_says_to_whom_since_when_and_until_when(home):
     assert home.titles(home.left) == ["Middlemarch", "Beloved", "The Trial"]  # where it belongs
 
 
-@pytest.mark.parametrize("back", ["put_back", "move"])
-def test_a_loan_ends_when_the_book_is_back(home, back):
+def test_a_loan_ends_when_the_book_is_back(home):
     beloved = home.id("Beloved")
     home.op("lend", copy=beloved, to="The neighbours")
     home.op("lend", copy=beloved, to="The book club")
     assert home.copy("Beloved")["loan"]["to"] == "The book club"
-    home.op(back, copy=beloved, shelf=home.right)
+    home.op("put_back", copy=beloved, shelf=home.right)
     book = home.copy("Beloved")
     assert book["status"] == "on_shelf" and "loan" not in book
+
+
+def test_a_lent_book_that_gets_another_place_is_still_lent(home):
+    beloved = home.id("Beloved")
+    home.op("lend", copy=beloved, to="The neighbours", since="2026-02-01")
+    home.op("move", copy=beloved, shelf=home.right)
+    book = home.copy("Beloved")
+    assert book["status"] == "lent"
+    assert book["loan"] == {"to": "The neighbours", "since": "2026-02-01"}
+    assert "Beloved" in home.titles(home.right)
 
 
 @pytest.mark.parametrize("kind", ["put_back", "move"])

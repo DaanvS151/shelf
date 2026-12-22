@@ -446,7 +446,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
         </div>
       </div>
       <div className="page">
-        <nav className="beside" aria-label="Other shelves">
+        <nav className="beside" aria-label="Other shelves" data-quick>
           {[siblings[n - 1], siblings[n + 1]].map((other, side) =>
             other ? (
               <Link key={other.id} replace to={`/shelf/${other.id}`} aria-label={`${side ? 'Next' : 'Before'}: ${other.name || other.label}`}>

@@ -10,6 +10,20 @@ export function ordinal(n: number): string {
 
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+const LITTLE = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'to', 'for', 'at', 'by', 'die', 'en', 'van', 'vir', 'op', 'de', 'der', 'von']);
+
+/** A name or title typed in a hurry, all in small letters or all in capitals. Anything else is as somebody meant it. */
+export function tidied(typed: string): string {
+  const text = typed.trim().replace(/\s+/g, ' ');
+  const shouted = text === text.toUpperCase() && /\p{L}{4}/u.test(text);
+  if (text !== text.toLowerCase() && !shouted) return text;
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map((word, n) => (n && LITTLE.has(word) ? word : word.replace(/^(\P{L}*)(\p{L})/u, (_, before: string, first: string) => before + first.toUpperCase())))
+    .join(' ');
+}
+
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const dayYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 

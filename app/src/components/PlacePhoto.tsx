@@ -67,6 +67,9 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
   const [held, setHeld] = useState<View>();
   const [moving, setMoving] = useState(false);
 
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const start = useRef<{ view: View; x: number; y: number; spread: number; at: number; far: boolean }>(undefined);
+
   // Arrive like a person would: see the bookcase, walk up to it, look closer.
   useEffect(() => {
     if (!ready || first === last) return;
@@ -75,7 +78,10 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
     if (last === 'close') timers.push(setTimeout(() => setStep('close'), 2000));
     return () => timers.forEach(clearTimeout);
   }, [ready, first, last]);
-  useEffect(() => setHeld(undefined), [step, W, H]);
+  useEffect(() => {
+    setHeld(undefined);
+    start.current = undefined; // a finger that was already down was on the photo before
+  }, [step, W, H]);
 
   const shot = step === 'close' ? shots.close : shots.whole;
   const resting = shot && W ? frame(shot, W, H, step !== 'whole') : undefined;
@@ -83,8 +89,6 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
   const close = Boolean(held && resting && held.s > resting.s * 1.04);
 
   // ------------------------------------------------------------------ touch
-  const fingers = useRef(new Map<number, { x: number; y: number }>());
-  const start = useRef<{ view: View; x: number; y: number; spread: number; at: number; far: boolean }>(undefined);
   const middle = () => {
     const [a, b = a] = [...fingers.current.values()];
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
@@ -103,7 +107,8 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
     fingers.current.set(e.pointerId, { x: e.clientX - box.left, y: e.clientY - box.top });
     const now = middle();
     if (Math.hypot(now.x - s.x, now.y - s.y) > 8 || Math.abs(now.spread - s.spread) > 8) s.far = true;
-    if (!s.far || step === 'whole') return;
+    // One finger scrolls the page, until somebody has pinched to look closer.
+    if (!s.far || step === 'whole' || (fingers.current.size < 2 && !close)) return;
     setMoving(true);
     const cover = Math.max(W / shot.width, H / shot.height);
     const zoom = clamp(s.spread ? s.view.s * (now.spread / s.spread) : s.view.s, cover, resting.s * 4);

@@ -222,7 +222,7 @@ export interface Wish {
 /** A change made on this phone (see backend services/ops.py). */
 export type Op = { id: Id; at: string } & (
   | { kind: 'take_out'; copy: Id }
-  | { kind: 'lend'; copy: Id; to: string; due?: string }
+  | { kind: 'lend'; copy: Id; to: string; due?: string; /** When that wasn't now. */ since?: string }
   | { kind: 'put_back'; copy: Id; shelf?: Id }
   | { kind: 'move'; copy: Id; shelf: Id }
   | { kind: 'remove'; copy: Id }

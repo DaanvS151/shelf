@@ -62,14 +62,15 @@ export function apply(data: Snapshot, op: Op): Snapshot {
       return onCopy(data, op.copy, (c) => ({
         ...c,
         status: 'lent',
-        loan: { to: op.to, since: op.at.slice(0, 10), due: op.due },
+        loan: { to: op.to, since: op.since ?? op.at.slice(0, 10), due: op.due },
       }));
     case 'put_back': {
       const returned = onCopy(data, op.copy, back);
       return op.shelf ? place(returned, op.copy, op.shelf) : returned;
     }
     case 'move':
-      return place(onCopy(data, op.copy, back), op.copy, op.shelf);
+      // Who has it, still has it: only its place is another one.
+      return place(onCopy(data, op.copy, (c) => (c.status === 'lent' ? c : back(c))), op.copy, op.shelf);
     case 'remove':
       return {
         ...data,

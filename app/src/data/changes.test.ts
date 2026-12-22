@@ -62,6 +62,13 @@ describe('a copy', () => {
     expect(spot(after({ kind: 'put_back', copy: 'c-emma', shelf: 'low' }), 'c-emma')).toMatchObject({ shelf: 'low', where: { shelf: 'bottom shelf' } });
   });
 
+  it('a lent book that gets another place is still with whoever has it', () => {
+    const lent = after({ kind: 'lend', copy: 'c-dune', to: 'a friend', since: '2025-11-02' });
+    const moved = apply(lent, { kind: 'move', copy: 'c-dune', shelf: 'low', id: 'x', at: '2026-01-01T00:00:00Z' });
+    expect(copy(moved, 'c-dune')).toMatchObject({ status: 'lent', loan: { to: 'a friend', since: '2025-11-02' } });
+    expect(spot(moved, 'c-dune')?.shelf).toBe('low');
+  });
+
   it('that moves goes to the end of the other shelf, with its own spine', () => {
     const data = after({ kind: 'move', copy: 'c-dune', shelf: 'low' });
     expect(data.items).toHaveLength(2);
