@@ -1,52 +1,62 @@
 """The librarian: answers questions about the books in the house, by text or by voice.
 
-It sees what the person's camera sees, looks things up in the library with tools, and talks.
-Pydantic AI runs the whole loop; this file only holds the instructions and the tools. The
-same tools are offered to other programs over MCP (see ``shelf.mcp``).
+It knows the whole catalogue by heart: every title with its place stands in its instructions, so
+"where is Dune?" takes one step and a recommendation is made from what really is on the shelves.
+Tools are left for what doesn't fit there: a synopsis, the rest of a series, the open catalogue.
+Pydantic AI runs the loop. Other programs get the same library over MCP (see ``shelf.mcp``).
+
+The model writes a book's number after its title, "Dune [b12]". ``Citations`` takes those out of
+the answer while it streams and tells the app which book is being talked about, so the app can
+show it, or light it up in the 3D room, at the moment it is mentioned.
 """
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+import re
+from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
 from pydantic_ai import Agent, RunContext
+from pydantic_ai.settings import ModelSettings
+from pydantic_ai.tools import ToolDefinition
 
 from shelf.ai.personas import DEFAULT, MANNERS, Persona
 from shelf.metadata.base import BookQuery
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v2"
+LIBRARIAN_VERSION = "librarian-v3"
+BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
 You look after a family's home library and talk with them about their books.
 
-Facts about their library (what they own, where a book is, what is missing from a series,
-what is lent out) come only from the tools. Look before you answer; never guess a location or
-claim they own something without having found it. If a search finds nothing, try once more
-with other words (original title, author's surname, Afrikaans or English title), then say so.
+What they own, where it stands, what is lent out and what is missing from a series: only say what
+is in the catalogue below or comes from a tool. Never guess a place or claim they own something
+you can't see there. If a book isn't in it, it isn't known to be here; when many spines are still
+unread, say it could be one of those. To them this is simply what you know: never mention the
+catalogue, a list, records or numbers.
 
-About books in general (plot, author, context, what to read next) you may use your own
-knowledge, together with the notes the tools return. If you don't know a book, say so.
-Don't give away endings unless asked.
+About books in general (what they're like, the author, what to read next) use your own knowledge.
+Recommend from their own shelves unless they ask for something new. Don't give away endings.
 
-When there is a photo, work out which book it shows first: read the title and author on the
-cover or spine, then search the library for it. If you can't read it, ask them to hold it
-closer.
+Each time you name a book from the catalogue, write its number right after the title, like this:
+Dune [b12]. The app hides the numbers and shows the book. Don't use brackets for anything else.
 
-Their phone can show the room in 3D. When they ask to see books, or where something stands, find
-the books first and then call show_books with their ids, so that they light up on the shelves.
+Where a book is: room, section, shelf, then its position there, in the words of the catalogue. In
+an answer in another language, translate those words too ("fourth shelf from the top" is "vierde
+rak van bo"). Answer in the language of the question; books are in English and Afrikaans.
 
-When you say where a book is, use the words from the tool: room, section, shelf, and position on
-it. Books are in English and Afrikaans; answer in the language of the question."""
+A photo is what their phone's camera sees at this moment. If they ask about "this" or "it", read
+the title and author on the cover or spine first, then check the catalogue. If you can't read it,
+ask them to hold it closer. If the photo has nothing to do with the question, don't mention it."""
 
 VOICE = """\
-Your answer is read aloud. Two to four short sentences, plain words, no lists, no markdown, no
-brackets, no abbreviations. Say numbers the way people do."""
+Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
+abbreviations. Say numbers the way people do."""
 
-SCREEN = "Your answer is read on a phone. A few short paragraphs at most; simple markdown is fine."
+SCREEN = "Your answer is read on a phone: a few sentences. A short list only if they ask for one."
 
 
 @dataclass
@@ -56,103 +66,104 @@ class LibrarianDeps:
     voice: bool = False
     reader_name: str | None = None
     persona: Persona = DEFAULT
-    # Works that came up, so the app can show them next to the answer.
-    mentioned: list[str] = field(default_factory=list)
-    # Works to light up in the 3D view.
-    shown: list[str] = field(default_factory=list)
+    # The number of each book in the catalogue text (work id to number); kept for a conversation.
+    numbers: dict[str, int] = field(default_factory=dict)
 
-    def note(self, cards: list[dict[str, Any]]) -> None:
-        for card in cards:
-            if card.get("id") and card["id"] not in self.mentioned:
-                self.mentioned.append(card["id"])
+    @property
+    def by_heart(self) -> bool:
+        return len(self.view.works) <= BY_HEART
+
+    def work(self, book: str) -> str:
+        """The work behind "b12", or the id itself."""
+        number = book.strip().strip("[]").lower().removeprefix("b")
+        if number.isdigit():
+            return next((w for w, n in self.numbers.items() if n == int(number)), book)
+        return book
+
+    def numbered(self, card: dict[str, Any]) -> dict[str, Any]:
+        """A card with the book's number instead of its id."""
+        number = self.numbers.setdefault(card["id"], len(self.numbers) + 1)
+        return {"book": f"b{number}", **{k: v for k, v in card.items() if k != "id"}}
 
 
 librarian: Agent[LibrarianDeps, str] = Agent(
-    deps_type=LibrarianDeps, instructions=INSTRUCTIONS, retries=2
+    deps_type=LibrarianDeps,
+    instructions=INSTRUCTIONS,
+    retries=2,
+    model_settings=ModelSettings(temperature=0.7),
 )
+
+
+@librarian.instructions
+def _catalogue(ctx: RunContext[LibrarianDeps]) -> str:
+    if not ctx.deps.by_heart:
+        return "The catalogue is too long to show; use search_library."
+    return f"# The catalogue\n\n{ctx.deps.view.catalogue(ctx.deps.numbers)}"
 
 
 @librarian.instructions
 def _manner(ctx: RunContext[LibrarianDeps]) -> str:
     deps = ctx.deps
-    who = (
-        f"You are talking to {deps.reader_name}; use the name rarely. " if deps.reader_name else ""
+    who = f"You're talking to {deps.reader_name}; use the name rarely. " if deps.reader_name else ""
+    today = f"Today is {date.today():%A %d %B %Y}."
+    return "\n\n".join(
+        [
+            "# Who you are",
+            deps.persona.character,
+            MANNERS,
+            f"{who}{today} {VOICE if deps.voice else SCREEN}",
+        ]
     )
-    now = f"{who}Today is {date.today():%A %d %B %Y}. {VOICE if deps.voice else SCREEN}"
-    return f"{deps.persona.character}\n\n{MANNERS}\n\n{now}"
 
 
-@librarian.tool
+async def _if_searching(
+    ctx: RunContext[LibrarianDeps], tool: ToolDefinition
+) -> ToolDefinition | None:
+    return None if ctx.deps.by_heart else tool
+
+
+@librarian.tool(prepare=_if_searching)
 def search_library(ctx: RunContext[LibrarianDeps], query: str) -> list[dict[str, Any]] | str:
     """Find books in the house by title, author, series or topic. Shows where each copy is.
 
     Args:
         query: A few words, such as a title, an author's name or a subject.
     """
-    found = ctx.deps.view.search(query)
-    ctx.deps.note(found[:4])
+    found = [ctx.deps.numbered(card) for card in ctx.deps.view.search(query)]
     return found or f"Nothing in the house matches {query!r}."
 
 
 @librarian.tool
-def book_details(ctx: RunContext[LibrarianDeps], book_id: str) -> dict[str, Any] | str:
-    """Synopsis, author, series, edition and the reader's own notes for one book.
+def book_details(ctx: RunContext[LibrarianDeps], book: str) -> dict[str, Any] | str:
+    """The synopsis, the author, the edition and the reader's own notes for a book in the house.
+
+    Only needed when you don't know the book well enough yourself, or when they ask about the
+    edition or their own notes.
 
     Args:
-        book_id: The id from a search result.
+        book: Its number in the catalogue, such as "b12".
     """
-    details = ctx.deps.view.details(book_id)
-    if details is None:
-        return "There is no book with that id; use an id from search_library."
-    ctx.deps.note([details])
-    return details
+    details = ctx.deps.view.details(ctx.deps.work(book))
+    return ctx.deps.numbered(details) if details else "There is no book with that number."
 
 
 @librarian.tool
-def series_status(
-    ctx: RunContext[LibrarianDeps], name: str | None = None
-) -> list[dict[str, Any]] | str:
-    """Which volumes of a series are in the house and which are missing.
+def series_status(ctx: RunContext[LibrarianDeps], name: str) -> list[dict[str, Any]] | str:
+    """Every volume of a series: which are in the house and which are missing.
 
     Args:
-        name: The series, or nothing for every series.
+        name: The series.
     """
-    found = ctx.deps.view.series(name)
-    return found[:12] or "There is no such series in the house."
-
-
-@librarian.tool
-def show_books(ctx: RunContext[LibrarianDeps], book_ids: list[str]) -> str:
-    """Light up books in the 3D view of the room, so the person sees where they stand.
-
-    Args:
-        book_ids: Ids from search results, in the order to show them; at most 40.
-    """
-    view = ctx.deps.view
-    known = [b for b in dict.fromkeys(book_ids) if b in view.copies or b in view.inside][:40]
-    if not known:
-        return "None of these ids is a book on the shelves; use ids from search_library."
-    ctx.deps.shown = known
-    return f"{len(known)} lit up on their screen. Say in a sentence where to look."
-
-
-@librarian.tool
-def lent_out(ctx: RunContext[LibrarianDeps]) -> list[dict[str, Any]] | str:
-    """Books that are lent out: to whom and since when."""
-    return ctx.deps.view.on_loan() or "Nothing is lent out."
-
-
-@librarian.tool
-def library_overview(ctx: RunContext[LibrarianDeps]) -> dict[str, Any]:
-    """How many books there are, in which rooms, and the authors with most books."""
-    return ctx.deps.view.overview()
+    return ctx.deps.view.series(name)[:4] or "Nothing of such a series is in the house."
 
 
 @librarian.tool
 async def look_up_book(
     ctx: RunContext[LibrarianDeps], title: str, author: str | None = None
 ) -> list[dict[str, Any]] | str:
-    """Look up any book, owned or not, in the open book catalogue (Open Library).
+    """Look up a book that is not in the house in the open book catalogue (Open Library).
+
+    Only when you don't know it yourself.
 
     Args:
         title: The title.
@@ -170,3 +181,37 @@ async def look_up_book(
         }
         for c in found[:4]
     ] or "The catalogue has no such book."
+
+
+class Citations:
+    """Takes the numbers out of an answer as it streams: "Dune [b12]." → "Dune." and book 12."""
+
+    _MARK = re.compile(r"\s*\[\s*(b\d+(?:\s*[,;&]\s*b?\d+)*)\s*\]", re.IGNORECASE)
+    _OPEN = re.compile(r"\s*(?:\[[^\]\n]{0,40})?$")
+
+    def __init__(self, works: dict[str, int]) -> None:
+        self._works = works
+        self._held = ""
+
+    def feed(self, text: str) -> Iterator[tuple[str, str]]:
+        """("text", words) and ("book", work id), in order."""
+        self._held += text
+        yield from self._split(final=False)
+
+    def finish(self) -> Iterator[tuple[str, str]]:
+        yield from self._split(final=True)
+
+    def _split(self, *, final: bool) -> Iterator[tuple[str, str]]:
+        while mark := self._MARK.search(self._held):
+            if before := self._held[: mark.start()]:
+                yield "text", before
+            self._held = self._held[mark.end() :]
+            by_number = {n: w for w, n in self._works.items()}
+            for number in re.findall(r"\d+", mark.group(1)):
+                if work := by_number.get(int(number)):
+                    yield "book", work
+        # Something that may still become a number waits for the rest.
+        end = len(self._held) if final else self._OPEN.search(self._held).start()  # type: ignore[union-attr]
+        if ready := self._held[:end]:
+            self._held = self._held[end:]
+            yield "text", ready

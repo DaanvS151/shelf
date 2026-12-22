@@ -57,6 +57,11 @@ class WhenLocalDown(StrEnum):
     WAIT = "wait"  # raise LocalModelUnavailable so the job can be retried later
 
 
+class Pace(StrEnum):
+    BRISK = "brisk"  # a typed question
+    INSTANT = "instant"  # a spoken one: a second of silence is long
+
+
 class OutputMode(StrEnum):
     TOOL = "tool"  # structured output via tool calling (default)
     NATIVE = "native"  # provider JSON-schema mode
@@ -70,6 +75,8 @@ class Endpoint(BaseModel):
     api_key_env: str | None = None
     local: bool = False
     settings: dict[str, Any] = Field(default_factory=dict)  # temperature, max_tokens, extra_body
+    # How to make this model think less when somebody is waiting; every server has its own switch.
+    paces: dict[Pace, dict[str, Any]] = Field(default_factory=dict)
 
 
 class RoleConfig(BaseModel):
@@ -121,7 +128,10 @@ class LocalModelUnavailable(RuntimeError):
 
 
 def build_endpoint_model(
-    config: ModelsConfig, name: str, env: dict[str, str] | None = None
+    config: ModelsConfig,
+    name: str,
+    env: dict[str, str] | None = None,
+    pace: Pace | None = None,
 ) -> Model:
     """Create the Pydantic AI model object for one configured endpoint.
 
@@ -132,7 +142,7 @@ def build_endpoint_model(
     config.check_allowed(name, endpoint)
     env = dict(os.environ) if env is None else env
     api_key = env.get(endpoint.api_key_env) if endpoint.api_key_env else None
-    settings = endpoint.settings or None
+    settings = {**endpoint.settings, **(endpoint.paces.get(pace, {}) if pace else {})} or None
     if endpoint.kind == EndpointKind.OPENAI_COMPATIBLE:
         if not endpoint.base_url:
             raise ValueError("openai_compatible endpoints need a base_url")
@@ -199,8 +209,8 @@ class ModelRouter:
     def role_config(self, role: Role) -> RoleConfig:
         return self.config.roles[role]
 
-    async def model_for(self, role: Role) -> Model:
-        """The model to use for ``role`` right now.
+    async def model_for(self, role: Role, pace: Pace | None = None) -> Model:
+        """The model to use for ``role`` right now, at the given pace.
 
         Local endpoints that don't answer are skipped (or, for roles configured to wait,
         ``LocalModelUnavailable`` is raised). Remaining endpoints are wrapped in a
@@ -222,7 +232,7 @@ class ModelRouter:
                 await client.aclose()
         if not names:
             raise LocalModelUnavailable(f"no endpoint available for role {role}")
-        models = [build_endpoint_model(self.config, n, self.env) for n in names]
+        models = [build_endpoint_model(self.config, n, self.env, pace) for n in names]
         model = models[0] if len(models) == 1 else FallbackModel(*models)
         if self.replay_dir:
             from shelf.ai.replay import ReplayModel

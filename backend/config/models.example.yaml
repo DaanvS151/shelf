@@ -17,6 +17,9 @@ endpoints:
     settings:
       temperature: 0.1
       max_tokens: 16000
+    # When somebody is waiting for an answer: brisk for typed questions, instant for spoken ones.
+    paces:
+      instant: {extra_body: {chat_template_kwargs: {enable_thinking: false}}}
 
   # Cloud fallback through OpenRouter.
   muse-ember:
@@ -26,6 +29,9 @@ endpoints:
     settings:
       temperature: 0.1
       max_tokens: 16000
+    paces:
+      brisk: {openrouter_reasoning: {effort: low}}
+      instant: {openrouter_reasoning: {effort: minimal}}
 
 roles:
   spine_reader:

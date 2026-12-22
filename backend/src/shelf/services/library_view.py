@@ -10,6 +10,7 @@ from typing import Any
 
 from rapidfuzz import fuzz
 
+from shelf.domain.colour import colour_name
 from shelf.metadata.text import fold
 
 _STATUS = {
@@ -17,6 +18,14 @@ _STATUS = {
     "out": "taken off the shelf, somewhere in the house",
     "lent": "lent out",
     "missing": "not seen at the last scan",
+}
+
+
+_LANGUAGES = {"af": "Afrikaans", "nl": "Dutch", "fr": "French", "de": "German", "zu": "Zulu"}
+_READ = {
+    "read": "they have read it",
+    "reading": "they are reading it",
+    "abandoned": "they gave up on it",
 }
 
 
@@ -38,6 +47,9 @@ class LibraryView:
             for volume in series["volumes"]:
                 if volume.get("work"):
                     self.series_of[volume["work"]].append((series, volume))
+            whole = next((v["inside"] for v in series["volumes"] if v.get("inside")), None)
+            if whole:  # our one-volume edition of it all
+                self.series_of[whole].append((series, {}))
         self.states = {
             s["work"]: s for s in snapshot.get("states", []) if s["user"] == self.user_id
         }
@@ -129,11 +141,11 @@ class LibraryView:
             if wanted and fuzz.partial_token_set_ratio(wanted, fold(series["name"])) < 85:
                 continue
             main = [v for v in series["volumes"] if not v.get("extra")]
-            missing = [v for v in main if not self._owned(v.get("work"))]
+            missing = [v for v in main if not self._owned(v.get("work") or v.get("inside"))]
             out.append(
                 {
                     "series": series["name"],
-                    "have": [_volume(v) for v in main if self._owned(v.get("work"))],
+                    "have": [_volume(v) for v in main if v not in missing],
                     "missing": [_volume(v) for v in missing],
                 }
             )
@@ -178,6 +190,95 @@ class LibraryView:
             "most_books_by": sorted(authors.items(), key=lambda a: -a[1])[:8],
             "lent_out": len(self.on_loan()),
         }
+
+    # -------------------------------------------------------------------- by heart
+
+    def catalogue(self, numbers: dict[str, int] | None = None) -> str:
+        """The whole library as one text, shelf by shelf, for a model to know by heart.
+
+        Every book gets a short number (b1, b2...). ``numbers`` keeps them (work id to number);
+        hand the same dict in again and books keep their number while the library changes.
+        """
+        numbers = {} if numbers is None else numbers
+        rooms = {r["id"]: r["name"] for r in self.snapshot["rooms"]}
+        crowded = [u["room"] for u in self.snapshot["units"]]
+        on_shelf: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        unread: dict[str, int] = defaultdict(int)
+        for item in self.snapshot["items"]:
+            if item.get("copy"):
+                on_shelf[item["shelf"]].append(item)
+            elif item["kind"] == "book":
+                unread[item["shelf"]] += 1
+        copies = {c["id"]: c for c in self.snapshot["copies"]}
+        lines: list[str] = []
+        for unit in self.snapshot["units"]:
+            place = [rooms[unit["room"]]]
+            if crowded.count(unit["room"]) > 1:
+                place.append(unit["name"])
+            for shelf in unit["compartments"]:
+                items = on_shelf[shelf["id"]]
+                if not items and not unread[shelf["id"]]:
+                    continue
+                more = unread[shelf["id"]]
+                tail = f" (and {more} not read yet)" if more else ""
+                lines.append(f"\n## {', '.join([*place, shelf['name']])}{tail}")
+                lines += [self._entry(copies[i["copy"]], i, numbers) for i in items]
+        loose = [c for c in self.snapshot["copies"] if c["id"] not in self.items]
+        if loose:
+            lines.append("\n## Not on a shelf")
+            lines += [self._entry(c, None, numbers) for c in loose]
+        wishes = self.snapshot.get("wishlist", [])
+        if wishes:
+            lines.append("\n## On the wish list, not in the house")
+            lines += [
+                " · ".join([w["title"], *w.get("authors", [])[:1], *filter(None, [w.get("note")])])
+                for w in wishes
+            ]
+        gaps = [
+            f"{s['series']}: have {_brief(s['have'])}; missing {_brief(s['missing'])}"
+            for s in self.series()
+            if s["have"] and s["missing"]
+        ]
+        if gaps:
+            lines += ["\n## Series with books missing", *gaps]
+        total = sum(unread.values())
+        head = f"{len(self.copies)} titles read so far"
+        if total:
+            head += (
+                f"; {total} more books stand on the shelves whose spines nobody has read yet,"
+                " so a book that isn't listed may still be here"
+            )
+        return f"{head}.\n" + "\n".join(lines)
+
+    def _entry(
+        self, copy: dict[str, Any], item: dict[str, Any] | None, numbers: dict[str, int]
+    ) -> str:
+        work = self.works[copy["work"]]
+        number = numbers.setdefault(work["id"], len(numbers) + 1)
+        parts = [f"b{number} {work['title']}", ", ".join(self.author_names(work["id"])[:2])]
+        if work.get("year"):
+            parts.append(str(work["year"]))
+        if copy.get("language") not in (None, "en"):
+            parts.append(f"in {_LANGUAGES.get(copy['language'], copy['language'])}")
+        parts += [
+            f"{s['name']} {v.get('position') or ''}".strip()
+            for s, v in self._series(work["id"])[:1]
+        ]
+        if copy.get("contents"):
+            inside = [self.works[w]["title"] for w in copy["contents"] if w != work["id"]]
+            parts.append(f"contains {', '.join(inside)}")
+        if item is not None:
+            parts += [_looks(item), item["where"].get("spot") or ""]
+        if copy["status"] != "on_shelf":
+            status = _STATUS.get(copy["status"], copy["status"])
+            if copy.get("loan"):
+                status = f"lent to {copy['loan']['to']} since {copy['loan']['since']}"
+            parts.append(status.upper())
+        state = self.states.get(work["id"]) or {}
+        parts += [_READ.get(state.get("status") or "", "")]
+        if state.get("rating"):
+            parts.append(f"they gave it {state['rating']} of 5")
+        return " · ".join(p for p in parts if p)
 
     # ---------------------------------------------------------------------- helpers
 
@@ -242,6 +343,22 @@ def where_text(item: dict[str, Any]) -> str:
     where = item["where"]
     place = ", ".join(w for w in (where["room"], where["unit"], where.get("shelf")) if w)
     return f"{place}: {where['spot']}" if where.get("spot") else place
+
+
+def _looks(item: dict[str, Any]) -> str:
+    """ "31 mm thick, dark red": how to recognise it, and roughly how long it is."""
+    looks = []
+    box = item.get("box")
+    if box and not (item.get("lean") and abs(item["lean"]) > 6):
+        looks.append(f"{box[3] - box[1] if item.get('flat') else box[2] - box[0]:.0f} mm thick")
+    if item.get("colour"):
+        looks.append(colour_name(item["colour"]))
+    return ", ".join(looks)
+
+
+def _brief(volumes: list[str], most: int = 8) -> str:
+    more = len(volumes) - most
+    return ", ".join(volumes[:most]) + (f" and {more} more" if more > 0 else "")
 
 
 def _volume(volume: dict[str, Any]) -> str:

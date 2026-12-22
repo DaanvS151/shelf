@@ -8,16 +8,17 @@ import logging
 import time
 import uuid
 from collections import OrderedDict
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterable, AsyncIterator, Iterator
+from dataclasses import dataclass, field
 from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
+from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import (
     FunctionToolCallEvent,
-    FunctionToolResultEvent,
     PartDeltaEvent,
     PartStartEvent,
     TextPart,
@@ -25,8 +26,8 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.usage import UsageLimits
 
-from shelf.ai.librarian import LibrarianDeps, librarian
-from shelf.ai.models import Role
+from shelf.ai.librarian import Citations, LibrarianDeps, librarian
+from shelf.ai.models import Pace, Role
 from shelf.ai.personas import persona as persona_named
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
@@ -37,15 +38,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["assistant"])
 
 PHOTO_MAX_SIDE = 1280
-MAX_STEPS = 10
+MAX_STEPS = 8
+HOLD = 200  # characters; about what a model says before it looks something up
 _DOING = {
     "search_library": "Looking on your shelves",
     "book_details": "Reading about it",
     "series_status": "Checking the series",
-    "lent_out": "Checking what is lent out",
-    "library_overview": "Counting books",
     "look_up_book": "Looking in the catalogue",
-    "show_books": "Lighting them up",
 }
 
 
@@ -75,24 +74,35 @@ async def lens(
 # -------------------------------------------------------------------------- librarian
 
 
+@dataclass
+class Conversation:
+    """What was said, and the numbers the books had while it was said."""
+
+    messages: list[ModelMessage] = field(default_factory=list)
+    numbers: dict[str, int] = field(default_factory=dict)
+    last: float = field(default_factory=time.monotonic)
+
+
 class Conversations:
     """Recent conversations, so "and who wrote it?" makes sense. Forgotten on restart."""
 
     def __init__(self, keep: int = 200, lifetime: float = 3 * 3600) -> None:
-        self._kept: OrderedDict[tuple[uuid.UUID, str], tuple[float, list[ModelMessage]]] = (
-            OrderedDict()
-        )
+        self._kept: OrderedDict[tuple[uuid.UUID, str], Conversation] = OrderedDict()
         self._keep, self._lifetime = keep, lifetime
 
-    def get(self, user: uuid.UUID, key: str) -> list[ModelMessage]:
-        when, messages = self._kept.get((user, key), (0.0, []))
-        return messages if time.monotonic() - when < self._lifetime else []
-
-    def put(self, user: uuid.UUID, key: str, messages: list[ModelMessage]) -> None:
-        self._kept[(user, key)] = (time.monotonic(), messages)
-        self._kept.move_to_end((user, key))
+    def get(self, user: uuid.UUID, key: str) -> Conversation:
+        """The conversation with this key; a new one when there is none or it went cold."""
+        found = self._kept.get((user, key)) if key else None
+        if found is None or time.monotonic() - found.last > self._lifetime:
+            found = Conversation()
+            if key:
+                self._kept[(user, key)] = found
+        found.last = time.monotonic()
+        if key:
+            self._kept.move_to_end((user, key))
         while len(self._kept) > self._keep:
             self._kept.popitem(last=False)
+        return found
 
 
 conversations = Conversations()
@@ -109,7 +119,11 @@ async def ask(
     persona: Annotated[str, Form(max_length=20)] = "",
     photo: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
-    """Talk to the librarian. Answers as lines of JSON: text as it comes, then the books."""
+    """Talk to the librarian. Answers as lines of JSON:
+
+    ``{"text"}`` as it is written, ``{"book"}`` right after a book is named, ``{"doing"}`` while
+    something is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
+    """
     if not text.strip() and photo is None:
         raise HTTPException(422, "Say something or show a book")
     picture = None
@@ -119,61 +133,102 @@ async def ask(
         )
         picture = BinaryContent(data=encode_jpeg(image, 85), media_type="image/jpeg")
     edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
-    model = await services.router.model_for(Role.LIBRARIAN)
     with services.sessions() as db:
         name = db.get_one(AppUser, visitor.user_id).display_name
+    talk = conversations.get(visitor.user_id, conversation)
     deps = LibrarianDeps(
         view=edition.view,
         lookup=services.resolver.resolve,
         voice=voice,
         reader_name=name,
         persona=persona_named(persona),
+        numbers=talk.numbers,
     )
     prompt: list[Any] = [text.strip() or "What book is this? Tell me about it."]
     if picture is not None:
         prompt.append(picture)
-    history = conversations.get(visitor.user_id, conversation) if conversation else []
 
     async def lines() -> AsyncIterator[str]:
-        shown: list[str] = []
-
-        def line(**event: Any) -> str:
-            return json.dumps(event, ensure_ascii=False) + "\n"
-
-        try:
-            async with librarian.run_stream_events(
-                prompt,
-                model=model,
-                deps=deps,
-                message_history=history,
-                usage_limits=UsageLimits(request_limit=MAX_STEPS),
-            ) as events:
-                async for event in events:
-                    if isinstance(event, PartStartEvent) and isinstance(event.part, TextPart):
-                        if event.part.content:
-                            yield line(text=event.part.content)
-                    elif isinstance(event, PartDeltaEvent) and isinstance(
-                        event.delta, TextPartDelta
-                    ):
-                        yield line(text=event.delta.content_delta)
-                    elif isinstance(event, FunctionToolCallEvent):
-                        yield line(doing=_DOING.get(event.part.tool_name, "Thinking"))
-                    elif isinstance(event, FunctionToolResultEvent) and deps.shown != shown:
-                        shown = deps.shown
-                        yield line(show=shown)
-                    elif isinstance(event, AgentRunResultEvent) and conversation:
-                        messages = _without_pictures(event.result.all_messages())
-                        conversations.put(visitor.user_id, conversation, messages)
-            yield line(books=deps.mentioned, done=True)
-        except Exception:
-            logger.exception("the librarian failed")
-            yield line(error="The librarian can't answer right now. Try again in a moment.")
+        books: list[str] = []
+        for pace in (Pace.INSTANT if voice else Pace.BRISK, Pace.BRISK):
+            silent = True
+            try:
+                async with librarian.run_stream_events(
+                    prompt,
+                    model=await services.router.model_for(Role.LIBRARIAN, pace),
+                    deps=deps,
+                    message_history=talk.messages,
+                    usage_limits=UsageLimits(request_limit=MAX_STEPS),
+                ) as events:
+                    async for event in _telling(events, talk, books):
+                        silent = silent and "text" not in event
+                        yield _line(event)
+                yield _line({"books": books, "done": True})
+                return
+            except UsageLimitExceeded:
+                trouble = "That took too much looking up. Try asking it another way."
+                break
+            except Exception as exc:
+                trouble = "The librarian can't answer right now. Try again in a moment."
+                logger.warning("the librarian failed: %r", exc)
+                if not silent:  # half an answer is out; saying it twice is worse
+                    break
+        yield _line({"error": trouble})
 
     return StreamingResponse(
         lines(),
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
+
+
+def _line(event: dict[str, Any]) -> str:
+    return json.dumps(event, ensure_ascii=False) + "\n"
+
+
+async def _telling(
+    events: AsyncIterable[Any], talk: Conversation, books: list[str]
+) -> AsyncIterator[dict[str, Any]]:
+    """The events of a run as what a listener should get: the answer, without the working.
+
+    Models tend to say what they are about to look up. Text is held back until it is long
+    enough to be the answer, and dropped when a tool call follows instead.
+    """
+    citations = Citations(talk.numbers)
+    held: str | None = ""
+
+    def told(parts: Iterator[tuple[str, str]]) -> Iterator[dict[str, Any]]:
+        for kind, value in parts:
+            if kind == "book" and value not in books:
+                books.append(value)
+            yield {kind: value}
+
+    async for event in events:
+        fresh = ""
+        if isinstance(event, PartStartEvent) and isinstance(event.part, TextPart):
+            fresh = event.part.content
+        elif isinstance(event, PartDeltaEvent) and isinstance(event.delta, TextPartDelta):
+            fresh = event.delta.content_delta
+        elif isinstance(event, FunctionToolCallEvent):
+            if held is None:  # it had said something worth keeping
+                yield {"text": "\n\n"}
+            held = ""
+            yield {"doing": _DOING.get(event.part.tool_name, "Thinking")}
+        elif isinstance(event, AgentRunResultEvent):
+            for out in told(citations.feed(held or "")):
+                yield out
+            for out in told(citations.finish()):
+                yield out
+            talk.messages = _without_pictures(event.result.all_messages())
+        if not fresh:
+            continue
+        if held is not None:
+            held += fresh
+            if len(held) < HOLD:
+                continue
+            fresh, held = held, None
+        for out in told(citations.feed(fresh)):
+            yield out
 
 
 def _without_pictures(messages: list[ModelMessage]) -> list[ModelMessage]:

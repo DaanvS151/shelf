@@ -10,6 +10,7 @@ from __future__ import annotations
 import uuid
 import zlib
 from dataclasses import dataclass, replace
+from typing import Any
 
 import cv2
 import numpy as np
@@ -147,7 +148,7 @@ class FakeRouter:
         self.verifier: FunctionModel | None = None
         self.calls = 0
 
-    async def model_for(self, role: Role) -> FunctionModel:
+    async def model_for(self, role: Role, pace: Any = None) -> FunctionModel:
         if role == Role.VERIFIER:
             if self.verifier is None:
                 raise RuntimeError("no verifier in this test")
