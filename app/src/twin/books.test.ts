@@ -1,7 +1,7 @@
 import { Ray, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Pose, Solid, Space } from './arrange';
-import { Books } from './books';
+import { Books, sheetFor } from './books';
 import { lightFor } from './exposure';
 
 describe('a finger on a book', () => {
@@ -28,10 +28,30 @@ describe('a finger on a book', () => {
     expect(under(0.6, 0.25)).toBeUndefined();
   });
 
+  it('takes the book you see where a pile is drawn thinner than it was measured', () => {
+    // Both were measured 40 mm thick, but lie in 50 mm together; the lower one stands a little further forward.
+    const pile = { solids: [book('upper', [0.04, 0.24, 0.16]), book('lower', [0.04, 0.24, 0.16])] };
+    const poses = new Map<string, Pose>([['upper', { ...lying, y: 0.0375, thick: 0.025 }], ['lower', { ...lying, y: 0.0125, z: -0.01, thick: 0.025 }]]);
+    for (const [y, id] of [[0.03, 'upper'], [0.02, 'lower']] as const) {
+      const ray = new Ray(new Vector3(0.6, y, 1), new Vector3(0, 0, -1));
+      expect(Books.prototype.under.call({ ...pile, poses }, ray, shelf)?.id).toBe(id);
+      expect(Books.prototype.at.call({ ...pile, poses }, 0.6, y, 0.01)?.id).toBe(id);
+    }
+  });
+
   it('leaves out a book in your hand and books on another shelf', () => {
     const ray = new Ray(new Vector3(0.2, 0.12, 1), new Vector3(0, 0, -1));
     expect(Books.prototype.under.call({ ...books, away: 'upright' }, ray, shelf)).toBeUndefined();
     expect(Books.prototype.under.call(books, ray, { ...shelf, floor: 0.4, tallest: 0.7 })).toBeUndefined();
+  });
+});
+
+describe('spines set in type', () => {
+  it.each([1, 63, 64, 250, 554, 1500])('has a place on its sheet for each of %i books', (count) => {
+    const { side, w, h, across } = sheetFor(count);
+    expect(across * w).toBeLessThanOrEqual(side);
+    expect(Math.ceil(count / across) * h).toBeLessThanOrEqual(side);
+    expect(side).toBeLessThanOrEqual(2048); // sixteen megabytes on a phone is enough
   });
 });
 

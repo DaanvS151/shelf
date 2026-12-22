@@ -401,7 +401,8 @@ export class Books {
     for (const s of this.solids) {
       const p = this.poses.get(s.id);
       if (!p || s.id === this.away || p.x < shelf.left - 0.03 || p.x > shelf.right + 0.03 || p.y < shelf.floor || p.y > shelf.tallest) continue;
-      const [t, h, deep] = s.size;
+      const [, h, deep] = s.size;
+      const t = p.thick ?? s.size[0];
       box.min.set(-t / 2, -h / 2, -deep);
       box.max.set(t / 2, h / 2, 0);
       turn.setFromAxisAngle(FORWARD, p.roll).multiply(new Quaternion().setFromAxisAngle(UP, p.yaw)).invert();
@@ -422,7 +423,7 @@ export class Books {
       const p = this.poses.get(s.id);
       if (!p || s.id === this.away) continue;
       let [dx, dy] = [x - p.x, y - p.y];
-      let [w, h] = [s.size[0], s.size[1]];
+      let [w, h] = [p.thick ?? s.size[0], s.size[1]];
       if (p.yaw < -0.5) [dx, w] = [dx - s.size[2] / 2, s.size[2]];
       else if (p.roll) {
         const [c, sn] = [Math.cos(-p.roll), Math.sin(-p.roll)];
@@ -453,21 +454,30 @@ function moving(count: number, size: number) {
   return attribute;
 }
 
-/** Spines set in type, for books that have never been photographed. */
+/** How large the sheet is and each spine on it, so that all of them fit: a larger sheet first, then smaller letters. */
+export function sheetFor(count: number) {
+  let [side, w, h] = [1024, 48, 340];
+  while (Math.floor(side / w) * Math.floor(side / h) < count) {
+    if (side < 2048) side *= 2;
+    else [w, h] = [w / 2, h / 2];
+  }
+  return { side, w, h, across: Math.floor(side / w) };
+}
+
+/** Spines set in type, for books without a photo, or for all of them when their pictures didn't arrive. */
 class OwnSpines {
   readonly texture: CanvasTexture;
   private readonly spots = new Map<Id, [number, number, number, number]>();
 
   constructor(solids: Solid[], titles: (s: Solid) => string) {
-    const [W, H, w, h] = [1024, 1024, 48, 340];
+    const { side, w, h, across } = sheetFor(solids.length);
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = canvas.height = side;
     const draw = canvas.getContext('2d')!;
-    solids.slice(0, Math.floor(W / w) * Math.floor(H / h)).forEach((s, n) => {
-      const [x, y] = [(n % Math.floor(W / w)) * w, Math.floor(n / Math.floor(W / w)) * h];
+    solids.forEach((s, n) => {
+      const [x, y] = [(n % across) * w, Math.floor(n / across) * h];
       paintSpine(draw, x, y, w, h, s.colour, titles(s));
-      this.spots.set(s.id, [(x + 1) / W, 1 - (y + h - 1) / H, (w - 2) / W, (h - 2) / H]);
+      this.spots.set(s.id, [(x + 1) / side, 1 - (y + h - 1) / side, (w - 2) / side, (h - 2) / side]);
     });
     this.texture = new CanvasTexture(canvas);
     this.texture.colorSpace = SRGBColorSpace;
@@ -475,7 +485,7 @@ class OwnSpines {
   }
 
   at(id: Id) {
-    return this.spots.get(id) ?? [0, 0, 0.001, 0.001];
+    return this.spots.get(id)!;
   }
 }
 

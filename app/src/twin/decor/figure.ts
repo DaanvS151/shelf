@@ -206,5 +206,6 @@ export class Figure {
     this.sounds.dispose();
     this.lit.forEach((t) => t.dispose());
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // a phone has only a few of these, and would take the one of the room
   }
 }

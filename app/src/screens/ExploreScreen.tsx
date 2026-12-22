@@ -40,6 +40,12 @@ interface Kept {
 let kept: Kept | undefined;
 const KEEP = 120_000;
 
+function throwAway(room: Kept) {
+  clearTimeout(room.letGo);
+  room.stage.dispose();
+  if (kept === room) kept = undefined;
+}
+
 function build(hooks: Hooks): Kept {
   const canvas = document.createElement('canvas');
   canvas.tabIndex = 0;
@@ -56,12 +62,15 @@ const nowIs = (): Time => {
 
 /** What the 3D view of a bookcase depends on. */
 const contents = (library: Library, unit: Unit) =>
-  unit.width + unit.compartments.flatMap((c) => library.itemsOn(c.id).map((i) => `${i.id}${i.image}${i.box}${i.shelf}`)).join();
+  unit.width + unit.compartments.flatMap((c) => library.itemsOn(c.id).map((i) => `${i.id}${i.image ?? library.titleOf(i)}${i.copy}${i.box}${i.shelf}`)).join();
 
-async function shownFor(library: Library, unit: Unit): Promise<Shown> {
+/** Draws it, in the room that is there already or in its own. False when it has to do without the pictures of its spines. */
+async function draw(on: Stage, library: Library, unit: Unit, same: boolean, wanted: () => boolean): Promise<boolean> {
   const sheet = await api.spines(unit.id).catch(() => undefined);
+  if (!wanted()) return false;
   const known = sheet && Object.keys(sheet.at).length > 0;
-  return { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined };
+  const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined };
+  return (await (same ? on.refresh(shown) : on.show(shown))) && Boolean(sheet);
 }
 
 export default function ExploreScreen({ library, item: asked, unit: askedUnit }: { library: Library; item?: Id; unit?: Id }) {
@@ -72,6 +81,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const main = useRef<HTMLElement>(null);
   const stage = useRef<Stage>(undefined);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'none' | 'failed'>(kept && kept.drawn.unit === unit?.id ? 'ready' : 'loading');
+  const [drawn, setDrawn] = useState(0); // counts, so a book that has just come to its shelf can be taken out
+  const [tries, setTries] = useState(0);
   const [order, setOrder] = useState<Order>(kept?.stage.order ?? 'real');
   const [time, setTime] = useState<Time>(() => kept?.stage.wish ?? nowIs());
   const [query, setQuery] = useState('');
@@ -118,6 +129,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       close: setClose,
     };
     try {
+      if (kept?.stage.lost) throwAway(kept);
       kept ??= build(hooks);
     } catch {
       setPhase('none'); // no 3D on this device
@@ -133,11 +145,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       mine.stage.sleep();
       mine.canvas.remove();
       mine.labels.remove();
-      mine.letGo = setTimeout(() => {
-        mine.stage.dispose();
-        kept = undefined;
-      }, KEEP);
+      mine.letGo = setTimeout(() => throwAway(mine), KEEP);
     };
+  }, []);
+  useEffect(() => {
+    const again = () => setTries((n) => n + 1); // whatever didn't arrive
+    window.addEventListener('online', again);
+    return () => window.removeEventListener('online', again);
   }, []);
   useEffect(() => {
     if (kept && unit) kept.canvas.ariaLabel = `${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`;
@@ -155,12 +169,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     mine.drawn = { unit: unit.id, holds };
     lastUnit = unit.id;
     if (!same) setPhase('loading');
-    void shownFor(library, unit)
-      .then((shown) => (current ? (same ? on.refresh(shown) : on.show(shown, time)) : undefined))
-      .then(() => {
+    void draw(on, library, unit, same, () => current)
+      .then((whole) => {
         if (!current) return;
         there = true;
+        if (!whole) mine.drawn = { unit: unit.id, holds: '' }; // the next time we try again
         setPhase('ready');
+        setDrawn((n) => n + 1);
       })
       .catch((error: unknown) => {
         if (!current || (error as Error).name === 'AbortError') return;
@@ -174,7 +189,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     };
     // Only another bookcase or other contents need drawing again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unit?.id, holds]);
+  }, [unit?.id, holds, tries]);
 
   useEffect(() => void stage.current?.light(time), [time]);
   useEffect(() => {
@@ -187,31 +202,38 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const spoken = useMemo(() => talk.books.flatMap((id) => library.book(id)?.places.filter((p) => p !== undefined) ?? []), [talk.books, library]);
   const lit = wanted.trim() ? found : talking && spoken.length ? spoken : undefined;
   const here = lit?.filter((i) => unitOf(i.id) === unit?.id);
+  const lights = here?.map((i) => i.id).join(); // the library is new after every change, and then the camera stays where it is
   useEffect(() => {
-    if (phase === 'ready') stage.current?.seek(lit && new Set(here?.map((i) => i.id)), Boolean(wanted.trim()));
+    if (phase === 'ready') stage.current?.seek(here && new Set(here.map((i) => i.id)), Boolean(wanted.trim()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lit, unit?.id, phase]);
+  }, [lights, unit?.id, phase]);
 
-  // The librarian names a book: it comes off the shelf, in whichever room it stands.
+  // The librarian names a book: it comes off the shelf, in whichever room it stands, and the one in your hand goes back.
+  const bring = (id?: Id) => {
+    if (!id) return;
+    const room = unitOf(id) || unit?.id;
+    setNamed(id);
+    setUnitId(room);
+    if (asked || room !== unit?.id) go(`/explore?unit=${room}`, { still: true, replace: true });
+  };
+  const last = talking ? spoken.at(-1)?.id : undefined;
   useEffect(() => {
-    const last = spoken.at(-1);
-    if (!talking || !last) return;
-    setNamed(last.id);
-    setUnitId((now) => unitOf(last.id) || now);
-  }, [spoken, talking, unitOf]);
+    queueMicrotask(() => bring(last)); // the address can't change in the middle of drawing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [last]);
 
+  // Only when the address asks for something else, or the book in it moved: not at every change of the library.
+  const askedRoom = unitOf(asked) || askedUnit;
   useEffect(() => {
-    const id = unitOf(asked);
-    if (id) setUnitId(id);
-    else if (askedUnit) setUnitId(askedUnit);
-  }, [asked, askedUnit, unitOf]);
+    if (askedRoom) setUnitId(askedRoom);
+  }, [asked, askedRoom]);
 
   useEffect(() => {
     if (phase !== 'ready') return;
     const inThisRoom = held && unitOf(held.id) === unit?.id;
     stage.current?.choose(inThisRoom ? heroOf(library, held) : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [heldId, unit?.id, phase]);
+  }, [heldId, library, unit?.id, phase, drawn]);
 
   // ------------------------------------------------------------------------------- layout
 
@@ -224,8 +246,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const move = (id: Id) => {
     if (id === unit?.id) return;
     setNamed(undefined);
-    if (asked) go(`/explore?unit=${id}`, { still: true, replace: true });
     setUnitId(id);
+    go(`/explore?unit=${id}`, { still: true, replace: true }); // so back, and whatever changes meanwhile, stays in this room
   };
   const closeTalk = () => {
     talk.stop();
@@ -264,7 +286,12 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           <Empty title={phase === 'none' ? 'No 3D on this device' : 'The room didn’t load'}>
             <p>{phase === 'none' ? 'The browser can’t draw it here.' : 'The connection may have dropped.'} The same shelves are there as photos.</p>
             <p className="buttons">
-              <Link to={`/unit/${unit.id}`} className="button button--light">
+              {phase === 'failed' && (
+                <button type="button" className="button button--light" onClick={() => setTries((n) => n + 1)}>
+                  Try again
+                </button>
+              )}
+              <Link to={`/unit/${unit.id}`} className={phase === 'failed' ? 'button button--soft' : 'button button--light'}>
                 See the shelves
               </Link>
             </p>
@@ -346,7 +373,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             <button type="button" className="round twin__close" aria-label="Stop talking" onClick={closeTalk}>
               <X />
             </button>
-            <Answer library={library} talk={talk} onPick={(work) => setNamed(library.book(work)?.places.find((p) => p !== undefined)?.id)} />
+            <Answer library={library} talk={talk} onPick={(work) => bring(library.book(work)?.places.find((p) => p !== undefined)?.id)} />
             <div className="twin__ask">
               {!typing && <TalkButton library={library} talk={talk} count={7} />}
               <TypeQuestion talk={talk} onTyping={setTyping} />
@@ -394,7 +421,7 @@ function HeldCard({ library, item, sorted, onTurn, onClose }: { library: Library
         <X />
       </button>
       <div className="twin__do">
-        <Link to={book ? `/book/${book.work.id}` : `/item/${item.id}`} className="button">
+        <Link to={book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`} className="button">
           {book ? 'About this book' : 'Say what it is'}
         </Link>
         <button type="button" className="button button--soft" onClick={onTurn}>
@@ -447,7 +474,7 @@ function find(library: Library, query: string): Item[] {
 function openBook(library: Library, id: Id) {
   const item = library.items.get(id);
   const book = item && library.bookOf(item);
-  if (book) go(`/book/${book.work.id}`);
+  if (book) go(`/book/${book.work.id}?copy=${item.copy}`);
   else if (item) go(`/item/${item.id}`);
 }
 

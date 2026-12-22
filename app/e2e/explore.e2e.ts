@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, menu, test, whereabouts } from './house';
+import { atHome, elsewhere, expect, menu, openAfresh, test, whereabouts } from './house';
 import { misfits } from './misfits';
 
 type Dot = { x: number; y: number; red: number; green: number; blue: number };
@@ -74,4 +74,142 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   await phone.touchscreen.tap(inHand.x, inHand.y);
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the left');
+});
+
+const room = (page: Page) => page.locator('main.is-ready');
+const chosen = (page: Page) => page.getByRole('tab', { selected: true });
+
+/** A second bookcase in another room, with one book on it. */
+async function attic(page: Page) {
+  const place = { name: 'Low bookcase', room: 'Attic', rows: [1], width_mm: 900, height_mm: 500 };
+  const made = await page.request.post('/api/units', { multipart: { place: JSON.stringify(place) } });
+  expect(made.ok(), await made.text()).toBe(true);
+  const { unit } = await made.json();
+  const { library } = await atHome(page, 'Emma');
+  const shelf = library.units.find((u) => u.id === unit)!.compartments[0].id;
+  await elsewhere(page, { kind: 'add_book', book: { source: 'manual', title: 'Persuasion', authors: ['Jane Austen'] }, shelf });
+  await openAfresh(page);
+  return { shelf, study: library.units.find((u) => u.id !== unit)!.id };
+}
+
+test('the room you chose stays, whatever happens in the library and wherever a book took you', async ({ phone }) => {
+  test.slow();
+  const { shelf, study } = await attic(phone);
+  await phone.goto(`/explore?unit=${study}`);
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+  await phone.getByRole('tab', { name: 'Attic' }).tap();
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+
+  // Another phone changes something, which shows in what can be found here.
+  await phone.getByRole('searchbox').fill('austen');
+  await expect(phone.getByText('1 book here')).toBeVisible();
+  await elsewhere(phone, { kind: 'add_book', book: { source: 'manual', title: 'Lady Susan', authors: ['Jane Austen'] }, shelf });
+  await phone.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(phone.getByText('2 books here')).toBeVisible();
+  await expect(chosen(phone)).toHaveText(/^Attic/);
+
+  await phone.getByRole('button', { name: 'Persuasion' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeVisible();
+  await phone.goBack();
+  await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeHidden();
+  await expect(chosen(phone)).toHaveText(/^Attic/);
+
+  // The librarian names a book in the other room while one is in your hand: that one comes instead.
+  await phone.getByRole('button', { name: 'Persuasion' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeVisible();
+  const { work } = await atHome(phone, 'Dune Messiah');
+  await phone.route('**/api/ask', (route) => route.fulfill({ body: [{ text: 'Try this one. ' }, { book: work.id }, { books: [work.id], done: true }].map((e) => `${JSON.stringify(e)}\n`).join('') }));
+  await phone.getByRole('button', { name: 'Talk' }).tap();
+  await phone.getByRole('button', { name: 'Type a question' }).tap();
+  await phone.getByRole('textbox', { name: 'Your question' }).fill('What after Dune?');
+  await phone.keyboard.press('Enter');
+  await expect(chosen(phone)).toHaveText(/^Study/);
+  await phone.getByRole('button', { name: 'Stop talking' }).tap();
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeHidden();
+});
+
+test.describe('with a connection that comes and goes', () => {
+  test.use({ forgiven: /Failed to (fetch|load resource)/ });
+
+  test('a room that didn’t load can be asked for again, in the light that was chosen meanwhile', async ({ phone }) => {
+    test.slow();
+    let off = true;
+    await phone.route('**/rooms/**', (route) => (off ? route.abort() : route.continue()));
+    await menu(phone, 'Explore').tap();
+    await expect(phone.getByRole('heading', { name: 'The room didn’t load' })).toBeVisible({ timeout: 60_000 });
+    await phone.getByRole('button', { name: 'Try again' }).tap();
+    await expect(phone.getByRole('heading', { name: 'The room didn’t load' })).toBeVisible();
+    off = false;
+    let arrive = () => {};
+    const spines = new Promise<void>((done) => (arrive = done));
+    await phone.route('**/spines', async (route) => (await spines, route.continue()));
+    await phone.evaluate(() => dispatchEvent(new Event('online'))); // or by itself
+    await expect(phone.getByText('Loading', { exact: true })).toBeAttached();
+    const light = phone.getByRole('button', { name: /^Make it/ });
+    const was = await light.getAttribute('aria-label');
+    await light.tap();
+    arrive();
+    await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+    const first = brightness(await look(phone));
+    await light.tap();
+    await expect(light).toHaveAttribute('aria-label', was!);
+    await expect.poll(async () => Math.abs(brightness(await look(phone)) - first)).toBeGreaterThan(20);
+  });
+});
+
+const isLost = (canvas: Node) => (canvas as HTMLCanvasElement).getContext('webgl2')!.isContextLost();
+
+test('the room is as you left it, whatever you did elsewhere', async ({ phone }) => {
+  test.slow();
+  // A spine nobody could read turns out to be an owl.
+  const { library } = await atHome(phone, 'Emma');
+  const owl = library.items.find((i) => !i.copy && i.kind !== 'prop')!;
+  expect((await phone.request.post(`/api/items/${owl.id}/not-a-book`, { data: { label: 'owl' } })).ok()).toBe(true);
+  await openAfresh(phone);
+  await menu(phone, 'Explore').tap();
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+
+  // A thumb still rests on the picture while the other hand taps the menu.
+  const thumb = await phone.context().newCDPSession(phone);
+  await thumb.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y: 660, id: 1 }] });
+  await menu(phone, 'Library').evaluate((link: HTMLElement) => link.click());
+  await expect(phone.locator('canvas')).toBeHidden();
+  await thumb.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+  const visit = (path: string) =>
+    phone.evaluate((to) => {
+      history.pushState(null, '', to);
+      dispatchEvent(new PopStateEvent('popstate')); // without loading the app again, which would forget the room
+    }, path);
+  // The page of an ornament draws in 3D too. A phone can only do that so many times, so it gives back what it used.
+  await visit(`/item/${owl.id}`);
+  await expect(phone.locator('.figure.is-ready canvas')).toBeVisible();
+  const used = (await phone.locator('.figure canvas').elementHandle())!;
+  await visit('/lent');
+  await expect(phone.locator('.figure')).toBeHidden();
+  expect(await used.evaluate(isLost)).toBe(true);
+
+  // And a book came to the shelf.
+  await elsewhere(phone, { kind: 'add_book', book: { source: 'manual', title: 'Lady Susan', authors: ['Jane Austen'] }, shelf: library.units[0].compartments[1].id });
+  const now = await atHome(phone, 'Lady Susan');
+  await visit(`/book/${now.work.id}`);
+  await phone.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(phone.getByRole('heading', { name: 'Lady Susan', level: 1 })).toBeVisible();
+  await visit(`/explore?item=${now.library.items.find((i) => i.copy === now.copies[0].id)!.id}`);
+  await expect(room(phone)).toBeVisible({ timeout: 1_000 }); // not loaded again
+  await expect(phone.getByRole('heading', { name: 'Lady Susan' })).toBeVisible();
+  const red = async () => (await look(phone)).filter((d) => d.y < 460 && d.red > 1.8 * d.green && d.red > 1.8 * d.blue).length; // its cloth; on the shelf it is lower and small
+  await expect.poll(red).toBeGreaterThan(800);
+  await phone.touchscreen.tap(206, 340); // the book in your hand
+  await expect(phone.getByRole('heading', { name: 'Lady Susan', level: 1 })).toBeVisible();
+
+  // The browser took the room away while it was out of sight: it is made again.
+  await visit(`/explore?unit=${library.units[0].id}`);
+  const before = (await phone.locator('canvas').elementHandle())!;
+  await visit('/lent');
+  await before.evaluate((canvas) => (canvas as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await visit('/explore');
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+  expect(await phone.locator('canvas').evaluate(isLost)).toBe(false);
 });

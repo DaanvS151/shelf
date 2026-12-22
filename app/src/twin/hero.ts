@@ -158,6 +158,12 @@ export class Hero {
     return (this.slot = slot);
   }
 
+  /** Takes over from the same book as it looked before, in the same position. */
+  follow(before: Hero) {
+    const { progress, turn, tilt, spin, settled, target, near } = before;
+    Object.assign(this, { progress, turn, tilt, spin, settled, target, near });
+  }
+
   /** The boards follow the real shape of the cover once we know it. */
   private widen(d: number) {
     this.depth = d;

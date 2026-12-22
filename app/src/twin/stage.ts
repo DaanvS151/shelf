@@ -13,7 +13,7 @@ import { Sounds } from './decor/sound';
 import { Hero, type HeroBook } from './hero';
 import type { Time } from './light';
 import { plainRoom } from './plain';
-import { loadRoom, picture, type RoomModel } from './room';
+import { loadRoom, NoSuchRoom, picture, type RoomModel } from './room';
 import type { Library } from '../data/library';
 
 export interface Hooks {
@@ -69,6 +69,9 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Everything about a book that you see when you hold it. */
+const looks = ({ solid: { size, colour, faceOut }, ...words }: HeroBook) => JSON.stringify([size, colour, faceOut, words]);
+
 export class Stage {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -110,6 +113,8 @@ export class Stage {
   private gone = false;
   private asleep = false; // off the screen, but kept for when somebody comes back
   private loading = new AbortController();
+  private furnishing = new AbortController();
+  private latest?: Shown; // what was asked for last; its pictures can still be on their way
   private readonly fingers = new Map<number, { x: number; y: number; x0: number; y0: number; t0: number; onBook: boolean }>();
   private many = false; // more than one finger took part, so it isn't a tap
   private lastTap = { t: 0, x: 0, y: 0 };
@@ -148,18 +153,23 @@ export class Stage {
 
   // ----------------------------------------------------------------------------- what is shown
 
-  /** Shows a bookcase in its room. Resolves when everything is there. */
-  async show(shown: Shown, time: Time): Promise<void> {
+  /** Shows a bookcase in its room. Resolves when it is there; false when the pictures of its spines didn't arrive. */
+  async show(shown: Shown): Promise<boolean> {
     this.loading.abort();
+    this.furnishing.abort();
     this.loading = new AbortController();
-    this.wish = time;
+    this.latest = shown;
+    const time = this.wish;
     const { signal } = this.loading;
     const { unit, library } = shown;
     const [room, sheet] = await Promise.all([
-      shown.scene ? loadRoom(shown.scene, time, signal).catch((e: unknown) => (signal.aborted ? Promise.reject(e) : plainRoom(unit, signal))) : plainRoom(unit, signal),
+      shown.scene ? loadRoom(shown.scene, time, signal).catch((e: unknown) => (e instanceof NoSuchRoom ? plainRoom(unit, signal) : Promise.reject(e))) : plainRoom(unit, signal),
       shown.sheet ? picture(shown.sheet, { colour: true, signal }).catch(() => undefined) : undefined,
     ]);
-    if (signal.aborted || this.gone) return room.dispose();
+    if (signal.aborted || this.gone) {
+      room.dispose();
+      return false;
+    }
     this.clear();
     this.shown = shown;
     this.room = room;
@@ -178,11 +188,14 @@ export class Stage {
     this.home(true);
     this.wake();
     if (this.wish !== time) void this.light(this.wish);
-    void this.furnish(signal);
+    void this.furnish();
+    return Boolean(sheet) || !shown.sheet;
   }
 
   /** Puts the ornaments in their places, one after the other so nothing stutters. */
-  private async furnish(signal: AbortSignal) {
+  private async furnish() {
+    this.furnishing = new AbortController();
+    const { signal } = this.furnishing;
     const { room, shown } = this;
     if (!room || !shown) return;
     const { unit } = shown;
@@ -258,11 +271,12 @@ export class Stage {
     });
   }
 
-  /** The books changed but the bookcase didn't: the camera, the room and the book in your hand stay. */
-  async refresh(shown: Shown) {
+  /** The books changed but the bookcase didn't: the camera, the room and the book in your hand stay. Resolves like `show`. */
+  async refresh(shown: Shown): Promise<boolean> {
     const { signal } = this.loading;
+    this.latest = shown;
     const sheet = shown.sheet ? await picture(shown.sheet, { colour: true, signal }).catch(() => undefined) : undefined;
-    if (!this.room || this.gone || signal.aborted) return;
+    if (!this.room || this.gone || signal.aborted || this.latest !== shown) return false; // or a slow picture brings back how it was before
     if (this.books) {
       this.scene.remove(this.books.mesh);
       this.books.dispose();
@@ -277,9 +291,11 @@ export class Stage {
     const slot = held && this.books.poses.get(held.book.solid.id);
     if (slot) this.books.takeOut(held.book.solid.id), held.belongs(slot);
     else if (held) this.hooks.pick(undefined);
-    if (JSON.stringify(this.ornaments()) === this.furnished) return;
-    this.unfurnish();
-    void this.furnish(signal);
+    if (JSON.stringify(this.ornaments()) !== this.furnished) {
+      this.unfurnish();
+      void this.furnish();
+    }
+    return Boolean(sheet) || !shown.sheet;
   }
 
   /** Sorts the books, or puts them back as they really stand. */
@@ -322,13 +338,24 @@ export class Stage {
   /** Takes a book off the shelf and holds it up. */
   choose(book: HeroBook | undefined) {
     if (!book) return this.release();
-    if (this.hero?.book.solid.id === book.solid.id) return;
-    this.leave();
-    this.release(true);
+    const held = this.hero;
+    const same = held?.book.solid.id === book.solid.id;
+    if (same && looks(held!.book) === looks(book)) return;
+    if (!same) {
+      this.leave();
+      this.release(true);
+    }
     const slot = this.books?.poses.get(book.solid.id);
     if (!slot || !this.room) return;
     this.hero = new Hero(book, slot, this.room, this.calm, this.books?.lightOf(book.solid.id) ?? 1, () => this.wake());
     this.scene.add(this.hero.group);
+    if (same) {
+      // It got its title or its cover while you hold it.
+      this.hero.follow(held!);
+      this.scene.remove(held!.group);
+      held!.dispose();
+      return this.wake();
+    }
     this.books?.takeOut(book.solid.id);
     this.goal = this.within({ x: slot.x, y: slot.y, z: 0, d: 1.3, yaw: 0, pitch: 0.03 });
     this.orbit.yaw = this.orbit.pitch = 0;
@@ -484,8 +511,18 @@ export class Stage {
   sleep() {
     this.leave();
     this.asleep = true;
+    // A finger that is still down is lifted somewhere else, and we never hear of it.
+    if (this.fingers.size) this.hero?.release();
+    this.fingers.clear();
+    this.many = false;
+    this.speed.x = this.speed.y = 0;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+  }
+
+  /** The browser took the drawing board away, for another page or for want of memory. */
+  get lost() {
+    return this.renderer.getContext().isContextLost();
   }
 
   /** On the screen again, for whoever listens now. */
@@ -682,6 +719,7 @@ export class Stage {
   }
 
   private unfurnish() {
+    this.furnishing.abort();
     this.visiting = this.passing = undefined;
     for (const { ornament, kit } of this.things.splice(0)) {
       this.scene.remove(ornament.group);
@@ -949,5 +987,6 @@ export class Stage {
     this.clear();
     this.sounds.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // otherwise it stays until the browser tidies up, and a phone has only a few
   }
 }
