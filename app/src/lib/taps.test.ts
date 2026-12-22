@@ -3,19 +3,33 @@ import { guardTaps } from './taps';
 
 /** A button, as far as the guard looks at one. */
 const button = (says: string, quick = false) => {
-  const el = { textContent: says, getAttribute: () => null, closest: (what: string) => (what === '[data-quick]' ? (quick ? el : null) : el) };
+  const el = { textContent: says, isConnected: true, getAttribute: () => null, closest: (what: string) => (what === '[data-quick]' ? (quick ? el : null) : el) };
   return el;
 };
 /** Taps on a page; tells whether the page got to hear of it. */
 function page() {
-  let hear: (e: unknown) => void = () => undefined;
-  guardTaps({ addEventListener: (_: string, on: typeof hear) => (hear = on) } as unknown as Document);
-  return (target: ReturnType<typeof button>, at: number, x = 100, detail = 1) => {
+  const on: Record<string, (e: unknown) => void> = {};
+  guardTaps({ addEventListener: (what: string, does: (e: unknown) => void) => (on[what] = does) } as unknown as Document);
+  const hear = (e: unknown) => on.click(e);
+  const tap = (target: ReturnType<typeof button>, at: number, x = 100, detail = 1) => {
     let heard = true;
     hear({ target, timeStamp: at, clientX: x, clientY: 50, detail, preventDefault: () => undefined, stopPropagation: () => (heard = false) });
     return heard;
   };
+  return Object.assign(tap, { down: (target: ReturnType<typeof button>) => on.pointerdown({ target }) });
 }
+
+describe('a tap', () => {
+  it('is not for what appears under the finger once its own target has gone', () => {
+    const tap = page();
+    const book = button('');
+    tap.down(book);
+    book.isConnected = false;
+    expect(tap(button('Left section'), 1000)).toBe(false);
+    tap.down(button('Left section'));
+    expect(tap(button('Left section'), 1900)).toBe(true);
+  });
+});
 
 describe('a quick second tap', () => {
   it('does nothing when another button has come under the finger', () => {

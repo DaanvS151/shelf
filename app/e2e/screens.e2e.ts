@@ -71,6 +71,7 @@ test('every screen fits, can be read by day and by night, and has buttons a fing
     await test.step(`${path}: ${typeof shows === 'string' ? shows : ''}`, async () => {
       await phone.keyboard.press('Escape'); // closes the sheet of the last stop
       await expect(phone.getByRole('dialog')).toHaveCount(0);
+      if (await phone.locator('.lens.is-open').count()) await phone.goBack(); // the photo in the lens has a step of its own too
       await phone.waitForTimeout(100); // closing a sheet is a step back, and that takes the browser a moment
       await phone.evaluate((to) => {
         history.pushState(null, '', to);
