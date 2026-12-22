@@ -1,4 +1,4 @@
-/** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
+/** The librarian in the preview: the same instructions and the same catalogue, answered through OpenRouter or by Claude. */
 import type { LibrarianEvent } from '../api';
 import type { Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
@@ -6,6 +6,7 @@ import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
 import type { Exchange } from '../lib/talk';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
+import { HOW, LAPSED, link, NoAnswer, send } from './openrouter';
 
 /** Taken from the server's code when the preview is made, so both librarians are the same. */
 export interface Prompts {
@@ -134,6 +135,40 @@ export interface Asked {
   persona?: string;
 }
 
+/** What is known about one book, beyond its line in the catalogue. */
+function details(library: Library, work: Id) {
+  const found = library.book(work);
+  if (!found) return undefined;
+  const state = library.data.states.find((s) => s.user === library.data.me && s.work === found.work.id);
+  return {
+    title: found.work.title,
+    about: found.work.about?.slice(0, 1800),
+    subjects: found.work.subjects,
+    authors: found.authors.map((a) => ({ name: a.name, born: a.born, died: a.died, bio: a.bio?.slice(0, 900) })),
+    editions: found.copies.map((c) => ({ publisher: c.publisher, set: c.set, isbn: c.isbn, notes: c.notes })),
+    reader: state && { status: state.status, rating: state.rating, notes: state.notes },
+  };
+}
+
+const plain = (text: string) => ` ${text.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+const CLOSER = 3; // books looked into for one question
+
+/** Without tools, what may be needed goes along: the books they name now, then those just talked about. */
+export function closer(library: Library, numbers: Map<Id, number>, said: string[]): string {
+  const found = new Set<Id>();
+  for (const text of [...said].reverse()) {
+    const marks = [...text.matchAll(/\bb(\d+)\b/g)].map((m) => Number(m[1]));
+    const words = plain(text);
+    for (const [work, n] of numbers) {
+      const title = plain(library.works.get(work)?.title ?? '');
+      if (marks.includes(n) || (title.length > 5 && words.includes(title))) found.add(work);
+    }
+    if (found.size >= CLOSER) break;
+  }
+  const known = [...found].slice(0, CLOSER).map((work) => `b${numbers.get(work)}: ${JSON.stringify(details(library, work))}`);
+  return known.length ? `# More about the books you are talking of\n\n${known.join('\n\n')}` : '';
+}
+
 function tools(library: Library, numbers: Map<Id, number>) {
   const workOf = (book: unknown) => {
     const n = Number(String(book).replace(/\D/g, ''));
@@ -144,19 +179,7 @@ function tools(library: Library, numbers: Map<Id, number>) {
       name: 'book_details',
       description: "The synopsis, the author, the edition and the reader's own notes for a book in the house. Only needed when you don't know the book well enough yourself, or when they ask about the edition or their own notes.",
       inputSchema: { type: 'object', properties: { book: { type: 'string', description: 'Its number in the catalogue, such as "b12"' } }, required: ['book'] },
-      execute: ({ book }: { book: string }) => {
-        const found = library.book(workOf(book) ?? '');
-        if (!found) return 'There is no book with that number.';
-        const state = library.data.states.find((s) => s.user === library.data.me && s.work === found.work.id);
-        return {
-          title: found.work.title,
-          about: found.work.about?.slice(0, 1800),
-          subjects: found.work.subjects,
-          authors: found.authors.map((a) => ({ name: a.name, born: a.born, died: a.died, bio: a.bio?.slice(0, 900) })),
-          editions: found.copies.map((c) => ({ publisher: c.publisher, set: c.set, isbn: c.isbn, notes: c.notes })),
-          reader: state && { status: state.status, rating: state.rating, notes: state.notes },
-        };
-      },
+      execute: ({ book }: { book: string }) => details(library, workOf(book) ?? '') ?? 'There is no book with that number.',
     },
   ];
 }
@@ -178,6 +201,7 @@ export function briefing(prompts: Prompts, persona = '', turn = 0): string {
 }
 
 const encode = new TextEncoder();
+const PACE = 14; // milliseconds a word
 
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
@@ -191,9 +215,12 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
     `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
     `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
-    'Everything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.',
   ].join('\n\n');
-  const turns: Turn[] = [{ role: 'user', content: setting }, { role: 'assistant', content: 'Ready.' }, ...talk.turns.slice(-16), { role: 'user', content: asked.text }];
+  const turns: Turn[] = [...talk.turns.slice(-16), { role: 'user', content: asked.text }];
+  const READY: Turn[] = [
+    { role: 'user', content: `${setting}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
+    { role: 'assistant', content: 'Ready.' },
+  ];
 
   return new ReadableStream({
     async start(controller) {
@@ -208,7 +235,17 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
       };
       let heard = '';
       const remember = () => talk.turns.push({ role: 'user', content: asked.photo ? `${asked.text}\n(They held up a photo.)` : asked.text }, { role: 'assistant', content: heard });
-      try {
+      const byOpenRouter = async () => {
+        const more = closer(library, talk.numbers, turns.slice(-3).map((t) => t.content));
+        const text = await send([setting, more].filter(Boolean).join('\n\n'), turns, signal ?? undefined);
+        for (const piece of text.match(/\S+\s*/g) ?? []) {
+          if (signal?.aborted) throw { code: 'cancelled' };
+          pass(piece);
+          heard += piece;
+          await new Promise((next) => setTimeout(next, PACE)); // it comes in one piece, but nobody talks like that
+        }
+      };
+      const byClaude = async () => {
         const sample = await claude();
         const options: SampleOptions & { tools?: unknown } = {
           cache: false,
@@ -222,10 +259,24 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
           },
         };
         if (asked.photo) options.images = [asked.photo];
-        const { text } = await sample(turns, options);
+        const { text } = await sample([...READY, ...turns], options);
         if (text.startsWith(heard)) pass(text.slice(heard.length));
-        pass('', true);
         heard = text;
+      };
+      try {
+        const linked = asked.photo ? 'none' : await link(); // OpenRouter's connector takes no pictures
+        let trouble: Error | undefined = linked === 'lapsed' ? new Error(LAPSED) : undefined;
+        if (linked === 'ready')
+          await byOpenRouter().catch((error: unknown) => {
+            if (!(error instanceof NoAnswer)) throw error;
+            trouble = error;
+          });
+        if (linked !== 'ready' || trouble)
+          await byClaude().catch((error: unknown) => {
+            if (isStop(error) || heard) throw error;
+            throw trouble ?? (asked.photo ? error : new Error(`${explain(error).message} ${HOW}`)); // what the reader can do something about
+          });
+        pass('', true);
         remember();
         tell({ books, done: true });
       } catch (error) {
