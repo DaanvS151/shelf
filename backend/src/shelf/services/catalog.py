@@ -55,6 +55,14 @@ def bump(session: Session, library_id: uuid.UUID) -> None:
     )
 
 
+def _one_at_a_time(session: Session, library_id: uuid.UUID) -> None:
+    """Wait for others who are adding books, so that nobody adds the same one next to them. It is
+    the lock that ``bump`` takes too, and it doesn't hold up those who only refer to the library."""
+    session.execute(
+        select(Library.id).where(Library.id == library_id).with_for_update(key_share=True)
+    )
+
+
 def _latin(text: str) -> bool:
     letters = [ch for ch in text if ch.isalpha()]
     return (
@@ -132,6 +140,9 @@ def save_work(
 ) -> Work:
     """Find or create the work for a book. Books in no database stay private to the library."""
     work = _find_work(session, library_id, book)
+    if work is None:
+        _one_at_a_time(session, library_id)
+        work = _find_work(session, library_id, book)
     if work is not None:
         if book.work_id and book.source not in work.source_ids and book.source in _ORIGINS:
             work.source_ids = {**work.source_ids, book.source: book.work_id}

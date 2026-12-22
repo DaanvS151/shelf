@@ -261,7 +261,7 @@ export async function loadRoom(scene: string, time: Time, signal: AbortSignal): 
           one[other].value = texture;
           one.scale.value.set(scale, scale);
         }
-        if (name === 'spines') open[when] = average(texture, scale);
+        if (name === 'spines') open[when].copy(average(texture, scale)); // others hold on to this one
       }
     })();
     loaded.set(when, work);

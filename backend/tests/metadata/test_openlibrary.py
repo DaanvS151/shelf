@@ -68,7 +68,7 @@ async def test_search_maps_work_docs(router, client, load_fixture) -> None:
     assert first.isbn10 == ["0861400313", "0552124753"]
     assert first.languages == ["en", "de"]
     assert first.cover_url == "https://covers.openlibrary.org/b/id/6646093-M.jpg"
-    assert results[1].subtitle == "The Graphic Novel"
+    assert results[1].subtitle is None  # it would be of any edition, not of the book
     assert results[1].cover_url is None  # cover_i -1 means deleted
     assert results[2].publisher is None
 
