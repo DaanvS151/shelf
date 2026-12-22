@@ -369,7 +369,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         <button type="button" className="round" aria-label={time === 'day' ? 'Make it evening' : 'Make it day'} onClick={() => setTime(time === 'day' ? 'evening' : 'day')}>
           {time === 'day' ? <Moon /> : <Sun />}
         </button>
-        <button type="button" className="round" aria-label="Talk" aria-pressed={talking} onClick={() => (talking ? closeTalk() : (setTalking(true), talk.listen()))}>
+        <button type="button" className="round" aria-label="Talk" aria-pressed={talking} onClick={() => (talking ? closeTalk() : (setTalking(true), setQuery(''), talk.listen()))}>
           <Mic />
         </button>
         <Link to={`/unit/${unit.id}`} className="round" aria-label="See the shelves as photos">
@@ -391,7 +391,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             <button type="button" className="round twin__close" aria-label="Stop talking" onClick={closeTalk}>
               <X />
             </button>
-            <Answer library={library} talk={talk} onPick={(work) => bring(library.book(work)?.places.find((p) => p !== undefined)?.id)} />
+            <Answer library={library} talk={talk} waiting={typing} onPick={(work) => bring(library.book(work)?.places.find((p) => p !== undefined)?.id)} />
             <div className="twin__ask">
               {!typing && <TalkButton library={library} talk={talk} count={7} />}
               <TypeQuestion talk={talk} onTyping={setTyping} />

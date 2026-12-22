@@ -1102,6 +1102,13 @@ li.is-marked .chip {
   font: 500 21px/1.42 var(--title);
   text-wrap: pretty;
 }
+.answer__wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
 .answer__trouble {
   color: var(--ribbon);
 }

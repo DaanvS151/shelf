@@ -201,10 +201,13 @@ export function Answer({
   library,
   talk,
   onPick,
+  waiting = false,
 }: {
   library: Library;
   talk: Talk;
   onPick?: (work: Id) => void;
+  /** Nothing else on the screen shows that an answer is on its way. */
+  waiting?: boolean;
 }) {
   const speaker = useSpeaker();
   const { heard, said, trouble } = talk.shown;
@@ -232,6 +235,12 @@ export function Answer({
               <Words text={turn.text} />
             </p>
           ),
+        )}
+        {waiting && talk.phase === "thinking" && (
+          <p className="answer__wait">
+            <i className="dots" aria-hidden />
+            {talk.doing ?? "One moment"}
+          </p>
         )}
         {trouble && <p className="answer__trouble">{trouble}</p>}
       </div>
