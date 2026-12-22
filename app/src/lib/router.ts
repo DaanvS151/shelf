@@ -105,6 +105,32 @@ interface Showing {
   to?: string;
 }
 
+/** Stops waiting for the rest of a page. */
+let settled: () => void = () => {};
+
+/** Back to where somebody was. A page that is still being fetched is too short for that: then once it is there. */
+function scrollBack(y: number) {
+  settled();
+  window.scrollTo(0, y);
+  if (y < 1 || Math.abs(window.scrollY - y) < 2) return;
+  const grown = new ResizeObserver(() => {
+    if (document.documentElement.scrollHeight - innerHeight < y - 1) return;
+    window.scrollTo(0, y);
+    settled();
+  });
+  const touches = ['pointerdown', 'wheel', 'keydown'] as const;
+  const late = setTimeout(() => settled(), 4000);
+  const stop = () => {
+    settled = () => {};
+    clearTimeout(late);
+    grown.disconnect();
+    touches.forEach((t) => window.removeEventListener(t, stop, true));
+  };
+  settled = stop;
+  touches.forEach((t) => window.addEventListener(t, stop, true));
+  grown.observe(document.body);
+}
+
 function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, from, to }: Showing = {}) {
   const update = () => {
     route = parse(entry.path);
@@ -112,7 +138,7 @@ function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, f
   };
   const arrive = () => {
     flushSync(update);
-    window.scrollTo(0, scrollY);
+    scrollBack(scrollY);
   };
   if (still || !document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return arrive();
   const travellers: HTMLElement[] = [];

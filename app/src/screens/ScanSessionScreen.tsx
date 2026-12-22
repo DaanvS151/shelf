@@ -26,6 +26,8 @@ import { renew } from '../lib/verdict';
 const PREVIEW = import.meta.env.MODE === 'demo';
 /** The books in a hand whose card came up by itself. That happens once. */
 const shownAlready = new Set<Id>();
+/** The app was just opened: what is there now was read before. */
+let justOpened = true;
 
 export default function ScanSessionScreen({ library, id, shelf }: { library: Library; id: Id; shelf?: Id }) {
   const { data: scan, error, reload } = useLoad(() => api.scan(id), [id, library.data.revision]);
@@ -122,7 +124,11 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
     ...shots.filter((s) => !captures.some((c) => c.id === s.id)).map((s) => ({ key: s.key, url: s.url, shot: s })),
   ];
   const opened = captures.find((c) => c.id === open);
-  // One book in the hand: the answer comes up by itself.
+  // One book in the hand: the answer comes up by itself, but not once more when the app is opened again.
+  useState(() => {
+    if (justOpened) for (const c of captures) if (c.loose) shownAlready.add(c.id);
+    justOpened = false;
+  });
   const loose = captures.find((c) => c.loose && !shownAlready.has(c.id))?.id;
   useEffect(() => {
     if (!loose || open || choosing || finishing) return;
