@@ -16,7 +16,7 @@ import { useSideways, useSize } from '../lib/hooks';
 import { nameOf, persona } from '../lib/persona';
 import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
-import { brief, capital, plural, volumeNumber, when } from '../lib/text';
+import { brief, capital, plural, volumeNumber } from '../lib/text';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
@@ -54,16 +54,12 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
     return () => removeEventListener('keydown', onKey);
   }, []);
 
-  const me = library.data.people.find((p) => p.id === library.data.me);
   return (
     <main className="home">
       <header className={`wall${searching ? ' wall--slim' : ''}`}>
         {!searching && (
           <div className="wall__top">
             <h1>{library.data.library.name}</h1>
-            <Link to="/more" className="me" aria-label={`You are ${me?.name ?? 'signed in'}. More`}>
-              {(me?.name ?? '?').charAt(0)}
-            </Link>
           </div>
         )}
         <div className="wall__search">
@@ -96,8 +92,13 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
             )}
           </form>
           {!searching && (
-            <Link to="/ask" className={`wall__ask${answer ? ' has-answer' : ''}`} aria-label={answer ? `Read what ${nameOf(persona.room)} answered` : `Ask ${nameOf(persona.room)}`}>
-              <Faces room={persona.room} size={52} most={2} />
+            <Link to="/ask" className={`wall__ask${answer ? ' has-answer' : ''}`}>
+              <Faces room={persona.room} size={40} most={3} />
+              <span>
+                <b>{answer ? `${capital(nameOf(persona.room))} answered` : `Ask ${nameOf(persona.room)}`}</b>
+                <small>{answer ? 'Tap to read it' : 'About a book, or what to read next'}</small>
+              </span>
+              <ChevronRight aria-hidden />
             </Link>
           )}
         </div>
@@ -250,10 +251,12 @@ function span(place: Place): [width: number, height: number] {
 
 // ------------------------------------------------------------------------------- the rest
 
+/** Every way in; then what is going on now, the bookcases with what they still need, and what isn't here. */
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const gaps = library.gaps;
-  const lent = library.lent;
+  const aside = library.aside;
+  const wishes = library.data.wishlist.length;
   if (!library.data.units.length && !library.owned.length) {
     return (
       <Empty title="Nothing on the shelves yet">
@@ -278,21 +281,6 @@ function Front({ library }: { library: Library }) {
 
       <Reading library={library} />
 
-      {questions.length > 0 && (
-        <Link to="/review" className="ask">
-          <span className="ask__spines" aria-hidden>
-            {questions.slice(0, 4).map((i) => (
-              <Spine key={i.id} item={i} title={i.label ?? ''} scale={0.27} />
-            ))}
-          </span>
-          <span className="ask__text">
-            <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a quick look</b>
-            <span>Each comes with a suggestion.</span>
-          </span>
-          <ChevronRight aria-hidden />
-        </Link>
-      )}
-
       {underway.length > 0 && (
         <Section title="You are reading">
           {underway.map((book) => (
@@ -301,37 +289,16 @@ function Front({ library }: { library: Library }) {
         </Section>
       )}
 
-      {gaps.length > 0 && (
-        <Section title="Series with gaps" more={<Link to="/series">All {library.data.series.length}</Link>}>
-          <div className="gaps">
-            {gaps.slice(0, 6).map(({ series, have, missing }) => (
-              <Link key={series.id} to={`/series/${series.id}`} className="gap">
-                <VolumeShelf library={library} series={series} limit={12} />
-                <b>{series.name}</b>
-                <span>
-                  {have} of {have + missing.length}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {lent.length > 0 && (
-        <Section title="Lent out" more={lent.length > 3 ? <Link to="/lent">All {lent.length}</Link> : undefined}>
-          {lent.slice(0, 3).map(({ copy, book }) => (
-            <BookRow
-              key={copy.id}
-              book={book}
-              copy={copy}
-              note={<span className="is-away">{copy.loan ? `${copy.loan.to}, since ${when(copy.loan.since)}` : 'Lent out'}</span>}
-            />
+      {aside.length > 0 && (
+        <Section title="Off the shelves" more={aside.length > 3 ? <Link to="/lent">All {aside.length}</Link> : undefined}>
+          {aside.slice(0, 3).map((copy) => (
+            <BookRow key={copy.id} book={library.book(copy.work)!} copy={copy} />
           ))}
         </Section>
       )}
 
       {library.data.units.length > 0 && (
-        <Section title="Places" more={<Link to="/explore">See them in 3D</Link>}>
+        <Section title="Bookcases" more={<Link to="/explore">See them in 3D</Link>}>
           <div className="places">
             {library.data.units.map((unit) => {
               const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
@@ -350,6 +317,44 @@ function Front({ library }: { library: Library }) {
               );
             })}
           </div>
+          {questions.length > 0 && (
+            <Link to="/review" className="ask gap-above">
+              <span className="ask__spines" aria-hidden>
+                {questions.slice(0, 4).map((i) => (
+                  <Spine key={i.id} item={i} title={i.label ?? ''} scale={0.27} />
+                ))}
+              </span>
+              <span className="ask__text">
+                <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a quick look</b>
+                <span>Each comes with a suggestion.</span>
+              </span>
+              <ChevronRight aria-hidden />
+            </Link>
+          )}
+        </Section>
+      )}
+
+      {(gaps.length > 0 || wishes > 0) && (
+        <Section title="To look out for" more={gaps.length > 0 && <Link to="/series">All series</Link>}>
+          {gaps.length > 0 && (
+            <div className="gaps">
+              {gaps.slice(0, 6).map(({ series, have, missing }) => (
+                <Link key={series.id} to={`/series/${series.id}`} className="gap">
+                  <VolumeShelf library={library} series={series} limit={12} />
+                  <b>{series.name}</b>
+                  <span>
+                    {have} of {have + missing.length}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link to="/wishes" className="wide gap-above">
+            <span>
+              Wish list <small>{wishes ? plural(wishes, 'book') : 'nothing on it yet'}</small>
+            </span>
+            <ChevronRight aria-hidden />
+          </Link>
         </Section>
       )}
     </div>

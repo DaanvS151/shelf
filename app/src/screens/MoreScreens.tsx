@@ -68,7 +68,7 @@ function More({ library }: { library: Library }) {
   const [leaving, setLeaving] = useState(false);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const owner = me?.role === 'owner';
-  const lent = library.data.copies.filter((c) => ['lent', 'out', 'missing'].includes(c.status)).length;
+  const away = library.aside.length + library.data.copies.filter((c) => c.status === 'missing').length;
   const dress = (to: string) => {
     setTheme(to);
     keep.set('theme', to || undefined);
@@ -88,7 +88,7 @@ function More({ library }: { library: Library }) {
       <div className="page">
         <div className="sets">
           <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
-          <Row to="/lent" title="Off the shelves" line={lent ? `${plural(lent, 'book')} lent out or taken out` : 'Nothing is lent out or taken out'} />
+          <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
         </div>
 

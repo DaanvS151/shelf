@@ -118,15 +118,6 @@
   font-size: 32px;
   letter-spacing: -0.01em;
 }
-.me {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.16);
-  font-weight: 650;
-}
 .wall__search {
   padding: 14px var(--side) 0;
 }
@@ -379,6 +370,12 @@
 }
 .placecard b {
   margin-top: 8px;
+}
+.wide small {
+  margin-left: 6px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 400;
 }
 .wide {
   display: flex;

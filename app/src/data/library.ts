@@ -234,6 +234,14 @@ export class Library {
       });
   }
 
+  /** Copies that aren't where they belong, or belong nowhere yet: those first, then lent, then taken out. */
+  get aside(): Copy[] {
+    const order = (c: Copy) => (c.status === 'on_shelf' ? 0 : c.status === 'lent' ? 1 : 2);
+    return this.data.copies
+      .filter((c) => (c.status === 'on_shelf' ? !this.itemOf.has(c.id) : c.status !== 'missing') && this.works.has(c.work))
+      .sort((a, b) => order(a) - order(b));
+  }
+
   /** Series we have part of, the nearly complete ones first. */
   get gaps(): { series: Series; have: number; missing: Volume[] }[] {
     return this.data.series

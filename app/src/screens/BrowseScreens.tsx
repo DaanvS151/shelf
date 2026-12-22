@@ -772,6 +772,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
 export function LentScreen({ library }: { library: Library }) {
   const lent = library.lent;
   const out = library.data.copies.filter((c) => c.status === 'out');
+  const homeless = library.aside.filter((c) => c.status === 'on_shelf');
   const missing = library.data.copies.filter((c) => c.status === 'missing');
   const row = (list: typeof out) =>
     list.flatMap((copy) => {
@@ -782,9 +783,10 @@ export function LentScreen({ library }: { library: Library }) {
     <main>
       <TopBar title="Off the shelves" back="/more" />
       <div className="page">
-        {!lent.length && !out.length && !missing.length && <Empty title="Everything is where it belongs">
+        {!lent.length && !out.length && !missing.length && !homeless.length && <Empty title="Everything is where it belongs">
           <p>What you lend out or take off the shelf is listed here until it is back.</p>
         </Empty>}
+        {homeless.length > 0 && <Section title="No place yet">{row(homeless)}</Section>}
         {lent.length > 0 && <Section title="Lent out">{row(lent.map((l) => l.copy))}</Section>}
         {out.length > 0 && <Section title="Somewhere in the house">{row(out)}</Section>}
         {missing.length > 0 && <Section title="Not seen in the last scan">{row(missing)}</Section>}

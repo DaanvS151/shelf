@@ -9,7 +9,8 @@ test('a new phone comes in with a link, and stays signed in', async ({ page, hou
   await page.getByLabel('Name of this phone').fill('Kitchen phone');
   await page.getByRole('button', { name: 'Open the library' }).tap();
   await expect(searchBox(page)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'You are Owner' })).toBeVisible();
+  await page.goto('/more');
+  await expect(page.getByText('You are Owner.')).toBeVisible();
 
   await page.goto('/people');
   await expect(page.getByText('Kitchen phone')).toBeVisible();
@@ -28,7 +29,9 @@ test('the owner adds a phone for the other person, and its link lets in one phon
   };
 
   const theirs = await join();
-  await expect(theirs.getByRole('link', { name: 'You are Partner' })).toBeVisible();
+  await expect(searchBox(theirs)).toBeVisible();
+  await theirs.goto('/more');
+  await expect(theirs.getByText('You are Partner.')).toBeVisible();
   await theirs.context().close();
 
   const stranger = await join();

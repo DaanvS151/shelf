@@ -265,6 +265,17 @@ describe('one book', () => {
 });
 
 describe('what needs doing', () => {
+  it('names the books that are away or have no place yet, those without a place first', () => {
+    const parts = books(['Dune'], ['Emma'], ['Kim'], ['Ulysses'], ['Hamlet']);
+    const status = ['on_shelf', 'out', 'lent', 'on_shelf', 'missing'] as const;
+    const home = library({
+      ...parts,
+      copies: parts.copies!.map((copy, n) => ({ ...copy, status: status[n] })),
+      items: [{ id: 'i', kind: 'book', shelf: 's', where, copy: 'copy of Dune' }],
+    });
+    expect(home.aside.map((c) => c.work)).toEqual(['Ulysses', 'Kim', 'Emma']);
+  });
+
   it('knows what I am in the middle of, and leaves out what others read or what is gone', () => {
     const home = library({
       ...books(['Dune'], ['Emma'], ['Saturday']),
