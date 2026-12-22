@@ -98,6 +98,27 @@ describe('search', () => {
     expect(home.search('great hunt')).toMatchObject([{ kind: 'missing', series: { id: 'wot' }, volume: { number: 2 } }]);
   });
 
+  it('finds a volume that is not here by its author and title together', () => {
+    expect(found('jordan great hunt')).toEqual(['not here: The Great Hunt']);
+  });
+
+  it('puts the title somebody typed in full on top, and leaves out what only looks like it', () => {
+    const shelf = library(books(['The Little Prince'], ['The Prince and the Pauper'], ['The Prince'], ['Prints of Paris']));
+    expect(shelf.search('the prince').map((h) => h.kind === 'book' && h.book.work.title)[0]).toBe('The Prince');
+    expect(shelf.search('prince').map((h) => h.kind === 'book' && h.book.work.title)).not.toContain('Prints of Paris');
+  });
+
+  it('gives missing volumes in their order, and not one that seems to stand here', () => {
+    const shelf = library({
+      ...books(['Going Postal', 'Terry Pratchett']),
+      series: [{ id: 'd', name: 'Discworld', volumes: [{ title: 'Mort', number: 4 }, { title: 'Thud!', number: 34 }, { title: 'Going Postal', number: 33, work: 'Going Postal' }, { title: 'Sourcery', number: 5 }, { title: 'Eric', number: 9 }] }],
+      items: [{ id: 'i', shelf: 's', kind: 'book', label: 'Thud!', where } as Item],
+    });
+    const said = (q: string) => shelf.search(q).map((h) => `${h.kind} ${h.kind === 'book' ? h.book.work.title : h.kind === 'missing' ? h.volume.title : h.kind === 'unknown' ? h.item.label : ''}`);
+    expect(said('discworld')).toEqual(['book Going Postal', 'unknown Thud!', 'missing Mort', 'missing Sourcery', 'missing Eric']);
+    expect(said('thud')).toEqual(['unknown Thud!']);
+  });
+
   it('gives a side story only for its own name, and a volume of two series once', () => {
     const volumes = [{ title: 'Mort', number: 4 }, { title: 'Troll Bridge', extra: true }];
     const set = library({ series: [{ id: 'd', name: 'Discworld', volumes }, { id: 'death', name: 'Discworld: Death', volumes: [volumes[0]] }] });
@@ -180,6 +201,14 @@ it('writes the names under a title', () => {
   expect(names(['Terry Pratchett'])).toBe('Terry Pratchett');
   expect(names(['Terry Pratchett', 'Neil Gaiman'])).toBe('Terry Pratchett & Neil Gaiman');
   expect(names(['Homer', 'Virgil', 'Ovid'])).toBe('Homer and 2 others');
+});
+
+describe('the list of writers', () => {
+  it('goes by surname, with their books, and the books without a name apart', () => {
+    const { known, nameless } = library(books(['Emma', 'Jane Austen'], ['Strength to Love', 'Martin Luther King Jr.'], ['Persuasion', 'Jane Austen'], ['The Hobbit', 'J. R. R. Tolkien'], ['Beowulf'])).writers;
+    expect(known.map((w) => [w.author.name, w.books.length])).toEqual([['Jane Austen', 2], ['Martin Luther King Jr.', 1], ['J. R. R. Tolkien', 1]]);
+    expect(nameless.map((b) => b.work.title)).toEqual(['Beowulf']);
+  });
 });
 
 describe('one book', () => {

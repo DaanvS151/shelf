@@ -2,7 +2,7 @@ import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
 import { Guard } from './components/Guard';
-import { toast, Toasts } from './components/Toasts';
+import { leaveToasts, toast, Toasts } from './components/Toasts';
 import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
@@ -34,6 +34,7 @@ export function App() {
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
   useEffect(() => (PREVIEW ? stay() : undefined), [route]);
   useEffect(() => lookedAt(subjectOn(route)), [route]);
+  useEffect(() => void leaveToasts(), [route.name, route.params.id]);
   useEffect(() => {
     if (!PREVIEW && phase === 'ready' && online) void askHome();
   }, [phase, online]);
@@ -83,7 +84,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'home':
       return <HomeScreen library={library} route={route} />;
     case 'books':
-      return <BooksScreen library={library} sort={query.get('sort')} />;
+      return <BooksScreen library={library} sort={query.get('sort')} show={query.get('show')} />;
     case 'book':
       return <BookScreen library={library} id={params.id} copyId={query.get('copy') ?? undefined} />;
     case 'all-series':

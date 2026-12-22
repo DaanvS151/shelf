@@ -1,10 +1,10 @@
 /** Small shared pieces: links, the bar at the top of a screen, book rows, the volumes of a series. */
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, MapPin, Star } from 'lucide-react';
 import { useLayoutEffect, useRef, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import type { Book, Library } from '../data/library';
-import type { Copy, Item, Series } from '../data/types';
+import type { Copy, Item, Reading, Series } from '../data/types';
 import { go, goBack } from '../lib/router';
-import { brief, volumeNumber, when } from '../lib/text';
+import { brief, capital, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
 import { Spine } from './Spine';
 import { heldIn, runOf } from '../data/types';
@@ -76,6 +76,32 @@ export const PlaceLine = ({ item }: { item: Item }) => (
   </span>
 );
 
+/** What I thought of a book, small enough for a list. */
+function Mine({ of: { status, rating } }: { of: Reading }) {
+  if (rating) {
+    return (
+      <span className="mine" role="img" aria-label={`You gave it ${rating} out of 5`}>
+        {Array.from({ length: rating }, (_, n) => (
+          <Star key={n} aria-hidden />
+        ))}
+      </span>
+    );
+  }
+  if (status === 'read') return <Check className="mine" role="img" aria-label="You have read it" />;
+  if (status === 'reading') return <BookOpen className="mine" role="img" aria-label="You are reading it" />;
+  return null;
+}
+
+/** Where the copies of one book are, when there are more. */
+function Copies({ book }: { book: Book }) {
+  const where = book.copies.map((copy, n) => (copy.status !== 'on_shelf' && statusLine(copy)) || (book.places[n] ? book.places[n].where.room : 'no place yet'));
+  return (
+    <span className="bookrow__place">
+      <MapPin aria-hidden /> {capital(new Set(where).size === 1 ? `${where.length} copies, ${where[0]}` : `${where.length} copies: ${where.join(' and ')}`)}
+    </span>
+  );
+}
+
 export function BookRow({ book, copy, note }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode }) {
   const away = copy ? statusLine(copy) : book.copies.map(statusLine).find(Boolean);
   const place = copy ? book.places[book.copies.indexOf(copy)] : book.places.find(Boolean);
@@ -84,14 +110,12 @@ export function BookRow({ book, copy, note }: { book: Book; /** When it is about
       <BookCover book={book} width={46} />
       <span className="bookrow__text">
         <b>{book.work.title}</b>
-        <span>{book.byline}</span>
-        {note ?? (away && (copy || !(book.copies.length > 1 && place)) ? (
-          <span className="is-away">{away}</span>
-        ) : (
-          place && (
-            <PlaceLine item={place} />
-          )
-        ))}
+        <span>
+          {book.byline}
+          {book.mine && <Mine of={book.mine} />}
+        </span>
+        {note ??
+          (!copy && book.copies.length > 1 ? <Copies book={book} /> : away ? <span className="is-away">{away}</span> : place && <PlaceLine item={place} />)}
       </span>
     </Link>
   );

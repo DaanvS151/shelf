@@ -11,6 +11,14 @@ export interface Book {
   copies: Copy[];
   /** Where the copies stand, in the same order as `copies` (undefined when not on a shelf). */
   places: (Item | undefined)[];
+  /** How far I am with it, and what I thought of it. */
+  mine?: Reading;
+}
+
+/** Somebody with books on our shelves. */
+export interface Writer {
+  author: Author;
+  books: Book[];
 }
 
 export type Hit =
@@ -150,6 +158,7 @@ export class Library {
       byline: names(authors.map((a) => a.name)),
       copies,
       places: copies.map((c) => this.itemOf.get(c.id)),
+      mine: this.reading(workId),
     };
     this.books.set(workId, book);
     return book;
@@ -159,6 +168,15 @@ export class Library {
   get owned(): readonly Book[] {
     this.sorted ??= sortBy([...this.copiesOf.keys()].flatMap((id) => this.book(id) ?? []), (b) => sortable(b.work.title));
     return this.sorted;
+  }
+
+  /** Everybody whose books we have, by surname; and the books nobody put a name to. */
+  get writers(): { known: Writer[]; nameless: Book[] } {
+    const known = [...this.worksBy.keys()].flatMap((id) => {
+      const author = this.authors.get(id);
+      return author ? [{ author, books: this.booksBy(id) }] : [];
+    });
+    return { known: sortBy(known, (w) => surnameFirst(w.author.name)), nameless: this.owned.filter((b) => !b.authors.length) };
   }
 
   placeOf(copy: Copy): Item | undefined {
@@ -257,8 +275,10 @@ export class Library {
         ...how,
       });
     // What was typed, the last word perhaps by half…
-    let found = look(typed, { prefix: (_term, i) => i === typed.length - 1, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
-    // …and if that is nothing, what comes close to it.
+    const prefix = (_term: string, i: number) => i === typed.length - 1;
+    let found = look(typed, { prefix });
+    // …and only if that is nothing, what comes close to it.
+    if (!found.length) found = look(typed, { prefix, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
     const main = words(text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1')).filter((w) => !SMALL.has(w)).flatMap((w) => (/^\d+$/.test(w) ? spelled(Number(w)).split(' ') : [w]));
     if (!found.length && main.length) {
       found = look(this.mended(main), {
@@ -267,19 +287,23 @@ export class Library {
         fuzzy: (term) => (term.length > 7 ? 2 : term.length > 4 ? 1 : false),
       });
     }
-    return this.asSets(found.flatMap((r) => this.hit(String(r.id)) ?? [])).slice(0, limit);
+    return this.asSets(inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), sortable(text))).slice(0, limit);
   }
 
   /** The pawns of a chess set are one find, not sixteen; and a missing volume of two series is one book. */
   private asSets(hits: Hit[]): Hit[] {
     const sets = new Map<string, Hit & { kind: 'unknown' }>();
     const missing = new Set<string>();
+    const seen = new Set<Item>();
     return hits.filter((hit) => {
       if (hit.kind === 'missing') {
         const name = sortable(hit.volume.title);
         return !missing.has(name) && missing.add(name);
       }
-      if (hit.kind !== 'unknown' || hit.item.kind !== 'prop') return true;
+      if (hit.kind !== 'unknown') return true;
+      if (seen.has(hit.item)) return false;
+      seen.add(hit.item);
+      if (hit.item.kind !== 'prop') return true;
       const kind = `${hit.item.shelf} ${words(hit.item.label ?? '')[0]}`;
       const first = sets.get(kind);
       if (first) first.more++;
@@ -296,7 +320,10 @@ export class Library {
     }
     if (kind === 's') {
       const series = this.series.get(id);
-      return series && { kind: 'missing', series, volume: series.volumes[Number(n)] };
+      const volume = series?.volumes[Number(n)];
+      const spine = volume && this.reads(volume.title); // it seems to stand here after all
+      if (spine) return { kind: 'unknown', item: spine, more: 0 };
+      return volume && { kind: 'missing', series: series!, volume };
     }
     if (kind === 'w') {
       const wish = this.data.wishlist.find((w) => w.id === id);
@@ -342,9 +369,10 @@ export class Library {
       });
     }
     for (const series of this.data.series) {
+      const by = [...new Set(series.volumes.flatMap((v) => this.book(heldIn(v) ?? '')?.authors ?? []))].map((a) => `${a.name} ${initials(a.name)}`).join(' ');
       series.volumes.forEach((volume, n) => {
         // The side stories and collected editions of a series are found by their own name only.
-        if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, series: volume.extra ? '' : series.name });
+        if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, ...(!volume.extra && { series: series.name, authors: by }) });
       });
     }
     for (const wish of this.data.wishlist) {
@@ -356,6 +384,27 @@ export class Library {
     index.addAll(docs);
     return index;
   }
+}
+
+/**
+ * What is ours comes first, then what may be, then what isn't here; within that the title somebody
+ * typed in full, and otherwise the best find. The missing volumes of a series go by number.
+ */
+function inTurn(hits: Hit[], typed: string): Hit[] {
+  const rank = (hit: Hit) => {
+    if (hit.kind === 'book') return sortable(hit.book.work.title) === typed ? 0 : 1;
+    if (hit.kind === 'unknown') return 2;
+    if (hit.kind === 'wish') return 3;
+    return hit.volume.extra ? 5 : 4;
+  };
+  const number = (hit: Hit) => (hit.kind === 'missing' && sortable(hit.volume.title) !== typed ? (hit.volume.number ?? 1e6) : 0);
+  const series = new Map<Series, number>();
+  hits.forEach((hit, n) => hit.kind === 'missing' && !series.has(hit.series) && series.set(hit.series, n));
+  const run = (hit: Hit) => (hit.kind === 'missing' ? series.get(hit.series)! : 0);
+  return hits
+    .map((hit, n) => ({ hit, n }))
+    .sort((a, b) => rank(a.hit) - rank(b.hit) || run(a.hit) - run(b.hit) || number(a.hit) - number(b.hit) || a.n - b.n)
+    .map(({ hit }) => hit);
 }
 
 function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
@@ -378,6 +427,12 @@ const score = (s: { have: number; missing: Volume[] }) => s.have / (s.have + s.m
 
 /** "The Hobbit" sorts under H, "Die Uile" under U. */
 export const sortable = (title: string) => fold(title).replace(/^(the|a|an|die|het|de|n) /, '');
+
+/** "J. R. R. Tolkien" sorts under T; "Martin Luther King Jr." under K. */
+export const surnameFirst = (name: string) => {
+  const parts = fold(name).replace(/,? (jr|sr|ii|iii|iv)\.?$/, '').split(' ');
+  return `${parts.at(-1)} ${parts.slice(0, -1).join(' ')}`;
+};
 
 export function names(list: string[]): string {
   if (list.length <= 2) return list.join(' & ');

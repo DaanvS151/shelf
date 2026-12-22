@@ -106,6 +106,8 @@ export interface Series {
   id: Id;
   name: string;
   volumes: Volume[];
+  /** Nobody has looked up yet which volumes there are. */
+  partial?: boolean;
 }
 
 export type CopyStatus = 'on_shelf' | 'out' | 'lent' | 'missing';

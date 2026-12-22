@@ -1,5 +1,5 @@
 /** Choosing a shelf on a drawing of the bookcase, and naming a book by hand. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '../api';
 import { sortable, type Library } from '../data/library';
 import type { Candidate, Id, Unit } from '../data/types';
@@ -16,9 +16,12 @@ export function UnitDrawing({
   onPick,
   fill,
   label,
+  at,
 }: {
   unit: Unit;
   picked?: Id;
+  /** Where it stands now. */
+  at?: Id;
   onPick?: (shelf: Id) => void;
   fill?: (shelf: Id) => string | undefined;
   label?: (shelf: Id) => string | undefined;
@@ -32,7 +35,7 @@ export function UnitDrawing({
         return (
           <g key={c.id}>
             <polygon
-              className={`drawing__shelf${c.id === picked ? ' is-picked' : ''}${onPick ? ' is-button' : ''}`}
+              className={`drawing__shelf${c.id === picked ? ' is-picked' : ''}${c.id === at ? ' is-now' : ''}${onPick ? ' is-button' : ''}`}
               points={c.polygon.map((p) => p.join(',')).join(' ')}
               style={{ fill: fill?.(c.id) }}
               onClick={() => onPick?.(c.id)}
@@ -85,7 +88,7 @@ export function ShelfPicker({
             ))}
           </div>
         )}
-        {unit && <UnitDrawing unit={unit} picked={picked} onPick={setPicked} label={(shelf) => (shelf === at ? 'Now' : undefined)} />}
+        {unit && <UnitDrawing unit={unit} picked={picked} at={at} onPick={setPicked} label={(shelf) => (shelf === at ? 'Now' : undefined)} />}
         <button type="button" className="button" disabled={!picked} onClick={() => picked && onPick(picked)}>
           {picked ? capital(brief(library.shelves.get(picked)?.shelf.name ?? '') || 'Put it here') : 'Tap a shelf'}
         </button>
@@ -127,11 +130,16 @@ export function BookPicker({
   const [found, setFound] = useState<Candidate[]>();
   const [trouble, setTrouble] = useState<string>();
   const [busy, setBusy] = useState(false);
+  /** The enter key: look now, and again when it is pressed again. */
+  const [now, setNow] = useState(0);
+  const entered = useRef(0);
   useEffect(() => {
-    if (name.trim().length < 3 || (!eager && name === start && !author)) return;
+    const wait = now === entered.current ? PAUSE : 0;
+    entered.current = now;
+    if (name.trim().length < 3 || (wait && !eager && name === start && !author)) return;
+    setBusy(true);
     let current = true; // an answer that comes after the next letter is about something else
     const timer = setTimeout(() => {
-      setBusy(true);
       api
         .catalogue({ title: name.trim(), author: author.trim() })
         .then(
@@ -139,21 +147,27 @@ export function BookPicker({
           (error: Error) => current && (setFound(undefined), setTrouble(error.message)),
         )
         .finally(() => current && setBusy(false));
-    }, PAUSE);
+    }, wait);
     return () => {
       current = false;
       clearTimeout(timer);
       setBusy(false);
     };
-  }, [name, author, start, eager]);
+  }, [name, author, start, eager, now]);
+  const look = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    e.currentTarget.blur();
+    setNow((n) => n + 1);
+  };
   const [plain, by] = [tidied(name), tidied(author)];
   const typed: Candidate = { title: plain, authors: by ? [by] : [], raw: { source: 'manual', title: plain, authors: by ? [by] : [] } };
   const ours = library && plain.length > 2 ? library.owned.find((b) => sortable(b.work.title) === sortable(plain) && (!by || b.byline.toLowerCase().includes(by.toLowerCase()))) : undefined;
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="stack">
-        <input id="pick-title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} />
-        <input id="pick-author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" autoCapitalize="words" />
+        <input id="pick-title" enterKeyHint="search" onKeyDown={look} value={name} onChange={(e) => setName(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} />
+        <input id="pick-author" enterKeyHint="search" onKeyDown={look} value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" autoCapitalize="words" />
         {ours && (
           <div className="stack stack--tight">
             <p>You already have this one. Go on if it is a second copy.</p>
@@ -161,6 +175,11 @@ export function BookPicker({
           </div>
         )}
         <div className="found" aria-busy={busy}>
+          {busy && (
+            <p className="looking" role="status">
+              Looking it up…
+            </p>
+          )}
           {(found ?? options).map((c, n) => (
             <button key={n} type="button" className="bookrow" onClick={() => onPick(c)}>
               <Cover title={c.title} url={c.coverUrl} width={46} />
@@ -174,7 +193,7 @@ export function BookPicker({
           {trouble && !busy && <p>{trouble} You can still use what you typed.</p>}
         </div>
         <button type="button" className="button button--soft" disabled={name.trim().length < 2} onClick={() => onPick(typed)}>
-          Use “{plain || '…'}”{by && ` by ${by}`}
+          {plain.length > 1 ? `Use “${plain}”${by && ` by ${by}`}` : 'Type a title first'}
         </button>
       </div>
     </Sheet>

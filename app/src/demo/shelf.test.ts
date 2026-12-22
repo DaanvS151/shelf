@@ -186,6 +186,13 @@ describe('a book that turns out to be another', () => {
     expect([isbn, publisher, contents, notes]).toEqual([undefined, undefined, undefined, 'From the market']);
   });
 
+  it('takes over how somebody spells it, and who wrote it', () => {
+    const { op, shelf } = open({ works: [{ id: 'dune', title: 'dune' }, { id: 'emma', title: 'Emma', authors: ['ja'] }] });
+    const { work } = op({ kind: 'correct', copy: 'c-dune', book: { source: 'manual', title: 'Dune', authors: ['Frank Herbert'] } }) as { work: string };
+    expect(work).toBe('dune');
+    expect(shelf.library.book('dune')).toMatchObject({ work: { title: 'Dune' }, byline: 'Frank Herbert' });
+  });
+
   it('stays where it stands, opens one gap and closes the other', () => {
     const { op, shelf, gaps, standing } = open();
     op({ kind: 'correct', copy: 'c-dune', book: messiah });

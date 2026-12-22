@@ -1,10 +1,18 @@
 /** One screen that can't be drawn, or can't be fetched, doesn't take the rest of the app with it. */
 import { Component, type ReactNode } from 'react';
-import { Empty } from './Bits';
+import { Empty, Link } from './Bits';
 
 export class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
   state = { broken: false };
   static getDerivedStateFromError = () => ({ broken: true });
+  /** A part that failed to load is only asked for again by a new page, and that can go by itself. */
+  private readonly again = () => this.state.broken && location.reload();
+  componentDidMount() {
+    addEventListener('online', this.again);
+  }
+  componentWillUnmount() {
+    removeEventListener('online', this.again);
+  }
   render() {
     if (!this.state.broken) return this.props.children;
     return (
@@ -15,6 +23,9 @@ export class Guard extends Component<{ children: ReactNode }, { broken: boolean 
             <button type="button" className="button" onClick={() => location.reload()}>
               Try again
             </button>
+            <Link className="button button--soft" to="/">
+              Back to the library
+            </Link>
           </p>
         </Empty>
       </main>

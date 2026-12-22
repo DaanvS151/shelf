@@ -22,6 +22,9 @@ export function clothFor(title: string): string {
   return CLOTHS[n % CLOTHS.length];
 }
 
+/** The longest word has to fit on one line: a word broken in two looks like a mistake. */
+export const letters = (title: string) => Math.max(...title.split(/[\s-]+/).map((word) => word.length));
+
 const initial = (title: string) => title.replace(/^(the|a|an|die|het|de|'n) /i, '').charAt(0).toUpperCase();
 
 export function Cover({
@@ -58,7 +61,7 @@ export function Cover({
   return (
     <span
       className={`cover cover--set${small ? ' cover--small' : ''}${ghost ? ' cover--ghost' : ''}`}
-      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 2.1 : 9.5) }}
+      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 2.1 : Math.max(9.5, 2 + 0.6 * letters(title))) }}
       data-held={held}
       aria-hidden
     >

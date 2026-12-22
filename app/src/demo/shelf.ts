@@ -125,7 +125,9 @@ export class Shelf {
     switch (op.kind) {
       case 'correct': {
         this.copy(op.copy);
-        const work = this.save(found(op.book));
+        const book = found(op.book);
+        const work = this.save(book);
+        if (!book.work) this.respell(work, book);
         // What was known about the printing was about the wrong book.
         const other = { isbn: undefined, publisher: undefined, contents: undefined, set: undefined, volume: undefined, art: undefined, front: undefined, match: undefined, language: text(op.book.language) };
         this.set({ copies: this.data.copies.map((c) => (c.id === op.copy ? { ...c, ...(c.work !== work && other), work, sure: 1 } : c)), wishlist: this.wishesWithout(work) });
@@ -238,18 +240,31 @@ export class Shelf {
       if (!this.library.seriesWith(known.id).length) this.join(known, book);
       return known.id;
     }
+    const work: Work = { id: this.newId('work'), title: book.title, subtitle: book.subtitle, authors: this.authorsOf(book.authors), year: book.year, about: book.about, aboutBy: book.about ? 'model' : undefined };
+    this.set({ works: [...this.data.works, work] });
+    this.join(work, book);
+    return work.id;
+  }
+
+  /** The authors with these names, new ones made. */
+  private authorsOf(names: string[]): Id[] {
     const authors = [...this.data.authors];
-    const ids = book.authors.map((name) => {
+    const ids = names.map((name) => {
       const same = authors.find((a) => (sameAuthors([name], [a.name]) ?? 0) > 0.95);
       if (same) return same.id;
       const author = { id: this.newId('author'), name };
       authors.push(author);
       return author.id;
     });
-    const work: Work = { id: this.newId('work'), title: book.title, subtitle: book.subtitle, authors: ids, year: book.year, about: book.about, aboutBy: book.about ? 'model' : undefined };
-    this.set({ authors, works: [...this.data.works, work] });
-    this.join(work, book);
-    return work.id;
+    this.set({ authors });
+    return ids;
+  }
+
+  /** Somebody says what a book is called and who wrote it: they know better than what was here. */
+  private respell(id: Id, book: Found) {
+    const work = this.library.works.get(id)!;
+    const authors = book.authors.length ? this.authorsOf(book.authors) : work.authors;
+    this.set({ works: this.data.works.map((w) => (w.id === id ? { ...w, title: book.title, authors } : w)) });
   }
 
   /** Put a book in the series it belongs to. */
@@ -265,7 +280,7 @@ export class Shelf {
     });
     const fresh = book.series.filter((r) => !this.data.series.some((s) => seriesKey(s.name) === seriesKey(r.name)));
     for (const ref of fresh.slice(0, 1)) {
-      series.push({ id: this.newId('series'), name: ref.name, volumes: [{ title: work.title, position: ref.position, number: ordinal(ref.position), year: work.year, work: work.id }] });
+      series.push({ id: this.newId('series'), name: ref.name, partial: true, volumes: [{ title: work.title, position: ref.position, number: ordinal(ref.position), year: work.year, work: work.id }] });
     }
     this.set({ series });
   }
@@ -276,7 +291,7 @@ export class Shelf {
     const id = this.newId('copy');
     const wished = this.data.wishlist.find((w) => w.work === work)?.series;
     this.set({
-      copies: [...this.data.copies, { id, work, status: 'on_shelf', sure: 1, added: now().slice(0, 10), ...extra }],
+      copies: [...this.data.copies, { id, work, status: 'on_shelf', sure: 1, added: now(), ...extra }],
       wishlist: this.wishesWithout(work),
     });
     const known = this.library.works.get(work);

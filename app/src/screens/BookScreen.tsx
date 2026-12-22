@@ -1,12 +1,12 @@
 /** One book: where it is, what it is about, and what you can do with it. */
 import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
 import { AskRow } from '../components/AskRow';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Empty, Link, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
-import { BookCover } from '../components/Cover';
+import { BookCover, letters } from '../components/Cover';
 import { Held } from '../components/Held';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { Sheet } from '../components/Sheet';
@@ -76,8 +76,8 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         </TopBar>
         <div className="book__head">
           <Held key={copy?.id ?? work.id} book={book} item={item} />
-          <div>
-            <h1>{work.title}</h1>
+          <div className="book__name">
+            <h1 style={{ '--letters': letters(work.title) } as CSSProperties}>{work.title}</h1>
             {work.subtitle && <p className="book__subtitle">{work.subtitle}</p>}
             <p className="book__by">
               {book.authors.map((a, n) => (

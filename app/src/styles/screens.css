@@ -32,8 +32,7 @@
 .cover--set b {
   font-weight: 650;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 6;
@@ -442,6 +441,20 @@
   height: 14px;
   vertical-align: -2px;
 }
+.mine {
+  display: inline-flex;
+  margin-left: 8px;
+  color: light-dark(#8a6a12, #e2c26a);
+  vertical-align: -1px;
+}
+svg.mine,
+.mine svg {
+  width: 13px;
+  height: 13px;
+}
+.mine svg {
+  fill: currentColor;
+}
 .is-away,
 .is-missing {
   color: var(--ribbon) !important;
@@ -465,11 +478,13 @@
   margin-inline: auto;
   padding: 4px var(--side) 0;
 }
+.book__name {
+  container-type: inline-size;
+}
 .book__head h1 {
-  font-size: clamp(21px, 10.8vw - 17px, 36px); /* "Frankenstein" stays whole on a narrow phone */
+  font-size: min(clamp(21px, 10.8vw - 17px, 36px), 100cqi / (0.56 * var(--letters))); /* the longest word stays whole */
   letter-spacing: -0.01em;
   overflow-wrap: break-word;
-  hyphens: auto;
 }
 .book__subtitle {
   margin-top: 6px;
@@ -689,6 +704,14 @@
 .where > p a {
   color: var(--action);
   font-weight: 600;
+}
+.where__shelf p {
+  color: var(--ink-2);
+}
+.where__shelf svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
 }
 .where__away {
   display: inline-block;
@@ -958,8 +981,56 @@
 }
 .letter {
   margin-top: 18px;
-  scroll-margin-top: -24px; /* right under the bar */
+  scroll-margin-top: 36px; /* right under the bar and how they are sorted */
 }
+/* How they are sorted stays in reach, however far down the list somebody is. */
+.orders {
+  position: sticky;
+  top: calc(56px + max(0px, env(safe-area-inset-top) - 6px));
+  z-index: 4;
+  padding: 2px max(var(--side), calc((100% - 760px) / 2 + var(--side))) 8px;
+  background: var(--bg);
+}
+.chips--row {
+  flex-wrap: nowrap;
+  margin: 6px calc(var(--side) * -1) 0;
+  padding-inline: var(--side);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips--row > * {
+  flex: none;
+}
+.chips [aria-pressed='true'] {
+  background: var(--wall);
+  color: #fff;
+}
+.chips small {
+  margin-left: 4px;
+  font-size: inherit;
+  opacity: 0.7;
+}
+.writer > svg {
+  flex: none;
+  width: 18px;
+  color: var(--ink-2);
+}
+.writer__count {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.wishes[aria-pressed='true'] svg {
+  fill: var(--ribbon);
+  color: var(--ribbon);
+}
+.partof {
+  margin-top: -22px;
+  color: var(--ink-2);
+}
+.looking {
+  animation: breathe 0.9s ease-in-out infinite alternate;
+}
+
 /* The alphabet along the edge, for a thumb. The letter it is at comes out beside it, or it would be hidden. */
 .list--books {
   padding-right: 30px;
@@ -1131,6 +1202,11 @@
 }
 .drawing__shelf.is-picked {
   fill: var(--ribbon-solid) !important;
+}
+.drawing__shelf.is-now {
+  stroke: var(--ribbon-solid);
+  stroke-width: 18;
+  stroke-linejoin: round;
 }
 .drawing text {
   fill: light-dark(#17222c, #fff);

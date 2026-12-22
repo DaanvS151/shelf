@@ -207,6 +207,9 @@
 }
 
 /* ----------------------------------------------------------------- talking */
+.app:has(> .chat) {
+  padding-bottom: 0; /* no tabs here, and only the talk itself scrolls */
+}
 .chat {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

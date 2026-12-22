@@ -18,9 +18,12 @@ const update = (next: Toast[]) => {
 
 export function toast(text: string, options: Omit<Toast, 'id' | 'text'> = {}) {
   const id = ++last;
-  update([...toasts.slice(-1), { id, text, ...options }]);
+  update([{ id, text, ...options }]); // one at a time: a pile of them covers what somebody is doing
   setTimeout(() => update(toasts.filter((t) => t.id !== id)), options.action || options.bad ? 6000 : 3000);
 }
+
+/** On another screen a complaint is out of place; the way back from something done is not. */
+export const leaveToasts = () => toasts.some((t) => t.bad) && update(toasts.filter((t) => !t.bad));
 
 export function Toasts() {
   const list = useSyncExternalStore(
