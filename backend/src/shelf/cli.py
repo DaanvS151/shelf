@@ -156,6 +156,26 @@ def artwork(
 
 
 @app.command()
+def sharpen() -> None:
+    """Sharpen the spines that were cut out of photos. The server does this by itself too."""
+    from sqlalchemy import select
+
+    from shelf.config import Settings
+    from shelf.db.models import Library
+    from shelf.db.session import make_engine, session_factory
+    from shelf.services.sharp_spines import sharpen_spines
+    from shelf.storage import Storage
+
+    settings = Settings()
+    sessions = session_factory(make_engine(settings.database_url))
+    with sessions() as db:
+        libraries = list(db.scalars(select(Library.id)))
+    for library_id in libraries:
+        while left := sharpen_spines(sessions, Storage(settings.storage_dir), library_id):
+            typer.echo(f"{left} to go")
+
+
+@app.command()
 def link(
     person: Annotated[str | None, typer.Option(help="Whose phone; default the owner")] = None,
     address: Annotated[str, typer.Option(help="Where phones reach the server")] = (

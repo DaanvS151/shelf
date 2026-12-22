@@ -59,7 +59,7 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         async with running_services(settings, **parts) as services:
             app.state.services = services
-            app.state.reading_room = ReadingRoom(services.sessions)
+            app.state.reading_room = ReadingRoom(services.sessions, services.storage)
             worker = None
             if settings.run_jobs:
                 worker = asyncio.create_task(_keep_working(services, settings.job_concurrency))

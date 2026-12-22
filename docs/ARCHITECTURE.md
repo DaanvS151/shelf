@@ -398,6 +398,20 @@ hand goes where there is room.
 What doesn't change by itself is the shadow the books threw on the wood when the light was
 calculated. That only shows when a whole shelf has been emptied or filled.
 
+### Sharper than the photo
+
+A spine that was photographed from across the room is a small, soft picture. The server makes a
+sharper version of each in the background
+([`imaging/sharpen.py`](../backend/src/shelf/imaging/sharpen.py)): a small network, Real-ESRGAN,
+which runs on the processor through OpenCV and takes a few seconds for each spine. The photo itself
+is kept and stays what the reader and the questions use, because a sharpened letter can be a wrong
+letter. `shelf sharpen` does the whole library at once, and `SHELF_SHARPEN=false` turns it off.
+
+A spine and a cover that were made from the published cover can take the place of the photo:
+`shelf artwork FOLDER` ([`services/artwork.py`](../backend/src/shelf/services/artwork.py)). They
+belong to the copy, so they stay with it when it moves or its shelf is scanned again. Such pictures
+are the publisher's. Keep them in the storage of your own server, not in this repository.
+
 ### Ornaments
 
 They are objects of their own ([`twin/decor`](../app/src/twin/decor)). Each kind is made in code, is

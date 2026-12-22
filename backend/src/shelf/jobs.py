@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 
 from shelf.ai.models import LocalModelUnavailable
 from shelf.db.models import Capture, CaptureStatus, Library, ScanSession, ScanStatus
+from shelf.services.sharp_spines import sharpen_spines
 
 if TYPE_CHECKING:
     from shelf.wiring import Services
@@ -78,6 +79,10 @@ class Jobs:
 
     async def enrich(self, library_id: uuid.UUID) -> None:
         await self._once("enrich", f"enrich:{library_id}", library_id=str(library_id))
+
+    async def sharpen(self, library_id: uuid.UUID) -> None:
+        if self.services.settings.sharpen:
+            await self._once("sharpen", f"sharpen:{library_id}", library_id=str(library_id))
 
     async def _settle(self, scan_id: uuid.UUID) -> None:
         with self.services.sessions() as db:
@@ -140,6 +145,14 @@ class Jobs:
             with services.sessions() as db:
                 library_id = db.get_one(ScanSession, uuid.UUID(scan_id)).library_id
             await self.enrich(library_id)
+            await self.sharpen(library_id)
+
+        @app.task(name="sharpen", queue="details")
+        async def sharpen(library_id: str) -> None:
+            """A few at a time, because it takes seconds each and other work waits for it."""
+            key = uuid.UUID(library_id)
+            if await asyncio.to_thread(sharpen_spines, services.sessions, services.storage, key):
+                await self.sharpen(key)
 
         @app.task(
             name="enrich",
@@ -177,6 +190,7 @@ class Jobs:
                 libraries = db.scalars(select(Library.id)).all()
             for library_id in libraries:
                 await self.enrich(library_id)
+                await self.sharpen(library_id)
 
     async def _forgotten_photos(self) -> list[uuid.UUID]:
         """Photos that wait to be read while no job is going to: the server went down in between."""

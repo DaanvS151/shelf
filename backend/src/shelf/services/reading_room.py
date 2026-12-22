@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from shelf import __version__
 from shelf.services.library_view import LibraryView
 from shelf.services.snapshot import FORMAT, build_snapshot, revision_of
+from shelf.storage import Storage
 
 
 @dataclass
@@ -40,8 +41,9 @@ class Edition:
 
 
 class ReadingRoom:
-    def __init__(self, sessions: sessionmaker[Session]) -> None:
+    def __init__(self, sessions: sessionmaker[Session], storage: Storage) -> None:
         self._sessions = sessions
+        self._storage = storage
         self._editions: dict[tuple[uuid.UUID, uuid.UUID], Edition] = {}
         self._lock = threading.Lock()
 
@@ -61,7 +63,7 @@ class ReadingRoom:
                 known = self._editions.get((library_id, user_id))
                 if known is not None and known.revision == revision:
                     return known
-                snapshot = build_snapshot(db, library_id, user_id)
+                snapshot = build_snapshot(db, library_id, user_id, self._storage.best)
                 edition = Edition(
                     revision=snapshot["revision"],
                     snapshot=snapshot,

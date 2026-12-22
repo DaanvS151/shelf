@@ -106,7 +106,7 @@ No AGPL, so that everything stays possible with this code.
 
 *Still so,* checked on 22 December 2026. Every package in the app is MIT, ISC or (the fonts) OFL. On
 the server the Postgres driver, psycopg, is LGPL and the list of certificates, certifi, is MPL; the
-rest is as free as the app. Blender is GPL, but it only makes the rooms; nothing of it is in the
+rest is as free as the app. The network that sharpens spines, Real-ESRGAN, is BSD. Blender is GPL, but it only makes the rooms; nothing of it is in the
 app.
 
 ---

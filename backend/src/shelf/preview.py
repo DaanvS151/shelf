@@ -33,7 +33,9 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     """Writes the files and returns their sizes in bytes."""
     to.mkdir(parents=True, exist_ok=True)
     library_id = member.library_id
-    snapshot = json.loads(json.dumps(build_snapshot(db, library_id, member.user_id), default=str))
+    snapshot = json.loads(
+        json.dumps(build_snapshot(db, library_id, member.user_id, storage.best), default=str)
+    )
     items = snapshot["items"]
     sheets = {}
     for unit in snapshot["units"]:

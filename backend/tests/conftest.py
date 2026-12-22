@@ -9,6 +9,9 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
+# Sharpening takes seconds for each spine; the tests that are about it do it themselves.
+os.environ.setdefault("SHELF_SHARPEN", "false")
+
 BACKEND = Path(__file__).resolve().parents[1]
 SAMPLES_DIR = BACKEND.parent / "datasets" / "samples"
 ADMIN_URL = os.environ.get(

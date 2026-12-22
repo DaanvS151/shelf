@@ -24,6 +24,7 @@ class FileKind(StrEnum):
     COVER = "covers"
     TEXTURE = "textures"
     ATLAS = "atlases"
+    SHARP = "sharp"  # spines, sharpened for looking at (imaging/sharpen.py); made again when lost
     ART = "art"  # how a book really looks, from its published cover
 
 
@@ -59,14 +60,30 @@ class Storage:
             return original
         height = max(1, round(image.shape[0] * width / image.shape[1]))
         image = cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
-        ok, data = cv2.imencode(".webp", image, [cv2.IMWRITE_WEBP_QUALITY, 80])
-        if not ok:
-            return original
-        small.parent.mkdir(parents=True, exist_ok=True)
-        partial = small.with_suffix(f".{uuid.uuid4().hex[:8]}.part")
-        partial.write_bytes(data.tobytes())
-        partial.replace(small)
-        return small
+        return small if self._write(small, image, 80) else original
+
+    def put_sharp(self, key: str, image: np.ndarray) -> None:
+        """The sharpened version of this spine, which `best` finds from now on."""
+        self._write(self.root / self.sharp(key), image, 82)
+
+    @staticmethod
+    def _write(path: Path, image: np.ndarray, quality: int) -> bool:
+        ok, data = cv2.imencode(".webp", image, [cv2.IMWRITE_WEBP_QUALITY, quality])
+        if ok:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            partial = path.with_suffix(f".{uuid.uuid4().hex[:8]}.part")
+            partial.write_bytes(data.tobytes())
+            partial.replace(path)
+        return bool(ok)
+
+    def best(self, key: str) -> str:
+        """The sharpened version of a spine, when it is there; else the key itself."""
+        sharp = self.sharp(key)
+        return sharp if (self.root / sharp).exists() else key
+
+    @staticmethod
+    def sharp(key: str) -> str:
+        return f"{FileKind.SHARP.value}/{key.rpartition('/')[2].rpartition('.')[0]}.webp"
 
     def path(self, key: str) -> Path:
         """Path for a key. Rejects anything that isn't one of ours (no path tricks)."""

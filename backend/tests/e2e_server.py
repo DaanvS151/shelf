@@ -227,7 +227,9 @@ class Question(BaseModel):
 
 def build(database_url: str, storage: Path, app_dir: str) -> FastAPI:
     model = Drawings()
-    settings = Settings(database_url=database_url, storage_dir=str(storage), app_dir=app_dir)
+    settings = Settings(
+        database_url=database_url, storage_dir=str(storage), app_dir=app_dir, sharpen=False
+    )
     app = create_app(settings, router=model, transport=fake_web.FakeWeb().transport())
 
     @app.post("/e2e/house")

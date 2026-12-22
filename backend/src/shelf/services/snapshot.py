@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 import uuid
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -62,7 +62,13 @@ def revision_of(db: Session, library_id: uuid.UUID) -> int:
     return db.scalar(select(Library.revision).where(Library.id == library_id)) or 0
 
 
-def build_snapshot(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> dict[str, Any]:
+def build_snapshot(
+    db: Session,
+    library_id: uuid.UUID,
+    user_id: uuid.UUID,
+    best: Callable[[str], str] = lambda key: key,
+) -> dict[str, Any]:
+    """``best`` names the picture to show for a spine that was cut out of a photo."""
     library = db.get_one(Library, library_id)
     units = _units(db, library_id)
     copies = _copies(db, library_id)
@@ -83,7 +89,7 @@ def build_snapshot(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> di
         "works": works,
         "series": _series(db, works, owned),
         "copies": copies,
-        "items": _items(db, library_id),
+        "items": _items(db, library_id, best),
         "states": _states(db, library_id, works),
         "wishlist": _wishlist(db, library_id, [w for w in works if w["id"] in owned], authors),
     }
@@ -241,7 +247,7 @@ def _inverse(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
 # ------------------------------------------------------------------------------- items
 
 
-def _items(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> list[dict[str, Any]]:
     """Everything standing on a shelf, in reading order, with its place in words."""
     rows = db.execute(
         select(Placement, Compartment, Unit, Room.name)
@@ -267,6 +273,10 @@ def _items(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
         spots = describe(seen, shape)
         shelf = unit_shapes[unit.id][str(compartment.id)]
         for placement, *_ in members:
+            question = questions.get(placement.detection_id)
+            image = placement.image
+            if image and not question:  # to judge a question somebody needs the photo as it is
+                image = best(image)
             spot = spots.get(str(placement.id), "").replace(" in §", "").strip()
             out.append(
                 clean(
@@ -281,10 +291,10 @@ def _items(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
                         "flat": placement.orientation == Orientation.FLAT or None,
                         "front": placement.orientation == Orientation.FACE_OUT or None,
                         "order": placement.reading_order,
-                        "image": placement.image,
+                        "image": image,
                         "colour": placement.colour,
                         "far": placement.provisional or None,
-                        "question": questions.get(placement.detection_id),
+                        "question": question,
                         "photo": photos.get(placement.detection_id),
                         "where": {
                             "room": room,

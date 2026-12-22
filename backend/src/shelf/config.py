@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     contact: str | None = None
     run_jobs: bool = True  # process scans inside the API process
     job_concurrency: int = 6
+    sharpen: bool = True  # make spines sharper than their photo; some seconds of work for each
     # Optional voice server (OpenAI-compatible, e.g. Speaches or Kokoro-FastAPI). Without
     # one the app uses the phone's own voices. Leave the hearing model empty if it only speaks.
     voice_url: str | None = None  # "http://voice:8000/v1"

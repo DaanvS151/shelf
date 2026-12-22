@@ -42,7 +42,7 @@ SCHEMAS = ["public", "queue"]
 ALEMBIC = ("public", "alembic_version")
 CALLED = "shelf backup"  # how our connections are known to the database
 # Drawn from the spines when somebody opens the 3D view, so there is no need to keep them.
-MADE_AGAIN = {FileKind.ATLAS.value}
+MADE_AGAIN = {FileKind.ATLAS.value, FileKind.SHARP.value}
 # Phones ask for news by revision. After a restore the count goes on from the clock, which is
 # beyond anything they can have seen: a phone must not take what comes back for what it has.
 START_OF_2026 = 1_767_225_600  # in seconds since 1970
