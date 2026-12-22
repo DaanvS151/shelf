@@ -52,6 +52,10 @@ const MM = 0.001;
 const FRONT = -0.022; // spines stand a little behind the edge of the shelf
 const GAP = 0.0012;
 const AIR = 0.01;
+/** A row of books with the board above it. */
+const ROW = 0.27;
+/** How wide a pile of lying books is, with some air. */
+const PILE = 0.23;
 const QUARTER = Math.PI / 2;
 const LOOK_AHEAD = 16;
 
@@ -221,6 +225,7 @@ function unmix(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
 
 export function sorted(library: Library, solids: Solid[], unit: Unit, order: Exclude<Order, 'real'>): Arrangement {
   const queue = inOrder(library, solids, order);
+  const rank = new Map(queue.map((s, n) => [s.id, n]));
   const poses = new Map<Id, Pose>();
   const plates: Plate[] = [];
   const spaces = spacesOf(unit);
@@ -240,8 +245,10 @@ export function sorted(library: Library, solids: Solid[], unit: Unit, order: Exc
   /** Taller than any shelf: it can only lie. */
   const giant = new Set(queue.filter((s) => !spaces.some((p) => stands(s, p.left + 0.003, p))).map((s) => s.id));
   const usable = (space: Space) => (space.right - space.left) * 0.975;
+  /** What a tall compartment holds on top of its row: as many books again, for every row that would still fit. */
+  const above = (space: Space) => usable(space) * Math.max(0, Math.floor((space.tallest - space.floor) / ROW) - 1);
   let need = queue.reduce((sum, s) => sum + (giant.has(s.id) ? 0 : width(s)), 0);
-  let left = spaces.reduce((sum, s) => sum + usable(s), 0);
+  let left = spaces.reduce((sum, s) => sum + usable(s) + above(s), 0);
   const take = (at: number, into: Solid[]) => {
     const [s] = queue.splice(at, 1);
     if (!giant.has(s.id)) need -= width(s);
@@ -254,9 +261,11 @@ export function sorted(library: Library, solids: Solid[], unit: Unit, order: Exc
     while (queue.length && from < space.right - 0.1) {
       let y = -1;
       let long = 0;
+      // Every pile its share, so they come out about as high.
+      const later = quota - quota / Math.max(1, Math.floor((space.right - from) / PILE));
       for (;;) {
         const at = queue.slice(0, quota === Infinity ? queue.length : LOOK_AHEAD).findIndex((s) => {
-          if (s.faceOut || (!giant.has(s.id) && quota <= 0)) return false;
+          if (s.faceOut || (!giant.has(s.id) && quota <= (quota === Infinity ? 0 : later))) return false;
           const end = from + s.size[1];
           if (end > space.right || (long && s.size[1] > long * 1.12)) return false;
           const base = y >= 0 ? y : topOf(row, from, end, space.floor);
@@ -289,12 +298,14 @@ export function sorted(library: Library, solids: Solid[], unit: Unit, order: Exc
       row.push({ from: x, to: x + width(s), top: space.floor + s.size[1] });
       x += width(s);
     }
-    left -= usable(space);
+    left -= usable(space) + above(space);
     // More books than fit side by side: on every shelf a few lie on top of the others.
-    const standing = order === 'height' ? [...here] : here;
-    pile(space, row, (Math.max(0, need - left) / (spaces.length - n)) * 1.6, here);
+    pile(space, row, above(space) + (Math.max(0, need - left) / (spaces.length - n)) * 1.6, here);
     if (here.length) {
-      const words = standing.map((s) => plateWord(library, order, s)).filter(Boolean);
+      // From the first to the last in the order. One that was taken from further on, because it fitted here, doesn't count.
+      const next = queue.length ? rank.get(queue[0].id)! : Infinity;
+      const inTurn = here.filter((s) => rank.get(s.id)! < next).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+      const words = inTurn.map((s) => plateWord(library, order, s)).filter(Boolean);
       const text = [...new Set([words[0], words.at(-1)])].filter(Boolean).join(' – ') || (order === 'colour' || unknown++ ? '' : 'Not known yet');
       if (text) plates.push({ shelf: space.shelf, text, x: space.left, y: space.floor });
     }

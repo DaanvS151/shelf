@@ -1,5 +1,5 @@
 /** The house in 3D: walk along the shelves, find a book, take it in your hand, sort them all. */
-import { ArrowLeft, LayoutGrid, MapPin, Mic, Moon, RotateCw, Search, Sun, X, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ChevronRight, LayoutGrid, MapPin, Mic, Moon, RotateCw, Search, Sun, X, ZoomOut } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { api, picture } from '../api';
 import { Empty, Link, placeLine, statusLine } from '../components/Bits';
@@ -10,7 +10,7 @@ import type { Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
-import { go, goBack, letGo } from '../lib/router';
+import { go, goBack, letGo, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
@@ -97,11 +97,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [typing, setTyping] = useState(false);
   const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
   const [line, setLine] = useState<string>(); // what an ornament has to say
+  const [met, setMet] = useState<Id>(); // the ornament that was tapped
   const [close, setClose] = useState(false);
   const wanted = useDeferredValue(query);
 
   const heldId = asked ?? named;
   const held = heldId ? library.items.get(heldId) : undefined;
+  const thing = met ? library.items.get(met) : undefined;
   // The book in your hand, or else the ornament, the shelf or the bookcase you stand in front of.
   const front = () => {
     if (held) return `item:${held.id}`;
@@ -123,6 +125,9 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     },
     [asked, unitId],
   );
+  // Back leads out of the room only from where you came in: first what was typed goes, then you step back from the shelf.
+  useCover(Boolean(query) && !held && !talking, () => setQuery(''));
+  useCover(close && !held && !talking && !query, () => stage.current?.home());
   const acts = useRef({ pick, open: () => {}, touched: () => {} });
   acts.current = {
     pick,
@@ -143,6 +148,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       open: () => acts.current.open(),
       touched: () => acts.current.touched(),
       say: setLine,
+      met: setMet,
       close: setClose,
     };
     try {
@@ -397,12 +403,22 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       </div>
 
       <div className="twin__bottom" ref={bottom}>
-        {line && (!held || held.kind === 'prop') && !talking && (
-          <p className="twin__hint twin__line" role="status">
-            {line}
-          </p>
+        {thing && !held && !talking && !wanted.trim() ? (
+          <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
+            <b>{library.titleOf(thing)}</b>
+            {line && <span role="status">{line}</span>}
+            <ChevronRight aria-hidden />
+          </Link>
+        ) : (
+          line &&
+          (!held || held.kind === 'prop') &&
+          !talking && (
+            <p className="twin__hint twin__line" role="status">
+              {line}
+            </p>
+          )
         )}
-        {fresh && !line && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
+        {fresh && !line && !thing && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
         {held && !talking && <HeldCard library={library} item={held} sorted={order !== 'real'} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
         {talking && (

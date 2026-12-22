@@ -208,6 +208,23 @@ button.twin__say {
   width: 17px;
   height: 17px;
 }
+.twin__met {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding-right: 9px;
+  pointer-events: auto;
+}
+.twin__met b {
+  font-weight: 650;
+}
+.twin__met svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
 .twin__orders {
   display: flex;
   gap: 2px;

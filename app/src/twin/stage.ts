@@ -27,6 +27,8 @@ export interface Hooks {
   touched: () => void;
   /** An ornament has something to say, or nothing any more. */
   say: (text: string | undefined) => void;
+  /** An ornament was woken; or it is no longer what somebody is looking at. */
+  met: (item: Id | undefined) => void;
   /** We are close to a shelf, or the whole bookcase is in view again. */
   close: (close: boolean) => void;
 }
@@ -412,6 +414,7 @@ export class Stage {
   /** The whole bookcase. */
   home(now = false) {
     if (!this.shown) return;
+    this.hooks.met(undefined);
     const { width, height } = this.shown.unit;
     this.leave();
     this.orbit.yaw = this.orbit.pitch = 0;
@@ -429,6 +432,12 @@ export class Stage {
     if (this.visited && (this.visiting || performance.now() - this.visited.at < 45_000)) return { item: this.visited.id };
     if (this.isHome || this.order !== 'real' || this.goal.d > 2.1) return {};
     return { shelf: shelfAt(this.spaces, this.goal.x, this.goal.y) };
+  }
+
+  /** What belongs to the room itself, for the librarian. */
+  get around() {
+    const wide = this.room?.unit.width ?? 0;
+    return this.room?.fixtures.map(({ kind, at: [x] }) => ({ kind, side: x < 0 ? 'to the left of the bookcase' : x > wide ? 'to the right of the bookcase' : 'in front of the bookcase' }));
   }
 
   get isHome() {
@@ -763,6 +772,7 @@ export class Stage {
     this.hooks.touched();
     if (this.called && thing.placed.of.includes(this.called.id)) this.called.there = true;
     else this.hooks.pick(undefined);
+    this.hooks.met(thing.placed.of[0]);
     thing.playing = true;
     this.visited = { id: this.called?.there ? this.called.id : (thing.placed.of[0] ?? thing.placed.id), at: performance.now() };
     thing.ornament.play();
@@ -1022,17 +1032,21 @@ export class Stage {
   private tap(x: number, y: number, when: number) {
     this.hooks.touched();
     if (this.hitsHero(x, y)) return this.hooks.open();
+    this.hooks.met(undefined);
     const thing = this.thingAt(x, y);
     if (thing) return this.play(thing);
-    if (this.visiting) return this.leave();
+    // Beside the ornament we came for: back from it, and straight on to the book under the finger.
+    const from = this.visiting;
+    if (from) this.leave();
     const at = this.pointAt(x, y);
     const twice = when - this.lastTap.t < 320 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30;
     this.lastTap = { t: when, x, y };
     if (twice && this.cameCloser) return; // a double tap only comes closer: it doesn't also take out what is there now
     this.cameCloser = false;
-    if (!at) return this.hooks.pick(undefined);
+    if (!at) return from ? undefined : this.hooks.pick(undefined);
     const space = this.spaces.find((s) => at[0] > s.left - 0.02 && at[0] < s.right + 0.02 && at[1] > s.floor - 0.02 && at[1] < s.tallest + 0.02);
     const far = this.view.d > (space ? this.shelfDistance(space) * 1.15 : 1.5); // from here the books are too thin to hit
+    if (from && (far || !space)) return this.called ? this.hooks.pick(undefined) : undefined;
     if (far && !this.hero) {
       this.cameCloser = !!space;
       return space ? this.frameShelf(space, at[0]) : this.hooks.pick(undefined);
