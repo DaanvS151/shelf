@@ -93,6 +93,8 @@ export class Stage {
   /** The ornament we went to look at, from its own best side. */
   private visiting?: { thing: Thing; view: Angle; back: View };
   private visited?: { id: Id; at: number };
+  /** The ornament somebody asked for by name, and whether we have been there. */
+  private called?: { id: Id; there: boolean };
   private shown?: Shown;
   private spaces: Space[] = [];
   private arrangement?: Arrangement;
@@ -245,10 +247,12 @@ export class Stage {
         ornament.group.rotation.y = placed.turn;
         const there = this.order === 'real' || !placed.onShelf ? 1 : 0;
         ornament.group.scale.setScalar(Math.max(there, 1e-4));
-        this.things.push({ placed, ornament, kit, playing: false, there });
+        const thing = { placed, ornament, kit, playing: false, there };
+        this.things.push(thing);
         this.scene.add(ornament.group);
         if (this.order === 'real' && (placed.onShelf || placed.rows.length)) this.place(false); // the books stand back a little behind it
         this.wake();
+        if (this.called && !this.called.there && placed.of.includes(this.called.id)) this.play(thing);
       } catch (error) {
         kit.dispose();
         if (!signal.aborted) console.warn(placed.spec.kind, error); // the shelf is fine without it
@@ -537,6 +541,7 @@ export class Stage {
 
   /** Off the screen: nothing moves and nothing is drawn, but everything stays as it is. */
   sleep() {
+    this.called = undefined;
     this.leave();
     this.asleep = true;
     // A finger that is still down is lifted somewhere else, and we never hear of it.
@@ -728,11 +733,35 @@ export class Stage {
     this.wake();
   }
 
+  /** Goes to an ornament and wakes it, as a finger would; or as soon as it stands there. Without one: back again. */
+  visit(id?: Id) {
+    if (this.called?.id === id) return;
+    const before = this.called;
+    this.called = id ? { id, there: false } : undefined;
+    if (!id) {
+      if (before && this.visiting?.thing.placed.of.includes(before.id)) this.leave();
+      return this.wake();
+    }
+    const thing = this.things.find((t) => t.placed.of.includes(id));
+    if (thing) return this.play(thing);
+    // It isn't there yet, or nobody knows how to make it: then at least its shelf.
+    const item = this.shown?.library.items.get(id);
+    const space = this.spaces.find((s) => s.shelf === item?.shelf);
+    if (space && item) this.frameShelf(space, item.box ? ((item.box[0] + item.box[2]) / 2) * MM : (space.left + space.right) / 2);
+  }
+
+  /** Once more. */
+  again() {
+    const thing = this.things.find((t) => this.called && t.placed.of.includes(this.called.id));
+    if (thing) this.play(thing);
+  }
+
   private play(thing: Thing) {
     this.hooks.touched();
-    this.hooks.pick(undefined);
+    if (this.called && thing.placed.of.includes(this.called.id)) this.called.there = true;
+    else this.hooks.pick(undefined);
     thing.playing = true;
-    this.visited = { id: thing.placed.id, at: performance.now() };
+    this.visited = { id: this.called?.there ? this.called.id : (thing.placed.of[0] ?? thing.placed.id), at: performance.now() };
     thing.ornament.play();
     const { view, size } = thing.ornament;
     if (view) {

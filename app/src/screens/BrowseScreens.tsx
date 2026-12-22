@@ -1,5 +1,5 @@
 /** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
-import { BookOpen, Camera, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
+import { BookOpen, Box as Cube, Camera, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
@@ -673,6 +673,11 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
           {item.where.spot && <p>{capital(item.where.spot)}</p>}
           {unit && <PlacePhoto item={item} unit={unit} alt={name} />}
         </div>
+        <p className="buttons">
+          <Link className="button button--soft" to={`/explore?item=${item.id}`}>
+            <Cube aria-hidden /> See it in 3D
+          </Link>
+        </p>
         <AskRow about={`item:${item.id}`} />
         <p>
           <button type="button" className="textlink" onClick={isBook}>

@@ -108,6 +108,11 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     const { item, shelf } = stage.current?.facing ?? {};
     return item && library.items.has(item) ? `item:${item}` : shelf ? `shelf:${shelf}` : unit && `unit:${unit.id}`;
   };
+  // Ornaments are put away while the books are sorted.
+  useEffect(() => {
+    if (held?.kind === 'prop') setOrder('real');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heldId]);
   const talk = useTalk((about = front()) => ({ about, tells: onScreen(library, about, 'They are walking along their shelves in 3D.') }));
 
   const pick = useCallback(
@@ -250,8 +255,11 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
 
   useEffect(() => {
     if (phase !== 'ready') return;
-    const inThisRoom = held && unitOf(held.id) === unit?.id;
-    stage.current?.choose(inThisRoom ? heroOf(library, held) : undefined);
+    const inThisRoom = held && unitOf(held.id) === unit?.id ? held : undefined;
+    const hero = inThisRoom && heroOf(library, inThisRoom);
+    stage.current?.choose(hero);
+    // An ornament isn't taken off its shelf: we go to it, and it comes alive.
+    stage.current?.visit(inThisRoom?.kind === 'prop' && !hero ? inThisRoom.id : undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heldId, library, unit?.id, phase, drawn]);
 
@@ -365,16 +373,15 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           </div>
         )}
         {wanted.trim() && !lit?.length && <p className="twin__say">Not on the shelves</p>}
-        {wanted.trim() && lit && lit.length > 0 && !here?.length && (
-          <p className="twin__say">
-            Not in this room.{' '}
-            {inOtherRooms.map(([u, n]) => (
-              <button key={u.id} type="button" onClick={() => move(u.id)}>
-                {`${n} in the ${roomName(library, u).toLowerCase()}`}
-              </button>
-            ))}
-          </p>
-        )}
+        {wanted.trim() &&
+          lit &&
+          lit.length > 0 &&
+          !here?.length &&
+          inOtherRooms.map(([u, n]) => (
+            <button key={u.id} type="button" className="twin__say" onClick={() => move(u.id)}>
+              Not in this room. <u>{`${n} in the ${roomName(library, u).toLowerCase()}`}</u>
+            </button>
+          ))}
       </div>
 
       <div className="twin__tools">
@@ -390,13 +397,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       </div>
 
       <div className="twin__bottom" ref={bottom}>
-        {line && !held && !talking && (
+        {line && (!held || held.kind === 'prop') && !talking && (
           <p className="twin__hint twin__line" role="status">
             {line}
           </p>
         )}
         {fresh && !line && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
-        {held && !talking && <HeldCard library={library} item={held} sorted={order !== 'real'} onTurn={() => stage.current?.flip()} onClose={() => pick(undefined)} />}
+        {held && !talking && <HeldCard library={library} item={held} sorted={order !== 'real'} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
         {talking && (
           <section className="twin__talk">
@@ -434,9 +441,10 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   );
 }
 
-function HeldCard({ library, item, sorted, onTurn, onClose }: { library: Library; item: Item; sorted: boolean; onTurn: () => void; onClose: () => void }) {
+function HeldCard({ library, item, sorted, onTurn, onAgain, onClose }: { library: Library; item: Item; sorted: boolean; onTurn: () => void; onAgain: () => void; onClose: () => void }) {
   const book = library.bookOf(item);
   const copy = item.copy ? library.copies.get(item.copy) : undefined;
+  const thing = item.kind === 'prop';
   return (
     <section className="twin__card">
       <div>
@@ -447,16 +455,16 @@ function HeldCard({ library, item, sorted, onTurn, onClose }: { library: Library
           {(copy && statusLine(copy)) ?? `${sorted ? 'Really ' : ''}${placeLine(item)}`}
         </p>
       </div>
-      <button type="button" className="round" aria-label="Put it back" onClick={onClose}>
+      <button type="button" className="round" aria-label={thing ? 'Close' : 'Put it back'} onClick={onClose}>
         <X />
       </button>
       <div className="twin__do">
         <Link to={book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`} className="button">
-          {book ? 'About this book' : 'Say what it is'}
+          {book ? 'About this book' : thing ? 'More about it' : 'Say what it is'}
         </Link>
-        <button type="button" className="button button--soft" onClick={onTurn}>
+        <button type="button" className="button button--soft" onClick={thing ? onAgain : onTurn}>
           <RotateCw aria-hidden />
-          Turn over
+          {thing ? 'Once more' : 'Turn over'}
         </button>
       </div>
     </section>
@@ -466,7 +474,7 @@ function HeldCard({ library, item, sorted, onTurn, onClose }: { library: Library
 function FoundStrip({ library, items, onPick }: { library: Library; items: Item[]; onPick: (id: Id) => void }) {
   return (
     <section className="twin__found">
-      <p>{plural(items.length, 'book')} here</p>
+      <p>{items.some((i) => i.kind !== 'prop') ? plural(items.length, 'book') : plural(items.length, 'ornament')} here</p>
       <ul>
         {items.slice(0, 40).map((item) => {
           const book = library.bookOf(item);
@@ -474,6 +482,7 @@ function FoundStrip({ library, items, onPick }: { library: Library; items: Item[
             <li key={item.id}>
               <button type="button" onClick={() => onPick(item.id)}>
                 {book && <BookCover book={book} width={34} copy={item.copy} />}
+                {item.kind === 'prop' && item.image && <img src={picture(item.image, 120)} alt="" />}
                 <span>{library.titleOf(item)}</span>
               </button>
             </li>

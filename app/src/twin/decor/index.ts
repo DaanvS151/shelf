@@ -37,6 +37,8 @@ export interface Fixture {
 
 export interface Placed {
   id: Id;
+  /** What it stands for in the library: itself, all the pieces of the chess set, or what was seen on the shelves of something in the room. */
+  of: Id[];
   spec: Spec;
   at: [x: number, y: number, z: number];
   turn: number;
@@ -62,16 +64,21 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
   const onShelves: Placed[] = [];
   const inRoom: Placed[] = [];
   const chess: Item[] = [];
+  const seen = new Map<string, Id[]>(); // of what stands in the room itself
   for (const shelf of unit.compartments) {
     for (const item of library.itemsOn(shelf.id)) {
       const kind = item.kind === 'prop' ? kindOf(item) : undefined;
-      if (!kind || !item.box || fixtures.some((f) => f.kind === kind && kind !== 'chess')) continue;
+      if (!kind || !item.box) continue;
+      if (kind !== 'chess' && fixtures.some((f) => f.kind === kind)) {
+        seen.set(kind, [...(seen.get(kind) ?? []), item.id]);
+        continue;
+      }
       if (kind === 'chess') {
         chess.push(item);
         continue;
       }
       const spec = specOf(item, (shelf.depth ?? unit.depth) * MM - 0.03);
-      if (spec) onShelves.push({ id: item.id, spec, at: [((item.box[0] + item.box[2]) / 2) * MM, tall - item.box[3] * MM, 0], turn: 0, onShelf: true, rows: [] });
+      if (spec) onShelves.push({ id: item.id, of: [item.id], spec, at: [((item.box[0] + item.box[2]) / 2) * MM, tall - item.box[3] * MM, 0], turn: 0, onShelf: true, rows: [] });
     }
   }
   for (const f of fixtures) {
@@ -79,7 +86,7 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
     const at: [number, number, number] = [f.at[0] * scale.wide, f.at[1] * scale.tall, f.at[2] * scale.wide];
     const spec: Spec = { kind: f.kind, label: '', size: [f.size[0], f.size[1]], deepest: f.size[2] };
     const turn = f.turn ?? 0;
-    const placed: Placed = { id: `room-${f.kind}`, spec, at, turn, onShelf: false, rows: [] };
+    const placed: Placed = { id: `room-${f.kind}`, of: f.kind === 'chess' ? chess.map((p) => p.id) : (seen.get(f.kind) ?? []), spec, at, turn, onShelf: false, rows: [] };
     if (f.kind === 'chess') {
       if (!chess.length) continue;
       const stands = rowsOf(chess, tall);
