@@ -428,6 +428,10 @@ right on the page of the ornament. One that nobody has made yet is its own photo
 only has a plain shape in its place, for the shadow. The shape of the Buddha comes from `buddha.py`
 and travels along in the code.
 
+A shelf that is drawn flat (the home page, a shelf page, search) shows a still picture of the same
+ornament, from [`twin/decor/stills`](../app/src/twin/decor/stills). When an ornament changes, run
+`node src/twin/decor/stills/make.mjs` next to `npm run dev`, which takes them again.
+
 ### Making the rooms again
 
 That is only worth it when a bookcase has been filled very differently, or with better measurements
