@@ -7,6 +7,7 @@ import { Box3, CustomToneMapping, Matrix4, PerspectiveCamera, Raycaster, Scene, 
 import type { Id, Unit } from '../data/types';
 import { asItIs, blocksOf, footOf, solidsOf, sorted, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
+import { CloseUps, type Wanted } from './close';
 import { maker, ornamentsOf, type Placed } from './decor';
 import { Kit, type Angle, type Ornament } from './decor/kit';
 import { Sounds } from './decor/sound';
@@ -35,6 +36,8 @@ export interface Shown {
   scene?: string;
   atlas?: Atlas;
   sheet?: string;
+  /** The address of the full picture of one spine. */
+  spine?: (solid: Solid) => string | undefined;
 }
 
 interface View {
@@ -79,6 +82,7 @@ export class Stage {
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private room?: RoomModel;
   private books?: Books;
+  private closeUps?: CloseUps;
   private hero?: Hero;
   private returning: Hero[] = [];
   private things: Thing[] = [];
@@ -181,6 +185,7 @@ export class Stage {
     this.spaces = spacesOf(unit);
     this.books = new Books(solidsOf(library, unit), room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => library.titleOf(s.item));
     this.scene.add(this.books.mesh);
+    this.closeUps = new CloseUps(this.renderer, this.books, () => this.wake());
     this.time = time;
     this.dusk = time === 'evening' ? 1 : 0;
     room.mood.evening.value = this.dusk;
@@ -280,11 +285,13 @@ export class Stage {
     if (this.books) {
       this.scene.remove(this.books.mesh);
       this.books.dispose();
+      this.closeUps?.dispose();
     }
     this.shown = shown;
     const { unit, library } = shown;
     this.books = new Books(solidsOf(library, unit), this.room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => library.titleOf(s.item));
     this.scene.add(this.books.mesh);
+    this.closeUps = new CloseUps(this.renderer, this.books, () => this.wake());
     this.place(false);
     this.books.seek(this.found);
     const held = this.hero;
@@ -569,6 +576,7 @@ export class Stage {
     }
     if (this.close !== !this.isHome) this.hooks.close((this.close = !this.isHome));
     if (!draw) return;
+    if (!this.fingers.size && !this.hero && Math.abs(this.goal.d - this.view.d) < 0.12) this.lookCloser();
     this.placePlates();
     if (this.fewer) this.scaleTo(this.fewer); // this empties the canvas, so only just before drawing
     this.fewer = undefined;
@@ -621,6 +629,26 @@ export class Stage {
       if (step && whole) this.goal = this.within({ ...this.goal, d: 99 }); // panels came or went: still the whole bookcase
     }
     return far > 0.0006;
+  }
+
+  /** Asks for sharp pictures of the books that are in view, or will be once the camera has arrived. */
+  private lookCloser() {
+    const { books, closeUps, shown, goal } = this;
+    if (!books || !closeUps || !shown?.spine || this.visiting) return;
+    const density = Math.min(devicePixelRatio || 1, 2.5) / this.scaleAt(goal.d);
+    const [wide, high] = [this.halfWide() * goal.d, this.halfTall() * goal.d];
+    const seen: (Wanted & { off: number })[] = [];
+    for (const s of books.solids) {
+      const p = this.arrangement?.poses.get(s.id);
+      if (!p || density < books.fineness(s.id)) continue;
+      const [t, h, deep] = s.size;
+      const lying = Math.abs(Math.sin(p.roll)) > 0.7;
+      const [w2, h2] = s.faceOut ? [deep / 2, h / 2] : lying ? [h / 2, t / 2] : [t / 2, h / 2];
+      const off = Math.max((Math.abs(p.x + (s.faceOut ? w2 : 0) - goal.x) - w2) / wide, (Math.abs(p.y - goal.y) - h2) / high);
+      const url = off < 1.05 && shown.spine(s);
+      if (url) seen.push({ id: s.id, url, size: s.faceOut ? [deep, h] : s.item.flat && !s.item.art ? [h, t] : [t, h], off });
+    }
+    closeUps.look(seen.sort((a, b) => a.off - b.off).slice(0, 90), density);
   }
 
   // ------------------------------------------------------------------------------------ labels
@@ -971,6 +999,8 @@ export class Stage {
     this.hero = undefined;
     if (this.books) this.scene.remove(this.books.mesh);
     this.books?.dispose();
+    this.closeUps?.dispose();
+    this.closeUps = undefined;
     this.unfurnish();
     if (this.room) this.scene.remove(this.room.group);
     this.room?.dispose();

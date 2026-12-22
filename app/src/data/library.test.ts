@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { sizeOf } from '../components/Spine';
 import { Library, names, type Hit } from './library';
-import { runOf, type Item, type Snapshot, type Unit } from './types';
+import { runOf, type Art, type Item, type Snapshot, type Unit } from './types';
+
+/** The upright box around a rectangle that was turned about its middle. */
+function rotated(x: number, y: number, w: number, h: number, degrees: number): [number, number, number, number] {
+  const [c, s] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+  const [halfW, halfH] = [(w * c + h * s) / 2, (h * c + w * s) / 2];
+  return [x - halfW, y - halfH, x + halfW, y + halfH];
+}
 
 /** A library with only what a test is about. */
 const library = (parts: Partial<Snapshot>) =>
@@ -185,6 +193,26 @@ describe('one book', () => {
     expect(home.book('Emma')).toMatchObject({ byline: 'Jane Austen', copies: [{ id: 'c' }], places: [{ id: 'i' }] });
     expect(home.booksBy('Jane Austen')).toHaveLength(3);
     expect(home.shelves.get('s')).toMatchObject({ room: { name: 'Study' }, unit: { name: 'White bookcase' } });
+  });
+
+  it('as it was printed is as wide as its spine, not as what the photo showed next to it', () => {
+    const shown = (item: Partial<Item>, art: Partial<Art>) =>
+      library({
+        ...books(['Dune']),
+        copies: [{ id: 'c', work: 'Dune', status: 'on_shelf', art: { spine: 'art/1.webp', finish: 'matt', ...art } }],
+        items: [{ id: 'i', copy: 'c', kind: 'book', shelf: 's', where, ...item }],
+      }).items.get('i')!;
+    // The left half of what was measured is the spine.
+    const half: Partial<Art> = { share: [0, 0.5] };
+    expect(shown({ box: [100, 50, 160, 250] }, {}).box).toEqual([100, 50, 160, 250]);
+    expect(shown({ box: [100, 50, 160, 250] }, half).box).toEqual([100, 50, 130, 250]);
+    expect(shown({ box: [100, 50, 160, 250], front: true }, half)).toMatchObject({ box: [100, 50, 130, 250], front: undefined });
+    expect(shown({ box: [100, 190, 300, 250], flat: true }, half).box).toEqual([100, 220, 300, 250]);
+
+    const leaning = shown({ box: rotated(130, 150, 60, 200, 20), lean: 20 }, half);
+    rotated(130 - 15 * Math.cos(Math.PI / 9), 150 - 15 * Math.sin(Math.PI / 9), 30, 200, 20).forEach((at, n) => expect(leaning.box![n]).toBeCloseTo(at, 6));
+    expect(sizeOf(leaning)[0]).toBeCloseTo(30, 6);
+    expect(sizeOf(leaning)[1]).toBeCloseTo(200, 6);
   });
 
   it('has a reading for each person', () => {

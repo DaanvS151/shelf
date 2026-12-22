@@ -70,3 +70,12 @@ float shadeAt(vec3 p) {
   return 1.0 - shade.w * exp(-dot(away, away) * 2.2) * smoothstep(0.35, 0.0, abs(p.z));
 }
 `;
+
+/** Gold on a spine is a colour in its picture; here it becomes metal. Needs LIGHT. `printed` is linear. */
+export const GOLD = /* glsl */ `
+vec3 gilded(vec3 seen, vec3 printed, vec3 n, vec3 v, float lit) {
+  float gold = smoothstep(1.9, 3.4, printed.r / (printed.b + 0.012)) * smoothstep(0.52, 0.72, printed.g / (printed.r + 0.001)) * smoothstep(0.1, 0.3, printed.r);
+  vec3 shine = mirror(reflect(-v, n), 2.6) * vec3(1.0, 0.78, 0.42);
+  return mix(seen, seen * 0.62 + shine * 0.7 * lit, gold);
+}
+`;

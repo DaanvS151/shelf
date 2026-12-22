@@ -122,7 +122,7 @@ export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): A
     const y = inside(tall - box[3] * MM, tall - box[1] * MM, space?.floor, space?.tallest);
     const z = FRONT - 0.012 * chance(s.id) - Math.min(behind(things, box, tall), 0.16);
     if (s.faceOut) poses.set(s.id, { x: x - s.size[2] / 2, y, z: z - s.size[0] / 2, roll: 0, yaw: -QUARTER });
-    else poses.set(s.id, { x, y, z, roll: flat ? QUARTER : (-(lean ?? 0) * Math.PI) / 180, yaw: 0 });
+    else poses.set(s.id, { x, y, z, roll: (flat ? QUARTER : (-(lean ?? 0) * Math.PI) / 180) + (s.item.art?.flipped ? Math.PI : 0), yaw: 0 });
   }
   // Books put on a shelf by hand: we know the shelf, not the spot. They go where there is room.
   for (const s of later) {

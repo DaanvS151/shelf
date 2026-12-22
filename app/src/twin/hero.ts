@@ -17,7 +17,7 @@ import {
 import { inkOn } from '../components/Cover';
 import type { Pose, Solid } from './arrange';
 import { ease, paintSpine } from './books';
-import { colour3, LIGHT, nothing } from './light';
+import { colour3, GOLD, LIGHT, nothing } from './light';
 import { picture, type RoomModel } from './room';
 
 export interface HeroBook {
@@ -26,7 +26,7 @@ export interface HeroBook {
   byline: string;
   about?: string;
   year?: number;
-  /** Addresses of the pictures we have. */
+  /** Addresses of the pictures we have. A spine as it was printed stands upright, whichever way the book lies. */
   spine?: string;
   cover?: string;
 }
@@ -50,10 +50,11 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D map;
 uniform vec3 colour, dayOpen, eveningOpen;
 uniform vec3 key;
-uniform float pages, sheen, forth;
+uniform float pages, sheen, forth, bound;
 varying vec2 vUv;
 varying vec3 vWorld, vNormal, vLocal;
 ${LIGHT}
+${GOLD}
 void main() {
   vec3 base = colour * texture2D(map, vUv).rgb;
   if (pages > 0.5) {
@@ -69,6 +70,7 @@ void main() {
   vec3 seen = base * open * lit * mix(0.8, 1.75, forth);
   float f = 0.035 + 0.6 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
   seen += mirror(reflect(-v, n), 2.4) * f * sheen;
+  if (bound > 0.5) seen = gilded(seen, base, n, v, 1.6);
   gl_FragColor = vec4(seen, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -127,8 +129,10 @@ export class Hero {
     this.widen(d);
 
     const spineMap = book.spine && !solid.faceOut ? undefined : this.canvas(spineOf(book));
-    const spine = this.material(spineMap ?? nothing, spineMap ? [1, 1, 1] : plain.map((c) => c * 2), 0.55);
-    this.group.add(right, left, block, new Mesh(this.keep(spineShape(t, h, Boolean(solid.item.flat && !spineMap))), spine));
+    const { art } = solid.item;
+    const gilt = ['cloth', 'leather'].includes(art?.finish ?? '') ? 1 : 0;
+    const spine = this.material(spineMap ?? nothing, spineMap ? [1, 1, 1] : plain.map((c) => c * 2), art?.finish === 'gloss' ? 0.9 : 0.55, false, gilt);
+    this.group.add(right, left, block, new Mesh(this.keep(spineShape(t, h, Boolean(solid.item.flat && !spineMap && !art))), spine));
 
     const signal = this.abort.signal;
     const load = (url: string, into: ShaderMaterial, bright: number, then?: (texture: Texture) => void) =>
@@ -141,7 +145,7 @@ export class Hero {
           wake();
         })
         .catch(() => {}); // the drawn cover stays
-    if (book.spine && !solid.faceOut) void load(book.spine, spine, light);
+    if (book.spine && !solid.faceOut) void load(book.spine, spine, art ? 1 : light);
     const face = book.cover ?? (solid.faceOut ? book.spine : undefined);
     if (face)
       void load(face, front, book.cover ? 1 : light, (texture) => {
@@ -254,11 +258,12 @@ export class Hero {
     return before !== this.progress || turning || this.settled < 5;
   }
 
-  private material(map: Texture, colour: number[], sheen: number, pages = false): ShaderMaterial {
+  private material(map: Texture, colour: number[], sheen: number, pages = false, bound = 0): ShaderMaterial {
     return this.keep(
       new ShaderMaterial({
         uniforms: {
           ...this.room.mood,
+          bound: { value: bound },
           map: { value: map },
           colour: { value: colour3(colour) },
           dayOpen: { value: this.room.spines.open.day },

@@ -62,14 +62,19 @@ const nowIs = (): Time => {
 
 /** What the 3D view of a bookcase depends on. */
 const contents = (library: Library, unit: Unit) =>
-  unit.width + unit.compartments.flatMap((c) => library.itemsOn(c.id).map((i) => `${i.id}${i.image ?? library.titleOf(i)}${i.copy}${i.box}${i.shelf}`)).join();
+  unit.width + unit.compartments.flatMap((c) => library.itemsOn(c.id).map((i) => `${i.id}${i.art?.spine ?? i.image ?? library.titleOf(i)}${i.copy}${i.box}${i.shelf}`)).join();
+
+const pictureOf = ({ item }: { item: Item }) => {
+  const name = item.art?.spine ?? item.image;
+  return name && picture(name);
+};
 
 /** Draws it, in the room that is there already or in its own. False when it has to do without the pictures of its spines. */
 async function draw(on: Stage, library: Library, unit: Unit, same: boolean, wanted: () => boolean): Promise<boolean> {
   const sheet = await api.spines(unit.id).catch(() => undefined);
   if (!wanted()) return false;
   const known = sheet && Object.keys(sheet.at).length > 0;
-  const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined };
+  const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined, spine: pictureOf };
   return (await (same ? on.refresh(shown) : on.show(shown))) && Boolean(sheet);
 }
 
@@ -482,6 +487,7 @@ function heroOf(library: Library, item: Item) {
   const book = library.bookOf(item);
   const place = library.shelves.get(item.shelf);
   if (!place) return undefined;
+  const cover = library.copies.get(item.copy ?? '')?.front ?? book?.work.cover;
   const solid = solidsOf(library, place.unit).find((s) => s.id === item.id);
   return (
     solid && {
@@ -490,8 +496,8 @@ function heroOf(library: Library, item: Item) {
       byline: book?.byline ?? '',
       about: book?.work.about,
       year: book?.work.year,
-      spine: item.image && picture(item.image),
-      cover: book?.work.cover && picture(book.work.cover, 800),
+      spine: pictureOf({ item }),
+      cover: cover && picture(cover, 800),
     }
   );
 }

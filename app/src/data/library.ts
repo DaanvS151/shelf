@@ -1,7 +1,8 @@
 /** The whole library in memory, indexed for instant lookups and search. */
 import MiniSearch, { type SearchOptions } from 'minisearch';
+import { unlean } from '../lib/geometry';
 import { heldIn } from './types';
-import type { Author, Compartment, Copy, Id, Item, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
+import type { Art, Author, Compartment, Copy, Id, Item, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
 
 export interface Book {
   work: Work;
@@ -66,6 +67,22 @@ function spelled(n: number): string {
   return n > 1000 && n < 2000 ? `${spelled(Math.floor(n / 100))} ${spelled(n % 100)}` : String(n);
 }
 
+/** What was measured can hold a bit of the cover next to the spine; that part goes. */
+function spineOnly({ box, flat, lean = 0 }: Item, { share }: Art): Item['box'] {
+  if (!box || !share) return box;
+  const [x0, y0, x1, y1] = box;
+  const [from, to] = share;
+  // Turned upright, the bottom of a lying book is on the left.
+  if (flat) return [x0, y1 - to * (y1 - y0), x1, y1 - from * (y1 - y0)];
+  const [wide, high] = lean ? unlean(box, lean) : [x1 - x0, y1 - y0];
+  const [sin, cos] = [Math.sin((lean * Math.PI) / 180), Math.cos((lean * Math.PI) / 180)];
+  const w = wide * (to - from);
+  const aside = wide * ((from + to) / 2 - 0.5);
+  const [x, y] = [(x0 + x1) / 2 + aside * cos, (y0 + y1) / 2 + aside * sin];
+  const [halfWide, halfHigh] = [(w * cos + high * Math.abs(sin)) / 2, (high * cos + w * Math.abs(sin)) / 2];
+  return [x - halfWide, y - halfHigh, x + halfWide, y + halfHigh];
+}
+
 export class Library {
   readonly rooms: Map<Id, Room>;
   readonly units: Map<Id, Unit>;
@@ -92,7 +109,8 @@ export class Library {
     this.copies = byId(data.copies);
     const items = data.items.map((i) => {
       const art = i.copy && this.copies.get(i.copy)?.art;
-      return art ? { ...i, art } : i;
+      // It has a spine to show, so it stands that way, even when more of its cover was in the photo.
+      return art ? { ...i, art, box: spineOnly(i, art), front: undefined } : i;
     });
     this.items = byId(items);
     this.series = byId(data.series);

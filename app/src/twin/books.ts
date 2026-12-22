@@ -20,8 +20,8 @@ import {
 import { inkOn } from '../components/Cover';
 import type { Id } from '../data/types';
 import { chance, type Pose, type Solid, type Space } from './arrange';
-import { exposures } from './exposure';
-import { LIGHT, nothing } from './light';
+import { looksOf, type Looks } from './exposure';
+import { GOLD, LIGHT, nothing } from './light';
 import type { RoomModel } from './room';
 
 export interface Atlas {
@@ -76,12 +76,14 @@ attribute vec4 place;  // x, y, z, roll
 attribute vec4 dims;   // thickness, height, depth, yaw
 attribute vec4 spot;   // where its picture is on the sheet
 attribute vec4 cloth;  // colour of the cover; kind of picture
+attribute vec4 nearby; // where its picture is on the sheet for close by
+attribute vec2 skin;   // how much of that one is shown; what it is bound in
 attribute vec3 mark;   // -1 steps back .. 0 .. 1 found; a steady random number; how much light its photo lacked
 uniform vec4 hop;      // a bump runs along the shelves: from where, for how long already, how high
 uniform vec4 rock;     // one shelf dances: its left, right and floor, and how far they lean
 uniform float beat;
 varying vec3 vWorld, vNormal, vLocal;
-varying vec2 vPicture;
+varying vec2 vPicture, vClose, vSkin;
 varying vec3 vMark;
 varying vec4 vCloth;
 varying float vFace;
@@ -128,21 +130,24 @@ void main() {
   if (cloth.w > 1.5 && cloth.w < 2.5) on = vec2(1.0 - vLocal.z, vLocal.y);
   else if (cloth.w > 0.5 && cloth.w < 1.5) on = vec2(1.0 - vLocal.y, vLocal.x);
   vPicture = spot.xy + on * spot.zw;
+  vClose = nearby.xy + on * nearby.zw;
+  vSkin = skin;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
 const FRAGMENT = /* glsl */ `
-uniform sampler2D sheet, own;
+uniform sampler2D sheet, own, close;
 uniform sampler2D dayLight, eveningLight;
 uniform vec2 lightScale, unitSize;
 uniform vec3 dayOpen, eveningOpen, dayFrom, eveningFrom;
 varying vec3 vWorld, vNormal, vLocal, vSize;
-varying vec2 vPicture;
+varying vec2 vPicture, vClose, vSkin;
 varying vec3 vMark;
 varying vec4 vCloth;
 varying float vFace;
 ${LIGHT}
 
+${GOLD}
 float grain(float x) { return fract(sin(floor(x) * 12.9898) * 43758.5453); }
 
 void main() {
@@ -150,7 +155,7 @@ void main() {
   vec3 paper = vec3(0.70, 0.62, 0.48) * (0.82 + 0.3 * fract(vMark.y * 7.0));
   vec3 base;
   bool pictured = vCloth.w > 1.5 && vCloth.w < 2.5 ? vFace > 0.5 && vFace < 1.5 : vFace < 0.5;
-  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : texture2D(sheet, vPicture).rgb * vMark.z;
+  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : mix(texture2D(sheet, vPicture).rgb, texture2D(close, vClose).rgb, vSkin.x) * vMark.z;
   else if (vFace < 2.5) base = cover;
   else {
     // pages between two boards
@@ -188,7 +193,10 @@ void main() {
   // a little sheen on the cloth
   vec3 v = normalize(cameraPosition - vWorld);
   float f = 0.035 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-  if (vFace < 2.5) seen += mirror(reflect(-v, n), 3.4) * f * 0.45 * (vFace < 0.5 ? 1.0 : out_) * smoothstep(0.0, 0.25, light.g);
+  float glossy = vSkin.y > 0.5 && vSkin.y < 1.5 ? 1.7 : vSkin.y > 1.5 && vSkin.y < 2.5 ? 0.5 : 1.0;
+  if (vFace < 2.5) seen += mirror(reflect(-v, n), 3.4) * f * 0.45 * glossy * (vFace < 0.5 ? 1.0 : out_) * smoothstep(0.0, 0.25, light.g);
+  // gold on cloth and leather catches what is before it
+  if (vFace < 0.5 && vSkin.y > 1.5) seen = gilded(seen, base / vMark.z, n, v, smoothstep(0.0, 0.3, light.g));
   // looking for something: the rest steps back
   float back = max(-vMark.x, 0.0);
   seen = mix(seen, vec3(dot(seen, vec3(0.3, 0.55, 0.15))) * 0.22, back * 0.86);
@@ -197,6 +205,9 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+
+/** What a book can be bound in, by its number in the shader. */
+const BOUND = ['matt', 'gloss', 'cloth', 'leather'];
 
 const UP = new Vector3(0, 1, 0);
 const FORWARD = new Vector3(0, 0, 1);
@@ -222,8 +233,13 @@ export class Books {
   private readonly flights = new Map<number, Flight>();
   private readonly marks: Float32Array;
   private readonly slot = new Map<Id, number>();
+  private readonly near: InstancedBufferAttribute;
+  private readonly skin: InstancedBufferAttribute;
+  /** Books whose sharp picture comes or goes. */
+  private readonly sharpening = new Map<number, number>();
+  private readonly fine = new Map<Id, number>();
   private readonly textures: Texture[];
-  private readonly light: Map<Id, number>;
+  private readonly looks: Looks;
   private fading = false;
   private away?: Id;
   private readonly hopping = { value: new Vector4(0, 0, 9, 0) };
@@ -243,16 +259,22 @@ export class Books {
     this.place = moving(count, 4);
     this.dims = moving(count, 4);
     this.mark = moving(count, 3);
-    this.light = atlas && sheet ? exposures(solids, atlas, sheet.image as ImageBitmap) : new Map<Id, number>();
+    this.near = moving(count, 4);
+    this.skin = moving(count, 2);
+    this.looks = atlas && sheet ? looksOf(solids, atlas, sheet.image as ImageBitmap) : { light: new Map(), edge: new Map() };
     solids.forEach((s, n) => {
       this.slot.set(s.id, n);
       const rect = atlas?.at[s.id];
-      const kind = rect ? (s.faceOut ? 2 : s.item.flat ? 1 : 0) : 3;
+      const kind = rect ? (s.faceOut ? 2 : s.item.flat && !s.item.art ? 1 : 0) : 3;
       if (rect && atlas) {
         const [x, y, w, h] = rect;
+        this.fine.set(s.id, Math.max(w, h) / Math.max(s.size[0], s.size[1]));
         spot.set([(x + 0.5) / atlas.width, 1 - (y + h - 0.5) / atlas.height, (w - 1) / atlas.width, (h - 1) / atlas.height], n * 4);
       } else spot.set(own!.at(s.id), n * 4);
-      colour.set(s.colour);
+      const edge = this.looks.edge.get(s.id);
+      if (edge) colour.setRGB(...edge);
+      else colour.set(s.colour);
+      this.skin.setXY(n, 0, BOUND.indexOf(s.item.art?.finish ?? 'matt'));
       cloth.set([colour.r, colour.g, colour.b, kind], n * 4);
       this.dims.setXYZW(n, ...s.size, 0);
       this.mark.setXYZ(n, 0, chance(s.id), this.lightOf(s.id));
@@ -261,6 +283,8 @@ export class Books {
     geometry.setAttribute('dims', this.dims);
     geometry.setAttribute('mark', this.mark);
     geometry.setAttribute('spot', new InstancedBufferAttribute(spot, 4));
+    geometry.setAttribute('nearby', this.near);
+    geometry.setAttribute('skin', this.skin);
     geometry.setAttribute('cloth', new InstancedBufferAttribute(cloth, 4));
     this.textures = [sheet, own?.texture].filter((t) => t !== undefined);
     const material = new ShaderMaterial({
@@ -268,6 +292,7 @@ export class Books {
         ...room.mood,
         sheet: { value: sheet ?? nothing },
         own: { value: own?.texture ?? nothing },
+        close: { value: nothing },
         dayLight: room.spines.day,
         eveningLight: room.spines.evening,
         lightScale: room.spines.scale,
@@ -289,7 +314,32 @@ export class Books {
 
   /** How many times brighter this book is than its photo (see exposure.ts). */
   lightOf(id: Id): number {
-    return this.light.get(id) ?? 1;
+    return this.looks.light.get(id) ?? 1;
+  }
+
+  /** How many pixels per metre the picture of this book has on the large sheet. */
+  fineness(id: Id): number {
+    return this.fine.get(id) ?? Infinity;
+  }
+
+  /** The sheet with the pictures for close by (see close.ts). */
+  set closeUps(texture: Texture) {
+    this.mesh.material.uniforms.close.value = texture;
+  }
+
+  /** From now on this book is shown from there; without a place it goes back to the large sheet at once. */
+  closer(id: Id, place: [number, number, number, number] | undefined) {
+    const n = this.slot.get(id);
+    if (n === undefined) return;
+    if (place) {
+      this.near.setXYZW(n, ...place);
+      this.near.needsUpdate = true;
+      this.sharpening.set(n, 1);
+    } else {
+      this.sharpening.delete(n);
+      this.skin.setX(n, 0);
+      this.skin.needsUpdate = true;
+    }
   }
 
   /** Puts every book in its place, at once or in flight. */
@@ -388,9 +438,15 @@ export class Books {
       this.mark.needsUpdate = this.place.needsUpdate = moving;
       this.fading = moving;
     }
+    for (const [n, to] of this.sharpening) {
+      const next = Math.min(to, this.skin.getX(n) + dt * 4);
+      this.skin.setX(n, next);
+      this.skin.needsUpdate = true;
+      if (next >= to) this.sharpening.delete(n);
+    }
     const hop = this.hopping.value;
     if (hop.w > 0 && (hop.z += dt) > 1.6) hop.w = 0;
-    return this.flights.size > 0 || this.fading || hop.w > 0;
+    return this.flights.size > 0 || this.fading || this.sharpening.size > 0 || hop.w > 0;
   }
 
   /** The book on this shelf that a line of sight meets first, whichever side of it you see. */
