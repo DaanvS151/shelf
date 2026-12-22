@@ -125,6 +125,29 @@ describe('going around', () => {
     expect(screen().name).toBe('scan');
   });
 
+  it('leads back only once to a screen that had something open on top of itself', async () => {
+    const { go, letGo, screen } = await open();
+    go('/explore');
+    go('/explore?item=i1');
+    letGo('/explore?unit=u1');
+    expect([screen().name, tab.address]).toEqual(['explore', '/explore?unit=u1']);
+    go('/explore?item=i2');
+    letGo('/explore?unit=u1'); // where it was already
+    expect(screen().query.get('item')).toBeNull();
+    tab.back();
+    expect(screen().name).toBe('home');
+  });
+
+  it('stays on that screen when it was opened with it from somewhere else', async () => {
+    const { go, letGo, screen } = await open();
+    go('/book/w1');
+    go('/explore?item=i1');
+    letGo('/explore?unit=u1');
+    expect(tab.address).toBe('/explore?unit=u1');
+    tab.back();
+    expect(screen().name).toBe('book');
+  });
+
   it('opens a screen at its top, and coming back finds the last one where it was', async () => {
     const { go, goBack, screen } = await open();
     tab.scrolled = 840;

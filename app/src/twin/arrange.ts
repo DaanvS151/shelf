@@ -329,7 +329,8 @@ function keyFor(library: Library, s: Solid, order: Order): [group: number, text:
 }
 
 function plateWord(library: Library, order: Order, s: Solid): string {
-  if (order === 'height') return `${Math.round(s.size[1] * 100)} cm`;
+  // No book is that small: of these the photo shows a part.
+  if (order === 'height') return s.size[1] < 0.1 ? '' : `${Math.round(s.size[1] * 100)} cm`;
   const book = library.bookOf(s.item);
   if (order === 'year') return book?.work.year ? String(book.work.year) : '';
   if (order === 'author') return lastName(book?.authors[0]?.name) ?? '';

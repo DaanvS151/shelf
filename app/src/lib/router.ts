@@ -66,6 +66,8 @@ interface Entry {
   scrollY?: number;
   /** The spine or cover that was tapped to leave this screen. */
   held?: string;
+  /** Where back leads. */
+  under?: string;
 }
 
 const here = () => (FRAMED ? '/' : location.pathname + location.search + location.hash);
@@ -146,12 +148,12 @@ export function go(path: string, { replace, tab, still, from }: Going = {}) {
   returned = false;
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
   if (replace) {
-    entry = { path, depth: entry.depth };
+    entry = { path, depth: entry.depth, under: entry.under };
     write('replaceState');
   } else {
     entry = { ...entry, scrollY: window.scrollY, held: from?.dataset.held };
     write('replaceState');
-    entry = { path, depth: entry.depth + 1 };
+    entry = { path, depth: entry.depth + 1, under: entry.path };
     write('pushState');
   }
   carried = from?.dataset.held?.startsWith('cover') ? 'cover' : 'spine';
@@ -164,20 +166,29 @@ export function goBack(otherwise = '/') {
 }
 
 /** Where a row of steps that is done leads to. */
-let landing: string | undefined;
+let landing: { path: string; still?: boolean } | undefined;
 
 /** The end of a row of steps: the first of them makes way for this screen, and back doesn't lead into them. */
 export function finish(path: string, steps: number) {
   if (entry.depth < steps) return go(path, { replace: true });
-  landing = path;
+  landing = { path };
   history.go(-steps);
+}
+
+/** What this screen had opened on top of itself is closed again. Back then doesn't lead to the same screen once more. */
+export function letGo(path: string) {
+  if (landing) landing.path = path; // pressed twice
+  else if (entry.under && parse(entry.under).name === route.name) {
+    landing = { path, still: true };
+    history.back();
+  } else go(path, { replace: true, still: true });
 }
 
 /** The same screen shows something new, and back leads to how it was. */
 export function push(path: string) {
   entry = { ...entry, scrollY: window.scrollY };
   write('replaceState');
-  entry = { path, depth: entry.depth + 1 };
+  entry = { path, depth: entry.depth + 1, under: entry.path };
   write('pushState');
 }
 
@@ -191,9 +202,13 @@ window.addEventListener('popstate', (e) => {
   const before = route.name;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
   if (landing) {
-    const path = landing;
+    const { path, still } = landing;
     landing = undefined;
-    return go(path, { replace: true });
+    returned = false;
+    entry = { path, depth: entry.depth, under: entry.under };
+    write('replaceState');
+    carried = 'spine';
+    return show('forward', 0, { still });
   }
   returned = true;
   // Within the 3D view the camera makes the move.

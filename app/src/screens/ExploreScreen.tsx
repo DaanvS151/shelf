@@ -10,7 +10,7 @@ import type { Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
-import { go, goBack } from '../lib/router';
+import { go, goBack, letGo } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
@@ -110,7 +110,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     (id: Id | undefined) => {
       setNamed(undefined);
       if (id) go(`/explore?item=${id}`, { still: true, replace: Boolean(asked) });
-      else if (asked) go(`/explore?unit=${unitId}`, { still: true, replace: true });
+      else if (asked) letGo(`/explore?unit=${unitId}`);
     },
     [asked, unitId],
   );
@@ -222,7 +222,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     const room = unitOf(id) || unit?.id;
     setNamed(id);
     setUnitId(room);
-    if (asked || room !== unit?.id) go(`/explore?unit=${room}`, { still: true, replace: true });
+    if (asked || room !== unit?.id) letGo(`/explore?unit=${room}`);
   };
   const last = talking ? spoken.at(-1)?.id : undefined;
   useEffect(() => {
@@ -255,7 +255,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (id === unit?.id) return;
     setNamed(undefined);
     setUnitId(id);
-    go(`/explore?unit=${id}`, { still: true, replace: true }); // so back, and whatever changes meanwhile, stays in this room
+    letGo(`/explore?unit=${id}`); // so back, and whatever changes meanwhile, stays in this room
   };
   const closeTalk = () => {
     talk.stop();
