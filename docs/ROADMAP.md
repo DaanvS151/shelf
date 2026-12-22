@@ -13,10 +13,11 @@ in which they are worth doing.
 | [D](#d-the-same-voices-at-home) | The voices of the gallery, for everything they say; hearing at home | An evening; the app's part is done | The server |
 | [E](#e-markers-on-the-shelves) | A shelf is always recognised, also after a big move | A day, and an hour of sticking | Only if recognising falls short |
 | [F](#f-more-places) | The kids' room and every other shelf | Works today; half an hour per bookcase | Nothing |
+| [G](#g-other-things-than-books) | The same for records, games, tools | Weeks, in steps | The books being right |
 
 ## First: photos and the server
 
-- [ ] Do [the evening with the phone](CAPTURE_GUIDE.md): 634 books on 40 shelves have no name yet.
+- [ ] Do [the evening with the phone](CAPTURE_GUIDE.md): 552 books on 42 shelves have no name yet.
 - [ ] Install the server and sign in both phones: [HANDOVER](HANDOVER.md).
 - [ ] Answer the 15 open questions, and measure both bookcases ([why](CALIBRATION.md)).
 - [ ] Try the local model. Nothing was read with it yet: does it read spines well enough, does it
@@ -218,10 +219,27 @@ gets a simple room in 3D by itself.
 **A room of its own in 3D,** like the two there are, means measuring, modelling in `twin/rooms.py`
 and calculating the light: a day for each room. With the splats of A5 a film would do instead.
 
+## G. Other things than books
+
+**What it gives.** The same app for records, games, tools or a store cupboard: photograph a shelf,
+know what is there and where, and hear what changed.
+
+**What is general already.** Places and their openings, finding a photo on its bookcase, outlines at
+any angle, positions, the comparison of two scans, questions for a person, the history, lending, the
+line-up, and an agent per role.
+
+**What is about books.** What a thing is (work, edition, copy), where facts come from (Open Library,
+Wikidata, ISBN), what the reader and the detective are told to look for, series, and how a thing is
+drawn. Those would become one description per kind of thing: its fields, its sources, its
+instructions, its shape in 3D. The copy, which is the thing on the shelf, and everything about its
+place stay as they are.
+
+**When.** Not before the books are right. Until then the rule is that nothing new mixes the two:
+place and photo code doesn't know what a book is, beyond a thickness and a length.
+
 ## Small, and useful soon
 
 - **Keep photos that couldn't be sent.** They are only in memory, so closing the app loses them.
-- **A new wide photo for a bookcase.** After filling it differently, the old one is a poor map.
 - **Bring over what was changed in the preview.** Every decision made there is written down in a
   list that the server can't read yet.
 - **A quicker second scan.** Every photo is read from beginning to end, also when nothing changed.

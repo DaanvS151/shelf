@@ -282,3 +282,21 @@ The model at home shares a graphics card and is often off. A photo is then not a
 the app says so, and the server looks every 30 seconds. Only an answer that goes wrong counts as a
 try. A cloud model without a key is skipped, so forgetting the key can't stop the reading. Lost:
 three tries and then failed, which made you photograph a shelf again because a computer was asleep.
+
+## D39. A second pair of eyes, and a line-up
+
+A model that reads forty spines in one look misses the hard ones, and one that is asked to try
+harder starts to guess. So the hard ones go to an agent that may look as often as it likes, and
+every idea it has must be picked out of a line-up by another run that doesn't know the idea. On
+shelves whose books were known, every name that passed the bar was right. Lost: letting several
+runs vote, which costs more and repeats the same mistake, and lowering the bar, which gives more
+names and makes all of them doubtful.
+
+## D40. No house in the code
+
+Rooms, bookcases, shelves, languages and sizes are data. A bookcase is an outline with openings in
+millimetres, whatever its shape; a book is a line with a thickness, at any angle. Code never knows
+a label, a room or a position. The two rooms that were modelled by hand are content: a file for each,
+found by the name that the bookcase carries. A place that nobody modelled gets a room that is drawn
+round its own measurements. Lost: tuning things to the photos we happen to have, which looks better
+today and works in one house.
