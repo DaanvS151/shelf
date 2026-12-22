@@ -368,6 +368,9 @@ def display_title(read: str | None, catalogued: str, language: str | None = None
 _LIFE_DATES = re.compile(r",?\s*\(?\b(?:b\.\s*)?\d{3,4}\??\s*(?:-\s*(?:\d{3,4})?)?\)?\.?$")
 
 
+_NUMERALS = {"VIII", "XIII", "XVII"}
+
+
 def tidy_author(name: str) -> str:
     """A name as people write it: no "Surname, First.", no life dates, no shouting."""
     name = _LIFE_DATES.sub("", " ".join(name.split())).strip(" ,;")
@@ -383,7 +386,11 @@ def tidy_author(name: str) -> str:
             w if "." in w or len(w) == 1 else "-".join(p.capitalize() for p in w.split("-"))
             for w in name.split()
         )
-    return name
+    # "Cor DIRKS": catalogues that shout only the surname.
+    return " ".join(
+        w.capitalize() if len(w) > 3 and w.isalpha() and w.isupper() and w not in _NUMERALS else w
+        for w in name.split()
+    )
 
 
 def main_authors(read: Sequence[str], catalogued: Sequence[str]) -> list[str]:

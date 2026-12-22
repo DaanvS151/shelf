@@ -19,6 +19,7 @@ old sets are first-class here.
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -41,6 +42,7 @@ from shelf.domain.types import BookCandidate, Box, ItemKind
 from shelf.metadata.base import BookQuery
 from shelf.metadata.isbn import extract_isbns, to_isbn13
 from shelf.metadata.matching import authors_similarity, title_similarity
+from shelf.metadata.text import fold
 
 READER_SURE = 0.8  # a reading this confident stands on its own
 OWNED = 0.86  # match score for "this is our copy"
@@ -273,6 +275,36 @@ def _namesakes(candidates: Sequence[BookCandidate]) -> bool:
     return (top.popularity or 1) < CLEARLY_MORE_POPULAR * most
 
 
+def _other_title(reading: SpineReading, book: BookCandidate) -> bool:
+    if not reading.title or reading.confidence < 0.6:
+        return False
+    return title_similarity(reading.title, book.title, book.subtitle) < 0.5
+
+
+def _unexplained(reading: SpineReading, book: BookCandidate) -> bool:
+    """The spine names somebody this book doesn't know: "INHERITANCE | SHARON MOALEM MD"."""
+    known = set(
+        fold(
+            " ".join(
+                filter(
+                    None,
+                    [
+                        *(book.title, book.subtitle, book.publisher, book.set_name),
+                        *(book.authors + book.contents),
+                        *(reading.title, reading.subtitle, reading.publisher, reading.set_name),
+                        *(s.name for s in book.series),
+                    ],
+                )
+            )
+        ).split()
+    )
+    for part in re.split(r"[|\n]", reading.visible_text or ""):
+        words = [w for w in fold(part).split() if len(w) > 2 and w.isalpha()]
+        if len(words) >= 2 and sum(w in known for w in words) < len(words) / 2:
+            return True
+    return False
+
+
 def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decision:
     """The part that needs no model: accept what is clear, name what is not."""
     shortlist = list(candidates[:4])
@@ -301,7 +333,7 @@ def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decisi
                     min(0.97, max(reading.confidence, score)),
                     "Title and author on the spine match",
                 )
-            if sure_reading and not _namesakes(candidates):
+            if sure_reading and not _namesakes(candidates) and not _unexplained(reading, top):
                 return identified(
                     "search", 0.85, "The title matches, and no other well-known book shares it"
                 )
@@ -423,7 +455,16 @@ class Identifier:
             return owned
         candidates: list[BookCandidate] = []
         if reading.title or query_for(reading).isbn13:
-            candidates = await self.resolver.resolve(query_for(reading), limit=6)
+            query = query_for(reading)
+            candidates = await self.resolver.resolve(query, limit=6)
+            if query.isbn13 and reading.title:
+                # One misread digit makes another book's ISBN; a clearly read title says so.
+                fitting = [c for c in candidates if not _other_title(reading, c)]
+                if candidates and not fitting:
+                    query = query.model_copy(update={"isbn": None})
+                    candidates = await self.resolver.resolve(query, limit=6)
+                else:
+                    candidates = fitting
         decision = decide(reading, candidates)
         if decision.needs_check and self.verifier_model is not None:
             return await self._ask_verifier(spot, decision)

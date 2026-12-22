@@ -30,9 +30,9 @@ def test_sparql_string_escapes() -> None:
     assert sparql_string('Say "hi"\n\\') == '"Say \\"hi\\"\\n\\\\"'
 
 
-def test_label_languages_puts_hints_first_and_drops_junk() -> None:
-    assert label_languages(["af", "nl"]) == "af,nl,en,mul"
-    assert label_languages(['en" } DROP', "de"]) == "de,en,mul"
+def test_label_languages_keeps_english_first_and_drops_junk() -> None:
+    assert label_languages(["af", "nl"]) == "en,mul,af,nl"
+    assert label_languages(['en" } DROP', "de"]) == "en,mul,de"
 
 
 def test_isbn_query_lists_hyphenations_for_both_properties() -> None:

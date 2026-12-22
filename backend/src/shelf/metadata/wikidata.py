@@ -114,8 +114,12 @@ def sparql_string(text: str) -> str:
 
 
 def label_languages(hints: Sequence[str] = ()) -> str:
-    """Language list for the label service: query hints first, then English and ``mul``."""
-    codes = [c for c in (*hints, *DEFAULT_LABEL_LANGUAGES) if _LANGUAGE.match(c)]
+    """Language list for the label service: English and ``mul``, then the query's own hints.
+
+    A query covers many titles at once, so a hint for one French book must not turn the
+    names of everybody else's series into French.
+    """
+    codes = [c for c in (*DEFAULT_LABEL_LANGUAGES, *hints) if _LANGUAGE.match(c)]
     return ",".join(unique(codes))
 
 

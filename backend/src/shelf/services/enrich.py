@@ -50,7 +50,7 @@ from shelf.metadata.openlibrary import (
     WorkRecord,
     cover_url_for_id,
 )
-from shelf.metadata.text import fold
+from shelf.metadata.text import fold, parse_year
 from shelf.metadata.wikidata import WikidataSource, ordinal_number
 from shelf.services.catalog import bump
 from shelf.storage import FileKind, Storage
@@ -88,6 +88,7 @@ class _Found:
     authors: list[AuthorRecord] = field(default_factory=list)
     series: list[SeriesRef] = field(default_factory=list)
     wikidata_id: str | None = None
+    year: int | None = None  # when it first appeared, according to Wikidata
     description: str | None = None
     description_source: str | None = None
     cover: str | None = None
@@ -185,6 +186,7 @@ class Enricher:
                 ref = (series or {}).get(book.work_id)
                 if ref is not None:
                     found.wikidata_id = ref.source_id
+                    found.year = ref.publish_year
                     found.series = [*ref.series, *found.series]
                 if not book.has_cover:
                     found.cover = await self._cover(book, found.record)
@@ -301,6 +303,11 @@ class Enricher:
                 if result.wikidata_id and "wikidata" not in work.source_ids:
                     work.source_ids = {**work.source_ids, "wikidata": result.wikidata_id}
                 self._save_authors(db, work, result.authors)
+                lives = [
+                    (a.author.source_ids.get("born"), a.author.source_ids.get("died"))
+                    for a in work.authors
+                ]
+                work.first_publish_year = first_year(work.first_publish_year, result.year, lives)
                 for ref in result.series:
                     if not _NOT_A_SERIES.match(ref.name):
                         attach_series(db, work, ref)
@@ -375,6 +382,25 @@ class Enricher:
                         entry.position_text = match["position"]
                         entry.position_sort = ordinal_number(match["position"])
             bump(db, library_id)
+
+
+def first_year(
+    catalogued: int | None, wikidata: int | None, lives: Sequence[tuple[Any, Any]]
+) -> int | None:
+    """When a book first appeared, or None when nobody trustworthy says so.
+
+    Open Library takes the oldest date typed in for any printing, so a slip ("1656" for Lorna
+    Doone) or the first printing it happens to know (1997 for The Taming of the Shrew) ends
+    up as the year of the book. Wikidata is checked by hand; the author's life rules out the rest.
+    """
+    if wikidata is not None:
+        return wikidata
+    if catalogued is None or catalogued in (1800, 1900):  # "sometime in that century"
+        return None
+    born, died = (parse_year(str(v)) if v else None for v in (lives[0] if lives else (None, None)))
+    if born and catalogued < born + 12:
+        return None
+    return None if died and catalogued > died + 10 else catalogued
 
 
 def covers_like_ours(

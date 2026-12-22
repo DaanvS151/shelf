@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import uuid
+from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -38,9 +39,22 @@ class NewUnit(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     room: str = Field(min_length=1, max_length=200)
     # Shelves from top to bottom, each with its number of sections side by side.
-    rows: list[int] = Field(min_length=1, max_length=20)
+    rows: list[Annotated[int, Field(ge=1, le=12)]] = Field(min_length=1, max_length=20)
+    # Where the boards between the shelves are, as shares of the height from the top. Without
+    # them the shelves are taken to be equally high.
+    boards: list[Annotated[float, Field(gt=0, lt=1)]] | None = None
     width_mm: float | None = Field(default=None, gt=100, lt=20000)
     height_mm: float | None = Field(default=None, gt=100, lt=6000)
+
+    @model_validator(mode="after")
+    def _boards_fit_the_shelves(self) -> NewUnit:
+        if self.boards is not None:
+            edges = [0.0, *self.boards, 1.0]
+            if len(self.boards) != len(self.rows) - 1:
+                raise ValueError("there is one board between every two shelves")
+            if any(b - a < 0.02 for a, b in pairwise(edges)):
+                raise ValueError("the boards run from top to bottom")
+        return self
 
 
 def create_library(db: Session, name: str, people: list[str]) -> tuple[Library, list[AppUser]]:
@@ -127,18 +141,26 @@ def _next_label(db: Session, library_id: uuid.UUID) -> str:
     return f"U{len(used) + 1}"
 
 
-def grid(label: str, rows: list[int], width: float, height: float) -> list[Compartment]:
-    """Compartments for shelves of equal height, each split into equal sections."""
+def grid(
+    label: str,
+    rows: list[int],
+    width: float,
+    height: float,
+    boards: list[float] | None = None,
+) -> list[Compartment]:
+    """Compartments for shelves between ``boards`` (shares of the height; equal heights when
+    not given), each split into equal sections."""
     board = 18.0
-    row_height = (height - board * (len(rows) + 1)) / len(rows)
+    shares = boards or [(n + 1) / len(rows) for n in range(len(rows) - 1)]
+    middles = [board / 2 + share * (height - board) for share in [0.0, *shares, 1.0]]
     out = []
     for r, sections in enumerate(rows):
-        y0 = board + r * (row_height + board)
+        y0, y1 = middles[r] + board / 2, middles[r + 1] - board / 2
         section_width = (width - board * (sections + 1)) / sections
         for s in range(sections):
             x0 = board + s * (section_width + board)
             name = f"{label}-{r + 1}" + (f"-{s + 1}" if sections > 1 else "")
-            x1, y1 = x0 + section_width, y0 + row_height
+            x1 = x0 + section_width
             out.append(Compartment(label=name, polygon=[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]))
     return out
 
@@ -183,7 +205,7 @@ def add_unit(
             "style": "painted-white",
             "measured": "tape" if new.width_mm or new.height_mm else "",
         },
-        compartments=grid(label, new.rows, width, height),
+        compartments=grid(label, new.rows, width, height, new.boards),
     )
     db.add(unit)
     db.flush()

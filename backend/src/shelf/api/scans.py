@@ -29,6 +29,7 @@ from shelf.domain.types import BookCandidate
 from shelf.imaging.frontview import photo_to_face
 from shelf.services.house import NewUnit, add_unit, remove_unit
 from shelf.services.scans import ScanError
+from shelf.services.snapshot import question_for_the_app
 
 router = APIRouter(prefix="/api", tags=["scanning"])
 
@@ -274,7 +275,8 @@ async def hint(
     answer = await services.reviews.hint(item_id, visitor.user_id, body.text)
     if "copy" in answer:
         await services.jobs.enrich(visitor.library_id)
-    return answer
+        return answer
+    return {"question": question_for_the_app(answer)}
 
 
 # ------------------------------------------------------------------------------ places

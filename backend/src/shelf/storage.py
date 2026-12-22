@@ -23,6 +23,7 @@ class FileKind(StrEnum):
     SPINE = "spines"
     COVER = "covers"
     TEXTURE = "textures"
+    ATLAS = "atlases"
 
 
 class Storage:

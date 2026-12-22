@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -153,7 +154,7 @@ class LensService:
             answer, book = answers[n], books[n]
             if candidate is not None:
                 answer |= {
-                    "title": candidate.title,
+                    "title": bare_title(candidate.title),
                     "authors": candidate.authors or book.authors,
                     "book": candidate.model_dump(mode="json", exclude_defaults=True),
                 }
@@ -194,9 +195,21 @@ class LensService:
                 continue
             line = _series_line(ours, ordinal_number(position))
             answer["series"] = line
+            volume = next((v for v in ours["volumes"] if v.get("number") == line["number"]), None)
+            if volume and title_similarity(answer["title"], volume["title"]) >= 0.8:
+                answer["title"] = volume["title"]  # as it is called next to the ones we have
+                answer["year"] = volume.get("year") or answer.get("year")
             if line["have"]:
                 answer["verdict"] = "missing"  # we collect this series and lack this one
                 return
+
+
+IN_A_SERIES = re.compile(r"\s*\((?=[^()]*(\bbook\b|\bvol|\bseries\b|#))[^()]*\)\s*$", re.IGNORECASE)
+
+
+def bare_title(title: str) -> str:
+    """'Midnight Tides (Malazan Book of the Fallen, Book 5)' is called 'Midnight Tides'."""
+    return IN_A_SERIES.sub("", title) or title
 
 
 def _series_line(series: dict[str, Any], number: float | None) -> dict[str, Any]:
@@ -205,7 +218,7 @@ def _series_line(series: dict[str, Any], number: float | None) -> dict[str, Any]
         "id": series["id"],
         "name": series["name"],
         "number": number,
-        "have": [v.get("number") for v in main if v.get("work")],
-        "missing": [v.get("number") for v in main if not v.get("work")],
+        "have": [v.get("number") for v in main if v.get("work") or v.get("inside")],
+        "missing": [v.get("number") for v in main if not (v.get("work") or v.get("inside"))],
         "of": len(main),
     }

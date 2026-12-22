@@ -50,7 +50,7 @@ from shelf.db.models import (
 from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
-from shelf.metadata.matching import title_similarity
+from shelf.metadata.matching import authors_similarity, title_similarity
 from shelf.pipeline.compartment import Seen, describe
 
 FORMAT = 1
@@ -68,6 +68,7 @@ def build_snapshot(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> di
     works = _works(db, library_id, copies)
     rooms = db.scalars(select(Room).where(Room.library_id == library_id).order_by(Room.name))
     owned = {c["work"] for c in copies} | {w for c in copies for w in c.get("contents", [])}
+    authors = _authors(db, works)
     return {
         "format": FORMAT,
         "revision": library.revision,
@@ -77,13 +78,13 @@ def build_snapshot(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> di
         "people": _people(db, library_id),
         "rooms": [{"id": str(r.id), "name": r.name} for r in rooms],
         "units": units,
-        "authors": _authors(db, works),
+        "authors": authors,
         "works": works,
         "series": _series(db, works, owned),
         "copies": copies,
         "items": _items(db, library_id),
         "states": _states(db, library_id),
-        "wishlist": _wishlist(db, library_id),
+        "wishlist": _wishlist(db, library_id, [w for w in works if w["id"] in owned], authors),
     }
 
 
@@ -126,7 +127,29 @@ def _states(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
     ]
 
 
-def _wishlist(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+def _wishlist(
+    db: Session,
+    library_id: uuid.UUID,
+    owned: list[dict[str, Any]],
+    authors: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """What is still wished for. A wish is granted once the book is in the house, however it got
+    there; it stays in the database, so undoing a scan brings it back."""
+    names = {a["id"]: a["name"] for a in authors}
+
+    def granted(wish: WishlistItem) -> bool:
+        for work in owned:
+            if work["id"] == str(wish.work_id):
+                return True
+            if title_similarity(wish.title, work["title"], work.get("subtitle")) < 0.9:
+                continue
+            by = [names[a] for a in work.get("authors", []) if a in names]
+            if not (wish.authors and by):
+                return True
+            if (authors_similarity("; ".join(wish.authors), by) or 0) >= 0.8:
+                return True
+        return False
+
     return [
         clean(
             {
@@ -145,6 +168,7 @@ def _wishlist(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
             .where(WishlistItem.library_id == library_id)
             .order_by(WishlistItem.created_at.desc())
         )
+        if not granted(w)
     ]
 
 
@@ -286,21 +310,24 @@ def _round_box(box: dict[str, Any] | None) -> list[int] | None:
 def _questions(db: Session, library_id: uuid.UUID) -> dict[uuid.UUID | None, dict[str, Any]]:
     """Open review questions by detection."""
     return {
-        r.detection_id: clean(
-            {
-                "id": str(r.id),
-                "candidate": _brief(r.question.get("candidate")),
-                "options": [_brief(c) for c in (r.question.get("shortlist") or [])[:4]],
-                "confidence": r.question.get("confidence"),
-                "why": r.question.get("rationale"),
-            }
-        )
+        r.detection_id: question_for_the_app(r.question)
         for r in db.scalars(
             select(ReviewItem).where(
                 ReviewItem.library_id == library_id, ReviewItem.status == ReviewStatus.OPEN
             )
         )
     }
+
+
+def question_for_the_app(question: dict[str, Any]) -> dict[str, Any]:
+    return clean(
+        {
+            "candidate": _brief(question.get("candidate")),
+            "options": [_brief(c) for c in (question.get("shortlist") or [])[:4]],
+            "confidence": question.get("confidence"),
+            "why": question.get("rationale"),
+        }
+    )
 
 
 def _brief(candidate: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -461,18 +488,26 @@ def _series(db: Session, works: Sequence[dict[str, Any]], owned: set[str]) -> li
         entries[entry.series_id].append(entry)
     out = []
     for series in db.scalars(select(Series).where(Series.id.in_(entries)).order_by(Series.name)):
-        volumes = series_volumes(series.members, entries[series.id], titles)
-        if len(volumes) < MIN_SERIES_VOLUMES or not any(v.get("work") in owned for v in volumes):
+        volumes = series_volumes(series.members, entries[series.id], titles, series.name)
+        if len(volumes) < MIN_SERIES_VOLUMES or not any(
+            (v.get("work") or v.get("inside")) in owned for v in volumes
+        ):
             continue
         out.append({"id": str(series.id), "name": series.name, "volumes": volumes})
     return out
 
 
 def series_volumes(
-    members: Iterable[dict[str, Any]], entries: Sequence[SeriesEntry], titles: dict[str, str]
+    members: Sequence[dict[str, Any]],
+    entries: Sequence[SeriesEntry],
+    titles: dict[str, str],
+    name: str = "",
 ) -> list[dict[str, Any]]:
     """The list of volumes, with our own works filled in where they match."""
     left = {str(e.work_id): e for e in entries}
+    whole = _whole_series(members, titles, left, name)
+    if whole:
+        left.pop(whole)
     volumes = []
     for m in members:
         number = m.get("number")
@@ -491,6 +526,7 @@ def series_volumes(
             clean(
                 {
                     "title": titles[mine] if mine else m["title"],
+                    "inside": whole if whole and not mine else None,
                     "position": m.get("position"),
                     "number": number,
                     "year": m.get("year"),
@@ -514,6 +550,26 @@ def series_volumes(
         )
     volumes.sort(key=lambda v: (v.get("number") is None, v.get("number") or 0, v.get("year") or 0))
     return volumes
+
+
+def _whole_series(
+    members: Sequence[dict[str, Any]], titles: dict[str, str], ours: Iterable[str], name: str
+) -> str | None:
+    """Our one-volume edition of a complete series, such as The Lord of the Rings.
+
+    Its title is the name of the series, and no single volume is called that (as with Dune).
+    """
+    if not 2 <= sum(1 for m in members if m.get("number") is not None) <= 7:
+        return None
+    return next(
+        (
+            w
+            for w in ours
+            if title_similarity(titles[w], name) >= 0.92
+            and not any(title_similarity(titles[w], m["title"]) >= 0.92 for m in members)
+        ),
+        None,
+    )
 
 
 # -------------------------------------------------------------------------------- text

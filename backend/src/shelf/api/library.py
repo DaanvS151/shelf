@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.metadata.base import BookQuery
+from shelf.services.atlas import atlas_for
 from shelf.services.ops import apply_op
 from shelf.services.scans import ScanError
 
@@ -118,6 +119,19 @@ def history(copy_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep) -> l
             }
             for event, label, unit, person in rows
         ]
+
+
+@router.get("/units/{unit_id}/spines")
+def spines(
+    unit_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep, room: RoomDep
+) -> dict[str, Any]:
+    """All spines of a bookcase in one picture, for the 3D view."""
+    snapshot = room.current(visitor.library_id, visitor.user_id).view.snapshot
+    unit = next((u for u in snapshot["units"] if u["id"] == str(unit_id)), None)
+    if unit is None:
+        raise HTTPException(404, "That bookcase isn't here any more")
+    shelves = {c["id"] for c in unit["compartments"]}
+    return atlas_for(services.storage, [i for i in snapshot["items"] if i["shelf"] in shelves])
 
 
 # --------------------------------------------------------------------------- pictures

@@ -1,0 +1,147 @@
+"""Small decisions about details: years, one-volume series, doubles, names, colours."""
+
+import pytest
+
+from shelf.ai.schemas import SpineReading
+from shelf.domain.colour import colour_name
+from shelf.domain.types import BookCandidate, Box
+from shelf.metadata.matching import tidy_author
+from shelf.pipeline.compartment import Seen, merge_overlapping
+from shelf.pipeline.identify import Identifier, LibraryIndex, Outcome, Spot, decide
+from shelf.services.enrich import first_year
+from shelf.services.snapshot import series_volumes
+
+
+@pytest.mark.parametrize(
+    ("catalogued", "wikidata", "life", "year"),
+    [
+        (1656, None, ("1825", "1900"), None),  # Lorna Doone, before its author was born
+        (1656, 1869, ("1825", "1900"), 1869),
+        (1997, None, ("1564", "1616"), None),  # a reprint of Shakespeare
+        (1977, None, ("1892", "1973"), 1977),  # The Silmarillion came out after Tolkien died
+        (1800, None, (None, None), None),
+        (2008, None, (None, None), 2008),
+        (None, None, (None, None), None),
+    ],
+)
+def test_year_of_first_appearance(catalogued, wikidata, life, year):
+    assert first_year(catalogued, wikidata, [life]) == year
+
+
+class Entry:
+    def __init__(self, work_id, number):
+        self.work_id, self.position_sort, self.position_text = work_id, number, str(number)
+
+
+def members(*titles):
+    return [{"title": t, "number": float(n), "position": str(n)} for n, t in enumerate(titles, 1)]
+
+
+def test_one_volume_edition_holds_the_whole_series():
+    rings = members("The Fellowship of the Ring", "The Two Towers", "The Return of the King")
+    volumes = series_volumes(
+        rings, [Entry("w1", 1.0)], {"w1": "The Lord of the Rings"}, "The Lord of the Rings"
+    )
+    assert [v["title"] for v in volumes] == [m["title"] for m in rings]
+    assert {v["inside"] for v in volumes} == {"w1"}
+    assert not any("work" in v for v in volumes)
+
+
+def test_first_volume_named_like_its_series_is_one_volume():
+    dune = members("Dune", "Dune Messiah", "Children of Dune")
+    volumes = series_volumes(dune, [Entry("w1", 1.0)], {"w1": "Dune"}, "Dune")
+    assert [v.get("work") for v in volumes] == ["w1", None, None]
+    assert not any("inside" in v for v in volumes)
+
+
+def seen(id, title, box, confidence=0.9):
+    return Seen(
+        id=id,
+        capture_id="p",
+        title=title,
+        box=Box(x0=box[0], y0=box[1], x1=box[2], y1=box[3]),
+        confidence=confidence,
+    )
+
+
+def test_back_and_spine_of_one_book_are_one_book():
+    items = [
+        seen("back", "Going Postal", (698, 794, 774, 951), 0.8),
+        seen("spine", "Going Postal", (720, 758, 795, 954)),
+    ]
+    merged = merge_overlapping(items)
+    assert [m.id for m in merged] == ["spine"]
+    assert merged[0].merged_from == ["back"]
+
+
+def test_two_copies_in_a_stack_stay_two():
+    items = [
+        seen("a", "Die Uile en die rampokkers", (444, 916, 633, 931)),
+        seen("b", "Die Uile en die rampokkers", (446, 929, 633, 955)),
+    ]
+    assert len(merge_overlapping(items)) == 2
+
+
+def reading(**fields):
+    return SpineReading(**{"confidence": 0.9, "item_kind": "book", **fields})
+
+
+def test_a_name_the_book_does_not_know_needs_a_check():
+    paolini = BookCandidate(
+        source="openlibrary", title="Inheritance", authors=["Christopher Paolini"], score=1.0
+    )
+    named = reading(title="Inheritance", visible_text="INHERITANCE | SHARON MOALEM MD PhD")
+    assert decide(named, [paolini]).outcome == Outcome.REVIEW
+    bare = reading(title="Inheritance", visible_text="INHERITANCE")
+    assert decide(bare, [paolini]).outcome == Outcome.IDENTIFIED
+
+
+async def test_isbn_that_contradicts_the_title_does_not_win():
+    othello = BookCandidate(
+        source="openlibrary",
+        title="Othello",
+        authors=["William Shakespeare"],
+        isbn10=["0486290972"],
+        score=1.0,
+    )
+    comedy = othello.model_copy(update={"title": "Much Ado About Nothing", "isbn10": []})
+    much_ado = reading(
+        title="Much Ado About Nothing",
+        authors=["Shakespeare"],
+        visible_text="SHAKESPEARE | MUCH ADO ABOUT NOTHING | DOVER 0-486-29097-2",
+    )
+    asked = []
+
+    class Books:
+        async def resolve(self, query, *, limit=None):
+            asked.append(query.isbn13)
+            return [othello] if query.isbn13 else [comedy]
+
+    decision = await Identifier(LibraryIndex([]), Books()).identify(Spot("s", much_ado))
+    assert decision.candidate.title == "Much Ado About Nothing"
+    assert asked == ["9780486290973", None]
+
+
+def test_shouted_surnames():
+    assert tidy_author("Cor DIRKS") == "Cor Dirks"
+    assert tidy_author("P. D. JAMES") == "P. D. James"
+    assert tidy_author("J.R.R. Tolkien") == "J.R.R. Tolkien"
+
+
+@pytest.mark.parametrize(
+    ("colour", "name"),
+    [
+        ("#c8102e", "red"),
+        ("#7a2e2b", "dark red"),
+        ("#1d3f8a", "dark blue"),
+        ("#191214", "black"),
+        ("#ffffff", "white"),
+        ("#eed7c6", "cream"),
+        ("#6c7376", "grey"),
+        ("#f2c300", "yellow"),
+        ("#2e7d32", "green"),
+        ("#8e6e56", "brown"),
+    ],
+)
+def test_colours_have_names(colour, name):
+    assert colour_name(colour) == name

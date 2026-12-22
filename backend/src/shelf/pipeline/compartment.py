@@ -23,6 +23,7 @@ from shelf.domain.types import Box, ItemKind, Orientation
 
 MERGE_IOU = 0.4
 MERGE_TITLE_SIMILARITY = 80
+DOUBLE_OVERLAP = 0.3  # of the smaller box; two real copies side by side hardly overlap
 MERGE_DISTANCE_MM = 60.0  # how far two sightings of one book may lie apart (alignment error)
 
 
@@ -73,6 +74,32 @@ def _better(a: Seen, b: Seen) -> tuple[Seen, Seen]:
     return (a, b) if rank(a) >= rank(b) else (b, a)
 
 
+def _without_doubles(items: Sequence[Seen]) -> list[Seen]:
+    """One photo can show the same book as two items: its back and its spine, at an angle."""
+    kept: list[Seen] = []
+    for item in items:
+        twin = next((n for n, k in enumerate(kept) if _is_double(k, item)), None)
+        if twin is None:
+            kept.append(item)
+            continue
+        keep, drop = _better(kept[twin], item)
+        kept[twin] = keep.model_copy(
+            update={"merged_from": [*keep.merged_from, *drop.merged_from, drop.id]}
+        )
+    return kept
+
+
+def _is_double(a: Seen, b: Seen) -> bool:
+    if not (a.title and b.title and a.box and b.box):
+        return False
+    if fuzz.token_sort_ratio(a.title.lower(), b.title.lower()) < 92:
+        return False
+    across = min(a.box.x1, b.box.x1) - max(a.box.x0, b.box.x0)
+    down = min(a.box.y1, b.box.y1) - max(a.box.y0, b.box.y0)
+    smaller = min(a.box.width * a.box.height, b.box.width * b.box.height)
+    return across > 0 and down > 0 and across * down >= DOUBLE_OVERLAP * smaller
+
+
 def merge_overlapping(items: Sequence[Seen]) -> list[Seen]:
     """Overlapping photos see some books twice; keep each physical item once.
 
@@ -83,7 +110,7 @@ def merge_overlapping(items: Sequence[Seen]) -> list[Seen]:
     captures = list(dict.fromkeys(i.capture_id for i in items))
     kept: list[Seen] = []
     for capture_id in captures:
-        fresh = [i for i in items if i.capture_id == capture_id]
+        fresh = _without_doubles([i for i in items if i.capture_id == capture_id])
         pairs = []
         for k, old in enumerate(kept):
             for f, new in enumerate(fresh):

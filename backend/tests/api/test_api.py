@@ -1,15 +1,16 @@
 """The API as the app uses it, on a real database with the job queue running."""
 
 import json
+import re
 import time
 import uuid
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic_ai import ModelResponse, ToolCallPart
+from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from shelf.ai.models import Role
+from shelf.ai.models import Pace, Role
 from shelf.api.app import create_app
 from shelf.config import Settings
 from shelf.domain.types import Box
@@ -35,8 +36,14 @@ class TalkingRouter(FakeRouter):
         super().__init__()
         self.lens_books: list[dict] = []
         self.heard: list = []
+        self.told: list[str] = []
+        self.dropped_calls = 0  # how often the line goes dead before a word is said
 
-    async def model_for(self, role: Role) -> FunctionModel:
+    def number(self) -> str:
+        """Dune's number in the catalogue the librarian was given."""
+        return re.search(r"^b(\d+) Dune ·", self.told[-1], re.MULTILINE).group(1)
+
+    async def model_for(self, role: Role, pace: Pace | None = None) -> FunctionModel:
         if role != Role.LIBRARIAN:
             return await super().model_for(role)
 
@@ -49,12 +56,19 @@ class TalkingRouter(FakeRouter):
 
         async def stream(messages, info: AgentInfo):
             self.heard.append(messages)
+            self.told.append(info.instructions or "")
+            if self.dropped_calls:
+                self.dropped_calls -= 1
+                raise ModelHTTPError(502, "talker", "stream ended early")
             last = messages[-1].parts[-1]
-            if getattr(last, "tool_name", None) == "search_library":
-                yield "It is in "
-                yield last.content[0]["copies"][0]
+            if getattr(last, "tool_name", None) == "book_details":
+                yield "It's in the study, "
+                yield "with Dune [b"
+                yield f"{self.number()}]. A long one."
             else:
-                yield {0: DeltaToolCall(name="search_library", json_args='{"query": "dune"}')}
+                yield "I'll look that up for you."
+                args = json.dumps({"book": f"b{self.number()}"})
+                yield {0: DeltaToolCall(name="book_details", json_args=args)}
 
         return FunctionModel(respond, stream_function=stream, model_name="talker")
 
@@ -315,11 +329,30 @@ def test_librarian_streams_and_remembers(phone):
     answer = phone.client.post("/api/ask", data=form)
     events = [json.loads(line) for line in answer.text.splitlines()]
     text = "".join(e.get("text", "") for e in events)
-    assert text.startswith("It is in Study, Tall bookcase, left section")
-    assert events[0] == {"doing": "Looking on your shelves"}
-    assert events[-1]["done"] and len(events[-1]["books"]) == 1
-    phone.client.post("/api/ask", data={**form, "text": "And who wrote it?"})
+    assert text == "It's in the study, with Dune. A long one."  # without the working, or [b1]
+    assert events[0] == {"doing": "Reading about it"}
+    dune = next(w["id"] for w in phone.snapshot()["works"] if w["title"] == "Dune")
+    assert events[-1] == {"books": [dune], "done": True}
+    assert events.index({"book": dune}) < events.index({"text": ". A long one."})
+    told = phone.router.told[-1]
+    assert "You are Nell" in told and "read aloud" in told
+    places = re.findall(r"^## (Study.*)$", told, re.MULTILINE)
+    assert places and not any("Tall bookcase" in p for p in places)  # the only one in the room
+    phone.client.post(
+        "/api/ask", data={**form, "text": "And who wrote it?", "voice": "", "persona": "theo"}
+    )
     assert "Where is Dune?" in str(phone.router.heard[-1])
+    assert "You are Theo" in phone.router.told[-1] and "read on a phone" in phone.router.told[-1]
+
+
+@pytest.mark.parametrize(("dropped", "ending"), [(1, "books"), (2, "error")])
+def test_librarian_tries_once_more_when_the_model_drops_the_line(phone, dropped, ending):
+    phone.add_bookcase(START)
+    phone.router.dropped_calls = dropped
+    answer = phone.client.post("/api/ask", data={"text": "Where is Dune?"})
+    events = [json.loads(line) for line in answer.text.splitlines()]
+    assert ending in events[-1]
+    assert sum("done" in e or "error" in e for e in events) == 1
 
 
 def test_mcp_needs_a_token_and_answers(phone):

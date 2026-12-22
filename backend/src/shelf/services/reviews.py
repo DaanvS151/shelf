@@ -139,7 +139,7 @@ class ReviewService:
             copy_id = await asyncio.to_thread(
                 self.accept, placement_id, user_id, decision.candidate
             )
-            return {"copy": str(copy_id)}
+            return {"copy": str(copy_id), "title": decision.candidate.title}
         return await asyncio.to_thread(self._new_question, placement_id, decision)
 
     def _hint_state(self, placement_id: uuid.UUID) -> tuple[Any, Spot, Decision, dict[str, Any]]:

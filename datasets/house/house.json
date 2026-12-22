@@ -13,7 +13,7 @@
  "units": [
   {
    "label": "A",
-   "name": "Black cubby wall",
+   "name": "Black bookcase",
    "room": "blue-room",
    "kind": "bookcase",
    "width_mm": 2518,
@@ -738,7 +738,7 @@
   },
   {
    "label": "B",
-   "name": "Built-in under the roof",
+   "name": "Built-in bookcase",
    "room": "loft",
    "kind": "builtin",
    "width_mm": 2122,
