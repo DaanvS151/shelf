@@ -1,9 +1,25 @@
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, HttpError, Offline, type Capture, type Scan } from '../api';
-import { allSent, moveTo, send, tidy } from './sending';
+import { allSent, forgetPhotos, moveTo, send, tidy } from './sending';
 
 const told = vi.hoisted(() => [] as string[]);
 vi.mock('../components/Toasts', () => ({ toast: (text: string) => void told.push(text) }));
+
+vi.stubGlobal('indexedDB', new IDBFactory());
+vi.stubGlobal('IDBKeyRange', IDBKeyRange);
+
+/** This part of the app after it was closed and opened again, with what stood on the phone. */
+async function reopened() {
+  vi.resetModules();
+  const [sending, home] = await Promise.all([import('./sending'), import('../api')]);
+  const arrived: string[] = [];
+  vi.spyOn(home.api, 'addPhoto').mockImplementation(async (scan, blob, shelf) => {
+    arrived.push([scan, await blob.text(), shelf].join(' ').trim());
+    return { id: `d${arrived.length}` } as Capture;
+  });
+  return { ...sending, arrived };
+}
 
 const photo = (name: string) => new Blob([name]);
 /** What reached the server, per scan. */
@@ -56,6 +72,30 @@ describe('photos on their way to a scan', () => {
     moveTo('three', 'four');
     await allSent('four');
     expect(there).toEqual({ three: ['a'], four: ['b', 'c'] });
+  });
+
+  it('go on after the app was closed, in their order, and only once', async () => {
+    answers = [() => {}, () => new Promise(() => {})]; // the second never gets an answer
+    send('six', [photo('a'), photo('b')], 'top');
+    send('six', [photo('c')]);
+    await vi.waitFor(() => expect(answers).toEqual([]));
+    const next = await reopened();
+    await next.resume();
+    await next.allSent('six');
+    expect(next.arrived).toEqual(['six b top', 'six c']);
+    const later = await reopened();
+    await later.resume();
+    expect(later.arrived).toEqual([]);
+  });
+
+  it('leave the phone with somebody who signs out', async () => {
+    answers = [() => { throw new HttpError(401, 'Sign in first'); }];
+    send('seven', [photo('a')]);
+    await allSent('seven');
+    forgetPhotos();
+    const next = await reopened();
+    await next.resume();
+    expect(next.arrived).toEqual([]);
   });
 
   it('a file that is no photo is left out, and the rest goes on', async () => {

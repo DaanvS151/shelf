@@ -27,6 +27,8 @@ from shelf.services.snapshot import build_snapshot
 from shelf.storage import Storage
 
 PHOTO_WIDTH = 1600
+# A phone loads all covers at once here, so they are no larger than its screen shows them.
+COVER_WIDTH = 560
 
 
 def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -> dict[str, int]:
@@ -87,7 +89,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     photos |= {c["image"] for scan in scans for c in scan.get("captures", [])}
     packs: dict[str, Iterable[tuple[str, Path]]] = {
         "covers": [
-            (key, storage.path(key))
+            (key, storage.scaled(key, COVER_WIDTH))
             for key in [w.get("cover") for w in snapshot["works"]]
             + [c.get("front") for c in snapshot["copies"]]
             if key

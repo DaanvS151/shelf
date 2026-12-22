@@ -30,5 +30,8 @@ async function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) =>
 export const local = {
   get: <T>(key: string) => run<T>('readonly', (s) => s.get(key) as IDBRequest<T>),
   set: (key: string, value: unknown) => run('readwrite', (s) => s.put(value, key)),
+  remove: (key: string) => run('readwrite', (s) => s.delete(key)),
+  /** Everything whose key begins like this, in the order of the keys. */
+  all: async <T>(start: string) => (await run<T[]>('readonly', (s) => s.getAll(IDBKeyRange.bound(start, `${start}\uffff`)) as IDBRequest<T[]>)) ?? [],
   clear: () => run('readwrite', (s) => s.clear()),
 };

@@ -198,7 +198,8 @@ class ScanService:
         to_face: Sequence[Sequence[float]] | None = None,
         taken_at: datetime | None = None,
     ) -> uuid.UUID:
-        """Store one photo. Re-encoding also strips location data.
+        """Store one photo. Re-encoding also strips location data. A phone that never heard back
+        sends its photo again; that is still the same one.
 
         ``to_face`` maps the photo to the bookcase, at the size it is stored at (``open_photo``).
         """
@@ -207,9 +208,14 @@ class ScanService:
         quality = assess_quality(photo)
         key = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
         with self.sessions.begin() as db:
-            scan = db.get(ScanSession, scan_id)
+            scan = db.get(ScanSession, scan_id, with_for_update=True)
             if scan is None:
                 raise ScanError("This scan doesn't exist")
+            known = select(Capture.id).where(
+                Capture.scan_session_id == scan_id, Capture.image == key, Capture.kind == kind
+            )
+            if (already := db.scalars(known).first()) is not None:
+                return already
             if scan.status != ScanStatus.OPEN:
                 raise ScanError("This scan is already finished; start a new one")
             if compartment_id is not None:

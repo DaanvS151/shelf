@@ -80,6 +80,20 @@ test('a scan that photos are still on their way to can be found back at once', a
 });
 
 test.describe(() => {
+  test.use({ forgiven: /503/ }); // no signal
+  test('a photo that was still waiting when the app was closed is sent later', async ({ phone }) => {
+    await phone.route('**/api/scans/*/photos', (route) => route.fulfill({ status: 503 }));
+    await menu(phone, 'Scan').tap();
+    await phone.getByRole('button', { name: 'Start scanning' }).tap();
+    await choosePhoto(phone.getByLabel('Choose photos'), 'left-shelf');
+    await expect(phone.getByText('No signal')).toBeVisible();
+    await phone.unroute('**/api/scans/*/photos');
+    await phone.reload();
+    await expect(phone.getByRole('button', { name: /^Photo: \d/ })).toBeVisible({ timeout: 60_000 });
+  });
+});
+
+test.describe(() => {
   test.use({ forgiven: /409/ }); // what the test is about
   test('photos that came too late for a scan go to a new one', async ({ phone }) => {
     let go = () => {};

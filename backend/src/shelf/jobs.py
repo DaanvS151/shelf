@@ -70,7 +70,7 @@ class Jobs:
     # ------------------------------------------------------------- putting work on it
 
     async def photo_added(self, capture_id: uuid.UUID) -> None:
-        await self.app.configure_task("read_photo").defer_async(capture_id=str(capture_id))
+        await self._once("read_photo", f"photo:{capture_id}", capture_id=str(capture_id))
 
     async def finish_scan(self, scan_id: uuid.UUID) -> None:
         """No more photos are coming: apply the scan as soon as all are read."""

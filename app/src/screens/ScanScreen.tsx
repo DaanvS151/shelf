@@ -12,11 +12,12 @@ import type { Id } from '../data/types';
 import { coverage, SHADES } from '../lib/coverage';
 import { useLoad } from '../lib/hooks';
 import { go } from '../lib/router';
-import { useSending } from '../lib/sending';
+import { useLate, useSending } from '../lib/sending';
 import { capital, plural, when } from '../lib/text';
 
 export default function ScanScreen({ library, at }: { library: Library; /** The shelf somebody came from. */ at?: Id }) {
   const sending = useSending();
+  const late = useLate();
   const { data: scans, reload } = useLoad(api.scans, [library.data.revision, sending]);
   const [busy, setBusy] = useState(false);
   const [shelf, setShelf] = useState(at);
@@ -59,6 +60,14 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
           <Link to={`/scan/${sending}`} className="wide">
             <span className="wide__label">
               <Camera aria-hidden /> Photos are still on their way. Go on with this scan
+            </span>
+            <ChevronRight aria-hidden />
+          </Link>
+        )}
+        {late && (
+          <Link to={`/scan/${late}`} className="wide">
+            <span className="wide__label">
+              <Camera aria-hidden /> Some photos came too late for their scan. Read them in a new one
             </span>
             <ChevronRight aria-hidden />
           </Link>

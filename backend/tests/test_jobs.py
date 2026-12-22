@@ -15,6 +15,7 @@ from sqlalchemy import select
 from shelf.ai.models import LocalModelUnavailable, Role
 from shelf.config import Settings
 from shelf.db.models import Capture, ScanSession
+from shelf.services.scans import open_photo
 from shelf.wiring import Services, running_services
 from tests.fake_web import FakeWeb
 from tests.services.test_ops import BOOKS, Home
@@ -94,8 +95,10 @@ class Work:
         """A scan with a photo of the left shelf for each of these numbers of minutes ago."""
         scan = self.services.scans.start(self.home.library, self.home.user)
         photo, left = self.reader.shelf.photo(SHELVES["A-1-1"]), uuid.UUID(self.home.left)
-        for minutes in ages:
-            capture = self.services.scans.add_photo(scan, photo, compartment_id=left)
+        for n, minutes in enumerate(ages):
+            another = open_photo(photo)
+            another[:16, :16] = 40 * n  # the same photo twice counts once
+            capture = self.services.scans.add_photo(scan, another, compartment_id=left)
             with self.home.sessions.begin() as db:
                 db.get_one(Capture, capture).created_at -= timedelta(minutes=minutes)
             await self.services.jobs.photo_added(capture)

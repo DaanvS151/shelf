@@ -6,6 +6,7 @@ import { toast, Toasts } from './components/Toasts';
 import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
+import { forgetPhotos, resume } from './lib/sending';
 import { useRoute, type Route } from './lib/router';
 import { askHome } from './lib/voice';
 import { BookScreen } from './screens/BookScreen';
@@ -34,6 +35,10 @@ export function App() {
   useEffect(() => {
     if (!PREVIEW && phase === 'ready' && online) void askHome();
   }, [phase, online]);
+  useEffect(() => {
+    if (phase === 'ready') void resume();
+    if (phase === 'signed-out') forgetPhotos();
+  }, [phase]);
   // The words of the preview while it fetches the library stand in index.html, to be there before this script.
   useEffect(() => (phase === 'starting' ? undefined : document.getElementById('opening')?.remove()), [phase]);
 

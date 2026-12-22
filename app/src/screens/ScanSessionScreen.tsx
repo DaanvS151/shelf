@@ -293,9 +293,33 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
 
 const QUIET: EntryType[] = ['needs_photo', 'moved_within', 'to_review'];
 
+/** Photos that arrived when the scan was over: from another phone, or after a day without a connection. */
+function Late({ scan, tone = '' }: { scan: Id; tone?: string }) {
+  const late = useShots(scan).filter((s) => s.late).length;
+  const again = async () => {
+    try {
+      const next = await api.startScan();
+      moveTo(scan, next.id);
+      go(`/scan/${next.id}`);
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+    }
+  };
+  if (!late) return null;
+  return (
+    <>
+      <p>{plural(late, 'photo')} came after this scan was finished.</p>
+      <p className="buttons">
+        <button type="button" className={`button ${tone}`} onClick={() => void again()}>
+          Read {late === 1 ? 'it' : 'them'} in a new scan
+        </button>
+      </p>
+    </>
+  );
+}
+
 function Report({ library, scan, reload }: { library: Library; scan: Scan; reload: () => void }) {
   const [undoing, setUndoing] = useState(false);
-  const late = useShots(scan.id).filter((s) => s.late).length;
   const entries = scan.entries ?? [];
   const byShelf = useMemo(() => {
     const out = new Map<Id, ScanEntry[]>(scan.shelves.map((s) => [s, []]));
@@ -313,15 +337,6 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
     c.not_seen && `${c.not_seen} ${c.not_seen === 1 ? "wasn't" : "weren't"} there any more`,
     c.needs_photo && `${c.needs_photo} couldn't be read`,
   ].filter(Boolean);
-  const again = async () => {
-    try {
-      const next = await api.startScan();
-      moveTo(scan.id, next.id);
-      go(`/scan/${next.id}`);
-    } catch (error) {
-      toast((error as Error).message, { bad: true });
-    }
-  };
   const undo = async () => {
     setUndoing(true);
     try {
@@ -345,16 +360,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
           {scan.status === 'undone' ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{rest.join(', ')}.</p>}
           {scan.lost > 0 && <p>{plural(scan.lost, 'photo')} couldn't be used{unplaced ? `: I don't know which shelf ${unplaced === 1 ? 'one of them shows' : 'they show'}` : ''}.</p>}
           {scan.overview && <p>This was a first look from a distance. Photograph each shelf from close by to read the rest.</p>}
-          {late > 0 && (
-            <>
-              <p>{plural(late, 'photo')} came after this scan was finished.</p>
-              <p className="buttons">
-                <button type="button" className="button button--light" onClick={() => void again()}>
-                  Read {late === 1 ? 'it' : 'them'} in a new scan
-                </button>
-              </p>
-            </>
-          )}
+          <Late scan={scan.id} tone="button--light" />
           {open.length > 0 && (
             <p className="buttons">
               <Link className="button button--light" to={`/review?only=${open}`}>
@@ -423,6 +429,9 @@ function Failed({ library, scan, reload }: { library: Library; scan: Scan; reloa
           </p>
         </Empty>
       )}
+      <div className="page">
+        <Late scan={scan.id} />
+      </div>
       {placing && (
         <ShelfPicker
           library={library}

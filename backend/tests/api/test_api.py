@@ -188,6 +188,24 @@ def test_from_an_empty_house_to_a_library_and_back(phone):
     assert again.status_code == 409 and "undone" in again.json()["detail"]
 
 
+def test_a_photo_that_is_sent_twice_is_there_once(phone):
+    """The answer got lost on the way, so the phone tries again; perhaps after the scan is over."""
+    phone.router.shelf, phone.router.regions = START, [SHELVES["A-1-1"]]
+    url = f"/api/scans/{phone.client.post('/api/scans').json()['id']}"
+    data = START.photo(SHELVES["A-1-1"])
+
+    def send() -> dict:
+        answer = phone.client.post(f"{url}/photos", files={"photo": ("p.jpg", data, "image/jpeg")})
+        assert answer.status_code == 200, answer.text
+        return answer.json()
+
+    first, second = send(), send()
+    assert first["id"] == second["id"]
+    phone.client.post(f"{url}/finish")
+    assert send()["id"] == first["id"]
+    assert len(phone.client.get(url).json()["captures"]) == 1
+
+
 def test_a_photo_nobody_can_place_waits_for_the_person(phone):
     """A shelf without a photo of the whole: the app asks which shelf a close-up shows."""
     place = {"name": "Bedside table", "room": "Bedroom", "rows": [1]}
