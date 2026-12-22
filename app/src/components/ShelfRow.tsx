@@ -3,7 +3,7 @@ import { memo } from 'react';
 import type { Library, Place } from '../data/library';
 import type { Box, Id, Item } from '../data/types';
 import { bounds, sizeOf } from '../lib/geometry';
-import { falls } from '../lib/pile';
+import { asides, falls } from '../lib/pile';
 import { statusLine } from './Bits';
 import { Spine } from './Spine';
 import { kindOf } from '../twin/decor/kinds';
@@ -56,6 +56,7 @@ export const ShelfRow = memo(function ShelfRow({
   const [left, top, right, floor] = bounds(place.shelf.polygon);
   const items = lineUp(inSight(library, place.shelf.id), floor, left).map(flatten);
   const down = falls(items, floor);
+  const aside = asides(items, down, left, right);
   const height = Math.min(headroom ?? Infinity, floor - top);
   const width = Math.max(right, ...items.map((i) => i.box[2])) - left;
   return (
@@ -77,7 +78,7 @@ export const ShelfRow = memo(function ShelfRow({
             data-held={`spine-${item.id}`}
             onClick={(e) => onPick(item, e.currentTarget)}
             style={{
-              left: ((x0 + x1) / 2 - left - w / 2) * scale,
+              left: ((x0 + x1) / 2 + (aside.get(item.id) ?? 0) - left - w / 2) * scale,
               bottom: (floor - (y0 + y1) / 2 - h / 2 - down.get(item.id)!) * scale,
               width: w * scale,
               height: h * scale,

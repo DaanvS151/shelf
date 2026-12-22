@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Box } from '../data/types';
-import { falls } from './pile';
+import { asides, falls } from './pile';
 
 const FLOOR = 300;
 const book = (id: string, ...box: Box) => ({ id, kind: 'book' as const, box });
@@ -63,4 +63,16 @@ test('a pile is not held up by a pawn, but books stand on a chessboard', () => {
   expect(drops(book('lies', 0, 220, 190, 262), thing('pawn', 40, 260, 60, 300))).toMatchObject({ lies: 38 });
   const board = { ...thing('board', 0, 230, 400, 300), flat: true };
   expect(drops(book('stands', 10, 60, 40, 255), board)).toMatchObject({ stands: 0 });
+});
+
+test('a lying book goes aside for what stands next to it, as far as there is room', () => {
+  const lies = (x0: number, x1: number, top = 270) => ({ ...book('lies', x0, top, x1, top + 30), flat: true });
+  const [left, right] = [book('left', 0, 60, 50, 300), book('right', 260, 60, 300, 300)];
+  const move = (...things: Parameters<typeof asides>[0]) => asides(things, falls(things, FLOOR), 0, 400).get('lies');
+  expect(move(left, lies(40, 230), right)).toBe(10);
+  expect(move(left, lies(80, 270), right)).toBe(-10);
+  expect(move(left, lies(40, 270), right)).toBeUndefined(); // too long either way
+  expect(move(left, lies(60, 250), right)).toBeUndefined();
+  expect(move({ ...left, lean: 9 }, lies(40, 230), right)).toBeUndefined(); // it leans over it
+  expect(move(book('low', 0, 200, 50, 300), lies(40, 230, 100), book('under', 30, 130, 240, 300))).toBeUndefined(); // it lies on top
 });

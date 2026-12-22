@@ -38,3 +38,27 @@ export function falls(things: Thing[], floor: number): Map<Id, number> {
   }
   return down;
 }
+
+/**
+ * How far a lying book has to go to the side so that it isn't drawn over what stands next to it, in mm.
+ * In the house it sticks out a little in front of that; from the front it looks as if it goes through it.
+ */
+export function asides(things: (Thing & Pick<Item, 'lean'>)[], down: Map<Id, number>, left: number, right: number): Map<Id, number> {
+  const aside = new Map<Id, number>();
+  const standing = things.filter((t) => t.kind === 'book' && !t.flat && Math.abs(t.lean ?? 0) < 3);
+  for (const { id, kind, flat, box: [x0, top, x1, bottom] } of things) {
+    if (kind !== 'book' || !flat) continue;
+    const fallen = down.get(id) ?? 0;
+    const beside = standing.filter(({ id: other, box }) => {
+      const lower = down.get(other) ?? 0;
+      return Math.min(bottom + fallen, box[3] + lower) - Math.max(top + fallen, box[1] + lower) > (bottom - top) / 2;
+    });
+    // Whatever has its middle to the left of this one's stands to the left of it.
+    const isLeft = ({ box }: Thing) => box[0] + box[2] < x0 + x1;
+    const [from, to] = [Math.max(left, ...beside.filter(isLeft).map((t) => t.box[2])), Math.min(right, ...beside.filter((t) => !isLeft(t)).map((t) => t.box[0]))];
+    const [least, most] = [from - x0, to - x1];
+    const move = least <= most ? Math.min(most, Math.max(least, 0)) : (least + most) / 2; // too long for its room: as much over either side
+    if (Math.abs(move) > 1 && Math.abs(move) < 60) aside.set(id, move);
+  }
+  return aside;
+}
