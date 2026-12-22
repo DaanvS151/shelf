@@ -145,7 +145,7 @@ export function TalkButton({
 }
 
 /** Question, answer, and the books it names. */
-export function Answer({ library, talk }: { library: Library; talk: Talk }) {
+export function Answer({ library, talk, onPick }: { library: Library; talk: Talk; /** Instead of opening its page. */ onPick?: (work: string) => void }) {
   const books = talk.books.flatMap((id) => library.book(id) ?? []);
   const between = talk.phase === "listening" && talk.heard;
   if (!talk.heard && !talk.answer && !talk.trouble)
@@ -173,7 +173,7 @@ export function Answer({ library, talk }: { library: Library; talk: Talk }) {
             const place = book.places.find(Boolean);
             return (
               <li key={book.work.id}>
-                <Link to={`/book/${book.work.id}`}>
+                <Link to={`/book/${book.work.id}`} onClick={onPick && ((e) => (e.preventDefault(), onPick(book.work.id)))}>
                   <BookCover book={book} width={38} />
                   <span>
                     <b>{book.work.title}</b>
@@ -197,13 +197,17 @@ export function Answer({ library, talk }: { library: Library; talk: Talk }) {
 export function TypeQuestion({
   talk,
   open = false,
+  onTyping,
 }: {
   talk: Talk;
   open?: boolean;
+  /** Told when the field appears or goes, so the talk button can make room. */
+  onTyping?: (typing: boolean) => void;
 }) {
   const [typing, setTyping] = useState(open || !canHear());
   const [text, setText] = useState("");
   const field = useRef<HTMLInputElement>(null);
+  useEffect(() => onTyping?.(typing), [typing, onTyping]);
   if (!typing) {
     return (
       <button
@@ -230,6 +234,11 @@ export function TypeQuestion({
         field.current?.blur();
       }}
     >
+      {onTyping && canHear() && (
+        <button type="button" className="round" aria-label="Talk instead" onClick={() => (setTyping(false), talk.stop(), talk.listen())}>
+          <Mic />
+        </button>
+      )}
       <input
         ref={field}
         value={text}

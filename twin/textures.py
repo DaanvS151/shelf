@@ -36,25 +36,31 @@ def picture(pixels: np.ndarray) -> Image.Image:
     return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
 
 
-def wood(size, light, dark, knot, rings, seed, knots=5, contrast=1.0) -> Image.Image:
-    """Boards with the grain running along u."""
+def wood(size, light, dark, knot, rings, seed, knots=3, contrast=1.0) -> Image.Image:
+    """Boards with the grain running along u: slow darkening through each year, then a sharp edge."""
     y, x = np.mgrid[0:size, 0:size] / size
     rng = np.random.default_rng(seed)
-    phase = y * rings + 0.95 * noise(size, 1.5, 0.3, seed) + 0.16 * noise(size, 0.7, 0.05, seed + 1)
+    y = y + 0.034 * noise(size, 1.3, 0.33, seed) + 0.006 * noise(size, 0.5, 0.09, seed + 1)
     dirt = np.zeros((size, size))
     for _ in range(knots):
-        cx, cy, r = rng.uniform(), rng.uniform(), rng.uniform(0.006, 0.013)
+        cx, cy, r = rng.uniform(), rng.uniform(), rng.uniform(0.005, 0.010)
         dx = (x - cx + 0.5) % 1 - 0.5
-        dy = (y - cy + 0.5) % 1 - 0.5
-        d = np.sqrt((dx / 1.9) ** 2 + dy**2) / r
-        phase += np.tanh(dy / r) * 1.7 * np.exp(-((d / 5.0) ** 2))  # the grain flows round a knot
-        dirt = np.maximum(dirt, np.exp(-((d / 1.15) ** 4)))
-    ring = (0.5 + 0.5 * np.cos(2 * np.pi * phase)) ** 2.6
-    fibre = noise(size, 0.22, 0.0022, seed + 2) * 0.5 + noise(size, 0.08, 0.0012, seed + 3) * 0.5
-    broad = noise(size, 0.7, 0.3, seed + 4)
-    t = np.clip((0.12 + 0.72 * ring + 0.16 * fibre + 0.14 * broad) * contrast, 0, 1)
+        dy = (np.mgrid[0:size, 0:size][0] / size - cy + 0.5) % 1 - 0.5
+        d = np.sqrt((dx / 2.3) ** 2 + dy**2) / r
+        y = y + np.tanh(dy / r) * r * 1.5 * np.exp(-((d / 4.2) ** 2))  # the grain flows round it
+        dirt = np.maximum(dirt, np.exp(-((d / 1.1) ** 4)))
+    a, b, c = rng.uniform(0, 2 * np.pi, 3)
+    turn = 2 * np.pi * y
+    phase = rings * (y + 0.05 * np.sin(turn + a) + 0.022 * np.sin(3 * turn + b) + 0.012 * np.sin(5 * turn + c))
+    year = phase % 1
+    late = year**2.4 * (1 - np.clip((year - 0.93) / 0.07, 0, 1))
+    late *= 0.62 + 0.38 * np.clip(0.5 + 0.6 * noise(size, 0.9, 0.06, seed + 5), 0, 1)
+    fibre = noise(size, 0.25, 0.0024, seed + 2) * 0.5 + noise(size, 0.09, 0.0013, seed + 3) * 0.5
+    broad = noise(size, 0.8, 0.22, seed + 4)
+    t = np.clip((0.2 + 0.62 * late + 0.10 * fibre + 0.13 * broad) * contrast, 0, 1)
     out = mix(hexa(light), hexa(dark), t)
-    return picture(mix(np.ones(3), np.ones(3), dirt) * 0 + out * (1 - dirt[..., None] * 0.85) + hexa(knot) * dirt[..., None] * 0.85)
+    dirt = dirt[..., None] * 0.8
+    return picture(out * (1 - dirt) + hexa(knot) * dirt)
 
 
 def paint(size, colour, seed, streak=7.0, blotch=4.0) -> Image.Image:
@@ -218,10 +224,10 @@ def garden(width=512, height=512) -> Image.Image:
 
 ALL = {
     "paint-black": lambda: paint(1024, "#1c1d1f", 1, 5, 3),
-    "pine": lambda: wood(1024, "#b57a43", "#86502a", "#4a2814", 13, 2, 4),
-    "beam": lambda: wood(1024, "#a65c30", "#7d3f1f", "#42200f", 15, 12, 3),
+    "pine": lambda: wood(1024, "#b27a48", "#8a552f", "#4a2814", 24, 2),
+    "beam": lambda: wood(1024, "#9c5a32", "#743c20", "#40200f", 24, 12),
     "board-dark": lambda: paint(512, "#2a3240", 21, 3, 3),
-    "window-wood": lambda: wood(512, "#8d4a2c", "#69351f", "#35180d", 11, 15, 1),
+    "window-wood": lambda: wood(512, "#8d4a2c", "#6b3620", "#35180d", 13, 15, 1),
     "wall-blue": lambda: plaster(1024, "#46647e", 3),
     "wall-teal": lambda: plaster(1024, "#5b7e92", 4),
     "plaster": lambda: plaster(1024, "#e6e1d6", 5),

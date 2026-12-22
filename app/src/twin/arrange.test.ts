@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { Library } from '../data/library';
+import type { Item, Snapshot, Unit } from '../data/types';
+import { asItIs, inOrder, lastName, lch, solidsOf, sorted, spacesOf, type Order, type Pose, type Solid } from './arrange';
+
+const square = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+
+const unit: Unit = {
+  id: 'u',
+  room: 'r',
+  label: 'A',
+  name: 'Case',
+  kind: 'bookcase',
+  width: 1000,
+  height: 1000,
+  depth: 280,
+  compartments: [
+    { id: 'low', label: '3', name: '', polygon: square(20, 670, 980, 980) },
+    { id: 'slope', label: '1', name: '', polygon: [[20, 20], [500, 320], [20, 320]] },
+    { id: 'right', label: '2b', name: '', polygon: square(510, 345, 980, 650) },
+    { id: 'left', label: '2a', name: '', polygon: square(20, 345, 490, 650) },
+  ],
+};
+
+function library(items: Partial<Item>[], works: Partial<Snapshot['works'][number]>[] = []): Library {
+  const authors = [...new Set(works.flatMap((w) => w.authors ?? []))].map((name) => ({ id: name, name }));
+  return new Library({
+    format: 1, revision: 1, generated: '', library: { id: 'l', name: '' }, me: 'me', people: [],
+    rooms: [{ id: 'r', name: 'Room' }], units: [unit], authors, series: [], states: [], wishlist: [],
+    works: works as Snapshot['works'],
+    copies: works.map((w) => ({ id: `c-${w.id}`, work: w.id!, status: 'on_shelf' })),
+    items: items.map((i, n) => ({ id: `i${n}`, kind: 'book', shelf: 'low', where: {} as Item['where'], ...i })),
+  });
+}
+
+/** The outline of what you see of a book, on the plane of the shelves. */
+function seen(s: Solid, p: Pose): [number, number, number, number] {
+  const [t, h, d] = s.size;
+  if (p.yaw) return [p.x, p.y - h / 2, p.x + d, p.y + h / 2];
+  const [w, tall] = Math.abs(p.roll) > 1 ? [h, t] : [t, h];
+  return [p.x - w / 2, p.y - tall / 2, p.x + w / 2, p.y + tall / 2];
+}
+
+describe('as it is', () => {
+  it('puts each book where the photo showed it', () => {
+    const lib = library([
+      { box: [30, 780, 60, 980] },
+      { box: [100, 940, 300, 980], flat: true },
+      { box: [400, 770, 480, 980], lean: 15 },
+      { box: [600, 740, 790, 980] },
+    ]);
+    const solids = solidsOf(lib, unit);
+    const { poses } = asItIs(solids, unit);
+    const [a, b, c, d] = solids.map((s) => ({ s, p: poses.get(s.id)! }));
+    expect(seen(a.s, a.p).map((v) => Math.round(v * 1000))).toEqual([30, 20, 60, 220]);
+    expect(seen(b.s, b.p).map((v) => Math.round(v * 1000))).toEqual([100, 20, 300, 60]);
+    expect(c.p.roll).toBeCloseTo((-15 * Math.PI) / 180);
+    expect(d.s.faceOut).toBe(true);
+    expect(seen(d.s, d.p).map((v) => Math.round(v * 1000))).toEqual([600, 20, 790, 260]);
+  });
+
+  it('gives a book without a photo a free spot on its shelf', () => {
+    const lib = library([{ box: [20, 780, 400, 980], flat: true }, {}, {}]);
+    const solids = solidsOf(lib, unit);
+    const { poses } = asItIs(solids, unit);
+    const boxes = solids.map((s) => seen(s, poses.get(s.id)!));
+    expect(boxes[1][0]).toBeGreaterThanOrEqual(0.4);
+    expect(boxes[2][0]).toBeGreaterThanOrEqual(boxes[1][2] - 1e-6);
+    expect(boxes[1][1]).toBeCloseTo(0.02);
+  });
+
+  it('leaves out ornaments that are no box', () => {
+    const lib = library([
+      { kind: 'prop', label: 'clay owl', box: [0, 0, 50, 50] },
+      { kind: 'prop', label: 'green tin box', box: [0, 0, 50, 50] },
+    ]);
+    expect(solidsOf(lib, unit)).toHaveLength(1);
+  });
+});
+
+describe('sorted', () => {
+  const many = (n: number, thick = 25) =>
+    library(
+      Array.from({ length: n }, (_, k) => ({
+        box: [0, 0, thick + (k % 9), 160 + ((k * 37) % 130)] as Item['box'],
+        colour: `#${((k * 2654435761) % 0xffffff).toString(16).padStart(6, '0')}`,
+      })),
+    );
+
+  it.each<[Exclude<Order, 'real'>, number]>([
+    ['colour', 40],
+    ['height', 60],
+    ['author', 95],
+    ['year', 150],
+  ])('by %s: %i books, none inside another, all under the roof', (order, count) => {
+    const lib = many(count);
+    const solids = solidsOf(lib, unit);
+    const { poses } = sorted(lib, solids, unit, order);
+    expect(poses.size).toBe(count);
+    const boxes = solids.map((s) => seen(s, poses.get(s.id)!));
+    for (const [n, a] of boxes.entries())
+      for (const b of boxes.slice(n + 1)) {
+        const wide = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+        const high = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+        expect(wide > 0.0005 && high > 0.0005).toBe(false);
+      }
+    const spaces = spacesOf(unit);
+    for (const [x0, y0, x1, y1] of boxes) {
+      const on = spaces.find((s) => x0 >= s.left - 0.001 && x1 <= s.right + 0.001 && y0 >= s.floor - 0.001 && y1 <= s.tallest + 0.001);
+      if (!on) expect(y0).toBeGreaterThan(0.9999); // only on top of the case
+      else expect(y1).toBeLessThanOrEqual(Math.min(on.roof(x0), on.roof(x1)) + 0.0011);
+    }
+  });
+
+  it('goes by surname, and puts books nobody has read at the end', () => {
+    const lib = library(
+      [{ copy: 'c-1' }, {}, { copy: 'c-2' }, { copy: 'c-3' }],
+      [
+        { id: '1', title: 'The Hobbit', authors: ['J. R. R. Tolkien'], year: 1937 },
+        { id: '2', title: 'Fiela', authors: ['Dalene Matthee'], year: 1985 },
+        { id: '3', title: 'Old book', authors: ['Marita van der Vyver'], year: 1992 },
+      ],
+    );
+    const solids = solidsOf(lib, unit);
+    expect(inOrder(lib, solids, 'author').map((s) => s.id)).toEqual(['i2', 'i0', 'i3', 'i1']);
+    expect(inOrder(lib, solids, 'year').map((s) => s.id)).toEqual(['i0', 'i2', 'i3', 'i1']);
+    expect(sorted(lib, solids, unit, 'author').plates.map((p) => p.text)).toEqual(['Matthee – Van der Vyver']);
+  });
+});
+
+it('reads the shelves row by row', () => {
+  expect(spacesOf(unit).map((s) => s.shelf)).toEqual(['slope', 'left', 'right', 'low']);
+  const [slope] = spacesOf(unit);
+  expect(slope.roof(0.02)).toBeCloseTo(0.98);
+  expect(slope.roof(0.26)).toBeCloseTo(0.83);
+});
+
+it('knows surnames and colours', () => {
+  expect(lastName('Ursula K. Le Guin')).toBe('Le Guin');
+  expect(lastName('Marita van der Vyver')).toBe('Van der Vyver');
+  expect(lastName('Homer')).toBe('Homer');
+  expect(lastName('Martin Luther King Jr.')).toBe('King');
+  expect(lch('#ffffff')[0]).toBeCloseTo(1, 2);
+  expect(lch('#808080')[1]).toBeLessThan(0.01);
+  expect(lch('#ff0000')[2]).toBeCloseTo(29, 0);
+});

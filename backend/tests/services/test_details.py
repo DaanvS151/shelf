@@ -6,6 +6,7 @@ from shelf.ai.schemas import SpineReading
 from shelf.domain.colour import colour_name
 from shelf.domain.types import BookCandidate, Box
 from shelf.metadata.matching import tidy_author
+from shelf.metadata.text import plain_text
 from shelf.pipeline.compartment import Seen, merge_overlapping
 from shelf.pipeline.identify import Identifier, LibraryIndex, Outcome, Spot, decide
 from shelf.services.enrich import first_year
@@ -145,3 +146,30 @@ def test_shouted_surnames():
 )
 def test_colours_have_names(colour, name):
     assert colour_name(colour) == name
+
+
+@pytest.mark.parametrize(
+    ("raw", "shown"),
+    [
+        (
+            "Bilbo goes on a journey with thirteen dwarves. He surprises even himself by his re",
+            "Bilbo goes on a journey with thirteen dwarves.",
+        ),
+        ("David person", None),
+        ("It lands on all the", None),
+        (
+            "Four girls, one summer. Come grow with them",
+            "Four girls, one summer. Come grow with them",
+        ),
+        (
+            "\u201cA book that can change a life.\u201d",
+            "\u201cA book that can change a life.\u201d",
+        ),
+        (
+            "**Bold** words about a [man](http://x.y) and his dog.\n\n----\nAlso in: x",
+            "Bold words about a man and his dog.",
+        ),
+    ],
+)
+def test_descriptions_end_where_a_sentence_ends(raw, shown):
+    assert plain_text(raw) == shown

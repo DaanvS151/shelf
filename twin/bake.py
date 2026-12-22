@@ -4,7 +4,8 @@ For every room: ``room.json`` + ``room.bin`` (geometry by material), light maps 
 evening (one for the bookcase, one for the rest), the light that reaches the spines of the
 books, and what the room looks like all around for reflections.
 
-A light map holds irradiance / pi, divided by ``scale`` so it fits an ordinary image.
+A light map holds the cube root of (irradiance / pi / ``scale``): an ordinary image has too few
+steps for the dark corners otherwise. The app's shader undoes it.
 """
 
 import json
@@ -22,16 +23,16 @@ TIMES = ("day", "evening")
 def run(r, fine: bool):
     out = r.WORK / r.SCENE
     out.mkdir(exist_ok=True)
-    size = {"case": 2048 if fine else 512, "room": 2048 if fine else 512}
-    samples = 160 if fine else 24
-    groups = {g: join(r, g) for g in ("case", "room")}
+    size = {"case": 2048 if fine else 512, "room": 1536 if fine else 512}
+    samples = 96 if fine else 24
+    piles = {g: [o for o in r.parts if o["group"] == g] for g in ("case", "room", "outside")}
+    groups = {g: join(piles[g], g) for g in ("case", "room")}
     for name, ob in groups.items():
         unwrap(ob, size[name])
     spines = spine_plane(r)
-    outside = [o for o in r.parts if o["group"] == "outside"]
-    for ob in outside:
+    for ob in piles["outside"]:
         ob.data.uv_layers.new(name="light")
-    meta = export(r, {**groups, **({"outside": outside[0]} if outside else {})}, out)
+    meta = export(r, {**groups, **{o["group"]: o for o in piles["outside"]}}, out)
     for ob in groups.values():
         whiten(ob)
     r.cycles(samples, denoise=False)
@@ -68,12 +69,11 @@ def select(objects):
     bpy.context.view_layer.objects.active = objects[0]
 
 
-def join(r, group):
-    objects = [o for o in r.parts if o["group"] == group]
+def join(objects, name):
     select(objects)
     bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
-    ob.name = group
+    ob.name = name
     return ob
 
 
@@ -243,13 +243,9 @@ def denoise(light):
     return np.clip(pyoidn.denoise(np.ascontiguousarray(light, np.float32), filter_type="RTLightmap"), 0, None)
 
 
-def srgb(x):
-    return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.clip(x, 1e-8, None) ** (1 / 2.4) - 0.055)
-
-
 def store(light, path: Path):
     scale = max(0.05, float(np.percentile(light.max(axis=2), 99.7)))
-    pixels = (srgb(np.clip(light / scale, 0, 1)) * 255).round().astype(np.uint8)[::-1]
+    pixels = (np.cbrt(np.clip(light / scale, 0, 1)) * 255).round().astype(np.uint8)[::-1]
     Image.fromarray(pixels).save(path, quality=90, method=5)
     return {"image": path.name, "scale": round(scale, 4)}
 

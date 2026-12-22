@@ -1,0 +1,419 @@
+/** All books of a bookcase in one draw call, each with its own place, size and picture. */
+import {
+  BufferAttribute,
+  CanvasTexture,
+  Color,
+  DynamicDrawUsage,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  ShaderMaterial,
+  SRGBColorSpace,
+  Vector2,
+  type Texture,
+} from 'three';
+import { inkOn } from '../components/Cover';
+import type { Id } from '../data/types';
+import { chance, type Pose, type Solid } from './arrange';
+import { LIGHT, nothing } from './light';
+import type { RoomModel } from './room';
+
+export interface Atlas {
+  image: string;
+  width: number;
+  height: number;
+  at: Record<Id, [x: number, y: number, w: number, h: number]>;
+}
+
+/**
+ * One book, one unit in every direction: the spine is at z = 0 and slightly round, the pages
+ * run back to z = -1. `face`: 0 spine, 1 front cover, 2 back cover, 3 head, 4 tail, 5 fore edge.
+ */
+export function bookShape(geometry = new InstancedBufferGeometry()): InstancedBufferGeometry {
+  const position: number[] = [];
+  const normal: number[] = [];
+  const face: number[] = [];
+  const index: number[] = [];
+  const corner = (p: number[], n: number[], f: number) => {
+    position.push(...p);
+    normal.push(...n);
+    face.push(f);
+    return face.length - 1;
+  };
+  const steps = 6;
+  for (let i = 0; i <= steps; i++) {
+    const x = i / steps - 0.5;
+    corner([x, -0.5, 0], [0, 0, 1], 0);
+    corner([x, 0.5, 0], [0, 0, 1], 0);
+    if (i) index.push(2 * i - 2, 2 * i, 2 * i + 1, 2 * i - 2, 2 * i + 1, 2 * i - 1);
+  }
+  const quad = (corners: number[][], n: number[], f: number) => {
+    const [a, b, c, d] = corners.map((p) => corner(p, n, f));
+    index.push(a, b, c, a, c, d);
+  };
+  const h = 0.5;
+  quad([[h, -h, 0], [h, -h, -1], [h, h, -1], [h, h, 0]], [1, 0, 0], 1);
+  quad([[-h, -h, -1], [-h, -h, 0], [-h, h, 0], [-h, h, -1]], [-1, 0, 0], 2);
+  quad([[-h, h, 0], [h, h, 0], [h, h, -1], [-h, h, -1]], [0, 1, 0], 3);
+  quad([[-h, -h, -1], [h, -h, -1], [h, -h, 0], [-h, -h, 0]], [0, -1, 0], 4);
+  quad([[h, -h, -1], [-h, -h, -1], [-h, h, -1], [h, h, -1]], [0, 0, -1], 5);
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
+  geometry.setAttribute('face', new BufferAttribute(new Float32Array(face), 1));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+const VERTEX = /* glsl */ `
+attribute float face;
+attribute vec4 place;  // x, y, z, roll
+attribute vec4 dims;   // thickness, height, depth, yaw
+attribute vec4 spot;   // where its picture is on the sheet
+attribute vec4 cloth;  // colour of the cover; kind of picture
+attribute vec2 mark;   // -1 steps back .. 0 .. 1 found; a steady random number
+varying vec3 vWorld, vNormal, vLocal;
+varying vec2 vPicture, vMark;
+varying vec4 vCloth;
+varying float vFace;
+varying vec3 vSize;
+
+vec2 turned(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
+
+void main() {
+  vec3 p = position * dims.xyz;
+  vec3 n = normal;
+  if (face < 0.5) { // a gentle curve
+    float off = position.x * 2.0;
+    p.z -= off * off * min(dims.x * 0.13, 0.005);
+    n = normalize(vec3(position.x * 0.85, 0.0, 1.0));
+  }
+  vec2 q = turned(vec2(p.z, p.x), dims.w); // round its own height
+  p.zx = q;
+  n.zx = turned(vec2(n.z, n.x), dims.w);
+  p.xy = turned(p.xy, place.w);
+  n.xy = turned(n.xy, place.w);
+  vec4 w = modelMatrix * vec4(p + place.xyz, 1.0);
+  vWorld = w.xyz;
+  vNormal = n;
+  vLocal = position + vec3(0.5, 0.5, 1.0);
+  vSize = dims.xyz;
+  vFace = face;
+  vCloth = cloth;
+  vMark = mark;
+  // the picture: a spine standing up, a spine photographed lying down, or a front cover
+  vec2 on = vLocal.xy;
+  if (cloth.w > 1.5 && cloth.w < 2.5) on = vec2(1.0 - vLocal.z, vLocal.y);
+  else if (cloth.w > 0.5 && cloth.w < 1.5) on = vec2(1.0 - vLocal.y, vLocal.x);
+  vPicture = spot.xy + on * spot.zw;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+const FRAGMENT = /* glsl */ `
+uniform sampler2D sheet, own;
+uniform sampler2D dayLight, eveningLight;
+uniform vec2 lightScale, unitSize;
+uniform vec3 dayOpen, eveningOpen;
+uniform float seeking;
+varying vec3 vWorld, vNormal, vLocal, vSize;
+varying vec2 vPicture, vMark;
+varying vec4 vCloth;
+varying float vFace;
+${LIGHT}
+
+float grain(float x) { return fract(sin(floor(x) * 12.9898) * 43758.5453); }
+
+void main() {
+  vec3 cover = vCloth.rgb;
+  vec3 paper = vec3(0.70, 0.62, 0.48) * (0.82 + 0.3 * fract(vMark.y * 7.0));
+  vec3 base;
+  bool pictured = vCloth.w > 1.5 && vCloth.w < 2.5 ? vFace > 0.5 && vFace < 1.5 : vFace < 0.5;
+  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : texture2D(sheet, vPicture).rgb;
+  else if (vFace < 2.5) base = cover;
+  else {
+    // pages between two boards
+    float across = vFace > 4.5 ? 1.0 - vLocal.x : vLocal.x;
+    float board = min(0.0024 / vSize.x, 0.16);
+    float leaf = grain(across * vSize.x * 2600.0);
+    float sharp = clamp(1.0 - fwidth(across * vSize.x * 2600.0) * 0.7, 0.0, 1.0);
+    base = paper * (0.9 + 0.16 * (leaf - 0.5) * sharp);
+    float aa = fwidth(across) + 1e-5;
+    float inside = smoothstep(board - aa, board + aa, across) * smoothstep(board - aa, board + aa, 1.0 - across);
+    if (vFace < 4.5) inside *= smoothstep(0.0, 0.004 / vSize.z + fwidth(vLocal.z), 1.0 - vLocal.z);
+    base = mix(cover * 0.8, base * mix(0.72, 1.0, smoothstep(0.0, 0.12, min(across, 1.0 - across))), inside);
+  }
+  vec2 at = clamp(vWorld.xy / unitSize, 0.004, 0.996);
+  vec3 light = seenLight(unpack(texture2D(dayLight, at), lightScale.x), unpack(texture2D(eveningLight, at), lightScale.y));
+  vec3 open = seenLight(dayOpen, eveningOpen);
+  // out in the room, or on top of the bookcase
+  float out_ = max(smoothstep(0.02, 0.22, vWorld.z), smoothstep(-0.004, 0.004, vWorld.y - unitSize.y));
+  light = mix(light, open * 1.15, out_);
+  vec3 n = normalize(vNormal);
+  // deeper in the shelf less light arrives; tops catch more than undersides
+  float reach = exp(min(vWorld.z + 0.03, 0.0) * mix(11.0, 5.0, max(n.y, 0.0)));
+  float facing = 0.42 + 0.58 * max(n.z, 0.0) + 0.34 * max(n.y, 0.0) - 0.2 * max(-n.y, 0.0) + 0.1 * n.x * (evening - 0.5);
+  light *= mix(reach, 1.0, out_) * facing * shadeAt(vWorld);
+  vec3 seen = base * light;
+  // a little sheen on the cloth
+  vec3 v = normalize(cameraPosition - vWorld);
+  float f = 0.035 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+  if (vFace < 2.5) seen += mirror(reflect(-v, n), 3.4) * f * 0.45 * (vFace < 0.5 ? 1.0 : out_) * smoothstep(0.0, 0.25, light.g);
+  // looking for something: the rest steps back
+  float back = max(-vMark.x, 0.0);
+  seen = mix(seen, vec3(dot(seen, vec3(0.3, 0.55, 0.15))) * 0.22, back * 0.86);
+  seen *= 1.0 + 0.35 * max(vMark.x, 0.0);
+  gl_FragColor = vec4(seen, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+interface Flight {
+  from: Pose;
+  to: Pose;
+  start: number;
+  span: number;
+  lift: number;
+}
+
+export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const between = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export class Books {
+  readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+  /** Where each book is right now. */
+  readonly poses = new Map<Id, Pose>();
+  private readonly place: InstancedBufferAttribute;
+  private readonly dims: InstancedBufferAttribute;
+  private readonly mark: InstancedBufferAttribute;
+  private readonly flights = new Map<number, Flight>();
+  private readonly marks: Float32Array;
+  private readonly slot = new Map<Id, number>();
+  private readonly textures: Texture[];
+  private fading = false;
+  private away?: Id;
+
+  constructor(readonly solids: Solid[], room: RoomModel, unit: { width: number; height: number }, atlas: Atlas | undefined, sheet: Texture | undefined, titles: (s: Solid) => string) {
+    const count = solids.length;
+    const geometry = bookShape();
+    geometry.instanceCount = count;
+    const spot = new Float32Array(count * 4);
+    const cloth = new Float32Array(count * 4);
+    const colour = new Color();
+    const without = solids.filter((s) => !atlas?.at[s.id]);
+    const own = without.length ? new OwnSpines(without, titles) : undefined;
+    this.marks = new Float32Array(count);
+    this.place = moving(count, 4);
+    this.dims = moving(count, 4);
+    this.mark = moving(count, 2);
+    solids.forEach((s, n) => {
+      this.slot.set(s.id, n);
+      const rect = atlas?.at[s.id];
+      const kind = rect ? (s.faceOut ? 2 : s.item.flat ? 1 : 0) : 3;
+      if (rect && atlas) {
+        const [x, y, w, h] = rect;
+        spot.set([(x + 0.5) / atlas.width, 1 - (y + h - 0.5) / atlas.height, (w - 1) / atlas.width, (h - 1) / atlas.height], n * 4);
+      } else spot.set(own!.at(s.id), n * 4);
+      colour.set(s.colour);
+      cloth.set([colour.r, colour.g, colour.b, kind], n * 4);
+      this.dims.setXYZW(n, ...s.size, 0);
+      this.mark.setXY(n, 0, chance(s.id));
+    });
+    geometry.setAttribute('place', this.place);
+    geometry.setAttribute('dims', this.dims);
+    geometry.setAttribute('mark', this.mark);
+    geometry.setAttribute('spot', new InstancedBufferAttribute(spot, 4));
+    geometry.setAttribute('cloth', new InstancedBufferAttribute(cloth, 4));
+    this.textures = [sheet, own?.texture].filter((t) => t !== undefined);
+    const material = new ShaderMaterial({
+      uniforms: {
+        ...room.mood,
+        sheet: { value: sheet ?? nothing },
+        own: { value: own?.texture ?? nothing },
+        dayLight: room.spines.day,
+        eveningLight: room.spines.evening,
+        lightScale: room.spines.scale,
+        unitSize: { value: new Vector2(unit.width, unit.height) },
+        dayOpen: { value: room.spines.open.day },
+        eveningOpen: { value: room.spines.open.evening },
+      },
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+    });
+    this.mesh = new Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+  }
+
+  /** Puts every book in its place, at once or in flight. */
+  arrange(poses: Map<Id, Pose>, now: number, fly: boolean) {
+    let n = 0;
+    for (const s of this.solids) {
+      const to = poses.get(s.id);
+      const slot = this.slot.get(s.id)!;
+      const from = this.poses.get(s.id);
+      if (!to) {
+        this.dims.setXYZW(slot, 0, 0, 0, 0);
+        continue;
+      }
+      this.dims.setXYZW(slot, ...s.size, this.dims.getW(slot));
+      const far = from && Math.hypot(to.x - from.x, to.y - from.y);
+      if (!fly || !from || !far || (far < 0.004 && to.roll === from.roll && to.yaw === from.yaw)) {
+        this.flights.delete(slot);
+        this.set(slot, to);
+        this.poses.set(s.id, to);
+        continue;
+      }
+      // Each sets off a moment after the one before it, so you see the order appear.
+      const wait = (to.x * 0.12 + (2.6 - to.y) * 0.34 + chance(s.id) * 0.35) * 1000;
+      this.flights.set(slot, { from: { ...from }, to, start: now + Math.max(0, wait), span: 850 + far * 260, lift: 0.16 + chance(`${s.id}z`) * 0.42 });
+      n++;
+    }
+    this.place.needsUpdate = this.dims.needsUpdate = true;
+    return n;
+  }
+
+  /** Found books glow and come forward a little; the others step back. Nothing found: all as usual. */
+  seek(found: Set<Id> | undefined) {
+    this.solids.forEach((s, n) => (this.marks[n] = !found ? 0 : found.has(s.id) ? 1 : -1));
+    this.fading = true;
+  }
+
+  /** Leaves a gap where the chosen book was. */
+  takeOut(id: Id | undefined) {
+    for (const [key, there] of [[this.away, true], [id, false]] as const) {
+      const n = key && this.slot.get(key);
+      if (n === undefined || n === '') continue;
+      const size = there ? this.solids[n].size : ([0, 0, 0] as const);
+      this.dims.setXYZW(n, size[0], size[1], size[2], this.dims.getW(n));
+    }
+    this.away = id;
+    this.dims.needsUpdate = true;
+  }
+
+  /** Moves everything on; says whether anything still moves. */
+  step(now: number, dt: number): boolean {
+    for (const [n, f] of this.flights) {
+      const t = Math.min(1, Math.max(0, (now - f.start) / f.span));
+      const e = ease(t);
+      const pose = {
+        x: between(f.from.x, f.to.x, e),
+        y: between(f.from.y, f.to.y, e) + Math.sin(Math.PI * e) * 0.05,
+        z: between(f.from.z, f.to.z, e) + Math.sin(Math.PI * Math.min(1, t * 1.02)) ** 0.7 * f.lift,
+        roll: between(f.from.roll, f.to.roll, ease(Math.min(1, t * 1.15))),
+        yaw: between(f.from.yaw, f.to.yaw, e),
+      };
+      if (t >= 1) {
+        this.flights.delete(n);
+        Object.assign(pose, f.to);
+      }
+      this.set(n, pose);
+      this.poses.set(this.solids[n].id, pose);
+      this.place.needsUpdate = true;
+      this.dims.needsUpdate = true;
+    }
+    if (this.fading) {
+      let moving = false;
+      for (let n = 0; n < this.marks.length; n++) {
+        const now_ = this.mark.getX(n);
+        const next = Math.abs(this.marks[n] - now_) < 0.01 ? this.marks[n] : now_ + (this.marks[n] - now_) * Math.min(1, dt * 9);
+        if (next !== now_) {
+          moving = true;
+          this.mark.setX(n, next);
+          const pose = this.poses.get(this.solids[n].id);
+          if (pose && !this.flights.has(n)) this.set(n, pose);
+        }
+      }
+      this.mark.needsUpdate = this.place.needsUpdate = moving;
+      this.fading = moving;
+    }
+    return this.flights.size > 0 || this.fading;
+  }
+
+  /** The book at this spot on the front of the shelves; `slack` in metres for a thick finger. */
+  at(x: number, y: number, slack: number): Solid | undefined {
+    let best: Solid | undefined;
+    let nearest = slack;
+    for (const s of this.solids) {
+      const p = this.poses.get(s.id);
+      if (!p || s.id === this.away) continue;
+      let [dx, dy] = [x - p.x, y - p.y];
+      let [w, h] = [s.size[0], s.size[1]];
+      if (p.yaw < -0.5) [dx, w] = [dx - s.size[2] / 2, s.size[2]];
+      else if (p.roll) {
+        const [c, sn] = [Math.cos(-p.roll), Math.sin(-p.roll)];
+        [dx, dy] = [c * dx - sn * dy, sn * dx + c * dy];
+      }
+      const off = Math.hypot(Math.max(0, Math.abs(dx) - w / 2), Math.max(0, Math.abs(dy) - h / 2));
+      if (off < nearest) [best, nearest] = [s, off];
+      if (off === 0) return s;
+    }
+    return best;
+  }
+
+  private set(n: number, p: Pose) {
+    this.place.setXYZW(n, p.x, p.y, p.z + 0.03 * Math.max(0, this.mark.getX(n)), p.roll);
+    this.dims.setW(n, p.yaw);
+  }
+
+  dispose() {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+    this.textures.forEach((t) => t.dispose());
+  }
+}
+
+function moving(count: number, size: number) {
+  const attribute = new InstancedBufferAttribute(new Float32Array(count * size), size);
+  attribute.setUsage(DynamicDrawUsage);
+  return attribute;
+}
+
+/** Spines set in type, for books that have never been photographed. */
+class OwnSpines {
+  readonly texture: CanvasTexture;
+  private readonly spots = new Map<Id, [number, number, number, number]>();
+
+  constructor(solids: Solid[], titles: (s: Solid) => string) {
+    const [W, H, w, h] = [1024, 1024, 48, 340];
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const draw = canvas.getContext('2d')!;
+    solids.slice(0, Math.floor(W / w) * Math.floor(H / h)).forEach((s, n) => {
+      const [x, y] = [(n % Math.floor(W / w)) * w, Math.floor(n / Math.floor(W / w)) * h];
+      paintSpine(draw, x, y, w, h, s.colour, titles(s));
+      this.spots.set(s.id, [(x + 1) / W, 1 - (y + h - 1) / H, (w - 2) / W, (h - 2) / H]);
+    });
+    this.texture = new CanvasTexture(canvas);
+    this.texture.colorSpace = SRGBColorSpace;
+    this.texture.anisotropy = 4;
+  }
+
+  at(id: Id) {
+    return this.spots.get(id) ?? [0, 0, 0.001, 0.001];
+  }
+}
+
+export function paintSpine(draw: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colour: string, title: string) {
+  draw.save();
+  draw.beginPath();
+  draw.rect(x, y, w, h);
+  draw.clip();
+  draw.fillStyle = colour;
+  draw.fillRect(x, y, w, h);
+  draw.fillStyle = inkOn(colour);
+  draw.globalAlpha = 0.5;
+  for (const at of [0.06, 0.075, 0.925, 0.94]) draw.fillRect(x, y + h * at, w, Math.max(1, h * 0.004));
+  draw.globalAlpha = 1;
+  draw.translate(x + w / 2, y + h * 0.5);
+  draw.rotate(Math.PI / 2);
+  draw.textAlign = 'center';
+  draw.textBaseline = 'middle';
+  let size = w * 0.5;
+  draw.font = `600 ${size}px "Literata Variable", Georgia, serif`;
+  const wide = draw.measureText(title).width;
+  if (wide > h * 0.8) {
+    size = Math.max(w * 0.24, (size * h * 0.8) / wide);
+    draw.font = `600 ${size}px "Literata Variable", Georgia, serif`;
+  }
+  draw.fillText(title, 0, 0, h * 0.82);
+  draw.restore();
+}

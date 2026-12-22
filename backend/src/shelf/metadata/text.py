@@ -176,3 +176,36 @@ def unique(values: list[str]) -> list[str]:
             seen.add(value)
             result.append(value)
     return result
+
+
+# -------------------------------------------------------------------------- descriptions
+
+_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\[\d+\]")
+_FOOTNOTE = re.compile(r"^\s*\[\d+\]:.*$", re.MULTILINE)
+_SOURCE = re.compile(r"\n-{3,}.*|\(?\[?source\]?\(?:?.*$|\*{3,}.*", re.IGNORECASE | re.DOTALL)
+_HTML = re.compile(r"</?[a-zA-Z][^>]*>")
+SHORTEST_ABOUT = 25  # anything shorter ("a novel") says nothing
+# Ends on a stub or on a word no sentence ends with, without a full stop.
+_CUT_OFF = re.compile(
+    r"(?:\s|^)(?:\w{1,2}|the|and|for|his|her|its|their|from|with|that|which|who|when|was|were|has|had"
+    r"|into|but)$",
+    re.IGNORECASE,
+)
+_SENTENCE_END = re.compile(r"[.!?…][\"\u201d\u2019)]*(?=\s|$)")
+
+
+def plain_text(text: str | None) -> str | None:
+    """Open Library descriptions carry markdown, links and "source" lines; keep the prose."""
+    if not text:
+        return None
+    text = _FOOTNOTE.sub("", text)
+    text = _SOURCE.sub("", text)
+    text = _LINK.sub(lambda m: m[1] or m[2], text)
+    text = _HTML.sub("", text).replace("**", "").replace("__", "").replace("\r", "")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip(" \n*_-")
+    if _CUT_OFF.search(text):
+        # The source itself stops in the middle of a word: end at the last whole sentence.
+        ends = [m.end() for m in _SENTENCE_END.finditer(text)]
+        text = text[: ends[-1]].rstrip() if ends else ""
+    return text if len(text) >= SHORTEST_ABOUT else None

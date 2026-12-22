@@ -39,6 +39,7 @@
    ],
    "appearance": {
     "style": "painted-black",
+    "scene": "blue-room",
     "board_mm": 24
    },
    "overview": {
@@ -776,6 +777,7 @@
    ],
    "appearance": {
     "style": "stained-pine",
+    "scene": "loft",
     "board_mm": 26
    },
    "overview": {

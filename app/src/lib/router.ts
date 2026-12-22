@@ -67,19 +67,20 @@ write('replaceState');
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function show(direction: 'forward' | 'back' | 'tab', scrollY: number) {
+function show(direction: 'forward' | 'back' | 'tab', scrollY: number, still = false) {
   const update = () => {
     route = parse(entry.path);
     listeners.forEach((l) => l());
     window.scrollTo(0, scrollY);
   };
-  if (!document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return update();
+  if (still || !document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return update();
   document.documentElement.dataset.going = direction;
   const transition = document.startViewTransition(() => flushSync(update));
   void transition.finished.finally(() => delete document.documentElement.dataset.going);
 }
 
-export function go(path: string, { replace = false, tab = false } = {}) {
+/** `still`: the screen itself shows the change, so nothing slides. */
+export function go(path: string, { replace = false, tab = false, still = false } = {}) {
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
   if (replace) {
     entry = { path, depth: entry.depth };
@@ -90,7 +91,7 @@ export function go(path: string, { replace = false, tab = false } = {}) {
     entry = { path, depth: entry.depth + 1 };
     write('pushState');
   }
-  show(tab ? 'tab' : 'forward', 0);
+  show(tab ? 'tab' : 'forward', 0, still);
 }
 
 export function goBack(otherwise = '/') {
@@ -105,8 +106,10 @@ export function note(path: string) {
 }
 
 window.addEventListener('popstate', (e) => {
+  const before = route.name;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
-  show('back', entry.scrollY ?? 0);
+  // Within the 3D view the camera makes the move.
+  show('back', entry.scrollY ?? 0, before === 'explore' && parse(entry.path).name === 'explore');
 });
 
 export function useRoute(): Route {

@@ -16,7 +16,7 @@ import bpy  # first: it brings bmesh and mathutils along
 import bmesh  # isort: skip
 import numpy as np
 from mathutils import Matrix, Vector
-from shapely.geometry import LineString, MultiPolygon, Polygon, box
+from shapely.geometry import MultiPolygon, Polygon, box
 from shapely.ops import unary_union
 
 SNAPSHOT, TEXTURES, WORK = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -26,6 +26,8 @@ DATA = json.loads(SNAPSHOT.read_text())
 UNIT = next(u for u in DATA["units"] if u["label"] == {"blue-room": "A", "loft": "B"}[SCENE])
 MM = 0.001
 W, H, D = UNIT["width"] * MM, UNIT["height"] * MM, UNIT.get("depth", 280) * MM
+
+LID = 0.185  # height of the sloping board, measured upright
 
 # How large one repeat of a texture is, in metres. None: the object has its own 0..1 mapping.
 TILE = {
@@ -275,12 +277,15 @@ def carcass():
     else:
         paint, back = "pine", "board-dark"
         strips = [(-5, 72), (1038, 1082), (2050, 2130)]
-        slope = LineString([(-60 * k * MM, H + 20 * k * MM), (2160 * k * MM, H - 1650 * k * MM)]).buffer(0.082, cap_style=2)
+        # a wide board lies along the slope, on top of what was measured
+        edge = up(UNIT["outline"][1:4])
+        steep = (edge[0][1] - edge[2][1]) / (edge[2][0] - edge[0][0])
+        a, b = edge[0][1] + steep * (edge[0][0] + 0.004), edge[0][1] - steep * (W + 0.004 - edge[0][0])
+        slope = Polygon([(-0.004, a - 0.012), (W + 0.004, b - 0.012), (W + 0.004, b + LID), (-0.004, a + LID)])
     posts = unary_union([box(a * k * MM, -1, b * k * MM, H + 1) for a, b in strips])
     if slope is not None:
-        lid = frame.intersection(slope).difference(posts)
-        angle = math.atan2(-(1650 + 20), 2220)
-        board(lid, paint, 0, D, "case", (math.cos(angle), 0, math.sin(angle)))
+        lid = slope.difference(unary_union(holes)).difference(posts.intersection(box(-1, -1, 3, b + LID)))
+        board(lid, paint, -0.004, D, "case", (1, 0, -steep))
         frame = frame.difference(lid)
     board(frame.intersection(posts), paint, -0.002, D, "case", (0, 0, 1))
     board(frame.difference(posts), paint, 0.001, D, "case", (1, 0, 0))
@@ -428,13 +433,12 @@ def blue_room():
 
 
 def loft():
-    slope = (1597 - 20) / 2090
-    k = W / 2122
+    (x0, y0), (x1, y1) = UNIT["outline"][1], UNIT["outline"][3]
+    slope = (y1 - y0) / (x1 - x0)
     front, right = -4.4, W + 0.03
     back = D + 0.006
-    knee = H - 1597 * k * MM - 0.004  # where the ceiling meets the low wall
-    over = 0.13 + H  # height at the left wall
     left = -0.012
+    over = H - (y0 - x0 * slope) * MM + LID + 0.012  # height at the left wall
 
     def under(x):  # the underside of the ceiling boards
         return over - (x - left) * slope
@@ -454,7 +458,9 @@ def loft():
     along = Vector((1, 0, -slope)).normalized()
     normal = Vector((-along.z, 0, along.x))
     a, b = Vector((left, 0, over)), Vector((right, 0, under(right)))
-    for y0, y1, drop in ((-0.80, -0.66, 0.14), (-1.95, -1.81, 0.14), (-3.10, -2.96, 0.14), (-4.25, -4.11, 0.14)):
+    global standing_before
+    for y0, y1, drop in ((-0.62, -0.48, 0.13), (-1.85, -1.71, 0.13), (-3.08, -2.94, 0.13), (-4.31, -4.17, 0.13)):
+        standing_before = y0 > -2
         bm = bmesh.new()
         corners = []
         for end in (a - along * 0.02, b + along * 0.1):
@@ -466,11 +472,12 @@ def loft():
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.006, segments=2, affect="EDGES", profile=0.6)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         finish(new_object("beam", bm), "beam", "room", along)
+    standing_before = False
     for t in (0.36, 0.78):
         p = a.lerp(b, t) + normal * -0.002
         rod(p + Vector((0, front, 0)), p + Vector((0, back, 0)), 0.004, "plaster", sides=6)
     # the wall lamp: a frosted bowl on a brass bracket
-    lx, ly, lz = left, -0.62, 2.28
+    lx, ly, lz = left, -0.95, 2.22
     lathe([(0.02, 0), (0.055, 0.006), (0.055, 0.02), (0.02, 0.028)], (lx + 0.02, ly, lz - 0.014), "brass")
     block(lx, lx + 0.018, ly - 0.05, ly + 0.05, lz - 0.09, lz + 0.09, "brass", bevel=0.006)
     # a framed print beside it
@@ -484,7 +491,6 @@ def loft():
     block(r0, r1, s0, s1, 0.001, 0.009, "linen", bevel=0.002)
     sheet([(r0, s0, 0.0095), (r1, s0, 0.0095), (r1, s1, 0.0095), (r0, s1, 0.0095)], "rug", uv=True)
     # the chess table
-    global standing_before
     standing_before = True
     size, tall = 0.60, 0.62
     tx, ty, turn = 0.40, -1.02, math.radians(-9)

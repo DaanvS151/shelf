@@ -51,6 +51,7 @@ from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
 from shelf.metadata.matching import authors_similarity, title_similarity
+from shelf.metadata.text import plain_text
 from shelf.pipeline.compartment import Seen, describe
 
 FORMAT = 1
@@ -574,29 +575,12 @@ def _whole_series(
 
 # -------------------------------------------------------------------------------- text
 
-_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\[\d+\]")
-_FOOTNOTE = re.compile(r"^\s*\[\d+\]:.*$", re.MULTILINE)
-_SOURCE = re.compile(r"\n-{3,}.*|\(?\[?source\]?\(?:?.*$|\*{3,}.*", re.IGNORECASE | re.DOTALL)
-_HTML = re.compile(r"</?[a-zA-Z][^>]*>")
 _SUBJECT_NOISE = re.compile(
     r"^(nyt:|series:|award:|collection[id:]|in library|accessible book|protected daisy|"
     r"open library|large type|reading level|fiction in|new york times|internet archive|"
     r"general|[a-z]+, general|translations into)|=|\d{4}-\d{2}",
     re.IGNORECASE,
 )
-
-
-def plain_text(text: str | None) -> str | None:
-    """Open Library descriptions carry markdown, links and "source" lines; keep the prose."""
-    if not text:
-        return None
-    text = _FOOTNOTE.sub("", text)
-    text = _SOURCE.sub("", text)
-    text = _LINK.sub(lambda m: m[1] or m[2], text)
-    text = _HTML.sub("", text).replace("**", "").replace("__", "").replace("\r", "")
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text).strip(" \n*_-")
-    return text or None
 
 
 def tidy_subjects(subjects: Iterable[Any]) -> list[str]:

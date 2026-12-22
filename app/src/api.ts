@@ -105,6 +105,14 @@ export type LibrarianEvent =
   | { books: Id[]; done: true }
   | { error: string };
 
+/** All spines of a bookcase on one sheet, and where each item is on it. */
+export interface SpineSheet {
+  image: string;
+  width: number;
+  height: number;
+  at: Record<Id, [x: number, y: number, w: number, h: number]>;
+}
+
 export interface Device {
   id: Id;
   name: string;
@@ -176,6 +184,8 @@ export const api = {
     json<Candidate[]>(`/api/catalogue?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][])}`),
   history: (copy: Id) =>
     json<{ kind: string; at: string; shelf?: string; unit?: string; by?: string; note?: string }[]>(`/api/history/${copy}`),
+
+  spines: (unit: Id) => json<SpineSheet>(`/api/units/${unit}/spines`),
 
   scans: () => json<Scan[]>('/api/scans'),
   startScan: () => post<Scan>('/api/scans'),

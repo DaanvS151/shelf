@@ -1,4 +1,414 @@
-/* being written */
-export default function ExploreScreen(_: Record<string, unknown>) {
-  return null;
+/** The house in 3D: walk along the shelves, find a book, take it in your hand, sort them all. */
+import { ArrowLeft, LayoutGrid, MapPin, Mic, Moon, RotateCw, Search, Sun, X } from 'lucide-react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { api, picture } from '../api';
+import { Empty, Link, placeLine, statusLine } from '../components/Bits';
+import { BookCover } from '../components/Cover';
+import { UnitDrawing } from '../components/Pickers';
+import { Answer, TalkButton, TypeQuestion } from '../components/Talker';
+import type { Library } from '../data/library';
+import type { Id, Item, Unit } from '../data/types';
+import { useSize } from '../lib/hooks';
+import { go, goBack } from '../lib/router';
+import { useTalk } from '../lib/talk';
+import { plural } from '../lib/text';
+import { solidsOf, type Order, type Solid } from '../twin/arrange';
+import type { Time } from '../twin/light';
+import { Stage, type Shown } from '../twin/stage';
+
+const ORDERS: [Order, string][] = [
+  ['real', 'As they stand'],
+  ['colour', 'Colour'],
+  ['height', 'Height'],
+  ['author', 'Author'],
+  ['year', 'Year'],
+];
+
+/** Remembered while the app is open: the room you were in. */
+let lastUnit: Id | undefined;
+
+const nowIs = (): Time => {
+  const hour = new Date().getHours();
+  return hour >= 7 && hour < 18 ? 'day' : 'evening';
+};
+
+/** What the 3D view of a bookcase depends on. */
+const contents = (library: Library, unit: Unit) =>
+  unit.width + unit.compartments.flatMap((c) => library.itemsOn(c.id).map((i) => `${i.id}${i.image}${i.box}${i.shelf}`)).join();
+
+async function shownFor(library: Library, unit: Unit): Promise<Shown> {
+  const sheet = await api.spines(unit.id).catch(() => undefined);
+  const known = sheet && Object.keys(sheet.at).length > 0;
+  return { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined };
+}
+
+export default function ExploreScreen({ library, item: asked, unit: askedUnit }: { library: Library; item?: Id; unit?: Id }) {
+  const { units } = library.data;
+  const unitOf = useCallback((id?: Id) => id && library.shelves.get(library.items.get(id)?.shelf ?? '')?.unit.id, [library]);
+  const [unitId, setUnitId] = useState(() => unitOf(asked) ?? askedUnit ?? lastUnit ?? units[0]?.id);
+  const unit = library.units.get(unitId ?? '') ?? units[0];
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
+  const stage = useRef<Stage>(undefined);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'none' | 'failed'>('loading');
+  const [order, setOrder] = useState<Order>('real');
+  const [time, setTime] = useState<Time>(nowIs);
+  const [query, setQuery] = useState('');
+  const [fresh, setFresh] = useState(() => !localStorage.getItem('explored'));
+  const [talking, setTalking] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
+  const talk = useTalk();
+  const wanted = useDeferredValue(query);
+
+  const heldId = asked ?? named;
+  const held = heldId ? library.items.get(heldId) : undefined;
+
+  const pick = useCallback(
+    (id: Id | undefined) => {
+      setNamed(undefined);
+      if (id) go(`/explore?item=${id}`, { still: true, replace: Boolean(asked) });
+      else if (asked) go(`/explore?unit=${unitId}`, { still: true, replace: true });
+    },
+    [asked, unitId],
+  );
+  const acts = useRef({ pick, open: () => {}, touched: () => {} });
+  acts.current = {
+    pick,
+    open: () => heldId && openBook(library, heldId),
+    touched: () => {
+      if (!fresh) return;
+      setFresh(false);
+      localStorage.setItem('explored', '1');
+    },
+  };
+
+  // ------------------------------------------------------------------------- the stage
+
+  useEffect(() => {
+    if (!canvas.current || !labels.current) return;
+    try {
+      stage.current = new Stage(canvas.current, labels.current, {
+        pick: (solid?: Solid) => acts.current.pick(solid?.id),
+        open: () => acts.current.open(),
+        touched: () => acts.current.touched(),
+      });
+    } catch {
+      setPhase('none'); // no 3D on this device
+    }
+    return () => {
+      stage.current?.dispose();
+      stage.current = undefined;
+    };
+  }, []);
+
+  const holds = unit ? contents(library, unit) : '';
+  const drawn = useRef({ unit: '', holds: '' });
+  useEffect(() => {
+    const on = stage.current;
+    if (!on || !unit) return;
+    let current = true;
+    const same = drawn.current.unit === unit.id;
+    if (same && drawn.current.holds === holds) return;
+    drawn.current = { unit: unit.id, holds };
+    lastUnit = unit.id;
+    if (!same) setPhase('loading');
+    void shownFor(library, unit)
+      .then((shown) => (current ? (same ? on.refresh(shown) : on.show(shown, time)) : undefined))
+      .then(() => current && setPhase('ready'))
+      .catch((error: unknown) => {
+        if (!current || (error as Error).name === 'AbortError') return;
+        console.error(error);
+        drawn.current = { unit: '', holds: '' };
+        setPhase('failed');
+      });
+    return () => {
+      current = false;
+      if (!same) drawn.current = { unit: '', holds: '' };
+    };
+    // Only another bookcase or other contents need drawing again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit?.id, holds]);
+
+  useEffect(() => void stage.current?.light(time), [time]);
+  useEffect(() => stage.current?.arrange(order), [order]);
+
+  // ------------------------------------------------------------------------ what is found
+
+  const found = useMemo(() => find(library, wanted), [library, wanted]);
+  const spoken = useMemo(() => talk.books.flatMap((id) => library.book(id)?.places.filter((p) => p !== undefined) ?? []), [talk.books, library]);
+  const lit = wanted.trim() ? found : talking && spoken.length ? spoken : undefined;
+  const here = lit?.filter((i) => unitOf(i.id) === unit?.id);
+  useEffect(() => {
+    if (phase === 'ready') stage.current?.seek(lit && new Set(here?.map((i) => i.id)), Boolean(wanted.trim()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lit, unit?.id, phase]);
+
+  // The librarian names a book: it comes off the shelf, in whichever room it stands.
+  useEffect(() => {
+    const last = spoken.at(-1);
+    if (!talking || !last) return;
+    setNamed(last.id);
+    setUnitId((now) => unitOf(last.id) || now);
+  }, [spoken, talking, unitOf]);
+
+  useEffect(() => {
+    const id = unitOf(asked);
+    if (id) setUnitId(id);
+    else if (askedUnit) setUnitId(askedUnit);
+  }, [asked, askedUnit, unitOf]);
+
+  useEffect(() => {
+    if (phase !== 'ready') return;
+    const inThisRoom = held && unitOf(held.id) === unit?.id;
+    stage.current?.choose(inThisRoom ? heroOf(library, held) : undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heldId, unit?.id, phase]);
+
+  // ------------------------------------------------------------------------------- layout
+
+  const [top, topSize] = useSize<HTMLDivElement>();
+  const [bottom, bottomSize] = useSize<HTMLDivElement>();
+  useEffect(() => stage.current?.setInsets(topSize.height, bottomSize.height), [topSize.height, bottomSize.height, phase]);
+
+  const move = (id: Id) => {
+    if (id === unit?.id) return;
+    setNamed(undefined);
+    if (asked) go(`/explore?unit=${id}`, { still: true, replace: true });
+    setUnitId(id);
+  };
+  const closeTalk = () => {
+    talk.stop();
+    talk.forget();
+    setTalking(false);
+    setNamed(undefined);
+  };
+
+  if (!unit) {
+    return (
+      <main className="page">
+        <Empty title="No bookcases yet">
+          <p>Add one with a photo, and it appears here in 3D.</p>
+          <p className="buttons">
+            <Link to="/places/new" className="button">
+              Add a bookcase
+            </Link>
+          </p>
+        </Empty>
+      </main>
+    );
+  }
+  const inOtherRooms = units.filter((u) => u.id !== unit.id).map((u) => [u, lit?.filter((i) => unitOf(i.id) === u.id).length ?? 0] as const).filter(([, n]) => n);
+
+  return (
+    <main className={`twin${phase === 'ready' ? ' is-ready' : ''}`}>
+      <h1 className="unseen">The shelves in 3D</h1>
+      <canvas
+        ref={canvas}
+        tabIndex={0}
+        aria-label={`${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`}
+      />
+      <div className="twin__plates" ref={labels} aria-hidden />
+      {phase === 'loading' && (
+        <div className="twin__wait" role="status">
+          <UnitDrawing unit={unit} />
+          <span className="unseen">Loading</span>
+        </div>
+      )}
+      {(phase === 'none' || phase === 'failed') && (
+        <div className="twin__none">
+          <Empty title={phase === 'none' ? 'No 3D on this device' : 'The room didn’t load'}>
+            <p>{phase === 'none' ? 'The browser can’t draw it here.' : 'The connection may have dropped.'} The same shelves are there as photos.</p>
+            <p className="buttons">
+              <Link to={`/unit/${unit.id}`} className="button button--light">
+                See the shelves
+              </Link>
+            </p>
+          </Empty>
+        </div>
+      )}
+
+      <div className="twin__top" ref={top}>
+        <div className="twin__bar">
+          <button type="button" className="round" aria-label="Back" onClick={() => goBack('/')}>
+            <ArrowLeft />
+          </button>
+          <form className="search search--small" role="search" onSubmit={(e) => (e.preventDefault(), (document.activeElement as HTMLElement).blur(), here?.length === 1 && pick(here[0].id))}>
+            <Search aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => (setQuery(e.target.value), heldId && pick(undefined))}
+              placeholder="Find it on the shelves"
+              aria-label="Find a book on the shelves"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button type="button" aria-label="Clear" onClick={() => setQuery('')}>
+                <X />
+              </button>
+            )}
+          </form>
+        </div>
+        {units.length > 1 && (
+          <div className="twin__rooms" role="tablist" aria-label="Rooms">
+            {units.map((u) => (
+              <button key={u.id} type="button" role="tab" aria-selected={u.id === unit.id} onClick={() => move(u.id)}>
+                {roomName(library, u)}
+                {lit && u.id !== unit.id && inOtherRooms.some(([o]) => o.id === u.id) && <i>{inOtherRooms.find(([o]) => o.id === u.id)![1]}</i>}
+              </button>
+            ))}
+          </div>
+        )}
+        {wanted.trim() && !lit?.length && <p className="twin__say">Not on the shelves</p>}
+        {wanted.trim() && lit && lit.length > 0 && !here?.length && (
+          <p className="twin__say">
+            Not in this room.{' '}
+            {inOtherRooms.map(([u, n]) => (
+              <button key={u.id} type="button" onClick={() => move(u.id)}>
+                {`${n} in the ${roomName(library, u).toLowerCase()}`}
+              </button>
+            ))}
+          </p>
+        )}
+      </div>
+
+      <div className="twin__tools">
+        <button type="button" className="round" aria-label={time === 'day' ? 'Make it evening' : 'Make it day'} onClick={() => setTime(time === 'day' ? 'evening' : 'day')}>
+          {time === 'day' ? <Moon /> : <Sun />}
+        </button>
+        <button type="button" className="round" aria-label="Talk" aria-pressed={talking} onClick={() => (talking ? closeTalk() : (setTalking(true), talk.listen()))}>
+          <Mic />
+        </button>
+        <Link to={`/unit/${unit.id}`} className="round" aria-label="See the shelves as photos">
+          <LayoutGrid />
+        </Link>
+      </div>
+
+      <div className="twin__bottom" ref={bottom}>
+        {fresh && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
+        {held && !talking && <HeldCard library={library} item={held} sorted={order !== 'real'} onTurn={() => stage.current?.flip()} onClose={() => pick(undefined)} />}
+        {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
+        {talking && (
+          <section className="twin__talk">
+            <button type="button" className="round twin__close" aria-label="Stop talking" onClick={closeTalk}>
+              <X />
+            </button>
+            <Answer library={library} talk={talk} onPick={(work) => setNamed(library.book(work)?.places.find((p) => p !== undefined)?.id)} />
+            <div className="twin__ask">
+              {!typing && <TalkButton library={library} talk={talk} count={7} />}
+              <TypeQuestion talk={talk} onTyping={setTyping} />
+            </div>
+          </section>
+        )}
+        {!held && !talking && !wanted.trim() && (
+          <>
+            {order !== 'real' && <p className="twin__hint">Sorted here only. At home nothing has moved.</p>}
+            <div className="twin__orders" role="radiogroup" aria-label="Order of the books">
+              {ORDERS.map(([key, label]) => (
+                <button key={key} type="button" role="radio" aria-checked={order === key} onClick={() => setOrder(key)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function HeldCard({ library, item, sorted, onTurn, onClose }: { library: Library; item: Item; sorted: boolean; onTurn: () => void; onClose: () => void }) {
+  const book = library.bookOf(item);
+  const copy = item.copy ? library.copies.get(item.copy) : undefined;
+  return (
+    <section className="twin__card">
+      <div>
+        <h2>{library.titleOf(item)}</h2>
+        {book && <p>{[book.byline, book.work.year].filter(Boolean).join(', ')}</p>}
+        <p className="twin__place">
+          <MapPin aria-hidden />
+          {(copy && statusLine(copy)) ?? `${sorted ? 'Really ' : ''}${placeLine(item)}`}
+        </p>
+      </div>
+      <button type="button" className="round" aria-label="Put it back" onClick={onClose}>
+        <X />
+      </button>
+      <div className="twin__do">
+        <Link to={book ? `/book/${book.work.id}` : `/item/${item.id}`} className="button">
+          {book ? 'About this book' : 'Say what it is'}
+        </Link>
+        <button type="button" className="button button--soft" onClick={onTurn}>
+          <RotateCw aria-hidden />
+          Turn over
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function FoundStrip({ library, items, onPick }: { library: Library; items: Item[]; onPick: (id: Id) => void }) {
+  return (
+    <section className="twin__found">
+      <p>{plural(items.length, 'book')} here</p>
+      <ul>
+        {items.slice(0, 40).map((item) => {
+          const book = library.bookOf(item);
+          return (
+            <li key={item.id}>
+              <button type="button" onClick={() => onPick(item.id)}>
+                {book && <BookCover book={book} width={34} />}
+                <span>{library.titleOf(item)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------------------ helpers
+
+function roomName(library: Library, unit: Unit): string {
+  const room = library.rooms.get(unit.room);
+  const alone = library.data.units.filter((u) => u.room === unit.room).length === 1;
+  return alone && room ? room.name : unit.name;
+}
+
+/** Everything on the shelves that a search finds. */
+function find(library: Library, query: string): Item[] {
+  const items = library.search(query, 250).flatMap((hit) => {
+    if (hit.kind === 'book') return hit.book.places.filter((p) => p !== undefined);
+    return hit.kind === 'unknown' ? [hit.item] : [];
+  });
+  return [...new Set(items)];
+}
+
+function openBook(library: Library, id: Id) {
+  const item = library.items.get(id);
+  const book = item && library.bookOf(item);
+  if (book) go(`/book/${book.work.id}`);
+  else if (item) go(`/item/${item.id}`);
+}
+
+function heroOf(library: Library, item: Item) {
+  const book = library.bookOf(item);
+  const place = library.shelves.get(item.shelf);
+  if (!place) return undefined;
+  const solid = solidsOf(library, place.unit).find((s) => s.id === item.id);
+  return (
+    solid && {
+      solid,
+      title: library.titleOf(item),
+      byline: book?.byline ?? '',
+      about: book?.work.about,
+      year: book?.work.year,
+      spine: item.image && picture(item.image),
+      cover: book?.work.cover && picture(book.work.cover, 800),
+    }
+  );
 }
