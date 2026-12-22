@@ -1,13 +1,22 @@
 """A book that is read a little differently, in the spot where a book of ours stood."""
 
+import uuid
+from collections import Counter
 from dataclasses import replace
 
 import pytest
 
-from shelf.db.models import CopyStatus, EventKind, LocationEvent, Placement, ReviewItem
+from shelf.db.models import (
+    CopyStatus,
+    EventKind,
+    LocationEvent,
+    Placement,
+    ReviewItem,
+    ScanSession,
+)
 from shelf.domain.types import BookCandidate
 from tests.services.test_scans import START, Rig
-from tests.virtual_shelf import VirtualShelf
+from tests.virtual_shelf import VBook, VirtualShelf
 
 pytestmark = pytest.mark.db
 
@@ -75,3 +84,77 @@ async def test_another_book_in_its_place_is_another_book(rig):
     with rig.sessions() as db:
         kinds = [e.kind for e in db.query(LocationEvent).filter_by(library_id=rig.house.library)]
     assert kinds.count(EventKind.NOT_SEEN) == 1
+
+
+async def test_a_doubt_that_was_another_book_says_that_ours_is_gone(rig):
+    await rig.overview(START)
+    await rig.scan(START)
+    scan, report = await rig.scan(read_as("Farmer Giles of Ham", "J. R. R. Tolkien"))
+    (entry,) = [e for e in report["entries"] if e["type"] == "to_review"]
+
+    def told() -> dict[str, list[str]]:
+        with rig.sessions() as db:
+            report = db.get_one(ScanSession, scan).change_report
+        assert changes(report) == dict(Counter(e["type"] for e in report["entries"]))
+        return {kind: rig.titles(report, kind) for kind in changes(report)}
+
+    item = uuid.UUID(entry["placement"])
+    rig.reviews.skip(item, rig.house.user)
+    assert told()["not_seen"] == ["The Hobbit"]
+    book = BookCandidate(source="manual", title="Farmer Giles of Ham")
+    rig.reviews.accept(item, rig.house.user, book)
+    assert told() == {"new": ["Farmer Giles of Ham"], "not_seen": ["The Hobbit"]}
+
+
+async def test_a_doubt_that_was_our_book_after_all_leaves_nothing_missing(rig):
+    await rig.overview(START)
+    await rig.scan(START)
+    scan, report = await rig.scan(read_as("Farmer Giles of Ham", "J. R. R. Tolkien"))
+    (entry,) = [e for e in report["entries"] if e["type"] == "to_review"]
+    item = uuid.UUID(entry["placement"])
+    with rig.sessions() as db:
+        review = db.get_one(ReviewItem, entry["review"])
+    ours = next(c for c in review.question["shortlist"] if c["title"] == "The Hobbit")
+    rig.reviews.skip(item, rig.house.user)
+    rig.reviews.accept(item, rig.house.user, BookCandidate.model_validate(ours))
+    with rig.sessions() as db:
+        assert "not_seen" not in db.get_one(ScanSession, scan).change_report["counts"]
+
+
+# ------------------------------------------------------------- a series in one livery
+
+
+def livery(first: str | None, *, neighbour: VBook | None = None, w: float = 30) -> VirtualShelf:
+    """Dune, readable or not, with an unreadable volume of the same series next to it."""
+    return VirtualShelf(
+        [
+            VBook(first, "Frank Herbert" if first else None, "A-1-1", 20, w=w, look="livery"),
+            neighbour or VBook(None, None, "A-1-1", 24 + w, w=w, look="livery"),
+            VBook("Emma", "Jane Austen", "A-1-1", 200),
+        ]
+    )
+
+
+@pytest.mark.parametrize("title", ["Dune", None], ids=["still readable", "not readable now"])
+async def test_an_unread_neighbour_that_looks_the_same_is_no_second_copy(rig, title):
+    await rig.overview(livery("Dune"))
+    await rig.scan(livery("Dune"))
+    _, report = await rig.scan(livery(title))
+    assert report["counts"] == {"needs_photo": 1, "unchanged": 2}
+    assert [t for t in rig.shelf_titles("A-1-1") if t in ("Dune", "Emma")] == ["Dune", "Emma"]
+    assert rig.shelf_titles("A-1-1")[0] == "Dune"  # the nearest of the two
+    assert rig.status_of("Dune") == [CopyStatus.ON_SHELF]
+
+
+async def test_two_unread_spines_where_two_books_stood(rig):
+    """One of them now looks like its neighbour. That is no reason for the scan to fail."""
+    other = VBook("Middlemarch", "George Eliot", "A-1-1", 48, w=24, look="jacket")
+    first = livery("Dune", neighbour=other, w=24)
+    await rig.overview(first)
+    await rig.scan(first)
+    # Which of the two came first was a matter of chance.
+    for _ in range(5):
+        scan, report = await rig.scan(livery(None, w=24))
+        assert "new" not in report["counts"]
+        assert rig.status_of("Dune") == [CopyStatus.ON_SHELF]
+        rig.scans.undo(scan)

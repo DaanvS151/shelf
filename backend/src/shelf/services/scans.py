@@ -20,9 +20,10 @@ import asyncio
 import logging
 import re
 import uuid
-from collections.abc import Callable, Iterable, Sequence
+from collections import Counter
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Any
 
@@ -100,9 +101,6 @@ OVERVIEW_HINT = (
 )
 
 
-type ToFace = Callable[[int, int], Sequence[Sequence[float]]]
-
-
 class ScanError(Exception):
     """Something the person can act on; the message is shown in the app."""
 
@@ -119,6 +117,7 @@ class UnitView:
     overview: str | None  # storage key
     to_face: np.ndarray | None  # overview pixels -> face mm
     shelves: list[Shape]
+    width: float | None = None  # mm
 
 
 @dataclass
@@ -158,6 +157,14 @@ def _overview_features(path: str) -> tuple[Any, Any]:
     return overview_features(load_image(path))
 
 
+def open_photo(data: bytes) -> np.ndarray:
+    """A photo as it is kept: upright, and no larger than we need."""
+    try:
+        return load_image(data, max_side=STORED_MAX_SIDE)
+    except ValueError as exc:
+        raise ScanError("That file isn't a photo I can open") from exc
+
+
 class ScanService:
     def __init__(
         self,
@@ -183,25 +190,20 @@ class ScanService:
     def add_photo(
         self,
         scan_id: uuid.UUID,
-        data: bytes,
+        photo: bytes | np.ndarray,
         *,
         compartment_id: uuid.UUID | None = None,
         unit_id: uuid.UUID | None = None,
         kind: CaptureKind = CaptureKind.CLOSEUP,
-        to_face: Sequence[Sequence[float]] | ToFace | None = None,
+        to_face: Sequence[Sequence[float]] | None = None,
         taken_at: datetime | None = None,
     ) -> uuid.UUID:
         """Store one photo. Re-encoding also strips location data.
 
-        ``to_face`` maps the photo to the bookcase; give a function when the mapping depends
-        on the size the photo is stored at.
+        ``to_face`` maps the photo to the bookcase, at the size it is stored at (``open_photo``).
         """
-        try:
-            photo = load_image(data, max_side=STORED_MAX_SIDE)
-        except ValueError as exc:
-            raise ScanError("That file isn't a photo I can open") from exc
-        if callable(to_face):
-            to_face = to_face(photo.shape[1], photo.shape[0])
+        if isinstance(photo, bytes):
+            photo = open_photo(photo)
         quality = assess_quality(photo)
         key = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
         with self.sessions.begin() as db:
@@ -281,6 +283,9 @@ class ScanService:
                 return None
             if capture.scan_session_id is None:
                 return None  # it was left out before anybody looked at it
+            if capture.kind == CaptureKind.OVERVIEW and capture.unit_id is None:
+                capture.status = CaptureStatus.DONE  # its bookcase was removed
+                return None
             scan = db.get_one(ScanSession, capture.scan_session_id)
             capture.status, capture.error = CaptureStatus.READING, None
             return PhotoJob(
@@ -296,7 +301,9 @@ class ScanService:
 
     def _failed(self, capture_id: uuid.UUID, exc: Exception, last_try: bool) -> None:
         with self.sessions.begin() as db:
-            capture = db.get_one(Capture, capture_id)
+            capture = db.get_one(Capture, capture_id, with_for_update=True)
+            if capture.status != CaptureStatus.READING:
+                return  # its bookcase was removed, or somebody asked to read it again
             capture.status = CaptureStatus.FAILED if last_try else CaptureStatus.QUEUED
             capture.error = f"{type(exc).__name__}: {exc}"[:500]
 
@@ -439,17 +446,24 @@ class ScanService:
 
     def _store(self, job: PhotoJob, result: ReadResult, decisions: Sequence[Decision]) -> None:
         with self.sessions.begin() as db:
-            capture = db.get_one(Capture, job.capture_id)
+            one_at_a_time(db, job.library_id)  # nobody measures or removes the bookcase meanwhile
+            capture = db.get_one(Capture, job.capture_id, with_for_update=True)
+            if capture.status != CaptureStatus.READING:
+                return  # its bookcase was removed, or somebody asked to read it again
             for old in db.scalars(select(Detection).where(Detection.capture_id == capture.id)):
                 db.delete(old)  # a retry starts clean
             capture.status = CaptureStatus.DONE
             capture.alignment, capture.reading = result.alignment, result.record
             if result.unit_id:
                 capture.unit_id = uuid.UUID(result.unit_id)
+            scale = _measured_since(db, job, result.unit_id)
             if result.to_face is not None:
-                capture.homography = result.to_face.tolist()
+                capture.homography = (np.diag([scale, scale, 1.0]) @ result.to_face).tolist()
             for n, (item, decision) in enumerate(zip(result.items, decisions, strict=True)):
-                db.add(self._detection(capture, n, item, decision))
+                seen = self._detection(capture, n, item, decision)
+                if seen.box_face:
+                    seen.box_face = {k: v * scale for k, v in seen.box_face.items()}
+                db.add(seen)
 
     def _detection(self, capture: Capture, n: int, item: ReadItem, decision: Decision) -> Detection:
         found = item.found
@@ -545,6 +559,13 @@ class ScanService:
             bump(db, scan.library_id)
 
 
+def _measured_since(db: Session, job: PhotoJob, unit_id: str | None) -> float:
+    """How much larger the bookcase became while the photo was being read."""
+    unit = next((u for u in job.units if u.id == unit_id), None)
+    now = db.scalar(select(Unit.width_mm).where(Unit.id == uuid.UUID(unit.id))) if unit else None
+    return now / unit.width if unit and unit.width and now else 1.0
+
+
 def _to_change(db: Session, scan_id: uuid.UUID) -> ScanSession:
     """The scan, once nobody else is changing the library it belongs to."""
     library_id = db.scalar(select(ScanSession.library_id).where(ScanSession.id == scan_id))
@@ -609,6 +630,7 @@ def unit_views(db: Session, library_id: uuid.UUID, only: uuid.UUID | None = None
                     Shape(id=str(c.id), label=c.label, polygon=[tuple(p) for p in c.polygon])
                     for c in sorted(unit.compartments, key=lambda c: c.label)
                 ],
+                width=unit.width_mm,
             )
         )
     return views
@@ -747,6 +769,8 @@ class _Settlement:
         return shelves
 
     def _keys(self, detection_id: str, decision: Decision) -> list[str]:
+        if decision.decided_by == "look":
+            return []  # it is that very copy, or we don't know
         if decision.outcome == Outcome.OWNED:
             keys = [f"edition:{decision.edition_id}"] if decision.edition_id else []
             return [*keys, f"work:{decision.work_id}"]
@@ -764,6 +788,31 @@ class _Settlement:
                     return [f"work:{known}"]
             return [f"new:{detection_id}"]
         return []
+
+    def _one_spine_each(self, shelves: dict[str, list[Seen]], library: list[KnownCopy]) -> None:
+        """A spine nobody can read was recognised by its place and look, but in a series its
+        neighbour looks the same. A copy goes to a spine that says so in words, or else to the
+        nearest. What is left over needs a better photo."""
+        copies = {c.copy_id: c for c in library}
+
+        def distance(item: Seen) -> float:
+            box = copies[item.copy_id].box if item.copy_id in copies else None
+            return abs(item.box.center[0] - box.center[0]) if item.box and box else 0.0
+
+        for cid, items in shelves.items():
+            free = Counter(k for c in library if c.compartment_id == cid for k in c.identity_keys)
+            free.subtract(k for i in items for k in i.identity_keys)
+            given: set[str] = set()
+            for item in sorted((i for i in items if i.copy_id), key=distance):
+                ours = copies.get(item.copy_id)
+                book = ours.identity_keys[-1] if ours else ""  # the work, whatever the edition
+                if ours and item.copy_id not in given and free[book] > 0:
+                    given.add(item.copy_id)
+                    free[book] -= 1
+                    continue
+                item.copy_id = None
+                self.decisions[item.id].outcome = Outcome.UNREADABLE
+                self.detections[item.id].status = DetectionStatus.NEEDS_PHOTO
 
     # -- which shelves the photos really showed
 
@@ -827,6 +876,7 @@ class _Settlement:
         shelves = self._seen()
         scope = self._scope(shelves)
         library = known_copies(self.db, self.library_id)
+        self._one_spine_each(shelves, library)
         first_look = scope - self._scanned_before()
 
         def compare() -> ChangeReport:
@@ -899,7 +949,8 @@ class _Settlement:
     def _titles_alike(self, copy: Copy, item: Seen) -> float:
         work, reading = self.db.get_one(Work, copy.work_id), final_reading(self.detections[item.id])
         titles = [item.title, reading.title if reading else None]
-        return max(title_similarity(t, work.title, work.subtitle) for t in titles if t)
+        alike = (title_similarity(t, work.title, work.subtitle) for t in titles if t)
+        return max(alike, default=0.0)
 
     def _other_volume(self, copy: Copy, item: Seen) -> bool:
         edition = self.db.get(Edition, copy.edition_id) if copy.edition_id else None
@@ -1110,7 +1161,7 @@ class _Settlement:
             "title": placement.label,
         }
         shortlist, rationale = d.candidates, decision.rationale
-        ours = self.in_doubt.get(item.id)
+        doubted = ours = self.in_doubt.get(item.id)
         if ours is not None:
             decision.outcome, d.status = Outcome.REVIEW, DetectionStatus.NEEDS_REVIEW
             title = self._title(ours)
@@ -1139,6 +1190,8 @@ class _Settlement:
             self.db.add(review)
             self.db.flush()
             entry |= {"type": "to_review", "review": str(review.id)}
+            if doubted is not None:
+                entry["stood"] = str(doubted.id)
             self.to_review += 1
         else:
             self.need_photo += 1
@@ -1167,8 +1220,8 @@ class _Settlement:
                 else:
                     copy.status = CopyStatus.MISSING
                     self._event(copy, EventKind.NOT_SEEN, before)
-                    if copy in self.in_doubt.values():
-                        continue  # the question about its spot says so
+                    if any(e.get("stood") == copy_id for e in self.entries):
+                        continue  # the question about its spot says so; see _update_report
                     self.entries.append(
                         {"type": "not_seen", "compartment": cid, "copy": copy_id, "title": title}
                     )
@@ -1240,9 +1293,15 @@ def _at_edge(box: dict[str, Any] | None, capture: Capture) -> bool:
     )
 
 
+def day(at: datetime | None = None) -> date:
+    """The date at home. Phones send times in UTC, where it is still yesterday for a while."""
+    at = at or datetime.now(UTC)
+    return at.date() if at.utcoffset() else at.astimezone().date()
+
+
 def close_loans(db: Session, copy: Copy) -> None:
     for loan in db.scalars(select(Loan).where(Loan.copy_id == copy.id, Loan.returned_on.is_(None))):
-        loan.returned_on = datetime.now(UTC).date()
+        loan.returned_on = day()
 
 
 def reopen_loan(db: Session, copy: Copy) -> None:
@@ -1274,6 +1333,22 @@ def _changed_since(
     ).all()
 
 
+def _seen_by_others(db: Session, scan: ScanSession, copies: Iterable[uuid.UUID]) -> set[uuid.UUID]:
+    """Which of these books are in the photos of another scan that still counts."""
+    return set(
+        db.scalars(
+            select(Detection.copy_id)
+            .join(Capture, Capture.id == Detection.capture_id)
+            .join(ScanSession, ScanSession.id == Capture.scan_session_id)
+            .where(
+                Detection.copy_id.in_(copies),
+                ScanSession.id != scan.id,
+                ScanSession.status == ScanStatus.DONE,
+            )
+        )
+    )
+
+
 def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
     scope = set(scan.scope)
     there = db.scalars(select(Compartment.id).where(Compartment.id.in_(map(uuid.UUID, scope))))
@@ -1297,16 +1372,18 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
     touched: dict[uuid.UUID, dict[str, Any] | None] = {}
     for event in events:
         touched[event.copy_id] = event.before
-    # Somebody lent it, moved it or took it along since: what they said goes for that book.
-    for copy_id in _changed_since(db, scan, touched):
-        if touched[copy_id] is not None:
-            del touched[copy_id]
-            restored.pop(str(copy_id), None)
-            db.execute(
-                update(Placement)
-                .where(Placement.copy_id == copy_id, Placement.scan_session_id == scan.id)
-                .values(scan_session_id=None)
-            )
+    # Somebody lent it, moved it or took it along since: what they said goes for that book. One that
+    # this scan added goes along with it all the same, unless a later scan saw it too.
+    added = {copy_id for copy_id, before in touched.items() if before is None}
+    changed = set(_changed_since(db, scan, {*touched, *map(uuid.UUID, restored)}))
+    for copy_id in (changed - added) | _seen_by_others(db, scan, added):
+        touched.pop(copy_id, None)
+        restored.pop(str(copy_id), None)
+        db.execute(
+            update(Placement)
+            .where(Placement.copy_id == copy_id, Placement.scan_session_id == scan.id)
+            .values(scan_session_id=None)
+        )
     for p in db.scalars(select(Placement).where(Placement.scan_session_id == scan.id)):
         db.delete(p)
     db.flush()

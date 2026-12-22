@@ -8,13 +8,14 @@ import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
 import { refresh } from '../data/store';
 import type { Candidate, Id, Item, Op, Point, Snapshot } from '../data/types';
-import { answered, applied, clear, difference, pictures, recall, remember, save, type Changes, type Event } from './changes';
-import { claude, explain } from './claude';
+import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
+import { claude, explain, listed } from './claude';
 import { load, sheet } from './image';
 import { check, look } from './lens';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, keepPicture, open, pictureData } from './packs';
-import { build, Scans, type NewPlace, type OpenScan } from './scan';
+import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
+import { joined } from './newer';
 import { candidate, found, Refusal, Shelf, type Raw } from './shelf';
 
 interface Extra {
@@ -63,10 +64,10 @@ const server = () =>
 async function start(): Promise<Server> {
   const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra')]);
   let quiet = true;
-  let made: Scan[] = [];
+  let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];
   const write = () => {
-    if (!quiet) remember({ saved: new Date().toISOString(), lists: difference(base, shelf.data), scans: made, open: unfinished, log: self.log, events: self.events });
+    if (!quiet) remember({ saved: new Date().toISOString(), base: base.generated, lists: difference(base, shelf.data), scans: made, open: unfinished, log: self.log, events: self.events });
   };
   const shelf: Shelf = new Shelf(base, write);
   const scans = new Scans(shelf, extra.prompts.reader, savePicture, extra.scans, (past, open) => {
@@ -74,7 +75,7 @@ async function start(): Promise<Server> {
     unfinished = open;
     write();
     if (!quiet) void renew();
-  });
+  }, { turn, undoing });
   const self: Server = { base, shelf, extra, scans, events: {}, log: [], write };
   const show = (changes: Changes) => {
     quiet = true;
@@ -86,10 +87,11 @@ async function start(): Promise<Server> {
     scans.recall([...made, ...extra.scans], unfinished);
     quiet = false;
   };
-  const own = (changes: Changes): Changes => {
+  const own = (all: Changes): Changes => {
+    const changes = all.base === base.generated ? all : joined(all, base);
     const other = new Shelf(applied(base, changes.lists));
     other.tidy();
-    return { ...changes, lists: difference(base, other.data) };
+    return { ...changes, base: base.generated, lists: difference(base, other.data) };
   };
   for (const [name, picture] of await pictures.all()) keepPicture(name, picture);
   const before = await recall({ show: (changes) => (show(changes), void renew()), own, pictures: () => void renew() });
@@ -163,14 +165,15 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   const file = (name: string) => (form?.get(name) instanceof Blob ? (form.get(name) as Blob) : undefined);
   const word = (name: string) => (typeof form?.get(name) === 'string' ? (form.get(name) as string) : undefined);
   const me = library.data.people.find((p) => p.id === library.data.me)?.name;
+  const now = new Date().toISOString();
   const note = (copy: Id, kind: string, extra: Partial<Event> = {}) => {
     const item = shelf.library.data.items.find((i) => i.copy === copy);
-    const event = { kind, at: new Date().toISOString(), by: me, shelf: item?.where.shelf, unit: item?.where.unit, ...extra };
+    const event = { kind, at: now, by: me, shelf: item?.where.shelf, unit: item?.where.unit, ...extra };
     self.events = { ...self.events, [copy]: [event, ...(self.events[copy] ?? [])] };
     self.write();
   };
-  const decided = (what: unknown) => {
-    self.log = [...self.log, { at: new Date().toISOString(), path: url.pathname, body: what }];
+  const decided = (what: unknown, at = now) => {
+    self.log = [...self.log, { at, path: url.pathname, body: what }];
     self.write();
   };
 
@@ -183,11 +186,13 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST ops': {
       const results = (body.ops as Op[]).map((op) => {
         try {
+          // The app sends a change again when it isn't sure of the answer, and another tab may have sent it already.
+          if (self.log.some(({ body }) => (body as Partial<Op> | undefined)?.id === op.id)) return { id: op.id, ok: true };
           const result: Raw = { id: op.id, ...shelf.op(op) };
-          decided(op);
+          decided(op, op.at);
           const event = EVENTS[op.kind];
-          if ('copy' in op && event) note(op.copy, event, op.kind === 'lend' ? { note: op.to } : {});
-          if (op.kind === 'add_book') note(String(result.copy), 'placed');
+          if ('copy' in op && event) note(op.copy, event, { at: op.at, ...(op.kind === 'lend' && { note: op.to }) });
+          if (op.kind === 'add_book') note(String(result.copy), 'placed', { at: op.at });
           return result;
         } catch (error) {
           return { id: op.id, ok: false, error: (error as Error).message };
@@ -253,7 +258,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST scans':
       if (!id) return json(scans.start());
       if (part === 'finish') return json(scans.finish(id));
-      if (part === 'undo') return json((scans.undo(id), {}));
+      if (part === 'undo') return json((await scans.undo(id), {}));
       if (last === 'shelf') return json(scans.place(id, sub, body.shelf as Id));
       return json(await scans.add(id, file('photo')!, word('shelf')));
     case 'DELETE scans':
@@ -283,8 +288,8 @@ first publication. Leave out what you don't know for certain. No match: {"books"
 
 async function books(question: string, images?: Blob[]): Promise<Candidate[]> {
   const sample = await claude();
-  const { books: list } = await sample.json<{ books?: Raw[] }>(`${question}\n\n${BOOKS}`, { images, modelTier: 'default', cache: !images });
-  return (list ?? []).filter((b) => typeof b.title === 'string' && b.title).map((b) => candidate(found({ ...b, series: b.series || undefined, volume: b.volume || undefined })));
+  const answer = await sample.json(`${question}\n\n${BOOKS}`, { images, modelTier: 'default', cache: !images });
+  return listed(answer, 'books').filter((b) => typeof b.title === 'string' && b.title).map((b) => candidate(found({ ...b, series: b.series || undefined, volume: b.volume || undefined })));
 }
 
 const search = (q: URLSearchParams) =>

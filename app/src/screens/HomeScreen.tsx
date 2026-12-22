@@ -317,6 +317,7 @@ function Front({ library }: { library: Library }) {
             <BookRow
               key={copy.id}
               book={book}
+              copy={copy}
               note={<span className="is-away">{copy.loan ? `${copy.loan.to}, since ${when(copy.loan.since)}` : 'Lent out'}</span>}
             />
           ))}

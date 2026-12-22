@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import io
 import uuid
-from typing import Any
+from typing import Annotated, Any
 
 import segno
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from shelf.api.deps import COOKIE, DbDep, OwnerDep, VisitorDep, address, stay_signed_in
 from shelf.db.models import AppUser, Library, TokenKind
@@ -16,6 +16,8 @@ from shelf.services import access
 from shelf.services.catalog import bump
 
 router = APIRouter(prefix="/api", tags=["access"])
+
+type Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
 class Join(BaseModel):
@@ -25,11 +27,11 @@ class Join(BaseModel):
 
 class LinkFor(BaseModel):
     person: uuid.UUID | None = None
-    new_person: str | None = Field(default=None, min_length=1, max_length=100)
+    new_person: Name | None = None
 
 
 class TokenName(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+    name: Name
 
 
 def qr_svg(text: str) -> str:
@@ -91,7 +93,7 @@ def make_link(body: LinkFor, request: Request, visitor: OwnerDep, db: DbDep) -> 
     """A one-time link (and its QR code) to sign in another phone."""
     person = body.person or visitor.user_id
     if body.new_person:
-        person = access.add_person(db, visitor.library_id, body.new_person.strip()).id
+        person = access.add_person(db, visitor.library_id, body.new_person).id
         bump(db, visitor.library_id)
     try:
         token = access.sign_in_link(db, visitor.library_id, person)

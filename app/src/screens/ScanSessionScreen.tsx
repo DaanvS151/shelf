@@ -1,7 +1,7 @@
 /** Taking the photos of a scan, waiting while they are read, and then what changed on the shelves. */
 import { Camera as CameraIcon, Check, ChevronRight, ImagePlus, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, Offline, picture, type Capture, type EntryType, type Scan, type ScanEntry } from '../api';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, picture, type Capture, type EntryType, type Scan, type ScanEntry } from '../api';
 import { Empty, Link, TopBar } from '../components/Bits';
 import { ReadPhoto, tally } from '../components/ReadPhoto';
 import { Finder, GoodPhoto, PhotoButton, TorchButton, useCamera } from '../components/Camera';
@@ -16,6 +16,7 @@ import { SHADES } from '../lib/coverage';
 import { tick, useLoad, useSize } from '../lib/hooks';
 import { bounds } from '../lib/geometry';
 import { go, goBack } from '../lib/router';
+import { allSent, moveTo, send, tidy, useShots } from '../lib/sending';
 import { capital, plural } from '../lib/text';
 
 export default function ScanSessionScreen({ library, id, shelf }: { library: Library; id: Id; shelf?: Id }) {
@@ -54,64 +55,28 @@ export default function ScanSessionScreen({ library, id, shelf }: { library: Lib
 
 // --------------------------------------------------------------------------- taking photos
 
-interface Shot {
-  key: string;
-  url: string;
-  photo: Blob;
-  shelf?: Id;
-  /** Its name on the server, once it has arrived there. */
-  id?: Id;
-  waiting?: boolean;
-}
-
 function Shooting({ library, id, scan, first, reload }: { library: Library; id: Id; scan: Scan; first?: Id; reload: () => void }) {
   const camera = useCamera();
   const [target, setTarget] = useState(first);
   const [choosing, setChoosing] = useState(false);
-  const [shots, setShots] = useState<Shot[]>([]);
+  const shots = useShots(id);
   const [open, setOpen] = useState<Id>();
   const [flash, setFlash] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const strip = useRef<HTMLUListElement>(null);
   const captures = scan.captures ?? [];
 
-  // Photos go to the server one by one while the person walks to the next shelf.
-  const queue = useRef<Shot[]>([]);
-  const sending = useRef<Promise<void>>(undefined);
-  const patch = (key: string, change: Partial<Shot>) => setShots((all) => all.map((s) => (s.key === key ? { ...s, ...change } : s)));
-  const drain = useCallback(async () => {
-    while (queue.current.length) {
-      const shot = queue.current[0];
-      try {
-        const capture = await api.addPhoto(id, shot.photo, shot.shelf);
-        patch(shot.key, { id: capture.id, waiting: false });
-        if (capture.quality?.verdict === 'retake') toast(`${capture.quality.reasons[0]}. Take that one again.`, { bad: true });
-        queue.current.shift();
-      } catch (error) {
-        if (error instanceof Offline) {
-          patch(shot.key, { waiting: true });
-          await new Promise((next) => setTimeout(next, 4000));
-          continue;
-        }
-        queue.current.shift();
-        setShots((all) => all.filter((s) => s.key !== shot.key));
-        toast((error as Error).message, { bad: true });
-      }
-      reload();
-    }
+  const settled = shots.filter((s) => s.id || s.late).length;
+  useEffect(() => {
+    if (settled) reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [settled]);
+  useEffect(() => () => tidy(id), [id]);
   const add = (photos: Blob[]) => {
-    const fresh = photos.map((photo) => ({ key: crypto.randomUUID(), url: URL.createObjectURL(photo), photo, shelf: target }));
-    queue.current.push(...fresh);
-    setShots((all) => [...all, ...fresh]);
+    send(id, photos, target);
     setTarget(undefined); // the next photo is most likely of the next shelf
-    sending.current ??= drain().finally(() => (sending.current = undefined));
     setTimeout(() => strip.current?.scrollTo({ left: 1e6, behavior: 'smooth' }), 60);
   };
-  const urls = useRef(shots);
-  urls.current = shots;
-  useEffect(() => () => urls.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
 
   const shoot = async () => {
     tick();
@@ -122,7 +87,7 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
   const finish = async () => {
     setFinishing(true);
     try {
-      await sending.current;
+      await allSent(id);
       await api.finishScan(id);
       reload();
     } catch (error) {
@@ -330,6 +295,7 @@ const QUIET: EntryType[] = ['needs_photo', 'moved_within', 'to_review'];
 
 function Report({ library, scan, reload }: { library: Library; scan: Scan; reload: () => void }) {
   const [undoing, setUndoing] = useState(false);
+  const late = useShots(scan.id).filter((s) => s.late).length;
   const entries = scan.entries ?? [];
   const byShelf = useMemo(() => {
     const out = new Map<Id, ScanEntry[]>(scan.shelves.map((s) => [s, []]));
@@ -347,6 +313,15 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
     c.not_seen && `${c.not_seen} ${c.not_seen === 1 ? "wasn't" : "weren't"} there any more`,
     c.needs_photo && `${c.needs_photo} couldn't be read`,
   ].filter(Boolean);
+  const again = async () => {
+    try {
+      const next = await api.startScan();
+      moveTo(scan.id, next.id);
+      go(`/scan/${next.id}`);
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+    }
+  };
   const undo = async () => {
     setUndoing(true);
     try {
@@ -370,6 +345,16 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
           {scan.status === 'undone' ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{rest.join(', ')}.</p>}
           {scan.lost > 0 && <p>{plural(scan.lost, 'photo')} couldn't be used{unplaced ? `: I don't know which shelf ${unplaced === 1 ? 'one of them shows' : 'they show'}` : ''}.</p>}
           {scan.overview && <p>This was a first look from a distance. Photograph each shelf from close by to read the rest.</p>}
+          {late > 0 && (
+            <>
+              <p>{plural(late, 'photo')} came after this scan was finished.</p>
+              <p className="buttons">
+                <button type="button" className="button button--light" onClick={() => void again()}>
+                  Read {late === 1 ? 'it' : 'them'} in a new scan
+                </button>
+              </p>
+            </>
+          )}
           {open.length > 0 && (
             <p className="buttons">
               <Link className="button button--light" to={`/review?only=${open}`}>

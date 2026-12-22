@@ -18,7 +18,7 @@ from procrastinate.exceptions import AlreadyEnqueued
 from sqlalchemy import func, select
 
 from shelf.ai.models import LocalModelUnavailable
-from shelf.db.models import Capture, Library, ScanSession, ScanStatus
+from shelf.db.models import Capture, CaptureStatus, Library, ScanSession, ScanStatus
 
 if TYPE_CHECKING:
     from shelf.wiring import Services
@@ -34,12 +34,13 @@ KEEP_FINISHED_HOURS = 14 * 24  # long enough to see what went wrong last week
 
 
 class _PhotoTries(procrastinate.RetryStrategy):
-    """A few tries. A model that is switched off doesn't count as one: the photo waits for it."""
+    """A photo waits for a model that is switched off, and goes on after a restart, for as long as
+    it takes. Photos that go wrong are counted by ``read_photo`` itself."""
 
     def get_retry_decision(
         self, *, exception: BaseException, job: procrastinate.jobs.Job
     ) -> procrastinate.RetryDecision | None:
-        if isinstance(exception, LocalModelUnavailable):
+        if isinstance(exception, LocalModelUnavailable | asyncio.CancelledError):
             return procrastinate.RetryDecision(retry_in=MODEL_AWAY)
         return super().get_retry_decision(exception=exception, job=job)
 
@@ -98,19 +99,23 @@ class Jobs:
         @app.task(
             name="read_photo",
             queue="scan",
-            pass_context=True,
             retry=_PhotoTries(max_attempts=PHOTO_TRIES, exponential_wait=3),
         )
-        async def read_photo(context: procrastinate.JobContext, capture_id: str) -> None:
+        async def read_photo(capture_id: str, failed: int = 0) -> None:
             key = uuid.UUID(capture_id)
-            last_try = (context.job.attempts or 0) + 1 >= PHOTO_TRIES
+            last_try = failed + 1 >= PHOTO_TRIES
             try:
                 await services.scans.process_photo(key, last_try=last_try)
             except LocalModelUnavailable:
                 raise  # not the photo's fault
             except Exception:
                 if not last_try:
-                    raise
+                    # A new job: the queue's own count includes the times it waited for the model.
+                    again = app.configure_task(
+                        "read_photo", schedule_in={"seconds": 3 ** (failed + 1)}
+                    )
+                    await again.defer_async(capture_id=capture_id, failed=failed + 1)
+                    return
                 logger.warning("giving up on photo %s", capture_id)
             with services.sessions() as db:
                 scan_id = db.get_one(Capture, key).scan_session_id
@@ -152,6 +157,8 @@ class Jobs:
                 seconds_since_heartbeat=STALLED_SECONDS
             ):
                 await app.job_manager.retry_job(job)
+            for capture_id in await self._forgotten_photos():
+                await self.photo_added(capture_id)
             for scan_id in await asyncio.to_thread(self._idle_scans):
                 await self.finish_scan(scan_id)
 
@@ -170,6 +177,32 @@ class Jobs:
                 libraries = db.scalars(select(Library.id)).all()
             for library_id in libraries:
                 await self.enrich(library_id)
+
+    async def _forgotten_photos(self) -> list[uuid.UUID]:
+        """Photos that wait to be read while no job is going to: the server went down in between."""
+        waiting = await asyncio.to_thread(self._waiting_photos)
+        jobs = [
+            job
+            for status in ("todo", "doing")
+            for job in await self.app.job_manager.list_jobs_async(task="read_photo", status=status)
+        ]
+        planned = {job.task_kwargs["capture_id"] for job in jobs}
+        return [key for key in waiting if str(key) not in planned]
+
+    def _waiting_photos(self) -> list[uuid.UUID]:
+        before = datetime.now(UTC) - timedelta(seconds=STALLED_SECONDS)  # its job may be on its way
+        with self.services.sessions() as db:
+            return list(
+                db.scalars(
+                    select(Capture.id)
+                    .join(ScanSession, ScanSession.id == Capture.scan_session_id)
+                    .where(
+                        Capture.status.in_([CaptureStatus.QUEUED, CaptureStatus.READING]),
+                        Capture.created_at < before,
+                        ScanSession.status.in_([ScanStatus.OPEN, ScanStatus.PROCESSING]),
+                    )
+                )
+            )
 
     def _idle_scans(self) -> list[uuid.UUID]:
         before = datetime.now(UTC) - IDLE_SCAN

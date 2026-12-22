@@ -233,10 +233,15 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
   });
 }
 
+/** Nobody has made this room; a connection that dropped is something else. */
+export class NoSuchRoom extends Error {}
+
 export async function loadRoom(scene: string, time: Time, signal: AbortSignal): Promise<RoomModel> {
   const at = `${import.meta.env.BASE_URL}rooms/${scene}/`;
   const get = async (name: string) => {
     const response = await fetch(at + name, { signal });
+    // The server answers an address it doesn't know with the app itself.
+    if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) throw new NoSuchRoom(at + name);
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
     return response;
   };

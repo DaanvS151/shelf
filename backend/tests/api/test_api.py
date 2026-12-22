@@ -450,3 +450,36 @@ def test_pictures_are_private_and_paths_are_safe(phone):
     stranger = TestClient(phone.client.app, base_url="https://shelf.test")
     assert stranger.get(f"/media/spines/{'0' * 24}.webp").status_code == 401
     assert stranger.get("/health").json()["status"] == "ok"
+
+
+@pytest.mark.parametrize("cut_off", [60_000, 0])
+def test_a_broken_photo_leaves_no_empty_bookcase_behind(phone, cut_off):
+    """The first bytes say how large it is, so that alone proves nothing."""
+    place = json.dumps({"name": "Oak", "room": "Study", "rows": [2]})
+    photo = {"photo": ("case.jpg", START.overview()[:cut_off], "image/jpeg")}
+    answer = phone.client.post("/api/units", data={"place": place, "corners": CORNERS}, files=photo)
+    assert answer.status_code == 409 and "photo" in answer.json()["detail"]
+    assert phone.snapshot()["units"] == []
+
+
+@pytest.mark.parametrize(
+    "corners",
+    [
+        [[0, 0], [0, 0], [0, 0], [0, 0]],
+        [[0, 0], [1, 1], [1, 0], [0, 1]],
+        [[0, 0], [0.5, 0], [1, 0], [0, 1]],
+        [[0, 0], [0, 1], [1, 1], [1, 0]],
+        [[0, 0], [1, 0], [1, 1]],
+        [[0, 0], [1, 0], [float("nan"), 1], [0, 1]],
+    ],
+    ids=["one point", "crossed", "on a line", "mirrored", "three", "no number"],
+)
+def test_corners_that_make_no_rectangle_are_refused(phone, corners):
+    place = json.dumps({"name": "Oak", "room": "Study", "rows": [2]})
+    answer = phone.client.post(
+        "/api/units",
+        data={"place": place, "corners": json.dumps(corners)},
+        files={"photo": ("case.jpg", START.overview(), "image/jpeg")},
+    )
+    assert answer.status_code == 422 and "corners" in answer.json()["detail"]
+    assert phone.snapshot()["units"] == []

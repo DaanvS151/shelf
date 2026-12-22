@@ -325,10 +325,10 @@ describe('a scan that was a mistake', () => {
     const before = structuredClone(shelf.data);
     const done = await scan(['top', row('Piranesi / Susanna Clarke', 'Ulysses / James Joyce', ...TOP.slice(2))]);
     expect(shelf.data.items).not.toEqual(before.items);
-    scans.undo(done.id);
+    await scans.undo(done.id);
     for (const list of ['items', 'copies', 'works', 'authors', 'series'] as const) expect(shelf.data[list], list).toEqual(before[list]);
     expect(scans.get(done.id).status).toBe('undone');
-    expect(() => scans.undo(done.id)).toThrow();
+    await expect(scans.undo(done.id)).rejects.toThrow();
   });
 
   it('takes nothing else along when it is taken back', async () => {
@@ -336,7 +336,7 @@ describe('a scan that was a mistake', () => {
     const done = await scan(['top', row(...TOP, 'Piranesi / Susanna Clarke')]);
     op({ kind: 'wish', title: 'The Dispossessed' });
     op({ kind: 'reading', work: 'Dune', rating: 5 });
-    scans.undo(done.id);
+    await scans.undo(done.id);
     expect(shelf.data.wishlist.map((w) => w.title)).toEqual(['The Dispossessed']);
     expect(shelf.library.reading('Dune')?.rating).toBe(5);
   });

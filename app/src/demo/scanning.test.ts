@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Scan } from '../api';
 import type { Change, Item, Point, Snapshot, Unit } from '../data/types';
+import { applied, difference, type Changes } from './changes';
 import { sameSpine } from './match';
 import { Scans, type OpenScan } from './scan';
 import { Shelf, type Raw } from './shelf';
@@ -105,6 +106,18 @@ describe('a photo tells only about what it shows', () => {
     expect(copies('Beloved')[0].status).toBe('missing');
   });
 
+  it('and stands in its old place when somebody finds it there after all', async () => {
+    const { scan, op, shelf, standing, copies } = preview(library({ left: TITLES }));
+    await scan(['left', photo(TITLES).filter((r) => r.title !== 'Beloved')]);
+    expect(standing('left')).not.toContain('Beloved');
+    const again = new Shelf(applied(library({ left: TITLES }), JSON.parse(JSON.stringify(difference(library({ left: TITLES }), shelf.data))) as Changes['lists']));
+    again.op({ kind: 'put_back', copy: 'c-Beloved', id: 'back', at: '' }); // after a reload
+    op({ kind: 'put_back', copy: 'c-Beloved' });
+    expect(copies('Beloved')[0].status).toBe('on_shelf');
+    expect([...standing('left')].sort()).toEqual([...TITLES].sort());
+    for (const { library: l } of [shelf, again]) expect(l.placeOf(l.copies.get('c-Beloved')!)?.box).toEqual([106, 70, 136, 330]);
+  });
+
   it('a book below the edge of the photo is not gone, also when the books before and after it were seen', async () => {
     // Two stacks next to each other; the lowest book of the first one is out of the picture.
     const stack = ['Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Ulysses', 'Lolita', 'Solaris'];
@@ -166,7 +179,7 @@ describe('a book that is read a little differently in the place where it stood',
     const [asked] = shelf.library.questions;
     expect(asked.question).toMatchObject({ candidate: { title: ROW[2] }, options: [{ title: 'The French Revolution and Napoleon' }] });
 
-    scans.undo(done.id);
+    await scans.undo(done.id);
     expect(shelf.library.questions).toEqual([]);
     expect(copies(ROW[2])[0]).toMatchObject({ status: 'on_shelf' });
   });
@@ -245,21 +258,36 @@ describe('taking a scan back', () => {
     const { id } = await scan(['left', photo(['Dune', 'Emma', 'Stoner', 'Piranesi'])]);
     op({ kind: 'lend', copy: 'c-Mort', to: 'a friend' });
     op({ kind: 'wish', title: 'The Dispossessed' });
-    scans.undo(id);
+    await scans.undo(id);
     expect(copies('Piranesi')).toEqual([]);
     expect(standing('left')).toEqual(['Dune', 'Emma', 'Stoner']);
     expect(copies('Mort')[0]).toMatchObject({ status: 'lent', loan: { to: 'a friend' } } );
   });
 
-  it('is refused when a newer scan shows the same shelf, and not offered after a reload', async () => {
-    const { scan, scans, kept } = preview(library({ left: ['Dune', 'Emma', 'Stoner'] }));
+  it('is refused when a newer scan shows the same shelf', async () => {
+    const { scan, scans } = preview(library({ left: ['Dune', 'Emma', 'Stoner'] }));
     const first = await scan(['left', photo(['Dune', 'Emma', 'Stoner', 'Piranesi'])]);
     await new Promise((next) => setTimeout(next, 5));
     await scan(['left', photo(['Dune', 'Emma', 'Stoner', 'Piranesi', 'Solaris'])]);
-    expect(() => scans.undo(first.id)).toThrow('A newer scan covers the same shelves');
+    await expect(scans.undo(first.id)).rejects.toThrow('A newer scan covers the same shelves');
     expect(first.undoable).toBe(true);
-    const later = preview(library({}), kept().past);
-    expect(later.scans.get(first.id).undoable).toBe(false);
+  });
+
+  it('still works after a reload, for the latest five', async () => {
+    const { scan, shelf, kept } = preview(library({ left: ['Dune', 'Emma', 'Stoner'] }));
+    const ids = [];
+    for (const n of [4, 5, 6, 7, 8, 9]) {
+      ids.push((await scan(['left', photo([...'Dune Emma Stoner'.split(' '), ...TITLES.slice(3, n)])])).id);
+      await new Promise((next) => setTimeout(next, 5));
+    }
+    const { past } = kept();
+    expect(JSON.stringify(past)).not.toContain('"was"');
+    const later = preview(JSON.parse(JSON.stringify(shelf.data)) as Snapshot, past);
+    expect(ids.map((id) => later.scans.get(id).undoable)).toEqual([false, true, true, true, true, true]);
+    await later.scans.undo(ids[5]);
+    expect(later.standing('left')).toEqual(TITLES.slice(0, 8));
+    expect(later.scans.get(ids[5]).status).toBe('undone');
+    await expect(later.scans.undo(ids[0])).rejects.toThrow('can’t be undone any more');
   });
 });
 
@@ -292,6 +320,29 @@ describe('a scan that was not finished', () => {
     await scans.add(id, new Blob(['photo']), 'left');
     scans.recall([], []);
     expect(scans.get(id).photos).toBe(1);
+  });
+});
+
+describe('a scan that is open on two phones', () => {
+  const ROW = ['Dune', 'Emma', 'Stoner'];
+
+  it('is not finished again when the other one has done that', async () => {
+    const one = preview(library({ left: ROW }));
+    const { id } = one.scans.start();
+    one.readings.push(photo([...ROW, 'Piranesi']));
+    await one.scans.add(id, new Blob(['photo']), 'left');
+    await vi.waitFor(() => expect(one.scans.get(id).captures![0].status).toBe('done'), PATIENT);
+    const two = preview(library({ left: ROW }), one.kept().past, one.kept().open);
+    expect(two.scans.start().id).toBe(id);
+    one.scans.finish(id);
+    await one.settled(id);
+    two.scans.recall(one.kept().past, one.kept().open); // as the account tells it
+    expect(two.scans.list().map((s) => s.status)).toEqual(['done']);
+    expect(two.scans.start().id).not.toBe(id);
+    expect(() => two.scans.place(id, 'any')).toThrow('That scan has been finished');
+    await one.scans.undo(id);
+    two.scans.recall(one.kept().past, one.kept().open);
+    expect(two.scans.get(id).status).toBe('undone');
   });
 });
 

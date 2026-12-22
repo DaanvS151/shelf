@@ -12,10 +12,12 @@ import type { Id } from '../data/types';
 import { coverage, SHADES } from '../lib/coverage';
 import { useLoad } from '../lib/hooks';
 import { go } from '../lib/router';
+import { useSending } from '../lib/sending';
 import { capital, plural, when } from '../lib/text';
 
 export default function ScanScreen({ library, at }: { library: Library; /** The shelf somebody came from. */ at?: Id }) {
-  const { data: scans, reload } = useLoad(api.scans, [library.data.revision]);
+  const sending = useSending();
+  const { data: scans, reload } = useLoad(api.scans, [library.data.revision, sending]);
   const [busy, setBusy] = useState(false);
   const [shelf, setShelf] = useState(at);
   const begin = async (on?: Id) => {
@@ -53,6 +55,14 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
         </div>
       </header>
       <div className="page">
+        {sending && (
+          <Link to={`/scan/${sending}`} className="wide">
+            <span className="wide__label">
+              <Camera aria-hidden /> Photos are still on their way. Go on with this scan
+            </span>
+            <ChevronRight aria-hidden />
+          </Link>
+        )}
         {questions.length > 0 && (
           <Link to="/review" className="ask">
             <span className="ask__spines" aria-hidden>

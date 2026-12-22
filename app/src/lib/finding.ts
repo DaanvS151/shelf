@@ -2,7 +2,7 @@
 import type { Verdict } from '../api';
 import { placeLine } from '../components/Bits';
 import type { Library, Place } from '../data/library';
-import type { Id, Item } from '../data/types';
+import type { Copy, Id, Item } from '../data/types';
 import { bounds } from './geometry';
 import { capital } from './text';
 
@@ -15,49 +15,83 @@ export interface Hunt {
   near?: number[];
   /** From this shelf to the right one: steps to the right and down. */
   way?: [x: number, y: number];
+  /** Which copy it is that was found. More than one when the photo doesn't tell. */
+  copies?: Copy[];
 }
 
-const COUNT = ['', 'One shelf', 'Two shelves', 'Three shelves', 'Four shelves', 'Five shelves', 'Six shelves'];
+const COUNT = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const pair = (names: string[]) => (names.length > 1 ? `between ${names[0]} and ${names[1]}` : `beside ${names[0]}`);
-const middle = (place: Place) => {
-  const [x0, y0, x1, y1] = bounds(place.shelf.polygon);
-  return [(x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0];
-};
 
-export function hunt(library: Library, work: Id, books: Verdict[]): Hunt {
+/** `asked` is the copy somebody came from, when there are more. */
+export function hunt(library: Library, work: Id, books: Verdict[], asked?: Id): Hunt {
   const book = library.book(work);
-  const title = book?.work.title ?? 'That book';
-  const target = books.flatMap((v, n) => (v.work === work && v.box ? [n] : []));
-  if (books.some((v) => v.work === work)) {
+  const here = shelfOf(library, books);
+  const seen = sightings(library, work, books);
+  if (seen.length) {
+    const target = seen.filter((n) => books[n].box);
     const names = target.length ? beside(books, target[0]) : [];
-    const line = names.length ? capital(pair(names)) : undefined;
-    return { head: 'There it is', line, say: `There it is${names.length ? `, ${pair(names)}` : ''}.`, target };
+    const whole = books[seen[0]].work === work ? undefined : books[seen[0]].title;
+    const line = [whole && `inside ${whole}`, names.length && pair(names)].filter(Boolean).join(', ');
+    const copies = whichOf(library, book?.copies.filter((c) => seen.some((n) => books[n].copies?.includes(c.id))) ?? [], here);
+    return { head: 'There it is', line: capital(line) || undefined, say: `There it is${line && `, ${line}`}.`, target, copies };
   }
 
-  const item = book?.copies.filter((c) => c.status === 'on_shelf').map((c) => library.placeOf(c)).find(Boolean) ?? book?.places.find(Boolean);
+  const { item, whole, line: should } = whereToLook(library, work, asked, here);
+  if (!books.length) {
+    const how = 'Hold the phone closer and keep it still.';
+    return { head: 'I couldn’t read this photo', line: `${how} ${should}`, say: `I couldn’t read this photo. ${how}` };
+  }
+  const title = whole ?? book?.work.title ?? 'that book';
   const there = item && library.shelves.get(item.shelf);
-  if (!item || !there) return { head: 'Not in this photo', line: 'Nobody knows where it stands. Try another shelf.', say: `I don’t see ${title} here.` };
-  const should = placeLine(item);
-  const here = shelfOf(library, books);
-  if (!here) return { head: 'Not in this photo', line: `It should be in the ${should}`, say: `I don’t see ${title} here. It should be in the ${item.where.room}, ${item.where.shelf || item.where.unit}.` };
+  if (!item || !there) return { head: 'I don’t see it here', line: `${should}. Try another shelf.`, say: `I don’t see ${title} here.` };
+  const aloud = `${item.where.room}, ${item.where.shelf || item.where.unit}`;
+  if (!here) return { head: 'I can’t tell which shelf this is', line: should, say: `I don’t see ${title}, and I can’t tell which shelf this is. It should be in the ${aloud}.` };
 
   if (here.shelf.id === there.shelf.id) {
     const names = neighbours(library, item);
     const near = books.flatMap((v, n) => (v.box && names.some((b) => b.work === v.work) ? [n] : []));
-    const where = names.length ? pair(names.map((b) => b.title)) : undefined;
+    const where = names.length ? `${whole ?? 'It'} should stand ${pair(names.map((b) => b.title))}` : undefined;
     return {
       head: 'The right shelf, but I don’t see it',
-      line: where ? `It should stand ${where}` : 'Take a photo from closer by',
-      say: `This is the right shelf, but I don’t see it. ${where ? `It should stand ${where}.` : ''}`.trim(),
+      line: where ?? 'Take a photo from closer by',
+      say: `This is the right shelf, but I don’t see it. ${where ? `${where}.` : ''}`.trim(),
       near,
     };
   }
   if (here.unit.id === there.unit.id) {
     const { head, way } = direction(here, there);
-    return { head, line: `From here to the ${should}`, say: `Not here. ${head}.`, way };
+    return { head, line: whole ? `${whole} is in the ${placeLine(item)}` : `From here to the ${placeLine(item)}`, say: `Not here. ${head}.`, way };
   }
-  const line = `This is the ${library.rooms.get(here.unit.room)?.name ?? here.unit.name}. Go to the ${should}`;
-  return { head: 'Another bookcase', line, say: `It isn’t here. It’s in the ${item.where.room}, ${item.where.shelf || item.where.unit}.` };
+  const line = `This is the ${library.rooms.get(here.unit.room)?.name ?? here.unit.name}. ${whole ? `${whole} is in` : 'Go to'} the ${placeLine(item)}`;
+  return { head: 'Another bookcase', line, say: `It isn’t here. It’s in the ${aloud}.` };
+}
+
+/** Which place to look at, and that in words. The nearest copy will do, unless the one that was asked for got lost. */
+export function whereToLook(library: Library, work: Id, asked?: Id, here?: Place): { item?: Item; whole?: string; line: string } {
+  const copies = [...(library.book(work)?.copies ?? [])].sort((a, b) => Number(b.id === asked) - Number(a.id === asked));
+  const lost = copies.filter((c) => c.id === asked && c.status !== 'on_shelf');
+  const standing = copies.filter((c) => c.status === 'on_shelf');
+  const items = [lost, standing, copies].map((list) => list.flatMap((c) => library.placeOf(c) ?? [])).find((list) => list.length) ?? [];
+  const item = items.find((i) => i.shelf === here?.shelf.id) ?? items.find((i) => library.shelves.get(i.shelf)?.unit === here?.unit) ?? items[0];
+  const volume = item ? library.bookOf(item) : copies[0] && library.book(copies[0].work);
+  const whole = volume && volume.work.id !== work ? volume.work.title : undefined;
+  const line = item ? `${whole ? `It is inside ${whole}, which` : 'It'} should be in the ${placeLine(item)}` : `${whole ? `It is inside ${whole}. ` : ''}Nobody knows where it stands`;
+  return { item, whole, line };
+}
+
+/** Where in the list of what was read it is: under its own title, or else as the volume it is part of. */
+function sightings(library: Library, work: Id, books: Verdict[]): number[] {
+  const all = [...books.keys()];
+  const itself = all.filter((n) => books[n].work === work);
+  const ours = library.book(work)?.copies.map((c) => c.id);
+  return itself.length ? itself : all.filter((n) => books[n].verdict === 'have' && books[n].copies?.some((id) => ours?.includes(id)));
+}
+
+/** A copy that belongs on this shelf, and sooner one that is known to be there than one that was missed. */
+function whichOf(library: Library, copies: Copy[], here?: Place): Copy[] {
+  const belong = copies.filter((c) => here && library.placeOf(c)?.shelf === here.shelf.id);
+  const standing = belong.filter((c) => c.status === 'on_shelf');
+  return standing.length ? standing : belong.length ? belong : copies;
 }
 
 /** The shelf in the photo: where most of the books in it belong. */
@@ -73,14 +107,25 @@ function shelfOf(library: Library, books: Verdict[]): Place | undefined {
 
 /** "Two shelves down, to the left" */
 function direction(here: Place, there: Place): { head: string; way: [number, number] } {
-  const [x0, y0, , h0] = middle(here);
-  const [x1, y1, w1, h1] = middle(there);
-  const board = 25; // millimetres
-  const rows = Math.round((y1 - y0) / ((h0 + h1) / 2 + board));
-  const across = Math.abs(x1 - x0) > 0.5 * w1 ? Math.sign(x1 - x0) : 0;
+  const [left, top, right, bottom] = bounds(here.shelf.polygon);
+  const [x0, y0, x1, y1] = bounds(there.shelf.polygon);
+  // The shelves above and below the right one, counted; halves side by side are one row.
+  const rows: [top: number, bottom: number][] = [];
+  for (const [a, y, b, end] of there.unit.compartments.map((c) => bounds(c.polygon)).sort((p, q) => p[1] - q[1])) {
+    const above = Math.min(b, x1) - Math.max(a, x0) > 0.5 * Math.min(b - a, x1 - x0);
+    if (above && (y + end) / 2 > (rows.at(-1)?.[1] ?? -Infinity)) rows.push([y, end]);
+  }
+  const rowAt = (y: number) => {
+    const far = rows.map(([from, to]) => Math.max(from - y, y - to, 0));
+    return far.indexOf(Math.min(...far));
+  };
+  const down = rowAt((y0 + y1) / 2) - rowAt((top + bottom) / 2);
+  const aside = (x0 + x1) / 2 - (left + right) / 2;
+  const across = Math.abs(aside) > 0.5 * (x1 - x0) ? Math.sign(aside) : 0;
   const side = across ? (across > 0 ? 'to the right' : 'to the left') : '';
-  const level = rows ? `${COUNT[Math.abs(rows)] ?? 'Further'} ${rows > 0 ? 'down' : 'up'}` : side ? 'Same height' : 'The shelf next to this one';
-  return { head: [level, side].filter(Boolean).join(', '), way: [across, Math.sign(rows)] };
+  const count = Math.abs(down);
+  const level = count ? `${COUNT[count - 1] ?? count} ${count === 1 ? 'shelf' : 'shelves'} ${down > 0 ? 'down' : 'up'}` : side ? 'Same height' : 'The shelf next to this one';
+  return { head: [level, side].filter(Boolean).join(', '), way: [across, Math.sign(down)] };
 }
 
 /** The books that are recorded on either side of it, in the same row or stack. */
@@ -98,7 +143,8 @@ function beside(books: Verdict[], n: number): string[] {
   const me = books[n].box!;
   const flat = me[2] - me[0] > 1.5 * (me[3] - me[1]);
   const [a, b, c, d] = flat ? [1, 3, 0, 2] : [0, 2, 1, 3]; // along the row, and across it
-  const others = books.filter((v, k) => k !== n && v.box && Math.min(v.box[d], me[d]) - Math.max(v.box[c], me[c]) > 0.4 * (me[d] - me[c]));
+  // Another copy next to it, or the same one read twice, is no help.
+  const others = books.filter((v, k) => k !== n && !(v.work && v.work === books[n].work) && v.box && Math.min(v.box[d], me[d]) - Math.max(v.box[c], me[c]) > 0.4 * (me[d] - me[c]));
   const at = (v: Verdict) => v.box![a] + v.box![b];
   const mine = me[a] + me[b];
   const close = (v?: Verdict) => (v && Math.min(Math.abs(v.box![a] - me[b]), Math.abs(me[a] - v.box![b])) < 2.5 * (me[b] - me[a]) ? [v.title] : []);

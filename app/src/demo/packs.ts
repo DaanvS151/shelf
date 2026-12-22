@@ -46,6 +46,9 @@ export function keepPicture(name: string, data: Blob) {
   arrived++;
 }
 
+/** The pictures made in the preview that something mentions. */
+export const namesIn = (what: unknown) => [...(JSON.stringify(what) ?? '').matchAll(/"(preview\/[^"]+)"/g)].map((m) => m[1]);
+
 export function pictureUrl(name: string): string {
   const kept = pictures.get(name);
   if (!kept) return NOTHING;

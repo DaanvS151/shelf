@@ -96,7 +96,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'explore':
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
-      return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} wanted={query.get('find') ?? undefined} />;
+      return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} wanted={query.get('find') ?? undefined} asked={query.get('copy') ?? undefined} />;
     case 'ask':
       return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('book') ?? undefined} />;
     case 'librarians':

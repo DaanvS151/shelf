@@ -132,7 +132,9 @@ confidence goes up; when they contradict each other it stays at 0.6 at most.
 ([`pipeline/identify.py`](../backend/src/shelf/pipeline/identify.py)):
 
 1. The library itself. The same title and author, a little easier when the book stood in this place
-   before. A worn spine nobody can read is recognised by its place, size and colour.
+   before. A worn spine nobody can read is recognised by its place, size and colour. In a series
+   that looks all the same only one spine can be that book: one whose title was read, or else the
+   nearest.
 2. An ISBN on the spine, or a title in Open Library that fits, together with its author. A title
    alone is enough only if no other well-known book has it.
 3. The checker, a small agent that searches book data and the library, looks at the neighbours on
@@ -194,7 +196,8 @@ A lent book that stands on its shelf again is back: the loan is closed by itself
 
 The result is applied at once, in one transaction. "Undo this scan" puts everything back as it was,
 unless a newer scan covers the same shelves; then that one has to go first. A book that somebody
-lent, moved or took along since then stays as they said. A scan nobody finishes
+lent, moved or took along since then stays as they said. A book that the scan added goes, unless a
+later scan saw it too. A scan nobody finishes
 is finished by itself, about half an hour after its last photo.
 
 ## How doubts reach a person
@@ -267,7 +270,9 @@ once.
 portraits of the librarians.
 
 Not everything can work like that. Reading photos, the lens, the librarian, and looking up a book
-that isn't here need the server.
+that isn't here need the server. Photos of a scan that couldn't be sent yet wait for it as long as
+the app stays open, also when somebody leaves the camera
+([`lib/sending.ts`](../app/src/lib/sending.ts)).
 
 ## The librarian
 
@@ -341,7 +346,8 @@ barcode needs no model at all, and is recognised by the phone.
 **Find it with the camera,** on the page of a book, uses the same reading the other way round
 ([`lib/finding.ts`](../app/src/lib/finding.ts)). The model hears which book somebody is looking for.
 If it is in the photo, the app points at it. If not, the other books in the photo tell which shelf
-this is, and so which way to go.
+this is, and so which way to go. A book inside another volume is looked for as that volume. Of two
+copies it is the one that belongs on this shelf; when the photo doesn't tell, the app asks.
 
 ## The rooms in 3D
 
@@ -505,7 +511,7 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 | Read a photo | As soon as it arrives. Three tries |
 | Settle a scan | When the person is done and all photos are read. One at a time per library |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
-| Tidy up | Every ten minutes: finish scans that somebody walked away from, and pick up jobs of a server that stopped. Finished jobs are deleted after 14 days, at night |
+| Tidy up | Every ten minutes: finish scans that somebody walked away from, pick up jobs of a server that stopped, and photos that no job is going to read. Finished jobs are deleted after 14 days, at night |
 
 At home a second container makes a backup every night; see [SERVER](SERVER.md).
 
@@ -541,13 +547,19 @@ reads more carefully.
 
 **What is changed there is kept** ([`demo/changes.ts`](../app/src/demo/changes.ts)):
 
-- Only the differences with the copy are kept, so a newer preview starts from the newer library.
+- Only the differences with the copy are kept, so a newer preview starts from the newer library. A
+  book that was added in the preview and is in the newer library as well stays there once, with what
+  was done to it in the meantime ([`demo/newer.ts`](../app/src/demo/newer.ts)).
 - They go to the storage claude.ai gives a page for this account, and to the phone. So another phone
   with the same account shows them too, and without that storage the phone alone remembers them.
 - Before writing, the page looks what is there and puts its own changes on top. Two phones or two
-  tabs don't undo each other. The save before it stays until the new one is complete.
+  tabs don't undo each other. The save before it stays until the new one is complete. An answer that
+  claude.ai gives from its cache doesn't count: it may say that there is nothing where there is.
 - Spines cut out of new photos are large on the phone and small with the account.
-- An unfinished scan goes on after a reload. A photo that wasn't read yet is kept for a day.
+- An unfinished scan goes on after a reload. A photo that wasn't read yet is kept for a day, in a
+  document of its own ([`demo/aside.ts`](../app/src/demo/aside.ts)). A scan that is open on two
+  devices is read by both, and applied by one.
+- The latest five scans can be undone, also after a reload. With a newer library they can't any more.
 - **More, Start again** throws all of it away.
 
 Every decision is also written down in a list, so that it could be brought into the real library

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, menu, openAfresh, openBook, remembered, searchBox, test, whereabouts } from './house';
+import { atHome, elsewhere, expect, menu, openAfresh, openBook, remembered, searchBox, secondHobbit, test, whereabouts } from './house';
 
 test('a book is found in spite of a typing mistake, with the place where it stands', async ({ phone }) => {
   await searchBox(phone).fill('hobit');
@@ -134,4 +134,55 @@ test('in a long list a letter is found at once, and back leads to the same book'
   await phone.goBack();
   await expect(book).toBeInViewport();
   expect(Math.abs((await book.boundingBox())!.y - before)).toBeLessThan(2);
+});
+
+test('a list opens the copy it is about, not another one of the same book', async ({ phone }) => {
+  const { right, second } = await secondHobbit(phone);
+  await phone.goto(`/shelf/${right}`);
+  await phone.locator('.bookrow', { hasText: 'The Hobbit' }).tap();
+  await expect(whereabouts(phone)).toContainText('Right section');
+
+  await elsewhere(phone, { kind: 'lend', copy: second, to: 'Sannie' });
+  await phone.goto('/lent');
+  const row = phone.getByRole('link', { name: 'The Hobbit' });
+  await expect(row).toContainText('Lent to Sannie, today');
+  await row.tap();
+  await expect(phone.getByRole('button', { name: "It's back" })).toBeVisible();
+});
+
+test('a note written on another phone survives a look at the book on this one', async ({ phone }) => {
+  await openBook(phone, 'Dune');
+  const { work } = await atHome(phone, 'Dune');
+  const notes = phone.getByRole('textbox', { name: 'Your notes' });
+  const onServer = async () => (await atHome(phone, 'Dune')).library.states.find((s) => s.work === work.id)?.notes;
+  await elsewhere(phone, { kind: 'reading', work: work.id, notes: 'Written on the tablet' });
+  await phone.getByRole('button', { name: 'Reading', exact: true }).tap(); // brings the news as well
+  await expect(notes).toHaveValue('Written on the tablet');
+  await phone.getByRole('button', { name: 'Back' }).tap();
+  await expect(searchBox(phone)).toBeVisible();
+  await phone.evaluate(() => new Promise((done) => setTimeout(done, 1000)));
+  expect(await onServer()).toBe('Written on the tablet');
+
+  // What is typed here is kept, on the way out too.
+  await openBook(phone, 'Dune');
+  await notes.fill('And read on the phone');
+  await phone.goBack();
+  await expect.poll(onServer).toBe('And read on the phone');
+  await openBook(phone, 'Dune');
+  await notes.fill('');
+  await phone.goBack();
+  await expect.poll(onServer).toBeUndefined();
+});
+
+test('a wish is asked for once, not again on the way back', async ({ phone }) => {
+  await searchBox(phone).fill('Piranesi');
+  await phone.getByRole('link', { name: 'Add to wish list' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Which book?' });
+  await sheet.getByRole('button', { name: 'Piranesi Susanna Clarke' }).tap();
+  await expect(sheet).toHaveCount(0);
+  await phone.getByRole('link', { name: 'All series' }).tap();
+  await expect(phone.getByRole('heading', { name: 'With gaps' })).toBeVisible();
+  await phone.goBack();
+  await expect(phone.getByRole('button', { name: 'Take Piranesi off the list' })).toBeVisible();
+  await expect(sheet).toHaveCount(0);
 });

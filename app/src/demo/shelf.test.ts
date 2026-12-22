@@ -129,7 +129,35 @@ describe('a book that goes', () => {
   });
 });
 
+describe('a book that was moved', () => {
+  it('is back where it was when that was a mistake, and not when something else was done since', () => {
+    const { op, shelf, standing } = open();
+    const before = shelf.data;
+    op({ kind: 'lend', copy: 'c-dune', to: 'a friend' });
+    const lent = shelf.library.copies.get('c-dune');
+    op({ kind: 'move', copy: 'c-dune', shelf: 'low' });
+    expect(standing('low')).toEqual(['Emma', 'Dune']);
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(shelf.data.items).toEqual(before.items);
+    expect(shelf.library.copies.get('c-dune')).toEqual(lent);
+
+    op({ kind: 'move', copy: 'c-dune', shelf: 'low' });
+    op({ kind: 'copy_notes', copy: 'c-dune', notes: 'Signed' });
+    op({ kind: 'restore', copy: 'c-dune' });
+    expect(standing('low')).toEqual(['Emma', 'Dune']);
+  });
+});
+
 describe('a book that turns out to be another', () => {
+  it('keeps nothing of how the wrong one was printed', () => {
+    const { op, shelf } = open({ copies: [{ id: 'c-dune', work: 'dune', status: 'on_shelf', isbn: '9780441172719', publisher: 'Ace', contents: ['dune', 'emma'], notes: 'From the market' }] });
+    op({ kind: 'correct', copy: 'c-dune', book: { title: 'Dune', authors: ['Frank Herbert'] } });
+    expect(shelf.library.copies.get('c-dune')).toMatchObject({ isbn: '9780441172719', publisher: 'Ace' }); // it was right after all
+    op({ kind: 'correct', copy: 'c-dune', book: messiah });
+    const { isbn, publisher, contents, notes } = shelf.library.copies.get('c-dune')!;
+    expect([isbn, publisher, contents, notes]).toEqual([undefined, undefined, undefined, 'From the market']);
+  });
+
   it('stays where it stands, opens one gap and closes the other', () => {
     const { op, shelf, gaps, standing } = open();
     op({ kind: 'correct', copy: 'c-dune', book: messiah });

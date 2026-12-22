@@ -460,7 +460,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
           <div>
             {known.map((item) => {
               const book = library.bookOf(item);
-              return book && <BookRow key={item.id} book={book} note={<span className="bookrow__place">{capital(item.where.spot)}</span>} />;
+              return book && <BookRow key={item.id} book={book} copy={library.copies.get(item.copy!)} note={<span className="bookrow__place">{capital(item.where.spot)}</span>} />;
             })}
           </div>
         )}
@@ -616,7 +616,7 @@ export function LentScreen({ library }: { library: Library }) {
   const row = (list: typeof out) =>
     list.flatMap((copy) => {
       const book = library.book(copy.work);
-      return book ? [<BookRow key={copy.id} book={book} />] : [];
+      return book ? [<BookRow key={copy.id} book={book} copy={copy} />] : [];
     });
   return (
     <main>

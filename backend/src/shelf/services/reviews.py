@@ -32,6 +32,7 @@ from shelf.db.models import (
     ReviewItem,
     ReviewStatus,
     ScanSession,
+    Work,
 )
 from shelf.domain.types import BookCandidate, ItemKind
 from shelf.pipeline.identify import Decision, Identifier, Outcome, Resolver, Spot, decision_from
@@ -333,6 +334,13 @@ def _update_report(db: Session, placement: Placement, change: dict[str, Any]) ->
         {**e, **change} if e.get("placement") == str(placement.id) else e
         for e in scan.change_report["entries"]
     ]
+    # Another book turned out to stand where one of ours was asked about: then ours is gone.
+    for e in [e for e in entries if e.get("placement") == str(placement.id) and e.get("stood")]:
+        gone = {"type": "not_seen", "compartment": e["compartment"], "copy": e["stood"]}
+        entries = [o for o in entries if (o["type"], o.get("copy")) != ("not_seen", e["stood"])]
+        copy = db.get(Copy, uuid.UUID(e["stood"]))
+        if copy is not None and copy.status == CopyStatus.MISSING:
+            entries.append({**gone, "title": db.get_one(Work, copy.work_id).title})
     counts: dict[str, int] = {}
     for entry in entries:
         counts[entry["type"]] = counts.get(entry["type"], 0) + 1

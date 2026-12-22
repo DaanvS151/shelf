@@ -1,11 +1,17 @@
 /** The library of the preview, and every change the server would make to it. Data is never edited in place. */
 import { apply } from '../data/changes';
 import { Library } from '../data/library';
-import { heldIn, type Box, type Candidate, type Copy, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Work } from '../data/types';
+import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Work } from '../data/types';
 import { bounds } from '../lib/geometry';
 import { sameAuthors, sameBook, sameTitle, seriesKey } from './match';
 
 export type Raw = Record<string, unknown>;
+export type Table = Raw;
+
+export const isTable = (v: unknown): v is Table => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** The same content gives the same text, in whatever order it was put together. */
+export const textOf = (value: unknown) =>
+  JSON.stringify(value, (_, v: unknown) => (isTable(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
 
 /** A book somebody read, searched for or picked, whatever shape it came in. */
 export interface Found {
@@ -25,8 +31,8 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : v ? [v] : []);
 
 export function found(raw: Raw): Found {
   const series = list(raw.series).flatMap((s) => {
-    const name = typeof s === 'string' ? text(s) : text((s as Raw).name);
-    const position = typeof s === 'string' ? raw.volume : (s as Raw).position;
+    const { name: named, position } = isTable(s) ? s : { name: s, position: raw.volume };
+    const name = text(named);
     return name ? [{ name, position: position === undefined || position === null ? undefined : String(position) }] : [];
   });
   const year = Number(raw.year ?? raw.publish_year);
@@ -46,6 +52,11 @@ export function found(raw: Raw): Found {
 export const candidate = (book: Found): Candidate => ({ title: book.title, authors: book.authors, year: book.year, raw: { ...book } });
 
 export class Refusal extends Error {}
+
+/** A copy that a scan or an answer missed remembers where it stood. */
+export type Copy = Book & { stood?: Item };
+
+export const missed = (copy: Copy, stood?: Item): Copy => ({ ...copy, status: 'missing', stood: stood && { ...stood, question: undefined } });
 
 /** Items as the server lists them: shelf by shelf, in reading order. */
 export const inOrder = (items: Item[]) => [...items].sort((a, b) => a.where.label.localeCompare(b.where.label) || (a.order ?? 0) - (b.order ?? 0));
@@ -67,8 +78,10 @@ const ordinal = (position?: string) => {
 
 export class Shelf {
   private view?: Library;
-  /** Taken out of the library since this page was opened, in case that was a mistake. */
-  private readonly removed = new Map<Id, { copy: Copy; item?: Item; series: Series[] }>();
+  /** How a book was before it was removed or moved, as long as that was the last thing done to it. */
+  private readonly before = new Map<Id, { copy: Copy; item?: Item; series: Series[] }>();
+  /** The change being made. Another tab may be making it too, and then what is new has the same name in both. */
+  private making?: { op: Id; names: Set<Id> };
   constructor(
     public data: Snapshot,
     private readonly changed: () => void = () => undefined,
@@ -87,11 +100,32 @@ export class Shelf {
   // ------------------------------------------------------------------------------ changes
 
   op(op: Op): Record<string, unknown> {
+    this.making = { op: op.id, names: new Set() };
+    try {
+      return this.make(op);
+    } finally {
+      this.making = undefined;
+    }
+  }
+
+  private newId(what: string): Id {
+    if (!this.making) return crypto.randomUUID();
+    const { op, names } = this.making;
+    let id = `${what}-${op}`;
+    for (let n = 2; names.has(id); n++) id = `${what}${n}-${op}`;
+    names.add(id);
+    return id;
+  }
+
+  private make(op: Op): Record<string, unknown> {
+    if ('copy' in op && op.kind !== 'restore') this.before.delete(op.copy);
     switch (op.kind) {
       case 'correct': {
         this.copy(op.copy);
         const work = this.save(found(op.book));
-        this.set({ copies: this.data.copies.map((c) => (c.id === op.copy ? { ...c, work, sure: 1 } : c)), wishlist: this.wishesWithout(work) });
+        // What was known about the printing was about the wrong book.
+        const other = { isbn: undefined, publisher: undefined, contents: undefined, set: undefined, volume: undefined, language: text(op.book.language) };
+        this.set({ copies: this.data.copies.map((c) => (c.id === op.copy ? { ...c, ...(c.work !== work && other), work, sure: 1 } : c)), wishlist: this.wishesWithout(work) });
         this.tidy();
         return { ok: true, copy: op.copy, work };
       }
@@ -116,15 +150,38 @@ export class Shelf {
       }
       case 'remove': {
         const copy = this.copy(op.copy);
-        this.removed.set(op.copy, { copy, item: this.library.placeOf(copy), series: this.data.series });
+        this.before.set(op.copy, { copy, item: this.library.placeOf(copy), series: this.data.series });
         this.set(apply(this.data, op));
         this.tidy();
         return { ok: true };
       }
+      case 'move': {
+        const copy = this.copy(op.copy);
+        this.before.set(op.copy, { copy, item: this.library.placeOf(copy), series: this.data.series });
+        this.set(apply(this.data, op));
+        return { ok: true };
+      }
+      case 'put_back': {
+        const { stood } = this.copy(op.copy);
+        this.set(apply(this.data, op));
+        const home = !op.shelf && !this.library.placeOf(this.copy(op.copy)) && stood && this.library.shelves.has(stood.shelf);
+        // Another book may have taken over its place, and the name of that.
+        if (home) this.set({ items: inOrder(worded({ ...this.data, items: [...this.data.items, { ...stood, id: this.library.items.has(stood.id) ? `new-${op.copy}` : stood.id }] })) });
+        return { ok: true };
+      }
       case 'restore': {
-        const gone = this.removed.get(op.copy);
+        const gone = this.before.get(op.copy);
+        this.before.delete(op.copy);
+        const here = this.library.copies.get(op.copy);
+        if (here) {
+          if (!gone) return { ok: true }; // something else was done with it since
+          this.set({
+            copies: this.data.copies.map((c) => (c === here ? { ...c, status: gone.copy.status, loan: gone.copy.loan } : c)),
+            items: inOrder([...this.data.items.filter((i) => i.copy !== op.copy), ...(gone.item && this.library.shelves.has(gone.item.shelf) ? [gone.item] : [])]),
+          });
+          return { ok: true };
+        }
         if (!gone) throw new Refusal("That book isn't in the library any more");
-        this.removed.delete(op.copy);
         const held = new Set([gone.copy.work, ...(gone.copy.contents ?? [])]);
         const before = new Map(gone.series.map((s) => [s.id, s.volumes.filter((v) => held.has(heldIn(v) ?? ''))]));
         this.set({
@@ -149,7 +206,7 @@ export class Shelf {
     }
   }
 
-  private copy(id: Id) {
+  private copy(id: Id): Copy {
     const copy = this.library.copies.get(id);
     if (!copy) throw new Refusal("That book isn't in the library any more");
     return copy;
@@ -182,11 +239,11 @@ export class Shelf {
     const ids = book.authors.map((name) => {
       const same = authors.find((a) => (sameAuthors([name], [a.name]) ?? 0) > 0.95);
       if (same) return same.id;
-      const author = { id: crypto.randomUUID(), name };
+      const author = { id: this.newId('author'), name };
       authors.push(author);
       return author.id;
     });
-    const work: Work = { id: crypto.randomUUID(), title: book.title, subtitle: book.subtitle, authors: ids, year: book.year, about: book.about, aboutBy: book.about ? 'model' : undefined };
+    const work: Work = { id: this.newId('work'), title: book.title, subtitle: book.subtitle, authors: ids, year: book.year, about: book.about, aboutBy: book.about ? 'model' : undefined };
     this.set({ authors, works: [...this.data.works, work] });
     this.join(work, book);
     return work.id;
@@ -205,7 +262,7 @@ export class Shelf {
     });
     const fresh = book.series.filter((r) => !this.data.series.some((s) => seriesKey(s.name) === seriesKey(r.name)));
     for (const ref of fresh.slice(0, 1)) {
-      series.push({ id: crypto.randomUUID(), name: ref.name, volumes: [{ title: work.title, position: ref.position, number: ordinal(ref.position), year: work.year, work: work.id }] });
+      series.push({ id: this.newId('series'), name: ref.name, volumes: [{ title: work.title, position: ref.position, number: ordinal(ref.position), year: work.year, work: work.id }] });
     }
     this.set({ series });
   }
@@ -213,7 +270,7 @@ export class Shelf {
   private sharesAuthor = (works: Id[], work: Work) => works.some((id) => this.library.works.get(id)?.authors?.some((a) => work.authors?.includes(a)));
 
   addCopy(work: Id, extra: { language?: string; spine?: string; text?: string } = {}): Id {
-    const id = crypto.randomUUID();
+    const id = this.newId('copy');
     const wished = this.data.wishlist.find((w) => w.work === work)?.series;
     this.set({
       copies: [...this.data.copies, { id, work, status: 'on_shelf', sure: 1, added: new Date().toISOString().slice(0, 10), ...extra }],
@@ -283,7 +340,7 @@ export class Shelf {
   /** It has been settled what this is. When that isn't the book that was thought to stand here, that one is missing. */
   private settle(id: Id, change: Partial<Item>) {
     const before = this.library.items.get(id)?.copy;
-    if (before && 'copy' in change && change.copy !== before) this.set({ copies: this.data.copies.map((c) => (c.id === before ? { ...c, status: 'missing' } : c)) });
+    if (before && 'copy' in change && change.copy !== before) this.set({ copies: this.data.copies.map((c) => (c.id === before ? missed(c, this.library.items.get(id)) : c)) });
     this.set({ items: this.data.items.map((i) => (i.id === id ? { ...i, question: undefined, ...change } : i)) });
   }
 

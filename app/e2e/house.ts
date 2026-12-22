@@ -1,6 +1,7 @@
 /** What every browser test starts with: a household of its own, and phones that are signed in. */
 import { join } from 'node:path';
 import { expect, test as base, type APIRequestContext, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import type { Change, Snapshot } from '../src/data/types';
 
 export { expect };
 
@@ -112,9 +113,35 @@ export const whereabouts = (page: Page) => page.locator('.where');
 export const menu = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
 
 /** Taps a button that asks for a photo, and chooses one that is on this phone. */
-export async function choosePhoto(button: Locator, name: string) {
+export const choosePhoto = (button: Locator, name: string) => choosePhotos(button, name);
+export async function choosePhotos(button: Locator, ...names: string[]) {
   const [chooser] = await Promise.all([button.page().waitForEvent('filechooser'), button.tap()]);
-  await chooser.setFiles(join(process.env.SHELF_E2E_PHOTOS!, `${name}.jpg`));
+  await chooser.setFiles(names.map((name) => join(process.env.SHELF_E2E_PHOTOS!, `${name}.jpg`)));
+}
+
+/** What the server has now: the library, and the copies of one book in it. */
+export async function atHome(page: Page, title: string) {
+  const library: Snapshot = await (await page.request.get('/api/snapshot')).json();
+  const work = library.works.find((w) => w.title === title)!;
+  return { library, work, copies: library.copies.filter((c) => c.work === work?.id) };
+}
+
+/** A change made on another phone of the same person. */
+export async function elsewhere(page: Page, change: Change) {
+  const response = await page.request.post('/api/ops', { data: { ops: [{ ...change, id: crypto.randomUUID(), at: new Date().toISOString() }] } });
+  const [result] = (await response.json()).results;
+  expect(result.ok, JSON.stringify(result)).toBe(true);
+  return result as { copy: string };
+}
+
+/** A second copy of The Hobbit, which stands on the left: this one is on the right. */
+export async function secondHobbit(page: Page) {
+  const { library, work, copies } = await atHome(page, 'The Hobbit');
+  const right = library.units[0].compartments[1].id;
+  const { copy } = await elsewhere(page, { kind: 'add_book', book: { source: 'manual', title: 'The Hobbit', authors: ['J. R. R. Tolkien'] }, shelf: right });
+  expect((await atHome(page, 'The Hobbit')).copies).toHaveLength(2);
+  await openAfresh(page);
+  return { page: `/book/${work.id}`, right, first: copies[0].id, second: copy };
 }
 
 /** What the server remembers of a book, the oldest first. The app isn't asked, so this also works while it is offline. */

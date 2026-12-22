@@ -7,19 +7,19 @@
  * put on top of what the account holds at that moment. So it doesn't matter who was first: another
  * phone, another tab, or an answer that took its time.
  */
-import type { Scan } from '../api';
 import { toast } from '../components/Toasts';
 import { local } from '../data/local';
-import type { Id, Series, Snapshot, Volume } from '../data/types';
+import { heldIn, type Id, type Series, type Snapshot, type Volume } from '../data/types';
+import * as aside from './aside';
+import { inParts, PART } from './aside';
 import { use } from './claude';
-import { keepPicture, PAUSES, pictureData } from './packs';
-import type { OpenScan } from './scan';
-import { inOrder, worded } from './shelf';
+import { keepPicture, namesIn, PAUSES, pictureData } from './packs';
+import type { OpenScan, PastScan } from './scan';
+import { inOrder, isTable, textOf, worded, type Table } from './shelf';
 
 const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist'] as const;
 type List = (typeof LISTS)[number];
 type Entry = { id?: string; user?: string; work?: string };
-type Table = Record<string, unknown>;
 
 export interface Event {
   kind: string;
@@ -32,9 +32,11 @@ export interface Event {
 
 export interface Changes {
   saved: string;
+  /** The library these are changes of, by when it was published. */
+  base?: string;
   /** What is new is kept whole; of what was there already only the fields that changed. Null: gone. */
   lists: Partial<Record<List, Table>>;
-  scans: Scan[];
+  scans: PastScan[];
   /** Scans that are not finished yet. */
   open?: OpenScan[];
   /** What the person decided, so it can be brought over to the real library later. */
@@ -47,14 +49,18 @@ export interface Changes {
 
 const nothing = (): Changes => ({ saved: new Date().toISOString(), lists: {}, scans: [], log: [] });
 const nameOf = (e: Entry) => e.id ?? `${e.user}/${e.work}`;
+/** Something new, or a whole one from the first version of this preview, says itself what it is. */
+export const isWhole = (name: string, e: unknown): e is Entry & Table => isTable(e) && nameOf(e) === name;
 
-const isTable = (v: unknown): v is Table => typeof v === 'object' && v !== null && !Array.isArray(v);
-/** The same content gives the same text, in whatever order it was put together. */
-const textOf = (value: unknown) =>
-  JSON.stringify(value, (_, v: unknown) => (isTable(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
 /** Where an item stands is also written on it in words. Those follow from its shelf, except the spot. */
 const contentOf = (e: Table, field: string) => textOf(field === 'where' ? (e.where as { spot?: string } | undefined)?.spot : e[field]);
 const fieldsOf = (...all: Table[]) => new Set(all.flatMap((e) => Object.keys(e)));
+
+/** Of a series only the volumes that changed, so what a newer library knows about the rest counts. */
+function others(before: Volume[], now: Volume[]): Volume[] {
+  const same = new Set(before.map(textOf));
+  return now.filter((v) => !same.has(textOf(v)));
+}
 
 export function difference(base: Snapshot, now: Snapshot): Changes['lists'] {
   const out: Changes['lists'] = {};
@@ -68,7 +74,9 @@ export function difference(base: Snapshot, now: Snapshot): Changes['lists'] {
       if (!was) changed[nameOf(e)] = e;
       else if (was !== e) {
         const fields = [...fieldsOf(was, e)].filter((f) => contentOf(was, f) !== contentOf(e, f));
-        if (fields.length) changed[nameOf(e)] = Object.fromEntries(fields.map((f) => [f, e[f] ?? null]));
+        const change = Object.fromEntries(fields.map((f) => [f, f === 'volumes' ? others(was.volumes as Volume[], e.volumes as Volume[]) : (e[f] ?? null)]));
+        if ((change.volumes as Volume[] | undefined)?.length === 0) delete change.volumes;
+        if (Object.keys(change).length) changed[nameOf(e)] = change;
       }
     }
     for (const name of before.keys()) changed[name] = null;
@@ -79,8 +87,6 @@ export function difference(base: Snapshot, now: Snapshot): Changes['lists'] {
 
 export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
   const next = { ...base } as Snapshot;
-  // Something new, or a whole one from the first version of this preview, says itself what it is.
-  const whole = (name: string, e: unknown) => isTable(e) && nameOf(e) === name;
   const without = (e: Table) => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null));
   for (const list of LISTS) {
     const changed = lists[list];
@@ -89,15 +95,22 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
     const kept = (base[list] as Entry[]).flatMap((e) => {
       const change = changed[nameOf(e)] as Table | null | undefined;
       if (change === undefined) return [e];
-      return change ? [without(whole(nameOf(e), change) ? change : { ...e, ...change })] : [];
+      return change ? [without(isWhole(nameOf(e), change) ? change : { ...e, ...change })] : [];
     });
-    const fresh = Object.entries(changed).flatMap(([name, e]) => (!known.has(name) && whole(name, e) ? (without(e as Table) as Entry) : []));
+    const fresh = Object.entries(changed).flatMap(([name, e]) => (!known.has(name) && isWhole(name, e) ? (without(e) as Entry) : []));
     (next as unknown as Record<string, unknown[]>)[list] = [...kept, ...fresh];
   }
   // A newer library may know a book better by now, or have lost it.
   const works = new Set(next.works.map((w) => w.id));
   const home = new Map(base.copies.map((c) => [c.id, c.work]));
   if (lists.copies) next.copies = next.copies.flatMap((c) => (works.has(c.work) ? c : works.has(home.get(c.id) ?? '') ? { ...c, work: home.get(c.id)! } : []));
+  const held = new Set(next.copies.flatMap((c) => [c.work, ...(c.contents ?? [])]));
+  const ours = (v: Volume): Volume => (!heldIn(v) || held.has(heldIn(v)!) ? v : { ...v, work: undefined, inside: undefined });
+  const before = new Map(base.series.map((s) => [s.id, s.volumes]));
+  next.series = next.series.map((s) => {
+    const changed = (lists.series?.[s.id] as Partial<Series> | undefined)?.volumes;
+    return changed && before.has(s.id) ? { ...s, volumes: together(before.get(s.id)!.map(ours), changed.map(ours)) } : s;
+  });
   // A book stands in one place, on a shelf that exists.
   const shelves = new Set(next.units.flatMap((u) => u.compartments.map((c) => c.id)));
   const copies = new Set(next.copies.map((c) => c.id));
@@ -113,14 +126,16 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
 
 /** A book that one of two versions of a series knows to be here counts for both. */
 function together(mine: Volume[], theirs: Volume[]): Volume[] {
-  const key = (v: Volume) => `${v.number} ${v.title}`;
-  const other = new Map(theirs.map((v) => [key(v), v]));
+  const is = (a: Volume, b: Volume) => a.number === b.number && a.title === b.title;
+  const rest = [...theirs];
   const all = mine.map((v) => {
-    const same = other.get(key(v));
-    other.delete(key(v));
-    return v.work || v.inside || !same ? v : { ...v, work: same.work, inside: same.inside };
+    let at = rest.findIndex((o) => is(o, v));
+    // The next library may call it something else, but it is the same number.
+    if (at < 0 && v.number !== undefined && !v.extra) at = rest.findIndex((o) => o.number === v.number && !o.extra && !mine.some((m) => is(m, o)));
+    const [same] = at < 0 ? [] : rest.splice(at, 1);
+    return heldIn(v) || !same ? v : { ...v, work: same.work, inside: same.inside };
   });
-  return [...all, ...other.values()].sort((a, b) => (a.number ?? 1e6) - (b.number ?? 1e6));
+  return [...all, ...rest].sort((a, b) => (a.number ?? 1e6) - (b.number ?? 1e6));
 }
 
 /** What changed from `before` to `mine`, put on `theirs`: per thing, and in a thing per field. */
@@ -139,6 +154,11 @@ function onto(theirs: Table, before: Table, mine: Table, things = false): Table 
 
 const byId = (list: { id: Id }[] = []): Table => Object.fromEntries(list.map((e) => [e.id, e]));
 const union = <T extends { at: string }>(a: T[] = [], b: T[] = []): T[] => [...new Map([...a, ...b].map((e) => [textOf(e), e])).values()];
+/** Two lists that only grow. What this page knew before and is gone there has been erased, by somebody who started again. */
+function grown<T extends { at: string }>(theirs: T[] = [], before: T[] = [], mine: T[] = []): T[] {
+  const known = new Set(before.map(textOf));
+  return union(theirs, mine.filter((e) => !known.has(textOf(e))));
+}
 
 /** This visit's own changes, on top of what is kept now. */
 export function merge(before: Changes, mine: Changes, theirs: Changes): Changes {
@@ -147,16 +167,22 @@ export function merge(before: Changes, mine: Changes, theirs: Changes): Changes 
     const all = onto(theirs.lists[list] ?? {}, before.lists[list] ?? {}, mine.lists[list] ?? {}, true);
     if (Object.keys(all).length) lists[list] = all;
   }
-  const scans = Object.values(onto(byId(theirs.scans), byId(before.scans), byId(mine.scans))) as Scan[];
+  const scans = Object.values(onto(byId(theirs.scans), byId(before.scans), byId(mine.scans))) as PastScan[];
   const open = Object.values(onto(byId(theirs.open), byId(before.open), byId(mine.open))) as OpenScan[];
-  const events = Object.fromEntries([...fieldsOf(theirs.events ?? {}, mine.events ?? {})].map((copy) => [copy, union(theirs.events?.[copy], mine.events?.[copy]).sort((a, b) => b.at.localeCompare(a.at))]));
+  const events = Object.fromEntries(
+    [...fieldsOf(theirs.events ?? {}, mine.events ?? {})].flatMap((copy) => {
+      const all = grown(theirs.events?.[copy], before.events?.[copy], mine.events?.[copy]);
+      return all.length ? [[copy, all.sort((a, b) => b.at.localeCompare(a.at))]] : [];
+    }),
+  );
   const pictures = onto(theirs.pictures ?? {}, before.pictures ?? {}, mine.pictures ?? {}) as Changes['pictures'];
   return {
     saved: mine.saved > theirs.saved ? mine.saved : theirs.saved,
+    base: mine.base ?? theirs.base,
     lists,
     scans: scans.sort((a, b) => b.started.localeCompare(a.started)),
     open: open.filter((o) => !scans.some((s) => s.id === o.id)),
-    log: union(theirs.log, mine.log).sort((a, b) => a.at.localeCompare(b.at)),
+    log: grown(theirs.log, before.log, mine.log).sort((a, b) => a.at.localeCompare(b.at)),
     events,
     pictures,
   };
@@ -171,13 +197,19 @@ const alike = (a: Changes, b: Changes) => {
 
 interface Db {
   doc: (path: string) => {
-    get: () => Promise<{ exists: boolean; data: () => Record<string, unknown> | undefined }>;
+    get: () => Promise<{ exists: boolean; data: () => Record<string, unknown> | undefined; metadata?: { fromCache: boolean } }>;
     set: (data: Record<string, unknown>) => Promise<unknown>;
+    delete: () => Promise<unknown>;
+    /** Only one page at a time holds a document. It lets go by itself. */
+    acquire?: (options: { holder: string; ttlMs: number }) => Promise<{ acquired: boolean }>;
   };
 }
-interface Account {
+export interface Account {
   read: <T>(name: string) => Promise<T | undefined>;
   write: (name: string, data: object) => Promise<unknown>;
+  remove: (name: string) => Promise<unknown>;
+  /** False: another page has it. */
+  hold: (name: string) => Promise<boolean>;
 }
 
 /** Where one save is: in the head itself when it is small, otherwise in a set of documents. */
@@ -200,7 +232,6 @@ interface Head extends Save {
 const HEAD = 'kept';
 const PAST = 1000; // saves a phone may be behind
 const SMALL = 20_000; // characters that still fit in the head
-const PART = 180_000; // characters in one document
 const SETS = [...'abcdefghijkl']; // enough that two who save at the same moment seldom choose the same
 
 const soon = <T>(work: Promise<T>, ms: number) => Promise.race([work, new Promise<undefined>((done) => setTimeout(() => done(undefined), ms))]);
@@ -210,6 +241,7 @@ const within = <T>(work: Promise<T>, ms = 60_000) =>
     work.then(done, fail).finally(() => clearTimeout(timer));
   });
 
+const me = crypto.randomUUID();
 let place: Account | undefined;
 
 export async function account(): Promise<Account | undefined> {
@@ -220,15 +252,28 @@ export async function account(): Promise<Account | undefined> {
   const doc = (name: string) => db.doc(`data/users/${id}/${name}`);
   place = {
     read: async <T>(name: string) => {
-      const found = await within(doc(name).get());
-      return found.exists ? (found.data() as T) : undefined;
+      for (let n = 1; ; n++) {
+        const found = await within(doc(name).get());
+        // An answer from the cache may be old, or say that there is nothing where there is. The real one comes a little later.
+        if (!found.metadata?.fromCache) return found.exists ? (found.data() as T) : undefined;
+        if (n === 3) throw new Error('No answer but an old one');
+        await new Promise((next) => setTimeout(next, n * 1000));
+      }
     },
     write: (name, data) => within(doc(name).set(JSON.parse(JSON.stringify(data)) as Record<string, unknown>)),
+    remove: (name) => within(doc(name).delete()),
+    hold: async (name) => {
+      try {
+        return (await within(doc(name).acquire!({ holder: me, ttlMs: 90_000 }), 15_000)).acquired;
+      } catch {
+        return true; // nobody to ask
+      }
+    },
   };
   return place;
 }
 
-async function textIn(save: Save | undefined, { read }: Account): Promise<string | undefined> {
+async function textIn(save: Save | undefined, { read }: Pick<Account, 'read'>): Promise<string | undefined> {
   if (!save?.set) return save?.text;
   let text = '';
   for (let n = 0; n < save.parts!; n++) {
@@ -283,10 +328,10 @@ async function upload(what: Changes, head: Head | undefined, on: Basis, { read, 
   else {
     const free = SETS.filter((s) => s !== head?.set && s !== on.save?.set);
     next.set = free[Math.floor(Math.random() * free.length)];
-    const parts = text.match(new RegExp(`[^]{1,${PART}}`, 'gu'))!; // never through the middle of a letter
+    const parts = inParts(text);
     next.parts = parts.length;
     for (const [n, part] of parts.entries()) await write(`kept-${next.set}-${n}`, { id, text: part });
-    if ((await textIn(next, { read, write })) !== text || (await read<Head>(HEAD))?.id !== head?.id) return undefined;
+    if ((await textIn(next, { read })) !== text || (await read<Head>(HEAD))?.id !== head?.id) return undefined;
   }
   await write(HEAD, next);
   return { save: saveIn(next), past: [id, ...next.past] };
@@ -363,7 +408,7 @@ function rescued(text: string): Changes {
       const where = list ?? (thing && listOf(thing));
       if (name && where) (found.lists[where] ??= {})[name] = thing;
       else if (!name && thing && 'path' in thing) found.log.push(thing as unknown as Changes['log'][number]);
-      else if (!name) found.scans.push(thing as unknown as Scan);
+      else if (!name) found.scans.push(thing as unknown as PastScan);
     } catch {
       /* this one began in the middle of a word */
     }
@@ -405,7 +450,10 @@ const saved = () => Boolean(now && known[0] && alike(now, known[0].what));
 const learn = (id: string, what: Changes) => void (known = [{ id, what }, ...known].slice(0, 6));
 
 /** On this phone too, in one go with what it was based on: two tabs share this place. */
-const keepHere = () => local.set('changes', { ...now, known });
+function keepHere() {
+  if (now) aside.keep(now);
+  return local.set('changes', { ...now, known });
+}
 
 /** Look what the account has, take over what is new there, and add what is new here. */
 async function exchange() {
@@ -415,11 +463,15 @@ async function exchange() {
   if (!looked || head?.id !== last || (looks.length && (await textIn(head, mine)) === undefined)) await catchUp(head, before, mine);
   if (now && !saved()) {
     const what = now;
+    const there = known[0]?.what;
+    await aside.upload(what, there, mine);
     const on = await upload(what, head, basis, mine);
     if (on) {
       [last, basis, looks] = [on.past[0], on, [3, 30]];
       learn(last, what);
       void keepHere();
+      const names = new Set(aside.mentioned(what));
+      if (there) void aside.remove(aside.mentioned(there).filter((name) => !names.has(name)), mine);
     } else waiting = true;
   }
   if (saved()) await pictures.exchange(mine).catch(() => (timer ??= setTimeout(save, 30_000)));
@@ -443,10 +495,11 @@ async function catchUp(head: Head | undefined, before: OldPart | undefined, mine
       taken = before.saved;
     }
   }
+  await aside.download(there, mine);
   // Only the last so many saves are remembered. After a longer time what this phone knew last has to do.
   const base = known.find((k) => on.past.includes(k.id)) ?? (on.past.length >= PAST ? known[0] : undefined);
   const newer = unsure && now && there.saved >= now.saved;
-  const all = !now ? there : newer ? merge(nothing(), there, now) : merge(base?.what ?? nothing(), now, there);
+  const all = !now ? there : newer ? merge(nothing(), there, now) : merge(base ? own(base.what) : nothing(), now, there);
   learn(on.past[0] ?? '', kept);
   [last, basis, old, looked, unsure] = [head?.id, on, taken, true, false];
   if (!head && !old) return;
@@ -494,14 +547,35 @@ function tell() {
   toast(looked ? 'Your changes can’t be saved right now. I’ll keep trying.' : 'What you changed here can’t be reached or saved right now. I’ll keep trying.', { action: { label: 'Try now', run: save } });
 }
 
+/**
+ * May this page finish this scan? A scan that is open on two of them is finished once. Whatever the
+ * answer, this page knows afterwards what the others did.
+ */
+export async function turn(scan: Id): Promise<boolean> {
+  const mine = await soon(account().catch(() => undefined), 15_000);
+  const first = !mine || (await mine.hold(`scan-${scan}`));
+  save();
+  if (working) await soon(working, 15_000);
+  return first;
+}
+
+/** What a scan changed, to undo it. */
+export const undoing = (scan: Id) => aside.find(aside.undoOf(scan), account);
+
+const here = async () => {
+  const found = await local.get<Changes & { known?: typeof known }>('changes');
+  if (found?.scans) await aside.open(found);
+  return found;
+};
+
 /** What this phone has. What the account has is shown as soon as it answers. */
 export async function recall(show: Page | Page['show']): Promise<Changes | undefined> {
   page = typeof show === 'function' ? { show } : show;
-  const [found, works] = (await soon(Promise.all([local.get<Changes & { known?: typeof known }>('changes'), local.set('works', true)]), 1500)) ?? [];
+  const [found, works] = (await soon(Promise.all([here(), local.set('works', true)]), 1500)) ?? [];
   onPhone = works !== undefined;
   if (found && !now) {
-    const { known: before, ...here } = found;
-    now = page.own?.(here) ?? here;
+    const { known: before, ...mine } = found;
+    now = page.own?.(mine) ?? mine;
     known = before ?? [];
     unsure = !before;
   }
@@ -539,7 +613,7 @@ export async function clear() {
       // From here on it is gone for good; what is left are documents nothing points at.
       const left = [head, head?.before].flatMap((s) => (s?.set ? Array.from({ length: s.parts! }, (_, n) => `kept-${s.set}-${n}`) : []));
       left.push(...Array.from({ length: Number(before?.parts ?? 1) - 1 }, (_, n) => `changes-${n + 1}`), ...Object.keys(now?.pictures ?? {}));
-      await soon(Promise.all(left.map((name) => mine.write(name, {}))).catch(() => undefined), 5000);
+      await soon(Promise.all([...left.map(mine.remove), aside.remove(now ? aside.mentioned(now) : [], mine)]).catch(() => undefined), 5000);
     } else if ('claude' in window) throw new Error();
   } catch {
     stopped = false;
@@ -547,12 +621,15 @@ export async function clear() {
     save();
     throw new Error('I couldn’t reach what is kept, so nothing has been erased. Check your connection and try again.');
   }
-  await soon(Promise.all([local.set('changes', nothing()), local.set('pictures', [])]), 5000);
+  aside.keep(nothing());
+  const cut = ((await soon(local.get<string[]>('pictures'), 1500)) ?? []).map((name) => local.set(`picture:${name}`, undefined));
+  await soon(Promise.all([local.set('changes', nothing()), local.set('pictures', []), ...cut]), 5000);
 }
 
 // ----------------------------------------------------------------------------- pictures
 
-const MOST = 16; // documents with pictures, some thirty spines in each
+const MOST = 60; // documents with pictures, some thirty spines in each: ten of the hundred MB there are
+const SPINE = 5000; // characters, for one that isn't at hand
 const small = new Map<string, string>();
 const useless = new Set<string>(); // can't be opened, or doesn't fit
 const fetched = new Set<string>();
@@ -574,21 +651,26 @@ async function shrunk(picture: Blob, longest: number): Promise<string> {
 export const pictures = {
   async all(): Promise<[string, Blob][]> {
     const names = (await soon(local.get<string[]>('pictures'), 1500)) ?? [];
+    setTimeout(() => void pictures.sweep(names), 300_000);
     const found = await Promise.all(names.map(async (name) => [name, await local.get<Blob>(`picture:${name}`)] as const));
     return found.filter((p): p is [string, Blob] => p[1] instanceof Blob);
   },
   add(name: string, picture: Blob) {
     void local.set(`picture:${name}`, picture);
-    names = names.then(async (known) => {
-      const more = [...known, name];
-      await local.set('pictures', more);
-      return more;
-    });
+    list((known) => [...known, name]);
+  },
+  /** Not for ever on this phone: a book was photographed again since, or its scan was dropped. */
+  async sweep(before: string[]) {
+    if (!now || !looked) return;
+    const used = new Set(namesIn({ ...now, pictures: undefined }));
+    const gone = new Set(before.filter((name) => !used.has(name)));
+    for (const name of gone) void local.set(`picture:${name}`, undefined);
+    if (gone.size) list((known) => known.filter((name) => !gone.has(name)));
   },
   /** First what the account has, then one document with what it lacks. */
   async exchange({ read, write }: Account) {
     for (const [doc, inside] of Object.entries(now?.pictures ?? {})) {
-      if (fetched.has(doc + inside.join())) continue;
+      if (fetched.has(doc + inside.join()) || inside.every(pictureData)) continue;
       const { text = '{}' } = (await read<{ text?: string }>(doc)) ?? {};
       let any = false;
       for (const [name, data] of Object.entries(JSON.parse(text) as Record<string, string>)) {
@@ -601,7 +683,6 @@ export const pictures = {
       if (any) page?.pictures?.();
     }
     if (!now) return;
-    const namesIn = (what: unknown) => [...(JSON.stringify(what) ?? '').matchAll(/"(preview\/[^"]+)"/g)].map((m) => m[1]);
     const large = new Set([...namesIn(now.lists.units), ...(now.open ?? []).flatMap((scan) => scan.shots.map((s) => s.image))]);
     // Also of a scan that isn't finished: after a reload its books still have their own spines.
     const wanted = new Set([...large, ...namesIn(now.lists.items), ...namesIn(now.lists.copies), ...namesIn(now.open)]);
@@ -610,8 +691,8 @@ export const pictures = {
     const missing = [...wanted].filter((name) => !has.has(name) && !useless.has(name) && (small.has(name) || pictureData(name)));
     const free = Array.from({ length: MOST }, (_, n) => `pictures-${n}`).filter((doc) => !(doc in index));
     if (!missing.length || !free.length) return;
-    // A document that is still half empty goes along in the new one.
-    const size = (inside: string[]) => inside.reduce((sum, name) => sum + (small.get(name)?.length ?? PART), 0);
+    // A document that is half empty, or half full of what nobody needs any more, goes along in the new one.
+    const size = (inside: string[]) => inside.reduce((sum, name) => sum + (wanted.has(name) ? (small.get(name)?.length ?? SPINE) : 0), 0);
     const [half] = Object.entries(index).filter(([, inside]) => size(inside) < PART / 2);
     if (half) delete index[half[0]];
     const next: Record<string, string> = {};
@@ -634,4 +715,6 @@ export const pictures = {
     waiting = true; // to write down where they are
   },
 };
-let names: Promise<string[]> = local.get<string[]>('pictures').then((found) => found ?? []);
+/** The names of the pictures on this phone; another tab may have added some. */
+let listing: Promise<unknown> = Promise.resolve();
+const list = (change: (known: string[]) => string[]) => void (listing = listing.then(async () => local.set('pictures', change((await local.get<string[]>('pictures')) ?? []))));

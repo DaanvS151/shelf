@@ -2,7 +2,7 @@
 import type { Verdict } from '../api';
 import { fold, type Library } from '../data/library';
 import { heldIn, type Id, type Series, type Volume, type Work } from '../data/types';
-import { claude, explain } from './claude';
+import { claude, explain, listed } from './claude';
 import { cut, load } from './image';
 import { sameAuthors, sameTitle, seriesKey } from './match';
 import { found, type Found, type Raw } from './shelf';
@@ -34,13 +34,13 @@ export async function look(photo: Blob, library: Library, instructions: string, 
   const small = await cut(image, [0, 0, image.width, image.height], 1500);
   image.close();
   const sample = await claude();
-  let read: { books?: Raw[] };
+  let read: unknown;
   try {
-    read = await sample.json<{ books?: Raw[] }>(`${instructions}\n${wanted ? lookingFor(wanted, library) : ''}${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
+    read = await sample.json(`${instructions}\n${wanted ? lookingFor(wanted, library) : ''}${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
   } catch (error) {
     throw explain(error);
   }
-  return (read.books ?? []).filter((b) => typeof b.title === 'string' && b.title).map((raw) => check(found(raw), library, raw));
+  return listed(read, 'books').filter((b) => typeof b.title === 'string' && b.title).map((raw) => check(found(raw), library, raw));
 }
 
 const SAME_BOOK = 0.86;

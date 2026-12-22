@@ -174,3 +174,12 @@ def test_an_invitation_leads_to_the_address_people_use(client, home):
     guest = TestClient(client.app).post("/api/join", json={"link": link})
     assert guest.json()["name"] == "Guest"
     assert "Guest" in {p["name"] for p in phone.get("/api/snapshot").json()["people"]}
+
+
+def test_a_person_has_a_name(client, home):
+    phone = signed_in(client, home)
+    people = home.see()["people"]
+    assert phone.post("/api/links", json={"new_person": "  "}).status_code == 422
+    assert home.see()["people"] == people
+    assert phone.post("/api/links", json={"new_person": " Anna "}).status_code == 200
+    assert "Anna" in [p["name"] for p in home.see()["people"]]

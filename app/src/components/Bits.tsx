@@ -75,16 +75,16 @@ export const PlaceLine = ({ item }: { item: Item }) => (
   </span>
 );
 
-export function BookRow({ book, note }: { book: Book; note?: ReactNode }) {
-  const away = book.copies.map(statusLine).find(Boolean);
-  const place = book.places.find(Boolean);
+export function BookRow({ book, copy, note }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode }) {
+  const away = copy ? statusLine(copy) : book.copies.map(statusLine).find(Boolean);
+  const place = copy ? book.places[book.copies.indexOf(copy)] : book.places.find(Boolean);
   return (
-    <Link to={`/book/${book.work.id}`} className="bookrow">
+    <Link to={`/book/${book.work.id}${copy ? `?copy=${copy.id}` : ''}`} className="bookrow">
       <BookCover book={book} width={46} />
       <span className="bookrow__text">
         <b>{book.work.title}</b>
         <span>{book.byline}</span>
-        {note ?? (away && !(book.copies.length > 1 && place) ? (
+        {note ?? (away && (copy || !(book.copies.length > 1 && place)) ? (
           <span className="is-away">{away}</span>
         ) : (
           place && (

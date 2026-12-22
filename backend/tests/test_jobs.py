@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -28,15 +29,18 @@ class Reader(FakeRouter):
     def __init__(self) -> None:
         super().__init__()
         self.shelf, self.regions = VirtualShelf(BOOKS[:3]), [SHELVES["A-1-1"]]
-        self.away = self.broken = 0
+        self.away = self.broken = self.stopped = 0
 
     async def model_for(self, role: Role, pace: Any = None) -> Any:
-        if role == Role.SPINE_READER and self.broken:
-            self.broken -= 1
-            raise ModelHTTPError(400, "home-model", "the picture makes no sense to me")
         if role == Role.SPINE_READER and self.away:
             self.away -= 1
             raise LocalModelUnavailable("the local model is not answering")
+        if role == Role.SPINE_READER and self.stopped:
+            self.stopped -= 1
+            raise asyncio.CancelledError  # what a server that stops does to its jobs
+        if role == Role.SPINE_READER and self.broken:
+            self.broken -= 1
+            raise ModelHTTPError(400, "home-model", "the picture makes no sense to me")
         return await super().model_for(role, pace)
 
 
@@ -157,6 +161,39 @@ async def test_a_photo_is_not_read_twice(work):
     await work.services.jobs.photo_added(capture)
     await work.run()
     assert read and work.reader.calls == read
+
+
+async def test_waiting_for_the_model_does_not_cost_a_photo_its_tries(work):
+    """The model is back, and still busy starting up when it is asked."""
+    scan = await work.scan(0)
+    work.reader.away, work.reader.broken = 5, 2
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    status, report = work.seen(scan)
+    assert status == "done" and report["failed_photos"] == 0
+    assert report["counts"] == {"unchanged": 3}
+
+
+async def test_a_photo_that_was_read_when_the_server_stopped_is_read_again(work):
+    scan = await work.scan(0)
+    work.reader.away, work.reader.stopped = 3, 1
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    assert work.seen(scan)[0] == "done" and work.seen(scan)[1]["failed_photos"] == 0
+
+
+async def test_a_photo_without_a_job_is_read_after_all(work):
+    """The server went down after it was saved, just before it was put in the queue."""
+    scan, just_now = await work.scan(45, 40), await work.scan(0)
+    forgotten = list(work.queue.jobs)[1:]
+    for job in forgotten:
+        del work.queue.jobs[job]
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    assert work.seen(scan)[0] == "processing"
+    await work.tick("tidy")
+    assert work.seen(scan)[0] == "done"
+    assert work.services.scans.pending_photos(just_now) == 1  # its job may be on its way
 
 
 # ------------------------------------------------------------------------------ scans
