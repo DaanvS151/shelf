@@ -31,7 +31,7 @@ from shapely.geometry import Point, Polygon
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from shelf.ai.models import ModelRouter, Role
+from shelf.ai.models import LocalModelUnavailable, ModelRouter, Role
 from shelf.ai.schemas import SpineReading
 from shelf.db.models import (
     Capture,
@@ -250,7 +250,8 @@ class ScanService:
             await asyncio.to_thread(self._store, job, result, decisions)
         except Exception as exc:
             logger.exception("photo %s failed", capture_id)
-            await asyncio.to_thread(self._failed, capture_id, exc, last_try)
+            waits = isinstance(exc, LocalModelUnavailable)  # until the model is back
+            await asyncio.to_thread(self._failed, capture_id, exc, last_try and not waits)
             raise
 
     def _begin(self, capture_id: uuid.UUID) -> PhotoJob | None:
@@ -474,9 +475,16 @@ class ScanService:
             scan = db.get(ScanSession, scan_id, with_for_update=True)
             if scan is None:
                 raise ScanError("This scan doesn't exist")
-            if scan.status == ScanStatus.OPEN:
-                scan.status = ScanStatus.PROCESSING
+            if scan.status in (ScanStatus.OPEN, ScanStatus.FAILED):
+                scan.status, scan.error = ScanStatus.PROCESSING, None
         return self.pending_photos(scan_id) == 0
+
+    def give_up(self, scan_id: uuid.UUID, error: str) -> None:
+        """Applying it went wrong every time. The photos are kept, so it can be tried again."""
+        with self.sessions.begin() as db:
+            scan = db.get(ScanSession, scan_id, with_for_update=True)
+            if scan is not None and scan.status == ScanStatus.PROCESSING:
+                scan.status, scan.error = ScanStatus.FAILED, error[:2000]
 
     def settle(self, scan_id: uuid.UUID) -> dict[str, Any]:
         """Apply a finished scan to the library. Running it twice changes nothing."""
@@ -560,6 +568,7 @@ def unit_views(db: Session, library_id: uuid.UUID, only: uuid.UUID | None = None
 def _placement_state(p: Placement) -> dict[str, Any]:
     """Everything needed to put a placement back."""
     return {
+        "id": str(p.id),
         "compartment_id": str(p.compartment_id),
         "copy_id": str(p.copy_id) if p.copy_id else None,
         "kind": p.kind.value,
@@ -710,6 +719,11 @@ class _Settlement:
         for c in self.captures.values():
             if not (c.unit_id and c.homography):
                 continue
+            if (c.alignment or {}).get("method") == "compartment_fit":
+                # Stretched to fill the shelf somebody chose, so its edges say nothing.
+                if chosen := self.shapes.get(str(c.compartment_id)):
+                    out.setdefault(str(c.unit_id), []).append(chosen.shape())
+                continue
             corners = [(0, 0), (c.width, 0), (c.width, c.height), (0, c.height)]
             try:
                 shape = Polygon(map_points(corners, np.array(c.homography)))
@@ -770,7 +784,7 @@ class _Settlement:
             for item in items.values():
                 self.detections[item.id].compartment_id = uuid.UUID(cid)
                 if item.kind == ItemKind.NON_BOOK:
-                    self._place(item, cid, 0)
+                    self._ornament(item, cid)
                     continue
                 assignment = assignments[item.id]
                 if assignment.kind == AssignmentKind.UNIDENTIFIED:
@@ -780,11 +794,15 @@ class _Settlement:
                 else:
                     self._new(item, cid, order[item.id], again=assignment.another_copy)
             self.db.flush()
+        for gone in (p for stood in self.stood.values() for p in stood):
+            self.db.delete(gone)
         self._moves_and_losses(report, {c.copy_id: c for c in library})
         return self._report(report)
 
     def _clear_unidentified(self, scope: set[str]) -> None:
+        """What is no copy is seen afresh. Ornaments and what a person answered are kept aside."""
         previous = []
+        self.stood: dict[str, list[Placement]] = {}
         for p in self.db.scalars(
             select(Placement).where(
                 Placement.library_id == self.library_id,
@@ -794,6 +812,9 @@ class _Settlement:
             box = Box.model_validate(p.box) if p.box else None
             previous.append(_placement_state(p))
             if p.copy_id is not None or not self._covered(str(p.compartment_id), box):
+                continue
+            if box and (p.kind == ItemKind.NON_BOOK or self._answer(p)):
+                self.stood.setdefault(str(p.compartment_id), []).append(p)
                 continue
             if p.detection_id:
                 for review in self.db.scalars(
@@ -808,9 +829,71 @@ class _Settlement:
         self.scan.previous = previous
         self.db.flush()
 
-    def _place(self, item: Seen, cid: str, order: int, copy: Copy | None = None) -> Placement:
+    def _answer(self, p: Placement) -> ReviewItem | None:
+        """What a person said about an item: that it is no book, or that they don't know either."""
+        return self.db.scalar(
+            select(ReviewItem)
+            .where(ReviewItem.detection_id == p.detection_id, ReviewItem.resolved_by.is_not(None))
+            .limit(1)
+        )
+
+    def _stood_here(self, item: Seen, cid: str, overlap: float) -> Placement | None:
+        """The same thing on an earlier scan."""
+        here = self.stood.get(cid, [])
+        if item.box is None or not here:
+            return None
+        shares = [item.box.iou(Box.model_validate(p.box)) for p in here]
+        best = max(range(len(here)), key=shares.__getitem__)
+        return here.pop(best) if shares[best] >= overlap else None
+
+    def _ornament(self, item: Seen, cid: str) -> None:
+        """It keeps its name, which may be one the family gave it."""
+        old = self._stood_here(item, cid, 0.3)
+        name = old.label if old and old.kind == ItemKind.NON_BOOK else None
+        placement = self._place(item, cid, 0, stood=old)
+        placement.label = name or placement.label
+
+    def _settled(self, item: Seen, cid: str, order: int) -> bool:
+        """Somebody already said what this is, or that nobody knows. Don't ask that again."""
+        d, decision = self.detections[item.id], self.decisions[item.id]
+        old = self._stood_here(item, cid, 0.5)  # spines stand close together
+        if old is None:
+            return False
+        answer = self._answer(old)
+        name = old.label
+        asked = (answer.question.get("candidate") or {}).get("title") if answer else None
+        idea = decision.candidate.title if decision.candidate else None
+        ornament = old.kind == ItemKind.NON_BOOK
+        if answer is None or (not ornament and idea and idea != asked):
+            self.stood[cid].append(old)
+            return False
+        self._place(item, cid, 0 if ornament else order, stood=old)
+        if ornament:
+            old.kind, old.label = ItemKind.NON_BOOK, name
+        self.db.add(
+            ReviewItem(
+                library_id=self.library_id,
+                detection_id=d.id,
+                status=answer.status,
+                question=answer.question,
+                resolution=answer.resolution,
+                resolved_by=answer.resolved_by,
+                resolved_at=answer.resolved_at,
+            )
+        )
+        return True
+
+    def _place(
+        self,
+        item: Seen,
+        cid: str,
+        order: int,
+        copy: Copy | None = None,
+        *,
+        stood: Placement | None = None,
+    ) -> Placement:
         d = self.detections[item.id]
-        placement = self.placed.get(str(copy.id)) if copy else None
+        placement = self.placed.get(str(copy.id)) if copy else stood
         if placement is None:
             placement = Placement(library_id=self.library_id)
             self.db.add(placement)
@@ -908,6 +991,8 @@ class _Settlement:
         self.entries.append({**entry, "again": True} if again else entry)
 
     def _unidentified(self, item: Seen, cid: str, order: int) -> None:
+        if self._settled(item, cid, order):
+            return
         d, decision = self.detections[item.id], self.decisions[item.id]
         placement = self._place(item, cid, order)
         self.db.flush()
@@ -943,6 +1028,8 @@ class _Settlement:
         for cid, changes in report.compartments.items():
             for copy_id in changes.not_seen:
                 copy = self.db.get_one(Copy, uuid.UUID(copy_id))
+                if copy.status in (CopyStatus.OUT, CopyStatus.LENT):
+                    continue  # somebody has it, and its place is kept for it
                 placement = self.placed.pop(copy_id, None)
                 before = before_state(copy, placement)
                 misread = placement is not None and placement.provisional and not copy.confirmed
@@ -1094,7 +1181,17 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
     }
     for state in scan.previous:
         if state["copy_id"] is None and state["detection_id"] not in present:
-            db.add(restore_placement(scan.library_id, state))
+            item = restore_placement(scan.library_id, state)
+            if state.get("id") and db.get(Placement, uuid.UUID(state["id"])) is None:
+                item.id = uuid.UUID(state["id"])
+            db.add(item)
+    for review in db.scalars(
+        select(ReviewItem).where(
+            ReviewItem.library_id == scan.library_id,
+            ReviewItem.resolution["superseded_by_scan"].astext == str(scan.id),
+        )
+    ):
+        review.status, review.resolution = ReviewStatus.OPEN, None
     for review in db.scalars(
         select(ReviewItem)
         .join(Detection, Detection.id == ReviewItem.detection_id)

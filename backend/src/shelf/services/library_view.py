@@ -29,6 +29,18 @@ _READ = {
 }
 
 
+_FILLERS = frozenset(
+    {"the", "a", "an", "of", "and", "in", "s", "series", "serie", "book", "books", "novels",
+     "volumes", "saga", "cycle", "trilogy"}
+)  # fmt: skip
+
+
+def _told(name: str) -> str:
+    """The words that tell one series from another: "the Witcher series" is "witcher"."""
+    words = fold(name).split()
+    return " ".join(w for w in words if w not in _FILLERS) or " ".join(words)
+
+
 class LibraryView:
     def __init__(self, snapshot: dict[str, Any], user_id: str | None = None) -> None:
         self.snapshot = snapshot
@@ -135,11 +147,14 @@ class LibraryView:
 
     def series(self, name: str | None = None) -> list[dict[str, Any]]:
         """Series in the house: which volumes are here and which are missing."""
-        wanted = fold(name) if name else None
+        found = [
+            (fuzz.token_set_ratio(_told(name), _told(s["name"])) if name else 100, s)
+            for s in self.snapshot["series"]
+        ]
         out = []
-        for series in self.snapshot["series"]:
-            if wanted and fuzz.partial_token_set_ratio(wanted, fold(series["name"])) < 85:
-                continue
+        for score, series in sorted(found, key=lambda x: -x[0]):
+            if score < 80:
+                break
             main = [v for v in series["volumes"] if not v.get("extra")]
             missing = [v for v in main if not self._owned(v.get("work") or v.get("inside"))]
             out.append(

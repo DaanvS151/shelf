@@ -115,4 +115,4 @@ def make_link(body: LinkFor, request: Request, visitor: OwnerDep, db: DbDep) -> 
 def make_token(body: TokenName, request: Request, visitor: OwnerDep, db: DbDep) -> dict[str, str]:
     """A token for another program, such as Open WebUI. Shown once."""
     token = access.issue(db, visitor.library_id, visitor.user_id, TokenKind.API, body.name)
-    return {"token": token, "url": f"{address(request)}/mcp"}
+    return {"token": token, "url": f"{address(request)}/mcp/"}

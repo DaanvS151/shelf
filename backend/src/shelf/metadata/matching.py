@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 
 from rapidfuzz import fuzz
 
@@ -68,6 +69,12 @@ _NAME_PARTICLES = frozenset(
      "ten", "ter", "te", "zu", "dos", "das", "do", "bin", "ibn", "al", "st"}
 )  # fmt: skip
 _NAME_SUFFIXES = frozenset({"jr", "sr", "ii", "iii", "iv"})
+_SHORT_FOR = {
+    "bill": "william", "will": "william", "bob": "robert", "rob": "robert", "dick": "richard",
+    "rick": "richard", "jack": "john", "ted": "edward", "ned": "edward", "tony": "anthony",
+    "harry": "henry", "hank": "henry", "jim": "james", "larry": "lawrence", "liz": "elizabeth",
+    "beth": "elizabeth", "kate": "katherine", "peggy": "margaret", "meg": "margaret",
+}  # fmt: skip
 
 
 # --------------------------------------------------------------------------- titles
@@ -86,6 +93,7 @@ def _clean_title(text: str) -> str:
     return " ".join(tokens)
 
 
+@lru_cache(maxsize=20_000)  # a shop shelf is compared with every book in the house
 def _title_forms(raw: str) -> _TitleForms:
     text = _TRAILING_ARTICLE.sub("", raw.strip())
     parts = _SUBTITLE_SPLIT.split(text, maxsplit=1)
@@ -102,9 +110,14 @@ def _similarity(a: str, b: str) -> float:
 
 
 def _numbers_conflict(a: str, b: str) -> bool:
-    """Both titles carry numbers and they differ: volume 3 is not volume 4."""
-    numbers_a, numbers_b = set(re.findall(r"\d+", a)), set(re.findall(r"\d+", b))
-    return bool(numbers_a) and bool(numbers_b) and numbers_a != numbers_b
+    """Both titles carry numbers and they differ: volume 3 is not volume 4. One may say more."""
+    numbers_a, numbers_b = _numbers(a), _numbers(b)
+    return not (numbers_a <= numbers_b or numbers_b <= numbers_a)
+
+
+@lru_cache(maxsize=20_000)
+def _numbers(text: str) -> frozenset[str]:
+    return frozenset(re.findall(r"\d+", text))
 
 
 def title_similarity(
@@ -114,6 +127,22 @@ def title_similarity(
     if _numbers_conflict(query_title, f"{candidate_title} {candidate_subtitle or ''}"):
         return 0.5 * _title_similarity(query_title, candidate_title, candidate_subtitle)
     return _title_similarity(query_title, candidate_title, candidate_subtitle)
+
+
+@lru_cache(maxsize=20_000)
+def parts_of_title(raw: str) -> tuple[str, str]:
+    """What comes before the colon and what comes after it, both folded for comparison."""
+    text = _TRAILING_ARTICLE.sub("", raw.strip())
+    return _clean_title(_SUBTITLE_SPLIT.split(text, maxsplit=1)[0]), _title_forms(
+        raw
+    ).subtitle or ""
+
+
+def subtitles_differ(a: str, b: str) -> bool:
+    """Both titles go on after the colon, and not in the same way: "Star Wars: Heir to the
+    Empire" and "Star Wars: Dark Force Rising" share a series, not a book."""
+    one, other = _title_forms(a).subtitle, _title_forms(b).subtitle
+    return bool(one and other) and _similarity(one, other) < 0.7
 
 
 def _title_similarity(
@@ -169,6 +198,7 @@ def _is_inverted_name(text: str) -> bool:
     )
 
 
+@lru_cache(maxsize=5_000)
 def _parse_name(raw: str) -> _Name:
     text = _PARENTHETICAL.sub(" ", raw)
     parts = [p.strip() for p in text.split(",") if p.strip()]
@@ -197,14 +227,19 @@ def _expand_initials(word: str) -> list[str]:
 def _given_pair_similarity(a: str, b: str) -> float:
     if len(a) == 1 or len(b) == 1:
         return 1.0 if a[0] == b[0] else 0.0
+    if _SHORT_FOR.get(a, a) == _SHORT_FOR.get(b, b):
+        return 1.0
     ratio = fuzz.ratio(a, b) / 100.0
     if ratio >= 0.8:
         return ratio
-    return 0.7 if a[0] == b[0] else ratio  # Terry / Terence
+    return 0.7 if a[0] == b[0] else ratio / 2  # Terry / Terence, but not Brian / Frank
 
 
 def author_similarity(a: str, b: str) -> float:
-    """Similarity of two single author names, tolerant of order, initials and accents."""
+    """Similarity of two single author names, tolerant of order, initials and accents.
+
+    Relatives share a surname, so first names that are both written out have to agree.
+    """
     name_a, name_b = _parse_name(a), _parse_name(b)
     if not name_a.surname or not name_b.surname:
         return 0.0
@@ -218,7 +253,8 @@ def author_similarity(a: str, b: str) -> float:
         return max(whole, surname * SURNAME_ONLY_FACTOR)
     pairs = list(zip(name_a.given, name_b.given, strict=False))
     given = sum(_given_pair_similarity(x, y) for x, y in pairs) / len(pairs)
-    return max(whole, surname * (0.6 + 0.4 * given))
+    weighed = surname * (0.6 + 0.4 * given)
+    return weighed if given < 0.6 else max(whole, weighed)
 
 
 def authors_similarity(query_author: str, candidate_authors: Sequence[str]) -> float | None:
@@ -456,6 +492,8 @@ def same_work(a: BookCandidate, b: BookCandidate) -> bool:
         return False
     if title_similarity(a.title, b.title, b.subtitle) < SAME_WORK_TITLE:
         return False
+    if subtitles_differ(a.title, b.title):
+        return False
     best = max(author_similarity(x, y) for x in a.authors for y in b.authors)
     return best >= SAME_WORK_AUTHOR
 
@@ -505,10 +543,13 @@ def _merge_group(group: list[BookCandidate]) -> BookCandidate:
     primary = group[0]
     if len(group) == 1:
         return primary
+    # What one record leaves out, another of the same site doesn't know better: that is another
+    # edition, or the graphic novel.
+    others = [m for m in group[1:] if m.source != primary.source]
     scores = [m.score for m in group if m.score is not None]
     return primary.model_copy(
         update={
-            "subtitle": _first([m.subtitle for m in group]),
+            "subtitle": _first([m.subtitle for m in [primary, *others]]),
             "authors": _first([m.authors for m in group]) or [],
             "publisher": _first([m.publisher for m in group]),
             "publish_year": _first([m.publish_year for m in group]),

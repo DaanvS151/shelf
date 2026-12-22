@@ -50,6 +50,9 @@ class ReadingRoom:
 
     def current(self, library_id: uuid.UUID, user_id: uuid.UUID) -> Edition:
         with self._sessions() as db:
+            # A snapshot takes many queries. All of them must see the library at one moment,
+            # also while a scan or the catalogue is being saved.
+            db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
             revision = revision_of(db, library_id)
             known = self._editions.get((library_id, user_id))
             if known is not None and known.revision == revision:

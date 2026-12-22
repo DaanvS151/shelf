@@ -48,6 +48,7 @@ class VBook:
     y: float = 0  # mm above the board (flat stacks)
     confidence: float = 0.95
     look: str | None = None  # seed for the texture; same look = same physical book
+    kind: str = "book"
 
     @property
     def box(self) -> Box:
@@ -111,7 +112,7 @@ class VirtualShelf:
                 {
                     "index": len(items),
                     "group": 0,
-                    "item_kind": "book",
+                    "item_kind": b.kind,
                     "orientation": "flat" if b.flat else "upright",
                     "visible_text": f"{b.author or ''} | {b.title or ''}",
                     "title": b.title,

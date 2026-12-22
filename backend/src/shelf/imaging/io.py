@@ -41,12 +41,17 @@ def load_image(source: ImageSource, *, max_side: int | None = None) -> np.ndarra
     Raises:
         ValueError: If the image is larger than ``MAX_IMAGE_PIXELS``.
     """
-    with _open(source) as im:
-        _check_size(im.size)
-        if max_side is not None:
-            _draft_for(im, max_side)
-        upright = ImageOps.exif_transpose(im)
-        rgb = _to_rgb_array(upright)
+    try:
+        with _open(source) as im:
+            _check_size(im.size)
+            if max_side is not None:
+                _draft_for(im, max_side)
+            upright = ImageOps.exif_transpose(im)
+            rgb = _to_rgb_array(upright)
+    except FileNotFoundError:
+        raise
+    except (OSError, SyntaxError) as exc:  # no picture, cut off, or a kind we can't read
+        raise ValueError("This picture can't be opened") from exc
     bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
     return bgr if max_side is None else downscale_to_max_side(bgr, max_side)
 

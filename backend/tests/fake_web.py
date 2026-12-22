@@ -68,7 +68,7 @@ class FakeWeb:
             return httpx.Response(
                 200,
                 json={
-                    "description": {"value": f"What {title} is about."},
+                    "description": {"value": f"What {title} is about, in one line."},
                     "subjects": ["Fiction", "Family"],
                     "authors": [{"author": {"key": f"/authors/OL{author}A"}}],
                 },

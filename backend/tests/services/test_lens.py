@@ -1,0 +1,483 @@
+""" "Do I have this?" What the lens says about a book in the hand or a shelf in a shop."""
+
+import asyncio
+import uuid
+from types import SimpleNamespace
+
+import cv2
+import httpx
+import numpy as np
+import pytest
+from pydantic_ai import BinaryContent, ModelHTTPError, ModelResponse, ToolCallPart
+from pydantic_ai.models.function import FunctionModel
+
+from shelf.ai.lens import LensBook
+from shelf.api.app import create_app
+from shelf.api.deps import get_reading_room, get_services, get_visitor
+from shelf.config import Settings
+from shelf.domain.types import BookCandidate
+from shelf.imaging import encode_jpeg
+from shelf.metadata import MetadataResolver, OpenLibrarySource, RetryPolicy
+from shelf.metadata.base import create_http_client
+from shelf.metadata.text import fold
+from shelf.services import lens as lens_module
+from shelf.services.enrich import Enricher
+from shelf.services.lens import LensService
+from shelf.services.library_view import LibraryView
+from shelf.services.ops import apply_op
+from shelf.services.snapshot import build_snapshot
+from shelf.storage import Storage
+from tests.fake_web import FakeWeb
+from tests.virtual_shelf import build_house
+
+OUR_DUNE, OTHER_DUNE, EMMA = "9780441013593", "9780340960196", "9780141439587"
+MESSIAH, UNKNOWN = "9780593098233", "9780060175405"
+BARCODES = {  # what the edition is called, and which work it is
+    OTHER_DUNE: ("Dune", "Dune"),
+    EMMA: ("Emma", "Emma"),
+    MESSIAH: ("Dune Messiah (Dune Chronicles, Book 2)", "Dune Messiah"),
+}
+
+
+def volume(number, title, **more):
+    return {"title": title, "position": str(number), "number": float(number), **more}
+
+
+def our_library() -> LibraryView:
+    """Dune, a Greene omnibus, Northern Lights and all of Tolkien's trilogy in one volume.
+    Piranesi and Shantaram are on the wish list; the catalogue only knew the first."""
+    names = {
+        "herbert": "Frank Herbert",
+        "greene": "Graham Greene",
+        "pullman": "Philip Pullman",
+        "tolkien": "J. R. R. Tolkien",
+        "clarke": "Susanna Clarke",
+    }
+    return LibraryView(
+        {
+            "me": "reader",
+            "authors": [{"id": key, "name": name} for key, name in names.items()],
+            "works": [
+                {"id": "dune", "title": "Dune", "authors": ["herbert"]},
+                {"id": "novels", "title": "Collected Novels", "authors": ["greene"]},
+                {"id": "brighton", "title": "Brighton Rock", "authors": ["greene"]},
+                {"id": "northern", "title": "Northern Lights", "authors": ["pullman"]},
+                {"id": "rings", "title": "The Lord of the Rings", "authors": ["tolkien"]},
+                {"id": "piranesi", "title": "Piranesi", "authors": ["clarke"]},
+            ],
+            "copies": [
+                {"id": "our-dune", "work": "dune", "status": "on_shelf", "isbn": OUR_DUNE},
+                {"id": "our-novels", "work": "novels", "status": "lent", "contents": ["brighton"]},
+                {"id": "our-northern", "work": "northern", "status": "on_shelf"},
+                {"id": "our-rings", "work": "rings", "status": "on_shelf"},
+            ],
+            "items": [],
+            "series": [
+                {
+                    "id": "s-dune",
+                    "name": "Dune",
+                    "volumes": [
+                        volume(1, "Dune", work="dune"),
+                        volume(2, "Dune Messiah", year=1969),
+                        volume(3, "Children of Dune"),
+                    ],
+                },
+                {
+                    "id": "s-dark",
+                    "name": "His Dark Materials",
+                    "volumes": [
+                        volume(1, "Northern Lights", work="northern"),
+                        volume(2, "The Subtle Knife"),
+                    ],
+                },
+                {
+                    "id": "s-rings",
+                    "name": "The Lord of the Rings",
+                    "volumes": [
+                        volume(1, "The Fellowship of the Ring", inside="rings"),
+                        volume(2, "The Two Towers", inside="rings"),
+                        volume(3, "The Return of the King", inside="rings"),
+                    ],
+                },
+            ],
+            "wishlist": [
+                {
+                    "id": "w1",
+                    "title": "Piranesi",
+                    "authors": ["Susanna Clarke"],
+                    "work": "piranesi",
+                },
+                {"id": "w2", "title": "Shantaram", "authors": ["G. D. Roberts"]},
+            ],
+        }
+    )
+
+
+class BookSites(FakeWeb):
+    """The open book sites, which also know a few barcodes."""
+
+    last: str | None = None  # the site that answers when the other has long been heard
+
+    def transport(self):
+        return httpx.MockTransport(self._in_turn)
+
+    async def _in_turn(self, request):
+        if request.url.host == self.last:
+            for _ in range(50):
+                await asyncio.sleep(0)
+        return self._answer(request)
+
+    def _answer(self, request):
+        kind, _, code = request.url.path.strip("/").removesuffix(".json").partition("/")
+        if kind != "isbn" or code not in BARCODES:
+            return super()._answer(request)
+        self.requests.append(request)
+        title, work = BARCODES[code]
+        (known,) = self._search(httpx.QueryParams(title=work))
+        edition = {"key": "/books/OL1M", "title": title, "works": [{"key": known["key"]}]}
+        return httpx.Response(200, json={**edition, "isbn_13": [code]})
+
+    @staticmethod
+    def _search(params):
+        """Only books by the writer who was asked for, as on the real site."""
+        writer = fold(params.get("author", ""))
+        return [b for b in FakeWeb._search(params) if writer in fold(b["author_name"][0])]
+
+
+class Reader:
+    """A model that sees these books in every photo it gets, or fails at every one."""
+
+    def __init__(self, *books: LensBook, error: Exception | None = None) -> None:
+        self.books, self.error = books, error
+        self.photos: list[np.ndarray] = []
+
+    async def model_for(self, role, pace=None):
+        def read(messages, info):
+            if self.error:
+                raise self.error
+            (photo,) = (
+                c.data for c in messages[0].parts[0].content if isinstance(c, BinaryContent)
+            )
+            self.photos.append(cv2.imdecode(np.frombuffer(photo, np.uint8), cv2.IMREAD_COLOR))
+            books = [b.model_dump(mode="json", exclude_none=True) for b in self.books]
+            return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"books": books})])
+
+        return FunctionModel(read)
+
+
+def seen(title: str, *authors: str, **more) -> LensBook:
+    return LensBook(title=title, authors=list(authors), confidence=0.9, **more)
+
+
+def photo(width: int = 1200, height: int = 900) -> bytes:
+    return encode_jpeg(np.full((height, width, 3), 120, np.uint8))
+
+
+@pytest.fixture
+def web():
+    return BookSites()
+
+
+@pytest.fixture
+async def http(web):
+    async with create_http_client(transport=web.transport()) as client:
+        yield client
+
+
+@pytest.fixture
+def lens(http):
+    source = OpenLibrarySource(http, fetch_descriptions=False, retry=RetryPolicy(attempts=1))
+    return LensService(Reader(), MetadataResolver([source], describe_top=0), http)
+
+
+# -------------------------------------------------------------------------- one book
+
+
+async def test_a_book_we_have_needs_nobody_elses_word(lens, web):
+    (answer,) = await lens.check([seen("DUNE", "Herbert")], our_library())
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
+    assert answer["title"] == "Dune"  # the way we write it, not the way the cover shouts it
+    assert answer["series"]["have"] == [1]
+    assert answer["series"]["missing"] == [2, 3]
+    assert web.requests == []
+
+
+async def test_the_title_alone_is_enough_to_say_we_have_it(lens):
+    (answer,) = await lens.check([seen("Dune")], our_library())
+    assert answer["verdict"] == "have"
+
+
+async def test_a_namesake_by_somebody_else_is_not_ours(lens):
+    (answer,) = await lens.check([seen("Northern Lights", "Nora Roberts")], our_library())
+    assert answer["verdict"] == "new"
+    assert "copies" not in answer
+
+
+async def test_a_special_edition_is_still_a_book_we_have(lens):
+    book = seen("Dune: 50th Anniversary Edition", "Frank Herbert")
+    (answer,) = await lens.check([book], our_library())
+    assert (answer["verdict"], answer["title"]) == ("have", "Dune")
+
+
+@pytest.mark.xfail(strict=True, reason='the word "novel" makes it an edition of the novel')
+async def test_a_graphic_novel_is_not_the_novel_we_have(lens):
+    book = seen("Dune: The Graphic Novel", "Frank Herbert", "Brian Herbert")
+    (answer,) = await lens.check([book], our_library())
+    assert answer["verdict"] == "new"
+
+
+async def test_a_book_inside_a_collected_edition(lens):
+    (answer,) = await lens.check([seen("Brighton Rock", "Graham Greene")], our_library())
+    assert (answer["verdict"], answer["copies"]) == ("inside", ["our-novels"])
+
+
+async def test_a_book_that_fills_a_gap(lens):
+    (answer,) = await lens.check([seen("Dune Messiah", "Frank Herbert")], our_library())
+    assert answer["verdict"] == "missing"
+    assert (answer["series"]["name"], answer["series"]["number"]) == ("Dune", 2)
+    assert answer["series"]["have"] == [1]
+
+
+async def test_a_namesake_of_the_volume_we_lack_does_not_fill_the_gap(lens):
+    (answer,) = await lens.check([seen("Dune Messiah", "Nora Roberts")], our_library())
+    assert answer["verdict"] == "new"
+    assert "series" not in answer
+
+
+@pytest.mark.parametrize(
+    "knife",
+    [
+        seen("The Subtle Knife", "Philip Pullman", series="His Dark Materials", volume="2"),
+        seen("His Dark Materials: The Subtle Knife", "Philip Pullman"),
+        seen("The Subtle Knife", "Philip Pullman"),
+    ],
+    ids=["series and number", "series in the title", "only the title"],
+)
+async def test_a_gap_is_seen_without_any_site_that_knows_the_book(lens, knife):
+    (answer,) = await lens.check([knife], our_library())
+    assert (answer["verdict"], answer["title"]) == ("missing", "The Subtle Knife")
+    assert (answer["series"]["id"], answer["series"]["number"]) == ("s-dark", 2)
+
+
+async def test_a_companion_to_a_series_we_collect_is_not_a_gap(lens):
+    oxford = seen("Lyra's Oxford", "Philip Pullman", series="His Dark Materials")
+    (answer,) = await lens.check([oxford], our_library())
+    assert (answer["verdict"], answer["series"]["have"]) == ("new", [1])
+
+
+async def test_part_of_a_series_we_have_nothing_of_is_simply_new(lens):
+    mort = seen("Mort", "Terry Pratchett", series="Discworld", volume="4")
+    (answer,) = await lens.check([mort], our_library())
+    assert answer["verdict"] == "new"
+    assert answer["series"] == {"name": "Discworld", "position": "4", "have": []}
+
+
+async def test_a_book_on_the_wish_list(lens):
+    (answer,) = await lens.check([seen("PIRANESI", "Susanna Clarke")], our_library())
+    assert answer["verdict"] == "wished"
+    assert "copies" not in answer
+    assert answer["coverUrl"].startswith("https://covers.openlibrary.org/")
+
+
+async def test_a_new_book_comes_with_all_it_takes_to_add_it(lens):
+    (answer,) = await lens.check([seen("EMMA", "AUSTEN")], our_library())
+    assert (answer["verdict"], answer["title"]) == ("new", "Emma")
+    assert answer["authors"] == ["Jane Austen"]
+    assert answer["year"] and answer["coverUrl"]
+    record = BookCandidate.model_validate(answer["book"])  # goes back unchanged to add it
+    assert (record.title, record.source) == ("Emma", "openlibrary")
+
+
+async def test_a_book_no_site_knows_is_shown_as_it_was_read(lens):
+    (answer,) = await lens.check([seen("Kombuis vol Stories", "Anna Botha")], our_library())
+    assert (answer["verdict"], answer["title"]) == ("new", "Kombuis vol Stories")
+    assert answer["authors"] == ["Anna Botha"]
+    assert "book" not in answer
+
+
+# ------------------------------------------------------------------------- the camera
+
+
+async def test_a_whole_shop_shelf_is_answered_book_by_book(lens):
+    lens.router = Reader(
+        seen("Emma", "Jane Austen", box={"x0": 10, "y0": 20, "x1": 60, "y1": 900}),
+        seen("Dune", "Frank Herbert", box={"x0": 70, "y0": 20, "x1": 120, "y1": 900}),
+        seen("Dune Messiah", "Frank Herbert"),
+    )
+    answers = await lens.look(photo(4000, 3000), our_library())
+    assert [a["verdict"] for a in answers] == ["new", "have", "missing"]
+    assert answers[1]["box"] == [70, 20, 120, 900]  # so the photo can show which one is meant
+    (sent,) = lens.router.photos
+    assert sent.shape == (1200, 1600, 3)  # small enough to answer while somebody waits
+
+
+async def test_nothing_readable_in_the_photo(lens, web):
+    assert await lens.look(photo(), our_library()) == []
+    assert web.requests == []
+
+
+async def test_a_model_that_fails_is_explained_in_words(lens):
+    lens.router = Reader(error=ModelHTTPError(502, "home-model", "out of memory"))
+    room = SimpleNamespace(current=lambda library, user: SimpleNamespace(view=our_library()))
+    app = create_app(Settings())
+    app.dependency_overrides = {
+        get_services: lambda: SimpleNamespace(lens=lens),
+        get_reading_room: lambda: room,
+        get_visitor: lambda: SimpleNamespace(library_id=uuid.uuid4(), user_id=uuid.uuid4()),
+    }
+    server = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=server, base_url="https://shelf.test") as phone:
+        files = {"photo": ("cover.jpg", photo(), "image/jpeg")}
+        answer = await phone.post("/api/lens", files=files)
+    assert answer.headers["content-type"] == "application/json"
+    assert " " in answer.json()["detail"]  # the app shows this sentence
+
+
+# --------------------------------------------------------------------------- barcodes
+
+
+@pytest.mark.parametrize("code", [OUR_DUNE, "978-0-441-01359-3", "0-441-01359-7"])
+async def test_the_barcode_of_our_own_copy(lens, web, code):
+    (answer,) = await lens.check_isbn(code, our_library())
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
+    assert web.requests == []
+
+
+async def test_another_edition_of_a_book_we_have(lens):
+    (answer,) = await lens.check_isbn(OTHER_DUNE, our_library())
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
+
+
+async def test_the_barcode_of_a_new_book(lens):
+    (answer,) = await lens.check_isbn(EMMA, our_library())
+    assert (answer["verdict"], answer["title"]) == ("new", "Emma")
+    assert BookCandidate.model_validate(answer["book"]).isbn13 == [EMMA]  # this very edition
+
+
+@pytest.mark.xfail(strict=True, reason="an ISBN in the photo beats the title on the cover")
+async def test_the_isbn_of_another_book_does_not_change_the_title_in_the_hand(lens):
+    emma = seen("Emma", "Jane Austen", isbn=OTHER_DUNE)  # misread, or of the book beside it
+    (answer,) = await lens.check([emma], our_library())
+    assert (answer["verdict"], answer["title"]) == ("new", "Emma")
+
+
+async def test_a_barcode_nobody_knows_and_one_that_is_no_book(lens, web):
+    assert await lens.check_isbn(UNKNOWN, our_library()) == []
+    web.requests.clear()
+    assert await lens.check_isbn("5449000000996", our_library()) == []  # a tin of cola
+    assert web.requests == []
+
+
+async def test_a_barcode_fills_a_gap_when_the_catalogue_adds_the_series_to_the_title(lens):
+    (answer,) = await lens.check_isbn(MESSIAH, our_library())
+    assert answer["title"] == "Dune Messiah"
+    assert answer["verdict"] == "missing"
+
+
+# -------------------------------------------------------------------- sites that are down
+
+
+async def test_owning_it_is_answered_even_if_the_catalogue_never_answers(lens, monkeypatch):
+    class Silent:
+        async def resolve(self, query, *, limit=None):
+            await asyncio.Event().wait()
+
+    monkeypatch.setattr(lens_module, "CATALOGUE_PATIENCE", 0.05)
+    lens.resolver = Silent()
+    books = [seen("Dune", "Frank Herbert"), seen("Emma", "Jane Austen"), seen("Piranesi")]
+    async with asyncio.timeout(5):
+        answers = await lens.check(books, our_library())
+    assert [a["verdict"] for a in answers] == ["have", "new", "wished"]
+
+
+async def test_without_wikidata_the_book_itself_is_still_known(lens, web):
+    web.wikidata_down = True
+    messiah = seen("Dune Messiah", "Frank Herbert", series="Dune", volume="2")
+    (answer,) = await lens.check([messiah], our_library())
+    assert "coverUrl" in answer and "book" in answer  # Open Library did answer
+    assert answer["verdict"] == "missing"  # and the cover says what it is part of
+
+
+@pytest.mark.parametrize(
+    "last",
+    [
+        "query.wikidata.org",
+        pytest.param(
+            "openlibrary.org",
+            marks=pytest.mark.xfail(
+                strict=True, reason="what Wikidata said is lost, or not yet understood"
+            ),
+        ),
+    ],
+)
+async def test_the_answer_is_the_same_whichever_site_is_the_last(lens, web, last):
+    web.last = last
+    library = our_library()
+    library.snapshot["series"].clear()
+    library.snapshot["wishlist"].append({"title": "Dune Messiah", "authors": ["Frank Herbert"]})
+    books = [seen("Children of Dune"), seen("Dune Messiah", "Frank Herbert")]
+    answers = await lens.check(books, library)
+    assert [a["verdict"] for a in answers] == ["new", "wished"]
+    assert [a.get("series", {}).get("position") for a in answers] == ["3", "2"]
+
+
+# ------------------------------------------------------------------ what we really have
+
+
+async def test_a_volume_we_have_under_another_title_is_ours(lens):
+    compass = seen("The Golden Compass", "Philip Pullman", series="His Dark Materials", volume="1")
+    (answer,) = await lens.check([compass], our_library())
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-northern"])
+    # Both names, or nobody would believe it.
+    assert (answer["title"], answer["as"]) == ("The Golden Compass", "Northern Lights")
+
+
+async def test_a_volume_inside_our_one_volume_edition_is_ours(lens):
+    towers = seen("The Two Towers", "J. R. R. Tolkien", series="The Lord of the Rings", volume="2")
+    (answer,) = await lens.check([towers], our_library())
+    assert (answer["verdict"], answer["copies"]) == ("inside", ["our-rings"])
+
+
+@pytest.mark.parametrize(
+    "book",
+    [
+        seen("The Lord of the Rings: The Return of the King", "J. R. R. Tolkien"),
+        seen("Dune: House Atreides", "Brian Herbert"),
+    ],
+    ids=["the next volume", "a sequel by the son"],
+)
+async def test_another_book_that_starts_with_the_same_title_is_not_ours(lens, book):
+    library = our_library()
+    library.works["rings"]["title"] = "The Lord of the Rings: The Two Towers"
+    (answer,) = await lens.check([book], library)
+    assert answer["verdict"] != "have"
+
+
+async def test_a_wish_the_catalogue_did_not_know_is_recognised_too(lens):
+    (answer,) = await lens.check([seen("Shantaram", "G. D. Roberts")], our_library())
+    assert answer["verdict"] == "wished"
+
+
+@pytest.mark.db
+async def test_a_wished_volume_is_not_one_we_have(lens, http, sessions, tmp_path):
+    async def change(kind, **fields):
+        op = {"id": str(uuid.uuid4()), "kind": kind, **fields}
+        with sessions.begin() as db:
+            apply_op(db, house.library, house.user, op)
+        await enricher.run(house.library)
+
+    def view():
+        with sessions() as db:
+            return LibraryView(build_snapshot(db, house.library, house.user))
+
+    with sessions.begin() as db:
+        house = build_house(db)
+    enricher = Enricher(sessions, Storage(tmp_path), http)
+    dune = {"source": "manual", "title": "Dune", "authors": ["Frank Herbert"]}
+    await change("add_book", book=dune)
+    (messiah,) = await lens.check([seen("Dune Messiah", "Frank Herbert")], view())
+    assert messiah["series"]["have"] == [1]
+
+    await change("wish", title=messiah["title"], authors=messiah["authors"], book=messiah["book"])
+    (children,) = await lens.check([seen("Children of Dune", "Frank Herbert")], view())
+    assert children["series"]["have"] == [1]

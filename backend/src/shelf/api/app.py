@@ -12,6 +12,8 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from starlette.middleware.gzip import GZipMiddleware
 
 from shelf import __version__
@@ -24,9 +26,11 @@ from shelf.services.access import Visitor, recognise
 from shelf.services.library_view import LibraryView
 from shelf.services.reading_room import ReadingRoom
 from shelf.services.scans import ScanError
-from shelf.wiring import running_services
+from shelf.wiring import Services, running_services
 
 logger = logging.getLogger(__name__)
+
+WORKER_PAUSE = 5  # seconds before the queue is tried again
 
 CONTENT_POLICY = (
     "default-src 'self'; img-src 'self' data: blob: https://covers.openlibrary.org "
@@ -34,6 +38,20 @@ CONTENT_POLICY = (
     "worker-src 'self' blob:; connect-src 'self' blob: data:; media-src 'self' blob:; "
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
+
+
+async def _keep_working(services: Services, concurrency: int) -> None:
+    """Runs the queue. It stops when the database is away for a moment; then it starts again."""
+    while True:
+        services.working = True
+        try:
+            await services.jobs.app.run_worker_async(
+                concurrency=concurrency, install_signal_handlers=False, shutdown_graceful_timeout=5
+            )
+        except Exception:
+            logger.exception("the worker stopped, and will start again")
+        services.working = False
+        await asyncio.sleep(WORKER_PAUSE)
 
 
 def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
@@ -48,13 +66,7 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
             app.state.reading_room = ReadingRoom(services.sessions)
             worker = None
             if settings.run_jobs:
-                worker = asyncio.create_task(
-                    services.jobs.app.run_worker_async(
-                        concurrency=settings.job_concurrency,
-                        install_signal_handlers=False,
-                        shutdown_graceful_timeout=5,
-                    )
-                )
+                worker = asyncio.create_task(_keep_working(services, settings.job_concurrency))
             try:
                 async with protocol.router.lifespan_context(protocol):
                     yield
@@ -82,9 +94,25 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
     async def explain(_: Request, exc: ScanError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=409)
 
+    @app.exception_handler(OperationalError)
+    async def away(_: Request, exc: OperationalError) -> JSONResponse:
+        """The database is starting up, or being restarted. The app tries again by itself."""
+        logger.warning("the database is not answering: %s", exc.orig)
+        return JSONResponse({"detail": "The library can't be reached right now"}, status_code=503)
+
     @app.get("/health")
-    def health() -> dict[str, str]:
-        return {"status": "ok", "version": __version__}
+    def health(services: ServicesDep) -> JSONResponse:
+        """For Docker and for whoever watches the server: is everything there that is needed?"""
+        trouble = {}
+        try:
+            with services.sessions() as db:
+                db.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            trouble["database"] = "not answering"
+        if settings.run_jobs and not services.working:
+            trouble["worker"] = "not running"
+        body = {"status": "trouble" if trouble else "ok", "version": __version__, **trouble}
+        return JSONResponse(body, status_code=503 if trouble else 200)
 
     @app.get("/api/about")
     def about(services: ServicesDep, visitor: VisitorDep) -> dict[str, Any]:
@@ -118,13 +146,18 @@ def _serve_the_app(app: FastAPI, folder: Path) -> None:
     """The built web app. Unknown addresses get index.html, so links into the app work."""
 
     @app.get("/{path:path}", include_in_schema=False)
-    def page(path: str) -> Response:
+    def page(path: str, request: Request) -> Response:
         root = folder.resolve()
         wanted = (root / path).resolve()
         if path and wanted.is_relative_to(root) and wanted.is_file():
             hashed = path.startswith("assets/")
             cache = "public, max-age=31536000, immutable" if hashed else "no-cache"
-            return FileResponse(wanted, headers={"Cache-Control": cache})
+            stat = wanted.stat()
+            etag = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+            headers = {"Cache-Control": cache, "ETag": etag}
+            if request.headers.get("if-none-match") == etag:
+                return Response(status_code=304, headers=headers)
+            return FileResponse(wanted, headers=headers)
         index = root / "index.html"
         if path.startswith(("api/", "media/", "mcp")) or not index.is_file():
             return JSONResponse({"detail": "Not found"}, status_code=404)

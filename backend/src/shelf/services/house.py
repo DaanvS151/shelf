@@ -220,7 +220,7 @@ def resize_unit(db: Session, unit: Unit, factor: float, *, measured: str) -> Non
     A photo gives proportions, never size. Once one true length is known (a tape measure, or a
     book whose edition has a published height) every millimetre follows from it.
     """
-    from shelf.db.models import Capture, Detection, Placement
+    from shelf.db.models import Capture, Detection, LocationEvent, Placement, ScanSession
 
     if not 0.2 < factor < 5:
         raise ScanError("That size can't be right for this place")
@@ -251,6 +251,21 @@ def resize_unit(db: Session, unit: Unit, factor: float, *, measured: str) -> Non
             capture.homography = (stretch @ np.array(capture.homography)).tolist()
     for seen in db.scalars(select(Detection).join(Capture).where(Capture.unit_id == unit.id)):
         seen.box_face = box(seen.box_face)
+
+    # What is kept for going back stays in step, or an undone change comes back at the old size.
+    here = {str(s) for s in shelves}
+
+    def place(p: dict[str, Any]) -> dict[str, Any]:
+        return {**p, "box": box(p["box"])} if p["compartment_id"] in here else p
+
+    ours = LocationEvent.library_id == unit.library_id
+    for event in db.scalars(select(LocationEvent).where(ours)):
+        if event.compartment_id in shelves:
+            event.box = box(event.box)
+        if event.before and event.before.get("placement"):
+            event.before = {**event.before, "placement": place(event.before["placement"])}
+    for scan in db.scalars(select(ScanSession).where(ScanSession.library_id == unit.library_id)):
+        scan.previous = [place(p) for p in scan.previous]
     db.flush()
 
 

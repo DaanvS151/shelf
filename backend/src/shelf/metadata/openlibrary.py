@@ -156,7 +156,7 @@ def candidate_from_search_doc(
         source="openlibrary",
         source_id=work_key,
         title=title.strip(),
-        subtitle=doc.get("subtitle") or None,
+        # A search result does carry a subtitle, but of any edition: "Ein Drehbuch" for Lolita.
         authors=unique(_str_list(doc.get("author_name"))),
         publisher=_pick_publisher(_str_list(doc.get("publisher")), publisher_hint),
         publish_year=year if isinstance(year, int) else None,

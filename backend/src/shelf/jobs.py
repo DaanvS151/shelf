@@ -18,6 +18,7 @@ import procrastinate
 from procrastinate.exceptions import AlreadyEnqueued
 from sqlalchemy import func, select
 
+from shelf.ai.models import LocalModelUnavailable
 from shelf.db.models import Capture, Library, ScanSession, ScanStatus
 
 if TYPE_CHECKING:
@@ -26,8 +27,21 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 PHOTO_TRIES = 3
+MODEL_AWAY = {"seconds": 30}  # how long a photo waits before it asks again
+SETTLE_TRIES = 3
 IDLE_SCAN = timedelta(minutes=30)
 STALLED_SECONDS = 180
+
+
+class _PhotoTries(procrastinate.RetryStrategy):
+    """A few tries. A model that is switched off doesn't count as one: the photo waits for it."""
+
+    def get_retry_decision(
+        self, *, exception: BaseException, job: procrastinate.jobs.Job
+    ) -> procrastinate.RetryDecision | None:
+        if isinstance(exception, LocalModelUnavailable):
+            return procrastinate.RetryDecision(retry_in=MODEL_AWAY)
+        return super().get_retry_decision(exception=exception, job=job)
 
 
 def queue_connector(database_url: str) -> procrastinate.PsycopgConnector:
@@ -85,13 +99,15 @@ class Jobs:
             name="read_photo",
             queue="scan",
             pass_context=True,
-            retry=procrastinate.RetryStrategy(max_attempts=PHOTO_TRIES, exponential_wait=3),
+            retry=_PhotoTries(max_attempts=PHOTO_TRIES, exponential_wait=3),
         )
         async def read_photo(context: procrastinate.JobContext, capture_id: str) -> None:
             key = uuid.UUID(capture_id)
             last_try = (context.job.attempts or 0) + 1 >= PHOTO_TRIES
             try:
                 await services.scans.process_photo(key, last_try=last_try)
+            except LocalModelUnavailable:
+                raise  # not the photo's fault
             except Exception:
                 if not last_try:
                     raise
@@ -101,9 +117,21 @@ class Jobs:
             if scan_id and await asyncio.to_thread(services.scans.ready_to_settle, scan_id):
                 await self._settle(scan_id)
 
-        @app.task(name="settle", queue="scan", retry=2)
-        async def settle(scan_id: str) -> None:
-            await asyncio.to_thread(services.scans.settle, uuid.UUID(scan_id))
+        @app.task(
+            name="settle",
+            queue="scan",
+            pass_context=True,
+            retry=procrastinate.RetryStrategy(max_attempts=SETTLE_TRIES, exponential_wait=3),
+        )
+        async def settle(context: procrastinate.JobContext, scan_id: str) -> None:
+            try:
+                await asyncio.to_thread(services.scans.settle, uuid.UUID(scan_id))
+            except Exception as exc:
+                if (context.job.attempts or 0) + 1 < SETTLE_TRIES:
+                    raise
+                logger.exception("giving up on scan %s", scan_id)
+                await asyncio.to_thread(services.scans.give_up, uuid.UUID(scan_id), repr(exc))
+                return
             with services.sessions() as db:
                 library_id = db.get_one(ScanSession, uuid.UUID(scan_id)).library_id
             await self.enrich(library_id)
@@ -143,7 +171,7 @@ class Jobs:
                 db.scalars(
                     select(ScanSession.id)
                     .join(Capture, Capture.scan_session_id == ScanSession.id)
-                    .where(ScanSession.status == ScanStatus.OPEN)
+                    .where(ScanSession.status.in_([ScanStatus.OPEN, ScanStatus.PROCESSING]))
                     .group_by(ScanSession.id)
                     .having(func.max(Capture.created_at) < before)
                 )

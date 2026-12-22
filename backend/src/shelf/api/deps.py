@@ -40,6 +40,8 @@ def get_visitor(request: Request) -> Visitor:
     with services.sessions.begin() as db:
         if scheme.lower() == "bearer" and bearer:
             visitor = recognise(db, bearer.strip(), TokenKind.API, TokenKind.DEVICE)
+            if visitor and visitor.kind == TokenKind.API and request.method not in SAFE_METHODS:
+                raise HTTPException(403, "This key can only look things up")
         else:
             cookie = request.cookies.get(COOKIE)
             visitor = recognise(db, cookie, TokenKind.DEVICE) if cookie else None
@@ -66,4 +68,4 @@ ServicesDep = Annotated[Services, Depends(get_services)]
 RoomDep = Annotated[ReadingRoom, Depends(get_reading_room)]
 VisitorDep = Annotated[Visitor, Depends(get_visitor)]
 OwnerDep = Annotated[Visitor, Depends(get_owner)]
-DbDep = Annotated[Session, Depends(get_db)]
+DbDep = Annotated[Session, Depends(get_db, scope="function")]  # saved before the answer goes out

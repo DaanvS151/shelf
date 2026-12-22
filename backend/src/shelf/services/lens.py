@@ -1,7 +1,9 @@
 """ "Do I have this?" For one book in the hand or a whole shop shelf at once.
 
 The model only reads the picture. Whether a book is owned, sits inside a collected edition,
-or fills a gap in a series is worked out here, from the library itself.
+or fills a gap in a series is worked out here, from the library itself. Two mistakes cost
+money in a shop: "you have it" about a volume that is missing, and "you don't" about a book
+that stands at home. When the two are close, the best fitting title decides.
 """
 
 from __future__ import annotations
@@ -15,12 +17,18 @@ from typing import Any
 import httpx
 
 from shelf.ai.lens import LensBook, read_lens
-from shelf.ai.models import ModelRouter, Role
+from shelf.ai.models import ModelRouter, Pace, Role
 from shelf.domain.types import BookCandidate
 from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
 from shelf.metadata.isbn import to_isbn13
-from shelf.metadata.matching import author_similarity, authors_similarity, title_similarity
+from shelf.metadata.matching import (
+    author_similarity,
+    parts_of_title,
+    split_authors,
+    subtitles_differ,
+    title_similarity,
+)
 from shelf.metadata.wikidata import WikidataSource, ordinal_number
 from shelf.pipeline.identify import Resolver
 from shelf.services.enrich import series_name_key
@@ -30,7 +38,11 @@ logger = logging.getLogger(__name__)
 
 PHOTO_MAX_SIDE = 1600
 SAME_BOOK = 0.86
+SAME_WRITER = 0.75
 CATALOGUE_PATIENCE = 8.0  # seconds; the answer about owning it doesn't wait for more
+
+Series = dict[str, Any]
+Volume = dict[str, Any]
 
 
 class LensService:
@@ -48,14 +60,18 @@ class LensService:
         )
 
     async def look(self, photo: bytes, view: LibraryView) -> list[dict[str, Any]]:
-        """Every book in a photo, each with a verdict."""
+        """Every book in a photo, each with a verdict.
+
+        Raises:
+            ValueError: If the photo can't be opened.
+        """
         image = await asyncio.to_thread(load_image, photo, max_side=PHOTO_MAX_SIDE)
-        model = await self.router.model_for(Role.LIBRARIAN)
+        model = await self.router.model_for(Role.LIBRARIAN, Pace.BRISK)
         reading = await read_lens(encode_jpeg(image, 85), model)
         return await self.check(reading.books, view)
 
     async def check_isbn(self, isbn: str, view: LibraryView) -> list[dict[str, Any]]:
-        """A scanned barcode."""
+        """A scanned barcode. Empty when nobody knows it."""
         isbn13 = to_isbn13(isbn)
         if isbn13 is None:
             return []
@@ -79,51 +95,13 @@ class LensService:
         view: LibraryView,
         known: Sequence[BookCandidate | None] = (),
     ) -> list[dict[str, Any]]:
-        answers = [self._own(b, view) for b in books]
+        answers = await asyncio.to_thread(lambda: [own(b, view) for b in books])
         try:
             async with asyncio.timeout(CATALOGUE_PATIENCE):
                 await self._catalogue(books, answers, view, known)
-        except (TimeoutError, MetadataSourceError) as exc:
-            logger.info("lens answered without the catalogue: %r", exc)
+        except TimeoutError:
+            logger.info("the lens answered before the catalogue did")
         return answers
-
-    # ----------------------------------------------------------- what the library says
-
-    @staticmethod
-    def _own(book: LensBook, view: LibraryView) -> dict[str, Any]:
-        author = "; ".join(book.authors)
-        best, best_score = None, 0.0
-        for work_id, work in view.works.items():
-            score = title_similarity(book.title, work["title"], work.get("subtitle"))
-            if score < 0.75:
-                continue
-            names = view.author_names(work_id)
-            agreement = authors_similarity(author, names) if author and names else None
-            score = score * 0.96 if agreement is None else 0.65 * score + 0.35 * agreement
-            if score > best_score:
-                best, best_score = work_id, score
-        answer: dict[str, Any] = {
-            "title": book.title,
-            "authors": book.authors,
-            "confidence": book.confidence,
-            "verdict": "new",
-        }
-        if book.box:
-            answer["box"] = [book.box.x0, book.box.y0, book.box.x1, book.box.y1]
-        if best is not None and best_score >= SAME_BOOK:
-            work = view.works[best]
-            answer |= {"work": best, "title": work["title"], "authors": view.author_names(best)}
-            if copies := view.copies.get(best):
-                answer |= {"verdict": "have", "copies": [c["id"] for c in copies]}
-            elif inside := view.inside.get(best):
-                answer |= {"verdict": "inside", "copies": [c["id"] for c in inside]}
-            else:
-                answer["verdict"] = "wished"
-            for series, volume in view.series_of.get(best, []):
-                answer["series"] = _series_line(series, volume.get("number"))
-        return answer
-
-    # --------------------------------------------------------- what the catalogue says
 
     async def _catalogue(
         self,
@@ -132,78 +110,227 @@ class LensService:
         view: LibraryView,
         known: Sequence[BookCandidate | None],
     ) -> None:
-        """For books we don't have: the proper title and cover, and gaps they would fill."""
-        new = [n for n, a in enumerate(answers) if a["verdict"] in ("new", "wished")]
-        if not new:
-            return
+        """For books we don't have: the proper title and cover, and gaps they would fill.
 
-        async def one(n: int) -> BookCandidate | None:
+        Each answer is filled in as soon as something is known, so what is there stays when
+        the rest takes too long.
+        """
+        absent = [n for n, a in enumerate(answers) if a["verdict"] not in ("have", "inside")]
+        printed = {n: bare_title(books[n].title) for n in absent}
+
+        async def look_up(n: int) -> None:
             if n < len(known) and known[n] is not None:
-                return known[n]
-            book = books[n]
-            query = BookQuery(
-                title=book.title, author="; ".join(book.authors) or None, isbn=book.isbn
-            )
-            found = await self.resolver.resolve(query, limit=1)
-            return found[0] if found and (found[0].score or 0) >= 0.8 else None
-
-        found = await asyncio.gather(*(one(n) for n in new))
-        titles = [c.title if c else books[n].title for n, c in zip(new, found, strict=True)]
-        series = await self.wikidata.by_titles(titles)
-        for n, candidate, title in zip(new, found, titles, strict=True):
-            answer, book = answers[n], books[n]
+                candidate = known[n]
+            else:
+                book = books[n]
+                author = "; ".join(book.authors) or None
+                query = BookQuery(title=printed[n], author=author, isbn=book.isbn)
+                found = await self.resolver.resolve(query, limit=1)
+                candidate = found[0] if found and (found[0].score or 0) >= 0.8 else None
             if candidate is not None:
-                answer |= {
-                    "title": bare_title(candidate.title),
-                    "authors": candidate.authors or book.authors,
-                    "book": candidate.model_dump(mode="json", exclude_defaults=True),
-                }
-                if candidate.publish_year:
-                    answer["year"] = candidate.publish_year
-                if candidate.cover_url:
-                    answer["coverUrl"] = candidate.cover_url
-            names = [*answer["authors"], *book.authors]
-            match = next(
-                (
-                    c
-                    for c in series.get(title, [])
-                    if c.series
-                    and any(author_similarity(a, b) >= 0.8 for a in names for b in c.authors)
-                ),
-                None,
-            )
-            refs = [(s.name, s.position) for s in match.series] if match else []
-            if not refs and book.series:
-                refs = [(book.series, book.volume)]
-            self._fill_series(answer, refs, view)
+                answers[n] = _catalogued(answers[n], books[n], candidate, view)
 
-    @staticmethod
-    def _fill_series(
-        answer: dict[str, Any], refs: Sequence[tuple[str, str | None]], view: LibraryView
-    ) -> None:
-        for name, position in refs:
-            ours = next(
-                (
-                    s
-                    for s in view.snapshot["series"]
-                    if series_name_key(s["name"]) == series_name_key(name)
-                ),
-                None,
-            )
-            if ours is None:
-                answer.setdefault("series", {"name": name, "position": position, "have": []})
-                continue
-            line = _series_line(ours, ordinal_number(position))
-            answer["series"] = line
-            volume = next((v for v in ours["volumes"] if v.get("number") == line["number"]), None)
-            if volume and title_similarity(answer["title"], volume["title"]) >= 0.8:
-                answer["title"] = volume["title"]  # as it is called next to the ones we have
-                answer["year"] = volume.get("year") or answer.get("year")
-            if line["have"]:
-                answer["verdict"] = "missing"  # we collect this series and lack this one
+        async def find_series(titles: dict[int, str]) -> None:
+            try:
+                by_title = await self.wikidata.by_titles(list(titles.values())) if titles else {}
+            except MetadataSourceError as exc:
+                logger.info("the lens answered without Wikidata: %r", exc)
                 return
+            for n, title in titles.items():
+                writers = [*answers[n]["authors"], *books[n].authors]
+                match = next(
+                    (
+                        c
+                        for c in by_title.get(title, [])
+                        if c.series and _same_writer(writers, c.authors)
+                    ),
+                    None,
+                )
+                for ref in match.series if match else []:
+                    if _without_series(answers[n]):
+                        _part_of(answers[n], ref.name, ref.position, view)
+
+        # One question to Wikidata covers a whole shelf, and doesn't wait for the slow part.
+        first = {n: title for n, title in printed.items() if _without_series(answers[n])}
+        await asyncio.gather(find_series(first), *(look_up(n) for n in absent))
+        renamed = {n: bare_title(answers[n]["title"]) for n in first if _without_series(answers[n])}
+        await find_series({n: title for n, title in renamed.items() if title != printed[n]})
 
 
+# --------------------------------------------------------------- what the library says
+
+
+def own(book: LensBook, view: LibraryView) -> dict[str, Any]:
+    """Do we have it? Decided by our own library alone, so it is there at once.
+
+    The title is compared with every book we have and also with every volume we *lack* of
+    the series we collect. Whatever fits best is what it is: "The Black Company: Shadows
+    Linger" is the gap, not the first volume that is called The Black Company.
+    """
+    answer: dict[str, Any] = {
+        "title": book.title,
+        "authors": book.authors,
+        "confidence": book.confidence,
+        "verdict": "new",
+    }
+    if book.box:
+        answer["box"] = [book.box.x0, book.box.y0, book.box.x1, book.box.y1]
+    names = {series_name_key(s["name"]) for s in view.snapshot["series"]}
+
+    best: tuple[float, str | None, Series | None, Volume | None] = (0.0, None, None, None)
+    for work_id, work in view.works.items():
+        score = _likeness(
+            book, work["title"], work.get("subtitle"), view.author_names(work_id), names
+        )
+        if score > best[0]:
+            best = (score, work_id, None, None)
+    for series in view.snapshot["series"]:
+        writers = _writers(series, view)
+        for volume in series["volumes"]:
+            if volume.get("work"):
+                continue
+            for title in (volume["title"], f"{series['name']}: {volume['title']}"):
+                score = _likeness(book, title, None, writers, names)
+                if score > best[0]:
+                    best = (score, None, series, volume)
+
+    score, work_id, series, volume = best
+    if score >= SAME_BOOK and work_id is not None:
+        _is_work(answer, work_id, view)
+    elif score >= SAME_BOOK and series is not None and volume is not None:
+        _is_volume(answer, series, volume, view)
+    elif book.series:
+        _part_of(answer, book.series, book.volume, view)
+    if answer["verdict"] in ("new", "missing") and _wished(book, view, names):
+        answer["verdict"] = "wished"
+    return answer
+
+
+def _likeness(
+    book: LensBook, title: str, subtitle: str | None, writers: Sequence[str], names: set[str]
+) -> float:
+    """How sure we are that this is that book, 0..1. ``names``: the series we collect."""
+    said = bare_title(book.title)
+    score = title_similarity(said, title, subtitle)
+    if score < 0.75 or subtitles_differ(said, title):
+        return 0.0
+    (main, more), (ours, more_of_ours) = parts_of_title(said), parts_of_title(title)
+    if AN_EDITION.search(more) or more == parts_of_title(subtitle or "")[0]:
+        more = more_of_ours
+    if bool(more) != bool(more_of_ours) and series_name_key(main if more else ours) in names:
+        return 0.0  # "Dune: House Atreides" is not Dune; The Two Towers is not all of it
+    if not book.authors or not writers:
+        return score * 0.96
+    alike = max(
+        author_similarity(a, b)
+        for name in book.authors
+        for a in split_authors(name) or [name]
+        for b in writers
+    )
+    return 0.65 * score + 0.35 * alike if alike >= SAME_WRITER else 0.0
+
+
+def _writers(series: Series, view: LibraryView) -> list[str]:
+    """Who wrote the volumes we have; the lists of volumes don't say."""
+    ours = (v.get("work") or v.get("inside") for v in series["volumes"])
+    return list(dict.fromkeys(n for w in ours if w for n in view.author_names(w)))
+
+
+def _same_writer(some: Sequence[str], others: Sequence[str]) -> bool:
+    return any(author_similarity(a, b) >= 0.8 for a in some for b in others)
+
+
+def _without_series(answer: dict[str, Any]) -> bool:
+    """Whether the catalogue can still tell something about the series."""
+    return answer["verdict"] in ("new", "wished") and "id" not in answer.get("series", {})
+
+
+def _wished(book: LensBook, view: LibraryView, names: set[str]) -> bool:
+    return any(
+        _likeness(book, w["title"], None, w.get("authors", []), names) >= SAME_BOOK
+        for w in view.snapshot.get("wishlist", [])
+    )
+
+
+def _is_work(answer: dict[str, Any], work_id: str, view: LibraryView) -> None:
+    work = view.works[work_id]
+    answer |= {"work": work_id, "title": work["title"], "authors": view.author_names(work_id)}
+    if copies := view.copies.get(work_id):
+        answer |= {"verdict": "have", "copies": [c["id"] for c in copies]}
+    elif inside := view.inside.get(work_id):
+        answer |= {"verdict": "inside", "copies": [c["id"] for c in inside]}
+    else:
+        answer["verdict"] = "wished"
+    for series, volume in view.series_of.get(work_id, []):
+        answer["series"] = _series_line(series, volume.get("number"))
+
+
+def _is_volume(answer: dict[str, Any], series: Series, volume: Volume, view: LibraryView) -> None:
+    """It is this volume of a series we collect: ours under another title, inside a
+    one-volume edition, or a gap."""
+    answer["series"] = _series_line(series, volume.get("number"))
+    if work := volume.get("work"):
+        title = answer["title"]
+        _is_work(answer, work, view)
+        if title_similarity(title, answer["title"]) < SAME_BOOK:
+            answer |= {"title": title, "as": answer["title"]}  # The Golden Compass
+    elif whole := volume.get("inside"):
+        answer |= {"verdict": "inside", "copies": [c["id"] for c in view.copies.get(whole, [])]}
+    else:
+        if title_similarity(answer["title"], volume["title"]) >= 0.8:
+            answer["title"] = volume["title"]  # as it is called next to the ones we have
+        if volume.get("year"):
+            answer["year"] = volume["year"]
+        collected = answer["series"]["have"] and not volume.get("extra")
+        if collected and answer["verdict"] != "wished":
+            answer["verdict"] = "missing"  # we collect this series and lack this one
+
+
+def _part_of(answer: dict[str, Any], name: str, position: str | None, view: LibraryView) -> None:
+    """The cover or the catalogue says which series it belongs to."""
+    key = series_name_key(name)
+    ours = next((s for s in view.snapshot["series"] if series_name_key(s["name"]) == key), None)
+    if ours is None:
+        answer.setdefault("series", {"name": name, "position": position, "have": []})
+        return
+    number = ordinal_number(position)
+    volume = next((v for v in ours["volumes"] if number and v.get("number") == number), None)
+    if volume and (volume.get("work") or volume.get("inside")):
+        # Number 1 of ours under another title? Only if the same person wrote it.
+        writers = _writers(ours, view)
+        if writers and answer["authors"] and not _same_writer(answer["authors"], writers):
+            number = volume = None
+    if volume is None:  # newer than our list, or a companion without a number
+        volume = {"title": answer["title"], "number": number, "extra": number is None}
+    _is_volume(answer, ours, volume, view)
+
+
+def _catalogued(
+    answer: dict[str, Any], book: LensBook, candidate: BookCandidate, view: LibraryView
+) -> dict[str, Any]:
+    """The answer, now that the catalogue says what the book is properly called."""
+    title, authors = bare_title(candidate.title), candidate.authors or book.authors
+    if answer["verdict"] in ("new", "wished"):
+        proper = book.model_copy(update={"title": title, "authors": authors})
+        again = own(proper, view)
+        if again["verdict"] in ("have", "inside"):
+            return again
+        if again["verdict"] != "new":
+            answer = {**again, "title": title}
+    if answer["verdict"] != "missing":
+        answer["title"] = title
+    answer |= {
+        "authors": authors,
+        "book": candidate.model_dump(mode="json", exclude_defaults=True),
+    }
+    if candidate.publish_year:
+        answer.setdefault("year", candidate.publish_year)
+    if candidate.cover_url:
+        answer["coverUrl"] = candidate.cover_url
+    return answer
+
+
+AN_EDITION = re.compile(r"\b(edition|novel|anniversary|classics?|bestseller)\b")
 IN_A_SERIES = re.compile(r"\s*\((?=[^()]*(\bbook\b|\bvol|\bseries\b|#))[^()]*\)\s*$", re.IGNORECASE)
 
 

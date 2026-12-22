@@ -39,6 +39,7 @@ class Services:
     enricher: Enricher
     lens: LensService
     jobs: Jobs
+    working: bool = False  # whether this process is reading photos right now
 
 
 @asynccontextmanager
@@ -69,7 +70,9 @@ async def running_services(
             fetch_descriptions=False,
             urgent=urgent,
         )
-        return MetadataResolver([source], source_timeout=45, describe_top=0)
+        # Spines of a scan may stand in our own queue for minutes. That is no reason to give up.
+        patience = 45 if urgent else 900
+        return MetadataResolver([source], source_timeout=patience, describe_top=0)
 
     resolver = look_up(5, urgent=False)
     services = Services(

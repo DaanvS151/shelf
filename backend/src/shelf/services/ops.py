@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, TypeAdapter
+from pydantic import BaseModel, Field, StringConstraints, TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -122,16 +122,19 @@ class Unwish(_Op):
     wish: uuid.UUID
 
 
+type Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
 class RenameRoom(_Op):
     kind: Literal["rename_room"]
     room: uuid.UUID
-    name: str = Field(min_length=1, max_length=200)
+    name: Name
 
 
 class RenameUnit(_Op):
     kind: Literal["rename_unit"]
     unit: uuid.UUID
-    name: str = Field(min_length=1, max_length=200)
+    name: Name
 
 
 class MeasureUnit(_Op):
@@ -187,9 +190,10 @@ class _Applier:
 
     # -- helpers
 
-    def _copy(self, copy_id: uuid.UUID) -> Copy:
+    def _copy(self, copy_id: uuid.UUID, *, removed: bool = False) -> Copy:
         copy = self.db.get(Copy, copy_id)
-        if copy is None or copy.library_id != self.library_id:
+        gone = copy is not None and copy.status == CopyStatus.REMOVED and not removed
+        if copy is None or copy.library_id != self.library_id or gone:
             raise ScanError("That book isn't in the library any more")
         return copy
 
@@ -263,6 +267,7 @@ class _Applier:
     def _take_out(self, op: TakeOut) -> None:
         copy = self._copy(op.copy_id)
         before = before_state(copy, self._placement(copy))
+        self._close_loans(copy)
         copy.status = CopyStatus.OUT
         self._event(copy, EventKind.MARKED_OUT, before)
 
@@ -282,7 +287,21 @@ class _Applier:
         copy.status = CopyStatus.ON_SHELF
         if op.shelf is not None:
             self._place(copy, self._shelf(op.shelf))
+        elif before["placement"] is None:
+            self._back_where_it_was(copy)
         self._event(copy, EventKind.RETURNED, before)
+
+    def _back_where_it_was(self, copy: Copy) -> None:
+        """A scan that doesn't see a book takes its place away, and remembers it."""
+        lost = self.db.scalar(
+            select(LocationEvent)
+            .where(LocationEvent.copy_id == copy.id, LocationEvent.kind == EventKind.NOT_SEEN)
+            .order_by(LocationEvent.created_at.desc())
+            .limit(1)
+        )
+        place = ((lost.before if lost else None) or {}).get("placement")
+        if place and self.db.get(Compartment, uuid.UUID(place["compartment_id"])):
+            self.db.add(restore_placement(self.library_id, place))
 
     def _move(self, op: Move) -> None:
         copy = self._copy(op.copy_id)
@@ -293,7 +312,9 @@ class _Applier:
         self._event(copy, EventKind.MOVED, before)
 
     def _remove(self, op: Remove) -> None:
-        copy = self._copy(op.copy_id)
+        copy = self._copy(op.copy_id, removed=True)
+        if copy.status == CopyStatus.REMOVED:
+            return  # the other phone was first
         placement = self._placement(copy)
         before = before_state(copy, placement)
         self._close_loans(copy)
@@ -303,17 +324,23 @@ class _Applier:
         self._event(copy, EventKind.REMOVED, before)
 
     def _restore(self, op: Restore) -> None:
-        copy = self._copy(op.copy_id)
-        if copy.status != CopyStatus.REMOVED:
-            return
-        removal = self.db.scalar(
+        """Undo the last thing done to a book: that it was removed, or moved."""
+        copy = self._copy(op.copy_id, removed=True)
+        last = self.db.scalar(
             select(LocationEvent)
-            .where(LocationEvent.copy_id == copy.id, LocationEvent.kind == EventKind.REMOVED)
+            .where(LocationEvent.copy_id == copy.id)
             .order_by(LocationEvent.created_at.desc())
             .limit(1)
         )
-        before = (removal.before if removal else None) or {}
-        now = before_state(copy, None)
+        wanted = EventKind.REMOVED if copy.status == CopyStatus.REMOVED else EventKind.MOVED
+        if last is None or last.kind != wanted:
+            return
+        before = last.before or {}
+        placement = self._placement(copy)
+        now = before_state(copy, placement)
+        if placement is not None:
+            self.db.delete(placement)
+            self.db.flush()
         copy.status = CopyStatus(before.get("status", CopyStatus.ON_SHELF))
         if copy.status == CopyStatus.LENT:
             loan = self.db.scalar(
@@ -327,7 +354,7 @@ class _Applier:
         place = before.get("placement")
         if place and self.db.get(Compartment, uuid.UUID(place["compartment_id"])):
             self.db.add(restore_placement(self.library_id, place))
-        self._event(copy, EventKind.UNDONE, now, "removed by mistake")
+        self._event(copy, EventKind.UNDONE, now, f"{wanted.value} by mistake")
 
     def _copy_notes(self, op: CopyNotes) -> None:
         self._copy(op.copy_id).notes = op.notes.strip() or None
@@ -364,6 +391,7 @@ class _Applier:
         if op.book is not None:
             work_id = save_work(self.db, self.library_id, op.book).id
         wish = WishlistItem(
+            id=op.id,  # the app knows it by this until the server has answered
             library_id=self.library_id,
             user_id=self.user_id,
             work_id=work_id,
@@ -385,13 +413,22 @@ class _Applier:
         room = self.db.get(Room, op.room)
         if room is None or room.library_id != self.library_id:
             raise ScanError("That room doesn't exist")
-        room.name = op.name.strip()
+        taken = self.db.scalar(
+            select(Room).where(
+                Room.library_id == self.library_id,
+                func.lower(Room.name) == op.name.lower(),
+                Room.id != room.id,
+            )
+        )
+        if taken is not None:
+            raise ScanError(f"There is already a room called {taken.name}")
+        room.name = op.name
 
     def _rename_unit(self, op: RenameUnit) -> None:
         unit = self.db.get(Unit, op.unit)
         if unit is None or unit.library_id != self.library_id:
             raise ScanError("That bookcase doesn't exist")
-        unit.name = op.name.strip()
+        unit.name = op.name
 
     def _measure_unit(self, op: MeasureUnit) -> None:
         unit = self.db.get(Unit, op.unit)

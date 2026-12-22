@@ -41,8 +41,8 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate, SeriesRef
 from shelf.imaging import load_image
-from shelf.metadata.base import AsyncCache, MetadataSourceError, RetryPolicy
-from shelf.metadata.matching import author_similarity, title_similarity
+from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
+from shelf.metadata.matching import author_similarity, same_work, title_similarity
 from shelf.metadata.openlibrary import (
     AuthorRecord,
     EditionRecord,
@@ -178,25 +178,48 @@ class Enricher:
         series = await self._wikidata(books)
         slots = asyncio.Semaphore(PARALLEL)
 
+        async def look_up(book: _Book) -> _Found:
+            if not book.ol_key:
+                book.ol_key = await self._find(book)
+            found = await self._open_library(book)
+            if series is None:
+                found.failed = True  # come back for the series; the rest is cached by then
+            ref = (series or {}).get(book.work_id)
+            if ref is not None:
+                found.wikidata_id = ref.source_id
+                found.year = ref.publish_year
+                found.series = [*ref.series, *found.series]
+            if not book.has_cover:
+                found.cover = await self._cover(book, found.record)
+            if not book.has_description and not found.description and not found.failed:
+                found.description = await self._note(book)
+                found.description_source = "model" if found.description else None
+            return found
+
         async def one(book: _Book) -> _Found:
             async with slots:
-                found = await self._open_library(book)
-                if series is None:
-                    found.failed = True  # come back for the series; the rest is cached by then
-                ref = (series or {}).get(book.work_id)
-                if ref is not None:
-                    found.wikidata_id = ref.source_id
-                    found.year = ref.publish_year
-                    found.series = [*ref.series, *found.series]
-                if not book.has_cover:
-                    found.cover = await self._cover(book, found.record)
-                if not book.has_description and not found.description and not found.failed:
-                    found.description = await self._note(book)
-                    found.description_source = "model" if found.description else None
-                return found
+                try:
+                    return await look_up(book)
+                except Exception:  # one odd record must not keep the others from their details
+                    logger.exception("no details for %s", book.title)
+                    return _Found(failed=True)
 
         results = await asyncio.gather(*(one(b) for b in books))
         return {b.work_id: r for b, r in zip(books, results, strict=True)}
+
+    async def _find(self, book: _Book) -> str | None:
+        """The catalogue's record of a book that came in without one: typed in, or read while
+        the catalogue was away. Only when title and author both fit."""
+        if not book.authors:
+            return None
+        query = BookQuery(title=book.title, author=book.authors[0])
+        try:
+            found = await self.openlibrary.search(query)
+        except MetadataSourceError as exc:
+            logger.warning("%s: %s", book.title, exc)
+            return None
+        ours = BookCandidate(source="ours", title=book.title, authors=book.authors)
+        return next((c.work_id for c in found if c.work_id and same_work(ours, c)), None)
 
     async def _wikidata(self, books: Sequence[_Book]) -> dict[uuid.UUID, BookCandidate] | None:
         """The Wikidata work for each book, when title and author both fit.
@@ -302,6 +325,8 @@ class Enricher:
                     work.subjects = result.record.subjects
                 if result.cover:
                     work.cover_image = result.cover
+                if book.ol_key and "openlibrary" not in work.source_ids:
+                    work.source_ids = {**work.source_ids, "openlibrary": book.ol_key}
                 if result.wikidata_id and "wikidata" not in work.source_ids:
                     work.source_ids = {**work.source_ids, "wikidata": result.wikidata_id}
                 self._save_authors(db, work, result.authors)
@@ -372,6 +397,7 @@ class Enricher:
         with self.sessions.begin() as db:
             series = db.get_one(Series, series_id)
             series.members, series.members_fetched_at = members, datetime.now(UTC)
+            _link_ours(db, library_id, series_id, members)
             # A position learned from the full list fills gaps in what single books said.
             for entry in db.scalars(select(SeriesEntry).where(SeriesEntry.series_id == series_id)):
                 if entry.position_sort is None:
@@ -384,6 +410,46 @@ class Enricher:
                         entry.position_text = match["position"]
                         entry.position_sort = ordinal_number(match["position"])
             bump(db, library_id)
+
+
+def _link_ours(
+    db: Session, library_id: uuid.UUID, series_id: uuid.UUID, members: Sequence[dict[str, Any]]
+) -> None:
+    """Books of ours that are on the list of volumes belong to the series, also when their own
+    record doesn't say so. Otherwise "Angels & Demons" would be missing while it stands there."""
+    linked = set(db.scalars(select(SeriesEntry.work_id).where(SeriesEntry.series_id == series_id)))
+    inside = select(EditionContent.work_id).join(Copy, Copy.edition_id == EditionContent.edition_id)
+    ours = db.scalars(
+        select(Work).where(
+            or_(
+                Work.id.in_(select(Copy.work_id).where(Copy.library_id == library_id)),
+                Work.id.in_(inside.where(Copy.library_id == library_id)),
+            )
+        )
+    ).all()
+    writers = {name for w in ours if w.id in linked for name in _names(w)}
+    for work in ours:
+        if work.id in linked:
+            continue
+        for m in members:
+            if title_similarity(work.title, m["title"]) < 0.92:
+                continue
+            theirs = m.get("authors") or writers
+            if any(author_similarity(a, b) >= 0.85 for a in _names(work) for b in theirs):
+                db.add(
+                    SeriesEntry(
+                        series_id=series_id,
+                        work_id=work.id,
+                        position_text=m.get("position"),
+                        position_sort=ordinal_number(m.get("position")),
+                    )
+                )
+                break
+    db.flush()
+
+
+def _names(work: Work) -> list[str]:
+    return [a.author.name for a in work.authors]
 
 
 def first_year(

@@ -84,7 +84,7 @@ def build_snapshot(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> di
         "series": _series(db, works, owned),
         "copies": copies,
         "items": _items(db, library_id),
-        "states": _states(db, library_id),
+        "states": _states(db, library_id, works),
         "wishlist": _wishlist(db, library_id, [w for w in works if w["id"] in owned], authors),
     }
 
@@ -109,7 +109,9 @@ def _people(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
     ]
 
 
-def _states(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+def _states(
+    db: Session, library_id: uuid.UUID, works: Sequence[dict[str, Any]]
+) -> list[dict[str, Any]]:
     return [
         clean(
             {
@@ -123,7 +125,11 @@ def _states(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
         for s in db.scalars(
             select(UserBookState)
             .join(Membership, Membership.user_id == UserBookState.user_id)
-            .where(Membership.library_id == library_id)
+            .where(
+                Membership.library_id == library_id,
+                # Somebody can belong to more than one library; their notes there stay there.
+                UserBookState.work_id.in_([uuid.UUID(w["id"]) for w in works]),
+            )
         )
     ]
 
@@ -273,6 +279,7 @@ def _items(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
                         "box": _round_box(placement.box),
                         "lean": round(placement.lean_deg, 1) or None,
                         "flat": placement.orientation == Orientation.FLAT or None,
+                        "front": placement.orientation == Orientation.FACE_OUT or None,
                         "order": placement.reading_order,
                         "image": placement.image,
                         "colour": placement.colour,
@@ -481,7 +488,7 @@ def _authors(db: Session, works: Sequence[dict[str, Any]]) -> list[dict[str, Any
 
 def _series(db: Session, works: Sequence[dict[str, Any]], owned: set[str]) -> list[dict[str, Any]]:
     """Series with every known volume, and which of them are in the house."""
-    titles = {w["id"]: w["title"] for w in works}
+    titles = {w["id"]: w["title"] for w in works if w["id"] in owned}
     entries: dict[uuid.UUID, list[SeriesEntry]] = defaultdict(list)
     for entry in db.scalars(
         select(SeriesEntry).where(SeriesEntry.work_id.in_([uuid.UUID(w) for w in titles]))

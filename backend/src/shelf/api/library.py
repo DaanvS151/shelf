@@ -10,6 +10,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
+from sqlalchemy.exc import OperationalError
 from starlette.concurrency import run_in_threadpool
 
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
@@ -60,6 +61,12 @@ async def ops(body: Changes, services: ServicesDep, visitor: VisitorDep) -> dict
         except ValidationError as exc:
             logger.warning("bad change from the app: %s", exc)
             return {"id": op.get("id"), "ok": False, "error": "The server didn't understand this"}
+        except OperationalError as exc:  # the database is away: the phone keeps it for later
+            raise HTTPException(503, "The library can't be reached right now") from exc
+        except Exception:
+            # Sent again it would fail again, and hold up everything after it.
+            logger.exception("the change %r from the app can't be kept", op.get("kind"))
+            return {"id": op.get("id"), "ok": False, "error": "That change could not be saved"}
 
     results = [await run_in_threadpool(apply, op) for op in body.ops]
     if any(op.get("kind") in BRINGS_BOOKS for op in body.ops):

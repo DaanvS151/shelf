@@ -23,6 +23,7 @@ Secrets are never in the file: each endpoint names the environment variable hold
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 from enum import StrEnum
@@ -32,12 +33,21 @@ from typing import Any
 import httpx
 import yaml
 from pydantic import BaseModel, Field
+from pydantic_ai.exceptions import (
+    AgentRunError,
+    ContentFilterError,
+    FallbackExceptionGroup,
+    ModelAPIError,
+    OutputTokenLimitExceeded,
+)
 from pydantic_ai.models import Model
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
+
+logger = logging.getLogger(__name__)
 
 
 class EndpointKind(StrEnum):
@@ -60,6 +70,17 @@ class WhenLocalDown(StrEnum):
 class Pace(StrEnum):
     BRISK = "brisk"  # a typed question
     INSTANT = "instant"  # a spoken one: a second of silence is long
+
+
+# How many seconds a model gets before the next one in the chain is asked. Settings of an
+# endpoint go before these.
+PATIENCE: dict[Pace | None, dict[str, Any]] = {
+    None: {"request_timeout": 240},  # a full shelf takes a slow model a few minutes
+    Pace.BRISK: {"request_timeout": 120, "first_event_timeout": 30},
+    Pace.INSTANT: {"request_timeout": 60, "first_event_timeout": 15},
+}
+# A refusal, or an answer that broke off, is as useless as an error.
+NEXT_MODEL_AFTER = (ModelAPIError, OutputTokenLimitExceeded, ContentFilterError)
 
 
 class OutputMode(StrEnum):
@@ -127,6 +148,10 @@ class LocalModelUnavailable(RuntimeError):
     """The role is configured to wait for its local model, and that model is down."""
 
 
+# Everything that comes down to: no model could answer just now.
+MODEL_TROUBLE = (AgentRunError, FallbackExceptionGroup, LocalModelUnavailable)
+
+
 def build_endpoint_model(
     config: ModelsConfig,
     name: str,
@@ -142,7 +167,8 @@ def build_endpoint_model(
     config.check_allowed(name, endpoint)
     env = dict(os.environ) if env is None else env
     api_key = env.get(endpoint.api_key_env) if endpoint.api_key_env else None
-    settings = {**endpoint.settings, **(endpoint.paces.get(pace, {}) if pace else {})} or None
+    paced = endpoint.paces.get(pace, {}) if pace else {}
+    settings = {**PATIENCE[pace], **endpoint.settings, **paced}
     if endpoint.kind == EndpointKind.OPENAI_COMPATIBLE:
         if not endpoint.base_url:
             raise ValueError("openai_compatible endpoints need a base_url")
@@ -218,6 +244,7 @@ class ModelRouter:
         """
         rc = self.config.roles[role]
         names: list[str] = []
+        env = os.environ if self.env is None else self.env
         client = self._client or httpx.AsyncClient()
         try:
             for name in rc.chain:
@@ -226,6 +253,13 @@ class ModelRouter:
                     if rc.when_local_down == WhenLocalDown.WAIT:
                         raise LocalModelUnavailable(f"{name} is not answering")
                     continue
+                if (
+                    not endpoint.local
+                    and endpoint.api_key_env
+                    and not env.get(endpoint.api_key_env)
+                ):
+                    logger.info("%s is skipped: %s is not set", name, endpoint.api_key_env)
+                    continue
                 names.append(name)
         finally:
             if self._client is None:
@@ -233,7 +267,9 @@ class ModelRouter:
         if not names:
             raise LocalModelUnavailable(f"no endpoint available for role {role}")
         models = [build_endpoint_model(self.config, n, self.env, pace) for n in names]
-        model = models[0] if len(models) == 1 else FallbackModel(*models)
+        model = models[0]
+        if len(models) > 1:
+            model = FallbackModel(*models, fallback_on=NEXT_MODEL_AFTER)
         if self.replay_dir:
             from shelf.ai.replay import ReplayModel
 

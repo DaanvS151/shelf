@@ -227,7 +227,7 @@ def test_details_arrive_after_a_scan(phone):
         if snapshot["series"] and all("about" in w for w in snapshot["works"]):
             break
         time.sleep(0.1)
-    assert dune["about"] == "What Dune is about."
+    assert dune["about"] == "What Dune is about, in one line."
     author = next(a for a in snapshot["authors"] if a["id"] == dune["authors"][0])
     assert author["bio"] == "Frank Herbert wrote books."
     (series,) = snapshot["series"]

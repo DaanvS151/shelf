@@ -27,7 +27,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.usage import UsageLimits
 
 from shelf.ai.librarian import Citations, LibrarianDeps, librarian
-from shelf.ai.models import Pace, Role
+from shelf.ai.models import MODEL_TROUBLE, Pace, Role
 from shelf.ai.personas import PERSONAS, company
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
@@ -59,15 +59,24 @@ async def lens(
     photo: Annotated[UploadFile | None, File()] = None,
     isbn: Annotated[str | None, Form()] = None,
 ) -> dict[str, Any]:
-    """Which books are in this photo (or behind this barcode), and do we have them?"""
+    """Which books are in this photo (or behind this barcode), and do we have them?
+
+    With both, the photo is only read when no catalogue knows the barcode.
+    """
+    if not isbn and photo is None:
+        raise HTTPException(422, "Send a photo or an ISBN")
     edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
     started = time.monotonic()
-    if isbn:
-        books = await services.lens.check_isbn(isbn, edition.view)
-    elif photo is not None:
-        books = await services.lens.look(await photo_bytes(photo), edition.view)
-    else:
-        raise HTTPException(422, "Send a photo or an ISBN")
+    books = await services.lens.check_isbn(isbn, edition.view) if isbn else []
+    if not books and photo is not None:
+        data = await photo_bytes(photo)
+        try:
+            books = await services.lens.look(data, edition.view)
+        except ValueError as exc:
+            raise HTTPException(422, "This picture can't be opened. Try another photo") from exc
+        except MODEL_TROUBLE as exc:
+            logger.warning("the lens could not read a photo: %r", exc)
+            raise HTTPException(409, "The reader isn't answering. Try again in a moment") from exc
     return {"books": books, "seconds": round(time.monotonic() - started, 1)}
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import uuid
 from typing import Annotated, Any
 
@@ -14,6 +15,7 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from shelf.ai.models import MODEL_TROUBLE
 from shelf.api.deps import DbDep, ServicesDep, VisitorDep
 from shelf.db.models import (
     Capture,
@@ -31,6 +33,7 @@ from shelf.services.house import NewUnit, add_unit, remove_unit
 from shelf.services.scans import ScanError
 from shelf.services.snapshot import question_for_the_app
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["scanning"])
 
 MAX_PHOTO_BYTES = 40 * 1024 * 1024
@@ -272,9 +275,14 @@ async def hint(
     """The person knows something the checker didn't; ask it to look again."""
     with services.sessions() as db:
         _own_item(db, visitor, item_id)
-    answer = await services.reviews.hint(item_id, visitor.user_id, body.text)
+    try:
+        answer = await services.reviews.hint(item_id, visitor.user_id, body.text)
+    except MODEL_TROUBLE as exc:
+        logger.warning("the checker couldn't look again: %r", exc)
+        raise ScanError("The checker can't be reached right now. Try again in a moment.") from exc
     if "copy" in answer:
         await services.jobs.enrich(visitor.library_id)
+    if "copy" in answer or "prop" in answer:
         return answer
     return {"question": question_for_the_app(answer)}
 

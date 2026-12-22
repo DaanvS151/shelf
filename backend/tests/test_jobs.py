@@ -1,0 +1,241 @@
+"""Work in the background: every photo gets its chances, every scan is finished, and only once."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import timedelta
+from typing import Any
+
+import pytest
+from procrastinate.testing import InMemoryConnector
+from pydantic_ai import ModelHTTPError
+
+from shelf.ai.models import LocalModelUnavailable, Role
+from shelf.config import Settings
+from shelf.db.models import Capture, ScanSession
+from shelf.wiring import Services, running_services
+from tests.fake_web import FakeWeb
+from tests.services.test_ops import BOOKS, Home
+from tests.virtual_shelf import SHELVES, FakeRouter, VirtualShelf
+
+pytestmark = pytest.mark.db
+
+
+class Reader(FakeRouter):
+    """Reads the left shelf, once it is back from being away."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.shelf, self.regions = VirtualShelf(BOOKS[:3]), [SHELVES["A-1-1"]]
+        self.away = self.broken = 0
+
+    async def model_for(self, role: Role, pace: Any = None) -> Any:
+        if role == Role.SPINE_READER and self.broken:
+            self.broken -= 1
+            raise ModelHTTPError(400, "home-model", "the picture makes no sense to me")
+        if role == Role.SPINE_READER and self.away:
+            self.away -= 1
+            raise LocalModelUnavailable("the local model is not answering")
+        return await super().model_for(role, pace)
+
+
+class Details:
+    """Stands in for looking up book details."""
+
+    def __init__(self) -> None:
+        self.away, self.asked = 0, []
+
+    async def run(self, library_id: uuid.UUID) -> None:
+        if self.away:
+            self.away -= 1
+            raise ConnectionError("the book database is not answering")
+        self.asked.append(library_id)
+
+
+def fail(scan: uuid.UUID) -> None:
+    raise ConnectionError("the database is restarting")
+
+
+class Work:
+    """A server with its queue in memory, and a home with books on the left shelf."""
+
+    def __init__(self, home: Home, services: Services, queue: InMemoryConnector) -> None:
+        self.home, self.services, self.queue = home, services, queue
+        self.reader, self.details = Reader(), Details()
+        services.scans.router, services.enricher = self.reader, self.details
+        services.jobs.app.periodic_registry.periodic_tasks.clear()  # the clock doesn't interfere
+
+    def waiting(self, task: str) -> list[dict[str, Any]]:
+        jobs = self.queue.jobs.values()
+        return [j for j in jobs if j["task_name"] == task and j["status"] in ("todo", "doing")]
+
+    async def run(self) -> None:
+        """Everything that waits is done; what should be tried again later is tried at once."""
+        for _ in range(10):
+            await self.services.jobs.app.run_worker_async(wait=False, install_signal_handlers=False)
+            later = [j for j in self.queue.jobs.values() if j["status"] == "todo"]
+            for job in later:
+                job["scheduled_at"] = None
+            if not later:
+                return
+        raise AssertionError(f"never done with {later}")
+
+    async def tick(self, task: str) -> None:
+        """What the clock does every ten minutes, or at night."""
+        await self.services.jobs.app.configure_task(task).defer_async(timestamp=0)
+        await self.run()
+
+    async def scan(self, *ages: int) -> uuid.UUID:
+        """A scan with a photo of the left shelf for each of these numbers of minutes ago."""
+        scan = self.services.scans.start(self.home.library, self.home.user)
+        photo, left = self.reader.shelf.photo(SHELVES["A-1-1"]), uuid.UUID(self.home.left)
+        for minutes in ages:
+            capture = self.services.scans.add_photo(scan, photo, compartment_id=left)
+            with self.home.sessions.begin() as db:
+                db.get_one(Capture, capture).created_at -= timedelta(minutes=minutes)
+            await self.services.jobs.photo_added(capture)
+        return scan
+
+    def seen(self, scan: uuid.UUID) -> tuple[str, dict[str, Any]]:
+        """How far a scan is, and what it found."""
+        with self.home.sessions() as db:
+            session = db.get_one(ScanSession, scan)
+            return session.status.value, session.change_report or {}
+
+
+@pytest.fixture
+async def work(database_url, sessions, tmp_path):
+    settings = Settings(database_url=database_url, storage_dir=str(tmp_path), run_jobs=False)
+    queue = InMemoryConnector()
+    parts = {"router": FakeRouter(), "connector": queue, "transport": FakeWeb().transport()}
+    async with running_services(settings, **parts) as services:
+        yield Work(Home(sessions, BOOKS[:3]), services, queue)
+
+
+# ------------------------------------------------------------------------------ photos
+
+
+async def test_a_photo_is_tried_again_when_the_model_was_away(work):
+    scan = await work.scan(0)
+    work.reader.away = 2
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    status, report = work.seen(scan)
+    assert status == "done" and report["failed_photos"] == 0
+    assert report["counts"] == {"unchanged": 3}
+
+
+async def test_photos_wait_for_as_long_as_the_model_is_away(work):
+    """The computer with the model may be off for the night. That is not the photo's fault."""
+    scan = await work.scan(0)
+    work.reader.away = 8
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    status, report = work.seen(scan)
+    assert status == "done" and report["failed_photos"] == 0
+    assert report["counts"] == {"unchanged": 3}
+
+
+async def test_a_photo_that_cannot_be_read_does_not_hold_up_the_scan(work):
+    scan = await work.scan(0)
+    work.reader.broken = 3
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    status, report = work.seen(scan)
+    assert status == "done" and report["failed_photos"] == 1
+    assert work.home.titles(work.home.left) == ["Middlemarch", "Beloved", "The Trial"]
+
+
+async def test_a_photo_is_not_read_twice(work):
+    """The same job can come back after a server went down, just after it was done."""
+    scan = await work.scan(0)
+    await work.run()
+    read = work.reader.calls
+    with work.home.sessions() as db:
+        (capture,) = db.query(Capture.id).filter_by(scan_session_id=scan).one()
+    await work.services.jobs.photo_added(capture)
+    await work.run()
+    assert read and work.reader.calls == read
+
+
+# ------------------------------------------------------------------------------ scans
+
+
+async def test_a_scan_is_finished_once_however_often_it_is_asked(work):
+    scan = await work.scan(0, 0)
+    for _ in range(2):  # a double tap
+        await work.services.jobs.finish_scan(scan)
+    await work.run()
+    done, before = work.seen(scan), work.home.see()
+    assert done[0] == "done"
+    await work.services.jobs.finish_scan(scan)  # and once more, much later
+    await work.run()
+    assert work.seen(scan) == done and work.home.see() == before
+
+
+async def test_a_scan_that_could_not_be_finished_does_not_stay_busy_for_ever(work):
+    """The phone keeps waiting as long as a scan is "processing"."""
+    scan, scans = await work.scan(45), work.services.scans
+    finish, scans.settle = scans.settle, fail
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    scans.settle = finish
+    await work.tick("tidy")
+    assert work.seen(scan)[0] in ("done", "failed")
+
+
+async def test_a_scan_that_failed_can_be_tried_again(work):
+    scan, scans = await work.scan(0), work.services.scans
+    finish, scans.settle = scans.settle, fail
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    assert work.seen(scan)[0] == "failed"
+    scans.settle = finish
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    assert work.seen(scan)[0] == "done"
+
+
+async def test_a_scan_somebody_walked_away_from_is_finished_later(work):
+    left_lying, still_busy = await work.scan(45, 31), await work.scan(45, 5)
+    nothing_yet = await work.scan()
+    await work.run()
+    assert {work.seen(s)[0] for s in (left_lying, still_busy, nothing_yet)} == {"open"}
+    await work.tick("tidy")
+    assert [work.seen(s)[0] for s in (left_lying, still_busy, nothing_yet)] == [
+        "done",
+        "open",
+        "open",
+    ]
+
+
+async def test_work_that_a_server_was_doing_when_it_went_down_is_done_after_all(work):
+    scan = await work.scan(0)
+    await work.services.jobs.finish_scan(scan)
+    (job,) = work.waiting("read_photo")
+    job["status"], job["worker_id"] = "doing", None  # that worker is gone
+    await work.run()
+    assert work.seen(scan)[0] == "processing"
+    await work.tick("tidy")
+    assert work.seen(scan)[0] == "done"
+
+
+# ---------------------------------------------------------------------------- details
+
+
+async def test_details_are_tried_again_when_the_book_database_was_away(work):
+    work.details.away = 2
+    await work.services.jobs.enrich(work.home.library)
+    await work.run()
+    assert work.details.asked == [work.home.library]
+
+
+async def test_every_library_gets_new_details_at_night_once(work, sessions):
+    others = Home(sessions, [])
+    for _ in range(2):  # two books were added, one after the other
+        await work.services.jobs.enrich(work.home.library)
+    await work.run()
+    assert work.details.asked == [work.home.library]
+    await work.tick("nightly")
+    asked = work.details.asked[1:]
+    assert asked.count(work.home.library) == 1 and asked.count(others.library) == 1

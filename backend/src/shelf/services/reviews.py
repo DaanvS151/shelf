@@ -15,7 +15,7 @@ from typing import Any
 from pydantic_ai import ModelMessagesTypeAdapter
 from pydantic_ai.messages import ToolCallPart
 from pydantic_ai.tools import DeferredToolRequests
-from sqlalchemy import select
+from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import ModelRouter, Role
@@ -27,6 +27,7 @@ from shelf.db.models import (
     Detection,
     DetectionStatus,
     EventKind,
+    Loan,
     LocationEvent,
     Placement,
     ReviewItem,
@@ -87,11 +88,8 @@ class ReviewService:
             detection = _detection(db, placement)
             if detection is not None:
                 detection.status = DetectionStatus.NOT_A_BOOK
-            review = _review(db, placement)
-            if review is not None:
-                review.status, review.resolved_by = ReviewStatus.RESOLVED, user_id
-                review.resolved_at = datetime.now(UTC)
-                review.resolution = {"not_a_book": placement.label}
+            answer = {"not_a_book": placement.label}
+            _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
             _update_report(db, placement, {"type": "prop", "title": placement.label})
             bump(db, placement.library_id)
 
@@ -99,10 +97,7 @@ class ReviewService:
         """Nobody knows; stop asking. The item stays on the shelf as unknown."""
         with self.sessions.begin() as db:
             placement = _open_item(db, placement_id)
-            review = _review(db, placement)
-            if review is not None:
-                review.status, review.resolved_by = ReviewStatus.SKIPPED, user_id
-                review.resolved_at = datetime.now(UTC)
+            _answered(db, placement, user_id, ReviewStatus.SKIPPED)
             _update_report(db, placement, {"type": "needs_photo"})
             bump(db, placement.library_id)
 
@@ -111,7 +106,7 @@ class ReviewService:
     ) -> dict[str, Any]:
         """The person knows something ("it's the one with Brighton Rock"): ask the agent again.
 
-        Returns the new question, or ``{"copy": id}`` when the hint settled it.
+        Returns the new question, or what the hint settled: ``{"copy": id}`` or ``{"prop": what}``.
         """
         state = await asyncio.to_thread(self._hint_state, placement_id)
         model = await self.router.model_for(Role.VERIFIER)
@@ -140,6 +135,10 @@ class ReviewService:
                 self.accept, placement_id, user_id, decision.candidate
             )
             return {"copy": str(copy_id), "title": decision.candidate.title}
+        if decision.outcome == Outcome.NOT_A_BOOK:
+            what = decision.rationale.partition(":")[0].strip() or "object"
+            await asyncio.to_thread(self.not_a_book, placement_id, user_id, what)
+            return {"prop": what}
         return await asyncio.to_thread(self._new_question, placement_id, decision)
 
     def _hint_state(self, placement_id: uuid.UUID) -> tuple[Any, Spot, Decision, dict[str, Any]]:
@@ -199,8 +198,8 @@ def attach(
 ) -> Copy:
     """Turn an unidentified item on a shelf into a book of the library.
 
-    If the library is missing a copy of exactly this book, that copy has been found again;
-    otherwise it is a new one.
+    If the library is missing a copy of exactly this book, or somebody had it with them, that
+    copy is back; otherwise it is a new one.
     """
     reading = final_reading(detection) if detection else None
     if reading is not None and reading.title and book.source != "model":
@@ -213,13 +212,24 @@ def attach(
         .where(
             Copy.library_id == placement.library_id,
             Copy.work_id == work.id,
-            Copy.status.in_([CopyStatus.MISSING, CopyStatus.ON_SHELF]),
-            Placement.id.is_(None),
+            or_(
+                Copy.status.in_([CopyStatus.OUT, CopyStatus.LENT]),
+                and_(
+                    Copy.status.in_([CopyStatus.MISSING, CopyStatus.ON_SHELF]),
+                    Placement.id.is_(None),
+                ),
+            ),
         )
         .limit(1)
     )
     if lost is not None:
-        before = before_state(lost, None)
+        stood = db.scalar(select(Placement).where(Placement.copy_id == lost.id))
+        before = before_state(lost, stood)
+        db.execute(delete(Placement).where(Placement.copy_id == lost.id))
+        for loan in db.scalars(
+            select(Loan).where(Loan.copy_id == lost.id, Loan.returned_on.is_(None))
+        ):
+            loan.returned_on = datetime.now(UTC).date()
         copy, kind = lost, EventKind.FOUND
         copy.status, copy.confirmed = CopyStatus.ON_SHELF, True
         copy.spine_image = placement.image or copy.spine_image
@@ -259,7 +269,7 @@ def attach(
 
 
 def _open_item(db: Session, placement_id: uuid.UUID) -> Placement:
-    placement = db.get(Placement, placement_id)
+    placement = db.get(Placement, placement_id, with_for_update=True)  # two people, one question
     if placement is None:
         raise ScanError("That item is no longer there; a newer scan replaced it")
     if placement.copy_id is not None:
@@ -282,6 +292,29 @@ def _review(db: Session, placement: Placement) -> ReviewItem | None:
         )
         .limit(1)
     )
+
+
+def _answered(
+    db: Session,
+    placement: Placement,
+    user_id: uuid.UUID | None,
+    status: ReviewStatus,
+    resolution: dict[str, Any] | None = None,
+) -> None:
+    """Keep what a person said about an item, so that no later scan asks it again."""
+    if placement.detection_id is None:
+        return
+    review = db.scalar(
+        select(ReviewItem)
+        .where(ReviewItem.detection_id == placement.detection_id)
+        .order_by(ReviewItem.created_at.desc())
+        .limit(1)
+    )
+    if review is None:
+        review = ReviewItem(library_id=placement.library_id, detection_id=placement.detection_id)
+        db.add(review)
+    review.status, review.resolution = status, resolution
+    review.resolved_by, review.resolved_at = user_id, datetime.now(UTC)
 
 
 def _update_report(db: Session, placement: Placement, change: dict[str, Any]) -> None:
