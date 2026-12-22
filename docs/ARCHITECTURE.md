@@ -369,6 +369,10 @@ Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
   come from one large picture per bookcase that the server puts together from the cut-outs
   ([`services/atlas.py`](../backend/src/shelf/services/atlas.py)). A book without a usable picture
   gets a spine with its title set in type.
+- That picture is fine enough to read a shelf from where you stand. Come closer, and the books in
+  view get their full picture on a second sheet a moment later (`close.ts`).
+- The tiles of the blue room mirror the bookcase: the room is drawn a second time, small and from
+  below the floor (`polished.ts`). A phone that can't keep up gets a dull floor.
 - Nothing is drawn while nothing moves, so the phone stays cool.
 - The room is stretched to the measured size of the bookcase, so after a tape measurement nothing
   has to be made again.

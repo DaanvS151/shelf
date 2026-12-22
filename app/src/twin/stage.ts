@@ -3,7 +3,7 @@
  *
  * It draws only while something moves, so a phone in your hand stays cool.
  */
-import { Box3, CustomToneMapping, Matrix4, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Box3, type BufferGeometry, CustomToneMapping, Matrix4, type Mesh, PerspectiveCamera, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Id, Unit } from '../data/types';
 import { asItIs, blocksOf, footOf, solidsOf, sorted, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
@@ -14,6 +14,7 @@ import { Sounds } from './decor/sound';
 import { Hero, type HeroBook } from './hero';
 import type { Time } from './light';
 import { plainRoom } from './plain';
+import { Polished } from './polished';
 import { loadRoom, NoSuchRoom, picture, type RoomModel } from './room';
 import type { Library } from '../data/library';
 
@@ -83,6 +84,7 @@ export class Stage {
   private room?: RoomModel;
   private books?: Books;
   private closeUps?: CloseUps;
+  private polished?: Polished;
   private hero?: Hero;
   private returning: Hero[] = [];
   private things: Thing[] = [];
@@ -193,8 +195,14 @@ export class Stage {
     this.home(true);
     this.wake();
     if (this.wish !== time) void this.light(this.wish);
-    void this.furnish();
+    void this.furnish().then(() => this.polish(room));
     return Boolean(sheet) || !shown.sheet;
+  }
+
+  /** A tiled floor gets its shine once everything it mirrors is there. */
+  private polish(room: RoomModel) {
+    const floor = room.group.getObjectByName('floor') as Mesh<BufferGeometry, ShaderMaterial> | undefined;
+    if (floor && this.room === room) this.polished = new Polished(this.renderer, this.scene, floor, this.camera, () => this.wake());
   }
 
   /** Puts the ornaments in their places, one after the other so nothing stutters. */
@@ -580,11 +588,16 @@ export class Stage {
     this.placePlates();
     if (this.fewer) this.scaleTo(this.fewer); // this empties the canvas, so only just before drawing
     this.fewer = undefined;
-    this.renderer.render(this.scene, this.camera);
+    this.paint();
     // Slower than the screen: draw fewer pixels while moving, and all of them once at rest.
     if (moving) {
       this.slow = mix(this.slow, raw, 0.1);
       if (this.slow > 26 && this.ratio > 1) [this.fewer, this.slow] = [Math.max(1, this.ratio * 0.85), 18];
+      else if (this.slow > 34 && this.polished) {
+        // Still too much for this phone: then a dull floor.
+        this.polished.dispose();
+        this.polished = undefined;
+      }
       this.sharp = false;
       this.frame = requestAnimationFrame((next) => this.tick(next));
     } else if (!this.sharp) {
@@ -593,10 +606,15 @@ export class Stage {
       const full = Math.min(devicePixelRatio || 1, 2.5);
       if (this.ratio !== full) {
         this.scaleTo(full);
-        this.renderer.render(this.scene, this.camera);
+        this.paint();
       }
     }
   };
+
+  private paint() {
+    this.polished?.draw(this.camera);
+    this.renderer.render(this.scene, this.camera);
+  }
 
   private scaleTo(ratio: number) {
     this.ratio = ratio;
@@ -986,7 +1004,7 @@ export class Stage {
     this.sharp = false;
     if (this.room) {
       this.placeCamera();
-      this.renderer.render(this.scene, this.camera); // the new canvas is empty until something is drawn
+      this.paint(); // the new canvas is empty until something is drawn
     }
     this.wake();
   }
@@ -1002,6 +1020,8 @@ export class Stage {
     this.closeUps?.dispose();
     this.closeUps = undefined;
     this.unfurnish();
+    this.polished?.dispose();
+    this.polished = undefined;
     if (this.room) this.scene.remove(this.room.group);
     this.room?.dispose();
     this.books = undefined;

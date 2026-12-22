@@ -91,6 +91,40 @@ def tiles(size, across, grout_share, colours, grout, seed, mottle=9.0) -> Image.
     return picture(mix(np.ones(3), np.ones(3), line) * 0 + out * (1 - line[..., None]) + (hexa(grout) + cloud[..., None] * 0.6) * line[..., None])
 
 
+def glazed(size, across, joint, stone, vein, grout, seed) -> Image.Image:
+    """Glazed floor tiles printed like limestone: each its own piece of it, with fine veins and grains
+    and a clean joint. The edge is rounded, so it catches the light."""
+    y, x = np.mgrid[0:size, 0:size] / size * across
+    rng = np.random.default_rng(seed)
+    row, column = np.floor(y).astype(int) % across, np.floor(x).astype(int) % across
+
+    def piece(field):
+        """Every tile shows another part of the stone."""
+        out = np.empty_like(field)
+        for r in range(across):
+            for c in range(across):
+                there = (row == r) & (column == c)
+                moved = np.roll(field, (rng.integers(size), rng.integers(size)), (0, 1))
+                turned = [moved, moved[::-1], moved[:, ::-1], moved[::-1, ::-1]][rng.integers(4)]
+                out[there] = turned[there]
+        return out
+
+    cloud = piece(noise(size, 0.16, 0.055, seed))
+    ridges = np.abs(noise(size, 0.11, 0.035, seed + 1) + 0.35 * noise(size, 0.02, 0.012, seed + 2))
+    veins = piece(np.exp(-((ridges / 0.05) ** 2)) * np.clip(0.4 + noise(size, 0.2, 0.2, seed + 3), 0, 1))
+    grains = piece(noise(size, 0.003, 0.003, seed + 4))
+    pores = piece(np.clip(noise(size, 0.005, 0.004, seed + 5) - 0.95, 0, 1))
+    tint = rng.uniform(-3.5, 3.5, (across, across))[row, column]
+    out = mix(hexa(stone), hexa(vein), np.clip(0.3 + 0.22 * cloud + 0.4 * veins + 0.5 * pores, 0, 1))
+    out = out + (tint + grains * 2.4)[..., None]
+    edge = np.minimum(np.minimum(x % 1, 1 - x % 1), np.minimum(y % 1, 1 - y % 1))
+    rim = np.exp(-(((edge - joint) / 0.0035) ** 2)) * 7 - np.exp(-(((edge - joint) / 0.014) ** 2)) * 5
+    out = out + rim[..., None]
+    line = np.clip((joint - edge) / 0.002 + 0.5, 0, 1)[..., None]
+    sand = noise(size, 0.004, 0.004, seed + 6) * 7 + noise(size, 0.05, 0.05, seed + 7) * 4
+    return picture(out * (1 - line) + (hexa(grout) + sand[..., None]) * line)
+
+
 def linen(size, colour, seed) -> Image.Image:
     weave = noise(size, 0.12, 0.0022, seed) * 5 + noise(size, 0.0022, 0.12, seed + 1) * 5
     return picture(hexa(colour) + weave[..., None])
@@ -232,7 +266,7 @@ ALL = {
     "wall-teal": lambda: plaster(1024, "#5b7e92", 4),
     "plaster": lambda: plaster(1024, "#e6e1d6", 5),
     "ceiling": lambda: plaster(1024, "#ece8df", 6),
-    "floor": lambda: tiles(1024, 2, 0.011, ("#cfc0a8", "#b9a78d"), "#6b6157", 7),
+    "floor": lambda: glazed(1024, 2, 0.0065, "#d3c5af", "#ad9a80", "#756b60", 7),
     "kitchen": lambda: tiles(1024, 4, 0.012, ("#d9d3c4", "#cdc6b4"), "#a59e8f", 9, 4),
     "linen": lambda: linen(512, "#e3dccd", 10),
     "rug": rug,

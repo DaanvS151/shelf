@@ -6,7 +6,9 @@ import shutil
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
+from PIL import Image
 
 WORK, TEXTURES, OUT, SNAPSHOT = (Path(a) for a in sys.argv[1:5])
 MM = 0.001
@@ -81,6 +83,29 @@ def places() -> dict[str, tuple]:
     return out
 
 
+# Brighter than this looks the same in the app (see seenLight in app/src/twin/light.ts).
+BRIGHTEST = 5.0
+
+
+def finer(path: Path, lit: dict, out: Path) -> None:
+    """The light on a room in smaller steps. A sunny window frame is many times brighter than the
+    ceiling, and with 256 steps for both the ceiling gets bands, each with a tint of its own. So
+    those steps are smoothed out, and what is very bright gives its share to the rest."""
+    root = cv2.imread(str(path)).astype(np.float32) / 255
+    # Only differences of a few steps are smoothed: a shadow keeps its edge.
+    smooth = cv2.bilateralFilter(root, 15, 4.5 / 255, 6)
+    light = cv2.cvtColor(smooth, cv2.COLOR_BGR2YCrCb)
+    tint = cv2.bilateralFilter(light, 21, 3.5 / 255, 9)
+    light[..., 1:] = tint[..., 1:]
+    root = np.clip(cv2.cvtColor(light, cv2.COLOR_YCrCb2BGR), 0, 1)
+    scale = min(lit["scale"], BRIGHTEST)
+    root = np.minimum(root * (lit["scale"] / scale) ** (1 / 3), 1)
+    lit["scale"] = round(scale, 4)
+    pixels = root * 255 + np.random.default_rng(1).uniform(-0.5, 0.5, root.shape[:2])[..., None]
+    rgb = cv2.cvtColor(np.clip(np.round(pixels), 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)
+    Image.fromarray(rgb).save(out, quality=93, method=6, use_sharp_yuv=True)
+
+
 OUT.mkdir(parents=True, exist_ok=True)
 used = {"pine", "plaster"}  # also for bookcases nobody has modelled
 for name, bounds in ROOMS.items():
@@ -95,9 +120,12 @@ for name, bounds in ROOMS.items():
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir()
     (target / "room.bin").write_bytes(lift_out(room, (source / "room.bin").read_bytes(), places()))
-    for sets in [*room["light"].values(), room["around"]]:
+    for group, sets in [*room["light"].items(), ("around", room["around"])]:
         for lit in sets.values():
-            shutil.copy(source / lit["image"], target)
+            if group in ("room", "case"):
+                finer(source / lit["image"], lit, target / lit["image"])
+            else:
+                shutil.copy(source / lit["image"], target)
     (target / "room.json").write_text(json.dumps(room, separators=(",", ":")))
     used |= {p["material"].partition("@")[0] for p in room["pieces"]} - set(room["plain"])
 for name in used | {"paint-black"}:

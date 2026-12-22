@@ -1,28 +1,5 @@
 /** The room round a bookcase: the shape and the light were made in Blender (see /twin). */
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  CanvasTexture,
-  Color,
-  DoubleSide,
-  FrontSide,
-  Group,
-  LatheGeometry,
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  Mesh,
-  MeshMatcapMaterial,
-  RepeatWrapping,
-  ShaderMaterial,
-  SphereGeometry,
-  Sprite,
-  SpriteMaterial,
-  SRGBColorSpace,
-  Texture,
-  Vector2,
-  Vector3,
-} from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, FrontSide, Group, LatheGeometry, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshMatcapMaterial, RepeatWrapping, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Texture, Vector2, Vector3 } from 'three';
 import { bytes } from '../api';
 import type { Fixture } from './decor';
 import { colour3, LIGHT, moods, nothing, type Moods, type Time } from './light';
@@ -144,6 +121,11 @@ uniform float gloss, metal, blur;
 #ifdef STEPS_ASIDE
 uniform float aside;
 #endif
+#ifdef MIRRORED
+uniform sampler2D mirrored;
+uniform mat4 toMirror;
+uniform float mirrors;
+#endif
 #ifdef EMPTY_LIGHT
 uniform sampler2D dayEmpty, eveningEmpty;
 uniform vec2 emptyScale;
@@ -188,6 +170,18 @@ void main() {
   #ifdef INDOORS
   open *= mix(0.1, 1.0, max(n.z, 0.0)); // the inside of a shelf faces the shelf, not the room
   #endif
+  #ifdef MIRRORED
+  // Tiles: the joints are dull, and the glaze is never quite flat.
+  float here = dot(texture2D(map, vTile).rgb, vec3(0.333));
+  float glaze = smoothstep(0.2, 0.42, here) * mirrors;
+  vec2 dent = vec2(dot(texture2D(map, vTile + vec2(0.006, 0.0)).rgb, vec3(0.333)), dot(texture2D(map, vTile + vec2(0.0, 0.006)).rgb, vec3(0.333))) - here;
+  vec4 at = toMirror * vec4(vWorld, 1.0);
+  vec2 spot = at.xy / at.w + clamp(dent, -0.12, 0.12) * vec2(0.06, 0.12);
+  // What is further from the floor is seen less sharply; it is also further up in the mirror.
+  vec3 other = textureLod(mirrored, spot, 1.2).rgb * 0.5 + textureLod(mirrored, spot, 2.6).rgb * 0.3 + textureLod(mirrored, spot, 4.0).rgb * 0.2;
+  seen = mix(seen, seen * 0.8 + other * (0.2 + 1.6 * f), glaze);
+  open *= 1.0 - glaze;
+  #endif
   seen += mirror(reflect(-v, n), blur) * mix(vec3(f * gloss * open), base * 1.5, metal) + base * light * metal * 0.7;
   #endif
   gl_FragColor = vec4(seen, solid);
@@ -208,6 +202,7 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
   if (options.drawn) defines.DRAWN_LIGHT = '';
   if (options.indoors) defines.INDOORS = '';
   if (options.empty) defines.EMPTY_LIGHT = '';
+  if (plain === 'floor') defines.MIRRORED = '';
   return new ShaderMaterial({
     name,
     defines,
@@ -225,6 +220,9 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
       gloss: { value: shine?.[0] ?? 0 },
       blur: { value: shine?.[1] ?? 2 },
       metal: { value: options.metal ?? 0 },
+      mirrored: { value: nothing },
+      toMirror: { value: new Matrix4() },
+      mirrors: { value: 0 },
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
