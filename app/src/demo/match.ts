@@ -66,7 +66,15 @@ const forms = once((title): Form[] =>
     .map((f) => ({ text: f.join(' '), sorted: [...f].sort().join(' '), letters: [...f.join(' ')].sort().join('') })),
 );
 
-const numbers = once((text) => new Set(text.match(/\d+/g)));
+const COUNTED = [['i', 'one', 'first'], ['ii', 'two', 'second'], ['iii', 'three', 'third'], ['iv', 'four', 'fourth'], ['v', 'five', 'fifth'], ['vi', 'six', 'sixth'], ['vii', 'seven', 'seventh'], ['viii', 'eight', 'eighth'], ['ix', 'nine', 'ninth'], ['x', 'ten', 'tenth'], ['xi', 'eleven', 'eleventh'], ['xii', 'twelve', 'twelfth']];
+/** In digits, or written out where a part is numbered: "Part Two", "Vol. II". */
+const numbers = once((text) => {
+  const parts = [...words(text).join(' ').matchAll(/\b(?:part|volume|vol|book|deel|boek) (\p{L}+)/gu)].flatMap(([, said]) => {
+    const n = COUNTED.findIndex((names) => names.includes(said)) + 1;
+    return n ? [String(n)] : [];
+  });
+  return new Set([...(text.match(/\d+/g) ?? []), ...parts]);
+});
 const isWithin = (a: Set<string>, b: Set<string>) => [...a].every((n) => b.has(n));
 
 /** Volume 3 is not volume 4, and two titles that begin with the name of their series and go on in another way are two books. */

@@ -25,6 +25,11 @@ describe('two titles', () => {
     expect(sameTitle('The Hobbit: or There and Back Again', 'The Hobbit', 'or There and Back Again')).toBe(1);
   });
 
+  it('are two books when they are two parts of one story, however the parts are numbered', () => {
+    for (const [one, other] of [['The Green Mile: Part One', 'The Green Mile: Part Two'], ['The Green Mile, Part One', 'The Green Mile, Part Two'], ['The Glass Heron: Volume I', 'The Glass Heron: Volume II']]) expect(sameTitle(one, other)).toBeLessThan(0.7);
+    for (const [one, other] of [['The Green Mile: Part Two', 'The Green Mile: Part 2'], ['The Glass Heron: Volume II', 'The Glass Heron: Volume 2']]) expect(sameTitle(one, other)).toBeGreaterThan(0.86);
+  });
+
   it('survive a misread letter', () => {
     expect(sameTitle('The Shinning', 'The Shining')).toBeGreaterThan(0.9);
   });
