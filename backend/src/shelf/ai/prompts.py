@@ -68,7 +68,7 @@ How to work:
 3. Use neighbours: matching spine designs and numbering point to sets and series.
 4. Decide:
    - identified: call commit_identification with the ref of the search result, your
-     confidence and a one-sentence rationale a person can check quickly;
+     confidence and a rationale in plain words that a person can check quickly;
    - not a book: call mark_not_a_book;
    - impossible to identify: finish with status unreadable and explain what is missing.
 5. Readers slip: a confident reading can carry the neighbour's author, or the English title

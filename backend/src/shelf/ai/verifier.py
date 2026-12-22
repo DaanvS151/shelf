@@ -181,7 +181,9 @@ def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolReq
         Args:
             confidence: Your probability that this is right. Below the auto-accept level a
                 person is asked first.
-            rationale: One short sentence a person can check.
+            rationale: One or two short sentences for the person who checks it, in plain
+                words: what the spine says, and what you aren't sure of. Nothing about
+                records, databases or how you work.
             ref: The search result that is this book, e.g. "r3". Leave out only if the book
                 is in no database.
             title: Needed without ref. With ref: only to give a clearer display title.

@@ -19,6 +19,7 @@ old sets are first-class here.
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -43,6 +44,8 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.isbn import extract_isbns, to_isbn13
 from shelf.metadata.matching import authors_similarity, title_similarity
 from shelf.metadata.text import fold
+
+logger = logging.getLogger(__name__)
 
 READER_SURE = 0.8  # a reading this confident stands on its own
 OWNED = 0.86  # match score for "this is our copy"
@@ -356,7 +359,7 @@ def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decisi
             confidence=min(reading.confidence, 0.8),
             candidate=from_reading(reading),
             shortlist=shortlist,
-            rationale="Clearly readable, but not found in the open book databases",
+            rationale="Clearly readable, but I couldn't find this book anywhere",
             needs_check=True,
         )
     readable = reading.title or reading.authors or reading.set_name
@@ -372,7 +375,7 @@ def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decisi
         confidence=reading.confidence,
         candidate=shortlist[0] if shortlist else from_reading(reading),
         shortlist=shortlist,
-        rationale="The reading and the book databases don't quite agree",
+        rationale="What I read and what I found about it don't quite agree",
         needs_check=True,
     )
 
@@ -489,10 +492,9 @@ class Identifier:
         deps = self.verifier_deps(spot)
         try:
             result = await verify_detection(deps, self.verifier_model)
-        except Exception as exc:  # the model or a tool gave up: a person can still decide
-            return so_far.model_copy(
-                update={"rationale": f"{so_far.rationale} (checker unavailable: {exc})"[:500]}
-            )
+        except Exception:  # the model or a tool gave up: a person can still decide
+            logger.warning("%s could not be checked", spot.id, exc_info=True)
+            return so_far
         return decision_from(result, so_far, deps)
 
     def verifier_deps(self, spot: Spot) -> VerifierDeps:

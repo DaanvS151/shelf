@@ -25,19 +25,25 @@ interface Props {
 
 export function InHand({ library, books, at: here }: Props) {
   const [placing, setPlacing] = useState<Verdict>();
+  /** It is another copy of the one that stands here already. */
+  const [second, setSecond] = useState(false);
   const told = inOrder(books.map((v) => renew(v, library)), library);
   const nameOf = (shelf: Id) => brief(library.shelves.get(shelf)?.shelf.name || library.shelves.get(shelf)?.unit.name || '');
+  const place = (v?: Verdict, isSecond = false) => {
+    setPlacing(v);
+    setSecond(isSecond);
+  };
   const put = (v: Verdict, shelf?: Id) => {
-    const copy = copyIn(v, library);
+    const copy = second ? undefined : copyIn(v, library);
     if (!copy) {
       const undo = changeWithUndo({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
       toast(shelf ? `Added to ${nameOf(shelf)}` : 'Added to your library', { action: { label: 'Undo', run: () => void undo() } });
     } else if (shelf) void change({ kind: 'move', copy: copy.id, shelf });
     if (copy && shelf && library.placeOf(copy)) toast('Moved', { action: { label: 'Undo', run: () => void change({ kind: 'restore', copy: copy.id }) } });
     tick();
-    setPlacing(undefined);
+    place();
   };
-  const at = placing && copyIn(placing, library);
+  const at = placing && !second ? copyIn(placing, library) : undefined;
   const near = here && library.shelves.has(here) ? here : undefined;
   return (
     <>
@@ -58,9 +64,14 @@ export function InHand({ library, books, at: here }: Props) {
                         <MoveRight aria-hidden /> Put it on {nameOf(near)}
                       </button>
                     )}
-                    <button type="button" className="chip" onClick={() => setPlacing(v)}>
+                    <button type="button" className="chip" onClick={() => place(v)}>
                       <MoveRight aria-hidden /> {away || !library.placeOf(copy) ? 'Put it on a shelf' : 'It stands elsewhere'}
                     </button>
+                    {library.placeOf(copy) && !away && (
+                      <button type="button" className="chip" onClick={() => place(v, true)}>
+                        <Plus aria-hidden /> This is another copy
+                      </button>
+                    )}
                   </>
                 ) : t.item ? (
                   <Link className="chip" to={`/item/${t.item}`}>
@@ -71,7 +82,7 @@ export function InHand({ library, books, at: here }: Props) {
                     <Link className="chip chip--main" to={`/book/${t.copy.work}?copy=${t.copy.id}`}>
                       <BookOpenText aria-hidden /> Look at yours
                     </Link>
-                    <button type="button" className="chip" onClick={() => setPlacing(v)}>
+                    <button type="button" className="chip" onClick={() => place(v)}>
                       <Plus aria-hidden /> Add this one too
                     </button>
                   </>
@@ -80,12 +91,12 @@ export function InHand({ library, books, at: here }: Props) {
                     <button type="button" className="chip chip--main" onClick={() => put(v, near)}>
                       <Plus aria-hidden /> Add it to {nameOf(near)}
                     </button>
-                    <button type="button" className="chip" onClick={() => setPlacing(v)}>
+                    <button type="button" className="chip" onClick={() => place(v)}>
                       <Plus aria-hidden /> Add it somewhere else
                     </button>
                   </>
                 ) : (
-                  <button type="button" className="chip chip--main" onClick={() => setPlacing(v)}>
+                  <button type="button" className="chip chip--main" onClick={() => place(v)}>
                     <Plus aria-hidden /> Add it to the library
                   </button>
                 )}
@@ -99,7 +110,7 @@ export function InHand({ library, books, at: here }: Props) {
           library={library}
           title={at ? 'Where does it stand?' : 'Where will it stand?'}
           at={at && library.placeOf(at)?.shelf}
-          onClose={() => setPlacing(undefined)}
+          onClose={() => place()}
           onPick={(shelf) => put(placing, shelf)}
           later={at ? undefined : () => put(placing)}
         />

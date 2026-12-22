@@ -16,7 +16,6 @@ import { tick, useSize } from '../lib/hooks';
 import { goBack } from '../lib/router';
 import { capital, plural } from '../lib/text';
 import { sizeOf } from '../lib/geometry';
-import { plainly } from '../lib/why';
 
 export default function ReviewScreen({ library, start, only }: { library: Library; start?: Id; /** Those of one scan. */ only?: Id[] }) {
   // The list as it was when we sat down; answers come off it one by one.
@@ -144,7 +143,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
   const ours = item.copy ? library.bookOf(item) : undefined; // it stood here before, and now it was read in another way
   const [picking, setPicking] = useState(false);
   const [hinting, setHinting] = useState(false);
-  const why = question.why && plainly(question.why, guess?.title);
+  const why = question.why && `${question.why.replace(/[.\s]+$/, '')}.`;
   const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
   const options = useMemo(
     () => (question.options ?? []).filter((o) => o.title !== guess?.title || o.authors?.[0] !== guess?.authors?.[0]),
