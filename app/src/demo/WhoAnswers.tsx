@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Section } from '../components/Bits';
 import { CopyLine } from '../components/CopyLine';
-import { ADDRESS, CONNECTOR, link, type Link } from './openrouter';
+import { ADDRESS, CONNECTOR, PLACE, link, type Link } from './openrouter';
 
 export default function WhoAnswers() {
   const [now, setNow] = useState<Link>();
@@ -30,7 +30,7 @@ export function Answers({ now }: { now: Link }) {
       )}
       {now === 'lapsed' && (
         <p>
-          <b>Claude, for now.</b> OpenRouter wants you to sign in again, as it does every week. On claude.ai, open Settings, then Connectors, tap {CONNECTOR} and choose Connect.
+          <b>Claude, for now.</b> OpenRouter wants you to sign in again, as it does every week. On claude.ai, open Customize, then Connectors, tap {CONNECTOR} and choose Connect.
         </p>
       )}
       {now === 'none' && (
@@ -41,8 +41,11 @@ export function Answers({ now }: { now: Link }) {
           <details>
             <summary>Connect OpenRouter</summary>
             <ol>
-              <li>Open claude.ai in Chrome, not in the Claude app.</li>
-              <li>Go to Settings, Connectors, and add a custom connector.</li>
+              <li>
+                Open this page in Chrome, not in the Claude app.
+                <CopyLine label="Page" text={PLACE} />
+              </li>
+              <li>Tap + and choose Add custom connector. In a team account only an owner can do this.</li>
               <li>
                 Give it exactly this name and address, and leave the rest empty.
                 <CopyLine label="Name" text={CONNECTOR} />
