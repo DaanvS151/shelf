@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import gzip
 import logging
 import uuid
 from typing import Any
@@ -35,13 +36,21 @@ def snapshot(request: Request, visitor: VisitorDep, room: RoomDep) -> Response:
     """The whole library. Send back the ETag to hear only whether it changed."""
     revision = room.revision(visitor.library_id)
     etag = room.etag(visitor.library_id, visitor.user_id, revision)
-    headers = {"ETag": etag, "Cache-Control": "private, no-cache", "Vary": "Cookie"}
+    headers = {
+        "ETag": etag,
+        "Cache-Control": "private, no-cache",
+        "Vary": "Cookie, Accept-Encoding",
+    }
     if request.headers.get("if-none-match") == etag:
         response = Response(status_code=304, headers=headers)
     else:
         edition = room.current(visitor.library_id, visitor.user_id)
-        headers |= {"ETag": edition.etag, "Content-Encoding": "gzip"}
-        response = Response(edition.packed, media_type="application/json", headers=headers)
+        headers["ETag"], body = edition.etag, edition.packed
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            headers["Content-Encoding"] = "gzip"
+        else:
+            body = gzip.decompress(body)
+        response = Response(body, media_type="application/json", headers=headers)
     if visitor.kind == TokenKind.DEVICE and COOKIE in request.cookies:
         stay_signed_in(request, response, request.cookies[COOKIE])
     return response

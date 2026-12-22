@@ -272,6 +272,8 @@ def test_details_arrive_after_a_scan(phone):
 
 def test_snapshot_is_only_sent_when_something_changed(phone):
     first = phone.client.get("/api/snapshot")
+    plain = phone.client.get("/api/snapshot", headers={"Accept-Encoding": "identity"})
+    assert "content-encoding" not in plain.headers and plain.json() == first.json()
     again = phone.client.get("/api/snapshot", headers={"If-None-Match": first.headers["etag"]})
     assert again.status_code == 304 and not again.content
     phone.op("wish", title="Heretics of Dune", authors=["Frank Herbert"])
