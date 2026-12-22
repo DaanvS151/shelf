@@ -11,6 +11,7 @@ import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
 import { change } from '../data/store';
+import { heldIn } from '../data/types';
 import type { Copy, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
 import { go, goBack } from '../lib/router';
@@ -155,7 +156,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         {library.seriesWith(work.id).map((series) => {
           const volume = series.volumes.find((v) => v.work === work.id);
           const main = series.volumes.filter((v) => !v.extra);
-          const have = main.filter((v) => v.work).length;
+          const have = main.filter(heldIn).length;
           return (
             <Link key={series.id} to={`/series/${series.id}`} className="seriescard">
               <VolumeShelf library={library} series={series} limit={16} />

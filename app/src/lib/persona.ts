@@ -36,6 +36,14 @@ export const PERSONAS: Persona[] = [
     voice: { like: /\bmale|ryan|george|daniel|arthur|luke|oliver/i, rate: 1.08, pitch: 1 },
   },
   {
+    key: 'sam',
+    name: 'Sam',
+    line: 'The friend who reads too much. Relaxed, blunt, strong on fantasy.',
+    sample: "The first one's great and about three hundred pages too long, which you'll forgive.",
+    cloth: '#8a5a34',
+    voice: { like: /natasha|lily|daniel|karen|moira/i, rate: 1.1, pitch: 1.02 },
+  },
+  {
     key: 'plain',
     name: 'The librarian',
     line: 'No character. Answers, and stops.',

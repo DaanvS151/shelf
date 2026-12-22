@@ -61,6 +61,14 @@ export async function start() {
   });
 }
 
+/** Leave nothing of the library on this phone. */
+export function forget() {
+  kept = undefined;
+  outbox = [];
+  void local.clear();
+  set({ phase: 'signed-out', library: undefined, waiting: 0 });
+}
+
 export async function sync() {
   await send();
   await refresh();
@@ -80,12 +88,8 @@ async function fetchSnapshot() {
     show();
     void local.set('snapshot', fresh);
   } catch (error) {
-    if (error instanceof HttpError && error.status === 401) {
-      kept = undefined;
-      outbox = [];
-      void local.clear();
-      set({ phase: 'signed-out', library: undefined, waiting: 0 });
-    } else {
+    if (error instanceof HttpError && error.status === 401) forget();
+    else {
       set({ online: !(error instanceof Offline), phase: kept ? 'ready' : 'unreachable' });
     }
   }

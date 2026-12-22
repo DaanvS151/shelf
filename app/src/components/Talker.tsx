@@ -1,0 +1,270 @@
+/** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
+import { Keyboard, Mic, Send, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Library } from "../data/library";
+import { persona } from "../lib/persona";
+import { reducedMotion } from "../lib/router";
+import { canHear, type Talk } from "../lib/talk";
+import { settings } from "../lib/voice";
+import { Link, placeLine, statusLine } from "./Bits";
+import { BookCover } from "./Cover";
+import { sizeOf, Spine } from "./Spine";
+
+const LOW = 74;
+const TALL = 132;
+
+/** Upright books with a photographed spine; always the same ones, so they become familiar. */
+function voices(library: Library, count: number) {
+  const fit = library.data.items.filter((i) => {
+    if (!i.image || !i.copy || i.flat || i.far) return false;
+    const [thick, tall] = sizeOf(i);
+    return thick > 14 && thick < 46 && tall > 150;
+  });
+  const step = Math.max(1, Math.floor(fit.length / count));
+  return Array.from(
+    { length: Math.min(count, fit.length) },
+    (_, n) => fit[n * step],
+  );
+}
+
+/**
+ * The row of books. Listening, they rise with your voice; thinking, a hand runs along the
+ * spines; answering, they move with the words.
+ */
+function Books({
+  library,
+  talk,
+  count,
+  height,
+}: {
+  library: Library;
+  talk: Talk;
+  count: number;
+  height: number;
+}) {
+  const books = useMemo(() => voices(library, count), [library, count]);
+  const row = useRef<HTMLSpanElement>(null);
+  const phase = useRef(talk.phase);
+  phase.current = talk.phase;
+  const { level } = talk;
+  const size = height / LOW; // the movements grow with the books
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const still: { up: number; lean: number }[] = [];
+    let frame = 0;
+    let loud = 0;
+    const draw = (now: number) => {
+      frame = requestAnimationFrame(draw);
+      const t = now / 1000;
+      const { children } = row.current ?? {};
+      if (!children) return;
+      loud += (level.current - loud) * 0.18;
+      if (phase.current === "listening") level.current *= 0.965; // words arrive in bursts
+      for (let n = 0; n < children.length; n++) {
+        const wobble = Math.sin(t * (5.1 + (n % 4) * 1.3) + n * 1.9);
+        let up = 0;
+        let lean = 0;
+        if (phase.current === "listening")
+          up = 3 + 3 * Math.sin(t * 2.2 - n * 0.55) + loud * (9 + 9 * wobble);
+        else if (phase.current === "answering")
+          up = 7 + 8 * wobble * Math.sin(t * 3.1 + n * 0.4);
+        else if (phase.current === "thinking") {
+          const hand = ((t * 1.15) % 1.35) * (children.length + 1) - 1; // runs along the row
+          const near = Math.max(0, 1 - Math.abs(hand - n) / 1.3);
+          up = near * 13;
+          lean = near * 5;
+        }
+        const s = (still[n] ??= { up: 0, lean: 0 });
+        s.up += (up - s.up) * 0.22;
+        s.lean += (lean - s.lean) * 0.22;
+        (children[n] as HTMLElement).style.transform =
+          `translateY(${-s.up * size}px) rotate(${s.lean}deg)`;
+      }
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [books, level, size]);
+  return (
+    <span className="voices" ref={row} aria-hidden>
+      {books.map((item) => (
+        <span key={item.id}>
+          <Spine
+            item={item}
+            title=""
+            scale={Math.min(height / sizeOf(item)[1], height / 205)}
+            eager
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function TalkButton({
+  library,
+  talk,
+  count = 9,
+  tall = false,
+}: {
+  library: Library;
+  talk: Talk;
+  count?: number;
+  tall?: boolean;
+}) {
+  const { name } = persona.current;
+  const label = {
+    idle: talk.answer
+      ? "Tap and ask on"
+      : `Tap and ask ${name === "The librarian" ? "the librarian" : name}`,
+    listening: "Listening",
+    thinking: talk.doing ?? "One moment",
+    answering: settings.sound ? "Tap to interrupt" : "Tap to stop",
+  }[talk.phase];
+  const press = () =>
+    talk.phase === "idle" || talk.phase === "answering"
+      ? (talk.stop(), talk.listen())
+      : talk.stop();
+  return (
+    <button
+      type="button"
+      className={`talkbutton is-${talk.phase}${tall ? " talkbutton--tall" : ""}`}
+      onClick={press}
+    >
+      <Books
+        library={library}
+        talk={talk}
+        count={count}
+        height={tall ? TALL : LOW}
+      />
+      <span className="talkbutton__label" aria-live="polite">
+        {talk.phase === "idle" && <Mic aria-hidden />}
+        {label}
+      </span>
+    </button>
+  );
+}
+
+/** Question, answer, and the books it names. */
+export function Answer({ library, talk }: { library: Library; talk: Talk }) {
+  const books = talk.books.flatMap((id) => library.book(id) ?? []);
+  const between = talk.phase === "listening" && talk.heard;
+  if (!talk.heard && !talk.answer && !talk.trouble)
+    return <div className="answer" />;
+  return (
+    <>
+      <div
+        className="answer"
+        aria-live="polite"
+        aria-busy={talk.phase === "thinking"}
+      >
+        {talk.heard && <p className="answer__heard">{talk.heard}</p>}
+        {talk.answer && !between && (
+          <p className="answer__text">
+            {talk.answer.split(/\n{2,}/).map((part, n) => (
+              <span key={n}>{part.replace(/\*\*?|__/g, "")}</span>
+            ))}
+          </p>
+        )}
+        {talk.trouble && <p className="answer__trouble">{talk.trouble}</p>}
+      </div>
+      {books.length > 0 && !between && (
+        <ul className={`mentioned${books.length === 1 ? " is-one" : ""}`}>
+          {books.map((book) => {
+            const place = book.places.find(Boolean);
+            return (
+              <li key={book.work.id}>
+                <Link to={`/book/${book.work.id}`}>
+                  <BookCover book={book} width={38} />
+                  <span>
+                    <b>{book.work.title}</b>
+                    <small>
+                      {place
+                        ? placeLine(place)
+                        : book.copies.map(statusLine).find(Boolean)}
+                    </small>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** For when talking isn't an option. */
+export function TypeQuestion({
+  talk,
+  open = false,
+}: {
+  talk: Talk;
+  open?: boolean;
+}) {
+  const [typing, setTyping] = useState(open || !canHear());
+  const [text, setText] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  if (!typing) {
+    return (
+      <button
+        type="button"
+        className="round"
+        aria-label="Type a question"
+        onClick={() => (
+          setTyping(true),
+          setTimeout(() => field.current?.focus(), 40)
+        )}
+      >
+        <Keyboard />
+      </button>
+    );
+  }
+  return (
+    <form
+      className="typed"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        void talk.ask(text.trim());
+        setText("");
+        field.current?.blur();
+      }}
+    >
+      <input
+        ref={field}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Type a question"
+        aria-label="Your question"
+        enterKeyHint="send"
+        autoComplete="off"
+      />
+      <button
+        type="submit"
+        className="round"
+        aria-label="Ask"
+        disabled={!text.trim()}
+      >
+        <Send />
+      </button>
+    </form>
+  );
+}
+
+export function SoundButton() {
+  const [on, setOn] = useState(settings.sound);
+  return (
+    <button
+      type="button"
+      className="round"
+      aria-label="Read answers aloud"
+      aria-pressed={on}
+      onClick={() => {
+        settings.sound = !on;
+        setOn(!on);
+      }}
+    >
+      {on ? <Volume2 /> : <VolumeX />}
+    </button>
+  );
+}

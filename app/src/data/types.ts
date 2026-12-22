@@ -45,7 +45,8 @@ export interface Unit {
   height: number;
   depth: number;
   outline?: Point[];
-  appearance?: { style?: string; board_mm?: number };
+  /** `measured`: how its size is known. Empty means guessed from the photo's proportions. */
+  appearance?: { style?: string; board_mm?: number; scene?: string; measured?: '' | 'books' | 'tape' };
   photo?: { image: string; width: number; height: number; fromFace: Matrix };
   compartments: Compartment[];
 }
@@ -85,9 +86,14 @@ export interface Volume {
   year?: number;
   /** Set when we have it. */
   work?: Id;
+  /** Set when we have it inside a one-volume edition of the whole series. */
+  inside?: Id;
   /** Side stories and collections, not part of the numbered run. */
   extra?: boolean;
 }
+
+/** The book that holds this volume, if we have it at all. */
+export const heldIn = (volume: Volume) => volume.work ?? volume.inside;
 
 export interface Series {
   id: Id;
@@ -126,7 +132,6 @@ export interface Candidate {
 }
 
 export interface Question {
-  id: Id;
   candidate?: Candidate;
   options?: Candidate[];
   confidence?: number;
@@ -197,6 +202,7 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'unwish'; wish: Id }
   | { kind: 'rename_room'; room: Id; name: string }
   | { kind: 'rename_unit'; unit: Id; name: string }
+  | { kind: 'measure_unit'; unit: Id; width_mm: number }
 );
 
 type WithoutStamp<T> = T extends unknown ? Omit<T, 'id' | 'at'> : never;

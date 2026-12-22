@@ -33,3 +33,37 @@ export function unlean([x0, y0, x1, y1]: Box, degrees: number): [width: number, 
   const h = (H * c - W * s) / d;
   return w > 2 && h > 2 ? [w, h] : [W, H];
 }
+
+/** The mapping from the unit square to four points (clockwise from the top left). */
+export function fromSquare([a, b, c, d]: Point[]): Matrix {
+  const [dx1, dx2, sx] = [b[0] - c[0], d[0] - c[0], a[0] - b[0] + c[0] - d[0]];
+  const [dy1, dy2, sy] = [b[1] - c[1], d[1] - c[1], a[1] - b[1] + c[1] - d[1]];
+  const det = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / det;
+  const h = (dx1 * sy - sx * dy1) / det;
+  return [
+    [b[0] - a[0] + g * b[0], d[0] - a[0] + h * d[0], a[0]],
+    [b[1] - a[1] + g * b[1], d[1] - a[1] + h * d[1], a[1]],
+    [g, h, 1],
+  ];
+}
+
+/** The way back: from a point in the picture to where it lies in the square. */
+export function inverse(m: Matrix): Matrix {
+  const [[a, b, c], [d, e, f], [g, h, i]] = m;
+  const [A, B, C] = [e * i - f * h, f * g - d * i, d * h - e * g];
+  const det = a * A + b * B + c * C;
+  return [
+    [A / det, (c * h - b * i) / det, (b * f - c * e) / det],
+    [B / det, (a * i - c * g) / det, (c * d - a * f) / det],
+    [C / det, (b * g - a * h) / det, (a * e - b * d) / det],
+  ];
+}
+
+/** Four corners that can be the front of a bookcase: in order, not folded over. */
+export function isFront(corners: Point[]): boolean {
+  return corners.every((p, n) => {
+    const [q, r] = [corners[(n + 1) % 4], corners[(n + 2) % 4]];
+    return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]) > 0.002;
+  });
+}

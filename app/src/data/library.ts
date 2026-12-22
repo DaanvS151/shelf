@@ -1,5 +1,6 @@
 /** The whole library in memory, indexed for instant lookups and search. */
 import MiniSearch from 'minisearch';
+import { heldIn } from './types';
 import type { Author, Compartment, Copy, Id, Item, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
 
 export interface Book {
@@ -85,7 +86,7 @@ export class Library {
       push(this.onShelf, item.shelf, item);
     }
     for (const series of data.series) {
-      for (const volume of series.volumes) if (volume.work) push(this.seriesOf, volume.work, series);
+      for (const work of new Set(series.volumes.flatMap((v) => heldIn(v) ?? []))) push(this.seriesOf, work, series);
     }
     for (const work of data.works) {
       if (!this.copiesOf.has(work.id)) continue;
@@ -175,7 +176,7 @@ export class Library {
     return this.data.series
       .map((series) => {
         const main = series.volumes.filter((v) => !v.extra);
-        const missing = main.filter((v) => !v.work);
+        const missing = main.filter((v) => !heldIn(v));
         return { series, have: main.length - missing.length, missing };
       })
       .filter((s) => s.have > 0 && s.missing.length > 0)
@@ -243,7 +244,7 @@ export class Library {
     }
     for (const series of this.data.series) {
       series.volumes.forEach((volume, n) => {
-        if (!volume.work) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, series: series.name });
+        if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, series: series.name });
       });
     }
     for (const wish of this.data.wishlist) {

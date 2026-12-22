@@ -191,7 +191,7 @@ function withPhone(speech: SpeechRecognition, ear: Ear): Hearing {
   speech.interimResults = true;
   speech.continuous = false;
   speech.onresult = (e) => {
-    heard = [...e.results].map((r) => r[0].transcript).join(' ');
+    heard = Array.from(e.results, (r) => r[0].transcript).join(' ');
     ear.words(heard.trim(), e.results[e.results.length - 1].isFinal);
   };
   speech.onerror = (e) => void (trouble = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'refused' : e.error === 'no-speech' ? 'nothing' : 'failed');

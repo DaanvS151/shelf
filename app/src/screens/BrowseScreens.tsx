@@ -1,15 +1,18 @@
 /** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
-import { Camera, Heart } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Camera, Heart, Pencil, Ruler, Trash2 } from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { api } from '../api';
 import { BookRow, Empty, GhostRow, Link, placeLine, Section, TopBar, VolumeShelf } from '../components/Bits';
+import { BookCover } from '../components/Cover';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { BookPicker, UnitDrawing } from '../components/Pickers';
+import { Sheet } from '../components/Sheet';
 import { ShelfRow } from '../components/ShelfRow';
 import { toast } from '../components/Toasts';
 import { sortable, type Book, type Library } from '../data/library';
 import { change, sync } from '../data/store';
-import type { Item, Series, Volume } from '../data/types';
+import { heldIn } from '../data/types';
+import type { Item, Series, Unit, Volume } from '../data/types';
 import { bounds } from '../lib/geometry';
 import { useSize } from '../lib/hooks';
 import { go, goBack } from '../lib/router';
@@ -67,7 +70,7 @@ export function AllSeriesScreen({ library }: { library: Library }) {
   const gaps = library.gaps;
   const complete = library.data.series.filter((s) => {
     const main = s.volumes.filter((v) => !v.extra);
-    return main.length > 1 && main.every((v) => v.work);
+    return main.length > 1 && main.every(heldIn);
   });
   return (
     <main>
@@ -114,22 +117,30 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
   if (!series) return <Lost />;
   const main = series.volumes.filter((v) => !v.extra);
   const extras = series.volumes.filter((v) => v.extra);
-  const missing = main.filter((v) => !v.work);
+  const missing = main.filter((v) => !heldIn(v));
   const have = main.length - missing.length;
   const missingNumbers = missing.flatMap((v) => (v.number !== undefined ? [v.number] : []));
   const wished = new Set(library.data.wishlist.map((w) => sortable(w.title)));
-  const author = main.flatMap((v) => (v.work ? (library.book(v.work)?.byline ?? []) : []))[0];
+  const author = main.flatMap((v) => library.book(heldIn(v) ?? '')?.byline ?? [])[0];
   const wish = (volume: Volume) => {
     void change({ kind: 'wish', title: volume.title, authors: author ? [author] : [], series: series.id });
     toast(`${volume.title} is on the wish list`);
   };
   const row = (volume: Volume, n: number) => {
-    const book = volume.work ? library.book(volume.work) : undefined;
+    const book = library.book(heldIn(volume) ?? '');
     const number = volume.number !== undefined ? volumeNumber(volume.number) : '';
     return (
       <li key={n} className="volume">
         <span className="volume__number">{number}</span>
-        {book ? (
+        {book && volume.inside ? (
+          <Link to={`/book/${book.work.id}`} className="bookrow">
+            <BookCover book={book} width={46} />
+            <span className="bookrow__text">
+              <b>{volume.title}</b>
+              <span>In {book.work.title}</span>
+            </span>
+          </Link>
+        ) : book ? (
           <BookRow book={book} />
         ) : (
           <>
@@ -230,8 +241,120 @@ export function UnitScreen({ library, id }: { library: Library; id: string }) {
             See it in 3D
           </Link>
         </p>
+        <UnitSettings library={library} unit={unit} />
       </div>
     </main>
+  );
+}
+
+const KNOWN_BY = {
+  tape: 'Measured with a tape.',
+  books: 'Worked out from books of known size.',
+  guess: 'Guessed from the photo; measure the width to make every size right.',
+};
+
+function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
+  const [sheet, setSheet] = useState<'name' | 'size' | 'remove'>();
+  const [busy, setBusy] = useState(false);
+  const room = library.rooms.get(unit.room);
+  const books = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.copy).length;
+  const known = KNOWN_BY[unit.appearance?.measured || 'guess'];
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const typed = new FormData(e.currentTarget);
+    const text = (key: string) => String(typed.get(key) ?? '').trim();
+    if (sheet === 'size') {
+      const cm = Number(text('width').replace(',', '.'));
+      if (!(cm >= 15 && cm <= 1500)) return toast('Give the width in centimetres, such as 80', { bad: true });
+      void change({ kind: 'measure_unit', unit: unit.id, width_mm: cm * 10 });
+      toast('Every size in this bookcase follows');
+    } else {
+      if (text('name') && text('name') !== unit.name) void change({ kind: 'rename_unit', unit: unit.id, name: text('name') });
+      if (room && text('room') && text('room') !== room.name) void change({ kind: 'rename_room', room: room.id, name: text('room') });
+    }
+    setSheet(undefined);
+  };
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await api.removePlace(unit.id);
+      await sync();
+      toast(`${capital(unit.name)} is gone`);
+      goBack('/');
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+      setBusy(false);
+    }
+  };
+  return (
+    <Section title="About this place">
+      <div className="sets">
+        <button type="button" className="set" onClick={() => setSheet('size')}>
+          <span className="set__text">
+            <b>
+              {Math.round(unit.width / 10)} × {Math.round(unit.height / 10)} cm
+            </b>
+            <span>{known}</span>
+          </span>
+          <Ruler aria-hidden />
+        </button>
+        <button type="button" className="set" onClick={() => setSheet('name')}>
+          <span className="set__text">
+            <b>Change the name</b>
+            <span>{[capital(unit.name), room?.name].filter(Boolean).join(', ')}</span>
+          </span>
+          <Pencil aria-hidden />
+        </button>
+        <button type="button" className="set" onClick={() => setSheet('remove')}>
+          <span className="set__text">
+            <b>Remove this place</b>
+          </span>
+          <Trash2 aria-hidden />
+        </button>
+      </div>
+      {sheet === 'remove' ? (
+        <Sheet title={`Remove ${unit.name}?`} onClose={() => setSheet(undefined)}>
+          <div className="stack">
+            <p>
+              {books
+                ? `${plural(books, 'book')} will stay in the library without a place, until you scan or move them.`
+                : 'No books stand here.'}
+            </p>
+            <button type="button" className="button button--bad" disabled={busy} onClick={() => void remove()}>
+              {busy ? 'Removing' : 'Remove it'}
+            </button>
+          </div>
+        </Sheet>
+      ) : (
+        sheet && (
+          <Sheet title={sheet === 'size' ? 'How wide is it?' : 'What is it called?'} onClose={() => setSheet(undefined)}>
+            <form className="stack" onSubmit={submit}>
+              {sheet === 'size' ? (
+                <label className="field">
+                  <span>Width in centimetres</span>
+                  <input name="width" inputMode="decimal" defaultValue={(unit.width / 10).toFixed(1)} autoFocus />
+                  <small>Outside edge to outside edge, at the front. The height and every book follow from it.</small>
+                </label>
+              ) : (
+                <>
+                  <label className="field">
+                    <span>Name</span>
+                    <input name="name" defaultValue={unit.name} maxLength={80} />
+                  </label>
+                  <label className="field">
+                    <span>Room</span>
+                    <input name="room" defaultValue={room?.name} maxLength={80} />
+                  </label>
+                </>
+              )}
+              <button type="submit" className="button">
+                Save
+              </button>
+            </form>
+          </Sheet>
+        )
+      )}
+    </Section>
   );
 }
 

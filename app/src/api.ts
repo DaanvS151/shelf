@@ -1,5 +1,5 @@
 /** Everything the app asks the server. */
-import type { Candidate, Id, Op, Snapshot } from './data/types';
+import type { Candidate, Id, Op, Question, Snapshot } from './data/types';
 
 export class HttpError extends Error {
   constructor(
@@ -100,8 +100,8 @@ export interface Verdict {
 export type LibrarianEvent =
   | { text: string }
   | { doing: string }
-  /** Works to light up in the 3D room. */
-  | { show: Id[] }
+  /** The book just named in the text. */
+  | { book: Id }
   | { books: Id[]; done: true }
   | { error: string };
 
@@ -189,7 +189,7 @@ export const api = {
   accept: (item: Id, book?: Record<string, unknown>) => post<{ copy: Id }>(`/api/items/${item}/accept`, { book }),
   notABook: (item: Id, label?: string) => post(`/api/items/${item}/not-a-book`, { label }),
   skip: (item: Id) => post(`/api/items/${item}/skip`),
-  hint: (item: Id, text: string) => post<{ copy?: Id; question?: unknown }>(`/api/items/${item}/hint`, { text }),
+  hint: (item: Id, text: string) => post<{ copy?: Id; title?: string; question?: Question }>(`/api/items/${item}/hint`, { text }),
 
   addPlace: (place: object, photo?: Blob, corners?: [number, number][]) =>
     send<{ unit: Id; scan: Id | null }>('/api/units', {

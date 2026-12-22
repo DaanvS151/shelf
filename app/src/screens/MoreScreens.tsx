@@ -1,4 +1,494 @@
-/* being written */
-export default function MoreScreens(_: Record<string, unknown>) {
-  return null;
+/** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
+import { Check, ChevronRight, Copy, Heart, LogOut, MonitorSmartphone, Play, Plus, Share2, Square, Trash2, UserPlus } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { api, type Device } from '../api';
+import { Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
+import { BookPicker, ShelfPicker } from '../components/Pickers';
+import { Sheet } from '../components/Sheet';
+import { toast } from '../components/Toasts';
+import type { Library } from '../data/library';
+import { change, forget } from '../data/store';
+import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
+import { useLoad } from '../lib/hooks';
+import { persona, PERSONAS, type Persona } from '../lib/persona';
+import { capital, plural, volumeNumber, when } from '../lib/text';
+import { hush, settings, speak, warmUp, type Tongue } from '../lib/voice';
+
+export default function MoreScreens({ library, which, add }: { library: Library; which: 'more' | 'wishes' | 'people'; add?: string }) {
+  if (which === 'wishes') return <Wishes library={library} add={add} />;
+  if (which === 'people') return <People library={library} />;
+  return <More library={library} />;
 }
+
+const fail = (error: unknown) => toast((error as Error).message, { bad: true });
+
+// ---------------------------------------------------------------------------------- more
+
+function Row({ to, onClick, icon, title, line }: { to?: string; onClick?: () => void; icon?: ReactNode; title: string; line?: ReactNode }) {
+  const inner = (
+    <>
+      {icon}
+      <span className="set__text">
+        <b>{title}</b>
+        {line && <span>{line}</span>}
+      </span>
+      <ChevronRight aria-hidden />
+    </>
+  );
+  return to ? (
+    <Link to={to} className="set">
+      {inner}
+    </Link>
+  ) : (
+    <button type="button" className="set" onClick={onClick}>
+      {inner}
+    </button>
+  );
+}
+
+const THEMES = [
+  ['', 'As the phone'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+] as const;
+
+function More({ library }: { library: Library }) {
+  const { data: about } = useLoad(api.about, []);
+  const [theme, setTheme] = useState(localStorage.getItem('theme') ?? '');
+  const [tongue, setTongue] = useState<Tongue>(settings.tongue);
+  const [sound, setSound] = useState(settings.sound);
+  const [connecting, setConnecting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const me = library.data.people.find((p) => p.id === library.data.me);
+  const owner = me?.role === 'owner';
+  const lent = library.data.copies.filter((c) => ['lent', 'out', 'missing'].includes(c.status)).length;
+  const dress = (to: string) => {
+    setTheme(to);
+    if (to) localStorage.setItem('theme', to);
+    else localStorage.removeItem('theme');
+    if (to) document.documentElement.dataset.theme = to;
+    else delete document.documentElement.dataset.theme;
+  };
+  return (
+    <main>
+      <header className="wall wall--plain">
+        <div className="page page--head">
+          <h1>{library.data.library.name}</h1>
+          <p>
+            {plural(library.owned.length, 'title')} in {plural(library.data.units.length, 'bookcase')}. You are {me?.name}.
+          </p>
+        </div>
+      </header>
+      <div className="page">
+        <div className="sets">
+          <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
+          <Row to="/lent" title="Off the shelves" line={lent ? `${plural(lent, 'book')} lent out or taken out` : 'Everything is in its place'} />
+          <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
+        </div>
+
+        <Section title="The librarian">
+          <Personas />
+          <Choice label="Answers">
+            <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>
+              Read aloud
+            </button>
+            <button type="button" aria-pressed={!sound} onClick={() => setSound((settings.sound = false))}>
+              On screen only
+            </button>
+          </Choice>
+          <Choice label="You speak">
+            {(
+              [
+                ['en', 'English'],
+                ['af', 'Afrikaans'],
+              ] as const
+            ).map(([key, name]) => (
+              <button key={key} type="button" aria-pressed={tongue === key} onClick={() => setTongue((settings.tongue = key))}>
+                {name}
+              </button>
+            ))}
+          </Choice>
+        </Section>
+
+        <Section title="Places">
+          <div className="sets">
+            {library.data.units.map((u) => (
+              <Row key={u.id} to={`/unit/${u.id}`} title={capital(u.name)} line={library.rooms.get(u.room)?.name} />
+            ))}
+            <Row to="/places/new" icon={<Plus aria-hidden />} title="Add a place" />
+          </div>
+        </Section>
+
+        <Section title="This phone">
+          <Choice label="Colours">
+            {THEMES.map(([key, name]) => (
+              <button key={key} type="button" aria-pressed={theme === key} onClick={() => dress(key)}>
+                {name}
+              </button>
+            ))}
+          </Choice>
+          <div className="sets">
+            {owner && <Row onClick={() => setConnecting(true)} title="Connect another app" line="Open WebUI and other assistants can look things up here" />}
+            <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />
+          </div>
+        </Section>
+        {about && (
+          <p className="hint about-line">
+            Shelf {about.version}. Books are read by {about.models.reader ?? 'the server'}. Book data from Open Library and Wikidata.
+          </p>
+        )}
+      </div>
+      {connecting && <Connect onClose={() => setConnecting(false)} />}
+      {leaving && (
+        <Sheet title="Sign this phone out?" onClose={() => setLeaving(false)}>
+          <div className="stack">
+            <p>The library stays on the server. To come back you need a new link from the owner.</p>
+            <button
+              type="button"
+              className="button button--bad"
+              onClick={() =>
+                void api
+                  .leave()
+                  .catch(() => undefined)
+                  .then(forget)
+              }
+            >
+              Sign out
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </main>
+  );
+}
+
+function Choice({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="choicerow" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div className="choice">{children}</div>
+    </div>
+  );
+}
+
+/** The librarians as books on a shelf; the chosen one stands forward. */
+function Personas() {
+  const [chosen, setChosen] = useState(persona.current.key);
+  const [playing, setPlaying] = useState<string>();
+  useEffect(() => hush, []);
+  const play = async (p: Persona) => {
+    hush();
+    if (playing === p.key) return setPlaying(undefined);
+    const before = persona.current.key;
+    persona.choose(p.key); // the voice follows the character
+    warmUp();
+    setPlaying(p.key);
+    const told = speak(p.sample);
+    persona.choose(before);
+    await told;
+    setPlaying((now) => (now === p.key ? undefined : now));
+  };
+  return (
+    <ul className="personas">
+      {PERSONAS.map((p) => (
+        <li key={p.key} className={p.key === chosen ? 'is-chosen' : ''}>
+          <button
+            type="button"
+            className="persona"
+            aria-pressed={p.key === chosen}
+            onClick={() => {
+              persona.choose(p.key);
+              setChosen(p.key);
+            }}
+          >
+            <span className="persona__spine" style={{ background: p.cloth }} aria-hidden>
+              {p.key === chosen && <Check />}
+            </span>
+            <span className="persona__text">
+              <b>{p.name}</b>
+              <span>{p.line}</span>
+              <q>{p.sample}</q>
+            </span>
+          </button>
+          <button type="button" className="round" aria-label={playing === p.key ? 'Stop' : `Hear ${p.name}`} onClick={() => void play(p)}>
+            {playing === p.key ? <Square /> : <Play />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Connect({ onClose }: { onClose: () => void }) {
+  const [made, setMade] = useState<{ token: string; url: string }>();
+  const [name, setName] = useState('Open WebUI');
+  return (
+    <Sheet title="Connect another app" onClose={onClose}>
+      {made ? (
+        <div className="stack">
+          <p>Add this MCP server in the other app. The key is shown only once.</p>
+          <CopyLine label="Address" text={made.url} />
+          <CopyLine label="Key" text={made.token} />
+          <button type="button" className="button" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      ) : (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            api.token(name.trim()).then(setMade, fail);
+          }}
+        >
+          <p>An assistant you connect can look up your books, but can't change anything.</p>
+          <label className="field">
+            <span>Name of the app</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+          </label>
+          <button type="submit" className="button" disabled={!name.trim()}>
+            Make a key
+          </button>
+        </form>
+      )}
+    </Sheet>
+  );
+}
+
+function CopyLine({ label, text }: { label: string; text: string }) {
+  return (
+    <div className="copyline">
+      <span>{label}</span>
+      <code>{text}</code>
+      <button
+        type="button"
+        className="round"
+        aria-label={`Copy: ${label}`}
+        onClick={() => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copying is blocked here; select the text instead', { bad: true }))}
+      >
+        <Copy />
+      </button>
+    </div>
+  );
+}
+
+// -------------------------------------------------------------------------------- wishes
+
+/** Who writes a series: whoever wrote the parts we have. */
+const writers = (library: Library, series: Series) =>
+  series.volumes.flatMap((v) => library.book(heldIn(v) ?? '')?.authors.map((a) => a.name) ?? []).filter((name, n, all) => all.indexOf(name) === n);
+
+function Wishes({ library, add }: { library: Library; add?: string }) {
+  const [adding, setAdding] = useState(add);
+  const [bought, setBought] = useState<Wish>();
+  const wishes = library.data.wishlist;
+  const gaps = library.gaps.filter((s) => s.have > 1).slice(0, 8);
+  const wished = (title: string) => wishes.some((w) => w.title === title);
+  const save = (book: Candidate) => {
+    void change({ kind: 'wish', title: book.title, authors: book.authors, book: book.raw });
+    setAdding(undefined);
+    toast(`${book.title} is on the wish list`);
+  };
+  const get = (shelf?: Id) => {
+    const wish = bought!;
+    setBought(undefined);
+    void change({ kind: 'add_book', book: { source: 'manual', title: wish.title, authors: wish.authors ?? [] }, shelf });
+    void change({ kind: 'unwish', wish: wish.id });
+    toast(`${wish.title} is in your library`);
+  };
+  return (
+    <main>
+      <TopBar title="Wish list" back="/more" />
+      <div className="page">
+        {wishes.length ? (
+          <ul className="wishes">
+            {wishes.map((w) => {
+              const by = library.data.people.find((p) => p.id === w.by && library.data.people.length > 1)?.name;
+              return (
+                <li key={w.id}>
+                  <GhostRow title={w.title} line={[w.authors?.join(' & '), w.note, by && `for ${by}`].filter(Boolean).join(' · ')} />
+                  <span className="wishes__buttons">
+                    <button type="button" className="chip" onClick={() => setBought(w)}>
+                      <Check aria-hidden /> Got it
+                    </button>
+                    <button
+                      type="button"
+                      className="round"
+                      aria-label={`Take ${w.title} off the list`}
+                      onClick={() => {
+                        void change({ kind: 'unwish', wish: w.id });
+                        toast(`${w.title} is off the list`, {
+                          action: {
+                            label: 'Undo',
+                            run: () => void change({ kind: 'wish', title: w.title, authors: w.authors, series: w.series, note: w.note }),
+                          },
+                        });
+                      }}
+                    >
+                      <Trash2 />
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <Empty title="Nothing on the list yet">
+            <p>Add a title here, or tap “Wish list” when the lens finds something you don't have.</p>
+          </Empty>
+        )}
+        <button type="button" className="button" onClick={() => setAdding('')}>
+          <Heart aria-hidden /> Wish for a book
+        </button>
+        {gaps.length > 0 && (
+          <Section title="To complete a series" more={<Link to="/series">All series</Link>}>
+            {gaps.map(({ series, missing }) => (
+              <div key={series.id} className="gapset">
+                <Link to={`/series/${series.id}`}>
+                  <b>{series.name}</b>
+                </Link>
+                <div className="chips">
+                  {missing.slice(0, 5).map((v) => (
+                    <button
+                      key={v.title}
+                      type="button"
+                      className="chip"
+                      disabled={wished(v.title)}
+                      onClick={() => {
+                        void change({ kind: 'wish', title: v.title, authors: writers(library, series), series: series.id });
+                        toast(`${v.title} is on the wish list`);
+                      }}
+                    >
+                      {wished(v.title) ? <Check aria-hidden /> : <Plus aria-hidden />}
+                      {v.number !== undefined ? `${volumeNumber(v.number)}. ` : ''}
+                      {v.title}
+                    </button>
+                  ))}
+                  {missing.length > 5 && (
+                    <Link className="chip" to={`/series/${series.id}`}>
+                      and {missing.length - 5} more
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ))}
+          </Section>
+        )}
+      </div>
+      {adding !== undefined && <BookPicker title="Which book?" start={adding} onClose={() => setAdding(undefined)} onPick={save} />}
+      {bought && <ShelfPicker library={library} title={`Where will ${bought.title} stand?`} onClose={() => setBought(undefined)} onPick={get} later={() => get()} />}
+    </main>
+  );
+}
+
+// -------------------------------------------------------------------------------- people
+
+function People({ library }: { library: Library }) {
+  const { data: devices, error, reload } = useLoad(api.devices, [library.data.revision]);
+  const [link, setLink] = useState<{ url: string; qr: string; name: string }>();
+  const [inviting, setInviting] = useState(false);
+  const [removing, setRemoving] = useState<Device>();
+  const me = library.data.people.find((p) => p.id === library.data.me);
+  const owner = me?.role === 'owner';
+  const make = async (who: { person?: Id; new_person?: string }, name: string) => {
+    try {
+      setLink({ ...(await api.link(who)), name });
+      setInviting(false);
+    } catch (e) {
+      fail(e);
+    }
+  };
+  const invite = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const name = String(new FormData(e.currentTarget).get('name') ?? '').trim();
+    if (name) void make({ new_person: name }, name);
+  };
+  return (
+    <main>
+      <TopBar title="People and phones" back="/more" />
+      <div className="page">
+        {library.data.people.map((person) => (
+          <Section key={person.id} title={person.name} more={owner && <button type="button" className="textlink" onClick={() => void make({ person: person.id }, person.name)}>Add a phone</button>}>
+            <ul className="devices">
+              {devices
+                ?.filter((d) => d.person === person.name)
+                .map((d) => (
+                  <li key={d.id}>
+                    <MonitorSmartphone aria-hidden />
+                    <span className="set__text">
+                      <b>{d.name}</b>
+                      <span>{d.this ? 'This phone' : d.seen ? `Last here ${when(d.seen)}` : 'Not used yet'}</span>
+                    </span>
+                    {owner && !d.this && (
+                      <button type="button" className="round" aria-label={`Sign out ${d.name}`} onClick={() => setRemoving(d)}>
+                        <Trash2 />
+                      </button>
+                    )}
+                  </li>
+                ))}
+            </ul>
+            {devices && !devices.some((d) => d.person === person.name) && <p className="hint">No phone signed in yet.</p>}
+          </Section>
+        ))}
+        {error && !devices && <p className="hint">The list of phones needs a connection to the library at home.</p>}
+        {owner && (
+          <button type="button" className="button" onClick={() => setInviting(true)}>
+            <UserPlus aria-hidden /> Invite somebody
+          </button>
+        )}
+      </div>
+      {inviting && (
+        <Sheet title="Invite somebody" onClose={() => setInviting(false)}>
+          <form className="stack" onSubmit={invite}>
+            <p>They get their own reading list and ratings, and share the shelves with you.</p>
+            <label className="field">
+              <span>Name</span>
+              <input name="name" autoFocus autoComplete="off" maxLength={60} />
+            </label>
+            <button type="submit" className="button">
+              Make a link
+            </button>
+          </form>
+        </Sheet>
+      )}
+      {link && (
+        <Sheet
+          title={`A phone for ${link.name}`}
+          onClose={() => {
+            setLink(undefined);
+            reload();
+          }}
+        >
+          <div className="stack">
+            <p>Scan this with the new phone's camera, or send the link. It works once, for 24 hours, and the phone has to be on your Tailscale network.</p>
+            <img className="qr" alt="QR code with the sign-in link" src={`data:image/svg+xml;utf8,${encodeURIComponent(link.qr)}`} />
+            <CopyLine label="Link" text={link.url} />
+            {'share' in navigator && (
+              <button type="button" className="button" onClick={() => void navigator.share({ title: library.data.library.name, url: link.url }).catch(() => undefined)}>
+                <Share2 aria-hidden /> Send the link
+              </button>
+            )}
+          </div>
+        </Sheet>
+      )}
+      {removing && (
+        <Sheet title={`Sign out ${removing.name}?`} onClose={() => setRemoving(undefined)}>
+          <div className="stack">
+            <p>{removing.kind === 'api' ? 'The app using this key can no longer look things up.' : 'It needs a new link to come back. Nothing in the library changes.'}</p>
+            <button
+              type="button"
+              className="button button--bad"
+              onClick={() => {
+                api.removeDevice(removing.id).then(reload, fail);
+                setRemoving(undefined);
+              }}
+            >
+              Sign it out
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </main>
+  );
+}
+

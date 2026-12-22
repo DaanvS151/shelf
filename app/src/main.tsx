@@ -4,6 +4,7 @@ import { App } from './App';
 import { start } from './data/store';
 import './styles/base.css';
 import './styles/screens.css';
+import './styles/tools.css';
 
 const theme = localStorage.getItem('theme');
 if (theme) document.documentElement.dataset.theme = theme;

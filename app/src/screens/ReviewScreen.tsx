@@ -1,4 +1,246 @@
-/* being written */
-export default function ReviewScreen(_: Record<string, unknown>) {
-  return null;
+/** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. */
+import { Check, ChevronLeft, MessageCircleQuestion } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { api, Offline } from '../api';
+import { Empty, Link } from '../components/Bits';
+import { Cover } from '../components/Cover';
+import { BookPicker } from '../components/Pickers';
+import { PlacePhoto } from '../components/PlacePhoto';
+import { Sheet } from '../components/Sheet';
+import { sizeOf, Spine } from '../components/Spine';
+import { toast } from '../components/Toasts';
+import type { Library } from '../data/library';
+import { sync } from '../data/store';
+import type { Id, Item, Question } from '../data/types';
+import { tick, useSize } from '../lib/hooks';
+import { goBack } from '../lib/router';
+import { capital, plural } from '../lib/text';
+
+export default function ReviewScreen({ library, start }: { library: Library; start?: Id }) {
+  // The list as it was when we sat down; answers come off it one by one.
+  const [round] = useState(() => {
+    const open = library.questions;
+    const at = Math.max(0, open.findIndex((i) => i.id === start));
+    return [...open.slice(at), ...open.slice(0, at)];
+  });
+  const [settled, setSettled] = useState<ReadonlySet<Id>>(new Set());
+  const [later, setLater] = useState<Id[]>([]);
+  const [changed, setChanged] = useState<Record<Id, Question>>({});
+  const left = round.filter((i) => !settled.has(i.id));
+  const queue = [...left.filter((i) => !later.includes(i.id)), ...later.flatMap((id) => left.find((i) => i.id === id) ?? [])];
+  const item = queue[0];
+
+  // The library is fetched again once the answers stop coming.
+  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    if (!settled.size) return;
+    clearTimeout(waiting.current);
+    waiting.current = setTimeout(() => void sync(), item ? 2500 : 0);
+  }, [settled, item]);
+  useEffect(() => () => void sync(), []);
+
+  const settle = (id: Id, answer: Promise<unknown>) => {
+    tick();
+    setSettled((s) => new Set(s).add(id));
+    answer.catch((error) => {
+      setSettled((s) => new Set([...s].filter((x) => x !== id)));
+      toast(error instanceof Offline ? 'No connection. This one is back in the list.' : (error as Error).message, { bad: true });
+    });
+  };
+
+  if (!item) {
+    return (
+      <main>
+        <Bar done={round.length} total={round.length} />
+        <Empty title={round.length ? 'All done' : 'Nothing to answer'}>
+          <p>{round.length ? `${plural(round.length, 'book')} settled. Thank you.` : 'Every book that could be read has a name.'}</p>
+          <p className="buttons">
+            <Link className="button" to="/" replace>
+              To the library
+            </Link>
+            {library.unread.length > 0 && (
+              <Link className="button button--soft" to="/scan" replace>
+                Scan more shelves
+              </Link>
+            )}
+          </p>
+        </Empty>
+      </main>
+    );
+  }
+  return (
+    <main className="review">
+      <Bar done={settled.size} total={round.length} />
+      <Card
+        key={item.id}
+        library={library}
+        item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
+        onSettle={(answer) => settle(item.id, answer)}
+        onLater={queue.length > 1 ? () => setLater((l) => [...l.filter((x) => x !== item.id), item.id]) : undefined}
+        onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
+      />
+    </main>
+  );
 }
+
+function Bar({ done, total }: { done: number; total: number }) {
+  return (
+    <div className="topbar">
+      <button type="button" className="round" aria-label="Back" onClick={() => goBack('/scan')}>
+        <ChevronLeft />
+      </button>
+      <progress value={done} max={Math.max(1, total)} aria-label={`${done} of ${total}`} />
+      <span className="topbar__count">{total ? `${Math.min(done + 1, total)} of ${total}` : ''}</span>
+    </div>
+  );
+}
+
+interface CardProps {
+  library: Library;
+  item: Item;
+  onSettle: (answer: Promise<unknown>) => void;
+  onLater?: () => void;
+  onChanged: (question: Question) => void;
+}
+
+function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
+  const question = item.question!;
+  const guess = question.candidate;
+  const [picking, setPicking] = useState(false);
+  const [hinting, setHinting] = useState(false);
+  const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
+  const options = useMemo(
+    () => (question.options ?? []).filter((o) => o.title !== guess?.title || o.authors?.[0] !== guess?.authors?.[0]),
+    [question, guess],
+  );
+  return (
+    <div className="review__card">
+      {unit && <PlacePhoto item={item} unit={unit} alt={`Where it stands: ${item.where.shelf}`} />}
+      <Closer item={item} title={guess?.title ?? '?'} />
+      <div className="page">
+        {guess ? (
+          <section className="guess">
+            <Cover title={guess.title} author={guess.authors?.[0]} url={guess.coverUrl} colour={item.colour} width={84} />
+            <div>
+              <h1>{guess.title}</h1>
+              <p>{[guess.authors?.join(' & '), guess.year].filter(Boolean).join(' · ')}</p>
+              {guess.contents && guess.contents.length > 1 && <p className="hint">With {guess.contents.join(', ')}</p>}
+            </div>
+          </section>
+        ) : (
+          <h1>What is this book?</h1>
+        )}
+        <div className="review__answers">
+          {guess && (
+            <button type="button" className="button review__yes" onClick={() => onSettle(api.accept(item.id))}>
+              <Check aria-hidden /> Yes, that's it
+            </button>
+          )}
+          <button type="button" className={`button ${guess ? 'button--soft' : ''}`} onClick={() => setPicking(true)}>
+            {guess ? 'Another book' : 'Find it'}
+          </button>
+          <button type="button" className="button button--soft" onClick={() => onSettle(api.notABook(item.id))}>
+            Not a book
+          </button>
+        </div>
+        {question.why && (
+          <details className="more">
+            <summary>What the checker saw</summary>
+            <p>{question.why}</p>
+          </details>
+        )}
+        <p className="review__else">
+          <button type="button" className="textlink" onClick={() => setHinting(true)}>
+            <MessageCircleQuestion aria-hidden /> Give the checker a hint
+          </button>
+          {onLater && (
+            <button type="button" className="textlink" onClick={onLater}>
+              Later
+            </button>
+          )}
+          <button type="button" className="textlink" onClick={() => onSettle(api.skip(item.id))}>
+            I don't know either
+          </button>
+        </p>
+      </div>
+      {picking && (
+        <BookPicker
+          title="Which book is it?"
+          start={guess?.title}
+          options={options}
+          onClose={() => setPicking(false)}
+          onPick={(book) => {
+            setPicking(false);
+            onSettle(api.accept(item.id, book.raw));
+          }}
+        />
+      )}
+      {hinting && (
+        <HintSheet
+          item={item}
+          onClose={() => setHinting(false)}
+          onSolved={(title) => {
+            setHinting(false);
+            toast(`Found it: ${title}`);
+            onSettle(Promise.resolve());
+          }}
+          onChanged={(q) => {
+            setHinting(false);
+            onChanged(q);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The spine lying down and as large as the screen allows, so nobody has to tilt their head. */
+function Closer({ item, title }: { item: Item; title: string }) {
+  const [ref, { width }] = useSize<HTMLDivElement>();
+  const [thick, long] = sizeOf(item);
+  const scale = Math.min((width - 36) / long, 132 / thick);
+  if (!item.image) return null;
+  return (
+    <div className="wall closer" ref={ref}>
+      {width > 0 && <Spine item={item} title={title} scale={scale} lying eager />}
+    </div>
+  );
+}
+
+function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose: () => void; onSolved: (title: string) => void; onChanged: (question: Question) => void }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    try {
+      const answer = await api.hint(item.id, text.trim());
+      if (answer.copy) return onSolved(answer.title ?? 'a book');
+      if (answer.question) {
+        toast(answer.question.candidate ? 'Another suggestion' : "The checker still can't tell");
+        return onChanged(answer.question);
+      }
+      onClose();
+    } catch (error) {
+      toast(error instanceof Offline ? 'No connection' : (error as Error).message, { bad: true });
+    }
+    setBusy(false);
+  };
+  return (
+    <Sheet title="What do you know about it?" onClose={onClose}>
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send();
+        }}
+      >
+        <p className="hint">{capital('anything helps: the author, the language, what it is about, or a book it belongs with.')}</p>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Hint" autoFocus placeholder="It's one of the Cor Dirks books" />
+        <button type="submit" className="button" disabled={busy || text.trim().length < 2}>
+          {busy ? 'Looking again' : 'Look again'}
+        </button>
+      </form>
+    </Sheet>
+  );
+}
+

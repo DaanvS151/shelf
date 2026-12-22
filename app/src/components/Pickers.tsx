@@ -57,11 +57,14 @@ export function ShelfPicker({
   title,
   onPick,
   onClose,
+  later,
 }: {
   library: Library;
   title: string;
   onPick: (shelf: Id) => void;
   onClose: () => void;
+  /** Offer to choose a shelf another time. */
+  later?: () => void;
 }) {
   const [unitId, setUnit] = useState(library.data.units[0]?.id);
   const [picked, setPicked] = useState<Id>();
@@ -82,6 +85,11 @@ export function ShelfPicker({
         <button type="button" className="button" disabled={!picked} onClick={() => picked && onPick(picked)}>
           {picked ? capital(library.shelves.get(picked)?.shelf.name || 'Put it here') : 'Tap a shelf'}
         </button>
+        {later && (
+          <button type="button" className="button button--soft" onClick={later}>
+            Decide later
+          </button>
+        )}
       </div>
     </Sheet>
   );

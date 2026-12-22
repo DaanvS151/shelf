@@ -274,6 +274,9 @@ select:focus {
 .section > header h2 {
   font-size: 21px;
 }
+.section > header > :not(h2) {
+  flex: none;
+}
 .section > header a {
   color: var(--action);
   font-size: 14.5px;

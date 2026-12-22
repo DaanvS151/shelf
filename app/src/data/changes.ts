@@ -87,6 +87,7 @@ export function apply(data: Snapshot, op: Op): Snapshot {
       return { ...data, units: swap(data.units, (u) => u.id === op.unit, (u) => ({ ...u, name: op.name })) };
     case 'correct':
     case 'add_book':
-      return data; // the server has to look the book up first
+    case 'measure_unit':
+      return data; // the server works these out
   }
 }

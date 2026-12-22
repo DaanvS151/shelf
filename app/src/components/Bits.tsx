@@ -7,6 +7,7 @@ import { go, goBack } from '../lib/router';
 import { brief, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
 import { sizeOf, Spine } from './Spine';
+import { heldIn } from '../data/types';
 
 export function Link({
   to,
@@ -100,8 +101,10 @@ export function VolumeShelf({ library, series, limit = 40 }: { library: Library;
     <span className="volumes">
       {main.map((volume, n) => {
         const label = volume.number !== undefined ? volumeNumber(volume.number) : '';
-        const item = volume.work ? library.book(volume.work)?.places.find(Boolean) : undefined;
-        if (!volume.work) {
+        const held = heldIn(volume);
+        const item = held ? library.book(held)?.places.find(Boolean) : undefined;
+        if (volume.inside && main[n - 1]?.inside === volume.inside) return null; // one spine for them all
+        if (!held) {
           return (
             <span key={n} className="volumes__gap" title={volume.title}>
               {label}
