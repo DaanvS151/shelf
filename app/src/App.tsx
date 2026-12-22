@@ -11,7 +11,9 @@ import { HomeScreen } from './screens/HomeScreen';
 import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 
 const ExploreScreen = lazy(() => import('./screens/ExploreScreen'));
+const AskScreen = lazy(() => import('./screens/AskScreen'));
 const LensScreen = lazy(() => import('./screens/LensScreen'));
+const LibrariansScreen = lazy(() => import('./screens/LibrariansScreen'));
 const ScanScreen = lazy(() => import('./screens/ScanScreen'));
 const ScanSessionScreen = lazy(() => import('./screens/ScanSessionScreen'));
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
@@ -51,7 +53,7 @@ export function App() {
   );
 }
 
-const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place']);
+const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place', 'ask']);
 
 function Screen({ route, library }: { route: Route; library: Library }): ReactNode {
   const { name, params, query } = route;
@@ -80,6 +82,10 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
       return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} />;
+    case 'ask':
+      return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('book') ?? undefined} />;
+    case 'librarians':
+      return <LibrariansScreen />;
     case 'scan':
       return <ScanScreen library={library} />;
     case 'scan-session':
@@ -102,7 +108,7 @@ const TABS = [
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
   { to: '/lens', label: '', icon: View, names: ['lens'] },
   { to: '/scan', label: 'Scan', icon: ScanLine, names: ['scan'] },
-  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent'] },
+  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'librarians'] },
 ];
 
 function Nav({ here, questions }: { here: string; questions: number }) {

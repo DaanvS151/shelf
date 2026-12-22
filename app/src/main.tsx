@@ -6,6 +6,7 @@ import { keep } from './lib/keep';
 import './styles/base.css';
 import './styles/screens.css';
 import './styles/tools.css';
+import './styles/people.css';
 import './styles/twin.css';
 
 const theme = keep.get('theme');

@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, Link, Section, VolumeShelf } from '../components/Bits';
 import { Cover } from '../components/Cover';
+import { Faces } from '../components/Faces';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
 import { picture } from '../api';
@@ -12,6 +13,7 @@ import type { Item } from '../data/types';
 import { useStore } from '../data/store';
 import { bounds } from '../lib/geometry';
 import { useSideways, useSize } from '../lib/hooks';
+import { nameOf, persona } from '../lib/persona';
 import { go, note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 
@@ -76,6 +78,11 @@ export function HomeScreen({ library, query }: { library: Library; query: string
               </button>
             )}
           </form>
+          {!searching && (
+            <Link to="/ask" className="wall__ask" aria-label={`Ask ${nameOf(persona.room)}`}>
+              <Faces room={persona.room} size={52} most={2} />
+            </Link>
+          )}
         </div>
         {!searching && <Walk library={library} />}
       </header>
@@ -98,7 +105,7 @@ function Results({ library, hits, text }: { library: Library; hits: Hit[]; text:
       <Empty title={`No “${text}” on your shelves`}>
         <p>Ask the librarian about it, or keep it in mind for later.</p>
         <p className="buttons">
-          <Link className="button" to={`/lens?ask=${encodeURIComponent(text)}`}>
+          <Link className="button" to={`/ask?q=${encodeURIComponent(text)}`}>
             Ask about it
           </Link>
           <Link className="button button--soft" to={`/wishes?add=${encodeURIComponent(text)}`}>

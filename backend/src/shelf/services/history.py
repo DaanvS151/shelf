@@ -9,6 +9,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from shelf.db.models import AppUser, Compartment, LocationEvent, Unit
+from shelf.domain.geometry import Compartment as Shape
+from shelf.domain.shelf_names import shelf_names
 
 
 def copy_history(
@@ -16,22 +18,27 @@ def copy_history(
 ) -> list[dict[str, Any]]:
     """The latest events of one copy, newest first."""
     rows = db.execute(
-        select(LocationEvent, Compartment.label, Unit.name, AppUser.display_name)
+        select(LocationEvent, Compartment, Unit, AppUser.display_name)
         .outerjoin(Compartment, Compartment.id == LocationEvent.compartment_id)
         .outerjoin(Unit, Unit.id == Compartment.unit_id)
         .outerjoin(AppUser, AppUser.id == LocationEvent.user_id)
         .where(LocationEvent.copy_id == copy_id, LocationEvent.library_id == library_id)
         .order_by(LocationEvent.created_at.desc())
         .limit(limit)
-    )
+    ).all()
+    names: dict[str, str] = {}
+    for unit in {unit for _, _, unit, _ in rows if unit}:
+        names |= shelf_names(
+            [Shape(id=str(c.id), label=c.label, polygon=c.polygon) for c in unit.compartments]
+        )
     return [
         {
             "kind": event.kind.value,
             "at": event.created_at.isoformat(),
-            "shelf": label,
-            "unit": unit,
+            "shelf": names[str(compartment.id)] if compartment else None,
+            "unit": unit.name if unit else None,
             "by": person,
             "note": event.note,
         }
-        for event, label, unit, person in rows
+        for event, compartment, unit, person in rows
     ]

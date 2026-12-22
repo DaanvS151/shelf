@@ -1,0 +1,589 @@
+/* The librarians: their portraits, choosing them, and talking with them. */
+.face {
+  flex: none;
+  border-radius: 24%;
+  background: var(--soft);
+  object-fit: cover;
+}
+.face.is-speaking {
+  outline: 2.5px solid var(--ribbon-solid);
+  outline-offset: 2px;
+  animation: nod 0.9s ease-in-out infinite alternate;
+}
+@keyframes nod {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -3px;
+  }
+}
+.faces {
+  display: flex;
+  flex: none;
+}
+.faces .face + .face {
+  margin-left: -14px;
+  box-shadow: -2px 0 0 var(--behind, var(--bg));
+}
+.wall__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wall__search .search {
+  flex: 1;
+}
+.wall__ask {
+  --behind: var(--wall);
+  border-radius: 13px;
+  transition: scale var(--quick);
+}
+.wall__ask:active {
+  scale: 0.95;
+}
+.set .faces + .set__text {
+  align-self: center;
+}
+.askrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-weight: 600;
+}
+.askrow > span:nth-child(2) {
+  flex: 1;
+}
+.askrow > svg {
+  color: var(--ink-2);
+}
+.askrow .faces {
+  --behind: var(--soft);
+}
+
+/* ---------------------------------------------------------------- choosing */
+.librarians__head {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  height: clamp(230px, 56vw, 420px);
+  overflow: hidden;
+  background: #14293a;
+  color: #fff;
+}
+.librarians__head > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.librarians__head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(9 24 36 / 0.62), transparent 34% 48%, rgb(9 24 36 / 0.9));
+}
+.librarians__head > .topbar,
+.librarians__head > h1 {
+  position: relative;
+  z-index: 1;
+  background: none;
+}
+.librarians__head > h1 {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 0 var(--side) 18px;
+  font-size: clamp(27px, 7.6vw, 40px);
+  letter-spacing: -0.01em;
+}
+.librarians .page {
+  padding-bottom: 96px;
+}
+.librarians .choice {
+  margin-top: 4px;
+}
+.librarians .hint {
+  margin: -10px 0 -6px;
+}
+.cast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 24px 14px;
+}
+.cast li {
+  position: relative;
+}
+.cast li > button:first-child {
+  display: grid;
+  align-content: start;
+  width: 100%;
+  text-align: left;
+}
+.cast__art {
+  position: relative;
+  display: block;
+  margin-bottom: 9px;
+}
+.cast__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--cloth);
+  transition: scale var(--quick);
+}
+.cast li > button:first-child:active img {
+  scale: 0.98;
+}
+.cast .is-chosen img {
+  outline: 3.5px solid var(--ribbon-solid);
+  outline-offset: 2.5px;
+}
+.cast__art > svg {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ribbon-solid);
+  color: #fff;
+  stroke-width: 3;
+}
+.cast b {
+  font: 650 18px/1.2 var(--title);
+}
+.cast small {
+  margin-top: 1px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-style: italic;
+}
+.cast li > button > span:last-child,
+.cast q {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.38;
+}
+.cast q {
+  color: var(--ink);
+  font: 450 15.5px/1.42 var(--title);
+}
+.cast__hear {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgb(12 26 38 / 0.62);
+  color: #fff;
+}
+.cast__hear svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+.librarians__go {
+  position: sticky;
+  bottom: calc(var(--nav) + 14px);
+  z-index: 4;
+  display: grid;
+  justify-content: center;
+  margin-top: -76px;
+  pointer-events: none;
+}
+.librarians__go .button {
+  pointer-events: auto;
+  box-shadow: 0 6px 22px rgb(6 18 28 / 0.4);
+}
+
+/* ----------------------------------------------------------------- talking */
+.chat {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+.chat__top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: max(6px, env(safe-area-inset-top)) 6px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.chat__who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+}
+.chat__who > span:nth-child(2) {
+  display: grid;
+}
+.chat__who h1 {
+  overflow: hidden;
+  font-size: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat__who small {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat__who > svg {
+  flex: none;
+  width: 18px;
+  margin-left: -6px;
+  color: var(--ink-2);
+}
+.chat__said {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.chat__said ol {
+  display: grid;
+  align-content: end;
+  gap: 14px;
+  max-width: 760px;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: 18px var(--side);
+}
+.mine {
+  justify-self: end;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: 84%;
+  margin-top: 8px;
+  animation: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mine p {
+  padding: 10px 15px;
+  border-radius: 17px 17px 4px 17px;
+  background: var(--wall);
+  color: #fff;
+  text-wrap: pretty;
+}
+.mine img {
+  max-width: 170px;
+  max-height: 210px;
+  border-radius: 12px;
+}
+.said {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 10px;
+  animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+/* The next one waits a moment before joining in, as people do. */
+.said + .said:not(.said--soon) {
+  animation-delay: 0.35s;
+}
+.said > div {
+  justify-self: start;
+  max-width: 100%;
+}
+.said b {
+  font: 650 14px/1.3 var(--ui);
+}
+.said > div > b {
+  display: block;
+  margin: 0 0 3px 2px;
+  color: light-dark(color-mix(in oklab, var(--cloth), #000 16%), color-mix(in oklab, var(--cloth), #fff 46%));
+}
+.said > div > p {
+  display: grid;
+  gap: 0.6em;
+  width: fit-content;
+  padding: 10px 15px 11px;
+  border-radius: 4px 17px 17px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(10 25 40 / 0.13);
+  font: 450 17.5px/1.45 var(--title);
+  text-wrap: pretty;
+}
+.said .mentioned {
+  margin-right: calc(-1 * var(--side));
+  padding: 8px var(--side) 2px 0;
+  scroll-padding-inline: 0;
+}
+.said .mentioned.is-one li {
+  flex-basis: min(100%, 340px);
+}
+.said--soon {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+.said--soon p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.dots {
+  width: 34px;
+  height: 8px;
+  background: radial-gradient(circle, currentColor 3.4px, transparent 4px) 0 0 / 12px 8px repeat-x;
+  -webkit-mask: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.25) 50%, #000 80%) 0 0 / 200% 100%;
+  mask: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.25) 50%, #000 80%) 0 0 / 200% 100%;
+  animation: dots 1s linear infinite;
+}
+@keyframes dots {
+  to {
+    -webkit-mask-position: -200% 0;
+    mask-position: -200% 0;
+  }
+}
+.chat__trouble {
+  color: var(--ribbon);
+}
+.chat__foot {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+}
+.chat__room {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+.chat__room button {
+  border-radius: 11px;
+  transition: scale var(--quick);
+}
+.chat__room button:active {
+  scale: 0.93;
+}
+.chat__room .face {
+  display: block;
+}
+.chat__chips {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chat__chips > * {
+  flex: none;
+}
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.composer input[aria-label] {
+  flex: 1;
+  width: auto;
+  padding-inline: 18px;
+  border-radius: 999px;
+}
+.composer__go {
+  width: 48px;
+  height: 48px;
+  margin-left: 4px;
+  background: var(--action);
+  color: var(--on-action);
+}
+.composer__go:disabled {
+  opacity: 0.4;
+}
+.composer__photo {
+  position: relative;
+  flex: 0 0 100%;
+  padding: 0 0 6px 6px;
+}
+.composer__photo img {
+  display: block;
+  height: 84px;
+  border-radius: 10px;
+}
+.composer__photo button {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+}
+.composer__photo svg {
+  width: 17px;
+}
+
+/* Before anything is said */
+.opening {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 100%;
+  padding: 0 var(--side) 18px;
+  text-align: center;
+}
+.opening h2 {
+  font-size: 29px;
+}
+.opening > p {
+  max-width: 420px;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.opening .chips {
+  justify-content: center;
+  max-width: 560px;
+  margin-top: 8px;
+}
+.opening__room {
+  width: calc(100% + 2 * var(--side));
+  max-width: 860px;
+  margin-bottom: -22px;
+  -webkit-mask-image: linear-gradient(#000 66%, transparent);
+  mask-image: linear-gradient(#000 66%, transparent);
+}
+.opening__room img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 44dvh;
+  object-fit: cover;
+}
+/* A print on its own sheet of paper, not quite straight. */
+.opening__print {
+  width: min(58vw, 34dvh, 280px);
+  margin: 18px 0 10px;
+  padding: 10px 10px 26px;
+  border-radius: 2px;
+  background: #f4e8cf;
+  box-shadow: 0 2px 4px rgb(10 25 40 / 0.2), 0 14px 30px rgb(10 25 40 / 0.22);
+  rotate: -1.6deg;
+  transition: scale var(--quick);
+}
+.opening__print:disabled {
+  opacity: 1;
+}
+.opening__print:active:not(:disabled) {
+  scale: 0.98;
+}
+.opening__print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* With one of them that cannot last. */
+.opening__print.is-poirot {
+  animation: straighten 0.42s 1.3s cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+}
+@keyframes straighten {
+  from {
+    rotate: -1.6deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+.opening__book {
+  position: relative;
+  margin: 18px 0 26px;
+}
+.opening__book .faces {
+  position: absolute;
+  right: -30px;
+  bottom: -20px;
+}
+.opening__book .face {
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+/* Small surprises */
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  pointer-events: none;
+}
+/* Everything turns out to have been a little crooked, and is put straight, one thing after another. */
+.egg--poirot .mine,
+.egg--poirot .said,
+.egg--poirot .chat__room button,
+.egg--poirot .opening .chips > *,
+.egg--poirot .opening h2 {
+  animation: order 2.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: 0s;
+}
+.egg--poirot :nth-child(even):is(.mine, .said, .chat__room button, .chips > *) {
+  --off: -2.6deg;
+  animation-duration: 3.1s;
+}
+.egg--poirot :nth-child(3n):is(.mine, .said, .chat__room button, .chips > *) {
+  --off: 1.7deg;
+  animation-duration: 3.4s;
+}
+@keyframes order {
+  0% {
+    rotate: 0deg;
+  }
+  14%,
+  68% {
+    rotate: var(--off, 2.2deg);
+    animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* Several people in one answer, over the camera or in the 3D room */
+.answer__turn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 11px;
+}
+.answer__turn .answer__text {
+  gap: 0.3em;
+  font-size: 19px;
+}
+.answer__turn b {
+  color: var(--ink-2);
+  font: 650 13.5px/1.2 var(--ui);
+}
+.lens.is-blind .answer__turn b {
+  color: var(--on-wall-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .face.is-speaking,
+  .dots {
+    animation: none;
+  }
+  .said + .said:not(.said--soon) {
+    animation-delay: 0s;
+  }
+}

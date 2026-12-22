@@ -34,7 +34,7 @@ from shelf.db.models import (
 from shelf.domain.types import BookCandidate, Orientation
 from shelf.services.catalog import bump, identify_copy, save_copy, save_work
 from shelf.services.house import resize_unit
-from shelf.services.scans import ScanError, before_state
+from shelf.services.scans import ScanError, before_state, restore_placement
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +72,12 @@ class Move(_CopyOp):
 
 class Remove(_CopyOp):
     kind: Literal["remove"]
+
+
+class Restore(_CopyOp):
+    """It was removed by mistake: back in the library, where it stood."""
+
+    kind: Literal["restore"]
 
 
 class CopyNotes(_CopyOp):
@@ -142,6 +148,7 @@ type AnyOp = Annotated[
     | PutBack
     | Move
     | Remove
+    | Restore
     | CopyNotes
     | Correct
     | AddBook
@@ -294,6 +301,33 @@ class _Applier:
         if placement is not None:
             self.db.delete(placement)
         self._event(copy, EventKind.REMOVED, before)
+
+    def _restore(self, op: Restore) -> None:
+        copy = self._copy(op.copy_id)
+        if copy.status != CopyStatus.REMOVED:
+            return
+        removal = self.db.scalar(
+            select(LocationEvent)
+            .where(LocationEvent.copy_id == copy.id, LocationEvent.kind == EventKind.REMOVED)
+            .order_by(LocationEvent.created_at.desc())
+            .limit(1)
+        )
+        before = (removal.before if removal else None) or {}
+        now = before_state(copy, None)
+        copy.status = CopyStatus(before.get("status", CopyStatus.ON_SHELF))
+        if copy.status == CopyStatus.LENT:
+            loan = self.db.scalar(
+                select(Loan)
+                .where(Loan.copy_id == copy.id)
+                .order_by(Loan.created_at.desc())
+                .limit(1)
+            )
+            if loan is not None:
+                loan.returned_on = None
+        place = before.get("placement")
+        if place and self.db.get(Compartment, uuid.UUID(place["compartment_id"])):
+            self.db.add(restore_placement(self.library_id, place))
+        self._event(copy, EventKind.UNDONE, now, "removed by mistake")
 
     def _copy_notes(self, op: CopyNotes) -> None:
         self._copy(op.copy_id).notes = op.notes.strip() or None

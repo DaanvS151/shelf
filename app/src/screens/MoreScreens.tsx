@@ -1,8 +1,9 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
-import { Check, ChevronRight, Copy, Heart, LogOut, MonitorSmartphone, Play, Plus, Share2, Square, Trash2, UserPlus } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Check, ChevronRight, Copy, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, Share2, Trash2, UserPlus } from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
+import { Faces } from '../components/Faces';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toasts';
@@ -11,9 +12,9 @@ import { change, forget } from '../data/store';
 import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
 import { useLoad } from '../lib/hooks';
 import { keep } from '../lib/keep';
-import { persona, PERSONAS, type Persona } from '../lib/persona';
+import { nameOf, persona } from '../lib/persona';
 import { capital, plural, volumeNumber, when } from '../lib/text';
-import { hush, settings, speak, warmUp, type Tongue } from '../lib/voice';
+import { settings, type Tongue } from '../lib/voice';
 
 export default function MoreScreens({ library, which, add }: { library: Library; which: 'more' | 'wishes' | 'people'; add?: string }) {
   if (which === 'wishes') return <Wishes library={library} add={add} />;
@@ -87,7 +88,15 @@ function More({ library }: { library: Library }) {
         </div>
 
         <Section title="The librarian">
-          <Personas />
+          <div className="sets">
+            <Row
+              to="/librarians"
+              icon={<Faces room={persona.room} size={46} />}
+              title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
+              line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
+            />
+            <Row to="/ask" icon={<MessagesSquare aria-hidden />} title={`Talk to ${nameOf(persona.room)}`} />
+          </div>
           <Choice label="Answers">
             <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>
               Read aloud
@@ -168,54 +177,6 @@ function Choice({ label, children }: { label: string; children: ReactNode }) {
       <span>{label}</span>
       <div className="choice">{children}</div>
     </div>
-  );
-}
-
-/** The librarians as books on a shelf; the chosen one stands forward. */
-function Personas() {
-  const [chosen, setChosen] = useState(persona.current.key);
-  const [playing, setPlaying] = useState<string>();
-  useEffect(() => hush, []);
-  const play = async (p: Persona) => {
-    hush();
-    if (playing === p.key) return setPlaying(undefined);
-    const before = persona.current.key;
-    persona.choose(p.key); // the voice follows the character
-    warmUp();
-    setPlaying(p.key);
-    const told = speak(p.sample);
-    persona.choose(before);
-    await told;
-    setPlaying((now) => (now === p.key ? undefined : now));
-  };
-  return (
-    <ul className="personas">
-      {PERSONAS.map((p) => (
-        <li key={p.key} className={p.key === chosen ? 'is-chosen' : ''}>
-          <button
-            type="button"
-            className="persona"
-            aria-pressed={p.key === chosen}
-            onClick={() => {
-              persona.choose(p.key);
-              setChosen(p.key);
-            }}
-          >
-            <span className="persona__spine" style={{ background: p.cloth }} aria-hidden>
-              {p.key === chosen && <Check />}
-            </span>
-            <span className="persona__text">
-              <b>{p.name}</b>
-              <span>{p.line}</span>
-              <q>{p.sample}</q>
-            </span>
-          </button>
-          <button type="button" className="round" aria-label={playing === p.key ? 'Stop' : `Hear ${p.name}`} onClick={() => void play(p)}>
-            {playing === p.key ? <Square /> : <Play />}
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

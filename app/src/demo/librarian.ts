@@ -8,9 +8,13 @@ import { claude, explain, isStop, type SampleOptions, type Turn } from './claude
 export interface Prompts {
   instructions: string;
   manners: string;
+  guestManners: string;
+  room: string;
   voice: string;
   screen: string;
-  personas: Record<string, string>;
+  roomVoice: string;
+  roomScreen: string;
+  personas: Record<string, { called: string; character: string; own: string[]; guest: boolean }>;
   lens: string;
   reader: string;
   colours: Record<string, string>;
@@ -142,6 +146,21 @@ function tools(library: Library, numbers: Map<Id, number>) {
   ];
 }
 
+const from = <T>(list: T[], first: number) => [...list.slice(first % list.length), ...list.slice(0, first % list.length)];
+
+/** Who answers: one librarian, or a room of them (backend ai/personas.py, `briefing`). */
+export function briefing(prompts: Prompts, persona = '', turn = 0): string {
+  const asked = [...new Set(persona.split(','))].flatMap((key) => prompts.personas[key] ?? []);
+  const there = asked.length ? asked : [prompts.personas.nell];
+  const told = (p: (typeof there)[number]) =>
+    p.own.length ? `${p.character}\n\nNotes about your own book:\n${from(p.own, turn).map((note) => `- ${note}`).join('\n')}` : p.character;
+  const manners = there.some((p) => p.guest) ? prompts.guestManners : prompts.manners;
+  if (there.length === 1) return `${told(there[0])}\n\n${manners}`;
+  const people = from(there, turn);
+  const room = prompts.room.replace('{example}', people.at(-1)!.called).replace('{names}', people.map((p) => p.called).join(', '));
+  return [room, ...people.map((p) => `## ${p.called}\n${told(p)}`), manners].join('\n\n');
+}
+
 const encode = new TextEncoder();
 
 /** The answer as the server would stream it: one event per line. */
@@ -149,13 +168,13 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const talk = talks.get(asked.conversation) ?? { turns: [], numbers: new Map<Id, number>() };
   talks.set(asked.conversation, talk);
   const me = library.data.people.find((p) => p.id === library.data.me);
+  const length = asked.persona?.includes(',') ? [prompts.roomVoice, prompts.roomScreen] : [prompts.voice, prompts.screen];
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const setting = [
     prompts.instructions,
     `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
-    `# Who you are\n\n${prompts.personas[asked.persona ?? 'nell'] ?? prompts.personas.nell}`,
-    prompts.manners,
-    `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}. ${asked.voice ? prompts.voice : prompts.screen}`,
+    `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
+    `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
     'Everything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.',
   ].join('\n\n');
   const turns: Turn[] = [{ role: 'user', content: setting }, { role: 'assistant', content: 'Ready.' }, ...talk.turns.slice(-16), { role: 'user', content: asked.text }];

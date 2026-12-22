@@ -1175,58 +1175,6 @@ li.is-marked .chip {
   text-wrap: pretty;
 }
 
-/* The librarians stand in a row of spines; the chosen one is pulled forward. */
-.personas {
-  display: grid;
-  gap: 6px;
-}
-.personas li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  padding-right: 6px;
-  border-radius: 14px;
-  transition: background var(--quick);
-}
-.personas li.is-chosen {
-  background: var(--card);
-  box-shadow: 0 1px 3px rgb(10 25 40 / 0.14);
-}
-.persona {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 14px;
-  align-items: stretch;
-  padding: 12px 8px 12px 12px;
-  text-align: left;
-}
-.persona__spine {
-  display: grid;
-  place-items: end center;
-  padding-bottom: 8px;
-  border-radius: 2.5px;
-  color: #fff;
-  background-image: linear-gradient(90deg, rgb(0 0 0 / 0.34), rgb(255 255 255 / 0.2) 22%, transparent 45%, rgb(0 0 0 / 0.3));
-  background-blend-mode: soft-light;
-  box-shadow: inset 0 13px 0 -11px rgb(255 235 190 / 0.7), inset 0 19px 0 -17px rgb(255 235 190 / 0.7), 1.5px 1px 2px rgb(6 12 18 / 0.4);
-}
-.persona__text {
-  display: grid;
-  gap: 2px;
-  line-height: 1.35;
-}
-.persona__text b {
-  font: 650 18px/1.2 var(--title);
-}
-.persona__text span {
-  color: var(--ink-2);
-  font-size: 14.5px;
-}
-.persona__text q {
-  margin-top: 5px;
-  font: 450 15.5px/1.42 var(--title);
-}
-
 .copyline {
   display: grid;
   grid-template-columns: 1fr auto;

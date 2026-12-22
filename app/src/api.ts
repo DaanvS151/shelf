@@ -217,18 +217,18 @@ export const api = {
     send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
 
   hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),
-  async speak(text: string): Promise<Blob> {
+  async speak(text: string, persona?: string): Promise<Blob> {
     const response = await call('/api/voice/speak', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, persona }),
     });
     return response.blob();
   },
 
   /** The librarian's answer as it is being written. */
   async *ask(
-    question: { text: string; conversation: string; photo?: Blob; voice?: boolean; persona?: string },
+    question: { text: string; conversation: string; photo?: Blob; voice?: boolean; persona?: string; clock?: string },
     signal?: AbortSignal,
   ): AsyncGenerator<LibrarianEvent> {
     const response = await call('/api/ask', {

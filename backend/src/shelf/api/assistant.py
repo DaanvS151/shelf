@@ -28,7 +28,7 @@ from pydantic_ai.usage import UsageLimits
 
 from shelf.ai.librarian import Citations, LibrarianDeps, librarian
 from shelf.ai.models import Pace, Role
-from shelf.ai.personas import persona as persona_named
+from shelf.ai.personas import PERSONAS, company
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
 from shelf.db.models import AppUser
@@ -116,10 +116,12 @@ async def ask(
     text: Annotated[str, Form(max_length=4000)] = "",
     conversation: Annotated[str, Form(max_length=80)] = "",
     voice: Annotated[bool, Form()] = False,
-    persona: Annotated[str, Form(max_length=20)] = "",
+    persona: Annotated[str, Form(max_length=120)] = "",
+    clock: Annotated[str, Form(pattern=r"^(\d{1,2}:\d{2})?$")] = "",
     photo: Annotated[UploadFile | None, File()] = None,
 ) -> StreamingResponse:
-    """Talk to the librarian. Answers as lines of JSON:
+    """Talk to the librarian, or to several (``persona=vimes,gandalf``), who then answer as a
+    group: each turn on its own line, "Vimes: No.". Answers as lines of JSON:
 
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named, ``{"doing"}`` while
     something is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
@@ -141,7 +143,9 @@ async def ask(
         lookup=services.resolver.resolve,
         voice=voice,
         reader_name=name,
-        persona=persona_named(persona),
+        clock=clock,
+        people=company(persona),
+        turn=len(talk.messages) + sum(text.encode()),
         numbers=talk.numbers,
     )
     prompt: list[Any] = [text.strip() or "What book is this? Tell me about it."]
@@ -249,6 +253,7 @@ def _without_pictures(messages: list[ModelMessage]) -> list[ModelMessage]:
 
 class Speak(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
+    persona: str = Field("", max_length=20)
 
 
 @router.post("/voice/hear")
@@ -272,15 +277,18 @@ async def hear(
 
 @router.post("/voice/speak")
 async def speak(body: Speak, services: ServicesDep, visitor: VisitorDep) -> Response:
-    """Text to speech on our own voice server."""
+    """Text to speech on our own voice server, in the voice of one of the librarians."""
     settings = services.settings
     if not settings.voice_url:
         raise HTTPException(404, "No voice server is set up")
+    who = PERSONAS.get(body.persona)
+    # Their voices are Kokoro's; another speech model wouldn't know the names.
+    own = who.voice if who and "kokoro" in settings.speaking_model.lower() else None
     response = await services.http.post(
         f"{settings.voice_url.rstrip('/')}/audio/speech",
         json={
             "model": settings.speaking_model,
-            "voice": settings.speaking_voice,
+            "voice": own or settings.speaking_voice,
             "input": body.text,
             "response_format": "mp3",
         },

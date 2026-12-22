@@ -2,12 +2,14 @@
 import { Keyboard, Mic, Send, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Library } from "../data/library";
-import { persona } from "../lib/persona";
+import type { Id } from "../data/types";
+import { nameOf, persona, personaOf } from "../lib/persona";
 import { reducedMotion } from "../lib/router";
-import { canHear, type Talk } from "../lib/talk";
+import { canHear, useSpeaker, type Talk } from "../lib/talk";
 import { settings } from "../lib/voice";
 import { Link, placeLine, statusLine } from "./Bits";
 import { BookCover } from "./Cover";
+import { Face } from "./Faces";
 import { sizeOf, Spine } from "./Spine";
 
 const LOW = 74;
@@ -111,11 +113,10 @@ export function TalkButton({
   count?: number;
   tall?: boolean;
 }) {
-  const { name } = persona.current;
   const label = {
     idle: talk.answer
       ? "Tap and ask on"
-      : `Tap and ask ${name === "The librarian" ? "the librarian" : name}`,
+      : `Tap and ask ${nameOf(persona.room)}`,
     listening: "Listening",
     thinking: talk.doing ?? "One moment",
     answering: settings.sound ? "Tap to interrupt" : "Tap to stop",
@@ -144,12 +145,70 @@ export function TalkButton({
   );
 }
 
-/** Question, answer, and the books it names. */
-export function Answer({ library, talk, onPick }: { library: Library; talk: Talk; /** Instead of opening its page. */ onPick?: (work: string) => void }) {
-  const books = talk.books.flatMap((id) => library.book(id) ?? []);
-  const between = talk.phase === "listening" && talk.heard;
-  if (!talk.heard && !talk.answer && !talk.trouble)
-    return <div className="answer" />;
+/** What somebody said, without the marks of a text file. */
+export function Words({ text }: { text: string }) {
+  return text
+    .split(/\n{2,}/)
+    .map((part, n) => <span key={n}>{part.replace(/\*\*?|__/g, "")}</span>);
+}
+
+/** The books in an answer, to tap. */
+export function Mentioned({
+  library,
+  ids,
+  onPick,
+}: {
+  library: Library;
+  ids: Id[];
+  /** Instead of opening its page. */
+  onPick?: (work: Id) => void;
+}) {
+  const books = ids.flatMap((id) => library.book(id) ?? []);
+  if (!books.length) return null;
+  return (
+    <ul className={`mentioned${books.length === 1 ? " is-one" : ""}`}>
+      {books.map((book) => {
+        const place = book.places.find(Boolean);
+        return (
+          <li key={book.work.id}>
+            <Link
+              to={`/book/${book.work.id}`}
+              onClick={
+                onPick &&
+                ((e) => (e.preventDefault(), onPick(book.work.id)))
+              }
+            >
+              <BookCover book={book} width={38} />
+              <span>
+                <b>{book.work.title}</b>
+                <small>
+                  {place
+                    ? placeLine(place)
+                    : book.copies.map(statusLine).find(Boolean)}
+                </small>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The last question, the answer, and the books it names. */
+export function Answer({
+  library,
+  talk,
+  onPick,
+}: {
+  library: Library;
+  talk: Talk;
+  onPick?: (work: Id) => void;
+}) {
+  const speaker = useSpeaker();
+  const { heard, said, trouble } = talk.shown;
+  if (!heard && !said.length && !trouble) return <div className="answer" />;
+  const named = persona.room.length > 1 || said.length > 1;
   return (
     <>
       <div
@@ -157,38 +216,25 @@ export function Answer({ library, talk, onPick }: { library: Library; talk: Talk
         aria-live="polite"
         aria-busy={talk.phase === "thinking"}
       >
-        {talk.heard && <p className="answer__heard">{talk.heard}</p>}
-        {talk.answer && !between && (
-          <p className="answer__text">
-            {talk.answer.split(/\n{2,}/).map((part, n) => (
-              <span key={n}>{part.replace(/\*\*?|__/g, "")}</span>
-            ))}
-          </p>
+        {heard && <p className="answer__heard">{heard}</p>}
+        {said.map((turn, n) =>
+          named ? (
+            <div key={n} className="answer__turn">
+              <Face who={turn.who} size={34} speaking={speaker === turn.who} />
+              <p className="answer__text">
+                <b>{personaOf(turn.who).called}</b>
+                <Words text={turn.text} />
+              </p>
+            </div>
+          ) : (
+            <p key={n} className="answer__text">
+              <Words text={turn.text} />
+            </p>
+          ),
         )}
-        {talk.trouble && <p className="answer__trouble">{talk.trouble}</p>}
+        {trouble && <p className="answer__trouble">{trouble}</p>}
       </div>
-      {books.length > 0 && !between && (
-        <ul className={`mentioned${books.length === 1 ? " is-one" : ""}`}>
-          {books.map((book) => {
-            const place = book.places.find(Boolean);
-            return (
-              <li key={book.work.id}>
-                <Link to={`/book/${book.work.id}`} onClick={onPick && ((e) => (e.preventDefault(), onPick(book.work.id)))}>
-                  <BookCover book={book} width={38} />
-                  <span>
-                    <b>{book.work.title}</b>
-                    <small>
-                      {place
-                        ? placeLine(place)
-                        : book.copies.map(statusLine).find(Boolean)}
-                    </small>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <Mentioned library={library} ids={talk.books} onPick={onPick} />
     </>
   );
 }

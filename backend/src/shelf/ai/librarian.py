@@ -22,7 +22,7 @@ from pydantic_ai import Agent, RunContext
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.tools import ToolDefinition
 
-from shelf.ai.personas import DEFAULT, MANNERS, Persona
+from shelf.ai.personas import DEFAULT, Persona, briefing
 from shelf.metadata.base import BookQuery
 from shelf.services.library_view import LibraryView
 
@@ -58,6 +58,12 @@ abbreviations. Say numbers the way people do."""
 
 SCREEN = "Your answer is read on a phone: a few sentences. A short list only if they ask for one."
 
+ROOM_VOICE = """\
+What you say is read aloud, each in their own voice: one or two short sentences a turn, three turns
+at most, plain words, no lists, no markdown, no abbreviations. Say numbers the way people do."""
+
+ROOM_SCREEN = "What you say is read on a phone as a group chat: short turns, four at the very most."
+
 
 @dataclass
 class LibrarianDeps:
@@ -65,7 +71,9 @@ class LibrarianDeps:
     lookup: Callable[[BookQuery], Awaitable[list[Any]]] | None = None
     voice: bool = False
     reader_name: str | None = None
-    persona: Persona = DEFAULT
+    clock: str = ""  # what time it is where they are, "17:45"
+    people: tuple[Persona, ...] = (DEFAULT,)  # one librarian, or a room of them
+    turn: int = 0  # differs from question to question, see ``briefing``
     # The number of each book in the catalogue text (work id to number); kept for a conversation.
     numbers: dict[str, int] = field(default_factory=dict)
 
@@ -105,15 +113,21 @@ def _catalogue(ctx: RunContext[LibrarianDeps]) -> str:
 def _manner(ctx: RunContext[LibrarianDeps]) -> str:
     deps = ctx.deps
     who = f"You're talking to {deps.reader_name}; use the name rarely. " if deps.reader_name else ""
-    today = f"Today is {date.today():%A %d %B %Y}."
+    clock = f", and it is {deps.clock}" if deps.clock else ""
+    today = f"Today is {date.today():%A %d %B %Y}{clock}."
     return "\n\n".join(
         [
             "# Who you are",
-            deps.persona.character,
-            MANNERS,
-            f"{who}{today} {VOICE if deps.voice else SCREEN}",
+            briefing(deps.people, deps.turn),
+            f"{who}{today} {_length(deps)}",
         ]
     )
+
+
+def _length(deps: LibrarianDeps) -> str:
+    if len(deps.people) > 1:
+        return ROOM_VOICE if deps.voice else ROOM_SCREEN
+    return VOICE if deps.voice else SCREEN
 
 
 async def _if_searching(

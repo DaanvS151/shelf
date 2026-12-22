@@ -17,8 +17,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shelf.ai import lens, librarian, prompts
-from shelf.ai.personas import MANNERS, PERSONAS
+from shelf.ai import lens, librarian, personas, prompts
 from shelf.api.scans import scan_card
 from shelf.db.models import Membership, ScanSession
 from shelf.domain.colour import colour_name
@@ -52,10 +51,22 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     extra = {
         "prompts": {
             "instructions": librarian.INSTRUCTIONS,
-            "manners": MANNERS,
+            "manners": personas.MANNERS,
+            "guestManners": personas.GUEST_MANNERS,
+            "room": personas.ROOM,
             "voice": librarian.VOICE,
             "screen": librarian.SCREEN,
-            "personas": {p.key: p.character for p in PERSONAS.values()},
+            "roomVoice": librarian.ROOM_VOICE,
+            "roomScreen": librarian.ROOM_SCREEN,
+            "personas": {
+                p.key: {
+                    "called": p.called,
+                    "character": p.character,
+                    "own": p.notes,
+                    "guest": bool(p.book),
+                }
+                for p in personas.PERSONAS.values()
+            },
             "lens": lens.INSTRUCTIONS,
             "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
             "colours": {i["colour"]: colour_name(i["colour"]) for i in items if i.get("colour")},

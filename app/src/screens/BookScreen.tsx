@@ -1,7 +1,8 @@
 /** One book: where it is, what it is about, and what you can do with it. */
-import { ArrowUpFromLine, Box as Cube, Check, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
+import { ArrowUpFromLine, Box as Cube, Check, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../api';
+import { Faces } from '../components/Faces';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Empty, Link, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookCover } from '../components/Cover';
@@ -15,6 +16,7 @@ import { change } from '../data/store';
 import { heldIn } from '../data/types';
 import type { Copy, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
+import { nameOf, persona } from '../lib/persona';
 import { go, goBack } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 
@@ -138,6 +140,12 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
             <p className="source">{work.aboutBy === 'model' ? 'Written by the librarian from memory' : 'From Open Library'}</p>
           </Section>
         )}
+
+        <Link className="askrow" to={`/ask?book=${work.id}`}>
+          <Faces room={persona.room} size={40} />
+          <span>Ask {nameOf(persona.room)} about it</span>
+          <ChevronRight aria-hidden />
+        </Link>
 
         {(copy?.contents?.length ?? 0) > 0 && !inside && (
           <Section title="In this volume">

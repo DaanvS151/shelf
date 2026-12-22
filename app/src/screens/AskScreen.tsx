@@ -1,0 +1,292 @@
+/** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
+import { ArrowLeft, ArrowUp, Camera, ChevronRight, Mic, Square, SquarePen, X } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Link } from '../components/Bits';
+import { PhotoButton } from '../components/Camera';
+import { BookCover } from '../components/Cover';
+import { Face, Faces } from '../components/Faces';
+import { Mentioned, SoundButton, TalkButton, Words } from '../components/Talker';
+import type { Book, Library } from '../data/library';
+import { heldIn } from '../data/types';
+import { nameOf, persona, personaOf, portrait, type Persona } from '../lib/persona';
+import { go, goBack } from '../lib/router';
+import { canHear, useSpeaker, useTalk, type Exchange } from '../lib/talk';
+
+const Egg = lazy(() => import('../eggs'));
+
+/** Who gets to hear about their own book in this exchange, if anybody. */
+function atHome(library: Library, { heard, said }: Exchange): string | undefined {
+  return said.find(({ who, text, books }) => {
+    const about = [heard, text, ...books.flatMap((id) => library.book(id) ?? []).flatMap((b) => [b.work.title, b.byline])].join('\n');
+    return personaOf(who).own?.test(about);
+  })?.who;
+}
+
+export default function AskScreen({ library, ask, about }: { library: Library; ask?: string; about?: string }) {
+  const talk = useTalk(undefined, 'talk');
+  const { room } = persona;
+  const many = room.length > 1;
+  const speaker = useSpeaker();
+  const [text, setText] = useState('');
+  const [photo, setPhoto] = useState<{ file: File; url: string }>();
+  const field = useRef<HTMLInputElement>(null);
+  const book = about ? library.book(about) : undefined;
+  const lines = [...talk.past, talk].filter((e) => e.heard || e.said.length || e.trouble);
+  const busy = talk.phase !== 'idle';
+
+  // A question from somewhere else in the app is asked once.
+  const { ask: put } = talk;
+  useEffect(() => {
+    if (!ask) return;
+    const soon = setTimeout(() => {
+      go('/ask', { replace: true, still: true });
+      void put(ask);
+    });
+    return () => clearTimeout(soon);
+  }, [ask, put]);
+
+  // The newest words stay in sight, up to where the question would leave; unless somebody has scrolled up to read.
+  const box = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !atEnd.current) return;
+    const question = [...el.querySelectorAll<HTMLElement>('.mine')].at(-1);
+    el.scrollTo({ top: Math.min(el.scrollHeight - el.clientHeight, question ? question.offsetTop - 12 : Infinity) });
+  });
+
+  // When it's about the book somebody comes from: once in a conversation.
+  const [egg, setEgg] = useState<string>();
+  const seen = useRef(new Set<string>());
+  const guest = busy ? atHome(library, talk) : undefined;
+  useEffect(() => {
+    if (!guest || seen.current.has(guest)) return;
+    seen.current.add(guest);
+    setEgg(guest);
+  }, [guest]);
+  const foot = useRef<HTMLElement>(null);
+  const ground = useCallback(() => foot.current?.getBoundingClientRect().top, []);
+
+  const send = (words: string) => {
+    if (!words && !photo) return;
+    atEnd.current = true;
+    void talk.ask(words || 'What book is this?', { photo: photo?.file });
+    setText('');
+    setPhoto(undefined);
+    field.current?.blur();
+  };
+  const call = (p: Persona) => {
+    setText((t) => `${p.called}, ${t.replace(new RegExp(`^(${room.map((r) => r.called).join('|')}), `), '')}`);
+    field.current?.focus();
+  };
+
+  return (
+    <main className={`chat${egg ? ` egg--${egg}` : ''}`}>
+      <header className="chat__top">
+        <button type="button" className="round" aria-label="Back" onClick={() => goBack('/')}>
+          <ArrowLeft />
+        </button>
+        <Link to="/librarians" className="chat__who">
+          <Faces room={room} size={40} />
+          <span>
+            <h1>{many ? 'The book club' : room[0].name}</h1>
+            <small>{many ? room.map((p) => p.called).join(', ') : (room[0].from ?? 'Your librarian')}</small>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+        <SoundButton />
+        {lines.length > 0 && (
+          <button type="button" className="round" aria-label="New conversation" onClick={() => (talk.forget(), seen.current.clear())}>
+            <SquarePen />
+          </button>
+        )}
+      </header>
+
+      <div
+        className="chat__said"
+        ref={box}
+        onScroll={({ currentTarget: el }) => void (atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90)}
+      >
+        {!lines.length && !busy ? (
+          <Opening library={library} room={room} book={book} onAsk={send} onEgg={setEgg} />
+        ) : (
+          <ol aria-live="polite" aria-busy={busy}>
+            {lines.map((exchange, n) => (
+              <Lines key={n} library={library} exchange={exchange} speaker={exchange === talk ? speaker : undefined} />
+            ))}
+            {talk.phase === 'thinking' && (
+              <li className="said said--soon">
+                {many ? <Faces room={room} size={26} most={6} /> : <Face who={room[0].key} />}
+                <p>
+                  <i className="dots" aria-hidden />
+                  <span className={talk.doing ? '' : 'unseen'}>{talk.doing ?? 'One moment'}</span>
+                </p>
+              </li>
+            )}
+          </ol>
+        )}
+      </div>
+
+      <footer className="chat__foot" ref={foot}>
+        {book && lines.length > 0 && !busy && (
+          <div className="chips chat__chips">
+            {questionsAbout(book).map((q) => (
+              <button key={q} type="button" onClick={() => send(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+        {many && (
+          <div className="chat__room" role="group" aria-label="Ask one of them">
+            {room.map((p) => (
+              <button key={p.key} type="button" aria-label={`Ask ${p.name}`} onClick={() => call(p)}>
+                <Face who={p.key} size={42} speaking={speaker === p.key} />
+              </button>
+            ))}
+          </div>
+        )}
+        {busy && talk.aloud ? (
+          <TalkButton library={library} talk={talk} count={11} />
+        ) : (
+          <form
+            className="composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(text.trim());
+            }}
+          >
+            {photo && (
+              <span className="composer__photo">
+                <img src={photo.url} alt="The photo that goes along" />
+                <button type="button" aria-label="Leave the photo out" onClick={() => setPhoto(undefined)}>
+                  <X />
+                </button>
+              </span>
+            )}
+            <PhotoButton className="round" from="camera" label="Show a book" onPhotos={([file]) => setPhoto({ file, url: URL.createObjectURL(file) })}>
+              <Camera />
+            </PhotoButton>
+            <input
+              ref={field}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={`Ask ${nameOf(room)}`}
+              aria-label="Your question"
+              enterKeyHint="send"
+              autoComplete="off"
+            />
+            {busy ? (
+              <button type="button" className="round composer__go" aria-label="Stop" onClick={talk.stop}>
+                <Square />
+              </button>
+            ) : text.trim() || photo || !canHear() ? (
+              <button type="submit" className="round composer__go" aria-label="Send" disabled={!text.trim() && !photo}>
+                <ArrowUp />
+              </button>
+            ) : (
+              <button type="button" className="round composer__go" aria-label="Ask aloud" onClick={() => ((atEnd.current = true), talk.listen())}>
+                <Mic />
+              </button>
+            )}
+          </form>
+        )}
+      </footer>
+      {egg && (
+        <Suspense>
+          <Egg key={egg} who={egg} ground={ground} onDone={() => setEgg(undefined)} />
+        </Suspense>
+      )}
+    </main>
+  );
+}
+
+function Lines({ library, exchange, speaker }: { library: Library; exchange: Exchange; speaker?: string }) {
+  return (
+    <>
+      {(exchange.heard || exchange.photo) && (
+        <li className="mine">
+          {exchange.photo && <img src={exchange.photo} alt="The photo you showed" />}
+          <p>{exchange.heard}</p>
+        </li>
+      )}
+      {exchange.said.map((turn, n) => {
+        const who = personaOf(turn.who);
+        return (
+          <li key={n} className="said" style={{ '--cloth': who.cloth } as CSSProperties}>
+            <Face who={who.key} speaking={speaker === who.key} />
+            <div>
+              <b>{who.name}</b>
+              <p>
+                <Words text={turn.text} />
+              </p>
+              <Mentioned library={library} ids={turn.books} />
+            </div>
+          </li>
+        );
+      })}
+      {exchange.trouble && <li className="chat__trouble">{exchange.trouble}</li>}
+    </>
+  );
+}
+
+// ------------------------------------------------------------------------- before anything is said
+
+const questionsAbout = ({ work: { title } }: Book) => [`What is ${title} like?`, `Would I like ${title}?`, `What should I read after ${title}?`];
+
+/** A few questions that make sense for this library; others tomorrow. */
+function starters(library: Library, room: Persona[]): string[] {
+  const day = Math.floor(Date.now() / 864e5);
+  const known = library.owned.filter((b) => b.work.about && b.work.cover);
+  const book = known.length ? known[(day * 7) % known.length] : undefined;
+  const gaps = library.data.series.filter((s) => {
+    const missing = s.volumes.filter((v) => !v.extra && !heldIn(v)).length;
+    return missing > 0 && missing < s.volumes.length;
+  });
+  const series = gaps.length ? gaps[day % gaps.length] : undefined;
+  const someone = room[day % room.length];
+  return [
+    room.length > 1 ? 'Which book here should everybody read once?' : 'Something short for tonight',
+    book && `Is ${book.work.title} any good?`,
+    room.length > 1 ? `${someone.called}, what would you give a friend?` : 'What have I been overlooking?',
+    series && `What are we missing from ${series.name}?`,
+  ].filter((q) => q !== undefined);
+}
+
+function Opening({ library, room, book, onAsk, onEgg }: { library: Library; room: Persona[]; book?: Book; onAsk: (question: string) => void; onEgg: (who: string) => void }) {
+  const questions = useMemo(() => (book ? questionsAbout(book) : starters(library, room)), [library, room.length, book]); // eslint-disable-line react-hooks/exhaustive-deps
+  const many = room.length > 1;
+  return (
+    <div className="opening">
+      {book ? (
+        <div className="opening__book">
+          <BookCover book={book} width={132} />
+          <Faces room={room} size={54} />
+        </div>
+      ) : many ? (
+        <div className="opening__room">
+          <img src={portrait('room')} alt="" width={1200} height={680} />
+        </div>
+      ) : (
+        <button type="button" className={`opening__print is-${room[0].key}`} aria-label={room[0].name} disabled={!room[0].from} onClick={() => onEgg(room[0].key)}>
+          <img src={portrait(room[0].key)} alt="" width={600} height={600} />
+        </button>
+      )}
+      <h2>{book ? book.work.title : many ? 'Everybody is here' : room[0].name}</h2>
+      <p>
+        {book
+          ? book.byline
+          : many
+            ? 'Ask them anything about your books. Whoever has something to say will say it. Tap a face to ask one of them.'
+            : room[0].line}
+      </p>
+      <div className="chips">
+        {questions.map((q) => (
+          <button key={q} type="button" onClick={() => onAsk(q)}>
+            {q}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

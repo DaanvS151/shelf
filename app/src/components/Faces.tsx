@@ -1,0 +1,18 @@
+/** The librarians' portraits, small. */
+import type { Persona } from '../lib/persona';
+import { portrait } from '../lib/persona';
+
+export function Face({ who, size = 38, speaking = false }: { who: string; size?: number; speaking?: boolean }) {
+  return <img className={`face${speaking ? ' is-speaking' : ''}`} src={portrait(who, true)} width={size} height={size} alt="" draggable={false} />;
+}
+
+/** One face, or a few that overlap. */
+export function Faces({ room, size = 38, most = 3 }: { room: Persona[]; size?: number; most?: number }) {
+  return (
+    <span className="faces" aria-hidden>
+      {room.slice(0, most).map((p) => (
+        <Face key={p.key} who={p.key} size={size} />
+      ))}
+    </span>
+  );
+}

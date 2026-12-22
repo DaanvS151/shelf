@@ -5,7 +5,7 @@
  */
 import { api } from '../api';
 import { keep } from './keep';
-import { persona } from './persona';
+import { persona, type Persona } from './persona';
 
 // ------------------------------------------------------------------------------ settings
 
@@ -30,23 +30,22 @@ export const settings = {
 
 // ------------------------------------------------------------------------------ speaking
 
-/** Says one sentence; resolves when it has been said, or cut off by `stop`. */
+/** Says one sentence in somebody's voice; resolves when it has been said, or cut off by `stop`. */
 export interface Voice {
-  say: (text: string) => Promise<void>;
+  say: (text: string, who: Persona) => Promise<void>;
   stop: () => void;
   /** Can take the next sentence while it is still saying this one, so there is no pause between them. */
   ahead?: boolean;
 }
 
 export const phone: Voice = {
-  say: (text) =>
+  say: (text, { voice: character }) =>
     new Promise((done) => {
       const synth = window.speechSynthesis;
       if (!synth) return done();
       const words = new SpeechSynthesisUtterance(text);
       const voices = synth.getVoices();
-      const wanted = TONGUES[settings.tongue];
-      const { voice: character } = persona.current;
+      const wanted = (settings.tongue === 'en' && character.tongues) || TONGUES[settings.tongue];
       const voice = wanted
         .map((l) => voices.filter((v) => v.lang.replace('_', '-').startsWith(l)))
         .filter((found) => found.length)
@@ -66,8 +65,8 @@ export const phone: Voice = {
 const server: Voice = (() => {
   let playing: HTMLAudioElement | undefined;
   return {
-    async say(text) {
-      const sound = await api.speak(text);
+    async say(text, who) {
+      const sound = await api.speak(text, who.key);
       const url = URL.createObjectURL(sound);
       await new Promise<void>((done) => {
         playing = new Audio(url);
@@ -87,27 +86,28 @@ export const useVoice = (which: Voice | 'server') => void (voice = which === 'se
 let line: Promise<void> = Promise.resolve();
 let turn = 0;
 let left = 0;
-const watchers = new Set<(speaking: boolean) => void>();
-const tell = () => watchers.forEach((w) => w(left > 0));
+type Watcher = (speaking: boolean, who?: Persona) => void;
+const watchers = new Set<Watcher>();
+const tell = (who?: Persona) => watchers.forEach((w) => w(left > 0, left > 0 ? who : undefined));
 
-export function onSpeaking(watcher: (speaking: boolean) => void) {
+/** Hears when somebody starts and stops speaking, and who it is. */
+export function onSpeaking(watcher: Watcher) {
   watchers.add(watcher);
   return () => void watchers.delete(watcher);
 }
 
 /** Say this after whatever is being said now. */
-export function speak(text: string): Promise<void> {
+export function speak(text: string, who: Persona = persona.current): Promise<void> {
   const words = plain(text);
   if (!settings.sound || !words) return Promise.resolve();
   const mine = turn;
-  left++;
-  tell();
-  const before = line;
-  line = (voice.ahead ? Promise.all([before, voice.say(words)]) : before.then(() => (mine === turn ? voice.say(words) : undefined)))
+  if (!left++) tell(who);
+  const before = line.then(() => void (mine === turn && tell(who)));
+  line = (voice.ahead ? Promise.all([before, voice.say(words, who)]) : before.then(() => (mine === turn ? voice.say(words, who) : undefined)))
     .catch(() => undefined)
     .then(() => {
-      if (mine === turn) left--;
-      tell();
+      if (mine !== turn) return;
+      if (!--left) tell();
     });
   return line;
 }
@@ -122,18 +122,25 @@ export function hush() {
 /** Reads a text aloud while it grows: every sentence as soon as it is complete. */
 export class Reader {
   private rest = '';
+  private seen = 0;
   private last: Promise<void> = Promise.resolve();
+  constructor(private readonly who: Persona = persona.current) {}
+  /** The whole text as it is now; what is new gets read. */
+  upTo(text: string) {
+    this.add(text.slice(this.seen));
+    this.seen = Math.max(this.seen, text.length);
+  }
   add(text: string) {
     this.rest += text;
     for (;;) {
       const end = this.rest.match(/^[\s\S]*?[.!?…:;](?=[\s”"’)]|\n)[”"’)]?|^[^\n]+\n/);
       if (!end || (end[0].length < 12 && this.rest.length < 60)) return;
       this.rest = this.rest.slice(end[0].length);
-      this.last = speak(end[0]);
+      this.last = speak(end[0], this.who);
     }
   }
   finish(): Promise<void> {
-    if (this.rest.trim()) this.last = speak(this.rest);
+    if (this.rest.trim()) this.last = speak(this.rest, this.who);
     this.rest = '';
     return this.last;
   }

@@ -1,5 +1,4 @@
 /** Speaking and hearing in the preview, through what claude.ai offers a page. */
-import { persona } from '../lib/persona';
 import { phone, useEars, useVoice, type Ear, type Hearing } from '../lib/voice';
 import { use } from './claude';
 
@@ -23,6 +22,16 @@ const VOICES: Record<string, { voice?: string; rate: number }> = {
   theo: { voice: 'glassy', rate: 1.05 },
   sam: { voice: 'airy', rate: 1.08 },
   plain: { rate: 1.03 },
+  // Four voices for a whole cast: neighbours in the book club differ in voice or in pace.
+  vimes: { voice: 'rounded', rate: 1.02 },
+  gandalf: { voice: 'rounded', rate: 0.86 },
+  atticus: { voice: 'buttery', rate: 0.88 },
+  poirot: { voice: 'glassy', rate: 0.98 },
+  granny: { voice: 'buttery', rate: 1 },
+  elizabeth: { voice: 'airy', rate: 1.04 },
+  ramotswe: { voice: 'buttery', rate: 0.92 },
+  jo: { voice: 'airy', rate: 1.16 },
+  becky: { voice: 'glassy', rate: 1.1 },
 };
 
 export async function lendVoice() {
@@ -32,15 +41,15 @@ export async function lendVoice() {
     let refused = false;
     useVoice({
       ahead: true,
-      say: async (text) => {
-        if (refused) return phone.say(text);
+      say: async (text, who) => {
+        if (refused) return phone.say(text, who);
         try {
-          await speech.add([{ text: text.slice(0, 1900), ...(VOICES[persona.current.key] ?? VOICES.plain) }]);
+          await speech.add([{ text: text.slice(0, 1900), ...(VOICES[who.key] ?? VOICES.plain) }]);
         } catch (error) {
           const { code } = error as { code?: string };
           if (code !== 'not_granted' && code !== 'unavailable') return; // stopped, or too busy: the words are on the screen
           refused = true;
-          await phone.say(text);
+          await phone.say(text, who);
         }
       },
       stop: () => {
