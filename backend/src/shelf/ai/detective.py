@@ -13,6 +13,7 @@ and "none of these" is always an answer. Only an idea that is picked out again c
 
 from __future__ import annotations
 
+import logging
 import random
 import string
 from collections.abc import Sequence
@@ -21,6 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, BinaryContent, ModelRetry, RunContext, ToolReturn, UsageLimits
+from pydantic_ai.exceptions import UnexpectedModelBehavior, UsageLimitExceeded
 from pydantic_ai.models import Model
 
 from shelf.ai.verifier import BookLookup, CatalogLookup
@@ -29,11 +31,15 @@ from shelf.imaging.closer import Line, ShelfPicture
 from shelf.imaging.io import encode_jpeg
 from shelf.metadata.text import fold
 
+logger = logging.getLogger(__name__)
+
 DETECTIVE_VERSION = "detective-v2"
 AT_ONCE = 14  # spines per run: more, and the last ones get less attention
 PER_LINE_UP = 6  # spines a witness looks at in one go
 OPTIONS = 5  # titles to choose from, besides "none of these"
-LOOKS = UsageLimits(request_limit=45, tool_calls_limit=90)
+LOOKS_EACH = 5  # looks and searches per spine, on average
+ENOUGH = "That was the last look. Give your answer now, with what you have seen."
+LIMITS = UsageLimits(request_limit=60, tool_calls_limit=200)  # for a model that doesn't listen
 
 INSTRUCTIONS = """\
 You are a book detective: bookseller, librarian and typographer in one. You work on photos of
@@ -185,6 +191,12 @@ class Case:
     catalog: CatalogLookup | None = None
     searches: dict[str, list[BookCandidate]] = field(default_factory=dict)
     asked: list[int] = field(default_factory=list)  # the numbers this run is about
+    looks: int = 0  # how many this run still has
+
+    def spent(self) -> bool:
+        """Counts a look. A model that keeps looking until it is cut off has no answer at all."""
+        self.looks -= 1
+        return self.looks < 0
 
 
 def _photo(image: Any) -> BinaryContent:
@@ -239,6 +251,8 @@ def make_detective() -> Agent[Case, ShelfFindings]:
             n: The number in the picture of the shelf.
             upright: Show it standing instead, for words that are printed across the spine.
         """
+        if ctx.deps.spent():
+            return ENOUGH
         item = ctx.deps.items.get(n)
         if item is None:
             return f"There is no number {n}."
@@ -268,6 +282,8 @@ def make_detective() -> Agent[Case, ShelfFindings]:
             part_to: Where the stretch ends, 0 to 1.
             upright: Show it standing, for words that are printed across the spine.
         """
+        if ctx.deps.spent():
+            return ENOUGH
         line = Line(x0, y0, x1, y1, thickness)
         if line.length < 5 or thickness < 2 or part_to - part_from < 0.05:
             return "That is too small to look at."
@@ -276,21 +292,27 @@ def make_detective() -> Agent[Case, ShelfFindings]:
     @agent.tool
     async def search_books(
         ctx: RunContext[Case], title: str | None = None, author: str | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, Any]] | str:
         """Search the open book databases by title, author, or both."""
+        if ctx.deps.spent():
+            return ENOUGH
         if not (title or author):
             return []
         return _brief((await _search(ctx.deps, title, author))[:8])
 
     @agent.tool
-    async def books_by(ctx: RunContext[Case], author: str) -> list[str]:
+    async def books_by(ctx: RunContext[Case], author: str) -> list[str] | str:
         """Titles by one author, best known first, to compare with the words on a spine."""
+        if ctx.deps.spent():
+            return ENOUGH
         found = await _search(ctx.deps, None, author)
         return list(dict.fromkeys(b.title for b in found))[:40]
 
     @agent.tool
-    async def search_my_library(ctx: RunContext[Case], query: str) -> list[dict[str, Any]]:
+    async def search_my_library(ctx: RunContext[Case], query: str) -> list[dict[str, Any]] | str:
         """What this household has already, for instance other volumes of a set."""
+        if ctx.deps.spent():
+            return ENOUGH
         if ctx.deps.catalog is None:
             return []
         return _brief((await ctx.deps.catalog.search(query))[:6])
@@ -336,7 +358,7 @@ async def investigate(
     together = ShelfFindings()
     for start in range(0, len(wanted), AT_ONCE):
         batch = list(wanted[start : start + AT_ONCE])
-        case.asked = batch
+        case.asked, case.looks = batch, 10 + LOOKS_EACH * len(batch)
         so_far = {f.n: f for f in together.items if f.title and f.confidence >= 0.7}
         listed = [
             f"{item.describe()}. You found: {so_far[item.n].title}"
@@ -344,19 +366,21 @@ async def investigate(
             else item.describe()
             for item in case.items.values()
         ]
-        result = await agent.run(
-            [
-                "The shelf with its numbers:",
-                whole,
-                "The same shelf without them:",
-                plain,
-                "What stands there:\n" + "\n".join(listed),
-                f"Look into these numbers: {', '.join(map(str, batch))}.",
-            ],
-            model=model,
-            deps=case,
-            usage_limits=LOOKS,
-        )
+        prompt = [
+            "The shelf with its numbers:",
+            whole,
+            "The same shelf without them:",
+            plain,
+            "What stands there:\n" + "\n".join(listed),
+            f"Look into these numbers: {', '.join(map(str, batch))}. You have {case.looks} looks "
+            "and searches in all: spend them where there is something to read.",
+        ]
+        try:
+            result = await agent.run(prompt, model=model, deps=case, usage_limits=LIMITS)
+        except (UsageLimitExceeded, UnexpectedModelBehavior) as exc:
+            # These spines stay as they are. The others have nothing to do with it.
+            logger.warning("the detective gave no answer about %s: %s", batch, exc)
+            continue
         found = result.output
         together.about = together.about or found.about
         together.items += [f for f in found.items if f.n in batch]

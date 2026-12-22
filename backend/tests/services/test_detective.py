@@ -11,6 +11,7 @@ from pydantic_ai import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 from sqlalchemy import select
 
+from shelf.ai.detective import ENOUGH
 from shelf.ai.models import Role
 from shelf.db.models import Copy, CopyStatus, Detection, Placement, ReviewItem, Work
 from shelf.domain.types import Box
@@ -45,24 +46,24 @@ class Finds:
     first: list = ()  # what it says before it is asked for the rest
 
     def model(self) -> FunctionModel:
-        def respond(messages, info):
-            tool = info.output_tools[0]
-            if "choices" in tool.parameters_json_schema.get("properties", {}):
-                said = json.dumps([str(p) for m in messages for p in m.parts])
-                choices = [
-                    {"n": i["n"], "letters": "", "confidence": 0.9, "choice": self._letter(said, i)}
-                    for i in self.items
-                    if i.get("title")
-                ]
-                return ModelResponse(parts=[ToolCallPart(tool.name, {"choices": choices})])
-            found = {
-                "items": self.first if self.first and len(messages) == 1 else self.items,
-                "missed": list(self.missed),
-                "same_book": list(self.same_book),
-            }
-            return ModelResponse(parts=[ToolCallPart(tool.name, found)])
+        return FunctionModel(self.respond)
 
-        return FunctionModel(respond)
+    def respond(self, messages, info):
+        tool = info.output_tools[0]
+        if "choices" in tool.parameters_json_schema.get("properties", {}):
+            said = json.dumps([str(p) for m in messages for p in m.parts])
+            choices = [
+                {"n": i["n"], "letters": "", "confidence": 0.9, "choice": self._letter(said, i)}
+                for i in self.items
+                if i.get("title")
+            ]
+            return ModelResponse(parts=[ToolCallPart(tool.name, {"choices": choices})])
+        found = {
+            "items": self.first if self.first and len(messages) == 1 else self.items,
+            "missed": list(self.missed),
+            "same_book": list(self.same_book),
+        }
+        return ModelResponse(parts=[ToolCallPart(tool.name, found)])
 
     def _letter(self, said, item):
         if not self.agrees:
@@ -148,6 +149,35 @@ async def test_what_a_model_leaves_out_is_asked_for_again(rig, left_out):
     }[left_out]
     done = await look(rig, whole, UNREAD | {"n": 4}, first=first)
     assert done["named"] == 1
+
+
+async def test_a_model_that_keeps_looking_is_told_to_answer(rig):
+    await rig.overview(BLURRED, read=True)
+    answer = Finds([book(3, "Triomf", "Marlene van Niekerk"), UNREAD | {"n": 4}])
+    looked = []
+
+    def respond(messages, info):
+        if info.output_tools[0].parameters_json_schema["properties"].get("choices"):
+            return answer.respond(messages, info)
+        if ENOUGH in str(messages[-1]):
+            return answer.respond(messages, info)
+        looked.append(1)
+        return ModelResponse(parts=[ToolCallPart("look_at_spine", {"n": 3}) for _ in range(3)])
+
+    rig.router.finds = SimpleNamespace(model=lambda: FunctionModel(respond))
+    shelf = rig.house.shelves["A-1-1"]
+    assert (await rig.detective.look_into(rig.house.library, shelf))["named"] == 1
+    assert len(looked) <= 12  # three at a time, out of 30
+
+
+async def test_one_that_never_answers_changes_nothing(rig):
+    await rig.overview(BLURRED, read=True)
+    before = placements(rig)
+    look = ModelResponse(parts=[ToolCallPart("look_at_spine", {"n": 3})])
+    rig.router.finds = SimpleNamespace(model=lambda: FunctionModel(lambda m, i: look))
+    shelf = rig.house.shelves["A-1-1"]
+    assert (await rig.detective.look_into(rig.house.library, shelf))["named"] == 0
+    assert [p.label for p in placements(rig)] == [p.label for p in before]
 
 
 async def test_it_looks_only_once_unless_it_is_asked_to(rig):
