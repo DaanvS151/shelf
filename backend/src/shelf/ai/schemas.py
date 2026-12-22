@@ -3,19 +3,29 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Annotated, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from shelf.domain.types import ItemKind, Orientation, TextDirection
+
+
+def _within(value: Any) -> Any:
+    """A box drawn just past the edge of the photo ends there; it is no reason to refuse
+    everything else that was read."""
+    return round(min(1000, max(0, value))) if isinstance(value, int | float) else value
+
+
+Edge = Annotated[int, Field(ge=0, le=1000), BeforeValidator(_within)]
 
 
 class NormBox(BaseModel):
     """Box in coordinates normalised to 0..1000 on both axes (common for vision grounding)."""
 
-    x0: int = Field(ge=0, le=1000)
-    y0: int = Field(ge=0, le=1000)
-    x1: int = Field(ge=0, le=1000)
-    y1: int = Field(ge=0, le=1000)
+    x0: Edge
+    y0: Edge
+    x1: Edge
+    y1: Edge
 
 
 class SpineReading(BaseModel):

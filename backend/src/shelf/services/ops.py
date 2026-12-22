@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, StringConstraints, TypeAdapter
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -111,7 +111,8 @@ class Reading(_Op):
 class Wish(_Op):
     kind: Literal["wish"]
     title: str = Field(min_length=1, max_length=500)
-    authors: list[str] = Field(default_factory=list, max_length=10)
+    # Some books name everybody who ever touched them. Ten are enough.
+    authors: Annotated[list[str], BeforeValidator(lambda v: v[:10])] = Field(default_factory=list)
     series: uuid.UUID | None = None
     note: str | None = Field(default=None, max_length=2000)
     book: BookCandidate | None = None

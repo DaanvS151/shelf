@@ -5,7 +5,6 @@ import re
 import pytest
 
 from shelf.ai.librarian import Citations, LibrarianDeps
-from shelf.ai.personas import MANNERS, PERSONAS, persona
 from shelf.services.library_view import LibraryView
 
 WORKS = {"w-dune": 1, "w-emma": 2, "w-kim": 13}
@@ -125,11 +124,3 @@ def test_books_keep_their_number_during_a_conversation():
     assert re.search(r"^b2 Dune ·", text, re.MULTILINE)
     deps = LibrarianDeps(view=LibraryView(snapshot()), numbers=numbers)
     assert deps.work("b2") == "w1" and deps.work("[B1]") == "w2" and deps.work("w1") == "w1"
-
-
-def test_personas():
-    assert persona("theo").name == "Theo"
-    assert persona("nobody").key == persona(None).key == "nell"
-    assert len(PERSONAS) == 5
-    for p in PERSONAS.values():
-        assert "!" not in p.character and "!" not in MANNERS

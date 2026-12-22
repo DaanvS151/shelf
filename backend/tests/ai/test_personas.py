@@ -1,8 +1,10 @@
 """What the model is told about who it is when somebody asks the librarian something."""
 
 import json
+import re
 import uuid
 from contextlib import nullcontext
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
@@ -11,7 +13,18 @@ from fastapi import FastAPI
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai import librarian as librarian_module
-from shelf.ai.personas import PERSONAS
+from shelf.ai.personas import (
+    DEFAULT,
+    GUESTS,
+    MANNERS,
+    MOST,
+    OWN,
+    PERSONAS,
+    briefing,
+    company,
+    persona,
+    told,
+)
 from shelf.api import assistant
 from shelf.api.deps import get_reading_room, get_services, get_visitor
 from shelf.services.library_view import LibraryView
@@ -146,3 +159,54 @@ async def test_a_library_too_large_to_know_by_heart_is_searched(phone, monkeypat
     assert "Frank Herbert" in by_heart and "Frank Herbert" not in searching
     assert "search_library" not in phone.tools[0]
     assert "search_library" in phone.tools[1]  # it would have nothing to go on otherwise
+
+
+# --------------------------------------------------------------------------- who there is
+
+APP = Path(__file__).parents[3] / "app"
+
+
+def test_everybody_the_app_shows_can_answer_and_the_other_way_round():
+    """The app draws the faces and the names; the server has to know the same people."""
+    source = (APP / "src/lib/persona.ts").read_text()
+    shown = dict(re.findall(r"key: '(\w+)',.*?called: '([^']+)'", source, flags=re.DOTALL))
+    assert shown == {p.key: p.called for p in PERSONAS.values()}
+
+
+@pytest.mark.parametrize("key", list(PERSONAS))
+def test_everybody_has_a_face_and_a_voice(key):
+    for name in (f"{key}.webp", f"{key}-s.webp", f"{key}.mp3"):
+        assert (APP / "public/people" / name).stat().st_size > 1000
+
+
+def test_the_guests_know_their_own_book_and_the_others_have_none():
+    assert all(p.book and len(p.notes) >= 3 for p in GUESTS)
+    assert not any(p.book or p.notes for p in OWN)
+
+
+def test_nobody_shouts():
+    for p in PERSONAS.values():
+        assert "!" not in p.character + MANNERS, p.key
+
+
+def test_who_is_asked():
+    assert persona("theo").name == "Theo"
+    assert persona("nobody") is persona(None) is DEFAULT
+    assert [p.key for p in company("vimes, granny,vimes,nobody")] == ["vimes", "granny"]
+    assert company("") == company(None) == company("nobody") == (DEFAULT,)
+    assert len(company(",".join(PERSONAS))) == MOST
+
+
+def test_another_note_comes_first_with_every_question():
+    gandalf = PERSONAS["gandalf"]
+    first = [told(gandalf, n).split("Notes about your own book:\n- ")[1] for n in (0, 1)]
+    assert first[0].startswith(gandalf.notes[0]) and first[1].startswith(gandalf.notes[1])
+    assert all(note in told(gandalf, 5) for note in gandalf.notes)
+
+
+def test_in_a_room_everybody_is_introduced_and_somebody_else_comes_first():
+    people = company("vimes,granny,poirot")
+    for turn, first in enumerate(people):
+        text = briefing(people, turn)
+        assert all(p.character in text for p in people)
+        assert min(people, key=lambda p: text.index(f"## {p.called}\n")) is first

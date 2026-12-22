@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import uuid
+from collections.abc import Sequence
 from typing import Annotated, Any
 
 import cv2
@@ -22,12 +23,14 @@ from shelf.db.models import (
     CaptureKind,
     CaptureStatus,
     Compartment,
+    Detection,
+    DetectionStatus,
     Placement,
     ScanSession,
     ScanStatus,
     Unit,
 )
-from shelf.domain.types import BookCandidate
+from shelf.domain.types import BookCandidate, ItemKind
 from shelf.imaging.frontview import photo_to_face
 from shelf.services.house import NewUnit, add_unit, remove_unit
 from shelf.services.scans import ScanError
@@ -72,16 +75,25 @@ def scan_card(db: Session, scan: ScanSession, *, full: bool = True) -> dict[str,
         "overview": bool(photos) and all(p.kind == CaptureKind.OVERVIEW for p in photos),
     }
     if full:
-        card["captures"] = [_capture_card(p) for p in photos]
+        seen: dict[uuid.UUID, list[Detection]] = {p.id: [] for p in photos}
+        for d in db.scalars(
+            select(Detection)
+            .where(Detection.capture_id.in_(seen))
+            .order_by(Detection.reading_order, Detection.id)
+        ):
+            seen[d.capture_id].append(d)
+        card["captures"] = [_capture_card(p, seen[p.id]) for p in photos]
         card["entries"] = report.get("entries", [])
     return card
 
 
-def _capture_card(p: Capture) -> dict[str, Any]:
+def _capture_card(p: Capture, seen: Sequence[Detection] = ()) -> dict[str, Any]:
+    waits = p.status == CaptureStatus.QUEUED and (p.error or "").startswith("LocalModelUnavailable")
     return {
         "id": str(p.id),
         "status": p.status.value,
         "error": "This photo couldn't be read" if p.status == CaptureStatus.FAILED else None,
+        "waiting": waits or None,  # for the model at home
         "image": p.image,
         "width": p.width,
         "height": p.height,
@@ -90,6 +102,31 @@ def _capture_card(p: Capture) -> dict[str, Any]:
         "quality": p.quality,
         "placed": (p.alignment or {}).get("method") not in (None, "none"),
         "found": len((p.reading or {}).get("items", [])) or None,
+        "spines": [s for d in seen if (s := _outline(p, d))] or None,
+    }
+
+
+_SURENESS = {
+    DetectionStatus.CONFIRMED: "sure",
+    DetectionStatus.READ: "sure",
+    DetectionStatus.NEEDS_REVIEW: "unsure",
+    DetectionStatus.NOT_A_BOOK: "object",
+}
+
+
+def _outline(photo: Capture, d: Detection) -> dict[str, Any] | None:
+    """Where something is in the photo, as parts of its size, and what it was read as."""
+    if not d.box_image:
+        return None
+    x0, y0, x1, y1 = (d.box_image[k] for k in ("x0", "y0", "x1", "y1"))
+    quad = d.box_image.get("quad") or [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    state = "object" if d.item_kind == ItemKind.NON_BOOK else _SURENESS.get(d.status, "unread")
+    reading = d.readings[0] if d.readings else {}
+    known = d.candidates[0] if d.candidates and state == "sure" else reading
+    return {
+        "quad": [[round(x / photo.width, 4), round(y / photo.height, 4)] for x, y in quad],
+        "title": known.get("title") or reading.get("title"),
+        "state": state,
     }
 
 
@@ -155,7 +192,7 @@ async def add_photo(
 
 
 class OnShelf(BaseModel):
-    shelf: uuid.UUID
+    shelf: uuid.UUID | None = None
 
 
 @router.post("/scans/{scan_id}/photos/{capture_id}/shelf")
@@ -166,13 +203,15 @@ async def set_shelf(
     services: ServicesDep,
     visitor: VisitorDep,
 ) -> dict[str, Any]:
-    """Say which shelf a photo shows, when that couldn't be worked out from the photo."""
+    """Say which shelf a photo shows, when that couldn't be worked out from the photo.
+    Without a shelf a photo that couldn't be read is only tried again."""
 
     def save() -> None:
         with services.sessions() as db:
             _scan(db, visitor, scan_id)
-            _own_shelf(db, visitor, body.shelf)
-        services.scans.set_shelf(scan_id, capture_id, body.shelf)
+            if body.shelf:
+                _own_shelf(db, visitor, body.shelf)
+        services.scans.read_again(scan_id, capture_id, body.shelf)
 
     await asyncio.to_thread(save)
     await services.jobs.photo_added(capture_id)

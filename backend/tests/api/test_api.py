@@ -9,8 +9,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
+from sqlalchemy import text
 
 from shelf.ai.models import Pace, Role
+from shelf.api import app as app_module
 from shelf.api.app import create_app
 from shelf.config import Settings
 from shelf.domain.types import Box
@@ -211,7 +213,15 @@ def test_a_photo_nobody_can_place_waits_for_the_person(phone):
     assert not read()["placed"]
     answer = phone.client.post(f"{url}/photos/{capture['id']}/shelf", json={"shelf": shelf})
     assert answer.status_code == 200, answer.text
-    assert read()["placed"]
+    shown = read()
+    assert shown["placed"]
+    assert ("Dune", "sure") in [(o["title"], o["state"]) for o in shown["spines"]]
+    for outline in shown["spines"]:
+        assert len(outline["quad"]) == 4
+        assert all(-0.05 <= v <= 1.05 for corner in outline["quad"] for v in corner)
+    # Reading it once more changes nothing about where it was taken.
+    assert phone.client.post(f"{url}/photos/{capture['id']}/shelf", json={}).status_code == 200
+    assert read()["shelf"] == shelf
     phone.client.post(f"{url}/finish")
     assert phone.wait_for_scan(scan["id"])["counts"]["new"] == 3
     snapshot = phone.snapshot()
@@ -323,6 +333,22 @@ def test_lens_knows_what_we_have_and_what_is_missing(phone):
     assert books[1]["series"]["number"] == 2 and books[1]["series"]["have"] == [1]
 
 
+def test_a_barcode_nobody_knows_is_answered_from_the_cover(phone):
+    phone.add_bookcase(START)
+    phone.router.lens_books = [{"title": "Dune", "authors": ["Frank Herbert"], "confidence": 0.9}]
+    isbn, photo = {"isbn": "9780060175405"}, {"photo": ("c.jpg", START.photo(ALL), "image/jpeg")}
+    assert phone.client.post("/api/lens", data=isbn).json()["books"] == []
+    (book,) = phone.client.post("/api/lens", data=isbn, files=photo).json()["books"]
+    assert book["verdict"] == "have"
+
+
+def test_a_picture_that_cannot_be_opened_is_explained(phone):
+    for data in (b"not a picture", START.photo(ALL)[:300]):
+        photo = {"photo": ("IMG_1.HEIC", data, "image/heic")}
+        answer = phone.client.post("/api/lens", files=photo)
+        assert answer.status_code == 422 and "can't be opened" in answer.json()["detail"]
+
+
 def test_librarian_streams_and_remembers(phone):
     phone.add_bookcase(START)
     form = {"text": "Where is Dune?", "conversation": "c1", "voice": "true"}
@@ -385,6 +411,29 @@ def test_other_sites_and_other_people_are_kept_out(phone):
     guest_device = next(d for d in devices if d["person"] == "Guest")
     assert phone.client.delete(f"/api/devices/{guest_device['id']}").status_code == 200
     assert guest.get("/api/snapshot").status_code == 401
+
+
+def test_a_key_for_another_program_can_only_read(phone):
+    answer = phone.client.post("/api/tokens", json={"name": "Open WebUI"}).json()
+    assert answer["url"] == "https://shelf.test/mcp/"
+    program = TestClient(phone.client.app, base_url="https://shelf.test")
+    program.headers["Authorization"] = f"Bearer {answer['token']}"
+    assert program.get("/api/snapshot").status_code == 200
+    assert program.post("/api/scans").status_code == 403
+    assert program.post("/api/ops", json={"ops": []}).status_code == 403
+
+
+def test_the_queue_starts_again_after_it_stopped(phone, monkeypatch):
+    """When the database is restarted the worker dies; photos would wait forever."""
+    monkeypatch.setattr(app_module, "WORKER_PAUSE", 0.2)
+    connections = text(
+        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+        " WHERE datname = current_database() AND pid <> pg_backend_pid()"
+    )
+    with phone.client.app.state.services.sessions() as db:
+        db.execute(connections)
+    phone.add_bookcase(START)
+    assert phone.client.get("/health").status_code == 200
 
 
 def test_pictures_are_private_and_paths_are_safe(phone):

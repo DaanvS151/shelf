@@ -13,7 +13,8 @@ import contextlib
 import logging
 import re
 import uuid
-from collections.abc import Sequence
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -121,7 +122,13 @@ class Enricher:
             await asyncio.to_thread(self._save, library_id, books, found)
             done += len(books)
         await self.refresh_series(library_id)
+        await asyncio.to_thread(self._link, library_id)
         return done
+
+    def _link(self, library_id: uuid.UUID) -> None:
+        with self.sessions.begin() as db:
+            if link_series(db, library_id):
+                bump(db, library_id)
 
     # ------------------------------------------------------------------ what to do
 
@@ -179,8 +186,9 @@ class Enricher:
         slots = asyncio.Semaphore(PARALLEL)
 
         async def look_up(book: _Book) -> _Found:
-            if not book.ol_key:
-                book.ol_key = await self._find(book)
+            if not book.ol_key and (record := await self._find(book)):
+                book.ol_key = record.work_id
+                book.cover_url = book.cover_url or record.cover_url
             found = await self._open_library(book)
             if series is None:
                 found.failed = True  # come back for the series; the rest is cached by then
@@ -207,7 +215,7 @@ class Enricher:
         results = await asyncio.gather(*(one(b) for b in books))
         return {b.work_id: r for b, r in zip(books, results, strict=True)}
 
-    async def _find(self, book: _Book) -> str | None:
+    async def _find(self, book: _Book) -> BookCandidate | None:
         """The catalogue's record of a book that came in without one: typed in, or read while
         the catalogue was away. Only when title and author both fit."""
         if not book.authors:
@@ -219,7 +227,7 @@ class Enricher:
             logger.warning("%s: %s", book.title, exc)
             return None
         ours = BookCandidate(source="ours", title=book.title, authors=book.authors)
-        return next((c.work_id for c in found if c.work_id and same_work(ours, c)), None)
+        return next((c for c in found if c.work_id and same_work(ours, c)), None)
 
     async def _wikidata(self, books: Sequence[_Book]) -> dict[uuid.UUID, BookCandidate] | None:
         """The Wikidata work for each book, when title and author both fit.
@@ -397,7 +405,6 @@ class Enricher:
         with self.sessions.begin() as db:
             series = db.get_one(Series, series_id)
             series.members, series.members_fetched_at = members, datetime.now(UTC)
-            _link_ours(db, library_id, series_id, members)
             # A position learned from the full list fills gaps in what single books said.
             for entry in db.scalars(select(SeriesEntry).where(SeriesEntry.series_id == series_id)):
                 if entry.position_sort is None:
@@ -412,40 +419,49 @@ class Enricher:
             bump(db, library_id)
 
 
-def _link_ours(
-    db: Session, library_id: uuid.UUID, series_id: uuid.UUID, members: Sequence[dict[str, Any]]
-) -> None:
-    """Books of ours that are on the list of volumes belong to the series, also when their own
+def link_series(db: Session, library_id: uuid.UUID) -> int:
+    """Books of ours that are on a list of volumes belong to that series, also when their own
     record doesn't say so. Otherwise "Angels & Demons" would be missing while it stands there."""
-    linked = set(db.scalars(select(SeriesEntry.work_id).where(SeriesEntry.series_id == series_id)))
+    mine = Copy.library_id == library_id
     inside = select(EditionContent.work_id).join(Copy, Copy.edition_id == EditionContent.edition_id)
     ours = db.scalars(
         select(Work).where(
-            or_(
-                Work.id.in_(select(Copy.work_id).where(Copy.library_id == library_id)),
-                Work.id.in_(inside.where(Copy.library_id == library_id)),
-            )
+            or_(Work.id.in_(select(Copy.work_id).where(mine)), Work.id.in_(inside.where(mine)))
         )
     ).all()
-    writers = {name for w in ours if w.id in linked for name in _names(w)}
-    for work in ours:
-        if work.id in linked:
-            continue
-        for m in members:
-            if title_similarity(work.title, m["title"]) < 0.92:
+    linked: dict[uuid.UUID, set[uuid.UUID]] = defaultdict(set)
+    for entry in db.scalars(select(SeriesEntry)):
+        linked[entry.series_id].add(entry.work_id)
+    added = 0
+    for series in db.scalars(select(Series).where(Series.id.in_(linked))):
+        here = linked[series.id]
+        writers = {name for w in ours if w.id in here for name in _names(w)}
+        if not writers:
+            continue  # nobody in this house has anything of it
+        for work in ours:
+            if work.id in here:
                 continue
-            theirs = m.get("authors") or writers
-            if any(author_similarity(a, b) >= 0.85 for a in _names(work) for b in theirs):
+            volume = next((m for m in series.members if _is_member(work, m, writers)), None)
+            if volume is not None:
+                position = volume.get("position")
                 db.add(
                     SeriesEntry(
-                        series_id=series_id,
+                        series_id=series.id,
                         work_id=work.id,
-                        position_text=m.get("position"),
-                        position_sort=ordinal_number(m.get("position")),
+                        position_text=position,
+                        position_sort=ordinal_number(position),
                     )
                 )
-                break
+                added += 1
     db.flush()
+    return added
+
+
+def _is_member(work: Work, volume: dict[str, Any], writers: Iterable[str]) -> bool:
+    if title_similarity(work.title, volume["title"]) < 0.92:
+        return False
+    theirs = volume.get("authors") or writers
+    return any(author_similarity(a, b) >= 0.85 for a in _names(work) for b in theirs)
 
 
 def _names(work: Work) -> list[str]:

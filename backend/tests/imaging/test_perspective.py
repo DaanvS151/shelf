@@ -54,7 +54,6 @@ def test_the_proportions_come_out_of_an_angled_photo(case, turn, tilt, roll, len
     assert front_view(corners, *PHOTO).aspect == pytest.approx(width / height, rel=0.03)
 
 
-@pytest.mark.xfail(strict=True, reason="any lens between very wide and long telephoto is believed")
 @pytest.mark.parametrize(("case", "lens"), [(TALL, 0.75), (LOW, 0.8)], ids=["tall", "low"])
 def test_a_finger_a_little_off_does_not_change_the_shape_of_the_bookcase(case, lens):
     corners = seen_from(25, 3, 1, case, lens)

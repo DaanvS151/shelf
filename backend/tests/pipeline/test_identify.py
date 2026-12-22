@@ -141,14 +141,12 @@ async def test_only_a_number_needs_a_closer_photo_and_nothing_is_made_up(identif
     assert web.asked == []
 
 
-@pytest.mark.xfail(strict=True, reason="a place, size and colour beat the number on the spine")
 async def test_a_number_on_the_spine_is_stronger_than_the_place(identify):
     # Volume 12 is lent out and 13 moved up into its place.
     decision = await identify(spine("13", volume="13", at=500))
     assert decision.copy_id != "wb12"
 
 
-@pytest.mark.xfail(strict=True, reason="only a title or an author counts as something readable")
 @pytest.mark.parametrize("number", [None, "4"])
 async def test_a_set_name_is_worth_a_check_and_not_another_photo(identify, number):
     text = f"GROLIER CLASSICS {number or ''}"

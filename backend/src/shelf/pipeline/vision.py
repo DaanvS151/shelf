@@ -36,6 +36,7 @@ from shelf.imaging.spines import (
     spine_outline,
     strip_sheet,
 )
+from shelf.metadata.text import fold
 
 READ_MAX_SIDE = 2048  # pixels sent to the model
 SPINE_MAX_SIDE = 720  # pixels kept of each cut-out
@@ -150,20 +151,52 @@ def combine(first: SpineReading, second: SpineReading) -> SpineReading:
     are worth less.
     """
     if not second.title:
-        return first
+        return _completed(first, second)
     if not first.title:
-        chosen = second.model_copy(deep=True)
-    elif fuzz.token_set_ratio(first.title.lower(), second.title.lower()) >= SAME_TITLE:
-        chosen = max(first, second, key=lambda r: (len(r.authors), r.confidence)).model_copy(
-            deep=True
-        )
+        return _keep_shape(_completed(second, first), first)
+    if _same_book(first, second):
+        best, other = sorted((first, second), key=lambda r: (-len(r.authors), -r.confidence))
+        chosen = _completed(best, other)
         chosen.confidence = min(0.97, 1 - (1 - first.confidence) * (1 - second.confidence))
         chosen.inferred = first.inferred and second.inferred
         return _keep_shape(chosen, first)
-    else:
-        chosen = max(first, second, key=lambda r: r.confidence).model_copy(deep=True)
-        chosen.confidence = min(chosen.confidence, 0.6)
+    chosen = max(first, second, key=lambda r: r.confidence).model_copy(deep=True)
+    chosen.confidence = min(chosen.confidence, 0.6)
     return _keep_shape(chosen, first)
+
+
+def _same_book(a: SpineReading, b: SpineReading) -> bool:
+    """The same words, give or take a letter. What one has more must be on the spine of the
+    other too: "Sapiens" and "Sapiens A Brief History", but not "Dune" and "Dune Messiah"."""
+    if a.volume and b.volume and _digits(a.volume) != _digits(b.volume):
+        return False
+    one, other = (fold(r.title or "").split() for r in (a, b))
+    if fuzz.ratio(" ".join(sorted(one)), " ".join(sorted(other))) >= SAME_TITLE:
+        return True
+    if fuzz.token_set_ratio(" ".join(one), " ".join(other)) < SAME_TITLE:
+        return False
+    short, long, rest = (one, other, a) if len(one) < len(other) else (other, one, b)
+    parts = [rest.visible_text, rest.subtitle, rest.set_name, *rest.authors]
+    printed = fold(" ".join(p for p in parts if p)).split()
+    return all(
+        any(fuzz.ratio(word, seen) >= SAME_TITLE for seen in [*short, *printed]) for word in long
+    )
+
+
+def _digits(text: str) -> str:
+    return "".join(c for c in text if c.isdigit()) or text.strip().lower()
+
+
+def _completed(reading: SpineReading, other: SpineReading) -> SpineReading:
+    """What only the other look could read is kept as well."""
+    missing = {
+        name: getattr(other, name)
+        for name in ("subtitle", "authors", "publisher", "set_name", "volume", "isbn", "language")
+        if not getattr(reading, name) and getattr(other, name)
+    }
+    if not reading.title and not other.title:
+        missing["confidence"] = max(reading.confidence, other.confidence)
+    return reading.model_copy(update=missing, deep=True)
 
 
 def _keep_shape(chosen: SpineReading, seen_in_place: SpineReading) -> SpineReading:

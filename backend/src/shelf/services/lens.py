@@ -23,6 +23,7 @@ from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
 from shelf.metadata.isbn import to_isbn13
 from shelf.metadata.matching import (
+    DERIVATIVE,
     author_similarity,
     parts_of_title,
     split_authors,
@@ -82,7 +83,11 @@ class LensService:
                     title=work["title"], authors=view.author_names(work["id"]), confidence=1
                 )
                 return await self.check([book], view)
-        found = await self.resolver.resolve(BookQuery(isbn=isbn13), limit=1)
+        try:
+            async with asyncio.timeout(CATALOGUE_PATIENCE):
+                found = await self.resolver.resolve(BookQuery(isbn=isbn13), limit=1)
+        except TimeoutError:
+            found = []
         if not found:
             return []
         top = found[0]
@@ -126,16 +131,28 @@ class LensService:
                 author = "; ".join(book.authors) or None
                 query = BookQuery(title=printed[n], author=author, isbn=book.isbn)
                 found = await self.resolver.resolve(query, limit=1)
+                if book.isbn and found:
+                    title = found[0].title
+                    if title_similarity(printed[n], title, found[0].subtitle) < 0.5:
+                        # One misread digit makes another book's ISBN; the title says so.
+                        query = query.model_copy(update={"isbn": None})
+                        found = await self.resolver.resolve(query, limit=1)
                 candidate = found[0] if found and (found[0].score or 0) >= 0.8 else None
             if candidate is not None:
                 answers[n] = _catalogued(answers[n], books[n], candidate, view)
 
+        by_title: dict[str, list[Any]] = {}
+
         async def find_series(titles: dict[int, str]) -> None:
             try:
-                by_title = await self.wikidata.by_titles(list(titles.values())) if titles else {}
+                if titles:
+                    by_title.update(await self.wikidata.by_titles(list(titles.values())))
             except MetadataSourceError as exc:
                 logger.info("the lens answered without Wikidata: %r", exc)
                 return
+            tell_series(titles)
+
+        def tell_series(titles: dict[int, str]) -> None:
             for n, title in titles.items():
                 writers = [*answers[n]["authors"], *books[n].authors]
                 match = next(
@@ -153,6 +170,7 @@ class LensService:
         # One question to Wikidata covers a whole shelf, and doesn't wait for the slow part.
         first = {n: title for n, title in printed.items() if _without_series(answers[n])}
         await asyncio.gather(find_series(first), *(look_up(n) for n in absent))
+        tell_series(first)  # by now it may be known who wrote it
         renamed = {n: bare_title(answers[n]["title"]) for n in first if _without_series(answers[n])}
         await find_series({n: title for n, title in renamed.items() if title != printed[n]})
 
@@ -214,6 +232,8 @@ def _likeness(
     score = title_similarity(said, title, subtitle)
     if score < 0.75 or subtitles_differ(said, title):
         return 0.0
+    if DERIVATIVE.search(said) and not DERIVATIVE.search(f"{title} {subtitle or ''}"):
+        return 0.0  # the graphic novel or the study guide, not the book
     (main, more), (ours, more_of_ours) = parts_of_title(said), parts_of_title(title)
     if AN_EDITION.search(more) or more == parts_of_title(subtitle or "")[0]:
         more = more_of_ours
@@ -316,7 +336,7 @@ def _catalogued(
         if again["verdict"] in ("have", "inside"):
             return again
         if again["verdict"] != "new":
-            answer = {**again, "title": title}
+            answer = {**answer, **again, "title": title}
     if answer["verdict"] != "missing":
         answer["title"] = title
     answer |= {
@@ -330,8 +350,12 @@ def _catalogued(
     return answer
 
 
-AN_EDITION = re.compile(r"\b(edition|novel|anniversary|classics?|bestseller)\b")
-IN_A_SERIES = re.compile(r"\s*\((?=[^()]*(\bbook\b|\bvol|\bseries\b|#))[^()]*\)\s*$", re.IGNORECASE)
+AN_EDITION = re.compile(
+    r"\b(edition|novel|anniversary|classics?|bestseller|deluxe|illustrated|collector|hardcover|paperback)\b"
+)
+IN_A_SERIES = re.compile(
+    r"\s*\((?=[^()]*(\bbook\b|\bbk\b|\bvol|\bseries\b|#|, *\d+ *\)))[^()]*\)\s*$", re.IGNORECASE
+)
 
 
 def bare_title(title: str) -> str:

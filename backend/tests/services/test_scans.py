@@ -1,11 +1,12 @@
 """The whole scanning loop on a virtual bookcase and a real database."""
 
 import pytest
-from pydantic_ai import ModelResponse, ToolCallPart
+from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
+from shelf.ai.models import LocalModelUnavailable
 from shelf.db.models import (
     CaptureKind,
     Copy,
@@ -320,3 +321,30 @@ async def test_wide_photo_fills_shelves_provisionally_and_a_closeup_corrects_it(
     assert rig.titles(report, "corrected") == ["Enigma"]
     assert rig.titles(report, "not_seen") == []
     assert rig.shelf_titles("A-1-1")[:3] == ["Dune", "The Hobbit", "Emma"]
+
+
+async def test_a_shelf_the_overview_could_not_read_keeps_its_books(rig):
+    await rig.overview(START, read=True)
+    assert rig.shelf_titles("A-1-2") == ["Lolita", "Saturday", "Shantaram"]
+
+    class Glare(VirtualShelf):
+        def reading(self, region):
+            if region.x0 > 700:  # the lamp shines right on it
+                raise ModelHTTPError(400, "home-model", "nothing to be seen")
+            return super().reading(region)
+
+    _, report = await rig.overview(Glare(START.books), read=True)
+    assert rig.titles(report, "not_seen") == []
+    assert rig.shelf_titles("A-1-2") == ["Lolita", "Saturday", "Shantaram"]
+    assert report["compartments"] == [str(rig.house.shelves["A-1-1"])]  # what was looked at
+
+
+async def test_an_overview_waits_when_the_model_goes_away_halfway(rig):
+    class Unplugged(VirtualShelf):
+        def reading(self, region):
+            if region.x0 > 700:
+                raise LocalModelUnavailable("the local model is not answering")
+            return super().reading(region)
+
+    with pytest.raises(LocalModelUnavailable):
+        await rig.overview(Unplugged(START.books), read=True)

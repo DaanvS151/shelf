@@ -204,7 +204,6 @@ async def test_an_item_without_a_usable_box_keeps_its_title():
     assert (other.reading.title, other.colour) == ("Dune", "#0000f0")
 
 
-@pytest.mark.xfail(strict=True, reason="one coordinate over 1000 refuses the whole answer")
 async def test_a_box_drawn_just_past_the_edge_does_not_cost_the_whole_photo():
     last = Book("Dune", (240, 0, 0), Box(x0=1160, y0=100, x1=1203, y1=500), seen=0.9)
     books = [*row(3, seen=0.9), last]
@@ -283,7 +282,6 @@ def test_a_second_look_that_sees_nothing_takes_nothing_away():
     assert combine(look("Emma", 0.6, "Jane Austen"), look(None, 0.0)).title == "Emma"
 
 
-@pytest.mark.xfail(strict=True, reason="a title inside a longer title counts as the same title")
 @pytest.mark.parametrize(
     ("first", "second"),
     [
@@ -296,7 +294,6 @@ def test_two_looks_at_different_titles_do_not_agree(first, second):
     assert combine(first, second).confidence <= 0.66
 
 
-@pytest.mark.xfail(strict=True, reason="one of the two looks is kept, the other thrown away")
 @pytest.mark.parametrize(
     ("first", "second", "field", "expected"),
     [

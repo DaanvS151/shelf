@@ -348,7 +348,8 @@ def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decisi
             rationale="Clearly readable, but not found in the open book databases",
             needs_check=True,
         )
-    if reading.confidence < GUESS_WORTH_CHECKING or not (reading.title or reading.authors):
+    readable = reading.title or reading.authors or reading.set_name
+    if reading.confidence < GUESS_WORTH_CHECKING or not readable:
         return Decision(
             outcome=Outcome.UNREADABLE,
             confidence=reading.confidence,
@@ -434,6 +435,9 @@ class Identifier:
                 )
         if not reading.title or reading.confidence < GUESS_WORTH_CHECKING:
             twin = self.library.by_look(spot.compartment_id, spot.box, spot.colour)
+            number = _number(reading.volume)
+            if twin is not None and number and number != _number(twin.volume):
+                twin = None  # volume 13 moved up into the place of 12
             if twin is not None:
                 return Decision(
                     outcome=Outcome.OWNED,

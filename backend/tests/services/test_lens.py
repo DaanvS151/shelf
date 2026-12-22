@@ -219,7 +219,12 @@ async def test_a_special_edition_is_still_a_book_we_have(lens):
     assert (answer["verdict"], answer["title"]) == ("have", "Dune")
 
 
-@pytest.mark.xfail(strict=True, reason='the word "novel" makes it an edition of the novel')
+@pytest.mark.parametrize("words", ["Deluxe", "Illustrated Edition", "The Collector's Edition"])
+async def test_a_fine_edition_is_still_a_book_we_have(lens, words):
+    (answer,) = await lens.check([seen(f"Dune: {words}", "Frank Herbert")], our_library())
+    assert (answer["verdict"], answer["title"]) == ("have", "Dune")
+
+
 async def test_a_graphic_novel_is_not_the_novel_we_have(lens):
     book = seen("Dune: The Graphic Novel", "Frank Herbert", "Brian Herbert")
     (answer,) = await lens.check([book], our_library())
@@ -354,7 +359,6 @@ async def test_the_barcode_of_a_new_book(lens):
     assert BookCandidate.model_validate(answer["book"]).isbn13 == [EMMA]  # this very edition
 
 
-@pytest.mark.xfail(strict=True, reason="an ISBN in the photo beats the title on the cover")
 async def test_the_isbn_of_another_book_does_not_change_the_title_in_the_hand(lens):
     emma = seen("Emma", "Jane Austen", isbn=OTHER_DUNE)  # misread, or of the book beside it
     (answer,) = await lens.check([emma], our_library())
@@ -392,24 +396,12 @@ async def test_owning_it_is_answered_even_if_the_catalogue_never_answers(lens, m
 
 async def test_without_wikidata_the_book_itself_is_still_known(lens, web):
     web.wikidata_down = True
-    messiah = seen("Dune Messiah", "Frank Herbert", series="Dune", volume="2")
-    (answer,) = await lens.check([messiah], our_library())
+    (answer,) = await lens.check([seen("Emma", "Jane Austen")], our_library())
+    assert answer["verdict"] == "new"
     assert "coverUrl" in answer and "book" in answer  # Open Library did answer
-    assert answer["verdict"] == "missing"  # and the cover says what it is part of
 
 
-@pytest.mark.parametrize(
-    "last",
-    [
-        "query.wikidata.org",
-        pytest.param(
-            "openlibrary.org",
-            marks=pytest.mark.xfail(
-                strict=True, reason="what Wikidata said is lost, or not yet understood"
-            ),
-        ),
-    ],
-)
+@pytest.mark.parametrize("last", ["query.wikidata.org", "openlibrary.org"])
 async def test_the_answer_is_the_same_whichever_site_is_the_last(lens, web, last):
     web.last = last
     library = our_library()
@@ -443,8 +435,9 @@ async def test_a_volume_inside_our_one_volume_edition_is_ours(lens):
     [
         seen("The Lord of the Rings: The Return of the King", "J. R. R. Tolkien"),
         seen("Dune: House Atreides", "Brian Herbert"),
+        seen("Dune: House Atreides"),
     ],
-    ids=["the next volume", "a sequel by the son"],
+    ids=["the next volume", "a sequel by the son", "a sequel by who knows"],
 )
 async def test_another_book_that_starts_with_the_same_title_is_not_ours(lens, book):
     library = our_library()

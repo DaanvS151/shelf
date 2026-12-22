@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ from typing import Any
 import numpy as np
 from pydantic_ai.models import Model
 from shapely.geometry import Point, Polygon
+from shapely.geometry.base import BaseGeometry
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -218,8 +220,10 @@ class ScanService:
                 db.get_one(Unit, unit_id).overview_capture_id = capture.id
             return capture.id
 
-    def set_shelf(self, scan_id: uuid.UUID, capture_id: uuid.UUID, shelf: uuid.UUID) -> None:
-        """The person says which shelf a photo shows; it has to be read again for that."""
+    def read_again(
+        self, scan_id: uuid.UUID, capture_id: uuid.UUID, shelf: uuid.UUID | None = None
+    ) -> None:
+        """Read a photo once more: it failed, or the person says which shelf it shows."""
         with self.sessions.begin() as db:
             scan = db.get(ScanSession, scan_id, with_for_update=True)
             capture = db.get(Capture, capture_id, with_for_update=True)
@@ -227,9 +231,11 @@ class ScanService:
                 raise ScanError("That photo isn't part of this scan")
             if scan.status != ScanStatus.OPEN:
                 raise ScanError("This scan is already finished; start a new one")
-            capture.compartment_id = shelf
-            capture.unit_id = db.get_one(Compartment, shelf).unit_id
+            if shelf is not None:
+                capture.compartment_id = shelf
+                capture.unit_id = db.get_one(Compartment, shelf).unit_id
             capture.status, capture.homography = CaptureStatus.QUEUED, None
+            capture.error = None
 
     # ---------------------------------------------------------------- one photo
 
@@ -249,8 +255,11 @@ class ScanService:
             decisions = await self._identify(job, result, index)
             await asyncio.to_thread(self._store, job, result, decisions)
         except Exception as exc:
-            logger.exception("photo %s failed", capture_id)
             waits = isinstance(exc, LocalModelUnavailable)  # until the model is back
+            if waits:
+                logger.info("photo %s waits for the model: %s", capture_id, exc)
+            else:
+                logger.exception("photo %s failed", capture_id)
             await asyncio.to_thread(self._failed, capture_id, exc, last_try and not waits)
             raise
 
@@ -357,12 +366,26 @@ class ScanService:
             ]
             return items, {"compartment": shelf.label, **reading.as_record()}
 
-        results = await asyncio.gather(*(one(s) for s in unit.shelves))
+        answers = await asyncio.gather(*(one(s) for s in unit.shelves), return_exceptions=True)
+        failed = [
+            (s, a) for s, a in zip(unit.shelves, answers, strict=True) if isinstance(a, Exception)
+        ]
+        results = [a for a in answers if not isinstance(a, BaseException)]
+        away = next((e for _, e in failed if isinstance(e, LocalModelUnavailable)), None)
+        if away or not results:
+            raise away or failed[0][1]
+        for shelf, exc in failed:
+            # It stays as it was, and doesn't count as photographed: see _footprints.
+            logger.warning("shelf %s of the overview was not read: %r", shelf.label, exc)
         return ReadResult(
             items=[item for items, _ in results for item in items],
             unit_id=unit.id,
             to_face=to_face,
-            alignment={"method": "corners", "unit": unit.label},
+            alignment={
+                "method": "corners",
+                "unit": unit.label,
+                "unread": [shelf.id for shelf, _ in failed],
+            },
             record={"compartments": [record for _, record in results]},
         )
 
@@ -518,6 +541,15 @@ _STATUS = {
     Outcome.UNREADABLE: DetectionStatus.NEEDS_PHOTO,
     Outcome.NOT_A_BOOK: DetectionStatus.NOT_A_BOOK,
 }
+
+
+def _short_name(description: str) -> str:
+    """What to call an ornament: "Brass owl figurine, standing in front of books" is a
+    "Brass owl figurine"."""
+    text = " ".join(description.split())
+    name = re.split(r"[,;:(]|\.\s| (?:standing|sitting|lying|placed|in front of|next to) ", text)[0]
+    name = re.sub(r"^(?:an?|the) ", "", name.strip(" ."), flags=re.IGNORECASE) or text
+    return (name[:1].upper() + name[1:])[:60]
 
 
 def _neighbours(items: Sequence[ReadItem], n: int) -> list[tuple[str, Any]]:
@@ -714,8 +746,8 @@ class _Settlement:
 
     # -- which shelves the photos really showed
 
-    def _footprints(self) -> dict[str, list[Polygon]]:
-        out: dict[str, list[Polygon]] = {}
+    def _footprints(self) -> dict[str, list[BaseGeometry]]:
+        out: dict[str, list[BaseGeometry]] = {}
         for c in self.captures.values():
             if not (c.unit_id and c.homography):
                 continue
@@ -729,6 +761,9 @@ class _Settlement:
                 shape = Polygon(map_points(corners, np.array(c.homography)))
             except ValueError:
                 continue
+            for unread in (c.alignment or {}).get("unread", []):
+                if shape.is_valid and unread in self.shapes:
+                    shape = shape.difference(self.shapes[unread].shape())
             if shape.is_valid:
                 out.setdefault(str(c.unit_id), []).append(shape)
         return out
@@ -754,8 +789,13 @@ class _Settlement:
         return any(p.covers(Point(box.center)) for p in prints)
 
     def _scanned_before(self) -> set[str]:
+        """Shelves that were photographed from close by. A wide photo misses too much to count."""
         earlier = select(ScanSession.scope).where(
-            ScanSession.library_id == self.library_id, ScanSession.status == ScanStatus.DONE
+            ScanSession.library_id == self.library_id,
+            ScanSession.status == ScanStatus.DONE,
+            ScanSession.id.in_(
+                select(Capture.scan_session_id).where(Capture.kind == CaptureKind.CLOSEUP)
+            ),
         )
         return {cid for scope in self.db.scalars(earlier) for cid in scope}
 
@@ -922,6 +962,7 @@ class _Settlement:
         reading = d.readings[0] if d.readings else {}
         if item.kind == ItemKind.NON_BOOK:
             text = reading.get("notes") or reading.get("title") or reading.get("visible_text")
+            return _short_name(text) if text else None
         else:
             guess = decision.candidate.title if decision.candidate else None
             text = guess or reading.get("title") or reading.get("visible_text")

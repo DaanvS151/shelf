@@ -1,5 +1,6 @@
 """Filling in synopses, covers and series, with a stand-in for the book sites."""
 
+import httpx
 import pytest
 from sqlalchemy import select
 
@@ -8,8 +9,9 @@ from shelf.domain.types import BookCandidate
 from shelf.metadata.base import create_http_client
 from shelf.services.catalog import save_copy
 from shelf.services.enrich import Enricher
+from shelf.services.snapshot import build_snapshot
 from shelf.storage import Storage
-from tests.fake_web import FakeWeb
+from tests.fake_web import AUTHORS, FakeWeb, _cover
 from tests.virtual_shelf import build_house
 
 pytestmark = pytest.mark.db
@@ -45,3 +47,91 @@ async def test_books_wait_for_their_series_when_wikidata_is_down(sessions, tmp_p
         before = len(web.requests)
         await enricher.run(library_id)
         assert len(web.requests) == before  # nothing left to ask
+
+
+def own(db, library_id, title, author, **more):
+    book = BookCandidate(source="manual", title=title, authors=[author], **more)
+    return save_copy(db, library_id, book).work_id
+
+
+async def test_a_book_that_was_typed_in_gets_its_details_too(sessions, tmp_path):
+    with sessions.begin() as db:
+        library_id = build_house(db).library
+        emma = own(db, library_id, "Emma", "Austen")
+        nobody = own(db, library_id, "Emma", "Somebody Else")
+    async with create_http_client(transport=FakeWeb().transport()) as client:
+        await Enricher(sessions, Storage(tmp_path), client).run(library_id)
+    with sessions() as db:
+        work = db.get_one(Work, emma)
+        assert work.source_ids["openlibrary"].startswith("/works/")
+        assert work.description == "What Emma is about, in one line." and work.cover_image
+        assert db.get_one(Work, nobody).description is None  # not that Emma
+
+
+async def test_one_odd_record_does_not_keep_the_others_from_their_details(
+    sessions, tmp_path, monkeypatch
+):
+    with sessions.begin() as db:
+        library_id = build_house(db).library
+        odd, fine = (own(db, library_id, t, AUTHORS[t]) for t in ("Lolita", "Saturday"))
+
+    def done():
+        with sessions() as db:
+            return [db.get_one(Work, i).enriched_at is not None for i in (odd, fine)]
+
+    async with create_http_client(transport=FakeWeb().transport()) as client:
+        enricher = Enricher(sessions, Storage(tmp_path), client)
+        look = enricher._open_library
+
+        async def trip(book):
+            if book.title == "Lolita":
+                raise RuntimeError("something nobody thought of")
+            return await look(book)
+
+        monkeypatch.setattr(enricher, "_open_library", trip)
+        await enricher.run(library_id)
+        assert done() == [False, True]
+        monkeypatch.undo()
+        await enricher.run(library_id)  # the next night
+        assert done() == [True, True]
+
+
+async def test_a_torn_cover_makes_way_for_the_next_one(sessions, tmp_path):
+    class Torn(FakeWeb):
+        def _answer(self, request):
+            if request.url.path.endswith("-L.jpg"):
+                return httpx.Response(200, content=_cover()[:2500])  # the line went dead
+            return super()._answer(request)
+
+    with sessions.begin() as db:
+        library_id = build_house(db).library
+        work_id = own(db, library_id, "Fiela se Kind", "Dalene Matthee")
+    async with create_http_client(transport=Torn().transport()) as client:
+        await Enricher(sessions, Storage(tmp_path), client).run(library_id)
+    with sessions() as db:
+        assert db.get_one(Work, work_id).cover_image
+
+
+async def test_a_book_of_ours_that_is_on_the_list_is_not_missing(sessions, tmp_path):
+    """Its own record didn't say that it belongs to the series; the list of volumes does."""
+
+    class Quiet(FakeWeb):
+        @staticmethod
+        def _wikidata(sparql):
+            found = FakeWeb._wikidata(sparql)
+            if '"Dune Messiah"' in sparql:
+                rows = found["results"]["bindings"]
+                rows[:] = [r for r in rows if r["label"]["value"] != "Dune Messiah"]
+            return found
+
+    with sessions.begin() as db:
+        house = build_house(db)
+        own(db, house.library, "Dune", "Frank Herbert")
+        messiah = own(db, house.library, "Dune Messiah", "Frank Herbert")
+        own(db, house.library, "Children of Dune", "Somebody Else")
+    async with create_http_client(transport=Quiet().transport()) as client:
+        await Enricher(sessions, Storage(tmp_path), client).run(house.library)
+    with sessions() as db:
+        (series,) = build_snapshot(db, house.library, house.user)["series"]
+    assert [v.get("work") is not None for v in series["volumes"]] == [True, True, False]
+    assert series["volumes"][1]["work"] == str(messiah)

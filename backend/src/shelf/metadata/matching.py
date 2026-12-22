@@ -58,7 +58,7 @@ _TRAILING_ARTICLE = re.compile(
 _SUBTITLE_SPLIT = re.compile(r"\s*(?::|;|\(|\[|\s[-\u2013\u2014]\s)\s*")
 _PARENTHETICAL = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 _AUTHOR_SEPARATORS = re.compile(r"\s*(?:;|&|/|\band\b|\bund\b|\ben\b|\bwith\b)\s*", re.I)
-_DERIVATIVE = re.compile(
+DERIVATIVE = re.compile(
     r"\b(?:adapt(?:ed|ation)|abridged|retold|graphic novel|study guide|summary|sparknotes|"
     r"cliffsnotes|york notes|companion to|teacher'?s|colou?ring|screenplay|audiobook)\b",
     re.IGNORECASE,
@@ -321,7 +321,7 @@ def _hint_adjustment(query: BookQuery, candidate: BookCandidate) -> float:
     adjustment = 0.0
     title = f"{candidate.title} {candidate.subtitle or ''}"
     asked = f"{query.title or ''} {query.free_text or ''}"
-    if _DERIVATIVE.search(title) and not _DERIVATIVE.search(asked):
+    if DERIVATIVE.search(title) and not DERIVATIVE.search(asked):
         adjustment -= DERIVATIVE_PENALTY
     if query.languages and candidate.languages:
         overlap = set(query.languages) & set(candidate.languages)
