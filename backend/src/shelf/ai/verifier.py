@@ -12,7 +12,8 @@ carries the person's hint back to the model, which searches again.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Sequence
+import copy
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -20,6 +21,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import (
     Agent,
     ApprovalRequired,
+    BinaryContent,
     DeferredToolRequests,
     DeferredToolResults,
     ModelMessage,
@@ -27,11 +29,12 @@ from pydantic_ai import (
     RunContext,
     ToolDenied,
 )
+from pydantic_ai.messages import UserPromptPart
 from pydantic_ai.models import Model
 
 from shelf.ai.prompts import VERIFIER_INSTRUCTIONS, VERIFIER_VERSION
 from shelf.ai.schemas import OutcomeStatus, SpineReading, VerificationOutcome
-from shelf.domain.types import BookCandidate, TextDirection
+from shelf.domain.types import BookCandidate
 
 DEFAULT_AUTO_ACCEPT = 0.85
 
@@ -78,7 +81,7 @@ class VerifierDeps:
     detection: DetectionContext
     books: BookLookup
     catalog: CatalogLookup | None = None
-    reread: Callable[[str, TextDirection | None], Awaitable[SpineReading]] | None = None
+    picture: bytes | None = None  # JPEG of the spine, lying down
     auto_accept: float = DEFAULT_AUTO_ACCEPT
     commits: list[Commit] = field(default_factory=list)
     # Search results by the short reference shown to the model. It points at a record instead
@@ -122,7 +125,10 @@ def _describe_detection(ctx: DetectionContext) -> str:
         lines.append(f"Neighbour {n.position}: {n.reading.model_dump_json(exclude_none=True)}")
     if ctx.previous_identity:
         prev = ctx.previous_identity
-        lines.append(f"Last scan had here: {prev.title} by {', '.join(prev.authors)}")
+        by = f" by {', '.join(prev.authors)}" if prev.authors else ""
+        lines.append(
+            f"From afar this was taken for: {prev.title}{by}. That was a guess, so check it."
+        )
     return "\n".join(lines)
 
 
@@ -154,15 +160,6 @@ def make_verifier() -> Agent[VerifierDeps, VerificationOutcome | DeferredToolReq
         if ctx.deps.catalog is None:
             return []
         return ctx.deps.remember((await ctx.deps.catalog.search(query))[:5])
-
-    @agent.tool
-    async def reread_spine(
-        ctx: RunContext[VerifierDeps], direction: TextDirection | None = None
-    ) -> SpineReading | str:
-        """Read the spine again from a higher-resolution crop, optionally forcing a direction."""
-        if ctx.deps.reread is None:
-            return "Re-reading is not available for this detection."
-        return await ctx.deps.reread(ctx.deps.detection.detection_id, direction)
 
     @agent.tool
     async def commit_identification(
@@ -300,7 +297,14 @@ async def verify_detection(
 ) -> VerifyResult:
     """Run (or resume) verification for one detection."""
     agent = agent or make_verifier()
-    prompt = None if message_history else _describe_detection(deps.detection)
+    prompt: list[Any] | None = None
+    if not message_history:
+        prompt = [_describe_detection(deps.detection)]
+        if deps.picture:
+            prompt += [
+                "The spine itself, cut out of the photo:",
+                BinaryContent(data=deps.picture, media_type="image/jpeg"),
+            ]
     result = await agent.run(
         prompt,
         model=model,
@@ -312,6 +316,16 @@ async def verify_detection(
     if isinstance(output, DeferredToolRequests):
         return VerifyResult(pending=output, messages=result.all_messages(), commits=deps.commits)
     return VerifyResult(outcome=output, messages=result.all_messages(), commits=deps.commits)
+
+
+def without_pictures(messages: Sequence[ModelMessage]) -> list[ModelMessage]:
+    """To keep with an open question: what was said, not the photo, which we have already."""
+    kept = copy.deepcopy(list(messages))
+    for message in kept:
+        for part in message.parts:
+            if isinstance(part, UserPromptPart) and not isinstance(part.content, str):
+                part.content = [c for c in part.content if not isinstance(c, BinaryContent)]
+    return kept
 
 
 def approve(pending: DeferredToolRequests) -> DeferredToolResults:

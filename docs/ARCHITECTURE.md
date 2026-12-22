@@ -96,14 +96,18 @@ flowchart TD
   checker --> settle["Settle: compare all photos<br/>with the library, in one go"]
   settle --> book["A book in its place"]
   settle --> person["A question for a person,<br/>if the checker wasn't sure"]
-  settle --> closer["A spine without a name,<br/>until there is a better photo"]
+  settle --> closer["A spine without a name"]
+  closer --> detective["The detective goes along the shelf,<br/>a line-up tests its ideas"]
+  detective -->|"likely"| book
+  detective -->|"only an idea"| better["A guess, until there is<br/>a better photo"]
 ```
 
 The steps up to the last one are done for each photo on its own, several at a time, while the person
 takes the next one ([`services/scans.py`](../backend/src/shelf/services/scans.py)).
 
 **It comes in.** The app sends the photo as the camera made it. The server keeps it at no more than
-4096 pixels, without the place and time that phones write into photos. A photo that is too dark,
+4096 pixels, without the place and time that phones write into photos. Only a photo of a whole
+bookcase may be larger, up to 12,000: there a spine is 20 pixels wide otherwise. A photo that is too dark,
 blurred, crooked or full of glare is read all the same, but the app says what is wrong and suggests
 another try.
 
@@ -121,8 +125,12 @@ is taken to show that shelf from end to end. Without that, the app asks which sh
 
 **Read it.** The reader gets the photo at up to 2048 pixels and lists everything it sees, books and
 other things, with a box, title, author, language and how sure it is. The boxes are rough, so the
-server finds the real outline of every spine itself, leaning ones included, and cuts it out straight
-([`pipeline/vision.py`](../backend/src/shelf/pipeline/vision.py)).
+server finds the real outline of every spine itself and cuts it out straight
+([`pipeline/vision.py`](../backend/src/shelf/pipeline/vision.py)). A book may stand at any angle. The
+box around a slanting one says little: near 45 degrees a thick short book fills it just like a thin
+long one. So the server tries every slant that fits the box and keeps the one whose two long sides
+lie on edges in the photo ([`imaging/spines.py`](../backend/src/shelf/imaging/spines.py)). Slant,
+thickness and length are stored, and the shelf view, the photo and the 3D room draw it like that.
 
 **A second look.** Spines without a title, or read with less than 0.7 confidence, are cut from the
 full photo, turned upright, enlarged and shown again, twelve to a sheet. When both looks agree the
@@ -137,8 +145,10 @@ confidence goes up; when they contradict each other it stays at 0.6 at most.
    nearest.
 2. An ISBN on the spine, or a title in Open Library that fits, together with its author. A title
    alone is enough only if no other well-known book has it.
-3. The checker, a small agent that searches book data and the library, looks at the neighbours on
-   the shelf, and decides. It may save an answer by itself from a confidence of 0.85.
+3. The checker, a small agent. It gets the spine itself to look at, not only what the reader made of
+   it, and hears what the book was taken for in an earlier, wider photo. It searches book data and
+   the library, looks at the neighbours on the shelf, and decides. It may save an answer by itself
+   from a confidence of 0.85.
 4. A person.
 
 What was read with less than 0.45 confidence, and wasn't recognised in the first step, goes no
@@ -148,6 +158,50 @@ readable book that no database knows is kept, after a check, with the title on i
 **Wide photos** go the same way, shelf by shelf: every shelf is cut out of the photo and
 straightened, and eight are read at once. What comes out is provisional. It fills the shelves, but
 raises no questions, and a photo from close by always replaces it.
+
+### The detective
+
+After every scan somebody goes along the shelves again, for the spines that still have no name
+([`services/detective.py`](../backend/src/shelf/services/detective.py),
+[`ai/detective.py`](../backend/src/shelf/ai/detective.py)). The reader sees each photo once; the
+detective gets one shelf and may look as often as it likes. It sees the whole shelf with a number on
+every spine and a ruler along the edge, points anywhere, at any slant, and gets that strip straight
+and large. It searches book data, asks what else an author wrote, and lets the books explain each
+other: one readable volume gives away the set. It also reports books the reader passed over, and
+outlines that lie wrong; the server then puts those on the nearest edges.
+
+What it comes up with is an idea. **The line-up** tests it: another run sees the same spine with five
+titles in random order, the idea among look-alikes such as other books by that author, and "none of
+these". It isn't told which one is the idea. Not being picked out costs an idea most of its weight;
+being picked out adds a little, because it is still the same photo.
+
+| Confidence after that | From a wide photo | From close by |
+|---|---|---|
+| 0.85 and more | A book, "probably" | A book |
+| 0.5 to 0.85 | A guess on the spine | A question for a person |
+| 0.4 to 0.5 | A guess on the spine | A guess on the spine |
+
+The bar comes from twenty spines whose titles were known from close by. In the wide photos the
+nineteen ideas at 0.85 or more were all right, and the one below it was wrong.
+
+It never touches what a person said, or a book that was named from close by. It looks at a spine once
+for each photo of it. Without a model for the role `detective` this step is left out. By hand:
+`shelf look-again B-2-5`.
+
+### A better photo later
+
+Photos get better, so nothing that came from one is final, except what a person said. For every book
+the server knows how sharply it was seen, in pixels per millimetre (`detail`).
+
+- A photo **from close by** replaces everything a wide one said about that spot. What the book was
+  taken for goes along to the checker as an idea to test.
+- **A new wide photo** of a bookcase we have (`POST /api/units/{id}/photo`) finds its own place by
+  comparing it with the one before, or else asks for the four corners. From then on it is the map
+  for photos from close by. Where it is at least a quarter sharper, it corrects names that came from
+  the old one; where it can't read a title either, the earlier idea stays.
+- It takes **nothing away from books that were seen from close by**. If it overlooks one, that one
+  is not missing.
+- Everything that is still unnamed is new to the detective again, with the better photo.
 
 ## What was read, shown on the photo
 
@@ -461,7 +515,8 @@ example to start from; at home the same settings are part of
 | Role | What it does | Needs |
 |---|---|---|
 | `spine_reader` | Reads photos and enlarged spines | Vision, structured answers |
-| `verifier` | The checker | Tools |
+| `verifier` | The checker | Vision, tools |
+| `detective` | Looks again at spines without a name, and the line-up. It takes many calls. May be left out | Vision, tools |
 | `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
 | `detector` | Nothing; it may be left out | |
 
@@ -483,6 +538,7 @@ endpoints:
 roles:
   spine_reader: {chain: [local-qwen, muse-ember]}
   verifier: {chain: [local-qwen, muse-ember]}
+  detective: {chain: [local-qwen, muse-ember]}
   librarian: {chain: [local-qwen, muse-ember]}
 ```
 
@@ -532,6 +588,7 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 |---|---|
 | Read a photo | As soon as it arrives. Three tries |
 | Settle a scan | When the person is done and all photos are read. One at a time per library |
+| Look again (the detective) | After each scan, shelf by shelf, for spines without a name |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
 | Tidy up | Every ten minutes: finish scans that somebody walked away from, pick up jobs of a server that stopped, and photos that no job is going to read. Finished jobs are deleted after 14 days, at night |
 
@@ -594,13 +651,12 @@ to the app once more.
   sent, it is gone. Keep the app open until every photo has been received.
 - **With a cloud key but no internet, a photo can fail.** The server then has a model to ask, gets no
   answer, and gives up after three tries. "Try again" on that photo helps once there is a connection.
-- **HEIC photos can't be opened.** Set the phone's camera to JPEG.
-- **The wide photo of a bookcase can't be replaced.** It is the map on which all other photos are
-  placed. After a bookcase has been filled very differently, new photos may no longer be recognised
-  by themselves, and somebody has to choose the shelf.
+- **The wide photo of a bookcase is the map** on which all other photos are placed. After a bookcase
+  has been filled very differently, new photos may no longer be recognised by themselves. A new wide
+  photo puts that right; until then somebody has to choose the shelf.
 - **A bookcase is flat.** Books in a second row behind the first are not seen.
 - **The 3D rooms need a connection the first time.** After that the phone has them.
-- **A photo is kept at 4096 pixels at most,** and the spines in the 3D room at 2.4 pixels per
+- **A photo of a shelf is kept at 4096 pixels at most,** and the spines in the 3D room at 2.4 pixels per
   millimetre at most. That is enough to read them; it isn't as sharp as the bookcase itself.
 - **A box set is one book.** The tables have room for the volumes in it (`container_copy_id`), but
   nothing fills it in.

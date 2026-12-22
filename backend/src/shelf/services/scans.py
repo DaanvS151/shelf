@@ -66,7 +66,9 @@ from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.types import BookCandidate, Box, ItemKind, Orientation
 from shelf.imaging import assess_quality, encode_jpeg, load_image
 from shelf.imaging.align import align_to_overview, overview_features
-from shelf.imaging.frontview import face_view
+from shelf.imaging.closer import line_of
+from shelf.imaging.frontview import face_view, photo_to_face
+from shelf.imaging.io import downscale_to_max_side
 from shelf.imaging.rectify import map_points
 from shelf.metadata.matching import spine_line, title_similarity
 from shelf.metadata.text import fold
@@ -95,6 +97,12 @@ from shelf.storage import FileKind, Storage
 logger = logging.getLogger(__name__)
 
 STORED_MAX_SIDE = 4096  # originals from a 50 MP phone are kept at this size, without EXIF/GPS
+# In a photo of a whole bookcase every pixel counts: at 4096 a spine is 20 of them wide.
+WHOLE_MAX_SIDE = 12_000
+FEATURES_SIDE = 2600  # to find a close-up inside such a photo a small one does, and is faster
+WHOLE_WIDTHS = (900, 1500, 2400)  # sizes at which two photos of a bookcase are compared
+WHOLE_INLIERS = 30  # points they must have in common; a few of the same spines prove nothing
+SHARPER = 1.25  # so much more detail makes a photo the better one of two
 OVERVIEW_CONCURRENCY = 8
 COVERED_SHARE = 0.6  # a compartment counts as scanned when this much of it was in a photo
 BESIDE_MM = 80.0  # a book this close to a shelf, inside its bookcase, stands on it
@@ -114,6 +122,10 @@ OVERVIEW_HINT = (
 
 class ScanError(Exception):
     """Something the person can act on; the message is shown in the app."""
+
+
+class UnknownPlaceError(ScanError):
+    """Nobody knows where on the bookcase this is until somebody marks its corners."""
 
 
 # ------------------------------------------------------------------------- plain data
@@ -170,15 +182,20 @@ class ReadResult:
 
 
 @lru_cache(maxsize=8)
-def _overview_features(path: str) -> tuple[Any, Any]:
-    """SIFT features of an overview; a second or two to compute, reused for every close-up."""
-    return overview_features(load_image(path))
+def _overview_features(path: str) -> tuple[tuple[Any, Any], np.ndarray]:
+    """SIFT features of an overview; a second or two to compute, reused for every close-up. They
+    are taken from a smaller copy; with the way from its pixels to those of the photo."""
+    photo = load_image(path)
+    small = downscale_to_max_side(photo, FEATURES_SIDE)
+    grown = np.diag([photo.shape[1] / small.shape[1], photo.shape[0] / small.shape[0], 1.0])
+    return overview_features(small), grown
 
 
-def open_photo(data: bytes) -> np.ndarray:
-    """A photo as it is kept: upright, and no larger than we need."""
+def open_photo(data: bytes, *, whole: bool = False) -> np.ndarray:
+    """A photo as it is kept: upright, and no larger than we need. ``whole`` is for one of a
+    whole bookcase."""
     try:
-        return load_image(data, max_side=STORED_MAX_SIDE)
+        return load_image(data, max_side=WHOLE_MAX_SIDE if whole else STORED_MAX_SIDE)
     except ValueError as exc:
         raise ScanError("That file isn't a photo I can open") from exc
 
@@ -223,7 +240,7 @@ class ScanService:
         ``to_face`` maps the photo to the bookcase, at the size it is stored at (``open_photo``).
         """
         if isinstance(photo, bytes):
-            photo = open_photo(photo)
+            photo = open_photo(photo, whole=kind == CaptureKind.OVERVIEW)
         quality = assess_quality(photo)
         key = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
         with self.sessions.begin() as db:
@@ -266,6 +283,46 @@ class ScanService:
             if kind == CaptureKind.OVERVIEW and unit_id and to_face:
                 db.get_one(Unit, unit_id).overview_capture_id = capture.id
             return capture.id
+
+    def whole_again(
+        self,
+        library_id: uuid.UUID,
+        unit_id: uuid.UUID,
+        photo: np.ndarray,
+        user_id: uuid.UUID | None = None,
+        *,
+        corners: Sequence[tuple[float, float]] | None = None,
+    ) -> tuple[uuid.UUID, uuid.UUID]:
+        """A newer, sharper photo of a whole bookcase. It finds its own place by comparing it with
+        the one before; if it can't, somebody marks the ``corners``, in pixels. From now on it is
+        the map for photos from close by. Returns the scan and the photo."""
+        with self.sessions() as db:
+            view = next(iter(unit_views(db, library_id, unit_id)), None)
+            unit = db.get(Unit, unit_id)
+            if view is None or unit is None:
+                raise ScanError("That bookcase doesn't exist")
+            width, height = unit.width_mm, unit.height_mm
+        if corners is not None:
+            to_face = photo_to_face(corners, (0, 0, width, height))
+        else:
+            to_face = self._as_before(view, photo)
+            if to_face is None:
+                raise UnknownPlaceError("I can't tell where the bookcase is in this photo")
+        scan = self.start(library_id, user_id)
+        capture = self.add_photo(
+            scan, photo, unit_id=unit_id, kind=CaptureKind.OVERVIEW, to_face=to_face.tolist()
+        )
+        return scan, capture
+
+    def _as_before(self, view: UnitView, photo: np.ndarray) -> np.ndarray | None:
+        """Where a wide photo stands on its bookcase, going by the wide photo before it."""
+        if view.overview is None or view.to_face is None:
+            return None
+        features, grown = _overview_features(str(self.storage.path(view.overview)))
+        found = align_to_overview(photo, overview_feats=features, widths=WHOLE_WIDTHS)
+        if found is None or found.inliers < WHOLE_INLIERS:
+            return None
+        return view.to_face @ grown @ np.array(found.homography)
 
     def read_again(
         self, scan_id: uuid.UUID, capture_id: uuid.UUID, shelf: uuid.UUID | None = None
@@ -377,18 +434,18 @@ class ScanService:
         self, job: PhotoJob, photo: np.ndarray
     ) -> tuple[UnitView | None, np.ndarray | None, dict[str, Any]]:
         """Find the photo inside a bookcase's overview: gives every book its real position."""
-        best: tuple[UnitView, Any] | None = None
+        best: tuple[UnitView, Any, np.ndarray] | None = None
         for unit in job.units:
             if unit.overview is None or unit.to_face is None:
                 continue
-            features = _overview_features(str(self.storage.path(unit.overview)))
+            features, grown = _overview_features(str(self.storage.path(unit.overview)))
             alignment = align_to_overview(photo, overview_feats=features)
             if alignment and (best is None or alignment.inliers > best[1].inliers):
-                best = (unit, alignment)
+                best = (unit, alignment, grown)
         if best is None:
             return None, None, {"method": "none"}
-        unit, alignment = best
-        to_face = unit.to_face @ np.array(alignment.homography)
+        unit, alignment, grown = best
+        to_face = unit.to_face @ grown @ np.array(alignment.homography)
         return (
             unit,
             to_face,
@@ -454,6 +511,7 @@ class ScanService:
             verifier = await self.router.model_for(Role.VERIFIER)
         except Exception:
             verifier = None  # readings still go in; people answer what the agent can't
+        guesses = await asyncio.to_thread(self._guesses, job.library_id)
         labels = {s.id: s.label for u in job.units for s in u.shelves}
         shelves = {u.id: u.shelves for u in job.units}
         spots = []
@@ -471,6 +529,8 @@ class ScanService:
                     box=item.found.face_box,
                     colour=item.found.colour,
                     neighbours=_neighbours(result.items, n),
+                    picture=item.found.cut,
+                    earlier=_guess_here(guesses.get(home or "", []), item.found.face_box),
                 )
             )
         decisions = await Identifier(index, self.resolver, verifier).identify_all(spots)
@@ -480,6 +540,31 @@ class ScanService:
             for d in out:
                 if d.outcome == Outcome.REVIEW:
                     d.outcome, d.agent_state = Outcome.UNREADABLE, None
+        return out
+
+    def _guesses(self, library_id: uuid.UUID) -> dict[str, list[tuple[Box, BookCandidate]]]:
+        """What the books on each shelf were taken for in a wide photo. Nobody is sure of those,
+        but they are a good place to start for whoever sees the same book from closer by."""
+        out: dict[str, list[tuple[Box, BookCandidate]]] = {}
+        with self.sessions() as db:
+            for p, work in db.execute(
+                select(Placement, Work)
+                .outerjoin(Copy, Copy.id == Placement.copy_id)
+                .outerjoin(Work, Work.id == Copy.work_id)
+                .where(
+                    Placement.library_id == library_id,
+                    Placement.provisional,
+                    Placement.kind != ItemKind.NON_BOOK,
+                    or_(Copy.id.is_(None), ~Copy.confirmed),
+                )
+            ):
+                title = work.title if work else p.label
+                if not title or not p.box:
+                    continue
+                writers = work_authors(db, work.id) if work else []
+                guess = BookCandidate(source="earlier", title=title, authors=writers)
+                spot = (Box.model_validate(p.box), guess)
+                out.setdefault(str(p.compartment_id), []).append(spot)
         return out
 
     def _store(self, job: PhotoJob, result: ReadResult, decisions: Sequence[Decision]) -> None:
@@ -501,6 +586,10 @@ class ScanService:
                 seen = self._detection(capture, n, item, decision)
                 if seen.box_face:
                     seen.box_face = {k: v * scale for k, v in seen.box_face.items()}
+                if item.photo_quad is not None and capture.homography:
+                    seen.size, seen.detail = _measured(
+                        item.photo_quad, capture.homography, seen.orientation, seen.lean_deg
+                    )
                 db.add(seen)
 
     def _detection(self, capture: Capture, n: int, item: ReadItem, decision: Decision) -> Detection:
@@ -700,6 +789,7 @@ def _placement_state(p: Placement) -> dict[str, Any]:
         "image": p.image,
         "colour": p.colour,
         "provisional": p.provisional,
+        "detail": p.detail,
         "detection_id": str(p.detection_id) if p.detection_id else None,
         "scan_session_id": str(p.scan_session_id) if p.scan_session_id else None,
     }
@@ -724,9 +814,33 @@ def restore_placement(library_id: uuid.UUID, state: dict[str, Any]) -> Placement
         image=state["image"],
         colour=state["colour"],
         provisional=state["provisional"],
+        detail=state.get("detail"),
         detection_id=key("detection_id"),
         scan_session_id=key("scan_session_id"),
     )
+
+
+def _guess_here(
+    guesses: Sequence[tuple[Box, BookCandidate]], box: Box | None
+) -> BookCandidate | None:
+    if box is None or not guesses:
+        return None
+    best = max(guesses, key=lambda g: g[0].iou(box))
+    return best[1] if best[0].iou(box) >= 0.4 else None
+
+
+def _measured(
+    quad: np.ndarray, to_face: Any, orientation: Orientation, lean_deg: float
+) -> tuple[list[int] | None, float | None]:
+    """How thick and tall a slanting book is along its own sides, and how sharply it was seen."""
+    pixels = np.asarray(quad, dtype=float)
+    mm = np.asarray(map_points([tuple(map(float, p)) for p in pixels], np.array(to_face)))
+    line = line_of(mm.tolist(), flat=orientation == Orientation.FLAT)
+    if line.thick <= 0 or line.length <= 0:
+        return None, None
+    a, b = Polygon(pixels), Polygon(mm)
+    detail = round(float(np.sqrt(a.area / b.area)), 2) if b.area > 0 else None
+    return ([round(line.thick), round(line.length)] if lean_deg else None), detail
 
 
 def before_state(copy: Copy, placement: Placement | None) -> dict[str, Any]:
@@ -980,6 +1094,12 @@ class _Settlement:
         nearest. What is left over needs a better photo."""
         copies = {c.copy_id: c for c in library}
 
+        def elsewhere(item: Seen, box: Box | None, items: list[Seen]) -> bool:
+            """From afar we don't guess that it moved over for another one in its old spot."""
+            if not self.provisional or box is None or item.box is None:
+                return False
+            return item.box.iou(box) < 0.5 and any(i.box and i.box.iou(box) >= 0.5 for i in items)
+
         def distance(item: Seen) -> float:
             box = copies[item.copy_id].box if item.copy_id in copies else None
             return abs(item.box.center[0] - box.center[0]) if item.box and box else 0.0
@@ -991,7 +1111,8 @@ class _Settlement:
             for item in sorted((i for i in items if i.copy_id), key=distance):
                 ours = copies.get(item.copy_id)
                 book = ours.identity_keys[-1] if ours else ""  # the work, whatever the edition
-                if ours and item.copy_id not in given and free[book] > 0:
+                fits = ours is not None and not elsewhere(item, ours.box, items)
+                if fits and item.copy_id not in given and free[book] > 0:
                     given.add(item.copy_id)
                     free[book] -= 1
                     continue
@@ -1113,12 +1234,33 @@ class _Settlement:
             new = [items[n.observation_id] for n in changes.new_items]
             for copy_id in changes.not_seen:
                 stood, copy = self.placed[copy_id], self.db.get_one(Copy, uuid.UUID(copy_id))
-                if not stood.box or (stood.provisional and not copy.confirmed):
-                    continue  # a wide photo was only guessing
+                if not stood.box:
+                    continue
                 box = Box.model_validate(stood.box)
                 here = [i for i in new if i.box and i.box.iou(box) >= 0.5]
                 item = max(here, key=lambda i: i.box.iou(box), default=None)
                 if item is None or self._other_volume(copy, item):
+                    continue
+                if stood.provisional and not copy.confirmed:
+                    # A wide photo was only guessing. It was right when this one says about the
+                    # same, and it is all we know when this one, from afar too, can't tell.
+                    unnamed = self.provisional and not item.identity_keys and not item.title
+                    if unnamed or self._titles_alike(copy, item) >= 0.85:
+                        item.copy_id = copy_id
+                        new.remove(item)
+                        found = True
+                    continue
+                if self.provisional:
+                    # From afar titles are misread. It takes a very clear one to say that another
+                    # book has taken the place of one that was seen from close by.
+                    reading = final_reading(self.detections[item.id])
+                    clear = min(
+                        self.decisions[item.id].confidence, reading.confidence if reading else 0
+                    )
+                    if clear < 0.93 or self._titles_alike(copy, item) >= 0.6:
+                        item.copy_id = copy_id
+                        new.remove(item)
+                        found = True
                     continue
                 colour = self.detections[item.id].colour
                 looks = same_look(item.box, colour, box, stood.colour) is not None
@@ -1150,6 +1292,7 @@ class _Settlement:
         """What is no copy is seen afresh. Ornaments and what a person answered are kept aside."""
         previous = []
         self.stood: dict[str, list[Placement]] = {}
+        self.near: dict[str, list[Placement]] = {}  # a wide photo has nothing to add to these
         for p in self.db.scalars(
             select(Placement).where(
                 Placement.library_id == self.library_id,
@@ -1161,6 +1304,9 @@ class _Settlement:
             picture = {"spine": copy.spine_image} if copy else {}
             previous.append(_placement_state(p) | picture)
             if p.copy_id is not None or not self._covered(str(p.compartment_id), box):
+                continue
+            if box and self.provisional and not p.provisional and p.kind != ItemKind.NON_BOOK:
+                self.near.setdefault(str(p.compartment_id), []).append(p)
                 continue
             if box and (p.kind == ItemKind.NON_BOOK or self._answer(p)):
                 self.stood.setdefault(str(p.compartment_id), []).append(p)
@@ -1185,6 +1331,17 @@ class _Settlement:
             .where(ReviewItem.detection_id == p.detection_id, ReviewItem.resolved_by.is_not(None))
             .limit(1)
         )
+
+    def _seen_nearer(self, item: Seen, cid: str) -> Placement | None:
+        """The unnamed spine in this spot that was photographed from close by before."""
+        here = self.near.get(cid, [])
+        if item.box is None or not here:
+            return None
+        best = max(here, key=lambda p: item.box.iou(Box.model_validate(p.box)))
+        if item.box.iou(Box.model_validate(best.box)) < 0.4:
+            return None
+        here.remove(best)
+        return best
 
     def _stood_here(self, item: Seen, cid: str) -> Placement | None:
         """The same thing on an earlier scan. Spines stand close together."""
@@ -1274,18 +1431,18 @@ class _Settlement:
         if placement is None:
             placement = Placement(library_id=self.library_id)
             self.db.add(placement)
-        better_picture = not (self.provisional and placement.image and not placement.provisional)
+        better_picture = not placement.image or self._is_better(d, placement)
         placement.compartment_id = uuid.UUID(cid)
         placement.copy_id = copy.id if copy else None
         placement.kind = item.kind if item.kind != ItemKind.UNKNOWN else ItemKind.BOOK
         placement.box, placement.lean_deg = d.box_face, d.lean_deg
         if placement.box:
-            placement.size = None
+            placement.size = d.size
         placement.orientation, placement.reading_order = d.orientation, order
         if better_picture:
             placement.image, placement.colour = d.image or placement.image, d.colour
             placement.detection_id = d.id
-            placement.provisional = self.provisional
+            placement.provisional, placement.detail = self.provisional, d.detail
         placement.scan_session_id = self.scan.id
         placement.placed_at = datetime.now(UTC)
         if copy is not None:
@@ -1295,6 +1452,13 @@ class _Settlement:
         else:
             placement.label, placement.confidence = self._label(item), item.confidence
         return placement
+
+    def _is_better(self, d: Detection, p: Placement) -> bool:
+        """Whether to keep the new picture of a book. One from close by is never given up for one
+        from afar. Of two from the same distance the newest counts, unless it is less sharp."""
+        if self.provisional != p.provisional:
+            return not self.provisional
+        return not (d.detail and p.detail and d.detail * SHARPER < p.detail)
 
     def _label(self, item: Seen) -> str | None:
         d, decision = self.detections[item.id], self.decisions[item.id]
@@ -1332,7 +1496,7 @@ class _Settlement:
         moved = placement is None or str(placement.compartment_id) != cid
         self._place(item, cid, order, copy)
         d = self.detections[item.id]
-        if not self.provisional or copy.spine_image is None:
+        if copy.spine_image is None or self.placed[copy_id].detection_id == d.id:
             copy.spine_image = d.image or copy.spine_image
             if d.readings and d.readings[0].get("visible_text"):
                 copy.spine_text = d.readings[0]["visible_text"]
@@ -1360,6 +1524,8 @@ class _Settlement:
             confidence=decision.confidence,
             spine_image=d.image,
         )
+        if near := self._seen_nearer(item, cid):
+            self.db.delete(near)  # it has a name now
         self._place(item, cid, order, copy)
         self._event(copy, EventKind.PLACED, None)
         entry = {"type": "new", "compartment": cid, "copy": str(copy.id), "title": book.title}
@@ -1367,6 +1533,9 @@ class _Settlement:
 
     def _unidentified(self, item: Seen, cid: str, order: int) -> None:
         if self._settled(item, cid, order):
+            return
+        if near := self._seen_nearer(item, cid):
+            near.reading_order = order
             return
         d, decision = self.detections[item.id], self.decisions[item.id]
         placement = self._place(item, cid, order)
@@ -1423,14 +1592,18 @@ class _Settlement:
                 placement = self.placed.pop(copy_id, None)
                 before = before_state(copy, placement)
                 misread = placement is not None and placement.provisional and not copy.confirmed
-                if misread and self.provisional:
+                if misread and self.provisional and not self._sees_more(cid, placement):
                     self.placed[copy_id] = placement
                     continue  # two wide photos may well disagree; keep the first
+                nearer = self.provisional and placement is not None and not misread
+                if nearer and not self._taken(cid, placement):
+                    self.placed[copy_id] = placement
+                    continue  # overlooked from afar, which doesn't mean that it is gone
                 if placement is not None:
                     self.db.delete(placement)
                 title = self._title(copy)
                 if misread:
-                    # It was only ever read from a wide photo; the close-up knows better.
+                    # It was only ever read from a wide photo; a closer or sharper one knows better.
                     copy.status = CopyStatus.REMOVED
                     self._event(copy, EventKind.REMOVED, before, "misread from the wide photo")
                     self.entries.append({"type": "corrected", "compartment": cid, "title": title})
@@ -1438,7 +1611,7 @@ class _Settlement:
                     copy.status = CopyStatus.MISSING
                     self._event(copy, EventKind.NOT_SEEN, before)
                     if any(e.get("stood") == copy_id for e in self.entries):
-                        continue  # the question about its spot says so; see _update_report
+                        continue  # the question about its spot says so; see update_report
                     self.entries.append(
                         {"type": "not_seen", "compartment": cid, "copy": copy_id, "title": title}
                     )
@@ -1466,6 +1639,27 @@ class _Settlement:
                     }
                 )
         self.db.flush()
+
+    def _taken(self, cid: str, p: Placement) -> bool:
+        """Whether this scan found another book in this very spot."""
+        if not p.box:
+            return False
+        box = Box.model_validate(p.box)
+        return any(
+            other is not p
+            and str(other.compartment_id) == cid
+            and other.scan_session_id == self.scan.id
+            and other.box
+            and Box.model_validate(other.box).iou(box) >= 0.5
+            for other in self.placed.values()
+        )
+
+    def _sees_more(self, cid: str, p: Placement) -> bool:
+        """Whether this scan shows the shelf clearly sharper than the photo ``p`` was seen in."""
+        seen = [
+            d.detail for d in self.detections.values() if d.detail and str(d.compartment_id) == cid
+        ]
+        return bool(seen and p.detail) and float(np.median(seen)) >= SHARPER * p.detail
 
     def _title(self, copy: Copy) -> str:
         work = self.db.get(Work, copy.work_id) if copy.work_id else None

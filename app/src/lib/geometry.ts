@@ -34,6 +34,9 @@ export function unlean([x0, y0, x1, y1]: Box, degrees: number): [width: number, 
   return w > 2 && h > 2 ? [w, h] : [W, H];
 }
 
+/** A lying book that looks less askew than this in a photo lies flat; from here on it is propped against something. */
+export const ASKEW = 12;
+
 const USUAL: [number, number] = [28, 205];
 
 /** Thickness and height of a book in millimetres, whichever way it lies. */

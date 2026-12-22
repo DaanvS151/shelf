@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Protocol
 
+import cv2
+import numpy as np
 from pydantic import BaseModel, Field
 from pydantic_ai import ModelMessagesTypeAdapter
 from pydantic_ai.models import Model
@@ -38,8 +40,10 @@ from shelf.ai.verifier import (
     VerifyResult,
     committed_book,
     verify_detection,
+    without_pictures,
 )
 from shelf.domain.types import BookCandidate, Box, ItemKind
+from shelf.imaging.io import encode_jpeg
 from shelf.metadata.base import BookQuery
 from shelf.metadata.isbn import extract_isbns, to_isbn13
 from shelf.metadata.matching import authors_similarity, title_similarity
@@ -394,6 +398,8 @@ class Spot:
     box: Box | None = None
     colour: str | None = None
     neighbours: list[tuple[str, SpineReading]] = field(default_factory=list)
+    picture: np.ndarray | None = None  # the spine, cut out of the photo
+    earlier: BookCandidate | None = None  # what it was taken for from afar
 
 
 class Identifier:
@@ -507,10 +513,21 @@ class Identifier:
                     Neighbour(detection_id=f"{spot.id}-{n}", position=where, reading=r)
                     for n, (where, r) in enumerate(spot.neighbours)
                 ],
+                previous_identity=spot.earlier,
             ),
+            picture=_for_the_checker(spot.picture),
             books=ResolverLookup(self.resolver),
             catalog=self.library,
         )
+
+
+def _for_the_checker(cut: np.ndarray | None) -> bytes | None:
+    """A spine lying down, the way most of them are read."""
+    if cut is None or min(cut.shape[:2]) < 6:
+        return None
+    if cut.shape[0] > cut.shape[1]:
+        cut = cv2.rotate(cut, cv2.ROTATE_90_COUNTERCLOCKWISE)
+    return encode_jpeg(cut, 88)
 
 
 def decision_from(result: VerifyResult, so_far: Decision, deps: VerifierDeps) -> Decision:
@@ -543,7 +560,9 @@ def decision_from(result: VerifyResult, so_far: Decision, deps: VerifierDeps) ->
             shortlist=so_far.shortlist,
             rationale=proposal.get("rationale") or so_far.rationale,
             agent_state={
-                "messages": ModelMessagesTypeAdapter.dump_python(result.messages, mode="json"),
+                "messages": ModelMessagesTypeAdapter.dump_python(
+                    without_pictures(result.messages), mode="json"
+                ),
                 "approvals": [
                     {"id": c.tool_call_id, "tool": c.tool_name} for c in result.pending.approvals
                 ],

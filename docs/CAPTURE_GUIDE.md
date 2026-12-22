@@ -36,7 +36,7 @@ large, soft light helps on the low shelves.
 - Charge it, and make 10 GB free. Film in 4K takes a lot.
 - Wipe the lens. That is the cheapest improvement there is, and it wants repeating halfway.
 - Switch on auto-rotate, or the photos arrive lying on their side.
-- In the camera: photos as JPEG (the app can't open HEIC), at least 12 megapixels, the main lens
+- In the camera: photos as JPEG or HEIC, at least 12 megapixels, the main lens
   (1x) and no zoom. Film in 4K with 30 pictures per second, without HDR. No filters and no "beauty".
 
 **The room:**

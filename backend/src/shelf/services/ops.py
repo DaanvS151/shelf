@@ -292,7 +292,7 @@ class _Applier:
         if placement.orientation == Orientation.FACE_OUT:
             placement.orientation = Orientation.UPRIGHT  # we saw its cover, not how thick it is
         elif placement.box:
-            placement.size = size_of(
+            placement.size = placement.size or size_of(
                 Box(**placement.box), placement.lean_deg, placement.orientation == Orientation.FLAT
             )
         placement.box, placement.lean_deg = None, 0.0

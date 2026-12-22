@@ -316,10 +316,18 @@ def books(objects: list):
             continue
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1)
-        tall = max(x1 - x0, y1 - y0)
+        wide, high, roll = x1 - x0, y1 - y0, 0.0
+        lean = item.get("lean") or 0
+        if item.get("size") and abs(lean) > (12 if item.get("flat") else 0):  # as the app does (twin/arrange.ts)
+            thick, long = (mm * MM for mm in item["size"])
+            wide, high = (long, thick) if item.get("flat") else (thick, long)
+            roll = math.radians(lean)
+        tall = max(wide, high)
         deep = min(D - 0.045, max(0.1, tall * 0.66))
         # A millimetre clear of the boards: where two surfaces coincide, the bake can't tell them apart.
-        bmesh.ops.scale(bm, vec=(max(0.004, x1 - x0) - 0.002, deep, max(0.004, y1 - y0) - 0.002), verts=bm.verts)
+        bmesh.ops.scale(bm, vec=(max(0.004, wide) - 0.002, deep, max(0.004, high) - 0.002), verts=bm.verts)
+        if roll:  # seen from the front, to the right is clockwise
+            bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(roll, 3, "Y"), verts=bm.verts)
         bmesh.ops.translate(bm, vec=((x0 + x1) / 2, 0.03 + deep / 2, H - (y0 + y1) / 2), verts=bm.verts)
         ob = new_object("book", bm)
         colour = item.get("colour", "#777777")

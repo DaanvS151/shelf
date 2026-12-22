@@ -43,6 +43,11 @@ roles:
   verifier:
     chain: [local-qwen, muse-ember]
     when_local_down: fallback
+  # Optional. Looks again, shelf by shelf, at spines nobody could name after a scan. It zooms in,
+  # searches and compares, so it takes many calls. Leave it out and those spines stay unnamed.
+  detective:
+    chain: [local-qwen, muse-ember]
+    when_local_down: fallback
   librarian:
     chain: [local-qwen, muse-ember]
     when_local_down: fallback

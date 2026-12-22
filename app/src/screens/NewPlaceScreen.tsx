@@ -23,7 +23,10 @@ const PREVIEW = import.meta.env.MODE === 'demo';
 type Step = 'photo' | 'corners' | 'shelves' | 'name';
 
 interface Picture {
+  /** To show here. */
   blob: Blob;
+  /** To read the books from. */
+  sharp: Blob;
   url: string;
   width: number;
   height: number;
@@ -39,6 +42,8 @@ interface Named {
 }
 
 /** The photo seems to be of something else. Whoever took it knows better. */
+/** The server takes no larger file than this. */
+const MOST = 38_000_000;
 const DOUBT = "I don't see a bookcase or a shelf in this photo. If it is one, just go on.";
 
 const START: Point[] = [
@@ -81,10 +86,12 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
   }, [picture]);
   useEffect(() => () => void (picture && URL.revokeObjectURL(picture.url)), [picture]);
   const choose = async (file: File) => {
-    const blob = await shrink(file, 4000, 0.92); // every book in it is read once, so keep it sharp
+    const blob = await shrink(file, 4000, 0.92);
+    // Every book in it is read from this one photo. On a whole bookcase each pixel counts, so it goes as it is.
+    const sharp = PREVIEW ? blob : file.size < MOST ? file : await shrink(file, 12_000, 0.92);
     try {
       const size = await createImageBitmap(blob);
-      setPicture({ blob, url: URL.createObjectURL(blob), width: size.width, height: size.height });
+      setPicture({ blob, sharp, url: URL.createObjectURL(blob), width: size.width, height: size.height });
       size.close();
       setCorners(START);
       setStep('corners');
@@ -105,7 +112,7 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
     const cm = centimetres(named.width);
     setBusy(true);
     try {
-      const made = await api.addPlace({ name, room: known ?? capital(room), rows, boards, width_mm: cm && cm * 10 }, picture?.blob, picture && corners);
+      const made = await api.addPlace({ name, room: known ?? capital(room), rows, boards, width_mm: cm && cm * 10 }, picture?.sharp, picture && corners);
       tick([18, 60, 18]);
       await sync();
       const to = made.scan ? `/scan/${made.scan}` : `/unit/${made.unit}`;

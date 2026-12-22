@@ -139,6 +139,33 @@ def enrich() -> None:
     asyncio.run(run())
 
 
+@app.command(name="look-again")
+def look_again(
+    shelf: Annotated[str | None, typer.Argument(help="Its label, such as B-2-5; or all")] = None,
+    every: Annotated[bool, typer.Option(help="Also spines it looked at before")] = False,
+) -> None:
+    """Send the detective along spines nobody could name. The server does this after a scan."""
+    from sqlalchemy import select
+
+    from shelf.db.models import Compartment, Library
+    from shelf.wiring import running_services
+
+    async def run() -> None:
+        async with running_services() as services:
+            if not services.detective.on_duty:
+                raise typer.BadParameter("no model has the role 'detective' in the models file")
+            with services.sessions() as db:
+                libraries = list(db.scalars(select(Library.id)))
+                labels = {c.id: c.label for c in db.scalars(select(Compartment))}
+            for library_id in libraries:
+                for key in services.detective.shelves(library_id, again=every):
+                    if shelf in (None, labels[key]):
+                        done = await services.detective.look_into(library_id, key, again=every)
+                        typer.echo(f"{labels[key]}: {done}")
+
+    asyncio.run(run())
+
+
 @app.command()
 def artwork(
     folder: Annotated[Path, typer.Argument(help="One folder for each copy, named after its id")],

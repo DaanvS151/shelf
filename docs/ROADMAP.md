@@ -230,7 +230,6 @@ and calculating the light: a day for each room. With the splats of A5 a film wou
   tries; it should wait, as it does without a key.
 - **What is inside a box.** A box set counts as one book. The tables have room for more.
 - **Books behind the books.** A second row isn't seen, and there is no way yet to say it is there.
-- **HEIC photos.** The server can't open them, so a phone that makes them has to be set to JPEG.
 - **The app in Afrikaans.** The librarian understands and speaks it, but the screens are in English.
 
 ## Done

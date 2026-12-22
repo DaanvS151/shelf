@@ -59,6 +59,7 @@ class Role(StrEnum):
     SPINE_READER = "spine_reader"
     DETECTOR = "detector"
     VERIFIER = "verifier"
+    DETECTIVE = "detective"  # optional: looks again at spines nobody could name
     LIBRARIAN = "librarian"
 
 

@@ -3,6 +3,7 @@
  * photo says where everything was; a book that has gone since, or that nobody could make out, leaves no hole.
  */
 import type { Box, Id, Item } from '../data/types';
+import { ASKEW } from './geometry';
 
 type Thing = Pick<Item, 'id' | 'kind' | 'flat'> & { box: Box };
 
@@ -46,8 +47,8 @@ export function falls(things: Thing[], floor: number): Map<Id, number> {
 export function asides(things: (Thing & Pick<Item, 'lean'>)[], down: Map<Id, number>, left: number, right: number): Map<Id, number> {
   const aside = new Map<Id, number>();
   const standing = things.filter((t) => t.kind === 'book' && !t.flat && Math.abs(t.lean ?? 0) < 3);
-  for (const { id, kind, flat, box: [x0, top, x1, bottom] } of things) {
-    if (kind !== 'book' || !flat) continue;
+  for (const { id, kind, flat, lean = 0, box: [x0, top, x1, bottom] } of things) {
+    if (kind !== 'book' || !flat || Math.abs(lean) > ASKEW) continue;
     const fallen = down.get(id) ?? 0;
     const beside = standing.filter(({ id: other, box }) => {
       const lower = down.get(other) ?? 0;

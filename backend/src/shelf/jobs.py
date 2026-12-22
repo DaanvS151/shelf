@@ -11,7 +11,7 @@ import contextlib
 import logging
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import procrastinate
 from procrastinate.exceptions import AlreadyEnqueued
@@ -85,6 +85,23 @@ class Jobs:
         if self.services.settings.sharpen:
             await self._once("sharpen", f"sharpen:{library_id}", library_id=str(library_id))
 
+    async def investigate(self, library_id: uuid.UUID, shelf_id: uuid.UUID | None = None) -> bool:
+        """Look again at the spines without a name. False when no model was chosen for that."""
+        detective = self.services.detective
+        if not detective.on_duty:
+            return False
+        again = shelf_id is not None  # somebody asked for it
+        shelves = [shelf_id] if shelf_id else await asyncio.to_thread(detective.shelves, library_id)
+        for shelf in shelves:
+            await self._once(
+                "investigate",
+                f"investigate:{shelf}",
+                library_id=str(library_id),
+                shelf_id=str(shelf),
+                again=again,
+            )
+        return True
+
     async def _settle(self, scan_id: uuid.UUID) -> None:
         with self.services.sessions() as db:
             library_id = db.get_one(ScanSession, scan_id).library_id
@@ -92,7 +109,7 @@ class Jobs:
             "settle", f"settle:{scan_id}", lock=f"library:{library_id}", scan_id=str(scan_id)
         )
 
-    async def _once(self, task: str, key: str, *, lock: str | None = None, **args: str) -> None:
+    async def _once(self, task: str, key: str, *, lock: str | None = None, **args: Any) -> None:
         """Queue a task unless the same one is already waiting."""
         with contextlib.suppress(AlreadyEnqueued):
             await self.app.configure_task(task, queueing_lock=key, lock=lock).defer_async(**args)
@@ -145,8 +162,23 @@ class Jobs:
                 return
             with services.sessions() as db:
                 library_id = db.get_one(ScanSession, uuid.UUID(scan_id)).library_id
+            await self.investigate(library_id)
             await self.enrich(library_id)
             await self.sharpen(library_id)
+
+        @app.task(
+            name="investigate",
+            queue="details",
+            retry=procrastinate.RetryStrategy(max_attempts=3, exponential_wait=60),
+        )
+        async def investigate(library_id: str, shelf_id: str, again: bool = False) -> None:
+            """One shelf at a time: each takes minutes, and photos of a new scan go first."""
+            key = uuid.UUID(library_id)
+            done = await services.detective.look_into(key, uuid.UUID(shelf_id), again=again)
+            logger.info("second look at shelf %s: %s", shelf_id, done)
+            if any(done.values()):
+                await self.enrich(key)
+                await self.sharpen(key)
 
         @app.task(name="sharpen", queue="details")
         async def sharpen(library_id: str) -> None:

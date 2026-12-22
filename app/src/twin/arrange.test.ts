@@ -65,6 +65,19 @@ describe('as it is', () => {
     expect(seen(d.s, d.p).map((v) => Math.round(v * 1000))).toEqual([600, 20, 790, 260]);
   });
 
+  it('lets a book slant the way it does, also past 45 degrees and when it lies propped up', () => {
+    const lib = library([
+      { box: [100, 740, 300, 980], lean: 50, size: [30, 230] },
+      { box: [400, 800, 600, 980], flat: true, lean: -30, size: [28, 210] },
+      { box: [650, 940, 850, 985], flat: true, lean: 4, size: [30, 200] }, // the photo was a little askew
+    ]);
+    const solids = solidsOf(lib, unit);
+    const { poses } = asItIs(solids, unit);
+    const degrees = solids.map((s) => Math.round((poses.get(s.id)!.roll * 180) / Math.PI));
+    expect(degrees).toEqual([-50, 120, 90]);
+    expect(solids.map((s) => s.size.slice(0, 2).map((m) => Math.round(m * 1000)))).toEqual([[30, 230], [28, 210], [30, 200]]);
+  });
+
   it('parts lying books whose measured boxes overlap', () => {
     const lib = library([
       { box: [100, 940, 300, 980], flat: true },

@@ -2,7 +2,7 @@
 import { memo } from 'react';
 import type { Library, Place } from '../data/library';
 import type { Box, Id, Item } from '../data/types';
-import { bounds, sizeOf } from '../lib/geometry';
+import { ASKEW, bounds, sizeOf } from '../lib/geometry';
 import { asides, falls } from '../lib/pile';
 import { statusLine } from './Bits';
 import { Spine } from './Spine';
@@ -11,21 +11,24 @@ import { kindOf } from '../twin/decor/kinds';
 /** What there is to see on a shelf: everything but the ornaments nobody can make out. */
 export const inSight = (library: Library, shelf: Id) => library.itemsOn(shelf).filter((i) => i.kind !== 'prop' || kindOf(i));
 
+/** With the place it is drawn in. One that was put here by hand stands, however it lay before. */
+type Drawn = Item & { box: Box; stands?: boolean };
+
 /** Books a person moved by hand have no measured spot yet: line them up at the end. */
-function lineUp(items: Item[], floor: number, start: number): (Item & { box: Box })[] {
+function lineUp(items: Item[], floor: number, start: number): Drawn[] {
   let x = Math.max(start, ...items.flatMap((i) => (i.box ? [i.box[2]] : []))) + 4;
   return items.map((item) => {
-    if (item.box) return item as Item & { box: Box };
+    if (item.box) return item as Drawn;
     const [w, h] = sizeOf(item);
-    const placed = { ...item, size: [w, h] as [number, number], box: [x, floor - h, x + w, floor] as Box };
+    const placed = { ...item, size: [w, h] as [number, number], box: [x, floor - h, x + w, floor] as Box, stands: true };
     x += w + 1;
     return placed;
   });
 }
 
 /** A lying book that looks a little askew in the photo lies flat on the next one; else there are wedges of air in a pile. */
-function flatten(item: Item & { box: Box }): Item & { box: Box } {
-  if (!item.flat || !item.lean || Math.abs(item.lean) > 12) return item;
+function flatten(item: Drawn): Drawn {
+  if (!item.flat || !item.lean || Math.abs(item.lean) > ASKEW) return item;
   const [x0, y0, x1, y1] = item.box;
   const [thick, long] = sizeOf(item);
   const [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2];
@@ -65,7 +68,7 @@ export const ShelfRow = memo(function ShelfRow({
         const [x0, y0, x1, y1] = item.box;
         const title = library.titleOf(item);
         const [thickness, long] = sizeOf(item);
-        const lies = Boolean(item.flat && !item.size);
+        const lies = Boolean(item.flat && !item.stands);
         const [w, h] = lies ? [long, thickness] : [thickness, long];
         const copy = library.copies.get(item.copy ?? '');
         const away = copy && statusLine(copy); // it is shown where it belongs, but pale

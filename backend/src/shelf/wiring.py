@@ -18,6 +18,7 @@ from shelf.db.session import make_engine, session_factory
 from shelf.jobs import Jobs
 from shelf.metadata import MetadataResolver, OpenLibrarySource, RetryPolicy, create_http_client
 from shelf.metadata.store import PostgresCache
+from shelf.services.detective import DetectiveService
 from shelf.services.enrich import Enricher
 from shelf.services.lens import LensService
 from shelf.services.reviews import ReviewService
@@ -35,6 +36,7 @@ class Services:
     router: ModelRouter
     resolver: MetadataResolver  # for somebody who waits for the answer
     scans: ScanService
+    detective: DetectiveService
     reviews: ReviewService
     enricher: Enricher
     lens: LensService
@@ -84,6 +86,7 @@ async def running_services(
         router=router,
         resolver=at_once,
         scans=ScanService(sessions, storage, router, in_the_background),
+        detective=DetectiveService(sessions, storage, router, in_the_background),
         reviews=ReviewService(sessions, router, at_once),
         enricher=Enricher(sessions, storage, http, router=router, cache=cache),
         lens=LensService(router, at_once, http, cache),

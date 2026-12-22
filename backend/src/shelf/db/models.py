@@ -426,13 +426,14 @@ class Placement(Base):
     label: Mapped[str | None] = mapped_column(String(500))  # best guess, or what the prop is
     confidence: Mapped[float | None] = mapped_column(Float)  # of the label, when unidentified
     box: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # face frame, mm
-    size: Mapped[list[int] | None] = mapped_column(JSONB)  # thick and tall, while it has no box
+    size: Mapped[list[int] | None] = mapped_column(JSONB)  # thick, tall: slanting or without a box
     lean_deg: Mapped[float] = mapped_column(Float, default=0.0)
     orientation: Mapped[Orientation] = mapped_column(_enum(Orientation))
     reading_order: Mapped[int] = mapped_column(Integer)
     image: Mapped[str | None] = mapped_column(String(200))  # cut-out as seen on the shelf
     colour: Mapped[str | None] = mapped_column(String(7))  # "#rrggbb", typical spine colour
     provisional: Mapped[bool] = mapped_column(Boolean, default=False)  # only seen from afar
+    detail: Mapped[float | None] = mapped_column(Float)  # photo pixels per mm in its picture
     detection_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("detection.id", use_alter=True)
     )
@@ -516,6 +517,8 @@ class Detection(Base):
     box_face: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # mm
     orientation: Mapped[Orientation] = mapped_column(_enum(Orientation))
     lean_deg: Mapped[float] = mapped_column(Float, default=0.0)
+    size: Mapped[list[int] | None] = mapped_column(JSONB)  # thick, tall, when it slants
+    detail: Mapped[float | None] = mapped_column(Float)  # photo pixels per mm
     item_kind: Mapped[ItemKind] = mapped_column(_enum(ItemKind))
     reading_order: Mapped[int | None] = mapped_column(Integer)
     readings: Mapped[list[Any]] = mapped_column(default=list)  # SpineReading dicts + provenance

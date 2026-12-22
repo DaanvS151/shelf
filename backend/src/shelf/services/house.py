@@ -250,12 +250,17 @@ def resize_unit(db: Session, unit: Unit, factor: float, *, measured: str) -> Non
     shelves = [c.id for c in unit.compartments]
     for placement in db.scalars(select(Placement).where(Placement.compartment_id.in_(shelves))):
         placement.box = box(placement.box)
+        if placement.box and placement.size:
+            placement.size = [round(mm * factor) for mm in placement.size]
+        placement.detail = placement.detail and placement.detail / factor
     stretch = np.diag([factor, factor, 1.0])
     for capture in db.scalars(select(Capture).where(Capture.unit_id == unit.id)):
         if capture.homography:
             capture.homography = (stretch @ np.array(capture.homography)).tolist()
     for seen in db.scalars(select(Detection).join(Capture).where(Capture.unit_id == unit.id)):
         seen.box_face = box(seen.box_face)
+        seen.size = seen.size and [round(mm * factor) for mm in seen.size]
+        seen.detail = seen.detail and seen.detail / factor
 
     # What is kept for going back stays in step, or an undone change comes back at the old size.
     here = {str(s) for s in shelves}

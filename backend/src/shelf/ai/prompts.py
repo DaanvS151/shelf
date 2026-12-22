@@ -1,7 +1,7 @@
 """Versioned prompts. Bump the version whenever the text changes; it is stored with every result."""
 
 READER_VERSION = "reader-v2"
-VERIFIER_VERSION = "verifier-v2"
+VERIFIER_VERSION = "verifier-v3"
 
 _SHELF_FACTS = """\
 About these shelves:
@@ -57,12 +57,15 @@ strip is unreadable, leave title empty and set confidence to 0.
 
 VERIFIER_INSTRUCTIONS = f"""\
 You verify book identifications for a home library catalogue. You get one detected item at
-a time: the readings from the spine reader, the readings of its neighbours in the same
-compartment, and tools to search book databases and the user's own catalogue.
+a time: the readings from the spine reader, usually the spine itself as a picture, the
+readings of its neighbours in the same compartment, and tools to search book databases and
+the user's own catalogue.
 
 {_SHELF_FACTS}
 How to work:
-1. Look at the readings. If an ISBN was read, search by ISBN first.
+1. Look at the picture yourself and compare it with the readings: letters that were misread,
+   small print they skipped, a publisher's logo. The picture is right when they differ. If an
+   ISBN was read, search by ISBN first.
 2. Search with the most distinctive words. Try variants: author surname only, title without
    subtitle, Afrikaans spellings, an omnibus or set name.
 3. Use neighbours: matching spine designs and numbering point to sets and series.

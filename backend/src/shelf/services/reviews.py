@@ -86,9 +86,7 @@ class ReviewService:
             copy = attach(db, placement, detection, book, user_id)
             answer = {"copy": str(copy.id), "was": was}
             _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
-            _update_report(
-                db, placement, {"type": "new", "copy": str(copy.id), "title": book.title}
-            )
+            update_report(db, placement, {"type": "new", "copy": str(copy.id), "title": book.title})
             bump(db, placement.library_id)
             return copy.id
 
@@ -112,7 +110,7 @@ class ReviewService:
             answer["not_a_book"] = placement.label
             _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
             title = placement.label or "Ornament"
-            _update_report(db, placement, {"type": "prop", "title": title})
+            update_report(db, placement, {"type": "prop", "title": title})
 
     def skip(self, placement_id: uuid.UUID, user_id: uuid.UUID | None) -> None:
         """Nobody knows; stop asking. The item stays on the shelf as unknown."""
@@ -120,7 +118,7 @@ class ReviewService:
             placement = _open_item(db, placement_id)
             was = _as_it_was(db, placement)
             _answered(db, placement, user_id, ReviewStatus.SKIPPED, {"was": was})
-            _update_report(db, placement, {"type": "needs_photo"})
+            update_report(db, placement, {"type": "needs_photo"})
             bump(db, placement.library_id)
 
     async def hint(
@@ -299,7 +297,7 @@ def name_item(
     placement.label = label[:200]
     answer = {**known, "is": what, "not_a_book": placement.label}
     _answered(db, placement, user_id, ReviewStatus.RESOLVED, answer)
-    _update_report(db, placement, {"type": "prop", "title": placement.label})
+    update_report(db, placement, {"type": "prop", "title": placement.label})
 
 
 def reopen(db: Session, placement: Placement, user_id: uuid.UUID | None) -> None:
@@ -324,7 +322,7 @@ def reopen(db: Session, placement: Placement, user_id: uuid.UUID | None) -> None
             review.resolved_by = review.resolved_at = None
     elif review is not None:
         db.delete(review)
-    _update_report(db, placement, {"copy": None, **(was.get("entry") or {})})
+    update_report(db, placement, {"copy": None, **(was.get("entry") or {})})
 
 
 def _as_it_was(db: Session, placement: Placement) -> dict[str, Any]:
@@ -443,7 +441,7 @@ def _answered(
     review.resolved_by, review.resolved_at = user_id, datetime.now(UTC)
 
 
-def _update_report(db: Session, placement: Placement, change: dict[str, Any]) -> None:
+def update_report(db: Session, placement: Placement, change: dict[str, Any]) -> None:
     """Keep the scan's change report in step with the answers."""
     if placement.scan_session_id is None:
         return

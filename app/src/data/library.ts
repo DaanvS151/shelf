@@ -118,19 +118,19 @@ interface Line {
 }
 
 /** What was measured can hold a bit of the cover next to the spine; that part goes. */
-function spineOnly({ box, flat, lean = 0 }: Item, { share }: Art): Item['box'] {
-  if (!box || !share) return box;
+function spineOnly({ box, flat, lean = 0, size }: Item, { share }: Art): Pick<Item, 'box' | 'size'> {
+  if (!box || !share) return { box, size };
   const [x0, y0, x1, y1] = box;
   const [from, to] = share;
   // Turned upright, the bottom of a lying book is on the left.
-  if (flat) return [x0, y1 - to * (y1 - y0), x1, y1 - from * (y1 - y0)];
-  const [wide, high] = lean ? unlean(box, lean) : [x1 - x0, y1 - y0];
+  if (flat) return { box: [x0, y1 - to * (y1 - y0), x1, y1 - from * (y1 - y0)], size: size && [size[0] * (to - from), size[1]] };
+  const [wide, high] = size ?? (lean ? unlean(box, lean) : [x1 - x0, y1 - y0]);
   const [sin, cos] = [Math.sin((lean * Math.PI) / 180), Math.cos((lean * Math.PI) / 180)];
   const w = wide * (to - from);
   const aside = wide * ((from + to) / 2 - 0.5);
   const [x, y] = [(x0 + x1) / 2 + aside * cos, (y0 + y1) / 2 + aside * sin];
   const [halfWide, halfHigh] = [(w * cos + high * Math.abs(sin)) / 2, (high * cos + w * Math.abs(sin)) / 2];
-  return [x - halfWide, y - halfHigh, x + halfWide, y + halfHigh];
+  return { box: [x - halfWide, y - halfHigh, x + halfWide, y + halfHigh], size: size && [w, high] };
 }
 
 export class Library {
@@ -160,7 +160,7 @@ export class Library {
     const items = data.items.map((i) => {
       const art = i.copy && this.copies.get(i.copy)?.art;
       // It has a spine to show, so it stands that way, even when more of its cover was in the photo.
-      return art ? { ...i, art, box: spineOnly(i, art), front: undefined, colour: art.colour ?? i.colour } : i;
+      return art ? { ...i, art, ...spineOnly(i, art), front: undefined, colour: art.colour ?? i.colour } : i;
     });
     this.items = byId(items);
     this.series = byId(data.series);

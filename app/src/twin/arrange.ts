@@ -9,7 +9,7 @@ import type { Library } from '../data/library';
 import type { Compartment, Id, Item, Unit } from '../data/types';
 import type { Placed } from './decor';
 import { kindOf, NAMELESS, whatIs } from './decor/kinds';
-import { sizeOf } from '../lib/geometry';
+import { ASKEW, sizeOf } from '../lib/geometry';
 
 export type Order = 'real' | 'colour' | 'height' | 'author' | 'year';
 
@@ -113,13 +113,16 @@ const behind = (things: Footprint[], box: Item['box'] & object, tall: number) =>
 export const shelfAt = (spaces: Space[], x: number, y: number): Id | undefined =>
   spaces.filter((s) => x >= s.left && x <= s.right && y < s.tallest).sort((a, b) => b.floor - a.floor).find((s) => y > s.floor - 0.03)?.shelf;
 
+/** How far it slants, in degrees. A pile is level, also when its photo was taken a little askew. */
+const tilt = ({ flat, lean = 0 }: Item) => (flat && Math.abs(lean) <= ASKEW ? 0 : lean);
+
 export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): Arrangement {
   const poses = new Map<Id, Pose>();
   const tall = unit.height * MM;
   const later: Solid[] = [];
   const spaces = new Map(spacesOf(unit).map((s) => [s.shelf, s]));
   for (const s of solids) {
-    const { box, flat, lean } = s.item;
+    const { box, flat } = s.item;
     if (!box) {
       later.push(s);
       continue;
@@ -132,7 +135,7 @@ export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): A
     const y = inside(tall - box[3] * MM, tall - box[1] * MM, space?.floor, space?.tallest);
     const z = FRONT - 0.012 * chance(s.id) - Math.min(behind(things, box, tall), 0.16);
     if (s.faceOut) poses.set(s.id, { x: x - s.size[2] / 2, y, z: z - s.size[0] / 2, roll: 0, yaw: -QUARTER });
-    else poses.set(s.id, { x, y, z, roll: (flat ? QUARTER : (-(lean ?? 0) * Math.PI) / 180) + (s.item.art?.flipped ? Math.PI : 0), yaw: 0 });
+    else poses.set(s.id, { x, y, z, roll: (flat ? QUARTER : 0) - (tilt(s.item) * Math.PI) / 180 + (s.item.art?.flipped ? Math.PI : 0), yaw: 0 });
   }
   // Books put on a shelf by hand: we know the shelf, not the spot. They go where there is room.
   for (const s of later) {
@@ -207,7 +210,7 @@ function settle(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
 
 /** A slanted pile was measured in upright boxes, which overlap. Where two lying books do, each gives way half. */
 function unmix(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
-  const lying = solids.filter((s) => s.item.flat && !s.faceOut);
+  const lying = solids.filter((s) => s.item.flat && !s.faceOut && !tilt(s.item));
   const measured = new Map(lying.map((s) => [s.id, s.size[0]]));
   const pile = blocksOf(lying, poses, space.shelf).sort((a, b) => a.low + a.high - b.low - b.high);
   for (const [n, b] of pile.entries())

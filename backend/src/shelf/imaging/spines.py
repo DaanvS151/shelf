@@ -20,6 +20,7 @@ import numpy as np
 from shelf.domain.types import Box, Orientation
 
 MAX_LEAN_DEG = 50.0
+MAX_SLANT_DEG = 75.0  # a book that slid down until it lies nearly flat
 MIN_LEAN_DEG = 1.5  # smaller tilts are treated as straight
 MIN_LEAN_FLAT_DEG = 2.5  # flat books: perspective alone gives a degree or two
 FLAT_MAX_LEAN_DEG = 12.0
@@ -143,9 +144,76 @@ def spine_outline(image: np.ndarray, box: Box, orientation: Orientation) -> Spin
     lean = measure_lean(
         grey, standing=standing, limit_deg=limit, dead_zone_deg=min(least, 0.8 * limit)
     )
+    if orientation == Orientation.LEANING and abs(lean) < least:
+        return _slanted(crop, box) or straight  # straight, in a box this wide, it can't be
     if abs(lean) < (MIN_LEAN_DEG if standing else MIN_LEAN_FLAT_DEG):
         return straight
-    return _rotated_quad(box, lean, standing=standing) or straight
+    turned = _rotated_quad(box, lean, standing=standing)
+    if turned is None and orientation == Orientation.LEANING:
+        turned = _slanted(crop, box)
+    return turned or straight
+
+
+def _slanted(crop: np.ndarray, box: Box) -> Spine | None:
+    """The outline of a book that leans, when its edges are too soft to measure.
+
+    How far it leans follows from how thick it is, because together they fill the box. So every
+    thickness is tried, to both sides, and the two long edges that show best win. That works in
+    a photo of a whole bookcase, where a spine is no more than a few blurred pixels.
+    """
+    lab = crop if crop.ndim == 2 else cv2.cvtColor(crop, cv2.COLOR_BGR2LAB)
+    lab = cv2.GaussianBlur(lab, (0, 0), 1.2).astype(np.float32)
+    gx, gy = cv2.Sobel(lab, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(lab, cv2.CV_32F, 0, 1, ksize=3)
+    gx, gy = np.atleast_3d(gx), np.atleast_3d(gy)
+    width, height = box.width, box.height
+    centre = np.array([width / 2, height / 2])
+    best: tuple[float, Spine | None] = (0.0, None)
+    thickest = 0.62 * width if width < height else 0.4 * height
+    for thickness in np.linspace(max(3.0, 0.04 * min(width, height)), thickest, 36):
+        lean = _lean_that_fits(width, height, thickness)
+        length = (height - thickness * math.sin(lean)) / math.cos(lean)
+        if length < 2.2 * thickness:
+            continue
+        for side in (1, -1):
+            up = np.array([math.sin(lean) * side, -math.cos(lean)]) * length / 2
+            across = np.array([math.cos(lean), math.sin(lean) * side]) * thickness / 2
+            edges = [
+                _edge_strength(gx, gy, centre + up + s * across, centre - up + s * across)
+                for s in (-1, 1)
+            ]
+            score = min(edges) + 0.35 * max(edges)
+            if score > best[0]:
+                quad = [centre + up - across, centre + up + across]
+                quad += [centre - up + across, centre - up - across]
+                corners = np.array(quad, dtype=np.float32) + np.float32([box.x0, box.y0])
+                degrees = side * math.degrees(lean)
+                best = (score, Spine(corners, degrees, float(thickness), float(length)))
+    return best[1]
+
+
+def _lean_that_fits(width: float, height: float, thickness: float) -> float:
+    """The angle, in radians, at which a book this thick is exactly as wide and tall as the box."""
+    low, high = 0.0, math.radians(MAX_SLANT_DEG)
+    for _ in range(24):
+        lean = (low + high) / 2
+        length = (height - thickness * math.sin(lean)) / math.cos(lean)
+        if thickness * math.cos(lean) + length * math.sin(lean) < width:
+            low = lean
+        else:
+            high = lean
+    return (low + high) / 2
+
+
+def _edge_strength(gx: np.ndarray, gy: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
+    """How much the picture changes from one side of a line to the other, all along it."""
+    t = np.linspace(0.05, 0.95, 70)[:, None]
+    points = a * (1 - t) + b * t
+    along = (b - a) / max(float(np.linalg.norm(b - a)), 1e-6)
+    x = np.clip(points[:, 0].round().astype(int), 0, gx.shape[1] - 1)
+    y = np.clip(points[:, 1].round().astype(int), 0, gx.shape[0] - 1)
+    change = np.linalg.norm(gx[y, x] * -along[1] + gy[y, x] * along[0], axis=1)
+    # A bright letter on the line is no edge: what counts is that it goes on.
+    return float(np.minimum(change, np.percentile(change, 85)).mean())
 
 
 def cut_spine(image: np.ndarray, spine: Spine, *, max_long_side: int | None = None) -> np.ndarray:

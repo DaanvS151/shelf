@@ -1,7 +1,10 @@
 """From what is readable on a spine to a book, also when that is only an author or a number."""
 
+import json
+
+import numpy as np
 import pytest
-from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
+from pydantic_ai import BinaryContent, ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai.schemas import SpineReading
@@ -238,11 +241,13 @@ class Checker:
     def __init__(self, title: str, confidence: float) -> None:
         self.book = {"title": title, "authors": ["Graham Greene"], "confidence": confidence}
         self.told = ""
+        self.saw: list[BinaryContent] = []
         self.model = FunctionModel(self._answer)
 
     def _answer(self, messages, info) -> ModelResponse:
         if len(messages) == 1:
-            self.told = messages[0].parts[-1].content
+            self.told, *rest = messages[0].parts[-1].content
+            self.saw = [c for c in rest if isinstance(c, BinaryContent)]
             args = {**self.book, "rationale": "Same binding as the book beside it."}
             return ModelResponse(parts=[ToolCallPart("commit_identification", args)])
         done = {"status": "confirmed", "confidence": 0.9, "rationale": "Settled."}
@@ -267,6 +272,18 @@ async def test_a_checker_that_is_sure_settles_a_spine_with_only_an_author(identi
     assert (decision.outcome, decision.decided_by) == (Outcome.IDENTIFIED, "verifier")
     assert decision.candidate.title == "Graham Greene: Collected Novels"
     assert "Neighbour left" in checker.told and "HEINEMANN OCTOPUS" in checker.told
+
+
+async def test_the_checker_sees_the_spine_and_what_it_was_taken_for(identify):
+    checker = Checker("Graham Greene: Collected Novels", 0.6)
+    spot = greene_beside_orwell()
+    spot.picture = np.zeros((400, 40, 3), np.uint8)
+    spot.earlier = BookCandidate(source="earlier", title="Brighton Rock", authors=["Graham Greene"])
+    decision = await identify(spot, checker.model)
+    assert "taken for: Brighton Rock by Graham Greene" in checker.told
+    assert [c.media_type for c in checker.saw] == ["image/jpeg"]
+    # The question waits in the database, the picture is in the storage already.
+    assert "image/jpeg" not in json.dumps(decision.agent_state)
 
 
 async def test_a_checker_in_doubt_asks_a_person_with_its_proposal(identify):

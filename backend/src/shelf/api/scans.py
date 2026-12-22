@@ -35,7 +35,7 @@ from shelf.services.house import NewUnit, add_unit, remove_unit
 from shelf.services.in_hand import book_of, in_hand, is_placed, other_shelf
 from shelf.services.lens import own
 from shelf.services.library_view import LibraryView
-from shelf.services.scans import ScanError, open_photo
+from shelf.services.scans import ScanError, UnknownPlaceError, open_photo
 from shelf.services.snapshot import question_for_the_app
 
 logger = logging.getLogger(__name__)
@@ -382,6 +382,25 @@ def _own_item(db: Session, visitor: VisitorDep, item_id: uuid.UUID) -> None:
         raise ScanError("That item is no longer there; a newer scan replaced it")
 
 
+@router.post("/shelves/{shelf_id}/look-again")
+async def look_again(
+    shelf_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep
+) -> dict[str, bool]:
+    """Have the detective go along the spines on this shelf that still have no name."""
+
+    def ours() -> bool:
+        with services.sessions() as db:
+            shelf = db.get(Compartment, shelf_id)
+            unit = db.get(Unit, shelf.unit_id) if shelf else None
+            return unit is not None and unit.library_id == visitor.library_id
+
+    if not await asyncio.to_thread(ours):
+        raise HTTPException(404, "That shelf doesn't exist")
+    if not await services.jobs.investigate(visitor.library_id, shelf_id):
+        raise HTTPException(409, "No model was chosen for looking again")
+    return {"ok": True}
+
+
 @router.post("/items/{item_id}/accept")
 async def accept(
     item_id: uuid.UUID, body: Answer, services: ServicesDep, visitor: VisitorDep
@@ -466,7 +485,9 @@ async def new_unit(
     data = await photo_bytes(photo) if photo else None
 
     def create() -> tuple[uuid.UUID, uuid.UUID | None, uuid.UUID | None]:
-        picture = open_photo(data) if data is not None else None  # before anything is saved
+        picture = (
+            open_photo(data, whole=True) if data is not None else None
+        )  # before anything is saved
         size = (picture.shape[1], picture.shape[0]) if picture is not None else None
         pixels = [(x * size[0], y * size[1]) for x, y in points] if points and size else None
         with services.sessions.begin() as db:
@@ -489,6 +510,46 @@ async def new_unit(
         await services.jobs.photo_added(capture_id)
         await services.jobs.finish_scan(scan_id)
     return {"unit": str(unit_id), "scan": str(scan_id) if scan_id else None}
+
+
+@router.post("/units/{unit_id}/photo")
+async def whole_again(
+    unit_id: uuid.UUID,
+    services: ServicesDep,
+    visitor: VisitorDep,
+    photo: Annotated[UploadFile, File()],
+    corners: Annotated[str | None, Form(description="Four corners, 0..1, clockwise")] = None,
+) -> dict[str, Any]:
+    """A better photo of a whole bookcase that is in the library already."""
+    try:
+        points = CORNERS.validate_python(json.loads(corners)) if corners else None
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, "Mark all four corners, clockwise from the top left") from exc
+    if points is not None and not _is_a_front(points):
+        raise HTTPException(422, "Mark all four corners, clockwise from the top left")
+    data = await photo_bytes(photo)
+
+    def start() -> tuple[uuid.UUID, uuid.UUID] | None:
+        picture = open_photo(data, whole=True)
+        height, width = picture.shape[:2]
+        try:
+            return services.scans.whole_again(
+                visitor.library_id,
+                unit_id,
+                picture,
+                visitor.user_id,
+                corners=[(x * width, y * height) for x, y in points] if points else None,
+            )
+        except UnknownPlaceError:
+            return None
+
+    begun = await asyncio.to_thread(start)
+    if begun is None:
+        return {"scan": None, "corners": True}  # the app asks for them, and sends it again
+    scan_id, capture_id = begun
+    await services.jobs.photo_added(capture_id)
+    await services.jobs.finish_scan(scan_id)
+    return {"scan": str(scan_id)}
 
 
 @router.delete("/units/{unit_id}")
