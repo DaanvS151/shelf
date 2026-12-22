@@ -225,7 +225,7 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
         ) : shot ? (
           <p className="lens__wait">Reading the covers and checking your shelves.</p>
         ) : null}
-        <div className="lens__controls">
+        <div className={`lens__controls${state === 'none' && !shot && !inTalk ? ' is-ways' : ''}`}>
           {inTalk ? (
             <>
               {!seeing && (
@@ -252,18 +252,22 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
                 {!books && !trouble ? 'Cancel' : sought ? 'Another shelf' : 'Next book'}
               </button>
             </p>
+          ) : state === 'none' ? (
+            <>
+              <PhotoButton from="camera" onPhotos={([p]) => void check({ photo: p })} className="button button--light">
+                <CameraIcon aria-hidden /> Take a photo
+              </PhotoButton>
+              <PhotoButton onPhotos={([p]) => void check({ photo: p })} className="button button--dim">
+                <Images aria-hidden /> Choose a photo
+              </PhotoButton>
+              <TalkButton library={library} talk={talk} count={5} />
+            </>
           ) : (
             <>
               <PhotoButton onPhotos={([p]) => void check({ photo: p })} className="round" label="Choose a photo">
                 <Images />
               </PhotoButton>
-              {state === 'none' ? (
-                <PhotoButton from="camera" onPhotos={([p]) => void check({ photo: p })} className="shutter shutter--camera" label="Take a photo">
-                  <CameraIcon />
-                </PhotoButton>
-              ) : (
-                <button type="button" className="shutter" aria-label={sought ? 'Look for it' : 'Do I have this?'} disabled={state !== 'on'} onClick={() => void press()} />
-              )}
+              <button type="button" className="shutter" aria-label={sought ? 'Look for it' : 'Do I have this?'} disabled={state !== 'on'} onClick={() => void press()} />
               <TalkButton library={library} talk={talk} count={5} />
             </>
           )}

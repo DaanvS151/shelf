@@ -5,6 +5,7 @@ import { bounds, project } from '../lib/geometry';
 import { build, Scans } from './scan';
 import { Shelf, type Raw } from './shelf';
 
+let taken = 0; // no two photos are the same
 const TOP = ['Dune / Frank Herbert', 'Emma / Jane Austen', 'Stoner / John Williams', 'Beloved / Toni Morrison', 'Mort / Terry Pratchett'];
 const LOW = ['Ulysses / James Joyce', 'Middlemarch / George Eliot', 'Persuasion / Jane Austen'];
 const PATIENT = { interval: 2, timeout: 10_000 };
@@ -75,7 +76,7 @@ function preview(data = library(), past: Scan[] = []) {
     const { id } = scans.start();
     for (const [where, spines] of photos) {
       readings.push(spines);
-      await scans.add(id, new Blob(['photo']), where);
+      await scans.add(id, new Blob([`photo ${++taken}`]), where);
       await read(id);
     }
     scans.finish(id);
@@ -292,7 +293,7 @@ describe('several photos in one scan', () => {
     const { id } = scans.start();
     const take = async (...spines: Raw[]) => {
       readings.push(spines);
-      await scans.add(id, new Blob(['photo']));
+      await scans.add(id, new Blob([`photo ${++taken}`]));
       await read(id);
       return scans.get(id).captures!.at(-1)!;
     };
@@ -309,12 +310,23 @@ describe('several photos in one scan', () => {
     expect((await take(...row({ kind: 'object', label: 'a vase', title: null }))).loose).toBeUndefined();
   });
 
+  it('are one photo when they are the same, which may get its shelf the second time', async () => {
+    const { scans, readings, read } = preview();
+    const { id } = scans.start();
+    readings.push(row('Piranesi / Susanna Clarke', 'A / B', 'C / D', 'E / F'));
+    const photo = new Blob(['twice']);
+    const { id: first } = await scans.add(id, photo);
+    await read(id);
+    expect((await scans.add(id, photo, 'low')).id).toBe(first);
+    expect(scans.get(id).captures).toMatchObject([{ id: first, shelf: 'low' }]);
+  });
+
   it('are read two at a time, while the others wait their turn', async () => {
     const { scans, readings } = preview();
     const { id } = scans.start();
     let answer: (spines: Raw[]) => void;
     readings.push(new Promise((done) => (answer = done)), new Promise(() => {}), []);
-    for (let n = 0; n < 3; n++) await scans.add(id, new Blob(['photo']), 'top');
+    for (let n = 0; n < 3; n++) await scans.add(id, new Blob([`photo ${++taken}`]), 'top');
     const states = () => scans.get(id).captures!.map((c) => c.status);
     expect(states()).toEqual(['reading', 'reading', 'queued']);
     answer!([]);
@@ -326,7 +338,7 @@ describe('several photos in one scan', () => {
     const { id } = scans.start();
     for (const spines of [row('Piranesi / Susanna Clarke'), row('A blur')]) {
       readings.push(spines);
-      await scans.add(id, new Blob(['photo']));
+      await scans.add(id, new Blob([`photo ${++taken}`]));
       await read(id);
     }
     const [first, second] = scans.get(id).captures!;
@@ -422,7 +434,7 @@ describe('a photo that can’t be used', () => {
   it('is taken with a warning when it is small', async () => {
     const { scans } = preview();
     vi.stubGlobal('createImageBitmap', async () => ({ width: 640, height: 480, close: () => {} }));
-    expect((await scans.add(scans.start().id, new Blob(['photo']), 'top')).quality).toMatchObject({ verdict: 'warn' });
+    expect((await scans.add(scans.start().id, new Blob([`photo ${++taken}`]), 'top')).quality).toMatchObject({ verdict: 'warn' });
   });
 });
 

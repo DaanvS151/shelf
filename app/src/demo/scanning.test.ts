@@ -7,6 +7,7 @@ import { sameSpine } from './match';
 import { Scans, type OpenScan } from './scan';
 import { Shelf, type Raw } from './shelf';
 
+let taken = 0; // no two photos are the same
 const PATIENT = { interval: 2, timeout: 10_000 };
 const TITLES = ['Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Ulysses', 'Middlemarch', 'Persuasion', 'Solaris', 'Piranesi', 'Lolita', 'Shantaram'];
 const WRITER = (title: string) => `Writer of ${title}`;
@@ -69,7 +70,7 @@ function preview(data: Snapshot, past: Scan[] = [], open: OpenScan[] = []) {
     kept: () => JSON.parse(JSON.stringify(kept)) as typeof kept,
     async scan(...photos: [Where, Reading][]) {
       const { id } = scans.start();
-      for (const [where, spines] of photos) (readings.push(spines), await scans.add(id, new Blob(['photo']), where));
+      for (const [where, spines] of photos) (readings.push(spines), await scans.add(id, new Blob([`photo ${++taken}`]), where));
       scans.finish(id);
       return settled(id);
     },
@@ -297,7 +298,7 @@ describe('a scan that was not finished', () => {
     const before = preview(data);
     const { id } = before.scans.start();
     before.readings.push(photo(['Dune', 'Emma', 'Stoner', 'Piranesi']));
-    await before.scans.add(id, new Blob(['photo']), 'left');
+    await before.scans.add(id, new Blob([`photo ${++taken}`]), 'left');
     await vi.waitFor(() => expect(before.scans.get(id).captures![0].status).toBe('done'), PATIENT);
     await before.scans.add(id, new Blob(['another']), 'right'); // Claude never gets round to this one
     expect(before.kept().open).toHaveLength(1);
@@ -317,7 +318,7 @@ describe('a scan that was not finished', () => {
     const { scans, readings } = preview(library({ left: ['Dune'] }));
     const { id } = scans.start();
     readings.push(photo(['Dune']));
-    await scans.add(id, new Blob(['photo']), 'left');
+    await scans.add(id, new Blob([`photo ${++taken}`]), 'left');
     scans.recall([], []);
     expect(scans.get(id).photos).toBe(1);
   });
@@ -330,7 +331,7 @@ describe('a scan that is open on two phones', () => {
     const one = preview(library({ left: ROW }));
     const { id } = one.scans.start();
     one.readings.push(photo([...ROW, 'Piranesi']));
-    await one.scans.add(id, new Blob(['photo']), 'left');
+    await one.scans.add(id, new Blob([`photo ${++taken}`]), 'left');
     await vi.waitFor(() => expect(one.scans.get(id).captures![0].status).toBe('done'), PATIENT);
     const two = preview(library({ left: ROW }), one.kept().past, one.kept().open);
     expect(two.scans.start().id).toBe(id);
@@ -351,7 +352,7 @@ describe('a photo that goes wrong', () => {
     const { scans, readings } = preview(library({ left: ['Dune'] }));
     const { id } = scans.start();
     readings.push(Object.assign(new Error('no'), { code: 'session_expired' }), photo(['Dune']));
-    const { id: shot } = await scans.add(id, new Blob(['photo']), 'left');
+    const { id: shot } = await scans.add(id, new Blob([`photo ${++taken}`]), 'left');
     await vi.waitFor(() => expect(scans.get(id).captures![0].status).toBe('failed'), PATIENT);
     scans.place(id, shot);
     await vi.waitFor(() => expect(scans.get(id).captures![0]).toMatchObject({ status: 'done', shelf: 'left', found: 1 }), PATIENT);
@@ -364,7 +365,7 @@ describe('a photo that goes wrong', () => {
       const busy = () => Object.assign(new Error('busy'), { code: 'upstream_error' });
       readings.push(busy(), busy(), photo(['Dune']));
       const { id } = scans.start();
-      await scans.add(id, new Blob(['photo']), 'left');
+      await scans.add(id, new Blob([`photo ${++taken}`]), 'left');
       for (let s = 0; s < 80; s++) await vi.advanceTimersByTimeAsync(1000);
       expect(asked).toHaveBeenCalledTimes(3);
       expect(scans.get(id).captures![0].status).toBe('done');
@@ -378,7 +379,7 @@ describe('a photo that goes wrong', () => {
     try {
       const { scans } = preview(library({ left: ['Dune'] }));
       const { id } = scans.start();
-      await scans.add(id, new Blob(['photo']), 'left');
+      await scans.add(id, new Blob([`photo ${++taken}`]), 'left');
       for (let s = 0; s < 62; s++) await vi.advanceTimersByTimeAsync(5000);
       expect(scans.get(id).captures![0]).toMatchObject({ status: 'failed', error: 'Reading this photo took too long' });
     } finally {
@@ -394,7 +395,7 @@ describe('what was read on a photo', () => {
     const [dune, blur, owl] = photo(['Dune', 'Emma', 'Owl']);
     const [left] = dune.box as number[];
     readings.push([dune, { ...blur, title: '', text: 'E..a', lean: 12, box: [100, 100, 260, 900] }, { ...owl, kind: 'non_book', box: [400, 500, 500, 900] }]);
-    await scans.add(id, new Blob(['photo']), 'left');
+    await scans.add(id, new Blob([`photo ${++taken}`]), 'left');
     await vi.waitFor(() => expect(scans.get(id).captures![0].status).toBe('done'), PATIENT);
     const [a, b, c] = scans.get(id).captures![0].spines!;
     expect([a, b, c].map((s) => [s.title, s.state])).toEqual([['Dune', 'sure'], ['E..a', 'unread'], ['Owl', 'object']]);

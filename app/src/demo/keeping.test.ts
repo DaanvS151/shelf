@@ -9,6 +9,7 @@ vi.mock('react', async (original) => ({
   useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
 }));
 
+let taken = 0; // no two photos are the same
 const where: Item['where'] = { room: 'Study', unit: 'White bookcase', shelf: 'top shelf', spot: '', label: 'A-1' };
 const books = ['dune', 'emma', 'stoner'];
 const published = (): Snapshot => ({
@@ -138,7 +139,7 @@ type Page = Awaited<ReturnType<typeof open>>;
 const post = async (page: Page, path: string, body: BodyInit = '{}') => (await page.handle(path, { method: 'POST', body })).json() as Promise<{ id: string }>;
 async function photograph(page: Page, scan: string) {
   const form = new FormData();
-  form.append('photo', new Blob(['photo']));
+  form.append('photo', new Blob([`photo ${++taken}`]));
   form.append('shelf', 'low');
   await post(page, `/api/scans/${scan}/photos`, form);
 }

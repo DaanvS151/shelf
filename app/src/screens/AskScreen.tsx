@@ -200,7 +200,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
                 </button>
               </span>
             )}
-            <PhotoButton className="round" from="camera" label="Show a book" onPhotos={([file]) => setPhoto({ file, url: URL.createObjectURL(file) })}>
+            <PhotoButton className="round" label="Show a photo" onPhotos={([file]) => setPhoto({ file, url: URL.createObjectURL(file) })}>
               <Camera />
             </PhotoButton>
             <input

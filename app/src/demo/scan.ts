@@ -33,6 +33,8 @@ export interface PastScan extends Scan {
 interface Shot extends Capture {
   /** As long as it hasn't been read. */
   photo?: Blob;
+  /** What tells it from another photo, on this visit. */
+  sum?: string;
   /** The same photo has been set aside, for after a reload. */
   aside?: boolean;
   /** The photo is exactly the front of the shelf. */
@@ -61,7 +63,7 @@ const said = (error: unknown) => (error as Error).message.replace(/\.$/, '');
 
 const books = (read: Read[]) => read.filter((s) => !s.object).length;
 
-const shown = ({ photo: _p, aside: _s, exact: _e, seen, sofar, stop: _t, ...capture }: Shot): Capture => {
+const shown = ({ photo: _p, aside: _s, exact: _e, sum: _m, seen, sofar, stop: _t, ...capture }: Shot): Capture => {
   const read = seen ?? sofar;
   return { ...capture, spines: read?.map((s) => outline(s, capture)), found: capture.found ?? (read && books(read)) };
 };
@@ -193,7 +195,14 @@ export class Scans {
   }
 
   async add(id: Id, photo: Blob, shelf?: Id): Promise<Capture> {
-    return shown(await this.take(this.going(id), photo, shelf));
+    const session = this.going(id);
+    // The same photo again is the same photo, now perhaps with its shelf.
+    const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await photo.arrayBuffer()))].join();
+    const same = session.shots.find((s) => s.sum === sum && (!shelf || !s.shelf || s.shelf === shelf));
+    if (same) return shelf && !same.shelf ? this.place(id, same.id, shelf) : shown(same);
+    const shot = await this.take(session, photo, shelf);
+    shot.sum = sum;
+    return shown(shot);
   }
 
   private async take(session: Session, photo: Blob, shelf?: Id, exact = false): Promise<Shot> {

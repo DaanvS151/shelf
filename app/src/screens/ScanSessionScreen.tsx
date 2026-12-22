@@ -28,7 +28,7 @@ export default function ScanSessionScreen({ library, id, shelf }: { library: Lib
   const busy = scan?.status === 'processing' || scan?.captures?.some((c) => c.status === 'queued' || c.status === 'reading');
   useEffect(() => {
     if (!busy) return;
-    const timer = setInterval(reload, 2000);
+    const timer = setInterval(reload, PREVIEW ? 700 : 2000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busy]);
@@ -211,7 +211,7 @@ function shotNote(capture?: Capture, shot?: Shot): { text: string; busy?: boolea
   if (capture.status === 'failed') return { text: 'Failed', bad: true };
   if (capture.quality?.verdict === 'retake') return { text: 'Again?', bad: true };
   if (capture.waiting) return { text: 'Waiting', busy: true };
-  if (capture.status !== 'done') return { text: 'Reading', busy: true };
+  if (capture.status !== 'done') return { text: capture.found ? `${capture.found} so far` : 'Reading', busy: true };
   if (capture.loose) return { text: plural(capture.loose.length, 'book') };
   if (!capture.placed) return { text: 'Where?', bad: true };
   return { text: plural(capture.found ?? 0, 'book') };

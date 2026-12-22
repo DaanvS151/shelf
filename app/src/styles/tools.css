@@ -710,6 +710,14 @@ details.more[open] > summary::after {
   gap: 12px;
   padding: 12px 16px 20px;
 }
+/* Without a live camera the ways to a photo say what they are. */
+.lens__controls.is-ways {
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+}
+.lens__controls.is-ways > .talkbutton {
+  grid-area: 1 / 2 / 3 / 3;
+}
 .lens__controls > .round:last-child {
   justify-self: end;
 }
@@ -1195,6 +1203,18 @@ li.is-marked .chip {
   }
   .lens.is-blind {
     grid-template: 1fr / 1fr;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .lens .goodphoto {
+    display: none;
+  }
+  .lens__controls.is-ways {
+    grid-template-columns: 1fr 1fr auto;
+    padding-top: 0;
+  }
+  .lens__controls.is-ways > .talkbutton {
+    grid-area: auto;
   }
 }
 
