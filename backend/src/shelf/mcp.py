@@ -34,8 +34,11 @@ server = MCPServer(
 
 @server.tool()
 def search_library(query: str, limit: int = 8) -> list[dict[str, Any]]:
-    """Find books in the house by title, author, series or topic, with the place of each copy."""
-    return _view.get().search(query, max(1, min(limit, 25)))
+    """Find books in the house by title, author, series or topic, with the place of each copy.
+    An ornament on the shelves ("owl", "chessboard") is found too, marked as one."""
+    view, most = _view.get(), max(1, min(limit, 25))
+    things = [{"ornament": t.pop("name"), **t} for t in view.ornaments(query)]
+    return [*view.search(query, most), *things][:most]
 
 
 @server.tool()

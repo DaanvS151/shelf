@@ -242,6 +242,15 @@ export class Library {
     return this.seriesOf.get(workId) ?? [];
   }
 
+  /** Its first series, and which volume it is. */
+  volumeOf(workId: Id): [Series, number] | undefined {
+    for (const series of this.seriesWith(workId)) {
+      const number = series.volumes.find((v) => heldIn(v) === workId)?.number;
+      if (number != null) return [series, number];
+    }
+    return undefined;
+  }
+
   booksBy(authorId: Id): Book[] {
     return (this.worksBy.get(authorId) ?? []).flatMap((w) => this.book(w.id) ?? []);
   }
@@ -305,7 +314,7 @@ export class Library {
         .filter((i) => i.kind === 'book' && !i.copy)
         .map((item) => {
           const maybe = item.question?.candidate;
-          return { item, lines: [{ title: item.label }, { title: maybe?.title, by: maybe?.authors }].flatMap(({ title, by = [] }) => (title ? [{ line: telling(title), sorted: inAnyOrder(telling(title)), on: blocks(title), by }] : [])) };
+          return { item, lines: [{ title: item.label }, { title: item.text && [item.label, item.text].filter(Boolean).join(' | ') }, { title: maybe?.title, by: maybe?.authors }].flatMap(({ title, by = [] }) => (title ? [{ line: telling(title), sorted: inAnyOrder(telling(title)), on: blocks(title), by }] : [])) };
         }),
       ours: this.data.copies.map((copy) => {
         const { work, authors } = this.book(copy.work)!;
@@ -405,7 +414,7 @@ export class Library {
         fuzzy: (term) => (term.length > 7 ? 2 : term.length > 4 ? 1 : false),
       });
     }
-    return this.asSets(inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), sortable(text))).slice(0, limit);
+    return this.asSets(inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), sortable(text), (book) => this.volumeOf(book.work.id))).slice(0, limit);
   }
 
   /** The pawns of a chess set are one find, not sixteen; and a missing volume of two series is one book. */
@@ -497,7 +506,7 @@ export class Library {
       docs.push({ ...blank, id: `w:${wish.id}`, title: wish.title, authors: (wish.authors ?? []).map((name) => `${name} ${initials(name)}`).join(' ') });
     }
     for (const item of this.data.items) {
-      if (!item.copy && item.label) docs.push({ ...blank, id: `i:${item.id}`, title: item.label });
+      if (!item.copy && item.label) docs.push({ ...blank, id: `i:${item.id}`, title: item.label, spine: [item.text, item.is, ...(item.question?.candidate?.authors ?? []), item.question?.candidate?.title].filter(Boolean).join(' ') });
     }
     index.addAll(docs);
     return index;
@@ -506,22 +515,29 @@ export class Library {
 
 /**
  * What is ours comes first, then what may be, then what isn't here; within that the title somebody
- * typed in full, and otherwise the best find. The missing volumes of a series go by number.
+ * typed in full, and otherwise the best find. The volumes of a series go by number, ours and the missing.
  */
-function inTurn(hits: Hit[], typed: string): Hit[] {
+function inTurn(hits: Hit[], typed: string, volumeOf: (book: Book) => [Series, number] | undefined): Hit[] {
   const rank = (hit: Hit) => {
     if (hit.kind === 'book') return sortable(hit.book.work.title) === typed ? 0 : 1;
     if (hit.kind === 'unknown') return 2;
     if (hit.kind === 'wish') return 3;
     return hit.volume.extra ? 5 : 4;
   };
-  const number = (hit: Hit) => (hit.kind === 'missing' && sortable(hit.volume.title) !== typed ? (hit.volume.number ?? 1e6) : 0);
-  const series = new Map<Series, number>();
-  hits.forEach((hit, n) => hit.kind === 'missing' && !series.has(hit.series) && series.set(hit.series, n));
-  const run = (hit: Hit) => (hit.kind === 'missing' ? series.get(hit.series)! : 0);
-  return hits
-    .map((hit, n) => ({ hit, n }))
-    .sort((a, b) => rank(a.hit) - rank(b.hit) || run(a.hit) - run(b.hit) || number(a.hit) - number(b.hit) || a.n - b.n)
+  const volume = (hit: Hit): [Series, number] | undefined => {
+    if (hit.kind === 'book') return volumeOf(hit.book);
+    return hit.kind === 'missing' ? [hit.series, sortable(hit.volume.title) === typed ? -1 : (hit.volume.number ?? 1e6)] : undefined;
+  };
+  // A series stands where its best find would.
+  const starts = new Map<string, number>();
+  const all = hits.map((hit, n) => {
+    const [series, number] = volume(hit) ?? [undefined, 0];
+    const key = `${rank(hit)} ${series?.id}`;
+    if (series && !starts.has(key)) starts.set(key, n);
+    return { hit, n, number, run: series ? starts.get(key)! : n };
+  });
+  return all
+    .sort((a, b) => rank(a.hit) - rank(b.hit) || a.run - b.run || a.number - b.number || a.n - b.n)
     .map(({ hit }) => hit);
 }
 

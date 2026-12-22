@@ -50,7 +50,13 @@ from shelf.db.models import (
 from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
-from shelf.metadata.matching import authors_similarity, spine_line, title_similarity
+from shelf.metadata.matching import (
+    authors_similarity,
+    fold,
+    same_title,
+    spine_line,
+    title_similarity,
+)
 from shelf.metadata.text import plain_text
 from shelf.pipeline.compartment import Seen, describe
 from shelf.services.scans import _short_name
@@ -261,6 +267,7 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
     questions = _questions(db, library_id)
     photos = _photo_boxes(db, [p.detection_id for p, *_ in rows if p.detection_id])
     things = what_they_are(db, [p for p, *_ in rows if p.kind == ItemKind.NON_BOOK])
+    lettering = _lettering(db, [p for p, *_ in rows if not p.copy_id and p.kind == ItemKind.BOOK])
     by_shelf: dict[uuid.UUID, list[Any]] = defaultdict(list)
     for row in rows:
         by_shelf[row[1].id].append(row)
@@ -287,6 +294,7 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
                         "copy": str(placement.copy_id) if placement.copy_id else None,
                         "kind": "prop" if placement.kind == ItemKind.NON_BOOK else "book",
                         "label": _spelled(placement),
+                        "text": lettering.get(placement.id),
                         "is": things.get(placement.id),
                         "shelf": str(compartment.id),
                         "box": _round_box(placement.box),
@@ -361,6 +369,27 @@ def _questions(db: Session, library_id: uuid.UUID) -> dict[uuid.UUID | None, dic
             )
         )
     }
+
+
+def _lettering(db: Session, unnamed: Sequence[Placement]) -> dict[uuid.UUID, str]:
+    """What else a photo showed on the spine of a book that nobody confirmed yet: "Emma" is found
+    when the spine says "Jane Austen: Four Novels" and names all four."""
+    found = [p.detection_id for p in unnamed if p.detection_id and p.label]
+    seen = {
+        d.id: d.readings[0].get("visible_text") or ""
+        for d in db.scalars(select(Detection).where(Detection.id.in_(found)))
+        if d.readings
+    }
+    out = {}
+    for p in unnamed:
+        if not p.label:
+            continue  # a few letters
+        known = set(fold(p.label).split())
+        lines = [spine_line(line) for line in re.split(r"[|\n]", seen.get(p.detection_id, ""))]
+        new = [line for line in lines if not set(fold(line).split()) <= known]
+        if new:
+            out[p.id] = ", ".join(new)
+    return out
 
 
 def what_they_are(db: Session, ornaments: Sequence[Placement]) -> dict[uuid.UUID, str]:
@@ -593,7 +622,7 @@ def series_volumes(
                 w
                 for w, e in left.items()
                 if (number is not None and e.position_sort == number)
-                or title_similarity(titles[w], m["title"]) >= 0.92
+                or same_title(titles[w], m["title"])
             ),
             None,
         )

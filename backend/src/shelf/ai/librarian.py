@@ -5,7 +5,8 @@ It knows the whole catalogue by heart: every title with its place stands in its 
 Tools are left for what doesn't fit there: a synopsis, the rest of a series, the open catalogue.
 Pydantic AI runs the loop. Other programs get the same library over MCP (see ``shelf.mcp``).
 
-The model writes a book's number after its title, "Dune [b12]". ``Citations`` takes those out of
+The model writes a book's number after its title, "Dune [b12]", and "[+Stoner | John Williams]"
+after one that isn't in the house (see ``REMINDER``). ``Citations`` takes those out of
 the answer while it streams and tells the app which book is being talked about, so the app can
 show it, or light it up in the 3D room, at the moment it is mentioned.
 """
@@ -27,7 +28,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v6"
+LIBRARIAN_VERSION = "librarian-v7"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -46,11 +47,19 @@ Each time you name a book from the catalogue, write its number right after the t
 Dune [b12]. If they have just named it themselves you can leave the title out: then the number
 stands at the end of your first sentence. The app hides the numbers and shows the book.
 
-When you suggest a book they don't have, or they ask about one they might want, write this right
-after its title, once: [+Stoner | John Williams]. The app hides it and shows a button "Wish list"
-for that book. You can't put a book on their wish list yourself: when they ask for that, name the
-book with this mark and say they only have to tap the button below. Never write it for a book that
-is in the catalogue or already on their wish list. Don't use brackets for anything else.
+When you name a book they don't have, because you suggest it, they ask about it or they show it in
+a photo, write its mark right after the title, once: [+The Tin Drum | Günter Grass]. The app hides
+the mark and shows a button "Wish list" under your words; one tap and the book is on their list.
+When they ask you to put a book on their list, you do it yourself: write ! instead of +, as in
+[!The Tin Drum | Günter Grass], and say in a few words that it is on the list. The mark puts it
+there; without it nothing happens. Use ! only when they ask for that. Never say that you can't,
+and never tell them to write it down, tap something or add it themselves. No mark for a book that
+is in the catalogue or already on their wish list.
+
+Ornaments stand between the books: an owl, a chessboard, flowers. They have a number too, with an
+o: o5 Owl. You know where each of them is as well as you know the books. Name one, and its number
+comes right after it: the owl [o5]. Ornaments are not books, so never count them as books or
+recommend them to read. Don't use brackets for anything else.
 
 Where a book is: room, section, shelf, then its position there, in the words of the catalogue. In
 an answer in another language, translate those words too ("fourth shelf from the top" is "vierde
@@ -75,6 +84,13 @@ What could be read on spines that aren't in the catalogue, by shelf. They have n
 they ask about a book or a writer that one of these fits, say it is probably here and on which \
 shelf, and that it hasn't been confirmed yet."""
 
+REMINDER = """\
+(Between us; they don't see this. If your answer names a book they don't own, its mark comes \
+right after the title, [+Title | Author], as in: Then The Tin Drum [+The Tin Drum | Günter \
+Grass]. That mark is a button they can tap. Only when they ask you to put a book on their wish \
+list, write ! for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. That does it. \
+Their own books and ornaments get their number: [b12], [o5].)"""
+
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
 abbreviations. Say numbers the way people do."""
@@ -97,7 +113,8 @@ class LibrarianDeps:
     clock: str = ""  # what time it is where they are, "17:45"
     people: tuple[Persona, ...] = (DEFAULT,)  # one librarian, or a room of them
     turn: int = 0  # differs from question to question, see ``briefing``
-    # The number of each book in the catalogue text (work id to number); kept for a conversation.
+    # The number of each book in the catalogue text (work id to number), and of each ornament
+    # ("item:<id>"); kept for a conversation.
     numbers: dict[str, int] = field(default_factory=dict)
 
     @property
@@ -138,6 +155,8 @@ def half_read(view: LibraryView) -> dict[str, list[str]]:
     for item in view.snapshot["items"]:
         candidate = (item.get("question") or {}).get("candidate") or {}
         said = item.get("label") or candidate.get("title")
+        if item.get("text"):
+            said = f"{said} (also on it: {item['text']})"
         if item["kind"] == "book" and not item.get("copy") and said:
             where = item["where"]
             place = [where["room"], where["unit"], where.get("shelf")]
@@ -183,10 +202,11 @@ async def _if_searching(
 
 @librarian.tool(prepare=_if_searching)
 def search_library(ctx: RunContext[LibrarianDeps], query: str) -> list[dict[str, Any]] | str:
-    """Find books in the house by title, author, series or topic. Shows where each copy is.
+    """Find books in the house by title, author, series or topic, and ornaments by what they are.
+    Shows where each of them is.
 
     Args:
-        query: A few words, such as a title, an author's name or a subject.
+        query: A few words, such as a title, an author's name, a subject, or "owl".
     """
     found = [ctx.deps.numbered(card) for card in ctx.deps.view.search(query)]
     words = set(fold(query).split())
@@ -196,6 +216,9 @@ def search_library(ctx: RunContext[LibrarianDeps], query: str) -> list[dict[str,
         for said in spines
         if words and words <= set(fold(said).split())
     ][:8]
+    for thing in ctx.deps.view.ornaments(query)[:4]:
+        number = ctx.deps.numbers.setdefault(f"item:{thing['id']}", len(ctx.deps.numbers) + 1)
+        found.append({"ornament": f"o{number}", **{k: v for k, v in thing.items() if k != "id"}})
     return found or f"Nothing in the house matches {query!r}."
 
 
@@ -249,25 +272,50 @@ async def look_up_book(
     ] or "The catalogue has no such book."
 
 
-class Citations:
-    """Takes the numbers out of an answer as it streams: "Dune [b12]." → "Dune." and book 12.
+def wished(mark: str) -> dict[str, str]:
+    """The book in "Stoner | John Williams". A model may also write "Stoner by John Williams",
+    or "Stoner - John Williams", or put the title in quotes."""
+    title, bar, author = mark.partition("|")
+    if not bar:
+        title, _, author = _BY.sub("|", mark, count=1).partition("|")
+    title, author = (part.strip(_AROUND) for part in (title, author))
+    author = re.sub(r"^by\s+", "", author, flags=re.IGNORECASE)
+    return {"title": title, **({"author": author} if author else {})}
 
-    "[+Stoner | John Williams]" is a book they don't have, for the wish list.
+
+_AROUND = " \t\"'*_+,:\N{LEFT DOUBLE QUOTATION MARK}\N{RIGHT DOUBLE QUOTATION MARK}"
+_BY = re.compile(r",?\s+by\s+|\s+[-\N{EN DASH}\N{EM DASH}]\s+", re.IGNORECASE)
+
+
+class Citations:
+    """Takes the marks out of an answer as it streams: "Dune [b12]." → "Dune." and book 12.
+
+    "[o5]" is an ornament. "[+Stoner | John Williams]" is a book they don't have, for the wish
+    list, and with ! for + it goes there at once; those are too useful to lose over a missing
+    plus or the wrong brackets. The app's ``demo/librarian.ts`` reads the same marks.
     """
 
     _MARK = re.compile(
-        r"\s*\[\s*(?:(b\d+(?:\s*[,;&]\s*b?\d+)*)"
-        r"|\+\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?)\s*)?)\s*\]",
+        r"\s*(?:\[\s*(?P<numbers>[bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)\s*\]"
+        r"|\(\s*(?P<round>[bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)\s*\)"
+        r"|\[\s*(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])(?P<wish>[^\]\n]+)\]"
+        r"|\(\s*(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])(?P<wish_round>[^)\n]+)\)"
+        r"|\[(?P<bare>[^\]\n|]+\|[^\]\n|]+)\])",
         re.IGNORECASE,
     )
-    _OPEN = re.compile(r"\s*(?:\[[^\]\n]{0,200})?$")
+    _PUT = re.compile(r"\s*[\[(]\s*\+?\s*!")
+    # What may still become a mark.
+    _OPEN = re.compile(
+        r"\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bo]\d|wish)[^)\n]{0,200}|[bo]|w|wi|wis)?)?$",
+        re.IGNORECASE,
+    )
 
     def __init__(self, works: dict[str, int]) -> None:
         self._works = works
         self._held = ""
 
     def feed(self, text: str) -> Iterator[tuple[str, Any]]:
-        """("text", words), ("book", work id) and ("wish", {title, author}), in order."""
+        """("text", words), ("book", work id), ("thing", item id) and ("wish", {title, author})."""
         self._held += text
         yield from self._split(final=False)
 
@@ -279,14 +327,15 @@ class Citations:
             if before := self._held[: mark.start()]:
                 yield "text", before
             self._held = self._held[mark.end() :]
-            if mark.group(2):
-                author = {"author": mark.group(3)} if mark.group(3) else {}
-                yield "wish", {"title": mark.group(2), **author}
+            if wish := mark["wish"] or mark["wish_round"] or mark["bare"]:
+                if (book := wished(wish))["title"]:
+                    yield "wish", {**book, "put": True} if self._PUT.match(mark[0]) else book
                 continue
             by_number = {n: w for w, n in self._works.items()}
-            for number in re.findall(r"\d+", mark.group(1)):
-                if work := by_number.get(int(number)):
-                    yield "book", work
+            for number in re.findall(r"\d+", mark["numbers"] or mark["round"]):
+                if known := by_number.get(int(number)):
+                    thing = known.startswith("item:")
+                    yield ("thing", known.removeprefix("item:")) if thing else ("book", known)
         # Something that may still become a number waits for the rest.
         end = len(self._held) if final else self._OPEN.search(self._held).start()  # type: ignore[union-attr]
         if ready := self._held[:end]:

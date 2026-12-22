@@ -62,6 +62,42 @@ def test_a_book_they_do_not_have_is_for_the_wish_list():
     ]
 
 
+@pytest.mark.parametrize(
+    "mark",
+    [
+        "[+Stoner | John Williams]",
+        "[ + Stoner|John Williams ]",
+        "[+Stoner by John Williams]",
+        "[+Stoner, by John Williams]",
+        "[+Stoner - John Williams]",
+        "[+*Stoner* | by John Williams]",
+        '[+"Stoner" | John Williams]',
+        "[Stoner | John Williams]",
+        "[Wish list: Stoner | John Williams]",
+        "[wish | Stoner | John Williams]",
+        "(+Stoner | John Williams)",
+    ],
+)
+def test_a_mark_that_is_nearly_right_is_no_less_a_wish(mark):
+    for parts in ([f"Try Stoner {mark}. Now."], list(f"Try Stoner {mark}. Now.")):
+        events = pieces(*parts)
+        assert said(events) == "Try Stoner. Now."
+        assert ("wish", {"title": "Stoner", "author": "John Williams"}) in events
+
+
+@pytest.mark.parametrize("mark", ["[!Stoner | John Williams]", "[+!Stoner by John Williams]"])
+def test_a_book_they_asked_to_put_on_the_list_goes_there_at_once(mark):
+    for parts in ([f"Stoner {mark} is on it."], list(f"Stoner {mark} is on it.")):
+        events = pieces(*parts)
+        assert said(events) == "Stoner is on it."
+        assert ("wish", {"title": "Stoner", "author": "John Williams", "put": True}) in events
+
+
+def test_brackets_that_are_no_mark_stay():
+    for text in ("Two (both short) here.", "It (book one) is.", "Maps [see the back].", "Or (b"):
+        assert said(pieces(*text)) == text
+
+
 def snapshot():
     shelf = {"id": "s1", "name": "top shelf"}
     where = {"room": "Loft", "unit": "Pine", "shelf": "top shelf", "spot": "2nd from the left"}
@@ -124,6 +160,47 @@ def test_the_catalogue_says_everything_once():
     assert "b2 Fiela se Kind · in Afrikaans · LENT TO ANNA SINCE 2026-12-01".lower() in text.lower()
     assert "## On the wish list, not in the house\nEmma · Jane Austen" in text
     assert "Dune: have 1. Dune; missing 2. Dune Messiah" in text
+
+
+def with_ornaments():
+    home = snapshot()
+    where = home["items"][1]["where"] | {"spot": ""}
+    things = [("Hedwig", "Wooden owl"), ("Pawn", None), ("Pawn", None), ("Something dark", None)]
+    home["items"] += [
+        {"id": f"p{n}", "kind": "prop", "shelf": "s1", "where": where, "label": name}
+        | ({"is": what} if what else {})
+        for n, (name, what) in enumerate(things)
+    ]
+    return home
+
+
+def test_ornaments_stand_on_their_shelf_and_are_no_books():
+    numbers = {}
+    view = LibraryView(with_ornaments())
+    text = view.catalogue(numbers)
+    line = "Ornaments here, not books: o2 Hedwig (Wooden owl); o3 Pawn (2 of them)"
+    assert line in text.split("## Loft, top shelf")[1].split("##")[0]
+    assert "Something dark" not in text
+    assert "2 titles read so far; 1 more books" in text
+    assert numbers == {"w1": 1, "item:p0": 2, "item:p1": 3, "w2": 4}
+    assert [v for k, v in Citations(numbers).feed("The owl [o2], Dune [b1].") if k != "text"] == [
+        "p0",
+        "w1",
+    ]
+
+
+def test_a_shelf_with_nothing_but_an_owl_is_known_too():
+    home = with_ornaments()
+    home["items"] = [i for i in home["items"] if i["id"] == "p0"]
+    text = LibraryView(home).catalogue()
+    assert "## Loft, top shelf\nOrnaments here, not books: o1 Hedwig (Wooden owl)" in text
+
+
+def test_an_ornament_is_found_by_what_it_is():
+    view = LibraryView(with_ornaments())
+    [owl] = view.ornaments("where is the owl")
+    assert owl["id"] == "p0" and owl["where"] == "Loft, Pine, top shelf"
+    assert view.ornaments("dune") == []
 
 
 def test_a_book_with_artwork_is_described_as_it_was_printed():

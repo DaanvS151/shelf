@@ -455,11 +455,12 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, seen]);
   const many = captures.length > 1;
+  const ofAll = scan.overview ? plural(captures.length, 'shelf', 'shelves') : plural(captures.length, 'photo');
   return (
     <main className="wall waiting">
       <div>
         <header>
-          <h1>{finished ? 'All read' : read < captures.length ? (many ? `Reading ${scan.overview ? 'shelf' : 'photo'} ${Math.min(at, captures.length - 1) + 1} of ${captures.length}` : 'Reading your photo') : 'Comparing with last time'}</h1>
+          <h1>{finished ? 'All read' : read < captures.length ? (many ? (read ? `${read} of ${ofAll} read` : `Reading ${ofAll}`) : 'Reading your photo') : 'Comparing with last time'}</h1>
           <p>{found ? `${plural(found, 'book')} ${finished ? 'on this scan' : 'so far'}` : finished ? '' : 'A full shelf takes up to a minute.'}</p>
         </header>
         {shown && <ReadPhoto key={shown.id} capture={shown} live onRead={next} />}

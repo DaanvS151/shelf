@@ -3,8 +3,8 @@ import { Box, Check, Heart, Keyboard, Mic, RotateCcw, Send, Volume2, VolumeX } f
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Named } from "../api";
 import type { Library } from "../data/library";
-import { changeWithUndo } from "../data/store";
 import type { Id } from "../data/types";
+import { putOnList } from "../lib/listing";
 import { nameOf, persona, personaOf } from "../lib/persona";
 import { go, reducedMotion } from "../lib/router";
 import { canHear, useSpeaker, useWait, type Said, type Talk } from "../lib/talk";
@@ -250,10 +250,7 @@ export function Wished({ library, wishes = [] }: { library: Library; wishes?: Na
               type="button"
               className="chip"
               aria-label={`Put ${title} on the wish list`}
-              onClick={() => {
-                const undo = changeWithUndo({ kind: "wish", title, authors: author ? [author] : [] }, (made) => ({ kind: "unwish", wish: String(made.wish) }));
-                toast(`${title} is on the wish list`, { action: { label: "Undo", run: () => void undo() } });
-              }}
+              onClick={() => putOnList({ title, author })}
             >
               <Heart aria-hidden /> Wish list
             </button>

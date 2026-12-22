@@ -103,7 +103,7 @@ const HALF_READ =
 export function halfRead(library: Library): string {
   const lines = library.data.units.flatMap((unit) =>
     unit.compartments.flatMap((shelf) => {
-      const spines = library.itemsOn(shelf.id).flatMap((i) => (i.kind === 'book' && !i.copy && (i.label || i.question?.candidate?.title)) || []);
+      const spines = library.itemsOn(shelf.id).flatMap((i) => (i.kind === 'book' && !i.copy && ([i.label, i.text && `(also on it: ${i.text})`].filter(Boolean).join(' ') || i.question?.candidate?.title)) || []);
       const place = [library.rooms.get(unit.room)?.name, unit.name, shelf.name].filter(Boolean).join(', ');
       return spines.length ? `${place}: ${spines.join('; ')}` : [];
     }),
@@ -112,10 +112,12 @@ export function halfRead(library: Library): string {
 }
 
 const NUMBERS = String.raw`([bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)`;
-const PLUS = String.raw`(?:\+|wish(?:\s?list)?\s*[:|])`;
+const PLUS = String.raw`(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])`;
 const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|\[\s*${PLUS}([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
 /** What may still become a mark waits for the rest. */
-const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:\+|[bo]\d|wish)[^)\n]{0,200}|[bo]|w|wi|wis)?)?$/i;
+const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bo]\d|wish)[^)\n]{0,200}|[bo]|w|wi|wis)?)?$/i;
+/** "[!Stoner | John Williams]": this one they want on the list now. */
+const PUT = /^\s*[[(]\s*\+?\s*!/;
 
 /** The book in "Stoner | John Williams", also when it says "Stoner by John Williams", "Stoner - John Williams", or has quotes. */
 function wished(mark: string): Named | undefined {
@@ -126,8 +128,8 @@ function wished(mark: string): Named | undefined {
 
 /**
  * Takes the marks out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book, "[o5]" is an
- * ornament. "[+Stoner | John Williams]" is a book that isn't here; that one is too useful to lose over a
- * missing plus or the wrong brackets. The server reads the same marks (ai/librarian.py).
+ * ornament. "[+Stoner | John Williams]" is a book that isn't here, and with ! for + it goes on the wish list
+ * at once; those are too useful to lose over a missing plus or the wrong brackets. The server reads the same marks (ai/librarian.py).
  */
 export class Citations {
   private held = '';
@@ -146,7 +148,7 @@ export class Citations {
         if (known) yield known.startsWith('item:') ? { thing: known.slice(5) } : { book: known };
       }
       const wish = wished(plus ?? plusRound ?? bare ?? '');
-      if (wish) yield { wish };
+      if (wish) yield { wish: PUT.test(mark[0]) ? { ...wish, put: true } : wish };
     }
     const end = last ? this.held.length : OPEN.exec(this.held)!.index;
     if (end) yield { text: this.held.slice(0, end) };

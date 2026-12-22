@@ -82,15 +82,26 @@ export function named(library: Library, { heard, photo, said }: Pick<Exchange, '
     .map(({ at: _, ...book }) => book);
 }
 
-const ours = (library: Library, { title, author }: Named) =>
+export const ours = (library: Library, { title, author }: Named) =>
   library.owned.some((b) => sortable(b.work.title) === sortable(title)) || Boolean(library.resembles(title, author ? [author] : []));
+
+/** Whether a spine that nobody has confirmed yet is probably this book. A subtitle is seldom written the same way twice. */
+function maybeHere(library: Library, title: string): boolean {
+  const words = (text: string) => new Set(sortable(text).match(/[\p{L}\p{N}]{3,}/gu)?.filter((w) => !['the', 'and', 'for'].includes(w)));
+  const mine = words(title);
+  return library.data.items.some((item) => {
+    if (item.kind !== 'book' || item.copy) return false;
+    const read = words(item.question?.candidate?.title ?? item.label ?? '');
+    return [...mine].filter((w) => read.has(w)).length > 0.6 * Math.max(mine.size, read.size);
+  });
+}
 
 /** For each turn of an answer, the books to offer. `before`: what was said just before it, for "put that one on my list"; `more`: it is still being written. */
 export function wishesIn(library: Library, exchange: Exchange, before?: Exchange, more = false): Named[][] {
   const { said, heard } = exchange;
   const marked = said.map((turn) => (turn.wishes ?? []).filter((w) => !ours(library, w)));
   if (more || marked.some((m) => m.length)) return marked;
-  let found = named(library, exchange).filter((w) => !ours(library, w));
+  let found = named(library, exchange).filter((w) => !ours(library, w) && !maybeHere(library, w.title));
   if (!found.length && before && ASKS_LIST.test(heard)) found = wishesIn(library, before).flat().slice(-1);
   const at = Math.max(0, said.findIndex((turn) => found.some(({ title }) => turn.text.includes(title))));
   return said.map((_, n) => (n === at ? found : []));

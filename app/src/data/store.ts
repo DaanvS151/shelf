@@ -12,7 +12,7 @@ import { whenBack } from '../lib/again';
 import { apply, now } from './changes';
 import { Library } from './library';
 import { local } from './local';
-import type { Change, Op, Snapshot } from './types';
+import type { Change, Copy, Op, Snapshot } from './types';
 
 export interface State {
   phase: 'starting' | 'signed-out' | 'ready' | 'unreachable';
@@ -153,6 +153,12 @@ export async function change(what: Change, id: string = crypto.randomUUID()): Pr
 
 const stamped = (what: Change, id: string = crypto.randomUUID()) => ({ ...what, id, at: now() }) as Op;
 
+/** What takes "It's back" back: somebody had the wrong book in their hand. */
+export function awayAgain({ id: copy, status, loan }: Copy): Change | undefined {
+  if (status === 'lent') return loan && { kind: 'lend', copy, to: loan.to, since: loan.since, due: loan.due };
+  return status === 'out' ? { kind: 'take_out', copy } : undefined;
+}
+
 /** Make a change that can be undone at once. `answered` hears what the server said to it, unless it was undone. Gives what undoes it. */
 export function changeWithUndo(what: Undoable, answered?: (answer: Answer) => unknown): () => Promise<void> {
   const id = crypto.randomUUID();
@@ -227,6 +233,9 @@ export function useStore(): State {
     () => state,
   );
 }
+
+/** The library as it is now, if there is one. */
+export const library = () => state.library;
 
 /** The library, for screens that are only shown once there is one. */
 export function useLibrary(): Library {

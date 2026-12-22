@@ -256,7 +256,7 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
   const absent = main.filter((v) => !heldIn(v));
   const have = main.length - absent.length;
   /** Spines on our own shelves that read like a volume we seem to miss. */
-  const maybe = new Map(absent.flatMap((v) => { const item = library.reads(v.title); return item ? [[v, item] as const] : []; }));
+  const maybe = new Map(absent.flatMap((v) => { const item = library.reads(v.title, library.writersOf(series)); return item ? [[v, item] as const] : []; }));
   const missing = absent.filter((v) => !maybe.has(v));
   const numbered = main.some((v) => !v.extra);
   const missingNumbers = missing.flatMap((v) => (v.number !== undefined ? [v.number] : []));
@@ -711,7 +711,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
   const book = library.bookOf(item);
   if (book && !item.question) return <BookScreen library={library} id={book.work.id} copyId={item.copy} />; // somebody has said what it is
   const unit = library.shelves.get(item.shelf)?.unit;
-  const name = book?.work.title ?? item.label ?? 'Unread spine';
+  const name = book?.work.title ?? item.label ?? 'Not read yet';
   const answer = async (work: Promise<unknown>, text: string, leave = false) => {
     try {
       await work;
@@ -736,6 +736,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
         </div>
         {item.kind === 'book' && (
           <>
+            {item.text && <p className="gap-above">Also on the spine: {item.text}.</p>}
             <p className="lead">
               {item.question
                 ? 'The checker has a suggestion for this one.'

@@ -72,9 +72,11 @@ function preview(data = library(), past: Scan[] = []) {
 
   const shelf = new Shelf(data);
   const saved: Scan[][] = [];
+  /** Of every unfinished scan that was kept, how many photos it had. */
+  const open: number[] = [];
   let n = 0;
   const save = (picture: Blob) => (keepPicture(`preview/${++n}`, picture), `preview/${n}`);
-  const scans = new Scans(shelf, 'Read the spines.', save, past, (all) => saved.push(all));
+  const scans = new Scans(shelf, 'Read the spines.', save, past, (all, unfinished) => (saved.push(all), open.push(...unfinished.map((o) => o.shots.length))));
   const read = (scan: string) => vi.waitFor(() => expect(scans.get(scan).captures!.map((c) => c.status)).not.toContain('reading'), PATIENT);
   /** Photograph shelves in one scan and finish it. Without a shelf the photo has to tell by itself. */
   async function scan(...photos: [shelf: string | undefined, spines: Raw[] | Error][]) {
@@ -89,7 +91,7 @@ function preview(data = library(), past: Scan[] = []) {
     return scans.get(id);
   }
   return {
-    shelf, scans, readings, saved, scan, read,
+    shelf, scans, readings, saved, open, scan, read,
     op: (change: Change) => shelf.op({ ...change, id: `op${++n}`, at: '2026-12-22T21:15:00.000Z' }),
     standing: (id: string) => shelf.library.itemsOn(id).map((i) => shelf.library.titleOf(i)),
     copy: (title: string) => shelf.library.copies.get(`c-${title}`),
@@ -816,6 +818,16 @@ describe('a new bookcase', () => {
       await new Promise((next) => setTimeout(next, 700));
       expect(saved.at(-1)).toEqual([]);
       expect(scans.list()).toEqual([]);
+    });
+
+    it('is never kept with only some of its shelves, however many there are', async () => {
+      const { scans, shelf, open } = preview();
+      const unit = build({ ...place, rows: Array.from({ length: 7 }, () => 2) }, 'C', 'r', photo);
+      shelf.set({ units: [...shelf.data.units, unit] });
+      await scans.overview(unit, (await createImageBitmap(new Blob())) as ImageBitmap);
+      expect([...new Set(open)]).toEqual([14]);
+      expect(scans.list()).toMatchObject([{ photos: 14 }]);
+      scans.leave(unit.id);
     });
 
     it('has no book in somebody’s hand, and its shelves are the ones that were pointed out', async () => {

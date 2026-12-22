@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { Guard } from './components/Guard';
 import { toast } from './components/Toasts';
 import { start } from './data/store';
 import { keep } from './lib/keep';
@@ -18,7 +19,9 @@ guardTaps();
 void start();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Guard whole>
+      <App />
+    </Guard>
   </StrictMode>,
 );
 

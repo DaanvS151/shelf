@@ -149,7 +149,7 @@ class Drawings:
         question = messages[-1].parts[-1].content
         number = re.search(r"^b(\d+) Dune Messiah ·", info.instructions or "", re.MULTILINE)
         yield BEFORE
-        go_on = self.go_on.setdefault(str(question[0]), asyncio.Event())
+        go_on = self.go_on.setdefault(str(question[-1]), asyncio.Event())
         await asyncio.wait_for(go_on.wait(), 30)
         yield AFTER.format(number.group(1) if number else "?")
 

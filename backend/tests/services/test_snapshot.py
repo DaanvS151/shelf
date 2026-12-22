@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -12,7 +13,7 @@ from sqlalchemy import select
 
 from shelf.db.models import Origin, Placement, Series, SeriesEntry, Work
 from shelf.domain.types import ItemKind, Orientation
-from shelf.services.snapshot import tidy_subjects
+from shelf.services.snapshot import _lettering, tidy_subjects
 from tests.services.test_ops import Home, server, signed_in
 from tests.virtual_shelf import row
 
@@ -251,6 +252,18 @@ def test_a_book_nobody_named_is_not_shown_as_raw_spine_text(home):
         tin.kind, tin.label = ItemKind.NON_BOOK, "TEA | COFFEE"
     labels = {i["label"] for i in home.see()["items"] if "label" in i}
     assert labels == {"Graham Greene, Heinemann", "TEA | COFFEE"}
+
+
+def test_what_else_is_on_the_spine_of_a_book_nobody_confirmed_comes_along(home):
+    spine = Placement(id=uuid.uuid4(), detection_id=uuid.uuid4(), label="Jane Austen: Four Novels")
+    bare = Placement(id=uuid.uuid4(), detection_id=uuid.uuid4(), label="Emma")
+    reading = {"visible_text": "JANE AUSTEN | FOUR NOVELS\nPride and Prejudice | Emma"}
+    seen = [
+        SimpleNamespace(id=spine.detection_id, readings=[reading]),
+        SimpleNamespace(id=bare.detection_id, readings=[{"visible_text": "EMMA"}]),
+    ]
+    db = SimpleNamespace(scalars=lambda _: seen)
+    assert _lettering(db, [spine, bare]) == {spine.id: "Pride and Prejudice, Emma"}
 
 
 def test_the_newest_book_can_be_told_from_one_of_the_same_day(home):

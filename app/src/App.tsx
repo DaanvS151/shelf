@@ -7,7 +7,7 @@ import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
 import { forgetPhotos, resume } from './lib/sending';
-import { useRoute, type Route } from './lib/router';
+import { address, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
 import { useAnswerWaits } from './lib/talk';
 import { askHome } from './lib/voice';
@@ -35,7 +35,7 @@ export function App() {
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
   useEffect(() => (PREVIEW ? stay() : undefined), [route]);
   useEffect(() => lookedAt(subjectOn(route)), [route]);
-  useEffect(() => leaveToasts(location.pathname), [route.name, route.params.id]);
+  useEffect(() => leaveToasts(address()), [route.name, route.params.id]);
   useEffect(() => {
     if (!PREVIEW && phase === 'ready' && online) void askHome();
   }, [phase, online]);

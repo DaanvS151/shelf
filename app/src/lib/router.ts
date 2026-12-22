@@ -71,6 +71,8 @@ interface Entry {
 }
 
 const here = () => (FRAMED ? '/' : location.pathname + location.search + location.hash);
+/** The address of this screen, also inside a frame. */
+export const address = () => entry.path.split(/[?#]/)[0];
 let entry: Entry = (history.state as Entry | null)?.path ? (history.state as Entry) : { path: here(), depth: 0 };
 let route = parse(entry.path);
 const listeners = new Set<() => void>();

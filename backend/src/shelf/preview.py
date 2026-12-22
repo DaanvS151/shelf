@@ -63,6 +63,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
             "manners": personas.MANNERS,
             "guestManners": personas.GUEST_MANNERS,
             "room": personas.ROOM,
+            "reminder": librarian.REMINDER,
             "voice": librarian.VOICE,
             "screen": librarian.SCREEN,
             "roomVoice": librarian.ROOM_VOICE,

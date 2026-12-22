@@ -179,6 +179,8 @@ export interface Item {
   kind: 'book' | 'prop';
   /** What it says on the spine, or what an ornament is called. */
   label?: string;
+  /** What else a photo showed on the spine of a book that nobody confirmed yet. */
+  text?: string;
   /** What an ornament is, when it is called something else: an owl by the name of Hedwig. See twin/decor/kinds.ts. */
   is?: string;
   shelf: Id;

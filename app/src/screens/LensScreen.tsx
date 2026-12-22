@@ -18,7 +18,7 @@ import { Badge, copyIn, VerdictCard } from '../components/VerdictCard';
 import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { change, changeWithUndo } from '../data/store';
+import { awayAgain, change, changeWithUndo } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useSize } from '../lib/hooks';
@@ -138,7 +138,8 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
       toast('Off the shelf', { action: { label: 'Undo', run: () => void change({ kind: 'put_back', copy: copy.id }) } });
     } else {
       void change({ kind: 'put_back', copy: copy.id });
-      toast('Back on the shelf');
+      const again = awayAgain(copy);
+      toast('Back on the shelf', again && { action: { label: 'Undo', run: () => void change(again) } });
     }
     const page = `/book/${sought!.work.id}?copy=${copy.id}`;
     if (copy.id === asked) goBack(page);

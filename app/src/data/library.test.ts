@@ -61,6 +61,8 @@ describe('search', () => {
     items: [
       { id: 'i1', kind: 'book', label: 'Treasury of World Masterpieces', shelf: 's', where },
       { id: 'i2', kind: 'book', shelf: 's', where },
+      { id: 'i3', kind: 'book', label: 'Jane Austen: Four Novels', text: 'Pride and Prejudice, Sense and Sensibility, Emma, Persuasion', shelf: 's', where },
+      { id: 'i4', kind: 'prop', label: 'Hedwig', is: 'Owl', shelf: 's', where },
     ],
   });
   const said = (hit: Hit) => {
@@ -100,6 +102,22 @@ describe('search', () => {
 
   it('finds a volume that is not here by its author and title together', () => {
     expect(found('jordan great hunt')).toEqual(['not here: The Great Hunt']);
+  });
+
+  it('finds a book that nobody confirmed yet by whatever is printed on it, and an ornament by what it is', () => {
+    expect(found('persuasion')).toEqual(['unsure: Jane Austen: Four Novels']);
+    expect(home.reads('Persuasion', ['Jane Austen'])?.id).toBe('i3');
+    expect(home.reads('Persuasion', ['Arlene Dickinson'])).toBeUndefined();
+    expect(home.reads('Pride', ['Jane Austen'])).toBeUndefined();
+    expect(found('owl')).toEqual(['unsure: Hedwig']);
+  });
+
+  it('gives our own volumes of a series in the order they are read', () => {
+    const nights = library({
+      ...books(['The Third Night'], ['The First Night'], ['The Second Night'], ['Night']),
+      series: [{ id: 'n', name: 'Nights', volumes: ['The First Night', 'The Second Night', 'The Third Night'].map((title, n) => ({ title, work: title, number: n + 1 })) }],
+    });
+    expect(nights.search('night').map((h) => h.kind === 'book' && h.book.work.title)).toEqual(['Night', 'The First Night', 'The Second Night', 'The Third Night']);
   });
 
   it('puts the title somebody typed in full on top, and leaves out what only looks like it', () => {

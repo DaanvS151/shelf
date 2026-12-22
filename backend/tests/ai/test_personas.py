@@ -210,6 +210,34 @@ async def test_this_is_what_they_have_open(phone):
     assert "[book:" not in first + second + third
 
 
+async def test_the_wish_list_is_mentioned_right_beside_the_question_and_only_the_last(phone):
+    await phone.ask("Put Emma on my wish list", conversation="tonight")
+    await phone.ask("And another?", conversation="tonight")
+    for heard in phone.heard:
+        assert heard.count("[+Title | Author]") == 1
+    assert phone.heard[1].index("Put Emma") < phone.heard[1].index("[+Title | Author]")
+
+
+async def test_a_large_library_knows_its_ornaments_as_well(phone, monkeypatch):
+    monkeypatch.setitem(
+        LIBRARY,
+        "items",
+        [
+            {
+                "id": "p1",
+                "kind": "prop",
+                "label": "Owl",
+                "shelf": "s1",
+                "where": {"room": "Loft", "unit": "Pine"},
+            }
+        ],
+    )
+    context = SimpleNamespace(deps=librarian_module.LibrarianDeps(view=LibraryView(LIBRARY)))
+    found = librarian_module.search_library(context, "owl")
+    assert found == [{"ornament": "o1", "name": "Owl", "where": "Loft, Pine", "how_many": 1}]
+    assert context.deps.numbers == {"item:p1": 1}
+
+
 async def test_a_library_too_large_to_know_by_heart_is_searched(phone, monkeypatch):
     await phone.ask()
     monkeypatch.setattr(librarian_module, "BY_HEART", 0)

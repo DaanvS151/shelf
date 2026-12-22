@@ -315,12 +315,24 @@ export class Scans {
     const same = session.shots.find((s) => s.sum === sum) ?? (await session.coming?.get(sum));
     if (same) return shelf && shelf !== same.shelf ? this.place(id, same.id, shelf) : shown(same);
     session.coming ??= new Map();
-    const taking = this.take(session, photo, shelf, false, sum).finally(() => session.coming!.delete(sum));
+    const taking = this.take(session, photo, shelf, sum).finally(() => session.coming!.delete(sum));
     session.coming.set(sum, taking);
     return shown(await taking);
   }
 
-  private async take(session: Session, photo: Blob, shelf?: Id, exact = false, sum?: string): Promise<Shot> {
+  private async take(session: Session, photo: Blob, shelf?: Id, sum?: string): Promise<Shot> {
+    const shot = await this.shotOf(photo, shelf, false, sum);
+    this.addTo(session, shot);
+    return shot;
+  }
+
+  private addTo(session: Session, ...shots: Shot[]) {
+    session.shots.push(...shots);
+    this.next();
+    this.keep();
+  }
+
+  private async shotOf(photo: Blob, shelf?: Id, exact = false, sum?: string): Promise<Shot> {
     const image = await load(photo);
     const { width, height } = image;
     const whole: Box = [0, 0, width, height];
@@ -334,9 +346,6 @@ export class Scans {
     image.close();
     if (shelf) this.put(shot, shelf);
     setAside(photoOf(shot.id), small);
-    session.shots.push(shot);
-    this.next();
-    this.keep();
     return shot;
   }
 
@@ -565,16 +574,18 @@ export class Scans {
   /** Reads a new place from one wide photo: every shelf is straightened and read on its own. */
   async overview(unit: Unit, photo: ImageBitmap): Promise<Id> {
     const session = this.begin(true);
+    const shots: Shot[] = [];
     try {
-      for (const { id, polygon } of unit.compartments.slice(0, 12)) {
+      for (const { id, polygon } of unit.compartments.slice(0, 30)) {
         const [x0, y0, x1, y1] = bounds(polygon);
         const [a, b] = corners([x0, y0, x1, y1]).map((p) => project(unit.photo!.fromFace, p));
         const width = Math.min(1600, Math.max(700, Math.hypot(b[0] - a[0], b[1] - a[1])));
-        await this.take(session, await straighten(photo, partOf(unit.photo!.fromFace, [x0, y0, x1, y1]), width, (width * (y1 - y0)) / (x1 - x0)), id, true);
+        shots.push(await this.shotOf(await straighten(photo, partOf(unit.photo!.fromFace, [x0, y0, x1, y1]), width, (width * (y1 - y0)) / (x1 - x0)), id, true));
       }
     } catch {
       // The bookcase is there. The shelves that are missing now can be photographed from close by.
     }
+    this.addTo(session, ...shots); // all at once: a scan that is kept with half of its shelves would never miss the others
     void this.conclude(session);
     return session.id;
   }

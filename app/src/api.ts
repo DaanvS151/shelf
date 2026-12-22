@@ -132,6 +132,8 @@ export interface Verdict {
 export interface Named {
   title: string;
   author?: string;
+  /** They asked for it to go on the wish list. */
+  put?: true;
 }
 
 export type LibrarianEvent =

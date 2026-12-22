@@ -4,6 +4,7 @@ import { api, Offline, type Named } from '../api';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
 import { keep } from './keep';
+import { putOnList, toList } from './listing';
 import { persona, personaOf } from './persona';
 import { shrink } from './photo';
 import { turnsOf } from './turns';
@@ -340,7 +341,11 @@ export class Conversation {
           things.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.thing]);
           tell(true);
         } else if ('wish' in event) {
-          if (wanted.some(([, { title }]) => title === event.wish.title)) continue;
+          const there = wanted.find(([, { title }]) => title === event.wish.title);
+          if (there) {
+            if (event.wish.put) there[1] = event.wish;
+            continue;
+          }
           wanted.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.wish]);
           tell(true);
         } else if ('doing' in event) {
@@ -356,6 +361,7 @@ export class Conversation {
       if (!whole) throw new Error(BROKEN);
       tell(false);
       if (!this.state.said.length) throw new Error(EMPTY);
+      toList(this.state).forEach(putOnList);
       if (!this.watched) {
         this.came?.(this.state.said);
         if (this.name) tidings.set(this.name, true);

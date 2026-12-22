@@ -189,7 +189,7 @@ const Results = memo(function Results({ library, hits, text }: { library: Librar
             </span>
             <span className="bookrow__text">
               <b>{hit.item.label}</b>
-              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : 'Read from the spine, not confirmed yet'}</span>
+              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : (hit.item.text ?? 'Read from the spine, not confirmed yet')}</span>
               <PlaceLine item={hit.item} />
             </span>
           </Link>

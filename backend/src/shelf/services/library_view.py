@@ -201,18 +201,40 @@ class LibraryView:
         return {
             "books": len(copies),
             "not_identified_yet": unknown,
+            "ornaments": sum(1 for i in self.snapshot["items"] if i["kind"] == "prop"),
             "places": self.places(),
             "most_books_by": sorted(authors.items(), key=lambda a: -a[1])[:8],
             "lent_out": len(self.on_loan()),
         }
+
+    def ornaments(self, text: str = "") -> list[dict[str, Any]]:
+        """What stands between the books. Eight pawns on one shelf are one find, not eight."""
+        wanted = {w for w in fold(text).split() if len(w) > 2 and w not in _FILLERS}
+        found: dict[tuple[str, str], dict[str, Any]] = {}
+        for item in self.snapshot["items"]:
+            name = item.get("label") or ""
+            if item["kind"] != "prop" or not name or name.startswith("Something "):
+                continue  # nobody knows what it is
+            what = item.get("is") or name
+            if text and not wanted & {*fold(f"{name} {what}").split()}:
+                continue
+            thing = found.setdefault(
+                (item["shelf"], name),
+                {"id": item["id"], "name": name, "where": where_text(item), "how_many": 0},
+            )
+            thing["how_many"] += 1
+            if what != name:
+                thing["what"] = what
+        return list(found.values())
 
     # -------------------------------------------------------------------- by heart
 
     def catalogue(self, numbers: dict[str, int] | None = None) -> str:
         """The whole library as one text, shelf by shelf, for a model to know by heart.
 
-        Every book gets a short number (b1, b2...). ``numbers`` keeps them (work id to number);
-        hand the same dict in again and books keep their number while the library changes.
+        Every book gets a short number (b1, b2...), and every ornament too (o3). ``numbers`` keeps
+        them (work id, or "item:<id>", to number); hand the same dict in again and they keep
+        their number while the library changes.
         """
         numbers = {} if numbers is None else numbers
         rooms = {r["id"]: r["name"] for r in self.snapshot["rooms"]}
@@ -225,6 +247,10 @@ class LibraryView:
             elif item["kind"] == "book":
                 unread[item["shelf"]] += 1
         copies = {c["id"]: c for c in self.snapshot["copies"]}
+        shelf_of = {i["id"]: i["shelf"] for i in self.snapshot["items"]}
+        things: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for thing in self.ornaments():
+            things[shelf_of[thing["id"]]].append(thing)
         lines: list[str] = []
         for unit in self.snapshot["units"]:
             place = [rooms[unit["room"]]]
@@ -232,12 +258,14 @@ class LibraryView:
                 place.append(unit["name"])
             for shelf in unit["compartments"]:
                 items = on_shelf[shelf["id"]]
-                if not items and not unread[shelf["id"]]:
+                if not items and not unread[shelf["id"]] and not things[shelf["id"]]:
                     continue
                 more = unread[shelf["id"]]
                 tail = f" (and {more} not read yet)" if more else ""
                 lines.append(f"\n## {', '.join([*place, shelf['name']])}{tail}")
                 lines += [self._entry(copies[i["copy"]], i, numbers) for i in items]
+                if here := [_thing(t, numbers) for t in things[shelf["id"]]]:
+                    lines.append(f"Ornaments here, not books: {'; '.join(here)}")
         loose = [c for c in self.snapshot["copies"] if c["id"] not in self.items]
         if loose:
             lines.append("\n## Not on a shelf")
@@ -374,6 +402,14 @@ def _looks(item: dict[str, Any], art: dict[str, Any]) -> str:
     if colour := art.get("colour") or item.get("colour"):
         looks.append(colour_name(colour))
     return ", ".join(looks)
+
+
+def _thing(thing: dict[str, Any], numbers: dict[str, int]) -> str:
+    """ "o5 Hedwig (wooden owl)", "o9 Chess pawn (8 of them)" """
+    number = numbers.setdefault(f"item:{thing['id']}", len(numbers) + 1)
+    many = f"{thing['how_many']} of them" if thing["how_many"] > 1 else ""
+    more = ", ".join(p for p in (thing.get("what"), many) if p)
+    return f"o{number} {thing['name']}{f' ({more})' if more else ''}"
 
 
 def _brief(volumes: list[str], most: int = 8) -> str:

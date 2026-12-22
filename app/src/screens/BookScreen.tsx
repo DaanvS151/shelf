@@ -13,7 +13,7 @@ import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { change, changeWithUndo } from '../data/store';
+import { awayAgain, change, changeWithUndo } from '../data/store';
 import { heldIn } from '../data/types';
 import type { Candidate, Copy, Id, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
@@ -58,12 +58,6 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
     copy?.language && copy.language !== 'en' && language(copy.language),
   ].filter(Boolean);
 
-  /** Somebody taps "It's back" with the wrong book in their hand. */
-  const backAgain = (): Parameters<typeof change>[0] | undefined => {
-    if (!copy) return undefined;
-    if (copy.status === 'lent') return copy.loan && { kind: 'lend', copy: copy.id, to: copy.loan.to, since: copy.loan.since, due: copy.loan.due };
-    return copy.status === 'out' ? { kind: 'take_out', copy: copy.id } : undefined;
-  };
   const correct = async ({ title, raw }: Candidate) => {
     if (!copy) return;
     const { work: was, authors } = library.book(copy.work)!;
@@ -136,7 +130,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                 Take out
               </button>
             ) : (
-              <button type="button" className="is-main" onClick={() => undoable(item ? 'Back on the shelf' : "It's back", { kind: 'put_back', copy: copy.id }, backAgain())}>
+              <button type="button" className="is-main" onClick={() => undoable(item ? 'Back on the shelf' : "It's back", { kind: 'put_back', copy: copy.id }, awayAgain(copy))}>
                 <Undo2 aria-hidden />
                 It's back
               </button>

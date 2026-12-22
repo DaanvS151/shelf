@@ -31,7 +31,7 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.usage import UsageLimits
 
-from shelf.ai.librarian import Citations, LibrarianDeps, librarian
+from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian
 from shelf.ai.models import MODEL_TROUBLE, Pace, Role
 from shelf.ai.personas import PERSONAS, Persona, company
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
@@ -146,8 +146,8 @@ async def ask(
     them (see the app's ``lib/subject.ts``), so "this" is about that. Answers as lines of JSON:
 
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named (``{"wish"}`` when it
-    isn't in the house), ``{"doing"}`` while something is looked up, and ``{"books", "done"}`` or
-    ``{"error"}`` at the end.
+    isn't in the house, ``{"thing"}`` for an ornament), ``{"doing"}`` while something is looked
+    up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
     """
     if not text.strip() and photo is None:
         raise HTTPException(422, "Say something or show a book")
@@ -180,6 +180,7 @@ async def ask(
     prompt: list[Any] = [
         *([_what_was_said(talk, people)] if joined else []),
         *([f"({seen.partition(chr(10))[0] if seen == talk.screen else seen})"] if seen else []),
+        REMINDER,
         text.strip() or "What book is this? Tell me about it.",
     ]
     talk.screen = seen
@@ -189,7 +190,7 @@ async def ask(
     before = [] if joined else talk.messages
     said = TextPart("")
     # Somebody may stop the answer halfway. What was said by then counts for the next question.
-    so_far = _without_pictures(
+    so_far = _to_keep(
         [*before, ModelRequest(parts=[UserPromptPart(prompt)]), ModelResponse(parts=[said])]
     )
 
@@ -251,14 +252,17 @@ def _what_was_said(talk: Conversation, people: tuple[Persona, ...]) -> str:
 
 
 def _with_numbers(screen: str, view: LibraryView, numbers: dict[str, int]) -> str:
-    """ "Dune [book:<id>]" as the librarian knows it: "Dune [b12]"."""
+    """ "Dune [book:<id>]" as the librarian knows it: "Dune [b12]". An ornament is "[item:<id>]"."""
 
     def number(mark: re.Match[str]) -> str:
-        work = mark.group(1)
-        owned = view.copies.get(work) or view.inside.get(work)
-        return f" [b{numbers.setdefault(work, len(numbers) + 1)}]" if owned else ""
+        kind, known = mark.groups()
+        if kind == "item":
+            here = any(i["id"] == known for i in view.snapshot["items"])
+            return f" [o{numbers.setdefault(f'item:{known}', len(numbers) + 1)}]" if here else ""
+        owned = view.copies.get(known) or view.inside.get(known)
+        return f" [b{numbers.setdefault(known, len(numbers) + 1)}]" if owned else ""
 
-    return re.sub(r" \[book:([^\]]+)\]", number, screen)
+    return re.sub(r" \[(book|item):([^\]]+)\]", number, screen)
 
 
 def _line(event: dict[str, Any]) -> str:
@@ -298,7 +302,7 @@ async def _telling(
                 yield out
             for out in told(citations.finish()):
                 yield out
-            talk.messages = _without_pictures(event.result.all_messages())
+            talk.messages = _to_keep(event.result.all_messages())
         if not fresh:
             continue
         if held is not None:
@@ -310,8 +314,9 @@ async def _telling(
             yield out
 
 
-def _without_pictures(messages: list[ModelMessage]) -> list[ModelMessage]:
-    """Old photos aren't sent again; the model already said what was in them."""
+def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
+    """What counts for the next question. Old photos aren't sent again, the model already said
+    what was in them; and the reminder only belongs with the last question."""
     for message in messages:
         for part in message.parts:
             content = getattr(part, "content", None)
@@ -319,6 +324,7 @@ def _without_pictures(messages: list[ModelMessage]) -> list[ModelMessage]:
                 part.content = [
                     "(a photo they showed earlier)" if isinstance(c, BinaryContent) else c
                     for c in content
+                    if c != REMINDER
                 ]
     return messages
 
