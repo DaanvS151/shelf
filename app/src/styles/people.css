@@ -46,7 +46,7 @@
   font-weight: 650;
 }
 .wall__ask small {
-  color: var(--on-wall-2);
+  color: #e3eaef; /* its ground is lighter than the wall */
   font-size: 14px;
 }
 .wall__ask > svg {

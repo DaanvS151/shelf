@@ -1021,7 +1021,8 @@ svg.opinion,
   color: var(--ribbon);
 }
 .partof {
-  margin-top: -22px;
+  margin-block: -18px -12px;
+  padding-block: 10px;
   color: var(--ink-2);
 }
 .looking {
