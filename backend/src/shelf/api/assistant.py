@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 import uuid
 from collections import OrderedDict
@@ -12,6 +13,7 @@ from collections.abc import AsyncIterable, AsyncIterator, Iterator
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
+import httpx
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
@@ -31,7 +33,7 @@ from pydantic_ai.usage import UsageLimits
 
 from shelf.ai.librarian import Citations, LibrarianDeps, librarian
 from shelf.ai.models import MODEL_TROUBLE, Pace, Role
-from shelf.ai.personas import PERSONAS, company
+from shelf.ai.personas import PERSONAS, Persona, company
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
 from shelf.db.models import AppUser
@@ -282,44 +284,56 @@ class Speak(BaseModel):
     persona: str = Field("", max_length=20)
 
 
+async def _voice_server(services: ServicesDep, path: str, **request: Any) -> httpx.Response:
+    """Ask our own voice server, which may be off."""
+    if not services.settings.voice_url:
+        raise HTTPException(404, "No voice server is set up")
+    url = f"{services.settings.voice_url.rstrip('/')}/audio/{path}"
+    try:
+        response = await services.http.post(url, timeout=60, **request)
+        response.raise_for_status()
+    except httpx.HTTPError as trouble:
+        logger.warning("The voice server didn't answer: %r", trouble)
+        raise HTTPException(502, "The voice server didn't answer") from None
+    return response
+
+
 @router.post("/voice/hear")
 async def hear(
     services: ServicesDep, visitor: VisitorDep, audio: Annotated[UploadFile, File()]
 ) -> dict[str, str]:
     """Speech to text on our own voice server, for browsers without speech recognition."""
-    settings = services.settings
-    if not settings.voice_url:
-        raise HTTPException(404, "No voice server is set up")
-    response = await services.http.post(
-        f"{settings.voice_url.rstrip('/')}/audio/transcriptions",
-        data={"model": settings.hearing_model},
+    response = await _voice_server(
+        services,
+        "transcriptions",
+        data={"model": services.settings.hearing_model},
         files={"file": (audio.filename or "speech.webm", await audio.read(), audio.content_type)},
-        timeout=60,
     )
-    if response.is_error:
-        raise HTTPException(502, "The voice server didn't answer")
     return {"text": response.json().get("text", "").strip()}
 
 
 @router.post("/voice/speak")
 async def speak(body: Speak, services: ServicesDep, visitor: VisitorDep) -> Response:
     """Text to speech on our own voice server, in the voice of one of the librarians."""
-    settings = services.settings
-    if not settings.voice_url:
-        raise HTTPException(404, "No voice server is set up")
     who = PERSONAS.get(body.persona)
-    # Their voices are Kokoro's; another speech model wouldn't know the names.
-    own = who.voice if who and "kokoro" in settings.speaking_model.lower() else None
-    response = await services.http.post(
-        f"{settings.voice_url.rstrip('/')}/audio/speech",
+    model = services.settings.speaking_model
+    response = await _voice_server(
+        services,
+        "speech",
         json={
-            "model": settings.speaking_model,
-            "voice": own or settings.speaking_voice,
+            "model": model,
+            "voice": _voice_of(who, model) or services.settings.speaking_voice,
             "input": body.text,
+            "speed": who.pace if who else 1.0,
             "response_format": "mp3",
         },
-        timeout=60,
     )
-    if response.is_error:
-        raise HTTPException(502, "The voice server didn't answer")
     return Response(response.content, media_type="audio/mpeg")
+
+
+def _voice_of(who: Persona | None, model: str) -> str | None:
+    """Their voices are Kokoro's; another speech model wouldn't know the names. Only
+    Kokoro-FastAPI, where the model is just "kokoro", can blend two; elsewhere the first will do."""
+    if not who or not who.voice or "kokoro" not in model.lower():
+        return None
+    return who.voice if model.lower() == "kokoro" else re.split(r"[(+]", who.voice)[0]

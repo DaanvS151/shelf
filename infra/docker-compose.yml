@@ -51,10 +51,10 @@ services:
       STRATA_API_KEY:
       OPENROUTER_API_KEY:
       SHELF_CONTACT:
-      SHELF_VOICE_URL:
-      SHELF_HEARING_MODEL:
-      SHELF_SPEAKING_MODEL:
-      SHELF_SPEAKING_VOICE:
+      SHELF_VOICE_URL: ${SHELF_VOICE_URL:-${COMPOSE_PROFILES:+http://voice:8880/v1}}
+      SHELF_HEARING_MODEL: ${SHELF_HEARING_MODEL-}
+      SHELF_SPEAKING_MODEL: ${SHELF_SPEAKING_MODEL:-kokoro}
+      SHELF_SPEAKING_VOICE: ${SHELF_SPEAKING_VOICE:-bf_emma}
     configs:
       - source: models
         target: /shelf/backend/config/models.yaml
@@ -66,6 +66,13 @@ services:
       - 127.0.0.1:${SHELF_PORT:-8000}:8000 # this computer only; Tailscale takes it from there
     extra_hosts:
       - host.docker.internal:host-gateway
+
+  # The librarians' own voices, for whoever puts COMPOSE_PROFILES=voice in .env. Exactly this
+  # version, with the model inside it; it fetches nothing by itself.
+  voice:
+    <<: *every-service
+    profiles: [voice]
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44
 
   backup:
     <<: [*every-service, *shelf]

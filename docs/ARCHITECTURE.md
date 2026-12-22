@@ -316,12 +316,14 @@ can go along with a question.
 | | Speaking | Hearing |
 |---|---|---|
 | The app at home | The phone's own voices, for each librarian another voice, speed and pitch | The phone's own speech recognition |
+| The app at home with a voice server | Kokoro, for each librarian a voice or a blend of two, and a speed; the phone's voice in Afrikaans, or for a minute after the server took more than six seconds | The same; the voice server only for browsers that can't, if it can hear |
 | The preview on claude.ai | The voices claude.ai offers a page, four for the whole cast at different speeds; the phone's own if those aren't there | The dictation of claude.ai. Without it there is only typing |
 | The gallery, the button on a portrait | A recording for each, made beforehand with Kokoro | |
 
 Speaking begins with the first sentence, while the rest is still being written. In the book club
-everybody has a voice of their own. The screen of the phone stays on during a spoken conversation. The server can already pass speech on to a voice server with
-Kokoro (`SHELF_VOICE_URL`), but the app doesn't ask for it yet; see the [roadmap](ROADMAP.md#d-the-same-voices-at-home).
+everybody has a voice of their own. The screen of the phone stays on during a spoken conversation. After signing in
+the app asks `/api/about` whether there is a voice server (`SHELF_VOICE_URL`). Then every sentence is
+made while the one before it is heard ([SERVER](SERVER.md#their-own-voices) has how to switch it on).
 
 Another program can look things up through MCP at `/mcp` (with or without a slash behind it), with a token from More, "Connect another
 app". It can search, see a book, a series, what is lent out and an overview, and it can't change
@@ -563,8 +565,6 @@ to the app once more.
   placed. After a bookcase has been filled very differently, new photos may no longer be recognised
   by themselves, and somebody has to choose the shelf.
 - **A bookcase is flat.** Books in a second row behind the first are not seen.
-- **The voice server is not used.** The server can pass speech on to one (`SHELF_VOICE_URL`), but
-  the app always uses the phone's own voice.
 - **The 3D rooms need a connection the first time.** After that the phone has them.
 - **A photo is kept at 4096 pixels at most,** and the spines in the 3D room at 2.4 pixels per
   millimetre at most. That is enough to read them; it isn't as sharp as the bookcase itself.

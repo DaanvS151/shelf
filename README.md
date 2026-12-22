@@ -169,7 +169,7 @@ Environment variables, or lines in `backend/.env`:
 | `SHELF_RUN_JOBS` | `true` | Do the background work in this process |
 | `SHELF_JOB_CONCURRENCY` | `6` | How many jobs at once |
 | `SHELF_MODEL_CACHE_DIR` | none | Record the answers of models here and replay them, so that a second run costs nothing |
-| `SHELF_VOICE_URL` | none | A voice server. The app doesn't use it yet, see the [roadmap](docs/ROADMAP.md#d-the-same-voices-at-home) |
+| `SHELF_VOICE_URL` | none | A voice server, for the librarians' [own voices](docs/SERVER.md#their-own-voices). Without one the phone speaks |
 | `SHELF_HEARING_MODEL`, `SHELF_SPEAKING_MODEL`, `SHELF_SPEAKING_VOICE` | see `config.py` | What to ask that voice server for |
 
 The keys of the models are not among them. They are read from the environment only, under the names

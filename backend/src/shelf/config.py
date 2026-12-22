@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     run_jobs: bool = True  # process scans inside the API process
     job_concurrency: int = 6
     # Optional voice server (OpenAI-compatible, e.g. Speaches or Kokoro-FastAPI). Without
-    # one the app uses the phone's own speech recognition and voices.
+    # one the app uses the phone's own voices. Leave the hearing model empty if it only speaks.
     voice_url: str | None = None  # "http://voice:8000/v1"
     hearing_model: str = "Systran/faster-distil-whisper-large-v3"
     speaking_model: str = "speaches-ai/Kokoro-82M-v1.0-ONNX"

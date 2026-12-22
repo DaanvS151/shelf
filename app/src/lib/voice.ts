@@ -1,8 +1,8 @@
 /**
  * Talking with the phone: hearing a question, and reading an answer aloud while it is still
  * being written. The phone's own voice and hearing are used where they exist, because they
- * answer at once. A page that brings its own voice or ears hands them over (demo/voice.ts), and a
- * server with a voice of its own can be used in the same way; the app at home doesn't do that yet.
+ * answer at once. A page that brings its own voice or ears hands them over (demo/voice.ts). A
+ * server at home with a voice server beside it speaks in the librarians' own voices.
  */
 import { api } from '../api';
 import { keep } from './keep';
@@ -65,32 +65,70 @@ export const phone: Voice = {
   stop: () => window.speechSynthesis?.cancel(),
 };
 
-const server: Voice = (() => {
+/** The voice server at home. While one sentence is heard the next is already being made. */
+export function homeVoice(): Voice {
+  const PATIENCE = 6000;
+  let round = 0;
+  let after: Promise<unknown> = Promise.resolve();
   let playing: HTMLAudioElement | undefined;
-  let stopped = 0;
+  let away = 0; // it didn't answer: until then the phone speaks
+  const play = async (sound: Blob) => {
+    const url = URL.createObjectURL(sound);
+    const heard = await new Promise<boolean>((done) => {
+      playing = new Audio(url);
+      playing.onended = playing.onpause = () => done(true);
+      playing.onerror = () => done(false);
+      playing.play().catch(() => done(false));
+    });
+    playing = undefined;
+    URL.revokeObjectURL(url);
+    return heard;
+  };
   return {
-    async say(text, who) {
-      const before = stopped;
-      const sound = await api.speak(text, who.key);
-      if (before !== stopped) return; // while the sound was being made
-      const url = URL.createObjectURL(sound);
-      await new Promise<void>((done) => {
-        playing = new Audio(url);
-        playing.onended = playing.onerror = playing.onpause = () => done();
-        playing.play().catch(() => done());
+    ahead: true,
+    say(text, who) {
+      const mine = round;
+      // Kokoro speaks no Afrikaans.
+      const made = settings.tongue === 'af' || Date.now() < away ? Promise.resolve(undefined) : api.speak(text, who.key).catch(() => undefined);
+      const said = after.then(async () => {
+        if (mine !== round) return;
+        let timer: ReturnType<typeof setTimeout>;
+        const sound = await Promise.race([made, new Promise<undefined>((late) => (timer = setTimeout(late, PATIENCE)))]).finally(() => clearTimeout(timer));
+        if (mine !== round) return;
+        if (sound && (await play(sound))) return;
+        if (mine !== round) return;
+        if (!sound) away = Math.max(away, Date.now() + 60_000);
+        await phone.say(text, who);
       });
-      URL.revokeObjectURL(url);
+      after = said;
+      return said;
     },
-    stop: () => {
-      stopped++;
+    stop() {
+      round++;
+      after = Promise.resolve();
       playing?.pause();
+      phone.stop();
     },
   };
-})();
+}
 
 let voice: Voice = phone;
-/** Use the server's voice, or one a host page offers. */
-export const useVoice = (which: Voice | 'server') => void (voice = which === 'server' ? server : which);
+/** Use another voice than the phone's own. */
+export const useVoice = (which: Voice) => void (voice = which);
+
+let asked = false;
+/** Once signed in: is there a voice server at home? Then that one speaks, and hears where the browser can't. */
+export async function askHome() {
+  if (asked) return;
+  asked = true;
+  try {
+    const { voice: speaks, hearing } = await api.about();
+    if (speaks) useVoice(homeVoice());
+    if (hearing) serverEars = true;
+  } catch {
+    asked = false; // no connection: ask again next time
+  }
+}
 
 let line: Promise<void> = Promise.resolve();
 let turn = 0;
@@ -214,7 +252,6 @@ export interface Ear {
 const Recognition = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;
 let serverEars = false;
 let ownEars: ((ear: Ear) => Hearing) | null | undefined;
-export const allowServerEars = () => void (serverEars = true);
 /** Let a host page listen, or (`null`) say that nothing can be heard there. */
 export const useEars = (listen: ((ear: Ear) => Hearing) | null) => void (ownEars = listen);
 export const canHear = () => (ownEars === undefined ? Boolean(Recognition()) || (serverEars && Boolean(navigator.mediaDevices)) : ownEars !== null);

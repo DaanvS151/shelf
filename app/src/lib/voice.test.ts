@@ -228,12 +228,13 @@ describe('the voice of the phone', () => {
   });
 });
 
-describe('the voice of the server', () => {
-  /** Sounds that play until the test ends them, and a server that takes its time to make them. */
-  function sounds() {
+describe('the voice of the server at home', () => {
+  /** Sounds that play until the test ends them, a server that makes one when told to, and a phone. */
+  function home(about: object = { voice: true, hearing: false }) {
     const playing: string[] = [];
-    const asked: unknown[] = [];
-    let send = () => {};
+    const asked: { text: string; persona: string }[] = [];
+    const answer: ((response: Response) => void)[] = [];
+    const phone: string[] = [];
     let over = () => {};
     vi.stubGlobal('Audio', class {
       onended?: () => void;
@@ -248,46 +249,87 @@ describe('the voice of the server', () => {
         this.onpause?.();
       }
     });
-    vi.stubGlobal('fetch', (_: string, init: RequestInit) => {
-      asked.push(JSON.parse(String(init.body)));
-      return new Promise<Response>((done) => (send = () => done(new Response('sound'))));
+    vi.stubGlobal('SpeechSynthesisUtterance', class {
+      onend?: () => void;
+      constructor(readonly text: string) {}
     });
-    voice.useVoice('server');
-    return { playing, asked, send: () => send(), over: () => over() };
+    vi.stubGlobal('window', {
+      speechSynthesis: { getVoices: () => [], cancel: () => {}, speak: (u: { text: string; onend: () => void }) => (phone.push(u.text), queueMicrotask(u.onend)) },
+    });
+    vi.stubGlobal('fetch', (path: string, init: RequestInit) => {
+      if (path.endsWith('/about')) return Promise.resolve(Response.json(about));
+      asked.push(JSON.parse(String(init.body)));
+      return new Promise<Response>((done) => answer.push(done));
+    });
+    return { playing, asked, phone, make: (n: number) => answer[n](new Response('sound')), refuse: (n: number) => answer[n](new Response('{}', { status: 502 })), over: () => over() };
   }
 
-  it('is made for each sentence, in the voice of who says it', async () => {
-    const { playing, asked, send, over } = sounds();
+  it('makes the next sentence while the first is heard, each in the voice of who says it', async () => {
+    const { playing, asked, make, over } = home();
+    await voice.askHome();
     const said = [voice.speak('It is in the study.', somebody('Theo')), voice.speak('On the top shelf.', somebody('Nell'))];
-    await settled(() => expect(asked).toEqual([{ text: 'It is in the study.', persona: 'theo' }]));
-    send();
+    await settled(() => expect(asked).toEqual([
+      { text: 'It is in the study.', persona: 'theo' },
+      { text: 'On the top shelf.', persona: 'nell' },
+    ]));
+    make(1); // ready first, but it waits for its turn
+    make(0);
     await settled(() => expect(playing).toHaveLength(1));
     over();
-    await settled(() => expect(asked.at(-1)).toEqual({ text: 'On the top shelf.', persona: 'nell' }));
-    send();
     await settled(() => expect(playing).toHaveLength(2));
     over();
     await Promise.all(said);
   });
 
-  it('stops in the middle of a sentence', async () => {
-    const { playing, asked, send } = sounds();
+  it('gives way to the phone when it does not answer, and is left alone for a while', async () => {
+    const { playing, asked, phone, refuse } = home();
+    await voice.askHome();
     const said = voice.speak('It is in the study.');
     await settled(() => expect(asked).toHaveLength(1));
-    send();
-    await settled(() => expect(playing).toHaveLength(1));
-    voice.hush();
-    await said; // no longer waits for the end
+    refuse(0);
+    await said;
+    await voice.speak('On the top shelf.');
+    expect(phone).toEqual(['It is in the study.', 'On the top shelf.']);
+    expect(asked).toHaveLength(1);
+    expect(playing).toEqual([]);
   });
 
-  it('stays quiet when it was stopped before the sound had come', async () => {
-    const { playing, asked, send } = sounds();
-    const said = voice.speak('It is in the study.');
-    await settled(() => expect(asked).toHaveLength(1));
+  it('is not used for Afrikaans, or when there is none', async () => {
+    const { asked, phone } = home({ voice: false, hearing: false });
+    await voice.askHome();
+    await voice.speak('It is in the study.');
+    voice.useVoice(voice.homeVoice());
+    voice.settings.tongue = 'af';
+    await voice.speak('Dit staan in die studeerkamer.');
+    voice.settings.tongue = 'en';
+    expect(phone).toHaveLength(2);
+    expect(asked).toEqual([]);
+  });
+
+  it('stops in the middle of a sentence, and says nothing more', async () => {
+    const { playing, asked, phone, make } = home();
+    await voice.askHome();
+    const said = [voice.speak('It is in the study.'), voice.speak('On the top shelf.')];
+    await settled(() => expect(asked).toHaveLength(2));
+    make(0);
+    await settled(() => expect(playing).toHaveLength(1));
     voice.hush();
-    send();
-    await Promise.race([said, settled(() => expect(playing).toHaveLength(1))]);
-    expect(playing).toEqual([]);
+    make(1);
+    await Promise.all(said); // no longer waits for the end
+    expect(playing).toHaveLength(1);
+    expect(phone).toEqual([]);
+  });
+
+  it('is asked for again when there was no connection the first time', async () => {
+    home();
+    const good = fetch;
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+    await voice.askHome();
+    vi.stubGlobal('fetch', good);
+    const { asked } = home();
+    await voice.askHome();
+    void voice.speak('It is in the study.');
+    await settled(() => expect(asked).toHaveLength(1));
   });
 });
 

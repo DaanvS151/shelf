@@ -238,7 +238,7 @@ def _level(group: Group, groups: Sequence[Group]) -> str:
 
 
 def _group_phrase(group: Group, groups: Sequence[Group], compartment: Compartment) -> str:
-    """'the stack on the left', 'the upper row in the middle', or 'the 2nd row from the left'."""
+    """The stack on the left, the upper row in the middle, or the 2nd row, counted from the left."""
     noun = "stack" if group.kind == GroupKind.STACK else "row"
     level = _level(group, groups)
     comp_box = compartment.bounds
@@ -250,7 +250,7 @@ def _group_phrase(group: Group, groups: Sequence[Group], compartment: Compartmen
     clash = any(g is not group and _horizontal_zone(g, comp_box) == zone for g in alike)
     if clash:
         k = next(i for i, g in enumerate(alike) if g is group) + 1
-        return f"the {ordinal(k)} {level}{noun} from the left"
+        return f"the {ordinal(k)} {level}{noun}"
     return f"the {level}{noun} {zone}"
 
 

@@ -7,6 +7,7 @@ import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
 import { useRoute, type Route } from './lib/router';
+import { askHome } from './lib/voice';
 import { BookScreen } from './screens/BookScreen';
 import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
 import { HomeScreen } from './screens/HomeScreen';
@@ -27,9 +28,12 @@ if (PREVIEW) comeBack();
 
 export function App() {
   const route = useRoute();
-  const { phase, library } = useStore();
+  const { phase, library, online } = useStore();
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
   useEffect(() => (PREVIEW ? stay() : undefined), [route]);
+  useEffect(() => {
+    if (!PREVIEW && phase === 'ready' && online) void askHome();
+  }, [phase, online]);
   // The words of the preview while it fetches the library stand in index.html, to be there before this script.
   useEffect(() => (phase === 'starting' ? undefined : document.getElementById('opening')?.remove()), [phase]);
 

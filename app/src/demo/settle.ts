@@ -443,8 +443,9 @@ function spotsIn(group: Item[], groups: Item[][]): [Id, string][] {
   const level = (g: Item[]) => (groups.some((o) => o !== g && sitsOn(boxOf(g), boxOf(o))) ? 'upper ' : groups.some((o) => o !== g && sitsOn(boxOf(o), boxOf(g))) ? 'lower ' : '');
   const alike = groups.filter((g) => Boolean(g[0].flat) === flat && level(g) === level(group));
   const n = alike.indexOf(group);
-  const side = alike.length === 1 ? '' : alike.length <= 3 ? [' on the left', alike.length === 2 ? ' on the right' : ' in the middle', ' on the right'][n] : `, ${ordinal(n + 1)} from the left`;
-  const what = flat || groups.length > 1 ? ` of the ${level(group)}${flat ? 'stack' : 'row'}${side}` : '';
+  // With more than three of a kind they are counted, from the left.
+  const [nth, side] = alike.length > 3 ? [`${ordinal(n + 1)} `, ''] : ['', alike.length === 1 ? '' : [' on the left', alike.length === 2 ? ' on the right' : ' in the middle', ' on the right'][n]];
+  const what = flat || groups.length > 1 ? ` of the ${nth}${level(group)}${flat ? 'stack' : 'row'}${side}` : '';
   return group.map((item, i) => {
     const last = group.length - 1 - i;
     if (flat && group.length === 1) return [item.id, side ? `lying flat${side}` : 'lying flat'];

@@ -230,6 +230,25 @@ Strata. If it does, compare the port with `LOCAL_MODEL_URL`, and leave `host.doc
 inside a container, `localhost` is the container itself. After a change in `.env`:
 `docker compose up -d`.
 
+## Their own voices
+
+The phone reads the answers aloud with its own voices. With Kokoro on the server every librarian
+sounds as in the gallery, the same on every phone.
+
+1. In `.env`, take the `#` away in front of `COMPOSE_PROFILES=voice`.
+2. `docker compose up -d`. The first time it fetches about 1.5 GB.
+3. Close the app on the phone and open it again. Ask something out loud.
+
+This version works on the processor. A sentence has to be ready within six seconds, or the phone's own
+voice says it and Kokoro is left alone for a minute. If you hear the phone all the time, the computer is
+too slow for it: take the line out again. With an NVIDIA card to spare, the image
+`kokoro-fastapi-gpu` of the same version is many times faster; it needs a few lines more in the
+compose file ([its own example](https://github.com/remsky/Kokoro-FastAPI/blob/master/docker/gpu/docker-compose.yml)).
+Kokoro speaks no Afrikaans, so Afrikaans stays with the phone.
+
+**Not tried yet:** the container itself. The app was tested with the same Kokoro voices behind the
+same kind of address.
+
 ## When something is wrong
 
 Start with these two, in `C:\Shelf\infra`:

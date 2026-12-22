@@ -166,7 +166,7 @@ def test_ambiguous_zones_use_ordinals():
         flat("b2", 40, x0=120, width=100),
     ]
     groups = group_items(items)
-    assert describe_position("b1", groups, COMP) == "on top of the 2nd stack from the left in A-2-3"
+    assert describe_position("b1", groups, COMP) == "on top of the 2nd stack in A-2-3"
 
 
 def test_books_on_top_of_a_row_form_an_upper_level():

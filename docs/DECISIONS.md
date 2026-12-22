@@ -194,10 +194,10 @@ in the photo. See [CALIBRATION](CALIBRATION.md).
 
 ## D26. The phone's own hearing and voice
 
-It answers at once, costs no memory next to the language model, and is there on every phone. Lost,
-for now: Whisper and Kokoro on the server. The server can pass speech on to them, but the app
-doesn't use that yet. The recordings in the gallery were made with Kokoro, so that is what it would
-sound like. In the preview a page on claude.ai may not open the microphone, so there claude.ai itself
+It answers at once, costs no memory next to the language model, and is there on every phone. Kokoro
+is a choice for whoever has a server that is quick enough: the librarians then sound as they do in
+the gallery, and the phone still takes over when it is slow or off. It is pinned to one version with
+the model inside, because a voice model is code from a stranger too. Lost, for now: Whisper at home. In the preview a page on claude.ai may not open the microphone, so there claude.ai itself
 speaks and takes dictation.
 
 The price: Chrome may send what is said to Google to recognise it.

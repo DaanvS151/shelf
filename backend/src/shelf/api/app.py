@@ -110,6 +110,7 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
         return {
             "version": __version__,
             "voice": bool(settings.voice_url),
+            "hearing": bool(settings.voice_url and settings.hearing_model),
             "models": {role.value: services.router.describe(role) for role in roles},
         }
 

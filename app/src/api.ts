@@ -206,7 +206,7 @@ export const api = {
   removeDevice: (id: Id) => remove(`/api/devices/${id}`),
   link: (who: { person?: Id; new_person?: string }) => post<{ url: string; qr: string }>('/api/links', who),
   token: (name: string) => post<{ token: string; url: string }>('/api/tokens', { name }),
-  about: () => json<{ version: string; voice: boolean; models: Record<string, string> }>('/api/about'),
+  about: () => json<{ version: string; voice: boolean; hearing: boolean; models: Record<string, string> }>('/api/about'),
 
   catalogue: (q: { title?: string; author?: string; isbn?: string }) =>
     json<Candidate[]>(`/api/catalogue?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][])}`),

@@ -10,7 +10,7 @@ in which they are worth doing.
 | [A](#a-the-final-capture-and-much-better-3d) | Rooms and spines as sharp as the photos | The same evening, then some weeks of work in steps | The photos; for the splats an NVIDIA card |
 | [B](#b-listen-and-read) | Listen to a book or read it, from its own page | Three steps, each useful by itself | The server, Audiobookshelf or Calibre |
 | [C](#c-open-webui) | Ask about your books in the assistant you use already | A quarter of an hour | The server |
-| [D](#d-the-same-voices-at-home) | The voices of the gallery, for everything they say | A day | The server |
+| [D](#d-the-same-voices-at-home) | The voices of the gallery, for everything they say; hearing at home | An evening; the app's part is done | The server |
 | [E](#e-markers-on-the-shelves) | A shelf is always recognised, also after a big move | A day, and an hour of sticking | Only if recognising falls short |
 | [F](#f-more-places) | The kids' room and every other shelf | Works today; half an hour per bookcase | Nothing |
 
@@ -173,30 +173,21 @@ Shelf's tools. They would have to be copied by hand, so only do it if somebody u
 
 ## D. The same voices at home
 
-**What it gives.** The voices you hear in the gallery were recorded with
-[Kokoro](https://github.com/hexgrad/kokoro). With Kokoro on the server the librarians always sound
-like that, the same on every phone, and with speech recognition at home as well nothing you say
-leaves the house.
+**What is there.** The voices of the gallery were recorded with
+[Kokoro](https://github.com/hexgrad/kokoro). The app speaks with them for everything they say, as
+soon as the voice container is switched on ([SERVER](SERVER.md#their-own-voices)).
 
-**What is there already.** The server passes speech on (`/api/voice/speak` and `/api/voice/hear`),
-every librarian has a voice in `ai/personas.py`, and the app has a player for it
-(`lib/voice.ts`). Only the switch between the two is missing.
+**What is left.**
 
-**What it takes.**
+1. Switch it on and measure. On the processor a sentence should be ready in a second or two.
+2. The gallery's voices were also made a little lower or higher afterwards. The container can't do
+   that, so Granny Weatherwax and Gandalf sound somewhat younger than their recordings.
+3. Hearing at home as well, so that nothing you say leaves the house: a server with Whisper, such as
+   [Speaches](https://github.com/speaches-ai/speaches), and a switch in the app to prefer it to the
+   phone's own recognition. Now it is only used by browsers that have none.
 
-1. A container next to Shelf. [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) only speaks,
-   on a graphics card or without one. [Speaches](https://github.com/speaches-ai/speaches) also hears,
-   with Whisper. Both talk like OpenAI.
-2. In `.env`: `SHELF_VOICE_URL` with its address and `/v1` behind it. For Kokoro-FastAPI also
-   `SHELF_SPEAKING_MODEL=kokoro`.
-3. In the app, after signing in: ask `/api/about` whether there is a voice, and if so choose it.
-   About ten lines, and a test. If the server doesn't answer, the phone's own voice goes on.
-4. Fetch the next sentence while the first one is playing, or there is a pause after each.
-
-Kokoro has no Afrikaans voice, so in Afrikaans the phone keeps speaking.
-
-**Decide first:** is there graphics memory left next to the language model? If not, the version
-without a graphics card may be fast enough for one sentence at a time. Measure that first.
+**Decide first:** is there graphics memory left next to the language model? If not, stay with the
+processor.
 
 ## E. Markers on the shelves
 

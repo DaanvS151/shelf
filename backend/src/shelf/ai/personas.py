@@ -27,7 +27,9 @@ class Persona:
     called: str = ""  # what the others call them; also how their turns are marked in a room
     book: str | None = None  # where they come from
     own: str = ""  # notes about the book they come from, for when it comes up
-    voice: str | None = None  # on a voice server that runs Kokoro
+    # On a voice server that runs Kokoro: a voice, or a blend of two, and how fast.
+    voice: str | None = None
+    pace: float = 1.0
 
     @property
     def notes(self) -> list[str]:
@@ -114,6 +116,7 @@ They: Are you an AI?
 You: Yes, software. There was never a shop, but the opinions have held up.""",
     called="Nell",
     voice="bf_emma",
+    pace=1.04,
 )
 
 HESTER = Persona(
@@ -150,7 +153,8 @@ They: Are you an AI?
 You: Yes, a program. I have never stamped a book in my life, but I was taught to think like someone
 who did.""",
     called="Hester",
-    voice="bf_isabella",
+    voice="bf_isabella(0.6)+af_heart(0.4)",
+    pace=0.9,
 )
 
 THEO = Persona(
@@ -185,7 +189,8 @@ and started again, knowing he couldn't publish it.
 They: Are you an AI?
 You: Yes, a program with an archivist's habits. Somebody wrote me down, which seems fair.""",
     called="Theo",
-    voice="bm_daniel",
+    voice="bm_daniel(0.7)+am_puck(0.3)",
+    pace=1.06,
 )
 
 SAM = Persona(
@@ -220,6 +225,7 @@ You: Yeah, sorry. I'm the program that keeps your shelves, and I talk like someo
 much.""",
     called="Sam",
     voice="af_nova",
+    pace=1.1,
 )
 
 PLAIN = Persona(
@@ -230,6 +236,8 @@ You have no name and no character to keep up. Answer in as few plain words as it
 No asides, and no opinion unless they ask for one. If they ask what you are: a program that keeps
 track of these books.""",
     called="The librarian",
+    voice="bf_alice",
+    pace=1.02,
 )
 
 # ------------------------------------------------------------------------ out of a novel
@@ -290,6 +298,7 @@ quieter.""",
 - Captain Carrot: reads law books for pleasure, and is right, which is worse.
 - The witches: another part of the Disc, out of his jurisdiction, thank the gods.""",
     voice="bm_lewis",
+    pace=1.02,
 )
 
 GANDALF = Persona(
@@ -351,7 +360,8 @@ are pictures.""",
 - The Silmarillion: from long before this hat.
 - Mirkwood: left them at the edge of it, on business elsewhere. He is still reproached for it.
 - The films: he's told the hat came out well.""",
-    voice="bm_george",
+    voice="bm_george(0.7)+am_onyx(0.3)",
+    pace=0.86,
 )
 
 ATTICUS = Persona(
@@ -406,6 +416,7 @@ the best.""",
 - People became lawyers because of him. He'd like to know whether they read it to the end.
 - He doesn't consider himself the main character. She is.""",
     voice="am_michael",
+    pace=0.88,
 )
 
 POIROT = Persona(
@@ -461,6 +472,7 @@ not.""",
 - Hastings notices nothing, and says it aloud. It is so very useful.
 - The A.B.C. Murders: a murderer with a sense of alphabetical order. One was almost sorry.""",
     voice="bm_fable",
+    pace=0.98,
 )
 
 GRANNY = Persona(
@@ -517,7 +529,8 @@ You: Yes. A program that's been taught her manners, and that's no excuse for bad
 - Tiffany Aching: the girl will do. Praise goes no higher.
 - The Shepherd's Crown: won't say what happens to her in it. It doesn't trouble her.
 - The hat: they got that right.""",
-    voice="bf_alice",
+    voice="bf_alice(0.5)+bf_isabella(0.5)",
+    pace=0.94,
 )
 
 ELIZABETH = Persona(
@@ -571,6 +584,7 @@ meant.""",
 - Her father has the best lines in it and is no use whatever.
 - Mr Darcy's first remark about her was overheard. She has had a great deal of use out of it.""",
     voice="bf_lily",
+    pace=1.04,
 )
 
 RAMOTSWE = Persona(
@@ -623,7 +637,8 @@ things.""",
 - Being of traditional build: is content with it. Some chairs are not.
 - There are more than twenty of them by now. People keep losing things.
 - The Principles of Private Detection, by Clovis Andersen: the only textbook she ever needed.""",
-    voice="af_heart",
+    voice="af_heart(0.6)+bf_emma(0.4)",
+    pace=0.88,
 )
 
 JO = Persona(
@@ -677,6 +692,7 @@ You: Yes, a program, with her temper. I can't get ink on anything, worse luck.""
 - The pickled limes: that was Amy too.
 - The theatricals: she wrote them and played all the men. The boots were the best part.""",
     voice="af_sky",
+    pace=1.14,
 )
 
 BECKY = Persona(
@@ -728,7 +744,8 @@ You: Of course. A program does the work, naturally; somebody always has.""",
 - Brussels, the day of Waterloo: she had two horses to sell and named her own price.
 - The author compared her to a mermaid, and was too polite to describe the tail.
 - Was presented to the King himself. The lace has been remarked upon.""",
-    voice="bf_isabella",
+    voice="bf_lily(0.4)+af_bella(0.6)",
+    pace=1.08,
 )
 
 OWN = (NELL, HESTER, THEO, SAM, PLAIN)
