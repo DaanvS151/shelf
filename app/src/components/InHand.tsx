@@ -6,28 +6,39 @@ import { BookOpenText, MoveRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { Verdict } from '../api';
 import type { Library } from '../data/library';
-import { change } from '../data/store';
+import { change, changeWithUndo } from '../data/store';
 import type { Id } from '../data/types';
 import { tick } from '../lib/hooks';
-import { inOrder } from '../lib/verdict';
+import { brief } from '../lib/text';
+import { inOrder, renew } from '../lib/verdict';
 import { Link, statusLine } from './Bits';
 import { ShelfPicker } from './Pickers';
 import { toast } from './Toasts';
 import { copyIn, VerdictCard } from './VerdictCard';
 
-export function InHand({ library, books, onDone }: { library: Library; books: Verdict[]; /** One of them got a place. */ onDone?: () => void }) {
+interface Props {
+  library: Library;
+  books: Verdict[];
+  /** The shelf somebody stands at: most likely the place for them. */
+  at?: Id | null;
+}
+
+export function InHand({ library, books, at: here }: Props) {
   const [placing, setPlacing] = useState<Verdict>();
-  const told = inOrder(books, library);
+  const told = inOrder(books.map((v) => renew(v, library)), library);
+  const nameOf = (shelf: Id) => brief(library.shelves.get(shelf)?.shelf.name || library.shelves.get(shelf)?.unit.name || '');
   const put = (v: Verdict, shelf?: Id) => {
     const copy = copyIn(v, library);
-    if (!copy) void change({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf });
-    else if (shelf) void change({ kind: 'move', copy: copy.id, shelf });
+    if (!copy) {
+      const undo = changeWithUndo({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
+      toast(shelf ? `Added to ${nameOf(shelf)}` : 'Added to your library', { action: { label: 'Undo', run: () => void undo() } });
+    } else if (shelf) void change({ kind: 'move', copy: copy.id, shelf });
     if (copy && shelf && library.placeOf(copy)) toast('Moved', { action: { label: 'Undo', run: () => void change({ kind: 'restore', copy: copy.id }) } });
     tick();
     setPlacing(undefined);
-    onDone?.();
   };
   const at = placing && copyIn(placing, library);
+  const near = here && library.shelves.has(here) ? here : undefined;
   return (
     <>
       <ul className={`verdicts verdicts--inhand${books.length === 1 ? ' is-one' : ''}`}>
@@ -42,6 +53,11 @@ export function InHand({ library, books, onDone }: { library: Library; books: Ve
                     <Link className="chip" to={`/book/${v.work}?copy=${copy.id}`}>
                       <BookOpenText aria-hidden /> {library.placeOf(copy) && !away ? 'Show me where' : 'Open'}
                     </Link>
+                    {near && library.placeOf(copy)?.shelf !== near && (
+                      <button type="button" className="chip" onClick={() => put(v, near)}>
+                        <MoveRight aria-hidden /> Put it on {nameOf(near)}
+                      </button>
+                    )}
                     <button type="button" className="chip" onClick={() => setPlacing(v)}>
                       <MoveRight aria-hidden /> {away || !library.placeOf(copy) ? 'Put it on a shelf' : 'It stands elsewhere'}
                     </button>
@@ -50,6 +66,24 @@ export function InHand({ library, books, onDone }: { library: Library; books: Ve
                   <Link className="chip" to={`/item/${t.item}`}>
                     <BookOpenText aria-hidden /> Look at it
                   </Link>
+                ) : t.copy ? (
+                  <>
+                    <Link className="chip chip--main" to={`/book/${t.copy.work}?copy=${t.copy.id}`}>
+                      <BookOpenText aria-hidden /> Look at yours
+                    </Link>
+                    <button type="button" className="chip" onClick={() => setPlacing(v)}>
+                      <Plus aria-hidden /> Add this one too
+                    </button>
+                  </>
+                ) : near ? (
+                  <>
+                    <button type="button" className="chip chip--main" onClick={() => put(v, near)}>
+                      <Plus aria-hidden /> Add it to {nameOf(near)}
+                    </button>
+                    <button type="button" className="chip" onClick={() => setPlacing(v)}>
+                      <Plus aria-hidden /> Add it somewhere else
+                    </button>
+                  </>
                 ) : (
                   <button type="button" className="chip chip--main" onClick={() => setPlacing(v)}>
                     <Plus aria-hidden /> Add it to the library

@@ -61,7 +61,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 | `copy` | One book in this house. Two copies of the same edition are two rows |
 | `series`, `series_entry` | All volumes of a series, also those nobody here has |
 | `room`, `unit`, `compartment` | A room, a bookcase or other place, and a shelf or part of one |
-| `placement` | What stands where now: outline, order on the shelf, and the photo it was seen in |
+| `placement` | What stands where now: outline, order on the shelf, and the photo it was seen in. A book moved by hand has no outline until the next photo, but keeps its thickness and height |
 | `location_event` | Everything that ever happened to a copy. Only added to, never changed |
 | `scan_session`, `capture`, `detection` | A scan, its photos, and each thing seen in them, with every reading |
 | `review_item` | A question for a person, with the conversation of the checker that asked it |

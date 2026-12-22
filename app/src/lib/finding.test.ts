@@ -71,6 +71,13 @@ describe('looking for a book with the camera', () => {
     expect(hunt(home(), 'Beloved', photo('Mort'))).toMatchObject({ head: 'One shelf down, to the left', way: [-1, 1] });
   });
 
+  it('with a whole bookcase in the photo it says where to come closer', () => {
+    const found = hunt(home(), 'Solaris', photo('Dune', 'Emma', 'Mort', 'Beloved'));
+    expect(found.head).toBe('Come closer');
+    expect(found.way).toBeUndefined();
+    expect(plain(found.line)).toBe('I see more than one shelf. Go to the Study · shelf A5');
+  });
+
   it('at another bookcase it names the right one', () => {
     expect(hunt(home(), 'Dune', photo('Lolita', 'Persuasion'))).toMatchObject({ head: 'Another bookcase', line: 'This is the Loft. Go to the Study · shelf A1' });
   });

@@ -49,6 +49,10 @@ accents and half words are forgiven. It also finds the volumes you don't have ye
 spines that nobody has put a name to. Nothing found? Ask about it, put it on the wish list, or add
 it by hand.
 
+**Start at home.** The first screen goes from what people come for to what can wait: search or ask,
+a shelf to browse along, all titles, what you are reading and what is off the shelves, the bookcases
+with the questions about them, and last what to look out for.
+
 **See where it stands.** The page of a book shows the book as you would hold it, with its own spine,
 so you know what to look for. It says on which shelf that is, and shows the photo: first the
 bookcase, then the shelf, then the spine. From there you take it out, lend it, move it or put it
@@ -59,13 +63,14 @@ person how far they are, their stars and their notes.
 **Scan.** One photo per shelf. The app finds out by itself which shelf a photo shows, compares it
 with what it knew, and says what is new, what moved and what it no longer sees. The result is
 applied at once and can be undone as a whole. Every spine is outlined on the photo, so you can see
-how it was read. If the model at home is asleep, the photos wait for it.
+how it was read. If the model at home is asleep, the photos wait for it. One
+book in your hand works too: you hear whether you have it, and a new one goes to the shelf you say.
 
 **Answer a question.** What it isn't sure of, it asks: yes, another book, or not a book. A hint in
 your own words sends it off to try again.
 
 **Lens.** For in a shop. Point the camera at a book, a pile, a whole shelf or a barcode, and hear
-whether you have it or whether it fills a gap in a series.
+whether you have it or whether it fills a gap in a series. What you don't have yet can go on the wish list.
 
 **Talk to the librarian.** By voice or in writing. The librarian knows the whole catalogue by heart
 and shows the books it names. You choose who answers: one of the app's own librarians, somebody out

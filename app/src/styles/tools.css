@@ -143,6 +143,15 @@ details.more[open] > summary::after {
 .changed + .log {
   margin-top: 6px;
 }
+/* A long report: the way back stays in sight. */
+.report > .topbar {
+  background: var(--wall);
+  color: var(--on-wall);
+}
+.report .page--head {
+  padding-top: 4px;
+}
+
 /* A ribbon out of the top of every book that changed. */
 .row__book.is-marked::before {
   content: '';
@@ -251,6 +260,23 @@ details.more[open] > summary::after {
 .finder__map .drawing__case {
   fill: none;
   stroke: rgb(255 255 255 / 0.7);
+}
+/* Without a picture to lie on it is the picture itself, above the words. */
+.finder__none .finder__map {
+  position: static;
+  height: auto;
+  padding: 6px 14px;
+  background: none;
+}
+.finder__none .finder__map .drawing {
+  height: clamp(90px, 19dvh, 170px);
+}
+.finder__map span {
+  display: block;
+  padding-top: 6px;
+  color: #bcd6ea;
+  font-size: 14.5px;
+  font-weight: 600;
 }
 
 .shutter {
@@ -474,6 +500,13 @@ details.more[open] > summary::after {
   line-height: 1.25;
   text-align: center;
 }
+.reading:not(.is-live) figcaption:has(span:empty) {
+  display: none;
+}
+/* With a question under it, small enough to see both. */
+.ask-photo .reading__photo {
+  width: min(100%, 30dvh * var(--shape));
+}
 .reading figcaption b {
   display: -webkit-box;
   overflow: hidden;
@@ -663,11 +696,6 @@ details.more[open] > summary::after {
   outline: 2.5px solid #fff;
   outline-offset: 2px;
 }
-.lostphotos,
-.lostphotos section {
-  display: grid;
-  gap: 14px;
-}
 .waiting__photos svg {
   position: absolute;
   right: 5px;
@@ -716,6 +744,13 @@ details.more[open] > summary::after {
   gap: 12px;
   padding: 12px 16px 20px;
 }
+/* Its place, also when the keyboard button beside it has become a field above it. */
+.lens.is-open .lens__controls > .talkbutton {
+  grid-column: 2;
+}
+.lens__controls > .talkbutton ~ .round {
+  grid-column: 3;
+}
 /* Without a live camera the ways to a photo say what they are. */
 .lens__controls.is-ways {
   grid-template-columns: 1fr auto;
@@ -730,8 +765,28 @@ details.more[open] > summary::after {
 .lens__next {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+}
+.lens__next .button {
+  padding-inline: 18px;
+}
+.lens__photos {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  justify-self: start;
+  min-width: 60px;
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.lens__drawing {
+  display: block;
+  cursor: pointer;
 }
 /* The photo fills the finder; the rest of it is a swipe away. */
 .shot {
@@ -759,11 +814,24 @@ details.more[open] > summary::after {
   gap: 8px;
 }
 .lens__none h2,
-.lens__sum {
+.lens__sum h2 {
   font-size: 21px;
 }
-.lens__none p {
+.lens__none p,
+.lens__sum p {
   color: var(--ink-2);
+}
+.lens__sum p {
+  margin-top: 4px;
+  font-size: 15px;
+}
+/* On a white cover the buttons over the photo have to be seen too. */
+.lens.is-open .finder .finder__top .round {
+  background: rgb(5 9 12 / 0.5);
+}
+.lens.is-blind .lens__panel > .finder__top {
+  position: static;
+  background: none;
 }
 /* A lamp moves over the picture while it is being read. */
 .lens__reading {
@@ -812,11 +880,22 @@ details.more[open] > summary::after {
 .mark.is-marked {
   background: rgb(255 255 255 / 0.3);
 }
+/* Half over the foot of a spine, or the end of one that lies, so it hides no title. Never wider than the book. */
 .mark .badge {
   position: absolute;
-  top: 6px;
+  bottom: 0;
   left: 50%;
-  translate: -50% 0;
+  width: clamp(13px, var(--thick), 24px);
+  height: clamp(13px, var(--thick), 24px);
+  translate: -50% 50%;
+}
+.mark.is-lying .badge {
+  inset: 50% 0 auto auto;
+  translate: 50% -50%;
+}
+.mark .badge svg.lucide {
+  width: 64%;
+  height: 64%;
 }
 /* Looking for one book: it stands in the light, and the line round it is drawn by hand. */
 .pointer {
@@ -1094,9 +1173,44 @@ li.is-marked .chip {
   display: grid;
   align-content: start;
   gap: 14px;
-  padding: 26px var(--side) 10px;
+  padding: 26px var(--side) 30px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* More of it below: the last line fades. */
+.lens .answer {
+  mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
+}
+.answer__one {
+  display: grid;
+  gap: 14px;
+}
+.answer__one + .answer__one {
+  margin-top: 12px;
+}
+.answer--start {
+  justify-items: center;
+  align-content: safe center;
+  text-align: center;
+}
+@media (max-height: 760px) {
+  .answer--start {
+    gap: 10px;
+  }
+  .answer--start .face {
+    width: 64px;
+    height: 64px;
+  }
+}
+.answer__starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.lens.is-blind .answer .chip {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
 }
 .answer__heard {
   color: var(--ink-2);
@@ -1190,7 +1304,7 @@ li.is-marked .chip {
 }
 .mentioned b {
   overflow: hidden;
-  font: 600 16px/1.25 var(--title);
+  font: 600 16px/1.4 var(--title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1223,7 +1337,11 @@ li.is-marked .chip {
   margin-inline: auto;
 }
 .lens.is-blind .answer {
-  padding-top: calc(34px + env(safe-area-inset-top));
+  padding-top: 12px;
+}
+/* The buttons are down here, so what was done is told over the photo. */
+:root:has(.lens.is-open) .toasts {
+  inset: calc(66px + env(safe-area-inset-top)) 14px auto;
 }
 .lens.is-blind .answer__heard {
   color: var(--on-wall-2);
@@ -1254,8 +1372,34 @@ li.is-marked .chip {
   .lens.is-blind {
     grid-template: 1fr / 1fr;
   }
+  :root:has(.lens.is-open:not(.is-blind)) .toasts {
+    right: 44%;
+  }
 }
 @media (orientation: landscape) and (max-height: 560px) {
+  /* The live picture as large as it can be, with the buttons where the thumb is. */
+  .lens.is-live {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .lens.is-live .lens__panel {
+    max-height: none;
+  }
+  .lens.is-live .lens__controls {
+    grid-template: 1fr auto 1fr / auto;
+    justify-items: center;
+    height: 100%;
+    padding: 10px 14px;
+  }
+  .lens.is-live .lens__controls > * {
+    justify-self: center;
+    margin: 0;
+  }
+  .lens.is-live .lens__photos {
+    align-self: start;
+  }
+  .lens.is-live .talkbutton {
+    align-self: end;
+  }
   .lens .goodphoto {
     display: none;
   }

@@ -28,7 +28,7 @@ export function VerdictCard({ verdict: v, told, library, big, children }: { verd
   const work = v.work ? library.book(v.work)?.work : undefined;
   return (
     <article className={`verdict is-${told.tone}`}>
-      <Cover title={v.title} author={v.authors[0]} image={work?.cover} url={v.coverUrl} colour={copy && library.placeOf(copy)?.colour} width={big ? 88 : 46} />
+      <Cover title={v.title} author={v.authors[0]} image={work?.cover} url={v.coverUrl} colour={(copy && library.placeOf(copy)?.colour) ?? v.colour} width={big ? 88 : 46} />
       <div className="verdict__text">
         <p className="verdict__head">
           <Badge tone={told.tone} /> {told.head}
@@ -36,6 +36,7 @@ export function VerdictCard({ verdict: v, told, library, big, children }: { verd
         <h3>{v.title}</h3>
         <p>{[v.authors.slice(0, 2).join(' & '), v.year].filter(Boolean).join(' · ')}</p>
         {told.line && <p className={copy && statusLine(copy) ? 'is-missing' : 'verdict__line'}>{told.line}</p>}
+        {told.doubt && (big || told.hint) && <p className="verdict__line">{told.doubt}</p>}
         <div className="verdict__buttons">{children}</div>
       </div>
     </article>

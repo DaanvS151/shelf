@@ -4,7 +4,7 @@ import { Library } from '../data/library';
 import type { Id, Item, Snapshot } from '../data/types';
 import { keep } from '../lib/keep';
 import type { Turn } from './claude';
-import { ask, briefing, catalogue, Citations, closer, type Prompts } from './librarian';
+import { ask, briefing, catalogue, Citations, closer, halfRead, type Prompts } from './librarian';
 
 const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
 const home = (more: Partial<Snapshot> = {}) =>
@@ -64,6 +64,13 @@ describe('what the librarian knows', () => {
     expect(text).toContain('Dune: have 1. Dune; missing 2. Dune Messiah');
     expect(text).toMatch(/^3 titles read so far; 1 more books stand on the shelves/);
     expect(text).toContain('## Study, bottom shelf (and 1 not read yet)');
+  });
+
+  it('is what could be read on spines nobody has confirmed, too', () => {
+    const { data } = home();
+    const more: Item[] = [{ id: 'i5', kind: 'book', label: 'AGATHA CHRISTIE', shelf: 'low', where: where('bottom shelf') }, { id: 'owl', kind: 'prop', label: 'Owl', shelf: 'low', where: where('bottom shelf') }];
+    expect(halfRead(home({ items: [...data.items, ...more] })).split('\n').at(-1)).toBe('Study, White bookcase, bottom shelf: AGATHA CHRISTIE');
+    expect(halfRead(home())).toBe('');
   });
 
   it('keeps its numbers while the talk goes on, also when the library changes', () => {

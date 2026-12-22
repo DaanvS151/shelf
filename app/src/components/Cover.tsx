@@ -61,7 +61,7 @@ export function Cover({
   return (
     <span
       className={`cover cover--set${small ? ' cover--small' : ''}${ghost ? ' cover--ghost' : ''}`}
-      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 2.1 : Math.max(9.5, 2 + 0.6 * letters(title))) }}
+      style={{ width, ...(ghost ? {} : { background: cloth, color: inkOn(cloth) }), fontSize: width / (small ? 2.1 : Math.max(9.5, 2.2 + 0.64 * letters(title))) }}
       data-held={held}
       aria-hidden
     >

@@ -1,5 +1,7 @@
 """Filling in synopses, covers and series, with a stand-in for the book sites."""
 
+from datetime import UTC, datetime
+
 import httpx
 import pytest
 from sqlalchemy import select, text
@@ -8,7 +10,7 @@ from shelf.db.models import Series, SeriesEntry, Work
 from shelf.domain.types import BookCandidate
 from shelf.metadata.base import create_http_client
 from shelf.services.catalog import save_copy
-from shelf.services.enrich import Enricher
+from shelf.services.enrich import Enricher, renewed
 from shelf.services.snapshot import build_snapshot
 from shelf.storage import Storage
 from tests.fake_web import AUTHORS, FakeWeb, _cover
@@ -154,3 +156,32 @@ async def test_a_cover_is_only_fetched_from_the_site_that_has_them(sessions, tmp
         await Enricher(sessions, Storage(tmp_path), client).run(library_id)
     assert web.requests
     assert "192.168.1.1" not in {request.url.host for request in web.requests}
+
+
+def volume(number: float | None, title: str, year: int | None, source: str | None = "Q1"):
+    ids = {"wikidata": source} if source else {}
+    return {"title": title, "number": number, "position": None, "year": year, "ids": ids}
+
+
+OLD = [volume(1, "Dune", 1965), volume(2, "Dune Messiah", 1969)]
+
+
+@pytest.mark.parametrize(
+    ("ours", "fetched", "after"),
+    [
+        # Nothing yet, or another source that has more of it.
+        ([], None, ["Dune", "Dune Messiah", "Dune Encyclopedia", "Heretics"]),
+        (OLD, None, ["Dune", "Dune Messiah", "Dune Encyclopedia", "Heretics"]),
+        # Somebody left out the encyclopedia. It doesn't come back with what is really new.
+        (OLD, 2026, ["Dune", "Dune Messiah", "Heretics"]),
+        # Written by hand from beginning to end.
+        ([volume(1, "Duin", 1965, None)], None, ["Duin", "Heretics"]),
+    ],
+)
+def test_a_list_that_was_put_right_stays_so(ours, fetched, after):
+    at = datetime(fetched, 3, 1, tzinfo=UTC) if fetched else None
+    new = volume(3, "Heretics", datetime.now(UTC).year + 1)
+    theirs = [volume(1, "Dune", 1899), OLD[1], volume(2.5, "Dune Encyclopedia", 1984), new]
+    list_now = renewed(Series(name="Dune", members=ours, members_fetched_at=at), theirs)
+    assert [m["title"] for m in list_now] == after
+    assert not ours or list_now[0]["year"] == 1965

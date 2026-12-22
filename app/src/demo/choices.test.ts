@@ -35,6 +35,19 @@ it('a choice and the talk are still there after a reload', async () => {
   expect([next.keep.get('librarian'), next.keep.get('theme')]).toEqual(['vimes', undefined]);
 });
 
+it('is written at once, and what follows soon after goes together', async () => {
+  const stored = new Map<string, unknown>();
+  const { keep, ready } = await open(stored);
+  await ready;
+  keep.set('sound', 'off');
+  expect(stored.get('choices')).toEqual({ kept: { sound: 'off' } });
+  keep.set('librarian', 'vimes');
+  keep.set('librarian', 'granny');
+  expect(stored.get('choices')).toEqual({ kept: { sound: 'off' } });
+  await vi.advanceTimersByTimeAsync(1300);
+  expect(stored.get('choices')).toEqual({ kept: { sound: 'off', librarian: 'granny' } });
+});
+
 it('is written at once when the page goes', async () => {
   const stored = new Map<string, unknown>();
   const { keep, ready } = await open(stored);

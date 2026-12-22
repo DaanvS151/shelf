@@ -1,13 +1,11 @@
 /** A panel that comes up from the bottom of the screen, on the native <dialog>. */
 import { X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { cover } from '../lib/router';
+import { useCover } from '../lib/router';
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  useEffect(() => cover(() => close.current()), []);
+  useCover(true, onClose);
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();

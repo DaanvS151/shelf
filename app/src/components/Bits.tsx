@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, type AnchorHTMLAttributes, type MouseEvent, ty
 import type { Book, Library } from '../data/library';
 import type { Copy, Item, Reading, Series } from '../data/types';
 import { go, goBack } from '../lib/router';
-import { brief, capital, volumeNumber, when } from '../lib/text';
+import { brief, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
 import { Spine } from './Spine';
 import { heldIn, runOf } from '../data/types';
@@ -94,8 +94,10 @@ function Mine({ of: { status, rating } }: { of: Reading }) {
 
 /** Where the copies of one book are, when there are more. */
 export function copiesLine(book: Book): string {
-  const where = book.copies.map((copy, n) => (copy.status !== 'on_shelf' && statusLine(copy)) || (book.places[n] ? book.places[n].where.room : 'no place yet'));
-  return capital(new Set(where).size === 1 ? `${where.length} copies, ${where[0]}` : `${where.length} copies: ${where.join(' and ')}`);
+  const where = book.copies.map((copy, n) => (copy.status !== 'on_shelf' && statusLine(copy)) || (book.places[n] ? placeLine(book.places[n]) : 'no place yet'));
+  if (new Set(where).size === 1) return `${where.length} copies, ${where[0]}`;
+  const room = book.places[0]?.where.room;
+  return `${where.length} copies: ${where.map((at, n) => (n && room && at.startsWith(`${room} · `) ? at.slice(room.length + 3) : at)).join(' and ')}`;
 }
 
 const Copies = ({ book }: { book: Book }) => (

@@ -115,6 +115,7 @@ export const menu = (page: Page, name: string) => page.getByRole('navigation', {
 /** Taps a button that asks for a photo, and chooses one that is on this phone. */
 export const choosePhoto = (button: Locator, name: string) => choosePhotos(button, name);
 export async function choosePhotos(button: Locator, ...names: string[]) {
+  await button.page().waitForTimeout(500); // sooner on the same spot is a double tap, which does one thing (lib/taps.ts)
   const [chooser] = await Promise.all([button.page().waitForEvent('filechooser'), button.tap()]);
   await chooser.setFiles(names.map((name) => join(process.env.SHELF_E2E_PHOTOS!, `${name}.jpg`)));
 }

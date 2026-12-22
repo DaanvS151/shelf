@@ -6,7 +6,7 @@ import unicodedata
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from shelf.ai.schemas import SpineReading
@@ -356,13 +356,35 @@ def identify_copy(
     confirmed: bool = True,
 ) -> None:
     """Correct which book an existing copy is."""
+    work = session.get(Work, copy.work_id) if copy.work_id else None
+    alike = work and title_similarity(work.title, book.title, book.subtitle) >= SAME_WORK_TITLE
+    if work and alike and book.source == "manual" and not book.authors:
+        # Only the title was typed again, so it is still by the same people.
+        book = book.model_copy(update={"authors": work_authors(session, work.id)})
     work = save_work(session, copy.library_id, book, reading)
     edition = save_edition(session, copy.library_id, work, book, reading)
     if copy.work_id != work.id:
         copy.art = None  # that was how the other book looks
     copy.work_id, copy.edition_id = work.id, edition.id if edition else None
     copy.confirmed, copy.confidence = confirmed, 1.0 if confirmed else copy.confidence
+    if book.source == "manual":
+        _respell(session, copy.library_id, work, book)
     session.flush()
+
+
+def _respell(session: Session, library_id: uuid.UUID, work: Work, book: BookCandidate) -> None:
+    """Somebody typed what the book is called, so those are the words, also when we knew it by a
+    title that is a little different. What another household has as well is not ours to rename."""
+    elsewhere = select(Copy.id).where(Copy.work_id == work.id, Copy.library_id != library_id)
+    if session.scalar(elsewhere.limit(1)):
+        return
+    work.title = " ".join(book.title.split())[:500]
+    if not book.authors:
+        return
+    session.execute(delete(WorkAuthor).where(WorkAuthor.work_id == work.id))
+    writers = dict.fromkeys(find_author(session, library_id, name).id for name in book.authors)
+    for position, author in enumerate(writers):
+        session.add(WorkAuthor(work_id=work.id, author_id=author, position=position))
 
 
 # ----------------------------------------------------------------------- matcher's view

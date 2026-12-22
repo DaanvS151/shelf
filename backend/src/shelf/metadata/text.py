@@ -192,6 +192,9 @@ _CUT_OFF = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE_END = re.compile(r"[.!?…][\"\u201d\u2019)]*(?=\s|$)")
+# "…to an end.Taking us from": the source lost the space or the line break between the two.
+_GLUED = re.compile(r"(?<=[a-z\d.][.!?…])(?=[A-Z][a-z])")
+_PRINTING = re.compile(r"\s*From the [\w ]{0,20}(?:Hardcover|Paperback) edition\.?$")
 
 
 def plain_text(text: str | None) -> str | None:
@@ -204,6 +207,7 @@ def plain_text(text: str | None) -> str | None:
     text = _HTML.sub("", text).replace("**", "").replace("__", "").replace("\r", "")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip(" \n*_-")
+    text = _PRINTING.sub("", _GLUED.sub(" ", text))
     if _CUT_OFF.search(text):
         # The source itself stops in the middle of a word: end at the last whole sentence.
         ends = [m.end() for m in _SENTENCE_END.finditer(text)]

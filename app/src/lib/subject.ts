@@ -6,7 +6,6 @@
  * "item:<id>". What is told about it names a book of ours as "Dune [book:<id>]"; the librarian gets
  * the number that book has in the catalogue instead.
  */
-import type { Verdict } from '../api';
 import type { Book, Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id } from '../data/types';
 import { keep } from './keep';
@@ -37,7 +36,7 @@ export function subjectOn({ name, params, query }: Route): string | undefined {
   return KINDS[name] && params.id && `${KINDS[name]}:${params.id}`;
 }
 
-const named = (book: Book) => `${book.work.title} [book:${book.work.id}]${book.authors.length ? ` by ${book.authors.map((a) => a.name).join(' and ')}` : ''}`;
+export const named = (book: Book) => `${book.work.title} [book:${book.work.id}]${book.authors.length ? ` by ${book.authors.map((a) => a.name).join(' and ')}` : ''}`;
 const list = (books: Book[], most: number) => books.slice(0, most).map(named).join('; ') + (books.length > most ? `; and ${books.length - most} more` : '');
 const cut = (text: string, most: number) => (text.length > most ? `${text.slice(0, most)}…` : text);
 const READ: Record<string, string> = { read: 'They have read it.', reading: 'They are reading it now.', abandoned: 'They gave up on it.', unread: "They haven't read it yet." };
@@ -189,18 +188,6 @@ export function lookedAt(key?: string) {
 }
 
 // ----------------------------------------------------------------------- for the librarian
-
-/** What the lens made of a photo. */
-export function seenThroughLens(library: Library, books: Verdict[], marked?: number): string {
-  const one = (v: Verdict) => {
-    const ours = v.work && library.book(v.work);
-    const have = { have: 'they have it', inside: 'they have it in a collection', wished: 'on their wish list, not in the house', missing: `not in the house; it would fill a gap in ${v.series?.name ?? 'a series'}`, new: 'not in the house' }[v.verdict];
-    return `${ours ? named(ours) : `${v.title}${v.authors.length ? ` by ${v.authors.join(' and ')}` : ''}`} (${have})`;
-  };
-  const chosen = marked === undefined ? undefined : books[marked];
-  if (books.length === 1) return `In the photo is the book ${one(books[0])}.`;
-  return [chosen && `In the photo they have tapped the book ${one(chosen)}.`, books.length > 1 && `In the photo: ${books.slice(0, 40).map(one).join('; ')}.`].filter(Boolean).join('\n');
-}
 
 /**
  * All of it as text: the first line says what is in front of them, and is all that is kept of it

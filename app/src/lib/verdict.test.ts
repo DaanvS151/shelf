@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Verdict } from '../api';
 import { Library } from '../data/library';
 import type { Copy, Item } from '../data/types';
-import { inOrder, tell, tellAll } from './verdict';
+import { inOrder, renew, seenThroughLens, summary, tell, tellAll } from './verdict';
 
 // The pieces that write a place also draw links; nobody taps one here.
 vi.mock('./router', () => ({ go: () => {}, goBack: () => {}, carriedAs: () => 'spine', reducedMotion: () => true }));
@@ -115,8 +115,8 @@ describe('a whole shelf in a shop', () => {
     expect(tellAll([have, seen('new', { title: 'A' }), seen('wished', { title: 'Stoner' }), gap('Mort')], ours)).toBe(
       'I see 4 books. Mort would fill a gap. Stoner is on your wish list. You have Dune.',
     );
-    expect(tellAll([gap('Mort'), gap('Sourcery'), seen('new')], ours)).toBe("I see 3 books. Mort and Sourcery would fill gaps. You don't have any of them.");
-    expect(tellAll([have, have, seen('new')], ours)).toBe('I see 3 books. You have 2 of them.');
+    expect(tellAll([gap('Mort'), gap('Sourcery'), seen('new', { title: 'A' })], ours)).toBe("I see 3 books. Mort and Sourcery would fill gaps. You don't have any of them.");
+    expect(tellAll([have, have, seen('new', { title: 'A' })], ours)).toBe('I see 3 books. You have 2 of them.');
     expect(tellAll([have, have], ours)).toBe('I see 2 books. You have them all.');
   });
 
@@ -126,5 +126,81 @@ describe('a whole shelf in a shop', () => {
 
   it('of one book is that book', () => {
     expect(tellAll([gap('Mort')], ours)).toBe(tell(gap('Mort'), ours).say);
+  });
+});
+
+/** A spine that nobody has recognised. */
+const unread = (id: string, label?: string, more: Partial<Item> = {}): Item => ({ ...onShelf(id, { room: 'Loft', shelf: 'top shelf' }), id, copy: undefined, label, ...more });
+
+describe('a book that may be ours after all', () => {
+  const other = seen('new', { title: 'Emma', authors: ['Jane Austen'] });
+
+  it('is, when a spine reads like it, in whatever order', () => {
+    const ours = library([], [unread('i1', 'Herman Melville: Treasury of World Masterpieces')]);
+    expect(tell(seen('new', { title: 'Treasury of World Masterpieces: Herman Melville', authors: ['Herman Melville'] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+  });
+
+  it('is, when it stands on the spine or inside a book we call something else', () => {
+    const ours = library([dune({ work: 'novels', text: 'JANE AUSTEN | Emma and Other Stories', contents: ['dune'] })], [onShelf('c1')]);
+    for (const title of ['Emma and Other Novels', 'Emma', 'Dune']) expect(tell(seen('new', { title, authors: [] }), ours), title).toMatchObject({ head: 'Probably yours', line: 'Yours is called The Complete Novels · Study · middle, 3rd shelf', copy: { id: 'c1' } });
+  });
+
+  it('is never said not to be here while a spine gives only the name of its writer', () => {
+    const told = tell(other, library([], [unread('i1', 'JANE AUSTEN')]));
+    expect(told).toMatchObject({ head: 'Not found in your library', hint: 'i1', doubt: 'But a spine here says only “JANE AUSTEN”: Loft · top shelf' });
+    expect(told.say).toContain('As far as I know');
+  });
+
+  it('may be one of those that nobody has recognised', () => {
+    expect(tell(other, library([], [unread('i1'), unread('i2')])).doubt).toBe('2 books here haven’t been recognised yet, so it may be one of those');
+    expect(tell(other, none)).toMatchObject({ head: 'Not in your library' });
+  });
+});
+
+describe('what the lens saw, in the library as it is now', () => {
+  const messiah = seen('missing', { title: 'Dune Messiah', series: { id: 's', name: 'Dune', number: 2, have: [1], missing: [2], of: 2 } });
+  const now = (work?: string, wished = false) => {
+    const { data } = library([dune(), dune({ id: 'c2', work: 'messiah' })].slice(0, work ? 2 : 1), []);
+    return new Library({
+      ...data,
+      works: [...data.works, { id: 'messiah', title: 'Dune Messiah' }],
+      series: [{ id: 's', name: 'Dune', volumes: [{ title: 'Dune', number: 1, work: 'dune' }, { title: 'Dune Messiah', number: 2, work }] }],
+      wishlist: wished ? [{ id: 'w', title: 'Dune Messiah' }] : [],
+    });
+  };
+
+  it('a book that was bought is ours, and its gap is filled', () => {
+    expect(renew(messiah, now('messiah'))).toMatchObject({ verdict: 'have', work: 'messiah', copies: ['c2'], series: { have: [1, 2], missing: [] } });
+    expect(renew(messiah, now())).toMatchObject({ verdict: 'missing', series: { have: [1] } });
+  });
+
+  it('a wish is one, and still says which gap it fills', () => {
+    const wish = renew(messiah, now(undefined, true));
+    expect(tell(wish, now(undefined, true))).toMatchObject({ head: 'On your wish list', line: 'No. 2 of Dune. You have number 1' });
+  });
+
+  it('a book that has gone isn’t ours any more', () => {
+    expect(renew(seen('have', { work: 'dune', copies: ['c1'] }), none)).toMatchObject({ verdict: 'new', copies: undefined });
+  });
+});
+
+describe('a photo of many books', () => {
+  const row = (count: number, wide: number) => Array.from({ length: count }, (_, n) => seen('new', { title: `Book ${n}`, box: [n * wide, 100, (n + 1) * wide, 700] }));
+
+  it('from far away isn’t the whole of it', () => {
+    expect(summary(row(6, 60), none)).toEqual({ head: '6 books, none of them yours', line: undefined });
+    expect(summary(row(6, 12), none)).toMatchObject({ head: 'I could read 6, none of them yours', line: 'Come closer, one shelf at a time, for the rest.' });
+    expect(summary(row(15, 60), none).head).toBe('I could read 15, none of them yours');
+  });
+
+  it('is told to the librarian as it stands there', () => {
+    const at = (title: string, box: Verdict['box']) => seen('new', { title, authors: [], box });
+    const shelf = [at('Right', [600, 120, 660, 700]), at('Left', [100, 180, 160, 700]), at('Middle', [300, 100, 360, 700])];
+    expect(seenThroughLens(none, shelf, 1)).toBe(
+      'In the photo they have tapped the book Left (not in the house as far as we know). "This one" is that book.\nIn the photo, from left to right, and what lies in a pile from the top: 1. Left (not in the house as far as we know); 2. Middle (not in the house as far as we know); 3. Right (not in the house as far as we know).',
+    );
+    const pile = [at('Bottom', [100, 500, 800, 600]), at('Top', [150, 300, 700, 400]), at('Between', [90, 400, 800, 500])];
+    expect(seenThroughLens(none, pile)).toMatch(/1\. Top .*2\. Between .*3\. Bottom /);
+    expect(seenThroughLens(library([], [unread('i1', 'Emma')]), [seen('new', { title: 'Emma', authors: [] })])).toContain('probably theirs: a spine that reads like it, not confirmed yet, stands in Loft · top shelf');
   });
 });

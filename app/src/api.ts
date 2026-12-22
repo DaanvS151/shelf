@@ -63,10 +63,16 @@ export interface Capture {
   placed: boolean;
   found?: number | null;
   spines?: Outline[] | null;
-  /** One to three books that aren't on a shelf we know: which they are, and whether we have them. */
+  /** Books that somebody holds or has put down: which they are, and whether we have them. Empty when it can't be read. */
   loose?: Verdict[] | null;
-  /** The model at home isn't on. The photo is read as soon as it is. */
+  /** Somebody chose `shelf`, but as far as we know most of these books stand on this one. */
+  elsewhere?: Id | null;
+  /** Its scan is over and nothing came of this photo. Somebody can still say what it shows. */
+  left?: boolean | null;
+  /** The model at home isn't on, or in the preview there is no connection. The photo is read as soon as there is. */
   waiting?: boolean | null;
+  /** In the answer to `placePhoto`: the scan it is in now. */
+  scan?: Id;
 }
 
 export interface Scan {
@@ -84,6 +90,10 @@ export interface Scan {
   error?: string | null;
   /** False when it is too late to undo it. */
   undoable?: boolean;
+  /** How many books are on the photos, a book on two of them counted once. Known once it is finished. */
+  books?: number | null;
+  /** What somebody should know about the photos: that one shows a whole bookcase, say. */
+  note?: string | null;
   captures?: Capture[];
   entries?: ScanEntry[];
 }
@@ -103,6 +113,8 @@ export interface Verdict {
   box?: [x0: number, y0: number, x1: number, y1: number];
   year?: number;
   coverUrl?: string;
+  /** The colour it has in the photo. */
+  colour?: string;
   /** The catalogue record; goes back unchanged to add or wish for the book. */
   book?: Record<string, unknown>;
   series?: {
@@ -229,8 +241,8 @@ export const api = {
   startScan: () => post<Scan>('/api/scans'),
   scan: (id: Id) => json<Scan>(`/api/scans/${id}`),
   addPhoto: (scan: Id, photo: Blob, shelf?: Id) => send<Capture>(`/api/scans/${scan}/photos`, { photo, shelf }),
-  /** Says which shelf a photo shows. One that couldn't be read is read again. */
-  placePhoto: (scan: Id, capture: Id, shelf?: Id | null) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf }),
+  /** Says what a photo shows: this shelf, or a book in somebody's `hand`. One that couldn't be read is read again. */
+  placePhoto: (scan: Id, capture: Id, shelf?: Id | null, hand?: boolean) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf, hand }),
   dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),

@@ -85,6 +85,20 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
   return `${head}.\n${lines.join('\n')}`;
 }
 
+const HALF_READ =
+  "What could be read on spines that aren't in the catalogue, by shelf. They have no number. When they ask about a book or a writer that one of these fits, say it is probably here and on which shelf, and that it hasn't been confirmed yet.";
+/** What could be read of the spines that nobody has confirmed: enough to say that a book is probably here (backend ai/librarian.py). */
+export function halfRead(library: Library): string {
+  const lines = library.data.units.flatMap((unit) =>
+    unit.compartments.flatMap((shelf) => {
+      const spines = library.itemsOn(shelf.id).flatMap((i) => (i.kind === 'book' && !i.copy && (i.label || i.question?.candidate?.title)) || []);
+      const place = [library.rooms.get(unit.room)?.name, unit.name, shelf.name].filter(Boolean).join(', ');
+      return spines.length ? `${place}: ${spines.join('; ')}` : [];
+    }),
+  );
+  return lines.length ? `# Spines nobody has confirmed yet\n\n${HALF_READ}\n\n${lines.join('\n')}` : '';
+}
+
 /** Takes the numbers out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book. "[+Stoner | John Williams]" is one that isn't here. */
 export class Citations {
   private held = '';
@@ -246,9 +260,10 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const setting = [
     prompts.instructions,
     `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
+    halfRead(library),
     `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
     `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
   const screen = withNumbers(asked.screen ?? '', talk.numbers);
   const said = question(screen === talk.screen ? screen.split('\n', 1)[0] : screen, asked.text);
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);

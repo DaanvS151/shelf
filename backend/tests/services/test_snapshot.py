@@ -12,7 +12,7 @@ from sqlalchemy import select
 
 from shelf.db.models import Origin, Placement, Series, SeriesEntry, Work
 from shelf.domain.types import ItemKind, Orientation
-from shelf.services.snapshot import _readable, tidy_subjects
+from shelf.services.snapshot import tidy_subjects
 from tests.services.test_ops import Home, server, signed_in
 from tests.virtual_shelf import row
 
@@ -253,17 +253,20 @@ def test_a_book_nobody_named_is_not_shown_as_raw_spine_text(home):
     assert labels == {"Graham Greene, Heinemann", "TEA | COFFEE"}
 
 
-@pytest.mark.parametrize(
-    ("catalogued", "shown"),
-    [
-        (
-            "A golden era comes to an end.Taking us there.",
-            "A golden era comes to an end. Taking us there.",
-        ),
-        ("Try me...Test me...Taste me.", "Try me... Test me... Taste me."),
-        ("By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.", None),
-        ("He keeps his family alive.From the Hardcover edition.", "He keeps his family alive."),
-    ],
-)
-def test_what_a_book_is_about_reads_as_sentences(catalogued, shown):
-    assert _readable(catalogued) == (shown or catalogued)
+def test_the_newest_book_can_be_told_from_one_of_the_same_day(home):
+    for title in ("Kindred", "Fledgling"):
+        home.op("add_book", book=by_hand(title, "Octavia E. Butler"))
+    kindred, fledgling = (home.copy(t)["added"] for t in ("Kindred", "Fledgling"))
+    assert "T" in kindred and kindred < fledgling
+
+
+def test_a_series_nobody_has_a_list_of_is_never_called_complete(home):
+    for title in (WALK, DESIRE):
+        home.op("add_book", book=by_hand(title, MAHFOUZ))
+    link_series(home, (WALK, 1), (DESIRE, 2))
+    (series,) = home.see()["series"]
+    assert "partial" not in series
+    with home.sessions.begin() as db:
+        db.get_one(Series, uuid.UUID(series["id"])).members = []
+    (series,) = home.see()["series"]
+    assert series["partial"] and [v["title"] for v in series["volumes"]] == [WALK, DESIRE]

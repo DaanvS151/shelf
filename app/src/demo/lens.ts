@@ -1,7 +1,7 @@
 /** "Do I have this?" in the preview: Claude reads the photo, the library decides (backend services/lens.py). */
 import type { Verdict } from '../api';
-import { fold, type Library } from '../data/library';
-import { heldIn, type Id, type Series, type Volume, type Work } from '../data/types';
+import { fold, inWords, type Library } from '../data/library';
+import { heldIn, type Copy, type Id, type Series, type Volume, type Work } from '../data/types';
 import { claude, explain, listed } from './claude';
 import { cut, load } from './image';
 import { sameAuthors, sameTitle, seriesKey } from './match';
@@ -38,6 +38,8 @@ export async function look(photo: Blob, library: Library, instructions: string, 
   try {
     read = await sample.json(`${instructions}\n${wanted ? lookingFor(wanted, library) : ''}${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
   } catch (error) {
+    const { code, reason } = (error ?? {}) as { code?: string; reason?: string };
+    if ((reason ?? code) === 'refused') throw new Error('This photo can’t be looked at. Take it again, or choose another one.');
     throw explain(error);
   }
   return listed(read, 'books').filter((b) => typeof b.title === 'string' && b.title).map((raw) => check(found(raw), library, raw, wanted));
@@ -56,6 +58,23 @@ const parts = (title: string) => {
   const [, main, more = ''] = /^(.*?)(?:\s*(?:[:;([]|\s[-–—]\s)\s*(.*))?$/s.exec(title)!;
   return [fold(main), fold(more)];
 };
+
+/** On a spine with several titles, or a cover: "Emma; Persuasion", "Nineteen Eighty-Four / Animal Farm". */
+const titlesIn = (title: string) => {
+  const [marked, joined] = [/\s*[;/|]\s*/, /\s*(?:,| and | & )\s*/i].map((sign) => title.split(sign).filter(Boolean));
+  return marked.length > 1 ? marked : joined;
+};
+
+/** The collection of ours with these titles in it, whatever we call it. */
+function collection(title: string, library: Library): Copy | undefined {
+  const titles = titlesIn(title);
+  if (titles.length < 2) return undefined;
+  const both = (copy: Copy) => {
+    const inside = copy.contents!.flatMap((id) => library.works.get(id)?.title ?? []);
+    return titles.filter((t) => inside.some((i) => sameTitle(t, i, undefined, SAME_BOOK) >= SAME_BOOK)).length;
+  };
+  return library.data.copies.filter((c) => c.contents).find((c) => both(c) > Math.max(1, titles.length / 2));
+}
 
 /**
  * Do we have it? The title is compared with every book we have, and with every volume we lack of
@@ -77,16 +96,22 @@ export function check(book: Found, library: Library, raw: Raw = {}, wanted?: Id)
     const s = likeness(book, names, ours.title, namesOf(ours.id, library), ours.subtitle);
     if (s > score || (ours.id === wanted && s === score)) [score, work] = [s, ours];
   }
+  const ours = (work?: Work) => Boolean(work && library.book(work.id)?.copies.length);
   for (const series of data.series) {
     const writers = writersOf(series, library);
     for (const volume of series.volumes) {
       if (volume.work) continue;
       const s = Math.max(...[volume.title, `${series.name}: ${volume.title}`].map((title) => likeness(book, names, title, writers)));
-      if (s > score) [score, gap] = [s, [series, volume]];
+      // One that is only wished for is known too, and still fills the gap.
+      if (s > score || (s && s === score && !gap && !ours(work))) [score, gap] = [s, [series, volume]];
     }
   }
 
-  if (score >= SAME_BOOK && gap) isVolume(answer, ...gap, library);
+  const whole = score >= SAME_BOOK && data.copies.some((c) => c.work === work?.id) ? undefined : collection(book.title, library);
+  if (whole) {
+    isWork(answer, whole.work, library);
+    Object.assign(answer, { title: book.title, as: answer.title, copies: [whole.id] });
+  } else if (score >= SAME_BOOK && gap) isVolume(answer, ...gap, library);
   else if (score >= SAME_BOOK && work) isWork(answer, work.id, library);
   else for (const ref of book.series) partOf(answer, ref, library);
   const wished = () => data.wishlist.some((w) => likeness(book, names, w.title, w.authors ?? []) >= SAME_BOOK);
@@ -96,14 +121,15 @@ export function check(book: Found, library: Library, raw: Raw = {}, wanted?: Id)
 
 /** How sure we are that this is that book, 0 to 1. `names`: the series we collect. */
 function likeness(book: Found, names: Set<string>, title: string, writers: string[], subtitle?: string): number {
-  const said = bare(book.title);
-  const score = sameTitle(said, title, subtitle, 0.75);
+  const [first, rest] = bare(book.title).split(/:\s+(.*)/s);
+  const said = rest && (sameAuthors([first], book.authors) ?? 0) > 0.9 ? rest : bare(book.title); // "Jules Verne: Seven Novels"
+  const score = Math.max(sameTitle(said, title, subtitle, 0.75), sameTitle(inWords(said), title, subtitle, 0.75));
   if (score < 0.75) return 0;
   if (DERIVED.test(said) && !DERIVED.test(`${title} ${subtitle ?? ''}`)) return 0; // the graphic novel, not the book
   const [main, after] = parts(said);
   const [ours, moreOfOurs] = parts(title);
   if (after && moreOfOurs && sameTitle(after, moreOfOurs) < 0.7) return 0;
-  const more = AN_EDITION.test(after) || after === fold(subtitle ?? '') ? moreOfOurs : after;
+  const more = after && (AN_EDITION.test(after) || after === fold(subtitle ?? '')) ? moreOfOurs : after;
   // "Dune: House Atreides" is not Dune, and The Two Towers is not all of The Lord of the Rings.
   if (Boolean(more) !== Boolean(moreOfOurs) && names.has(seriesKey(more ? main : ours))) return 0;
   const agreement = sameAuthors(book.authors, writers);

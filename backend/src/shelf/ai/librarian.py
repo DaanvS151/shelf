@@ -24,9 +24,10 @@ from pydantic_ai.tools import ToolDefinition
 
 from shelf.ai.personas import DEFAULT, Persona, briefing
 from shelf.metadata.base import BookQuery
+from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v5"
+LIBRARIAN_VERSION = "librarian-v6"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -68,6 +69,11 @@ Sometimes a photo comes along: what their phone's camera sees at this moment. "T
 is in the photo. Read the title and author on the cover or spine first, then check the catalogue.
 If you can't read it, ask them to hold it closer. If the photo has nothing to do with the question,
 don't mention it. Without a photo never speak of a camera, or of holding something up."""
+
+HALF_READ = """\
+What could be read on spines that aren't in the catalogue, by shelf. They have no number. When \
+they ask about a book or a writer that one of these fits, say it is probably here and on which \
+shelf, and that it hasn't been confirmed yet."""
 
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
@@ -126,6 +132,28 @@ def _catalogue(ctx: RunContext[LibrarianDeps]) -> str:
     return f"# The catalogue\n\n{ctx.deps.view.catalogue(ctx.deps.numbers)}"
 
 
+def half_read(view: LibraryView) -> dict[str, list[str]]:
+    """What could be read of the spines that nobody has confirmed, by place."""
+    places: dict[str, list[str]] = {}
+    for item in view.snapshot["items"]:
+        candidate = (item.get("question") or {}).get("candidate") or {}
+        said = item.get("label") or candidate.get("title")
+        if item["kind"] == "book" and not item.get("copy") and said:
+            where = item["where"]
+            place = [where["room"], where["unit"], where.get("shelf")]
+            places.setdefault(", ".join(p for p in place if p), []).append(said)
+    return places
+
+
+@librarian.instructions
+def _half_read(ctx: RunContext[LibrarianDeps]) -> str:
+    places = half_read(ctx.deps.view) if ctx.deps.by_heart else {}
+    if not places:
+        return ""
+    lines = [f"{place}: {'; '.join(said)}" for place, said in places.items()]
+    return "\n\n".join(["# Spines nobody has confirmed yet", HALF_READ, "\n".join(lines)])
+
+
 @librarian.instructions
 def _manner(ctx: RunContext[LibrarianDeps]) -> str:
     deps = ctx.deps
@@ -161,6 +189,13 @@ def search_library(ctx: RunContext[LibrarianDeps], query: str) -> list[dict[str,
         query: A few words, such as a title, an author's name or a subject.
     """
     found = [ctx.deps.numbered(card) for card in ctx.deps.view.search(query)]
+    words = set(fold(query).split())
+    found += [
+        {"on_a_spine": said, "where": place, "confirmed": False}
+        for place, spines in half_read(ctx.deps.view).items()
+        for said in spines
+        if words and words <= set(fold(said).split())
+    ][:8]
     return found or f"Nothing in the house matches {query!r}."
 
 

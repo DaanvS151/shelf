@@ -3,7 +3,7 @@ import { misfits } from './misfits';
 
 test('a photo of a book in the hand: we have it, and there it stands', async ({ phone }) => {
   await menu(phone, 'Lens: show me a book').tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'in-the-hand');
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   const answer = phone.getByRole('article');
   await expect(answer).toContainText('You have it');
   await expect(answer).toContainText('Study · left');
@@ -14,27 +14,27 @@ test('a photo of a book in the hand: we have it, and there it stands', async ({ 
 
 test('a shelf in a shop: what fills a gap, what is new, what is at home already', async ({ phone }) => {
   await menu(phone, 'Lens: show me a book').tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'in-the-shop');
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await expect(phone.getByRole('heading', { name: '3 books, 1 of them yours' })).toBeVisible();
   const answers = phone.getByRole('article');
   await expect(answers.nth(0)).toContainText('Fills a gap');
   await expect(answers.nth(0)).toContainText('Children of Dune');
   await expect(answers.nth(0)).toContainText(/You have .*1 and 2/);
-  await expect(answers.nth(1)).toContainText('Not in your library');
+  await expect(answers.nth(1)).toContainText(/Not (found )?in your library/);
   await expect(answers.nth(1)).toContainText('Piranesi');
   await expect(answers.nth(2)).toContainText('You have it');
 
   await answers.nth(1).getByRole('button', { name: 'I bought it' }).tap();
-  const sheet = phone.getByRole('dialog', { name: 'Where will it stand?' });
+  const sheet = phone.getByRole('dialog', { name: 'Where will Piranesi stand?' });
   await sheet.getByRole('button', { name: 'right section', exact: true }).tap();
   await sheet.getByRole('button', { name: 'Right section', exact: true }).tap();
-  await expect(answers.nth(1)).toContainText('Now in your library');
+  await expect(answers.nth(1)).toContainText('You have it');
 
   // A look at another book, and back: what was done is still known.
   await answers.nth(2).getByRole('link', { name: 'Show me where' }).tap();
   await expect(whereabouts(phone)).toBeVisible();
   await phone.goBack();
-  await expect(answers.nth(1)).toContainText('Now in your library');
+  await expect(answers.nth(1)).toContainText('You have it');
   await expect(answers.nth(1).getByRole('button', { name: 'I bought it' })).toHaveCount(0);
 
   await openAfresh(phone);
@@ -44,11 +44,11 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
 
 test('a new photo starts afresh, whatever was picked in the last one', async ({ phone }) => {
   await menu(phone, 'Lens: show me a book').tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'in-the-shop');
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await phone.getByRole('button', { name: /^Dune:/ }).tap();
   await expect(phone.locator('.mark.is-marked')).toHaveCount(1);
-  await phone.getByRole('button', { name: 'Next book' }).tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'in-the-shop');
+  // Without a live camera this opens the phone's own.
+  await choosePhoto(phone.getByRole('button', { name: 'Next book' }), 'in-the-shop');
   await expect(phone.getByRole('article')).toHaveCount(3);
   await expect(phone.locator('.mark.is-marked')).toHaveCount(0);
 });
@@ -57,11 +57,10 @@ test('looking for a book: which way to go, and then which one it is', async ({ p
   await openBook(phone, 'The Hobbit');
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
   await expect(phone.getByRole('main')).toContainText('It should be in the Study');
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'right-shelf');
+  await choosePhoto(phone.getByText('Choose a photo'), 'right-shelf');
   await expect(phone.getByRole('heading', { name: 'Same height, to the left' })).toBeVisible();
 
-  await phone.getByRole('button', { name: 'Another shelf' }).tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'left-shelf');
+  await choosePhoto(phone.getByRole('button', { name: 'Another shelf' }), 'left-shelf');
   await expect(phone.getByRole('heading', { name: 'There it is' })).toBeVisible();
   await expect(phone.getByRole('main')).toContainText('Between Dune and Emma');
   await expect(phone.locator('.pointer__line')).toBeInViewport({ ratio: 1 });
@@ -90,7 +89,7 @@ test('of two copies the one that is in the photo is taken out', async ({ phone }
   await phone.goto(`${page}?copy=${second}`);
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
   await expect(phone.getByRole('main')).toContainText('It should be in the Study · right');
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'left-shelf');
+  await choosePhoto(phone.getByText('Choose a photo'), 'left-shelf');
   await phone.getByRole('button', { name: 'Take it out' }).tap();
   await expect(whereabouts(phone)).toContainText('Off the shelf');
   await expect(whereabouts(phone)).toContainText('Left section');
@@ -100,7 +99,7 @@ test('of two copies the one that is in the photo is taken out', async ({ phone }
 test('a photo in which nothing can be read is not a no', async ({ phone }) => {
   await openBook(phone, 'The Hobbit');
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'second-bookcase');
+  await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
   await expect(phone.getByRole('heading', { name: 'I couldn’t read this photo' })).toBeVisible();
   await expect(phone.getByRole('main')).toContainText('It should be in the Study · left');
 });
@@ -110,7 +109,7 @@ test('when the photo does not tell which copy it is, the person does', async ({ 
   await elsewhere(phone, { kind: 'lend', copy: second, to: 'Sannie' });
   await phone.goto(page);
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
-  await choosePhoto(phone.getByLabel('Choose a photo'), 'in-the-hand');
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   await phone.getByRole('button', { name: 'Which copy is it?' }).tap();
   const sheet = phone.getByRole('dialog', { name: 'Which copy is it?' });
   await expect(sheet.getByRole('button', { name: 'Left section' })).toBeVisible();

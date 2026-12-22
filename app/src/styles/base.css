@@ -484,6 +484,16 @@ select:focus {
   overflow: visible;
   pointer-events: none;
 }
+/* While somebody takes photos or answers questions the buttons are down here, and nothing lies over those. */
+:root:has(.shooting, .waiting, .review) .toasts {
+  inset: calc(66px + env(safe-area-inset-top)) 14px auto;
+}
+:root:has(.waiting) .toasts {
+  top: calc(14px + env(safe-area-inset-top));
+}
+:root:has(.toast) .waiting {
+  padding-top: calc(108px + env(safe-area-inset-top));
+}
 .toast {
   display: flex;
   align-items: center;

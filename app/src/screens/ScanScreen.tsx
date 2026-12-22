@@ -1,7 +1,7 @@
 /** Where scanning starts: what needs a closer look, what needs an answer, and earlier scans. */
 import { Camera, ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { api, type Scan } from '../api';
+import { api, picture, type Scan } from '../api';
 import { Link, Section } from '../components/Bits';
 import { UnitDrawing } from '../components/Pickers';
 import { Reading } from '../components/Reading';
@@ -12,14 +12,21 @@ import type { Library } from '../data/library';
 import type { Id } from '../data/types';
 import { coverage, SHADES } from '../lib/coverage';
 import { useLoad } from '../lib/hooks';
+import { seenOn } from '../lib/report';
 import { go } from '../lib/router';
 import { useLate, useSending } from '../lib/sending';
 import { capital, plural, when } from '../lib/text';
+
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export default function ScanScreen({ library, at }: { library: Library; /** The shelf somebody came from. */ at?: Id }) {
   const sending = useSending();
   const late = useLate();
   const { data: scans, reload } = useLoad(api.scans, [library.data.revision, sending]);
+  // One that is still open goes on: the button leads back to it.
+  const going = scans?.find((s) => s.status === 'open');
+  const { data: open } = useLoad(async () => going && api.scan(going.id), [going?.id, library.data.revision, sending]);
+  const books = seenOn(open?.captures ?? []);
   const [busy, setBusy] = useState(false);
   const [shelf, setShelf] = useState(at);
   const begin = async (on?: Id) => {
@@ -50,7 +57,7 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
               </Link>
             ) : (
               <button type="button" className="button button--light" disabled={busy} onClick={() => void begin()}>
-                <Camera aria-hidden /> {busy ? 'Opening the camera' : 'Start scanning'}
+                <Camera aria-hidden /> {busy ? 'Opening the camera' : going ? 'Continue scanning' : 'Start scanning'}
               </button>
             )}
           </p>
@@ -58,6 +65,19 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
       </header>
       <div className="page">
         <Reading library={library} />
+        {open && !sending && (
+          <Link to={`/scan/${open.id}`} className="ask">
+            {open.captures?.[0] && <img className="ask__photo" src={picture(open.captures[0].image, 56)} alt="" />}
+            <span className="ask__text">
+              <b>Your scan isn't done yet</b>
+              <span>
+                {plural(open.photos, 'photo')}
+                {books > 0 && `, ${plural(books, 'book')} so far`}. Add more, or tap Done
+              </span>
+            </span>
+            <ChevronRight aria-hidden />
+          </Link>
+        )}
         {sending && (
           <Link to={`/scan/${sending}`} className="wide">
             <span className="wide__label">
@@ -94,7 +114,7 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
               <i style={{ background: SHADES.done }} /> recognised
             </span>
             <span>
-              <i style={{ background: SHADES.todo }} /> still to read, and how many
+              <i style={{ background: SHADES.todo }} /> not recognised yet, and how many
             </span>
           </p>
         )}
@@ -117,7 +137,7 @@ export default function ScanScreen({ library, at }: { library: Library; /** The 
               {scans.map((scan) => (
                 <li key={scan.id}>
                   <Link to={`/scan/${scan.id}`}>
-                    <b>{capital(when(scan.started))}</b>
+                    <b>{`${capital(when(scan.started))}, ${clock.format(new Date(scan.started))}`}</b>
                     <span>{summary(scan)}</span>
                   </Link>
                 </li>
@@ -161,6 +181,7 @@ export function summary(scan: Scan): string {
     moved && `${moved} moved`,
     c.found && `${c.found} back`,
     c.not_seen && `${c.not_seen} not seen`,
+    !scan.overview && scan.status === 'done' && scan.lost && `${scan.lost} to look at`,
   ].filter(Boolean);
   return `${photos}: ${parts.join(', ') || 'nothing changed'}${scan.status === 'undone' ? ' (undone)' : ''}`;
 }

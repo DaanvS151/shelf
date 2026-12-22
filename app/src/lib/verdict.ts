@@ -1,8 +1,9 @@
 /** What the lens saw, in words: for the eye in a line or two, for the ear in a sentence. */
 import type { Verdict } from '../api';
 import { placeLine, statusLine } from '../components/Bits';
-import type { Library } from '../data/library';
-import type { Id } from '../data/types';
+import { sortable, type Library } from '../data/library';
+import { heldIn, type Copy, type Id } from '../data/types';
+import { named } from './subject';
 import { numbers, plural, volumeNumber } from './text';
 
 export interface Told {
@@ -12,6 +13,33 @@ export interface Told {
   say: string;
   /** A spine at home that is probably this book. */
   item?: Id;
+  /** Our own book that is probably this one. */
+  copy?: Copy;
+  /** Why it may still be here after all, and the spine that makes us think so. */
+  doubt?: string;
+  hint?: Id;
+}
+
+/** What was read stays; whether we have it is asked of the library as it is now. */
+export function renew(v: Verdict, library: Library): Verdict {
+  const work = v.work && library.book(v.work)?.copies.length ? v.work : library.titled(v.title, v.authors)?.work.id;
+  const all = work ? library.book(work)!.copies : (v.copies ?? []).flatMap((id) => library.copies.get(id) ?? []);
+  const own = all.filter((c) => c.work === work);
+  const ours = v.series?.id ? library.series.get(v.series.id) : undefined;
+  const main = ours?.volumes.filter((n) => !n.extra) ?? [];
+  const series = v.series && ours ? { ...v.series, have: main.filter(heldIn).map((n) => n.number ?? null), missing: main.filter((n) => !heldIn(n)).map((n) => n.number ?? null) } : v.series;
+  const now = { ...v, work: work ?? v.work, series };
+  if (all.length) return { ...now, copies: (own.length ? own : all).map((c) => c.id), verdict: own.length ? 'have' : 'inside' };
+  const wished = v.verdict === 'wished' || library.data.wishlist.some((w) => sortable(w.title) === sortable(v.title));
+  return { ...now, copies: undefined, verdict: wished ? 'wished' : v.verdict === 'missing' ? 'missing' : 'new' };
+}
+
+/** With so many books that nobody has recognised, "we don't have it" is never certain. */
+function doubts(v: Verdict, library: Library): Pick<Told, 'doubt' | 'hint'> {
+  const spine = library.signedBy(v.authors);
+  if (spine) return { doubt: `But a spine here says only “${spine.label ?? spine.question?.candidate?.title}”: ${placeLine(spine)}`, hint: spine.id };
+  const unread = library.unread.length;
+  return unread ? { doubt: `${plural(unread, 'book')} here ${unread === 1 ? 'hasn’t' : 'haven’t'} been recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
 }
 
 export function tell(v: Verdict, library: Library): Told {
@@ -24,7 +52,7 @@ export function tell(v: Verdict, library: Library): Told {
   if (v.verdict === 'have') {
     const more = copies.length > 1 ? `You have ${copies.length} copies. ` : '';
     const own = v.as ? `You have ${v.title} under another title, ${v.as}.` : `You have ${v.title}.`;
-    const line = [v.as && `Yours is called ${v.as}`, where].filter(Boolean).join(' · ') || undefined;
+    const line = [v.as && `Yours is called ${v.as}`, where ?? 'No place yet'].filter(Boolean).join(' · ') || undefined;
     return { head: copies.length > 1 ? `You have ${copies.length} copies` : 'You have it', line, tone: 'have', say: `${own} ${more}${aloud}` };
   }
   if (v.verdict === 'inside') {
@@ -41,21 +69,36 @@ export function tell(v: Verdict, library: Library): Told {
       item: seen.id,
     };
   }
+  const like = library.resembles(v.title, v.authors);
+  if (like) {
+    const [at, called] = [library.placeOf(like), library.book(like.work)!.work.title];
+    const there = statusLine(like) ?? (at && placeLine(at));
+    return {
+      head: 'Probably yours',
+      line: [`Yours is called ${called}`, there].filter(Boolean).join(' · '),
+      tone: 'have',
+      say: `I think you have ${v.title}. Yours is called ${called}.${at && like.status === 'on_shelf' ? ` It's in ${inTheRoom(at.where.room)}, ${at.where.shelf || at.where.unit}.` : ''}`,
+      copy: like,
+    };
+  }
+  const doubt = doubts(v, library);
+  const absent = doubt.doubt ? 'As far as I know you don\'t have' : "You don't have";
   const s = v.series;
   const have = (s?.have ?? []).filter((n): n is number => n !== null);
   const number = s?.number ?? (s?.position ? Number(s.position) : undefined);
   const which = s && number ? `No. ${volumeNumber(number)} of ${s.name}` : s ? `Part of ${s.name}` : undefined;
+  const others = have.length ? `You have ${have.length === 1 ? 'number ' : 'numbers '}${numbers(have)}` : undefined;
   if (v.verdict === 'missing') {
-    const others = have.length ? `You have ${have.length === 1 ? 'number ' : 'numbers '}${numbers(have)}` : undefined;
     return {
       head: 'Fills a gap',
       line: [which, others].filter(Boolean).join('. '),
       tone: 'gap',
-      say: `You don't have this one, and it fills a gap. ${which ? `It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.` : ''} ${others ? `${others}.` : ''}`.replace('no. ', 'number '),
+      ...doubt,
+      say: `${absent} this one, and it fills a gap. ${which ? `It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.` : ''} ${others ? `${others}.` : ''}`.replace('no. ', 'number '),
     };
   }
-  if (v.verdict === 'wished') return { head: 'On your wish list', line: which, tone: 'wish', say: `${v.title} is on your wish list. You don't have it yet.` };
-  return { head: 'Not in your library', line: which, tone: 'new', say: `You don't have ${v.title}.${which ? ` It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.`.replace('no. ', 'number ') : ''}` };
+  if (v.verdict === 'wished') return { head: 'On your wish list', line: [which, which && v.series?.id && others].filter(Boolean).join('. ') || undefined, tone: 'wish', ...(doubt.hint && doubt), say: `${v.title} is on your wish list. You don't have it yet.` };
+  return { head: doubt.doubt ? 'Not found in your library' : 'Not in your library', line: which, tone: 'new', ...doubt, say: `${absent} ${v.title}.${which ? ` It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.`.replace('no. ', 'number ') : ''}` };
 }
 
 const inTheRoom = (room: string) => (/^(the|my|our|\w+'s)\b/i.test(room) ? room : `the ${room.charAt(0).toLowerCase()}${room.slice(1)}`);
@@ -66,6 +109,34 @@ const RANK: Record<Told['tone'], number> = { gap: 0, wish: 1, new: 2, have: 3 };
 export const inOrder = (books: Verdict[], library: Library) =>
   books.map((verdict, n) => ({ verdict, n, told: tell(verdict, library) })).sort((a, b) => RANK[a.told.tone] - RANK[b.told.tone] || a.n - b.n);
 
+/** As many as are read in one photo (backend ai/lens.py). */
+const MOST = 15;
+/** They stand so far away that most of what is there can't have been read. */
+export function farAway(books: Verdict[]): boolean {
+  const thick = books.flatMap(({ box: b }) => (b ? [Math.min(b[2] - b[0], b[3] - b[1])] : [])).sort((a, b) => a - b);
+  return thick.length > 2 && thick[thick.length >> 1] < 22;
+}
+
+/** What to do about the ones that weren't read. */
+function andTheRest(books: Verdict[]): string | undefined {
+  if (farAway(books)) return 'Come closer, one shelf at a time, for the rest.';
+  return books.length >= MOST ? `${MOST} is the most from one photo. Is there more? Take the rest from closer by.` : undefined;
+}
+
+/** The line over a pile or a shelf, and what to know about it. */
+export function summary(books: Verdict[], library: Library): { head: string; line?: string } {
+  const told = books.map((v) => tell(v, library));
+  const have = told.filter((t) => t.tone === 'have').length;
+  const all = have === books.length;
+  const rest = andTheRest(books);
+  if (rest) return { head: `I could read ${books.length}, ${all ? 'all yours' : have ? `${have} of them yours` : 'none of them yours'}`, line: rest };
+  const unread = library.unread.length;
+  return {
+    head: `${plural(books.length, 'book')}, ${all ? 'and you have them all' : have ? `${have} of them yours` : 'none of them yours'}`,
+    line: !all && unread > 1 ? `${unread} books here haven’t been recognised yet. What I didn’t find may be one of those.` : undefined,
+  };
+}
+
 /** One sentence or two for a whole shelf. */
 export function tellAll(books: Verdict[], library: Library): string {
   if (books.length === 1) return tell(books[0], library).say;
@@ -74,11 +145,47 @@ export function tellAll(books: Verdict[], library: Library): string {
   const [gaps, wishes, have] = [of('gap'), of('wish'), of('have')];
   const list = (titles: string[]) => (titles.length > 3 ? `${titles.slice(0, 3).join(', ')} and ${titles.length - 3} more` : titles.join(' and '));
   return [
-    `I see ${plural(books.length, 'book')}.`,
+    andTheRest(books) ? `I could read ${books.length} books. Come closer for the rest.` : `I see ${plural(books.length, 'book')}.`,
     gaps.length && `${list(gaps)} would fill ${gaps.length === 1 ? 'a gap' : 'gaps'}.`,
     wishes.length && `${list(wishes)} ${wishes.length === 1 ? 'is' : 'are'} on your wish list.`,
-    have.length === books.length ? 'You have them all.' : have.length ? `You have ${have.length === 1 ? have[0] : `${have.length} of them`}.` : "You don't have any of them.",
+    have.length === books.length ? 'You have them all.' : have.length ? `You have ${have.length === 1 ? have[0] : `${have.length} of them`}.` : `${library.unread.length ? "As far as I know you don't" : "You don't"} have any of them.`,
   ]
     .filter(Boolean)
     .join(' ');
+}
+
+/** Row by row from the top, and in a row from the left; a pile from the top. */
+function inSight(books: Verdict[]): { verdict: Verdict; n: number }[] {
+  const seen = books.map((verdict, n) => ({ verdict, n, box: verdict.box ?? [0, 0, 0, 0] })).sort((a, b) => a.box[1] - b.box[1]);
+  const rows: (typeof seen)[] = [];
+  for (const book of seen) {
+    const row = rows.at(-1);
+    if (row && (book.box[1] + book.box[3]) / 2 < row[0].box[3]) row.push(book);
+    else rows.push([book]);
+  }
+  return rows.flatMap((row) => row.sort((a, b) => a.box[0] - b.box[0]));
+}
+
+/** What the lens made of a photo, for the librarian. */
+export function seenThroughLens(library: Library, books: Verdict[], marked?: number): string {
+  const one = (v: Verdict) => {
+    const t = tell(v, library);
+    const ours = (v.work && library.book(v.work)) || undefined;
+    const like = t.copy && library.book(t.copy.work);
+    const spine = library.items.get(t.item ?? t.hint ?? '');
+    const have =
+      t.item && spine ? `probably theirs: a spine that reads like it, not confirmed yet, stands in ${placeLine(spine)}`
+      : like ? `probably theirs, as ${named(like)}`
+      : v.verdict === 'have' ? (v.as ? `they have it, as ${v.as}` : 'they have it')
+      : v.verdict === 'inside' ? 'they have it in a collection'
+      : [
+          v.verdict === 'wished' ? 'on their wish list, not in the house' : v.verdict === 'missing' ? `not in the house as far as we know; it would fill a gap in ${v.series?.name ?? 'a series'}` : 'not in the house as far as we know',
+          spine && `but a spine that says only "${spine.label}" stands in ${placeLine(spine)}`,
+        ].filter(Boolean).join(', ');
+    return `${ours?.copies.length ? named(ours) : `${v.title}${v.authors.length ? ` by ${v.authors.join(' and ')}` : ''}`} (${have})`;
+  };
+  if (books.length === 1) return `In the photo is the book ${one(books[0])}.`;
+  const chosen = marked === undefined ? undefined : books[marked];
+  const row = inSight(books).slice(0, 40).map(({ verdict }, n) => `${n + 1}. ${one(verdict)}`);
+  return [chosen && `In the photo they have tapped the book ${one(chosen)}. "This one" is that book.`, row.length > 0 && `In the photo, from left to right, and what lies in a pile from the top: ${row.join('; ')}.`].filter(Boolean).join('\n');
 }

@@ -6,6 +6,7 @@ import type { Library } from '../data/library';
 import { useLoad } from '../lib/hooks';
 import { capital } from '../lib/text';
 import { Link } from './Bits';
+import { WAITING } from './ReadPhoto';
 
 const EVERY = import.meta.env.MODE === 'demo' ? 1500 : 4000;
 
@@ -26,7 +27,7 @@ export function Reading({ library }: { library: Library }) {
   const read = photos.filter((c) => c.status === 'done' || c.status === 'failed').length;
   const now = photos.find((c) => c.status === 'reading') ?? photos.at(-1);
   const place = scan.overview ? library.units.get(photos.find((c) => c.unit)?.unit ?? '') : undefined;
-  const line = now?.waiting ? 'It waits for the computer at home' : read === photos.length ? 'Nearly there' : photos.length > 1 ? `${place ? 'Shelf' : 'Photo'} ${read + 1} of ${photos.length}` : 'This takes a minute or two';
+  const line = now?.waiting ? WAITING : read === photos.length ? 'Nearly there' : photos.length > 1 ? `${place ? 'Shelf' : 'Photo'} ${read + 1} of ${photos.length}` : 'This takes a minute or two';
   return (
     <Link to={`/scan/${scan.id}`} className="ask">
       {now && <img className="ask__photo is-busy" src={picture(now.image, 56)} alt="" />}

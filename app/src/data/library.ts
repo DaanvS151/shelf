@@ -75,6 +75,23 @@ function spelled(n: number): string {
   return n > 1000 && n < 2000 ? `${spelled(Math.floor(n / 100))} ${spelled(n % 100)}` : String(n);
 }
 
+/** A title in numbers, in words. */
+export const inWords = (title: string) => (/^\d{1,5}$/.test(title.trim()) ? spelled(Number(title)) : title);
+
+/** The words of a title that matter: "The Hound, and Other Stories" is "hound". */
+const telling = (title: string) =>
+  words(inWords(title).replace(/,?\s+(and|&) other (novels|stories|tales|plays|poems|works|writings|essays)\s*$/i, ''))
+    .filter((w) => !SMALL.has(w))
+    .join(' ');
+const inAnyOrder = (line: string) => line.split(' ').sort().join(' ');
+/** On the spine of somebody's collected work. */
+const COLLECTED = new Set([...ONES, ...'collected complete selected works novels stories plays poems treasury world masterpieces classics versamelde werke romans verhale'.split(' ')]);
+/** Also when one of them gives only the surname, or the name they are known by. */
+const sameWriter = (a: string, b: string) => {
+  const [x, y] = [words(a), words(b)];
+  return y.includes(x.at(-1)!) || x.includes(y.at(-1)!);
+};
+
 /** What was measured can hold a bit of the cover next to the spine; that part goes. */
 function spineOnly({ box, flat, lean = 0 }: Item, { share }: Art): Item['box'] {
   if (!box || !share) return box;
@@ -254,12 +271,55 @@ export class Library {
       .sort((a, b) => score(b) - score(a));
   }
 
+  /** The unread spines, and those of our books line by line, in the words that tell one title from another. */
+  private lettering?: { unread: { item: Item; lines: string[] }[]; ours: { copy: Copy; names: string[]; lines: Set<string>; all: Set<string> }[] };
+  private get spines() {
+    return (this.lettering ??= {
+      unread: this.data.items
+        .filter((i) => i.kind === 'book' && !i.copy)
+        .map((item) => ({ item, lines: [item.label, item.question?.candidate?.title].flatMap((t) => (t ? [telling(t)] : [])) })),
+      ours: this.data.copies.map((copy) => {
+        const { work, authors } = this.book(copy.work)!;
+        const names = authors.map((a) => a.name);
+        const known = new Set([...names, ...this.seriesWith(work.id).map((s) => s.name), copy.set ?? ''].map(telling)); // printed on it, but not what it is called
+        const inside = (copy.contents ?? []).map((id) => this.works.get(id)?.title);
+        const lines = new Set([work.title, work.subtitle, ...(copy.text ?? '').split('|'), ...inside].flatMap((t) => (t && !known.has(telling(t)) ? [telling(t)] : [])));
+        return { copy, names, lines, all: new Set([...lines].flatMap((l) => l.split(' '))) };
+      }),
+    });
+  }
+
   /** A spine on our own shelves that reads like this title, though nobody has confirmed it yet. */
   reads(title: string): Item | undefined {
-    const bare = (text: string) => ` ${words(text).filter((w) => !SMALL.has(w)).join(' ')} `;
-    const wanted = bare(title);
-    if (wanted.length < 6) return undefined;
-    return this.data.items.find((i) => i.kind === 'book' && !i.copy && [i.label, i.question?.candidate?.title].some((t) => t && (bare(t) === wanted || (wanted.length > 9 && bare(t).includes(wanted)))));
+    const wanted = telling(title);
+    if (wanted.length < 4) return undefined;
+    const same = (line: string) => line === wanted || inAnyOrder(line) === inAnyOrder(wanted) || (wanted.length > 7 && ` ${line} `.includes(` ${wanted} `));
+    return this.spines.unread.find(({ lines }) => lines.some(same))?.item;
+  }
+
+  /** A book of ours that has this title on its spine or inside it, though we call it something else. */
+  resembles(title: string, authors: string[]): Copy | undefined {
+    const wanted = telling(title);
+    const each = wanted.split(' ');
+    if (wanted.length < 4 || authors.some((a) => telling(a) === wanted)) return undefined; // only the writer could be read
+    return this.spines.ours.find(
+      ({ names, lines, all }) => (!names.length || !authors.length || authors.some((a) => names.some((b) => sameWriter(a, b)))) && (lines.has(wanted) || (each.length > 2 && each.every((w) => all.has(w)))),
+    )?.copy;
+  }
+
+  /** An unread spine that gives away no more than who wrote it, or that it is a volume of their work. */
+  signedBy(authors: string[]): Item | undefined {
+    return this.spines.unread.find(({ lines }) =>
+      authors.some((name) => {
+        const theirs = words(name);
+        return lines.some((line) => line.split(' ').includes(theirs.at(-1)!) && line.split(' ').every((w) => theirs.includes(w) || w.length < 3 || COLLECTED.has(w)));
+      }),
+    )?.item;
+  }
+
+  /** The book of ours that is called this. */
+  titled(title: string, authors: string[]): Book | undefined {
+    return this.owned.find((b) => sortable(b.work.title) === sortable(title) && (!authors.length || !b.authors.length || authors.some((a) => b.authors.some((o) => sameWriter(a, o.name)))));
   }
 
   // ------------------------------------------------------------------- search

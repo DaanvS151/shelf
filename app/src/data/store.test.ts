@@ -127,6 +127,22 @@ describe('a change', () => {
     expect(await app.change({ kind: 'add_book', book: { title: 'Persuasion' } })).toBeUndefined();
   });
 
+  it('can be undone at once, with the server or without it', async () => {
+    const app = await opened();
+    const back = (made: Record<string, unknown>) => ({ kind: 'remove', copy: String(made.copy) }) as const;
+    const add = () => app.changeWithUndo({ kind: 'add_book', book: { source: 'manual', title: 'Piranesi' } }, back);
+    await add()();
+    expect(server.received).toMatchObject([{ kind: 'add_book' }, { kind: 'remove', copy: 'the new one' }]);
+    server.instead = away;
+    const undo = add();
+    expect(app.now().waiting).toBe(1);
+    await undo();
+    expect(app.now().waiting).toBe(0);
+    server.instead = undefined;
+    await app.sync();
+    expect(server.received).toHaveLength(2);
+  });
+
   it('goes in portions after a long time without a connection, in the order it was made', async () => {
     const app = await opened();
     server.instead = away;

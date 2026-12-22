@@ -405,6 +405,7 @@ class Enricher:
     ) -> None:
         with self.sessions.begin() as db:
             series = db.get_one(Series, series_id)
+            members = renewed(series, members)
             series.members, series.members_fetched_at = members, datetime.now(UTC)
             # A position learned from the full list fills gaps in what single books said.
             for entry in db.scalars(select(SeriesEntry).where(SeriesEntry.series_id == series_id)):
@@ -575,6 +576,31 @@ def attach_series(db: Session, work: Work, ref: SeriesRef) -> Series:
     return series
 
 
+def renewed(series: Series, fetched: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A list of volumes that we have stays as it is, since somebody may have put it right: a wrong
+    number, a volume that was none. All that a new one brings is what came out in the meantime."""
+    by_hand = any(not m.get("ids") for m in series.members)  # no source knows this volume
+    since = series.members_fetched_at or (datetime.now(UTC) if by_hand else None)
+    fresh = [
+        m
+        for m in fetched
+        if (since is None or (m["year"] or 0) >= since.year)
+        and not any(_same_volume(k, m["number"], m["title"]) for k in series.members)
+    ]
+    # In their own order, unless there is something to put in between.
+    return sorted([*series.members, *fresh], key=_in_order) if fresh else series.members
+
+
+def _same_volume(known: dict[str, Any], number: float | None, title: str) -> bool:
+    same_number = number is not None and known.get("number") == number
+    return same_number or title_similarity(known["title"], title) >= 0.92
+
+
+def _in_order(m: dict[str, Any]) -> tuple[bool, float, int, str]:
+    number = m.get("number")
+    return (number is None, number or 0, m.get("year") or 9999, m["title"])
+
+
 def merge_members(lists: Sequence[tuple[str, list[BookCandidate]]]) -> list[dict[str, Any]]:
     """One list of volumes from several sources: same number or same title is the same book."""
     merged: list[dict[str, Any]] = []
@@ -582,15 +608,7 @@ def merge_members(lists: Sequence[tuple[str, list[BookCandidate]]]) -> list[dict
         for m in members:
             position = next((s.position for s in m.series if s.position), None)
             number = ordinal_number(position)
-            same = next(
-                (
-                    k
-                    for k in merged
-                    if (number is not None and k["number"] == number)
-                    or title_similarity(k["title"], m.title) >= 0.92
-                ),
-                None,
-            )
+            same = next((k for k in merged if _same_volume(k, number, m.title)), None)
             if same is not None:
                 same["ids"].setdefault(source, m.work_id)
                 if same["number"] is None and number is not None:
@@ -609,8 +627,6 @@ def merge_members(lists: Sequence[tuple[str, list[BookCandidate]]]) -> list[dict
                     "ids": {source: m.work_id},
                 }
             )
-    merged.sort(
-        key=lambda k: (k["number"] is None, k["number"] or 0, k["year"] or 9999, k["title"])
-    )
+    merged.sort(key=_in_order)
     numbered = [m for m in merged if m["number"] is not None]
     return merged if len(numbered) <= MAX_SERIES_VOLUMES else []

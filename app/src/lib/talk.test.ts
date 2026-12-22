@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, type LibrarianEvent } from '../api';
+import { api, Offline, type LibrarianEvent } from '../api';
 import { keep } from './keep';
 import { Conversation, STOPPED, type Said } from './talk';
 import { useEars, type Ear } from './voice';
@@ -116,6 +116,29 @@ describe('a talk', () => {
     await rest();
     await ends();
     expect(talk.state).toMatchObject({ phase: 'idle', trouble: 'No answer came. Try again.' });
+  });
+
+  it('asks again by itself when the connection is back', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('addEventListener', page.addEventListener.bind(page));
+    vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page));
+    const { asked, says, ends, rest } = librarian();
+    const answers = vi.mocked(api.ask).getMockImplementation()!;
+    vi.mocked(api.ask).mockImplementationOnce(() => {
+      throw new Offline();
+    });
+    const talk = new Conversation();
+    talk.enter();
+    await talk.ask('Is it scary?');
+    expect(talk.state).toMatchObject({ phase: 'idle', heard: 'Is it scary?' });
+    expect(talk.state.trouble).toBeTruthy();
+    vi.mocked(api.ask).mockImplementation(answers);
+    page.dispatchEvent(new Event('online'));
+    page.dispatchEvent(new Event('online'));
+    await rest();
+    await says('No.');
+    await ends();
+    expect([asked.length, talk.state.heard, text(talk), talk.state.trouble]).toEqual([1, 'Is it scary?', 'No.', undefined]);
   });
 
   it('can be brought back after a new one was started', async () => {

@@ -5,6 +5,7 @@ import type { Library, Place } from '../data/library';
 import type { Copy, Id, Item } from '../data/types';
 import { bounds } from './geometry';
 import { capital } from './text';
+import { farAway } from './verdict';
 
 export interface Hunt {
   head: string;
@@ -45,6 +46,10 @@ export function hunt(library: Library, work: Id, books: Verdict[], asked?: Id): 
   const there = item && library.shelves.get(item.shelf);
   if (!item || !there) return { head: 'I don’t see it here', line: `${should}. Try another shelf.`, say: `I don’t see ${title} here.` };
   const aloud = `${item.where.room}, ${item.where.shelf || item.where.unit}`;
+  // From so far away its spine can't be read, and "two shelves down" from a whole bookcase means nothing.
+  if (wholeCase(library, books, there.unit.id)) {
+    return { head: 'Come closer', line: `I see more than one shelf. ${whole ? `${whole} is in` : 'Go to'} the ${placeLine(item)}`, say: `I see more than one shelf. Come closer to the ${item.where.shelf || item.where.unit}.` };
+  }
   if (!here) return { head: 'I can’t tell which shelf this is', line: should, say: `I don’t see ${title}, and I can’t tell which shelf this is. It should be in the ${aloud}.` };
 
   if (here.shelf.id === there.shelf.id) {
@@ -94,14 +99,27 @@ function whichOf(library: Library, copies: Copy[], here?: Place): Copy[] {
   return standing.length ? standing : belong.length ? belong : copies;
 }
 
-/** The shelf in the photo: where most of the books in it belong. */
-function shelfOf(library: Library, books: Verdict[]): Place | undefined {
+/** The shelves that the books in the photo belong on, the one with most of them first. */
+function shelvesIn(library: Library, books: Verdict[]): [shelf: Id, votes: number][] {
   const votes = new Map<Id, number>();
   for (const v of books) {
     const shelves = new Set((v.copies ?? []).flatMap((id) => library.copies.get(id) ?? []).flatMap((c) => library.placeOf(c)?.shelf ?? []));
     for (const shelf of shelves) votes.set(shelf, (votes.get(shelf) ?? 0) + 1 / shelves.size);
   }
-  const [first, second] = [...votes].sort((a, b) => b[1] - a[1]);
+  return [...votes].sort((a, b) => b[1] - a[1]);
+}
+
+/** Books of three shelves or more of this bookcase, from far away or with no shelf that most of them stand on. */
+function wholeCase(library: Library, books: Verdict[], unit: Id): boolean {
+  const shelves = shelvesIn(library, books);
+  const all = shelves.reduce((sum, [, votes]) => sum + votes, 0);
+  const inIt = shelves.filter(([shelf]) => library.shelves.get(shelf)?.unit.id === unit);
+  return inIt.length > 2 && inIt.length > shelves.length / 2 && (farAway(books) || shelves[0][1] <= all / 2);
+}
+
+/** The shelf in the photo: where most of the books in it belong. */
+function shelfOf(library: Library, books: Verdict[]): Place | undefined {
+  const [first, second] = shelvesIn(library, books);
   return first && first[1] > (second?.[1] ?? 0) ? library.shelves.get(first[0]) : undefined;
 }
 

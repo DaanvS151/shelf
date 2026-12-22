@@ -15,6 +15,7 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await expect(phone.getByRole('link', { name: 'Emma' })).toContainText('Not there any more');
 
   await phone.getByRole('button', { name: 'Undo this scan' }).tap();
+  await phone.getByRole('button', { name: 'Yes, undo it' }).tap();
   await expect(phone.getByRole('heading', { name: 'Undone' })).toBeInViewport();
   await expect(phone.getByRole('link', { name: 'Piranesi' })).toHaveCount(0);
   await expect(phone.getByRole('status')).toContainText('The shelves are back to how they were');

@@ -472,6 +472,35 @@ async def test_a_wish_the_catalogue_did_not_know_is_recognised_too(lens):
     assert answer["verdict"] == "wished"
 
 
+@pytest.mark.parametrize(
+    "title", ["Brighton Rock; Stamboul Train", "Stamboul Train and Brighton Rock"]
+)
+async def test_a_collection_is_known_by_the_titles_in_it(lens, title):
+    library = our_library()
+    library.works["train"] = {"id": "train", "title": "Stamboul Train", "authors": ["greene"]}
+    library.snapshot["copies"][1]["contents"] = ["brighton", "train"]
+    (answer,) = await lens.check([seen(title, "Graham Greene")], library)
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-novels"])
+    assert (answer["title"], answer["as"]) == (title, "Collected Novels")
+
+
+async def test_a_title_in_numbers_is_the_same_in_words(lens):
+    library = our_library()
+    library.works["dune"]["title"] = "Nineteen Eighty-Four"
+    (answer,) = await lens.check([seen("1984", "Frank Herbert")], library)
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
+
+
+async def test_a_wished_book_still_says_which_gap_it_fills(lens):
+    library = our_library()
+    library.works["knife"] = {"id": "knife", "title": "The Subtle Knife", "authors": ["pullman"]}
+    wish = {"id": "w3", "title": "The Subtle Knife", "authors": ["Philip Pullman"], "work": "knife"}
+    library.snapshot["wishlist"].append(wish)
+    (answer,) = await lens.check([seen("The Subtle Knife", "Philip Pullman")], library)
+    assert (answer["verdict"], answer["series"]["number"]) == ("wished", 2)
+    assert answer["series"]["have"] == [1]
+
+
 @pytest.mark.db
 async def test_a_wished_volume_is_not_one_we_have(lens, http, sessions, tmp_path):
     async def change(kind, **fields):

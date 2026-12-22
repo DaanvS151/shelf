@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Scan } from '../api';
 import type { Change, Copy, Item, Point, Snapshot, Unit } from '../data/types';
 import { bounds, project } from '../lib/geometry';
+import { keepPicture } from './packs';
 import { build, Scans } from './scan';
 import { Shelf, type Raw } from './shelf';
 
 let taken = 0; // no two photos are the same
 const TOP = ['Dune / Frank Herbert', 'Emma / Jane Austen', 'Stoner / John Williams', 'Beloved / Toni Morrison', 'Mort / Terry Pratchett'];
 const LOW = ['Ulysses / James Joyce', 'Middlemarch / George Eliot', 'Persuasion / Jane Austen'];
+const STRANGERS = ['A / B', 'C / D', 'E / F', 'G / H'];
 const PATIENT = { interval: 2, timeout: 10_000 };
 const parts = (book: string) => book.split(' / ');
 const titleOf = (book: string) => parts(book)[0];
@@ -69,7 +71,8 @@ function preview(data = library(), past: Scan[] = []) {
   const shelf = new Shelf(data);
   const saved: Scan[][] = [];
   let n = 0;
-  const scans = new Scans(shelf, 'Read the spines.', () => `preview/${++n}`, past, (all) => saved.push(all));
+  const save = (picture: Blob) => (keepPicture(`preview/${++n}`, picture), `preview/${n}`);
+  const scans = new Scans(shelf, 'Read the spines.', save, past, (all) => saved.push(all));
   const read = (scan: string) => vi.waitFor(() => expect(scans.get(scan).captures!.map((c) => c.status)).not.toContain('reading'), PATIENT);
   /** Photograph shelves in one scan and finish it. Without a shelf the photo has to tell by itself. */
   async function scan(...photos: [shelf: string | undefined, spines: Raw[] | Error][]) {
@@ -277,14 +280,14 @@ describe('several photos in one scan', () => {
 
   it('are recognised by the books on them, and one that isn’t is said to be lost', async () => {
     const { scan } = preview();
-    const done = await scan([undefined, row(...LOW)], [undefined, row('Nobody Knows / A. Nonymous')]);
+    const done = await scan([undefined, row(...LOW)], [undefined, row(...STRANGERS)]);
     expect(done).toMatchObject({ photos: 2, lost: 1, shelves: ['low'], counts: { unchanged: 3 } });
     expect(done.captures).toMatchObject([{ shelf: 'low', unit: 'u', placed: true }, { placed: false }]);
   });
 
   it('are not put on a shelf by guesswork', async () => {
     const { scan } = preview();
-    const done = await scan(['top', row(...TOP)], [undefined, row('Ulysses / James Joyce', 'Piranesi / Susanna Clarke')], [undefined, row(...LOW.slice(0, 2), ...TOP.slice(0, 2))]);
+    const done = await scan(['top', row(...TOP)], [undefined, row(...STRANGERS)], [undefined, row(...LOW.slice(0, 2), ...TOP.slice(0, 2))]);
     expect(done).toMatchObject({ lost: 2, captures: [{ placed: true }, { placed: false }, { placed: false }] });
   });
 
@@ -305,8 +308,8 @@ describe('several photos in one scan', () => {
     expect(scans.get(id).captures![0].loose).toMatchObject([{ verdict: 'have' }, { verdict: 'have', title: 'Piranesi' }]);
     scans.place(id, scans.get(id).captures![0].id, 'low');
     expect(scans.get(id).captures![0].loose).toBeUndefined();
-    expect((await take(...row('Mort / Terry Pratchett', { text: 'a blur', title: null, confidence: 0.2 }))).loose).toBeUndefined();
-    expect((await take(...row('A / B', 'C / D', 'E / F', 'G / H'))).loose).toBeUndefined();
+    expect((await take(...row('Mort / Terry Pratchett', { text: 'a blur', title: null, confidence: 0.2 }))).loose).toMatchObject([{ verdict: 'have', title: 'Mort' }]);
+    expect((await take(...row(...STRANGERS))).loose).toBeUndefined();
     expect((await take(...row({ kind: 'object', label: 'a vase', title: null }))).loose).toBeUndefined();
   });
 
@@ -427,11 +430,106 @@ describe('a scan that was a mistake', () => {
   });
 });
 
+describe('a book that somebody holds up', () => {
+  /** A cover on a photo of 1600 by 1200, in front of the spines behind it. */
+  const cover = (title: string | null, more: Raw = {}): Raw => ({ title, authors: ['Somebody'], box: [550, 400, 750, 800], ...more });
+  const behind = [{ title: null, box: [100, 200, 600, 230] }, { title: 'Digital Fortress', box: [50, 450, 500, 490] }, 'Dune / Frank Herbert', 'Emma / Jane Austen', 'Mort / Terry Pratchett'].map((s, n) => (typeof s === 'string' ? { title: titleOf(s), authors: [parts(s)[1]], box: [n * 40, 850, n * 40 + 20, 990] } : s));
+
+  it.each([
+    ['whatever stands behind it', undefined, {}],
+    ['also when the scan began at a shelf', 'low', {}],
+    ['also when the reader only says that it is held', 'low', { held: true, box: [550, 400, 600, 500] }],
+  ])('is that book, %s', async (_, shelf, more) => {
+    const { scan, standing } = preview();
+    const done = await scan([shelf, row(...behind, cover('Piranesi', more))]);
+    expect(done).toMatchObject({ status: 'done', lost: 0, shelves: [], entries: undefined });
+    expect(done.captures).toMatchObject([{ loose: [{ title: 'Piranesi', verdict: 'new' }] }]);
+    expect(done.captures![0].shelf).toBe(shelf); // the place to suggest
+    expect(standing('low')).toEqual(LOW.map(titleOf));
+  });
+
+  it('is no tin between the ornaments on a shelf', async () => {
+    const { scan } = preview();
+    const tin = cover('Sherlock Holmes', { box: [350, 250, 600, 800] });
+    expect(await scan(['low', row(...LOW, tin, { kind: 'object', title: 'air freshener', box: [650, 250, 800, 850] })])).toMatchObject({ shelves: ['low'] });
+  });
+
+  it('is no book that faces the room on a shelf full of spines', async () => {
+    const { scan } = preview();
+    expect(await scan(['top', row(...TOP, { title: 'Kookboek', authors: ['Heilie Pienaar'], box: [400, 200, 600, 900] })])).toMatchObject({ shelves: ['top'], counts: { unchanged: 5, new: 1 } });
+  });
+
+  it('gets its card also when it is given with shelves, and with photos nobody can place', async () => {
+    const { scan } = preview();
+    const done = await scan([undefined, row(cover('Piranesi'))], ['top', row(...TOP)], [undefined, row(...STRANGERS)]);
+    expect(done).toMatchObject({ status: 'done', lost: 1, shelves: ['top'], counts: { unchanged: 5 } });
+    expect(done.captures!.map((c) => [c.loose?.[0].title, c.left])).toEqual([['Piranesi', undefined], [undefined, undefined], [undefined, true]]);
+  });
+
+  it('is read again when somebody says that it is one, and may stay unreadable', async () => {
+    const { scans, readings, read } = preview();
+    const { id } = scans.start();
+    readings.push(row(...behind, cover(null)));
+    const { id: photo } = await scans.add(id, new Blob([`photo ${++taken}`]));
+    await read(id);
+    expect(scans.get(id).captures).toMatchObject([{ placed: false, loose: undefined }]);
+    readings.push(row(cover('Solaris', { confidence: 0.4 })));
+    scans.place(id, photo, undefined, true);
+    await read(id);
+    expect(scans.get(id).captures).toMatchObject([{ loose: [{ title: 'Solaris' }] }]);
+    scans.place(id, photo, 'low'); // no, it was a shelf after all
+    expect(scans.get(id).captures).toMatchObject([{ loose: undefined, shelf: 'low', placed: true }]);
+    readings.push([], []);
+    const { id: blur } = await scans.add(id, new Blob([`photo ${++taken}`]));
+    await read(id);
+    scans.place(id, blur, undefined, true);
+    await read(id);
+    expect(scans.get(id).captures![1].loose).toEqual([]);
+  });
+});
+
+describe('a photo that nothing came of', () => {
+  it('goes to a scan of its own when somebody says what it shows', async () => {
+    const { scan, scans, shelf } = preview();
+    const done = await scan(['top', row(...TOP)], [undefined, row(...STRANGERS)]);
+    const [used, left] = done.captures!;
+    expect(() => scans.place(done.id, used.id, 'low')).toThrow('finished');
+    expect(() => scans.drop(done.id, used.id)).toThrow('finished');
+    const { scan: next } = scans.place(done.id, left.id, 'low');
+    expect(next).not.toBe(done.id);
+    expect(scans.get(done.id)).toMatchObject({ photos: 1, lost: 0 });
+    scans.finish(next!);
+    await vi.waitFor(() => expect(scans.get(next!)).toMatchObject({ status: 'done', shelves: ['low'], counts: { new: 4 } }), PATIENT);
+    await scans.undo(done.id); // each can still be taken back
+    expect(shelf.library.itemsOn('low').map((i) => shelf.library.titleOf(i))).toEqual(expect.arrayContaining(['A', 'C', 'E', 'G']));
+  });
+
+  it('can be tried again, or left out', async () => {
+    const { scan, scans, readings, read } = preview();
+    const failure = () => Object.assign(new Error('no'), { code: 'image_rejected' });
+    const done = await scan(['top', failure()], ['low', failure()]);
+    scans.drop(done.id, done.captures![0].id);
+    readings.push(row(...LOW));
+    const { scan: next } = scans.place(done.id, done.captures![1].id);
+    await read(next!);
+    expect(scans.get(next!).captures).toMatchObject([{ status: 'done', shelf: 'low', found: 3 }]);
+    expect(scans.list().map((s) => s.id)).toEqual([next]); // nothing is left of the first one
+  });
+});
+
+it('says so when most of the books stand on another shelf than the one that was chosen', async () => {
+  const { scan, scans } = preview();
+  const done = await scan(['top', row(...LOW)]);
+  expect(done).toMatchObject({ shelves: [], lost: 1, captures: [{ shelf: 'top', elsewhere: 'low', left: true }] });
+  const { scan: next } = scans.place(done.id, done.captures![0].id, 'top');
+  expect(scans.get(next!).captures).toMatchObject([{ shelf: 'top', elsewhere: undefined }]);
+});
+
 describe('a photo that can’t be used', () => {
   it('says that there are no books in it', async () => {
     const { scan, shelf } = preview();
     const before = shelf.data;
-    expect(await scan(['top', []])).toMatchObject({ status: 'failed', error: 'I see no books in this photo' });
+    expect(await scan(['top', []])).toMatchObject({ status: 'done', lost: 1, shelves: [], undoable: false, captures: [{ status: 'done', found: 0, left: true }] });
     expect(shelf.data).toBe(before);
   });
 
@@ -441,7 +539,7 @@ describe('a photo that can’t be used', () => {
     const done = await scan(['top', Object.assign(new Error('403'), { code: 'not_granted' })]);
     // The owner must learn what to do about it, not only that it went wrong.
     const why = expect.stringContaining('permission to use Claude') as string;
-    expect(done).toMatchObject({ status: 'failed', error: why, lost: 1, captures: [{ status: 'failed', error: why }] });
+    expect(done).toMatchObject({ status: 'done', lost: 1, captures: [{ status: 'failed', error: why, left: true }] });
     expect(shelf.data).toBe(before);
   });
 

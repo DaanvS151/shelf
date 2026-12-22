@@ -50,7 +50,7 @@ from shelf.db.models import (
 from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
-from shelf.metadata.matching import authors_similarity, title_case, title_similarity
+from shelf.metadata.matching import authors_similarity, spine_line, title_similarity
 from shelf.metadata.text import plain_text
 from shelf.pipeline.compartment import Seen, describe
 from shelf.services.scans import _short_name
@@ -314,13 +314,9 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
 
 
 def _spelled(placement: Placement) -> str | None:
-    """A book nobody named yet is called what its spine says, without the shouting and the bars
-    between the lines."""
+    """A book nobody named yet is called what its spine says, which older scans kept as read."""
     label = placement.label
-    if not label or placement.kind == ItemKind.NON_BOOK:
-        return label
-    lines = [" ".join(line.split()) for line in label.split("|")]
-    return ", ".join(title_case(line) if line.isupper() else line for line in lines if line)
+    return spine_line(label) if label and placement.kind != ItemKind.NON_BOOK else label
 
 
 def _spine_art(art: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -495,20 +491,11 @@ def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
                     )
                     if loan
                     else None,
-                    "added": copy.created_at.date().isoformat(),
+                    "added": copy.created_at.isoformat(),
                 }
             )
         )
     return out
-
-
-# "…to an end.Taking us from": the source lost the space or the line break between the two.
-_GLUED = re.compile(r"(?<=[a-z\d.][.!?…])(?=[A-Z][a-z])")
-_PRINTING = re.compile(r"\s*From the [\w ]{0,20}(?:Hardcover|Paperback) edition\.?$")
-
-
-def _readable(about: str | None) -> str | None:
-    return _PRINTING.sub("", _GLUED.sub(" ", about)) if about else None
 
 
 def _works(
@@ -540,7 +527,7 @@ def _works(
                 "subtitle": w.subtitle,
                 "authors": authors.get(w.id, []),
                 "year": w.first_publish_year,
-                "about": _readable(plain_text(w.description)),
+                "about": plain_text(w.description),
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
                 "cover": fronts.get(str(w.id)) or w.cover_image,
@@ -581,7 +568,9 @@ def _series(db: Session, works: Sequence[dict[str, Any]], owned: set[str]) -> li
             (v.get("work") or v.get("inside")) in owned for v in volumes
         ):
             continue
-        out.append({"id": str(series.id), "name": series.name, "volumes": volumes})
+        # Of a series nobody has a list of we only know our own volumes: never say "all" of them.
+        partial = {} if series.members else {"partial": True}
+        out.append({"id": str(series.id), "name": series.name, **partial, "volumes": volumes})
     return out
 
 

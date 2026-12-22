@@ -45,7 +45,7 @@ export function UnitDrawing({
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPick?.(c.id)}
             />
             {label?.(c.id) && (
-              <text x={(x0 + x1) / 2} y={(y0 + y1) / 2} dy="0.35em" textAnchor="middle">
+              <text className={fill?.(c.id) ? 'on-colour' : undefined} x={(x0 + x1) / 2} y={(y0 + y1) / 2} dy="0.35em" textAnchor="middle">
                 {label(c.id)}
               </text>
             )}

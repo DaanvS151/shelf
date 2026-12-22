@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Copy, Item } from '../data/types';
-import { placeLine, statusLine } from './Bits';
+import type { Book } from '../data/library';
+import { copiesLine, placeLine, statusLine } from './Bits';
 
 vi.mock('../lib/router', () => ({ go: () => {}, goBack: () => {} })); // needs a browser
 
@@ -34,5 +35,17 @@ describe('what is the matter with a copy', () => {
 
   it('is nothing when it stands on its shelf', () => {
     expect(told({})).toBeUndefined();
+  });
+});
+
+describe('where the copies of one book are', () => {
+  const at = (room: string, shelf: string) => ({ where: { room, unit: '', shelf, spot: '', label: '' } }) as Item;
+  const line = (copies: Partial<Copy>[], places: (Item | undefined)[]) => copiesLine({ copies: copies.map((c) => ({ status: 'on_shelf', ...c })), places } as Book);
+
+  it('names the shelf of each, and a room once', () => {
+    expect(line([{}, {}], [at('Loft', 'top shelf'), at('Loft', 'bottom shelf')])).toBe('2 copies: Loft · top shelf and bottom shelf');
+    expect(line([{}, {}], [at('Loft', 'top shelf'), at('Study', 'bottom shelf')])).toBe('2 copies: Loft · top shelf and Study · bottom shelf');
+    expect(line([{}, {}], [at('Loft', 'top shelf'), at('Loft', 'top shelf')])).toBe('2 copies, Loft · top shelf');
+    expect(line([{ status: 'out' }, {}], [undefined, at('Loft', 'top shelf')])).toBe('2 copies: Off the shelf and Loft · top shelf');
   });
 });

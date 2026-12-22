@@ -15,8 +15,16 @@ Answer with JSON only, one entry per item in reading order:
 "kind" is "book", also when you aren't sure, or "object" for what is called non_book above; then
 "title" says what it is. "flat" is true for a book that lies on its side. "lean" is how many degrees
 it leans to the right, negative to the left. "box" is [left, top, right, bottom] in thousandths of
-the whole photo's width and height. Leave "title" out when you can't read it, and "year" and
+the whole photo's width and height. "held" is true only for a book that somebody holds up or has put
+down for this photo, its cover to the camera, whatever stands behind it; its box is all of that cover.
+A volume with nothing but its writer's name on the spine is called "George Orwell (omnibus)". Leave "title" out when you can't read it, and "year" and
 "series" unless you are certain. Leave out every other field that has nothing to say, too.`;
+
+/** The owner says so, and the owner knows. */
+export const HELD = `
+The owner says about this photo: this is a book in my hand, or a few that I have put down. List only
+those, each with "held": true, and nothing of what stands behind them. Read the title as well as you
+can, also when it is blurred, small, on its side or partly covered; the lower the confidence then.`;
 
 /** An answer can break off: a full shelf is a long one. */
 const goOn = (had: Raw[]) => `
@@ -36,6 +44,8 @@ export interface Read {
   box: Box;
   flat: boolean;
   lean: number;
+  /** Somebody holds it up, or has put it down for the photo. */
+  held?: boolean;
 }
 
 /** And with a picture of its own. */
@@ -51,11 +61,15 @@ const PATIENCE = 300; // seconds without anything new
 /** These stay as they are however often we ask. */
 const FINAL = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed', 'session_expired', 'images_unavailable', 'image_rejected', 'refused'];
 
+const isOffline = () => globalThis.navigator?.onLine === false;
+const isBack = () => new Promise<unknown>((next) => window.addEventListener('online', next, { once: true }));
+
 /**
  * Reads a photo, in at most three tries. `sofar` hears what has been read while Claude is still
- * writing. What it throws can be told to the owner.
+ * writing, `waits` that there is no connection, and that there is one again: that is no try. What it
+ * throws can be told to the owner.
  */
-export async function readPhoto(photo: Blob, instructions: string, save: SavePicture, stop: AbortController, sofar: (read: Read[]) => void = () => {}): Promise<Seen[]> {
+export async function readPhoto(photo: Blob, instructions: string, save: SavePicture, stop: AbortController, sofar: (read: Read[]) => void = () => {}, waits: (waiting: boolean) => void = () => {}): Promise<Seen[]> {
   const { signal } = stop;
   const unlessStopped = <T>(work: Promise<T>) =>
     new Promise<T>((done, fail) => {
@@ -64,7 +78,7 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
     });
   // Only the time that the page is awake counts: in a phone that is put away everything stands still.
   let waited = 0;
-  const clock = setInterval(() => (waited += 5) >= PATIENCE && stop.abort(new Error('Reading this photo took too long')), 5000);
+  const clock = setInterval(() => !isOffline() && (waited += 5) >= PATIENCE && stop.abort(new Error('Reading this photo took too long')), 5000);
   const had: Raw[] = [];
   const hear = (more: Raw[]) => {
     waited = 0;
@@ -74,12 +88,22 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
     const sample = await unlessStopped(claude(true));
     const images = await unlessStopped(pictures(sample, photo));
     for (let n = 0; ; n++) {
+      if (isOffline()) {
+        waits(true);
+        await unlessStopped(isBack());
+        waits(false);
+      }
       try {
         await unlessStopped(ask(sample, images, instructions, had, hear, signal));
         return await unlessStopped(withPictures(photo, had, save, signal));
       } catch (error) {
         const { code, reason } = error as { code?: string; reason?: string };
         if (signal.aborted) throw error;
+        if (isOffline()) {
+          n = -1; // it begins again when the connection is back
+          continue;
+        }
+        if (code === 'refused') throw new Error('Claude couldn’t use this photo. Take it again, a little different');
         if (n === PAUSES.length || reason === 'usage_limit' || FINAL.includes(code ?? '')) throw explain(code ? error : new Trouble(''));
         await unlessStopped(new Promise((next) => setTimeout(next, PAUSES[n] * 1000)));
       }
@@ -168,6 +192,7 @@ function thing(raw: Raw): Read | undefined {
     confidence: Math.min(1, Math.max(0, Number(raw.confidence) || 0)),
     box,
     flat,
+    held: raw.held === true || undefined,
     lean: flat ? 0 : Math.max(-45, Math.min(45, Number(raw.lean) || 0)),
   };
 }

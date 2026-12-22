@@ -383,6 +383,13 @@ def title_case(title: str) -> str:
     return " ".join(out)
 
 
+def spine_line(text: str) -> str:
+    """The words on a spine as one line, without the shouting and the bars that a reader puts
+    between what stands apart: "GRAHAM GREENE | Heinemann" is "Graham Greene, Heinemann"."""
+    lines = [" ".join(line.split()) for line in text.split("|")]
+    return ", ".join(title_case(line) if line.isupper() else line for line in lines if line)
+
+
 _LEADING = {a.strip() for a in _ARTICLES}
 _CONTENTS_NOTE = re.compile(r"\.\s+(?:contains|includes)\b.*$", re.IGNORECASE | re.DOTALL)
 _OR = re.compile(r"^[\s;:,.]*or\b", re.IGNORECASE)

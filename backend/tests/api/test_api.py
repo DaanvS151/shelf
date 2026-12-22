@@ -344,6 +344,41 @@ def test_a_photo_nobody_can_place_waits_for_the_person(phone):
     assert any(i["where"]["spot"].endswith("left") for i in snapshot["items"])
 
 
+def test_a_photo_that_nothing_came_of_can_still_be_told_what_it_shows(phone):
+    """The scan is over, and stays as it is. The photo goes to the next one."""
+    place = {"name": "Bedside table", "room": "Bedroom", "rows": [1]}
+    phone.client.post("/api/units", data={"place": json.dumps(place)})
+    shelf = phone.snapshot()["units"][0]["compartments"][0]["id"]
+    many = VirtualShelf(row("A-1-1", "Emma / A", "Lolita / B", "Dune / C", "Mort / D"))
+    scan = phone.scan(many, SHELVES["A-1-1"])
+    (photo,) = scan["captures"]
+    assert scan["status"] == "done" and scan["lost"] == 1 and photo["left"]
+    url = f"/api/scans/{scan['id']}"
+
+    said = phone.client.post(f"{url}/photos/{photo['id']}/shelf", json={"shelf": shelf}).json()
+    assert said["scan"] != scan["id"]
+    assert phone.client.get(url).json()["captures"] == []
+    phone.client.post(f"/api/scans/{said['scan']}/finish")
+    after = phone.wait_for_scan(said["scan"])
+    assert after["counts"]["new"] == 4 and after["lost"] == 0
+    used = f"/api/scans/{said['scan']}/photos/{photo['id']}"
+    assert phone.client.post(f"{used}/shelf", json={"hand": True}).status_code == 409
+    assert phone.client.delete(used).status_code == 409
+
+
+def test_a_book_is_in_somebodys_hand_when_they_say_so(phone):
+    many = VirtualShelf(row("A-1-1", "Emma / A", "Lolita / B", "Dune / C", "Mort / D"))
+    scan = phone.scan(many, SHELVES["A-1-1"])
+    (photo,) = scan["captures"]
+    said = phone.client.post(
+        f"/api/scans/{scan['id']}/photos/{photo['id']}/shelf", json={"hand": True}
+    ).json()
+    (held,) = phone.client.get(f"/api/scans/{said['scan']}").json()["captures"]
+    assert held["loose"] == []  # no cover among them: the app asks for its title
+    gone = phone.client.delete(f"/api/scans/{said['scan']}/photos/{photo['id']}")
+    assert gone.status_code == 200
+
+
 def test_details_arrive_after_a_scan(phone):
     phone.add_bookcase(START)
     for _ in range(100):

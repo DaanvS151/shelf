@@ -7,6 +7,9 @@ import { reducedMotion } from '../lib/router';
 const EACH = 170; // milliseconds from one spine to the next
 const line = ({ quad }: Outline) => `M${quad.map(([x, y]) => `${(x * 1000).toFixed(1)} ${(y * 1000).toFixed(1)}`).join('L')}Z`;
 
+/** The preview needs the internet, the real app the computer that reads the photos. */
+export const WAITING = import.meta.env.MODE === 'demo' ? 'No connection. I’ll go on when you are back' : 'Waiting for the computer at home to wake up';
+
 export const NAMES = { sure: 'named', unsure: 'to ask you about', unread: 'unreadable', object: 'not a book' } as const;
 
 /** How many of each there are, in words. */
@@ -55,7 +58,7 @@ export function ReadPhoto({ capture, live = false, onRead }: { capture: Capture;
         {named ? (
           <b key={spines.indexOf(named)}>{named.title || 'This one couldn’t be read'}</b>
         ) : reading ? (
-          <span>{capture.waiting ? 'Waiting for the model at home to wake up' : 'Reading the spines'}</span>
+          <span>{capture.waiting ? WAITING : 'Reading the spines'}</span>
         ) : (
           <span>{live ? '' : spines.length ? 'Tap a spine to see how it was read' : ''}</span>
         )}

@@ -42,6 +42,18 @@ describe('a book held up to the camera', () => {
     expect(lens({ title: 'Emma', authors: ['Jane Austen'] })).toMatchObject({ verdict: 'inside', work: 'emma', copies: ['c2'] });
   });
 
+  it('is one we have when it holds the same works as a collection of ours', () => {
+    const { data } = home();
+    const library = home({ works: [...data.works, { id: 'persuasion', title: 'Persuasion', authors: ['Jane Austen'] }], copies: [{ id: 'c2', work: 'novels', status: 'on_shelf', contents: ['emma', 'persuasion'] }] });
+    for (const title of ['Emma; Persuasion', 'Persuasion / Emma', 'Emma and Persuasion']) expect(lens({ title, authors: ['Jane Austen'] }, library), title).toMatchObject({ verdict: 'have', title, as: 'The Complete Novels', copies: ['c2'] });
+    expect(lens({ title: 'Emma; Sanditon; Lady Susan', authors: ['Jane Austen'] }, library).verdict).not.toBe('have');
+  });
+
+  it('is one we have with its title in numbers, or after the name of its writer', () => {
+    const library = home({ works: [{ id: 'dune', title: 'Nineteen Eighty-Four', authors: ['Frank Herbert'] }], series: [] });
+    for (const title of ['1984', 'Frank Herbert: Nineteen Eighty-Four']) expect(lens({ title, authors: ['Frank Herbert'] }, library).verdict, title).toBe('have');
+  });
+
   it('is the one that is looked for, of two with the same title', () => {
     const one = home();
     const two = new Library({ ...one.data, works: [...one.data.works, { id: 'other', title: 'Dune', authors: [] }], copies: [...one.data.copies, { id: 'c9', work: 'other', status: 'on_shelf' }] });
@@ -61,6 +73,12 @@ describe('a book held up to the camera', () => {
 
   it('is on the wish list', () => {
     expect(lens({ title: 'Stoner', authors: ['John Williams'] }).verdict).toBe('wished');
+  });
+
+  it('fills that gap still when it is on the wish list', () => {
+    const { data } = home();
+    const library = home({ works: [...data.works, { id: 'messiah', title: 'Dune Messiah', authors: ['Frank Herbert'] }], wishlist: [{ id: 'w2', title: 'Dune Messiah', authors: ['Frank Herbert'], work: 'messiah' }] });
+    expect(lens({ title: 'Dune Messiah', authors: ['Frank Herbert'] }, library)).toMatchObject({ verdict: 'wished', series: { number: 2, have: [1] } });
   });
 
   it('is new, and tells which series it belongs to', () => {

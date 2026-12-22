@@ -120,7 +120,7 @@ test('in a long list a letter is found at once, and back leads to the same book'
   await phone.touchscreen.tap(x + width / 2, y + height * (18.5 / 26));
   const heading = phone.getByRole('heading', { name: 'S', exact: true });
   await expect(heading).toBeInViewport();
-  expect((await heading.boundingBox())!.y).toBeLessThan(100);
+  expect((await heading.boundingBox())!.y).toBeLessThan(130); // right under the ways to sort
 
   // Not everything is drawn, or the list would be slow.
   expect(await phone.locator('.bookrow').count()).toBeLessThan(200);

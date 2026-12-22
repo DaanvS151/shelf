@@ -6,10 +6,11 @@
  */
 import { BookOpenText, Camera as CameraIcon, ChevronRight, Heart, Images, MoveRight, Plus, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { api, Offline, type Verdict } from '../api';
+import type { Verdict } from '../api';
 import { Link, statusLine } from '../components/Bits';
 import { Finder, GoodPhoto, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { Cover } from '../components/Cover';
+import { Face } from '../components/Faces';
 import { ShelfPicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
@@ -17,121 +18,110 @@ import { Badge, copyIn, VerdictCard } from '../components/VerdictCard';
 import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { change } from '../data/store';
+import { change, changeWithUndo } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useSize } from '../lib/hooks';
-import { shrink } from '../lib/photo';
-import { cameBack, go, goBack, reducedMotion } from '../lib/router';
-import { onScreen, seenThroughLens } from '../lib/subject';
-import { useTalk } from '../lib/talk';
-import { capital, plural } from '../lib/text';
-import { inOrder, tellAll, type Told } from '../lib/verdict';
+import { barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
+import { nameOf, persona } from '../lib/persona';
+import { go, goBack, reducedMotion, useCover } from '../lib/router';
+import { onScreen } from '../lib/subject';
+import { canHear, useTalk } from '../lib/talk';
+import { capital } from '../lib/text';
+import { inOrder, renew, seenThroughLens, summary, tell, tellAll, type Told } from '../lib/verdict';
 import { hush, speak, warmUp } from '../lib/voice';
 
-/** The number of the one book whose barcode is in view. */
-async function barcodeIn(view: Blob | HTMLVideoElement): Promise<string | undefined> {
-  if (!window.BarcodeDetector) return undefined;
-  const image = view instanceof Blob ? await createImageBitmap(view).catch(() => undefined) : view;
-  if (!image) return undefined;
-  const codes = await new window.BarcodeDetector({ formats: ['ean_13'] }).detect(image).catch(() => []);
-  if (image instanceof ImageBitmap) image.close();
-  const books = [...new Set(codes.map((c) => c.rawValue).filter((c) => /^97[89]\d{10}$/.test(c)))];
-  return books.length === 1 ? books[0] : undefined;
-}
-
-interface Shot {
-  url: string;
-  photo?: Blob;
-  width: number;
-  height: number;
-}
-
-/** The last photo that was looked at: still there after a look at one of its books, with what was done about each. */
-let last: { photo: Blob; width: number; height: number; books: Verdict[]; wanted?: Id; kept: Map<number, 'wish' | 'added'> } | undefined;
+/** Where the list of books stands when one was tapped in the photo. */
+const TO_MARKED = -1;
 
 export default function LensScreen({ library, ask, talking = false, wanted, asked }: { library: Library; ask?: string; talking?: boolean; wanted?: Id; /** The copy of it somebody came from. */ asked?: Id }) {
   const [seeing, setSeeing] = useState(!ask && !talking);
   const camera = useCamera(seeing);
-  const [again] = useState(() => (cameBack() && !ask && !talking && last?.wanted === wanted ? last : undefined));
-  const [shot, setShot] = useState<Shot | undefined>(() => again && { ...again, url: URL.createObjectURL(again.photo) });
-  const [books, setBooks] = useState<Verdict[] | undefined>(again?.books);
-  const [trouble, setTrouble] = useState<string>();
-  const [code, setCode] = useState<string>(); // the barcode that was read
-  const [marked, setMarked] = useState<number>();
-  const looking = useRef<AbortController>(undefined);
+  const { shoot, state, video } = camera;
   const sought = wanted ? library.book(wanted) : undefined;
-  const found = sought && books && hunt(library, sought.work.id, books, asked);
   // Inside another volume it is that one's spine that has to be found.
   const spine = (sought?.copies.find((c) => c.id === asked) ?? sought?.copies[0])?.work ?? wanted;
-  const { shoot, state, video } = camera;
+  const [kept] = useState(() => looking.enter([wanted, asked, ask, talking].join(), sought && spine));
+  const look = useLook();
+  const inTalk = useTalking();
+  const { trouble, marked } = look ?? {};
+  // What was read stays; whether we have it can change while somebody looks at it.
+  const books = useMemo(() => look?.books?.map((v) => renew(v, library)), [look?.books, library]);
+  const found = sought && look?.books && hunt(library, sought.work.id, look.books, asked);
 
-  const current = useRef<Shot>(undefined);
-  current.current = shot;
-  const see = useCallback(async () => current.current?.photo ?? (state === 'on' ? await shoot() : undefined), [shoot, state]);
+  const see = useCallback(async () => looking.look?.photo ?? (state === 'on' ? await shoot() : undefined), [shoot, state]);
   // What was read in the photo is known, so nobody has to read it again.
-  const talk = useTalk((about = wanted && `book:${wanted}`) => ({ about, tells: onScreen(library, about, shot && books?.length ? seenThroughLens(library, books, marked) : undefined) }), { see });
-  const inTalk = talk.phase !== 'idle' || Boolean(talk.answer || talk.trouble);
-
-  // Arrived here with a question from somewhere else.
-  const { ask: put, listen } = talk;
+  const talk = useTalk((about = wanted && `book:${wanted}`) => ({ about, tells: onScreen(library, about, books?.length ? seenThroughLens(library, books, marked) : undefined) }), { see, name: 'lens' });
+  const { ask: put, listen, forget, stop } = talk;
   useEffect(() => {
+    if (kept) return;
+    forget();
+    if (!ask && !talking) return;
+    // Arrived here with a question from somewhere else.
+    looking.talk(true);
     if (ask) void put(ask);
-    else if (talking) listen();
-  }, [ask, talking, put, listen]);
+    else listen();
+  }, [kept, ask, talking, put, listen, forget]);
 
-  const clear = useCallback(() => {
-    looking.current?.abort();
-    hush();
-    setShot((old) => void (old && URL.revokeObjectURL(old.url)));
-    setBooks(undefined);
-    setTrouble(undefined);
-    setCode(undefined);
-    setMarked(undefined);
-    last = undefined;
-  }, []);
-  useEffect(
-    () => () => {
-      looking.current?.abort();
+  const told = useRef<(books: Verdict[]) => void>(undefined);
+  told.current = (read) => {
+    if (sought) void speak(hunt(library, sought.work.id, read, asked).say);
+    else if (read.length) void speak(tellAll(read, library));
+  };
+  useEffect(() => {
+    looking.told = (read) => told.current?.(read);
+    return () => {
+      looking.leave();
       hush();
-    },
-    [],
-  );
+    };
+  }, []);
 
+  const endTalk = useCallback(() => {
+    stop();
+    looking.talk(false);
+    setSeeing(true);
+  }, [stop]);
+  const clear = useCallback(() => {
+    hush();
+    forget();
+    looking.talk(false);
+    looking.clear();
+    setSeeing(true);
+  }, [forget]);
   const check = async (what: { photo?: Blob; isbn?: string }, view?: Blob) => {
-    clear();
-    talk.stop();
+    forget();
+    looking.talk(false);
     warmUp();
-    const mine = new AbortController();
-    looking.current = mine;
-    const photo = what.photo && (await shrink(what.photo));
-    const isbn = what.isbn ?? (photo && !sought ? await barcodeIn(photo) : undefined);
-    const still = photo ?? view;
-    if (still) {
-      const size = await createImageBitmap(still).catch(() => undefined);
-      if (!size) return setTrouble("This phone can't open that picture. Take a new photo, or choose another one.");
-      setShot({ url: URL.createObjectURL(still), photo: still, width: size.width, height: size.height });
-      size.close();
-    }
-    setCode(isbn);
-    try {
-      // With a barcode that no catalogue knows, the cover itself is read.
-      const { books: read } = await api.lens({ isbn, photo: still, wanted: sought && spine }, mine.signal);
-      if (mine.signal.aborted) return;
-      setBooks(read);
-      if (still && current.current) last = { photo: still, width: current.current.width, height: current.current.height, books: read, wanted, kept: new Map() };
-      tick([18, 60, 18]);
-      if (sought) void speak(hunt(library, sought.work.id, read, asked).say);
-      else if (read.length) void speak(tellAll(read, library));
-    } catch (error) {
-      if (mine.signal.aborted) return;
-      setTrouble(error instanceof Offline ? 'offline' : (error as Error).message);
-    }
+    setSeeing(true);
+    await looking.see(what, view);
   };
   const press = async () => {
     tick();
     const photo = await shoot();
     if (photo) await check({ photo });
+  };
+
+  /** To the next book: with a live camera that is in view again, without one the phone's own camera opens. */
+  const cameraApp = useRef<HTMLDivElement>(null);
+  const next = useRef(() => undefined as void);
+  next.current = () => {
+    if (state === 'none') cameraApp.current?.querySelector('input')?.click();
+    else clear();
+  };
+  useEffect(() => {
+    if (sought) return;
+    const again = (e: MouseEvent) => void ((e.target as Element).closest?.('.nav__lens') && next.current());
+    document.addEventListener('click', again);
+    return () => document.removeEventListener('click', again);
+  }, [sought]);
+
+  // Back takes away one thing at a time: the sheet, the talk, the photo, and then the lens.
+  useCover(Boolean(look), clear);
+  useCover(inTalk, endTalk);
+
+  const openTalk = () => {
+    looking.talk(true);
+    if (canHear()) listen();
   };
 
   /** Found it: off the shelf it goes, or back where it was missed. */
@@ -151,7 +141,7 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
   };
 
   // --------------------------------------------------------------------- barcodes
-  const live = state === 'on' && !shot && !inTalk;
+  const live = state === 'on' && !look && !inTalk;
   const scanning = live && !sought; // no barcode shows on a shelf
   const checkRef = useRef(check);
   checkRef.current = check;
@@ -172,15 +162,34 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
     return () => clearInterval(timer);
   }, [scanning, shoot, video]);
 
-  const look = books?.[found ? (found.target?.[0] ?? found.near?.[0] ?? -1) : (marked ?? (books.length === 1 ? 0 : -1))]?.box;
-  const open = Boolean(shot || inTalk);
+  const at = books?.[found ? (found.target?.[0] ?? found.near?.[0] ?? -1) : (marked ?? (books.length === 1 ? 0 : -1))]?.box;
+  const blind = inTalk && !look && state !== 'on'; // nothing to see: the talk has the whole wall
+  const ways = state === 'none' && !look && !inTalk;
+  const photographed = ([photo]: File[]) => void check({ photo });
+  const top = (
+    <div className="finder__top">
+      {inTalk ? (
+        <button type="button" className="round" aria-label={look ? 'Back to the photo' : 'Stop the conversation'} onClick={endTalk}>
+          <X />
+        </button>
+      ) : look ? (
+        <button type="button" className="round" aria-label="Back to the camera" onClick={clear}>
+          <X />
+        </button>
+      ) : (
+        <SoundButton />
+      )}
+      <span className="finder__say">{inTalk ? '' : look ? (books || trouble ? '' : 'Reading') : live ? (sought ? 'Fill the picture with one shelf' : 'One book, a pile or a whole shelf') : ''}</span>
+      {look || inTalk ? <SoundButton /> : <TorchButton camera={camera} />}
+    </div>
+  );
   return (
-    <main className={`lens${open ? ' is-open' : ''}${!seeing && !shot ? ' is-blind' : ''}`}>
+    <main className={`lens${look || inTalk ? ' is-open' : ''}${blind ? ' is-blind' : ''}${live ? ' is-live' : ''}`}>
       <Finder camera={camera}>
-        {shot && (
-          <Photo shot={shot} look={look}>
+        {look?.url && (
+          <Photo look={look} at={at}>
             {(width, height) =>
-              !books ? null : found ? <Pointer books={books} hunt={found} width={width} height={height} /> : <Marks books={books} library={library} marked={marked} onMark={setMarked} />
+              !books ? null : found ? <Pointer books={books} hunt={found} width={width} height={height} /> : <Marks books={books} library={library} marked={marked} width={width} height={height} />
             }
           </Photo>
         )}
@@ -189,23 +198,13 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
             <MoveRight />
           </span>
         )}
-        {shot && !books && !trouble && <span className="lens__reading" aria-hidden />}
-        <div className="finder__top">
-          {shot ? (
-            <button type="button" className="round" aria-label="Back to the camera" onClick={clear}>
-              <X />
-            </button>
-          ) : (
-            <SoundButton />
-          )}
-          <span className="finder__say">
-            {shot ? (books ? '' : trouble ? '' : 'Reading') : live ? (sought ? 'Fill the picture with one shelf' : 'One book, a pile or a whole shelf') : ''}
-          </span>
-          {shot ? <SoundButton /> : <TorchButton camera={camera} />}
-        </div>
-        {state === 'none' && !shot && !inTalk && (
+        {look && !books && !trouble && <span className="lens__reading" aria-hidden />}
+        {!blind && top}
+        {ways && (
           <div className="finder__none shooting__how">
-            <GoodPhoto />
+            <PhotoButton from="camera" onPhotos={photographed} className="lens__drawing" label="Take a photo">
+              <GoodPhoto />
+            </PhotoButton>
             <h2>{sought ? 'Is it on this shelf?' : 'Do I have this?'}</h2>
             <p>{sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
             <NoCamera />
@@ -214,64 +213,80 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
       </Finder>
 
       <div className="lens__panel">
+        {blind && top}
         {inTalk ? (
-          <Answer library={library} talk={talk} />
+          <Answer
+            library={library}
+            talk={talk}
+            history
+            starters={books?.length === 1 || marked !== undefined ? ['What is it about?', 'Would I like it?', 'Is it part of a series?'] : books?.length ? ['Which one should I read first?', 'Which of these would I like?', 'Is there one worth buying?'] : ['What should I read next?', 'Which series should I finish?', 'Where do I find something funny?']}
+          />
         ) : sought && !trouble ? (
-          <Sought library={library} book={sought} asked={asked} hunt={found} reading={Boolean(shot)} />
+          <Sought library={library} book={sought} asked={asked} hunt={found} reading={Boolean(look)} />
         ) : books ? (
-          <Verdicts books={books} code={code} library={library} marked={marked} onMark={setMarked} onAsk={(text) => void talk.ask(text, { aloud: true })} />
+          <Verdicts books={books} look={look!} library={library} onAsk={(text) => (looking.talk(true), talk.type(), void talk.ask(text, { aloud: true }))} />
         ) : trouble ? (
-          <Trouble trouble={trouble} />
-        ) : shot ? (
+          <Trouble trouble={trouble} offline={look?.offline} />
+        ) : look ? (
           <p className="lens__wait">Reading the covers and checking your shelves.</p>
         ) : null}
-        <div className={`lens__controls${state === 'none' && !shot && !inTalk ? ' is-ways' : ''}`}>
+        <div className={`lens__controls${ways ? ' is-ways' : ''}`}>
           {inTalk ? (
             <>
-              {!seeing && (
-                <button type="button" className="round" aria-label="Show a book with the camera" onClick={() => (talk.stop(), talk.forget(), setSeeing(true))}>
+              <TypeQuestion talk={talk} open={Boolean(ask)} />
+              {(canHear() || talk.phase !== 'idle') && <TalkButton library={library} talk={talk} count={blind ? 11 : 7} tall={blind} />}
+              {!look && (
+                <button type="button" className="round" aria-label="Show a book with the camera" onClick={() => (endTalk(), next.current())}>
                   <CameraIcon />
                 </button>
               )}
-              <TypeQuestion talk={talk} open={Boolean(ask)} />
-              <TalkButton library={library} talk={talk} count={seeing ? 7 : 11} tall={!seeing} />
-              {seeing && (
-                <button type="button" className="round" aria-label="Stop the conversation" onClick={() => (talk.stop(), talk.forget())}>
-                  <X />
-                </button>
-              )}
             </>
-          ) : shot ? (
+          ) : look ? (
             <p className="lens__next">
               {copies.length > 0 && (
                 <button type="button" className="button" onClick={() => (copies.length > 1 ? setChoosing(true) : take(copies[0]))}>
                   {copies.every((c) => c.status === 'on_shelf') ? 'Take it out' : copies.some((c) => c.status === 'on_shelf') ? 'Which copy is it?' : 'It’s back'}
                 </button>
               )}
-              <button type="button" className={`button${copies.length ? ' button--soft' : ''}`} onClick={clear}>
-                {!books && !trouble ? 'Cancel' : sought ? 'Another shelf' : 'Next book'}
+              {trouble && look.photo && (
+                <button type="button" className="button" onClick={looking.again}>
+                  Try again
+                </button>
+              )}
+              <button type="button" className={`button${copies.length || (trouble && look.photo) ? ' button--soft' : ''}`} onClick={() => (!books && !trouble ? clear() : next.current())}>
+                {!books && !trouble ? 'Cancel' : sought ? 'Another shelf' : trouble ? 'New photo' : 'Next book'}
               </button>
+              {books && books.length > 0 && !sought && (
+                <button type="button" className="button button--soft" onClick={openTalk}>
+                  <Face who={persona.room[0].key} size={26} /> Ask {nameOf(persona.room)}
+                </button>
+              )}
             </p>
           ) : state === 'none' ? (
             <>
-              <PhotoButton from="camera" onPhotos={([p]) => void check({ photo: p })} className="button button--light">
+              <PhotoButton from="camera" onPhotos={photographed} className="button button--light">
                 <CameraIcon aria-hidden /> Take a photo
               </PhotoButton>
-              <PhotoButton onPhotos={([p]) => void check({ photo: p })} className="button button--dim">
+              <PhotoButton onPhotos={photographed} className="button button--dim">
                 <Images aria-hidden /> Choose a photo
               </PhotoButton>
-              <TalkButton library={library} talk={talk} count={5} />
+              <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
             </>
           ) : (
             <>
-              <PhotoButton onPhotos={([p]) => void check({ photo: p })} className="round" label="Choose a photo">
-                <Images />
+              <PhotoButton onPhotos={photographed} className="lens__photos" label="Choose a photo">
+                <Images aria-hidden /> Photos
               </PhotoButton>
               <button type="button" className="shutter" aria-label={sought ? 'Look for it' : 'Do I have this?'} disabled={state !== 'on'} onClick={() => void press()} />
-              <TalkButton library={library} talk={talk} count={5} />
+              <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
             </>
           )}
         </div>
+      </div>
+      <div ref={cameraApp} hidden>
+        <PhotoButton from="camera" onPhotos={photographed}>
+          Take a photo
+        </PhotoButton>
       </div>
       {choosing && copies.length > 1 && (
         <Sheet title="Which copy is it?" onClose={() => setChoosing(false)}>
@@ -297,13 +312,13 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
 
 // ------------------------------------------------------------------------ on the photo
 
-/** The photo, filling the screen. What falls outside can be pushed into view, and `look` is. */
-function Photo({ shot, look, children }: { shot: Shot; look?: Verdict['box']; children?: (width: number, height: number) => ReactNode }) {
+/** The photo, filling the screen. What falls outside can be pushed into view, and what is `at` this place is. */
+function Photo({ look: shot, at, children }: { look: Look; at?: Verdict['box']; children?: (width: number, height: number) => ReactNode }) {
   const [ref, { width: W, height: H }, pane] = useSize<HTMLDivElement>();
   const scale = Math.max(W / shot.width, H / shot.height);
   const [width, height] = [shot.width * scale, shot.height * scale];
   const seen = useRef(false);
-  const [x, y] = look ? [(look[0] + look[2]) / 2000, (look[1] + look[3]) / 2000] : [0.5, 0.5];
+  const [x, y] = at ? [(at[0] + at[2]) / 2000, (at[1] + at[3]) / 2000] : [0.5, 0.5];
   useEffect(() => {
     if (!W) return;
     const behavior = seen.current && !reducedMotion() ? 'smooth' : 'instant';
@@ -322,21 +337,22 @@ function Photo({ shot, look, children }: { shot: Shot; look?: Verdict['box']; ch
   );
 }
 
-function Marks({ books, library, marked, onMark }: { books: Verdict[]; library: Library; marked?: number; onMark: (n: number) => void }) {
+function Marks({ books, library, marked, width, height }: { books: Verdict[]; library: Library; marked?: number; width: number; height: number }) {
   const told = useMemo(() => inOrder(books, library), [books, library]);
   return (
     <div className="marks">
       {told.map(({ verdict, told: { tone, head }, n }) => {
         if (!verdict.box) return null;
         const [x0, y0, x1, y1] = verdict.box.map((v) => v / 10);
+        const [wide, tall] = [((x1 - x0) / 100) * width, ((y1 - y0) / 100) * height];
         return (
           <button
             key={n}
             type="button"
-            className={`mark is-${tone}${marked === n ? ' is-marked' : ''}`}
-            style={{ left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%` }}
+            className={`mark is-${tone}${wide > tall ? ' is-lying' : ''}${marked === n ? ' is-marked' : ''}`}
+            style={{ left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%`, '--thick': `${Math.min(wide, tall)}px` } as CSSProperties}
             aria-label={`${verdict.title}: ${head}`}
-            onClick={() => onMark(n)}
+            onClick={() => ((looking.scroll = TO_MARKED), looking.mark(n))}
           >
             <Badge tone={tone} />
           </button>
@@ -369,11 +385,19 @@ function Pointer({ books, hunt: { target, near }, width, height }: { books: Verd
 
 // --------------------------------------------------------------------------- the answer
 
-function Verdicts({ books, code, library, marked, onMark, onAsk }: { books: Verdict[]; code?: string; library: Library; marked?: number; onMark: (n: number) => void; onAsk: (text: string) => void }) {
+function Verdicts({ books, look, library, onAsk }: { books: Verdict[]; look: Look; library: Library; onAsk: (text: string) => void }) {
+  const { code, marked } = look;
   const list = useRef<HTMLUListElement>(null);
-  const told = inOrder(books, library);
+  // In the order of when they were read, so nothing jumps when one of them is bought.
+  const order = (looking.order ??= inOrder(books, library).map(({ n }) => n));
+  const before = useRef(marked);
   useEffect(() => {
-    if (marked !== undefined) list.current?.querySelector(`[data-n="${marked}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (looking.scroll === TO_MARKED) list.current?.querySelector('.is-marked')?.scrollIntoView({ block: 'nearest' });
+    else list.current?.scrollTo({ top: looking.scroll });
+  }, []);
+  useEffect(() => {
+    if (marked !== before.current) list.current?.querySelector(`[data-n="${marked}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    before.current = marked;
   }, [marked]);
   if (!books.length) {
     return (
@@ -394,18 +418,19 @@ function Verdicts({ books, code, library, marked, onMark, onAsk }: { books: Verd
       </div>
     );
   }
-  const have = told.filter((t) => t.told.tone === 'have').length;
+  const { head, line } = summary(books, library);
   return (
     <>
       {books.length > 1 && (
-        <h2 className="lens__sum">
-          {plural(books.length, 'book')}, {have === books.length ? 'and you have them all' : have ? `${have} of them yours` : 'none of them yours'}
-        </h2>
+        <div className="lens__sum">
+          <h2>{head}</h2>
+          {line && <p>{line}</p>}
+        </div>
       )}
-      <ul className={`verdicts${books.length === 1 ? ' is-one' : ''}`} ref={list}>
-        {told.map(({ verdict, told: t, n }) => (
-          <li key={n} data-n={n} className={marked === n ? 'is-marked' : ''} onPointerDown={() => verdict.box && onMark(n)}>
-            <Seen n={n} verdict={verdict} told={t} library={library} big={books.length === 1} onAsk={onAsk} />
+      <ul className={`verdicts${books.length === 1 ? ' is-one' : ''}`} ref={list} onScroll={(e) => void (looking.scroll = e.currentTarget.scrollTop)}>
+        {order.map((n) => (
+          <li key={n} data-n={n} className={marked === n && books.length > 1 ? 'is-marked' : ''} onPointerDown={() => books[n].box && looking.mark(n)}>
+            <Seen n={n} verdict={books[n]} library={library} big={books.length === 1} chosen={marked === n} added={look.added.includes(n)} onAsk={onAsk} />
           </li>
         ))}
       </ul>
@@ -436,73 +461,80 @@ function Sought({ library, book, asked, hunt: found, reading }: { library: Libra
   );
 }
 
-function Seen({ n, verdict: v, told, library, big, onAsk }: { n: number; verdict: Verdict; told: Told; library: Library; big: boolean; onAsk: (text: string) => void }) {
+interface SeenProps {
+  n: number;
+  verdict: Verdict;
+  library: Library;
+  big: boolean;
+  chosen: boolean;
+  /** Bought just now, and perhaps not in the library yet. */
+  added: boolean;
+  onAsk: (text: string) => void;
+}
+
+function Seen({ n, verdict: v, library, big, chosen, added, onAsk }: SeenProps) {
   const [placing, setPlacing] = useState(false);
-  const [kept, setKept] = useState(() => last?.kept.get(n));
-  const keep = (how: 'wish' | 'added') => {
-    setKept(how);
-    last?.kept.set(n, how);
-  };
-  const copy = copyIn(v, library);
-  const item = copy && library.placeOf(copy);
+  const now = tell(v, library);
+  const told: Told = added && now.tone !== 'have' ? { head: 'Now in your library', tone: 'have', say: '' } : now;
+  const copy = told.copy ?? copyIn(v, library);
+  const ours = v.verdict === 'have' || v.verdict === 'inside' ? v.work : told.copy?.work;
+  const spine = told.item ?? told.hint;
   const wish = () => {
-    void change({ kind: 'wish', title: v.title, authors: v.authors, series: v.series?.id, book: v.book });
-    keep('wish');
-    toast(`${v.title} is on the wish list`);
+    const undo = changeWithUndo({ kind: 'wish', title: v.title, authors: v.authors, series: v.series?.id, book: v.book }, (made) => ({ kind: 'unwish', wish: String(made.wish) }));
+    toast(`${v.title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
   };
   const add = (shelf?: Id) => {
-    void change({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf });
+    const takeBack = changeWithUndo({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
+    const undo = () => {
+      looking.bought(n, false);
+      return takeBack();
+    };
     setPlacing(false);
-    keep('added');
-    toast(`${v.title} is in your library`);
+    looking.bought(n, true);
+    toast(`${v.title} is in your library`, { action: { label: 'Undo', run: () => void undo() } });
   };
   return (
-    <VerdictCard verdict={v} told={kept ? { ...told, head: kept === 'wish' ? 'On your wish list' : 'Now in your library' } : told} library={library} big={big}>
-      {(v.verdict === 'have' || v.verdict === 'inside') && v.work ? (
-        <Link className="chip" to={`/book/${v.work}${copy ? `?copy=${copy.id}` : ''}`}>
-          <BookOpenText aria-hidden /> {item ? 'Show me where' : 'Open'}
+    <VerdictCard verdict={v} told={told} library={library} big={big}>
+      {ours && (
+        <Link className="chip" to={`/book/${ours}${copy ? `?copy=${copy.id}` : ''}`}>
+          <BookOpenText aria-hidden /> {copy && library.placeOf(copy) ? 'Show me where' : 'Open'}
         </Link>
-      ) : told.item ? (
-        <Link className="chip" to={`/item/${told.item}`}>
-          <BookOpenText aria-hidden /> Look at it
-        </Link>
-      ) : (
-        kept !== 'added' && (
-          <>
-            {!kept && v.verdict !== 'wished' && (
-              <button type="button" className="chip" onClick={wish}>
-                <Heart aria-hidden /> Wish list
-              </button>
-            )}
-            <button type="button" className="chip" onClick={() => setPlacing(true)}>
-              <Plus aria-hidden /> I bought it
-            </button>
-          </>
-        )
       )}
-      {big && (
+      {spine && (
+        <Link className="chip" to={`/item/${spine}`}>
+          <BookOpenText aria-hidden /> Look at {told.item ? 'it' : 'that spine'}
+        </Link>
+      )}
+      {!added && now.tone !== 'have' && now.tone !== 'wish' && (
+        <button type="button" className="chip" onClick={wish}>
+          <Heart aria-hidden /> Wish list
+        </button>
+      )}
+      {!added && !(v.verdict === 'have' || v.verdict === 'inside') && (
+        <button type="button" className="chip" onClick={() => setPlacing(true)}>
+          <Plus aria-hidden /> I bought it
+        </button>
+      )}
+      {(big || chosen) && (
         <button type="button" className="chip" onClick={() => onAsk(`Tell me about ${v.title}${v.authors[0] ? ` by ${v.authors[0]}` : ''}.`)}>
           Tell me about it
         </button>
       )}
-      {!big && v.series?.id && v.verdict === 'missing' && (
+      {v.series?.id && now.tone !== 'have' && (
         <Link className="chip" to={`/series/${v.series.id}`}>
           The series <ChevronRight aria-hidden />
         </Link>
       )}
-      {placing && (
-        <ShelfPicker library={library} title="Where will it stand?" onClose={() => setPlacing(false)} onPick={add} later={() => add()} />
-      )}
+      {placing && <ShelfPicker library={library} title={`Where will ${v.title} stand?`} onClose={() => setPlacing(false)} onPick={add} later={() => add()} />}
     </VerdictCard>
   );
 }
 
-function Trouble({ trouble }: { trouble: string }) {
-  const offline = trouble === 'offline';
+function Trouble({ trouble, offline }: { trouble: string; offline?: boolean }) {
   return (
     <div className="lens__none">
-      <h2>{offline ? 'No connection to the library at home' : 'That didn’t work'}</h2>
-      <p>{offline ? 'Reading a photo needs the server. Your own catalogue is on this phone, so you can still look a title up.' : trouble}</p>
+      <h2>{offline ? 'No connection' : 'That didn’t work'}</h2>
+      <p>{offline ? 'I keep your photo, and look at it as soon as the connection is back. Your own books are on this phone, so you can look up a title now.' : trouble}</p>
       {offline && (
         <p>
           <button type="button" className="button button--light" onClick={() => go('/')}>

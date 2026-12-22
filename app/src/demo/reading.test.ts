@@ -103,4 +103,26 @@ describe('reading a photo', () => {
     await expect(read()).rejects.toThrow('Claude didn’t answer');
     expect(asked).toHaveLength(3);
   });
+
+  it('waits for a connection as long as it takes, and that is no try', async () => {
+    const line = { onLine: false };
+    vi.stubGlobal('navigator', line);
+    claude(async () => whole(all('Dune')));
+    const page = Object.assign(new EventTarget(), window);
+    vi.stubGlobal('window', page);
+    const waits: boolean[] = [];
+    const reading = readPhoto(new Blob(['photo']), 'Read the spines.', () => 'picture', new AbortController(), undefined, (w) => waits.push(w));
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect([waits, asked]).toEqual([[true], []]);
+    line.onLine = true;
+    page.dispatchEvent(new Event('online'));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(titles(await reading)).toEqual(['Dune']);
+    expect(waits).toEqual([true, false]);
+  });
+
+  it('speaks of the photo when Claude would rather not', async () => {
+    claude(async () => { throw { code: 'refused' }; });
+    await expect(read()).rejects.toThrow('couldn’t use this photo');
+  });
 });

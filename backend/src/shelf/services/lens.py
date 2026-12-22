@@ -221,13 +221,19 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
                 continue
             for title in (volume["title"], f"{series['name']}: {volume['title']}"):
                 score = _likeness(book, title, None, writers, names)
-                if score > best[0]:
+                # One that is only wished for is known too, and still fills the gap.
+                if score > best[0] or (score and score == best[0] and not _held(best[1], view)):
                     best = (score, None, series, volume)
 
     score, work_id, series, volume = best
-    if score >= SAME_BOOK and work_id is not None:
+    sure = score >= SAME_BOOK
+    whole = None if sure and view.copies.get(work_id or "") else _collection(book.title, view)
+    if whole is not None:
+        _is_work(answer, whole["work"], view)
+        answer |= {"title": book.title, "as": answer["title"], "copies": [whole["id"]]}
+    elif sure and work_id is not None:
         _is_work(answer, work_id, view)
-    elif score >= SAME_BOOK and series is not None and volume is not None:
+    elif sure and series is not None and volume is not None:
         _is_volume(answer, series, volume, view)
     elif book.series:
         _part_of(answer, book.series, book.volume, view)
@@ -236,18 +242,64 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
     return answer
 
 
+def _held(work_id: str | None, view: LibraryView) -> bool:
+    return bool(work_id and (view.copies.get(work_id) or view.inside.get(work_id)))
+
+
+def _titles_in(title: str) -> list[str]:
+    """On a spine with several titles: "Emma; Persuasion", "Nineteen Eighty-Four / Animal Farm"."""
+    marked, joined = (
+        [t for t in re.split(rf"\s*(?:{sign})\s*", title) if t] for sign in ("[;/|]", ",| and | & ")
+    )
+    return marked if len(marked) > 1 else joined
+
+
+def _collection(title: str, view: LibraryView) -> dict[str, Any] | None:
+    """The collection of ours with these titles in it, whatever we call it."""
+    titles = _titles_in(title)
+    if len(titles) < 2:
+        return None
+
+    def both(copy: dict[str, Any]) -> int:
+        inside = [view.works[w]["title"] for w in copy["contents"] if w in view.works]
+        return sum(any(title_similarity(t, i) >= SAME_BOOK for i in inside) for t in titles)
+
+    copies = (c for c in view.snapshot["copies"] if c.get("contents"))
+    return next((c for c in copies if both(c) > max(1, len(titles) / 2)), None)
+
+
+ONES = "x one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen \
+sixteen seventeen eighteen nineteen"
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety"
+
+
+def in_words(title: str) -> str:
+    """1984 is on the shelf as "Nineteen Eighty-Four"."""
+    if not re.fullmatch(r"1[1-9]\d\d", title):
+        return title
+    ones, tens = ONES.split(), TENS.split()
+    century, rest = divmod(int(title), 100)
+    if rest == 0:
+        said = "hundred"
+    elif rest < 20:
+        said = ones[rest]
+    else:
+        said = tens[rest // 10 - 2] + (f"-{ones[rest % 10]}" if rest % 10 else "")
+    return f"{ones[century]} {said}"
+
+
 def _likeness(
     book: LensBook, title: str, subtitle: str | None, writers: Sequence[str], names: set[str]
 ) -> float:
     """How sure we are that this is that book, 0..1. ``names``: the series we collect."""
     said = bare_title(book.title)
-    score = title_similarity(said, title, subtitle)
+    score = max(title_similarity(t, title, subtitle) for t in {said, in_words(said)})
     if score < 0.75 or subtitles_differ(said, title):
         return 0.0
     if DERIVATIVE.search(said) and not DERIVATIVE.search(f"{title} {subtitle or ''}"):
         return 0.0  # the graphic novel or the study guide, not the book
     (main, more), (ours, more_of_ours) = parts_of_title(said), parts_of_title(title)
-    if AN_EDITION.search(more) or more == parts_of_title(subtitle or "")[0]:
+    if more and (AN_EDITION.search(more) or more == parts_of_title(subtitle or "")[0]):
         more = more_of_ours
     if bool(more) != bool(more_of_ours) and series_name_key(main if more else ours) in names:
         return 0.0  # "Dune: House Atreides" is not Dune; The Two Towers is not all of it

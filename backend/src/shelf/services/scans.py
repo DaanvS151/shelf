@@ -11,7 +11,8 @@ shelves with what the library knew, and applies the result in one transaction.
 
 Two kinds of photos: close-ups of (part of) a compartment, and an overview of a whole
 bookcase. An overview fills the shelves provisionally: enough for the 3D twin and for most
-large titles, to be replaced as close-ups come in.
+large titles, to be replaced as close-ups come in. A close-up that shows several shelves after
+all changes nothing: it is too far away to say where things are, or that they have gone.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from typing import Any
 import numpy as np
 from pydantic_ai.models import Model
 from shapely.geometry import Point, Polygon
+from shapely.geometry import box as rectangle
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
@@ -66,7 +68,7 @@ from shelf.imaging import assess_quality, encode_jpeg, load_image
 from shelf.imaging.align import align_to_overview, overview_features
 from shelf.imaging.frontview import face_view
 from shelf.imaging.rectify import map_points
-from shelf.metadata.matching import title_similarity
+from shelf.metadata.matching import spine_line, title_similarity
 from shelf.pipeline.compartment import (
     Seen,
     merge_overlapping,
@@ -86,6 +88,7 @@ from shelf.pipeline.identify import (
 )
 from shelf.pipeline.vision import FoundItem, compartment_fit, place_on_face, read_photo
 from shelf.services.catalog import bump, library_index, one_at_a_time, save_copy, work_authors
+from shelf.services.in_hand import in_hand, other_shelf
 from shelf.storage import FileKind, Storage
 
 logger = logging.getLogger(__name__)
@@ -93,6 +96,10 @@ logger = logging.getLogger(__name__)
 STORED_MAX_SIDE = 4096  # originals from a 50 MP phone are kept at this size, without EXIF/GPS
 OVERVIEW_CONCURRENCY = 8
 COVERED_SHARE = 0.6  # a compartment counts as scanned when this much of it was in a photo
+BESIDE_MM = 80.0  # a book this close to a shelf stands on it; the photo was measured a little wrong
+FAR_OFF_MM = 150.0  # how exact a place is on a photo of a whole bookcase
+
+CLOSER = "Come closer, one shelf at a time, for the rest."
 
 OVERVIEW_HINT = (
     "This is an enlarged, straightened cut-out of a wide photo of the whole bookcase, so small "
@@ -746,6 +753,20 @@ class _Settlement:
         self.units = unit_views(db, self.library_id)
         self.shapes = {s.id: s for u in self.units for s in u.shelves}
         self.unit_of = {s.id: u.id for u in self.units for s in u.shelves}
+        seen = {
+            c: [d for d in self.detections.values() if d.capture_id == c.id]
+            for c in self.captures.values()
+        }
+        self.wide = [c for c, on_it in seen.items() if self._is_wide(c, on_it)]
+        self.from_afar = [d for c in self.wide for d in seen[c]]
+        # Books in somebody's hand stand on no shelf either.
+        for c in [*self.wide, *(c for c, on_it in seen.items() if in_hand(c, on_it) is not None)]:
+            self.captures.pop(c.id, None)
+        self._set_aside(seen)
+        self.detections = {
+            k: d for k, d in self.detections.items() if d.capture_id in self.captures
+        }
+        self.homeless = 0  # books that stand on none of the shelves
         self.labels = {s.id: s.label for s in self.shapes.values()}
         self.provisional = bool(self.captures) and all(
             c.kind == CaptureKind.OVERVIEW for c in self.captures.values()
@@ -760,9 +781,69 @@ class _Settlement:
         }
         self.in_doubt: dict[str, Copy] = {}  # may be this book, which stood in the same spot
         self.entries: list[dict[str, Any]] = []
-        self.to_review = self.need_photo = 0
+        self.to_review = self.need_photo = self.unchanged = 0
 
     # -- what was seen
+
+    def _set_aside(self, seen: dict[Capture, list[Detection]]) -> None:
+        """A photo that seems to show another shelf than somebody chose waits for an answer:
+        compared with the wrong one, it would move every book on it."""
+        stand: dict[str, list[str]] = {}
+        for work, shelf in self.db.execute(
+            select(Copy.work_id, Placement.compartment_id)
+            .join(Placement, Placement.copy_id == Copy.id)
+            .where(Placement.library_id == self.library_id)
+        ):
+            stand.setdefault(str(work), []).append(str(shelf))
+        for c in list(self.captures.values()):
+            other = other_shelf(c, seen[c], lambda work: stand.get(work, []))
+            if other and c.kind == CaptureKind.CLOSEUP:
+                c.quality = {**(c.quality or {}), "aside": other}
+                del self.captures[c.id]
+
+    def _is_wide(self, c: Capture, seen: Sequence[Detection]) -> bool:
+        """Does it show most of a bookcase, though it was meant to show one shelf?"""
+        if c.kind != CaptureKind.CLOSEUP:
+            return False
+        sides = [
+            max(d.box_image["x1"] - d.box_image["x0"], d.box_image["y1"] - d.box_image["y0"])
+            for d in seen
+            if d.box_image
+        ]
+        if len(sides) >= 8 and np.median(sides) < 0.1 * max(c.width, c.height):
+            return True  # from close by a book is a good part of the photo
+        outline = _outline(c)
+        shelves = [s.shape() for s in self.shapes.values() if self.unit_of[s.id] == str(c.unit_id)]
+        whole = [s for s in shelves if outline and outline.intersection(s).area >= 0.8 * s.area]
+        return len(whole) > 2
+
+    def _look_from_afar(self, library: list[KnownCopy], shelves: dict[str, list[Seen]]) -> int:
+        """How many more books the wide photos show. Those in their old place count as unchanged."""
+        done = {
+            k for items in shelves.values() for i in items for k in (i.copy_id, *i.identity_keys)
+        }
+        more = 0
+        for d in self.from_afar:
+            decision = Decision.model_validate(d.decision)
+            if d.item_kind == ItemKind.NON_BOOK or decision.outcome == Outcome.NOT_A_BOOK:
+                continue
+            keys = {decision.copy_id, *self._keys(str(d.id), decision)} - {None}
+            ours = [c for c in library if c.copy_id in keys or keys & set(c.identity_keys)]
+            keys |= {k for c in ours for k in c.identity_keys}
+            if keys & done:
+                continue
+            done |= keys
+            more += 1
+            unit = str(self.db.get_one(Capture, d.capture_id).unit_id)
+            box = Box.model_validate(d.box_face) if d.box_face else None
+            self.unchanged += any(
+                box
+                and c.box
+                and self.unit_of.get(c.compartment_id or "") == unit
+                and _apart(box, c.box) < FAR_OFF_MM
+                for c in ours
+            )
+        return more
 
     def _only_a_few(self) -> set[uuid.UUID]:
         """Photos of a book or two on a shelf that somebody chose, where much more stands. They
@@ -811,9 +892,48 @@ class _Settlement:
         shelves: dict[str, list[Seen]] = {}
         for unit_id, items in by_unit.items():
             shapes = [s for s in self.shapes.values() if self.unit_of[s.id] == unit_id]
-            for cid, found in sort_into_compartments(merge_overlapping(items), shapes).items():
+            seen = merge_overlapping(self._each_book_once(items))
+            sorted_out = sort_into_compartments(seen, shapes)
+            for cid, found in sorted_out.items():
                 shelves.setdefault(cid, []).extend(found)
+            placed = {i.id for found in sorted_out.values() for i in found}
+            for item in (i for i in seen if i.id not in placed and i.box):
+                near = min(shapes, key=lambda s: _gap(s, item.box), default=None)
+                if near and _gap(near, item.box) <= BESIDE_MM:
+                    shelves.setdefault(near.id, []).append(item)
+                elif item.kind != ItemKind.NON_BOOK:
+                    self.homeless += 1
         return shelves
+
+    def _each_book_once(self, items: list[Seen]) -> list[Seen]:
+        """A slipcase is not one more book, and a book with a ribbon around it is not two."""
+        out = []
+        for capture_id in dict.fromkeys(i.capture_id for i in items):
+            here = _unbound([i for i in items if i.capture_id == capture_id])
+            for item in (i for i in here if i.merged_from and i.box):
+                d = self.detections[item.id]
+                d.box_face, d.image = item.box.model_dump(), None  # it shows half of the book
+            ours = {i.id for i in here if self.decisions[i.id].outcome == Outcome.OWNED}
+            out += [i for i in here if i.id in ours or not _is_case(i, here)]
+        return out
+
+    def _people_know_better(self, shelves: dict[str, list[Seen]]) -> None:
+        """What looks like an ornament, in the place of one that somebody called a book, is that
+        book. Nobody has to say so twice."""
+        elsewhere = {
+            k for items in shelves.values() for i in items for k in (i.copy_id, *i.identity_keys)
+        }
+        for copy_id, p in self.placed.items():
+            was = self.db.get(Detection, p.detection_id) if p.detection_id and p.box else None
+            if was is None or was.item_kind != ItemKind.NON_BOOK:
+                continue
+            copy, box = self.db.get_one(Copy, uuid.UUID(copy_id)), Box.model_validate(p.box)
+            if not copy.confirmed or {copy_id, f"work:{copy.work_id}"} & elsewhere:
+                continue
+            for item in shelves.get(str(p.compartment_id), []):
+                if item.kind == ItemKind.NON_BOOK and item.box and item.box.iou(box) >= 0.5:
+                    item.kind, item.copy_id = ItemKind.BOOK, copy_id
+                    break
 
     def _keys(self, detection_id: str, decision: Decision) -> list[str]:
         if decision.decided_by == "look":
@@ -874,16 +994,13 @@ class _Settlement:
                     shown = Polygon() if c.id in self.few else chosen.shape()
                     out.setdefault(str(c.unit_id), []).append(shown)
                 continue
-            corners = [(0, 0), (c.width, 0), (c.width, c.height), (0, c.height)]
-            try:
-                shape = Polygon(map_points(corners, np.array(c.homography)))
-            except ValueError:
+            shape = _outline(c)
+            if shape is None:
                 continue
             for unread in (c.alignment or {}).get("unread", []):
-                if shape.is_valid and unread in self.shapes:
+                if unread in self.shapes:
                     shape = shape.difference(self.shapes[unread].shape())
-            if shape.is_valid:
-                out.setdefault(str(c.unit_id), []).append(shape)
+            out.setdefault(str(c.unit_id), []).append(shape)
         return out
 
     def _scope(self, shelves: dict[str, list[Seen]]) -> set[str]:
@@ -926,6 +1043,9 @@ class _Settlement:
         scope = self._scope(shelves)
         library = known_copies(self.db, self.library_id)
         self._one_spine_each(shelves, library)
+        self._people_know_better(shelves)
+        more = self._look_from_afar(library, shelves)
+        self.books = sum(i.kind != ItemKind.NON_BOOK for s in shelves.values() for i in s) + more
         first_look = scope - self._scanned_before()
 
         def compare() -> ChangeReport:
@@ -1055,9 +1175,33 @@ class _Settlement:
         best = max(range(len(here)), key=shares.__getitem__)
         return here.pop(best) if shares[best] >= overlap else None
 
+    def _moved_along(self, item: Seen, cid: str) -> Placement | None:
+        """The same ornament, a little further on its shelf or anywhere there under its own name."""
+        here = [p for p in self.stood.get(cid, []) if p.kind == ItemKind.NON_BOOK]
+        if item.box is None:
+            return None
+        name = _thing(self.detections[item.id])
+
+        def is_it(p: Placement) -> bool:
+            box = Box.model_validate(p.box)
+            was = self.db.get(Detection, p.detection_id) if p.detection_id else None
+            names = [n for n in (p.label, _thing(was) if was else None) if n]
+            return _apart(item.box, box) < 0.6 * max(box.width, box.height) or bool(
+                name and any(title_similarity(name, n) >= 0.85 for n in names)
+            )
+
+        old = min(
+            filter(is_it, here),
+            key=lambda p: _apart(item.box, Box.model_validate(p.box)),
+            default=None,
+        )
+        if old is not None:
+            self.stood[cid].remove(old)
+        return old
+
     def _ornament(self, item: Seen, cid: str) -> None:
         """It keeps its name, which may be one the family gave it."""
-        old = self._stood_here(item, cid, 0.3)
+        old = self._stood_here(item, cid, 0.3) or self._moved_along(item, cid)
         name = old.label if old and old.kind == ItemKind.NON_BOOK else None
         placement = self._place(item, cid, 0, stood=old)
         placement.label = name or placement.label
@@ -1115,7 +1259,7 @@ class _Settlement:
             placement.size = None
         placement.orientation, placement.reading_order = d.orientation, order
         if better_picture:
-            placement.image, placement.colour = d.image, d.colour
+            placement.image, placement.colour = d.image or placement.image, d.colour
             placement.detection_id = d.id
             placement.provisional = self.provisional
         placement.scan_session_id = self.scan.id
@@ -1130,14 +1274,12 @@ class _Settlement:
 
     def _label(self, item: Seen) -> str | None:
         d, decision = self.detections[item.id], self.decisions[item.id]
-        reading = d.readings[0] if d.readings else {}
         if item.kind == ItemKind.NON_BOOK:
-            text = reading.get("notes") or reading.get("title") or reading.get("visible_text")
-            return _short_name(text) if text else None
-        else:
-            guess = decision.candidate.title if decision.candidate else None
-            text = guess or reading.get("title") or reading.get("visible_text")
-        return " ".join(text.split())[:200] if text else None
+            return _thing(d)
+        reading = d.readings[0] if d.readings else {}
+        guess = decision.candidate.title if decision.candidate else None
+        text = guess or reading.get("title") or reading.get("visible_text")
+        return spine_line(text)[:200] or None if text else None
 
     def _event(
         self, copy: Copy, kind: EventKind, before: dict[str, Any] | None, note: str | None = None
@@ -1309,7 +1451,9 @@ class _Settlement:
         counts: dict[str, int] = {}
         for entry in self.entries:
             counts[entry["type"]] = counts.get(entry["type"], 0) + 1
-        counts["unchanged"] = sum(len(c.unchanged) for c in report.compartments.values())
+        counts["unchanged"] = self.unchanged + sum(
+            len(c.unchanged) for c in report.compartments.values()
+        )
         failed = self.db.scalars(
             select(Capture.id).where(
                 Capture.scan_session_id == self.scan.id, Capture.status == CaptureStatus.FAILED
@@ -1319,11 +1463,109 @@ class _Settlement:
             "counts": counts,
             "entries": self.entries,
             "compartments": sorted(self.scan.scope, key=lambda c: self.labels.get(c, c)),
+            "books": self.books,
+            "note": self._note(),
             "failed_photos": len(failed),
             "unplaced_photos": sum(
                 1 for c in self.captures.values() if not (c.homography or c.compartment_id)
             ),
         }
+
+    def _note(self) -> str | None:
+        """What somebody should know about the photos, in words for the app."""
+        said = []
+        if self.wide and not self.captures:
+            said.append(f"This shows more than one shelf. {CLOSER}")
+        elif self.wide:
+            some = "One photo shows" if len(self.wide) == 1 else f"{len(self.wide)} photos show"
+            said.append(f"{some} more than one shelf. {CLOSER}")
+        if self.homeless:
+            some = (
+                "a book that stands" if self.homeless == 1 else f"{self.homeless} books that stand"
+            )
+            said.append(f"I also saw {some} on none of these shelves.")
+        return " ".join(said) or None
+
+
+def _outline(c: Capture) -> Polygon | None:
+    """What a photo shows, on the front of its bookcase."""
+    if not c.homography:
+        return None
+    corners = [(0, 0), (c.width, 0), (c.width, c.height), (0, c.height)]
+    try:
+        shape = Polygon(map_points(corners, np.array(c.homography)))
+    except ValueError:
+        return None
+    return shape if shape.is_valid else None
+
+
+def _apart(a: Box, b: Box) -> float:
+    return float(np.hypot(a.center[0] - b.center[0], a.center[1] - b.center[1]))
+
+
+def _gap(shelf: Shape, box: Box) -> float:
+    return float(shelf.shape().distance(rectangle(box.x0, box.y0, box.x1, box.y1)))
+
+
+def _share(a: Box, b: Box) -> float:
+    """How much of ``a`` is inside ``b``."""
+    across = min(a.x1, b.x1) - max(a.x0, b.x0)
+    down = min(a.y1, b.y1) - max(a.y0, b.y0)
+    return max(0.0, across) * max(0.0, down) / (a.width * a.height or 1)
+
+
+def _is_case(item: Seen, items: Sequence[Seen]) -> bool:
+    """A box around books isn't one of them."""
+    if item.box is None or item.kind == ItemKind.NON_BOOK:
+        return False
+    size = item.box.width * item.box.height
+    inside = [
+        i.box.width * i.box.height
+        for i in items
+        if i is not item
+        and i.box
+        and i.kind != ItemKind.NON_BOOK
+        and _share(i.box, item.box) >= 0.9
+    ]
+    inside = [s for s in inside if s < 0.6 * size]
+    return len(inside) > 1 and sum(inside) >= 0.5 * size
+
+
+def _unbound(items: list[Seen]) -> list[Seen]:
+    """A ribbon around a book makes two of it, one above the other: together no taller than the
+    books beside it, and never with two titles."""
+    upright = [
+        i
+        for i in items
+        if i.box and i.kind != ItemKind.NON_BOOK and i.orientation == Orientation.UPRIGHT
+    ]
+    for top in upright:
+        for low in upright:
+            a, b = top.box, low.box
+            if top is low or not (a and b) or not -10 < b.y0 - a.y1 < 30:
+                continue
+            if top.title and low.title and title_similarity(top.title, low.title) < 0.8:
+                continue
+            both = Box(x0=min(a.x0, b.x0), y0=a.y0, x1=max(a.x1, b.x1), y1=b.y1)
+            beside = [i.box.height for i in upright if i.box and i is not top and i is not low]
+            narrow = min(a.x1, b.x1) - max(a.x0, b.x0) < 0.8 * both.width
+            if narrow or both.height > 1.1 * max(beside, default=0):
+                continue
+            keep, drop = (
+                (top, low)
+                if (bool(top.title), top.confidence) >= (bool(low.title), low.confidence)
+                else (low, top)
+            )
+            book = keep.model_copy(update={"box": both, "merged_from": [drop.id]})
+            return _unbound([book, *(i for i in items if i is not top and i is not low)])
+    return items
+
+
+def _thing(d: Detection) -> str | None:
+    """What a photo showed that is no book."""
+    reading = d.readings[0] if d.readings else {}
+    text = reading.get("notes") or reading.get("title") or reading.get("visible_text")
+    return _short_name(text) if text else None
 
 
 def final_reading(d: Detection) -> SpineReading | None:
@@ -1446,6 +1688,8 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
             close_loans(db, copy)
         else:
             copy.status = CopyStatus(before["status"])
+            if "spine" in before:  # somebody recognised it, and it got this picture
+                copy.spine_image = before["spine"]
             if copy.status == CopyStatus.LENT:
                 reopen_loan(db, copy)
             if before["placement"]:

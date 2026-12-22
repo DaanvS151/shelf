@@ -1,5 +1,5 @@
 /** A small router: the History API, native view transitions, and scroll positions kept. */
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 export interface Route {
@@ -147,44 +147,56 @@ interface Going {
 // ---------------------------------------------------------------------------- over a screen
 
 /**
- * A sheet lies over a screen and has a step of its own in the history, so that the phone's back
- * closes only the sheet. `entry` stays that of the screen under it.
+ * What lies over a screen (a sheet, an answer in the lens) has a step of its own in the history, so
+ * that the phone's back closes only that. `entry` stays that of the screen under it. A step is made
+ * when something opens, never later: Chrome skips the ones that nobody's touch led to.
  */
 const covers: (() => void)[] = [];
-let covered = false;
-let uncovering = false;
+/** How many steps they have in the history, and how many of those are being taken back. */
+let steps = 0;
+let uncovering = 0;
 const waiting: (() => void)[] = [];
 
 /** Something opens over this screen; `close` is called when somebody goes back. Gives what to call when it has gone. */
 export function cover(close: () => void): () => void {
   covers.push(close);
-  if (!covered) {
-    entry = { ...entry, scrollY: window.scrollY };
-    write('replaceState');
-    write('pushState');
-    covered = true;
-  }
+  if (!uncovering) stepUp();
   return () => {
     const at = covers.indexOf(close);
     if (at >= 0) covers.splice(at, 1);
     // One sheet often makes way for the next, or for another screen.
     setTimeout(() => {
-      if (covers.length || !covered || uncovering) return;
-      uncovering = true;
-      history.back();
+      if (covers.length >= steps || uncovering) return;
+      uncovering = steps - covers.length;
+      history.go(-uncovering);
     });
   };
 }
 
-/** The step of the sheet is being taken back: then first that. */
-const later = (what: () => void) => uncovering && waiting.push(what) > 0;
+function stepUp() {
+  if (!steps && covers.length) {
+    entry = { ...entry, scrollY: window.scrollY };
+    write('replaceState');
+  }
+  for (; steps < covers.length; steps++) write('pushState');
+}
 
-/** The sheet's step becomes that of the next screen. */
-function uncover(): boolean {
-  const was = covered;
-  covered = false;
+/** The same for a component: while `open`, back calls `close`. */
+export function useCover(open: boolean, close: () => void) {
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => (open ? cover(() => latest.current()) : undefined), [open]);
+}
+
+/** The steps of what has closed are being taken back: then first those. */
+const later = (what: () => void) => uncovering > 0 && waiting.push(what) > 0;
+
+/** Another screen comes, and takes along what lay over this one. Gives how many steps that had. */
+function uncover(): number {
+  const were = steps;
+  steps = 0;
   covers.length = 0;
-  return was;
+  return were;
 }
 
 // ------------------------------------------------------------------------------------ going
@@ -194,9 +206,9 @@ export function go(path: string, { replace, tab, still, from }: Going = {}) {
   returned = false;
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
   const over = uncover();
-  if (replace && over) {
-    landing = { path, still };
-    return history.back();
+  if (over > (replace ? 0 : 1)) {
+    landing = { path, still, further: !replace, from };
+    return history.go(replace ? -over : 1 - over);
   }
   if (replace) {
     entry = { path, depth: entry.depth, under: entry.under };
@@ -216,19 +228,19 @@ export function go(path: string, { replace, tab, still, from }: Going = {}) {
 
 export function goBack(otherwise = '/') {
   if (later(() => goBack(otherwise))) return;
-  if (entry.depth > 0) history.go(uncover() ? -2 : -1);
+  if (entry.depth > 0) history.go(-1 - uncover());
   else go(otherwise, { replace: true });
 }
 
 /** Where a row of steps that is done leads to. */
-let landing: { path: string; still?: boolean } | undefined;
+let landing: { path: string; still?: boolean; further?: boolean; from?: HTMLElement | null } | undefined;
 
 /** The end of a row of steps: the first of them makes way for this screen, and back doesn't lead into them. */
-export function finish(path: string, steps: number) {
-  if (later(() => finish(path, steps))) return;
-  if (entry.depth < steps) return go(path, { replace: true });
+export function finish(path: string, back: number) {
+  if (later(() => finish(path, back))) return;
+  if (entry.depth < back) return go(path, { replace: true });
   landing = { path };
-  history.go(-steps - (uncover() ? 1 : 0));
+  history.go(-back - uncover());
 }
 
 /** What this screen had opened on top of itself is closed again. Back then doesn't lead to the same screen once more. */
@@ -237,7 +249,7 @@ export function letGo(path: string) {
   if (landing) landing.path = path; // pressed twice
   else if (entry.under && parse(entry.under).name === route.name) {
     landing = { path, still: true };
-    history.go(uncover() ? -2 : -1);
+    history.go(-1 - uncover());
   } else go(path, { replace: true, still: true });
 }
 
@@ -258,24 +270,27 @@ export function note(path: string) {
 }
 
 window.addEventListener('popstate', (e) => {
-  if (covered && !landing) {
-    // Only the sheet goes. What the screen under it noted meanwhile counts.
-    [covered, uncovering] = [false, false];
+  if (steps && !landing) {
+    // Only what lies on top goes. What the screen under it noted meanwhile counts.
+    const closed = uncovering > 0;
+    steps -= uncovering || 1;
+    uncovering = 0;
     write('replaceState');
-    covers.at(-1)?.();
+    if (closed) stepUp();
+    else covers.pop()?.();
     for (const next of waiting.splice(0)) next();
     return;
   }
   const before = route.name;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
   if (landing) {
-    const { path, still } = landing;
+    const { path, still, further, from } = landing;
     landing = undefined;
     returned = false;
-    entry = { path, depth: entry.depth, under: entry.under };
+    entry = further ? { path, depth: entry.depth + 1, under: entry.path } : { path, depth: entry.depth, under: entry.under };
     write('replaceState');
-    carried = 'spine';
-    return show('forward', 0, { still });
+    carried = from?.dataset.held?.startsWith('cover') ? 'cover' : 'spine';
+    return show('forward', 0, { still, from, to: from ? '.held' : undefined });
   }
   returned = true;
   // Within the 3D view the camera makes the move.

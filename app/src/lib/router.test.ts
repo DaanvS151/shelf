@@ -217,6 +217,7 @@ describe('a search', () => {
 });
 
 describe('a sheet over a screen', () => {
+  type Router = Awaited<ReturnType<typeof at>>;
   const settled = () => new Promise((next) => setTimeout(next));
   const at = async (path: string) => {
     const router = await open();
@@ -260,9 +261,9 @@ describe('a sheet over a screen', () => {
   });
 
   it.each([
-    ['opens another screen', (r: Awaited<ReturnType<typeof at>>) => r.go('/shelf/s1'), 'shelf', 'book'],
-    ['replaces the screen', (r: Awaited<ReturnType<typeof at>>) => r.go('/book/w2', { replace: true }), 'book', 'books'],
-    ['leaves the screen', (r: Awaited<ReturnType<typeof at>>) => r.goBack(), 'books', 'home'],
+    ['opens another screen', (r: Router) => r.go('/shelf/s1'), 'shelf', 'book'],
+    ['replaces the screen', (r: Router) => r.go('/book/w2', { replace: true }), 'book', 'books'],
+    ['leaves the screen', (r: Router) => r.goBack(), 'books', 'home'],
   ])('%s', async (_what, does, now, before) => {
     const router = await at('/book/w1');
     router.gone();
@@ -276,13 +277,60 @@ describe('a sheet over a screen', () => {
   it('does so too when it had already gone', async () => {
     const router = await at('/book/w1');
     router.gone();
-    vi.stubGlobal('history', { ...history, state: null, back: () => setTimeout(() => tab.back(), 5) });
+    vi.stubGlobal('history', { ...history, state: null, go: () => setTimeout(() => tab.back(), 5) });
     await settled();
     router.go('/book/w2', { replace: true });
     await new Promise((next) => setTimeout(next, 15));
     expect(router.screen().params.id).toBe('w2');
     tab.back();
     expect(router.screen().name).toBe('books');
+  });
+
+  it('may have another on top, and back takes one at a time', async () => {
+    const { cover, gone, close, screen } = await at('/book/w1');
+    const top = vi.fn();
+    const topGone = cover(top);
+    tab.back();
+    topGone();
+    await settled();
+    expect([top.mock.calls.length, close.mock.calls.length]).toEqual([1, 0]);
+    tab.back();
+    gone();
+    await settled();
+    expect([top.mock.calls.length, close.mock.calls.length, screen().name]).toEqual([1, 1, 'book']);
+    tab.back();
+    expect(screen().name).toBe('books');
+  });
+
+  it.each([
+    ['close together', (r: Router) => r.gone(), 'book', 'books'],
+    ['make way for another screen', (r: Router) => r.go('/shelf/s1'), 'shelf', 'book'],
+    ['go with the screen that is replaced', (r: Router) => r.go('/lent', { replace: true }), 'lent', 'books'],
+    ['go with the screen that is left', (r: Router) => r.goBack(), 'books', 'home'],
+  ])('two of them %s', async (_what, does, now, before) => {
+    const router = await at('/book/w1');
+    router.cover(vi.fn())();
+    const two = router.cover(vi.fn());
+    does({ ...router, gone: () => (two(), router.gone()) });
+    await settled();
+    await settled();
+    expect(router.screen().name).toBe(now);
+    tab.back();
+    expect(router.screen().name).toBe(before);
+  });
+
+  it('that opens while another is going gets its own step', async () => {
+    const { cover, gone, screen, close } = await at('/book/w1');
+    const go = history.go;
+    let back = () => undefined as void;
+    vi.stubGlobal('history', { ...history, state: null, go: (n: number) => (back = () => go(n)) });
+    gone();
+    await settled();
+    const next = vi.fn();
+    cover(next);
+    back();
+    tab.back();
+    expect([next.mock.calls.length, close.mock.calls.length, screen().name]).toEqual([1, 0, 'book']);
   });
 
   it('keeps what was noted under it', async () => {

@@ -6,7 +6,7 @@ import { keep } from '../lib/keep';
 import { account } from './changes';
 
 const PLACE = 'choices';
-const REST = 1200;
+const REST = 1200; // ms between two writes
 type Kept = Record<string, string>;
 
 /** Reads them, and from then on writes what changes. Without an account it does nothing. */
@@ -20,17 +20,19 @@ export async function choices(): Promise<void> {
     const { [key]: _, ...rest } = all;
     all = value === undefined ? rest : { ...rest, [key]: value };
   };
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let resting: ReturnType<typeof setTimeout> | undefined;
+  let fresh = false;
   const write = () => {
-    if (!timer) return;
-    clearTimeout(timer);
-    timer = undefined;
+    if (!fresh) return;
+    fresh = false;
+    clearTimeout(resting);
+    resting = setTimeout(() => ((resting = undefined), write()), REST);
     void mine.write(PLACE, { kept: all }).catch(() => undefined); // the next change brings it along
   };
   const change = (key: string, value: string | undefined) => {
     put(key, value);
-    clearTimeout(timer);
-    timer = setTimeout(write, REST);
+    fresh = true;
+    if (!resting) write(); // a page can be gone the next moment
   };
   // What was chosen while this was being read is newer.
   for (const [key, value] of early) change(key, value);

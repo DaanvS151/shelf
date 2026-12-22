@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from shelf.ai.librarian import Citations, LibrarianDeps
+from shelf.ai.librarian import Citations, LibrarianDeps, half_read
 from shelf.services.library_view import LibraryView
 
 WORKS = {"w-dune": 1, "w-emma": 2, "w-kim": 13}
@@ -142,3 +142,20 @@ def test_books_keep_their_number_during_a_conversation():
     assert re.search(r"^b2 Dune ·", text, re.MULTILINE)
     deps = LibrarianDeps(view=LibraryView(snapshot()), numbers=numbers)
     assert deps.work("b2") == "w1" and deps.work("[B1]") == "w2" and deps.work("w1") == "w1"
+
+
+def test_half_read_spines_are_known_as_not_confirmed():
+    home = snapshot()
+    home["items"][1]["label"] = "Shantaram"
+    where = home["items"][1]["where"]
+    guess = {"candidate": {"title": "The Great Hunt"}}
+    home["items"].append(
+        {"id": "i3", "kind": "book", "shelf": "s1", "where": where, "question": guess}
+    )
+    home["items"].append(
+        {"id": "i4", "kind": "prop", "shelf": "s1", "where": where, "label": "Owl"}
+    )
+    assert half_read(LibraryView(home)) == {
+        "Loft, Pine, top shelf": ["Shantaram", "The Great Hunt"]
+    }
+    assert half_read(LibraryView(snapshot())) == {}

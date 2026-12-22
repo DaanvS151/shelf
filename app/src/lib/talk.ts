@@ -57,6 +57,8 @@ export interface Talk extends TalkState {
   forget: () => () => void;
   /** How loud it is now, 0 to 1. */
   level: RefObject<number>;
+  /** A question that is typed but not asked yet: it is still there after a look at something else. */
+  draft: { current: string };
 }
 
 const TROUBLE: Record<Trouble, string> = {
@@ -71,6 +73,7 @@ const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …`
 const OFFLINE = 'No connection to the library at home. Search still works.';
 const BROKEN = 'The answer broke off halfway.';
 const EMPTY = 'No answer came. Try again.';
+const offline = (error: unknown) => error instanceof Offline || globalThis.navigator?.onLine === false;
 /** What a browser says when a connection drops is for programmers. */
 const troubleWith = (error: unknown) => (error instanceof Offline ? OFFLINE : error instanceof TypeError ? BROKEN : (error as Error).message || EMPTY);
 
@@ -138,6 +141,7 @@ interface How {
 export class Conversation {
   state: TalkState;
   readonly level = { current: 0 };
+  readonly draft = { current: '' };
   /** What they have in front of them at the moment they ask, and what that is about. */
   screen: Front = () => ({ tells: '' });
   /** What the camera sees, if it should go along with the question. */
@@ -148,6 +152,7 @@ export class Conversation {
   private running?: AbortController;
   private hearing?: Hearing;
   private photo?: Blob;
+  private waiting?: () => void;
   private byHand = false;
   private readonly listeners = new Set<() => void>();
 
@@ -198,6 +203,8 @@ export class Conversation {
     this.hearing?.cancel();
     this.hearing = undefined;
     this.level.current = 0;
+    if (this.waiting) globalThis.removeEventListener?.('online', this.waiting);
+    this.waiting = undefined;
     hush();
   }
 
@@ -314,7 +321,10 @@ export class Conversation {
       }
       await read;
     } catch (error) {
-      if (!over()) this.set({ phase: 'idle', doing: undefined, trouble: troubleWith(error) });
+      if (over()) return;
+      this.set({ phase: 'idle', doing: undefined, trouble: troubleWith(error) });
+      // Nobody has to ask it again: that goes by itself as soon as there is a connection.
+      if (offline(error)) globalThis.addEventListener?.('online', (this.waiting = this.again));
       return;
     }
     if (over()) return;
@@ -367,6 +377,7 @@ export class Conversation {
     const [id, past] = [this.id, settle(this.state)];
     const { photo } = this;
     [this.id, this.photo] = [crypto.randomUUID(), undefined];
+    this.draft.current = '';
     this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
     return () => {
       this.quiet();
@@ -421,8 +432,8 @@ export function useTalk(screen: Front, { see, name, came }: { see?: () => Promis
   const shown = (state.phase === 'listening' && !state.heard && state.past.at(-1)) || state;
   const answer = shown.said.map((s) => s.text).join('\n\n');
   const books = useMemo(() => shown.said.flatMap((s) => s.books), [shown.said]);
-  const { ask, again, listen, type, stop, done, forget, level } = talk;
-  return { ...state, shown, answer, books, ask, again, listen, type, stop, done, forget, level };
+  const { ask, again, listen, type, stop, done, forget, level, draft } = talk;
+  return { ...state, shown, answer, books, ask, again, listen, type, stop, done, forget, level, draft };
 }
 
 /** Who is speaking at this moment. */

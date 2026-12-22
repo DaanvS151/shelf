@@ -4,7 +4,7 @@
  */
 import { apply, now } from '../data/changes';
 import { Library } from '../data/library';
-import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Work } from '../data/types';
+import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Wish, type Work } from '../data/types';
 import { bounds } from '../lib/geometry';
 import { NAMELESS, renamed } from '../twin/decor/kinds';
 import { sameAuthors, sameBook, sameTitle, seriesKey } from './match';
@@ -57,8 +57,11 @@ export const candidate = (book: Found): Candidate => ({ title: book.title, autho
 
 export class Refusal extends Error {}
 
-/** A copy that a scan or an answer missed remembers where it stood. */
-export type Copy = Book & { stood?: Item };
+/**
+ * A copy that a scan or an answer missed remembers where it stood. One that came with the answer about
+ * a thing on a shelf knows which thing, how it was before when we had it already, and the wishes it granted.
+ */
+export type Copy = Book & { stood?: Item; answer?: { item: Id; was?: Pick<Book, 'status' | 'spine'>; wishes?: Wish[] } };
 
 export const missed = (copy: Copy, stood?: Item): Copy => ({ ...copy, status: 'missing', stood: stood && { ...stood, question: undefined } });
 
@@ -426,8 +429,10 @@ export class Shelf {
       return { copy: item.copy, title: this.library.works.get(work)!.title };
     }
     const lost = this.data.copies.find((c) => c.work === work && !this.library.placeOf(c) && c.status !== 'lent' && c.status !== 'out');
+    const { wishlist } = this.data;
     const copy = lost?.id ?? this.addCopy(work, { spine: item.image });
-    if (lost) this.set({ copies: this.data.copies.map((c) => (c === lost ? { ...c, status: 'on_shelf', spine: item.image ?? c.spine } : c)) });
+    const answer = lost ? { item: id, was: { status: lost.status, spine: lost.spine } } : { item: id, wishes: wishlist.filter((w) => !this.data.wishlist.includes(w)) };
+    this.set({ copies: this.data.copies.map((c) => (c.id === copy ? { ...c, ...(lost && { status: 'on_shelf', spine: item.image ?? c.spine }), answer } : c)) });
     this.settle(id, { copy, label: undefined, is: undefined, was: undefined, kind: 'book' });
     return { copy, title: this.library.works.get(work)!.title };
   }

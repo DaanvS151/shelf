@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Library } from '../data/library';
 import type { Item, Snapshot } from '../data/types';
 import { keep } from './keep';
-import { lookedAt, onScreen, seenThroughLens, subject, subjectOn, withNumbers } from './subject';
+import { lookedAt, onScreen, subject, subjectOn, withNumbers } from './subject';
 
 vi.stubGlobal('history', { state: null, replaceState() {} });
 vi.stubGlobal('location', { pathname: '/', search: '', hash: '' });
@@ -80,12 +80,6 @@ describe('what they looked at before', () => {
     expect(open).toContain('Before this they looked at, the latest first: the book Emma [book:emma]; the page');
     expect(open.split('\n').at(-1)).not.toContain('Dune [');
   });
-});
-
-it('the lens says what it read in the photo', () => {
-  const [ours, other] = [{ title: 'Dune', authors: ['Frank Herbert'], confidence: 1, verdict: 'have' as const, work: 'dune' }, { title: 'Piranesi', authors: ['Susanna Clarke'], confidence: 1, verdict: 'new' as const }];
-  expect(seenThroughLens(library, [other])).toBe('In the photo is the book Piranesi by Susanna Clarke (not in the house).');
-  expect(seenThroughLens(library, [ours, other], 1)).toMatch(/^In the photo they have tapped the book Piranesi.*\nIn the photo: Dune \[book:dune\] by Frank Herbert \(they have it\); Piranesi/);
 });
 
 it('the librarian gets the numbers of the catalogue', () => {

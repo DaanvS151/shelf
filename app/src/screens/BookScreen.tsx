@@ -304,8 +304,9 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
           {unit && <PlacePhoto item={item} unit={unit} alt={`${book.work.title} on the shelf`} />}
         </>
       ) : (
-        !away && <p>Place unknown. Move it to a shelf, or scan the shelf it stands on.</p>
+        copy.status === 'on_shelf' && <p>Place unknown. Move it to a shelf, or scan the shelf it stands on.</p>
       )}
+      {copy.status === 'missing' && !item && <LastSeen key={copy.id} copy={copy} />}
       {(copy.status === 'on_shelf' || copy.status === 'missing') && (
         <Link className="where__find" to={`/lens?find=${book.work.id}&copy=${copy.id}`}>
           <Camera aria-hidden />
@@ -318,6 +319,13 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
       )}
     </section>
   );
+}
+
+/** A missing book stands nowhere, but it stood somewhere. */
+function LastSeen({ copy }: { copy: Copy }) {
+  const { data } = useLoad(() => api.history(copy.id), [copy.id]);
+  const last = data?.find((e) => e.unit || e.shelf);
+  return last && <p>It last stood here: {[last.unit, last.shelf].filter(Boolean).join(', ')}.</p>;
 }
 
 const STATUSES: [ReadStatus, string][] = [

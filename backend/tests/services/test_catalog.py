@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from shelf.db.models import EditionContent, Library, Work
 from shelf.domain.types import BookCandidate
-from shelf.services.catalog import save_copy, save_work, work_authors
+from shelf.services.catalog import identify_copy, save_copy, save_work, work_authors
 
 pytestmark = pytest.mark.db
 
@@ -100,3 +100,37 @@ def test_the_book_that_gives_a_volume_its_name_is_in_it_as_well(session, library
         session, library, book("Coming Up for Air", "George Orwell", contents=["Coming Up for Air"])
     )
     assert inside(session, alone) == {}
+
+
+def called(session, copy) -> tuple[str, list[str]]:
+    return session.get_one(Work, copy.work_id).title, work_authors(session, copy.work_id)
+
+
+def test_what_somebody_types_is_what_the_book_is_called(session, library):
+    copy = save_copy(session, library, book("The Silver Heronn", "A. B. Quillfether"))
+    work = copy.work_id
+    identify_copy(
+        session, copy, book("the Silver Heron", "A. B. Quillfeather", "C. Quillfeather-Low")
+    )
+    assert called(session, copy) == (
+        "the Silver Heron",
+        ["A. B. Quillfeather", "C. Quillfeather-Low"],
+    )
+    assert copy.work_id == work
+    identify_copy(session, copy, book("The Silver Heron"))  # nothing about who wrote it
+    assert called(session, copy) == (
+        "The Silver Heron",
+        ["A. B. Quillfeather", "C. Quillfeather-Low"],
+    )
+
+
+def test_a_book_two_households_have_is_not_renamed_by_one(session, library):
+    neighbours = Library(name="Next door")
+    session.add(neighbours)
+    session.flush()
+    known = BookCandidate(
+        source="openlibrary", work_id="OL900001W", title="Salt Meadow", authors=["D. Marrable"]
+    )
+    ours, theirs = (save_copy(session, owner, known) for owner in (library, neighbours.id))
+    identify_copy(session, ours, book("SALT MEADOW!", "D. Marrable"))
+    assert called(session, theirs) == ("Salt Meadow", ["D. Marrable"])

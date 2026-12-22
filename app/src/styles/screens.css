@@ -30,6 +30,8 @@
   line-height: 1.14;
 }
 .cover--set b {
+  margin-bottom: -0.2em;
+  padding-bottom: 0.2em; /* for the tail of a g on the last line */
   font-weight: 650;
   overflow: hidden;
   overflow-wrap: break-word;
@@ -901,7 +903,7 @@ svg.opinion,
   display: grid;
   line-height: 1.35;
 }
-.seriescard b {
+.seriescard > b {
   margin-top: 10px;
   font: 600 19px/1.25 var(--title);
 }
@@ -1207,6 +1209,9 @@ svg.opinion,
   fill: light-dark(#17222c, #fff);
   font: 600 88px var(--ui);
   pointer-events: none;
+}
+.drawing text.on-colour {
+  fill: #17222c;
 }
 
 /* ------------------------------------------------------------------ the front door */

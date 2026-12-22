@@ -105,19 +105,13 @@ async function fetchSnapshot() {
 }
 
 /** Make a change: shown now, sent as soon as possible. Resolves to the server's answer. */
-export async function change(what: Change): Promise<Record<string, unknown> | undefined> {
+export async function change(what: Change, id: string = crypto.randomUUID()): Promise<Record<string, unknown> | undefined> {
   if (what.kind === 'restore') {
     // Not sent yet? Then the server never needs to know.
     await sending;
-    const unsent = outbox.findLastIndex((op) => (op.kind === 'remove' || op.kind === 'move') && op.copy === what.copy);
-    if (unsent >= 0) {
-      outbox = outbox.filter((_, n) => n !== unsent);
-      show();
-      void local.set('outbox', outbox);
-      return undefined;
-    }
+    if (withdraw(outbox.findLast((op) => (op.kind === 'remove' || op.kind === 'move') && op.copy === what.copy))) return undefined;
   }
-  const op = { ...what, id: crypto.randomUUID(), at: now() } as Op;
+  const op = { ...what, id, at: now() } as Op;
   outbox = [...outbox, op];
   show();
   void local.set('outbox', outbox);
@@ -128,6 +122,27 @@ export async function change(what: Change): Promise<Record<string, unknown> | un
 }
 
 const answers = new Map<string, Record<string, unknown>>();
+
+/** Forgets a change that wasn't sent yet. */
+function withdraw(op?: Op): boolean {
+  if (!op) return false;
+  outbox = outbox.filter((o) => o !== op);
+  show();
+  void local.set('outbox', outbox);
+  return true;
+}
+
+/** Make a change that can be undone at once: `back` says how, from the server's answer. Gives what undoes it. */
+export function changeWithUndo(what: Change, back: (answer: Record<string, unknown>) => Change): () => Promise<void> {
+  const id = crypto.randomUUID();
+  const done = change(what, id);
+  return async () => {
+    await sending;
+    if (withdraw(outbox.find((op) => op.id === id))) return;
+    const answer = await done;
+    if (answer?.ok) await change(back(answer));
+  };
+}
 
 function send(): Promise<void> {
   sending ??= flush().finally(() => (sending = undefined));

@@ -169,7 +169,17 @@ def test_colours_have_names(colour, name):
             "**Bold** words about a [man](http://x.y) and his dog.\n\n----\nAlso in: x",
             "Bold words about a man and his dog.",
         ),
+        (
+            "A golden era comes to an end.Taking us there.",
+            "A golden era comes to an end. Taking us there.",
+        ),
+        ("Try me...Test me...Taste me.", "Try me... Test me... Taste me."),
+        (
+            "By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.",
+            "By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.",
+        ),
+        ("He keeps his family alive.From the Hardcover edition.", "He keeps his family alive."),
     ],
 )
-def test_descriptions_end_where_a_sentence_ends(raw, shown):
+def test_descriptions_read_as_sentences(raw, shown):
     assert plain_text(raw) == shown

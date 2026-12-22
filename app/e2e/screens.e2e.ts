@@ -47,7 +47,7 @@ async function walk(page: Page): Promise<Stop[]> {
     ['/review', 'Shantaram'],
     ['/review', 'What do you know about it?', tap('Give the checker a hint')],
     ['/lens', 'Ask Nell'],
-    ['/lens', '3 books, 1 of them yours', (at) => choosePhoto(at.getByLabel('Choose a photo'), 'in-the-shop')],
+    ['/lens', '3 books, 1 of them yours', (at) => choosePhoto(at.getByText('Choose a photo'), 'in-the-shop')],
     ['/ask', (at) => at.getByRole('textbox', { name: 'Your question' })],
     ['/librarians', 'Who looks after your books?'],
     ['/more', 'Books are read by'],
@@ -70,6 +70,8 @@ test('every screen fits, can be read by day and by night, and has buttons a fing
   for (const [path, shows, open] of await walk(phone)) {
     await test.step(`${path}: ${typeof shows === 'string' ? shows : ''}`, async () => {
       await phone.keyboard.press('Escape'); // closes the sheet of the last stop
+      await expect(phone.getByRole('dialog')).toHaveCount(0);
+      await phone.waitForTimeout(100); // closing a sheet is a step back, and that takes the browser a moment
       await phone.evaluate((to) => {
         history.pushState(null, '', to);
         dispatchEvent(new PopStateEvent('popstate')); // to the next screen without loading the app again
