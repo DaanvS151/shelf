@@ -63,8 +63,9 @@ export interface Author {
   id: Id;
   name: string;
   bio?: string;
-  born?: number;
-  died?: number;
+  /** As the source has it: "1936", "24 Aug 1936", "620 BC". */
+  born?: string;
+  died?: string;
 }
 
 export interface Work {
@@ -90,6 +91,12 @@ export interface Volume {
   inside?: Id;
   /** Side stories and collections, not part of the numbered run. */
   extra?: boolean;
+}
+
+/** The run of a series: the numbered volumes or, when nobody numbered them, all of them. */
+export function runOf(series: Series): Volume[] {
+  const main = series.volumes.filter((v) => !v.extra);
+  return main.length ? main : series.volumes;
 }
 
 /** The book that holds this volume, if we have it at all. */

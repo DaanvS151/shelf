@@ -2,6 +2,9 @@
 import type { LibrarianEvent } from '../api';
 import type { Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
+import { keep } from '../lib/keep';
+import { personaOf } from '../lib/persona';
+import type { Exchange } from '../lib/talk';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
 
 /** Taken from the server's code when the preview is made, so both librarians are the same. */
@@ -111,6 +114,18 @@ interface Talk {
 
 const talks = new Map<string, Talk>();
 
+/** What was said before this page was loaded again, as the app kept it (lib/talk.ts). */
+function before(conversation: string): Turn[] {
+  const kept = JSON.parse(keep.get('talk') ?? '{}') as { id?: string; past?: Exchange[] };
+  if (kept.id !== conversation) return [];
+  return (kept.past ?? [])
+    .filter(({ heard, said }) => heard && said.length)
+    .flatMap(({ heard, said }) => [
+      { role: 'user', content: heard },
+      { role: 'assistant', content: said.length > 1 ? said.map((turn) => `${personaOf(turn.who).called}: ${turn.text}`).join('\n') : said[0].text },
+    ]);
+}
+
 export interface Asked {
   text: string;
   conversation: string;
@@ -147,25 +162,26 @@ function tools(library: Library, numbers: Map<Id, number>) {
 }
 
 const from = <T>(list: T[], first: number) => [...list.slice(first % list.length), ...list.slice(0, first % list.length)];
+const NOTES = 3; // about their own book, with one question
 
 /** Who answers: one librarian, or a room of them (backend ai/personas.py, `briefing`). */
 export function briefing(prompts: Prompts, persona = '', turn = 0): string {
   const asked = [...new Set(persona.split(','))].flatMap((key) => prompts.personas[key] ?? []);
   const there = asked.length ? asked : [prompts.personas.nell];
   const told = (p: (typeof there)[number]) =>
-    p.own.length ? `${p.character}\n\nNotes about your own book:\n${from(p.own, turn).map((note) => `- ${note}`).join('\n')}` : p.character;
+    p.own.length ? `${p.character}\n\nOn your mind about your own book:\n${from(p.own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}` : p.character;
   const manners = there.some((p) => p.guest) ? prompts.guestManners : prompts.manners;
-  if (there.length === 1) return `${told(there[0])}\n\n${manners}`;
+  if (there.length === 1) return `${manners}\n\n${told(there[0])}`;
   const people = from(there, turn);
   const room = prompts.room.replace('{example}', people.at(-1)!.called).replace('{names}', people.map((p) => p.called).join(', '));
-  return [room, ...people.map((p) => `## ${p.called}\n${told(p)}`), manners].join('\n\n');
+  return [manners, room, ...people.map((p) => `## ${p.called}\n${told(p)}`)].join('\n\n');
 }
 
 const encode = new TextEncoder();
 
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
-  const talk = talks.get(asked.conversation) ?? { turns: [], numbers: new Map<Id, number>() };
+  const talk = talks.get(asked.conversation) ?? { turns: before(asked.conversation), numbers: new Map<Id, number>() };
   talks.set(asked.conversation, talk);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const length = asked.persona?.includes(',') ? [prompts.roomVoice, prompts.roomScreen] : [prompts.voice, prompts.screen];
@@ -191,6 +207,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
         }
       };
       let heard = '';
+      const remember = () => talk.turns.push({ role: 'user', content: asked.photo ? `${asked.text}\n(They held up a photo.)` : asked.text }, { role: 'assistant', content: heard });
       try {
         const sample = await claude();
         const options: SampleOptions & { tools?: unknown } = {
@@ -208,10 +225,12 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
         const { text } = await sample(turns, options);
         if (text.startsWith(heard)) pass(text.slice(heard.length));
         pass('', true);
-        talk.turns.push({ role: 'user', content: asked.photo ? `${asked.text}\n(They held up a photo.)` : asked.text }, { role: 'assistant', content: text });
+        heard = text;
+        remember();
         tell({ books, done: true });
       } catch (error) {
         if (!isStop(error)) tell({ error: explain(error).message });
+        else if (heard) remember(); // half an answer was still said
       }
       controller.close();
     },

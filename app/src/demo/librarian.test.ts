@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LibrarianEvent } from '../api';
 import { Library } from '../data/library';
 import type { Id, Item, Snapshot } from '../data/types';
+import { keep } from '../lib/keep';
 import type { Turn } from './claude';
 import { ask, briefing, catalogue, Citations, type Prompts } from './librarian';
 
@@ -42,7 +43,7 @@ const character = (called: string, guest = false, own: string[] = []) => ({ call
 const prompts: Prompts = {
   instructions: 'You are a librarian.', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
   voice: 'You are heard.', screen: 'You are read.', room: 'Here are {names}, as in "{example}: No."', roomVoice: 'All of you are heard.', roomScreen: 'All of you are read.',
-  personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.']), granny: character('Granny', true) },
+  personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
   lens: '', reader: '', colours: {},
 };
 
@@ -96,10 +97,17 @@ describe('who answers', () => {
     expect(new Set(rooms.map((room) => /Here are (\w+)/.exec(room)![1]))).toEqual(new Set(['Nell', 'Vimes', 'Granny']));
   });
 
-  it('knows about the book they come from, and does not begin with the same thing every time', () => {
-    const told = [0, 1, 2].map((turn) => briefing(prompts, 'vimes', turn).match(/He \w+( aloud)?\./g));
-    for (const notes of told) expect([...notes!].sort()).toEqual(['He counts.', 'He reads aloud.', 'He walks.']);
-    expect(new Set(told.map((notes) => notes![0])).size).toBe(3);
+  it('has a few things on their mind about the book they come from, others with every question', () => {
+    const told = [0, 1, 2, 3].map((turn) => briefing(prompts, 'vimes', turn).match(/He \w+( aloud)?\./g)!);
+    for (const notes of told) expect(notes).toHaveLength(3);
+    expect(new Set(told.flat())).toEqual(new Set(['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']));
+  });
+
+  it('stands closest to the question, after the manners', () => {
+    for (const who of ['granny', 'nell,granny']) {
+      const text = briefing(prompts, who);
+      expect(text.indexOf('You are Granny.')).toBeGreaterThan(text.indexOf(prompts.guestManners));
+    }
   });
 });
 
@@ -173,6 +181,28 @@ describe('a talk', () => {
     await answer('Something else', 't3');
     const contents = asked.map((turns) => turns.slice(2).map((t) => t.content));
     expect(contents).toEqual([['Where is Dune?'], ['Where is Dune?', 'You asked: Where is Dune?', 'And who wrote it?'], ['Something else']]);
+  });
+
+  it('still knows what was said when the page was loaded again', async () => {
+    const said = (who: string, text: string) => ({ who, text, books: [] });
+    keep.set('talk', JSON.stringify({ id: 't7', at: 0, past: [{ heard: 'Is Emma any good?', said: [said('vimes', 'No.'), said('granny', 'Yes.')] }, { heard: 'Hello?', said: [], trouble: 'No connection' }] }));
+    const asked = claude(() => ['Jane Austen.']);
+    await answer('And who wrote it?', 't7');
+    await answer('Another talk', 't8');
+    expect(asked.map((turns) => turns.slice(2).map((t) => t.content))).toEqual([['Is Emma any good?', 'Vimes: No.\nGranny: Yes.', 'And who wrote it?'], ['Another talk']]);
+  });
+
+  it('also remembers an answer that was stopped halfway', async () => {
+    const asked: Turn[][] = [];
+    const sample = async (turns: Turn[], { onText }: { onText: (u: { text: string }) => void }) => {
+      asked.push(turns);
+      onText({ text: 'Dune is about' });
+      throw Object.assign(new Error(), { code: 'cancelled' });
+    };
+    vi.stubGlobal('window', { claude: { use: async () => sample } });
+    await answer('What is Dune about?', 't9');
+    await answer('Shorter, please', 't9');
+    expect(asked[1].slice(2).map((t) => t.content)).toEqual(['What is Dune about?', 'Dune is about', 'Shorter, please']);
   });
 
   it('is told whether it is read or heard, and who is speaking', async () => {

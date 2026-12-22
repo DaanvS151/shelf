@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, menu, openAfresh, openBook, remembered, searchBox, test, whereabouts } from './house';
 
 test('a book is found in spite of a typing mistake, with the place where it stands', async ({ phone }) => {
@@ -78,4 +79,59 @@ test('a rating is still there when the app is opened again', async ({ phone }) =
   await openAfresh(phone);
   await expect(star('4 stars')).toHaveAttribute('aria-pressed', 'true');
   await expect(star('5 stars')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('two changes shortly after one another both stay on the screen, on a slow line too', async ({ phone }) => {
+  await openBook(phone, 'Dune');
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  await phone.route('**/api/snapshot', async (route) => (await wait(1500), route.continue()));
+  await phone.route('**/api/ops', async (route) => (await wait(300), route.continue()));
+  const read = phone.getByRole('button', { name: 'Read', exact: true });
+  const four = phone.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: '4 stars' });
+  await read.tap();
+  await wait(500);
+  await four.tap();
+  for (let n = 0; n < 25; n++) {
+    expect([await read.getAttribute('aria-pressed'), await four.getAttribute('aria-pressed')]).toEqual(['true', 'true']);
+    await wait(200);
+  }
+});
+
+/** A thousand books more than the house has. */
+async function manyBooks(page: Page) {
+  await page.route('**/api/snapshot', async (route) => {
+    const response = await route.fetch({ headers: { ...route.request().headers(), 'if-none-match': '' } });
+    const home = await response.json();
+    for (let n = 0; n < 1000; n++) {
+      const title = `${String.fromCharCode(65 + (n % 26))}${'aeiou'[n % 5]}rdvark number ${n}${n % 3 ? '' : ', with a title so long that it goes on to a second line of the list'}`;
+      home.works.push({ id: `w${n}`, title });
+      home.copies.push({ id: `c${n}`, work: `w${n}`, status: 'on_shelf' });
+    }
+    await route.fulfill({ json: home });
+  });
+  await openAfresh(page);
+}
+
+test('in a long list a letter is found at once, and back leads to the same book', async ({ phone }) => {
+  await manyBooks(phone);
+  await phone.getByRole('link', { name: 'A to Z' }).tap();
+  await expect(phone.getByRole('heading', { name: '1,006 titles' })).toBeVisible();
+  const { x, y, width, height } = (await phone.locator('.letters').boundingBox())!;
+  await phone.touchscreen.tap(x + width / 2, y + height * (18.5 / 26));
+  const heading = phone.getByRole('heading', { name: 'S', exact: true });
+  await expect(heading).toBeInViewport();
+  expect((await heading.boundingBox())!.y).toBeLessThan(100);
+
+  // Not everything is drawn, or the list would be slow.
+  expect(await phone.locator('.bookrow').count()).toBeLessThan(200);
+
+  const book = phone.locator('.bookrow').filter({ hasText: 'number 408' });
+  await book.scrollIntoViewIfNeeded();
+  await phone.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+  const before = (await book.boundingBox())!.y;
+  await book.tap();
+  await expect(phone.getByRole('heading', { level: 1 })).toContainText('number 408');
+  await phone.goBack();
+  await expect(book).toBeInViewport();
+  expect(Math.abs((await book.boundingBox())!.y - before)).toBeLessThan(2);
 });

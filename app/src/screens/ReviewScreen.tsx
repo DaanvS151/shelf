@@ -1,5 +1,5 @@
 /** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. */
-import { Check, ChevronLeft, MessageCircleQuestion } from 'lucide-react';
+import { ArrowLeft, Check, MessageCircleQuestion } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline } from '../api';
 import { Empty, Link } from '../components/Bits';
@@ -16,10 +16,10 @@ import { tick, useSize } from '../lib/hooks';
 import { goBack } from '../lib/router';
 import { capital, plural } from '../lib/text';
 
-export default function ReviewScreen({ library, start }: { library: Library; start?: Id }) {
+export default function ReviewScreen({ library, start, only }: { library: Library; start?: Id; /** Those of one scan. */ only?: Id[] }) {
   // The list as it was when we sat down; answers come off it one by one.
   const [round] = useState(() => {
-    const open = library.questions;
+    const open = only ? library.questions.filter((i) => only.includes(i.id)) : library.questions;
     const at = Math.max(0, open.findIndex((i) => i.id === start));
     return [...open.slice(at), ...open.slice(0, at)];
   });
@@ -49,16 +49,22 @@ export default function ReviewScreen({ library, start }: { library: Library; sta
   };
 
   if (!item) {
+    const others = library.questions.filter((i) => !settled.has(i.id)).length;
     return (
       <main>
         <Bar done={round.length} total={round.length} />
         <Empty title={round.length ? 'All done' : 'Nothing to answer'}>
           <p>{round.length ? `${plural(round.length, 'book')} settled. Thank you.` : 'Every book that could be read has a name.'}</p>
           <p className="buttons">
-            <Link className="button" to="/" replace>
+            {others > 0 && (
+              <Link className="button" to="/review" replace>
+                {plural(others, 'more question')}
+              </Link>
+            )}
+            <Link className={`button${others ? ' button--soft' : ''}`} to="/" replace>
               To the library
             </Link>
-            {library.unread.length > 0 && (
+            {!others && library.unread.length > 0 && (
               <Link className="button button--soft" to="/scan" replace>
                 Scan more shelves
               </Link>
@@ -87,7 +93,7 @@ function Bar({ done, total }: { done: number; total: number }) {
   return (
     <div className="topbar">
       <button type="button" className="round" aria-label="Back" onClick={() => goBack('/scan')}>
-        <ChevronLeft />
+        <ArrowLeft />
       </button>
       <progress value={done} max={Math.max(1, total)} aria-label={`${done} of ${total}`} />
       <span className="topbar__count">{total ? `${Math.min(done + 1, total)} of ${total}` : ''}</span>
@@ -106,6 +112,7 @@ interface CardProps {
 function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
   const question = item.question!;
   const guess = question.candidate;
+  const ours = item.copy ? library.bookOf(item) : undefined; // it stood here before, and now it was read in another way
   const [picking, setPicking] = useState(false);
   const [hinting, setHinting] = useState(false);
   const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
@@ -122,7 +129,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
           <section className="guess">
             <Cover title={guess.title} author={guess.authors?.[0]} url={guess.coverUrl} colour={item.colour} width={84} />
             <div>
-              <h1>{guess.title}</h1>
+              <h1>{ours ? `Is this still ${guess.title}?` : guess.title}</h1>
               <p>{[guess.authors?.join(' & '), guess.year].filter(Boolean).join(' · ')}</p>
               {guess.contents && guess.contents.length > 1 && <p className="hint">With {guess.contents.join(', ')}</p>}
             </div>
@@ -133,7 +140,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
         <div className="review__answers">
           {guess && (
             <button type="button" className="button review__yes" onClick={() => onSettle(api.accept(item.id))}>
-              <Check aria-hidden /> Yes, that's it
+              <Check aria-hidden /> {ours ? 'Yes, still that one' : "Yes, that's it"}
             </button>
           )}
           <button type="button" className={`button ${guess ? 'button--soft' : ''}`} onClick={() => setPicking(true)}>
@@ -143,12 +150,15 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
             Not a book
           </button>
         </div>
-        {question.why && (
-          <details className="more">
-            <summary>What the checker saw</summary>
+        {question.why &&
+          (ours ? (
             <p>{question.why}</p>
-          </details>
-        )}
+          ) : (
+            <details className="more">
+              <summary>What the checker saw</summary>
+              <p>{question.why}</p>
+            </details>
+          ))}
         <p className="review__else">
           <button type="button" className="textlink" onClick={() => setHinting(true)}>
             <MessageCircleQuestion aria-hidden /> Give the checker a hint

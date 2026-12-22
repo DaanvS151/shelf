@@ -19,8 +19,14 @@ function settled(text: string): string {
 
 /** `more`: the text is still being written. */
 export function turnsOf(text: string, room: Persona[], more = false): Turn[] {
-  if (room.length < 2) return text.trim() ? [{ who: room[0].key, text: text.trim() }] : [];
   const said = more ? settled(text) : text;
+  if (room.length < 2) {
+    // After a talk in a room, somebody on their own may still begin with their name.
+    const [tag] = said.trimStart().matchAll(TAG);
+    const theirs = tag?.index === 0 && names.get(tag[1].toLowerCase()) === room[0].key;
+    const words = said.trimStart().slice(theirs ? tag[0].length : 0).trim();
+    return words ? [{ who: room[0].key, text: words }] : [];
+  }
   const turns: Turn[] = [];
   const add = (who: string, words: string) => {
     const clean = words.trim();

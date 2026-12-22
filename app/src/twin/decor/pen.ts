@@ -3,9 +3,9 @@
  * flowing hand, and lies down again while the ink dries to nothing.
  */
 import { Group, Matrix4, Quaternion, Vector3 } from 'three';
-import { smooth, type Kit, type Ornament, type Spec } from './kit';
+import { pause, smooth, type Kit, type Ornament, type Spec } from './kit';
 import { Puppet } from './owl/puppet';
-import { barrel, cap, fittings, TIP, trimmings } from './pen/body';
+import { barrel, cap, fittings, flutes, pearl, TIP, trimmings } from './pen/body';
 import { Ink } from './pen/ink';
 import { LENGTH } from './pen/words';
 
@@ -14,19 +14,21 @@ const WRITE = 1.55;
 const SPEED = 15.5;
 const X = new Vector3(1, 0, 0);
 
-export default function pen(spec: Spec, kit: Kit): Ornament {
+export default async function pen(spec: Spec, kit: Kit): Promise<Ornament> {
   const { alone } = kit.where;
   const group = new Group();
-  const lacquer = kit.surface({ tinted: true, rough: 0.16 });
-  const gold = kit.surface({ tinted: true, rough: 0.24, metal: 0.92, both: true });
+  const lacquer = kit.surface({ tinted: true, map: kit.drawn(256, 512, pearl), rough: 0.14 });
+  await pause(); // in short jobs, so no picture has to wait for all of it
+  const gold = kit.surface({ tinted: true, relief: { map: kit.drawn(512, 4, flutes, false), height: 0.00016 }, rough: 0.16, metal: 0.9, both: true });
   const dark = new Puppet(kit, [barrel(), cap()], lacquer);
   const bright = new Puppet(kit, [fittings(), trimmings()], gold);
   const shadow = kit.shadow(spec.size[0] * 0.98, 0.018, 0.6);
+  await pause();
   const ink = new Ink(kit, WRITE, SPEED);
   group.add(shadow, dark.mesh, bright.mesh, ink.mesh);
 
   const wrote = WRITE + ink.long;
-  const [away, dry, end] = [wrote + 0.35, wrote + 0.85, wrote + 2.5];
+  const [away, dry, end] = [wrote + 1.25, wrote + 1.5, wrote + 3.4];
   // The paper: where the first letter begins, and how large it writes.
   const size = (alone ? 0.158 : 0.2) / LENGTH;
   ink.mesh.scale.setScalar(size);
@@ -68,6 +70,8 @@ export default function pen(spec: Spec, kit: Kit): Ornament {
     const [bob, near] = [0.0012 * Math.sin(t * 2.1) * lift, alone ? 0.022 : 0.07];
     at.set(TIP, 0.0056 + lift * 0.021 + bob, near * lift);
     tip.lerp(at, 1 - ready * there);
+    // While it swings upright it dips, so that its end stays in the picture.
+    if (alone) tip.y -= 0.2 * ready * (1 - ready) * there;
     hold(ready, there);
     // A hand is never quite still.
     if (ready > 0 && t < wrote) place.pen.multiply(m.makeRotationAxis(X, 0.03 * Math.sin(t * 5.3) * ready));
@@ -104,7 +108,7 @@ export default function pen(spec: Spec, kit: Kit): Ornament {
     size: [0.139, 0.0135, 0.0112],
     get view() {
       const { x, y } = group.position;
-      return alone ? undefined : { x: x + 0.012, y: y + 0.038, z: 0.05, d: 0.56, yaw: 0, pitch: 0.03 };
+      return alone ? undefined : { x: x + 0.02, y: y + 0.034, z: 0.05, d: 0.5, yaw: 0, pitch: 0.03 };
     },
     play() {
       if (t < last) return;

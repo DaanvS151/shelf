@@ -17,8 +17,8 @@ export type Hit =
   /** Part of a series we collect, but not on the shelves. */
   | { kind: 'missing'; series: Series; volume: Volume }
   | { kind: 'wish'; wish: Wish }
-  /** Something on a shelf that has not been identified. */
-  | { kind: 'unknown'; item: Item };
+  /** Something on a shelf that has not been identified, or an ornament with how many more of its kind stand there. */
+  | { kind: 'unknown'; item: Item; more: number };
 
 interface Doc {
   id: string;
@@ -81,6 +81,7 @@ export class Library {
   private readonly seriesOf = new Map<Id, Series[]>();
   private readonly worksBy = new Map<Id, Work[]>();
   private readonly books = new Map<Id, Book>();
+  private sorted?: Book[];
   private index?: MiniSearch<Doc>;
 
   constructor(readonly data: Snapshot) {
@@ -132,11 +133,10 @@ export class Library {
     return book;
   }
 
-  /** Every book we have, by title. */
-  get owned(): Book[] {
-    return [...this.copiesOf.keys()]
-      .flatMap((id) => this.book(id) ?? [])
-      .sort((a, b) => sortable(a.work.title).localeCompare(sortable(b.work.title)));
+  /** Every book we have, by title. Sorted once: screens ask for it with every letter somebody types. */
+  get owned(): readonly Book[] {
+    this.sorted ??= sortBy([...this.copiesOf.keys()].flatMap((id) => this.book(id) ?? []), (b) => sortable(b.work.title));
+    return this.sorted;
   }
 
   placeOf(copy: Copy): Item | undefined {
@@ -180,6 +180,11 @@ export class Library {
     return this.data.items.filter((i) => i.kind === 'book' && !i.copy && !i.question);
   }
 
+  /** What I am in the middle of. */
+  get underway(): Book[] {
+    return this.data.states.filter((s) => s.user === this.data.me && s.status === 'reading').flatMap((s) => (this.copiesOf.has(s.work) ? (this.book(s.work) ?? []) : []));
+  }
+
   get lent(): { copy: Copy; book: Book }[] {
     return this.data.copies
       .filter((c) => c.status === 'lent')
@@ -211,6 +216,11 @@ export class Library {
 
   // ------------------------------------------------------------------- search
 
+  /** Makes the index that searching needs, so that the first letter doesn't have to wait for it. */
+  prepare() {
+    this.index ??= this.buildIndex();
+  }
+
   search(query: string, limit = 60): Hit[] {
     const text = query.trim();
     if (!text) return [];
@@ -235,9 +245,20 @@ export class Library {
         fuzzy: (term) => (term.length > 7 ? 2 : term.length > 4 ? 1 : false),
       });
     }
-    return found
-      .slice(0, limit)
-      .flatMap((r) => this.hit(String(r.id)) ?? []);
+    return this.asSets(found.flatMap((r) => this.hit(String(r.id)) ?? [])).slice(0, limit);
+  }
+
+  /** The pawns of a chess set are one find, not sixteen. */
+  private asSets(hits: Hit[]): Hit[] {
+    const sets = new Map<string, Hit & { kind: 'unknown' }>();
+    return hits.filter((hit) => {
+      if (hit.kind !== 'unknown' || hit.item.kind !== 'prop') return true;
+      const kind = `${hit.item.shelf} ${words(hit.item.label ?? '')[0]}`;
+      const first = sets.get(kind);
+      if (first) first.more++;
+      else sets.set(kind, hit);
+      return !first;
+    });
   }
 
   private hit(key: string): Hit | undefined {
@@ -255,7 +276,7 @@ export class Library {
       return wish && { kind: 'wish', wish };
     }
     const item = this.items.get(id);
-    return item && { kind: 'unknown', item };
+    return item && { kind: 'unknown', item, more: 0 };
   }
 
   private readonly known = new Set<string>();
@@ -313,6 +334,16 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
   const list = map.get(key);
   if (list) list.push(value);
   else map.set(key, [value]);
+}
+
+const collator = new Intl.Collator('en');
+
+/** A sorted copy; every key is worked out once. */
+export function sortBy<T>(list: readonly T[], key: (x: T) => string): T[] {
+  return list
+    .map((x) => ({ x, key: key(x) }))
+    .sort((a, b) => collator.compare(a.key, b.key))
+    .map(({ x }) => x);
 }
 
 const score = (s: { have: number; missing: Volume[] }) => s.have / (s.have + s.missing.length) + Math.min(s.have, 5) / 10;

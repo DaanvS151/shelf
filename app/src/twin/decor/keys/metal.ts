@@ -7,29 +7,85 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { chance, lathe, shaded, type Shade } from '../kit';
 import { skin } from '../owl/shapes';
 
-const NICKEL: Shade = '#8c8b88';
-const BRASS: Shade = '#a08652';
-const IRON: Shade = '#8b8378';
+const NICKEL = [0.34, 0.34, 0.33] as const;
+const BRASS = [0.5, 0.33, 0.1] as const;
+const IRON = [0.2, 0.165, 0.13] as const;
+const STEEL = [0.4, 0.4, 0.4] as const;
 
 export const RING = 0.0135;
 
-/** Handled metal: a little uneven, dull in the corners. */
-const metal = (geometry: BufferGeometry, tint: Shade): BufferGeometry =>
-  shaded(geometry.index ? geometry : mergeVertices(geometry, 1e-6), (at) => [tint, 0.88 + 0.12 * chance(Math.round(at.x * 900) + Math.round(at.z * 700) * 13)]);
+/** What the picture of the metal covers, in metres: a strip for each key, from its bow to its tip. */
+const LONG = 0.068;
+const STRIP = 0.024;
+const LEFT = 0.013;
 
-/** A plate of this outline, `thick` metres, lying flat. Light falls on it as if it is a little rounded, like metal that has been in a pocket for years. */
-function plate(outline: Shape, thick: number, bevel = 0.00022): BufferGeometry {
+/** Gives it its colour, darker in the corners, and its place in the picture (strip 0, 1 or 2). */
+function metal(geometry: BufferGeometry, tint: readonly number[], strip: number, worn: (n: Vector3) => number = () => 1): BufferGeometry {
+  const whole = geometry.index ? geometry : mergeVertices(geometry, 1e-6);
+  const position = whole.getAttribute('position');
+  const uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) uv.set([(position.getX(i) + LEFT) / LONG, (strip + 0.5 - position.getZ(i) / STRIP) / 3], i * 2);
+  whole.setAttribute('uv', new BufferAttribute(uv, 2));
+  return shaded(whole, (_, n) => {
+    const w = worn(n);
+    return [tint.map((c) => c * w) as unknown as Shade, Math.min(1, 0.2 + 0.8 * w)];
+  });
+}
+
+/** A plate of this outline, `thick` metres, lying flat. Its edges are worn bright, its sides are dull. */
+function plate(outline: Shape, thick: number, tint: readonly number[], strip: number, bevel = 0.00028): BufferGeometry {
   const flat = new ExtrudeGeometry(outline, { depth: thick - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 14, steps: 1 }).translate(0, 0, -thick / 2 + bevel).rotateX(-Math.PI / 2);
-  const [position, normal] = [flat.getAttribute('position'), flat.getAttribute('normal')];
+  const done = metal(flat, tint, strip, (n) => (Math.abs(n.y) > 0.99 ? 1 : Math.abs(n.y) < 0.15 ? 0.5 : 1.7));
+  // Light falls on it as if it is a little rounded, like metal that has been in a pocket for years.
+  const [position, normal] = [done.getAttribute('position'), done.getAttribute('normal')];
   const n = new Vector3();
   for (let i = 0; i < normal.count; i++) {
     n.fromBufferAttribute(normal, i);
     if (Math.abs(n.y) < 0.99) continue;
-    n.x += (position.getX(i) - 0.011) * 9;
-    n.z += position.getZ(i) * 34;
+    n.x += (position.getX(i) - 0.011) * 14;
+    n.z += position.getZ(i) * 58;
     normal.setXYZ(i, ...n.normalize().toArray());
   }
-  return flat;
+  return done;
+}
+
+/** Years in a pocket: scratches, dull patches, and what the maker stamped into the key of the front door. As colour, or as relief. */
+export function handled(pen: CanvasRenderingContext2D, relief: boolean) {
+  const { width: w, height: h } = pen.canvas;
+  pen.fillStyle = relief ? '#999' : '#d8d6d2';
+  pen.fillRect(0, 0, w, h);
+  for (let n = 0; n < 60 && !relief; n++) {
+    const [x, y, r] = [chance(n) * w, chance(n + 0.3) * h, w * (0.015 + 0.05 * chance(n + 0.6))];
+    const patch = pen.createRadialGradient(x, y, 0, x, y, r);
+    const tone = chance(n + 0.8) > 0.5 ? '255,253,248' : '104,88,66';
+    patch.addColorStop(0, `rgba(${tone},0.42)`);
+    patch.addColorStop(1, `rgba(${tone},0)`);
+    pen.fillStyle = patch;
+    pen.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let n = 0; n < 420; n++) {
+    const [x, y, turn, long] = [chance(n + 0.1) * w, chance(n + 0.4) * h, (chance(n + 0.7) - 0.5) * (n % 3 ? 0.5 : 3), w * (0.01 + 0.09 * chance(n + 0.9) ** 3)];
+    pen.strokeStyle = relief ? `rgba(0,0,0,${0.2 + 0.4 * chance(n)})` : chance(n + 0.2) > 0.5 ? `rgba(255,255,252,${0.2 + 0.4 * chance(n)})` : `rgba(60,48,34,${0.15 + 0.3 * chance(n)})`;
+    pen.lineWidth = 0.6 + 0.9 * chance(n + 0.5);
+    pen.beginPath();
+    pen.moveTo(x, y);
+    pen.lineTo(x + Math.cos(turn) * long, y + Math.sin(turn) * long);
+    pen.stroke();
+  }
+  // An open book.
+  const [x, y, size] = [((0.0108 + LEFT) / LONG) * w, h / 2, (0.0031 / LONG) * w];
+  pen.strokeStyle = relief ? '#000' : 'rgba(48,38,28,0.6)';
+  pen.lineWidth = size * 0.15;
+  pen.lineCap = pen.lineJoin = 'round';
+  pen.beginPath();
+  for (const side of [-1, 1]) {
+    pen.moveTo(x, y - size * 0.45);
+    pen.quadraticCurveTo(x + side * size * 0.5, y - size * 0.85, x + side * size, y - size * 0.5);
+    pen.lineTo(x + side * size, y + size * 0.45);
+    pen.quadraticCurveTo(x + side * size * 0.5, y + size * 0.1, x, y + size * 0.5);
+  }
+  pen.lineTo(x, y - size * 0.45);
+  pen.stroke();
 }
 
 /** The stamp of the maker: a low round boss with a rim, on both sides. */
@@ -59,7 +115,7 @@ export function doorKey(): BufferGeometry {
   head.closePath();
   head.holes.push(hole(0, 0, 0.0026));
   const groove = new Shape().moveTo(0.021, 0.0004).lineTo(0.045, 0.0004).lineTo(0.045, 0.0018).lineTo(0.021, 0.0018);
-  return mergeGeometries([metal(plate(head, 0.0021), NICKEL), metal(stamp(0.0108, 0.0052, 0.0022), NICKEL), metal(plate(groove, 0.00225, 0.0001), '#77757a')])!;
+  return mergeGeometries([plate(head, 0.0021, NICKEL, 1), metal(stamp(0.0108, 0.0052, 0.0022), NICKEL, 1), plate(groove, 0.00225, [0.13, 0.13, 0.14], 1, 0.0001)])!;
 }
 
 /** A small brass one, for a cupboard or a diary. */
@@ -69,7 +125,7 @@ export function smallKey(): BufferGeometry {
   head.closePath();
   head.holes.push(hole(0, 0, 0.0024));
   head.holes.push(hole(0.0062, 0, 0.0012));
-  return metal(plate(head, 0.0018), BRASS);
+  return plate(head, 0.0018, BRASS, 2);
 }
 
 /** The old one: a round shank with collars, an open bow of three rings, and a bit with a cross cut in it. */
@@ -88,11 +144,11 @@ export function oldKey(): BufferGeometry {
   bit.closePath();
   bit.holes.push(hole(0.0448, 0.0045, 0.0009));
   return mergeGeometries([
-    metal(loop(0.0024, 0, 0.0046, 0.0044, 0.0011), IRON),
-    metal(loop(0.0095, 0.0043, 0.0039, 0.0034, 0.001), IRON),
-    metal(loop(0.0095, -0.0043, 0.0039, 0.0034, 0.001), IRON),
-    metal(shank, IRON),
-    metal(plate(bit, 0.0019), IRON),
+    metal(loop(0.0024, 0, 0.0046, 0.0044, 0.0011), IRON, 0),
+    metal(loop(0.0095, 0.0043, 0.0039, 0.0034, 0.001), IRON, 0),
+    metal(loop(0.0095, -0.0043, 0.0039, 0.0034, 0.001), IRON, 0),
+    metal(shank, IRON, 0),
+    plate(bit, 0.0019, IRON, 0),
   ])!;
 }
 
@@ -103,7 +159,7 @@ export function ring(): BufferGeometry {
     const r = RING + 0.00085 * Math.cos(b);
     return out.set(Math.cos(a) * r, (v - 0.5) * 0.0036 + 0.00085 * Math.sin(b), Math.sin(a) * r);
   });
-  return metal(coil, NICKEL);
+  return metal(coil, STEEL, 0);
 }
 
 /** The outline of a keyhole round the origin, from the top right round to the left. One unit is its height. */

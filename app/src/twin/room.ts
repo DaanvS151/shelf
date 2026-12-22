@@ -12,7 +12,7 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,
-  MeshBasicMaterial,
+  MeshMatcapMaterial,
   RepeatWrapping,
   ShaderMaterial,
   SphereGeometry,
@@ -120,10 +120,12 @@ export async function picture(url: string, { colour = false, repeat = false, sig
 const VERTEX = /* glsl */ `
 attribute vec2 tile;
 attribute vec2 glow;
-varying vec2 vTile, vGlow;
+varying vec2 vTile, vGlow, vFront;
 varying vec3 vWorld, vNormal;
+uniform vec2 front;
 void main() {
   vTile = tile;
+  vFront = (position.xy + normal.xy * 0.03) / front; // clear of the board itself, where it is dark
   vGlow = glow;
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
@@ -142,7 +144,11 @@ uniform float gloss, metal, blur;
 #ifdef STEPS_ASIDE
 uniform float aside;
 #endif
-varying vec2 vTile, vGlow;
+#ifdef EMPTY_LIGHT
+uniform sampler2D dayEmpty, eveningEmpty;
+uniform vec2 emptyScale;
+#endif
+varying vec2 vTile, vGlow, vFront;
 varying vec3 vWorld, vNormal;
 ${LIGHT}
 void main() {
@@ -161,7 +167,15 @@ void main() {
   #ifdef DRAWN_LIGHT
   vec3 light = mix(vec3(0.70, 0.71, 0.72), vec3(0.64, 0.52, 0.40), evening) * vGlow.x;
   #else
-  vec3 light = seenLight(unpack(texture2D(dayLight, vGlow), lightScale.x), unpack(texture2D(eveningLight, vGlow), lightScale.y));
+  vec3 day = unpack(texture2D(dayLight, vGlow), lightScale.x), night = unpack(texture2D(eveningLight, vGlow), lightScale.y);
+  #ifdef EMPTY_LIGHT
+  // Where a book stood in Blender no light came at all. When it is taken out, some does: a share of
+  // what would reach the front of an empty shelf.
+  float least = 0.3 * exp(min(vWorld.z, 0.0) * 5.0);
+  day = max(day, unpack(texture2D(dayEmpty, vFront), emptyScale.x) * least);
+  night = max(night, unpack(texture2D(eveningEmpty, vFront), emptyScale.y) * least);
+  #endif
+  vec3 light = seenLight(day, night);
   #endif
   light *= shadeAt(vWorld);
   vec3 seen = base * light * (1.0 - metal);
@@ -183,7 +197,7 @@ void main() {
 }`;
 
 /** What a surface is made of; the texture may still be loading. */
-export function surface(mood: Moods, name: string, options: { colour?: number[]; map?: Texture; light?: Light; drawn?: boolean; metal?: number; shine?: [number, number]; outside?: boolean; indoors?: boolean }): ShaderMaterial {
+export function surface(mood: Moods, name: string, options: { colour?: number[]; map?: Texture; light?: Light; empty?: { light: Light; width: number; height: number }; drawn?: boolean; metal?: number; shine?: [number, number]; outside?: boolean; indoors?: boolean }): ShaderMaterial {
   const [plain, where] = name.split('@');
   const shine = options.shine ?? SHINY[plain];
   const defines: Record<string, string> = {};
@@ -193,6 +207,7 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
   if (options.outside) defines.OUTSIDE = '';
   if (options.drawn) defines.DRAWN_LIGHT = '';
   if (options.indoors) defines.INDOORS = '';
+  if (options.empty) defines.EMPTY_LIGHT = '';
   return new ShaderMaterial({
     name,
     defines,
@@ -203,6 +218,10 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
       dayLight: options.light?.day ?? { value: nothing },
       eveningLight: options.light?.evening ?? { value: nothing },
       lightScale: options.light?.scale ?? { value: new Vector2(1, 1) },
+      dayEmpty: options.empty?.light.day ?? { value: nothing },
+      eveningEmpty: options.empty?.light.evening ?? { value: nothing },
+      emptyScale: options.empty?.light.scale ?? { value: new Vector2(1, 1) },
+      front: { value: new Vector2(options.empty?.width ?? 1, options.empty?.height ?? 1) },
       gloss: { value: shine?.[0] ?? 0 },
       blur: { value: shine?.[1] ?? 2 },
       metal: { value: options.metal ?? 0 },
@@ -293,6 +312,7 @@ export async function loadRoom(scene: string, time: Time, signal: AbortSignal): 
         metal,
         shine: metal ? [1, 1 + plain[1] * 4] : plain && plain[1] < 0.45 ? [0.7, 2.4] : undefined,
         light: lights[p.group],
+        empty: p.group === 'case' ? { light: lights.spines, ...file.unit } : undefined,
         outside: p.group === 'outside',
         indoors: p.group === 'case',
       }),
@@ -328,11 +348,27 @@ function average(texture: Texture, scale: number): Color {
   return new Color(sum[0], sum[1], sum[2]);
 }
 
+/** Frosted glass as it is lit from the window side: light at the top left, darker round the edge. */
+function frosted(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const draw = canvas.getContext('2d')!;
+  const round = draw.createRadialGradient(24, 20, 2, 32, 32, 34);
+  round.addColorStop(0, '#fff');
+  round.addColorStop(0.6, '#f4f1ec');
+  round.addColorStop(1, '#c4bfb7');
+  draw.fillStyle = round;
+  draw.fillRect(0, 0, 64, 64);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 /** A lamp you can see: the bulb, and the haze of light round it in the evening. */
 function bulb([x, y, z, radius]: [number, number, number, number], mood: Moods, keep: <T extends { dispose: () => void }>(thing: T) => T): Group {
   const lamp = new Group();
   lamp.position.set(x, y, z);
-  const glass = keep(new MeshBasicMaterial());
+  const glass = keep(new MeshMatcapMaterial({ matcap: keep(frosted()) }));
   if (radius > 0) lamp.add(new Mesh(keep(new SphereGeometry(radius, 20, 14)), glass));
   else {
     // a frosted bowl on the wall

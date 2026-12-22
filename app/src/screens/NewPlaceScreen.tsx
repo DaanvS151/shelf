@@ -2,9 +2,10 @@
  * A new place for books. With a photo of the whole front the app knows where every shelf is,
  * and a first look from a distance starts at once; without one a drawing does until later.
  */
-import { ArrowRight, Camera, ChevronLeft, Images, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Camera, Images, Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { api, Offline } from '../api';
+import { TopBar } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
@@ -13,7 +14,7 @@ import type { Point } from '../data/types';
 import { fromSquare, inverse, isFront, project } from '../lib/geometry';
 import { tick, useSize } from '../lib/hooks';
 import { shrink } from '../lib/photo';
-import { go, goBack } from '../lib/router';
+import { finish, go } from '../lib/router';
 import { ordinal, plural } from '../lib/text';
 
 type Step = 'photo' | 'corners' | 'shelves' | 'name';
@@ -58,7 +59,6 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       toast("That file isn't a photo I can open", { bad: true });
     }
   };
-  const back = () => goBack('/scan');
   const save = async (name: string, room: string, width?: number) => {
     setBusy(true);
     try {
@@ -66,7 +66,7 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       tick([18, 60, 18]);
       await sync();
       toast(`${name} is in the library`);
-      go(made.scan ? `/scan/${made.scan}` : `/unit/${made.unit}`, { replace: true });
+      finish(made.scan ? `/scan/${made.scan}` : `/unit/${made.unit}`, picture ? 3 : 2);
     } catch (error) {
       toast(error instanceof Offline ? 'No connection to the library at home. Try again when there is.' : (error as Error).message, { bad: true });
       setBusy(false);
@@ -76,12 +76,7 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
   const title = { photo: 'A new place', corners: 'Mark the four corners', shelves: 'How many shelves?', name: 'What is it called?' }[step];
   return (
     <main className="place-new">
-      <div className="topbar">
-        <button type="button" className="round" aria-label="Back" onClick={back}>
-          <ChevronLeft />
-        </button>
-        <h1 className="topbar__title">{title}</h1>
-      </div>
+      <TopBar title={title} back="/scan" />
       {step === 'photo' && (
         <div className="page">
           <p className="lead">A bookcase, a shelf above a bed, a box in the garage: any place that holds books.</p>
@@ -94,7 +89,7 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
             <PhotoButton onPhotos={([p]) => void choose(p)} className="button button--soft">
               <Images aria-hidden /> Choose a photo
             </PhotoButton>
-            <button type="button" className="textlink" onClick={() => setStep('shelves')}>
+            <button type="button" className="textlink" onClick={() => (setPicture(undefined), setStep('shelves'))}>
               Go on without a photo
             </button>
           </div>
@@ -378,7 +373,7 @@ function Name({ library, photographed, busy, onSave }: { library: Library; photo
             <Plus aria-hidden /> Another room
           </button>
         </div>
-        {other && <input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="Kids' room" aria-label="Name of the room" maxLength={80} />}
+        {other && <input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="Kids' room" aria-label="Name of the room" autoFocus={rooms.length > 0} maxLength={80} />}
       </fieldset>
       <label className="field">
         <span>Width in centimetres, if you have a tape measure at hand</span>

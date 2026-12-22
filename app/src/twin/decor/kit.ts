@@ -4,11 +4,11 @@
  * An ornament stands with its foot at the origin, in the middle, and looks towards +z. Metres.
  */
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   Color,
+  CustomBlending,
   DoubleSide,
   DynamicDrawUsage,
   Euler,
@@ -20,13 +20,16 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
+  OneFactor,
   PlaneGeometry,
   Quaternion,
   ShaderMaterial,
   Sprite,
   SpriteMaterial,
+  SrcAlphaFactor,
   Vector2,
   Vector3,
+  ZeroFactor,
   type PerspectiveCamera,
   type Texture,
 } from 'three';
@@ -222,10 +225,10 @@ void main() {
   float f = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0) * gloss;
   float bright = smoothstep(0.0, 0.22, dot(light, vec3(0.333))) * hidden;
   vec3 room = mirror(reflect(-v, n), 0.6 + rough * 4.4) * mix(mix(0.25, 1.0, max(n.z, 0.0)), 1.0, away) * bright;
-  float spot = pow(max(dot(normalize(l + v), n), 0.0), mix(420.0, 7.0, sqrt(rough))) * mix(1.5, 0.06, sqrt(rough)) * step(0.0, turned);
+  float spot = pow(max(dot(normalize(l + v), n), 0.0), mix(420.0, 7.0, sqrt(rough))) * mix(1.5, 0.06, sqrt(rough)) * smoothstep(0.0, 0.25, turned);
   seen += room * mix(vec3(f * gloss), base * 1.5, metal);
   seen += base * light * metal * (0.35 + 0.5 * direct) * hidden;
-  seen += light * spot * mix(vec3(1.0), base * 1.6, metal) * hidden;
+  seen += light * spot * mix(vec3(1.0), base * 3.0, metal) * hidden;
   seen += glow * vTint;
   gl_FragColor = vec4(seen, solid);
   #ifdef STEPS_ASIDE
@@ -241,6 +244,9 @@ const linear = (shade: Shade): readonly number[] => {
   const c = new Color(shade);
   return [c.r, c.g, c.b];
 };
+
+/** Lets a picture be drawn between two jobs, so that none has to wait for a whole ornament. */
+export const pause = () => new Promise<void>((go) => setTimeout(go));
 
 export class Kit {
   private readonly kept: { dispose: () => void }[] = [];
@@ -350,7 +356,9 @@ export class Kit {
       pen.fillStyle = fall;
       pen.fillRect(0, 0, 128, 128);
     });
-    const sprite = new Sprite(this.keep(new SpriteMaterial({ map: texture, color: new Color(colour), blending: AdditiveBlending, transparent: true, depthWrite: false })));
+    // Light only: on the page of an ornament, what lies behind the picture shows through.
+    const light = { blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor } as const;
+    const sprite = new Sprite(this.keep(new SpriteMaterial({ map: texture, color: new Color(colour), transparent: true, depthWrite: false, ...light })));
     sprite.scale.setScalar(size);
     sprite.renderOrder = 6;
     return sprite;

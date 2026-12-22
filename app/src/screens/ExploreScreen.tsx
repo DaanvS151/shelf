@@ -15,7 +15,7 @@ import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { solidsOf, type Order, type Solid } from '../twin/arrange';
 import type { Time } from '../twin/light';
-import { Stage, type Shown } from '../twin/stage';
+import { Stage, type Hooks, type Shown } from '../twin/stage';
 
 const ORDERS: [Order, string][] = [
   ['real', 'As they stand'],
@@ -27,6 +27,27 @@ const ORDERS: [Order, string][] = [
 
 /** Remembered while the app is open: the room you were in. */
 let lastUnit: Id | undefined;
+
+interface Kept {
+  stage: Stage;
+  canvas: HTMLCanvasElement;
+  labels: HTMLElement;
+  /** Which bookcase is drawn, and with what on it. */
+  drawn: { unit: string; holds: string };
+  letGo?: ReturnType<typeof setTimeout>;
+}
+/** The room stays for a while after you leave it, so back from a book you are where you were. */
+let kept: Kept | undefined;
+const KEEP = 120_000;
+
+function build(hooks: Hooks): Kept {
+  const canvas = document.createElement('canvas');
+  canvas.tabIndex = 0;
+  const labels = document.createElement('div');
+  labels.className = 'twin__plates';
+  labels.ariaHidden = 'true';
+  return { stage: new Stage(canvas, labels, hooks), canvas, labels, drawn: { unit: '', holds: '' } };
+}
 
 const nowIs = (): Time => {
   const hour = new Date().getHours();
@@ -48,12 +69,11 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const unitOf = useCallback((id?: Id) => id && library.shelves.get(library.items.get(id)?.shelf ?? '')?.unit.id, [library]);
   const [unitId, setUnitId] = useState(() => unitOf(asked) ?? askedUnit ?? lastUnit ?? units[0]?.id);
   const unit = library.units.get(unitId ?? '') ?? units[0];
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const labels = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
   const stage = useRef<Stage>(undefined);
-  const [phase, setPhase] = useState<'loading' | 'ready' | 'none' | 'failed'>('loading');
-  const [order, setOrder] = useState<Order>('real');
-  const [time, setTime] = useState<Time>(nowIs);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'none' | 'failed'>(kept && kept.drawn.unit === unit?.id ? 'ready' : 'loading');
+  const [order, setOrder] = useState<Order>(kept?.stage.order ?? 'real');
+  const [time, setTime] = useState<Time>(() => kept?.stage.wish ?? nowIs());
   const [query, setQuery] = useState('');
   const [fresh, setFresh] = useState(() => !keep.get('explored'));
   const [talking, setTalking] = useState(false);
@@ -89,34 +109,50 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   // ------------------------------------------------------------------------- the stage
 
   useEffect(() => {
-    if (!canvas.current || !labels.current) return;
+    if (!main.current) return;
+    const hooks: Hooks = {
+      pick: (solid?: Solid) => acts.current.pick(solid?.id),
+      open: () => acts.current.open(),
+      touched: () => acts.current.touched(),
+      say: setLine,
+      close: setClose,
+    };
     try {
-      stage.current = new Stage(canvas.current, labels.current, {
-        pick: (solid?: Solid) => acts.current.pick(solid?.id),
-        open: () => acts.current.open(),
-        touched: () => acts.current.touched(),
-        say: setLine,
-        close: setClose,
-      });
+      kept ??= build(hooks);
     } catch {
       setPhase('none'); // no 3D on this device
+      return;
     }
+    const mine = kept;
+    clearTimeout(mine.letGo);
+    main.current.prepend(mine.canvas, mine.labels);
+    stage.current = mine.stage;
+    mine.stage.resume(hooks);
     return () => {
-      stage.current?.dispose();
       stage.current = undefined;
+      mine.stage.sleep();
+      mine.canvas.remove();
+      mine.labels.remove();
+      mine.letGo = setTimeout(() => {
+        mine.stage.dispose();
+        kept = undefined;
+      }, KEEP);
     };
   }, []);
+  useEffect(() => {
+    if (kept && unit) kept.canvas.ariaLabel = `${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`;
+  }, [unit]);
 
   const holds = unit ? contents(library, unit) : '';
-  const drawn = useRef({ unit: '', holds: '' });
   useEffect(() => {
     const on = stage.current;
-    if (!on || !unit) return;
+    if (!on || !kept || !unit) return;
+    const mine = kept;
     let current = true;
     let there = false;
-    const same = drawn.current.unit === unit.id;
-    if (same && drawn.current.holds === holds) return;
-    drawn.current = { unit: unit.id, holds };
+    const same = mine.drawn.unit === unit.id;
+    if (same && mine.drawn.holds === holds) return;
+    mine.drawn = { unit: unit.id, holds };
     lastUnit = unit.id;
     if (!same) setPhase('loading');
     void shownFor(library, unit)
@@ -129,19 +165,21 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       .catch((error: unknown) => {
         if (!current || (error as Error).name === 'AbortError') return;
         console.error(error);
-        drawn.current = { unit: '', holds: '' };
+        mine.drawn = { unit: '', holds: '' };
         setPhase('failed');
       });
     return () => {
       current = false;
-      if (!there) drawn.current = { unit: same ? unit.id : '', holds: '' };
+      if (!there) mine.drawn = { unit: same ? unit.id : '', holds: '' };
     };
     // Only another bookcase or other contents need drawing again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unit?.id, holds]);
 
   useEffect(() => void stage.current?.light(time), [time]);
-  useEffect(() => stage.current?.arrange(order), [order]);
+  useEffect(() => {
+    if (stage.current && stage.current.order !== order) stage.current.arrange(order);
+  }, [order]);
 
   // ------------------------------------------------------------------------ what is found
 
@@ -179,7 +217,9 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
 
   const [top, topSize] = useSize<HTMLDivElement>();
   const [bottom, bottomSize] = useSize<HTMLDivElement>();
-  useEffect(() => stage.current?.setInsets(topSize.height, bottomSize.height), [topSize.height, bottomSize.height, phase]);
+  // On a phone on its side the card is next to the book, not below it (see twin.css).
+  const beside = Boolean(held) && !talking && matchMedia('(max-height: 480px)').matches;
+  useEffect(() => stage.current?.setInsets(topSize.height, beside ? 0 : bottomSize.height), [topSize.height, bottomSize.height, beside, phase]);
 
   const move = (id: Id) => {
     if (id === unit?.id) return;
@@ -211,14 +251,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const inOtherRooms = units.filter((u) => u.id !== unit.id).map((u) => [u, lit?.filter((i) => unitOf(i.id) === u.id).length ?? 0] as const).filter(([, n]) => n);
 
   return (
-    <main className={`twin${phase === 'ready' ? ' is-ready' : ''}`}>
+    <main className={`twin${phase === 'ready' ? ' is-ready' : ''}`} ref={main}>
       <h1 className="unseen">The shelves in 3D</h1>
-      <canvas
-        ref={canvas}
-        tabIndex={0}
-        aria-label={`${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`}
-      />
-      <div className="twin__plates" ref={labels} aria-hidden />
       {phase === 'loading' && (
         <div className="twin__wait" role="status">
           <UnitDrawing unit={unit} />

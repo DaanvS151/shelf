@@ -68,30 +68,13 @@ interface Entry {
   held?: string;
 }
 
-/** Allowing the camera or a new version reloads the frame, so it remembers where it was for a while. */
-const STAY = 10 * 60_000;
-function remembered(): string {
-  try {
-    const { path, at } = JSON.parse(sessionStorage.getItem('at') ?? '{}') as { path?: string; at?: number };
-    return path && Date.now() - (at ?? 0) < STAY ? path : '/';
-  } catch {
-    return '/';
-  }
-}
-
-const here = () => (FRAMED ? remembered() : location.pathname + location.search + location.hash);
+const here = () => (FRAMED ? '/' : location.pathname + location.search + location.hash);
 let entry: Entry = (history.state as Entry | null)?.path ? (history.state as Entry) : { path: here(), depth: 0 };
 let route = parse(entry.path);
 const listeners = new Set<() => void>();
 
 function write(how: 'pushState' | 'replaceState') {
   history[how](entry, '', FRAMED ? undefined : entry.path);
-  if (!FRAMED) return;
-  try {
-    sessionStorage.setItem('at', JSON.stringify({ path: entry.path, at: Date.now() }));
-  } catch {
-    /* then it starts at the beginning */
-  }
 }
 
 history.scrollRestoration = 'manual';
@@ -180,6 +163,16 @@ export function goBack(otherwise = '/') {
   else go(otherwise, { replace: true });
 }
 
+/** Where a row of steps that is done leads to. */
+let landing: string | undefined;
+
+/** The end of a row of steps: the first of them makes way for this screen, and back doesn't lead into them. */
+export function finish(path: string, steps: number) {
+  if (entry.depth < steps) return go(path, { replace: true });
+  landing = path;
+  history.go(-steps);
+}
+
 /** The same screen shows something new, and back leads to how it was. */
 export function push(path: string) {
   entry = { ...entry, scrollY: window.scrollY };
@@ -196,8 +189,13 @@ export function note(path: string) {
 
 window.addEventListener('popstate', (e) => {
   const before = route.name;
-  returned = true;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
+  if (landing) {
+    const path = landing;
+    landing = undefined;
+    return go(path, { replace: true });
+  }
+  returned = true;
   // Within the 3D view the camera makes the move.
   const still = before === 'explore' && parse(entry.path).name === 'explore';
   const { held } = entry;

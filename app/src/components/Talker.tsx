@@ -116,7 +116,7 @@ export function TalkButton({
   const label = {
     idle: talk.answer
       ? "Tap and ask on"
-      : `Tap and ask ${nameOf(persona.room)}`,
+      : `Ask ${nameOf(persona.room)}`,
     listening: "Listening",
     thinking: talk.doing ?? "One moment",
     answering: settings.sound ? "Tap to interrupt" : "Tap to stop",

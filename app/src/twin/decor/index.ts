@@ -56,10 +56,11 @@ export function specOf(item: Item, deepest = 0.24): Spec | undefined {
   return { kind, label: item.label ?? '', size: [(x1 - x0) * MM, (y1 - y0) * MM], deepest, colour: item.colour, photo: item.image && picture(item.image, 400) };
 }
 
-/** Everything that can be tapped here. Chess pieces are one ornament, whether or not a table stands ready for them. */
+/** Everything that can be tapped here, the large things in the room first: those are seen from the door. Chess pieces are one ornament, whether or not a table stands ready for them. */
 export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], scale: { wide: number; tall: number }): Placed[] {
   const tall = unit.height * MM;
-  const out: Placed[] = [];
+  const onShelves: Placed[] = [];
+  const inRoom: Placed[] = [];
   const chess: Item[] = [];
   for (const shelf of unit.compartments) {
     for (const item of library.itemsOn(shelf.id)) {
@@ -70,7 +71,7 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
         continue;
       }
       const spec = specOf(item, (shelf.depth ?? unit.depth) * MM - 0.03);
-      if (spec) out.push({ id: item.id, spec, at: [((item.box[0] + item.box[2]) / 2) * MM, tall - item.box[3] * MM, 0], turn: 0, onShelf: true, rows: [] });
+      if (spec) onShelves.push({ id: item.id, spec, at: [((item.box[0] + item.box[2]) / 2) * MM, tall - item.box[3] * MM, 0], turn: 0, onShelf: true, rows: [] });
     }
   }
   for (const f of fixtures) {
@@ -89,9 +90,9 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
         Object.entries(stands).map(([name, row]) => [name, row.map(([x, y, z]) => [c * (x - at[0]) + s * (z - at[2]), y - at[1], -s * (x - at[0]) + c * (z - at[2])] as [number, number, number])]),
       );
     }
-    out.push(placed);
+    inRoom.push(placed);
   }
-  return out;
+  return [...inRoom, ...onShelves];
 }
 
 /** Where the chess pieces stand in their two rows: sixteen each, from the left, just before the books. */

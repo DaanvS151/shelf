@@ -11,7 +11,8 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await expect(phone.getByRole('link', { name: 'Emma' })).toContainText('Not there any more');
 
   await phone.getByRole('button', { name: 'Undo this scan' }).tap();
-  await expect(phone.getByRole('heading', { name: 'Undone' })).toBeVisible();
+  await expect(phone.getByRole('heading', { name: 'Undone' })).toBeInViewport();
+  await expect(phone.getByRole('link', { name: 'Piranesi' })).toHaveCount(0);
   await expect(phone.getByRole('status')).toContainText('The shelves are back to how they were');
   await openBook(phone, 'Emma');
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the right');
@@ -77,6 +78,9 @@ test('a new bookcase is added from a photo, and its books are in the library', a
   await phone.getByRole('button', { name: 'Add it and read the photo' }).tap();
 
   await expect(phone.getByRole('heading', { name: '3 new books', level: 1 })).toBeVisible({ timeout: 60_000 });
+  // Back leads out of the steps that are done, not into an empty form.
+  await phone.getByRole('button', { name: 'Back' }).tap();
+  await expect(phone.getByRole('heading', { name: 'A new place' })).toHaveCount(0);
   await openBook(phone, 'Fiela se Kind');
   await expect(whereabouts(phone)).toContainText('Bedroom, White bookcase');
   await expect(whereabouts(phone)).toContainText('Left section');

@@ -5,7 +5,7 @@
 import { Group, Mesh, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { Swarm, haziness, light, type Air, type Times } from './fireflies/swarm';
 import { box, front, inside, lid, LID, seam, underLid, type Tin } from './fireflies/tin';
-import { clamp, mix, smooth, spring, type Kit, type Ornament, type Spec } from './kit';
+import { clamp, mix, pause, smooth, spring, type Kit, type Ornament, type Spec } from './kit';
 
 const POP = 0.72;
 const OPEN = 0.98;
@@ -29,15 +29,20 @@ function ajar(t: number): number {
   return WIDE * (1 - shut ** 2 * (1.6 - 0.6 * shut)) + bounce;
 }
 
-export default function fireflies(spec: Spec, kit: Kit): Ornament {
+export default async function fireflies(spec: Spec, kit: Kit): Promise<Ornament> {
   const { alone } = kit.where;
   const tin: Tin = { width: spec.size[0], height: spec.size[1], depth: 0.042 };
   const group = new Group();
   const body = new Group();
-  const [map, relief] = [false, true].map((r) => kit.drawn(256, 544, (pen) => front(pen, r), !r));
+  // One after the other, so no picture has to wait for all of it.
+  const map = kit.drawn(256, 544, (pen) => front(pen, false));
+  await pause();
+  const relief = kit.drawn(256, 544, (pen) => front(pen, true), false);
+  await pause();
   const enamel = kit.surface({ colour: [0.82, 0.74, 0.72], map, relief: { map: relief, height: 0.0011 }, tinted: true, rough: 0.42 });
   const brass = kit.surface({ tinted: true, rough: 0.36, metal: 0.9 });
   const lacquer = kit.surface({ colour: '#8a6a34', tinted: true, rough: 0.4, metal: 0.4 });
+  await pause();
   const cover = new Group();
   const hinge = tin.depth / 2 - LID;
   const under = kit.mesh(underLid(tin), lacquer);
@@ -50,6 +55,8 @@ export default function fireflies(spec: Spec, kit: Kit): Ornament {
   const shadow = kit.shadow(tin.width * 1.05, tin.depth * 1.5, 0.6);
   body.add(kit.mesh(box(tin), brass), depths, cover);
   group.add(shadow, body);
+
+  await pause();
 
   // What the light does outside the tin.
   const leak = new Mesh(kit.keep(seam(tin)), light(kit, null, true));

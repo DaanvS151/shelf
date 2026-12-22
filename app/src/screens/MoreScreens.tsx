@@ -145,7 +145,7 @@ function More({ library }: { library: Library }) {
         </Section>
         {PREVIEW && (
           <Section title="This preview">
-            <p>Reading photos and answering is done by Claude, on your own Claude account. The real app will use its own model at home. What you change here is kept with this page.</p>
+            <p>Claude reads the photos and answers here, on your own account. The real app will use its own model at home. What you change is kept with this page.</p>
             <div className="sets">
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
             </div>
@@ -153,7 +153,7 @@ function More({ library }: { library: Library }) {
         )}
         {about && (
           <p className="hint about-line">
-            Shelf {about.version}. Books are read by {about.models.reader ?? 'the server'}. Book data from Open Library and Wikidata.
+            {PREVIEW ? 'Shelf, preview.' : `Shelf ${about.version}. Books are read by ${about.models.reader ?? 'the server'}.`} Book data from Open Library and Wikidata.
           </p>
         )}
       </div>

@@ -212,7 +212,7 @@ export class Shelf {
 
   private sharesAuthor = (works: Id[], work: Work) => works.some((id) => this.library.works.get(id)?.authors?.some((a) => work.authors?.includes(a)));
 
-  addCopy(work: Id, extra: { language?: string; spine?: string } = {}): Id {
+  addCopy(work: Id, extra: { language?: string; spine?: string; text?: string } = {}): Id {
     const id = crypto.randomUUID();
     const wished = this.data.wishlist.find((w) => w.work === work)?.series;
     this.set({
@@ -276,11 +276,14 @@ export class Shelf {
   private open(id: Id): Item {
     const item = this.library.items.get(id);
     if (!item) throw new Refusal('That item is no longer there; a newer scan replaced it');
-    if (item.copy) throw new Refusal('That book has already been identified');
+    if (item.copy && !item.question) throw new Refusal('That book has already been identified');
     return item;
   }
 
+  /** It has been settled what this is. When that isn't the book that was thought to stand here, that one is missing. */
   private settle(id: Id, change: Partial<Item>) {
+    const before = this.library.items.get(id)?.copy;
+    if (before && 'copy' in change && change.copy !== before) this.set({ copies: this.data.copies.map((c) => (c.id === before ? { ...c, status: 'missing' } : c)) });
     this.set({ items: this.data.items.map((i) => (i.id === id ? { ...i, question: undefined, ...change } : i)) });
   }
 
@@ -289,6 +292,10 @@ export class Shelf {
     const chosen = raw ?? item.question?.candidate?.raw;
     if (!chosen) throw new Refusal('There is no suggestion to accept; search for the book');
     const work = this.save(found(chosen));
+    if (item.copy && this.library.copies.get(item.copy)?.work === work) {
+      this.settle(id, {}); // it is still the same book
+      return { copy: item.copy, title: this.library.works.get(work)!.title };
+    }
     const lost = this.data.copies.find((c) => c.work === work && !this.library.placeOf(c) && c.status !== 'lent' && c.status !== 'out');
     const copy = lost?.id ?? this.addCopy(work, { spine: item.image });
     if (lost) this.set({ copies: this.data.copies.map((c) => (c === lost ? { ...c, status: 'on_shelf', spine: item.image ?? c.spine } : c)) });
@@ -296,7 +303,7 @@ export class Shelf {
     return { copy, title: this.library.works.get(work)!.title };
   }
 
-  notABook = (id: Id, label?: string) => this.settle(this.open(id).id, { kind: 'prop', label: label || 'object' });
+  notABook = (id: Id, label?: string) => this.settle(this.open(id).id, { kind: 'prop', copy: undefined, label: label || 'object' });
   skip = (id: Id) => this.settle(this.open(id).id, {});
   ask = (id: Id, question: Item['question']) => this.settle(this.open(id).id, { question });
 

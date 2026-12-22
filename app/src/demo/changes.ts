@@ -212,7 +212,7 @@ const within = <T>(work: Promise<T>, ms = 60_000) =>
 
 let place: Account | undefined;
 
-async function account(): Promise<Account | undefined> {
+export async function account(): Promise<Account | undefined> {
   if (place) return place;
   const [db, user] = await within(Promise.all([use<Db>('db'), use<{ id: () => Promise<string | null> }>('user')]));
   const id = user && (await within(user.id()));
@@ -510,6 +510,11 @@ export async function recall(show: Page | Page['show']): Promise<Changes | undef
   return now;
 }
 
+/** When the account has been read, or can't be for now. */
+export async function answered() {
+  for (let n = 0; n < 40 && !looked && !failed; n++) await new Promise((next) => setTimeout(next, 250));
+}
+
 export function remember(changes: Changes) {
   now = { ...changes, pictures: now?.pictures };
   void keepHere();
@@ -552,7 +557,7 @@ const small = new Map<string, string>();
 const useless = new Set<string>(); // can't be opened, or doesn't fit
 const fetched = new Set<string>();
 
-/** Small enough to keep: a spine about 320 pixels long, or a bookcase twice that. */
+/** Small enough to keep: a spine about 320 pixels long, or a photo twice that. */
 async function shrunk(picture: Blob, longest: number): Promise<string> {
   const image = await createImageBitmap(picture);
   const k = Math.min(1, longest / Math.max(image.width, image.height));
@@ -597,8 +602,9 @@ export const pictures = {
     }
     if (!now) return;
     const namesIn = (what: unknown) => [...(JSON.stringify(what) ?? '').matchAll(/"(preview\/[^"]+)"/g)].map((m) => m[1]);
-    const places = new Set(namesIn(now.lists.units));
-    const wanted = new Set([...places, ...namesIn(now.lists.items), ...namesIn(now.lists.copies)]);
+    const large = new Set([...namesIn(now.lists.units), ...(now.open ?? []).flatMap((scan) => scan.shots.map((s) => s.image))]);
+    // Also of a scan that isn't finished: after a reload its books still have their own spines.
+    const wanted = new Set([...large, ...namesIn(now.lists.items), ...namesIn(now.lists.copies), ...namesIn(now.open)]);
     const index = Object.fromEntries(Object.entries(now.pictures ?? {}).filter(([, inside]) => inside.some((name) => wanted.has(name))));
     const has = new Set(Object.values(index).flat());
     const missing = [...wanted].filter((name) => !has.has(name) && !useless.has(name) && (small.has(name) || pictureData(name)));
@@ -611,7 +617,7 @@ export const pictures = {
     const next: Record<string, string> = {};
     let room = PART;
     for (const name of [...(half?.[1].filter((n) => wanted.has(n)) ?? []), ...missing]) {
-      const data = small.get(name) ?? (await shrunk(pictureData(name)!, places.has(name) ? 640 : 320).catch(() => ''));
+      const data = small.get(name) ?? (await shrunk(pictureData(name)!, large.has(name) ? 640 : 320).catch(() => ''));
       small.set(name, data);
       if (!data || data.length > PART / 2) useless.add(name);
       else if (data.length + name.length + 6 > room) break;

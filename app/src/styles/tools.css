@@ -46,9 +46,6 @@ label:focus-within:has(.unseen:focus-visible) {
   align-items: center;
   gap: 10px;
 }
-.topbar__title {
-  font-size: 20px;
-}
 .topbar__count {
   padding-inline: 10px;
   color: var(--ink-2);
@@ -168,8 +165,7 @@ details.more[open] > summary::after {
   background: #0b0f12;
   color: #fff;
 }
-.finder video,
-.finder__still {
+.finder video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -276,6 +272,17 @@ details.more[open] > summary::after {
 .shutter:active::before {
   scale: 0.86;
 }
+.shutter--camera {
+  display: grid;
+  place-items: center;
+  color: #17222c;
+  cursor: pointer;
+}
+.shutter--camera svg {
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+}
 
 /* ---------------------------------------------------------------- taking a scan */
 
@@ -360,6 +367,29 @@ details.more[open] > summary::after {
   color: #fff;
 }
 
+.shooting__how {
+  justify-items: center;
+  text-align: center;
+}
+.shooting__how p {
+  max-width: 34ch;
+}
+.goodphoto {
+  width: min(100%, 300px);
+  margin-bottom: 18px;
+}
+.goodphoto__board {
+  stroke: #2c363d;
+  stroke-width: 5;
+}
+.goodphoto__frame {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* A photo of a shelf, and what was read on it. */
 .reading {
   display: grid;
@@ -411,7 +441,7 @@ details.more[open] > summary::after {
 .reading figcaption {
   display: grid;
   align-content: center;
-  height: 2.6em;
+  height: 50px; /* two lines of a long title */
   line-height: 1.25;
   text-align: center;
 }
@@ -422,6 +452,46 @@ details.more[open] > summary::after {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   animation: rise 0.2s;
+}
+/* While it is being read the photo is what it is about: from edge to edge on a phone. */
+.is-live .reading__photo {
+  width: min(100% + 2 * var(--side), 50dvh * var(--shape));
+  box-shadow: 0 18px 50px rgb(5 14 22 / 0.45);
+}
+.reading__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 128px;
+  margin-inline: calc(var(--side) * -1);
+  padding-inline: var(--side);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 7px solid var(--board);
+}
+.reading__row svg {
+  flex: none;
+  height: calc(116px * var(--long));
+  width: max(4px, 116px * var(--long) * var(--thick));
+  border-radius: 1px;
+  animation: lands 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+.reading__row svg:first-child {
+  margin-left: auto;
+}
+.reading__row svg:last-child {
+  margin-right: auto;
+}
+@media (max-width: 520px) {
+  .is-live .reading__photo {
+    border-radius: 0;
+  }
+}
+@keyframes lands {
+  from {
+    transform: translateY(-46px) scale(1.12);
+    opacity: 0;
+  }
 }
 .is-reading .reading__photo img {
   filter: brightness(0.6);
@@ -478,6 +548,27 @@ details.more[open] > summary::after {
   }
 }
 
+/* A part of the app that is fetched for the first time. Mostly it is there before anybody sees this. */
+.fetching {
+  display: grid;
+  place-content: center;
+  min-height: 80dvh;
+}
+.fetching::before {
+  content: '';
+  width: 46px;
+  height: 34px;
+  background: linear-gradient(currentcolor 0 0) 0 100% / 10px 100%, linear-gradient(currentcolor 0 0) 12px 100% / 7px 78%, linear-gradient(currentcolor 0 0) 21px 100% / 12px 92%, linear-gradient(currentcolor 0 0) 100% 100% / 9px 70%;
+  background-repeat: no-repeat;
+  color: var(--ink-2);
+  opacity: 0;
+  animation: fetching 1.6s ease-in-out 0.4s infinite;
+}
+@keyframes fetching {
+  50% {
+    opacity: 0.45;
+  }
+}
 .waiting {
   display: grid;
   align-content: center;
@@ -487,19 +578,35 @@ details.more[open] > summary::after {
 }
 .waiting > div {
   display: grid;
-  gap: 16px;
+  gap: 18px;
   width: 100%;
-  max-width: 520px;
+  max-width: 760px;
   margin-inline: auto;
+  text-align: center;
 }
 .waiting h1 {
-  font-size: 28px;
+  font-size: 30px;
+}
+.waiting header {
+  display: grid;
+  gap: 6px;
 }
 .waiting p {
+  min-height: 1.5em;
   color: var(--on-wall-2);
+}
+.waiting footer {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 72px;
+}
+.waiting footer .textlink {
+  color: #fff;
 }
 .waiting__photos {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -523,6 +630,11 @@ details.more[open] > summary::after {
 .waiting__photos .is-shown {
   outline: 2.5px solid #fff;
   outline-offset: 2px;
+}
+.lostphotos,
+.lostphotos section {
+  display: grid;
+  gap: 14px;
 }
 .waiting__photos svg {
   position: absolute;
@@ -575,11 +687,27 @@ details.more[open] > summary::after {
 .lens__controls > .round:last-child {
   justify-self: end;
 }
-.lens__again {
+.lens__next {
   grid-column: 1 / -1;
-  justify-self: center;
-  background: var(--action);
-  color: var(--on-action);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+/* The photo fills the finder; the rest of it is a swipe away. */
+.shot {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.shot > div {
+  position: relative;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .lens__wait,
 .lens__none,
@@ -650,6 +778,82 @@ details.more[open] > summary::after {
   left: 50%;
   translate: -50% 0;
 }
+/* Looking for one book: it stands in the light, and the line round it is drawn by hand. */
+.pointer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Which way to go from here. */
+.way {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(6 12 17 / 0.5);
+  color: #fff;
+  pointer-events: none;
+  animation: fade 0.4s both;
+}
+.way svg.lucide {
+  width: 132px;
+  height: 132px;
+  stroke-width: 1.6;
+  rotate: var(--turn);
+  animation: onward 1.5s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+@keyframes onward {
+  0%,
+  100% {
+    transform: translateX(-10px);
+  }
+  50% {
+    transform: translateX(14px);
+  }
+}
+.pointer__shade {
+  fill: rgb(6 12 17 / 0.66);
+  animation: fade 0.6s both;
+}
+.pointer__line {
+  fill: none;
+  stroke: var(--ribbon-solid);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  animation: draw 0.9s 0.35s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.pointer.is-near .pointer__shade {
+  fill: rgb(6 12 17 / 0.4);
+}
+.pointer.is-near .pointer__line {
+  stroke: #fff;
+  stroke-width: 2;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sought {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px var(--side) 4px;
+}
+.sought h2 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+.sought p {
+  margin-top: 4px;
+  color: inherit;
+  opacity: 0.75;
+}
+
 .badge {
   display: inline-grid;
   place-items: center;
@@ -1021,6 +1225,9 @@ li.is-marked .chip {
   grid-template-rows: auto minmax(0, 1fr) auto;
   align-content: start;
 }
+.place-new > .page {
+  width: 100%;
+}
 .place-new:has(.stage) {
   height: 100dvh;
   margin-bottom: calc(var(--nav) * -1);
@@ -1325,8 +1532,12 @@ li.is-marked .chip {
 }
 .gapset {
   display: grid;
-  gap: 9px;
-  padding: 12px 0;
+  padding: 2px 0 12px;
+}
+.gapset > a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 .gapset b {
   font: 600 17px/1.2 var(--title);

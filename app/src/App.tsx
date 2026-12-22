@@ -1,10 +1,11 @@
 import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
 import { Guard } from './components/Guard';
 import { toast, Toasts } from './components/Toasts';
 import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
+import { comeBack, stay } from './demo/return';
 import { useRoute, type Route } from './lib/router';
 import { BookScreen } from './screens/BookScreen';
 import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
@@ -21,13 +22,19 @@ const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
 const NewPlaceScreen = lazy(() => import('./screens/NewPlaceScreen'));
 const MoreScreens = lazy(() => import('./screens/MoreScreens'));
 
+const PREVIEW = import.meta.env.MODE === 'demo';
+if (PREVIEW) comeBack();
+
 export function App() {
   const route = useRoute();
   const { phase, library } = useStore();
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
+  useEffect(() => (PREVIEW ? stay() : undefined), [route]);
+  // The words of the preview while it fetches the library stand in index.html, to be there before this script.
+  useEffect(() => (phase === 'starting' ? undefined : document.getElementById('opening')?.remove()), [phase]);
 
   if (route.name === 'join') return <JoinScreen link={route.hash} />;
-  if (phase === 'starting') return PREVIEW ? <Opening /> : <div className="app" />;
+  if (phase === 'starting') return <div className="app" />;
   if (phase === 'signed-out') return <WelcomeScreen />;
   if (!library) {
     return (
@@ -47,33 +54,13 @@ export function App() {
   return (
     <div className="app">
       <Guard key={route.name + (route.params.id ?? '')}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<main className="fetching" aria-busy />}>
           <Screen route={route} library={library} />
         </Suspense>
       </Guard>
       {!FULL_SCREEN.has(route.name) && <Nav here={route.name} questions={library.questions.length} />}
       <Toasts />
     </div>
-  );
-}
-
-const PREVIEW = import.meta.env.MODE === 'demo';
-
-/** The preview brings the whole library along, which takes a while on a slow line. */
-function Opening() {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSlow(true), 8000);
-    return () => clearTimeout(timer);
-  }, []);
-  return (
-    <main className="wall waiting">
-      <div>
-        <h1>Shelf</h1>
-        <p role="status">{slow ? 'Still fetching the library. The connection is slow, but it carries on by itself.' : 'Fetching the library…'}</p>
-        <progress className="is-busy" aria-label="Loading" />
-      </div>
-    </main>
   );
 }
 
@@ -105,17 +92,17 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'explore':
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
-      return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} />;
+      return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} wanted={query.get('find') ?? undefined} />;
     case 'ask':
       return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('book') ?? undefined} />;
     case 'librarians':
       return <LibrariansScreen />;
     case 'scan':
-      return <ScanScreen library={library} />;
+      return <ScanScreen library={library} at={query.get('shelf') ?? undefined} />;
     case 'scan-session':
       return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} />;
     case 'review':
-      return <ReviewScreen library={library} start={query.get('item') ?? undefined} />;
+      return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} />;
     case 'new-place':
       return <NewPlaceScreen library={library} wanted={query.get('step')} />;
     case 'more':

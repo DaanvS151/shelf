@@ -37,6 +37,10 @@ describe('a room of librarians', () => {
       if (second !== undefined) expect('gandalf: Look in the loft.'.startsWith(second)).toBe(true);
     }
   });
+  it('is not how somebody on their own talks, also not right after a talk in a room', () => {
+    expect(turnsOf('Poirot: No.', [personaOf('poirot')])).toEqual([{ who: 'poirot', text: 'No.' }]);
+    expect(turnsOf('Poir', [personaOf('poirot')], true)).toEqual([]);
+  });
   it('leaves one librarian alone', () => {
     expect(turnsOf('Sam: that is what the note says.', [personaOf('nell')])).toEqual([{ who: 'nell', text: 'Sam: that is what the note says.' }]);
     expect(turnsOf('  ', [personaOf('nell')])).toEqual([]);

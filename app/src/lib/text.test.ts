@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { brief, capital, numbers, ordinal, plural, volumeNumber, when } from './text';
+import { brief, capital, numbers, ordinal, plural, prose, volumeNumber, when, yearIn } from './text';
 
 it('counts in words', () => {
   expect(plural(0, 'book')).toBe('0 books');
@@ -70,6 +70,22 @@ it('a place fits on one line under a title', () => {
   expect(brief('middle section, fourth shelf from the top, left half')).toBe('middle, 4th shelf, left half');
   expect(brief('second section from the left, twelfth shelf from the top')).toBe('2nd from the left, 12th shelf');
   expect(brief('top shelf')).toBe('top shelf');
+  expect(brief('right section')).toBe('right section');
   expect(brief('bottom shelf, right half')).toBe('bottom shelf, right half');
   expect(brief('')).toBe('');
+});
+
+it('sets titles in italics and leaves out what belongs to the database', () => {
+  const plain = (text: string) => prose(text).map((p) => (p.italic ? `<${p.text}>` : p.text)).join('');
+  expect(plain("In 2008, *The Times* named her on its list.")).toBe('In 2008, <The Times> named her on its list.');
+  expect(plain('**Frankenstein** is a novel.[1] It is old.[c]')).toBe('<Frankenstein> is a novel. It is old.');
+  expect(plain('Boys on an island.\n\n(From https://en.wikipedia.org/wiki/Lord_of_the_Flies)')).toBe('Boys on an island.');
+  expect(plain('A tale.\r\n\r\n----------\r\nAlso contained in: something')).toBe('A tale.');
+  expect(plain('See [Dune][1] and [Emma](https://x.org/emma).')).toBe('See Dune and Emma.');
+  expect(plain('or, The Modern Prometheus* is a novel')).toBe('or, The Modern Prometheus is a novel');
+  expect(plain('')).toBe('');
+});
+
+it('finds the year in any kind of date', () => {
+  expect(['24 Aug 1936', '1936-08-24', '1936', '620 BC', '21', undefined].map(yearIn)).toEqual(['1936', '1936', '1936', '620 BC', undefined, undefined]);
 });

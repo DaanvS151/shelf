@@ -7,6 +7,7 @@ import { useEffect, useRef, type PointerEvent } from 'react';
 import type { Book } from '../data/library';
 import type { Item } from '../data/types';
 import { carriedAs, reducedMotion } from '../lib/router';
+import { prose } from '../lib/text';
 import { BookCover, clothFor, inkOn } from './Cover';
 import { sizeOf, Spine } from './Spine';
 
@@ -17,6 +18,12 @@ const BACK = 152;
 const RESTS = [FRONT, SPINE, BACK, 360 - FRONT];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * Seconds since the last frame. On a busy phone a frame can carry an earlier time than the moment
+ * the spring was started; time that runs backwards would throw the book round.
+ */
+export const stepOf = (last: number, now: number) => clamp((now - last) / 1000, 0, 0.032);
 
 /** The nearest way to hold it still, from an angle that may have gone round several times. */
 export function restNear(angle: number): number {
@@ -59,7 +66,7 @@ export function Held({ book, item }: { book: Book; item?: Item }) {
     cancelAnimationFrame(m.frame);
     m.last = performance.now();
     const step = (now: number) => {
-      const dt = Math.min(0.032, (now - m.last) / 1000);
+      const dt = stepOf(m.last, now);
       m.last = now;
       if (!finger.current) {
         m.speed += (70 * (m.to - m.turn) - 13.5 * m.speed) * dt;
@@ -145,7 +152,7 @@ export function Held({ book, item }: { book: Book; item?: Item }) {
       <span className="held__body" aria-hidden>
         <span className="held__back">
           <b>{work.title}</b>
-          {work.about ? <span>{work.about}</span> : <span>{book.byline}</span>}
+          {work.about ? <span>{prose(work.about).map((part) => part.text)}</span> : <span>{book.byline}</span>}
         </span>
         <span className="held__top" />
         <span className="held__pages" />

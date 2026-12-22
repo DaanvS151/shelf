@@ -1,5 +1,6 @@
 /** All books of a bookcase in one draw call, each with its own place, size and picture. */
 import {
+  Box3,
   BufferAttribute,
   CanvasTexture,
   Color,
@@ -7,15 +8,19 @@ import {
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
+  Quaternion,
+  Ray,
   ShaderMaterial,
   SRGBColorSpace,
   Vector2,
+  Vector3,
   Vector4,
   type Texture,
 } from 'three';
 import { inkOn } from '../components/Cover';
 import type { Id } from '../data/types';
-import { chance, type Pose, type Solid } from './arrange';
+import { chance, type Pose, type Solid, type Space } from './arrange';
+import { exposures } from './exposure';
 import { LIGHT, nothing } from './light';
 import type { RoomModel } from './room';
 
@@ -71,12 +76,13 @@ attribute vec4 place;  // x, y, z, roll
 attribute vec4 dims;   // thickness, height, depth, yaw
 attribute vec4 spot;   // where its picture is on the sheet
 attribute vec4 cloth;  // colour of the cover; kind of picture
-attribute vec2 mark;   // -1 steps back .. 0 .. 1 found; a steady random number
+attribute vec3 mark;   // -1 steps back .. 0 .. 1 found; a steady random number; how much light its photo lacked
 uniform vec4 hop;      // a bump runs along the shelves: from where, for how long already, how high
 uniform vec4 rock;     // one shelf dances: its left, right and floor, and how far they lean
 uniform float beat;
 varying vec3 vWorld, vNormal, vLocal;
-varying vec2 vPicture, vMark;
+varying vec2 vPicture;
+varying vec3 vMark;
 varying vec4 vCloth;
 varying float vFace;
 varying vec3 vSize;
@@ -129,10 +135,10 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D sheet, own;
 uniform sampler2D dayLight, eveningLight;
 uniform vec2 lightScale, unitSize;
-uniform vec3 dayOpen, eveningOpen;
-uniform float seeking;
+uniform vec3 dayOpen, eveningOpen, dayFrom, eveningFrom;
 varying vec3 vWorld, vNormal, vLocal, vSize;
-varying vec2 vPicture, vMark;
+varying vec2 vPicture;
+varying vec3 vMark;
 varying vec4 vCloth;
 varying float vFace;
 ${LIGHT}
@@ -140,11 +146,11 @@ ${LIGHT}
 float grain(float x) { return fract(sin(floor(x) * 12.9898) * 43758.5453); }
 
 void main() {
-  vec3 cover = vCloth.rgb;
+  vec3 cover = vCloth.rgb * vMark.z;
   vec3 paper = vec3(0.70, 0.62, 0.48) * (0.82 + 0.3 * fract(vMark.y * 7.0));
   vec3 base;
   bool pictured = vCloth.w > 1.5 && vCloth.w < 2.5 ? vFace > 0.5 && vFace < 1.5 : vFace < 0.5;
-  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : texture2D(sheet, vPicture).rgb;
+  if (pictured) base = vCloth.w > 2.5 ? texture2D(own, vPicture).rgb : texture2D(sheet, vPicture).rgb * vMark.z;
   else if (vFace < 2.5) base = cover;
   else {
     // pages between two boards
@@ -167,7 +173,16 @@ void main() {
   vec3 n = normalize(vNormal);
   // deeper in the shelf less light arrives; tops catch more than undersides
   float reach = exp(min(vWorld.z + 0.03, 0.0) * mix(11.0, 5.0, max(n.y, 0.0)));
-  float facing = 0.42 + 0.58 * max(n.z, 0.0) + 0.34 * max(n.y, 0.0) - 0.2 * max(-n.y, 0.0) + 0.1 * n.x * (evening - 0.5);
+  float facing = 0.42 + 0.58 * max(n.z, 0.0) + 0.34 * max(n.y, 0.0) - 0.2 * max(-n.y, 0.0);
+  // a round spine is lighter on the side of the window or the lamp
+  facing += 0.34 * n.x * normalize(mix(dayFrom, eveningFrom, evening) - vWorld).x;
+  if (vFace < 0.5) {
+    // where two books touch hardly any light gets in, nor where one stands on its shelf
+    vec2 edge = vec2(min(vLocal.x, 1.0 - vLocal.x) * vSize.x, vLocal.y * vSize.y);
+    vec2 deep = vec2(min(0.0035, vSize.x * 0.13), 0.014);
+    vec2 shut = (1.0 - smoothstep(vec2(0.0), deep, edge)) * clamp(deep / (fwidth(edge) * 1.5 + 1e-6), 0.0, 1.0);
+    facing *= (1.0 - 0.5 * shut.x * (1.0 - out_)) * (1.0 - 0.35 * shut.y * (1.0 - out_));
+  }
   light *= mix(reach, 1.0, out_) * facing * shadeAt(vWorld);
   vec3 seen = base * light;
   // a little sheen on the cloth
@@ -182,6 +197,9 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+
+const UP = new Vector3(0, 1, 0);
+const FORWARD = new Vector3(0, 0, 1);
 
 interface Flight {
   from: Pose;
@@ -205,6 +223,7 @@ export class Books {
   private readonly marks: Float32Array;
   private readonly slot = new Map<Id, number>();
   private readonly textures: Texture[];
+  private readonly light: Map<Id, number>;
   private fading = false;
   private away?: Id;
   private readonly hopping = { value: new Vector4(0, 0, 9, 0) };
@@ -223,7 +242,8 @@ export class Books {
     this.marks = new Float32Array(count);
     this.place = moving(count, 4);
     this.dims = moving(count, 4);
-    this.mark = moving(count, 2);
+    this.mark = moving(count, 3);
+    this.light = atlas && sheet ? exposures(solids, atlas, sheet.image as ImageBitmap) : new Map<Id, number>();
     solids.forEach((s, n) => {
       this.slot.set(s.id, n);
       const rect = atlas?.at[s.id];
@@ -235,7 +255,7 @@ export class Books {
       colour.set(s.colour);
       cloth.set([colour.r, colour.g, colour.b, kind], n * 4);
       this.dims.setXYZW(n, ...s.size, 0);
-      this.mark.setXY(n, 0, chance(s.id));
+      this.mark.setXYZ(n, 0, chance(s.id), this.lightOf(s.id));
     });
     geometry.setAttribute('place', this.place);
     geometry.setAttribute('dims', this.dims);
@@ -254,6 +274,8 @@ export class Books {
         unitSize: { value: new Vector2(unit.width, unit.height) },
         dayOpen: { value: room.spines.open.day },
         eveningOpen: { value: room.spines.open.evening },
+        dayFrom: { value: room.from.day },
+        eveningFrom: { value: room.from.evening },
         hop: this.hopping,
         rock: this.rocking,
         beat: this.beat,
@@ -263,6 +285,11 @@ export class Books {
     });
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
+  }
+
+  /** How many times brighter this book is than its photo (see exposure.ts). */
+  lightOf(id: Id): number {
+    return this.light.get(id) ?? 1;
   }
 
   /** Puts every book in its place, at once or in flight. */
@@ -276,7 +303,7 @@ export class Books {
         this.dims.setXYZW(slot, 0, 0, 0, 0);
         continue;
       }
-      this.dims.setXYZW(slot, ...s.size, this.dims.getW(slot));
+      this.dims.setXYZW(slot, to.thick ?? s.size[0], s.size[1], s.size[2], this.dims.getW(slot));
       const far = from && Math.hypot(to.x - from.x, to.y - from.y);
       if (!fly || !from || !far || (far < 0.004 && to.roll === from.roll && to.yaw === from.yaw)) {
         this.flights.delete(slot);
@@ -290,6 +317,7 @@ export class Books {
       n++;
     }
     this.place.needsUpdate = this.dims.needsUpdate = true;
+    if (this.away) this.takeOut(this.away); // it is still in your hand
     return n;
   }
 
@@ -315,8 +343,9 @@ export class Books {
     for (const [key, there] of [[this.away, true], [id, false]] as const) {
       const n = key && this.slot.get(key);
       if (n === undefined || n === '') continue;
-      const size = there ? this.solids[n].size : ([0, 0, 0] as const);
-      this.dims.setXYZW(n, size[0], size[1], size[2], this.dims.getW(n));
+      const [t, h, deep] = this.solids[n].size;
+      if (there) this.dims.setXYZW(n, this.poses.get(key as Id)?.thick ?? t, h, deep, this.dims.getW(n));
+      else this.dims.setXYZW(n, 0, 0, 0, this.dims.getW(n));
     }
     this.away = id;
     this.dims.needsUpdate = true;
@@ -333,6 +362,7 @@ export class Books {
         z: between(f.from.z, f.to.z, e) + Math.sin(Math.PI * Math.min(1, t * 1.02)) ** 0.7 * f.lift,
         roll: between(f.from.roll, f.to.roll, ease(Math.min(1, t * 1.15))),
         yaw: between(f.from.yaw, f.to.yaw, e),
+        thick: f.to.thick,
       };
       if (t >= 1) {
         this.flights.delete(n);
@@ -361,6 +391,26 @@ export class Books {
     const hop = this.hopping.value;
     if (hop.w > 0 && (hop.z += dt) > 1.6) hop.w = 0;
     return this.flights.size > 0 || this.fading || hop.w > 0;
+  }
+
+  /** The book on this shelf that a line of sight meets first, whichever side of it you see. */
+  under(ray: Ray, shelf: Space): Solid | undefined {
+    const [box, line, turn, hit] = [new Box3(), new Ray(), new Quaternion(), new Vector3()];
+    let best: Solid | undefined;
+    let nearest = Infinity;
+    for (const s of this.solids) {
+      const p = this.poses.get(s.id);
+      if (!p || s.id === this.away || p.x < shelf.left - 0.03 || p.x > shelf.right + 0.03 || p.y < shelf.floor || p.y > shelf.tallest) continue;
+      const [t, h, deep] = s.size;
+      box.min.set(-t / 2, -h / 2, -deep);
+      box.max.set(t / 2, h / 2, 0);
+      turn.setFromAxisAngle(FORWARD, p.roll).multiply(new Quaternion().setFromAxisAngle(UP, p.yaw)).invert();
+      line.origin.copy(ray.origin).sub(hit.set(p.x, p.y, p.z)).applyQuaternion(turn);
+      line.direction.copy(ray.direction).applyQuaternion(turn);
+      const far = line.intersectBox(box, hit)?.distanceTo(line.origin) ?? Infinity;
+      if (far < nearest) [best, nearest] = [s, far];
+    }
+    return best;
   }
 
   /** The book at this spot on the front of the shelves; `slack` in metres for a thick finger. */

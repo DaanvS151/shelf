@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { restNear } from './Held';
+import { restNear, stepOf } from './Held';
 
 vi.mock('../lib/router', () => ({ carriedAs: () => undefined, reducedMotion: () => true })); // needs a browser
 
@@ -23,4 +23,10 @@ describe('a book that is let go', () => {
   it('stays when it already lies still', () => {
     for (const rest of [front, spine, back]) expect(restNear(rest)).toBe(rest);
   });
+});
+
+it('never lets time run backwards, or take a leap', () => {
+  expect(stepOf(1000, 1016)).toBeCloseTo(0.016);
+  expect(stepOf(1000, 940)).toBe(0);
+  expect(stepOf(1000, 9000)).toBe(0.032);
 });

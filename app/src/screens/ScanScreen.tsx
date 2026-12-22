@@ -8,20 +8,21 @@ import { Spine } from '../components/Spine';
 import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
+import type { Id } from '../data/types';
 import { coverage, SHADES } from '../lib/coverage';
 import { useLoad } from '../lib/hooks';
 import { go } from '../lib/router';
 import { capital, plural, when } from '../lib/text';
 
-export default function ScanScreen({ library }: { library: Library }) {
+export default function ScanScreen({ library, at }: { library: Library; /** The shelf somebody came from. */ at?: Id }) {
   const { data: scans, reload } = useLoad(api.scans, [library.data.revision]);
   const [busy, setBusy] = useState(false);
-  const [shelf, setShelf] = useState<string>();
-  const begin = async (at?: string) => {
+  const [shelf, setShelf] = useState(at);
+  const begin = async (on?: Id) => {
     setBusy(true);
     try {
       const scan = await api.startScan();
-      go(`/scan/${scan.id}${at ? `?shelf=${at}` : ''}`);
+      go(`/scan/${scan.id}${on ? `?shelf=${on}` : ''}`);
     } catch (error) {
       toast((error as Error).message, { bad: true });
       setBusy(false);
@@ -29,6 +30,7 @@ export default function ScanScreen({ library }: { library: Library }) {
     }
   };
   const questions = library.questions;
+  const empty = !library.data.units.length;
   const place = shelf ? library.shelves.get(shelf) : undefined;
   const seen = shelf ? coverage(library, shelf) : undefined;
   return (
@@ -36,11 +38,17 @@ export default function ScanScreen({ library }: { library: Library }) {
       <header className="wall wall--plain">
         <div className="page page--head">
           <h1>Scan shelves</h1>
-          <p>Photograph a shelf from close by. The books are read, compared with what stood there before, and put in their place.</p>
+          <p>{empty ? 'First the bookcase itself: one photo of all of it. Then each shelf from close by.' : 'Photograph a shelf from close by. The books are read, compared with what stood there before, and put in their place.'}</p>
           <p className="buttons">
-            <button type="button" className="button button--light" disabled={busy} onClick={() => void begin()}>
-              <Camera aria-hidden /> {busy ? 'Opening the camera' : 'Start scanning'}
-            </button>
+            {empty ? (
+              <Link className="button button--light" to="/places/new">
+                <Plus aria-hidden /> Add a bookcase
+              </Link>
+            ) : (
+              <button type="button" className="button button--light" disabled={busy} onClick={() => void begin()}>
+                <Camera aria-hidden /> {busy ? 'Opening the camera' : 'Start scanning'}
+              </button>
+            )}
           </p>
         </div>
       </header>
@@ -59,21 +67,29 @@ export default function ScanScreen({ library }: { library: Library }) {
             <ChevronRight aria-hidden />
           </Link>
         )}
+        {!empty && (
+          <p className="key">
+            <span>
+              <i style={{ background: SHADES.done }} /> recognised
+            </span>
+            <span>
+              <i style={{ background: SHADES.todo }} /> still to read, and how many
+            </span>
+          </p>
+        )}
         {library.data.units.map((unit) => (
           <Section key={unit.id} title={capital(unit.name)} more={<Link to={`/unit/${unit.id}`}>Details</Link>}>
             <UnitDrawing unit={unit} onPick={setShelf} fill={(id) => coverage(library, id).shade} label={(id) => String(coverage(library, id).unread || '')} />
           </Section>
         ))}
-        <p className="key">
-          <span style={{ background: SHADES.done }} /> recognised
-          <span style={{ background: SHADES.todo }} /> still to read; the number says how many
-        </p>
-        <Link to="/places/new" className="wide">
-          <span className="wide__label">
-            <Plus aria-hidden /> Add a bookcase or another place
-          </span>
-          <ChevronRight aria-hidden />
-        </Link>
+        {!empty && (
+          <Link to="/places/new" className="wide">
+            <span className="wide__label">
+              <Plus aria-hidden /> Add a bookcase or another place
+            </span>
+            <ChevronRight aria-hidden />
+          </Link>
+        )}
         {scans && scans.length > 0 && (
           <Section title="Earlier scans">
             <ul className="log">

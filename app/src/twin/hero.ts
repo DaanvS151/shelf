@@ -59,6 +59,7 @@ void main() {
   if (pages > 0.5) {
     float leaf = vLocal.x * 3400.0;
     float sharp = clamp(1.0 - fwidth(leaf) * 0.8, 0.0, 1.0);
+    base *= mix(0.6, 1.0, smoothstep(0.0, 0.16, min(vUv.x, 1.0 - vUv.x))); // the boards shade them
     base *= 0.93 + 0.14 * (fract(sin(floor(leaf) * 12.9898) * 43758.5453) - 0.5) * sharp;
   }
   vec3 n = normalize(vNormal);
@@ -81,6 +82,7 @@ export class Hero {
   /** Turned by hand, on top of how it is presented. */
   turn = 0;
   tilt = 0;
+  slot: Pose;
   private spin = 0;
   private settled = 0;
   private readonly kept: { dispose: () => void }[] = [];
@@ -92,14 +94,22 @@ export class Hero {
   private readonly slotTurn = new Quaternion();
   private readonly wideParts: { mesh: Mesh; share: 'board' | 'block' }[] = [];
 
-  constructor(readonly book: HeroBook, public slot: Pose, private readonly room: RoomModel, private readonly calm: boolean, wake: () => void) {
+  constructor(
+    readonly book: HeroBook,
+    slot: Pose,
+    private readonly room: RoomModel,
+    private readonly calm: boolean,
+    /** How many times brighter it is than the photo it was cut from. */
+    light: number,
+    wake: () => void,
+  ) {
     const { solid } = book;
     const [t, h, d] = solid.size;
     this.depth = d;
     this.curve = curveOf(t);
-    const paper = [0.66, 0.6, 0.47];
+    const paper = [0.55, 0.49, 0.38];
     const cloth = new Color(solid.colour);
-    const plain = [cloth.r, cloth.g, cloth.b];
+    const plain = [cloth.r, cloth.g, cloth.b].map((c) => c * light);
     const front = this.material(this.canvas(frontOf(book, d / h)), [1, 1, 1], 0.9);
     const back = this.material(this.canvas(backOf(book, d / h)), [1, 1, 1], 0.7);
     // `nothing` is mid grey, so these are twice the colour they should show
@@ -121,25 +131,31 @@ export class Hero {
     this.group.add(right, left, block, new Mesh(this.keep(spineShape(t, h, Boolean(solid.item.flat && !spineMap))), spine));
 
     const signal = this.abort.signal;
-    const load = (url: string, into: ShaderMaterial, then?: (texture: Texture) => void) =>
+    const load = (url: string, into: ShaderMaterial, bright: number, then?: (texture: Texture) => void) =>
       picture(url, { colour: true, signal })
         .then((texture) => {
           this.keep(texture);
           into.uniforms.map.value = texture;
-          into.uniforms.colour.value = colour3([1, 1, 1]);
+          into.uniforms.colour.value = colour3([bright, bright, bright]);
           then?.(texture);
           wake();
         })
         .catch(() => {}); // the drawn cover stays
-    if (book.spine && !solid.faceOut) void load(book.spine, spine);
+    if (book.spine && !solid.faceOut) void load(book.spine, spine, light);
     const face = book.cover ?? (solid.faceOut ? book.spine : undefined);
     if (face)
-      void load(face, front, (texture) => {
+      void load(face, front, book.cover ? 1 : light, (texture) => {
         const { width, height } = texture.image as ImageBitmap;
         const share = width / height;
         if (share > 0.5 && share < 1.05) this.widen(h * share);
       });
+    this.slot = this.belongs(slot);
+  }
+
+  /** Where it goes back to; that can change while you hold it. */
+  belongs(slot: Pose): Pose {
     this.slotTurn.setFromAxisAngle(new Vector3(0, 0, 1), slot.roll).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), slot.yaw));
+    return (this.slot = slot);
   }
 
   /** The boards follow the real shape of the cover once we know it. */
@@ -322,13 +338,28 @@ function lines(draw: CanvasRenderingContext2D, text: string, width: number): str
   return line ? [...out, line] : out;
 }
 
-function frontOf(book: HeroBook, share: number): HTMLCanvasElement {
-  const [canvas, draw, w, h] = sheet(share);
-  const cloth = book.solid.colour;
+/** Covers in cloth, ready for the ink: a fine weave, and the groove where the board bends. */
+function bind(draw: CanvasRenderingContext2D, w: number, h: number, cloth: string, groove: number) {
   draw.fillStyle = cloth;
   draw.fillRect(0, 0, w, h);
+  for (const [n, long] of [h, w].entries()) {
+    for (let at = 0; at < long; at += 3) {
+      draw.fillStyle = `rgb(${Math.random() < 0.5 ? '0 0 0' : '255 255 255'} / ${0.02 + 0.05 * Math.random()})`;
+      if (n) draw.fillRect(at, 0, 1.5, h);
+      else draw.fillRect(0, at, w, 1.5);
+    }
+  }
+  const fold = draw.createLinearGradient((groove - 0.022) * w, 0, (groove + 0.022) * w, 0);
+  for (const [at, ink] of [[0, '0 0 0 / 0'], [0.4, '0 0 0 / 0.34'], [0.72, '255 255 255 / 0.13'], [1, '255 255 255 / 0']] as const) fold.addColorStop(at, `rgb(${ink})`);
+  draw.fillStyle = fold;
+  draw.fillRect(0, 0, w, h);
   draw.fillStyle = inkOn(cloth);
-  const side = w * 0.11;
+}
+
+function frontOf(book: HeroBook, share: number): HTMLCanvasElement {
+  const [canvas, draw, w, h] = sheet(share);
+  bind(draw, w, h, book.solid.colour, 0.055);
+  const side = w * 0.13;
   let size = w * 0.13;
   let set: string[];
   do {
@@ -350,10 +381,7 @@ function frontOf(book: HeroBook, share: number): HTMLCanvasElement {
 
 function backOf(book: HeroBook, share: number): HTMLCanvasElement {
   const [canvas, draw, w, h] = sheet(share);
-  const cloth = book.solid.colour;
-  draw.fillStyle = cloth;
-  draw.fillRect(0, 0, w, h);
-  draw.fillStyle = inkOn(cloth);
+  bind(draw, w, h, book.solid.colour, 0.945);
   const side = w * 0.1;
   if (book.about) {
     let size = w * 0.058;

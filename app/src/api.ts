@@ -238,7 +238,7 @@ export const api = {
     }),
   removePlace: (unit: Id) => remove(`/api/units/${unit}`),
 
-  lens: (what: { photo?: Blob; isbn?: string }, signal?: AbortSignal) =>
+  lens: (what: { photo?: Blob; isbn?: string; wanted?: Id }, signal?: AbortSignal) =>
     send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
 
   hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),

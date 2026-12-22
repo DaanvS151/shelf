@@ -33,6 +33,23 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
   await expect(whereabouts(phone)).toContainText('Right section');
 });
 
+test('looking for a book: which way to go, and then which one it is', async ({ phone }) => {
+  await openBook(phone, 'The Hobbit');
+  await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
+  await expect(phone.getByRole('main')).toContainText('It should be in the Study');
+  await choosePhoto(phone.getByLabel('Choose a photo'), 'right-shelf');
+  await expect(phone.getByRole('heading', { name: 'Same height, to the left' })).toBeVisible();
+
+  await phone.getByRole('button', { name: 'Another shelf' }).tap();
+  await choosePhoto(phone.getByLabel('Choose a photo'), 'left-shelf');
+  await expect(phone.getByRole('heading', { name: 'There it is' })).toBeVisible();
+  await expect(phone.getByRole('main')).toContainText('Between Dune and Emma');
+  await expect(phone.locator('.pointer__line')).toBeInViewport({ ratio: 1 });
+  await phone.getByRole('button', { name: 'Take it out' }).tap();
+  await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
+  await expect(whereabouts(phone)).toContainText('Off the shelf');
+});
+
 test('the librarian answers bit by bit, and the book it names can be opened', async ({ phone, request }) => {
   const question = `Dune was good. What now? I have ${Date.now()} minutes.`; // nobody else asks this
   await searchBox(phone).fill(question);

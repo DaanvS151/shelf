@@ -94,8 +94,8 @@ export default async function buddha(spec: Spec, kit: Kit): Promise<Ornament> {
       const a = [-1.15, 0.95, -0.8, 1.35, 0.7, -1.6, 1.65][n];
       petals.add({
         at: new Vector3(Math.sin(a) * 0.078 * s, (0.03 + 0.012 * chance(n)) * s, (alone ? 0.02 : 0.062) * s + Math.cos(a) * 0.03 * s),
-        turn: new Euler(-0.3 + chance(n + 3) * 0.6, a * 0.5, -a * 0.55, 'YXZ'),
-        size: (0.017 + 0.007 * chance(n + 5)) * s,
+        turn: new Euler(-0.3 + chance(n + 3) * 0.6, a * 0.3 + (alone ? 0.32 : 0), -a * 0.55, 'YXZ'),
+        size: (0.021 + 0.008 * chance(n + 5)) * s,
         life: 5.6,
         own: [0.75 + n * 0.23, chance(n + 9) * 6.28, a],
         tint: tint.setRGB(0, 0, 0),
@@ -138,6 +138,10 @@ export default async function buddha(spec: Spec, kit: Kit): Promise<Ornament> {
   return {
     group,
     size: [0.126 * s, spec.size[1], 0.078 * s],
+    get view() {
+      const { x, y } = group.position;
+      return alone ? undefined : { x, y: y + middle * 0.92, z: 0, d: 0.56, yaw: 0, pitch: 0.05 };
+    },
     play: () => {
       if (t >= 0 && t < 1.6) return;
       if (t < 0) hush = 1;
@@ -163,7 +167,7 @@ export default async function buddha(spec: Spec, kit: Kit): Promise<Ornament> {
         bit.go.set((Math.sin(a) * 0.006 + 0.011 * Math.sin(late * 1.5 + phase)) * s, 0.034 * smooth(0, 0.9, late) * s, 0.004 * Math.cos(late * 1.1 + phase) * s);
         bit.turn.z += Math.cos(late * 1.5 + phase) * 0.45 * dt;
         bit.turn.x += Math.sin(late * 1.2 + phase) * 0.5 * dt;
-        bit.turn.y += 0.35 * dt * Math.sign(a);
+        bit.turn.y += 0.4 * Math.cos(late * 0.9 + phase) * dt; // to and fro: edge-on it would be a splinter
         const light = smooth(0, 0.9, late) * (1 - smooth(live * 0.5, live, late)) * hush;
         petals.mesh.setColorAt(bit.n, tint.copy(warm).multiplyScalar(light));
         petals.mesh.instanceColor!.needsUpdate = true;

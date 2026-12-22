@@ -31,14 +31,17 @@ interface Kin {
   phase: number;
 }
 
+/** The painter's other colour: the blue of the elephant. The brown wings turn into it. */
+const BLUE: Shade = [0.3, 0.85, 5];
+
 const KIN: Kin[] = [
   { painted: [-13, -9.5, 72], side: -20, span: 0.034, tint: [1, 1, 1], leaves: 0.62, wide: 0.096, high: 0.118, pace: 1.35, phase: 3.6 },
   { painted: [18, -7, 40], side: 30, span: 0.027, tint: [1.02, 0.86, 0.66], leaves: 0.68, wide: 0.1, high: 0.07, pace: -1.6, phase: 1.4 },
-  { side: 24, span: 0.031, tint: [1.08, 1, 0.8], leaves: 1.02, wide: 0.09, high: 0.13, pace: 1.7, phase: 0.6 },
+  { side: 24, span: 0.034, tint: BLUE, leaves: 1.02, wide: 0.09, high: 0.13, pace: 1.7, phase: 0.6 },
   { side: -48, span: 0.026, tint: [1, 0.8, 0.6], leaves: 1.16, wide: 0.104, high: 0.1, pace: -1.45, phase: 5.2 },
-  { side: 62, span: 0.027, tint: [1.15, 1.12, 1], leaves: 1.3, wide: 0.112, high: 0.052, pace: 1.5, phase: 2.2 },
+  { side: 62, span: 0.03, tint: BLUE, leaves: 1.3, wide: 0.112, high: 0.052, pace: 1.5, phase: 2.2 },
   { side: -8, span: 0.024, tint: [1.05, 0.92, 0.72], leaves: 1.46, wide: 0.088, high: 0.142, pace: -1.9, phase: 4.1 },
-  { side: -84, span: 0.029, tint: [1, 0.9, 0.78], leaves: 1.6, wide: 0.116, high: 0.085, pace: 1.3, phase: 5.9 },
+  { side: -84, span: 0.031, tint: BLUE, leaves: 1.6, wide: 0.116, high: 0.085, pace: 1.3, phase: 5.9 },
   { side: 96, span: 0.023, tint: [1.1, 0.98, 0.7], leaves: 1.78, wide: 0.1, high: 0.12, pace: -1.6, phase: 0.2 },
 ];
 /** This one sits down for a while. */
@@ -77,7 +80,7 @@ export default async function butterflies(spec: Spec, kit: Kit): Promise<Ornamen
 
   // ------------------------------------------------------------------ the butterflies
   const sheet = wingSheet(kit);
-  const skin = kit.surface({ map: sheet, both: true, rough: 0.72, glow: [0, 0, 0] });
+  const skin = kit.surface({ colour: [1.25, 1.25, 1.25], map: sheet, both: true, rough: 0.72 });
   const many = (mesh: InstancedMesh) => {
     mesh.frustumCulled = mesh.visible = false;
     group.add(mesh);
@@ -86,6 +89,8 @@ export default async function butterflies(spec: Spec, kit: Kit): Promise<Ornamen
   const front = many(new InstancedMesh(kit.keep(wingShape(false)), skin, KIN.length * 2));
   const hind = many(new InstancedMesh(kit.keep(wingShape(true)), skin, KIN.length * 2));
   const bodies = many(new InstancedMesh(kit.keep(bodyShape()), kit.surface({ colour: '#4a3322', rough: 0.85, both: true }), KIN.length));
+  // On the shelf you see them from further away.
+  const large = alone ? 1.2 : 1.55;
   const flock: Flyer[] = KIN.map((kin) => ({ ...kin, at: new Vector3(), was: new Vector3(), turn: new Quaternion(), beat: 0, raised: 1.5, swing: 0, spot: kin.painted && spotOf(kin.painted) }));
   flock.forEach(({ tint }, n) => [front, hind].forEach((wings) => [0, 1].forEach((side) => wings.setColorAt(n * 2 + side, new Color(...(tint as [number, number, number]))))));
 
@@ -157,7 +162,7 @@ export default async function butterflies(spec: Spec, kit: Kit): Promise<Ornamen
     at.copy(inside).lerp(gate, smooth(wait, wait + 0.42, late)).lerp(spot, smooth(wait + 0.18, wait + 1.25, late));
     if (back > 0) at.lerp(gate, smooth(0, 0.8, back)).lerp(inside, settles);
     let sits = f.spot ? Math.max(1 - smooth(wait - 0.1, wait + 0.3, late), smooth(0.86, 1.2, back)) : 0;
-    let size = f.spot ? 1 : Math.min(smooth(-0.05, 0.4, late), 1 - smooth(0.7, 0.95, back)) * 0.85 + 0.15;
+    let size = f.spot ? mix(1, large, smooth(0.2, 1.1, late) * (1 - smooth(0.2, 1, back))) : large * (Math.min(smooth(-0.05, 0.4, late), 1 - smooth(0.7, 0.95, back)) * 0.85 + 0.15);
     if (f.spot) size *= mix(0.93, 1, smooth(0, 0.3, late));
 
     // Which way it looks: along its flight, half upright, and we see their backs.

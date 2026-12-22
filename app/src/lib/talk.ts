@@ -42,6 +42,8 @@ export interface Talk extends TalkState {
   answer: string;
   books: Id[];
   ask: (text: string, how?: { aloud?: boolean; photo?: Blob }) => Promise<void>;
+  /** The last question once more, when its answer went wrong. */
+  again: () => void;
   listen: () => void;
   stop: () => void;
   /** Clear what was said; the next question starts a new conversation. */
@@ -55,6 +57,39 @@ const TROUBLE: Record<Trouble, string> = {
   nothing: 'I didn’t hear anything. Tap to try again.',
   failed: 'Listening didn’t work just now. Try again, or type your question.',
 };
+
+/** Somebody who was stopped in the middle of a sentence. */
+const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …` : text);
+
+const OFFLINE = 'No connection to the library at home. Search still works.';
+const BROKEN = 'The answer broke off halfway.';
+/** What a browser says when a connection drops is for programmers. */
+const troubleWith = (error: unknown) => (error instanceof Offline ? OFFLINE : error instanceof TypeError ? BROKEN : (error as Error).message);
+
+/** A phone that goes dark stops listening and speaking, so its screen stays on while people are talking. */
+export function useAwake(on: boolean) {
+  useEffect(() => {
+    if (!on || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | undefined;
+    let over = false;
+    const hold = async () => {
+      if (document.visibilityState !== 'visible') return; // the phone lets go by itself then
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        if (over) await lock.release();
+      } catch {
+        /* battery saver, or a frame that may not */
+      }
+    };
+    void hold();
+    document.addEventListener('visibilitychange', hold);
+    return () => {
+      over = true;
+      document.removeEventListener('visibilitychange', hold);
+      void lock?.release();
+    };
+  }, [on]);
+}
 
 // ------------------------------------------------------------------------------- remembering
 
@@ -106,6 +141,8 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
   const level = useRef(0);
   const look = useRef(see);
   look.current = see;
+  const shownPhoto = useRef<Blob>(undefined);
+  useAwake(state.aloud && state.phase !== 'idle');
 
   const latest = useRef(state);
   latest.current = state;
@@ -124,21 +161,23 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
 
   const stop = useCallback(() => {
     quiet();
-    setState((s) => ({ ...s, phase: 'idle', doing: undefined }));
+    setState((s) => ({ ...s, phase: 'idle', doing: undefined, said: s.said.map((turn, n) => (n === s.said.length - 1 ? { ...turn, text: cutOff(turn.text) } : turn)) }));
   }, [quiet]);
 
   const actions = useMemo(() => {
-    const ask: Talk['ask'] = async (text, { aloud = false, photo } = {}) => {
+    const ask = async (text: string, { aloud = false, photo }: { aloud?: boolean; photo?: Blob } = {}, before = settle) => {
       quiet();
       const mine = new AbortController();
       running.current = mine;
+      shownPhoto.current = photo;
       const spoken = aloud && settings.sound;
       const { room } = persona;
-      setState((s) => ({ ...NOTHING, phase: 'thinking', aloud: spoken, past: settle(s), heard: text, photo: photo && URL.createObjectURL(photo) }));
+      setState((s) => ({ ...NOTHING, phase: 'thinking', aloud: spoken, past: before(s), heard: text, photo: photo && URL.createObjectURL(photo) }));
       const readers: Reader[] = [];
       const named: [turn: number, book: Id][] = [];
       let answer = '';
       let read: Promise<void> | undefined;
+      let whole = false;
       const tell = (more: boolean) => {
         const turns = turnsOf(answer, room, more);
         if (spoken)
@@ -174,14 +213,17 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
             setState((s) => ({ ...s, doing: event.doing }));
           } else if ('error' in event) {
             throw new Error(event.error);
+          } else {
+            whole = true;
           }
         }
+        if (mine.signal.aborted) return;
+        if (!whole) throw new Error(BROKEN);
         tell(false);
         await read;
       } catch (error) {
         if (mine.signal.aborted) return;
-        const trouble = error instanceof Offline ? 'No connection to the library at home. Search still works.' : (error as Error).message;
-        return setState((s) => ({ ...s, phase: 'idle', doing: undefined, trouble }));
+        return setState((s) => ({ ...s, phase: 'idle', doing: undefined, trouble: troubleWith(error) }));
       }
       if (mine.signal.aborted) return;
       // A spoken conversation goes on until somebody says nothing, or taps to stop.
@@ -216,7 +258,12 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
       conversation.current = crypto.randomUUID();
       setState({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
     };
-    return { ask, listen: () => listen(), forget };
+    const again = () => {
+      const all = settle(latest.current);
+      const failed = all.at(-1);
+      if (failed) void ask(failed.heard, { aloud: latest.current.aloud, photo: shownPhoto.current }, () => all.slice(0, -1));
+    };
+    return { ask: ((text, how) => ask(text, how)) as Talk['ask'], again, listen: () => listen(), forget };
   }, [quiet]);
 
   useEffect(

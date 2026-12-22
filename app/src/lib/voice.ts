@@ -1,7 +1,8 @@
 /**
  * Talking with the phone: hearing a question, and reading an answer aloud while it is still
  * being written. The phone's own voice and hearing are used where they exist, because they
- * answer at once; a server with its own voice (see /api/about) takes over when it has one.
+ * answer at once. A page that brings its own voice or ears hands them over (demo/voice.ts), and a
+ * server with a voice of its own can be used in the same way; the app at home doesn't do that yet.
  */
 import { api } from '../api';
 import { keep } from './keep';

@@ -117,6 +117,7 @@ export function casing(w: number, h: number, d: number): Case {
   const feet = [-1, 1].map((side) => {
     const foot = new BoxGeometry(w * 0.15, FOOT + 0.002, d * 0.6);
     foot.translate(side * w * 0.3, (FOOT + 0.002) / 2, 0);
+    foot.getAttribute('uv').array.fill(0.02); // a smooth corner of the picture: no name on the feet
     return plain(foot, '#d8d5cc', 0.7);
   });
 

@@ -69,7 +69,7 @@ export default function ball(_: Spec, kit: Kit): Ornament {
   const group = new Group();
   const shape = body();
   const skin = kit.drawn(...SKIN, ribbed);
-  const vinyl = satin(kit.surface({ colour: alone ? '#6d6b69' : '#5b5a59', map: skin, relief: { map: skin, height: 0.005 }, metal: 0.72, rough: 0.8 }));
+  const vinyl = satin(kit.surface({ colour: alone ? '#6d6b69' : '#62666c', map: skin, relief: { map: skin, height: 0.005 }, metal: 0.72, rough: 0.8 }));
   const mesh = kit.mesh(shape, vinyl);
   const shade = shadow(kit);
   shade.position.y = (alone ? 0 : -TUB) + 0.0015;

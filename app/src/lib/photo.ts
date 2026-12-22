@@ -19,8 +19,3 @@ export async function shrink(photo: Blob, longest = 1600, quality = 0.86): Promi
   return await new Promise<Blob>((done) => canvas.toBlob((small) => done(small ?? photo), 'image/jpeg', quality));
 }
 
-/** How a picture of w × h sits in a frame it covers completely (CSS object-fit: cover). */
-export function cover(w: number, h: number, W: number, H: number) {
-  const scale = Math.max(W / w, H / h);
-  return { scale, x: (W - w * scale) / 2, y: (H - h * scale) / 2 };
-}

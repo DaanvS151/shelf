@@ -93,13 +93,13 @@ void main() {
   // Lit as if it were round and lumpy: bright where the light comes from.
   vec3 n = normalize(vec3(vAt + (lump - 0.5) * 1.5, sqrt(inside) + 0.2));
   float lit = smoothstep(-0.4, mix(0.95, 1.1, evening), dot(n, vLight));
-  vec3 bright = mix(vec3(0.98, 0.97, 0.95), vec3(0.80, 0.61, 0.43), evening);
-  vec3 dim = mix(vec3(0.34, 0.44, 0.56), vec3(0.13, 0.11, 0.125), evening);
+  vec3 bright = mix(vec3(0.98, 0.97, 0.95), vec3(0.96, 0.84, 0.70), evening);
+  vec3 dim = mix(vec3(0.34, 0.44, 0.56), vec3(0.36, 0.31, 0.36), evening);
   vec3 seen = mix(dim, bright, lit);
-  // Violet inside, red outside; in the evening it is silver, like the ones the moon makes.
+  // Violet inside, red outside; in the evening it is paler, with some silver in it.
   float s = (length(vBow) - round.x) / round.y;
   vec3 c = vec3(hill(s, 0.80, 0.22) + 0.38 * hill(s, 0.06, 0.13), hill(s, 0.53, 0.19), hill(s, 0.24, 0.20));
-  c = mix(c, vec3(0.80, 0.90, 1.10) * hill(s, 0.5, 0.27) * 0.8, evening * 0.9);
+  c = mix(c, vec3(0.80, 0.90, 1.10) * hill(s, 0.5, 0.27) * 0.8, evening * 0.3);
   float shown = 0.5 * bow * smoothstep(-0.12, 0.24, s) * smoothstep(1.18, 0.8, s) * smoothstep(1.75, 0.7, abs(atan(vBow.x, vBow.y)));
   seen = mix(seen, seen * 0.42 + c * 0.85, shown);
   gl_FragColor = vec4(seen, min(1.0, a * (mix(1.0, 0.78, evening) + 0.5 * shown)));
@@ -152,7 +152,9 @@ function lumps(pen: CanvasRenderingContext2D) {
   const size = pen.canvas.width;
   const image = pen.createImageData(size, size);
   const layers = [4, 8, 16, 32].map((cells, n) => ({ cells, much: 0.52 / 1.9 ** n }));
-  const at = (cells: number, x: number, y: number, seed: number) => chance((x % cells) + (y % cells) * cells + cells * 77 + seed);
+  // Every height is needed hundreds of times: work it out once.
+  const heights = new Map(layers.flatMap(({ cells }) => [0, 4001].map((seed) => [cells + seed, Float32Array.from({ length: cells * cells }, (_, n) => chance(n + cells * 77 + seed))] as const)));
+  const at = (cells: number, x: number, y: number, seed: number) => heights.get(cells + seed)![(x % cells) + (y % cells) * cells];
   for (let i = 0; i < size * size; i++) {
     const [x, y] = [(i % size) / size, Math.floor(i / size) / size];
     for (const [c, seed] of [[0, 0], [1, 4001]] as const) {

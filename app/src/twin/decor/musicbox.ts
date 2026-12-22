@@ -1,5 +1,5 @@
 /** The dark wooden box behind the chess pieces. There is a music box in it. */
-import { AdditiveBlending, Color, CustomBlending, Group, Mesh, MeshBasicMaterial, OneFactor, PlaneGeometry, SrcAlphaFactor, Vector3, ZeroFactor } from 'three';
+import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
 import { fittings, lining, polished, velvet, walnut, wood, type Sizes } from './musicbox/cabinet';
 import { movement } from './musicbox/movement';
 import { beatAt, LAST, NOTES, pitch, speedAt, timeOf } from './musicbox/score';
@@ -16,10 +16,10 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
   const { alone } = kit.where;
   const h = spec.size[1];
   // A book leans over its right end on the shelf: there it is a little shorter, so the lid can pass.
-  const short = alone ? 0 : 0.027;
+  const short = alone ? 0 : 0.031;
   const w = spec.size[0] - short;
   const lid = 0.24 * h;
-  const sizes: Sizes = { w, d: Math.min(0.125, spec.deepest), lid, rim: h - lid, low: alone ? 0 : -0.03 };
+  const sizes: Sizes = { w, d: Math.min(0.125, spec.deepest), lid, rim: h - lid };
   const { d, rim } = sizes;
   const floor = rim - 0.0235;
 
@@ -29,7 +29,7 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
   cover.position.set(0, rim, -d / 2);
   const inner = new Group(); // only there while it is open
   const under = new Group(); // the inside of the lid
-  const [timber, brass, cloth] = [kit.surface({ map: walnut(kit, sizes), rough: 0.3 }), polished(kit, 0.28), velvet(kit)];
+  const [timber, brass, cloth] = [kit.surface({ colour: alone ? undefined : [0.6, 0.5, 0.44], map: walnut(kit, sizes), rough: 0.3 }), polished(kit, 0.28), velvet(kit)];
   const [shell, metal, soft] = [wood(sizes), fittings(sizes), lining(sizes, floor)];
   const works = movement(kit, floor, rim - 0.0015);
   inner.add(kit.mesh(soft.box, cloth), works.group);
@@ -41,7 +41,6 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
   cover.add(top, leaves, under);
   box.add(kit.mesh(shell.body, timber), kit.mesh(metal.fixed, brass), cover, inner);
   const shadow = kit.shadow(w * 1.05, d * 1.1);
-  shadow.position.y += sizes.low;
   box.position.x = shadow.position.x = -short / 2;
   group.add(shadow, box);
 
@@ -63,12 +62,12 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
   under.add(pool, points.mesh);
   const haze = kit.halo('#ffae5e', w * 1.15);
   haze.position.set(0, rim + 0.012, -0.03);
-  haze.material.setValues({ blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor }); // light only: the page shows through
   inner.add(haze);
   const seam = kit.halo('#ffb060', w * 1.5); // for who wants no movement: the box stays closed and glows
   seam.position.set(0, rim, d / 2 + 0.01);
   seam.scale.y = h * 0.9;
   seam.visible = false;
+  seam.material.depthTest = false; // it faces you, the box doesn't: its corners would cut it off
   box.add(seam);
 
   const view: Angle = { x: 0, y: 0, z: 0, d: 0.5, yaw: alone ? 0.34 : 0.1, pitch: 0.36 };
@@ -97,7 +96,7 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
     cover.rotation.x = -OPENED * open;
     // On its own page the picture makes room for the lid.
     box.position.y = alone ? mix(-0.052, -0.1, smooth(0, 1, open)) : 0;
-    shadow.position.y = 0.0008 + sizes.low + box.position.y;
+    shadow.position.y = 0.0008 + box.position.y;
   };
   const rest = () => {
     [t, next, close, fall, landed] = [-1, 0, CLOSE, FALL, false];
@@ -154,7 +153,7 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
       place(open);
       if (going) works.show(beat, tune, dt, speedAt(tune));
       const warmth = smooth(0.1, 0.9, open);
-      works.light(warmth * (1 + 0.9 * seen.evening));
+      works.light(warmth * mix(alone ? 0.5 : 1, 1.9, seen.evening)); // by day too much of it makes brass look like plastic
       cloth.uniforms.glow.value.set(0.21, 0.022, 0.013).multiplyScalar(warmth);
       const flicker = 1 + 0.05 * Math.sin(t * 5.1) + 0.03 * Math.sin(t * 11.3);
       const haziness = 0.26 * mix(0.45, 1, seen.evening); // by day it would only make the velvet pale
@@ -168,7 +167,7 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
         points.mesh.setColorAt(bit.n, warm.setRGB(1.15, 0.72, 0.26).multiplyScalar(light));
       });
       points.mesh.instanceColor!.needsUpdate = true;
-      sway(0.05 * smooth(-1, 5, beat) * (1 - smooth(17.5, LAST - 0.4, beat)) * there ** 2, (beat + 1) / 3);
+      sway(0.034 * smooth(-1, 5, beat) * (1 - smooth(17.5, LAST - 0.4, beat)) * there ** 2, (beat + 1) / 3);
 
       if (!landed && t > close + fall) {
         landed = true;

@@ -1,7 +1,7 @@
 /** The tall station clock on the blue wall. It shows the time; tapped, a whole day goes by in the room. */
-import { BufferAttribute, BufferGeometry, Group, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector2, Vector4 } from 'three';
+import { BufferAttribute, BufferGeometry, Group, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector2, Vector4, type CanvasTexture } from 'three';
 import { printed } from './clock/face';
-import { BORDER, flaking, frame } from './clock/frame';
+import { BORDER, flaking, frame, PAINT } from './clock/frame';
 import { chance, clamp, mix, smooth, type Angle, type Kit, type Ornament, type Spec } from './kit';
 import { join } from './musicbox/shapes';
 
@@ -16,15 +16,15 @@ const WALL = -0.0655; // the block behind the frame hangs against it
 
 /** From where you see the clock and also what the light does to the books: in a wide window, and on a phone. */
 const BROAD: Angle = { x: 2.55, y: 1.45, z: 0.55, d: 3.3, yaw: -0.45, pitch: 0.03 };
-const TALL: Angle = { x: 2.8, y: 1.5, z: 0.75, d: 3.2, yaw: -0.56, pitch: 0.03 };
+const TALL: Angle = { x: 2.78, y: 1.86, z: 0.745, d: 2.75, yaw: -0.61, pitch: 0.03 };
 
-export default function clock(spec: Spec, kit: Kit): Ornament {
+export default async function clock(spec: Spec, kit: Kit): Promise<Ornament> {
   const [w, h] = spec.size;
   const [wide, high] = [w - 2 * BORDER + 0.004, h - 2 * BORDER + 0.004];
   const group = new Group();
-  const paper = behindGlass(kit, wide, high);
+  const paper = behindGlass(kit, await slowly(kit, [768, Math.round((768 * high) / wide)], printed(wide, high)), wide, high);
   const face = kit.mesh(new PlaneGeometry(wide, high).translate(0, h / 2, 0.0007), paper);
-  const wood = kit.mesh(frame(w, h, WALL).translate(0, h / 2, 0), kit.surface({ colour: '#d6d6d5', map: kit.drawn(1024, 512, flaking), rough: 0.72 }));
+  const wood = kit.mesh(frame(w, h, WALL).translate(0, h / 2, 0), kit.surface({ colour: '#d6d6d5', map: await slowly(kit, PAINT, flaking), rough: 0.72 }));
   const iron = { colour: '#1d1814', rough: 0.46, metal: 0.35, solid: 1 };
   const [short, long] = [kit.mesh(join(hand(HOUR, 1.18), boss().translate(0, 0, 0.0027)), kit.surface(iron)), kit.mesh(hand(MINUTE, 1), kit.surface(iron))];
   short.position.set(0, h / 2, 0.0035);
@@ -134,9 +134,16 @@ function passed(t: number): number {
   return DAY + TOO_FAR * Math.exp(-6.5 * after) * Math.cos(16 * after) * (1 - smooth(0.45, STILL - THERE, after));
 }
 
+/** A large picture, drawn in short steps so nothing on the screen has to wait for all of it. */
+async function slowly(kit: Kit, [width, height]: readonly [number, number], draw: (pen: CanvasRenderingContext2D) => Generator<void>): Promise<CanvasTexture> {
+  const texture = kit.drawn(width, height, () => {});
+  for (const _ of draw((texture.image as HTMLCanvasElement).getContext('2d')!)) await new Promise((go) => setTimeout(go));
+  return texture;
+}
+
 /** The printed paper; its glass mirrors the room, and the hands leave their shadows on it, or their blur. */
-function behindGlass(kit: Kit, wide: number, high: number): ShaderMaterial {
-  const paper = kit.surface({ colour: '#c3c8ca', map: kit.drawn(768, Math.round((768 * high) / wide), printed(wide, high)), rough: 0.12 });
+function behindGlass(kit: Kit, map: CanvasTexture, wide: number, high: number): ShaderMaterial {
+  const paper = kit.surface({ colour: '#c3c8ca', map, rough: 0.12 });
   Object.assign(paper.uniforms, { hands: { value: new Vector4() }, fall: { value: new Vector2() }, span: { value: new Vector2(wide, high) } });
   paper.fragmentShader = paper.fragmentShader
     .replace(

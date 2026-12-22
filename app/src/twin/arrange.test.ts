@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Library } from '../data/library';
 import type { Item, Snapshot, Unit } from '../data/types';
-import { asItIs, inOrder, lastName, lch, solidsOf, sorted, spacesOf, type Order, type Pose, type Solid } from './arrange';
+import { asItIs, inOrder, lastName, lch, solidsOf, sorted, spacesOf, withoutSolids, type Order, type Pose, type Solid } from './arrange';
+import { ornamentsOf } from './decor';
 
 const square = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [
   [x0, y0],
@@ -64,6 +65,17 @@ describe('as it is', () => {
     expect(seen(d.s, d.p).map((v) => Math.round(v * 1000))).toEqual([600, 20, 790, 260]);
   });
 
+  it('parts lying books whose measured boxes overlap', () => {
+    const lib = library([
+      { box: [100, 940, 300, 980], flat: true },
+      { box: [100, 910, 300, 960], flat: true },
+      { box: [340, 940, 480, 980], flat: true },
+    ]);
+    const { poses } = asItIs(solidsOf(lib, unit), unit);
+    const edges = ['i0', 'i1', 'i2'].map((id) => poses.get(id)!).map((p) => [p.y - p.thick! / 2, p.y + p.thick! / 2].map((v) => Math.round(v * 1000)));
+    expect(edges).toEqual([[20, 50], [50, 90], [20, 60]]);
+  });
+
   it('gives a book without a photo a free spot on its shelf', () => {
     const lib = library([{ box: [20, 780, 400, 980], flat: true }, {}, {}]);
     const solids = solidsOf(lib, unit);
@@ -81,6 +93,17 @@ describe('as it is', () => {
       { kind: 'prop', label: 'stack of notebooks', box: [0, 0, 50, 50] },
     ]);
     expect(solidsOf(lib, unit).map((s) => s.id)).toEqual(['i2']);
+  });
+
+  it('draws each thing once: a notebook is a book, an owl is an owl', () => {
+    const lib = library([
+      { kind: 'prop', label: 'clay owl', box: [0, 0, 50, 50] },
+      { kind: 'prop', label: 'notebook; cut off at right edge', box: [60, 0, 90, 50] },
+      { kind: 'prop', label: 'garden gnome', box: [100, 0, 150, 50] },
+    ]);
+    const ornaments = withoutSolids(ornamentsOf(lib, unit, [], { wide: 1, tall: 1 }), solidsOf(lib, unit));
+    expect(ornaments.map((o) => o.spec.kind)).toEqual(['owl', 'standee']);
+    expect([...ornaments, ...solidsOf(lib, unit)].map((o) => o.id).sort()).toEqual(['i0', 'i1', 'i2']);
   });
 });
 

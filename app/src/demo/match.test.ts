@@ -16,6 +16,10 @@ describe('two titles', () => {
     expect(sameTitle(b, a)).toBe(1);
   });
 
+  it('are two books when one is a volume that holds the other among more', () => {
+    expect(sameTitle('The Adventures of Tom Sawyer; The Adventures of Huckleberry Finn', 'The Adventures of Tom Sawyer')).toBeLessThan(0.86);
+  });
+
   it('are one book when the spine leaves the subtitle out, or carries it', () => {
     expect(sameTitle('The Hobbit', 'The Hobbit', 'or There and Back Again')).toBe(1);
     expect(sameTitle('The Hobbit: or There and Back Again', 'The Hobbit', 'or There and Back Again')).toBe(1);

@@ -8,7 +8,7 @@ import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
 import { refresh } from '../data/store';
 import type { Candidate, Id, Item, Op, Point, Snapshot } from '../data/types';
-import { applied, clear, difference, pictures, recall, remember, save, type Changes, type Event } from './changes';
+import { answered, applied, clear, difference, pictures, recall, remember, save, type Changes, type Event } from './changes';
 import { claude, explain } from './claude';
 import { load, sheet } from './image';
 import { check, look } from './lens';
@@ -218,6 +218,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return json(await newPlace(self, JSON.parse(word('place') ?? '{}') as NewPlace, file('photo'), word('corners')));
     case 'DELETE units': {
       const gone = new Set(library.units.get(id)?.compartments.map((c) => c.id));
+      if (library.data.items.some((i) => i.copy && gone.has(i.shelf))) throw new Refusal('There are still books there; move them first');
       shelf.set({ units: library.data.units.filter((u) => u.id !== id), items: library.data.items.filter((i) => !gone.has(i.shelf)) });
       return json({});
     }
@@ -240,13 +241,15 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const photo = file('photo');
       let books = isbn ? await barcode(isbn, library) : [];
       // The catalogue may not know the barcode; the cover next to it says as much.
-      if (!books.length && photo) books = await look(photo, library, extra.prompts.lens, init.signal);
+      if (!books.length && photo) books = await look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined);
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'POST ask':
       return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photo: file('photo'), voice: word('voice') === 'true', persona: word('persona') }, library, extra.prompts, init.signal));
     case 'GET scans':
-      return json(id ? scans.get(id) : scans.list());
+      if (!id) return json(scans.list());
+      if (!scans.has(id)) await answered();
+      return json(scans.at(id));
     case 'POST scans':
       if (!id) return json(scans.start());
       if (part === 'finish') return json(scans.finish(id));

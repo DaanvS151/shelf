@@ -191,6 +191,20 @@ export function front(pen: CanvasRenderingContext2D, relief: boolean) {
   pen.restore();
 }
 
+/** Draws all of it first and blurs it once: a blur for every stroke takes ten times as long. */
+function softly(pen: CanvasRenderingContext2D, blur: number, draw: (layer: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [pen.canvas.width, pen.canvas.height];
+  const layer = canvas.getContext('2d')!;
+  layer.setTransform(pen.getTransform());
+  draw(layer);
+  pen.save();
+  pen.resetTransform();
+  pen.filter = `blur(${blur}px)`;
+  pen.drawImage(canvas, 0, 0);
+  pen.restore();
+}
+
 /** Lighter and darker patches, too soft to see one by one. */
 function clouds(pen: CanvasRenderingContext2D, top: number) {
   const { width: w, height: all } = pen.canvas;
@@ -198,18 +212,19 @@ function clouds(pen: CanvasRenderingContext2D, top: number) {
   pen.beginPath();
   pen.rect(0, top, w, all - top);
   pen.clip();
-  pen.filter = `blur(${w * 0.09}px)`;
-  for (let n = 0; n < 26; n++) {
-    const light = chance(n + 5) > 0.5;
-    pen.fillStyle = light ? `rgba(150,170,132,${0.1 + 0.12 * chance(n)})` : `rgba(48,58,40,${0.1 + 0.14 * chance(n)})`;
-    pen.beginPath();
-    pen.ellipse(chance(n * 2) * w, top + chance(n * 3 + 1) * (all - top), w * (0.1 + 0.16 * chance(n + 9)), w * (0.1 + 0.3 * chance(n + 7)), chance(n + 2) * 3, 0, 7);
-    pen.fill();
-  }
-  pen.fillStyle = 'rgba(122,98,62,0.42)'; // where it was held
-  pen.beginPath();
-  pen.ellipse(w * 0.27, top + (all - top) * 0.55, w * 0.13, w * 0.42, 0.1, 0, 7);
-  pen.fill();
+  softly(pen, w * 0.09, (layer) => {
+    for (let n = 0; n < 26; n++) {
+      const light = chance(n + 5) > 0.5;
+      layer.fillStyle = light ? `rgba(150,170,132,${0.1 + 0.12 * chance(n)})` : `rgba(48,58,40,${0.1 + 0.14 * chance(n)})`;
+      layer.beginPath();
+      layer.ellipse(chance(n * 2) * w, top + chance(n * 3 + 1) * (all - top), w * (0.1 + 0.16 * chance(n + 9)), w * (0.1 + 0.3 * chance(n + 7)), chance(n + 2) * 3, 0, 7);
+      layer.fill();
+    }
+    layer.fillStyle = 'rgba(122,98,62,0.42)'; // where it was held
+    layer.beginPath();
+    layer.ellipse(w * 0.27, top + (all - top) * 0.55, w * 0.13, w * 0.42, 0.1, 0, 7);
+    layer.fill();
+  });
   pen.restore();
 }
 
@@ -274,14 +289,14 @@ function slot(pen: CanvasRenderingContext2D, w: number, h: number, relief: boole
 }
 
 function dents(pen: CanvasRenderingContext2D, w: number, h: number) {
-  pen.filter = `blur(${w * 0.02}px)`;
-  for (let n = 0; n < 7; n++) {
-    pen.fillStyle = chance(n) > 0.4 ? 'rgba(60,60,60,0.34)' : 'rgba(200,200,200,0.3)';
-    pen.beginPath();
-    pen.ellipse((0.15 + 0.75 * chance(n + 31)) * w, (0.06 + 0.88 * chance(n + 47)) * h, w * (0.02 + 0.05 * chance(n + 3)), w * (0.02 + 0.03 * chance(n + 4)), chance(n) * 3, 0, 7);
-    pen.fill();
-  }
-  pen.filter = 'none';
+  softly(pen, w * 0.02, (layer) => {
+    for (let n = 0; n < 7; n++) {
+      layer.fillStyle = chance(n) > 0.4 ? 'rgba(60,60,60,0.34)' : 'rgba(200,200,200,0.3)';
+      layer.beginPath();
+      layer.ellipse((0.15 + 0.75 * chance(n + 31)) * w, (0.06 + 0.88 * chance(n + 47)) * h, w * (0.02 + 0.05 * chance(n + 3)), w * (0.02 + 0.03 * chance(n + 4)), chance(n) * 3, 0, 7);
+      layer.fill();
+    }
+  });
 }
 
 /** Scratches, and bright metal where the enamel has gone: along the edge, and most at the corners. */
@@ -295,25 +310,23 @@ function wear(pen: CanvasRenderingContext2D, w: number, h: number) {
     pen.quadraticCurveTo(x + Math.cos(turn) * long * 0.5 + 2, y + Math.sin(turn) * long * 0.5, x + Math.cos(turn) * long, y + Math.sin(turn) * long);
     pen.stroke();
   }
-  const edge = (wide: number, tone: string, from = 0, long = 1) => {
-    pen.strokeStyle = tone;
-    pen.lineWidth = wide;
-    pen.beginPath();
-    pen.roundRect(0, 0, w, h, w * 0.11);
-    pen.setLineDash([long * w, (1 - long) * w + 0.001]);
-    pen.lineDashOffset = -from * w;
-    pen.stroke();
-    pen.setLineDash([]);
+  const edge = (on: CanvasRenderingContext2D, wide: number, tone: string, from = 0, long = 1) => {
+    on.strokeStyle = tone;
+    on.lineWidth = wide;
+    on.beginPath();
+    on.roundRect(0, 0, w, h, w * 0.11);
+    on.setLineDash([long * w, (1 - long) * w + 0.001]);
+    on.lineDashOffset = -from * w;
+    on.stroke();
   };
-  pen.filter = 'blur(1.5px)';
-  edge(w * 0.05, 'rgba(172,190,152,0.55)');
-  pen.filter = 'blur(0.6px)';
-  for (let n = 0; n < 15; n++) edge(w * (0.014 + 0.022 * chance(n + 21)), `rgba(${n % 3 ? '214,190,132' : '232,226,204'},${0.45 + 0.5 * chance(n + 22)})`, chance(n + 23) * 5.8, 0.03 + 0.16 * chance(n + 24) ** 2);
-  for (const [cx, cy] of [[0.035, 0.018], [0.965, 0.018], [0.035, 0.982], [0.965, 0.982]]) {
-    pen.fillStyle = 'rgba(214,190,134,0.6)';
-    pen.beginPath();
-    pen.ellipse(cx * w, cy * h, w * (0.02 + 0.02 * chance(cx * 9 + cy)), w * 0.02, 0.8, 0, 7);
-    pen.fill();
-  }
-  pen.filter = 'none';
+  softly(pen, 1.5, (layer) => edge(layer, w * 0.05, 'rgba(172,190,152,0.55)'));
+  softly(pen, 0.6, (layer) => {
+    for (let n = 0; n < 15; n++) edge(layer, w * (0.014 + 0.022 * chance(n + 21)), `rgba(${n % 3 ? '214,190,132' : '232,226,204'},${0.45 + 0.5 * chance(n + 22)})`, chance(n + 23) * 5.8, 0.03 + 0.16 * chance(n + 24) ** 2);
+    for (const [cx, cy] of [[0.035, 0.018], [0.965, 0.018], [0.035, 0.982], [0.965, 0.982]]) {
+      layer.fillStyle = 'rgba(214,190,134,0.6)';
+      layer.beginPath();
+      layer.ellipse(cx * w, cy * h, w * (0.02 + 0.02 * chance(cx * 9 + cy)), w * 0.02, 0.8, 0, 7);
+      layer.fill();
+    }
+  });
 }

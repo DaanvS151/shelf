@@ -4,7 +4,9 @@ import { chance, mix } from '../kit';
 import { walls, type Point } from '../musicbox/shapes';
 
 export const BORDER = 0.0535;
-const [WIDE, HIGH] = [1024, 512];
+export const PAINT = [1024, 512] as const;
+const [WIDE, HIGH] = PAINT;
+const SOME = 250; // flakes that are painted in one go
 const [LONG, ROUND] = [0.96, 0.145]; // metres of wood in the picture: along it, and round it from the wall to the glass
 
 /** `back`: where the wall is. The front of the frame stands before the face. */
@@ -18,9 +20,8 @@ export function frame(w: number, h: number, back: number): BufferGeometry {
   }).rotateX(Math.PI / 2); // what went up now comes forward
 }
 
-/** Two strips of wood: for the short sides above, for the long ones below. */
-export function flaking(pen: CanvasRenderingContext2D) {
-  [pen.canvas.width, pen.canvas.height] = [WIDE, HIGH];
+/** Two strips of wood: for the short sides above, for the long ones below. It stops after every part, so others can go first. */
+export function* flaking(pen: CanvasRenderingContext2D): Generator<void> {
   pen.fillStyle = '#ded8cc';
   pen.fillRect(0, 0, WIDE, HIGH);
   // Strokes of the brush, and dirt.
@@ -43,13 +44,13 @@ export function flaking(pen: CanvasRenderingContext2D) {
       patches.push([(x + Math.cos(a) * far * 1.25) * across, (top + strip * ROUND) * round, mix(0.0007, 0.0062, chance(n * 7 + k) ** 2.2) * Math.exp(-far * 14), n * 13 + k]);
     }
   }
-  const layer = (dx: number, dy: number, grow: number, tone: string) => {
+  const flakes = ([dx, dy]: Point, grow: number, tone: string, some: typeof patches) => {
     pen.beginPath();
-    for (const [x, y, r, seed] of patches) {
+    for (const [x, y, r, seed] of some) {
       for (let k = 0; k <= 9; k++) {
         const turn = (k / 9) * Math.PI * 2;
         const far = (r + grow) * mix(0.45, 1.25, chance(seed + (k % 9) * 0.37));
-        const to: [number, number] = [x + (Math.cos(turn) * far + dx) * across * 1.15, y + (Math.sin(turn) * far + dy) * round];
+        const to: Point = [x + (Math.cos(turn) * far + dx) * across * 1.15, y + (Math.sin(turn) * far + dy) * round];
         if (k) pen.lineTo(...to);
         else pen.moveTo(...to);
       }
@@ -58,9 +59,14 @@ export function flaking(pen: CanvasRenderingContext2D) {
     pen.fill('nonzero');
   };
   // The paint is thick: its edge catches the light on one side and throws a shadow on the other.
-  layer(0.0004, 0.0005, 0.0003, 'rgba(255,255,252,0.75)');
-  layer(0, 0, 0.0001, '#5d4a35');
-  layer(0.0002, 0.0003, -0.0002, '#94795a');
+  const layers: [to: Point, grow: number, tone: string][] = [[[0.0004, 0.0005], 0.0003, '#f7f5f0'], [[0, 0], 0.0001, '#5d4a35'], [[0.0002, 0.0003], -0.0002, '#94795a']];
+  for (const layer of layers) {
+    for (let from = 0; from < patches.length; from += SOME) {
+      yield;
+      flakes(...layer, patches.slice(from, from + SOME));
+    }
+  }
+  yield;
   pen.globalCompositeOperation = 'multiply';
   for (let n = 0; n < 160; n++) {
     pen.fillStyle = `rgba(150,128,100,${0.05 + 0.12 * chance(n + 5.5)})`;

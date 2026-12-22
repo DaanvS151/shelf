@@ -1,5 +1,5 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
-import { ArrowLeft, ArrowUp, Camera, ChevronRight, Mic, Square, SquarePen, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Camera, ChevronRight, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
@@ -9,8 +9,8 @@ import { Mentioned, SoundButton, TalkButton, Words } from '../components/Talker'
 import type { Book, Library } from '../data/library';
 import { heldIn } from '../data/types';
 import { nameOf, persona, personaOf, portrait, type Persona } from '../lib/persona';
-import { go, goBack } from '../lib/router';
-import { canHear, useSpeaker, useTalk, type Exchange } from '../lib/talk';
+import { go, goBack, reducedMotion } from '../lib/router';
+import { canHear, useSpeaker, useTalk, type Exchange, type Said } from '../lib/talk';
 
 const Egg = lazy(() => import('../eggs'));
 
@@ -22,6 +22,21 @@ function atHome(library: Library, { heard, said }: Exchange): string | undefined
   })?.who;
 }
 
+const BEAT = 1000;
+
+/** In a room the next one takes a moment before joining in, as people do. Read aloud they take turns anyway. */
+function useInTurn({ said, aloud }: Exchange & { aloud: boolean }): Said[] {
+  const [come, setCome] = useState(1);
+  if (!said.length && come > 1) setCome(1); // another question
+  const waiting = said.length > come && !aloud && !reducedMotion();
+  useEffect(() => {
+    if (!waiting) return;
+    const soon = setTimeout(() => setCome((n) => n + 1), BEAT);
+    return () => clearTimeout(soon);
+  }, [waiting, come]);
+  return waiting ? [...said.slice(0, come), { who: said[come].who, text: '', books: [] }] : said;
+}
+
 export default function AskScreen({ library, ask, about }: { library: Library; ask?: string; about?: string }) {
   const talk = useTalk(undefined, 'talk');
   const { room } = persona;
@@ -31,7 +46,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const [photo, setPhoto] = useState<{ file: File; url: string }>();
   const field = useRef<HTMLInputElement>(null);
   const book = about ? library.book(about) : undefined;
-  const lines = [...talk.past, talk].filter((e) => e.heard || e.said.length || e.trouble);
+  const now: Exchange = { ...talk, said: useInTurn(talk) };
+  const lines = [...talk.past, now].filter((e) => e.heard || e.said.length || e.trouble);
   const busy = talk.phase !== 'idle';
 
   // A question from somewhere else in the app is asked once.
@@ -52,18 +68,22 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
     const el = box.current;
     if (!el || !atEnd.current) return;
     const question = [...el.querySelectorAll<HTMLElement>('.mine')].at(-1);
-    el.scrollTo({ top: Math.min(el.scrollHeight - el.clientHeight, question ? question.offsetTop - 12 : Infinity) });
+    if (question) el.scrollTo({ top: Math.min(el.scrollHeight - el.clientHeight, question.offsetTop - 12) });
   });
 
-  // When it's about the book somebody comes from: once in a conversation.
+  // When it's about the book somebody comes from: once in a conversation, and not before the answer has been read.
   const [egg, setEgg] = useState<string>();
   const seen = useRef(new Set<string>());
-  const guest = busy ? atHome(library, talk) : undefined;
+  const guest = !busy || talk.aloud ? atHome(library, talk) : undefined;
+  const reading = talk.aloud ? 0 : Math.min(7000, 1500 + talk.answer.length * 25);
   useEffect(() => {
     if (!guest || seen.current.has(guest)) return;
-    seen.current.add(guest);
-    setEgg(guest);
-  }, [guest]);
+    const soon = setTimeout(() => {
+      seen.current.add(guest);
+      setEgg(guest);
+    }, reading);
+    return () => clearTimeout(soon);
+  }, [guest, reading]);
   const foot = useRef<HTMLElement>(null);
   const ground = useCallback(() => foot.current?.getBoundingClientRect().top, []);
 
@@ -112,7 +132,13 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         ) : (
           <ol aria-live="polite" aria-busy={busy}>
             {lines.map((exchange, n) => (
-              <Lines key={n} library={library} exchange={exchange} speaker={exchange === talk ? speaker : undefined} />
+              <Lines
+                key={n}
+                library={library}
+                exchange={exchange}
+                speaker={exchange === now ? speaker : undefined}
+                onAgain={n === lines.length - 1 && !busy ? talk.again : undefined}
+              />
             ))}
             {talk.phase === 'thinking' && (
               <li className="said said--soon">
@@ -201,7 +227,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   );
 }
 
-function Lines({ library, exchange, speaker }: { library: Library; exchange: Exchange; speaker?: string }) {
+function Lines({ library, exchange, speaker, onAgain }: { library: Library; exchange: Exchange; speaker?: string; onAgain?: () => void }) {
   return (
     <>
       {(exchange.heard || exchange.photo) && (
@@ -217,15 +243,23 @@ function Lines({ library, exchange, speaker }: { library: Library; exchange: Exc
             <Face who={who.key} speaking={speaker === who.key} />
             <div>
               <b>{who.name}</b>
-              <p>
-                <Words text={turn.text} />
-              </p>
+              <p>{turn.text ? <Words text={turn.text} /> : <i className="dots" aria-label={`${who.called} is about to speak`} />}</p>
               <Mentioned library={library} ids={turn.books} />
             </div>
           </li>
         );
       })}
-      {exchange.trouble && <li className="chat__trouble">{exchange.trouble}</li>}
+      {exchange.trouble && (
+        <li className="chat__trouble">
+          {exchange.trouble}
+          {exchange.heard && onAgain && (
+            <button type="button" onClick={onAgain}>
+              <RotateCcw aria-hidden />
+              Try again
+            </button>
+          )}
+        </li>
+      )}
     </>
   );
 }

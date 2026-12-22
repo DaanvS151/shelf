@@ -1,6 +1,6 @@
 /** Unpacks the figure: corners, triangles, how open each corner lies, and where the curls of his hair are. */
 import { BufferAttribute, BufferGeometry, Matrix4, Quaternion, Vector3 } from 'three';
-import { chance } from '../kit';
+import { chance, pause } from '../kit';
 import { FORM, SHAPE } from './shape';
 import { unpacked } from './unpack';
 
@@ -39,19 +39,24 @@ export async function form(): Promise<Form> {
     return out;
   };
 
+  // In short jobs, so no picture has to wait for all of it.
   const position = places(FORM.corners);
   const open = new Float32Array(FORM.corners);
   for (let n = 0, at = 0; n < open.length; n++) open[n] = (at += signed()) / 255;
+  await pause();
   const index = new Uint32Array((FORM.front + FORM.back + FORM.rest) * 3);
   for (let n = 0, met = 0; n < index.length; n++) {
     const back = next();
     index[n] = back ? met - back : met++;
   }
+  await pause();
   const whole = new BufferGeometry();
   whole.setAttribute('position', new BufferAttribute(position, 3));
   whole.setIndex(new BufferAttribute(index, 1));
   whole.computeVertexNormals();
+  await pause();
   const body = pictured(whole, open);
+  await pause();
 
   const at = places(FORM.curls);
   const up = Array.from({ length: 3 }, () => Array.from({ length: FORM.curls }, signed));

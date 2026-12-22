@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Library, names, type Hit } from './library';
-import type { Item, Snapshot, Unit } from './types';
+import { runOf, type Item, type Snapshot, type Unit } from './types';
 
 /** A library with only what a test is about. */
 const library = (parts: Partial<Snapshot>) =>
@@ -96,6 +96,14 @@ describe('search', () => {
     expect(found('masterpieces')).toEqual(['unsure: Treasury of World Masterpieces']);
   });
 
+  it('gives the pieces of a chess set on one shelf as one find', () => {
+    const piece = (id: string, label: string, shelf: string): Item => ({ id, label, shelf, kind: 'prop', order: 0, where: { room: '', unit: '', shelf: '', spot: '', label: '' } });
+    const set = library({ items: [piece('1', 'Chess pawn', 'a'), piece('2', 'Chess king', 'a'), piece('3', 'Chess queen', 'a'), piece('4', 'Chess pawn', 'b'), piece('5', 'Owl', 'a')] });
+    expect(set.search('chess').map((h) => h.kind === 'unknown' && [h.item.shelf, h.more])).toEqual(expect.arrayContaining([['a', 2], ['b', 0]]));
+    expect(set.search('chess')).toHaveLength(2);
+    expect(set.search('owl')).toHaveLength(1);
+  });
+
   it('says nothing for nothing, and for what is not there', () => {
     expect(found('')).toEqual([]);
     expect(found('  ')).toEqual([]);
@@ -140,6 +148,17 @@ describe('the list of titles', () => {
   });
 });
 
+it('sorts the titles once, however often they are asked for', () => {
+  const home = library(books(['The Hobbit'], ['Emma']));
+  expect(home.owned).toBe(home.owned);
+});
+
+it('takes all volumes for the run of a series nobody numbered', () => {
+  const [loose, first] = [{ title: 'The Iliad', extra: true }, { title: 'Dune', number: 1 }];
+  expect(runOf({ id: 's', name: 'Epic Cycle', volumes: [loose] })).toEqual([loose]);
+  expect(runOf({ id: 's', name: 'Dune', volumes: [loose, first] })).toEqual([first]);
+});
+
 it('writes the names under a title', () => {
   expect(names([])).toBe('');
   expect(names(['Terry Pratchett'])).toBe('Terry Pratchett');
@@ -181,6 +200,19 @@ describe('one book', () => {
 });
 
 describe('what needs doing', () => {
+  it('knows what I am in the middle of, and leaves out what others read or what is gone', () => {
+    const home = library({
+      ...books(['Dune'], ['Emma'], ['Saturday']),
+      states: [
+        { user: 'me', work: 'Dune', status: 'reading' },
+        { user: 'me', work: 'Emma', status: 'read' },
+        { user: 'somebody', work: 'Saturday', status: 'reading' },
+        { user: 'me', work: 'Given away', status: 'reading' },
+      ],
+    });
+    expect(home.underway.map((b) => b.work.title)).toEqual(['Dune']);
+  });
+
   it('keeps open questions, unread spines and ornaments apart', () => {
     const home = library({
       ...books(['Dune']),

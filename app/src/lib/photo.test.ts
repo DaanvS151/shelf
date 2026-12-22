@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cover, shrink } from './photo';
+import { shrink } from './photo';
 
 describe('a photo on its way to the server', () => {
   /** A browser that opens this photo as a picture of w × h. Returns the size of what was drawn. */
@@ -39,10 +39,4 @@ describe('a photo on its way to the server', () => {
     const strange = photo(5_000_000, 'image/heic');
     expect(await shrink(strange)).toBe(strange);
   });
-});
-
-it('a picture fills its frame, with as much cut off on either side', () => {
-  expect(cover(4000, 3000, 400, 400)).toEqual({ scale: 400 / 3000, x: (400 - 4000 * (400 / 3000)) / 2, y: 0 });
-  const { scale, x, y } = cover(300, 400, 600, 400);
-  expect([scale, x, y]).toEqual([2, 0, -200]);
 });

@@ -1,5 +1,5 @@
 /** A small stage for one ornament on its own page: turn it with a finger, tap it and see. */
-import { CanvasTexture, Color, EquirectangularReflectionMapping, Group, NeutralToneMapping, PerspectiveCamera, RepeatWrapping, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer } from 'three';
+import { CanvasTexture, Color, CustomToneMapping, EquirectangularReflectionMapping, Group, PerspectiveCamera, RepeatWrapping, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer } from 'three';
 import { moods, nothing, type Time } from '../light';
 import { maker } from './index';
 import { Kit, clamp, type Ornament, type Spec, type Where } from './kit';
@@ -32,7 +32,7 @@ export class Figure {
   constructor(private readonly canvas: HTMLCanvasElement, spec: Spec, private readonly hooks: FigureHooks, time: Time) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.outputColorSpace = SRGBColorSpace;
-    this.renderer.toneMapping = NeutralToneMapping;
+    this.renderer.toneMapping = CustomToneMapping; // the same colours as in the room, see light.ts
     this.renderer.toneMappingExposure = 1.25;
     this.renderer.setClearColor(0, 0);
     this.scene.add(this.table);

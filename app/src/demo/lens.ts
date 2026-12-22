@@ -16,14 +16,27 @@ Answer with JSON only: {"books":[{"title":"","authors":[""],"year":1965,"series"
 "confidence" is how sure you are of title and author, 0 to 1. "box" is where the book is in the
 photo, in thousandths of its width and height. No books: {"books":[]}.`;
 
-export async function look(photo: Blob, library: Library, instructions: string, signal?: AbortSignal | null): Promise<Verdict[]> {
+/** Somebody is looking for this book of ours on the shelf in the photo (backend ai/lens.py). */
+function lookingFor(wanted: Id, library: Library): string {
+  const book = library.book(wanted);
+  if (!book) return '';
+  const name = [book.work.title, book.authors.map((a) => a.name).join(', ')].filter(Boolean).join(' by ');
+  return `
+Somebody stands at a shelf and looks for ${name}. Look at every spine. List that book first if its
+title can really be read in this photo, with a tight box round it; leave it out if it can't. Then
+list the other books you can read, spread over the whole photo, each with its box: they tell which
+shelf this is.
+`;
+}
+
+export async function look(photo: Blob, library: Library, instructions: string, signal?: AbortSignal | null, wanted?: Id): Promise<Verdict[]> {
   const image = await load(photo);
   const small = await cut(image, [0, 0, image.width, image.height], 1500);
   image.close();
   const sample = await claude();
   let read: { books?: Raw[] };
   try {
-    read = await sample.json<{ books?: Raw[] }>(`${instructions}\n${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
+    read = await sample.json<{ books?: Raw[] }>(`${instructions}\n${wanted ? lookingFor(wanted, library) : ''}${FORMAT}`, { images: [small], modelTier: 'default', signal: signal ?? undefined, cache: false });
   } catch (error) {
     throw explain(error);
   }

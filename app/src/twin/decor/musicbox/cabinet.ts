@@ -11,8 +11,6 @@ export interface Sizes {
   /** The rim of the box, and the height of its lid. */
   rim: number;
   lid: number;
-  /** Where the wood starts, below the foot: a shelf may lie lower than was measured. */
-  low: number;
 }
 
 // The picture: front (with the lid above it), top, side; all of them as wide as the box.
@@ -20,14 +18,14 @@ const [WIDE, HIGH] = [768, 1152];
 const PARTS = { front: [0, 450], top: [450, 345], side: [795, 357] } as const;
 const OVER = 0.008; // wood above the upper edge, for what bends over
 
-export function wood({ w, d, rim, lid, low }: Sizes): { body: BufferGeometry; cover: BufferGeometry } {
-  const high = rim + lid + OVER - low;
+export function wood({ w, d, rim, lid }: Sizes): { body: BufferGeometry; cover: BufferGeometry } {
+  const high = rim + lid + OVER;
   const spot = (part: keyof typeof PARTS, x: number, share: number): [number, number] => [0.5 + (x / w) * 0.998, 1 - (PARTS[part][0] + clamp(share, 0.003, 0.997) * PARTS[part][1]) / HIGH];
   const on = (from: number, bend: number) => (side: number, along: number, up: number, path: number) => {
     const y = from + up + bend * path;
-    return side % 2 ? spot('side', along - (w - d) / 2, 1 - (y - low) / high) : spot('front', along, 1 - (y - low) / high);
+    return side % 2 ? spot('side', along - (w - d) / 2, 1 - y / high) : spot('front', along, 1 - y / high);
   };
-  const outside: Point[] = [[0.0016, low], [0.0004, low + 0.0006], [0, low + 0.002], [0, low + 0.004], [0, rim - 0.004], [0, rim - 0.0018], [0.0005, rim - 0.0005], [0.0018, rim], [0.003, rim]];
+  const outside: Point[] = [[0.0016, 0], [0.0004, 0.0006], [0, 0.002], [0, 0.004], [0, rim - 0.004], [0, rim - 0.0018], [0.0005, rim - 0.0005], [0.0018, rim], [0.003, rim]];
   const inside: Point[] = [[0.003, rim], [0.0058, rim], [WALL, rim - 0.0011], [WALL, rim - 0.004]];
   const r = 0.005;
   const edge = Array.from({ length: 6 }, (_, n): Point => [r * (1 - Math.cos((n / 5) * (Math.PI / 2))), lid - r * (1 - Math.sin((n / 5) * (Math.PI / 2)))]);
@@ -54,7 +52,7 @@ export function wood({ w, d, rim, lid, low }: Sizes): { body: BufferGeometry; co
 }
 
 /** Dark walnut with a thin line of maple let into it. */
-export function walnut(kit: Kit, { w, d, rim, lid, low }: Sizes) {
+export function walnut(kit: Kit, { w, d, rim, lid }: Sizes) {
   const across = WIDE / w;
   return kit.drawn(WIDE, HIGH, (pen) => {
     const part = (name: keyof typeof PARTS, tall: number, seed: number, draw: () => void) => {
@@ -69,7 +67,7 @@ export function walnut(kit: Kit, { w, d, rim, lid, low }: Sizes) {
       draw();
       pen.restore();
     };
-    const high = rim + lid + OVER - low;
+    const high = rim + lid + OVER;
     const sides = (wide: number) => () => {
       const edge = lid + OVER;
       line(pen, 0, edge - 0.009, wide, edge - 0.009);

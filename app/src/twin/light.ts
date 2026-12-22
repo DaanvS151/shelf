@@ -1,10 +1,29 @@
 /** Shader pieces shared by the room and the books, and the values that all of them follow. */
-import { DataTexture, Vector2, Vector3, Vector4, type Texture } from 'three';
+import { DataTexture, ShaderChunk, Vector2, Vector3, Vector4, type Texture } from 'three';
 
 export type Time = 'day' | 'evening';
 
 export const nothing = new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
 nothing.needsUpdate = true;
+
+/**
+ * How bright light becomes a colour on the screen (three's CustomToneMapping): as its neutral one,
+ * but without taking the darkest channel away. That turned the dark inside of a shelf into a hole
+ * and dark blue into ink.
+ */
+ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  /* glsl */ `
+vec3 CustomToneMapping(vec3 color) {
+  color *= toneMappingExposure;
+  float x = min(color.r, min(color.g, color.b));
+  color -= 0.25 * (x < 0.08 ? x - 6.25 * x * x : 0.04);
+  float peak = max(color.r, max(color.g, color.b));
+  if (peak < 0.76) return color;
+  float newPeak = 1.0 - 0.0576 / (peak - 0.52);
+  return mix(color * newPeak / peak, vec3(newPeak), 1.0 - 1.0 / (0.15 * (peak - newPeak) + 1.0));
+}`,
+);
 
 /** One set for a whole scene: change a value here and every surface follows. */
 export function moods() {
@@ -32,11 +51,12 @@ uniform vec4 shade;
 // Light is stored as a cube root, so the dark corners have enough steps.
 vec3 unpack(vec4 t, float scale) { return t.rgb * t.rgb * t.rgb * scale; }
 
-// Sunlight is many times brighter than the rest of a room. An eye adapts; so does this.
+// Sunlight is many times brighter than the rest of a room, and a corner many times darker. An eye
+// adapts to both; so does this.
 vec3 seenLight(vec3 day, vec3 night) {
   vec3 l = mix(day, night * vec3(1.18, 1.46, 1.86), evening);
   float m = max(max(l.r, l.g), max(l.b, 1e-4));
-  return l * (1.75 * (1.0 - exp(-m / 1.2)) / m);
+  return l * (1.75 * (1.0 - exp(-pow(m / 1.2, 0.78))) / m);
 }
 
 vec3 mirror(vec3 d, float blur) {

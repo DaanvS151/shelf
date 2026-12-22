@@ -8,6 +8,7 @@ import { clothFor } from '../components/Cover';
 import { sizeOf } from '../components/Spine';
 import type { Library } from '../data/library';
 import type { Compartment, Id, Item, Unit } from '../data/types';
+import type { Placed } from './decor';
 import { kindOf } from './decor/kinds';
 
 export type Order = 'real' | 'colour' | 'height' | 'author' | 'year';
@@ -30,6 +31,8 @@ export interface Pose {
   roll: number;
   /** Round its own height: a quarter turn back shows the front cover. */
   yaw: number;
+  /** Shown thinner than measured, where it lies on another. */
+  thick?: number;
 }
 
 /** What is written on a shelf when the books are sorted. */
@@ -82,6 +85,12 @@ export function solidsOf(library: Library, unit: Unit): Solid[] {
     }),
   );
 }
+
+/** Without the things that are drawn as a book already, such as a notebook: each thing is there once. */
+export const withoutSolids = (ornaments: Placed[], solids: Solid[]): Placed[] => {
+  const solid = new Set(solids.map((s) => s.id));
+  return ornaments.filter((o) => !solid.has(o.id));
+};
 
 // ---------------------------------------------------------------------------- as it is
 
@@ -137,7 +146,10 @@ export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): A
     }
     poses.set(s.id, { x: found ?? space.right - t, y: space.floor + h / 2, z: found ? FRONT : 0.012, roll: 0, yaw: 0 });
   }
-  for (const space of spaces.values()) settle(space, solids, poses);
+  for (const space of spaces.values()) {
+    unmix(space, solids, poses);
+    settle(space, solids, poses);
+  }
   return { poses, plates: [] };
 }
 
@@ -154,7 +166,8 @@ export const blocksOf = (solids: Solid[], poses: Map<Id, Pose>, shelf: Id): Bloc
   solids.flatMap((s) => {
     const p = poses.get(s.id);
     if (!p || s.item.shelf !== shelf) return [];
-    const [t, h, deep] = s.size;
+    const [measured, h, deep] = s.size;
+    const t = p.thick ?? measured;
     if (s.faceOut) return { id: s.id, left: p.x, right: p.x + deep, low: p.y - h / 2, high: p.y + h / 2 };
     const [c, sn] = [Math.abs(Math.cos(p.roll)), Math.abs(Math.sin(p.roll))];
     const [w, up] = [(t * c + h * sn) / 2, (h * c + t * sn) / 2];
@@ -180,6 +193,22 @@ function settle(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
     }
     done.push(b);
   }
+}
+
+/** A slanted pile was measured in upright boxes, which overlap. Where two lying books do, each gives way half. */
+function unmix(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
+  const lying = solids.filter((s) => s.item.flat && !s.faceOut);
+  const measured = new Map(lying.map((s) => [s.id, s.size[0]]));
+  const pile = blocksOf(lying, poses, space.shelf).sort((a, b) => a.low + a.high - b.low - b.high);
+  for (const [n, b] of pile.entries())
+    for (const under of pile.slice(0, n)) {
+      const both = under.high - b.low;
+      if (both < 0.0005 || Math.min(under.right, b.right) - Math.max(under.left, b.left) < 0.5 * Math.min(under.right - under.left, b.right - b.left)) continue;
+      const spare = (block: Block) => Math.max(0, block.high - block.low - 0.4 * measured.get(block.id)!); // something of it stays
+      under.high -= Math.min(both / 2, spare(under));
+      b.low += Math.min(both / 2, spare(b));
+    }
+  for (const b of pile) poses.set(b.id, { ...poses.get(b.id)!, y: (b.low + b.high) / 2, thick: b.high - b.low });
 }
 
 // ------------------------------------------------------------------------------ sorted

@@ -1,7 +1,8 @@
 /** One book: where it is, what it is about, and what you can do with it. */
-import { ArrowUpFromLine, Box as Cube, Check, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
+import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
+import { About } from '../components/About';
 import { Faces } from '../components/Faces';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Empty, Link, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
@@ -291,24 +292,17 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
       ) : (
         !away && <p>Place unknown. Move it to a shelf, or scan the shelf it stands on.</p>
       )}
-    </section>
-  );
-}
-
-function About({ text, lines = 7 }: { text: string; lines?: number }) {
-  const [all, setAll] = useState(false);
-  const long = text.length > lines * 60;
-  return (
-    <div className="about">
-      <p className={all || !long ? '' : 'is-cut'} style={{ WebkitLineClamp: lines }}>
-        {text}
-      </p>
-      {long && !all && (
-        <button type="button" className="textlink" onClick={() => setAll(true)}>
-          Read on
-        </button>
+      {(copy.status === 'on_shelf' || copy.status === 'missing') && (
+        <Link className="where__find" to={`/lens?find=${book.work.id}`}>
+          <Camera aria-hidden />
+          <span>
+            Find it with the camera
+            <small>{item ? 'It lights up on your photo' : 'Photograph a shelf and see if it’s there'}</small>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
       )}
-    </div>
+    </section>
   );
 }
 

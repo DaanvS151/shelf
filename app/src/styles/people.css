@@ -242,6 +242,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A small phone needs the room for the name; the faces are below as well. */
+@media (max-width: 380px) {
+  .chat__who .face + .face {
+    display: none;
+  }
+}
 .chat__who > svg {
   flex: none;
   width: 18px;
@@ -249,6 +255,7 @@
   color: var(--ink-2);
 }
 .chat__said {
+  position: relative; /* where a question stands is measured from here */
   overflow: hidden auto;
   overscroll-behavior: contain;
 }
@@ -287,10 +294,6 @@
   grid-template-columns: 38px minmax(0, 1fr);
   gap: 10px;
   animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-/* The next one waits a moment before joining in, as people do. */
-.said + .said:not(.said--soon) {
-  animation-delay: 0.35s;
 }
 .said > div {
   justify-self: start;
@@ -336,12 +339,17 @@
   font-size: 14.5px;
 }
 .dots {
+  display: block;
   width: 34px;
   height: 8px;
   background: radial-gradient(circle, currentColor 3.4px, transparent 4px) 0 0 / 12px 8px repeat-x;
   -webkit-mask: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.25) 50%, #000 80%) 0 0 / 200% 100%;
   mask: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.25) 50%, #000 80%) 0 0 / 200% 100%;
   animation: dots 1s linear infinite;
+}
+.said > div > p > .dots {
+  margin: 8px 0;
+  color: var(--ink-2);
 }
 @keyframes dots {
   to {
@@ -350,7 +358,24 @@
   }
 }
 .chat__trouble {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
   color: var(--ribbon);
+}
+.chat__trouble button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.chat__trouble svg {
+  width: 17px;
 }
 .chat__foot {
   display: grid;
@@ -582,8 +607,5 @@
   .face.is-speaking,
   .dots {
     animation: none;
-  }
-  .said + .said:not(.said--soon) {
-    animation-delay: 0s;
   }
 }

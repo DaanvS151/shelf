@@ -103,6 +103,11 @@
   background: linear-gradient(var(--wall), var(--wall-low));
   color: var(--on-wall);
 }
+.wall__top,
+.wall__search {
+  max-width: 760px;
+  margin-inline: auto;
+}
 .wall__top {
   display: flex;
   align-items: center;
@@ -124,7 +129,6 @@
   font-weight: 650;
 }
 .wall__search {
-  max-width: 760px;
   padding: 14px var(--side) 0;
 }
 .wall--slim {
@@ -134,7 +138,6 @@
   background: var(--wall);
 }
 .wall--slim .wall__search {
-  margin-inline: auto;
   padding-block: calc(12px + env(safe-area-inset-top)) 12px;
 }
 .search {
@@ -189,10 +192,10 @@
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  background: linear-gradient(to top, var(--board) 34px, transparent 34px);
+  background: linear-gradient(to top, var(--board) 39px, var(--board-edge) 39px 40px, transparent 40px);
 }
 .walk--empty {
-  height: 34px;
+  height: 40px;
 }
 .walk::-webkit-scrollbar {
   display: none;
@@ -212,18 +215,20 @@
   left: var(--side);
   width: max-content;
   max-width: calc(100vw - 36px);
-  height: 34px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  height: 40px;
   color: #e9edf0;
   font-size: 13.5px;
   font-weight: 600;
-  line-height: 34px;
-  box-shadow: 0 -34px 0 -33px var(--board-edge);
+  line-height: 40px;
+}
+.walk figcaption a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .walk figcaption span {
-  color: #a9b4bc;
+  color: #ccd4da;
   font-weight: 500;
 }
 .row {
@@ -247,6 +252,24 @@
   z-index: 1;
 }
 
+/* Four ways into all the books. */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.ways a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: var(--round);
+  background: var(--soft);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.ways a:active {
+  scale: 0.97;
+}
 .ask {
   display: flex;
   align-items: center;
@@ -290,6 +313,10 @@
   overflow: hidden;
   border-bottom: 5px solid var(--board);
 }
+.volumes--all {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 .volumes__gap,
 .volumes__own {
   display: grid;
@@ -325,15 +352,13 @@
 }
 .gap {
   display: grid;
-  max-width: 260px;
+  align-content: start;
+  max-width: 220px;
   line-height: 1.3;
   scroll-snap-align: start;
 }
 .gap b {
   margin-top: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .places {
   display: grid;
@@ -342,6 +367,7 @@
 }
 .placecard {
   display: grid;
+  align-content: start;
   line-height: 1.3;
 }
 .placecard img,
@@ -379,11 +405,18 @@
   padding: 10px 0;
   text-align: left;
   border-bottom: 1px solid var(--line);
-  content-visibility: auto;
-  contain-intrinsic-height: auto 70px;
 }
 .bookrow:last-child {
   border-bottom: 0;
+}
+.letter > :not(:last-child) .bookrow:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.bookrow__spine {
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 46px;
 }
 .bookrow__text {
   flex: 1;
@@ -399,14 +432,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bookrow__place {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.bookrow__text > .is-away,
+.bookrow__text > .bookrow__place {
+  white-space: normal; /* where it stands is what somebody came for */
+  text-wrap: pretty;
 }
-.bookrow__place svg {
+.bookrow__place svg.lucide {
   width: 14px;
   height: 14px;
+  vertical-align: -2px;
 }
 .is-away,
 .is-missing {
@@ -432,7 +466,7 @@
   padding: 4px var(--side) 0;
 }
 .book__head h1 {
-  font-size: clamp(25px, 7.2vw, 36px);
+  font-size: clamp(21px, 10.8vw - 17px, 36px); /* "Frankenstein" stays whole on a narrow phone */
   letter-spacing: -0.01em;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -447,6 +481,9 @@
   font-weight: 600;
 }
 .book__by a {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
   text-decoration: underline;
   text-decoration-color: rgb(255 255 255 / 0.4);
   text-underline-offset: 3px;
@@ -513,7 +550,7 @@
 .held {
   position: relative;
   display: block;
-  margin: 0 16px 10px 22px;
+  margin: 0 10px 10px 12px;
   perspective: 900px;
   perspective-origin: 50% 36%;
   touch-action: pan-y;
@@ -663,12 +700,37 @@
   font-size: 14.5px;
   font-weight: 600;
 }
+.where__find {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--round);
+  background: var(--soft);
+  font-weight: 600;
+}
+.where__find > span {
+  flex: 1;
+}
+.where__find small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 400;
+}
+.where__find > svg:first-child {
+  color: var(--action);
+}
+.where__find > svg:last-child {
+  color: var(--ink-2);
+}
 .place {
   position: relative;
   aspect-ratio: 4 / 3;
   margin: 14px calc(var(--side) * -1) 0;
   overflow: hidden;
-  background: var(--board);
+  background: #15191d;
   cursor: zoom-in;
 }
 .place.is-near {
@@ -734,6 +796,16 @@
     border-radius: var(--round);
   }
 }
+/* On its side, a phone has to show more than a photo. */
+@media (max-height: 560px) {
+  .place {
+    aspect-ratio: auto;
+    height: 62dvh;
+  }
+  .letters {
+    font-size: 8.5px;
+  }
+}
 .actions {
   display: grid;
   grid-auto-flow: column;
@@ -765,6 +837,9 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.life {
+  margin-bottom: 6px;
 }
 .about + .source {
   margin-top: 8px;
@@ -882,12 +957,57 @@
 }
 .letter {
   margin-top: 18px;
+  scroll-margin-top: -24px; /* right under the bar */
+}
+/* The alphabet along the edge, for a thumb. The letter it is at comes out beside it, or it would be hidden. */
+.list--books {
+  padding-right: 30px;
+}
+.letters {
+  position: fixed;
+  z-index: 4;
+  top: calc(64px + env(safe-area-inset-top));
+  right: max(0px, calc((100vw - 92px - 760px) / 2 - 34px));
+  bottom: calc(var(--nav) + 24px);
+  display: flex;
+  flex-direction: column;
+  width: 26px;
+  max-height: 620px;
+  margin-block: auto;
+  color: var(--ink-2);
+  font: 600 11px/1 var(--ui);
+  text-align: center;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.letters span {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.letters .is-here {
+  color: var(--ribbon);
+}
+.letters b {
+  position: absolute;
+  right: 38px;
+  min-width: 64px;
+  padding: 12px 14px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--ribbon-solid);
+  color: #fff;
+  font: 650 32px/1.1 var(--title);
 }
 .letter > h2 {
   position: sticky;
   top: calc(56px + env(safe-area-inset-top));
   z-index: 1;
-  padding: 4px 0;
+  margin-inline: calc(var(--side) * -1) 0; /* as wide as the shadow of a cover */
+  padding: 4px 0 4px var(--side);
   background: var(--bg);
   font-size: 20px;
   color: var(--ink-2);
@@ -918,32 +1038,70 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  margin-block: -10px;
   color: var(--action);
   font-size: 14.5px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
+}
+.beside a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  text-wrap: balance;
 }
 .beside > :last-child {
+  justify-content: end;
   text-align: right;
 }
 .key {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  gap: 4px 18px;
+  margin-top: 12px;
   color: var(--ink-2);
-  font-size: 14.5px;
+  font-size: 14px;
 }
 .key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.key i {
   width: 14px;
   height: 14px;
   border-radius: 4px;
 }
-.key span:not(:first-child) {
-  margin-left: 12px;
-}
 .gap-above {
   margin-top: 16px;
+}
+
+/* A question on a wide screen: what was seen on the left, the answer beside it. */
+@media (min-width: 760px) {
+  .review > .topbar {
+    padding-inline: max(8px, calc((100% - 1180px) / 2 + 8px));
+  }
+  .review .review__card {
+    display: grid;
+    grid-template: auto 1fr / 1.1fr 1fr;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-left: var(--side);
+  }
+  .review__card > .place {
+    border-radius: var(--round) var(--round) 0 0;
+  }
+  .review__card > .closer {
+    align-self: start;
+    border-radius: 0 0 var(--round) var(--round);
+  }
+  .review__card > .page {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    width: 100%;
+    padding-block: 0 24px;
+  }
 }
 
 /* ------------------------------------------------------ drawings of a bookcase */

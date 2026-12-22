@@ -9,7 +9,7 @@ import type { Box, Copy, Id, Item, Snapshot } from '../data/types';
 import { ordinal } from '../lib/text';
 import { breather } from './image';
 import { around, lay, match, median, middle, onto, reach, share, type Lie } from './lay';
-import { sameBook, sameTitle } from './match';
+import { sameBook, sameSpine, sameTitle } from './match';
 import type { Seen } from './reading';
 import { candidate, inOrder, worded, type Found, type Shelf } from './shelf';
 
@@ -21,6 +21,8 @@ export interface View {
   /** The photo is exactly the front of the shelf, so places in it are places on the shelf. */
   exact?: boolean;
   seen: Seen[];
+  /** Where the photo lies, when that is known already. */
+  lie?: Lie;
 }
 
 /** A thing in its place on the shelf; `box` is in millimetres here. */
@@ -29,6 +31,8 @@ interface Sight extends Seen {
   who?: Id;
   /** The copy we have that this is. */
   copy?: Copy;
+  /** The copy that stood in this very place, when it may still be that one. */
+  maybe?: Copy;
   photo: View;
   /** It runs over the edge of the photo. */
   cut: boolean;
@@ -51,6 +55,10 @@ const isAway = (copy: Copy) => copy.status === 'lent' || copy.status === 'out';
 export const settle = (shelf: Shelf, views: View[], overview: boolean, scannedBefore: (shelf: Id) => boolean): Promise<Report> =>
   new Settlement(shelf, views, overview, scannedBefore).run();
 
+/** What was seen on a photo, with its boxes in pixels. */
+const inPixels = ({ seen, width, height }: View, who: Map<Seen, Id>) =>
+  seen.map((s) => ({ ...s, who: who.get(s), box: s.box.map((v, n) => (v / 1000) * (n % 2 ? height : width)) as Box }));
+
 class Settlement {
   private readonly breathe = breather();
   /** The library as it was before the scan. */
@@ -63,7 +71,7 @@ class Settlement {
 
   constructor(
     private readonly shelf: Shelf,
-    private readonly views: View[],
+    private views: View[],
     private readonly overview: boolean,
     private readonly scannedBefore: (shelf: Id) => boolean,
   ) {
@@ -72,6 +80,7 @@ class Settlement {
 
   async run(): Promise<Report> {
     const who = await this.whoIsWho();
+    await this.spread(who);
     const shelves = [...new Set(this.views.map((v) => v.shelf))];
     for (const id of shelves) this.stands.set(id, await this.look(id, who));
     this.assign();
@@ -126,11 +135,37 @@ class Settlement {
     return best;
   }
 
+  /** A photo often runs on past the end of its shelf. What stands on the next one goes there. */
+  private async spread(who: Map<Seen, Id>) {
+    const views: View[] = [];
+    for (const view of this.views) {
+      const { shelf, seen } = view;
+      const things = inPixels(view, who);
+      const [front, marks] = [this.shelf.floorOf(shelf), this.marksOn(shelf)];
+      const lie = view.exact ? undefined : await lay(things, [view.width, view.height], front, marks, [], this.breathe);
+      if (!lie || lie.guess) {
+        views.push(view);
+        continue;
+      }
+      const others = this.before.shelves.get(shelf)!.unit.compartments.filter((c) => c.id !== shelf).map((c) => ({ id: c.id, front: this.shelf.floorOf(c.id) }));
+      const on = things.map(({ box }) => {
+        const [x, y] = [middle(onto(lie, box)), (onto(lie, box)[1] + onto(lie, box)[3]) / 2];
+        const holds = ([x0, y0, x1, y1]: Box) => x > x0 && x < x1 && y > y0 && y < y1;
+        const beside = x < front[0] - 10 || x > front[2] + 10;
+        return (beside && others.find((o) => holds(o.front))?.id) || shelf;
+      });
+      for (const id of new Set([shelf, ...on])) views.push({ ...view, shelf: id, seen: seen.filter((_, n) => on[n] === id), lie: id === shelf ? undefined : lie });
+    }
+    this.views = views.filter((v) => v.seen.length);
+  }
+
+  private marksOn = (shelf: Id) => this.before.itemsOn(shelf).flatMap((i) => (i.box ? [{ box: i.box, who: this.workOf(i) }] : []));
+
   /** Lays the photos of a shelf on it, the one with the most books we know first. */
   private async look(id: Id, who: Map<Seen, Id>): Promise<Stand> {
     const front = this.shelf.floorOf(id);
     const old = this.before.itemsOn(id);
-    const marks = old.flatMap((i) => (i.box ? [{ box: i.box, who: this.workOf(i) }] : []));
+    const marks = this.marksOn(id);
     const stand: Stand = { old, sights: [], parts: [] };
     const rest = this.views.filter((v) => v.shelf === id);
     while (rest.length) {
@@ -139,10 +174,10 @@ class Settlement {
       const photo = rest.reduce((a, b) => (count(b) > count(a) ? b : a));
       rest.splice(rest.indexOf(photo), 1);
       const [w, h] = [photo.width, photo.height];
-      const things = photo.seen.map((s) => ({ ...s, who: who.get(s), box: s.box.map((v, n) => (v / 1000) * (n % 2 ? h : w)) as Box }));
+      const things = inPixels(photo, who);
       const lie: Lie = photo.exact
         ? { across: [(front[2] - front[0]) / w, front[0]], down: [(front[3] - front[1]) / h, front[1]] }
-        : await lay(things, [w, h], front, marks, stand.sights, this.breathe);
+        : (photo.lie ?? (await lay(things, [w, h], front, marks, stand.sights, this.breathe)));
       const sights = once(things.map((t, n) => ({ ...t, photo, guess: lie.guess, cut: !photo.exact && photo.seen[n].box.some((v, k) => (k < 2 ? v < 8 : v > 992)), box: onShelf(front, onto(lie, t.box)) })));
       if (!lie.guess) stand.parts.push({ of: reach(lie, [w, h], front, sights.map((s) => s.box)), things: sights.length });
       stand.sights = together(stand.sights, sights);
@@ -153,13 +188,20 @@ class Settlement {
 
   /** Every book is the copy of it that stood nearest, the nearest of all first. */
   private assign() {
-    const pairs = [...this.stands].flatMap(([id, { sights }]) =>
-      sights.flatMap((sight) =>
-        (this.before.book(sight.who ?? '')?.copies ?? []).flatMap((copy) => {
+    const pairs = [...this.stands].flatMap(([id, { old, sights }]) =>
+      sights.flatMap((sight) => {
+        const byTitle = (this.before.book(sight.who ?? '')?.copies ?? []).flatMap((copy) => {
           const far = copy.work === sight.who ? this.distance(copy, sight, id) : undefined;
           return far === undefined ? [] : [{ sight, copy, far }];
-        }),
-      ),
+        });
+        if (byTitle.some((p) => p.far < 0.5)) return byTitle;
+        // The same words on the spine of a book that stood on this shelf: another title was made of them this time.
+        const bySpine = old.flatMap((item) => {
+          const copy = this.before.copies.get(item.copy ?? '');
+          return copy && !isAway(copy) && this.isSpine(sight, copy, isSpot(item, sight.box)) === 'same' ? [{ sight, copy, far: 0.6 + off(item, sight.box) / 1e5 }] : [];
+        });
+        return [...byTitle, ...bySpine];
+      }),
     );
     const taken = new Set<Id>();
     const take = (sight: Sight, copy: Copy) => {
@@ -176,6 +218,36 @@ class Settlement {
         if (copy && !isAway(copy)) take(sight, copy);
       }
     }
+    if (this.overview) return;
+    // Read as something that isn't a book, in the place of a book that it could be: a box set, say. We knew better.
+    for (const { old, sights } of this.stands.values()) {
+      for (const sight of sights) {
+        const copy = sight.object && !sight.guess ? this.freeAt(sight, old, taken) : undefined;
+        if (copy && this.isSpine(sight, copy) !== 'other') take(sight, copy);
+      }
+    }
+    // Read as something else, but in the place of a book that isn't seen anywhere: only a person can tell.
+    for (const { old, sights } of this.stands.values()) {
+      for (const sight of sights) {
+        if (sight.copy || !sight.book || sight.guess) continue;
+        const copy = this.freeAt(sight, old, taken);
+        if (!copy || (sight.confidence >= 0.8 && this.isSpine(sight, copy) === 'other')) continue;
+        sight.maybe = copy;
+        taken.add(copy.id);
+      }
+    }
+  }
+
+  /** The book that stood in this very place, if it isn't seen anywhere. */
+  private freeAt({ box }: Sight, old: Item[], taken: Set<Id>): Copy | undefined {
+    const free = old.filter((i) => i.copy && !taken.has(i.copy) && isSpot(i, box)).sort((a, b) => off(a, box) - off(b, box))[0];
+    const copy = this.before.copies.get(free?.copy ?? '');
+    return copy && !isAway(copy) ? copy : undefined;
+  }
+
+  private isSpine({ book, object, text = '' }: Sight, copy: Copy, there?: boolean) {
+    const title = book?.title ?? object;
+    return title && copy.text ? sameSpine({ title, text }, { title: this.titleOf(copy) ?? '', text: copy.text }, there) : 'other';
   }
 
   /** How far this copy has come if it stands here now; undefined when it can't be the one. */
@@ -202,6 +274,7 @@ class Settlement {
     const { box, image, colour, book, object, confidence } = sight;
     const item: Item = { id: crypto.randomUUID(), kind: 'book', shelf, box, image, colour, flat: sight.flat || undefined, lean: sight.lean || undefined, far: this.overview || undefined, where: this.shelf.whereOf(shelf) };
     if (sight.copy) return this.known(item, sight.copy);
+    if (sight.maybe) return this.doubted(item, sight, sight.maybe);
     // An ornament keeps its name, which may be one that somebody gave it.
     const thing = book || sight.guess ? undefined : old.find((i) => i.kind === 'prop' && i.box && match(i.box, box) >= (object ? 0.3 : 0.5));
     if (object || thing) return { ...item, id: thing?.id ?? item.id, kind: 'prop', label: thing?.label ?? object };
@@ -225,9 +298,18 @@ class Settlement {
     return { ...item, id: place?.id ?? item.id, copy: copy.id };
   }
 
-  private fresh(item: Item, { who, book, confidence }: Sight): Item {
+  /** The book that stood here stays, with a question: is this still that one? */
+  private doubted(item: Item, { book, text, confidence }: Sight, copy: Copy): Item {
+    const { id } = this.before.placeOf(copy)!;
+    const work = this.before.works.get(copy.work)!;
+    this.entries.push({ type: 'to_review', compartment: item.shelf, placement: id, title: work.title });
+    const asked = { title: work.title, authors: this.shelf.namesOf(work), year: work.year, raw: { title: work.title, work_id: work.id } };
+    return { ...item, id, copy: copy.id, question: { candidate: asked, options: [candidate(book!)], confidence, why: `${work.title} stood here. The spine now reads "${text || book!.title}".` } };
+  }
+
+  private fresh(item: Item, { who, book, text, confidence }: Sight): Item {
     const work = this.before.works.has(who!) ? who! : this.shelf.save(book!);
-    const copy = this.shelf.addCopy(work, { language: book!.language, spine: item.image });
+    const copy = this.shelf.addCopy(work, { language: book!.language, spine: item.image, text });
     const { works, copies } = this.shelf.library;
     if (this.overview) this.changed.set(copy, { ...copies.get(copy)!, sure: confidence }); // from close by it may turn out to be another
     this.entries.push({ type: 'new', compartment: item.shelf, copy, title: works.get(work)?.title, again: this.shelf.library.book(work)!.copies.length > 1 || undefined });
@@ -237,12 +319,13 @@ class Settlement {
   /** What stood here and wasn't seen: it stays, unless a photo shows that it has gone. */
   private staying(shelf: Id, { old, sights, parts }: Stand, here: Set<Id>): Item[] {
     const elsewhere = new Set([...this.stands.values()].flatMap((s) => s.sights.flatMap((x) => x.copy?.id ?? [])));
-    const photoOf = (item?: Item) => sights.find((s) => item?.copy && s.copy?.id === item.copy)?.photo;
+    const photoOf = (item?: Item) => sights.find((s) => item?.copy && (s.copy ?? s.maybe)?.id === item.copy)?.photo;
     return old.filter((item, n) => {
       if (here.has(item.id) || elsewhere.has(item.copy ?? '')) return false;
       // Where a photo shows much less than stood there, not everything in it was read. Then only a gap between two books tells something.
       const gap = Boolean(photoOf(old[n - 1])) && photoOf(old[n - 1]) === photoOf(old[n + 1]);
-      const gone = gap || parts.some((p) => covers(p.of, item) && p.things >= 0.7 * old.filter((i) => covers(p.of, i)).length);
+      const shown = parts.filter((p) => covers(p.of, item));
+      const gone = shown.length ? gap || shown.some((p) => p.things >= 0.7 * old.filter((i) => covers(p.of, i)).length) : gap && !item.box;
       const copy = item.copy && this.before.copies.get(item.copy);
       if (!copy) return !gone && !sights.some((s) => item.box && share(s.box, item.box) >= 0.5);
       if (!gone || isAway(copy)) return true;
@@ -262,6 +345,11 @@ function onShelf([x0, y0, x1, y1]: Box, [a, b, c, d]: Box): Box {
   const [top, foot] = [b, d].map((y) => Math.min(y1, Math.max(y0, y)));
   return [left, top, right, y1 - foot < 12 ? y1 : foot];
 }
+
+/** How far something is from where an item stood, in millimetres. */
+const off = ({ box: a }: Item, b: Box) => (a ? Math.hypot(a[0] + a[2] - b[0] - b[2], a[1] + a[3] - b[1] - b[3]) / 2 : 1000);
+/** Exactly there, give or take less than its own thickness. */
+const isSpot = (item: Item, b: Box) => Boolean(item.box) && (match(item.box!, b) >= 0.5 || off(item, b) < 0.6 * Math.min(b[2] - b[0], b[3] - b[1]));
 
 /** Does this part of the shelf show where an item stood? Without an exact place that takes the whole shelf. */
 function covers([x0, y0, x1, y1]: Box, { box }: Item): boolean {

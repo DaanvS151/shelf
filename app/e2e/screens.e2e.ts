@@ -2,28 +2,6 @@ import type { Locator, Page } from '@playwright/test';
 import { choosePhoto, expect, test } from './house';
 import { misfits } from './misfits';
 
-/** Faults that were reported. One that is gone makes the test fail too, so this list stays true. */
-const KNOWN = [
-  // links as high as their text
-  '/: Hard to hit, 16 px: “Tall bookcase · right section”',
-  '/: Hard to hit, 16 px: “Tall bookcase · left section”',
-  '/book: Hard to hit, 20 px: “Frank Herbert”',
-  '/shelf: Hard to hit, 20 px: “Next: right section”',
-  '/wishes: Hard to hit, 24 px: “Dune”',
-  // links beside a heading: two pixels short, and narrow when the text is
-  '/: Hard to hit, 35 px: “All 1”',
-  '/: Hard to hit, 38 px: “See them in 3D”',
-  '/book: Hard to hit, 37 px: “All 2”',
-  '/scan: Hard to hit, 38 px: “Details”',
-  '/scan: Hard to hit, 38 px: “Look closer”',
-  '/wishes: Hard to hit, 38 px: “All series”',
-  // the name of the shelf at night
-  '/: Hard to read, 3.7 to 1: “· right section”',
-  '/: Hard to read, 3.7 to 1: “· left section”',
-  // the server's SVG has no xmlns, so it is not a picture
-  '/people: Broken picture: QR code with the sign-in link',
-];
-
 /** A screen, what has to be there once it has loaded, and what to do first to see it. */
 type Stop = [path: string, shows: string | ((page: Page) => Locator), open?: (page: Page) => Promise<unknown>];
 
@@ -68,7 +46,7 @@ async function walk(page: Page): Promise<Stop[]> {
     [`/scan/${scan.id}`, 'Everything as it was'],
     ['/review', 'Shantaram'],
     ['/review', 'What do you know about it?', tap('Give the checker a hint')],
-    ['/lens', 'Tap and ask'],
+    ['/lens', 'Ask Nell'],
     ['/lens', '3 books, 1 of them yours', (at) => choosePhoto(at.getByLabel('Choose a photo'), 'in-the-shop')],
     ['/ask', (at) => at.getByRole('textbox', { name: 'Your question' })],
     ['/librarians', 'Who looks after your books?'],
@@ -102,5 +80,5 @@ test('every screen fits, can be read by day and by night, and has buttons a fing
       for (const fault of await misfits(phone)) found.add(`${path.replace(/\/[\w-]{36}$/, '')}: ${fault}`);
     });
   }
-  expect([...found].sort()).toEqual(KNOWN.sort());
+  expect([...found].sort()).toEqual([]);
 });

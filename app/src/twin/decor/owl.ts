@@ -4,7 +4,7 @@
  * a round past the shelves. On its own page it stretches its wings instead.
  */
 import { AdditiveBlending, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
-import { clamp, mix, smooth, spring, type Kit, type Ornament, type Spec } from './kit';
+import { clamp, mix, pause, smooth, spring, type Kit, type Ornament, type Seen, type Spec } from './kit';
 import { body, dishes, eye, lid, NECK, skull, socket } from './owl/body';
 import { coat } from './owl/coat';
 import { Flight } from './owl/flight';
@@ -33,12 +33,12 @@ interface Pose {
 }
 
 const WAKE = 0;
-const BLINK = 0.85;
-const ROUND = 1.15;
-const RUFFLE = 2.55;
-const HOOT = 3.3;
-const GO = 4.15;
-const AIR = 3.2;
+const BLINK = 0.7;
+const ROUND = 0.9;
+const RUFFLE = 2.1;
+const HOOT = 2.75;
+const GO = 3.5;
+const AIR = 2.9;
 const STRETCH = 2.1;
 const DOZE = 0.8;
 
@@ -54,19 +54,27 @@ const hump = (a: number, b: number, c: number, d: number, t: number) => smooth(a
 /** Shuts for a moment. */
 const blink = (at: number, t: number) => 1 - hump(at, at + 0.07, at + 0.1, at + 0.24, t);
 
-export default function owl(spec: Spec, kit: Kit): Ornament {
+export default async function owl(spec: Spec, kit: Kit): Promise<Ornament> {
   const { alone } = kit.where;
   const flies = !alone && !kit.calm;
   const land = GO + 0.3 + AIR;
-  const end = (kit.calm ? HOOT : flies ? land + 0.5 : GO + STRETCH) + DOZE;
+  const end = (kit.calm ? HOOT : flies ? land + 0.35 : GO + STRETCH) + DOZE;
 
   const group = new Group();
   const bird = new Group();
   const cover = lid();
-  const wood = new Puppet(kit, [body(), skull(), cover, cover, cover, cover], kit.surface({ tinted: true, rough: 0.64 }));
+  // One after the other, so no picture has to wait for all of it.
+  const trunk = body();
+  await pause();
+  const head = skull();
+  await pause();
+  const wood = new Puppet(kit, [trunk, head, cover, cover, cover, cover], kit.surface({ tinted: true, rough: 0.64 }));
+  await pause();
   const coats = coat();
   const wings = [...wing(1), ...wing(-1)];
+  await pause();
   const plumage = new Plumage(kit, [...coats, ...wings]);
+  await pause();
   const glass = kit.surface({ tinted: true, rough: 0.03 });
   const { shape, widen } = eye();
   const eyes = new InstancedMesh(kit.keep(shape), glass, 2);
@@ -155,7 +163,7 @@ export default function owl(spec: Spec, kit: Kit): Ornament {
     // It stands close to a book: its wings are only open while it is clear of the shelf.
     const wide = smooth(0.035, 0.1, flight.ahead(pose.flown));
     // Three beats to get away, two to climb, three short ones to brake; it glides in between.
-    const strong = 0.85 * hump(0.2, 0.4, 0.95, 1.3, s) + 0.55 * hump(2.15, 2.35, 2.65, 3, s) + 0.5 * hump(AIR - 0.5, AIR - 0.3, AIR + 0.05, AIR + 0.4, s);
+    const strong = 0.85 * hump(0.2, 0.4, 0.95, 1.3, s) + 0.55 * hump(AIR - 1.05, AIR - 0.85, AIR - 0.55, AIR - 0.2, s) + 0.5 * hump(AIR - 0.5, AIR - 0.3, AIR + 0.05, AIR + 0.4, s);
     const beat = s * (s > AIR - 0.6 ? 34 : 23);
     const glide = 0.16 + 0.04 * Math.sin(s * 5);
     pose.wing = {
@@ -223,13 +231,19 @@ export default function owl(spec: Spec, kit: Kit): Ornament {
     cast?.fall(group.position, bird.position, high, hold.open);
   }
 
+  /** How straight its face looks at us: 1 is right at us, also in the air. */
+  function facing({ camera }: Seen): number {
+    group.worldToLocal(p.copy(camera.position)).sub(at.copy(NECK).applyQuaternion(bird.quaternion).add(bird.position));
+    return at.set(0, 0, 1).transformDirection(poll).applyQuaternion(bird.quaternion).dot(p.normalize());
+  }
+
   return {
     group,
     size: [spec.size[0] * 0.92, 0.11, 0.09],
     get view() {
-      // Far enough to see the whole round.
+      // Close enough to see it wake up, and just far enough for the whole round.
       const { x, y } = group.position;
-      return flies ? { x: x + 0.08, y: y - 0.09, z: 0.08, d: 1, yaw: 0, pitch: 0.04 } : undefined;
+      return alone ? undefined : { x: x + 0.016, y: y - 0.016, z: 0.06, d: 0.54, yaw: 0, pitch: 0.04 };
     },
     play() {
       if (t < end) return;
@@ -271,7 +285,7 @@ export default function owl(spec: Spec, kit: Kit): Ornament {
         glass.uniforms.glow.value.copy(GLOW).multiplyScalar(evening * (0.8 + 0.6 * keen));
         show(pose, 1 - smooth(0, 1, calm));
         glare.visible = evening > 0.02;
-        glare.material.opacity = evening * mix(pose.lids, 1, calm) * (0.34 + 0.4 * keen) * smooth(0.45, 0.85, Math.cos(from - gaze.round - pose.round * (1 - calm))); // from the side it would hang beside the eyes
+        glare.material.opacity = evening * mix(pose.lids, 1, calm) * (0.34 + 0.4 * keen) * smooth(0.6, 0.92, facing(seen)); // from the side it would hang beside the eyes
       }
       return moving;
     },

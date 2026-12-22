@@ -50,8 +50,19 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   expect(new Set(room.map((d) => `${d.red >> 4} ${d.green >> 4} ${d.blue >> 4}`)).size).toBeGreaterThan(40);
   await phone.getByRole('button', { name: /^Make it/ }).tap(); // evening, or day
   await expect.poll(async () => Math.abs(brightness(await look(phone)) - brightness(room))).toBeGreaterThan(20);
-  // Reported: the buttons that sort the books are two pixels short.
-  expect(await misfits(phone)).toEqual(['As they stand', 'Colour', 'Height', 'Author', 'Year'].map((order) => `Hard to hit, 38 px: “${order}”`));
+  expect(await misfits(phone)).toEqual([]);
+
+  // Tapped twice in a hurry: it comes closer, and no book is taken by accident.
+  const { x, y } = (await phone.locator('canvas').boundingBox())!;
+  for (let n = 0; n < 2; n++) await phone.touchscreen.tap(x + 206, y + 430);
+  await expect(phone.getByRole('button', { name: 'Whole bookcase' })).toBeVisible();
+  expect(await phone.evaluate(() => (history.state as { path: string }).path)).not.toContain('item=');
+
+  // Away and back: the room is still there, so nobody waits for it again.
+  await menu(phone, 'Library').tap();
+  await menu(phone, 'Explore').tap();
+  await expect(phone.locator('main.is-ready canvas')).toBeVisible({ timeout: 1_000 });
+  await phone.getByRole('button', { name: 'Whole bookcase' }).tap();
 
   await phone.getByRole('searchbox', { name: 'Find a book on the shelves' }).fill('hobbit');
   await expect(phone.getByText('1 book here')).toBeVisible();

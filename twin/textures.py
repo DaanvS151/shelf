@@ -224,9 +224,9 @@ def garden(width=512, height=512) -> Image.Image:
 
 ALL = {
     "paint-black": lambda: paint(1024, "#1c1d1f", 1, 5, 3),
-    "pine": lambda: wood(1024, "#b27a48", "#8a552f", "#4a2814", 24, 2),
+    "pine": lambda: wood(1024, "#97683f", "#6f4528", "#3c2212", 24, 2),
     "beam": lambda: wood(1024, "#9c5a32", "#743c20", "#40200f", 24, 12),
-    "board-dark": lambda: paint(512, "#2a3240", 21, 3, 3),
+    "board-dark": lambda: paint(512, "#31353f", 21, 3, 3),
     "window-wood": lambda: wood(512, "#8d4a2c", "#6b3620", "#35180d", 13, 15, 1),
     "wall-blue": lambda: plaster(1024, "#46647e", 3),
     "wall-teal": lambda: plaster(1024, "#5b7e92", 4),

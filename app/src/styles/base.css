@@ -9,8 +9,9 @@
   --wall-low: light-dark(#2c4960, #1b2f41);
   --on-wall: #ffffff;
   --on-wall-2: #c6d3dd;
-  --board: #15191d;
-  --board-edge: #30363c;
+  /* by night a board has to stand out from a page that is nearly black */
+  --board: light-dark(#15191d, #2f3a44);
+  --board-edge: light-dark(#30363c, #45525e);
 
   --bg: light-dark(#f6f7f5, #10161b);
   --card: light-dark(#ffffff, #1a232b);
@@ -213,7 +214,7 @@ select:focus {
   line-height: 1.2;
 }
 .choice button[aria-pressed='true'] {
-  background: var(--card);
+  background: light-dark(#ffffff, #42525f);
   color: var(--ink);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
 }
@@ -282,8 +283,10 @@ select:focus {
   font-size: 14.5px;
   font-weight: 600;
   white-space: nowrap;
-  padding: 8px 0 8px 8px;
-  margin-block: -8px;
+  min-width: 44px;
+  text-align: right;
+  padding: 11px 0 11px 8px;
+  margin-block: -11px;
 }
 .topbar {
   position: sticky;
@@ -293,12 +296,14 @@ select:focus {
   align-items: center;
   gap: 4px;
   min-height: 56px;
-  padding: max(6px, env(safe-area-inset-top)) 8px 6px;
+  /* on a wide screen the arrow stands above the text it belongs to */
+  padding: max(6px, env(safe-area-inset-top)) max(8px, calc((100% - 760px) / 2 + 8px)) 6px;
   background: var(--bg);
 }
 .topbar h1 {
   flex: 1;
   font-size: 20px;
+  line-height: 1.4; /* room for the tails of g and p */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -313,6 +318,11 @@ select:focus {
   max-width: 480px;
   margin: 7vh auto;
   padding: 0 var(--side);
+}
+.page .empty,
+.list .empty {
+  margin: 4vh 0;
+  padding: 0;
 }
 .empty h2 {
   font-size: 25px;
@@ -366,6 +376,11 @@ select:focus {
   margin-left: 15px;
   background: var(--ribbon-solid);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+@media (max-width: 899px) {
+  .nav a[aria-current='page']:has(.nav__badge)::before {
+    margin-left: -26px;
+  }
 }
 .nav__lens span {
   display: grid;
@@ -552,7 +567,7 @@ select:focus {
   :root {
     --nav: 0px;
   }
-  .app {
+  .app:has(> .nav) {
     padding-left: 92px;
   }
   .nav {

@@ -37,12 +37,13 @@ class Tab {
       },
       replaceState: (state: unknown, _: string, url?: string) => void (this.visited[this.at] = { state: structuredClone(state), url: url ?? here().url }),
       back: () => this.back(),
+      go: (by: number) => this.back(-by),
     });
     vi.stubGlobal('document', { visibilityState: 'visible', querySelector: () => null });
   }
   /** The back gesture of the phone. */
-  back() {
-    this.at--;
+  back(steps = 1) {
+    this.at -= steps;
     window.dispatchEvent(Object.assign(new Event('popstate'), { state: this.visited[this.at].state }));
   }
   get address() {
@@ -113,6 +114,15 @@ describe('going around', () => {
     const { screen } = await openAt('/series/s1?from=mail');
     expect(screen()).toMatchObject({ name: 'series', params: { id: 's1' } });
     expect(screen().query.get('from')).toBe('mail');
+  });
+
+  it('leaves the steps behind once they are done', async () => {
+    const { go, finish, screen } = await openAt('/scan');
+    for (const step of ['', '?step=shelves', '?step=name']) go(`/places/new${step}`);
+    finish('/unit/u1', 2);
+    expect([screen().name, tab.address]).toEqual(['unit', '/unit/u1']);
+    tab.back();
+    expect(screen().name).toBe('scan');
   });
 
   it('opens a screen at its top, and coming back finds the last one where it was', async () => {
@@ -199,16 +209,10 @@ describe('with less movement', () => {
 });
 
 describe('the preview, which has no address of its own', () => {
-  const kept = new Map<string, string>();
   const preview = async (visited?: Visited[]) => {
     vi.stubEnv('MODE', 'demo');
-    vi.stubGlobal('sessionStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
     return open(visited);
   };
-  beforeEach(() => {
-    kept.clear();
-    vi.useRealTimers();
-  });
 
   it('leaves the address of the page around it alone', async () => {
     const { go, screen } = await preview([{ state: null, url: '/artifact/123' }]);
@@ -216,14 +220,5 @@ describe('the preview, which has no address of its own', () => {
     go('/book/w1');
     expect(screen().name).toBe('book');
     expect(tab.address).toBe('/artifact/123');
-  });
-
-  it('is where it was when the frame is loaded again soon, and at the start the next day', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T10:00:00Z') });
-    (await preview()).go('/scan/x1');
-    vi.setSystemTime(new Date('2026-12-22T10:09:00Z'));
-    expect((await preview()).screen()).toMatchObject({ name: 'scan-session', params: { id: 'x1' } });
-    vi.setSystemTime(new Date('2026-12-23T10:00:00Z'));
-    expect((await preview()).screen().name).toBe('home');
   });
 });

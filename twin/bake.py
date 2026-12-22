@@ -244,7 +244,9 @@ def denoise(light):
 
 
 def store(light, path: Path):
-    scale = max(0.05, float(np.percentile(light.max(axis=2), 99.7)))
+    most = light.max(axis=2)
+    scale = max(0.05, float(np.percentile(most, 99.7)))
+    light = light / np.maximum(most / scale, 1)[..., None]  # what is brighter keeps its colour: a lamp stays warm
     pixels = (np.cbrt(np.clip(light / scale, 0, 1)) * 255).round().astype(np.uint8)[::-1]
     Image.fromarray(pixels).save(path, quality=90, method=5)
     return {"image": path.name, "scale": round(scale, 4)}

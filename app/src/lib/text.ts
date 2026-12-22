@@ -42,9 +42,26 @@ export function numbers(list: number[]): string {
 
 const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 
+/** The parts of a description from an open book database: footnotes and source links go, *titles* are in italics. */
+export function prose(text: string): { text: string; italic: boolean }[] {
+  return text
+    .replace(/\r/g, '')
+    .replace(/\n-{4,}[^]*$/, '') // what follows a line of dashes is about the entry, not the book
+    .replace(/\(?\b(?:from|source):?\s*\[?https?:\S+/gi, '')
+    .replace(/\[([^\]]+)\](?:\[\d+\]|\(https?:[^)]*\))/g, '$1')
+    .replace(/\s?\[(?:\d+|[a-z])\]/g, '')
+    .trim()
+    .split(/\*{1,2}([^*\n]+)\*{1,2}/)
+    .map((part, n) => ({ text: part.replaceAll('*', ''), italic: n % 2 === 1 }))
+    .filter((part) => part.text);
+}
+
+/** "24 Aug 1936" and "1936-08-24" are both 1936; "620 BC" stays that. */
+export const yearIn = (date?: string) => /\d{3,4}(?: ?BCE?)?/.exec(date ?? '')?.[0];
+
 /** "middle section, fourth shelf from the top, left half" → "middle, 4th shelf, left half" */
 export const brief = (shelf: string) =>
   shelf
-    .replace(' section', '')
+    .replace(/ section(?!$)/, '')
     .replace(' shelf from the top', ' shelf')
     .replace(/\b[a-z]+\b/g, (word) => (NTH.includes(word) ? ordinal(NTH.indexOf(word) + 1) : word));

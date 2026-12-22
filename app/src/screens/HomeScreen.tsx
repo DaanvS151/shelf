@@ -1,12 +1,11 @@
 /** Search, and a real shelf to browse along. */
 import { ChevronRight, Search, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AddBook } from '../components/AddBook';
-import { BookRow, Empty, GhostRow, Link, Section, VolumeShelf } from '../components/Bits';
-import { Cover } from '../components/Cover';
+import { BookRow, Empty, GhostRow, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
 import { Faces } from '../components/Faces';
 import { ShelfRow } from '../components/ShelfRow';
-import { Spine } from '../components/Spine';
+import { sizeOf, Spine } from '../components/Spine';
 import { picture } from '../api';
 import type { Hit, Library, Place } from '../data/library';
 import type { Item } from '../data/types';
@@ -15,7 +14,7 @@ import { bounds } from '../lib/geometry';
 import { useSideways, useSize } from '../lib/hooks';
 import { nameOf, persona } from '../lib/persona';
 import { go, note, push, type Route } from '../lib/router';
-import { capital, plural, volumeNumber, when } from '../lib/text';
+import { brief, capital, plural, volumeNumber, when } from '../lib/text';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
@@ -29,13 +28,18 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
   const had = useRef(text !== '');
   const wanted = useDeferredValue(text);
   const field = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => library.search(wanted), [library, wanted]);
+  const hits = useMemo(() => library.search(wanted, MOST), [library, wanted]);
   const searching = text.trim() !== '';
 
   useEffect(() => {
     (text && !had.current ? push : note)(text ? `/?q=${encodeURIComponent(text)}` : '/');
     had.current = text !== '';
   }, [text]);
+  useEffect(() => {
+    // Ready before the first letter, but not while the screen is still coming in.
+    const timer = setTimeout(() => library.prepare(), 600);
+    return () => clearTimeout(timer);
+  }, [library]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === '/' && document.activeElement !== field.current) {
@@ -74,7 +78,7 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
               ref={field}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={`Search ${plural(library.owned.length, 'book')}`}
+              placeholder={library.owned.length ? `Search ${plural(library.owned.length, 'book')}` : 'Search'}
               aria-label="Search the library"
               type="search"
               enterKeyHint="search"
@@ -108,12 +112,18 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
 
 // ------------------------------------------------------------------------------- results
 
-function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
+const MOST = 60; // hits on the screen; nobody looks further
+
+/** Drawn again when there are other hits, not with every letter. */
+const Results = memo(function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
   const [adding, setAdding] = useState(false);
   if (!hits.length) {
     return (
       <Empty title={`No “${text}” on your shelves`}>
-        <p>Ask the librarian about it, or keep it in mind for later.</p>
+        <p>
+          {library.unread.length > 0 && `${plural(library.unread.length, 'book')} on the shelves ${library.unread.length === 1 ? "hasn't" : "haven't"} been recognised yet, so it may be one of those. `}
+          Ask the librarian about it, or keep it in mind for later.
+        </p>
         <p className="buttons">
           <Link className="button" to={`/ask?q=${encodeURIComponent(text)}`}>
             Ask about it
@@ -149,17 +159,21 @@ function Results({ library, hits, text }: { library: Library; hits: Hit[]; text:
         }
         return (
           <Link key={hit.item.id} to={`/item/${hit.item.id}`} className="bookrow">
-            <Cover title={hit.item.label ?? '?'} colour={hit.item.colour} width={46} />
+            <span className="bookrow__spine">
+              <Spine item={hit.item} title={hit.item.label ?? ''} scale={Math.min(68 / sizeOf(hit.item)[1], 46 / sizeOf(hit.item)[0])} />
+            </span>
             <span className="bookrow__text">
               <b>{hit.item.label}</b>
-              <span>Seen on the shelf, not confirmed yet</span>
+              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : 'Read from the spine, not confirmed yet'}</span>
+              <PlaceLine item={hit.item} />
             </span>
           </Link>
         );
       })}
+      {hits.length === MOST && <p className="hint gap-above">These are the best {MOST}. Another word brings the right one up.</p>}
     </div>
   );
-}
+});
 
 // ------------------------------------------------------------------ walking along the shelves
 
@@ -187,6 +201,12 @@ function Walk({ library }: { library: Library }) {
   const [shown, setShown] = useState(reached);
   const keep = useSideways('walk', box, height > 0);
   const [picked, setPicked] = useState<string>();
+  /** One shelf more when the end comes near; a wide screen starts with room for several. */
+  const goOn = useCallback(() => {
+    const row = box.current;
+    if (row && height && shown < walk.length && row.scrollLeft + 2 * width > row.scrollWidth) setShown((reached = shown + 1));
+  }, [box, width, height, shown, walk]);
+  useEffect(goOn, [goOn]);
   if (!walk.length) return <div className="walk walk--empty" />;
   const tallest = Math.min(330, Math.max(...walk.map((p) => span(p)[1])));
   const scale = height ? (height - 14) / tallest : 0.6;
@@ -200,9 +220,8 @@ function Walk({ library }: { library: Library }) {
       className="walk"
       ref={ref}
       onScroll={(e) => {
-        const el = e.currentTarget;
         keep(e);
-        if (shown < walk.length && el.scrollLeft + 2 * width > el.scrollWidth) setShown((reached = shown + 1));
+        goOn();
       }}
     >
       {walk.slice(0, shown).map((place, n) => (
@@ -211,7 +230,7 @@ function Walk({ library }: { library: Library }) {
           <figcaption>
             <Link to={`/shelf/${place.shelf.id}`}>
               {place.unit.name}
-              {place.shelf.name && <span> · {place.shelf.name}</span>}
+              {place.shelf.name && <span> · {brief(place.shelf.name)}</span>}
             </Link>
           </figcaption>
         </figure>
@@ -231,7 +250,7 @@ function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const gaps = library.gaps;
   const lent = library.lent;
-  if (!library.data.units.length) {
+  if (!library.data.units.length && !library.owned.length) {
     return (
       <Empty title="Nothing on the shelves yet">
         <p>Take one photo of a whole bookcase and the app starts reading the spines.</p>
@@ -243,8 +262,16 @@ function Front({ library }: { library: Library }) {
       </Empty>
     );
   }
+  const underway = library.underway;
   return (
     <div className="page">
+      <nav className="ways" aria-label="All books">
+        <Link to="/books">A to Z</Link>
+        <Link to="/books?sort=author">Authors</Link>
+        <Link to="/series">Series</Link>
+        <Link to="/books?sort=new">Newest</Link>
+      </nav>
+
       {questions.length > 0 && (
         <Link to="/review" className="ask">
           <span className="ask__spines" aria-hidden>
@@ -254,10 +281,18 @@ function Front({ library }: { library: Library }) {
           </span>
           <span className="ask__text">
             <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a quick look</b>
-            <span>The checker has a suggestion for each. You decide.</span>
+            <span>Each comes with a suggestion.</span>
           </span>
           <ChevronRight aria-hidden />
         </Link>
+      )}
+
+      {underway.length > 0 && (
+        <Section title="You are reading">
+          {underway.map((book) => (
+            <BookRow key={book.work.id} book={book} />
+          ))}
+        </Section>
       )}
 
       {gaps.length > 0 && (
@@ -288,31 +323,28 @@ function Front({ library }: { library: Library }) {
         </Section>
       )}
 
-      <Section title="Places" more={<Link to="/explore">See them in 3D</Link>}>
-        <div className="places">
-          {library.data.units.map((unit) => {
-            const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
-            return (
-              <Link key={unit.id} to={`/unit/${unit.id}`} className="placecard">
-                {unit.photo ? (
-                  <img src={picture(unit.photo.image, 400)} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  <span className="placecard__blank" />
-                )}
-                <b>{capital(unit.name)}</b>
-                <span>
-                  {library.rooms.get(unit.room)?.name} · {plural(items.length, 'book')}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </Section>
-
-      <Link to="/books" className="wide">
-        All {plural(library.owned.length, 'title')}, A to Z
-        <ChevronRight aria-hidden />
-      </Link>
+      {library.data.units.length > 0 && (
+        <Section title="Places" more={<Link to="/explore">See them in 3D</Link>}>
+          <div className="places">
+            {library.data.units.map((unit) => {
+              const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
+              const known = items.filter((i) => i.copy).length;
+              return (
+                <Link key={unit.id} to={`/unit/${unit.id}`} className="placecard">
+                  {unit.photo ? (
+                    <img src={picture(unit.photo.image, 400)} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span className="placecard__blank" />
+                  )}
+                  <b>{capital(unit.name)}</b>
+                  <span>{library.rooms.get(unit.room)?.name}</span>
+                  <span>{known < items.length ? `${known} of ${items.length} recognised` : plural(items.length, 'book')}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </Section>
+      )}
     </div>
   );
 }

@@ -30,7 +30,7 @@ FIXTURES = {
 }
 # Blender gives the ornaments a simple shape, so that their shadows are baked. In the app they are
 # alive, so those shapes are taken out again: the whole material, or only what is in their place.
-STAND_INS = {"terracotta", "petals", "tin", "stone", "chess-dark", "chess-light", "silver@front", "clock"}
+STAND_INS = {"terracotta", "petals", "tin", "stone", "silver@front", "clock"}
 SHARED = {"white": "air freshener", "toy-green": "green metal tin"}
 
 

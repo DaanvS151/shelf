@@ -83,7 +83,16 @@ export class Scans {
     if (session) return { ...card(session), entries: session.entries, captures: session.shots.map(shown) };
     const past = this.past.find((s) => s.id === id);
     if (!past) throw new Refusal("That scan doesn't exist");
-    return { ...past, undoable: false };
+    // Of a scan from an earlier visit the photos may not be here any more.
+    return { ...past, captures: past.captures?.filter((c) => pictureData(c.image)), undoable: false };
+  }
+
+  has = (id: Id) => this.mine.has(id) || this.past.some((s) => s.id === id);
+
+  /** The scan at this address. One that a reload took away before it had a photo begins again. */
+  at(id: Id): Scan {
+    if (!this.has(id)) this.begin(false, id);
+    return this.get(id);
   }
 
   /** A new scan, or the one that isn't finished yet. */
@@ -92,8 +101,8 @@ export class Scans {
     return this.get((open ?? this.begin(false)).id);
   }
 
-  private begin(overview: boolean): Session {
-    const session: Session = { id: crypto.randomUUID(), status: overview ? 'processing' : 'open', started: new Date().toISOString(), counts: {}, shelves: [], overview, lost: 0, shots: [] };
+  private begin(overview: boolean, id: Id = crypto.randomUUID()): Session {
+    const session: Session = { id, status: overview ? 'processing' : 'open', started: new Date().toISOString(), counts: {}, shelves: [], overview, lost: 0, shots: [] };
     this.mine.set(session.id, session);
     return session;
   }
@@ -109,7 +118,7 @@ export class Scans {
   recall(past: Scan[], open: OpenScan[]) {
     this.past = past;
     for (const scan of open) {
-      if (this.mine.has(scan.id) || past.some((s) => s.id === scan.id)) continue;
+      if (this.mine.get(scan.id)?.shots.length || past.some((s) => s.id === scan.id)) continue;
       const session: Session = { ...scan, counts: {}, shelves: [], lost: 0, shots: scan.shots.map((shot) => this.revive(shot)) };
       this.mine.set(scan.id, session);
       if (session.status === 'processing') void this.conclude(session);
@@ -234,10 +243,14 @@ export class Scans {
     try {
       while (session.shots.some((s) => s.status === 'queued' || s.status === 'reading')) await new Promise((next) => setTimeout(next, 300));
       const views = session.shots.flatMap(({ shelf, seen, width, height, exact }): View[] =>
-        shelf && seen?.length && this.shelf.library.shelves.has(shelf) ? [{ shelf, seen, width, height, exact }] : [],
+        shelf && seen && this.shelf.library.shelves.has(shelf) && this.isOf(shelf, seen) ? [{ shelf, seen, width, height, exact }] : [],
       );
       session.lost = session.shots.length - views.length;
-      if (!views.length) throw new Refusal(session.shots.some((s) => s.status === 'done') ? 'I can’t tell which shelf this is' : 'The photos couldn’t be read');
+      if (!views.length) {
+        const read = session.shots.filter((s) => s.status === 'done');
+        if (read.length && read.every((s) => !s.found)) throw new Refusal(read.length > 1 ? 'I see no books in these photos' : 'I see no books in this photo');
+        throw new Refusal(read.length ? 'I can’t tell which shelf this is' : (session.shots.find((s) => s.error)?.error ?? 'The photos couldn’t be read'));
+      }
       const { before, after, report } = await this.compare(views, session.overview);
       this.shelf.set(after);
       Object.assign(session, report, { status: 'done', finished: new Date().toISOString(), change: [before, this.shelf.data] });
@@ -246,6 +259,9 @@ export class Scans {
     }
     this.keep();
   }
+
+  /** A photo without a single book is not of a shelf full of them, whatever else is in it. */
+  private isOf = (shelf: Id, seen: Seen[]) => seen.some((s) => !s.object) || (seen.length > 0 && !this.shelf.library.itemsOn(shelf).some((i) => i.kind === 'book'));
 
   /** What the scan makes of the library, worked out next to it. When something else changes meanwhile it starts again. */
   private async compare(views: View[], overview: boolean) {

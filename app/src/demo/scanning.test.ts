@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Scan } from '../api';
 import type { Change, Item, Point, Snapshot, Unit } from '../data/types';
+import { sameSpine } from './match';
 import { Scans, type OpenScan } from './scan';
 import { Shelf, type Raw } from './shelf';
 
@@ -88,11 +89,38 @@ describe('a photo tells only about what it shows', () => {
     expect(standing('left')).toEqual(TITLES);
   });
 
+  it('what stands on the next shelf is not taken from there', async () => {
+    const [left, right] = [TITLES.slice(0, 8), TITLES.slice(8, 11)];
+    const { scan, standing } = preview(library({ left, right: right.slice(0, 1) }));
+    // From 130 mm: the end of the left row, and the first two books past the upright, one of them new.
+    const done = await scan(['left', [...photo(left.slice(4), 130, 4), ...photo(right.slice(0, 2), 130 - 840)]]);
+    expect(done.entries).toMatchObject([{ type: 'new', title: right[1], compartment: 'right' }]);
+    expect([standing('left'), standing('right')]).toEqual([left, right.slice(0, 2)]);
+  });
+
   it('a book that is gone from the middle of it is missed', async () => {
     const { scan, copies } = preview(library({ left: TITLES }));
     const seen = photo(TITLES).filter((r) => r.title !== 'Beloved');
     expect((await scan(['left', seen])).entries).toMatchObject([{ type: 'not_seen', title: 'Beloved' }]);
     expect(copies('Beloved')[0].status).toBe('missing');
+  });
+
+  it('a book below the edge of the photo is not gone, also when the books before and after it were seen', async () => {
+    // Two stacks next to each other; the lowest book of the first one is out of the picture.
+    const stack = ['Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Ulysses', 'Lolita', 'Solaris'];
+    const spot = (n: number) => [10 + Math.floor(n / 4) * 240, 130 + (n % 4) * 50, 240 + Math.floor(n / 4) * 240, 175 + (n % 4) * 50] as Item['box'];
+    const data = library({ left: stack });
+    data.items = data.items.map((i, n) => ({ ...i, flat: true, box: spot(n), far: n === 3 || undefined }));
+    data.copies = data.copies.map((c, n) => (n === 3 ? { ...c, sure: 0.97 } : c));
+    const { scan, standing, copies } = preview(data);
+    const lying = (title: string): Raw => {
+      const [x0, y0, x1, y1] = spot(stack.indexOf(title))!;
+      return { kind: 'book', title, text: title, authors: [WRITER(title)], confidence: 0.95, flat: true, box: [(x0 * 2000) / WIDE, (y0 - 100) * 5, (x1 * 2000) / WIDE, (y1 - 100) * 5] };
+    };
+    const done = await scan(['left', stack.filter((t) => !['Beloved', 'Solaris'].includes(t)).map(lying)]);
+    expect(done).toMatchObject({ entries: [], counts: { unchanged: 6 } });
+    expect(standing('left')).toHaveLength(8);
+    expect(copies('Beloved')).toHaveLength(1);
   });
 
   it('two photos that overlap are one row of books', async () => {
@@ -108,6 +136,85 @@ describe('a photo tells only about what it shows', () => {
     await scan(['left', photo(TITLES.slice(0, 7))], ['left', photo(TITLES.slice(4), 130, 4)]);
     expect(shelf.data.copies).toHaveLength(12);
     expect(standing('left')).toEqual(TITLES);
+  });
+});
+
+/** The first of these books as it stands in the library, with other words on its spine than its title. */
+function printed(data: Snapshot, title: string, text: string): Snapshot {
+  return { ...data, copies: data.copies.map((c) => (c.work === title ? { ...c, text } : c)) };
+}
+
+describe('a book that is read a little differently in the place where it stood', () => {
+  const ROW = ['Dune', 'Emma', 'Classics Appreciation Society Condensations', 'Stoner', 'Mort'];
+  const SPINE = 'Grolier Classics | LES MISERABLES | Hugo | THE AUTOBIOGRAPHY OF BENJAMIN FRANKLIN | THE FRENCH REVOLUTION | Carlyle';
+  const seen = (change: Raw) => photo(ROW).map((raw, n) => (n === 2 ? { ...raw, authors: [], ...change } : raw));
+
+  it('is that book when the same words are on its spine', async () => {
+    const { scan, standing, copies } = preview(printed(library({ left: ROW, right: ['Les Miserables'] }), ROW[2], SPINE));
+    const done = await scan(['left', seen({ title: 'Les Miserables; The Autobiography of Benjamin Franklin; The French Revolution', text: 'Grolier Classics LES MISERABLES Hugo THE AUTO-BIOGRAPHY OF BENJAMIN FRANKLIN THE FRENCH REVOLUTION Carlyle' })]);
+    expect(done).toMatchObject({ entries: [], counts: { unchanged: 5 } });
+    expect(standing('left')).toEqual(ROW);
+    expect(copies('Les Miserables')).toHaveLength(1);
+  });
+
+  it('stays there with one question when only part of it is the same', async () => {
+    const data = printed(library({ left: ROW }), ROW[2], SPINE);
+    const { scan, scans, shelf, standing, copies } = preview(data);
+    const done = await scan(['left', seen({ title: 'The French Revolution and Napoleon', text: 'THE FRENCH REVOLUTION and NAPOLEON' })]);
+    expect(done.entries).toMatchObject([{ type: 'to_review', title: ROW[2], placement: `i-${ROW[2]}` }]);
+    expect(standing('left')).toEqual(ROW); // and it can still be found
+    const [asked] = shelf.library.questions;
+    expect(asked.question).toMatchObject({ candidate: { title: ROW[2] }, options: [{ title: 'The French Revolution and Napoleon' }] });
+
+    scans.undo(done.id);
+    expect(shelf.library.questions).toEqual([]);
+    expect(copies(ROW[2])[0]).toMatchObject({ status: 'on_shelf' });
+  });
+
+  it('is settled by the answer: still that book, or another one', async () => {
+    const data = printed(library({ left: ROW }), ROW[2], SPINE);
+    const reading = seen({ title: 'The French Revolution and Napoleon', text: 'THE FRENCH REVOLUTION and NAPOLEON' });
+    for (const other of [false, true]) {
+      const { scan, shelf, standing, copies } = preview(data);
+      await scan(['left', reading]);
+      const [{ id, question }] = shelf.library.questions;
+      shelf.accept(id, other ? question!.options![0].raw : undefined);
+      expect(shelf.library.questions).toEqual([]);
+      expect(copies(ROW[2])[0].status).toBe(other ? 'missing' : 'on_shelf');
+      expect(standing('left')[2]).toBe(other ? 'The French Revolution and Napoleon' : ROW[2]);
+      expect(shelf.data.copies).toHaveLength(other ? 6 : 5);
+    }
+  });
+
+  it('is asked about when it was hardly readable', async () => {
+    const { scan } = preview(library({ left: TITLES }));
+    const done = await scan(['left', photo(TITLES).map((raw, n) => (n === 4 ? { ...raw, title: 'Mirth', text: 'M.r.', authors: [], confidence: 0.5 } : raw))]);
+    expect(done.entries).toMatchObject([{ type: 'to_review', title: 'Mort' }]);
+  });
+
+  it('is another book when nothing about it is the same', async () => {
+    const { scan, copies } = preview(printed(library({ left: TITLES }), 'Mort', 'TERRY PRATCHETT | MORT | CORGI'));
+    const done = await scan(['left', photo(TITLES).map((raw, n) => (n === 4 ? { ...raw, title: 'Sourcery', text: 'TERRY PRATCHETT SOURCERY CORGI', authors: [WRITER('Mort')] } : raw))]);
+    expect(done.entries!.map((e) => [e.type, e.title]).sort()).toEqual([['new', 'Sourcery'], ['not_seen', 'Mort']]);
+    expect(copies('Mort')[0].status).toBe('missing');
+  });
+
+  it.each([
+    ['of which we knew little more than the writer', 'Treasury of World Masterpieces, Thomas Hardy', 'THOMAS HARDY | OCTOPUS', { title: 'Tess of the d’Urbervilles; Far from the Madding Crowd', text: 'TREASURY OF WORLD MASTERPIECES THOMAS HARDY TESS OF THE D’URBERVILLES FAR FROM THE MADDING CROWD OCTOPUS' }],
+    ['that was taken for a game', 'Sherlock Holmes', 'CTIVE | LOCK | MES | WATSON, M.D.', { kind: 'object', title: 'Sherlock Holmes mystery game box', text: 'INTERACTIVE LOCK MES WATSON, M.D.' }],
+  ])('is that book: one %s', async (_, title, text, read) => {
+    const row = ['Dune', 'Emma', title, 'Stoner', 'Mort'];
+    const { scan, standing } = preview(printed(library({ left: row }), title, text));
+    const done = await scan(['left', photo(row).map((raw, n) => (n === 2 ? { ...raw, authors: [], ...read } : raw))]);
+    expect(done).toMatchObject({ entries: [], counts: { unchanged: 5 } });
+    expect(standing('left')).toEqual(row);
+  });
+
+  it.each([
+    ['Dune', 'DUNE | Frank Herbert', 'Dune Messiah', 'DUNE MESSIAH Frank Herbert'],
+    ['Works 3', 'LANGENHOVEN | WORKS | 3', 'Works 4', 'LANGENHOVEN WORKS 4'],
+  ])('is not simply %s when it says something more, or has another number', (title, spine, read, text) => {
+    expect(sameSpine({ title, text: spine }, { title: read, text })).not.toBe('same');
   });
 });
 

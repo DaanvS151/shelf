@@ -4,7 +4,7 @@ import { api } from '../api';
 import type { Library } from '../data/library';
 import type { Candidate, Id, Unit } from '../data/types';
 import { bounds } from '../lib/geometry';
-import { capital } from '../lib/text';
+import { brief, capital } from '../lib/text';
 import { Cover } from './Cover';
 import { Sheet } from './Sheet';
 
@@ -86,7 +86,7 @@ export function ShelfPicker({
         )}
         {unit && <UnitDrawing unit={unit} picked={picked} onPick={setPicked} label={(shelf) => (shelf === at ? 'Now' : undefined)} />}
         <button type="button" className="button" disabled={!picked} onClick={() => picked && onPick(picked)}>
-          {picked ? capital(library.shelves.get(picked)?.shelf.name || 'Put it here') : 'Tap a shelf'}
+          {picked ? capital(brief(library.shelves.get(picked)?.shelf.name ?? '') || 'Put it here') : 'Tap a shelf'}
         </button>
         {later && (
           <button type="button" className="button button--soft" onClick={later}>
@@ -150,7 +150,7 @@ export function BookPicker({
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="stack">
-        <input id="pick-title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" />
+        <input id="pick-title" value={name} onChange={(e) => setName(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" data-first={start ? undefined : true} />
         <input id="pick-author" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" />
         <div className="found" aria-busy={busy}>
           {(found ?? options).map((c, n) => (

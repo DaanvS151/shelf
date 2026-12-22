@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, Group, Vector3 } from 'three';
 import { casing, relief, yellowed } from './freshener/body';
 import { Mist } from './freshener/mist';
-import { chance, mix, shaded, smooth, Swarm, type Kit, type Ornament, type Spec } from './kit';
+import { chance, mix, pause, shaded, smooth, Swarm, type Kit, type Ornament, type Spec } from './kit';
 
 /** Seconds after the tap. */
 const PUFF = 0.66;
@@ -10,13 +10,14 @@ const BLOSSOMS = 22;
 
 const pulse = (from: number, to: number, t: number) => smooth(from, from + 0.05, t) * (1 - smooth(to - 0.09, to, t));
 
-export default function freshener(spec: Spec, kit: Kit): Ornament {
+export default async function freshener(spec: Spec, kit: Kit): Promise<Ornament> {
   const { alone } = kit.where;
   // The photo of its shelf was taken from below: it is slimmer than was measured.
   const h = spec.size[1];
   const w = Math.min(spec.size[0], h * 0.424);
   const d = w * 0.92;
   const parts = casing(w, h, d);
+  await pause();
   const group = new Group();
   const body = new Group();
   const plastic = kit.surface({ map: yellowed(kit), relief: { map: kit.drawn(384, 912, relief(w), false), height: 0.0022 }, tinted: true, rough: 0.34 });
@@ -31,6 +32,7 @@ export default function freshener(spec: Spec, kit: Kit): Ornament {
   haze.visible = false;
   body.add(haze);
 
+  await pause();
   const wide = alone ? h * 0.82 : h * 1.4;
   const air = new Group();
   air.position.set(0, y, z + 0.004);
@@ -61,7 +63,7 @@ export default function freshener(spec: Spec, kit: Kit): Ornament {
       go: new Vector3((a - 0.5) * 0.03, 0.02 + 0.02 * b, 0.01),
       spin: new Vector3(mix(-1.6, 1.6, b), mix(-1.2, 1.2, c), mix(-1.4, 1.4, a)),
       life: mix(2.8, 4.2, c) * (alone ? 0.86 : 1),
-      own: [a * 7, mix(0.0048, 0.0078, b), mix(1.6, 2.6, c)],
+      own: [a * 7, mix(0.0062, 0.0102, b), mix(1.6, 2.6, c)],
     });
   };
   const rest = () => {

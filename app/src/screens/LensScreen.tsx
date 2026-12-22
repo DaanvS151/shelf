@@ -1,23 +1,25 @@
 /**
  * Point the phone at books. A photo of one book, a pile or a whole shop shelf says which ones
  * you have and which would fill a gap; a question is answered aloud, about whatever the camera
- * sees. Barcodes are recognised by themselves.
+ * sees. Barcodes are recognised by themselves. With a book to find, a photo of a shelf shows which
+ * one it is, or which way to go.
  */
-import { BookOpenText, Camera as CameraIcon, Check, ChevronRight, Heart, Images, Plus, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpenText, Camera as CameraIcon, Check, ChevronRight, Heart, Images, MoveRight, Plus, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, Offline, type Verdict } from '../api';
-import { Link, statusLine } from '../components/Bits';
-import { Finder, PhotoButton, TorchButton, useCamera } from '../components/Camera';
+import { Link, placeLine, statusLine } from '../components/Bits';
+import { Finder, GoodPhoto, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { Cover } from '../components/Cover';
 import { ShelfPicker } from '../components/Pickers';
 import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
 import { toast } from '../components/Toasts';
-import type { Library } from '../data/library';
+import type { Book, Library } from '../data/library';
 import { change } from '../data/store';
 import type { Id } from '../data/types';
+import { hunt, type Hunt } from '../lib/finding';
 import { tick, useSize } from '../lib/hooks';
-import { cover, shrink } from '../lib/photo';
-import { cameBack, go } from '../lib/router';
+import { shrink } from '../lib/photo';
+import { cameBack, go, goBack, reducedMotion } from '../lib/router';
 import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { inOrder, tellAll, type Told } from '../lib/verdict';
@@ -42,17 +44,19 @@ interface Shot {
 }
 
 /** The last photo that was looked at: still there after a look at one of its books. */
-let last: { photo: Blob; width: number; height: number; books: Verdict[] } | undefined;
+let last: { photo: Blob; width: number; height: number; books: Verdict[]; wanted?: Id } | undefined;
 
-export default function LensScreen({ library, ask, talking = false }: { library: Library; ask?: string; talking?: boolean }) {
+export default function LensScreen({ library, ask, talking = false, wanted }: { library: Library; ask?: string; talking?: boolean; wanted?: Id }) {
   const [seeing, setSeeing] = useState(!ask && !talking);
   const camera = useCamera(seeing);
-  const [again] = useState(() => (cameBack() && !ask && !talking ? last : undefined));
+  const [again] = useState(() => (cameBack() && !ask && !talking && last?.wanted === wanted ? last : undefined));
   const [shot, setShot] = useState<Shot | undefined>(() => again && { ...again, url: URL.createObjectURL(again.photo) });
   const [books, setBooks] = useState<Verdict[] | undefined>(again?.books);
   const [trouble, setTrouble] = useState<string>();
   const [code, setCode] = useState<string>(); // the barcode that was read
   const looking = useRef<AbortController>(undefined);
+  const sought = wanted ? library.book(wanted) : undefined;
+  const found = sought && books && hunt(library, sought.work.id, books);
   const { shoot, state, video } = camera;
 
   const current = useRef<Shot>(undefined);
@@ -92,7 +96,7 @@ export default function LensScreen({ library, ask, talking = false }: { library:
     const mine = new AbortController();
     looking.current = mine;
     const photo = what.photo && (await shrink(what.photo));
-    const isbn = what.isbn ?? (photo && (await barcodeIn(photo)));
+    const isbn = what.isbn ?? (photo && !sought ? await barcodeIn(photo) : undefined);
     const still = photo ?? view;
     if (still) {
       const size = await createImageBitmap(still).catch(() => undefined);
@@ -103,12 +107,13 @@ export default function LensScreen({ library, ask, talking = false }: { library:
     setCode(isbn);
     try {
       // With a barcode that no catalogue knows, the cover itself is read.
-      const { books: found } = await api.lens({ isbn, photo: still }, mine.signal);
+      const { books: read } = await api.lens({ isbn, photo: still, wanted: sought?.work.id }, mine.signal);
       if (mine.signal.aborted) return;
-      setBooks(found);
-      if (still && current.current) last = { photo: still, width: current.current.width, height: current.current.height, books: found };
+      setBooks(read);
+      if (still && current.current) last = { photo: still, width: current.current.width, height: current.current.height, books: read, wanted };
       tick([18, 60, 18]);
-      if (found.length) void speak(tellAll(found, library));
+      if (sought) void speak(hunt(library, sought.work.id, read).say);
+      else if (read.length) void speak(tellAll(read, library));
     } catch (error) {
       if (mine.signal.aborted) return;
       setTrouble(error instanceof Offline ? 'offline' : (error as Error).message);
@@ -120,12 +125,27 @@ export default function LensScreen({ library, ask, talking = false }: { library:
     if (photo) await check({ photo });
   };
 
+  /** Found it: off the shelf it goes, or back where it was missed. */
+  const copy = sought?.copies.find((c) => c.status === 'missing') ?? sought?.copies.find((c) => c.status === 'on_shelf');
+  const take = () => {
+    if (!copy) return;
+    if (copy.status === 'missing') {
+      void change({ kind: 'put_back', copy: copy.id });
+      toast('Back on the shelf');
+    } else {
+      void change({ kind: 'take_out', copy: copy.id });
+      toast('Off the shelf', { action: { label: 'Undo', run: () => void change({ kind: 'put_back', copy: copy.id }) } });
+    }
+    goBack(`/book/${copy.work}`);
+  };
+
   // --------------------------------------------------------------------- barcodes
   const live = state === 'on' && !shot && !inTalk;
+  const scanning = live && !sought; // no barcode shows on a shelf
   const checkRef = useRef(check);
   checkRef.current = check;
   useEffect(() => {
-    if (!live || !window.BarcodeDetector) return;
+    if (!scanning || !window.BarcodeDetector) return;
     let busy = false;
     const timer = setInterval(() => {
       if (busy || !video.current?.videoWidth) return;
@@ -139,15 +159,27 @@ export default function LensScreen({ library, ask, talking = false }: { library:
         .finally(() => (busy = false));
     }, 350);
     return () => clearInterval(timer);
-  }, [live, shoot, video]);
+  }, [scanning, shoot, video]);
 
   const [marked, setMarked] = useState<number>();
+  const look = books?.[found ? (found.target?.[0] ?? found.near?.[0] ?? -1) : (marked ?? (books.length === 1 ? 0 : -1))]?.box;
   const open = Boolean(shot || inTalk);
   return (
     <main className={`lens${open ? ' is-open' : ''}${!seeing && !shot ? ' is-blind' : ''}`}>
-      <Finder camera={camera} still={shot?.url}>
+      <Finder camera={camera}>
+        {shot && (
+          <Photo shot={shot} look={look}>
+            {(width, height) =>
+              !books ? null : found ? <Pointer books={books} hunt={found} width={width} height={height} /> : <Marks books={books} library={library} marked={marked} onMark={setMarked} />
+            }
+          </Photo>
+        )}
+        {found?.way && (
+          <span className="way" style={{ '--turn': `${Math.atan2(found.way[1], found.way[0])}rad` } as CSSProperties} aria-hidden>
+            <MoveRight />
+          </span>
+        )}
         {shot && !books && !trouble && <span className="lens__reading" aria-hidden />}
-        {shot && books && <Marks shot={shot} books={books} library={library} marked={marked} onMark={setMarked} />}
         <div className="finder__top">
           {shot ? (
             <button type="button" className="round" aria-label="Back to the camera" onClick={clear}>
@@ -157,19 +189,15 @@ export default function LensScreen({ library, ask, talking = false }: { library:
             <SoundButton />
           )}
           <span className="finder__say">
-            {shot ? (books ? '' : trouble ? '' : 'Reading') : live ? 'One book, a pile or a whole shelf' : ''}
+            {shot ? (books ? '' : trouble ? '' : 'Reading') : live ? (sought ? 'Fill the picture with one shelf' : 'One book, a pile or a whole shelf') : ''}
           </span>
           {shot ? <SoundButton /> : <TorchButton camera={camera} />}
         </div>
         {state === 'none' && !shot && !inTalk && (
-          <div className="finder__none">
-            <h2>The live camera isn't available here</h2>
-            <p>Take a photo of a book, a pile or a whole shelf instead. It works just as well.</p>
-            <p className="buttons">
-              <PhotoButton from="camera" onPhotos={([p]) => void check({ photo: p })} className="button button--light">
-                Take a photo
-              </PhotoButton>
-            </p>
+          <div className="finder__none shooting__how">
+            <GoodPhoto />
+            <h2>{sought ? 'Is it on this shelf?' : 'Do I have this?'}</h2>
+            <p>{sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
           </div>
         )}
       </Finder>
@@ -177,6 +205,8 @@ export default function LensScreen({ library, ask, talking = false }: { library:
       <div className="lens__panel">
         {inTalk ? (
           <Answer library={library} talk={talk} />
+        ) : sought && !trouble ? (
+          <Sought book={sought} hunt={found} reading={Boolean(shot)} />
         ) : books ? (
           <Verdicts books={books} code={code} library={library} marked={marked} onMark={setMarked} onAsk={(text) => void talk.ask(text, { aloud: true })} />
         ) : trouble ? (
@@ -201,15 +231,28 @@ export default function LensScreen({ library, ask, talking = false }: { library:
               )}
             </>
           ) : shot ? (
-            <button type="button" className="button button--light lens__again" onClick={clear}>
-              Next book
-            </button>
+            <p className="lens__next">
+              {found?.target && copy && (
+                <button type="button" className="button" onClick={take}>
+                  {copy.status === 'missing' ? 'It’s back' : 'Take it out'}
+                </button>
+              )}
+              <button type="button" className={`button${found?.target && copy ? ' button--soft' : ''}`} onClick={clear}>
+                {!books && !trouble ? 'Cancel' : sought ? 'Another shelf' : 'Next book'}
+              </button>
+            </p>
           ) : (
             <>
               <PhotoButton onPhotos={([p]) => void check({ photo: p })} className="round" label="Choose a photo">
                 <Images />
               </PhotoButton>
-              <button type="button" className="shutter" aria-label="Do I have this?" disabled={state !== 'on'} onClick={() => void press()} />
+              {state === 'none' ? (
+                <PhotoButton from="camera" onPhotos={([p]) => void check({ photo: p })} className="shutter shutter--camera" label="Take a photo">
+                  <CameraIcon />
+                </PhotoButton>
+              ) : (
+                <button type="button" className="shutter" aria-label={sought ? 'Look for it' : 'Do I have this?'} disabled={state !== 'on'} onClick={() => void press()} />
+              )}
               <TalkButton library={library} talk={talk} count={5} />
             </>
           )}
@@ -221,30 +264,73 @@ export default function LensScreen({ library, ask, talking = false }: { library:
 
 // ------------------------------------------------------------------------ on the photo
 
-function Marks({ shot, books, library, marked, onMark }: { shot: Shot; books: Verdict[]; library: Library; marked?: number; onMark: (n: number) => void }) {
-  const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
-  const at = cover(shot.width, shot.height, W, H);
+/** The photo, filling the screen. What falls outside can be pushed into view, and `look` is. */
+function Photo({ shot, look, children }: { shot: Shot; look?: Verdict['box']; children?: (width: number, height: number) => ReactNode }) {
+  const [ref, { width: W, height: H }, pane] = useSize<HTMLDivElement>();
+  const scale = Math.max(W / shot.width, H / shot.height);
+  const [width, height] = [shot.width * scale, shot.height * scale];
+  const seen = useRef(false);
+  const [x, y] = look ? [(look[0] + look[2]) / 2000, (look[1] + look[3]) / 2000] : [0.5, 0.5];
+  useEffect(() => {
+    if (!W) return;
+    const behavior = seen.current && !reducedMotion() ? 'smooth' : 'instant';
+    pane.current?.scrollTo({ left: x * width - W / 2, top: y * height - H / 2, behavior });
+    seen.current = true;
+  }, [pane, x, y, width, height, W, H]);
+  return (
+    <div className="shot" ref={ref}>
+      {W > 0 && (
+        <div style={{ width, height }}>
+          <img src={shot.url} alt="" />
+          {children?.(width, height)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Marks({ books, library, marked, onMark }: { books: Verdict[]; library: Library; marked?: number; onMark: (n: number) => void }) {
   const told = useMemo(() => inOrder(books, library), [books, library]);
   return (
-    <div className="marks" ref={ref}>
-      {W > 0 &&
-        told.map(({ verdict, told: { tone, head }, n }) => {
-          if (!verdict.box) return null;
-          const [x0, y0, x1, y1] = verdict.box.map((v, i) => (v / 1000) * (i % 2 ? shot.height : shot.width) * at.scale + (i % 2 ? at.y : at.x));
-          return (
-            <button
-              key={n}
-              type="button"
-              className={`mark is-${tone}${marked === n ? ' is-marked' : ''}`}
-              style={{ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }}
-              aria-label={`${verdict.title}: ${head}`}
-              onClick={() => onMark(n)}
-            >
-              <Badge tone={tone} />
-            </button>
-          );
-        })}
+    <div className="marks">
+      {told.map(({ verdict, told: { tone, head }, n }) => {
+        if (!verdict.box) return null;
+        const [x0, y0, x1, y1] = verdict.box.map((v) => v / 10);
+        return (
+          <button
+            key={n}
+            type="button"
+            className={`mark is-${tone}${marked === n ? ' is-marked' : ''}`}
+            style={{ left: `${x0}%`, top: `${y0}%`, width: `${x1 - x0}%`, height: `${y1 - y0}%` }}
+            aria-label={`${verdict.title}: ${head}`}
+            onClick={() => onMark(n)}
+          >
+            <Badge tone={tone} />
+          </button>
+        );
+      })}
     </div>
+  );
+}
+
+/** The book that was looked for stands in the light, everything round it in the shade. */
+function Pointer({ books, hunt: { target, near }, width, height }: { books: Verdict[]; hunt: Hunt; width: number; height: number }) {
+  const mask = useId();
+  const lit = target?.length ? target : (near ?? []);
+  if (!lit.length) return null;
+  const place = (n: number) => {
+    const [x0, y0, x1, y1] = books[n].box!.map((v, i) => (v / 1000) * (i % 2 ? height : width));
+    return { x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 5 };
+  };
+  return (
+    <svg className={`pointer${target?.length ? '' : ' is-near'}`} width={width} height={height} aria-hidden>
+      <mask id={mask}>
+        <rect width={width} height={height} fill="#fff" />
+        {lit.map((n) => <rect key={n} {...place(n)} fill="#000" />)}
+      </mask>
+      <rect width={width} height={height} className="pointer__shade" mask={`url(#${mask})`} />
+      {lit.map((n) => <rect key={n} {...place(n)} pathLength={100} className="pointer__line" />)}
+    </svg>
   );
 }
 
@@ -302,6 +388,30 @@ function Verdicts({ books, code, library, marked, onMark, onAsk }: { books: Verd
   );
 }
 
+/** What is being looked for, and then where it is. */
+function Sought({ book, hunt: found, reading }: { book: Book; hunt?: Hunt; reading: boolean }) {
+  const place = book.places.find(Boolean);
+  const should = place ? `It should be in the ${placeLine(place)}` : 'Nobody knows where it stands';
+  return (
+    <section className={`sought${found?.target ? ' is-found' : ''}`} aria-live="polite">
+      <Cover title={book.work.title} author={book.authors[0]?.name} image={book.work.cover} colour={place?.colour} width={58} />
+      <div>
+        {found ? (
+          <>
+            <h2>{found.head}</h2>
+            {found.line && <p>{found.line}</p>}
+          </>
+        ) : (
+          <>
+            <h2>{reading ? 'Looking along the spines' : book.work.title}</h2>
+            <p>{should}</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function VerdictCard({ verdict: v, told, library, big, onAsk }: { verdict: Verdict; told: Told; library: Library; big: boolean; onAsk: (text: string) => void }) {
   const [placing, setPlacing] = useState(false);
   const [kept, setKept] = useState<'wish' | 'added'>();
@@ -340,9 +450,9 @@ function VerdictCard({ verdict: v, told, library, big, onAsk }: { verdict: Verdi
               <BookOpenText aria-hidden /> Look at it
             </Link>
           ) : (
-            !kept && (
+            kept !== 'added' && (
               <>
-                {v.verdict !== 'wished' && (
+                {!kept && v.verdict !== 'wished' && (
                   <button type="button" className="chip" onClick={wish}>
                     <Heart aria-hidden /> Wish list
                   </button>

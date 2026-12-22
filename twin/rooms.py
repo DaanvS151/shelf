@@ -39,7 +39,6 @@ PLAIN = {  # colour (linear), roughness, metallic
     "gold": ((0.75, 0.50, 0.20), 0.3, 1.0), "silver": ((0.38, 0.39, 0.41), 0.36, 0.7),
     "tub": ((0.62, 0.66, 0.68), 0.3, 0.0), "white": ((0.78, 0.76, 0.72), 0.5, 0.0),
     "iron": ((0.03, 0.03, 0.035), 0.5, 0.3), "brass": ((0.62, 0.42, 0.18), 0.35, 1.0),
-    "chess-dark": ((0.018, 0.014, 0.012), 0.3, 0.0), "chess-light": ((0.46, 0.22, 0.09), 0.35, 0.0),
     "terracotta": ((0.55, 0.50, 0.44), 0.9, 0.0), "petals": ((0.42, 0.015, 0.02), 0.7, 0.0),
     "stone": ((0.15, 0.10, 0.07), 0.8, 0.0), "table-dark": ((0.035, 0.018, 0.012), 0.35, 0.0),
     "toy-red": ((0.6, 0.06, 0.05), 0.4, 0.0), "toy-blue": ((0.05, 0.16, 0.5), 0.4, 0.0),
@@ -319,7 +318,8 @@ def books(objects: list):
         bmesh.ops.create_cube(bm, size=1)
         tall = max(x1 - x0, y1 - y0)
         deep = min(D - 0.045, max(0.1, tall * 0.66))
-        bmesh.ops.scale(bm, vec=(max(0.004, x1 - x0), deep, max(0.004, y1 - y0)), verts=bm.verts)
+        # A millimetre clear of the boards: where two surfaces coincide, the bake can't tell them apart.
+        bmesh.ops.scale(bm, vec=(max(0.004, x1 - x0) - 0.002, deep, max(0.004, y1 - y0) - 0.002), verts=bm.verts)
         bmesh.ops.translate(bm, vec=((x0 + x1) / 2, 0.03 + deep / 2, H - (y0 + y1) / 2), verts=bm.verts)
         ob = new_object("book", bm)
         colour = item.get("colour", "#777777")
@@ -517,13 +517,9 @@ def loft():
 
 # ----------------------------------------------------------------------- things among the books
 
-PAWN = [(0.0125, 0), (0.0125, 0.004), (0.0095, 0.007), (0.0055, 0.014), (0.0045, 0.024), (0.0085, 0.027), (0.0055, 0.029), (0.0085, 0.035), (0.0075, 0.041), (0.003, 0.0445)]
-TALL = [(0.0165, 0), (0.0165, 0.006), (0.0115, 0.010), (0.0065, 0.022), (0.0055, 0.046), (0.0115, 0.050), (0.0065, 0.053), (0.0095, 0.066), (0.0115, 0.070), (0.006, 0.073), (0.004, 0.080)]
-ROOK = [(0.0155, 0), (0.0155, 0.006), (0.0105, 0.010), (0.0085, 0.030), (0.0115, 0.034), (0.0115, 0.046), (0.007, 0.046), (0.007, 0.042)]
-
-
 def things_on_shelves():
-    """Ornaments from the scan, modelled by hand where they are worth it."""
+    """Ornaments from the scan, modelled by hand where they are worth it. The chess pieces are left
+    out: they fly to their table in the app, and a baked shadow would stay behind."""
     names = {c["id"]: c for c in UNIT["compartments"]}
     for item in DATA["items"]:
         shelf = names.get(item["shelf"])
@@ -547,16 +543,6 @@ def things_on_shelves():
             lathe([(r, 0), (r * 1.05, tall * 0.12), (r * 0.8, tall * 0.34), (r * 0.68, tall * 0.56), (r * 0.42, tall * 0.66), (r * 0.46, tall * 0.80), (r * 0.34, tall * 0.93), (r * 0.12, tall)], (x, 0.10, z), "stone")
         elif "green metal tin" in what:
             block(x0, x1, 0.05, 0.09, z, z + tall, "toy-green", bevel=0.006)
-    if SCENE == "loft":
-        by_label = {c["label"]: c for c in UNIT["compartments"]}
-        back_row = [ROOK, TALL, TALL, TALL, TALL, TALL, TALL, ROOK]
-        for label, mat, count in (("B-1-6", "chess-dark", 16), ("B-1-7", "chess-light", 15)):
-            points = up(by_label[label]["polygon"])
-            floor = min(p[1] for p in points)
-            left = min(p[0] for p in points)
-            for i in range(count):
-                piece = back_row[(i // 2) % 8] if i % 2 else PAWN
-                lathe(piece, (left + 0.03 + i * 0.0275 + rng.uniform(-0.004, 0.004), 0.017 + rng.uniform(-0.004, 0.004), floor + 0.0005), mat, sides=14)
 
 
 # ---------------------------------------------------------------------------------- the light
@@ -619,12 +605,12 @@ def light(time: str, info: dict):
             world((0.7, 0.8, 1.0), 0.0)
             lamp("AREA", "rooflight", (1.15, -2.7, 2.2), 60, (0.93, 0.97, 1.0), 0.8, (0.9, -0.6, 0.6), 1.1)
             lamp("AREA", "behind", (0.9, -4.2, 1.3), 46, (1.0, 0.95, 0.88), 1.6, (0.95, 0, 1.3), 1.8)
-            lamp("POINT", "wall lamp", (x + 0.02, -y, z), 7, (1.0, 0.72, 0.42), 0.06)
+            lamp("POINT", "wall lamp", (x + 0.02, -y, z), 10, (1.0, 0.72, 0.42), 0.06)
         else:
             world((0.10, 0.16, 0.34), 0.0)
             lamp("POINT", "wall lamp", (x + 0.03, -y, z), 30, (1.0, 0.64, 0.33), 0.07)
             lamp("AREA", "dusk", (1.15, -2.7, 2.2), 4, (0.35, 0.5, 1.0), 0.8, (0.9, -0.6, 0.6), 1.1)
-            lamp("AREA", "behind", (0.9, -4.2, 1.5), 10, (1.0, 0.68, 0.42), 1.6, (0.95, 0, 1.1), 1.6)
+            lamp("AREA", "behind", (0.9, -4.2, 1.1), 22, (1.0, 0.70, 0.45), 1.6, (0.95, 0, 0.7), 1.2)
 
 
 # --------------------------------------------------------------------------------- cycles

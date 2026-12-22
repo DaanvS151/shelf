@@ -2,11 +2,11 @@
  * A bunch of keys. Tap it: it rises, jingles and turns in the light; the old key finds a keyhole of
  * light in the air, turns, and for a moment something golden shines through.
  */
-import { Color, CustomBlending, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, Quaternion, SrcAlphaFactor, Vector3 } from 'three';
+import { Color, CustomBlending, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, Quaternion, SrcAlphaFactor, Vector3, type BufferGeometry } from 'three';
 import { haziness, light, spot } from './fireflies/swarm';
-import { chance, clamp, mix, smooth, type Kit, type Ornament, type Spec } from './kit';
+import { chance, clamp, mix, pause, smooth, type Kit, type Ornament, type Spec } from './kit';
 import { Puppet } from './owl/puppet';
-import { airy, beam, doorKey, drawHole, oldKey, ring, RING, smallKey } from './keys/metal';
+import { airy, beam, doorKey, drawHole, handled, oldKey, ring, RING, smallKey } from './keys/metal';
 
 /** Where one of them is: the ring's middle or a key's hole, and how it is turned. */
 interface Stand {
@@ -40,33 +40,54 @@ function aimed(at: Vector3, go: Vector3, teeth: Vector3): Stand {
   return { at, turn: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z)) };
 }
 
-export default function keys(_spec: Spec, kit: Kit): Ornament {
+export default async function keys(_spec: Spec, kit: Kit): Promise<Ornament> {
   const { alone } = kit.where;
   const group = new Group();
   const all = new Group();
   all.scale.setScalar(FIT);
   all.position.x = 0.0055; // its middle over its foot
   group.add(all);
-  const metal = kit.surface({ tinted: true, rough: 0.3, metal: 0.9 });
-  const bunch = new Puppet(kit, [ring(), oldKey(), doorKey(), smallKey()], metal);
+  // One after the other, so no picture has to wait for all of them.
+  const parts: BufferGeometry[] = [];
+  for (const make of [ring, oldKey, doorKey, smallKey]) {
+    parts.push(make());
+    await pause();
+  }
+  const map = kit.drawn(768, 813, (pen) => handled(pen, false));
+  await pause();
+  const relief = kit.drawn(768, 813, (pen) => handled(pen, true), false);
+  await pause();
+  const metal = kit.surface({ tinted: true, map, relief: { map: relief, height: 0.00012 }, rough: 0.24, metal: 0.94 });
+  const bunch = new Puppet(kit, parts, metal);
   const shadow = kit.shadow(0.062, 0.05, 0.5);
   all.add(shadow, bunch.mesh);
 
-  // On the shelf: the ring to the right, the keys fanned out to the left, one on top of the other.
+  // Fanned out flat: the ring to the right, the keys to the left, one on top of the other.
   const flat = (x: number, y: number, z: number, round: number, tilt: number) => aimed(new Vector3(x, y, z), new Vector3(Math.cos(round), tilt, -Math.sin(round)), new Vector3(Math.sin(round), 0, Math.cos(round)));
   const middle = new Vector3(0.0162, 0.0034, 0.002);
   const hangs = (round: number, y: number) => [middle.x + Math.cos(round) * RING, y, middle.z - Math.sin(round) * RING] as const;
-  const rest: Stand[] = [
+  const fan: Stand[] = [
     { at: middle, turn: new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 0.03) },
     flat(...hangs(2.45, 0.0062), 2.62, -0.075),
     flat(...hangs(3.05, 0.0024), 3.3, -0.022),
     flat(...hangs(4.05, 0.0052), 3.95, -0.12),
   ];
 
-  // In the air the same fan stands upright, a little further forward.
+  // On the shelf they were put down as keys are: the ring leans back against the old key, the others slid off to the front.
+  const back = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.95);
+  const leans = new Vector3(0.0162, RING * Math.sin(0.95) + 0.0012, -0.004);
+  const on = (round: number, off = 0) => new Vector3(Math.cos(round) * RING, off, -Math.sin(round) * RING).applyQuaternion(back).add(leans);
+  const rest: Stand[] = [
+    { at: leans, turn: back },
+    aimed(on(2.5, 0.0012), new Vector3(-0.95, -0.21, -0.12), new Vector3(-0.1, -0.62, 0.78)),
+    aimed(on(3.45, 0.0002), new Vector3(-0.96, -0.02, 0.2), new Vector3(-0.1, 0.5, -0.86)),
+    aimed(on(4.5, 0.0004), new Vector3(-0.6, -0.03, 0.74), new Vector3(-0.7, 0.2, -0.68)),
+  ];
+
+  // In the air the fan stands upright, a little further forward.
   const centre = new Vector3(0, alone ? 0.012 : 0.036, alone ? 0.004 : 0.115);
   const lift = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2 - 0.12);
-  const air: Stand[] = rest.map(({ at, turn }) => ({ at: at.clone().applyQuaternion(lift).add(centre), turn: lift.clone().multiply(turn) }));
+  const air: Stand[] = fan.map(({ at, turn }) => ({ at: at.clone().applyQuaternion(lift).add(centre), turn: lift.clone().multiply(turn) }));
 
   // The keyhole looks at us from the side, so that one sees the key go in.
   const aside = alone ? 0.62 : 0.9;
@@ -92,7 +113,8 @@ export default function keys(_spec: Spec, kit: Kit): Ornament {
 
   const marks: [when: number, stand: Stand[]][] = [[0, rest], [UP, air], [SEEK, air], [READY, outside], [READY + 0.18, outside], [IN, inside], [TURN, inside], [OPEN, turned], [BACK - 0.35, turned], [BACK, inside], [OUT, outside], [LEFT, air], [OVER - 0.05, air], [END, rest]];
 
-  // The light.
+  // The light. In the room it is seen from further off, so there is more of it.
+  const large = alone ? 1 : 1.3;
   const hole = new Mesh(kit.keep(new PlaneGeometry(0.052, 0.052)), kit.keep(new MeshBasicMaterial({ map: kit.drawn(192, 192, drawHole), transparent: true, depthWrite: false, side: DoubleSide })));
   // What is through the keyhole cannot be seen from here: this hides it and shows nothing itself.
   const beyond = new Mesh(kit.keep(new PlaneGeometry(0.04, 0.034)), kit.keep(new MeshBasicMaterial({ colorWrite: false, side: DoubleSide })));
@@ -106,7 +128,7 @@ export default function keys(_spec: Spec, kit: Kit): Ornament {
   lock.rotation.y = -aside;
   // It colours the air behind the keys instead of only adding to it: on a blue wall amber light alone turns grey.
   // Not `transparent`, so that it is drawn before the keys and before what hides the end of the old one.
-  const haze = new Mesh(kit.keep(new PlaneGeometry(0.15, 0.15)), kit.keep(new MeshBasicMaterial({ map: haziness(kit), color: '#ffa53c', depthWrite: false, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor })));
+  const haze = new Mesh(kit.keep(new PlaneGeometry(0.15 * large, 0.15 * large)), kit.keep(new MeshBasicMaterial({ map: haziness(kit), color: '#ffa53c', depthWrite: false, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor })));
   haze.position.copy(door).addScaledVector(facing, -0.012);
   const dust = new InstancedMesh(kit.keep(new PlaneGeometry(1, 1)), light(kit, spot(kit, 0.12)), MOTES);
   dust.frustumCulled = false;
@@ -156,17 +178,17 @@ export default function keys(_spec: Spec, kit: Kit): Ornament {
     const seen = (calm ? hump(0, 0.9, 2.7, 3.9, t) : hump(SEEK - 0.1, READY - 0.05, OUT, LEFT - 0.05, t)) * there;
     const pour = (calm ? 0.7 * seen : hump(OPEN - 0.18, OPEN + 0.12, BACK - 0.45, BACK, t)) * there;
     for (const l of lights) l.visible = seen > 0.001;
-    lock.scale.setScalar(mix(0.2, 1, smooth(0, 0.8, seen)));
+    lock.scale.setScalar(large * mix(0.2, 1, smooth(0, 0.8, seen)));
     beyond.visible = t > READY && t < OUT && !calm;
     hole.material.opacity = seen * mix(0.8, 1, pour);
     rays.visible = pour > 0.001;
-    rays.material.uniforms.bright.value = pour * mix(0.62, 0.7, evening) * (1 + 0.06 * Math.sin(t * 7));
-    haze.material.opacity = (0.16 * seen + 0.4 * pour) * mix(0.8, 1, evening);
+    rays.material.uniforms.bright.value = pour * (alone ? mix(0.62, 0.7, evening) : 0.85) * (1 + 0.06 * Math.sin(t * 7));
+    haze.material.opacity = (0.16 * seen + (alone ? 0.4 : 0.55) * pour) * mix(0.8, 1, evening);
     metal.uniforms.glow.value.set(0.42, 0.26, 0.08).multiplyScalar(pour * 0.55);
     for (let n = 0; n < MOTES; n++) {
       const own = (chance(n + 3) + t * (0.12 + 0.12 * chance(n + 5))) % 1;
       p.set((chance(n) - 0.5) * 0.02 * (1 + own * 1.4) + 0.002 * Math.sin(t * 2 + n), (chance(n + 1) - 0.45) * 0.024 * (1 + own * 1.4), own * 0.075).applyAxisAngle(Y, -aside).add(door);
-      dust.setMatrixAt(n, m.compose(p, look, one.setScalar(pour * Math.sin(own * Math.PI) * (0.0022 + 0.0034 * chance(n + 7)))));
+      dust.setMatrixAt(n, m.compose(p, look, one.setScalar(pour * Math.sin(own * Math.PI) * (0.0022 + 0.0034 * chance(n + 7)) * large)));
     }
     one.setScalar(1);
     dust.instanceMatrix.needsUpdate = true;
@@ -184,10 +206,10 @@ export default function keys(_spec: Spec, kit: Kit): Ornament {
 
   return {
     group,
-    size: [0.063, 0.008, 0.058],
+    size: [0.063, 0.021, 0.05],
     get view() {
       const { x, y, z } = group.position;
-      return alone ? { x: 0, y: 0, z: 0, d: 0.3, yaw: 0, pitch: 0.62 } : { x: x + 0.004, y: y + 0.03, z: z + 0.08, d: 0.26, yaw: 0, pitch: 0.2 };
+      return alone ? { x: 0, y: 0, z: 0, d: 0.3, yaw: 0, pitch: 0.62 } : { x: x + 0.016, y: y + 0.03, z: z + 0.08, d: 0.26, yaw: 0, pitch: 0.2 };
     },
     play() {
       if (t < last) return;

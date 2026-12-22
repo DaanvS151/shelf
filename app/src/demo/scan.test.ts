@@ -343,11 +343,20 @@ describe('a scan that was a mistake', () => {
 });
 
 describe('a photo that can’t be used', () => {
+  it('says that there are no books in it', async () => {
+    const { scan, shelf } = preview();
+    const before = shelf.data;
+    expect(await scan(['top', []])).toMatchObject({ status: 'failed', error: 'I see no books in this photo' });
+    expect(shelf.data).toBe(before);
+  });
+
   it('says why, and changes nothing', async () => {
     const { scan, shelf } = preview();
     const before = shelf.data;
     const done = await scan(['top', Object.assign(new Error('403'), { code: 'not_granted' })]);
-    expect(done).toMatchObject({ status: 'failed', lost: 1, captures: [{ status: 'failed', error: expect.stringContaining('Claude') as string }] });
+    // The owner must learn what to do about it, not only that it went wrong.
+    const why = expect.stringContaining('permission to use Claude') as string;
+    expect(done).toMatchObject({ status: 'failed', error: why, lost: 1, captures: [{ status: 'failed', error: why }] });
     expect(shelf.data).toBe(before);
   });
 

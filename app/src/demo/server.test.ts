@@ -126,7 +126,13 @@ describe('the preview answers like the server at home', () => {
   it('with the scans made at home', async () => {
     const { send } = await visit();
     expect((await send('GET', '/api/scans')).body).toEqual([scanAtHome]);
-    expect(await send('GET', '/api/scans/never')).toMatchObject({ status: 409, body: { detail: "That scan doesn't exist" } });
+  });
+  it('with an empty scan where one was lost by a reload, before it had a photo', async () => {
+    const { send } = await visit();
+    const answer = send('GET', '/api/scans/lost');
+    await vi.advanceTimersByTimeAsync(12_000); // the account may know it, and is asked first
+    expect(await answer).toMatchObject({ status: 200, body: { id: 'lost', status: 'open', photos: 0 } });
+    expect((await send('GET', '/api/scans')).body).toEqual([scanAtHome]);
   });
 });
 
@@ -249,16 +255,17 @@ describe('a new place', () => {
     expect(data.units[2].room).toBe('r');
   });
 
-  it('can go again, and the books that stood there are still ours', async () => {
+  it('can go again once its books are elsewhere, and they are still ours', async () => {
     const { send, change, snapshot } = await visit();
     const { body } = await send('POST', '/api/units', form({ place: JSON.stringify({ name: 'Box', room: 'Hall', rows: [1] }) }));
     const box = (await snapshot()).units.find((u) => u.id === body.unit)!;
     await change({ kind: 'move', copy: 'c-dune', shelf: box.compartments[0].id });
+    expect((await send('DELETE', `/api/units/${box.id}`)).status).toBe(409);
+    await change({ kind: 'move', copy: 'c-dune', shelf: (await snapshot()).units[0].compartments[0].id });
     await send('DELETE', `/api/units/${box.id}`);
     const data = await snapshot();
     expect(data.units.map((u) => u.label)).toEqual(['A']);
     expect(data.copies.map((c) => c.id)).toContain('c-dune');
-    expect(data.items.map((i) => i.copy)).not.toContain('c-dune');
   });
 });
 

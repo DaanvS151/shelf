@@ -56,8 +56,8 @@ const clean = (text: string) => {
   const all = words(text);
   return all.length > 1 && ARTICLES.has(all[0]) ? all.slice(1) : all;
 };
-/** The title itself and what follows it: "The Two Towers: being the second part". */
-const halves = once((title) => title.replace(/,\s*(the|a|an|die|de|het|le|la)\s*$/i, '').split(/\s*(?::|;|\(|\[|\s[-–—]\s)\s*(.*)/s));
+/** The title itself and what follows it: "The Two Towers: being the second part". A list of titles, "Emma; Persuasion", is one title. */
+const halves = once((title) => title.replace(/,\s*(the|a|an|die|de|het|le|la)\s*$/i, '').split(/\s*(?::|\(|\[|\s[-–—]\s)\s*(.*)/s));
 
 /** The whole title, and what comes before a subtitle. */
 const forms = once((title): Form[] =>
@@ -117,6 +117,32 @@ export function sameBook(asked: { title: string; authors: string[] }, title: str
   if (score < TITLE) return 0;
   const agreement = sameAuthors(asked.authors, authors);
   return agreement === undefined ? score * 0.96 : 0.65 * score + 0.35 * agreement;
+}
+
+/** The words on a spine that say something, without an ISBN. */
+const spineWords = once((text) => new Set(words(text.replace(/\bISBN[\s\d.X-]*/gi, ' ')).filter((w) => /\d/.test(w) || (w.length > 2 && w !== 'and' && !ARTICLES.has(w)))));
+const isOn = (spine: Set<string>, word: string) => spine.has(word) || (!/\d/.test(word) && [...spine].some((w) => alike(w, word) >= 0.8));
+
+/** A title, and all the words on the spine it was read from. */
+export interface Lettering {
+  title: string;
+  text: string;
+}
+
+/**
+ * Is what was read the spine of a book of ours, whatever title was made of it? It is when what each
+ * title has on its own spine is on the other one too. "Dune" may be "Dune Messiah", and volume 3 is
+ * not volume 4. Of a spine in the very place where ours stood our title is enough, if it is a long one.
+ */
+export function sameSpine(read: Lettering, ours: Lettering, there = false): 'same' | 'maybe' | 'other' {
+  const [now, then] = [spineWords(`${read.title} ${read.text}`), spineWords(ours.text)];
+  const [x, y] = [now, then].map((s) => new Set([...s].filter((w) => /^\d{1,3}$/.test(w))));
+  if (!isWithin(x, y) && !isWithin(y, x)) return 'other';
+  const [title, name] = [[...spineWords(read.title)], [...spineWords(ours.title)].filter((w) => isOn(now, w) || isOn(then, w))];
+  const [known, seen] = [title.filter((w) => isOn(then, w)).length, name.filter((w) => isOn(now, w)).length];
+  if (!title.length || (!known && !seen)) return 'other';
+  if (seen === name.length && (known === title.length || (there && seen > 2))) return 'same';
+  return Math.max(known / title.length, seen / Math.max(1, name.length)) >= 0.5 ? 'maybe' : 'other';
 }
 
 const LOOSE = new Set(['series', 'trilogy', 'cycle', 'saga', 'chronicles', 'chronicle', 'sequence', 'novels', 'books', 'book', 'the', 'a', 'of']);

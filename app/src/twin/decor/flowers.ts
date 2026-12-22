@@ -1,5 +1,5 @@
-/** Red silk roses in a plaster pot. They breathe in and bloom: buds come up between them and open petal by petal, a few petals fall and dissolve, and everything goes back. */
-import { Color, Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+/** Red silk roses in a plaster pot. They breathe in and bloom: buds come up between them and open petal by petal, a few petals fall and end in light, and everything goes back. */
+import { AdditiveBlending, Color, Euler, Group, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { pictured } from './buddha/unpack';
 import { petal, rose, silk, type Leaf } from './flowers/petals';
 import { PLASTER } from './flowers/plaster';
@@ -25,11 +25,12 @@ const ROSES: [round: number, tilt: number, size: number, tone: number][] = [
   [0.1, 0.84, 35, 1.06], [-0.86, 0.98, 31, 1], [1.08, 0.94, 32, 0.96], [-0.4, 0.2, 33, 0.98], [2.2, 0.62, 31, 0.9], [-2.1, 0.7, 32, 0.92], [3.2, 0.98, 31, 0.95], [-1.62, 1.1, 27, 0.9], [1.75, 1.1, 27, 0.92],
 ];
 /** Smaller ones that fill the front. */
-const FILLS: typeof ROSES = [[-0.36, 1.08, 28, 0.94], [0.58, 1.1, 28, 0.98], [0.62, 0.42, 27, 0.9]];
-const BUDS: [round: number, tilt: number, size: number, comes: number][] = [[0.66, 0.52, 25, 1], [-0.46, 0.66, 27, 1.25], [-1.4, 0.46, 24, 1.55], [1.7, 0.42, 25, 1.8], [0.3, 0.2, 27, 2.1]];
-/** Single petals that stand along the rim, and how far each leans over it. The last is the dark satin one that sticks out to the right. */
+const FILLS: typeof ROSES = [[-0.36, 1.08, 28, 0.94], [0.58, 0.94, 28, 0.98], [0.62, 0.42, 27, 0.9]];
+/** They open outside the others, where they are seen: to the front and to the sides. */
+const BUDS: [round: number, tilt: number, size: number, comes: number][] = [[0.62, 0.86, 34, 1], [-0.5, 0.74, 37, 1.25], [-1.3, 0.82, 31, 1.55], [1.5, 0.8, 32, 1.8], [0.12, 0.3, 36, 2.1]];
+/** Single petals that stand along the rim, and how far each leans over it: in front less, or we would only see their edge. The last is the dark satin one that sticks out to the right. */
 const LOOSE: [round: number, leans: number, size: number, tone: number][] = [
-  [-0.5, 0.95, 27, 0.92], [-0.18, 0.7, 25, 0.8], [0.16, 1.02, 28, 1], [0.5, 0.75, 25, 0.84], [0.8, 1, 27, 0.9], [-0.84, 0.75, 25, 0.86], [-1.2, 0.8, 27, 0.95], [1.16, 0.8, 26, 0.86], [2, 0.95, 27, 0.9], [2.7, 0.95, 27, 0.9], [-2.7, 0.95, 27, 0.9], [-2, 0.95, 27, 0.9], [1.42, 0.8, 37, 0.4],
+  [-0.5, 0.42, 27, 0.92], [-0.18, 0.3, 25, 0.8], [0.16, 0.46, 28, 1], [0.5, 0.34, 25, 0.84], [0.8, 0.5, 27, 0.9], [-0.84, 0.5, 25, 0.86], [-1.2, 0.8, 27, 0.95], [1.16, 0.8, 26, 0.86], [2, 0.95, 27, 0.9], [2.7, 0.95, 27, 0.9], [-2.7, 0.95, 27, 0.9], [-2, 0.95, 27, 0.9], [1.42, 0.8, 37, 0.4],
 ];
 
 /** When the buds close again, and when all is still. */
@@ -53,7 +54,7 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
     ...ROSES.map(([round, tilt, size, tone], n) => ({ leaves: rose(n + 1), looks: on(round, tilt), at: heart(on(round, tilt)), size: size * MM, tone })),
     ...FILLS.map(([round, tilt, size, tone], n) => ({ leaves: rose(n + 20, 3), looks: on(round, tilt), at: heart(on(round, tilt), 1.06), size: size * MM, tone })),
     ...LOOSE.map(([round, leans, size, tone], n) => ({ leaves: [{ round, leans: 0.12, size: 1, wide: size > 30 ? 0.6 : 1.2, out: 0, twist: (chance(n + 9) - 0.5) * 0.5, tone: 1, turn: 0 }], looks: on(round, leans), at: heart(on(round, 1.45), 1.02), size: size * MM, tone })),
-    ...BUDS.map(([round, tilt, size, comes], n) => ({ leaves: rose(n + 40, 3), looks: on(round, tilt), at: heart(on(round, tilt)), size: size * MM, comes, tone: 1.12 })),
+    ...BUDS.map(([round, tilt, size, comes], n) => ({ leaves: rose(n + 40), looks: on(round, tilt + (alone ? 0 : 0.22)), at: heart(on(round, tilt)), size: size * MM, comes, tone: 1.45 })),
   ];
 
   const fabric = silk(kit);
@@ -69,9 +70,20 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
   const tint = new Color();
   all.forEach(({ r, leaf }, n) => meshes[n % 2].setColorAt(n >> 1, tint.setRGB(1, mix(0.7, 1.25, chance(n)), mix(0.8, 1.2, chance(n + 5))).multiplyScalar(r.tone * leaf.tone)));
 
+  /** How far the buds rise. On its shelf the next board is close above it. */
+  const rise = alone ? 0.03 : 0.02;
+
   // ------------------------------------------------------------------ falling petals
   const fallen = new Swarm(shapes[0], red, 14, true);
-  const dust = new Swarm(shapes[1], red, 70, true);
+  const glint = kit.drawn(32, 32, (pen) => {
+    const fall = pen.createRadialGradient(16, 16, 0, 16, 16, 16);
+    fall.addColorStop(0, 'rgba(255,255,255,1)');
+    fall.addColorStop(0.3, 'rgba(255,255,255,0.55)');
+    fall.addColorStop(1, 'rgba(255,255,255,0)');
+    pen.fillStyle = fall;
+    pen.fillRect(0, 0, 32, 32);
+  });
+  const dust = new Swarm(kit.keep(new PlaneGeometry(1, 1)), kit.keep(new MeshBasicMaterial({ map: glint, blending: AdditiveBlending, transparent: true, depthWrite: false })), 90, true);
   [fallen, dust].forEach(({ mesh }) => {
     mesh.visible = false;
     group.add(mesh);
@@ -102,7 +114,7 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
       q.setFromUnitVectors(UP, p.copy(r.looks).setX(r.looks.x + swing).setZ(r.looks.z + nod).normalize());
       p.copy(r.at).multiplyScalar(bud ? 1 : mix(1, breath, 0.35));
       p.x += swing * 0.018;
-      if (bud) p.addScaledVector(r.looks, mix(-0.026, 0.016, up));
+      if (bud) p.addScaledVector(r.looks, mix(-0.026, rise, up));
       const big = r.size * (bud ? up : mix(1, breath, 0.4));
       home.compose(p, q, size.setScalar(big));
       // A bud opens petal by petal, the outer ones first; the others only stretch.
@@ -148,7 +160,7 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
       const wait = alone && !hurry ? 0.55 : 0;
       if (late > wait) {
         bit.size.multiplyScalar(Math.exp(-dt * 5));
-        if (chance(bit.n * 7 + Math.floor(late * 30)) > 0.55) dust.add({ at: p.copy(bit.at).add(turned.set(chance(late * 91) - 0.5, 0.2, chance(late * 57) - 0.5).multiplyScalar(0.02)), go: turned.set((chance(late * 13) - 0.5) * 0.04, 0.03 + chance(late * 17) * 0.05, (chance(late * 23) - 0.5) * 0.04), spin: new Vector3(3, 5, 2), size: 0.0035 * s, life: 0.9, tint: tint.setRGB(1.3, 1.2, 1.2) });
+        if (chance(bit.n * 7 + Math.floor(late * 30)) > 0.55) dust.add({ at: p.copy(bit.at).add(turned.set(chance(late * 91) - 0.5, 0.2, chance(late * 57) - 0.5).multiplyScalar(0.02)), go: turned.set((chance(late * 13) - 0.5) * 0.04, 0.03 + chance(late * 17) * 0.05, (chance(late * 23) - 0.5) * 0.04), life: 0.8 + chance(late * 37) * 0.7, tint: tint.setRGB(1, 0.2, 0.13) });
       }
       return late < wait + 0.8;
     }
@@ -209,17 +221,17 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
     },
     step: (dt, { evening }) => {
       const through = mix(0.03, 0.012, evening);
+      if (t >= 0) t += hurry ? dt * 2.6 : dt;
+      if (kit.calm && t > 5) t = -1;
       if (t < 0) {
         red.uniforms.glow.value.set(through, through * 0.02, through * 0.03);
         return false;
       }
-      t += hurry ? dt * 2.6 : dt;
       if (kit.calm) {
         const warm = smooth(0, 1.5, t) * (1 - smooth(2.5, 5, t));
         const lit = through + 0.16 * warm;
         red.uniforms.glow.value.set(lit, lit * 0.06, lit * 0.05);
-        if (t > 5) t = -1;
-        return t >= 0;
+        return true;
       }
       const ends = closes + END - CLOSES;
       // In, and slowly out again.
@@ -230,7 +242,7 @@ export default async function flowers(spec: Spec, kit: Kit): Promise<Ornament> {
       while (dropped < 12 && t > 2.5 + dropped * 0.27) drop(dropped++);
       const flying = fallen.step(dt, fly);
       const motes = dust.step(dt, (bit) => {
-        bit.size.setScalar(0.0038 * s * Math.sin(Math.PI * Math.min(1, bit.age / bit.life)));
+        bit.size.setScalar(0.0085 * s * Math.sin(Math.PI * Math.min(1, bit.age / bit.life)));
       });
       if (t > ends && !flying && !motes) rest();
       return t >= 0;

@@ -71,8 +71,8 @@ const PLACES: Record<number, [x: number, y: number, wide: number, high: number, 
 
 const INK = '#2a2721';
 
-/** `w` by `h` metres, for whatever canvas it gets. */
-export const printed = (w: number, h: number) => (pen: CanvasRenderingContext2D) => {
+/** `w` by `h` metres, for whatever canvas it gets. It stops after every part, so others can go first. */
+export const printed = (w: number, h: number) => function* (pen: CanvasRenderingContext2D): Generator<void> {
   const [W, H] = [pen.canvas.width, pen.canvas.height];
   const paper = pen.createLinearGradient(0, 0, W * 0.5, H);
   paper.addColorStop(0, '#d9d5bf');
@@ -112,6 +112,8 @@ export const printed = (w: number, h: number) => (pen: CanvasRenderingContext2D)
     pen.fill();
   }
 
+  yield;
+
   for (const [hour, [x, y, wide, high, turn]] of Object.entries(PLACES)) {
     pen.save();
     pen.translate((x * w) / 2, (y * h) / 2);
@@ -122,6 +124,7 @@ export const printed = (w: number, h: number) => (pen: CanvasRenderingContext2D)
     [...hour].forEach((figure, n) => FIGURES[figure].forEach((way) => sweep(pen, way, 0.01 + 0.72 * (n - hour.length / 2))));
     pen.fill();
     pen.restore();
+    if (+hour % 3 === 0) yield;
   }
 
   // The name, in the condensed letters of a station.
@@ -141,6 +144,8 @@ export const printed = (w: number, h: number) => (pen: CanvasRenderingContext2D)
   say('OLD TOWN', -0.127, 0.038, 0.172, 750, 2);
   say('CLOCKS', -0.0895, 0.0165, 0.073, 600, 6);
   say('LONDON', 0.142, 0.0165, 0.083, 550, 6);
+
+  yield;
 
   // The frame keeps some light away from the edges.
   for (const [x0, y0, x1, y1, deep, much] of [[0, -h / 2, 0, h / 2, 0.026, 0.42], [-w / 2, 0, w / 2, 0, 0.02, 0.3], [w / 2, 0, -w / 2, 0, 0.02, 0.3], [0, h / 2, 0, -h / 2, 0.012, 0.22]] as const) {

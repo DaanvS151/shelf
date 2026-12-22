@@ -94,11 +94,10 @@ export function useCamera(on = true): Camera {
 }
 
 /** The live view, with whatever lies over it. */
-export function Finder({ camera, still, children }: { camera: Camera; still?: string; children?: ReactNode }) {
+export function Finder({ camera, children }: { camera: Camera; children?: ReactNode }) {
   return (
     <div className="finder">
       <video ref={camera.video} playsInline muted autoPlay aria-hidden className={camera.state === 'on' ? 'is-on' : ''} />
-      {still && <img src={still} alt="" className="finder__still" />}
       {children}
     </div>
   );
@@ -145,5 +144,22 @@ export function PhotoButton({
       />
       {children}
     </label>
+  );
+}
+
+/** One shelf from side to side, as it should be in the photo. */
+export function GoodPhoto() {
+  const books = [13, 9, 17, 11, 8, 15, 12, 19, 9, 14, 10, 16, 12, 9, 15];
+  let x = 13;
+  return (
+    <svg className="goodphoto" viewBox="0 0 240 132" aria-hidden>
+      <path className="goodphoto__board" d="M10 14h220M10 114h220" />
+      {books.map((w, n) => {
+        const [left, tall] = [x, 56 + ((n * 29) % 24)];
+        x += w + 1.5;
+        return <rect key={n} x={left} y={111 - tall} width={w} height={tall} rx="1" fill={['#8d3a34', '#d9cfb4', '#3b5a70', '#c08a3e', '#5c7050', '#a9b7bf', '#6b2e46'][(n * 5) % 7]} />;
+      })}
+      <path className="goodphoto__frame" d="M4 26V4h22M214 4h22v22M236 106v22h-22M26 128H4v-22" />
+    </svg>
   );
 }

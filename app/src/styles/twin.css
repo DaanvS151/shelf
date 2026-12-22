@@ -196,7 +196,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 38px;
+  min-height: 40px;
   border: 0;
   color: inherit;
   font: 600 14.5px var(--ui);
@@ -218,7 +218,7 @@
   scrollbar-width: none;
 }
 .twin__orders button {
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 13px;
   border-radius: 999px;
   color: #dbe3e9;
@@ -254,6 +254,7 @@
   color: var(--ink-2);
 }
 .twin__card h2 {
+  padding-bottom: 2px; /* room for the tail of a y */
   font: 650 20px/1.2 var(--title);
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -368,13 +369,33 @@
   }
 }
 @media (max-height: 480px) {
+  /* A phone on its side: everything in one row at the top and one at the bottom, the shelves between. */
+  .twin__top {
+    grid-template-columns: minmax(0, 330px) auto;
+    justify-content: start;
+    align-items: center;
+    padding-right: 170px; /* the tools */
+  }
+  .twin__say {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .twin__bottom {
+    grid-auto-flow: column;
+    justify-content: end;
+    align-items: center;
+    padding-bottom: 8px;
+  }
   .twin__tools {
     top: calc(8px + env(safe-area-inset-top));
     grid-auto-flow: column;
   }
   .twin__card {
-    max-width: 420px;
-    justify-self: end;
+    width: 330px;
+  }
+  .twin__do .button {
+    padding-inline: 12px;
+    font-size: 15px;
   }
 }
 .twin__bar > .round {
