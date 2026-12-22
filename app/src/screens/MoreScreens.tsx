@@ -10,6 +10,7 @@ import type { Library } from '../data/library';
 import { change, forget } from '../data/store';
 import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
 import { useLoad } from '../lib/hooks';
+import { keep } from '../lib/keep';
 import { persona, PERSONAS, type Persona } from '../lib/persona';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { hush, settings, speak, warmUp, type Tongue } from '../lib/voice';
@@ -54,7 +55,7 @@ const THEMES = [
 
 function More({ library }: { library: Library }) {
   const { data: about } = useLoad(api.about, []);
-  const [theme, setTheme] = useState(localStorage.getItem('theme') ?? '');
+  const [theme, setTheme] = useState(keep.get('theme') ?? '');
   const [tongue, setTongue] = useState<Tongue>(settings.tongue);
   const [sound, setSound] = useState(settings.sound);
   const [connecting, setConnecting] = useState(false);
@@ -64,8 +65,7 @@ function More({ library }: { library: Library }) {
   const lent = library.data.copies.filter((c) => ['lent', 'out', 'missing'].includes(c.status)).length;
   const dress = (to: string) => {
     setTheme(to);
-    if (to) localStorage.setItem('theme', to);
-    else localStorage.removeItem('theme');
+    keep.set('theme', to || undefined);
     if (to) document.documentElement.dataset.theme = to;
     else delete document.documentElement.dataset.theme;
   };

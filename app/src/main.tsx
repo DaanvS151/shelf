@@ -2,12 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { start } from './data/store';
+import { keep } from './lib/keep';
 import './styles/base.css';
 import './styles/screens.css';
 import './styles/tools.css';
 import './styles/twin.css';
 
-const theme = localStorage.getItem('theme');
+const theme = keep.get('theme');
 if (theme) document.documentElement.dataset.theme = theme;
 
 void start();

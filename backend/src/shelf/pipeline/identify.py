@@ -390,7 +390,7 @@ class Identifier:
         resolver: Resolver,
         verifier_model: Model | None = None,
         *,
-        concurrency: int = 6,
+        concurrency: int = 12,
     ) -> None:
         self.library = library
         self.resolver = resolver

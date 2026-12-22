@@ -343,6 +343,9 @@
 }
 
 @media (min-width: 900px) {
+  .twin {
+    left: 92px; /* beside the menu */
+  }
   .twin__bottom {
     justify-items: center;
   }

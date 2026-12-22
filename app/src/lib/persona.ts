@@ -1,4 +1,5 @@
 /** Who the librarian is on this phone (their characters live on the server, ai/personas.py). */
+import { keep } from './keep';
 
 export interface Persona {
   key: string;
@@ -55,7 +56,7 @@ export const PERSONAS: Persona[] = [
 
 export const persona = {
   get current(): Persona {
-    return PERSONAS.find((p) => p.key === localStorage.getItem('librarian')) ?? PERSONAS[0];
+    return PERSONAS.find((p) => p.key === keep.get('librarian')) ?? PERSONAS[0];
   },
-  choose: (key: string) => localStorage.setItem('librarian', key),
+  choose: (key: string) => keep.set('librarian', key),
 };

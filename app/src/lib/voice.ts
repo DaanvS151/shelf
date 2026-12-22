@@ -4,6 +4,7 @@
  * answer at once; a server with its own voice (see /api/about) takes over when it has one.
  */
 import { api } from '../api';
+import { keep } from './keep';
 import { persona } from './persona';
 
 // ------------------------------------------------------------------------------ settings
@@ -13,17 +14,17 @@ const TONGUES: Record<Tongue, string[]> = { en: ['en-ZA', 'en-GB', 'en-AU', 'en-
 
 export const settings = {
   get sound() {
-    return localStorage.getItem('sound') !== 'off';
+    return keep.get('sound') !== 'off';
   },
   set sound(on: boolean) {
-    localStorage.setItem('sound', on ? 'on' : 'off');
+    keep.set('sound', on ? 'on' : 'off');
     if (!on) hush();
   },
   get tongue(): Tongue {
-    return localStorage.getItem('tongue') === 'af' ? 'af' : 'en';
+    return keep.get('tongue') === 'af' ? 'af' : 'en';
   },
   set tongue(tongue: Tongue) {
-    localStorage.setItem('tongue', tongue);
+    keep.set('tongue', tongue);
   },
 };
 

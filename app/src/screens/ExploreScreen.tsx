@@ -9,6 +9,7 @@ import { Answer, TalkButton, TypeQuestion } from '../components/Talker';
 import type { Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
 import { useSize } from '../lib/hooks';
+import { keep } from '../lib/keep';
 import { go, goBack } from '../lib/router';
 import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
@@ -54,7 +55,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [order, setOrder] = useState<Order>('real');
   const [time, setTime] = useState<Time>(nowIs);
   const [query, setQuery] = useState('');
-  const [fresh, setFresh] = useState(() => !localStorage.getItem('explored'));
+  const [fresh, setFresh] = useState(() => !keep.get('explored'));
   const [talking, setTalking] = useState(false);
   const [typing, setTyping] = useState(false);
   const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
@@ -79,7 +80,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     touched: () => {
       if (!fresh) return;
       setFresh(false);
-      localStorage.setItem('explored', '1');
+      keep.set('explored', '1');
     },
   };
 

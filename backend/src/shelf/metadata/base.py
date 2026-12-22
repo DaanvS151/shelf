@@ -34,7 +34,7 @@ from shelf.metadata.text import normalize_language, unique
 
 logger = logging.getLogger(__name__)
 
-USER_AGENT = "ShelfHomeLibrary/0.1 (+self-hosted home library app)"
+USER_AGENT = "ShelfHomeLibrary/0.1"
 DEFAULT_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
 DEFAULT_CACHE_TTL = 7 * 24 * 3600.0  # book metadata changes rarely
 
@@ -204,24 +204,68 @@ def _sorted_items(values: QueryParams | None, exclude: Collection[str]) -> list[
 # --------------------------------------------------------------------------- http
 
 
+class Pace:
+    """At most ``rate`` requests a second on average, with room for a short burst.
+
+    An urgent request (somebody is standing in a bookshop) never waits; the ones after it
+    wait a little longer, so the average stays the same.
+    """
+
+    def __init__(
+        self,
+        rate: float,
+        *,
+        burst: int = 5,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: SleepFn = asyncio.sleep,
+    ) -> None:
+        self._gap = 1 / rate
+        self._slack = (burst - 1) * self._gap
+        self._clock = clock
+        self._sleep = sleep
+        self._due = 0.0
+
+    async def wait(self, *, urgent: bool = False) -> None:
+        now = self._clock()
+        delay = self._due - self._slack - now
+        self._due = max(self._due, now) + self._gap
+        if delay > 0 and not urgent:
+            await self._sleep(delay)
+
+
 def create_http_client(
     *,
     transport: httpx.AsyncBaseTransport | None = None,
     timeout: httpx.Timeout | float = DEFAULT_TIMEOUT,
-    user_agent: str = USER_AGENT,
+    contact: str | None = None,
     max_connections: int = 20,
 ) -> httpx.AsyncClient:
     """Create the ``httpx.AsyncClient`` shared by all metadata sources.
 
-    Pass ``transport=httpx.MockTransport(handler)`` in tests. The caller owns the client
-    and must close it (``await client.aclose()`` or ``async with``).
+    Open Library allows one request a second, or three with a contact address in the
+    User-Agent (https://openlibrary.org/developers/api). Everything that shares this client
+    shares that allowance. Pass ``transport=httpx.MockTransport(handler)`` in tests; those
+    are not held back. The caller owns the client and must close it.
     """
+    paces = {} if transport else {"openlibrary.org": Pace(3 if contact else 1)}
+
+    async def keep_pace(request: httpx.Request) -> None:
+        if pace := paces.get(request.url.host):
+            await pace.wait(urgent=request.extensions.get("urgent", False))
+
     return httpx.AsyncClient(
-        headers={"User-Agent": user_agent, "Accept": "application/json"},
+        headers={
+            "User-Agent": f"{USER_AGENT} ({contact})" if contact else USER_AGENT,
+            "Accept": "application/json",
+        },
         timeout=timeout,
         transport=transport,
         follow_redirects=True,
-        limits=httpx.Limits(max_connections=max_connections, max_keepalive_connections=10),
+        event_hooks={"request": [keep_pace]},
+        # Connecting costs far more than asking, so keep connections open for a while.
+        limits=httpx.Limits(
+            max_connections=max_connections, max_keepalive_connections=10, keepalive_expiry=60
+        ),
     )
 
 
@@ -284,9 +328,11 @@ class SourceHttp:
         cache: AsyncCache | None = None,
         cache_ttl: float | None = DEFAULT_CACHE_TTL,
         secret_params: Collection[str] = (),
+        urgent: bool = False,
         sleep: SleepFn = asyncio.sleep,
     ) -> None:
         self._client = client
+        self._urgent = urgent
         self._source = source
         self._semaphore = asyncio.Semaphore(max_concurrency)
         self._retry = retry or RetryPolicy()
@@ -365,7 +411,12 @@ class SourceHttp:
             try:
                 async with self._semaphore:
                     response = await self._client.request(
-                        method, url, params=params, data=data, headers=headers
+                        method,
+                        url,
+                        params=params,
+                        data=data,
+                        headers=headers,
+                        extensions={"urgent": self._urgent},
                     )
             except httpx.TransportError as exc:
                 if attempt == attempts:

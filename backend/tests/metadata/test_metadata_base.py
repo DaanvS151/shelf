@@ -11,8 +11,10 @@ from shelf.metadata.base import (
     InMemoryCache,
     MetadataSource,
     MetadataSourceError,
+    Pace,
     RetryPolicy,
     SourceHttp,
+    create_http_client,
     make_cache_key,
     parse_retry_after,
 )
@@ -289,3 +291,33 @@ async def test_concurrency_limit_per_source() -> None:
         http = SourceHttp(client, "test", max_concurrency=2)
         await asyncio.gather(*(http.get_json(URL, params={"i": i}) for i in range(6)))
     assert peak == 2
+
+
+async def test_pace_allows_a_burst_then_keeps_the_average() -> None:
+    now = 0.0
+    waits: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        nonlocal now
+        waits.append(seconds)
+        now += seconds
+
+    pace = Pace(2, burst=3, clock=lambda: now, sleep=sleep)
+    for _ in range(3):
+        await pace.wait()
+    assert waits == []
+    for _ in range(4):
+        await pace.wait()
+    assert now == pytest.approx(2.0)  # four more at two a second
+
+    await pace.wait(urgent=True)
+    assert now == pytest.approx(2.0)  # goes at once...
+    await pace.wait()
+    assert now == pytest.approx(3.0)  # ...and the next one makes up for it
+
+
+async def test_contact_is_only_sent_when_given() -> None:
+    async with create_http_client(contact="reader@example.org") as named:
+        assert named.headers["User-Agent"] == f"{USER_AGENT} (reader@example.org)"
+    async with create_http_client() as anonymous:
+        assert anonymous.headers["User-Agent"] == USER_AGENT

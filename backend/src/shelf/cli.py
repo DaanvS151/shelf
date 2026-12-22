@@ -139,10 +139,6 @@ def enrich() -> None:
     asyncio.run(run())
 
 
-if __name__ == "__main__":
-    app()
-
-
 @app.command()
 def link(
     person: Annotated[str | None, typer.Option(help="Whose phone; default the owner")] = None,
@@ -175,3 +171,7 @@ def link(
     url = f"{address.rstrip('/')}/join#{token}"
     segno.make(url, error="l").terminal(compact=True)
     typer.echo(f"\n{url}\nWorks once, for 24 hours.")
+
+
+if __name__ == "__main__":
+    app()

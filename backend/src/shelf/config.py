@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     storage_dir: str = "data/storage"
     app_dir: str = "../app/dist"  # the built web app, served by the API
     model_cache_dir: str | None = None  # development only: record and replay model answers
+    # Your e-mail address, if you want: it goes along with questions to Open Library, which
+    # then answers three times as many of them per second.
+    contact: str | None = None
     run_jobs: bool = True  # process scans inside the API process
     job_concurrency: int = 6
     # Optional voice server (OpenAI-compatible, e.g. Speaches or Kokoro-FastAPI). Without

@@ -54,24 +54,24 @@ async def running_services(
     engine = make_engine(settings.database_url)
     sessions = session_factory(engine)
     storage = Storage(settings.storage_dir)
-    http = create_http_client(transport=transport)
+    http = create_http_client(transport=transport, contact=settings.contact)
     router = router or ModelRouter(
         ModelsConfig.load(Path(settings.models_config)), replay_dir=settings.model_cache_dir
     )
     cache = PostgresCache(sessions)
-    resolver = MetadataResolver(
-        [
-            OpenLibrarySource(
-                http,
-                cache=cache,
-                max_concurrency=6,
-                retry=RetryPolicy(attempts=5),
-                fetch_descriptions=False,
-            )
-        ],
-        source_timeout=45,
-        describe_top=0,
-    )
+
+    def look_up(attempts: int, *, urgent: bool) -> MetadataResolver:
+        source = OpenLibrarySource(
+            http,
+            cache=cache,
+            max_concurrency=6,
+            retry=RetryPolicy(attempts=attempts),
+            fetch_descriptions=False,
+            urgent=urgent,
+        )
+        return MetadataResolver([source], source_timeout=45, describe_top=0)
+
+    resolver = look_up(5, urgent=False)
     services = Services(
         settings=settings,
         engine=engine,
@@ -83,7 +83,8 @@ async def running_services(
         scans=ScanService(sessions, storage, router, resolver),
         reviews=ReviewService(sessions, router, resolver),
         enricher=Enricher(sessions, storage, http, router=router, cache=cache),
-        lens=LensService(router, resolver, http, cache),
+        # Somebody is waiting for this one, phone in hand.
+        lens=LensService(router, look_up(3, urgent=True), http, cache),
         jobs=None,  # type: ignore[arg-type]  # needs the services themselves
     )
     services.jobs = Jobs(services, connector)

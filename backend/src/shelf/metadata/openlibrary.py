@@ -277,9 +277,15 @@ class OpenLibrarySource:
         fetch_descriptions: bool = True,
         max_concurrency: int = 2,
         retry: RetryPolicy | None = None,
+        urgent: bool = False,
     ) -> None:
         self._http = SourceHttp(
-            client, self.name, max_concurrency=max_concurrency, retry=retry, cache=cache
+            client,
+            self.name,
+            max_concurrency=max_concurrency,
+            retry=retry,
+            cache=cache,
+            urgent=urgent,
         )
         self._base = base_url.rstrip("/")
         self._covers = covers_url.rstrip("/")
