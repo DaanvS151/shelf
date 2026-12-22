@@ -250,6 +250,7 @@ export class Stage {
         const there = this.order === 'real' || !placed.onShelf ? 1 : 0;
         ornament.group.scale.setScalar(Math.max(there, 1e-4));
         const thing = { placed, ornament, kit, playing: false, there };
+        if (this.found && !placed.of.some((id) => this.found!.has(id))) kit.back.value = 1;
         this.things.push(thing);
         this.scene.add(ornament.group);
         if (this.order === 'real' && (placed.onShelf || placed.rows.length)) this.place(false); // the books stand back a little behind it
@@ -445,7 +446,8 @@ export class Stage {
   }
 
   private frameBooks(ids: Id[]) {
-    const poses = ids.flatMap((id) => this.arrangement?.poses.get(id) ?? []);
+    const things = this.order === 'real' ? this.ornaments().filter((o) => o.onShelf && o.of.some((id) => ids.includes(id))) : [];
+    const poses = [...ids.flatMap((id) => this.arrangement?.poses.get(id) ?? []), ...things.map(({ at: [x, y], spec }) => ({ x, y: y + spec.size[1] / 2 }))];
     if (!poses.length) return;
     this.leave();
     const [xs, ys] = [poses.map((p) => p.x), poses.map((p) => p.y)];
@@ -632,10 +634,7 @@ export class Stage {
         this.polished = undefined;
       }
       this.sharp = false;
-      // Something may have asked for the next picture while this one was made: one is enough, or they double each time.
-      cancelAnimationFrame(this.frame);
-      this.last = now;
-      this.frame = requestAnimationFrame((next) => this.tick(next));
+      this.goOn(now);
     } else if (!this.sharp) {
       this.sharp = true;
       this.slow = 12;
@@ -648,6 +647,13 @@ export class Stage {
       }
     }
   };
+
+  /** The next picture. Something may have asked for it while this one was made: one is enough, or they double each time. */
+  private goOn(now: number) {
+    cancelAnimationFrame(this.frame);
+    this.last = now;
+    this.frame = requestAnimationFrame((next) => this.tick(next));
+  }
 
   private paint() {
     this.polished?.draw(this.camera);
@@ -720,6 +726,12 @@ export class Stage {
       if (thing.there !== aim) {
         thing.there = this.calm ? aim : clamp(thing.there + Math.sign(aim - thing.there) * dt * 2.6, 0, 1);
         thing.ornament.group.scale.setScalar(Math.max(1e-4, thing.there * (1 + 0.5 * Math.sin(Math.PI * thing.there) * 0.4)));
+        moving = true;
+      }
+      const { back } = thing.kit;
+      const behind = this.found && !thing.placed.of.some((id) => this.found!.has(id)) ? 1 : 0;
+      if (back.value !== behind) {
+        back.value = Math.abs(behind - back.value) < 0.01 ? behind : mix(back.value, behind, Math.min(1, dt * 9));
         moving = true;
       }
       const busy = thing.ornament.step(dt, seen);
@@ -1044,7 +1056,10 @@ export class Stage {
     if (twice && this.cameCloser) return; // a double tap only comes closer: it doesn't also take out what is there now
     this.cameCloser = false;
     if (!at) return from ? undefined : this.hooks.pick(undefined);
-    const space = this.spaces.find((s) => at[0] > s.left - 0.02 && at[0] < s.right + 0.02 && at[1] > s.floor - 0.02 && at[1] < s.tallest + 0.02);
+    // A finger on the wood between two shelves means the nearest one.
+    const off = (s: Space) => Math.hypot(Math.max(s.left - at[0], 0, at[0] - s.right), Math.max(s.floor - at[1], 0, at[1] - s.tallest));
+    const nearest = this.spaces.reduce<Space | undefined>((best, s) => (best && off(best) <= off(s) ? best : s), undefined);
+    const space = nearest && off(nearest) < 0.07 ? nearest : undefined;
     const far = this.view.d > (space ? this.shelfDistance(space) * 1.15 : 1.5); // from here the books are too thin to hit
     if (from && (far || !space)) return this.called ? this.hooks.pick(undefined) : undefined;
     if (far && !this.hero) {

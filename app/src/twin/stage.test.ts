@@ -39,6 +39,22 @@ describe('the book in your hand', () => {
   });
 });
 
+it('asks for one picture at a time, also when an ornament asked for one while the last was made', () => {
+  const asked = new Set<number>();
+  let n = 0;
+  vi.stubGlobal('requestAnimationFrame', () => (asked.add(++n), n));
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => asked.delete(id));
+  const on = stage({ frame: 0, wake: Stage.prototype['wake'] });
+  for (let time = 16; time < 160; time += 16) {
+    on.frame = 0; // as every picture begins
+    asked.clear();
+    on.wake();
+    on.goOn(time);
+    expect(asked.size).toBe(1);
+  }
+  vi.unstubAllGlobals();
+});
+
 describe('what arrives late', () => {
   it('a slow sheet of spines doesn’t bring back how the shelves were before', async () => {
     let drop = (_: Error) => {};

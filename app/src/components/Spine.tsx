@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { picture } from '../api';
 import type { Item } from '../data/types';
 import { sizeOf } from '../lib/geometry';
+import { stillOf } from '../twin/decor/stills';
 import { clothFor, inkOn } from './Cover';
 
 export function Spine({
@@ -27,6 +28,8 @@ export function Spine({
   const [w, h] = lying ? [height, thickness] : [thickness, height];
   // The cut-out is stored the way the book lay on the shelf, and what was printed upright; turn it
   // when we show it otherwise.
+  const still = stillOf(item);
+  if (still) return <img className={`spine--thing ${className}`} src={still} alt="" style={{ width: w, height: h, ...style }} loading={eager ? 'eager' : 'lazy'} />;
   const image = item.art?.spine ?? item.image;
   const turned = Boolean(item.flat && !item.art) !== lying;
   const [iw, ih] = turned ? [h, w] : [w, h];

@@ -160,7 +160,7 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 uniform vec3 colour, glow;
-uniform float rough, metal, solid, alone;
+uniform float rough, metal, solid, alone, back;
 #ifdef STEPS_ASIDE
 uniform float aside;
 #endif
@@ -230,6 +230,8 @@ void main() {
   seen += base * light * metal * (0.35 + 0.5 * direct) * hidden;
   seen += light * spot * mix(vec3(1.0), base * 3.0, metal) * hidden;
   seen += glow * vTint;
+  // Looking for something else: it steps back, as the books do, however brightly it is lit.
+  seen = mix(seen, min(seen, 1.0) * 0.14 + min(dot(seen, vec3(0.3, 0.55, 0.15)), 1.0) * 0.12, back);
   gl_FragColor = vec4(seen, solid);
   #ifdef STEPS_ASIDE
   if (aside > 0.99) discard;
@@ -251,6 +253,8 @@ export const pause = () => new Promise<void>((go) => setTimeout(go));
 export class Kit {
   private readonly kept: { dispose: () => void }[] = [];
   private readonly stopper = new AbortController();
+  /** 1: it steps back, because something else is being looked for. */
+  readonly back = { value: 0 };
 
   constructor(
     readonly where: Where,
@@ -290,6 +294,7 @@ export class Kit {
           metal: { value: stuff.metal ?? 0 },
           solid: { value: stuff.solid ?? 1 },
           alone: { value: where.alone ? 1 : 0 },
+          back: this.back,
           dayLight: where.spines.day,
           eveningLight: where.spines.evening,
           lightScale: where.spines.scale,

@@ -154,6 +154,25 @@
 button.twin__say {
   min-height: 44px;
 }
+.twin__no {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-block: 0;
+}
+.twin__no a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.twin__no a:last-child {
+  padding-right: 4px;
+}
 .twin__say u {
   margin-left: 2px;
   font-weight: 650;
@@ -366,6 +385,10 @@ button.twin__say {
   color: var(--ink);
   text-align: left;
 }
+.twin__found li .spine,
+.twin__found li .spine--thing {
+  flex: none;
+}
 .twin__found span:last-child {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -443,10 +466,4 @@ button.twin__say {
 }
 .twin__ask .typed {
   flex: 1;
-}
-.twin__found li img:not([class]) {
-  width: 34px;
-  height: 46px;
-  object-fit: cover;
-  border-radius: 6px;
 }
