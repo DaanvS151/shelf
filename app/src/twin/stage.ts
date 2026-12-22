@@ -623,6 +623,9 @@ export class Stage {
         this.polished = undefined;
       }
       this.sharp = false;
+      // Something may have asked for the next picture while this one was made: one is enough, or they double each time.
+      cancelAnimationFrame(this.frame);
+      this.last = now;
       this.frame = requestAnimationFrame((next) => this.tick(next));
     } else if (!this.sharp) {
       this.sharp = true;
