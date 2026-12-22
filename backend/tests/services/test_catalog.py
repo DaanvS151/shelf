@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select
 
-from shelf.db.models import EditionContent, Library, Work
+from shelf.db.models import CopyStatus, EditionContent, Library, Work
 from shelf.domain.types import BookCandidate
 from shelf.services.catalog import identify_copy, save_copy, save_work, work_authors
 
@@ -134,3 +134,89 @@ def test_a_book_two_households_have_is_not_renamed_by_one(session, library):
     ours, theirs = (save_copy(session, owner, known) for owner in (library, neighbours.id))
     identify_copy(session, ours, book("SALT MEADOW!", "D. Marrable"))
     assert called(session, theirs) == ("Salt Meadow", ["D. Marrable"])
+
+
+def test_a_correction_leaves_other_books_as_they_are(session, library):
+    """The right title may lead to a book that we have already, or that is only a little alike."""
+    king = BookCandidate(
+        source="openlibrary",
+        work_id="OL900002W",
+        title="The Lord of the Rings: The Return of the King",
+        authors=["J. R. R. Tolkien"],
+    )
+    vow = BookCandidate(
+        source="openlibrary",
+        work_id="OL900003W",
+        title="The Quillwort Vow",
+        authors=["Hester Vandermolen", "Piet Vandermolen"],
+    )
+    volume, good = (save_copy(session, library, known) for known in (king, vow))
+    before = called(session, volume), called(session, good)
+    rings = save_copy(session, library, book("The Hobit", "J. R. R. Tolkien"))
+    identify_copy(session, rings, book("The Lord of the Rings", "J. R. R. Tolkien"))
+    second = save_copy(session, library, book("Another", "Someone"))
+    identify_copy(session, second, book("quillwort vow", "Vandermolen"))
+    assert (called(session, volume), called(session, good)) == before
+    assert called(session, rings) == ("The Lord of the Rings", ["J. R. R. Tolkien"])
+    assert rings.work_id != volume.work_id and second.work_id == good.work_id
+
+
+def test_a_volume_is_not_the_book_with_all_of_them(session, library):
+    volume = book("The Ember Cycle: The Long Night", "Oda Fennimore-Quist")
+    first, second = (save_copy(session, library, volume) for _ in range(2))
+    assert first.work_id == second.work_id
+    identify_copy(session, second, book("The Ember Cycle"))
+    assert called(session, first)[0] == "The Ember Cycle: The Long Night"
+    assert called(session, second) == ("The Ember Cycle", ["Oda Fennimore-Quist"])
+    third = save_copy(
+        session, library, book("The Ember Cycle: The Last Day", "Oda Fennimore-Quist")
+    )
+    assert len({c.work_id for c in (first, second, third)}) == 3
+
+
+def test_a_book_that_gets_or_loses_its_subtitle_is_the_same_one(session, library):
+    """What somebody thought of it goes with the work."""
+    copy = save_copy(session, library, book("Fenlight", "Tess Abernathy-Kloot"))
+    work = copy.work_id
+    undone = save_copy(session, library, book("Fenlight", "Tess Abernathy-Kloot"))
+    undone.status = CopyStatus.REMOVED  # it was added by a scan that was undone
+    for title in ("Fenlight: A Natural History", "Fenlight"):
+        identify_copy(session, copy, book(title, "Tess Abernathy-Kloot"))
+        assert (copy.work_id, called(session, copy)[0]) == (work, title)
+
+
+def test_one_part_is_not_another(session, library):
+    one = save_copy(session, library, book("The Glass Heron: Volume One", "Ines Okonjo-Rask"))
+    other = save_copy(session, library, book("Heron", "Somebody"))
+    identify_copy(session, other, book("The Glass Heron: Volume Two", "Ines Okonjo-Rask"))
+    assert called(session, one)[0] == "The Glass Heron: Volume One"
+    assert called(session, other)[0] == "The Glass Heron: Volume Two"
+
+
+def test_a_book_that_is_gone_does_not_keep_its_spelling(session, library):
+    """A scan that was undone had read it wrong."""
+    gone = save_copy(session, library, book("The Quagmire Barow", "Hetty Vanderloo"))
+    gone.status = CopyStatus.REMOVED
+    copy = save_copy(session, library, book("Quag", "Hetty Vanderloo"))
+    identify_copy(session, copy, book("The Quagmire Barrow", "Hetty Vanderloo"))
+    assert called(session, copy)[0] == "The Quagmire Barrow"
+
+
+def test_a_surname_does_not_replace_the_full_name(session, library):
+    copy = save_copy(session, library, book("Tarn and Tidde", "Hester Quackelbeen", "Piet Vos"))
+    identify_copy(session, copy, book("Tarn and Tide", "Quackelbeen"))
+    assert called(session, copy) == ("Tarn and Tide", ["Hester Quackelbeen", "Piet Vos"])
+
+
+def test_a_subtitle_is_part_of_the_same_book(session, library):
+    known = BookCandidate(
+        source="openlibrary",
+        work_id="OL900004W",
+        title="Wrenlore",
+        subtitle="A Short History of Small Birds",
+        authors=["Tess Abernathy-Kloot"],
+    )
+    ours = save_copy(session, library, known)
+    for title in ("Wrenlore", "Wrenlore: A Short History of Small Birds"):
+        again = save_copy(session, library, book(title, "Tess Abernathy-Kloot"))
+        assert again.work_id == ours.work_id

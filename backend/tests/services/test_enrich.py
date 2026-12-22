@@ -6,11 +6,11 @@ import httpx
 import pytest
 from sqlalchemy import select, text
 
-from shelf.db.models import Series, SeriesEntry, Work
+from shelf.db.models import Library, Origin, Series, SeriesEntry, Work
 from shelf.domain.types import BookCandidate
 from shelf.metadata.base import create_http_client
 from shelf.services.catalog import save_copy
-from shelf.services.enrich import Enricher, renewed
+from shelf.services.enrich import Enricher, merge_members, renewed
 from shelf.services.snapshot import build_snapshot
 from shelf.storage import Storage
 from tests.fake_web import AUTHORS, FakeWeb, _cover
@@ -185,3 +185,57 @@ def test_a_list_that_was_put_right_stays_so(ours, fetched, after):
     list_now = renewed(Series(name="Dune", members=ours, members_fetched_at=at), theirs)
     assert [m["title"] for m in list_now] == after
     assert not ours or list_now[0]["year"] == 1965
+
+
+def test_a_list_keeps_up_with_the_site_and_what_was_left_out_stays_out(sessions):
+    this_year = datetime.now(UTC).year
+    full = [
+        volume(1, "Quill One", 2001),
+        volume(2, "Quill Two", 2003),
+        volume(3, "Quill Three", 2005),
+        volume(4, "Quill Four", None),
+        volume(5, "Quill Five", this_year),
+    ]
+    enricher = Enricher.__new__(Enricher)
+    enricher.sessions = sessions
+    with sessions.begin() as db:
+        library = Library(name="Quills")
+        series = Series(name="Quill Saga", origin=Origin.WIKIDATA, source_ids={"wikidata": "Q9"})
+        db.add_all([library, series])
+        db.flush()
+        library_id, series_id = library.id, series.id
+
+    def after(fetched) -> list[str]:
+        enricher._save_members(library_id, series_id, fetched)
+        with sessions() as db:
+            return [m["title"] for m in db.get_one(Series, series_id).members]
+
+    assert after([]) == []  # the site had no list yet
+    assert after(full[:2]) == ["Quill One", "Quill Two"]
+    assert after(full[:3]) == ["Quill One", "Quill Two", "Quill Three"]  # it was listed late
+    with sessions.begin() as db:  # somebody takes out one that doesn't belong
+        ours = db.get_one(Series, series_id)
+        ours.members = [m for m in ours.members if m["title"] != "Quill Two"]
+    assert after(full[2:]) == ["Quill One", "Quill Three", "Quill Four", "Quill Five"]
+    assert after(full) == ["Quill One", "Quill Three", "Quill Four", "Quill Five"]
+
+
+def test_volumes_that_begin_with_the_name_of_the_series_are_not_one():
+    def listed(*volumes):
+        return [
+            BookCandidate(source="openlibrary", work_id=title, title=title, publish_year=year)
+            for title, year in volumes
+        ]
+
+    first = ("Mistborn: The Final Empire", 2006)
+    second, late = ("Mistborn: The Well of Ascension", 2007), ("Mistborn: The Lost Metal", 2022)
+    ours = merge_members([("openlibrary", listed(first, second))])
+    assert [m["title"] for m in ours] == [first[0], second[0]]
+    series = Series(
+        name="Mistborn",
+        members=ours,
+        members_fetched_at=datetime.now(UTC),
+        source_ids={"listed": [first[0], second[0]]},
+    )
+    now = renewed(series, merge_members([("openlibrary", listed(first, second, late))]))
+    assert [m["title"] for m in now] == [first[0], second[0], late[0]]

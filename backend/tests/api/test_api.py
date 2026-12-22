@@ -263,10 +263,10 @@ def test_the_same_photo_with_its_shelf_is_read_for_that_shelf(phone):
     again = send(top)
     assert again["id"] == first["id"] and again["shelf"] == top
     assert read()[0]["placed"]
-    # It never heard back, and sends it once more. For another shelf it is another photo.
+    # It never heard back, and sends it once more. It is of the shelf that was named last.
     assert send(top)["id"] == send()["id"] == first["id"]
-    assert send(bottom)["id"] != first["id"]
-    assert sorted(c["shelf"] for c in read()) == sorted([top, bottom])
+    assert send(bottom)["id"] == first["id"]
+    assert [c["shelf"] for c in read()] == [bottom]
 
 
 def test_a_photo_that_comes_too_late_with_its_shelf_is_refused(phone):
@@ -380,6 +380,9 @@ def test_a_book_is_in_somebodys_hand_when_they_say_so(phone):
 
 
 def test_details_arrive_after_a_scan(phone):
+    with phone.client.app.state.services.sessions.begin() as db:
+        # Libraries share what the catalogues say, and other tests looked these books up.
+        db.execute(text("TRUNCATE work CASCADE"))
     phone.add_bookcase(START)
     for _ in range(100):
         snapshot = phone.snapshot()

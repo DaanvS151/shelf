@@ -170,10 +170,10 @@ def _outline(photo: Capture, d: Detection) -> dict[str, Any] | None:
     quad = d.box_image.get("quad") or [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     state = "object" if d.item_kind == ItemKind.NON_BOOK else _SURENESS.get(d.status, "unread")
     reading = d.readings[0] if d.readings else {}
-    known = d.candidates[0] if d.candidates and state == "sure" else reading
+    known = book_of(d) if state == "sure" else reading
     return {
         "quad": [[round(x / photo.width, 4), round(y / photo.height, 4)] for x, y in quad],
-        "title": known.get("title") or reading.get("title"),
+        "title": known.get("title"),
         "state": state,
     }
 
@@ -226,12 +226,17 @@ def scan(scan_id: uuid.UUID, visitor: VisitorDep, db: DbDep, room: RoomDep) -> d
 
 def _verdict(d: Detection, view: LibraryView) -> dict[str, Any]:
     """A book in somebody's hand: do we have it?"""
-    book = book_of(d)
-    answer = own(
-        LensBook(title=book["title"], authors=book.get("authors") or [], confidence=1), view
-    )
-    if answer["verdict"] in ("new", "missing", "wished") and d.candidates:
-        answer |= {"book": book, "year": book.get("year")}
+    book, ours = book_of(d), (d.decision or {}).get("work_id")
+    title, authors = book["title"], book.get("authors") or []
+    if view.copies.get(ours):  # recognised, whatever was read on it
+        title, authors = view.works[ours]["title"], view.author_names(ours)
+    answer = own(LensBook(title=title, authors=authors, confidence=1), view, ours)
+    is_record = "source" in book  # and not just what was read
+    if answer["verdict"] in ("new", "missing", "wished") and is_record:
+        answer |= {
+            "book": {k: v for k, v in book.items() if v not in (None, [])},
+            "year": book.get("publish_year"),
+        }
     return answer | {"colour": d.colour}
 
 

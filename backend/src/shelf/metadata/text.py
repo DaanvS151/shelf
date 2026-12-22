@@ -159,6 +159,54 @@ def parse_year(value: str | int | None) -> int | None:
     return -year if match.group(1) else year
 
 
+_ROMAN = re.compile(r"^(x{0,3})(ix|iv|v?i{0,3})$")
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_WORD_NUMBERS = {
+    word: float(i)
+    for i, words in enumerate(
+        [
+            (),
+            ("one", "first"),
+            ("two", "second"),
+            ("three", "third"),
+            ("four", "fourth"),
+            ("five", "fifth"),
+            ("six", "sixth"),
+            ("seven", "seventh"),
+            ("eight", "eighth"),
+            ("nine", "ninth"),
+            ("ten", "tenth"),
+            ("eleven", "eleventh"),
+            ("twelve", "twelfth"),
+        ]
+    )
+    for word in words
+}
+
+
+def ordinal_number(position: str | None) -> float | None:
+    """Numeric value of a series ordinal: ``"3"``, ``"3.5"``, ``"Book Two"``, ``"IV"``."""
+    if not position:
+        return None
+    if match := _NUMBER.search(position):
+        return float(match.group().replace(",", "."))
+    for token in fold(position).split():
+        if token in _WORD_NUMBERS:
+            return _WORD_NUMBERS[token]
+        if _ROMAN.match(token):
+            return float(_roman_value(token))
+    return None
+
+
+def _roman_value(token: str) -> int:
+    values = {"i": 1, "v": 5, "x": 10}
+    total = 0
+    for current, following in zip(token, [*token[1:], ""], strict=True):
+        value = values[current]
+        total += -value if following and values[following] > value else value
+    return total
+
+
 def strip_html(text: str) -> str:
     """Turn a lightly formatted HTML description into plain text."""
     with_breaks = _BLOCK_TAGS.sub("\n", text)

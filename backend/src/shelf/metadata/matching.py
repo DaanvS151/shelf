@@ -25,7 +25,7 @@ from rapidfuzz import fuzz
 from shelf.domain.types import BookCandidate, SeriesRef
 from shelf.metadata.base import BookQuery
 from shelf.metadata.isbn import to_isbn13
-from shelf.metadata.text import fold, strip_diacritics, unique
+from shelf.metadata.text import fold, ordinal_number, strip_diacritics, unique
 
 DEFAULT_SOURCE_PRIORITY: tuple[str, ...] = ("openlibrary", "googlebooks", "wikidata")
 
@@ -63,6 +63,7 @@ DERIVATIVE = re.compile(
     r"cliffsnotes|york notes|companion to|teacher'?s|colou?ring|screenplay|audiobook)\b",
     re.IGNORECASE,
 )
+_NUMBERED_PART = re.compile(r"\b(?:part|volume|vol|book|deel|boek)\s(\w+)")
 _VOWELS = frozenset("AEIOUY")
 _NAME_PARTICLES = frozenset(
     {"van", "von", "der", "den", "de", "du", "da", "di", "del", "della", "la", "le",
@@ -117,7 +118,9 @@ def _numbers_conflict(a: str, b: str) -> bool:
 
 @lru_cache(maxsize=20_000)
 def _numbers(text: str) -> frozenset[str]:
-    return frozenset(re.findall(r"\d+", text))
+    """In digits, or written out where a part is numbered: "Part Two", "Vol. II"."""
+    parts = (ordinal_number(said) for said in _NUMBERED_PART.findall(fold(text)))
+    return frozenset(re.findall(r"\d+", text)) | {f"{n:g}" for n in parts if n}
 
 
 def title_similarity(
@@ -143,6 +146,12 @@ def subtitles_differ(a: str, b: str) -> bool:
     Empire" and "Star Wars: Dark Force Rising" share a series, not a book."""
     one, other = _title_forms(a).subtitle, _title_forms(b).subtitle
     return bool(one and other) and _similarity(one, other) < 0.7
+
+
+def same_title(a: str, b: str) -> bool:
+    """Volumes that all begin with the name of their series aren't one book: "Mistborn: The Final
+    Empire" and "Mistborn: The Well of Ascension"."""
+    return title_similarity(a, b) >= SAME_WORK_TITLE and not subtitles_differ(a, b)
 
 
 def _title_similarity(
@@ -371,9 +380,27 @@ def _capitalised(word: str) -> str:
     return word[:1].upper() + word[1:]
 
 
+_NUMERAL = re.compile(r"(\W*(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3}))(\W*|['\u2019]S\W*)")
+_INITIALS = re.compile(r"\W*(?:[^\W\d_]\.)+")
+_OF_A_NAME = re.compile(r"(?<!\w)[odl]['\u2019]\w(?=\w\w)")  # O'Brien, d'Artagnan, but not I'll
+
+
+def hushed(text: str) -> str:
+    """Capitals in lower case, all but numerals and what stands for a name: Henry VIII, J.R.R."""
+    out = []
+    for word in text.split(" "):
+        if numeral := _NUMERAL.fullmatch(word):
+            out.append(numeral[1] + numeral[2].lower())
+            continue
+        initials = found.group() if (found := _INITIALS.match(word)) else ""
+        rest = _OF_A_NAME.sub(lambda m: m.group().upper(), word[len(initials) :].lower())
+        out.append(initials + (_capitalised(rest) if initials else rest))
+    return " ".join(out)
+
+
 def title_case(title: str) -> str:
     """English title capitals: every word but the small ones."""
-    words = (title.lower() if title.isupper() else title).split()
+    words = (hushed(title) if title.isupper() else title).split()
     out = []
     for i, word in enumerate(words):
         opens = i == 0 or words[i - 1][-1] in ":.-?!"
@@ -431,13 +458,10 @@ def display_title(read: str | None, catalogued: str, language: str | None = None
         title = title if dropped_article else read
     if language == "en":
         return title_case(title)
-    return _capitalised(title.lower()) if title.isupper() else title
+    return _capitalised(hushed(title)) if title.isupper() else title
 
 
 _LIFE_DATES = re.compile(r",?\s*\(?\b(?:b\.\s*)?\d{3,4}\??\s*(?:-\s*(?:\d{3,4})?)?\)?\.?$")
-
-
-_NUMERALS = {"VIII", "XIII", "XVII"}
 
 
 def tidy_author(name: str) -> str:
@@ -452,12 +476,17 @@ def tidy_author(name: str) -> str:
     letters = [c for c in name if c.isalpha()]
     if len(letters) > 4 and all(c.isupper() for c in letters):
         name = " ".join(
-            w if "." in w or len(w) == 1 else "-".join(p.capitalize() for p in w.split("-"))
-            for w in name.split()
+            "-".join(_capitalised(part) for part in hushed(word).split("-"))
+            for word in name.split()
         )
+        first, _, rest = name.partition(" ")
+        if rest and _NUMERAL.fullmatch(first) and len(first) > 1:
+            name = f"{first.capitalize()} {rest}"  # Vi Keeland: no name begins with a numeral
     # "Cor DIRKS": catalogues that shout only the surname.
     return " ".join(
-        w.capitalize() if len(w) > 3 and w.isalpha() and w.isupper() and w not in _NUMERALS else w
+        w.capitalize()
+        if len(w) > 3 and w.isalpha() and w.isupper() and not _NUMERAL.fullmatch(w)
+        else w
         for w in name.split()
     )
 

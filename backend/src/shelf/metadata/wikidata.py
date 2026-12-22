@@ -35,7 +35,7 @@ from shelf.domain.types import BookCandidate, SeriesRef
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy, SourceHttp
 from shelf.metadata.isbn import hyphenation_variants, to_isbn10, to_isbn13
 from shelf.metadata.matching import score_candidate
-from shelf.metadata.text import fold, parse_year, unique
+from shelf.metadata.text import fold, ordinal_number, parse_year, unique
 
 WIKIDATA_SPARQL_URL = "https://query.wikidata.org/sparql"
 ENTITY_PREFIX = "http://www.wikidata.org/entity/"
@@ -51,29 +51,6 @@ _SMALL_WORDS = {
 
 _QID = re.compile(r"^Q[1-9]\d*$")
 _LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]+)*$")
-_ROMAN = re.compile(r"^(x{0,3})(ix|iv|v?i{0,3})$")
-_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
-_WORD_NUMBERS = {
-    word: float(i)
-    for i, words in enumerate(
-        [
-            (),
-            ("one", "first"),
-            ("two", "second"),
-            ("three", "third"),
-            ("four", "fourth"),
-            ("five", "fifth"),
-            ("six", "sixth"),
-            ("seven", "seventh"),
-            ("eight", "eighth"),
-            ("nine", "ninth"),
-            ("ten", "tenth"),
-            ("eleven", "eleventh"),
-            ("twelve", "twelfth"),
-        ]
-    )
-    for word in words
-}
 
 _SELECT_VARS = (
     "?item ?work ?workLabel ?author ?authorLabel ?authorName ?series ?seriesLabel ?ordinal ?pubDate"
@@ -308,29 +285,6 @@ def candidates_from_bindings(
             works.setdefault(qid, _WorkRows(qid)).add(row)
     candidates = (rows.to_candidate(isbn=isbn) for rows in works.values())
     return [c for c in candidates if c is not None]
-
-
-def ordinal_number(position: str | None) -> float | None:
-    """Numeric value of a series ordinal: ``"3"``, ``"3.5"``, ``"Book Two"``, ``"IV"``."""
-    if not position:
-        return None
-    if match := _NUMBER.search(position):
-        return float(match.group().replace(",", "."))
-    for token in fold(position).split():
-        if token in _WORD_NUMBERS:
-            return _WORD_NUMBERS[token]
-        if _ROMAN.match(token):
-            return float(_roman_value(token))
-    return None
-
-
-def _roman_value(token: str) -> int:
-    values = {"i": 1, "v": 5, "x": 10}
-    total = 0
-    for current, following in zip(token, [*token[1:], ""], strict=True):
-        value = values[current]
-        total += -value if following and values[following] > value else value
-    return total
 
 
 def series_sort_key(candidate: BookCandidate, series_qid: str) -> tuple[Any, ...]:

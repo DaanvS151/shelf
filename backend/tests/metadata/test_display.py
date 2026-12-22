@@ -2,7 +2,7 @@
 
 import pytest
 
-from shelf.metadata.matching import display_title, main_authors, tidy_author
+from shelf.metadata.matching import display_title, main_authors, spine_line, tidy_author
 
 
 @pytest.mark.parametrize(
@@ -47,6 +47,8 @@ def test_display_title(read, catalogued, language, shown):
         ("J. R. R. TOLKIEN", "J. R. R. Tolkien"),
         ("Martin Luther King Jr.", "Martin Luther King Jr"),
         ("Homer", "Homer"),
+        ("VI KEELAND", "Vi Keeland"),
+        ("POPE PIUS XI", "Pope Pius XI"),
         ("Ursula K. Le Guin", "Ursula K. Le Guin"),
     ],
 )
@@ -63,3 +65,21 @@ def test_main_authors_leaves_out_translators_and_typos():
     ]
     assert main_authors([], ["George Eliot", "R. Landor", "S. Saunders"]) == ["George Eliot"]
     assert main_authors(["Mikro"], []) == ["Mikro"]
+
+
+@pytest.mark.parametrize(
+    ("spine", "line"),
+    [
+        ("GRAHAM GREENE | Heinemann", "Graham Greene, Heinemann"),
+        ("J.R.R. TOLKIEN | THE HOBBIT", "J.R.R. Tolkien, The Hobbit"),
+        ("T.S. ELIOT | FABER", "T.S. Eliot, Faber"),
+        ("HENRY VIII | O'BRIEN", "Henry VIII, O'Brien"),
+        ("WORLD WAR II", "World War II"),
+        ("THE WIVES OF HENRY VIII'S COURT", "The Wives of Henry VIII's Court"),
+        ("I'LL MIX IT, DON'T", "I'll Mix It, Don't"),
+        ("L\u2019\u00c9TRANGER", "L\u2019\u00c9tranger"),
+        ("KRINGE IN 'N BOS", "Kringe in 'n Bos"),
+    ],
+)
+def test_a_spine_without_the_shouting(spine, line):
+    assert spine_line(spine) == line

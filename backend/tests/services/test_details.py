@@ -55,6 +55,13 @@ def test_first_volume_named_like_its_series_is_one_volume():
     assert not any("inside" in v for v in volumes)
 
 
+def test_volumes_named_after_their_series_keep_their_own_place():
+    wars = members("Star Wars: Heir to the Empire", "Star Wars: Dark Force Rising")
+    ours = {"w2": "Star Wars: Dark Force Rising"}
+    volumes = series_volumes(wars, [Entry("w2", 2.0)], ours, "Star Wars")
+    assert [v.get("work") for v in volumes] == [None, "w2"]
+
+
 def seen(id, title, box, confidence=0.9):
     return Seen(
         id=id,

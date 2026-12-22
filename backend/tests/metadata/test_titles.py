@@ -46,6 +46,8 @@ def test_the_series_in_brackets_is_not_part_of_the_title(catalogued, called):
         ("Frankenstein", "Frankenstein; or, The Modern Prometheus"),
         ("Dune", "Dune (Dune Chronicles, Book 1)"),
         ("Catch-22", "Catch 22"),
+        ("The Green Mile: Part Two", "The Green Mile: Part 2"),
+        ("The Glass Heron: Volume II", "The Glass Heron: Volume 2"),
         ("The Colour Purple", "The Color Purple"),
     ],
 )
@@ -58,6 +60,8 @@ def test_one_book_however_it_is_written(one, other):
     [
         ("Dune", "Dune Messiah"),
         ("The Lord of the Rings", "The Lord of the Flies"),
+        ("The Green Mile: Part One", "The Green Mile: Part Two"),
+        ("The Glass Heron: Volume I", "The Glass Heron: Volume II"),
         ("Henry IV, Part 1", "Henry IV, Part 2"),
         ("World Book Encyclopedia 12", "World Book Encyclopedia 13"),
         ("Emma", "Gemma"),

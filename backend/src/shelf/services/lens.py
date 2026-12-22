@@ -30,6 +30,7 @@ from shelf.metadata.matching import (
     subtitles_differ,
     title_similarity,
 )
+from shelf.metadata.text import fold
 from shelf.metadata.wikidata import WikidataSource, ordinal_number
 from shelf.pipeline.identify import Resolver
 from shelf.services.enrich import series_name_key
@@ -207,13 +208,16 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
         answer["box"] = [book.box.x0, book.box.y0, book.box.x1, book.box.y1]
     names = {series_name_key(s["name"]) for s in view.snapshot["series"]}
 
-    best: tuple[float, str | None, Series | None, Volume | None] = (0.0, None, None, None)
+    # As alike, a book in the house goes before a gap, and a gap before what is only known by name.
+    best: tuple[tuple[float, int], str | None, Series | None, Volume | None]
+    best = ((SAME_BOOK, -1), None, None, None)
     for work_id, work in view.works.items():
         score = _likeness(
             book, work["title"], work.get("subtitle"), view.author_names(work_id), names
         )
-        if score > best[0] or (work_id == wanted and score == best[0]):
-            best = (score, work_id, None, None)
+        fit = score, 3 if work_id == wanted else 2 if _held(work_id, view) else 0
+        if fit > best[0]:
+            best = (fit, work_id, None, None)
     for series in view.snapshot["series"]:
         writers = _writers(series, view)
         for volume in series["volumes"]:
@@ -221,19 +225,24 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
                 continue
             for title in (volume["title"], f"{series['name']}: {volume['title']}"):
                 score = _likeness(book, title, None, writers, names)
-                # One that is only wished for is known too, and still fills the gap.
-                if score > best[0] or (score and score == best[0] and not _held(best[1], view)):
-                    best = (score, None, series, volume)
+                fit = score, 2 if volume.get("inside") else 1
+                if fit > best[0]:
+                    best = (fit, None, series, volume)
 
-    score, work_id, series, volume = best
-    sure = score >= SAME_BOOK
-    whole = None if sure and view.copies.get(work_id or "") else _collection(book.title, view)
+    _, work_id, series, volume = best
+    titles = _titles_on(book, view)
+    if work_id and _is_all_of(book.title, view.works[work_id]["title"]):
+        titles = []
+    at_home = all(any(_held(w, view) for w in _called(t, view)) for t in titles)
+    whole = _collection(titles, book.authors, view) if titles else None
+    if not at_home:
+        work_id = series = None  # we may have one of the books in it, but not all
     if whole is not None:
         _is_work(answer, whole["work"], view)
         answer |= {"title": book.title, "as": answer["title"], "copies": [whole["id"]]}
-    elif sure and work_id is not None:
+    elif work_id is not None:
         _is_work(answer, work_id, view)
-    elif sure and series is not None and volume is not None:
+    elif series is not None and volume is not None:
         _is_volume(answer, series, volume, view)
     elif book.series:
         _part_of(answer, book.series, book.volume, view)
@@ -242,30 +251,61 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
     return answer
 
 
-def _held(work_id: str | None, view: LibraryView) -> bool:
-    return bool(work_id and (view.copies.get(work_id) or view.inside.get(work_id)))
+def _held(work_id: str, view: LibraryView) -> bool:
+    return bool(view.copies.get(work_id) or view.inside.get(work_id))
 
 
-def _titles_in(title: str) -> list[str]:
-    """On a spine with several titles: "Emma; Persuasion", "Nineteen Eighty-Four / Animal Farm"."""
-    marked, joined = (
-        [t for t in re.split(rf"\s*(?:{sign})\s*", title) if t] for sign in ("[;/|]", ",| and | & ")
-    )
-    return marked if len(marked) > 1 else joined
+def _titles_on(book: LensBook, view: LibraryView) -> list[str]:
+    """On a cover or spine that names several books: "Emma; Persuasion", "Emma and Persuasion".
+    A single title may have "and" in it too, and a subtitle may come after the semicolon ("Emma; A
+    Novel"), so then we have to know two of them."""
+
+    series = {  # but Dune is a book as well
+        series_name_key(s["name"])
+        for s in view.snapshot["series"]
+        if not any(title_similarity(v["title"], s["name"]) >= SAME_BOOK for v in s["volumes"])
+    }
+
+    def is_title(part: str) -> bool:
+        other = re.match(r"or\b", part, re.IGNORECASE)  # "Frankenstein; or, The Modern Prometheus"
+        return not other and series_name_key(part) not in series and part not in book.authors
+
+    for sign, enough in (("[/|]", 1), (";", 2), (",| and | & ", 2)):
+        parts = [t for t in re.split(rf"\s*(?:{sign})\s*", book.title) if t]
+        if len(parts) > 1:
+            titles = [t for t in parts if is_title(t)]
+            known = sum(bool(_called(t, view)) for t in titles)
+            return titles if len(titles) > 1 and known >= enough else []
+    return []
 
 
-def _collection(title: str, view: LibraryView) -> dict[str, Any] | None:
-    """The collection of ours with these titles in it, whatever we call it."""
-    titles = _titles_in(title)
-    if len(titles) < 2:
-        return None
+def _called(title: str, view: LibraryView) -> list[str]:
+    """The books we know by this title."""
+    said = {title, in_words(title)}
+    return [
+        w
+        for w, work in view.works.items()
+        if any(title_similarity(t, work["title"], work.get("subtitle")) >= SAME_BOOK for t in said)
+    ]
 
-    def both(copy: dict[str, Any]) -> int:
-        inside = [view.works[w]["title"] for w in copy["contents"] if w in view.works]
-        return sum(any(title_similarity(t, i) >= SAME_BOOK for i in inside) for t in titles)
 
-    copies = (c for c in view.snapshot["copies"] if c.get("contents"))
-    return next((c for c in copies if both(c) > max(1, len(titles) / 2)), None)
+def _is_all_of(title: str, ours: str) -> bool:
+    """Ours has the same words, and not just those of the first title."""
+    return title_similarity(fold(title), fold(ours)) >= SAME_BOOK
+
+
+def _collection(
+    titles: Sequence[str], authors: Sequence[str], view: LibraryView
+) -> dict[str, Any] | None:
+    """The collection of ours with all of these books in it, whatever we call it."""
+    wanted = [_called(t, view) for t in titles]
+
+    def is_it(copy: dict[str, Any]) -> bool:
+        writers = view.author_names(copy["work"])
+        by_them = not authors or not writers or _same_writer(authors, writers)
+        return by_them and all(any(w in copy["contents"] for w in works) for works in wanted)
+
+    return next((c for c in view.snapshot["copies"] if c.get("contents") and is_it(c)), None)
 
 
 ONES = "x one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen \

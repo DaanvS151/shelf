@@ -44,6 +44,7 @@ from shelf.services.catalog import (
     save_work,
 )
 from shelf.services.scans import (
+    NAMELESS,
     ScanError,
     before_state,
     close_loans,
@@ -52,8 +53,6 @@ from shelf.services.scans import (
     restore_placement,
 )
 from shelf.services.snapshot import what_they_are
-
-NAMELESS = "object"  # it is no book, and nobody said what it is (app: twin/decor/kinds.ts)
 
 
 class ReviewService:
@@ -247,7 +246,7 @@ def attach(
     )
     if lost is not None:
         stood = db.scalar(select(Placement).where(Placement.copy_id == lost.id))
-        before = {**before_state(lost, stood), "spine": lost.spine_image}
+        before = before_state(lost, stood)
         db.execute(delete(Placement).where(Placement.copy_id == lost.id))
         close_loans(db, lost)
         copy, kind = lost, EventKind.FOUND
@@ -363,7 +362,8 @@ def _detach(db: Session, placement: Placement, user_id: uuid.UUID | None) -> Non
     if before is None:
         copy.status = CopyStatus.REMOVED
     else:
-        copy.status, copy.spine_image = CopyStatus(before["status"]), before.get("spine")
+        copy.status = CopyStatus(before["status"])
+        copy.spine_image = before.get("spine", copy.spine_image)
         if copy.status == CopyStatus.LENT:
             reopen_loan(db, copy)
         stood = before["placement"]

@@ -43,7 +43,7 @@ from shelf.db.models import (
 from shelf.domain.types import BookCandidate, SeriesRef
 from shelf.imaging import load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
-from shelf.metadata.matching import author_similarity, same_work, title_similarity
+from shelf.metadata.matching import author_similarity, same_title, same_work, title_similarity
 from shelf.metadata.openlibrary import (
     COVERS_URL,
     AuthorRecord,
@@ -52,8 +52,8 @@ from shelf.metadata.openlibrary import (
     WorkRecord,
     cover_url_for_id,
 )
-from shelf.metadata.text import fold, parse_year, plain_text
-from shelf.metadata.wikidata import WikidataSource, ordinal_number
+from shelf.metadata.text import fold, ordinal_number, parse_year, plain_text
+from shelf.metadata.wikidata import WikidataSource
 from shelf.services.catalog import bump
 from shelf.storage import FileKind, Storage
 
@@ -405,14 +405,16 @@ class Enricher:
     ) -> None:
         with self.sessions.begin() as db:
             series = db.get_one(Series, series_id)
+            listed = {*_listed(series), *(m["title"] for m in members)}
             members = renewed(series, members)
             series.members, series.members_fetched_at = members, datetime.now(UTC)
+            series.source_ids = {**series.source_ids, LISTED: sorted(listed)}
             # A position learned from the full list fills gaps in what single books said.
             for entry in db.scalars(select(SeriesEntry).where(SeriesEntry.series_id == series_id)):
                 if entry.position_sort is None:
                     work = db.get_one(Work, entry.work_id)
                     match = next(
-                        (m for m in members if title_similarity(m["title"], work.title) >= 0.92),
+                        (m for m in members if same_title(m["title"], work.title)),
                         None,
                     )
                     if match and match.get("position"):
@@ -464,7 +466,7 @@ def link_series(db: Session, library_id: uuid.UUID) -> int:
 
 
 def _is_member(work: Work, volume: dict[str, Any], writers: Iterable[str]) -> bool:
-    if title_similarity(work.title, volume["title"]) < 0.92:
+    if not same_title(work.title, volume["title"]):
         return False
     theirs = volume.get("authors") or writers
     return any(author_similarity(a, b) >= 0.85 for a in _names(work) for b in theirs)
@@ -502,15 +504,15 @@ def covers_like_ours(
     """
     ranked = []
     for edition in editions:
-        same_title = title_similarity(title, edition.title) >= 0.85
+        our_title = title_similarity(title, edition.title) >= 0.85
         same_language = language in edition.languages if language and edition.languages else None
-        if same_language is False or not (same_title or same_language):
+        if same_language is False or not (our_title or same_language):
             continue
         ours = fold(publisher or "")
         same_publisher = bool(ours) and any(
             ours in fold(p) or fold(p) in ours for p in edition.publishers if fold(p)
         )
-        ranked.append((same_publisher, bool(same_language), same_title, edition.cover_ids[0]))
+        ranked.append((same_publisher, bool(same_language), our_title, edition.cover_ids[0]))
     ranked.sort(key=lambda r: r[:3], reverse=True)
     return list(dict.fromkeys(r[3] for r in ranked))
 
@@ -576,24 +578,38 @@ def attach_series(db: Session, work: Work, ref: SeriesRef) -> Series:
     return series
 
 
+LISTED = "listed"  # beside the ids of the sources: every volume they ever listed
+
+
+def _listed(series: Series) -> list[str]:
+    return (series.source_ids or {}).get(LISTED, [])
+
+
 def renewed(series: Series, fetched: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """A list of volumes that we have stays as it is, since somebody may have put it right: a wrong
-    number, a volume that was none. All that a new one brings is what came out in the meantime."""
+    number, a volume that was none. All that a new one brings is what wasn't listed before."""
+    if not series.members:
+        return fetched
+    if listed := _listed(series):
+        fresh = [m for m in fetched if not any(same_title(title, m["title"]) for title in listed)]
+        return _with(series.members, fresh)
+    # From before we kept what was listed. What came out since the last time is new for certain.
     by_hand = any(not m.get("ids") for m in series.members)  # no source knows this volume
     since = series.members_fetched_at or (datetime.now(UTC) if by_hand else None)
-    fresh = [
-        m
-        for m in fetched
-        if (since is None or (m["year"] or 0) >= since.year)
-        and not any(_same_volume(k, m["number"], m["title"]) for k in series.members)
-    ]
+    return _with(
+        series.members, [m for m in fetched if since is None or (m["year"] or 0) >= since.year]
+    )
+
+
+def _with(members: list[dict[str, Any]], more: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    fresh = [m for m in more if not any(_same_volume(k, m["number"], m["title"]) for k in members)]
     # In their own order, unless there is something to put in between.
-    return sorted([*series.members, *fresh], key=_in_order) if fresh else series.members
+    return sorted([*members, *fresh], key=_in_order) if fresh else members
 
 
 def _same_volume(known: dict[str, Any], number: float | None, title: str) -> bool:
     same_number = number is not None and known.get("number") == number
-    return same_number or title_similarity(known["title"], title) >= 0.92
+    return same_number or same_title(known["title"], title)
 
 
 def _in_order(m: dict[str, Any]) -> tuple[bool, float, int, str]:

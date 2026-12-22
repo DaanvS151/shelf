@@ -5,6 +5,7 @@ from __future__ import annotations
 import unicodedata
 import uuid
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
@@ -34,6 +35,7 @@ from shelf.metadata.matching import (
     author_similarity,
     display_title,
     main_authors,
+    parts_of_title,
     same_work,
     title_similarity,
 )
@@ -105,7 +107,11 @@ def work_authors(session: Session, work_id: uuid.UUID) -> list[str]:
     )
 
 
-def _find_work(session: Session, library_id: uuid.UUID, book: BookCandidate) -> Work | None:
+def _find_work(
+    session: Session, library_id: uuid.UUID, book: BookCandidate, own: uuid.UUID | None = None
+) -> Work | None:
+    """``own`` is the work of the only copy that is being put right: it may get or lose a subtitle,
+    and stays the same book, with what people said about it."""
     ours = or_(Work.owner_library_id.is_(None), Work.owner_library_id == library_id)
     if book.source == "catalog" and book.work_id:
         return session.scalar(select(Work).where(Work.id == uuid.UUID(book.work_id), ours))
@@ -120,11 +126,15 @@ def _find_work(session: Session, library_id: uuid.UUID, book: BookCandidate) -> 
     if not words:
         return None
     longest = max(words, key=len)
-    for work in session.scalars(
-        select(Work).where(func.lower(func.unaccent(Work.title)).contains(longest), ours)
-    ):
-        if title_similarity(work.title, book.title, book.subtitle) < SAME_WORK_TITLE:
-            continue  # many titles share a word
+    has_word = func.lower(func.unaccent(Work.title)).contains(longest)
+    alike = [  # many titles share a word
+        (book.source == "manual" and _says_more(work, book), -likeness, work.id != own, work)
+        for work in session.scalars(select(Work).where(or_(has_word, Work.id == own), ours))
+        if (likeness := title_similarity(work.title, book.title, book.subtitle)) >= SAME_WORK_TITLE
+    ]
+    for is_more, _, is_another, work in sorted(alike, key=lambda a: a[:3]):
+        if is_more and is_another:
+            continue
         names = work_authors(session, work.id)
         as_candidate = BookCandidate(source="ours", title=work.title, authors=names)
         if names or book.authors:
@@ -135,17 +145,32 @@ def _find_work(session: Session, library_id: uuid.UUID, book: BookCandidate) -> 
     return None
 
 
+def _copies_of(session: Session, work_id: uuid.UUID | None, *but: Any) -> bool:
+    """Whether there is a book of it, apart from ones that were taken out."""
+    there = select(Copy.id).where(Copy.work_id == work_id, Copy.status != CopyStatus.REMOVED, *but)
+    return session.scalar(there.limit(1)) is not None
+
+
+def _says_more(work: Work, book: BookCandidate) -> bool:
+    """One of the two titles goes on after the colon and the other doesn't, or not in the same way.
+    "The Lord of the Rings" isn't "The Lord of the Rings: The Return of the King"."""
+    typed = parts_of_title(book.title)[1] or book.subtitle
+    ours = parts_of_title(work.title)[1] or (work.subtitle if typed else None)
+    return bool(typed) != bool(ours) or bool(typed and title_similarity(typed, ours) < 0.7)
+
+
 def save_work(
     session: Session,
     library_id: uuid.UUID,
     book: BookCandidate,
     reading: SpineReading | None = None,
+    own: uuid.UUID | None = None,
 ) -> Work:
     """Find or create the work for a book. Books in no database stay private to the library."""
-    work = _find_work(session, library_id, book)
+    work = _find_work(session, library_id, book, own)
     if work is None:
         one_at_a_time(session, library_id)
-        work = _find_work(session, library_id, book)
+        work = _find_work(session, library_id, book, own)
     if work is not None:
         if book.work_id and book.source not in work.source_ids and book.source in _ORIGINS:
             work.source_ids = {**work.source_ids, book.source: book.work_id}
@@ -361,13 +386,17 @@ def identify_copy(
     if work and alike and book.source == "manual" and not book.authors:
         # Only the title was typed again, so it is still by the same people.
         book = book.model_copy(update={"authors": work_authors(session, work.id)})
-    work = save_work(session, copy.library_id, book, reading)
+    others = (Copy.library_id == copy.library_id, Copy.id != copy.id)
+    own = None if _copies_of(session, copy.work_id, *others) else copy.work_id
+    found = _find_work(session, copy.library_id, book, own)
+    is_other = found and found.id != copy.work_id and _copies_of(session, found.id, *others)
+    work = save_work(session, copy.library_id, book, reading, own)
     edition = save_edition(session, copy.library_id, work, book, reading)
     if copy.work_id != work.id:
         copy.art = None  # that was how the other book looks
     copy.work_id, copy.edition_id = work.id, edition.id if edition else None
     copy.confirmed, copy.confidence = confirmed, 1.0 if confirmed else copy.confidence
-    if book.source == "manual":
+    if book.source == "manual" and not is_other:  # that one has its own name
         _respell(session, copy.library_id, work, book)
     session.flush()
 
@@ -375,11 +404,12 @@ def identify_copy(
 def _respell(session: Session, library_id: uuid.UUID, work: Work, book: BookCandidate) -> None:
     """Somebody typed what the book is called, so those are the words, also when we knew it by a
     title that is a little different. What another household has as well is not ours to rename."""
-    elsewhere = select(Copy.id).where(Copy.work_id == work.id, Copy.library_id != library_id)
-    if session.scalar(elsewhere.limit(1)):
+    if _copies_of(session, work.id, Copy.library_id != library_id):
         return
     work.title = " ".join(book.title.split())[:500]
-    if not book.authors:
+    known = [fold(name) for name in work_authors(session, work.id)]
+    # A surname alone says less than the full name we have.
+    if all(any(name.endswith(f" {fold(typed)}") for name in known) for typed in book.authors):
         return
     session.execute(delete(WorkAuthor).where(WorkAuthor.work_id == work.id))
     writers = dict.fromkeys(find_author(session, library_id, name).id for name in book.authors)

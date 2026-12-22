@@ -22,7 +22,7 @@ from shelf.metadata.base import create_http_client
 from shelf.metadata.text import fold
 from shelf.services import lens as lens_module
 from shelf.services.enrich import Enricher
-from shelf.services.lens import LensService
+from shelf.services.lens import LensService, own
 from shelf.services.library_view import LibraryView
 from shelf.services.ops import apply_op
 from shelf.services.snapshot import build_snapshot
@@ -482,6 +482,53 @@ async def test_a_collection_is_known_by_the_titles_in_it(lens, title):
     (answer,) = await lens.check([seen(title, "Graham Greene")], library)
     assert (answer["verdict"], answer["copies"]) == ("have", ["our-novels"])
     assert (answer["title"], answer["as"]) == (title, "Collected Novels")
+
+
+@pytest.mark.parametrize(
+    "book",
+    [
+        seen("Brighton Rock; Stamboul Train; The Quiet American", "Graham Greene"),
+        seen("Dune / Dune Messiah", "Frank Herbert"),
+        seen("Brighton Rock; Stamboul Train", "Alexander McCall Smith"),
+    ],
+    ids=["one of three we lack", "one of two we lack", "by somebody else"],
+)
+async def test_a_collection_we_have_only_a_part_of_is_not_ours(lens, book):
+    library = our_library()
+    library.works["train"] = {"id": "train", "title": "Stamboul Train", "authors": ["greene"]}
+    library.snapshot["copies"][1]["contents"] = ["brighton", "train"]
+    assert own(book, library)["verdict"] == "new"
+
+
+def test_a_second_title_after_or_is_the_same_book():
+    library = our_library()
+    library.works["dune"]["title"] = "Frankenstein"
+    book = seen("Frankenstein; or, The Modern Prometheus", "Frank Herbert")
+    assert own(book, library)["verdict"] == "have"
+
+
+@pytest.mark.parametrize("title", ["Dune; A Novel", "Northern Lights; His Dark Materials 1"])
+def test_a_subtitle_after_a_semicolon_is_no_second_book(title):
+    writer = "Frank Herbert" if title.startswith("Dune") else "Philip Pullman"
+    assert own(seen(title, writer), our_library())["verdict"] == "have"
+
+
+@pytest.mark.parametrize("first", [True, False])
+def test_a_volume_in_the_house_goes_before_a_gap(first):
+    """Another series lists the same title."""
+    library = our_library()
+    other = {
+        "id": "s-earth",
+        "name": "Middle-earth",
+        "volumes": [
+            volume(1, "The Hobbit"),
+            volume(2, "The Two Towers"),
+            volume(9, "The Lord of the Rings", work="rings"),
+        ],
+    }
+    library.snapshot["series"].insert(0 if first else 99, other)
+    answer = own(seen("The Two Towers", "J. R. R. Tolkien"), library)
+    assert (answer["verdict"], answer["copies"]) == ("inside", ["our-rings"])
 
 
 async def test_a_title_in_numbers_is_the_same_in_words(lens):
