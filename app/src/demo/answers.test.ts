@@ -11,7 +11,7 @@ vi.mock('../lib/router', () => ({})); // it reads the address bar
 describe('who answers in the preview', () => {
   it('explains how to connect OpenRouter, with what to paste', () => {
     expect(shown('none')).toContain('Claude, for now.');
-    expect([...shown('none').matchAll(/<code>(.*?)<\/code>/g)].map((m) => m[1])).toEqual(['OpenRouter', 'https://mcp.openrouter.ai/mcp']);
+    expect([...shown('none').matchAll(/<code>(.*?)<\/code>/g)].map((m) => m[1])).toEqual(['https://claude.ai/customize/connectors', 'OpenRouter', 'https://mcp.openrouter.ai/mcp']);
   });
 
   it('says whose credit it is once it is connected', () => {
