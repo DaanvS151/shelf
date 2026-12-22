@@ -118,7 +118,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
               <Move aria-hidden />
               Move
             </button>
-            {item?.box && (
+            {item && (
               <button type="button" onClick={() => go(`/explore?item=${item.id}`)}>
                 <Cube aria-hidden />
                 In 3D
@@ -282,7 +282,8 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
           <p>
             {capital([item.where.shelf, item.where.spot].filter(Boolean).join(': ') || 'Exact spot not measured yet')}
           </p>
-          {unit && item.box && <PlacePhoto item={item} unit={unit} alt={`${book.work.title} on the shelf`} />}
+          {!item.box && item.where.shelf && <p className="hint">Its exact spot comes with the next photo of this shelf.</p>}
+          {unit && <PlacePhoto item={item} unit={unit} alt={`${book.work.title} on the shelf`} />}
         </>
       ) : (
         !away && <p>Place unknown. Move it to a shelf, or scan the shelf it stands on.</p>

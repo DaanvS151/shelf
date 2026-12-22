@@ -1,7 +1,8 @@
 /**
  * Shows where a book stands: first the whole bookcase, then the camera moves in on the spot,
  * then (when there is one) the close-up photo. Tap to step back or closer; pinch and drag
- * when close. Everything moves with one transform, so it stays smooth on a phone.
+ * when close. Of a book that was put on a shelf by hand it shows the shelf.
+ * Everything moves with one transform, so it stays smooth on a phone.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { picture } from '../api';
@@ -43,13 +44,14 @@ function frame(shot: Shot, W: number, H: number, near: boolean): View {
 export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: string }) {
   const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
   const shots = useMemo(() => {
+    const spot = item.box ? corners(item.box) : unit.compartments.find((c) => c.id === item.shelf)?.polygon;
     const whole: Shot | undefined =
-      unit.photo && item.box
+      unit.photo && spot
         ? {
             src: picture(unit.photo.image, 1200),
             width: unit.photo.width,
             height: unit.photo.height,
-            quad: corners(item.box).map((p) => project(unit.photo!.fromFace, p)),
+            quad: spot.map((p) => project(unit.photo!.fromFace, p)),
           }
         : undefined;
     const own = item.photo && item.photo.quad.length === 4 ? item.photo : undefined;

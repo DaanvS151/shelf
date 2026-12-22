@@ -270,10 +270,15 @@ export class Library {
     return this.asSets(found.flatMap((r) => this.hit(String(r.id)) ?? [])).slice(0, limit);
   }
 
-  /** The pawns of a chess set are one find, not sixteen. */
+  /** The pawns of a chess set are one find, not sixteen; and a missing volume of two series is one book. */
   private asSets(hits: Hit[]): Hit[] {
     const sets = new Map<string, Hit & { kind: 'unknown' }>();
+    const missing = new Set<string>();
     return hits.filter((hit) => {
+      if (hit.kind === 'missing') {
+        const name = sortable(hit.volume.title);
+        return !missing.has(name) && missing.add(name);
+      }
       if (hit.kind !== 'unknown' || hit.item.kind !== 'prop') return true;
       const kind = `${hit.item.shelf} ${words(hit.item.label ?? '')[0]}`;
       const first = sets.get(kind);
@@ -338,7 +343,8 @@ export class Library {
     }
     for (const series of this.data.series) {
       series.volumes.forEach((volume, n) => {
-        if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, series: series.name });
+        // The side stories and collected editions of a series are found by their own name only.
+        if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, series: volume.extra ? '' : series.name });
       });
     }
     for (const wish of this.data.wishlist) {

@@ -522,7 +522,7 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
         <div className="where">
           <h2>{placeLine(item)}</h2>
           {item.where.spot && <p>{capital(item.where.spot)}</p>}
-          {unit && item.box && <PlacePhoto item={item} unit={unit} alt={name} />}
+          {unit && <PlacePhoto item={item} unit={unit} alt={name} />}
         </div>
         <AskRow about={`item:${item.id}`} />
       </div>
@@ -566,7 +566,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
             {placeLine(item)}
             {item.where.spot && `: ${item.where.spot}`}
           </p>
-          {unit && item.box && <PlacePhoto item={item} unit={unit} alt={name} />}
+          {unit && <PlacePhoto item={item} unit={unit} alt={name} />}
         </div>
         {item.kind === 'book' && (
           <>

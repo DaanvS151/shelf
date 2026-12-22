@@ -98,6 +98,14 @@ describe('search', () => {
     expect(home.search('great hunt')).toMatchObject([{ kind: 'missing', series: { id: 'wot' }, volume: { number: 2 } }]);
   });
 
+  it('gives a side story only for its own name, and a volume of two series once', () => {
+    const volumes = [{ title: 'Mort', number: 4 }, { title: 'Troll Bridge', extra: true }];
+    const set = library({ series: [{ id: 'd', name: 'Discworld', volumes }, { id: 'death', name: 'Discworld: Death', volumes: [volumes[0]] }] });
+    const titles = (query: string) => set.search(query).map((h) => h.kind === 'missing' && h.volume.title);
+    expect(titles('discworld')).toEqual(['Mort']);
+    expect(titles('troll bridge')).toEqual(['Troll Bridge']);
+  });
+
   it('finds wishes, and books on a shelf that nobody has confirmed', () => {
     expect(found('stoner')).toEqual(['wish: Stoner']);
     expect(found('john williams')).toEqual(['wish: Stoner']);
