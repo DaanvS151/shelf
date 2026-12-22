@@ -1,4 +1,4 @@
-/** The librarian in the preview: the same instructions and the same catalogue, answered through OpenRouter or by Claude. */
+/** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
 import type { LibrarianEvent } from '../api';
 import type { Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
@@ -6,7 +6,6 @@ import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
 import type { Exchange } from '../lib/talk';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
-import { HOW, LAPSED, link, NoAnswer, send } from './openrouter';
 
 /** Taken from the server's code when the preview is made, so both librarians are the same. */
 export interface Prompts {
@@ -201,7 +200,6 @@ export function briefing(prompts: Prompts, persona = '', turn = 0): string {
 }
 
 const encode = new TextEncoder();
-const PACE = 14; // milliseconds a word
 
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
@@ -217,8 +215,8 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
   ].join('\n\n');
   const turns: Turn[] = [...talk.turns.slice(-16), { role: 'user', content: asked.text }];
-  const READY: Turn[] = [
-    { role: 'user', content: `${setting}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
+  const ready = (more: string): Turn[] => [
+    { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
     { role: 'assistant', content: 'Ready.' },
   ];
 
@@ -235,23 +233,16 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
       };
       let heard = '';
       const remember = () => talk.turns.push({ role: 'user', content: asked.photo ? `${asked.text}\n(They held up a photo.)` : asked.text }, { role: 'assistant', content: heard });
-      const byOpenRouter = async () => {
-        const more = closer(library, talk.numbers, turns.slice(-3).map((t) => t.content));
-        const text = await send([setting, more].filter(Boolean).join('\n\n'), turns, signal ?? undefined);
-        for (const piece of text.match(/\S+\s*/g) ?? []) {
-          if (signal?.aborted) throw { code: 'cancelled' };
-          pass(piece);
-          heard += piece;
-          await new Promise((next) => setTimeout(next, PACE)); // it comes in one piece, but nobody talks like that
-        }
-      };
-      const byClaude = async () => {
+      const answer = async () => {
         const sample = await claude();
+        const able = (await sample.limits?.().catch(() => undefined))?.tools;
+        // Without tools it can't look inside a book, so what it may need goes along.
+        const more = able ? '' : closer(library, talk.numbers, turns.slice(-3).map((t) => t.content));
         const options: SampleOptions & { tools?: unknown } = {
           cache: false,
           signal: signal ?? undefined,
           modelTier: 'default',
-          tools: (await sample.limits?.().catch(() => undefined))?.tools && tools(library, talk.numbers),
+          tools: able && tools(library, talk.numbers),
           onText: ({ text }) => {
             if (/^Thinking(\.{3}|…)?$/.test(text) || !text.startsWith(heard)) return; // no answer yet
             pass(text.slice(heard.length));
@@ -259,23 +250,12 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
           },
         };
         if (asked.photo) options.images = [asked.photo];
-        const { text } = await sample([...READY, ...turns], options);
+        const { text } = await sample([...ready(more), ...turns], options);
         if (text.startsWith(heard)) pass(text.slice(heard.length));
         heard = text;
       };
       try {
-        const linked = asked.photo ? 'none' : await link(); // OpenRouter's connector takes no pictures
-        let trouble: Error | undefined = linked === 'lapsed' ? new Error(LAPSED) : undefined;
-        if (linked === 'ready')
-          await byOpenRouter().catch((error: unknown) => {
-            if (!(error instanceof NoAnswer)) throw error;
-            trouble = error;
-          });
-        if (linked !== 'ready' || trouble)
-          await byClaude().catch((error: unknown) => {
-            if (isStop(error) || heard) throw error;
-            throw trouble ?? (asked.photo ? error : new Error(`${explain(error).message} ${HOW}`)); // what the reader can do something about
-          });
+        await answer();
         pass('', true);
         remember();
         tell({ books, done: true });

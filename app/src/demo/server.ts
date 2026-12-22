@@ -12,7 +12,6 @@ import { answered, applied, clear, difference, pictures, recall, remember, save,
 import { claude, explain, listed } from './claude';
 import { load, sheet } from './image';
 import { check, look } from './lens';
-import { link } from './openrouter';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, keepPicture, open, pictureData } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
@@ -213,7 +212,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST voice':
       throw new Refusal(NO_SERVER);
     case 'GET about':
-      return json({ version: 'preview', voice: false, models: { reader: 'Claude, on your own account', librarian: (await link()) === 'ready' ? 'Muse Ember, through OpenRouter' : 'Claude, on your own account' } });
+      return json({ version: 'preview', voice: false, models: { reader: 'Claude, on your own account', librarian: 'Claude, on your own account' } });
     case 'GET history':
       return json([...(self.events[id] ?? []), ...(extra.history[id] ?? [])]);
     case 'GET catalogue':

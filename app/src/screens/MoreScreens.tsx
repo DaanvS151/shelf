@@ -1,6 +1,6 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
 import { Check, ChevronRight, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
 import { Faces } from '../components/Faces';
@@ -25,7 +25,6 @@ export default function MoreScreens({ library, which, add }: { library: Library;
 }
 
 const PREVIEW = import.meta.env.MODE === 'demo';
-const WhoAnswers = PREVIEW ? lazy(() => import('../demo/WhoAnswers')) : undefined;
 
 const fail = (error: unknown) => toast((error as Error).message, { bad: true });
 
@@ -124,11 +123,6 @@ function More({ library }: { library: Library }) {
           </Choice>
         </Section>
 
-        {WhoAnswers && (
-          <Suspense>
-            <WhoAnswers />
-          </Suspense>
-        )}
         <Section title="Places">
           <div className="sets">
             {library.data.units.map((u) => (
@@ -153,7 +147,7 @@ function More({ library }: { library: Library }) {
         </Section>
         {PREVIEW && (
           <Section title="This preview">
-            <p>Claude reads the photos here, on your own account. The real app will use its own model at home. What you change is kept with this page.</p>
+            <p>Claude reads the photos and speaks for the librarians here, on your own account. The real app will use its own model at home. What you change is kept with this page.</p>
             <div className="sets">
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
             </div>

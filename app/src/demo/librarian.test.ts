@@ -228,51 +228,11 @@ describe('a talk', () => {
 
   it('says in plain words what went wrong, and nothing when it was stopped', async () => {
     claude(() => Object.assign(new Error(), { code: 'rate_limited' }));
-    expect(await answer('Hello', 't6')).toEqual([{ error: expect.stringMatching(/^Too many questions in a short time\. .*OpenRouter.*mcp\.openrouter\.ai/) as string }]);
+    expect(await answer('Hello', 't6')).toEqual([{ error: expect.stringMatching(/^Too many questions in a short time\./) as string }]);
     claude(() => Object.assign(new Error(), { code: 'cancelled' }));
     expect(await answer('Hello', 't6')).toEqual([]);
     vi.stubGlobal('window', {});
     expect(await answer('Hello', 't6')).toEqual([{ error: expect.stringContaining('This part needs Claude') as string }]);
-  });
-
-  describe('through OpenRouter', () => {
-    interface Told { system: string; message: string }
-    function openrouter(say: (told: Told) => string | { code: string }, { status = 'connected', sample = null as unknown } = {}) {
-      const asked: Told[] = [];
-      const callTool = async (_: string, __: string, input: Told) => {
-        asked.push(input);
-        const text = say(input);
-        if (typeof text !== 'string') throw text;
-        return { content: [{ type: 'text', text: `${text}\n\n(model: meta/muse-ember-1.1, generation id: gen-1)` }] };
-      };
-      const mcp = { callTool, listTools: async () => ({ servers: [{ server: 'OpenRouter', authStatus: status }] }) };
-      vi.stubGlobal('window', { claude: { use: async (what: string) => (what === 'mcp' ? mcp : what === 'sample' ? sample : null) } });
-      return asked;
-    }
-    const claudeSays = (text: string) => async () => ({ text, truncated: false });
-
-    it('comes the same way, and remembers the talk', async () => {
-      const asked = openrouter(({ message }) => (message.includes('it') ? 'Top shelf [b1].' : 'Read Dune [b1].'), { sample: claudeSays('No.') });
-      const first = await answer('What tonight?', 'o1');
-      expect(words(first)).toBe('Read Dune.');
-      expect(first.at(-1)).toEqual({ books: ['dune'], done: true });
-      expect(words(await answer('Where is it?', 'o1'))).toBe('Top shelf.');
-      expect(asked[0].system).toContain('b1 Dune');
-      expect(asked[1].message).toContain('YOU: Read Dune [b1].');
-      expect(asked[1].system).toContain('A desert planet.'); // the book they were talking of
-    });
-
-    it('is left to Claude when OpenRouter can’t, or when there is a photo', async () => {
-      const asked = openrouter(() => ({ code: 'server_unavailable' }), { sample: claudeSays('It is Emma.') });
-      expect(words(await answer('What tonight?', 'o2'))).toBe('It is Emma.');
-      expect(words(await answer('What is this?', 'o3', { photo: new Blob(['x']) }))).toBe('It is Emma.');
-      expect(asked).toHaveLength(1);
-    });
-
-    it('says how to sign in again when nobody can answer', async () => {
-      openrouter(() => '', { status: 'needs_reauth' });
-      expect(await answer('Hello', 'o4')).toEqual([{ error: expect.stringContaining('sign in again') as string }]);
-    });
   });
 
   it('looks into the books they name, and else into those just talked about', () => {

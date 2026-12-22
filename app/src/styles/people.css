@@ -609,23 +609,3 @@
     animation: none;
   }
 }
-
-.answers p {
-  margin: 0;
-  max-width: 62ch;
-}
-.answers summary {
-  padding-block: 10px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.answers ol {
-  display: grid;
-  gap: 12px;
-  margin: 4px 0 0;
-  padding-left: 22px;
-  list-style: decimal;
-}
-.answers .copyline {
-  margin-top: 8px;
-}
