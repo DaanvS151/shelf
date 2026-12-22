@@ -17,7 +17,7 @@ export interface SampleOptions {
 export interface Sample {
   (input: string | Turn[], options?: SampleOptions): Promise<{ text: string; truncated: boolean }>;
   json: <T>(input: string | Turn[], options?: SampleOptions) => Promise<T>;
-  limits: () => Promise<{ images?: { maxCount: number } }>;
+  limits: () => Promise<{ images?: { maxCount: number }; tools?: { maxCount: number } }>;
 }
 
 export async function use<T>(name: string): Promise<T | null> {

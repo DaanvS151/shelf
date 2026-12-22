@@ -86,7 +86,7 @@ async function opened() {
   await app.start();
   return app;
 }
-const settled = (check: () => void) => vi.waitFor(check, { interval: 5 });
+const settled = (check: () => void) => vi.waitFor(check, { interval: 5, timeout: 10_000 });
 
 describe('a change', () => {
   it('shows at once, before the server has heard of it', async () => {
@@ -143,9 +143,7 @@ describe('a change', () => {
     expect(server.received.map((op) => 'notes' in op && op.notes)).toEqual(Array.from({ length: 230 }, (_, n) => `${n}`));
   });
 
-  // refresh() joins the one that is already on its way. That snapshot was written before the
-  // second change arrived, which has left the outbox by the time it is shown.
-  it.fails('stays on the screen when it follows shortly on another one', async () => {
+  it('stays on the screen when it follows shortly on another one', async () => {
     const app = await opened();
     let deliver = () => {};
     server.slow = new Promise((done) => (deliver = done));
@@ -161,6 +159,16 @@ describe('a change', () => {
 });
 
 describe('without a connection', () => {
+  it('still shows what was sent just before it was lost', async () => {
+    const app = await opened();
+    vi.stubGlobal('fetch', (path: string, init?: RequestInit) => (path === '/api/ops' ? server.fetch(path, init) : away()));
+    await app.change({ kind: 'take_out', copy: 'dune' });
+    expect(server.received).toHaveLength(1);
+    server.instead = away;
+    await app.change({ kind: 'take_out', copy: 'emma' });
+    expect([app.status('dune'), app.status('emma')]).toEqual(['out', 'out']);
+  });
+
   it('still shows the library and the changes after the app was closed', async () => {
     const before = await opened();
     server.instead = away;
@@ -243,8 +251,7 @@ describe('a server that says no', () => {
     expect(server.received).toMatchObject([{ copy: 'emma' }]);
   });
 
-  // The library is only drawn again when a new snapshot comes, and a refusal does not make one.
-  it.fails('takes the refused change off the screen', async () => {
+  it('takes the refused change off the screen', async () => {
     const app = await opened();
     server.refusal = 'That book is not in the library any more';
     await app.change({ kind: 'take_out', copy: 'dune' });

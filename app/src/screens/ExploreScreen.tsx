@@ -1,5 +1,5 @@
 /** The house in 3D: walk along the shelves, find a book, take it in your hand, sort them all. */
-import { ArrowLeft, LayoutGrid, MapPin, Mic, Moon, RotateCw, Search, Sun, X } from 'lucide-react';
+import { ArrowLeft, LayoutGrid, MapPin, Mic, Moon, RotateCw, Search, Sun, X, ZoomOut } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { api, picture } from '../api';
 import { Empty, Link, placeLine, statusLine } from '../components/Bits';
@@ -60,6 +60,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [typing, setTyping] = useState(false);
   const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
   const [line, setLine] = useState<string>(); // what an ornament has to say
+  const [close, setClose] = useState(false);
   const talk = useTalk();
   const wanted = useDeferredValue(query);
 
@@ -95,6 +96,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         open: () => acts.current.open(),
         touched: () => acts.current.touched(),
         say: setLine,
+        close: setClose,
       });
     } catch {
       setPhase('none'); // no 3D on this device
@@ -111,6 +113,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     const on = stage.current;
     if (!on || !unit) return;
     let current = true;
+    let there = false;
     const same = drawn.current.unit === unit.id;
     if (same && drawn.current.holds === holds) return;
     drawn.current = { unit: unit.id, holds };
@@ -118,7 +121,11 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (!same) setPhase('loading');
     void shownFor(library, unit)
       .then((shown) => (current ? (same ? on.refresh(shown) : on.show(shown, time)) : undefined))
-      .then(() => current && setPhase('ready'))
+      .then(() => {
+        if (!current) return;
+        there = true;
+        setPhase('ready');
+      })
       .catch((error: unknown) => {
         if (!current || (error as Error).name === 'AbortError') return;
         console.error(error);
@@ -127,7 +134,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       });
     return () => {
       current = false;
-      if (!same) drawn.current = { unit: '', holds: '' };
+      if (!there) drawn.current = { unit: same ? unit.id : '', holds: '' };
     };
     // Only another bookcase or other contents need drawing again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -314,7 +321,14 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         )}
         {!held && !talking && !wanted.trim() && (
           <>
-            {order !== 'real' && <p className="twin__hint">Sorted here only. At home nothing has moved.</p>}
+            {close ? (
+              <button type="button" className="twin__hint twin__out" onClick={() => stage.current?.home()}>
+                <ZoomOut aria-hidden />
+                Whole bookcase
+              </button>
+            ) : (
+              order !== 'real' && <p className="twin__hint">Sorted here only. At home nothing has moved.</p>
+            )}
             <div className="twin__orders" role="radiogroup" aria-label="Order of the books">
               {ORDERS.map(([key, label]) => (
                 <button key={key} type="button" role="radio" aria-checked={order === key} onClick={() => setOrder(key)}>

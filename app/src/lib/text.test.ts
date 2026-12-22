@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { brief, capital, numbers, ordinal, plural, volumeNumber, when } from './text';
 
 it('counts in words', () => {
@@ -22,6 +22,7 @@ it('starts a sentence with a capital, also an accented one', () => {
 });
 
 describe('a date', () => {
+  afterEach(() => void vi.unstubAllEnvs());
   const now = new Date(2027, 0, 2, 0, 30); // half past twelve in the night, on this phone's clock
   it.each([
     ['2027-01-02', 'today'],
@@ -40,6 +41,12 @@ describe('a date', () => {
     const lateLastNight = new Date(2027, 0, 1, 23, 50).toISOString();
     expect(when(lateLastNight, now)).toBe('yesterday');
     expect(when(new Date(2027, 0, 2, 0, 5).toISOString(), now)).toBe('today');
+  });
+
+  it.each(['Pacific/Auckland', 'Africa/Johannesburg', 'America/Los_Angeles'])('without a time is the same day in %s', (zone) => {
+    vi.stubEnv('TZ', zone);
+    expect(when('2027-01-02', new Date(2027, 0, 2, 9))).toBe('today');
+    expect(when('2027-01-01', new Date(2027, 0, 2, 9))).toBe('yesterday');
   });
 });
 

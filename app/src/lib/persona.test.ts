@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Persona } from './persona';
+
+beforeEach(() => {
+  const stored = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+    removeItem: (key: string) => void stored.delete(key),
+  });
+});
+
+/** The app after it was closed and opened again. */
+async function open() {
+  vi.resetModules();
+  return import('./persona');
+}
+const called = (room: Persona[]) => room.map((p) => p.called);
+
+describe('who looks after the books', () => {
+  it('is Nell until somebody else is chosen, also the next time', async () => {
+    const { persona } = await open();
+    expect(called(persona.room)).toEqual(['Nell']);
+    persona.choose('hester');
+    expect((await open()).persona.current.called).toBe('Hester');
+  });
+
+  it('is Nell again when the one that was chosen no longer works here', async () => {
+    (await open()).persona.choose('somebody who left');
+    expect(called((await open()).persona.room)).toEqual(['Nell']);
+  });
+
+  it('can be a book club, in the order they were asked', async () => {
+    (await open()).persona.choose('vimes', 'granny', 'poirot');
+    const { persona } = await open();
+    expect(called(persona.room)).toEqual(['Vimes', 'Granny', 'Poirot']);
+    expect(persona.current.called).toBe('Vimes');
+  });
+
+  it('is nobody twice, and no more than fit round the table', async () => {
+    const { persona, PERSONAS } = await open();
+    persona.choose('vimes', 'somebody who left', 'granny', 'vimes');
+    expect(called(persona.room)).toEqual(['Vimes', 'Granny']);
+    persona.choose(...PERSONAS.map((p) => p.key));
+    expect(persona.room).toHaveLength(6);
+  });
+
+  it('can be one of them for a while, without breaking up the book club', async () => {
+    const { persona } = await open();
+    expect(persona.club.length).toBeGreaterThan(1); // there is one to begin with
+    persona.choose('vimes', 'granny');
+    persona.choose('nell');
+    const later = await open();
+    expect(called(later.persona.room)).toEqual(['Nell']);
+    expect(called(later.persona.club)).toEqual(['Vimes', 'Granny']);
+  });
+
+  it('is named as people would in a sentence', async () => {
+    const { nameOf, personaOf } = await open();
+    expect([['nell'], ['plain'], ['nell', 'plain']].map((keys) => nameOf(keys.map(personaOf)))).toEqual(['Nell', 'the librarian', 'the book club']);
+  });
+
+  it('can be told apart with the eyes closed, also on a phone with one voice', async () => {
+    const { PERSONAS } = await open();
+    expect(new Set(PERSONAS.map(({ voice }) => `${voice.rate} ${voice.pitch}`)).size).toBe(PERSONAS.length);
+  });
+});

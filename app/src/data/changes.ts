@@ -1,10 +1,16 @@
 /** Shows a change at once, before the server has heard of it. The next snapshot replaces this. */
-import type { Copy, Id, Item, Op, Snapshot } from './types';
+import type { Copy, Id, Item, Op, Snapshot, Unit } from './types';
 
 const swap = <T>(list: T[], match: (x: T) => boolean, change: (x: T) => T) => list.map((x) => (match(x) ? change(x) : x));
 
 function onCopy(data: Snapshot, id: Id, change: (copy: Copy) => Copy): Snapshot {
   return { ...data, copies: swap(data.copies, (c) => c.id === id, change) };
+}
+
+/** A new name for a room or a bookcase is also in the place of every book there. */
+function reword(data: Snapshot, there: (unit: Unit) => boolean, name: Partial<Item['where']>): Item[] {
+  const shelves = new Set(data.units.filter(there).flatMap((u) => u.compartments.map((c) => c.id)));
+  return swap(data.items, (i) => shelves.has(i.shelf), (i) => ({ ...i, where: { ...i.where, ...name } }));
 }
 
 const back = ({ loan: _loan, ...copy }: Copy): Copy => ({ ...copy, status: 'on_shelf' });
@@ -76,15 +82,23 @@ export function apply(data: Snapshot, op: Op): Snapshot {
         ...data,
         wishlist: [
           { id: op.id, title: op.title, authors: op.authors, series: op.series, note: op.note, by: data.me, added: op.at.slice(0, 10) },
-          ...data.wishlist,
+          ...data.wishlist.filter((w) => w.id !== op.id),
         ],
       };
     case 'unwish':
       return { ...data, wishlist: data.wishlist.filter((w) => w.id !== op.wish) };
     case 'rename_room':
-      return { ...data, rooms: swap(data.rooms, (r) => r.id === op.room, (r) => ({ ...r, name: op.name })) };
+      return {
+        ...data,
+        rooms: swap(data.rooms, (r) => r.id === op.room, (r) => ({ ...r, name: op.name })),
+        items: reword(data, (u) => u.room === op.room, { room: op.name }),
+      };
     case 'rename_unit':
-      return { ...data, units: swap(data.units, (u) => u.id === op.unit, (u) => ({ ...u, name: op.name })) };
+      return {
+        ...data,
+        units: swap(data.units, (u) => u.id === op.unit, (u) => ({ ...u, name: op.name })),
+        items: reword(data, (u) => u.id === op.unit, { unit: op.name }),
+      };
     case 'restore':
     case 'correct':
     case 'add_book':

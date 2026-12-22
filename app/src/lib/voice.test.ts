@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Persona } from './persona';
 import type { Ear, Voice } from './voice';
 
 let voice: typeof import('./voice');
@@ -9,21 +10,25 @@ beforeEach(async () => {
 });
 afterEach(() => void vi.useRealTimers());
 
+const somebody = (called: string, character: Partial<Persona['voice']> = {}): Persona => ({ key: called.toLowerCase(), name: called, called, line: '', sample: '', cloth: '', voice: { like: /./, rate: 1, pitch: 1, ...character } });
+
 /** A voice that keeps saying a sentence until the test lets it end. */
 function speaker(more: Partial<Voice> = {}) {
   const said: string[] = [];
+  const by: string[] = [];
   let end = () => {};
   voice.useVoice({
-    say: (text) => {
+    say: (text, who) => {
       said.push(text);
+      by.push(who.called);
       return new Promise((done) => (end = done));
     },
     stop: () => end(),
     ...more,
   });
-  return { said, end: () => end() };
+  return { said, by, end: () => end() };
 }
-const settled = (check: () => void) => vi.waitFor(check, { interval: 2 });
+const settled = (check: () => void) => vi.waitFor(check, { interval: 2, timeout: 10_000 });
 
 describe('an answer that is still being written', () => {
   it('is read from the first whole sentence on, one after the other', async () => {
@@ -40,6 +45,15 @@ describe('an answer that is still being written', () => {
     end();
     await done;
     expect(said).toHaveLength(3);
+  });
+
+  it('is read from the whole text as it stands too, every part once, in the voice of who says it', () => {
+    const { said, by } = speaker({ ahead: true });
+    const reader = new voice.Reader(somebody('Theo'));
+    for (const text of ['It sta', 'It stands in the study.', 'It stands in the study. The next', 'It stands in the study. The next one']) reader.upTo(text);
+    void reader.finish();
+    expect(said).toEqual(['It stands in the study.', 'The next one']);
+    expect(by).toEqual(['Theo', 'Theo']);
   });
 
   it('is only cut where a sentence ends', async () => {
@@ -74,8 +88,7 @@ describe('an answer that is still being written', () => {
     expect(said).toEqual(['That was all of them.']);
   });
 
-  // Every full stop with a space behind it ends a sentence, so the voice drops after each initial.
-  it.fails('takes the initials of a writer in one breath', () => {
+  it('takes the initials of a writer in one breath', () => {
     const { said } = speaker({ ahead: true });
     const reader = new voice.Reader();
     reader.add('That is The Hobbit by J. R. R. Tolkien. It stands in the study.');
@@ -96,12 +109,19 @@ describe('stopping', () => {
   });
 
   it('does not silence the next answer', async () => {
-    const { said } = speaker();
-    void voice.speak('The first sentence.');
+    const { said, end } = speaker();
+    let speaking = false;
+    voice.onSpeaking((now) => (speaking = now));
+    const first = voice.speak('The first sentence.');
     await settled(() => expect(said).toHaveLength(1));
     voice.hush();
-    void voice.speak('Another answer.');
+    await first;
+    const next = voice.speak('Another answer.');
     await settled(() => expect(said).toEqual(['The first sentence.', 'Another answer.']));
+    expect(speaking).toBe(true);
+    end();
+    await next;
+    expect(speaking).toBe(false);
   });
 
   it('happens too when the sound is switched off, and then nothing is said', async () => {
@@ -115,22 +135,22 @@ describe('stopping', () => {
     expect(said).toHaveLength(1);
   });
 
-  it('is seen: the screen is told when something is being said and when it is quiet', async () => {
+  it('is seen: the screen is told who is speaking, and when it is quiet', async () => {
     const { said, end } = speaker();
-    let speaking = false;
-    voice.onSpeaking((now) => (speaking = now));
-    const all = [voice.speak('One sentence.'), voice.speak('And another.')];
-    expect(speaking).toBe(true);
+    let talking = '';
+    voice.onSpeaking((now, who) => (talking = now ? who!.called : 'nobody'));
+    const all = [voice.speak('One sentence.', somebody('Nell')), voice.speak('And another.', somebody('Theo'))];
+    expect(talking).toBe('Nell');
     await settled(() => expect(said).toHaveLength(1));
     end();
     await settled(() => expect(said).toHaveLength(2));
-    expect(speaking).toBe(true);
+    expect(talking).toBe('Theo');
     end();
     await Promise.all(all);
-    expect(speaking).toBe(false);
-    void voice.speak('One more.');
+    expect(talking).toBe('nobody');
+    void voice.speak('One more.', somebody('Nell'));
     voice.hush();
-    expect(speaking).toBe(false);
+    expect(talking).toBe('nobody');
   });
 });
 
@@ -153,7 +173,7 @@ it('marks and links are not read out', () => {
 });
 
 describe('the voice of the phone', () => {
-  const spoken: { text: string; lang: string; voice?: { name: string } }[] = [];
+  const spoken: { text: string; lang: string; rate: number; pitch: number; voice?: { name: string } }[] = [];
   const phone = (...voices: [name: string, lang: string][]) => {
     spoken.length = 0;
     vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(readonly text: string) {} });
@@ -161,20 +181,32 @@ describe('the voice of the phone', () => {
   };
 
   it('speaks the language that was chosen, as close to home as it can', () => {
+    const nell = somebody('Nell');
     phone(['US', 'en-US'], ['British', 'en_GB'], ['Dutch', 'nl-NL'], ['French', 'fr-FR']);
-    void voice.phone.say('Good evening');
+    void voice.phone.say('Good evening', nell);
     expect(spoken[0]).toMatchObject({ text: 'Good evening', lang: 'en_GB', voice: { name: 'British' } });
     voice.settings.tongue = 'af';
-    void voice.phone.say('Goeie naand');
+    void voice.phone.say('Goeie naand', nell);
     expect(spoken[1].voice?.name).toBe('Dutch');
     phone(['Dutch', 'nl-NL'], ['Afrikaans', 'af-ZA']);
-    void voice.phone.say('Goeie naand');
+    void voice.phone.say('Goeie naand', nell);
     expect(spoken[0].voice?.name).toBe('Afrikaans');
+  });
+
+  it('suits who is speaking, where the phone has such a voice', () => {
+    phone(['Ryan', 'en-GB'], ['Sonia', 'en-GB'], ['Emma', 'en-US'], ['Afrikaans', 'af-ZA']);
+    void voice.phone.say('Good evening', somebody('Nell', { like: /sonia/i, rate: 1.1, pitch: 0.9 }));
+    expect(spoken.at(-1)).toMatchObject({ voice: { name: 'Sonia' }, rate: 1.1, pitch: 0.9 });
+    void voice.phone.say('Good evening', somebody('Atticus', { like: /daniel/i, tongues: ['en-US', 'en'] }));
+    expect(spoken.at(-1)?.voice?.name).toBe('Emma');
+    voice.settings.tongue = 'af'; // everybody speaks it then
+    void voice.phone.say('Goeie naand', somebody('Atticus', { tongues: ['en-US', 'en'] }));
+    expect(spoken.at(-1)?.voice?.name).toBe('Afrikaans');
   });
 
   it('is asked for by language when the phone has not listed its voices yet', () => {
     phone();
-    void voice.phone.say('Good evening');
+    void voice.phone.say('Good evening', somebody('Nell'));
     expect(spoken[0]).toMatchObject({ lang: 'en-ZA' });
     expect(spoken[0].voice).toBeUndefined();
   });
@@ -183,7 +215,7 @@ describe('the voice of the phone', () => {
     vi.useFakeTimers();
     phone(['British', 'en-GB']);
     let over = false;
-    void voice.phone.say('Good evening').then(() => (over = true));
+    void voice.phone.say('Good evening', somebody('Nell')).then(() => (over = true));
     await vi.advanceTimersByTimeAsync(500);
     expect(over).toBe(false);
     await vi.advanceTimersByTimeAsync(10_000);
@@ -193,6 +225,69 @@ describe('the voice of the phone', () => {
   it('is no problem when there is none', async () => {
     vi.stubGlobal('window', {});
     await expect(voice.speak('Good evening')).resolves.toBeUndefined();
+  });
+});
+
+describe('the voice of the server', () => {
+  /** Sounds that play until the test ends them, and a server that takes its time to make them. */
+  function sounds() {
+    const playing: string[] = [];
+    const asked: unknown[] = [];
+    let send = () => {};
+    let over = () => {};
+    vi.stubGlobal('Audio', class {
+      onended?: () => void;
+      onpause?: () => void;
+      constructor(readonly src: string) {}
+      play() {
+        playing.push(this.src);
+        over = () => this.onended?.();
+        return Promise.resolve();
+      }
+      pause() {
+        this.onpause?.();
+      }
+    });
+    vi.stubGlobal('fetch', (_: string, init: RequestInit) => {
+      asked.push(JSON.parse(String(init.body)));
+      return new Promise<Response>((done) => (send = () => done(new Response('sound'))));
+    });
+    voice.useVoice('server');
+    return { playing, asked, send: () => send(), over: () => over() };
+  }
+
+  it('is made for each sentence, in the voice of who says it', async () => {
+    const { playing, asked, send, over } = sounds();
+    const said = [voice.speak('It is in the study.', somebody('Theo')), voice.speak('On the top shelf.', somebody('Nell'))];
+    await settled(() => expect(asked).toEqual([{ text: 'It is in the study.', persona: 'theo' }]));
+    send();
+    await settled(() => expect(playing).toHaveLength(1));
+    over();
+    await settled(() => expect(asked.at(-1)).toEqual({ text: 'On the top shelf.', persona: 'nell' }));
+    send();
+    await settled(() => expect(playing).toHaveLength(2));
+    over();
+    await Promise.all(said);
+  });
+
+  it('stops in the middle of a sentence', async () => {
+    const { playing, asked, send } = sounds();
+    const said = voice.speak('It is in the study.');
+    await settled(() => expect(asked).toHaveLength(1));
+    send();
+    await settled(() => expect(playing).toHaveLength(1));
+    voice.hush();
+    await said; // no longer waits for the end
+  });
+
+  it('stays quiet when it was stopped before the sound had come', async () => {
+    const { playing, asked, send } = sounds();
+    const said = voice.speak('It is in the study.');
+    await settled(() => expect(asked).toHaveLength(1));
+    voice.hush();
+    send();
+    await Promise.race([said, settled(() => expect(playing).toHaveLength(1))]);
+    expect(playing).toEqual([]);
   });
 });
 

@@ -179,9 +179,9 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
         <HintSheet
           item={item}
           onClose={() => setHinting(false)}
-          onSolved={(title) => {
+          onSolved={(news) => {
             setHinting(false);
-            toast(`Found it: ${title}`);
+            toast(news);
             onSettle(Promise.resolve());
           }}
           onChanged={(q) => {
@@ -207,14 +207,15 @@ function Closer({ item, title }: { item: Item; title: string }) {
   );
 }
 
-function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose: () => void; onSolved: (title: string) => void; onChanged: (question: Question) => void }) {
+function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose: () => void; onSolved: (news: string) => void; onChanged: (question: Question) => void }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const send = async () => {
     setBusy(true);
     try {
       const answer = await api.hint(item.id, text.trim());
-      if (answer.copy) return onSolved(answer.title ?? 'a book');
+      if (answer.copy) return onSolved(`Found it: ${answer.title ?? 'a book'}`);
+      if (answer.prop) return onSolved(`Not a book: ${answer.prop}`);
       if (answer.question) {
         toast(answer.question.candidate ? 'Another suggestion' : "The checker still can't tell");
         return onChanged(answer.question);
@@ -235,7 +236,7 @@ function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose
         }}
       >
         <p className="hint">{capital('anything helps: the author, the language, what it is about, or a book it belongs with.')}</p>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Hint" autoFocus placeholder="It's one of the Cor Dirks books" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Hint" data-first placeholder="It's one of the Cor Dirks books" />
         <button type="submit" className="button" disabled={busy || text.trim().length < 2}>
           {busy ? 'Looking again' : 'Look again'}
         </button>

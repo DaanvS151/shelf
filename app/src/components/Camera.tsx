@@ -28,15 +28,17 @@ export function useCamera(on = true): Camera {
     if (!on) return setState('off');
     setState('starting');
     let gone = false;
+    let turn = 0;
     const close = () => {
       stream.current?.getTracks().forEach((t) => t.stop());
       stream.current = undefined;
     };
     const open = async () => {
       if (stream.current) return;
+      const mine = ++turn;
       try {
         const found = await navigator.mediaDevices.getUserMedia(WANTED);
-        if (gone || document.hidden) return found.getTracks().forEach((t) => t.stop());
+        if (gone || document.hidden || mine !== turn) return found.getTracks().forEach((t) => t.stop());
         stream.current = found;
         const track = found.getVideoTracks()[0];
         track.addEventListener('ended', close);

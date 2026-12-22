@@ -367,6 +367,7 @@ export class Books {
   at(x: number, y: number, slack: number): Solid | undefined {
     let best: Solid | undefined;
     let nearest = slack;
+    let front = -Infinity; // of the ones right under the finger, the one you see
     for (const s of this.solids) {
       const p = this.poses.get(s.id);
       if (!p || s.id === this.away) continue;
@@ -378,8 +379,8 @@ export class Books {
         [dx, dy] = [c * dx - sn * dy, sn * dx + c * dy];
       }
       const off = Math.hypot(Math.max(0, Math.abs(dx) - w / 2), Math.max(0, Math.abs(dy) - h / 2));
-      if (off < nearest) [best, nearest] = [s, off];
-      if (off === 0) return s;
+      const z = p.yaw < -0.5 ? p.z + s.size[0] / 2 : p.z;
+      if (off < nearest || (off === 0 && z > front)) [best, nearest, front] = [s, off, off ? front : z];
     }
     return best;
   }

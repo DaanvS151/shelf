@@ -14,18 +14,28 @@ import { useStore } from '../data/store';
 import { bounds } from '../lib/geometry';
 import { useSideways, useSize } from '../lib/hooks';
 import { nameOf, persona } from '../lib/persona';
-import { go, note } from '../lib/router';
+import { go, note, push, type Route } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 
-export function HomeScreen({ library, query }: { library: Library; query: string }) {
+export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
-  const [text, setText] = useState(query);
+  const [text, setText] = useState(route.query.get('q') ?? '');
+  const [at, setAt] = useState(route);
+  if (at !== route) {
+    // The tab was tapped, or somebody went back: show what the address says.
+    setAt(route);
+    setText(route.query.get('q') ?? '');
+  }
+  const had = useRef(text !== '');
   const wanted = useDeferredValue(text);
   const field = useRef<HTMLInputElement>(null);
   const hits = useMemo(() => library.search(wanted), [library, wanted]);
   const searching = text.trim() !== '';
 
-  useEffect(() => note(text ? `/?q=${encodeURIComponent(text)}` : '/'), [text]);
+  useEffect(() => {
+    (text && !had.current ? push : note)(text ? `/?q=${encodeURIComponent(text)}` : '/');
+    had.current = text !== '';
+  }, [text]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === '/' && document.activeElement !== field.current) {

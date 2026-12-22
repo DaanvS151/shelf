@@ -1,6 +1,6 @@
 /** One book: where it is, what it is about, and what you can do with it. */
 import { ArrowUpFromLine, Box as Cube, Check, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { Faces } from '../components/Faces';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
@@ -21,6 +21,18 @@ import { go, goBack } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
+/** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
+const language = (code: string) =>
+  code
+    .split(/[^a-z-]+/i)
+    .flatMap((c) => {
+      try {
+        return LANGUAGES.of(c) ?? [];
+      } catch {
+        return [];
+      }
+    })
+    .join(' and ');
 
 export function BookScreen({ library, id, copyId }: { library: Library; id: string; copyId?: string }) {
   const book = library.book(id);
@@ -40,7 +52,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   const facts = [
     work.year && String(work.year),
     copy?.publisher,
-    copy?.language && copy.language !== 'en' && LANGUAGES.of(copy.language),
+    copy?.language && copy.language !== 'en' && language(copy.language),
   ].filter(Boolean);
 
   const undoable = (text: string, what: Parameters<typeof change>[0], undo?: Parameters<typeof change>[0]) => {
@@ -206,7 +218,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           onClose={() => setOpen(undefined)}
           onPick={(shelf) => {
             setOpen(undefined);
-            undoable('Moved', { kind: 'move', copy: copy.id, shelf }, item && { kind: 'move', copy: copy.id, shelf: item.shelf });
+            undoable('Moved', { kind: 'move', copy: copy.id, shelf }, item && { kind: 'restore', copy: copy.id });
           }}
         />
       )}
@@ -312,6 +324,21 @@ function Yours({ library, book }: { library: Library; book: Book }) {
   const others = library.data.people.filter((p) => p.id !== library.data.me);
   const [notes, setNotes] = useState(mine?.notes ?? '');
   const work = book.work.id;
+  // Kept after a pause in typing, and on the way out: the phone's back button doesn't blur the field.
+  const save = useRef(() => {});
+  save.current = () => void (notes !== (mine?.notes ?? '') && change({ kind: 'reading', work, notes }));
+  useEffect(() => {
+    const pause = setTimeout(() => save.current(), 1200);
+    return () => clearTimeout(pause);
+  }, [notes]);
+  useEffect(() => {
+    const leave = () => save.current();
+    addEventListener('pagehide', leave);
+    return () => {
+      removeEventListener('pagehide', leave);
+      leave();
+    };
+  }, []);
   return (
     <Section title="You and this book">
       <div className="choice" role="group" aria-label="Have you read it?">
@@ -343,7 +370,7 @@ function Yours({ library, book }: { library: Library; book: Book }) {
         id="notes"
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        onBlur={() => notes !== (mine?.notes ?? '') && void change({ kind: 'reading', work, notes })}
+        onBlur={() => save.current()}
         placeholder="Notes to yourself"
         aria-label="Your notes"
         rows={2}
@@ -381,7 +408,7 @@ function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClos
           if (to.trim()) lend(to);
         }}
       >
-        <input id="borrower" autoFocus value={to} onChange={(e) => setTo(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" />
+        <input id="borrower" data-first value={to} onChange={(e) => setTo(e.target.value)} placeholder="Name" aria-label="Name" autoComplete="off" />
         {before.length > 0 && (
           <div className="chips">
             {before.map((name) => (

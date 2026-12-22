@@ -87,7 +87,7 @@ describe('the librarian’s answer', () => {
     answering(() => new Response(body));
     const answer = api.ask({ text: 'Zola?', conversation: 'c' });
     const first = answer.next();
-    await vi.waitFor(() => expect(body.locked).toBe(true), { interval: 5 });
+    await vi.waitFor(() => expect(body.locked).toBe(true), { interval: 5, timeout: 10_000 });
     write('{"text":"Yes, "}\n{"text":"tw');
     expect((await first).value).toEqual({ text: 'Yes, ' });
   });

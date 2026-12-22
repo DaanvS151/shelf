@@ -52,7 +52,7 @@ describe('as it is', () => {
       { box: [30, 780, 60, 980] },
       { box: [100, 940, 300, 980], flat: true },
       { box: [400, 770, 480, 980], lean: 15 },
-      { box: [600, 740, 790, 980] },
+      { box: [600, 740, 790, 980], front: true },
     ]);
     const solids = solidsOf(lib, unit);
     const { poses } = asItIs(solids, unit);
@@ -74,12 +74,13 @@ describe('as it is', () => {
     expect(boxes[1][1]).toBeCloseTo(0.02);
   });
 
-  it('leaves out ornaments that are no box', () => {
+  it('leaves out ornaments that are modelled, and those that are no box', () => {
     const lib = library([
       { kind: 'prop', label: 'clay owl', box: [0, 0, 50, 50] },
       { kind: 'prop', label: 'green tin box', box: [0, 0, 50, 50] },
+      { kind: 'prop', label: 'stack of notebooks', box: [0, 0, 50, 50] },
     ]);
-    expect(solidsOf(lib, unit)).toHaveLength(1);
+    expect(solidsOf(lib, unit).map((s) => s.id)).toEqual(['i2']);
   });
 });
 

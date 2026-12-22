@@ -16,15 +16,15 @@ import { heldIn } from '../data/types';
 import type { Item, Series, Unit, Volume } from '../data/types';
 import { bounds } from '../lib/geometry';
 import { useSideways, useSize } from '../lib/hooks';
-import { go, goBack } from '../lib/router';
+import { go, goBack, note } from '../lib/router';
 import { capital, numbers, plural, volumeNumber, when } from '../lib/text';
 
 // ------------------------------------------------------------------------------ all books
 
 type Order = 'title' | 'author' | 'new';
 
-export function BooksScreen({ library }: { library: Library }) {
-  const [order, setOrder] = useState<Order>('title');
+export function BooksScreen({ library, sort }: { library: Library; sort: string | null }) {
+  const [order, setOrder] = useState<Order>(sort === 'author' || sort === 'new' ? sort : 'title');
   const [adding, setAdding] = useState(false);
   const groups = useMemo(() => {
     const surname = (b: Book) => b.authors[0]?.name.split(' ').at(-1) ?? '';
@@ -53,7 +53,7 @@ export function BooksScreen({ library }: { library: Library }) {
       <div className="list">
         <div className="choice" role="group" aria-label="Sort by">
           {([['title', 'Title'], ['author', 'Author'], ['new', 'Newest']] as const).map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={order === value} onClick={() => setOrder(value)}>
+            <button key={value} type="button" aria-pressed={order === value} onClick={() => (setOrder(value), note(value === 'title' ? '/books' : `/books?sort=${value}`))}>
               {label}
             </button>
           ))}
@@ -324,10 +324,10 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
           <div className="stack">
             <p>
               {books
-                ? `${plural(books, 'book')} will stay in the library without a place, until you scan or move them.`
+                ? `${plural(books, 'book')} still ${books === 1 ? 'stands' : 'stand'} here. Move them to another shelf first, or scan them where they are now.`
                 : 'No books stand here.'}
             </p>
-            <button type="button" className="button button--bad" disabled={busy} onClick={() => void remove()}>
+            <button type="button" className="button button--bad" disabled={busy || books > 0} onClick={() => void remove()}>
               {busy ? 'Removing' : 'Remove it'}
             </button>
           </div>
@@ -339,7 +339,7 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
               {sheet === 'size' ? (
                 <label className="field">
                   <span>Width in centimetres</span>
-                  <input name="width" inputMode="decimal" defaultValue={(unit.width / 10).toFixed(1)} autoFocus />
+                  <input name="width" inputMode="decimal" defaultValue={(unit.width / 10).toFixed(1)} data-first />
                   <small>Outside edge to outside edge, at the front. The height and every book follow from it.</small>
                 </label>
               ) : (
@@ -461,7 +461,7 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
       {naming && (
         <Sheet title="What do you call it?" onClose={() => setNaming(false)}>
           <form className="stack" onSubmit={(e) => void rename(e)}>
-            <input name="name" defaultValue={name} aria-label="Name" maxLength={80} autoComplete="off" autoFocus />
+            <input name="name" defaultValue={name} aria-label="Name" maxLength={80} autoComplete="off" data-first />
             <button className="button">Keep this name</button>
           </form>
         </Sheet>

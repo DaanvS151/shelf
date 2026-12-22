@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'demo' ? [describe] : []),
     VitePWA({
       disable: mode === 'demo',
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // src/main.tsx asks; a reload by itself would lose a note or a photo
       injectRegister: false, // registered in src/main.tsx
       includeAssets: ['icons/*'],
       manifest: {
@@ -62,6 +62,18 @@ export default defineConfig(({ mode }) => ({
               cacheableResponse: { statuses: [200] },
               expiration: { maxEntries: 6000, purgeOnQuotaError: true },
             },
+          },
+          {
+            // The rooms in 3D, and the librarians' portraits and voices: at once from the phone, and renewed behind it.
+            urlPattern: ({ url }) => url.pathname.startsWith('/rooms/') || url.pathname.startsWith('/people/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'rooms', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 200, purgeOnQuotaError: true } },
+          },
+          {
+            // Which spines go on which bookcase: what the server says, and without a connection what it said last.
+            urlPattern: ({ url }) => /^\/api\/units\/[^/]+\/spines$/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'spines', networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 30 } },
           },
         ],
       },

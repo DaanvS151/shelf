@@ -37,9 +37,18 @@ const PATHS: [pattern: string, name: string][] = [
 /** The preview on claude.ai runs in a frame without its own address; paths live in history state. */
 const FRAMED = import.meta.env.MODE === 'demo';
 
+/** Somebody may have cut an address off halfway a code. */
+const decoded = (part: string) => {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+};
+
 export function parse(path: string): Route {
   const url = new URL(path, 'http://shelf');
-  const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const parts = url.pathname.split('/').filter(Boolean).map(decoded);
   for (const [pattern, name] of PATHS) {
     const wanted = pattern.split('/').filter(Boolean);
     if (wanted.length !== parts.length) continue;
@@ -94,6 +103,10 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)'
 let carried: 'spine' | 'cover' = 'spine';
 export const carriedAs = () => carried;
 
+/** Whether somebody returned to this screen, instead of opening it anew. */
+let returned = false;
+export const cameBack = () => returned;
+
 const inView = (el: Element) => {
   const { top, bottom, left, right } = el.getBoundingClientRect();
   return bottom > 0 && top < innerHeight && right > 0 && left < innerWidth;
@@ -111,9 +124,12 @@ function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, f
   const update = () => {
     route = parse(entry.path);
     listeners.forEach((l) => l());
+  };
+  const arrive = () => {
+    flushSync(update);
     window.scrollTo(0, scrollY);
   };
-  if (still || !document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return update();
+  if (still || !document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return arrive();
   const travellers: HTMLElement[] = [];
   const travel = (el?: HTMLElement | null) => {
     if (!el || !inView(el)) return;
@@ -125,7 +141,7 @@ function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, f
   travel(from);
   const transition = document.startViewTransition(() => {
     settle();
-    flushSync(update);
+    arrive();
     if (to) travel(document.querySelector<HTMLElement>(to));
   });
   void transition.finished.finally(() => {
@@ -144,6 +160,7 @@ interface Going {
 }
 
 export function go(path: string, { replace, tab, still, from }: Going = {}) {
+  returned = false;
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
   if (replace) {
     entry = { path, depth: entry.depth };
@@ -163,6 +180,14 @@ export function goBack(otherwise = '/') {
   else go(otherwise, { replace: true });
 }
 
+/** The same screen shows something new, and back leads to how it was. */
+export function push(path: string) {
+  entry = { ...entry, scrollY: window.scrollY };
+  write('replaceState');
+  entry = { path, depth: entry.depth + 1 };
+  write('pushState');
+}
+
 /** Keep something in the address (a search text) without going anywhere. */
 export function note(path: string) {
   entry = { ...entry, path };
@@ -171,6 +196,7 @@ export function note(path: string) {
 
 window.addEventListener('popstate', (e) => {
   const before = route.name;
+  returned = true;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
   // Within the 3D view the camera makes the move.
   const still = before === 'explore' && parse(entry.path).name === 'explore';

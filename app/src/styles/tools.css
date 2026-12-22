@@ -333,6 +333,7 @@ details.more[open] > summary::after {
   text-align: center;
 }
 .shots button.is-bad {
+  color: #ffb0b3;
   outline: 2.5px solid #f0777c;
   outline-offset: -2.5px;
 }
@@ -868,6 +869,9 @@ li.is-marked .chip {
 
 /* -------------------------------------------------------------- answering questions */
 
+.review .place {
+  margin: 0;
+}
 .review__card {
   animation: arrive 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

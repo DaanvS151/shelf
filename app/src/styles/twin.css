@@ -192,6 +192,20 @@
   text-align: center;
   pointer-events: none;
 }
+.twin__out {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 0;
+  color: inherit;
+  font: 600 14.5px var(--ui);
+  pointer-events: auto;
+}
+.twin__out svg {
+  width: 17px;
+  height: 17px;
+}
 .twin__orders {
   display: flex;
   gap: 2px;

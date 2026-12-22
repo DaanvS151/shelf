@@ -69,12 +69,13 @@ export function solidsOf(library: Library, unit: Unit): Solid[] {
       if (item.kind === 'prop' && (!BOXY.test(item.label ?? '') || modelled(item.label))) return [];
       const [t, h] = sizeOf(item).map((mm) => Math.max(3, mm) * MM);
       const deepest = Math.max(0.12, (shelf.depth ?? unit.depth) * MM - 0.05);
-      const faceOut = !item.flat && t > 0.06 && t > h * 0.42;
+      const faceOut = Boolean(item.front) && !item.flat;
       const depth = Math.min(deepest, Math.max(0.095, h * 0.66));
       return {
         id: item.id,
         item,
-        size: faceOut ? [0.028, h, t] : [t, h, depth],
+        // What was measured much wider than any book is several of them, or one with its shadow.
+        size: faceOut ? [0.028, h, t] : [Math.min(t, Math.max(0.03, h * 0.36)), h, depth],
         faceOut,
         colour: item.colour ?? clothFor(library.titleOf(item)),
       } satisfies Solid;
@@ -136,7 +137,49 @@ export function asItIs(solids: Solid[], unit: Unit, things: Footprint[] = []): A
     }
     poses.set(s.id, { x: found ?? space.right - t, y: space.floor + h / 2, z: found ? FRONT : 0.012, roll: 0, yaw: 0 });
   }
+  for (const space of spaces.values()) settle(space, solids, poses);
   return { poses, plates: [] };
+}
+
+/** What a book covers of the front of its shelf. */
+export interface Block {
+  id: Id;
+  left: number;
+  right: number;
+  low: number;
+  high: number;
+}
+
+export const blocksOf = (solids: Solid[], poses: Map<Id, Pose>, shelf: Id): Block[] =>
+  solids.flatMap((s) => {
+    const p = poses.get(s.id);
+    if (!p || s.item.shelf !== shelf) return [];
+    const [t, h, deep] = s.size;
+    if (s.faceOut) return { id: s.id, left: p.x, right: p.x + deep, low: p.y - h / 2, high: p.y + h / 2 };
+    const [c, sn] = [Math.abs(Math.cos(p.roll)), Math.abs(Math.sin(p.roll))];
+    const [w, up] = [(t * c + h * sn) / 2, (h * c + t * sn) / 2];
+    return { id: s.id, left: p.x - w, right: p.x + w, low: p.y - up, high: p.y + up };
+  });
+
+/** What carries something here: the shelf, or the highest of the books right below it. */
+export function footOf(space: Space, below: Block[], left: number, right: number, low: number): number {
+  const carries = (b: Block) => b.high < low + 0.014 && Math.min(right, b.right) - Math.max(left, b.left) > 0.25 * Math.min(right - left, b.right - b.left);
+  return Math.max(space.floor, ...below.filter(carries).map((b) => b.high));
+}
+
+/** A photo doesn't show everything, which leaves gaps. Nothing hangs in the air: from the lowest up, each comes down onto what carries it. */
+function settle(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
+  const done: Block[] = [];
+  for (const b of blocksOf(solids, poses, space.shelf).sort((a, c) => a.low - c.low)) {
+    const drop = b.low - footOf(space, done, b.left, b.right, b.low);
+    if (drop > 0.002) {
+      const pose = poses.get(b.id)!;
+      poses.set(b.id, { ...pose, y: pose.y - drop });
+      b.low -= drop;
+      b.high -= drop;
+    }
+    done.push(b);
+  }
 }
 
 // ------------------------------------------------------------------------------ sorted

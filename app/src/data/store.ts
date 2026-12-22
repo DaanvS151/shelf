@@ -28,6 +28,7 @@ interface Kept {
 let state: State = { phase: 'starting', online: true, waiting: 0 };
 let kept: Kept | undefined;
 let outbox: Op[] = [];
+let sent = 0; // changes the server has taken, to know which snapshots are from before them
 let refreshing: Promise<void> | undefined;
 let sending: Promise<void> | undefined;
 const listeners = new Set<() => void>();
@@ -84,7 +85,12 @@ export function refresh(): Promise<void> {
 
 async function fetchSnapshot() {
   try {
-    const fresh = await api.snapshot(kept?.etag);
+    let before: number;
+    let fresh: Kept | null;
+    do {
+      before = sent;
+      fresh = await api.snapshot(kept?.etag);
+    } while (sent !== before);
     set({ online: true });
     if (!fresh) return;
     kept = fresh;
@@ -103,9 +109,9 @@ export async function change(what: Change): Promise<Record<string, unknown> | un
   if (what.kind === 'restore') {
     // Not sent yet? Then the server never needs to know.
     await sending;
-    const left = outbox.filter((op) => !(op.kind === 'remove' && op.copy === what.copy));
-    if (left.length < outbox.length) {
-      outbox = left;
+    const unsent = outbox.findLastIndex((op) => (op.kind === 'remove' || op.kind === 'move') && op.copy === what.copy);
+    if (unsent >= 0) {
+      outbox = outbox.filter((_, n) => n !== unsent);
       show();
       void local.set('outbox', outbox);
       return undefined;
@@ -131,20 +137,26 @@ function send(): Promise<void> {
 async function flush() {
   while (outbox.length) {
     const batch = outbox.slice(0, 100);
+    const taken = new Set<string>();
     try {
       const results = await api.ops(batch);
       for (const result of results) {
         answers.set(String(result.id), result);
-        if (!result.ok) complaints.forEach((l) => l(String(result.error ?? 'That change could not be saved')));
+        if (result.ok) taken.add(String(result.id));
+        else complaints.forEach((l) => l(String(result.error ?? 'That change could not be saved')));
       }
     } catch (error) {
       if (error instanceof Offline) set({ online: false });
       if (!(error instanceof HttpError) || error.status === 401 || error.status >= 500) return; // try again later
       complaints.forEach((l) => l('That change could not be saved'));
     }
+    sent++;
     outbox = outbox.filter((op) => !batch.includes(op));
+    // What was taken stays on the screen until a snapshot brings it; what was refused goes.
+    if (kept) kept = { ...kept, snapshot: batch.filter((op) => taken.has(op.id)).reduce(apply, kept.snapshot) };
     void local.set('outbox', outbox);
     set({ online: true, waiting: outbox.length });
+    show();
   }
 }
 

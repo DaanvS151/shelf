@@ -1,5 +1,5 @@
 /** Short messages at the bottom of the screen, with an optional way back. */
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 
 interface Toast {
   id: number;
@@ -30,8 +30,14 @@ export function Toasts() {
     },
     () => toasts,
   );
+  // On top of everything, an open sheet too: the last one to come into the top layer is in front.
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    box.current?.hidePopover();
+    if (list.length) box.current?.showPopover();
+  }, [list]);
   return (
-    <div className="toasts" role="status">
+    <div ref={box} popover="manual" className="toasts" role="status">
       {list.map((t) => (
         <div key={t.id} className={`toast${t.bad ? ' toast--bad' : ''}`}>
           {t.text}

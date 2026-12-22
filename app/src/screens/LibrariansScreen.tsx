@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
 import { toast } from '../components/Toasts';
 import { MOST, nameOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
-import { hush, speak, warmUp } from '../lib/voice';
+import { hush, introduce, warmUp } from '../lib/voice';
 
 export default function LibrariansScreen() {
   const [room, setRoom] = useState(persona.room);
@@ -28,7 +28,7 @@ export default function LibrariansScreen() {
     if (playing === p.key) return setPlaying(undefined);
     warmUp();
     setPlaying(p.key);
-    await speak(p.sample, p);
+    await introduce(p);
     setPlaying((now) => (now === p.key ? undefined : now));
   };
 

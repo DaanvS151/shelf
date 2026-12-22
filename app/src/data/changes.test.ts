@@ -122,10 +122,17 @@ describe('the wish list', () => {
   });
 });
 
-it('rooms and bookcases get their new names', () => {
+describe('a new name for a room and a bookcase', () => {
   const data = after({ kind: 'rename_room', room: 'r', name: 'Library' }, { kind: 'rename_unit', unit: 'u', name: 'Tall bookcase' });
-  expect(data.rooms).toEqual([{ id: 'r', name: 'Library' }]);
-  expect(data.units.map((u) => u.name)).toEqual(['Tall bookcase']);
+
+  it('is theirs from now on', () => {
+    expect(data.rooms).toEqual([{ id: 'r', name: 'Library' }]);
+    expect(data.units.map((u) => u.name)).toEqual(['Tall bookcase']);
+  });
+
+  it('is also where their books are said to stand', () => {
+    expect(spot(data, 'c-dune')?.where).toMatchObject({ room: 'Library', unit: 'Tall bookcase' });
+  });
 });
 
 it('what only the server can work out is left as it is', () => {

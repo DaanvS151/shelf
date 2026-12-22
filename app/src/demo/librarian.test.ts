@@ -1,0 +1,207 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { LibrarianEvent } from '../api';
+import { Library } from '../data/library';
+import type { Id, Item, Snapshot } from '../data/types';
+import type { Turn } from './claude';
+import { ask, briefing, catalogue, Citations, type Prompts } from './librarian';
+
+const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
+const home = (more: Partial<Snapshot> = {}) =>
+  new Library({
+    format: 1, revision: 1, generated: '', library: { id: 'l', name: '' }, me: 'me', people: [{ id: 'me', name: 'Me', role: 'owner' }],
+    rooms: [{ id: 'r', name: 'Study' }],
+    units: [
+      {
+        id: 'u', room: 'r', label: 'A', name: 'White bookcase', kind: 'bookcase', width: 800, height: 660, depth: 280,
+        compartments: [{ id: 'top', label: 'A-1', name: 'top shelf', polygon: [] }, { id: 'low', label: 'A-2', name: 'bottom shelf', polygon: [] }],
+      },
+    ],
+    authors: [{ id: 'fh', name: 'Frank Herbert' }, { id: 'ja', name: 'Jane Austen' }, { id: 'ej', name: 'Elsa Joubert' }],
+    works: [
+      { id: 'dune', title: 'Dune', authors: ['fh'], year: 1965, about: 'A desert planet.' },
+      { id: 'emma', title: 'Emma', authors: ['ja'], year: 1815 },
+      { id: 'poppie', title: 'Die Swerfjare van Poppie Nongena', authors: ['ej'], year: 1978 },
+    ],
+    copies: [
+      { id: 'c1', work: 'dune', status: 'on_shelf' },
+      { id: 'c2', work: 'emma', status: 'lent', loan: { to: 'a friend', since: '2026-12-01' } },
+      { id: 'c3', work: 'poppie', status: 'on_shelf', language: 'af' },
+    ],
+    items: [
+      { id: 'i1', copy: 'c1', kind: 'book', shelf: 'top', box: [0, 0, 41, 200], colour: '#aa5522', where: where('top shelf', 'far left') },
+      { id: 'i3', copy: 'c3', kind: 'book', shelf: 'low', where: where('bottom shelf') },
+      { id: 'i4', kind: 'book', shelf: 'low', where: where('bottom shelf') },
+    ],
+    series: [{ id: 's', name: 'Dune', volumes: [{ title: 'Dune', number: 1, position: '1', work: 'dune' }, { title: 'Dune Messiah', number: 2, position: '2' }] }],
+    states: [{ user: 'me', work: 'dune', status: 'read', rating: 5 }],
+    wishlist: [{ id: 'w', title: 'Stoner', authors: ['John Williams'], note: 'the hardback' }],
+    ...more,
+  });
+
+const character = (called: string, guest = false, own: string[] = []) => ({ called, character: `You are ${called}.`, own, guest });
+const prompts: Prompts = {
+  instructions: 'You are a librarian.', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
+  voice: 'You are heard.', screen: 'You are read.', room: 'Here are {names}, as in "{example}: No."', roomVoice: 'All of you are heard.', roomScreen: 'All of you are read.',
+  personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.']), granny: character('Granny', true) },
+  lens: '', reader: '', colours: {},
+};
+
+describe('what the librarian knows', () => {
+  const text = catalogue(home(), new Map(), { '#aa5522': 'orange' });
+  const line = (title: string) => text.split('\n').find((l) => l.includes(title)) ?? '';
+
+  it('is every book on its shelf, with what helps to choose or find it', () => {
+    expect(text.indexOf('## Study, top shelf')).toBeLessThan(text.indexOf('b1 Dune'));
+    expect(line('b1 Dune')).toBe('b1 Dune · Frank Herbert · 1965 · Dune 1 · 41 mm thick, orange · far left · they have read it · they gave it 5 of 5');
+    expect(line('Poppie')).toContain('in Afrikaans');
+  });
+
+  it('is also what can’t be found on a shelf', () => {
+    expect(text.indexOf('Emma')).toBeGreaterThan(text.indexOf('## Not on a shelf'));
+    expect(line('Emma')).toContain('LENT TO a friend SINCE 2026-12-01');
+    expect(line('Stoner')).toBe('Stoner · John Williams · the hardback');
+    expect(text).toContain('Dune: have 1. Dune; missing 2. Dune Messiah');
+    expect(text).toMatch(/^3 titles read so far; 1 more books stand on the shelves/);
+    expect(text).toContain('## Study, bottom shelf (and 1 not read yet)');
+  });
+
+  it('keeps its numbers while the talk goes on, also when the library changes', () => {
+    const numbers = new Map<Id, number>();
+    catalogue(home(), numbers, {});
+    const before = new Map(numbers);
+    catalogue(home({ works: [{ id: 'new', title: 'Persuasion' }, ...home().data.works], copies: [{ id: 'c0', work: 'new', status: 'on_shelf' }, ...home().data.copies] }), numbers, {});
+    for (const [work, number] of before) expect(numbers.get(work)).toBe(number);
+    expect(new Set(numbers.values()).size).toBe(numbers.size);
+  });
+});
+
+describe('who answers', () => {
+  it('is one of them, with the manners of the house or of a guest', () => {
+    const [nell, granny] = [briefing(prompts, 'nell'), briefing(prompts, 'granny')];
+    expect(nell).toContain('You are Nell.');
+    expect(nell).toContain(prompts.manners);
+    expect(granny).toContain('You are Granny.');
+    expect(granny).toContain(prompts.guestManners);
+    expect(granny).not.toContain('Nell');
+  });
+
+  it('is never nobody', () => {
+    for (const nobody of [undefined, '', 'somebody who left']) expect(briefing(prompts, nobody)).toContain('You are Nell.');
+  });
+
+  it('can be a room of them, each once, and not always the same one first', () => {
+    const rooms = [0, 1, 2, 3].map((turn) => briefing(prompts, 'nell,vimes,granny,vimes', turn));
+    for (const room of rooms) for (const name of ['Nell', 'Vimes', 'Granny']) expect(room.split(`You are ${name}.`)).toHaveLength(2);
+    expect(rooms[0]).toContain('Here are Nell, Vimes, Granny, as in "Granny: No."');
+    expect(new Set(rooms.map((room) => /Here are (\w+)/.exec(room)![1]))).toEqual(new Set(['Nell', 'Vimes', 'Granny']));
+  });
+
+  it('knows about the book they come from, and does not begin with the same thing every time', () => {
+    const told = [0, 1, 2].map((turn) => briefing(prompts, 'vimes', turn).match(/He \w+( aloud)?\./g));
+    for (const notes of told) expect([...notes!].sort()).toEqual(['He counts.', 'He reads aloud.', 'He walks.']);
+    expect(new Set(told.map((notes) => notes![0])).size).toBe(3);
+  });
+});
+
+describe('an answer with numbers in it', () => {
+  const works = new Map([[1, 'dune'], [12, 'emma'], [3, 'poppie']]);
+  const read = (pieces: string[]) => {
+    const words = new Citations(works);
+    let text = '';
+    const books: string[] = [];
+    for (const [n, piece] of [...pieces, ''].entries()) {
+      for (const part of words.feed(piece, n === pieces.length)) {
+        if ('text' in part) text += part.text;
+        else books.push(`${part.book}@${text.length}`);
+      }
+    }
+    return { text, books };
+  };
+
+  it.each([
+    ['Dune [b1].', 'Dune.', ['dune@4']],
+    ['Take Emma [b12, b3] or not.', 'Take Emma or not.', ['emma@9', 'poppie@9']],
+    ['Emma [b12; 3] and [b99] too', 'Emma and too', ['emma@4', 'poppie@4']],
+    ['It is [sic] here [and there', 'It is [sic] here [and there', []],
+    ['No numbers at all. ', 'No numbers at all. ', []],
+  ])('%s', (written, text, books) => {
+    expect(read([written])).toEqual({ text, books });
+    expect(read([...written])).toEqual({ text, books }); // letter by letter
+    expect(read(written.match(/.{1,3}/gs)!)).toEqual({ text, books });
+  });
+
+  it('never shows half a number', () => {
+    const words = new Citations(works);
+    expect([...words.feed('You have Emma [b1')]).toEqual([{ text: 'You have Emma' }]);
+    expect([...words.feed('2] in the study.')]).toEqual([{ book: 'emma' }, { text: ' in the study.' }]);
+  });
+});
+
+describe('a talk', () => {
+  /** Claude, saying these pieces one after the other. Keeps what it was asked. */
+  function claude(say: (question: string) => string[] | Error) {
+    const asked: Turn[][] = [];
+    const sample = async (turns: Turn[], options: { onText: (update: { text: string; delta: string }) => void }) => {
+      asked.push(turns);
+      const pieces = say(turns.at(-1)!.content);
+      if (pieces instanceof Error) throw pieces;
+      let text = '';
+      for (const delta of pieces) options.onText({ text: (text += delta), delta });
+      return { text, truncated: false };
+    };
+    vi.stubGlobal('window', { claude: { use: async (what: string) => (what === 'sample' ? sample : null) } });
+    return asked;
+  }
+  async function answer(text: string, conversation: string, more = {}) {
+    const said = await new Response(ask({ text, conversation, ...more }, home(), prompts)).text();
+    return said.split('\n').filter(Boolean).map((l) => JSON.parse(l) as LibrarianEvent);
+  }
+  const words = (events: LibrarianEvent[]) => events.map((e) => ('text' in e ? e.text : '')).join('');
+
+  it('comes as words, with each book as it is named, and ends with all of them', async () => {
+    claude(() => ['Read Dune', ' [b', '1]. Or', ' Dune [b1] again, and Poppie [b2].']);
+    const events = await answer('What tonight?', 't1');
+    expect(words(events)).toBe('Read Dune. Or Dune again, and Poppie.');
+    expect(events.filter((e) => 'book' in e)).toEqual([{ book: 'dune' }, { book: 'dune' }, { book: 'poppie' }]);
+    expect(events.at(-1)).toEqual({ books: ['dune', 'poppie'], done: true });
+  });
+
+  it('remembers what was said before, in this talk only', async () => {
+    const asked = claude((question) => [`You asked: ${question}`]);
+    await answer('Where is Dune?', 't2');
+    await answer('And who wrote it?', 't2');
+    await answer('Something else', 't3');
+    const contents = asked.map((turns) => turns.slice(2).map((t) => t.content));
+    expect(contents).toEqual([['Where is Dune?'], ['Where is Dune?', 'You asked: Where is Dune?', 'And who wrote it?'], ['Something else']]);
+  });
+
+  it('is told whether it is read or heard, and who is speaking', async () => {
+    const asked = claude(() => ['Yes.']);
+    await answer('Hello', 't4', { voice: true, persona: 'granny' });
+    await answer('Hello', 't4');
+    await answer('Hello', 't4', { persona: 'nell,vimes' });
+    const told = asked.map(([setting]) => setting.content);
+    for (const words of ['You are heard.', 'You are Granny.']) expect(told[0]).toContain(words);
+    for (const words of ['You are read.', 'You are Nell.']) expect(told[1]).toContain(words);
+    for (const words of ['All of you are read.', 'You are Nell.', 'You are Vimes.']) expect(told[2]).toContain(words);
+  });
+
+  it('does not show that it is thinking', async () => {
+    const sample = async (_: Turn[], { onText }: { onText: (u: { text: string }) => void }) => {
+      onText({ text: 'Thinking...' });
+      onText({ text: 'Two of them.' });
+      return { text: 'Two of them.', truncated: false };
+    };
+    vi.stubGlobal('window', { claude: { use: async () => sample } });
+    expect(words(await answer('How many?', 't5'))).toBe('Two of them.');
+  });
+
+  it('says in plain words what went wrong, and nothing when it was stopped', async () => {
+    claude(() => Object.assign(new Error(), { code: 'rate_limited' }));
+    expect(await answer('Hello', 't6')).toEqual([{ error: 'Too many questions in a short time. Try again in a minute.' }]);
+    claude(() => Object.assign(new Error(), { code: 'cancelled' }));
+    expect(await answer('Hello', 't6')).toEqual([]);
+    vi.stubGlobal('window', {});
+    expect(await answer('Hello', 't6')).toEqual([{ error: expect.stringContaining('This part needs Claude') as string }]);
+  });
+});

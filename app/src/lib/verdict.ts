@@ -2,6 +2,7 @@
 import type { Verdict } from '../api';
 import { placeLine, statusLine } from '../components/Bits';
 import type { Library } from '../data/library';
+import type { Id } from '../data/types';
 import { numbers, plural, volumeNumber } from './text';
 
 export interface Told {
@@ -9,28 +10,43 @@ export interface Told {
   line?: string;
   tone: 'have' | 'gap' | 'wish' | 'new';
   say: string;
+  /** A spine at home that is probably this book. */
+  item?: Id;
 }
 
 export function tell(v: Verdict, library: Library): Told {
   const copies = (v.copies ?? []).flatMap((id) => library.copies.get(id) ?? []);
-  const place = copies.map((c) => library.placeOf(c)).find(Boolean);
+  // A book that is lent keeps its place, but that is not where it is.
+  const place = copies.filter((c) => c.status === 'on_shelf').map((c) => library.placeOf(c)).find(Boolean);
   const away = copies.map(statusLine).find(Boolean);
   const where = place ? placeLine(place) : away;
-  const aloud = place ? `It's in ${inTheRoom(place.where.room)}, ${place.where.shelf}.` : away ? `It's ${away.charAt(0).toLowerCase()}${away.slice(1)}.` : '';
+  const aloud = place ? `It's in ${inTheRoom(place.where.room)}, ${place.where.shelf || place.where.unit}.` : away ? `It's ${away.charAt(0).toLowerCase()}${away.slice(1)}.` : '';
   if (v.verdict === 'have') {
     const more = copies.length > 1 ? `You have ${copies.length} copies. ` : '';
-    return { head: copies.length > 1 ? `You have ${copies.length} copies` : 'You have it', line: where, tone: 'have', say: `You have ${v.title}. ${more}${aloud}` };
+    const own = v.as ? `You have ${v.title} under another title, ${v.as}.` : `You have ${v.title}.`;
+    const line = [v.as && `Yours is called ${v.as}`, where].filter(Boolean).join(' · ') || undefined;
+    return { head: copies.length > 1 ? `You have ${copies.length} copies` : 'You have it', line, tone: 'have', say: `${own} ${more}${aloud}` };
   }
   if (v.verdict === 'inside') {
     const whole = copies[0] && library.book(copies[0].work)?.work.title;
     return { head: 'You have it in a collection', line: [whole, where].filter(Boolean).join(' · '), tone: 'have', say: `You already have this, inside ${whole ?? 'a collected edition'}. ${aloud}` };
+  }
+  const seen = library.reads(v.title);
+  if (seen) {
+    return {
+      head: 'Probably yours',
+      line: `${placeLine(seen)}. Read from the spine, not confirmed yet`,
+      tone: 'have',
+      say: `I think you have ${v.title}. A spine that reads like it stands in ${inTheRoom(seen.where.room)}, ${seen.where.shelf || seen.where.unit}, but nobody has confirmed it.`,
+      item: seen.id,
+    };
   }
   const s = v.series;
   const have = (s?.have ?? []).filter((n): n is number => n !== null);
   const number = s?.number ?? (s?.position ? Number(s.position) : undefined);
   const which = s && number ? `No. ${volumeNumber(number)} of ${s.name}` : s ? `Part of ${s.name}` : undefined;
   if (v.verdict === 'missing') {
-    const others = have.length ? `You have ${numbers(have)}` : undefined;
+    const others = have.length ? `You have ${have.length === 1 ? 'number ' : 'numbers '}${numbers(have)}` : undefined;
     return {
       head: 'Fills a gap',
       line: [which, others].filter(Boolean).join('. '),

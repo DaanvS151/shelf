@@ -98,6 +98,9 @@ export function ShelfPicker({
   );
 }
 
+/** How long somebody has stopped typing before we look. In the preview it's Claude who looks, which takes longer. */
+const PAUSE = import.meta.env.MODE === 'demo' ? 1200 : 450;
+
 /** Search the open catalogue, or take the title as typed. */
 export function BookPicker({
   title,
@@ -118,17 +121,26 @@ export function BookPicker({
   const [name, setName] = useState(start);
   const [author, setAuthor] = useState('');
   const [found, setFound] = useState<Candidate[]>();
+  const [trouble, setTrouble] = useState<string>();
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (name.trim().length < 3 || (!eager && name === start && !author)) return;
+    let current = true; // an answer that comes after the next letter is about something else
     const timer = setTimeout(() => {
       setBusy(true);
       api
         .catalogue({ title: name.trim(), author: author.trim() })
-        .then(setFound, () => setFound([]))
-        .finally(() => setBusy(false));
-    }, 450);
-    return () => clearTimeout(timer);
+        .then(
+          (books) => current && (setFound(books), setTrouble(undefined)),
+          (error: Error) => current && (setFound(undefined), setTrouble(error.message)),
+        )
+        .finally(() => current && setBusy(false));
+    }, PAUSE);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+      setBusy(false);
+    };
   }, [name, author, start, eager]);
   const typed: Candidate = {
     title: name.trim(),
@@ -151,6 +163,7 @@ export function BookPicker({
             </button>
           ))}
           {found && !found.length && !busy && <p>The open catalogue doesn't know it. You can still use the title as typed.</p>}
+          {trouble && !busy && <p>{trouble} You can still use the title as typed.</p>}
         </div>
         <button type="button" className="button button--soft" disabled={name.trim().length < 2} onClick={() => onPick(typed)}>
           Use “{name.trim() || '…'}” as typed

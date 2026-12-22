@@ -1,6 +1,7 @@
 import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
+import { Guard } from './components/Guard';
 import { toast, Toasts } from './components/Toasts';
 import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
@@ -44,9 +45,11 @@ export function App() {
   }
   return (
     <div className="app">
-      <Suspense fallback={null}>
-        <Screen key={route.name + (route.params.id ?? '')} route={route} library={library} />
-      </Suspense>
+      <Guard key={route.name + (route.params.id ?? '')}>
+        <Suspense fallback={null}>
+          <Screen route={route} library={library} />
+        </Suspense>
+      </Guard>
       {!FULL_SCREEN.has(route.name) && <Nav here={route.name} questions={library.questions.length} />}
       <Toasts />
     </div>
@@ -59,9 +62,9 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
   const { name, params, query } = route;
   switch (name) {
     case 'home':
-      return <HomeScreen library={library} query={query.get('q') ?? ''} />;
+      return <HomeScreen library={library} route={route} />;
     case 'books':
-      return <BooksScreen library={library} />;
+      return <BooksScreen library={library} sort={query.get('sort')} />;
     case 'book':
       return <BookScreen library={library} id={params.id} copyId={query.get('copy') ?? undefined} />;
     case 'all-series':
@@ -93,7 +96,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'review':
       return <ReviewScreen library={library} start={query.get('item') ?? undefined} />;
     case 'new-place':
-      return <NewPlaceScreen library={library} />;
+      return <NewPlaceScreen library={library} wanted={query.get('step')} />;
     case 'more':
     case 'wishes':
     case 'people':

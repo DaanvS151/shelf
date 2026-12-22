@@ -185,7 +185,7 @@ export function useTalk(see?: () => Promise<Blob | undefined>, name?: string): T
       }
       if (mine.signal.aborted) return;
       // A spoken conversation goes on until somebody says nothing, or taps to stop.
-      if (spoken) listen(true);
+      if (spoken && settings.sound) listen(true);
       else setState((s) => ({ ...s, phase: 'idle', doing: undefined }));
     };
 

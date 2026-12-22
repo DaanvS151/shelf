@@ -92,7 +92,7 @@ export class Hero {
   private readonly slotTurn = new Quaternion();
   private readonly wideParts: { mesh: Mesh; share: 'board' | 'block' }[] = [];
 
-  constructor(readonly book: HeroBook, readonly slot: Pose, private readonly room: RoomModel, wake: () => void) {
+  constructor(readonly book: HeroBook, public slot: Pose, private readonly room: RoomModel, private readonly calm: boolean, wake: () => void) {
     const { solid } = book;
     const [t, h, d] = solid.size;
     this.depth = d;
@@ -179,7 +179,15 @@ export class Hero {
   private target?: number = 0;
   hold() {
     this.target = undefined;
+    this.spin = 0;
   }
+
+  /** Pinched: up to where the cover fills the width of the screen. */
+  closer(factor: number) {
+    this.near = Math.max(1, Math.min(1.6, this.near * factor));
+    this.settled = 0;
+  }
+  private near = 1;
 
   step(dt: number, camera: PerspectiveCamera, room: number): boolean {
     const before = this.progress;
@@ -190,6 +198,11 @@ export class Hero {
       this.tilt += (0 - this.tilt) * k;
     }
     this.settled += dt;
+    if (this.calm) {
+      this.progress = this.leaving ? 0 : 1;
+      if (this.target !== undefined) [this.turn, this.tilt] = [this.target, 0];
+      this.settled = 5;
+    }
     const t = this.progress;
     const [, h] = this.book.solid.size;
     // First straight out of the row, then up to you.
@@ -202,7 +215,7 @@ export class Hero {
     const half = Math.tan((camera.fov * Math.PI) / 360);
     // as large as the free part of the screen allows
     const wide = half * camera.aspect;
-    const away = Math.max((h * 0.5) / (half * room * 0.88), (this.depth * 0.5 + 0.012) / (wide * 0.6), 0.24);
+    const away = Math.max((h * 0.5) / (half * room * 0.88), (this.depth * 0.5 + 0.012) / (wide * 0.6), 0.24) / this.near;
     const hand = new Vector3(0, 0, -away).applyQuaternion(camera.quaternion).add(camera.position);
     const sway = Math.max(0, 1 - this.settled / 5) * Math.sin(this.settled * 1.6) * 0.09;
     const shown = camera.quaternion
@@ -349,7 +362,7 @@ function backOf(book: HeroBook, share: number): HTMLCanvasElement {
       draw.font = `440 ${size}px ${SERIF}`;
       set = lines(draw, book.about, w - 2 * side);
       size *= 0.95;
-    } while (size > w * 0.034 && set.length * size * 1.5 > h * 0.74);
+    } while (size > w * 0.044 && set.length * size * 1.5 > h * 0.74);
     const high = (size / 0.95) * 1.42;
     const fit = Math.floor((h * 0.78) / high);
     if (set.length > fit) set = [...set.slice(0, fit - 1), `${set[fit - 1].replace(/[\s,;:.]*\S*$/, '')} …`];

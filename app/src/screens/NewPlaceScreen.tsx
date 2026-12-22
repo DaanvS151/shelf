@@ -35,9 +35,11 @@ const CORNERS = ['Top left corner', 'Top right corner', 'Bottom right corner', '
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const evenly = (shelves: number) => Array.from({ length: shelves - 1 }, (_, n) => (n + 1) / shelves);
 
-export default function NewPlaceScreen({ library }: { library: Library }) {
-  const [step, setStep] = useState<Step>('photo');
+export default function NewPlaceScreen({ library, wanted }: { library: Library; wanted: string | null }) {
   const [picture, setPicture] = useState<Picture>();
+  // The step is in the address, so the phone's back button goes one step back and nothing is lost.
+  const step: Step = wanted === 'shelves' || wanted === 'name' || (wanted === 'corners' && picture) ? wanted : 'photo';
+  const setStep = (next: Step) => go(`/places/new?step=${next}`);
   const [corners, setCorners] = useState(START);
   const [rows, setRows] = useState<number[]>([1, 1, 1, 1, 1]);
   const [boards, setBoards] = useState(evenly(5));
@@ -56,10 +58,7 @@ export default function NewPlaceScreen({ library }: { library: Library }) {
       toast("That file isn't a photo I can open", { bad: true });
     }
   };
-  const back = () => {
-    if (step === 'photo') return goBack('/scan');
-    setStep(step === 'name' ? 'shelves' : step === 'shelves' && picture ? 'corners' : 'photo');
-  };
+  const back = () => goBack('/scan');
   const save = async (name: string, room: string, width?: number) => {
     setBusy(true);
     try {

@@ -17,11 +17,22 @@ import { change } from '../data/store';
 import type { Id } from '../data/types';
 import { tick, useSize } from '../lib/hooks';
 import { cover, shrink } from '../lib/photo';
-import { go } from '../lib/router';
+import { cameBack, go } from '../lib/router';
 import { useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { inOrder, tellAll, type Told } from '../lib/verdict';
 import { hush, speak, warmUp } from '../lib/voice';
+
+/** The number of the one book whose barcode is in view. */
+async function barcodeIn(view: Blob | HTMLVideoElement): Promise<string | undefined> {
+  if (!window.BarcodeDetector) return undefined;
+  const image = view instanceof Blob ? await createImageBitmap(view).catch(() => undefined) : view;
+  if (!image) return undefined;
+  const codes = await new window.BarcodeDetector({ formats: ['ean_13'] }).detect(image).catch(() => []);
+  if (image instanceof ImageBitmap) image.close();
+  const books = [...new Set(codes.map((c) => c.rawValue).filter((c) => /^97[89]\d{10}$/.test(c)))];
+  return books.length === 1 ? books[0] : undefined;
+}
 
 interface Shot {
   url: string;
@@ -30,12 +41,17 @@ interface Shot {
   height: number;
 }
 
+/** The last photo that was looked at: still there after a look at one of its books. */
+let last: { photo: Blob; width: number; height: number; books: Verdict[] } | undefined;
+
 export default function LensScreen({ library, ask, talking = false }: { library: Library; ask?: string; talking?: boolean }) {
   const [seeing, setSeeing] = useState(!ask && !talking);
   const camera = useCamera(seeing);
-  const [shot, setShot] = useState<Shot>();
-  const [books, setBooks] = useState<Verdict[]>();
+  const [again] = useState(() => (cameBack() && !ask && !talking ? last : undefined));
+  const [shot, setShot] = useState<Shot | undefined>(() => again && { ...again, url: URL.createObjectURL(again.photo) });
+  const [books, setBooks] = useState<Verdict[] | undefined>(again?.books);
   const [trouble, setTrouble] = useState<string>();
+  const [code, setCode] = useState<string>(); // the barcode that was read
   const looking = useRef<AbortController>(undefined);
   const { shoot, state, video } = camera;
 
@@ -58,8 +74,16 @@ export default function LensScreen({ library, ask, talking = false }: { library:
     setShot((old) => void (old && URL.revokeObjectURL(old.url)));
     setBooks(undefined);
     setTrouble(undefined);
+    setCode(undefined);
+    last = undefined;
   }, []);
-  useEffect(() => clear, [clear]);
+  useEffect(
+    () => () => {
+      looking.current?.abort();
+      hush();
+    },
+    [],
+  );
 
   const check = async (what: { photo?: Blob; isbn?: string }, view?: Blob) => {
     clear();
@@ -68,16 +92,21 @@ export default function LensScreen({ library, ask, talking = false }: { library:
     const mine = new AbortController();
     looking.current = mine;
     const photo = what.photo && (await shrink(what.photo));
+    const isbn = what.isbn ?? (photo && (await barcodeIn(photo)));
     const still = photo ?? view;
     if (still) {
-      const size = await createImageBitmap(still);
+      const size = await createImageBitmap(still).catch(() => undefined);
+      if (!size) return setTrouble("This phone can't open that picture. Take a new photo, or choose another one.");
       setShot({ url: URL.createObjectURL(still), photo: still, width: size.width, height: size.height });
       size.close();
     }
+    setCode(isbn);
     try {
-      const { books: found } = await api.lens({ photo, isbn: what.isbn }, mine.signal);
+      // With a barcode that no catalogue knows, the cover itself is read.
+      const { books: found } = await api.lens({ isbn, photo: still }, mine.signal);
       if (mine.signal.aborted) return;
       setBooks(found);
+      if (still && current.current) last = { photo: still, width: current.current.width, height: current.current.height, books: found };
       tick([18, 60, 18]);
       if (found.length) void speak(tellAll(found, library));
     } catch (error) {
@@ -97,20 +126,16 @@ export default function LensScreen({ library, ask, talking = false }: { library:
   checkRef.current = check;
   useEffect(() => {
     if (!live || !window.BarcodeDetector) return;
-    const detector = new window.BarcodeDetector({ formats: ['ean_13'] });
     let busy = false;
     const timer = setInterval(() => {
       if (busy || !video.current?.videoWidth) return;
       busy = true;
-      detector
-        .detect(video.current)
-        .then(async (codes) => {
-          const isbn = codes.map((c) => c.rawValue).find((c) => /^97[89]\d{10}$/.test(c));
+      void barcodeIn(video.current)
+        .then(async (isbn) => {
           if (!isbn) return;
           tick(30);
           await checkRef.current({ isbn }, await shoot());
         })
-        .catch(() => undefined)
         .finally(() => (busy = false));
     }, 350);
     return () => clearInterval(timer);
@@ -138,8 +163,8 @@ export default function LensScreen({ library, ask, talking = false }: { library:
         </div>
         {state === 'none' && !shot && !inTalk && (
           <div className="finder__none">
-            <h2>The camera isn't available here</h2>
-            <p>Take a photo with the phone's own camera instead, or ask your question.</p>
+            <h2>The live camera isn't available here</h2>
+            <p>Take a photo of a book, a pile or a whole shelf instead. It works just as well.</p>
             <p className="buttons">
               <PhotoButton from="camera" onPhotos={([p]) => void check({ photo: p })} className="button button--light">
                 Take a photo
@@ -153,7 +178,7 @@ export default function LensScreen({ library, ask, talking = false }: { library:
         {inTalk ? (
           <Answer library={library} talk={talk} />
         ) : books ? (
-          <Verdicts books={books} library={library} marked={marked} onMark={setMarked} onAsk={(text) => void talk.ask(text, { aloud: true })} />
+          <Verdicts books={books} code={code} library={library} marked={marked} onMark={setMarked} onAsk={(text) => void talk.ask(text, { aloud: true })} />
         ) : trouble ? (
           <Trouble trouble={trouble} />
         ) : shot ? (
@@ -233,7 +258,7 @@ function Badge({ tone }: { tone: Told['tone'] }) {
 
 // --------------------------------------------------------------------------- the answer
 
-function Verdicts({ books, library, marked, onMark, onAsk }: { books: Verdict[]; library: Library; marked?: number; onMark: (n: number) => void; onAsk: (text: string) => void }) {
+function Verdicts({ books, code, library, marked, onMark, onAsk }: { books: Verdict[]; code?: string; library: Library; marked?: number; onMark: (n: number) => void; onAsk: (text: string) => void }) {
   const list = useRef<HTMLUListElement>(null);
   const told = inOrder(books, library);
   useEffect(() => {
@@ -242,8 +267,19 @@ function Verdicts({ books, library, marked, onMark, onAsk }: { books: Verdict[];
   if (!books.length) {
     return (
       <div className="lens__none">
-        <h2>No readable title in this photo</h2>
-        <p>Hold the phone closer, so the cover or the spine fills the picture, and keep it still.</p>
+        <h2>{code ? 'No catalogue knows this barcode' : 'No readable title in this photo'}</h2>
+        <p>
+          {code
+            ? `The number was read well: ${code}. Turn the book round and take a photo of the cover, or look the title up yourself.`
+            : 'Hold the phone closer, so the cover or the spine fills the picture, and keep it still.'}
+        </p>
+        {code && (
+          <p>
+            <button type="button" className="button button--light" onClick={() => go('/')}>
+              Search my library
+            </button>
+          </p>
+        )}
       </div>
     );
   }
@@ -298,6 +334,10 @@ function VerdictCard({ verdict: v, told, library, big, onAsk }: { verdict: Verdi
           {(v.verdict === 'have' || v.verdict === 'inside') && v.work ? (
             <Link className="chip" to={`/book/${v.work}`}>
               <BookOpenText aria-hidden /> {item ? 'Show me where' : 'Open'}
+            </Link>
+          ) : told.item ? (
+            <Link className="chip" to={`/item/${told.item}`}>
+              <BookOpenText aria-hidden /> Look at it
             </Link>
           ) : (
             !kept && (

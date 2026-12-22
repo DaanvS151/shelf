@@ -1,11 +1,12 @@
 /** Speaking and hearing in the preview, through what claude.ai offers a page. */
-import { phone, useEars, useVoice, type Ear, type Hearing } from '../lib/voice';
+import type { Persona } from '../lib/persona';
+import { phone, settings, useEars, useVoice, type Ear, type Hearing, type Trouble } from '../lib/voice';
 import { use } from './claude';
 
 interface Speech {
   speak: (text: string, options?: { voice?: string; rate?: number }) => Promise<void>;
-  add: (lines: { text: string; voice?: string; rate?: number }[]) => Promise<void>;
-  stop: () => void;
+  add: (lines: { text: string; voice?: string; rate?: number; language?: string }[]) => Promise<unknown>;
+  stop: () => Promise<void>;
 }
 
 interface Dictation {
@@ -38,22 +39,34 @@ export async function lendVoice() {
   if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) useEars(null);
   const [speech, dictation] = await Promise.all([use<Speech>('tts'), use<Dictation>('dictation')]);
   if (speech) {
-    let refused = false;
+    let gone = false; // it doesn't work for this account: the phone's own voice does
+    let enough = false; // stopped with the button claude.ai shows: not another word of this answer
+    let round = 0;
+    let after = Promise.resolve();
+    const byPhone = (text: string, who: Persona) => {
+      const mine = round;
+      return (after = after.then(() => (mine === round ? phone.say(text, who) : undefined)));
+    };
     useVoice({
       ahead: true,
       say: async (text, who) => {
-        if (refused) return phone.say(text, who);
+        if (gone) return byPhone(text, who);
+        if (enough) return;
         try {
-          await speech.add([{ text: text.slice(0, 1900), ...(VOICES[who.key] ?? VOICES.plain) }]);
+          await speech.add([{ text: text.slice(0, 1900), language: settings.tongue, ...(VOICES[who.key] ?? VOICES.plain) }]);
         } catch (error) {
-          const { code } = error as { code?: string };
-          if (code !== 'not_granted' && code !== 'unavailable') return; // stopped, or too busy: the words are on the screen
-          refused = true;
-          await phone.say(text, who);
+          const { code, reason } = error as { code?: string; reason?: string };
+          // Whoever has switched reading aloud off for this page doesn't want to hear another voice instead.
+          if (code === 'not_granted' || (code === 'stopped' && reason !== 'stopped')) enough = true;
+          if (code !== 'unavailable') return; // the words are on the screen
+          gone = true;
+          await byPhone(text, who);
         }
       },
       stop: () => {
-        speech.stop();
+        round++;
+        enough = false;
+        void speech.stop().catch(() => undefined);
         phone.stop();
       },
     });
@@ -77,7 +90,7 @@ function take(dictation: Dictation, ear: Ear): Hearing {
   let begun = false;
   let quiet: ReturnType<typeof setTimeout> | undefined;
   const all = () => `${settled} ${guess}`.replace(/\s+/g, ' ').trim();
-  const end = (trouble?: 'refused' | 'failed') => {
+  const end = (trouble?: Trouble) => {
     if (current !== mine) return;
     current = undefined;
     clearTimeout(quiet);
@@ -100,13 +113,19 @@ function take(dictation: Dictation, ear: Ear): Hearing {
       quiet = setTimeout(stop, final ? 1100 : 2200);
     },
     state({ state, reason }) {
-      if (state === 'listening') begun = true;
+      if (state === 'listening') listening();
       else if (state === 'idle' && begun && reason !== 'stopped') end();
     },
   };
+  // The first time claude.ai asks permission; the time to say something begins after that.
+  const listening = () => {
+    if (begun || current !== mine) return;
+    begun = true;
+    quiet = setTimeout(stop, 9000);
+  };
   current = mine;
-  quiet = setTimeout(stop, 9000);
-  dictation.start().catch((error: { code?: string }) => end(error.code === 'not_granted' || error.code === 'dismissed' ? 'refused' : 'failed'));
+  // It may only start from a tap, so a conversation can't go on by itself: that ends it, without a complaint.
+  dictation.start().then(listening, ({ code }: { code?: string }) => end(code === 'not_granted' || code === 'dismissed' ? 'refused' : code === 'no_gesture' || code === 'stopped' ? 'nothing' : 'failed'));
   return {
     stop,
     cancel: () => {

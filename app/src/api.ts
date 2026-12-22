@@ -75,6 +75,8 @@ export interface Scan {
 /** One book the lens saw, and what that means for this library. */
 export interface Verdict {
   title: string;
+  /** The title it has on our shelves, when that is another one: The Golden Compass is our Northern Lights. */
+  as?: string;
   authors: string[];
   confidence: number;
   /** have: on our shelves; inside: in a collected edition we have; missing: a gap in a series we collect. */
@@ -126,11 +128,19 @@ export interface Device {
 
 const PREVIEW = import.meta.env.MODE === 'demo';
 
+/** How long to wait for an answer. Without a limit a weak connection leaves the screen waiting forever. */
+const patience = (path: string, body: unknown) =>
+  path.startsWith('/api/ask') ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 : 30_000);
+
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
   try {
     // The preview on claude.ai brings its own server along, inside the page.
-    response = PREVIEW ? await (await import('./demo/server')).handle(path, init) : await fetch(path, { credentials: 'same-origin', ...init });
+    if (PREVIEW) response = await (await import('./demo/server')).handle(path, init);
+    else {
+      const ends = [init.signal, patience(path, init.body)].filter((s) => s != null);
+      response = await fetch(path, { credentials: 'same-origin', ...init, signal: ends.length > 1 ? AbortSignal.any(ends) : ends[0] });
+    }
   } catch {
     throw new Offline();
   }
@@ -203,7 +213,7 @@ export const api = {
   accept: (item: Id, book?: Record<string, unknown>) => post<{ copy: Id }>(`/api/items/${item}/accept`, { book }),
   notABook: (item: Id, label?: string) => post(`/api/items/${item}/not-a-book`, { label }),
   skip: (item: Id) => post(`/api/items/${item}/skip`),
-  hint: (item: Id, text: string) => post<{ copy?: Id; title?: string; question?: Question }>(`/api/items/${item}/hint`, { text }),
+  hint: (item: Id, text: string) => post<{ copy?: Id; title?: string; prop?: string; question?: Question }>(`/api/items/${item}/hint`, { text }),
 
   addPlace: (place: object, photo?: Blob, corners?: [number, number][]) =>
     send<{ unit: Id; scan: Id | null }>('/api/units', {

@@ -35,6 +35,8 @@ describe('search', () => {
       ['The Eye of the World', 'Robert Jordan'],
       ['Jonathan Strange & Mr Norrell', 'Susanna Clarke'],
       ['The Lord of the Rings', 'J. R. R. Tolkien'],
+      ['Blithe Spirit', 'Noël Coward'],
+      ['Smilla’s Sense of Snow', 'Peter Høeg'],
     ),
     series: [
       {
@@ -66,6 +68,7 @@ describe('search', () => {
     ['without accents', 'letranger', "L'Étranger"],
     ['with an accent and a typographic apostrophe', 'L’ÉTRANGER', "L'Étranger"],
     ['an accent in the name', 'bronte', 'Wuthering Heights'],
+    ['an accent in a short name', 'noel', 'Blithe Spirit'],
     ['a half-typed last word', 'wuthering he', 'Wuthering Heights'],
     ['a typo', 'wuthring heights', 'Wuthering Heights'],
     ['a typo in a name', 'joubart', 'Die Swerfjare van Poppie Nongena'],
@@ -100,18 +103,19 @@ describe('search', () => {
     expect(found('hobbit camus')).toEqual([]);
   });
 
-  // "&" is dropped when titles are indexed, and every typed word has to be there.
-  it.fails('takes "and" for "&"', () => {
+  it('takes the letters of an ordinary keyboard for ø, æ and ß', () => {
+    expect(found('hoeg')).toEqual(['Smilla’s Sense of Snow']);
+  });
+
+  it('takes "and" for "&"', () => {
     expect(found('jonathan strange and mr norrell')).toEqual(['Jonathan Strange & Mr Norrell']);
   });
 
-  // "J. R. R." is indexed as three letters, so the way people type it matches nothing.
-  it.fails('takes initials typed as one word', () => {
+  it('takes initials typed as one word', () => {
     expect(found('jrr tolkien')).toHaveLength(3);
   });
 
-  // Volumes inside a one-volume edition are neither indexed with that book nor as missing.
-  it.fails('finds a volume by its title inside our one-volume edition', () => {
+  it('finds a volume by its title inside our one-volume edition', () => {
     expect(found('two towers')).toEqual(['The Lord of the Rings']);
   });
 });
@@ -125,8 +129,7 @@ describe('the list of titles', () => {
     ).toEqual(['Het Achterhuis', 'Anathem', "'n Droë wit seisoen", 'Dune', 'Émile', 'The Hobbit', 'A Memory of Light', 'Die Swerfjare van Poppie Nongena', '’n Vurk in die pad']);
   });
 
-  // Word processors, and so catalogues, often write ‘n with the opening quote. It ends up under 0–9.
-  it.fails('knows ‘n with the wrong quote', () => {
+  it('knows ‘n with the wrong quote', () => {
     expect(sorted('Dune', '‘n Droë wit seisoen', 'Anathem')).toEqual(['Anathem', '‘n Droë wit seisoen', 'Dune']);
   });
 

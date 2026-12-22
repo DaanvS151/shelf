@@ -403,7 +403,7 @@ select:focus {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--ink);
 }
 .sheet::backdrop {
   background: rgb(8 14 20 / 0.55);
@@ -460,6 +460,13 @@ select:focus {
   display: grid;
   justify-items: center;
   gap: 8px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
   pointer-events: none;
 }
 .toast {

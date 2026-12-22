@@ -156,6 +156,8 @@ export interface Item {
   box?: Box;
   lean?: number;
   flat?: boolean;
+  /** Its cover faces the room. */
+  front?: boolean;
   order?: number;
   image?: string;
   colour?: string;

@@ -55,7 +55,9 @@ export const phone: Voice = {
       words.rate = character.rate;
       words.pitch = character.pitch;
       // Some phones never report the end; don't wait for ever.
-      const limit = setTimeout(done, 1500 + text.length * 110);
+      const patience = () => setTimeout(done, 2500 + (text.length * 110) / character.rate);
+      let limit = patience();
+      words.onstart = () => (clearTimeout(limit), (limit = patience()));
       words.onend = words.onerror = () => (clearTimeout(limit), done());
       synth.speak(words);
     }),
@@ -64,9 +66,12 @@ export const phone: Voice = {
 
 const server: Voice = (() => {
   let playing: HTMLAudioElement | undefined;
+  let stopped = 0;
   return {
     async say(text, who) {
+      const before = stopped;
       const sound = await api.speak(text, who.key);
+      if (before !== stopped) return; // while the sound was being made
       const url = URL.createObjectURL(sound);
       await new Promise<void>((done) => {
         playing = new Audio(url);
@@ -75,7 +80,10 @@ const server: Voice = (() => {
       });
       URL.revokeObjectURL(url);
     },
-    stop: () => playing?.pause(),
+    stop: () => {
+      stopped++;
+      playing?.pause();
+    },
   };
 })();
 
@@ -116,8 +124,33 @@ export function hush() {
   turn++;
   left = 0;
   voice.stop();
+  recording?.pause();
+  recording = undefined;
   tell();
 }
+
+let recording: HTMLAudioElement | undefined;
+
+/** What somebody sounds like: recorded beforehand, and otherwise as they will sound on this phone. */
+export async function introduce(who: Persona): Promise<void> {
+  hush();
+  const mine = turn;
+  const sound = (recording = new Audio(`${import.meta.env.BASE_URL}people/${who.key}.mp3`));
+  left = 1;
+  tell(who);
+  const played = await new Promise<boolean>((done) => {
+    sound.onended = sound.onpause = () => done(true);
+    sound.onerror = () => done(false);
+    sound.play().catch(() => done(false));
+  });
+  if (mine !== turn) return;
+  left = 0;
+  tell();
+  if (!played) await speak(who.sample, who);
+}
+
+/** Up to the end of a sentence; the dots in "J. R. R. Tolkien" and "Mr. Darcy" are none. */
+const SENTENCE = /^[\s\S]*?(?:[!?…:;]|(?<!(?:^|[^\p{L}])(?:\p{Lu}|Mrs?|Ms|Dr|St))\.)(?=[\s”"’)]|\n)[”"’)]?|^[^\n]+\n/u;
 
 /** Reads a text aloud while it grows: every sentence as soon as it is complete. */
 export class Reader {
@@ -133,7 +166,7 @@ export class Reader {
   add(text: string) {
     this.rest += text;
     for (;;) {
-      const end = this.rest.match(/^[\s\S]*?[.!?…:;](?=[\s”"’)]|\n)[”"’)]?|^[^\n]+\n/);
+      const end = this.rest.match(SENTENCE);
       if (!end || (end[0].length < 12 && this.rest.length < 60)) return;
       this.rest = this.rest.slice(end[0].length);
       this.last = speak(end[0], this.who);

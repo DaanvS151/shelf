@@ -380,7 +380,7 @@
   text-align: left;
   border-bottom: 1px solid var(--line);
   content-visibility: auto;
-  contain-intrinsic-height: auto 90px;
+  contain-intrinsic-height: auto 70px;
 }
 .bookrow:last-child {
   border-bottom: 0;

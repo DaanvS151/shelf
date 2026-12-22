@@ -61,16 +61,14 @@ describe('a book we have', () => {
     expect(said(tell(seen('have', { copies: ['c1'] }), library([lent], [])).say)).toBe("You have Dune. It's lent to the neighbours, 3 Mar 2024.");
   });
 
-  // A lent book keeps its place, and the place is looked at first.
-  it.fails('that is lent is with somebody, not on the shelf it came from', () => {
+  it('that is lent is with somebody, not on the shelf it came from', () => {
     const lent = dune({ status: 'lent', loan: { to: 'the neighbours', since: '2024-03-03' } });
     const told = tell(seen('have', { copies: ['c1'] }), library([lent], [onShelf('c1')]));
     expect(told.line).toBe('Lent to the neighbours, 3 Mar 2024');
     expect(said(told.say)).toBe("You have Dune. It's lent to the neighbours, 3 Mar 2024.");
   });
 
-  // A box, or a place with one shelf, has no name for the shelf (backend domain/shelf_names.py).
-  it.fails('in a place with only one shelf is in that place', () => {
+  it('in a place with only one shelf is in that place', () => {
     const told = tell(seen('have', { copies: ['c1'] }), library([dune()], [onShelf('c1', { unit: 'Bedside table', shelf: '' })]));
     expect(told.line).toBe('Study · Bedside table');
     expect(said(told.say)).toBe("You have Dune. It's in the study, Bedside table.");
@@ -82,14 +80,15 @@ describe('a book we do not have', () => {
 
   it('may fill a gap', () => {
     const told = tell(seen('missing', { title: 'Children of Dune', series }), none);
-    expect(told).toMatchObject({ head: 'Fills a gap', line: 'No. 3 of Dune. You have 1 and 2', tone: 'gap' });
-    expect(said(told.say)).toBe("You don't have this one, and it fills a gap. It's number 3 of Dune. You have 1 and 2.");
+    expect(told).toMatchObject({ head: 'Fills a gap', line: 'No. 3 of Dune. You have numbers 1 and 2', tone: 'gap' });
+    expect(said(told.say)).toBe("You don't have this one, and it fills a gap. It's number 3 of Dune. You have numbers 1 and 2.");
   });
 
   it('may be half a volume, or have none', () => {
-    expect(tell(seen('missing', { series: { ...series, number: 2.5 } }), none).line).toBe('No. 2.5 of Dune. You have 1 and 2');
+    expect(tell(seen('missing', { series: { ...series, number: 2.5 } }), none).line).toBe('No. 2.5 of Dune. You have numbers 1 and 2');
     expect(tell(seen('new', { series: { name: 'Dune', have: [null] } }), none).line).toBe('Part of Dune');
     expect(tell(seen('new', { series: { name: 'Dune', number: null, position: '4', have: [] } }), none).line).toBe('No. 4 of Dune');
+    expect(tell(seen('missing', { series: { ...series, have: [null, 1] } }), none).line).toBe('No. 3 of Dune. You have number 1');
   });
 
   it('may be on the wish list', () => {

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { toast } from './components/Toasts';
 import { start } from './data/store';
 import { keep } from './lib/keep';
 import './styles/base.css';
@@ -21,5 +22,12 @@ createRoot(document.getElementById('root')!).render(
 
 if (import.meta.env.MODE === 'demo') void import('./demo/voice').then(({ lendVoice }) => lendVoice());
 if (import.meta.env.PROD && import.meta.env.MODE !== 'demo') {
-  void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+  void import('virtual:pwa-register').then(({ registerSW }) => {
+    const update = registerSW({
+      immediate: true,
+      onNeedRefresh: () => toast('There is a new version of Shelf', { action: { label: 'Use it', run: () => void update(true) } }),
+      // An installed app stays open for days, and only a fresh start looks for a new version by itself.
+      onRegisteredSW: (_url, worker) => document.addEventListener('visibilitychange', () => !document.hidden && void worker?.update().catch(() => undefined)),
+    });
+  });
 }

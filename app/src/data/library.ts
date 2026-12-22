@@ -1,5 +1,5 @@
 /** The whole library in memory, indexed for instant lookups and search. */
-import MiniSearch from 'minisearch';
+import MiniSearch, { type SearchOptions } from 'minisearch';
 import { heldIn } from './types';
 import type { Author, Compartment, Copy, Id, Item, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
 
@@ -38,15 +38,33 @@ export interface Place {
 
 const byId = <T extends { id: Id }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
 
+/** Letters that are no plain letter with an accent. */
+const PLAIN: Record<string, string> = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i' };
+
 /** Lower case, no accents, no punctuation: "Fiela se Kind", "’n vurk" and "L'Étranger" all match. */
 export const fold = (text: string) =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
-    .replace(/['’`´]/g, '')
-    .toLowerCase();
+    .replace(/['’‘`´]/g, '')
+    .toLowerCase()
+    .replace(/[ßæœøłđðþı]/g, (letter) => PLAIN[letter]);
 
-const words = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const words = (text: string) => fold(text).replace(/&/g, ' and ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** Small words people leave out, or put in, when they type a title from memory. */
+const SMALL = new Set(['the', 'a', 'an', 'and', 'by', 'of', 'in', 'die', 'en', 'n', 'van', 'deur']);
+/** "J. R. R. Tolkien" is typed as "jrr tolkien". */
+const initials = (name: string) => fold(name).replace(/[^\p{L} ]+/gu, ' ').match(/(?<=^| )\p{L}(?: +\p{L})+(?= |$)/gu)?.map((run) => run.replaceAll(' ', '')).join(' ') ?? '';
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+/** 1984 is on the shelf as "Nineteen Eighty-Four". */
+function spelled(n: number): string {
+  if (n < 20) return ONES[n];
+  if (n < 100) return `${TENS[Math.floor(n / 10) - 2]} ${n % 10 ? ONES[n % 10] : ''}`.trim();
+  if (n % 1000 === 0 && n < 100_000) return `${spelled(n / 1000)} thousand`;
+  return n > 1000 && n < 2000 ? `${spelled(Math.floor(n / 100))} ${spelled(n % 100)}` : String(n);
+}
 
 export class Library {
   readonly rooms: Map<Id, Room>;
@@ -183,22 +201,41 @@ export class Library {
       .sort((a, b) => score(b) - score(a));
   }
 
+  /** A spine on our own shelves that reads like this title, though nobody has confirmed it yet. */
+  reads(title: string): Item | undefined {
+    const bare = (text: string) => ` ${words(text).filter((w) => !SMALL.has(w)).join(' ')} `;
+    const wanted = bare(title);
+    if (wanted.length < 6) return undefined;
+    return this.data.items.find((i) => i.kind === 'book' && !i.copy && [i.label, i.question?.candidate?.title].some((t) => t && (bare(t) === wanted || (wanted.length > 9 && bare(t).includes(wanted)))));
+  }
+
   // ------------------------------------------------------------------- search
 
   search(query: string, limit = 60): Hit[] {
     const text = query.trim();
     if (!text) return [];
     this.index ??= this.buildIndex();
-    const terms = words(text);
-    return this.index
-      .search(text, {
-        // The last word may be half typed; earlier ones only forgive a typo.
-        prefix: (_term, i) => i === terms.length - 1,
-        fuzzy: (term) => (term.length > 4 ? 0.2 : false),
+    const index = this.index;
+    const typed = words(text);
+    const look = (terms: string[], how: SearchOptions) =>
+      index.search(terms.join(' '), {
         combineWith: 'AND',
         boost: { title: 4, authors: 3, series: 2, subtitle: 1, spine: 0.6, subjects: 0.5 },
         boostDocument: (id) => ({ b: 1, w: 0.7, s: 0.5, i: 0.4 })[String(id)[0]] ?? 1,
-      })
+        ...how,
+      });
+    // What was typed, the last word perhaps by half…
+    let found = look(typed, { prefix: (_term, i) => i === typed.length - 1, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
+    // …and if that is nothing, what comes close to it.
+    const main = words(text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1')).filter((w) => !SMALL.has(w)).flatMap((w) => (/^\d+$/.test(w) ? spelled(Number(w)).split(' ') : [w]));
+    if (!found.length && main.length) {
+      found = look(this.mended(main), {
+        fields: ['title', 'authors', 'series'],
+        prefix: (term) => term.length > 2,
+        fuzzy: (term) => (term.length > 7 ? 2 : term.length > 4 ? 1 : false),
+      });
+    }
+    return found
       .slice(0, limit)
       .flatMap((r) => this.hit(String(r.id)) ?? []);
   }
@@ -221,11 +258,25 @@ export class Library {
     return item && { kind: 'unknown', item };
   }
 
+  private readonly known = new Set<string>();
+  /** Slips nobody notices while typing: "theif" for "thief", "mocking bird" for "mockingbird". */
+  private mended(typed: string[]): string[] {
+    const out: string[] = [];
+    for (const word of typed) {
+      const joined = (out.at(-1) ?? '') + word;
+      const swapped = Array.from(word.slice(1), (_, i) => word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
+      if (out.length && this.known.has(joined)) out[out.length - 1] = joined;
+      else out.push(this.known.has(word) ? word : (swapped.find((w) => this.known.has(w)) ?? word));
+    }
+    return out;
+  }
+
   private buildIndex(): MiniSearch<Doc> {
     const index = new MiniSearch<Doc>({
       fields: ['title', 'subtitle', 'authors', 'series', 'subjects', 'spine'],
       tokenize: words,
-      processTerm: (term) => term,
+      processTerm: (term) => (this.known.add(term), term),
+      searchOptions: { processTerm: (term) => term },
     });
     const blank = { subtitle: '', authors: '', series: '', subjects: '', spine: '' };
     const docs: Doc[] = [];
@@ -236,8 +287,8 @@ export class Library {
         id: `b:${id}`,
         title: book.work.title,
         subtitle: book.work.subtitle ?? '',
-        authors: book.authors.map((a) => a.name).join(' '),
-        series: this.seriesWith(id).map((s) => s.name).join(' '),
+        authors: book.authors.map((a) => `${a.name} ${initials(a.name)}`).join(' '),
+        series: this.seriesWith(id).map((s) => [s.name, ...s.volumes.filter((v) => v.inside === id).map((v) => v.title)].join(' ')).join(' '),
         subjects: (book.work.subjects ?? []).join(' '),
         spine: book.copies.map((c) => `${c.text ?? ''} ${c.publisher ?? ''} ${c.set ?? ''}`).join(' '),
       });
@@ -248,7 +299,7 @@ export class Library {
       });
     }
     for (const wish of this.data.wishlist) {
-      docs.push({ ...blank, id: `w:${wish.id}`, title: wish.title, authors: (wish.authors ?? []).join(' ') });
+      docs.push({ ...blank, id: `w:${wish.id}`, title: wish.title, authors: (wish.authors ?? []).map((name) => `${name} ${initials(name)}`).join(' ') });
     }
     for (const item of this.data.items) {
       if (!item.copy && item.label) docs.push({ ...blank, id: `i:${item.id}`, title: item.label });

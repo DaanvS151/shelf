@@ -5,7 +5,7 @@
  */
 import { Box3, Matrix4, NeutralToneMapping, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Id, Unit } from '../data/types';
-import { asItIs, solidsOf, sorted, spacesOf, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
+import { asItIs, blocksOf, footOf, solidsOf, sorted, spacesOf, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
 import { maker, ornamentsOf, type Placed } from './decor';
 import { Kit, type Angle, type Ornament } from './decor/kit';
@@ -25,6 +25,8 @@ export interface Hooks {
   touched: () => void;
   /** An ornament has something to say, or nothing any more. */
   say: (text: string | undefined) => void;
+  /** We are close to a shelf, or the whole bookcase is in view again. */
+  close: (close: boolean) => void;
 }
 
 export interface Shown {
@@ -59,6 +61,7 @@ interface Thing {
 
 const MM = 0.001;
 const NEAR = 0.42;
+const SURE = 620; // pixels per metre: enough to hit the book you mean
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, v: number) => {
@@ -83,7 +86,9 @@ export class Stage {
   private spaces: Space[] = [];
   private arrangement?: Arrangement;
   private order: Order = 'real';
+  private found?: Set<Id>;
   private time: Time = 'day';
+  private wish: Time = 'day'; // the light that was asked for last; it can still be on its way
   private dusk = 0; // where the light is on its way from day (0) to evening (1)
   private passing?: number; // the time of day an ornament asks for
   private view: View = { x: 1, y: 1.1, z: 0, d: 4, yaw: 0, pitch: 0.05 };
@@ -98,11 +103,14 @@ export class Stage {
   private frame = 0;
   private last = 0;
   private ratio = 1;
+  private fewer?: number; // the number of pixels to go on with
   private slow = 0;
+  private close = false;
   private sharp = false;
   private gone = false;
   private loading = new AbortController();
   private readonly fingers = new Map<number, { x: number; y: number; x0: number; y0: number; t0: number; onBook: boolean }>();
+  private many = false; // more than one finger took part, so it isn't a tap
   private lastTap = { t: 0, x: 0, y: 0 };
   private readonly plates: { el: HTMLElement; plate: Plate; wide: number }[] = [];
   private readonly off = new AbortController();
@@ -142,6 +150,7 @@ export class Stage {
   async show(shown: Shown, time: Time): Promise<void> {
     this.loading.abort();
     this.loading = new AbortController();
+    this.wish = time;
     const { signal } = this.loading;
     const { unit, library } = shown;
     const [room, sheet] = await Promise.all([
@@ -166,6 +175,7 @@ export class Stage {
     this.arrange(this.order, false);
     this.home(true);
     this.wake();
+    if (this.wish !== time) void this.light(this.wish);
     void this.furnish(signal);
   }
 
@@ -173,9 +183,10 @@ export class Stage {
   private async furnish(signal: AbortSignal) {
     const { room, shown } = this;
     if (!room || !shown) return;
-    const { unit, library } = shown;
-    const [wide, high] = [(unit.width * MM) / room.unit.width, (unit.height * MM) / room.unit.height];
-    for (const placed of ornamentsOf(library, unit, room.fixtures, { wide, tall: high })) {
+    const { unit } = shown;
+    const all = this.ornaments();
+    this.furnished = JSON.stringify(all);
+    for (const placed of all) {
       const books = {
         hop: (x: number, y: number, strength = 0.02) => (this.books?.hop(x, y, strength), this.wake()),
         sway: (x: number, y: number, strength: number, beat: number) =>
@@ -194,7 +205,8 @@ export class Stage {
         const ornament = await make(placed.spec, kit);
         if (signal.aborted || this.gone) return kit.dispose();
         const [x, y, z] = placed.at;
-        ornament.group.position.set(x, y, placed.onShelf ? -ornament.size[2] / 2 - 0.014 : z);
+        if (placed.onShelf) ornament.group.position.set(x, this.standing(x - placed.spec.size[0] / 2, x + placed.spec.size[0] / 2, y), -ornament.size[2] / 2 - 0.014);
+        else ornament.group.position.set(x, y, z);
         ornament.group.rotation.y = placed.turn;
         const there = this.order === 'real' || !placed.onShelf ? 1 : 0;
         ornament.group.scale.setScalar(Math.max(there, 1e-4));
@@ -209,6 +221,21 @@ export class Stage {
     if (this.order === 'real' && this.books) this.arrange('real', false); // books stand back a little behind them
   }
 
+  private furnished = '';
+  private ornaments(): Placed[] {
+    const { room, shown } = this;
+    if (!room || !shown) return [];
+    const { unit, library } = shown;
+    return ornamentsOf(library, unit, room.fixtures, { wide: (unit.width * MM) / room.unit.width, tall: (unit.height * MM) / room.unit.height });
+  }
+
+  /** On the shelf or on the books below it, whichever carries it. */
+  private standing(from: number, to: number, y: number): number {
+    const x = (from + to) / 2;
+    const space = this.spaces.find((s) => x > s.left - 0.02 && x < s.right + 0.02 && y > s.floor - 0.05 && y < s.tallest);
+    return space && this.books && this.arrangement && this.order === 'real' ? footOf(space, blocksOf(this.books.solids, this.arrangement.poses, space.shelf), from, to, y) : y;
+  }
+
   private footprints(): Footprint[] {
     return this.things.flatMap(({ placed: { at, onShelf, rows }, ornament: { size } }) => {
       if (onShelf) return [[at[0] - size[0] / 2, at[1], at[0] + size[0] / 2, at[1] + size[1], size[2] + 0.012] satisfies Footprint];
@@ -216,10 +243,11 @@ export class Stage {
     });
   }
 
-  /** The books changed but the bookcase didn't: keep the camera and the room. */
+  /** The books changed but the bookcase didn't: the camera, the room and the book in your hand stay. */
   async refresh(shown: Shown) {
-    const sheet = shown.sheet ? await picture(shown.sheet, { colour: true }).catch(() => undefined) : undefined;
-    if (!this.room || this.gone) return;
+    const { signal } = this.loading;
+    const sheet = shown.sheet ? await picture(shown.sheet, { colour: true, signal }).catch(() => undefined) : undefined;
+    if (!this.room || this.gone || signal.aborted) return;
     if (this.books) {
       this.scene.remove(this.books.mesh);
       this.books.dispose();
@@ -228,36 +256,50 @@ export class Stage {
     const { unit, library } = shown;
     this.books = new Books(solidsOf(library, unit), this.room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => library.titleOf(s.item));
     this.scene.add(this.books.mesh);
-    this.arrange(this.order, false);
+    this.place(false);
+    this.books.seek(this.found);
+    const held = this.hero;
+    const slot = held && this.books.poses.get(held.book.solid.id);
+    if (slot) this.books.takeOut(held.book.solid.id), (held.slot = slot);
+    else if (held) this.hooks.pick(undefined);
+    if (JSON.stringify(this.ornaments()) === this.furnished) return;
     this.unfurnish();
-    void this.furnish(this.loading.signal);
+    void this.furnish(signal);
   }
 
   /** Sorts the books, or puts them back as they really stand. */
   arrange(order: Order, fly = true) {
     this.order = order;
-    const { books, shown } = this;
-    if (!books || !shown) return;
+    if (!this.books) return;
     this.release(true);
     if (order !== 'real') this.leave();
+    this.place(fly);
+    if (fly) this.home();
+  }
+
+  private place(fly: boolean) {
+    const { books, shown, order } = this;
+    if (!books || !shown) return;
     const { library, unit } = shown;
     this.arrangement = order === 'real' ? asItIs(books.solids, unit, this.footprints()) : sorted(library, books.solids, unit, order);
     books.arrange(this.arrangement.poses, performance.now(), fly && !this.calm);
     this.label(this.arrangement.plates);
-    if (fly) this.home();
     this.wake();
   }
 
   /** Lights up the books that were found and brings them into view. */
   seek(found: Set<Id> | undefined, look = true) {
+    this.found = found;
     this.books?.seek(found);
     if (found && look) this.frameBooks([...found]);
     this.wake();
   }
 
   async light(time: Time) {
-    this.time = time;
+    this.wish = time;
     await this.room?.ready(time);
+    if (this.wish !== time) return; // changed again meanwhile
+    this.time = time;
     this.wake();
   }
 
@@ -269,7 +311,7 @@ export class Stage {
     this.release(true);
     const slot = this.books?.poses.get(book.solid.id);
     if (!slot || !this.room) return;
-    this.hero = new Hero(book, slot, this.room, () => this.wake());
+    this.hero = new Hero(book, slot, this.room, this.calm, () => this.wake());
     this.scene.add(this.hero.group);
     this.books?.takeOut(book.solid.id);
     this.goal = this.within({ x: slot.x, y: slot.y, z: 0, d: 1.3, yaw: 0, pitch: 0.03 });
@@ -336,11 +378,17 @@ export class Stage {
     });
   }
 
+  /** From here you see the whole shelf, or as much of it as still leaves the books wide enough for a finger. */
+  private shelfDistance(space: Space) {
+    const whole = (Math.min(space.right - space.left, 0.95) * 1.06) / (2 * this.halfWide());
+    return clamp(Math.min(whole, 1 / (SURE * this.scaleAt(1))), 0.72, 2);
+  }
+
   private frameShelf(space: Space, x: number) {
-    const wide = space.right - space.left;
-    const d = clamp((Math.min(wide, 0.95) * 1.06) / (2 * this.halfWide()), 0.95, 2);
-    const middle = wide < 1 ? (space.left + space.right) / 2 : x;
-    this.goal = this.within({ x: middle, y: (space.floor + space.tallest) / 2, z: 0, d, yaw: 0, pitch: 0.03 });
+    const d = this.shelfDistance(space);
+    const half = this.halfWide() * d;
+    const [from, to] = [space.left + half - 0.03, space.right - half + 0.03];
+    this.goal = this.within({ x: from < to ? clamp(x, from, to) : (space.left + space.right) / 2, y: (space.floor + space.tallest) / 2, z: 0, d, yaw: 0, pitch: 0.03 });
     this.wake();
   }
 
@@ -443,13 +491,16 @@ export class Stage {
       if (held) mood.shade.value.set(held.slot.x, held.slot.y - 0.02, 0.42, 0.5 * held.progress);
       mood.aside.value = smooth(2.5, 1.7, this.view.d + this.view.z * 1.6);
     }
+    if (this.close !== !this.isHome) this.hooks.close((this.close = !this.isHome));
     if (!draw) return;
     this.placePlates();
+    if (this.fewer) this.scaleTo(this.fewer); // this empties the canvas, so only just before drawing
+    this.fewer = undefined;
     this.renderer.render(this.scene, this.camera);
     // Slower than the screen: draw fewer pixels while moving, and all of them once at rest.
     if (moving) {
       this.slow = mix(this.slow, raw, 0.1);
-      if (this.slow > 26 && this.ratio > 1) this.scaleTo(Math.max(1, this.ratio * 0.85));
+      if (this.slow > 26 && this.ratio > 1) [this.fewer, this.slow] = [Math.max(1, this.ratio * 0.85), 18];
       this.sharp = false;
       this.frame = requestAnimationFrame((next) => this.tick(next));
     } else if (!this.sharp) {
@@ -627,6 +678,7 @@ export class Stage {
       canvas.setPointerCapture(e.pointerId);
       const [x, y] = this.local(e);
       this.fingers.set(e.pointerId, { x, y, x0: x, y0: y, t0: e.timeStamp, onBook: this.fingers.size === 0 && this.hitsHero(x, y) });
+      if (this.fingers.size > 1) this.many = true;
       this.speed.x = this.speed.y = 0;
       this.hero?.hold();
       this.wake();
@@ -637,8 +689,10 @@ export class Stage {
       if (!finger) return;
       this.fingers.delete(e.pointerId);
       this.hero?.release();
-      const still = Math.hypot(finger.x - finger.x0, finger.y - finger.y0) < 9;
-      if (e.type === 'pointerup' && still && e.timeStamp - finger.t0 < 450 && !this.fingers.size) this.tap(finger.x, finger.y, e.timeStamp);
+      if (e.timeStamp - (this.lastMove ?? 0) > 70) this.speed.x = this.speed.y = 0; // held still before letting go
+      const tapped = !this.many && Math.hypot(finger.x - finger.x0, finger.y - finger.y0) < 9 && e.timeStamp - finger.t0 < 450;
+      if (!this.fingers.size) this.many = false;
+      if (e.type === 'pointerup' && tapped) this.tap(finger.x, finger.y, e.timeStamp);
       this.wake();
     };
     on('pointerup', up);
@@ -737,7 +791,7 @@ export class Stage {
   }
 
   private zoom(factor: number, x: number, y: number) {
-    if (this.hero) return;
+    if (this.hero) return this.hero.closer(factor);
     const [m0, d] = [this.scaleAt(this.goal.d), clamp(this.goal.d / factor, NEAR, this.farthest())];
     const m1 = this.scaleAt(d);
     const middle = this.height / 2 - (this.rest.bottom - this.rest.top) / 2;
@@ -775,12 +829,9 @@ export class Stage {
     const twice = when - this.lastTap.t < 320 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 30;
     this.lastTap = { t: when, x, y };
     if (!at) return this.hooks.pick(undefined);
-    const small = 1 / this.scaleAt(this.view.d) < 520; // pixels per metre: books too thin to hit
-    if (small && !this.hero) {
-      const space = this.spaces.find((s) => at[0] > s.left - 0.02 && at[0] < s.right + 0.02 && at[1] > s.floor - 0.02 && at[1] < s.tallest + 0.02);
-      if (space) return this.frameShelf(space, at[0]);
-      return this.hooks.pick(undefined);
-    }
+    const space = this.spaces.find((s) => at[0] > s.left - 0.02 && at[0] < s.right + 0.02 && at[1] > s.floor - 0.02 && at[1] < s.tallest + 0.02);
+    const far = this.view.d > (space ? this.shelfDistance(space) * 1.15 : 1.5); // from here the books are too thin to hit
+    if (far && !this.hero) return space ? this.frameShelf(space, at[0]) : this.hooks.pick(undefined);
     const solid = this.books?.at(at[0], at[1], 9 * this.scaleAt(this.view.d));
     if (solid) return this.hooks.pick(solid);
     if (this.hero) return this.hooks.pick(undefined);
@@ -803,6 +854,10 @@ export class Stage {
     if (wasHome) this.home();
     else this.goal = this.within(this.goal);
     this.sharp = false;
+    if (this.room) {
+      this.placeCamera();
+      this.renderer.render(this.scene, this.camera); // the new canvas is empty until something is drawn
+    }
     this.wake();
   }
 
