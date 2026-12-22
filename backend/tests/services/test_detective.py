@@ -14,7 +14,7 @@ from sqlalchemy import select
 from shelf.ai.models import Role
 from shelf.db.models import Copy, CopyStatus, Detection, Placement, ReviewItem, Work
 from shelf.domain.types import Box
-from shelf.services.detective import DetectiveService
+from shelf.services.detective import DetectiveService, _is_clearer
 from shelf.services.scans import UnknownPlaceError
 from shelf.storage import Storage
 from tests.services.test_scans import Rig
@@ -42,6 +42,7 @@ class Finds:
     missed: list = ()
     same_book: list = ()
     agrees: bool = True
+    first: list = ()  # what it says before it is asked for the rest
 
     def model(self) -> FunctionModel:
         def respond(messages, info):
@@ -55,7 +56,7 @@ class Finds:
                 ]
                 return ModelResponse(parts=[ToolCallPart(tool.name, {"choices": choices})])
             found = {
-                "items": self.items,
+                "items": self.first if self.first and len(messages) == 1 else self.items,
                 "missed": list(self.missed),
                 "same_book": list(self.same_book),
             }
@@ -88,6 +89,9 @@ async def rig(database_url, tmp_path):
     rig.detective = DetectiveService(rig.sessions, Storage(tmp_path), router, rig.resolver)
     yield rig
     rig.engine.dispose()
+
+
+UNREAD = {"seen": "?", "title": None, "authors": [], "confidence": 0}
 
 
 def book(n, title, author, confidence=0.9, **more):
@@ -133,9 +137,22 @@ async def test_what_the_line_up_does_not_recognise_stays_a_guess(rig):
     assert third.confidence == pytest.approx(0.56)
 
 
+@pytest.mark.parametrize("left_out", ["confidence", "sure", "number"])
+async def test_what_a_model_leaves_out_is_asked_for_again(rig, left_out):
+    await rig.overview(BLURRED, read=True)
+    whole = book(3, "Triomf", "Marlene van Niekerk")
+    first = {
+        "confidence": [{k: v for k, v in whole.items() if k != "confidence"}],
+        "sure": [whole | {"confidence": 0}],
+        "number": [UNREAD | {"n": 4}],
+    }[left_out]
+    done = await look(rig, whole, UNREAD | {"n": 4}, first=first)
+    assert done["named"] == 1
+
+
 async def test_it_looks_only_once_unless_it_is_asked_to(rig):
     await rig.overview(BLURRED, read=True)
-    await look(rig, book(3, "Triomf", "Marlene van Niekerk", 0.5), {"n": 4, "confidence": 0})
+    await look(rig, book(3, "Triomf", "Marlene van Niekerk", 0.5), UNREAD | {"n": 4})
     assert await look(rig, book(3, "Triomf", "Marlene van Niekerk", 0.95)) == {}
     done = await look(rig, book(3, "Triomf", "Marlene van Niekerk", 0.95), again=True)
     assert done["named"] == 1
@@ -185,7 +202,8 @@ async def test_an_overlooked_slanting_book_gets_its_own_place_along_its_slant(ri
         rig,
         missed=[
             {
-                "after_n": 4, "title": "Kringe in 'n Bos", "authors": ["Dalene Matthee"],
+                "after_n": 4, "seen": "KRINGE",
+                "title": "Kringe in 'n Bos", "authors": ["Dalene Matthee"],
                 "confidence": 0.9, "line": [x + dx, y + dy, x - dx, y - dy, 36],
             }
         ],
@@ -290,3 +308,18 @@ async def test_a_sharper_photo_of_the_whole_bookcase_takes_over(rig):
     assert rig.shelf_titles("A-1-1") == ["Dune", "Emma", "Trilby", "Dracula"]
     assert rig.status_of("Triomf") == [CopyStatus.REMOVED]
     assert [p.detail for p in now] == pytest.approx([2 * p.detail for p in first], rel=0.05)
+
+
+@pytest.mark.parametrize(
+    ("spine", "database", "better"),
+    [
+        ("The Infinite Plan", "El plan infinito", True),
+        ("Jules Verne: Seven Novels", "Jules Verne", True),
+        ("Triomf", "TRIOMF", True),
+        ("Die uur van die engel", "die uur van die engel", True),
+        ("Da Vinci Code", "The Da Vinci Code", False),
+        ("The Angel\u2019s Game", "The Angel's Game", False),
+    ],
+)
+def test_the_spine_says_what_the_book_is_called(spine, database, better):
+    assert _is_clearer(spine, database) is better

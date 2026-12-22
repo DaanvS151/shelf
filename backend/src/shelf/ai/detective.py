@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent, BinaryContent, RunContext, ToolReturn, UsageLimits
+from pydantic_ai import Agent, BinaryContent, ModelRetry, RunContext, ToolReturn, UsageLimits
 from pydantic_ai.models import Model
 
 from shelf.ai.verifier import BookLookup, CatalogLookup
@@ -29,7 +29,7 @@ from shelf.imaging.closer import Line, ShelfPicture
 from shelf.imaging.io import encode_jpeg
 from shelf.metadata.text import fold
 
-DETECTIVE_VERSION = "detective-v1"
+DETECTIVE_VERSION = "detective-v2"
 AT_ONCE = 14  # spines per run: more, and the last ones get less attention
 PER_LINE_UP = 6  # spines a witness looks at in one go
 OPTIONS = 5  # titles to choose from, besides "none of these"
@@ -56,7 +56,10 @@ How to work:
    or three rivals, and why it isn't them.
 4. Check spelling and author with search_books, and an author's other titles with books_by. A
    clear title that no database knows is still a clear title: common for Afrikaans and old sets.
-5. Try again with hard ones: the other direction, one end at a time, standing up for words that
+5. Not every strip is a book. A dim one against the side wall, with bands at the same heights as
+   its neighbour, is a reflection; next to a spine you may see the cover or the pages of the same
+   book.
+6. Try again with hard ones: the other direction, one end at a time, standing up for words that
    are printed across. When it can't be read, say so. A wrong title makes somebody buy a book
    twice, or not at all.
 
@@ -92,20 +95,21 @@ class Idea(BaseModel):
 
 
 class Clue(BaseModel):
-    """What the detective makes of one spine."""
+    """What the detective makes of one spine. The first four have to be filled in: a model that
+    may leave them out does, and then a title it read well counts for nothing."""
 
+    seen: str = Field(description="Letters really seen, blocks apart with |, ? unclear")
+    title: str | None = Field(description="In the language of the spine; null when unreadable")
+    authors: list[str]
+    confidence: float = Field(ge=0, le=1, description="That title and authors are both right")
     kind: ItemKind = ItemKind.BOOK
-    seen: str = Field(default="", description="Letters really seen, blocks apart with |, ? unclear")
-    title: str | None = Field(default=None, description="In the language of the spine")
     subtitle: str | None = None
-    authors: list[str] = Field(default_factory=list)
     volume: str | None = None
     set_name: str | None = None
     series: str | None = None
     publisher: str | None = None
     language: str | None = Field(default=None, description="ISO 639-1 code")
     contents: list[str] = Field(default_factory=list, description="Works listed on an omnibus")
-    confidence: float = Field(default=0.0, ge=0, le=1)
     why: str = Field(default="", description="One plain sentence for the owner of the book")
     others: list[Idea] = Field(default_factory=list, description="Rivals that can't be excluded")
     line: tuple[float, float, float, float, float] | None = Field(
@@ -180,6 +184,7 @@ class Case:
     books: BookLookup
     catalog: CatalogLookup | None = None
     searches: dict[str, list[BookCandidate]] = field(default_factory=dict)
+    asked: list[int] = field(default_factory=list)  # the numbers this run is about
 
 
 def _photo(image: Any) -> BinaryContent:
@@ -209,6 +214,22 @@ def make_detective() -> Agent[Case, ShelfFindings]:
         retries=2,
         name="detective",
     )
+
+    @agent.output_validator
+    def complete(ctx: RunContext[Case], found: ShelfFindings) -> ShelfFindings:
+        """Asks once more for what was skipped; what is still missing then stays unread."""
+        if ctx.retry:
+            return found
+        left = sorted(set(ctx.deps.asked) - {f.n for f in found.items})
+        unsure = [f.n for f in found.items if f.title and f.confidence == 0]
+        if left:
+            raise ModelRetry(f"Give an answer for these numbers too: {left}. Repeat the others.")
+        if unsure:
+            raise ModelRetry(
+                f"You named {unsure} with confidence 0. Give the probability that the name is "
+                "right, or leave the title null. Repeat the others."
+            )
+        return found
 
     @agent.tool
     def look_at_spine(ctx: RunContext[Case], n: int, upright: bool = False) -> ToolReturn | str:
@@ -315,6 +336,7 @@ async def investigate(
     together = ShelfFindings()
     for start in range(0, len(wanted), AT_ONCE):
         batch = list(wanted[start : start + AT_ONCE])
+        case.asked = batch
         so_far = {f.n: f for f in together.items if f.title and f.confidence >= 0.7}
         listed = [
             f"{item.describe()}. You found: {so_far[item.n].title}"

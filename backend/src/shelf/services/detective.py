@@ -60,6 +60,7 @@ from shelf.imaging.io import load_image
 from shelf.imaging.spines import Spine, cut_spine
 from shelf.metadata.base import BookQuery
 from shelf.metadata.matching import authors_similarity, title_similarity
+from shelf.metadata.text import fold
 from shelf.pipeline.identify import Resolver, ResolverLookup, volume_number
 from shelf.pipeline.vision import SPINE_MAX_SIDE, typical_colour
 from shelf.services.catalog import (
@@ -75,8 +76,8 @@ from shelf.storage import FileKind, Storage
 
 logger = logging.getLogger(__name__)
 
-# On twenty spines whose titles were known, all nineteen ideas from here up were right and the one
-# below it was wrong. From a wide photo such a book still only counts as "probably".
+# On 23 spines whose titles were known, all 21 ideas from here up were right, and one of the two
+# below it. From a wide photo such a book still only counts as "probably".
 SURE = 0.85
 ASKING = 0.5  # from close by: worth a person's time
 WORTH_NAMING = 0.4  # below this a guess isn't shown at all
@@ -324,13 +325,16 @@ class DetectiveService:
             alike = title_similarity(clue.title, book.title, book.subtitle)
             writers = authors_similarity(author, book.authors) if author else None
             if alike >= 0.9 and (writers is None or writers >= 0.75) and (author or alike >= 0.97):
-                more = {"contents": clue.contents, "set_name": clue.set_name, "volume": clue.volume}
-                return book.model_copy(
-                    update={
-                        "title": clue.title if _is_clearer(clue.title, book.title) else book.title,
-                        **{k: v for k, v in more.items() if v},
-                    }
-                )
+                more: dict[str, Any] = {
+                    "contents": clue.contents,
+                    "set_name": clue.set_name,
+                    "volume": clue.volume,
+                }
+                if _is_clearer(clue.title, book.title):
+                    more["title"] = clue.title
+                    if book.subtitle and fold(book.subtitle) in fold(clue.title):
+                        book = book.model_copy(update={"subtitle": None})
+                return book.model_copy(update={k: v for k, v in more.items() if v})
         return BookCandidate(
             source="model",
             title=clue.title,
@@ -364,8 +368,11 @@ def _idea(f: Finding) -> Idea:
 
 
 def _is_clearer(ours: str, theirs: str) -> bool:
-    """Databases have "TRIOMF" and "die uur van die engel"."""
-    return theirs.isupper() or (theirs[:1].islower() and ours[:1].isupper())
+    """Databases have "TRIOMF" and "die uur van die engel", "El plan infinito" for The Infinite Plan
+    and "Jules Verne" for a book of his. But "Da Vinci Code" on a spine is The Da Vinci Code."""
+    if theirs.isupper() or (theirs[:1].islower() and ours[:1].isupper()):
+        return True
+    return bool(set(fold(ours).split()) - set(fold(theirs).split()))
 
 
 class _Settling:

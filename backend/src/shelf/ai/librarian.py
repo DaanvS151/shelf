@@ -93,13 +93,14 @@ Their own books and ornaments get their number: [b12], [o5].)"""
 
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
-abbreviations. Say numbers the way people do."""
+abbreviations. Say numbers the way people do, but write a year in digits, as in 2013."""
 
 SCREEN = "Your answer is read on a phone: a few sentences. A short list only if they ask for one."
 
 ROOM_VOICE = """\
 What you say is read aloud, each in their own voice: one or two short sentences a turn, three turns
-at most, plain words, no lists, no markdown, no abbreviations. Say numbers the way people do."""
+at most, plain words, no lists, no markdown, no abbreviations. Say numbers the way people do, but
+write a year in digits, as in 2013."""
 
 ROOM_SCREEN = "What you say is read on a phone as a group chat: short turns, four at the very most."
 

@@ -181,8 +181,8 @@ being picked out adds a little, because it is still the same photo.
 | 0.5 to 0.85 | A guess on the spine | A question for a person |
 | 0.4 to 0.5 | A guess on the spine | A guess on the spine |
 
-The bar comes from twenty spines whose titles were known from close by. In the wide photos the
-nineteen ideas at 0.85 or more were all right, and the one below it was wrong.
+The bar comes from four shelves whose books were known from close by. From the wide photos alone 23
+spines there got a name. All 21 at 0.85 or more were right, and one of the two below it.
 
 It never touches what a person said, or a book that was named from close by. It looks at a spine once
 for each photo of it. Without a model for the role `detective` this step is left out. By hand:
