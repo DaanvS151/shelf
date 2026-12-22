@@ -1,15 +1,33 @@
+# Shelf in one image: the app for the phones, the server, and the command line.
+# It takes from both halves of the repository, so build it from the top:
+#   docker build -f backend/Dockerfile .
+
+FROM node:24-slim AS app
+WORKDIR /shelf/app
+COPY app/package.json app/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY app ./
+RUN npx vite build
+
+FROM python:3.13-slim AS server
+RUN pip install --no-cache-dir --root-user-action=ignore uv==0.11.32
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /shelf/backend
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
+COPY backend ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev \
+    && python -m compileall -q src migrations
+
 FROM python:3.13-slim
-
-RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
-
-WORKDIR /app
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
-COPY . .
-RUN uv sync --frozen --no-dev
-
-ENV PATH="/app/.venv/bin:$PATH"
+RUN useradd --uid 1000 --create-home shelf && install -d -o shelf -g shelf /pictures
+WORKDIR /shelf/backend
+COPY --from=server /shelf/backend ./
+COPY --from=app /shelf/app/dist ../app/dist
+ENV PATH="/shelf/backend/.venv/bin:$PATH" PYTHONUNBUFFERED=1 SHELF_STORAGE_DIR=/pictures
+USER shelf
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn shelf.api.main:app --host 0.0.0.0 --port 8000"]
+HEALTHCHECK --interval=60s --timeout=5s --start-period=5m --start-interval=2s \
+    CMD ["python", "-c", "import urllib.request as web; web.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+# COLUMNS gives the lines in the log some room.
+CMD ["sh", "-c", "alembic upgrade head && COLUMNS=160 exec uvicorn --factory shelf.api.app:create_app --host 0.0.0.0 --port 8000"]

@@ -1,0 +1,16 @@
+# Only what the image is made of. Photos, datasets, secrets and settings stay out.
+*
+!app
+!backend
+**/.env*
+**/node_modules
+**/__pycache__
+app/dist
+app/dist-demo
+app/screenshots
+backend/.venv
+backend/.pytest_cache
+backend/.ruff_cache
+backend/config/models.yaml
+backend/data
+backend/tests

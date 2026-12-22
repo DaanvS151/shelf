@@ -195,5 +195,52 @@ def preview_data(
             typer.echo(f"{size / 1000:8.0f} KB  {name}")
 
 
+@app.command()
+def backup(
+    file: Annotated[Path, typer.Argument(help="The zip to write; in a folder it is named by date")],
+    nightly: Annotated[
+        datetime | None,
+        typer.Option(formats=["%H:%M"], help="Keep running: one every night at this time"),
+    ] = None,
+    keep: Annotated[
+        int, typer.Option(min=1, help="Nights to keep; from before that, one a month for a year")
+    ] = 14,
+) -> None:
+    """Save the library with all its pictures in one file. The app can stay on."""
+    from shelf.backup import BackupError, every_night, write_backup
+    from shelf.config import Settings
+
+    if nightly:
+        every_night(Settings(), file, at=nightly.time(), keep=keep, say=typer.echo)
+    if file.is_dir():
+        file = file / f"shelf-{datetime.now():%Y-%m-%d-%H%M}.zip"
+    try:
+        contents = write_backup(Settings(), file)
+    except (BackupError, OSError) as exc:
+        typer.echo(f"No backup was made. {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"{contents} are in {file} ({file.stat().st_size / 1e6:.0f} MB)")
+
+
+@app.command()
+def restore(
+    file: Annotated[Path, typer.Argument(help="A file made by shelf backup")],
+    replace: Annotated[
+        bool, typer.Option("--replace", help="Throw away the library that is here now")
+    ] = False,
+) -> None:
+    """Put a backup back, into an empty installation unless told otherwise."""
+    from shelf.backup import BackupError, restore_backup
+    from shelf.config import Settings
+
+    try:
+        contents = restore_backup(Settings(), file, replace=replace)
+    except (BackupError, OSError) as exc:
+        typer.echo(f"Nothing has changed. {exc}", err=True)
+        raise typer.Exit(1) from exc
+    made = datetime.fromisoformat(contents.made).astimezone()
+    typer.echo(f"{contents} are back, as they were on {made:%d %B %Y at %H:%M}")
+
+
 if __name__ == "__main__":
     app()

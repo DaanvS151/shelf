@@ -1,41 +1,123 @@
-# Home server stack. Run from this folder: docker compose up -d
-# Reached over Tailscale only; nothing here should be exposed to the internet.
-# NOTE: not yet run on the real server (no Docker daemon in the build environment).
+# Shelf at home: the app, its database, and a backup every night.
+#
+#   docker compose up -d --build
+#
+# Run it from this folder, with the settings in .env (see .env.example). docs/SERVER.md has the
+# rest: phones, bringing a library over, updating, and what to do when something is wrong.
+
+name: shelf
+
+x-every-service: &every-service
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+x-shelf: &shelf
+  image: shelf
+  environment: &settings
+    SHELF_DATABASE_URL: postgresql+psycopg://shelf@db:5432/shelf
+    PGPASSWORD: ${POSTGRES_PASSWORD}
+    TZ: ${TZ:-Etc/UTC}
 
 services:
   db:
-    image: postgres:16
-    restart: unless-stopped
+    <<: *every-service
+    # The Debian release is part of the name on purpose: another one sorts text differently,
+    # and the indexes that are already there wouldn't fit any more.
+    image: postgres:16-trixie
     environment:
       POSTGRES_USER: shelf
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: shelf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?fill it in, in the file .env in this folder}
     volumes:
-      - pgdata:/var/lib/postgresql/data   # named volume: much faster than a Windows bind mount
+      - database:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shelf"]
-      interval: 10s
-      retries: 5
+      # Over the network, because while it is being set up it only answers on its own socket.
+      # Not in Shelf's own database: a restore wants that one to itself.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, shelf, -d, postgres]
+      start_period: 5m
+      start_interval: 1s
+      interval: 60s
 
-  api:
-    build: ../backend
-    restart: unless-stopped
+  # The app, the API and the work on photos, all in one process.
+  app:
+    <<: [*every-service, *shelf]
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
     depends_on:
-      db:
-        condition: service_healthy
-    env_file: .env
+      db: { condition: service_healthy, restart: true }
     environment:
-      SHELF_DATABASE_URL: postgresql+psycopg://shelf:${POSTGRES_PASSWORD}@db:5432/shelf
-      SHELF_MODELS_CONFIG: /config/models.yaml
-      SHELF_STORAGE_DIR: /data/storage
+      <<: *settings
+      # Those without a value here are passed on from .env, if they are in it.
+      STRATA_API_KEY:
+      OPENROUTER_API_KEY:
+      SHELF_CONTACT:
+      SHELF_VOICE_URL:
+      SHELF_HEARING_MODEL:
+      SHELF_SPEAKING_MODEL:
+      SHELF_SPEAKING_VOICE:
+    configs:
+      - source: models
+        target: /shelf/backend/config/models.yaml
+      - source: empty-house
+        target: /shelf/empty-house.json
     volumes:
-      - ../backend/config:/config:ro
-      - storage:/data/storage
+      - pictures:/pictures
     ports:
-      - "8000:8000"   # restrict to the Tailscale interface on the host firewall
+      - 127.0.0.1:${SHELF_PORT:-8000}:8000 # this computer only; Tailscale takes it from there
+    extra_hosts:
+      - host.docker.internal:host-gateway
 
-  # worker: added once the scan pipeline jobs exist (same image, different command).
+  backup:
+    <<: [*every-service, *shelf]
+    command: [shelf, backup, /backups, --nightly, "${BACKUP_TIME:-03:30}", --keep, "${BACKUP_KEEP:-14}"]
+    pull_policy: never # it is the image made for the app
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - pictures:/pictures
+      - type: bind
+        source: ${BACKUP_FOLDER:-./backups}
+        target: /backups
+        bind: { create_host_path: true }
+    healthcheck:
+      # Is last night's there?
+      test: [CMD-SHELL, "find /backups -name 'nightly-*.zip' -mmin -1800 | grep -q ."]
+      start_period: 1h
+      interval: 10m
 
 volumes:
-  pgdata:
-  storage:
+  database:
+  pictures:
+
+configs:
+  # To begin with no books at all: shelf seed /shelf/empty-house.json (see docs/SERVER.md).
+  empty-house:
+    content: '{"rooms": [], "units": []}'
+
+  # Which models read the photos and answer questions: the one on this computer first, and the
+  # cloud when that doesn't answer. Without a key for the cloud, nothing ever goes there.
+  models:
+    content: |
+      allowed_cloud_models: [meta/muse-ember-1.1]
+      endpoints:
+        local:
+          kind: openai_compatible
+          base_url: ${LOCAL_MODEL_URL:-http://host.docker.internal:8080/v1}
+          model: ${LOCAL_MODEL:-qwen4-35b-a3b}
+          api_key_env: STRATA_API_KEY
+          local: true
+          settings: {temperature: 0.1, max_tokens: 16000}
+          paces:
+            instant: {extra_body: {chat_template_kwargs: {enable_thinking: false}}}
+        muse-ember:
+          kind: openrouter
+          model: meta/muse-ember-1.1
+          api_key_env: OPENROUTER_API_KEY
+          settings: {temperature: 0.1, max_tokens: 16000}
+          paces:
+            brisk: {openrouter_reasoning: {effort: low}}
+            instant: {openrouter_reasoning: {effort: minimal}}
+      roles:
+        spine_reader: &order {chain: [local${OPENROUTER_API_KEY:+, muse-ember}]}
+        verifier: *order
+        librarian: *order
