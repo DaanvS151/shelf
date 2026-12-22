@@ -115,7 +115,7 @@ describe('a talk', () => {
     void talk.ask('Hello?');
     await rest();
     await ends();
-    expect(talk.state).toMatchObject({ phase: 'idle', trouble: 'No answer came. Try again.' });
+    expect(talk.state).toMatchObject({ phase: 'idle', trouble: 'No answer came.' });
   });
 
   it('asks again by itself when the connection is back', async () => {
@@ -149,14 +149,44 @@ describe('a talk', () => {
     await rest();
     await says('First.');
     await ends();
-    const back = talk.forget();
+    talk.forget();
+    talk.forget(); // twice is no more than once
     expect(talk.state).toMatchObject({ heard: '', past: [] });
-    expect(new Conversation('talk').state.past).toEqual([]);
-    back();
+    const later = new Conversation('talk'); // the app was closed in between
+    expect([later.state.past, later.state.before?.past.map((e) => e.heard)]).toEqual([[], ['One']]);
+    talk.bringBack();
     expect(talk.state.past.map((e) => e.heard)).toEqual(['One']);
+    expect(talk.state.before).toBeUndefined();
     void talk.ask('Two');
     await rest();
     expect(asked[1].conversation).toBe(asked[0].conversation);
+    await says('Second.');
+    await ends();
+    talk.forget();
+    void talk.ask('Three'); // and now it is gone
+    await rest();
+    expect(talk.state.before).toBeUndefined();
+    expect(asked[2].conversation).not.toBe(asked[0].conversation);
+  });
+
+  it('can ask a question again that was overtaken by another', async () => {
+    const { asked, says, ends, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('Is it scary?');
+    await rest();
+    void talk.ask('Who wrote it?');
+    await rest();
+    await says('Mary Shelley.');
+    await ends();
+    expect(talk.state.past).toEqual([{ heard: 'Is it scary?', said: [], joined: true }]); // the answer is for both
+    expect(asked[1].screen).toContain('still thinking about "Is it scary?"');
+    expect(new Conversation('talk').state.past[0]).toMatchObject({ joined: true });
+    talk.again(talk.state.past[0]);
+    await rest();
+    expect(asked.map((a) => a.text)).toEqual(['Is it scary?', 'Who wrote it?', 'Is it scary?']);
+    expect(talk.state).toMatchObject({ heard: 'Is it scary?', trouble: undefined, phase: 'thinking' });
+    expect(talk.state.past.map((e) => e.heard)).toEqual(['Who wrote it?']);
   });
 
   it('shows a book that isn’t here once', async () => {

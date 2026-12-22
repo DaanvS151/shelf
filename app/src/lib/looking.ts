@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { api, Offline, type Verdict } from '../api';
 import type { Id } from '../data/types';
+import { whenBack } from './again';
 import { tick } from './hooks';
 import { shrink } from './photo';
 
@@ -21,8 +22,9 @@ export interface Look {
   offline?: boolean;
   /** The book somebody tapped. */
   marked?: number;
-  /** The ones they said they bought, until the library knows them. */
-  added: number[];
+  /** The ones they said they bought, and which books of ours they became once the server has said so.
+   * `here`: the library has had it since, so from then on that tells whether we still do. */
+  added: Record<number, { work?: Id; here?: true }>;
 }
 
 const KEEP = 15 * 60_000;
@@ -53,6 +55,9 @@ export class Looking {
   private wanted?: Id;
   private left = 0;
   private running?: AbortController;
+  /** How often there was no connection for this photo, and what stops waiting for one. */
+  private failed = 0;
+  private callOff = () => {};
   private readonly listeners = new Set<() => void>();
 
   subscribe = (listener: () => void) => {
@@ -68,9 +73,9 @@ export class Looking {
     this.listeners.forEach((tell) => tell());
   }
 
-  /** The screen opens, `about` this. Tells whether there still is what was here before. */
-  enter(about: string, wanted?: Id): boolean {
-    const kept = this.about === about && Date.now() - this.left < KEEP;
+  /** The screen opens, `about` this. Tells whether there still is what was here before. `anew`: they come to ask something, so there isn't. */
+  enter(about: string, wanted?: Id, anew = false): boolean {
+    const kept = !anew && this.about === about && Date.now() - this.left < KEEP;
     [this.about, this.wanted] = [about, wanted];
     if (!kept) {
       this.clear();
@@ -90,16 +95,32 @@ export class Looking {
   }
 
   mark = (n: number) => this.look && this.set({ ...this.look, marked: n });
-  bought = (n: number, yes: boolean) => this.look && this.set({ ...this.look, added: yes ? [...this.look.added, n] : this.look.added.filter((other) => other !== n) });
+  /** They bought book `n`. Gives what to call with the book it became, or with nothing when it isn't in the library after all. */
+  bought = (n: number) => {
+    const read = this.look?.books;
+    const note = (became?: { work?: Id }) => {
+      if (!this.look || this.look.books !== read) return; // another photo by now
+      const { [n]: _, ...added } = this.look.added;
+      this.set({ ...this.look, added: became ? { ...added, [n]: became } : added });
+    };
+    note({});
+    return note;
+  };
+  /** The library has book `n` now. */
+  arrived = (n: number) => {
+    const bought = this.look?.added[n];
+    if (bought && !bought.here) this.set({ ...this.look!, added: { ...this.look!.added, [n]: { ...bought, here: true } } });
+  };
 
   private start(): AbortController {
     this.running?.abort();
-    globalThis.removeEventListener?.('online', this.again);
+    this.callOff();
     return (this.running = new AbortController());
   }
 
   clear = () => {
     this.start().abort();
+    this.failed = 0;
     [this.scroll, this.order] = [0, undefined];
     this.set(undefined);
   };
@@ -107,13 +128,14 @@ export class Looking {
   /** A new photo, or a barcode with what the camera saw then. */
   async see(what: { photo?: Blob; isbn?: string }, view?: Blob) {
     const { signal } = this.start();
+    this.failed = 0;
     const photo = what.photo ? await shrink(what.photo) : view;
     const code = what.isbn ?? (photo && !this.wanted ? await barcodeIn(photo) : undefined);
     const size = photo && (await createImageBitmap(photo).catch(() => undefined));
     if (signal.aborted) return;
     [this.scroll, this.order] = [0, undefined];
-    if (photo && !size) return this.set({ width: 0, height: 0, added: [], trouble: BAD_PICTURE });
-    this.set({ photo, url: photo && URL.createObjectURL(photo), width: size?.width ?? 0, height: size?.height ?? 0, code, added: [] });
+    if (photo && !size) return this.set({ width: 0, height: 0, added: {}, trouble: BAD_PICTURE });
+    this.set({ photo, url: photo && URL.createObjectURL(photo), width: size?.width ?? 0, height: size?.height ?? 0, code, added: {} });
     size?.close();
     await this.read(signal);
   }
@@ -139,7 +161,7 @@ export class Looking {
       if (signal.aborted) return;
       const offline = error instanceof Offline || globalThis.navigator?.onLine === false;
       this.set({ ...this.look!, trouble: (error as Error).message, offline });
-      if (offline) globalThis.addEventListener?.('online', this.again);
+      if (offline) this.callOff = whenBack(this.again, this.failed++);
     }
   }
 }

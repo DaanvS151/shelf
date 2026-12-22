@@ -45,6 +45,14 @@ describe('who looks after the books', () => {
     expect(persona.room).toHaveLength(6);
   });
 
+  it('is the same one as before when the club goes home', async () => {
+    const { persona } = await open();
+    persona.choose('nell');
+    persona.choose(...persona.club.map((p) => p.key));
+    persona.choose('gandalf', 'granny');
+    expect((await open()).persona.alone.called).toBe('Nell');
+  });
+
   it('can be one of them for a while, without breaking up the book club', async () => {
     const { persona } = await open();
     expect(persona.club.length).toBeGreaterThan(1); // there is one to begin with

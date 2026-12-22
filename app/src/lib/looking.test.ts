@@ -82,6 +82,81 @@ describe('what the lens looks at', () => {
     expect(asked).toHaveBeenCalledTimes(2);
   });
 
+  it('is read by itself too when the phone never said that it was offline', async () => {
+    const asked = reads(new Offline(), new Offline(), [dune]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ photo });
+    vi.useFakeTimers();
+    lens.again(); // by hand, and still nothing
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(lens.look?.offline).toBe(true);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(lens.look?.books).toEqual([dune]);
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(asked).toHaveBeenCalledTimes(3);
+  });
+
+  it('is left alone once the photo has gone, or when it went wrong in another way', async () => {
+    const asked = reads(new Offline(), new Error('Too busy'));
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ photo });
+    vi.useFakeTimers();
+    lens.clear();
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(asked).toHaveBeenCalledTimes(1);
+    await lens.see({ photo });
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(asked).toHaveBeenCalledTimes(2);
+  });
+
+  it('knows which books were bought, until that turns out otherwise', async () => {
+    reads([dune, { ...dune, title: 'Emma' }], [dune]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ photo });
+    const [first, second] = [lens.bought(0), lens.bought(1)];
+    expect(lens.look?.added).toEqual({ 0: {}, 1: {} });
+    lens.mark(1);
+    first({ work: 'dune' });
+    second(undefined);
+    expect(lens.look?.added).toEqual({ 0: { work: 'dune' } });
+    // The answer about a book in the last photo says nothing about this one.
+    await lens.see({ photo });
+    lens.bought(0);
+    first(undefined);
+    second({ work: 'emma' });
+    expect(lens.look?.added).toEqual({ 0: {} });
+  });
+
+  it('leaves it to the library once a book that was bought is in it', async () => {
+    reads([dune, dune]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ photo });
+    const became = lens.bought(0);
+    became({ work: 'dune' });
+    lens.arrived(0);
+    lens.arrived(1); // this one was ours already
+    expect(lens.look?.added).toEqual({ 0: { work: 'dune', here: true } });
+    became(undefined); // Undo
+    expect(lens.look?.added).toEqual({});
+  });
+
+  it('starts anew when somebody comes with a question, unless they come back to it', async () => {
+    reads([dune]);
+    const lens = new Looking();
+    expect(lens.enter('What next?', undefined, true)).toBe(false);
+    lens.talk(true);
+    lens.leave();
+    expect(lens.enter('What next?')).toBe(true);
+    expect(lens.talking).toBe(true);
+    lens.leave();
+    expect(lens.enter('What next?', undefined, true)).toBe(false);
+    expect(lens.talking).toBe(false);
+  });
+
   it('is a new photo when that comes before the first was read', async () => {
     const other = { ...dune, title: 'Emma' };
     let answer: (books: Verdict[]) => void = () => undefined;

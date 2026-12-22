@@ -11,11 +11,11 @@ import { BookCover } from '../components/Cover';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { BookPicker, UnitDrawing } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
-import { ShelfRow } from '../components/ShelfRow';
+import { inSight, ShelfRow } from '../components/ShelfRow';
 import { toast } from '../components/Toasts';
 import { sortable, sortBy, surnameFirst, type Book, type Library } from '../data/library';
 import { now } from '../data/changes';
-import { change, sync } from '../data/store';
+import { change, changeWithUndo, sync } from '../data/store';
 import { heldIn, runOf } from '../data/types';
 import type { Item, Reading, Series, Unit, Volume, Wish } from '../data/types';
 import { bounds } from '../lib/geometry';
@@ -24,6 +24,8 @@ import { centimetres, LIKE_THIS } from '../lib/measure';
 import { tick, useSideways, useSize } from '../lib/hooks';
 import { go, goBack, note } from '../lib/router';
 import { brief, capital, numbers, plural, volumeNumber, when, yearIn } from '../lib/text';
+import { howMany, volumeOf, writtenBy } from '../lib/written';
+import { BookScreen } from './BookScreen';
 
 // ------------------------------------------------------------------------------ all books
 
@@ -78,7 +80,8 @@ export function BooksScreen({ library, sort, show }: { library: Library; sort: s
   const chosen = ways.find((w) => w.mine === only)?.books;
   const people = order === 'author' && !chosen; // a list of writers, not of their books
   const groups = useMemo(() => grouped(chosen ?? library.owned, order), [library, order, only]);
-  const heads = people ? under(library.writers.known, (w) => letterOf(surnameFirst(w.author.name))) : [];
+  const writers = people ? library.writers.known.map(({ author }) => ({ author, ...writtenBy(library, author.id) })) : [];
+  const heads = under(writers, (w) => letterOf(surnameFirst(w.author.name)));
   const nameless = people ? library.writers.nameless : [];
   const letters = people ? [...heads.map(([head]) => head), ...(nameless.length ? [NAMELESS] : [])] : groups.map(([head]) => head);
   const turn = (to: Order, mine?: Mine) => {
@@ -130,13 +133,13 @@ export function BooksScreen({ library, sort, show }: { library: Library; sort: s
         {heads.map(([head, writers]) => (
           <section key={head} className="letter">
             <h2>{head}</h2>
-            {writers.map(({ author, books }) => (
+            {writers.map(({ author, books, volumes }) => (
               <Link key={author.id} to={`/author/${author.id}`} className="bookrow writer">
                 <span className="bookrow__text">
                   <b>{author.name}</b>
                   <span>{books.map((b) => b.work.title).join(', ')}</span>
                 </span>
-                {books.length > 1 && <span className="writer__count">{books.length}</span>}
+                {volumes > 1 && <span className="writer__count">{volumes}</span>}
                 <ChevronRight aria-hidden />
               </Link>
             ))}
@@ -260,12 +263,12 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
   const wished = new Map(library.data.wishlist.map((w) => [sortable(w.title), w]));
   const author = main.flatMap((v) => library.book(heldIn(v) ?? '')?.byline ?? [])[0];
   const wish = (volume: Volume) => {
-    void change({ kind: 'wish', title: volume.title, authors: author ? [author] : [], series: series.id });
-    toast(`${volume.title} is on the wish list`);
+    const undo = changeWithUndo({ kind: 'wish', title: volume.title, authors: author ? [author] : [], series: series.id });
+    toast(`${volume.title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
   };
-  const unwish = (wish: Wish) => {
-    void change({ kind: 'unwish', wish: wish.id });
-    toast(`${wish.title} is off the wish list`);
+  const unwish = ({ id, title, authors, series, note }: Wish) => {
+    void change({ kind: 'unwish', wish: id });
+    toast(`${title} is off the wish list`, { action: { label: 'Undo', run: () => void change({ kind: 'wish', title, authors, series, note }) } });
   };
   const row = (volume: Volume, n: number) => {
     const book = library.book(heldIn(volume) ?? '');
@@ -336,7 +339,8 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
 export function AuthorScreen({ library, id }: { library: Library; id: string }) {
   const author = library.authors.get(id);
   if (!author) return <Lost />;
-  const books = library.booksBy(id).sort((a, b) => (a.work.year ?? 9999) - (b.work.year ?? 9999));
+  const written = writtenBy(library, id);
+  const books = [...written.books].sort((a, b) => (a.work.year ?? 9999) - (b.work.year ?? 9999));
   const [born, died] = [yearIn(author.born), yearIn(author.died)];
   const life = born && (died ? `${born} to ${died}` : `Born ${born}`);
   return (
@@ -349,11 +353,12 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
             {author.bio && <About key={id} text={author.bio} lines={6} />}
           </div>
         )}
-        <AskRow about={`author:${id}`}>about this author</AskRow>
-        <Section title={`${plural(books.length, 'book')} on your shelves`}>
-          {books.map((book) => (
-            <BookRow key={book.work.id} book={book} />
-          ))}
+        <AskRow about={`author:${id}`}>{`about ${author.name}`}</AskRow>
+        <Section title={`${howMany(written)} on your shelves`}>
+          {books.map((book) => {
+            const volume = volumeOf(library, book);
+            return <BookRow key={book.work.id} book={book} note={volume && <span className="bookrow__place">In {volume.work.title}</span>} />;
+          })}
         </Section>
       </div>
     </main>
@@ -557,7 +562,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
   const row = useRef<HTMLDivElement>(null);
   const keep = useSideways(`shelf-${id}`, row, width > 0);
   if (!place) return <Lost />;
-  const items = library.itemsOn(id);
+  const items = inSight(library, id);
   const [x0, y0, x1, y1] = bounds(place.shelf.polygon);
   // Fill the width when that keeps the spines readable; otherwise scroll sideways.
   const scale = Math.max(0.62, Math.min(1.1, (width - 36) / (x1 - x0), 330 / (y1 - y0)));
@@ -595,7 +600,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
         <Link to={`/unit/${place.unit.id}`} className="partof">
           {capital(place.unit.name)}, {place.room.name}
         </Link>
-        {known.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
+        {items.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
         {known.length > 0 && (
           <div>
             {known.map((item) => {
@@ -703,14 +708,16 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
   const item = library.items.get(id);
   if (!item) return <Lost />;
   if (item.kind === 'prop') return <OrnamentScreen library={library} item={item} />;
+  const book = library.bookOf(item);
+  if (book && !item.question) return <BookScreen library={library} id={book.work.id} copyId={item.copy} />; // somebody has said what it is
   const unit = library.shelves.get(item.shelf)?.unit;
-  const name = item.label ?? 'Unread spine';
-  const answer = async (work: Promise<unknown>, text: string) => {
+  const name = book?.work.title ?? item.label ?? 'Unread spine';
+  const answer = async (work: Promise<unknown>, text: string, leave = false) => {
     try {
       await work;
       toast(text, { action: { label: 'Undo', run: () => void change({ kind: 'reopen', item: id }) } });
       await sync();
-      goBack();
+      if (leave) goBack(); // a book that has a name now stays: this is its page
     } catch (error) {
       toast((error as Error).message, { bad: true });
     }
@@ -749,7 +756,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
               <button type="button" className="button button--soft" onClick={() => setNaming(true)}>
                 I know this book
               </button>
-              <button type="button" className="button button--soft" onClick={() => void answer(api.notABook(item.id), 'Not a book')}>
+              <button type="button" className="button button--soft" onClick={() => void answer(api.notABook(item.id), 'Not a book', true)}>
                 Not a book
               </button>
             </p>

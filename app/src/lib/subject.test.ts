@@ -52,11 +52,33 @@ describe('what a question is about', () => {
     expect(onScreen(library, 'series:s')).toContain('1. Dune [book:dune], read; 2. Dune Messiah, NOT HERE');
     expect(onScreen(library, 'author:fh')).toContain('On their shelves: Dune [book:dune]');
     expect(onScreen(library, 'shelf:top')).toContain('Also there: Wooden owl.');
-    expect(onScreen(library, 'item:owl')).toContain('not a book: Wooden owl');
+    expect(onScreen(library, 'item:owl')).toContain('not a book: Wooden owl [item:owl]');
     expect(onScreen(named, 'item:owl')).toContain('not a book: Hedwig (Wooden owl)');
     expect(onScreen(named, 'shelf:top')).toContain('Also there: Hedwig (Wooden owl).');
     expect(onScreen(library, 'item:dim')).toContain('it says "TIDES"');
     expect(onScreen(library, 'unit:u')).toContain('white bookcase');
+  });
+
+  it('is also what stands beside it, known or not', () => {
+    const at = (id: string, box: [number, number, number, number], more: Partial<Item>): Item => ({ id, kind: 'book', shelf: 'top', where: where(''), box, ...more });
+    const row = new Library({
+      ...library.data,
+      items: [
+        at('e', [0, 0, 30, 200], { copy: 'c2' }),
+        at('blank', [30, 0, 60, 200], {}),
+        at('i1', [60, 0, 100, 200], { copy: 'c1' }),
+        at('owl', [110, 80, 150, 200], { kind: 'prop', label: 'Hedwig' }),
+        at('dim', [160, 0, 200, 200], { label: 'TIDES', question: { candidate: { title: 'The Tides', authors: ['A. Sailor'] } } as Item['question'] }),
+        at('low', [220, 170, 420, 200], { label: 'LOW', flat: true }),
+        at('high', [225, 140, 420, 170], { label: 'HIGH', flat: true }),
+      ],
+    });
+    expect(onScreen(row, 'book:dune')).toContain(
+      "Beside it: on its left Emma [book:emma], with a book that isn't recognised yet in between; on its right probably The Tides by A. Sailor (read on the spine, not confirmed yet), with an ornament, Hedwig [item:owl], in between.",
+    );
+    expect(onScreen(row, 'item:low')).toMatch(/on top of it probably HIGH \(/);
+    expect(onScreen(row, 'shelf:top')).toContain('Also on it: probably The Tides by A. Sailor');
+    expect(onScreen(row, 'unit:u')).toContain('in full view: Hedwig [item:owl], top shelf.');
   });
 
   it('has questions that go without its name', () => {
@@ -84,4 +106,5 @@ describe('what they looked at before', () => {
 
 it('the librarian gets the numbers of the catalogue', () => {
   expect(withNumbers('Dune [book:dune]; Stoner [book:gone].', new Map([['dune', 12]]))).toBe('Dune [b12]; Stoner.');
+  expect(withNumbers('Wooden owl [item:owl], and this [item:gone].', new Map([['item:owl', 5]]))).toBe('Wooden owl [o5], and this.');
 });

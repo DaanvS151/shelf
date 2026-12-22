@@ -4,11 +4,12 @@
  *
  * A subject is written as "book:<id>", "series:<id>", "author:<id>", "shelf:<id>", "unit:<id>" or
  * "item:<id>". What is told about it names a book of ours as "Dune [book:<id>]"; the librarian gets
- * the number that book has in the catalogue instead.
+ * the number that book has in the catalogue instead. An ornament is "Owl [item:<id>]".
  */
 import type { Book, Library } from '../data/library';
-import { heldIn, runOf, type Copy, type Id } from '../data/types';
+import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
 import { keep } from './keep';
+import { firstOf, ornamentsOn } from './ornaments';
 import { whatIs } from '../twin/decor/kinds';
 import { brief, capital } from './text';
 import type { Route } from './router';
@@ -41,6 +42,8 @@ const list = (books: Book[], most: number) => books.slice(0, most).map(named).jo
 const cut = (text: string, most: number) => (text.length > most ? `${text.slice(0, most)}…` : text);
 const READ: Record<string, string> = { read: 'They have read it.', reading: 'They are reading it now.', abandoned: 'They gave up on it.', unread: "They haven't read it yet." };
 
+const copyOf = (library: Library, { copies }: Book) => copies.filter((c) => c.status === 'on_shelf').flatMap((c) => library.placeOf(c) ?? [])[0] as Item | undefined;
+
 function whereIs(library: Library, copy: Copy): string {
   const item = library.placeOf(copy);
   const place = item ? [item.where.room, item.where.unit, item.where.shelf, item.where.spot].filter(Boolean).join(', ') : '';
@@ -50,7 +53,47 @@ function whereIs(library: Library, copy: Copy): string {
   return place ? `It stands in: ${place}.` : "Nobody knows where it stands.";
 }
 
-function aboutBook(library: Library, key: string, book: Book): Subject {
+/** What it is called when nobody has confirmed what it is. */
+const probably = (item: Item) => {
+  const { title = item.label, authors } = item.question?.candidate ?? {};
+  return title && `probably ${title}${authors?.length ? ` by ${authors.join(' and ')}` : ''} (read on the spine, not confirmed yet)`;
+};
+
+/** The nearest book with a title on both sides of it, and what stands in between; and what lies on it and under it. */
+function beside(library: Library, item?: Item): string {
+  if (!item?.box) return '';
+  const [x0, y0, x1, y1] = item.box;
+  const others = library.itemsOn(item.shelf).flatMap((other) => (other.id !== item.id && other.box ? [{ other, box: other.box }] : []));
+  const shared = (a0: number, a1: number, b0: number, b1: number) => (Math.min(a1, b1) - Math.max(a0, b0)) / Math.max(1, Math.min(a1 - a0, b1 - b0));
+  const piled = others.filter(({ box }) => shared(x0, x1, box[0], box[2]) > 0.6 && shared(y0, y1, box[1], box[3]) < 0.4);
+  const level = others.filter(({ box }) => shared(x0, x1, box[0], box[2]) <= 0.6 && shared(y0, y1, box[1], box[3]) > 0.3);
+  const tell = (row: Item[]) => {
+    const between: string[] = [];
+    for (const one of row.slice(0, 5)) {
+      const book = library.bookOf(one);
+      const title = book ? named(book) : one.kind === 'book' && probably(one);
+      if (title) return `${title}${between.length ? `, with ${between.join(' and ')} in between` : ''}`;
+      between.push(one.kind === 'prop' ? `an ornament, ${one.label ?? 'without a name'} [item:${firstOf(library, one).id}],` : "a book that isn't recognised yet");
+    }
+    return between.join(' and ').replace(/,$/, '');
+  };
+  const middle = ({ box }: { box: number[] }, from: number) => (box[from] + box[from + 2]) / 2;
+  const [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  const sides: [where: string, from: number, towards: number, all: typeof others][] = [
+    ['on its left', 0, -1, level],
+    ['on its right', 0, 1, level],
+    ['on top of it', 1, -1, piled],
+    ['under it', 1, 1, piled],
+  ];
+  const told = sides.flatMap(([where, from, towards, all]) => {
+    const own = from ? y : x;
+    const row = all.filter((o) => (middle(o, from) - own) * towards > 0).sort((a, b) => (middle(a, from) - middle(b, from)) * towards);
+    return row.length ? [`${where} ${tell(row.map((o) => o.other))}`] : [];
+  });
+  return told.length ? `Beside it: ${told.join('; ')}.` : '';
+}
+
+function aboutBook(library: Library, key: string, book: Book, item = copyOf(library, book)): Subject {
   const { work, authors, copies } = book;
   const state = library.reading(work.id);
   const series = library.seriesWith(work.id).map((s) => {
@@ -69,6 +112,7 @@ function aboutBook(library: Library, key: string, book: Book): Subject {
     more: [
       work.year ? `First published in ${work.year}.` : '',
       ...(copies.length ? copies.slice(0, 4).map((c) => whereIs(library, c)) : ["They don't have it."]),
+      beside(library, item),
       ...inside,
       contents.length ? `In it: ${contents.slice(0, 40).join(', ')}.` : '',
       ...series,
@@ -93,18 +137,18 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const item = library.items.get(id);
     if (!item) return undefined;
     const book = library.bookOf(item);
-    if (book) return aboutBook(library, `book:${book.work.id}`, book);
+    if (book) return aboutBook(library, `book:${book.work.id}`, book, item);
     const place = [item.where.room, item.where.unit, item.where.shelf, item.where.spot].filter(Boolean).join(', ');
     if (item.kind === 'prop') {
       const title = item.label ?? 'Ornament';
       const what = whatIs(item) ?? 'nobody has said what it is';
-      return { key, title, line: item.where.room, questions: ['What do you make of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}${what === title ? '' : ` (${what})`}`, more: [`It stands in: ${place}.`] };
+      return { key, title, line: item.where.room, questions: ['What do you make of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}${what === title ? '' : ` (${what})`} [item:${firstOf(library, item).id}]`, more: [`It stands in: ${place}.`, beside(library, item)].filter(Boolean) };
     }
     const guess = item.question?.candidate?.title;
     return {
       key, title: item.label ?? 'A spine nobody has read yet', line: item.where.room, questions: ['What could this be?'],
       is: `a book on their shelves that isn't identified yet${item.label ? `; on its spine it says "${item.label}"` : ''}`,
-      more: [`It stands in: ${place}.`, guess ? `It may be ${guess}${item.question?.candidate?.authors?.length ? ` by ${item.question.candidate.authors.join(' and ')}` : ''}, but nobody has confirmed that.` : ''].filter(Boolean),
+      more: [`It stands in: ${place}.`, guess ? `It may be ${guess}${item.question?.candidate?.authors?.length ? ` by ${item.question.candidate.authors.join(' and ')}` : ''}, but nobody has confirmed that.` : '', beside(library, item)].filter(Boolean),
     };
   }
   if (kind === 'series') {
@@ -129,7 +173,7 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const books = library.booksBy(id);
     return {
       key, title: author.name, line: `${books.length} on your shelves`,
-      questions: ['Which one should I read first?', 'What makes them worth reading?', 'Who writes like this?'],
+      questions: ['Which one should I read first?', 'What makes these worth reading?', 'Who else writes like this?'],
       is: `the page of the author ${author.name}`,
       more: [[author.born && `Born ${author.born}.`, author.died && `Died ${author.died}.`].filter(Boolean).join(' '), books.length ? `On their shelves: ${list(books, 40)}.` : '', author.bio ? cut(author.bio, 900) : ''].filter(Boolean),
     };
@@ -139,7 +183,8 @@ export function subject(library: Library, key?: string): Subject | undefined {
     if (!place) return undefined;
     const items = library.itemsOn(id);
     const books = items.flatMap((i) => library.bookOf(i) ?? []);
-    const unread = items.filter((i) => i.kind === 'book' && !i.copy).length;
+    const guessed = items.flatMap((i) => (i.kind === 'book' && !i.copy && probably(i)) || []);
+    const unread = items.filter((i) => i.kind === 'book' && !i.copy).length - guessed.length;
     const things = items.flatMap((i) => {
       const what = i.kind === 'prop' ? whatIs(i) : undefined;
       return what ? [what === i.label || !i.label ? what : `${i.label} (${what})`] : [];
@@ -148,14 +193,15 @@ export function subject(library: Library, key?: string): Subject | undefined {
       key, title: capital(brief(place.shelf.name) || place.unit.name), line: place.room.name,
       questions: ['What would you take from here?', 'What have I been overlooking here?', 'What do these say about us?'],
       is: `one shelf: ${place.room.name}, ${place.unit.name}, ${place.shelf.name}`,
-      more: [books.length ? `On it, from the left: ${list(books, 80)}.` : 'No book on it has been identified yet.', unread ? `${unread} more on it ${unread === 1 ? "isn't" : "aren't"} identified yet.` : '', things.length ? `Also there: ${[...new Set(things)].join(', ')}.` : ''].filter(Boolean),
+      more: [books.length ? `On it, from the left: ${list(books, 80)}.` : 'No book on it has been identified yet.', guessed.length ? `Also on it: ${guessed.slice(0, 40).join('; ')}.` : '', unread ? `${unread} more on it ${unread === 1 ? "isn't" : "aren't"} identified yet.` : '', things.length ? `Also there: ${[...new Set(things)].join(', ')}.` : ''].filter(Boolean),
     };
   }
   if (kind === 'unit') {
     const unit = library.units.get(id);
     if (!unit) return undefined;
     const room = library.rooms.get(unit.room)?.name;
-    return { key, title: unit.name, line: room, questions: ['What would you take from here?', 'What have I been overlooking here?'], is: `the whole bookcase "${unit.name}" in ${room}`, more: ['Its shelves and books are in the catalogue under that place.'] };
+    const things = unit.compartments.flatMap((shelf) => ornamentsOn(library, shelf.id).map(({ item, name, what }) => `${name}${what ? ` (${what})` : ''} [item:${item.id}], ${shelf.name}`));
+    return { key, title: unit.name, line: room, questions: ['What would you take from here?', 'What have I been overlooking here?'], is: `the whole bookcase "${unit.name}" in ${room}`, more: ['Its shelves and books are in the catalogue under that place.', things.length ? `Between the books on it, in full view: ${things.slice(0, 40).join('; ')}.` : ''].filter(Boolean) };
   }
   return undefined;
 }
@@ -211,4 +257,7 @@ export function onScreen(library: Library, key?: string, extra?: string): string
 
 /** With the numbers of the catalogue instead of ids. */
 export const withNumbers = (text: string, numbers: Map<Id, number>) =>
-  text.replace(/ \[book:([^\]]+)\]/g, (_, id: string) => (numbers.has(id) ? ` [b${numbers.get(id)}]` : ''));
+  text.replace(/ \[(book|item):([^\]]+)\]/g, (_, kind: string, id: string) => {
+    const number = numbers.get(kind === 'item' ? `item:${id}` : id);
+    return number ? ` [${kind[0] === 'i' ? 'o' : 'b'}${number}]` : '';
+  });

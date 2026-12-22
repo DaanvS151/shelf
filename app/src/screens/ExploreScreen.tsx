@@ -5,16 +5,20 @@ import { api, picture } from '../api';
 import { Empty, Link, placeLine, statusLine } from '../components/Bits';
 import { BookCover } from '../components/Cover';
 import { UnitDrawing } from '../components/Pickers';
-import { Answer, TalkButton, TypeQuestion } from '../components/Talker';
+import { Spine } from '../components/Spine';
+import { Answer, answeredAt, TalkButton, TypeQuestion } from '../components/Talker';
 import type { Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
+import { sizeOf } from '../lib/geometry';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
 import { go, goBack, letGo, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
-import { useTalk } from '../lib/talk';
+import { roundTheRoom } from '../lib/ornaments';
+import { goesOn, useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { solidsOf, type Order, type Solid } from '../twin/arrange';
+import { kindOf } from '../twin/decor/kinds';
 import type { Time } from '../twin/light';
 import { Stage, type Hooks, type Shown } from '../twin/stage';
 
@@ -93,7 +97,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [time, setTime] = useState<Time>(() => kept?.stage.wish ?? nowIs());
   const [query, setQuery] = useState('');
   const [fresh, setFresh] = useState(() => !keep.get('explored'));
-  const [talking, setTalking] = useState(false);
+  const [talking, setTalking] = useState(() => goesOn('room'));
   const [typing, setTyping] = useState(false);
   const [named, setNamed] = useState<Id>(); // the book the librarian is talking about
   const [line, setLine] = useState<string>(); // what an ornament has to say
@@ -115,7 +119,10 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (held?.kind === 'prop') setOrder('real');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heldId]);
-  const talk = useTalk((about = front()) => ({ about, tells: onScreen(library, about, 'They are walking along their shelves in 3D.') }));
+  const talk = useTalk(
+    (about = front()) => ({ about, tells: onScreen(library, about, ['They are walking along their shelves in 3D.', roundTheRoom(library, unit, stage.current?.around)].filter(Boolean).join(' ')) }),
+    { name: 'room', came: answeredAt('/explore') },
+  );
 
   const pick = useCallback(
     (id: Id | undefined) => {
@@ -306,10 +313,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   }
   /** The search key: the one book there is comes off the shelf. If it isn't in this room, you go to the first room where something is. */
   const enter = () => {
-    if (here?.length === 1) pick(here[0].id);
-    else if (!here?.length && found.length && wanted.trim()) {
-      const room = unitOf(found[0].id)!;
-      const there = found.filter((i) => unitOf(i.id) === room);
+    if (!query.trim()) return;
+    const all = query === wanted ? found : find(library, query); // the drawing may be a letter or two behind
+    const near = all.filter((i) => unitOf(i.id) === unit.id);
+    if (near.length === 1) pick(near[0].id);
+    else if (!near.length && all.length) {
+      const room = unitOf(all[0].id)!;
+      const there = all.filter((i) => unitOf(i.id) === room);
       if (there.length === 1) pick(there[0].id);
       else move(room);
     }
@@ -378,7 +388,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             ))}
           </div>
         )}
-        {wanted.trim() && !lit?.length && <p className="twin__say">Not on the shelves</p>}
+        {wanted.trim() && !lit?.length && (
+          <p className="twin__say twin__no">
+            Not found
+            <Link to={`/ask?q=${encodeURIComponent(wanted.trim())}`}>Ask about it</Link>
+            <Link to={`/wishes?add=${encodeURIComponent(wanted.trim())}`}>Wish list</Link>
+          </p>
+        )}
         {wanted.trim() &&
           lit &&
           lit.length > 0 &&
@@ -394,7 +410,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         <button type="button" className="round" aria-label={time === 'day' ? 'Make it evening' : 'Make it day'} onClick={() => setTime(time === 'day' ? 'evening' : 'day')}>
           {time === 'day' ? <Moon /> : <Sun />}
         </button>
-        <button type="button" className="round" aria-label="Talk" aria-pressed={talking && !typing} onClick={() => (talking ? closeTalk() : (setTalking(true), setQuery(''), talk.listen()))}>
+        <button type="button" className="round" aria-label="Talk" aria-pressed={talk.phase === 'listening'} onClick={() => (talking ? closeTalk() : (setTalking(true), setQuery(''), talk.listen()))}>
           <Mic />
         </button>
         <Link to={`/unit/${unit.id}`} className="round" aria-label="See the shelves as photos">
@@ -405,7 +421,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       <div className="twin__bottom" ref={bottom}>
         {thing && !held && !talking && !wanted.trim() ? (
           <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
-            <b>{library.titleOf(thing)}</b>
+            <b>{kindOf(thing) === 'chess' ? 'Chess set' : library.titleOf(thing)}</b>
             {line && <span role="status">{line}</span>}
             <ChevronRight aria-hidden />
           </Link>
@@ -476,7 +492,7 @@ function HeldCard({ library, item, sorted, onTurn, onAgain, onClose }: { library
       </button>
       <div className="twin__do">
         <Link to={book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`} className="button">
-          {book ? 'About this book' : thing ? 'More about it' : 'Say what it is'}
+          {book ? 'About this book' : thing ? 'More about it' : item.label ? 'Is that right?' : 'Say what it is'}
         </Link>
         <button type="button" className="button button--soft" onClick={thing ? onAgain : onTurn}>
           <RotateCw aria-hidden />
@@ -498,7 +514,7 @@ function FoundStrip({ library, items, onPick }: { library: Library; items: Item[
             <li key={item.id}>
               <button type="button" onClick={() => onPick(item.id)}>
                 {book && <BookCover book={book} width={34} copy={item.copy} />}
-                {item.kind === 'prop' && item.image && <img src={picture(item.image, 120)} alt="" />}
+                {item.kind === 'prop' && <Spine item={item} title="" scale={44 / Math.max(...sizeOf(item))} />}
                 <span>{library.titleOf(item)}</span>
               </button>
             </li>

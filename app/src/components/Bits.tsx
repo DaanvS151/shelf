@@ -106,7 +106,7 @@ const Copies = ({ book }: { book: Book }) => (
   </span>
 );
 
-export function BookRow({ book, copy, note }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode }) {
+export function BookRow({ book, copy, note, number }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode; /** Which volume of its series it is, where that matters. */ number?: number }) {
   const away = copy ? statusLine(copy) : book.copies.map(statusLine).find(Boolean);
   const place = copy ? book.places[book.copies.indexOf(copy)] : book.places.find(Boolean);
   return (
@@ -115,7 +115,7 @@ export function BookRow({ book, copy, note }: { book: Book; /** When it is about
       <span className="bookrow__text">
         <b>{book.work.title}</b>
         <span>
-          {book.byline}
+          {[number !== undefined && `Number ${volumeNumber(number)}`, book.byline].filter(Boolean).join(' · ')}
           {book.mine && <Mine of={book.mine} />}
         </span>
         {note ??

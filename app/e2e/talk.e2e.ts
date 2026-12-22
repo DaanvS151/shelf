@@ -36,10 +36,10 @@ test('an answer that broke off can be asked for again', async ({ phone }) => {
   await talkTo(phone, 'nell');
   await ask(phone, 'Where is Dune?');
   await expect(phone.getByRole('main')).toContainText('The answer broke off halfway.');
-  await phone.getByRole('button', { name: 'Try again' }).tap();
+  await phone.getByRole('button', { name: 'Ask again' }).tap();
   await expect(phone.locator('.said')).toHaveText(/on the top shelf\./);
   await expect(phone.locator('.mine')).toHaveCount(1);
-  await expect(phone.getByRole('button', { name: 'Try again' })).toBeHidden();
+  await expect(phone.getByRole('button', { name: 'Ask again' })).toBeHidden();
 });
 
 test.describe('in the book club', () => {

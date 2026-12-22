@@ -1,5 +1,5 @@
 import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
 import { Guard } from './components/Guard';
 import { leaveToasts, toast, Toasts } from './components/Toasts';
@@ -9,6 +9,7 @@ import { comeBack, stay } from './demo/return';
 import { forgetPhotos, resume } from './lib/sending';
 import { useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
+import { useAnswerWaits } from './lib/talk';
 import { askHome } from './lib/voice';
 import { BookScreen } from './screens/BookScreen';
 import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
@@ -34,7 +35,7 @@ export function App() {
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
   useEffect(() => (PREVIEW ? stay() : undefined), [route]);
   useEffect(() => lookedAt(subjectOn(route)), [route]);
-  useEffect(() => void leaveToasts(), [route.name, route.params.id]);
+  useEffect(() => leaveToasts(location.pathname), [route.name, route.params.id]);
   useEffect(() => {
     if (!PREVIEW && phase === 'ready' && online) void askHome();
   }, [phase, online]);
@@ -127,26 +128,33 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
 }
 
 const TABS = [
-  { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'book', 'all-series', 'series', 'author', 'unit', 'shelf', 'item'] },
+  { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series'] },
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
   { to: '/lens', label: '', icon: View, names: ['lens'] },
   { to: '/scan', label: 'Scan', icon: ScanLine, names: ['scan'] },
   { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'librarians'] },
 ];
+/** These open from everywhere, and belong to where you came from. */
+const ANYWHERE = ['book', 'series', 'author', 'unit', 'shelf', 'item'];
 
 function Nav({ here, questions }: { here: string; questions: number }) {
+  const waits: Record<string, boolean> = { '/': useAnswerWaits('talk'), '/explore': useAnswerWaits('room') };
+  const [tab, setTab] = useState<string | undefined>('/');
+  const now = ANYWHERE.includes(here) ? tab : TABS.find((t) => t.names.includes(here))?.to;
+  if (now !== tab) setTab(now);
   return (
     <nav className="nav" aria-label="Main">
-      {TABS.map(({ to, label, icon: Icon, names }) => (
+      {TABS.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
           to={to}
-          aria-current={names.includes(here) ? 'page' : undefined}
+          aria-current={to === now ? 'page' : undefined}
           aria-label={label || 'Lens: show me a book'}
           className={label ? undefined : 'nav__lens'}
         >
           {label ? <Icon aria-hidden /> : <span><Icon aria-hidden /></span>}
           {label}
+          {waits[to] && to !== now && <i className="nav__badge nav__badge--news" aria-label="An answer is waiting" />}
           {label === 'Scan' && questions > 0 && <i className="nav__badge">{questions}</i>}
         </Link>
       ))}

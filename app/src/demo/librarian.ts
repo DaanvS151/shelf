@@ -4,6 +4,7 @@ import type { Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
 import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
+import { ornamentsOn } from '../lib/ornaments';
 import { onScreen, withNumbers } from '../lib/subject';
 import type { Exchange } from '../lib/talk';
 import { sizeOf } from '../lib/geometry';
@@ -14,6 +15,8 @@ export interface Prompts {
   instructions: string;
   manners: string;
   guestManners: string;
+  /** Right beside each question: how to put a book on the wish list. */
+  reminder: string;
   room: string;
   voice: string;
   screen: string;
@@ -32,7 +35,7 @@ const AWAY: Record<string, string> = { out: 'TAKEN OFF THE SHELF, SOMEWHERE IN T
 const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
-/** The whole library as one text, shelf by shelf (backend services/library_view.py). */
+/** The whole library as one text, shelf by shelf (backend services/library_view.py). An ornament has its number under "item:<id>". */
 export function catalogue(library: Library, numbers: Map<Id, number>, colours: Record<string, string>): string {
   const { data } = library;
   const entry = (copy: Copy, item?: Item) => {
@@ -58,6 +61,13 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       .filter(Boolean)
       .join(' · ');
   };
+  const things = (shelf: Id) =>
+    ornamentsOn(library, shelf).map(({ item, name, what, many }) => {
+      const key = `item:${item.id}`;
+      if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
+      const more = [what, many > 1 && `${many} of them`].filter(Boolean).join(', ');
+      return `o${numbers.get(key)} ${name}${more && ` (${more})`}`;
+    });
   const lines: string[] = [];
   let unread = 0;
   for (const unit of data.units) {
@@ -66,10 +76,12 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       const items = library.itemsOn(shelf.id);
       const known = items.filter((i) => i.copy);
       const more = items.filter((i) => i.kind === 'book' && !i.copy).length;
-      if (!known.length && !more) continue;
+      const books = known.map((i) => entry(library.copies.get(i.copy!)!, i));
+      const here = things(shelf.id);
+      if (!known.length && !more && !here.length) continue;
       unread += more;
       const place = [library.rooms.get(unit.room)?.name, crowded && unit.name, shelf.name].filter(Boolean).join(', ');
-      lines.push(`\n## ${place}${more ? ` (and ${more} not read yet)` : ''}`, ...known.map((i) => entry(library.copies.get(i.copy!)!, i)));
+      lines.push(`\n## ${place}${more ? ` (and ${more} not read yet)` : ''}`, ...books, ...(here.length ? [`Ornaments here, not books: ${here.join('; ')}`] : []));
     }
   }
   const loose = data.copies.filter((c) => !library.placeOf(c));
@@ -99,29 +111,44 @@ export function halfRead(library: Library): string {
   return lines.length ? `# Spines nobody has confirmed yet\n\n${HALF_READ}\n\n${lines.join('\n')}` : '';
 }
 
-/** Takes the numbers out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book. "[+Stoner | John Williams]" is one that isn't here. */
+const NUMBERS = String.raw`([bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)`;
+const PLUS = String.raw`(?:\+|wish(?:\s?list)?\s*[:|])`;
+const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|\[\s*${PLUS}([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
+/** What may still become a mark waits for the rest. */
+const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:\+|[bo]\d|wish)[^)\n]{0,200}|[bo]|w|wi|wis)?)?$/i;
+
+/** The book in "Stoner | John Williams", also when it says "Stoner by John Williams", "Stoner - John Williams", or has quotes. */
+function wished(mark: string): Named | undefined {
+  const [title, author = ''] = (mark.includes('|') ? mark : mark.replace(/,?\s+by\s+|\s+[-–—]\s+/i, '|')).split('|').map((part) => part.replace(/^[\s"'“”*_+,:]+|[\s"'“”*_+,:]+$/g, ''));
+  const by = author.replace(/^by\s+/i, '');
+  return title ? { title, ...(by && { author: by }) } : undefined;
+}
+
+/**
+ * Takes the marks out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book, "[o5]" is an
+ * ornament. "[+Stoner | John Williams]" is a book that isn't here; that one is too useful to lose over a
+ * missing plus or the wrong brackets. The server reads the same marks (ai/librarian.py).
+ */
 export class Citations {
   private held = '';
   constructor(private readonly works: Map<number, Id>) {}
 
-  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { wish: Named }> {
+  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { thing: Id } | { wish: Named }> {
     this.held += text;
     for (;;) {
-      const mark = /\s*\[\s*(?:(b\d+(?:\s*[,;&]\s*b?\d+)*)|\+\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?)\s*)?)\s*\]/i.exec(this.held);
+      const mark = MARK.exec(this.held);
       if (!mark) break;
       if (mark.index) yield { text: this.held.slice(0, mark.index) };
       this.held = this.held.slice(mark.index + mark[0].length);
-      if (mark[2]) {
-        yield { wish: { title: mark[2], ...(mark[3] && { author: mark[3] }) } };
-        continue;
+      const [, square, round, plus, plusRound, bare] = mark;
+      for (const n of (square ?? round ?? '').match(/\d+/g) ?? []) {
+        const known = this.works.get(Number(n));
+        if (known) yield known.startsWith('item:') ? { thing: known.slice(5) } : { book: known };
       }
-      for (const n of mark[1].match(/\d+/g) ?? []) {
-        const work = this.works.get(Number(n));
-        if (work) yield { book: work };
-      }
+      const wish = wished(plus ?? plusRound ?? bare ?? '');
+      if (wish) yield { wish };
     }
-    // Something that may still become a number waits for the rest.
-    const end = last ? this.held.length : /\s*(?:\[[^\]\n]{0,200})?$/.exec(this.held)!.index;
+    const end = last ? this.held.length : OPEN.exec(this.held)!.index;
     if (end) yield { text: this.held.slice(0, end) };
     this.held = this.held.slice(end);
   }
@@ -267,6 +294,9 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const screen = withNumbers(asked.screen ?? '', talk.numbers);
   const said = question(screen === talk.screen ? screen.split('\n', 1)[0] : screen, asked.text);
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
+  // It counts most right beside the question, and only for this one.
+  const last = turns[turns.length - 1];
+  if (prompts.reminder) last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${prompts.reminder}\n\n${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
     { role: 'assistant', content: 'Ready.' },

@@ -1,20 +1,35 @@
 /** One compartment of a real bookcase, every book in its place and to scale. */
 import { memo } from 'react';
 import type { Library, Place } from '../data/library';
-import type { Id, Item } from '../data/types';
+import type { Box, Id, Item } from '../data/types';
 import { bounds, sizeOf } from '../lib/geometry';
+import { falls } from '../lib/pile';
+import { statusLine } from './Bits';
 import { Spine } from './Spine';
+import { kindOf } from '../twin/decor/kinds';
+
+/** What there is to see on a shelf: everything but the ornaments nobody can make out. */
+export const inSight = (library: Library, shelf: Id) => library.itemsOn(shelf).filter((i) => i.kind !== 'prop' || kindOf(i));
 
 /** Books a person moved by hand have no measured spot yet: line them up at the end. */
-function lineUp(items: Item[], floor: number, start: number): Item[] {
+function lineUp(items: Item[], floor: number, start: number): (Item & { box: Box })[] {
   let x = Math.max(start, ...items.flatMap((i) => (i.box ? [i.box[2]] : []))) + 4;
   return items.map((item) => {
-    if (item.box) return item;
+    if (item.box) return item as Item & { box: Box };
     const [w, h] = sizeOf(item);
-    const placed: Item = { ...item, size: [w, h], box: [x, floor - h, x + w, floor] };
+    const placed = { ...item, size: [w, h] as [number, number], box: [x, floor - h, x + w, floor] as Box };
     x += w + 1;
     return placed;
   });
+}
+
+/** A lying book that looks a little askew in the photo lies flat on the next one; else there are wedges of air in a pile. */
+function flatten(item: Item & { box: Box }): Item & { box: Box } {
+  if (!item.flat || !item.lean || Math.abs(item.lean) > 12) return item;
+  const [x0, y0, x1, y1] = item.box;
+  const [thick, long] = sizeOf(item);
+  const [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2];
+  return { ...item, lean: undefined, box: [x - long / 2, y - thick / 2, x + long / 2, y + thick / 2] };
 }
 
 export const ShelfRow = memo(function ShelfRow({
@@ -39,34 +54,34 @@ export const ShelfRow = memo(function ShelfRow({
   eager?: boolean;
 }) {
   const [left, top, right, floor] = bounds(place.shelf.polygon);
-  const items = lineUp(library.itemsOn(place.shelf.id), floor, left);
+  const items = lineUp(inSight(library, place.shelf.id), floor, left).map(flatten);
+  const down = falls(items, floor);
   const height = Math.min(headroom ?? Infinity, floor - top);
-  const lowest = Math.max(floor - 12, ...items.map((i) => Math.min(floor, i.box![3])));
-  const width = Math.max(right, ...items.map((i) => i.box![2])) - left;
+  const width = Math.max(right, ...items.map((i) => i.box[2])) - left;
   return (
     <div className="row" style={{ width: width * scale, height: height * scale }}>
       {items.map((item) => {
-        const [x0, y0, x1, y1] = item.box!;
+        const [x0, y0, x1, y1] = item.box;
         const title = library.titleOf(item);
         const [thickness, long] = sizeOf(item);
         const lies = Boolean(item.flat && !item.size);
         const [w, h] = lies ? [long, thickness] : [thickness, long];
-        // Measured boxes stop a few millimetres above the board; let the lowest ones touch it.
-        const drop = floor - y1 < 14 ? floor - y1 : floor - lowest;
+        const copy = library.copies.get(item.copy ?? '');
+        const away = copy && statusLine(copy); // it is shown where it belongs, but pale
         return (
           <button
             key={item.id}
             type="button"
-            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ' is-marked' : ''}`}
-            aria-label={title}
+            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ' is-marked' : ''}${away ? ' is-out' : ''}`}
+            aria-label={away ? `${title}. ${away}` : title}
             data-held={`spine-${item.id}`}
             onClick={(e) => onPick(item, e.currentTarget)}
             style={{
               left: ((x0 + x1) / 2 - left - w / 2) * scale,
-              bottom: (floor - (y0 + y1) / 2 - h / 2 - drop) * scale,
+              bottom: (floor - (y0 + y1) / 2 - h / 2 - down.get(item.id)!) * scale,
               width: w * scale,
               height: h * scale,
-              zIndex: item.kind === 'prop' && !item.far ? 1 : undefined, // most of them stand in front of the books
+              zIndex: item.kind === 'prop' && !item.flat ? 1 : undefined, // most of them stand in front of the books
               rotate: item.lean ? `${item.lean}deg` : undefined,
             }}
           >

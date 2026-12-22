@@ -53,6 +53,98 @@ test('a new photo starts afresh, whatever was picked in the last one', async ({ 
   await expect(phone.locator('.mark.is-marked')).toHaveCount(0);
 });
 
+test('a button in the list stays under the finger, and a tap beside it picks the book', async ({ phone }) => {
+  await menu(phone, 'Lens: show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  const card = phone.getByRole('listitem').filter({ hasText: 'Piranesi' });
+  const bought = card.getByRole('button', { name: 'I bought it' });
+  const at = (await bought.boundingBox())!;
+  const finger = await phone.context().newCDPSession(phone);
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x + at.width / 2, y: at.y + at.height / 2 }] });
+  await phone.waitForTimeout(120); // as long as a finger stays down
+  expect(await bought.boundingBox()).toEqual(at);
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(phone.getByRole('dialog', { name: 'Where will Piranesi stand?' })).toBeVisible();
+  await phone.goBack();
+  await expect(phone.locator('.mark.is-marked')).toHaveCount(0);
+
+  await card.getByRole('heading').tap();
+  await expect(phone.locator('.mark.is-marked')).toHaveCount(1);
+  await expect(card.getByRole('button', { name: 'Tell me about it' })).toBeVisible();
+});
+
+test('a book that the server refuses is not said to be in the library', async ({ phone }) => {
+  await menu(phone, 'Lens: show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
+  await phone.route('**/api/ops', async (route) => {
+    const { ops } = route.request().postDataJSON();
+    await route.fulfill({ json: { results: ops.map(({ id }: { id: string }) => ({ id, ok: false, error: 'That shelf doesn’t exist' })) } });
+  });
+  await card.getByRole('button', { name: 'I bought it' }).tap();
+  await phone.getByRole('button', { name: 'Decide later' }).tap();
+  await expect(phone.getByRole('status').filter({ hasText: 'That shelf doesn’t exist' })).toBeVisible();
+  await expect(card).toContainText(/Not (found )?in your library/);
+  await phone.unroute('**/api/ops');
+  await card.getByRole('button', { name: 'I bought it' }).tap();
+  await phone.getByRole('button', { name: 'Decide later' }).tap();
+  await expect(card).toContainText('You have it');
+});
+
+test('a book that was bought and then taken out again can be bought once more', async ({ phone }) => {
+  await menu(phone, 'Lens: show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
+  await card.getByRole('button', { name: 'I bought it' }).tap();
+  await phone.getByRole('button', { name: 'Decide later' }).tap();
+  await expect(card).toContainText('You have it');
+  await card.getByRole('link', { name: 'Open' }).tap();
+  await phone.getByRole('button', { name: 'More', exact: true }).tap();
+  await phone.getByText("We don't have this any more").tap();
+  await expect(phone.locator('.lens')).toBeVisible();
+  await expect(card).toContainText(/Not (found )?in your library/);
+  await expect(card.getByRole('button', { name: 'I bought it' })).toBeVisible();
+});
+
+test('a book that is tapped once more in the photo comes back into the list', async ({ phone }) => {
+  await menu(phone, 'Lens: show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  const list = phone.locator('.verdicts');
+  await list.evaluate((ul) => (ul.style.maxHeight = '120px')); // a small phone
+  const mark = phone.locator('.mark').last();
+  const card = phone.locator('.verdicts .is-marked');
+  await mark.tap();
+  await expect(card).toBeInViewport();
+  await list.evaluate((ul, down) => ul.scrollTo({ top: down ? ul.scrollHeight : 0, behavior: 'instant' }), (await card.getAttribute('data-n')) !== (await list.locator('li').last().getAttribute('data-n')));
+  await expect(card).not.toBeInViewport();
+  await mark.tap();
+  await expect(card).toBeInViewport();
+});
+
+test('back closes the talk before the photo, also when the photo came last', async ({ phone }) => {
+  await menu(phone, 'Lens: show me a book').tap();
+  // A large photo takes a while to open.
+  await phone.evaluate(() => {
+    const open = window.createImageBitmap.bind(window) as (photo: ImageBitmapSource) => Promise<ImageBitmap>;
+    const ready = new Promise<void>((done) => window.addEventListener('ready', () => done()));
+    window.createImageBitmap = (async (photo: ImageBitmapSource) => (await ready, open(photo))) as typeof createImageBitmap;
+  });
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  await phone.getByRole('button', { name: /^(Ask|Tap and ask)/ }).tap();
+  await expect(phone.locator('.answer')).toBeVisible();
+  await phone.evaluate(() => window.dispatchEvent(new Event('ready')));
+  await expect(phone.locator('.shot')).toBeVisible();
+
+  await phone.goBack();
+  await expect(phone.locator('.answer')).toHaveCount(0);
+  await expect(phone.getByRole('article')).toHaveCount(3);
+  await phone.goBack();
+  await expect(phone.locator('.shot')).toHaveCount(0);
+  await expect(phone).toHaveURL(/\/lens$/);
+  await phone.goBack();
+  await expect(phone).not.toHaveURL(/\/lens/);
+});
+
 test('looking for a book: which way to go, and then which one it is', async ({ phone }) => {
   await openBook(phone, 'The Hobbit');
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();

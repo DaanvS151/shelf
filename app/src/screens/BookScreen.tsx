@@ -13,12 +13,13 @@ import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { change } from '../data/store';
+import { change, changeWithUndo } from '../data/store';
 import { heldIn } from '../data/types';
-import type { Copy, Item, ReadStatus } from '../data/types';
+import type { Candidate, Copy, Id, Item, ReadStatus } from '../data/types';
 import { useLoad } from '../lib/hooks';
 import { go, goBack } from '../lib/router';
 import { capital, plural, volumeNumber, when, whoIs } from '../lib/text';
+import { writtenBy } from '../lib/written';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
 /** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
@@ -35,7 +36,9 @@ const language = (code: string) =>
     .join(' and ');
 
 export function BookScreen({ library, id, copyId }: { library: Library; id: string; copyId?: string }) {
-  const book = library.book(id);
+  // It turned out to be another book, or that was taken back: this is still the page of this copy.
+  const asked = library.copies.get(copyId ?? '');
+  const book = library.book(asked && asked.work !== id && !asked.contents?.includes(id) ? asked.work : id);
   const [open, setOpen] = useState<'lend' | 'move' | 'menu' | 'wrong' | 'history'>();
   if (!book) {
     return (
@@ -61,6 +64,25 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
     if (copy.status === 'lent') return copy.loan && { kind: 'lend', copy: copy.id, to: copy.loan.to, since: copy.loan.since, due: copy.loan.due };
     return copy.status === 'out' ? { kind: 'take_out', copy: copy.id } : undefined;
   };
+  const correct = async ({ title, raw }: Candidate) => {
+    if (!copy) return;
+    const { work: was, authors } = library.book(copy.work)!;
+    setOpen(undefined);
+    const answer = await change({ kind: 'correct', copy: copy.id, book: raw });
+    if (!answer) return void toast('It is corrected as soon as there is a connection');
+    if (!answer.ok) return; // it has been said why
+    const other = answer.work !== was.id && { work_id: was.id };
+    const before = { source: 'manual', title: was.title, subtitle: was.subtitle, authors: authors.map((a) => a.name), ...other };
+    toast(`Corrected to ${title}`, { action: { label: 'Undo', run: () => void change({ kind: 'correct', copy: copy.id, book: before }) } });
+    if (other) go(`/book/${String(answer.work)}?copy=${copy.id}`, { replace: true });
+  };
+  const move = (shelf: Id) => {
+    setOpen(undefined);
+    const undo = changeWithUndo({ kind: 'move', copy: copy!.id, shelf });
+    toast(!item ? 'It has a place now' : copy!.status === 'lent' ? `Moved. ${copy!.loan?.to ?? 'Somebody'} still has it` : 'Moved', { action: { label: 'Undo', run: () => void undo() } });
+  };
+  /** Without a place it can't be taken from there, or go back to it. */
+  const homeless = copy && !item && (copy.status === 'on_shelf' || copy.status === 'out');
   const undoable = (text: string, what: Parameters<typeof change>[0], undo?: Parameters<typeof change>[0]) => {
     void change(what);
     toast(text, undo && { action: { label: 'Undo', run: () => void change(undo) } });
@@ -103,35 +125,34 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
 
         {copy && (
           <div className="actions">
-            {copy.status === 'on_shelf' ? (
-              <>
-                <button type="button" onClick={() => undoable('Off the shelf', { kind: 'take_out', copy: copy.id }, { kind: 'put_back', copy: copy.id })}>
-                  <ArrowUpFromLine aria-hidden />
-                  Take out
-                </button>
-                <button type="button" onClick={() => setOpen('lend')}>
-                  <HandHeart aria-hidden />
-                  Lend
-                </button>
-              </>
+            {homeless ? (
+              <button type="button" className="is-main" onClick={() => setOpen('move')}>
+                <Move aria-hidden />
+                Put it on a shelf
+              </button>
+            ) : copy.status === 'on_shelf' ? (
+              <button type="button" onClick={() => undoable('Off the shelf', { kind: 'take_out', copy: copy.id }, { kind: 'put_back', copy: copy.id })}>
+                <ArrowUpFromLine aria-hidden />
+                Take out
+              </button>
             ) : (
-              <>
-                <button type="button" className="is-main" onClick={() => undoable('Back on the shelf', { kind: 'put_back', copy: copy.id }, backAgain())}>
-                  <Undo2 aria-hidden />
-                  It's back
-                </button>
-                {copy.status === 'out' && (
-                  <button type="button" onClick={() => setOpen('lend')}>
-                    <HandHeart aria-hidden />
-                    Lend
-                  </button>
-                )}
-              </>
+              <button type="button" className="is-main" onClick={() => undoable(item ? 'Back on the shelf' : "It's back", { kind: 'put_back', copy: copy.id }, backAgain())}>
+                <Undo2 aria-hidden />
+                It's back
+              </button>
             )}
-            <button type="button" onClick={() => setOpen('move')}>
-              <Move aria-hidden />
-              Move
-            </button>
+            {(copy.status === 'on_shelf' || copy.status === 'out') && (
+              <button type="button" onClick={() => setOpen('lend')}>
+                <HandHeart aria-hidden />
+                Lend
+              </button>
+            )}
+            {!homeless && (
+              <button type="button" onClick={() => setOpen('move')}>
+                <Move aria-hidden />
+                Move
+              </button>
+            )}
             {item && (
               <button type="button" onClick={() => go(`/explore?item=${item.id}`)}>
                 <Cube aria-hidden />
@@ -150,8 +171,8 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                   <Link key={c.id} replace to={`/book/${work.id}?copy=${c.id}`} className={c === copy ? 'is-here' : ''}>
                     {place && <Spine item={place} title={work.title} scale={0.3} />}
                     <span>
-                      {statusLine(c) ?? (place ? capital(place.where.shelf || place.where.unit) : 'Place unknown')}
-                      <small>{[place?.where.room, c.publisher].filter(Boolean).join(' · ')}</small>
+                      {statusLine(c) ?? (place ? capital(place.where.shelf || place.where.unit) : 'No place yet')}
+                      <small>{[place && capital(place.where.spot), place?.where.room, c.publisher].filter(Boolean).join(' · ')}</small>
                     </span>
                   </Link>
                 );
@@ -200,10 +221,11 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         <Yours library={library} book={book} />
 
         {book.authors.slice(0, 2).map((author) => {
-          const others = library.booksBy(author.id).filter((b) => b.work.id !== work.id);
+          const { books } = writtenBy(library, author.id);
+          const others = books.filter((b) => b.work.id !== work.id && b !== inside);
           if (!author.bio && !others.length) return null;
           return (
-            <Section key={author.id} title={author.name} more={others.length > 0 && <Link to={`/author/${author.id}`}>All {others.length + 1}</Link>}>
+            <Section key={author.id} title={author.name} more={others.length > 0 && <Link to={`/author/${author.id}`}>All {books.length}</Link>}>
               {author.bio && <About text={author.bio} lines={4} />}
               {others.length > 0 && (
                 <div className="covers">
@@ -223,26 +245,19 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
       {open === 'move' && copy && (
         <ShelfPicker
           library={library}
-          title={copy.status === 'lent' ? 'Where does it belong?' : 'Where does it stand now?'}
+          title={copy.status === 'lent' ? 'Where does it belong?' : homeless ? 'Where does it stand?' : 'Where does it stand now?'}
           at={item?.shelf}
           onClose={() => setOpen(undefined)}
-          onPick={(shelf) => {
-            setOpen(undefined);
-            undoable(copy.status === 'lent' ? `Moved. ${copy.loan?.to ?? 'Somebody'} still has it` : 'Moved', { kind: 'move', copy: copy.id, shelf }, item && { kind: 'restore', copy: copy.id });
-          }}
+          onPick={move}
         />
       )}
       {open === 'wrong' && copy && (
         <BookPicker
           title="Which book is it?"
-          start={work.title}
+          start={(inside ?? book).work.title}
+          by={(inside ?? book).authors.map((a) => a.name).join(' & ')}
           onClose={() => setOpen(undefined)}
-          onPick={async (candidate) => {
-            setOpen(undefined);
-            const answer = await change({ kind: 'correct', copy: copy.id, book: candidate.raw });
-            if (answer) toast(`Corrected to ${candidate.title}`);
-            if (answer?.work) go(`/book/${String(answer.work)}?copy=${copy.id}`, { replace: true });
-          }}
+          onPick={(candidate) => void correct(candidate)}
         />
       )}
       {open === 'history' && copy && <History copy={copy} onClose={() => setOpen(undefined)} />}
@@ -280,11 +295,13 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
 function Whereabouts({ library, book, copy, item, inside }: { library: Library; book: Book; copy: Copy; item?: Item; inside?: Book }) {
   const away = statusLine(copy);
   const unit = item && library.shelves.get(item.shelf)?.unit;
+  const spot = capital([item?.where.shelf, item?.where.spot].filter(Boolean).join(': ') || 'Exact spot not measured yet');
+  const end = spot.lastIndexOf(' ') + 1; // the last word keeps the arrow with it
   return (
     <section className="where">
       {away && <p className="where__away">{away}</p>}
       {inside && (
-        <p>
+        <p className="where__inside">
           Part of <Link to={`/book/${inside.work.id}?copy=${copy.id}`}>{inside.work.title}</Link>
         </p>
       )}
@@ -296,15 +313,18 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
               {item.where.room}, {item.where.unit}
             </h2>
             <p>
-              {capital([item.where.shelf, item.where.spot].filter(Boolean).join(': ') || 'Exact spot not measured yet')}
-              <ChevronRight aria-hidden />
+              {spot.slice(0, end)}
+              <span className="where__end">
+                {spot.slice(end)}
+                <ChevronRight aria-hidden />
+              </span>
             </p>
           </Link>
           {!item.box && item.where.shelf && <p className="hint">Its exact spot comes with the next photo of this shelf.</p>}
           {unit && <PlacePhoto item={item} unit={unit} alt={`${book.work.title} on the shelf`} />}
         </>
       ) : (
-        copy.status === 'on_shelf' && <p>Place unknown. Move it to a shelf, or scan the shelf it stands on.</p>
+        copy.status === 'on_shelf' && <p>No place yet. Put it on a shelf, or scan the shelf it stands on.</p>
       )}
       {copy.status === 'missing' && !item && <LastSeen key={copy.id} copy={copy} />}
       {(copy.status === 'on_shelf' || copy.status === 'missing') && (

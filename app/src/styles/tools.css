@@ -1251,7 +1251,7 @@ li.is-marked .chip {
   color: var(--ink);
   box-shadow: 0 1px 2px rgb(10 25 40 / 0.13);
 }
-.wished li > span {
+.wished li > span:not(.cover) {
   display: grid;
   flex: 1;
   min-width: 0;
@@ -1300,6 +1300,22 @@ li.is-marked .chip {
 }
 .mentioned a > span:last-child {
   display: grid;
+  line-height: 1.3;
+}
+.mentioned__thing {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--wall);
+  color: #fff;
+}
+.mentioned a > span:not(.mentioned__thing, .cover) {
+  flex: 1;
+  display: grid;
+  min-width: 0;
   line-height: 1.3;
 }
 .mentioned b {
@@ -1468,6 +1484,11 @@ li.is-marked .chip {
   height: 19px;
 }
 
+.found h3 {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
 /* --------------------------------------------------------------------- a new place */
 
 .place-new {
@@ -1477,6 +1498,18 @@ li.is-marked .chip {
 }
 .place-new > .page {
   width: 100%;
+}
+.saving {
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: 80dvh;
+  text-align: center;
+}
+.saving img {
+  max-height: 44dvh;
+  border-radius: var(--round);
+  animation: breathe 0.9s ease-in-out infinite alternate;
 }
 .place-new:has(.stage) {
   height: 100dvh;

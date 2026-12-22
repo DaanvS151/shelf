@@ -3,8 +3,10 @@ import type { Scan } from '../api';
 import type { Change, Copy, Item, Point, Snapshot, Unit } from '../data/types';
 import { bounds, project } from '../lib/geometry';
 import { keepPicture } from './packs';
-import { build, Scans } from './scan';
+import { build, inFront, Scans } from './scan';
+import type { Seen } from './reading';
 import { Shelf, type Raw } from './shelf';
+import { askOf } from '../lib/report';
 
 let taken = 0; // no two photos are the same
 const TOP = ['Dune / Frank Herbert', 'Emma / Jane Austen', 'Stoner / John Williams', 'Beloved / Toni Morrison', 'Mort / Terry Pratchett'];
@@ -477,14 +479,163 @@ describe('a book that somebody holds up', () => {
     scans.place(id, photo, undefined, true);
     await read(id);
     expect(scans.get(id).captures).toMatchObject([{ loose: [{ title: 'Solaris' }] }]);
+    readings.push(row(...behind));
     scans.place(id, photo, 'low'); // no, it was a shelf after all
-    expect(scans.get(id).captures).toMatchObject([{ loose: undefined, shelf: 'low', placed: true }]);
+    await read(id);
+    expect(scans.get(id).captures).toMatchObject([{ loose: undefined, shelf: 'low', placed: true, found: behind.length }]);
     readings.push([], []);
     const { id: blur } = await scans.add(id, new Blob([`photo ${++taken}`]));
     await read(id);
     scans.place(id, blur, undefined, true);
     await read(id);
     expect(scans.get(id).captures![1].loose).toEqual([]);
+  });
+});
+
+describe('one large book on a photo', () => {
+  const SIZE = { width: 1600, height: 1200 };
+  const thing = (title: string | undefined, box: Seen['box'], more: Partial<Seen> = {}): Seen => ({ book: title ? { title, authors: [], series: [] } : undefined, confidence: 0.95, flat: false, lean: 0, image: '', box, ...more });
+  /** Thin spines in a row, all with their feet on the board. */
+  const spines = (count: number, from = 20, foot = 900) => Array.from({ length: count }, (_, n) => thing(`Volume ${n}`, [from + n * 26, foot - 700, from + 22 + n * 26, foot]));
+  const facing = (x0: number, foot = 900, w = 240, h = 600) => thing('Kookboek', [x0, foot - h, x0 + w, foot]);
+  const held = (seen: Seen[], known = false) => inFront(seen, SIZE, known).map((s) => s.book?.title);
+
+  it.each([
+    ['faces the room next to a row', [...spines(20), facing(600)]],
+    ['is an atlas between two halves of a row', [...spines(5), facing(200, 905, 300, 660), ...spines(5, 520)]],
+    ['is a box with the volumes in it', [...spines(8), facing(300), ...[0, 1, 2, 3].map((n) => thing(`Part ${n}`, [310 + n * 55, 330, 360 + n * 55, 890]))]],
+    ['stands next to a stack', [...[0, 1, 2, 3, 4].map((n) => thing(`Lying ${n}`, [100, 700 + n * 40, 400, 738 + n * 40], { flat: true })), facing(500)]],
+    ['is seen on a photo that isn’t quite level', [...spines(20, 20, 930), facing(600, 880)]],
+    ['has a box that is a little too wide, over the spine next to it', [...spines(6), facing(164, 900, 240, 640)]],
+    ['stands on a pile', [...[0, 1, 2, 3, 4].map((n) => thing(`Lying ${n}`, [100, 700 + n * 40, 400, 738 + n * 40], { flat: true })), facing(130, 702, 200, 480)]],
+  ] as [string, Seen[]][])('stands on the shelf when it %s', (_, seen) => {
+    expect(held(seen)).toEqual([]);
+    expect(held(seen, true)).toEqual([]);
+  });
+
+  it.each([
+    ['covers a part of the row', [...spines(6), facing(110, 760), thing('Behind it', [340, 200, 362, 900])], 'Kookboek'],
+    ['fills a good part of the photo, with a few spines beside it', [...spines(3), facing(300, 900, 350, 700)], 'Kookboek'],
+    ['hangs in the air', [...spines(6, 20, 990).map((s) => ({ ...s, box: [s.box[0], 850, s.box[2], 990] as Seen['box'] })), facing(500, 800, 200, 400)], 'Kookboek'],
+  ] as [string, Seen[], string][])('is in somebody’s hand when it %s', (_, seen, title) => {
+    expect(held(seen)).toEqual([title]);
+    expect(held(seen, true)).toEqual([title]);
+  });
+
+  it('is on the shelf in case of doubt, when many spines were read and we know which shelf it is', () => {
+    const seen = [...spines(20), facing(300, 840)];
+    expect(held(seen)).toEqual(['Kookboek']);
+    expect(held(seen, true)).toEqual([]);
+    expect(held([...seen, facing(700, 840, 200, 500)].map((s, n) => ({ ...s, held: n === 21 })), true)).toEqual(['Kookboek']); // the reader says so
+  });
+});
+
+/** Twenty books that nobody would take for one another, and their spines as thin as they are. */
+const MANY = ['Moon', 'River', 'Glass', 'Storm', 'Winter', 'Harbour', 'Orchid', 'Bridge', 'Candle', 'Desert', 'Engine', 'Falcon', 'Garden', 'Hammer', 'Island', 'Jungle', 'Kettle', 'Ladder', 'Mirror', 'Needle'].map((t, n) => `${t} / Writer ${n}`);
+const thin = (books: string[]) => row(...books.map((book, n): Raw => ({ text: titleOf(book), title: titleOf(book), authors: [parts(book)[1]], box: [20 + n * 26, 200, 42 + n * 26, 900] })));
+const COOKBOOK: Raw = { kind: 'book', title: 'Kookboek', authors: ['Heilie Pienaar'], confidence: 0.95, box: [600, 300, 840, 900] };
+
+describe('a full shelf with one book facing the room', () => {
+  it('is read as a shelf, also when nothing stood there yet', async () => {
+    const { scan, standing } = preview(library({ top: TOP, low: [] }));
+    const done = await scan(['low', [...thin(MANY), COOKBOOK]]);
+    expect(done).toMatchObject({ lost: 0, shelves: ['low'], counts: { new: 21 } });
+    expect(done.captures![0].loose).toBeUndefined();
+    expect(standing('low')).toHaveLength(21);
+  });
+
+  it.each([['beside them', 345], ['in front of a few', 250]])('is recognised when nobody said which it is, the book %s', async (_, x) => {
+    const dozen = MANY.slice(0, 12);
+    const { scan } = preview(library({ top: dozen, low: [] }));
+    const done = await scan([undefined, [...thin(dozen), { ...COOKBOOK, box: [x, 300, x + 240, 900] }]]);
+    expect(done).toMatchObject({ lost: 0, shelves: ['top'], counts: { unchanged: 12, new: 1 } });
+  });
+});
+
+describe('what a person says about a photo', () => {
+  const start = async (p: ReturnType<typeof preview>, reading: Raw[] | Promise<Raw[]>, shelf?: string) => {
+    const { id } = p.scans.start();
+    p.readings.push(reading);
+    const { id: photo } = await p.scans.add(id, new Blob([`photo ${++taken}`]), shelf);
+    return { id, photo };
+  };
+  const ONE = row({ title: 'Moon', authors: ['Writer 0'], held: true, box: [20, 200, 42, 900] });
+
+  it('may be wrong at first: after "one book" a shelf is read as a shelf again', async () => {
+    const p = preview(library({ top: TOP, low: [] }));
+    const { id, photo } = await start(p, thin(MANY));
+    await p.read(id);
+    p.readings.push(ONE);
+    p.scans.place(id, photo, undefined, true);
+    await p.read(id);
+    p.readings.push(thin(MANY));
+    p.scans.place(id, photo, 'low');
+    p.scans.finish(id);
+    await vi.waitFor(() => expect(p.scans.get(id).status).toBe('done'), PATIENT);
+    expect(p.scans.get(id)).toMatchObject({ lost: 0, shelves: ['low'], counts: { new: 20 } });
+  });
+
+  it('counts for more than how it looks', async () => {
+    const p = preview();
+    const { id, photo } = await start(p, [...thin(MANY), COOKBOOK]);
+    await p.read(id);
+    expect(p.scans.get(id).captures![0].loose).toBeUndefined();
+    p.readings.push([...thin(MANY), COOKBOOK]);
+    p.scans.place(id, photo, undefined, true);
+    await p.read(id);
+    expect(p.scans.get(id).captures).toMatchObject([{ loose: [{ title: 'Kookboek' }] }]);
+  });
+
+  it('counts while it is still being read too', async () => {
+    const p = preview();
+    let late: (read: Raw[]) => void = () => {};
+    const { id, photo } = await start(p, new Promise((done) => (late = done)));
+    await vi.waitFor(() => expect(p.readings).toEqual([]), PATIENT); // it is being read
+    p.readings.push(ONE);
+    p.scans.place(id, photo, undefined, true);
+    await vi.waitFor(() => expect(p.scans.get(id).captures).toMatchObject([{ status: 'done', loose: [{ title: 'Moon' }] }]), PATIENT);
+    late(row(...STRANGERS)); // the reading that was broken off has nothing to say any more
+    await new Promise((next) => setTimeout(next, 20));
+    expect(p.scans.get(id).captures).toMatchObject([{ status: 'done', found: 1, loose: [{ title: 'Moon' }] }]);
+    expect(p.readings).toEqual([]);
+  });
+
+  it('is the last shelf that was given with it', async () => {
+    const p = preview();
+    const { id } = p.scans.start();
+    p.readings.push(row(...STRANGERS));
+    const photo = new Blob([`photo ${++taken}`]);
+    await p.scans.add(id, photo, 'top');
+    await p.read(id);
+    expect(await p.scans.add(id, photo, 'low')).toMatchObject({ shelf: 'low' });
+    expect(await p.scans.add(id, photo)).toMatchObject({ shelf: 'low' });
+    expect(p.scans.get(id).captures).toMatchObject([{ shelf: 'low' }]);
+  });
+
+  it('is asked again when the shelf is gone by the time that the photo is read', async () => {
+    const p = preview();
+    const done = await p.scan(['top', Object.assign(new Error('no'), { code: 'image_rejected' })]);
+    p.shelf.set({ units: [{ ...bookcase, compartments: bookcase.compartments.slice(1) }], items: p.shelf.data.items.filter((i) => i.shelf !== 'top') });
+    for (const [spines, more] of [[STRANGERS, { shelves: [], lost: 1 }], [LOW, { shelves: ['low'], lost: 0 }]] as const) {
+      const again = more.lost ? done : await p.scan(['low', Object.assign(new Error('no'), { code: 'image_rejected' })]);
+      p.readings.push(row(...spines));
+      const { scan: next } = p.scans.place(again.id, again.captures![0].id);
+      await p.read(next!);
+      p.scans.finish(next!);
+      await vi.waitFor(() => expect(p.scans.get(next!).status).toBe('done'), PATIENT);
+      expect(p.scans.get(next!)).toMatchObject(more);
+      expect(askOf(p.scans.get(next!).captures![0])).toBe(more.lost ? 'shelf' : undefined);
+    }
+  });
+
+  it('is asked again when the shelf goes while the photo is waiting to be compared', async () => {
+    const p = preview();
+    const { id } = await start(p, row(...STRANGERS), 'top');
+    await p.read(id);
+    p.shelf.set({ units: [{ ...bookcase, compartments: bookcase.compartments.slice(1) }], items: p.shelf.data.items.filter((i) => i.shelf !== 'top') });
+    p.scans.finish(id); // removed on another phone: nobody told this scan
+    await vi.waitFor(() => expect(p.scans.get(id).status).toBe('done'), PATIENT);
+    expect(askOf(p.scans.get(id).captures![0])).toBe('shelf');
   });
 });
 
@@ -665,6 +816,18 @@ describe('a new bookcase', () => {
       await new Promise((next) => setTimeout(next, 700));
       expect(saved.at(-1)).toEqual([]);
       expect(scans.list()).toEqual([]);
+    });
+
+    it('has no book in somebody’s hand, and its shelves are the ones that were pointed out', async () => {
+      const { scans, shelf, readings } = preview();
+      const unit = build({ ...place, rows: [1, 1] }, 'C', 'r', photo);
+      shelf.set({ units: [...shelf.data.units, unit] });
+      readings.push([...thin(MANY.slice(0, 3)), { ...COOKBOOK, title: 'The Lord of the Rings', box: [300, 200, 700, 900] }], row(...LOW));
+      const id = await scans.overview(unit, (await createImageBitmap(new Blob())) as ImageBitmap);
+      await vi.waitFor(() => expect(scans.get(id).status).toBe('done'), PATIENT);
+      const done = scans.get(id);
+      expect(done.captures!.map((c) => [c.loose, c.elsewhere, c.shelf])).toEqual(unit.compartments.map((c) => [undefined, undefined, c.id]));
+      expect(done).toMatchObject({ lost: 0, counts: { new: 7 } });
     });
 
     it('is filled from that one photo, shelf by shelf, and marked as seen from afar', async () => {

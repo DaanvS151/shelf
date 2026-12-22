@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from 'react';
 import { api, Offline, type Named } from '../api';
 import type { Id } from '../data/types';
+import { whenBack } from './again';
 import { keep } from './keep';
 import { persona, personaOf } from './persona';
 import { shrink } from './photo';
@@ -13,6 +14,8 @@ export interface Said {
   text: string;
   /** Books named in it for the first time, in order. */
   books: Id[];
+  /** Ornaments named in it. */
+  things?: Id[];
   /** Books that aren't here, to put on the wish list. */
   wishes?: Named[];
 }
@@ -27,6 +30,8 @@ export interface Exchange {
   about?: string;
   said: Said[];
   trouble?: string;
+  /** Another question came before there was an answer to this one; the answer to that is for both. */
+  joined?: true;
 }
 
 export interface TalkState extends Exchange {
@@ -37,6 +42,14 @@ export interface TalkState extends Exchange {
   aloud: boolean;
   /** What was said before this. */
   past: Exchange[];
+  /** The talk before this one. It can come back until something is asked. */
+  before?: Earlier;
+}
+
+/** A talk that made way for a new one. */
+interface Earlier {
+  id: string;
+  past: Exchange[];
 }
 
 export interface Talk extends TalkState {
@@ -46,15 +59,16 @@ export interface Talk extends TalkState {
   answer: string;
   books: Id[];
   ask: (text: string, how?: { aloud?: boolean; photo?: Blob }) => Promise<void>;
-  /** The last question once more, when its answer went wrong. */
-  again: () => void;
+  /** A question that got no answer once more: this one, or else the last. */
+  again: (question?: Exchange) => void;
   listen: () => void;
   type: () => string;
   stop: () => void;
   /** That was the question; no need to wait for the silence after it. */
   done: () => void;
-  /** Clear what was said; the next question starts a new conversation. What it gives brings the old one back. */
-  forget: () => () => void;
+  /** Clear what was said; the next question starts a new conversation. Until then the old one can come back. */
+  forget: () => void;
+  bringBack: () => void;
   /** How loud it is now, 0 to 1. */
   level: RefObject<number>;
   /** A question that is typed but not asked yet: it is still there after a look at something else. */
@@ -72,7 +86,7 @@ const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …`
 
 const OFFLINE = 'No connection to the library at home. Search still works.';
 const BROKEN = 'The answer broke off halfway.';
-const EMPTY = 'No answer came. Try again.';
+const EMPTY = 'No answer came.';
 const offline = (error: unknown) => error instanceof Offline || globalThis.navigator?.onLine === false;
 /** What a browser says when a connection drops is for programmers. */
 const troubleWith = (error: unknown) => (error instanceof Offline ? OFFLINE : error instanceof TypeError ? BROKEN : (error as Error).message || EMPTY);
@@ -109,23 +123,31 @@ interface Kept {
   id: string;
   at: number;
   past: Exchange[];
+  before?: Earlier;
 }
 
 const LIFETIME = 3 * 3600_000; // as long as the server knows what was said
 const LONGEST = 40;
 
-const NOTHING = { heard: '', said: [], photo: undefined, about: undefined, trouble: undefined, doing: undefined };
+const NOTHING = { heard: '', said: [], photo: undefined, about: undefined, trouble: undefined, joined: undefined, doing: undefined };
 /** Somebody tapped stop, or asked something else, before there was an answer. */
 export const STOPPED = 'Stopped before the answer came.';
-const closed = (e: Exchange): Exchange => (e.said.length || e.trouble ? e : { ...e, trouble: STOPPED });
-const settle = ({ past, heard, said, photo, about, trouble }: TalkState): Exchange[] =>
-  heard || said.length ? [...past, closed({ heard, said, photo, about, trouble })] : past;
+const closed = (e: Exchange): Exchange => (e.said.length || e.trouble || e.joined ? e : { ...e, trouble: STOPPED });
+const settle = ({ past, heard, said, photo, about, trouble }: TalkState, joined?: true): Exchange[] =>
+  heard || said.length ? [...past, closed({ heard, said, photo, about, trouble, ...(joined && { joined }) })] : past;
 
 /** What they asked last and never got an answer to: they still see it, so they may well mean it. */
 function unanswered(past: Exchange[]): string {
   const from = past.findLastIndex((e) => e.said.length) + 1;
-  const asked = past.slice(from).slice(-3).map((e) => `"${e.heard}"`);
-  return asked.length ? `Just before this they asked ${asked.join(', then ')}, and got no answer to it.` : '';
+  const open = past.slice(from).slice(-3);
+  const asked = (all: Exchange[]) => all.map((e) => `"${e.heard}"`).join(', then ');
+  const [both, stopped] = [open.filter((e) => e.joined), open.filter((e) => !e.joined)];
+  return [
+    stopped.length && `Just before this they asked ${asked(stopped)}, and got no answer to it.`,
+    both.length && `While you were still thinking about ${asked(both)}, they added this. Answer both in one go, the first one first, unless this one takes its place.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 // ----------------------------------------------------------------------------------- talking
@@ -151,8 +173,12 @@ export class Conversation {
   private watched = false;
   private running?: AbortController;
   private hearing?: Hearing;
-  private photo?: Blob;
+  /** What was shown with a question, under the address it has on the screen. */
+  private readonly photos = new Map<string, Blob>();
+  /** Calls off the next try. */
   private waiting?: () => void;
+  /** How often this question found no connection. */
+  private failed = 0;
   private byHand = false;
   private readonly listeners = new Set<() => void>();
 
@@ -169,7 +195,7 @@ export class Conversation {
     }
     if (kept && Date.now() - kept.at < LIFETIME) [this.id, this.at] = [kept.id, kept.at];
     else kept = undefined;
-    this.state = { ...NOTHING, phase: 'idle', aloud: false, past: (kept?.past ?? []).map(closed) };
+    this.state = { ...NOTHING, phase: 'idle', aloud: false, past: (kept?.past ?? []).map(closed), before: kept?.before };
   }
 
   /** Whether it can be forgotten: nothing was said, or it was long ago. */
@@ -193,9 +219,11 @@ export class Conversation {
 
   private store() {
     this.at = Date.now();
-    const past = settle(this.state).slice(-LONGEST);
     // A photo lives as long as the page does.
-    keep.set(this.name!, past.length ? JSON.stringify({ id: this.id, at: this.at, past: past.map(({ photo: _, ...rest }) => rest) } satisfies Kept) : undefined);
+    const lasting = (all: Exchange[]) => all.slice(-LONGEST).map(({ photo: _, ...rest }) => rest);
+    const { before } = this.state;
+    const kept: Kept = { id: this.id, at: this.at, past: lasting(settle(this.state)), before: before && { id: before.id, past: lasting(before.past) } };
+    keep.set(this.name!, kept.past.length || before ? JSON.stringify(kept) : undefined);
   }
 
   private quiet() {
@@ -203,7 +231,7 @@ export class Conversation {
     this.hearing?.cancel();
     this.hearing = undefined;
     this.level.current = 0;
-    if (this.waiting) globalThis.removeEventListener?.('online', this.waiting);
+    this.waiting?.();
     this.waiting = undefined;
     hush();
   }
@@ -245,24 +273,32 @@ export class Conversation {
     this.set((s) => ({ ...NOTHING, ...s.past.at(-1), past: s.past.slice(0, -1), phase: 'idle', ...(trouble && { trouble }) }));
   }
 
-  ask = (text: string, how: Omit<How, 'about'> = {}) => this.put(text, how, settle(this.state));
+  ask = (text: string, how: Omit<How, 'about'> = {}) => {
+    const { phase } = this.state;
+    if (phase === 'answering') this.stop();
+    this.failed = 0;
+    return this.put(text, how, settle(this.state, phase === 'thinking' || undefined));
+  };
 
-  again = () => {
+  again = (question?: Exchange) => {
     const all = settle(this.state);
-    const failed = all.at(-1);
-    if (failed) void this.put(failed.heard, { aloud: this.state.aloud, photo: this.photo, about: failed.about }, all.slice(0, -1));
+    const at = question ? this.state.past.indexOf(question) : -1; // the one of this moment isn't there yet
+    const failed = all.at(at);
+    if (failed?.heard) void this.put(failed.heard, { aloud: this.state.aloud, photo: this.photos.get(failed.photo ?? ''), about: failed.about }, all.filter((e) => e !== failed));
   };
 
   private async put(text: string, { aloud = false, photo, about: again }: How, past: Exchange[]) {
     this.quiet();
     const mine = (this.running = new AbortController());
     const over = () => mine.signal.aborted;
-    this.photo = photo;
+    const shown = photo && URL.createObjectURL(photo);
+    if (shown) this.photos.set(shown, photo);
     const { room } = persona;
     const { about, tells } = this.screen(again);
-    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, photo: photo && URL.createObjectURL(photo), about });
+    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, photo: shown, about, before: undefined });
     const readers: Reader[] = [];
     const named: [turn: number, book: Id][] = [];
+    const things: [turn: number, thing: Id][] = [];
     const wanted: [turn: number, book: Named][] = [];
     let answer = '';
     let read: Promise<void> | undefined;
@@ -276,7 +312,7 @@ export class Conversation {
           if (!more || n < turns.length - 1) read = reader.finish();
         });
       const those = <T>(all: [number, T][], n: number) => all.flatMap(([at, one]) => (at === n ? [one] : []));
-      const said = turns.map((turn, n) => ({ ...turn, books: those(named, n), wishes: those(wanted, n) }));
+      const said = turns.map((turn, n) => ({ ...turn, books: those(named, n), things: those(things, n), wishes: those(wanted, n) }));
       this.set((s) => ({ phase: said.length ? 'answering' : s.phase, doing: undefined, said }));
     };
     try {
@@ -299,6 +335,10 @@ export class Conversation {
           if (named.some(([, book]) => book === event.book)) continue;
           named.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.book]);
           tell(true);
+        } else if ('thing' in event) {
+          if (things.some(([, thing]) => thing === event.thing)) continue;
+          things.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.thing]);
+          tell(true);
         } else if ('wish' in event) {
           if (wanted.some(([, { title }]) => title === event.wish.title)) continue;
           wanted.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.wish]);
@@ -312,6 +352,7 @@ export class Conversation {
         }
       }
       if (over()) return;
+      this.failed = 0;
       if (!whole) throw new Error(BROKEN);
       tell(false);
       if (!this.state.said.length) throw new Error(EMPTY);
@@ -324,7 +365,7 @@ export class Conversation {
       if (over()) return;
       this.set({ phase: 'idle', doing: undefined, trouble: troubleWith(error) });
       // Nobody has to ask it again: that goes by itself as soon as there is a connection.
-      if (offline(error)) globalThis.addEventListener?.('online', (this.waiting = this.again));
+      if (offline(error)) this.waiting = whenBack(() => this.again(), this.failed++);
       return;
     }
     if (over()) return;
@@ -344,7 +385,8 @@ export class Conversation {
    */
   type = (): string => {
     this.byHand = true;
-    const { phase, heard } = this.state;
+    const { phase, heard, trouble } = this.state;
+    if (phase === 'idle' && Object.values(TROUBLE).includes(trouble ?? '')) this.set({ trouble: undefined }); // that was about the microphone
     if (phase !== 'listening') return '';
     this.stop();
     return heard;
@@ -371,19 +413,22 @@ export class Conversation {
     });
   }
 
-  /** Clear what was said; the next question starts a new conversation. The answer brings the old one back. */
-  forget = (): (() => void) => {
+  /** Clear what was said; the next question starts a new conversation. Until then the old one can come back. */
+  forget = () => {
     this.quiet();
-    const [id, past] = [this.id, settle(this.state)];
-    const { photo } = this;
-    [this.id, this.photo] = [crypto.randomUUID(), undefined];
+    const past = settle(this.state);
+    const before = past.length ? { id: this.id, past } : this.state.before;
+    this.id = crypto.randomUUID();
     this.draft.current = '';
-    this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
-    return () => {
-      this.quiet();
-      [this.id, this.photo] = [id, photo];
-      this.set({ ...NOTHING, phase: 'idle', past });
-    };
+    this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [], before });
+  };
+
+  bringBack = () => {
+    const { before } = this.state;
+    if (!before) return;
+    this.quiet();
+    this.id = before.id;
+    this.set({ ...NOTHING, phase: 'idle', past: before.past, before: undefined });
   };
 }
 
@@ -404,7 +449,8 @@ const onTidings = (tell: () => void) => (tidings.told.add(tell), () => void tidi
 
 /** Whether an answer waits in this talk. */
 export const useAnswerWaits = (name: string) => useSyncExternalStore(onTidings, () => tidings.of.has(name));
-
+/** Whether this talk is still going on: they left it with a question open, or with an answer they haven't seen. */
+export const goesOn = (name: string) => tidings.of.has(name) || (open.get(name)?.state.phase ?? 'idle') !== 'idle';
 
 function conversation(name: string | undefined, came?: (answer: Said[]) => void): Conversation {
   if (!name) return new Conversation();
@@ -432,8 +478,28 @@ export function useTalk(screen: Front, { see, name, came }: { see?: () => Promis
   const shown = (state.phase === 'listening' && !state.heard && state.past.at(-1)) || state;
   const answer = shown.said.map((s) => s.text).join('\n\n');
   const books = useMemo(() => shown.said.flatMap((s) => s.books), [shown.said]);
-  const { ask, again, listen, type, stop, done, forget, level, draft } = talk;
-  return { ...state, shown, answer, books, ask, again, listen, type, stop, done, forget, level, draft };
+  const { ask, again, listen, type, stop, done, forget, bringBack, level, draft } = talk;
+  return { ...state, shown, answer, books, ask, again, listen, type, stop, done, forget, bringBack, level, draft };
+}
+
+const WAITS = [
+  { after: 15_000, say: 'Still looking' },
+  { after: 45_000, say: 'Still at it' },
+];
+
+/** What they are doing, for whoever waits for the answer; after a while that they are still at it, and after a longer while `long`. */
+export function useWait({ phase, doing, heard }: TalkState): { line: string; long: boolean } {
+  const [long, setLong] = useState(0);
+  const waiting = phase === 'thinking' && heard;
+  useEffect(() => {
+    if (!waiting) return;
+    const timers = WAITS.map(({ after }, n) => setTimeout(() => setLong(n + 1), after));
+    return () => {
+      timers.forEach(clearTimeout);
+      setLong(0);
+    };
+  }, [waiting]);
+  return { line: long ? WAITS[long - 1].say : (doing ?? 'One moment'), long: long === WAITS.length };
 }
 
 /** Who is speaking at this moment. */

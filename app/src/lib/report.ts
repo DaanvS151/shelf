@@ -39,7 +39,7 @@ export function askOf(c: Pick<Capture, 'status' | 'loose' | 'found' | 'placed' |
   if (c.loose) return c.loose.length ? undefined : 'title';
   if (!c.found && (c.left || !c.placed || !c.spines?.length)) return 'empty';
   if (!c.placed) return 'shelf';
-  return c.elsewhere ? 'elsewhere' : undefined;
+  return c.elsewhere ? 'elsewhere' : c.left ? 'shelf' : undefined;
 }
 
 /** How many books there are on these photos. One that is on two of them is one book. */

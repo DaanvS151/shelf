@@ -41,6 +41,7 @@ describe('what only a person can say about a photo', () => {
     ['a shelf we know', { ...read, placed: true }, undefined],
     ['a shelf full of vases', { ...read, placed: true, found: 0, spines: [{ quad: [], state: 'object' }] }, undefined],
     ['books that stand on another shelf', { ...read, placed: true, elsewhere: 'low' }, 'elsewhere'],
+    ['one that nothing came of, whatever the reason', { ...read, placed: true, left: true }, 'shelf'],
     ['a book in somebody’s hand', { ...read, loose: [{}] }, undefined],
     ['a book that can’t be read', { ...read, loose: [] }, 'title'],
   ] as [string, Parameters<typeof askOf>[0], string | undefined][])('%s', (_, photo, ask) => expect(askOf(photo)).toBe(ask));

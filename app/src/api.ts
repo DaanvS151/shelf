@@ -139,6 +139,8 @@ export type LibrarianEvent =
   | { doing: string }
   /** The book just named in the text. */
   | { book: Id }
+  /** The ornament just named. */
+  | { thing: Id }
   /** A book just named that isn't in the house. */
   | { wish: Named }
   | { books: Id[]; done: true }

@@ -15,6 +15,7 @@ interface Shot {
   src: string;
   width: number;
   height: number;
+  /** What is pointed out, and where the camera goes. */
   quad: Point[];
 }
 
@@ -44,19 +45,15 @@ function frame(shot: Shot, W: number, H: number, near: boolean): View {
 export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: string }) {
   const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
   const shots = useMemo(() => {
-    const spot = item.box ? corners(item.box) : unit.compartments.find((c) => c.id === item.shelf)?.polygon;
-    const whole: Shot | undefined =
-      unit.photo && spot
-        ? {
-            src: picture(unit.photo.image, 1200),
-            width: unit.photo.width,
-            height: unit.photo.height,
-            quad: spot.map((p) => project(unit.photo!.fromFace, p)),
-          }
-        : undefined;
-    const own = item.photo && item.photo.quad.length === 4 ? item.photo : undefined;
-    const close: Shot | undefined =
-      own && own.image !== unit.photo?.image ? { ...own, src: picture(own.image) } : undefined;
+    const { photo } = unit;
+    const own = item.photo?.quad.length === 4 ? item.photo : undefined;
+    const close: Shot | undefined = own && own.image !== photo?.image ? { ...own, src: picture(own.image) } : undefined;
+    const onPhoto = (points?: Point[]) => points?.map((p) => project(photo!.fromFace, p));
+    const shelf = photo && onPhoto(unit.compartments.find((c) => c.id === item.shelf)?.polygon);
+    // What was measured on another photo lies a few centimetres off on this one, and that is a neighbour.
+    // So with a close photo the shelf is pointed out here, and the book in its own photo.
+    const spot = photo && (own && !close ? own.quad : !close && item.box ? onPhoto(corners(item.box)) : shelf);
+    const whole: Shot | undefined = spot && { ...photo, src: picture(photo.image, 1200), quad: spot };
     return { whole, close };
   }, [item, unit]);
 

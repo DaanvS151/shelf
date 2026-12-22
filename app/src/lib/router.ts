@@ -258,6 +258,9 @@ export function goBack(otherwise = '/') {
   else go(otherwise, { replace: true });
 }
 
+/** The name of the screen that back leads to. */
+export const beneath = () => (entry.under ? parse(entry.under).name : undefined);
+
 /** Where a row of steps that is done leads to. */
 let landing: { path: string; still?: boolean; further?: boolean; from?: HTMLElement | null } | undefined;
 

@@ -21,7 +21,7 @@ import { Refusal, Shelf, type Found } from './shelf';
  * text (aside.ts). An earlier version of this preview had it right here, as `photo`.
  */
 export interface OpenScan extends Pick<Session, 'id' | 'status' | 'started' | 'overview' | 'error'> {
-  shots: (Capture & Pick<Shot, 'exact' | 'seen' | 'said' | 'sum'> & { aside?: boolean; photo?: string })[];
+  shots: (Capture & Pick<Shot, 'exact' | 'seen' | 'said' | 'asHand' | 'sum'> & { aside?: boolean; photo?: string })[];
 }
 
 /** A finished scan as it is kept. */
@@ -41,12 +41,14 @@ interface Shot extends Capture {
   exact?: boolean;
   /** What somebody said it shows. */
   said?: 'hand' | 'shelf';
+  /** It was read for the book in somebody's hand only: what stands behind that was left out. */
+  asHand?: boolean;
   /** Its shelf was compared with it, so it belongs to its scan for good. */
   used?: boolean;
   seen?: Seen[];
   /** What has been read while it is still being read. */
   sofar?: Read[];
-  /** Breaks off the reading. */
+  /** Breaks off the reading, and tells it from an earlier one. */
   stop?: AbortController;
 }
 
@@ -59,8 +61,10 @@ interface Session extends Omit<Scan, 'captures' | 'photos' | 'undoable'> {
 
 const DAY = 24 * 3600 * 1000;
 const UNDO = 5; // only the latest scans can be undone
-/** A photo with no more books than this, on no shelf we know, is of books in somebody's hand. */
+/** Somebody can hold no more books than this. */
 const IN_HAND = 3;
+/** With this many titles on a photo of a shelf we know, it is a photo of that shelf. */
+const MANY = 8;
 const LOST = 'This photo got lost. Take it again';
 
 const newestFirst = (a: { started: string }, b: { started: string }) => b.started.localeCompare(a.started);
@@ -69,7 +73,7 @@ const said = (error: unknown) => (error as Error).message.replace(/\.$/, '');
 
 const books = (read: Read[]) => read.filter((s) => !s.object).length;
 
-const shown = ({ photo: _p, aside: _s, exact: _e, sum: _m, said: _d, used: _u, seen, sofar, stop: _t, ...capture }: Shot): Capture => {
+const shown = ({ photo: _p, aside: _s, exact: _e, sum: _m, said: _d, asHand: _h, used: _u, seen, sofar, stop: _t, ...capture }: Shot): Capture => {
   const read = seen ?? sofar;
   return { ...capture, spines: read?.map((s) => outline(s, capture)), found: capture.found ?? (read && books(read)) };
 };
@@ -82,20 +86,74 @@ function sidesOf({ box, lean }: Read, size: Size): [number, number] {
   return lean ? unlean(px, lean) : [px[2] - px[0], px[3] - px[1]];
 }
 
+const area = ([a, b, c, d]: Box) => (c - a) * (d - b);
+/** How far two things overlap in the photo, from side to side (0) or from top to bottom (1). */
+const overlap = (a: Box, b: Box, n: 0 | 1 = 0) => Math.min(a[n + 2], b[n + 2]) - Math.max(a[n], b[n]);
+/** How much of `b` lies on `a`, 0 to 1. */
+const hidden = (a: Box, b: Box) => (Math.max(0, overlap(a, b)) * Math.max(0, overlap(a, b, 1))) / area(b);
+
 /**
- * The books that are held up or lie in front, seen by their covers: much larger than whatever else
- * there is. On a photo of a shelf we know it is a single one, and larger than the ornaments too.
+ * Is `b` partly behind `a`? What is seen as a whole isn't: that is a volume in its box. Nor is what
+ * only touches it, for a box is never quite right: half of its thickness has to be behind it.
  */
-export function inFront(seen: Seen[], size: Size, onShelf = false): Seen[] {
-  const all = seen.filter((s) => onShelf || !s.object);
-  const held = all.filter((s) => s.held && !s.object);
-  if (held.length) return held;
+function isBehind(b: Box, a: Box, { width, height }: Size): boolean {
+  const n = (b[2] - b[0]) * width <= (b[3] - b[1]) * height ? 0 : 1;
+  return hidden(a, b) >= 0.2 && hidden(a, b) < 0.9 && overlap(a, b, n) >= 0.5 * (b[n + 2] - b[n]);
+}
+
+/** What stands or lies on the same board as this: its foot is at the same height, or it is in a pile with something of which that is so. This may stand on a pile itself. */
+function besides({ box }: Seen, others: Seen[]): Seen[] {
+  const [, top, , foot] = box;
+  const near = 0.15 * (foot - top); // no photo is quite level
+  const standing = others.filter((s) => Math.abs(s.box[3] - foot) <= near);
+  const lying = others.filter((s) => s.flat && !standing.includes(s) && standing.some((o) => o.box[1] > s.box[1] && overlap(o.box, s.box) > 0));
+  const under = others.filter((s) => s.flat && !standing.includes(s) && s.box[1] >= foot - near && overlap(s.box, box) > 0);
+  return [...standing, ...lying, ...(under.some((s) => s.box[1] <= foot + near) ? under : [])];
+}
+
+/**
+ * The books that are seen by their covers, much larger than whatever else there is. On a photo of a
+ * shelf that is a single one, and larger than the ornaments too.
+ */
+function coversOn(seen: Seen[], size: Size, onShelf = false): Seen[] {
+  const all = onShelf ? seen : seen.filter((s) => !s.object);
   const areas = new Map(all.map((s) => { const [w, h] = sidesOf(s, size); return [s, w * h]; }));
   const largest = Math.max(...areas.values());
   const large = all.filter((s) => areas.get(s)! > largest / (onShelf ? 4 : 3));
   const isCover = (s: Seen) => { const [w, h] = sidesOf(s, size); return !s.object && Math.min(w, h) >= 0.5 * Math.max(w, h); };
   if (largest < 0.04 * size.width * size.height || !large.every(isCover) || (onShelf && large.length > 1)) return [];
   return large;
+}
+
+/**
+ * The books that somebody holds up or has put down for the photo. This is the rule, here and on the
+ * server (backend services/in_hand.py):
+ *
+ * A photo is of a book in the hand when a person or the reader says so. Otherwise a book is in the
+ * hand only when it stands out in size, a cover among spines, and doesn't stand among the others:
+ * - it covers a good part of another book, or
+ * - it fills a good part of the photo (15%), with fewer than four titles in its own row, or
+ * - nothing at all stands in its row or lies under it: it hangs in the air.
+ * With many titles on a photo of a shelf that was chosen or recognised it is a shelf all the same. A
+ * cover that faces the room, an atlas and a boxed set stand on a shelf like any other book. A shelf
+ * that is taken for a book is lost without a word; a book taken for a shelf can be put right.
+ *
+ * `known`: we know the shelf. `onShelf`: the photo was taken to be of that shelf before it was read.
+ */
+export function inFront(seen: Seen[], size: Size, known = false, onShelf = known): Seen[] {
+  const held = seen.filter((s) => s.held && !s.object);
+  if (held.length) return held;
+  const large = coversOn(seen, size, onShelf);
+  const others = seen.filter((s) => !large.includes(s));
+  const titles = (among: Seen[]) => among.filter((s) => s.book).length;
+  if (known && titles(others) >= MANY) return [];
+  const isLoose = (s: Seen) => {
+    const row = besides(s, others);
+    const covers = others.some((o) => !o.object && isBehind(o.box, s.box, size));
+    const [w, h] = sidesOf(s, size);
+    return covers || !row.length || (w * h >= 0.15 * size.width * size.height && titles(row) <= IN_HAND);
+  };
+  return large.every(isLoose) ? large : [];
 }
 
 /** Where something is in the photo, for the screen that shows what was read. */
@@ -115,7 +173,7 @@ const told = ({ undo: _, ...scan }: PastScan): Scan => scan;
 /** An unread photo takes a hundred times the room of what is read from it, so it isn't kept for longer than a day. */
 const forLater = ({ id, status, started, overview, error, shots }: Session): OpenScan => ({
   id, status, started, overview, error,
-  shots: shots.map((s) => ({ ...shown({ ...s, sofar: undefined }), spines: undefined, exact: s.exact, said: s.said, sum: s.sum, seen: s.seen, aside: (s.aside && Date.now() - Date.parse(started) < DAY) || undefined })),
+  shots: shots.map((s) => ({ ...shown({ ...s, sofar: undefined }), spines: undefined, exact: s.exact, said: s.said, asHand: s.asHand, sum: s.sum, seen: s.seen, aside: (s.aside && Date.now() - Date.parse(started) < DAY) || undefined })),
 });
 
 /** Other pages with the same scans: another phone, or another tab. */
@@ -149,7 +207,7 @@ export class Scans {
     const past = this.past.find((s) => s.id === id);
     if (!past) throw new Refusal("That scan doesn't exist");
     // Of a scan from an earlier visit the photos may not be here any more.
-    const captures = past.captures?.filter((c) => pictureData(c.image)).map((c) => (c.loose ? { ...c, loose: c.loose.map(this.checked) } : c));
+    const captures = past.captures?.filter((c) => pictureData(c.image)).map((c) => (c.loose ? { ...c, loose: past.overview ? undefined : c.loose.map(this.checked) } : c));
     return { ...told(past), captures, undoable: past.status === 'done' && Boolean(past.undo) && this.stand(past) };
   }
 
@@ -159,12 +217,14 @@ export class Scans {
   /**
    * The books on a photo that somebody holds or has put down, and whether we have them: whatever
    * stands behind them, and wherever the scan began. None at all when somebody says that it is one,
-   * and its title can't be read.
+   * and its title can't be read. The first look at a new place shows shelves and nothing else.
    */
   private loose(shot: Shot): Verdict[] | undefined {
-    const { status, placed, said, seen = [] } = shot;
-    if (status !== 'done' || said === 'shelf') return undefined;
-    const front = inFront(seen, shot, placed && !said);
+    const { status, placed, said, exact, seen = [] } = shot;
+    if (status !== 'done' || said === 'shelf' || exact) return undefined;
+    const held = seen.filter((s) => s.held && !s.object);
+    // Of what a person says is one, only which it is has to be found out.
+    const front = said ? (held.length ? held : coversOn(seen, shot)) : inFront(seen, shot, placed);
     const known = (from: Seen[]) => from.flatMap(({ book, confidence, box, colour }) => (book ? [{ ...this.verdict(book, confidence, box), colour }] : []));
     // Without covers: spines, but no more of them than somebody can hold.
     const few = !front.length && (said || !placed) && books(seen) <= IN_HAND;
@@ -250,10 +310,10 @@ export class Scans {
 
   async add(id: Id, photo: Blob, shelf?: Id): Promise<Capture> {
     const session = this.going(id);
-    // The same photo again is the same photo, now perhaps with its shelf.
+    // The same photo again is the same photo, now perhaps with its shelf, or with another one.
     const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await photo.arrayBuffer()))].slice(0, 12).join();
     const same = session.shots.find((s) => s.sum === sum) ?? (await session.coming?.get(sum));
-    if (same) return shelf && !same.shelf ? this.place(id, same.id, shelf) : shown(same);
+    if (same) return shelf && shelf !== same.shelf ? this.place(id, same.id, shelf) : shown(same);
     session.coming ??= new Map();
     const taking = this.take(session, photo, shelf, false, sum).finally(() => session.coming!.delete(sum));
     session.coming.set(sum, taking);
@@ -284,8 +344,9 @@ export class Scans {
 
   /**
    * Says what a photo shows: this shelf, or a book in somebody's hand. One that couldn't be read is
-   * read again. A photo that nothing came of leaves its scan for that, when the scan is over, and
-   * goes to the one that is open. The answer says in which it is now.
+   * read again, and so is one that was read for something else. A photo that nothing came of leaves
+   * its scan for that, when the scan is over, and goes to the one that is open. The answer says in
+   * which it is now.
    */
   place(id: Id, capture: Id, shelf?: Id, hand = false): Capture {
     const session = this.mine.get(id);
@@ -294,7 +355,9 @@ export class Scans {
     if (!shot) throw new Refusal('That photo is gone');
     if (shelf) Object.assign(this.put(shot, shelf), { said: 'shelf', elsewhere: undefined });
     else if (hand) Object.assign(shot, { said: 'hand', elsewhere: undefined });
-    if (shot.status === 'failed' || (shot.status === 'done' && (!shot.seen || (hand && !this.loose(shot)?.length)))) this.again(shot);
+    const { status, seen, asHand } = shot;
+    const other = shelf ? asHand : hand && !asHand && (status === 'reading' || !this.loose(shot)?.length);
+    if (status === 'failed' || (status === 'done' && !seen) || (status !== 'queued' && other)) this.again(shot);
     this.keep();
     return { ...shown(shot), scan: here.id };
   }
@@ -307,7 +370,9 @@ export class Scans {
     // Of a scan from an earlier visit only the picture is left. It is read again.
     const { loose: _l, left: _n, spines: _s, found: _f, ...photo } = kept ?? shot!;
     const next = this.open();
-    next.shots.push(shot ?? photo);
+    const moved: Shot = shot ?? photo;
+    this.withoutGone(moved);
+    next.shots.push(moved);
     this.takeOut(id, capture);
     return next;
   }
@@ -335,14 +400,20 @@ export class Scans {
     this.keep();
   }
 
-  /** A place is gone: nobody needs its first look any more, and other photos of it are of a shelf we don't know. */
+  /** A photo of a shelf that was removed is a photo of a shelf we don't know. */
+  private withoutGone(shot: Shot) {
+    const { shelves } = this.shelf.library;
+    if (shot.elsewhere && !shelves.has(shot.elsewhere)) shot.elsewhere = undefined;
+    if (shot.shelf && !shelves.has(shot.shelf)) Object.assign(shot, { shelf: undefined, unit: undefined, placed: false, elsewhere: undefined, said: shot.said === 'hand' ? 'hand' : undefined });
+  }
+
+  /** A place is gone: nobody needs its first look any more. */
   leave(unit: Id) {
     for (const session of this.mine.values()) {
       if (!isUnfinished(session)) continue;
-      const here = session.shots.filter((s) => s.unit === unit);
-      if (!session.overview) for (const shot of here) Object.assign(shot, { shelf: undefined, unit: undefined, placed: false });
-      else if (here.length) {
-        for (const shot of here) shot.stop?.abort(new Error('Its place is gone'));
+      if (!session.overview) session.shots.forEach((shot) => this.withoutGone(shot));
+      else if (session.shots.some((s) => s.unit === unit)) {
+        for (const shot of session.shots) shot.stop?.abort(new Error('Its place is gone'));
         session.shots = [];
         this.mine.delete(session.id);
       }
@@ -353,7 +424,8 @@ export class Scans {
 
   private again(shot: Shot) {
     const photo = shot.photo ?? pictureData(shot.image);
-    Object.assign(shot, { seen: undefined, found: undefined }, photo ? { photo, status: 'queued', error: undefined } : { status: 'failed', error: LOST });
+    shot.stop?.abort();
+    Object.assign(shot, { seen: undefined, sofar: undefined, found: undefined, waiting: undefined, stop: undefined }, photo ? { photo, status: 'queued', error: undefined } : { status: 'failed', error: LOST });
     this.next();
   }
 
@@ -365,25 +437,26 @@ export class Scans {
   }
 
   private async read(shot: Shot) {
-    shot.status = 'reading';
-    shot.stop = new AbortController();
+    const stop = new AbortController();
+    const asHand = shot.said === 'hand';
+    Object.assign(shot, { status: 'reading', stop, asHand: asHand || undefined });
+    let outcome: Partial<Shot>;
     try {
-      const asked = shot.said === 'hand' ? this.instructions + HELD : this.instructions;
-      const seen = await readPhoto(shot.photo!, asked, this.save, shot.stop, (sofar) => (shot.sofar = sofar), (waiting) => (shot.waiting = waiting || undefined));
-      if (!shot.said && !inFront(seen, shot, shot.placed).length) await this.recognise(shot, seen);
-      Object.assign(shot, { status: 'done', seen, found: books(seen), photo: undefined, aside: undefined, sofar: undefined });
+      const seen = await readPhoto(shot.photo!, asHand ? this.instructions + HELD : this.instructions, this.save, stop, (sofar) => (shot.sofar = sofar), (waiting) => (shot.waiting = waiting || undefined));
+      const votes = shot.said || shot.exact ? undefined : await this.recognise(seen);
+      if (votes && shot.stop === stop) this.sayWhere(shot, seen, votes);
+      outcome = { status: 'done', seen, found: books(seen), photo: undefined, aside: undefined, sofar: undefined };
     } catch (error) {
-      Object.assign(shot, { status: 'failed', error: said(error), sofar: undefined, waiting: undefined });
+      outcome = { status: 'failed', error: said(error), sofar: undefined, waiting: undefined };
     }
+    if (shot.stop !== stop) return; // it is being read again
+    Object.assign(shot, outcome);
     this.next();
     this.keep();
   }
 
-  /**
-   * Which shelf is this? The one where most of these books stood. When somebody chose another one
-   * it is only said: books do move.
-   */
-  private async recognise(shot: Shot, seen: Seen[]) {
+  /** On which shelves these books stand, by how many of them. A book that stands on two says less about either. */
+  private async recognise(seen: Seen[]): Promise<Map<Id, number>> {
     const votes = new Map<Id, number>();
     const breathe = breather();
     for (const { book } of seen) {
@@ -393,8 +466,17 @@ export class Scans {
       for (const shelf of shelves) votes.set(shelf, (votes.get(shelf) ?? 0) + 1 / shelves.size);
       await breathe();
     }
+    return votes;
+  }
+
+  /**
+   * Which shelf is this? The one where most of these books stood. When somebody chose another one it
+   * is only said: books do move.
+   */
+  private sayWhere(shot: Shot, seen: Seen[], votes: Map<Id, number>) {
     const [first, second] = [...votes].sort((a, b) => b[1] - a[1]);
-    if (!first || first[1] < 2 || first[1] < (second?.[1] ?? 0) * 1.6 || first[0] === shot.shelf) return;
+    if (shot.said || !first || first[1] < 2 || first[1] < (second?.[1] ?? 0) * 1.6 || first[0] === shot.shelf) return;
+    if (inFront(seen, shot, true, shot.placed).length) return;
     if (!shot.shelf) this.put(shot, first[0]);
     else if (first[1] >= 4 * (votes.get(shot.shelf) ?? 0) && first[1] >= seen.filter((s) => s.book).length / 4) shot.elsewhere = first[0];
   }
@@ -416,9 +498,10 @@ export class Scans {
   private async conclude(session: Session) {
     try {
       while (session.shots.some((s) => s.status === 'queued' || s.status === 'reading')) await new Promise((next) => setTimeout(next, 300));
+      if (!session.overview) session.shots.forEach((shot) => this.withoutGone(shot));
       const views = session.shots.flatMap((shot): View[] => {
         const { shelf, seen, width, height, exact } = shot;
-        const says = shelf && seen && !shot.elsewhere && (session.overview || !this.loose(shot)) && this.shelf.library.shelves.has(shelf) && this.isOf(shelf, seen);
+        const says = shelf && seen && !shot.elsewhere && !this.loose(shot) && this.shelf.library.shelves.has(shelf) && this.isOf(shelf, seen);
         shot.used = says || undefined;
         return says ? [{ shelf, seen, width, height, exact }] : [];
       });

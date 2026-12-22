@@ -77,6 +77,48 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   await phone.touchscreen.tap(inHand.x, inHand.y);
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the left');
+
+  // It was opened here, so the bar still says so. Back it goes step by step: the book, the shelf, the whole bookcase.
+  await expect(menu(phone, 'Explore')).toHaveAttribute('aria-current', 'page');
+  await phone.goBack();
+  await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 2 })).toBeVisible();
+  await phone.goBack();
+  await expect(phone.getByRole('heading', { name: 'The Hobbit' })).toBeHidden();
+  const whole = phone.getByRole('button', { name: 'Whole bookcase' });
+  await expect(whole).toBeVisible();
+  await phone.goBack();
+  await expect(whole).toBeHidden();
+  await expect(phone.locator('main.is-ready')).toBeVisible();
+});
+
+test('what isn’t on the shelves can be asked about or wished for from the room', async ({ phone }) => {
+  test.slow();
+  await menu(phone, 'Explore').tap();
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+  const search = phone.getByRole('searchbox');
+  await search.fill('zebra');
+  await expect(phone.getByRole('link', { name: 'Ask about it' })).toHaveAttribute('href', '/ask?q=zebra');
+  await phone.getByRole('link', { name: 'Wish list' }).tap();
+  await expect(phone.getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
+});
+
+test('an ornament is found like a book: the room goes there, and it plays', async ({ phone }) => {
+  test.slow();
+  const { library } = await atHome(phone, 'Emma');
+  const owl = library.items.find((i) => !i.copy && i.kind !== 'prop')!;
+  expect((await phone.request.post(`/api/items/${owl.id}/not-a-book`, { data: { label: 'owl' } })).ok()).toBe(true);
+  await openAfresh(phone);
+  await menu(phone, 'Explore').tap();
+  await expect(room(phone)).toBeVisible({ timeout: 60_000 });
+  await phone.getByRole('searchbox').fill('owl');
+  await expect(phone.getByText('1 ornament here')).toBeVisible();
+  await expect(phone.getByRole('button', { name: 'Whole bookcase' })).toBeHidden(); // the found one has that place
+  await phone.getByRole('searchbox').press('Enter');
+  await expect(phone.getByRole('button', { name: 'Once more' })).toBeVisible();
+  await phone.getByRole('link', { name: 'More about it' }).tap();
+  await expect(phone.getByRole('heading', { name: 'owl', exact: false, level: 1 })).toBeVisible();
+  await phone.goBack();
+  await expect(phone.getByRole('button', { name: 'Once more' })).toBeVisible();
 });
 
 const room = (page: Page) => page.locator('main.is-ready');
@@ -277,9 +319,10 @@ test('the room is as you left it, whatever you did elsewhere', async ({ phone })
   // The browser took the room away while it was out of sight: it is made again.
   await visit(`/explore?unit=${library.units[0].id}`);
   const before = (await phone.locator('canvas').elementHandle())!;
-  await visit('/lent');
+  await menu(phone, 'More').tap();
+  await expect(phone.locator('canvas')).toBeHidden();
   await before.evaluate((canvas) => (canvas as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
-  await visit('/explore');
+  await menu(phone, 'Explore').tap();
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
   expect(await phone.locator('canvas').evaluate(isLost)).toBe(false);
 });

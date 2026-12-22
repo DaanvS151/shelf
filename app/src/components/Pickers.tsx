@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '../api';
 import { sortable, type Library } from '../data/library';
 import type { Candidate, Id, Unit } from '../data/types';
-import { bounds } from '../lib/geometry';
+import { wordIn } from '../lib/geometry';
 import { brief, capital, tidied } from '../lib/text';
 import { BookRow } from './Bits';
 import { Cover } from './Cover';
@@ -27,11 +27,13 @@ export function UnitDrawing({
   label?: (shelf: Id) => string | undefined;
 }) {
   const outline = unit.outline ?? [[0, 0], [unit.width, 0], [unit.width, unit.height], [0, unit.height]];
+  const most = Math.max(88, unit.height / 28); // a tall bookcase is drawn smaller, and its numbers have to be read all the same
   return (
     <svg className={`drawing drawing--${unit.appearance?.style ?? 'plain'}`} viewBox={`-20 -20 ${unit.width + 40} ${unit.height + 40}`}>
       <polygon className="drawing__case" points={outline.map((p) => p.join(',')).join(' ')} />
       {unit.compartments.map((c) => {
-        const [x0, y0, x1, y1] = bounds(c.polygon);
+        const word = label?.(c.id);
+        const spot = word ? wordIn(c.polygon, word.length, most) : undefined;
         return (
           <g key={c.id}>
             <polygon
@@ -44,9 +46,9 @@ export function UnitDrawing({
               aria-label={c.name}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onPick?.(c.id)}
             />
-            {label?.(c.id) && (
-              <text className={fill?.(c.id) ? 'on-colour' : undefined} x={(x0 + x1) / 2} y={(y0 + y1) / 2} dy="0.35em" textAnchor="middle">
-                {label(c.id)}
+            {spot && (
+              <text className={c.id === picked ? 'on-picked' : fill?.(c.id) ? 'on-colour' : undefined} x={spot.x} y={spot.y} dy="0.35em" textAnchor="middle" style={{ fontSize: spot.size }}>
+                {word}
               </text>
             )}
           </g>
@@ -109,6 +111,7 @@ const PAUSE = import.meta.env.MODE === 'demo' ? 1200 : 450;
 export function BookPicker({
   title,
   start = '',
+  by: wrote = '',
   eager = false,
   options = [],
   onPick,
@@ -117,8 +120,11 @@ export function BookPicker({
 }: {
   title: string;
   start?: string;
+  /** Who wrote it, as far as we know. More names go with an "&" between them. */
+  by?: string;
   /** Look `start` up at once, instead of waiting for a better title. */
   eager?: boolean;
+  /** What else it could be, until somebody types a title. */
   options?: Candidate[];
   onPick: (book: Candidate) => void;
   onClose: () => void;
@@ -126,17 +132,18 @@ export function BookPicker({
   library?: Library;
 }) {
   const [name, setName] = useState(start);
-  const [author, setAuthor] = useState('');
+  const [author, setAuthor] = useState(wrote);
   const [found, setFound] = useState<Candidate[]>();
   const [trouble, setTrouble] = useState<string>();
   const [busy, setBusy] = useState(false);
   /** The enter key: look now, and again when it is pressed again. */
   const [now, setNow] = useState(0);
   const entered = useRef(0);
+  const untouched = name === start && author === wrote;
   useEffect(() => {
     const wait = now === entered.current ? PAUSE : 0;
     entered.current = now;
-    if (name.trim().length < 3 || (wait && !eager && name === start && !author)) return;
+    if (name.trim().length < 3 || (wait && !eager && untouched)) return;
     setBusy(true);
     let current = true; // an answer that comes after the next letter is about something else
     const timer = setTimeout(() => {
@@ -153,7 +160,7 @@ export function BookPicker({
       clearTimeout(timer);
       setBusy(false);
     };
-  }, [name, author, start, eager, now]);
+  }, [name, author, untouched, eager, now]);
   const look = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -161,7 +168,9 @@ export function BookPicker({
     setNow((n) => n + 1);
   };
   const [plain, by] = [tidied(name), tidied(author)];
-  const typed: Candidate = { title: plain, authors: by ? [by] : [], raw: { source: 'manual', title: plain, authors: by ? [by] : [] } };
+  const authors = by.split(/\s*&\s*/).filter(Boolean);
+  const typed: Candidate = { title: plain, authors, raw: { source: 'manual', title: plain, authors } };
+  const others = untouched && !busy ? options : [];
   const ours = library && plain.length > 2 ? library.owned.find((b) => sortable(b.work.title) === sortable(plain) && (!by || b.byline.toLowerCase().includes(by.toLowerCase()))) : undefined;
   return (
     <Sheet title={title} onClose={onClose}>
@@ -180,7 +189,8 @@ export function BookPicker({
               Looking it up…
             </p>
           )}
-          {(found ?? options).map((c, n) => (
+          {!found && others.length > 0 && <h3>What else it could be</h3>}
+          {(found ?? others).map((c, n) => (
             <button key={n} type="button" className="bookrow" onClick={() => onPick(c)}>
               <Cover title={c.title} url={c.coverUrl} width={46} />
               <span className="bookrow__text">

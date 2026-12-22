@@ -1,9 +1,11 @@
 /** Choosing who looks after the books: one of them, or a book club. */
-import { Check, MessagesSquare, Play, Square } from 'lucide-react';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { Check, Play, Square } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
+import { Faces } from '../components/Faces';
 import { toast } from '../components/Toasts';
 import { MOST, nameOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
+import { beneath, cameBack, goBack } from '../lib/router';
 import { hush, introduce, warmUp } from '../lib/voice';
 
 /** What somebody says is there to be read along, also when it starts below the screen. */
@@ -14,6 +16,17 @@ export default function LibrariansScreen({ about }: { /** What they were talking
   const many = room.length > 1;
   const [playing, setPlaying] = useState<string>();
   useEffect(() => hush, []);
+  // Whoever is chosen is in sight at once, also from far down the list.
+  const chosenOne = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    const el = chosenOne.current;
+    if (!el || many || cameBack()) return;
+    const soon = requestAnimationFrame(() => {
+      const { top, bottom } = el.getBoundingClientRect();
+      if (top < 0 || bottom > innerHeight - 130) el.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(soon);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (people: Persona[]) => {
     persona.choose(...people.map((p) => p.key));
@@ -40,7 +53,7 @@ export default function LibrariansScreen({ about }: { /** What they were talking
       {list.map((p) => {
         const chosen = room.includes(p);
         return (
-          <li key={p.key} className={chosen ? 'is-chosen' : ''} style={{ '--cloth': p.cloth } as CSSProperties}>
+          <li key={p.key} ref={p === room[0] ? chosenOne : undefined} className={chosen ? 'is-chosen' : ''} style={{ '--cloth': p.cloth } as CSSProperties}>
             <button type="button" aria-pressed={chosen} onClick={() => pick(p)}>
               <span className="cast__art">
                 <img src={portrait(p.key)} width={600} height={600} alt="" loading="lazy" />
@@ -68,7 +81,7 @@ export default function LibrariansScreen({ about }: { /** What they were talking
       </header>
       <div className="page">
         <div className="choice" role="group" aria-label="How many">
-          <button type="button" aria-pressed={!many} onClick={() => many && choose([room[0]])}>
+          <button type="button" aria-pressed={!many} onClick={() => many && choose([persona.alone])}>
             One librarian
           </button>
           <button type="button" aria-pressed={many} onClick={() => !many && choose(persona.club)}>
@@ -84,8 +97,25 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
       </div>
       <div className="librarians__go">
-        <Link className="button" to={about ? `/ask?about=${encodeURIComponent(about)}` : '/ask'}>
-          <MessagesSquare aria-hidden />
+        {many && (
+          <p>
+            <Faces room={room} size={34} most={MOST} />
+            <span>
+              {room.length} of {MOST}
+            </span>
+          </p>
+        )}
+        <Link
+          className="button"
+          to={about ? `/ask?about=${encodeURIComponent(about)}` : '/ask'}
+          onClick={(e) => {
+            // They came from the talk: on with that one, so back leads to where it was opened from.
+            if (beneath() !== 'ask') return;
+            e.preventDefault();
+            goBack('/ask');
+          }}
+        >
+          {!many && <Faces room={room} size={30} />}
           Talk to {nameOf(room)}
         </Link>
       </div>

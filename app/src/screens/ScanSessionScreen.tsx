@@ -135,13 +135,15 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
     shownAlready.add(loose);
     setOpen(loose);
   }, [loose, open, choosing, finishing]);
-  // The same photo once more is no other photo: it gets the one that is there.
+  // The same photo once more is no other photo: it gets the one that is there, for the shelf that was chosen last.
   const [before] = useState(() => new Set(captures.map((c) => c.id)));
-  const twice = shots.filter((s, n) => s.id && (before.has(s.id) || shots.findIndex((o) => o.id === s.id) < n)).length;
+  const again = shots.filter((s, n) => s.id && (before.has(s.id) || shots.findIndex((o) => o.id === s.id) < n));
+  const [twice, meant] = [again.length, again.at(-1)?.shelf];
   const known = useRef(twice);
   useEffect(() => {
-    if (twice > known.current) toast('You already have this photo');
+    if (twice > known.current) toast(meant ? `You already have this photo. It is of ${nameOf(library, meant)} now` : 'You already have this photo');
     known.current = twice;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [twice]);
   const covered = new Set(captures.flatMap((c) => (c.shelf && !c.loose ? [c.shelf] : [])));
   const latest = captures.findLast((c) => c.unit)?.unit ?? (target && library.shelves.get(target)?.unit.id);

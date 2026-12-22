@@ -97,6 +97,14 @@
 .spine--lying b {
   writing-mode: horizontal-tb;
 }
+/* an ornament: its own outline, not a box; it stands on the board */
+.spine--thing {
+  display: block;
+  flex: none;
+  max-width: none;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
 
 /* ------------------------------------------------------------------- home */
 
@@ -228,9 +236,13 @@
 }
 .row__book {
   position: absolute;
-  transform-origin: 50% 100%;
   filter: drop-shadow(1.5px 1px 1.5px rgb(6 12 18 / 0.55));
   transition: translate var(--quick);
+}
+/* It belongs here, but somebody has it. */
+.row__book.is-out {
+  opacity: 0.3;
+  filter: grayscale(1);
 }
 @media (hover: hover) {
   .row__book:hover {
@@ -558,13 +570,17 @@ svg.opinion,
   border-radius: 6px;
   box-shadow: 0 10px 26px rgb(4 12 20 / 0.45);
 }
-/* The book in your hand. The faces are placed round its middle; --turn is set by the component. */
+/*
+ * The book in your hand. The faces are placed round its middle; --turn is set by the component.
+ * Each is turned by itself, not all together in one 3D space (preserve-3d): of such a space Chrome
+ * leaves out a part once the page scrolls. A box needs no sorting: its far sides are never seen.
+ */
 .held {
   position: relative;
   display: block;
   margin: 0 10px 10px 12px;
-  perspective: 900px;
-  perspective-origin: 50% 36%;
+  --eye: calc(var(--h) * -0.14);
+  --held: translateY(var(--eye)) perspective(900px) translateY(calc(var(--eye) * -1)) rotateX(-3deg) rotateY(var(--turn, 90deg));
   touch-action: pan-y;
   cursor: grab;
   -webkit-user-select: none;
@@ -581,10 +597,6 @@ svg.opinion,
   position: absolute;
   inset: 0;
 }
-.held__body {
-  transform-style: preserve-3d;
-  transform: rotateX(-3deg) rotateY(var(--turn, 90deg));
-}
 .held__body > span {
   backface-visibility: hidden;
   overflow: hidden;
@@ -598,7 +610,7 @@ svg.opinion,
 }
 .held__front {
   --dim: calc(var(--dim-front) * 0.8);
-  transform: translateZ(calc(var(--t) / 2));
+  transform: var(--held) translateZ(calc(var(--t) / 2));
   border-radius: 1px 3px 3px 1px;
 }
 .held__front::before {
@@ -622,7 +634,7 @@ svg.opinion,
   --dim: calc(var(--dim-back) * 0.8);
   display: block;
   padding: 13px 13px 0 11px;
-  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  transform: var(--held) rotateY(180deg) translateZ(calc(var(--t) / 2));
   border-radius: 3px 1px 1px 3px;
   background: linear-gradient(270deg, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.14) 3.5%, transparent 9%) var(--cloth);
   color: var(--on-cloth);
@@ -648,7 +660,7 @@ svg.opinion,
   width: var(--t);
   display: grid;
   place-items: center;
-  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+  transform: var(--held) rotateY(-90deg) translateZ(calc(var(--w) / 2));
   background: var(--cloth);
   color: var(--on-cloth);
 }
@@ -674,14 +686,14 @@ svg.opinion,
   --dim: calc(var(--dim-pages) * 0.75);
   inset: 3px auto 3px calc((var(--w) - var(--t)) / 2 + 1.5px);
   width: calc(var(--t) - 3px);
-  transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 3px));
+  transform: var(--held) rotateY(90deg) translateZ(calc(var(--w) / 2 - 3px));
   background: repeating-linear-gradient(90deg, #efe7d3 0 1px, #dccfb2 1px 2px);
 }
 .held__body > .held__top {
   --dim: 0.12;
   inset: calc((var(--h) - var(--t)) / 2 + 1.5px) 3px auto 1px;
   height: calc(var(--t) - 3px);
-  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 2.5px));
+  transform: var(--held) rotateX(90deg) translateZ(calc(var(--h) / 2 - 2.5px));
   background: repeating-linear-gradient(0deg, #efe7d3 0 1px, #d9ccb0 1px 2px);
 }
 .held__shadow {
@@ -702,8 +714,14 @@ svg.opinion,
   color: var(--action);
   font-weight: 600;
 }
+.where .where__inside {
+  margin: 0 0 12px;
+}
 .where__shelf p {
   color: var(--ink-2);
+}
+.where__end {
+  white-space: nowrap;
 }
 .where__shelf svg {
   width: 16px;
@@ -1213,6 +1231,9 @@ svg.opinion,
 }
 .drawing text.on-colour {
   fill: #17222c;
+}
+.drawing text.on-picked {
+  fill: #fff;
 }
 
 /* ------------------------------------------------------------------ the front door */

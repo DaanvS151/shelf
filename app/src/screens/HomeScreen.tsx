@@ -8,14 +8,15 @@ import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
 import { picture } from '../api';
-import type { Hit, Library, Place } from '../data/library';
-import type { Item } from '../data/types';
+import { sortable, type Book, type Hit, type Library, type Place } from '../data/library';
+import type { Item, Series, Volume } from '../data/types';
 import { useStore } from '../data/store';
 import { bounds, sizeOf } from '../lib/geometry';
 import { useSideways, useSize } from '../lib/hooks';
 import { nameOf, persona } from '../lib/persona';
 import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
+import { wished } from '../lib/wishes';
 import { brief, capital, plural, volumeNumber } from '../lib/text';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
@@ -118,6 +119,21 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
 
 const MOST = 60; // hits on the screen; nobody looks further
 
+/** Which volume each book is, when more of its series was found: then that tells them apart. */
+function numbersOf(library: Library, hits: Hit[]): Map<Book, number> {
+  const parts = hits.flatMap((hit): { series: Series; book?: Book; volume?: Volume }[] => {
+    if (hit.kind === 'missing') return [{ series: hit.series, volume: hit.volume }];
+    if (hit.kind !== 'book') return [];
+    return library.seriesWith(hit.book.work.id).map((series) => ({ series, book: hit.book, volume: series.volumes.find((v) => v.work === hit.book.work.id) }));
+  });
+  const out = new Map<Book, number>();
+  for (const { series, book, volume } of parts) {
+    const together = parts.filter((p) => p.series === series).length > 1;
+    if (book && together && volume?.number !== undefined && !volume.extra) out.set(book, volume.number);
+  }
+  return out;
+}
+
 /** Drawn again when there are other hits, not with every letter. */
 const Results = memo(function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
   const [adding, setAdding] = useState(false);
@@ -144,22 +160,26 @@ const Results = memo(function Results({ library, hits, text }: { library: Librar
       </Empty>
     );
   }
+  const numbered = numbersOf(library, hits);
+  const missing = new Set(hits.flatMap((hit) => (hit.kind === 'missing' ? sortable(hit.volume.title) : [])));
   return (
     <div className="results">
       {hits.map((hit) => {
-        if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} />;
+        if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} number={numbered.get(hit.book)} />;
         if (hit.kind === 'missing') {
           const n = hit.volume.number;
           return (
             <GhostRow
               key={`${hit.series.id}-${hit.volume.title}`}
               title={hit.volume.title}
-              line={`Not here: ${hit.series.name}${n !== undefined ? `, number ${volumeNumber(n)}` : ''}`}
+              // The number first: the end of a long line falls off.
+              line={`${wished(library, hit.volume.title) ? 'On the wish list' : 'Not here'}: ${n !== undefined ? `number ${volumeNumber(n)} of ` : ''}${hit.series.name}`}
               onClick={() => go(`/series/${hit.series.id}`)}
             />
           );
         }
         if (hit.kind === 'wish') {
+          if (missing.has(sortable(hit.wish.title))) return null; // it is there already, with its series
           return <GhostRow key={hit.wish.id} title={hit.wish.title} line="On the wish list" onClick={() => go('/wishes')} />;
         }
         return (
@@ -234,8 +254,9 @@ function Walk({ library }: { library: Library }) {
           <ShelfRow library={library} place={place} scale={scale} headroom={tallest} picked={picked} onPick={open} eager={!n} />
           <figcaption>
             <Link to={`/shelf/${place.shelf.id}`}>
-              {place.unit.name}
-              {place.shelf.name && <span> · {brief(place.shelf.name)}</span>}
+              {/* As in `placeLine`: a shelf has one name everywhere. */}
+              {place.room.name}
+              <span> · {brief(place.shelf.name) || place.unit.name}</span>
             </Link>
           </figcaption>
         </figure>

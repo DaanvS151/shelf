@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Box, Point } from '../data/types';
-import { bounds, corners, fromSquare, inverse, isFront, project, unlean } from './geometry';
+import { bounds, corners, fromSquare, inverse, isFront, project, unlean, wordIn } from './geometry';
 
 const near = (a: readonly number[], b: readonly number[], digits = 6) => b.forEach((v, n) => expect(a[n]).toBeCloseTo(v, digits));
 
@@ -58,4 +58,26 @@ describe('a leaning book', () => {
 it('the box around some points, and the corners of a box', () => {
   expect(bounds(slanted)).toEqual([100, 80, 900, 1500]);
   expect(corners([1, 2, 3, 4])).toEqual([[1, 2], [3, 2], [3, 4], [1, 4]]);
+});
+
+describe('a number in a shelf', () => {
+  const plain: Point[] = [[0, 0], [400, 0], [400, 300], [0, 300]];
+  const slanted: Point[] = [[0, 0], [30, 0], [240, 260], [0, 260]]; // under the ceiling
+
+  it('stands in the middle of a plain one', () => {
+    expect(wordIn(plain, 2, 88)).toEqual({ x: 200, y: 150, size: 88 });
+  });
+
+  it('stands well inside a slanted one, smaller if it has to', () => {
+    const { x, y, size } = wordIn(slanted, 1, 120);
+    expect(x).toBeLessThan(100);
+    expect(y).toBeGreaterThan(150);
+    expect(size).toBeGreaterThan(50);
+    expect(wordIn(slanted, 3, 120).size).toBeLessThan(size);
+  });
+
+  it('is smaller in a low one, and never too small to read', () => {
+    expect(wordIn([[0, 0], [400, 0], [400, 60], [0, 60]], 2, 88).size).toBeLessThan(65);
+    expect(wordIn([[0, 0], [400, 0], [400, 5], [0, 5]], 2, 90).size).toBeGreaterThan(25);
+  });
 });

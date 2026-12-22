@@ -77,3 +77,34 @@ export function isFront(corners: Point[]): boolean {
     return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]) > 0.002;
   });
 }
+
+/** The middle of a shape by its weight: of a slanted one that isn't the middle of the box around it. */
+export function middleOf(points: Point[]): Point {
+  let [area, x, y] = [0, 0, 0];
+  points.forEach((p, n) => {
+    const q = points[(n + 1) % points.length];
+    const cross = p[0] * q[1] - q[0] * p[1];
+    [area, x, y] = [area + cross, x + (p[0] + q[0]) * cross, y + (p[1] + q[1]) * cross];
+  });
+  if (Math.abs(area) > 1) return [x / (3 * area), y / (3 * area)];
+  const [x0, y0, x1, y1] = bounds(points);
+  return [(x0 + x1) / 2, (y0 + y1) / 2];
+}
+
+const isIn = ([x, y]: Point, points: Point[]) =>
+  points.filter(([ax, ay], n) => {
+    const [bx, by] = points[(n + 1) % points.length];
+    return ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax);
+  }).length % 2 === 1;
+
+/** Where a few letters stand in a shape, and how large they can be to stay inside it. */
+export function wordIn(points: Point[], letters: number, most: number): { x: number; y: number; size: number } {
+  const [x, y] = middleOf(points);
+  let size = most;
+  const pokesOut = () => {
+    const [w, h] = [0.36 * letters * size, 0.48 * size]; // half of it, with some air around it
+    return ![[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h]].every((p) => isIn(p as Point, points));
+  };
+  while (size > most / 3 && pokesOut()) size *= 0.92;
+  return { x, y, size };
+}

@@ -151,13 +151,13 @@ export function Held({ book, item }: { book: Book; item?: Item }) {
     >
       <span className="held__shadow" aria-hidden />
       <span className="held__body" aria-hidden>
+        <span className="held__top" />
+        <span className="held__pages" />
+        <span className="held__spine">{item ? <Spine item={item} title={work.title} scale={height / tall} style={{ width: depth, height }} eager /> : <i>{work.title}</i>}</span>
         <span className="held__back">
           <b>{work.title}</b>
           {work.about ? <span>{prose(work.about).map((part) => part.text)}</span> : <span>{book.byline}</span>}
         </span>
-        <span className="held__top" />
-        <span className="held__pages" />
-        <span className="held__spine">{item ? <Spine item={item} title={work.title} scale={height / tall} style={{ width: depth, height }} eager /> : <i>{work.title}</i>}</span>
         <span className="held__front">
           <BookCover book={book} width={width} copy={item?.copy} />
         </span>

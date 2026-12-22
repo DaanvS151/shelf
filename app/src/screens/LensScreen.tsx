@@ -24,7 +24,7 @@ import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useSize } from '../lib/hooks';
 import { barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
-import { go, goBack, reducedMotion, useCover } from '../lib/router';
+import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { canHear, useTalk } from '../lib/talk';
 import { capital } from '../lib/text';
@@ -35,18 +35,21 @@ import { hush, speak, warmUp } from '../lib/voice';
 const TO_MARKED = -1;
 
 export default function LensScreen({ library, ask, talking = false, wanted, asked }: { library: Library; ask?: string; talking?: boolean; wanted?: Id; /** The copy of it somebody came from. */ asked?: Id }) {
-  const [seeing, setSeeing] = useState(!ask && !talking);
-  const camera = useCamera(seeing);
-  const { shoot, state, video } = camera;
   const sought = wanted ? library.book(wanted) : undefined;
   // Inside another volume it is that one's spine that has to be found.
   const spine = (sought?.copies.find((c) => c.id === asked) ?? sought?.copies[0])?.work ?? wanted;
-  const [kept] = useState(() => looking.enter([wanted, asked, ask, talking].join(), sought && spine));
+  const asks = Boolean(ask) || talking;
+  const [kept] = useState(() => looking.enter([wanted, asked, ask, talking].join(), sought && spine, asks && !cameBack()));
+  // Who comes with a question doesn't need the camera, until that talk is over.
+  const [seeing, setSeeing] = useState(!asks || (kept && !looking.talking));
+  const camera = useCamera(seeing);
+  const { shoot, state, video } = camera;
   const look = useLook();
   const inTalk = useTalking();
-  const { trouble, marked } = look ?? {};
+  const { trouble, marked, added } = look ?? {};
   // What was read stays; whether we have it can change while somebody looks at it.
-  const books = useMemo(() => look?.books?.map((v) => renew(v, library)), [look?.books, library]);
+  const books = useMemo(() => look?.books?.map((v, n) => renew(added?.[n]?.work ? { ...v, work: added[n].work } : v, library)), [look?.books, added, library]);
+  useEffect(() => books?.forEach((v, n) => void ((v.verdict === 'have' || v.verdict === 'inside') && looking.arrived(n))), [books]);
   const found = sought && look?.books && hunt(library, sought.work.id, look.books, asked);
 
   const see = useCallback(async () => looking.look?.photo ?? (state === 'on' ? await shoot() : undefined), [shoot, state]);
@@ -56,12 +59,12 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
   useEffect(() => {
     if (kept) return;
     forget();
-    if (!ask && !talking) return;
+    if (!asks) return;
     // Arrived here with a question from somewhere else.
     looking.talk(true);
     if (ask) void put(ask);
     else listen();
-  }, [kept, ask, talking, put, listen, forget]);
+  }, [kept, ask, asks, put, listen, forget]);
 
   const told = useRef<(books: Verdict[]) => void>(undefined);
   told.current = (read) => {
@@ -115,9 +118,11 @@ export default function LensScreen({ library, ask, talking = false, wanted, aske
     return () => document.removeEventListener('click', again);
   }, [sought]);
 
-  // Back takes away one thing at a time: the sheet, the talk, the photo, and then the lens.
-  useCover(Boolean(look), clear);
-  useCover(inTalk, endTalk);
+  // Back takes away one thing at a time: the sheet, the talk, the photo, and then the lens. The talk
+  // is always on top, also when it was opened first, so only how many of the two there are counts.
+  const back = () => (looking.talking ? endTalk() : clear());
+  useCover(Boolean(look) || inTalk, back);
+  useCover(Boolean(look) && inTalk, back);
 
   const openTalk = () => {
     looking.talk(true);
@@ -390,15 +395,18 @@ function Verdicts({ books, look, library, onAsk }: { books: Verdict[]; look: Loo
   const list = useRef<HTMLUListElement>(null);
   // In the order of when they were read, so nothing jumps when one of them is bought.
   const order = (looking.order ??= inOrder(books, library).map(({ n }) => n));
-  const before = useRef(marked);
+  // Only a tap in the photo moves the list: in the list itself they can see what they tap.
+  const shown = useRef(false);
   useEffect(() => {
-    if (looking.scroll === TO_MARKED) list.current?.querySelector('.is-marked')?.scrollIntoView({ block: 'nearest' });
-    else list.current?.scrollTo({ top: looking.scroll });
-  }, []);
-  useEffect(() => {
-    if (marked !== before.current) list.current?.querySelector(`[data-n="${marked}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    before.current = marked;
-  }, [marked]);
+    const ul = list.current;
+    if (looking.scroll === TO_MARKED) {
+      ul?.querySelector(`[data-n="${marked}"]`)?.scrollIntoView({ behavior: shown.current ? 'smooth' : 'auto', block: 'nearest' });
+      looking.scroll = ul?.scrollTop ?? 0;
+    } else if (!shown.current) ul?.scrollTo({ top: looking.scroll });
+    shown.current = true;
+  }, [look, marked]); // also when it is the same book once more
+  /** A tap beside the buttons of a card picks that book. */
+  const pick = (e: MouseEvent, n: number) => books[n].box && !(e.target as Element).closest('button, a, dialog') && looking.mark(n);
   if (!books.length) {
     return (
       <div className="lens__none">
@@ -429,8 +437,8 @@ function Verdicts({ books, look, library, onAsk }: { books: Verdict[]; look: Loo
       )}
       <ul className={`verdicts${books.length === 1 ? ' is-one' : ''}`} ref={list} onScroll={(e) => void (looking.scroll = e.currentTarget.scrollTop)}>
         {order.map((n) => (
-          <li key={n} data-n={n} className={marked === n && books.length > 1 ? 'is-marked' : ''} onPointerDown={() => books[n].box && looking.mark(n)}>
-            <Seen n={n} verdict={books[n]} library={library} big={books.length === 1} chosen={marked === n} added={look.added.includes(n)} onAsk={onAsk} />
+          <li key={n} data-n={n} className={marked === n && books.length > 1 ? 'is-marked' : ''} onClick={(e) => pick(e.nativeEvent, n)}>
+            <Seen n={n} verdict={books[n]} library={library} big={books.length === 1} chosen={marked === n} added={n in look.added && !look.added[n].here} onAsk={onAsk} />
           </li>
         ))}
       </ul>
@@ -480,17 +488,18 @@ function Seen({ n, verdict: v, library, big, chosen, added, onAsk }: SeenProps) 
   const ours = v.verdict === 'have' || v.verdict === 'inside' ? v.work : told.copy?.work;
   const spine = told.item ?? told.hint;
   const wish = () => {
-    const undo = changeWithUndo({ kind: 'wish', title: v.title, authors: v.authors, series: v.series?.id, book: v.book }, (made) => ({ kind: 'unwish', wish: String(made.wish) }));
+    const undo = changeWithUndo({ kind: 'wish', title: v.title, authors: v.authors, series: v.series?.id, book: v.book });
     toast(`${v.title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
   };
   const add = (shelf?: Id) => {
-    const takeBack = changeWithUndo({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
+    const became = looking.bought(n);
+    const book = v.book ?? { source: 'manual', title: v.title, authors: v.authors };
+    const takeBack = changeWithUndo({ kind: 'add_book', book, shelf }, (made) => became(made.ok ? { work: made.work as Id | undefined } : undefined));
     const undo = () => {
-      looking.bought(n, false);
+      became(undefined);
       return takeBack();
     };
     setPlacing(false);
-    looking.bought(n, true);
     toast(`${v.title} is in your library`, { action: { label: 'Undo', run: () => void undo() } });
   };
   return (

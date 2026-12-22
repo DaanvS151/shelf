@@ -1,6 +1,6 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
 import { Check, ChevronRight, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
 import { Faces } from '../components/Faces';
@@ -9,7 +9,7 @@ import { Sheet } from '../components/Sheet';
 import { CopyLine } from '../components/CopyLine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { change, forget } from '../data/store';
+import { change, changeWithUndo, forget } from '../data/store';
 import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
 import { isSame } from '../lib/same';
 import { useLoad } from '../lib/hooks';
@@ -269,10 +269,19 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
   const wishes = library.data.wishlist;
   const gaps = library.gaps.filter((s) => s.have > 1).slice(0, 8);
   const wished = (title: string) => wishes.some((w) => w.title === title);
-  const wish = (book: Candidate) => {
-    void change({ kind: 'wish', title: book.title, authors: book.authors, book: book.raw });
-    toast(`${book.title} is on the wish list`);
+  const put = (book: { title: string; authors?: string[]; series?: Id; book?: Record<string, unknown> }) => {
+    const undo = changeWithUndo({ kind: 'wish', ...book });
+    toast(`${book.title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
   };
+  const wish = ({ title, authors, raw }: Candidate) => put({ title, authors, book: raw });
+  const back = ({ title, authors, series, note }: Wish) => change({ kind: 'wish', title, authors, series, note });
+  /** The title that was tapped below the list, and where it was: a wish more on the list doesn't push it away from under the finger. */
+  const tapped = useRef<{ chip: HTMLElement; top: number }>(undefined);
+  useLayoutEffect(() => {
+    const { chip, top } = tapped.current ?? {};
+    tapped.current = undefined;
+    if (chip?.isConnected) window.scrollBy({ top: chip.getBoundingClientRect().top - top!, behavior: 'instant' });
+  }, [wishes.length]);
   const pick = (book: Candidate) => {
     setAdding(undefined);
     const have = library.owned.find((b) => isSame(book, { title: b.work.title, subtitle: b.work.subtitle, authors: b.authors.map((a) => a.name) }));
@@ -283,9 +292,9 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
   const get = (shelf?: Id) => {
     const wish = bought!;
     setBought(undefined);
-    void change({ kind: 'add_book', book: { source: 'manual', title: wish.title, authors: wish.authors ?? [] }, shelf });
+    const takeBack = changeWithUndo({ kind: 'add_book', book: { source: 'manual', title: wish.title, authors: wish.authors ?? [] }, shelf });
     void change({ kind: 'unwish', wish: wish.id });
-    toast(`${wish.title} is in your library`);
+    toast(`${wish.title} is in your library`, { action: { label: 'Undo', run: () => void takeBack().then(() => back(wish)) } });
   };
   return (
     <main>
@@ -309,10 +318,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
                       onClick={() => {
                         void change({ kind: 'unwish', wish: w.id });
                         toast(`${w.title} is off the list`, {
-                          action: {
-                            label: 'Undo',
-                            run: () => void change({ kind: 'wish', title: w.title, authors: w.authors, series: w.series, note: w.note }),
-                          },
+                          action: { label: 'Undo', run: () => void back(w) },
                         });
                       }}
                     >
@@ -345,9 +351,9 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
                       type="button"
                       className="chip"
                       disabled={wished(v.title)}
-                      onClick={() => {
-                        void change({ kind: 'wish', title: v.title, authors: writers(library, series), series: series.id });
-                        toast(`${v.title} is on the wish list`);
+                      onClick={(e) => {
+                        tapped.current = { chip: e.currentTarget, top: e.currentTarget.getBoundingClientRect().top };
+                        put({ title: v.title, authors: writers(library, series), series: series.id });
                       }}
                     >
                       {wished(v.title) ? <Check aria-hidden /> : <Plus aria-hidden />}

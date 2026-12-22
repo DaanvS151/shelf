@@ -382,6 +382,11 @@ select:focus {
     margin-left: -26px;
   }
 }
+.nav .nav__badge--news {
+  min-width: 11px;
+  height: 11px;
+  padding: 0;
+}
 .nav__lens span {
   display: grid;
   place-items: center;
@@ -407,6 +412,11 @@ select:focus {
   text-align: center;
 }
 
+/* The page under an open sheet stays where it is. */
+:root:has(.sheet[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 .sheet {
   position: fixed;
   inset: 0;
@@ -472,8 +482,9 @@ select:focus {
   position: fixed;
   inset: auto 14px calc(var(--nav) + 14px);
   z-index: 60;
-  display: grid;
-  justify-items: center;
+  display: flex;
+  flex-direction: column-reverse; /* an Undo stays where it is when something comes beside it */
+  align-items: center;
   gap: 8px;
   width: auto;
   height: auto;
@@ -484,8 +495,19 @@ select:focus {
   overflow: visible;
   pointer-events: none;
 }
+/* The button to the talk, or the box to type in, stays free. */
+:root:has(.librarians__go) .toasts {
+  bottom: calc(var(--nav) + 84px);
+}
+:root:has(.chat) .toasts {
+  inset: calc(66px + env(safe-area-inset-top)) 14px auto;
+}
+/* In the room what is in your hand has its buttons down here; the tools are on the right. */
+:root:has(.twin) .toasts {
+  inset: calc(116px + env(safe-area-inset-top)) 64px auto 10px;
+}
 /* While somebody takes photos or answers questions the buttons are down here, and nothing lies over those. */
-:root:has(.shooting, .waiting, .review) .toasts {
+:root:has(.shooting, .waiting, .review, .place-new) .toasts {
   inset: calc(66px + env(safe-area-inset-top)) 14px auto;
 }
 :root:has(.waiting) .toasts {
@@ -493,6 +515,14 @@ select:focus {
 }
 :root:has(.toast) .waiting {
   padding-top: calc(108px + env(safe-area-inset-top));
+}
+/* A sheet comes up from below, and leaves room for them at the top. */
+:root dialog.sheet[open] > .toasts {
+  inset: calc(12px + env(safe-area-inset-top)) 14px auto;
+}
+:root:has(.chat, .twin, .shooting, .waiting, .review, .place-new, .lens.is-open) .toasts,
+.sheet > .toasts {
+  flex-direction: column;
 }
 .toast {
   display: flex;
@@ -513,9 +543,18 @@ select:focus {
 }
 .toast button {
   color: #bcd6ea;
+  flex: none;
+  min-height: 44px;
+  margin-block: -10px;
   font-weight: 700;
-  padding: 8px 0;
-  margin-block: -8px;
+}
+
+/* A second question over the first: only that one is seen. */
+.sheet:has(~ .sheet[open]) > .sheet__panel {
+  visibility: hidden;
+}
+.sheet:has(~ .sheet[open])::backdrop {
+  background: none;
 }
 
 @keyframes fade {

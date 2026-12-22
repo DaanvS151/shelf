@@ -332,6 +332,10 @@ button.twin__say {
   min-height: 0;
   padding-right: 34px;
 }
+/* Nothing said yet: the cross stands beside the box to type in. */
+.twin__talk:has(> .answer:empty) .typed {
+  margin-right: 34px;
+}
 .twin__close {
   position: absolute;
   top: 4px;

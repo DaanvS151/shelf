@@ -92,6 +92,12 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       toast("That file isn't a photo I can open", { bad: true });
     }
   };
+  /** How many steps back the first one is, or nothing when somebody has left. */
+  const deep = useRef<number>(undefined);
+  useEffect(() => {
+    deep.current = (picture ? ['photo', 'corners', 'shelves', 'name'] : ['photo', 'shelves', 'name']).indexOf(step);
+    return () => void (deep.current = undefined);
+  }, [step, picture]);
   const save = async () => {
     const name = capital(named.name.trim());
     const room = named.room.trim();
@@ -102,14 +108,29 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       const made = await api.addPlace({ name, room: known ?? capital(room), rows, boards, width_mm: cm && cm * 10 }, picture?.blob, picture && corners);
       tick([18, 60, 18]);
       await sync();
+      const to = made.scan ? `/scan/${made.scan}` : `/unit/${made.unit}`;
+      if (deep.current === undefined) return void toast(`${name} is in the library`, { news: to, action: { label: 'Show it', run: () => go(to) } });
       toast(`${name} is in the library`);
-      finish(made.scan ? `/scan/${made.scan}` : `/unit/${made.unit}`, picture ? 3 : 2);
+      if (deep.current) finish(to, deep.current);
+      else go(to, { replace: true });
     } catch (error) {
       toast(error instanceof Offline ? 'No connection to the library at home. Try again when there is.' : (error as Error).message, { bad: true });
       setBusy(false);
     }
   };
 
+  if (busy) {
+    // Whatever step the phone's back button leads to: it is being made now, and it is made once.
+    return (
+      <main className="place-new">
+        <div className="page saving" role="status">
+          {picture && <img src={picture.url} alt="" />}
+          <h1>Saving {capital(named.name.trim())}</h1>
+          <p>{picture ? 'The photo is cut into shelves. This takes a few seconds.' : 'This takes a moment.'}</p>
+        </div>
+      </main>
+    );
+  }
   const title = { photo: 'A new place', corners: 'Mark the four corners', shelves: 'How many shelves?', name: 'What is it called?' }[step];
   return (
     <main className="place-new">
@@ -156,7 +177,7 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       {step === 'shelves' && (
         <Shelves doubt={doubt} picture={picture} corners={corners} rows={rows} boards={boards} onChange={(r, b) => ((counted.current = true), setRows(r), setBoards(b))} onNext={() => setStep('name')} />
       )}
-      {step === 'name' && <Name doubt={doubt} rooms={rooms} named={named} onChange={setNamed} photographed={Boolean(picture)} busy={busy} onSave={() => void save()} />}
+      {step === 'name' && <Name doubt={doubt} rooms={rooms} named={named} onChange={setNamed} photographed={Boolean(picture)} onSave={() => void save()} />}
     </main>
   );
 }
@@ -395,12 +416,11 @@ interface NameProps {
   rooms: string[];
   named: Named;
   photographed: boolean;
-  busy: boolean;
   onChange: (named: Named) => void;
   onSave: () => void;
 }
 
-function Name({ doubt, rooms, named, photographed, busy, onChange, onSave }: NameProps) {
+function Name({ doubt, rooms, named, photographed, onChange, onSave }: NameProps) {
   const { name, room, other, width } = named;
   const [told, setTold] = useState(false); // not while somebody is still typing
   const say = (more: Partial<Named>) => onChange({ ...named, ...more });
@@ -411,7 +431,7 @@ function Name({ doubt, rooms, named, photographed, busy, onChange, onSave }: Nam
       onSubmit={(e) => {
         e.preventDefault();
         setTold(true);
-        if (name.trim() && room.trim() && !wrong && !busy) onSave();
+        if (name.trim() && room.trim() && !wrong) onSave();
       }}
     >
       <label className="field">
@@ -450,8 +470,8 @@ function Name({ doubt, rooms, named, photographed, busy, onChange, onSave }: Nam
         )}
       </label>
       {doubt && <p role="status">{DOUBT}</p>}
-      <button type="submit" className="button" disabled={busy || !name.trim() || !room.trim()}>
-        {busy ? 'Saving' : photographed ? 'Add it and read the photo' : 'Add it'}
+      <button type="submit" className="button" disabled={!name.trim() || !room.trim()}>
+        {photographed ? 'Add it and read the photo' : 'Add it'}
       </button>
     </form>
   );

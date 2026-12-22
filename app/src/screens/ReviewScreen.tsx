@@ -1,6 +1,6 @@
 /** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. */
 import { ArrowLeft, Check, MessageCircleQuestion, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline } from '../api';
 import { Empty, Link } from '../components/Bits';
 import { Cover } from '../components/Cover';
@@ -14,6 +14,8 @@ import { change, sync } from '../data/store';
 import type { Id, Item, Question } from '../data/types';
 import { tick, useSize } from '../lib/hooks';
 import { goBack } from '../lib/router';
+import { inLine, type Step } from '../lib/round';
+import { couldBe, isSame } from '../lib/same';
 import { capital, plural } from '../lib/text';
 import { sizeOf } from '../lib/geometry';
 
@@ -24,11 +26,11 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     const at = Math.max(0, open.findIndex((i) => i.id === start));
     return [...open.slice(at), ...open.slice(0, at)];
   });
-  const [settled, setSettled] = useState<{ id: Id; undo: () => void }[]>([]);
-  const [later, setLater] = useState<Id[]>([]);
+  /** What was done with them, the last one at the end: that is what is taken back first. */
+  const [steps, setSteps] = useState<Step[]>([]);
   const [changed, setChanged] = useState<Record<Id, Question>>({});
-  const left = round.filter((i) => !settled.some((s) => s.id === i.id));
-  const queue = [...left.filter((i) => !later.includes(i.id)), ...later.flatMap((id) => left.find((i) => i.id === id) ?? [])];
+  const settled = steps.filter((s) => !s.later);
+  const queue = inLine(round, steps);
   const item = queue[0];
 
   // The library is fetched again once the answers stop coming.
@@ -39,35 +41,45 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     if (!settled.length) return;
     clearTimeout(waiting.current);
     waiting.current = setTimeout(fetchAgain.current, item ? 2500 : 0);
-  }, [settled, item]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps, item?.id]);
   useEffect(() => fetchAgain.current, []);
 
   const settle = (id: Id, said: string, answer: () => Promise<unknown>) => {
     tick();
+    const step: Step = {
+      id,
+      undo: () => {
+        if (!back()) return;
+        sending.current = sending.current.then(() => change({ kind: 'reopen', item: id }));
+      },
+    };
     let given = true;
+    /** It is the next question again. */
     const back = () => {
+      const was = given;
       given = false;
-      setSettled((all) => all.filter((s) => s.id !== id));
-      setLater((all) => all.filter((x) => x !== id)); // so it is the next one again
+      setSteps((all) => all.filter((s) => s !== step));
+      hush();
+      return was;
     };
-    const undo = () => {
-      if (!given) return;
-      back();
-      sending.current = sending.current.then(() => change({ kind: 'reopen', item: id }));
-    };
-    setSettled((all) => [...all, { id, undo }]);
-    toast(said, { action: { label: 'Undo', run: undo } });
+    setSteps((all) => [...all, step]);
+    const hush = toast(said, { action: { label: 'Undo', run: step.undo } });
     sending.current = sending.current.then(answer).catch((error) => {
       back();
       toast(error instanceof Offline ? 'No connection. This one is back in the list.' : (error as Error).message, { bad: true });
     });
   };
-  const last = settled.at(-1);
+  const putOff = (id: Id) => {
+    const step: Step = { id, later: true, undo: () => setSteps((all) => all.filter((s) => s !== step)) };
+    setSteps((all) => [...all, step]);
+  };
+  const last = steps.at(-1);
   const previous =
     last &&
     (() => {
       last.undo();
-      toast('Your answer is taken back');
+      if (!last.later) toast('Your answer is taken back');
     });
 
   if (!item) {
@@ -104,7 +116,7 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
         library={library}
         item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
         onSettle={(said, answer) => settle(item.id, said, answer)}
-        onLater={queue.length > 1 ? () => setLater((l) => [...l.filter((x) => x !== item.id), item.id]) : undefined}
+        onLater={queue.length > 1 ? () => putOff(item.id) : undefined}
         onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
       />
     </main>
@@ -143,11 +155,15 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
   const ours = item.copy ? library.bookOf(item) : undefined; // it stood here before, and now it was read in another way
   const [picking, setPicking] = useState(false);
   const [hinting, setHinting] = useState(false);
+  // Every question starts at the top. With braces: scrollTo gives a promise in new browsers, and React would call it.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const why = question.why && `${question.why.replace(/[.\s]+$/, '')}.`;
   const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
   const options = useMemo(
-    () => (question.options ?? []).filter((o) => o.title !== guess?.title || o.authors?.[0] !== guess?.authors?.[0]),
-    [question, guess],
+    () => (question.options ?? []).filter((o) => (o.title !== guess?.title || o.authors?.[0] !== guess?.authors?.[0]) && couldBe(o, item.label)),
+    [question, guess, item.label],
   );
   return (
     <div className="review__card">
@@ -197,7 +213,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
               Later
             </button>
           )}
-          <button type="button" className="textlink" onClick={() => onSettle('Nobody will ask again', () => api.skip(item.id))}>
+          <button type="button" className="textlink" onClick={() => onSettle("Fine, I won't ask about this one again", () => api.skip(item.id))}>
             I don't know either
           </button>
         </p>
@@ -254,7 +270,8 @@ function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose
       if (answer.copy) return onSolved(`Found it: ${answer.title ?? 'a book'}`);
       if (answer.prop) return onSolved(`Not a book: ${answer.prop}`);
       if (answer.question) {
-        toast(answer.question.candidate ? 'Another suggestion' : "The checker still can't tell");
+        const [now, before] = [answer.question.candidate, item.question?.candidate];
+        toast(!now ? "The checker still can't tell" : before && isSame(now, before) ? `The checker still thinks it is ${now.title}` : 'Another suggestion');
         return onChanged(answer.question);
       }
       onClose();

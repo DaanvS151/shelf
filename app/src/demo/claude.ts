@@ -53,7 +53,7 @@ export function written(text: string): Record<string, unknown>[] {
 
 const SAID: Record<string, string> = {
   usage_limit: 'You have reached the limit of your Claude account for now. Try again later.',
-  not_granted: 'I need your permission to use Claude. Close this preview, open it again, and allow it when it asks.',
+  not_granted: 'I need your permission to use Claude. Close this page and open it again, then tap Allow.',
   sampling_disabled: 'Claude is not available for this account.',
   rate_limited: 'Too many questions in a short time. Try again in a minute.',
   session_expired: 'Sign in to claude.ai again, then try once more.',

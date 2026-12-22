@@ -91,6 +91,31 @@ const sameWriter = (a: string, b: string) => {
   const [x, y] = [words(a), words(b)];
   return y.includes(x.at(-1)!) || x.includes(y.at(-1)!);
 };
+/** Whether these can be the writers of one book. When nobody says who wrote it, they can. */
+const agree = (a: string[], b: string[]) => !a.length || !b.length || a.some((x) => b.some((y) => sameWriter(x, y)));
+/** "Collected Works", "Three Plays": anybody's. */
+const isAnybodys = (line: string) => line.split(' ').every((w) => COLLECTED.has(w)) && line.split(' ').some((w) => !ONES.includes(w));
+
+/** Only the name of the writer could be read. */
+const isWriter = (line: string, authors: string[]) => authors.some((a) => telling(a) === line);
+/** Whether this title is a part of what a spine says. A short one can be a part of anything. */
+const isPart = (title: string, line: string) => title.length > 7 && ` ${line} `.includes(` ${title} `);
+/** What stands apart on a spine: "FOUNDATION | Isaac Asimov", or "Asimov: Foundation". */
+const blocks = (label: string) => label.split(/[|,;:/()[\]]| [-–—] /).map(telling).filter(Boolean);
+/** Whether this title is a block of its own there, or a few in a row, with at most a word of these names in it. */
+function isBlock(title: string, on: string[], names: Set<string>): boolean {
+  const nameless = (line: string) => line.split(' ').filter((w) => !names.has(w)).join(' ');
+  const [wanted, rest] = [nameless(title), on.map(nameless).filter(Boolean)];
+  return rest.some((_, from) => rest.slice(from).some((_, n) => rest.slice(from, from + n + 1).join(' ') === wanted));
+}
+
+/** What a spine says: in the words that count, those in order of the alphabet, and block by block; and who may have written it. */
+interface Line {
+  line: string;
+  sorted: string;
+  on: string[];
+  by: string[];
+}
 
 /** What was measured can hold a bit of the cover next to the spine; that part goes. */
 function spineOnly({ box, flat, lean = 0 }: Item, { share }: Art): Item['box'] {
@@ -272,12 +297,16 @@ export class Library {
   }
 
   /** The unread spines, and those of our books line by line, in the words that tell one title from another. */
-  private lettering?: { unread: { item: Item; lines: string[] }[]; ours: { copy: Copy; names: string[]; lines: Set<string>; all: Set<string> }[] };
+  private lettering?: { people: Set<string>; unread: { item: Item; lines: Line[] }[]; ours: { copy: Copy; names: string[]; lines: Set<string>; all: Set<string> }[] };
   private get spines() {
     return (this.lettering ??= {
+      people: new Set(this.data.authors.map((a) => telling(a.name))),
       unread: this.data.items
         .filter((i) => i.kind === 'book' && !i.copy)
-        .map((item) => ({ item, lines: [item.label, item.question?.candidate?.title].flatMap((t) => (t ? [telling(t)] : [])) })),
+        .map((item) => {
+          const maybe = item.question?.candidate;
+          return { item, lines: [{ title: item.label }, { title: maybe?.title, by: maybe?.authors }].flatMap(({ title, by = [] }) => (title ? [{ line: telling(title), sorted: inAnyOrder(telling(title)), on: blocks(title), by }] : [])) };
+        }),
       ours: this.data.copies.map((copy) => {
         const { work, authors } = this.book(copy.work)!;
         const names = authors.map((a) => a.name);
@@ -290,20 +319,31 @@ export class Library {
   }
 
   /** A spine on our own shelves that reads like this title, though nobody has confirmed it yet. */
-  reads(title: string): Item | undefined {
+  reads(title: string, authors: string[] = []): Item | undefined {
     const wanted = telling(title);
-    if (wanted.length < 4) return undefined;
-    const same = (line: string) => line === wanted || inAnyOrder(line) === inAnyOrder(wanted) || (wanted.length > 7 && ` ${line} `.includes(` ${wanted} `));
+    // Only a name: then it may be a book by them as well as one about them.
+    if (wanted.length < 4 || isWriter(wanted, authors) || this.spines.people.has(wanted)) return undefined;
+    const [surnames, names] = [authors.map((a) => words(a).at(-1)), new Set(authors.flatMap(words))];
+    const theirs = (line: string, by: string[]) => line.split(' ').some((w) => surnames.includes(w)) || (by.length > 0 && agree(authors, by));
+    // When there is more on it than the title, or anybody can have written that, its writer has to be there too.
+    const [sorted, anybodys] = [inAnyOrder(wanted), isAnybodys(wanted)];
+    const same = ({ line, sorted: also, on, by }: Line) => agree(authors, by) && ((also === sorted && !anybodys) || ((authors.length ? theirs(line, by) : !anybodys) && isBlock(wanted, on, names)));
     return this.spines.unread.find(({ lines }) => lines.some(same))?.item;
+  }
+
+  /** An unread spine with this title on it, which may be somebody else's book. */
+  mentions(title: string): Item | undefined {
+    const wanted = telling(title);
+    return isAnybodys(wanted) ? undefined : this.spines.unread.find(({ item, lines }) => item.label && (isPart(wanted, lines[0].line) || isBlock(wanted, lines[0].on, new Set())))?.item;
   }
 
   /** A book of ours that has this title on its spine or inside it, though we call it something else. */
   resembles(title: string, authors: string[]): Copy | undefined {
     const wanted = telling(title);
     const each = wanted.split(' ');
-    if (wanted.length < 4 || authors.some((a) => telling(a) === wanted)) return undefined; // only the writer could be read
+    if (wanted.length < 4 || isWriter(wanted, authors)) return undefined;
     return this.spines.ours.find(
-      ({ names, lines, all }) => (!names.length || !authors.length || authors.some((a) => names.some((b) => sameWriter(a, b)))) && (lines.has(wanted) || (each.length > 2 && each.every((w) => all.has(w)))),
+      ({ names, lines, all }) => agree(authors, names) && (lines.has(wanted) || (each.length > 2 && each.every((w) => all.has(w)))),
     )?.copy;
   }
 
@@ -312,14 +352,24 @@ export class Library {
     return this.spines.unread.find(({ lines }) =>
       authors.some((name) => {
         const theirs = words(name);
-        return lines.some((line) => line.split(' ').includes(theirs.at(-1)!) && line.split(' ').every((w) => theirs.includes(w) || w.length < 3 || COLLECTED.has(w)));
+        return lines.some(({ line }) => line.split(' ').includes(theirs.at(-1)!) && line.split(' ').every((w) => theirs.includes(w) || w.length < 3 || COLLECTED.has(w)));
       }),
     )?.item;
   }
 
   /** The book of ours that is called this. */
   titled(title: string, authors: string[]): Book | undefined {
-    return this.owned.find((b) => sortable(b.work.title) === sortable(title) && (!authors.length || !b.authors.length || authors.some((a) => b.authors.some((o) => sameWriter(a, o.name)))));
+    return this.owned.find((b) => sortable(b.work.title) === sortable(title) && agree(authors, b.authors.map((a) => a.name)));
+  }
+
+  /** Whether a book that is called this is on the wish list. */
+  wishes(title: string, authors: string[]): boolean {
+    return this.data.wishlist.some((w) => sortable(w.title) === sortable(title) && agree(authors, w.authors ?? []));
+  }
+
+  /** Who wrote the volumes of a series, as far as we have them. */
+  writersOf(series: Series): string[] {
+    return [...new Set(series.volumes.flatMap((v) => this.book(heldIn(v) ?? '')?.authors ?? []))].map((a) => a.name);
   }
 
   // ------------------------------------------------------------------- search
@@ -389,7 +439,7 @@ export class Library {
     if (kind === 's') {
       const series = this.series.get(id);
       const volume = series?.volumes[Number(n)];
-      const spine = volume && this.reads(volume.title); // it seems to stand here after all
+      const spine = volume && this.reads(volume.title, this.writersOf(series!)); // it seems to stand here after all
       if (spine) return { kind: 'unknown', item: spine, more: 0 };
       return volume && { kind: 'missing', series: series!, volume };
     }
@@ -437,7 +487,7 @@ export class Library {
       });
     }
     for (const series of this.data.series) {
-      const by = [...new Set(series.volumes.flatMap((v) => this.book(heldIn(v) ?? '')?.authors ?? []))].map((a) => `${a.name} ${initials(a.name)}`).join(' ');
+      const by = this.writersOf(series).map((name) => `${name} ${initials(name)}`).join(' ');
       series.volumes.forEach((volume, n) => {
         // The side stories and collected editions of a series are found by their own name only.
         if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, ...(!volume.extra && { series: series.name, authors: by }) });

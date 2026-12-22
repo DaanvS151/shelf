@@ -3,6 +3,7 @@ import type { Verdict } from '../api';
 import { placeLine, statusLine } from '../components/Bits';
 import { sortable, type Library } from '../data/library';
 import { heldIn, type Copy, type Id } from '../data/types';
+import { isSame } from './same';
 import { named } from './subject';
 import { numbers, plural, volumeNumber } from './text';
 
@@ -22,22 +23,35 @@ export interface Told {
 
 /** What was read stays; whether we have it is asked of the library as it is now. */
 export function renew(v: Verdict, library: Library): Verdict {
-  const work = v.work && library.book(v.work)?.copies.length ? v.work : library.titled(v.title, v.authors)?.work.id;
-  const all = work ? library.book(work)!.copies : (v.copies ?? []).flatMap((id) => library.copies.get(id) ?? []);
-  const own = all.filter((c) => c.work === work);
   const ours = v.series?.id ? library.series.get(v.series.id) : undefined;
+  const number = v.series?.number ?? undefined;
+  // Bought just now, it has the title that was read. Its volume in the series still is the same one:
+  // the one of that name, or else of that number. A book in two halves can have one number for both.
+  const numbered = ours?.volumes.filter((n) => number !== undefined && n.number === number && !n.extra) ?? [];
+  const same = ours?.volumes.find((n) => sortable(n.title) === sortable(v.title)) ?? (numbered.every(heldIn) ? numbered[0] : undefined);
+  const volume = same && heldIn(same) ? same : undefined;
+  const titles = [v.title, ...(typeof v.book?.title === 'string' ? [v.book.title] : [])];
+  const titled = () => titles.map((title) => library.titled(title, v.authors)?.work.id).find(Boolean);
+  const work = v.work && library.book(v.work)?.copies.length ? v.work : (volume?.work ?? titled());
+  const holds = work ?? volume?.inside;
+  const all = holds ? (library.book(holds)?.copies ?? []) : (v.copies ?? []).flatMap((id) => library.copies.get(id) ?? []);
+  const own = all.filter((c) => c.work === work);
   const main = ours?.volumes.filter((n) => !n.extra) ?? [];
   const series = v.series && ours ? { ...v.series, have: main.filter(heldIn).map((n) => n.number ?? null), missing: main.filter((n) => !heldIn(n)).map((n) => n.number ?? null) } : v.series;
   const now = { ...v, work: work ?? v.work, series };
   if (all.length) return { ...now, copies: (own.length ? own : all).map((c) => c.id), verdict: own.length ? 'have' : 'inside' };
-  const wished = v.verdict === 'wished' || library.data.wishlist.some((w) => sortable(w.title) === sortable(v.title));
-  return { ...now, copies: undefined, verdict: wished ? 'wished' : v.verdict === 'missing' ? 'missing' : 'new' };
+  // What the server found on the list may be called something else there.
+  const listed = () => v.verdict === 'wished' && library.data.wishlist.some((w) => (w.work && w.work === v.work) || titles.some((title) => isSame({ title, authors: v.authors }, w)));
+  if (titles.some((title) => library.wishes(title, v.authors)) || listed()) return { ...now, copies: undefined, verdict: 'wished' };
+  const gap = v.verdict === 'missing' || (v.verdict !== 'new' && number !== undefined && series?.have.length && series.missing?.includes(number));
+  return { ...now, copies: undefined, verdict: gap ? 'missing' : 'new' };
 }
 
 /** With so many books that nobody has recognised, "we don't have it" is never certain. */
 function doubts(v: Verdict, library: Library): Pick<Told, 'doubt' | 'hint'> {
-  const spine = library.signedBy(v.authors);
-  if (spine) return { doubt: `But a spine here says only “${spine.label ?? spine.question?.candidate?.title}”: ${placeLine(spine)}`, hint: spine.id };
+  const signed = library.signedBy(v.authors);
+  const spine = signed ?? library.mentions(v.title);
+  if (spine) return { doubt: `But a spine here says ${signed ? 'only ' : ''}“${spine.label ?? spine.question?.candidate?.title}”: ${placeLine(spine)}`, hint: spine.id };
   const unread = library.unread.length;
   return unread ? { doubt: `${plural(unread, 'book')} here ${unread === 1 ? 'hasn’t' : 'haven’t'} been recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
 }
@@ -59,7 +73,7 @@ export function tell(v: Verdict, library: Library): Told {
     const whole = copies[0] && library.book(copies[0].work)?.work.title;
     return { head: 'You have it in a collection', line: [whole, where].filter(Boolean).join(' · '), tone: 'have', say: `You already have this, inside ${whole ?? 'a collected edition'}. ${aloud}` };
   }
-  const seen = library.reads(v.title);
+  const seen = library.reads(v.title, v.authors);
   if (seen) {
     return {
       head: 'Probably yours',
@@ -172,15 +186,15 @@ export function seenThroughLens(library: Library, books: Verdict[], marked?: num
     const t = tell(v, library);
     const ours = (v.work && library.book(v.work)) || undefined;
     const like = t.copy && library.book(t.copy.work);
-    const spine = library.items.get(t.item ?? t.hint ?? '');
+    const spine = t.item && library.items.get(t.item);
     const have =
-      t.item && spine ? `probably theirs: a spine that reads like it, not confirmed yet, stands in ${placeLine(spine)}`
+      spine ? `probably theirs: a spine that reads like it, not confirmed yet, stands in ${placeLine(spine)}`
       : like ? `probably theirs, as ${named(like)}`
       : v.verdict === 'have' ? (v.as ? `they have it, as ${v.as}` : 'they have it')
       : v.verdict === 'inside' ? 'they have it in a collection'
       : [
           v.verdict === 'wished' ? 'on their wish list, not in the house' : v.verdict === 'missing' ? `not in the house as far as we know; it would fill a gap in ${v.series?.name ?? 'a series'}` : 'not in the house as far as we know',
-          spine && `but a spine that says only "${spine.label}" stands in ${placeLine(spine)}`,
+          t.hint && t.doubt?.replace('But', 'but'),
         ].filter(Boolean).join(', ');
     return `${ours?.copies.length ? named(ours) : `${v.title}${v.authors.length ? ` by ${v.authors.join(' and ')}` : ''}`} (${have})`;
   };

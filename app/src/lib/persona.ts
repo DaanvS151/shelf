@@ -191,8 +191,14 @@ export const persona = {
   },
   /** One key, or several for a book club. */
   choose(...keys: string[]) {
+    const { room } = persona;
+    if (keys.length > 1 && room.length === 1) keep.set('alone', room[0].key);
     keep.set('librarian', keys.join(','));
     if (keys.length > 1) keep.set('club', keys.join(','));
+  },
+  /** Whoever was there before the club came. */
+  get alone(): Persona {
+    return those(keep.get('alone'))[0] ?? persona.current;
   },
   /** The book club as it was the last time. */
   get club(): Persona[] {

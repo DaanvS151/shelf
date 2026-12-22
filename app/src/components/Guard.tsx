@@ -2,11 +2,13 @@
 import { Component, type ReactNode } from 'react';
 import { Empty, Link } from './Bits';
 
-export class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
-  state = { broken: false };
+export class Guard extends Component<{ children: ReactNode }, { broken: boolean; offline?: boolean }> {
+  state = { broken: false, offline: false };
   static getDerivedStateFromError = () => ({ broken: true });
   /** A part that failed to load is only asked for again by a new page, and that can go by itself. */
   private readonly again = () => this.state.broken && location.reload();
+  /** Without a connection a new page would be an empty one. */
+  private readonly tryAgain = () => (navigator.onLine ? this.again() : this.setState({ offline: true }));
   componentDidMount() {
     addEventListener('online', this.again);
   }
@@ -18,9 +20,9 @@ export class Guard extends Component<{ children: ReactNode }, { broken: boolean 
     return (
       <main>
         <Empty title="This screen didn't open">
-          <p>The connection may have dropped, or something in it can't be shown.</p>
+          <p role="status">{this.state.offline ? 'Still no connection. It opens by itself as soon as there is one.' : "The connection may have dropped, or something in it can't be shown."}</p>
           <p className="buttons">
-            <button type="button" className="button" onClick={() => location.reload()}>
+            <button type="button" className="button" onClick={this.tryAgain}>
               Try again
             </button>
             <Link className="button button--soft" to="/">

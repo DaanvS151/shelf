@@ -27,7 +27,7 @@ export function Reading({ library }: { library: Library }) {
   const read = photos.filter((c) => c.status === 'done' || c.status === 'failed').length;
   const now = photos.find((c) => c.status === 'reading') ?? photos.at(-1);
   const place = scan.overview ? library.units.get(photos.find((c) => c.unit)?.unit ?? '') : undefined;
-  const line = now?.waiting ? WAITING : read === photos.length ? 'Nearly there' : photos.length > 1 ? `${place ? 'Shelf' : 'Photo'} ${read + 1} of ${photos.length}` : 'This takes a minute or two';
+  const line = now?.waiting ? WAITING : read === photos.length ? 'Nearly there' : photos.length > 1 ? `${read} of ${photos.length} ${place ? 'shelves' : 'photos'} read` : 'This takes a minute or two';
   return (
     <Link to={`/scan/${scan.id}`} className="ask">
       {now && <img className="ask__photo is-busy" src={picture(now.image, 56)} alt="" />}

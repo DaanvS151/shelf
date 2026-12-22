@@ -1,20 +1,27 @@
 /** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
-import { Check, Heart, Keyboard, Mic, RotateCcw, Send, Volume2, VolumeX } from "lucide-react";
+import { Box, Check, Heart, Keyboard, Mic, RotateCcw, Send, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Named } from "../api";
-import { sortable, type Library } from "../data/library";
+import type { Library } from "../data/library";
 import { changeWithUndo } from "../data/store";
 import type { Id } from "../data/types";
 import { nameOf, persona, personaOf } from "../lib/persona";
-import { reducedMotion } from "../lib/router";
-import { canHear, useSpeaker, type Talk } from "../lib/talk";
+import { go, reducedMotion } from "../lib/router";
+import { canHear, useSpeaker, useWait, type Said, type Talk } from "../lib/talk";
 import { settings } from "../lib/voice";
+import { wished, wishesIn } from "../lib/wishes";
 import { copiesLine, Link, placeLine, statusLine } from "./Bits";
 import { BookCover, Cover } from "./Cover";
 import { Face } from "./Faces";
 import { Spine } from "./Spine";
 import { toast } from "./Toasts";
 import { sizeOf } from "../lib/geometry";
+
+/** An answer came while they were somewhere else in the app: `to` is where they can read it. */
+export const answeredAt = (to: string) => (said: Said[]) => {
+  const names = [...new Set(said.map(({ who }) => personaOf(who).called))];
+  toast(`${names.length > 1 ? "The book club" : names[0]} answered`, { news: to, action: { label: "Read it", run: () => go(to) } });
+};
 
 const LOW = 74;
 const TALL = 132;
@@ -120,12 +127,13 @@ export function TalkButton({
   /** Instead of listening at once. */
   onPress?: () => void;
 }) {
+  const wait = useWait(talk);
   const label = {
     idle: talk.answer
       ? "Tap and ask on"
       : `Ask ${nameOf(persona.room)}`,
-    listening: "Listening",
-    thinking: talk.doing ?? "One moment",
+    listening: talk.heard ? "Tap when you’re done" : "Listening. Tap to stop.",
+    thinking: wait.line,
     answering: settings.sound ? "Tap to interrupt" : "Tap to stop",
   }[talk.phase];
   const press = () =>
@@ -161,21 +169,38 @@ export function Words({ text }: { text: string }) {
     .map((part, n) => <span key={n}>{part.replace(/\*\*?|__/g, "")}</span>);
 }
 
-/** The books in an answer, to tap. */
+/** The books and ornaments in an answer, to tap. */
 export function Mentioned({
   library,
   ids,
+  things = [],
   onPick,
 }: {
   library: Library;
   ids: Id[];
+  things?: Id[];
   /** Instead of opening its page. */
   onPick?: (work: Id) => void;
 }) {
   const books = ids.flatMap((id) => library.book(id) ?? []);
-  if (!books.length) return null;
+  const ornaments = things.flatMap((id) => library.items.get(id) ?? []);
+  const all = books.length + ornaments.length;
+  if (!all) return null;
   return (
-    <ul className={`mentioned${books.length === 1 ? " is-one" : ""}`}>
+    <ul className={`mentioned${all === 1 ? " is-one" : ""}`}>
+      {ornaments.map((item) => (
+        <li key={item.id}>
+          <Link to={`/explore?item=${item.id}`} aria-label={`${item.label}: see it in 3D`}>
+            <span className="mentioned__thing">
+              <Box aria-hidden />
+            </span>
+            <span>
+              <b>{item.label}</b>
+              <small>{placeLine(item)}</small>
+            </span>
+          </Link>
+        </li>
+      ))}
       {books.map((book) => {
         const place = book.places.find(Boolean);
         return (
@@ -206,20 +231,17 @@ export function Mentioned({
 
 /** Books in an answer that aren't in the house. */
 export function Wished({ library, wishes = [] }: { library: Library; wishes?: Named[] }) {
-  const ours = new Set(library.owned.map((b) => sortable(b.work.title)));
-  const wished = new Set(library.data.wishlist.map((w) => sortable(w.title)));
-  const those = wishes.filter(({ title }) => !ours.has(sortable(title)));
-  if (!those.length) return null;
+  if (!wishes.length) return null;
   return (
     <ul className="wished">
-      {those.map(({ title, author }) => (
+      {wishes.map(({ title, author }) => (
         <li key={title}>
           <Cover title={title} author={author} width={34} />
           <span>
             <b>{title}</b>
             {author && <small>{author}</small>}
           </span>
-          {wished.has(sortable(title)) ? (
+          {wished(library, title) ? (
             <Link to="/wishes" className="chip is-on">
               <Check aria-hidden /> Wish list
             </Link>
@@ -262,11 +284,13 @@ export function Answer({
   starters?: string[];
 }) {
   const speaker = useSpeaker();
+  const wait = useWait(talk);
   const box = useRef<HTMLDivElement>(null);
   // While they ask the next thing, the last answer stays: they may be reading it.
   const listening = talk.phase === "listening";
   const before = history ? talk.past : listening && talk.heard ? talk.past.slice(-1) : [];
-  const all = [...before, history || listening && talk.heard ? talk : talk.shown].filter((e) => e.heard || e.said.length || e.trouble);
+  const joined = history ? [] : talk.past.slice(talk.past.findLastIndex((e) => !e.joined) + 1); // the answer is for these as well
+  const all = [...before, ...(before.length || listening ? [] : joined), history || listening && talk.heard ? talk : talk.shown].filter((e) => e.heard || e.said.length || e.trouble);
   const last = listening ? talk.past.at(-1) : talk.shown;
   useEffect(() => {
     const [there, question] = [box.current, box.current?.querySelector(":scope > :last-child")];
@@ -318,22 +342,22 @@ export function Answer({
             {waiting && k === all.length - 1 && talk.phase === "thinking" && (
               <p className="answer__wait">
                 <i className="dots" aria-hidden />
-                {talk.doing ?? "One moment"}
+                {wait.line}
               </p>
             )}
             {trouble && <p className="answer__trouble">{trouble}</p>}
             {trouble && heard && !said.length && k === all.length - 1 && talk.phase === "idle" && (
               <p>
-                <button type="button" className="chip" onClick={talk.again}>
-                  <RotateCcw aria-hidden /> Try again
+                <button type="button" className="chip" onClick={() => talk.again()}>
+                  <RotateCcw aria-hidden /> Ask again
                 </button>
               </p>
             )}
           </div>
         ))}
       </div>
-      <Mentioned library={library} ids={last?.said.flatMap((s) => s.books) ?? []} onPick={onPick} />
-      <Wished library={library} wishes={last?.said.flatMap((s) => s.wishes ?? []) ?? []} />
+      <Mentioned library={library} ids={last?.said.flatMap((s) => s.books) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} onPick={onPick} />
+      {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last, talk.past.at(last === talk.past.at(-1) ? -2 : -1)).flat()} />}
     </>
   );
 }

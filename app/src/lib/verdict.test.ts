@@ -151,6 +151,72 @@ describe('a book that may be ours after all', () => {
     expect(told.say).toContain('As far as I know');
   });
 
+  it.each([
+    ['Fairy Tales', 'Hans Christian Andersen', 'The Complete Brothers Grimm Fairy Tales'],
+    ['Oscar Wilde', 'Richard Ellmann', 'Oscar Wilde: Collected Works'],
+    ['The Hunting Party', 'Lucy Foley', 'Elie Wiesel | The Hunting Party'],
+  ])('%s by %s is not said to be “%s”, but that spine is pointed out', (title, author, spine) => {
+    const told = tell(seen('new', { title, authors: [author] }), library([], [unread('i1', spine)]));
+    expect(told).toMatchObject({ head: 'Not found in your library', tone: 'new', hint: 'i1', doubt: `But a spine here says “${spine}”: Loft · top shelf` });
+  });
+
+  it('is not the collected work of just anybody', () => {
+    const ours = library([], [unread('i1', 'Collected works: Brent Weeks'), unread('i2', 'The Collected Works')]);
+    for (const authors of [['Flannery O’Connor'], ['Kahlil Gibran'], []]) {
+      const told = tell(seen('new', { title: 'The Collected Works', authors }), ours);
+      expect(told.head, authors[0]).toBe('Not found in your library');
+      expect(told.hint).toBeUndefined();
+    }
+    expect(tell(seen('new', { title: 'Collected Works', authors: ['Brent Weeks'] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+  });
+
+  it('is not known by the name of its writer alone', () => {
+    const told = tell(seen('new', { title: 'Stephen King', authors: ['Stephen King'] }), library([], [unread('i1', 'STEPHEN KING')]));
+    expect(told).toMatchObject({ head: 'Not found in your library', doubt: 'But a spine here says only “STEPHEN KING”: Loft · top shelf' });
+  });
+
+  it('may be about a writer, or be by them', () => {
+    const { data } = library([], [unread('i1', 'OSCAR WILDE')]);
+    const told = tell(seen('new', { title: 'Oscar Wilde', authors: ['Richard Ellmann'] }), new Library({ ...data, authors: [{ id: 'a', name: 'Oscar Wilde' }] }));
+    expect(told).toMatchObject({ head: 'Not found in your library', hint: 'i1', doubt: 'But a spine here says “OSCAR WILDE”: Loft · top shelf' });
+  });
+
+  it('is called by a number, and its spine says so', () => {
+    expect(tell(seen('new', { title: 'Eleven', authors: ['Mark Watson'] }), library([], [unread('i1', 'ELEVEN')]))).toMatchObject({ head: 'Probably yours', item: 'i1' });
+  });
+
+  it('is when more stands on the spine, if its writer does too', () => {
+    const ours = library([], [unread('i1', 'George Orwell | Animal Farm | Penguin Modern Classics')]);
+    expect(tell(seen('new', { title: 'Animal Farm', authors: ['George Orwell'] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(seen('new', { title: 'Animal Farm', authors: [] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+  });
+
+  it.each([
+    ['DUNE | Frank Herbert', 'Dune', 'Frank Herbert'],
+    ['Dover 0-486-27278-8, Hamlet, Shakespeare', 'Hamlet', 'William Shakespeare'],
+    ['SPECIAL ILLUSTRATED EDITION | BILL BRYSON AT HOME | DOUBLEDAY', 'At Home', 'Bill Bryson'],
+    ['Jane Austen: Emma, Persuasion', 'Emma', 'Jane Austen'],
+    ['GUNS, GERMS, AND STEEL | Diamond', 'Guns, Germs and Steel', 'Jared Diamond'],
+    ['1984 | George Orwell', 'Nineteen Eighty-Four', 'George Orwell'],
+  ])('“%s” is %s by %s, however short that title is', (spine, title, author) => {
+    expect(tell(seen('new', { title, authors: [author] }), library([], [unread('i1', spine)]))).toMatchObject({ head: 'Probably yours', item: 'i1' });
+  });
+
+  it.each([
+    ['Emma | Alexander McCall Smith', 'Emma', 'Jane Austen'],
+    ['FOUNDATION AND EMPIRE | Isaac Asimov', 'Foundation', 'Isaac Asimov'],
+  ])('“%s” is not %s by %s, but it is pointed out', (spine, title, author) => {
+    expect(tell(seen('new', { title, authors: [author] }), library([], [unread('i1', spine)]))).toMatchObject({ head: 'Not found in your library', hint: 'i1' });
+  });
+
+  it('is not what a spine may be, when that is by somebody else', () => {
+    const asked = (authors: string[]) => library([], [unread('i1', undefined, { question: { candidate: { title: 'The Institute', authors, raw: {} } } })]);
+    const read = seen('new', { title: 'The Institute', authors: ['Vincent Bijlo'] });
+    expect(tell(read, asked(['Stephen King'])).item).toBeUndefined();
+    expect(tell(read, asked(['Vincent Bijlo']))).toMatchObject({ item: 'i1' });
+    expect(tell(read, asked([]))).toMatchObject({ item: 'i1' });
+  });
+
   it('may be one of those that nobody has recognised', () => {
     expect(tell(other, library([], [unread('i1'), unread('i2')])).doubt).toBe('2 books here haven’t been recognised yet, so it may be one of those');
     expect(tell(other, none)).toMatchObject({ head: 'Not in your library' });
@@ -172,6 +238,70 @@ describe('what the lens saw, in the library as it is now', () => {
   it('a book that was bought is ours, and its gap is filled', () => {
     expect(renew(messiah, now('messiah'))).toMatchObject({ verdict: 'have', work: 'messiah', copies: ['c2'], series: { have: [1, 2], missing: [] } });
     expect(renew(messiah, now())).toMatchObject({ verdict: 'missing', series: { have: [1] } });
+  });
+
+  it('a volume that was bought under a longer title fills its gap', () => {
+    const { data } = now('messiah');
+    const longer = new Library({ ...data, works: data.works.map((w) => (w.id === 'messiah' ? { ...w, title: 'Dune Messiah: A Novel' } : w)) });
+    expect(renew(messiah, longer)).toMatchObject({ verdict: 'have', work: 'messiah', copies: ['c2'], series: { have: [1, 2] } });
+    const nameless = { ...messiah, series: { ...messiah.series!, number: null } };
+    const unnumbered = new Library({ ...longer.data, series: data.series.map((s) => ({ ...s, volumes: s.volumes.map(({ number: _, ...v }) => v) })) });
+    expect(renew(nameless, unnumbered)).toMatchObject({ verdict: 'have', work: 'messiah' });
+  });
+
+  it('the other half of a book with one number, or a companion to it, is not the one we have', () => {
+    const { data } = library([dune({ id: 'c4', work: 'one' })], []);
+    const halves = (second?: string) =>
+      new Library({
+        ...data,
+        works: [...data.works, { id: 'one', title: 'Storm: Steel' }],
+        series: [{ id: 's', name: 'Dune', volumes: [{ title: 'Storm: Steel', number: 3, work: 'one' }, { title: 'Storm: Blood', number: 3, work: second }, { title: 'The Road', number: 3, extra: true }] }],
+      });
+    const read = (title: string): Verdict => ({ ...messiah, title, series: { ...messiah.series!, number: 3 } });
+    expect(renew(read('Storm: Blood'), halves()).verdict).toBe('missing');
+    expect(renew(read('Dune Book Three: Storm: Blood'), halves()).verdict).toBe('missing');
+    expect(renew(read('Storm: Blood'), halves('one')).verdict).toBe('have');
+    expect(renew({ ...read('The Road'), verdict: 'new' }, halves()).verdict).toBe('new');
+  });
+
+  it('a volume that is now here inside a collection is in that collection', () => {
+    const { data } = library([dune({ id: 'c3', work: 'novels' })], []);
+    const whole = new Library({ ...data, series: [{ id: 's', name: 'Dune', volumes: [{ title: 'Dune Messiah', number: 2, inside: 'novels' }] }] });
+    expect(renew(messiah, whole)).toMatchObject({ verdict: 'inside', copies: ['c3'] });
+  });
+
+  it('a book that was bought under the title it was read with is ours', () => {
+    const read = seen('new', { title: 'Emma', authors: ['Jane Austen'], book: { title: 'Emma (Penguin Classics)' } });
+    const { data } = library([dune({ work: 'emma' })], []);
+    const ours = new Library({ ...data, works: [{ id: 'emma', title: 'Emma (Penguin Classics)' }] });
+    expect(renew(read, ours)).toMatchObject({ verdict: 'have', work: 'emma' });
+  });
+
+  describe('a wish', () => {
+    const institute = (verdict: Verdict['verdict'], author: string, more: Partial<Verdict> = {}) => seen(verdict, { title: 'The Institute', authors: [author], ...more });
+    const list = (...wishlist: { id: string; title: string; authors?: string[]; work?: string }[]) => new Library({ ...none.data, wishlist });
+    const king = { id: 'w', title: 'The Institute', authors: ['Stephen King'] };
+
+    it('is for the book of that writer', () => {
+      expect(renew(institute('new', 'Stephen King'), list(king)).verdict).toBe('wished');
+      expect(renew(institute('new', 'King'), list(king)).verdict).toBe('wished');
+      expect(renew(institute('new', 'Vincent Bijlo'), list(king)).verdict).toBe('new');
+      expect(renew(institute('new', 'Vincent Bijlo'), list({ ...king, authors: undefined })).verdict).toBe('wished');
+    });
+
+    it('is one for as long as it is on the list', () => {
+      expect(renew(institute('wished', 'Stephen King'), list(king)).verdict).toBe('wished');
+      expect(renew(institute('wished', 'Stephen King'), list()).verdict).toBe('new');
+    });
+
+    it('is recognised under another title when the server did so', () => {
+      expect(renew(institute('wished', 'Stephen King'), list({ ...king, title: 'The Institute: A Novel' })).verdict).toBe('wished');
+      expect(renew(institute('wished', 'Stephen King', { work: 'x' }), list({ id: 'w', title: 'Het Instituut', work: 'x' })).verdict).toBe('wished');
+    });
+
+    it('that is no wish any more still fills its gap', () => {
+      expect(renew({ ...messiah, verdict: 'wished' }, now()).verdict).toBe('missing');
+    });
   });
 
   it('a wish is one, and still says which gap it fills', () => {

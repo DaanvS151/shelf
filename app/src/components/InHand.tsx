@@ -16,6 +16,12 @@ import { ShelfPicker } from './Pickers';
 import { toast } from './Toasts';
 import { copyIn, VerdictCard } from './VerdictCard';
 
+/** Another copy of a book we have: it is that book, whatever this one is called on its cover. */
+export function anotherOf(v: Verdict, library: Library): Record<string, unknown> {
+  const { id, title } = library.book(v.work!)!.work;
+  return { authors: v.authors, ...v.book, source: 'catalog', work_id: id, title };
+}
+
 interface Props {
   library: Library;
   books: Verdict[];
@@ -36,7 +42,8 @@ export function InHand({ library, books, at: here }: Props) {
   const put = (v: Verdict, shelf?: Id) => {
     const copy = second ? undefined : copyIn(v, library);
     if (!copy) {
-      const undo = changeWithUndo({ kind: 'add_book', book: v.book ?? { source: 'manual', title: v.title, authors: v.authors }, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
+      const book = second && v.work && library.book(v.work) ? anotherOf(v, library) : (v.book ?? { source: 'manual', title: v.title, authors: v.authors });
+      const undo = changeWithUndo({ kind: 'add_book', book, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
       toast(shelf ? `Added to ${nameOf(shelf)}` : 'Added to your library', { action: { label: 'Undo', run: () => void undo() } });
     } else if (shelf) void change({ kind: 'move', copy: copy.id, shelf });
     if (copy && shelf && library.placeOf(copy)) toast('Moved', { action: { label: 'Undo', run: () => void change({ kind: 'restore', copy: copy.id }) } });

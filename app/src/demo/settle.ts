@@ -4,10 +4,11 @@
  * one thing, every book is the copy that stood nearest, and a photo only tells about what it shows.
  */
 import type { EntryType, Scan, ScanEntry } from '../api';
-import type { Library } from '../data/library';
+import { fold, type Library } from '../data/library';
 import { heldIn, type Box, type Id, type Item, type Point, type Snapshot } from '../data/types';
 import { ordinal } from '../lib/text';
 import { bounds, sizeOf } from '../lib/geometry';
+import { NAMELESS } from '../twin/decor/kinds';
 import { breather } from './image';
 import { around, lay, match, median, middle, onto, reach, share, type Lie, type Mark } from './lay';
 import { sameBook, sameSpine, sameTitle } from './match';
@@ -34,6 +35,8 @@ interface Sight extends Seen {
   copy?: Copy;
   /** The copy that stood in this very place, when it may still be that one. */
   maybe?: Copy;
+  /** The ornament that this is. */
+  thing?: Item;
   photo: View;
   /** It runs over the edge of the photo. */
   cut: boolean;
@@ -80,10 +83,10 @@ class Settlement {
   private readonly entries: ScanEntry[] = [];
   private readonly changed = new Map<Id, Copy>();
   private readonly misread: Id[] = [];
-  /** The ornaments that have been seen. */
-  private readonly things = new Set<Id>();
   /** Photos of many shelves at once. */
   private readonly wide: View[] = [];
+  /** Books beside the bookcase: they stand on none of its shelves, but another photo may show where. */
+  private readonly homeless = new Set<unknown>();
   private readonly photos: number;
   private unchanged = 0;
 
@@ -103,20 +106,29 @@ class Settlement {
     const shelves = [...new Set(this.views.map((v) => v.shelf))];
     for (const id of shelves) this.stands.set(id, await this.look(id, who));
     this.assign();
+    for (const stand of this.stands.values()) this.sameThings(stand);
     const placed: Item[] = [];
     for (const [id, stand] of this.stands) {
       const here: Item[] = [];
       const loose = new Set<Item>();
       for (const sight of stand.sights) {
-        const item = this.place(id, stand, sight);
+        const item = this.place(id, sight);
         here.push(item);
         if (sight.guess) loose.add(item);
         await this.breathe();
       }
       const staying = this.staying(id, stand, new Set(here.map((i) => i.id)));
-      // Two things can't stand in one spot. The one whose spot is a guess has no exact place then.
-      const free = here.map((i) => (loose.has(i) && staying.some((s) => s.box && share(s.box, i.box!) > 0.2) ? { ...i, box: undefined, size: sizeOf(i), lean: undefined } : i));
-      placed.push(...arranged([...free, ...staying]));
+      // A row that was pushed along seems to begin before its shelf. When all of it was seen, it is put in
+      // its place. Otherwise what is beyond the end has no exact place. Nor has, as two things can't
+      // stand in one spot, a thing whose spot is a guess and that is on something else.
+      const front = this.shelf.floorOf(id);
+      const isAll = !staying.some((s) => s.box) && here.some((i) => isBeyond(i.box!, front));
+      const fits = isAll ? fitting(here.map((i) => i.box!), front) : (box: Box) => box;
+      const now = here.map((i) => ({ ...i, box: onShelf(front, fits(i.box!)) }));
+      const left = new Set(now.filter((i) => middle(i.box) < front[0]).map((i) => i.id));
+      const nowhere = (i: Item, n: number) => isBeyond(i.box!, front) || (loose.has(here[n]) && staying.some((s) => s.box && share(s.box, i.box!) > 0.2));
+      const free = now.map((i, n) => (nowhere(i, n) ? { ...i, box: undefined, size: sizeOf(i), lean: undefined } : i));
+      placed.push(...arranged([...free, ...staying], left));
     }
     const { data } = this.shelf;
     const now = new Set(placed.map((i) => i.id));
@@ -125,6 +137,7 @@ class Settlement {
     for (const copy of this.misread) this.shelf.op({ kind: 'remove', copy, id: crypto.randomUUID(), at: new Date().toISOString() });
     const close = [...this.stands.values()].flatMap((s) => s.sights.filter((x) => !x.object));
     const far = await this.fromAfar(who, new Set(close.map((s) => s.who)));
+    for (const s of close) this.homeless.delete(s.who);
     const counts: Partial<Record<EntryType | 'unchanged', number>> = { unchanged: this.unchanged };
     for (const { type } of this.entries) counts[type] = (counts[type] ?? 0) + 1;
     return { counts, shelves, entries: this.entries, books: close.length + far, note: this.note() };
@@ -150,9 +163,12 @@ class Settlement {
   }
 
   private note(): string | undefined {
-    const wide = this.wide.length;
-    if (!wide) return undefined;
-    return this.photos === 1 ? WIDE : `${wide === 1 ? 'One photo shows' : `${wide} photos show`} more than one shelf. ${CLOSER}`;
+    const [wide, more] = [this.wide.length, this.homeless.size];
+    const said = [
+      wide && (this.photos === 1 ? WIDE : `${wide === 1 ? 'One photo shows' : `${wide} photos show`} more than one shelf. ${CLOSER}`),
+      more && `I also saw ${more === 1 ? 'a book that stands' : `${more} books that stand`} on none of these shelves.`,
+    ].filter(Boolean);
+    return said.join(' ') || undefined;
   }
 
   private workOf = (item: Item) => (item.copy ? this.before.copies.get(item.copy)?.work : undefined);
@@ -203,22 +219,65 @@ class Settlement {
         views.push(view);
         continue;
       }
-      const others = this.before.shelves.get(shelf)!.unit.compartments.filter((c) => c.id !== shelf).map((c) => ({ id: c.id, front: this.shelf.floorOf(c.id) }));
-      const boxes = things.map(({ box }) => onto(lie, box));
-      const spots = boxes.map((box) => {
-        const [x, y] = [middle(box), (box[1] + box[3]) / 2];
-        const holds = ([x0, y0, x1, y1]: Box) => x > x0 && x < x1 && y > y0 && y < y1;
-        const beside = x < front[0] - 10 || x > front[2] + 10;
-        return (beside && others.find((o) => holds(o.front))?.id) || shelf;
+      const others = this.before.shelves.get(shelf)!.unit.compartments.filter((c) => c.id !== shelf).map((c) => ({ id: c.id, front: this.shelf.floorOf(c.id), marks: this.marksOn(c.id) }));
+      /** Another shelf on which this book stood, in this very place. */
+      const stoodAt = (n: number, box: Box) => things[n].who && others.find((o) => o.marks.some((m) => m.who === things[n].who && Math.abs(middle(m.box) - middle(box)) < 2 * SIDE && share(m.box, box) > 0))?.id;
+      const measured = things.map(({ box }) => onto(lie, box));
+      const still = nextTo(things, measured, { front, marks }, others);
+      const { along: went, by } = this.pushed(shelf, things, measured, others, (n) => Boolean(stoodAt(n, measured[n])));
+      const boxes = measured.map(([a, b, c, d]): Box => [a - by, b, c - by, d]);
+      // How high things are is measured less well: only a photo that lies right tells what is on the shelf above or below.
+      const isSure = liesOn(things, measured, marks);
+      /** Where something stands without a doubt, its middle well past the side of the shelf. */
+      const clear = boxes.map((box) => others.find((o) => (isSure || isBeyond(box, front)) && isOn(o.front, box, SIDE))?.id ?? (isOn([front[0], -Infinity, front[2], Infinity], box, SIDE) ? shelf : undefined));
+      const on = boxes.map((box, n) => {
+        if (went.has(n)) return shelf;
+        if (still[n]) return still[n];
+        if (clear[n]) return clear[n];
+        // On the board between two shelves, or right beside it: where it stood, or else with what it touches.
+        const stood = stoodAt(n, box);
+        if (stood) return stood;
+        const [next] = things[n].object ? [] : boxes.flatMap((b, m) => (clear[m] && !things[m].object && along(box, b, 1) >= 0.5 && gap(box, b, 0) < SIDE ? [m] : [])).sort((a, b) => gap(box, boxes[a], 0) - gap(box, boxes[b], 0));
+        return clear[next] ?? ((isBeyond(box, front, 10) && others.find((o) => isOn(o.front, box))?.id) || shelf);
       });
-      // Between two shelves is a board. What touches stands on one of them: the one where most of it is.
-      const rows = touching(things.map((t, n) => ({ ...t, box: boxes[n] })));
-      const on = rows.map((row) => mostly(spots.filter((_, n) => rows[n] === row), shelf));
-      // Half an ornament at the edge, on another shelf than the photo is of, is one that we know or will see whole.
-      const half = (s: Seen, n: number) => Boolean(s.object) && on[n] !== shelf && isCut(s);
-      for (const id of new Set([shelf, ...on])) views.push({ ...view, shelf: id, seen: seen.filter((s, n) => on[n] === id && !half(s, n)), lie: id === shelf ? undefined : lie });
+      // Past the end of the bookcase stands another one, and what is there is of that one.
+      const whole = around([front, ...others.map((o) => o.front)]);
+      const isOut = (n: number) => isSure && !went.has(n) && isBeyond(boxes[n], whole, SIDE);
+      things.forEach((t, n) => isOut(n) && !t.object && this.homeless.add(t.who ?? seen[n]));
+      // Of something at the edge, on another shelf than the photo is of, only a part is seen. A book that we
+      // know there stays as it was measured, and an ornament is one that we know or will see whole.
+      const isHalf = (n: number) => on[n] !== shelf && isCut(seen[n]) && Boolean(things[n].object || stoodAt(n, boxes[n]));
+      for (const id of new Set([shelf, ...on])) {
+        // What is seen of another shelf lies on the books that stood there.
+        const theirs = others.find((o) => o.id === id)?.marks ?? [];
+        const there = shifted(lie, things.filter((_, n) => on[n] === id), theirs, -by);
+        views.push({ ...view, shelf: id, seen: seen.filter((_, n) => on[n] === id && !isHalf(n) && !isOut(n)), lie: id === shelf ? undefined : there });
+      }
     }
     this.views = views.filter((v) => v.seen.length);
+  }
+
+  /**
+   * New books at the start of a row push the others along. The photo was laid on those others, so the
+   * new ones seem to stand on the next shelf, or in the air. That is so when a row with books of this
+   * shelf, and the ornaments that go with it, runs on past its end, would fit on it, and has no book
+   * in it that stood on the next one. Gives all of these, and how far the photo seems to be off.
+   */
+  private pushed(shelf: Id, things: (Mark & Pick<Seen, 'flat' | 'object'>)[], boxes: Box[], others: Omit<Place, 'marks'>[], isElsewhere: (n: number) => boolean): { along: Set<number>; by: number } {
+    const front = this.shelf.floorOf(shelf);
+    const near = halfBoard(front, others.map((o) => o.front));
+    const known = new Set(this.stoodOn(shelf).map(this.workOf));
+    const isOf = (id: Id, object: string) => this.stoodOn(id).some((i) => i.kind === 'prop' && alike(object, i) === 'same');
+    for (const row of rowsIn(things, boxes, near)) {
+      if (!row.some((n) => things[n].who && known.has(things[n].who)) || row.some(isElsewhere)) continue;
+      const isBeside = (box: Box) => row.some((n) => along(boxes[n], box, 1) >= 0.5 && gap(boxes[n], box, 0) < near);
+      const ornaments = things.flatMap(({ object }, n) => (object && (isBeside(boxes[n]) || (isOf(shelf, object) && !others.some((o) => isOf(o.id, object)))) ? [n] : []));
+      const all = [...row, ...ornaments];
+      const [x0, , x1] = around(all.map((n) => boxes[n]));
+      if (!all.some((n) => isBeyond(boxes[n], front)) || x1 - x0 > 1.05 * (front[2] - front[0])) continue;
+      return { along: new Set(all), by: x0 < front[0] ? x0 - front[0] : Math.max(0, x1 - front[2]) };
+    }
+    return { along: new Set(), by: 0 };
   }
 
   /** What stood on a shelf, as it was measured. The library shows it narrowed to its artwork, which is not to be kept. */
@@ -239,12 +298,17 @@ class Settlement {
       rest.splice(rest.indexOf(photo), 1);
       const [w, h] = [photo.width, photo.height];
       const things = inPixels(photo, who);
-      const lie: Lie = photo.exact
+      const laid: Lie = photo.exact
         ? { across: [(front[2] - front[0]) / w, front[0]], down: [(front[3] - front[1]) / h, front[1]] }
         : (photo.lie ?? (await lay(things, [w, h], front, marks, stand.sights, this.breathe)));
+      // Books may have moved along since they stood there. Then two photos only fit together by what is on both.
+      const lie = photo.exact ? laid : shifted(laid, things, stand.sights);
       const boxes = things.map((t) => onto(lie, t.box));
-      const fits = fitting(boxes.filter((_, n) => !things[n].object), front);
-      const sights = unbound(once(things.map((t, n) => ({ ...t, photo, guess: lie.guess, cut: !photo.exact && isCut(photo.seen[n]), box: onShelf(front, fits(boxes[n])) }))));
+      // On what stood there, or on the photo before it, a photo lies as it lies: moved along, the books would no longer be in their places.
+      const isSure = !lie.guess && liesOn(things, boxes, [...marks, ...stand.sights]);
+      const fits = isSure ? (box: Box) => box : fitting(boxes.filter((_, n) => !things[n].object), front);
+      const isPushed = isSure && boxes.some((box) => isBeyond(box, front)); // then its edges aren't those of the shelf yet
+      const sights = unbound(once(things.map((t, n) => ({ ...t, photo, guess: lie.guess, cut: !photo.exact && isCut(photo.seen[n]), box: isPushed ? onBoard(front, boxes[n]) : onShelf(front, fits(boxes[n])) }))));
       if (!lie.guess) stand.parts.push({ of: reach(lie, [w, h], front, sights.map((s) => s.box)), things: sights.length });
       stand.sights = together(stand.sights, sights.filter((s) => this.before.works.has(s.who!) || !isCase(s, sights)));
       await this.breathe();
@@ -336,14 +400,13 @@ class Settlement {
   }
 
   /** Something that was seen, as an item on its shelf. */
-  private place(shelf: Id, { old }: Stand, sight: Sight): Item {
+  private place(shelf: Id, sight: Sight): Item {
     const { box, image, colour, book, object, confidence } = sight;
     const item: Item = { id: crypto.randomUUID(), kind: 'book', shelf, box, image: image || undefined, colour, flat: sight.flat || undefined, lean: sight.lean || undefined, far: this.overview || undefined, where: this.shelf.whereOf(shelf) };
     if (sight.copy) return this.known(item, sight.copy);
     if (sight.maybe) return this.doubted(item, sight, sight.maybe);
     // An ornament keeps its name, which may be one that somebody gave it.
-    const thing = book || sight.guess ? undefined : this.thingAt(sight, old);
-    if (thing) this.things.add(thing.id);
+    const { thing } = sight;
     if (object || thing) return { ...item, id: thing?.id ?? item.id, kind: 'prop', label: thing?.label ?? object };
     if (book && confidence >= 0.8) return this.fresh(item, sight);
     const entry = { compartment: shelf, placement: item.id, title: book?.title };
@@ -353,13 +416,30 @@ class Settlement {
     return { ...item, label: book.title, question: this.overview ? undefined : question };
   }
 
-  /** The ornament that this is: the one in this very place or, for what is an ornament again, the one next to it or called the same. */
-  private thingAt({ box, object }: Sight, old: Item[]): Item | undefined {
-    const free = old.filter((i) => i.kind === 'prop' && i.box && !this.things.has(i.id)).sort((a, b) => off(a, box) - off(b, box));
-    const there = free.find((i) => match(i.box!, box) >= (object ? 0.3 : 0.5));
-    if (there || !object) return there;
-    const isBy = (i: Item) => off(i, box) < 0.6 * Math.max(i.box![2] - i.box![0], i.box![3] - i.box![1]);
-    return free.find(isBy) ?? free.find((i) => [i.is, i.label].some((name) => name && sameTitle(object, name) >= 0.8));
+  /**
+   * Which ornament everything is that isn't a book. For all of them together, or a new one takes the
+   * name of its neighbour. First what is in its old place, then what is called the same. After that
+   * what is called something else, but in that very place, and at last what has moved a little.
+   */
+  private sameThings({ old, sights }: Stand) {
+    const props = old.filter((i) => i.kind === 'prop');
+    const pairs = sights.filter((s) => !s.book && !s.copy && !s.maybe && !s.guess).flatMap((sight) => {
+      const { box, object } = sight;
+      return props.flatMap((item) => {
+        const likeness = object ? alike(object, item) : undefined;
+        const [x0, y0, x1, y1] = item.box ?? [0, 0, 0, 0];
+        const there = Boolean(item.box) && match(item.box!, box) >= (object ? 0.3 : 0.5);
+        const near = off(item, box) < 0.6 * Math.max(x1 - x0, y1 - y0);
+        const round = there && likeness !== 'other' ? 1 : likeness === 'same' ? 2 : there ? 3 : object && near && likeness !== 'other' ? 4 : 0;
+        return round ? [{ sight, item, round, far: off(item, box) }] : [];
+      });
+    });
+    const taken = new Set<Item>();
+    for (const { sight, item } of pairs.sort((a, b) => a.round - b.round || a.far - b.far)) {
+      if (sight.thing || taken.has(item)) continue;
+      sight.thing = item;
+      taken.add(item);
+    }
   }
 
   /** A book we have. If it was lent or missing, it is back now. */
@@ -401,9 +481,9 @@ class Settlement {
     return old.filter((item, n) => {
       if (here.has(item.id) || elsewhere.has(item.copy ?? '')) return false;
       // Where a photo shows much less than stood there, not everything in it was read. Then only a gap between two books tells something.
-      const gap = Boolean(photoOf(old[n - 1])) && photoOf(old[n - 1]) === photoOf(old[n + 1]);
+      const between = Boolean(photoOf(old[n - 1])) && photoOf(old[n - 1]) === photoOf(old[n + 1]);
       const shown = parts.filter((p) => covers(p.of, item));
-      const gone = shown.length ? gap || shown.some((p) => p.things >= 0.7 * old.filter((i) => covers(p.of, i)).length) : gap && !item.box;
+      const gone = shown.length ? between || shown.some((p) => p.things >= 0.7 * old.filter((i) => covers(p.of, i)).length) : between && !item.box;
       const copy = item.copy && this.before.copies.get(item.copy);
       if (!copy) return !gone && !telling.some((s) => item.box && share(s.box, item.box) >= 0.5);
       if (!gone || isAway(copy)) return true;
@@ -417,29 +497,64 @@ class Settlement {
   }
 }
 
-/** The value that most of these have; `first` when it is one of the most common. */
-function mostly(all: Id[], first: Id): Id {
-  const count = (id: Id) => all.filter((x) => x === id).length;
-  return all.reduce((best, id) => (count(id) > count(best) ? id : best), first);
+const SIDE = 12; // mm; the boards between two shelves are 11 or more, and a photo is read a few too wide
+/** Less than half of it is on the shelf, or it is `by` millimetres further away than that. */
+const isBeyond = (box: Box, [left, , right]: Box, by = 0) => middle(box) < left - by || middle(box) > right + by;
+
+/** Two things with a board between them are never closer together than half of that board. */
+const halfBoard = (front: Box, others: Box[]) => Math.min(2 * SIDE, ...others.filter((o) => along(o, front, 1) > 0.5).map((o) => Math.max(o[0] - front[2], front[0] - o[2]))) / 2;
+
+/** The books that stand or lie against each other, by their numbers. */
+function rowsIn(things: Pick<Seen, 'flat' | 'object'>[], boxes: Box[], near: number): number[][] {
+  const touch = (n: number, m: number) => {
+    const [a, b] = [boxes[n], boxes[m]];
+    return (gap(a, b, 0) < near && along(a, b, 1) >= 0.5) || ((things[n].flat || things[m].flat) && gap(a, b, 1) < near && along(a, b, 0) >= 0.5);
+  };
+  const left = new Set(things.flatMap((t, n) => (t.object ? [] : [n])));
+  const rows: number[][] = [];
+  for (const first of left) {
+    const row = [first];
+    left.delete(first);
+    for (const n of row) for (const m of left) if (touch(n, m)) left.delete(m), row.push(m);
+    rows.push(row);
+  }
+  return rows;
 }
 
-const TOUCH = 12; // mm; the board between two shelves is thicker
-
-/** Which of these stand or lie against each other: the same number for everything in one row or stack. */
-function touching(things: { box: Box; flat: boolean; object?: string }[]): number[] {
-  const row = things.map((_, n) => n);
-  things.forEach((a, n) =>
-    things.slice(0, n).forEach((b, m) => {
-      const gap = (k: 0 | 1) => Math.max(a.box[k], b.box[k]) - Math.min(a.box[k + 2], b.box[k + 2]);
-      const beside = gap(0) < TOUCH && along(a.box, b.box, 1) >= 0.5;
-      const on = a.flat && b.flat && gap(1) < TOUCH && along(a.box, b.box, 0) >= 0.5;
-      if (a.object || b.object || !(beside || on)) return;
-      const [from, to] = [row[n], row[m]];
-      row.forEach((r, k) => r === from && (row[k] = to));
-    }),
-  );
-  return row;
+/** How far to the right a book stood of where it is now; nothing when it didn't stand there, or twice. */
+function shiftOf({ who }: Mark, box: Box, marks: Mark[]): number[] {
+  const stood = who ? marks.filter((m) => m.who === who) : [];
+  return stood.length === 1 ? [middle(stood[0].box) - middle(box)] : [];
 }
+
+/** Moves a photo along until the books in it that are among these marks lie on those, or else by `otherwise`. */
+function shifted(lie: Lie, things: Mark[], marks: Mark[], otherwise = 0): Lie {
+  const off = things.flatMap((t) => shiftOf(t, onto(lie, t.box), marks));
+  return { ...lie, across: [lie.across[0], lie.across[1] + (off.length ? median(off) : otherwise)] };
+}
+
+type Place = { id: Id; front: Box; marks: Mark[] };
+/**
+ * The books at the edge of a photo that still stand on the shelf next to this one, by their numbers.
+ * When books were put in or taken out in the middle of a row, a photo can't lie right on both halves,
+ * and what is on the next shelf seems to have moved too. But books that stood there, on that side of
+ * everything from here and with room for a board in between, are there still.
+ */
+function nextTo(things: (Mark & Pick<Seen, 'flat' | 'object'>)[], boxes: Box[], here: Omit<Place, 'id'>, others: Place[]): (Id | undefined)[] {
+  const still = things.map((): Id | undefined => undefined);
+  const ours = things.flatMap((t, n) => (shiftOf(t, boxes[n], here.marks).length ? [n] : []));
+  if (ours.every((n) => Math.abs(shiftOf(things[n], boxes[n], here.marks)[0]) < SIDE / 2)) return still;
+  const beside = others.filter((o) => along(o.front, here.front, 1) > 0.5);
+  for (const row of rowsIn(things, boxes, halfBoard(here.front, others.map((o) => o.front)))) {
+    const isPast = (o: Place) => row.every((n) => ours.every((m) => middle(o.front) > middle(here.front) === middle(boxes[n]) > middle(boxes[m])));
+    const there = beside.find((o) => row.some((n) => shiftOf(things[n], boxes[n], o.marks).length) && isPast(o));
+    if (there) for (const n of row) still[n] = there.id;
+  }
+  return still;
+}
+
+/** Is the middle of it on this shelf, and `by` millimetres from its edges? */
+const isOn = ([x0, y0, x1, y1]: Box, box: Box, by = 0) => middle(box) > x0 + by && middle(box) < x1 - by && box[1] + box[3] > 2 * (y0 + by) && box[1] + box[3] < 2 * (y1 - by);
 
 /** How a photo lies on the whole bookcase, going by the books in it that we know. */
 async function onUnit(library: Library, shelf: Id, things: Mark[], size: Point, breathe: () => Promise<void>): Promise<Lie | undefined> {
@@ -466,6 +581,13 @@ export async function isWide(library: Library, shelf: Id, things: Mark[], [w, h]
   return Boolean(photo) && library.shelves.get(shelf)!.unit.compartments.filter((c) => share(bounds(c.polygon), photo!) >= 0.8).length > 2;
 }
 
+/** Are these things where they stood? Three of them say enough, or half of the ones that we know by name. */
+function liesOn(things: Mark[], boxes: Box[], marks: Mark[]): boolean {
+  const named = things.filter((t) => t.who && marks.some((m) => m.who === t.who));
+  const there = things.filter((t, n) => (!named.length || named.includes(t)) && marks.some((m) => (!named.length || m.who === t.who) && match(m.box, boxes[n]) >= 0.5)).length;
+  return there >= 3 || (there > 0 && there >= named.length / 2);
+}
+
 /** A row that would stick out of its shelf was measured a little wrong: it is moved along, or made to fit. */
 function fitting(row: Box[], [left, , right]: Box): (box: Box) => Box {
   if (!row.length) return (box) => box;
@@ -476,15 +598,29 @@ function fitting(row: Box[], [left, , right]: Box): (box: Box) => Box {
   return ([a, b, c, d]) => [from + k * (a - x0), b, from + k * (c - x0), d];
 }
 
-/** Nothing stands outside its shelf, and what is just above the board stands on it. */
-function onShelf([x0, y0, x1, y1]: Box, [a, b, c, d]: Box): Box {
-  const [left, right] = [a, c].map((x) => Math.min(x1, Math.max(x0, x)));
+/** Nothing is higher or lower than its shelf, and what is just above the board stands on it. */
+function onBoard([, y0, , y1]: Box, [a, b, c, d]: Box): Box {
   const [top, foot] = [b, d].map((y) => Math.min(y1, Math.max(y0, y)));
-  return [left, top, right, y1 - foot < 12 ? y1 : foot];
+  return [a, top, c, y1 - foot < 12 ? y1 : foot];
+}
+/** And nothing sticks out of it. What is beyond its end stays there. */
+function onShelf(front: Box, box: Box): Box {
+  if (isBeyond(box, front)) return box;
+  const [left, right] = [box[0], box[2]].map((x) => Math.min(front[2], Math.max(front[0], x)));
+  const [, top, , foot] = onBoard(front, box);
+  return [left, top, right, foot];
 }
 
 /** How far something is from where an item stood, in millimetres. */
 const off = ({ box: a }: Item, b: Box) => (a ? Math.hypot(a[0] + a[2] - b[0] - b[2], a[1] + a[3] - b[1] - b[3]) / 2 : 1000);
+/** Is an ornament that is called this the one that we have? Without a name, or with half of one, nobody can tell. */
+function alike(object: string, { is, label }: Item): 'same' | 'other' | undefined {
+  const names = [is, label].filter((n): n is string => Boolean(n) && n !== NAMELESS && n !== 'thing');
+  if (object === NAMELESS) return undefined;
+  if (names.some((name) => sameTitle(object, name) >= 0.8)) return 'same';
+  const words = (text: string) => fold(text).split(/[^\p{L}]+/u).filter((w) => w.length > 2);
+  return !names.length || names.some((name) => words(name).some((w) => words(object).includes(w))) ? undefined : 'other';
+}
 /** In the same place, as far as can be told from the other side of the room. */
 const isNear = (item: Item | undefined, b: Box) => Boolean(item?.box) && off(item!, b) < 150;
 /** Exactly there, give or take less than its own thickness. */
@@ -563,16 +699,22 @@ function together(known: Sight[], more: Sight[]): Sight[] {
 
 /** How much two boxes overlap from side to side (0) or from top to bottom (1), as part of the smaller one. */
 const along = (a: Box, b: Box, n: 0 | 1) => (Math.min(a[n + 2], b[n + 2]) - Math.max(a[n], b[n])) / Math.min(a[n + 2] - a[n], b[n + 2] - b[n]);
+/** How far apart they are, from side to side (0) or from top to bottom (1). */
+const gap = (a: Box, b: Box, n: 0 | 1) => Math.max(a[n], b[n]) - Math.min(a[n + 2], b[n + 2]);
 const boxOf = (group: Item[]) => around(group.map((i) => i.box!));
 const sitsOn = (upper: Box, lower: Box) => along(upper, lower, 0) >= 0.3 && along(upper, lower, 1) < 0.3 && upper[1] + upper[3] < lower[1] + lower[3];
 
-/** Everything on a shelf in reading order, each book with its spot in words (backend domain/geometry.py). */
-export function arranged(items: Item[]): Item[] {
+/**
+ * Everything on a shelf in reading order, each book with its spot in words (backend domain/geometry.py).
+ * What is `left` has no exact place, but comes first.
+ */
+export function arranged(items: Item[], left = new Set<Id>()): Item[] {
   const [books, things] = [items.filter((i) => i.kind === 'book'), items.filter((i) => i.kind !== 'book')];
   const groups = groupsOf(books.filter((i) => i.box));
   const spots = new Map(groups.flatMap((g) => spotsIn(g, groups)));
   // What was put here by hand has no exact place yet: that comes last. Nobody counts the ornaments.
-  return [...groups.flat(), ...books.filter((i) => !i.box), ...things].map((item, order) => ({ ...item, size: item.box ? undefined : item.size, order, where: { ...item.where, spot: spots.get(item.id) ?? '' } }));
+  const nowhere = (first: boolean) => books.filter((i) => !i.box && left.has(i.id) === first);
+  return [...nowhere(true), ...groups.flat(), ...nowhere(false), ...things].map((item, order) => ({ ...item, size: item.box ? undefined : item.size, order, where: { ...item.where, spot: spots.get(item.id) ?? '' } }));
 }
 
 /** The rows and stacks on a shelf: the top level first, each level from left to right. */
@@ -669,13 +811,17 @@ export function takeBack(shelf: Shelf, before: Part, after: Part) {
     return Boolean(became) && was?.copy !== copy.id && became!.copy !== copy.id && !standing.has(copy.id);
   };
   const inUse = (copy: Copy) => standing.has(copy.id) || isAway(copy) || Boolean(copy.notes);
-  const kept = now.copies.flatMap((copy): Copy[] => {
-    const { was, became } = copies.get(copy.id) ?? {};
-    if (!became) {
-      const { answer, ...rest }: Copy = copy;
-      if (!answer || !answered(copy) || isAway(copy)) return [copy];
-      return answer.was ? [{ ...rest, spine: undefined, ...answer.was }] : inUse(copy) ? [copy] : [];
-    }
+  /** As it was before the answer; undefined when it came with that. */
+  const unanswered = (copy: Copy): Copy | undefined => {
+    const { answer, ...rest } = copy;
+    if (!answer || !answered(copy) || isAway(copy)) return copy;
+    return answer.was && { ...rest, spine: undefined, ...answer.was };
+  };
+  const kept = now.copies.flatMap((given): Copy[] => {
+    const { was, became } = copies.get(given.id) ?? {};
+    const copy = unanswered(given);
+    if (!copy) return inUse(given) ? [given] : [];
+    if (!became) return [copy];
     if (!was) return inUse(copy) ? [copy] : []; // a new book, unless something was done with it
     const lent = copy.status === became.status && same(copy.loan, became.loan) ? { status: was.status, loan: was.loan, stood: (was as Copy).stood } : {};
     return [{ ...copy, ...lent, spine: copy.spine === became.spine ? was.spine : copy.spine }];
@@ -685,7 +831,11 @@ export function takeBack(shelf: Shelf, before: Part, after: Part) {
   const owned = has(all);
   const known = has(stay);
   const shelves = new Set(now.units.flatMap((u) => u.compartments.map((c) => c.id))); // one may have been removed since
-  const back = [...items.values()].flatMap(({ was }) => (was && shelves.has(was.shelf) && !known(was.id) && (!was.copy || (owned(was.copy) && !standing.has(was.copy))) ? [was] : []));
+  const back = [...items.values()].flatMap(({ was }) => {
+    if (!was || !shelves.has(was.shelf) || (was.copy ? !owned(was.copy) || standing.has(was.copy) : known(was.id))) return [];
+    // Another book may have taken over its place, and the name of that, and be somewhere else by now.
+    return [known(was.id) ? { ...was, id: `new-${was.copy}` } : was];
+  });
   const here = new Set(back.map((i) => i.copy));
   const found = all.map((c) => (here.has(c.id) && c.status === 'missing' ? { ...c, status: 'on_shelf' as const, stood: undefined } : c));
 

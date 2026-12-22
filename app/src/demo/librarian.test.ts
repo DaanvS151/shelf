@@ -41,7 +41,7 @@ const home = (more: Partial<Snapshot> = {}) =>
 
 const character = (called: string, guest = false, own: string[] = []) => ({ called, character: `You are ${called}.`, own, guest });
 const prompts: Prompts = {
-  instructions: 'You are a librarian.', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
+  instructions: 'You are a librarian.', reminder: '', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
   voice: 'You are heard.', screen: 'You are read.', room: 'Here are {names}, as in "{example}: No."', roomVoice: 'All of you are heard.', roomScreen: 'All of you are read.',
   personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
   lens: '', reader: '', colours: {},
@@ -64,6 +64,18 @@ describe('what the librarian knows', () => {
     expect(text).toContain('Dune: have 1. Dune; missing 2. Dune Messiah');
     expect(text).toMatch(/^3 titles read so far; 1 more books stand on the shelves/);
     expect(text).toContain('## Study, bottom shelf (and 1 not read yet)');
+  });
+
+  it('is the ornaments too, each on its shelf, and never as books', () => {
+    const { data } = home();
+    const prop = (id: string, label: string, is?: string): Item => ({ id, kind: 'prop', label, is, shelf: 'low', where: where('bottom shelf') });
+    const numbers = new Map<Id, number>();
+    const all = catalogue(home({ items: [...data.items, prop('owl', 'Hedwig', 'Wooden owl'), prop('p1', 'Pawn'), prop('p2', 'Pawn'), prop('x', 'Something dark')] }), numbers, {});
+    expect(all.split('## Study, bottom shelf')[1].split('##')[0]).toContain(`\nOrnaments here, not books: o${numbers.get('item:owl')} Hedwig (Wooden owl); o${numbers.get('item:p1')} Pawn (2 of them)`);
+    expect(all).not.toContain('Something dark');
+    expect(all).toMatch(/^3 titles read so far; 1 more books/);
+    const only = catalogue(home({ items: [prop('owl', 'Hedwig')] }), new Map(), {});
+    expect(only).toContain('## Study, bottom shelf\nOrnaments here, not books: o1 Hedwig');
   });
 
   it('is what could be read on spines nobody has confirmed, too', () => {
@@ -119,7 +131,7 @@ describe('who answers', () => {
 });
 
 describe('an answer with numbers in it', () => {
-  const works = new Map([[1, 'dune'], [12, 'emma'], [3, 'poppie']]);
+  const works = new Map([[1, 'dune'], [12, 'emma'], [3, 'poppie'], [5, 'item:owl']]);
   const read = (pieces: string[]) => {
     const words = new Citations(works);
     let text = '';
@@ -128,6 +140,7 @@ describe('an answer with numbers in it', () => {
       for (const part of words.feed(piece, n === pieces.length)) {
         if ('text' in part) text += part.text;
         else if ('book' in part) books.push(`${part.book}@${text.length}`);
+        else if ('thing' in part) books.push(`thing ${part.thing}@${text.length}`);
         else books.push(`${part.wish.title}/${part.wish.author}@${text.length}`);
       }
     }
@@ -140,6 +153,12 @@ describe('an answer with numbers in it', () => {
     ['Emma [b12; 3] and [b99] too', 'Emma and too', ['emma@4', 'poppie@4']],
     ['Try Stoner [+Stoner | John Williams].', 'Try Stoner.', ['Stoner/John Williams@10']],
     ['Try Stoner [+Stoner] and Dune [b1]', 'Try Stoner and Dune', ['Stoner/undefined@10', 'dune@19']],
+    ['The owl [o5] is up there', 'The owl is up there', ['thing owl@7']],
+    ['Try Stoner [ + *Stoner*, by John Williams ].', 'Try Stoner.', ['Stoner/John Williams@10']],
+    ['Try Stoner [Stoner | by John Williams].', 'Try Stoner.', ['Stoner/John Williams@10']],
+    ['Try Stoner (+“Stoner” - John Williams).', 'Try Stoner.', ['Stoner/John Williams@10']],
+    ['Try Stoner [Wish list: Stoner | John Williams].', 'Try Stoner.', ['Stoner/John Williams@10']],
+    ['Take Dune (b1) or two (both short), or (b', 'Take Dune or two (both short), or (b', ['dune@9']],
     ['It is [sic] here [and there', 'It is [sic] here [and there', []],
     ['No numbers at all. ', 'No numbers at all. ', []],
   ])('%s', (written, text, books) => {
@@ -220,6 +239,15 @@ describe('a talk', () => {
     const head = 'On their screen: the book Dune [b1] by Frank Herbert.';
     expect(asked[1].slice(2).map((t) => t.content)).toEqual([`(${head}\nA desert planet.)\n\nDid you like this?`, 'Yes.', `(${head})\n\nWho wrote it?`]);
     expect(asked[2].at(-1)!.content).toBe('(On their screen: the series Dune.)\n\nAnd this?');
+  });
+
+  it('is reminded of the wish list right beside the question, and only the last one', async () => {
+    const asked = claude(() => ['Yes.']);
+    const told = { ...prompts, reminder: '(Between us: [+Title | Author].)' };
+    const say = (text: string) => new Response(ask({ text, conversation: 't20', screen: 'On their screen: the series Dune.' }, home(), told)).text();
+    await say('Put Emma on my list');
+    await say('And another');
+    expect(asked[1].slice(2).map((t) => t.content)).toEqual(['(On their screen: the series Dune.)\n\nPut Emma on my list', 'Yes.', '(On their screen: the series Dune.)\n\n(Between us: [+Title | Author].)\n\nAnd another']);
   });
 
   it('knows after a reload what the last questions were about', async () => {
