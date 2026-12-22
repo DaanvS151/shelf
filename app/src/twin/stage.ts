@@ -115,7 +115,10 @@ export class Stage {
   private last = 0;
   private ratio = 1;
   private fewer?: number; // the number of pixels to go on with
+  /** With how many pixels this phone kept up when it last moved. */
+  private easy = Infinity;
   private slow = 0;
+  private before = 0; // how long the last picture took
   private close = false;
   private sharp = false;
   private gone = false;
@@ -596,14 +599,20 @@ export class Stage {
     if (!draw) return;
     if (!this.fingers.size && !this.hero && Math.abs(this.goal.d - this.view.d) < 0.12) this.lookCloser();
     this.placePlates();
+    if (moving && this.sharp && this.easy < this.ratio) this.fewer = this.easy;
     if (this.fewer) this.scaleTo(this.fewer); // this empties the canvas, so only just before drawing
     this.fewer = undefined;
     this.paint();
     // Slower than the screen: draw fewer pixels while moving, and all of them once at rest.
     if (moving) {
-      this.slow = mix(this.slow, raw, 0.1);
-      if (this.slow > 26 && this.ratio > 1) [this.fewer, this.slow] = [Math.max(1, this.ratio * 0.85), 18];
-      else if (this.slow > 34 && this.polished) {
+      // One slow picture is a hiccup; two in a row count, and very slow ones at once.
+      const took = Math.min(raw, this.before);
+      this.before = raw;
+      this.slow = mix(this.slow, took, Math.min(0.5, took / 170));
+      if (this.slow > 26 && this.ratio > 1) {
+        this.easy = this.fewer = Math.max(1, this.ratio * clamp(Math.sqrt(20 / this.slow), 0.55, 0.85));
+        this.slow = 18;
+      } else if (this.slow > 34 && this.polished) {
         // Still too much for this phone: then a dull floor.
         this.polished.dispose();
         this.polished = undefined;
@@ -613,6 +622,8 @@ export class Stage {
     } else if (!this.sharp) {
       this.sharp = true;
       this.slow = 12;
+      this.before = 0;
+      this.easy *= 1.08; // perhaps it was only busy with something else
       const full = Math.min(devicePixelRatio || 1, 2.5);
       if (this.ratio !== full) {
         this.scaleTo(full);
