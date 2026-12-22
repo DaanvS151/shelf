@@ -8,6 +8,7 @@
 import { use, type Turn } from './claude';
 
 export const CONNECTOR = 'OpenRouter'; // what it has to be called on claude.ai
+export const ADDRESS = 'https://mcp.openrouter.ai/mcp';
 const MODEL = 'meta/muse-ember-1.1'; // the only model it may ever ask for
 
 interface Server {
@@ -33,7 +34,7 @@ export async function link(): Promise<Link> {
 
 export const LAPSED = `OpenRouter wants you to sign in again, as it does every week. On claude.ai: Settings, Connectors, ${CONNECTOR}, Connect.`;
 
-export const HOW = `The librarians can also answer through OpenRouter. On claude.ai: Settings, Connectors, add a custom connector called ${CONNECTOR} with the address https://mcp.openrouter.ai/mcp, and connect it.`;
+export const HOW = `The librarians can also answer through OpenRouter. On claude.ai: Settings, Connectors, add a custom connector called ${CONNECTOR} with the address ${ADDRESS}, and connect it.`;
 
 const SAID: Record<string, string> = {
   needs_reauth: LAPSED,
