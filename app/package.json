@@ -9,7 +9,9 @@
     "preview": "vite preview --host",
     "typecheck": "tsc -b",
     "icons": "node scripts/icons.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "test": "vitest run",
+    "e2e": "tsc -p e2e && playwright test --trace off"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -21,6 +23,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

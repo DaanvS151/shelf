@@ -66,7 +66,7 @@ export async function lendVoice() {
       stop: () => {
         round++;
         enough = false;
-        void speech.stop().catch(() => undefined);
+        void Promise.resolve(speech.stop()).catch(() => undefined);
         phone.stop();
       },
     });
@@ -132,7 +132,7 @@ function take(dictation: Dictation, ear: Ear): Hearing {
       if (current !== mine) return;
       current = undefined;
       clearTimeout(quiet);
-      void dictation.stop().catch(() => undefined);
+      void Promise.resolve(dictation.stop()).catch(() => undefined);
     },
   };
 }

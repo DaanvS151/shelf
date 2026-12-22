@@ -1,5 +1,5 @@
 import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
 import { Guard } from './components/Guard';
 import { toast, Toasts } from './components/Toasts';
@@ -27,15 +27,16 @@ export function App() {
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
 
   if (route.name === 'join') return <JoinScreen link={route.hash} />;
-  if (phase === 'starting') return <div className="app" />;
+  if (phase === 'starting') return PREVIEW ? <Opening /> : <div className="app" />;
   if (phase === 'signed-out') return <WelcomeScreen />;
   if (!library) {
     return (
       <div className="app">
         <Empty title="The library isn't answering">
-          <p>Check that this phone is on Tailscale and that the server at home is running.</p>
+          <p>{PREVIEW ? "This page hasn't loaded completely. Check your connection and try again." : 'Check that this phone is on Tailscale and that the server at home is running.'}</p>
           <p className="buttons">
-            <button type="button" className="button" onClick={() => void sync()}>
+            {/* A part of a page that failed to load once is only asked for again by a new page. */}
+            <button type="button" className="button" onClick={() => (PREVIEW ? location.reload() : void sync())}>
               Try again
             </button>
           </p>
@@ -53,6 +54,26 @@ export function App() {
       {!FULL_SCREEN.has(route.name) && <Nav here={route.name} questions={library.questions.length} />}
       <Toasts />
     </div>
+  );
+}
+
+const PREVIEW = import.meta.env.MODE === 'demo';
+
+/** The preview brings the whole library along, which takes a while on a slow line. */
+function Opening() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <main className="wall waiting">
+      <div>
+        <h1>Shelf</h1>
+        <p role="status">{slow ? 'Still fetching the library. The connection is slow, but it carries on by itself.' : 'Fetching the library…'}</p>
+        <progress className="is-busy" aria-label="Loading" />
+      </div>
+    </main>
   );
 }
 

@@ -1,10 +1,10 @@
 /** "Do I have this?" in the preview: Claude reads the photo, the library decides (backend services/lens.py). */
 import type { Verdict } from '../api';
-import type { Library } from '../data/library';
-import { heldIn, type Series } from '../data/types';
+import { fold, type Library } from '../data/library';
+import { heldIn, type Id, type Series, type Volume, type Work } from '../data/types';
 import { claude, explain } from './claude';
 import { cut, load } from './image';
-import { sameBook, sameTitle, seriesKey } from './match';
+import { sameAuthors, sameTitle, seriesKey } from './match';
 import { found, type Found, type Raw } from './shelf';
 
 const FORMAT = `
@@ -30,41 +30,117 @@ export async function look(photo: Blob, library: Library, instructions: string, 
   return (read.books ?? []).filter((b) => typeof b.title === 'string' && b.title).map((raw) => check(found(raw), library, raw));
 }
 
+const SAME_BOOK = 0.86;
+const SAME_WRITER = 0.75;
+const AN_EDITION = /\b(edition|novel|anniversary|classics?|bestseller|deluxe|illustrated|collector|hardcover|paperback)\b/;
+const DERIVED = /\b(adapt(ed|ation)|abridged|retold|graphic novel|study guide|summary|sparknotes|cliffsnotes|york notes|companion to|teacher'?s|colou?ring|screenplay|audiobook)\b/i;
+
+/** "Midnight Tides (Malazan Book of the Fallen, Book 5)" is called "Midnight Tides". */
+const bare = (title: string) => title.replace(/\s*\((?=[^()]*(\bbook\b|\bbk\b|\bvol|\bseries\b|#|, *\d+ *\)))[^()]*\)\s*$/i, '') || title;
+
+/** What comes before the colon, and what comes after it. */
+const parts = (title: string) => {
+  const [, main, more = ''] = /^(.*?)(?:\s*(?:[:;([]|\s[-–—]\s)\s*(.*))?$/s.exec(title)!;
+  return [fold(main), fold(more)];
+};
+
+/**
+ * Do we have it? The title is compared with every book we have, and with every volume we lack of
+ * the series we collect. Whatever fits best is what it is: "The Black Company: Shadows Linger" is
+ * the gap, not the first volume that is called The Black Company.
+ */
 export function check(book: Found, library: Library, raw: Raw = {}): Verdict {
   const { data } = library;
   const answer: Verdict = { title: book.title, authors: book.authors, confidence: Number(raw.confidence ?? 1), verdict: 'new', year: book.year, book: { ...book } };
   const box = raw.box as { x0: number; y0: number; x1: number; y1: number } | undefined;
   if (box && [box.x0, box.y0, box.x1, box.y1].every(Number.isFinite)) answer.box = [box.x0, box.y0, box.x1, box.y1];
-  let best = data.works[0];
+
+  const names = new Set(data.series.map((s) => seriesKey(s.name)));
   let score = 0;
-  for (const work of data.works) {
-    const s = sameBook(book, work.title, library.book(work.id)!.authors.map((a) => a.name), work.subtitle);
-    if (s > score) [best, score] = [work, s];
+  let work: Work | undefined;
+  let gap: [Series, Volume] | undefined;
+  for (const ours of data.works) {
+    const s = likeness(book, names, ours.title, namesOf(ours.id, library), ours.subtitle);
+    if (s > score) [score, work] = [s, ours];
   }
-  if (score >= 0.86) {
-    const known = library.book(best.id)!;
-    Object.assign(answer, { work: best.id, title: best.title, authors: known.authors.map((a) => a.name), year: best.year });
-    const own = known.copies.filter((c) => c.work === best.id);
-    answer.verdict = own.length ? 'have' : known.copies.length ? 'inside' : 'wished';
-    if (known.copies.length) answer.copies = (own.length ? own : known.copies).map((c) => c.id);
-    const series = library.seriesWith(best.id)[0];
-    if (series) answer.series = line(series, series.volumes.find((v) => v.work === best.id)?.number);
-  }
-  if (answer.verdict !== 'new' && answer.verdict !== 'wished') return answer;
-  if (data.wishlist.some((w) => sameTitle(w.title, book.title) > 0.92)) answer.verdict = 'wished';
-  for (const ref of book.series) {
-    const ours = data.series.find((s) => seriesKey(s.name) === seriesKey(ref.name));
-    if (!ours) {
-      answer.series ??= { name: ref.name, position: ref.position, have: [] };
-      continue;
+  for (const series of data.series) {
+    const writers = writersOf(series, library);
+    for (const volume of series.volumes) {
+      if (volume.work) continue;
+      const s = Math.max(...[volume.title, `${series.name}: ${volume.title}`].map((title) => likeness(book, names, title, writers)));
+      if (s > score) [score, gap] = [s, [series, volume]];
     }
-    const number = ref.position ? Number.parseFloat(ref.position) : ours.volumes.find((v) => sameTitle(v.title, book.title) > 0.9)?.number;
-    answer.series = line(ours, Number.isFinite(number) ? number : undefined);
-    const volume = ours.volumes.find((v) => v.number !== undefined && v.number === number);
-    if (volume && sameTitle(book.title, volume.title) >= 0.8) Object.assign(answer, { title: volume.title, year: volume.year ?? answer.year });
-    if (answer.series.have.length) answer.verdict = 'missing'; // we collect this series and lack this one
   }
+
+  if (score >= SAME_BOOK && gap) isVolume(answer, ...gap, library);
+  else if (score >= SAME_BOOK && work) isWork(answer, work.id, library);
+  else for (const ref of book.series) partOf(answer, ref, library);
+  const wished = () => data.wishlist.some((w) => likeness(book, names, w.title, w.authors ?? []) >= SAME_BOOK);
+  if ((answer.verdict === 'new' || answer.verdict === 'missing') && wished()) answer.verdict = 'wished';
   return answer;
+}
+
+/** How sure we are that this is that book, 0 to 1. `names`: the series we collect. */
+function likeness(book: Found, names: Set<string>, title: string, writers: string[], subtitle?: string): number {
+  const said = bare(book.title);
+  const score = sameTitle(said, title, subtitle, 0.75);
+  if (score < 0.75) return 0;
+  if (DERIVED.test(said) && !DERIVED.test(`${title} ${subtitle ?? ''}`)) return 0; // the graphic novel, not the book
+  const [main, after] = parts(said);
+  const [ours, moreOfOurs] = parts(title);
+  if (after && moreOfOurs && sameTitle(after, moreOfOurs) < 0.7) return 0;
+  const more = AN_EDITION.test(after) || after === fold(subtitle ?? '') ? moreOfOurs : after;
+  // "Dune: House Atreides" is not Dune, and The Two Towers is not all of The Lord of the Rings.
+  if (Boolean(more) !== Boolean(moreOfOurs) && names.has(seriesKey(more ? main : ours))) return 0;
+  const agreement = sameAuthors(book.authors, writers);
+  if (agreement === undefined) return score * 0.96;
+  return agreement >= SAME_WRITER ? 0.65 * score + 0.35 * agreement : 0;
+}
+
+const namesOf = (work: Id, library: Library) => library.book(work)?.authors.map((a) => a.name) ?? [];
+
+/** Who wrote the volumes we have; the lists of volumes don't say. */
+const writersOf = (series: Series, library: Library) => [...new Set(series.volumes.flatMap((v) => (heldIn(v) ? namesOf(heldIn(v)!, library) : [])))];
+
+function isWork(answer: Verdict, id: Id, library: Library) {
+  const { work, authors, copies } = library.book(id)!;
+  const own = copies.filter((c) => c.work === id);
+  Object.assign(answer, { work: id, title: work.title, authors: authors.map((a) => a.name), year: work.year });
+  answer.verdict = own.length ? 'have' : copies.length ? 'inside' : 'new';
+  if (copies.length) answer.copies = (own.length ? own : copies).map((c) => c.id);
+  const series = library.seriesWith(id)[0];
+  if (series) answer.series = line(series, series.volumes.find((v) => v.work === id)?.number);
+}
+
+/** It is this volume of a series we collect: ours under another title, inside a one-volume edition, or a gap. */
+function isVolume(answer: Verdict, series: Series, volume: Volume, library: Library) {
+  answer.series = line(series, volume.number);
+  if (volume.work) {
+    const { title } = answer;
+    isWork(answer, volume.work, library);
+    if (sameTitle(title, answer.title) < SAME_BOOK) Object.assign(answer, { title, as: answer.title }); // The Golden Compass
+  } else if (volume.inside) {
+    Object.assign(answer, { verdict: 'inside', copies: library.book(volume.inside)?.copies.map((c) => c.id) });
+  } else {
+    if (sameTitle(answer.title, volume.title) >= 0.8) answer.title = volume.title; // as it is called next to the ones we have
+    answer.year = volume.year ?? answer.year;
+    if (answer.series.have.length && !volume.extra) answer.verdict = 'missing';
+  }
+}
+
+/** The cover says which series it belongs to. */
+function partOf(answer: Verdict, { name, position }: Found['series'][number], library: Library) {
+  const ours = library.data.series.find((s) => seriesKey(s.name) === seriesKey(name));
+  if (!ours) {
+    answer.series ??= { name, position, have: [] };
+    return;
+  }
+  const number = Number.parseFloat(position ?? '') || undefined;
+  let volume = ours.volumes.find((v) => number !== undefined && v.number === number);
+  // Number 1 of ours under another title? Only if the same person wrote it.
+  const others = volume && heldIn(volume) && (sameAuthors(answer.authors, writersOf(ours, library)) ?? 1) < SAME_WRITER;
+  if (!volume || others) volume = { title: answer.title, number: others ? undefined : number, extra: others || number === undefined };
+  isVolume(answer, ours, volume, library);
 }
 
 function line(series: Series, number?: number): NonNullable<Verdict['series']> {

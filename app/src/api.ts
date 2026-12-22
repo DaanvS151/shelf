@@ -1,5 +1,5 @@
 /** Everything the app asks the server. */
-import type { Candidate, Id, Op, Question, Snapshot } from './data/types';
+import type { Candidate, Id, Op, Point, Question, Snapshot } from './data/types';
 import { dataAt, pictureUrl } from './demo/packs';
 
 export class HttpError extends Error {
@@ -42,6 +42,13 @@ export interface ScanEntry {
   again?: boolean;
 }
 
+/** One thing in a photo of a shelf: where it is, as parts of the photo's size, and what it was read as. */
+export interface Outline {
+  quad: Point[];
+  title?: string | null;
+  state: 'sure' | 'unsure' | 'unread' | 'object';
+}
+
 export interface Capture {
   id: Id;
   status: 'queued' | 'reading' | 'done' | 'failed';
@@ -55,6 +62,9 @@ export interface Capture {
   /** Recognised where on the bookcase this was taken. */
   placed: boolean;
   found?: number | null;
+  spines?: Outline[] | null;
+  /** The model at home isn't on. The photo is read as soon as it is. */
+  waiting?: boolean | null;
 }
 
 export interface Scan {
@@ -68,6 +78,10 @@ export interface Scan {
   overview: boolean;
   /** Photos that couldn't be used. */
   lost: number;
+  /** Why it couldn't be finished. */
+  error?: string | null;
+  /** False when it is too late to undo it. */
+  undoable?: boolean;
   captures?: Capture[];
   entries?: ScanEntry[];
 }
@@ -205,7 +219,8 @@ export const api = {
   startScan: () => post<Scan>('/api/scans'),
   scan: (id: Id) => json<Scan>(`/api/scans/${id}`),
   addPhoto: (scan: Id, photo: Blob, shelf?: Id) => send<Capture>(`/api/scans/${scan}/photos`, { photo, shelf }),
-  placePhoto: (scan: Id, capture: Id, shelf: Id) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf }),
+  /** Says which shelf a photo shows. One that couldn't be read is read again. */
+  placePhoto: (scan: Id, capture: Id, shelf?: Id | null) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf }),
   dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),

@@ -354,12 +354,99 @@ details.more[open] > summary::after {
 .shooting__buttons > :last-child {
   justify-self: end;
 }
-.shot {
-  width: 100%;
-  max-height: 46dvh;
-  object-fit: contain;
+.shots--report {
+  margin-inline: calc(var(--side) * -1);
+  padding: 4px var(--side) 10px;
+  color: #fff;
+}
+
+/* A photo of a shelf, and what was read on it. */
+.reading {
+  display: grid;
+  gap: 10px;
+}
+.reading__photo {
+  position: relative;
+  justify-self: center;
+  aspect-ratio: var(--shape);
+  width: min(100%, 46dvh * var(--shape));
   border-radius: var(--round);
+  overflow: hidden;
   background: #0b0f12;
+}
+.reading__photo img,
+.reading__photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.reading path {
+  fill: rgb(255 255 255 / 0.07);
+  stroke: #fff;
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  animation: outlined 0.5s ease-out backwards;
+}
+.reading .is-unsure,
+.reading .is-unread {
+  fill: rgb(240 119 124 / 0.2);
+  stroke: #ff9a9e;
+}
+.reading .is-object {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+}
+.reading .is-named {
+  fill: rgb(255 255 255 / 0.32);
+  stroke-width: 3px;
+}
+@keyframes outlined {
+  from {
+    fill: rgb(255 255 255 / 0.6);
+    stroke-opacity: 0;
+  }
+}
+.reading figcaption {
+  display: grid;
+  align-content: center;
+  height: 2.6em;
+  line-height: 1.25;
+  text-align: center;
+}
+.reading figcaption b {
+  display: -webkit-box;
+  overflow: hidden;
+  font: 600 19px/1.25 var(--title);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  animation: rise 0.2s;
+}
+.is-reading .reading__photo img {
+  filter: brightness(0.6);
+}
+.is-reading .reading__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgb(255 247 225 / 0.42) 82%, rgb(255 252 243 / 0.95) 99%, transparent);
+  mix-blend-mode: screen;
+  animation: sweep 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(225%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-reading .reading__photo::after {
+    display: none;
+  }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .shooting {
@@ -432,6 +519,10 @@ details.more[open] > summary::after {
 }
 .waiting__photos .is-read img {
   opacity: 1;
+}
+.waiting__photos .is-shown {
+  outline: 2.5px solid #fff;
+  outline-offset: 2px;
 }
 .waiting__photos svg {
   position: absolute;

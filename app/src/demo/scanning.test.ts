@@ -1,0 +1,249 @@
+/** What a scan may and may not do to a library somebody lives with (scan.ts, settle.ts, reading.ts). */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Scan } from '../api';
+import type { Change, Item, Point, Snapshot, Unit } from '../data/types';
+import { Scans, type OpenScan } from './scan';
+import { Shelf, type Raw } from './shelf';
+
+const PATIENT = { interval: 2, timeout: 10_000 };
+const TITLES = ['Dune', 'Emma', 'Stoner', 'Beloved', 'Mort', 'Ulysses', 'Middlemarch', 'Persuasion', 'Solaris', 'Piranesi', 'Lolita', 'Shantaram'];
+const WRITER = (title: string) => `Writer of ${title}`;
+const WIDE = 1600; // pixels of a photo, two to a millimetre
+const box = (x0: number, x1: number): Point[] => [[x0, 0], [x1, 0], [x1, 330], [x0, 330]];
+const bookcase: Unit = {
+  id: 'u', room: 'r', label: 'A', name: 'White bookcase', kind: 'bookcase', width: 1640, height: 330, depth: 280,
+  compartments: [{ id: 'left', label: 'A-1', name: 'left shelf', polygon: box(0, 800) }, { id: 'right', label: 'A-2', name: 'right shelf', polygon: box(840, 1640) }],
+};
+const start = { left: 0, right: 840 };
+type Where = keyof typeof start;
+
+/** Every shelf with these books on it, 30 mm thick each, from 10 mm. A star: seen in the wide photo only. */
+function library(rows: Partial<Record<Where, string[]>>): Snapshot {
+  const books = Object.entries(rows).flatMap(([shelf, all]) => all.map((t, order) => ({ shelf: shelf as Where, order, far: t.endsWith('*'), title: t.replace('*', '') })));
+  const titles = [...new Set(books.map((b) => b.title))];
+  return {
+    format: 1, revision: 1, generated: '', library: { id: 'l', name: 'Home' }, me: 'me', people: [], rooms: [{ id: 'r', name: 'Study' }], units: [bookcase],
+    authors: titles.map((t) => ({ id: WRITER(t), name: WRITER(t) })),
+    works: titles.map((t) => ({ id: t, title: t, authors: [WRITER(t)] })),
+    copies: books.map((b) => ({ id: `c-${b.title}`, work: b.title, status: 'on_shelf' })),
+    items: books.map((b): Item => ({
+      id: `i-${b.title}`, copy: `c-${b.title}`, kind: 'book', shelf: b.shelf, order: b.order, far: b.far || undefined,
+      box: [start[b.shelf] + 10 + b.order * 32, 70, start[b.shelf] + 40 + b.order * 32, 330],
+      where: { room: 'Study', unit: 'White bookcase', shelf: `${b.shelf} shelf`, spot: '', label: b.shelf === 'left' ? 'A-1' : 'A-2' },
+    })),
+    series: [], states: [], wishlist: [],
+  };
+}
+
+/** A photo of part of a row: these books where they stand, seen by a camera that starts at `from` millimetres. */
+const photo = (books: string[], from = 0, first = 0): Raw[] =>
+  books.map((title, n) => {
+    const x = 10 + (first + n) * 32 - from;
+    return { kind: 'book', text: title, title, authors: [WRITER(title)], confidence: 0.95, box: [(x * 2000) / WIDE, 120, ((x + 30) * 2000) / WIDE, 987] };
+  });
+
+type Reading = Raw[] | Error;
+function preview(data: Snapshot, past: Scan[] = [], open: OpenScan[] = []) {
+  const readings: Reading[] = [];
+  const asked = vi.fn(async (): Promise<{ items: Raw[] }> => {
+    const reading = readings.shift();
+    if (!reading) return new Promise<never>(() => {}); // Claude is still reading
+    if (reading instanceof Error) throw reading;
+    return { items: reading };
+  });
+  vi.stubGlobal('window', { claude: { use: async (what: string) => (what === 'sample' ? { limits: async () => ({ images: { maxCount: 1 } }), json: asked } : null) } });
+  const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
+  const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob(['cut out'])) }) });
+  vi.stubGlobal('createImageBitmap', async () => ({ width: WIDE, height: 600, close: () => {} }));
+  const shelf = new Shelf(data);
+  let kept: { past: Scan[]; open: OpenScan[] } = { past, open };
+  let n = 0;
+  const scans = new Scans(shelf, 'Read the spines.', () => `preview/${++n}`, past, (p, o) => void (kept = { past: p, open: o }));
+  scans.recall(past, open);
+  const settled = (id: string) => vi.waitFor(() => expect(['done', 'failed']).toContain(scans.get(id).status), PATIENT).then(() => scans.get(id));
+  return {
+    shelf, scans, readings, asked, settled,
+    kept: () => JSON.parse(JSON.stringify(kept)) as typeof kept,
+    async scan(...photos: [Where, Reading][]) {
+      const { id } = scans.start();
+      for (const [where, spines] of photos) (readings.push(spines), await scans.add(id, new Blob(['photo']), where));
+      scans.finish(id);
+      return settled(id);
+    },
+    op: (change: Change) => shelf.op({ ...change, id: `op${++n}`, at: '2026-12-22T21:15:00.000Z' }),
+    standing: (id: Where) => shelf.library.itemsOn(id).map((i) => shelf.library.titleOf(i)),
+    copies: (title: string) => shelf.data.copies.filter((c) => shelf.library.works.get(c.work)?.title === title),
+  };
+}
+
+beforeEach(() => void vi.unstubAllGlobals());
+
+describe('a photo tells only about what it shows', () => {
+  it('books beside it stay as they were', async () => {
+    const { scan, standing } = preview(library({ left: TITLES }));
+    const done = await scan(['left', photo(TITLES.slice(3, 8), 90, 3)]);
+    expect(done.counts).toMatchObject({ unchanged: 5 });
+    expect(done.entries).toEqual([]);
+    expect(standing('left')).toEqual(TITLES);
+  });
+
+  it('a book that is gone from the middle of it is missed', async () => {
+    const { scan, copies } = preview(library({ left: TITLES }));
+    const seen = photo(TITLES).filter((r) => r.title !== 'Beloved');
+    expect((await scan(['left', seen])).entries).toMatchObject([{ type: 'not_seen', title: 'Beloved' }]);
+    expect(copies('Beloved')[0].status).toBe('missing');
+  });
+
+  it('two photos that overlap are one row of books', async () => {
+    const { scan, standing } = preview(library({ left: TITLES }));
+    const done = await scan(['left', photo(TITLES.slice(0, 7))], ['left', photo(TITLES.slice(4), 130, 4)]);
+    expect(done.entries).toEqual([]);
+    expect(done.counts).toMatchObject({ unchanged: 12 });
+    expect(standing('left')).toEqual(TITLES);
+  });
+
+  it('two overlapping photos of an empty shelf add every book once', async () => {
+    const { scan, standing, shelf } = preview(library({}));
+    await scan(['left', photo(TITLES.slice(0, 7))], ['left', photo(TITLES.slice(4), 130, 4)]);
+    expect(shelf.data.copies).toHaveLength(12);
+    expect(standing('left')).toEqual(TITLES);
+  });
+});
+
+describe('a book we also have somewhere else', () => {
+  const right = (...books: string[]) => photo(books);
+
+  it('is a second copy on a shelf that was only seen in the wide photo', async () => {
+    const { scan, copies, standing } = preview(library({ left: ['Dune', 'Emma'], right: ['Lolita*', 'Solaris*'] }));
+    // The wide photo could read nothing on the right shelf.
+    const done = await scan(['right', right('Lolita', 'Dune', 'Solaris')]);
+    expect(done.entries).toMatchObject([{ type: 'new', title: 'Dune', again: true }]);
+    expect(copies('Dune')).toHaveLength(2);
+    expect(standing('left')).toEqual(['Dune', 'Emma']);
+  });
+
+  it('has moved when that shelf had been scanned before', async () => {
+    const { scan, copies, standing } = preview(library({ left: ['Dune', 'Emma'], right: ['Lolita', 'Solaris', 'Mort'] }));
+    const done = await scan(['right', right('Lolita', 'Solaris', 'Mort', 'Dune')]);
+    expect(done.entries).toMatchObject([{ type: 'moved_in', title: 'Dune', from: 'left' }]);
+    expect(copies('Dune')).toHaveLength(1);
+    expect(standing('left')).toEqual(['Emma']);
+  });
+});
+
+describe('taking a scan back', () => {
+  it('leaves everything else that happened since', async () => {
+    const { scan, scans, op, copies, standing } = preview(library({ left: ['Dune', 'Emma', 'Stoner'], right: ['Mort'] }));
+    const { id } = await scan(['left', photo(['Dune', 'Emma', 'Stoner', 'Piranesi'])]);
+    op({ kind: 'lend', copy: 'c-Mort', to: 'a friend' });
+    op({ kind: 'wish', title: 'The Dispossessed' });
+    scans.undo(id);
+    expect(copies('Piranesi')).toEqual([]);
+    expect(standing('left')).toEqual(['Dune', 'Emma', 'Stoner']);
+    expect(copies('Mort')[0]).toMatchObject({ status: 'lent', loan: { to: 'a friend' } } );
+  });
+
+  it('is refused when a newer scan shows the same shelf, and not offered after a reload', async () => {
+    const { scan, scans, kept } = preview(library({ left: ['Dune', 'Emma', 'Stoner'] }));
+    const first = await scan(['left', photo(['Dune', 'Emma', 'Stoner', 'Piranesi'])]);
+    await new Promise((next) => setTimeout(next, 5));
+    await scan(['left', photo(['Dune', 'Emma', 'Stoner', 'Piranesi', 'Solaris'])]);
+    expect(() => scans.undo(first.id)).toThrow('A newer scan covers the same shelves');
+    expect(first.undoable).toBe(true);
+    const later = preview(library({}), kept().past);
+    expect(later.scans.get(first.id).undoable).toBe(false);
+  });
+});
+
+describe('a scan that was not finished', () => {
+  it('goes on after a reload, and what had been read isn’t read again', async () => {
+    const data = library({ left: ['Dune', 'Emma', 'Stoner'] });
+    const before = preview(data);
+    const { id } = before.scans.start();
+    before.readings.push(photo(['Dune', 'Emma', 'Stoner', 'Piranesi']));
+    await before.scans.add(id, new Blob(['photo']), 'left');
+    await vi.waitFor(() => expect(before.scans.get(id).captures![0].status).toBe('done'), PATIENT);
+    await before.scans.add(id, new Blob(['another']), 'right'); // Claude never gets round to this one
+    expect(before.kept().open).toHaveLength(1);
+
+    const after = preview(data, before.kept().past, before.kept().open);
+    after.readings.push(photo(['Mort']));
+    expect(after.scans.list().map((s) => s.id)).toEqual([id]);
+    expect(after.scans.start().id).toBe(id);
+    after.scans.finish(id);
+    const done = await after.settled(id);
+    expect(done).toMatchObject({ status: 'done', photos: 2, counts: { unchanged: 3, new: 2 } });
+    expect(after.asked).toHaveBeenCalledTimes(1);
+    expect(after.kept().open).toEqual([]);
+  });
+
+  it('is left alone when the account answers late', async () => {
+    const { scans, readings } = preview(library({ left: ['Dune'] }));
+    const { id } = scans.start();
+    readings.push(photo(['Dune']));
+    await scans.add(id, new Blob(['photo']), 'left');
+    scans.recall([], []);
+    expect(scans.get(id).photos).toBe(1);
+  });
+});
+
+describe('a photo that goes wrong', () => {
+  it('can be tried again', async () => {
+    const { scans, readings } = preview(library({ left: ['Dune'] }));
+    const { id } = scans.start();
+    readings.push(Object.assign(new Error('no'), { code: 'session_expired' }), photo(['Dune']));
+    const { id: shot } = await scans.add(id, new Blob(['photo']), 'left');
+    await vi.waitFor(() => expect(scans.get(id).captures![0].status).toBe('failed'), PATIENT);
+    scans.place(id, shot);
+    await vi.waitFor(() => expect(scans.get(id).captures![0]).toMatchObject({ status: 'done', shelf: 'left', found: 1 }), PATIENT);
+  });
+
+  it('is tried three times by itself when Claude is only busy', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    try {
+      const { scans, readings, asked } = preview(library({ left: ['Dune'] }));
+      const busy = () => Object.assign(new Error('busy'), { code: 'upstream_error' });
+      readings.push(busy(), busy(), photo(['Dune']));
+      const { id } = scans.start();
+      await scans.add(id, new Blob(['photo']), 'left');
+      for (let s = 0; s < 80; s++) await vi.advanceTimersByTimeAsync(1000);
+      expect(asked).toHaveBeenCalledTimes(3);
+      expect(scans.get(id).captures![0].status).toBe('done');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not wait for ever', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    try {
+      const { scans } = preview(library({ left: ['Dune'] }));
+      const { id } = scans.start();
+      await scans.add(id, new Blob(['photo']), 'left');
+      for (let s = 0; s < 62; s++) await vi.advanceTimersByTimeAsync(5000);
+      expect(scans.get(id).captures![0]).toMatchObject({ status: 'failed', error: 'Reading this photo took too long' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('what was read on a photo', () => {
+  it('is outlined where it is, also when it leans', async () => {
+    const { scans, readings } = preview(library({}));
+    const { id } = scans.start();
+    const [dune, blur, owl] = photo(['Dune', 'Emma', 'Owl']);
+    const [left] = dune.box as number[];
+    readings.push([dune, { ...blur, title: '', text: 'E..a', lean: 12, box: [100, 100, 260, 900] }, { ...owl, kind: 'non_book', box: [400, 500, 500, 900] }]);
+    await scans.add(id, new Blob(['photo']), 'left');
+    await vi.waitFor(() => expect(scans.get(id).captures![0].status).toBe('done'), PATIENT);
+    const [a, b, c] = scans.get(id).captures![0].spines!;
+    expect([a, b, c].map((s) => [s.title, s.state])).toEqual([['Dune', 'sure'], ['E..a', 'unread'], ['Owl', 'object']]);
+    expect(a.quad[0][0]).toBeCloseTo(left / 1000);
+    const xs = b.quad.map(([x]) => x);
+    expect(b.quad[0][0]).toBeGreaterThan(b.quad[3][0]); // its top is further to the right than its foot
+    expect(Math.min(...xs)).toBeCloseTo(0.1, 1);
+    expect(Math.max(...xs)).toBeCloseTo(0.26, 1);
+  });
+});

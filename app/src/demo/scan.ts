@@ -1,61 +1,71 @@
 /**
- * Reading shelves in the preview, and comparing them with what stood there. The server does this
- * with more care (backend pipeline/ and services/scans.py); the outcome has the same shape, so
- * the screens can't tell the difference.
+ * Scanning shelves in the preview: the photos of a scan are read two at a time, compared with what
+ * stood there (settle.ts), and an unfinished scan is kept so it can go on after a reload. The server
+ * does this with more care (backend services/scans.py); the outcome has the same shape, so the
+ * screens can't tell the difference.
  */
-import type { Capture, EntryType, Scan, ScanEntry } from '../api';
-import type { Box, Compartment, Copy, Id, Item, Point, Unit } from '../data/types';
-import { bounds, fromSquare, project, unlean } from '../lib/geometry';
+import type { Capture, Outline, Scan } from '../api';
+import type { Box, Compartment, Id, Point, Snapshot, Unit } from '../data/types';
+import { bounds, corners, fromSquare, project, unlean } from '../lib/geometry';
 import { ordinal } from '../lib/text';
-import { claude, explain } from './claude';
-import { colourOf, cut, load, partOf, straighten, views } from './image';
-import { sameBook } from './match';
-import { candidate, found, type Found, type Raw, type Shelf } from './shelf';
+import { asText, breather, cut, fromText, load, partOf, straighten } from './image';
+import { pictureData } from './packs';
+import { readPhoto, type SavePicture, type Seen } from './reading';
+import { settle, takeBack, type View } from './settle';
+import { Refusal, Shelf } from './shelf';
 
-const FORMAT = `
-The first picture is the whole photo. Any others are closer views of its parts, to help you read
-small lettering; they show the same items again.
-
-Answer with JSON only, one entry per item in reading order:
-{"items":[{"kind":"book","text":"every word you can read","title":"","authors":[""],"series":"",
-"volume":"","year":1965,"language":"en","confidence":0.0,"flat":false,"lean":0,"box":[0,0,0,0]}]}
-"kind" is "book" or "object" (then "title" says what it is). "flat" is true for a book that lies
-on its side. "lean" is how many degrees it leans to the right, negative to the left. "box" is
-[left, top, right, bottom] in thousandths of the whole photo's width and height. Leave "title"
-empty when you can't read it. Give "year" and "series" only when you are certain.`;
-
-/** One thing on a shelf as read from a photo. */
-interface Seen {
-  book?: Found;
-  /** What it is, when it isn't a book. */
-  object?: string;
-  text?: string;
-  confidence: number;
-  box: Box;
-  flat: boolean;
-  lean: number;
-  image: string;
-  colour?: string;
+/** An unfinished scan as it is kept. A photo is small there, and text; once it has been read it isn't needed any more. */
+export interface OpenScan extends Pick<Session, 'id' | 'status' | 'started' | 'overview' | 'error'> {
+  shots: (Capture & { exact?: boolean; seen?: Seen[]; photo?: string })[];
 }
 
 interface Shot extends Capture {
-  photo: Blob;
-  seen?: Seen[];
-  /** The photo is exactly the front of the shelf, so places in it are places on the shelf. */
+  /** As long as it hasn't been read. */
+  photo?: Blob;
+  /** The same photo as it is kept. */
+  small?: string;
+  /** The photo is exactly the front of the shelf. */
   exact?: boolean;
+  seen?: Seen[];
+  /** Breaks off the reading. */
+  stop?: AbortController;
 }
 
-interface Session extends Omit<Scan, 'captures' | 'photos'> {
+interface Session extends Omit<Scan, 'captures' | 'photos' | 'undoable'> {
   shots: Shot[];
-  before?: Shelf['data'];
+  /** The library before and after this scan, to be able to undo it. */
+  change?: [before: Snapshot, after: Snapshot];
 }
 
-type SavePicture = (picture: Blob) => string;
+const DAY = 24 * 3600 * 1000;
+const LOST = 'This photo got lost. Take it again';
+
+const newestFirst = (a: { started: string }, b: { started: string }) => b.started.localeCompare(a.started);
+const isUnfinished = ({ status }: Session) => status === 'open' || status === 'processing' || status === 'failed';
+const said = (error: unknown) => (error as Error).message.replace(/\.$/, '');
+
+const shown = ({ photo: _p, small: _s, exact: _e, seen, stop: _t, ...capture }: Shot): Capture => ({ ...capture, spines: seen?.map((s) => outline(s, capture)) });
+
+/** Where something is in the photo, for the screen that shows what was read. */
+function outline({ box, lean, book, object, confidence, text }: Seen, { width, height }: { width: number; height: number }): Outline {
+  const px = box.map((v, n) => (v / 1000) * (n % 2 ? height : width)) as Box;
+  const [w, h] = lean ? unlean(px, lean) : [px[2] - px[0], px[3] - px[1]];
+  const a = (lean * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const at = (u: number, v: number): Point => [((px[0] + px[2]) / 2 + u * w * c - v * h * s) / width, ((px[1] + px[3]) / 2 + u * w * s + v * h * c) / height];
+  const quad = [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)];
+  return { quad, title: book?.title ?? object ?? text?.slice(0, 60), state: object ? 'object' : !book ? 'unread' : confidence >= 0.8 ? 'sure' : 'unsure' };
+}
+const card = ({ shots, change, entries: _e, ...scan }: Session): Scan => ({ ...scan, photos: shots.length, undoable: scan.status === 'done' ? Boolean(change) : undefined });
+/** An unread photo takes a hundred times the room of what is read from it, so it isn't kept for longer than a day. */
+const forLater = ({ id, status, started, overview, error, shots }: Session): OpenScan => ({
+  id, status, started, overview, error,
+  shots: shots.map((s) => ({ ...shown(s), spines: undefined, exact: s.exact, seen: s.seen, photo: Date.now() - Date.parse(started) < DAY ? s.small : undefined })),
+});
 
 export class Scans {
-  private readonly open = new Map<Id, Session>();
-  private busy = 0;
-  private readonly waiting: (() => Promise<void>)[] = [];
+  /** The scans of this visit, and the unfinished ones from before. */
+  private readonly mine = new Map<Id, Session>();
 
   constructor(
     private readonly shelf: Shelf,
@@ -63,358 +73,221 @@ export class Scans {
     private readonly save: SavePicture,
     /** Scans from before: made at home, or earlier in this preview. */
     private past: Scan[],
-    private readonly kept: (scans: Scan[]) => void,
+    private readonly kept: (past: Scan[], open: OpenScan[]) => void,
   ) {}
 
-  list = (): Scan[] => [...[...this.open.values()].map(this.show), ...this.past].sort((a, b) => b.started.localeCompare(a.started));
+  list = (): Scan[] => [...[...this.mine.values()].filter((s) => s.shots.length).map(card), ...this.past.filter((s) => !this.mine.has(s.id))].sort(newestFirst);
 
   get(id: Id): Scan {
-    const session = this.open.get(id);
-    if (session) return { ...this.show(session), entries: session.entries, captures: session.shots.map(({ photo: _p, seen: _s, exact: _e, ...capture }) => capture) };
+    const session = this.mine.get(id);
+    if (session) return { ...card(session), entries: session.entries, captures: session.shots.map(shown) };
     const past = this.past.find((s) => s.id === id);
-    if (!past) throw new Error("That scan doesn't exist");
-    return past;
+    if (!past) throw new Refusal("That scan doesn't exist");
+    return { ...past, undoable: false };
   }
 
-  private show = ({ shots, before: _b, entries: _e, ...scan }: Session): Scan => ({ ...scan, photos: shots.length });
-
-  start(overview = false): Scan {
-    const session: Session = { id: crypto.randomUUID(), status: 'open', started: new Date().toISOString(), counts: {}, shelves: [], overview, lost: 0, shots: [] };
-    this.open.set(session.id, session);
-    return this.get(session.id);
+  /** A new scan, or the one that isn't finished yet. */
+  start(): Scan {
+    const open = [...this.mine.values()].filter((s) => s.status === 'open').sort(newestFirst)[0];
+    return this.get((open ?? this.begin(false)).id);
   }
 
-  private session(id: Id): Session {
-    const session = this.open.get(id);
-    if (!session) throw new Error('That scan has been finished');
+  private begin(overview: boolean): Session {
+    const session: Session = { id: crypto.randomUUID(), status: overview ? 'processing' : 'open', started: new Date().toISOString(), counts: {}, shelves: [], overview, lost: 0, shots: [] };
+    this.mine.set(session.id, session);
     return session;
+  }
+
+  /** What is kept for the next visit. */
+  private keep() {
+    const mine = [...this.mine.values()].sort(newestFirst);
+    const past = [...mine.filter((s) => !isUnfinished(s)).map((s) => this.get(s.id)), ...this.past.filter((s) => !this.mine.has(s.id))];
+    this.kept(past.sort(newestFirst).slice(0, 20), mine.filter((s) => isUnfinished(s) && s.shots.length).slice(0, 5).map(forLater));
+  }
+
+  /** Takes over what was kept earlier, or arrives late from the account. What is going on here goes on. */
+  recall(past: Scan[], open: OpenScan[]) {
+    this.past = past;
+    for (const scan of open) {
+      if (this.mine.has(scan.id) || past.some((s) => s.id === scan.id)) continue;
+      const session: Session = { ...scan, counts: {}, shelves: [], lost: 0, shots: scan.shots.map((shot) => this.revive(shot)) };
+      this.mine.set(scan.id, session);
+      if (session.status === 'processing') void this.conclude(session);
+    }
+    this.next();
+  }
+
+  private revive({ photo: small, ...shot }: OpenScan['shots'][number]): Shot {
+    const photo = small ? fromText(small) : undefined;
+    const image = photo && !pictureData(shot.image) ? this.save(photo) : shot.image;
+    if (shot.seen || shot.status === 'failed') return { ...shot, image, photo, small };
+    return { ...shot, image, photo, small, ...(photo ? { status: 'queued' } : { status: 'failed', error: LOST }) };
   }
 
   // ------------------------------------------------------------------------------- photos
 
-  async add(id: Id, photo: Blob, shelf?: Id, exact = false): Promise<Capture> {
-    const session = this.session(id);
-    const image = await load(photo);
-    const shot: Shot = {
-      id: crypto.randomUUID(),
-      status: 'queued',
-      image: this.save(await cut(image, [0, 0, image.width, image.height], 1400)),
-      width: image.width,
-      height: image.height,
-      shelf,
-      unit: shelf && this.shelf.library.shelves.get(shelf)?.unit.id,
-      placed: Boolean(shelf),
-      photo,
-      exact,
-    };
-    if (Math.min(image.width, image.height) < 700) shot.quality = { verdict: 'warn', reasons: ['This photo is small, so some titles may be hard to read'] };
-    image.close();
-    session.shots.push(shot);
-    this.queue(() => this.read(shot));
-    return this.get(id).captures!.at(-1)!;
+  /** A scan that can still be changed. */
+  private going(id: Id): Session {
+    const session = this.mine.get(id);
+    if (session?.status !== 'open' && session?.status !== 'failed') throw new Refusal('That scan has been finished');
+    return session;
   }
 
-  place(id: Id, capture: Id, shelf: Id): Capture {
-    const shot = this.session(id).shots.find((s) => s.id === capture);
-    if (!shot) throw new Error('That photo is gone');
-    Object.assign(shot, { shelf, unit: this.shelf.library.shelves.get(shelf)?.unit.id, placed: true });
+  async add(id: Id, photo: Blob, shelf?: Id): Promise<Capture> {
+    return shown(await this.take(this.going(id), photo, shelf));
+  }
+
+  private async take(session: Session, photo: Blob, shelf?: Id, exact = false): Promise<Shot> {
+    const image = await load(photo);
+    const { width, height } = image;
+    const whole: Box = [0, 0, width, height];
+    const shot: Shot = {
+      id: crypto.randomUUID(), status: 'queued', width, height, placed: false, exact, photo,
+      image: this.save(await cut(image, whole, 1400)),
+      small: await asText(await cut(image, whole, 1280, 0.5)),
+      quality: Math.min(width, height) < 700 ? { verdict: 'warn', reasons: ['This photo is small, so some titles may be hard to read'] } : undefined,
+    };
+    image.close();
+    if (shelf) this.put(shot, shelf);
+    session.shots.push(shot);
+    this.next();
+    this.keep();
     return shot;
   }
 
+  private put = (shot: Shot, shelf: Id) => Object.assign(shot, { shelf, unit: this.shelf.library.shelves.get(shelf)?.unit.id, placed: true });
+
+  /** Says which shelf a photo shows. One that couldn't be read is read again. */
+  place(id: Id, capture: Id, shelf?: Id): Capture {
+    const shot = this.going(id).shots.find((s) => s.id === capture);
+    if (!shot) throw new Refusal('That photo is gone');
+    if (shelf) this.put(shot, shelf);
+    if (shot.status === 'failed') this.again(shot);
+    this.keep();
+    return shown(shot);
+  }
+
   drop(id: Id, capture: Id) {
-    const session = this.session(id);
+    const session = this.going(id);
+    session.shots.find((s) => s.id === capture)?.stop?.abort();
     session.shots = session.shots.filter((s) => s.id !== capture);
+    this.next();
+    this.keep();
+  }
+
+  private again(shot: Shot) {
+    Object.assign(shot, shot.photo ? { status: 'queued', error: undefined } : { error: LOST });
+    this.next();
   }
 
   /** Two at a time: enough to keep up with someone walking along the shelves. */
-  private queue(work: () => Promise<void>) {
-    this.waiting.push(work);
-    const next = async () => {
-      if (this.busy >= 2) return;
-      const job = this.waiting.shift();
-      if (!job) return;
-      this.busy++;
-      await job();
-      this.busy--;
-      void next();
-    };
-    void next();
+  private next() {
+    const shots = [...this.mine.values()].flatMap((s) => s.shots);
+    const free = 2 - shots.filter((s) => s.status === 'reading').length;
+    for (const shot of shots.filter((s) => s.status === 'queued').slice(0, Math.max(0, free))) void this.read(shot);
   }
 
   private async read(shot: Shot) {
     shot.status = 'reading';
+    shot.stop = new AbortController();
     try {
-      const image = await load(shot.photo);
-      const sample = await claude();
-      const most = (await sample.limits()).images?.maxCount ?? 1;
-      const { items } = await sample.json<{ items?: Raw[] }>(`${this.instructions}\n${FORMAT}`, { images: await views(image, Math.min(4, most)), modelTier: 'default', cache: false });
-      const seen: Seen[] = [];
-      for (const raw of items ?? []) {
-        const box = (raw.box as number[] | undefined)?.map((v) => Math.min(1000, Math.max(0, Number(v))));
-        if (box?.length !== 4 || !(box[2] - box[0] > 2) || !(box[3] - box[1] > 2)) continue;
-        const flat = Boolean(raw.flat);
-        const lean = flat ? 0 : Math.max(-45, Math.min(45, Number(raw.lean) || 0));
-        const picture = await this.spine(image, box as Box, lean);
-        const object = raw.kind === 'object';
-        const title = typeof raw.title === 'string' ? raw.title.trim() : '';
-        seen.push({
-          book: !object && title ? found({ ...raw, series: raw.series || undefined, volume: raw.volume || undefined }) : undefined,
-          object: object ? title || 'object' : undefined,
-          text: typeof raw.text === 'string' ? raw.text.slice(0, 300) : undefined,
-          confidence: Math.min(1, Math.max(0, Number(raw.confidence) || 0)),
-          box: box as Box,
-          flat,
-          lean,
-          image: this.save(picture),
-          colour: await colourOf(picture),
-        });
-      }
-      image.close();
-      shot.seen = seen;
-      shot.found = seen.filter((s) => !s.object).length;
-      if (!shot.shelf) {
-        const shelf = this.recognise(seen);
-        if (shelf) Object.assign(shot, { shelf, unit: this.shelf.library.shelves.get(shelf)?.unit.id, placed: true });
-      }
-      shot.status = 'done';
+      const seen = await readPhoto(shot.photo!, this.instructions, this.save, shot.stop);
+      if (!shot.shelf) await this.recognise(shot, seen);
+      Object.assign(shot, { status: 'done', seen, found: seen.filter((s) => !s.object).length, photo: undefined, small: undefined });
     } catch (error) {
-      Object.assign(shot, { status: 'failed', error: explain(error).message.replace(/\.$/, '') });
+      Object.assign(shot, { status: 'failed', error: said(error) });
     }
-  }
-
-  private spine(image: ImageBitmap, [x0, y0, x1, y1]: Box, lean: number): Promise<Blob> {
-    const [kx, ky] = [image.width / 1000, image.height / 1000];
-    const px: Box = [x0 * kx, y0 * ky, x1 * kx, y1 * ky];
-    if (Math.abs(lean) < 5) return cut(image, px, 900);
-    const [w, h] = unlean(px, lean);
-    const a = (lean * Math.PI) / 180;
-    const [cx, cy] = [(px[0] + px[2]) / 2, (px[1] + px[3]) / 2];
-    const corner = ([u, v]: Point): Point => [cx + (u - 0.5) * w * Math.cos(a) - (v - 0.5) * h * Math.sin(a), cy + (u - 0.5) * w * Math.sin(a) + (v - 0.5) * h * Math.cos(a)];
-    const k = Math.min(1, 900 / h);
-    return straighten(image, corner, w * k, h * k);
+    this.next();
+    this.keep();
   }
 
   /** Which shelf is this? The one where most of these books stood. */
-  private recognise(seen: Seen[]): Id | undefined {
+  private async recognise(shot: Shot, seen: Seen[]) {
     const votes = new Map<Id, number>();
+    const breathe = breather();
     for (const { book } of seen) {
-      if (!book) continue;
-      const shelves = new Set(this.copiesLike(book).flatMap(({ copy }) => this.shelf.library.placeOf(copy)?.shelf ?? []));
+      const { library } = this.shelf;
+      const copies = (book && library.book(this.shelf.known(book)?.id ?? '')?.copies) ?? [];
+      const shelves = new Set(copies.flatMap((copy) => library.placeOf(copy)?.shelf ?? []));
       for (const shelf of shelves) votes.set(shelf, (votes.get(shelf) ?? 0) + 1 / shelves.size);
+      await breathe();
     }
     const [first, second] = [...votes].sort((a, b) => b[1] - a[1]);
-    return first && first[1] >= 2 && first[1] >= (second?.[1] ?? 0) * 1.6 ? first[0] : undefined;
-  }
-
-  private copiesLike(book: Found): { copy: Copy; score: number }[] {
-    const { library } = this.shelf;
-    return library.data.copies.flatMap((copy) => {
-      const known = library.book(copy.work)!;
-      const score = sameBook(book, known.work.title, known.authors.map((a) => a.name), known.work.subtitle);
-      return score >= 0.82 ? [{ copy, score }] : [];
-    });
+    if (!shot.shelf && first?.[1] >= 2 && first[1] >= (second?.[1] ?? 0) * 1.6) this.put(shot, first[0]);
   }
 
   // ------------------------------------------------------------------------------ results
 
+  /** Compares what was read, once everything is. After that went wrong it can be tried again. */
   finish(id: Id): Scan {
-    const session = this.session(id);
-    session.status = 'processing';
-    void this.conclude(session);
+    const session = this.mine.get(id);
+    if (session?.status === 'open' || session?.status === 'failed') {
+      if (session.status === 'failed') for (const shot of session.shots) if (shot.status === 'failed') this.again(shot);
+      Object.assign(session, { status: 'processing', error: undefined });
+      void this.conclude(session);
+      this.keep();
+    }
     return this.get(id);
   }
 
   private async conclude(session: Session) {
-    while (session.shots.some((s) => s.status === 'queued' || s.status === 'reading')) await new Promise((next) => setTimeout(next, 300));
-    const usable = session.shots.filter((s) => s.status === 'done' && s.shelf && s.seen);
-    session.lost = session.shots.length - usable.length;
-    if (!usable.length) {
-      session.status = 'failed';
-      return;
+    try {
+      while (session.shots.some((s) => s.status === 'queued' || s.status === 'reading')) await new Promise((next) => setTimeout(next, 300));
+      const views = session.shots.flatMap(({ shelf, seen, width, height, exact }): View[] =>
+        shelf && seen?.length && this.shelf.library.shelves.has(shelf) ? [{ shelf, seen, width, height, exact }] : [],
+      );
+      session.lost = session.shots.length - views.length;
+      if (!views.length) throw new Refusal(session.shots.some((s) => s.status === 'done') ? 'I can’t tell which shelf this is' : 'The photos couldn’t be read');
+      const { before, after, report } = await this.compare(views, session.overview);
+      this.shelf.set(after);
+      Object.assign(session, report, { status: 'done', finished: new Date().toISOString(), change: [before, this.shelf.data] });
+    } catch (error) {
+      Object.assign(session, { status: 'failed', error: error instanceof Refusal ? error.message : 'Something went wrong while comparing' });
     }
-    session.before = this.shelf.data;
-    const shelves = [...new Set(usable.map((s) => s.shelf!))];
-    const seenElsewhere = new Set<Id>();
-    const entries: ScanEntry[] = [];
-    for (const shelf of shelves) entries.push(...this.compare(shelf, usable.filter((s) => s.shelf === shelf), seenElsewhere, session));
-    // A book that has turned up on another shelf in the same scan has moved; it isn't lost.
-    session.entries = entries.filter((e) => e.type !== 'not_seen' || !entries.some((o) => o !== e && o.copy === e.copy));
-    const counts: Partial<Record<EntryType | 'unchanged', number>> = { ...session.counts };
-    for (const e of session.entries) counts[e.type] = (counts[e.type] ?? 0) + 1;
-    Object.assign(session, { counts, shelves, status: 'done', finished: new Date().toISOString() });
-    this.kept([this.get(session.id), ...this.past].slice(0, 20));
+    this.keep();
   }
 
-  private compare(shelfId: Id, shots: Shot[], taken: Set<Id>, session: Session): ScanEntry[] {
-    const entries: ScanEntry[] = [];
-    const old = this.shelf.library.itemsOn(shelfId);
-    const mine = new Map(old.flatMap((i) => (i.copy ? [[i.copy, i] as const] : [])));
-    const fresh: Item[] = [];
-    const reached: number[] = [];
-    let unchanged = 0;
-    for (const shot of shots) {
-      // First who is who, then where: books we know also tell how large everything in the photo is.
-      const known = new Map<Seen, Copy>();
-      for (const seen of shot.seen!) {
-        if (!seen.book) continue;
-        const [best] = this.copiesLike(seen.book)
-          .filter(({ copy, score }) => !taken.has(copy.id) && (mine.has(copy.id) || score >= 0.86))
-          .sort((a, b) => Number(mine.has(b.copy.id)) - Number(mine.has(a.copy.id)) || b.score - a.score);
-        if (!best) continue;
-        known.set(seen, best.copy);
-        taken.add(best.copy.id);
-      }
-      const place = this.ruler(shelfId, shot, new Map([...known].flatMap(([seen, copy]) => (mine.get(copy.id)?.box ? [[seen, mine.get(copy.id)!.box!] as const] : []))));
-      for (const seen of shot.seen!) {
-        const item: Item = {
-          id: crypto.randomUUID(),
-          kind: seen.object ? 'prop' : 'book',
-          shelf: shelfId,
-          box: place(seen),
-          image: seen.image,
-          colour: seen.colour,
-          flat: seen.flat || undefined,
-          lean: seen.lean || undefined,
-          far: session.overview || undefined,
-          where: this.shelf.whereOf(shelfId),
-        };
-        const copy = known.get(seen);
-        if (copy) {
-          const before = this.shelf.library.placeOf(copy);
-          reached.push(old.findIndex((i) => i.copy === copy.id));
-          Object.assign(item, { id: before?.shelf === shelfId ? before.id : item.id, copy: copy.id });
-          if (before?.shelf === shelfId) unchanged++;
-          else entries.push({ type: before ? 'moved_in' : 'found', compartment: shelfId, copy: copy.id, title: this.titleOf(copy), from: before?.shelf });
-          this.shelf.set({
-            items: this.shelf.data.items.filter((i) => i.copy !== copy.id),
-            copies: this.shelf.data.copies.map((c) => (c.id === copy.id ? { ...c, status: c.status === 'missing' || c.status === 'out' ? 'on_shelf' : c.status, spine: seen.image } : c)),
-          });
-        } else if (seen.book && seen.confidence >= 0.8) {
-          const had = this.shelf.known(seen.book);
-          const work = this.shelf.save(seen.book);
-          item.copy = this.shelf.addCopy(work, { language: seen.book.language, spine: seen.image });
-          taken.add(item.copy);
-          entries.push({ type: 'new', compartment: shelfId, copy: item.copy, title: this.shelf.library.works.get(work)?.title, again: Boolean(had && this.shelf.library.book(had.id)!.copies.length > 1) || undefined });
-        } else if (seen.book) {
-          Object.assign(item, { label: seen.book.title, question: { candidate: candidate(seen.book), confidence: seen.confidence, why: seen.text ? `The spine reads "${seen.text}"` : undefined } });
-          entries.push({ type: 'to_review', compartment: shelfId, placement: item.id, title: seen.book.title });
-        } else if (!seen.object) {
-          entries.push({ type: 'needs_photo', compartment: shelfId, placement: item.id });
-        } else item.label = seen.object;
-        fresh.push(item);
-      }
+  /** What the scan makes of the library, worked out next to it. When something else changes meanwhile it starts again. */
+  private async compare(views: View[], overview: boolean) {
+    for (;;) {
+      const before = this.shelf.data;
+      const draft = new Shelf(before);
+      const report = await settle(draft, views, overview, this.scannedBefore);
+      if (this.shelf.data === before) return { before, after: draft.data, report };
     }
-    // What stood here and wasn't seen. Beyond the edges of the photo nothing is concluded.
-    const whole = shots.some((s) => s.exact) || fresh.length >= old.length * 0.6;
-    const [from, to] = [Math.min(...reached.filter((n) => n >= 0)), Math.max(...reached)];
-    const stay: Item[] = [];
-    old.forEach((item, n) => {
-      if (fresh.some((f) => f.id === item.id || (item.copy && f.copy === item.copy))) return;
-      if (!whole && !(n > from && n < to)) return stay.push(item);
-      if (item.copy) {
-        const copy = this.shelf.library.copies.get(item.copy);
-        if (!copy || taken.has(copy.id)) return;
-        entries.push({ type: 'not_seen', compartment: shelfId, copy: copy.id, title: this.titleOf(copy) });
-        this.shelf.set({ copies: this.shelf.data.copies.map((c) => (c.id === copy.id && c.status === 'on_shelf' ? { ...c, status: 'missing' } : c)) });
-      }
-    });
-    session.counts.unchanged = (session.counts.unchanged ?? 0) + unchanged;
-    this.put(shelfId, [...stay, ...fresh]);
-    return entries;
   }
 
-  private titleOf = (copy: Copy) => this.shelf.library.works.get(copy.work)?.title;
-
-  /** Everything on a shelf, in order, each with its spot in words. */
-  private put(shelfId: Id, items: Item[]) {
-    const middle = (i: Item) => (i.box ? (i.box[0] + i.box[2]) / 2 : 0);
-    const stacked = (a: Item, b: Item) => a.flat && b.flat && a.box && b.box && Math.min(a.box[2], b.box[2]) - Math.max(a.box[0], b.box[0]) > 0.4 * Math.min(a.box[2] - a.box[0], b.box[2] - b.box[0]);
-    const groups: Item[][] = [];
-    for (const item of [...items].sort((a, b) => middle(a) - middle(b))) {
-      const group = groups.find((g) => stacked(g[0], item)) ?? (item.flat ? undefined : groups.at(-1)?.[0].flat ? undefined : groups.at(-1));
-      if (group) group.push(item);
-      else groups.push([item]);
-    }
-    for (const group of groups) if (group[0].flat) group.sort((a, b) => a.box![1] - b.box![1]);
-    const all = groups.flat();
-    const spots = new Map(groups.flatMap((g) => spotsIn(g, groups)));
-    const ordered = all.map((item, order) => ({ ...item, order, where: this.shelf.whereOf(shelfId, spots.get(item.id) ?? '') }));
-    const ids = new Set(ordered.map((i) => i.id));
-    this.shelf.set({ items: [...this.shelf.data.items.filter((i) => i.shelf !== shelfId && !ids.has(i.id)), ...ordered] });
-  }
-
-  /** From a place in the photo to millimetres on the front of the bookcase. */
-  private ruler(shelfId: Id, shot: Shot, known: Map<Seen, Box>): (seen: Seen) => Box {
-    const [x0, y0, x1, y1] = this.shelf.floorOf(shelfId);
-    const [kx, ky] = [shot.width / 1000, shot.height / 1000];
-    if (shot.exact) {
-      return ({ box }) => [x0 + (box[0] / 1000) * (x1 - x0), y0 + (box[1] / 1000) * (y1 - y0), x0 + (box[2] / 1000) * (x1 - x0), y0 + (box[3] / 1000) * (y1 - y0)];
-    }
-    const all = shot.seen!;
-    const left = Math.min(...all.map((s) => s.box[0])) * kx;
-    const floor = Math.max(...all.map((s) => s.box[3])) * ky;
-    const tallest = Math.max(...all.map((s) => (s.box[3] - s.box[1]) * ky));
-    let scale = Math.min((x1 - x0) / shot.width, (0.96 * (y1 - y0)) / tallest);
-    let shift = x0 + 8 - left * scale;
-    const pairs = [...known].map(([seen, box]) => [((seen.box[0] + seen.box[2]) / 2) * kx, (box[0] + box[2]) / 2] as const);
-    if (pairs.length >= 3) {
-      const [mx, my] = [0, 1].map((n) => pairs.reduce((sum, p) => sum + p[n], 0) / pairs.length);
-      const spread = pairs.reduce((sum, [x]) => sum + (x - mx) ** 2, 0);
-      const slope = pairs.reduce((sum, [x, y]) => sum + (x - mx) * (y - my), 0) / spread;
-      if (slope > scale * 0.6 && slope < scale * 1.7) [scale, shift] = [slope, my - slope * mx];
-    }
-    return ({ box }) => {
-      const at = (x: number) => Math.min(x1, Math.max(x0, shift + x * kx * scale));
-      const up = (y: number) => Math.max(y0, y1 - (floor - y * ky) * scale);
-      const foot = up(box[3]);
-      return [at(box[0]), up(box[1]), at(box[2]), y1 - foot < 12 ? y1 : foot];
-    };
-  }
+  /** Has this shelf been photographed from close by? */
+  private scannedBefore = (shelf: Id) => this.list().some((s) => s.status === 'done' && !s.overview && s.shelves.includes(shelf));
 
   undo(id: Id) {
-    const session = this.open.get(id);
-    if (!session?.before) throw new Error('This scan can’t be undone any more in the preview');
-    this.shelf.set({ ...session.before });
-    Object.assign(session, { status: 'undone', before: undefined });
-    this.kept([this.get(id), ...this.past].slice(0, 20));
+    const session = this.mine.get(id);
+    if (!session?.change) throw new Refusal('This scan can’t be undone any more');
+    const newer = this.list().some((s) => s.id !== id && s.status === 'done' && s.finished! > session.finished! && s.shelves.some((x) => session.shelves.includes(x)));
+    if (newer) throw new Refusal('A newer scan covers the same shelves. Undo that one first.');
+    takeBack(this.shelf, ...session.change);
+    Object.assign(session, { status: 'undone', change: undefined });
+    this.keep();
   }
 
   // -------------------------------------------------------------------------------- places
 
   /** Reads a new place from one wide photo: every shelf is straightened and read on its own. */
   async overview(unit: Unit, photo: ImageBitmap): Promise<Id> {
-    const scan = this.start(true);
-    const session = this.session(scan.id);
-    session.status = 'processing';
-    const fronts = await Promise.all(
-      unit.compartments.slice(0, 12).map(async (shelf) => {
-        const [x0, y0, x1, y1] = bounds(shelf.polygon);
-        const quad = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((p) => project(unit.photo!.fromFace, p as Point));
-        const width = Math.min(1600, Math.max(700, Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1])));
-        return [shelf.id, await straighten(photo, partOf(unit.photo!.fromFace, [x0, y0, x1, y1]), width, (width * (y1 - y0)) / (x1 - x0))] as const;
-      }),
-    );
-    for (const [shelf, front] of fronts) await this.add(scan.id, front, shelf, true);
+    const session = this.begin(true);
+    try {
+      for (const { id, polygon } of unit.compartments.slice(0, 12)) {
+        const [x0, y0, x1, y1] = bounds(polygon);
+        const [a, b] = corners([x0, y0, x1, y1]).map((p) => project(unit.photo!.fromFace, p));
+        const width = Math.min(1600, Math.max(700, Math.hypot(b[0] - a[0], b[1] - a[1])));
+        await this.take(session, await straighten(photo, partOf(unit.photo!.fromFace, [x0, y0, x1, y1]), width, (width * (y1 - y0)) / (x1 - x0)), id, true);
+      }
+    } catch {
+      // The bookcase is there. The shelves that are missing now can be photographed from close by.
+    }
     void this.conclude(session);
-    return scan.id;
+    return session.id;
   }
-}
-
-/** "3rd from the left of the row on the right", "on top of the stack" */
-function spotsIn(group: Item[], groups: Item[][]): [Id, string][] {
-  const flat = Boolean(group[0].flat);
-  const alike = groups.filter((g) => Boolean(g[0].flat) === flat);
-  const n = alike.indexOf(group);
-  const side = alike.length === 1 ? '' : alike.length <= 3 ? [' on the left', alike.length === 2 ? ' on the right' : ' in the middle', ' on the right'][n] : `, ${ordinal(n + 1)} from the left`;
-  const what = flat ? ` the stack${side}` : groups.length > 1 ? ` of the row${side}` : '';
-  return group.map((item, i) => {
-    const last = group.length - 1 - i;
-    if (flat && group.length === 1) return [item.id, side ? `lying flat${side}` : 'lying flat'];
-    if (flat) return [item.id, i === 0 ? `on top of${what}` : last === 0 ? `at the bottom of${what}` : `${ordinal(i + 1)} from the top of${what}`];
-    if (group.length === 1) return [item.id, ''];
-    const spot = i === 0 ? 'far left' : last === 0 ? 'far right' : i <= last ? `${ordinal(i + 1)} from the left` : `${ordinal(last + 1)} from the right`;
-    return [item.id, spot + what];
-  });
 }
 
 const NTH = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];

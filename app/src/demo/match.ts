@@ -6,44 +6,96 @@ const PARTICLES = new Set(['van', 'von', 'der', 'den', 'de', 'du', 'da', 'di', '
 
 const words = (text: string) => fold(text.replace(/&/g, ' and ')).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** Remembers the answers: a shelf of new books is compared with the same titles and names over and over. */
+function once<T>(work: (text: string) => T): (text: string) => T {
+  const known = new Map<string, T>();
+  return (text) => {
+    let answer = known.get(text);
+    if (answer === undefined) known.set(text, (answer = work(text)));
+    return answer;
+  };
+}
+
+let [row, next] = [new Uint16Array(256), new Uint16Array(256)];
+
 /** 1 for equal, 0 for nothing in common: twice the shared letters over all letters. */
-export function alike(a: string, b: string): number {
+function alike(a: string, b: string): number {
   if (!a || !b) return 0;
-  let row = new Uint16Array(b.length + 1);
-  for (const x of a) {
-    const next = new Uint16Array(b.length + 1);
-    for (let j = 1; j <= b.length; j++) next[j] = x === b[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]);
-    row = next;
+  if (b.length >= row.length) [row, next] = [new Uint16Array(b.length * 2), new Uint16Array(b.length * 2)];
+  row.fill(0, 0, b.length + 1);
+  for (let i = 0; i < a.length; i++) {
+    const letter = a.charCodeAt(i);
+    for (let j = 1; j <= b.length; j++) next[j] = letter === b.charCodeAt(j - 1) ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]);
+    [row, next] = [next, row];
   }
   return (2 * row[b.length]) / (a.length + b.length);
 }
 
-const close = (a: string[], b: string[]) => Math.max(alike(a.join(' '), b.join(' ')), alike([...a].sort().join(' '), [...b].sort().join(' ')));
-
-function forms(title: string): string[][] {
-  const clean = (text: string) => {
-    const all = words(text);
-    return all.length > 1 && ARTICLES.has(all[0]) ? all.slice(1) : all;
-  };
-  const whole = title.replace(/,\s*(the|a|an|die|de|het|le|la)\s*$/i, '');
-  return [clean(whole), clean(whole.split(/\s*(?::|;|\(|\[|\s[-–—]\s)\s*/)[0])].filter((f) => f.length);
+/** A title as it is compared: its words in order, its words sorted (they may have been read in another order), and its letters sorted. */
+interface Form {
+  text: string;
+  sorted: string;
+  letters: string;
 }
 
-export function sameTitle(asked: string, title: string, subtitle?: string): number {
+/** The most two titles can be alike: the letters both have, in whatever order. Much quicker to count than to compare them. */
+function atMost({ letters: a }: Form, { letters: b }: Form): number {
+  let both = 0;
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    const [x, y] = [a.charCodeAt(i), b.charCodeAt(j)];
+    if (x === y) both++;
+    if (x <= y) i++;
+    if (y <= x) j++;
+  }
+  return (2 * both) / (a.length + b.length);
+}
+
+const close = (a: Form, b: Form, least: number) => (atMost(a, b) < least ? 0 : Math.max(alike(a.text, b.text), alike(a.sorted, b.sorted)));
+
+const clean = (text: string) => {
+  const all = words(text);
+  return all.length > 1 && ARTICLES.has(all[0]) ? all.slice(1) : all;
+};
+/** The title itself and what follows it: "The Two Towers: being the second part". */
+const halves = once((title) => title.replace(/,\s*(the|a|an|die|de|het|le|la)\s*$/i, '').split(/\s*(?::|;|\(|\[|\s[-–—]\s)\s*(.*)/s));
+
+/** The whole title, and what comes before a subtitle. */
+const forms = once((title): Form[] =>
+  [clean(halves(title).join(' ')), clean(halves(title)[0])]
+    .filter((f) => f.length)
+    .map((f) => ({ text: f.join(' '), sorted: [...f].sort().join(' '), letters: [...f.join(' ')].sort().join('') })),
+);
+
+const numbers = once((text) => new Set(text.match(/\d+/g)));
+const isWithin = (a: Set<string>, b: Set<string>) => [...a].every((n) => b.has(n));
+
+/** Volume 3 is not volume 4, and two titles that begin with the name of their series and go on in another way are two books. */
+function clash(asked: string, title: string, subtitle = ''): boolean {
+  const [a, b] = [numbers(asked), numbers(`${title} ${subtitle}`)];
+  if (!isWithin(a, b) && !isWithin(b, a)) return true; // one may say more than the other
+  const [one, other] = [asked, title].map((t) => clean(halves(t)[1] ?? '').join(' '));
+  return Boolean(one && other) && alike(one, other) < 0.7;
+}
+
+/** How alike two titles are. What is less alike than `least` may come out as 0. */
+export function sameTitle(asked: string, title: string, subtitle?: string, least = 0): number {
   const ours = [...forms(title), ...(subtitle ? forms(`${title}: ${subtitle}`) : [])];
-  const best = Math.max(0, ...forms(asked).flatMap((a) => ours.map((b) => close(a, b))));
-  const numbers = (text: string) => (text.match(/\d+/g) ?? []).sort().join();
-  const [a, b] = [numbers(asked), numbers(`${title} ${subtitle ?? ''}`)];
-  return a && b && a !== b ? best / 2 : best; // volume 3 is not volume 4
+  let best = 0;
+  for (const a of forms(asked)) for (const b of ours) best = Math.max(best, close(a, b, Math.max(best, least)));
+  return best && clash(asked, title, subtitle) ? best / 2 : best;
 }
+
+/** The words of a name, first name first. */
+const nameParts = once((full) => {
+  const name = full.replace(/,?\s+(jr|sr|ii|iii|iv)\.?\s*$/i, '');
+  const straight = name.includes(',') ? name.split(',').reverse().join(' ') : name;
+  const all = words(straight.replace(/\./g, '. '));
+  const core = all.filter((w) => !PARTICLES.has(w));
+  return core.length ? core : all;
+});
 
 export function sameName(a: string, b: string): number {
-  const [x, y] = [a, b].map((name) => {
-    const straight = name.includes(',') ? name.split(',').reverse().join(' ') : name;
-    const all = words(straight.replace(/\./g, '. '));
-    const core = all.filter((w) => !PARTICLES.has(w));
-    return core.length ? core : all;
-  });
+  const [x, y] = [nameParts(a), nameParts(b)];
   if (!x.length || !y.length) return 0;
   const last = alike(x.at(-1)!, y.at(-1)!);
   if (last < 0.8) return last / 2;
@@ -57,10 +109,12 @@ export function sameName(a: string, b: string): number {
 export const sameAuthors = (asked: string[], authors: string[]): number | undefined =>
   asked.length && authors.length ? Math.max(...asked.flatMap((a) => authors.map((b) => sameName(a, b)))) : undefined;
 
+const TITLE = 0.75; // less than this is another title
+
 /** Title and author together, 0 to 1. */
 export function sameBook(asked: { title: string; authors: string[] }, title: string, authors: string[], subtitle?: string): number {
-  const score = sameTitle(asked.title, title, subtitle);
-  if (score < 0.75) return 0;
+  const score = sameTitle(asked.title, title, subtitle, TITLE);
+  if (score < TITLE) return 0;
   const agreement = sameAuthors(asked.authors, authors);
   return agreement === undefined ? score * 0.96 : 0.65 * score + 0.35 * agreement;
 }

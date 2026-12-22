@@ -5,6 +5,23 @@ interface Kept {
   url?: string;
 }
 
+/** Seconds to wait before something that failed is tried again; the last one from then on. */
+export const PAUSES = [2, 5, 15, 30];
+
+/** Does it until it works. A phone that is back online doesn't wait for its turn. */
+export async function again<T>(work: () => Promise<T>): Promise<T> {
+  for (let n = 0; ; n++) {
+    try {
+      return await work();
+    } catch {
+      await new Promise<unknown>((next) => {
+        const timer = setTimeout(next, (PAUSES[n] ?? PAUSES.at(-1)!) * 1000);
+        window.addEventListener('online', () => (clearTimeout(timer), next(undefined)), { once: true });
+      });
+    }
+  }
+}
+
 const pictures = new Map<string, Kept>();
 const behind = new Map<string, Blob>();
 const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -17,11 +34,17 @@ export async function open(url: string): Promise<void> {
   const length = new DataView(bytes).getUint32(0, true);
   const index = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, length))) as Record<string, [number, number, string]>;
   for (const [name, [start, size, type]] of Object.entries(index)) {
-    pictures.set(name, { data: new Blob([new Uint8Array(bytes, 4 + length + start, size)], { type }) });
+    keepPicture(name, new Blob([new Uint8Array(bytes, 4 + length + start, size)], { type }));
   }
 }
 
-export const keepPicture = (name: string, data: Blob) => void pictures.set(name, { data });
+/** How many pictures have arrived: another number is another view of the library. */
+export let arrived = 0;
+
+export function keepPicture(name: string, data: Blob) {
+  pictures.set(name, { data });
+  arrived++;
+}
 
 export function pictureUrl(name: string): string {
   const kept = pictures.get(name);

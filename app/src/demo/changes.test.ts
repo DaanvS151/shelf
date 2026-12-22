@@ -63,7 +63,7 @@ describe('what somebody changed', () => {
 
   it('is little: only what was touched', () => {
     const { kept } = visit(published(), (_shelf, op) => op({ kind: 'move', copy: 'c-dune', shelf: 'low' }));
-    expect(Object.keys(kept).sort()).toEqual(['copies', 'items']);
+    expect(Object.keys(kept)).toEqual(['items']);
     expect(Object.keys(kept.items!)).toEqual(['i-dune']);
     const base = published();
     expect(difference(base, base)).toEqual({});
@@ -114,9 +114,7 @@ describe('a newer library under older changes', () => {
     expect(standing(applied(published(), kept), 'top')).toEqual(['emma', 'stoner', 'dune']);
   });
 
-  // reword() writes the new name in every item of the library, so all of them count as changed,
-  // with the shelf they were on at the time.
-  it.fails('lets books stand where they stand now, after a room was given another name', () => {
+  it('lets books stand where they stand now, after a room was given another name', () => {
     const { kept } = visit(published(), (_shelf, op) => op({ kind: 'rename_room', room: 'r', name: 'Library' }));
     const data = applied(newer(), kept);
     expect(data.rooms[0].name).toBe('Library');
@@ -127,136 +125,122 @@ describe('a newer library under older changes', () => {
 
 describe('keeping it', () => {
   const at = (minute: number, more: Partial<Changes> = {}): Changes => ({ saved: `2026-12-22T10:${String(minute).padStart(2, '0')}:00.000Z`, lists: {}, scans: [], log: [], ...more });
+  /** Where an earlier version of the preview kept changes, and where they are kept now. */
+  const NAME = 'data/users/somebody/changes';
+  const KEPT = 'data/users/somebody/kept';
+  const moved = (n: number) => ({ log: [{ at: `2026-12-22T10:0${n}:00.000Z`, path: '/api/ops', body: `move ${n}` }] });
 
-  /** What claude.ai keeps for this person, next to the page. */
+  /** What claude.ai keeps for this person, next to the page; `reads` is how it answers. */
   let account: Map<string, Record<string, unknown>>;
-  let broken: boolean;
-  const signedIn = () => {
+  function signedIn(reads: () => Promise<void> = async () => {}) {
     const doc = (path: string) => ({
       get: async () => {
-        if (broken) throw new Error('unavailable');
+        await reads();
         return { exists: account.has(path), data: () => account.get(path) };
       },
       set: async (data: Record<string, unknown>) => void account.set(path, data),
     });
     vi.stubGlobal('window', { claude: { use: async (what: string) => ({ db: { doc }, user: { id: async () => 'somebody' } })[what] } });
-  };
-  const visited = async () => {
+  }
+  const anotherPhone = () => void vi.stubGlobal('indexedDB', new IDBFactory());
+
+  /** Open the page: what the phone had, and anything newer that the account came up with. */
+  async function open() {
     vi.resetModules();
-    return import('./changes');
-  };
-  /** Save as the page does, and wait until it has been written. */
-  const save = async (page: typeof import('./changes'), changes: Changes, where: 'phone' | 'account' = 'account') => {
-    page.remember(changes);
-    await vi.advanceTimersByTimeAsync(800);
-    const { local } = await import('../data/local');
-    await vi.waitFor(async () => expect((await local.get<Changes>('changes'))?.saved).toBe(changes.saved));
-    if (where === 'account') await vi.waitFor(() => expect([...account.values()][0]?.saved).toBe(changes.saved));
-  };
+    const [page, { local }] = await Promise.all([import('./changes'), import('../data/local')]);
+    const newer: Changes[] = [];
+    const here = await page.recall((changes) => newer.push(changes));
+    await vi.advanceTimersByTimeAsync(1); // an account that answers has done so by now
+    /** Change something, and wait until that has been written. */
+    const save = async (changes: Changes) => {
+      page.remember(changes);
+      await vi.advanceTimersByTimeAsync(800);
+      await vi.waitFor(async () => expect((await local.get<Changes>('changes'))?.saved).toBe(changes.saved), { timeout: 10_000 });
+      await vi.advanceTimersByTimeAsync(1);
+    };
+    return { ...page, local, here, newer, save };
+  }
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); // IndexedDB keeps its own time
-    vi.stubGlobal('indexedDB', new IDBFactory());
     vi.stubGlobal('window', {});
+    anotherPhone();
     account = new Map();
-    broken = false;
   });
   afterEach(() => void vi.useRealTimers());
 
-  it('on the phone works without an account', async () => {
-    await save(await visited(), at(1, { log: [{ at: '', path: '/api/ops', body: 'a move' }] }), 'phone');
-    expect((await (await visited()).recall(() => {}))?.log).toHaveLength(1);
+  it('works on this phone alone', async () => {
+    await (await open()).save(at(1, { log: [{ at: '', path: '/api/ops', body: 'a move' }] }));
+    expect((await open()).here?.log).toHaveLength(1);
   });
 
-  it('is done once for a flurry of changes, with the last of them', async () => {
-    const page = await visited();
-    const { local } = await import('../data/local');
-    const set = vi.spyOn(local, 'set');
-    for (const minute of [1, 2, 3]) page.remember(at(minute));
-    await save(page, at(4), 'phone');
-    expect(set.mock.calls.map(([, value]) => (value as Changes).saved)).toEqual([at(4).saved]);
-  });
-
-  it('with the account brings the changes to another phone', async () => {
+  it('is done in the account once for a flurry of changes, and on the phone at once', async () => {
     signedIn();
-    const page = await visited();
-    await page.recall(() => {});
-    await vi.waitFor(async () => save(page, at(5)));
-
-    vi.stubGlobal('indexedDB', new IDBFactory()); // the other phone
-    const later = vi.fn();
-    const other = await visited();
-    expect(await other.recall(later)).toBeUndefined();
-    await vi.waitFor(() => expect(later).toHaveBeenCalledWith(at(5)));
+    const page = await open();
+    const heads = vi.spyOn(account, 'set');
+    for (const minute of [1, 2, 3]) page.remember(at(minute, moved(minute)));
+    await vi.waitFor(async () => expect((await page.local.get<Changes>('changes'))?.saved).toBe(at(3).saved));
+    await page.save(at(4, moved(4)));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(heads.mock.calls.filter(([path]) => path === KEPT)).toHaveLength(1);
   });
 
-  it('with the account only counts when that is newer than what the phone has', async () => {
+  it('with an account brings the changes to another phone', async () => {
     signedIn();
-    const page = await visited();
-    await page.recall(() => {});
-    await vi.waitFor(async () => save(page, at(5)));
-    account.set('data/users/somebody/changes', { text: JSON.stringify(at(3)), parts: 1, saved: at(3).saved });
-    const later = vi.fn();
-    expect((await (await visited()).recall(later))?.saved).toBe(at(5).saved);
-    await vi.advanceTimersByTimeAsync(30_000);
-    expect(later).not.toHaveBeenCalled();
+    await (await open()).save(at(5, moved(5)));
+    anotherPhone();
+    expect(await open()).toMatchObject({ here: undefined, newer: [moved(5)] });
   });
 
-  it('with the account works for a great many changes too', async () => {
+  it('with an account only shows what is new to this phone', async () => {
     signedIn();
-    const page = await visited();
-    await page.recall(() => {});
+    await (await open()).save(at(5, moved(5)));
+    expect(await open()).toMatchObject({ here: moved(5), newer: [] });
+    account.set(NAME, { text: JSON.stringify(at(3, moved(3))), parts: 1, saved: at(3).saved });
+    const { here, newer } = await open();
+    expect(here).toMatchObject(moved(5));
+    expect(newer).toMatchObject([{ log: [...moved(3).log, ...moved(5).log] }]);
+  });
+
+  it('works for a great many changes, which the account takes in parts', async () => {
+    signedIn();
     const many = at(5, { log: Array.from({ length: 6000 }, (_, n) => ({ at: 'today', path: `/api/items/${n}/accept`, body: { book: { title: `“Boek” ${n} – ’n titel` } } })) });
-    await vi.waitFor(async () => save(page, many));
+    await (await open()).save(many);
     expect(account.size).toBeGreaterThan(1);
-    vi.stubGlobal('indexedDB', new IDBFactory());
-    const later = vi.fn();
-    await (await visited()).recall(later);
-    await vi.waitFor(() => expect(later).toHaveBeenCalledWith(many));
+    anotherPhone();
+    expect((await open()).newer).toEqual([many]);
   });
 
-  it('never writes over an account that has not answered yet', async () => {
-    signedIn();
-    const page = await visited(); // recall() has not been called: nothing is known about the account
-    await save(page, at(6), 'phone');
+  it('leaves the account alone as long as it has not answered', async () => {
+    signedIn(() => new Promise(() => {}));
+    await (await open()).save(at(6));
     expect(account.size).toBe(0);
   });
 
-  // recall() takes a download that failed for an answer ("nothing there") and allows writing.
-  it.fails('never writes over an account that could not be read', async () => {
-    signedIn();
-    const text = JSON.stringify(at(9));
-    account.set('data/users/somebody/changes', { text, parts: 1, saved: at(9).saved });
-    broken = true;
-    const page = await visited();
-    await page.recall(() => {});
-    await vi.advanceTimersByTimeAsync(30_000);
-    await save(page, at(20), 'phone');
-    await vi.advanceTimersByTimeAsync(30_000);
-    expect(account.get('data/users/somebody/changes')?.text).toBe(text);
+  it('leaves the account alone when it could not be read', async () => {
+    signedIn(() => Promise.reject(new Error('unavailable')));
+    const theirs = { text: JSON.stringify(at(9)), parts: 1, saved: at(9).saved };
+    account.set(NAME, theirs);
+    await (await open()).save(at(20));
+    expect(account.get(NAME)).toEqual(theirs);
   });
 
   it('ends when somebody starts again: phone and account are empty', async () => {
     signedIn();
-    const page = await visited();
-    await page.recall(() => {});
-    await vi.waitFor(async () => save(page, at(5, { log: [{ at: '', path: '', body: 'a move' }] })));
+    const page = await open();
+    await page.save(at(5, { log: [{ at: '', path: '/api/ops', body: 'a move' }] }));
     await page.clear();
-    const later = vi.fn();
-    expect((await (await visited()).recall(later))?.log).toEqual([]);
-    vi.stubGlobal('indexedDB', new IDBFactory());
-    await (await visited()).recall(later);
-    await vi.waitFor(() => expect(later).toHaveBeenCalled());
-    expect(later.mock.calls[0][0]).toMatchObject({ lists: {}, scans: [], log: [] });
+    expect((await open()).here).toMatchObject({ lists: {}, scans: [], log: [] });
+    anotherPhone();
+    expect((await open()).newer).toMatchObject([{ lists: {}, scans: [], log: [] }]);
   });
 
   it('includes the pictures that were made here, also of two photos at once', async () => {
-    const page = await visited();
+    const page = await open();
     page.pictures.add('preview/a', new Blob(['first'], { type: 'image/jpeg' }));
     page.pictures.add('preview/b', new Blob(['second'], { type: 'image/jpeg' }));
-    const { local } = await import('../data/local');
-    await vi.waitFor(async () => expect(await local.get('pictures')).toHaveLength(2));
-    const found = await (await visited()).pictures.all();
+    await vi.waitFor(async () => expect(await page.local.get('pictures')).toHaveLength(2), { timeout: 10_000 });
+    const found = await (await open()).pictures.all();
     expect(await Promise.all(found.map(async ([name, picture]) => [name, await picture.text()]))).toEqual([['preview/a', 'first'], ['preview/b', 'second']]);
   });
 });

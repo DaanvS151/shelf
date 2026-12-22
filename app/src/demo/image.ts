@@ -1,6 +1,16 @@
 /** Working on photos in the page: cutting, straightening and scaling. */
-import type { Matrix, Point } from '../data/types';
-import { project } from '../lib/geometry';
+import type { Box, Matrix, Point } from '../data/types';
+import { bounds, project } from '../lib/geometry';
+
+/** Long work in short pieces: called after every piece, it lets the page draw and react when it's time for that. */
+export function breather(): () => Promise<void> {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < 12) return;
+    await new Promise((next) => setTimeout(next));
+    since = performance.now();
+  };
+}
 
 export async function load(photo: Blob): Promise<ImageBitmap> {
   try {
@@ -16,15 +26,23 @@ const toBlob = (from: HTMLCanvasElement, type = 'image/jpeg', quality = 0.86) =>
   new Promise<Blob>((done, fail) => from.toBlob((b) => (b ? done(b) : fail(new Error('No picture'))), type, quality));
 
 /** A part of a picture (in its own pixels), scaled down to at most `longest`. */
-export async function cut(from: ImageBitmap, [x0, y0, x1, y1]: [number, number, number, number], longest = 1600): Promise<Blob> {
+export async function cut(from: ImageBitmap, [x0, y0, x1, y1]: Box, longest = 1600, quality?: number): Promise<Blob> {
   const [w, h] = [x1 - x0, y1 - y0];
   const k = Math.min(1, longest / Math.max(w, h));
   const to = canvas(w * k, h * k);
   const pen = to.getContext('2d')!;
   pen.imageSmoothingQuality = 'high';
   pen.drawImage(from, x0, y0, w, h, 0, 0, to.width, to.height);
-  return toBlob(to);
+  return toBlob(to, undefined, quality);
 }
+
+/** A picture as text, to be kept among other text, and back. */
+export async function asText(picture: Blob): Promise<string> {
+  let bytes = '';
+  for (const byte of new Uint8Array(await picture.arrayBuffer())) bytes += String.fromCharCode(byte);
+  return btoa(bytes);
+}
+export const fromText = (text: string) => new Blob([Uint8Array.from(atob(text), (c) => c.charCodeAt(0))], { type: 'image/jpeg' });
 
 /** The whole photo and, where that shows more, closer views of its parts from left to right. */
 export async function views(from: ImageBitmap, most: number): Promise<Blob[]> {
@@ -39,35 +57,47 @@ export async function views(from: ImageBitmap, most: number): Promise<Blob[]> {
 }
 
 /** Straightens a four-sided part of a photo: `to` maps the wanted picture (0 to 1) onto the photo. */
-export function straighten(from: ImageBitmap, to: (p: Point) => Point, width: number, height: number): Promise<Blob> {
-  const source = canvas(from.width, from.height);
+export async function straighten(from: ImageBitmap, to: Matrix, width: number, height: number): Promise<Blob> {
+  // Only the pixels around that part are read: a whole photo is 50 MB of them.
+  const [x0, y0, x1, y1] = bounds(([[0, 0], [1, 0], [1, 1], [0, 1]] as Point[]).map((p) => project(to, p)));
+  const [left, top] = [Math.max(0, Math.floor(x0) - 1), Math.max(0, Math.floor(y0) - 1)];
+  const source = canvas(Math.min(from.width, Math.ceil(x1) + 2) - left, Math.min(from.height, Math.ceil(y1) + 2) - top);
   const look = source.getContext('2d', { willReadFrequently: true })!;
-  look.drawImage(from, 0, 0);
-  const seen = look.getImageData(0, 0, from.width, from.height).data;
+  look.drawImage(from, left, top, source.width, source.height, 0, 0, source.width, source.height);
+  const [w, h] = [source.width, source.height];
+  const seen = look.getImageData(0, 0, w, h).data;
   const target = canvas(width, height);
   const pen = target.getContext('2d')!;
   const out = pen.createImageData(target.width, target.height);
-  for (let y = 0; y < target.height; y++) {
-    for (let x = 0; x < target.width; x++) {
-      const [px, py] = to([(x + 0.5) / target.width, (y + 0.5) / target.height]);
-      const [x0, y0] = [Math.min(from.width - 2, Math.max(0, Math.floor(px - 0.5))), Math.min(from.height - 2, Math.max(0, Math.floor(py - 0.5)))];
-      const [fx, fy] = [Math.min(1, Math.max(0, px - 0.5 - x0)), Math.min(1, Math.max(0, py - 0.5 - y0))];
-      const [i, j, o] = [(y0 * from.width + x0) * 4, ((y0 + 1) * from.width + x0) * 4, (y * target.width + x) * 4];
-      for (let c = 0; c < 3; c++) {
-        out.data[o + c] = (seen[i + c] * (1 - fx) + seen[i + 4 + c] * fx) * (1 - fy) + (seen[j + c] * (1 - fx) + seen[j + 4 + c] * fx) * fy;
+  const [[a, b, c], [d, e, f], [g, i, j]] = to;
+  const breathe = breather();
+  for (let y = 0, o = 0; y < target.height; y++) {
+    const v = (y + 0.5) / target.height;
+    for (let x = 0; x < target.width; x++, o += 4) {
+      const u = (x + 0.5) / target.width;
+      const far = g * u + i * v + j;
+      const px = (a * u + b * v + c) / far - 0.5 - left;
+      const py = (d * u + e * v + f) / far - 0.5 - top;
+      const col = Math.min(w - 2, Math.max(0, Math.floor(px)));
+      const line = Math.min(h - 2, Math.max(0, Math.floor(py)));
+      const fx = Math.min(1, Math.max(0, px - col));
+      const fy = Math.min(1, Math.max(0, py - line));
+      const at = (line * w + col) * 4;
+      const below = at + w * 4;
+      for (let k = 0; k < 3; k++) {
+        out.data[o + k] = (seen[at + k] * (1 - fx) + seen[at + 4 + k] * fx) * (1 - fy) + (seen[below + k] * (1 - fx) + seen[below + 4 + k] * fx) * fy;
       }
       out.data[o + 3] = 255;
     }
+    await breathe();
   }
   pen.putImageData(out, 0, 0);
   return toBlob(target);
 }
 
 /** A part of a front, in millimetres, as a mapping for `straighten`. */
-export const partOf =
-  (m: Matrix, [x0, y0, x1, y1]: [number, number, number, number]) =>
-  ([u, v]: Point): Point =>
-    project(m, [x0 + u * (x1 - x0), y0 + v * (y1 - y0)]);
+export const partOf = (m: Matrix, [x0, y0, x1, y1]: Box): Matrix =>
+  m.map(([a, b, c]) => [a * (x1 - x0), b * (y1 - y0), a * x0 + b * y0 + c]) as Matrix;
 
 /** The colour a spine makes on you: the average of its middle, a little stronger. */
 export async function colourOf(picture: Blob): Promise<string | undefined> {

@@ -4,19 +4,18 @@
  * made when the preview was published; reading and answering is done by Claude, on the account of
  * whoever is looking.
  */
-import type { Device, Scan, SpineSheet } from '../api';
-import { redraw, refresh } from '../data/store';
-import type { Candidate, Id, Op, Point, Snapshot } from '../data/types';
-import { applied, clear, difference, pictures, recall, remember, type Changes } from './changes';
+import type { Device, Scan, SpineSheet, Verdict } from '../api';
+import type { Library } from '../data/library';
+import { refresh } from '../data/store';
+import type { Candidate, Id, Item, Op, Point, Snapshot } from '../data/types';
+import { applied, clear, difference, pictures, recall, remember, save, type Changes, type Event } from './changes';
 import { claude, explain } from './claude';
 import { load, sheet } from './image';
 import { check, look } from './lens';
 import { ask, type Prompts } from './librarian';
-import { keepPicture, open, pictureData } from './packs';
-import { build, Scans, type NewPlace } from './scan';
+import { again, arrived, keepPicture, open, pictureData } from './packs';
+import { build, Scans, type NewPlace, type OpenScan } from './scan';
 import { candidate, found, Refusal, Shelf, type Raw } from './shelf';
-
-type Event = { kind: string; at: string; shelf?: string; unit?: string; by?: string; note?: string };
 
 interface Extra {
   prompts: Prompts;
@@ -26,68 +25,108 @@ interface Extra {
 }
 
 interface Server {
+  /** The library as it was published. */
+  base: Snapshot;
   shelf: Shelf;
   scans: Scans;
   extra: Extra;
   events: Record<Id, Event[]>;
   log: Changes['log'];
+  /** Keep it as it is now. */
+  write: () => void;
 }
 
 const packs = new Map<string, Promise<void>>();
 const pack = (name: string) => {
-  const known = packs.get(name);
-  if (known) return known;
-  const work = open(`./data/${name}.bin`).catch(() => void packs.delete(name));
-  packs.set(name, work);
-  return work;
+  const known = packs.get(name) ?? again(() => open(`./data/${name}.bin`));
+  packs.set(name, known);
+  return known;
 };
 
-const read = async <T>(name: string): Promise<T> => {
-  const response = await fetch(`./data/${name}.json`);
-  if (!response.ok) throw new Error(`The preview is incomplete (${name})`);
-  return (await response.json()) as T;
-};
+const read = <T>(name: string): Promise<T> =>
+  again(async () => {
+    const response = await fetch(`./data/${name}.json`);
+    if (!response.ok) throw new Error(`The preview is incomplete (${name})`);
+    return (await response.json()) as T;
+  });
+
+/** Show the library again. The second time is for when the app was already asking for the one before. */
+const renew = () => refresh().then(refresh);
 
 let starting: Promise<Server> | undefined;
-const server = () => (starting ??= start());
+const server = () =>
+  (starting ??= start().catch((error: unknown) => {
+    starting = undefined; // the next question tries again
+    throw error;
+  }));
 
 async function start(): Promise<Server> {
-  const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra'), pack('covers')]);
+  const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra')]);
   let quiet = true;
-  const save = () => {
-    if (quiet) return;
-    remember({ saved: new Date().toISOString(), lists: difference(base, shelf.data), scans: made, log: self.log });
-  };
-  const shelf: Shelf = new Shelf(base, () => save());
   let made: Scan[] = [];
+  let unfinished: OpenScan[] = [];
+  const write = () => {
+    if (!quiet) remember({ saved: new Date().toISOString(), lists: difference(base, shelf.data), scans: made, open: unfinished, log: self.log, events: self.events });
+  };
+  const shelf: Shelf = new Shelf(base, write);
+  const scans = new Scans(shelf, extra.prompts.reader, savePicture, extra.scans, (past, open) => {
+    made = past.filter((s) => !extra.scans.some((e) => e.id === s.id));
+    unfinished = open;
+    write();
+    if (!quiet) void renew();
+  });
+  const self: Server = { base, shelf, extra, scans, events: {}, log: [], write };
   const show = (changes: Changes) => {
     quiet = true;
-    made = changes.scans;
     self.log = changes.log;
+    self.events = changes.events ?? {};
     shelf.set(applied(base, changes.lists));
-    self.scans = scans();
+    shelf.tidy();
+    [made, unfinished] = [changes.scans, changes.open ?? []];
+    scans.recall([...made, ...extra.scans], unfinished);
     quiet = false;
   };
-  const scans = () =>
-    new Scans(shelf, extra.prompts.reader, savePicture, [...made, ...extra.scans], (all) => {
-      made = all.filter((s) => !extra.scans.some((e) => e.id === s.id));
-      save();
-      void refresh();
-    });
-  const self: Server = { shelf, extra, scans: scans(), events: {}, log: [] };
+  const own = (changes: Changes): Changes => {
+    const other = new Shelf(applied(base, changes.lists));
+    other.tidy();
+    return { ...changes, lists: difference(base, other.data) };
+  };
   for (const [name, picture] of await pictures.all()) keepPicture(name, picture);
-  const before = await recall((newer) => {
-    show(newer);
-    void refresh();
-  });
+  const before = await recall({ show: (changes) => (show(changes), void renew()), own, pictures: () => void renew() });
   if (before) show(before);
   quiet = false;
+  for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, save);
   void (async () => {
-    await Promise.all(['spines', 'photos'].map((name) => pack(name).then(redraw)));
+    await Promise.all(['spines', 'covers', 'photos'].map((name) => pack(name).then(renew)));
     await pack('sheets'); // for the 3D rooms, which also ask for it themselves
   })();
   return self;
 }
+
+/**
+ * The library with only the pictures that are here. A picture that was made in the preview and got
+ * lost gives way to the one the book had at home, and one that is still on its way is left out:
+ * then the screens draw the book with its title.
+ */
+function visible({ base, shelf }: Server): Snapshot {
+  const { data } = shelf;
+  if (view?.of === data && view.arrived === arrived) return view.data;
+  const home = new Map(base.items.flatMap((i) => [[i.id, i.image], [i.copy, i.image]]));
+  const here = (...names: (string | undefined)[]) => names.find((name) => name && pictureData(name));
+  view = {
+    of: data,
+    arrived,
+    data: {
+      ...data,
+      works: data.works.map((w) => (w.cover && !here(w.cover) ? { ...w, cover: undefined } : w)),
+      copies: data.copies.map((c) => ({ ...c, spine: here(c.spine, home.get(c.id)) })),
+      items: data.items.map((i) => ({ ...i, image: here(i.image, home.get(i.copy ?? i.id)) })),
+      units: data.units.map((u) => (u.photo?.image.startsWith('preview/') && !here(u.photo.image) ? { ...u, photo: undefined } : u)),
+    },
+  };
+  return view.data;
+}
+let view: { of: Snapshot; arrived: number; data: Snapshot } | undefined;
 
 const savePicture = (picture: Blob): string => {
   const name = `preview/${crypto.randomUUID()}`;
@@ -126,15 +165,20 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   const me = library.data.people.find((p) => p.id === library.data.me)?.name;
   const note = (copy: Id, kind: string, extra: Partial<Event> = {}) => {
     const item = shelf.library.data.items.find((i) => i.copy === copy);
-    (self.events[copy] ??= []).unshift({ kind, at: new Date().toISOString(), by: me, shelf: item?.where.shelf, unit: item?.where.unit, ...extra });
+    const event = { kind, at: new Date().toISOString(), by: me, shelf: item?.where.shelf, unit: item?.where.unit, ...extra };
+    self.events = { ...self.events, [copy]: [event, ...(self.events[copy] ?? [])] };
+    self.write();
   };
-  const decided = (what: unknown) => void self.log.push({ at: new Date().toISOString(), path: url.pathname, body: what });
+  const decided = (what: unknown) => {
+    self.log = [...self.log, { at: new Date().toISOString(), path: url.pathname, body: what }];
+    self.write();
+  };
 
   switch (`${method} ${what}`) {
     case 'GET snapshot': {
-      const etag = `"${library.data.generated}-${library.data.revision}"`;
+      const etag = `"${library.data.generated}-${library.data.revision}-${arrived}"`;
       if (new Headers(init.headers).get('If-None-Match') === etag) return new Response(null, { status: 304 });
-      return json(library.data, 200, { etag });
+      return json(visible(self), 200, { etag });
     }
     case 'POST ops': {
       const results = (body.ops as Op[]).map((op) => {
@@ -191,16 +235,13 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return json({});
     }
     case 'POST lens': {
-      const isbn = word('isbn');
-      if (isbn) {
-        const copy = library.data.copies.find((c) => c.isbn === isbn);
-        const book = copy && library.book(copy.work);
-        if (book) return json({ books: [check({ title: book.work.title, authors: book.authors.map((a) => a.name), series: [] }, library)], seconds: 0 });
-        const [first] = await search(new URLSearchParams({ isbn }));
-        return json({ books: first ? [check(found(first.raw), library)] : [], seconds: 0 });
-      }
       const started = performance.now();
-      return json({ books: await look(file('photo')!, library, extra.prompts.lens, init.signal), seconds: (performance.now() - started) / 1000 });
+      const isbn = word('isbn');
+      const photo = file('photo');
+      let books = isbn ? await barcode(isbn, library) : [];
+      // The catalogue may not know the barcode; the cover next to it says as much.
+      if (!books.length && photo) books = await look(photo, library, extra.prompts.lens, init.signal);
+      return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'POST ask':
       return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photo: file('photo'), voice: word('voice') === 'true', persona: word('persona') }, library, extra.prompts, init.signal));
@@ -218,6 +259,14 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     default:
       throw new Refusal(NO_SERVER);
   }
+}
+
+async function barcode(isbn: string, library: Library): Promise<Verdict[]> {
+  const copy = library.data.copies.find((c) => c.isbn === isbn);
+  const book = copy && library.book(copy.work);
+  if (book) return [check({ title: book.work.title, authors: book.authors.map((a) => a.name), series: [] }, library)];
+  const [first] = await search(new URLSearchParams({ isbn }));
+  return first ? [check(found(first.raw), library)] : [];
 }
 
 /** What the real server writes in a book's history for each change (backend db/models.py EventKind). */
@@ -241,10 +290,12 @@ const search = (q: URLSearchParams) =>
       'List the real books this can be, the most likely first, at most five. Never make one up. An ISBN alone only counts if you really know which book has it.',
   );
 
-async function hint({ shelf }: Server, id: Id, text: string) {
+async function hint(self: Server, id: Id, text: string) {
+  const { shelf } = self;
   const item = shelf.library.items.get(id);
   if (!item) throw new Refusal('That item is no longer there; a newer scan replaced it');
-  const picture = item.image && pictureData(item.image);
+  const { image } = visible(self).items.find((i) => i.id === id)!;
+  const picture = image && pictureData(image);
   const before = item.question?.candidate;
   const [best, ...others] = await books(
     `The picture shows the spine of one book on a shelf at home.${before ? ` It was taken for "${before.title}"${before.authors?.length ? ` by ${before.authors.join(', ')}` : ''}, which may be wrong.` : ''}\n` +
@@ -262,20 +313,22 @@ async function hint({ shelf }: Server, id: Id, text: string) {
 const sheets = new Map<string, Promise<SpineSheet>>();
 
 /** The spines of a bookcase on one sheet: the one that came along, or a new one after changes. */
-async function spines({ shelf, extra }: Server, unitId: Id): Promise<SpineSheet> {
-  const unit = shelf.library.units.get(unitId);
-  const shown = (unit?.compartments ?? []).flatMap((c) => shelf.library.itemsOn(c.id)).filter((i) => i.image && i.box);
+async function spines(self: Server, unitId: Id): Promise<SpineSheet> {
+  const { shelf, extra } = self;
+  const shelves = new Set(shelf.library.units.get(unitId)?.compartments.map((c) => c.id));
+  const drawn = (items: Item[]) => items.filter((i) => shelves.has(i.shelf) && i.image && i.box);
   const ready = extra.sheets[unitId];
-  if (ready && shown.every((i) => i.id in ready.at && !i.image!.startsWith('preview/'))) {
+  if (ready && drawn(shelf.data.items).every((i) => i.id in ready.at && !i.image!.startsWith('preview/'))) {
     await pack('sheets');
     return ready;
   }
+  await pack('spines');
+  const shown = drawn(visible(self).items);
   if (!shown.length) return { image: '', width: 1, height: 1, at: {} };
   const recipe = JSON.stringify([unitId, ...shown.map((i) => i.image)]);
   const known = sheets.get(recipe);
   if (known) return known;
   const work = (async () => {
-    await pack('spines');
     const parts = shown.flatMap((i) => {
       const picture = pictureData(i.image!);
       return picture ? [{ id: i.id, picture, longest: Math.max(i.box![2] - i.box![0], i.box![3] - i.box![1]) }] : [];

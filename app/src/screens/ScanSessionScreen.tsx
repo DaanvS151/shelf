@@ -3,6 +3,7 @@ import { Check, ChevronRight, ImagePlus, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline, picture, type Capture, type EntryType, type Scan, type ScanEntry } from '../api';
 import { Empty, Link, TopBar } from '../components/Bits';
+import { ReadPhoto, tally } from '../components/ReadPhoto';
 import { Finder, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { ShelfPicker, UnitDrawing } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
@@ -27,6 +28,10 @@ export default function ScanSessionScreen({ library, id, shelf }: { library: Lib
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busy]);
   const done = scan?.status === 'done';
+  // Somebody who watches the photos being read sees the last one through before the outcome comes.
+  const [watching, setWatching] = useState(false);
+  const waiting = scan?.status === 'processing';
+  if (waiting && !watching) setWatching(true);
   useEffect(() => {
     if (done) void sync();
   }, [done]);
@@ -41,8 +46,9 @@ export default function ScanSessionScreen({ library, id, shelf }: { library: Lib
       </main>
     );
   }
-  if (!scan || scan.status === 'open') return <Shooting library={library} id={id} scan={scan} first={shelf} reload={reload} />;
-  if (scan.status === 'processing') return <Waiting scan={scan} />;
+  if (!scan) return <main className="shooting" aria-busy />;
+  if (scan.status === 'open') return <Shooting library={library} id={id} scan={scan} first={shelf} reload={reload} />;
+  if (waiting || (done && watching)) return <Waiting scan={scan} onSeen={() => setWatching(false)} />;
   return <Report library={library} scan={scan} reload={reload} />;
 }
 
@@ -58,7 +64,7 @@ interface Shot {
   waiting?: boolean;
 }
 
-function Shooting({ library, id, scan, first, reload }: { library: Library; id: Id; scan?: Scan; first?: Id; reload: () => void }) {
+function Shooting({ library, id, scan, first, reload }: { library: Library; id: Id; scan: Scan; first?: Id; reload: () => void }) {
   const camera = useCamera();
   const [target, setTarget] = useState(first);
   const [choosing, setChoosing] = useState(false);
@@ -67,7 +73,7 @@ function Shooting({ library, id, scan, first, reload }: { library: Library; id: 
   const [flash, setFlash] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const strip = useRef<HTMLUListElement>(null);
-  const captures = scan?.captures ?? [];
+  const captures = scan.captures ?? [];
 
   // Photos go to the server one by one while the person walks to the next shelf.
   const queue = useRef<Shot[]>([]);
@@ -209,6 +215,7 @@ function shotNote(capture?: Capture, waiting?: boolean): { text: string; busy?: 
   if (!capture) return waiting ? { text: 'No signal', bad: true } : { text: 'Sending', busy: true };
   if (capture.status === 'failed') return { text: 'Failed', bad: true };
   if (capture.quality?.verdict === 'retake') return { text: 'Again?', bad: true };
+  if (capture.waiting) return { text: 'Waiting', busy: true };
   if (capture.status !== 'done') return { text: 'Reading', busy: true };
   if (!capture.placed) return { text: 'Where?', bad: true };
   return { text: plural(capture.found ?? 0, 'book') };
@@ -235,7 +242,8 @@ function ShotSheet({ library, scan, capture, onClose, reload }: { library: Libra
   return (
     <Sheet title={shelf ? capital(shelf) : lost ? "Can't tell which shelf this is" : 'Photo'} onClose={onClose}>
       <div className="stack">
-        <img src={picture(capture.image, 380)} alt="" className="shot" />
+        <ReadPhoto capture={capture} />
+        {capture.spines && <p>{tally(capture.spines)}.</p>}
         {capture.quality?.reasons.map((r) => (
           <p key={r}>{r}.</p>
         ))}
@@ -243,6 +251,11 @@ function ShotSheet({ library, scan, capture, onClose, reload }: { library: Libra
         {lost && (
           <button type="button" className="button" onClick={() => setPlacing(true)}>
             Show where it is
+          </button>
+        )}
+        {capture.status === 'failed' && (
+          <button type="button" className="button" onClick={() => void run(api.placePhoto(scan, capture.id))}>
+            Try again
           </button>
         )}
         <button type="button" className="button button--soft" onClick={() => void run(api.dropPhoto(scan, capture.id))}>
@@ -255,28 +268,52 @@ function ShotSheet({ library, scan, capture, onClose, reload }: { library: Libra
 
 // ------------------------------------------------------------------------------- waiting
 
-function Waiting({ scan }: { scan: Scan }) {
+/** The photos one after the other, with what was read on them. */
+function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
   const captures = scan.captures ?? [];
-  const read = captures.filter((c) => c.status === 'done' || c.status === 'failed').length;
+  const isRead = (c: Capture) => c.status === 'done' || c.status === 'failed';
+  const read = captures.filter(isRead).length;
   const found = captures.reduce((sum, c) => sum + (c.found ?? 0), 0);
+  // What was read while the person was still taking photos needn't be shown again, except for the last one.
+  const [at, setAt] = useState(() => Math.max(0, captures.findIndex((c) => !isRead(c)) < 0 ? captures.length - 1 : captures.findIndex((c) => !isRead(c))));
+  const [seen, setSeen] = useState(false);
+  const shown = captures.at(Math.min(at, captures.length - 1));
+  const finished = scan.status === 'done';
+  const next = () => (at < captures.length - 1 ? setAt(at + 1) : setSeen(true));
+  useEffect(() => {
+    if (finished && (seen || !shown)) onSeen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished, seen]);
   return (
     <main className="wall waiting">
       <div>
-        <h1>{read < captures.length ? `Reading photo ${read + 1} of ${captures.length}` : 'Comparing with last time'}</h1>
-        <p>{found ? `${plural(found, 'book')} read so far. ` : ''}You can leave this screen; it carries on by itself.</p>
-        <progress value={read + 0.3} max={captures.length + 0.5} aria-label="Progress" />
-        <ul className="waiting__photos">
-          {captures.map((c) => (
-            <li key={c.id} className={c.status === 'done' ? 'is-read' : ''}>
-              <img src={picture(c.image, 90)} alt="" />
-              {c.status === 'done' && <Check aria-hidden />}
-            </li>
-          ))}
-        </ul>
+        <h1>{finished ? 'All read' : read < captures.length ? `Reading photo ${read + 1} of ${captures.length}` : 'Comparing with last time'}</h1>
+        {shown && <ReadPhoto key={shown.id} capture={shown} live onRead={next} />}
+        <p>
+          {found ? `${plural(found, 'book')} read so far. ` : ''}
+          {!finished && 'You can leave this screen; it carries on by itself.'}
+        </p>
+        <progress value={finished ? 1 : read + 0.3} max={finished ? 1 : captures.length + 0.5} aria-label="Progress" />
+        {captures.length > 1 && (
+          <ul className="waiting__photos">
+            {captures.map((c, n) => (
+              <li key={c.id} className={`${isRead(c) ? 'is-read' : ''}${n === at ? ' is-shown' : ''}`}>
+                <img src={picture(c.image, 90)} alt="" />
+                {c.status === 'done' && <Check aria-hidden />}
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="buttons">
-          <Link className="button button--light" to="/" replace>
-            Back to the library
-          </Link>
+          {finished ? (
+            <button type="button" className="button button--light" onClick={onSeen}>
+              See what changed
+            </button>
+          ) : (
+            <Link className="button button--light" to="/" replace>
+              Back to the library
+            </Link>
+          )}
         </p>
       </div>
     </main>
@@ -318,11 +355,19 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
     setUndoing(false);
   };
   if (scan.status === 'failed') {
+    const retry = scan.error && (() => api.finishScan(scan.id).then(reload, (error: Error) => toast(error.message, { bad: true })));
     return (
       <main>
         <TopBar back="/scan" />
         <Empty title="This scan couldn't be finished">
-          <p>Nothing on your shelves was changed. Take the photos again, or try later.</p>
+          <p>{scan.error ? `${scan.error}. ` : ''}Nothing on your shelves was changed.</p>
+          {retry && (
+            <p className="buttons">
+              <button type="button" className="button" onClick={() => void retry()}>
+                Try again
+              </button>
+            </p>
+          )}
         </Empty>
       </main>
     );
@@ -349,13 +394,45 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
         {byShelf.map(([shelf, list]) => (
           <ShelfReport key={shelf} library={library} shelf={shelf} entries={list} />
         ))}
-        {scan.status === 'done' && (
+        <Photos captures={scan.captures?.filter((c) => c.spines?.length) ?? []} />
+        {scan.status === 'done' && scan.undoable !== false && (
           <button type="button" className="button button--soft" disabled={undoing} onClick={() => void undo()}>
             {undoing ? 'Putting everything back' : 'Undo this scan'}
           </button>
         )}
       </div>
     </main>
+  );
+}
+
+/** The photos of this scan, to look up how something was read. */
+function Photos({ captures }: { captures: Capture[] }) {
+  const [open, setOpen] = useState<Capture>();
+  if (!captures.length) return null;
+  return (
+    <section className="section">
+      <header>
+        <h2>The photos</h2>
+      </header>
+      <ul className="shots shots--report">
+        {captures.map((c) => (
+          <li key={c.id}>
+            <button type="button" onClick={() => setOpen(c)} aria-label={`Photo: ${tally(c.spines!)}`}>
+              <img src={picture(c.image, 90)} alt="" />
+              <span>{c.spines!.length}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && (
+        <Sheet title="What was read" onClose={() => setOpen(undefined)}>
+          <div className="stack">
+            <ReadPhoto capture={open} />
+            <p>{tally(open.spines!)}.</p>
+          </div>
+        </Sheet>
+      )}
+    </section>
   );
 }
 

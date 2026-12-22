@@ -109,8 +109,7 @@ describe('a book that goes', () => {
     expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
   });
 
-  // tidy() looks at volumes with a book of their own (`work`), not at those `inside` another.
-  it.fails('takes its volumes along when it was the whole series in one', () => {
+  it('takes its volumes along when it was the whole series in one', () => {
     const { op, shelf } = open({
       works: [{ id: 'all', title: 'The Lord of the Rings' }, { id: 'hobbit', title: 'The Hobbit' }],
       copies: [{ id: 'c-all', work: 'all', status: 'on_shelf' }, { id: 'c-hobbit', work: 'hobbit', status: 'on_shelf' }],
@@ -139,9 +138,7 @@ describe('a book that turns out to be another', () => {
     expect(gaps()).toEqual(['Dune', 'Children of Dune']);
   });
 
-  // save() returns a work it knows without putting it in its series, and only addCopy() grants wishes.
-  // It is known without being here after it was wished for from the lens, or removed.
-  it.fails('closes the gap and grants the wish too when the library has heard of it before', () => {
+  it('closes the gap and grants the wish too when the library has heard of it before', () => {
     const { op, shelf, gaps } = open({
       works: [{ id: 'dune', title: 'Dune', authors: ['fh'] }, { id: 'emma', title: 'Emma', authors: ['ja'] }, { id: 'messiah', title: 'Dune Messiah', authors: ['fh'] }],
       wishlist: [{ id: 'w1', title: 'Dune Messiah', work: 'messiah' }],
@@ -160,8 +157,7 @@ describe('a wish', () => {
     expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);
   });
 
-  // The wished book becomes a work, join() writes that in the series, and a volume with a work is one we have.
-  it.fails('leaves the gap too when it comes from the lens, with a record that names the series', () => {
+  it('leaves the gap too when it comes from the lens, with a record that names the series', () => {
     const { op, gaps } = open();
     op({ kind: 'wish', title: 'Dune Messiah', authors: ['Frank Herbert'], book: messiah });
     expect(gaps()).toEqual(['Dune Messiah', 'Children of Dune']);

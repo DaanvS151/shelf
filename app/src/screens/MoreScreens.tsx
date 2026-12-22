@@ -1,5 +1,5 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
-import { Check, ChevronRight, Copy, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, Share2, Trash2, UserPlus } from 'lucide-react';
+import { Check, ChevronRight, Copy, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
@@ -21,6 +21,8 @@ export default function MoreScreens({ library, which, add }: { library: Library;
   if (which === 'people') return <People library={library} />;
   return <More library={library} />;
 }
+
+const PREVIEW = import.meta.env.MODE === 'demo';
 
 const fail = (error: unknown) => toast((error as Error).message, { bad: true });
 
@@ -138,9 +140,17 @@ function More({ library }: { library: Library }) {
           </Choice>
           <div className="sets">
             {owner && <Row onClick={() => setConnecting(true)} title="Connect another app" line="Open WebUI and other assistants can look things up here" />}
-            <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />
+            {!PREVIEW && <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />}
           </div>
         </Section>
+        {PREVIEW && (
+          <Section title="This preview">
+            <p>Reading photos and answering is done by Claude, on your own Claude account. The real app will use its own model at home. What you change here is kept with this page.</p>
+            <div className="sets">
+              <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
+            </div>
+          </Section>
+        )}
         {about && (
           <p className="hint about-line">
             Shelf {about.version}. Books are read by {about.models.reader ?? 'the server'}. Book data from Open Library and Wikidata.
@@ -148,7 +158,8 @@ function More({ library }: { library: Library }) {
         )}
       </div>
       {connecting && <Connect onClose={() => setConnecting(false)} />}
-      {leaving && (
+      {leaving && PREVIEW && <StartAgain onClose={() => setLeaving(false)} />}
+      {leaving && !PREVIEW && (
         <Sheet title="Sign this phone out?" onClose={() => setLeaving(false)}>
           <div className="stack">
             <p>The library stays on the server. To come back you need a new link from the owner.</p>
@@ -168,6 +179,29 @@ function More({ library }: { library: Library }) {
         </Sheet>
       )}
     </main>
+  );
+}
+
+/** Only in the preview: back to the library as it was published. */
+function StartAgain({ onClose }: { onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const erase = () => {
+    setBusy(true);
+    api.leave().catch((error: unknown) => {
+      fail(error);
+      onClose();
+    });
+  };
+  return (
+    <Sheet title="Start again?" onClose={onClose}>
+      <div className="stack">
+        <p>This erases everything you changed in this preview: wishes, loans, ratings and notes, scans, added books and places. It is gone on all your devices, and can't be brought back.</p>
+        <p>The library goes back to how it was when this preview was made.</p>
+        <button type="button" className="button button--bad" disabled={busy} onClick={erase}>
+          {busy ? 'Erasing' : 'Erase my changes'}
+        </button>
+      </div>
+    </Sheet>
   );
 }
 

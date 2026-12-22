@@ -138,8 +138,14 @@ describe('an answer in the preview', () => {
     expect(sounds.size).toBe(PERSONAS.length);
   });
 
-  it('is spoken by the phone when that voice is not allowed, from the first sentence on', async () => {
+  it('is not spoken at all when somebody said no to a voice', async () => {
     const { byPhone } = host({ tts: { refuses: 'not_granted' } });
+    await (await lent()).speak('It is in the study.');
+    expect(byPhone).toEqual([]);
+  });
+
+  it('is spoken by the phone when that voice can’t be had, from the first sentence on', async () => {
+    const { byPhone } = host({ tts: { refuses: 'unavailable' } });
     const voice = await lent();
     await voice.speak('It is in the study.');
     await voice.speak('On the top shelf.');

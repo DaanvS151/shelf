@@ -36,6 +36,10 @@ describe('two titles', () => {
   ])('are two books: %s, %s', (a, b) => {
     expect(sameTitle(a, b)).toBeLessThan(0.75);
   });
+
+  it('are two books when both begin with the name of their series', () => {
+    expect(sameTitle('The Lord of the Rings: The Return of the King', 'The Lord of the Rings: The Two Towers')).toBeLessThan(0.75);
+  });
 });
 
 describe('two names', () => {
@@ -63,8 +67,7 @@ describe('two names', () => {
     expect(sameName(a, b)).toBeLessThan(0.6);
   });
 
-  // The backend drops "Jr." (metadata/matching.py); here it becomes the first name or the surname.
-  it.fails('are one person with or without Jr.', () => {
+  it('are one person with or without Jr.', () => {
     expect(sameName('Kurt Vonnegut, Jr.', 'Kurt Vonnegut')).toBeGreaterThan(0.9);
     expect(sameName('Kurt Vonnegut Jr.', 'Kurt Vonnegut')).toBeGreaterThan(0.9);
   });

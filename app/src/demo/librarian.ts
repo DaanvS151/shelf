@@ -197,7 +197,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
           cache: false,
           signal: signal ?? undefined,
           modelTier: 'default',
-          tools: (await sample.limits().catch(() => undefined))?.tools && tools(library, talk.numbers),
+          tools: (await sample.limits?.().catch(() => undefined))?.tools && tools(library, talk.numbers),
           onText: ({ text }) => {
             if (/^Thinking(\.{3}|…)?$/.test(text) || !text.startsWith(heard)) return; // no answer yet
             pass(text.slice(heard.length));
