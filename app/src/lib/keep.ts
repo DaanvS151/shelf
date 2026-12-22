@@ -1,5 +1,6 @@
 /** Small choices kept on this phone. Where a browser refuses storage they last until the app closes. */
 const memory = new Map<string, string>();
+let told: ((key: string, value: string | undefined) => void) | undefined;
 
 export const keep = {
   get(key: string): string | undefined {
@@ -18,5 +19,11 @@ export const keep = {
     } catch {
       /* private browsing, or a frame without storage */
     }
+    told?.(key, value);
+  },
+  /** Also keep it somewhere else. What was kept there counts for what isn't known here; null: gone. */
+  lend(there: Record<string, string>, tell: (key: string, value: string | undefined) => void) {
+    for (const [key, value] of Object.entries(there)) if (keep.get(key) === undefined) memory.set(key, value);
+    told = tell;
   },
 };

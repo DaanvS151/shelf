@@ -10,6 +10,7 @@ import type { Verdict } from '../api';
 import type { Book, Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id } from '../data/types';
 import { keep } from './keep';
+import { brief, capital } from './text';
 import type { Route } from './router';
 
 export interface Subject {
@@ -140,7 +141,7 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const unread = items.filter((i) => i.kind === 'book' && !i.copy).length;
     const things = items.flatMap((i) => (i.kind === 'prop' && i.label ? [i.label] : []));
     return {
-      key, title: place.shelf.name || place.unit.name, line: place.room.name,
+      key, title: capital(brief(place.shelf.name) || place.unit.name), line: place.room.name,
       questions: ['What would you take from here?', 'What have I been overlooking here?', 'What do these say about us?'],
       is: `one shelf: ${place.room.name}, ${place.unit.name}, ${place.shelf.name}`,
       more: [books.length ? `On it, from the left: ${list(books, 80)}.` : 'No book on it has been identified yet.', unread ? `${unread} more on it ${unread === 1 ? "isn't" : "aren't"} identified yet.` : '', things.length ? `Also there: ${[...new Set(things)].join(', ')}.` : ''].filter(Boolean),

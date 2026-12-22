@@ -220,13 +220,13 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
               : `You have ${have} of ${numbered ? '' : 'these '}${main.length}. ${missingNumbers.length && missingNumbers.length < 12 ? `Missing: ${numbers(missingNumbers)}.` : ''}`}
           </p>
         </div>
+        <AskRow about={`series:${id}`}>about this series</AskRow>
         <ol>{main.map(row)}</ol>
         {extras.length > 0 && (
           <Section title="Side stories and collections">
             <ol>{extras.map(row)}</ol>
           </Section>
         )}
-        <AskRow about={`series:${id}`}>about this series</AskRow>
         <p className="source">Volume list from Wikidata</p>
       </div>
     </main>
@@ -251,12 +251,12 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
             {author.bio && <About key={id} text={author.bio} lines={6} />}
           </div>
         )}
+        <AskRow about={`author:${id}`}>about this author</AskRow>
         <Section title={`${plural(books.length, 'book')} on your shelves`}>
           {books.map((book) => (
             <BookRow key={book.work.id} book={book} />
           ))}
         </Section>
-        <AskRow about={`author:${id}`}>about this author</AskRow>
       </div>
     </main>
   );
@@ -459,6 +459,7 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
             ),
           )}
         </nav>
+        {known.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
         {known.length > 0 && (
           <div>
             {known.map((item) => {
@@ -480,7 +481,6 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
           </div>
         )}
         {!items.length && <Empty title="Nothing stands here" />}
-        {known.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
       </div>
     </main>
   );
@@ -574,7 +574,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
               {item.question
                 ? 'The checker has a suggestion for this one.'
                 : item.far
-                  ? 'This spine was only seen from a distance. Take a closer photo of the shelf and it will usually be read by itself.'
+                  ? 'This spine was only seen from a distance. A closer photo of the shelf is usually enough to read it.'
                   : "This spine couldn't be read. If you know the book, name it here."}
             </p>
             <p className="buttons">
@@ -594,6 +594,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
                 Not a book
               </button>
             </p>
+            <AskRow about={`item:${item.id}`}>what it could be</AskRow>
           </>
         )}
       </div>

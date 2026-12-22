@@ -66,6 +66,7 @@ export const ShelfRow = memo(function ShelfRow({
               bottom: (floor - (y0 + y1) / 2 - h / 2 - drop) * scale,
               width: w * scale,
               height: h * scale,
+              zIndex: item.kind === 'prop' && !item.far ? 1 : undefined, // most of them stand in front of the books
               rotate: item.lean ? `${item.lean}deg` : undefined,
             }}
           >

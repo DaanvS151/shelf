@@ -99,6 +99,7 @@ class Conversation:
     messages: list[ModelMessage] = field(default_factory=list)
     numbers: dict[str, int] = field(default_factory=dict)
     screen: str = ""  # what was in front of them at the last question; told once
+    people: tuple[Persona, ...] = ()  # who said it
     last: float = field(default_factory=time.monotonic)
 
 
@@ -144,8 +145,9 @@ async def ask(
     group: each turn on its own line, "Vimes: No.". ``screen`` tells what they have in front of
     them (see the app's ``lib/subject.ts``), so "this" is about that. Answers as lines of JSON:
 
-    ``{"text"}`` as it is written, ``{"book"}`` right after a book is named, ``{"doing"}`` while
-    something is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
+    ``{"text"}`` as it is written, ``{"book"}`` right after a book is named (``{"wish"}`` when it
+    isn't in the house), ``{"doing"}`` while something is looked up, and ``{"books", "done"}`` or
+    ``{"error"}`` at the end.
     """
     if not text.strip() and photo is None:
         raise HTTPException(422, "Say something or show a book")
@@ -162,18 +164,21 @@ async def ask(
     with services.sessions() as db:
         name = db.get_one(AppUser, visitor.user_id).display_name
     talk = conversations.get(visitor.user_id, conversation)
+    people = company(persona)
     deps = LibrarianDeps(
         view=edition.view,
         lookup=services.resolver.resolve,
         voice=voice,
         reader_name=name,
         clock=clock,
-        people=company(persona),
+        people=people,
         turn=len(talk.messages) + sum(text.encode()),
         numbers=talk.numbers,
     )
     seen = _with_numbers(screen.strip(), edition.view, talk.numbers)
+    joined = bool(talk.messages) and talk.people != people
     prompt: list[Any] = [
+        *([_what_was_said(talk, people)] if joined else []),
         *([f"({seen.partition(chr(10))[0] if seen == talk.screen else seen})"] if seen else []),
         text.strip() or "What book is this? Tell me about it.",
     ]
@@ -181,7 +186,7 @@ async def ask(
     if picture is not None:
         prompt.append(picture)
 
-    before = talk.messages
+    before = [] if joined else talk.messages
     said = TextPart("")
     # Somebody may stop the answer halfway. What was said by then counts for the next question.
     so_far = _without_pictures(
@@ -202,8 +207,9 @@ async def ask(
                     async for event in _telling(events, talk, books):
                         if "text" in event:
                             said.content += event["text"]
-                            talk.messages = so_far
+                            talk.messages, talk.people = so_far, people
                         yield _line(event)
+                talk.people = people
                 yield _line({"books": books, "done": True})
                 return
             except UsageLimitExceeded:
@@ -220,6 +226,27 @@ async def ask(
         lines(),
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+
+
+def _what_was_said(talk: Conversation, people: tuple[Persona, ...]) -> str:
+    """For somebody who joins halfway. They never said it, so it is told to them instead of being
+    put in their mouth: they keep their own voice, and know who "her" is."""
+    lines: list[str] = []
+    for message in talk.messages:
+        for part in message.parts:
+            if isinstance(part, UserPromptPart):
+                content = [part.content] if isinstance(part.content, str) else part.content
+                lines.append("They: " + "\n\n".join(c for c in content if isinstance(c, str)))
+            elif isinstance(part, TextPart) and part.content:
+                alone = len(talk.people) == 1
+                lines.append(f"{talk.people[0].called}: {part.content}" if alone else part.content)
+    names = [p.called for p in people]
+    then = f"only {names[0]} answers" if len(names) == 1 else f"{', '.join(names)} answer"
+    said = "\n\n".join(lines)
+    return (
+        "(Before this, others were talking with them. What was said, for you to know and not to "
+        f"repeat:\n\n{said}\n\nFrom here on {then}.)"
     )
 
 
@@ -249,7 +276,7 @@ async def _telling(
     citations = Citations(talk.numbers)
     held: str | None = ""
 
-    def told(parts: Iterator[tuple[str, str]]) -> Iterator[dict[str, Any]]:
+    def told(parts: Iterator[tuple[str, Any]]) -> Iterator[dict[str, Any]]:
         for kind, value in parts:
             if kind == "book" and value not in books:
                 books.append(value)

@@ -493,7 +493,9 @@ def test_librarian_streams_and_remembers(phone):
     phone.client.post(
         "/api/ask", data={**form, "text": "And who wrote it?", "voice": "", "persona": "theo"}
     )
-    assert "Where is Dune?" in str(phone.router.heard[-1])
+    heard = str(phone.router.heard[-1])
+    assert "They: Where is Dune?" in heard and "Nell: It's in the study" in heard
+    assert "only Theo answers" in heard  # he hears it told, as he never said it himself
     assert "You are Theo" in phone.router.told[-1] and "read on a phone" in phone.router.told[-1]
 
 

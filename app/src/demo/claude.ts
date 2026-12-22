@@ -53,13 +53,15 @@ export function written(text: string): Record<string, unknown>[] {
 
 const SAID: Record<string, string> = {
   usage_limit: 'You have reached the limit of your Claude account for now. Try again later.',
-  not_granted: 'This preview needs your permission to use Claude. Reload the page and allow it.',
+  not_granted: 'The librarian needs your permission to use Claude. Close this preview, open it again, and allow it when it asks.',
   sampling_disabled: 'Claude is not available for this account.',
   rate_limited: 'Too many questions in a short time. Try again in a minute.',
   session_expired: 'Sign in to claude.ai again, then try once more.',
   images_unavailable: 'Photos can’t be sent from here. Open this preview in Chrome.',
   image_rejected: 'That photo couldn’t be used. Try another one.',
   refused: 'Claude would rather not answer that.',
+  offline: 'No connection. Try again when you are online.',
+  nobody: 'This part needs Claude. Open the preview in a browser where you are signed in to claude.ai.',
 };
 
 export class Trouble extends Error {
@@ -73,7 +75,7 @@ export const isStop = (error: unknown) => (error as { code?: string }).code === 
 /** Claude, or a clear message why not. */
 export async function claude(): Promise<Sample> {
   const sample = await use<Sample>('sample');
-  if (!sample) throw new Error('This part needs Claude. Open the preview in a browser where you are signed in to claude.ai.');
+  if (!sample) throw new Trouble('nobody');
   return sample;
 }
 
@@ -84,7 +86,12 @@ export function listed(answer: unknown, name: string): Record<string, unknown>[]
   return list.filter((e) => typeof e === 'object' && e !== null);
 }
 
+/** What went wrong in words for people. What a browser or the app around this page says is for programmers. */
 export const explain = (error: unknown): Error => {
-  const { code, reason } = error as { code?: string; reason?: string };
-  return code ? new Trouble(reason ?? code) : (error as Error);
+  if (error instanceof Trouble) return error;
+  const { code, reason, message } = (error ?? {}) as { code?: unknown; reason?: string; message?: string };
+  if (globalThis.navigator?.onLine === false) return new Trouble('offline');
+  if (typeof code === 'string' && code) return new Trouble(reason ?? code);
+  const ours = error instanceof Error && !(error instanceof TypeError) && !(error instanceof DOMException) && message;
+  return ours ? error : new Trouble('');
 };

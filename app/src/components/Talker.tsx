@@ -1,16 +1,19 @@
 /** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
-import { Keyboard, Mic, Send, Volume2, VolumeX } from "lucide-react";
+import { Check, Heart, Keyboard, Mic, Send, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Library } from "../data/library";
+import type { Named } from "../api";
+import { sortable, type Library } from "../data/library";
+import { change } from "../data/store";
 import type { Id } from "../data/types";
 import { nameOf, persona, personaOf } from "../lib/persona";
 import { reducedMotion } from "../lib/router";
 import { canHear, useSpeaker, type Talk } from "../lib/talk";
 import { settings } from "../lib/voice";
 import { Link, placeLine, statusLine } from "./Bits";
-import { BookCover } from "./Cover";
+import { BookCover, Cover } from "./Cover";
 import { Face } from "./Faces";
 import { Spine } from "./Spine";
+import { toast } from "./Toasts";
 import { sizeOf } from "../lib/geometry";
 
 const LOW = 74;
@@ -125,7 +128,7 @@ export function TalkButton({
   const press = () =>
     talk.phase === "idle" || talk.phase === "answering"
       ? (talk.stop(), talk.listen())
-      : talk.stop();
+      : talk.done();
   return (
     <button
       type="button"
@@ -196,6 +199,44 @@ export function Mentioned({
   );
 }
 
+/** Books in an answer that aren't in the house. */
+export function Wished({ library, wishes = [] }: { library: Library; wishes?: Named[] }) {
+  const ours = new Set(library.owned.map((b) => sortable(b.work.title)));
+  const wished = new Set(library.data.wishlist.map((w) => sortable(w.title)));
+  const those = wishes.filter(({ title }) => !ours.has(sortable(title)));
+  if (!those.length) return null;
+  return (
+    <ul className="wished">
+      {those.map(({ title, author }) => (
+        <li key={title}>
+          <Cover title={title} author={author} width={34} />
+          <span>
+            <b>{title}</b>
+            {author && <small>{author}</small>}
+          </span>
+          {wished.has(sortable(title)) ? (
+            <Link to="/wishes" className="chip is-on">
+              <Check aria-hidden /> Wish list
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="chip"
+              aria-label={`Put ${title} on the wish list`}
+              onClick={() => {
+                void change({ kind: "wish", title, authors: author ? [author] : [] });
+                toast(`${title} is on the wish list`);
+              }}
+            >
+              <Heart aria-hidden /> Wish list
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The last question, the answer, and the books it names. */
 export function Answer({
   library,
@@ -245,6 +286,7 @@ export function Answer({
         {trouble && <p className="answer__trouble">{trouble}</p>}
       </div>
       <Mentioned library={library} ids={talk.books} onPick={onPick} />
+      <Wished library={library} wishes={said.flatMap((s) => s.wishes ?? [])} />
     </>
   );
 }

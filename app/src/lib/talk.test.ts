@@ -1,0 +1,162 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { api, type LibrarianEvent } from '../api';
+import { keep } from './keep';
+import { Conversation, STOPPED, type Said } from './talk';
+
+type Asked = Parameters<typeof api.ask>[0];
+
+/** A librarian who answers when the test says so. */
+function librarian() {
+  const asked: Asked[] = [];
+  let send: (event?: LibrarianEvent) => void = () => undefined;
+  vi.spyOn(api, 'ask').mockImplementation(async function* (question, signal) {
+    asked.push(question);
+    const events: (LibrarianEvent | undefined)[] = [];
+    let wake = () => undefined as void;
+    send = (event) => (events.push(event), wake());
+    signal?.addEventListener('abort', () => send());
+    for (;;) {
+      while (!events.length) await new Promise<void>((next) => (wake = next));
+      const event = events.shift();
+      if (!event) return;
+      yield event;
+      if ('done' in event) return;
+    }
+  });
+  const rest = () => new Promise((next) => setTimeout(next));
+  return {
+    asked,
+    says: async (text: string) => (send({ text }), await rest()),
+    ends: async () => (send({ books: [], done: true }), await rest()),
+    fails: async (error: string) => (send({ error }), await rest()),
+    rest,
+  };
+}
+
+const text = (talk: Conversation) => talk.state.said.map((s) => s.text).join('\n');
+const last = (asked: Asked[]) => asked.at(-1)!.screen;
+
+describe('a talk', () => {
+  beforeEach(() => {
+    vi.stubGlobal('window', {});
+    keep.set('talk', undefined);
+  });
+
+  it('goes on when somebody leaves the screen, and tells that the answer came', async () => {
+    const { says, ends, rest } = librarian();
+    const came = vi.fn<(said: Said[]) => void>();
+    const talk = new Conversation('talk', came);
+    talk.enter();
+    void talk.ask('Is it scary?');
+    await rest();
+    talk.leave();
+    await says('Not at all.');
+    await ends();
+    expect(came).toHaveBeenCalledOnce();
+    talk.enter();
+    expect([talk.state.phase, talk.state.heard, text(talk)]).toEqual(['idle', 'Is it scary?', 'Not at all.']);
+  });
+
+  it('is still there after a reload, also a question that was on its way', async () => {
+    const { says, ends, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('One');
+    await rest();
+    await says('First.');
+    await ends();
+    void talk.ask('Two');
+    await rest();
+    const { past, phase } = new Conversation('talk').state;
+    expect(phase).toBe('idle');
+    expect(past.map((e) => [e.heard, e.said.map((s) => s.text).join(), e.trouble])).toEqual([['One', 'First.', undefined], ['Two', '', STOPPED]]);
+  });
+
+  it('can be stopped, asked again, and the librarian knows what was asked', async () => {
+    const { asked, says, ends, fails, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('Wuthering Heights');
+    await rest();
+    talk.stop();
+    expect(talk.state).toMatchObject({ phase: 'idle', heard: 'Wuthering Heights', trouble: STOPPED });
+    talk.again();
+    await rest();
+    expect(talk.state).toMatchObject({ phase: 'thinking', trouble: undefined, past: [] });
+    expect(last(asked)).toBe('');
+    await fails('No connection.');
+    expect(talk.state.trouble).toBe('No connection.');
+    void talk.ask('So do we have it?');
+    await rest();
+    expect(last(asked)).toBe('Just before this they asked "Wuthering Heights", and got no answer to it.');
+    await says('No.');
+    await ends();
+    void talk.ask('Why?');
+    await rest();
+    expect(last(asked)).toBe('');
+  });
+
+  it('keeps what was said of an answer that was stopped halfway', async () => {
+    const { says, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('What is it about?');
+    await rest();
+    await says('A desert planet and');
+    talk.stop();
+    expect([text(talk), talk.state.trouble]).toEqual(['A desert planet and …', undefined]);
+  });
+
+  it('says so when no words came at all', async () => {
+    const { ends, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('Hello?');
+    await rest();
+    await ends();
+    expect(talk.state).toMatchObject({ phase: 'idle', trouble: 'No answer came. Try again.' });
+  });
+
+  it('can be brought back after a new one was started', async () => {
+    const { asked, says, ends, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('One');
+    await rest();
+    await says('First.');
+    await ends();
+    const back = talk.forget();
+    expect(talk.state).toMatchObject({ heard: '', past: [] });
+    expect(new Conversation('talk').state.past).toEqual([]);
+    back();
+    expect(talk.state.past.map((e) => e.heard)).toEqual(['One']);
+    void talk.ask('Two');
+    await rest();
+    expect(asked[1].conversation).toBe(asked[0].conversation);
+  });
+
+  it('shows a book that isn’t here once', async () => {
+    const wish = { title: 'Stoner', author: 'John Williams' };
+    vi.spyOn(api, 'ask').mockImplementation(async function* () {
+      yield { text: 'Stoner' };
+      yield { wish };
+      yield { text: '. Yes, Stoner' };
+      yield { wish };
+      yield { books: [], done: true };
+    });
+    const talk = new Conversation();
+    talk.enter();
+    await talk.ask('What should I buy?');
+    expect(talk.state.said).toMatchObject([{ text: 'Stoner. Yes, Stoner', wishes: [wish] }]);
+  });
+
+  it('without a name ends with its screen', async () => {
+    const { rest } = librarian();
+    const talk = new Conversation();
+    talk.enter();
+    void talk.ask('Hello?');
+    await rest();
+    talk.leave();
+    expect(talk.state.phase).toBe('idle');
+  });
+});

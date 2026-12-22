@@ -53,6 +53,15 @@ def test_several_numbers_and_unknown_ones():
     assert said(pieces("Unfinished [b1")) == "Unfinished [b1"
 
 
+def test_a_book_they_do_not_have_is_for_the_wish_list():
+    events = pieces("Try Stoner [+Stoner | John", " Williams]. Or Ulysses [+Ulysses].")
+    assert said(events) == "Try Stoner. Or Ulysses."
+    assert [v for k, v in events if k == "wish"] == [
+        {"title": "Stoner", "author": "John Williams"},
+        {"title": "Ulysses"},
+    ]
+
+
 def snapshot():
     shelf = {"id": "s1", "name": "top shelf"}
     where = {"room": "Loft", "unit": "Pine", "shelf": "top shelf", "spot": "2nd from the left"}

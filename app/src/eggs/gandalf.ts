@@ -14,7 +14,7 @@ const scene: Scene = {
   lasts: 7.4,
   paint(c, t, view) {
     const { w, h } = view;
-    night(c, view, 0.93 * ease(t, 0, 0.45) * (1 - ease(t, 6.7, 7.4)));
+    night(c, view, 0.86 * ease(t, 0, 0.45) * (1 - ease(t, 6.7, 7.4)));
     const unit = Math.min(w, 620) / 412;
     for (const [n, [when, px, py, size, colour]] of BURSTS.entries()) {
       const [x, y] = [px * w, py * h];

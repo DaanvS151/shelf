@@ -6,9 +6,11 @@
  */
 import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
+import { keep } from '../lib/keep';
 import { refresh } from '../data/store';
 import type { Candidate, Id, Op, Point, Snapshot } from '../data/types';
 import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
+import { choices } from './choices';
 import { claude, explain, listed } from './claude';
 import { load, sheet } from './image';
 import { check, look } from './lens';
@@ -62,6 +64,14 @@ const server = () =>
   }));
 
 async function start(): Promise<Server> {
+  // Asked first, so that they are mostly there before the first screen.
+  void choices()
+    .then(() => {
+      const theme = keep.get('theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+      return starting && renew();
+    })
+    .catch(() => undefined);
   const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra')]);
   let quiet = true;
   let made: PastScan[] = [];

@@ -117,11 +117,12 @@ const MOST = 60; // hits on the screen; nobody looks further
 /** Drawn again when there are other hits, not with every letter. */
 const Results = memo(function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
   const [adding, setAdding] = useState(false);
+  const unknown = library.unread.length + library.questions.filter((i) => i.kind === 'book' && !i.copy).length;
   if (!hits.length) {
     return (
       <Empty title={`No “${text}” on your shelves`}>
         <p>
-          {library.unread.length > 0 && `${plural(library.unread.length, 'book')} on the shelves ${library.unread.length === 1 ? "hasn't" : "haven't"} been recognised yet, so it may be one of those. `}
+          {unknown > 0 && `${plural(unknown, 'book')} on the shelves ${unknown === 1 ? "hasn't" : "haven't"} been recognised yet, so it may be one of those. `}
           Ask the librarian about it, or keep it in mind for later.
         </p>
         <p className="buttons">

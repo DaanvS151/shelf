@@ -26,7 +26,7 @@ from shelf.ai.personas import DEFAULT, Persona, briefing
 from shelf.metadata.base import BookQuery
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v4"
+LIBRARIAN_VERSION = "librarian-v5"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -43,8 +43,13 @@ Recommend from their own shelves unless they ask for something new. Don't give a
 
 Each time you name a book from the catalogue, write its number right after the title, like this:
 Dune [b12]. If they have just named it themselves you can leave the title out: then the number
-stands at the end of your first sentence. The app hides the numbers and shows the book. Don't use
-brackets for anything else.
+stands at the end of your first sentence. The app hides the numbers and shows the book.
+
+When you suggest a book they don't have, or they ask about one they might want, write this right
+after its title, once: [+Stoner | John Williams]. The app hides it and shows a button "Wish list"
+for that book. You can't put a book on their wish list yourself: when they ask for that, name the
+book with this mark and say they only have to tap the button below. Never write it for a book that
+is in the catalogue or already on their wish list. Don't use brackets for anything else.
 
 Where a book is: room, section, shelf, then its position there, in the words of the catalogue. In
 an answer in another language, translate those words too ("fourth shelf from the top" is "vierde
@@ -210,28 +215,39 @@ async def look_up_book(
 
 
 class Citations:
-    """Takes the numbers out of an answer as it streams: "Dune [b12]." → "Dune." and book 12."""
+    """Takes the numbers out of an answer as it streams: "Dune [b12]." → "Dune." and book 12.
 
-    _MARK = re.compile(r"\s*\[\s*(b\d+(?:\s*[,;&]\s*b?\d+)*)\s*\]", re.IGNORECASE)
-    _OPEN = re.compile(r"\s*(?:\[[^\]\n]{0,40})?$")
+    "[+Stoner | John Williams]" is a book they don't have, for the wish list.
+    """
+
+    _MARK = re.compile(
+        r"\s*\[\s*(?:(b\d+(?:\s*[,;&]\s*b?\d+)*)"
+        r"|\+\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?)\s*)?)\s*\]",
+        re.IGNORECASE,
+    )
+    _OPEN = re.compile(r"\s*(?:\[[^\]\n]{0,200})?$")
 
     def __init__(self, works: dict[str, int]) -> None:
         self._works = works
         self._held = ""
 
-    def feed(self, text: str) -> Iterator[tuple[str, str]]:
-        """("text", words) and ("book", work id), in order."""
+    def feed(self, text: str) -> Iterator[tuple[str, Any]]:
+        """("text", words), ("book", work id) and ("wish", {title, author}), in order."""
         self._held += text
         yield from self._split(final=False)
 
-    def finish(self) -> Iterator[tuple[str, str]]:
+    def finish(self) -> Iterator[tuple[str, Any]]:
         yield from self._split(final=True)
 
-    def _split(self, *, final: bool) -> Iterator[tuple[str, str]]:
+    def _split(self, *, final: bool) -> Iterator[tuple[str, Any]]:
         while mark := self._MARK.search(self._held):
             if before := self._held[: mark.start()]:
                 yield "text", before
             self._held = self._held[mark.end() :]
+            if mark.group(2):
+                author = {"author": mark.group(3)} if mark.group(3) else {}
+                yield "wish", {"title": mark.group(2), **author}
+                continue
             by_number = {n: w for w, n in self._works.items()}
             for number in re.findall(r"\d+", mark.group(1)):
                 if work := by_number.get(int(number)):

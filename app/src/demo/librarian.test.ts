@@ -120,7 +120,8 @@ describe('an answer with numbers in it', () => {
     for (const [n, piece] of [...pieces, ''].entries()) {
       for (const part of words.feed(piece, n === pieces.length)) {
         if ('text' in part) text += part.text;
-        else books.push(`${part.book}@${text.length}`);
+        else if ('book' in part) books.push(`${part.book}@${text.length}`);
+        else books.push(`${part.wish.title}/${part.wish.author}@${text.length}`);
       }
     }
     return { text, books };
@@ -130,6 +131,8 @@ describe('an answer with numbers in it', () => {
     ['Dune [b1].', 'Dune.', ['dune@4']],
     ['Take Emma [b12, b3] or not.', 'Take Emma or not.', ['emma@9', 'poppie@9']],
     ['Emma [b12; 3] and [b99] too', 'Emma and too', ['emma@4', 'poppie@4']],
+    ['Try Stoner [+Stoner | John Williams].', 'Try Stoner.', ['Stoner/John Williams@10']],
+    ['Try Stoner [+Stoner] and Dune [b1]', 'Try Stoner and Dune', ['Stoner/undefined@10', 'dune@19']],
     ['It is [sic] here [and there', 'It is [sic] here [and there', []],
     ['No numbers at all. ', 'No numbers at all. ', []],
   ])('%s', (written, text, books) => {
@@ -189,7 +192,16 @@ describe('a talk', () => {
     const asked = claude(() => ['Jane Austen.']);
     await answer('And who wrote it?', 't7');
     await answer('Another talk', 't8');
-    expect(asked.map((turns) => turns.slice(2).map((t) => t.content))).toEqual([['Is Emma any good?', 'Vimes: No.\nGranny: Yes.', 'And who wrote it?'], ['Another talk']]);
+    expect(asked.map((turns) => turns.slice(2).map((t) => t.content))).toEqual([[expect.stringMatching(/^\(Before this, others were talking with them\..*They: Is Emma any good\?\n\nVimes: No\.\nGranny: Yes\.\n\nFrom here on only Nell answers\.\)\n\nAnd who wrote it\?$/s) as string], ['Another talk']]);
+  });
+
+  it('tells somebody who joins halfway who said what, and leaves them their own words after that', async () => {
+    const asked = claude(() => ['Yes.']);
+    await answer('Is Dune any good?', 't12', { persona: 'nell' });
+    await answer('Do you agree with her?', 't12', { persona: 'granny' });
+    await answer('Why?', 't12', { persona: 'granny' });
+    const told = '(Before this, others were talking with them. What was said, for you to know and not to repeat:\n\nThey: Is Dune any good?\n\nNell: Yes.\n\nFrom here on only Granny answers.)\n\nDo you agree with her?';
+    expect(asked.slice(1).map((turns) => turns.slice(2).map((t) => t.content))).toEqual([[told], [told, 'Yes.', 'Why?']]);
   });
 
   it('is about what they have open, told whole once and in a line after that', async () => {

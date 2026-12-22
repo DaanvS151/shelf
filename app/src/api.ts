@@ -116,11 +116,19 @@ export interface Verdict {
   };
 }
 
+/** A book by its name alone. */
+export interface Named {
+  title: string;
+  author?: string;
+}
+
 export type LibrarianEvent =
   | { text: string }
   | { doing: string }
   /** The book just named in the text. */
   | { book: Id }
+  /** A book just named that isn't in the house. */
+  | { wish: Named }
   | { books: Id[]; done: true }
   | { error: string };
 

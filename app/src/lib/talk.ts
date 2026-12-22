@@ -1,6 +1,6 @@
 /** One conversation with the librarian, or with a book club: listen, think, answer aloud, listen again. */
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { api, Offline } from '../api';
+import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from 'react';
+import { api, Offline, type Named } from '../api';
 import type { Id } from '../data/types';
 import { keep } from './keep';
 import { persona, personaOf } from './persona';
@@ -13,6 +13,8 @@ export interface Said {
   text: string;
   /** Books named in it for the first time, in order. */
   books: Id[];
+  /** Books that aren't here, to put on the wish list. */
+  wishes?: Named[];
 }
 
 /** A question and everything that was said to it. */
@@ -48,8 +50,10 @@ export interface Talk extends TalkState {
   again: () => void;
   listen: () => void;
   stop: () => void;
-  /** Clear what was said; the next question starts a new conversation. */
-  forget: () => void;
+  /** That was the question; no need to wait for the silence after it. */
+  done: () => void;
+  /** Clear what was said; the next question starts a new conversation. What it gives brings the old one back. */
+  forget: () => () => void;
   /** How loud it is now, 0 to 1. */
   level: RefObject<number>;
 }
@@ -65,8 +69,9 @@ const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …`
 
 const OFFLINE = 'No connection to the library at home. Search still works.';
 const BROKEN = 'The answer broke off halfway.';
+const EMPTY = 'No answer came. Try again.';
 /** What a browser says when a connection drops is for programmers. */
-const troubleWith = (error: unknown) => (error instanceof Offline ? OFFLINE : error instanceof TypeError ? BROKEN : (error as Error).message);
+const troubleWith = (error: unknown) => (error instanceof Offline ? OFFLINE : error instanceof TypeError ? BROKEN : (error as Error).message || EMPTY);
 
 /** A phone that goes dark stops listening and speaking, so its screen stays on while people are talking. */
 export function useAwake(on: boolean) {
@@ -95,7 +100,7 @@ export function useAwake(on: boolean) {
 
 // ------------------------------------------------------------------------------- remembering
 
-/** A conversation that outlives its screen: a look at a book in between, or a phone that closed the app. */
+/** A conversation as it is kept: for a look at a book in between, or a phone that closed the app. */
 interface Kept {
   id: string;
   at: number;
@@ -104,186 +109,282 @@ interface Kept {
 
 const LIFETIME = 3 * 3600_000; // as long as the server knows what was said
 const LONGEST = 40;
-const here = new Map<string, Kept>();
-
-function remembered(name?: string): Kept {
-  const fresh = { id: crypto.randomUUID(), at: Date.now(), past: [] };
-  if (!name) return fresh;
-  let kept = here.get(name);
-  try {
-    kept ??= JSON.parse(keep.get(name) ?? 'null') ?? undefined;
-  } catch {
-    /* written by an older version */
-  }
-  return kept && Date.now() - kept.at < LIFETIME ? kept : fresh;
-}
-
-function remember(name: string, id: string, past: Exchange[]) {
-  const kept = { id, at: Date.now(), past: past.slice(-LONGEST) };
-  here.set(name, kept);
-  // A photo lives as long as the page does.
-  keep.set(name, past.length ? JSON.stringify({ ...kept, past: kept.past.map(({ photo: _, ...rest }) => rest) }) : undefined);
-}
 
 const NOTHING = { heard: '', said: [], photo: undefined, about: undefined, trouble: undefined, doing: undefined };
-const settle = ({ past, heard, said, photo, about, trouble }: TalkState): Exchange[] => (heard || said.length ? [...past, { heard, said, photo, about, trouble }] : past);
+/** Somebody tapped stop, or asked something else, before there was an answer. */
+export const STOPPED = 'Stopped before the answer came.';
+const closed = (e: Exchange): Exchange => (e.said.length || e.trouble ? e : { ...e, trouble: STOPPED });
+const settle = ({ past, heard, said, photo, about, trouble }: TalkState): Exchange[] =>
+  heard || said.length ? [...past, closed({ heard, said, photo, about, trouble })] : past;
+
+/** What they asked last and never got an answer to: they still see it, so they may well mean it. */
+function unanswered(past: Exchange[]): string {
+  const from = past.findLastIndex((e) => e.said.length) + 1;
+  const asked = past.slice(from).slice(-3).map((e) => `"${e.heard}"`);
+  return asked.length ? `Just before this they asked ${asked.join(', then ')}, and got no answer to it.` : '';
+}
 
 // ----------------------------------------------------------------------------------- talking
+
+type Front = (about?: string) => { about?: string; tells: string };
+interface How {
+  aloud?: boolean;
+  photo?: Blob;
+  about?: string;
+}
+
+/** A conversation goes on by itself: whoever looks up a book while the answer is written finds it on coming back. */
+export class Conversation {
+  state: TalkState;
+  readonly level = { current: 0 };
+  /** What they have in front of them at the moment they ask, and what that is about. */
+  screen: Front = () => ({ tells: '' });
+  /** What the camera sees, if it should go along with the question. */
+  see?: () => Promise<Blob | undefined>;
+  private id = crypto.randomUUID() as string;
+  private at = Date.now();
+  private watched = false;
+  private running?: AbortController;
+  private hearing?: Hearing;
+  private photo?: Blob;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    private readonly name?: string,
+    /** Told when an answer came while nobody was looking. */
+    private readonly came?: (answer: Said[]) => void,
+  ) {
+    let kept: Kept | undefined;
+    try {
+      kept = name ? (JSON.parse(keep.get(name) ?? 'null') as Kept | null) ?? undefined : undefined;
+    } catch {
+      /* written by an older version */
+    }
+    if (kept && Date.now() - kept.at < LIFETIME) [this.id, this.at] = [kept.id, kept.at];
+    else kept = undefined;
+    this.state = { ...NOTHING, phase: 'idle', aloud: false, past: (kept?.past ?? []).map(closed) };
+  }
+
+  /** Whether it can be forgotten: nothing was said, or it was long ago. */
+  get cold() {
+    const { phase, past, heard } = this.state;
+    return phase === 'idle' && ((!past.length && !heard) || Date.now() - this.at > LIFETIME);
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+  now = () => this.state;
+
+  private set(change: Partial<TalkState> | ((s: TalkState) => Partial<TalkState>)) {
+    const before = this.state;
+    this.state = { ...before, ...(typeof change === 'function' ? change(before) : change) };
+    if (this.name && (this.state.phase !== before.phase || this.state.past !== before.past)) this.store();
+    for (const listener of this.listeners) listener();
+  }
+
+  private store() {
+    this.at = Date.now();
+    const past = settle(this.state).slice(-LONGEST);
+    // A photo lives as long as the page does.
+    keep.set(this.name!, past.length ? JSON.stringify({ id: this.id, at: this.at, past: past.map(({ photo: _, ...rest }) => rest) } satisfies Kept) : undefined);
+  }
+
+  private quiet() {
+    this.running?.abort();
+    this.hearing?.cancel();
+    this.hearing = undefined;
+    this.level.current = 0;
+    hush();
+  }
+
+  enter() {
+    this.watched = true;
+  }
+
+  /** The screen closes. Nobody listens or speaks any more, but a question that was asked gets its answer. */
+  leave() {
+    this.watched = false;
+    if (!this.name || this.state.phase === 'listening') return this.stop();
+    hush();
+    this.set({ aloud: false });
+  }
+
+  stop = () => {
+    const { phase } = this.state;
+    this.quiet();
+    if (phase === 'listening') this.back();
+    else if (phase !== 'idle')
+      this.set((s) => ({
+        phase: 'idle',
+        doing: undefined,
+        said: s.said.map((turn, n) => (n === s.said.length - 1 ? { ...turn, text: cutOff(turn.text) } : turn)),
+        trouble: s.said.length ? s.trouble : STOPPED,
+      }));
+  };
+
+  /** That was the question; no need to wait for the silence after it. */
+  done = () => {
+    if (this.state.phase === 'listening' && this.state.heard) this.hearing?.stop();
+    else this.stop();
+  };
+
+  /** Nothing was asked, so the last answer is still the last. */
+  private back(trouble?: string) {
+    this.set((s) => ({ ...NOTHING, ...s.past.at(-1), past: s.past.slice(0, -1), phase: 'idle', ...(trouble && { trouble }) }));
+  }
+
+  ask = (text: string, how: Omit<How, 'about'> = {}) => this.put(text, how, settle(this.state));
+
+  again = () => {
+    const all = settle(this.state);
+    const failed = all.at(-1);
+    if (failed) void this.put(failed.heard, { aloud: this.state.aloud, photo: this.photo, about: failed.about }, all.slice(0, -1));
+  };
+
+  private async put(text: string, { aloud = false, photo, about: again }: How, past: Exchange[]) {
+    this.quiet();
+    const mine = (this.running = new AbortController());
+    const over = () => mine.signal.aborted;
+    this.photo = photo;
+    const { room } = persona;
+    const { about, tells } = this.screen(again);
+    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, photo: photo && URL.createObjectURL(photo), about });
+    const readers: Reader[] = [];
+    const named: [turn: number, book: Id][] = [];
+    const wanted: [turn: number, book: Named][] = [];
+    let answer = '';
+    let read: Promise<void> | undefined;
+    let whole = false;
+    const tell = (more: boolean) => {
+      const turns = turnsOf(answer, room, more);
+      if (this.state.aloud)
+        turns.forEach((turn, n) => {
+          const reader = (readers[n] ??= new Reader(personaOf(turn.who)));
+          reader.upTo(turn.text);
+          if (!more || n < turns.length - 1) read = reader.finish();
+        });
+      const those = <T>(all: [number, T][], n: number) => all.flatMap(([at, one]) => (at === n ? [one] : []));
+      const said = turns.map((turn, n) => ({ ...turn, books: those(named, n), wishes: those(wanted, n) }));
+      this.set((s) => ({ phase: said.length ? 'answering' : s.phase, doing: undefined, said }));
+    };
+    try {
+      const view = photo ?? (await this.see?.());
+      const question = {
+        text,
+        conversation: this.id,
+        photo: view && (await shrink(view, 1280)),
+        voice: this.state.aloud,
+        persona: room.map((p) => p.key).join(','),
+        screen: [tells, unanswered(past)].filter(Boolean).join('\n'),
+        clock: new Date().toTimeString().slice(0, 5),
+      };
+      for await (const event of api.ask(question, mine.signal)) {
+        if (over()) return;
+        if ('text' in event) {
+          answer += event.text;
+          tell(true);
+        } else if ('book' in event) {
+          if (named.some(([, book]) => book === event.book)) continue;
+          named.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.book]);
+          tell(true);
+        } else if ('wish' in event) {
+          if (wanted.some(([, { title }]) => title === event.wish.title)) continue;
+          wanted.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.wish]);
+          tell(true);
+        } else if ('doing' in event) {
+          this.set({ doing: event.doing });
+        } else if ('error' in event) {
+          throw new Error(event.error);
+        } else {
+          whole = true;
+        }
+      }
+      if (over()) return;
+      if (!whole) throw new Error(BROKEN);
+      tell(false);
+      if (!this.state.said.length) throw new Error(EMPTY);
+      if (!this.watched) this.came?.(this.state.said);
+      await read;
+    } catch (error) {
+      if (!over()) this.set({ phase: 'idle', doing: undefined, trouble: troubleWith(error) });
+      return;
+    }
+    if (over()) return;
+    // A spoken conversation goes on until somebody says nothing, or taps to stop.
+    if (this.state.aloud && settings.sound) this.hear(true);
+    else this.set({ phase: 'idle', doing: undefined });
+  }
+
+  listen = () => this.hear(false);
+
+  private hear(again: boolean) {
+    this.quiet();
+    warmUp();
+    this.set((s) => ({ ...NOTHING, phase: 'listening', aloud: true, past: settle(s) }));
+    this.hearing = hear({
+      words: (heard) => {
+        this.level.current = 1;
+        this.set({ heard });
+      },
+      level: (loud) => void (this.level.current = loud),
+      done: (heard, trouble) => {
+        this.level.current = 0;
+        if (heard) {
+          this.set({ heard: '' }); // it comes back as the question
+          return void this.ask(heard, { aloud: true });
+        }
+        this.back(trouble && !(again && trouble === 'nothing') ? TROUBLE[trouble] : undefined);
+      },
+    });
+  }
+
+  /** Clear what was said; the next question starts a new conversation. The answer brings the old one back. */
+  forget = (): (() => void) => {
+    this.quiet();
+    const [id, past] = [this.id, settle(this.state)];
+    const { photo } = this;
+    [this.id, this.photo] = [crypto.randomUUID(), undefined];
+    this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
+    return () => {
+      this.quiet();
+      [this.id, this.photo] = [id, photo];
+      this.set({ ...NOTHING, phase: 'idle', past });
+    };
+  };
+}
+
+const open = new Map<string, Conversation>();
+
+function conversation(name: string | undefined, came?: (answer: Said[]) => void): Conversation {
+  if (!name) return new Conversation();
+  const there = open.get(name);
+  if (there && !(there.cold && keep.get(name))) return there;
+  const fresh = new Conversation(name, came);
+  open.set(name, fresh);
+  return fresh;
+}
 
 /**
  * `screen` tells what they have in front of them at the moment they ask, and what that is about; `see`
  * gives what the camera sees, if it should go along with the question. A talk with a `name` is still
- * there when somebody comes back to it.
+ * there when somebody comes back to it, and goes on without its screen; `came` is then told of an answer.
  */
-export function useTalk(screen: (about?: string) => { about?: string; tells: string }, { see, name }: { see?: () => Promise<Blob | undefined>; name?: string } = {}): Talk {
-  const [kept] = useState(() => remembered(name));
-  const [state, setState] = useState<TalkState>({ ...NOTHING, phase: 'idle', aloud: false, past: kept.past });
-  const conversation = useRef(kept.id);
-  const running = useRef<AbortController>(undefined);
-  const hearing = useRef<Hearing>(undefined);
-  const level = useRef(0);
-  const look = useRef(see);
-  look.current = see;
-  const front = useRef(screen);
-  front.current = screen;
-  const shownPhoto = useRef<Blob>(undefined);
-  useAwake(state.aloud && state.phase !== 'idle');
-
-  const latest = useRef(state);
-  latest.current = state;
-  const store = useCallback(() => void (name && remember(name, conversation.current, settle(latest.current))), [name]);
+export function useTalk(screen: Front, { see, name, came }: { see?: () => Promise<Blob | undefined>; name?: string; came?: (answer: Said[]) => void } = {}): Talk {
+  const [talk] = useState(() => conversation(name, came));
+  [talk.screen, talk.see] = [screen, see];
+  const state = useSyncExternalStore(talk.subscribe, talk.now);
   useEffect(() => {
-    if (state.phase === 'idle') store();
-  }, [state, store]);
-
-  const quiet = useCallback(() => {
-    running.current?.abort();
-    hearing.current?.cancel();
-    hearing.current = undefined;
-    level.current = 0;
-    hush();
-  }, []);
-
-  const stop = useCallback(() => {
-    quiet();
-    setState((s) => ({ ...s, phase: 'idle', doing: undefined, said: s.said.map((turn, n) => (n === s.said.length - 1 ? { ...turn, text: cutOff(turn.text) } : turn)) }));
-  }, [quiet]);
-
-  const actions = useMemo(() => {
-    const ask = async (text: string, { aloud = false, photo, about: again }: { aloud?: boolean; photo?: Blob; about?: string } = {}, before = settle) => {
-      quiet();
-      const mine = new AbortController();
-      running.current = mine;
-      shownPhoto.current = photo;
-      const spoken = aloud && settings.sound;
-      const { room } = persona;
-      const { about, tells } = front.current(again);
-      setState((s) => ({ ...NOTHING, phase: 'thinking', aloud: spoken, past: before(s), heard: text, photo: photo && URL.createObjectURL(photo), about }));
-      const readers: Reader[] = [];
-      const named: [turn: number, book: Id][] = [];
-      let answer = '';
-      let read: Promise<void> | undefined;
-      let whole = false;
-      const tell = (more: boolean) => {
-        const turns = turnsOf(answer, room, more);
-        if (spoken)
-          turns.forEach((turn, n) => {
-            const reader = (readers[n] ??= new Reader(personaOf(turn.who)));
-            reader.upTo(turn.text);
-            if (!more || n < turns.length - 1) read = reader.finish();
-          });
-        const said = turns.map((turn, n) => ({ ...turn, books: named.flatMap(([at, book]) => (at === n ? [book] : [])) }));
-        setState((s) => ({ ...s, phase: said.length ? 'answering' : s.phase, doing: undefined, said }));
-        return turns.length;
-      };
-      try {
-        const view = photo ?? (await look.current?.());
-        const question = {
-          text,
-          conversation: conversation.current,
-          photo: view && (await shrink(view, 1280)),
-          voice: spoken,
-          persona: room.map((p) => p.key).join(','),
-          screen: tells,
-          clock: new Date().toTimeString().slice(0, 5),
-        };
-        for await (const event of api.ask(question, mine.signal)) {
-          if (mine.signal.aborted) return;
-          if ('text' in event) {
-            answer += event.text;
-            tell(true);
-          } else if ('book' in event) {
-            if (named.some(([, book]) => book === event.book)) continue;
-            named.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.book]);
-            tell(true);
-          } else if ('doing' in event) {
-            setState((s) => ({ ...s, doing: event.doing }));
-          } else if ('error' in event) {
-            throw new Error(event.error);
-          } else {
-            whole = true;
-          }
-        }
-        if (mine.signal.aborted) return;
-        if (!whole) throw new Error(BROKEN);
-        tell(false);
-        await read;
-      } catch (error) {
-        if (mine.signal.aborted) return;
-        return setState((s) => ({ ...s, phase: 'idle', doing: undefined, trouble: troubleWith(error) }));
-      }
-      if (mine.signal.aborted) return;
-      // A spoken conversation goes on until somebody says nothing, or taps to stop.
-      if (spoken && settings.sound) listen(true);
-      else setState((s) => ({ ...s, phase: 'idle', doing: undefined }));
-    };
-
-    const listen = (again = false) => {
-      quiet();
-      warmUp();
-      setState((s) => ({ ...NOTHING, phase: 'listening', aloud: true, past: settle(s) }));
-      hearing.current = hear({
-        words: (heard) => {
-          level.current = 1;
-          setState((s) => ({ ...s, heard }));
-        },
-        level: (loud) => void (level.current = loud),
-        done: (heard, trouble) => {
-          level.current = 0;
-          if (heard) {
-            setState((s) => ({ ...s, heard: '' })); // it comes back as the question
-            return void ask(heard, { aloud: true });
-          }
-          const silent = again && trouble === 'nothing';
-          // Nothing was asked, so the last answer is still the last.
-          setState((s) => ({ ...s, ...NOTHING, ...s.past.at(-1), past: s.past.slice(0, -1), phase: 'idle', ...(trouble && !silent && { trouble: TROUBLE[trouble] }) }));
-        },
-      });
-    };
-    const forget = () => {
-      quiet();
-      conversation.current = crypto.randomUUID();
-      setState({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
-    };
-    const again = () => {
-      const all = settle(latest.current);
-      const failed = all.at(-1);
-      if (failed) void ask(failed.heard, { aloud: latest.current.aloud, photo: shownPhoto.current, about: failed.about }, () => all.slice(0, -1));
-    };
-    return { ask: ((text, how) => ask(text, how)) as Talk['ask'], again, listen: () => listen(), forget };
-  }, [quiet]);
-
-  useEffect(
-    () => () => {
-      quiet();
-      store();
-    },
-    [quiet, store],
-  );
+    talk.enter();
+    return () => talk.leave();
+  }, [talk]);
+  useAwake(state.aloud && state.phase !== 'idle');
   const shown = (state.phase === 'listening' && !state.heard && state.past.at(-1)) || state;
   const answer = shown.said.map((s) => s.text).join('\n\n');
   const books = useMemo(() => shown.said.flatMap((s) => s.books), [shown.said]);
-  return { ...state, shown, answer, books, ...actions, stop, level };
+  const { ask, again, listen, stop, done, forget, level } = talk;
+  return { ...state, shown, answer, books, ask, again, listen, stop, done, forget, level };
 }
 
 /** Who is speaking at this moment. */

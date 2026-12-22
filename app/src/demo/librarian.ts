@@ -1,5 +1,5 @@
 /** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
-import type { LibrarianEvent } from '../api';
+import type { LibrarianEvent, Named } from '../api';
 import type { Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
 import { keep } from '../lib/keep';
@@ -85,32 +85,39 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
   return `${head}.\n${lines.join('\n')}`;
 }
 
-/** Takes the numbers out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book. */
+/** Takes the numbers out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book. "[+Stoner | John Williams]" is one that isn't here. */
 export class Citations {
   private held = '';
   constructor(private readonly works: Map<number, Id>) {}
 
-  *feed(text: string, last = false): Generator<{ text: string } | { book: Id }> {
+  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { wish: Named }> {
     this.held += text;
     for (;;) {
-      const mark = /\s*\[\s*(b\d+(?:\s*[,;&]\s*b?\d+)*)\s*\]/i.exec(this.held);
+      const mark = /\s*\[\s*(?:(b\d+(?:\s*[,;&]\s*b?\d+)*)|\+\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?)\s*)?)\s*\]/i.exec(this.held);
       if (!mark) break;
       if (mark.index) yield { text: this.held.slice(0, mark.index) };
       this.held = this.held.slice(mark.index + mark[0].length);
+      if (mark[2]) {
+        yield { wish: { title: mark[2], ...(mark[3] && { author: mark[3] }) } };
+        continue;
+      }
       for (const n of mark[1].match(/\d+/g) ?? []) {
         const work = this.works.get(Number(n));
         if (work) yield { book: work };
       }
     }
     // Something that may still become a number waits for the rest.
-    const end = last ? this.held.length : /\s*(?:\[[^\]\n]{0,40})?$/.exec(this.held)!.index;
+    const end = last ? this.held.length : /\s*(?:\[[^\]\n]{0,200})?$/.exec(this.held)!.index;
     if (end) yield { text: this.held.slice(0, end) };
     this.held = this.held.slice(end);
   }
 }
 
+/** Who was there when it was said, as in `Asked.persona`. */
+type Told = Turn & { people: string };
+
 interface Talk {
-  turns: Turn[];
+  turns: Told[];
   numbers: Map<Id, number>;
   /** What was in front of them at the last question; told once. */
   screen?: string;
@@ -119,15 +126,33 @@ interface Talk {
 const talks = new Map<string, Talk>();
 
 /** What was said before this page was loaded again, as the app kept it (lib/talk.ts). */
-function before(conversation: string, library: Library): Turn[] {
+function before(conversation: string, persona: string, library: Library): Told[] {
   const kept = JSON.parse(keep.get('talk') ?? '{}') as { id?: string; past?: Exchange[] };
   if (kept.id !== conversation) return [];
   return (kept.past ?? [])
     .filter(({ heard, said }) => heard && said.length)
-    .flatMap(({ heard, said, about }) => [
-      { role: 'user', content: about ? question(onScreen(library, about).split('\n', 1)[0], heard) : heard },
-      { role: 'assistant', content: said.length > 1 ? said.map((turn) => `${personaOf(turn.who).called}: ${turn.text}`).join('\n') : said[0].text },
-    ]);
+    .flatMap(({ heard, said, about }) => {
+      const who = said.map((turn) => turn.who);
+      const people = who.every((key) => persona.split(',').includes(key)) ? persona : who.join(',');
+      return [
+      { people, role: 'user', content: about ? question(onScreen(library, about).split('\n', 1)[0], heard) : heard },
+      { people, role: 'assistant', content: said.length > 1 ? said.map((turn) => `${personaOf(turn.who).called}: ${turn.text}`).join('\n') : said[0].text },
+      ];
+    });
+}
+
+/**
+ * Somebody who joins halfway never said what was said before, so it is told to them instead of being
+ * put in their mouth: that way they keep their own voice, and know who "her" is.
+ */
+export function joining(turns: Told[], persona: string): Turn[] {
+  const from = turns.findLastIndex((t) => t.people !== persona) + 1;
+  const own = turns.slice(from).map(({ role, content }) => ({ role, content }));
+  if (!from) return own;
+  const lines = turns.slice(0, from).map(({ role, content, people }) => (role === 'user' ? `They: ${content}` : people.includes(',') ? content : `${personaOf(people).called}: ${content}`));
+  const now = persona.split(',').map((key) => personaOf(key).called);
+  own[0] = { ...own[0], content: `(Before this, others were talking with them. What was said, for you to know and not to repeat:\n\n${lines.join('\n\n')}\n\nFrom here on ${now.length > 1 ? `${now.join(', ')} answer` : `only ${now[0]} answers`}.)\n\n${own[0].content}` };
+  return own;
 }
 
 /** A question, after what was in front of them when they asked it. The server says it the same way (api/assistant.py). */
@@ -212,7 +237,8 @@ const encode = new TextEncoder();
 
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
-  const talk = talks.get(asked.conversation) ?? { turns: before(asked.conversation, library), numbers: new Map<Id, number>() };
+  const people = asked.persona || 'nell';
+  const talk = talks.get(asked.conversation) ?? { turns: before(asked.conversation, people, library), numbers: new Map<Id, number>() };
   talks.set(asked.conversation, talk);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const length = asked.persona?.includes(',') ? [prompts.roomVoice, prompts.roomScreen] : [prompts.voice, prompts.screen];
@@ -225,7 +251,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   ].join('\n\n');
   const screen = withNumbers(asked.screen ?? '', talk.numbers);
   const said = question(screen === talk.screen ? screen.split('\n', 1)[0] : screen, asked.text);
-  const turns: Turn[] = [...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said }];
+  const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
     { role: 'assistant', content: 'Ready.' },
@@ -245,13 +271,13 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
       let heard = '';
       const remember = () => {
         talk.screen = screen;
-        talk.turns.push({ role: 'user', content: asked.photo ? `${said}\n(They held up a photo.)` : said }, { role: 'assistant', content: heard });
+        talk.turns.push({ people, role: 'user', content: asked.photo ? `${said}\n(They held up a photo.)` : said }, { people, role: 'assistant', content: heard });
       };
       const answer = async () => {
         const sample = await claude();
         const able = (await sample.limits?.().catch(() => undefined))?.tools;
         // Without tools it can't look inside a book, so what it may need goes along.
-        const more = able ? '' : closer(library, talk.numbers, turns.slice(-3).map((t) => t.content));
+        const more = able ? '' : closer(library, talk.numbers, [...talk.turns.slice(-2).map((t) => t.content), said]);
         const options: SampleOptions & { tools?: unknown } = {
           cache: false,
           signal: signal ?? undefined,
@@ -274,7 +300,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
         remember();
         tell({ books, done: true });
       } catch (error) {
-        if (!isStop(error)) tell({ error: explain(error).message });
+        if (!isStop(error) && !signal?.aborted) tell({ error: explain(error).message });
         else if (heard) remember(); // half an answer was still said
       }
       controller.close();
