@@ -41,13 +41,9 @@ white sheet of paper in a photo for the colour, and measured sizes.
 
 **The steps,** the most visible first. Each can be shown before the next one begins.
 
-1. **Sharper spines when you come close.** With the new photos the spines are better at once, but the
-   sheet holds 2.4 pixels per millimetre at most (`SHARP` in `services/atlas.py`), and less when a
-   bookcase doesn't fit on 2048 x 4096. Add a second sheet per shelf, at 4 pixels per millimetre. A
-   shelf of 80 by 25 centimetres is 3200 x 1000 pixels, so it fits in one picture of about half a
-   megabyte. The app fetches it when somebody comes within a metre, blends it in, and lets the one
-   before go: some 17 MB of graphics memory at a time. *Work:* a route next to `/units/{id}/spines`,
-   `atlas_for` with a density, and one more picture in the shader of `twin/books.ts`.
+1. ~~**Sharper spines when you come close.**~~ Done: the books in view get their full picture on a
+   second sheet (`twin/close.ts`), and a small model sharpens what was cut out of a photo
+   (`imaging/sharpen.py`). With the new photos both have more to work with. Nothing has to change for that.
 2. **The right colours.** From the photo with the white sheet follows how yellow and how dark the
    light was. Correct each photo with that before the spines are cut out, once per room and kind of
    light. *Work:* a step in `imaging/`, and a place to say which photo has the sheet. `exposure.ts`
