@@ -1,5 +1,5 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
-import { Check, ChevronRight, Heart, LogOut, MessagesSquare, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
+import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
@@ -15,10 +15,11 @@ import { isSame } from '../lib/same';
 import { useLoad } from '../lib/hooks';
 import { takeOffList } from '../lib/listing';
 import { keep } from '../lib/keep';
-import { nameOf, persona } from '../lib/persona';
+import { persona } from '../lib/persona';
 import { note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { settings, type Tongue } from '../lib/voice';
+import { seriesOf } from '../lib/wishes';
 
 export default function MoreScreens({ library, which, add }: { library: Library; which: 'more' | 'wishes' | 'people'; add?: string }) {
   if (which === 'wishes') return <Wishes library={library} add={add} />;
@@ -69,6 +70,7 @@ function More({ library }: { library: Library }) {
   const [leaving, setLeaving] = useState(false);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const owner = me?.role === 'owner';
+  const read = library.owned.filter((b) => b.mine?.status === 'read').length;
   const away = library.aside.length + library.data.copies.filter((c) => c.status === 'missing').length;
   const dress = (to: string) => {
     setTheme(to);
@@ -89,6 +91,7 @@ function More({ library }: { library: Library }) {
       <div className="page">
         <div className="sets">
           <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
+          <Row to={read ? '/books?show=read' : '/books'} title="Read by you" line={read ? plural(read, 'book') : 'Mark a book as read on its page'} />
           <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
         </div>
@@ -101,7 +104,6 @@ function More({ library }: { library: Library }) {
               title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
               line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
             />
-            <Row to="/ask" icon={<MessagesSquare aria-hidden />} title={`Talk to ${nameOf(persona.room)}`} />
           </div>
           <Choice label="Answers">
             <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>
@@ -151,7 +153,7 @@ function More({ library }: { library: Library }) {
         </Section>
         {PREVIEW && (
           <Section title="This preview">
-            <p>Claude reads the photos and speaks for the librarians here, on your own account. The real app will use its own model at home. What you change is kept with this page.</p>
+            <p>Claude reads the photos and speaks for the librarians here, on your own account. The real app will use its own model at home. What you change is kept for you alone.</p>
             <div className="sets">
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
             </div>
@@ -310,7 +312,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
                   <GhostRow title={w.title} line={[w.authors?.join(' & '), w.note, by && `for ${by}`].filter(Boolean).join(' · ')} />
                   <span className="wishes__buttons">
                     <button type="button" className="chip" onClick={() => setBought(w)}>
-                      <Check aria-hidden /> Got it
+                      <Check aria-hidden /> I bought it
                     </button>
                     <button
                       type="button"
@@ -327,7 +329,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </ul>
         ) : (
           <Empty title="Nothing on the list yet">
-            <p>Add a title here, or tap “Wish list” when the lens finds something you don't have.</p>
+            <p>Add a title here, or tap “Wish list” when a photo shows something you don't have.</p>
           </Empty>
         )}
         <button type="button" className="button" onClick={() => setAdding('')}>
@@ -368,7 +370,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </Section>
         )}
       </div>
-      {adding !== undefined && <BookPicker title="Which book?" start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
+      {adding !== undefined && <BookPicker title="Which book would you like?" start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
       {ours && (
         <Sheet title="You have this one" onClose={() => setOurs(undefined)}>
           <div className="stack">
@@ -379,7 +381,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </div>
         </Sheet>
       )}
-      {bought && <ShelfPicker library={library} title={`Where will ${bought.title} stand?`} onClose={() => setBought(undefined)} onPick={get} later={() => get()} />}
+      {bought && <ShelfPicker library={library} title={`Where will ${bought.title} stand?`} series={seriesOf(library, bought)} onClose={() => setBought(undefined)} onPick={get} later={() => get()} />}
     </main>
   );
 }
@@ -435,7 +437,7 @@ function People({ library }: { library: Library }) {
         ))}
         {error && !devices && <p className="hint">The list of phones needs a connection to the library at home.</p>}
         {PREVIEW ? (
-          <p className="hint">Once the app runs at home you can add phones here, and invite the others in the house.</p>
+          <p className="hint">In this preview everybody has their own copy. What you change, lend or wish for is seen only by you. Once the app runs at home you can add phones here, and invite the others in the house.</p>
         ) : (
           owner && (
             <button type="button" className="button" onClick={() => setInviting(true)}>

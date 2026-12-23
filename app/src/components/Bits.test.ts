@@ -46,6 +46,7 @@ describe('where the copies of one book are', () => {
     expect(line([{}, {}], [at('Loft', 'top shelf'), at('Loft', 'bottom shelf')])).toBe('2 copies: Loft · top shelf and bottom shelf');
     expect(line([{}, {}], [at('Loft', 'top shelf'), at('Study', 'bottom shelf')])).toBe('2 copies: Loft · top shelf and Study · bottom shelf');
     expect(line([{}, {}], [at('Loft', 'top shelf'), at('Loft', 'top shelf')])).toBe('2 copies, Loft · top shelf');
+    expect(line([{}, {}], [at('Loft', 'left section, second shelf from the top'), at('Loft', 'bottom shelf')])).toBe('2 copies: Loft · left, 2nd shelf; bottom shelf');
     expect(line([{ status: 'out' }, {}], [undefined, at('Loft', 'top shelf')])).toBe('2 copies: Off the shelf and Loft · top shelf');
     expect(line([{ status: 'out' }, {}], [at('Loft', 'bottom shelf'), at('Loft', 'top shelf')])).toBe('2 copies: Off the shelf and Loft · top shelf');
     expect(line([{ volume: '1' }, { volume: '2' }], [at('Loft', 'top shelf'), at('Loft', 'top shelf')])).toBe('2 volumes, Loft · top shelf');

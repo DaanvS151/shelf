@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Library } from '../data/library';
 import { changeWithUndo } from '../data/store';
 import type { Candidate, Id } from '../data/types';
+import { seriesOf } from '../lib/wishes';
 import { BookPicker, ShelfPicker } from './Pickers';
 import { toast } from './Toasts';
 
@@ -19,7 +20,7 @@ export function AddBook({ library, title = '', onClose, onAdded }: { library: Li
   return (
     <>
       <BookPicker title="Which book do you have?" start={title} eager library={library} onClose={onClose} onPick={pick} />
-      {book && <ShelfPicker library={library} title={`Where does ${book.title} stand?`} onClose={() => setBook(undefined)} onPick={(shelf) => add(book, shelf)} later={() => add(book)} />}
+      {book && <ShelfPicker library={library} title={`Where does ${book.title} stand?`} series={seriesOf(library, book)} onClose={() => setBook(undefined)} onPick={(shelf) => add(book, shelf)} later={() => add(book)} />}
     </>
   );
 }

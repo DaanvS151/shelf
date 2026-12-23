@@ -8,7 +8,7 @@
 import { PERSONAS, personaOf, type Persona } from './persona';
 import type { Exchange } from './talk';
 
-/** What a reply does: agree, disagree, or a bit of both. The keys are those of `MOVES` in ai/regards.py. */
+/** What a reply does: agree, disagree, or a bit of both. "Past" is somebody who says something else about the book. The keys are those of `MOVES` in ai/regards.py. */
 const LEANS: Record<string, { for?: true; against?: true }> = {
   backs: { for: true },
   further: { for: true },
@@ -21,6 +21,7 @@ const LEANS: Record<string, { for?: true; against?: true }> = {
   scene: { against: true },
   holds: { against: true },
   sides: { against: true },
+  past: {},
 };
 
 /** How a round can go. A answers the question; "B:flat:A" is somebody who then answers A. */
@@ -37,6 +38,9 @@ const ROUNDS = [
   'B:scene:A,A:yields:B',
   'B:half:A,A:holds:B',
   'B:asker:A,A:yields:B',
+  'B:past:A',
+  'B:flat:A,C:past:A',
+  'B:further:A,C:past:A',
   'B:flat:A,C:sides:B',
   'B:scene:A,C:sides:B',
   'B:backs:A,C:flat:B',

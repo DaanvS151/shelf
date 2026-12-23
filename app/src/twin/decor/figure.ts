@@ -72,7 +72,7 @@ export class Figure {
     try {
       const make = await maker(spec.kind);
       if (this.off.signal.aborted) return;
-      const ornament = await make({ ...spec, spots: undefined }, kit);
+      const ornament = await make(spec, kit);
       if (this.off.signal.aborted) return;
       this.ornament = ornament;
       this.table.add(ornament.group);

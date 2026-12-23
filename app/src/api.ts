@@ -138,6 +138,12 @@ export interface Named {
   off?: true;
 }
 
+/** A book of ours that they told they lent `to` somebody, or without that one that has come back. */
+export interface Loan {
+  book: Id;
+  to?: string;
+}
+
 export type LibrarianEvent =
   | { text: string }
   | { doing: string }
@@ -147,6 +153,8 @@ export type LibrarianEvent =
   | { thing: Id }
   /** A book just named that isn't in the house. */
   | { wish: Named }
+  /** What they told about a loan. It is noted when they tap it. */
+  | { loan: Loan }
   | { books: Id[]; done: true }
   | { error: string };
 

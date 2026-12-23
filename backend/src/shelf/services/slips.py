@@ -10,7 +10,7 @@ import asyncio
 import logging
 import random
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Annotated
 
 from pydantic import BaseModel, Field
@@ -20,8 +20,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import ModelRouter, Role
 from shelf.ai.personas import PERSONAS, PLAIN, Persona
-from shelf.ai.slips import LONGEST, SHAPES, Asked, write_slip
-from shelf.db.models import Copy, CopyStatus, Slip, SlipState, Work
+from shelf.ai.slips import LONGEST, SHAPES, WAYS, Asked, Left, write_slip
+from shelf.db.models import Copy, CopyStatus, Edition, Slip, SlipState, Work
+from shelf.metadata.text import about_in
 from shelf.services.catalog import bump, work_authors
 
 logger = logging.getLogger(__name__)
@@ -29,7 +30,9 @@ logger = logging.getLogger(__name__)
 A_NIGHT = 10
 CHOICE = 4  # of the librarians may write in a book; more would be a lot to read for one line
 SECOND = 0.25  # how often somebody writes underneath
-BEFORE = 12  # slips the next one has to differ from
+OLDEST = 40  # slips of one person to choose examples from: those from before the model wrote any
+ALONG = 6  # of each go along
+PAIRS = 5  # with something underneath
 UNREAD = (SlipState.WAITING, SlipState.OUT)
 
 Words = Annotated[str, Field(min_length=1, max_length=LONGEST)]
@@ -133,29 +136,27 @@ class SlipWriter:
 
     def _ask(self, library_id: uuid.UUID, copy_id: uuid.UUID) -> Asked:
         with self.sessions() as db:
-            work = db.get_one(Work, db.get_one(Copy, copy_id).work_id)
+            copy = db.get_one(Copy, copy_id)
+            work = db.get_one(Work, copy.work_id)
             authors = work_authors(db, work.id)
-            before = db.scalars(
-                select(Slip.text)
-                .where(Slip.library_id == library_id, Slip.talk.is_(None), Slip.text != "")
-                .order_by(Slip.created_at.desc())
-                .limit(BEFORE)
-            ).all()
             lines = [f"{work.title} by {', '.join(authors) or 'an unknown writer'}"]
             if work.first_publish_year:
                 lines.append(f"First published in {work.first_publish_year}")
-            if work.description:
-                lines.append(f"Known about it: {work.description[:1500]}")
-        people = _who_may(work.title, random.Random(copy_id.int))
-        turn = random.Random(copy_id.int + 1)
+            edition = copy.edition_id and db.get(Edition, copy.edition_id)
+            if about := about_in(work.description, [edition.language if edition else None]):
+                lines.append(f"Known about it: {about[:1500]}")
+            people = _who_may(work.title, random.Random(copy_id.int))
+            turn = random.Random(copy_id.int + 1)
+            left = _left(db, library_id, work.id, [p.key for p in people], turn)
         second = turn.choice(people[1:]) if turn.random() < SECOND else None
         return Asked(
             book="\n".join(lines),
             people=[p for p in people if p is not second],
             second=second,
             agrees=turn.random() < 0.5,
-            before=before,
+            left=left,
             shape=turn.choice(SHAPES),
+            way=turn.choice(WAYS),
         )
 
 
@@ -164,3 +165,37 @@ def _who_may(title: str, chance: random.Random) -> list[Persona]:
     at_home = [p for p in PERSONAS.values() if p.book and p.book.casefold() == title.casefold()]
     others = [p for p in PERSONAS.values() if p is not PLAIN and p not in at_home]
     return at_home + chance.sample(others, CHOICE - len(at_home))
+
+
+def _left(
+    db: Session, library_id: uuid.UUID, work_id: uuid.UUID, people: list[str], turn: random.Random
+) -> list[Left]:
+    """What they wrote in other books. The oldest, or a model would copy its own habits."""
+    there = (
+        select(Slip.who, Slip.text, Slip.under, Work.title)
+        .join(Copy, Slip.copy_id == Copy.id)
+        .join(Work, Copy.work_id == Work.id)
+        .where(
+            Slip.library_id == library_id,
+            Slip.talk.is_(None),
+            Slip.text != "",
+            Slip.state != SlipState.AWAY,  # they threw it out
+            Work.id != work_id,
+        )
+        .order_by(Slip.created_at, Slip.id)
+    )
+
+    def some(rows: Sequence[Left], most: int) -> list[Left]:
+        return turn.sample(rows, min(most, len(rows)))
+
+    left: list[Left] = []
+    for who in people:
+        rows = db.execute(there.where(Slip.who == who).limit(OLDEST))
+        left += some([Left(who, text, title) for _, text, _, title in rows], ALONG)
+    rows = db.execute(there.where(Slip.under.is_not(None)).limit(OLDEST))
+    pairs = [
+        Left("", text, title, f'{PERSONAS[under["who"]].called}: "{under["text"]}"')
+        for _, text, under, title in rows
+        if under["who"] in PERSONAS
+    ]
+    return left + some(pairs, PAIRS)

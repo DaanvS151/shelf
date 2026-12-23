@@ -145,6 +145,13 @@ describe('search', () => {
     expect(titles('troll bridge')).toEqual(['Troll Bridge']);
   });
 
+  it('puts what is on the shelves before the books about a series', () => {
+    const { works, copies } = books(['Going Postal']);
+    const shelf = library({ works, copies, series: [{ id: 'd', name: 'Discworld', volumes: [{ title: 'Mort', number: 4 }, { title: 'Going Postal', number: 33, work: works![0].id }, { title: 'The Discworld Companion', extra: true }] }] });
+    expect(shelf.search('discworld').map(said)).toEqual(['Going Postal', 'not here: Mort', 'not here: The Discworld Companion']);
+    expect(shelf.search('discworld companion').map(said)).toEqual(['not here: The Discworld Companion']);
+  });
+
   it('finds wishes, and books on a shelf that nobody has confirmed', () => {
     expect(found('stoner')).toEqual(['wish: Stoner']);
     expect(found('john williams')).toEqual(['wish: Stoner']);
@@ -230,6 +237,64 @@ describe('search', () => {
     expect(why('corgi')).toEqual(['On the spine: Corgi', 'On the spine: Corgi']);
     expect(why('owl')).toEqual(['Owl']);
     expect(home.search('two towers')).toMatchObject([{ why: 'With The Two Towers in it' }]);
+    const dim = library({ items: [{ id: 'i', kind: 'book', label: 'A Trip', text: 'A Trip | ???? ?? Bush', shelf: 's', where }] });
+    expect(dim.search('bush')).toMatchObject([{ why: 'On the spine: … Bush' }]);
+  });
+
+  it.each([
+    ['one letter instead of two', 'hobit', 'The Hobbit'],
+    ['a letter too many', 'cammus', "L'Étranger"],
+    ['a sound written another way', 'nongenna', 'Die Swerfjare van Poppie Nongena'],
+    ['two half words', 'poppi swerf', 'Die Swerfjare van Poppie Nongena'],
+    ['two letters the wrong way round', 'tolkein hobbit', 'The Hobbit'],
+  ])('knows what is meant by %s: "%s"', (_what, typed, title) => {
+    expect(home.find(typed)).toMatchObject({ hits: [{ book: { work: { title } } }], perhaps: false });
+  });
+
+  it('knows a name in the spelling of another language, also by half', () => {
+    const shelf = library(books(['The Idiot', 'Fyodor Dostoevsky'], ['Christy', 'Catherine Marshall'], ['Nemesis', 'Agatha Christie'], ['Night Circus', 'Erin Morgenstern']));
+    const all = (typed: string) => shelf.search(typed).map(said);
+    for (const typed of ['Dostojevski', 'dostoyevsky', 'Dostojewski', 'dostojew']) expect(all(typed)).toEqual(['The Idiot']);
+    expect(all('agatha cristie')).toEqual(['Nemesis']); // and not only Christy, who sounds the same
+    expect(all('circe')).toEqual([]);
+  });
+
+  it('says so when it only comes close', () => {
+    expect(home.find('hobbet').perhaps).toBe(true);
+    expect(home.find('apprantice').hits).toEqual([]); // of all the words there are about books, one always comes close
+    expect(home.find('hobb').perhaps).toBe(false);
+  });
+
+  describe('in somebody’s own words', () => {
+    const filler = Array.from({ length: 40 }, (_, n): [string] => [`Volume ${n}`]);
+    const { works, copies } = books(['The Curious Incident'], ['To Kill a Mockingbird'], ['Long Titles'], ...filler);
+    const told: Record<string, object> = {
+      'The Curious Incident': { about: 'This is a mystery story. Christopher does not like strangers. When he decides to find out who killed the dog of the neighbours, his story becomes far more complicated than he could ever have predicted.', subjects: ['Autism'] },
+      'Long Titles': { about: 'A life in letters, about the war and what came after.' },
+    };
+    const shelf = library({ works: works!.map((work, n) => ({ ...work, ...(told[work.title] ?? { about: n % 2 ? 'War at sea.' : 'A life on land.' }) })), copies });
+    const found = (typed: string) => shelf.find(typed);
+
+    it('finds the book that most of the words are about, and shows where it says so', () => {
+      expect(found('dogs autism')).toMatchObject({ perhaps: true, hits: [{ book: { work: { title: 'The Curious Incident' } }, why: '… who killed the dog of the neighbours, his story becomes far more …' }] });
+      expect(found('that book about a boy with autism and the dog').hits).toHaveLength(1);
+      expect(found('mock bird').hits).toMatchObject([{ book: { work: { title: 'To Kill a Mockingbird' } } }]);
+    });
+
+    it('finds somebody who is in a story by one word', () => {
+      expect(found('christopher')).toMatchObject({ perhaps: true, hits: [{ why: '… a mystery story. Christopher does not like strangers. When he decides to …' }] });
+    });
+
+    it('says nothing when the words stand in many books', () => {
+      expect(found('war').hits).toEqual([]);
+      expect(found('war and life').hits).toEqual([]);
+      expect(found('autism submarine').hits).toEqual([]);
+    });
+
+    it('leaves it at that when a title has the words', () => {
+      expect(found('curious')).toMatchObject({ perhaps: false, hits: [{ kind: 'book' }] });
+      expect(shelf.search('dogs autism')).toEqual([]);
+    });
   });
 
   it('says nothing for nothing, and for what is not there', () => {

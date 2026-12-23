@@ -161,6 +161,11 @@ void main() {
   #endif
   light *= shadeAt(vWorld);
   vec3 seen = base * light * (1.0 - metal);
+  #ifdef VELVET
+  // Its pile catches the light where you look along it, and swallows it where you look into it.
+  float along = 1.0 - max(dot(normalize(vNormal), normalize(cameraPosition - vWorld)), 0.0);
+  seen *= 0.8 + 2.4 * along * along * along;
+  #endif
   #ifdef SHINY
   vec3 n = normalize(gl_FrontFacing ? vNormal : -vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
@@ -203,6 +208,7 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
   if (options.indoors) defines.INDOORS = '';
   if (options.empty) defines.EMPTY_LIGHT = '';
   if (plain === 'floor') defines.MIRRORED = '';
+  if (plain === 'velvet') defines.VELVET = '';
   return new ShaderMaterial({
     name,
     defines,
@@ -226,7 +232,7 @@ export function surface(mood: Moods, name: string, options: { colour?: number[];
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    side: plain === 'linen' || options.metal ? DoubleSide : FrontSide,
+    side: plain === 'drape' || plain === 'voile' || options.metal ? DoubleSide : FrontSide,
     transparent: where === 'front',
   });
 }

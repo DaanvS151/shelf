@@ -149,7 +149,7 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const title = item.label ?? guess;
     const inside = within(item);
     return {
-      key, title: title ?? 'A spine nobody has read yet', line: item.where.room, questions: title ? ['What is it about?', 'Would I like it?', 'Is that really what it is?'] : ['What could this be?'],
+      key, title: title ?? 'No name yet', line: item.where.room, questions: title ? ['What is it about?', 'Would I like it?', 'Is that really what it is?'] : ['What could this be?'],
       is: `a book on their shelves that isn't identified yet [spine:${id}]${item.label ? `; on its spine it says "${[item.label, item.text].filter(Boolean).join(', ')}"` : ''}`,
       more: [`It stands in: ${place}.`, guess ? `It may be ${guess}${item.question?.candidate?.authors?.length ? ` by ${item.question.candidate.authors.join(' and ')}` : ''}, but nobody has confirmed that.` : '', inside.length ? `In it would be: ${inside.join(', ')}.` : '', beside(library, item)].filter(Boolean),
     };

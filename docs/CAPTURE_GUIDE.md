@@ -134,7 +134,7 @@ make the other on another day, with nothing moved in between.
 
 | Where | Worth it | Not needed |
 |---|---|---|
-| Blue room | The owl and the Buddha first. Then the green tin, the round tin with flowers, the plant, the clock on the wall (from where it hangs) | Keys, pen, air freshener, exercise ball |
+| Blue room | The owl and the Buddha first. Then the green tin, the round tin with flowers, the plant, the clock on the wall (from where it hangs) | Keys, pen, air freshener |
 | Loft | One pawn, one knight, the king and the queen in each colour, and the board from above. The dark box, closed and open | The other chess pieces; they are the same |
 
 Glass and shiny metal come out badly this way. Take those photos all the same.
@@ -278,7 +278,7 @@ In the kids' room, take two or three photos per shelf: picture books are thin. B
 their cover to the front are read from the cover.
 
 A book that isn't on any photo, such as one behind the others or beside a bed, can be added by hand.
-Search for its title in the Library and choose **We do have it**.
+Search for its title in the Library and choose **We have it**.
 
 ## Giving the photos to the app later
 

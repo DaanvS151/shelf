@@ -138,6 +138,16 @@ describe('going around', () => {
     expect(screen().name).toBe('home');
   });
 
+  it('goes past a search that was emptied', async () => {
+    const { go, note, push, goBack, screen } = await open();
+    go('/book/w1');
+    go('/');
+    push('/?q=dune');
+    note('/');
+    goBack();
+    expect([screen().name, tab.address]).toEqual(['book', '/book/w1']);
+  });
+
   it('goes back as well when that is asked while the last step is still being taken', async () => {
     const { go, goBack, letGo, screen } = await open();
     go('/scan');
@@ -350,6 +360,23 @@ describe('a sheet over a screen', () => {
     expect([next.mock.calls.length, close.mock.calls.length, screen().name]).toEqual([1, 0, 'book']);
   });
 
+  it('that opens while something on the screen is let go gets its step where that ends', async () => {
+    const { cover, go, letGo, screen } = await open();
+    go('/explore');
+    go('/explore?item=i1');
+    const real = history.go;
+    let back = () => undefined as void;
+    vi.stubGlobal('history', { ...history, state: null, go: (n: number) => (back = () => real(n)) });
+    letGo('/explore?unit=u1');
+    const close = vi.fn();
+    cover(close);
+    back();
+    tab.back();
+    expect([close.mock.calls.length, tab.address]).toEqual([1, '/explore?unit=u1']);
+    tab.back();
+    expect(screen().name).toBe('home');
+  });
+
   it('keeps what was noted under it', async () => {
     const { gone, note, screen, go } = await at('/wishes?add=Dune');
     note('/wishes');
@@ -362,37 +389,35 @@ describe('a sheet over a screen', () => {
 });
 
 describe('while one screen makes way for the next', () => {
-  it('a tap on the bar still counts, and one beside it does not', async () => {
+  it('a finger on the page ends that, so the tap lands on what is there', async () => {
     const { go } = await open();
     let arrived = () => {};
     const page = { dataset: {} };
-    const link = { click: vi.fn(), closest: () => link, getBoundingClientRect: () => ({ left: 0, right: 80, top: 800, bottom: 860 }) };
+    const skipTransition = vi.fn();
     vi.stubGlobal('document', {
       visibilityState: 'visible',
       documentElement: page,
       querySelector: () => null,
-      querySelectorAll: () => [link],
-      startViewTransition: () => ({ finished: new Promise<void>((done) => (arrived = done)) }),
+      startViewTransition: () => ({ ready: Promise.resolve(), skipTransition, finished: new Promise<void>((done) => (arrived = done)) }),
     });
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    const tap = (clientX: number, target: unknown = page) => window.dispatchEvent(Object.defineProperty(Object.assign(new Event('click'), { clientX, clientY: 810 }), 'target', { value: target }));
+    const touch = (target: unknown) => window.dispatchEvent(Object.defineProperty(new Event('pointerdown'), 'target', { value: target }));
     go('/books');
-    tap(120);
-    tap(40, link); // that one was hit
-    expect(link.click).not.toHaveBeenCalled();
-    tap(40);
-    expect(link.click).toHaveBeenCalledTimes(1);
+    touch({}); // something that can be hit
+    expect(skipTransition).not.toHaveBeenCalled();
+    touch(page);
+    expect(skipTransition).toHaveBeenCalledTimes(1);
     arrived();
     await new Promise((next) => setTimeout(next));
-    tap(40);
-    expect(link.click).toHaveBeenCalledTimes(1);
+    touch(page);
+    expect(skipTransition).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('with less movement', () => {
   const goToBooks = async (reduce: boolean) => {
     const router = await open();
-    const startViewTransition = vi.fn(() => ({ finished: Promise.resolve() }));
+    const startViewTransition = vi.fn(() => ({ ready: Promise.resolve(), finished: Promise.resolve() }));
     vi.stubGlobal('document', { visibilityState: 'visible', documentElement: { dataset: {} }, querySelector: () => null, startViewTransition });
     vi.stubGlobal('matchMedia', () => ({ matches: reduce }));
     router.go('/books');

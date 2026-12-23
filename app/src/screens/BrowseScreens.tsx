@@ -310,7 +310,7 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
     const wanted = wished.get(sortable(volume.title));
     const spine = maybe.get(volume);
     return (
-      <li key={n} className="volume">
+      <li key={n} className="volume" data-volume={volume.title}>
         {numbered && <span className="volume__number">{number}</span>}
         {book && volume.inside ? (
           <Link to={`/book/${book.work.id}`} className="bookrow">

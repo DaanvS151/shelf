@@ -12,7 +12,6 @@ const KINDS: [kind: string, name: RegExp][] = [
   ['musicbox', /(decorative|dark|music) .*box|\bmusic box\b/i],
   ['keys', /\bkeys?\b/i],
   ['pen', /\bpen\b/i],
-  ['ball', /exercise ball|gym ball/i],
 ];
 
 const UNSURE = /uncertain|unclear|out of focus|partly|something/i;

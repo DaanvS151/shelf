@@ -312,6 +312,13 @@ for news costs next to nothing when there is none
 [`app/src/data`](../app/src/data)). Everything on the screen is worked out from it on the phone,
 search included. That is why the app reacts at once, and why it doesn't care about the connection.
 
+**Search takes steps**, and only goes on when a step finds nothing (`find` in
+[`data/library.ts`](../app/src/data/library.ts)): the words as they were typed, the words that were
+meant (letters swapped, or a name that sounds the same), words that come close, and last what the
+books are about. The last two stand under "Perhaps one of these". For the last one most of the words
+have to be in one book, and too rare to be there by chance: "frodo" finds the book he is in, but
+"war and peace" finds nothing rather than every book with a war in it.
+
 **Changes are shown first and sent later.** Taking out, lending, moving, notes and the rest get a
 number on the phone, go into a list, and are sent in order. If the answer got lost they are sent
 again, and the server, which remembers the numbers, does nothing the second time. When the server
@@ -342,13 +349,25 @@ aren't here.
 
 **Books in the answer.** After a title the model writes its number, as in `[b12]`. The server takes
 those out while the answer streams by, and tells the app which book was just named. The app shows
-its cover, or, in the 3D room, takes it off the shelf.
+its cover, or, in the 3D room, takes it off the shelf. A book they took in hand
+themselves stays there: their next question may well be about "it".
 An ornament has a number too, as in `[o5]`, and so has a spine nobody has confirmed, `[s31]`: that
-one gets a card to the place where it stands.
+one gets a card to the place where it stands. Now and then the number is wrong. When the words right
+before it are the whole title of another book in the house, the app takes that book. When an answer
+has no number at all, it looks for whole titles of two words or more
+([`lib/marked.ts`](../app/src/lib/marked.ts)).
 
 **The wish list** changes by such marks only. `[+Title | Author]` after a book that isn't here gives
 a button, `[!Title | Author]` puts it on the list and `[-Title | Author]` takes it off. The app
 never makes that up from the words of an answer; without a mark there is a button at most.
+
+**Loans.** When you tell that you lent a book, the model writes `[b12 lent to Maria]`, and
+`[b12 back]` when it has come back. The app shows a button for it, "Lend to Maria" or "It's back".
+The tap on that is what notes it, in the same way as on the page of the book
+([`lib/loans.ts`](../app/src/lib/loans.ts)). With two copies of a book it is the one in your hand
+in the 3D room; anywhere else both are offered. Say something newer about that book, and the older
+button goes. The server and the preview each read the marks, and
+both are tested with `backend/tests/ai/loan_marks.json`.
 
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
 more; `paces` in the model configuration says how that is done for each model. If an answer fails
@@ -378,7 +397,10 @@ still gets one answer.
 
 **A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The phone
 keeps what was said and shows it again when you come back. What the model has to remember is only in
-the memory of the server; after a restart it begins anew. An answer that was stopped halfway counts as far as it came. A photo
+the memory of the server. When that is gone the phone sends the last eight questions along with their
+answers. So the last talks can go on as well: the phone keeps five of them, without a time limit,
+wherever they were held ([`lib/talks.ts`](../app/src/lib/talks.ts)), and they are on the empty page
+of a new talk. An answer that was stopped halfway counts as far as it came. A photo
 can go along with a question.
 
 **Slips of paper.** A librarian leaves a line in a book, now and then with a word underneath from
@@ -442,7 +464,8 @@ copies it is the one that belongs on this shelf; when the photo doesn't tell, th
 
 Made once, in Blender ([`twin/`](../twin)):
 
-1. `textures.py` draws the surfaces: wood, plaster, floor. None of them is a photo.
+1. `textures.py` draws the surfaces: wood, plaster, cloth. Only the rug and the tiles are real, made from
+   photos; those live in `app/public/rooms`.
 2. `rooms.py` builds the room from sizes estimated in the photos, and the bookcase from the library
    itself, every shelf where it was measured. The books are there as plain blocks, so that they cast
    shadows. No spine is drawn here.
@@ -528,7 +551,7 @@ are the publisher's. Keep them in the storage of your own server, not in this re
 
 They are objects of their own ([`twin/decor`](../app/src/twin/decor)). Each kind is made in code, is
 only fetched when it is there, and does something when it is tapped: chess, an owl, a Buddha,
-flowers, keys, a pen, an exercise ball, an air freshener, a music box, a clock, and two kinds of tin.
+flowers, keys, a pen, an air freshener, a music box, a clock, and two kinds of tin.
 On its own page an ornament can be turned round.
 
 The app recognises the kind by the name in the library (`kinds.ts`), so a wrong name can be put

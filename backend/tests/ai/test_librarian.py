@@ -1,6 +1,8 @@
 """The librarian's text handling: numbers in an answer, the catalogue it knows, the personas."""
 
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -104,6 +106,25 @@ def test_a_book_they_asked_to_take_off_the_list(mark):
         assert ("wish", {"title": "Stoner", "author": "John Williams", "off": True}) in events
 
 
+@pytest.mark.parametrize(
+    ("written", "text", "marks"),
+    json.loads(Path(__file__).with_name("loan_marks.json").read_text()),
+)
+def test_a_loan_they_told_about(written, text, marks):
+    """The app reads them the same way: demo/librarian.test.ts goes through the same file."""
+    numbers = {"1": 1, "2": 2, "item:5": 5}
+    for parts in ([written], list(written)):
+        citations = Citations(numbers)
+        events = [e for part in parts for e in citations.feed(part)] + [*citations.finish()]
+        assert said(events) == text
+        found = [
+            v | {"book": int(v["book"])} if k == "loan" else f"{k} {v}"
+            for k, v in events
+            if k != "text"
+        ]
+        assert found == marks
+
+
 def test_the_article_of_an_afrikaans_title_is_no_quote():
     for mark in ("[+'n Huis vir Nadia | Dalene Matthee]", '[+"\'n Huis vir Nadia"]'):
         [(_, book)] = [e for e in pieces(mark) if e[0] == "wish"]
@@ -172,10 +193,11 @@ def test_the_catalogue_says_everything_once():
     assert "## Loft, top shelf (and 1 not read yet)" in text
     line = next(x for x in text.splitlines() if x.startswith("b1 "))
     assert line == (
-        "b1 Dune · Frank Herbert · 1965 · Dune 1 · 31 mm thick, red · 2nd from the left"
+        "b1 Dune · Frank Herbert · 1965 · Dune 1 · red · 2nd from the left"
         " · they have read it · they gave it 5 of 5"
     )
-    assert "b2 Fiela se Kind · in Afrikaans · LENT TO ANNA SINCE 2026-12-01".lower() in text.lower()
+    lent = "b2 Fiela se Kind · in Afrikaans · LENT TO ANNA SINCE 1 December 2026"
+    assert lent.lower() in text.lower()
     assert "## On the wish list, not in the house\nEmma · Jane Austen" in text
     assert "Dune: have 1. Dune; missing 2. Dune Messiah" in text
 
@@ -225,9 +247,9 @@ def test_a_book_with_artwork_is_described_as_it_was_printed():
     """The photo was dark, and showed a part of the cover next to the spine."""
     home = snapshot()
     home["copies"][0]["art"] = {"spine": "art/1.webp", "share": [0.25, 0.75], "colour": "#53b0da"}
-    assert "· 16 mm thick, blue ·" in LibraryView(home).catalogue()
+    assert "· thin, blue ·" in LibraryView(home).catalogue()
     home["items"][0] |= {"flat": True, "box": [0, 160, 200, 200]}
-    assert "· 20 mm thick, blue ·" in LibraryView(home).catalogue()
+    assert "· blue ·" in LibraryView(home).catalogue()
 
 
 def test_books_keep_their_number_during_a_conversation():

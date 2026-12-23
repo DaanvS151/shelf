@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './house';
+import { atHome, expect, test } from './house';
 
 /** The librarians say what the test wants, one answer to a question; without `end` the line drops. */
-async function answers(page: Page, ...said: { text: string; end?: false }[]) {
+async function answers(page: Page, ...said: { text: string; end?: false; loan?: { book: string; to?: string } }[]) {
   await page.route('**/api/ask', (route) => {
-    const { text, end } = said.shift()!;
-    const events = [{ text }, ...(end === false ? [] : [{ books: [], done: true }])];
+    const { text, end, loan } = said.shift()!;
+    const events = [{ text }, ...(loan ? [{ loan }] : []), ...(end === false ? [] : [{ books: [], done: true }])];
     return route.fulfill({ contentType: 'application/x-ndjson', body: events.map((e) => `${JSON.stringify(e)}\n`).join('') });
   });
 }
@@ -42,6 +42,43 @@ test('an answer that broke off can be asked for again', async ({ phone }) => {
   await expect(phone.getByRole('button', { name: 'Ask again' })).toBeHidden();
 });
 
+test('a loan they tell about is noted with one tap, and can be taken back', async ({ phone }) => {
+  const { work } = await atHome(phone, 'Emma');
+  await answers(phone, { text: 'Emma. Brave of you.', loan: { book: work.id, to: 'maria' } });
+  await talkTo(phone, 'nell');
+  await ask(phone, 'I lent Emma to Maria');
+  const lend = phone.getByRole('button', { name: 'Lend Emma to Maria' });
+  await expect(lend).toBeVisible();
+  expect((await atHome(phone, 'Emma')).copies[0].status).toBe('on_shelf'); // not before the tap
+  await lend.tap();
+  await expect(phone.locator('.wished')).toContainText('Lent to Maria');
+  await expect.poll(async () => (await atHome(phone, 'Emma')).copies[0].loan?.to).toBe('Maria');
+  await phone.getByRole('button', { name: 'Undo' }).tap();
+  await expect(lend).toBeVisible();
+});
+
+test('an earlier talk can be read, gone on with and thrown away', async ({ phone }) => {
+  await answers(phone, { text: 'Not very.' }, { text: 'Shorter than you think.' });
+  await talkTo(phone, 'nell');
+  await ask(phone, 'Is Dune scary?');
+  await expect(phone.locator('.said')).toContainText('Not very.');
+  await phone.getByRole('button', { name: 'New conversation' }).tap();
+  const earlier = phone.getByRole('region', { name: 'Earlier' });
+  await expect(earlier).toContainText('Today');
+  await earlier.getByRole('button', { name: /^Is Dune scary/ }).tap();
+  await expect(phone.locator('.said')).toContainText('Not very.');
+  const sent = phone.waitForRequest('**/api/ask');
+  await ask(phone, 'And long?');
+  expect((await sent).postData()).toContain('Not very.'); // so they know what was said
+  await expect(phone.locator('.said').last()).toContainText('Shorter than you think.');
+  await phone.getByRole('button', { name: 'New conversation' }).tap();
+  await expect(earlier.getByRole('listitem')).toHaveCount(1);
+  await earlier.getByRole('button', { name: /^Throw away/ }).tap();
+  await expect(earlier).toBeHidden();
+  await phone.getByRole('button', { name: 'Undo' }).tap();
+  await expect(earlier).toContainText('Is Dune scary?');
+});
+
 test.describe('in the book club', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
@@ -76,4 +113,13 @@ test('the screen stays on while they talk, and no longer', async ({ phone }) => 
   await expect(page).toHaveAttribute('data-locks', '1');
   await phone.getByRole('button', { name: 'Listening' }).tap();
   await expect(page).toHaveAttribute('data-locks', '0');
+  await expect(phone.getByText('I didn’t hear anything.')).toBeVisible();
+
+  // Back stops the listening, and nothing else.
+  await phone.getByRole('button', { name: 'Ask aloud' }).tap();
+  await expect(page).toHaveAttribute('data-locks', '1');
+  await phone.goBack();
+  await expect(page).toHaveAttribute('data-locks', '0');
+  await expect(phone).toHaveURL(/\/ask/);
+  await expect(phone.locator('.mine')).toHaveCount(0);
 });

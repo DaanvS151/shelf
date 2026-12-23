@@ -582,6 +582,24 @@
   margin-inline: auto;
   padding: 8px var(--side) 30px;
 }
+.results__perhaps {
+  padding: 12px 0 2px;
+  font-size: 18px;
+}
+.results__more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.results__on {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+}
 .bookrow {
   display: flex;
   align-items: center;
@@ -620,6 +638,7 @@
 .bookrow__text > .is-away,
 .bookrow__text > .bookrow__why,
 .bookrow__text > .bookrow__place,
+.results [data-volume] .bookrow__text > span,
 .volume .bookrow__text > span {
   white-space: normal; /* where it stands, or why it is here, is what somebody came for */
   text-wrap: pretty;

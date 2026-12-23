@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, Offline, type LibrarianEvent } from '../api';
+import { Library } from '../data/library';
+import type { Snapshot } from '../data/types';
 import { keep } from './keep';
-import { persona } from './persona';
-import { answeredLater, Conversation, STOPPED, type Said } from './talk';
+import { persona, personaOf } from './persona';
+import { answeredLater, arrived, Conversation, conversation, STOPPED, type Exchange, type Said } from './talk';
 import { useEars, type Ear } from './voice';
+
+let home: Library | undefined;
+vi.mock('../data/store', async (original) => ({ ...(await original<object>()), library: () => home }));
 
 type Asked = Parameters<typeof api.ask>[0];
 
@@ -36,12 +41,13 @@ function librarian() {
 }
 
 const text = (talk: Conversation) => talk.state.said.map((s) => s.text).join('\n');
+const earlier = () => (JSON.parse(keep.get('talks') ?? '[]') as { asked: string }[]).map((t) => t.asked);
 const last = (asked: Asked[]) => asked.at(-1)!.screen;
 
 describe('a talk', () => {
   beforeEach(() => {
     vi.stubGlobal('window', {});
-    keep.set('talk', undefined);
+    for (const name of ['talk', 'room', 'talks']) keep.set(name, undefined);
   });
 
   it('goes on when somebody leaves the screen, and tells that the answer came', async () => {
@@ -172,21 +178,106 @@ describe('a talk', () => {
     talk.forget();
     talk.forget(); // twice is no more than once
     expect(talk.state).toMatchObject({ heard: '', past: [] });
-    const later = new Conversation('talk'); // the app was closed in between
-    expect([later.state.past, later.state.before?.past.map((e) => e.heard)]).toEqual([[], ['One']]);
-    talk.bringBack();
+    expect(new Conversation('talk').state.past).toEqual([]);
+    expect(earlier()).toEqual(['One']);
+    talk.bringBack(JSON.parse(keep.get('talks')!)[0].id);
     expect(talk.state.past.map((e) => e.heard)).toEqual(['One']);
-    expect(talk.state.before).toBeUndefined();
     void talk.ask('Two');
     await rest();
     expect(asked[1].conversation).toBe(asked[0].conversation);
     await says('Second.');
     await ends();
     talk.forget();
-    void talk.ask('Three'); // and now it is gone
+    void talk.ask('Three');
     await rest();
-    expect(talk.state.before).toBeUndefined();
     expect(asked[2].conversation).not.toBe(asked[0].conversation);
+    expect(earlier()).toEqual(['One']); // one and the same
+  });
+
+  it('is among the earlier ones only when something was asked, and once when it came out of a book again', async () => {
+    const { says, ends, rest } = librarian();
+    const talk = new Conversation('talk');
+    talk.enter();
+    const slip: Exchange = { heard: '', slip: true, said: [{ who: 'jo', text: 'Why the fence?', books: [] }] };
+    talk.begin([slip]);
+    talk.forget();
+    expect(earlier()).toEqual([]);
+    talk.begin([slip]);
+    void talk.ask('What fence?');
+    await rest();
+    await says('That one.');
+    await ends();
+    talk.begin(talk.state.past.concat({ heard: 'What fence?', said: talk.state.said })); // the slip with this talk
+    talk.forget();
+    expect(earlier()).toEqual(['What fence?']);
+  });
+
+  it('goes on in one place, with those who were there', async () => {
+    const { says, ends, rest } = librarian();
+    const room = conversation('room');
+    persona.visit('jo');
+    room.enter();
+    void room.ask('Is it scary?');
+    await rest();
+    await says('No.');
+    await ends();
+    persona.visit();
+    const talk = new Conversation('talk');
+    talk.bringBack(JSON.parse(keep.get('talks')!)[0].id);
+    expect([talk.state.past.length, room.state.past.length, room.state.heard]).toEqual([1, 0, '']);
+    expect(persona.room.map((p) => p.key)).toEqual(['jo']);
+    talk.forget();
+  });
+
+  it('tells what they said was lent, and takes the title before a wrong number', async () => {
+    home = new Library({ rooms: [], units: [], authors: [], series: [], items: [], states: [], wishlist: [], people: [], works: [{ id: 'dune', title: 'Dune' }, { id: 'emma', title: 'Emma' }], copies: [{ id: 'c1', work: 'dune', status: 'on_shelf' }, { id: 'c2', work: 'emma', status: 'on_shelf' }] } as unknown as Snapshot);
+    vi.spyOn(api, 'ask').mockImplementation(async function* () {
+      yield { text: 'So Maria has Dune' };
+      yield { loan: { book: 'emma', to: 'Maria' } };
+      yield { text: '.' };
+      yield { books: [], done: true };
+    });
+    const talk = new Conversation();
+    await talk.ask('I lent it to Maria');
+    home = undefined;
+    expect(talk.state.said).toMatchObject([{ books: ['dune'], loans: [{ book: 'dune', to: 'Maria' }] }]);
+  });
+
+  it('stays what it was when nothing was heard, and says that apart', async () => {
+    let ear: Ear | undefined;
+    useEars((e) => ((ear = e), { stop: () => undefined, cancel: () => undefined }));
+    const { asked, says, ends, rest } = librarian();
+    const talk = new Conversation();
+    talk.enter();
+    void talk.ask('One');
+    await rest();
+    await says('First.');
+    await ends();
+    talk.listen();
+    ear!.done('', 'nothing');
+    expect(talk.state).toMatchObject({ phase: 'idle', heard: 'One', trouble: undefined, ear: 'I didn’t hear anything.' });
+    const gone = vi.fn();
+    talk.listen('Gandalf,', gone);
+    expect(talk.state.ear).toBeUndefined();
+    ear!.words('do you', false);
+    expect(talk.state.heard).toBe('Gandalf, do you');
+    ear!.done('do you agree');
+    await rest();
+    expect([asked.at(-1)!.text, gone.mock.calls.length]).toEqual(['Gandalf, do you agree', 1]);
+    talk.stop();
+    useEars(null);
+  });
+
+  it('says who has come since', () => {
+    const said = [{ who: 'nell', text: 'Yes.', books: [] }];
+    const now = (people: string[] | undefined, ...room: string[]) => arrived({ heard: '', said, people }, room.map(personaOf));
+    expect(now(['nell'], 'nell')).toBeUndefined();
+    expect(now(['nell'], 'gandalf')).toBe('Gandalf is here now.');
+    expect(now(['nell'], 'nell', 'vimes', 'jo')).toBe('Vimes and Jo are here now.');
+    expect(now(['nell'], 'vimes', 'jo')).toBe('The book club is here now.');
+    expect(now(['nell', 'jo'], 'nell')).toBe('Only Nell is here now.');
+    expect(now(undefined, 'nell', 'jo')).toBeUndefined(); // nobody wrote down who else was there
+    expect(now(undefined, 'jo')).toBe('Jo is here now.');
   });
 
   it('can ask a question again that was overtaken by another', async () => {
@@ -199,7 +290,7 @@ describe('a talk', () => {
     await rest();
     await says('Mary Shelley.');
     await ends();
-    expect(talk.state.past).toEqual([{ heard: 'Is it scary?', said: [], joined: true }]); // the answer is for both
+    expect(talk.state.past).toEqual([{ heard: 'Is it scary?', said: [], people: ['nell'], joined: true }]); // the answer is for both
     expect(asked[1].screen).toContain('still thinking about "Is it scary?"');
     expect(new Conversation('talk').state.past[0]).toMatchObject({ joined: true });
     talk.again(talk.state.past[0]);
@@ -250,6 +341,17 @@ describe('a talk', () => {
     talk.enter();
     await talk.ask('What should I buy?');
     expect(talk.state.said).toMatchObject([{ text: 'Stoner. Yes, Stoner', wishes: [wish] }]);
+  });
+
+  it('ends with a full stop, not with the colon that stood before a mark', async () => {
+    const { says, ends, rest } = librarian();
+    const talk = new Conversation();
+    talk.enter();
+    void talk.ask('Is it long?');
+    await rest();
+    await says('Yes, but it reads fast:');
+    await ends();
+    expect(talk.state.said[0].text).toBe('Yes, but it reads fast.');
   });
 
   it('without a name ends with its screen', async () => {

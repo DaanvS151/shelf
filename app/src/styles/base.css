@@ -342,6 +342,27 @@ select:focus {
 .empty h2 {
   font-size: 25px;
 }
+/* Titles as somebody typed or pasted them. */
+.empty h2,
+.sheet__panel h2,
+.stack > .button,
+.bookrow__text b,
+.toast {
+  overflow-wrap: anywhere;
+}
+@media (width < 390px) {
+  .empty .buttons > .button {
+    padding-inline: 16px; /* three beside each other */
+  }
+}
+@media (width < 350px) {
+  .empty .buttons {
+    gap: 6px;
+  }
+  .empty .buttons > .button {
+    padding-inline: 10px;
+  }
+}
 .empty p {
   color: var(--ink-2);
 }

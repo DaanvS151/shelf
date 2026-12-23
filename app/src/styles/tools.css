@@ -1091,6 +1091,7 @@ details.more[open] > summary::after {
   font-size: 14.5px;
   font-weight: 600;
   text-align: left;
+  user-select: none;
 }
 .chip svg.lucide {
   width: 17px;
@@ -1191,6 +1192,7 @@ li.is-marked .chip {
   order: -1;
 }
 .typed input {
+  text-overflow: ellipsis;
   border-radius: 999px;
   padding-inline: 18px;
 }
@@ -1278,7 +1280,7 @@ li.is-marked .chip {
   color: var(--ink);
   box-shadow: 0 1px 2px rgb(10 25 40 / 0.13);
 }
-.wished li > span:not(.cover) {
+.wished li > span:not(.cover, .chip) {
   display: grid;
   flex: 1 1 100px;
   min-width: 0;
@@ -1295,6 +1297,27 @@ li.is-marked .chip {
 }
 .wished .chip.is-on {
   color: var(--ink-2);
+}
+.wished__book {
+  display: flex;
+  flex: 1 1 150px;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: inherit;
+}
+.wished__book > span:last-child {
+  display: grid;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.wished__book ~ .chip {
+  flex: 0 1 auto;
+}
+/* Done: there is nothing left to tap. */
+.wished span.chip {
+  background: none;
 }
 /* The books in an answer, always in sight; swipe for more. */
 .mentioned {
@@ -1925,6 +1948,22 @@ li.is-marked .chip {
   display: flex;
   align-items: center;
   flex: none;
+}
+/* on a small phone the title gets the width, and the buttons stand under it */
+@media (width < 390px) {
+  .wishes li {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 8px;
+  }
+  .wishes li > :first-child {
+    flex-basis: 100%;
+  }
+  .wishes__buttons {
+    flex: 1;
+    justify-content: space-between;
+    margin-left: 60px;
+  }
 }
 .gapset {
   display: grid;

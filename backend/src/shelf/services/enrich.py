@@ -52,7 +52,7 @@ from shelf.metadata.openlibrary import (
     WorkRecord,
     cover_url_for_id,
 )
-from shelf.metadata.text import fold, ordinal_number, parse_year, plain_text
+from shelf.metadata.text import about_in, fold, ordinal_number, parse_year
 from shelf.metadata.wikidata import WikidataSource
 from shelf.services.catalog import bump
 from shelf.storage import FileKind, Storage
@@ -173,7 +173,8 @@ class Enricher:
                     ol_key=w.source_ids.get("openlibrary"),
                     language=printings.get(w.id, unknown)[0] or w.original_language,
                     publisher=printings.get(w.id, unknown)[1],
-                    has_description=plain_text(w.description) is not None,
+                    has_description=about_in(w.description, [printings.get(w.id, unknown)[0]])
+                    is not None,
                     has_cover=bool(w.cover_image),
                     cover_url=w.cover_url,
                 )
@@ -262,7 +263,9 @@ class Enricher:
             found.record = await self.openlibrary.work_record(book.ol_key)
             if found.record:
                 found.description = (
-                    found.record.description if plain_text(found.record.description) else None
+                    found.record.description
+                    if about_in(found.record.description, [book.language])
+                    else None
                 )
                 found.description_source = "openlibrary" if found.description else None
                 found.series = list(found.record.series)
@@ -327,7 +330,7 @@ class Enricher:
             for book in books:
                 result = found[book.work_id]
                 work = db.get_one(Work, book.work_id)
-                if result.description and not plain_text(work.description):
+                if result.description and not about_in(work.description, [book.language]):
                     work.description = result.description
                     work.description_source = result.description_source
                 if result.record and result.record.subjects:

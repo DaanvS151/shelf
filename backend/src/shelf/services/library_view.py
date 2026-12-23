@@ -6,6 +6,7 @@ Works on the same snapshot the app has, so everybody gives the same answers.
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date
 from typing import Any
 
 from rapidfuzz import fuzz
@@ -29,6 +30,7 @@ _READ = {
 }
 
 
+_THICK: list[tuple[float, str]] = [(12, "very thin"), (20, "thin"), (42, ""), (55, "thick")]
 _FILLERS = frozenset(
     {"the", "a", "an", "of", "and", "in", "s", "series", "serie", "book", "books", "novels",
      "volumes", "saga", "cycle", "trilogy"}
@@ -314,7 +316,7 @@ class LibraryView:
         if copy["status"] != "on_shelf":
             status = _STATUS.get(copy["status"], copy["status"])
             if copy.get("loan"):
-                status = f"lent to {copy['loan']['to']} since {copy['loan']['since']}"
+                status = _lent(copy["loan"])
             parts.append(status.upper())
         state = self.states.get(work["id"]) or {}
         parts += [_READ.get(state.get("status") or "", "")]
@@ -332,7 +334,7 @@ class LibraryView:
         item = self.items.get(copy["id"])
         status = _STATUS.get(copy["status"], copy["status"])
         if copy.get("loan"):
-            status = f"lent to {copy['loan']['to']} since {copy['loan']['since']}"
+            status = _lent(copy["loan"])
         if item is None:
             return status
         place = where_text(item)
@@ -387,20 +389,32 @@ def where_text(item: dict[str, Any]) -> str:
     return f"{place}: {where['spot']}" if where.get("spot") else place
 
 
+def _lent(loan: dict[str, Any]) -> str:
+    """ "lent to Anna since 1 December 2026" """
+    day = date.fromisoformat(loan["since"][:10])
+    return f"lent to {loan['to']} since {day.day} {day:%B %Y}"
+
+
+def _thickness(mm: float) -> str:
+    """Only what stands out: most books are neither thin nor thick."""
+    return next((word for most, word in _THICK if mm < most), "very thick")
+
+
 def _looks(item: dict[str, Any], art: dict[str, Any]) -> str:
-    """ "31 mm thick, dark red": how to recognise it. What was printed (``art``) knows better than
-    the photo, which can be dark, or show a part of the cover next to the spine."""
+    """ "thick, dark red": how to recognise it. In words, because what stands here is said aloud.
+    What was printed (``art``) knows better than the photo, which can be dark, or show a part of the
+    cover next to the spine."""
     looks = []
     box, size = item.get("box"), item.get("size")
     if size:
-        looks.append(f"{size[0]} mm thick")
+        looks.append(_thickness(size[0]))
     elif box and not (item.get("lean") and abs(item["lean"]) > 6):
         start, end = art.get("share") or (0, 1)
         thick = box[3] - box[1] if item.get("flat") else box[2] - box[0]
-        looks.append(f"{thick * (end - start):.0f} mm thick")
+        looks.append(_thickness(thick * (end - start)))
     if colour := art.get("colour") or item.get("colour"):
         looks.append(colour_name(colour))
-    return ", ".join(looks)
+    return ", ".join(word for word in looks if word)
 
 
 def _thing(thing: dict[str, Any], numbers: dict[str, int]) -> str:

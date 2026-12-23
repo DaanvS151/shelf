@@ -71,6 +71,9 @@ const modelled = (item: Item) => !['standee', undefined].includes(kindOf(item));
 /** What was taken for a book has the shape of one. */
 const isBoxy = (item: Item) => item.is === NAMELESS || (BOXY.test(whatIs(item) ?? '') && !modelled(item));
 
+/** What is printed on it. Nothing, as long as nobody knows what it is called. */
+export const printed = (library: Library, item: Item) => library.bookOf(item)?.work.title ?? item.label ?? item.question?.candidate?.title ?? '';
+
 /** Everything on a bookcase that has the shape of a book. Ornaments have their own shapes (decor/). */
 export function solidsOf(library: Library, unit: Unit): Solid[] {
   return unit.compartments.flatMap((shelf) =>

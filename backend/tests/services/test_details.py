@@ -6,7 +6,7 @@ from shelf.ai.schemas import SpineReading
 from shelf.domain.colour import colour_name
 from shelf.domain.types import BookCandidate, Box
 from shelf.metadata.matching import tidy_author
-from shelf.metadata.text import plain_text
+from shelf.metadata.text import about_in, language_of, plain_text
 from shelf.pipeline.compartment import Seen, merge_overlapping
 from shelf.pipeline.identify import Identifier, LibraryIndex, Outcome, Spot, decide
 from shelf.services.enrich import first_year
@@ -186,7 +186,34 @@ def test_colours_have_names(colour, name):
             "By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.",
         ),
         ("He keeps his family alive.From the Hardcover edition.", "He keeps his family alive."),
+        (
+            "It won the Nebula Award\\[3\\] and the Hugo[4].",
+            "It won the Nebula Award and the Hugo.",
+        ),
+        (
+            "A comet cuts across the sky.\n\nThe Wheel\n#1 The Eye\n#2 The Hunt",
+            "A comet cuts across the sky.",
+        ),
     ],
 )
 def test_descriptions_read_as_sentences(raw, shown):
     assert plain_text(raw) == shown
+
+
+ENGLISH = "The boy who was found in the forest is claimed by a woman who says that he is her son."
+SPANISH = (
+    "Un hombre que huye de los guardias llega a Bombay con una mujer que lo espera para salvarlo."
+)
+AFRIKAANS = (
+    "Die kind wat in die bos gevind is, het nie geweet dat sy ma hom vir jare gesoek het nie."
+)
+
+
+def test_a_description_is_one_the_people_here_can_read():
+    """Open Library had the Spanish one for three of their English books."""
+    assert [language_of(t) for t in (ENGLISH, SPANISH, AFRIKAANS)] == ["en", "es", "af"]
+    assert language_of("Dune. Arrakis. A novel.") is None
+    assert about_in(SPANISH, ["en"]) is None
+    assert about_in(SPANISH, ["es"]) == SPANISH
+    assert about_in(AFRIKAANS, ["af"]) == AFRIKAANS
+    assert about_in(ENGLISH, ["af"]) == ENGLISH

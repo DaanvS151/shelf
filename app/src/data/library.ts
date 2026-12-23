@@ -67,6 +67,22 @@ const words = (text: string) => fold(text).replace(/&/g, ' and ').split(/[^\p{L}
 const SMALL = new Set(['the', 'a', 'an', 'and', 'by', 'of', 'in', 'die', 'en', 'n', 'van', 'deur']);
 /** "J. R. R. Tolkien" is typed as "jrr tolkien". */
 const initials = (name: string) => fold(name).replace(/[^\p{L} ]+/gu, ' ').match(/(?<=^| )\p{L}(?: +\p{L})+(?= |$)/gu)?.map((run) => run.replaceAll(' ', '')).join(' ') ?? '';
+/** What somebody says around the words that count: "that book about a boy who has a dog". */
+const CHAT = new Set([...SMALL, ...'about who whom whose that this those there their which what when where why how with without for from into on at to is are was were be been has have had do does did one some something somebody someone i my me we our you your he she it its him her his they them not no or but as if book books novel story read'.split(' ')]);
+/** The part of a word that stays: "dogs" and "dog", "stories" and "story". */
+const stem = (word: string) => word.replace(/(?<=\p{L}{3})ies$/u, 'y').replace(/(?<=\p{L}{3})(ing|ed|(?<=[sxz]|[cs]h)es|(?<![isu])s)$/u, '');
+/** How a word sounds, more or less: "Dostojewski" and "Dostoevsky" are one, and so are "Pratchet" and "Pratchett". */
+const sound = (word: string) =>
+  word
+    .replace(/ph/g, 'f')
+    .replace(/c(?=[eiy])|z/g, 's')
+    .replace(/(?<=\p{L})h|(?<=\p{L})e$/gu, '')
+    .replace(/[cq]/g, 'k')
+    .replace(/x/g, 'ks')
+    .replace(/[vw]/g, 'f')
+    .replace(/[jy]/g, 'i')
+    .replace(/(.)\1+/g, '$1')
+    .replace(/(?<=[aeou])i(?=[aeou])/g, '');
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
 const TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
 /** 1984 is on the shelf as "Nineteen Eighty-Four". */
@@ -428,34 +444,72 @@ export class Library {
   }
 
   search(query: string, limit = 60): Hit[] {
+    return this.look(query, limit).hits;
+  }
+
+  /** The same, and if that is nothing, what those words may be about. `perhaps`: none of it is what was typed, it only comes close. */
+  find(query: string, limit = 60): { hits: Hit[]; perhaps: boolean } {
+    const found = this.look(query, limit);
+    return found.hits.length ? found : { hits: this.about(query), perhaps: true };
+  }
+
+  private look(query: string, limit: number): { hits: Hit[]; perhaps: boolean } {
     const text = query.trim();
-    if (!text) return [];
+    if (!text) return { hits: [], perhaps: false };
     this.index ??= this.buildIndex();
     const index = this.index;
     const typed = words(text);
-    const look = (terms: string[], how: SearchOptions) =>
-      index.search(terms.join(' '), {
-        combineWith: 'AND',
-        boost: { title: 4, authors: 3, series: 2, subtitle: 1, spine: 0.6, subjects: 0.5 },
-        boostDocument: (id) => ({ b: 1, w: 0.7, s: 0.5, i: 0.4 })[String(id)[0]] ?? 1,
-        ...how,
-      });
-    // What was typed, the last word perhaps by half…
-    const prefix = (_term: string, i: number) => i === typed.length - 1;
-    let found = look(typed, { prefix });
-    // …and only if that is nothing, what comes close to it.
-    if (!found.length) found = look(typed, { prefix, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
+    /** Each word, or one of the others it may stand for; the last perhaps by half. */
+    const look = (terms: string[][], how: SearchOptions = {}) =>
+      index.search(
+        { combineWith: 'AND', queries: terms.map((queries, i) => ({ combineWith: 'OR', queries, prefix: i === terms.length - 1, ...how })) },
+        { boost: { title: 4, authors: 3, series: 2, subtitle: 1, spine: 0.6, subjects: 0.5 }, boostDocument: (id) => ({ b: 1, w: 0.7, s: 0.5, i: 0.4 })[String(id)[0]] ?? 1 },
+      );
+    // What was typed…
+    let terms = typed.map((w) => [w]);
+    let found = look(terms);
+    // …and only if that is nothing, what was meant by it, and what comes close to that.
+    if (!found.length) found = look((terms = this.mended(typed)));
+    const named = ['title', 'authors', 'series']; // of all the other words about a book there is always one that comes close
+    if (!found.length) found = look(terms, { fields: named, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
     const main = words(text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1')).filter((w) => !SMALL.has(w)).flatMap((w) => (/^\d+$/.test(w) ? spelled(Number(w)).split(' ') : [w]));
     if (!found.length && main.length) {
-      found = look(this.mended(main), {
-        fields: ['title', 'authors', 'series'],
+      found = look((terms = this.mended(main)), {
+        fields: named,
         prefix: (term) => term.length > 2,
-        fuzzy: (term) => (term.length > 7 ? 2 : term.length > 4 ? 1 : false),
+        fuzzy: (term) => (term.length > 7 ? 2 : term.length > 3 ? 1 : false),
       });
     }
-    return this.asSets(this.inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), text))
+    const has = (word: string) => found.some((r) => r.terms.some((t) => t.startsWith(word)));
+    const meant = terms.map((either) => either.find(has) ?? either[0]);
+    const hits = this.asSets(this.inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), meant.join(' ')))
       .slice(0, limit)
-      .map((hit) => this.explained(hit, typed.filter((w) => !SMALL.has(w))));
+      .map((hit) => this.explained(hit, meant.filter((w) => !SMALL.has(w))));
+    return { hits, perhaps: !meant.every(has) };
+  }
+
+  /** What there is to read about each book, to look for words that are in no title. Made when somebody first needs it. */
+  private read?: { book: Book; name: string; all: string }[];
+
+  /** Books with most of these words in what is known about them, the rarest words first. */
+  private about(query: string, limit = 6): Hit[] {
+    const asked = [...new Set(words(query).filter((w) => !CHAT.has(w)).map(stem))];
+    if (!asked.length) return [];
+    this.read ??= this.owned.map((book) => {
+      const { title, subtitle, about, subjects = [] } = book.work;
+      const name = line([title, book.byline].join(' '));
+      return { book, name, all: name + line([subtitle, ...subjects, about].join(' ')) };
+    });
+    const all = this.read.map((one) => ({ ...one, there: asked.filter((word) => says(one.all, word) || (word.length > 3 && one.name.includes(word))) })); // "bird" is in "mockingbird"
+    const rare = new Map(asked.map((word) => [word, Math.log(all.length / all.filter(({ there }) => there.includes(word)).length)]));
+    const score = (some: string[]) => some.reduce((sum, word) => sum + rare.get(word)!, 0);
+    const named = ({ name, there }: (typeof all)[number]) => there.filter((word) => name.includes(word));
+    return all
+      // Common words stand in many a book, also together; then it is better to say that there is nothing.
+      .filter(({ there }) => there.length >= (asked.length * 2) / 3 && score(there) > 0.75 * Math.min(asked.length, 2) * Math.log(all.length))
+      .sort((a, b) => b.there.length - a.there.length || score([...b.there, ...named(b)]) - score([...a.there, ...named(a)]))
+      .slice(0, limit)
+      .map(({ book, there }) => ({ kind: 'book', book, why: passage(book.work, there) }));
   }
 
   /** The works that are in a volume. */
@@ -475,7 +529,7 @@ export class Library {
       return undefined;
     };
     const inside = (text: string) => `With ${text} in it`;
-    const printed = (text: string) => `On the spine: ${text}`;
+    const printed = (text: string) => `On the spine: ${text.replace(/[?\s]*\?{2}[?\s]*/g, ' … ').trim()}`;
     if (hit.kind === 'book') {
       const { work, byline, copies } = hit.book;
       const volume = volumeOf(this, hit.book);
@@ -519,8 +573,10 @@ export class Library {
         const bare = plain(sortable(text));
         return title === bare ? 0 : title && (title.startsWith(bare) || plain(name).startsWith(plain(text))) ? 1 : 2;
       }));
+      // The companions of a series begin with its name, and that is no reason to come before what stands here.
+      const aside = hit.kind === 'missing' && hit.volume.extra && begins === 1;
       const kind = hit.kind === 'book' ? 0 : hit.kind === 'unknown' ? 1 : hit.kind === 'wish' ? 2 : hit.volume.extra ? 4 : 3;
-      return 10 * begins + kind;
+      return 10 * (aside ? 2 : begins) + kind;
     };
     const volume = (hit: Hit): [Series, number] | undefined => {
       if (hit.kind === 'book') return this.volumeOf(hit.book.work.id);
@@ -582,16 +638,28 @@ export class Library {
   }
 
   private readonly known = new Set<string>();
-  /** Slips nobody notices while typing: "theif" for "thief", "mocking bird" for "mockingbird". */
-  private mended(typed: string[]): string[] {
-    const out: string[] = [];
+  private sounds?: Map<string, string[]>;
+  /** Slips nobody notices while typing: "theif" for "thief", "mocking bird" for "mockingbird". And names as they are spelled elsewhere. */
+  private mended(typed: string[]): string[][] {
+    const out: string[][] = [];
     for (const word of typed) {
-      const joined = (out.at(-1) ?? '') + word;
-      const swapped = Array.from(word.slice(1), (_, i) => word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
-      if (out.length && this.known.has(joined)) out[out.length - 1] = joined;
-      else out.push(this.known.has(word) ? word : (swapped.find((w) => this.known.has(w)) ?? word));
+      const joined = (out.at(-1)?.[0] ?? '') + word;
+      const swapped = Array.from(word.slice(1), (_, i) => word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2)).find((w) => this.known.has(w));
+      if (out.length && this.known.has(joined)) out[out.length - 1] = [joined];
+      else out.push(this.known.has(word) ? [word] : swapped ? [swapped] : [word, ...this.alike(word)]);
     }
     return out;
+  }
+
+  /** The words here that sound like this one, or begin like it. */
+  private alike(word: string): string[] {
+    if (word.length < 4 || /\d/.test(word)) return [];
+    if (!this.sounds) {
+      this.sounds = new Map();
+      for (const one of this.known) push(this.sounds, sound(one), one);
+    }
+    const said = sound(word);
+    return this.sounds.get(said) ?? (said.length > 3 ? [...this.sounds].flatMap(([other, those]) => (other.startsWith(said) ? those : [])) : []);
   }
 
   private buildIndex(): MiniSearch<Doc> {
@@ -641,6 +709,25 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
   const list = map.get(key);
   if (list) list.push(value);
   else map.set(key, [value]);
+}
+
+/** A text in the words that stay, to look for one of them. */
+const line = (text: string) => ` ${words(text).map(stem).join(' ')} `;
+const says = (text: string, word: string) => text.includes(word.length > 3 ? ` ${word}` : ` ${word} `);
+
+const LONG = 12; // words: two lines on a phone
+/** The bit about a book where most of these words stand together. */
+function passage({ about = '', subjects = [] }: Work, asked: string[]): string | undefined {
+  const text = about.trim().split(/\s+/);
+  const here = text.map((word) => asked.filter((w) => says(line(word), w)));
+  const near = (from: number) => new Set(here.slice(from, from + LONG - 3).flat()).size;
+  const best = here.reduce((most, _, n) => (near(n) > near(most) ? n : most), 0);
+  if (!near(best)) {
+    const subject = subjects.find((one) => asked.some((w) => says(line(one), w)));
+    return subject && `About: ${subject}`;
+  }
+  const from = Math.max(0, Math.min(here.findIndex((w, n) => n >= best && w.length) - 3, text.length - LONG));
+  return `${from ? '… ' : ''}${text.slice(from, from + LONG).join(' ')}${from + LONG < text.length ? ' …' : ''}`;
 }
 
 const collator = new Intl.Collator('en');

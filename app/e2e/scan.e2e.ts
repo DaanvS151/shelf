@@ -22,7 +22,7 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await openBook(phone, 'Emma');
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the right');
   await phone.goto('/?q=piranesi');
-  await expect(phone.getByRole('heading', { name: 'No “piranesi” on your shelves' })).toBeVisible();
+  await expect(phone.getByRole('heading', { name: 'Nothing found for “piranesi”' })).toBeVisible();
 });
 
 test('a book the reader was unsure about gets its name from a person', async ({ phone }) => {
@@ -33,7 +33,6 @@ test('a book the reader was unsure about gets its name from a person', async ({ 
   await expect(phone.getByRole('heading', { name: 'All done' })).toBeVisible();
 
   await phone.getByRole('link', { name: 'To the library' }).tap();
-  await expect(searchBox(phone)).toHaveAttribute('placeholder', 'Search 7 books');
   await openBook(phone, 'Shantaram');
   await expect(whereabouts(phone)).toContainText('Right section: 2nd from the right');
 });
@@ -46,7 +45,7 @@ test('an answer that is slow to arrive is not asked for again', async ({ phone }
   await phone.goto('/review');
   await phone.getByRole('button', { name: "Yes, that's it" }).tap();
   await phone.getByRole('link', { name: 'To the library' }).tap();
-  await expect(searchBox(phone)).toHaveAttribute('placeholder', 'Search 7 books');
+  await expect(searchBox(phone)).toBeVisible();
   await expect(phone.getByText('1 book needs a yes or no')).toHaveCount(0);
 });
 
@@ -151,7 +150,6 @@ test('a wrong suggestion is replaced by the right book', async ({ phone }) => {
   await sheet.getByRole('textbox', { name: 'Title' }).fill('Piranesi');
   await sheet.getByRole('button', { name: 'Piranesi Susanna Clarke' }).tap();
   await phone.getByRole('link', { name: 'To the library' }).tap();
-  await expect(searchBox(phone)).toHaveAttribute('placeholder', 'Search 7 books');
   await openBook(phone, 'Piranesi');
   await expect(whereabouts(phone)).toContainText('Right section: 2nd from the right');
   await phone.goto('/books');

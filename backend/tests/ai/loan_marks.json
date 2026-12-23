@@ -1,0 +1,16 @@
+[
+  ["Dune [b1 lent to Maria]. Good choice.", "Dune. Good choice.", [{"book": 1, "to": "Maria"}]],
+  ["Dune [b1 lent Maria].", "Dune.", [{"book": 1, "to": "Maria"}]],
+  ["Dune [ B1: lent to: my sister ].", "Dune.", [{"book": 1, "to": "my sister"}]],
+  ["Dune (b1 lent out to Jan van Wyk).", "Dune.", [{"book": 1, "to": "Jan van Wyk"}]],
+  ["Dune [b1 | Lend to Maria].", "Dune.", [{"book": 1, "to": "Maria"}]],
+  ["Dune and Emma [b1, b2 lent to Maria].", "Dune and Emma.", [{"book": 1, "to": "Maria"}, {"book": 2, "to": "Maria"}]],
+  ["Dune [b1 back]. Welcome home.", "Dune. Welcome home.", [{"book": 1}]],
+  ["Dune [b1 returned by Maria].", "Dune.", [{"book": 1}]],
+  ["Dune [b1 lent].", "Dune.", ["book 1"]],
+  ["Dune [b1 is upstairs].", "Dune.", ["book 1"]],
+  ["Dune [b1].", "Dune.", ["book 1"]],
+  ["The owl [o5 lent to Maria].", "The owl.", ["thing 5"]],
+  ["Dune [b99 lent to Maria].", "Dune.", []],
+  ["Lent to Maria [see the back].", "Lent to Maria [see the back].", []]
+]

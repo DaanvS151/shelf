@@ -59,7 +59,7 @@ from shelf.metadata.matching import (
     spine_line,
     title_similarity,
 )
-from shelf.metadata.text import plain_text
+from shelf.metadata.text import about_in, plain_text
 from shelf.pipeline.compartment import Seen, describe
 from shelf.services.scans import _short_name, day
 
@@ -501,8 +501,9 @@ def _photo_boxes(
 
 def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
     rows = db.execute(
-        select(Copy, Edition, BookSet)
+        select(Copy, Edition, BookSet, Work.original_language)
         .outerjoin(Edition, Edition.id == Copy.edition_id)
+        .outerjoin(Work, Work.id == Copy.work_id)
         .outerjoin(BookSet, BookSet.id == Edition.set_id)
         .where(Copy.library_id == library_id, Copy.status != CopyStatus.REMOVED)
         .order_by(Copy.created_at, Copy.id)
@@ -521,7 +522,7 @@ def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
         )
     }
     out = []
-    for copy, edition, book_set in rows:
+    for copy, edition, book_set, language in rows:
         loan = loans.get(copy.id)
         out.append(
             clean(
@@ -531,7 +532,7 @@ def _copies(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
                     "status": copy.status.value,
                     "publisher": edition.publisher if edition else None,
                     "isbn": edition.isbn13 if edition else None,
-                    "language": edition.language if edition else None,
+                    "language": edition.language if edition else language,
                     "set": book_set.name if book_set else None,
                     "volume": edition.volume_label if edition else None,
                     "contents": contents.get(edition.id, []) if edition else [],
@@ -572,6 +573,10 @@ def _works(
     )
     # The printing in the house, rather than any other.
     fronts = {c["work"]: c["front"] for c in reversed(copies) if c.get("front")}
+    languages: dict[str, set[str]] = defaultdict(set)
+    for c in copies:
+        for work in (c["work"], *c.get("contents", [])):
+            languages[work].add(c.get("language", "en"))
     authors: dict[uuid.UUID, list[str]] = defaultdict(list)
     for work_id, author_id in db.execute(
         select(WorkAuthor.work_id, WorkAuthor.author_id)
@@ -587,7 +592,7 @@ def _works(
                 "subtitle": w.subtitle,
                 "authors": authors.get(w.id, []),
                 "year": w.first_publish_year,
-                "about": plain_text(w.description),
+                "about": about_in(w.description, languages[str(w.id)]),
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
                 "cover": fronts.get(str(w.id)) or w.cover_image,

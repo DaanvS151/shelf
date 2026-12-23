@@ -162,7 +162,7 @@ async function manyBooks(page: Page) {
 
 test('in a long list a letter is found at once, and back leads to the same book', async ({ phone }) => {
   await manyBooks(phone);
-  await phone.getByRole('link', { name: 'A to Z' }).tap();
+  await phone.getByRole('link', { name: 'Titles' }).tap();
   await expect(phone.getByRole('heading', { name: '1,006 titles' })).toBeVisible();
   const { x, y, width, height } = (await phone.locator('.letters').boundingBox())!;
   await phone.touchscreen.tap(x + width / 2, y + height * (18.5 / 26));
@@ -222,10 +222,46 @@ test('a note written on another phone survives a look at the book on this one', 
   await expect.poll(onServer).toBeUndefined();
 });
 
+test('a book belongs to the tab it was opened from, not to one that was looked at before', async ({ phone }) => {
+  await searchBox(phone).fill('dune');
+  await menu(phone, 'More').tap();
+  await expect(phone.getByRole('link', { name: /^Read by you/ })).toBeVisible();
+  await phone.goBack();
+  await phone.locator('.results .bookrow').first().tap();
+  await expect(phone.getByRole('heading', { level: 1, name: 'Dune' })).toBeVisible();
+  await expect(menu(phone, 'Library')).toHaveAttribute('aria-current', 'page');
+});
+
+test('a search always leads on: to Nell, to the wish list, or to putting it in by hand', async ({ phone }) => {
+  await searchBox(phone).fill('dune');
+  await expect(phone.locator('.results .bookrow').first()).toContainText('Dune');
+  await expect(phone.getByRole('link', { name: 'Ask Nell' })).toHaveAttribute('href', '/ask?q=dune');
+  await expect(phone.getByRole('link', { name: 'Wish list' })).toHaveAttribute('href', '/wishes?add=dune');
+  await searchBox(phone).fill('dume');
+  await expect(phone.getByRole('heading', { name: 'Perhaps one of these' })).toBeVisible();
+  await searchBox(phone).fill('zebra');
+  await expect(phone.getByRole('heading', { name: 'Nothing found for “zebra”' })).toBeVisible();
+  await phone.getByRole('button', { name: 'We have it' }).tap();
+  await expect(phone.getByRole('dialog', { name: 'Which book do you have?' }).getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
+});
+
+test('a wish that was bought goes next to its series', async ({ phone }) => {
+  await phone.goto('/wishes');
+  await phone.getByRole('button', { name: 'Children of Dune' }).tap();
+  await phone.getByRole('button', { name: 'I bought it' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Where will Children of Dune stand?' });
+  await expect(sheet).toContainText('Number 1 of Dune stands here');
+  await sheet.getByRole('button', { name: 'Put it here: ' }).tap();
+  await expect(phone.getByRole('status')).toContainText('Children of Dune is in your library');
+  await menu(phone, 'Library').tap();
+  await searchBox(phone).fill('children of dune');
+  await expect(phone.locator('.results .bookrow')).toContainText('left section');
+});
+
 test('a wish is asked for once, not again on the way back', async ({ phone }) => {
   await searchBox(phone).fill('Piranesi');
-  await phone.getByRole('link', { name: 'Add to wish list' }).tap();
-  const sheet = phone.getByRole('dialog', { name: 'Which book?' });
+  await phone.getByRole('link', { name: 'Wish list' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Which book would you like?' });
   await sheet.getByRole('button', { name: 'Piranesi Susanna Clarke' }).tap();
   await expect(sheet).toHaveCount(0);
   await phone.getByRole('link', { name: 'All series' }).tap();

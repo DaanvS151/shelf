@@ -34,7 +34,7 @@ export interface Around {
   side: string;
 }
 
-const AROUND: Record<string, string> = { clock: 'a tall station clock on the wall, which shows the time', ball: 'a big silver exercise ball' };
+const AROUND: Record<string, string> = { clock: 'a tall station clock on the wall, which shows the time' };
 
 /** In words for the librarian, without what is known as an ornament of this bookcase already. */
 export function roundTheRoom(library: Library, unit: Unit | undefined, around: Around[] = []): string {

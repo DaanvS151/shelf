@@ -1,16 +1,19 @@
 /** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
-import { Box, Check, Heart, Keyboard, Mic, RotateCcw, Send, Volume2, VolumeX } from "lucide-react";
+import { BookUp, Box, Check, Heart, Keyboard, Mic, RotateCcw, Send, Undo2, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Named } from "../api";
 import type { Library } from "../data/library";
 import type { Id } from "../data/types";
 import { putOnList, takeOffList } from "../lib/listing";
+import { inHand, toldIn, type Told } from "../lib/loans";
 import { nameOf, persona, personaOf } from "../lib/persona";
+import { lendTo, putBack } from "../lib/placing";
 import { go, reducedMotion } from "../lib/router";
 import { canHear, useSpeaker, useWait, type Said, type Talk } from "../lib/talk";
 import { settings } from "../lib/voice";
 import { wished, wishesIn } from "../lib/wishes";
-import { copiesLine, Link, placeLine, statusLine } from "./Bits";
+import { copiesLine, howSure, Link, placeLine, statusLine } from "./Bits";
 import { BookCover, Cover } from "./Cover";
 import { Face } from "./Faces";
 import { Spine } from "./Spine";
@@ -130,10 +133,10 @@ export function TalkButton({
   const wait = useWait(talk);
   const label = {
     idle: talk.answer
-      ? "Tap and ask on"
+      ? "Tap to ask more"
       : `Ask ${nameOf(persona.room)}`,
-    listening: talk.heard ? "Tap when you’re done" : "Listening. Tap to stop.",
-    thinking: wait.line,
+    listening: talk.heard ? "Tap to send" : "Listening. Tap to send.",
+    thinking: `${wait.line}. Tap to stop.`,
     answering: settings.sound ? "Tap to interrupt" : "Tap to stop",
   }[talk.phase];
   const press = () =>
@@ -174,11 +177,14 @@ export function Mentioned({
   library,
   ids,
   things = [],
+  copy,
   onPick,
 }: {
   library: Library;
   ids: Id[];
   things?: Id[];
+  /** The one in their hand: its own cover, not that of another copy. */
+  copy?: Id;
   /** Instead of opening its page. */
   onPick?: (work: Id) => void;
 }) {
@@ -208,7 +214,7 @@ export function Mentioned({
               <span>
                 <b>{library.titleOf(item)}</b>
                 <small>{placeLine(item)}</small>
-                {!item.copy && <small>Not confirmed yet</small>}
+                {!item.copy && (item.label || item.question?.candidate) && <small>{howSure(item)}</small>}
               </span>
             </Link>
           )}
@@ -225,7 +231,7 @@ export function Mentioned({
                 ((e) => (e.preventDefault(), onPick(book.work.id)))
               }
             >
-              <BookCover book={book} width={38} />
+              <BookCover book={book} width={38} copy={copy} />
               <span>
                 <b>{book.work.title}</b>
                 <small>
@@ -235,6 +241,40 @@ export function Mentioned({
                 </small>
               </span>
             </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Books of theirs they said were lent, or have come back. Nothing is noted before they tap it. */
+export function Loaned({ library, told, onPick }: { library: Library; told: Told[]; onPick?: (work: Id) => void }) {
+  if (!told.length) return null;
+  return (
+    <ul className="wished">
+      {told.map(({ book: id, copy, to, noted }) => {
+        const book = library.book(id)!;
+        const { title } = book.work;
+        const place = library.placeOf(copy);
+        return (
+          <li key={copy.id}>
+            <Link to={`/book/${id}?copy=${copy.id}`} className="wished__book" onClick={onPick && ((e) => (e.preventDefault(), onPick(id)))}>
+              <BookCover book={book} width={34} copy={copy.id} />
+              <span>
+                <b>{title}</b>
+                <small>{(!noted && statusLine(copy)) || (book.copies.length > 1 && place ? placeLine(place) : book.byline)}</small>
+              </span>
+            </Link>
+            {noted ? (
+              <span className="chip is-on">
+                <Check aria-hidden /> {to ? `Lent to ${to}` : "It’s back"}
+              </span>
+            ) : (
+              <button type="button" className="chip" aria-label={to ? `Lend ${title} to ${to}` : `${title} is back`} onClick={() => (to ? lendTo(copy, to) : putBack(library, copy))}>
+                {to ? <BookUp aria-hidden /> : <Undo2 aria-hidden />} {to ? `Lend to ${to}` : "It’s back"}
+              </button>
+            )}
           </li>
         );
       })}
@@ -312,11 +352,12 @@ export function Answer({
     if (length && away() < 2) shown.current = all.length;
   }, [all.length, length]);
   if (!all.length) {
-    if (!starters) return <div className="answer" />;
+    if (!starters) return <div className="answer">{talk.ear && <p className="answer__heard" role="status">{talk.ear}</p>}</div>;
     const [{ key }] = persona.room;
     return (
       <div className="answer answer--start">
         <Face who={key} size={92} />
+        {talk.ear && <p role="status">{talk.ear}</p>}
         <p className="answer__text">{listening ? "I’m listening. Ask me anything." : "What would you like to know?"}</p>
         <p className="answer__starters">
           {starters.map((question) => (
@@ -328,6 +369,8 @@ export function Answer({
       </div>
     );
   }
+  const told = toldIn(library, talk.phase === "answering" ? [] : (last?.said ?? []), last);
+  const lent = told.map(({ book }) => book);
   return (
     <>
       <div
@@ -379,8 +422,10 @@ export function Answer({
             )}
           </div>
         ))}
+        {talk.ear && <p className="answer__heard" role="status">{talk.ear}</p>}
       </div>
-      <Mentioned library={library} ids={last?.said.flatMap((s) => s.books) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} onPick={onPick} />
+      <Mentioned library={library} ids={last?.said.flatMap((s) => s.books).filter((id) => !lent.includes(id)) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} copy={inHand(library, last?.about)} onPick={onPick} />
+      <Loaned library={library} told={told} onPick={onPick} />
       {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last).flat()} />}
     </>
   );
@@ -389,13 +434,15 @@ export function Answer({
 /** For when talking isn't an option. */
 export function TypeQuestion({
   talk,
+  placeholder = "Type a question",
   onTyping,
 }: {
   talk: Talk;
+  placeholder?: string;
   /** Told when the field appears or goes, so the talk button can make room. */
   onTyping?: (typing: boolean) => void;
 }) {
-  const [typing, setTyping] = useState(!canHear() || Boolean(talk.draft.current));
+  const [typing, setTyping] = useState(!canHear() || talk.byHand || Boolean(talk.draft.current));
   const [text, setText] = useState(talk.draft.current);
   talk.draft.current = text;
   const field = useRef<HTMLInputElement>(null);
@@ -406,11 +453,11 @@ export function TypeQuestion({
         type="button"
         className="round"
         aria-label="Type a question"
-        onClick={() => (
-          setTyping(true),
-          setText(talk.type()),
-          setTimeout(() => field.current?.focus(), 40)
-        )}
+        onClick={() => {
+          // At once, or the first letters get lost.
+          flushSync(() => (setTyping(true), setText(talk.type())));
+          field.current?.focus();
+        }}
       >
         <Keyboard />
       </button>
@@ -436,7 +483,7 @@ export function TypeQuestion({
         ref={field}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Type a question"
+        placeholder={placeholder}
         aria-label="Your question"
         enterKeyHint="send"
         autoComplete="off"

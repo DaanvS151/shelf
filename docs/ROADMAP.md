@@ -212,7 +212,7 @@ gets a simple room in 3D by itself.
 - Picture books are thin, with little on the spine. Two or three photos per shelf, and expect more
   questions than elsewhere.
 - Books that stand with the cover to the front are read from their cover, which goes better.
-- Crates and piles can't be read. Those books go in by hand, or with the lens and "We do have it".
+- Crates and piles can't be read. Those books go in by hand, or with the lens and "We have it".
 - *To build:* a mark "for the children" on a place, so that the librarian knows what to suggest at
   bedtime, and Jo March as the one who answers there.
 

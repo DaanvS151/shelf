@@ -14,25 +14,24 @@ WORK, TEXTURES, OUT, SNAPSHOT = (Path(a) for a in sys.argv[1:5])
 MM = 0.001
 # Where you can stand: walls, and a ceiling that may slope down to the right.
 ROOMS = {
-    "blue-room": {"left": -0.62, "right": 3.32, "back": 4.7, "ceiling": 2.72, "slope": 0},
-    "loft": {"left": 0.0, "right": 1.99, "back": 4.4, "ceiling": 3.38, "slope": 0.7548},
+    "blue-room": {"left": -0.055, "right": 3.32, "back": 4.7, "ceiling": 2.63, "slope": 0},
+    "loft": {"left": -0.012, "right": 1.985, "back": 4.4, "ceiling": 3.32, "slope": 0.7548},
 }
 # Where most of the light comes from, and what can be tapped besides the things on the shelves:
 # its foot, its turn round its own height, and its size (see app/src/twin/decor).
 FROM = {
-    "blue-room": {"day": [-0.62, 1.5, 1.68], "evening": [1.12, 2.155, 1.75]},
-    "loft": {"day": [1.7, 2.3, 3.4], "evening": [0.103, 2.22, 0.95]},
+    "blue-room": {"day": [-0.055, 1.39, 1.755], "evening": [1.12, 1.99, 1.975]},
+    "loft": {"day": [1.0, 1.35, 3.3], "evening": [1.65, 1.6, 1.32]},
 }
 FIXTURES = {
     "blue-room": [
-        {"kind": "ball", "at": [-0.25, 0.29, 0.34], "size": [0.65, 0.65, 0.65]},
         {"kind": "clock", "at": [3.2535, 1.315, 1.05], "turn": -math.pi / 2, "size": [0.62, 0.93, 0.004]},
     ],
-    "loft": [{"kind": "chess", "at": [0.40, 0.6206, 1.02], "turn": math.radians(-9), "size": [0.592, 0.16, 0.592]}],
+    "loft": [{"kind": "chess", "at": [0.775, 0.5406, 0.708], "turn": math.radians(55), "size": [0.572, 0.16, 0.572]}],
 }
 # Blender gives the ornaments a simple shape, so that their shadows are baked. In the app they are
 # alive, so those shapes are taken out again: the whole material, or only what is in their place.
-STAND_INS = {"terracotta", "petals", "tin", "stone", "silver@front", "clock"}
+STAND_INS = {"terracotta", "petals", "tin", "stone", "clock"}
 SHARED = {"white": "air freshener", "toy-green": "green metal tin"}
 
 

@@ -1,5 +1,5 @@
 /** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
-import type { LibrarianEvent, Named } from '../api';
+import type { LibrarianEvent, Loan, Named } from '../api';
 import { fold, sortable, within, type Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
 import { keep } from '../lib/keep';
@@ -16,10 +16,11 @@ interface Told {
   character: string;
   own: string[];
   guest: boolean;
-  /** How they do that in a room, and where a copy of them goes wrong. */
+  /** How they do that in a room, and what they look at and where a copy of them goes wrong. */
   agrees: string;
   differs: string;
-  wrong: string;
+  manner: string;
+  lines: string[];
   /** What they call the others and make of them. */
   calls: Record<string, string>;
   regards: Record<string, string>;
@@ -33,12 +34,15 @@ export interface Prompts {
   /** Right beside each question: how to put a book on the wish list. */
   reminder: string;
   room: string;
+  /** Talks from other evenings, and what stands above them. */
+  overheard: string[];
+  overheardBefore: string;
   voice: string;
   screen: string;
   roomVoice: string;
   roomScreen: string;
   personas: Record<string, Told>;
-  between: { moves: Record<string, string>; agreeing: string[]; neither: string[]; answers: string; short: string; round: string; vote: string; knows: string; noOpinion: string };
+  between: { moves: Record<string, string>; agreeing: string[]; neither: string[]; answers: string; ways: string[]; heard: string; lines: number; short: string; round: string; vote: string; knows: string; noOpinion: string };
   lens: string;
   reader: string;
   colours: Record<string, string>;
@@ -54,6 +58,11 @@ function numberOf(numbers: Map<Id, number>, key: Id): number {
   return numbers.get(key)!;
 }
 
+/** Only what stands out: most books are neither thin nor thick. In words, because what stands in the catalogue is said aloud. */
+const THICK: [number, string][] = [[12, 'very thin'], [20, 'thin'], [42, ''], [55, 'thick']];
+const thickness = (mm: number) => (THICK.find(([most]) => mm < most) ?? [0, 'very thick'])[1];
+const spoken = (day: string) => new Date(`${day.slice(0, 10)}T12:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
@@ -65,7 +74,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
     const state = data.states.find((s) => s.user === data.me && s.work === copy.work);
     const series = library.seriesWith(copy.work)[0];
     const at = series?.volumes.find((v) => v.work === copy.work);
-    const thick = item && (item.box || item.size) && Math.abs(item.lean ?? 0) <= 6 ? `${Math.round(sizeOf(item)[0])} mm thick` : '';
+    const thick = item && (item.size || (item.box && Math.abs(item.lean ?? 0) <= 6)) ? thickness(sizeOf(item)[0]) : '';
     return [
       `b${numberOf(numbers, copy.work)} ${book.work.title}`,
       book.authors.slice(0, 2).map((a) => a.name).join(', '),
@@ -75,7 +84,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       copy.contents && `contains ${copy.contents.filter((w) => w !== copy.work).flatMap((w) => library.works.get(w)?.title ?? []).join(', ')}`,
       [thick, item?.colour && colours[item.colour]].filter(Boolean).join(', '),
       item?.where.spot,
-      copy.loan ? `LENT TO ${copy.loan.to} SINCE ${copy.loan.since}` : AWAY[copy.status],
+      copy.loan ? `LENT TO ${copy.loan.to} SINCE ${spoken(copy.loan.since)}` : AWAY[copy.status],
       READ[state?.status ?? ''],
       state?.rating && `they gave it ${state.rating} of 5`,
     ]
@@ -149,7 +158,8 @@ export function perhapsHere(library: Library, numbers: Map<Id, number>, text: st
 
 const NUMBERS = String.raw`([bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)`;
 const PLUS = String.raw`(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])`;
-const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|\[\s*(?:${PLUS}|[-–—−])([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
+const LENT = String.raw`[\[(]\s*${NUMBERS}\s*[,:|]?\s*(lent|lend|loaned|back|returned)\b(?:\s+out\b)?(?:\s+to\b)?\s*[:|]?\s*([^\])\n]*?)\s*[\])]`;
+const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|${LENT}|\[\s*${NUMBERS}\b[^\]\n]*\]|\[\s*(?:${PLUS}|[-–—−])([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
 /** What may still become a mark waits for the rest. */
 const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bos]\d|wish)[^)\n]{0,200}|[bos]|w|wi|wis)?)?$/i;
 /** "[!Stoner | John Williams]": this one they want on the list now. */
@@ -167,23 +177,29 @@ function wished(mark: string): Named | undefined {
 /**
  * Takes the marks out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book, "[o5]" is an
  * ornament and "[s7]" a spine nobody has confirmed. "[+Stoner | John Williams]" is a book that isn't here; with
- * ! for + it goes on the wish list at once, and with - it goes off it; those are too useful to lose over a missing plus or the wrong brackets. The server reads the same marks (ai/librarian.py).
+ * ! for + it goes on the wish list at once, and with - it goes off it. "[b12 lent to Maria]" and "[b12 back]" are a
+ * loan they told about. Those are too useful to lose over a missing plus or the wrong brackets. The server reads the
+ * same marks (ai/librarian.py; both are tested with backend/tests/ai/loan_marks.json).
  */
 export class Citations {
   private held = '';
   constructor(private readonly works: Map<number, Id>) {}
 
-  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { thing: Id } | { wish: Named }> {
+  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { thing: Id } | { wish: Named } | { loan: Loan }> {
     this.held += text;
     for (;;) {
       const mark = MARK.exec(this.held);
       if (!mark) break;
       if (mark.index) yield { text: this.held.slice(0, mark.index) };
       this.held = this.held.slice(mark.index + mark[0].length);
-      const [, square, round, plus, plusRound, bare] = mark;
-      for (const n of (square ?? round ?? '').match(/\d+/g) ?? []) {
+      const [, square, round, lent, how, name, more, plus, plusRound, bare] = mark;
+      const back = /^(back|returned)$/i.test(how ?? '');
+      const to = back ? undefined : name;
+      for (const n of (square ?? round ?? lent ?? more ?? '').match(/\d+/g) ?? []) {
         const known = this.works.get(Number(n));
-        if (known) yield known.startsWith('item:') ? { thing: known.slice(5) } : { book: known };
+        if (!known) continue;
+        if (known.startsWith('item:')) yield { thing: known.slice(5) };
+        else yield back || to ? { loan: { book: known, ...(to && { to }) } } : { book: known };
       }
       const wish = wished(plus ?? plusRound ?? bare ?? '');
       if (wish) yield { wish: { ...wish, ...(PUT.test(mark[0]) && { put: true }), ...(OFF.test(mark[0]) && { off: true }) } };
@@ -208,9 +224,8 @@ const talks = new Map<string, Talk>();
 
 /** What was said before this page was loaded again, as the app kept it (lib/talk.ts). */
 function before(conversation: string, persona: string, library: Library): Before[] {
-  const kept = JSON.parse(keep.get('talk') ?? '{}') as { id?: string; past?: Exchange[] };
-  if (kept.id !== conversation) return [];
-  return (kept.past ?? [])
+  const kept = ['talk', 'room', 'lens'].map((name) => JSON.parse(keep.get(name) ?? '{}') as { id?: string; past?: Exchange[] });
+  return (kept.find(({ id }) => id === conversation)?.past ?? [])
     .filter((exchange) => heardIn(exchange) && exchange.said.length)
     .flatMap((exchange) => {
       const { said, about } = exchange;
@@ -304,6 +319,7 @@ function tools(library: Library, numbers: Map<Id, number>) {
 
 const from = <T>(list: T[], first: number) => [...list.slice(first % list.length), ...list.slice(0, first % list.length)];
 const NOTES = 3; // about their own book, with one question
+const TALKS = 4; // from other evenings
 
 /** Who answers: one librarian, or a room of them (backend ai/personas.py, `briefing`). */
 export function briefing(prompts: Prompts, persona = '', turn = 0): string {
@@ -312,7 +328,7 @@ export function briefing(prompts: Prompts, persona = '', turn = 0): string {
   const told = (p: Told) =>
     [
       p.character,
-      `A copy of ${p.called} goes wrong ${p.wrong}`,
+      p.manner,
       p.own.length && `On your mind about your own book:\n${from(p.own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}`,
     ]
       .filter(Boolean)
@@ -321,7 +337,9 @@ export function briefing(prompts: Prompts, persona = '', turn = 0): string {
   if (there.length === 1) return `${manners}\n\n${told(there[0])}`;
   const people = from(there, turn);
   const room = fill(prompts.room, { example: people.at(-1)!.called, other: people[0].called, names: people.map((p) => p.called).join(', ') });
-  return [manners, room, ...people.map((p) => `## ${p.called}\n${told(p)}`)].join('\n\n');
+  const said = prompts.overheard.filter((talk) => people.some((p) => new RegExp(`\\n${p.called}(?: to |:)`).test(talk)));
+  const overheard = said.length ? [fill(prompts.overheardBefore, { talks: from(said, turn).slice(0, TALKS).join('\n\n') })] : [];
+  return [manners, room, ...people.map((p) => `## ${p.called}\n${told(p)}`), ...overheard].join('\n\n');
 }
 
 const fill = (text: string, words: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, name: string) => words[name]);
@@ -331,9 +349,9 @@ export function betweenUs({ personas, between }: Prompts, cue = '', persona = ''
   const here = persona.split(',');
   const called = (key: string) => personas[key].called;
   const parts = cue.split(',').map((part) => [...part.split(':'), '', '', '']).filter(([who]) => here.includes(who));
-  const regard = (who: string, to: string) => {
-    const calls = personas[who].calls[to];
-    return `${called(who)} on ${called(to)}: ${personas[who].regards[to] ?? between.noOpinion}${calls ? ` Calls them "${calls}".` : ''}`;
+  const regard = (who: string, to: string, named = true) => {
+    const calls = named && personas[who].calls[to];
+    return `${called(who)} on ${called(to)}: ${personas[who].regards[to] ?? between.noOpinion}${calls ? ` If a name falls, it is "${calls}".` : ''}`;
   };
   const votes = parts.filter(([, how]) => how === 'votes');
   if (votes.length) return fill(between.vote, { names: votes.map(([who]) => called(who)).join(', ') });
@@ -342,15 +360,24 @@ export function betweenUs({ personas, between }: Prompts, cue = '', persona = ''
   if (here.length < 2 || !parts.length) return about;
   const [[first, starts]] = parts;
   const spokeTo = new Map<string, string>();
+  const chance = [...cue].reduce((sum, c) => sum + c.codePointAt(0)!, 0);
   const turns = parts.flatMap(([who, how, to, size]) => {
     if (!(how in between.moves) || !here.includes(to)) return [];
     const move = fill(between.moves[how], { who: called(who), to: called(to), third: called(spokeTo.get(to) ?? first) });
     spokeTo.set(who, to);
+    if (how === 'past') return [`- ${called(who)}${size === 'short' ? between.short : ''}: ${move}`];
     const way = between.neither.includes(how) ? '' : between.agreeing.includes(how) ? ` Agrees ${personas[who].agrees}` : ` Disagrees ${personas[who].differs}`;
-    return [`- ${called(who)} to ${called(to)}${size === 'short' ? between.short : ''}: ${move}${way} (${regard(who, to)})`];
+    return [`- ${called(who)} to ${called(to)}${size === 'short' ? between.short : ''}: ${move}${way} (${regard(who, to, false)})`];
   });
-  if (!spokeTo.has(first) || !(starts in between.moves)) turns.unshift(`- ${fill(between.answers, { who: called(first) })}`);
-  turns.push(...new Set([first, ...spokeTo.keys()].map((who) => `A copy of ${called(who)} goes wrong ${personas[who].wrong}`)));
+  if (!spokeTo.has(first) || !(starts in between.moves)) {
+    const way = between.ways[chance % between.ways.length];
+    turns.unshift(`- ${fill(between.answers, { who: called(first), way: fill(way, { who: called(first) }) })}`);
+  }
+  const heard = (who: string) => {
+    const { lines } = personas[who];
+    return lines.length ? fill(between.heard, { who: called(who), lines: from(lines, chance).slice(0, between.lines).join(' / ') }) : '';
+  };
+  turns.push(...new Set([first, ...spokeTo.keys()].map((who) => `${personas[who].manner} ${heard(who)}`)));
   return [about, fill(between.round, { first: called(first), turns: turns.join('\n') })].filter(Boolean).join('\n\n');
 }
 
@@ -390,7 +417,8 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
       const words = new Citations(new Map([...talk.numbers].map(([work, n]) => [n, work])));
       const pass = (text: string, last = false) => {
         for (const part of words.feed(text, last)) {
-          if ('book' in part && !books.includes(part.book)) books.push(part.book);
+          const book = 'loan' in part ? part.loan.book : 'book' in part ? part.book : undefined;
+          if (book && !books.includes(book)) books.push(book);
           tell(part);
         }
       };

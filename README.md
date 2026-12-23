@@ -45,9 +45,10 @@ evening with a phone. Installing it at home begins with [the handover](docs/HAND
 ## What it can do
 
 **Find a book.** Search answers while you type, on the phone itself. Typing mistakes, missing
-accents and half words are forgiven. It also finds the volumes you don't have yet, wishes, and
-spines that nobody has put a name to. Nothing found? Ask about it, put it on the wish list, or add
-it by hand.
+accents, half words and names spelled the way another language does are forgiven. It also finds the
+volumes you don't have yet, wishes, and spines that nobody has put a name to. No title like that?
+Then it looks for the words in what the books are about. And from every search you can ask the
+librarian, put it on the wish list, or add it by hand.
 
 **Start at home.** The first screen goes from what people come for to what can wait: search or ask,
 a shelf to browse along, all titles, what you are reading and what is off the shelves, the bookcases

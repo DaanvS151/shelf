@@ -288,7 +288,10 @@ function withPhone(speech: SpeechRecognition, ear: Ear): Hearing {
     queueMicrotask(end);
   }
   return {
-    stop: () => speech.stop(),
+    stop: () => {
+      speech.stop();
+      setTimeout(end, 1500); // some never say that they stopped
+    },
     cancel: () => {
       over = true;
       speech.abort();

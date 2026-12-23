@@ -3,9 +3,9 @@
  *
  * It draws only while something moves, so a phone in your hand stays cool.
  */
-import { Box3, type BufferGeometry, CustomToneMapping, Matrix4, type Mesh, PerspectiveCamera, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Box3, type BufferGeometry, CustomToneMapping, type Mesh, PerspectiveCamera, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Id, Unit } from '../data/types';
-import { asItIs, blocksOf, footOf, solidsOf, sorted, shelfAt, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
+import { asItIs, blocksOf, footOf, printed, solidsOf, sorted, shelfAt, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
 import { CloseUps, type Wanted } from './close';
 import { maker, ornamentsOf, type Placed } from './decor';
@@ -211,7 +211,7 @@ export class Stage {
     for (const key of ['left', 'right', 'back', 'ceiling'] as const) room.bounds[key] *= key === 'ceiling' ? tall : scale;
     this.scene.add(room.group);
     this.spaces = spacesOf(unit);
-    this.books = new Books(solidsOf(library, unit), room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => library.titleOf(s.item));
+    this.books = new Books(solidsOf(library, unit), room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => printed(library, s.item));
     this.scene.add(this.books.mesh);
     this.closeUps = new CloseUps(this.renderer, this.books, () => this.wake());
     this.time = time;
@@ -255,7 +255,7 @@ export class Stage {
           this.wake();
         },
       };
-      const front = !placed.onShelf && placed.spec.kind !== 'chess';
+      const front = !placed.onShelf;
       const kit = new Kit({ mood: room.mood, spines: room.spines, unit: { width: unit.width * MM, height: unit.height * MM }, from: room.from, alone: false, front }, this.sounds, this.calm, (text) => this.hooks.say(text), books);
       try {
         const make = await maker(placed.spec.kind);
@@ -275,7 +275,7 @@ export class Stage {
         if (this.found && !placed.of.some((id) => this.found!.has(id))) kit.back.value = 1;
         this.things.push(thing);
         this.scene.add(ornament.group);
-        if (this.order === 'real' && (placed.onShelf || placed.rows.length)) this.place(false); // the books stand back a little behind it
+        if (this.order === 'real' && placed.onShelf) this.place(false); // the books stand back a little behind it
         this.wake();
         if (this.called && !this.called.there && placed.of.includes(this.called.id)) this.play(thing);
       } catch (error) {
@@ -318,10 +318,7 @@ export class Stage {
   private roofOver = (x: number, y: number) => this.spaceOf(x, y)?.tallest ?? Infinity;
 
   private footprints(): Footprint[] {
-    return this.things.flatMap(({ placed: { at, onShelf, rows }, ornament: { size } }) => {
-      if (onShelf) return [[at[0] - size[0] / 2, at[1], at[0] + size[0] / 2, at[1] + size[1], size[2] + 0.012] satisfies Footprint];
-      return rows.map((row): Footprint => [row[0][0] - 0.012, row[0][1], row.at(-1)![0] + 0.012, row[0][1] + 0.08, 0.042]);
-    });
+    return this.things.filter((t) => t.placed.onShelf).map(({ placed: { at }, ornament: { size } }): Footprint => [at[0] - size[0] / 2, at[1], at[0] + size[0] / 2, at[1] + size[1], size[2] + 0.012]);
   }
 
   /** The books changed but the bookcase didn't: the camera, the room and the book in your hand stay. Resolves like `show`. */
@@ -337,7 +334,7 @@ export class Stage {
     }
     this.shown = shown;
     const { unit, library } = shown;
-    this.books = new Books(solidsOf(library, unit), this.room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => library.titleOf(s.item));
+    this.books = new Books(solidsOf(library, unit), this.room, { width: unit.width * MM, height: unit.height * MM }, sheet && shown.atlas, sheet, (s) => printed(library, s.item));
     this.scene.add(this.books.mesh);
     this.closeUps = new CloseUps(this.renderer, this.books, () => this.wake());
     this.place(false);
@@ -953,25 +950,18 @@ export class Stage {
   /** The ornament under a finger: what it really covers, and from afar a little round it. */
   private thingAt(x: number, y: number): Thing | undefined {
     const ray = this.rayAt(x, y);
-    const [box, inverse, hit] = [new Box3(), new Matrix4(), new Vector3()];
+    const [box, hit] = [new Box3(), new Vector3()];
     let best: Thing | undefined;
     let nearest = Infinity;
     const aside = this.room ? this.room.mood.aside.value > 0.5 : false;
     for (const thing of this.things) {
       if (!thing.there) continue;
       const { size, group } = thing.ornament;
-      const boxes = [box.clone().set(new Vector3(-size[0] / 2, 0, -size[2] / 2), new Vector3(size[0] / 2, size[1], size[2] / 2)).applyMatrix4(group.matrixWorld)];
-      if (!thing.placed.onShelf && aside) boxes.length = 0; // it has stepped out of the way
-      for (const row of thing.placed.rows) {
-        const [first, last] = [row[0], row.at(-1)!];
-        boxes.push(new Box3(new Vector3(first[0] - 0.012, first[1], first[2] - 0.02), new Vector3(last[0] + 0.012, last[1] + 0.085, last[2] + 0.02)));
-      }
-      for (const b of boxes) {
-        const local = ray.ray.clone().applyMatrix4(inverse.identity());
-        if (!local.intersectBox(b.expandByScalar(4 * this.scaleAt(this.view.d)), hit)) continue;
-        const far = hit.distanceTo(this.camera.position);
-        if (far < nearest) [best, nearest] = [thing, far];
-      }
+      if (!thing.placed.onShelf && aside) continue; // it has stepped out of the way
+      box.set(new Vector3(-size[0] / 2, 0, -size[2] / 2), new Vector3(size[0] / 2, size[1], size[2] / 2)).applyMatrix4(group.matrixWorld);
+      if (!ray.ray.intersectBox(box.expandByScalar(4 * this.scaleAt(this.view.d)), hit)) continue;
+      const far = hit.distanceTo(this.camera.position);
+      if (far < nearest) [best, nearest] = [thing, far];
     }
     return best;
   }

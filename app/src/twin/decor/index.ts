@@ -2,13 +2,12 @@
 import type { Library } from '../../data/library';
 import type { Id, Item, Unit } from '../../data/types';
 import { picture } from '../../api';
-import { kindOf, whatIs } from './kinds';
+import { kindOf } from './kinds';
 import type { Maker, Spec } from './kit';
 
 /** Each is fetched when it is needed for the first time. */
 const MAKERS: Record<string, () => Promise<{ default: Maker }>> = {
   standee: () => import('./standee'),
-  ball: () => import('./ball'),
   buddha: () => import('./buddha'),
   butterflies: () => import('./butterflies'),
   chess: () => import('./chess'),
@@ -37,15 +36,13 @@ export interface Fixture {
 
 export interface Placed {
   id: Id;
-  /** What it stands for in the library: itself, all the pieces of the chess set, or what was seen on the shelves of something in the room. */
+  /** What it stands for in the library: itself, all the pieces of the chess set, or nothing when it belongs to the room. */
   of: Id[];
   spec: Spec;
   at: [x: number, y: number, z: number];
   turn: number;
   /** On a shelf it stands just behind the edge, however deep it turns out to be. */
   onShelf: boolean;
-  /** Rows of small pieces of it that stand on the shelves, in the metres of the room. */
-  rows: [x: number, y: number, z: number][][];
 }
 
 const MM = 0.001;
@@ -64,57 +61,25 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
   const onShelves: Placed[] = [];
   const inRoom: Placed[] = [];
   const chess: Item[] = [];
-  const seen = new Map<string, Id[]>(); // of what stands in the room itself
   for (const shelf of unit.compartments) {
     for (const item of library.itemsOn(shelf.id)) {
       const kind = item.kind === 'prop' ? kindOf(item) : undefined;
       if (!kind || !item.box) continue;
-      if (kind !== 'chess' && fixtures.some((f) => f.kind === kind)) {
-        seen.set(kind, [...(seen.get(kind) ?? []), item.id]);
-        continue;
-      }
       if (kind === 'chess') {
         chess.push(item);
         continue;
       }
       const spec = specOf(item, (shelf.depth ?? unit.depth) * MM - 0.03);
-      if (spec) onShelves.push({ id: item.id, of: [item.id], spec, at: [((item.box[0] + item.box[2]) / 2) * MM, tall - item.box[3] * MM, 0], turn: 0, onShelf: true, rows: [] });
+      if (spec) onShelves.push({ id: item.id, of: [item.id], spec, at: [((item.box[0] + item.box[2]) / 2) * MM, tall - item.box[3] * MM, 0], turn: 0, onShelf: true });
     }
   }
   for (const f of fixtures) {
     if (!canMake(f.kind)) continue;
     const at: [number, number, number] = [f.at[0] * scale.wide, f.at[1] * scale.tall, f.at[2] * scale.wide];
     const spec: Spec = { kind: f.kind, label: '', size: [f.size[0], f.size[1]], deepest: f.size[2] };
-    const turn = f.turn ?? 0;
-    const placed: Placed = { id: `room-${f.kind}`, of: f.kind === 'chess' ? chess.map((p) => p.id) : (seen.get(f.kind) ?? []), spec, at, turn, onShelf: false, rows: [] };
-    if (f.kind === 'chess') {
-      if (!chess.length) continue;
-      const stands = rowsOf(chess, tall);
-      placed.rows = Object.values(stands);
-      // The maker works in the metres of the ornament itself.
-      const [c, s] = [Math.cos(-turn), Math.sin(-turn)];
-      spec.spots = Object.fromEntries(
-        Object.entries(stands).map(([name, row]) => [name, row.map(([x, y, z]) => [c * (x - at[0]) + s * (z - at[2]), y - at[1], -s * (x - at[0]) + c * (z - at[2])] as [number, number, number])]),
-      );
-    }
-    inRoom.push(placed);
+    const chessmen = f.kind === 'chess' ? chess.map((p) => p.id) : [];
+    if (f.kind === 'chess' && !chessmen.length) continue;
+    inRoom.push({ id: `room-${f.kind}`, of: chessmen, spec, at, turn: f.turn ?? 0, onShelf: false });
   }
   return [...inRoom, ...onShelves];
-}
-
-/** Where the chess pieces stand in their two rows: sixteen each, from the left, just before the books. */
-function rowsOf(pieces: Item[], tall: number): Record<string, [number, number, number][]> {
-  const out: Record<string, [number, number, number][]> = {};
-  const board = /board/i;
-  const dark = pieces.filter((p) => /black|dark/i.test(whatIs(p) ?? '') && !board.test(whatIs(p) ?? ''));
-  const light = pieces.filter((p) => !dark.includes(p) && !board.test(whatIs(p) ?? ''));
-  for (const [name, row] of [['dark', dark], ['light', light]] as const) {
-    if (!row.length) continue;
-    const left = Math.min(...row.map((p) => p.box![0]));
-    const right = Math.max(...row.map((p) => p.box![2]));
-    const foot = Math.max(...row.map((p) => p.box![3]));
-    const each = (right - left) / 16;
-    out[name] = Array.from({ length: 16 }, (_, n) => [(left + each * (n + 0.5)) * MM, tall - foot * MM, -0.02]);
-  }
-  return out;
 }

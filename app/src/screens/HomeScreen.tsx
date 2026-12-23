@@ -1,8 +1,8 @@
 /** A bookcase in its room, search, and every way to the books. */
-import { ChevronRight, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AddBook } from '../components/AddBook';
-import { BookRow, Empty, GhostRow, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
+import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
 import { Faces } from '../components/Faces';
 import { Hero } from '../components/Hero';
 import { Reading } from '../components/Reading';
@@ -28,18 +28,20 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
     setAt(route);
     setText(route.query.get('q') ?? '');
   }
-  const had = useRef(text !== '');
+  /** Whether the search has a step of its own in the history, for back to end it. */
+  const stepped = useRef(false);
   const wanted = useDeferredValue(text);
   const field = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => library.search(wanted, MOST), [library, wanted]);
-  const searching = text.trim() !== '';
+  const found = useMemo(() => library.find(wanted, MOST), [library, wanted]);
+  const searching = Boolean(text.trim() && wanted.trim()); // home stays until there is something to show
   const answer = useAnswerWaits('talk');
   const tall = useTall();
   const rooms = library.data.units.length > 0 && !searching;
 
+  useEffect(() => void (stepped.current = route.query.has('q')), [route]);
   useEffect(() => {
-    (text && !had.current ? push : note)(text ? `/?q=${encodeURIComponent(text)}` : '/');
-    had.current = text !== '';
+    (text && !stepped.current ? push : note)(text ? `/?q=${encodeURIComponent(text)}` : '/');
+    if (text) stepped.current = true;
   }, [text]);
   useEffect(() => {
     if (route.query.has('find')) field.current?.focus(); // sent here to type a title
@@ -76,7 +78,8 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
             onSubmit={(e) => {
               e.preventDefault();
               field.current?.blur();
-              if (hits.length === 1 && hits[0].kind === 'book') go(`/book/${hits[0].book.work.id}`);
+              const [first, second] = found.hits;
+              if (first?.kind === 'book' && !second && !found.perhaps) go(`/book/${first.book.work.id}`);
             }}
           >
             <Search aria-hidden />
@@ -84,7 +87,7 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
               ref={field}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={library.owned.length ? `Search ${plural(library.owned.length, 'book')}` : 'Search'}
+              placeholder="Title, author or series"
               aria-label="Search the library"
               type="search"
               enterKeyHint="search"
@@ -115,7 +118,7 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
           No connection. {waiting ? `${plural(waiting, 'change')} will be sent later.` : 'Everything here still works.'}
         </p>
       )}
-      {searching ? <Results library={library} hits={hits} text={wanted.trim()} /> : <Front library={library} />}
+      {searching ? <Results library={library} found={found} text={wanted.trim()} /> : <Front library={library} />}
     </main>
   );
 }
@@ -139,37 +142,59 @@ function numbersOf(library: Library, hits: Hit[]): Map<Book, number> {
   return out;
 }
 
-/** Drawn again when there are other hits, not with every letter. */
-const Results = memo(function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
+/** Where to go from a search, whatever it found. Asking is the main one when that was nothing. */
+function WaysOn({ library, text, main }: { library: Library; text: string; main?: boolean }) {
   const [adding, setAdding] = useState(false);
+  const soft = main ? 'button button--soft' : 'chip';
+  return (
+    <>
+      <p className={main ? 'buttons' : 'chips'}>
+        <Link className={main ? 'button' : 'chip'} to={`/ask?q=${encodeURIComponent(text)}`}>
+          Ask {nameOf(persona.room)}
+        </Link>
+        <Link className={soft} to={`/wishes?add=${encodeURIComponent(text)}`}>
+          Wish list
+        </Link>
+        <button type="button" className={soft} onClick={() => setAdding(true)}>
+          We have it
+        </button>
+      </p>
+      {adding && <AddBook library={library} title={text} onClose={() => setAdding(false)} />}
+    </>
+  );
+}
+
+/** A long run of volumes that aren't here is folded, for what comes after it… */
+const FEW = 3;
+/** …until somebody wants to see it; kept for when they come back from one of them. */
+let unfolded = '';
+
+/** Drawn again when there are other hits, not with every letter. */
+const Results = memo(function Results({ library, found: { hits, perhaps }, text }: { library: Library; found: { hits: Hit[]; perhaps: boolean }; text: string }) {
+  const [open, setOpen] = useState(unfolded);
   const unknown = library.unread.length;
   if (!hits.length) {
     return (
-      <Empty title={`No “${text}” on your shelves`}>
-        <p>
-          {unknown > 0 && `${plural(unknown, 'book')} on the shelves ${unknown === 1 ? "hasn't" : "haven't"} been recognised yet, so it may be one of those. `}
-          Ask the librarian about it, or keep it in mind for later.
-        </p>
-        <p className="buttons">
-          <Link className="button" to={`/ask?q=${encodeURIComponent(text)}`}>
-            Ask about it
-          </Link>
-          <Link className="button button--soft" to={`/wishes?add=${encodeURIComponent(text)}`}>
-            Add to wish list
-          </Link>
-          <button type="button" className="button button--soft" onClick={() => setAdding(true)}>
-            We do have it
-          </button>
-        </p>
-        {adding && <AddBook library={library} title={text} onClose={() => setAdding(false)} />}
+      <Empty title={`Nothing found for “${text}”`}>
+        {unknown > 0 && (
+          <p>
+            {plural(unknown, 'book')} here {unknown === 1 ? 'has' : 'have'} no name yet, so it may be {unknown === 1 ? 'that one' : 'one of those'}.
+          </p>
+        )}
+        <WaysOn library={library} text={text} main />
       </Empty>
     );
   }
   const numbered = numbersOf(library, hits);
-  const missing = new Set(hits.flatMap((hit) => (hit.kind === 'missing' ? sortable(hit.volume.title) : [])));
+  const lacking = hits.filter((hit) => hit.kind === 'missing');
+  const missing = new Set(lacking.map((hit) => sortable(hit.volume.title)));
+  const oneSeries = lacking.length > 1 && new Set(lacking.map((hit) => hit.series)).size === 1; // then they said which one
+  const end = hits.findLastIndex((hit) => hit.kind !== 'missing') + 1 + FEW;
+  const folded = open === text || hits.length < end + FEW ? 0 : hits.length - end;
   return (
     <div className="results">
-      {hits.map((hit) => {
+      {perhaps && <h2 className="results__perhaps">Perhaps {hits.length > 1 ? 'one of these' : 'this one'}</h2>}
+      {hits.slice(0, hits.length - folded).map((hit) => {
         if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} number={numbered.get(hit.book)} why={hit.why} />;
         if (hit.kind === 'missing') {
           const n = hit.volume.number;
@@ -177,9 +202,10 @@ const Results = memo(function Results({ library, hits, text }: { library: Librar
             <GhostRow
               key={`${hit.series.id}-${hit.volume.title}`}
               title={hit.volume.title}
-              // Short, as the end of a long line falls off.
-              line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}` : `part of ${hit.series.name}`}`}
-              onClick={() => go(`/series/${hit.series.id}`)}
+              line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}${oneSeries ? '' : ` of ${hit.series.name}`}` : `part of ${hit.series.name}`}`}
+              volume={hit.volume.title}
+              // In a long series it stays where it was tapped.
+              onClick={() => go(`/series/${hit.series.id}`, { level: `[data-volume=${JSON.stringify(hit.volume.title)}]` })}
             />
           );
         }
@@ -196,13 +222,22 @@ const Results = memo(function Results({ library, hits, text }: { library: Librar
             <span className="bookrow__text">
               <b>{title}</b>
               {hit.why && <span className="bookrow__why">{hit.why}</span>}
-              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : 'Not confirmed yet'}</span>
+              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : howSure(hit.item)}</span>
               <PlaceLine item={hit.item} />
             </span>
           </Link>
         );
       })}
-      {hits.length === MOST && <p className="hint gap-above">These are the best {MOST}. Another word brings the right one up.</p>}
+      {folded > 0 && (
+        <button type="button" className="results__more" onClick={() => setOpen((unfolded = text))}>
+          {folded} more that you don't have <ChevronDown aria-hidden />
+        </button>
+      )}
+      {hits.length === MOST && !folded && <p className="hint gap-above">These are the best {MOST}. Another word brings the right one up.</p>}
+      <div className="results__on">
+        <p className="hint">Not the one you mean?</p>
+        <WaysOn library={library} text={text} />
+      </div>
     </div>
   );
 });
@@ -290,7 +325,7 @@ function Front({ library }: { library: Library }) {
   if (!library.data.units.length && !library.owned.length) {
     return (
       <Empty title="Nothing on the shelves yet">
-        <p>Take one photo of a whole bookcase and the app starts reading the spines.</p>
+        <p>Take one photo of a whole bookcase, and I'll start reading the spines.</p>
         <p className="buttons">
           <Link className="button" to="/places/new">
             Add a bookcase
@@ -303,7 +338,7 @@ function Front({ library }: { library: Library }) {
   return (
     <div className="page">
       <nav className="ways" aria-label="All books">
-        <Link to="/books">A to Z</Link>
+        <Link to="/books">Titles</Link>
         <Link to="/books?sort=author">Authors</Link>
         <Link to="/series">Series</Link>
         <Link to="/books?sort=new">Newest</Link>
@@ -319,8 +354,8 @@ function Front({ library }: { library: Library }) {
             ))}
           </span>
           <span className="ask__text">
-            <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a yes or no</b>
-            <span>Each comes with a suggestion.</span>
+            <b>{plural(questions.length, 'book needs', 'books need')} a yes or no</b>
+            <span>I have a suggestion for {questions.length === 1 ? 'it' : 'each'}.</span>
           </span>
           <ChevronRight aria-hidden />
         </Link>
@@ -354,7 +389,7 @@ function Front({ library }: { library: Library }) {
                 <span>
                   {capital(unit.name)}
                   <small>
-                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${items.length} recognised` : plural(items.length, 'book')}
+                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${items.length} have a name` : plural(items.length, 'book')}
                   </small>
                 </span>
                 <ChevronRight aria-hidden />
@@ -365,7 +400,7 @@ function Front({ library }: { library: Library }) {
             <Link to="/places/new" className="wide">
               <span>
                 Add a bookcase
-                <small>One photo of the whole thing, and the app reads the spines</small>
+                <small>One photo of the whole thing, and I read the spines</small>
               </span>
               <ChevronRight aria-hidden />
             </Link>

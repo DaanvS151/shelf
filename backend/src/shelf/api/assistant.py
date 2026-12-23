@@ -152,7 +152,8 @@ async def ask(
 
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named (``{"wish"}`` when it
     isn't in the house, with ``put`` or ``off`` when the librarian changes the wish list;
-    ``{"thing"}`` for an ornament or a spine nobody has confirmed), ``{"doing"}`` while something
+    ``{"thing"}`` for an ornament or a spine nobody has confirmed; ``{"loan"}`` for a book of theirs
+    that they lent ``to`` somebody, or without that one that is back), ``{"doing"}`` while something
     is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
     """
     if not text.strip() and not photo:
@@ -331,8 +332,9 @@ async def _telling(
 
     def told(parts: Iterator[tuple[str, Any]]) -> Iterator[dict[str, Any]]:
         for kind, value in parts:
-            if kind == "book" and value not in books:
-                books.append(value)
+            book = value["book"] if kind == "loan" else value if kind == "book" else None
+            if book and book not in books:
+                books.append(book)
             yield {kind: value}
 
     async for event in events:

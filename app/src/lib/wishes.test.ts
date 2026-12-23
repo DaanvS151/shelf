@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Named } from '../api';
 import { Library } from '../data/library';
 import type { Snapshot } from '../data/types';
-import { wished, wishesIn } from './wishes';
+import { seriesOf, wished, wishesIn } from './wishes';
 
 const library = new Library({
   format: 1, revision: 1, generated: '', library: { id: 'l', name: '' }, me: 'me', people: [], rooms: [], units: [], states: [], wishlist: [],
@@ -44,4 +44,13 @@ describe('a book in an answer that isn’t here', () => {
     expect(wished(listed, { title: 'Emma', author: 'A. McCall Smith' })?.id).toBe('w');
     expect(wished(listed, { title: 'emma' })?.id).toBe('w');
   });
+});
+
+it('a new book goes with the series that lacks it, when that stands somewhere', () => {
+  const { items, ...rest } = library.data;
+  const stands = new Library({ ...rest, items: [...items, { id: 'e', kind: 'book', copy: 'c1', shelf: 'x' }] } as Snapshot);
+  expect(seriesOf(stands, { title: 'xenocide' })).toBe('s');
+  expect(seriesOf(stands, { title: 'Stoner', series: 'other' })).toBe('other');
+  expect(seriesOf(stands, { title: 'Ender’s Game' })).toBeUndefined(); // there already
+  expect(seriesOf(library, { title: 'Xenocide' })).toBeUndefined(); // nothing to stand next to
 });

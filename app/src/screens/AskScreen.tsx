@@ -1,19 +1,23 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
-import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronRight, Mic, RotateCcw, Square, SquarePen, Undo2, X } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronRight, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
 import { BookCover } from '../components/Cover';
 import { Face, Faces } from '../components/Faces';
 import { Written } from '../components/Slips';
-import { answeredAt, Mentioned, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
+import { answeredAt, Loaned, Mentioned, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
+import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { heldIn, type Id } from '../data/types';
 import { keep } from '../lib/keep';
+import { toldIn } from '../lib/loans';
 import { nameOf, persona, personaOf, portrait, type Persona } from '../lib/persona';
-import { cameBack, go, goBack, reducedMotion } from '../lib/router';
+import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
-import { answeredLater, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
+import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
+import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
+import { capital, when } from '../lib/text';
 import { wishesIn } from '../lib/wishes';
 
 const Egg = lazy(() => import('../eggs'));
@@ -76,6 +80,17 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const fresh = topic && lines.length > 0 && !busy && lines.at(-1)!.about !== about;
   const wait = useWait(talk);
   const answered = answeredLater(lines);
+  const earlier = useEarlier(talk.id);
+  /** What an answer is about, where that is something else than above it. */
+  const topicAt = (n: number) => (lines[n] && lines[n].about !== lines[n - 1]?.about ? subject(library, lines[n].about) : undefined);
+  // Others may have come since the last answer, or some have gone.
+  const last = lines.findLastIndex((e) => e.said.length > 0);
+  const news = last < 0 ? undefined : arrived(lines[last], room);
+  /** With only somebody's name in the field, the rest can be said aloud. */
+  const calling = room.some((p) => text.trim() === `${p.called},`);
+
+  // Back stops the talking first; an answer that is on its way still comes, to be read.
+  useCover(busy && talk.aloud, () => (talk.phase === 'listening' ? talk.stop() : talk.mute()));
 
   // A question from somewhere else in the app is asked once.
   const { ask: put } = talk;
@@ -195,21 +210,29 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         }}
       >
         {!lines.length && !busy ? (
-          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} onBack={talk.before && talk.bringBack} />
+          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} earlier={earlier} onOpen={talk.bringBack} />
         ) : (
           <ol aria-live="polite" aria-busy={busy}>
             {lines.map((exchange, n) => (
-              <Lines
-                key={n}
-                library={library}
-                exchange={exchange}
-                before={lines[n - 1]}
-                more={exchange === now && busy}
-                topic={exchange.about !== lines[n - 1]?.about ? subject(library, exchange.about) : undefined}
-                speaker={exchange === now ? speaker : undefined}
-                answered={answered.has(exchange)}
-                onAgain={busy ? undefined : () => (letGo(), (atEnd.current = true), talk.again(exchange))}
-              />
+              <Fragment key={n}>
+                <Lines
+                  library={library}
+                  exchange={exchange}
+                  cards={carded(lines[n - 1]).filter((id) => id !== topicAt(n - 1)?.book?.work.id)}
+                  later={lines.slice(n + 1).flatMap((e) => e.said)}
+                  more={exchange === now && busy}
+                  topic={topicAt(n)}
+                  speaker={exchange === now ? speaker : undefined}
+                  answered={answered.has(exchange)}
+                  onAgain={busy ? undefined : () => (letGo(), (atEnd.current = true), talk.again(exchange))}
+                />
+                {n === last && news && (
+                  <li className="arrived">
+                    <Faces room={room} size={26} />
+                    {news}
+                  </li>
+                )}
+              </Fragment>
             ))}
             {fresh && (
               <li className="fresh">
@@ -247,6 +270,11 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             ))}
           </div>
         )}
+        {talk.ear && (
+          <p className="chat__ear" role="status">
+            {talk.ear}
+          </p>
+        )}
         {busy && talk.aloud ? (
           <TalkButton library={library} talk={talk} count={11} />
         ) : (
@@ -281,7 +309,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
               rows={1}
               value={text}
               // Enter sends. A phone's keyboard may only say so by putting in a new line.
-              onChange={(e) => ((e.nativeEvent as InputEvent).inputType === 'insertLineBreak' ? send(text.trim()) : setText(e.target.value))}
+              onChange={(e) => ((e.nativeEvent as InputEvent).inputType === 'insertLineBreak' ? send(text.trim()) : (talk.ear && talk.type(), setText(e.target.value)))}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
                 e.preventDefault();
@@ -296,12 +324,12 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
               <button type="button" className="round composer__go composer__stop" aria-label="Stop" onClick={() => Date.now() - sent.current > TWICE && talk.stop()}>
                 <Square />
               </button>
-            ) : text.trim() || photo || !canHear() ? (
-              <button type="submit" className="round composer__go" aria-label="Send" disabled={!text.trim() && !photo}>
+            ) : (text.trim() && !calling) || photo || !canHear() ? (
+              <button type="submit" className="round composer__go" aria-label="Send" disabled={(!text.trim() || calling) && !photo}>
                 <ArrowUp />
               </button>
             ) : (
-              <button type="button" className="round composer__go" aria-label="Ask aloud" onClick={() => (letGo(), (atEnd.current = true), talk.listen())}>
+              <button type="button" className="round composer__go" aria-label="Ask aloud" onClick={() => (letGo(), (atEnd.current = true), talk.listen(text.trim(), () => setText('')))}>
                 <Mic />
               </button>
             )}
@@ -340,8 +368,10 @@ const Chips = ({ questions, onAsk, className = '' }: { questions: string[]; onAs
 interface LinesProps {
   library: Library;
   exchange: Exchange;
-  /** What was said right above it. */
-  before?: Exchange;
+  /** What had its card in the answer above it. */
+  cards: Id[];
+  /** Everything that was said after it. */
+  later: Said[];
   /** It is still being written. */
   more: boolean;
   /** What it is about, when that is something else than before. */
@@ -352,10 +382,12 @@ interface LinesProps {
   onAgain?: () => void;
 }
 
-function Lines({ library, exchange, before, more, topic, speaker, answered, onAgain }: LinesProps) {
+const carded = (exchange?: Exchange): Id[] => exchange?.said.flatMap((s) => [...s.books, ...(s.things ?? [])]) ?? [];
+
+function Lines({ library, exchange, cards: above, later, more, topic, speaker, answered, onAgain }: LinesProps) {
   const wishes = useMemo(() => wishesIn(library, exchange), [library, exchange]);
-  // A book has its card once: not again under every answer, and not when the whole talk is about it.
-  const there: (Id | undefined)[] = [subject(library, exchange.about)?.book?.work.id, ...(before?.said.flatMap((s) => [...s.books, ...(s.things ?? [])]) ?? [])];
+  // A book has its card once: not again under every answer, and not right under its own cover.
+  const there: (Id | undefined)[] = [topic?.book?.work.id, ...above];
   const anew = (ids: Id[] = []) => ids.filter((id) => !there.includes(id));
   const { said } = exchange;
   const hanging = (n: number) => Boolean(said[n]?.to) && said[n].to === said[n - 1]?.who;
@@ -383,6 +415,8 @@ function Lines({ library, exchange, before, more, topic, speaker, answered, onAg
       {said.map((turn, n) => {
         const who = personaOf(turn.who);
         const cards = cardsAt(n);
+        const told = toldIn(library, cards ?? [], { about: exchange.about, later });
+        const lent = told.map((loan) => loan.book);
         // A reply to what stands right above it hangs on that; one to something further up only shows whom it is for.
         const hangs = !exchange.slip && hanging(n);
         return (
@@ -402,7 +436,8 @@ function Lines({ library, exchange, before, more, topic, speaker, answered, onAg
             </div>
             {cards && (
               <>
-                <Mentioned library={library} ids={anew(cards.flatMap((s) => s.books))} things={anew(cards.flatMap((s) => s.things ?? []))} />
+                <Mentioned library={library} ids={anew(cards.flatMap((s) => s.books)).filter((id) => !lent.includes(id))} things={anew(cards.flatMap((s) => s.things ?? []))} />
+                <Loaned library={library} told={told} />
                 <Wished library={library} wishes={wishes.slice(n + 1 - cards.length, n + 1).flat()} />
               </>
             )}
@@ -451,11 +486,11 @@ interface OpeningProps {
   topic?: Subject;
   onAsk: (question: string) => void;
   onEgg: (who: string) => void;
-  /** There was a talk before this one. */
-  onBack?: () => void;
+  earlier: EarlierTalk[];
+  onOpen: (id: string) => void;
 }
 
-function Opening({ library, room, topic, onAsk, onEgg, onBack }: OpeningProps) {
+function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: OpeningProps) {
   const questions = useMemo(() => topic?.questions ?? starters(library, room), [library, room.length, topic]); // eslint-disable-line react-hooks/exhaustive-deps
   const many = room.length > 1;
   return (
@@ -482,12 +517,42 @@ function Opening({ library, room, topic, onAsk, onEgg, onBack }: OpeningProps) {
             ? <>Ask them anything about your books. Whoever has something to say will say it.<span className="opening__tap"> Tap a face to ask one of them.</span></>
             : room[0].line}
       </p>
-      {onBack && (
-        <button type="button" className="textlink opening__back" onClick={onBack}>
-          <Undo2 aria-hidden /> Bring the last talk back
-        </button>
-      )}
       <Chips questions={questions} onAsk={onAsk} />
+      {earlier.length > 0 && <Earlier library={library} talks={earlier} onOpen={onOpen} />}
     </div>
+  );
+}
+
+/** The last talks, from this page, the camera and the room in 3D. A tap opens one, and it goes on from there. */
+function Earlier({ library, talks, onOpen }: { library: Library; talks: EarlierTalk[]; onOpen: (id: string) => void }) {
+  const drop = (id: string) => {
+    const undo = dropTalk(id);
+    toast('Thrown away', { action: { label: 'Undo', run: undo } });
+  };
+  return (
+    <section className="earlier" aria-label="Earlier">
+      <h3>Earlier</h3>
+      <ul>
+        {talks.map(({ id, at, asked, about, past }) => {
+          const spoke = past.flatMap((e) => e.said.map((s) => s.who));
+          const who = [...new Set(spoke.length ? spoke : past.flatMap((e) => e.people ?? []))].map(personaOf);
+          const day = when(new Date(at).toISOString());
+          return (
+            <li key={id}>
+              <button type="button" className="earlier__open" onClick={() => onOpen(id)}>
+                <Faces room={who} size={34} most={2} />
+                <span>
+                  <b>{asked}</b>
+                  <small>{[subject(library, about)?.title, day].filter(Boolean).map((part, n) => (n ? part : capital(part!))).join(', ')}</small>
+                </span>
+              </button>
+              <button type="button" className="round" aria-label={`Throw away the talk that began with ${asked}`} onClick={() => drop(id)}>
+                <X />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

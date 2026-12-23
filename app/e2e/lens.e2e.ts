@@ -157,7 +157,7 @@ test('back closes the talk before the photo, also when the photo came last', asy
     window.createImageBitmap = (async (photo: ImageBitmapSource) => (await ready, open(photo))) as typeof createImageBitmap;
   });
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
-  await phone.getByRole('button', { name: /^(Ask|Tap and ask)/ }).tap();
+  await phone.getByRole('button', { name: /^(Ask|Tap to ask)/ }).tap();
   await expect(phone.locator('.answer')).toBeVisible();
   await phone.evaluate(() => window.dispatchEvent(new Event('ready')));
   await expect(phone.locator('.shot')).toBeVisible();
@@ -239,7 +239,7 @@ test('looking for a book: which way to go, and then which one it is', async ({ p
 test('the librarian answers bit by bit, and the book it names can be opened', async ({ phone, request }) => {
   const question = `Dune was good. What now? I have ${Date.now()} minutes.`; // nobody else asks this
   await searchBox(phone).fill(question);
-  await phone.getByRole('link', { name: 'Ask about it' }).tap();
+  await phone.getByRole('link', { name: 'Ask Nell' }).tap();
   const screen = phone.getByRole('main');
   await expect(screen).toContainText('the shorter book of the two.');
   await expect(screen).not.toContainText('It is called'); // it is still talking

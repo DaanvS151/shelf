@@ -66,6 +66,9 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 /** "Study · middle, 3rd shelf, left half" */
 export const placeLine = (item: Item) => [item.where.room, brief(item.where.shelf) || item.where.unit].filter(Boolean).join(' · ');
 
+/** Under the title of a spine that nobody said yes to. */
+export const howSure = (item: Item) => (item.question ? 'Needs a yes or no' : 'As far as I can read it');
+
 /** The page of what stands here: of the book, or of the spine while it has no name. */
 export function pageOf(library: Library, item: Item): string {
   const book = library.bookOf(item);
@@ -120,7 +123,7 @@ export function copiesLine(book: Book): string {
     said = room;
     return at;
   });
-  return `${copiesOf(book)}: ${short.join(' and ')}`;
+  return `${copiesOf(book)}: ${short.join(short.join().includes(', ') ? '; ' : ' and ')}`;
 }
 
 const Copies = ({ book }: { book: Book }) => (
@@ -184,7 +187,7 @@ export function VolumeShelf({ library, series, limit }: { library: Library; seri
   );
 }
 
-export function GhostRow({ title, line, onClick }: { title: string; line: ReactNode; onClick?: () => void }) {
+export function GhostRow({ title, line, volume, onClick }: { title: string; line: ReactNode; /** Of a series: its own page finds it by this. */ volume?: string; onClick?: () => void }) {
   const row = (
     <>
       <Cover title={title} width={46} ghost />
@@ -196,7 +199,7 @@ export function GhostRow({ title, line, onClick }: { title: string; line: ReactN
   );
   if (!onClick) return <div className="bookrow">{row}</div>;
   return (
-    <button type="button" className="bookrow" onClick={onClick}>
+    <button type="button" className="bookrow" data-volume={volume} onClick={onClick}>
       {row}
     </button>
   );

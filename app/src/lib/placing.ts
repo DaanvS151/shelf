@@ -40,7 +40,7 @@ export function lendTo(copy: Copy, to: string) {
   keep.set('borrowers', [to, ...kept().filter((name) => name !== to)].slice(0, FEW).join('\n'));
   const undo = () => {
     keep.set('borrowers', before);
-    void change({ kind: copy.status === 'out' ? 'take_out' : 'put_back', copy: copy.id });
+    void change(awayAgain(copy) ?? { kind: 'put_back', copy: copy.id });
   };
   toast(`Lent to ${to}`, { action: { label: 'Undo', run: undo } });
 }

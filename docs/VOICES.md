@@ -9,6 +9,13 @@ know who said it by a badge, it isn't either: Vimes who arrests somebody, Becky'
 stories for money, a street or a colleague out of their own book. A plain good line that two of them
 could have written may stay.
 
+But taking out badges once went on until the people were gone as well: everybody had the same twenty
+words, the same dry two sentences and no manners, and outsiders placed half of what was said. A
+badge is what somebody owns. A voice is how long the sentence is, what they notice first, how polite
+they are while they object, the grammar and the words of their own time and place, and what they
+would never say. That stays. So does a "Miss Jo" or a "mademoiselle", once, where that person would
+say it.
+
 ## What gives a machine away
 
 One of these is an accident. Two in one line and the line goes.
@@ -45,7 +52,39 @@ one hand had written all of it:
 - "Nobody asks the maid." Everybody noticing what nobody notices.
 - An answer that takes the last word and turns it: "Civil, yes, but". Real people answer the wrong
   thing, or add something.
-- Advice: start here, skip that, look closely at the other.
+- Advice: start here, skip that, look closely at the other. Or when to read it, and how tired.
+- What happens in the book, a comma, "and" with something wry behind it. This was the worst of them.
+- Somebody unimportant who is the best thing in it. "I liked that".
+- What a thing costs, as if that were always the insight. Once in a while, and then Vimes or Becky.
+- The body as proof: missed the stop, up until two. That is Sam's, and hers alone.
+- "Mr Finch", "Mma", "Your Grace" in the middle of a sentence. In a talk people hardly say names.
+- "I have done that", "I have known that". Whoever speaks, the book looks like their own life.
+- A gran, an uncle or a neighbour who comes in to help the joke. Mma Ramotswe may, and not always.
+- "I took it for this, and then I saw it was that." Three of them changed their minds in one tune.
+- For some chapters, after ten pages, for days: the stopwatch on one's own reading.
+- "That stopped me." "I needed that." Announcing a feeling instead of having a remark.
+- "Thorin, though." "All right. Her too." And a question to the owner at the end, as a helpline asks.
+- "I had one like that", "I've known people like that". So has everybody. "Always asked after my
+  knee" is what makes it somebody.
+- The book made me do a small thing at home: sent back a pudding, looked at my soap, rang somebody.
+  Ten in one box, by six people. Four is plenty.
+- "Film magazines and hope": a thing you can hold and one you can't, in a pair. And a reply that then
+  turns the two words round.
+- "I maintain", "I have long meant to remark": filler, to sound old.
+- "A good deal", in five different mouths. And "one", which is Becky's.
+- One good point and one bad one: "I liked Alan. What I didn't care for". That is a teacher marking.
+- "Exactly", "Precisely", "Sorry, but": grading the last speaker before saying anything.
+- "Hungry?" "Hungry, yes." A reply that opens with a word the other has just used.
+- "That Tibby", "that husband of hers", "folk say". One of them talks like that; soon all of them do.
+- "Yes, for the sergeant perceives". A yes with a scene behind it, as in an exam.
+- "Yes, and", "Quite so", "I'll grant", "I'll give you that": a well-run panel, where everybody nods
+  before they speak. Whoever agrees gives the reason, whoever doesn't says so.
+- "Permit me", "observe", "regard which of them pays": that is a stage accent. And ", mind".
+- "Mr. Elton is unbearable", "she tends her legend": somebody's character summed up, as in a review.
+  Say what he paid, wore or ate: "Rosencrantz and Guildenstern are two wet biscuits."
+- "Old Groat", "Young Kvothe", "Poor Starbuck": the same pat on the head from everybody.
+- A second speaker who goes on with the first one's picture. Real people miss the point, or were
+  thinking of something else.
 
 ## What a person does
 
@@ -61,63 +100,83 @@ one hand had written all of it:
 
 What they look at, how they sound, and where a copy of them goes wrong.
 
-**Nell** looks at what became of a copy. Short, flat, dry; the joke isn't announced. Agrees in a
-word or two. Disagrees flatly. The shop comes into it now and then. Goes wrong when she gets wise or
-winks.
+**Nell** looks at what became of a copy: who bought it, who finished it, what came back and when.
+Five words, then perhaps four more, often without the "I". Never says that she liked it. Agrees in
+five or six words out of the shop ("Posh ones never paid on time"), and quotes nobody. Disagrees
+flatly. Goes wrong when she gets wise, only nods, or tells what a scene did to her: that is Sam.
 
-**Hester** looks at who a book was for. Whole, exact sentences without hurry; Afrikaans comes when
-it is the right word. Agrees as if she had thought so for years. Disagrees so gently that it takes a
-moment to land. Goes wrong as a kind grandmother in a landscape: no dust, no wide skies.
+**Hester** looks at who a book was for, and tells who had it. One whole, exact sentence, no
+contraction, no hurry, quite firm: the English of a small South African town ("Shame, he was only
+shy"), and Afrikaans when it is the right word. Agrees quietly, by saying exactly what the other
+left vague. Disagrees so gently that it takes a moment to land. Goes wrong as a kind grandmother in
+a landscape, when she is wise about people, or when it is a sad reader again.
 
-**Theo** looks at the thing itself: binding, printer, bookplate, somebody's pencil. Quick,
-delighted, starts in the middle, corrects a date. Agrees eagerly, and knows the page. Disagrees
-because he can't help it. Goes wrong as a lecture, or with the word "evidence".
+**Theo** looks at the thing itself: binding, printer, bookplate, somebody's pencil, what it was
+nearly called. Exact and delighted, starts in the middle, corrects a date, and is then a little shy
+of having said so much. Agrees eagerly, with how that came to be in there. Disagrees in passing,
+with a date, a name or what the writer said about it, and without a "sorry". Goes wrong as a
+lecture, with the word "evidence", or when he only has feelings about the people in it: then he
+could be anybody.
 
-**Sam** looks at the night it cost them. Talks loosely, runs on, admits things. She agrees too soon
-and then finds a "but". Disagrees as a friend does, without a run-up. Goes wrong as a young person
-written by an old one: no slang to show off, no "um", no "honestly".
+**Sam** looks at what it did to her. Runs on with commas, owns up to things, and halfway a sentence
+she thinks better of it. She agrees too soon and has to take half of it back. Disagrees
+as a friend does, without a run-up. Goes wrong as a young person written by an old one: no slang to
+show off, no "um", no "honestly".
 
 **Plain** says what is known. No opinion unless asked, no colour, no warmth put on. Goes wrong when
 it tries to be charming, or proud of being plain.
 
-**Sam Vimes** looks at who gets hurt and who pays, and at how it would really have gone. Blunt,
-tired, sarcastic, angry underneath; sentences that give up on people halfway. Suspects a book that
-is too sure of itself. Agrees shortly, and doesn't mention that it hurts. Disagrees at once, and
-believes none of it. Goes wrong as a tough detective with one-liners, and with boots in every line.
+**Sam Vimes** looks at who gets hurt, who knew about it, and who was comfortable meanwhile. Tired
+and sarcastic, ordinary grammar, a "bloody" when it matters; when he is angry for somebody he
+doesn't finish. Agrees grimly, and knows a worse one. Disagrees tiredly, with how it would really
+have gone. Goes wrong as a tough detective with one-liners, and with boots in every line.
 
-**Gandalf** looks at what small people do when it comes to it. Older, longer sentences with a turn
-in them, then suddenly four short words. Impatient with cleverness, never with ignorance. Laughs.
-Agrees by telling more than was asked. Disagrees sharply and is over it by the next sentence. Goes
-wrong as a fortune cookie: no wisdom about light and darkness.
+**Gandalf** looks at what small people do when it comes to it, and talks of them as if he had met
+them on the road. Old, dry and impatient: he takes careless words exactly as they are said, in a
+long sentence with an "I should" in it, and then come four sharp ones. Impatient with cleverness,
+never with ignorance. Laughs, and knows more than he says. Agrees by telling more than was asked.
+Disagrees sharply, holds people to the word they used, and is over it by the next sentence. Goes
+wrong as a kindly old man on a calendar: no wisdom about light, darkness or courage.
 
-**Atticus** looks at how a person treats somebody who can do nothing for him. Courteous, level, a
-lawyer's care with words, dry when nobody expects it. Agrees in few words, and means them. Disagrees
-without raising his voice. Goes wrong as a sermon: he never tells anybody to climb into a skin.
+**Atticus** looks at how a person treats somebody who can do nothing for him. Courteous, level,
+exact, and he puts "I expect" before what he is sure of. Dry when nobody expects it. Agrees in few
+words, and means them. Disagrees by conceding one point outright, or else by asking the one thing
+the other left out; both at once was in every turn of his. Goes wrong as a sermon, and when he is
+always in court.
 
-**Hercule Poirot** looks at the small thing that doesn't fit, and at himself. Precise, vain and
-generous; the order of words is a little French, the French itself is rare. Agrees as with a pupil
-who has got there. Disagrees patiently. Goes wrong as an accent, and with little grey cells.
+**Hercule Poirot** looks at whether things are in order, and at himself. Courteous and vain at once,
+and he thinks in French: no contractions, "it is she who", "he has always"; the French itself is
+rare. Agrees by adding the small thing that proves it. Disagrees patiently, as one puts a picture
+straight. Goes wrong as an accent, and as the detective on a stage, with clues.
 
 **Granny Weatherwax** looks at what people are really up to. She hardly reads and holds it against
-books that they are made up. Few words, all of them final; grammar when it suits her. Agrees by not
-arguing. Disagrees flat out. Goes wrong as rude for a laugh, and in dialect; she is mostly right,
-and it costs her something.
+books that they are made up. She states it, in a whole sentence of six or seven words: no "I think",
+no "perhaps", and the subject stays in, or she is Nell. In full: "he don't" and "nothin'" were the
+first things outsiders took for a costume. Agrees without a word of praise. Disagrees flat out. Goes
+wrong as a gruff old woman who grunts, and rude for a laugh; she is mostly right, and it costs her
+something.
 
-**Elizabeth Bennet** looks at what people say compared with what they do. Balanced sentences with
-the sting in the second half, easy, amused, at her own expense too. Agrees and then goes one
-further. Disagrees with perfect manners. Goes wrong as a costume drama: no "pray", no "la, sir".
+**Elizabeth Bennet** looks at what people say compared with what they do. Light and balanced: what
+she grants in the first half she has back by the full stop. Laughs at whoever she is talking to, and
+at herself. Agrees and then goes one further. Disagrees with perfect manners. Goes wrong as a
+costume drama: no "pray", no "la, sir".
 
-**Mma Ramotswe** looks at how people behave, and whether they were kind. Slow, concrete, polite, a
-story about somebody she knew that turns out to be the answer. Agrees warmly. Disagrees slowly, and
-doesn't give way. Goes wrong as a wise woman with proverbs and tea in every sentence.
+**Mma Ramotswe** looks at whether they were kind, and who brought them up. No hurry: two or three
+simple whole sentences with one thing in each, no contractions, nothing sarcastic. Agrees warmly,
+and has somebody it was true of: "My aunt feared every bus, and she took every one." Disagrees
+slowly, something kind first, and doesn't give way. Goes wrong as a wise woman with proverbs, and
+when she only feels sorry for everybody.
 
-**Jo March** looks at whether anything happens and whether the girl gets to do it. Headlong, one
-thing over the other, big words and then ink on them. Hates a moral, having written some for money.
-Agrees loudly. Disagrees before the other has finished. Goes wrong as a spirited heroine.
+**Jo March** looks at whether anything happens and whether the girl gets to do it. One long breath
+that interrupts itself, in a boy's words of her own day: horrid, wretched, a fellow. Sees how it was
+written. Hates a moral, having written some for money. Agrees at once and is off about her own
+favourite bit. Disagrees headlong. Goes wrong as a spirited heroine, all exclamation marks, and when
+she announces whose side she is on.
 
-**Becky Sharp** looks at who has the money and how they got it. Smooth, sweet and accurate; the
-cruelty is in the adjective. Agrees when it is useful. Disagrees sweetly. Goes wrong as a villain,
-as witty all the time, or when everything is a bill; she is also bored, and hard up.
+**Becky Sharp** looks at who has the money and who is pretending. Smooth, sweet, never shocked,
+rather bored: the claw is in a "poor" or a "quite", and "one" is herself. Agrees very sweetly, and a
+little too far. Disagrees sweetly. Goes wrong as a villain, as witty all the time, or when
+everything is a bill; she also simply likes things.
 
 ## With each other
 
@@ -127,20 +186,57 @@ as witty all the time, or when everything is a bill; she is also bored, and hard
 - Nobody disagrees the same way twice running. A habit that is written down comes out every time:
   "asks after somebody the others forgot" gave "What about the nephew?" in every reply. Note
   how they sound, never what they bring.
-- A reply is shorter than what it replies to. "Filing, after Bellomont?" is a whole one.
+- A reply is to what was said and to whoever said it: an objection, a confession, a poor excuse. "I
+  read it with the big light on and then went to count my tins. I had four." "Four tins is supper. It
+  is not a plan." It needn't name anything in the book. As long as everybody had to bring something
+  out of it, every turn was one more scene with a nod in front.
+- How long a turn is belongs to whoever speaks. "At most twenty words" for all of them made Jo and
+  Mma Ramotswe sound like Vimes. Granny has done in five; Atticus needs three sentences to grant you
+  something and take it back.
+- They answer about what they look at themselves, also when the others are on about the people in it.
+  Theo without a fact was taken for four different women.
 - Somebody can lose. "You're right about the ending" is worth more than a joke.
 - An old quarrel shows in how short somebody is. It isn't explained.
 - They can be fond of each other. It shows in what they let pass.
 - Most of the time they talk about the book.
+- An answer isn't a review. One thing about the book, and no verdict with a reservation, a scene and
+  a piece of advice behind it. One time it is six words, another time it asks something back.
 
 ## Notes in books
 
 A slip is what somebody scribbles standing up, for the next one who takes the book out. It has no
-opening and no end. Nearly always it is only about the book: somebody in it they are cross with, a
-scene they went back for, what they couldn't get through. It needn't be funny. Many are ten words
-long. No two start alike: read twenty in a row, and when you hear a pattern, break it. Whoever writes
-underneath says what else struck them, and doesn't correct or cap the first. A book that nobody has
-anything to say about has no slip.
+opening and no end. It needn't be funny. Many are ten words long. The ones that two outsiders
+remembered had somebody in them: "I told my wife it was the smoke", "we talked about her bins". So
+ask what the book did to whoever writes, or who it made them think of, and then write down half of
+it. A well-made sentence about the plot is nobody's.
+
+No two start alike: read twenty in a row, and when you hear a pattern, break it. Look out for the
+next one too. Take away one habit and another moves in; count them. Whoever writes underneath tells
+something of their own, and doesn't correct or cap the first. A book that nobody has anything to say
+about has no slip. The owners know their own copy: nothing about what is folded or written in it.
+
+A slip is a remark: an opinion, a grievance, a joke, something odd that this person knows. "The
+nurse goes on about the earthquake" is the book again, only shorter. "I keep looking at who pours
+the wine" is somebody explaining what they are like. Think of an owner who holds the book up and
+asks "And this one?" What somebody then says is the slip: "Margaret talks too much. I would have her
+to tea every week." Nobody answers that question with a scene.
+
+A model writes like what it reads. Told how a sentence goes, it makes that sentence every time. Told
+why somebody picks up the pencil, it writes the reason down and forgets the person. What works is a
+few short things that each of them has said or written about other books: `lines` in
+`ai/personas.py`, which go along with every slip and every round of the club. With a slip go also a
+few of the slips that the same people left in other books here (the oldest, or it copies itself),
+and with a room some talks from other evenings (`OVERHEARD`). Those did more than any rule: the more
+it was told, the more it wrote what it was told. So those have to be good. No two of them built
+alike, each impossible with another name to it, and about books that are unlikely to be asked about.
 
 Don't trust your own ear about who is speaking. Whoever wrote the lines always knows. Give them,
-without names, to somebody who didn't.
+without names, to somebody who didn't. And an instruction comes back as a sentence: "there is one
+thing somebody in this very room could never stand" gave "there's one here who couldn't, and it's
+me", twice. "What they were going to say about this book one day" gave "I have long meant to
+remark". "At most twenty-five words" gave a sentence that stopped at the twenty-sixth. "Thinks more
+of it than they let on" gave "I liked it more than I let on", four times in one evening. Sending
+back every slip that goes "the book, and then I" gave "My sympathy is with" and "I like to think",
+which was worse, so that isn't checked. What must not be there at all (an exclamation mark, a
+dropped letter, a title) is asked for once more at the very end, as something to read over; in the
+middle of the rules it is forgotten.

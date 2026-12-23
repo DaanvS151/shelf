@@ -3,6 +3,7 @@ import type { LibrarianEvent } from '../api';
 import { Library } from '../data/library';
 import type { Id, Item, Snapshot } from '../data/types';
 import { keep } from '../lib/keep';
+import loanMarks from '../../../backend/tests/ai/loan_marks.json';
 import type { Turn } from './claude';
 import { ask, briefing, betweenUs, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
 
@@ -40,17 +41,17 @@ const home = (more: Partial<Snapshot> = {}) =>
   });
 
 const character = (called: string, guest = false, own: string[] = []) => ({
-  called, character: `You are ${called}.`, own, guest, agrees: 'with one word.', differs: 'at once.', wrong: 'as a parrot.',
+  called, character: `You are ${called}.`, own, guest, agrees: 'with one word.', differs: 'at once.', manner: `A copy of ${called} goes wrong as a parrot.`, lines: ['One.', 'Two.', 'Three.'],
   calls: {}, regards: { vimes: `${called} thinks nothing of Vimes.` } as Record<string, string>,
 });
 const prompts: Prompts = {
   instructions: 'You are a librarian.', reminder: '', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
   voice: 'You are heard.', screen: 'You are read.', room: 'Here are {names}, as in "{example}: No."', roomVoice: 'All of you are heard.', roomScreen: 'All of you are read.',
   personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
-  lens: '', reader: '', colours: {},
+  lens: '', reader: '', colours: {}, overheard: ['They: So?\nNell: No.', 'They: So?\nJo: Yes.'], overheardBefore: 'Before:\n{talks}',
   between: {
     moves: { flat: '{to} is wrong, says {who}.', backs: '{to} is right, says {who}.', sides: '{who} is for {third}.' }, agreeing: ['backs'], neither: [], short: ', briefly',
-    answers: '{who} answers.', round: '(Between us\n{turns}\n{first} first)', vote: '(Between us: {names} vote)', knows: '(Between us\n{lines})', noOpinion: 'No opinion.',
+    answers: '{who} answers.{way}', ways: [''], heard: '{who} sounds like: {lines}', lines: 2, round: '(Between us\n{turns}\n{first} first)', vote: '(Between us: {names} vote)', knows: '(Between us\n{lines})', noOpinion: 'No opinion.',
   },
 };
 
@@ -60,13 +61,13 @@ describe('what the librarian knows', () => {
 
   it('is every book on its shelf, with what helps to choose or find it', () => {
     expect(text.indexOf('## Study, top shelf')).toBeLessThan(text.indexOf('b1 Dune'));
-    expect(line('b1 Dune')).toBe('b1 Dune · Frank Herbert · 1965 · Dune 1 · 41 mm thick, orange · far left · they have read it · they gave it 5 of 5');
+    expect(line('b1 Dune')).toBe('b1 Dune · Frank Herbert · 1965 · Dune 1 · orange · far left · they have read it · they gave it 5 of 5');
     expect(line('Poppie')).toContain('in Afrikaans');
   });
 
   it('is also what can’t be found on a shelf', () => {
     expect(text.indexOf('Emma')).toBeGreaterThan(text.indexOf('## Not on a shelf'));
-    expect(line('Emma')).toContain('LENT TO a friend SINCE 2026-12-01');
+    expect(line('Emma')).toContain('LENT TO a friend SINCE 1 December 2026');
     expect(line('Stoner')).toBe('Stoner · John Williams · the hardback');
     expect(text).toContain('Dune: have 1. Dune; missing 2. Dune Messiah');
     expect(text).toMatch(/^3 titles read so far; 1 more books stand on the shelves/);
@@ -160,12 +161,13 @@ describe('who answers whom', () => {
         '(Between us', '- Nell answers.',
         '- Vimes to Nell, briefly: Nell is wrong, says Vimes. Disagrees at once. (Vimes on Nell: No opinion.)',
         '- Granny to Vimes: Granny is for Nell. Disagrees at once. (Granny on Vimes: Granny thinks nothing of Vimes.)',
-        ...['Nell', 'Vimes', 'Granny'].map((who) => `A copy of ${who} goes wrong as a parrot.`), 'Nell first)',
+        ...['Nell', 'Vimes', 'Granny'].map((who) => `A copy of ${who} goes wrong as a parrot. ${who} sounds like: Three. / One.`), 'Nell first)',
       ].join('\n'),
     );
   });
   it('leaves out who is not there, and says nothing when there is nothing to say', () => {
     expect(betweenUs(prompts, 'nell,granny:flat:nell', 'nell,vimes')).not.toContain('Granny');
+    expect(betweenUs({ ...prompts, between: { ...prompts.between, moves: { past: '{who} says something else.' } } }, 'nell,vimes:past:nell', 'nell,vimes')).toContain('\n- Vimes: Vimes says something else.\n');
     for (const cue of [undefined, '', 'nell', 'vimes:knows:nell', 'x:y:z']) expect(betweenUs(prompts, cue, 'nell')).toBe('');
   });
   it('can be a vote, or what one alone makes of another', () => {
@@ -185,6 +187,7 @@ describe('an answer with numbers in it', () => {
         if ('text' in part) text += part.text;
         else if ('book' in part) books.push(`${part.book}@${text.length}`);
         else if ('thing' in part) books.push(`thing ${part.thing}@${text.length}`);
+        else if ('loan' in part) books.push(`${part.loan.book} ${part.loan.to ?? 'back'}`);
         else books.push(`${part.wish.put ? '!' : part.wish.off ? '-' : ''}${part.wish.title}/${part.wish.author}@${text.length}`);
       }
     }
@@ -213,6 +216,16 @@ describe('an answer with numbers in it', () => {
     expect(read([written])).toEqual({ text, books });
     expect(read([...written])).toEqual({ text, books }); // letter by letter
     expect(read(written.match(/.{1,3}/gs)!)).toEqual({ text, books });
+  });
+
+  // The server goes through the same file (backend/tests/ai/test_librarian.py).
+  it.each(loanMarks as [string, string, unknown[]][])('reads a loan as the server does: %s', (written, text, marks) => {
+    for (const parts of [[written], [...written]]) {
+      const citations = new Citations(new Map([[1, '1'], [2, '2'], [5, 'item:5']]));
+      const said = [...parts.flatMap((part) => [...citations.feed(part)]), ...citations.feed('', true)];
+      expect(said.map((part) => ('text' in part ? part.text : '')).join('')).toBe(text);
+      expect(said.flatMap((part) => ('loan' in part ? { ...part.loan, book: Number(part.loan.book) } : 'book' in part ? `book ${part.book}` : 'thing' in part ? `thing ${part.thing}` : []))).toEqual(marks);
+    }
   });
 
   it('keeps the article of an Afrikaans title', () => {

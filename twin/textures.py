@@ -3,6 +3,7 @@
     python textures.py OUT_DIR
 """
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -91,79 +92,9 @@ def tiles(size, across, grout_share, colours, grout, seed, mottle=9.0) -> Image.
     return picture(mix(np.ones(3), np.ones(3), line) * 0 + out * (1 - line[..., None]) + (hexa(grout) + cloud[..., None] * 0.6) * line[..., None])
 
 
-def glazed(size, across, joint, stone, vein, grout, seed) -> Image.Image:
-    """Glazed floor tiles printed like limestone: each its own piece of it, with fine veins and grains
-    and a clean joint. The edge is rounded, so it catches the light."""
-    y, x = np.mgrid[0:size, 0:size] / size * across
-    rng = np.random.default_rng(seed)
-    row, column = np.floor(y).astype(int) % across, np.floor(x).astype(int) % across
-
-    def piece(field):
-        """Every tile shows another part of the stone."""
-        out = np.empty_like(field)
-        for r in range(across):
-            for c in range(across):
-                there = (row == r) & (column == c)
-                moved = np.roll(field, (rng.integers(size), rng.integers(size)), (0, 1))
-                turned = [moved, moved[::-1], moved[:, ::-1], moved[::-1, ::-1]][rng.integers(4)]
-                out[there] = turned[there]
-        return out
-
-    cloud = piece(noise(size, 0.16, 0.055, seed))
-    ridges = np.abs(noise(size, 0.11, 0.035, seed + 1) + 0.35 * noise(size, 0.02, 0.012, seed + 2))
-    veins = piece(np.exp(-((ridges / 0.05) ** 2)) * np.clip(0.4 + noise(size, 0.2, 0.2, seed + 3), 0, 1))
-    grains = piece(noise(size, 0.003, 0.003, seed + 4))
-    pores = piece(np.clip(noise(size, 0.005, 0.004, seed + 5) - 0.95, 0, 1))
-    tint = rng.uniform(-3.5, 3.5, (across, across))[row, column]
-    out = mix(hexa(stone), hexa(vein), np.clip(0.3 + 0.22 * cloud + 0.4 * veins + 0.5 * pores, 0, 1))
-    out = out + (tint + grains * 2.4)[..., None]
-    edge = np.minimum(np.minimum(x % 1, 1 - x % 1), np.minimum(y % 1, 1 - y % 1))
-    rim = np.exp(-(((edge - joint) / 0.0035) ** 2)) * 7 - np.exp(-(((edge - joint) / 0.014) ** 2)) * 5
-    out = out + rim[..., None]
-    line = np.clip((joint - edge) / 0.002 + 0.5, 0, 1)[..., None]
-    sand = noise(size, 0.004, 0.004, seed + 6) * 7 + noise(size, 0.05, 0.05, seed + 7) * 4
-    return picture(out * (1 - line) + (hexa(grout) + sand[..., None]) * line)
-
-
 def linen(size, colour, seed) -> Image.Image:
     weave = noise(size, 0.12, 0.0022, seed) * 5 + noise(size, 0.0022, 0.12, seed + 1) * 5
     return picture(hexa(colour) + weave[..., None])
-
-
-def rug(width=1024, height=1536, seed=11) -> Image.Image:
-    """An old Persian-style rug: mirrored ornament in borders round a field with a medallion."""
-    navy, ivory, grey, rust, ink = (hexa(c) for c in ("#2c3950", "#cbc4b4", "#8f98a3", "#7d5349", "#1d2533"))
-    big = max(width, height)
-
-    def ornament(scale, seed, levels):
-        n = noise(big, scale, scale, seed) + 0.5 * noise(big, scale * 0.45, scale * 0.45, seed + 1)
-        n = n[:height, :width]
-        half_h, half_w = height // 2, width // 2
-        q = n[:half_h, :half_w]
-        q = np.block([[q, q[:, ::-1]], [q[::-1], q[::-1, ::-1]]])
-        return np.digitize(q, levels)
-
-    y, x = np.mgrid[0:height, 0:width]
-    edge = np.minimum(np.minimum(x, width - 1 - x), np.minimum(y, height - 1 - y)) / width
-    field = np.choose(ornament(0.022, seed, [-0.45, 0.05, 0.5])[..., None], [navy, ivory, navy * 1.15, grey])
-    dx, dy = (x / width - 0.5), (y / height - 0.5) * height / width
-    lobes = 0.30 + 0.035 * np.cos(np.arctan2(dy, dx) * 12)
-    r = np.sqrt((dx * 1.25) ** 2 + (dy * 0.82) ** 2)
-    medal = np.choose(ornament(0.017, seed + 5, [-0.4, 0.2, 0.6])[..., None], [ivory, rust, ivory * 0.95, navy])
-    field = np.where((r < lobes)[..., None], medal, field)
-    field = np.where((np.abs(r - lobes) < 0.006)[..., None], ink, field)
-    field = np.where(((r > lobes * 0.45) & (r < lobes * 0.48))[..., None], ink, field)
-    border = np.choose(ornament(0.014, seed + 9, [-0.3, 0.25])[..., None], [navy * 0.9, ivory, rust])
-    narrow = np.choose(ornament(0.008, seed + 13, [0.0])[..., None], [ivory, navy])
-    out = field
-    out = np.where((edge < 0.15)[..., None], border, out)
-    out = np.where(((edge < 0.035) | ((edge > 0.125) & (edge < 0.15)))[..., None], narrow, out)
-    for at in (0.0, 0.035, 0.125, 0.15):
-        out = np.where((np.abs(edge - at) < 0.0035)[..., None], ink, out)
-    worn = np.clip(0.42 + 0.55 * noise(big, 0.16, 0.16, seed + 20)[:height, :width] + 0.25 * noise(big, 0.01, 0.01, seed + 21)[:height, :width], 0, 0.86)
-    out = mix(np.ones(3), np.ones(3), worn) * 0 + out * (1 - worn[..., None] * 0.62) + hexa("#a49f98") * worn[..., None] * 0.62
-    pile = noise(big, 0.0016, 0.004, seed + 22)[:height, :width] * 8
-    return picture(out + pile[..., None])
 
 
 def font(name: str, size: int, weight: int):
@@ -256,25 +187,36 @@ def garden(width=512, height=512) -> Image.Image:
     return picture(out).filter(ImageFilter.GaussianBlur(5))
 
 
+def velvet(size=512) -> Image.Image:
+    """Deep blue pile, lighter and darker where a hand went over it."""
+    nap = noise(size, 0.33, 0.33, 61) + 0.45 * noise(size, 0.12, 0.12, 62) + 0.25 * noise(size, 0.008, 0.008, 63)
+    return picture(mix(hexa("#1a345f"), hexa("#29497d"), np.clip(0.5 + 0.55 * nap, 0, 1)))
+
+
 ALL = {
     "paint-black": lambda: paint(1024, "#1c1d1f", 1, 5, 3),
     "pine": lambda: wood(1024, "#97683f", "#6f4528", "#3c2212", 24, 2),
     "beam": lambda: wood(1024, "#9c5a32", "#743c20", "#40200f", 24, 12),
     "board-dark": lambda: paint(512, "#31353f", 21, 3, 3),
-    "window-wood": lambda: wood(512, "#8d4a2c", "#6b3620", "#35180d", 13, 15, 1),
-    "wall-blue": lambda: plaster(1024, "#46647e", 3),
+    "window-wood": lambda: wood(512, "#80533a", "#613f2c", "#301d14", 13, 15, 1),
+    "wall-blue": lambda: plaster(1024, "#4b6382", 3),
     "wall-teal": lambda: plaster(1024, "#5b7e92", 4),
     "plaster": lambda: plaster(1024, "#e6e1d6", 5),
     "ceiling": lambda: plaster(1024, "#ece8df", 6),
-    "floor": lambda: glazed(1024, 2, 0.0065, "#d3c5af", "#ad9a80", "#756b60", 7),
+    "wall-grey": lambda: plaster(1024, "#958f86", 7),
+    "velvet": velvet,
     "kitchen": lambda: tiles(1024, 4, 0.012, ("#d9d3c4", "#cdc6b4"), "#a59e8f", 9, 4),
     "linen": lambda: linen(512, "#e3dccd", 10),
-    "rug": rug,
+    "drape": lambda: linen(512, "#cbc1b2", 10),
+    "voile": lambda: linen(512, "#e4dfd4", 10),
     "clock": clock,
     "chessboard": chessboard,
     "painting": painting,
     "garden": garden,
 }
+
+# The real things, made from photos of the house: they live in the app and are not drawn again.
+REAL = ("floor", "skirting", "persian-rug", "round-rug")
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
@@ -282,3 +224,5 @@ if __name__ == "__main__":
     for name, make in ALL.items():
         make().save(out / f"{name}.webp", quality=88, method=5)
         print(name, (out / f"{name}.webp").stat().st_size // 1024, "KB")
+    for name in REAL:
+        shutil.copy(Path(__file__).parent.parent / f"app/public/rooms/{name}.webp", out)

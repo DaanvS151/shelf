@@ -144,13 +144,12 @@ const TABS = [
   { to: '/scan', label: 'Scan', icon: ScanLine, names: ['scan'] },
   { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'librarians'] },
 ];
-/** Under which tab each screen in the history was opened. */
+/** Under which tab each screen in the history was opened, and which one is lit now. */
 const tabs: string[] = [];
+let lit = '/';
 function tabOf(name: string): string {
-  const at = depth();
-  if (!cameBack()) tabs.length = Math.min(tabs.length, at);
   const own = TABS.find((t) => t.names.includes(name))?.to;
-  return (tabs[at] = own ?? tabs[at] ?? tabs.slice(0, at).findLast(Boolean) ?? '/');
+  return (lit = tabs[depth()] = own ?? (cameBack() ? tabs[depth()] : lit) ?? '/');
 }
 
 function Nav({ now, questions }: { now: string; questions: number }) {

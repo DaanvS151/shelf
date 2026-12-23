@@ -4,7 +4,7 @@
  */
 import type { Named } from '../api';
 import { sortable, type Library } from '../data/library';
-import type { Wish } from '../data/types';
+import { heldIn, type Id, type Wish } from '../data/types';
 import { isSame } from './same';
 import type { Exchange } from './talk';
 
@@ -34,6 +34,10 @@ function signed(library: Library, book: Named): Named {
 /** For each turn of an answer, the books to offer. One that may be here is offered only when they want it all the same. */
 export const wishesIn = (library: Library, { said }: Pick<Exchange, 'said'>): Named[][] =>
   said.map(({ wishes = [] }) => wishes.filter((book) => !ours(library, book) && (book.put || !maybeHere(library, book))).map((book) => signed(library, book)));
+
+/** The series a new book belongs to, also when we have only its title: one that stands somewhere, so it can go next to the others. */
+export const seriesOf = (library: Library, { title, series }: Pick<Wish, 'title' | 'series'>): Id | undefined =>
+  series ?? library.data.series.find((s) => s.volumes.some((v) => !heldIn(v) && sortable(v.title) === sortable(title)) && library.besides(s.id))?.id;
 
 /** The wish for this book, when it is on the list. */
 export const wished = (library: Library, { title, author }: Named): Wish | undefined => library.data.wishlist.find((w) => isSame({ title, authors: author ? [author] : [] }, w));

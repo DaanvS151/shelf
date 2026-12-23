@@ -208,8 +208,12 @@ button.twin__say {
 .twin__tools .round {
   background: var(--plate);
 }
+.twin__who {
+  overflow: hidden;
+}
 .twin__tools .round[aria-pressed='true'] {
   background: var(--ribbon-solid);
+  outline: 3px solid var(--ribbon-solid);
 }
 
 .twin__bottom {
@@ -275,11 +279,12 @@ button.twin__say {
   scrollbar-width: none;
 }
 .twin__orders button {
+  flex: none;
   min-height: 40px;
-  padding: 0 13px;
+  padding: 0 clamp(5px, 8.6vw - 26px, 13px);
   border-radius: 999px;
   color: #dbe3e9;
-  font-size: 14.5px;
+  font-size: clamp(13.5px, 3.6vw, 14.5px);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -337,11 +342,22 @@ button.twin__say {
 .twin__do {
   grid-column: 1 / -1;
   display: flex;
+  align-items: center;
   gap: 8px;
   padding: 10px 10px 0 0;
 }
 .twin__do .button {
-  flex: 1;
+  flex: 1 1 auto;
+  padding-inline: 12px;
+}
+@media (max-width: 350px) {
+  .twin__do .button {
+    padding-inline: 8px;
+    font-size: 14.5px;
+  }
+}
+.twin__do .round {
+  background: var(--soft);
 }
 .twin__talk {
   padding: 14px 16px 12px;
@@ -349,11 +365,13 @@ button.twin__say {
 .twin__talk .answer {
   max-height: 24vh;
   min-height: 0;
-  padding-right: 34px;
 }
 /* Nothing said yet: the cross stands beside the box to type in. */
 .twin__talk:has(> .answer:empty) .typed {
-  margin-right: 34px;
+  margin-right: 40px;
+}
+.twin__talk:has(> .answer:empty):has(.typed) .twin__close {
+  top: 22px;
 }
 .twin__close {
   position: absolute;
@@ -455,7 +473,8 @@ button.twin__say {
     top: calc(8px + env(safe-area-inset-top));
     grid-auto-flow: column;
   }
-  .twin__card {
+  .twin__card,
+  .twin__talk {
     width: 330px;
   }
   .twin__do .button {
@@ -468,7 +487,8 @@ button.twin__say {
 }
 .twin__talk .answer {
   gap: 6px;
-  padding: 0 34px 10px 2px;
+  padding: 0 34px 16px 2px;
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
 }
 .twin__talk .answer:empty {
   display: none;
@@ -480,12 +500,31 @@ button.twin__say {
 .twin__talk .answer__heard {
   font-size: 14px;
 }
+.twin__talk .wished {
+  padding-inline: 0;
+}
 .twin__talk .mentioned {
   margin-inline: -16px;
   padding-inline: 16px;
 }
 .twin__ask {
   align-items: center;
+  padding-top: 6px;
+}
+/* The books stand in the middle, with the keyboard on their right. */
+.twin__ask .talkbutton {
+  margin-left: 52px;
+}
+/* With an answer to read, the room needs the height more than the row of books does. */
+.twin__talk:has(.answer__one) .talkbutton.is-idle {
+  align-content: center;
+  min-height: 46px;
+  margin-left: 0;
+  border-radius: 999px;
+  background: var(--soft);
+}
+.twin__talk:has(.answer__one) .talkbutton.is-idle .voices {
+  display: none;
 }
 .twin__ask .typed {
   flex: 1;

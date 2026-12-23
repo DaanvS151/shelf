@@ -39,7 +39,7 @@ import type { Sounds } from './sound';
 
 /** What a maker needs to know about the thing it makes. */
 export interface Spec {
-  /** Which ornament: 'owl', 'ball', 'chess'. */
+  /** Which ornament: 'owl', 'clock', 'chess'. */
   kind: string;
   /** What the library calls it; empty for what belongs to the room. */
   label: string;
@@ -52,8 +52,6 @@ export interface Spec {
   colour?: string;
   /** Address of its photo, cut out of the photo of the shelf. */
   photo?: string;
-  /** Places of its small pieces on the shelves (chess: 'dark' and 'light', sixteen each), seen from its own foot. */
-  spots?: Record<string, [x: number, y: number, z: number][]>;
 }
 
 export interface Ornament {

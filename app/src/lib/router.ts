@@ -166,18 +166,12 @@ function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, f
     arrive();
     if (to) travel(document.querySelector<HTMLElement>(to));
   });
-  // Until that is over nothing on the page can be hit. A tap on the bar counts all the same.
-  const missed = ({ target, clientX: x, clientY: y }: MouseEvent) => {
-    if (target !== document.documentElement) return;
-    const at = [...document.querySelectorAll('.nav a, .nav a > span')].find((el) => {
-      const { left, right, top, bottom } = el.getBoundingClientRect();
-      return x >= left && x < right && y >= top && y < bottom;
-    });
-    at?.closest('a')?.click();
-  };
-  window.addEventListener('click', missed);
+  // Until that is over nothing on the page can be hit, so whoever puts a finger down has seen enough of it.
+  const enough = ({ target }: Event) => target === document.documentElement && transition.skipTransition();
+  window.addEventListener('pointerdown', enough);
+  void transition.ready.catch(() => undefined); // it says so when it was cut short
   void transition.finished.finally(() => {
-    window.removeEventListener('click', missed);
+    window.removeEventListener('pointerdown', enough);
     settle();
     delete document.documentElement.dataset.going;
   });
@@ -210,7 +204,7 @@ const waiting: (() => void)[] = [];
 /** Something opens over this screen; `close` is called when somebody goes back. Gives what to call when it has gone. */
 export function cover(close: () => void): () => void {
   covers.push(close);
-  if (!uncovering) stepUp();
+  if (!uncovering && !landing) stepUp(); // on the way to another place it would get its step here
   return () => {
     const at = covers.indexOf(close);
     if (at >= 0) covers.splice(at, 1);
@@ -336,6 +330,7 @@ window.addEventListener('popstate', (e) => {
     return;
   }
   const before = route.name;
+  const { path: left, depth: were } = entry;
   entry = (e.state as Entry | null) ?? { path: here(), depth: 0 };
   if (landing) {
     const { path, still, further, from } = landing;
@@ -343,12 +338,15 @@ window.addEventListener('popstate', (e) => {
     returned = false;
     entry = further ? { path, depth: entry.depth + 1, under: entry.path } : { path, depth: entry.depth, under: entry.under };
     write('replaceState');
+    stepUp();
     carried = from?.dataset.held?.startsWith('cover') ? 'cover' : 'spine';
     show('forward', 0, { still, from, to: from ? '.held' : undefined });
     for (const next of waiting.splice(0)) next();
     return;
   }
   returned = true;
+  // A search that was emptied is the screen under it once more: back goes past both.
+  if (entry.path === left && entry.depth && entry.depth < were) return history.go(-1);
   // Within the 3D view the camera makes the move.
   const still = before === 'explore' && parse(entry.path).name === 'explore';
   const { held } = entry;

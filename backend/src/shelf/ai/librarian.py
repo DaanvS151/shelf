@@ -7,7 +7,8 @@ Pydantic AI runs the loop. Other programs get the same library over MCP (see ``s
 
 The model writes a book's number after its title, "Dune [b12]", and "[+Stoner | John Williams]"
 after one that isn't in the house (see ``REMINDER``). The wish list is in its hands in the same way:
-the app does what its marks say, and nothing without one. ``Citations`` takes them out of
+the app does what its marks say, and nothing without one. "Dune [b12 lent to Maria]" and
+"Dune [b12 back]" give a button that notes the loan. ``Citations`` takes them out of
 the answer while it streams and tells the app which book is being talked about, so the app can
 show it, or light it up in the 3D room, at the moment it is mentioned.
 """
@@ -29,7 +30,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v9"
+LIBRARIAN_VERSION = "librarian-v10"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -64,6 +65,14 @@ theirs, and also one that is probably on a spine nobody has confirmed: say where
 write no wish mark for it, not + and not !. The list can't hold a book that is in the catalogue, so
 when they want it there all the same, for a better copy, say that. When it is on their wish list
 already, or isn't on it when they want it off, say so, without a mark.
+
+When they tell you that they have lent one of their books to somebody, or are about to, that goes
+into its mark, with the name as they said it: Dune [b12 lent to Maria]. When a book has come back:
+Dune [b12 back]. The app then shows a button for that under your words, and their tap on it is what
+notes it. So never say that you can't, never say that it is noted, and don't quote what stands on
+the button. Do this only when they tell you so, not when they ask who has a book or whether to lend
+it. When you can't tell which book they mean, or who has it now, ask, and write only its number.
+Of two copies, say where each one stands.
 
 Ornaments stand between the books: an owl, a chessboard, flowers. They have a number too, with an
 o: o5 Owl. You know where each of them is as well as you know the books. Name one, and its number
@@ -103,7 +112,9 @@ at what is in a volume. If it is there, say so and where, and write no such mark
 for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. When they ask you to take one \
 off, write -: The Tin Drum [-The Tin Drum | Günter Grass] is off your list. Only that mark does \
 it. If you have to ask which book they mean, write no mark. Their own books, ornaments and \
-unconfirmed spines get their number: [b12], [o5], [s31].)"""
+unconfirmed spines get their number: [b12], [o5], [s31]. When they tell you that they lent a book \
+of theirs to somebody, or that it is back, its number says so: [b12 lent to Maria], or [b12 back]. \
+That is a button too, and only their tap notes it.)"""
 
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
@@ -345,13 +356,18 @@ class Citations:
 
     "[o5]" is an ornament, "[s7]" a spine nobody has confirmed. "[+Stoner | John Williams]" is a
     book they don't have, for the wish list; with ! for + it goes there at once, and with - it goes
-    off it. Those are too useful to lose over a missing plus or the wrong brackets. The app's
-    ``demo/librarian.ts`` reads the same marks.
+    off it. "[b12 lent to Maria]" and "[b12 back]" are a loan they told about. Those are too useful
+    to lose over a missing plus or the wrong brackets. The app's ``demo/librarian.ts`` reads the
+    same marks (both are tested with ``tests/ai/loan_marks.json``).
     """
 
     _MARK = re.compile(
         r"\s*(?:\[\s*(?P<numbers>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*\]"
         r"|\(\s*(?P<round>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*\)"
+        r"|[\[(]\s*(?P<lent>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*[,:|]?\s*"
+        r"(?P<loan>lent|lend|loaned|back|returned)\b(?:\s+out\b)?(?:\s+to\b)?\s*[:|]?\s*"
+        r"(?P<to>[^\])\n]*?)\s*[\])]"
+        r"|\[\s*(?P<more>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\b[^\]\n]*\]"
         r"|\[\s*(?:[+!]\s*[+!]?|[-\u2013\u2014\u2212]|wish(?:\s?list)?\s*[:|])(?P<wish>[^\]\n]+)\]"
         r"|\(\s*(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])(?P<wish_round>[^)\n]+)\)"
         r"|\[(?P<bare>[^\]\n|]+\|[^\]\n|]+)\])",
@@ -370,7 +386,8 @@ class Citations:
         self._held = ""
 
     def feed(self, text: str) -> Iterator[tuple[str, Any]]:
-        """("text", words), ("book", work id), ("thing", item id) and ("wish", {title, author})."""
+        """("text", words), ("book", work id), ("thing", item id), ("wish", {title, author}) and
+        ("loan", {book, to}), which has no ``to`` when the book is back."""
         self._held += text
         yield from self._split(final=False)
 
@@ -389,10 +406,17 @@ class Citations:
                     yield "wish", book | done
                 continue
             by_number = {n: w for w, n in self._works.items()}
-            for number in re.findall(r"\d+", mark["numbers"] or mark["round"]):
+            back = (mark["loan"] or "").lower() in ("back", "returned")
+            to = None if back else mark["to"]
+            named = mark["numbers"] or mark["round"] or mark["lent"] or mark["more"]
+            for number in re.findall(r"\d+", named):
                 if known := by_number.get(int(number)):
-                    thing = known.startswith("item:")
-                    yield ("thing", known.removeprefix("item:")) if thing else ("book", known)
+                    if known.startswith("item:"):
+                        yield "thing", known.removeprefix("item:")
+                    elif back or to:
+                        yield "loan", {"book": known} | ({"to": to} if to else {})
+                    else:
+                        yield "book", known
         # Something that may still become a number waits for the rest.
         end = len(self._held) if final else self._OPEN.search(self._held).start()  # type: ignore[union-attr]
         if ready := self._held[:end]:

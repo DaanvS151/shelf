@@ -9,6 +9,7 @@ from __future__ import annotations
 import html
 import re
 import unicodedata
+from collections.abc import Collection
 
 # Letters that Unicode decomposition does not reduce to ASCII on its own.
 _SPECIAL_FOLDS = str.maketrans(
@@ -243,6 +244,46 @@ _SENTENCE_END = re.compile(r"[.!?…][\"\u201d\u2019)]*(?=\s|$)")
 # "…to an end.Taking us from": the source lost the space or the line break between the two.
 _GLUED = re.compile(r"(?<=[a-z\d.][.!?…])(?=[A-Z][a-z])")
 _PRINTING = re.compile(r"\s*From the [\w ]{0,20}(?:Hardcover|Paperback) edition\.?$")
+_MARK = re.compile(r"\\?\[\d+\\?\]")  # a footnote that is not there
+# The small words that tell a language by themselves, few of them shared.
+_SMALL = {
+    "en": "the and of to is that with his her was for who it",
+    "af": "nie het sy haar wat die 'n vir hulle word maar",
+    "nl": "niet het een zijn van dat wordt voor haar maar naar",
+    "de": "und der die das nicht ist ein eine mit von sich",
+    "fr": "les des une dans est qui pour sur avec son elle",
+    "es": "los las una que por con del para su como más",
+    "it": "gli una che per con del della sono nel suo",
+    "pt": "os uma que por com não para seu mais dos",
+}
+_SMALL_WORDS = {language: frozenset(words.split()) for language, words in _SMALL.items()}
+
+
+def language_of(text: str) -> str | None:
+    """The language of a piece of prose, by its small words; None when that isn't clear."""
+    words = re.findall(
+        r"'n\b|[^\W\d_]+", text.lower().replace("\u2019", "'").replace("\u00b4", "'")
+    )
+    counts = {lang: sum(w in small for w in words) for lang, small in _SMALL_WORDS.items()}
+    first, second = sorted(counts, key=lambda lang: -counts[lang])[:2]
+    clear = counts[first] >= max(4, 0.08 * len(words)) and counts[first] > 1.2 * counts[second]
+    return first if clear else None
+
+
+def _without_lists(text: str) -> str:
+    """Volumes of the series, "Followed by", a slogan: short lines after the last sentence."""
+    lines = text.split("\n")
+    while len(lines) > 1 and len(lines[-1]) < 70 and not _SENTENCE_END.search(lines[-1]):
+        lines.pop()
+    return "\n".join(lines).rstrip() if _SENTENCE_END.search(lines[-1]) else text
+
+
+def about_in(text: str | None, languages: Collection[str | None]) -> str | None:
+    """The prose of a description, if somebody who reads these ``languages`` or English can read it.
+
+    Open Library keeps one description per work, now and then that of a translation."""
+    plain = plain_text(text)
+    return plain if plain and language_of(plain) in {None, "en", *languages} else None
 
 
 def plain_text(text: str | None) -> str | None:
@@ -251,7 +292,7 @@ def plain_text(text: str | None) -> str | None:
         return None
     text = _FOOTNOTE.sub("", text)
     text = _SOURCE.sub("", text)
-    text = _LINK.sub(lambda m: m[1] or m[2], text)
+    text = _MARK.sub("", _LINK.sub(lambda m: m[1] or m[2], text))
     text = _HTML.sub("", text).replace("**", "").replace("__", "").replace("\r", "")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip(" \n*_-")
@@ -260,4 +301,5 @@ def plain_text(text: str | None) -> str | None:
         # The source itself stops in the middle of a word: end at the last whole sentence.
         ends = [m.end() for m in _SENTENCE_END.finditer(text)]
         text = text[: ends[-1]].rstrip() if ends else ""
+    text = _without_lists(text)
     return text if len(text) >= SHORTEST_ABOUT else None
