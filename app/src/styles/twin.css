@@ -469,7 +469,8 @@ button.twin__way,
   top: 0;
   left: 0;
   width: max-content;
-  max-width: min(236px, 62vw);
+  max-width: min(268px, 70vw);
+  text-wrap: pretty;
   padding: 7px 13px 9px;
   border-radius: 14px;
   background: #fbf6ea;

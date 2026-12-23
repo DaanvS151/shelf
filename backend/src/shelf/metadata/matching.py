@@ -370,7 +370,7 @@ def rank_candidates(query: BookQuery, candidates: Sequence[BookCandidate]) -> li
 
 
 _SMALL_WORDS = {
-    *("a", "an", "the", "of", "and", "or", "nor", "but", "in", "on", "at", "to", "for"),
+    *("a", "an", "the", "of", "and", "or", "but", "in", "on", "at", "to", "for"),
     *("from", "by", "with", "as", "into"),
 }
 _ARTICLES = ("a ", "an ", "the ", "die ", "het ", "de ", "'n ")
