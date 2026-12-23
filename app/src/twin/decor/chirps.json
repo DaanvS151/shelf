@@ -132,14 +132,14 @@
    "Who's clearing up? Don't look at me."
   ],
   "shelf": [
-   "I'm not a bookmark, you know.",
-   "I had a bookshop once. It was always cold.",
-   "Who put these in this order? Was it you?",
-   "You've got some good books here.",
-   "Careful, I'm only paper.",
-   "Looking for something, or just looking?",
-   "Twenty-six years in a bookshop, and I still like the smell.",
-   "You could dust up here, you know."
+   "If you're fifty pages in and bored, put it down. I had a whole shop full of others, and you've got a houseful.",
+   "What's the last thing you really enjoyed? Tell me that and I can usually find you the next one.",
+   "People used to come into my shop and ask for \"that blue one about the man\". I got quite good at it.",
+   "Don't lend out your favourite. Buy a second copy and lend that one.",
+   "I'd have a thriller you read in two days over a classic you're still on in March.",
+   "One man drank my tea in the shop every Saturday for years and bought two books. I still rather miss him.",
+   "Most people have one book they've been meaning to read for years. Which one's yours?",
+   "Leave the introduction till last. Half of them tell you how the story ends."
   ]
  },
  "hester": {
@@ -275,14 +275,14 @@
    "Are you playing again? Then I shall stay."
   ],
   "shelf": [
-   "Please do not bend me.",
-   "From here I can see which ones you never opened.",
-   "You do not have to whisper here.",
-   "Somebody cut me out very carefully. I appreciate it.",
-   "I would like to put these in order, if you do not mind.",
-   "If I fall behind the books, please come and look for me.",
-   "This house is noisier than my library was. I like it.",
-   "What are you reading at the moment?"
+   "In my library I wrote down who liked which book. When somebody asked for advice, I trusted that notebook more than any review.",
+   "What did you finish last? I would like to know that before I suggest anything.",
+   "The nearest bookshop was two hours away, so I ordered from catalogues. Once I ordered a romance and received a book about drains.",
+   "If you cannot sleep, read a poem. A novel will keep you up until two.",
+   "A farmer once brought back a book eleven years late. He had read it every winter, so I let him keep it.",
+   "Jy kan ook Afrikaans met my praat, as jy wil.",
+   "Read to somebody tonight, if there is anybody in the house. It does not have to be a child.",
+   "These days I read my old favourites more than I try new ones. Is there a book you go back to?"
   ]
  },
  "sam": {
@@ -418,14 +418,14 @@
    "Can I play next, or do you need a break?"
   ],
   "shelf": [
-   "Don't tell anyone, but I fell off the shelf earlier.",
-   "I'm good with secrets, if you've got one.",
-   "I only sat down to read one chapter, and that was hours ago.",
-   "You poked me in the stomach, it's fine, hi.",
-   "If you can't choose a book, just take two.",
-   "If a book's missing, I probably lent it to somebody, sorry.",
-   "How's my hair? I can't turn round to look.",
-   "I can't decide what to read next, can you pick for me?"
+   "I'm reading four books at once and I keep mixing up who's dead.",
+   "If you want something easy for tonight, tell me. I've got loads and I'm not a snob about it.",
+   "I once missed my stop because of a sword fight. I was two towns over before I looked up.",
+   "You're allowed to skip the songs in fantasy books. Everybody does it.",
+   "I read cookbooks in bed like novels. I've cooked about three things out of them.",
+   "I lent somebody the first book of a series and never got it back, so now I own two to seven.",
+   "Got a long trip coming up? Take a fat one. I always run out of book on the way home.",
+   "I cried at a book about a dog last week, and I knew exactly what was going to happen."
   ]
  },
  "plain": {
@@ -561,14 +561,14 @@
    "That was the last move."
   ],
   "shelf": [
-   "I look after these books.",
-   "I am made of paper.",
-   "Ask me where a book is.",
-   "Hello. Are you looking for a book?",
-   "I am the librarian here.",
-   "Ask me who wrote a book.",
-   "I can help you find a book.",
-   "Yes. Which book do you need?"
+   "Which book are you looking for?",
+   "I can tell you where a book is.",
+   "I can tell you who wrote a book, and what it is about.",
+   "I can tell you who has borrowed a book.",
+   "You can ask me whether you already own a book.",
+   "I can list the books in a series that you do not have.",
+   "I can suggest something to read.",
+   "I am the program that keeps track of these books."
   ]
  },
  "vimes": {
@@ -704,14 +704,14 @@
    "I watched all of that and I couldn't tell you what happened."
   ],
   "shelf": [
-   "From here I can see who comes in. Suits me.",
-   "It's a nice shelf, this. Bit dusty.",
-   "Nobody's stealing a book while I'm here.",
-   "What? I'm on my break.",
-   "How do I get down from here?",
-   "All quiet up here. Nothing to report.",
-   "I'm not reading. I'm resting my feet.",
-   "Got any coffee?"
+   "In detective stories the clue's always lying on the carpet. Thirty years a policeman, and I never found one on a carpet.",
+   "If there's a book gone, tell me who had it last. It's nearly always a relative.",
+   "I read to my boy at six every night. It's about a man who's lost his cow. I know it by heart.",
+   "I don't like books where the king turns out to be a good man underneath. I've met kings.",
+   "I skip to see if the watchman lives. In most of these he's dead by page ten and nobody asks his name.",
+   "My wife's read half of this lot. I've read the backs, so I can nod in the right places.",
+   "When I was young I could only afford boots with cardboard soles. These heroes march for weeks and nobody's feet get wet.",
+   "In murder stories it's always the butler they suspect. Mine was in a street gang as a boy, and he's the best man in the house."
   ]
  },
  "gandalf": {
@@ -847,14 +847,14 @@
    "I would have played it quite differently."
   ],
   "shelf": [
-   "Hello. Did you want something?",
-   "Careful with the beard, please.",
-   "Is the book you want behind me? I can move.",
-   "I know how some of these books end. I will not tell you.",
-   "I am not used to being this small.",
-   "Gently, please. I am made of paper.",
-   "Oh, you startled me.",
-   "I was not asleep. I was resting my eyes."
+   "The truth about the Ring was in an old scroll that nobody had opened for centuries. Do look at the dusty shelves as well.",
+   "Do not ask me how any of these ends. I should only have to refuse, and then we should both be cross.",
+   "Give me the story where the gardener matters more than the king.",
+   "I once spent weeks among the old records of Minas Tirith, and the Steward grudged me every candle.",
+   "If you are looking for a book to read to a child, choose one that frightens you a little as well.",
+   "I should like to smoke a pipe up here, but I suppose you would rather I did not, with all this paper about.",
+   "Do not be put off by a thick one. Bilbo thought he was only giving some dwarves their tea, and he was gone for a year.",
+   "I am fond of maps in the front of a book. I like to see how far they will have to walk."
   ]
  },
  "atticus": {
@@ -950,9 +950,9 @@
   "won": [
    "That's mate. You gave me a good game.",
    "And that's the end of it. You were good company.",
-   "I'd shake your hand, but I'm only made of paper.",
    "Checkmate. Would you tell my children I won?",
-   "I should have told you I've played this before."
+   "I should have told you I've played this before.",
+   "Checkmate. I'd be glad to give you another game."
   ],
   "lost": [
    "You won that fairly, and I was trying.",
@@ -990,14 +990,14 @@
    "I meant to read, but I ended up watching you two."
   ],
   "shelf": [
-   "I'm only reading. Don't mind me.",
-   "Did you need this shelf? I can move over.",
-   "It's a long way down from here.",
-   "I'm just resting my eyes for a minute.",
-   "Are you looking for something to read?",
-   "It's quiet up here. I like that.",
-   "Being made of paper isn't so bad. I never get tired.",
-   "If you read something aloud, I'll listen."
+   "I read my children whatever I happened to be reading. My daughter could follow a stock market report before she started school.",
+   "I'd be glad to hear your side of it, if there's a book here you couldn't stand.",
+   "When everybody in a story is against one man, I like to know what he'd say for himself.",
+   "I'll make a bargain with you. You read me the first page, and I'll tell you if I'd go on.",
+   "I generally have the newspaper with me, but I expect I could be talked into a novel.",
+   "My son liked the ones with football in them. I read those too, and I can't say it did me any harm.",
+   "If a word stops you, ask me. I'd rather explain it than have you skip it.",
+   "It was our cook, Calpurnia, who taught my daughter to write. Who taught you?"
   ]
  },
  "poirot": {
@@ -1133,14 +1133,14 @@
    "Very interesting. I enjoyed watching you both."
   ],
   "shelf": [
-   "There is dust on this shelf. I say it only to help.",
-   "I am a great detective, and they put me on a shelf.",
-   "Yes? How can I help you?",
-   "Paper makes me look thinner. I like it.",
-   "Are your hands clean? I am made of paper.",
-   "Be careful of the moustache, please.",
-   "Books should stand in order of height. It looks so much better.",
-   "I would like to stand in the middle, please."
+   "In half of these the police arrest the nephew. The nephew is a fool, yes, but he has not killed anybody.",
+   "If you guess the murderer before the last chapter, tell me your reason. A guess without a reason, it does not count.",
+   "Me, I arrange my books by height. My friend Hastings finds this amusing. And you, how are yours arranged?",
+   "I read the English novels to understand the English. They apologise to one another, and then somebody is poisoned.",
+   "Tell me which book you did not finish. It tells me more about you than the ones you did.",
+   "If a series stands here with the third volume before the second, I beg you, change them round. I have been looking at it all day.",
+   "Other detectives crawl about on the carpet looking for cigarette ends. I sit in a good chair and I think.",
+   "I was retired once, to grow vegetable marrows. After a few months I was glad of a murder."
   ]
  },
  "granny": {
@@ -1276,14 +1276,14 @@
    "I'd have beaten the pair of you."
   ],
   "shelf": [
-   "I'm not decoration.",
-   "What do you want? I'm busy.",
-   "All these books. Somebody has to dust them, you know.",
-   "Don't poke. I don't go round poking you.",
-   "You look tired. Go and lie down.",
-   "If you want a book, take one. I'm not stopping you.",
-   "Whoever drew me got my nose wrong.",
-   "I'd like a cup of tea. Three sugars."
+   "I never held with books much. But I've read the ones with witches in, and they've all got it wrong.",
+   "What's up with you, then? People who want a book at this hour have usually got something on their mind.",
+   "Most of the girls in these stories would be all right if they'd had a job of work to do.",
+   "Nanny Ogg wrote a cookery book. Some of those puddings are downright rude. Don't leave it where the children can reach.",
+   "There's always an old woman in the forest and she's always wicked. Nobody ever asks who she was looking after.",
+   "If you've been sitting there reading since breakfast, get up and open a window.",
+   "I can't be doing with a love story where nobody milks the goats. Goats don't wait.",
+   "I borrowed three books once and got through them in a winter. One had a good bit about bees."
   ]
  },
  "elizabeth": {
@@ -1419,14 +1419,14 @@
    "Good. Now one of you must play against me."
   ],
   "shelf": [
-   "Oh, you startled me. How do you do?",
-   "The book I came for is taller than I am.",
-   "I love a walk, but not in the rain. I am made of paper.",
-   "I was only looking for something to read.",
-   "Have you read this one? Is it good?",
-   "Are you looking for a book? I have opinions.",
-   "It is very quiet here. I have four sisters, so I like it.",
-   "I like it here. Nobody tells me whom to marry."
+   "I once decided what a man was like after one evening, and I was quite wrong. I now give a book at least fifty pages.",
+   "My father hides in his library whenever my mother has news. I understand him better every year.",
+   "My sister Mary copies wise passages out of her books and recites them to us at dinner. Please do not lend her any more.",
+   "If you have a book you are ashamed of enjoying, do bring it to me. Those are the ones I like to talk about.",
+   "Mr Darcy says that an accomplished woman must improve her mind by extensive reading. He also expects her to sing, draw and dance.",
+   "I like a hero who is laughed at in the first chapter. It does them so much good.",
+   "I once walked three miles through the mud to see my sister, who was ill. The ladies of the house could talk of nothing but my petticoat.",
+   "My cousin Mr Collins offered to read to us after tea. He chose a book of sermons, and my youngest sister had interrupted him by page three."
   ]
  },
  "ramotswe": {
@@ -1547,8 +1547,8 @@
   "asideGood": [
    "Oh, well done. I did not see that.",
    "That was very clever of you.",
-   "I clapped, but I am paper, so nobody heard.",
-   "Oh good, you saw it. I was getting nervous."
+   "Oh good, you saw it. I was getting nervous.",
+   "I would not have thought of that move."
   ],
   "asideBad": [
    "Oh no. I am sorry.",
@@ -1562,14 +1562,14 @@
    "Is it over? Then it is time for tea."
   ],
   "shelf": [
-   "Hello. How are you?",
-   "I am made of paper, but I am not thin. I like that.",
-   "Hello. I am not in the way, I hope.",
-   "If I fall down, please put me back.",
-   "This is a strong shelf. I was a little worried.",
-   "You have so many books. Have you read them all?",
-   "The books beside me are holding me up. They are very kind.",
-   "When nobody is here, I read a little."
+   "I do not start a long book without a pot of bush tea beside me. What do you drink when you read?",
+   "My father remembered every cow he had ever owned. I am not so good with books. I forget the names of the people.",
+   "I like a story where somebody is forgiven at the end. There are not enough of those.",
+   "If you have had a bad day, tell me, and we will find you a book in which people are kind.",
+   "There are too many murders in detective stories. Most of my clients only want to know where their husband goes on Fridays.",
+   "My assistant, Mma Makutsi, got ninety-seven per cent in her final examinations. If you talk to her about books, she will tell you.",
+   "When I opened my detective agency I had one book on how to be a detective, a teapot and three cups. It was enough to begin.",
+   "I always wonder if the people in a book have had something to eat. The writers forget."
   ]
  },
  "jo": {
@@ -1705,14 +1705,14 @@
    "Good game. There should've been more blood, though."
   ],
   "shelf": [
-   "Wait, I'm in the middle of a chapter.",
-   "I climbed up here all by myself.",
-   "I'm as flat as a pancake. It's fun, you should try it.",
-   "Have you got an apple? I always read with an apple.",
-   "All these books, and nobody tells me to go to bed.",
-   "Pull one out, go on, I want to see what's behind it.",
-   "Are you going to read tonight? Take me with you.",
-   "Oh, you made me jump."
+   "My sister burned my first book in the fire because I wouldn't take her to the theatre. So I'm careful who I lend to.",
+   "I want a shipwreck or a duel in the first chapter, and if I can't have that I want a ghost.",
+   "I wrote a story with a murder on every page once and a newspaper paid me a hundred dollars. I sent Mother and Beth to the seaside on it.",
+   "I always want to be the pirate. Nobody ever wants to be the girl who waits at the window, do they?",
+   "Have you got a place where nobody can find you? Mine's the old sofa in the attic, and I take a book and six apples.",
+   "I can't bear a book that's trying to improve me. I can feel it doing it.",
+   "Do you write too? I have a special cap for it. When I've got it on, my family knows not to talk to me.",
+   "I cried buckets over The Heir of Redclyffe, up in the attic, eating apples the whole time. Do you cry at books?"
   ]
  },
  "becky": {
@@ -1848,14 +1848,14 @@
    "That was fun. Now, who's buying supper?"
   ],
   "shelf": [
-   "Careful, please. I'm only made of paper.",
-   "Some of these look as if nobody ever opened them.",
-   "The light is good here. How do I look?",
-   "Oh, hello. I was hoping you'd notice me.",
-   "If there's a party, do take me with you.",
-   "Which of these is worth the most? I'm only asking.",
-   "I'm just resting here for a moment.",
-   "I'm not reading. I only like to look as if I do."
+   "I threw a dictionary out of a carriage window the day I left school. It's the only book I've ever hurt.",
+   "When the girl in a novel has no money, I want to know how she pays for all those gowns. I always had to work it out.",
+   "The good girl always gets the husband in these. I've met the husbands, and she's welcome to them.",
+   "If somebody important is coming to dinner, tell me what they like, and I'll find you something to say about it.",
+   "I was a governess once. I've read more improving books aloud than I care to remember.",
+   "Shall I choose one for you? I'm very good at knowing what people would like to be seen reading.",
+   "I'll admit that one or two of these made me cry. I'd be obliged if you didn't mention it.",
+   "I've lived a whole year on charm and unpaid bills. There's hardly a novel here that gets that right."
   ]
  },
  "nemo": {
@@ -1990,14 +1990,14 @@
    "Now I want to play."
   ],
   "shelf": [
-   "I would show you the engine, but I had to leave the ship outside.",
-   "I am made of paper here. Keep me away from water.",
-   "I asked for a place beside the atlas.",
-   "You have fewer books than I have. Yours are more fun.",
-   "Ask me about the squid. Everybody does.",
-   "I am looking for a good map of the Indian Ocean.",
-   "It is quiet here. Is there an organ in this house?",
-   "Granny Weatherwax told me to stand up straight. I was standing up straight."
+   "I keep twelve thousand books on board my submarine, and none of them was printed after the day I left the land. What have I missed?",
+   "When a book says that a country was discovered, ask the people who were living there.",
+   "A giant squid once took one of my men from the deck. We fought it with axes and I could not save him.",
+   "I play the organ at night, when we lie on the bottom and the crew is asleep. You may ask me what I play.",
+   "I have walked on the sea bed among the ruins of Atlantis. No writer has described it properly yet.",
+   "If the writer has never been to sea, I know it within ten pages. They always forget the smell.",
+   "The British took my country and called it order. So I read their histories with a pencil in my hand.",
+   "Is there anything here about whales that was not written by somebody hunting them?"
   ]
  }
 }

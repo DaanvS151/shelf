@@ -48,6 +48,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 80px;
+  touch-action: pan-x pan-y; /* no zoom of the page, whatever is touched: see lib/pinch.ts */
+}
+html[data-loose] {
+  touch-action: auto;
 }
 body {
   margin: 0;

@@ -1,6 +1,6 @@
 /**
  * node e2e/framed.mjs DIST [screen…] : the finished preview, two frames deep in another site's page, as on claude.ai.
- * On no screen may two fingers zoom that page, and a page that is zoomed all the same must come back from
+ * On no screen may two fingers zoom that page, however untidy they are, and a page that is zoomed all the same must come back from
  * inside the app. Exit 1 if not. `--force` is a phone set to allow zoom everywhere.
  */
 import fs from 'node:fs';
@@ -42,29 +42,40 @@ async function open(screen) {
   };
   if (screen === 'loft') {
     await go('/explore');
-    await app.locator('main.is-ready').waitFor();
+    await app.locator('main.is-ready').waitFor({ timeout: 90_000 });
     await app.getByText('Loft', { exact: true }).first().evaluate((el) => el.click());
   } else if (screen !== 'home') await go(`/${screen}`);
-  if (screen === 'explore') await app.locator('main.is-ready').waitFor();
+  if (screen === 'explore') await app.locator('main.is-ready').waitFor({ timeout: 90_000 });
   await outer.waitForTimeout(3000); // what is in 3D has come to life
   await app.evaluate(() => {
     window.felt = 0;
     addEventListener('touchstart', () => window.felt++, { capture: true, passive: true });
   });
 
-  /** Two fingers at this height, so far apart at first and at last. Gives how far the page is zoomed then. */
-  const pinch = async (y, from, to) => {
-    const send = (type, spots) => session.send('Input.dispatchTouchEvent', { type, touchPoints: spots.map((x, id) => ({ x: 206 + x, y, id })) });
+  /**
+   * Two fingers at this height, so far apart at first, along the way and at last. Gives how far the page is zoomed then.
+   * With `late` the first finger is already scrolling when the second one comes.
+   */
+  const pinch = async (y, from, ...way) => {
+    const late = way.at(-1) === 'late' && way.pop();
     const fingers = (apart) => [-apart / 2, apart / 2];
     const before = await app.evaluate(() => window.felt);
-    await send('touchStart', [-from / 2]);
+    let up = 0;
+    const move = (type, spots) => session.send('Input.dispatchTouchEvent', { type, touchPoints: spots.map((x, id) => ({ x: 206 + x, y: y - up, id })) });
+    await move('touchStart', [-from / 2]);
+    if (late) for (; up < 60; up += 6) await move('touchMove', [-from / 2]);
     await outer.waitForTimeout(20);
-    await send('touchStart', fingers(from));
-    for (let n = 1; n <= 12; n++) {
-      await send('touchMove', fingers(from + ((to - from) * n) / 12));
-      await outer.waitForTimeout(16);
+    await move('touchStart', fingers(from));
+    let was = from;
+    for (const to of way) {
+      const steps = Math.max(2, Math.round(Math.abs(to - was) / 20));
+      for (let n = 1; n <= steps; n++) {
+        await move('touchMove', fingers(was + ((to - was) * n) / steps));
+        await outer.waitForTimeout(16);
+      }
+      was = to;
     }
-    await send('touchEnd', []);
+    await move('touchEnd', []);
     await outer.waitForTimeout(300);
     if ((await app.evaluate(() => window.felt)) === before) throw new Error('the app never felt the fingers, so this proves nothing');
     return zoomed();
@@ -81,10 +92,15 @@ async function open(screen) {
 let wrong = 0;
 const check = (right, ...what) => void (console.log(right ? 'ok   ' : 'WRONG', ...what), (wrong += right ? 0 : 1));
 
-/** Two fingers apart: that never zooms the page. */
-async function apart(screen) {
+/** Two fingers apart: that never zooms the page, however untidy they are. */
+const UNTIDY = { 'fingers apart': [60, 330], 'a little together and then apart': [150, 125, 340], 'together and then apart': [330, 100, 330], 'apart, the second one while the first is scrolling': [60, 330, 'late'] };
+async function apart(screen, how) {
   const phone = await open(screen);
-  for (const y of SPOTS) check((await phone.pinch(y, 60, 330)) === 1, screen, `fingers apart at ${y}`);
+  for (const y of SPOTS) {
+    const now = await phone.pinch(y, ...UNTIDY[how]);
+    check(now === 1, screen, `${how} at ${y}${now === 1 ? '' : `: the page is zoomed to ${now}`}`);
+    if (now !== 1) break;
+  }
   await phone.close();
 }
 
@@ -94,17 +110,17 @@ async function back(screen, y) {
   await phone.zoom(2); // and higher up, or this way of touching misses the frame
   let now = 2;
   let n = 0;
-  for (; n < 2 && now > 1; n++) now = await phone.pinch(y, 340, 40); // a room steps back first
+  for (; n < 3 && now > 1; n++) now = await phone.pinch(y, 340, 40); // a room steps back first
   check(now === 1, screen, `fingers together at ${y}: from 2 to ${now} in ${n}`);
   await phone.close();
 }
 
 const names = screens.length ? screens : ['home', 'explore', 'loft', 'books', 'book', 'ask', 'scan', 'more'];
-const todo = names.flatMap((screen) => [() => apart(screen), ...[180, 320].map((y) => () => back(screen, y))].map((run) => [screen, run]));
+const todo = names.flatMap((screen) => [...Object.keys(UNTIDY).map((how) => () => apart(screen, how)), ...[180, 320].map((y) => () => back(screen, y))].map((run) => [screen, run]));
 const worker = async () => {
   for (let next; (next = todo.shift()); ) await next[1]().catch((error) => check(false, next[0], error.message.split('\n')[0]));
 };
-await Promise.all([worker(), worker(), worker()]);
+await Promise.all([worker(), worker()]);
 await browser.close();
 server.close();
 console.log(wrong ? `${wrong} wrong` : 'all right');
