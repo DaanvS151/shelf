@@ -10,7 +10,8 @@ import { chromium } from 'playwright';
 
 const [dist, ...rest] = process.argv.slice(2);
 const force = rest.includes('--force');
-const screens = rest.filter((word) => word !== '--force');
+const only = rest.includes('--back'); // only the way back
+const screens = rest.filter((word) => !word.startsWith('--'));
 const SPOTS = [300, 500, 728]; // the upper half, the lower half, and the bar at the bottom
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -116,7 +117,7 @@ async function back(screen, y) {
 }
 
 const names = screens.length ? screens : ['home', 'explore', 'loft', 'books', 'book', 'ask', 'scan', 'more'];
-const todo = names.flatMap((screen) => [...Object.keys(UNTIDY).map((how) => () => apart(screen, how)), ...[180, 320].map((y) => () => back(screen, y))].map((run) => [screen, run]));
+const todo = names.flatMap((screen) => [...Object.keys(only ? {} : UNTIDY).map((how) => () => apart(screen, how)), ...[180, 320].map((y) => () => back(screen, y))].map((run) => [screen, run]));
 const worker = async () => {
   for (let next; (next = todo.shift()); ) await next[1]().catch((error) => check(false, next[0], error.message.split('\n')[0]));
 };

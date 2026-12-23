@@ -629,6 +629,17 @@ describe.each(rooms.filter(({ place }) => place.corners.length))('the corners of
     }
   });
 
+  it('stay as they are when a finger only touches the picture', () => {
+    for (const corner of place.corners) {
+      const body = bodyIn(place);
+      body.toCorner(corner);
+      const { yaw } = run(body).view;
+      body.touch();
+      body.drop(60);
+      expect(run(body).view.yaw).toBeCloseTo(yaw, 3);
+    }
+  });
+
   it('are left alone when a thing stands where you would stand', () => {
     for (const corner of place.corners) {
       const [x, , z] = corner.eye;

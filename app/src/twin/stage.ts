@@ -1307,9 +1307,9 @@ export class Stage {
       if (fingers.size && atEdge) return void palms.set(e.pointerId, [x, y]);
       fingers.set(e.pointerId, { x, y, x0: x, y0: y, t0: e.timeStamp, onBook: !fingers.size && this.hitsHero(x, y), drags: false });
       if (fingers.size > 1) this.many = true;
+      canvas.toggleAttribute('data-closer', this.closer()); // whose this pinch is (lib/pinch.ts); asked before the fingers stop a room on its way back
       body.touch();
       if (fingers.size === 2 && !this.hero) body.spread(...this.pair());
-      canvas.toggleAttribute('data-closer', this.closer()); // whose the next pinch is (lib/pinch.ts)
       this.hero?.hold();
       this.wake();
     });

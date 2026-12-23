@@ -19,6 +19,7 @@ type Spot = Pick<Touch, 'clientX' | 'clientY'>;
 const SURE = 5;
 /** So long the next pinch is for the browser. */
 const AGAIN = 4000;
+const OVER = ['touchend', 'touchcancel'] as const;
 
 const apart = ([a, b]: Spot[]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 
@@ -35,8 +36,10 @@ export function guardZoom(page = document.documentElement) {
   let from: Spot[] = [];
   let to: Spot[] = [];
   let widest = 0;
+  let again = false; // the second time, for the browser
   let theirs: boolean | undefined; // the browser's
   let timer = 0;
+  let swapped = new AbortController();
   const loose = (yes: boolean) => {
     clearTimeout(timer);
     page.toggleAttribute('data-loose', yes);
@@ -48,6 +51,17 @@ export function guardZoom(page = document.documentElement) {
     from = to = two(e);
     widest = apart(from);
     theirs = undefined;
+    // Settled when the fingers land: a slow phone may only get round to them when the time is up.
+    again = page.hasAttribute('data-loose');
+    clearTimeout(timer);
+    // What they touch may be taken away under them: a still, once the room itself is there. Then the page hears nothing of them any more, only that thing does.
+    swapped.abort();
+    swapped = new AbortController();
+    for (const target of new Set([...e.touches].map((t) => t.target as Element))) {
+      const alone = (act: (e: TouchEvent) => void) => (e: Event) => void (target.isConnected || act(e as TouchEvent));
+      target.addEventListener('touchmove', alone(move), { passive: false, signal: swapped.signal });
+      for (const over of OVER) target.addEventListener(over, alone(end), { passive: true, signal: swapped.signal });
+    }
   };
   const move = (e: TouchEvent) => {
     if (e.touches.length < 2) return;
@@ -55,7 +69,7 @@ export function guardZoom(page = document.documentElement) {
     widest = Math.max(widest, apart(to));
     if (theirs === undefined) {
       const does = meant(from, to);
-      if (does !== 'nothing') theirs = does === 'together' && page.hasAttribute('data-loose') && !nearer(e);
+      if (does !== 'nothing') theirs = does === 'together' && again && !nearer(e);
     }
     if (!theirs && e.cancelable) e.preventDefault();
   };
@@ -69,5 +83,5 @@ export function guardZoom(page = document.documentElement) {
   };
   window.addEventListener('touchstart', start, { capture: true, passive: true });
   window.addEventListener('touchmove', move, { capture: true, passive: false }); // or it could not be stopped
-  for (const over of ['touchend', 'touchcancel'] as const) window.addEventListener(over, end, { capture: true, passive: true });
+  for (const over of OVER) window.addEventListener(over, end, { capture: true, passive: true });
 }

@@ -363,7 +363,10 @@ export function turnLimits(place: Place, lens: Lens, { x, z }: { x: number; z: n
   let [left, right] = [-MOST, MOST];
   while (left < MOST && !worth(left)) left += step;
   while (right > left && !worth(right)) right -= step;
-  return left < right ? [left, right] : [0, 0];
+  const seen = left < right ? [left, right] : [0, 0];
+  // Whoever stands where a corner is seen best may look at it.
+  const near = place.corners.filter((c) => Math.hypot(c.eye[0] - x, c.eye[2] - z) < 0.25).map((c) => Math.atan2(c.look[0] - c.eye[0], c.eye[2] - c.look[2]));
+  return [Math.min(seen[0]!, ...near), Math.max(seen[1]!, ...near)];
 }
 /** Turned on to where there is something to see: the way you were going, unless that is far; or, without a `way`, the nearest. */
 export function facing(place: Place, lens: Lens, pose: Pose, way = 0): Pose {
