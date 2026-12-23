@@ -1,0 +1,63 @@
+"""What the book club is told, and what comes back."""
+
+import re
+
+import pytest
+from pydantic_ai import ModelRetry
+from pydantic_ai.models.test import TestModel
+
+from shelf.ai import club
+from shelf.ai.personas import PERSONAS, company
+from shelf.ai.regards import REGARDS
+
+VIMES, GRANNY = PERSONAS["vimes"], PERSONAS["granny"]
+REPLY = club.Asked(
+    what="reply",
+    who="granny",
+    others="nell,granny,vimes",
+    talk="They: Any good?\nVimes: No.",
+    last="Vimes",
+    remark="No.",
+)
+
+
+def test_somebody_who_replies_knows_who_sits_there_and_what_was_said():
+    text = club.words(REPLY)
+    assert GRANNY.character in text and VIMES.character not in text
+    assert "You are with Nell and Vimes." in text
+    assert REGARDS["granny"]["vimes"] in text and REGARDS["granny"]["nell"] in text
+    assert REGARDS["vimes"]["granny"] not in text  # what the others think of her she doesn't know
+    assert REPLY.talk in text and 'Vimes has just said: "No."' in text
+    assert "alone with it" not in text and "other evenings" not in text
+
+
+def test_what_they_thought_and_remember_goes_along():
+    more = {"thought": "loves.", "since": "- They made up.", "screen": "Dune"}
+    text = club.words(REPLY.model_copy(update=more), house=["Emma by Jane Austen"])
+    assert all(words in text for words in ("loves.", "- They made up.", "(Dune)", "Emma by"))
+
+
+def test_an_opinion_is_made_alone():
+    text = club.words(club.Asked(what="mind", who="vimes", book='"Dune"', about="Sand."))
+    assert '"Dune"' in text and "Sand." in text and VIMES.character in text
+    assert "Granny" not in text.replace(VIMES.character, "")
+
+
+@pytest.mark.parametrize("what", ["mind", "reply", "vote", "after"])
+def test_no_bracket_is_left_open(what):
+    text = club.words(REPLY.model_copy(update={"what": what, "book": '"Dune"'}))
+    assert not re.search(r"\{\w*\}|\{\{", text)
+    assert not re.search(r"[\u2013\u2014]", text)
+
+
+def test_whoever_answers_first_knows_who_else_is_there():
+    text = club.sitting_with(company("vimes,granny"), "loves.", "- They made up.")
+    assert "You are with Vimes and Granny" in text
+    assert "loves." in text and "They made up." in text
+
+
+async def test_the_answer_may_have_something_around_it():
+    model = TestModel(custom_output_text='Here:\n```json\n{"say": "No.", "wants": 3}\n```')
+    assert await club.ask_one("?", model) == {"say": "No.", "wants": 3}
+    with pytest.raises(ModelRetry):
+        club._json("No.")

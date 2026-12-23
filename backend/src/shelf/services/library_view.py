@@ -326,6 +326,17 @@ class LibraryView:
 
     # ---------------------------------------------------------------------- helpers
 
+    def some_titles(self, most: int, chance: int) -> list[str]:
+        """ "Dune by Frank Herbert", spread over the house; others with another ``chance``."""
+        owned = [w for w in self.works if self.copies.get(w)]
+        step = max(1, len(owned) // most)
+        some = owned[chance % step :: step][:most]
+        by = [", ".join(self.author_names(w)[:1]) for w in some]
+        return [
+            f"{self.works[w]['title']}{f' by {name}' if name else ''}"
+            for w, name in zip(some, by, strict=True)
+        ]
+
     def author_names(self, work_id: str) -> list[str]:
         return [self.authors[a]["name"] for a in self.works[work_id].get("authors", [])]
 

@@ -295,9 +295,13 @@ export const api = {
     return response.blob();
   },
 
+  /** One of the book club makes up their mind, answers another, or votes; or what a talk has left (lib/club.ts). */
+  club: (asked: { what: 'mind' | 'reply' | 'vote' | 'after'; who?: string; others?: string; book?: string; about?: string; talk?: string; last?: string; remark?: string; thought?: string; since?: string; screen?: string; house?: boolean; everybody?: boolean }, signal?: AbortSignal) =>
+    json<Record<string, unknown>>('/api/club', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asked), signal }),
+
   /** The librarian's answer as it is being written. */
   async *ask(
-    question: { text: string; conversation: string; photo?: Blob[]; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string; /** Who of them answers whom (lib/cue.ts). */ cue?: string; /** What was said before, for a server that doesn't know. */ before?: string },
+    question: { text: string; conversation: string; photo?: Blob[]; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string; /** In the book club: who sit with them, what this one made of the book, and what happened between them before. */ others?: string; thought?: string; since?: string; /** What was said before, for a server that doesn't know. */ before?: string },
     signal?: AbortSignal,
   ): AsyncGenerator<LibrarianEvent> {
     const response = await call('/api/ask', {

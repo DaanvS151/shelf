@@ -374,7 +374,7 @@ more; `paces` in the model configuration says how that is done for each model. I
 before a word was said, it is tried once more.
 
 **Characters** are texts in [`ai/personas.py`](../backend/src/shelf/ai/personas.py): people with a
-taste and a way of speaking. There are thirteen: three made for this app, nine out of a novel or a
+taste and a way of speaking. There are fourteen: three made for this app, ten out of a novel or a
 series, and one without any character. All follow the same manners, such as answering first and not
 making anything up about a book. Their names, faces and voices for the phone are in
 [`lib/persona.ts`](../app/src/lib/persona.ts), under the same keys. A new librarian needs both, a
@@ -385,15 +385,29 @@ for when that book comes up. The model gets three of them with a question and ot
 because otherwise it would tell the same thing every time. In the app a small drawing passes by
 when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conversation.
 
-**The book club** is up to six of them in one room. It is still one question to the model and one
-answer: the model writes who says what, each turn on a line of its own with a name in front, and the
-app gives every turn its own face and voice ([`lib/turns.ts`](../app/src/lib/turns.ts)). Whoever
-speaks second appears a moment later. Left alone a model lets them all talk to the person who asked, so
-the app decides beforehand who answers whom, and whether they agree
-([`lib/cue.ts`](../app/src/lib/cue.ts)), and sends that along as `cue`. It becomes words beside the
-question, with what those two make of each other ([`ai/regards.py`](../backend/src/shelf/ai/regards.py)),
-and isn't remembered. "Granny to Vimes: No." is an answer to Vimes, and hangs on his. A plain question
-still gets one answer.
+**The book club** is up to six of them in one room, and nobody arranges who says what. Everybody is
+asked by themselves, with only what they would know: a model that plays five people in one answer
+lets them speak in turn, each with a verdict of their own. The app only gives the word
+([`lib/club.ts`](../app/src/lib/club.ts)):
+
+1. The first time a book comes up, each of them makes up their mind about it, alone. That is kept
+   with the book.
+2. One answers the question, as a librarian on their own would: whoever is spoken to, whoever comes
+   from that book, or else whoever cares about it most and has had the word least.
+3. The others hear that. Each says what they would say to it and how much they want to, from 0 to 5.
+   Whoever wants to most gets the word, and the rest hear that in turn, until nobody wants to or five
+   have spoken. A line that repeats what was said already is dropped.
+4. After a talk one more question: will two of them still remember something of this next month? Mostly
+   not. What there is ("Granny gave in about the worms") is kept on the phone
+   ([`lib/bonds.ts`](../app/src/lib/bonds.ts)) and told to those two the next time.
+
+What stands in [`ai/regards.py`](../backend/src/shelf/ai/regards.py) is only how it began between
+them. The questions are in [`ai/club.py`](../backend/src/shelf/ai/club.py), and `POST /api/club`
+answers one of them at a time. That is up to fifteen small calls for one question, of about four
+thousand tokens, so it wants a small, quick model. When one of them fails, that one says nothing.
+For a vote everybody is asked at once, without the others' votes. On the screen it is one talk
+([`lib/turns.ts`](../app/src/lib/turns.ts)): "Granny to Vimes: No." is an answer to Vimes, and hangs
+on his.
 
 **A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The phone
 keeps what was said and shows it again when you come back. What the model has to remember is only in

@@ -1,21 +1,16 @@
-"""What the librarians make of each other, and how one of them answers another.
+"""What the librarians make of each other: how it began between them.
 
-A model that plays five people lets them speak one after the other, each to the person who asked.
-So for every round the app decides beforehand who answers whom, and how (``app/src/lib/cue.ts``):
-it knows who is there, what was asked and what happened in the last rounds. It sends that as a
-cue, "vimes,gandalf:flat:vimes", and ``between_us`` turns it into words right beside the question,
-with only those lines from ``REGARDS`` that this round needs. The preview does the same with the
-same texts (``app/src/demo/librarian.ts``).
+Nothing here says what they will answer. Somebody in the book club hears what these lines say of
+those who sit with them (``shelf.ai.club``), and somebody on their own knows all the others
+(``knows``). What happens between them after that comes out of the talks, and is kept by the app.
 
-The lines about each other are for the model, as the notes about their own book are: they colour a
-tone. How to write one is in docs/VOICES.md.
+The lines are for the model, as the notes about their own book are: they colour a tone. How to
+write one is in docs/VOICES.md.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
-from shelf.ai.personas import PERSONAS, Persona, heard, manner
+from shelf.ai.personas import PERSONAS, Persona
 
 # What one calls another, where that isn't simply the name.
 CALLS: dict[str, dict[str, str]] = {
@@ -582,137 +577,26 @@ REGARDS: dict[str, dict[str, str]] = {
 
 NO_OPINION = "No opinion. Can say in one sentence what book they are from."
 
-# What somebody does with what another has just said. The app picks one (``cue.ts``).
-MOVES = {
-    "backs": "{who} thinks so too, for another reason, and says only that reason.",
-    "further": "{to} has reminded {who} of a bit that {who} likes even better, and {who} says "
-    "which one and why.",
-    "grudging": "{to} is right, and {who} says so and teases them a little about it.",
-    "yields": "{to} has a point. {who} admits it in a few words, gladly or not.",
-    "half": "{who} lets one half of that pass without a word, and objects to the other half. It "
-    "is clear which half, and why.",
-    "asker": "{to} talks as if it were nothing, and {who} minds a great deal, and says what is so "
-    "bad or so good about it.",
-    "earlier": "{to} said something earlier in this talk that doesn't fit with this. {who} says "
-    "what it was, and asks about it or teases them with it.",
-    "flat": "{to} is wrong, and {who} says so at once, and why.",
-    "scene": "{who} has quite another opinion than {to} of somebody in it, or of what they did. "
-    "{who} says whom they mean.",
-    "holds": "{who} doesn't give in, and has a better reason than the first time.",
-    "sides": "{who} is with {third}, and lets {to} know why.",
-    "rules": "They want {who} to judge what {to} said, unless they clearly mean somebody else. "
-    "The verdict comes first and is seldom half, in {who}'s own words, then why. {who} agrees with "
-    "nobody to be kind.",
-    "ruled": "{to} has just judged what {who} said. If it went against them, {who} gives in "
-    "without a confession, or has a better reason. If it went their way, they don't crow, and add "
-    "one thing.",
-    "stung": "{who} has just heard what {to} makes of them, and has something to say back.",
-    "facts": "{who} adds one fact that {to} left out.",
-    "past": "{who} was thinking of something else in this book, and tells it to the one who "
-    "asked. It is something that only {who} would come up with, and it can be followed without "
-    "what went before. No reply to {to}, and only {who}'s own name before it.",
-}
-SHORT = ", more briefly than usual"
-AGREEING = ("backs", "further", "grudging", "yields")
-NEITHER = ("rules", "ruled", "stung", "facts", "past")  # it depends
-
-BETWEEN_US = "(Between us"  # what begins like this is only for the model, and only once
-ANSWERS = (
-    "{who} answers, about the thing that {who} looks at in every book: no summary, and not yes "
-    "with a reason behind it. {way} If the question told something of their own, of a son or a bad "
-    "week, the answer is to that, and may be advice. That the book is here, and where, is on "
-    "their screen: "
-    "not a word of it, unless they ask that. Somebody who never opened the book can follow it."
-)
-# Left to itself every first answer is forty words long and built like the last one.
-WAYS = (
-    "{who} is brief about it.",
-    "{who} has time for one sentence more than usual.",
-    "{who} is fond of something in it, and says what.",
-    "{who} isn't quite fair to it, and one can tell why.",
-    "{who} sees it otherwise than most readers do, and says how.",
-)
-LINES = 3  # of each who speaks, others with each round
-
-ROUND = """\
-(Between us; they don't see this. How this round goes:
-{turns}
-If they only want a fact, a place or something done, or just say hello, {first} sees to it and \
-that's all; one other may add half a line. If they turn to somebody by name whom I've passed \
-over, that one goes first. Somebody in trouble gets kindness from all of you, and no quarrel. \
-Whoever can't take their part honestly says what they do think.
-A reply is to what was just said and to whoever said it, but about what the one who replies looks \
-at, polite or blunt, in one short sentence or in thirty words. No two are built alike. What stands \
-between brackets is only for the tone.
-Clear goes before clever: somebody who hasn't read the book reads this once, fast, and knows who \
-and what is meant. No riddles, and a joke is funny at once.
-Read it over with the names covered. What another in the room could have said is said again, \
-the way this one talks. A reply that begins with a nod ("Yes", "Indeed") or with a word the other \
-just used begins after it. A last sentence that would do for another book goes. So does what comes \
-from the second half of the book, and in a mystery any word about whom to suspect. A name or a \
-title once at most. Nobody says "observe" or "permit me". No exclamation marks and no \
-dropped letters.)"""
-
-VOTE = """\
-(Between us; they don't see this. They want a vote, so everybody votes, in this order: {names}. \
-One short line each: the vote first, then a reason nobody has given yet. Vote as you really would, \
-not all alike. If they don't say on what, it's what you last differed about. Whoever comes last \
-says how it stands, and leaves a tie to the one who asked: "you".)"""
-
 KNOWS = """\
-(Between us; they don't see this. They name people you know. If they only want a book with one of \
-them in it, forget this. If not, here is what you make of them. Those words are used up, so not \
-one phrase of it comes back: choose one thing, tell it your own way, so that somebody who never \
-read their book can follow, and add something else that you know from it:
-{lines})"""
+# The others
+
+They look after these books as well, and you have known them for years. This is for when somebody \
+asks about them or names them, and only then. The words are used up: choose one thing, tell it \
+your own way, so that somebody who never read their book can follow.
+{lines}"""
 
 
-def regard(who: Persona, other: Persona, named: bool = True) -> str:
+def regard(who: Persona, other: Persona) -> str:
     """What somebody makes of another, and perhaps what they call them."""
     name = CALLS.get(who.key, {}).get(other.key, other.called)
     makes = REGARDS.get(who.key, {}).get(other.key, NO_OPINION)
-    calls = "" if name == other.called or not named else f' If a name falls, it is "{name}".'
+    calls = "" if name == other.called else f' If a name falls, it is "{name}".'
     return f"{who.called} on {other.called}: {makes}{calls}"
 
 
-def between_us(cue: str, people: Sequence[Persona]) -> str:
-    """A cue as words: "atticus,vimes:flat:atticus,atticus:yields:vimes:short" is a round,
-    ":votes" a vote, and "nell:knows:sam" what Nell makes of Sam. What doesn't fit these people
-    is left out.
-    """
-    here = {p.key: p for p in people}
-    parts = [(*part.split(":"), "", "", "")[:4] for part in cue.split(",")]
-    parts = [part for part in parts if part[0] in here]
-    known = [
-        (here[who], PERSONAS[to]) for who, how, to, _ in parts if how == "knows" if to in PERSONAS
-    ]
-    lines = "\n".join(f"- {regard(who, other)}" for who, other in known)
-    about = KNOWS.format(lines=lines) if known else ""
-    if votes := [here[who].called for who, how, *_ in parts if how == "votes"]:
-        return VOTE.format(names=", ".join(votes))
-    if len(people) < 2 or not parts:
-        return about
-    first = parts[0][0]
-    turns: list[str] = []
-    chance = sum(map(ord, cue))
-    spoke_to: dict[str, str] = {}
-    for key, how, to, size in parts:
-        if how not in MOVES or to not in here:
-            continue
-        who, other, third = here[key], here[to], here[spoke_to.get(to, first)]
-        spoke_to[key] = to
-        way = f" Agrees {who.agrees}" if how in AGREEING else f" Disagrees {who.differs}"
-        turns.append(
-            f"- {who.called}{'' if how == 'past' else f' to {other.called}'}"
-            f"{SHORT if size == 'short' else ''}: "
-            + MOVES[how].format(who=who.called, to=other.called, third=third.called)
-            + ("" if how in NEITHER else way)
-            + ("" if how == "past" else f" ({regard(who, other, named=False)})")
-        )
-    if first not in spoke_to or parts[0][1] not in MOVES:
-        way = WAYS[chance % len(WAYS)].format(who=here[first].called)
-        turns.insert(0, f"- {ANSWERS.format(who=here[first].called, way=way)}")
-    speaking = dict.fromkeys((first, *spoke_to))
-    turns += [f"{manner(here[key])} {heard(here[key], chance, LINES)}" for key in speaking]
-    round_ = ROUND.format(first=here[first].called, turns="\n".join(turns))
-    return "\n\n".join(part for part in (about, round_) if part)
+def knows(who: Persona) -> str:
+    """What somebody makes of all the others."""
+    others = [p for p in PERSONAS.values() if p is not who and p.key != "plain"]
+    if who.key not in REGARDS:
+        return ""
+    return KNOWS.format(lines="\n".join(f"- {regard(who, other)}" for other in others))

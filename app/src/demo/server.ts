@@ -16,6 +16,7 @@ import { choices } from './choices';
 import { canSearch, claude, explain, listed } from './claude';
 import { bothWays, load, sheet } from './image';
 import { check, look, smaller } from './lens';
+import { inTheClub, type ClubAsked } from './club';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, keepPicture, open, pictureData } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
@@ -283,7 +284,9 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'POST ask':
-      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), cue: word('cue') }, library, extra.prompts, init.signal));
+      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), before: word('before') }, library, extra.prompts, init.signal));
+    case 'POST club':
+      return json(await inTheClub(body as unknown as ClubAsked, library, extra.prompts, init.signal));
     case 'GET scans':
       if (!id) return json(scans.list());
       if (!scans.has(id)) await answered();

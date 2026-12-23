@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LibrarianEvent } from '../api';
 import { Library } from '../data/library';
 import type { Id, Item, Snapshot } from '../data/types';
-import { keep } from '../lib/keep';
 import loanMarks from '../../../backend/tests/ai/loan_marks.json';
 import type { Turn } from './claude';
-import { ask, briefing, betweenUs, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
+import { clubWords, read } from './club';
+import { ask, briefing, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
 
 const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
 const home = (more: Partial<Snapshot> = {}) =>
@@ -41,17 +41,17 @@ const home = (more: Partial<Snapshot> = {}) =>
   });
 
 const character = (called: string, guest = false, own: string[] = []) => ({
-  called, character: `You are ${called}.`, own, guest, agrees: 'with one word.', differs: 'at once.', manner: `A copy of ${called} goes wrong as a parrot.`, lines: ['One.', 'Two.', 'Three.'],
+  called, character: `You are ${called}.`, own, guest, manner: `A copy of ${called} goes wrong as a parrot.`, lines: ['One.', 'Two.', 'Three.'],
   calls: {}, regards: { vimes: `${called} thinks nothing of Vimes.` } as Record<string, string>,
 });
 const prompts: Prompts = {
   instructions: 'You are a librarian.', reminder: '', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
-  voice: 'You are heard.', screen: 'You are read.', room: 'Here are {names}, as in "{example}: No."', roomVoice: 'All of you are heard.', roomScreen: 'All of you are read.',
+  voice: 'You are heard.', screen: 'You are read.', knows: '# The others\n{lines}', noOpinion: 'No opinion.', heard: '{who} sounds like: {lines}',
   personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
-  lens: '', reader: '', colours: {}, overheard: ['They: So?\nNell: No.', 'They: So?\nJo: Yes.'], overheardBefore: 'Before:\n{talks}',
-  between: {
-    moves: { flat: '{to} is wrong, says {who}.', backs: '{to} is right, says {who}.', sides: '{who} is for {third}.' }, agreeing: ['backs'], neither: [], short: ', briefly',
-    answers: '{who} answers.{way}', ways: [''], heard: '{who} sounds like: {lines}', lines: 2, round: '(Between us\n{turns}\n{first} first)', vote: '(Between us: {names} vote)', knows: '(Between us\n{lines})', noOpinion: 'No opinion.',
+  lens: '', reader: '', colours: {},
+  club: {
+    mind: '{who}\n{book}{about} {{"feels"}}', reply: '{who}\nWith {others}.\n{regards}{since}{thought}{screen}{house}\n{talk}\n{everybody}{last}: "{remark}" {{"say"}}', vote: '{who} {others}{thought}{screen}{house} {talk} vote',
+    after: 'Between them{since}{book}: {talk}', sitting: 'You are with {others}.', everybody: 'All of you.\n', thought: '\nAlone: {thought}', since: '\nBefore: {since}', screen: '\n({screen})', house: '\nHere: {house}', known: ' Known: {since}',
   },
 };
 
@@ -133,13 +133,6 @@ describe('who answers', () => {
     for (const nobody of [undefined, '', 'somebody who left']) expect(briefing(prompts, nobody)).toContain('You are Nell.');
   });
 
-  it('can be a room of them, each once, and not always the same one first', () => {
-    const rooms = [0, 1, 2, 3].map((turn) => briefing(prompts, 'nell,vimes,granny,vimes', turn));
-    for (const room of rooms) for (const name of ['Nell', 'Vimes', 'Granny']) expect(room.split(`You are ${name}.`)).toHaveLength(2);
-    expect(rooms[0]).toContain('Here are Nell, Vimes, Granny, as in "Granny: No."');
-    expect(new Set(rooms.map((room) => /Here are (\w+)/.exec(room)![1]))).toEqual(new Set(['Nell', 'Vimes', 'Granny']));
-  });
-
   it('has a few things on their mind about the book they come from, others with every question', () => {
     const told = [0, 1, 2, 3].map((turn) => briefing(prompts, 'vimes', turn).match(/He \w+( aloud)?\./g)!);
     for (const notes of told) expect(notes).toHaveLength(3);
@@ -147,32 +140,33 @@ describe('who answers', () => {
   });
 
   it('stands closest to the question, after the manners', () => {
-    for (const who of ['granny', 'nell,granny']) {
-      const text = briefing(prompts, who);
-      expect(text.indexOf('You are Granny.')).toBeGreaterThan(text.indexOf(prompts.guestManners));
-    }
+    const text = briefing(prompts, 'granny');
+    expect(text.indexOf('You are Granny.')).toBeGreaterThan(text.indexOf(prompts.guestManners));
   });
 });
 
-describe('who answers whom', () => {
-  it('is told in words, with what those two make of each other', () => {
-    expect(betweenUs(prompts, 'nell,vimes:flat:nell:short,granny:sides:vimes', 'nell,vimes,granny')).toBe(
-      [
-        '(Between us', '- Nell answers.',
-        '- Vimes to Nell, briefly: Nell is wrong, says Vimes. Disagrees at once. (Vimes on Nell: No opinion.)',
-        '- Granny to Vimes: Granny is for Nell. Disagrees at once. (Granny on Vimes: Granny thinks nothing of Vimes.)',
-        ...['Nell', 'Vimes', 'Granny'].map((who) => `A copy of ${who} goes wrong as a parrot. ${who} sounds like: Three. / One.`), 'Nell first)',
-      ].join('\n'),
-    );
+describe('the book club', () => {
+  const asked = { what: 'reply', who: 'granny', others: 'nell,granny,vimes', talk: 'They: Any good?\nVimes: No.', last: 'Vimes', remark: 'No.' } as const;
+  it('tells each of them who sits there, what was said and what they know from before, and nobody anything about another’s notes', () => {
+    const text = clubWords(prompts, { ...asked, thought: 'loves', since: 'they made up', screen: 'Dune' });
+    expect(text).toContain(prompts.guestManners);
+    expect(text).toContain('You are Granny.');
+    expect(text).toContain('With Nell and Vimes.\n- Granny on Nell: No opinion.\n- Granny on Vimes: Granny thinks nothing of Vimes.\nBefore: they made up\nAlone: loves\n(Dune)\nThey: Any good?\nVimes: No.\nVimes: "No." {"say"}');
+    expect(text).not.toMatch(/undefined|He walks/);
+    expect(clubWords(prompts, asked)).not.toMatch(/Before|Alone|Here:|All of you/);
+    expect(clubWords(prompts, { ...asked, everybody: true })).toContain('All of you.\nVimes: "No."');
   });
-  it('leaves out who is not there, and says nothing when there is nothing to say', () => {
-    expect(betweenUs(prompts, 'nell,granny:flat:nell', 'nell,vimes')).not.toContain('Granny');
-    expect(betweenUs({ ...prompts, between: { ...prompts.between, moves: { past: '{who} says something else.' } } }, 'nell,vimes:past:nell', 'nell,vimes')).toContain('\n- Vimes: Vimes says something else.\n');
-    for (const cue of [undefined, '', 'nell', 'vimes:knows:nell', 'x:y:z']) expect(betweenUs(prompts, cue, 'nell')).toBe('');
+  it('gives them titles of the house when no book is on the table', () => {
+    expect(clubWords(prompts, { ...asked, house: true }, home())).toContain('Here: Dune by Frank Herbert; Emma by Jane Austen');
   });
-  it('can be a vote, or what one alone makes of another', () => {
-    expect(betweenUs(prompts, 'nell:votes,vimes:votes', 'nell,vimes')).toBe('(Between us: Nell, Vimes vote)');
-    expect(betweenUs(prompts, 'granny:knows:vimes', 'granny')).toContain('Granny thinks nothing of Vimes.');
+  it('asks what they make of a book, for a vote, and what is left of a talk', () => {
+    expect(clubWords(prompts, { what: 'mind', who: 'vimes', book: '"Dune"', about: 'Sand.' })).toMatch(/You are Vimes\.[^]*"Dune" What the family's catalogue says of it: Sand\. \{"feels"\}$/);
+    expect(clubWords(prompts, { ...asked, what: 'vote' })).toMatch(/vote$/);
+    expect(clubWords(prompts, { what: 'after', talk: 'T', book: '"Dune"', since: 'S' })).toBe('Between them Known: S, about "Dune": T');
+  });
+  it('reads the answer also when there is something around it', () => {
+    expect(read('```json\n{"say": "No.", "wants": 3}\n```')).toEqual({ say: 'No.', wants: 3 });
+    expect(() => read('No.')).toThrow();
   });
 });
 
@@ -279,10 +273,10 @@ describe('a talk', () => {
   });
 
   it('still knows what was said when the page was loaded again', async () => {
-    const said = (who: string, text: string) => ({ who, text, books: [] });
-    keep.set('talk', JSON.stringify({ id: 't7', at: 0, past: [{ heard: 'Is Emma any good?', said: [said('vimes', 'No.'), said('granny', 'Yes.')] }, { heard: 'Hello?', said: [], trouble: 'No connection' }] }));
+    const said = (who: string, text: string) => ({ who, text });
+    const before = JSON.stringify([{ front: '', heard: 'Is Emma any good?', said: [said('vimes', 'No.'), said('granny', 'Yes.')] }]);
     const asked = claude(() => ['Jane Austen.']);
-    await answer('And who wrote it?', 't7');
+    await answer('And who wrote it?', 't7', { before });
     await answer('Another talk', 't8');
     expect(asked.map((turns) => turns.slice(2).map((t) => t.content))).toEqual([[expect.stringMatching(/^\(Before this, others were talking with them\..*They: Is Emma any good\?\n\nVimes: No\.\nGranny: Yes\.\n\nFrom here on only Nell answers\.\)\n\nAnd who wrote it\?$/s) as string], ['Another talk']]);
   });
@@ -317,9 +311,9 @@ describe('a talk', () => {
   });
 
   it('knows after a reload what the last questions were about', async () => {
-    keep.set('talk', JSON.stringify({ id: 't11', at: 0, past: [{ heard: 'Did you like this?', about: 'book:dune', said: [{ who: 'nell', text: 'Yes.', books: [] }] }] }));
+const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:dune] by Frank Herbert.', heard: 'Did you like this?', said: [{ who: 'nell', text: 'Yes.' }] }]);
     const asked = claude(() => ['Frank Herbert.']);
-    await answer('Who wrote it?', 't11');
+    await answer('Who wrote it?', 't11', { before });
     expect(asked[0][2].content).toBe('(On their screen: the book Dune [b1] by Frank Herbert.)\n\nDid you like this?');
   });
 
@@ -340,11 +334,11 @@ describe('a talk', () => {
     const asked = claude(() => ['Yes.']);
     await answer('Hello', 't4', { voice: true, persona: 'granny' });
     await answer('Hello', 't4');
-    await answer('Hello', 't4', { persona: 'nell,vimes' });
+    await answer('Hello', '', { persona: 'nell', others: 'vimes,granny', thought: 'loves', since: 'they made up' });
     const told = asked.map(([setting]) => setting.content);
     for (const words of ['You are heard.', 'You are Granny.']) expect(told[0]).toContain(words);
     for (const words of ['You are read.', 'You are Nell.']) expect(told[1]).toContain(words);
-    for (const words of ['All of you are read.', 'You are Nell.', 'You are Vimes.']) expect(told[2]).toContain(words);
+    for (const words of ['You are with Vimes and Granny.', 'Alone: loves', 'Before: they made up', 'You are Nell.']) expect(told[2]).toContain(words);
   });
 
   it('does not show that it is thinking', async () => {

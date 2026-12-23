@@ -17,7 +17,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shelf.ai import lens, librarian, personas, prompts, regards
+from shelf.ai import club, lens, librarian, personas, prompts, regards
 from shelf.api.scans import scan_card
 from shelf.db.models import Membership, ScanSession
 from shelf.domain.colour import colour_name
@@ -37,14 +37,9 @@ def librarian_texts() -> dict[str, Any]:
         "instructions": librarian.INSTRUCTIONS,
         "manners": personas.MANNERS,
         "guestManners": personas.GUEST_MANNERS,
-        "room": personas.ROOM,
-        "overheard": personas.OVERHEARD,
-        "overheardBefore": personas.OVERHEARD_BEFORE,
         "reminder": librarian.REMINDER,
         "voice": librarian.VOICE,
         "screen": librarian.SCREEN,
-        "roomVoice": librarian.ROOM_VOICE,
-        "roomScreen": librarian.ROOM_SCREEN,
         "personas": {
             p.key: {
                 "called": p.called,
@@ -52,8 +47,6 @@ def librarian_texts() -> dict[str, Any]:
                 "own": p.notes,
                 "life": personas.life(p),
                 "guest": bool(p.book),
-                "agrees": p.agrees,
-                "differs": p.differs,
                 "manner": personas.manner(p),
                 "lines": p.lines,
                 "calls": regards.CALLS.get(p.key, {}),
@@ -61,19 +54,21 @@ def librarian_texts() -> dict[str, Any]:
             }
             for p in personas.PERSONAS.values()
         },
-        "between": {
-            "moves": regards.MOVES,
-            "agreeing": regards.AGREEING,
-            "neither": regards.NEITHER,
-            "answers": regards.ANSWERS,
-            "ways": regards.WAYS,
-            "heard": personas.HEARD,
-            "lines": regards.LINES,
-            "short": regards.SHORT,
-            "round": regards.ROUND,
-            "vote": regards.VOTE,
-            "knows": regards.KNOWS,
-            "noOpinion": regards.NO_OPINION,
+        "knows": regards.KNOWS,
+        "noOpinion": regards.NO_OPINION,
+        "heard": personas.HEARD,
+        "club": {
+            "mind": club.MIND,
+            "reply": club.REPLY,
+            "vote": club.VOTE,
+            "after": club.AFTER,
+            "everybody": club.EVERYBODY,
+            "sitting": club.SITTING,
+            "thought": club.THOUGHT,
+            "since": club.SINCE,
+            "screen": club.SEEN,
+            "house": club.HOUSE,
+            "known": club.KNOWN,
         },
         "lens": lens.INSTRUCTIONS,
         "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",

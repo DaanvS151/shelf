@@ -82,13 +82,25 @@ test('an earlier talk can be read, gone on with and thrown away', async ({ phone
 test.describe('in the book club', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-  test('the second one takes a moment before joining in', async ({ phone }) => {
-    await answers(phone, { text: 'Vimes: No.\nGranny: That depends on who is asking.' });
+  test('one answers, and another who has something to say to that joins in', async ({ phone }) => {
+    await answers(phone, { text: 'It is dull.' });
+    const replies = ['It depends on who is asking.', ''];
+    await phone.route('**/api/club', (route) => route.fulfill({ json: { say: replies.shift() ?? '', wants: 4 } }));
     await talkTo(phone, 'vimes', 'granny');
-    await ask(phone, 'Is it any good?');
-    await expect(phone.getByLabel('Granny is about to speak')).toBeVisible();
-    await expect(phone.locator('.said').first()).toContainText('No.');
-    await expect(phone.locator('.said').last()).toContainText('That depends on who is asking.');
+    await ask(phone, 'Vimes, is it any good?');
+    await expect(phone.locator('.said').first()).toContainText('It is dull.');
+    await expect(phone.locator('.said').last()).toContainText('It depends on who is asking.');
+    await expect(phone.locator('.said--soon')).toHaveCount(0);
+    await expect(phone.locator('.said')).toHaveCount(2);
+  });
+
+  test('a question for one of them doesn’t need the others', async ({ phone }) => {
+    await answers(phone, { text: 'In the study.' });
+    await phone.route('**/api/club', (route) => route.fulfill({ json: { say: '', wants: 0 } }));
+    await talkTo(phone, 'vimes', 'granny');
+    await ask(phone, 'Granny, where is Dune?');
+    await expect(phone.locator('.said').last()).toContainText('In the study.');
+    await expect(phone.locator('.said')).toHaveCount(1);
   });
 });
 

@@ -4,7 +4,7 @@ import { api, Offline, type Loan, type Named } from '../api';
 import { library } from '../data/store';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
-import { cueFor } from './cue';
+import { evening } from './club';
 import { keep } from './keep';
 import { listed, putOnList, takeOffList } from './listing';
 import { bookMeant, booksIn } from './marked';
@@ -39,8 +39,6 @@ export interface Exchange {
   photo?: string;
   /** What was in front of them when they asked (see subject.ts). */
   about?: string;
-  /** Who would answer whom, and how (see cue.ts). */
-  cue?: string;
   said: Said[];
   /** Who was there to answer it. */
   people?: string[];
@@ -152,15 +150,21 @@ const LIFETIME = 3 * 3600_000; // as long as the server knows what was said
 const LONGEST = 40;
 const BEFORE = 8; // questions a server is told that doesn't know the talk
 
-const NOTHING = { heard: '', said: [], people: undefined, photo: undefined, about: undefined, cue: undefined, slip: undefined, trouble: undefined, joined: undefined, doing: undefined, ear: undefined };
+const NOTHING = { heard: '', said: [], people: undefined, photo: undefined, about: undefined, slip: undefined, trouble: undefined, joined: undefined, doing: undefined, ear: undefined };
 /** Somebody tapped stop, or asked something else, before there was an answer. */
 export const STOPPED = 'Stopped before the answer came.';
 const closed = (e: Exchange): Exchange => (e.said.length || e.trouble || e.joined ? e : { ...e, trouble: STOPPED });
-const settle = ({ past, heard, said, people, photo, about, cue, slip, trouble }: TalkState, joined?: true): Exchange[] =>
-  heard || said.length ? [...past, closed({ heard, said, people, photo, about, cue, trouble, ...(slip && { slip }), ...(joined && { joined }) })] : past;
+const settle = ({ past, heard, said, people, photo, about, slip, trouble }: TalkState, joined?: true): Exchange[] =>
+  heard || said.length ? [...past, closed({ heard, said, people, photo, about, trouble, ...(slip && { slip }), ...(joined && { joined }) })] : past;
 
 /** How far a talk has come. */
 const reach = (past: Exchange[]) => JSON.stringify([past.length, past.at(-1)?.heard, past.at(-1)?.said.map((s) => s.text)]);
+
+/** The server remembers what one librarian said to them. After a round of the club it has to be told, so that is a new talk to it. */
+const talkWith = (id: string, past: Exchange[]) => {
+  const rounds = past.filter((e) => e.said.length > 1).length;
+  return rounds ? `${id}:${rounds}` : id;
+};
 
 /** What they asked last and never got an answer to: they still see it, so they may well mean it. The next question takes it along. */
 const openIn = (past: Exchange[]) => past.slice(past.findLastIndex((e) => e.said.length) + 1).slice(-3);
@@ -361,8 +365,7 @@ export class Conversation {
     if (shown) this.photos.set(shown, photo);
     const { room } = persona;
     const { about, tells } = this.screen(again);
-    const cue = cueFor(text, room, past, about && tells.split('\n', 1)[0]) || undefined;
-    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, people: room.map((p) => p.key), photo: shown, about, cue });
+    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, people: room.map((p) => p.key), photo: shown, about });
     const readers: Reader[] = [];
     const named: [turn: number, book: Id][] = [];
     const things: [turn: number, thing: Id][] = [];
@@ -398,17 +401,17 @@ export class Conversation {
       const views = [...open.map((e) => this.photos.get(e.photo ?? '')), view].filter((v) => v !== undefined);
       const question = {
         text,
-        conversation: this.id,
+        conversation: talkWith(this.id, past),
         photo: await Promise.all(views.map((v) => shrink(v, 1280))),
         voice: this.state.aloud,
         persona: room.map((p) => p.key).join(','),
         screen: [tells, unanswered(open), writtenOn(past.findLast((e) => e.said.length))].filter(Boolean).join('\n'),
         clock: new Date().toTimeString().slice(0, 5),
-        cue,
-        // For a server that wasn't there, or has been started again since.
+        // For a server that wasn't there, or has been started again since. The book club only knows it from this.
         before: past.length ? JSON.stringify(past.filter((e) => e.said.length).slice(-BEFORE).map((e) => ({ front: this.screen(e.about).tells.split('\n', 1)[0], heard: heardIn(e), said: e.said.map(({ who, to, text: words }) => ({ who, to, text: words })) }))) : undefined,
       };
-      for await (const event of api.ask(question, mine.signal)) {
+      const events = room.length < 2 ? api.ask(question, mine.signal) : this.inTheClub(question, room, past, about, mine.signal);
+      for await (const event of events) {
         if (over()) return;
         if ('text' in event) {
           answer += event.text;
@@ -469,6 +472,22 @@ export class Conversation {
     // A spoken conversation goes on until somebody says nothing, or taps to stop.
     if (this.state.aloud && settings.sound && !this.byHand) this.hear(true);
     else this.set({ phase: 'idle', doing: undefined });
+  }
+
+  /** They all hear the question, and what the others say to it (club.ts). */
+  private inTheClub(question: Parameters<typeof api.ask>[0], room: Persona[], past: Exchange[], about: string | undefined, signal: AbortSignal) {
+    const home = library();
+    const [named] = home && !about ? booksIn(home, question.text) : [];
+    return evening({
+      question: question.text,
+      room,
+      past,
+      library: home,
+      book: home && (subject(home, about)?.book ?? (named ? home.book(named) : undefined)),
+      screen: question.screen ?? '',
+      signal,
+      answer: (who, more) => api.ask({ ...question, ...more, conversation: '', persona: who.key }, signal),
+    });
   }
 
   listen = (first?: string, asked?: () => void) => {

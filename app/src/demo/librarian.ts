@@ -2,12 +2,10 @@
 import type { LibrarianEvent, Loan, Named } from '../api';
 import { fold, sortable, within, type Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
-import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
 import { ornamentsOn } from '../lib/ornaments';
-import { onScreen, withNumbers } from '../lib/subject';
+import { withNumbers } from '../lib/subject';
 import { inOne } from '../lib/turns';
-import { heardIn, type Exchange } from '../lib/talk';
 import { sizeOf } from '../lib/geometry';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
 
@@ -18,9 +16,7 @@ interface Told {
   /** Where they come from and how they live. */
   life?: string;
   guest: boolean;
-  /** How they do that in a room, and what they look at and where a copy of them goes wrong. */
-  agrees: string;
-  differs: string;
+  /** What they look at and where a copy of them goes wrong. */
   manner: string;
   lines: string[];
   /** What they call the others and make of them. */
@@ -37,16 +33,16 @@ export interface Prompts {
   guestManners: string;
   /** Right beside each question: how to put a book on the wish list. */
   reminder: string;
-  room: string;
-  /** Talks from other evenings, and what stands above them. */
-  overheard: string[];
-  overheardBefore: string;
   voice: string;
   screen: string;
-  roomVoice: string;
-  roomScreen: string;
   personas: Record<string, Told>;
-  between: { moves: Record<string, string>; agreeing: string[]; neither: string[]; answers: string; ways: string[]; heard: string; lines: number; short: string; round: string; vote: string; knows: string; noOpinion: string };
+  /** What somebody makes of all the others. */
+  knows: string;
+  noOpinion: string;
+  /** How somebody sounds. */
+  heard: string;
+  /** What the book club is asked (club.ts). */
+  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string>;
   lens: string;
   reader: string;
   colours: Record<string, string>;
@@ -214,7 +210,7 @@ export class Citations {
   }
 }
 
-/** Who was there when it was said, as in `Asked.persona`. */
+/** Who said it, or was there when it was said. */
 type Before = Turn & { people: string };
 
 interface Talk {
@@ -226,21 +222,16 @@ interface Talk {
 
 const talks = new Map<string, Talk>();
 
-/** What was said before this page was loaded again, as the app kept it (lib/talk.ts). */
-function before(conversation: string, persona: string, library: Library): Before[] {
-  const kept = ['talk', 'room', 'lens'].map((name) => JSON.parse(keep.get(name) ?? '{}') as { id?: string; past?: Exchange[] });
-  return (kept.find(({ id }) => id === conversation)?.past ?? [])
-    .filter((exchange) => heardIn(exchange) && exchange.said.length)
-    .flatMap((exchange) => {
-      const { said, about } = exchange;
-      const heard = heardIn(exchange);
-      const who = said.map((turn) => turn.who);
-      const people = who.every((key) => persona.split(',').includes(key)) ? persona : who.join(',');
-      return [
-      { people, role: 'user', content: about ? question(onScreen(library, about).split('\n', 1)[0], heard) : heard },
+/** What was said before, as the app kept it (lib/talk.ts): the page was loaded again, or others were talking. */
+function before(kept: string | undefined, persona: string): Before[] {
+  const past = JSON.parse(kept || '[]') as { front?: string; heard: string; said: { who: string; to?: string; text: string }[] }[];
+  return past.flatMap(({ front = '', heard, said }) => {
+    const people = said.every(({ who }) => who === persona) ? persona : said.map(({ who }) => who).join(',');
+    return [
+      { people, role: 'user', content: question(front, heard) },
       { people, role: 'assistant', content: said.length > 1 ? inOne(said) : said[0].text },
-      ];
-    });
+    ];
+  });
 }
 
 /**
@@ -252,8 +243,7 @@ export function joining(turns: Before[], persona: string): Turn[] {
   const own = turns.slice(from).map(({ role, content }) => ({ role, content }));
   if (!from) return own;
   const lines = turns.slice(0, from).map(({ role, content, people }) => (role === 'user' ? `They: ${content}` : people.includes(',') ? content : `${personaOf(people).called}: ${content}`));
-  const now = persona.split(',').map((key) => personaOf(key).called);
-  own[0] = { ...own[0], content: `(Before this, others were talking with them. What was said, for you to know and not to repeat:\n\n${lines.join('\n\n')}\n\nFrom here on ${now.length > 1 ? `${now.join(', ')} answer` : `only ${now[0]} answers`}.)\n\n${own[0].content}` };
+  own[0] = { ...own[0], content: `(Before this, others were talking with them. What was said, for you to know and not to repeat:\n\n${lines.join('\n\n')}\n\nFrom here on only ${personaOf(persona).called} answers.)\n\n${own[0].content}` };
   return own;
 }
 
@@ -268,8 +258,12 @@ export interface Asked {
   persona?: string;
   /** What they have in front of them (lib/subject.ts). */
   screen?: string;
-  /** Who of them answers whom, and how (lib/cue.ts). */
-  cue?: string;
+  /** In the book club: who sit with them, what they made of the book, and what happened between them before. */
+  others?: string;
+  thought?: string;
+  since?: string;
+  /** What was said earlier, for when it isn't known here. */
+  before?: string;
 }
 
 /** What is known about one book, beyond its line in the catalogue. */
@@ -321,69 +315,46 @@ function tools(library: Library, numbers: Map<Id, number>) {
   ];
 }
 
+/** The manners of the house and who they are, for the book club too. */
+export const member = (prompts: Prompts, who: string, turn = 0) => {
+  const manners = prompts.personas[who]?.guest ? prompts.guestManners : prompts.manners;
+  return `${manners}\n\n# Who you are\n\n${briefing(prompts, who, turn).slice(manners.length + 2)}`;
+};
+
 const from = <T>(list: T[], first: number) => [...list.slice(first % list.length), ...list.slice(0, first % list.length)];
 const NOTES = 3; // about their own book, with one question
-const TALKS = 4; // from other evenings
 
-/** Who answers: one librarian, or a room of them (backend ai/personas.py, `briefing`). */
-export function briefing(prompts: Prompts, persona = '', turn = 0): string {
-  const asked = [...new Set(persona.split(','))].flatMap((key) => prompts.personas[key] ?? []);
-  const there = asked.length ? asked : [prompts.personas.nell];
-  const told = (p: Told) =>
-    [
-      p.character,
-      p.life,
-      p.manner,
-      p.own.length && `On your mind about your own book:\n${from(p.own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}`,
-    ]
-      .filter(Boolean)
-      .join('\n\n');
-  const manners = there.some((p) => p.guest) ? prompts.guestManners : prompts.manners;
-  if (there.length === 1) return `${manners}\n\n${told(there[0])}`;
-  const people = from(there, turn);
-  const room = fill(prompts.room, { example: people.at(-1)!.called, other: people[0].called, names: people.map((p) => p.called).join(', ') });
-  const said = prompts.overheard.filter((talk) => people.some((p) => new RegExp(`\\n${p.called}(?: to |:)`).test(talk)));
-  const overheard = said.length ? [fill(prompts.overheardBefore, { talks: from(said, turn).slice(0, TALKS).join('\n\n') })] : [];
-  return [manners, room, ...people.map((p) => `## ${p.called}\n${told(p)}`), ...overheard].join('\n\n');
+export const fill = (text: string, words: Record<string, string>) => text.replace(/\{\{|\}\}|\{(\w+)\}/g, (mark, name?: string) => (name ? words[name] : mark[0]));
+
+/** Who answers (backend ai/personas.py, `briefing`). */
+export function briefing({ personas, ...prompts }: Prompts, persona = '', turn = 0): string {
+  const { character, life, manner, own, guest } = personas[persona] ?? personas.nell;
+  const notes = own.length && `On your mind about your own book:\n${from(own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}`;
+  return [guest ? prompts.guestManners : prompts.manners, character, life, manner, notes].filter(Boolean).join('\n\n');
 }
 
-const fill = (text: string, words: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, name: string) => words[name]);
-
-/** A cue as words (backend ai/regards.py, `between_us`): how this round goes, a vote, or what they make of somebody. */
-export function betweenUs({ personas, between }: Prompts, cue = '', persona = ''): string {
-  const here = persona.split(',');
-  const called = (key: string) => personas[key].called;
-  const parts = cue.split(',').map((part) => [...part.split(':'), '', '', '']).filter(([who]) => here.includes(who));
-  const regard = (who: string, to: string, named = true) => {
-    const calls = named && personas[who].calls[to];
-    return `${called(who)} on ${called(to)}: ${personas[who].regards[to] ?? between.noOpinion}${calls ? ` If a name falls, it is "${calls}".` : ''}`;
-  };
-  const votes = parts.filter(([, how]) => how === 'votes');
-  if (votes.length) return fill(between.vote, { names: votes.map(([who]) => called(who)).join(', ') });
-  const known = parts.filter(([, how, to]) => how === 'knows' && to in personas).map(([who, , to]) => `- ${regard(who, to)}`);
-  const about = known.length ? fill(between.knows, { lines: known.join('\n') }) : '';
-  if (here.length < 2 || !parts.length) return about;
-  const [[first, starts]] = parts;
-  const spokeTo = new Map<string, string>();
-  const chance = [...cue].reduce((sum, c) => sum + c.codePointAt(0)!, 0);
-  const turns = parts.flatMap(([who, how, to, size]) => {
-    if (!(how in between.moves) || !here.includes(to)) return [];
-    const move = fill(between.moves[how], { who: called(who), to: called(to), third: called(spokeTo.get(to) ?? first) });
-    spokeTo.set(who, to);
-    if (how === 'past') return [`- ${called(who)}${size === 'short' ? between.short : ''}: ${move}`];
-    const way = between.neither.includes(how) ? '' : between.agreeing.includes(how) ? ` Agrees ${personas[who].agrees}` : ` Disagrees ${personas[who].differs}`;
-    return [`- ${called(who)} to ${called(to)}${size === 'short' ? between.short : ''}: ${move}${way} (${regard(who, to, false)})`];
-  });
-  if (!spokeTo.has(first) || !(starts in between.moves)) {
-    const way = between.ways[chance % between.ways.length];
-    turns.unshift(`- ${fill(between.answers, { who: called(first), way: fill(way, { who: called(first) }) })}`);
-  }
-  const heard = (who: string) => {
-    const { lines } = personas[who];
-    return lines.length ? fill(between.heard, { who: called(who), lines: from(lines, chance).slice(0, between.lines).join(' / ') }) : '';
-  };
-  turns.push(...new Set([first, ...spokeTo.keys()].map((who) => `${personas[who].manner} ${heard(who)}`)));
-  return [about, fill(between.round, { first: called(first), turns: turns.join('\n') })].filter(Boolean).join('\n\n');
+export const calledOf = ({ personas }: Prompts, key: string) => personas[key].called;
+/** What somebody makes of another, and perhaps what they call them (backend ai/regards.py). */
+export function regard({ personas, noOpinion }: Prompts, who: string, to: string): string {
+  const calls = personas[who].calls[to];
+  return `${personas[who].called} on ${personas[to].called}: ${personas[who].regards[to] ?? noOpinion}${calls && calls !== personas[to].called ? ` If a name falls, it is "${calls}".` : ''}`;
+}
+/** Of all the others. */
+function knows(prompts: Prompts, who: string): string {
+  const others = Object.keys(prompts.personas).filter((key) => key !== who && key !== 'plain');
+  if (!Object.keys(prompts.personas[who]?.regards ?? {}).length) return '';
+  return fill(prompts.knows, { lines: others.map((to) => `- ${regard(prompts, who, to)}`).join('\n') });
+}
+export function namesOf(prompts: Prompts, keys: string[]): string {
+  const names = keys.map((key) => calledOf(prompts, key));
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '');
+}
+/** For whoever answers first in the book club. */
+function sittingWith(prompts: Prompts, { others, thought, since }: Asked, who: string): string {
+  const there = (others ?? '').split(',').filter((key) => key !== who && key in prompts.personas);
+  if (!there.length) return '';
+  const { club } = prompts;
+  return [fill(club.sitting, { others: namesOf(prompts, there) }), since && fill(club.since, { since }), thought && fill(club.thought, { thought })].filter(Boolean).join('');
 }
 
 const encode = new TextEncoder();
@@ -391,24 +362,25 @@ const encode = new TextEncoder();
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
   const people = asked.persona || 'nell';
-  const talk = talks.get(asked.conversation) ?? { turns: before(asked.conversation, people, library), numbers: new Map<Id, number>() };
-  talks.set(asked.conversation, talk);
+  const talk = (asked.conversation && talks.get(asked.conversation)) || { turns: before(asked.before, people), numbers: new Map<Id, number>() };
+  if (asked.conversation) talks.set(asked.conversation, talk);
   const me = library.data.people.find((p) => p.id === library.data.me);
-  const length = asked.persona?.includes(',') ? [prompts.roomVoice, prompts.roomScreen] : [prompts.voice, prompts.screen];
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const setting = [
     prompts.instructions,
     `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
     halfRead(library, talk.numbers),
     `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
-    `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
+    knows(prompts, people),
+    sittingWith(prompts, asked, people),
+    `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${asked.voice ? prompts.voice : prompts.screen}`,
   ].filter(Boolean).join('\n\n');
   const screen = withNumbers(asked.screen ?? '', talk.numbers);
   const said = question(screen === talk.screen ? screen.split('\n', 1)[0] : screen, asked.text);
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   // It counts most right beside the question, and only for this one.
   const last = turns[turns.length - 1];
-  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, betweenUs(prompts, asked.cue, asked.persona)].filter(Boolean).map((text) => `${text}\n\n`);
+  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder].filter(Boolean).map((text) => `${text}\n\n`);
   last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${between.join('')}${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },

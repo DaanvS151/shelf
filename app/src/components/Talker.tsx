@@ -408,7 +408,7 @@ export function Answer({
                 </p>
               ),
             )}
-            {waiting && k === all.length - 1 && talk.phase === "thinking" && (
+            {waiting && k === all.length - 1 && (talk.phase === "thinking" || talk.doing) && (
               <p className="answer__wait">
                 <i className="dots" aria-hidden />
                 {wait.line}

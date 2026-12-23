@@ -25,12 +25,14 @@ from pydantic_ai import Agent, RunContext
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.tools import ToolDefinition
 
+from shelf.ai.club import sitting_with
 from shelf.ai.personas import DEFAULT, Persona, briefing
+from shelf.ai.regards import knows
 from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v10"
+LIBRARIAN_VERSION = "librarian-v11"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -124,15 +126,6 @@ abbreviations. Say numbers the way people do, but write a year in digits, as in 
 
 SCREEN = "Your answer is read on a phone: a few sentences. A short list only if they ask for one."
 
-ROOM_VOICE = """\
-What you say is read aloud, each in their own voice: one or two short sentences a turn, three turns
-at most or one each when you vote, plain words, no lists, no markdown, no abbreviations. Say
-numbers the way people do, but write a year in digits, as in 2013."""
-
-ROOM_SCREEN = """\
-What you say is read on a phone as a group chat: short turns, four at the very most, or one each \
-when you vote."""
-
 
 @dataclass
 class LibrarianDeps:
@@ -141,7 +134,10 @@ class LibrarianDeps:
     voice: bool = False
     reader_name: str | None = None
     clock: str = ""  # what time it is where they are, "17:45"
-    people: tuple[Persona, ...] = (DEFAULT,)  # one librarian, or a room of them
+    who: Persona = DEFAULT
+    club: tuple[Persona, ...] = ()  # those who sit with them, see ``shelf.ai.club``
+    thought: str = ""  # what they made of the book they are asked about
+    since: str = ""  # what happened between them on other evenings
     turn: int = 0  # differs from question to question, see ``briefing``
     # The number of each book in the catalogue text (work id to number), and of each ornament and
     # unconfirmed spine ("item:<id>"); kept for a conversation.
@@ -239,22 +235,19 @@ def _half_read(ctx: RunContext[LibrarianDeps]) -> str:
 @librarian.instructions
 def _manner(ctx: RunContext[LibrarianDeps]) -> str:
     deps = ctx.deps
-    who = f"You're talking to {deps.reader_name}; use the name rarely. " if deps.reader_name else ""
+    them = (
+        f"You're talking to {deps.reader_name}; use the name rarely. " if deps.reader_name else ""
+    )
     clock = f", and it is {deps.clock}" if deps.clock else ""
     today = f"Today is {date.today():%A %d %B %Y}{clock}."
-    return "\n\n".join(
-        [
-            "# Who you are",
-            briefing(deps.people, deps.turn),
-            f"{who}{today} {_length(deps)}",
-        ]
-    )
-
-
-def _length(deps: LibrarianDeps) -> str:
-    if len(deps.people) > 1:
-        return ROOM_VOICE if deps.voice else ROOM_SCREEN
-    return VOICE if deps.voice else SCREEN
+    parts = [
+        "# Who you are",
+        briefing(deps.who, deps.turn),
+        knows(deps.who),
+        sitting_with(deps.club, deps.thought, deps.since) if deps.club else "",
+        f"{them}{today} {VOICE if deps.voice else SCREEN}",
+    ]
+    return "\n\n".join(part for part in parts if part)
 
 
 async def _if_searching(

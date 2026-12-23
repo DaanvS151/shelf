@@ -243,7 +243,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
                 <Chips questions={left} onAsk={send} />
               </li>
             )}
-            {talk.phase === 'thinking' && (
+            {(talk.phase === 'thinking' || talk.doing) && (
               <li className="said said--soon">
                 <p>
                   <i className="dots" aria-hidden />

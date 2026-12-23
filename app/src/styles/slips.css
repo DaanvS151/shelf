@@ -351,6 +351,34 @@
   rotate: -0.6deg;
 }
 
+/* ------------------------------------------------------------------ what they remember */
+
+.bonds {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.bonds li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.bonds .faces {
+  flex: none;
+}
+.bonds p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.bonds small {
+  display: block;
+  color: var(--ink-2);
+}
+
 /* ------------------------------------------------------------------------- the switch */
 
 .switch {

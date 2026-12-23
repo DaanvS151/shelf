@@ -13,6 +13,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from PIL import Image
+from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai import librarian as librarian_module
@@ -61,7 +62,7 @@ class Phone:
         self.name: str | None = None  # of the person asking
         self.answer = ["In the loft."]
         self.user = uuid.uuid4()
-        model = FunctionModel(stream_function=self._model)
+        model = FunctionModel(self._whole, stream_function=self._model)
         person = SimpleNamespace(get_one=lambda table, id: SimpleNamespace(display_name=self.name))
         services = SimpleNamespace(
             router=SimpleNamespace(model_for=self._always(model)),
@@ -87,6 +88,9 @@ class Phone:
             return model
 
         return model_for
+
+    async def _whole(self, messages, info) -> ModelResponse:
+        return ModelResponse([TextPart("".join([t async for t in self._model(messages, info)]))])
 
     async def _model(self, messages, info):
         self.told.append(info.instructions)
@@ -155,16 +159,25 @@ async def test_there_is_always_a_librarian(phone, who):
     assert characters_in(phone.told[0]) == ["nell"]
 
 
-async def test_a_room_of_librarians_is_told_about_each_of_them_and_nobody_else(phone):
-    await phone.ask(persona="sam,nell,somebody-we-dropped")
-    assert characters_in(phone.told[0]) == ["nell", "sam"]
+async def test_in_the_book_club_one_of_them_answers_and_knows_who_else_is_there(phone):
+    more = {"thought": "loves the worms.", "since": "- Sam and Nell, yesterday: made up."}
+    await phone.ask(persona="nell", others="sam,vimes", **more)
+    assert characters_in(phone.told[0]) == ["nell"]
+    assert "You are with Sam and Vimes" in phone.told[0]
+    assert "loves the worms." in phone.told[0] and "made up." in phone.told[0]
+    await phone.ask(persona="nell")
+    assert "You are with" not in phone.told[1]
 
 
-async def test_in_a_room_it_is_not_always_the_same_one_who_comes_first(phone):
-    for n in range(6):
-        await phone.ask(f"What shall I read in week {n}?", persona="nell,sam")
-    nell, sam = (PERSONAS[k].character for k in ("nell", "sam"))
-    assert {told.index(nell) < told.index(sam) for told in phone.told} == {True, False}
+async def test_the_others_are_asked_by_themselves(phone):
+    phone.answer = ['{"say": "Not to me.", "wants": 4}']
+    asked = {"what": "reply", "who": "granny", "others": "vimes", "talk": "They: Any good?"}
+    answer = await phone.http.post("/api/club", json={**asked, "last": "Vimes", "remark": "No."})
+    assert answer.json() == {"say": "Not to me.", "wants": 4}
+    assert characters_in(phone.heard[0].replace("\\n", "\n").replace("\\'", "'")) == ["granny"]
+    phone.answer = ["Nothing to say."]
+    answer = await phone.http.post("/api/club", json={**asked, "last": "Vimes", "remark": "No."})
+    assert answer.status_code == 409
 
 
 async def test_somebody_else_can_take_over_halfway_a_conversation(phone):
@@ -179,7 +192,7 @@ async def test_what_the_phone_remembers_counts_for_a_server_that_doesnt(phone):
     slip = [{"who": "vimes", "text": "Write the name down, man."}]
     slip.append({"who": "poirot", "to": "vimes", "text": "He had his reasons."})
     before = json.dumps([{"front": "It is about Dune", "heard": "(On a slip:)", "said": slip}])
-    room = {"persona": "vimes,poirot", "conversation": "tonight", "before": before}
+    room = {"persona": "vimes", "conversation": "tonight", "before": before}
     await phone.ask("Why?", **room)
     assert "(It is about Dune)" in phone.heard[0]
     assert "Vimes: Write the name down, man." in phone.heard[0]
@@ -250,15 +263,6 @@ async def test_a_spine_they_may_mean_is_pointed_out_beside_the_question(phone, m
     await phone.ask("And another?", conversation="tonight")
     assert re.search(r"probably here: The Lost Symbol \[s\d+\]", phone.heard[0])
     assert phone.heard[1].count("probably here: The Lost Symbol") == 1
-
-
-async def test_who_answers_whom_stands_beside_the_question_and_is_forgotten_after(phone):
-    room = {"persona": "nell,sam", "conversation": "tonight"}
-    await phone.ask("Is it any good?", cue="nell,sam:flat:nell", **room)
-    await phone.ask("And another?", cue="sam,nell:backs:sam", **room)
-    assert "Sam to Nell:" in phone.heard[0] and "Nell to Sam:" not in phone.heard[0]
-    assert "Nell to Sam:" in phone.heard[1] and "Sam to Nell:" not in phone.heard[1]
-    assert phone.heard[1].index("Nell to Sam:") < phone.heard[1].index("And another?")
 
 
 async def test_a_wish_goes_off_the_list_when_they_ask_for_that(phone):
@@ -355,18 +359,18 @@ def test_with_every_question_they_have_other_things_on_their_mind():
 def test_what_they_are_told_doesnt_teach_them_dashes():
     """A model writes the way it is written to, and nobody says a dash."""
     for p in PERSONAS.values():
-        assert not re.search(r"\N{EM DASH}|\N{EN DASH}", briefing([p])), p.key
+        assert not re.search(r"\N{EM DASH}|\N{EN DASH}", briefing(p)), p.key
 
 
-@pytest.mark.parametrize("keys", ["nell", "vimes,granny"])
-def test_the_character_stands_closest_to_the_question(keys):
-    text = briefing(company(keys))
-    assert text.index("Manners:") < min(text.index(p.character) for p in company(keys))
+@pytest.mark.parametrize("key", ["nell", "vimes"])
+def test_the_character_stands_closest_to_the_question(key):
+    text = briefing(PERSONAS[key])
+    assert text.index("Manners:") < text.index(PERSONAS[key].character)
 
 
 def test_nobody_denies_that_it_is_an_ai():
     for p in PERSONAS.values():
-        text = " ".join(briefing([p]).split())
+        text = " ".join(briefing(p).split())
         assert "gets a plain and true answer: you are an AI" in text, p.key
         assert "never deny that you are an AI" in text, p.key
 
@@ -374,17 +378,9 @@ def test_nobody_denies_that_it_is_an_ai():
 def test_everybody_has_a_life_except_the_plain_one():
     assert set(LIVES) == set(CHATS) == set(PERSONAS) - {"plain"}
     for p in PERSONAS.values():
-        text = briefing([p])
+        text = briefing(p)
         assert (LIFE in text) == (p.key != "plain")
         assert "—" not in life(p)
-
-
-def test_in_a_room_everybody_is_introduced_and_somebody_else_comes_first():
-    people = company("vimes,granny,poirot")
-    for turn, first in enumerate(people):
-        text = briefing(people, turn)
-        assert all(p.character in text for p in people)
-        assert min(people, key=lambda p: text.index(f"## {p.called}\n")) is first
 
 
 def test_everybody_with_a_character_has_books_they_do_not_like() -> None:

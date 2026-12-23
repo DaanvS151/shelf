@@ -4,7 +4,8 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
 import { Faces } from '../components/Faces';
 import { toast } from '../components/Toasts';
-import { MOST, nameOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
+import { ago, forgetBonds, useBonds } from '../lib/bonds';
+import { MOST, nameOf, personaOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
 import { beneath, goBack } from '../lib/router';
 import { notes, useNotes } from '../lib/slips';
 import { hush, introduce, warmUp } from '../lib/voice';
@@ -80,9 +81,10 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         </div>
         <p className="hint">
           {many
-            ? 'You ask a question, and one or more of them answer. Tap somebody to add or remove them.'
+            ? 'You ask a question, and whoever has something to say says it. Tap somebody to add or remove them.'
             : 'They all know your books. Each has their own opinions and their own way of talking.'}
         </p>
+        {many && <Between room={room} />}
         <Section title="Characters from novels">{people(PERSONAS.filter((p) => p.from))}</Section>
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
         <label className="switch">
@@ -117,5 +119,32 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         </Link>
       </div>
     </main>
+  );
+}
+
+/** What has happened between those who are in the club: it came out of the talks, and they know it the next time. */
+function Between({ room }: { room: Persona[] }) {
+  const here = useBonds().filter(({ who }) => who.every((key) => room.some((p) => p.key === key))).slice(0, 3);
+  if (!here.length) return null;
+  return (
+    <Section title="What they remember">
+      <ul className="bonds">
+        {here.map(({ who, what, at, book }) => (
+          <li key={`${at}${what}`}>
+            <Faces room={who.map(personaOf)} size={34} />
+            <p>
+              {what}
+              <small>
+                {ago(at)}
+                {book && `, about ${book}`}
+              </small>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="chip" onClick={() => toast('They have forgotten it', { action: { label: 'Undo', run: forgetBonds() } })}>
+        Let them forget it
+      </button>
+    </Section>
   );
 }
