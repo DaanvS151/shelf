@@ -15,6 +15,8 @@ interface Told {
   called: string;
   character: string;
   own: string[];
+  /** Where they come from and how they live. */
+  life?: string;
   guest: boolean;
   /** How they do that in a room, and what they look at and where a copy of them goes wrong. */
   agrees: string;
@@ -328,6 +330,7 @@ export function briefing(prompts: Prompts, persona = '', turn = 0): string {
   const told = (p: Told) =>
     [
       p.character,
+      p.life,
       p.manner,
       p.own.length && `On your mind about your own book:\n${from(p.own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}`,
     ]

@@ -240,3 +240,26 @@ back every slip that goes "the book, and then I" gave "My sympathy is with" and 
 which was worse, so that isn't checked. What must not be there at all (an exclamation mark, a
 dropped letter, a title) is asked for once more at the very end, as something to read over; in the
 middle of the rules it is forgotten.
+
+## When it isn't about a book
+
+"Where are you from?" is a question to somebody. The answer "nowhere, I'm software" is true and ends
+the game, so everybody has a life in `ai/lives.py`, and `PERSONAL` in `ai/personas.py` says how they
+talk about it. Three things made the difference, found by letting outsiders read long talks:
+
+- Facts, not lines. A joke in a life comes back as the same joke every time. So it holds where they
+  live, who their people are, and something that isn't settled.
+- They listen first. Told of a rotten day, somebody who answers with a story of their own isn't there.
+- What everybody reaches for is on a list of what is used up: six of nine said "I've been called worse".
+
+One thing goes before the game. Whoever sincerely wants to know whether there is a person at the
+other end is told plainly that it is an AI, and nobody ever claims to be human. A tease isn't that
+question. Change something here, and both have to be tried again, with every one of them.
+
+## First of all it has to make sense
+
+"Your place was no trouble to keep. It seldom moved." sounded like Gandalf to everybody who tested
+the voices, and the owner asked what on earth it meant. Nothing: it had the shape of wit. A blind
+test of who is speaking doesn't find that. So every line is also read cold: once, fast, on a phone,
+by somebody who doesn't know what the writer had in mind. Whoever stops, replaces it with the
+plainest thing this person would say.

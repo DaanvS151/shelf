@@ -560,6 +560,18 @@ pieces. The rules and the engine are [js-chess-engine](https://github.com/josefj
 (MIT, its licence travels along in `app/public/licences`). It thinks in a worker on the phone itself,
 so it needs no server and no connection. The game and the level are kept on the phone.
 
+Black is one of the librarians, whoever you choose, and somebody else looks on. They are the paper
+figures of the book page, made to stand in the room by `paper.ts`. What they say over a game is
+written beforehand, in `chirps.json`: a model needs longer for a remark than you for the next move.
+`chatter.ts` decides when somebody speaks and which line it is. When you talk to your opponent, the
+moves so far go along with the question.
+
+The same figures stand in the bookcases. `dwellers.ts` looks every day for level places with nothing
+in them, so nobody hides a book, and picks others the next day. Tap one, and they read out one of
+their own slips about a book there, or say something about themselves; from there you can take the
+book out, or talk on. They aren't in the still pictures of the home screen, and they step aside
+while books are sorted or looked for.
+
 The app recognises the kind by the name in the library (`kinds.ts`), so a wrong name can be put
 right on the page of the ornament. One that nobody has made yet is its own photo on a card. Blender
 only has a plain shape in its place, for the shadow. The shape of the Buddha comes from `buddha.py`

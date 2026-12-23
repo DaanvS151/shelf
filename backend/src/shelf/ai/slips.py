@@ -70,8 +70,9 @@ Choose the one that is hardest to imagine from somebody else. What is on their o
 up, and so is how it was built.
 
 - Small and certain: something in the book, or in how it came to be written, printed or sold, if \
-that is what this person has eyes for. Whoever hasn't read it may not follow; don't explain who \
-people are. Never how it ends or who dies. Nothing about this copy: the owners know it.
+that is what this person has eyes for. Somebody who hasn't read the book, reading this once and \
+fast, knows at once what is meant: no riddles, no "he" without saying who, no second sentence that \
+has to be worked out. Never how it ends or who dies. Nothing about this copy: the owners know it.
 - It goes the way this person talks: how long the sentence is, how blunt or polite, the grammar \
 and the words of their own time and place. Their trade, a name from their own world or a famous \
 scene of theirs is a badge: leave it out.

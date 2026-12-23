@@ -47,6 +47,8 @@ export interface Exchange {
   trouble?: string;
   /** Nothing was asked: they pulled a slip of paper with these words out of the book. */
   slip?: true;
+  /** Nothing was asked: they tapped a paper figure in the bookcase or at the chess table, and it said this. */
+  figure?: true;
   /** Another question came before there was an answer to this one; the answer to that is for both. */
   joined?: true;
 }
@@ -85,6 +87,8 @@ export interface Talk extends TalkState {
   forget: () => void;
   /** Goes on with an earlier talk. */
   bringBack: (id: string) => void;
+  /** Begins with what somebody said to them. */
+  begin: (past: Exchange[]) => void;
   /** How loud it is now, 0 to 1. */
   level: RefObject<number>;
   /** They typed the last time, so they get the field again. */
@@ -164,7 +168,10 @@ const openIn = (past: Exchange[]) => past.slice(past.findLastIndex((e) => e.said
 export const answeredLater = (all: Exchange[]) => new Set(all.flatMap((e, n) => (e.said.length ? openIn(all.slice(0, n)) : [])));
 
 /** What they said, for the librarian. A slip lay in the book: then what is on it was said first. */
-export const heardIn = ({ heard, slip }: Exchange) => heard || (slip ? '(They found a slip of paper in this book, in your handwriting, and want to talk about it. This is what you wrote on it:)' : '');
+export const heardIn = ({ heard, slip, figure }: Exchange) =>
+  heard ||
+  (slip ? '(They found a slip of paper in this book, in your handwriting, and want to talk about it. This is what you wrote on it:)' : '') ||
+  (figure ? '(You stand among the books here as a small paper figure. They walked up to you, and this is what you said to them:)' : '');
 /** The slip once more beside the question they write back with, or "why?" is lost on some models. */
 const writtenOn = (last?: Exchange) =>
   last?.slip && !last.heard ? `They write back to the slip from this book, so answer about that. On it: ${last.said.map(({ who, text }) => `${personaOf(who).called} wrote "${text}"`).join(', and under it ')}` : '';
@@ -588,8 +595,8 @@ export function useTalk(screen: Front, { see, name, came }: { see?: () => Promis
   const shown = (state.phase === 'listening' && !state.heard && state.past.at(-1)) || state;
   const answer = shown.said.map((s) => s.text).join('\n\n');
   const books = useMemo(() => shown.said.flatMap((s) => s.books), [shown.said]);
-  const { id, ask, again, listen, type, stop, mute, done, forget, bringBack, level, byHand, draft } = talk;
-  return { ...state, id, shown, answer, books, ask, again, listen, type, stop, mute, done, forget, bringBack, level, byHand, draft };
+  const { id, ask, again, listen, type, stop, mute, done, forget, bringBack, begin, level, byHand, draft } = talk;
+  return { ...state, id, shown, answer, books, ask, again, listen, type, stop, mute, done, forget, bringBack, begin, level, byHand, draft };
 }
 
 const WAITS = [

@@ -176,6 +176,8 @@ export interface Block {
   right: number;
   low: number;
   high: number;
+  /** It leans or slants: nothing can stand on it. */
+  slants?: boolean;
 }
 
 export const blocksOf = (solids: Solid[], poses: Map<Id, Pose>, shelf: Id): Block[] =>
@@ -187,7 +189,7 @@ export const blocksOf = (solids: Solid[], poses: Map<Id, Pose>, shelf: Id): Bloc
     if (s.faceOut) return { id: s.id, left: p.x, right: p.x + deep, low: p.y - h / 2, high: p.y + h / 2 };
     const [c, sn] = [Math.abs(Math.cos(p.roll)), Math.abs(Math.sin(p.roll))];
     const [w, up] = [(t * c + h * sn) / 2, (h * c + t * sn) / 2];
-    return { id: s.id, left: p.x - w, right: p.x + w, low: p.y - up, high: p.y + up };
+    return { id: s.id, left: p.x - w, right: p.x + w, low: p.y - up, high: p.y + up, ...(Math.min(c, sn) > 0.03 && { slants: true }) };
   });
 
 /** What carries something here: the shelf, or the highest of the books right below it. */

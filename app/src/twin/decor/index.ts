@@ -8,6 +8,7 @@ import type { Maker, Spec } from './kit';
 /** Each is fetched when it is needed for the first time. */
 const MAKERS: Record<string, () => Promise<{ default: Maker }>> = {
   standee: () => import('./standee'),
+  librarian: () => import('./librarian'),
   buddha: () => import('./buddha'),
   butterflies: () => import('./butterflies'),
   chess: () => import('./chess'),

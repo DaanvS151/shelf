@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import cast from '../../public/people/figures/cast.json';
 import { handOf } from '../lib/hands';
 import { PERSONAS } from '../lib/persona';
-import { PaperFigure, sits, type Pose } from './PaperFigure';
+import type { Pose } from '../lib/figures';
+import { PaperFigure, sits } from './PaperFigure';
 
 const drawn = (who: string, pose: Pose, facing?: 'left' | 'right') => renderToStaticMarkup(createElement(PaperFigure, { who, pose, height: 160, facing }));
 

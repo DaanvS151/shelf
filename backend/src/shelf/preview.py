@@ -50,6 +50,7 @@ def librarian_texts() -> dict[str, Any]:
                 "called": p.called,
                 "character": p.character,
                 "own": p.notes,
+                "life": personas.life(p),
                 "guest": bool(p.book),
                 "agrees": p.agrees,
                 "differs": p.differs,

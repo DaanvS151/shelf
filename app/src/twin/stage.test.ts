@@ -69,7 +69,7 @@ describe('what arrives late', () => {
 
   it('ornaments that were on their way stay away when others take their place', () => {
     const furnishing = new AbortController();
-    stage({ furnishing, things: [], hooks: { table: () => {}, say: () => {} } }).unfurnish();
+    stage({ furnishing, things: [], hooks: { table: () => {}, speak: () => {}, say: () => {} } }).unfurnish();
     expect(furnishing.signal.aborted).toBe(true);
   });
 });

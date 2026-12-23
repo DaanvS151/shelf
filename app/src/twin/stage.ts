@@ -3,15 +3,16 @@
  *
  * It draws only while something moves, so a phone in your hand stays cool.
  */
-import { Box3, type BufferGeometry, CustomToneMapping, type Mesh, PerspectiveCamera, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Box3, type BufferGeometry, CustomToneMapping, type Mesh, type Object3D, PerspectiveCamera, Raycaster, Scene, type ShaderMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer } from 'three';
 import type { Id, Unit } from '../data/types';
 import { asItIs, blocksOf, footOf, printed, solidsOf, sorted, shelfAt, spacesOf, withoutSolids, type Arrangement, type Footprint, type Order, type Plate, type Solid, type Space } from './arrange';
 import { Books, type Atlas } from './books';
 import { CloseUps, type Wanted } from './close';
 import { maker, ornamentsOf, type Placed } from './decor';
 import type { Table, Wish } from './decor/chess/levels';
-import { Kit, type Angle, type Ornament } from './decor/kit';
+import { Kit, type Angle, type Ornament, type Speech } from './decor/kit';
 import { Sounds } from './decor/sound';
+import { dwellersOf } from './dwellers';
 import { Hero, type HeroBook } from './hero';
 import type { Time } from './light';
 import { plainRoom } from './plain';
@@ -33,6 +34,8 @@ export interface Hooks {
   met: (item: Id | undefined) => void;
   /** Somebody sits down to a game, or gets up again: what there is to choose. */
   table: (table: Table | undefined) => void;
+  /** One of the librarians says something, in a bubble beside their figure; or nothing any more. */
+  speak: (speech: Speech | undefined) => void;
   /** We are close to a shelf, or the whole bookcase is in view again. */
   close: (close: boolean) => void;
   /** The whole bookcase stands there with everything on it, and nothing moves any more. */
@@ -71,6 +74,8 @@ interface Thing {
   playing: boolean;
   /** 1 in its place, 0 put away while the books are sorted. */
   there: number;
+  /** One of the librarians: nowhere to be seen in a picture of the room, nor while something is looked for. */
+  guest: boolean;
 }
 
 const MM = 0.001;
@@ -107,6 +112,9 @@ export class Stage {
   /** The ornament somebody asked for by name, and whether we have been there. */
   private called?: { id: Id; there: boolean };
   private shown?: Shown;
+  /** Whoever is speaking, and the bubble it stands in. */
+  private speaker?: Thing;
+  bubble?: HTMLElement;
   private spaces: Space[] = [];
   private arrangement?: Arrangement;
   order: Order = 'real';
@@ -247,7 +255,7 @@ export class Stage {
     const all = this.ornaments();
     this.furnished = JSON.stringify(all);
     this.complete = false;
-    for (const placed of all) {
+    const put = async (placed: Placed, standsAlready = false) => {
       const books = {
         hop: (x: number, y: number, strength = 0.02) => (this.books?.hop(x, y, strength), this.wake()),
         sway: (x: number, y: number, strength: number, beat: number) =>
@@ -261,36 +269,54 @@ export class Stage {
       const front = !placed.onShelf;
       const kit = new Kit({ mood: room.mood, spines: room.spines, unit: { width: unit.width * MM, height: unit.height * MM }, from: room.from, alone: false, front }, this.sounds, this.calm, (text) => this.hooks.say(text), books);
       kit.table = (table) => this.hooks.table(table);
+      kit.wake = () => this.wake();
+      let thing: Thing | undefined;
+      kit.speak = (speech) => {
+        if (!speech && this.speaker !== thing) return; // somebody else has the word
+        this.speaker = speech && thing;
+        this.hooks.speak(speech);
+        this.wake();
+      };
       try {
         const make = await maker(placed.spec.kind);
         if (signal.aborted || this.gone) return kit.dispose();
         const [x, y, z] = placed.at;
         const [wide, high] = placed.spec.size;
-        const foot = placed.onShelf ? this.standing(x - wide / 2, x + wide / 2, y) : y;
+        const foot = placed.onShelf && !standsAlready ? this.standing(x - wide / 2, x + wide / 2, y) : y;
         // Its top is where it was seen. A foot that something small hid from the camera is lower than was measured.
         const over = placed.onShelf ? this.roofOver(x, y) - y - high : undefined;
         const ornament = await make({ ...placed.spec, size: [wide, high + y - foot], over }, kit);
         if (signal.aborted || this.gone) return kit.dispose();
         ornament.group.position.set(x, foot, placed.onShelf ? -ornament.size[2] / 2 - 0.014 : z);
         ornament.group.rotation.y = placed.turn;
-        const there = this.order === 'real' || !placed.onShelf ? 1 : 0;
+        const there = standsAlready ? 0 : this.order === 'real' || !placed.onShelf ? 1 : 0;
         ornament.group.scale.setScalar(Math.max(there, 1e-4));
-        const thing = { placed, ornament, kit, playing: false, there };
+        thing = { placed, ornament, kit, playing: false, there, guest: standsAlready };
         if (this.found && !placed.of.some((id) => this.found!.has(id))) kit.back.value = 1;
         this.things.push(thing);
         this.scene.add(ornament.group);
-        if (this.order === 'real' && placed.onShelf) this.place(false); // the books stand back a little behind it
+        if (this.order === 'real' && placed.onShelf && !standsAlready) this.place(false); // the books stand back a little behind it
         this.wake();
         if (this.called && !this.called.there && placed.of.includes(this.called.id)) this.play(thing);
       } catch (error) {
         kit.dispose();
         if (!signal.aborted) console.warn(placed.spec.kind, error); // the shelf is fine without it
       }
+    };
+    for (const placed of all) {
+      await put(placed);
+      if (signal.aborted || this.gone) return;
     }
     this.complete = true;
     this.wake();
     this.other = () => void this.fetchOther(signal);
     if (!this.framed) this.other();
+    // The books are in their places now, so it is known where there is room for the librarians.
+    const poses = asItIs(this.books?.solids ?? [], unit, this.footprints()).poses;
+    for (const placed of dwellersOf(shown.library, unit, this.spaces, (shelf) => blocksOf(this.books?.solids ?? [], poses, shelf), this.footprints())) {
+      await put(placed, true);
+      if (signal.aborted || this.gone) return;
+    }
   }
 
   /** The light of the other time of day, once the room is at rest: then the first change is right at once. */
@@ -322,7 +348,7 @@ export class Stage {
   private roofOver = (x: number, y: number) => this.spaceOf(x, y)?.tallest ?? Infinity;
 
   private footprints(): Footprint[] {
-    return this.things.filter((t) => t.placed.onShelf).map(({ placed: { at }, ornament: { size } }): Footprint => [at[0] - size[0] / 2, at[1], at[0] + size[0] / 2, at[1] + size[1], size[2] + 0.012]);
+    return this.things.filter((t) => t.placed.onShelf && !t.guest).map(({ placed: { at }, ornament: { size } }): Footprint => [at[0] - size[0] / 2, at[1], at[0] + size[0] / 2, at[1] + size[1], size[2] + 0.012]);
   }
 
   /** The books changed but the bookcase didn't: the camera, the room and the book in your hand stay. Resolves like `show`. */
@@ -487,7 +513,11 @@ export class Stage {
     this.zoomed = this.standoff() * fit(this.shown!.unit, frame) * 1000;
     this.scaleTo(1);
     this.placeCamera();
+    const paper: Object3D[] = [];
+    this.scene.traverse((o) => o.visible && o.userData.paper && paper.push(o));
+    for (const one of paper) one.visible = false; // who stands there changes, and the picture doesn't
     this.paint();
+    for (const one of paper) one.visible = true;
     copy.getContext('2d')!.drawImage(this.canvas, 0, 0);
     Object.assign(this, { view, orbit, sway, rest, zoomed, width, height });
     this.scaleTo(ratio);
@@ -725,6 +755,7 @@ export class Stage {
     }
     if (this.close !== !this.isHome) this.hooks.close((this.close = !this.isHome));
     if (!draw) return;
+    this.placeBubble();
     if (!this.fingers.size && !this.hero && Math.abs(this.goal.d - this.view.d) < 0.12) this.lookCloser();
     this.placePlates();
     if (moving && this.sharp && !this.framed && this.easy < this.ratio) this.fewer = this.easy;
@@ -858,7 +889,8 @@ export class Stage {
     const seen = { camera: this.camera, evening: this.dusk };
     let moving = false;
     for (const thing of this.things) {
-      const aim = this.order === 'real' || !thing.placed.onShelf ? 1 : 0;
+      const away = thing.guest && (this.framed || this.found || this.hero || (this.visiting && !this.visiting.thing.placed.onShelf));
+      const aim = !away && (this.order === 'real' || !thing.placed.onShelf) ? 1 : 0;
       if (thing.there !== aim) {
         thing.there = this.calm ? aim : clamp(thing.there + Math.sign(aim - thing.there) * dt * 2.6, 0, 1);
         thing.ornament.group.scale.setScalar(Math.max(1e-4, thing.there * (1 + 0.5 * Math.sin(Math.PI * thing.there) * 0.4)));
@@ -875,6 +907,7 @@ export class Stage {
         thing.playing = false;
         if (this.visiting?.thing === thing) this.leave();
       }
+      if (!thing.there && this.speaker === thing) this.quiet();
       moving = busy || moving;
     }
     this.follow();
@@ -916,6 +949,35 @@ export class Stage {
     this.wake();
   }
 
+  /** Whoever was speaking is silent. */
+  quiet() {
+    if (!this.speaker) return;
+    this.speaker = undefined;
+    this.hooks.speak(undefined);
+  }
+
+  /** The bubble goes over the head of whoever speaks; or beside or under it, where there is no room above. */
+  placeBubble() {
+    const { bubble, speaker } = this;
+    const mouth = bubble && speaker?.ornament.mouth?.();
+    if (!bubble || !mouth) return;
+    const at = mouth.project(this.camera);
+    const [x, y] = [((at.x + 1) / 2) * this.width, ((1 - at.y) / 2) * this.height];
+    const [wide, high] = [bubble.offsetWidth, bubble.offsetHeight];
+    const high1 = speaker!.ornament.size[1] / this.scaleAt(this.view.d); // of the figure
+    const gap = high1 * 0.14 + 12;
+    const top = this.rest.top + 4;
+    const beside = x < this.width / 2 ? x + 24 + wide < this.width - 8 : x - 24 - wide > 8;
+    const side = y - gap - high > top ? 'above' : beside ? (x < this.width / 2 ? 'right' : 'left') : 'below';
+    const level = side === 'right' || side === 'left';
+    const left = side === 'right' ? x + 24 : side === 'left' ? x - 24 - wide : clamp(x - wide / 2, 8, this.width - wide - 8);
+    const down = side === 'above' ? y - gap - high : side === 'below' ? y + high1 * 0.86 + 14 : clamp(y - high / 2, top, this.height - high - this.rest.bottom);
+    bubble.dataset.side = side;
+    bubble.style.setProperty('--tail', `${level ? clamp(y - down, 14, high - 14) : clamp(x - left, 18, wide - 18)}px`);
+    bubble.style.transform = `translate(${left.toFixed(1)}px, ${down.toFixed(1)}px)`;
+    bubble.style.visibility = at.z < 1 && x > -40 && x < this.width + 40 && y > -40 && y < this.height + 40 ? 'visible' : 'hidden';
+  }
+
   /** Once more. */
   again() {
     const thing = this.things.find((t) => this.called && t.placed.of.includes(this.called.id));
@@ -941,7 +1003,8 @@ export class Stage {
     } else if (thing.placed.onShelf) {
       const [x, y] = thing.placed.at;
       this.leave();
-      this.goal = this.within({ x, y: y + size[1] * 0.75, z: 0, d: Math.min(this.goal.d, clamp(Math.max(size[0], size[1]) * 5, 0.75, 1.3)), yaw: 0, pitch: 0.03 });
+      const up = thing.ornament.mouth ? size[1] + 0.09 : size[1] * 0.75; // what they say goes above them
+      this.goal = this.within({ x, y: y + up, z: 0, d: Math.min(this.goal.d, clamp(Math.max(size[0], size[1]) * 5, 0.75, 1.3)), yaw: 0, pitch: 0.03 });
     }
     this.speed.x = this.speed.y = 0;
     this.wake();
@@ -983,6 +1046,8 @@ export class Stage {
       this.scene.remove(ornament.group);
       kit.dispose();
     }
+    this.speaker = undefined;
+    this.hooks.speak(undefined);
     this.hooks.say(undefined);
     this.hooks.table(undefined);
   }
@@ -1182,6 +1247,7 @@ export class Stage {
     if (this.hitsHero(x, y)) return this.hooks.open();
     if (this.visiting?.thing.ornament.tap?.(this.rayAt(x, y).ray)) return this.wake();
     this.hooks.met(undefined);
+    if (!this.visiting) this.quiet();
     const thing = this.thingAt(x, y);
     if (thing) return this.play(thing);
     // Beside the ornament we came for: back from it, and straight on to the book under the finger.

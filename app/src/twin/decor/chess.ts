@@ -4,18 +4,21 @@
  */
 import { Color, Group, InstancedMesh, Matrix4, type Ray, Vector3, type BufferGeometry, type Mesh } from 'three';
 import { keep } from '../../lib/keep';
+import { persona, PERSONAS, personaOf } from '../../lib/persona';
 import { boardOf, EDGE } from './chess/board';
 import { stood } from './chess/body';
 import { GAMES, lastWords, MEN, type Game, type Square } from './chess/games';
+import { Chatter, occasionOf, type Lines, type Occasion } from './chess/chatter';
 import { grainOf } from './chess/grain';
-import { LEVELS, type Level } from './chess/levels';
+import { LEVELS, PLAYS, type Level } from './chess/levels';
 import { Marks } from './chess/marks';
-import { Match, type End } from './chess/match';
+import { Match, type End, type Step } from './chess/match';
 import { Men, pose, SQUARE, type Man } from './chess/men';
 import { lacquer } from './chess/mirror';
 import { Opponent } from './chess/opponent';
 import { FOOT, HEIGHT, piece, type Kind } from './chess/pieces';
 import { Shadows } from './chess/shade';
+import { Paper } from './paper';
 import { chance, smooth, type Kit, type Ornament, type Seen, type Spec } from './kit';
 
 /** From the middle to the edge of the table in the room. */
@@ -26,10 +29,10 @@ const PITCH: Record<Kind, number> = { king: 300, queen: 330, rook: 365, bishop: 
 let turn = 0;
 
 /** A game goes on where it was left, also tomorrow. */
-const KEPT = { match: 'chess', level: 'chess-level' };
+const KEPT = { match: 'chess', level: 'chess-level', against: 'chess-with' };
 const OVER: Record<End, string> = {
   won: 'Checkmate. You win.',
-  lost: 'Checkmate. This one goes to the house.',
+  lost: 'Checkmate. {who} wins.',
   stalemate: 'Stalemate. Nobody wins.',
   draw: 'A draw.',
 };
@@ -181,7 +184,73 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
     men.stand(match, kit.calm);
     [was, moved] = [-1, true];
   };
-  const report = () => kit.table(mode === 'rest' ? undefined : { level, begun: match.begun, watching: mode === 'watch' });
+  const report = () => kit.table(mode === 'rest' ? undefined : { who: against, level, begun: match.begun, watching: mode === 'watch', score: match.written });
+
+  // ----------------------------------------------------------------- who sits across, and who looks on
+
+  let against = PERSONAS.find((p) => p.key === keep.get(KEPT.against))?.key ?? persona.current.key;
+  const rival = alone ? undefined : new Paper(kit, 0.215, 0.5, false, kit.wake);
+  const guest = alone ? undefined : new Paper(kit, 0.185, 0.5, true, kit.wake);
+  rival?.group.position.set(-0.19, 0, -0.258);
+  guest?.group.position.set(0.14, 0, -0.262);
+  if (rival && guest) group.add(rival.group, guest.group);
+  let chatter: Chatter | undefined;
+  let speaker: Paper | undefined;
+  /** Whoever looks on: somebody of the book club, or else a caller who changes from day to day. */
+  const onlooker = () => {
+    const { room } = persona;
+    const others = (room.length > 1 ? room : PERSONAS.filter((p) => p.key !== 'plain')).filter((p) => p.key !== against);
+    return others[Math.floor(chance(new Date().getDate() + against.length * 7) * others.length)].key;
+  };
+  const later = new Set<ReturnType<typeof setTimeout>>();
+  const wait = (ms: number, then: () => void) => {
+    const mine = setTimeout(() => (later.delete(mine), then()), ms);
+    later.add(mine);
+  };
+  const hush = () => (later.forEach(clearTimeout), later.clear());
+  kit.keep({ dispose: hush });
+  const say = (from: Paper | undefined, text?: string, pose: 'show' | 'rest' | 'read' = 'rest') => {
+    if (!from?.who || !text) return;
+    speaker = from;
+    from.show(from.who, pose);
+    if (!kit.calm) kit.sound.puff();
+    kit.speak({ who: from.who, text });
+  };
+  const chirp = (is: Occasion) => say(rival, chatter?.say(against, is));
+  /** They take their places, and the first word is theirs. */
+  const seat = async (is: Occasion) => {
+    if (!rival || !guest) return;
+    rival.show(against);
+    rival.stand(true);
+    guest.show(onlooker(), 'read');
+    guest.stand(true);
+    for (const one of [rival, guest]) one.light(1.5);
+    chatter ??= new Chatter(await linesOf());
+    if (mode !== 'match') return;
+    chatter.begin();
+    wait(kit.calm ? 0 : 700, () => chirp(is));
+    ponder();
+  };
+  /** Nobody waits for ever without a word: after a while they take out a book. */
+  const ponder = () => {
+    if (match.white && !match.end) wait(50_000, () => mode === 'match' && (rival?.show(against, 'read'), say(rival, chatter?.say(against, 'slow'), 'read')));
+  };
+  let owed: Occasion | undefined;
+  const remark = (step: Step) => {
+    hush();
+    const theirs = MEN[step.man].white;
+    const { is } = occasionOf(step, match);
+    say(rival, chatter?.after(against, step, match), is === 'takes' || is === 'takesBig' || is === 'checks' || is === 'won' ? 'show' : 'rest');
+    if (rival?.pose === 'read') rival.show(against);
+    // Whoever looks on lets the others speak first, and waits until both have moved.
+    const aside: Occasion | undefined = step.end ? 'asideEnd' : step.taken !== undefined ? (theirs ? 'asideGood' : 'asideBad') : theirs ? undefined : owed;
+    if (theirs && !step.end) owed = aside;
+    else {
+      owed = undefined;
+      if (aside && guest?.who) wait(4200, () => mode === 'match' && say(guest, chatter?.say(guest.who!, aside), 'show'));
+    }
+    ponder();
+  };
   const pick = (from?: Square) => {
     picked = from;
     men.held = from === undefined ? undefined : match.on.get(from);
@@ -207,8 +276,9 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
     marks?.show(match);
     men.go(step, kit.calm);
     keep.set(KEPT.match, step.end ? undefined : `${match}`);
-    kit.say(step.end ? OVER[step.end] : step.check ? `${step.text.replace(/\+$/, '')}, check` : step.text);
+    kit.say(step.end ? OVER[step.end].replace('{who}', personaOf(against).name) : step.check ? `${step.text.replace(/\+$/, '')}, check` : step.text);
     report();
+    remark(step);
     think();
   };
   /** Somebody sits down: a new game, or the one that was going on. */
@@ -222,9 +292,14 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
     pick();
     report();
     think();
+    void seat(match.begun ? 'resume' : 'hello');
   };
   const watch = () => {
     mode = 'watch';
+    hush();
+    kit.speak();
+    rival?.stand(false);
+    guest?.stand(false);
     forget();
     pick();
     marks?.show();
@@ -280,6 +355,16 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
       const watched = mode === 'watch';
       if (!alone) {
         mode = 'rest';
+        hush();
+        const goes = () => {
+          kit.speak();
+          rival?.stand(false);
+          guest?.stand(false);
+        };
+        if (!watched && match.begun && !match.end && chatter) {
+          chirp('leave');
+          wait(2600, goes);
+        } else goes();
         forget();
         pick();
         marks?.show();
@@ -322,7 +407,15 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
         keep.set(KEPT.level, wish);
         return report();
       }
-      if (wish === 'new') match = new Match();
+      if (typeof wish === 'object') {
+        if (wish.against === against && mode === 'match') return;
+        against = wish.against;
+        level = PLAYS[against] ?? level;
+        keep.set(KEPT.against, against);
+        keep.set(KEPT.level, level);
+        kit.speak();
+      }
+      if (wish === 'new' || match.end) match = new Match();
       else if (wish === 'back') match.back();
       keep.set(KEPT.match, match.begun ? `${match}` : undefined);
       mode = 'match';
@@ -333,11 +426,15 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
       kit.say(match.begun ? match.told() : 'You have White. Tap a piece.');
       report();
       think();
+      hush();
+      void seat(wish === 'back' ? 'back' : match.begun ? 'resume' : 'hello');
     },
+    mouth: () => speaker?.mouth(),
     step(dt, seen) {
       passed = dt;
       if (quiet?.next().done) quiet = undefined;
       let moving = men.step(dt) || quiet !== undefined;
+      for (const one of [rival, guest]) if (one?.step(dt)) moving = true;
       // After a famous game they go back to the game that was going on, if there is one.
       if (!alone && mode !== 'match' && !moving && men.chapter === 'home' && match.begun) {
         setUp();
@@ -379,10 +476,20 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
     // In the room: as whoever has White sees it.
     get view() {
       const { x, y, z } = group.position;
-      return alone ? { x: 0, y: 0, z: 0, d: 1, yaw: 0.22, pitch: 0.74 } : { x, y, z, d: mode === 'match' ? 0.76 : 0.99, yaw: group.rotation.y, pitch: mode === 'match' ? 1.1 : 0.72 };
+      if (alone) return { x: 0, y: 0, z: 0, d: 1, yaw: 0.22, pitch: 0.74 };
+      const yaw = group.rotation.y;
+      if (mode !== 'match') return { x, y, z, d: 0.99, yaw, pitch: 0.72 };
+      const beyond = 0.085; // whoever sits across is in the picture from head to foot
+      return { x: x - Math.sin(yaw) * beyond, y, z: z - Math.cos(yaw) * beyond, d: 0.79, yaw, pitch: 1.06 };
     },
   };
 }
+
+const linesOf = (): Promise<Lines> =>
+  (import('./chirps.json') as Promise<{ default: Lines }>).then(
+    (found) => found.default,
+    () => ({}), // no connection: a quiet game
+  );
 
 /** Boxwood and ebony, and no two quite the same. */
 function tone({ white }: Man, n: number): Color {

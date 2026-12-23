@@ -16,9 +16,11 @@ from PIL import Image
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai import librarian as librarian_module
+from shelf.ai.lives import CHATS, LIVES
 from shelf.ai.personas import (
     DEFAULT,
     GUESTS,
+    LIFE,
     MANNERS,
     MOST,
     NOTES,
@@ -26,6 +28,7 @@ from shelf.ai.personas import (
     PERSONAS,
     briefing,
     company,
+    life,
     persona,
     told,
 )
@@ -360,10 +363,19 @@ def test_the_character_stands_closest_to_the_question(keys):
     assert text.index("Manners:") < min(text.index(p.character) for p in company(keys))
 
 
-def test_nobody_hides_that_it_is_a_program():
+def test_nobody_denies_that_it_is_an_ai():
     for p in PERSONAS.values():
-        answer = p.character.split("Are you an AI?")[-1]
-        assert re.search(r"program|software", answer), p.key
+        text = " ".join(briefing([p]).split())
+        assert "gets a plain and true answer: you are an AI" in text, p.key
+        assert "never deny that you are an AI" in text, p.key
+
+
+def test_everybody_has_a_life_except_the_plain_one():
+    assert set(LIVES) == set(CHATS) == set(PERSONAS) - {"plain"}
+    for p in PERSONAS.values():
+        text = briefing([p])
+        assert (LIFE in text) == (p.key != "plain")
+        assert "—" not in life(p)
 
 
 def test_in_a_room_everybody_is_introduced_and_somebody_else_comes_first():

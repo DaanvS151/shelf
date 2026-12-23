@@ -336,7 +336,9 @@ export function Answer({
   const box = useRef<HTMLDivElement>(null);
   // While they ask the next thing, the last answer stays: they may be reading it.
   const listening = talk.phase === "listening";
-  const before = history ? talk.past : listening && talk.heard ? talk.past.slice(-1) : [];
+  // What a paper figure said to them stays until they have said something back.
+  const begun = talk.phase === "idle" && !talk.heard && !talk.past.at(-1)?.heard;
+  const before = history ? talk.past : (listening && talk.heard) || begun ? talk.past.slice(-1) : [];
   const joined = history ? [] : talk.past.slice(talk.past.findLastIndex((e) => !e.joined) + 1); // the answer is for these as well
   const all = [...before, ...(before.length || listening ? [] : joined), history || listening && talk.heard ? talk : talk.shown].filter((e) => e.heard || e.said.length || e.trouble);
   const last = listening ? talk.past.at(-1) : talk.shown;

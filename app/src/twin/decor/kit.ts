@@ -36,6 +36,7 @@ import {
 } from 'three';
 import { colour3, LIGHT, nothing, type Moods, type Time } from '../light';
 import { picture, type RoomModel } from '../room';
+import type { Id, Slip } from '../../data/types';
 import type { Table, Wish } from './chess/levels';
 import type { Sounds } from './sound';
 
@@ -52,6 +53,10 @@ export interface Spec {
   /** How much room there is above it, up to the next shelf. */
   over?: number;
   colour?: string;
+  /** For one of the librarians: what they wrote about books near them, whether they look to the left, and which of them it is. */
+  notes?: Slip[];
+  left?: boolean;
+  turn?: number;
   /** Address of its photo, cut out of the photo of the shelf. */
   photo?: string;
 }
@@ -74,6 +79,16 @@ export interface Ornament {
   tap?: (ray: Ray) => boolean;
   /** A button beside it was pressed. */
   ask?: (wish: Wish) => void;
+  /** Where whoever spoke last has their mouth, in the room. */
+  mouth?: () => Vector3 | undefined;
+}
+
+/** What one of the librarians says, in a bubble beside their figure. */
+export interface Speech {
+  who: string;
+  text: string;
+  /** The slip of paper on which they wrote this about a book. */
+  slip?: Id;
 }
 
 export type Maker = (spec: Spec, kit: Kit) => Ornament | Promise<Ornament>;
@@ -265,6 +280,11 @@ export class Kit {
   readonly back = { value: 0 };
   /** What can be asked while a game is on; nothing takes the buttons away. */
   table: (table?: Table) => void = () => {};
+
+  /** Somebody says something; nothing: they are silent again. */
+  speak: (speech?: Speech) => void = () => {};
+  /** Something changed without a finger: draw again. */
+  wake: () => void = () => {};
 
   constructor(
     readonly where: Where,

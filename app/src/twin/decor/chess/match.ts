@@ -129,6 +129,11 @@ export class Match {
     return n < 0 ? '' : `${(n >> 1) + 1}. ${n % 2 ? `${this.score[n - 1]} ` : ''}${this.score[n]}`;
   }
 
+  /** All of it: "1. e4 e5 2. Nf3". */
+  get written(): string {
+    return this.score.map((text, n) => (n % 2 ? text : `${(n >> 1) + 1}. ${text}`)).join(' ');
+  }
+
   /** What tells it from another of its kind that could go there too. */
   private apart(from: Square, to: Square, man: number): string {
     const kind = this.kinds[man];

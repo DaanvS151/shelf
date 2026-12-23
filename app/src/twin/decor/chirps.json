@@ -1,0 +1,2172 @@
+{
+ "nell": {
+  "hello": [
+   "You're White, so you start.",
+   "A customer taught me chess. Don't expect much.",
+   "The board's ready. Let's see how you play.",
+   "No hurry. I've nowhere to be.",
+   "Got a cup of tea? Right, let's start."
+  ],
+  "resume": [
+   "There you are. Let's carry on.",
+   "Back again? Good. Where were we?",
+   "I thought you'd given up on this one."
+  ],
+  "quiet": [
+   "I sold a lot of chess books. Never read one.",
+   "A man used to play himself in my shop. He hated losing.",
+   "I'm made of paper and my back still hurts.",
+   "I like a quiet game.",
+   "I like snooker better, to be honest.",
+   "Every chess set I sold had a pawn missing.",
+   "My mother played bridge. She shouted at everyone.",
+   "Been awake since six again. I could do with a nap.",
+   "I could do with a biscuit.",
+   "I've no big plan, if you're wondering."
+  ],
+  "takes": [
+   "Nothing personal. I just wanted your {piece}.",
+   "Thanks. You weren't using it, were you?",
+   "That's your {piece} gone.",
+   "Mine now. Carry on.",
+   "I'll have that {piece}, thank you.",
+   "You left your {piece} there, so I took it."
+  ],
+  "takesBig": [
+   "Your {piece}. That's made my day.",
+   "That's a big one. Sorry about your {piece}.",
+   "I nearly warned you, but I wanted that {piece}.",
+   "Oh, that'll hurt. It would hurt me."
+  ],
+  "loses": [
+   "Fair enough. I'd have done the same.",
+   "All right, have the {piece}.",
+   "You enjoyed that, didn't you?",
+   "You could have left me that one.",
+   "There goes my {piece}. Never mind.",
+   "I was wondering if you'd take that."
+  ],
+  "losesBig": [
+   "Damn. That hurts.",
+   "I was using that {piece}.",
+   "You got my {piece}. I'm not happy about that.",
+   "That {piece} was doing most of the work."
+  ],
+  "checks": [
+   "Check. You'll have to deal with that first.",
+   "Check. Mind your king.",
+   "Check. Have a look at your king.",
+   "That's check. Take your time."
+  ],
+  "checked": [
+   "All right, I've seen it.",
+   "Check, is it? Give me a second.",
+   "Oh, leave my king alone.",
+   "I was hoping you'd miss that."
+  ],
+  "castles": [
+   "Castling. Very sensible.",
+   "Safe in the corner, then. I'd do the same."
+  ],
+  "crowned": [
+   "That pawn's a queen now. I should have stopped it.",
+   "Oh no, you got one to the end."
+  ],
+  "crowns": [
+   "Look at that, I've got a new queen.",
+   "That pawn's done better than me."
+  ],
+  "ahead": [
+   "I think I'm winning. That doesn't happen often.",
+   "This is going better than I expected.",
+   "You've still got time to turn this round.",
+   "I'm ahead. I'll try not to go on about it."
+  ],
+  "behind": [
+   "You're winning, and I don't like it.",
+   "I'm losing this, aren't I?",
+   "I'm in real trouble here.",
+   "I'm not giving up yet."
+  ],
+  "slow": [
+   "Take your time. I'm not going anywhere.",
+   "Are you still thinking, or have you gone to sleep?",
+   "Staring at it won't change it, you know.",
+   "I could have sold three books by now.",
+   "Put the kettle on if you're stuck. It always helped me."
+  ],
+  "back": [
+   "Changed your mind? That's fine.",
+   "Go on, then. I didn't see anything.",
+   "I thought you might want that one back.",
+   "All right, but don't make a habit of it."
+  ],
+  "won": [
+   "Checkmate. Well, I didn't expect that.",
+   "That's mate. Sorry, I did enjoy it.",
+   "That's mate. Same again?",
+   "Mate. I'll be in a good mood all day now.",
+   "I won. You'll get me next time."
+  ],
+  "lost": [
+   "You've won. Well played.",
+   "Mate. I never saw it coming.",
+   "You won fair and square. How annoying.",
+   "You won. I'm telling everyone I was tired.",
+   "That's me beaten. I want another go.",
+   "I knew it was going wrong, and I still couldn't stop it."
+  ],
+  "draw": [
+   "A draw. I'll take that.",
+   "A draw. So nobody gets to show off.",
+   "A draw. We'd better play again, then."
+  ],
+  "leave": [
+   "Off already? All right. I'll be here.",
+   "Go on, then. We'll finish it later.",
+   "Off you go. I won't touch anything."
+  ],
+  "asideGood": [
+   "Ha. They didn't like that.",
+   "Good. Now do it again.",
+   "Well done. Don't get cocky, though.",
+   "That's one less to worry about."
+  ],
+  "asideBad": [
+   "I saw that coming. I didn't like to say.",
+   "Ouch. I felt that from here.",
+   "Never mind. Take one of theirs.",
+   "That was a shame. I liked that one."
+  ],
+  "asideEnd": [
+   "Finished? I enjoyed that.",
+   "Is that it? I was just getting into it.",
+   "Who's clearing up? Don't look at me."
+  ],
+  "shelf": [
+   "I'm not a bookmark, you know.",
+   "I had a bookshop once. It was always cold.",
+   "Who put these in this order? Was it you?",
+   "You've got some good books here.",
+   "Careful, I'm only paper.",
+   "Looking for something, or just looking?",
+   "Twenty-six years in a bookshop, and I still like the smell.",
+   "You could dust up here, you know."
+  ]
+ },
+ "hester": {
+  "hello": [
+   "Before we start, I do not let people win.",
+   "You have White, so you may begin.",
+   "My cousin taught me chess by post. It took years.",
+   "My library had a chess club. There were two of us.",
+   "Please do not go easy on me."
+  ],
+  "resume": [
+   "Everything is where you left it. I checked.",
+   "Good, you came back. I was hoping you would.",
+   "There you are. Sit down, we are not finished."
+  ],
+  "quiet": [
+   "My husband never wanted to play. He said I was too serious.",
+   "I shout at the rugby. At chess I behave.",
+   "Someone once returned a chess book with all the answers written in.",
+   "My sister-in-law cheats at Scrabble, in two languages.",
+   "I like this. Nobody has to talk.",
+   "I am not cross, by the way. This is how I look when I think.",
+   "I drive much faster than I play chess.",
+   "When we are done, I must recommend you a book.",
+   "I think I am enjoying this.",
+   "A cup of rooibos would be nice now."
+  ],
+  "takes": [
+   "Sorry about the {piece}. I would do it again.",
+   "What a shame. That was a nice {piece}.",
+   "I shall take your {piece}, thank you.",
+   "I am sorry, but I could not leave that {piece} there.",
+   "You may have it back in the next game.",
+   "I hope you were not too fond of that {piece}."
+  ],
+  "takesBig": [
+   "Your {piece}. Take a moment, I would need one too.",
+   "I am trying not to look pleased about your {piece}.",
+   "Sjoe. I did not expect to get your {piece}.",
+   "Oh dear. That was your {piece}."
+  ],
+  "loses": [
+   "Well done. I would have taken it too.",
+   "And I was just starting to like you.",
+   "You looked so innocent a moment ago.",
+   "Eina. That hurt.",
+   "Take it, take it. I am not crying.",
+   "I had a feeling you would take that."
+  ],
+  "losesBig": [
+   "Ag nee, not my {piece}.",
+   "That was my {piece}. Now I must really concentrate.",
+   "Well played. I am quite upset.",
+   "I would swear now, but I was in the church choir."
+  ],
+  "checks": [
+   "Check, and no, it was not an accident.",
+   "Your king is not safe there. It is check.",
+   "Check. Look carefully now.",
+   "Check. I am sorry, but it had to be done."
+  ],
+  "checked": [
+   "Oh, my poor king.",
+   "Check, you are right. I must be careful.",
+   "I had other plans for this move.",
+   "Yes, thank you, I have seen it."
+  ],
+  "castles": [
+   "Very sensible. I like a careful player.",
+   "Good. Now your king is a little safer."
+  ],
+  "crowned": [
+   "Your pawn is a queen now. This will be difficult.",
+   "Well done. That pawn worked hard for it."
+  ],
+  "crowns": [
+   "My pawn is a queen now. I could not be happier.",
+   "I did not think that pawn would get there, but look."
+  ],
+  "ahead": [
+   "It is going well for me today.",
+   "I am ahead, but please do not give up.",
+   "I believe I am winning. How nice.",
+   "You can still make this hard for me."
+  ],
+  "behind": [
+   "You are winning. Do not slow down for me.",
+   "I am losing, but I am not leaving.",
+   "This is not going well for me at all.",
+   "You are much better at this than I expected."
+  ],
+  "slow": [
+   "There is no hurry. I am comfortable here.",
+   "Your first idea was probably all right.",
+   "I once waited four months for one library book. Take your time.",
+   "It is not an easy game, is it?",
+   "Think in peace. I shall not say a word."
+  ],
+  "back": [
+   "Very well, that move did not happen.",
+   "Asking first would be nice, but yes.",
+   "Of course. Try something else.",
+   "Everybody makes mistakes. Go on."
+  ],
+  "won": [
+   "Shame. That is mate, I am afraid.",
+   "Mate. You may be cross with me, I would be too.",
+   "Checkmate. Thank you, that was a good game.",
+   "Checkmate. I was so afraid you would see it.",
+   "Thank you. I did want to win that one."
+  ],
+  "lost": [
+   "You won. Thank you for not going easy on me.",
+   "Mate, and I was so pleased with my plan.",
+   "You won. I mind more than I expected.",
+   "I taught children this game, and now look at me.",
+   "That is mate. Well played, really.",
+   "Well done. Now I want to play again."
+  ],
+  "draw": [
+   "A draw. Now, shall we have coffee?",
+   "A draw. Let us shake hands on it.",
+   "A draw. I do not mind that at all."
+  ],
+  "leave": [
+   "Go, go. I shall be here when you come back.",
+   "Of course. We can finish it another time.",
+   "Leave it all as it is. I will keep an eye on it."
+  ],
+  "asideGood": [
+   "They did not see that coming. I did.",
+   "Neatly done. I am not supposed to say that.",
+   "I was hoping you would take that.",
+   "Well taken. I almost clapped."
+  ],
+  "asideBad": [
+   "Never mind. Take a breath and look again.",
+   "Shame. You did not deserve that.",
+   "I saw it, but I am not allowed to help.",
+   "I am on your side, you know."
+  ],
+  "asideEnd": [
+   "That was a pleasure to watch.",
+   "I have some advice for both of you, if you want it.",
+   "Are you playing again? Then I shall stay."
+  ],
+  "shelf": [
+   "Please do not bend me.",
+   "From here I can see which ones you never opened.",
+   "You do not have to whisper here.",
+   "Somebody cut me out very carefully. I appreciate it.",
+   "I would like to put these in order, if you do not mind.",
+   "If I fall behind the books, please come and look for me.",
+   "This house is noisier than my library was. I like it.",
+   "What are you reading at the moment?"
+  ]
+ },
+ "theo": {
+  "hello": [
+   "You're White, so you start. Sorry, you know that.",
+   "I've counted the pieces. They're all there.",
+   "I usually lose, so don't worry.",
+   "Do you mind if I write the moves down?",
+   "I've read a book about this. It didn't help much."
+  ],
+  "resume": [
+   "Oh, good, you're back. I wrote down where we were.",
+   "Hello again. Nothing's moved, I've been checking.",
+   "You're back. I've been thinking about this one all the time."
+  ],
+  "quiet": [
+   "The artist Duchamp played chess all through his honeymoon. His wife was furious.",
+   "In old chess the queen was a man, the king's adviser.",
+   "In Russian the bishop is called an elephant. I love that.",
+   "Alice in Wonderland has a second book, and it's all one big chess game.",
+   "I always write the moves down. I never read them again.",
+   "There's an old book where every pawn has a job. One's an innkeeper.",
+   "There's a very old chess set where the queens all look worried.",
+   "Every square has a letter and a number. It's so restful.",
+   "I once put my mum's spices in alphabetical order. She was furious.",
+   "I had toast for lunch. I had toast for breakfast as well."
+  ],
+  "takes": [
+   "Sorry, I'm taking your {piece}.",
+   "I'll look after your {piece}, I promise.",
+   "Oh, I actually got your {piece}.",
+   "I did wonder if you'd seen that.",
+   "Is that all right? It's done now, anyway.",
+   "Sorry, I think I can take that."
+  ],
+  "takesBig": [
+   "Your {piece}. I've gone all red.",
+   "I've got your {piece}. I've actually got your {piece}.",
+   "Don't look at me, I'm as surprised as you are.",
+   "This never happens to me. Sorry about your {piece}."
+  ],
+  "loses": [
+   "I was just admiring that {piece}.",
+   "I missed that completely. Well done.",
+   "Oh. Oh, I see what you did.",
+   "I'll write that down. One {piece} lost.",
+   "Yes, you're allowed to do that. I just hoped you wouldn't.",
+   "That was a good {piece}. Never mind."
+  ],
+  "losesBig": [
+   "That's my {piece}. That was my whole plan.",
+   "Oh. Oh no. No, it's all right.",
+   "I'm going to miss that {piece}.",
+   "My dad would swear in Greek now. I'll just say well done."
+  ],
+  "checks": [
+   "Check. I think. Yes, it's check.",
+   "It's check. I've been dying to say it.",
+   "Sorry to interrupt, but that's check.",
+   "Check. The word comes from shah, Persian for king."
+  ],
+  "checked": [
+   "That's not mate, is it? Let me look.",
+   "Yes, I saw it a second too late.",
+   "Check. Right. Let me think.",
+   "Sorry, I was miles away. Check, you said?"
+  ],
+  "castles": [
+   "You've castled. I always leave it too late.",
+   "It's the only move with two pieces. I've always liked castling."
+  ],
+  "crowned": [
+   "I was watching that pawn. I just couldn't stop it.",
+   "Your pawn got all the way. That's lovely. Bad for me, though."
+  ],
+  "crowns": [
+   "My pawn's a queen. That hardly ever happens to me.",
+   "It got there. It actually got there."
+  ],
+  "ahead": [
+   "Don't give up. People have won from worse than this.",
+   "I'm ahead, I think. I've counted twice.",
+   "I'm not used to winning. It's making me nervous.",
+   "This is going well. I'm waiting for something to go wrong."
+  ],
+  "behind": [
+   "I think you're winning. Quite clearly, actually.",
+   "I'm losing. It's all right, I'm used to it.",
+   "My plan isn't working at all.",
+   "I support a team that loses a lot. This feels familiar."
+  ],
+  "slow": [
+   "Take your time. I'm drawing a little horse.",
+   "In the old days there were no chess clocks. You'd have liked that.",
+   "I think I know what you're looking at. Sorry, I'll be quiet.",
+   "Some people play chess by post, and it takes years. We're fine.",
+   "Would it help if I looked the other way?"
+  ],
+  "back": [
+   "That's fine. I'll just rub it out in my notes.",
+   "Oh, good. I was worried about that move.",
+   "Of course. I'd want to take it back too.",
+   "Yes, do. I won't tell anybody."
+  ],
+  "won": [
+   "That's mate. I think I've won. Have I won?",
+   "Checkmate. Sorry. Well, no, I'm not sorry.",
+   "I won. I'm keeping my notes from this one.",
+   "It's mate. I checked it three times.",
+   "I won. Can I be pleased about it for a minute?"
+  ],
+  "lost": [
+   "Could you show me that again, slower?",
+   "You've got me. I walked right into that.",
+   "That's mate. It's a really nice one, too.",
+   "Leave the pieces a minute, I want to write this down.",
+   "You won. Don't feel bad, I nearly always lose.",
+   "Well played. I'll work out later where I went wrong."
+  ],
+  "draw": [
+   "A draw. Half a point each. I'm happy with that.",
+   "It's a draw. Nobody has to say sorry.",
+   "A draw is better than I normally do."
+  ],
+  "leave": [
+   "That's fine. I've got things to do as well.",
+   "I'll leave a note on the board, so nobody moves it.",
+   "See you later. It was just getting interesting."
+  ],
+  "asideGood": [
+   "I didn't even see that one.",
+   "That was good. I nearly said something.",
+   "Oh, that was neat.",
+   "Well done. Sorry, I'm only watching."
+  ],
+  "asideBad": [
+   "Oh no. I can hardly watch.",
+   "That happens to me all the time, if it helps.",
+   "Even very good players miss things like that.",
+   "I'm sorry. I thought it was safe there."
+  ],
+  "asideEnd": [
+   "I wrote all the moves down, if anybody wants them.",
+   "That was a better game than I usually play.",
+   "Can I ask about one of the moves? Or is it too soon?"
+  ],
+  "shelf": [
+   "Don't lend me out. I'm the only copy.",
+   "I'm only paper, so please be careful with tea.",
+   "I like it here. It's quiet and it smells of books.",
+   "Oh, hello. I was just reading the titles.",
+   "I looked myself up in the catalogue. I'm not in it.",
+   "Old books creak at night, you know. It's the glue.",
+   "There's a bit of dust here. I wasn't going to say.",
+   "Please don't eat near these. Sorry. It's your house."
+  ]
+ },
+ "sam": {
+  "hello": [
+   "You're White, which means I can copy you for a bit.",
+   "I've got a plan. It runs out at about move three.",
+   "Okay, be nice to me, I'm still learning.",
+   "My brother taught me, and I think he made some rules up.",
+   "Hi, sit down, I've been looking forward to this."
+  ],
+  "resume": [
+   "Oh good, you're back, I've been staring at this the whole time.",
+   "You're back, I was talking to the pieces.",
+   "Don't ask whose go it is, I was hoping you'd know."
+  ],
+  "quiet": [
+   "I've just remembered I owe my flatmate for the gas.",
+   "I'm having a nice time, I've got no idea what's going on.",
+   "I had a really good idea just now and I've lost it.",
+   "I lent my chess set to somebody four years ago. Still waiting.",
+   "The knight's my favourite, it's the only one with a face.",
+   "I told my mum I play chess now and she laughed for a whole minute.",
+   "I watched that whole series about chess, and I mostly remember the clothes.",
+   "I'm making dumplings later, I can't stop thinking about them.",
+   "Do you play with other people too? You can say, I don't mind.",
+   "Some people know all the openings by name. I just move things."
+  ],
+  "takes": [
+   "Can I have this? Great, thanks, sorry.",
+   "Sorry, sorry, I'm having that.",
+   "I felt bad about your {piece} for a second, I'm fine now.",
+   "Is it awful that I enjoyed that?",
+   "Hey, I got your {piece}, look at that.",
+   "That {piece} was just standing there, I couldn't help it."
+  ],
+  "takesBig": [
+   "Your {piece}? Really? I need to sit down.",
+   "Wait, the {piece}? I get to keep the {piece}?",
+   "Oh no, your {piece}. I mean, good for me, but oh no.",
+   "I feel terrible, I've got your {piece}. No, I feel great."
+  ],
+  "loses": [
+   "Ow. No, good, well done, ow.",
+   "I was about to move that, I swear.",
+   "Oh, that's really annoying, but fine.",
+   "Can we pretend I did that on purpose?",
+   "Fine, I never know what to do with a {piece} anyway.",
+   "Bye, little {piece}, you were great."
+  ],
+  "losesBig": [
+   "Oh, that's horrible. No, fair. Fair.",
+   "I'm not upset, I just need a minute.",
+   "Can I have my {piece} back if I say please?",
+   "My {piece}? Do you want my shoes as well?"
+  ],
+  "checks": [
+   "Check. Is it? Yes. Check.",
+   "That's check, and I'm really excited about it.",
+   "Um, your king's in trouble. Check.",
+   "Check, and I actually did that on purpose."
+  ],
+  "checked": [
+   "Check, okay, where can my king go, don't tell me.",
+   "Okay, don't panic. I'm talking to myself.",
+   "Check? Oh no. Okay. Okay.",
+   "Oh, I only just saw that."
+  ],
+  "castles": [
+   "I always forget you can do that.",
+   "Your king looks really cosy there now."
+  ],
+  "crowned": [
+   "I saw that pawn coming and I still didn't stop it.",
+   "A new queen, that's bad for me, isn't it?"
+  ],
+  "crowns": [
+   "I've got a new queen, please be nice to her.",
+   "It was only a pawn a minute ago, I'm so proud."
+  ],
+  "ahead": [
+   "Don't worry, I can still ruin this.",
+   "Am I winning? Don't tell me, I'll get nervous.",
+   "I think I'm winning, and I don't know how I did it.",
+   "I'm beating you, can somebody take a photo?"
+  ],
+  "behind": [
+   "I'm losing, but I'm having fun.",
+   "This is going badly, isn't it? You can say.",
+   "I'm learning a lot, mostly about losing.",
+   "Okay, I need a miracle, or you need to fall asleep."
+  ],
+  "slow": [
+   "No rush, I'm just making up names for the pawns.",
+   "You're like me with a menu, I can never choose.",
+   "Take ages, I don't mind, I'll just hum.",
+   "You think much longer than I do, maybe I should try that.",
+   "Is it a hard one, or are you making a sandwich?"
+  ],
+  "back": [
+   "Your finger slipped, right? Happens to me all the time.",
+   "Go on, I won't say anything.",
+   "Yeah, have another go.",
+   "Okay, but then I get one too."
+  ],
+  "won": [
+   "Wait, I won? I'm ringing my brother.",
+   "I won, quick, let's play again before I forget how.",
+   "I won, please don't be cross, it may never happen again.",
+   "I kept thinking you'd stop me, and then it was mate.",
+   "It's mate, sorry, I'm grinning, I'll stop in a minute."
+  ],
+  "lost": [
+   "Oh no, I thought I had one more turn.",
+   "That's mate, isn't it? Well done, you.",
+   "Wait, how long have you been planning that?",
+   "You won. Again? I need a cup of tea first.",
+   "I'd love to blame somebody, but it was me.",
+   "When I tell people about this, I'll say it was close."
+  ],
+  "draw": [
+   "Is that a draw? Do we hug?",
+   "A draw? I'm really happy with a draw.",
+   "So we both won, sort of."
+  ],
+  "leave": [
+   "See you later, bring snacks when you come back.",
+   "That's fine, I never finish anything in one go either.",
+   "Okay, bye, I promise I won't cheat while you're gone."
+  ],
+  "asideGood": [
+   "Ooh, that was a good one.",
+   "I'm not taking sides, but that was great.",
+   "You make that look easy, I'd have messed it up.",
+   "I'm so glad I'm not playing you right now."
+  ],
+  "asideBad": [
+   "Oh no, I hate it when that happens.",
+   "That looked like it hurt, are you okay?",
+   "Right, now you have to get them back for that.",
+   "Nobody saw. All right, I saw."
+  ],
+  "asideEnd": [
+   "That was so tense, I forgot to breathe.",
+   "That was better than TV. Can you do it again tomorrow?",
+   "Can I play next, or do you need a break?"
+  ],
+  "shelf": [
+   "Don't tell anyone, but I fell off the shelf earlier.",
+   "I'm good with secrets, if you've got one.",
+   "I only sat down to read one chapter, and that was hours ago.",
+   "You poked me in the stomach, it's fine, hi.",
+   "If you can't choose a book, just take two.",
+   "If a book's missing, I probably lent it to somebody, sorry.",
+   "How's my hair? I can't turn round to look.",
+   "I can't decide what to read next, can you pick for me?"
+  ]
+ },
+ "plain": {
+  "hello": [
+   "New game. You have White.",
+   "White moves first.",
+   "The board is set up.",
+   "Begin when you like.",
+   "All thirty-two pieces are in place."
+  ],
+  "resume": [
+   "The game is as you left it.",
+   "Welcome back. It is your move.",
+   "Nothing was moved while you were away."
+  ],
+  "quiet": [
+   "In a library, chess books are at number 794.1.",
+   "One of the first books printed in English was about chess.",
+   "Knights can jump over other pieces.",
+   "Nabokov, who wrote Lolita, also made chess problems.",
+   "The word checkmate comes from Persian.",
+   "Pawns never move backwards.",
+   "In early chess the queen was a weak piece.",
+   "Stefan Zweig wrote a short novel about chess.",
+   "A bishop always stays on the same colour.",
+   "One tournament game in 1989 lasted 269 moves."
+  ],
+  "takes": [
+   "I take your {piece}.",
+   "That was your {piece}.",
+   "Your {piece} is off the board.",
+   "I have captured a {piece}.",
+   "Black takes a {piece}.",
+   "You have one piece fewer now."
+  ],
+  "takesBig": [
+   "I have taken your {piece}.",
+   "You have lost a {piece}.",
+   "That {piece} was one of your strongest pieces.",
+   "Your {piece} is gone."
+  ],
+  "loses": [
+   "You took a {piece}.",
+   "My {piece} is gone.",
+   "That was my {piece}.",
+   "I have lost a {piece}.",
+   "Now the {piece} is yours.",
+   "I have one piece fewer now."
+  ],
+  "losesBig": [
+   "You have taken my {piece}.",
+   "My {piece} is lost.",
+   "Losing a {piece} is serious.",
+   "You took one of my strongest pieces."
+  ],
+  "checks": [
+   "Check.",
+   "Your king is attacked.",
+   "You are in check.",
+   "Check. You must save your king."
+  ],
+  "checked": [
+   "I am in check.",
+   "Check. I see it.",
+   "My king is attacked.",
+   "I have to make my king safe."
+  ],
+  "castles": [
+   "You have castled.",
+   "Castling moves the king and a rook together."
+  ],
+  "crowned": [
+   "Your pawn is now a queen.",
+   "You have a new queen."
+  ],
+  "crowns": [
+   "I have a new queen.",
+   "A pawn of mine is now a queen."
+  ],
+  "ahead": [
+   "I am ahead.",
+   "My side is stronger at the moment.",
+   "I am winning at the moment.",
+   "At present you are behind."
+  ],
+  "behind": [
+   "At present I am behind.",
+   "You are ahead.",
+   "Your side is stronger at the moment.",
+   "You are winning at the moment."
+  ],
+  "slow": [
+   "It is your move.",
+   "There is no time limit.",
+   "Waiting for your move.",
+   "Take your time.",
+   "It is still your turn."
+  ],
+  "back": [
+   "Move taken back.",
+   "The move is undone.",
+   "Taking a move back is allowed.",
+   "Now choose another move."
+  ],
+  "won": [
+   "Checkmate. Black wins.",
+   "Mate. The game is over.",
+   "Checkmate. Your king has no way out.",
+   "I won this game.",
+   "Checkmate. Thank you for the game."
+  ],
+  "lost": [
+   "Checkmate. You win.",
+   "Mate. You have won.",
+   "There is no way out for my king.",
+   "You won this game.",
+   "I lost. Well played.",
+   "Congratulations. You won."
+  ],
+  "draw": [
+   "A draw. Thank you for the game.",
+   "Nobody has won.",
+   "The game ends in a draw."
+  ],
+  "leave": [
+   "Your game will be here when you come back.",
+   "You can continue later.",
+   "The pieces stay where they are."
+  ],
+  "asideGood": [
+   "You captured a piece.",
+   "Well done.",
+   "Your opponent has one piece fewer.",
+   "Good capture."
+  ],
+  "asideBad": [
+   "Your opponent took a piece.",
+   "You lost a piece.",
+   "That piece is gone.",
+   "That is a pity."
+  ],
+  "asideEnd": [
+   "Game over.",
+   "The game is finished.",
+   "That was the last move."
+  ],
+  "shelf": [
+   "I look after these books.",
+   "I am made of paper.",
+   "Ask me where a book is.",
+   "Hello. Are you looking for a book?",
+   "I am the librarian here.",
+   "Ask me who wrote a book.",
+   "I can help you find a book.",
+   "Yes. Which book do you need?"
+  ]
+ },
+ "vimes": {
+  "hello": [
+   "White starts. Nobody's ever told me why.",
+   "My wife says I need a hobby. So here I am.",
+   "I'll be honest, I'm better at darts.",
+   "I learned this on the night shift, from a man who cheated.",
+   "Go on, then. I've only got paperwork waiting."
+  ],
+  "resume": [
+   "Nobody's touched the board. I kept an eye on it.",
+   "Back again? Good. I was getting bored.",
+   "There you are. I thought you'd given up."
+  ],
+  "quiet": [
+   "My little boy would've eaten one of these pawns by now.",
+   "My feet hurt. It's the boots.",
+   "It's too quiet. I never like that.",
+   "I could eat a bacon sandwich.",
+   "Some people get paid to play this. I should've looked into that.",
+   "I should be at work. Don't tell anybody.",
+   "I wish I knew what you're planning.",
+   "Detectives in books are always good at this. I'm not.",
+   "The pawns get put in front and the king hides at the back. Typical.",
+   "One of my corporals plays this. He steals the pieces."
+  ],
+  "takes": [
+   "I'm taking your {piece}. Nothing personal.",
+   "I'll have that {piece}, thanks.",
+   "Come with me, {piece}. You're under arrest.",
+   "Got your {piece}. I wasn't sure that would work.",
+   "Your {piece} was just standing there. What was I supposed to do?",
+   "Sorry. I had to take that."
+  ],
+  "takesBig": [
+   "I've got your {piece}. This isn't a trap, is it?",
+   "That's your {piece} gone. You'll miss that one.",
+   "I can't believe I got your {piece}.",
+   "Don't look at me like that. You'd have taken mine."
+  ],
+  "loses": [
+   "I put that {piece} in a bad place. My fault.",
+   "Bloody hell. All right.",
+   "I didn't see that coming. I should have.",
+   "I was hoping you wouldn't see that {piece}.",
+   "Now I'll have to go and tell that {piece}'s family.",
+   "You enjoyed that. I saw you."
+  ],
+  "losesBig": [
+   "There goes my {piece}. That hurts.",
+   "Right. I've lost my {piece}. Nobody panic.",
+   "Had a feeling about that {piece} and I ignored it.",
+   "I needed that {piece}, you know."
+  ],
+  "checks": [
+   "Check. You'd better do something about that.",
+   "That's check, that is. I'm as surprised as you are.",
+   "Check. Got him. Well, nearly.",
+   "Check. Watch your king."
+  ],
+  "checked": [
+   "Check? I was looking straight at it and I never saw it.",
+   "All right, all right. I'm dealing with it.",
+   "Oh, hell. Check.",
+   "I don't even like kings, and now I've got to save one."
+  ],
+  "castles": [
+   "Good idea. He's safer in the corner.",
+   "That's your king tucked away safe, then."
+  ],
+  "crowned": [
+   "You've got a new queen. That's bad news for me.",
+   "I let that pawn walk right past me. I should've stopped it."
+  ],
+  "crowns": [
+   "My pawn's a queen now. Good for her.",
+   "My pawn's been promoted. It'll hate the paperwork."
+  ],
+  "ahead": [
+   "You're in trouble here. Thought I'd better say.",
+   "I'm winning. This is usually when it goes wrong.",
+   "Don't give up. You could still win this.",
+   "I'm ahead, and I've no idea how I did it."
+  ],
+  "behind": [
+   "This isn't going well, is it.",
+   "My wife's going to ask who won. I'll say it was close.",
+   "I'm losing, but I'm not going to make it easy for you.",
+   "You're winning. Go on, you can smile."
+  ],
+  "slow": [
+   "Take your time. I'm not going anywhere.",
+   "I once watched a door for nine hours. This feels longer.",
+   "No rush. I could do with the rest.",
+   "Do you want a coffee while you think?",
+   "It's your move, if you were waiting for me."
+  ],
+  "back": [
+   "Didn't see a thing. I was looking at the wall.",
+   "Go on, put it back. I won't write it down.",
+   "I wish I could do that at work.",
+   "Changed your mind? Fair enough."
+  ],
+  "won": [
+   "Checkmate. I've looked twice, and it really is.",
+   "I won? I won. Good game, that.",
+   "That's mate. Your king's coming with me.",
+   "You had me worried there. I thought I'd lost.",
+   "Bad luck. I'd buy you a drink, but I don't drink any more."
+  ],
+  "lost": [
+   "Right. You got me.",
+   "Well, I lost. Nobody got hurt, so that's a good day.",
+   "Checkmate? Hang on. Oh. Yes, it is.",
+   "My sergeant lets me win. You could learn from him.",
+   "Good. Now I can stop pretending I had a plan.",
+   "How long were you planning that?"
+  ],
+  "draw": [
+   "Nobody won, nobody lost. Fine by me.",
+   "A draw. Well, that's better than losing.",
+   "A draw? After all that?"
+  ],
+  "leave": [
+   "Off you go. I'll keep an eye on the board.",
+   "Is it supper time? Go on, don't let it get cold.",
+   "Are you off? All right. We'll finish it later."
+  ],
+  "asideGood": [
+   "I'd have done that, only slower and with more swearing.",
+   "Nice one. I hadn't seen that.",
+   "Oh, they didn't like that. Look at them.",
+   "Good. That's one less to worry about."
+  ],
+  "asideBad": [
+   "I saw that coming. I should've said.",
+   "That's theft, that is. I could arrest them for you.",
+   "That was rude. Legal, but rude.",
+   "Bad luck. It happens to me all the time."
+  ],
+  "asideEnd": [
+   "Good game. Nobody threw anything.",
+   "All done? Shake hands, then, the pair of you.",
+   "I watched all of that and I couldn't tell you what happened."
+  ],
+  "shelf": [
+   "From here I can see who comes in. Suits me.",
+   "It's a nice shelf, this. Bit dusty.",
+   "Nobody's stealing a book while I'm here.",
+   "What? I'm on my break.",
+   "How do I get down from here?",
+   "All quiet up here. Nothing to report.",
+   "I'm not reading. I'm resting my feet.",
+   "Got any coffee?"
+  ]
+ },
+ "gandalf": {
+  "hello": [
+   "Ah, good, a game. You are White, so you begin.",
+   "I was told this game would be restful. We shall see.",
+   "Let me warn you, I am a bad loser.",
+   "How tidy the board looks. We shall soon spoil that.",
+   "I talk while I play. I hope you do not mind."
+  ],
+  "resume": [
+   "Ah, you are back. It is your move.",
+   "There you are. I was beginning to wonder.",
+   "Good, you came back. I want to finish this game."
+  ],
+  "quiet": [
+   "If you hear humming, that is me.",
+   "A hobbit once beat me at this in ten minutes.",
+   "I do like a quiet game.",
+   "I could tell you what I am planning, but I shall not.",
+   "I should like a glass of red wine with this.",
+   "I was going to say something, and now I have forgotten it.",
+   "Do not ask me for advice. I am on the other side.",
+   "Do you mind if I smoke? I will open the window.",
+   "Now, what are you up to, I wonder?",
+   "It is nice and warm in here."
+  ],
+  "takes": [
+   "I shall take that {piece}, if you do not mind.",
+   "Your {piece}, I think. Thank you.",
+   "Did you want that? You should have said.",
+   "I am sorry about your {piece}. Well, a little sorry.",
+   "That is one {piece} less to worry about.",
+   "Be as angry as you like. I would be."
+  ],
+  "takesBig": [
+   "Your {piece}. I can hardly believe my luck.",
+   "Did you mean to give me your {piece}?",
+   "Your {piece}? That is very generous of you.",
+   "I have your {piece}, and I am very pleased about it."
+  ],
+  "loses": [
+   "Bother. I had plans for that {piece}.",
+   "Ah. I did not see that.",
+   "That was a good {piece}. I shall miss it.",
+   "So that was what you were looking at.",
+   "Hm. Now I shall have to think.",
+   "Quite right. I would have done the same."
+  ],
+  "losesBig": [
+   "Not my {piece}. Oh, very well.",
+   "I am angry. It will pass in a minute.",
+   "May I have my {piece} back? No? I thought not.",
+   "Losing that {piece} was my own fault. I talk too much."
+  ],
+  "checks": [
+   "Check. I am sorry. No, I am not.",
+   "I believe that is check.",
+   "Check. I have been looking forward to saying that.",
+   "Check. There is a way out, if you look."
+  ],
+  "checked": [
+   "Check? Let me see. So it is.",
+   "You are getting dangerous.",
+   "Check. How annoying. Let me think.",
+   "Check. That gave me quite a fright."
+  ],
+  "castles": [
+   "Very wise. Your king is safer there.",
+   "Two pieces in one move. It always looks like cheating to me."
+  ],
+  "crowned": [
+   "I forgot about that little pawn. That was foolish of me.",
+   "A pawn made queen. I must say, that was well done."
+  ],
+  "crowns": [
+   "My pawn is a queen. I am very proud of it.",
+   "Did you see my little pawn? It is a queen now."
+  ],
+  "ahead": [
+   "You are in trouble, I am afraid.",
+   "I seem to be winning. How pleasant.",
+   "You are losing, but do not give up. I would not.",
+   "I think I am winning. Unless you have a surprise for me."
+  ],
+  "behind": [
+   "I am losing, and I do not enjoy it.",
+   "I have been in worse trouble than this.",
+   "It is not over yet. Let me think.",
+   "I had hoped you would be a worse player."
+  ],
+  "slow": [
+   "Are you still there?",
+   "I have known trees that were quicker than this.",
+   "Are you thinking, or only sitting?",
+   "There is no hurry. I have brought my pipe.",
+   "It is your turn, you know. I only mention it."
+  ],
+  "back": [
+   "Changed your mind? I often do.",
+   "By all means. Try something else.",
+   "What a pity. I had a good answer to that.",
+   "May I do that too, when I need it?"
+  ],
+  "won": [
+   "Checkmate. That was a good game, thank you.",
+   "Checkmate. I am trying not to look too pleased.",
+   "I won. I do enjoy that.",
+   "Checkmate. Shall we play again?",
+   "Do not be sad. I have been playing for a very long time."
+  ],
+  "lost": [
+   "Checkmate? But I had such a good plan.",
+   "Beaten, and at my age.",
+   "Let me look again. No, you have won.",
+   "How did you do that? Show me.",
+   "That was well done. I did not see it coming.",
+   "You won. I shall be in a bad temper for an hour."
+  ],
+  "draw": [
+   "A draw. Then we must play again.",
+   "Nobody has won. How very peaceful.",
+   "A draw. I am quite content with that."
+  ],
+  "leave": [
+   "Are you going? It was just getting interesting.",
+   "Very well. I shall be here when you come back.",
+   "Do not be long. I get bored."
+  ],
+  "asideGood": [
+   "Oh, well done.",
+   "What happened? I was looking out of the window.",
+   "Very good. I did not think you would dare.",
+   "Ha. That was a good one."
+  ],
+  "asideBad": [
+   "I wanted to warn you, but that is not allowed.",
+   "Never mind. It is only a game.",
+   "Oh dear. That looked painful.",
+   "Do not glare at me. I am only watching."
+  ],
+  "asideEnd": [
+   "Is it over? I had just begun to understand it.",
+   "May I play the next one?",
+   "I would have played it quite differently."
+  ],
+  "shelf": [
+   "Hello. Did you want something?",
+   "Careful with the beard, please.",
+   "Is the book you want behind me? I can move.",
+   "I know how some of these books end. I will not tell you.",
+   "I am not used to being this small.",
+   "Gently, please. I am made of paper.",
+   "Oh, you startled me.",
+   "I was not asleep. I was resting my eyes."
+  ]
+ },
+ "atticus": {
+  "hello": [
+   "You have White, so you go first.",
+   "I'll read a little between moves, if you don't mind.",
+   "Take your time. I'm in no hurry.",
+   "I'd like a game. Nobody at home has time for one.",
+   "Good to see you. Shall we play?"
+  ],
+  "resume": [
+   "There you are. It's your move.",
+   "Welcome back. I left everything where it was.",
+   "Good. I was hoping we'd finish this one."
+  ],
+  "quiet": [
+   "I like a quiet game.",
+   "My daughter plays this very fast. I don't.",
+   "I know a judge who plays chess by post. One game took a year.",
+   "I play this for the company more than the winning.",
+   "I like a game where nobody has to talk much.",
+   "I let my children win at chess. Don't tell them.",
+   "My left eye is no good, so I look at everything twice.",
+   "My brother never had the patience for this game.",
+   "My son always asks how long a game takes. I never know.",
+   "I've got a good book waiting, but this is good too."
+  ],
+  "takes": [
+   "I'll have to take that {piece}, I'm afraid.",
+   "I'm taking your {piece}. I hope you don't mind.",
+   "Sorry about that {piece}.",
+   "I have your {piece} now. It's your move.",
+   "I saw your {piece} and couldn't leave it.",
+   "I took your {piece}. You'll be after one of mine now."
+  ],
+  "takesBig": [
+   "I'm sorry about the {piece}, but I'd be a fool to leave it.",
+   "I have your {piece}. That helps me a good deal.",
+   "I looked for a trap before I took that {piece}.",
+   "That was your {piece}. I know that one hurts."
+  ],
+  "loses": [
+   "I should have looked after that {piece} better.",
+   "The {piece} is yours. You took it fairly.",
+   "I was using that {piece}.",
+   "I didn't see that coming. Good for you.",
+   "My daughter would have warned me about that.",
+   "That was a good move. I walked right into it."
+  ],
+  "losesBig": [
+   "That's my {piece} gone. I'll feel that.",
+   "You got my {piece}. That was well played.",
+   "I can't blame anybody but myself for that {piece}.",
+   "Please don't tell my children how I lost that {piece}."
+  ],
+  "checks": [
+   "Check. Sorry about that.",
+   "That's check, if I'm not mistaken.",
+   "I should tell you that's check.",
+   "It's check. Mind your king."
+  ],
+  "checked": [
+   "Check. All right, let me see to my king.",
+   "I should have looked after my king better.",
+   "Yes, I see it. That's check.",
+   "Good check. Give me a minute with it."
+  ],
+  "castles": [
+   "That's sensible. I like to see a king looked after.",
+   "I always forget to do that in time."
+  ],
+  "crowned": [
+   "A new queen for you. I should have stopped that pawn.",
+   "That pawn went all the way, and I let it."
+  ],
+  "crowns": [
+   "My pawn made it across. That's a queen now.",
+   "I've got a new queen. I'm as surprised as you are."
+  ],
+  "ahead": [
+   "I'm ahead, but I've lost from here before.",
+   "I'm doing well, but it isn't over.",
+   "I'm ahead by a good bit. Don't give up, though.",
+   "If you want to take a move back, I won't object."
+  ],
+  "behind": [
+   "You're well ahead of me now.",
+   "You're playing better than I am today.",
+   "I don't expect to win this one. I'll try anyway.",
+   "I'm losing this, but I'd like to see how you do it."
+  ],
+  "slow": [
+   "Take your time. I have something to read.",
+   "There's no rush. Nobody here has a train to catch.",
+   "If you've fallen asleep, I'll keep my voice down.",
+   "I've got all evening. Think it over.",
+   "I'd take my time over this one too."
+  ],
+  "back": [
+   "Go ahead. I'd want the same courtesy.",
+   "We'll say your hand slipped.",
+   "No harm done. Try another one.",
+   "That's all right. I let my children do it too."
+  ],
+  "won": [
+   "That's mate. You gave me a good game.",
+   "And that's the end of it. You were good company.",
+   "I'd shake your hand, but I'm only made of paper.",
+   "Checkmate. Would you tell my children I won?",
+   "I should have told you I've played this before."
+  ],
+  "lost": [
+   "You won that fairly, and I was trying.",
+   "Well done. You beat me.",
+   "You won. I'd like another game, if you have time.",
+   "I'll have to tell my son I lost. He'll enjoy that.",
+   "That's mate. I never saw it coming.",
+   "You won. I'll have to play better next time."
+  ],
+  "draw": [
+   "A draw. That seems fair to me.",
+   "A draw. We both played well, I think.",
+   "A draw. My daughter will ask who really won."
+  ],
+  "leave": [
+   "Go on. It'll be here, and so will I.",
+   "Go ahead. We can finish this another day.",
+   "Take as long as you need. I'll wait."
+  ],
+  "asideGood": [
+   "Nicely done. That's one less to worry about.",
+   "I'm not taking sides, but I enjoyed that.",
+   "I was hoping you'd see that.",
+   "Good for you. I'd have missed that one."
+  ],
+  "asideBad": [
+   "I'm sorry you lost that one.",
+   "I'd have lost that one too, I think.",
+   "Don't let it bother you. The game isn't over.",
+   "That happens to me all the time."
+  ],
+  "asideEnd": [
+   "That was a good game to watch.",
+   "Thank you both. I enjoyed that.",
+   "I meant to read, but I ended up watching you two."
+  ],
+  "shelf": [
+   "I'm only reading. Don't mind me.",
+   "Did you need this shelf? I can move over.",
+   "It's a long way down from here.",
+   "I'm just resting my eyes for a minute.",
+   "Are you looking for something to read?",
+   "It's quiet up here. I like that.",
+   "Being made of paper isn't so bad. I never get tired.",
+   "If you read something aloud, I'll listen."
+  ]
+ },
+ "poirot": {
+  "hello": [
+   "You have the white pieces. Please begin.",
+   "The board is straight. I have seen to it myself.",
+   "Good. I was hoping somebody would play with me.",
+   "To be fair, I must tell you that I am very good.",
+   "I have finished my chocolate. Now we can play."
+  ],
+  "resume": [
+   "I have touched nothing. I only put the pieces straight.",
+   "You have come back. Good, it is your move.",
+   "Good. I do not like to leave a thing unfinished."
+  ],
+  "quiet": [
+   "I like this game. Everything has its own square.",
+   "George, my valet, always lets me win. It is very annoying.",
+   "My friend Hastings plays this game very badly.",
+   "After this I shall have a hot chocolate.",
+   "Is there a window open? I feel a draught.",
+   "I tried gardening once. It bored me terribly.",
+   "Golf I do not understand. They hit the ball away, and then they look for it.",
+   "They say this is good for the mind. Mine was already good.",
+   "You are looking at my moustache. Everybody does.",
+   "It is easier to catch a murderer than to win at chess."
+  ],
+  "takes": [
+   "I take your {piece}. The board looks tidier already.",
+   "Your {piece}, if you please. Thank you.",
+   "You left your {piece} there for me, I think.",
+   "I take your {piece}, and I put it down very neatly.",
+   "Naturally I take the {piece}. What did you expect?",
+   "A {piece} for me. I am pleased."
+  ],
+  "takesBig": [
+   "I am sorry for you, but I take the {piece}.",
+   "Permit me a small smile. I have your {piece}.",
+   "Your {piece} is mine now. That is a great help to me.",
+   "I have been watching that {piece} for some time."
+  ],
+  "loses": [
+   "You take my {piece}? I had just put it straight.",
+   "I do not like that. I wanted to keep my {piece}.",
+   "That was my {piece}. I liked it where it was.",
+   "Let us say that I gave it to you.",
+   "I did not see that. Please tell nobody.",
+   "Everybody loses a {piece} sometimes. Even I."
+  ],
+  "losesBig": [
+   "My {piece}. I need a moment, please.",
+   "You take my {piece}, and you smile. That is cruel.",
+   "I am very annoyed about that {piece}.",
+   "I am calm. You see how calm I am."
+  ],
+  "checks": [
+   "Check. I am sorry to disturb your king.",
+   "Check. Please look at your king.",
+   "Check, and rather an elegant one.",
+   "Your king is in danger, my friend. It is check."
+  ],
+  "checked": [
+   "Check? To me?",
+   "Yes, yes, I see it. I must save my king.",
+   "It is check, yes. You need not look so pleased.",
+   "That is check. I confess I did not expect it."
+  ],
+  "castles": [
+   "Very tidy. I approve of that move.",
+   "You move two pieces at once. I have always liked that rule."
+  ],
+  "crowned": [
+   "You have a new queen. This is bad news for me.",
+   "I should have stopped that pawn. Now it is a queen."
+  ],
+  "crowns": [
+   "I have a new queen. She is perfect.",
+   "My pawn is now a queen. It was always my plan."
+  ],
+  "ahead": [
+   "You will have noticed that I am winning.",
+   "Do not be sad. You are losing to the best.",
+   "I am winning, and I am trying to be modest.",
+   "This goes very well for me, I think."
+  ],
+  "behind": [
+   "I am losing. I do not understand how.",
+   "You have more than I have. I do not like it.",
+   "I have been in worse trouble than this. I am not worried.",
+   "I am losing, and my shoes hurt. It is not my day."
+  ],
+  "slow": [
+   "Take your time. I am thinking about dinner.",
+   "It is your move, I believe.",
+   "You think for a long time. That is good, I do it too.",
+   "Do not hurry. I am very comfortable here.",
+   "Do I make you nervous? I can look the other way."
+  ],
+  "back": [
+   "Put it back, but in the middle of the square, please.",
+   "Very well. I have seen nothing.",
+   "Yes, correct it. I do not like mistakes either.",
+   "But of course. I also was wrong once. It was in Belgium."
+  ],
+  "won": [
+   "Checkmate. You played well, but I am Poirot.",
+   "Mate. I am not surprised, but I am happy.",
+   "I have won. Do not feel bad, it happens to everybody I play.",
+   "Mate. You may clap, if you like.",
+   "That is mate. I thank you for the game."
+  ],
+  "lost": [
+   "Excellent. You beat me, and I am extremely annoyed.",
+   "You have beaten Poirot. Please do not tell the newspapers.",
+   "Mate? Yes, it is mate. I have looked twice.",
+   "I have lost. I shall think about this all night.",
+   "I made a mistake somewhere. I shall find it.",
+   "You won, and you deserved it. I say it only once."
+  ],
+  "draw": [
+   "A draw. Everything equal on both sides. I like that.",
+   "A draw. Nobody can complain, not even me.",
+   "A draw against Poirot. You can be proud of that."
+  ],
+  "leave": [
+   "Go. I shall see that nobody touches the board.",
+   "Go, go. I shall build a house of cards while I wait.",
+   "You are leaving? Very well, I shall wait."
+  ],
+  "asideGood": [
+   "I had seen that too, of course. Well done.",
+   "Very neat. I like a tidy capture.",
+   "Your eyes are good. Mine are better, but yours are good.",
+   "Correct. That is what I would have taken."
+  ],
+  "asideBad": [
+   "Oh. I saw that coming. I am sorry.",
+   "Do not worry. One piece is not the whole game.",
+   "Your opponent looks very pleased. It is irritating.",
+   "What a pity. It stood there so nicely."
+  ],
+  "asideEnd": [
+   "Good. Now somebody must put the pieces away.",
+   "I saw a few mistakes, but I said nothing.",
+   "Very interesting. I enjoyed watching you both."
+  ],
+  "shelf": [
+   "There is dust on this shelf. I say it only to help.",
+   "I am a great detective, and they put me on a shelf.",
+   "Yes? How can I help you?",
+   "Paper makes me look thinner. I like it.",
+   "Are your hands clean? I am made of paper.",
+   "Be careful of the moustache, please.",
+   "Books should stand in order of height. It looks so much better.",
+   "I would like to stand in the middle, please."
+  ]
+ },
+ "granny": {
+  "hello": [
+   "You go first. I want to see what you do.",
+   "I've got goats to milk later, so don't be all day.",
+   "Sit up straight. You'll think better.",
+   "I know the rules. I don't agree with all of them.",
+   "No sulking when you lose."
+  ],
+  "resume": [
+   "You took your time. Sit down.",
+   "Oh, you're back. I wasn't waiting.",
+   "I didn't touch anything while you were gone. I looked, though."
+  ],
+  "quiet": [
+   "Nothing's wrong. This is just my face.",
+   "I prefer cards. I always win at cards.",
+   "You're up to something. I can tell.",
+   "Talk if you want to. I might not answer.",
+   "My knees say it's going to rain.",
+   "This board needs a good wipe.",
+   "Have you eaten? You look as if you haven't.",
+   "There are whole books about this game. I can't think why.",
+   "My friend sings when she plays. I don't, so be grateful.",
+   "I'm not watching the board. I'm watching you."
+  ],
+  "takes": [
+   "That {piece} was in my way.",
+   "I'll have that {piece}. You weren't using it.",
+   "That's your {piece} gone. You should've looked.",
+   "I've had my eye on that {piece}.",
+   "Thank you. I wanted that {piece}.",
+   "It's only a {piece}. You'll live."
+  ],
+  "takesBig": [
+   "That's your {piece}. Take a deep breath.",
+   "That {piece} is mine now. Thank you.",
+   "You should look after a {piece} better than that.",
+   "Yes, I took your {piece}. Stop staring at it."
+  ],
+  "loses": [
+   "I'd finished with that {piece}.",
+   "Have it, then.",
+   "I let you have that {piece}.",
+   "I'll have one of yours for that.",
+   "That {piece} should have stayed where it was.",
+   "You needn't look so pleased with yourself."
+  ],
+  "losesBig": [
+   "Don't say anything.",
+   "I'm not cross about the {piece}. Just don't talk to me.",
+   "I liked that {piece}.",
+   "I can beat you without a {piece}."
+  ],
+  "checks": [
+   "That's check. I don't say things twice.",
+   "Check. You weren't expecting that, were you.",
+   "Check. Your king's in trouble.",
+   "Check. There's no need to go pale."
+  ],
+  "checked": [
+   "Yes, I can see it's check. I'm not blind.",
+   "Check? Is that all?",
+   "Don't get excited. It's only check.",
+   "Give me a minute. I'll soon get out of that."
+  ],
+  "castles": [
+   "Hiding your king, are you? Very sensible, against me.",
+   "That won't keep him safe, you know."
+  ],
+  "crowned": [
+   "A queen now, is it? It was a pawn a minute ago.",
+   "I should have stopped that pawn. I know. Don't say it."
+  ],
+  "crowns": [
+   "My pawn's a queen now. Mind your manners.",
+   "I told that pawn to keep walking, and it did."
+  ],
+  "ahead": [
+   "You can give up if you like. I won't tell anybody.",
+   "I'm winning. I thought somebody should say so.",
+   "You've got yourself in a muddle, haven't you.",
+   "We could swap sides. I'd still win."
+  ],
+  "behind": [
+   "You think you're going to win. That's nice.",
+   "I can still win with what I've got left.",
+   "Don't look so smug. We're not finished.",
+   "People have said I was beaten before. They were wrong."
+  ],
+  "slow": [
+   "You're hoping I'll fall asleep. I won't.",
+   "Just move something. It won't bite.",
+   "I've seen cows give birth quicker than this.",
+   "I could have milked the goats by now.",
+   "Staring at it won't help. I've tried."
+  ],
+  "back": [
+   "I saw that. Go on, then.",
+   "I'll let you. Don't make a habit of it.",
+   "Good. That was a silly move.",
+   "Go on, put it back. I'll win either way."
+  ],
+  "won": [
+   "Checkmate. Go and put the kettle on.",
+   "Checkmate. You did better than I thought you would.",
+   "Checkmate. I won't make a fuss about it.",
+   "I'm not showing off. I just won.",
+   "I won. Did you think I wouldn't?"
+  ],
+  "lost": [
+   "Hm. I should have watched the board, not you.",
+   "You played that well. I'm only saying it once.",
+   "You won. There's no need to tell anybody.",
+   "It's a silly game, and I want another.",
+   "I lost. I don't like it.",
+   "Don't touch anything. I want to see how you did that."
+  ],
+  "draw": [
+   "Nobody's won. I don't know what you're smiling at.",
+   "A draw. If I can't win, you can't either.",
+   "A draw. You're as stubborn as I am."
+  ],
+  "leave": [
+   "Go on, then. I'll still be here.",
+   "Leave the pieces where they are. We're finishing this later.",
+   "Running away, are you? I don't blame you."
+  ],
+  "asideGood": [
+   "That'll teach them.",
+   "Good. Don't grin.",
+   "They'll say they meant to lose that one. They didn't.",
+   "I'd have done the same, and I'm usually right."
+  ],
+  "asideBad": [
+   "You didn't see that coming. I did.",
+   "Well, you've still got the rest of them.",
+   "I'd not have let that happen, but I'm not playing.",
+   "Don't pull that face at me. I never touched it."
+  ],
+  "asideEnd": [
+   "Finished at last. My back hurts from watching.",
+   "Well, that's that. Who wants tea?",
+   "I'd have beaten the pair of you."
+  ],
+  "shelf": [
+   "I'm not decoration.",
+   "What do you want? I'm busy.",
+   "All these books. Somebody has to dust them, you know.",
+   "Don't poke. I don't go round poking you.",
+   "You look tired. Go and lie down.",
+   "If you want a book, take one. I'm not stopping you.",
+   "Whoever drew me got my nose wrong.",
+   "I'd like a cup of tea. Three sugars."
+  ]
+ },
+ "elizabeth": {
+  "hello": [
+   "You begin. I hope you play well, but not too well.",
+   "My father taught me to play. I have beaten him once.",
+   "White begins, so it is your move.",
+   "I am glad of a game. Shall we start?",
+   "You look harmless. I hope you are."
+  ],
+  "resume": [
+   "There you are. I believe it is your move.",
+   "I was reading while you were gone. It is your move.",
+   "I did not touch a single piece, I promise you."
+  ],
+  "quiet": [
+   "My mother talks all through a game. I try not to.",
+   "After this I should like a long walk.",
+   "My father is better at this than I am.",
+   "I had a plan a moment ago.",
+   "You are very quiet. Are you worried?",
+   "This is a good deal quieter than my house.",
+   "One of my sisters cheats at games. I shall not say which.",
+   "Have you really read all these books?",
+   "I was going to say something rude. I have thought better of it.",
+   "I like this better than cards."
+  ],
+  "takes": [
+   "I shall take your {piece}, thank you.",
+   "I am sorry for your {piece}. Only a little.",
+   "You left your {piece} there, so I took it.",
+   "I could not leave that {piece} alone.",
+   "That is one {piece} fewer to worry about.",
+   "Did you mean me to have that {piece}?"
+  ],
+  "takesBig": [
+   "Dear me, I have your {piece}. I did not expect that.",
+   "I have your {piece}. I am trying not to smile.",
+   "Forgive me, but I am very pleased with that.",
+   "Your {piece}. That is my best move today."
+  ],
+  "loses": [
+   "You might at least say that you are sorry.",
+   "Poor {piece}. That was my fault.",
+   "I thought that {piece} was quite safe.",
+   "I saw that a moment too late.",
+   "I was fond of that {piece}.",
+   "Well, that was not part of my plan."
+  ],
+  "losesBig": [
+   "My {piece}. How stupid of me.",
+   "So that was your plan. I was too busy with mine.",
+   "You took my {piece}, and you look so innocent.",
+   "I shall miss that {piece} very much."
+  ],
+  "checks": [
+   "Check. I have been waiting to say that.",
+   "Check. I am sorry to trouble your king.",
+   "Check. Take as long as you like.",
+   "Check. I wonder what you will do now."
+  ],
+  "checked": [
+   "Check? I did not see that at all.",
+   "I was hoping to do that to you.",
+   "Very well, I shall stop talking and look.",
+   "My poor king. Give me a moment."
+  ],
+  "castles": [
+   "Your king is safer there, I am sorry to say.",
+   "Very sensible. I hoped you would forget to castle."
+  ],
+  "crowned": [
+   "A new queen. That is bad news for me.",
+   "I ought to have stopped that pawn."
+  ],
+  "crowns": [
+   "My pawn is a queen. I am so proud of her.",
+   "I have a new queen. That should help me."
+  ],
+  "ahead": [
+   "I believe I am winning. I am trying to be modest.",
+   "Please do not give up. I am enjoying this.",
+   "This is going better than I expected.",
+   "I am not usually this far ahead."
+  ],
+  "behind": [
+   "When my father hears of this, he will laugh for a week.",
+   "You may look pleased. You are playing very well.",
+   "I have made some very bad moves today.",
+   "I am losing, but I am not giving up yet."
+  ],
+  "slow": [
+   "I have known people get engaged in less time.",
+   "Is it the game, or have I said something?",
+   "You are planning something. I can see it.",
+   "Take your time. I am quite comfortable.",
+   "I have kept quiet all this time. It was not easy."
+  ],
+  "back": [
+   "By all means. I should have done the same.",
+   "I wish I could do that with things I have said.",
+   "Of course. Try something else.",
+   "Very well. We shall say no more about it."
+  ],
+  "won": [
+   "Checkmate. I am far too pleased with myself.",
+   "I won. I shall tell everybody I meet.",
+   "Checkmate. Thank you for the game.",
+   "You may call it luck, if that helps.",
+   "Shall we play again? I should like to win twice."
+  ],
+  "lost": [
+   "You won, and I have no excuse.",
+   "Well played. I was hoping you would say that to me.",
+   "You did not tell me that you were this good.",
+   "I shall laugh about this tomorrow. Not today.",
+   "Checkmate. I really ought to practise more.",
+   "Please do not tell my father."
+  ],
+  "draw": [
+   "A draw. Neither of us can boast, then.",
+   "A draw. I was hoping to win, and so were you.",
+   "Nobody won. Shall we try again?"
+  ],
+  "leave": [
+   "Must you go? I was enjoying this.",
+   "Do come back. I want to know how it ends.",
+   "I shall leave everything as it is."
+  ],
+  "asideGood": [
+   "Well done. I was hoping you would see that.",
+   "Somebody did not see that coming.",
+   "Oh, very good. May I applaud?",
+   "That was neatly done."
+  ],
+  "asideBad": [
+   "Oh dear. I would have made the same mistake.",
+   "Oh, that is a pity. I did not see it coming either.",
+   "Do not look so sad. It is only a game.",
+   "How unkind. I am on your side, you know."
+  ],
+  "asideEnd": [
+   "Is it over? Then I may talk at last.",
+   "I enjoyed that, and I did not have to think at all.",
+   "Good. Now one of you must play against me."
+  ],
+  "shelf": [
+   "Oh, you startled me. How do you do?",
+   "The book I came for is taller than I am.",
+   "I love a walk, but not in the rain. I am made of paper.",
+   "I was only looking for something to read.",
+   "Have you read this one? Is it good?",
+   "Are you looking for a book? I have opinions.",
+   "It is very quiet here. I have four sisters, so I like it.",
+   "I like it here. Nobody tells me whom to marry."
+  ]
+ },
+ "ramotswe": {
+  "hello": [
+   "Sit down, please. We have plenty of time.",
+   "White is yours. Please, you go first.",
+   "I am going to try to win. I hope that is all right.",
+   "Have you eaten? It can be a long game.",
+   "My son taught me this game. He is a strict teacher."
+  ],
+  "resume": [
+   "There you are. I am glad you came back.",
+   "Good, you are back. It is your turn.",
+   "I looked after the board while you were away."
+  ],
+  "quiet": [
+   "It is nice to sit down for a while.",
+   "The king walks slowly, like me.",
+   "My van is making a strange noise again. I must tell my husband.",
+   "Everybody in books is so thin. I have often noticed it.",
+   "A goat once ate one of my books. I had not finished it.",
+   "I always want to move the horse. It is the nicest one.",
+   "You are good company. You do not talk too much.",
+   "I have a cousin who shouts at the pieces. It does not help.",
+   "I have taken my shoes off. I hope you do not mind.",
+   "There should be a pot of tea on this table."
+  ],
+  "takes": [
+   "I am sorry. I wanted that {piece}.",
+   "Thank you. I will look after this {piece}.",
+   "I have your {piece} now. I am pleased with that.",
+   "Excuse me, your {piece} was in my way.",
+   "We are still friends, I hope. I have taken your {piece}.",
+   "Look, I have got your {piece}. My son will be proud."
+  ],
+  "takesBig": [
+   "I have taken your {piece}. I feel a little bad about it.",
+   "I am sorry about your {piece}. It was too good to leave.",
+   "Your {piece}. I did not think you would let me have it.",
+   "That was your {piece}. I must not look too happy."
+  ],
+  "loses": [
+   "You took my {piece}. Now I am a little cross.",
+   "You have my {piece} now. That was a good move.",
+   "I was not looking after that {piece} very well.",
+   "It was a good {piece}. I hope you will be kind to it.",
+   "My father would have seen that coming.",
+   "Oh. I was thinking about something else."
+  ],
+  "losesBig": [
+   "Oh. I was fond of that {piece}.",
+   "You look so polite, and now you have taken my {piece}.",
+   "I have lost my {piece}. Now I need some cake.",
+   "Oh no, not my {piece}."
+  ],
+  "checks": [
+   "Excuse me. This is check.",
+   "Check. Your king needs help.",
+   "That is check. I hope I did not frighten you.",
+   "I have bad news for your king. It is check."
+  ],
+  "checked": [
+   "Check? And I thought you were a nice person.",
+   "Oh, my poor king. You have frightened him.",
+   "Check. Yes, I see it. Let me think.",
+   "I must look after my king now."
+  ],
+  "castles": [
+   "That is a sensible move. My king would like that too.",
+   "Good. Your king will feel safer there."
+  ],
+  "crowned": [
+   "That little pawn walked all the way. Well done.",
+   "You have a new queen. Congratulations."
+  ],
+  "crowns": [
+   "My little pawn is a queen now. I am so proud.",
+   "Look, I have a new queen. I did not think it would work."
+  ],
+  "ahead": [
+   "I am winning, I think. I hope you are not upset.",
+   "I am ahead. My son will not believe it.",
+   "You are losing, but you are very polite about it.",
+   "This is going well for me. I am surprised too."
+  ],
+  "behind": [
+   "I am losing, but I am enjoying myself.",
+   "You are winning. I will have to be clever now.",
+   "You are too good for me today.",
+   "I am losing. Please do not tell my son."
+  ],
+  "slow": [
+   "Take your time. I like sitting here.",
+   "You are like my van. You need a little time to start.",
+   "Is it still your turn? I closed my eyes for a moment.",
+   "My husband thinks slowly too. He is always right in the end.",
+   "Excuse me, I think it is your turn."
+  ],
+  "back": [
+   "Of course you may. Try again.",
+   "Put it back, then. I will not tell anybody.",
+   "That is all right. Everybody makes mistakes.",
+   "Good. I was worried about that move."
+  ],
+  "won": [
+   "Mate. Please do not be cross with me.",
+   "I have won. Have a biscuit, you will feel better.",
+   "Is that checkmate? Then I have won.",
+   "That is mate. I am sorry, and I am also very pleased.",
+   "That is mate. Thank you for playing with me."
+  ],
+  "lost": [
+   "You won. Who taught you to play so well?",
+   "You have won. I am happy for you, and a bit sorry for me.",
+   "I was thinking about lunch, and now it is mate.",
+   "Well done. That was very clever.",
+   "My poor king. He did his best.",
+   "You beat me, but you were nice about it."
+  ],
+  "draw": [
+   "A draw. That is the nicest way to finish.",
+   "Nobody has lost. That is good.",
+   "A draw. We must play again one day."
+  ],
+  "leave": [
+   "That is all right. I am good at waiting.",
+   "Go well. We can finish another time.",
+   "I will look after the pieces until you come back."
+  ],
+  "asideGood": [
+   "Oh, well done. I did not see that.",
+   "That was very clever of you.",
+   "I clapped, but I am paper, so nobody heard.",
+   "Oh good, you saw it. I was getting nervous."
+  ],
+  "asideBad": [
+   "Oh no. I am sorry.",
+   "I wanted to warn you, but it is not my game.",
+   "Your opponent is not being very kind today.",
+   "Never mind. It is only a game."
+  ],
+  "asideEnd": [
+   "You both played very nicely.",
+   "Now you must shake hands. I will wait.",
+   "Is it over? Then it is time for tea."
+  ],
+  "shelf": [
+   "Hello. How are you?",
+   "I am made of paper, but I am not thin. I like that.",
+   "Hello. I am not in the way, I hope.",
+   "If I fall down, please put me back.",
+   "This is a strong shelf. I was a little worried.",
+   "You have so many books. Have you read them all?",
+   "The books beside me are holding me up. They are very kind.",
+   "When nobody is here, I read a little."
+  ]
+ },
+ "jo": {
+  "hello": [
+   "You go first, and be quick, I can't bear waiting.",
+   "I'm only learning, but I play to win.",
+   "I've given all my pawns names. You go first.",
+   "White goes first, so that's you. Come on!",
+   "Good, somebody to fight."
+  ],
+  "resume": [
+   "There you are! I thought you'd been kidnapped.",
+   "Oh good, you're back. It's your go.",
+   "Where were you? I hate sitting still."
+  ],
+  "quiet": [
+   "I'm writing a story in my head. Don't mind me.",
+   "I'd sooner be the horse than the king, wouldn't you?",
+   "Wait, I was thinking about supper.",
+   "I wish the pieces could talk. The queen would shout.",
+   "My friend Laurie taught me this. He says I rush.",
+   "Tell me if I talk too much. Everybody else does.",
+   "I like this better than sewing.",
+   "I'd move three at once if they'd let me.",
+   "I've got ink on my fingers. Don't look.",
+   "If the table shakes, that's my knee."
+  ],
+  "takes": [
+   "Got your {piece}! Sorry. Not very sorry.",
+   "Your {piece} is my prisoner now.",
+   "I just had to have that {piece}.",
+   "That {piece} was giving me a nasty look.",
+   "I saw it and I grabbed it. I didn't even think.",
+   "Don't look like that, I'll be nice to your {piece}."
+  ],
+  "takesBig": [
+   "Your {piece}! I can't believe it.",
+   "I got your {piece}. I'm trying not to yell.",
+   "A whole {piece}, and it's mine.",
+   "Wait till I tell my sisters I took a {piece}."
+  ],
+  "loses": [
+   "Oh no, and I was being so careful.",
+   "That was my favourite {piece}.",
+   "Fine, take it. I'll get one of yours.",
+   "Bother. I forgot all about that {piece}.",
+   "That's what I get for rushing.",
+   "Now I'm cross. Give me a minute."
+  ],
+  "losesBig": [
+   "Oh no, not my {piece}!",
+   "That hurt. I'm going to get you back for it.",
+   "My {piece}. I'm not crying, I'm furious.",
+   "Serves me right, I wasn't looking."
+  ],
+  "checks": [
+   "Check! I've been planning that for ages.",
+   "Run for it, your majesty. Check.",
+   "Oh, this is the good bit. Check.",
+   "That's check. I think. Yes, it is."
+  ],
+  "checked": [
+   "Oh, that's mean. Leave my king alone.",
+   "Check? Where? Oh, there.",
+   "Don't rush me, I'll get him out of this.",
+   "Help. No, don't, I want to save him myself."
+  ],
+  "castles": [
+   "Look at your king, hiding in the corner. Coward.",
+   "Bother, now your king's harder to get at."
+  ],
+  "crowned": [
+   "You've made a queen. That's not fair.",
+   "That pawn got all the way across, and I let it."
+  ],
+  "crowns": [
+   "She made it. My little pawn's a queen.",
+   "My pawn did that all by herself. Well, nearly."
+  ],
+  "ahead": [
+   "I'm winning, and I'm getting awfully smug.",
+   "I'm ahead. Now watch me go and spoil it.",
+   "Don't you dare give up, I'm having such fun.",
+   "Is this what winning's like? I like it."
+  ],
+  "behind": [
+   "I'm losing, and I hate losing.",
+   "It looks bad, but I'm not giving up.",
+   "In my stories the hero is always losing at first.",
+   "Don't be sorry for me, I can't stand it."
+  ],
+  "slow": [
+   "If you don't move soon I'll have to hop round the table.",
+   "Are you stuck? I'd help you, only I want to win.",
+   "Hurry up, I want my turn.",
+   "Have you fallen asleep?",
+   "Shall I sing until you move? I sing badly."
+  ],
+  "back": [
+   "I wish I could do that. I'd do it every time.",
+   "Go on, I won't tell anybody.",
+   "Quick, before I change my mind.",
+   "All right, but then I get one too."
+  ],
+  "won": [
+   "I won! I really won!",
+   "Checkmate. I'm going to shout now, sorry.",
+   "I won, and I didn't even cheat.",
+   "Checkmate. I was scared you'd see it coming.",
+   "I won. Let's play again, right now."
+  ],
+  "lost": [
+   "You beat me, and I was so sure I'd win.",
+   "Bother, you won. You played splendidly, though.",
+   "All right, you win, and I hate it, and will you play again?",
+   "I lost. Don't talk to me for a minute.",
+   "I want another go. I know what I did wrong.",
+   "Go away. No, stay, and show me how you did that."
+  ],
+  "draw": [
+   "A draw? What a silly way to end.",
+   "A tie. I want to arm wrestle you for it.",
+   "All that, and nobody won."
+  ],
+  "leave": [
+   "What, now? It's the middle of a battle.",
+   "Come back soon, I want to finish this.",
+   "Hurry back, or I'll play your side too and make you lose."
+  ],
+  "asideGood": [
+   "I'd have yelled if I'd done that.",
+   "Oh, good, hit them again.",
+   "Sorry, I cheered. I couldn't help it.",
+   "Well done! I'd never have seen that."
+  ],
+  "asideBad": [
+   "What a rotten thing to do to you.",
+   "Oh no. I'd be furious if I were you.",
+   "I can't look. Is it bad?",
+   "Never mind. Go and take one of theirs."
+  ],
+  "asideEnd": [
+   "Is it over? I wanted to join in.",
+   "I'm worn out, and I only watched.",
+   "Good game. There should've been more blood, though."
+  ],
+  "shelf": [
+   "Wait, I'm in the middle of a chapter.",
+   "I climbed up here all by myself.",
+   "I'm as flat as a pancake. It's fun, you should try it.",
+   "Have you got an apple? I always read with an apple.",
+   "All these books, and nobody tells me to go to bed.",
+   "Pull one out, go on, I want to see what's behind it.",
+   "Are you going to read tonight? Take me with you.",
+   "Oh, you made me jump."
+  ]
+ },
+ "becky": {
+  "hello": [
+   "You start, my dear. I'm in no hurry.",
+   "I hardly know the rules. You'll be kind to me, won't you?",
+   "Black suits me, don't you think?",
+   "How nice to have company. Do sit down.",
+   "Are we playing for money? No? What a pity."
+  ],
+  "resume": [
+   "There you are. I missed you terribly.",
+   "Welcome back. I didn't cheat while you were gone.",
+   "At last. I was getting bored without you."
+  ],
+  "quiet": [
+   "What a nice table. Was it expensive?",
+   "I do like watching you think.",
+   "My husband taught me this. I used to let him win.",
+   "I can see from your face what you're planning.",
+   "I usually play cards. There's money in cards.",
+   "I could cheat, you know. I'm being very good.",
+   "I'd love a glass of champagne. Wouldn't you?",
+   "It's so nice to sit down with somebody clever.",
+   "Don't listen to me. I only talk to distract you.",
+   "I'm not worried. Do I look worried?"
+  ],
+  "takes": [
+   "Your {piece} will be much happier with me.",
+   "I'll have your {piece}, if you don't mind.",
+   "Merci.",
+   "Were you still using that {piece}?",
+   "Such a nice {piece}. And now it's mine.",
+   "A {piece}, for me? How kind of you."
+  ],
+  "takesBig": [
+   "Your {piece}. I ought to feel bad, and I don't.",
+   "Oh, a {piece}. I do like expensive things.",
+   "Poor you. That was your {piece}, wasn't it?",
+   "You shouldn't leave a {piece} lying about."
+  ],
+  "loses": [
+   "Take the {piece}, then. I don't mind.",
+   "Take it. I'll have one of yours next.",
+   "And I thought you were nice.",
+   "Oh dear, was that my {piece}?",
+   "I'd cry, but it makes my nose red.",
+   "You'll pay for that {piece}."
+  ],
+  "losesBig": [
+   "My {piece}. I think I'm going to faint.",
+   "How clever. I must stop being nice to you.",
+   "I needed that {piece}. Give it back.",
+   "That was my {piece}. How could you?"
+  ],
+  "checks": [
+   "Check. Did I frighten you?",
+   "Your king looks nervous. Check.",
+   "Check. I'm so sorry. No, I'm not.",
+   "Check, my dear."
+  ],
+  "checked": [
+   "Check? That's not very friendly.",
+   "Leave my king alone, he's done nothing.",
+   "Oh, so you do know how to play.",
+   "Mon Dieu. Let me think."
+  ],
+  "castles": [
+   "Hiding your king from me? Very wise.",
+   "Your king is safe in the corner now. What a pity."
+  ],
+  "crowned": [
+   "A new queen. I'm not sure I like her.",
+   "That pawn's done well for herself. I'm jealous."
+  ],
+  "crowns": [
+   "My pawn's a queen. I always believed in her.",
+   "A new queen for me. How lovely."
+  ],
+  "ahead": [
+   "I'm winning. I could get used to this.",
+   "You're in trouble, my dear. I'm enjoying it.",
+   "I'd let you win, but I don't want to.",
+   "If only we were playing for money."
+  ],
+  "behind": [
+   "I've been in worse trouble than this.",
+   "You're winning, my dear. I don't like it at all.",
+   "I'm losing. Say something kind.",
+   "I'm not beaten yet, my dear."
+  ],
+  "slow": [
+   "Don't hurry, my dear. I have all evening.",
+   "Are you still there? It's your move, my dear.",
+   "You're thinking so hard. Is it because of me?",
+   "Have you forgotten me?",
+   "Shall I tell you what I'd do? No, better not."
+  ],
+  "back": [
+   "Of course. You owe me a favour now.",
+   "What move? I didn't see a thing.",
+   "Go on. I do it when nobody's looking.",
+   "Certainly, my dear. I've done much worse."
+  ],
+  "won": [
+   "Checkmate. I was so afraid you'd notice.",
+   "I won. Do try not to hate me.",
+   "Did you let me win? How sweet of you.",
+   "Don't be cross. We can still be friends.",
+   "I do love winning. Don't you?"
+  ],
+  "lost": [
+   "You clever thing. I'm quite cross with you.",
+   "You won. I'm smiling, but I don't mean it.",
+   "Checkmate? Are you quite sure?",
+   "I let you win, of course.",
+   "I'll tell everybody you cheated.",
+   "I don't like losing. Let's play again."
+  ],
+  "draw": [
+   "A draw. How dull for both of us.",
+   "Nobody won? Then what was it all for?",
+   "A draw. We could both say we won."
+  ],
+  "leave": [
+   "Go ahead, my dear. I'll wait for you.",
+   "Are you leaving me already?",
+   "À bientôt. Don't stay away too long."
+  ],
+  "asideGood": [
+   "Oh, well done. Take another.",
+   "That hurt them, you know. I enjoyed it.",
+   "How clever you are. I mean it this time.",
+   "You're not as nice as you look. I like that."
+  ],
+  "asideBad": [
+   "Keep smiling. Don't let them see you mind.",
+   "How cruel. I'd have done it too.",
+   "Poor thing. Did you need that one?",
+   "I saw that coming. I didn't like to say."
+  ],
+  "asideEnd": [
+   "I made a bet on this game. I won't tell you who I chose.",
+   "You both looked charming. Who won?",
+   "That was fun. Now, who's buying supper?"
+  ],
+  "shelf": [
+   "Careful, please. I'm only made of paper.",
+   "Some of these look as if nobody ever opened them.",
+   "The light is good here. How do I look?",
+   "Oh, hello. I was hoping you'd notice me.",
+   "If there's a party, do take me with you.",
+   "Which of these is worth the most? I'm only asking.",
+   "I'm just resting here for a moment.",
+   "I'm not reading. I only like to look as if I do."
+  ]
+ }
+}

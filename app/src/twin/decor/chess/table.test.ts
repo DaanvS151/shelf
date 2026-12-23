@@ -62,7 +62,7 @@ describe.each([false, true])('at the chess table (less movement: %s)', (calm) =>
   it('a piece and a square are a move, and Black answers', async () => {
     const { set, said, rest, tap, table, moves } = await sat(calm);
     expect(said.at(-1)).toBe('You have White. Tap a piece.');
-    expect([set.holds, table()]).toEqual([true, { level: 'Easy', begun: false, watching: false }]);
+    expect([set.holds, table()]).toEqual([true, { who: 'nell', level: 'Easy', begun: false, watching: false, score: '' }]);
     expect(tap('e2')).toBe(true);
     expect(tap('e5')).toBe(true); // it can't go there: put down again
     expect(moves()).toEqual([]);

@@ -1,6 +1,6 @@
 /** The house in 3D: walk along the shelves, find a book, take it in your hand, sort them all. */
 import { ArrowLeft, ChevronRight, MapPin, Moon, RotateCw, Search, Sun, X, ZoomOut } from 'lucide-react';
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { picture } from '../api';
 import { Empty, Link, placeLine, statusLine } from '../components/Bits';
 import { BookCover } from '../components/Cover';
@@ -13,7 +13,9 @@ import type { Id, Item } from '../data/types';
 import { sizeOf } from '../lib/geometry';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
-import { nameOf, persona } from '../lib/persona';
+import { change } from '../data/store';
+import { asTalk } from '../lib/slips';
+import { nameOf, persona, personaOf, PERSONAS, portrait } from '../lib/persona';
 import { cameBack, go, goBack, letGo, note, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { roundTheRoom } from '../lib/ornaments';
@@ -21,7 +23,8 @@ import { canHear, goesOn, useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { contents, nowIs, roomName, stillOf } from '../lib/view';
 import { printed, solidsOf, type Order, type Solid } from '../twin/arrange';
-import { LEVELS, type Table } from '../twin/decor/chess/levels';
+import { LEVELS, PLAYS, type Table } from '../twin/decor/chess/levels';
+import type { Speech } from '../twin/decor/kit';
 import { kindOf } from '../twin/decor/kinds';
 import type { Time } from '../twin/light';
 import { lately, leave, pictureOf, room, showUnit, standsThere, take } from '../twin/kept';
@@ -67,6 +70,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [line, setLine] = useState<string>(); // what an ornament has to say
   const [met, setMet] = useState<Id>(); // the ornament that was tapped
   const [table, setTable] = useState<Table>(); // they sit at the chess board
+  const [speech, setSpeech] = useState<Speech>(); // what one of the librarians says
   const [close, setClose] = useState(false);
   const wanted = useDeferredValue(query);
 
@@ -85,7 +89,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heldId]);
   const talk = useTalk(
-    (about = front()) => ({ about, tells: onScreen(library, about, ['They are walking along their shelves in 3D.', roundTheRoom(library, unit, stage.current?.around)].filter(Boolean).join(' ')) }),
+    (about = front()) => ({ about, tells: onScreen(library, about, [table ? atTheBoard(table) : 'They are walking along their shelves in 3D.', roundTheRoom(library, unit, stage.current?.around)].filter(Boolean).join(' ')) }),
     { name: 'room', came: answeredAt('/explore') },
   );
 
@@ -110,6 +114,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (talking) return closeTalk();
     hers.current = undefined; // what is in their hand now is what they want to talk about
     talk.forget();
+    if (playing) persona.visit(playing.who); // over a game it is whoever sits across
     setTalking(true);
     setQuery('');
     if (canHear()) talk.listen();
@@ -144,6 +149,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       say: setLine,
       met: setMet,
       table: setTable,
+      speak: setSpeech,
       close: setClose,
     };
     let mine;
@@ -267,6 +273,27 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   useEffect(() => stage.current?.setInsets(topSize.height, beside ? 0 : bottomSize.height, beside ? 350 : 0), [topSize.height, bottomSize.height, beside, phase]);
 
   const playing = table && !talking && !wanted.trim() ? table : undefined;
+  const facing = playing ? [personaOf(playing.who)] : persona.room;
+  /** A talk with whoever just spoke. */
+  const talkTo = ({ who, text, slip: id }: Speech) => {
+    const slip = id && library.data.slips?.find((s) => s.id === id);
+    const work = slip && library.copies.get(slip.copy)?.work;
+    stage.current?.quiet();
+    hers.current = undefined;
+    talk.begin(slip && work ? asTalk(slip, `book:${work}`) : [{ heard: '', figure: true, said: [{ who, text, books: [] }] }]);
+    setTalking(true);
+    setQuery('');
+    if (canHear()) talk.listen();
+  };
+  /** The book somebody wrote a slip about comes off the shelf. */
+  const bringSlip = (id: Id) => {
+    const slip = library.data.slips?.find((s) => s.id === id);
+    const item = slip && library.placeOf(library.copies.get(slip.copy)!);
+    if (!slip || !item) return;
+    if (slip.state === 'waiting' || slip.state === 'out') void change({ kind: 'slip', slip: slip.id, state: 'read' });
+    stage.current?.quiet();
+    pick(item.id);
+  };
   const move = (id: Id) => {
     if (id === unit?.id) return;
     if (talking) return setHand(null), enterRoom(id);
@@ -363,7 +390,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             )}
           </form>
         </div>
-        {units.length > 1 && (
+        {units.length > 1 && !playing && (
           <div className="twin__rooms" role="tablist" aria-label="Rooms">
             {units.map((u) => (
               <button key={u.id} type="button" role="tab" aria-selected={u.id === unit.id} onClick={() => move(u.id)}>
@@ -395,10 +422,14 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         <button type="button" className="round" aria-label={time === 'day' ? 'Make it evening' : 'Make it day'} onClick={() => setTime(time === 'day' ? 'evening' : 'day')}>
           {time === 'day' ? <Moon /> : <Sun />}
         </button>
-        <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(persona.room)}`} aria-pressed={talking} onClick={openTalk}>
-          <Faces room={persona.room} size={persona.room.length > 1 ? 28 : 44} most={2} />
+        <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(facing)}`} aria-pressed={talking} onClick={openTalk}>
+          <Faces room={facing} size={facing.length > 1 ? 28 : 44} most={2} />
         </button>
       </div>
+
+      {speech && !talking && !wanted.trim() && (
+        <Bubble key={speech.text} speech={speech} title={speech.slip && slipTitle(library, speech.slip)} at={(el) => stage.current && ((stage.current.bubble = el ?? undefined), stage.current.placeBubble())} stays={Boolean(playing)} onGone={() => stage.current?.quiet()} onTalk={() => talkTo(speech)} onBook={() => bringSlip(speech.slip!)} />
+      )}
 
       <div className="twin__bottom" ref={bottom}>
         {playing ? (
@@ -462,14 +493,97 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   );
 }
 
+/** What one of them says, over the head of their paper figure. */
+function Bubble({ speech: { who, text, slip }, title, at, stays, onGone, onTalk, onBook }: { speech: Speech; title?: string; at: (el: HTMLElement | null) => void; stays: boolean; onGone: () => void; onTalk: () => void; onBook: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const gone = useRef(onGone);
+  gone.current = onGone;
+  useLayoutEffect(() => {
+    at(box.current);
+    return () => at(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!stays) return; // on a shelf it stays until they tap elsewhere
+    const over = setTimeout(() => gone.current(), 3800 + text.length * 55);
+    return () => clearTimeout(over);
+  }, [stays, text]);
+  return (
+    <div className={stays ? 'bubble bubble--table' : 'bubble'} ref={box} role="status">
+      <b>{personaOf(who).called}</b>
+      <p>{text}</p>
+      {!stays && (
+        <div>
+          {slip && title && (
+            <button type="button" onClick={onBook}>
+              {title}
+            </button>
+          )}
+          <button type="button" onClick={onTalk}>
+            Talk
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const slipTitle = (library: Library, id: Id) => {
+  const slip = library.data.slips?.find((s) => s.id === id);
+  return slip && library.works.get(library.copies.get(slip.copy)?.work ?? '')?.title;
+};
+
+/** For the librarian, when they are asked something over a game. */
+const atTheBoard = ({ who, level, score, watching }: Table) =>
+  watching
+    ? 'They are at the chess table in the loft, where a famous game is being shown.'
+    : `They are at the chess table in the loft and play White against ${personaOf(who).called}, who has Black and is there as a paper figure (${level.toLowerCase()} level). ${score ? `The game so far: ${score}. ${score.split(' ').filter((w) => !w.endsWith('.')).length % 2 ? 'Black' : 'White'} is to move.` : 'Nobody has moved yet.'} Whoever has Black speaks of it as their own game.`;
+
 /** The buttons beside the chess board. */
-function ChessTable({ table: { level, begun, watching }, onAsk, onLeave }: { table: Table; onAsk: Stage['ask']; onLeave: () => void }) {
+function ChessTable({ table: { who, level, begun, watching }, onAsk, onLeave }: { table: Table; onAsk: Stage['ask']; onLeave: () => void }) {
+  const [choosing, setChoosing] = useState(false);
+  const chosen = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (choosing) chosen.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [choosing]);
+  if (choosing) {
+    return (
+      <section className="rivals" aria-label="Who do you play against?">
+        <p>
+          Who do you play against?
+          <button type="button" className="round" aria-label="Close" onClick={() => setChoosing(false)}>
+            <X />
+          </button>
+        </p>
+        <ul>
+          {PERSONAS.map((p) => (
+            <li key={p.key}>
+              <button type="button" ref={p.key === who ? chosen : undefined} aria-pressed={p.key === who} onClick={() => (onAsk({ against: p.key }), setChoosing(false))}>
+                <img src={portrait(p.key, true)} alt="" />
+                <b>{p.key === 'plain' ? 'Librarian' : p.called}</b>
+                <small>{PLAYS[p.key]}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <>
-      <button type="button" className="twin__hint twin__out" onClick={onLeave}>
-        <ZoomOut aria-hidden />
-        Leave the table
-      </button>
+      <div className="twin__seats">
+        <button type="button" className="twin__hint twin__out" onClick={onLeave}>
+          <ZoomOut aria-hidden />
+          Leave the table
+        </button>
+        {!watching && (
+          <button type="button" className="twin__hint twin__out twin__rival" aria-label={`You play against ${personaOf(who).name}. Somebody else?`} onClick={() => setChoosing(true)}>
+            <img src={portrait(who, true)} alt="" />
+            {who === 'plain' ? 'Librarian' : personaOf(who).called}
+            <ChevronRight aria-hidden />
+          </button>
+        )}
+      </div>
       <div className="twin__orders" role="group" aria-label="Chess">
         {watching ? (
           <button type="button" onClick={() => onAsk('play')}>
