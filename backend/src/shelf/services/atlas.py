@@ -20,7 +20,7 @@ from shelf.storage import FileKind, Storage
 
 logger = logging.getLogger(__name__)
 
-LAYOUT = 4  # raise when the arrangement below changes
+LAYOUT = 5  # raise when the arrangement below changes, or the way spines are sharpened
 WIDTH = 2048
 TALLEST = 4096  # what every phone's graphics chip can hold
 SHARP, FAR = 2.4, 1.3  # pixels per millimetre: read from close by, or only seen from afar

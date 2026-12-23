@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import select
 
 from shelf.db.models import Placement
-from shelf.imaging.sharpen import FROM_AFAR, TALLEST, sharpened
+from shelf.imaging.sharpen import TALLEST, sharpened
 from shelf.services.sharp_spines import sharpen_spines
 from shelf.services.snapshot import build_snapshot
 from shelf.storage import FileKind, Storage
@@ -32,11 +32,22 @@ def test_soft_edges_become_firm_and_nothing_moves(height):
     truth = spine(height, 60)
     soft = cv2.GaussianBlur(truth, (0, 0), 1.6)
     better = sharpened(soft)
-    assert better.shape[0] == (min(TALLEST, 2 * height) if height >= FROM_AFAR else 1.6 * height)
+    assert better.shape[0] == TALLEST
     again = cv2.resize(better, (60, height), interpolation=cv2.INTER_AREA)
     assert steepness(again) > 1.15 * steepness(soft)
     assert np.abs(again.astype(int) - truth).mean() < np.abs(soft.astype(int) - truth).mean() + 1
     assert np.abs(again.mean((0, 1)) - truth.mean((0, 1))).max() < 6  # the same colours
+
+
+def test_a_spine_from_across_the_room_loses_nothing_of_the_little_there_is():
+    photo = cv2.resize(spine(600, 100), (20, 120), interpolation=cv2.INTER_AREA)
+    better = sharpened(photo, seen=120)
+    assert better.shape[:2] == (480, 80)
+    enlarged = cv2.resize(photo, (100, 600), interpolation=cv2.INTER_CUBIC)
+    same = sharpened(enlarged, seen=120)
+    assert same.shape[:2] == (480, 80)
+    assert np.abs(same.astype(int) - better).mean() < 6
+    assert sharpened(np.zeros((200, 3, 3), np.uint8), seen=40).shape[0] == 160  # a thin one
 
 
 @pytest.mark.db

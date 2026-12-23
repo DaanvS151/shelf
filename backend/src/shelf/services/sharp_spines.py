@@ -25,15 +25,15 @@ def sharpen_spines(
     """Does the next few. Returns how many are left; the phones hear of it when that is none, so
     that they don't fetch the library again for every few spines."""
     with sessions() as db:
-        pictures = db.scalars(
-            select(Placement.image)
+        placed = db.execute(
+            select(Placement.image, Placement.size, Placement.detail)
             .where(Placement.library_id == library_id, Placement.image.is_not(None))
             .order_by(Placement.provisional, Placement.id)
         ).all()
+    # Millimetres times pixels per millimetre: how long it was in the photo.
+    seen = {key: max(size) * detail if size and detail else None for key, size, detail in placed}
     waiting = [
-        key
-        for key in dict.fromkeys(pictures)
-        if key and storage.best(key) == key and storage.path(key).exists()
+        key for key in seen if key and storage.best(key) == key and storage.path(key).exists()
     ]
     done = left = 0
     for n, key in enumerate(waiting, 1):
@@ -41,7 +41,7 @@ def sharpen_spines(
         if spine is None:
             logger.warning("the picture %s can't be opened", key)
             continue
-        storage.put_sharp(key, sharpened(spine))
+        storage.put_sharp(key, sharpened(spine, seen[key]))
         done += 1
         if done == limit:
             left = len(waiting) - n
