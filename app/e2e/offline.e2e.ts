@@ -10,6 +10,8 @@ async function lend(page: Page, title: string) {
   await sheet.getByRole('textbox', { name: 'Name' }).fill('The neighbours');
   await sheet.getByRole('button', { name: 'Lend' }).tap();
   await expect(whereabouts(page)).toContainText('Lent to the neighbours');
+  await expect(sheet).toHaveCount(0);
+  await page.waitForTimeout(400); // the step back that closes the sheet: opening a page at the same moment breaks one of the two off
 }
 
 test('a change made without a connection reaches the server once, as soon as there is one', async ({ phone, context }) => {
