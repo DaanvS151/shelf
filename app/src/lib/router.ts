@@ -93,6 +93,8 @@ export const carriedAs = () => carried;
 /** Whether somebody returned to this screen, instead of opening it anew. */
 let returned = false;
 export const cameBack = () => returned;
+/** How many screens lie under this one. */
+export const depth = () => entry.depth;
 
 const inView = (el: Element) => {
   const { top, bottom, left, right } = el.getBoundingClientRect();
@@ -105,6 +107,8 @@ interface Showing {
   from?: HTMLElement | null;
   /** …where it arrives at this place. */
   to?: string;
+  /** Stays at this height on the screen: whoever tapped it can tap it again. */
+  level?: string;
 }
 
 /** Stops waiting for the rest of a page. */
@@ -133,14 +137,19 @@ function scrollBack(y: number) {
   grown.observe(document.body);
 }
 
-function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, from, to }: Showing = {}) {
+function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, from, to, level }: Showing = {}) {
+  const next = parse(entry.path);
+  const height = () => (level && document.querySelector(level)?.getBoundingClientRect().top) || 0;
+  const was = height();
+  // The same room is on both of these: nothing slides, you walk into it.
+  if (route.name !== next.name && [route, next].every((r) => r.name === 'home' || r.name === 'explore')) direction = 'tab';
   const update = () => {
-    route = parse(entry.path);
+    route = next;
     listeners.forEach((l) => l());
   };
   const arrive = () => {
     flushSync(update);
-    scrollBack(scrollY);
+    scrollBack(was ? height() - was + window.scrollY : scrollY);
   };
   if (still || !document.startViewTransition || reducedMotion() || document.visibilityState !== 'visible') return arrive();
   const travellers: HTMLElement[] = [];
@@ -157,7 +166,18 @@ function show(direction: 'forward' | 'back' | 'tab', scrollY: number, { still, f
     arrive();
     if (to) travel(document.querySelector<HTMLElement>(to));
   });
+  // Until that is over nothing on the page can be hit. A tap on the bar counts all the same.
+  const missed = ({ target, clientX: x, clientY: y }: MouseEvent) => {
+    if (target !== document.documentElement) return;
+    const at = [...document.querySelectorAll('.nav a, .nav a > span')].find((el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return x >= left && x < right && y >= top && y < bottom;
+    });
+    at?.closest('a')?.click();
+  };
+  window.addEventListener('click', missed);
   void transition.finished.finally(() => {
+    window.removeEventListener('click', missed);
     settle();
     delete document.documentElement.dataset.going;
   });
@@ -170,6 +190,8 @@ interface Going {
   still?: boolean;
   /** The spine or cover that was tapped (it has `data-held`): it flies to the book page, and back later. */
   from?: HTMLElement | null;
+  /** The part of both screens that stays where it is, for steps along a row. */
+  level?: string;
 }
 
 // ---------------------------------------------------------------------------- over a screen
@@ -229,8 +251,8 @@ function uncover(): number {
 
 // ------------------------------------------------------------------------------------ going
 
-export function go(path: string, { replace, tab, still, from }: Going = {}) {
-  if (later(() => go(path, { replace, tab, still, from }))) return;
+export function go(path: string, { replace, tab, still, from, level }: Going = {}) {
+  if (later(() => go(path, { replace, tab, still, from, level }))) return;
   returned = false;
   if (path === entry.path) return void window.scrollTo({ top: 0, behavior: 'smooth' });
   const over = uncover();
@@ -251,11 +273,12 @@ export function go(path: string, { replace, tab, still, from }: Going = {}) {
     write('pushState');
   }
   carried = from?.dataset.held?.startsWith('cover') ? 'cover' : 'spine';
-  show(tab ? 'tab' : 'forward', 0, { still, from, to: from ? '.held' : undefined });
+  show(tab ? 'tab' : 'forward', 0, { still, from, to: from ? '.held' : undefined, level });
 }
 
 export function goBack(otherwise = '/') {
   if (later(() => goBack(otherwise))) return;
+  if (landing) return void waiting.push(() => goBack(otherwise)); // or the browser would forget one of the two steps
   if (entry.depth > 0) history.go(-1 - uncover());
   else go(otherwise, { replace: true });
 }
@@ -321,7 +344,9 @@ window.addEventListener('popstate', (e) => {
     entry = further ? { path, depth: entry.depth + 1, under: entry.path } : { path, depth: entry.depth, under: entry.under };
     write('replaceState');
     carried = from?.dataset.held?.startsWith('cover') ? 'cover' : 'spine';
-    return show('forward', 0, { still, from, to: from ? '.held' : undefined });
+    show('forward', 0, { still, from, to: from ? '.held' : undefined });
+    for (const next of waiting.splice(0)) next();
+    return;
   }
   returned = true;
   // Within the 3D view the camera makes the move.

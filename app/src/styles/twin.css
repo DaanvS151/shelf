@@ -23,7 +23,6 @@
 }
 .twin.is-ready canvas {
   opacity: 1;
-  transition: opacity 0.9s;
 }
 .twin canvas:focus-visible + .twin__plates {
   box-shadow: inset 0 0 0 3px #fff;
@@ -57,16 +56,36 @@
   place-content: center;
   justify-items: center;
 }
-.twin__wait .drawing {
+/* The room is there under its picture: that goes, and nothing goes dark in between. */
+.twin__wait {
+  background: #22394d;
+}
+.is-ready > .twin__wait {
+  opacity: 0;
+  animation: unveil 0.9s;
+  pointer-events: none;
+}
+@keyframes unveil {
+  from {
+    opacity: 1;
+  }
+}
+.twin__still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+}
+.twin__still .drawing {
   width: min(66vw, 420px);
   height: auto;
   max-height: 56vh;
   animation: loom 1.6s infinite alternate ease-in-out;
 }
-.twin__wait .drawing :is(polygon) {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.55);
-  stroke-width: 9;
+/* The room goes on where its picture ends. */
+.twin__still > img {
+  mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
 }
 @keyframes loom {
   from {

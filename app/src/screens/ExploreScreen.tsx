@@ -1,14 +1,14 @@
 /** The house in 3D: walk along the shelves, find a book, take it in your hand, sort them all. */
 import { ArrowLeft, ChevronRight, LayoutGrid, MapPin, Mic, Moon, RotateCw, Search, Sun, X, ZoomOut } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { api, picture } from '../api';
+import { picture } from '../api';
 import { Empty, Link, placeLine, statusLine } from '../components/Bits';
 import { BookCover } from '../components/Cover';
-import { UnitDrawing } from '../components/Pickers';
+import { StillRoom } from '../components/Hero';
 import { Spine } from '../components/Spine';
 import { Answer, answeredAt, TalkButton, TypeQuestion } from '../components/Talker';
 import type { Library } from '../data/library';
-import type { Id, Item, Unit } from '../data/types';
+import type { Id, Item } from '../data/types';
 import { sizeOf } from '../lib/geometry';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
@@ -17,10 +17,12 @@ import { onScreen } from '../lib/subject';
 import { roundTheRoom } from '../lib/ornaments';
 import { goesOn, useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
+import { contents, nowIs, roomName, stillOf } from '../lib/view';
 import { solidsOf, type Order, type Solid } from '../twin/arrange';
 import { kindOf } from '../twin/decor/kinds';
 import type { Time } from '../twin/light';
-import { Stage, type Hooks, type Shown } from '../twin/stage';
+import { lately, leave, pictureOf, room, showUnit, standsThere, take } from '../twin/kept';
+import { Stage, type Hooks } from '../twin/stage';
 
 const ORDERS: [Order, string][] = [
   ['real', 'As they stand'],
@@ -30,71 +32,19 @@ const ORDERS: [Order, string][] = [
   ['year', 'Year'],
 ];
 
-/** Remembered while the app is open: the room you were in. */
-let lastUnit: Id | undefined;
-
-interface Kept {
-  stage: Stage;
-  canvas: HTMLCanvasElement;
-  labels: HTMLElement;
-  /** Which bookcase is drawn, and with what on it. */
-  drawn: { unit: string; holds: string };
-  letGo?: ReturnType<typeof setTimeout>;
-}
-/** The room stays for a while after you leave it, so back from a book you are where you were. */
-let kept: Kept | undefined;
-const KEEP = 120_000;
-
-function throwAway(room: Kept) {
-  clearTimeout(room.letGo);
-  room.stage.dispose();
-  if (kept === room) kept = undefined;
-}
-
-function build(hooks: Hooks): Kept {
-  const canvas = document.createElement('canvas');
-  canvas.tabIndex = 0;
-  const labels = document.createElement('div');
-  labels.className = 'twin__plates';
-  labels.ariaHidden = 'true';
-  return { stage: new Stage(canvas, labels, hooks), canvas, labels, drawn: { unit: '', holds: '' } };
-}
-
-const nowIs = (): Time => {
-  const hour = new Date().getHours();
-  return hour >= 7 && hour < 18 ? 'day' : 'evening';
-};
-
-/** What the 3D view of a bookcase depends on. */
-const contents = (library: Library, unit: Unit) =>
-  unit.width + unit.compartments.flatMap((c) => library.itemsOn(c.id).map((i) => `${i.id}${i.art?.spine ?? i.image ?? library.titleOf(i)}${i.copy}${i.box}${i.shelf}`)).join();
-
-const pictureOf = ({ item }: { item: Item }) => {
-  const name = item.art?.spine ?? item.image;
-  return name && picture(name);
-};
-
-/** Draws it, in the room that is there already or in its own. False when it has to do without the pictures of its spines. */
-async function draw(on: Stage, library: Library, unit: Unit, same: boolean, wanted: () => boolean): Promise<boolean> {
-  const sheet = await api.spines(unit.id).catch(() => undefined);
-  if (!wanted()) return false;
-  const known = sheet && Object.keys(sheet.at).length > 0;
-  const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined, spine: pictureOf };
-  return (await (same ? on.refresh(shown) : on.show(shown))) && Boolean(sheet);
-}
-
 export default function ExploreScreen({ library, item: asked, unit: askedUnit }: { library: Library; item?: Id; unit?: Id }) {
   const { units } = library.data;
   const unitOf = useCallback((id?: Id) => id && library.shelves.get(library.items.get(id)?.shelf ?? '')?.unit.id, [library]);
-  const [unitId, setUnitId] = useState(() => unitOf(asked) ?? askedUnit ?? lastUnit ?? units[0]?.id);
+  const [unitId, setUnitId] = useState(() => unitOf(asked) ?? askedUnit ?? lately.unit ?? units[0]?.id);
   const unit = library.units.get(unitId ?? '') ?? units[0];
   const main = useRef<HTMLElement>(null);
   const stage = useRef<Stage>(undefined);
-  const [phase, setPhase] = useState<'loading' | 'ready' | 'none' | 'failed'>(kept && kept.drawn.unit === unit?.id ? 'ready' : 'loading');
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'none' | 'failed'>(standsThere(unit?.id) ? 'ready' : 'loading');
+  const [waits, setWaits] = useState(phase === 'loading'); // its picture lies over the room, and fades once that is there
   const [drawn, setDrawn] = useState(0); // counts, so a book that has just come to its shelf can be taken out
   const [tries, setTries] = useState(0);
-  const [order, setOrder] = useState<Order>(kept?.stage.order ?? 'real');
-  const [time, setTime] = useState<Time>(() => kept?.stage.wish ?? nowIs());
+  const [order, setOrder] = useState<Order>(() => (askedUnit ? undefined : room()?.stage.left?.order) ?? room()?.stage.order ?? 'real');
+  const [time, setTime] = useState<Time>(() => room()?.stage.wish ?? nowIs());
   const [query, setQuery] = useState('');
   const [fresh, setFresh] = useState(() => !keep.get('explored'));
   const [talking, setTalking] = useState(() => goesOn('room'));
@@ -158,24 +108,20 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       met: setMet,
       close: setClose,
     };
+    let mine;
     try {
-      if (kept?.stage.lost) throwAway(kept);
-      kept ??= build(hooks);
+      mine = take(hooks, Stage);
     } catch {
       setPhase('none'); // no 3D on this device
       return;
     }
-    const mine = kept;
-    clearTimeout(mine.letGo);
+    mine.canvas.tabIndex = 0;
     main.current.prepend(mine.canvas, mine.labels);
     stage.current = mine.stage;
-    mine.stage.resume(hooks);
+    mine.stage.asPicture(undefined, !askedUnit);
     return () => {
       stage.current = undefined;
-      mine.stage.sleep();
-      mine.canvas.remove();
-      mine.labels.remove();
-      mine.letGo = setTimeout(() => throwAway(mine), KEEP);
+      leave(mine);
     };
   }, []);
   useEffect(() => {
@@ -184,39 +130,28 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     return () => window.removeEventListener('online', again);
   }, []);
   useEffect(() => {
-    if (kept && unit) kept.canvas.ariaLabel = `${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`;
+    const canvas = room()?.canvas;
+    if (canvas && unit) canvas.ariaLabel = `${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`;
   }, [unit]);
 
   const holds = unit ? contents(library, unit) : '';
   useEffect(() => {
-    const on = stage.current;
-    if (!on || !kept || !unit) return;
-    const mine = kept;
+    const mine = stage.current && room();
+    if (!mine || !unit) return;
     let current = true;
-    let there = false;
-    const same = mine.drawn.unit === unit.id;
-    if (same && mine.drawn.holds === holds) return;
-    mine.drawn = { unit: unit.id, holds };
-    lastUnit = unit.id;
-    if (!same) setPhase('loading');
-    void draw(on, library, unit, same, () => current)
-      .then((whole) => {
-        if (!current) return;
-        there = true;
-        if (!whole) mine.drawn = { unit: unit.id, holds: '' }; // the next time we try again
+    if (!standsThere(unit.id)) setPhase('loading'), setWaits(true);
+    void showUnit(mine, library, unit, Boolean(stillOf(unit, time)))
+      .then((there) => {
+        if (!current || !there) return;
         setPhase('ready');
         setDrawn((n) => n + 1);
       })
       .catch((error: unknown) => {
-        if (!current || (error as Error).name === 'AbortError') return;
+        if (!current) return;
         console.error(error);
-        mine.drawn = { unit: '', holds: '' };
         setPhase('failed');
       });
-    return () => {
-      current = false;
-      if (!there) mine.drawn = { unit: same ? unit.id : '', holds: '' };
-    };
+    return () => void (current = false);
     // Only another bookcase or other contents need drawing again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unit?.id, holds, tries]);
@@ -329,10 +264,10 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   return (
     <main className={`twin${phase === 'ready' ? ' is-ready' : ''}`} ref={main}>
       <h1 className="unseen">The shelves in 3D</h1>
-      {phase === 'loading' && (
-        <div className="twin__wait" role="status">
-          <UnitDrawing unit={unit} />
-          <span className="unseen">Loading</span>
+      {waits && (phase === 'loading' || phase === 'ready') && (
+        <div className="twin__wait" role="status" onAnimationEnd={() => setWaits(false)}>
+          <StillRoom unit={unit} time={time} top={topSize.height} bottom={bottomSize.height} />
+          {phase === 'loading' && <span className="unseen">Loading</span>}
         </div>
       )}
       {(phase === 'none' || phase === 'failed') && (
@@ -526,12 +461,6 @@ function FoundStrip({ library, items, onPick }: { library: Library; items: Item[
 }
 
 // ------------------------------------------------------------------------------ helpers
-
-function roomName(library: Library, unit: Unit): string {
-  const room = library.rooms.get(unit.room);
-  const alone = library.data.units.filter((u) => u.room === unit.room).length === 1;
-  return alone && room ? room.name : unit.name;
-}
 
 /** Everything on the shelves that a search finds. */
 function find(library: Library, query: string): Item[] {

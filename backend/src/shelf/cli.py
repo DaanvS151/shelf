@@ -167,6 +167,40 @@ def look_again(
 
 
 @app.command()
+def slips(
+    file: Annotated[
+        Path | None,
+        typer.Option("--import", help="JSON written elsewhere: copy, who, text, perhaps under"),
+    ] = None,
+    most: Annotated[int, typer.Option(min=1, help="How many books to write in")] = 10,
+) -> None:
+    """Let the librarians leave slips of paper in books. The server does a few every night."""
+    from pydantic import TypeAdapter
+    from sqlalchemy import select
+
+    from shelf.db.models import Library
+    from shelf.services.slips import Written, put_in
+    from shelf.wiring import running_services
+
+    async def run() -> None:
+        async with running_services() as services:
+            with services.sessions() as db:
+                libraries = list(db.scalars(select(Library.id)))
+            written = TypeAdapter(list[Written]).validate_json(file.read_bytes()) if file else []
+            if not file and not services.slips.on_duty:
+                raise typer.BadParameter("no model has the role 'slips' in the models file")
+            for library_id in libraries:
+                if file:
+                    with services.sessions.begin() as db:
+                        done = put_in(db, library_id, written)
+                else:
+                    done = await services.slips.write(library_id, most)
+                typer.echo(f"{done} slips are in their books")
+
+    asyncio.run(run())
+
+
+@app.command()
 def artwork(
     folder: Annotated[Path, typer.Argument(help="One folder for each copy, named after its id")],
 ) -> None:

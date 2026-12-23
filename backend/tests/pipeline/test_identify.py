@@ -179,6 +179,22 @@ async def test_a_namesake_by_another_writer_is_not_our_book(identify):
     assert decision.candidate.authors == ["Alexander McCall Smith"]
 
 
+@pytest.mark.parametrize(
+    ("ours", "read", "is_it"),
+    [
+        ("Dune", "Dune: Dune Messiah", False),
+        ("Dune: Dune Messiah", "Dune", False),
+        ("Dune Messiah", "Dune: Dune Messiah", True),
+        ("Dune", "Dune: A Dune Novel", True),
+        ("Dune", "Dune (Dune, 1)", True),
+        ("The Hobbit", "The Hobbit: The Hobbit, or There and Back Again", True),
+    ],
+)
+def test_a_volume_with_the_name_of_the_first_one_on_it_is_not_the_first(ours, read, is_it):
+    library = LibraryIndex([stood("a", ours, 100, authors=["Frank Herbert"])])
+    assert bool(library.match(read, ["Frank Herbert"])) is is_it
+
+
 async def test_the_volumes_of_a_set_are_told_apart_by_their_number(identify):
     def volume(number: str) -> Spot:
         title = "World Book Encyclopedia"

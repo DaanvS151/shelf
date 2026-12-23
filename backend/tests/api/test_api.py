@@ -1,6 +1,7 @@
 """The API as the app uses it, on a real database with the job queue running."""
 
 import errno
+import io
 import json
 import re
 import time
@@ -9,6 +10,7 @@ from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from pydantic_ai import ModelHTTPError, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 from sqlalchemy import text
@@ -22,6 +24,7 @@ from shelf.domain.types import Box
 from shelf.services import access
 from shelf.services.house import create_library
 from tests.fake_web import FakeWeb
+from tests.test_storage import picture
 from tests.virtual_shelf import HEIGHT, SHELVES, WIDTH, FakeRouter, VBook, VirtualShelf, row
 
 pytestmark = pytest.mark.db
@@ -216,6 +219,31 @@ def test_from_an_empty_house_to_a_library_and_back(phone):
     assert set(by_title(phone.snapshot())) == set(books)
     again = phone.client.post(f"/api/scans/{scan['id']}/undo")
     assert again.status_code == 409 and "undone" in again.json()["detail"]
+
+
+def test_a_scan_says_whether_it_can_still_be_undone(phone):
+    def told() -> dict[str, bool]:
+        """By the list and by each scan itself, and it is as they say."""
+        said = {s["id"]: s["undoable"] for s in phone.client.get("/api/scans").json()}
+        assert said == {i: phone.client.get(f"/api/scans/{i}").json()["undoable"] for i in said}
+        for scan in (i for i, may in said.items() if not may):
+            assert phone.client.post(f"/api/scans/{scan}/undo").status_code == 409
+        return said
+
+    whole = phone.add_bookcase(START)["id"]
+    assert told() == {whole: True}
+    left = phone.scan(START, SHELVES["A-1-1"])["id"]
+    assert told() == {whole: False, left: True}
+    right = phone.scan(START, SHELVES["A-1-2"])["id"]
+    begun = phone.client.post("/api/scans").json()
+    assert begun["undoable"] is False
+    assert told() == {whole: False, left: True, right: True}
+    for scan in (left, right):
+        assert phone.client.post(f"/api/scans/{scan}/undo").status_code == 200
+    assert told() == {whole: True, left: False, right: False}
+    unit = phone.snapshot()["units"][0]["id"]
+    assert phone.client.delete(f"/api/units/{unit}").status_code == 200
+    assert told()[whole] is False
 
 
 def test_a_photo_that_is_sent_twice_is_there_once(phone):
@@ -601,6 +629,37 @@ def test_the_queue_starts_again_after_it_stopped(phone, monkeypatch):
         db.execute(connections)
     phone.add_bookcase(START)
     assert phone.client.get("/health").status_code == 200
+
+
+def test_a_picture_of_the_room_is_kept_with_its_bookcase(phone):
+    phone.add_bookcase(START)
+    unit = phone.snapshot()["units"][0]["id"]
+
+    def send(time: str, of: str, data: bytes = picture(2000, 1600, ".webp")) -> int:
+        files = {"photo": ("view.webp", data, "image/webp")}
+        url = f"/api/units/{unit}/view/{time}"
+        return phone.client.put(url, data={"of": of}, files=files).status_code
+
+    before = phone.snapshot()["revision"]
+    assert send("day", "these books") == 200
+    once = phone.snapshot()
+    assert once["revision"] == before + 1
+    assert send("day", "these books") == 200  # the same again is no news
+    assert phone.snapshot()["revision"] == once["revision"]
+    assert send("evening", "one book less", picture(900, 750)) == 200
+    view = phone.snapshot()["units"][0]["view"]
+    assert (view["day"]["of"], view["evening"]["of"]) == ("these books", "one book less")
+    kept = phone.client.get(f"/media/{view['day']['image']}")
+    assert kept.status_code == 200 and Image.open(io.BytesIO(kept.content)).size == (1600, 1280)
+
+    assert send("noon", "these books") == 422
+    assert send("day", "") == 422
+    assert send("day", "x" * 65) == 422
+    assert send("day", "no picture", b"no picture") == 409
+    assert phone.snapshot()["units"][0]["view"] == view
+    assert phone.client.delete(f"/api/units/{unit}").status_code == 200
+    assert send("day", "these books") == 409
+    assert phone.snapshot()["units"] == []
 
 
 def test_pictures_are_private_and_paths_are_safe(phone):

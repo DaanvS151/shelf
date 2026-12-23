@@ -1,49 +1,61 @@
 /** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
-import { BookOpen, Box as Cube, Camera, ChevronLeft, ChevronRight, Heart, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
-import { lazy, Suspense, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import { BookOpen, Box as Cube, Camera, Check, ChevronLeft, ChevronRight, Heart, ImageUp, Pencil, Plus, Ruler, ScanSearch, Trash2 } from 'lucide-react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
 import { AskRow } from '../components/AskRow';
 import { AddBook } from '../components/AddBook';
-import { BookRow, Empty, GhostRow, Link, placeLine, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
+import { BookRow, Empty, GhostRow, Link, pageOf, placeLine, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookRows, jumpTo } from '../components/BookRows';
 import { BookCover } from '../components/Cover';
+import { Guess } from '../components/Guess';
+import { isThere, Neighbours, standsAt } from '../components/Neighbours';
+import { PlaceLink } from '../components/PlaceLink';
 import { PlacePhoto } from '../components/PlacePhoto';
-import { BookPicker, UnitDrawing } from '../components/Pickers';
+import { BookPicker, ShelfPicker, UnitDrawing } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
+import { ShelfCamera } from '../components/ShelfCamera';
 import { inSight, ShelfRow } from '../components/ShelfRow';
 import { toast } from '../components/Toasts';
+import { UnitPhoto } from '../components/UnitPhoto';
 import { sortable, sortBy, surnameFirst, type Book, type Library } from '../data/library';
 import { now } from '../data/changes';
-import { change, changeWithUndo, sync } from '../data/store';
+import { change, changeWithUndo, refresh, sync } from '../data/store';
 import { heldIn, runOf } from '../data/types';
-import type { Item, Reading, Series, Unit, Volume, Wish } from '../data/types';
+import type { Candidate, Copy, Id, Item, Reading, Series, Unit, Volume } from '../data/types';
+import { along } from '../lib/along';
 import { bounds } from '../lib/geometry';
 import { renamed } from '../twin/decor/kinds';
+import { takeOffList } from '../lib/listing';
 import { centimetres, LIKE_THIS } from '../lib/measure';
-import { tick, useSideways, useSize } from '../lib/hooks';
-import { go, goBack, note } from '../lib/router';
-import { brief, capital, numbers, plural, volumeNumber, when, yearIn } from '../lib/text';
+import { tick, useLoad, useSideways, useSize } from '../lib/hooks';
+import { putBack, putOn } from '../lib/placing';
+import { address, cameBack, go, goBack, note } from '../lib/router';
+import { couldBe } from '../lib/same';
+import { capital, numbers, plural, shelfFirst, surnameIn, volumeNumber, when, yearIn } from '../lib/text';
 import { howMany, volumeOf, writtenBy } from '../lib/written';
 import { BookScreen } from './BookScreen';
+
+const PREVIEW = import.meta.env.MODE === 'demo';
 
 // ------------------------------------------------------------------------------ all books
 
 type Order = 'title' | 'author' | 'new';
 type Mine = 'reading' | 'read' | 'abandoned' | 'rated' | 'notes';
 
-const ORDERS: [Order, string][] = [
-  ['title', 'Title'],
-  ['author', 'Author'],
+const LISTS: [Order | 'series', string][] = [
+  ['title', 'Titles'],
+  ['author', 'Authors'],
+  ['series', 'Series'],
   ['new', 'Newest'],
 ];
-/** Ways to see only what somebody did with their books. */
-const MINE: [Mine, string, (reading: Reading) => boolean][] = [
-  ['reading', 'Reading', (r) => r.status === 'reading'],
-  ['read', 'Read', (r) => r.status === 'read'],
-  ['abandoned', 'Gave up', (r) => r.status === 'abandoned'],
-  ['rated', 'With stars', (r) => Boolean(r.rating)],
-  ['notes', 'With notes', (r) => Boolean(r.notes)],
+/** Ways to see only what somebody did with their books, and what that is called with a number before it. */
+const MINE: [Mine, label: string, counted: string, (reading: Reading) => boolean][] = [
+  ['reading', 'Reading', 'being read', (r) => r.status === 'reading'],
+  ['read', 'Read', 'read', (r) => r.status === 'read'],
+  ['abandoned', 'Gave up', 'given up', (r) => r.status === 'abandoned'],
+  ['rated', 'With stars', 'with stars', (r) => Boolean(r.rating)],
+  ['notes', 'With notes', 'with notes', (r) => Boolean(r.notes)],
 ];
 
 const letterOf = (text: string) => {
@@ -72,12 +84,44 @@ function grouped(books: readonly Book[], order: Order): [string, Book[]][] {
 }
 const NAMELESS = 'No author';
 
+/** The lists of all books, each under its own tab. */
+function Lists({ library, title, now, turn, children }: { library: Library; title: string; now: Order | 'series'; turn: (to: Order) => void; children: ReactNode }) {
+  const [adding, setAdding] = useState(false);
+  return (
+    <main>
+      <TopBar title={title}>
+        <button type="button" className="round" aria-label="Add a book" onClick={() => setAdding(true)}>
+          <Plus />
+        </button>
+      </TopBar>
+      {adding && <AddBook library={library} onClose={() => setAdding(false)} />}
+      {library.owned.length > 0 && (
+        <div className="orders">
+          <div className="choice" role="group" aria-label="All books">
+            {LISTS.map(([list, label]) => (
+              <button key={list} type="button" aria-pressed={now === list} onClick={() => (list === 'series' ? go('/series', { replace: true, still: true }) : turn(list))}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {children}
+    </main>
+  );
+}
+
+const listAt = (order: Order, show?: Mine) => {
+  const query = new URLSearchParams({ ...(order !== 'title' && { sort: order }), ...(show && { show }) }).toString();
+  return query ? `/books?${query}` : '/books';
+};
+
 export function BooksScreen({ library, sort, show }: { library: Library; sort: string | null; show: string | null }) {
   const [order, setOrder] = useState<Order>(sort === 'author' || sort === 'new' ? sort : 'title');
   const [only, setOnly] = useState(MINE.find(([mine]) => mine === show)?.[0]);
-  const [adding, setAdding] = useState(false);
-  const ways = MINE.map(([mine, label, is]) => ({ mine, label, books: library.owned.filter((b) => b.mine && is(b.mine)) })).filter((w) => w.books.length || w.mine === only);
-  const chosen = ways.find((w) => w.mine === only)?.books;
+  const ways = MINE.map(([mine, label, counted, is]) => ({ mine, label, counted, books: library.owned.filter((b) => b.mine && is(b.mine)) })).filter((w) => w.books.length || w.mine === only);
+  const way = ways.find((w) => w.mine === only);
+  const chosen = way?.books;
   const people = order === 'author' && !chosen; // a list of writers, not of their books
   const groups = useMemo(() => grouped(chosen ?? library.owned, order), [library, order, only]);
   const writers = people ? library.writers.known.map(({ author }) => ({ author, ...writtenBy(library, author.id) })) : [];
@@ -87,29 +131,12 @@ export function BooksScreen({ library, sort, show }: { library: Library; sort: s
   const turn = (to: Order, mine?: Mine) => {
     setOrder(to);
     setOnly(mine);
-    const query = new URLSearchParams({ ...(to !== 'title' && { sort: to }), ...(mine && { show: mine }) }).toString();
-    note(query ? `/books?${query}` : '/books');
+    note(listAt(to, mine));
     window.scrollTo(0, 0);
   };
+  const title = way ? `${way.books.length} ${way.counted}` : !library.owned.length ? 'All books' : people ? plural(library.writers.known.length, 'author') : plural(library.owned.length, 'title');
   return (
-    <main>
-      <TopBar title={people ? plural(library.writers.known.length, 'author') : library.owned.length ? plural((chosen ?? library.owned).length, 'title') : 'All books'}>
-        <button type="button" className="round" aria-label="Add a book" onClick={() => setAdding(true)}>
-          <Plus />
-        </button>
-      </TopBar>
-      {adding && <AddBook library={library} onClose={() => setAdding(false)} />}
-      {library.owned.length > 0 && (
-        <div className="orders">
-          <div className="choice" role="group" aria-label="Sort by">
-            {ORDERS.map(([value, label]) => (
-              <button key={value} type="button" aria-pressed={order === value} onClick={() => turn(value, only)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+    <Lists library={library} title={title} now={order} turn={(to) => turn(to, only)}>
       <div className="list list--books">
         {ways.length > 0 && (
           <div className="chips chips--row" role="group" aria-label="Show only">
@@ -136,7 +163,7 @@ export function BooksScreen({ library, sort, show }: { library: Library; sort: s
             {writers.map(({ author, books, volumes }) => (
               <Link key={author.id} to={`/author/${author.id}`} className="bookrow writer">
                 <span className="bookrow__text">
-                  <b>{author.name}</b>
+                  <Surname of={author.name} />
                   <span>{books.map((b) => b.work.title).join(', ')}</span>
                 </span>
                 {volumes > 1 && <span className="writer__count">{volumes}</span>}
@@ -160,7 +187,18 @@ export function BooksScreen({ library, sort, show }: { library: Library; sort: s
           ))}
         {order !== 'new' && letters.length > 5 && <Letters all={letters} />}
       </div>
-    </main>
+    </Lists>
+  );
+}
+
+/** The list goes by surname, so that is what the eye should find first. */
+function Surname({ of: name }: { of: string }) {
+  const [before, surname] = surnameIn(name);
+  return (
+    <span className="writer__name">
+      {before}
+      <b>{surname}</b>
+    </span>
   );
 }
 
@@ -200,21 +238,11 @@ export function AllSeriesScreen({ library }: { library: Library }) {
   const shown = new Set([...complete, ...gaps.map((g) => g.series)]);
   const rest = library.data.series.filter((s) => !shown.has(s)); // nobody numbered these, so nobody can say what is missing
   return (
-    <main>
-      <TopBar title="Series" />
+    <Lists library={library} title={library.data.series.length ? plural(library.data.series.length, 'series', 'series') : 'Series'} now="series" turn={(to) => go(listAt(to), { replace: true, still: true })}>
       <div className="page">
         {!library.data.series.length && <Empty title="No series found yet">
-          <p>Once books are recognised, their series are looked up on Wikidata and appear here with the gaps.</p>
+          <p>Once your books have a name, I look up which series they belong to. You then see here what is missing.</p>
         </Empty>}
-        {complete.length > 0 && (
-          <Section title="Complete">
-            <div className="serieslist">
-              {complete.map((s) => (
-                <SeriesCard key={s.id} library={library} series={s} line={runOf(s).length === 2 ? 'Both volumes' : `All ${plural(runOf(s).length, 'volume')}`} />
-              ))}
-            </div>
-          </Section>
-        )}
         {gaps.length > 0 && (
           <Section title="With gaps">
             <div className="serieslist">
@@ -224,8 +252,17 @@ export function AllSeriesScreen({ library }: { library: Library }) {
             </div>
           </Section>
         )}
+        {complete.length > 0 && (
+          <Section title="Complete">
+            <div className="serieslist">
+              {complete.map((s) => (
+                <SeriesCard key={s.id} library={library} series={s} line={runOf(s).length === 2 ? 'Both volumes' : `All ${plural(runOf(s).length, 'volume')}`} />
+              ))}
+            </div>
+          </Section>
+        )}
         {rest.length > 0 && (
-          <Section title="Not known how many there are">
+          <Section title="I don't know how many there are">
             <div className="serieslist">
               {rest.map((s) => (
                 <SeriesCard key={s.id} library={library} series={s} line={s.partial ? `${plural(runOf(s).length, 'volume')} here` : `${runOf(s).filter(heldIn).length} of ${runOf(s).length}`} />
@@ -234,7 +271,7 @@ export function AllSeriesScreen({ library }: { library: Library }) {
           </Section>
         )}
       </div>
-    </main>
+    </Lists>
   );
 }
 
@@ -261,14 +298,11 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
   const numbered = main.some((v) => !v.extra);
   const missingNumbers = missing.flatMap((v) => (v.number !== undefined ? [v.number] : []));
   const wished = new Map(library.data.wishlist.map((w) => [sortable(w.title), w]));
-  const author = main.flatMap((v) => library.book(heldIn(v) ?? '')?.byline ?? [])[0];
+  const writers = new Set(main.flatMap((v) => library.book(heldIn(v) ?? '')?.byline ?? []));
+  const [author] = writers;
   const wish = (volume: Volume) => {
     const undo = changeWithUndo({ kind: 'wish', title: volume.title, authors: author ? [author] : [], series: series.id });
     toast(`${volume.title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
-  };
-  const unwish = ({ id, title, authors, series, note }: Wish) => {
-    void change({ kind: 'unwish', wish: id });
-    toast(`${title} is off the wish list`, { action: { label: 'Undo', run: () => void change({ kind: 'wish', title, authors, series, note }) } });
   };
   const row = (volume: Volume, n: number) => {
     const book = library.book(heldIn(volume) ?? '');
@@ -287,9 +321,9 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
             </span>
           </Link>
         ) : book ? (
-          <BookRow book={book} />
+          <BookRow book={book} line={writers.size === 1 ? String(volume.year ?? book.work.year ?? '') : undefined} />
         ) : spine ? (
-          <GhostRow title={volume.title} line={`Probably here: ${placeLine(spine)}. Not confirmed yet`} onClick={() => go(spine.question ? `/review?item=${spine.id}` : `/item/${spine.id}`)} />
+          <GhostRow title={volume.title} line={`Probably here: ${placeLine(spine)}`} onClick={() => go(`/item/${spine.id}`)} />
         ) : (
           <>
             <GhostRow title={volume.title} line={wanted ? 'On the wish list' : ['Not here', volume.year].filter(Boolean).join(' · ')} />
@@ -298,7 +332,7 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
               className="round heart"
               aria-pressed={Boolean(wanted)}
               aria-label={wanted ? `Take ${volume.title} off the wish list` : `Add ${volume.title} to the wish list`}
-              onClick={() => (wanted ? unwish(wanted) : wish(volume))}
+              onClick={() => (wanted ? takeOffList(wanted) : wish(volume))}
             >
               <Heart />
             </button>
@@ -315,10 +349,10 @@ export function SeriesScreen({ library, id }: { library: Library; id: string }) 
           <VolumeShelf library={library} series={series} />
           <p className="lead">
             {series.partial
-              ? `You have ${plural(have, 'volume')}. How many there are hasn't been looked up yet.`
+              ? `You have ${plural(have, 'volume')}. I haven't looked up yet how many there are.`
               : absent.length === 0
               ? `You have all ${main.length}.`
-              : `You have ${have} of ${numbered ? '' : 'these '}${main.length}. ${missingNumbers.length && missingNumbers.length < 12 ? `Missing: ${numbers(missingNumbers)}.` : ''}${maybe.size ? ` ${maybe.size === 1 ? 'One more seems' : `${maybe.size} more seem`} to be here, not confirmed yet.` : ''}`}
+              : `You have ${have} of ${numbered ? '' : 'these '}${main.length}. ${missingNumbers.length && missingNumbers.length < 12 ? `${missingNumbers.length === 1 ? 'Number' : 'Numbers'} ${numbers(missingNumbers)} ${missingNumbers.length === 1 ? 'is' : 'are'} missing.` : ''}${maybe.size ? ` ${maybe.size === 1 ? 'One more is' : `${maybe.size} more are`} probably here.` : ''}`}
           </p>
         </div>
         <AskRow about={`series:${id}`}>about this series</AskRow>
@@ -353,13 +387,13 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
             {author.bio && <About key={id} text={author.bio} lines={6} />}
           </div>
         )}
-        <AskRow about={`author:${id}`}>{`about ${author.name}`}</AskRow>
         <Section title={`${howMany(written)} on your shelves`}>
           {books.map((book) => {
             const volume = volumeOf(library, book);
-            return <BookRow key={book.work.id} book={book} note={volume && <span className="bookrow__place">In {volume.work.title}</span>} />;
+            return <BookRow key={book.work.id} book={book} line={String(book.work.year ?? '')} note={volume && <span className="bookrow__place">In {volume.work.title}</span>} />;
           })}
         </Section>
+        <AskRow about={`author:${id}`}>{`about ${author.name}`}</AskRow>
       </div>
     </main>
   );
@@ -370,38 +404,18 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
 export function UnitScreen({ library, id }: { library: Library; id: string }) {
   const unit = library.units.get(id);
   if (!unit) return <Lost />;
-  const count = (shelf: string) => {
-    const books = library.itemsOn(shelf).filter((i) => i.kind === 'book');
-    return { all: books.length, known: books.filter((i) => i.copy).length };
-  };
-  const total = unit.compartments.map((c) => count(c.id)).reduce((a, b) => ({ all: a.all + b.all, known: a.known + b.known }), { all: 0, known: 0 });
-  const shade = (shelf: string) => {
-    const { all, known } = count(shelf);
-    if (!all) return undefined;
-    return `color-mix(in oklab, #8fb7d6 ${Math.round((known / all) * 100)}%, #e6c39a)`;
-  };
+  const open = (shelf: Id) => go(`/shelf/${shelf}`);
   return (
     <main>
-      <TopBar title={capital(unit.name)} />
+      <TopBar title={capital(unit.name)} under={<p>{library.rooms.get(unit.room)?.name}</p>} />
       <div className="page">
-        <p className="lead">
-          {library.rooms.get(unit.room)?.name}. {plural(total.all, 'book')} seen, {total.known} recognised. This is how many stand on each shelf.
-        </p>
-        <UnitDrawing unit={unit} onPick={(shelf) => go(`/shelf/${shelf}`)} fill={shade} label={(shelf) => String(count(shelf).all || '')} />
-        <p className="key">
-          <span>
-            <i style={{ background: '#8fb7d6' }} /> recognised
-          </span>
-          <span>
-            <i style={{ background: '#e6c39a' }} /> needs a closer photo
-          </span>
-        </p>
+        <div className="unitview">
+          <p className="hint">Tap a shelf to see what stands on it.</p>
+          {unit.photo ? <UnitPhoto unit={unit} photo={unit.photo} onPick={open} /> : <UnitDrawing unit={unit} onPick={open} />}
+        </div>
         <p className="buttons">
-          <Link className="button" to="/scan">
-            <Camera aria-hidden /> Scan shelves
-          </Link>
           <Link className="button button--soft" to={`/explore?unit=${unit.id}`}>
-            See it in 3D
+            <Cube aria-hidden /> See it in 3D
           </Link>
         </p>
         <UnitSettings library={library} unit={unit} />
@@ -420,6 +434,8 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
   const [sheet, setSheet] = useState<'name' | 'size' | 'remove'>();
   const room = library.rooms.get(unit.room);
   const [wrong, setWrong] = useState<string>();
+  // The preview has nothing to read on shelves that are known better already.
+  const canGain = !PREVIEW || unit.compartments.some((c) => library.isGuess(c.id));
   const known = KNOWN_BY[unit.appearance?.measured || 'guess'];
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -429,7 +445,7 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
       const cm = centimetres(text('width'));
       if (!cm) return setWrong(`${LIKE_THIS}.`);
       void change({ kind: 'measure_unit', unit: unit.id, width_mm: cm * 10 });
-      toast('Every size in this bookcase follows');
+      toast('Saved. Its shelves and books have their new size too');
     } else {
       const [name, called] = [capital(text('name')), capital(text('room'))];
       if (!name || !called) return setWrong(name ? 'The room needs a name.' : 'It needs a name.');
@@ -458,6 +474,15 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
           </span>
           <Pencil aria-hidden />
         </button>
+        {unit.photo && canGain && (
+          <Link className="set" to={`/places/new?unit=${unit.id}`}>
+            <span className="set__text">
+              <b>Take a better photo of it</b>
+              <span>All of it in one picture. The sharper it is, the more books get a name.</span>
+            </span>
+            <ImageUp aria-hidden />
+          </Link>
+        )}
         <button type="button" className="set" onClick={() => setSheet('remove')}>
           <span className="set__text">
             <b>Remove this place</b>
@@ -556,51 +581,62 @@ function RemovePlace({ library, unit, onClose }: { library: Library; unit: Unit;
   );
 }
 
-export function ShelfScreen({ library, id }: { library: Library; id: string }) {
+/** `at`: the book somebody came from. */
+export function ShelfScreen({ library, id, at }: { library: Library; id: string; at?: Id }) {
   const place = library.shelves.get(id);
   const [ref, { width }] = useSize<HTMLDivElement>();
   const row = useRef<HTMLDivElement>(null);
   const keep = useSideways(`shelf-${id}`, row, width > 0);
+  const marks = useMemo(() => new Set(at && [at]), [at]);
+  useLayoutEffect(() => {
+    if (width > 0 && !cameBack()) row.current?.querySelector('.is-marked')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [at, width > 0]);
   if (!place) return <Lost />;
+  const { shelf, unit, room } = place;
   const items = inSight(library, id);
-  const [x0, y0, x1, y1] = bounds(place.shelf.polygon);
+  const [x0, y0, x1, y1] = bounds(shelf.polygon);
   // Fill the width when that keeps the spines readable; otherwise scroll sideways.
   const scale = Math.max(0.62, Math.min(1.1, (width - 36) / (x1 - x0), 330 / (y1 - y0)));
   const open = (item: Item, from: HTMLElement) => {
-    const book = library.bookOf(item);
-    if (book) go(`/book/${book.work.id}?copy=${item.copy}`, { from });
-    else go(`/item/${item.id}`);
+    note(`/shelf/${id}?at=${item.id}`); // back at this shelf, it is pointed out
+    go(pageOf(library, item), item.copy ? { from } : {});
   };
-  const known = items.filter((i) => i.copy);
-  const unread = items.filter((i) => i.kind === 'book' && !i.copy).length;
-  const siblings = place.unit.compartments;
-  const n = siblings.indexOf(place.shelf);
+  const books = along(items.filter((i) => i.kind === 'book'));
+  const known = books.filter((i) => i.copy);
+  const asks = books.filter((i) => i.question);
+  const nameless = books.filter((i) => !i.copy && !i.question).length;
+  const siblings = unit.compartments;
+  const n = siblings.indexOf(shelf);
+  const name = shelfFirst(shelf.name);
+  const partOf = (
+    <Link to={`/unit/${unit.id}`} className="partof">
+      {[name && capital(unit.name), room.name].filter(Boolean).join(', ')} <ChevronRight aria-hidden />
+    </Link>
+  );
   return (
     <main>
-      <TopBar title={capital(brief(place.shelf.name) || place.unit.name)} back={`/unit/${place.unit.id}`} />
-      <div className="wall shelfview" ref={ref}>
-        <div className="shelfview__scroll" ref={row} onScroll={keep}>
-          <ShelfRow library={library} place={place} scale={scale} onPick={open} eager />
-        </div>
-      </div>
-      <div className="page">
-        <nav className="beside" aria-label="Other shelves" data-quick>
+      <TopBar title={capital(name || unit.name)} under={partOf} back={`/unit/${unit.id}`} />
+      {siblings.length > 1 && (
+        <nav className="beside beside--shelves" aria-label="Other shelves" data-quick>
           {[siblings[n - 1], siblings[n + 1]].map((other, side) =>
             other ? (
-              <Link key={other.id} replace to={`/shelf/${other.id}`} aria-label={`${side ? 'Next' : 'Before'}: ${other.name || other.label}`}>
-                {!side && <ChevronLeft aria-hidden />}
-                {capital(brief(other.name) || other.label)}
-                {side > 0 && <ChevronRight aria-hidden />}
+              <Link key={other.id} replace to={`/shelf/${other.id}`} aria-label={`${side ? 'Next' : 'Previous'} shelf: ${shelfFirst(other.name)}`}>
+                {side ? <ChevronRight aria-hidden /> : <ChevronLeft aria-hidden />}
+                <b>{side ? 'Next' : 'Previous'} shelf</b>
               </Link>
             ) : (
               <span key={side} />
             ),
           )}
         </nav>
-        <Link to={`/unit/${place.unit.id}`} className="partof">
-          {capital(place.unit.name)}, {place.room.name}
-        </Link>
-        {items.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
+      )}
+      <div className="wall shelfview" ref={ref}>
+        <div className="shelfview__scroll" ref={row} onScroll={keep}>
+          <ShelfRow library={library} place={place} scale={scale} marks={marks} onPick={open} eager />
+        </div>
+      </div>
+      <div className="page">
+        {known.length > 0 && <AskRow about={`shelf:${id}`}>about this shelf</AskRow>}
         {known.length > 0 && (
           <div>
             {known.map((item) => {
@@ -611,21 +647,79 @@ export function ShelfScreen({ library, id }: { library: Library; id: string }) {
             })}
           </div>
         )}
-        {unread > 0 && (
+        {asks.length > 0 && (
+          <p>
+            <Link className="button button--soft" to={`/review?only=${asks.map((i) => i.id)}`}>
+              <Check aria-hidden /> {plural(asks.length, 'book needs', 'books need')} a yes or no
+            </Link>
+          </p>
+        )}
+        {nameless > 0 && (
           <div className="stack">
             <p className="hint">
-              {plural(unread, 'book')} here {unread === 1 ? "isn't" : "aren't"} recognised yet. A closer photo usually settles it.
+              {plural(nameless, 'book')} here {nameless === 1 ? 'has' : 'have'} no name yet. A closer photo usually helps.
             </p>
             <p>
-              <Link className="button button--soft" to={`/scan?shelf=${id}`}>
+              <ShelfCamera shelf={id} className="button button--soft">
                 <Camera aria-hidden /> Take a closer photo
-              </Link>
+              </ShelfCamera>
             </p>
+            <LookAgain key={id} shelf={id} />
           </div>
         )}
-        {!items.length && <Empty title="Nothing stands here" />}
+        {!items.length && (
+          <Empty title="Nothing stands here">
+            <p>Is there something on it now? Take a photo and it appears here.</p>
+            <p className="buttons">
+              <ShelfCamera shelf={id}>
+                <Camera aria-hidden /> Photograph this shelf
+              </ShelfCamera>
+            </p>
+          </Empty>
+        )}
       </div>
     </main>
+  );
+}
+
+/** When somebody last asked about a shelf. After a while whatever could be found has come, and there may be new spines. */
+const asked = new Map<Id, number>();
+const A_WHILE = 15 * 60_000;
+
+/** Another look at the photos that are there, where the server has a model for that. */
+function LookAgain({ shelf }: { shelf: Id }) {
+  const { data: about } = useLoad(api.about, []);
+  const [busy, setBusy] = useState(false);
+  const looking = Date.now() - (asked.get(shelf) ?? 0) < A_WHILE;
+  useEffect(() => {
+    if (!looking) return;
+    const timer = setInterval(() => void refresh(), 20_000); // whoever stays here sees the names come in
+    return () => clearInterval(timer);
+  }, [looking]);
+  const ask = async () => {
+    setBusy(true);
+    try {
+      await api.lookAgain(shelf);
+      asked.set(shelf, Date.now());
+    } catch (error) {
+      toast((error as Error).message, { bad: true });
+    }
+    setBusy(false);
+  };
+  if (looking) {
+    return (
+      <p className="hint" role="status">
+        I'm having another look at these spines. It takes a few minutes and you don't have to wait: the names I find turn up here by themselves.
+      </p>
+    );
+  }
+  if (!about?.models.detective) return null;
+  return (
+    <p>
+      <button type="button" className="button button--soft" disabled={busy} onClick={() => void ask()}>
+        <ScanSearch aria-hidden /> Look at these spines again
+      </button>
+    </p>
   );
 }
 
@@ -674,8 +768,7 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
       </header>
       <div className="page">
         <div className="where">
-          <h2>{placeLine(item)}</h2>
-          {item.where.spot && <p>{capital(item.where.spot)}</p>}
+          <PlaceLink item={item} />
           {unit && <PlacePhoto item={item} unit={unit} alt={name} />}
         </div>
         <p className="buttons">
@@ -702,77 +795,101 @@ function OrnamentScreen({ library, item }: { library: Library; item: Item }) {
   );
 }
 
-/** Something on the shelf the app couldn't name. */
+/** What can be made out on a spine that has no name; not where the photo left a letter to guess, or what only describes it. */
+const printed = ({ label, text }: Item) => [label, ...(text ?? '').split(/[|,;]/).filter((part) => !/[?()]/.test(part))].flatMap((part) => part?.trim() || []);
+
+/** A book on a shelf that has no name yet. */
 export function ItemScreen({ library, id }: { library: Library; id: string }) {
   const [naming, setNaming] = useState(false);
+  const [busy, setBusy] = useState(false);
   const item = library.items.get(id);
   if (!item) return <Lost />;
   if (item.kind === 'prop') return <OrnamentScreen library={library} item={item} />;
+  const { question, label } = item;
   const book = library.bookOf(item);
-  if (book && !item.question) return <BookScreen library={library} id={book.work.id} copyId={item.copy} />; // somebody has said what it is
+  if (book && !question) return <BookScreen library={library} id={book.work.id} copyId={item.copy} />; // somebody has said what it is
   const unit = library.shelves.get(item.shelf)?.unit;
-  const name = book?.work.title ?? item.label ?? 'Not read yet';
+  const volume = question?.candidate ? undefined : library.volumeOn(item);
+  const guess = question?.candidate ?? volume;
+  const spine = printed(item).join(', ');
+  const seen = item.far
+    ? spine
+      ? `From a distance I can make out “${spine}”. A closer photo is usually enough to be sure.`
+      : 'I have only seen this spine from a distance. A closer photo is usually enough to read it.'
+    : `${spine ? `On the spine I can read “${spine}”.` : "I couldn't read this spine."} If you know the book, tell me.`;
+  const here = address();
   const answer = async (work: Promise<unknown>, text: string, leave = false) => {
+    setBusy(true);
     try {
       await work;
       toast(text, { action: { label: 'Undo', run: () => void change({ kind: 'reopen', item: id }) } });
+      standsAt(id);
       await sync();
-      if (leave) goBack(); // a book that has a name now stays: this is its page
+      if (address() !== here) return; // somebody didn't wait for it
+      if (leave) goBack();
+      else window.scrollTo(0, 0); // this is the page of that book now
     } catch (error) {
       toast((error as Error).message, { bad: true });
     }
+    setBusy(false);
   };
+  const named = (raw?: Candidate['raw']) => void answer(api.accept(id, raw), 'It has its name now');
+  const another = (
+    <button type="button" className="button button--soft" disabled={busy} onClick={() => setNaming(true)}>
+      {guess ? 'Another book' : 'I know this book'}
+    </button>
+  );
+  const noBook = (
+    <button type="button" className="button button--soft" disabled={busy} onClick={() => void answer(api.notABook(id), 'Not a book', true)}>
+      Not a book
+    </button>
+  );
   return (
     <main>
-      <TopBar />
+      <TopBar title="No name yet" />
       <div className="page">
         <div className="where">
-          <h2>{name}</h2>
-          <p>
-            {placeLine(item)}
-            {item.where.spot && `: ${item.where.spot}`}
-          </p>
-          {unit && <PlacePhoto item={item} unit={unit} alt={name} />}
+          <PlaceLink item={item} />
         </div>
-        {item.kind === 'book' && (
-          <>
-            {item.text && <p className="gap-above">Also on the spine: {item.text}.</p>}
-            <p className="lead">
-              {item.question
-                ? 'The checker has a suggestion for this one.'
-                : item.far
-                  ? 'This spine was only seen from a distance. A closer photo of the shelf is usually enough to read it.'
-                  : "This spine couldn't be read. If you know the book, name it here."}
-            </p>
-            <p className="buttons">
-              {item.question ? (
-                <Link className="button" to={`/review?item=${item.id}`}>
-                  Look at it
-                </Link>
-              ) : (
-                <Link className="button" to={`/scan?shelf=${item.shelf}`}>
-                  <Camera aria-hidden /> Take a closer photo
-                </Link>
-              )}
-              <button type="button" className="button button--soft" onClick={() => setNaming(true)}>
-                I know this book
+        {guess ? (
+          <Section title="Is it this one?">
+            <Guess book={guess} colour={item.colour} />
+            <div className="answers">
+              <button type="button" className="button" disabled={busy} onClick={() => named(volume?.raw)}>
+                <Check aria-hidden /> Yes, that's it
               </button>
-              <button type="button" className="button button--soft" onClick={() => void answer(api.notABook(item.id), 'Not a book', true)}>
-                Not a book
-              </button>
-            </p>
-            <AskRow about={`item:${item.id}`}>what it could be</AskRow>
-          </>
+              {another}
+              {noBook}
+            </div>
+            {(question?.why || spine) && <p className="hint gap-above">{question?.why ?? `The spine says “${spine}”.`}</p>}
+          </Section>
+        ) : (
+          <div className="stack">
+            <p>{seen}</p>
+            <div className="answers">
+              <ShelfCamera shelf={item.shelf}>
+                <Camera aria-hidden /> Take a closer photo
+              </ShelfCamera>
+              {another}
+              {noBook}
+            </div>
+          </div>
         )}
+        <div className="spot">
+          {unit && <PlacePhoto item={item} unit={unit} near={isThere(item)} alt="Where it stands" />}
+          <Neighbours library={library} item={item} />
+        </div>
+        {(guess || label) && <AskRow about={`item:${id}`} />}
       </div>
       {naming && (
         <BookPicker
           title="Which book is it?"
-          start={item.label ?? ''}
+          start={guess ? '' : label}
+          options={question?.options?.filter((o) => o.title !== guess?.title && couldBe(o, label))}
           onClose={() => setNaming(false)}
           onPick={(book) => {
             setNaming(false);
-            void answer(api.accept(item.id, book.raw), `${book.title} added`);
+            named(book.raw);
           }}
         />
       )}
@@ -783,15 +900,32 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
 // ------------------------------------------------------------------------------- lent out
 
 export function LentScreen({ library }: { library: Library }) {
-  const lent = library.lent;
+  const [placing, setPlacing] = useState<Copy>();
+  const lent = library.lent.map((l) => l.copy);
   const out = library.data.copies.filter((c) => c.status === 'out');
   const homeless = library.aside.filter((c) => c.status === 'on_shelf');
   const missing = library.data.copies.filter((c) => c.status === 'missing');
-  const row = (list: typeof out) =>
-    list.flatMap((copy) => {
-      const book = library.book(copy.work);
-      return book ? [<BookRow key={copy.id} book={book} copy={copy} />] : [];
-    });
+  const rows = (title: string, list: Copy[]) =>
+    list.length > 0 && (
+      <Section title={title}>
+        <ul>
+          {list.map((copy) => {
+            const book = library.book(copy.work);
+            const placeless = copy.status === 'on_shelf';
+            return (
+              book && (
+                <li key={copy.id} className="volume">
+                  <BookRow book={book} copy={copy} note={placeless ? false : undefined} />
+                  <button type="button" className="chip" aria-label={placeless ? `Put ${book.work.title} on a shelf` : `${book.work.title} is back`} onClick={() => (placeless ? setPlacing(copy) : putBack(library, copy))}>
+                    {placeless ? 'Put on a shelf' : "It's back"}
+                  </button>
+                </li>
+              )
+            );
+          })}
+        </ul>
+      </Section>
+    );
   return (
     <main>
       <TopBar title="Off the shelves" back="/more" />
@@ -799,11 +933,23 @@ export function LentScreen({ library }: { library: Library }) {
         {!lent.length && !out.length && !missing.length && !homeless.length && <Empty title="Everything is where it belongs">
           <p>What you lend out or take off the shelf is listed here until it is back.</p>
         </Empty>}
-        {homeless.length > 0 && <Section title="No place yet">{row(homeless)}</Section>}
-        {lent.length > 0 && <Section title="Lent out">{row(lent.map((l) => l.copy))}</Section>}
-        {out.length > 0 && <Section title="Somewhere in the house">{row(out)}</Section>}
-        {missing.length > 0 && <Section title="Not seen in the last scan">{row(missing)}</Section>}
+        {rows('No place yet', homeless)}
+        {rows('Lent out', lent)}
+        {rows('Somewhere in the house', out)}
+        {rows('Not seen in the last scan', missing)}
       </div>
+      {placing && (
+        <ShelfPicker
+          library={library}
+          title="Where does it stand?"
+          series={library.seriesWith(placing.work)[0]?.id}
+          onClose={() => setPlacing(undefined)}
+          onPick={(shelf) => {
+            setPlacing(undefined);
+            putOn(library, placing, shelf);
+          }}
+        />
+      )}
     </main>
   );
 }

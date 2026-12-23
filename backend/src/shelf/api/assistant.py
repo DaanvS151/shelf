@@ -16,7 +16,7 @@ from typing import Annotated, Any
 import httpx
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import (
@@ -31,9 +31,10 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.usage import UsageLimits
 
-from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian
+from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian, perhaps_here
 from shelf.ai.models import MODEL_TROUBLE, Pace, Role
 from shelf.ai.personas import PERSONAS, Persona, company
+from shelf.ai.regards import BETWEEN_US, between_us
 from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
 from shelf.db.models import AppUser
@@ -139,32 +140,39 @@ async def ask(
     persona: Annotated[str, Form(max_length=120)] = "",
     clock: Annotated[str, Form(pattern=r"^(\d{1,2}:\d{2})?$")] = "",
     screen: Annotated[str, Form(max_length=20_000)] = "",
-    photo: Annotated[UploadFile | None, File()] = None,
+    cue: Annotated[str, Form(max_length=600)] = "",
+    before: Annotated[str, Form(max_length=60_000)] = "",
+    photo: Annotated[list[UploadFile] | None, File()] = None,
 ) -> StreamingResponse:
     """Talk to the librarian, or to several (``persona=vimes,gandalf``), who then answer as a
     group: each turn on its own line, "Vimes: No.". ``screen`` tells what they have in front of
-    them (see the app's ``lib/subject.ts``), so "this" is about that. Answers as lines of JSON:
+    them (see the app's ``lib/subject.ts``), so "this" is about that. ``cue`` tells who of
+    them answers whom, and how (see ``shelf.ai.regards``). ``before`` is what was said earlier, as
+    the phone kept it, for a server that has forgotten it. Answers as lines of JSON:
 
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named (``{"wish"}`` when it
-    isn't in the house, ``{"thing"}`` for an ornament), ``{"doing"}`` while something is looked
-    up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
+    isn't in the house, with ``put`` or ``off`` when the librarian changes the wish list;
+    ``{"thing"}`` for an ornament or a spine nobody has confirmed), ``{"doing"}`` while something
+    is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
     """
-    if not text.strip() and photo is None:
+    if not text.strip() and not photo:
         raise HTTPException(422, "Say something or show a book")
-    picture = None
-    if photo is not None:
+    pictures = []
+    for one in photo or []:  # more than one when a question came before the last had its answer
         try:
             image = await asyncio.to_thread(
-                load_image, await photo_bytes(photo), max_side=PHOTO_MAX_SIDE
+                load_image, await photo_bytes(one), max_side=PHOTO_MAX_SIDE
             )
         except ValueError as exc:
             raise HTTPException(422, CANT_OPEN) from exc
-        picture = BinaryContent(data=encode_jpeg(image, 85), media_type="image/jpeg")
+        pictures.append(BinaryContent(data=encode_jpeg(image, 85), media_type="image/jpeg"))
     edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
     with services.sessions() as db:
         name = db.get_one(AppUser, visitor.user_id).display_name
     talk = conversations.get(visitor.user_id, conversation)
     people = company(persona)
+    if before and not talk.messages:
+        _remember(talk, before, people)
     deps = LibrarianDeps(
         view=edition.view,
         lookup=services.resolver.resolve,
@@ -180,18 +188,19 @@ async def ask(
     prompt: list[Any] = [
         *([_what_was_said(talk, people)] if joined else []),
         *([f"({seen.partition(chr(10))[0] if seen == talk.screen else seen})"] if seen else []),
+        *([here] if (here := perhaps_here(edition.view, talk.numbers, text)) else []),
         REMINDER,
+        *([aside] if (aside := between_us(cue, people)) else []),
         text.strip() or "What book is this? Tell me about it.",
+        *pictures,
     ]
     talk.screen = seen
-    if picture is not None:
-        prompt.append(picture)
 
-    before = [] if joined else talk.messages
+    earlier = [] if joined else talk.messages
     said = TextPart("")
     # Somebody may stop the answer halfway. What was said by then counts for the next question.
     so_far = _to_keep(
-        [*before, ModelRequest(parts=[UserPromptPart(prompt)]), ModelResponse(parts=[said])]
+        [*earlier, ModelRequest(parts=[UserPromptPart(prompt)]), ModelResponse(parts=[said])]
     )
 
     async def lines() -> AsyncIterator[str]:
@@ -202,7 +211,7 @@ async def ask(
                     prompt,
                     model=await services.router.model_for(Role.LIBRARIAN, pace),
                     deps=deps,
-                    message_history=before,
+                    message_history=earlier,
                     usage_limits=UsageLimits(request_limit=MAX_STEPS),
                 ) as events:
                     async for event in _telling(events, talk, books):
@@ -230,6 +239,43 @@ async def ask(
     )
 
 
+class _Turn(BaseModel):
+    who: str
+    to: str | None = None
+    text: str
+
+
+class _Earlier(BaseModel):
+    front: str = ""
+    heard: str
+    said: list[_Turn]
+
+
+def _remember(talk: Conversation, before: str, people: tuple[Persona, ...]) -> None:
+    """A talk as the phone kept it: this server has started again since, or it began with a slip of
+    paper in a book."""
+    try:
+        exchanges = TypeAdapter(list[_Earlier]).validate_json(before)
+    except ValidationError:
+        return  # then it is a new one
+    who = {turn.who for part in exchanges for turn in part.said}
+    if len(people) == 1 and who == {people[0].key}:
+        talk.people = people
+    elif len(people) > 1 and who <= {p.key for p in people}:
+        talk.people = people  # they know how a room writes: each with a name in front
+    for part in exchanges:
+        lines = []
+        for turn in part.said:
+            name = company(turn.who)[0].called
+            to = f" to {company(turn.to)[0].called}" if turn.to else ""
+            lines.append(turn.text if len(talk.people) == 1 else f"{name}{to}: {turn.text}")
+        front = f"({part.front})\n\n" if part.front else ""
+        talk.messages += [
+            ModelRequest(parts=[UserPromptPart(front + part.heard)]),
+            ModelResponse(parts=[TextPart("\n\n".join(lines))]),
+        ]
+
+
 def _what_was_said(talk: Conversation, people: tuple[Persona, ...]) -> str:
     """For somebody who joins halfway. They never said it, so it is told to them instead of being
     put in their mouth: they keep their own voice, and know who "her" is."""
@@ -252,17 +298,20 @@ def _what_was_said(talk: Conversation, people: tuple[Persona, ...]) -> str:
 
 
 def _with_numbers(screen: str, view: LibraryView, numbers: dict[str, int]) -> str:
-    """ "Dune [book:<id>]" as the librarian knows it: "Dune [b12]". An ornament is "[item:<id>]"."""
+    """ "Dune [book:<id>]" as the librarian knows it: "Dune [b12]". An ornament is "[item:<id>]",
+    and a spine nobody has confirmed "[spine:<id>]"."""
 
     def number(mark: re.Match[str]) -> str:
         kind, known = mark.groups()
-        if kind == "item":
-            here = any(i["id"] == known for i in view.snapshot["items"])
-            return f" [o{numbers.setdefault(f'item:{known}', len(numbers) + 1)}]" if here else ""
+        if kind != "book":
+            if not any(i["id"] == known for i in view.snapshot["items"]):
+                return ""
+            letter = "o" if kind == "item" else "s"
+            return f" [{letter}{numbers.setdefault(f'item:{known}', len(numbers) + 1)}]"
         owned = view.copies.get(known) or view.inside.get(known)
         return f" [b{numbers.setdefault(known, len(numbers) + 1)}]" if owned else ""
 
-    return re.sub(r" \[(book|item):([^\]]+)\]", number, screen)
+    return re.sub(r" \[(book|item|spine):([^\]]+)\]", number, screen)
 
 
 def _line(event: dict[str, Any]) -> str:
@@ -316,7 +365,7 @@ async def _telling(
 
 def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
     """What counts for the next question. Old photos aren't sent again, the model already said
-    what was in them; and the reminder only belongs with the last question."""
+    what was in them; and what is between us only belongs with the last question."""
     for message in messages:
         for part in message.parts:
             content = getattr(part, "content", None)
@@ -324,7 +373,7 @@ def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
                 part.content = [
                     "(a photo they showed earlier)" if isinstance(c, BinaryContent) else c
                     for c in content
-                    if c != REMINDER
+                    if not (isinstance(c, str) and c.startswith(BETWEEN_US))
                 ]
     return messages
 

@@ -101,10 +101,14 @@ class ReviewService:
                     what = what_they_are(db, [placement]).get(placement.id)
                     name_item(db, placement, user_id, label, what)
                 return
-            answer = {"is": label or NAMELESS, "was": _as_it_was(db, placement)}
+            detection = _detection(db, placement)
+            # What it was before somebody took it for a book.
+            named = ((detection and detection.decision) or {}).get("named") or {}
+            label = label or named.get("label")
+            what = named.get("is") or label or NAMELESS
+            answer = {"is": what, "was": _as_it_was(db, placement)}
             placement.kind = ItemKind.NON_BOOK
             placement.label = (label or placement.label or "")[:200] or None
-            detection = _detection(db, placement)
             if detection is not None:
                 detection.status = DetectionStatus.NOT_A_BOOK
             answer["not_a_book"] = placement.label
@@ -310,6 +314,11 @@ def reopen(db: Session, placement: Placement, user_id: uuid.UUID | None) -> None
         _detach(db, placement, user_id)
     elif was is None and placement.kind != ItemKind.NON_BOOK:
         return  # the other phone was first
+    if placement.kind == ItemKind.NON_BOOK and detection is not None:
+        what = what_they_are(db, [placement]).get(placement.id) or placement.label
+        if what and what != NAMELESS:  # it may turn out to be an ornament all the same
+            named = {"label": placement.label, "is": what}
+            detection.decision = {**(detection.decision or {}), "named": named}
     was = was or {"kind": ItemKind.BOOK, "entry": {"type": "needs_photo"}}
     placement.kind, placement.label = ItemKind(was["kind"]), was.get("label")
     placement.confidence = was.get("confidence")

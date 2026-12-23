@@ -1,9 +1,10 @@
 /** Claude reads a photo of a shelf: every thing in it, each with a picture of its own. */
-import type { Box, Matrix } from '../data/types';
-import { unlean } from '../lib/geometry';
+import type { Box, Point } from '../data/types';
+import { bounds, fromSquare } from '../lib/geometry';
 import { claude, explain, Trouble, written, type Sample } from './claude';
 import { breather, colourOf, cut, load, straighten, views } from './image';
 import { found, type Found, type Raw } from './shelf';
+import { inPixels, outlineOf, pixels, shapeOf, sidesOf, spineOf } from './slant';
 
 const FORMAT = `
 The first picture is the whole photo. Any others are closer views of its parts, to help you read
@@ -11,11 +12,13 @@ small lettering; they show the same items again.
 
 Answer with JSON only, one entry per item in reading order:
 {"items":[{"kind":"book","text":"every word you can read","title":"","authors":[""],"series":"",
-"volume":"","year":1965,"language":"en","confidence":0.0,"flat":false,"lean":0,"box":[0,0,0,0]}]}
+"volume":"","year":1965,"language":"en","confidence":0.0,"flat":false,"box":[0,0,0,0]}]}
 "kind" is "book", also when you aren't sure, or "object" for what is called non_book above; then
-"title" says what it is. "flat" is true for a book that lies on its side. "lean" is how many degrees
-it leans to the right, negative to the left. "box" is [left, top, right, bottom] in thousandths of
-the whole photo's width and height. "held" is true only for a book that somebody holds up or has put
+"title" says what it is. "flat" is true for a book that lies on its side. "box" is [left, top, right,
+bottom] in thousandths of the whole photo's width and height. Whatever isn't straight up or level,
+because it leans, lies askew or is propped up, at any angle, has "corners" instead of "box":
+[x,y,x,y,x,y,x,y], the four corners of the spine itself as it slants, also in thousandths of the
+photo's width and height. "held" is true only for a book that somebody holds up or has put
 down for this photo, its cover to the camera, whatever stands behind it; its box is all of that cover.
 A volume with nothing but its writer's name on the spine is called "George Orwell (omnibus)". Leave "title" out when you can't read it, and "year" and
 "series" unless you are certain. Leave out every other field that has nothing to say, too.`;
@@ -29,7 +32,7 @@ can, also when it is blurred, small, on its side or partly covered; the lower th
 /** An answer can break off: a full shelf is a long one. */
 const goOn = (had: Raw[]) => `
 You have listed ${had.length} items of this photo already; the last ones were:
-${had.slice(-4).map((raw) => JSON.stringify({ title: raw.title, text: raw.text, box: raw.box })).join('\n')}
+${had.slice(-4).map((raw) => JSON.stringify({ title: raw.title, text: raw.text, box: raw.box, corners: raw.corners })).join('\n')}
 Go on with what comes after those, in the same format, without repeating any. If that was
 everything, answer {"items":[]}.`;
 
@@ -42,7 +45,10 @@ export interface Read {
   confidence: number;
   /** In thousandths of the photo. */
   box: Box;
+  /** The same of its corners when it slants, clockwise from the top left as it stands or lies. */
+  corners?: Point[];
   flat: boolean;
+  /** In degrees: how far the top is to the right, or the right end of what lies is down. */
   lean: number;
   /** Somebody holds it up, or has put it down for the photo. */
   held?: boolean;
@@ -80,13 +86,14 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
   let waited = 0;
   const clock = setInterval(() => !isOffline() && (waited += 5) >= PATIENCE && stop.abort(new Error('Reading this photo took too long')), 5000);
   const had: Raw[] = [];
+  let size: Size = { width: 1, height: 1 };
   const hear = (more: Raw[]) => {
     waited = 0;
-    if (!signal.aborted) sofar([...had, ...more].flatMap((raw) => thing(raw) ?? []));
+    if (!signal.aborted) sofar([...had, ...more].flatMap((raw) => thing(raw, size) ?? []));
   };
   try {
     const sample = await unlessStopped(claude(true));
-    const images = await unlessStopped(pictures(sample, photo));
+    const images = await unlessStopped(pictures(sample, photo, (whole) => (size = { width: whole.width, height: whole.height })));
     for (let n = 0; ; n++) {
       if (isOffline()) {
         waits(true);
@@ -113,9 +120,12 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
   }
 }
 
-async function pictures(sample: Sample, photo: Blob): Promise<Blob[]> {
+type Size = Pick<ImageBitmap, 'width' | 'height'>;
+
+async function pictures(sample: Sample, photo: Blob, measure: (whole: Size) => void): Promise<Blob[]> {
   const most = (await sample.limits()).images?.maxCount ?? 1;
   const whole = await load(photo);
+  measure(whole);
   try {
     return await views(whole, Math.min(4, most));
   } finally {
@@ -159,9 +169,9 @@ async function withPictures(photo: Blob, had: Raw[], save: SavePicture, signal: 
   const seen: Seen[] = [];
   try {
     for (const raw of had) {
-      const read = thing(raw);
+      const read = thing(raw, image);
       if (read) {
-        const picture = await upright(image, read.box, read.lean);
+        const picture = await cutOut(image, read);
         seen.push({ ...read, image: save(picture), colour: await colourOf(picture) });
       }
       await breathe();
@@ -173,15 +183,39 @@ async function withPictures(photo: Blob, had: Raw[], save: SavePicture, signal: 
   return seen;
 }
 
-function boxIn({ box }: Raw): Box | undefined {
-  const all = Array.isArray(box) ? box.map((v) => Math.min(1000, Math.max(0, Number(v)))) : [];
-  return all.length === 4 && all[2] - all[0] > 2 && all[3] - all[1] > 2 ? (all as Box) : undefined;
+const round = (v: number) => Math.round(v * 10) / 10;
+const within = (v: unknown) => Math.min(1000, Math.max(0, Number(v)));
+const inside = (box: number[]) => box.map(within) as Box;
+const isPlace = ([x0, y0, x1, y1]: Box) => x1 - x0 > 2 && y1 - y0 > 2;
+
+/** The corners in an answer, in any order and within the photo; nothing when there aren't four. */
+function cornersIn({ corners }: Raw): Point[] | undefined {
+  const all = [corners].flat(2).map(Number);
+  return all.length === 8 && all.every(Number.isFinite) ? [0, 2, 4, 6].map((n) => [within(all[n]), within(all[n + 1])]) : undefined;
 }
 
-function thing(raw: Raw): Read | undefined {
+function boxIn(raw: Raw): Box | undefined {
+  const corners = cornersIn(raw);
+  const boxes = [corners && bounds(corners), Array.isArray(raw.box) && raw.box.length === 4 ? raw.box : undefined];
+  return boxes.flatMap((box) => (box ? [inside(box)] : [])).find(isPlace);
+}
+
+/** Where it is and how it slants. An answer without corners says how far it leans. */
+function placeIn(raw: Raw, box: Box, size: Size): Pick<Read, 'box' | 'corners' | 'flat' | 'lean'> {
+  const flat = Boolean(raw.flat);
+  const points = cornersIn(raw);
+  const spine = points && spineOf(pixels(points, size), flat);
+  if (!spine) return { box, flat, lean: flat || points ? 0 : Math.max(-90, Math.min(90, Number(raw.lean) || 0)) };
+  const { box: level, lean = 0 } = shapeOf(spine.corners, spine.flat);
+  const back = ([x, y]: Point): Point => [round((x / size.width) * 1000), round((y / size.height) * 1000)];
+  // What is almost straight is no thicker for that, as the box around its corners would make it.
+  if (!lean) return { box: inside([...back([level[0], level[1]]), ...back([level[2], level[3]])]), flat: spine.flat, lean };
+  return { box, corners: spine.corners.map(back), flat: spine.flat, lean: round(lean) };
+}
+
+function thing(raw: Raw, size: Size): Read | undefined {
   const box = boxIn(raw);
   if (!box) return undefined;
-  const flat = Boolean(raw.flat);
   const title = typeof raw.title === 'string' ? raw.title.trim() : '';
   // A "book set" is a book; a "bookend", a "notebook" and whatever else it may be called are not.
   const object = typeof raw.kind === 'string' && !/^\s*books?(?![a-z])/i.test(raw.kind);
@@ -190,25 +224,16 @@ function thing(raw: Raw): Read | undefined {
     object: object ? title || 'object' : undefined,
     text: typeof raw.text === 'string' ? raw.text.slice(0, 300) : undefined,
     confidence: Math.min(1, Math.max(0, Number(raw.confidence) || 0)),
-    box,
-    flat,
     held: raw.held === true || undefined,
-    lean: flat ? 0 : Math.max(-45, Math.min(45, Number(raw.lean) || 0)),
+    ...placeIn(raw, box, size),
   };
 }
 
-/** One thing cut out of the photo, and straight, also when it leans. */
-function upright(photo: ImageBitmap, box: Box, lean: number): Promise<Blob> {
-  const px = box.map((v, n) => (v / 1000) * (n % 2 ? photo.height : photo.width)) as Box;
-  if (Math.abs(lean) < 5) return cut(photo, px, 900);
-  const [w, h] = unlean(px, lean);
-  const a = (lean * Math.PI) / 180;
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  const turned: Matrix = [
-    [w * c, -h * s, (px[0] + px[2] - w * c + h * s) / 2],
-    [w * s, h * c, (px[1] + px[3] - w * s - h * c) / 2],
-    [0, 0, 1],
-  ];
-  const k = Math.min(1, 900 / h);
-  return straighten(photo, turned, w * k, h * k);
+/** One thing cut out of the photo along its slant, and straight: a standing book upright, a lying one level. */
+function cutOut(photo: ImageBitmap, read: Read): Promise<Blob> {
+  const shape = inPixels(read, photo);
+  if (!shape.lean) return cut(photo, shape.box, 900);
+  const [w, h] = sidesOf(shape);
+  const k = Math.min(1, 900 / Math.max(w, h));
+  return straighten(photo, fromSquare(read.corners ? pixels(read.corners, photo) : outlineOf(shape)), w * k, h * k);
 }

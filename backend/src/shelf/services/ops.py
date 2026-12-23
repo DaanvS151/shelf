@@ -12,7 +12,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field, TypeAdapter
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from shelf.db.models import (
@@ -26,14 +26,24 @@ from shelf.db.models import (
     Placement,
     ReadStatus,
     Room,
+    Slip,
+    SlipState,
     Unit,
     UserBookState,
     WishlistItem,
     Work,
+    WorkAuthor,
 )
 from shelf.domain.geometry import size_of
 from shelf.domain.types import BookCandidate, Box, Orientation
-from shelf.services.catalog import bump, identify_copy, one_at_a_time, save_copy, save_work
+from shelf.services.catalog import (
+    bump,
+    identify_copy,
+    one_at_a_time,
+    save_copy,
+    save_work,
+    work_authors,
+)
 from shelf.services.house import Name, resize_unit
 from shelf.services.reviews import name_item, reopen
 from shelf.services.scans import (
@@ -46,6 +56,9 @@ from shelf.services.scans import (
 )
 
 logger = logging.getLogger(__name__)
+
+SLIPS_OUT = 3  # in the whole house; the app counts as well, see app/src/data/changes.ts
+KEPT_OF_A_TALK = 12  # questions, the last ones
 
 
 class _Op(BaseModel):
@@ -171,6 +184,37 @@ class Reopen(_ItemOp):
     kind: Literal["reopen"]
 
 
+class SlipIs(_Op):
+    """A slip of paper in a book came out, was read (or fetched back), or was thrown away."""
+
+    kind: Literal["slip"]
+    slip: uuid.UUID
+    state: Literal["out", "read", "away"]
+
+
+class _Said(BaseModel):
+    """What one of them said in a talk. The app reads it back."""
+
+    who: str = Field(max_length=40)
+    to: str | None = Field(default=None, max_length=40)
+    text: str = Field(max_length=8000)
+
+
+class _Exchange(BaseModel):
+    heard: str = Field(max_length=8000)
+    slip: bool | None = None  # it began with what stood on a slip
+    said: list[_Said] = Field(max_length=20)
+
+
+class KeepTalk(_CopyOp):
+    """What was said about a book stays in it, on one slip; ``text`` is what it says outside."""
+
+    kind: Literal["keep_talk"]
+    who: str = Field(max_length=40)
+    text: str = Field(min_length=1, max_length=200)
+    talk: list[_Exchange] = Field(min_length=1, max_length=KEPT_OF_A_TALK)
+
+
 type AnyOp = Annotated[
     TakeOut
     | Lend
@@ -188,7 +232,9 @@ type AnyOp = Annotated[
     | RenameUnit
     | MeasureUnit
     | NameItem
-    | Reopen,
+    | Reopen
+    | SlipIs
+    | KeepTalk,
     Field(discriminator="kind"),
 ]
 OPS: TypeAdapter[AnyOp] = TypeAdapter(AnyOp)
@@ -205,9 +251,11 @@ def apply_op(
         select(ClientOp).where(ClientOp.id == op.id, ClientOp.library_id == library_id)
     )
     if done is not None:
-        return done.result
-    result = _Applier(db, library_id, user_id).apply(op)
-    db.add(ClientOp(id=op.id, library_id=library_id, user_id=user_id, kind=op.kind, result=result))
+        return {k: v for k, v in done.result.items() if k != "undo"}
+    applier = _Applier(db, library_id, user_id)
+    result = applier.apply(op)
+    kept = result | applier.kept
+    db.add(ClientOp(id=op.id, library_id=library_id, user_id=user_id, kind=op.kind, result=kept))
     bump(db, library_id)
     return result
 
@@ -215,6 +263,7 @@ def apply_op(
 class _Applier:
     def __init__(self, db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> None:
         self.db, self.library_id, self.user_id = db, library_id, user_id
+        self.kept: dict[str, Any] = {}  # stays with the change, to undo it by; no phone needs it
 
     def apply(self, op: AnyOp) -> dict[str, Any]:
         handler = getattr(self, f"_{op.kind}")
@@ -239,6 +288,14 @@ class _Applier:
 
     def _placement(self, copy: Copy) -> Placement | None:
         return self.db.scalar(select(Placement).where(Placement.copy_id == copy.id))
+
+    def _last_event(self, copy: Copy) -> LocationEvent | None:
+        return self.db.scalar(
+            select(LocationEvent)
+            .where(LocationEvent.copy_id == copy.id)
+            .order_by(LocationEvent.created_at.desc())
+            .limit(1)
+        )
 
     def _event(
         self,
@@ -363,14 +420,13 @@ class _Applier:
         self._event(copy, EventKind.REMOVED, before)
 
     def _restore(self, op: Restore) -> None:
-        """Undo the last thing done to a book: that it was removed, or moved."""
+        """Undo the last thing done to a book: that it was removed, moved or corrected."""
         copy = self._copy(op.copy_id, removed=True)
-        last = self.db.scalar(
-            select(LocationEvent)
-            .where(LocationEvent.copy_id == copy.id)
-            .order_by(LocationEvent.created_at.desc())
-            .limit(1)
-        )
+        last, mistake = self._last_event(copy), self._last_correction(copy)
+        if mistake and mistake.result["undo"]["after"] == (str(last.id) if last else None):
+            if "was" in mistake.result["undo"]:
+                self._uncorrect(copy, mistake)
+            return
         wanted = EventKind.REMOVED if copy.status == CopyStatus.REMOVED else EventKind.MOVED
         if last is None or last.kind != wanted:
             return
@@ -392,9 +448,84 @@ class _Applier:
         self._copy(op.copy_id).notes = op.notes.strip() or None
 
     def _correct(self, op: Correct) -> dict[str, Any]:
-        copy = self._copy(op.copy_id)
+        copy, book = self._copy(op.copy_id), op.book.model_dump(mode="json")
+        mistake = self._last_correction(copy)
+        undo = mistake.result["undo"] if mistake else {}
+        # Corrected to what it was before: that is Undo, unless the same correction came twice, or
+        # somebody picked a record with that title.
+        if (
+            "was" in undo
+            and book != undo["book"]
+            and undo["name"] == [book["title"], book["authors"]]
+            and (op.book.source == "manual" or op.book.work_id == undo["was"]["work"])
+        ):
+            self._uncorrect(copy, mistake)
+            return {"copy": str(copy.id), "work": str(copy.work_id)}
+        last, work = self._last_event(copy), self.db.get_one(Work, copy.work_id)
+        self.kept["undo"] = {
+            "book": book,
+            "after": str(last.id) if last else None,
+            "name": [work.title, work_authors(self.db, work.id)],
+            "was": {
+                "work": str(work.id),
+                "edition": str(copy.edition_id) if copy.edition_id else None,
+                "art": copy.art,
+                "confirmed": copy.confirmed,
+                "confidence": copy.confidence,
+            },
+            "about": self._about(work),
+        }
         identify_copy(self.db, copy, op.book, confirmed=True)
+        self.kept["undo"]["left"] = self._about(work)
         return {"copy": str(copy.id), "work": str(copy.work_id)}
+
+    def _last_correction(self, copy: Copy) -> ClientOp | None:
+        """The history tells where a book has been, and a correction doesn't move it. So how it was
+        before is kept with the change itself."""
+        return self.db.scalar(
+            select(ClientOp)
+            .where(
+                ClientOp.library_id == self.library_id,
+                ClientOp.kind == "correct",
+                ClientOp.result["copy"].astext == str(copy.id),
+                ClientOp.result.has_key("undo"),
+            )
+            .order_by(ClientOp.created_at.desc())
+            .limit(1)
+        )
+
+    def _about(self, work: Work) -> dict[str, Any]:
+        """What a correction may change about the book itself."""
+        writers = (
+            select(WorkAuthor.author_id)
+            .where(WorkAuthor.work_id == work.id)
+            .order_by(WorkAuthor.position)
+        )
+        return {
+            "title": work.title,
+            "authors": [str(a) for a in self.db.scalars(writers)],
+            "cover_url": work.cover_url,
+            "source_ids": work.source_ids,
+        }
+
+    def _uncorrect(self, copy: Copy, mistake: ClientOp) -> None:
+        """The correction was a mistake: the book as it was, but for what was learned since."""
+        undo = mistake.result["undo"]
+        was, work = undo["was"], self.db.get_one(Work, uuid.UUID(undo["was"]["work"]))
+        if copy.work_id != work.id:
+            copy.work_id, copy.art = work.id, was["art"]
+        copy.edition_id = uuid.UUID(was["edition"]) if was["edition"] else None
+        copy.confirmed, copy.confidence = was["confirmed"], was["confidence"]
+        now, about, left = self._about(work), undo["about"], undo["left"]
+        back = {k: v for k, v in about.items() if v != now[k] == left[k]}
+        writers = back.pop("authors", None)
+        for name, value in back.items():
+            setattr(work, name, value)
+        if writers is not None:
+            self.db.execute(delete(WorkAuthor).where(WorkAuthor.work_id == work.id))
+            for n, author in enumerate(writers):
+                self.db.add(WorkAuthor(work_id=work.id, author_id=uuid.UUID(author), position=n))
+        mistake.result = {**mistake.result, "undo": {"after": undo["after"]}}
 
     def _add_book(self, op: AddBook) -> dict[str, Any]:
         copy = save_copy(self.db, self.library_id, op.book, confirmed=True)
@@ -473,3 +604,44 @@ class _Applier:
 
     def _reopen(self, op: Reopen) -> None:
         reopen(self.db, self._item(op.item_id), self.user_id)
+
+    def _slip(self, op: SlipIs) -> None:
+        slip = self.db.get(Slip, op.slip)
+        if slip is None or slip.library_id != self.library_id:
+            return  # a newer one took its place
+        if op.state == SlipState.OUT:
+            # Both phones may have looked at a shelf before they heard of each other.
+            if slip.state != SlipState.WAITING:
+                return
+            today = day(op.at)
+            others = self.db.scalars(
+                select(Slip)
+                .join(Copy)
+                .where(
+                    Slip.library_id == self.library_id,
+                    Slip.came_out.is_not(None),
+                    Copy.status != CopyStatus.REMOVED,
+                )
+            ).all()
+            out = sum(s.state == SlipState.OUT for s in others)
+            if out >= SLIPS_OUT or any(s.came_out >= today for s in others if s.came_out):
+                return
+            slip.came_out = today
+        slip.state = SlipState(op.state)
+
+    def _keep_talk(self, op: KeepTalk) -> dict[str, Any]:
+        copy = self._copy(op.copy_id)
+        slip = self.db.scalar(
+            select(Slip).where(
+                Slip.copy_id == copy.id, Slip.talk.is_not(None), Slip.state != SlipState.AWAY
+            )
+        )
+        if slip is None:
+            slip = Slip(id=op.id, library_id=self.library_id, copy_id=copy.id)
+            self.db.add(slip)
+        slip.who, slip.text = op.who, op.text
+        slip.talk = [part.model_dump(exclude_none=True) for part in op.talk]
+        slip.created_at = op.at or datetime.now(UTC)  # the words outside are from now
+        slip.state = SlipState.READ  # they were there
+        self.db.flush()
+        return {"slip": str(slip.id)}

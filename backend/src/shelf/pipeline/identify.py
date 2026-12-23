@@ -46,7 +46,7 @@ from shelf.domain.types import BookCandidate, Box, ItemKind
 from shelf.imaging.io import encode_jpeg
 from shelf.metadata.base import BookQuery
 from shelf.metadata.isbn import extract_isbns, to_isbn13
-from shelf.metadata.matching import authors_similarity, title_similarity
+from shelf.metadata.matching import authors_similarity, parts_of_title, title_similarity
 from shelf.metadata.text import fold
 
 logger = logging.getLogger(__name__)
@@ -116,6 +116,14 @@ def volume_number(text: str | None) -> str | None:
     return digits.lstrip("0") or None
 
 
+def names_a_sequel(title: str, other: str) -> bool:
+    """ "Dune: Dune Messiah" isn't "Dune": after the colon that name comes back, and goes on."""
+    (first, rest), (name, more) = parts_of_title(title), parts_of_title(other)
+    word = next(iter(rest.removeprefix(f"{first} ").split()), "")
+    goes_on = word and not word.isdigit() and word not in {"or", "novel", "book", "series"}
+    return bool(first == name and not more and rest.startswith(f"{first} ") and goes_on)
+
+
 class LibraryIndex:
     """Fuzzy lookup over the owned copies. 1,300 books take a few milliseconds."""
 
@@ -142,6 +150,8 @@ class LibraryIndex:
         author = "; ".join(authors)
         scored = []
         for book in self.books:
+            if names_a_sequel(title, book.title) or names_a_sequel(book.title, title):
+                continue
             score = title_similarity(title, book.title, book.subtitle)
             if spine_text and book.spine_text:
                 score = max(score, 0.98 * title_similarity(spine_text, book.spine_text))

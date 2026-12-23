@@ -23,6 +23,7 @@ from shelf.services.enrich import Enricher
 from shelf.services.lens import LensService
 from shelf.services.reviews import ReviewService
 from shelf.services.scans import ScanService
+from shelf.services.slips import SlipWriter
 from shelf.storage import Storage
 
 
@@ -40,6 +41,7 @@ class Services:
     reviews: ReviewService
     enricher: Enricher
     lens: LensService
+    slips: SlipWriter
     jobs: Jobs
     working: bool = False  # whether this process is reading photos right now
 
@@ -90,6 +92,7 @@ async def running_services(
         reviews=ReviewService(sessions, router, at_once),
         enricher=Enricher(sessions, storage, http, router=router, cache=cache),
         lens=LensService(router, at_once, http, cache),
+        slips=SlipWriter(sessions, router),
         jobs=None,  # type: ignore[arg-type]  # needs the services themselves
     )
     services.jobs = Jobs(services, connector)

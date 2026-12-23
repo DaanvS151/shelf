@@ -13,6 +13,7 @@ import { change, changeWithUndo, forget } from '../data/store';
 import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
 import { isSame } from '../lib/same';
 import { useLoad } from '../lib/hooks';
+import { takeOffList } from '../lib/listing';
 import { keep } from '../lib/keep';
 import { nameOf, persona } from '../lib/persona';
 import { note } from '../lib/router';
@@ -315,12 +316,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
                       type="button"
                       className="round"
                       aria-label={`Take ${w.title} off the list`}
-                      onClick={() => {
-                        void change({ kind: 'unwish', wish: w.id });
-                        toast(`${w.title} is off the list`, {
-                          action: { label: 'Undo', run: () => void back(w) },
-                        });
-                      }}
+                      onClick={() => takeOffList(w)}
                     >
                       <Trash2 />
                     </button>

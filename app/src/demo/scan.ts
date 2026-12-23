@@ -6,7 +6,7 @@
  */
 import type { Capture, Outline, Scan, Verdict } from '../api';
 import type { Box, Compartment, Id, Point, Unit } from '../data/types';
-import { bounds, corners, fromSquare, project, unlean } from '../lib/geometry';
+import { bounds, corners, fromSquare, project } from '../lib/geometry';
 import { ordinal } from '../lib/text';
 import { find, peek, photoOf, setAside, undoOf } from './aside';
 import { asText, breather, cut, fromText, load, partOf, straighten } from './image';
@@ -15,6 +15,7 @@ import { namesIn, pictureData } from './packs';
 import { HELD, readPhoto, type Read, type SavePicture, type Seen } from './reading';
 import { settle, takeBack, touched, type View } from './settle';
 import { Refusal, Shelf, type Found } from './shelf';
+import { area, common, inPixels, outlineOf, pixels, sidesOf } from './slant';
 
 /**
  * An unfinished scan as it is kept. As long as a photo hasn't been read it is set aside, small and as
@@ -78,27 +79,26 @@ const shown = ({ photo: _p, aside: _s, exact: _e, sum: _m, said: _d, asHand: _h,
   return { ...capture, spines: read?.map((s) => outline(s, capture)), found: capture.found ?? (read && books(read)) };
 };
 
-const pixels = (box: Box, { width, height }: Size) => box.map((v, n) => (v / 1000) * (n % 2 ? height : width)) as Box;
 type Size = Pick<Capture, 'width' | 'height'>;
-/** As wide and as high as it is itself, also when it leans. */
-function sidesOf({ box, lean }: Read, size: Size): [number, number] {
-  const px = pixels(box, size);
-  return lean ? unlean(px, lean) : [px[2] - px[0], px[3] - px[1]];
-}
+/** As wide and as high as it is itself, also when it slants. */
+const sides = (read: Read, size: Size) => sidesOf(inPixels(read, size));
 
-const area = ([a, b, c, d]: Box) => (c - a) * (d - b);
 /** How far two things overlap in the photo, from side to side (0) or from top to bottom (1). */
 const overlap = (a: Box, b: Box, n: 0 | 1 = 0) => Math.min(a[n + 2], b[n + 2]) - Math.max(a[n], b[n]);
-/** How much of `b` lies on `a`, 0 to 1. */
-const hidden = (a: Box, b: Box) => (Math.max(0, overlap(a, b)) * Math.max(0, overlap(a, b, 1))) / area(b);
 
 /**
  * Is `b` partly behind `a`? What is seen as a whole isn't: that is a volume in its box. Nor is what
- * only touches it, for a box is never quite right: half of its thickness has to be behind it.
+ * only touches it, for an outline is never quite right: half of its thickness has to be behind it.
  */
-function isBehind(b: Box, a: Box, { width, height }: Size): boolean {
-  const n = (b[2] - b[0]) * width <= (b[3] - b[1]) * height ? 0 : 1;
-  return hidden(a, b) >= 0.2 && hidden(a, b) < 0.9 && overlap(a, b, n) >= 0.5 * (b[n + 2] - b[n]);
+function isBehind(b: Read, a: Read, size: Size): boolean {
+  const [back, front] = [b, a].map((read) => inPixels(read, size));
+  const part = common(back, front);
+  const hidden = area(part) / area(outlineOf(back));
+  const [w, h] = sidesOf(back);
+  // Straight across it, however it slants.
+  const turn = ((back.lean ?? 0) * Math.PI) / 180 + (w <= h ? 0 : Math.PI / 2);
+  const across = part.map(([x, y]) => x * Math.cos(turn) + y * Math.sin(turn));
+  return hidden >= 0.2 && hidden < 0.9 && Math.max(...across) - Math.min(...across) >= 0.5 * Math.min(w, h);
 }
 
 /** What stands or lies on the same board as this: its foot is at the same height, or it is in a pile with something of which that is so. This may stand on a pile itself. */
@@ -117,10 +117,10 @@ function besides({ box }: Seen, others: Seen[]): Seen[] {
  */
 function coversOn(seen: Seen[], size: Size, onShelf = false): Seen[] {
   const all = onShelf ? seen : seen.filter((s) => !s.object);
-  const areas = new Map(all.map((s) => { const [w, h] = sidesOf(s, size); return [s, w * h]; }));
+  const areas = new Map(all.map((s) => { const [w, h] = sides(s, size); return [s, w * h]; }));
   const largest = Math.max(...areas.values());
   const large = all.filter((s) => areas.get(s)! > largest / (onShelf ? 4 : 3));
-  const isCover = (s: Seen) => { const [w, h] = sidesOf(s, size); return !s.object && Math.min(w, h) >= 0.5 * Math.max(w, h); };
+  const isCover = (s: Seen) => { const [w, h] = sides(s, size); return !s.object && Math.min(w, h) >= 0.5 * Math.max(w, h); };
   if (largest < 0.04 * size.width * size.height || !large.every(isCover) || (onShelf && large.length > 1)) return [];
   return large;
 }
@@ -149,8 +149,8 @@ export function inFront(seen: Seen[], size: Size, known = false, onShelf = known
   if (known && titles(others) >= MANY) return [];
   const isLoose = (s: Seen) => {
     const row = besides(s, others);
-    const covers = others.some((o) => !o.object && isBehind(o.box, s.box, size));
-    const [w, h] = sidesOf(s, size);
+    const covers = others.some((o) => !o.object && isBehind(o, s, size));
+    const [w, h] = sides(s, size);
     return covers || !row.length || (w * h >= 0.15 * size.width * size.height && titles(row) <= IN_HAND);
   };
   return large.every(isLoose) ? large : [];
@@ -158,14 +158,8 @@ export function inFront(seen: Seen[], size: Size, known = false, onShelf = known
 
 /** Where something is in the photo, for the screen that shows what was read. */
 function outline(read: Read, size: Size): Outline {
-  const { box, lean, book, object, confidence, text } = read;
-  const { width, height } = size;
-  const px = pixels(box, size);
-  const [w, h] = sidesOf(read, size);
-  const a = (lean * Math.PI) / 180;
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  const at = (u: number, v: number): Point => [((px[0] + px[2]) / 2 + u * w * c - v * h * s) / width, ((px[1] + px[3]) / 2 + u * w * s + v * h * c) / height];
-  const quad = [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)];
+  const { corners, book, object, confidence, text } = read;
+  const quad = (corners ? pixels(corners, size) : outlineOf(inPixels(read, size))).map(([x, y]): Point => [x / size.width, y / size.height]);
   return { quad, title: book?.title ?? object ?? text?.slice(0, 60), state: object ? 'object' : !book ? 'unread' : confidence >= 0.8 ? 'sure' : 'unsure' };
 }
 const card = ({ shots, undo, entries: _e, coming: _c, ...scan }: Session): Scan => ({ ...scan, photos: shots.length, undoable: scan.status === 'done' ? Boolean(undo) : undefined });

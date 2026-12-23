@@ -28,6 +28,7 @@ const published = (): Snapshot => ({
   items: [book('dune', 'top', 0), book('emma', 'top', 1), book('stoner', 'low', 0), { ...book('unread', 'low', 1), copy: undefined }],
   states: [{ user: 'me', work: 'dune', rating: 3 }],
   wishlist: [{ id: 'w1', title: 'Persuasion' }],
+  slips: [{ id: 's1', copy: 'c-dune', who: 'vimes', text: 'Sand.', state: 'waiting' }],
 });
 
 /** Somebody does this in the preview; what is kept of it is what is found on the next visit. */
@@ -50,12 +51,14 @@ describe('what somebody changed', () => {
       op({ kind: 'reading', work: 'emma', status: 'read' });
       op({ kind: 'unwish', wish: 'w1' });
       op({ kind: 'wish', title: 'The Dispossessed' });
+      op({ kind: 'slip', slip: 's1', state: 'away' });
+      op({ kind: 'keep_talk', copy: 'c-dune', who: 'nell', text: 'Worms.', talk: [{ heard: 'Why?', said: [{ who: 'nell', text: 'Worms.' }] }] });
       op({ kind: 'add_book', book: { title: 'Mort', authors: ['Terry Pratchett'], series: 'Discworld', volume: 4 }, shelf: 'middle' });
       shelf.accept('i-unread', { title: 'Beloved', authors: ['Toni Morrison'] });
     });
     const again = applied(base, kept);
-    const plain = (list: unknown[]) => list.map((e) => JSON.stringify(e)).sort();
-    for (const list of ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist'] as const) {
+    const plain = (list: unknown[] = []) => list.map((e) => JSON.stringify(e)).sort();
+    for (const list of ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips'] as const) {
       expect(plain(again[list]), list).toEqual(plain(now[list]));
     }
     for (const shelf of shelves) expect(standing(again, shelf), shelf).toEqual(standing(now, shelf));

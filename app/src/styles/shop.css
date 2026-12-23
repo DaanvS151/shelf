@@ -1,0 +1,100 @@
+/* What the lens found: the photo with a frame round every book, and the ones that are yours folded away. */
+
+.marks {
+  position: absolute;
+  inset: 0;
+}
+/* What they don't have stands out, on a light spine and on a dark one. */
+.mark {
+  position: absolute;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #fff, 0 0 0 1.5px rgb(6 12 17 / 0.55), 0 0 14px rgb(6 12 17 / 0.5);
+  animation: fade 0.35s both;
+}
+.mark.is-gap,
+.mark.is-wish {
+  box-shadow: inset 0 0 0 3px #f0777c, 0 0 0 1.5px rgb(6 12 17 / 0.55), 0 0 14px rgb(6 12 17 / 0.5);
+  background: rgb(179 32 44 / 0.16);
+}
+/* Theirs already: in the shade, unless it is the only one. */
+.marks:has(> :nth-child(2)) > .is-have:not(.is-marked) {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45);
+  background: rgb(6 12 17 / 0.38);
+}
+.mark.is-marked:not(:only-child) {
+  background: rgb(255 255 255 / 0.3);
+}
+/* Half over the foot of a spine, and beside one that lies, where the title may run to the very end. Never wider than the book. */
+.mark .badge {
+  --size: clamp(13px, var(--thick), 24px);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% 50%;
+}
+.mark.is-lying .badge {
+  inset: 50% calc(-1 * min(var(--size), var(--beside))) auto auto;
+  translate: 0 -50%;
+}
+.mark .badge svg.lucide {
+  width: 64%;
+  height: 64%;
+}
+
+/* Of a single book the card says it, in large. */
+.mark:only-child .badge {
+  display: none;
+}
+
+/* The books behind the bar over the photo can be tapped too. */
+.lens.is-open .finder__top {
+  pointer-events: none;
+}
+.lens.is-open .finder__top button {
+  pointer-events: auto;
+}
+
+/* More of it above or below: that line fades. */
+.lens .verdicts {
+  padding-bottom: 20px;
+  scroll-padding-block: 12px 24px;
+  mask-image: linear-gradient(transparent, #000 14px calc(100% - 20px), transparent);
+}
+.lens .verdicts.is-one .verdict {
+  padding-bottom: 0;
+}
+.verdicts__ours {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.verdicts__ours svg.lucide {
+  width: 20px;
+  height: 20px;
+  color: var(--ink-2);
+}
+.verdicts__ours svg.lucide:last-child {
+  margin-left: auto;
+  transition: rotate 0.2s;
+}
+.verdicts__ours[aria-expanded='true'] svg.lucide:last-child {
+  rotate: 180deg;
+}
+.verdict .chip.is-on svg.lucide {
+  fill: var(--ribbon);
+  color: var(--ribbon);
+}
+
+/* The buttons stay clear of the eye, which rises out of the bar at the bottom. */
+@media (orientation: portrait) and (max-width: 899px) {
+  .lens__controls {
+    padding-bottom: 34px;
+  }
+}

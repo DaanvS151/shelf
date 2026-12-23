@@ -295,6 +295,114 @@ describe('a new place', () => {
   });
 });
 
+describe('a better photo of a bookcase that is here', () => {
+  const CORNERS = JSON.stringify([[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]);
+  const shelves = ['top', 'low'];
+  const seen = (title: string, n: number) => ({ kind: 'book', text: title, title, authors: [], confidence: 0.95, box: [50 + n * 100, 150, 130 + n * 100, 900] });
+  /** Nothing was read on the low shelf yet; on the top one Dune was, from close by. */
+  async function better(items: unknown[] | Error, corners?: string, ready = Promise.resolve()) {
+    const [unit] = library.units;
+    library.units = [{ ...unit, height: 660, photo: { image: 'units/old.jpg', width: 800, height: 660, fromFace: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, compartments: shelves.map((id, n) => ({ id, label: `A-${n + 1}`, name: `${id} shelf`, polygon: [[0, n * 330], [800, n * 330], [800, (n + 1) * 330], [0, (n + 1) * 330]] })) }];
+    library.items.push({ id: 'i-far', kind: 'book', shelf: 'low', far: true, box: [40, 400, 104, 650], where });
+    vi.useRealTimers();
+    const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob(['cut out'])) }) });
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1000, height: 900, close: () => {} }));
+    const read = async () => {
+      await ready;
+      if (items instanceof Error) throw items;
+      return { text: JSON.stringify({ items }), truncated: false };
+    };
+    lends({ sample: Object.assign(read, { limits: async () => ({ images: { maxCount: 1 } }) }) });
+    const page = await visit();
+    const body = form(corners ? { corners } : {});
+    body.append('photo', new Blob(['a sharp photo']));
+    const answer = await page.send('POST', '/api/units/u/photo', body);
+    const scan = async () => (await page.send('GET', `/api/scans/${String(answer.body.scan)}`)).body as unknown as Scan;
+    return { ...page, answer, scan, over: () => vi.waitFor(async () => expect((await scan()).status).not.toBe('processing'), PATIENT) };
+  }
+
+  it('asks where the bookcase is, and changes nothing yet', async () => {
+    const { answer, snapshot, send } = await better([]);
+    expect(answer).toMatchObject({ status: 200, body: { scan: null, corners: true } });
+    expect((await snapshot()).units[0].photo?.image).toBe('units/old.jpg');
+    expect((await send('GET', '/api/scans')).body).toHaveLength(1);
+  });
+
+  it('is read for the shelves that nobody has looked at from close by, and leaves the others alone', async () => {
+    const { answer, scan, over, snapshot } = await better([seen('Solaris', 0), seen('Ubik', 1)], CORNERS);
+    expect(answer.status).toBe(200);
+    await over();
+    expect(await scan()).toMatchObject({ status: 'done', overview: true, photos: 1, shelves: ['low'], counts: { new: 2 } });
+    const now = await snapshot();
+    expect(now.items.filter((i) => i.shelf === 'top')).toEqual(library.items.filter((i) => i.shelf === 'top'));
+    expect(now.items.filter((i) => i.shelf === 'low').map((i) => [Boolean(i.copy), i.far])).toEqual([[true, true], [true, true]]);
+    await vi.waitFor(async () => expect((await snapshot()).units[0].photo).toMatchObject({ width: 1000, height: 900 }), PATIENT);
+    const { fromFace } = (await snapshot()).units[0].photo!;
+    expect(fromFace[0][2]).toBeCloseTo(100); // its top left corner is where somebody put it
+    expect(fromFace[1][2]).toBeCloseTo(90);
+  });
+
+  it('of something else does not become its photo', async () => {
+    const { scan, over, snapshot } = await better([], CORNERS);
+    await over();
+    expect(await scan()).toMatchObject({ status: 'failed', error: 'I see no books in this photo' });
+    await new Promise((next) => setTimeout(next, 1200));
+    const now = await snapshot();
+    expect(now.units[0].photo?.image).toBe('units/old.jpg');
+    expect(now.items).toEqual(library.items);
+  });
+
+  it('gives its place back to the old photo when the scan is undone', async () => {
+    const { answer, over, send, snapshot, change } = await better([seen('Solaris', 0)], CORNERS);
+    await over();
+    const photo = async () => (await snapshot()).units[0].photo!;
+    await vi.waitFor(async () => expect((await photo()).width).toBe(1000), PATIENT);
+    await change({ kind: 'measure_unit', unit: 'u', width_mm: 1600 }); // both photos still lie on it
+    expect((await photo()).fromFace[0][0]).toBeCloseTo(0.5);
+    expect((await send('POST', `/api/scans/${String(answer.body.scan)}/undo`)).status).toBe(200);
+    expect(await photo()).toMatchObject({ image: 'units/old.jpg', width: 800, height: 660 });
+    expect((await photo()).fromFace[0][0]).toBeCloseTo(0.5);
+  });
+
+  it('takes its place all the same when the page was closed while it was being read', async () => {
+    let read = () => {};
+    const first = await better([seen('Solaris', 0)], CORNERS, new Promise((done) => (read = done)));
+    const { local } = await import('../data/local');
+    await vi.waitFor(async () => {
+      const { lists } = (await local.get<{ lists: { units: { u: { better: { other: { image: string } } } } } }>('changes'))!;
+      expect(await local.get('pictures')).toContain(lists.units.u.better.other.image);
+    }, PATIENT);
+    const later = await visit();
+    expect((await later.snapshot()).units[0].photo?.image).toBe('units/old.jpg');
+    read();
+    await vi.waitFor(async () => expect((await later.snapshot()).units[0].photo).toMatchObject({ width: 1000, height: 900 }), PATIENT);
+    expect((await later.send('GET', `/api/scans/${String(first.answer.body.scan)}`)).body.status).toBe('done');
+  });
+
+  it('is refused for a bookcase that is gone', async () => {
+    const { send } = await visit();
+    expect(await send('POST', '/api/units/nowhere/photo', form({ corners: CORNERS }))).toMatchObject({ status: 409, body: { detail: "That bookcase doesn't exist" } });
+  });
+});
+
+it('a picture of the room is there until the page closes', async () => {
+  const picture = (of: string) => {
+    const it = new FormData();
+    it.append('photo', new Blob([of], { type: 'image/webp' }));
+    it.append('of', of);
+    return it;
+  };
+  library.units[0].view = { day: { image: 'views/not-here.webp', of: 'before' } };
+  const { send, snapshot } = await visit();
+  expect((await snapshot()).units[0].view).toEqual({}); // its picture didn't come along
+  await send('PUT', '/api/units/u/view/day', picture('these books'));
+  await send('PUT', '/api/units/u/view/evening', picture('the same'));
+  expect((await snapshot()).units[0].view).toMatchObject({ day: { of: 'these books' }, evening: { of: 'the same' } });
+  expect((await (await visit()).snapshot()).units[0].view).toEqual({});
+});
+
 it('the app itself works on it, and finds its changes again the next time', async () => {
   vi.stubEnv('MODE', 'demo');
   vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }));

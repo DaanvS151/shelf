@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { brief, capital, numbers, ordinal, plural, prose, tidied, volumeNumber, when, whoIs, yearIn } from './text';
+import { brief, capital, inTheRoom, numbers, ordinal, plural, prose, shelfFirst, surnameIn, theShelf, tidied, volumeNumber, when, whoIs, yearIn } from './text';
 
 it('counts in words', () => {
   expect(plural(0, 'book')).toBe('0 books');
@@ -75,6 +75,33 @@ it('a place fits on one line under a title', () => {
   expect(brief('')).toBe('');
 });
 
+it('lists a writer by surname', () => {
+  expect(['Ursula K. Le Guin', 'Martin Luther King Jr.', 'Aesop', ''].map(surnameIn)).toEqual([['Ursula K. Le ', 'Guin'], ['Martin Luther ', 'King Jr.'], ['', 'Aesop'], ['', '']]);
+});
+
+it('names a room in a sentence', () => {
+  expect(['Blue room', 'The den', "Maria's room"].map(inTheRoom)).toEqual(['the blue room', 'The den', "Maria's room"]);
+});
+
+describe('a place in a sentence', () => {
+  it.each([
+    ['right section, fifth shelf from the top, left half', '5th shelf on the right, left half'],
+    ['left section, bottom shelf', 'bottom shelf on the left'],
+    ['middle section, top shelf, right half', 'top shelf in the middle, right half'],
+    ['far left section, second shelf from the top', '2nd shelf on the far left'],
+    ['second section from the right, third shelf from the top, second part from the left', '3rd shelf in the 2nd section from the right, 2nd part from the left'],
+    ['fourth shelf from the top, middle part', '4th shelf, middle part'],
+    ['top shelf', 'top shelf'],
+    ['right section', 'right section'],
+  ])('%s is the %s', (name, words) => {
+    expect(shelfFirst(name)).toBe(words);
+    expect(theShelf(name)).toBe(`the ${words}`);
+  });
+  it.each(['', 'Window sill', 'Kitchen, by the stove'])('%j keeps its name', (name) => {
+    expect([shelfFirst(name), theShelf(name)]).toEqual([name, name]);
+  });
+});
+
 it('sets titles in italics and leaves out what belongs to the database', () => {
   const plain = (text: string) => prose(text).map((p) => (p.italic ? `<${p.text}>` : p.text)).join('');
   expect(plain("In 2008, *The Times* named her on its list.")).toBe('In 2008, <The Times> named her on its list.');
@@ -100,6 +127,6 @@ describe('what was typed in a hurry', () => {
     ["'n vlieg", "'N Vlieg"],
   ])('%s becomes %s', (typed, tidy) => expect(tidied(typed)).toBe(tidy));
   it('a borrower is a name or somebody of ours', () => {
-    expect([whoIs('jan pieters'), whoIs('my sister')]).toEqual(['Jan Pieters', 'My sister']);
+    expect([whoIs('jan pieters'), whoIs('My sister ')]).toEqual(['Jan Pieters', 'my sister']);
   });
 });

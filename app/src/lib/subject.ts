@@ -4,9 +4,10 @@
  *
  * A subject is written as "book:<id>", "series:<id>", "author:<id>", "shelf:<id>", "unit:<id>" or
  * "item:<id>". What is told about it names a book of ours as "Dune [book:<id>]"; the librarian gets
- * the number that book has in the catalogue instead. An ornament is "Owl [item:<id>]".
+ * the number that book has in the catalogue instead. An ornament is "Owl [item:<id>]", and a spine that
+ * nobody has confirmed "TIDES [spine:<id>]".
  */
-import type { Book, Library } from '../data/library';
+import { within, type Book, type Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
 import { keep } from './keep';
 import { firstOf, ornamentsOn } from './ornaments';
@@ -56,7 +57,7 @@ function whereIs(library: Library, copy: Copy): string {
 /** What it is called when nobody has confirmed what it is. */
 const probably = (item: Item) => {
   const { title = item.label, authors } = item.question?.candidate ?? {};
-  return title && `probably ${title}${authors?.length ? ` by ${authors.join(' and ')}` : ''} (read on the spine, not confirmed yet)`;
+  return title && `probably ${title} [spine:${item.id}]${authors?.length ? ` by ${authors.join(' and ')}` : ''} (read on the spine, not confirmed yet)`;
 };
 
 /** The nearest book with a title on both sides of it, and what stands in between; and what lies on it and under it. */
@@ -145,10 +146,12 @@ export function subject(library: Library, key?: string): Subject | undefined {
       return { key, title, line: item.where.room, questions: ['What do you make of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}${what === title ? '' : ` (${what})`} [item:${firstOf(library, item).id}]`, more: [`It stands in: ${place}.`, beside(library, item)].filter(Boolean) };
     }
     const guess = item.question?.candidate?.title;
+    const title = item.label ?? guess;
+    const inside = within(item);
     return {
-      key, title: item.label ?? 'A spine nobody has read yet', line: item.where.room, questions: ['What could this be?'],
-      is: `a book on their shelves that isn't identified yet${item.label ? `; on its spine it says "${[item.label, item.text].filter(Boolean).join(', ')}"` : ''}`,
-      more: [`It stands in: ${place}.`, guess ? `It may be ${guess}${item.question?.candidate?.authors?.length ? ` by ${item.question.candidate.authors.join(' and ')}` : ''}, but nobody has confirmed that.` : '', beside(library, item)].filter(Boolean),
+      key, title: title ?? 'A spine nobody has read yet', line: item.where.room, questions: title ? ['What is it about?', 'Would I like it?', 'Is that really what it is?'] : ['What could this be?'],
+      is: `a book on their shelves that isn't identified yet [spine:${id}]${item.label ? `; on its spine it says "${[item.label, item.text].filter(Boolean).join(', ')}"` : ''}`,
+      more: [`It stands in: ${place}.`, guess ? `It may be ${guess}${item.question?.candidate?.authors?.length ? ` by ${item.question.candidate.authors.join(' and ')}` : ''}, but nobody has confirmed that.` : '', inside.length ? `In it would be: ${inside.join(', ')}.` : '', beside(library, item)].filter(Boolean),
     };
   }
   if (kind === 'series') {
@@ -257,7 +260,7 @@ export function onScreen(library: Library, key?: string, extra?: string): string
 
 /** With the numbers of the catalogue instead of ids. */
 export const withNumbers = (text: string, numbers: Map<Id, number>) =>
-  text.replace(/ \[(book|item):([^\]]+)\]/g, (_, kind: string, id: string) => {
-    const number = numbers.get(kind === 'item' ? `item:${id}` : id);
-    return number ? ` [${kind[0] === 'i' ? 'o' : 'b'}${number}]` : '';
+  text.replace(/ \[(book|item|spine):([^\]]+)\]/g, (_, kind: string, id: string) => {
+    const number = numbers.get(kind === 'book' ? id : `item:${id}`);
+    return number ? ` [${kind === 'item' ? 'o' : kind[0]}${number}]` : '';
   });

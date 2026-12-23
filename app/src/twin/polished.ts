@@ -13,7 +13,7 @@ export class Polished {
   private readonly target = new WebGLRenderTarget(WIDE, WIDE, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
   private readonly below = new PerspectiveCamera();
   private readonly uniforms: ShaderMaterial['uniforms'];
-  private ready = false;
+  ready = false;
   private gone = false;
 
   constructor(private readonly renderer: WebGLRenderer, private readonly scene: Scene, private readonly floor: Object3D & { material: ShaderMaterial }, camera: PerspectiveCamera, wake: () => void) {

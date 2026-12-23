@@ -9,11 +9,12 @@ import type { Library } from '../data/library';
 import { deviceName } from '../lib/device';
 import { keep } from '../lib/keep';
 import { refresh } from '../data/store';
-import type { Candidate, Id, Op, Point, Snapshot } from '../data/types';
+import { fromSquare, sizeOf } from '../lib/geometry';
+import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
 import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
 import { choices } from './choices';
 import { claude, explain, listed } from './claude';
-import { load, sheet } from './image';
+import { bothWays, load, sheet } from './image';
 import { check, look } from './lens';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, keepPicture, open, pictureData } from './packs';
@@ -36,6 +37,8 @@ interface Server {
   extra: Extra;
   events: Record<Id, Event[]>;
   log: Changes['log'];
+  /** The rooms as they were drawn here. They aren't kept: another visit draws them again. */
+  views: Map<Id, NonNullable<Unit['view']>>;
   /** Keep it as it is now. */
   write: () => void;
 }
@@ -73,7 +76,9 @@ async function start(): Promise<Server> {
       return starting && renew();
     })
     .catch(() => undefined);
-  const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra')]);
+  // The first screen begins with one of these pictures, so they are there before it. Without them it does with less.
+  const views = open('./data/views.bin').catch(() => undefined);
+  const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra'), views]);
   let quiet = true;
   let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];
@@ -84,10 +89,11 @@ async function start(): Promise<Server> {
   const scans = new Scans(shelf, extra.prompts.reader, savePicture, extra.scans, (past, open) => {
     made = past.filter((s) => !extra.scans.some((e) => e.id === s.id));
     unfinished = open;
+    hang(shelf, scans);
     write();
     if (!quiet) void renew();
   }, { turn, undoing });
-  const self: Server = { base, shelf, extra, scans, events: {}, log: [], write };
+  const self: Server = { base, shelf, extra, scans, events: {}, log: [], views: new Map(), write };
   const show = (changes: Changes) => {
     quiet = true;
     self.log = changes.log;
@@ -96,6 +102,7 @@ async function start(): Promise<Server> {
     shelf.tidy();
     [made, unfinished] = [changes.scans, changes.open ?? []];
     scans.recall([...made, ...extra.scans], unfinished);
+    hang(shelf, scans);
     quiet = false;
   };
   const own = (all: Changes): Changes => {
@@ -121,7 +128,7 @@ async function start(): Promise<Server> {
  * lost gives way to the one the book had at home, and one that is still on its way is left out:
  * then the screens draw the book with its title.
  */
-function visible({ base, shelf }: Server): Snapshot {
+function visible({ base, shelf, views }: Server): Snapshot {
   const { data } = shelf;
   if (view?.of === data && view.arrived === arrived) return view.data;
   const home = new Map(base.items.flatMap((i) => [[i.id, i.image], [i.copy, i.image]]));
@@ -134,7 +141,11 @@ function visible({ base, shelf }: Server): Snapshot {
       works: data.works.map((w) => (w.cover && !here(w.cover) ? { ...w, cover: undefined } : w)),
       copies: data.copies.map((c) => ({ ...c, spine: here(c.spine, home.get(c.id)), front: here(c.front), art: c.art && here(c.art.spine) ? c.art : undefined })),
       items: data.items.map((i) => ({ ...i, image: here(i.image, home.get(i.copy ?? i.id)) })),
-      units: data.units.map((u) => (u.photo?.image.startsWith('preview/') && !here(u.photo.image) ? { ...u, photo: undefined } : u)),
+      units: data.units.map((u) => ({
+        ...u,
+        photo: u.photo?.image.startsWith('preview/') && !here(u.photo.image) ? undefined : u.photo,
+        view: Object.fromEntries(Object.entries({ ...u.view, ...views.get(u.id) }).filter(([, { image }]) => here(image))),
+      })),
     },
   };
   return view.data;
@@ -233,7 +244,14 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'GET units':
       return json(await spines(self, id));
     case 'POST units':
+      if (part === 'photo') return json(await betterPhoto(self, id, file('photo')!, word('corners')));
       return json(await newPlace(self, JSON.parse(word('place') ?? '{}') as NewPlace, file('photo'), word('corners')));
+    case 'PUT units': {
+      const image = `view/${crypto.randomUUID()}`;
+      keepPicture(image, file('photo')!);
+      self.views.set(id, { ...self.views.get(id), [sub]: { image, of: word('of')! } });
+      return json({});
+    }
     case 'DELETE units': {
       // Its books stay in the library, without a place. A room goes with its last place.
       const gone = new Set(library.units.get(id)?.compartments.map((c) => c.id));
@@ -266,7 +284,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'POST ask':
-      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photo: file('photo'), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen') }, library, extra.prompts, init.signal));
+      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), cue: word('cue') }, library, extra.prompts, init.signal));
     case 'GET scans':
       if (!id) return json(scans.list());
       if (!scans.has(id)) await answered();
@@ -325,9 +343,9 @@ async function hint(self: Server, id: Id, text: string) {
   const picture = image && pictureData(image);
   const before = item.question?.candidate;
   const [best, ...others] = await books(
-    `The picture shows the spine of one book on a shelf at home.${before ? ` It was taken for "${before.title}"${before.authors?.length ? ` by ${before.authors.join(', ')}` : ''}, which may be wrong.` : ''}\n` +
+    `The picture shows the spine of one book on a shelf at home, twice: once turned each way.${before ? ` It was taken for "${before.title}"${before.authors?.length ? ` by ${before.authors.join(', ')}` : ''}, which may be wrong.` : ''}\n` +
       `The owner says about it: "${text}"\nWhich book is it? The owner is right about their own book. The most likely first, at most three.`,
-    picture ? [picture] : undefined,
+    picture ? [await bothWays(picture)] : undefined,
   );
   if (!best) return {};
   const question = { candidate: best, options: others, confidence: 0.8, why: `From what you said: "${text}"` };
@@ -347,7 +365,7 @@ async function spines(self: Server, unitId: Id): Promise<SpineSheet> {
     const looks = new Map(data.copies.map((c) => [c.id, c.art?.spine]));
     return data.items.flatMap((i) => {
       const image = looks.get(i.copy ?? '') ?? i.image;
-      return shelves.has(i.shelf) && image && i.box ? [{ id: i.id, image, box: i.box }] : [];
+      return shelves.has(i.shelf) && image && i.box ? [{ id: i.id, image, longest: Math.max(...sizeOf(i)) }] : [];
     });
   };
   const ready = extra.sheets[unitId];
@@ -364,7 +382,7 @@ async function spines(self: Server, unitId: Id): Promise<SpineSheet> {
   const work = (async () => {
     const parts = shown.flatMap((i) => {
       const picture = pictureData(i.image);
-      return picture ? [{ id: i.id, picture, longest: Math.max(i.box[2] - i.box[0], i.box[3] - i.box[1]) }] : [];
+      return picture ? [{ id: i.id, picture, longest: i.longest }] : [];
     });
     const { picture, ...rest } = await sheet(parts);
     const image = `sheet/${crypto.randomUUID()}`;
@@ -395,4 +413,42 @@ async function newPlace({ shelf, scans }: Server, place: NewPlace, photo?: Blob,
   const scan = await scans.overview(unit, image);
   image.close();
   return { unit: unit.id, scan };
+}
+
+/**
+ * A better photo of a bookcase that is here. Nothing in this page can find the bookcase in it, so
+ * somebody marks the corners. Only the shelves that are all guesswork are read: on the others this
+ * photo would take away what is known better.
+ */
+async function betterPhoto({ shelf, scans }: Server, id: Id, photo: Blob, corners?: string) {
+  const unit = shelf.library.units.get(id);
+  if (!unit) throw new Refusal("That bookcase doesn't exist");
+  if (!corners) return { scan: null, corners: true };
+  const image = await load(photo);
+  const { width, height } = image;
+  const onto = fromSquare((JSON.parse(corners) as Point[]).map(([x, y]) => [x * width, y * height]));
+  const fromFace = scaled(onto, 1 / unit.width, 1 / unit.height);
+  const compartments = unit.compartments.filter((c) => shelf.library.isGuess(c.id));
+  const scan = await scans.overview({ ...unit, compartments, photo: { image: '', width, height, fromFace } }, image);
+  image.close();
+  const other = { image: savePicture(photo), width, height, fromFace: onto };
+  shelf.set({ units: shelf.data.units.map((u) => (u.id === id ? { ...u, better: { scan, other } } : u)) });
+  return { scan };
+}
+
+/** With the photo of a scan that isn't over, or the one from before it. That lies on a front of 1 by 1: somebody may measure the bookcase meanwhile. */
+type Photographed = Unit & { better?: { scan: Id; shown?: boolean; other?: Unit['photo'] } };
+const scaled = (m: Matrix, x: number, y: number) => m.map(([a, b, c]) => [a * x, b * y, c]) as Matrix;
+
+/** A better photo takes the place of the one before once its books are in the library, and gives it back when they are taken out again. */
+function hang(shelf: Shelf, scans: Scans) {
+  const units = shelf.data.units.map((unit: Photographed) => {
+    const { better, photo, width, height } = unit;
+    if (!better || !scans.has(better.scan)) return unit;
+    const shown = scans.get(better.scan).status === 'done';
+    const { scan, other } = better;
+    if (shown === Boolean(better.shown) || (shown && !pictureData(other!.image))) return unit; // a photo that got lost would leave none
+    return { ...unit, photo: other && { ...other, fromFace: scaled(other.fromFace, 1 / width, 1 / height) }, better: { scan, shown, other: photo && { ...photo, fromFace: scaled(photo.fromFace, width, height) } } };
+  });
+  if (units.some((u, n) => u !== shelf.data.units[n])) shelf.set({ units });
 }

@@ -78,7 +78,7 @@ describe('an address', () => {
     ['/scan', 'scan', {}],
     ['/scan/x1?shelf=s1', 'scan-session', { id: 'x1' }],
     ['/review', 'review', {}],
-    ['/lens?ask=hello', 'lens', {}],
+    ['/lens?find=w1', 'lens', {}],
     ['/ask', 'ask', {}],
     ['/librarians', 'librarians', {}],
     ['/more', 'more', {}],
@@ -136,6 +136,23 @@ describe('going around', () => {
     expect(screen().query.get('item')).toBeNull();
     tab.back();
     expect(screen().name).toBe('home');
+  });
+
+  it('goes back as well when that is asked while the last step is still being taken', async () => {
+    const { go, goBack, letGo, screen } = await open();
+    go('/scan');
+    go('/scan/s1');
+    go('/scan/s2');
+    // A browser takes its time, and of two requests at once only the last one counts.
+    const asked: number[] = [];
+    history.go = (by = 0) => void asked.push(by);
+    const answer = () => tab.back(-asked.splice(0).pop()!);
+    letGo('/scan/s2');
+    goBack('/scan');
+    answer();
+    expect(tab.address).toBe('/scan/s2');
+    answer();
+    expect([screen().name, tab.address]).toEqual(['scan', '/scan']);
   });
 
   it('stays on that screen when it was opened with it from somewhere else', async () => {
@@ -341,6 +358,34 @@ describe('a sheet over a screen', () => {
     go('/more');
     tab.back();
     expect([screen().name, screen().query.has('add')]).toEqual(['wishes', false]);
+  });
+});
+
+describe('while one screen makes way for the next', () => {
+  it('a tap on the bar still counts, and one beside it does not', async () => {
+    const { go } = await open();
+    let arrived = () => {};
+    const page = { dataset: {} };
+    const link = { click: vi.fn(), closest: () => link, getBoundingClientRect: () => ({ left: 0, right: 80, top: 800, bottom: 860 }) };
+    vi.stubGlobal('document', {
+      visibilityState: 'visible',
+      documentElement: page,
+      querySelector: () => null,
+      querySelectorAll: () => [link],
+      startViewTransition: () => ({ finished: new Promise<void>((done) => (arrived = done)) }),
+    });
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const tap = (clientX: number, target: unknown = page) => window.dispatchEvent(Object.defineProperty(Object.assign(new Event('click'), { clientX, clientY: 810 }), 'target', { value: target }));
+    go('/books');
+    tap(120);
+    tap(40, link); // that one was hit
+    expect(link.click).not.toHaveBeenCalled();
+    tap(40);
+    expect(link.click).toHaveBeenCalledTimes(1);
+    arrived();
+    await new Promise((next) => setTimeout(next));
+    tap(40);
+    expect(link.click).toHaveBeenCalledTimes(1);
   });
 });
 

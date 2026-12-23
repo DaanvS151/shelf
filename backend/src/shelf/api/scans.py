@@ -6,8 +6,8 @@ import asyncio
 import json
 import logging
 import uuid
-from collections.abc import Sequence
-from typing import Annotated, Any
+from collections.abc import Container, Sequence
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
@@ -31,17 +31,20 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate, ItemKind
 from shelf.imaging.frontview import photo_to_face
-from shelf.services.house import NewUnit, add_unit, remove_unit
+from shelf.imaging.io import load_image
+from shelf.services.house import NewUnit, add_unit, keep_view, remove_unit
 from shelf.services.in_hand import book_of, in_hand, is_placed, other_shelf
 from shelf.services.lens import own
 from shelf.services.library_view import LibraryView
-from shelf.services.scans import ScanError, UnknownPlaceError, open_photo
+from shelf.services.scans import ScanError, UnknownPlaceError, open_photo, what_stops_undo
 from shelf.services.snapshot import question_for_the_app
+from shelf.storage import FileKind
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["scanning"])
 
 MAX_PHOTO_BYTES = 40 * 1024 * 1024
+VIEW_MAX_SIDE, VIEW_QUALITY = 1600, 80  # it fills the top of a phone, and has to be there at once
 CORNERS = TypeAdapter(list[tuple[float, float]])
 
 
@@ -70,7 +73,10 @@ def _scan(db: Session, visitor: VisitorDep, scan_id: uuid.UUID) -> ScanSession:
     return scan
 
 
-def _summary(db: Session, scan: ScanSession, photos: Sequence[Capture]) -> dict[str, Any]:
+def _summary(
+    db: Session, scan: ScanSession, photos: Sequence[Capture], stuck: Container[uuid.UUID]
+) -> dict[str, Any]:
+    """``stuck``: the scans that can't be undone any more."""
     report = scan.change_report or {}
     overview = bool(photos) and all(p.kind == CaptureKind.OVERVIEW for p in photos)
     lost = report.get("failed_photos", 0) + report.get("unplaced_photos", 0)
@@ -91,6 +97,7 @@ def _summary(db: Session, scan: ScanSession, photos: Sequence[Capture]) -> dict[
         "books": report.get("books"),
         "note": report.get("note"),
         "overview": overview,
+        "undoable": scan.status == ScanStatus.DONE and scan.id not in stuck,
     }
 
 
@@ -127,7 +134,7 @@ def scan_card(db: Session, scan: ScanSession, view: LibraryView | None = None) -
         elif held is None and view is not None:
             photo["elsewhere"] = _elsewhere(p, seen[p.id], view)
     return {
-        **_summary(db, scan, photos),
+        **_summary(db, scan, photos, what_stops_undo(db, [scan])),
         "captures": captures,
         "entries": (scan.change_report or {}).get("entries", []),
     }
@@ -192,7 +199,8 @@ def scans(visitor: VisitorDep, db: DbDep) -> list[dict[str, Any]]:
     for photo in db.scalars(select(Capture).where(Capture.scan_session_id.in_(photos))):
         if photo.scan_session_id:
             photos[photo.scan_session_id].append(photo)
-    return [_summary(db, s, photos[s.id]) for s in rows]
+    stuck = what_stops_undo(db, rows)
+    return [_summary(db, s, photos[s.id], stuck) for s in rows]
 
 
 @router.post("/scans")
@@ -550,6 +558,31 @@ async def whole_again(
     await services.jobs.photo_added(capture_id)
     await services.jobs.finish_scan(scan_id)
     return {"scan": str(scan_id)}
+
+
+@router.put("/units/{unit_id}/view/{time}")
+async def view(
+    unit_id: uuid.UUID,
+    time: Literal["day", "evening"],
+    services: ServicesDep,
+    visitor: VisitorDep,
+    photo: Annotated[UploadFile, File()],
+    of: Annotated[str, Form(min_length=1, max_length=64)],
+) -> dict[str, bool]:
+    """The bookcase in its room, as a phone drew it in 3D: other screens show that at once."""
+    data = await photo_bytes(photo)
+
+    def keep() -> None:
+        try:
+            image = load_image(data, max_side=VIEW_MAX_SIDE)
+        except ValueError as exc:
+            raise ScanError("That file isn't a picture I can open") from exc
+        key = services.storage.put_image(FileKind.VIEW, image, VIEW_QUALITY)
+        with services.sessions.begin() as db:
+            keep_view(db, visitor.library_id, unit_id, time, key, of)
+
+    await asyncio.to_thread(keep)
+    return {"ok": True}
 
 
 @router.delete("/units/{unit_id}")

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from shelf.ai.librarian import Citations, LibrarianDeps, half_read
+from shelf.ai.librarian import Citations, LibrarianDeps, half_read, perhaps_here
 from shelf.services.library_view import LibraryView
 
 WORKS = {"w-dune": 1, "w-emma": 2, "w-kim": 13}
@@ -91,6 +91,24 @@ def test_a_book_they_asked_to_put_on_the_list_goes_there_at_once(mark):
         events = pieces(*parts)
         assert said(events) == "Stoner is on it."
         assert ("wish", {"title": "Stoner", "author": "John Williams", "put": True}) in events
+
+
+@pytest.mark.parametrize(
+    "mark",
+    ["[-Stoner | John Williams]", "[ - Stoner by John Williams]", "[\u2013Stoner|John Williams]"],
+)
+def test_a_book_they_asked_to_take_off_the_list(mark):
+    for parts in ([f"Stoner {mark} is off it."], list(f"Stoner {mark} is off it.")):
+        events = pieces(*parts)
+        assert said(events) == "Stoner is off it."
+        assert ("wish", {"title": "Stoner", "author": "John Williams", "off": True}) in events
+
+
+def test_the_article_of_an_afrikaans_title_is_no_quote():
+    for mark in ("[+'n Huis vir Nadia | Dalene Matthee]", '[+"\'n Huis vir Nadia"]'):
+        [(_, book)] = [e for e in pieces(mark) if e[0] == "wish"]
+        assert book["title"] == "'n Huis vir Nadia"
+    assert ("wish", {"title": "Stoner"}) in pieces("[+'Stoner']")
 
 
 def test_brackets_that_are_no_mark_stay():
@@ -225,14 +243,42 @@ def test_half_read_spines_are_known_as_not_confirmed():
     home = snapshot()
     home["items"][1]["label"] = "Shantaram"
     where = home["items"][1]["where"]
-    guess = {"candidate": {"title": "The Great Hunt"}}
+    guess = {"candidate": {"title": "Herman Melville: Treasury", "contents": ["Moby Dick"]}}
     home["items"].append(
         {"id": "i3", "kind": "book", "shelf": "s1", "where": where, "question": guess}
     )
     home["items"].append(
         {"id": "i4", "kind": "prop", "shelf": "s1", "where": where, "label": "Owl"}
     )
-    assert half_read(LibraryView(home)) == {
-        "Loft, Pine, top shelf": ["Shantaram", "The Great Hunt"]
+    numbers = {"w1": 1}
+    assert half_read(LibraryView(home), numbers) == {
+        "Loft, Pine, top shelf": [
+            "s2 Shantaram",
+            "s3 Herman Melville: Treasury (in it: Moby Dick)",
+        ]
     }
-    assert half_read(LibraryView(snapshot())) == {}
+    assert [v for k, v in Citations(numbers).feed("Moby Dick [s3].") if k == "thing"] == ["i3"]
+    assert half_read(LibraryView(snapshot()), {}) == {}
+
+
+def test_an_unconfirmed_spine_with_the_title_they_ask_for_is_pointed_out():
+    where = {"room": "Study", "unit": "Oak bookcase", "shelf": "top"}
+    book = {"kind": "book", "shelf": "s1", "where": where}
+    melville = {"title": "Herman Melville: Treasury", "contents": ["Moby Dick", "Billy Budd"]}
+    home = snapshot()
+    home["items"] += [
+        {**book, "id": "i1", "label": "The Lost Symbol"},
+        {**book, "id": "i2", "label": "A Crown of Swords (The Wheel of Time, Book 7)"},
+        {**book, "id": "i3", "question": {"candidate": melville}},
+        {**book, "id": "i4", "label": "Dust"},
+    ]
+    view, numbers = LibraryView(home), {"w-dune": 1}
+    here = perhaps_here(view, numbers, "Put lost symbol and MOBY-DICK on my list, please")
+    assert here.endswith("probably here: The Lost Symbol [s2]; Moby Dick [s3].)")
+    assert "A Crown of Swords" in perhaps_here(view, numbers, "do we have a crown of swords?")
+    assert perhaps_here(view, numbers, "Put The Lost World on it. It is dusty.") == ""
+
+
+def test_an_empty_wish_list_is_known_to_be_empty():
+    text = LibraryView({**snapshot(), "wishlist": []}).catalogue({})
+    assert "## On the wish list, not in the house\nNothing." in text

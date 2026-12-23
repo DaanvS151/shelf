@@ -216,7 +216,7 @@ describe('a spine that can’t be read, in a row that moved', () => {
   });
 
   it('is still that book next to one that was never read', async () => {
-    expect(await after(['Dune', 'Emma', 'Stoner', 'Mort', '?Iliad', '?Odyssey'], LOOKS, 1, 'Iliad')).toEqual({ there: ['Dune', 'Emma', 'Stoner', 'Mort', 'Not read yet', 'Odyssey'], missing: ['Beloved'] });
+    expect(await after(['Dune', 'Emma', 'Stoner', 'Mort', '?Iliad', '?Odyssey'], LOOKS, 1, 'Iliad')).toEqual({ there: ['Dune', 'Emma', 'Stoner', 'Mort', 'No name yet', 'Odyssey'], missing: ['Beloved'] });
   });
 
   it('is the one that stood there when nothing moved, though its colour is more like that of the next one', async () => {
@@ -234,7 +234,7 @@ describe('a spine that can’t be read, in a row that moved', () => {
     ['one that looks like two that stood there', ['Dune', 'Aeneid', 'Ramayana', '?Stoner', 'Beloved', 'Mort', 'Iliad', 'Odyssey'], { ...LOOKS, Emma: LOOKS.Stoner }, 'Stoner'],
   ])('is left for later when it may be another: %s', async (_, titles, looks, gone) => {
     const { there, missing } = await after(titles, looks);
-    expect(there).toEqual(titles.map((t) => (t.startsWith('?') ? 'Not read yet' : t)));
+    expect(there).toEqual(titles.map((t) => (t.startsWith('?') ? 'No name yet' : t)));
     expect(missing).toContain(gone);
   });
 });

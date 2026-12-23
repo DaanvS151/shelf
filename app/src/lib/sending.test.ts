@@ -2,14 +2,15 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, HttpError, Offline, type Capture, type Scan } from '../api';
 import { local } from '../data/local';
-import { allSent, forget, forgetPhotos, leaveOut, moveTo, send, sendAgain, tidy, tooLate, useShots } from './sending';
+import { allSent, begin, beginAgain, forget, forgetPhotos, leaveOut, moveTo, NEXT, send, sendAgain, tidy, tooLate, useShots } from './sending';
 
 const told = vi.hoisted(() => [] as string[]);
 // Outside a component the hook only has to hand over what there is now.
 vi.mock('react', async (original) => ({ ...(await original<typeof import('react')>()), useSyncExternalStore: (look: (l: () => void) => void, now: () => unknown) => (look(() => {}), now()) }));
 vi.mock('../components/Toasts', () => ({ toast: (text: string) => void told.push(text) }));
 
-vi.stubGlobal('indexedDB', new IDBFactory());
+const phone = new IDBFactory();
+vi.stubGlobal('indexedDB', phone);
 vi.stubGlobal('IDBKeyRange', IDBKeyRange);
 
 /** This part of the app after it was closed and opened again, with what stood on the phone. */
@@ -188,7 +189,7 @@ describe('photos on their way to a scan', () => {
     expect([drawn.width, drawn.height]).toEqual([4096, 3072]);
     expect(there).toEqual({ thirteen: ['small'] });
     vi.unstubAllGlobals();
-    vi.stubGlobal('indexedDB', new IDBFactory());
+    vi.stubGlobal('indexedDB', phone);
     vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   });
 
@@ -198,5 +199,39 @@ describe('photos on their way to a scan', () => {
     await allSent('fourteen');
     forget('fourteen', 'c1');
     expect(shotsOf('fourteen')).toEqual(['c2']);
+  });
+});
+
+describe('photos that are there before their scan', () => {
+  const scan = (id: string) => vi.spyOn(api, 'startScan').mockResolvedValue({ id } as Scan);
+
+  it('go to the scan that begins with them', async () => {
+    scan('eleven');
+    expect(await begin([photo('a')], 'top')).toBe('eleven');
+    await allSent('eleven');
+    expect(there).toEqual({ eleven: ['a'] });
+    expect(api.addPhoto).toHaveBeenCalledWith('eleven', expect.anything(), 'top');
+    expect(await kept()).toBe(0);
+  });
+
+  it('are kept when no scan can begin, and go to the first one that can', async () => {
+    vi.spyOn(api, 'startScan').mockRejectedValue(new Offline());
+    await expect(begin([photo('a'), photo('b')], 'top')).rejects.toThrow();
+    expect(useShots(NEXT)).toMatchObject([{ late: true, shelf: 'top' }, { late: true }]);
+    expect(await kept()).toBe(2);
+    scan('twelve');
+    await beginAgain(NEXT);
+    await allSent('twelve');
+    expect(there).toEqual({ twelve: ['a', 'b'] });
+    expect([useShots(NEXT), await kept()]).toEqual([[], 0]);
+  });
+
+  it('are still there when the app was closed before the server answered', async () => {
+    vi.spyOn(api, 'startScan').mockReturnValue(new Promise(() => {}));
+    void begin([photo('a')], 'top');
+    await vi.waitFor(async () => expect(await kept()).toBe(1));
+    const { resume, useLate } = await reopened();
+    await resume();
+    expect(useLate()).toBe(NEXT);
   });
 });

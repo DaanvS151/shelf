@@ -41,6 +41,8 @@ from shelf.db.models import (
     Room,
     Series,
     SeriesEntry,
+    Slip,
+    SlipState,
     Unit,
     UserBookState,
     WishlistItem,
@@ -59,7 +61,7 @@ from shelf.metadata.matching import (
 )
 from shelf.metadata.text import plain_text
 from shelf.pipeline.compartment import Seen, describe
-from shelf.services.scans import _short_name
+from shelf.services.scans import _short_name, day
 
 FORMAT = 1
 MIN_SERIES_VOLUMES = 2
@@ -99,6 +101,7 @@ def build_snapshot(
         "items": _items(db, library_id, best),
         "states": _states(db, library_id, works),
         "wishlist": _wishlist(db, library_id, [w for w in works if w["id"] in owned], authors),
+        "slips": _slips(db, library_id, {c["id"] for c in copies}),
     }
 
 
@@ -192,6 +195,32 @@ def _wishlist(
     ]
 
 
+def _slips(db: Session, library_id: uuid.UUID, copies: set[str]) -> list[dict[str, Any]]:
+    """Also what was thrown away: the app has to know on which day a slip last came out, and Undo
+    brings one back."""
+    return [
+        clean(
+            {
+                "id": str(s.id),
+                "copy": str(s.copy_id),
+                "who": s.who,
+                "text": s.text,
+                "under": s.under,
+                "talk": s.talk,
+                "state": s.state.value,
+                "out": s.came_out.isoformat() if s.came_out else None,
+                "made": day(s.created_at).isoformat(),
+            }
+        )
+        for s in db.scalars(
+            select(Slip)
+            .where(Slip.library_id == library_id, Slip.state != SlipState.NONE)
+            .order_by(Slip.created_at, Slip.id)
+        )
+        if str(s.copy_id) in copies
+    ]
+
+
 # ------------------------------------------------------------------------------ places
 
 
@@ -223,6 +252,7 @@ def _units(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
                     }
                     if overview and overview.homography
                     else None,
+                    "view": unit.view,
                     "compartments": [
                         clean(
                             {
@@ -349,6 +379,7 @@ def _seen(p: Placement) -> Seen:
         capture_id="",
         kind=p.kind,
         orientation=p.orientation,
+        lean_deg=p.lean_deg,
         box=Box.model_validate(p.box) if p.box else None,
         index=p.reading_order,
         compartment_id=str(p.compartment_id),

@@ -1,0 +1,399 @@
+/* Slips of paper in books, and the librarians as figures cut out of paper. */
+@font-face {
+  font-family: 'Printed';
+  src: url('./fonts/kalam-latin-300-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Joined';
+  src: url('./fonts/cedarville-cursive-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  /* by night it is the same paper, with less light on it */
+  --paper: light-dark(#f6efdd, #e7dcc3);
+  --paper-low: light-dark(#e6dabd, #cdbf9f);
+}
+
+/* ---------------------------------------------------------------------------- figures */
+
+.figure {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  perspective: 700px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.5)) drop-shadow(2px 4px 3px rgb(6 12 18 / 0.42));
+}
+.figure i {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .figure i {
+    animation: tip-up 520ms cubic-bezier(0.3, 0.6, 0.3, 1) backwards;
+  }
+  .figure i.is-turned {
+    animation: turn-over 300ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+}
+@keyframes tip-up {
+  from {
+    transform: rotateX(-86deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  62% {
+    transform: rotateX(9deg) rotate(1.5deg);
+  }
+  82% {
+    transform: rotateX(-3deg) rotate(-0.8deg);
+  }
+}
+@keyframes turn-over {
+  from {
+    transform: rotateY(-90deg);
+  }
+  70% {
+    transform: rotateY(8deg);
+  }
+}
+
+/* ------------------------------------------------------------------------ handwriting */
+
+.hand {
+  font-size: calc(1em * var(--script, 1));
+  overflow-wrap: break-word;
+}
+.hand--printed {
+  font-family: 'Printed', cursive;
+}
+.hand--joined {
+  font-family: 'Joined', cursive;
+  font-size: calc(0.98em * var(--script, 1));
+}
+
+/* ------------------------------------------------------------------- out of the book */
+
+/* As large as the book it belongs to and slanting along with it; only the strip can be touched. */
+.row__slip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.slipout {
+  position: absolute;
+  left: calc(50% - 22px);
+  top: -37px;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+.slipout > span {
+  position: absolute;
+  left: calc(50% - var(--wide) / 2 - 3px);
+  bottom: 7px;
+  width: calc(var(--wide) + 6px);
+  height: 26px;
+  overflow: hidden;
+}
+.slipout i {
+  position: absolute;
+  left: 3px;
+  bottom: -5px;
+  width: var(--wide);
+  height: 28px;
+  border-radius: 1px 1.5px 0 0;
+  background:
+    linear-gradient(to top, rgb(40 28 10 / 0.5), transparent 9px),
+    repeating-linear-gradient(transparent 0 3px, rgb(52 60 78 / 0.36) 3px 4px) 2px 4px / calc(100% - 4px) 13px no-repeat,
+    linear-gradient(100deg, var(--paper), var(--paper-low));
+  box-shadow: 1px 1px 2px rgb(6 12 18 / 0.5);
+  rotate: 3deg;
+  transform-origin: 50% 100%;
+}
+.slipout--lies {
+  left: auto;
+  right: -37px;
+  top: calc(50% - 22px);
+}
+.slipout--lies > span {
+  left: 7px;
+  bottom: calc(50% - var(--wide) / 2 - 3px);
+  width: 26px;
+  height: calc(var(--wide) + 6px);
+}
+.slipout--lies i {
+  left: -5px;
+  bottom: 3px;
+  width: 28px;
+  height: max(7px, var(--wide) * 0.7);
+  rotate: 3deg;
+  transform-origin: 0 50%;
+}
+.is-held > span {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slipout i {
+    animation: peep 900ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+}
+@keyframes peep {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* On its own page: behind the cover, half out. */
+.book__holds {
+  position: relative;
+  isolation: isolate;
+}
+.slipin {
+  position: absolute;
+  z-index: -1;
+  right: calc(14px + var(--n) * 50px);
+  top: -46px; /* the greater part of what can be touched is above the cover */
+  width: 62px;
+  height: 73px;
+}
+.slipin > span {
+  position: absolute;
+  inset: 21px 6px 0;
+  overflow: hidden;
+  padding: 3px 5px;
+  border-radius: 1px 2px 0 0;
+  background: linear-gradient(100deg, var(--paper), var(--paper-low));
+  box-shadow: 1px 2px 4px rgb(6 12 18 / 0.45);
+  rotate: calc(4deg - var(--n) * 7deg);
+  font-size: 9.5px;
+  line-height: 1.15;
+  text-align: left;
+}
+.slipin .hand {
+  display: block;
+}
+
+/* ---------------------------------------------------------------------- in your hands */
+
+.inhand {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.inhand::backdrop {
+  background: light-dark(rgb(31 50 66 / 0.86), rgb(9 16 23 / 0.88));
+  backdrop-filter: blur(3px);
+}
+.inhand__stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 100%;
+  padding: calc(130px + env(safe-area-inset-top)) var(--side) calc(28px + env(safe-area-inset-bottom));
+}
+.inhand__paper {
+  position: relative;
+  width: min(100%, 340px);
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.35)) drop-shadow(0 2px 2px rgb(6 12 18 / 0.35)) drop-shadow(5px 16px 16px rgb(6 12 18 / 0.45));
+  rotate: -1.2deg;
+}
+.inhand__sheet {
+  min-height: 190px;
+  padding: 31px 24px 18px 26px;
+  background:
+    linear-gradient(transparent calc(50% - 1px), rgb(90 66 30 / 0.13) 50%, rgb(255 255 255 / 0.35) calc(50% + 1px), transparent calc(50% + 9px)),
+    linear-gradient(168deg, rgb(255 255 255 / 0.4), transparent 45%),
+    radial-gradient(120% 90% at 100% 100%, var(--paper-low), transparent 70%),
+    var(--paper);
+  /* cut off with scissors, by somebody in a hurry */
+  clip-path: polygon(0.3% 1.2%, 38% 0, 71% 1%, 99.6% 0.2%, 100% 46%, 99.2% 99%, 60% 100%, 27% 99%, 0.6% 99.8%, 0 52%);
+  font-size: 25px;
+  line-height: 1.28;
+}
+.inhand__legs {
+  /* the words go round their legs */
+  float: right;
+  width: 94px;
+  margin: -31px -8px 0 6px;
+}
+.inhand__writer {
+  position: absolute;
+  z-index: 1;
+  right: 18px;
+}
+.inhand__name {
+  margin-top: 6px;
+  font-size: 0.72em;
+  text-align: right;
+  opacity: 0.78;
+}
+.inhand__under {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 10px -8px -12px -14px;
+  font-size: 21px;
+}
+.inhand__under p {
+  flex: 1;
+  padding-bottom: 14px;
+}
+.inhand__under .inhand__name {
+  display: block;
+}
+.inhand__from {
+  max-width: 320px;
+  margin-top: 22px;
+  color: var(--on-wall-2);
+  font: 500 15px/1.35 var(--title);
+  text-align: center;
+  text-wrap: balance;
+}
+.inhand__do {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.inhand__do .button {
+  background: var(--on-wall);
+  color: #17222c;
+}
+.inhand__do .round {
+  background: rgb(255 255 255 / 0.14);
+  color: var(--on-wall);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inhand.is-here .inhand__paper {
+    animation: pull-out 680ms cubic-bezier(0.25, 0.7, 0.25, 1) backwards;
+  }
+  .inhand.is-here::backdrop,
+  .inhand__from,
+  .inhand__do {
+    animation: fade-in 420ms backwards;
+  }
+  .inhand__from,
+  .inhand__do {
+    animation-delay: 420ms;
+  }
+  .inhand .figure i {
+    animation-delay: 480ms;
+  }
+  .inhand .inhand__under .figure i {
+    animation-delay: 760ms;
+  }
+  .inhand--back.is-here .inhand__paper {
+    animation: put-in 280ms cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
+  }
+  .inhand--away.is-here .inhand__paper {
+    animation: drop-it 280ms cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+  }
+  .inhand--back::backdrop,
+  .inhand--away::backdrop {
+    opacity: 0;
+    transition: opacity 280ms;
+  }
+  .inhand--back :is(.inhand__from, .inhand__do),
+  .inhand--away :is(.inhand__from, .inhand__do) {
+    opacity: 0;
+  }
+}
+/* Edge on out of the book, and only then round to whoever pulls. */
+@keyframes pull-out {
+  from {
+    transform: translate(var(--from-x, 0), var(--from-y, 40px)) perspective(900px) rotateY(0) scale(0.045, 0.09);
+  }
+  32% {
+    transform: translate(var(--from-x, 0), calc(var(--from-y, 40px) - 54px)) perspective(900px) rotateY(62deg) scale(0.16, 0.3);
+  }
+}
+@keyframes put-in {
+  to {
+    transform: translate(var(--from-x, 0), var(--from-y, 40px)) perspective(900px) rotateY(50deg) scale(0.045, 0.09);
+    opacity: 0.6;
+  }
+}
+@keyframes drop-it {
+  to {
+    transform: translateY(46vh) rotate(14deg) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The slip a talk began with. */
+.on-slip > div > p {
+  padding: 10px 14px;
+  border-radius: 2px;
+  background: linear-gradient(168deg, var(--paper), var(--paper-low));
+  box-shadow: 1px 2px 5px rgb(6 12 18 / 0.25);
+  font-size: 20px;
+  line-height: 1.3;
+  rotate: -0.6deg;
+}
+
+/* ------------------------------------------------------------------------- the switch */
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.switch > span {
+  flex: 1;
+}
+.switch b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+}
+.switch input {
+  appearance: none;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  cursor: pointer;
+  transition: background var(--quick);
+}
+.switch input::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(6 12 18 / 0.4);
+  transition: translate var(--quick);
+}
+.switch input:checked {
+  background: light-dark(#36566f, #6f97b5);
+}
+.switch input:checked::before {
+  translate: 20px 0;
+}

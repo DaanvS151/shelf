@@ -36,10 +36,23 @@ label:focus-within:has(.unseen:focus-visible) {
 }
 .page--head p:not(.buttons) {
   max-width: 54ch;
+  text-wrap: pretty;
   color: var(--on-wall-2);
 }
 .page--head .buttons {
   margin-top: 6px;
+}
+.page--head .textlink {
+  color: var(--on-wall);
+}
+/* Two that don't fit beside each other are as wide as each other. The name of a shelf may take two lines: the drawing over it stays where it is. */
+@media (max-width: 400px) {
+  .page--head .buttons > .button {
+    flex: 1 0 auto;
+  }
+  .picker__put {
+    min-height: 68px;
+  }
 }
 .wide__label {
   display: flex;
@@ -143,6 +156,18 @@ details.more[open] > summary::after {
 .changed + .log {
   margin-top: 6px;
 }
+.changed + .log > li:first-child > * {
+  border-top: 0;
+}
+/* Earlier scans: where, and under it when and what came of it. */
+.log--scans > li > * {
+  display: grid;
+  gap: 1px;
+}
+.log--scans span {
+  max-width: none;
+  text-align: left;
+}
 /* A long report: the way back stays in sight. */
 .report > .topbar {
   background: var(--wall);
@@ -163,6 +188,14 @@ details.more[open] > summary::after {
   height: 20px;
   background: var(--ribbon-solid);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+/* Out of the side of one in a stack, where no other book is in its way. */
+.row__book.is-lying::before {
+  top: calc(50% - 4px);
+  left: -10px;
+  width: 20px;
+  height: 8px;
+  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
 }
 
 /* ------------------------------------------------------------------- viewfinder */
@@ -209,7 +242,10 @@ details.more[open] > summary::after {
   line-height: 1.3;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
 }
-.finder__top > :last-child:not(.finder__aim, .finder__say) {
+.finder__aim {
+  min-height: 48px;
+}
+.finder__top > :last-child:not(:first-child, .finder__aim, .finder__say) {
   grid-column: 3;
 }
 .finder__flash {
@@ -271,12 +307,15 @@ details.more[open] > summary::after {
 .finder__none .finder__map .drawing {
   height: clamp(90px, 19dvh, 170px);
 }
-.finder__map span {
-  display: block;
-  padding-top: 6px;
+/* The next one: only a suggestion, so a line round it and not a colour. */
+.finder__map .drawing__shelf.is-now {
+  stroke: #ff9a9e;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+.shooting__how .textlink {
+  margin-top: -8px;
   color: #bcd6ea;
-  font-size: 14.5px;
-  font-weight: 600;
 }
 
 .shutter {
@@ -422,7 +461,9 @@ details.more[open] > summary::after {
 }
 
 .shooting__how {
+  align-content: safe center;
   justify-items: center;
+  overflow-y: auto;
   text-align: center;
 }
 .shooting__how p {
@@ -432,6 +473,20 @@ details.more[open] > summary::after {
 .goodphoto {
   width: min(100%, 300px);
   margin-bottom: 18px;
+}
+/* A small phone, or large letters: the words and the way to choose a shelf come before the drawing. */
+@media (max-height: 700px) {
+  .shooting__how {
+    gap: 8px;
+    padding-block: 52px 12px;
+  }
+  .finder__none .finder__map .drawing {
+    height: 72px;
+  }
+  .goodphoto {
+    width: 150px;
+    margin-bottom: 0;
+  }
 }
 .goodphoto__board {
   stroke: #2c363d;
@@ -858,45 +913,6 @@ details.more[open] > summary::after {
   }
 }
 
-.marks {
-  position: absolute;
-  inset: 0;
-}
-.mark {
-  position: absolute;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6);
-  animation: fade 0.35s both;
-}
-.mark.is-have {
-  box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 100vmax transparent;
-  background: rgb(122 176 214 / 0.2);
-}
-.mark.is-gap,
-.mark.is-wish {
-  box-shadow: inset 0 0 0 3px #f0777c;
-  background: rgb(179 32 44 / 0.16);
-}
-.mark.is-marked {
-  background: rgb(255 255 255 / 0.3);
-}
-/* Half over the foot of a spine, or the end of one that lies, so it hides no title. Never wider than the book. */
-.mark .badge {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: clamp(13px, var(--thick), 24px);
-  height: clamp(13px, var(--thick), 24px);
-  translate: -50% 50%;
-}
-.mark.is-lying .badge {
-  inset: 50% 0 auto auto;
-  translate: 50% -50%;
-}
-.mark .badge svg.lucide {
-  width: 64%;
-  height: 64%;
-}
 /* Looking for one book: it stands in the light, and the line round it is drawn by hand. */
 .pointer {
   position: absolute;
@@ -1017,8 +1033,8 @@ details.more[open] > summary::after {
 }
 .verdict {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 16px;
   padding: 16px 0;
 }
 .verdict > .cover {
@@ -1026,6 +1042,8 @@ details.more[open] > summary::after {
 }
 .verdict__text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   align-content: start;
   gap: 2px;
   font-size: 15px;
@@ -1033,8 +1051,13 @@ details.more[open] > summary::after {
 .verdict__text > p {
   color: var(--ink-2);
 }
+/* A very long title may not push the buttons off a small screen. */
 .verdict h3 {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 .verdict .verdict__head {
   display: flex;
@@ -1050,8 +1073,11 @@ details.more[open] > summary::after {
 .verdict__buttons {
   display: flex;
   flex-wrap: wrap;
+  grid-column: 1 / -1;
   gap: 8px;
-  margin-top: 10px;
+}
+.verdict__buttons:empty {
+  display: none;
 }
 .chip {
   display: inline-flex;
@@ -1243,6 +1269,7 @@ li.is-marked .chip {
 }
 .wished li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 11px;
   padding: 8px 8px 8px 9px;
@@ -1253,7 +1280,7 @@ li.is-marked .chip {
 }
 .wished li > span:not(.cover) {
   display: grid;
-  flex: 1;
+  flex: 1 1 100px;
   min-width: 0;
   font-size: 14.5px;
   line-height: 1.3;
@@ -1264,9 +1291,9 @@ li.is-marked .chip {
 }
 .wished .chip {
   flex: none;
+  margin-left: auto;
 }
 .wished .chip.is-on {
-  background: none;
   color: var(--ink-2);
 }
 /* The books in an answer, always in sight; swipe for more. */
@@ -1312,7 +1339,13 @@ li.is-marked .chip {
   background: var(--wall);
   color: #fff;
 }
-.mentioned a > span:not(.mentioned__thing, .cover) {
+.mentioned__spine {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+}
+.mentioned a > span:not(.mentioned__thing, .mentioned__spine, .cover) {
   flex: 1;
   display: grid;
   min-width: 0;
@@ -1356,7 +1389,7 @@ li.is-marked .chip {
   padding-top: 12px;
 }
 /* The buttons are down here, so what was done is told over the photo. */
-:root:has(.lens.is-open) .toasts {
+:root:has(.lens) .toasts {
   inset: calc(66px + env(safe-area-inset-top)) 14px auto;
 }
 .lens.is-blind .answer__heard {
@@ -1384,6 +1417,9 @@ li.is-marked .chip {
     max-height: none;
     margin: 0 0 0 -18px;
     border-radius: 20px 0 0 20px;
+  }
+  .lens.is-open .finder .finder__top {
+    right: 18px;
   }
   .lens.is-blind {
     grid-template: 1fr / 1fr;
@@ -1471,22 +1507,85 @@ li.is-marked .chip {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 2px 18px;
+  gap: 0 18px;
+}
+.review__else:empty {
+  display: none;
+}
+.review__else .textlink {
+  font-size: 14.5px;
+}
+.review__why h2 {
+  font-size: 17px;
+}
+.review__why p {
+  color: var(--ink-2);
+}
+/* On a phone the answers stay where the thumb is, whatever is above them. */
+@media (max-width: 759px) {
+  .review {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    margin-bottom: calc(var(--nav) * -1);
+  }
+  .review__card,
+  .review .page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .review .page {
+    gap: 14px;
+    padding-top: 14px;
+    padding-bottom: 0;
+  }
+  .review .place {
+    aspect-ratio: auto;
+    height: clamp(120px, 24dvh, 210px);
+  }
+  .review .closer {
+    padding-block: 12px;
+  }
+  .review__foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto calc(var(--side) * -1) 0;
+    padding: 12px var(--side) env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
 }
 .textlink {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
+  text-wrap: balance;
 }
 .textlink svg.lucide {
   width: 19px;
   height: 19px;
 }
 
+.found {
+  display: grid;
+  gap: 8px;
+}
 .found h3 {
   margin-top: 4px;
   font-size: 17px;
+}
+/* What was found is the answer, and has to look like something to tap. */
+.found .bookrow {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--card);
+}
+.found .bookrow > svg {
+  color: var(--ink-2);
 }
 
 /* --------------------------------------------------------------------- a new place */
@@ -1510,6 +1609,11 @@ li.is-marked .chip {
   max-height: 44dvh;
   border-radius: var(--round);
   animation: breathe 0.9s ease-in-out infinite alternate;
+}
+.place-new__unsent {
+  max-height: 44dvh;
+  margin-inline: auto;
+  border-radius: var(--round);
 }
 .place-new:has(.stage) {
   height: 100dvh;
@@ -1570,6 +1674,12 @@ li.is-marked .chip {
 .stage--plain .stage__front {
   stroke: var(--ink);
   filter: none;
+}
+.stage__line {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.8);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.8));
 }
 .stage__front.is-bad {
   stroke: #f0777c;

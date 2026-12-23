@@ -31,9 +31,9 @@ describe('what the lens looks at', () => {
     reads([dune]);
     const lens = new Looking();
     lens.enter('');
-    lens.told = vi.fn();
+    const told = vi.fn();
+    lens.attend(told);
     const seen = lens.see({ photo });
-    const { told } = lens;
     lens.leave();
     await seen;
     expect(told).not.toHaveBeenCalled(); // nobody is there to hear it
@@ -144,17 +144,57 @@ describe('what the lens looks at', () => {
     expect(lens.look?.added).toEqual({});
   });
 
-  it('starts anew when somebody comes with a question, unless they come back to it', async () => {
-    reads([dune]);
+  it('is a new photo when somebody opens it anew, unless they haven’t seen the answer yet', async () => {
+    let answer: (books: Verdict[]) => void = () => undefined;
+    vi.spyOn(api, 'lens').mockReset().mockImplementation(() => new Promise((done) => (answer = (books) => done({ books, seconds: 1 }))));
     const lens = new Looking();
-    expect(lens.enter('What next?', undefined, true)).toBe(false);
-    lens.talk(true);
+    lens.enter('');
+    lens.attend(() => {});
+    const seen = lens.see({ photo });
+    lens.leave(); // before the photo is even there
+    expect(lens.waits()).toBe(false);
+    expect(lens.enter('', undefined, false)).toBe(true);
     lens.leave();
-    expect(lens.enter('What next?')).toBe(true);
-    expect(lens.talking).toBe(true);
+    await rest();
+    answer([dune]);
+    await seen;
+    expect(lens.waits()).toBe(true);
+    expect(lens.enter('', undefined, false)).toBe(true);
+    lens.attend(() => {});
+    expect(lens.waits()).toBe(false);
     lens.leave();
-    expect(lens.enter('What next?', undefined, true)).toBe(false);
-    expect(lens.talking).toBe(false);
+    expect(lens.enter('')).toBe(true); // back from the page of the book
+    expect(lens.enter('', undefined, false)).toBe(false);
+    expect(lens.look).toBeUndefined();
+  });
+
+  it('keeps a photo that waits for the connection', async () => {
+    reads(new Offline(), new Error('Too busy'));
+    const lens = new Looking();
+    lens.enter('');
+    lens.attend(() => {});
+    await lens.see({ photo });
+    lens.leave();
+    expect(lens.enter('', undefined, false)).toBe(true);
+    lens.attend(() => {});
+    lens.again();
+    await rest();
+    expect(lens.look?.trouble).toBe('Too busy');
+    expect(lens.enter('', undefined, false)).toBe(false);
+  });
+
+  it('shows ours when one of them is tapped in the photo', async () => {
+    reads([dune, dune]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ photo });
+    lens.mark(0);
+    expect(lens.look?.unfolded).toBeUndefined();
+    lens.mark(1, true);
+    lens.mark(0);
+    expect(lens.look).toMatchObject({ marked: 0, unfolded: true });
+    lens.fold();
+    expect(lens.look?.unfolded).toBe(false);
   });
 
   it('is a new photo when that comes before the first was read', async () => {

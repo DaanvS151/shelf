@@ -84,6 +84,7 @@ async def test_another_family_sees_and_changes_nothing(client, home, sessions, t
         ("POST", f"/api/items/{item}/skip", {}),
         ("POST", f"/api/items/{item}/hint", {"json": {"text": "By Kafka"}}),
         ("GET", f"/api/units/{home.unit}/spines", {}),
+        ("PUT", f"/api/units/{home.unit}/view/day", {**picture, "data": {"of": "x"}}),
         ("DELETE", f"/api/units/{home.unit}", {}),
     ]:
         answer = others.request(method, path, **body)

@@ -1,0 +1,145 @@
+/**
+ * The one 3D room there is. The first screen shows it as a picture and the 3D view is where you
+ * walk in it, so going from one to the other is only another place on the page for the same canvas.
+ *
+ * This file is small and doesn't bring the 3D along: whoever wants the room made hands over `Stage`.
+ */
+import { api, HttpError, picture } from '../api';
+import { refresh } from '../data/store';
+import type { Library } from '../data/library';
+import type { Id, Item, Unit } from '../data/types';
+import { contents, markOf, STILL } from '../lib/view';
+import type { Hooks, Shown, Stage } from './stage';
+
+export interface Kept {
+  stage: Stage;
+  canvas: HTMLCanvasElement;
+  labels: HTMLElement;
+  /** What is drawn, or being drawn. */
+  shows?: { library: Library; unit: Unit; holds: string; there: boolean; whole: boolean; done: Promise<boolean> };
+  letGo?: ReturnType<typeof setTimeout>;
+}
+
+let kept: Kept | undefined;
+/** It stays for a while after you leave it, so back from a book you are where you were. */
+const KEEP = 120_000;
+
+/** Remembered while the app is open: the bookcase you were at. */
+export const lately: { unit?: Id } = {};
+
+/** The room, if it is there and still can be drawn. */
+export function room(): Kept | undefined {
+  if (kept?.stage.lost) throwAway(kept);
+  return kept;
+}
+
+/** Whether this bookcase stands in it, ready to be seen. */
+export const standsThere = (unit?: Id) => Boolean(room()?.shows?.there && kept!.shows!.unit.id === unit);
+
+function throwAway(room: Kept) {
+  clearTimeout(room.letGo);
+  room.stage.dispose();
+  if (kept === room) kept = undefined;
+}
+
+/** Takes the room for this screen; `Made` makes it when it isn't there. Throws where 3D can't be drawn. */
+export function take(hooks: Hooks, Made?: typeof Stage): Kept {
+  const mine = room() ?? (kept = build(hooks, Made!));
+  clearTimeout(mine.letGo);
+  wake(mine, hooks);
+  return mine;
+}
+
+/** On the screen again. While another bookcase is on its way it is still the one before that rests there. */
+export const wake = (mine: Kept, hooks: Hooks) =>
+  mine.stage.resume({
+    ...hooks,
+    rests: () => {
+      if (!mine.shows?.there) return;
+      keepStill(mine);
+      hooks.rests?.();
+    },
+  });
+
+/** Leaves the room to whoever comes next. */
+export function leave(mine: Kept) {
+  mine.stage.sleep();
+  mine.canvas.remove();
+  mine.labels.remove();
+  mine.letGo = setTimeout(() => throwAway(mine), KEEP);
+}
+
+function build(hooks: Hooks, Made: typeof Stage): Kept {
+  const canvas = document.createElement('canvas');
+  const labels = document.createElement('div');
+  labels.className = 'twin__plates';
+  labels.ariaHidden = 'true';
+  return { stage: new Made(canvas, labels, hooks), canvas, labels };
+}
+
+export const pictureOf = ({ item }: { item: Item }) => {
+  const name = item.art?.spine ?? item.image;
+  return name && picture(name);
+};
+
+/**
+ * Has this bookcase drawn, in the room that is there already or in its own. Resolves to false when
+ * another one was asked for meanwhile. What is being drawn goes on when a screen makes way for
+ * another. `still`: its picture is on the screen while you wait.
+ */
+export function showUnit(mine: Kept, library: Library, unit: Unit, still: boolean): Promise<boolean> {
+  const before = mine.shows;
+  const same = before?.unit.id === unit.id;
+  const holds = contents(library, unit);
+  if (same && before.holds === holds) return before.done;
+  lately.unit = unit.id;
+  const shows: Kept['shows'] = { library, unit, holds, there: same && before.there, whole: false, done: Promise.resolve(false) };
+  const current = () => mine.shows === shows;
+  shows.done = draw(mine.stage, library, unit, shows.there, still, current).then(
+    (whole) => {
+      if (!current()) return false;
+      Object.assign(shows, { there: true, whole, ...(!whole && { holds: '' }) }); // without all pictures we try again the next time
+      return true;
+    },
+    (error: unknown) => {
+      if (!current()) return false;
+      mine.shows = undefined;
+      throw error;
+    },
+  );
+  mine.shows = shows;
+  return shows.done;
+}
+
+/** False when it has to do without the pictures of its spines. */
+async function draw(on: Stage, library: Library, unit: Unit, same: boolean, still: boolean, current: () => boolean): Promise<boolean> {
+  const sheet = await api.spines(unit.id).catch(() => undefined);
+  if (!current()) return false;
+  const known = sheet && Object.keys(sheet.at).length > 0;
+  const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined, spine: pictureOf, still };
+  return (await (same ? on.refresh(shown) : on.show(shown))) && Boolean(sheet);
+}
+
+// ------------------------------------------------------------- the pictures of the first screen
+
+/** What was sent last for each: a book that goes and comes back makes a new picture both times. */
+const sent = new Map<string, string>();
+
+/** When something else stands there than in the picture we have, a new one is made and kept. */
+function keepStill({ stage, shows }: Kept) {
+  if (!shows?.whole) return;
+  const { library, unit } = shows;
+  const [time, of] = [stage.wish, markOf(library, unit)];
+  const key = unit.id + time;
+  if ((sent.get(key) ?? unit.view?.[time]?.of) === of) return;
+  sent.set(key, of);
+  stage.portrait(STILL).toBlob(
+    (photo) =>
+      photo &&
+      api.keepView(unit.id, time, photo, of).then(refresh, (error: unknown) => {
+        if (!(error instanceof HttpError)) sent.delete(key); // no connection: another time
+      }),
+    'image/webp',
+    0.8,
+  );
+}

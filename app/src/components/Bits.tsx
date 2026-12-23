@@ -2,7 +2,7 @@
 import { ArrowLeft, BookOpen, Check, MapPin, Star } from 'lucide-react';
 import { useLayoutEffect, useRef, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import type { Book, Library } from '../data/library';
-import type { Copy, Item, Reading, Series } from '../data/types';
+import type { Copy, Item, Reading, Series, Volume } from '../data/types';
 import { go, goBack } from '../lib/router';
 import { brief, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
@@ -25,13 +25,18 @@ export function Link({
   return <a href={to} onClick={click} {...rest} />;
 }
 
-export function TopBar({ title, back = '/', children }: { title?: string; back?: string; children?: ReactNode }) {
+export function TopBar({ title, under, back = '/', children }: { title?: string; /** What it is part of. */ under?: ReactNode; back?: string; children?: ReactNode }) {
   return (
     <div className="topbar">
       <button type="button" className="round" aria-label="Back" onClick={() => goBack(back)}>
         <ArrowLeft />
       </button>
-      {title && <h1>{title}</h1>}
+      {title && (
+        <div className="topbar__title">
+          <h1>{title}</h1>
+          {under}
+        </div>
+      )}
       {children}
     </div>
   );
@@ -60,6 +65,12 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 /** "Study · middle, 3rd shelf, left half" */
 export const placeLine = (item: Item) => [item.where.room, brief(item.where.shelf) || item.where.unit].filter(Boolean).join(' · ');
+
+/** The page of what stands here: of the book, or of the spine while it has no name. */
+export function pageOf(library: Library, item: Item): string {
+  const book = library.bookOf(item);
+  return book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`;
+}
 
 export function statusLine(copy: Copy): string | undefined {
   if (copy.status === 'lent') {
@@ -92,12 +103,24 @@ function Mine({ of: { status, rating } }: { of: Reading }) {
   return null;
 }
 
+/** A work in parts has more copies too, and then each of them says which part it is. */
+const inParts = ({ copies }: Book) => copies.length > 1 && copies.every((c) => c.volume);
+export const partOfWork = (book: Book, copy?: Copy) => (copy?.volume && inParts(book) ? `Volume ${copy.volume}` : undefined);
+export const copiesOf = (book: Book) => `${book.copies.length} ${inParts(book) ? 'volumes' : 'copies'}`;
+
 /** Where the copies of one book are, when there are more. */
 export function copiesLine(book: Book): string {
   const where = book.copies.map((copy, n) => (copy.status !== 'on_shelf' && statusLine(copy)) || (book.places[n] ? placeLine(book.places[n]) : 'no place yet'));
-  if (new Set(where).size === 1) return `${where.length} copies, ${where[0]}`;
-  const room = book.places[0]?.where.room;
-  return `${where.length} copies: ${where.map((at, n) => (n && room && at.startsWith(`${room} · `) ? at.slice(room.length + 3) : at)).join(' and ')}`;
+  if (new Set(where).size === 1) return `${copiesOf(book)}, ${where[0]}`;
+  let said = ''; // the room that was named last
+  const short = where.map((at) => {
+    const [room, shelf] = at.split(' · ');
+    if (!shelf) return at;
+    if (room === said) return shelf;
+    said = room;
+    return at;
+  });
+  return `${copiesOf(book)}: ${short.join(' and ')}`;
 }
 
 const Copies = ({ book }: { book: Book }) => (
@@ -106,7 +129,7 @@ const Copies = ({ book }: { book: Book }) => (
   </span>
 );
 
-export function BookRow({ book, copy, note, number }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode; /** Which volume of its series it is, where that matters. */ number?: number }) {
+export function BookRow({ book, copy, note, line, number, why }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode; /** What to say instead of who wrote it, on a page of one writer. */ line?: string; /** Which volume of its series it is, where that matters. */ number?: number; /** Why it is in this list. */ why?: string }) {
   const away = copy ? statusLine(copy) : book.copies.map(statusLine).find(Boolean);
   const place = copy ? book.places[book.copies.indexOf(copy)] : book.places.find(Boolean);
   return (
@@ -115,9 +138,10 @@ export function BookRow({ book, copy, note, number }: { book: Book; /** When it 
       <span className="bookrow__text">
         <b>{book.work.title}</b>
         <span>
-          {[number !== undefined && `Number ${volumeNumber(number)}`, book.byline].filter(Boolean).join(' · ')}
+          {[number !== undefined && `Number ${volumeNumber(number)}`, partOfWork(book, copy), line ?? book.byline].filter(Boolean).join(' · ')}
           {book.mine && <Mine of={book.mine} />}
         </span>
+        {why && <span className="bookrow__why">{why}</span>}
         {note ??
           (!copy && book.copies.length > 1 ? <Copies book={book} /> : away ? <span className="is-away">{away}</span> : place ? <PlaceLine item={place} /> : <span className="bookrow__place">No place yet</span>)}
       </span>
@@ -132,6 +156,7 @@ export function VolumeShelf({ library, series, limit }: { library: Library; seri
   const start = limit ? Math.max(0, Math.min(first - 2, all.length - limit)) : 0;
   const main = all.slice(start, limit && start + limit);
   const height = 92;
+  const standing = (volume: Volume) => library.book(heldIn(volume) ?? '')?.places.find(Boolean);
   const box = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const ours = box.current?.querySelector<HTMLElement>(':scope > :not(.volumes__gap)');
@@ -142,8 +167,8 @@ export function VolumeShelf({ library, series, limit }: { library: Library; seri
       {main.map((volume, n) => {
         const label = volume.number !== undefined ? volumeNumber(volume.number) : '';
         const held = heldIn(volume);
-        const item = held ? library.book(held)?.places.find(Boolean) : undefined;
-        if (volume.inside && main[n - 1]?.inside === volume.inside) return null; // one spine for them all
+        const item = standing(volume);
+        if (held && n && (volume.inside ? main[n - 1].inside === volume.inside : item && item === standing(main[n - 1]))) return null; // one spine for them all
         if (!held) {
           return (
             <span key={n} className="volumes__gap" title={volume.title}>

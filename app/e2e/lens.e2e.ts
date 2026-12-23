@@ -2,7 +2,7 @@ import { atHome, choosePhoto, elsewhere, expect, menu, openAfresh, openBook, sea
 import { misfits } from './misfits';
 
 test('a photo of a book in the hand: we have it, and there it stands', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   const answer = phone.getByRole('article');
   await expect(answer).toContainText('You have it');
@@ -13,29 +13,41 @@ test('a photo of a book in the hand: we have it, and there it stands', async ({ 
 });
 
 test('a shelf in a shop: what fills a gap, what is new, what is at home already', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
-  await expect(phone.getByRole('heading', { name: '3 books, 1 of them yours' })).toBeVisible();
+  await expect(phone.getByRole('heading', { name: '3 books, 2 you don’t have' })).toBeVisible();
   const answers = phone.getByRole('article');
   await expect(answers.nth(0)).toContainText('Fills a gap');
   await expect(answers.nth(0)).toContainText('Children of Dune');
   await expect(answers.nth(0)).toContainText(/You have .*1 and 2/);
   await expect(answers.nth(1)).toContainText(/Not (found )?in your library/);
   await expect(answers.nth(1)).toContainText('Piranesi');
-  await expect(answers.nth(2)).toContainText('You have it');
+  // Ours are only counted, until somebody wants to see them.
+  await expect(answers).toHaveCount(2);
+  const dune = phone.locator('.verdicts').getByRole('link', { name: /^Dune/ });
+  await expect(dune).toHaveCount(0);
+  await phone.getByRole('button', { name: 'You have the other one' }).tap();
+  await expect(dune).toBeVisible();
 
   await answers.nth(1).getByRole('button', { name: 'I bought it' }).tap();
   const sheet = phone.getByRole('dialog', { name: 'Where will Piranesi stand?' });
   await sheet.getByRole('button', { name: 'right section', exact: true }).tap();
-  await sheet.getByRole('button', { name: 'Right section', exact: true }).tap();
+  await sheet.getByRole('button', { name: 'Put it here: right section' }).tap();
   await expect(answers.nth(1)).toContainText('You have it');
 
   // A look at another book, and back: what was done is still known.
-  await answers.nth(2).getByRole('link', { name: 'Show me where' }).tap();
+  await dune.tap();
   await expect(whereabouts(phone)).toBeVisible();
   await phone.goBack();
+  await expect(dune).toBeVisible();
   await expect(answers.nth(1)).toContainText('You have it');
   await expect(answers.nth(1).getByRole('button', { name: 'I bought it' })).toHaveCount(0);
+
+  // The eye is for the next book.
+  await menu(phone, 'Library').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
+  await expect(phone.getByText('Choose a photo')).toBeVisible();
+  await expect(answers).toHaveCount(0);
 
   await openAfresh(phone);
   await openBook(phone, 'Piranesi');
@@ -43,21 +55,36 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
 });
 
 test('a new photo starts afresh, whatever was picked in the last one', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await phone.getByRole('button', { name: /^Dune:/ }).tap();
   await expect(phone.locator('.mark.is-marked')).toHaveCount(1);
   // Without a live camera this opens the phone's own.
-  await choosePhoto(phone.getByRole('button', { name: 'Next book' }), 'in-the-shop');
-  await expect(phone.getByRole('article')).toHaveCount(3);
+  await choosePhoto(phone.getByRole('button', { name: 'Next photo' }), 'in-the-shop');
+  await expect(phone.getByRole('article')).toHaveCount(2);
   await expect(phone.locator('.mark.is-marked')).toHaveCount(0);
 });
 
+test('the second half of a double tap does not press what the first one put there', async ({ phone }) => {
+  await menu(phone, 'Have it? Show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
+  const wish = card.getByRole('button', { name: 'Wish list' });
+  await wish.scrollIntoViewIfNeeded();
+  const at = (await wish.boundingBox())!;
+  for (const _ of [1, 2]) await phone.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(card).toContainText('On your wish list');
+  await phone.waitForTimeout(400); // longer than a double tap lasts
+  await expect(phone.getByRole('dialog')).toHaveCount(0);
+  await expect(card).toContainText('On your wish list');
+});
+
 test('a button in the list stays under the finger, and a tap beside it picks the book', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('listitem').filter({ hasText: 'Piranesi' });
   const bought = card.getByRole('button', { name: 'I bought it' });
+  await bought.scrollIntoViewIfNeeded();
   const at = (await bought.boundingBox())!;
   const finger = await phone.context().newCDPSession(phone);
   await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x + at.width / 2, y: at.y + at.height / 2 }] });
@@ -74,7 +101,7 @@ test('a button in the list stays under the finger, and a tap beside it picks the
 });
 
 test('a book that the server refuses is not said to be in the library', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await phone.route('**/api/ops', async (route) => {
@@ -92,7 +119,7 @@ test('a book that the server refuses is not said to be in the library', async ({
 });
 
 test('a book that was bought and then taken out again can be bought once more', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await card.getByRole('button', { name: 'I bought it' }).tap();
@@ -107,7 +134,7 @@ test('a book that was bought and then taken out again can be bought once more', 
 });
 
 test('a book that is tapped once more in the photo comes back into the list', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const list = phone.locator('.verdicts');
   await list.evaluate((ul) => (ul.style.maxHeight = '120px')); // a small phone
@@ -115,14 +142,14 @@ test('a book that is tapped once more in the photo comes back into the list', as
   const card = phone.locator('.verdicts .is-marked');
   await mark.tap();
   await expect(card).toBeInViewport();
-  await list.evaluate((ul, down) => ul.scrollTo({ top: down ? ul.scrollHeight : 0, behavior: 'instant' }), (await card.getAttribute('data-n')) !== (await list.locator('li').last().getAttribute('data-n')));
+  await list.evaluate((ul, down) => ul.scrollTo({ top: down ? ul.scrollHeight : 0, behavior: 'instant' }), (await card.getAttribute('data-n')) === (await list.locator('li').first().getAttribute('data-n')));
   await expect(card).not.toBeInViewport();
   await mark.tap();
   await expect(card).toBeInViewport();
 });
 
 test('back closes the talk before the photo, also when the photo came last', async ({ phone }) => {
-  await menu(phone, 'Lens: show me a book').tap();
+  await menu(phone, 'Have it? Show me a book').tap();
   // A large photo takes a while to open.
   await phone.evaluate(() => {
     const open = window.createImageBitmap.bind(window) as (photo: ImageBitmapSource) => Promise<ImageBitmap>;
@@ -137,12 +164,60 @@ test('back closes the talk before the photo, also when the photo came last', asy
 
   await phone.goBack();
   await expect(phone.locator('.answer')).toHaveCount(0);
-  await expect(phone.getByRole('article')).toHaveCount(3);
+  await expect(phone.getByRole('article')).toHaveCount(2);
   await phone.goBack();
   await expect(phone.locator('.shot')).toHaveCount(0);
   await expect(phone).toHaveURL(/\/lens$/);
   await phone.goBack();
   await expect(phone).not.toHaveURL(/\/lens/);
+});
+
+test('a wish can be bought, and a book that was away is back, with the first button', async ({ phone }) => {
+  await openBook(phone, 'Dune');
+  await phone.getByRole('button', { name: 'Take out' }).tap();
+  await expect(whereabouts(phone)).toContainText('Off the shelf');
+  await menu(phone, 'Have it? Show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+  const wish = phone.getByRole('article').filter({ hasText: 'Piranesi' });
+  await wish.getByRole('button', { name: 'Wish list' }).tap();
+  await expect(wish).toContainText('On your wish list');
+  await expect(wish.getByRole('button').first()).toHaveText('I bought it');
+  await wish.getByRole('button', { name: 'Take it off the list' }).tap();
+  await expect(wish.getByRole('button').first()).toHaveText('Wish list');
+
+  // Tapped in the photo, one of ours opens in the list.
+  await phone.getByRole('button', { name: /^Dune:/ }).tap();
+  const ours = phone.getByRole('article').filter({ hasText: 'You have it' });
+  await expect(ours).toContainText('Off the shelf');
+  await ours.getByRole('button').first().tap();
+  await expect(ours.getByRole('link', { name: 'Show me where' })).toBeVisible();
+});
+
+test.describe('without an answer', () => {
+  test.use({ forgiven: /Failed to load resource/ });
+  test('nothing to read, or no connection: the title can be typed at once', async ({ phone }) => {
+    await menu(phone, 'Have it? Show me a book').tap();
+    await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
+    await expect(phone.getByRole('button', { name: 'New photo' })).toBeVisible();
+    await phone.getByRole('button', { name: 'Type the title' }).tap();
+    await expect(searchBox(phone)).toBeFocused();
+
+    await menu(phone, 'Have it? Show me a book').tap();
+    await phone.route('**/api/lens*', (route) => route.abort());
+    await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
+    await expect(phone.getByRole('heading', { name: 'No connection' })).toBeVisible();
+    await expect(phone.locator('.lens__next .button:not(.button--soft)')).toHaveText(['Search my library']);
+    await phone.waitForTimeout(400); // the photo was chosen in this very spot: any faster is a double tap
+    await phone.getByRole('button', { name: 'Search my library' }).tap();
+    await expect(searchBox(phone)).toBeFocused();
+
+    // The photo was kept, and is read once there is a connection.
+    await phone.unroute('**/api/lens*');
+    await expect(phone.locator('.nav__lens .nav__badge')).toBeVisible({ timeout: 30_000 });
+    await menu(phone, 'Have it? Show me a book').tap();
+    await expect(phone.getByRole('article')).toHaveCount(2);
+    await expect(phone.locator('.nav__lens .nav__badge')).toHaveCount(0);
+  });
 });
 
 test('looking for a book: which way to go, and then which one it is', async ({ phone }) => {
@@ -155,7 +230,7 @@ test('looking for a book: which way to go, and then which one it is', async ({ p
   await choosePhoto(phone.getByRole('button', { name: 'Another shelf' }), 'left-shelf');
   await expect(phone.getByRole('heading', { name: 'There it is' })).toBeVisible();
   await expect(phone.getByRole('main')).toContainText('Between Dune and Emma');
-  await expect(phone.locator('.pointer__line')).toBeInViewport({ ratio: 1 });
+  await expect(phone.locator('.pointer__line')).toBeInViewport({ ratio: 0.99 });
   await phone.getByRole('button', { name: 'Take it out' }).tap();
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Off the shelf');

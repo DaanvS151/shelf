@@ -296,6 +296,21 @@ def calibrate_house(db: Session, library_id: uuid.UUID, path: Path) -> list[str]
     return changed
 
 
+def keep_view(
+    db: Session, library_id: uuid.UUID, unit_id: uuid.UUID, time: str, image: str, of: str
+) -> None:
+    """How a bookcase looks in its room, by day or in the evening. ``of`` marks what stood on it:
+    a phone that sees something else there makes a new picture."""
+    one_at_a_time(db, library_id)
+    unit = db.get(Unit, unit_id)
+    if unit is None or unit.library_id != library_id:
+        raise ScanError("That place doesn't exist")
+    now = {"image": image, "of": of}
+    if (unit.view or {}).get(time) != now:
+        unit.view = {**(unit.view or {}), time: now}
+        bump(db, library_id)
+
+
 def remove_unit(db: Session, library_id: uuid.UUID, unit_id: uuid.UUID) -> None:
     """Take a place out of the house. Its books stay in the library, without a place; ornaments
     and spines nobody named go with it. The story of the books that stood there stays, with its

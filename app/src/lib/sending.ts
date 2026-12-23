@@ -16,6 +16,8 @@ export interface Shot {
   url: string;
   photo: Blob;
   shelf?: Id;
+  /** The shelf that came next when it was taken. Only this phone knows it: nobody chose it. */
+  next?: Id;
   /** Its name on the server, once it has arrived there. */
   id?: Id;
   waiting?: boolean;
@@ -52,11 +54,43 @@ let count = 0;
 /** In the order they were taken, also after a restart. */
 const newKey = () => `${new Date().toISOString()} ${String(count++).padStart(6, '0')} ${crypto.randomUUID()}`;
 
-export function send(scan: Id, photos: Blob[], shelf?: Id) {
-  const added: Shot[] = photos.map((photo) => ({ key: newKey(), url: URL.createObjectURL(photo), photo, shelf }));
+const shotOf = (photo: Blob, shelf?: Id, next?: Id): Shot => ({ key: newKey(), url: URL.createObjectURL(photo), photo, shelf, next });
+
+export const send = (scan: Id, photos: Blob[], shelf?: Id, next?: Id) => add(scan, photos.map((photo) => shotOf(photo, shelf, next)));
+
+function add(scan: Id, added: Shot[]) {
   added.forEach((shot) => keep(scan, shot));
   set(scan, [...of(scan), ...added]);
   carryOn(scan);
+}
+
+/** Where photos wait that have no scan yet. */
+export const NEXT = 'next';
+
+/**
+ * A scan begins, with these photos when they are there already. They stand on the phone before the
+ * server is asked: when no scan can begin, or the app is closed before it does, they are kept for a
+ * new one, like those that came too late for theirs.
+ */
+export async function begin(photos: Blob[] = [], shelf?: Id, next?: Id): Promise<Id> {
+  const taken = photos.map((photo) => shotOf(photo, shelf, next));
+  const waiting = taken.map((shot): Shot => ({ ...shot, late: true }));
+  waiting.forEach((shot) => keep(NEXT, shot));
+  try {
+    const { id } = await api.startScan();
+    if (taken.length) add(id, taken);
+    return id;
+  } catch (error) {
+    set(NEXT, [...of(NEXT), ...waiting]);
+    throw error;
+  }
+}
+
+/** What was kept for a new scan goes to one. */
+export async function beginAgain(scan: Id): Promise<Id> {
+  const { id } = await api.startScan();
+  moveTo(scan, id);
+  return id;
 }
 
 /** Go on with the photos that hadn't arrived when the app was closed. */

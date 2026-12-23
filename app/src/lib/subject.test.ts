@@ -21,6 +21,7 @@ const library = new Library({
     { id: 'i1', copy: 'c1', kind: 'book', shelf: 'top', where: where('far left') },
     { id: 'owl', kind: 'prop', label: 'Wooden owl', shelf: 'top', where: where('far right') },
     { id: 'dim', kind: 'book', label: 'TIDES', shelf: 'top', where: where('middle') },
+    { id: 'blank', kind: 'book', shelf: 'top', where: where('middle') },
   ],
   series: [{ id: 's', name: 'Dune Chronicles', volumes: [{ title: 'Dune', number: 1, position: '1', work: 'dune' }, { title: 'Dune Messiah', number: 2, position: '2' }] }],
   states: [{ user: 'me', work: 'dune', status: 'read', rating: 4, notes: 'The appendix!' }],
@@ -57,6 +58,8 @@ describe('what a question is about', () => {
     expect(onScreen(named, 'shelf:top')).toContain('Also there: Hedwig (Wooden owl).');
     expect(onScreen(library, 'item:dim')).toContain('it says "TIDES"');
     expect(onScreen(library, 'unit:u')).toContain('white bookcase');
+    expect(subject(library, 'item:dim')!.questions).toContain('What is it about?');
+    expect(subject(library, 'item:blank')!.questions).toEqual(['What could this be?']);
   });
 
   it('is also what stands beside it, known or not', () => {
@@ -74,10 +77,10 @@ describe('what a question is about', () => {
       ],
     });
     expect(onScreen(row, 'book:dune')).toContain(
-      "Beside it: on its left Emma [book:emma], with a book that isn't recognised yet in between; on its right probably The Tides by A. Sailor (read on the spine, not confirmed yet), with an ornament, Hedwig [item:owl], in between.",
+      "Beside it: on its left Emma [book:emma], with a book that isn't recognised yet in between; on its right probably The Tides [spine:dim] by A. Sailor (read on the spine, not confirmed yet), with an ornament, Hedwig [item:owl], in between.",
     );
-    expect(onScreen(row, 'item:low')).toMatch(/on top of it probably HIGH \(/);
-    expect(onScreen(row, 'shelf:top')).toContain('Also on it: probably The Tides by A. Sailor');
+    expect(onScreen(row, 'item:low')).toMatch(/on top of it probably HIGH \[spine:high\] \(/);
+    expect(onScreen(row, 'shelf:top')).toContain('Also on it: probably The Tides [spine:dim] by A. Sailor');
     expect(onScreen(row, 'unit:u')).toContain('in full view: Hedwig [item:owl], top shelf.');
   });
 
@@ -107,4 +110,5 @@ describe('what they looked at before', () => {
 it('the librarian gets the numbers of the catalogue', () => {
   expect(withNumbers('Dune [book:dune]; Stoner [book:gone].', new Map([['dune', 12]]))).toBe('Dune [b12]; Stoner.');
   expect(withNumbers('Wooden owl [item:owl], and this [item:gone].', new Map([['item:owl', 5]]))).toBe('Wooden owl [o5], and this.');
+  expect(withNumbers('TIDES [spine:dim].', new Map([['item:dim', 6]]))).toBe('TIDES [s6].');
 });

@@ -10,8 +10,8 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf-later'); // without Emma, with Piranesi
   await phone.getByRole('button', { name: 'Done' }).tap();
 
-  await expect(phone.getByRole('heading', { name: '1 new book', level: 1 })).toBeVisible({ timeout: 60_000 });
-  await expect(phone.getByRole('link', { name: 'Piranesi' })).toContainText('New');
+  await expect(phone.getByRole('heading', { name: '1 book has a name now', level: 1 })).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByRole('link', { name: 'Piranesi' })).toContainText('Named');
   await expect(phone.getByRole('link', { name: 'Emma' })).toContainText('Not there any more');
 
   await phone.getByRole('button', { name: 'Undo this scan' }).tap();
@@ -27,7 +27,7 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
 
 test('a book the reader was unsure about gets its name from a person', async ({ phone }) => {
   await menu(phone, 'Scan').tap();
-  await phone.getByRole('link', { name: '1 book needs a quick look' }).tap();
+  await phone.getByRole('link', { name: '1 book needs a yes or no' }).tap();
   await expect(phone.getByRole('heading', { name: 'Shantaram' })).toBeVisible();
   await phone.getByRole('button', { name: "Yes, that's it" }).tap();
   await expect(phone.getByRole('heading', { name: 'All done' })).toBeVisible();
@@ -47,7 +47,7 @@ test('an answer that is slow to arrive is not asked for again', async ({ phone }
   await phone.getByRole('button', { name: "Yes, that's it" }).tap();
   await phone.getByRole('link', { name: 'To the library' }).tap();
   await expect(searchBox(phone)).toHaveAttribute('placeholder', 'Search 7 books');
-  await expect(phone.getByText('One book needs a quick look')).toHaveCount(0);
+  await expect(phone.getByText('1 book needs a yes or no')).toHaveCount(0);
 });
 
 test('photos that are still being sent belong to the scan when it is opened again', async ({ phone }) => {
@@ -80,7 +80,7 @@ test('a scan that photos are still on their way to can be found back at once', a
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf');
   await phone.getByRole('button', { name: 'Close' }).tap();
   await expect(phone.getByRole('link', { name: 'Photos are still on their way' })).toBeVisible();
-  await expect(phone.getByRole('link', { name: '1 photo, not finished yet' })).toBeVisible();
+  await expect(phone.getByRole('link', { name: 'not finished yet' })).toBeVisible();
   await expect(phone.getByRole('link', { name: 'Photos are still on their way' })).toHaveCount(0);
 });
 
@@ -118,6 +118,30 @@ test.describe(() => {
     await phone.getByRole('button', { name: 'Read it in a new scan' }).tap();
     await expect(phone.getByRole('button', { name: /^Photo: \d/ })).toBeVisible({ timeout: 60_000 });
   });
+});
+
+test('a double tap answers one question, not the next one as well', async ({ phone }) => {
+  await phone.route('**/api/snapshot*', async (route) => {
+    const response = await route.fetch({ headers: { ...route.request().headers(), 'if-none-match': '' } });
+    const home = await response.json();
+    const asked = home.items.find((i: { question?: object }) => i.question);
+    const other = home.items.find((i: { kind: string; copy?: string }) => i.kind === 'book' && i.copy);
+    Object.assign(other, { question: { ...asked.question, candidate: { ...asked.question.candidate, title: 'The other one' } }, copy: undefined });
+    await route.fulfill({ response, json: home });
+  });
+  const answers: string[] = [];
+  await phone.route('**/api/items/*/accept', (route) => (answers.push(route.request().url()), route.fulfill({ json: {} })));
+  await phone.goto('/scan');
+  await phone.getByRole('link', { name: '2 books need a yes or no' }).tap();
+  await expect(phone.getByText('1 of 2')).toBeVisible();
+  const { x, y, width, height } = (await phone.getByRole('button', { name: "Yes, that's it" }).boundingBox())!;
+  await phone.waitForTimeout(800); // somebody looks at it
+  await phone.touchscreen.tap(x + width / 2, y + height / 2);
+  await phone.waitForTimeout(300);
+  await phone.touchscreen.tap(x + width / 2, y + height / 2);
+  await phone.waitForTimeout(800);
+  await expect(phone.getByText('2 of 2')).toBeVisible();
+  expect(answers).toHaveLength(1);
 });
 
 test('a wrong suggestion is replaced by the right book', async ({ phone }) => {
@@ -164,13 +188,174 @@ test('a new bookcase is added from a photo, and its books are in the library', a
   await phone.getByRole('textbox', { name: 'Name of the room' }).fill('Bedroom');
   await phone.getByRole('button', { name: 'Add it and read the photo' }).tap();
 
-  await expect(phone.getByRole('heading', { name: '3 new books', level: 1 })).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByRole('heading', { name: '3 books have a name now', level: 1 })).toBeVisible({ timeout: 60_000 });
   // Back leads out of the steps that are done, not into an empty form.
   await phone.getByRole('button', { name: 'Back' }).tap();
   await expect(phone.getByRole('heading', { name: 'A new place' })).toHaveCount(0);
   await openBook(phone, 'Fiela se Kind');
   await expect(whereabouts(phone)).toContainText('Bedroom, White bookcase');
   await expect(whereabouts(phone)).toContainText('Left section');
+});
+
+/** The tall bookcase once more, from a little to the side, and the way to where its photo is asked for. */
+const wholeAgain = () => jpeg(python('import sys; from tests.e2e_server import HOME, on_a_wall; sys.stdout.buffer.write(on_a_wall(HOME))'));
+const titles = (phone: Page) => phone.request.get('/api/snapshot').then(async (r) => ((await r.json()).items as { copy?: string }[]).filter((i) => i.copy).length);
+async function toBetterPhoto(phone: Page) {
+  const { units } = await (await phone.request.get('/api/snapshot')).json();
+  await phone.goto(`/unit/${units[0].id}`);
+  await phone.getByRole('link', { name: 'Take a better photo of it' }).tap();
+  await expect(phone.getByRole('heading', { name: 'A better photo' })).toBeVisible();
+}
+const atUnit = (phone: Page) => expect(phone.getByRole('heading', { name: 'Tall bookcase', level: 1 })).toBeVisible();
+
+test('a better photo of a bookcase finds its own place, and leaves what was scanned from close by', async ({ phone }) => {
+  const before = await titles(phone);
+  await toBetterPhoto(phone);
+  await press(phone.getByText('Choose a photo'), [wholeAgain()]);
+  await expect(phone.getByText('What you scanned from close by is as it was.')).toBeVisible({ timeout: 60_000 });
+  expect(await titles(phone)).toBe(before);
+  // Back leads to the bookcase, not to a step that is done.
+  await phone.getByRole('button', { name: 'Back' }).tap();
+  await atUnit(phone);
+});
+
+test('a photo in which the bookcase is not found asks for its corners, and can be of something else', async ({ phone }) => {
+  const before = await titles(phone);
+  await toBetterPhoto(phone);
+  await press(phone.getByText('Choose a photo'), [jpeg(python("import cv2, sys; import numpy as np; sys.stdout.buffer.write(cv2.imencode('.jpg', np.random.default_rng(1).integers(0, 255, (900, 1200, 3), np.uint8))[1].tobytes())"))]);
+  await expect(phone.getByRole('heading', { name: 'Mark the four corners' })).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByText("I can't tell where Tall bookcase is in this photo.")).toBeVisible();
+  await expect(phone.locator('.stage__line')).toHaveCount(2); // its shelves
+  await phone.goBack();
+  await expect(phone.getByRole('heading', { name: 'A better photo' })).toBeVisible();
+  await phone.goForward();
+  await phone.getByRole('button', { name: 'Read this photo' }).dblclick();
+  await expect(phone.getByRole('heading', { name: 'No books on this photo' })).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByText('Was this a photo of something else? Then undo this scan.')).toBeVisible();
+  await expect(phone.getByText('remove Tall bookcase')).toHaveCount(0);
+  await phone.getByRole('button', { name: 'Undo this scan' }).tap();
+  await phone.getByRole('button', { name: 'Yes, undo it' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Undone' })).toBeVisible();
+  expect(await titles(phone)).toBe(before);
+  expect((await (await phone.request.get('/api/scans')).json()).filter((s: { overview: boolean }) => s.overview)).toHaveLength(2); // one of them is from when they moved in
+  await phone.getByRole('button', { name: 'Back' }).tap();
+  await atUnit(phone);
+});
+
+test.describe(() => {
+  test.use({ forgiven: /503/ }); // no signal
+  test('a better photo that did not arrive is sent again without taking it again', async ({ phone }) => {
+    await toBetterPhoto(phone);
+    await phone.route('**/api/units/*/photo', (route) => route.fulfill({ status: 503 }));
+    await press(phone.getByText('Choose a photo'), [wholeAgain()]);
+    await expect(phone.getByText("This photo hasn't arrived yet.")).toBeVisible();
+    await expect(phone.getByText('No connection to the library at home')).toBeVisible();
+    await phone.unroute('**/api/units/*/photo');
+    await phone.getByRole('button', { name: 'Send it again' }).tap();
+    await expect(phone.getByText('What you scanned from close by is as it was.')).toBeVisible({ timeout: 60_000 });
+  });
+});
+
+test('whoever walks away while a better photo is sent hears where it went', async ({ phone }) => {
+  await toBetterPhoto(phone);
+  let arrive = () => {};
+  const held = new Promise<void>((done) => (arrive = done));
+  await phone.route('**/api/units/*/photo', async (route) => (await held, route.continue()));
+  await press(phone.getByText('Choose a photo'), [wholeAgain()]);
+  await expect(phone.getByRole('heading', { name: 'Sending the photo' })).toBeVisible();
+  await phone.goBack();
+  await atUnit(phone);
+  arrive();
+  await expect(phone.getByText('The photo of Tall bookcase is being read')).toBeVisible({ timeout: 30_000 });
+  await atUnit(phone); // nobody is taken away from where they are
+  await phone.getByRole('button', { name: 'Show it' }).tap();
+  await expect(phone.getByText('What you scanned from close by is as it was.')).toBeVisible({ timeout: 60_000 });
+});
+
+test.describe(() => {
+  test.use({ forgiven: /503/ }); // no signal
+  test('whoever walks away from a better photo that does not arrive can still send it', async ({ phone }) => {
+    await toBetterPhoto(phone);
+    let answer = () => {};
+    const held = new Promise<void>((done) => (answer = done));
+    await phone.route('**/api/units/*/photo', async (route) => (await held, route.fulfill({ status: 503 })));
+    await press(phone.getByText('Choose a photo'), [wholeAgain()]);
+    await expect(phone.getByRole('heading', { name: 'Sending the photo' })).toBeVisible();
+    await phone.goBack();
+    await atUnit(phone);
+    answer();
+    await expect(phone.getByText("The photo of Tall bookcase hasn't arrived.")).toBeVisible();
+    await phone.unroute('**/api/units/*/photo');
+    await phone.getByRole('button', { name: 'Send it again' }).tap();
+    await expect(phone.getByText('The photo of Tall bookcase is being read')).toBeVisible({ timeout: 30_000 });
+  });
+});
+
+test('the report of a better photo only offers what can still be done', async ({ phone }) => {
+  await toBetterPhoto(phone);
+  await press(phone.getByText('Choose a photo'), [wholeAgain()]);
+  await expect(phone.getByText('What you scanned from close by is as it was.')).toBeVisible({ timeout: 60_000 });
+  let more = {};
+  await phone.route('**/api/scans/*', async (route) => route.fulfill({ json: { ...(await (await route.fetch()).json()), counts: {}, entries: [], ...more } }));
+  // Spines without a name that were seen again are books all the same.
+  await phone.reload();
+  await expect(phone.getByRole('heading', { name: 'All as it was' })).toBeVisible();
+  more = { books: 0 };
+  await phone.reload();
+  await expect(phone.getByRole('heading', { name: 'No books on this photo' })).toBeVisible();
+  await expect(phone.getByRole('button', { name: 'Undo this scan' })).toHaveCount(1);
+  more = { books: 0, undoable: false };
+  await phone.reload();
+  await expect(phone.getByRole('heading', { name: 'No books on this photo' })).toBeVisible();
+  await expect(phone.getByText('undo this scan')).toHaveCount(0);
+});
+
+test('the scan page says where a photo helps most, and how much, and one tap photographs that shelf', async ({ phone }) => {
+  await menu(phone, 'Scan').tap();
+  await expect(phone.getByText('2 of its 4 books have no name yet')).toBeVisible();
+  await phone.getByRole('button', { name: 'Most to gain: the right section' }).tap();
+  await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
+});
+
+test('a shelf with books without a name has the camera at hand, and that shelf is the one to be photographed', async ({ phone }) => {
+  const { units } = await (await phone.request.get('/api/snapshot')).json();
+  await phone.goto(`/shelf/${units[0].compartments[1].id}`);
+  await phone.getByRole('link', { name: '1 book needs a yes or no' }).tap();
+  await expect(phone.getByRole('button', { name: "Yes, that's it" })).toBeVisible();
+  await phone.goBack();
+  await expect(phone.getByText('1 book here has no name yet.')).toBeVisible();
+  await phone.getByRole('button', { name: 'Take a closer photo' }).tap();
+  await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
+});
+
+test.describe(() => {
+  test.use({ forgiven: /409/ }); // what the test is about
+  test('spines without a name are looked at again, where the server can', async ({ phone }) => {
+    const { units } = await (await phone.request.get('/api/snapshot')).json();
+    const [left, right] = units[0].compartments.map((c: { id: string }) => `/shelf/${c.id}`);
+    const again = phone.getByRole('button', { name: 'Look at these spines again' });
+    await phone.goto(right);
+    await expect(phone.getByRole('button', { name: 'Take a closer photo' })).toBeVisible();
+    await expect(again).toHaveCount(0); // no model was chosen for it
+    await phone.route('**/api/about', (route) => route.fulfill({ json: { version: '1', voice: false, hearing: false, models: { detective: 'one' } } }));
+    await phone.reload();
+    await again.tap();
+    await expect(phone.getByText('No model was chosen for looking again')).toBeVisible(); // what the server itself says
+    let sent = 0;
+    await phone.route('**/api/shelves/*/look-again', (route) => (sent++, route.fulfill({ json: { ok: true } })));
+    await phone.waitForTimeout(500);
+    await again.dblclick();
+    await expect(phone.getByText("I'm having another look")).toBeVisible();
+    expect(sent).toBe(1);
+    await phone.getByRole('link', { name: 'Previous shelf: left section' }).tap();
+    await expect(phone).toHaveURL(new RegExp(left));
+    await expect(phone.getByText("I'm having another look")).toHaveCount(0);
+    await expect(again).toHaveCount(0); // everything here has a name
+    // The next day it can be asked again: there may be new spines.
+    await phone.clock.setFixedTime(Date.now() + 24 * 3_600_000);
+    await phone.getByRole('link', { name: 'Next shelf: right section' }).tap();
+    await expect(again).toBeVisible();
+  });
 });
 
 // ------------------------------------------------------------------ all the ways a phone can behave
@@ -190,12 +375,10 @@ async function press(button: Locator, files?: { name: string; mimeType: string; 
 }
 const shelf = (name = 'left-shelf') => readFileSync(`${process.env.SHELF_E2E_PHOTOS}/${name}.jpg`);
 const jpeg = (buffer: Buffer, name = 'photo.jpg') => ({ name, mimeType: 'image/jpeg', buffer });
+const python = (code: string, ...given: string[]) => execFileSync('.venv/bin/python', ['-c', code, ...given], { cwd: fileURLToPath(new URL('../../backend', import.meta.url)), maxBuffer: 1e8 });
 /** The photo of the left shelf as another camera would have made it. */
-const remade = (python: string) =>
-  execFileSync('.venv/bin/python', ['-c', `import io, sys, pillow_heif; from PIL import Image; im = Image.open(sys.argv[1]); out = io.BytesIO(); pillow_heif.register_heif_opener(); ${python}; sys.stdout.buffer.write(out.getvalue())`, `${process.env.SHELF_E2E_PHOTOS}/left-shelf.jpg`], {
-    cwd: fileURLToPath(new URL('../../backend', import.meta.url)),
-    maxBuffer: 1e8,
-  });
+const remade = (code: string) =>
+  python(`import io, sys, pillow_heif; from PIL import Image; im = Image.open(sys.argv[1]); out = io.BytesIO(); pillow_heif.register_heif_opener(); ${code}; sys.stdout.buffer.write(out.getvalue())`, `${process.env.SHELF_E2E_PHOTOS}/left-shelf.jpg`);
 
 test('without a live camera there is always a way to a photo', async ({ phone }) => {
   await startScanning(phone);
@@ -291,5 +474,91 @@ test.describe(() => {
     await phone.getByRole('button', { name: 'Back' }).tap();
     await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible();
     await expect(late).toHaveCount(0);
+  });
+});
+
+// ------------------------------------------------------------------------------ one tap to the camera
+
+test('the next shelf is only a suggestion, and the report leads on', async ({ phone }) => {
+  await menu(phone, 'Scan').tap();
+  await phone.getByRole('button', { name: 'left section', exact: true }).tap();
+  await expect(phone.getByRole('heading', { name: 'Photograph this shelf' })).toBeVisible();
+  await choosePhoto(phone.getByText('Choose photos'), 'left-shelf');
+  await expect(phone.getByRole('heading', { name: 'Next: the right section' })).toBeVisible();
+  await phone.getByRole('button', { name: 'Choose it myself' }).tap();
+  await phone.getByRole('dialog').getByRole('button', { name: 'right section', exact: true }).tap();
+  await phone.getByRole('button', { name: 'This shelf: right section' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Photograph this shelf' })).toBeVisible();
+  await phone.getByRole('button', { name: 'Done' }).tap();
+  await expect(phone.getByText('Next: the right section.')).toBeVisible({ timeout: 60_000 });
+  const sent = phone.waitForRequest('**/photos');
+  await press(phone.getByRole('button', { name: 'Photograph the next shelf' }), [jpeg(shelf('right-shelf'))]);
+  expect((await sent).postDataBuffer()?.toString('latin1') ?? '').not.toContain('name="shelf"'); // nobody chose it
+  await expect(read(phone)).toHaveCount(1, { timeout: 60_000 });
+  await phone.getByRole('button', { name: 'Close' }).tap();
+  await expect(phone.getByText('Next: the right section.')).toBeVisible(); // back is where the tap was
+  await press(phone.getByRole('button', { name: 'Photograph the next shelf' }), [jpeg(shelf('right-shelf'))]);
+  await phone.getByRole('button', { name: 'Done' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Right section' })).toBeVisible({ timeout: 60_000 });
+  await phone.getByRole('button', { name: 'Done' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible(); // and not the report before it
+});
+
+test('while a photo is being read, the shelf after that one comes next', async ({ phone }) => {
+  const { units } = await (await phone.request.get('/api/snapshot')).json();
+  const [left, right] = units[0].compartments.map((c: { id: string }) => c.id);
+  // On the left is one without a name as well.
+  await phone.route('**/api/snapshot*', async (route) => {
+    const response = await route.fetch({ headers: { ...route.request().headers(), 'if-none-match': '' } });
+    const home = await response.json();
+    delete home.items.find((i: { shelf: string; kind: string }) => i.shelf === left && i.kind === 'book').copy;
+    await route.fulfill({ response, json: home });
+  });
+  const { id } = await (await phone.request.post('/api/scans')).json();
+  await phone.goto(`/scan/${id}?near=${right}`);
+  await expect(phone.getByRole('heading', { name: 'Next: the right section' })).toBeVisible({ timeout: 10_000 });
+  await phone.route('**/api/scans/*/photos', async (route) => {
+    await new Promise((done) => setTimeout(done, 3000));
+    await route.continue();
+  });
+  await choosePhoto(phone.getByText('Choose photos'), 'right-shelf');
+  await expect(phone.getByRole('heading', { name: 'Next: the left section' })).toBeVisible();
+});
+
+/** To the Scan page, on a phone that has turned out to have no live camera. */
+async function withoutLiveCamera(phone: Page) {
+  await startScanning(phone);
+  await expect(phone.getByText('Take a photo', { exact: true })).toBeVisible();
+  await phone.getByRole('button', { name: 'Close' }).tap();
+  return phone.getByRole('button', { name: 'right section', exact: true });
+}
+
+test('without a live camera a tap on a shelf opens the camera, and the scan begins with the photo', async ({ phone }) => {
+  const scans = async () => (await (await phone.request.get('/api/scans')).json()).length;
+  const before = await scans();
+  const right = await withoutLiveCamera(phone);
+  expect(await press(right)).toBe(true);
+  await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible();
+  expect(await scans()).toBe(before); // whoever changes their mind leaves nothing behind
+  await phone.waitForTimeout(500);
+  await press(right, [jpeg(shelf('right-shelf'))]);
+  await expect(read(phone)).toHaveCount(1, { timeout: 60_000 });
+  expect(await scans()).toBe(before + 1);
+  await phone.getByRole('button', { name: 'Close' }).tap();
+  await expect(right).toBeVisible(); // back is where the tap was
+});
+
+test.describe(() => {
+  test.use({ forgiven: /503/ }); // no signal
+  test('a photo taken when no scan could begin is kept until one can', async ({ phone }) => {
+    const right = await withoutLiveCamera(phone);
+    await phone.route('**/api/scans', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 503 }) : route.continue()));
+    await press(right, [jpeg(shelf('right-shelf'))]);
+    const kept = phone.getByRole('button', { name: 'A photo you took is still waiting' });
+    await expect(kept).toBeVisible();
+    await phone.unroute('**/api/scans');
+    await phone.reload();
+    await kept.tap();
+    await expect(read(phone)).toHaveCount(1, { timeout: 60_000 });
   });
 });

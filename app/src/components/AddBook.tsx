@@ -6,12 +6,13 @@ import type { Candidate, Id } from '../data/types';
 import { BookPicker, ShelfPicker } from './Pickers';
 import { toast } from './Toasts';
 
-export function AddBook({ library, title = '', onClose }: { library: Library; title?: string; onClose: () => void }) {
+export function AddBook({ library, title = '', onClose, onAdded }: { library: Library; title?: string; onClose: () => void; onAdded?: () => void }) {
   const [book, setBook] = useState<Candidate>();
   const add = (which: Candidate, shelf?: Id) => {
     const undo = changeWithUndo({ kind: 'add_book', book: which.raw, shelf });
     toast(`${which.title} is in your library`, { action: { label: 'Undo', run: () => void undo() } });
     onClose();
+    onAdded?.();
   };
   const pick = (which: Candidate) => (library.data.units.length ? setBook(which) : add(which));
   // The first question stays open under the second, so going back finds it as it was left.

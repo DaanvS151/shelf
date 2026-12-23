@@ -225,6 +225,7 @@ export class Shelf {
       case 'rename_room':
       case 'rename_unit':
       case 'name_item':
+      case 'slip':
         this.set(apply(this.data, op));
         if (op.kind === 'rename_room' || op.kind === 'rename_unit') this.reword();
         return { ok: true };
@@ -409,7 +410,7 @@ export class Shelf {
     };
     this.set({
       units: this.data.units.map((u) => (u.id === unit.id ? bigger : u)),
-      items: this.data.items.map((i) => (shelves.has(i.shelf) && i.box ? { ...i, box: i.box.map((v) => v * k) as Box } : i)),
+      items: this.data.items.map((i) => (shelves.has(i.shelf) && i.box ? { ...i, box: i.box.map((v) => v * k) as Box, size: i.size?.map((v) => v * k) as Item['size'] } : i)),
     });
   }
 

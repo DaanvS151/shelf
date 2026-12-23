@@ -55,7 +55,7 @@ export function joined(changes: Changes, base: Snapshot): Changes {
   }
   // It stands where the library says. The same goes for a spine nobody could read, and for an ornament.
   const there = base.items.filter((i) => items[i.id] !== null);
-  const known = placed.filter((i) => (i.copy ? shelfOf(theirs.get(i.copy) ?? '', base.items) : there.some((o) => o.shelf === i.shelf && o.box && i.box && match(o.box, i.box) >= 0.5)));
+  const known = placed.filter((i) => (i.copy ? shelfOf(theirs.get(i.copy) ?? '', base.items) : there.some((o) => o.shelf === i.shelf && match(o, i) >= 0.5)));
 
   const gone = new Set([...theirs.keys(), ...known.map((i) => i.id)]);
   const without = (list: Table) => Object.fromEntries(Object.entries(list).filter(([id]) => !gone.has(id)));

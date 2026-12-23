@@ -11,6 +11,7 @@ import './styles/screens.css';
 import './styles/tools.css';
 import './styles/people.css';
 import './styles/twin.css';
+import './styles/slips.css';
 
 const theme = keep.get('theme');
 if (theme) document.documentElement.dataset.theme = theme;

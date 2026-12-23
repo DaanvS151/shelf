@@ -271,12 +271,11 @@ class LibraryView:
             lines.append("\n## Not on a shelf")
             lines += [self._entry(c, None, numbers) for c in loose]
         wishes = self.snapshot.get("wishlist", [])
-        if wishes:
-            lines.append("\n## On the wish list, not in the house")
-            lines += [
-                " · ".join([w["title"], *w.get("authors", [])[:1], *filter(None, [w.get("note")])])
-                for w in wishes
-            ]
+        lines.append("\n## On the wish list, not in the house")
+        lines += [
+            " · ".join([w["title"], *w.get("authors", [])[:1], *filter(None, [w.get("note")])])
+            for w in wishes
+        ] or ["Nothing."]
         gaps = [
             f"{s['series']}: have {_brief(s['have'])}; missing {_brief(s['missing'])}"
             for s in self.series()

@@ -132,8 +132,10 @@ export interface Verdict {
 export interface Named {
   title: string;
   author?: string;
-  /** They asked for it to go on the wish list. */
+  /** The librarian puts it on the wish list, because they asked for that. */
   put?: true;
+  /** Or takes it off. */
+  off?: true;
 }
 
 export type LibrarianEvent =
@@ -170,7 +172,9 @@ const PREVIEW = import.meta.env.MODE === 'demo';
 
 /** How long to wait for an answer. Without a limit a weak connection leaves the screen waiting forever. */
 const patience = (path: string, body: unknown) =>
-  path.startsWith('/api/ask') ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 : 30_000);
+  path.startsWith('/api/ask') ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : 30_000);
+/** How many bytes the files in it are. A photo of a whole bookcase can be 38 million, and some phones send a megabit in a second. */
+const weight = (body: FormData) => [...body.values()].reduce((sum, v) => sum + (v instanceof Blob ? v.size : 0), 0);
 
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
@@ -206,10 +210,9 @@ const post = <T>(path: string, body?: unknown) =>
   });
 const remove = (path: string) => json<unknown>(path, { method: 'DELETE' });
 
-function form(fields: Record<string, string | Blob | undefined>): FormData {
+function form(fields: Record<string, string | Blob | Blob[] | undefined>): FormData {
   const data = new FormData();
-  for (const [name, value] of Object.entries(fields)) {
-    if (value === undefined) continue;
+  for (const [name, value] of Object.entries(fields).flatMap(([name, all]) => [all ?? []].flat().map((one) => [name, one] as const))) {
     if (value instanceof Blob) data.append(name, value, value instanceof File ? value.name : name === 'audio' ? 'speech.webm' : 'photo.jpg');
     else data.append(name, value);
   }
@@ -251,6 +254,8 @@ export const api = {
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),
 
+  /** Looks once more at the spines on this shelf that have no name. It answers at once; what it finds comes with the library. */
+  lookAgain: (shelf: Id) => post(`/api/shelves/${shelf}/look-again`),
   accept: (item: Id, book?: Record<string, unknown>) => post<{ copy: Id }>(`/api/items/${item}/accept`, { book }),
   notABook: (item: Id, label?: string) => post(`/api/items/${item}/not-a-book`, { label }),
   skip: (item: Id) => post(`/api/items/${item}/skip`),
@@ -262,7 +267,12 @@ export const api = {
       photo,
       corners: corners && JSON.stringify(corners),
     }),
+  /** A better photo of a bookcase we have. Without a `scan` it wasn't found in there: then send it again with its corners. */
+  wholePhoto: (unit: Id, photo: Blob, corners?: Point[]) =>
+    send<{ scan: Id | null; corners?: boolean }>(`/api/units/${unit}/photo`, { photo, corners: corners && JSON.stringify(corners) }),
   removePlace: (unit: Id) => remove(`/api/units/${unit}`),
+  /** How a bookcase looks in its room now, for the first screen; `of` says what stands on it. */
+  keepView: (unit: Id, time: 'day' | 'evening', photo: Blob, of: string) => json(`/api/units/${unit}/view/${time}`, { method: 'PUT', body: form({ photo, of }) }),
 
   lens: (what: { photo?: Blob; isbn?: string; wanted?: Id }, signal?: AbortSignal) =>
     send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
@@ -279,7 +289,7 @@ export const api = {
 
   /** The librarian's answer as it is being written. */
   async *ask(
-    question: { text: string; conversation: string; photo?: Blob; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string },
+    question: { text: string; conversation: string; photo?: Blob[]; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string; /** Who of them answers whom (lib/cue.ts). */ cue?: string; /** What was said before, for a server that doesn't know. */ before?: string },
     signal?: AbortSignal,
   ): AsyncGenerator<LibrarianEvent> {
     const response = await call('/api/ask', {

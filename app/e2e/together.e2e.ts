@@ -6,7 +6,7 @@ test('what one person does, the other sees on coming back to the app', async ({ 
   await phone.getByRole('group', { name: 'Have you read it?' }).getByRole('button', { name: 'Read', exact: true }).tap();
   await phone.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: '4 stars' }).tap();
   await phone.getByRole('button', { name: 'Take out' }).tap();
-  await expect(whereabouts(phone)).toContainText('Belongs in the Study');
+  await expect(whereabouts(phone)).toContainText('Belongs in the study');
   await expect(whereabouts(partner)).not.toContainText('Belongs in the');
 
   await expect
@@ -14,7 +14,7 @@ test('what one person does, the other sees on coming back to the app', async ({ 
       await partner.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // the app is looked at again
       return whereabouts(partner).textContent();
     })
-    .toContain('Belongs in the Study');
+    .toContain('Belongs in the study');
   await expect(partner.getByText('Owner has read it and gave it 4 stars')).toBeVisible();
   await expect(partner.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: '4 stars' })).toHaveAttribute('aria-pressed', 'false');
 });

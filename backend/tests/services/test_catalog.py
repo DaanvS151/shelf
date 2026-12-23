@@ -185,6 +185,16 @@ def test_a_book_that_gets_or_loses_its_subtitle_is_the_same_one(session, library
         assert (copy.work_id, called(session, copy)[0]) == (work, title)
 
 
+def test_the_second_book_is_not_the_first_with_a_longer_title(session, library):
+    asimov = ["Isaac Asimov"]
+    first = BookCandidate(source="openlibrary", title="Foundation", authors=asimov)
+    second = BookCandidate(
+        source="openlibrary", title="Foundation: Foundation and Empire", authors=asimov
+    )
+    one = save_work(session, library, first)
+    assert save_work(session, library, second) != one
+
+
 def test_one_part_is_not_another(session, library):
     one = save_copy(session, library, book("The Glass Heron: Volume One", "Ines Okonjo-Rask"))
     other = save_copy(session, library, book("Heron", "Somebody"))

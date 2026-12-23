@@ -26,6 +26,7 @@ class FileKind(StrEnum):
     ATLAS = "atlases"
     SHARP = "sharp"  # spines, sharpened for looking at (imaging/sharpen.py); made again when lost
     ART = "art"  # how a book really looks, from its published cover
+    VIEW = "views"  # a bookcase in its room, as the 3D view on a phone drew it
 
 
 class Storage:

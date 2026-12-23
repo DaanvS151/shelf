@@ -61,6 +61,7 @@ class Role(StrEnum):
     VERIFIER = "verifier"
     DETECTIVE = "detective"  # optional: looks again at spines nobody could name
     LIBRARIAN = "librarian"
+    SLIPS = "slips"  # optional: writes the slips of paper in books
 
 
 class WhenLocalDown(StrEnum):

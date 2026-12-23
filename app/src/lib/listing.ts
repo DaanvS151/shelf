@@ -1,30 +1,24 @@
-/** Puts a book on the wish list, says so, and lets them take it back. */
+/** Puts books on the wish list and takes them off, says so, and lets them take it back. */
 import type { Named } from '../api';
 import { toast } from '../components/Toasts';
-import { changeWithUndo, library } from '../data/store';
-import type { TalkState } from './talk';
-import { ours, wished, wishesIn } from './wishes';
+import type { Library } from '../data/library';
+import { change, changeWithUndo } from '../data/store';
+import type { Wish } from '../data/types';
+import type { Exchange } from './talk';
+import { wished, wishesIn } from './wishes';
 
 export function putOnList({ title, author }: Named) {
   const undo = changeWithUndo({ kind: 'wish', title, authors: author ? [author] : [] });
   toast(`${title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
 }
 
-const LIST = /\bwish ?-?list\b|\bwens ?lys/i;
-const PUT = /\b(put|add|stick|pop|write|save|sit|voeg|skryf)\b/i;
-const NOT = /^(what|which|who|why|when|how|is|are|do|does|did|should|shall|was|wat|watter|hoekom|moet)\b|\b(don['’]?t|do not|not|never|moenie|nie|remove|take|off)\b/i;
-/** "Put that one on my wish list": they want it done, not offered. */
-export const asksToList = (question: string) => LIST.test(question) && PUT.test(question) && !NOT.test(question.trim());
-
-/**
- * What goes on the list at once, now that an answer is there: the books the librarian says it puts
- * there, or the only one it can be when that was asked. For any other there is a button.
- */
-export function toList(talk: TalkState): Named[] {
-  const now = library();
-  if (!now) return [];
-  const named = wishesIn(now, talk, talk.past.at(-1)).flat();
-  const put = named.filter((book) => book.put);
-  const all = put.length ? put : named.length === 1 && asksToList(talk.heard) ? named : [];
-  return all.filter((book) => !ours(now, book) && !wished(now, book.title));
+export function takeOffList({ id, title, authors, series, note }: Wish) {
+  void change({ kind: 'unwish', wish: id });
+  toast(`${title} is off the wish list`, { action: { label: 'Undo', run: () => void change({ kind: 'wish', title, authors, series, note }) } });
 }
+
+/** What the librarian does with the list in this answer. Only its own mark counts: for any other book there is a button. */
+export const listed = (library: Library, answer: Pick<Exchange, 'said'>): { put: Named[]; off: Wish[] } => ({
+  put: wishesIn(library, answer).flat().filter((book) => book.put && !wished(library, book)),
+  off: answer.said.flatMap(({ wishes = [] }) => wishes).flatMap((book) => (book.off && wished(library, book)) || []),
+});

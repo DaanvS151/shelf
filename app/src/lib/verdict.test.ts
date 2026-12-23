@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Verdict } from '../api';
 import { Library } from '../data/library';
 import type { Copy, Item } from '../data/types';
-import { inOrder, renew, seenThroughLens, summary, tell, tellAll } from './verdict';
+import { inGroups, inOrder, renew, seenThroughLens, summary, tell, tellAll } from './verdict';
 
 // The pieces that write a place also draw links; nobody taps one here.
 vi.mock('./router', () => ({ go: () => {}, goBack: () => {}, carriedAs: () => 'spine', reducedMotion: () => true }));
@@ -109,14 +109,15 @@ describe('a whole shelf in a shop', () => {
   it('starts with what somebody would want to buy', () => {
     const books = [have, seen('new', { title: 'A' }), seen('wished', { title: 'B' }), gap('C'), seen('new', { title: 'D' })];
     expect(inOrder(books, ours).map((b) => b.verdict.title)).toEqual(['C', 'B', 'A', 'D', 'Dune']);
+    expect(inGroups(books, ours)).toEqual({ first: [3, 2, 1, 4], ours: [0] });
   });
 
   it('is told in a few sentences', () => {
     expect(tellAll([have, seen('new', { title: 'A' }), seen('wished', { title: 'Stoner' }), gap('Mort')], ours)).toBe(
-      'I see 4 books. Mort would fill a gap. Stoner is on your wish list. You have Dune.',
+      'I see 4 books. Mort would fill a gap. Stoner is on your wish list. You don\'t have A. You have Dune.',
     );
     expect(tellAll([gap('Mort'), gap('Sourcery'), seen('new', { title: 'A' })], ours)).toBe("I see 3 books. Mort and Sourcery would fill gaps. You don't have any of them.");
-    expect(tellAll([have, have, seen('new', { title: 'A' })], ours)).toBe('I see 3 books. You have 2 of them.');
+    expect(tellAll([have, have, seen('new', { title: 'A' })], ours)).toBe("I see 3 books. You don't have A. You have the other 2.");
     expect(tellAll([have, have], ours)).toBe('I see 2 books. You have them all.');
   });
 
@@ -147,7 +148,7 @@ describe('a book that may be ours after all', () => {
 
   it('is never said not to be here while a spine gives only the name of its writer', () => {
     const told = tell(other, library([], [unread('i1', 'JANE AUSTEN')]));
-    expect(told).toMatchObject({ head: 'Not found in your library', hint: 'i1', doubt: 'But a spine here says only “JANE AUSTEN”: Loft · top shelf' });
+    expect(told).toMatchObject({ head: 'Not found in your library', hint: 'i1', doubt: 'But a spine at home says only “JANE AUSTEN”: Loft · top shelf' });
     expect(told.say).toContain('As far as I know');
   });
 
@@ -157,7 +158,7 @@ describe('a book that may be ours after all', () => {
     ['The Hunting Party', 'Lucy Foley', 'Elie Wiesel | The Hunting Party'],
   ])('%s by %s is not said to be “%s”, but that spine is pointed out', (title, author, spine) => {
     const told = tell(seen('new', { title, authors: [author] }), library([], [unread('i1', spine)]));
-    expect(told).toMatchObject({ head: 'Not found in your library', tone: 'new', hint: 'i1', doubt: `But a spine here says “${spine}”: Loft · top shelf` });
+    expect(told).toMatchObject({ head: 'Not found in your library', tone: 'new', hint: 'i1', doubt: `But a spine at home says “${spine}”: Loft · top shelf` });
   });
 
   it('is not the collected work of just anybody', () => {
@@ -172,13 +173,18 @@ describe('a book that may be ours after all', () => {
 
   it('is not known by the name of its writer alone', () => {
     const told = tell(seen('new', { title: 'Stephen King', authors: ['Stephen King'] }), library([], [unread('i1', 'STEPHEN KING')]));
-    expect(told).toMatchObject({ head: 'Not found in your library', doubt: 'But a spine here says only “STEPHEN KING”: Loft · top shelf' });
+    expect(told).toMatchObject({ head: 'Not found in your library', doubt: 'But a spine at home says only “STEPHEN KING”: Loft · top shelf' });
+  });
+
+  it('is a volume of somebody’s work when only the writer could be read', () => {
+    const orwell = seen('new', { title: 'George Orwell', authors: ['George Orwell'] });
+    expect(tell(orwell, library([], [unread('i1', 'George Orwell: Novels')]))).toMatchObject({ head: 'Probably yours', item: 'i1' });
   });
 
   it('may be about a writer, or be by them', () => {
     const { data } = library([], [unread('i1', 'OSCAR WILDE')]);
     const told = tell(seen('new', { title: 'Oscar Wilde', authors: ['Richard Ellmann'] }), new Library({ ...data, authors: [{ id: 'a', name: 'Oscar Wilde' }] }));
-    expect(told).toMatchObject({ head: 'Not found in your library', hint: 'i1', doubt: 'But a spine here says “OSCAR WILDE”: Loft · top shelf' });
+    expect(told).toMatchObject({ head: 'Not found in your library', hint: 'i1', doubt: 'But a spine at home says “OSCAR WILDE”: Loft · top shelf' });
   });
 
   it('is called by a number, and its spine says so', () => {
@@ -218,7 +224,8 @@ describe('a book that may be ours after all', () => {
   });
 
   it('may be one of those that nobody has recognised', () => {
-    expect(tell(other, library([], [unread('i1'), unread('i2')])).doubt).toBe('2 books here haven’t been recognised yet, so it may be one of those');
+    expect(tell(other, library([], [unread('i1'), unread('i2')])).doubt).toBe('2 of your books have no name yet, so it may be one of those');
+    expect(tell(other, library([], [unread('i1')])).doubt).toBe('1 of your books has no name yet, so it may be that one');
     expect(tell(other, none)).toMatchObject({ head: 'Not in your library' });
   });
 });
@@ -319,8 +326,17 @@ describe('a photo of many books', () => {
 
   it('from far away isn’t the whole of it', () => {
     expect(summary(row(6, 60), none)).toEqual({ head: '6 books, none of them yours', line: undefined });
-    expect(summary(row(6, 12), none)).toMatchObject({ head: 'I could read 6, none of them yours', line: 'Come closer, one shelf at a time, for the rest.' });
-    expect(summary(row(15, 60), none).head).toBe('I could read 15, none of them yours');
+    expect(summary(row(6, 12), none)).toEqual({ head: '6 books, none of them yours', line: 'I couldn’t read them all. Come closer, one shelf at a time.' });
+    const few = [0, 300, 600].map((x) => seen('new', { box: [x, 100, x + 30, 190] })); // only the thick ones could be read
+    expect(summary(few, none).line).toContain('Come closer');
+    expect(summary(row(15, 60), none).line).toContain('15 at most from one photo');
+  });
+
+  it('says how many we don’t have', () => {
+    const have = seen('have', { copies: ['c1'] });
+    const ours = library([dune()], [onShelf('c1'), unread('i1'), unread('i2')]);
+    expect(summary([have, have], ours)).toEqual({ head: '2 books, all yours', line: undefined });
+    expect(summary([have, seen('new', { title: 'A' }), seen('wished', { title: 'B' })], ours)).toEqual({ head: '3 books, 2 you don’t have', line: 'I can’t be sure: 2 of yours have no name yet.' });
   });
 
   it('is told to the librarian as it stands there', () => {

@@ -17,7 +17,7 @@ import { keepPicture, namesIn, PAUSES, pictureData } from './packs';
 import type { OpenScan, PastScan } from './scan';
 import { inOrder, isTable, textOf, worded, type Table } from './shelf';
 
-const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist'] as const;
+const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips'] as const;
 type List = (typeof LISTS)[number];
 type Entry = { id?: string; user?: string; work?: string };
 
@@ -66,9 +66,9 @@ export function difference(base: Snapshot, now: Snapshot): Changes['lists'] {
   const out: Changes['lists'] = {};
   for (const list of LISTS) {
     if (base[list] === now[list]) continue;
-    const before = new Map((base[list] as Entry[]).map((e) => [nameOf(e), e as Table]));
+    const before = new Map(((base[list] ?? []) as Entry[]).map((e) => [nameOf(e), e as Table]));
     const changed: Table = {};
-    for (const e of now[list] as (Entry & Table)[]) {
+    for (const e of (now[list] ?? []) as (Entry & Table)[]) {
       const was = before.get(nameOf(e));
       before.delete(nameOf(e));
       if (!was) changed[nameOf(e)] = e;
@@ -91,8 +91,9 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
   for (const list of LISTS) {
     const changed = lists[list];
     if (!changed) continue;
-    const known = new Set((base[list] as Entry[]).map(nameOf));
-    const kept = (base[list] as Entry[]).flatMap((e) => {
+    const there = (base[list] ?? []) as Entry[]; // a library published earlier has no slips
+    const known = new Set(there.map(nameOf));
+    const kept = there.flatMap((e) => {
       const change = changed[nameOf(e)] as Table | null | undefined;
       if (change === undefined) return [e];
       return change ? [without(isWhole(nameOf(e), change) ? change : { ...e, ...change })] : [];
@@ -381,7 +382,7 @@ function endOf(text: string, start: number): number {
 
 /** A piece may begin halfway a list. Then the thing itself has to tell what it is. */
 const listOf = (e: Table): List | undefined =>
-  'volumes' in e ? 'series' : 'compartments' in e ? 'units' : 'where' in e ? 'items' : 'user' in e ? 'states' : 'status' in e ? 'copies' : 'by' in e || 'added' in e ? 'wishlist' : 'title' in e ? 'works' : undefined;
+  'who' in e ? 'slips' : 'volumes' in e ? 'series' : 'compartments' in e ? 'units' : 'where' in e ? 'items' : 'user' in e ? 'states' : 'status' in e ? 'copies' : 'by' in e || 'added' in e ? 'wishlist' : 'title' in e ? 'works' : undefined;
 
 /** Everything that is whole in a text of which the beginning or the end may be missing. */
 function rescued(text: string): Changes {

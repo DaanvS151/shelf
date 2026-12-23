@@ -9,7 +9,7 @@ async function lend(page: Page, title: string) {
   const sheet = page.getByRole('dialog', { name: 'Who is borrowing it?' });
   await sheet.getByRole('textbox', { name: 'Name' }).fill('The neighbours');
   await sheet.getByRole('button', { name: 'Lend' }).tap();
-  await expect(whereabouts(page)).toContainText('Lent to The neighbours');
+  await expect(whereabouts(page)).toContainText('Lent to the neighbours');
 }
 
 test('a change made without a connection reaches the server once, as soon as there is one', async ({ phone, context }) => {
@@ -27,7 +27,7 @@ test('a change made without a connection reaches the server once, as soon as the
   await expect(phone.getByText('No connection')).toHaveCount(0);
   await expect.poll(() => remembered(phone, 'Saturday')).toEqual(['placed', 'lent']);
   await openBook(phone, 'Saturday');
-  await expect(whereabouts(phone)).toContainText('Lent to The neighbours');
+  await expect(whereabouts(phone)).toContainText('Lent to the neighbours');
   expect(await remembered(phone, 'Saturday')).toEqual(['placed', 'lent']);
 });
 
@@ -43,7 +43,7 @@ test('a change is not made twice when the answer to it got lost', async ({ phone
   await expect.poll(() => remembered(phone, 'Saturday')).toEqual(['placed', 'lent']);
   await phone.reload();
   await expect.poll(() => sent).toBe(2);
-  await expect(whereabouts(phone)).toContainText('Lent to The neighbours');
+  await expect(whereabouts(phone)).toContainText('Lent to the neighbours');
   expect(await remembered(phone, 'Saturday')).toEqual(['placed', 'lent']);
 });
 
@@ -71,8 +71,8 @@ test('a change stays on the screen when older news from the server comes in late
   await phone.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await asked;
   await Promise.all([phone.waitForResponse('**/api/ops'), phone.getByRole('button', { name: 'Take out' }).tap()]);
-  await expect(whereabouts(phone)).toContainText('Belongs in the Study');
+  await expect(whereabouts(phone)).toContainText('Belongs in the study');
   arrive();
   await expect(phone.getByText('Partner has read it')).toBeVisible();
-  await expect(whereabouts(phone)).toContainText('Belongs in the Study');
+  await expect(whereabouts(phone)).toContainText('Belongs in the study');
 });

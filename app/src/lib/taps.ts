@@ -3,7 +3,8 @@
  * is up (a book in 3D that opened its page), it is not for what lies there now.
  *
  * A quick second tap on the same spot was meant for the button that was there. When that has made
- * way for another one, or now does something else, the second tap does nothing.
+ * way for another one, or now does something else, the second tap does nothing. Only where somebody
+ * goes along step by step (`data-quick`) is every tap a step.
  */
 const TWICE = 450; // ms
 const NEAR = 24; // px
@@ -23,20 +24,22 @@ export function guardTaps(on: Document = document) {
     },
     { capture: true },
   );
-  let last: { at: number; x: number; y: number; el: Element; said: string } | undefined;
+  let last: { at: number; x: number; y: number; el: Element; said: string; quick: boolean } | undefined;
   on.addEventListener(
     'click',
     (e) => {
       // A click by the keyboard or by a label has no spot.
       const el = e.detail ? (e.target as Element).closest(TAPPED) : undefined;
+      const other = e.detail && last && el !== last.el; // also what lies round a sheet that has just opened
       const astray = el && under && el !== under && isGone(under);
       const again = last && e.timeStamp - last.at < TWICE && Math.hypot(e.clientX - last.x, e.clientY - last.y) < NEAR;
-      if (astray || (el && again && !el.closest('[data-quick]') && (el !== last!.el || says(el) !== last!.said))) {
+      const quick = Boolean(el?.closest('[data-quick]'));
+      if (astray || (again && !(quick && last!.quick) && (other || (el && says(el) !== last!.said)))) {
         e.preventDefault();
         e.stopPropagation();
         return;
       }
-      last = el ? { at: e.timeStamp, x: e.clientX, y: e.clientY, el, said: says(el) } : undefined;
+      last = el ? { at: e.timeStamp, x: e.clientX, y: e.clientY, el, said: says(el), quick } : undefined;
     },
     { capture: true },
   );

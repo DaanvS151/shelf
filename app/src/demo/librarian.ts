@@ -1,14 +1,29 @@
 /** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
 import type { LibrarianEvent, Named } from '../api';
-import type { Library } from '../data/library';
+import { fold, sortable, within, type Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
 import { keep } from '../lib/keep';
 import { personaOf } from '../lib/persona';
 import { ornamentsOn } from '../lib/ornaments';
 import { onScreen, withNumbers } from '../lib/subject';
-import type { Exchange } from '../lib/talk';
+import { inOne } from '../lib/turns';
+import { heardIn, type Exchange } from '../lib/talk';
 import { sizeOf } from '../lib/geometry';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
+
+interface Told {
+  called: string;
+  character: string;
+  own: string[];
+  guest: boolean;
+  /** How they do that in a room, and where a copy of them goes wrong. */
+  agrees: string;
+  differs: string;
+  wrong: string;
+  /** What they call the others and make of them. */
+  calls: Record<string, string>;
+  regards: Record<string, string>;
+}
 
 /** Taken from the server's code when the preview is made, so both librarians are the same. */
 export interface Prompts {
@@ -22,7 +37,8 @@ export interface Prompts {
   screen: string;
   roomVoice: string;
   roomScreen: string;
-  personas: Record<string, { called: string; character: string; own: string[]; guest: boolean }>;
+  personas: Record<string, Told>;
+  between: { moves: Record<string, string>; agreeing: string[]; neither: string[]; answers: string; short: string; round: string; vote: string; knows: string; noOpinion: string };
   lens: string;
   reader: string;
   colours: Record<string, string>;
@@ -32,21 +48,26 @@ const LANGUAGES: Record<string, string> = { af: 'Afrikaans', nl: 'Dutch', fr: 'F
 const READ: Record<string, string> = { read: 'they have read it', reading: 'they are reading it', abandoned: 'they gave up on it' };
 const AWAY: Record<string, string> = { out: 'TAKEN OFF THE SHELF, SOMEWHERE IN THE HOUSE', lent: 'LENT OUT', missing: 'NOT SEEN AT THE LAST SCAN' };
 
+/** Its number in this talk, a new one if it has none yet. */
+function numberOf(numbers: Map<Id, number>, key: Id): number {
+  if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
+  return numbers.get(key)!;
+}
+
 const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
-/** The whole library as one text, shelf by shelf (backend services/library_view.py). An ornament has its number under "item:<id>". */
+/** The whole library as one text, shelf by shelf (backend services/library_view.py). An ornament has its number under "item:<id>", and so has a spine nobody has confirmed. */
 export function catalogue(library: Library, numbers: Map<Id, number>, colours: Record<string, string>): string {
   const { data } = library;
   const entry = (copy: Copy, item?: Item) => {
     const book = library.book(copy.work)!;
-    if (!numbers.has(copy.work)) numbers.set(copy.work, numbers.size + 1);
     const state = data.states.find((s) => s.user === data.me && s.work === copy.work);
     const series = library.seriesWith(copy.work)[0];
     const at = series?.volumes.find((v) => v.work === copy.work);
     const thick = item && (item.box || item.size) && Math.abs(item.lean ?? 0) <= 6 ? `${Math.round(sizeOf(item)[0])} mm thick` : '';
     return [
-      `b${numbers.get(copy.work)} ${book.work.title}`,
+      `b${numberOf(numbers, copy.work)} ${book.work.title}`,
       book.authors.slice(0, 2).map((a) => a.name).join(', '),
       book.work.year,
       copy.language && copy.language !== 'en' && `in ${LANGUAGES[copy.language] ?? copy.language}`,
@@ -63,10 +84,8 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
   };
   const things = (shelf: Id) =>
     ornamentsOn(library, shelf).map(({ item, name, what, many }) => {
-      const key = `item:${item.id}`;
-      if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
       const more = [what, many > 1 && `${many} of them`].filter(Boolean).join(', ');
-      return `o${numbers.get(key)} ${name}${more && ` (${more})`}`;
+      return `o${numberOf(numbers, `item:${item.id}`)} ${name}${more && ` (${more})`}`;
     });
   const lines: string[] = [];
   let unread = 0;
@@ -86,7 +105,8 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
   }
   const loose = data.copies.filter((c) => !library.placeOf(c));
   if (loose.length) lines.push('\n## Not on a shelf', ...loose.map((c) => entry(c)));
-  if (data.wishlist.length) lines.push('\n## On the wish list, not in the house', ...data.wishlist.map((w) => [w.title, w.authors?.[0], w.note].filter(Boolean).join(' · ')));
+  const wishes = data.wishlist.map((w) => [w.title, w.authors?.[0], w.note].filter(Boolean).join(' · '));
+  lines.push('\n## On the wish list, not in the house', ...(wishes.length ? wishes : ['Nothing.']));
   const gaps = data.series.flatMap((s) => {
     const main = s.volumes.filter((v) => !v.extra);
     const [have, missing] = [main.filter(heldIn), main.filter((v) => !heldIn(v))];
@@ -98,12 +118,17 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
 }
 
 const HALF_READ =
-  "What could be read on spines that aren't in the catalogue, by shelf. They have no number. When they ask about a book or a writer that one of these fits, say it is probably here and on which shelf, and that it hasn't been confirmed yet.";
+  "What could be read on spines that aren't in the catalogue, by shelf, each with a number with an s. When they ask about a book or a writer that one of these fits, also one that is inside such a volume, say it is probably here and on which shelf, and that it hasn't been confirmed yet, and write the number of the spine right after its name: Persuasion [s31].";
 /** What could be read of the spines that nobody has confirmed: enough to say that a book is probably here (backend ai/librarian.py). */
-export function halfRead(library: Library): string {
+export function halfRead(library: Library, numbers: Map<Id, number>): string {
   const lines = library.data.units.flatMap((unit) =>
     unit.compartments.flatMap((shelf) => {
-      const spines = library.itemsOn(shelf.id).flatMap((i) => (i.kind === 'book' && !i.copy && ([i.label, i.text && `(also on it: ${i.text})`].filter(Boolean).join(' ') || i.question?.candidate?.title)) || []);
+      const spines = library.itemsOn(shelf.id).flatMap((i) => {
+        const title = i.label ?? i.question?.candidate?.title;
+        if (i.kind !== 'book' || i.copy || !(title ?? i.text)) return [];
+        const inside = within(i);
+        return [`s${numberOf(numbers, `item:${i.id}`)}`, title, i.text && `(also on it: ${i.text})`, inside.length && `(in it: ${inside.join(', ')})`].filter(Boolean).join(' ');
+      });
       const place = [library.rooms.get(unit.room)?.name, unit.name, shelf.name].filter(Boolean).join(', ');
       return spines.length ? `${place}: ${spines.join('; ')}` : [];
     }),
@@ -111,25 +136,38 @@ export function halfRead(library: Library): string {
   return lines.length ? `# Spines nobody has confirmed yet\n\n${HALF_READ}\n\n${lines.join('\n')}` : '';
 }
 
-const NUMBERS = String.raw`([bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)`;
+/** Those of them whose title, or a title inside them, is in this question: between hundreds of others they are easily overlooked (backend ai/librarian.py). */
+export function perhapsHere(library: Library, numbers: Map<Id, number>, text: string): string {
+  const bare = (title: string) => plain(sortable(title.replace(/\s*[([][^)\]]*[)\]]$/, '')));
+  const asked = plain(fold(text));
+  const found = library.unread.flatMap((i) => {
+    const title = [i.label, i.question?.candidate?.title, ...within(i)].find((t) => t && bare(t).length > 5 && asked.includes(bare(t)));
+    return title ? [`${title} [s${numberOf(numbers, `item:${i.id}`)}]`] : [];
+  });
+  return found.length ? `(On a spine nobody has confirmed, so probably here: ${found.slice(0, 4).join('; ')}.)` : '';
+}
+
+const NUMBERS = String.raw`([bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)`;
 const PLUS = String.raw`(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])`;
-const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|\[\s*${PLUS}([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
+const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|\[\s*(?:${PLUS}|[-–—−])([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
 /** What may still become a mark waits for the rest. */
-const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bo]\d|wish)[^)\n]{0,200}|[bo]|w|wi|wis)?)?$/i;
+const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bos]\d|wish)[^)\n]{0,200}|[bos]|w|wi|wis)?)?$/i;
 /** "[!Stoner | John Williams]": this one they want on the list now. */
 const PUT = /^\s*[[(]\s*\+?\s*!/;
+/** "[-Stoner | John Williams]": and this one off it. */
+const OFF = /^\s*\[\s*[-–—−]/;
 
 /** The book in "Stoner | John Williams", also when it says "Stoner by John Williams", "Stoner - John Williams", or has quotes. */
 function wished(mark: string): Named | undefined {
-  const [title, author = ''] = (mark.includes('|') ? mark : mark.replace(/,?\s+by\s+|\s+[-–—]\s+/i, '|')).split('|').map((part) => part.replace(/^[\s"'“”*_+,:]+|[\s"'“”*_+,:]+$/g, ''));
+  const [title, author = ''] = (mark.includes('|') ? mark : mark.replace(/,?\s+by\s+|\s+[-–—]\s+/i, '|')).split('|').map((part) => part.replace(/^(?:'(?!n\s)|[\s"“”*_+,:])+|[\s"'“”*_+,:]+$/gi, '')); // not the ' of "'n Huis vir Nadia"
   const by = author.replace(/^by\s+/i, '');
   return title ? { title, ...(by && { author: by }) } : undefined;
 }
 
 /**
  * Takes the marks out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book, "[o5]" is an
- * ornament. "[+Stoner | John Williams]" is a book that isn't here, and with ! for + it goes on the wish list
- * at once; those are too useful to lose over a missing plus or the wrong brackets. The server reads the same marks (ai/librarian.py).
+ * ornament and "[s7]" a spine nobody has confirmed. "[+Stoner | John Williams]" is a book that isn't here; with
+ * ! for + it goes on the wish list at once, and with - it goes off it; those are too useful to lose over a missing plus or the wrong brackets. The server reads the same marks (ai/librarian.py).
  */
 export class Citations {
   private held = '';
@@ -148,7 +186,7 @@ export class Citations {
         if (known) yield known.startsWith('item:') ? { thing: known.slice(5) } : { book: known };
       }
       const wish = wished(plus ?? plusRound ?? bare ?? '');
-      if (wish) yield { wish: PUT.test(mark[0]) ? { ...wish, put: true } : wish };
+      if (wish) yield { wish: { ...wish, ...(PUT.test(mark[0]) && { put: true }), ...(OFF.test(mark[0]) && { off: true }) } };
     }
     const end = last ? this.held.length : OPEN.exec(this.held)!.index;
     if (end) yield { text: this.held.slice(0, end) };
@@ -157,10 +195,10 @@ export class Citations {
 }
 
 /** Who was there when it was said, as in `Asked.persona`. */
-type Told = Turn & { people: string };
+type Before = Turn & { people: string };
 
 interface Talk {
-  turns: Told[];
+  turns: Before[];
   numbers: Map<Id, number>;
   /** What was in front of them at the last question; told once. */
   screen?: string;
@@ -169,17 +207,19 @@ interface Talk {
 const talks = new Map<string, Talk>();
 
 /** What was said before this page was loaded again, as the app kept it (lib/talk.ts). */
-function before(conversation: string, persona: string, library: Library): Told[] {
+function before(conversation: string, persona: string, library: Library): Before[] {
   const kept = JSON.parse(keep.get('talk') ?? '{}') as { id?: string; past?: Exchange[] };
   if (kept.id !== conversation) return [];
   return (kept.past ?? [])
-    .filter(({ heard, said }) => heard && said.length)
-    .flatMap(({ heard, said, about }) => {
+    .filter((exchange) => heardIn(exchange) && exchange.said.length)
+    .flatMap((exchange) => {
+      const { said, about } = exchange;
+      const heard = heardIn(exchange);
       const who = said.map((turn) => turn.who);
       const people = who.every((key) => persona.split(',').includes(key)) ? persona : who.join(',');
       return [
       { people, role: 'user', content: about ? question(onScreen(library, about).split('\n', 1)[0], heard) : heard },
-      { people, role: 'assistant', content: said.length > 1 ? said.map((turn) => `${personaOf(turn.who).called}: ${turn.text}`).join('\n') : said[0].text },
+      { people, role: 'assistant', content: said.length > 1 ? inOne(said) : said[0].text },
       ];
     });
 }
@@ -188,7 +228,7 @@ function before(conversation: string, persona: string, library: Library): Told[]
  * Somebody who joins halfway never said what was said before, so it is told to them instead of being
  * put in their mouth: that way they keep their own voice, and know who "her" is.
  */
-export function joining(turns: Told[], persona: string): Turn[] {
+export function joining(turns: Before[], persona: string): Turn[] {
   const from = turns.findLastIndex((t) => t.people !== persona) + 1;
   const own = turns.slice(from).map(({ role, content }) => ({ role, content }));
   if (!from) return own;
@@ -204,11 +244,13 @@ const question = (screen: string, text: string) => (screen ? `(${screen})\n\n${t
 export interface Asked {
   text: string;
   conversation: string;
-  photo?: Blob;
+  photos?: Blob[];
   voice?: boolean;
   persona?: string;
   /** What they have in front of them (lib/subject.ts). */
   screen?: string;
+  /** Who of them answers whom, and how (lib/cue.ts). */
+  cue?: string;
 }
 
 /** What is known about one book, beyond its line in the catalogue. */
@@ -267,13 +309,49 @@ const NOTES = 3; // about their own book, with one question
 export function briefing(prompts: Prompts, persona = '', turn = 0): string {
   const asked = [...new Set(persona.split(','))].flatMap((key) => prompts.personas[key] ?? []);
   const there = asked.length ? asked : [prompts.personas.nell];
-  const told = (p: (typeof there)[number]) =>
-    p.own.length ? `${p.character}\n\nOn your mind about your own book:\n${from(p.own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}` : p.character;
+  const told = (p: Told) =>
+    [
+      p.character,
+      `A copy of ${p.called} goes wrong ${p.wrong}`,
+      p.own.length && `On your mind about your own book:\n${from(p.own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
   const manners = there.some((p) => p.guest) ? prompts.guestManners : prompts.manners;
   if (there.length === 1) return `${manners}\n\n${told(there[0])}`;
   const people = from(there, turn);
-  const room = prompts.room.replace('{example}', people.at(-1)!.called).replace('{names}', people.map((p) => p.called).join(', '));
+  const room = fill(prompts.room, { example: people.at(-1)!.called, other: people[0].called, names: people.map((p) => p.called).join(', ') });
   return [manners, room, ...people.map((p) => `## ${p.called}\n${told(p)}`)].join('\n\n');
+}
+
+const fill = (text: string, words: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, name: string) => words[name]);
+
+/** A cue as words (backend ai/regards.py, `between_us`): how this round goes, a vote, or what they make of somebody. */
+export function betweenUs({ personas, between }: Prompts, cue = '', persona = ''): string {
+  const here = persona.split(',');
+  const called = (key: string) => personas[key].called;
+  const parts = cue.split(',').map((part) => [...part.split(':'), '', '', '']).filter(([who]) => here.includes(who));
+  const regard = (who: string, to: string) => {
+    const calls = personas[who].calls[to];
+    return `${called(who)} on ${called(to)}: ${personas[who].regards[to] ?? between.noOpinion}${calls ? ` Calls them "${calls}".` : ''}`;
+  };
+  const votes = parts.filter(([, how]) => how === 'votes');
+  if (votes.length) return fill(between.vote, { names: votes.map(([who]) => called(who)).join(', ') });
+  const known = parts.filter(([, how, to]) => how === 'knows' && to in personas).map(([who, , to]) => `- ${regard(who, to)}`);
+  const about = known.length ? fill(between.knows, { lines: known.join('\n') }) : '';
+  if (here.length < 2 || !parts.length) return about;
+  const [[first, starts]] = parts;
+  const spokeTo = new Map<string, string>();
+  const turns = parts.flatMap(([who, how, to, size]) => {
+    if (!(how in between.moves) || !here.includes(to)) return [];
+    const move = fill(between.moves[how], { who: called(who), to: called(to), third: called(spokeTo.get(to) ?? first) });
+    spokeTo.set(who, to);
+    const way = between.neither.includes(how) ? '' : between.agreeing.includes(how) ? ` Agrees ${personas[who].agrees}` : ` Disagrees ${personas[who].differs}`;
+    return [`- ${called(who)} to ${called(to)}${size === 'short' ? between.short : ''}: ${move}${way} (${regard(who, to)})`];
+  });
+  if (!spokeTo.has(first) || !(starts in between.moves)) turns.unshift(`- ${fill(between.answers, { who: called(first) })}`);
+  turns.push(...new Set([first, ...spokeTo.keys()].map((who) => `A copy of ${called(who)} goes wrong ${personas[who].wrong}`)));
+  return [about, fill(between.round, { first: called(first), turns: turns.join('\n') })].filter(Boolean).join('\n\n');
 }
 
 const encode = new TextEncoder();
@@ -289,7 +367,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const setting = [
     prompts.instructions,
     `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
-    halfRead(library),
+    halfRead(library, talk.numbers),
     `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
     `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${length[asked.voice ? 0 : 1]}`,
   ].filter(Boolean).join('\n\n');
@@ -298,7 +376,8 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   // It counts most right beside the question, and only for this one.
   const last = turns[turns.length - 1];
-  if (prompts.reminder) last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${prompts.reminder}\n\n${asked.text}`;
+  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, betweenUs(prompts, asked.cue, asked.persona)].filter(Boolean).map((text) => `${text}\n\n`);
+  last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${between.join('')}${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },
     { role: 'assistant', content: 'Ready.' },
@@ -318,7 +397,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
       let heard = '';
       const remember = () => {
         talk.screen = screen;
-        talk.turns.push({ people, role: 'user', content: asked.photo ? `${said}\n(They held up a photo.)` : said }, { people, role: 'assistant', content: heard });
+        talk.turns.push({ people, role: 'user', content: asked.photos?.length ? `${said}\n(They held up a photo.)` : said }, { people, role: 'assistant', content: heard });
       };
       const answer = async () => {
         const sample = await claude();
@@ -336,7 +415,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
             heard = text;
           },
         };
-        if (asked.photo) options.images = [asked.photo];
+        if (asked.photos?.length) options.images = asked.photos;
         const { text } = await sample([...ready(more), ...turns], options);
         if (text.startsWith(heard)) pass(text.slice(heard.length));
         heard = text;

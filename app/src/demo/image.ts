@@ -99,6 +99,26 @@ export async function straighten(from: ImageBitmap, to: Matrix, width: number, h
 export const partOf = (m: Matrix, [x0, y0, x1, y1]: Box): Matrix =>
   m.map(([a, b, c]) => [a * (x1 - x0), b * (y1 - y0), a * x0 + b * y0 + c]) as Matrix;
 
+/** A spine to be read, along its length: once turned each way, as titles run up on some books and down on others. */
+export async function bothWays(spine: Blob, longest = 1400): Promise<Blob> {
+  const image = await createImageBitmap(spine);
+  const upright = image.height > image.width;
+  const [length, thick] = upright ? [image.height, image.width] : [image.width, image.height];
+  const k = Math.min(3, longest / length);
+  const [w, h] = [Math.round(length * k), Math.round(thick * k)];
+  const to = canvas(w, 2 * h + 12);
+  const pen = to.getContext('2d')!;
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, w, 2 * h + 12);
+  [upright ? -90 : 0, upright ? 90 : 180].forEach((turn, n) => {
+    pen.setTransform(1, 0, 0, 1, w / 2, h / 2 + n * (h + 12));
+    pen.rotate((turn * Math.PI) / 180);
+    pen.drawImage(image, (-image.width * k) / 2, (-image.height * k) / 2, image.width * k, image.height * k);
+  });
+  image.close();
+  return toBlob(to);
+}
+
 /** The colour a spine makes on you: the average of its middle, a little stronger. */
 export async function colourOf(picture: Blob): Promise<string | undefined> {
   const image = await createImageBitmap(picture);

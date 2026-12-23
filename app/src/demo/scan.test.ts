@@ -524,6 +524,27 @@ describe('one large book on a photo', () => {
     expect(held(seen, true)).toEqual([title]);
   });
 
+  /** The corners of a thing in this photo that is turned this far, its lowest one on the board. */
+  const slanting = (title: string, x: number, turned: number, [w, h]: [number, number], foot = 1080): Seen => {
+    const a = (turned * Math.PI) / 180;
+    const all = [[-w / 2, -h], [w / 2, -h], [w / 2, 0], [-w / 2, 0]].map(([u, v]) => [x + u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]);
+    const low = foot - Math.max(...all.map((p) => p[1]));
+    const corners = all.map(([px, py]): Point => [px / 1.6, (py + low) / 1.2]);
+    return thing(title, bounds(corners), { corners, lean: turned });
+  };
+
+  it('leans against a row: only a box around it would be over the spines', () => {
+    const row = Array.from({ length: 6 }, (_, n) => slanting(`Volume ${n}`, 120 + n * 60, 30, [40, 640]));
+    const cover = slanting('Kookboek', 660, 30, [300, 560]);
+    expect(held([...row, cover])).toEqual([]);
+    expect(held([...row, { ...cover, corners: undefined, lean: 0 }])).toEqual(['Kookboek']);
+  });
+
+  it('is in somebody’s hand at a slant, over spines that lean too', () => {
+    const row = Array.from({ length: 6 }, (_, n) => slanting(`Volume ${n}`, 120 + n * 60, 30, [40, 640]));
+    expect(held([...row, slanting('Kookboek', 450, -20, [380, 560], 950)])).toEqual(['Kookboek']);
+  });
+
   it('is on the shelf in case of doubt, when many spines were read and we know which shelf it is', () => {
     const seen = [...spines(20), facing(300, 840)];
     expect(held(seen)).toEqual(['Kookboek']);
@@ -850,7 +871,7 @@ describe('a new bookcase', () => {
       const id = await scans.overview(unit, (await createImageBitmap(new Blob())) as ImageBitmap);
       await vi.waitFor(() => expect(scans.get(id).status).toBe('done'), PATIENT);
       expect(scans.get(id)).toMatchObject({ overview: true, photos: 2, lost: 0, counts: { new: 2, needs_photo: 1 } });
-      expect(unit.compartments.map((c) => standing(c.id))).toEqual([['Piranesi', 'Not read yet'], ['Solaris']]);
+      expect(unit.compartments.map((c) => standing(c.id))).toEqual([['Piranesi', 'No name yet'], ['Solaris']]);
       const items = unit.compartments.flatMap((c) => shelf.library.itemsOn(c.id));
       expect(items.every((i) => i.far)).toBe(true);
       const [x0, , x1] = bounds(unit.compartments[0].polygon);

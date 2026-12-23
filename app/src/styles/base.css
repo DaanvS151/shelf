@@ -134,6 +134,7 @@ svg.lucide {
   color: var(--on-action);
   font-weight: 600;
   text-align: center;
+  text-wrap: balance;
   transition: scale var(--quick);
 }
 .button:active:not(:disabled) {
@@ -300,13 +301,27 @@ select:focus {
   padding: max(6px, env(safe-area-inset-top)) max(8px, calc((100% - 760px) / 2 + 8px)) 6px;
   background: var(--bg);
 }
-.topbar h1 {
+.topbar h1,
+.topbar__title {
   flex: 1;
+  min-width: 0;
+}
+.topbar__title p {
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.topbar h1 {
   font-size: 20px;
   line-height: 1.4; /* room for the tails of g and p */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.topbar__title h1 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
 }
 .wall .topbar {
   position: static;
@@ -382,17 +397,21 @@ select:focus {
     margin-left: -26px;
   }
 }
-.nav .nav__badge--news {
+.nav__badge.nav__badge--news {
   min-width: 11px;
   height: 11px;
   padding: 0;
+}
+.nav__lens .nav__badge--news {
+  top: -20px;
+  left: calc(50% + 12px);
 }
 .nav__lens span {
   display: grid;
   place-items: center;
   width: 56px;
   height: 56px;
-  margin-top: -20px;
+  margin-top: -27px; /* so that its word stands on one line with the others */
   border-radius: 50%;
   background: var(--wall);
   color: #fff;
@@ -520,7 +539,7 @@ select:focus {
 :root dialog.sheet[open] > .toasts {
   inset: calc(12px + env(safe-area-inset-top)) 14px auto;
 }
-:root:has(.chat, .twin, .shooting, .waiting, .review, .place-new, .lens.is-open) .toasts,
+:root:has(.chat, .twin, .shooting, .waiting, .review, .place-new, .lens) .toasts,
 .sheet > .toasts {
   flex-direction: column;
 }

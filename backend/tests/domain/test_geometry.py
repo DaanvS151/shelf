@@ -217,3 +217,35 @@ def test_the_size_of_a_book_is_the_same_whichever_way_it_stands():
     c, s = cos(radians(15)), sin(radians(15))
     leaning = Box(x0=0, y0=0, x1=30 * c + 210 * s, y1=210 * c + 30 * s)
     assert size_of(leaning, -15) == [30, 210]
+
+
+def fallen(id: str, foot: float, lean: float, thick: float = 25, tall: float = 200) -> PlacedItem:
+    """A book toppled to the left, its foot still on the board; seen as lying, right end lower."""
+    c, s = cos(radians(lean)), sin(radians(lean))
+    w, h = tall * c + thick * s, tall * s + thick * c
+    x1 = foot + thick * s / 2
+    box = Box(x0=x1 - w, y0=300 - h, x1=x1, y1=300)
+    return PlacedItem(id=id, box=box, orientation=Orientation.FLAT, lean_deg=lean)
+
+
+def test_books_that_fell_over_like_dominoes_are_still_a_row():
+    row = [upright("a", 100), *(fallen(f"f{n}", 330 + n * 40, 40 - n) for n in range(3))]
+    [group] = group_items([row[2], row[0], row[3], row[1]])
+    assert group.kind == GroupKind.RUN
+    assert group.item_ids == ["a", "f0", "f1", "f2"]
+    assert describe_position("f0", [group], COMP) == "2nd from the left in A-2-3"
+
+
+def test_a_pile_with_an_askew_book_on_top_is_a_stack():
+    askew = PlacedItem(
+        id="top", box=Box(x0=10, y0=120, x1=205, y1=215), orientation=Orientation.FLAT, lean_deg=15
+    )
+    groups = group_items([askew, flat("b", 216), flat("c", 247)])
+    assert [(g.kind, g.item_ids) for g in groups] == [(GroupKind.STACK, ["top", "b", "c"])]
+
+
+def test_leaning_books_are_ordered_by_their_feet():
+    # The first leans far over the second, so its middle is further to the right.
+    c, s = cos(radians(35)), sin(radians(35))
+    lean = PlacedItem(id="lean", box=Box(x0=0, y0=80, x1=20 * c + 240 * s, y1=300), lean_deg=35)
+    assert group_items([upright("small", 40, 20, 60), lean])[0].item_ids[0] == "lean"

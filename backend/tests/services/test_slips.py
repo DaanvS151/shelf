@@ -1,0 +1,244 @@
+"""Slips of paper in books: what the phones do with them, and who writes them."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import uuid
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
+from pydantic_ai.models.function import AgentInfo, FunctionModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from shelf.ai.models import Role
+from shelf.ai.personas import PERSONAS
+from shelf.ai.slips import Asked, _question, wrong_with
+from shelf.db.models import Library, Slip, SlipState
+from shelf.services.scans import ScanError
+from shelf.services.slips import SlipWriter, Written, put_in
+from tests.services.test_ops import BOOKS, Home
+
+pytestmark = pytest.mark.db
+
+MONDAY, TUESDAY = "2026-03-02T19:00:00+02:00", "2026-03-03T08:00:00+02:00"
+
+
+@pytest.fixture
+def home(sessions: sessionmaker[Session]) -> Home:
+    return Home(sessions)
+
+
+def written(home: Home, *titles: str, **more: Any) -> int:
+    slips = [
+        Written(copy=home.id(title), who="nell", text=f"A line for {title}.", **more)
+        for title in titles
+    ]
+    with home.sessions.begin() as db:
+        return put_in(db, home.library, slips)
+
+
+def slip(home: Home, title: str) -> dict[str, Any]:
+    book = home.id(title)
+    return next(s for s in home.see()["slips"] if s["copy"] == book)
+
+
+TITLES = [b.title for b in BOOKS]
+
+
+def test_a_slip_waits_in_its_book_comes_out_is_read_and_can_be_thrown_away(home: Home) -> None:
+    under = {"who": "vimes", "text": "No."}
+    assert written(home, TITLES[0], under=under) == 1
+    there = slip(home, TITLES[0])
+    assert (there["state"], there["who"], there["under"]) == ("waiting", "nell", under)
+    assert "talk" not in there
+
+    home.op("slip", slip=there["id"], state="out", at=MONDAY)
+    assert (slip(home, TITLES[0])["state"], slip(home, TITLES[0])["out"]) == ("out", "2026-03-02")
+    home.op("slip", slip=there["id"], state="read")
+    home.op("slip", slip=there["id"], state="away")
+    assert slip(home, TITLES[0])["state"] == "away"
+    home.op("slip", slip=there["id"], state="read")  # Undo
+    assert slip(home, TITLES[0])["state"] == "read"
+
+
+def test_one_a_day_and_never_more_than_three_at_once(home: Home) -> None:
+    written(home, *TITLES[:5])
+
+    def pull(title: str, at: str) -> str:
+        home.op("slip", slip=slip(home, title)["id"], state="out", at=at)
+        return slip(home, title)["state"]
+
+    assert pull(TITLES[0], MONDAY) == "out"
+    assert pull(TITLES[1], MONDAY) == "waiting"  # the other phone was first
+    assert pull(TITLES[1], TUESDAY) == "out"
+    assert pull(TITLES[2], "2026-03-04T08:00:00+02:00") == "out"
+    assert pull(TITLES[3], "2026-03-05T08:00:00+02:00") == "waiting"
+    home.op("slip", slip=slip(home, TITLES[0])["id"], state="read")
+    assert pull(TITLES[3], "2026-03-05T08:00:00+02:00") == "out"
+
+
+def test_a_book_that_left_makes_room_and_what_was_read_doesnt_come_out_again(home: Home) -> None:
+    written(home, *TITLES[:4])
+    ids = {title: slip(home, title)["id"] for title in TITLES[:4]}
+    for n, title in enumerate(TITLES[:3]):
+        home.op("slip", slip=ids[title], state="out", at=f"2026-03-0{n + 1}T08:00:00+02:00")
+        home.op("remove", copy=home.id(title))
+    home.op("slip", slip=ids[TITLES[3]], state="out", at="2026-03-03T08:00:00+02:00")
+    assert slip(home, TITLES[3])["state"] == "out"  # nobody can see the others any more
+
+    home.op("slip", slip=ids[TITLES[3]], state="read")
+    home.op("slip", slip=ids[TITLES[3]], state="out", at="2026-03-09T08:00:00+02:00")
+    assert slip(home, TITLES[3])["state"] == "read"  # the other phone hadn't heard
+
+
+def test_a_talk_about_a_book_stays_in_it_on_one_slip(home: Home) -> None:
+    book = home.id(TITLES[0])
+    talk = [{"heard": "Why?", "said": [{"who": "nell", "text": "Try page nine."}], "about": "x"}]
+    first = home.op("keep_talk", copy=book, who="nell", text="Try page nine.", talk=talk)
+    again = home.op("keep_talk", copy=book, who="theo", text="A better one.", talk=talk * 2)
+    assert first == again
+    [there] = home.see()["slips"]
+    assert (there["who"], there["text"], there["state"]) == ("theo", "A better one.", "read")
+    assert there["talk"] == [{k: talk[0][k] for k in ("heard", "said")}] * 2
+
+    home.op("slip", slip=there["id"], state="away")
+    home.op("keep_talk", copy=book, who="nell", text="Talked again.", talk=talk)
+    assert [s["state"] for s in home.see()["slips"]] == ["away", "read"]
+
+
+def test_slips_leave_with_their_book_and_come_back_with_it(home: Home) -> None:
+    written(home, TITLES[0])
+    book = home.id(TITLES[0])
+    home.op("remove", copy=book)
+    assert home.see()["slips"] == []
+    home.op("restore", copy=book)
+    assert len(home.see()["slips"]) == 1
+
+
+def test_somebody_elses_slips_are_out_of_reach(home: Home) -> None:
+    with home.sessions.begin() as db:
+        other = Library(name="Next door")
+        db.add(other)
+        db.flush()
+        elsewhere = other.id
+    slips = [Written(copy=home.id(TITLES[0]), who="nell", text="A line.")]
+    with home.sessions.begin() as db:
+        assert put_in(db, elsewhere, slips) == 0
+    written(home, TITLES[0])
+    theirs = uuid.UUID(slip(home, TITLES[0])["id"])
+    with home.sessions.begin() as db:
+        db.get_one(Slip, theirs).library_id = elsewhere
+    home.op("slip", slip=str(theirs), state="away")
+    with home.sessions() as db:
+        assert db.get_one(Slip, theirs).state == SlipState.WAITING
+    with pytest.raises(ScanError):
+        home.op("keep_talk", copy=str(uuid.uuid4()), who="nell", text="x", talk=[ONE])
+
+
+ONE = {"heard": "Why?", "said": []}
+
+
+def test_a_better_line_replaces_only_what_nobody_has_read(home: Home) -> None:
+    written(home, *TITLES[:2])
+    home.op("slip", slip=slip(home, TITLES[1])["id"], state="read")
+    new = [Written(copy=home.id(t), who="jo", text="Better.") for t in TITLES[:2]]
+    with home.sessions.begin() as db:
+        assert put_in(db, home.library, new) == 1
+    assert slip(home, TITLES[0])["who"] == "jo"
+    assert slip(home, TITLES[1])["who"] == "nell"
+    with home.sessions.begin() as db, pytest.raises(ValueError, match="nobody"):
+        put_in(db, home.library, [Written(copy=home.id(TITLES[0]), who="bob", text="Hi.")])
+
+
+class Pen:
+    """A model that writes what it is told to, one answer after the other."""
+
+    def __init__(self, *answers: dict[str, Any], role: bool = True) -> None:
+        self.answers, self.asked = list(answers), []
+        self.config = SimpleNamespace(roles={Role.SLIPS: None} if role else {})
+
+    async def model_for(self, role: Role, pace: Any = None) -> FunctionModel:
+        assert role == Role.SLIPS
+        return FunctionModel(self._answer)
+
+    def _answer(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        self.asked.append(json.dumps([m.parts for m in messages], default=str))
+        return ModelResponse([ToolCallPart(info.output_tools[0].name, self.answers.pop(0))])
+
+
+def test_the_model_writes_for_books_that_have_none_and_a_book_it_doesnt_know_stays_empty(
+    home: Home, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("shelf.services.slips._who_may", _nell_and_theo)
+    monkeypatch.setattr("shelf.services.slips.SECOND", 1)
+    line = {"known": True, "who": "nell", "text": "Mind the bus.", "under": "What bus?"}
+    pen = Pen({**line, "text": "A gripping one!"}, line, {"known": False})
+    writer = SlipWriter(home.sessions, pen)  # type: ignore[arg-type]
+    assert writer.on_duty
+    assert asyncio.run(writer.write(home.library, most=2)) == 1
+    [there] = home.see()["slips"]
+    assert (there["text"], there["under"]) == (
+        "Mind the bus.",
+        {"who": "theo", "text": "What bus?"},
+    )
+    assert "gives a machine away" in pen.asked[1]
+    assert "Mind the bus." in pen.asked[2]  # the next one has to be different
+
+    with home.sessions() as db:
+        ours = select(Slip.state).where(Slip.library_id == home.library)
+        assert sorted(db.scalars(ours)) == ["none", "waiting"]  # and that one isn't asked again
+
+
+def test_a_book_it_makes_a_mess_of_doesnt_stop_the_others(
+    home: Home, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("shelf.services.slips._who_may", _nell_and_theo)
+    monkeypatch.setattr("shelf.services.slips.SECOND", 0)
+    line = {"known": True, "who": "nell", "text": "Mind the bus."}
+    pen = Pen(*[{**line, "text": "A gripping one!"}] * 3, line)
+    writer = SlipWriter(home.sessions, pen)  # type: ignore[arg-type]
+    assert asyncio.run(writer.write(home.library, most=2)) == 1
+    with home.sessions() as db:
+        ours = select(Slip.state).where(Slip.library_id == home.library)
+        assert sorted(db.scalars(ours)) == ["none", "waiting"]
+
+
+def test_who_shouts_underneath_is_left_out_and_the_line_stays(
+    home: Home, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("shelf.services.slips._who_may", _nell_and_theo)
+    monkeypatch.setattr("shelf.services.slips.SECOND", 1)
+    line = {"known": True, "who": "nell", "text": "Mind the bus.", "under": "What bus!"}
+    writer = SlipWriter(home.sessions, Pen(*[line] * 3))  # type: ignore[arg-type]
+    assert asyncio.run(writer.write(home.library, most=1)) == 1
+    [there] = home.see()["slips"]
+    assert there["text"] == "Mind the bus."
+    assert "under" not in there
+
+
+def _nell_and_theo(title: str, chance: Any) -> list[Any]:
+    from shelf.ai.personas import NELL, THEO
+
+    return [NELL, THEO]
+
+
+def test_without_a_model_for_it_nobody_writes(home: Home) -> None:
+    assert not SlipWriter(home.sessions, Pen(role=False)).on_duty  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "line", ["Read it!", "It isn't only a book, not just a book.", "This one lingers."]
+)
+def test_what_gives_a_machine_away_is_seen(line: str) -> None:
+    assert wrong_with(line)
+    assert not wrong_with("Cow fell in a lime pit, so they put her in flannel.")
+
+
+def test_what_is_on_their_mind_about_their_own_book_is_only_told_in_that_book() -> None:
+    jo = PERSONAS["jo"]
+    assert "blood-and-thunder stories paid" not in _question(Asked("Dune by Frank Herbert", [jo]))
+    assert "On your mind" in _question(Asked("Little Women by Louisa May Alcott", [jo]))

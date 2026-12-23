@@ -467,6 +467,60 @@ async def test_another_book_that_starts_with_the_same_title_is_not_ours(lens, bo
     assert answer["verdict"] != "have"
 
 
+def with_series(library: LibraryView, name: str, *titles: str, writer: str) -> LibraryView:
+    """We have the first of these volumes."""
+    library.snapshot["authors"].append({"id": writer, "name": writer})
+    library.snapshot["works"].append({"id": titles[0], "title": titles[0], "authors": [writer]})
+    library.snapshot["copies"].append({"id": "first", "work": titles[0], "status": "on_shelf"})
+    volumes = [volume(n + 1, t) for n, t in enumerate(titles)]
+    volumes[0]["work"] = titles[0]
+    library.snapshot["series"].append({"id": "s", "name": name, "volumes": volumes})
+    return LibraryView(library.snapshot)
+
+
+KINGS = ("A Song of Ice and Fire", "A Clash of Kings", "A Storm of Swords")
+DREAMS = ("Malazan Book of the Fallen", "Dust of Dreams", "The Crippled God")
+
+
+@pytest.mark.parametrize(
+    ("series", "ours", "gap"),
+    [
+        (KINGS, "A Song of Ice and Fire: A Clash of Kings", "{0}: {2}"),
+        (KINGS, "A Song of Ice and Fire, Book 1: A Clash of Kings", "{2} - {0}"),
+        (DREAMS, "Malazan Book of the Fallen: Dust of Dreams", "{0}: {2}"),
+        (DREAMS, "Dust of Dreams: Malazan Book of the Fallen", "{2}: {0}"),
+        (DREAMS, "Dust of Dreams - Book One of the Malazan Book of the Fallen", "{0} - {2}"),
+        (DREAMS, "Jo Writer: Dust of Dreams", "Jo Writer: {2}"),
+    ],
+)
+def test_the_name_of_a_series_beside_the_title(series, ours, gap):
+    library = with_series(our_library(), *series, writer="Jo Writer")
+    answer = own(seen(ours, "Jo Writer"), library)
+    assert (answer["verdict"], answer["copies"]) == ("have", ["first"])
+    answer = own(seen(gap.format(*series), "Jo Writer"), library)
+    assert (answer["verdict"], answer["series"]["number"]) == ("missing", 2)
+
+
+@pytest.mark.parametrize("name", ["Dune", "Dune Chronicles", "The Dune Saga"])
+def test_a_series_that_is_called_like_its_first_volume(name):
+    library = our_library()
+    library.snapshot["series"][0]["name"] = name
+    for title in ("Dune: Book 1 of Dune", "Dune - Dune", "Dune (Dune, 1)"):
+        assert own(seen(title, "Frank Herbert"), library)["verdict"] == "have", title
+    for title in ("Dune: Dune Messiah", "Dune Chronicles, Book 2: Dune Messiah"):
+        answer = own(seen(title, "Frank Herbert"), library)
+        assert (answer["verdict"], answer["series"]["number"]) == ("missing", 2), title
+    for title in ("Dune: Book 2 of Dune", "Dune: Heretics of Dune"):
+        assert "copies" not in own(seen(title, "Frank Herbert"), library), title
+
+
+def test_a_volume_of_a_series_that_only_the_cover_tells_about():
+    library = our_library()
+    library.snapshot["series"].clear()
+    messiah = seen("Dune: Dune Messiah", "Frank Herbert", series="Dune", volume="2")
+    assert own(messiah, library)["verdict"] == "new"
+
+
 async def test_a_wish_the_catalogue_did_not_know_is_recognised_too(lens):
     (answer,) = await lens.check([seen("Shantaram", "G. D. Roberts")], our_library())
     assert answer["verdict"] == "wished"

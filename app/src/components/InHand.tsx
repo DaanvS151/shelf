@@ -9,7 +9,7 @@ import type { Library } from '../data/library';
 import { change, changeWithUndo } from '../data/store';
 import type { Id } from '../data/types';
 import { tick } from '../lib/hooks';
-import { brief } from '../lib/text';
+import { theShelf } from '../lib/text';
 import { inOrder, renew } from '../lib/verdict';
 import { Link, statusLine } from './Bits';
 import { ShelfPicker } from './Pickers';
@@ -27,14 +27,18 @@ interface Props {
   books: Verdict[];
   /** The shelf somebody stands at: most likely the place for them. */
   at?: Id | null;
+  /** One of them was put in its place. */
+  onPlaced?: () => void;
 }
 
-export function InHand({ library, books, at: here }: Props) {
+export function InHand({ library, books, at: here, onPlaced }: Props) {
   const [placing, setPlacing] = useState<Verdict>();
+  /** What was put in its place here: that leaves nothing to choose. */
+  const [placed, setPlaced] = useState<Verdict[]>([]);
   /** It is another copy of the one that stands here already. */
   const [second, setSecond] = useState(false);
   const told = inOrder(books.map((v) => renew(v, library)), library);
-  const nameOf = (shelf: Id) => brief(library.shelves.get(shelf)?.shelf.name || library.shelves.get(shelf)?.unit.name || '');
+  const nameOf = (shelf: Id) => theShelf(library.shelves.get(shelf)?.shelf.name || library.shelves.get(shelf)?.unit.name || '');
   const place = (v?: Verdict, isSecond = false) => {
     setPlacing(v);
     setSecond(isSecond);
@@ -46,9 +50,11 @@ export function InHand({ library, books, at: here }: Props) {
       const undo = changeWithUndo({ kind: 'add_book', book, shelf }, (made) => ({ kind: 'remove', copy: String(made.copy) }));
       toast(shelf ? `Added to ${nameOf(shelf)}` : 'Added to your library', { action: { label: 'Undo', run: () => void undo() } });
     } else if (shelf) void change({ kind: 'move', copy: copy.id, shelf });
-    if (copy && shelf && library.placeOf(copy)) toast('Moved', { action: { label: 'Undo', run: () => void change({ kind: 'restore', copy: copy.id }) } });
+    if (copy && shelf && library.placeOf(copy)) toast(`Moved to ${nameOf(shelf)}`, { action: { label: 'Undo', run: () => void change({ kind: 'restore', copy: copy.id }) } });
     tick();
     place();
+    setPlaced((all) => [...all, v]);
+    onPlaced?.();
   };
   const at = placing && !second ? copyIn(placing, library) : undefined;
   const near = here && library.shelves.has(here) ? here : undefined;
@@ -58,10 +64,11 @@ export function InHand({ library, books, at: here }: Props) {
         {told.map(({ verdict: v, told: t, n }) => {
           const copy = copyIn(v, library);
           const away = copy && statusLine(copy);
+          const done = copy && placed.some((p) => p.title === v.title);
           return (
             <li key={n}>
               <VerdictCard verdict={v} told={t} library={library} big={books.length === 1}>
-                {copy && v.work ? (
+                {done ? null : copy && v.work ? (
                   <>
                     <Link className="chip" to={`/book/${v.work}?copy=${copy.id}`}>
                       <BookOpenText aria-hidden /> {library.placeOf(copy) && !away ? 'Show me where' : 'Open'}

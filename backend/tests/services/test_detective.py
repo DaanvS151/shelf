@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from shelf.ai.detective import ENOUGH
 from shelf.ai.models import Role
-from shelf.db.models import Copy, CopyStatus, Detection, Placement, ReviewItem, Work
+from shelf.db.models import Copy, CopyStatus, Detection, Placement, ReviewItem, Unit, Work
 from shelf.domain.types import Box
 from shelf.services.detective import DetectiveService, _is_clearer
 from shelf.services.scans import UnknownPlaceError
@@ -322,7 +322,24 @@ async def test_a_photo_of_something_else_asks_for_the_corners(rig):
     with pytest.raises(UnknownPlaceError):
         rig.scans.whole_again(ours.library, ours.unit, noise)
     corners = [(0, 0), (1600, 0), (1600, 900), (0, 900)]
-    rig.scans.whole_again(ours.library, ours.unit, noise, corners=corners)
+    sent = rig.scans.whole_again(ours.library, ours.unit, noise, corners=corners)
+    # The connection fell away before the answer came, so the phone sends it again.
+    assert rig.scans.whole_again(ours.library, ours.unit, noise, corners=corners) == sent
+
+
+async def test_undoing_a_photo_of_the_whole_bookcase_brings_the_one_before_it_back(rig):
+    await rig.overview(BLURRED)
+    ours = rig.house
+
+    def the_map():
+        with rig.sessions() as db:
+            return db.get_one(Unit, ours.unit).overview_capture_id
+
+    first = the_map()
+    scan, _ = await whole_again(rig, BLURRED)
+    assert the_map() != first
+    rig.scans.undo(scan)
+    assert the_map() == first
 
 
 async def test_a_sharper_photo_of_the_whole_bookcase_takes_over(rig):

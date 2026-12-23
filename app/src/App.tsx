@@ -1,13 +1,17 @@
 import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
 import { Guard } from './components/Guard';
+import { RoomAhead } from './components/Hero';
+import { SlipInHand } from './components/Slips';
 import { leaveToasts, toast, Toasts } from './components/Toasts';
 import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
 import { forgetPhotos, resume } from './lib/sending';
-import { address, useRoute, type Route } from './lib/router';
+import { useLookWaits } from './lib/looking';
+import { ahead, loadExplore, loadLens, loadScan } from './lib/parts';
+import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
 import { useAnswerWaits } from './lib/talk';
 import { askHome } from './lib/voice';
@@ -16,15 +20,18 @@ import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Los
 import { HomeScreen } from './screens/HomeScreen';
 import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 
-const ExploreScreen = lazy(() => import('./screens/ExploreScreen'));
+const ExploreScreen = lazy(loadExplore);
 const AskScreen = lazy(() => import('./screens/AskScreen'));
-const LensScreen = lazy(() => import('./screens/LensScreen'));
+const LensScreen = lazy(loadLens);
 const LibrariansScreen = lazy(() => import('./screens/LibrariansScreen'));
 const ScanScreen = lazy(() => import('./screens/ScanScreen'));
-const ScanSessionScreen = lazy(() => import('./screens/ScanSessionScreen'));
+const ScanSessionScreen = lazy(loadScan);
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
 const NewPlaceScreen = lazy(() => import('./screens/NewPlaceScreen'));
 const MoreScreens = lazy(() => import('./screens/MoreScreens'));
+
+// In a shop there is often no signal, so this one is here before anybody asks for it.
+addEventListener('load', () => ahead(loadLens));
 
 const PREVIEW = import.meta.env.MODE === 'demo';
 if (PREVIEW) comeBack();
@@ -32,6 +39,7 @@ if (PREVIEW) comeBack();
 export function App() {
   const route = useRoute();
   const { phase, library, online } = useStore();
+  const tab = tabOf(route.name);
   useEffect(() => onRefusal((message) => toast(message, { bad: true })), []);
   useEffect(() => (PREVIEW ? stay() : undefined), [route]);
   useEffect(() => lookedAt(subjectOn(route)), [route]);
@@ -67,11 +75,12 @@ export function App() {
   return (
     <div className="app">
       <Guard key={route.name + (route.params.id ?? '')}>
-        <Suspense fallback={<main className="fetching" aria-busy />}>
+        <Suspense fallback={route.name === 'explore' ? <RoomAhead library={library} query={route.query} /> : <main className="fetching" aria-busy />}>
           <Screen route={route} library={library} />
         </Suspense>
       </Guard>
-      {!FULL_SCREEN.has(route.name) && <Nav here={route.name} questions={library.questions.length} />}
+      {!FULL_SCREEN.has(route.name) && <Nav now={tab} questions={library.questions.length} />}
+      <SlipInHand library={library} />
       <Toasts />
     </div>
   );
@@ -97,7 +106,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'unit':
       return <UnitScreen library={library} id={params.id} />;
     case 'shelf':
-      return <ShelfScreen library={library} id={params.id} />;
+      return <ShelfScreen library={library} id={params.id} at={query.get('at') ?? undefined} />;
     case 'item':
       return <ItemScreen library={library} id={params.id} />;
     case 'lent':
@@ -105,15 +114,15 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'explore':
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
-      return <LensScreen key={route.query.toString()} library={library} ask={query.get('ask') ?? undefined} talking={query.has('talk')} wanted={query.get('find') ?? undefined} asked={query.get('copy') ?? undefined} />;
+      return <LensScreen key={route.query.toString()} library={library} wanted={query.get('find') ?? undefined} asked={query.get('copy') ?? undefined} />;
     case 'ask':
       return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('about') ?? undefined} />;
     case 'librarians':
       return <LibrariansScreen about={query.get('about') ?? undefined} />;
     case 'scan':
-      return <ScanScreen library={library} at={query.get('shelf') ?? undefined} />;
+      return <ScanScreen library={library} />;
     case 'scan-session':
-      return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} />;
+      return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} near={query.get('near') ?? undefined} />;
     case 'review':
       return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} />;
     case 'new-place':
@@ -127,32 +136,38 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
   }
 }
 
+/** What isn't in here (a book, a shelf, a writer) opens from everywhere, and belongs to where you came from. */
 const TABS = [
   { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series'] },
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
-  { to: '/lens', label: '', icon: View, names: ['lens'] },
+  { to: '/lens', label: 'Have it?', spoken: 'Have it? Show me a book', icon: View, names: ['lens'] },
   { to: '/scan', label: 'Scan', icon: ScanLine, names: ['scan'] },
   { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'librarians'] },
 ];
-/** These open from everywhere, and belong to where you came from. */
-const ANYWHERE = ['book', 'series', 'author', 'unit', 'shelf', 'item'];
+/** Under which tab each screen in the history was opened. */
+const tabs: string[] = [];
+function tabOf(name: string): string {
+  const at = depth();
+  if (!cameBack()) tabs.length = Math.min(tabs.length, at);
+  const own = TABS.find((t) => t.names.includes(name))?.to;
+  return (tabs[at] = own ?? tabs[at] ?? tabs.slice(0, at).findLast(Boolean) ?? '/');
+}
 
-function Nav({ here, questions }: { here: string; questions: number }) {
-  const waits: Record<string, boolean> = { '/': useAnswerWaits('talk'), '/explore': useAnswerWaits('room') };
-  const [tab, setTab] = useState<string | undefined>('/');
-  const now = ANYWHERE.includes(here) ? tab : TABS.find((t) => t.names.includes(here))?.to;
-  if (now !== tab) setTab(now);
+function Nav({ now, questions }: { now: string; questions: number }) {
+  const waits: Record<string, boolean> = { '/': useAnswerWaits('talk'), '/explore': useAnswerWaits('room'), '/lens': useLookWaits() };
   return (
     <nav className="nav" aria-label="Main">
-      {TABS.map(({ to, label, icon: Icon }) => (
+      {TABS.map(({ to, label, spoken, icon: Icon }) => (
         <Link
           key={to}
           to={to}
           aria-current={to === now ? 'page' : undefined}
-          aria-label={label || 'Lens: show me a book'}
-          className={label ? undefined : 'nav__lens'}
+          aria-label={spoken ?? label}
+          className={to === '/lens' ? 'nav__lens' : undefined}
         >
-          {label ? <Icon aria-hidden /> : <span><Icon aria-hidden /></span>}
+          <span>
+            <Icon aria-hidden />
+          </span>
           {label}
           {waits[to] && to !== now && <i className="nav__badge nav__badge--news" aria-label="An answer is waiting" />}
           {label === 'Scan' && questions > 0 && <i className="nav__badge">{questions}</i>}

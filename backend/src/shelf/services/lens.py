@@ -206,15 +206,27 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
     }
     if book.box:
         answer["box"] = [book.box.x0, book.box.y0, book.box.x1, book.box.y1]
-    names = {series_name_key(s["name"]) for s in view.snapshot["series"]}
+    names = {_series_key(s["name"]) for s in view.snapshot["series"]}
+    if book.series:
+        names.add(_series_key(book.series))
+    called = _names_of(book, names)
+    numbered = NUMBERED.search(book.title)
+    number = ordinal_number(numbered.group()) if numbered else None
+
+    def is_other(title: str, numbers: Sequence[float | None]) -> bool:
+        """ "Dune: Book 2 of Dune" says which one it is by its number alone."""
+        return (
+            bool(number and any(numbers)) and number not in numbers and _series_key(title) in names
+        )
 
     # As alike, a book in the house goes before a gap, and a gap before what is only known by name.
     best: tuple[tuple[float, int], str | None, Series | None, Volume | None]
     best = ((SAME_BOOK, -1), None, None, None)
     for work_id, work in view.works.items():
-        score = _likeness(
-            book, work["title"], work.get("subtitle"), view.author_names(work_id), names
-        )
+        if is_other(work["title"], [v.get("number") for _, v in view.series_of.get(work_id, [])]):
+            continue
+        writers = view.author_names(work_id)
+        score = _likeness(book, called, work["title"], work.get("subtitle"), writers, names)
         fit = score, 3 if work_id == wanted else 2 if _held(work_id, view) else 0
         if fit > best[0]:
             best = (fit, work_id, None, None)
@@ -224,7 +236,7 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
             if volume.get("work"):
                 continue
             for title in (volume["title"], f"{series['name']}: {volume['title']}"):
-                score = _likeness(book, title, None, writers, names)
+                score = _likeness(book, called, title, None, writers, names)
                 fit = score, 2 if volume.get("inside") else 1
                 if fit > best[0]:
                     best = (fit, None, series, volume)
@@ -246,7 +258,7 @@ def own(book: LensBook, view: LibraryView, wanted: str | None = None) -> dict[st
         _is_volume(answer, series, volume, view)
     elif book.series:
         _part_of(answer, book.series, book.volume, view)
-    if answer["verdict"] in ("new", "missing") and _wished(book, view, names):
+    if answer["verdict"] in ("new", "missing") and _wished(book, called, view, names):
         answer["verdict"] = "wished"
     return answer
 
@@ -261,14 +273,14 @@ def _titles_on(book: LensBook, view: LibraryView) -> list[str]:
     Novel"), so then we have to know two of them."""
 
     series = {  # but Dune is a book as well
-        series_name_key(s["name"])
+        _series_key(s["name"])
         for s in view.snapshot["series"]
         if not any(title_similarity(v["title"], s["name"]) >= SAME_BOOK for v in s["volumes"])
     }
 
     def is_title(part: str) -> bool:
         other = re.match(r"or\b", part, re.IGNORECASE)  # "Frankenstein; or, The Modern Prometheus"
-        return not other and series_name_key(part) not in series and part not in book.authors
+        return not other and _series_key(part) not in series and part not in book.authors
 
     for sign, enough in (("[/|]", 1), (";", 2), (",| and | & ", 2)):
         parts = [t for t in re.split(rf"\s*(?:{sign})\s*", book.title) if t]
@@ -328,12 +340,55 @@ def in_words(title: str) -> str:
     return f"{ones[century]} {said}"
 
 
+NUMBERED = re.compile(
+    rf"\b(?:book|volume|vol\.?|part|number|no\.?)\s*#?(?:\d+|{'|'.join(ONES.split()[1:11])})\b|#\s*\d+",
+    re.IGNORECASE,
+)
+BESIDE = r"[:;]\s+|\s[-\u2013\u2014]\s+"  # what stands between the name of a series and a title
+LOOSE = {"a", "of", "book", "chronicle", "chronicles"}
+
+
+def _series_key(name: str) -> str:
+    """ "The Dune Chronicles" are "Dune"."""
+    key = series_name_key(name)
+    return " ".join(w for w in key.split() if w not in LOOSE) or key
+
+
+def _names_of(book: LensBook, names: set[str]) -> list[str]:
+    """What a book may be called, as names of series are printed before and after titles. "Midnight
+    Tides: Malazan Book of the Fallen" is "Midnight Tides". "Dune: Dune Messiah" can be that, or
+    "Dune Messiah", and "Mark Twain: Novels" can be "Novels"."""
+
+    def is_series(name: str) -> bool:
+        return bool({_series_key(name), _series_key(NUMBERED.sub("", name))} & names)
+
+    def unlisted(name: str) -> str:
+        *_, last = re.split(BESIDE, name)
+        before = re.sub(rf"(?:{BESIDE})$", "", name.removesuffix(last))
+        return before if before and is_series(last) else name
+
+    bare = bare_title(book.title)
+    first, *rest = re.split(BESIDE, bare, maxsplit=1)
+    by_name = any(author_similarity(first, a) > 0.9 for a in book.authors)
+    more = rest if is_series(first) or by_name else []
+    return [unlisted(name) for name in (bare, *more)]
+
+
 def _likeness(
-    book: LensBook, title: str, subtitle: str | None, writers: Sequence[str], names: set[str]
+    book: LensBook,
+    called: Sequence[str],
+    title: str,
+    subtitle: str | None,
+    writers: Sequence[str],
+    names: set[str],
 ) -> float:
-    """How sure we are that this is that book, 0..1. ``names``: the series we collect."""
-    said = bare_title(book.title)
-    score = max(title_similarity(t, title, subtitle) for t in {said, in_words(said)})
+    """How sure we are that this is that book, 0..1. ``called``: see ``_names_of``. ``names``: the
+    series we collect."""
+    fits = [
+        (max(title_similarity(t, title, subtitle) for t in {name, in_words(name)}), name)
+        for name in called
+    ]
+    score, said = max(fits, key=lambda fit: fit[0])
     if score < 0.75 or subtitles_differ(said, title):
         return 0.0
     if DERIVATIVE.search(said) and not DERIVATIVE.search(f"{title} {subtitle or ''}"):
@@ -341,7 +396,7 @@ def _likeness(
     (main, more), (ours, more_of_ours) = parts_of_title(said), parts_of_title(title)
     if more and (AN_EDITION.search(more) or more == parts_of_title(subtitle or "")[0]):
         more = more_of_ours
-    if bool(more) != bool(more_of_ours) and series_name_key(main if more else ours) in names:
+    if bool(more) != bool(more_of_ours) and _series_key(main if more else ours) in names:
         return 0.0  # "Dune: House Atreides" is not Dune; The Two Towers is not all of it
     if not book.authors or not writers:
         return score * 0.96
@@ -369,9 +424,9 @@ def _without_series(answer: dict[str, Any]) -> bool:
     return answer["verdict"] in ("new", "wished") and "id" not in answer.get("series", {})
 
 
-def _wished(book: LensBook, view: LibraryView, names: set[str]) -> bool:
+def _wished(book: LensBook, called: Sequence[str], view: LibraryView, names: set[str]) -> bool:
     return any(
-        _likeness(book, w["title"], None, w.get("authors", []), names) >= SAME_BOOK
+        _likeness(book, called, w["title"], None, w.get("authors", []), names) >= SAME_BOOK
         for w in view.snapshot.get("wishlist", [])
     )
 
@@ -412,8 +467,8 @@ def _is_volume(answer: dict[str, Any], series: Series, volume: Volume, view: Lib
 
 def _part_of(answer: dict[str, Any], name: str, position: str | None, view: LibraryView) -> None:
     """The cover or the catalogue says which series it belongs to."""
-    key = series_name_key(name)
-    ours = next((s for s in view.snapshot["series"] if series_name_key(s["name"]) == key), None)
+    key = _series_key(name)
+    ours = next((s for s in view.snapshot["series"] if _series_key(s["name"]) == key), None)
     if ours is None:
         answer.setdefault("series", {"name": name, "position": position, "have": []})
         return

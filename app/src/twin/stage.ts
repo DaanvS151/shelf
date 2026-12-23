@@ -17,6 +17,7 @@ import { plainRoom } from './plain';
 import { Polished } from './polished';
 import { loadRoom, NoSuchRoom, picture, type RoomModel } from './room';
 import type { Library } from '../data/library';
+import { fit, type Frame } from '../lib/view';
 
 export interface Hooks {
   /** A book was tapped, or the space next to it. */
@@ -31,6 +32,8 @@ export interface Hooks {
   met: (item: Id | undefined) => void;
   /** We are close to a shelf, or the whole bookcase is in view again. */
   close: (close: boolean) => void;
+  /** The whole bookcase stands there with everything on it, and nothing moves any more. */
+  rests?: () => void;
 }
 
 export interface Shown {
@@ -41,6 +44,8 @@ export interface Shown {
   sheet?: string;
   /** The address of the full picture of one spine. */
   spine?: (solid: Solid) => string | undefined;
+  /** Its picture is on the screen already: then the camera begins where that was made. */
+  still?: boolean;
 }
 
 interface View {
@@ -69,6 +74,7 @@ const MM = 0.001;
 const NEAR = 0.42;
 const SURE = 620; // pixels per metre: enough to hit the book you mean
 const DRAG = 4.2; // how soon it stops gliding
+const SWAY = { yaw: 0.12, pitch: 0.022, turn: 17, rise: 11 }; // how far somebody leans over to look, and in how many seconds
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (a: number, b: number, v: number) => {
@@ -109,6 +115,16 @@ export class Stage {
   private view: View = { x: 1, y: 1.1, z: 0, d: 4, yaw: 0, pitch: 0.05 };
   private goal: View = { ...this.view };
   private orbit = { yaw: 0, pitch: 0 };
+  /** Shown as a picture on another screen, laid out like this. */
+  private framed?: Frame;
+  /** How somebody left it before it became a picture. */
+  left?: { order: Order; goal: View };
+  /** Leans over to look, by itself: for how many seconds, and how many of those are over. */
+  private leaning?: { long: number; since: number };
+  private tires = false; // this phone can't keep up with that
+  private sway = { yaw: 0, pitch: 0 };
+  private fov = 60; // the angle it is going to
+  private zoomed = 0; // where that is now, in `pixels`
   private speed = { x: 0, y: 0 };
   private width = 1;
   private height = 1;
@@ -126,6 +142,7 @@ export class Stage {
   private close = false;
   private sharp = false;
   private gone = false;
+  private complete = false; // every ornament is in its place
   private asleep = false; // off the screen, but kept for when somebody comes back
   private loading = new AbortController();
   private furnishing = new AbortController();
@@ -201,6 +218,9 @@ export class Stage {
     this.dusk = time === 'evening' ? 1 : 0;
     room.mood.evening.value = this.dusk;
     this.arrange(this.order, false);
+    this.left = undefined;
+    this.aim();
+    this.zoomed = this.pixels(this.fov);
     this.home(true);
     this.wake();
     if (this.wish !== time) void this.light(this.wish);
@@ -223,6 +243,7 @@ export class Stage {
     const { unit } = shown;
     const all = this.ornaments();
     this.furnished = JSON.stringify(all);
+    this.complete = false;
     for (const placed of all) {
       const books = {
         hop: (x: number, y: number, strength = 0.02) => (this.books?.hop(x, y, strength), this.wake()),
@@ -262,7 +283,10 @@ export class Stage {
         if (!signal.aborted) console.warn(placed.spec.kind, error); // the shelf is fine without it
       }
     }
-    void this.fetchOther(signal);
+    this.complete = true;
+    this.wake();
+    this.other = () => void this.fetchOther(signal);
+    if (!this.framed) this.other();
   }
 
   /** The light of the other time of day, once the room is at rest: then the first change is right at once. */
@@ -275,6 +299,7 @@ export class Stage {
   }
 
   private furnished = '';
+  private other = () => {}; // fetches that light; a picture on another screen does without
   private ornaments(): Placed[] {
     const { room, shown } = this;
     if (!room || !shown) return [];
@@ -410,23 +435,100 @@ export class Stage {
   // -------------------------------------------------------------------------------- the camera
 
   setInsets(top: number, bottom: number, right = 0) {
+    const whole = this.isHome && !this.visiting;
     this.insets = { top, bottom, right };
-    this.goal = this.within(this.goal);
+    this.goal = this.within({ ...this.goal, d: whole ? 99 : this.goal.d }); // panels come and go: still the whole bookcase
     this.wake();
+  }
+
+  /** Stands on another screen as a picture of the whole bookcase in its room. Without a frame: to walk around in, from there or from where you had `left` it. */
+  asPicture(framed?: Frame, again = false) {
+    const before = this.framed;
+    this.framed = framed;
+    this.resize(); // at once, so it is never empty where it has just come
+    if (framed === before) return;
+    this.leaning = undefined;
+    if (framed) {
+      if (!before && this.shown) this.left = { order: this.order, goal: this.goal };
+      this.visit();
+      this.release();
+      this.seek(undefined);
+      if (this.order !== 'real') this.arrange('real');
+      this.insets = { top: framed.top, bottom: framed.bottom, right: 0 };
+    } else this.other();
+    this.aim();
+    this.home();
+    if (!framed && again && this.left) this.goal = this.within(this.left.goal);
+    if (!framed) this.left = undefined;
+    if (framed && before && this.shown) {
+      // The phone was turned: a picture doesn't travel to its new place.
+      Object.assign(this, { view: { ...this.goal }, rest: { ...this.insets }, zoomed: this.pixels(this.fov) });
+      this.placeCamera();
+      this.paint();
+    }
+  }
+
+  /** Leans over to look from the left and from the right, for so many seconds. */
+  lean(long: number) {
+    if (this.calm || this.tires || this.asleep) return;
+    this.leaning = { long, since: 0 };
+    this.wake();
+  }
+
+  /** Draws the whole bookcase from its opening position for a picture to keep, whatever is on the screen. */
+  portrait(frame: Frame): HTMLCanvasElement {
+    const { view, orbit, sway, rest, zoomed, width, height, ratio } = this;
+    const copy = Object.assign(document.createElement('canvas'), { width: frame.width, height: frame.height });
+    [this.width, this.height] = [frame.width, frame.height];
+    this.orbit = this.sway = { yaw: 0, pitch: 0 };
+    this.rest = { top: frame.top, bottom: frame.bottom, right: 0 };
+    this.view = this.whole(this.standoff());
+    this.zoomed = this.standoff() * fit(this.shown!.unit, frame) * 1000;
+    this.scaleTo(1);
+    this.placeCamera();
+    this.paint();
+    copy.getContext('2d')!.drawImage(this.canvas, 0, 0);
+    Object.assign(this, { view, orbit, sway, rest, zoomed, width, height });
+    this.scaleTo(ratio);
+    this.placeCamera();
+    this.paint();
+    return copy;
+  }
+
+  private whole = (d: number): View => ({ x: (this.shown!.unit.width * MM) / 2, y: (this.shown!.unit.height * MM) / 2, z: 0, d, yaw: 0, pitch: 0.04 });
+  /** How many pixels a metre takes at one metre from the camera. */
+  private pixels(fov: number) {
+    return this.height / 2 / Math.tan((fov * Math.PI) / 360);
+  }
+
+  /** From here a phone held upright sees the whole bookcase. Pictures are made from here on every screen. */
+  private standoff() {
+    const { width, height } = this.shown!.unit;
+    return Math.min(Math.max(width * MM * 1.54, height * MM * 1.15), (this.room?.bounds.back ?? 4.5) - 0.12);
+  }
+
+  /** How wide the camera looks. */
+  private aim() {
+    const { framed, shown } = this;
+    this.fov =
+      framed && shown
+        ? (2 * Math.atan(this.height / 2 / (this.standoff() * fit(shown.unit, framed) * 1000)) * 180) / Math.PI
+        : // Wide enough for a bookcase on a narrow phone, without bending the edges.
+          clamp((2 * Math.atan(Math.tan(0.325) / (this.width / this.height)) * 180) / Math.PI, 40, 70);
+    if (this.calm) this.zoomed = this.pixels(this.fov);
   }
 
   /** The whole bookcase. */
   home(now = false) {
     if (!this.shown) return;
     this.hooks.met(undefined);
-    const { width, height } = this.shown.unit;
     this.leave();
     this.orbit.yaw = this.orbit.pitch = 0;
-    this.goal = this.within({ x: (width * MM) / 2, y: (height * MM) / 2, z: 0, d: 99, yaw: 0, pitch: 0.04 });
+    this.goal = this.within(this.whole(99));
     if (now) {
       this.rest = { ...this.insets };
       // Come in from the left, so you arrive in the room and pass what stands there. On the right of the loft there is a beam.
-      this.view = this.calm ? { ...this.goal } : { ...this.goal, x: this.goal.x - 0.35, yaw: -0.3, pitch: 0.12 };
+      this.view = this.calm || this.shown.still ? { ...this.goal } : { ...this.goal, x: this.goal.x - 0.35, yaw: -0.3, pitch: 0.12 };
     }
     this.wake();
   }
@@ -481,13 +583,14 @@ export class Stage {
     this.wake();
   }
 
-  private halfTall = () => Math.tan((this.camera.fov * Math.PI) / 360) * this.free();
-  private halfWide = () => Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect;
-  /** The share of the height that the panels leave free. */
-  private free = () => clamp(1 - (this.rest.top + this.rest.bottom) / this.height, 0.3, 1);
+  private halfTall = () => Math.tan((this.fov * Math.PI) / 360) * this.free();
+  private halfWide = () => (Math.tan((this.fov * Math.PI) / 360) * this.width) / this.height;
+  /** The share of the height that the panels leave free, or are going to. */
+  private free = ({ top, bottom } = this.insets) => clamp(1 - (top + bottom) / this.height, 0.3, 1);
 
   private farthest() {
     if (!this.shown) return 4;
+    if (this.framed) return this.standoff();
     const [w, h] = [this.shown.unit.width * MM, this.shown.unit.height * MM];
     const need = Math.max((w * 1.04) / (2 * this.halfWide()), (h * 1.1) / (2 * this.halfTall()));
     return Math.min(need, (this.room?.bounds.back ?? 4.5) - 0.12);
@@ -523,12 +626,14 @@ export class Stage {
 
   /** Metres per pixel on the front of the shelves. */
   private scaleAt(d: number) {
-    return (2 * d * Math.tan((this.camera.fov * Math.PI) / 360)) / this.height;
+    return d / this.pixels(this.fov);
   }
 
   private placeCamera() {
-    const { view, camera, orbit } = this;
-    const [yaw, pitch] = [view.yaw + orbit.yaw, view.pitch + orbit.pitch];
+    const { view, camera, orbit, sway } = this;
+    const [yaw, pitch] = [view.yaw + orbit.yaw + sway.yaw, view.pitch + orbit.pitch + sway.pitch];
+    camera.aspect = this.width / this.height;
+    camera.fov = (2 * Math.atan(this.height / 2 / this.zoomed) * 180) / Math.PI;
     const out = new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(view.d);
     const at = out.add(new Vector3(view.x, view.y, view.z));
     const b = this.room?.bounds;
@@ -555,7 +660,7 @@ export class Stage {
 
   /** Off the screen: nothing moves and nothing is drawn, but everything stays as it is. */
   sleep() {
-    this.called = undefined;
+    this.called = this.leaning = undefined;
     this.leave();
     this.asleep = true;
     // A finger that is still down is lifted somewhere else, and we never hear of it.
@@ -582,6 +687,8 @@ export class Stage {
 
   private tick = (now: number, draw = true) => {
     this.frame = 0;
+    // So slow a movement is as smooth with half the pictures.
+    if (draw && this.leaning && now - this.last < 28) return void (this.frame = requestAnimationFrame((next) => this.tick(next)));
     this.clock = now;
     const raw = now - this.last;
     const dt = Math.min(0.05, Math.max(0.001, raw / 1000));
@@ -590,7 +697,7 @@ export class Stage {
     moving = (this.books?.step(now, dt) ?? false) || moving;
     this.placeCamera();
     moving = this.stepThings(dt) || moving;
-    const room = this.free();
+    const room = this.free(this.rest);
     for (const hero of [...this.returning, ...(this.hero ? [this.hero] : [])]) moving = hero.step(dt, this.camera, room) || moving;
     for (const hero of this.returning.filter((h) => h.progress <= 0)) {
       this.scene.remove(hero.group);
@@ -619,17 +726,21 @@ export class Stage {
     if (!draw) return;
     if (!this.fingers.size && !this.hero && Math.abs(this.goal.d - this.view.d) < 0.12) this.lookCloser();
     this.placePlates();
-    if (moving && this.sharp && this.easy < this.ratio) this.fewer = this.easy;
+    if (moving && this.sharp && !this.framed && this.easy < this.ratio) this.fewer = this.easy;
     if (this.fewer) this.scaleTo(this.fewer); // this empties the canvas, so only just before drawing
     this.fewer = undefined;
     this.paint();
     // Slower than the screen: draw fewer pixels while moving, and all of them once at rest.
     if (moving) {
       // One slow picture is a hiccup; two in a row count, and very slow ones at once.
-      const took = Math.min(raw, this.before);
-      this.before = raw;
+      const wait = this.leaning ? raw / 2 : raw;
+      const took = Math.min(wait, this.before);
+      this.before = wait;
       this.slow = mix(this.slow, took, Math.min(0.5, took / 170));
-      if (this.slow > 26 && this.ratio > 1) {
+      if (this.framed) {
+        // A picture stays sharp: then rather one that stands still.
+        if (this.slow > 26 && this.leaning) [this.tires, this.leaning] = [true, undefined];
+      } else if (this.slow > 26 && this.ratio > 1) {
         this.easy = this.fewer = Math.max(1, this.ratio * clamp(Math.sqrt(20 / this.slow), 0.55, 0.85));
         this.slow = 18;
       } else if (this.slow > 34 && this.polished) {
@@ -650,6 +761,8 @@ export class Stage {
         this.paint();
       }
     }
+    const plain = this.order === 'real' && !this.found && !this.hero && this.isHome && this.time === this.wish && this.passing === undefined;
+    if (!moving && plain && this.complete && this.polished?.ready !== false) this.hooks.rests?.();
   };
 
   /** The next picture. Something may have asked for it while this one was made: one is enough, or they double each time. */
@@ -686,15 +799,33 @@ export class Stage {
       view[key] += step * k;
       far = Math.max(far, Math.abs(step));
     }
-    const whole = this.isHome && !this.visiting;
     for (const key of ['top', 'bottom', 'right'] as const) {
       const step = this.insets[key] - this.rest[key];
       this.rest[key] += step * (1 - Math.exp(-dt * 7));
       if (Math.abs(step) > 0.5) far = 1;
       else this.rest[key] = this.insets[key];
-      if (step && whole) this.goal = this.within({ ...this.goal, d: 99 }); // panels came or went: still the whole bookcase
     }
+    const zoom = this.pixels(this.fov) - this.zoomed;
+    this.zoomed += zoom * k;
+    if (Math.abs(zoom) > 0.3) far = 1;
+    if (this.leanOver(dt)) far = 1;
     return far > 0.0006;
+  }
+
+  /** From the left to the right and back, beginning and ending so softly that nobody sees when. */
+  private leanOver(dt: number): boolean {
+    const { leaning, sway } = this;
+    if (!leaning) {
+      if (Math.abs(sway.yaw) + Math.abs(sway.pitch) < 0.0005) return false;
+      for (const key of ['yaw', 'pitch'] as const) sway[key] *= Math.exp(-dt * 5);
+      return true;
+    }
+    const t = (leaning.since += dt);
+    const much = smooth(0, 6, t) * smooth(leaning.long, leaning.long - 6, t);
+    sway.yaw = -SWAY.yaw * much * Math.sin((2 * Math.PI * t) / SWAY.turn);
+    sway.pitch = SWAY.pitch * much * Math.sin((2 * Math.PI * t) / SWAY.rise);
+    if (t >= leaning.long) this.leaning = undefined;
+    return true;
   }
 
   /** Asks for sharp pictures of the books that are in view, or will be once the camera has arrived. */
@@ -1083,12 +1214,13 @@ export class Stage {
   private resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h || (w === this.width && h === this.height)) return;
+    if (this.framed && Math.abs(this.framed.width - w) + Math.abs(this.framed.height - h) > 2) return; // the phone was turned: its new frame comes in a moment
     const wasHome = this.isHome;
+    // What is seen stays where it is on the screen, and goes from there to where it belongs.
+    if (this.shown && !this.calm) this.rest.bottom += h - this.height;
     [this.width, this.height] = [w, h];
-    this.camera.aspect = w / h;
-    // Wide enough for a bookcase on a narrow phone, without bending the edges.
-    this.camera.fov = clamp((2 * Math.atan(Math.tan(0.325) / this.camera.aspect) * 180) / Math.PI, 40, 70);
-    this.camera.updateProjectionMatrix();
+    this.aim();
+    if (!this.shown || this.calm) this.zoomed = this.pixels(this.fov);
     this.scaleTo(Math.min(devicePixelRatio || 1, 2.5));
     if (wasHome) this.home();
     else this.goal = this.within(this.goal);

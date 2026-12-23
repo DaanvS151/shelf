@@ -15,6 +15,7 @@ from pydantic_ai.models.function import FunctionModel
 
 from shelf.db.models import Placement, ScanSession
 from shelf.domain.types import BookCandidate
+from shelf.services.catalog import one_at_a_time
 from shelf.services.reviews import ReviewService, attach
 from shelf.services.scans import ScanError, ScanService
 from shelf.storage import Storage
@@ -135,6 +136,7 @@ async def test_two_answers_at_the_same_moment_make_one_book(desk, home):
     await desk.scan()
     guest, before = home.guest(), len(home.see()["copies"])
     with home.sessions() as first, ThreadPoolExecutor(1) as other_phone:
+        one_at_a_time(first, home.library)
         item = first.get_one(Placement, desk.item)
         attach(first, item, None, BookCandidate(**KINDRED), home.user)
         second = other_phone.submit(desk.reviews.accept, desk.item, guest)
@@ -353,6 +355,27 @@ async def test_a_real_ornament_can_be_called_a_book(desk, home):
     assert item["kind"] == "book" and "label" not in item
     with pytest.raises(ScanError, match="isn't an ornament"):
         home.op("name_item", item=address, label="Hedwig")
+
+
+@pytest.mark.parametrize("named", [False, True])
+@pytest.mark.parametrize("identified", [False, True])
+async def test_an_ornament_that_was_called_a_book_gets_its_name_back(desk, home, named, identified):
+    owl = VBook("Brass owl", None, "A-1-1", 300, w=90, h=160, kind="non_book")
+    await home.scan_left(desk.folder, [*LEFT, owl])
+    address = next(i["id"] for i in home.see()["items"] if i["kind"] == "prop")
+    if named:
+        home.op("name_item", item=address, label="Hedwig")
+    before = the_same(home.see())
+    home.op("reopen", item=address)
+    if identified:
+        desk.reviews.accept(uuid.UUID(address), home.user, BookCandidate(**KINDRED))
+        home.op("reopen", item=address)
+    desk.reviews.not_a_book(uuid.UUID(address), home.user)
+    assert the_same(home.see()) == before
+    home.op("reopen", item=address)
+    desk.reviews.not_a_book(uuid.UUID(address), home.user, "Archimedes")
+    thing = next(i for i in home.see()["items"] if i["id"] == address)
+    assert (thing["label"], thing["is"]) == ("Archimedes", "Brass owl")
 
 
 # ------------------------------------------------------------------------------- hints

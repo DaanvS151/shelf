@@ -6,7 +6,8 @@ Tools are left for what doesn't fit there: a synopsis, the rest of a series, the
 Pydantic AI runs the loop. Other programs get the same library over MCP (see ``shelf.mcp``).
 
 The model writes a book's number after its title, "Dune [b12]", and "[+Stoner | John Williams]"
-after one that isn't in the house (see ``REMINDER``). ``Citations`` takes those out of
+after one that isn't in the house (see ``REMINDER``). The wish list is in its hands in the same way:
+the app does what its marks say, and nothing without one. ``Citations`` takes them out of
 the answer while it streams and tells the app which book is being talked about, so the app can
 show it, or light it up in the 3D room, at the moment it is mentioned.
 """
@@ -28,7 +29,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v7"
+LIBRARIAN_VERSION = "librarian-v9"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -50,11 +51,19 @@ stands at the end of your first sentence. The app hides the numbers and shows th
 When you name a book they don't have, because you suggest it, they ask about it or they show it in
 a photo, write its mark right after the title, once: [+The Tin Drum | Günter Grass]. The app hides
 the mark and shows a button "Wish list" under your words; one tap and the book is on their list.
-When they ask you to put a book on their list, you do it yourself: write ! instead of +, as in
-[!The Tin Drum | Günter Grass], and say in a few words that it is on the list. The mark puts it
-there; without it nothing happens. Use ! only when they ask for that. Never say that you can't,
-and never tell them to write it down, tap something or add it themselves. No mark for a book that
-is in the catalogue or already on their wish list.
+
+You keep their wish list yourself, and the mark is what does it: without it nothing changes,
+whatever you say. When they ask you to put a book on it, in whatever language or words, write !
+instead of +, as in [!The Tin Drum | Günter Grass]. When they ask you to take one off, write -, with
+the title as it stands on the list: [-The Tin Drum | Günter Grass]. Say in a few words that it is
+done. Do this only when they ask for it, and only for the book they mean: when you can't tell which
+one, ask, and write no mark. Always write the author in the mark. Never say that you can't, and
+never tell them to write it down, tap something or do it themselves.
+A book they have doesn't go on the list. That is one in the catalogue, one inside a volume of
+theirs, and also one that is probably on a spine nobody has confirmed: say where it stands, and
+write no wish mark for it, not + and not !. The list can't hold a book that is in the catalogue, so
+when they want it there all the same, for a better copy, say that. When it is on their wish list
+already, or isn't on it when they want it off, say so, without a mark.
 
 Ornaments stand between the books: an owl, a chessboard, flowers. They have a number too, with an
 o: o5 Owl. You know where each of them is as well as you know the books. Name one, and its number
@@ -80,16 +89,21 @@ If you can't read it, ask them to hold it closer. If the photo has nothing to do
 don't mention it. Without a photo never speak of a camera, or of holding something up."""
 
 HALF_READ = """\
-What could be read on spines that aren't in the catalogue, by shelf. They have no number. When \
-they ask about a book or a writer that one of these fits, say it is probably here and on which \
-shelf, and that it hasn't been confirmed yet."""
+What could be read on spines that aren't in the catalogue, by shelf, each with a number with an s. \
+When they ask about a book or a writer that one of these fits, also one that is inside such a \
+volume, say it is probably here and on which shelf, and that it hasn't been confirmed yet, and \
+write the number of the spine right after its name: Persuasion [s31]."""
 
 REMINDER = """\
-(Between us; they don't see this. If your answer names a book they don't own, its mark comes \
+(Between us; they don't see this. If your answer names a book they don't have, its mark comes \
 right after the title, [+Title | Author], as in: Then The Tin Drum [+The Tin Drum | Günter \
-Grass]. That mark is a button they can tap. Only when they ask you to put a book on their wish \
-list, write ! for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. That does it. \
-Their own books and ornaments get their number: [b12], [o5].)"""
+Grass]. That mark is a button they can tap. When they ask you to put a book on their wish list, in \
+any language, first look for it in the catalogue and among the spines nobody has confirmed, also \
+at what is in a volume. If it is there, say so and where, and write no such mark. If not, write ! \
+for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. When they ask you to take one \
+off, write -: The Tin Drum [-The Tin Drum | Günter Grass] is off your list. Only that mark does \
+it. If you have to ask which book they mean, write no mark. Their own books, ornaments and \
+unconfirmed spines get their number: [b12], [o5], [s31].)"""
 
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
@@ -99,10 +113,12 @@ SCREEN = "Your answer is read on a phone: a few sentences. A short list only if 
 
 ROOM_VOICE = """\
 What you say is read aloud, each in their own voice: one or two short sentences a turn, three turns
-at most, plain words, no lists, no markdown, no abbreviations. Say numbers the way people do, but
-write a year in digits, as in 2013."""
+at most or one each when you vote, plain words, no lists, no markdown, no abbreviations. Say
+numbers the way people do, but write a year in digits, as in 2013."""
 
-ROOM_SCREEN = "What you say is read on a phone as a group chat: short turns, four at the very most."
+ROOM_SCREEN = """\
+What you say is read on a phone as a group chat: short turns, four at the very most, or one each \
+when you vote."""
 
 
 @dataclass
@@ -114,8 +130,8 @@ class LibrarianDeps:
     clock: str = ""  # what time it is where they are, "17:45"
     people: tuple[Persona, ...] = (DEFAULT,)  # one librarian, or a room of them
     turn: int = 0  # differs from question to question, see ``briefing``
-    # The number of each book in the catalogue text (work id to number), and of each ornament
-    # ("item:<id>"); kept for a conversation.
+    # The number of each book in the catalogue text (work id to number), and of each ornament and
+    # unconfirmed spine ("item:<id>"); kept for a conversation.
     numbers: dict[str, int] = field(default_factory=dict)
 
     @property
@@ -150,24 +166,57 @@ def _catalogue(ctx: RunContext[LibrarianDeps]) -> str:
     return f"# The catalogue\n\n{ctx.deps.view.catalogue(ctx.deps.numbers)}"
 
 
-def half_read(view: LibraryView) -> dict[str, list[str]]:
-    """What could be read of the spines that nobody has confirmed, by place."""
+def perhaps_here(view: LibraryView, numbers: dict[str, int], text: str) -> str:
+    """The unconfirmed spines whose title, or a title inside them, is in this question. Between
+    hundreds of others they are easily overlooked, and then such a book goes on the wish list."""
+    asked = _plain(text)
+    found = []
+    for item in view.snapshot["items"]:
+        if item["kind"] != "book" or item.get("copy"):
+            continue
+        maybe = (item.get("question") or {}).get("candidate") or {}
+        titles = [item.get("label"), maybe.get("title"), *(maybe.get("contents") or [])]
+        named = [t for t in titles if t and len(_plain(t)) > 5 and _plain(t) in asked]
+        if named:
+            number = numbers.setdefault(f"item:{item['id']}", len(numbers) + 1)
+            found.append(f"{named[0]} [s{number}]")
+    if not found:
+        return ""
+    return f"(On a spine nobody has confirmed, so probably here: {'; '.join(found[:4])}.)"
+
+
+def _plain(text: str) -> str:
+    """Its words between spaces, without an article or what stands in brackets after a title."""
+    bare = re.sub(r"\s*[(\[][^)\]]*[)\]]$", "", text.replace("'", "").replace("\u2019", ""))
+    return f" {re.sub(r'^(the|a|an|die|de|het|n) ', '', fold(bare))} "
+
+
+def half_read(view: LibraryView, numbers: dict[str, int]) -> dict[str, list[str]]:
+    """What could be read of the spines nobody has confirmed, each with its number, by place."""
     places: dict[str, list[str]] = {}
     for item in view.snapshot["items"]:
         candidate = (item.get("question") or {}).get("candidate") or {}
         said = item.get("label") or candidate.get("title")
-        if item.get("text"):
-            said = f"{said} (also on it: {item['text']})"
-        if item["kind"] == "book" and not item.get("copy") and said:
-            where = item["where"]
-            place = [where["room"], where["unit"], where.get("shelf")]
-            places.setdefault(", ".join(p for p in place if p), []).append(said)
+        if item["kind"] != "book" or item.get("copy") or not (said or item.get("text")):
+            continue
+        number = numbers.setdefault(f"item:{item['id']}", len(numbers) + 1)
+        inside = ", ".join(candidate.get("contents") or [])
+        parts = [
+            f"s{number}",
+            said,
+            f"(also on it: {item['text']})" if item.get("text") else None,
+            f"(in it: {inside})" if inside else None,
+        ]
+        where = item["where"]
+        place = [where["room"], where["unit"], where.get("shelf")]
+        spines = places.setdefault(", ".join(p for p in place if p), [])
+        spines.append(" ".join(p for p in parts if p))
     return places
 
 
 @librarian.instructions
 def _half_read(ctx: RunContext[LibrarianDeps]) -> str:
-    places = half_read(ctx.deps.view) if ctx.deps.by_heart else {}
+    places = half_read(ctx.deps.view, ctx.deps.numbers) if ctx.deps.by_heart else {}
     if not places:
         return ""
     lines = [f"{place}: {'; '.join(said)}" for place, said in places.items()]
@@ -213,7 +262,7 @@ def search_library(ctx: RunContext[LibrarianDeps], query: str) -> list[dict[str,
     words = set(fold(query).split())
     found += [
         {"on_a_spine": said, "where": place, "confirmed": False}
-        for place, spines in half_read(ctx.deps.view).items()
+        for place, spines in half_read(ctx.deps.view, ctx.deps.numbers).items()
         for said in spines
         if words and words <= set(fold(said).split())
     ][:8]
@@ -279,35 +328,40 @@ def wished(mark: str) -> dict[str, str]:
     title, bar, author = mark.partition("|")
     if not bar:
         title, _, author = _BY.sub("|", mark, count=1).partition("|")
-    title, author = (part.strip(_AROUND) for part in (title, author))
+    title, author = (_AROUND.sub("", part) for part in (title, author))
     author = re.sub(r"^by\s+", "", author, flags=re.IGNORECASE)
     return {"title": title, **({"author": author} if author else {})}
 
 
-_AROUND = " \t\"'*_+,:\N{LEFT DOUBLE QUOTATION MARK}\N{RIGHT DOUBLE QUOTATION MARK}"
+# Not the ' of "'n Huis vir Nadia".
+_AROUND = re.compile(
+    r"""^(?:'(?!n\s)|[\s"*_+,:\u201c\u201d])+|[\s"'*_+,:\u201c\u201d]+$""", re.IGNORECASE
+)
 _BY = re.compile(r",?\s+by\s+|\s+[-\N{EN DASH}\N{EM DASH}]\s+", re.IGNORECASE)
 
 
 class Citations:
     """Takes the marks out of an answer as it streams: "Dune [b12]." → "Dune." and book 12.
 
-    "[o5]" is an ornament. "[+Stoner | John Williams]" is a book they don't have, for the wish
-    list, and with ! for + it goes there at once; those are too useful to lose over a missing
-    plus or the wrong brackets. The app's ``demo/librarian.ts`` reads the same marks.
+    "[o5]" is an ornament, "[s7]" a spine nobody has confirmed. "[+Stoner | John Williams]" is a
+    book they don't have, for the wish list; with ! for + it goes there at once, and with - it goes
+    off it. Those are too useful to lose over a missing plus or the wrong brackets. The app's
+    ``demo/librarian.ts`` reads the same marks.
     """
 
     _MARK = re.compile(
-        r"\s*(?:\[\s*(?P<numbers>[bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)\s*\]"
-        r"|\(\s*(?P<round>[bo]\d+(?:\s*[,;&]\s*[bo]?\d+)*)\s*\)"
-        r"|\[\s*(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])(?P<wish>[^\]\n]+)\]"
+        r"\s*(?:\[\s*(?P<numbers>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*\]"
+        r"|\(\s*(?P<round>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*\)"
+        r"|\[\s*(?:[+!]\s*[+!]?|[-\u2013\u2014\u2212]|wish(?:\s?list)?\s*[:|])(?P<wish>[^\]\n]+)\]"
         r"|\(\s*(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])(?P<wish_round>[^)\n]+)\)"
         r"|\[(?P<bare>[^\]\n|]+\|[^\]\n|]+)\])",
         re.IGNORECASE,
     )
     _PUT = re.compile(r"\s*[\[(]\s*\+?\s*!")
+    _OFF = re.compile(r"\s*\[\s*[-\u2013\u2014\u2212]")
     # What may still become a mark.
     _OPEN = re.compile(
-        r"\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bo]\d|wish)[^)\n]{0,200}|[bo]|w|wi|wis)?)?$",
+        r"\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bos]\d|wish)[^)\n]{0,200}|[bos]|w|wi|wis)?)?$",
         re.IGNORECASE,
     )
 
@@ -330,7 +384,9 @@ class Citations:
             self._held = self._held[mark.end() :]
             if wish := mark["wish"] or mark["wish_round"] or mark["bare"]:
                 if (book := wished(wish))["title"]:
-                    yield "wish", {**book, "put": True} if self._PUT.match(mark[0]) else book
+                    signs = {"put": self._PUT, "off": self._OFF}
+                    done = {name: True for name, sign in signs.items() if sign.match(mark[0])}
+                    yield "wish", book | done
                 continue
             by_number = {n: w for w, n in self._works.items()}
             for number in re.findall(r"\d+", mark["numbers"] or mark["round"]):

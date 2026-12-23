@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, Offline, type LibrarianEvent } from '../api';
 import { keep } from './keep';
-import { Conversation, STOPPED, type Said } from './talk';
+import { persona } from './persona';
+import { answeredLater, Conversation, STOPPED, type Said } from './talk';
 import { useEars, type Ear } from './voice';
 
 type Asked = Parameters<typeof api.ask>[0];
@@ -97,6 +98,25 @@ describe('a talk', () => {
     expect(last(asked)).toBe('');
   });
 
+  it('tells them once more what is on the slip somebody writes back to, and then no more', async () => {
+    const { asked, says, ends, fails, rest } = librarian();
+    const talk = new Conversation();
+    talk.enter();
+    talk.begin([{ heard: '', slip: true, said: [{ who: 'jo', text: 'Why the fence?', books: [] }, { who: 'hester', to: 'jo', text: 'What fence?', books: [] }] }]);
+    void talk.ask('Hm?');
+    await rest();
+    await fails('No connection.');
+    void talk.ask('Why?');
+    await rest();
+    expect(last(asked)).toContain('Jo wrote "Why the fence?", and under it Hester wrote "What fence?"');
+    await says('Because.');
+    await ends();
+    void talk.ask('Really?');
+    await rest();
+    expect(last(asked)).toBe('');
+    persona.visit();
+  });
+
   it('keeps what was said of an answer that was stopped halfway', async () => {
     const { says, rest } = librarian();
     const talk = new Conversation('talk');
@@ -187,6 +207,34 @@ describe('a talk', () => {
     expect(asked.map((a) => a.text)).toEqual(['Is it scary?', 'Who wrote it?', 'Is it scary?']);
     expect(talk.state).toMatchObject({ heard: 'Is it scary?', trouble: undefined, phase: 'thinking' });
     expect(talk.state.past.map((e) => e.heard)).toEqual(['Who wrote it?']);
+  });
+
+  it('takes the photo of a question along that was overtaken by another', async () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (photo: Blob) => `blob:${photo.size}` }));
+    const { asked, says, ends, rest } = librarian();
+    const [first, second] = ['.', '..'].map((bytes) => new Blob([bytes]));
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('What do you think of this one?', { photo: first });
+    await rest();
+    void talk.ask('And is it long?');
+    await rest();
+    expect(asked[1].photo).toEqual([first]);
+    expect(asked[1].screen).toContain('"What do you think of this one?" (with a photo, which is here too)');
+    void talk.ask('Or this one?', { photo: second });
+    await rest();
+    expect(asked[2].photo).toEqual([first, second]);
+    await says('Both are short.');
+    await ends();
+    void talk.ask('Thanks');
+    await rest();
+    expect(asked[3].photo).toEqual([]);
+  });
+
+  it('knows which questions got their answer with a later one', () => {
+    const [no, yes] = [(heard: string) => ({ heard, said: [], trouble: STOPPED }), (heard: string) => ({ heard, said: [{ who: 'nell', text: 'Yes.', books: [] }] })];
+    const all = [no('1'), no('2'), yes('3'), yes('4'), no('5')];
+    expect([...answeredLater(all)].map((e) => e.heard)).toEqual(['1', '2']);
   });
 
   it('shows a book that isn’t here once', async () => {

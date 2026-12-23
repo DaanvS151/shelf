@@ -1,11 +1,11 @@
 /** What the lens saw, in words: for the eye in a line or two, for the ear in a sentence. */
 import type { Verdict } from '../api';
-import { placeLine, statusLine } from '../components/Bits';
+import { copiesLine, placeLine, statusLine } from '../components/Bits';
 import { sortable, type Library } from '../data/library';
 import { heldIn, type Copy, type Id } from '../data/types';
 import { isSame } from './same';
 import { named } from './subject';
-import { numbers, plural, volumeNumber } from './text';
+import { inTheRoom, numbers, plural, volumeNumber } from './text';
 
 export interface Told {
   head: string;
@@ -51,9 +51,9 @@ export function renew(v: Verdict, library: Library): Verdict {
 function doubts(v: Verdict, library: Library): Pick<Told, 'doubt' | 'hint'> {
   const signed = library.signedBy(v.authors);
   const spine = signed ?? library.mentions(v.title);
-  if (spine) return { doubt: `But a spine here says ${signed ? 'only ' : ''}“${spine.label ?? spine.question?.candidate?.title}”: ${placeLine(spine)}`, hint: spine.id };
+  if (spine) return { doubt: `But a spine at home says ${signed ? 'only ' : ''}“${spine.label ?? spine.question?.candidate?.title}”: ${placeLine(spine)}`, hint: spine.id };
   const unread = library.unread.length;
-  return unread ? { doubt: `${plural(unread, 'book')} here ${unread === 1 ? 'hasn’t' : 'haven’t'} been recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
+  return unread ? { doubt: `${unread} of your books ${unread === 1 ? 'has' : 'have'} no name yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
 }
 
 export function tell(v: Verdict, library: Library): Told {
@@ -66,7 +66,8 @@ export function tell(v: Verdict, library: Library): Told {
   if (v.verdict === 'have') {
     const more = copies.length > 1 ? `You have ${copies.length} copies. ` : '';
     const own = v.as ? `You have ${v.title} under another title, ${v.as}.` : `You have ${v.title}.`;
-    const line = [v.as && `Yours is called ${v.as}`, where ?? 'No place yet'].filter(Boolean).join(' · ') || undefined;
+    const each = copies.length > 1 && v.work ? library.book(v.work) : undefined;
+    const line = [v.as && `Yours is called ${v.as}`, (each && copiesLine(each).replace(/^\d+ copies[:,] /, '')) ?? where ?? 'No place yet'].filter(Boolean).join(' · ') || undefined;
     return { head: copies.length > 1 ? `You have ${copies.length} copies` : 'You have it', line, tone: 'have', say: `${own} ${more}${aloud}` };
   }
   if (v.verdict === 'inside') {
@@ -77,7 +78,7 @@ export function tell(v: Verdict, library: Library): Told {
   if (seen) {
     return {
       head: 'Probably yours',
-      line: `${placeLine(seen)}. Read from the spine, not confirmed yet`,
+      line: `I think this is it: ${placeLine(seen)}`,
       tone: 'have',
       say: `I think you have ${v.title}. A spine that reads like it stands in ${inTheRoom(seen.where.room)}, ${seen.where.shelf || seen.where.unit}, but nobody has confirmed it.`,
       item: seen.id,
@@ -115,39 +116,45 @@ export function tell(v: Verdict, library: Library): Told {
   return { head: doubt.doubt ? 'Not found in your library' : 'Not in your library', line: which, tone: 'new', ...doubt, say: `${absent} ${v.title}.${which ? ` It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.`.replace('no. ', 'number ') : ''}` };
 }
 
-const inTheRoom = (room: string) => (/^(the|my|our|\w+'s)\b/i.test(room) ? room : `the ${room.charAt(0).toLowerCase()}${room.slice(1)}`);
-
 const RANK: Record<Told['tone'], number> = { gap: 0, wish: 1, new: 2, have: 3 };
 
 /** What someone in a shop wants to see first comes first. */
 export const inOrder = (books: Verdict[], library: Library) =>
   books.map((verdict, n) => ({ verdict, n, told: tell(verdict, library) })).sort((a, b) => RANK[a.told.tone] - RANK[b.told.tone] || a.n - b.n);
 
+export interface Groups {
+  /** What we don't have. */
+  first: number[];
+  ours: number[];
+}
+export function inGroups(books: Verdict[], library: Library): Groups {
+  const told = inOrder(books, library);
+  const those = (ours: boolean) => told.filter((b) => (b.told.tone === 'have') === ours).map((b) => b.n);
+  return { first: those(false), ours: those(true) };
+}
+
 /** As many as are read in one photo (backend ai/lens.py). */
 const MOST = 15;
 /** They stand so far away that most of what is there can't have been read. */
 export function farAway(books: Verdict[]): boolean {
   const thick = books.flatMap(({ box: b }) => (b ? [Math.min(b[2] - b[0], b[3] - b[1])] : [])).sort((a, b) => a - b);
-  return thick.length > 2 && thick[thick.length >> 1] < 22;
+  const filled = books.reduce((sum, { box: b }) => sum + (b ? (b[2] - b[0]) * (b[3] - b[1]) : 0), 0) / 1e6;
+  return thick.length > 2 && (thick[thick.length >> 1] < 22 || filled < 0.04); // or only a few thick ones could be read
 }
 
 /** What to do about the ones that weren't read. */
 function andTheRest(books: Verdict[]): string | undefined {
-  if (farAway(books)) return 'Come closer, one shelf at a time, for the rest.';
-  return books.length >= MOST ? `${MOST} is the most from one photo. Is there more? Take the rest from closer by.` : undefined;
+  if (farAway(books)) return 'I couldn’t read them all. Come closer, one shelf at a time.';
+  return books.length >= MOST ? `I read ${MOST} at most from one photo. Take another one for the rest.` : undefined;
 }
 
 /** The line over a pile or a shelf, and what to know about it. */
 export function summary(books: Verdict[], library: Library): { head: string; line?: string } {
-  const told = books.map((v) => tell(v, library));
-  const have = told.filter((t) => t.tone === 'have').length;
-  const all = have === books.length;
-  const rest = andTheRest(books);
-  if (rest) return { head: `I could read ${books.length}, ${all ? 'all yours' : have ? `${have} of them yours` : 'none of them yours'}`, line: rest };
+  const lacking = inGroups(books, library).first.length;
   const unread = library.unread.length;
   return {
-    head: `${plural(books.length, 'book')}, ${all ? 'and you have them all' : have ? `${have} of them yours` : 'none of them yours'}`,
-    line: !all && unread > 1 ? `${unread} books here haven’t been recognised yet. What I didn’t find may be one of those.` : undefined,
+    head: `${plural(books.length, 'book')}, ${!lacking ? 'all yours' : lacking === books.length ? 'none of them yours' : `${lacking} you don’t have`}`,
+    line: andTheRest(books) ?? (lacking && unread > 1 ? `I can’t be sure: ${unread} of yours have no name yet.` : undefined),
   };
 }
 
@@ -156,13 +163,15 @@ export function tellAll(books: Verdict[], library: Library): string {
   if (books.length === 1) return tell(books[0], library).say;
   const told = inOrder(books, library);
   const of = (tone: Told['tone']) => told.filter((t) => t.told.tone === tone).map((t) => t.verdict.title);
-  const [gaps, wishes, have] = [of('gap'), of('wish'), of('have')];
-  const list = (titles: string[]) => (titles.length > 3 ? `${titles.slice(0, 3).join(', ')} and ${titles.length - 3} more` : titles.join(' and '));
+  const [gaps, wishes, news, have] = [of('gap'), of('wish'), of('new'), of('have')];
+  const absent = library.unread.length ? "As far as I know you don't have" : "You don't have";
+  const list = (titles: string[]) => (titles.length > 3 ? `${titles.slice(0, 3).join(', ')} and ${titles.length - 3} more` : titles.join(', ').replace(/, (?=[^,]*$)/, ' and '));
   return [
     andTheRest(books) ? `I could read ${books.length} books. Come closer for the rest.` : `I see ${plural(books.length, 'book')}.`,
     gaps.length && `${list(gaps)} would fill ${gaps.length === 1 ? 'a gap' : 'gaps'}.`,
     wishes.length && `${list(wishes)} ${wishes.length === 1 ? 'is' : 'are'} on your wish list.`,
-    have.length === books.length ? 'You have them all.' : have.length ? `You have ${have.length === 1 ? have[0] : `${have.length} of them`}.` : `${library.unread.length ? "As far as I know you don't" : "You don't"} have any of them.`,
+    have.length > 0 && news.length > 0 && `${absent} ${list(news)}.`,
+    have.length === books.length ? 'You have them all.' : have.length ? `You have ${have.length === 1 ? have[0] : `the other ${have.length}`}.` : `${absent} any of them.`,
   ]
     .filter(Boolean)
     .join(' ');

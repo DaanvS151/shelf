@@ -182,41 +182,42 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
         ) : (
           <h1>What is this book?</h1>
         )}
-        <div className="review__answers">
-          {guess && (
-            <button type="button" className="button review__yes" onClick={() => onSettle(ours ? `Still ${guess.title}` : `${guess.title} added`, () => api.accept(item.id))}>
-              <Check aria-hidden /> {ours ? 'Yes, still that one' : "Yes, that's it"}
-            </button>
+        <div className="review__why">
+          {why && (
+            <>
+              {!ours && <h2>{guess ? 'Why I think so' : 'What I could see'}</h2>}
+              <p>{why}</p>
+            </>
           )}
-          <button type="button" className={`button ${guess ? 'button--soft' : ''}`} onClick={() => setPicking(true)}>
-            {guess ? 'Another book' : 'Find it'}
-          </button>
-          <button type="button" className="button button--soft" onClick={() => onSettle('Not a book', () => api.notABook(item.id))}>
-            Not a book
+          <button type="button" className="textlink" onClick={() => setHinting(true)}>
+            <MessageCircleQuestion aria-hidden /> Give a hint
           </button>
         </div>
-        {why &&
-          (ours ? (
-            <p>{why}</p>
-          ) : (
-            <details className="more">
-              <summary>What the checker saw</summary>
-              <p>{why}</p>
-            </details>
-          ))}
-        <p className="review__else">
-          <button type="button" className="textlink" onClick={() => setHinting(true)}>
-            <MessageCircleQuestion aria-hidden /> Give the checker a hint
-          </button>
-          {onLater && (
-            <button type="button" className="textlink" onClick={onLater}>
-              Later
+        <div className="review__foot">
+          <div className="review__answers">
+            {guess && (
+              <button type="button" className="button review__yes" onClick={() => onSettle(ours ? `Still ${guess.title}` : `Noted: ${guess.title}`, () => api.accept(item.id))}>
+                <Check aria-hidden /> {ours ? 'Yes, still that one' : "Yes, that's it"}
+              </button>
+            )}
+            <button type="button" className={`button ${guess ? 'button--soft' : ''}`} onClick={() => setPicking(true)}>
+              {guess ? 'Another book' : 'Find it'}
             </button>
-          )}
-          <button type="button" className="textlink" onClick={() => onSettle("Fine, I won't ask about this one again", () => api.skip(item.id))}>
-            I don't know either
-          </button>
-        </p>
+            <button type="button" className="button button--soft" onClick={() => onSettle('Not a book', () => api.notABook(item.id))}>
+              Not a book
+            </button>
+          </div>
+          <p className="review__else">
+            {onLater && (
+              <button type="button" className="textlink" onClick={onLater}>
+                Later
+              </button>
+            )}
+            <button type="button" className="textlink" onClick={() => onSettle("Fine, I won't ask about this one again", () => api.skip(item.id))}>
+              I don't know either
+            </button>
+          </p>
+        </div>
       </div>
       {picking && (
         <BookPicker
@@ -225,7 +226,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
           onClose={() => setPicking(false)}
           onPick={(book) => {
             setPicking(false);
-            onSettle(`${book.title} added`, () => api.accept(item.id, book.raw));
+            onSettle(`Noted: ${book.title}`, () => api.accept(item.id, book.raw));
           }}
         />
       )}
@@ -251,7 +252,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
 function Closer({ item, title }: { item: Item; title: string }) {
   const [ref, { width }] = useSize<HTMLDivElement>();
   const [thick, long] = sizeOf(item);
-  const scale = Math.min((width - 36) / long, 132 / thick);
+  const scale = Math.min((width - 36) / long, Math.min(132, innerHeight * 0.13) / thick);
   if (!item.image) return null;
   return (
     <div className="wall closer" ref={ref}>
@@ -271,7 +272,7 @@ function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose
       if (answer.prop) return onSolved(`Not a book: ${answer.prop}`);
       if (answer.question) {
         const [now, before] = [answer.question.candidate, item.question?.candidate];
-        toast(!now ? "The checker still can't tell" : before && isSame(now, before) ? `The checker still thinks it is ${now.title}` : 'Another suggestion');
+        toast(!now ? "I still can't tell" : before && isSame(now, before) ? `I still think it is ${now.title}` : 'Another suggestion');
         return onChanged(answer.question);
       }
       onClose();
@@ -290,7 +291,7 @@ function HintSheet({ item, onClose, onSolved, onChanged }: { item: Item; onClose
         }}
       >
         <p className="hint">{capital('anything helps: the author, the language, what it is about, or a book it belongs with.')}</p>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Hint" data-first placeholder="It's one of the Cor Dirks books" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} aria-label="Hint" data-first placeholder="It's a cookbook, in Dutch I think" />
         <button type="submit" className="button" disabled={busy || text.trim().length < 2}>
           {busy ? 'Looking again' : 'Look again'}
         </button>

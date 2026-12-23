@@ -10,7 +10,7 @@ test('a book is found in spite of a typing mistake, with the place where it stan
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Study, Tall bookcase');
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the left');
-  const picture = whereabouts(phone).getByRole('img', { name: 'The Hobbit on the shelf' });
+  const picture = phone.getByRole('img', { name: 'The Hobbit on the shelf' });
   await expect(picture.locator('img').first()).toBeVisible();
   await expect(picture).not.toHaveClass(/is-waiting/);
 });
@@ -25,24 +25,72 @@ test('the Library button ends a search', async ({ phone }) => {
 
 test('a book is lent out, stands on the list, and comes back', async ({ phone }) => {
   await openBook(phone, 'Saturday');
-  await phone.getByRole('button', { name: 'Lend' }).tap();
+  await phone.getByRole('button', { name: 'Lend' }).dblclick(); // the second one is beside the sheet, and doesn't close it
   const sheet = phone.getByRole('dialog', { name: 'Who is borrowing it?' });
   await sheet.getByRole('textbox', { name: 'Name' }).fill('The neighbours');
   await sheet.getByRole('button', { name: 'Lend' }).tap();
-  await expect(whereabouts(phone)).toContainText('Lent to The neighbours, today');
+  await expect(whereabouts(phone)).toContainText('Lent to the neighbours, today');
 
   await menu(phone, 'More').tap();
   await phone.getByRole('link', { name: 'Off the shelves' }).tap();
   const lent = phone.getByRole('link', { name: 'Saturday' });
-  await expect(lent).toContainText('Lent to The neighbours, today');
+  await expect(lent).toContainText('Lent to the neighbours, today');
+  await phone.getByRole('button', { name: 'Saturday is back' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Everything is where it belongs' })).toBeVisible();
+  await phone.getByRole('status').getByRole('button', { name: 'Undo' }).tap();
   await lent.tap();
-  await phone.getByRole('button', { name: "It's back" }).tap();
+  await phone.locator('.actions button').first().tap(); // what somebody mostly comes for
   await expect(whereabouts(phone)).toContainText('Right section: 2nd from the left');
   await expect(phone.getByText('Lent to')).toHaveCount(0);
 
   await phone.goto('/lent');
   await expect(phone.getByRole('heading', { name: 'Everything is where it belongs' })).toBeVisible();
-  await expect.poll(() => remembered(phone, 'Saturday')).toEqual(['placed', 'lent', 'returned']);
+  await expect.poll(() => remembered(phone, 'Saturday')).toEqual(['placed', 'lent', 'returned', 'lent', 'returned']);
+
+  // Whoever borrowed something before is one tap the next time.
+  await openBook(phone, 'Emma');
+  await phone.getByRole('button', { name: 'Lend' }).tap();
+  await sheet.getByRole('button', { name: 'The neighbours' }).tap();
+  await expect(whereabouts(phone)).toContainText('Lent to the neighbours, today');
+});
+
+test('from a bookcase to a shelf, a book and the ones beside it, and back to where you were', async ({ phone }) => {
+  const { library } = await atHome(phone, 'Emma');
+  const { id } = library.units[0];
+  await phone.goto(`/unit/${id}`);
+  await phone.getByRole('button', { name: 'Left section', exact: true }).dblclick();
+  await expect(phone.getByRole('heading', { name: 'Left section', level: 1 })).toBeVisible();
+  await phone.locator('.row').getByRole('button', { name: 'Emma' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Emma', level: 1 })).toBeVisible();
+  // A look at something else in between, and the book is still part of the library.
+  await menu(phone, 'Have it?').tap();
+  await expect(menu(phone, 'Library')).not.toHaveAttribute('aria-current', 'page');
+  await phone.goBack();
+  await expect(phone.getByRole('heading', { name: 'Emma', level: 1 })).toBeVisible();
+  await expect(menu(phone, 'Library')).toHaveAttribute('aria-current', 'page');
+  const beside = phone.getByRole('navigation', { name: 'Beside it' });
+  const next = (await beside.getByRole('link').last().getAttribute('aria-label'))!.replace('Next: ', '');
+  await beside.getByRole('link').last().tap();
+  await expect(phone.getByRole('heading', { name: next, level: 1 })).toBeVisible();
+  await beside.getByRole('link', { name: 'Before: Emma' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Emma', level: 1 })).toBeVisible();
+  // One step back, however far somebody went along; the shelf points out the book they opened there.
+  await phone.goBack();
+  await expect(phone.locator('.row .is-marked')).toHaveAccessibleName('Emma');
+  await phone.getByRole('link', { name: 'Tall bookcase, Study' }).tap();
+  await expect(phone.getByText('Tap a shelf to see what stands on it.')).toBeVisible();
+});
+
+test('a book with a suggestion gets its name on its own page, and that becomes the page of the book', async ({ phone }) => {
+  const { library } = await atHome(phone, 'Emma');
+  const item = library.items.find((i) => i.question?.candidate)!;
+  const title = item.question!.candidate!.title;
+  await phone.goto(`/item/${item.id}`);
+  await expect(phone.getByRole('heading', { name: 'Is it this one?' })).toBeVisible();
+  await phone.getByRole('button', { name: "Yes, that's it" }).tap();
+  await expect(phone.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+  await phone.getByRole('status').getByRole('button', { name: 'Undo' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Is it this one?' })).toBeVisible();
 });
 
 test('a book that was moved is found in its new place', async ({ phone }) => {
@@ -50,7 +98,7 @@ test('a book that was moved is found in its new place', async ({ phone }) => {
   await phone.getByRole('button', { name: 'Move' }).tap();
   const sheet = phone.getByRole('dialog', { name: 'Where does it stand now?' });
   await sheet.getByRole('button', { name: 'right section', exact: true }).tap();
-  await sheet.getByRole('button', { name: 'Right section', exact: true }).tap();
+  await sheet.getByRole('button', { name: 'Put it here: right section' }).tap();
   await expect(whereabouts(phone)).toContainText('Right section');
   await expect.poll(() => remembered(phone, 'Emma')).toEqual(['placed', 'moved']);
 
@@ -64,11 +112,11 @@ test('moving a book by mistake can be undone', async ({ phone }) => {
   await phone.getByRole('button', { name: 'Move' }).tap();
   const sheet = phone.getByRole('dialog', { name: 'Where does it stand now?' });
   await sheet.getByRole('button', { name: 'right section', exact: true }).tap();
-  await sheet.getByRole('button', { name: 'Right section', exact: true }).tap();
+  await sheet.getByRole('button', { name: 'Put it here: right section' }).tap();
   await phone.getByRole('status').getByRole('button', { name: 'Undo' }).tap();
   await expect.poll(() => remembered(phone, 'Emma')).toEqual(['placed', 'moved', 'undone']);
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the right');
-  await expect(whereabouts(phone).getByRole('img', { name: 'Emma on the shelf' })).toBeVisible();
+  await expect(phone.getByRole('img', { name: 'Emma on the shelf' })).toBeVisible();
 });
 
 test('a rating is still there when the app is opened again', async ({ phone }) => {

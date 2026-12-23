@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Named } from "../api";
 import type { Library } from "../data/library";
 import type { Id } from "../data/types";
-import { putOnList } from "../lib/listing";
+import { putOnList, takeOffList } from "../lib/listing";
 import { nameOf, persona, personaOf } from "../lib/persona";
 import { go, reducedMotion } from "../lib/router";
 import { canHear, useSpeaker, useWait, type Said, type Talk } from "../lib/talk";
@@ -169,7 +169,7 @@ export function Words({ text }: { text: string }) {
     .map((part, n) => <span key={n}>{part.replace(/\*\*?|__/g, "")}</span>);
 }
 
-/** The books and ornaments in an answer, to tap. */
+/** The books and ornaments in an answer, and the spines nobody has confirmed, to tap. */
 export function Mentioned({
   library,
   ids,
@@ -183,22 +183,35 @@ export function Mentioned({
   onPick?: (work: Id) => void;
 }) {
   const books = ids.flatMap((id) => library.book(id) ?? []);
-  const ornaments = things.flatMap((id) => library.items.get(id) ?? []);
-  const all = books.length + ornaments.length;
+  const items = things.flatMap((id) => library.items.get(id) ?? []);
+  const all = books.length + items.length;
   if (!all) return null;
   return (
     <ul className={`mentioned${all === 1 ? " is-one" : ""}`}>
-      {ornaments.map((item) => (
+      {items.map((item) => (
         <li key={item.id}>
-          <Link to={`/explore?item=${item.id}`} aria-label={`${item.label}: see it in 3D`}>
-            <span className="mentioned__thing">
-              <Box aria-hidden />
-            </span>
-            <span>
-              <b>{item.label}</b>
-              <small>{placeLine(item)}</small>
-            </span>
-          </Link>
+          {item.kind === "prop" ? (
+            <Link to={`/explore?item=${item.id}`} aria-label={`${item.label}: see it in 3D`}>
+              <span className="mentioned__thing">
+                <Box aria-hidden />
+              </span>
+              <span>
+                <b>{item.label}</b>
+                <small>{placeLine(item)}</small>
+              </span>
+            </Link>
+          ) : (
+            <Link to={`/item/${item.id}`}>
+              <span className="mentioned__spine">
+                <Spine item={item} title="" scale={Math.min(56 / sizeOf(item)[1], 40 / sizeOf(item)[0])} />
+              </span>
+              <span>
+                <b>{library.titleOf(item)}</b>
+                <small>{placeLine(item)}</small>
+                {!item.copy && <small>Not confirmed yet</small>}
+              </span>
+            </Link>
+          )}
         </li>
       ))}
       {books.map((book) => {
@@ -229,34 +242,32 @@ export function Mentioned({
   );
 }
 
-/** Books in an answer that aren't in the house. */
+/** Books in an answer that aren't in the house, each with a button that puts it on the wish list or takes it off. */
 export function Wished({ library, wishes = [] }: { library: Library; wishes?: Named[] }) {
   if (!wishes.length) return null;
   return (
     <ul className="wished">
-      {wishes.map(({ title, author }) => (
-        <li key={title}>
-          <Cover title={title} author={author} width={34} />
-          <span>
-            <b>{title}</b>
-            {author && <small>{author}</small>}
-          </span>
-          {wished(library, title) ? (
-            <Link to="/wishes" className="chip is-on">
-              <Check aria-hidden /> Wish list
-            </Link>
-          ) : (
+      {wishes.map((book) => {
+        const { title, author } = book;
+        const wish = wished(library, book);
+        return (
+          <li key={title}>
+            <Cover title={title} author={author} width={34} />
+            <span>
+              <b>{title}</b>
+              {author && <small>{author}</small>}
+            </span>
             <button
               type="button"
-              className="chip"
-              aria-label={`Put ${title} on the wish list`}
-              onClick={() => putOnList({ title, author })}
+              className={`chip${wish ? " is-on" : ""}`}
+              aria-label={wish ? `Take ${title} off the wish list` : `Put ${title} on the wish list`}
+              onClick={() => (wish ? takeOffList(wish) : putOnList(book))}
             >
-              <Heart aria-hidden /> Wish list
+              {wish ? <Check aria-hidden /> : <Heart aria-hidden />} Wish list
             </button>
-          )}
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -289,10 +300,17 @@ export function Answer({
   const joined = history ? [] : talk.past.slice(talk.past.findLastIndex((e) => !e.joined) + 1); // the answer is for these as well
   const all = [...before, ...(before.length || listening ? [] : joined), history || listening && talk.heard ? talk : talk.shown].filter((e) => e.heard || e.said.length || e.trouble);
   const last = listening ? talk.past.at(-1) : talk.shown;
+  // The last question goes to the top. It can only get there once there is enough of an answer under it.
+  const shown = useRef(0);
+  const newest = all.at(-1);
+  const length = (newest?.said ?? []).reduce((n, turn) => n + turn.text.length, 0) + (newest?.trouble?.length ?? 0);
   useEffect(() => {
     const [there, question] = [box.current, box.current?.querySelector(":scope > :last-child")];
-    if (there && question) there.scrollTop += question.getBoundingClientRect().top - there.getBoundingClientRect().top - 24;
-  }, [all.length]);
+    if (!there || !question || shown.current === all.length) return;
+    const away = () => question.getBoundingClientRect().top - there.getBoundingClientRect().top - 24;
+    there.scrollTop += away();
+    if (length && away() < 2) shown.current = all.length;
+  }, [all.length, length]);
   if (!all.length) {
     if (!starters) return <div className="answer" />;
     const [{ key }] = persona.room;
@@ -315,6 +333,7 @@ export function Answer({
       <div
         className="answer"
         ref={box}
+        onPointerDown={() => (shown.current = all.length)} // they scroll themselves
         aria-live="polite"
         aria-busy={talk.phase === "thinking"}
       >
@@ -326,7 +345,15 @@ export function Answer({
                 <div key={n} className="answer__turn">
                   <Face who={turn.who} size={34} speaking={speaker === turn.who} />
                   <p className="answer__text">
-                    <b>{personaOf(turn.who).called}</b>
+                    <span className="said__who">
+                      <b>{personaOf(turn.who).called}</b>
+                      {turn.to && (
+                        <>
+                          <span className="unseen">to {personaOf(turn.to).called}</span>
+                          <Face who={turn.to} size={22} />
+                        </>
+                      )}
+                    </span>
                     <Words text={turn.text} />
                   </p>
                 </div>
@@ -354,7 +381,7 @@ export function Answer({
         ))}
       </div>
       <Mentioned library={library} ids={last?.said.flatMap((s) => s.books) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} onPick={onPick} />
-      {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last, talk.past.at(last === talk.past.at(-1) ? -2 : -1)).flat()} />}
+      {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last).flat()} />}
     </>
   );
 }
@@ -362,15 +389,13 @@ export function Answer({
 /** For when talking isn't an option. */
 export function TypeQuestion({
   talk,
-  open = false,
   onTyping,
 }: {
   talk: Talk;
-  open?: boolean;
   /** Told when the field appears or goes, so the talk button can make room. */
   onTyping?: (typing: boolean) => void;
 }) {
-  const [typing, setTyping] = useState(open || !canHear() || Boolean(talk.draft.current));
+  const [typing, setTyping] = useState(!canHear() || Boolean(talk.draft.current));
   const [text, setText] = useState(talk.draft.current);
   talk.draft.current = text;
   const field = useRef<HTMLInputElement>(null);

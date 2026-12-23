@@ -41,7 +41,7 @@ from shelf.metadata.matching import (
 )
 from shelf.metadata.text import fold
 from shelf.metadata.wikidata import ordinal_number
-from shelf.pipeline.identify import LibraryBook, LibraryIndex
+from shelf.pipeline.identify import LibraryBook, LibraryIndex, names_a_sequel
 
 _ORIGINS = {
     "openlibrary": Origin.OPENLIBRARY,
@@ -131,6 +131,8 @@ def _find_work(
         (book.source == "manual" and _says_more(work, book), -likeness, work.id != own, work)
         for work in session.scalars(select(Work).where(or_(has_word, Work.id == own), ours))
         if (likeness := title_similarity(work.title, book.title, book.subtitle)) >= SAME_WORK_TITLE
+        and not names_a_sequel(book.title, work.title)
+        and not names_a_sequel(work.title, book.title)
     ]
     for is_more, _, is_another, work in sorted(alike, key=lambda a: a[:3]):
         if is_more and is_another:

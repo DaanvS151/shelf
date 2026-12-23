@@ -33,7 +33,8 @@ const titles = (r: Read[]) => r.map((s) => s.book?.title);
 
 beforeEach(() => {
   vi.useFakeTimers();
-  const pen = { drawImage: () => {}, getImageData: () => ({ data: new Uint8ClampedArray(256) }) };
+  const some = () => ({ data: new Uint8ClampedArray(256) });
+  const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: some, createImageData: some };
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob(['cut out'])) }) });
   vi.stubGlobal('createImageBitmap', async () => ({ width: 1600, height: 1200, close: () => {} }));
 });
@@ -124,5 +125,95 @@ describe('reading a photo', () => {
   it('speaks of the photo when Claude would rather not', async () => {
     claude(async () => { throw { code: 'refused' }; });
     await expect(read()).rejects.toThrow('couldn’t use this photo');
+  });
+});
+
+describe('a book at a slant', () => {
+  const PHOTO = { width: 1600, height: 1200 };
+  const [THICK, LONG] = [80, 520];
+  /** Where a point of the photo is on a book in the middle of it that is turned this far: from its left side (0 to 1), and from its head. */
+  const onBook = (x: number, y: number, turned: number) => {
+    const a = (turned * Math.PI) / 180;
+    const [dx, dy] = [x - 800, y - 600];
+    return [(dx * Math.cos(a) + dy * Math.sin(a)) / THICK + 0.5, (dy * Math.cos(a) - dx * Math.sin(a)) / LONG + 0.5];
+  };
+  const cornersAt = (turned: number) => {
+    const a = (turned * Math.PI) / 180;
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [
+      ((800 + (u * THICK * Math.cos(a) - v * LONG * Math.sin(a)) / 2) / PHOTO.width) * 1000,
+      ((600 + (u * THICK * Math.sin(a) + v * LONG * Math.cos(a)) / 2) / PHOTO.height) * 1000,
+    ]);
+  };
+
+  /** What is cut out of a photo in which every colour says which part of the book it is: from its left side, and from its head. */
+  async function cutOut(turned: number, raw: object) {
+    const made: { width: number; height: number; data: Uint8ClampedArray }[] = [];
+    vi.stubGlobal('createImageBitmap', async () => ({ ...PHOTO, close: () => {} }));
+    vi.stubGlobal('document', {
+      createElement: () => {
+        let [left, top] = [0, 0];
+        const canvas = {
+          width: 0, height: 0,
+          getContext: () => ({
+            drawImage: (_from: unknown, x: number, y: number) => void ([left, top] = [x, y]),
+            createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+            putImageData: ({ data }: { data: Uint8ClampedArray }) => made.push({ width: canvas.width, height: canvas.height, data }),
+            getImageData: (_x: number, _y: number, w: number, h: number) => {
+              const data = new Uint8ClampedArray(w * h * 4);
+              for (let n = 0; n < w * h; n++) data.set(onBook(left + (n % w) + 0.5, top + Math.floor(n / w) + 0.5, turned).map((v) => v * 255), n * 4);
+              return { data };
+            },
+          }),
+          toBlob: (done: (b: Blob) => void) => done(new Blob(['cut out'])),
+        };
+        return canvas;
+      },
+    });
+    claude(async () => whole(JSON.stringify({ items: [{ kind: 'book', title: 'Dune', confidence: 0.9, ...raw }] })));
+    const [seen] = await read() as unknown as [Read];
+    const [{ width, height, data }] = made;
+    const at = (x: number, y: number) => [...data.slice((Math.floor(y * height) * width + Math.floor(x * width)) * 4).slice(0, 2)].map((v) => Math.round((v / 255) * 10) / 10);
+    return { seen, width, height, at };
+  }
+
+  it('is asked for by its corners, in few words', async () => {
+    claude(async () => whole(all('Dune')));
+    await read();
+    expect(asked[0]).toMatch(/isn't straight up or level[^]*"corners" instead of "box"/);
+    expect(asked[0]).not.toContain('"lean"');
+    expect(asked[0].length).toBeLessThan(2100);
+  });
+
+  it.each([10, 30, 44, -10, -30, -44])('is cut out along its spine and upright: turned %i degrees', async (turned) => {
+    const { seen, width, height, at } = await cutOut(turned, { corners: cornersAt(turned) });
+    expect(seen).toMatchObject({ flat: false, lean: turned });
+    expect([width, height]).toEqual([THICK, LONG]);
+    expect([at(0.1, 0.1), at(0.9, 0.1), at(0.9, 0.9), at(0.1, 0.9)]).toEqual([[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]);
+  });
+
+  it.each([60, 80, 100, -60, -80, -100])('is cut out along its spine and level when it lies more than it stands: turned %i degrees', async (turned) => {
+    const { seen, width, height, at } = await cutOut(turned, { corners: cornersAt(turned) });
+    expect(seen).toMatchObject({ flat: true, lean: turned > 0 ? turned - 90 : turned + 90 });
+    expect([width, height]).toEqual([LONG, THICK]);
+    // As it lies: with its head to the right its left side is on top.
+    const [a, b] = turned > 0 ? [0.1, 0.9] : [0.9, 0.1];
+    expect([at(0.1, 0.1), at(0.9, 0.1), at(0.9, 0.9), at(0.1, 0.9)]).toEqual([[a, b], [a, a], [b, a], [b, b]]);
+  });
+
+  it('is cut out like that from an answer that only says how far it leans', async () => {
+    const [x, y] = [0, 1].map((n) => cornersAt(30).filter((_, k) => k % 2 === n));
+    const { seen, height, at } = await cutOut(30, { lean: 30, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] });
+    expect(seen).toMatchObject({ lean: 30 });
+    expect(seen.corners).toBeUndefined();
+    expect(height).toBe(LONG);
+    expect([at(0.1, 0.1), at(0.9, 0.9)]).toEqual([[0.1, 0.1], [0.9, 0.9]]);
+  });
+
+  it('is not read twice when an answer was cut short', async () => {
+    const leaning = (title: string, by: number) => ({ kind: 'book', title, text: title, confidence: 0.9, corners: cornersAt(30).map((v, n) => (n % 2 ? v : v + by)) });
+    const [dune, emma] = [leaning('Dune', 0), leaning('Emma', 60)];
+    claude(async () => ({ text: JSON.stringify({ items: [dune, emma] }).slice(0, -3), truncated: true }), async () => whole(JSON.stringify({ items: [dune, emma] })));
+    expect(titles(await read())).toEqual(['Dune', 'Emma']);
+    expect(asked[1]).toContain('"corners":[');
   });
 });

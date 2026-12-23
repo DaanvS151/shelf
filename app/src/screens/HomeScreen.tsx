@@ -1,18 +1,18 @@
-/** Search, and a real shelf to browse along. */
+/** A bookcase in its room, search, and every way to the books. */
 import { ChevronRight, Search, X } from 'lucide-react';
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
 import { Faces } from '../components/Faces';
+import { Hero } from '../components/Hero';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
-import { picture } from '../api';
 import { sortable, type Book, type Hit, type Library, type Place } from '../data/library';
 import type { Item, Series, Volume } from '../data/types';
 import { useStore } from '../data/store';
 import { bounds, sizeOf } from '../lib/geometry';
-import { useSideways, useSize } from '../lib/hooks';
+import { useSideways, useSize, useTall } from '../lib/hooks';
 import { nameOf, persona } from '../lib/persona';
 import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
@@ -34,11 +34,16 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
   const hits = useMemo(() => library.search(wanted, MOST), [library, wanted]);
   const searching = text.trim() !== '';
   const answer = useAnswerWaits('talk');
+  const tall = useTall();
+  const rooms = library.data.units.length > 0 && !searching;
 
   useEffect(() => {
     (text && !had.current ? push : note)(text ? `/?q=${encodeURIComponent(text)}` : '/');
     had.current = text !== '';
   }, [text]);
+  useEffect(() => {
+    if (route.query.has('find')) field.current?.focus(); // sent here to type a title
+  }, [route]);
   useEffect(() => {
     // Ready before the first letter, but not while the screen is still coming in.
     const timer = setTimeout(() => library.prepare(), 600);
@@ -56,13 +61,14 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
   }, []);
 
   return (
-    <main className="home">
-      <header className={`wall${searching ? ' wall--slim' : ''}`}>
+    <main className="home" style={{ '--tall': `${tall}px` } as CSSProperties}>
+      <header className={`wall${searching ? ' wall--slim' : rooms ? ' wall--room' : ''}`}>
         {!searching && (
           <div className="wall__top">
             <h1>{library.data.library.name}</h1>
           </div>
         )}
+        {rooms && <Hero library={library} />}
         <div className="wall__search">
           <form
             className="search"
@@ -103,7 +109,6 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
             </Link>
           )}
         </div>
-        {!searching && <Walk library={library} />}
       </header>
       {!online && (
         <p className="offline">
@@ -137,7 +142,7 @@ function numbersOf(library: Library, hits: Hit[]): Map<Book, number> {
 /** Drawn again when there are other hits, not with every letter. */
 const Results = memo(function Results({ library, hits, text }: { library: Library; hits: Hit[]; text: string }) {
   const [adding, setAdding] = useState(false);
-  const unknown = library.unread.length + library.questions.filter((i) => i.kind === 'book' && !i.copy).length;
+  const unknown = library.unread.length;
   if (!hits.length) {
     return (
       <Empty title={`No “${text}” on your shelves`}>
@@ -165,31 +170,33 @@ const Results = memo(function Results({ library, hits, text }: { library: Librar
   return (
     <div className="results">
       {hits.map((hit) => {
-        if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} number={numbered.get(hit.book)} />;
+        if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} number={numbered.get(hit.book)} why={hit.why} />;
         if (hit.kind === 'missing') {
           const n = hit.volume.number;
           return (
             <GhostRow
               key={`${hit.series.id}-${hit.volume.title}`}
               title={hit.volume.title}
-              // The number first: the end of a long line falls off.
-              line={`${wished(library, hit.volume.title) ? 'On the wish list' : 'Not here'}: ${n !== undefined ? `number ${volumeNumber(n)} of ` : ''}${hit.series.name}`}
+              // Short, as the end of a long line falls off.
+              line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}` : `part of ${hit.series.name}`}`}
               onClick={() => go(`/series/${hit.series.id}`)}
             />
           );
         }
         if (hit.kind === 'wish') {
           if (missing.has(sortable(hit.wish.title))) return null; // it is there already, with its series
-          return <GhostRow key={hit.wish.id} title={hit.wish.title} line="On the wish list" onClick={() => go('/wishes')} />;
+          return <GhostRow key={hit.wish.id} title={hit.wish.title} line={['On the wish list', ...(hit.wish.authors ?? [])].join(' · ')} onClick={() => go('/wishes')} />;
         }
+        const title = library.titleOf(hit.item);
         return (
           <Link key={hit.item.id} to={`/item/${hit.item.id}`} className="bookrow">
             <span className="bookrow__spine">
-              <Spine item={hit.item} title={hit.item.label ?? ''} scale={Math.min(68 / sizeOf(hit.item)[1], 46 / sizeOf(hit.item)[0])} />
+              <Spine item={hit.item} title={title} scale={Math.min(68 / sizeOf(hit.item)[1], 46 / sizeOf(hit.item)[0])} />
             </span>
             <span className="bookrow__text">
-              <b>{hit.item.label}</b>
-              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : (hit.item.text ?? 'Read from the spine, not confirmed yet')}</span>
+              <b>{title}</b>
+              {hit.why && <span className="bookrow__why">{hit.why}</span>}
+              <span>{hit.item.kind === 'prop' ? `Ornament${hit.more ? `, with ${hit.more} more like it` : ''}` : 'Not confirmed yet'}</span>
               <PlaceLine item={hit.item} />
             </span>
           </Link>
@@ -232,7 +239,7 @@ function Walk({ library }: { library: Library }) {
     if (row && height && shown < walk.length && row.scrollLeft + 2 * width > row.scrollWidth) setShown((reached = shown + 1));
   }, [box, width, height, shown, walk]);
   useEffect(goOn, [goOn]);
-  if (!walk.length) return <div className="walk walk--empty" />;
+  if (!walk.length) return null;
   const tallest = Math.min(330, Math.max(...walk.map((p) => span(p)[1])));
   const scale = height ? (height - 14) / tallest : 0.6;
   const open = (item: Item, from: HTMLElement) => {
@@ -241,27 +248,29 @@ function Walk({ library }: { library: Library }) {
     setTimeout(() => (book ? go(`/book/${book.work.id}?copy=${item.copy}`, { from }) : go(`/item/${item.id}`)), 110);
   };
   return (
-    <div
-      className="walk"
-      ref={ref}
-      onScroll={(e) => {
-        keep(e);
-        goOn();
-      }}
-    >
-      {walk.slice(0, shown).map((place, n) => (
-        <figure key={place.shelf.id} className="walk__shelf">
-          <ShelfRow library={library} place={place} scale={scale} headroom={tallest} picked={picked} onPick={open} eager={!n} />
-          <figcaption>
-            <Link to={`/shelf/${place.shelf.id}`}>
-              {/* As in `placeLine`: a shelf has one name everywhere. */}
-              {place.room.name}
-              <span> · {brief(place.shelf.name) || place.unit.name}</span>
-            </Link>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+    <Section title="Along the shelves">
+      <div
+        className="walk"
+        ref={ref}
+        onScroll={(e) => {
+          keep(e);
+          goOn();
+        }}
+      >
+        {walk.slice(0, shown).map((place, n) => (
+          <figure key={place.shelf.id} className="walk__shelf">
+            <ShelfRow library={library} place={place} scale={scale} headroom={tallest} picked={picked} onPick={open} eager={!n} />
+            <figcaption>
+              <Link to={`/shelf/${place.shelf.id}`}>
+                {/* As in `placeLine`: a shelf has one name everywhere. */}
+                {place.room.name}
+                <span> · {brief(place.shelf.name) || place.unit.name}</span>
+              </Link>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </Section>
   );
 }
 
@@ -272,7 +281,7 @@ function span(place: Place): [width: number, height: number] {
 
 // ------------------------------------------------------------------------------- the rest
 
-/** Every way in; then what is going on now, the bookcases with what they still need, and what isn't here. */
+/** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const gaps = library.gaps;
@@ -302,6 +311,21 @@ function Front({ library }: { library: Library }) {
 
       <Reading library={library} />
 
+      {questions.length > 0 && (
+        <Link to="/review" className="ask">
+          <span className="ask__spines" aria-hidden>
+            {questions.slice(0, 4).map((i) => (
+              <Spine key={i.id} item={i} title={i.label ?? ''} scale={0.2} />
+            ))}
+          </span>
+          <span className="ask__text">
+            <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a yes or no</b>
+            <span>Each comes with a suggestion.</span>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+      )}
+
       {underway.length > 0 && (
         <Section title="You are reading">
           {underway.map((book) => (
@@ -318,42 +342,36 @@ function Front({ library }: { library: Library }) {
         </Section>
       )}
 
-      {library.data.units.length > 0 && (
-        <Section title="Bookcases" more={<Link to="/explore">See them in 3D</Link>}>
-          <div className="places">
-            {library.data.units.map((unit) => {
-              const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
-              const known = items.filter((i) => i.copy).length;
-              return (
-                <Link key={unit.id} to={`/unit/${unit.id}`} className="placecard">
-                  {unit.photo ? (
-                    <img src={picture(unit.photo.image, 400)} alt="" loading="lazy" decoding="async" />
-                  ) : (
-                    <span className="placecard__blank" />
-                  )}
-                  <b>{capital(unit.name)}</b>
-                  <span>{library.rooms.get(unit.room)?.name}</span>
-                  <span>{known < items.length ? `${known} of ${items.length} recognised` : plural(items.length, 'book')}</span>
-                </Link>
-              );
-            })}
-          </div>
-          {questions.length > 0 && (
-            <Link to="/review" className="ask gap-above">
-              <span className="ask__spines" aria-hidden>
-                {questions.slice(0, 4).map((i) => (
-                  <Spine key={i.id} item={i} title={i.label ?? ''} scale={0.27} />
-                ))}
-              </span>
-              <span className="ask__text">
-                <b>{questions.length === 1 ? 'One book needs' : `${questions.length} books need`} a quick look</b>
-                <span>Each comes with a suggestion.</span>
+      <Walk library={library} />
+
+      <Section title="Bookcases">
+        <div className="wides">
+          {library.data.units.map((unit) => {
+            const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
+            const known = items.filter((i) => i.copy).length;
+            return (
+              <Link key={unit.id} to={`/unit/${unit.id}`} className="wide">
+                <span>
+                  {capital(unit.name)}
+                  <small>
+                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${items.length} recognised` : plural(items.length, 'book')}
+                  </small>
+                </span>
+                <ChevronRight aria-hidden />
+              </Link>
+            );
+          })}
+          {!library.data.units.length && (
+            <Link to="/places/new" className="wide">
+              <span>
+                Add a bookcase
+                <small>One photo of the whole thing, and the app reads the spines</small>
               </span>
               <ChevronRight aria-hidden />
             </Link>
           )}
-        </Section>
-      )}
+        </div>
+      </Section>
 
       {(gaps.length > 0 || wishes > 0) && (
         <Section title="To look out for" more={gaps.length > 0 && <Link to="/series">All series</Link>}>

@@ -36,6 +36,7 @@ class Seen(BaseModel):
     title: str | None = None
     confidence: float = 0.0
     orientation: Orientation = Orientation.UPRIGHT
+    lean_deg: float = 0.0
     box: Box | None = None  # face frame, mm
     at_edge: bool = False  # touches the photo's border: probably cut off
     compartment_id: str | None = None  # known when the photo was taken for one compartment
@@ -150,7 +151,7 @@ def sort_into_compartments(
 
 def _placed(items: Sequence[Seen]) -> list[PlacedItem]:
     return [
-        PlacedItem(id=i.id, box=i.box, orientation=i.orientation, kind=i.kind)
+        PlacedItem(id=i.id, box=i.box, orientation=i.orientation, lean_deg=i.lean_deg, kind=i.kind)
         for i in items
         if i.box is not None
     ]

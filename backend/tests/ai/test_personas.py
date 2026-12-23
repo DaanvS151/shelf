@@ -1,6 +1,7 @@
 """What the model is told about who it is when somebody asks the librarian something."""
 
 import asyncio
+import io
 import json
 import re
 import uuid
@@ -11,6 +12,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 from fastapi import FastAPI
+from PIL import Image
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai import librarian as librarian_module
@@ -168,6 +170,24 @@ async def test_somebody_else_can_take_over_halfway_a_conversation(phone):
     assert "Where is Dune?" in phone.heard[1]  # Theo knows what was asked before
 
 
+async def test_what_the_phone_remembers_counts_for_a_server_that_doesnt(phone):
+    """It began with a slip of paper in the book, or the server has started again since."""
+    slip = [{"who": "vimes", "text": "Write the name down, man."}]
+    slip.append({"who": "poirot", "to": "vimes", "text": "He had his reasons."})
+    before = json.dumps([{"front": "It is about Dune", "heard": "(On a slip:)", "said": slip}])
+    room = {"persona": "vimes,poirot", "conversation": "tonight", "before": before}
+    await phone.ask("Why?", **room)
+    assert "(It is about Dune)" in phone.heard[0]
+    assert "Vimes: Write the name down, man." in phone.heard[0]
+    assert "Poirot to Vimes: He had his reasons." in phone.heard[0]
+    await phone.ask("Go on.", **room)
+    assert phone.heard[1].count("Write the name down") == 1  # it knows by now
+
+    await phone.ask("Why?", persona="nell", conversation="another", before=before)
+    assert "others were talking with them" in phone.heard[2]
+    await phone.ask("Why?", persona="nell", conversation="a third", before="not what it should be")
+
+
 async def test_an_answer_that_was_stopped_halfway_still_counts(phone):
     """Somebody hangs up while it is being written, and asks on."""
     phone.answer = [LONG, "This is never heard."]
@@ -216,6 +236,43 @@ async def test_the_wish_list_is_mentioned_right_beside_the_question_and_only_the
     for heard in phone.heard:
         assert heard.count("[+Title | Author]") == 1
     assert phone.heard[1].index("Put Emma") < phone.heard[1].index("[+Title | Author]")
+
+
+async def test_a_spine_they_may_mean_is_pointed_out_beside_the_question(phone, monkeypatch):
+    spine = {"id": "i1", "kind": "book", "shelf": "s1", "label": "The Lost Symbol"}
+    spine["where"] = {"room": "Study", "unit": "Oak bookcase", "shelf": "top"}
+    monkeypatch.setitem(LIBRARY, "items", [spine])
+    await phone.ask("Put the lost symbol on my wish list", conversation="tonight")
+    await phone.ask("And another?", conversation="tonight")
+    assert re.search(r"probably here: The Lost Symbol \[s\d+\]", phone.heard[0])
+    assert phone.heard[1].count("probably here: The Lost Symbol") == 1
+
+
+async def test_who_answers_whom_stands_beside_the_question_and_is_forgotten_after(phone):
+    room = {"persona": "nell,theo", "conversation": "tonight"}
+    await phone.ask("Is it any good?", cue="nell,theo:flat:nell", **room)
+    await phone.ask("And another?", cue="theo,nell:backs:theo", **room)
+    assert "Theo to Nell:" in phone.heard[0] and "Nell to Theo:" not in phone.heard[0]
+    assert "Nell to Theo:" in phone.heard[1] and "Theo to Nell:" not in phone.heard[1]
+    assert phone.heard[1].index("Nell to Theo:") < phone.heard[1].index("And another?")
+
+
+async def test_a_wish_goes_off_the_list_when_they_ask_for_that(phone):
+    phone.answer = ["Dune Messiah [-Dune Messiah | Frank Herbert] is off your list."]
+    answer = await phone.http.post("/api/ask", data={"text": "Take Dune Messiah off my list"})
+    events = [json.loads(line) for line in answer.text.splitlines()]
+    assert {"wish": {"title": "Dune Messiah", "author": "Frank Herbert", "off": True}} in events
+    assert "[-" not in "".join(e.get("text", "") for e in events)
+
+
+async def test_a_question_that_overtook_another_can_bring_its_photo_too(phone):
+    file = io.BytesIO()
+    Image.new("RGB", (40, 40)).save(file, "JPEG")
+    photo = ("photo", ("photo.jpg", file.getvalue(), "image/jpeg"))
+    for photos in ([], [photo], [photo, photo]):
+        answer = await phone.http.post("/api/ask", data={"text": "Is it long?"}, files=photos)
+        assert answer.status_code == 200
+        assert phone.heard[-1].count("BinaryContent(") == len(photos)
 
 
 async def test_a_large_library_knows_its_ornaments_as_well(phone, monkeypatch):

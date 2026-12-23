@@ -17,7 +17,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shelf.ai import lens, librarian, personas, prompts
+from shelf.ai import lens, librarian, personas, prompts, regards
 from shelf.api.scans import scan_card
 from shelf.db.models import Membership, ScanSession
 from shelf.domain.colour import colour_name
@@ -29,6 +29,48 @@ from shelf.storage import Storage
 PHOTO_WIDTH = 1600
 # A phone loads all covers at once here, so they are no larger than its screen shows them.
 COVER_WIDTH = 560
+
+
+def librarian_texts() -> dict[str, Any]:
+    """Everything the librarians, the lens and the reader are told."""
+    return {
+        "instructions": librarian.INSTRUCTIONS,
+        "manners": personas.MANNERS,
+        "guestManners": personas.GUEST_MANNERS,
+        "room": personas.ROOM,
+        "reminder": librarian.REMINDER,
+        "voice": librarian.VOICE,
+        "screen": librarian.SCREEN,
+        "roomVoice": librarian.ROOM_VOICE,
+        "roomScreen": librarian.ROOM_SCREEN,
+        "personas": {
+            p.key: {
+                "called": p.called,
+                "character": p.character,
+                "own": p.notes,
+                "guest": bool(p.book),
+                "agrees": p.agrees,
+                "differs": p.differs,
+                "wrong": p.wrong,
+                "calls": regards.CALLS.get(p.key, {}),
+                "regards": regards.REGARDS.get(p.key, {}),
+            }
+            for p in personas.PERSONAS.values()
+        },
+        "between": {
+            "moves": regards.MOVES,
+            "agreeing": regards.AGREEING,
+            "neither": regards.NEITHER,
+            "answers": regards.ANSWERS,
+            "short": regards.SHORT,
+            "round": regards.ROUND,
+            "vote": regards.VOTE,
+            "knows": regards.KNOWS,
+            "noOpinion": regards.NO_OPINION,
+        },
+        "lens": lens.INSTRUCTIONS,
+        "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
+    }
 
 
 def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -> dict[str, int]:
@@ -59,26 +101,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     ]
     extra = {
         "prompts": {
-            "instructions": librarian.INSTRUCTIONS,
-            "manners": personas.MANNERS,
-            "guestManners": personas.GUEST_MANNERS,
-            "room": personas.ROOM,
-            "reminder": librarian.REMINDER,
-            "voice": librarian.VOICE,
-            "screen": librarian.SCREEN,
-            "roomVoice": librarian.ROOM_VOICE,
-            "roomScreen": librarian.ROOM_SCREEN,
-            "personas": {
-                p.key: {
-                    "called": p.called,
-                    "character": p.character,
-                    "own": p.notes,
-                    "guest": bool(p.book),
-                }
-                for p in personas.PERSONAS.values()
-            },
-            "lens": lens.INSTRUCTIONS,
-            "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
+            **librarian_texts(),
             "colours": {shade: colour_name(shade) for shade in shades if shade},
         },
         "history": {
@@ -106,6 +129,12 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
         ],
         "sheets": [(s["image"], storage.path(s["image"])) for s in sheets.values()],
         "photos": [(key, storage.scaled(key, PHOTO_WIDTH)) for key in sorted(photos)],
+        # The first screen shows these, so they don't wait for the others.
+        "views": [
+            (view["image"], storage.path(view["image"]))
+            for unit in snapshot["units"]
+            for view in unit.get("view", {}).values()
+        ],
     }
     sizes = {
         "library.json": _json(to / "library.json", snapshot),

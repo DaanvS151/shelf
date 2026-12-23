@@ -60,6 +60,18 @@ it('a search in the catalogue carries every sign of the title, and nothing empty
   expect([...searchParams]).toEqual([['title', 'Q & A = ?']]);
 });
 
+it('a better photo of a bookcase goes as it is, with its corners once they are asked for', async () => {
+  const asked = answering(() => Response.json({ scan: null, corners: true }));
+  const photo = new File(['large'], 'IMG_1.jpg', { type: 'image/jpeg' });
+  expect(await api.wholePhoto('u', photo)).toEqual({ scan: null, corners: true });
+  await api.wholePhoto('u', photo, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  expect(asked.map((a) => a.path)).toEqual(['/api/units/u/photo', '/api/units/u/photo']);
+  const [first, second] = asked.map((a) => a.init.body as FormData);
+  expect([...first.keys()]).toEqual(['photo']);
+  expect(first.get('photo')).toMatchObject({ name: 'IMG_1.jpg', size: 5 });
+  expect(second.get('corners')).toBe('[[0,0],[1,0],[1,1],[0,1]]');
+});
+
 describe('the librarian’s answer', () => {
   /** An answer that arrives in these pieces, whatever they cut through. */
   const inPieces = (bytes: Uint8Array, size: number) =>
@@ -110,4 +122,15 @@ describe('a picture', () => {
     expect(width(3)).toBeNull();
     expect(picture('covers/a.jpg')).toBe('/media/covers/a.jpg');
   });
+});
+
+it('waits longer for a photo that is larger', async () => {
+  answering(() => Response.json({ scan: 's' }));
+  const patience = vi.spyOn(AbortSignal, 'timeout');
+  await api.wholePhoto('u', new Blob([new Uint8Array(20_000)]));
+  await api.wholePhoto('u', new Blob([new Uint8Array(20_000_000)]));
+  const [small, large] = patience.mock.calls.map(([ms]) => ms / 1000);
+  patience.mockRestore();
+  expect(small).toBeCloseTo(120, 0);
+  expect(large).toBeGreaterThan(250); // a phone that sends one megabit in a second gets it there
 });

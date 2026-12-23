@@ -1,6 +1,7 @@
 /**
  * What the lens is looking at. It lives on without its screen: whoever opens a book, or answers the
- * phone, finds the photo and what was read in it when they come back.
+ * phone, finds the photo and what was read in it when they come back. Whoever taps the eye again has
+ * seen that answer, and gets the camera.
  */
 import { useSyncExternalStore } from 'react';
 import { api, Offline, type Verdict } from '../api';
@@ -8,6 +9,7 @@ import type { Id } from '../data/types';
 import { whenBack } from './again';
 import { tick } from './hooks';
 import { shrink } from './photo';
+import type { Groups } from './verdict';
 
 export interface Look {
   photo?: Blob;
@@ -22,6 +24,8 @@ export interface Look {
   offline?: boolean;
   /** The book somebody tapped. */
   marked?: number;
+  /** The books that are ours are in the list too, not just how many. */
+  unfolded?: boolean;
   /** The ones they said they bought, and which books of ours they became once the server has said so.
    * `here`: the library has had it since, so from then on that tells whether we still do. */
   added: Record<number, { work?: Id; here?: true }>;
@@ -48,9 +52,11 @@ export class Looking {
   /** How far the list of books was scrolled. */
   scroll = 0;
   /** In which order the books were told. */
-  order?: number[];
+  order?: Groups;
   /** Told what was read, while the screen is there. */
-  told?: (books: Verdict[]) => void;
+  private told?: (books: Verdict[]) => void;
+  /** There is a photo whose answer nobody has seen, or still has to come. */
+  private unseen = false;
   private about?: string;
   private wanted?: Id;
   private left = 0;
@@ -73,15 +79,28 @@ export class Looking {
     this.listeners.forEach((tell) => tell());
   }
 
-  /** The screen opens, `about` this. Tells whether there still is what was here before. `anew`: they come to ask something, so there isn't. */
-  enter(about: string, wanted?: Id, anew = false): boolean {
-    const kept = !anew && this.about === about && Date.now() - this.left < KEEP;
+  /**
+   * The screen opens, `about` this. Tells whether there still is what was here before: always for who
+   * comes `back`, and for who opens it anew only as long as nobody has seen the answer.
+   */
+  enter(about: string, wanted?: Id, back = true): boolean {
+    const kept = (back || this.unseen) && this.about === about && Date.now() - this.left < KEEP;
     [this.about, this.wanted] = [about, wanted];
     if (!kept) {
       this.clear();
       this.talk(false);
     }
     return kept;
+  }
+
+  /** Whether an answer waits here for whoever taps the eye. */
+  waits = () => this.unseen && !this.told && !this.wanted && Boolean(this.look?.books || (this.look?.trouble && !this.look.offline));
+
+  /** Somebody is looking. */
+  attend(told: (books: Verdict[]) => void) {
+    this.told = told;
+    const { books, trouble, offline } = this.look ?? {};
+    if (books || (trouble && !offline)) this.unseen = false;
   }
 
   leave() {
@@ -94,7 +113,8 @@ export class Looking {
     this.listeners.forEach((tell) => tell());
   }
 
-  mark = (n: number) => this.look && this.set({ ...this.look, marked: n });
+  mark = (n: number, unfolded = this.look?.unfolded) => this.look && this.set({ ...this.look, marked: n, unfolded });
+  fold = () => this.look && this.set({ ...this.look, unfolded: !this.look.unfolded });
   /** They bought book `n`. Gives what to call with the book it became, or with nothing when it isn't in the library after all. */
   bought = (n: number) => {
     const read = this.look?.books;
@@ -121,6 +141,7 @@ export class Looking {
   clear = () => {
     this.start().abort();
     this.failed = 0;
+    this.unseen = false;
     [this.scroll, this.order] = [0, undefined];
     this.set(undefined);
   };
@@ -129,12 +150,16 @@ export class Looking {
   async see(what: { photo?: Blob; isbn?: string }, view?: Blob) {
     const { signal } = this.start();
     this.failed = 0;
+    this.unseen = true;
     const photo = what.photo ? await shrink(what.photo) : view;
     const code = what.isbn ?? (photo && !this.wanted ? await barcodeIn(photo) : undefined);
     const size = photo && (await createImageBitmap(photo).catch(() => undefined));
     if (signal.aborted) return;
     [this.scroll, this.order] = [0, undefined];
-    if (photo && !size) return this.set({ width: 0, height: 0, added: {}, trouble: BAD_PICTURE });
+    if (photo && !size) {
+      this.unseen = !this.told;
+      return this.set({ width: 0, height: 0, added: {}, trouble: BAD_PICTURE });
+    }
     this.set({ photo, url: photo && URL.createObjectURL(photo), width: size?.width ?? 0, height: size?.height ?? 0, code, added: {} });
     size?.close();
     await this.read(signal);
@@ -153,6 +178,7 @@ export class Looking {
       // With a barcode that no catalogue knows, the cover itself is read.
       const { books } = await api.lens({ isbn: this.look?.code, photo: this.look?.photo, wanted: this.wanted }, signal);
       if (signal.aborted) return;
+      this.unseen = !this.told;
       this.set({ ...this.look!, books });
       if (!this.told) return;
       tick([18, 60, 18]);
@@ -160,6 +186,7 @@ export class Looking {
     } catch (error) {
       if (signal.aborted) return;
       const offline = error instanceof Offline || globalThis.navigator?.onLine === false;
+      this.unseen = offline || !this.told;
       this.set({ ...this.look!, trouble: (error as Error).message, offline });
       if (offline) this.callOff = whenBack(this.again, this.failed++);
     }
@@ -168,4 +195,5 @@ export class Looking {
 
 export const looking = new Looking();
 export const useLook = () => useSyncExternalStore(looking.subscribe, looking.now);
+export const useLookWaits = () => useSyncExternalStore(looking.subscribe, looking.waits);
 export const useTalking = () => useSyncExternalStore(looking.subscribe, looking.isTalking);

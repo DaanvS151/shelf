@@ -393,6 +393,7 @@ class Unit(Base):
         ForeignKey("capture.id", use_alter=True)
     )
     appearance: Mapped[dict[str, Any]] = mapped_column(default=dict)  # material, colours, textures
+    view: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # in its room, see house.keep_view
 
     compartments: Mapped[list[Compartment]] = relationship(
         back_populates="unit", cascade="all, delete-orphan"
@@ -574,6 +575,37 @@ class WishlistItem(Base):
     authors: Mapped[list[Any]] = mapped_column(default=list)
     series_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("series.id"))
     note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _created()
+
+
+class SlipState(StrEnum):
+    WAITING = "waiting"  # between the pages; nobody has seen it
+    OUT = "out"  # sticks out at the top
+    READ = "read"
+    AWAY = "away"  # somebody threw it away
+    NONE = "none"  # nobody had anything to say about this book; don't ask again
+
+
+class Slip(Base):
+    """A piece of paper in a book: a line from one of the librarians, or what was said about the
+    book in a talk with them."""
+
+    __tablename__ = "slip"
+    id: Mapped[uuid.UUID] = _pk()
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"), index=True)
+    copy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("copy.id", ondelete="CASCADE"), index=True
+    )
+    who: Mapped[str] = mapped_column(String(40))  # see ai/personas.py
+    text: Mapped[str] = mapped_column(String(200))
+    under: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )  # somebody else: {"who", "text"}
+    talk: Mapped[list[Any] | None] = mapped_column(
+        JSONB(none_as_null=True)
+    )  # the talk itself, for the app
+    state: Mapped[SlipState] = mapped_column(_enum(SlipState), default=SlipState.WAITING)
+    came_out: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = _created()
 
 

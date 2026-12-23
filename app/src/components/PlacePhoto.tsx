@@ -7,7 +7,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { picture } from '../api';
 import type { Item, Point, Unit } from '../data/types';
-import { bounds, corners, project } from '../lib/geometry';
+import { outlineOf } from '../demo/slant';
+import { bounds, project } from '../lib/geometry';
 import { useSize } from '../lib/hooks';
 import { reducedMotion } from '../lib/router';
 
@@ -42,7 +43,7 @@ function frame(shot: Shot, W: number, H: number, near: boolean): View {
   return settle({ s, x: W / 2 - ((x0 + x1) / 2) * s, y: H / 2 - ((y0 + y1) / 2) * s }, W, H, shot);
 }
 
-export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: string }) {
+export function PlacePhoto({ item, unit, alt, near = false }: { item: Item; unit: Unit; alt: string; /** Without the walk up to it. */ near?: boolean }) {
   const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
   const shots = useMemo(() => {
     const { photo } = unit;
@@ -52,14 +53,15 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
     const shelf = photo && onPhoto(unit.compartments.find((c) => c.id === item.shelf)?.polygon);
     // What was measured on another photo lies a few centimetres off on this one, and that is a neighbour.
     // So with a close photo the shelf is pointed out here, and the book in its own photo.
-    const spot = photo && (own && !close ? own.quad : !close && item.box ? onPhoto(corners(item.box)) : shelf);
+    const spot = photo && (own && !close ? own.quad : !close && item.box ? onPhoto(outlineOf(item)) : shelf);
     const whole: Shot | undefined = spot && { ...photo, src: picture(photo.image, 1200), quad: spot };
     return { whole, close };
   }, [item, unit]);
 
   const first: Step = shots.whole ? 'whole' : 'close';
   const last: Step = shots.close ? 'close' : 'spot';
-  const [step, setStep] = useState<Step>(first);
+  const begin = near ? last : first;
+  const [step, setStep] = useState<Step>(begin);
   const [ready, setReady] = useState(false);
   const [held, setHeld] = useState<View>();
   const [moving, setMoving] = useState(false);
@@ -69,12 +71,12 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
 
   // Arrive like a person would: see the bookcase, walk up to it, look closer.
   useEffect(() => {
-    if (!ready || first === last) return;
+    if (!ready || begin === last) return;
     if (reducedMotion()) return setStep(last);
     const timers = [setTimeout(() => setStep('spot'), 700)];
     if (last === 'close') timers.push(setTimeout(() => setStep('close'), 2000));
     return () => timers.forEach(clearTimeout);
-  }, [ready, first, last]);
+  }, [ready, begin, last]);
   useEffect(() => {
     setHeld(undefined);
     start.current = undefined; // a finger that was already down was on the photo before
@@ -149,7 +151,7 @@ export function PlacePhoto({ item, unit, alt }: { item: Item; unit: Unit; alt: s
             className={`place__shot${shown ? ' is-shown' : ''}`}
             style={{ width: s.width, height: s.height, transform: `translate(${v.x}px, ${v.y}px) scale(${v.s})` }}
           >
-            <img src={s.src} alt="" draggable={false} decoding="async" onLoad={(e) => which === first && e.currentTarget.naturalWidth > 1 && setReady(true)} />
+            <img src={s.src} alt="" draggable={false} decoding="async" onLoad={(e) => (which === 'close') === (begin === 'close') && e.currentTarget.naturalWidth > 1 && setReady(true)} />
             <svg viewBox={`0 0 ${s.width} ${s.height}`} aria-hidden>
               <path className="place__dim" fillRule="evenodd" d={`M0 0H${s.width}V${s.height}H0Z${path}`} />
               <path className="place__line" d={path} strokeWidth={3 / v.s} />

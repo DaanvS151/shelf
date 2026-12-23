@@ -37,8 +37,8 @@ export function VerdictCard({ verdict: v, told, library, big, children }: { verd
         <p>{[v.authors.slice(0, 2).join(' & '), v.year].filter(Boolean).join(' · ')}</p>
         {told.line && <p className={copy && statusLine(copy) ? 'is-missing' : 'verdict__line'}>{told.line}</p>}
         {told.doubt && (big || told.hint) && <p className="verdict__line">{told.doubt}</p>}
-        <div className="verdict__buttons">{children}</div>
       </div>
+      <div className="verdict__buttons">{children}</div>
     </article>
   );
 }

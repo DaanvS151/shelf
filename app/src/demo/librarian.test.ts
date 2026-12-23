@@ -4,7 +4,7 @@ import { Library } from '../data/library';
 import type { Id, Item, Snapshot } from '../data/types';
 import { keep } from '../lib/keep';
 import type { Turn } from './claude';
-import { ask, briefing, catalogue, Citations, closer, halfRead, type Prompts } from './librarian';
+import { ask, briefing, betweenUs, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
 
 const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
 const home = (more: Partial<Snapshot> = {}) =>
@@ -39,12 +39,19 @@ const home = (more: Partial<Snapshot> = {}) =>
     ...more,
   });
 
-const character = (called: string, guest = false, own: string[] = []) => ({ called, character: `You are ${called}.`, own, guest });
+const character = (called: string, guest = false, own: string[] = []) => ({
+  called, character: `You are ${called}.`, own, guest, agrees: 'with one word.', differs: 'at once.', wrong: 'as a parrot.',
+  calls: {}, regards: { vimes: `${called} thinks nothing of Vimes.` } as Record<string, string>,
+});
 const prompts: Prompts = {
   instructions: 'You are a librarian.', reminder: '', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
   voice: 'You are heard.', screen: 'You are read.', room: 'Here are {names}, as in "{example}: No."', roomVoice: 'All of you are heard.', roomScreen: 'All of you are read.',
   personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
   lens: '', reader: '', colours: {},
+  between: {
+    moves: { flat: '{to} is wrong, says {who}.', backs: '{to} is right, says {who}.', sides: '{who} is for {third}.' }, agreeing: ['backs'], neither: [], short: ', briefly',
+    answers: '{who} answers.', round: '(Between us\n{turns}\n{first} first)', vote: '(Between us: {names} vote)', knows: '(Between us\n{lines})', noOpinion: 'No opinion.',
+  },
 };
 
 describe('what the librarian knows', () => {
@@ -80,9 +87,25 @@ describe('what the librarian knows', () => {
 
   it('is what could be read on spines nobody has confirmed, too', () => {
     const { data } = home();
-    const more: Item[] = [{ id: 'i5', kind: 'book', label: 'AGATHA CHRISTIE', shelf: 'low', where: where('bottom shelf') }, { id: 'owl', kind: 'prop', label: 'Owl', shelf: 'low', where: where('bottom shelf') }];
-    expect(halfRead(home({ items: [...data.items, ...more] })).split('\n').at(-1)).toBe('Study, White bookcase, bottom shelf: AGATHA CHRISTIE');
-    expect(halfRead(home())).toBe('');
+    const melville = { title: 'Herman Melville: Treasury', contents: ['Moby Dick', 'Billy Budd'], raw: {} };
+    const more: Item[] = [{ id: 'i5', kind: 'book', label: 'AGATHA CHRISTIE', shelf: 'low', where: where('bottom shelf') }, { id: 'i6', kind: 'book', shelf: 'low', where: where('bottom shelf'), question: { candidate: melville } }, { id: 'owl', kind: 'prop', label: 'Owl', shelf: 'low', where: where('bottom shelf') }];
+    const numbers = new Map([['dune', 1]]);
+    expect(halfRead(home({ items: [...data.items, ...more] }), numbers).split('\n').at(-1)).toBe('Study, White bookcase, bottom shelf: s2 AGATHA CHRISTIE; s3 Herman Melville: Treasury (in it: Moby Dick, Billy Budd)');
+    expect(numbers.get('item:i6')).toBe(3);
+    expect(halfRead(home(), new Map())).toBe('');
+  });
+
+  it('points out the unconfirmed spine with the title they ask for', () => {
+    const spine = (id: string, more: Partial<Item>): Item => ({ id, kind: 'book', shelf: 'low', where: where('bottom shelf'), ...more });
+    const shelves = home({ items: [spine('1', { label: 'The Lost Symbol' }), spine('2', { label: 'A Crown of Swords (The Wheel of Time, Book 7)' }), spine('4', { label: 'Dust' }), spine('3', { question: { candidate: { title: 'Herman Melville: Treasury', contents: ['Moby Dick'], raw: {} } } })] });
+    const here = (text: string) => perhapsHere(shelves, new Map(), text);
+    expect(here('Put lost symbol and MOBY-DICK on my list, please')).toBe('(On a spine nobody has confirmed, so probably here: The Lost Symbol [s1]; Moby Dick [s2].)');
+    expect(here('do we have crown of swords?')).toContain('A Crown of Swords');
+    expect(here('Put The Lost World on it. It is dusty.')).toBe('');
+  });
+
+  it('says so when nothing is wished for', () => {
+    expect(catalogue(home({ wishlist: [] }), new Map(), {})).toContain('## On the wish list, not in the house\nNothing.');
   });
 
   it('keeps its numbers while the talk goes on, also when the library changes', () => {
@@ -130,6 +153,27 @@ describe('who answers', () => {
   });
 });
 
+describe('who answers whom', () => {
+  it('is told in words, with what those two make of each other', () => {
+    expect(betweenUs(prompts, 'nell,vimes:flat:nell:short,granny:sides:vimes', 'nell,vimes,granny')).toBe(
+      [
+        '(Between us', '- Nell answers.',
+        '- Vimes to Nell, briefly: Nell is wrong, says Vimes. Disagrees at once. (Vimes on Nell: No opinion.)',
+        '- Granny to Vimes: Granny is for Nell. Disagrees at once. (Granny on Vimes: Granny thinks nothing of Vimes.)',
+        ...['Nell', 'Vimes', 'Granny'].map((who) => `A copy of ${who} goes wrong as a parrot.`), 'Nell first)',
+      ].join('\n'),
+    );
+  });
+  it('leaves out who is not there, and says nothing when there is nothing to say', () => {
+    expect(betweenUs(prompts, 'nell,granny:flat:nell', 'nell,vimes')).not.toContain('Granny');
+    for (const cue of [undefined, '', 'nell', 'vimes:knows:nell', 'x:y:z']) expect(betweenUs(prompts, cue, 'nell')).toBe('');
+  });
+  it('can be a vote, or what one alone makes of another', () => {
+    expect(betweenUs(prompts, 'nell:votes,vimes:votes', 'nell,vimes')).toBe('(Between us: Nell, Vimes vote)');
+    expect(betweenUs(prompts, 'granny:knows:vimes', 'granny')).toContain('Granny thinks nothing of Vimes.');
+  });
+});
+
 describe('an answer with numbers in it', () => {
   const works = new Map([[1, 'dune'], [12, 'emma'], [3, 'poppie'], [5, 'item:owl']]);
   const read = (pieces: string[]) => {
@@ -141,7 +185,7 @@ describe('an answer with numbers in it', () => {
         if ('text' in part) text += part.text;
         else if ('book' in part) books.push(`${part.book}@${text.length}`);
         else if ('thing' in part) books.push(`thing ${part.thing}@${text.length}`);
-        else books.push(`${part.wish.title}/${part.wish.author}@${text.length}`);
+        else books.push(`${part.wish.put ? '!' : part.wish.off ? '-' : ''}${part.wish.title}/${part.wish.author}@${text.length}`);
       }
     }
     return { text, books };
@@ -158,6 +202,10 @@ describe('an answer with numbers in it', () => {
     ['Try Stoner [Stoner | by John Williams].', 'Try Stoner.', ['Stoner/John Williams@10']],
     ['Try Stoner (+“Stoner” - John Williams).', 'Try Stoner.', ['Stoner/John Williams@10']],
     ['Try Stoner [Wish list: Stoner | John Williams].', 'Try Stoner.', ['Stoner/John Williams@10']],
+    ['Stoner [!Stoner | John Williams] is on it.', 'Stoner is on it.', ['!Stoner/John Williams@6']],
+    ['Stoner [-Stoner | John Williams] is off it.', 'Stoner is off it.', ['-Stoner/John Williams@6']],
+    ['Stoner [ – Stoner by John Williams ] is off it.', 'Stoner is off it.', ['-Stoner/John Williams@6']],
+    ['It is on that spine [s5], (s5) even', 'It is on that spine, even', ['thing owl@19', 'thing owl@20']],
     ['Take Dune (b1) or two (both short), or (b', 'Take Dune or two (both short), or (b', ['dune@9']],
     ['It is [sic] here [and there', 'It is [sic] here [and there', []],
     ['No numbers at all. ', 'No numbers at all. ', []],
@@ -165,6 +213,11 @@ describe('an answer with numbers in it', () => {
     expect(read([written])).toEqual({ text, books });
     expect(read([...written])).toEqual({ text, books }); // letter by letter
     expect(read(written.match(/.{1,3}/gs)!)).toEqual({ text, books });
+  });
+
+  it('keeps the article of an Afrikaans title', () => {
+    const [mark] = [...new Citations(new Map()).feed("[+'n Huis vir Nadia | Dalene Matthee]", true)];
+    expect(mark).toEqual({ wish: { title: "'n Huis vir Nadia", author: 'Dalene Matthee' } });
   });
 
   it('never shows half a number', () => {

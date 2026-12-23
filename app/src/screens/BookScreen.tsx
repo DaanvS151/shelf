@@ -5,20 +5,24 @@ import { api } from '../api';
 import { About } from '../components/About';
 import { AskRow } from '../components/AskRow';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
-import { Empty, Link, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
+import { copiesOf, Empty, Link, partOfWork, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookCover, letters } from '../components/Cover';
 import { Held } from '../components/Held';
+import { isThere, Neighbours } from '../components/Neighbours';
+import { PlaceLink } from '../components/PlaceLink';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { Sheet } from '../components/Sheet';
+import { SlipsInBook } from '../components/Slips';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { awayAgain, change, changeWithUndo } from '../data/store';
+import { change } from '../data/store';
 import { heldIn } from '../data/types';
-import type { Candidate, Copy, Id, Item, ReadStatus } from '../data/types';
+import type { Candidate, Copy, Id, Item, ReadStatus, Series, Work } from '../data/types';
 import { useLoad } from '../lib/hooks';
+import { borrowers, lendTo, putBack, putOn } from '../lib/placing';
 import { go, goBack } from '../lib/router';
-import { capital, plural, volumeNumber, when, whoIs } from '../lib/text';
+import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from '../lib/text';
 import { writtenBy } from '../lib/written';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
@@ -34,6 +38,14 @@ const language = (code: string) =>
       }
     })
     .join(' and ');
+
+/** "Miss Marple, number 11"; of a volume that holds more of them, "numbers 1 to 3". Not when it holds other things too. */
+function partOf(series: Series, [work, ...inside]: Id[]): string {
+  const isIn = (w: Id) => series.volumes.some((v) => heldIn(v) === w);
+  if (!isIn(work) && !inside.every(isIn)) return series.name;
+  const held = series.volumes.flatMap((v) => ([work, ...inside].includes(heldIn(v) ?? '') && !v.extra && v.number !== undefined ? [v.number] : []));
+  return held.length ? `${series.name}, ${held.length > 1 ? 'numbers' : 'number'} ${numbers(held)}` : series.name;
+}
 
 export function BookScreen({ library, id, copyId }: { library: Library; id: string; copyId?: string }) {
   // It turned out to be another book, or that was taken back: this is still the page of this copy.
@@ -52,7 +64,13 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   const copy = book.copies.find((c) => c.id === copyId) ?? book.copies.find((c) => library.placeOf(c)) ?? book.copies[0];
   const item = copy && library.placeOf(copy);
   const inside = copy && copy.work !== work.id ? library.book(copy.work) : undefined;
+  /** Of what is written with each copy, only what tells them apart. */
+  const differs = (of: (c: Copy) => string | undefined) => (new Set(book.copies.map(of)).size > 1 ? of : () => undefined);
+  const roomOf = differs((c) => library.placeOf(c)?.where.room);
+  const publisherOf = differs((c) => c.publisher);
+  const copies = [...book.copies].sort((a, b) => (a.volume ?? '').localeCompare(b.volume ?? '', 'en', { numeric: true }));
   const facts = [
+    partOfWork(book, copy),
     work.year && String(work.year),
     copy?.publisher,
     copy?.language && copy.language !== 'en' && language(copy.language),
@@ -63,7 +81,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
     const { work: was, authors } = library.book(copy.work)!;
     setOpen(undefined);
     const answer = await change({ kind: 'correct', copy: copy.id, book: raw });
-    if (!answer) return void toast('It is corrected as soon as there is a connection');
+    if (!answer) return void toast('I correct it as soon as there is a connection');
     if (!answer.ok) return; // it has been said why
     const other = answer.work !== was.id && { work_id: was.id };
     const before = { source: 'manual', title: was.title, subtitle: was.subtitle, authors: authors.map((a) => a.name), ...other };
@@ -72,9 +90,11 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   };
   const move = (shelf: Id) => {
     setOpen(undefined);
-    const undo = changeWithUndo({ kind: 'move', copy: copy!.id, shelf });
-    toast(!item ? 'It has a place now' : copy!.status === 'lent' ? `Moved. ${copy!.loan?.to ?? 'Somebody'} still has it` : 'Moved', { action: { label: 'Undo', run: () => void undo() } });
+    putOn(library, copy!, shelf);
   };
+  /** An omnibus belongs to the series of what is in it. */
+  const works = [work.id, ...((!inside && copy?.contents) || [])];
+  const series = [...new Set(works.flatMap((w) => library.seriesWith(w)))];
   /** Without a place it can't be taken from there, or go back to it. */
   const homeless = copy && !item && (copy.status === 'on_shelf' || copy.status === 'out');
   const undoable = (text: string, what: Parameters<typeof change>[0], undo?: Parameters<typeof change>[0]) => {
@@ -91,7 +111,10 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </button>
         </TopBar>
         <div className="book__head">
-          <Held key={copy?.id ?? work.id} book={book} item={item} />
+          <div className="book__holds">
+            <Held key={copy?.id ?? work.id} book={book} item={item} />
+            <SlipsInBook library={library} copy={copy?.id} />
+          </div>
           <div className="book__name">
             <h1 style={{ '--letters': letters(work.title) } as CSSProperties}>{work.title}</h1>
             {work.subtitle && <p className="book__subtitle">{work.subtitle}</p>}
@@ -104,16 +127,21 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
               ))}
             </p>
             <p className="book__facts">{facts.join(' · ')}</p>
+            {series[0] && (
+              <p className="book__by">
+                <Link to={`/series/${series[0].id}`}>{partOf(series[0], works)}</Link>
+              </p>
+            )}
           </div>
         </div>
       </div>
 
       <div className="page">
         {copy ? (
-          <Whereabouts library={library} book={book} copy={copy} item={item} inside={inside} />
+          <Whereabouts copy={copy} item={item} inside={inside} />
         ) : (
           <Empty title="Not on your shelves">
-            <p>This title is part of the catalogue, but you don't have a copy.</p>
+            <p>I know this title, but you don't have the book.</p>
           </Empty>
         )}
 
@@ -130,7 +158,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                 Take out
               </button>
             ) : (
-              <button type="button" className="is-main" onClick={() => undoable(item ? 'Back on the shelf' : "It's back", { kind: 'put_back', copy: copy.id }, awayAgain(copy))}>
+              <button type="button" className="is-main" onClick={() => putBack(library, copy)}>
                 <Undo2 aria-hidden />
                 It's back
               </button>
@@ -156,17 +184,21 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </div>
         )}
 
+        {copy && <Spot library={library} work={work} copy={copy} item={item} />}
+
         {book.copies.length > 1 && (
-          <Section title={plural(book.copies.length, 'copy', 'copies')}>
+          <Section title={copiesOf(book)}>
             <div className="copies">
-              {book.copies.map((c) => {
+              {copies.map((c) => {
                 const place = library.placeOf(c);
+                const away = statusLine(c);
+                const shelf = place && (capital(shelfFirst(place.where.shelf)) || place.where.unit);
                 return (
                   <Link key={c.id} replace to={`/book/${work.id}?copy=${c.id}`} className={c === copy ? 'is-here' : ''}>
                     {place && <Spine item={place} title={work.title} scale={0.3} />}
                     <span>
-                      {statusLine(c) ?? (place ? capital(place.where.shelf || place.where.unit) : 'No place yet')}
-                      <small>{[place && capital(place.where.spot), place?.where.room, c.publisher].filter(Boolean).join(' · ')}</small>
+                      {[partOfWork(book, c), roomOf(c), away ?? shelf ?? 'No place yet'].filter(Boolean).join(' · ')}
+                      <small>{[away ? shelf : capital(place?.where.spot ?? ''), publisherOf(c)].filter(Boolean).join(' · ')}</small>
                     </span>
                   </Link>
                 );
@@ -178,11 +210,13 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         {work.about && (
           <Section title="About the book">
             <About text={work.about} />
-            <p className="source">{work.aboutBy === 'model' ? 'Written by the librarian from memory' : 'From Open Library'}</p>
+            <p className="source">{work.aboutBy === 'model' ? 'I wrote this from memory' : 'From Open Library'}</p>
           </Section>
         )}
 
         <AskRow about={`book:${work.id}`} />
+
+        <Yours library={library} book={book} />
 
         {(copy?.contents?.length ?? 0) > 0 && !inside && (
           <Section title="In this volume">
@@ -196,7 +230,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </Section>
         )}
 
-        {library.seriesWith(work.id).map((series) => {
+        {series.map((series) => {
           const volume = series.volumes.find((v) => v.work === work.id);
           const main = series.volumes.filter((v) => !v.extra);
           const have = main.filter(heldIn).length;
@@ -211,8 +245,6 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
             </Link>
           );
         })}
-
-        <Yours library={library} book={book} />
 
         {book.authors.slice(0, 2).map((author) => {
           const { books } = writtenBy(library, author.id);
@@ -286,11 +318,31 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   );
 }
 
-function Whereabouts({ library, book, copy, item, inside }: { library: Library; book: Book; copy: Copy; item?: Item; inside?: Book }) {
-  const away = statusLine(copy);
+/** The photo it stands on, what is beside it there, and the way to look for it. */
+function Spot({ library, work: { id, title }, copy, item }: { library: Library; work: Work; copy: Copy; item?: Item }) {
   const unit = item && library.shelves.get(item.shelf)?.unit;
-  const spot = capital([item?.where.shelf, item?.where.spot].filter(Boolean).join(': ') || 'Exact spot not measured yet');
-  const end = spot.lastIndexOf(' ') + 1; // the last word keeps the arrow with it
+  const sought = copy.status === 'on_shelf' || copy.status === 'missing';
+  if (!item && !sought) return null;
+  return (
+    <div className="spot">
+      {item && unit && <PlacePhoto item={item} unit={unit} near={isThere(item)} alt={`${title} on the shelf`} />}
+      {item && <Neighbours library={library} item={item} />}
+      {sought && (
+        <Link className="where__find" to={`/lens?find=${id}&copy=${copy.id}`}>
+          <Camera aria-hidden />
+          <span>
+            Find it with the camera
+            <small>{item ? 'It lights up on your photo' : "Photograph a shelf and see if it's there"}</small>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Whereabouts({ copy, item, inside }: { copy: Copy; item?: Item; inside?: Book }) {
+  const away = statusLine(copy);
   return (
     <section className="where">
       {away && <p className="where__away">{away}</p>}
@@ -301,36 +353,13 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
       )}
       {item ? (
         <>
-          <Link to={`/shelf/${item.shelf}`} className="where__shelf">
-            <h2>
-              {away && copy.status !== 'missing' ? 'Belongs in the ' : ''}
-              {item.where.room}, {item.where.unit}
-            </h2>
-            <p>
-              {spot.slice(0, end)}
-              <span className="where__end">
-                {spot.slice(end)}
-                <ChevronRight aria-hidden />
-              </span>
-            </p>
-          </Link>
+          <PlaceLink item={item} belongs={Boolean(away) && copy.status !== 'missing'} />
           {!item.box && item.where.shelf && <p className="hint">Its exact spot comes with the next photo of this shelf.</p>}
-          {unit && <PlacePhoto item={item} unit={unit} alt={`${book.work.title} on the shelf`} />}
         </>
       ) : (
         copy.status === 'on_shelf' && <p>No place yet. Put it on a shelf, or scan the shelf it stands on.</p>
       )}
       {copy.status === 'missing' && !item && <LastSeen key={copy.id} copy={copy} />}
-      {(copy.status === 'on_shelf' || copy.status === 'missing') && (
-        <Link className="where__find" to={`/lens?find=${book.work.id}&copy=${copy.id}`}>
-          <Camera aria-hidden />
-          <span>
-            Find it with the camera
-            <small>{item ? 'It lights up on your photo' : 'Photograph a shelf and see if it’s there'}</small>
-          </span>
-          <ChevronRight aria-hidden />
-        </Link>
-      )}
     </section>
   );
 }
@@ -339,7 +368,7 @@ function Whereabouts({ library, book, copy, item, inside }: { library: Library; 
 function LastSeen({ copy }: { copy: Copy }) {
   const { data } = useLoad(() => api.history(copy.id), [copy.id]);
   const last = data?.find((e) => e.unit || e.shelf);
-  return last && <p>It last stood here: {[last.unit, last.shelf].filter(Boolean).join(', ')}.</p>;
+  return last && <p>It last stood here: {[shelfFirst(last.shelf ?? ''), last.unit].filter(Boolean).join(', ')}.</p>;
 }
 
 const STATUSES: [ReadStatus, string][] = [
@@ -427,11 +456,9 @@ function Yours({ library, book }: { library: Library; book: Book }) {
 
 function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClose: () => void }) {
   const [to, setTo] = useState('');
-  const before = [...new Set(library.data.copies.flatMap((c) => c.loan?.to ?? []))];
+  const before = borrowers(library);
   const lend = (name: string) => {
-    const to = whoIs(name);
-    void change({ kind: 'lend', copy: copy.id, to });
-    toast(`Lent to ${to}`, { action: { label: 'Undo', run: () => void change({ kind: copy.status === 'out' ? 'take_out' : 'put_back', copy: copy.id }) } });
+    lendTo(copy, whoIs(name));
     onClose();
   };
   return (
@@ -448,7 +475,7 @@ function Lend({ library, copy, onClose }: { library: Library; copy: Copy; onClos
           <div className="chips">
             {before.map((name) => (
               <button key={name} type="button" onClick={() => lend(name)}>
-                {name}
+                {capital(name)}
               </button>
             ))}
           </div>
@@ -485,7 +512,7 @@ function History({ copy, onClose }: { copy: Copy; onClose: () => void }) {
               {EVENTS[e.kind] ?? capital(e.kind.replaceAll('_', ' '))}
               {e.kind === 'lent' && e.note ? ` to ${e.note}` : ''}
             </b>
-            <span>{[e.unit, e.shelf, when(e.at), e.by].filter(Boolean).join(' · ')}</span>
+            <span>{[capital(when(e.at)), shelfFirst(e.shelf ?? ''), e.unit, e.by].filter(Boolean).join(' · ')}</span>
           </li>
         ))}
       </ol>

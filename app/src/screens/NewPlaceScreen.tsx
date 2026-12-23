@@ -1,36 +1,28 @@
 /**
  * A new place for books. With a photo of the whole front the app knows where every shelf is,
  * and a first look from a distance starts at once; without one a drawing does until later.
+ * A better photo of a place that is there already is taken here too.
  */
 import { ArrowRight, Camera, Images, Minus, Plus } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline } from '../api';
 import { TopBar } from '../components/Bits';
 import { NoCamera, PhotoButton } from '../components/Camera';
+import { clamp, DOUBT, Foot, FrontHint, MarkCorners, START, useDoubt, usePicture, useStage, type Picture } from '../components/Front';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { sync } from '../data/store';
-import type { Point } from '../data/types';
-import { fromSquare, inverse, isFront, project } from '../lib/geometry';
-import { tick, useSize } from '../lib/hooks';
+import type { Point, Unit } from '../data/types';
+import { corners as cornersOf, fromSquare, inverse, isFront, project } from '../lib/geometry';
+import { tick } from '../lib/hooks';
 import { centimetres, LIKE_THIS } from '../lib/measure';
-import { shrink } from '../lib/photo';
-import { finish, go } from '../lib/router';
+import { finish, go, useRoute } from '../lib/router';
 import { capital, ordinal, plural } from '../lib/text';
+import { Lost } from './BrowseScreens';
 
 const PREVIEW = import.meta.env.MODE === 'demo';
 
 type Step = 'photo' | 'corners' | 'shelves' | 'name';
-
-interface Picture {
-  /** To show here. */
-  blob: Blob;
-  /** To read the books from. */
-  sharp: Blob;
-  url: string;
-  width: number;
-  height: number;
-}
 
 /** What somebody typed about it. */
 interface Named {
@@ -41,23 +33,151 @@ interface Named {
   width: string;
 }
 
-/** The photo seems to be of something else. Whoever took it knows better. */
-/** The server takes no larger file than this. */
-const MOST = 38_000_000;
-const DOUBT = "I don't see a bookcase or a shelf in this photo. If it is one, just go on.";
-
-const START: Point[] = [
-  [0.14, 0.12],
-  [0.86, 0.12],
-  [0.86, 0.88],
-  [0.14, 0.88],
-];
-const CORNERS = ['Top left corner', 'Top right corner', 'Bottom right corner', 'Bottom left corner'];
-const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const evenly = (shelves: number) => Array.from({ length: shelves - 1 }, (_, n) => (n + 1) / shelves);
 
+const NO_CONNECTION = 'No connection to the library at home. Try again when there is.';
+const said = (error: unknown) => (error instanceof Offline ? NO_CONNECTION : (error as Error).message);
+
 export default function NewPlaceScreen({ library, wanted }: { library: Library; wanted: string | null }) {
-  const [picture, setPicture] = useState<Picture>();
+  const id = useRoute().query.get('unit');
+  const unit = library.units.get(id ?? '');
+  if (id && !unit) return <Lost />;
+  return unit ? <BetterPhoto key={unit.id} unit={unit} wanted={wanted} /> : <NewPlace library={library} wanted={wanted} />;
+}
+
+/** How many steps back the first one is, or nothing when somebody has left. */
+function useDeep(steps: string[], step: string) {
+  const deep = useRef<number>(undefined);
+  const at = steps.indexOf(step);
+  useEffect(() => {
+    deep.current = at;
+    return () => void (deep.current = undefined);
+  }, [at]);
+  return deep;
+}
+
+/** The steps are done: this screen takes their place, and back leads to where they began. */
+const leave = (to: string, deep: number) => (deep ? finish(to, deep) : go(to, { replace: true }));
+
+/** Where its corners were in the photo before: people mostly stand in the same spot again. */
+function cornersBefore({ photo, width, height }: Unit): Point[] {
+  const were = photo && cornersOf([0, 0, width, height]).map((p): Point => {
+    const [x, y] = project(photo.fromFace, p);
+    return [clamp(x / photo.width, 0.02, 0.98), clamp(y / photo.height, 0.02, 0.98)];
+  });
+  return were && isFront(were) ? were : START;
+}
+
+/** A sharper photo of a bookcase that is in the library. The server finds the bookcase in it, or asks for its corners. */
+function BetterPhoto({ unit, wanted }: { unit: Unit; wanted: string | null }) {
+  const { picture, choose } = usePicture();
+  const step = wanted === 'corners' && picture ? wanted : 'photo';
+  const here = `/places/new?unit=${unit.id}`;
+  const [corners, setCorners] = useState(() => cornersBefore(unit));
+  const [busy, setBusy] = useState(false);
+  const [unsent, setUnsent] = useState(false);
+  const doubt = useDoubt(picture);
+  const deep = useDeep(['photo', 'corners'], step);
+  const name = capital(unit.name);
+  const send = async (photo: Picture, marked?: Point[]) => {
+    setBusy(true);
+    setUnsent(false);
+    try {
+      const { scan } = await api.wholePhoto(unit.id, photo.sharp, marked);
+      const gone = deep.current === undefined;
+      if (scan) {
+        const to = `/scan/${scan}`;
+        tick([18, 60, 18]);
+        if (gone) return void toast(`The photo of ${name} is being read`, { news: to, action: { label: 'Show it', run: () => go(to) } });
+        return leave(to, deep.current!);
+      }
+      if (gone) return void toast(`I couldn't find ${name} in your photo. Take it again, and I'll ask where it is`, { news: here, action: { label: 'Take it', run: () => go(here) } });
+      go(`${here}&step=corners`);
+    } catch (error) {
+      if (deep.current === undefined) return void toast(`The photo of ${name} hasn't arrived. ${said(error)}`, { news: here, action: { label: 'Send it again', run: () => void send(photo, marked) } });
+      toast(said(error), { bad: true });
+      setUnsent(true);
+    }
+    setBusy(false);
+  };
+  const take = async (file: File) => {
+    setBusy(true);
+    const photo = await choose(file);
+    setCorners(cornersBefore(unit));
+    if (photo) return send(photo); // also when they have left by now
+    setBusy(false);
+  };
+
+  if (busy) {
+    return (
+      <main className="place-new">
+        <div className="page saving" role="status">
+          {picture && <img src={picture.url} alt="" />}
+          <h1>{PREVIEW ? 'Getting the photo ready' : 'Sending the photo'}</h1>
+          <p>{PREVIEW ? 'This takes a few seconds.' : 'It goes in full size, so this can take a minute. Keep the app open until it has arrived.'}</p>
+        </div>
+      </main>
+    );
+  }
+  if (step === 'corners') {
+    return (
+      <main className="place-new">
+        <TopBar title="Mark the four corners" back={here} />
+        <MarkCorners
+          picture={picture!}
+          corners={corners}
+          onChange={setCorners}
+          unit={unit}
+          doubt={doubt}
+          how={`I can't tell where ${name} is in this photo. Drag the corners until the lines lie on its shelves.`}
+          next="Read this photo"
+          onNext={() => void send(picture!, corners)}
+          onOther={(p) => void take(p)}
+        />
+      </main>
+    );
+  }
+  return (
+    <main className="place-new">
+      <TopBar title="A better photo" back={`/unit/${unit.id}`} />
+      <div className="page">
+        {unsent && picture ? (
+          <div className="stack">
+            <img className="place-new__unsent" src={picture.url} alt="Your photo" />
+            <p className="lead">This photo hasn't arrived yet.</p>
+            <button type="button" className="button" onClick={() => void send(picture)}>
+              Send it again
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className="lead">From a sharper photo of all of {name}, more of its books can be read. It takes nothing away from the ones you scanned from close by.</p>
+            <FrontHint />
+            <p>Stand straight in front of it in daylight, with all four corners in the picture, and set your camera to its highest resolution.</p>
+            {PREVIEW && <p className="hint">This preview only reads the shelves where everything is still a guess from a distance.</p>}
+          </>
+        )}
+        <TakePhoto onPhoto={(p) => void take(p)} soft={unsent} />
+      </div>
+    </main>
+  );
+}
+
+/** With the camera, or one that was taken before. */
+const TakePhoto = ({ onPhoto, soft = false }: { onPhoto: (photo: File) => void; soft?: boolean }) => (
+  <div className="stack">
+    <PhotoButton from="camera" onPhotos={([p]) => onPhoto(p)} className={`button${soft ? ' button--soft' : ''}`}>
+      <Camera aria-hidden /> Take a photo
+    </PhotoButton>
+    <PhotoButton onPhotos={([p]) => onPhoto(p)} className="button button--soft">
+      <Images aria-hidden /> Choose a photo
+    </PhotoButton>
+    <NoCamera />
+  </div>
+);
+
+function NewPlace({ library, wanted }: { library: Library; wanted: string | null }) {
+  const { picture, choose: open, forget } = usePicture();
   // The step is in the address, so the phone's back button goes one step back and nothing is lost.
   const step: Step = wanted === 'shelves' || wanted === 'name' || (wanted === 'corners' && picture) ? wanted : 'photo';
   const setStep = (next: Step) => go(`/places/new?step=${next}`);
@@ -66,45 +186,17 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
   const [boards, setBoards] = useState(evenly(5));
   const [busy, setBusy] = useState(false);
   const rooms = library.data.rooms.map((r) => r.name);
-  const [named, setNamed] = useState<Named>({ name: '', room: rooms[0] ?? '', other: !rooms.length, width: '' });
+  const [named, setNamed] = useState<Named>({ name: '', room: rooms.length === 1 ? rooms[0] : '', other: !rooms.length, width: '' });
   const counted = useRef(false); // somebody said themselves how many shelves there are
-  const [doubt, setDoubt] = useState(false);
-
-  useEffect(() => {
-    setDoubt(false);
-    if (!PREVIEW || !picture) return;
-    const stop = new AbortController();
-    void import('../demo/glance')
-      .then(({ glance }) => glance(picture.blob, stop.signal))
-      .then((seen) => {
-        if (!seen || stop.signal.aborted) return;
-        setDoubt(!seen.place);
-        const { shelves } = seen;
-        if (shelves && !counted.current) (setRows(Array<number>(shelves).fill(1)), setBoards(evenly(shelves)));
-      });
-    return () => stop.abort();
-  }, [picture]);
-  useEffect(() => () => void (picture && URL.revokeObjectURL(picture.url)), [picture]);
+  const doubt = useDoubt(picture, (shelves) => {
+    if (!counted.current) (setRows(Array<number>(shelves).fill(1)), setBoards(evenly(shelves)));
+  });
   const choose = async (file: File) => {
-    const blob = await shrink(file, 4000, 0.92);
-    // Every book in it is read from this one photo. On a whole bookcase each pixel counts, so it goes as it is.
-    const sharp = PREVIEW ? blob : file.size < MOST ? file : await shrink(file, 12_000, 0.92);
-    try {
-      const size = await createImageBitmap(blob);
-      setPicture({ blob, sharp, url: URL.createObjectURL(blob), width: size.width, height: size.height });
-      size.close();
-      setCorners(START);
-      setStep('corners');
-    } catch {
-      toast("That file isn't a photo I can open", { bad: true });
-    }
+    if (!(await open(file)) || deep.current === undefined) return;
+    setCorners(START);
+    setStep('corners');
   };
-  /** How many steps back the first one is, or nothing when somebody has left. */
-  const deep = useRef<number>(undefined);
-  useEffect(() => {
-    deep.current = (picture ? ['photo', 'corners', 'shelves', 'name'] : ['photo', 'shelves', 'name']).indexOf(step);
-    return () => void (deep.current = undefined);
-  }, [step, picture]);
+  const deep = useDeep(picture ? ['photo', 'corners', 'shelves', 'name'] : ['photo', 'shelves', 'name'], step);
   const save = async () => {
     const name = capital(named.name.trim());
     const room = named.room.trim();
@@ -118,10 +210,9 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
       const to = made.scan ? `/scan/${made.scan}` : `/unit/${made.unit}`;
       if (deep.current === undefined) return void toast(`${name} is in the library`, { news: to, action: { label: 'Show it', run: () => go(to) } });
       toast(`${name} is in the library`);
-      if (deep.current) finish(to, deep.current);
-      else go(to, { replace: true });
+      leave(to, deep.current);
     } catch (error) {
-      toast(error instanceof Offline ? 'No connection to the library at home. Try again when there is.' : (error as Error).message, { bad: true });
+      toast(said(error), { bad: true });
       setBusy(false);
     }
   };
@@ -148,147 +239,34 @@ export default function NewPlaceScreen({ library, wanted }: { library: Library; 
           <FrontHint />
           <p>Stand straight in front of it, with all four corners in the picture and the light behind you.</p>
           <div className="stack">
-            <PhotoButton from="camera" onPhotos={([p]) => void choose(p)}>
-              <Camera aria-hidden /> Take a photo
-            </PhotoButton>
-            <PhotoButton onPhotos={([p]) => void choose(p)} className="button button--soft">
-              <Images aria-hidden /> Choose a photo
-            </PhotoButton>
-            <NoCamera />
-            <button type="button" className="textlink" onClick={() => (setPicture(undefined), setStep('shelves'))}>
+            <TakePhoto onPhoto={(p) => void choose(p)} />
+            <button type="button" className="textlink" onClick={() => (forget(), setStep('shelves'))}>
               Go on without a photo
             </button>
           </div>
         </div>
       )}
       {step === 'corners' && picture && (
-        <>
-          <Corners picture={picture} corners={corners} onChange={setCorners} />
-          <Foot>
-            {doubt ? (
-              <>
-                <p role="status">{DOUBT}</p>
-                <PhotoButton onPhotos={([p]) => void choose(p)} className="button button--soft">
-                  <Images aria-hidden /> Choose another photo
-                </PhotoButton>
-              </>
-            ) : (
-              <p>Drag each corner to the outside edge of the bookcase.</p>
-            )}
-            <button type="button" className="button" disabled={!isFront(corners)} onClick={() => setStep('shelves')}>
+        <MarkCorners
+          picture={picture}
+          corners={corners}
+          onChange={setCorners}
+          doubt={doubt}
+          how="Drag each corner to the outside edge of the bookcase."
+          next={
+            <>
               Next <ArrowRight aria-hidden />
-            </button>
-          </Foot>
-        </>
+            </>
+          }
+          onNext={() => setStep('shelves')}
+          onOther={(p) => void choose(p)}
+        />
       )}
       {step === 'shelves' && (
         <Shelves doubt={doubt} picture={picture} corners={corners} rows={rows} boards={boards} onChange={(r, b) => ((counted.current = true), setRows(r), setBoards(b))} onNext={() => setStep('name')} />
       )}
       {step === 'name' && <Name doubt={doubt} rooms={rooms} named={named} onChange={setNamed} photographed={Boolean(picture)} onSave={() => void save()} />}
     </main>
-  );
-}
-
-const Foot = ({ children }: { children: ReactNode }) => <div className="place-new__foot">{children}</div>;
-
-/** What a good photo of a bookcase looks like. */
-function FrontHint() {
-  return (
-    <svg className="fronthint" viewBox="0 0 220 150" aria-hidden>
-      <rect x="2" y="2" width="216" height="146" rx="14" className="fronthint__screen" />
-      <rect x="62" y="16" width="96" height="118" className="fronthint__case" />
-      {[0, 1, 2, 3].map((n) => (
-        <rect key={n} x="67" y={21 + n * 28} width="86" height="24" className="fronthint__shelf" />
-      ))}
-      {[0, 1, 2, 3].flatMap((row) =>
-        Array.from({ length: 9 - row }, (_, n) => (
-          <rect key={`${row}-${n}`} x={69 + n * 8.4} y={45 - 16 - ((n * 7 + row * 3) % 5) + row * 28} width="6.6" height={16 + ((n * 7 + row * 3) % 5)} fill={['#7a2e2b', '#2f5069', '#c9b98a', '#5d6b45', '#8a5a34', '#d8d2c4'][(n * 5 + row * 2) % 6]} />
-        )),
-      )}
-      {START.map((_, n) => (
-        <circle key={n} cx={n === 0 || n === 3 ? 62 : 158} cy={n < 2 ? 16 : 134} r="5" className="fronthint__corner" />
-      ))}
-    </svg>
-  );
-}
-
-/** The photo as large as fits, with the rest drawn over it in the photo's own 0..1 coordinates. */
-function useStage(width: number, height: number) {
-  const [ref, size] = useSize<HTMLDivElement>();
-  const scale = Math.min(size.width / width, size.height / height) || 0;
-  const [w, h] = [width * scale, height * scale];
-  const box = { left: (size.width - w) / 2, top: (size.height - h) / 2, width: w, height: h };
-  const at = (e: PointerEvent, target: Element): Point => {
-    const r = target.closest('.stage__picture')!.getBoundingClientRect();
-    return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)];
-  };
-  return { ref, box, at, ready: scale > 0 };
-}
-
-const GLASS = 116;
-
-function Corners({ picture, corners, onChange }: { picture: Picture; corners: Point[]; onChange: (corners: Point[]) => void }) {
-  const { ref, box, at, ready } = useStage(picture.width, picture.height);
-  const [held, setHeld] = useState<number>();
-  const grab = useRef<Point>([0, 0]);
-  const move = (n: number, to: Point) => onChange(corners.map((c, i) => (i === n ? [clamp(to[0], 0, 1), clamp(to[1], 0, 1)] : c)));
-  const nudge = (e: KeyboardEvent, n: number) => {
-    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    move(n, [corners[n][0] + step[0] / box.width, corners[n][1] + step[1] / box.height]);
-  };
-  const line = corners.map(([x, y]) => `${x * box.width},${y * box.height}`).join(' ');
-  return (
-    <div className="stage" ref={ref}>
-      {ready && (
-        <div className="stage__picture" style={box}>
-          <img src={picture.url} alt="The bookcase" draggable={false} />
-          <svg width={box.width} height={box.height} aria-hidden>
-            <path className="stage__shade" d={`M0 0H${box.width}V${box.height}H0Z M${line.replaceAll(' ', 'L')}Z`} fillRule="evenodd" />
-            <polygon points={line} className={isFront(corners) ? 'stage__front' : 'stage__front is-bad'} />
-          </svg>
-          {corners.map(([x, y], n) => (
-            <button
-              key={n}
-              type="button"
-              className="corner"
-              aria-label={`${CORNERS[n]}. Move it with the arrow keys`}
-              style={{ left: x * box.width, top: y * box.height }}
-              onKeyDown={(e) => nudge(e, n)}
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                const p = at(e, e.currentTarget);
-                grab.current = [x - p[0], y - p[1]]; // so it doesn't jump under the thumb
-                setHeld(n);
-                tick(8);
-              }}
-              onPointerMove={(e) => {
-                if (held !== n) return;
-                const p = at(e, e.currentTarget);
-                move(n, [p[0] + grab.current[0], p[1] + grab.current[1]]);
-              }}
-              onPointerUp={() => setHeld(undefined)}
-              onPointerCancel={() => setHeld(undefined)}
-            />
-          ))}
-          {held !== undefined && (
-            <span
-              className="glass"
-              aria-hidden
-              style={{
-                // Beside the thumb, never under it.
-                left: clamp(corners[held][0] * box.width + (held === 0 || held === 3 ? 74 : -74 - GLASS), 0, box.width - GLASS),
-                top: clamp(corners[held][1] * box.height - GLASS - 40, -box.top, box.height - GLASS),
-                backgroundImage: `url(${picture.url})`,
-                backgroundSize: `${box.width * 3}px ${box.height * 3}px`,
-                backgroundPosition: `${GLASS / 2 - corners[held][0] * box.width * 3}px ${GLASS / 2 - corners[held][1] * box.height * 3}px`,
-              }}
-            />
-          )}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -432,13 +410,14 @@ function Name({ doubt, rooms, named, photographed, onChange, onSave }: NameProps
   const [told, setTold] = useState(false); // not while somebody is still typing
   const say = (more: Partial<Named>) => onChange({ ...named, ...more });
   const wrong = width.trim() !== '' && centimetres(width) === undefined;
+  const missing = !name.trim() ? 'Give it a name first' : room.trim() ? undefined : other ? 'Name the room too' : 'Choose the room first';
   return (
     <form
       className="page stack"
       onSubmit={(e) => {
         e.preventDefault();
         setTold(true);
-        if (name.trim() && room.trim() && !wrong) onSave();
+        if (!missing && !wrong) onSave();
       }}
     >
       <label className="field">
@@ -477,8 +456,8 @@ function Name({ doubt, rooms, named, photographed, onChange, onSave }: NameProps
         )}
       </label>
       {doubt && <p role="status">{DOUBT}</p>}
-      <button type="submit" className="button" disabled={!name.trim() || !room.trim()}>
-        {photographed ? 'Add it and read the photo' : 'Add it'}
+      <button type="submit" className="button" disabled={Boolean(missing)}>
+        {missing ?? (photographed ? 'Add it and read the photo' : 'Add it')}
       </button>
     </form>
   );

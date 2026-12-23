@@ -6,6 +6,7 @@ import { Faces } from '../components/Faces';
 import { toast } from '../components/Toasts';
 import { MOST, nameOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
 import { beneath, cameBack, goBack } from '../lib/router';
+import { notes, useNotes } from '../lib/slips';
 import { hush, introduce, warmUp } from '../lib/voice';
 
 /** What somebody says is there to be read along, also when it starts below the screen. */
@@ -95,6 +96,13 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         </p>
         <Section title="Out of a book">{people(PERSONAS.filter((p) => p.from))}</Section>
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
+        <label className="switch">
+          <span>
+            <b>Notes in books</b>
+            Now and then one of them leaves a slip of paper in a book. What you talk about stays in the book as well.
+          </span>
+          <input type="checkbox" role="switch" checked={useNotes()} onChange={(e) => (notes.on = e.target.checked)} />
+        </label>
       </div>
       <div className="librarians__go">
         {many && (

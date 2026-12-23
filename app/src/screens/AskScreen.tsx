@@ -5,6 +5,7 @@ import { Link } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
 import { BookCover } from '../components/Cover';
 import { Face, Faces } from '../components/Faces';
+import { Written } from '../components/Slips';
 import { answeredAt, Mentioned, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
 import type { Library } from '../data/library';
 import { heldIn, type Id } from '../data/types';
@@ -12,7 +13,7 @@ import { keep } from '../lib/keep';
 import { nameOf, persona, personaOf, portrait, type Persona } from '../lib/persona';
 import { cameBack, go, goBack, reducedMotion } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
-import { canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
+import { answeredLater, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
 import { wishesIn } from '../lib/wishes';
 
 const Egg = lazy(() => import('../eggs'));
@@ -37,6 +38,9 @@ const Question = ({ of }: { of: string }) => of.split('*').map((part, n) => (n %
 /** How far somebody had read when they left the talk. */
 let read: { top: number; end: boolean } | undefined;
 
+/** A photo that was chosen and not sent yet: like the typed words it is still there after a look at something else. */
+let chosen: { file: File; url: string } | undefined;
+
 /** Whose surprise has been seen in this talk. */
 const seen = new Set<string>();
 
@@ -50,7 +54,7 @@ function useInTurn({ said, aloud }: Exchange & { aloud: boolean }): Said[] {
     const soon = setTimeout(() => setCome((n) => n + 1), BEAT);
     return () => clearTimeout(soon);
   }, [waiting, come]);
-  return waiting ? [...said.slice(0, come), { who: said[come].who, text: '', books: [] }] : said;
+  return waiting ? [...said.slice(0, come), { who: said[come].who, to: said[come].to, text: '', books: [] }] : said;
 }
 
 export default function AskScreen({ library, ask, about }: { library: Library; ask?: string; about?: string }) {
@@ -60,7 +64,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const speaker = useSpeaker();
   const [text, setText] = useState(() => keep.get('draft') ?? '');
   useEffect(() => keep.set('draft', text || undefined), [text]);
-  const [photo, setPhoto] = useState<{ file: File; url: string }>();
+  const [photo, setPhoto] = useState(chosen);
+  useEffect(() => void (chosen = photo), [photo]);
   const field = useRef<HTMLTextAreaElement>(null);
   const topic = useMemo(() => subject(library, about), [library, about]);
   const now: Exchange = { ...talk, said: useInTurn(talk) };
@@ -70,6 +75,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   /** They came with something new, under a talk that was about something else. */
   const fresh = topic && lines.length > 0 && !busy && lines.at(-1)!.about !== about;
   const wait = useWait(talk);
+  const answered = answeredLater(lines);
 
   // A question from somewhere else in the app is asked once.
   const { ask: put } = talk;
@@ -89,6 +95,15 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const held = useRef(back);
   const atEnd = useRef(back?.end ?? true);
   const [away, setAway] = useState(false);
+  /** How many of the questions have an answer they have had in sight. */
+  const [sight, setSight] = useState(lines.length);
+  const coming = talk.phase === 'thinking' || talk.phase === 'answering';
+  if (coming && sight >= lines.length) setSight(lines.length - 1);
+  const look = () => {
+    const el = box.current;
+    const last = el && [...el.querySelectorAll<HTMLElement>('.said')].at(-1);
+    if (last && !coming && last.offsetTop < el.scrollTop + el.clientHeight) setSight(lines.length);
+  };
   const follow = useCallback(() => {
     const el = box.current;
     if (!el) return;
@@ -100,6 +115,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   }, []);
   const letGo = () => void (held.current = undefined);
   useLayoutEffect(follow);
+  useLayoutEffect(look);
   const blank = !lines.length;
   useLayoutEffect(() => void (blank && box.current?.scrollTo({ top: 0 })), [blank]); // what they had read is gone
   // Turned sideways, or with the keyboard open, there is less room.
@@ -121,6 +137,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
     }, reading);
     return () => clearTimeout(soon);
   }, [guest, reading]);
+  const unseen = !coming && sight < lines.length;
   const foot = useRef<HTMLElement>(null);
   const ground = useCallback(() => foot.current?.getBoundingClientRect().top, []);
 
@@ -174,6 +191,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
           if (!held.current) atEnd.current = left < 90;
           read = { top: el.scrollTop, end: atEnd.current };
           setAway(left > 240);
+          look();
         }}
       >
         {!lines.length && !busy ? (
@@ -189,7 +207,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
                 more={exchange === now && busy}
                 topic={exchange.about !== lines[n - 1]?.about ? subject(library, exchange.about) : undefined}
                 speaker={exchange === now ? speaker : undefined}
-                together={exchange.joined && lines.slice(n + 1).find((e) => !e.joined)?.said.length !== 0}
+                answered={answered.has(exchange)}
                 onAgain={busy ? undefined : () => (letGo(), (atEnd.current = true), talk.again(exchange))}
               />
             ))}
@@ -214,8 +232,9 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
 
       <footer className="chat__foot" ref={foot}>
         {away && (
-          <button type="button" className="round chat__down" aria-label="To the newest words" onClick={() => box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })}>
+          <button type="button" className="round chat__down" aria-label={unseen ? 'To the new answer' : 'To the newest words'} onClick={() => box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })}>
             <ArrowDown />
+            {unseen && <i className="nav__badge nav__badge--news" aria-hidden />}
           </button>
         )}
         {left.length > 0 && lines.length > 0 && !busy && !fresh && <Chips className="chat__chips" questions={left} onAsk={send} />}
@@ -329,15 +348,24 @@ interface LinesProps {
   topic?: Subject;
   speaker?: string;
   /** The answer below is for this one too. */
-  together?: boolean;
+  answered: boolean;
   onAgain?: () => void;
 }
 
-function Lines({ library, exchange, before, more, topic, speaker, together, onAgain }: LinesProps) {
-  const wishes = useMemo(() => wishesIn(library, exchange, before, more), [library, exchange, before, more]);
+function Lines({ library, exchange, before, more, topic, speaker, answered, onAgain }: LinesProps) {
+  const wishes = useMemo(() => wishesIn(library, exchange), [library, exchange]);
   // A book has its card once: not again under every answer, and not when the whole talk is about it.
   const there: (Id | undefined)[] = [subject(library, exchange.about)?.book?.work.id, ...(before?.said.flatMap((s) => [...s.books, ...(s.things ?? [])]) ?? [])];
   const anew = (ids: Id[] = []) => ids.filter((id) => !there.includes(id));
+  const { said } = exchange;
+  const hanging = (n: number) => Boolean(said[n]?.to) && said[n].to === said[n - 1]?.who;
+  const writing = more || said.some((s) => !s.text);
+  /** The books of a few turns that hang together come under the last of them, once everything is said. */
+  const cardsAt = (n: number) => {
+    let from = n;
+    while (hanging(from)) from--;
+    return hanging(n + 1) || (writing && persona.room.length > 1) ? undefined : said.slice(from, n + 1);
+  };
   return (
     <>
       {(exchange.heard || exchange.photo) && (
@@ -347,21 +375,41 @@ function Lines({ library, exchange, before, more, topic, speaker, together, onAg
           <p>{exchange.heard}</p>
         </li>
       )}
-      {exchange.said.map((turn, n) => {
+      {exchange.slip && topic && (
+        <li className="mine">
+          <Topic topic={topic} />
+        </li>
+      )}
+      {said.map((turn, n) => {
         const who = personaOf(turn.who);
+        const cards = cardsAt(n);
+        // A reply to what stands right above it hangs on that; one to something further up only shows whom it is for.
+        const hangs = !exchange.slip && hanging(n);
         return (
-          <li key={n} className="said" style={{ '--cloth': who.cloth } as CSSProperties}>
+          <li key={n} className={`said${turn.to ? ' is-reply' : ''}${hangs ? ' hangs' : ''}${exchange.slip ? ' on-slip' : ''}`} style={{ '--cloth': who.cloth } as CSSProperties}>
             <Face who={who.key} speaking={speaker === who.key} />
             <div>
-              <b>{who.name}</b>
-              <p>{turn.text ? <Words text={turn.text} /> : <i className="dots" aria-label={`${who.called} is about to speak`} />}</p>
-              <Mentioned library={library} ids={anew(turn.books)} things={anew(turn.things)} />
-              <Wished library={library} wishes={wishes[n]} />
+              <span className="said__who">
+                <b>{who.name}</b>
+                {turn.to && (
+                  <>
+                    <span className="unseen">to {personaOf(turn.to).called}</span>
+                    <Face who={turn.to} size={26} />
+                  </>
+                )}
+              </span>
+              <p>{exchange.slip ? <Written who={turn.who} text={turn.text} /> : turn.text ? <Words text={turn.text} /> : <i className="dots" aria-label={`${who.called} is about to speak`} />}</p>
             </div>
+            {cards && (
+              <>
+                <Mentioned library={library} ids={anew(cards.flatMap((s) => s.books))} things={anew(cards.flatMap((s) => s.things ?? []))} />
+                <Wished library={library} wishes={wishes.slice(n + 1 - cards.length, n + 1).flat()} />
+              </>
+            )}
           </li>
         );
       })}
-      {(exchange.trouble || (exchange.joined && !together && onAgain)) && (
+      {!answered && (exchange.trouble || (exchange.joined && onAgain)) && (
         <li className="chat__trouble">
           {exchange.trouble}
           {exchange.heard && onAgain && (

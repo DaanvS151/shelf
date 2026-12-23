@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.api.app import create_app
 from shelf.config import Settings
-from shelf.db.models import Capture, CaptureKind, Placement, Unit
+from shelf.db.models import Capture, CaptureKind, Copy, Placement, Unit, Work
 from shelf.domain.types import BookCandidate, ItemKind, Orientation
 from shelf.services import access
 from shelf.services.catalog import save_copy
@@ -376,6 +376,95 @@ def test_the_right_title_takes_the_place_of_the_wrong_one(home):
     assert "The Trial" not in {w["title"] for w in home.see()["works"]}
 
 
+CASTLE = {"source": "manual", "title": "The Castle", "authors": ["Franz Kafka"]}
+
+
+@pytest.fixture
+def printed(home):
+    """A book in two parts that came from a scan, with all we know about this printing of it."""
+    book = {**KINDRED, "isbn13": ["9780807083697"], "volume": "2", "set_name": "Black Women"}
+    book["contents"] = ["Kindred, Part One", "Bloodchild"]
+    copy = home.op("add_book", book=book, shelf=home.left)["copy"]
+    with home.sessions.begin() as db:
+        ours = db.get_one(Copy, uuid.UUID(copy))
+        ours.confirmed, ours.confidence = False, 0.8
+        ours.art = {"front": "kindred.jpg", "back": "#102030"}
+    return copy
+
+
+def undo_by_title(home, copy):
+    home.op("correct", copy=copy, book=KINDRED)
+
+
+def undo_by_restore(home, copy):
+    home.op("restore", copy=copy)
+
+
+@pytest.mark.parametrize("undo", [undo_by_title, undo_by_restore])
+@pytest.mark.parametrize(
+    "mistake",
+    [
+        CASTLE,
+        {**KINDRED, "title": "Kindred!", "authors": ["Octavia Estelle Butler"]},
+        {
+            **KINDRED,
+            "source": "openlibrary",
+            "work_id": "OL1W",
+            "cover_url": "https://c.test/1.jpg",
+        },
+    ],
+    ids=["another book", "only spelled differently", "a record of the same book"],
+)
+def test_a_correction_by_mistake_is_taken_back(home, printed, mistake, undo):
+    home.op("wish", title="The Castle", authors=["Franz Kafka"])
+    before = home.see()
+    home.op("correct", copy=printed, book=mistake)
+    assert bool(home.see()["wishlist"]) == (mistake is not CASTLE)
+    undo(home, printed)
+    assert without_numbers(home.see()) == without_numbers(before)
+    home.op("restore", copy=printed)  # the other phone had the same idea
+    assert without_numbers(home.see()) == without_numbers(before)
+
+
+def test_undo_of_a_correction_leaves_an_earlier_move_alone(home):
+    trial = home.id("The Trial")
+    home.op("move", copy=trial, shelf=home.right)
+    home.op("correct", copy=trial, book=CASTLE)
+    for _ in range(2):
+        home.op("restore", copy=trial)
+        assert home.titles(home.right) == ["Stoner", "The Trial"]
+
+
+def test_undo_of_a_move_leaves_an_earlier_correction_alone(home, printed):
+    home.op("correct", copy=printed, book=CASTLE)
+    home.op("move", copy=printed, shelf=home.right)
+    home.op("restore", copy=printed)
+    assert home.titles(home.left)[-1] == "The Castle"
+    assert "isbn" not in home.copy("The Castle")
+    undo_by_title(home, printed)  # and it can still be called what it was
+    assert home.copy("Kindred")["isbn"] == "9780807083697"
+
+
+def test_a_record_that_is_picked_after_a_mistake_is_kept(home, printed):
+    """Its title is what the book was called before, but somebody chose it."""
+    record = {**KINDRED, "source": "openlibrary", "work_id": "OL1W", "cover_url": "https://c.test"}
+    home.op("correct", copy=printed, book=CASTLE)
+    home.op("correct", copy=printed, book=record)
+    with home.sessions() as db:
+        ours = db.get_one(Copy, uuid.UUID(printed))
+        work = db.get_one(Work, ours.work_id)
+        assert (work.title, work.source_ids) == ("Kindred", {"openlibrary": "OL1W"})
+        assert ours.confirmed
+
+
+def test_a_correction_that_comes_twice_is_no_undo(home, printed):
+    """Somebody says on both phones that the title is right."""
+    for _ in range(2):
+        home.op("correct", copy=printed, book=KINDRED)
+        with home.sessions() as db:
+            assert db.get_one(Copy, uuid.UUID(printed)).confirmed
+
+
 def test_a_book_added_by_hand(home):
     added = home.op("add_book", book=KINDRED, shelf=home.left)
     assert home.titles(home.left)[-1] == "Kindred"
@@ -513,6 +602,13 @@ def every_change(home: Home) -> dict[str, dict[str, Any]]:
         "measure_unit": {"unit": str(home.unit), "width_mm": 1500},
         "name_item": {**thing, "label": "Hedwig", "is": "Brass owl"},
         "reopen": thing,
+        "slip": {"slip": str(uuid.uuid4()), "state": "read"},
+        "keep_talk": {
+            **copy,
+            "who": "nell",
+            "text": "Try page nine.",
+            "talk": [{"heard": "Why?", "said": []}],
+        },
     }
 
 
@@ -558,7 +654,7 @@ def test_books_and_places_of_another_library_are_out_of_reach(home, sessions):
     tries = every_change(others)
     ours, theirs = home.see(), others.see()
 
-    for harmless in ("reading", "wish", "unwish"):
+    for harmless in ("reading", "wish", "unwish", "slip"):
         del tries[harmless]
     beloved = {"copy": home.id("Beloved"), "shelf": others.left}
     accepted = []

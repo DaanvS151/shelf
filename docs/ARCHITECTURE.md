@@ -66,6 +66,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 | `scan_session`, `capture`, `detection` | A scan, its photos, and each thing seen in them, with every reading |
 | `review_item` | A question for a person, with the conversation of the checker that asked it |
 | `loan`, `user_book_state`, `wishlist_item` | Who has it, how far each person is, and wishes |
+| `slip` | A piece of paper in a copy: a line from a librarian, or what was said about the book in a talk |
 | `client_op` | Changes that were applied already, by the number the phone gave them |
 | `metadata_cache` | Answers of Open Library and Wikidata |
 
@@ -342,6 +343,12 @@ aren't here.
 **Books in the answer.** After a title the model writes its number, as in `[b12]`. The server takes
 those out while the answer streams by, and tells the app which book was just named. The app shows
 its cover, or, in the 3D room, takes it off the shelf.
+An ornament has a number too, as in `[o5]`, and so has a spine nobody has confirmed, `[s31]`: that
+one gets a card to the place where it stands.
+
+**The wish list** changes by such marks only. `[+Title | Author]` after a book that isn't here gives
+a button, `[!Title | Author]` puts it on the list and `[-Title | Author]` takes it off. The app
+never makes that up from the words of an answer; without a mark there is a button at most.
 
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
 more; `paces` in the model configuration says how that is done for each model. If an answer fails
@@ -361,14 +368,36 @@ when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conve
 
 **The book club** is up to six of them in one room. It is still one question to the model and one
 answer: the model writes who says what, each turn on a line of its own with a name in front, and the
-app gives every turn its own face and voice ([`lib/turns.ts`](../app/src/lib/turns.ts)). A plain
-question is answered by one of them, a matter of taste by two or three. Whoever speaks second appears
-a moment later.
+app gives every turn its own face and voice ([`lib/turns.ts`](../app/src/lib/turns.ts)). Whoever
+speaks second appears a moment later. Left alone a model lets them all talk to the person who asked, so
+the app decides beforehand who answers whom, and whether they agree
+([`lib/cue.ts`](../app/src/lib/cue.ts)), and sends that along as `cue`. It becomes words beside the
+question, with what those two make of each other ([`ai/regards.py`](../backend/src/shelf/ai/regards.py)),
+and isn't remembered. "Granny to Vimes: No." is an answer to Vimes, and hangs on his. A plain question
+still gets one answer.
 
 **A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The phone
 keeps what was said and shows it again when you come back. What the model has to remember is only in
 the memory of the server; after a restart it begins anew. An answer that was stopped halfway counts as far as it came. A photo
 can go along with a question.
+
+**Slips of paper.** A librarian leaves a line in a book, now and then with a word underneath from
+another ([`services/slips.py`](../backend/src/shelf/services/slips.py) and
+[`ai/slips.py`](../backend/src/shelf/ai/slips.py)). A slip waits between the pages until somebody
+looks at the shelf. Then it may stick out of the book: one new one a day, three in the whole house at
+most. The app and the server both count ([`data/changes.ts`](../app/src/data/changes.ts)), because
+two phones can look at once. Once read it stays in the book, and it is on the book's page. "Write
+back" opens a talk with these words as the first thing said. What is said about a book stays in it in
+the same way: one slip for the household, with the last words that were spoken and the last twelve
+questions, whoever asked them. The switch "Notes in books" is for one phone.
+
+How they should sound is in [VOICES](VOICES.md). `shelf slips` writes some now, and
+`shelf slips --import FILE` takes a list written elsewhere: `copy`, `who`, `text`, and perhaps
+`under` with a `who` and a `text`. A line that somebody has read is never replaced, and a book the
+model doesn't know stays empty and isn't asked about again.
+
+The figures are cut out of the portraits ([`PaperFigure`](../app/src/components/PaperFigure.tsx)):
+four poses in one picture for each, with their places in `app/public/people/figures/cast.json`.
 
 **Voices** come from different places ([`lib/voice.ts`](../app/src/lib/voice.ts)):
 
@@ -396,6 +425,12 @@ What to say about them is decided by the library
 another volume, it is on the wish list, it is missing from a series you have, or it is new. For that
 last part Open Library and Wikidata get eight seconds; after that the answer comes without them. A
 barcode needs no model at all, and is recognised by the phone.
+
+Of several books, what you don't have comes first and stands out in the photo; the rest is one line
+that unfolds. The photo and its answer outlive the screen
+([`lib/looking.ts`](../app/src/lib/looking.ts)): back brings them back, and so does the eye in the
+bar for as long as nobody has seen the answer. A red dot on the eye says that one waits. After that
+the eye means a new photo.
 
 **Find it with the camera,** on the page of a book, uses the same reading the other way round
 ([`lib/finding.ts`](../app/src/lib/finding.ts)). The model hears which book somebody is looking for.
@@ -455,6 +490,25 @@ hand goes where there is room.
 
 What doesn't change by itself is the shadow the books threw on the wood when the light was
 calculated. That only shows when a whole shelf has been emptied or filled.
+
+### The room on the home screen
+
+The home screen begins with a whole bookcase in its room
+([`components/Hero.tsx`](../app/src/components/Hero.tsx)). First that is a picture, so it is there at
+once. When the phone has been left alone for a moment the 3D takes its place, leans over a little to
+look, and stops by itself. It is the same room as in Explore, only at another place on the page
+([`twin/kept.ts`](../app/src/twin/kept.ts)), so a tap on it steps right in. With reduced motion, when
+the phone saves data, or without 3D, the picture stays. With another app in front the room is left
+alone too, and after two minutes it goes. The same picture is what you see in Explore until the room
+is there.
+
+The app makes that picture itself, for any bookcase, by day and in the evening: whenever the 3D view
+is at rest and something else stands on the shelves than in the picture there is. A mark of what
+stood there goes along (`markOf` in [`lib/view.ts`](../app/src/lib/view.ts)), and the server keeps
+both on the bookcase, as `unit.view`. When the rooms are drawn in another way, raise `LOOK` in that
+file, and every picture is made again. Until there is one the home screen shows the photo of the
+bookcase, or else a drawing of its shelves. They show published covers, so they stay in the storage
+of your own server too.
 
 ### Sharper than the photo
 
@@ -518,6 +572,7 @@ example to start from; at home the same settings are part of
 | `verifier` | The checker | Vision, tools |
 | `detective` | Looks again at spines without a name, and the line-up. It takes many calls. May be left out | Vision, tools |
 | `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
+| `slips` | Writes the slips of paper in books, one call for each. May be left out | Structured answers |
 | `detector` | Nothing; it may be left out | |
 
 ```yaml
@@ -590,6 +645,7 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 | Settle a scan | When the person is done and all photos are read. One at a time per library |
 | Look again (the detective) | After each scan, shelf by shelf, for spines without a name |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
+| Leave slips in books | Every night, ten books at most, if a model has the role `slips` |
 | Tidy up | Every ten minutes: finish scans that somebody walked away from, pick up jobs of a server that stopped, and photos that no job is going to read. Finished jobs are deleted after 14 days, at night |
 
 At home a second container makes a backup every night; see [SERVER](SERVER.md).
@@ -617,7 +673,7 @@ What leaves the house:
 ([`app/src/demo`](../app/src/demo)), as a private page on claude.ai. The screens are the same. A
 request to `/api` ends up in `demo/server.ts` instead of on the network, and answers in the same way.
 The library is a copy, written by `uv run shelf preview`: the data, the instructions of the reader
-and the librarians, and all pictures in four packs.
+and the librarians, and all pictures in five packs.
 
 Reading photos, the lens and the librarian run on Claude, on the account of whoever looks at it. It
 gets the instructions of the real server. A page gets few images to work with, so a photo goes along

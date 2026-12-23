@@ -394,6 +394,29 @@ async def test_two_ornaments_that_changed_places_keep_their_names(home, tmp_path
     assert names == {"Olga": True, "Oma's vase": False}
 
 
+@pytest.mark.parametrize("had", [("vase", "blue vase"), ("tall vase", "glass vase")])
+async def test_two_things_of_a_kind_that_changed_places_keep_their_names(home, tmp_path, had):
+    def seen(*names: str) -> list[VBook]:
+        there = [
+            VBook(name, None, "A-1-1", 300 + 110 * n, w=80, h=120, kind="non_book")
+            for n, name in enumerate(names)
+        ]
+        return [*BOOKS[:3], *there]
+
+    def things() -> list[tuple[str, str]]:
+        props = [i for i in home.see()["items"] if i["kind"] == "prop"]
+        return [(i["id"], i["label"]) for i in sorted(props, key=lambda i: i["box"][0])]
+
+    await home.scan_left(tmp_path, seen(*had))
+    for n, (item, _) in enumerate(things()):
+        home.op("name_item", item=item, label=f"Number {n}")
+    before = things()
+    await home.scan_left(tmp_path, seen(*reversed(had)))
+    assert things() == before[::-1]
+    await home.scan_left(tmp_path, seen(had[0], had[0]))  # read a little differently
+    assert {i for i, _ in things()} == {i for i, _ in before}
+
+
 async def test_a_new_ornament_near_where_another_one_was_is_a_new_one(home, tmp_path):
     owl = VBook("Brass owl", None, "A-1-1", 300, w=90, h=160, kind="non_book")
     last = replace(EMMA, x=700)

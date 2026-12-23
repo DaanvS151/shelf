@@ -195,6 +195,14 @@ class Jobs:
         async def enrich(library_id: str) -> None:
             await services.enricher.run(uuid.UUID(library_id))
 
+        @app.task(
+            name="slips",
+            queue="details",
+            retry=procrastinate.RetryStrategy(max_attempts=3, exponential_wait=60),
+        )
+        async def slips(library_id: str) -> None:
+            await services.slips.write(uuid.UUID(library_id))
+
         @app.periodic(cron="*/10 * * * *")
         @app.task(name="tidy", queue="scan", queueing_lock="tidy")
         async def tidy(timestamp: int) -> None:
@@ -216,7 +224,8 @@ class Jobs:
         @app.periodic(cron="23 2 * * *")
         @app.task(name="nightly", queue="details", queueing_lock="nightly")
         async def nightly(timestamp: int) -> None:
-            """Look again for details that weren't to be had, and for new parts of series.
+            """Look again for details that weren't to be had, and for new parts of series, and let
+            the librarians leave a few slips in books.
             Old jobs go; there would be some hundred more of them every day."""
             await app.job_manager.delete_old_jobs(
                 KEEP_FINISHED_HOURS,
@@ -227,6 +236,8 @@ class Jobs:
             for library_id in await asyncio.to_thread(self._libraries):
                 await self.enrich(library_id)
                 await self.sharpen(library_id)
+                if services.slips.on_duty:
+                    await self._once("slips", f"slips:{library_id}", library_id=str(library_id))
 
     def _libraries(self) -> list[uuid.UUID]:
         with self.services.sessions() as db:

@@ -1,10 +1,12 @@
 /** One compartment of a real bookcase, every book in its place and to scale. */
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Library, Place } from '../data/library';
 import type { Box, Id, Item } from '../data/types';
 import { ASKEW, bounds, sizeOf } from '../lib/geometry';
 import { asides, falls } from '../lib/pile';
+import { useSlipsOn } from '../lib/slips';
 import { statusLine } from './Bits';
+import { SlipOut } from './Slips';
 import { Spine } from './Spine';
 import { kindOf } from '../twin/decor/kinds';
 
@@ -35,6 +37,17 @@ function flatten(item: Drawn): Drawn {
   return { ...item, lean: undefined, box: [x - long / 2, y - thick / 2, x + long / 2, y + thick / 2] };
 }
 
+/** Whether it is on the screen, for the greater part of its height. */
+function useInSight(ref: RefObject<HTMLElement | null>): boolean {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const sight = new IntersectionObserver(([{ isIntersecting }]) => setSeen(isIntersecting), { rootMargin: '-15% -15%' });
+    if (ref.current) sight.observe(ref.current);
+    return () => sight.disconnect();
+  }, [ref]);
+  return seen;
+}
+
 export const ShelfRow = memo(function ShelfRow({
   library,
   place,
@@ -44,6 +57,7 @@ export const ShelfRow = memo(function ShelfRow({
   onPick,
   headroom,
   eager = false,
+  slips = true,
 }: {
   library: Library;
   place: Place;
@@ -55,7 +69,12 @@ export const ShelfRow = memo(function ShelfRow({
   /** Height to draw in mm; taller shelves are cut off above. Default: the whole shelf. */
   headroom?: number;
   eager?: boolean;
+  /** Whether slips of paper may stick out of the books. */
+  slips?: boolean;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  const looking = useInSight(row);
+  const out = useSlipsOn(library, place.shelf.id, slips && looking);
   const [left, top, right, floor] = bounds(place.shelf.polygon);
   const items = lineUp(inSight(library, place.shelf.id), floor, left).map(flatten);
   const down = falls(items, floor);
@@ -63,7 +82,7 @@ export const ShelfRow = memo(function ShelfRow({
   const height = Math.min(headroom ?? Infinity, floor - top);
   const width = Math.max(right, ...items.map((i) => i.box[2])) - left;
   return (
-    <div className="row" style={{ width: width * scale, height: height * scale }}>
+    <div className="row" ref={row} style={{ width: width * scale, height: height * scale }}>
       {items.map((item) => {
         const [x0, y0, x1, y1] = item.box;
         const title = library.titleOf(item);
@@ -72,26 +91,35 @@ export const ShelfRow = memo(function ShelfRow({
         const [w, h] = lies ? [long, thickness] : [thickness, long];
         const copy = library.copies.get(item.copy ?? '');
         const away = copy && statusLine(copy); // it is shown where it belongs, but pale
-        return (
+        const slip = slips && !away && out.get(item.copy ?? '');
+        const spot = {
+          left: ((x0 + x1) / 2 + (aside.get(item.id) ?? 0) - left - w / 2) * scale,
+          bottom: (floor - (y0 + y1) / 2 - h / 2 - down.get(item.id)!) * scale,
+          width: w * scale,
+          height: h * scale,
+          rotate: item.lean ? `${item.lean}deg` : undefined,
+        };
+        const book = (
           <button
             key={item.id}
             type="button"
-            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ' is-marked' : ''}${away ? ' is-out' : ''}`}
+            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ` is-marked${lies ? ' is-lying' : ''}` : ''}${away ? ' is-out' : ''}`}
             aria-label={away ? `${title}. ${away}` : title}
             data-held={`spine-${item.id}`}
             onClick={(e) => onPick(item, e.currentTarget)}
-            style={{
-              left: ((x0 + x1) / 2 + (aside.get(item.id) ?? 0) - left - w / 2) * scale,
-              bottom: (floor - (y0 + y1) / 2 - h / 2 - down.get(item.id)!) * scale,
-              width: w * scale,
-              height: h * scale,
-              zIndex: item.kind === 'prop' && !item.flat ? 1 : undefined, // most of them stand in front of the books
-              rotate: item.lean ? `${item.lean}deg` : undefined,
-            }}
+            // Most ornaments stand in front of the books.
+            style={{ ...spot, zIndex: item.kind === 'prop' && !item.flat ? 1 : undefined }}
           >
             <Spine item={item} title={title} scale={scale} lying={lies} eager={eager} />
           </button>
         );
+        if (!slip) return book;
+        return [
+          book,
+          <span key={slip.id} className="row__slip" style={spot}>
+            <SlipOut slip={slip} lies={lies} room={thickness * scale} />
+          </span>,
+        ];
       })}
     </div>
   );

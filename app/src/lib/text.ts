@@ -25,7 +25,7 @@ export function tidied(typed: string): string {
 }
 
 /** Who borrows a book: "jan pieters" is a name, "my sister" is not. */
-export const whoIs = (typed: string) => (/^(my|our|the|ons|die|mijn) /i.test(typed.trim()) ? capital(typed.trim()) : tidied(typed));
+export const whoIs = (typed: string) => (/^(my|our|the|ons|die|mijn) /i.test(typed.trim()) ? typed.trim().replace(/^./, (first) => first.toLowerCase()) : tidied(typed));
 
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const dayYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -59,6 +59,12 @@ export function numbers(list: number[]): string {
 
 const NTH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 
+/** The name they are listed by, and what stands before it: "Martin Luther " and "King Jr." */
+export function surnameIn(name: string): [before: string, surname: string] {
+  const surname = /\S+(?:,? (?:jr|sr|ii|iii|iv)\.?)?$/i.exec(name)?.[0] ?? '';
+  return [name.slice(0, name.length - surname.length), surname];
+}
+
 /** The parts of a description from an open book database: footnotes and source links go, *titles* are in italics. */
 export function prose(text: string): { text: string; italic: boolean }[] {
   return text
@@ -82,3 +88,22 @@ export const brief = (shelf: string) =>
     .replace(/ section(?!$)/, '')
     .replace(' shelf from the top', ' shelf')
     .replace(/\b[a-z]+\b/g, (word) => (NTH.includes(word) ? ordinal(NTH.indexOf(word) + 1) : word));
+
+const SIDE = /^(?:(far left|far right|left|right|middle)|(\S+)) section(?: from the (left|right))?$/;
+/** The names the app gives itself: a section, a shelf, or a part of one. */
+const GIVEN = /\b(section|shelf|half|part)( from the (left|right|top))?$/;
+
+/** The shelf first, as people say it: "right section, fifth shelf from the top, left half" → "5th shelf on the right, left half". */
+export function shelfFirst(shelf: string): string {
+  const [section, level = '', ...parts] = shelf.split(', ');
+  const side = SIDE.exec(section);
+  if (!side || !/ shelf\b/.test(level)) return brief(shelf);
+  const where = side[2] ? `in the ${brief(side[2])} section from the ${side[3]}` : side[1] === 'middle' ? 'in the middle' : `on the ${side[1]}`;
+  return [`${brief(level)} ${where}`, ...parts.map(brief)].join(', ');
+}
+
+/** The same in a sentence or on a button: "the 5th shelf on the right, left half". Any other name stays as it is. */
+export const theShelf = (shelf: string) => (shelf && shelf.split(', ').every((part) => GIVEN.test(part)) ? `the ${shelfFirst(shelf)}` : shelf);
+
+/** A room in a sentence: "the blue room", but "Maria's room". */
+export const inTheRoom = (room: string) => (/^(the|my|our|\w+'s)\b/i.test(room) ? room : `the ${room.charAt(0).toLowerCase()}${room.slice(1)}`);

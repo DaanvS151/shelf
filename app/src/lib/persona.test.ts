@@ -25,6 +25,16 @@ describe('who looks after the books', () => {
     expect((await open()).persona.current.called).toBe('Hester');
   });
 
+  it('is whoever wrote a slip while they talk about it, and not the day after', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-22T20:00') });
+    (await open()).persona.choose('hester');
+    (await open()).persona.visit('granny', 'nell', 'granny');
+    expect(called((await open()).persona.room)).toEqual(['Granny', 'Nell']);
+    vi.setSystemTime(new Date('2026-12-23T08:00'));
+    expect(called((await open()).persona.room)).toEqual(['Hester']);
+    vi.useRealTimers();
+  });
+
   it('is Nell again when the one that was chosen no longer works here', async () => {
     (await open()).persona.choose('somebody who left');
     expect(called((await open()).persona.room)).toEqual(['Nell']);

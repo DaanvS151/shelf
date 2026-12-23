@@ -26,10 +26,10 @@ describe('the book in your hand', () => {
 
   it('changes when somebody says what it is, and stays as it was turned', () => {
     const on = stage({ room: {}, books: { poses: new Map([['b', {}]]), lightOf: () => 1, takeOut: vi.fn() } });
-    on.choose(book('Not read yet'));
+    on.choose(book('No name yet'));
     const before = on.hero;
     before.turn = 2;
-    on.choose(book('Not read yet'));
+    on.choose(book('No name yet'));
     expect(on.hero).toBe(before);
     on.choose(book('Born Free'));
     expect(on.hero.book.title).toBe('Born Free');
@@ -104,7 +104,8 @@ describe('sharp spines', () => {
       closeUps: { look },
       shown: { unit: { width: 1800, height: 2000 }, spine: (s: Solid) => `/${s.id}` },
       arrangement: { poses: new Map(solids.map((s, n) => [s.id, { x: n * 0.03, y: 0.1, roll: 0 }])) },
-      camera: { fov: 60 },
+      fov: 60,
+      sway: { yaw: 0, pitch: 0 },
       height: 860,
       halfWide: () => 0.27,
       halfTall: () => 0.5,

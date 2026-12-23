@@ -1,23 +1,28 @@
 /** One conversation with the librarian, or with a book club: listen, think, answer aloud, listen again. */
 import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from 'react';
 import { api, Offline, type Named } from '../api';
+import { library } from '../data/store';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
+import { cueFor } from './cue';
 import { keep } from './keep';
-import { putOnList, toList } from './listing';
+import { listed, putOnList, takeOffList } from './listing';
 import { persona, personaOf } from './persona';
 import { shrink } from './photo';
+import { leaveInBook } from './slips';
 import { turnsOf } from './turns';
 import { canHear, hush, listen as hear, onSpeaking, Reader, settings, warmUp, type Hearing, type Trouble } from './voice';
 
 export interface Said {
   who: string;
+  /** Whom of the others it is an answer to. */
+  to?: string;
   text: string;
   /** Books named in it for the first time, in order. */
   books: Id[];
-  /** Ornaments named in it. */
+  /** Ornaments named in it, and spines nobody has confirmed. */
   things?: Id[];
-  /** Books that aren't here, to put on the wish list. */
+  /** Books that aren't here, for the wish list. */
   wishes?: Named[];
 }
 
@@ -29,8 +34,12 @@ export interface Exchange {
   photo?: string;
   /** What was in front of them when they asked (see subject.ts). */
   about?: string;
+  /** Who would answer whom, and how (see cue.ts). */
+  cue?: string;
   said: Said[];
   trouble?: string;
+  /** Nothing was asked: they pulled a slip of paper with these words out of the book. */
+  slip?: true;
   /** Another question came before there was an answer to this one; the answer to that is for both. */
   joined?: true;
 }
@@ -85,12 +94,12 @@ const TROUBLE: Record<Trouble, string> = {
 /** Somebody who was stopped in the middle of a sentence. */
 const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …` : text);
 
-const OFFLINE = 'No connection to the library at home. Search still works.';
+const LATER = 'No connection. I’ll answer as soon as it is back.';
 const BROKEN = 'The answer broke off halfway.';
 const EMPTY = 'No answer came.';
 const offline = (error: unknown) => error instanceof Offline || globalThis.navigator?.onLine === false;
 /** What a browser says when a connection drops is for programmers. */
-const troubleWith = (error: unknown) => (error instanceof Offline ? OFFLINE : error instanceof TypeError ? BROKEN : (error as Error).message || EMPTY);
+const troubleWith = (error: unknown) => (offline(error) ? LATER : error instanceof TypeError ? BROKEN : (error as Error).message || EMPTY);
 
 /** A phone that goes dark stops listening and speaking, so its screen stays on while people are talking. */
 export function useAwake(on: boolean) {
@@ -129,19 +138,28 @@ interface Kept {
 
 const LIFETIME = 3 * 3600_000; // as long as the server knows what was said
 const LONGEST = 40;
+const BEFORE = 8; // questions a server is told that doesn't know the talk
 
-const NOTHING = { heard: '', said: [], photo: undefined, about: undefined, trouble: undefined, joined: undefined, doing: undefined };
+const NOTHING = { heard: '', said: [], photo: undefined, about: undefined, cue: undefined, slip: undefined, trouble: undefined, joined: undefined, doing: undefined };
 /** Somebody tapped stop, or asked something else, before there was an answer. */
 export const STOPPED = 'Stopped before the answer came.';
 const closed = (e: Exchange): Exchange => (e.said.length || e.trouble || e.joined ? e : { ...e, trouble: STOPPED });
-const settle = ({ past, heard, said, photo, about, trouble }: TalkState, joined?: true): Exchange[] =>
-  heard || said.length ? [...past, closed({ heard, said, photo, about, trouble, ...(joined && { joined }) })] : past;
+const settle = ({ past, heard, said, photo, about, cue, slip, trouble }: TalkState, joined?: true): Exchange[] =>
+  heard || said.length ? [...past, closed({ heard, said, photo, about, cue, trouble, ...(slip && { slip }), ...(joined && { joined }) })] : past;
 
-/** What they asked last and never got an answer to: they still see it, so they may well mean it. */
-function unanswered(past: Exchange[]): string {
-  const from = past.findLastIndex((e) => e.said.length) + 1;
-  const open = past.slice(from).slice(-3);
-  const asked = (all: Exchange[]) => all.map((e) => `"${e.heard}"`).join(', then ');
+/** What they asked last and never got an answer to: they still see it, so they may well mean it. The next question takes it along. */
+const openIn = (past: Exchange[]) => past.slice(past.findLastIndex((e) => e.said.length) + 1).slice(-3);
+/** The questions that got their answer with a later one. */
+export const answeredLater = (all: Exchange[]) => new Set(all.flatMap((e, n) => (e.said.length ? openIn(all.slice(0, n)) : [])));
+
+/** What they said, for the librarian. A slip lay in the book: then what is on it was said first. */
+export const heardIn = ({ heard, slip }: Exchange) => heard || (slip ? '(They found a slip of paper in this book, in your handwriting, and want to talk about it. This is what you wrote on it:)' : '');
+/** The slip once more beside the question they write back with, or "why?" is lost on some models. */
+const writtenOn = (last?: Exchange) =>
+  last?.slip && !last.heard ? `They write back to the slip from this book, so answer about that. On it: ${last.said.map(({ who, text }) => `${personaOf(who).called} wrote "${text}"`).join(', and under it ')}` : '';
+
+function unanswered(open: Exchange[]): string {
+  const asked = (all: Exchange[]) => all.map((e) => `"${e.heard}"${e.photo ? ' (with a photo, which is here too)' : ''}`).join(', then ');
   const [both, stopped] = [open.filter((e) => e.joined), open.filter((e) => !e.joined)];
   return [
     stopped.length && `Just before this they asked ${asked(stopped)}, and got no answer to it.`,
@@ -186,7 +204,7 @@ export class Conversation {
   constructor(
     private readonly name?: string,
     /** Told when an answer came while nobody was looking. */
-    private readonly came?: (answer: Said[]) => void,
+    public came?: (answer: Said[]) => void,
   ) {
     let kept: Kept | undefined;
     try {
@@ -195,7 +213,10 @@ export class Conversation {
       /* written by an older version */
     }
     if (kept && Date.now() - kept.at < LIFETIME) [this.id, this.at] = [kept.id, kept.at];
-    else kept = undefined;
+    else {
+      kept = undefined;
+      if (name) persona.visit();
+    }
     this.state = { ...NOTHING, phase: 'idle', aloud: false, past: (kept?.past ?? []).map(closed), before: kept?.before };
   }
 
@@ -296,7 +317,8 @@ export class Conversation {
     if (shown) this.photos.set(shown, photo);
     const { room } = persona;
     const { about, tells } = this.screen(again);
-    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, photo: shown, about, before: undefined });
+    const cue = cueFor(text, room, past, about && tells.split('\n', 1)[0]) || undefined;
+    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, photo: shown, about, cue, before: undefined });
     const readers: Reader[] = [];
     const named: [turn: number, book: Id][] = [];
     const things: [turn: number, thing: Id][] = [];
@@ -317,15 +339,20 @@ export class Conversation {
       this.set((s) => ({ phase: said.length ? 'answering' : s.phase, doing: undefined, said }));
     };
     try {
+      const open = openIn(past);
       const view = photo ?? (await this.see?.());
+      const views = [...open.map((e) => this.photos.get(e.photo ?? '')), view].filter((v) => v !== undefined);
       const question = {
         text,
         conversation: this.id,
-        photo: view && (await shrink(view, 1280)),
+        photo: await Promise.all(views.map((v) => shrink(v, 1280))),
         voice: this.state.aloud,
         persona: room.map((p) => p.key).join(','),
-        screen: [tells, unanswered(past)].filter(Boolean).join('\n'),
+        screen: [tells, unanswered(open), writtenOn(past.findLast((e) => e.said.length))].filter(Boolean).join('\n'),
         clock: new Date().toTimeString().slice(0, 5),
+        cue,
+        // For a server that wasn't there, or has been started again since.
+        before: past.length ? JSON.stringify(past.filter((e) => e.said.length).slice(-BEFORE).map((e) => ({ front: this.screen(e.about).tells.split('\n', 1)[0], heard: heardIn(e), said: e.said.map(({ who, to, text: words }) => ({ who, to, text: words })) }))) : undefined,
       };
       for await (const event of api.ask(question, mine.signal)) {
         if (over()) return;
@@ -343,7 +370,7 @@ export class Conversation {
         } else if ('wish' in event) {
           const there = wanted.find(([, { title }]) => title === event.wish.title);
           if (there) {
-            if (event.wish.put) there[1] = event.wish;
+            if (event.wish.put || event.wish.off) there[1] = event.wish;
             continue;
           }
           wanted.push([Math.max(0, turnsOf(answer, room, true).length - 1), event.wish]);
@@ -361,7 +388,11 @@ export class Conversation {
       if (!whole) throw new Error(BROKEN);
       tell(false);
       if (!this.state.said.length) throw new Error(EMPTY);
-      toList(this.state).forEach(putOnList);
+      const home = library();
+      const { put, off } = home ? listed(home, this.state) : { put: [], off: [] };
+      put.forEach(putOnList);
+      off.forEach(takeOffList);
+      if (home && this.name) leaveInBook(home, settle(this.state));
       if (!this.watched) {
         this.came?.(this.state.said);
         if (this.name) tidings.set(this.name, true);
@@ -426,13 +457,22 @@ export class Conversation {
     const before = past.length ? { id: this.id, past } : this.state.before;
     this.id = crypto.randomUUID();
     this.draft.current = '';
+    persona.visit();
     this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [], before });
+  };
+
+  /** A talk that begins with what stood on a slip, or goes on where it stopped, with those who said it. */
+  begin = (past: Exchange[]) => {
+    this.forget();
+    persona.visit(...past.at(-1)!.said.map((s) => s.who));
+    this.set({ past });
   };
 
   bringBack = () => {
     const { before } = this.state;
     if (!before) return;
     this.quiet();
+    persona.visit();
     this.id = before.id;
     this.set({ ...NOTHING, phase: 'idle', past: before.past, before: undefined });
   };
@@ -453,6 +493,9 @@ const tidings = {
 };
 const onTidings = (tell: () => void) => (tidings.told.add(tell), () => void tidings.told.delete(tell));
 
+/** Opens the talk of the app with something that was said before. */
+export const beginTalk = (past: Exchange[]) => conversation('talk').begin(past);
+
 /** Whether an answer waits in this talk. */
 export const useAnswerWaits = (name: string) => useSyncExternalStore(onTidings, () => tidings.of.has(name));
 /** Whether this talk is still going on: they left it with a question open, or with an answer they haven't seen. */
@@ -461,7 +504,10 @@ export const goesOn = (name: string) => tidings.of.has(name) || (open.get(name)?
 function conversation(name: string | undefined, came?: (answer: Said[]) => void): Conversation {
   if (!name) return new Conversation();
   const there = open.get(name);
-  if (there && !(there.cold && keep.get(name))) return there;
+  if (there && !(there.cold && keep.get(name))) {
+    there.came ??= came; // a slip may have begun it
+    return there;
+  }
   const fresh = new Conversation(name, came);
   open.set(name, fresh);
   return fresh;

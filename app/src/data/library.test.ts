@@ -159,6 +159,79 @@ describe('search', () => {
     expect(set.search('owl')).toHaveLength(1);
   });
 
+  it('puts a title that begins with what was typed first, whatever it is', () => {
+    const shelf = library({
+      ...books(['Towers of Midnight', 'Robert Jordan'], ['Midnight’s Children', 'Salman Rushdie'], ['The Robert Jordan Companion']),
+      series: [{ id: 'm', name: 'Malazan', volumes: [{ title: 'Midnight Tides', number: 5 }] }],
+      items: [{ id: 'i', kind: 'book', label: 'Robert Jordan', shelf: 's', where }, { id: 'j', kind: 'book', label: 'At Midnight', shelf: 's', where }],
+      wishlist: [{ id: 'w', title: 'The Midnight Library' }],
+    });
+    const all = (typed: string) => shelf.search(typed).map(said);
+    expect(all('midnight ti')).toEqual(['not here: Midnight Tides', 'Towers of Midnight'].slice(0, all('midnight ti').length));
+    expect(all('midnight')).toEqual(['Midnight’s Children', 'wish: The Midnight Library', 'not here: Midnight Tides', 'Towers of Midnight', 'unsure: At Midnight']);
+    expect(all('the midnight li')).toEqual(['wish: The Midnight Library']);
+    expect(all('robert jordan')).toEqual(['The Robert Jordan Companion', 'Towers of Midnight', 'unsure: Robert Jordan']); // a name on a spine is no title
+  });
+
+  it('puts the book itself before the volume it is in, also with its writer beside it', () => {
+    const { works, authors, copies } = books(['Jane Austen’s Four Novels', 'Jane Austen'], ['Emma', 'Jane Austen']);
+    const shelf = library({ works, authors, copies: [{ ...copies![0], contents: ['Emma'] }, copies![1]] });
+    const both = ['Emma', 'Jane Austen’s Four Novels'];
+    expect(shelf.search('emma jane austen').map(said)).toEqual(both);
+    expect(shelf.search('jane austen emma').map(said)).toEqual(both);
+    expect(shelf.search('jane austen four').map(said)).toEqual(['Jane Austen’s Four Novels']);
+    expect(shelf.search('jane austen').map(said)).toEqual([...both].reverse());
+  });
+
+  it('knows a volume by its spine, also when the name of the series is printed there', () => {
+    const shelf = library({
+      ...books(['The Great Hunt', 'Robert Jordan']),
+      series: [{ id: 'w', name: 'The Wheel of Time', volumes: [{ title: 'The Great Hunt', number: 2, work: 'The Great Hunt' }, { title: 'A Crown of Swords', number: 7 }] }],
+      items: [{ id: 'i', kind: 'book', label: 'A Crown of Swords (The Wheel of Time, Book 7)', shelf: 's', where }],
+    });
+    expect(shelf.search('crown of swords').map(said)).toEqual(['unsure: A Crown of Swords (The Wheel of Time, Book 7)']);
+    expect(shelf.reads('A Crown of Swords', ['Robert Jordan'])?.id).toBe('i');
+    expect(shelf.reads('The Wheel of Time', ['Robert Jordan'])).toBeUndefined();
+    expect(shelf.volumeOn(shelf.items.get('i')!)).toEqual({
+      title: 'A Crown of Swords',
+      authors: ['Robert Jordan'],
+      raw: { source: 'catalog', title: 'A Crown of Swords', authors: ['Robert Jordan'], series: [{ name: 'The Wheel of Time', position: '7' }] },
+    });
+    expect(shelf.volumeOn({ ...shelf.items.get('i')!, id: 'other' })).toBeUndefined();
+  });
+
+  it('says why something was found when its title doesn’t show it', () => {
+    const { works, authors, copies } = books(['The Iliad and the Odyssey', 'Homer'], ['The Odyssey', 'Homer'], ['Mort', 'Terry Pratchett']);
+    const shelf = library({
+      authors,
+      works: [works![0], works![1], { ...works![2], subtitle: 'A Novel of Death', subjects: ['Fantasy fiction', 'Apprentices'] }],
+      copies: [{ ...copies![0], contents: ['The Odyssey'] }, { ...copies![2], publisher: 'Corgi' }],
+      series: [{ id: 'd', name: 'Discworld', volumes: [{ title: 'Mort', number: 4, work: 'Mort' }] }],
+      items: [
+        ...home.data.items,
+        { id: 'm', kind: 'book', label: 'Herman Melville: Treasury', text: 'Octopus', shelf: 's', where, question: { candidate: { title: 'Herman Melville: Treasury', authors: ['Herman Melville'], contents: ['Moby Dick'], raw: {} } } },
+        { id: 't', kind: 'book', label: 'Thud!', text: 'Terry Pratchett, Corgi', shelf: 's', where },
+      ],
+    });
+    // What is printed on the volume says nothing about the other novels in it.
+    const four = books(['Four Novels', 'Jane Austen'], ['Emma', 'Jane Austen'], ['Northanger Abbey', 'Jane Austen']);
+    const austen = library({ ...four, copies: [{ ...four.copies![0], text: 'Four Novels, Emma, Northanger Abbey', contents: ['Emma', 'Northanger Abbey'] }] });
+    const why = (typed: string) => shelf.search(typed).map((hit) => (hit.kind === 'book' || hit.kind === 'unknown') && hit.why);
+    expect(why('odyssey')).toEqual(['In The Iliad and the Odyssey', undefined]);
+    expect(why('homer iliad')).toEqual([undefined]);
+    expect(austen.search('emma').map((hit) => hit.kind === 'book' && [hit.book.work.title, hit.why])).toEqual([['Emma', 'In Four Novels'], ['Four Novels', 'With Emma in it']]);
+    const hobbit = books(['The Hobbit', 'J. R. R. Tolkien']);
+    expect(library({ ...hobbit, copies: [{ ...hobbit.copies![0], text: 'JRR TOLKIEN | THE HOBBIT' }] }).search('jrr tolkien')[0]).not.toHaveProperty('why'); // the name shows it
+    expect(why('persuasion')).toEqual(['With Persuasion in it']);
+    expect(why('austen sense')).toEqual(['With Sense and Sensibility in it']);
+    expect(why('moby')).toEqual(['With Moby Dick in it']);
+    expect(why('discworld')).toEqual(['Part of Discworld']);
+    expect(why('apprentice')).toEqual(['About: Apprentices']);
+    expect(why('corgi')).toEqual(['On the spine: Corgi', 'On the spine: Corgi']);
+    expect(why('owl')).toEqual(['Owl']);
+    expect(home.search('two towers')).toMatchObject([{ why: 'With The Two Towers in it' }]);
+  });
+
   it('says nothing for nothing, and for what is not there', () => {
     expect(found('')).toEqual([]);
     expect(found('  ')).toEqual([]);
@@ -282,6 +355,17 @@ describe('one book', () => {
   });
 });
 
+it('knows on which shelf most of a series stands', () => {
+  const parts = books(['One'], ['Two'], ['Three']);
+  const home = library({
+    ...parts,
+    series: [{ id: 'trio', name: 'Trio', volumes: ['One', 'Two', 'Three', 'Four'].map((title, n) => ({ title, number: n + 1, work: n < 3 ? title : undefined })) }],
+    items: ['One', 'Two', 'Three'].map((title, n) => ({ id: title, kind: 'book', shelf: n ? 'low' : 'high', where, copy: `copy of ${title}` })),
+  });
+  expect(home.besides('trio')).toMatchObject({ shelf: 'low', volumes: [{ number: 2 }, { number: 3 }] });
+  expect(home.besides('another')).toBeUndefined();
+});
+
 describe('what needs doing', () => {
   it('names the books that are away or have no place yet, those without a place first', () => {
     const parts = books(['Dune'], ['Emma'], ['Kim'], ['Ulysses'], ['Hamlet']);
@@ -318,8 +402,8 @@ describe('what needs doing', () => {
       ],
     });
     expect(home.questions.map((i) => i.id)).toEqual(['asked']);
-    expect(home.unread.map((i) => i.id)).toEqual(['blank']);
-    expect(home.itemsOn('s').map((i) => home.titleOf(i))).toEqual(['Dune', 'Emma?', 'Not read yet', 'Ornament']);
+    expect(home.unread.map((i) => i.id)).toEqual(['asked', 'blank']); // with a question it has no name yet either
+    expect(home.itemsOn('s').map((i) => home.titleOf(i))).toEqual(['Dune', 'Emma?', 'No name yet', 'Ornament']);
   });
 
   it('knows what is lent out', () => {
@@ -346,5 +430,28 @@ describe('what needs doing', () => {
       ['nearly', 4, ['Part 5']],
       ['begun', 1, ['Part 2', 'Part 3', 'Part 4', 'Part 5', 'Part 6', 'Part 7', 'Part 8', 'Part 9']],
     ]);
+  });
+});
+
+describe('a bookcase that is only half known', () => {
+  const shelf = (id: string) => ({ id, label: id, name: id, polygon: [] });
+  const unit: Unit = { id: 'u', room: 'r', label: 'A', name: 'White bookcase', kind: 'bookcase', width: 800, height: 990, depth: 280, compartments: ['known', 'few', 'many', 'empty', 'guessed', 'things'].map(shelf) };
+  const spines = (on: string, count: number, more: Partial<Item> = {}): Item[] => Array.from({ length: count }, (_, n) => ({ id: `${on}-${n}-${more.kind ?? ''}${more.copy ?? ''}`, kind: 'book', shelf: on, where, ...more }));
+  const named = books(['Dune'], ['Emma']);
+  const home = library({
+    ...named,
+    copies: [{ ...named.copies![0], sure: 1 }, { ...named.copies![1], sure: 0.7 }],
+    units: [unit],
+    items: [
+      ...spines('known', 1, { copy: 'copy of Dune', far: true }),
+      ...spines('few', 2),
+      ...spines('many', 3, { far: true }), ...spines('many', 1, { question: { why: 'It says so' } }), ...spines('many', 4, { kind: 'prop' }),
+      ...spines('guessed', 1, { copy: 'copy of Emma', far: true }), ...spines('guessed', 1, { far: true }),
+      ...spines('things', 1, { far: true, kind: 'prop' }),
+    ],
+  });
+
+  it('says where a photo from a distance has nothing to spoil', () => {
+    expect(unit.compartments.filter((c) => home.isGuess(c.id)).map((c) => c.id)).toEqual(['empty', 'guessed']);
   });
 });

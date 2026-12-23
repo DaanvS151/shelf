@@ -1,6 +1,6 @@
 /** Shows a change at once, before the server has heard of it. The next snapshot replaces this. */
 import { sizeOf } from '../lib/geometry';
-import type { Copy, Id, Item, Op, Snapshot, Unit } from './types';
+import type { Copy, Id, Item, Op, Slip, Snapshot, Unit } from './types';
 
 const swap = <T>(list: T[], match: (x: T) => boolean, change: (x: T) => T) => list.map((x) => (match(x) ? change(x) : x));
 
@@ -52,6 +52,14 @@ export function now(date = new Date()): string {
   const two = (n: number) => String(Math.floor(Math.abs(n))).padStart(2, '0');
   const here = new Date(date.getTime() + ahead * 60_000).toISOString().slice(0, -1);
   return `${here}${ahead < 0 ? '-' : '+'}${two(ahead / 60)}:${two(ahead % 60)}`;
+}
+
+const OUT = 3;
+/** Whether another slip of paper may come to stick out of a book: three in the whole house, one a day. */
+export function mayComeOut({ slips = [], copies }: Snapshot, today: string): boolean {
+  const here = new Set(copies.map((c) => c.id));
+  const came = slips.filter((s) => s.out && here.has(s.copy));
+  return came.filter((s) => s.state === 'out').length < OUT && !came.some((s) => s.out! >= today);
 }
 
 export function apply(data: Snapshot, op: Op): Snapshot {
@@ -116,6 +124,18 @@ export function apply(data: Snapshot, op: Op): Snapshot {
       return { ...data, items: swap(data.items, (i) => i.id === op.item && i.kind === 'prop', (i) => ({ ...i, kind: 'book', is: undefined })) };
     case 'name_item':
       return { ...data, items: swap(data.items, (i) => i.id === op.item && i.kind === 'prop', (i) => ({ ...i, label: op.label, is: op.is })) };
+    case 'slip':
+      if (op.state === 'out' && (!mayComeOut(data, op.at.slice(0, 10)) || !data.slips?.some((s) => s.id === op.slip && s.state === 'waiting'))) return data;
+      return {
+        ...data,
+        slips: swap(data.slips ?? [], (s) => s.id === op.slip, (s) => ({ ...s, state: op.state, ...(op.state === 'out' && { out: op.at.slice(0, 10) }) })),
+      };
+    case 'keep_talk': {
+      const slips = data.slips ?? [];
+      const there = slips.find((s) => s.copy === op.copy && s.talk && s.state !== 'away');
+      const slip: Slip = { ...there, made: op.at.slice(0, 10), id: there?.id ?? op.id, copy: op.copy, who: op.who, text: op.text, talk: op.talk, state: 'read' };
+      return { ...data, slips: there ? swap(slips, (s) => s === there, () => slip) : [...slips, slip] };
+    }
     case 'restore':
     case 'correct':
     case 'add_book':

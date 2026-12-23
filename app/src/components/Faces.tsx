@@ -3,7 +3,7 @@ import type { Persona } from '../lib/persona';
 import { portrait } from '../lib/persona';
 
 export function Face({ who, size = 38, speaking = false }: { who: string; size?: number; speaking?: boolean }) {
-  return <img className={`face${speaking ? ' is-speaking' : ''}`} src={portrait(who, true)} width={size} height={size} alt="" draggable={false} />;
+  return <img className={`face${speaking ? ' is-speaking' : ''}`} src={portrait(who, true)} width={size} height={size} alt="" draggable={false} onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />;
 }
 
 /** One face, or a few that overlap. */

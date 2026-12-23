@@ -36,12 +36,12 @@ export function comeBack() {
 const account = async () => (await import('./changes')).account();
 const kept = async () => (await account())?.read<Place>('at').catch(() => undefined);
 
-/** This is where somebody is now. */
-export function stay() {
+/** This is where somebody is now. `asks`: the camera of the phone opens over it. */
+export function stay(asks = false) {
   const { path = '/' } = here();
   const place: Place = { path, at: Date.now() };
   window.name = NAME + JSON.stringify(place);
-  const asking = ASKING.has(parse(path).name);
+  const asking = asks || ASKING.has(parse(path).name);
   if (!asking && !written) return;
   written = asking;
   void account()

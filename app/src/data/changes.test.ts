@@ -202,3 +202,41 @@ it('shows an ornament with its new name, and as a book when it is one after all'
   expect(act(named, { kind: 'reopen', item: 'owl' }).items.at(-1)).toMatchObject({ kind: 'book', is: undefined });
   expect(act(home, { kind: 'name_item', item: home.items[0].id, label: 'Hedwig' }).items[0].label).toBe(home.items[0].label); // a book has a title
 });
+
+describe('a slip of paper in a book', () => {
+  const slip = (id: string, state: 'waiting' | 'out' = 'waiting') => ({ id, copy: 'c-dune', who: 'vimes', text: 'Sand.', state });
+  const day = (data: Snapshot, at: string, change: Change) => apply(data, { ...change, id: at, at: `${at}T21:15:00.000Z` });
+  const out = (id: string): Change => ({ kind: 'slip', slip: id, state: 'out' });
+
+  it('comes out one a day, and three at most', () => {
+    let data: Snapshot = { ...home, slips: ['a', 'b', 'c', 'd'].map((id) => slip(id)) };
+    const states = () => data.slips!.map((s) => s.state).join(' ');
+    data = day(data, '2026-12-01', out('a'));
+    data = day(data, '2026-12-01', out('b'));
+    expect(states()).toBe('out waiting waiting waiting');
+    data = day(data, '2026-12-02', out('b'));
+    data = day(data, '2026-12-03', out('c'));
+    data = day(data, '2026-12-04', out('d'));
+    expect(states()).toBe('out out out waiting');
+    data = day(data, '2026-12-04', { kind: 'slip', slip: 'a', state: 'away' });
+    data = day(data, '2026-12-04', out('d'));
+    expect(states()).toBe('away out out out');
+  });
+
+  it('leaves room when its book has gone, and stays inside once it was read', () => {
+    let data: Snapshot = { ...home, slips: ['a', 'b', 'c', 'd'].map((id) => slip(id)) };
+    data.slips = data.slips!.map((s) => (s.id === 'd' ? s : { ...s, copy: 'c-gone', state: 'out', out: '2026-12-04' }));
+    data = day(data, '2026-12-04', out('d'));
+    expect(data.slips!.at(-1)!.state).toBe('out');
+    data = day(data, '2026-12-05', { kind: 'slip', slip: 'd', state: 'read' });
+    expect(day(data, '2026-12-06', out('d')).slips!.at(-1)!.state).toBe('read');
+  });
+
+  it('says what they talked about last, and there is one of those in a book', () => {
+    const talk = (text: string): Change => ({ kind: 'keep_talk', copy: 'c-dune', who: 'nell', text, talk: [{ heard: 'Why?', said: [{ who: 'nell', text }] }] });
+    const data = after(talk('Sand.'), talk('Worms.'));
+    expect(data.slips).toMatchObject([{ copy: 'c-dune', who: 'nell', text: 'Worms.', state: 'read' }]);
+    const again = apply(apply(data, { kind: 'slip', slip: data.slips![0].id, state: 'away', id: 'x', at: '2026-12-23T10:00:00Z' }), { ...talk('Spice.'), id: 'y', at: '2026-12-23T10:01:00Z' });
+    expect(again.slips!.map((s) => s.state)).toEqual(['away', 'read']);
+  });
+});

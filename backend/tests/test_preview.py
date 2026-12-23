@@ -46,7 +46,10 @@ async def furnish(home: Home, folder: Path, books: Any) -> None:
         )
         db.add(photo)
         db.flush()
-        db.get_one(Unit, home.unit).overview_capture_id = photo.id
+        unit = db.get_one(Unit, home.unit)
+        unit.overview_capture_id = photo.id
+        view = storage.put(FileKind.VIEW, picture(600 + seed, 500))
+        unit.view = {"day": {"image": view, "of": "these books"}}
         work = db.get_one(Work, uuid.UUID(home.copy(books[0].title)["work"]))
         work.cover_image = storage.put(FileKind.COVER, picture(300 + seed, 450))
         db.get_one(Copy, uuid.UUID(home.id(books[1].title))).art = {
@@ -95,6 +98,11 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
     colours = extra["prompts"]["colours"]
     assert colours["#1e6b3a"] == "green"
     assert {i["colour"] for i in library["items"] if i.get("colour")} <= set(colours)
+
+    # Everything the page needs to let them answer each other.
+    told = extra["prompts"]
+    assert told["personas"]["nell"]["regards"]["theo"] and told["personas"]["plain"]["agrees"]
+    assert {"moves", "round", "vote", "knows"} <= set(told["between"])
 
     packed = pictures(files)
     named = set(PICTURE.findall(files["library.json"].decode() + files["extra.json"].decode()))

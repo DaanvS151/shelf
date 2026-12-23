@@ -132,10 +132,10 @@ describe('a book that goes', () => {
     op({ kind: 'add_book', book: messiah });
     op({ kind: 'remove', copy: 'c-dune' });
     expect(gaps()).toEqual(['Dune', 'Children of Dune']);
-    expect(standing('top')).toEqual(['Not read yet']);
+    expect(standing('top')).toEqual(['No name yet']);
     op({ kind: 'restore', copy: 'c-dune' });
     expect(gaps()).toEqual(['Children of Dune']);
-    expect(standing('top')).toEqual(['Dune', 'Not read yet']);
+    expect(standing('top')).toEqual(['Dune', 'No name yet']);
     expect(shelf.library.items.get('i-dune')?.box).toEqual([10, 100, 40, 320]);
   });
 
@@ -232,7 +232,7 @@ describe('a book that turns out to be another', () => {
   it('stays where it stands, opens one gap and closes the other', () => {
     const { op, shelf, gaps, standing } = open();
     op({ kind: 'correct', copy: 'c-dune', book: messiah });
-    expect(standing('top')).toEqual(['Dune Messiah', 'Not read yet']);
+    expect(standing('top')).toEqual(['Dune Messiah', 'No name yet']);
     expect(shelf.library.items.get('i-dune')?.copy).toBe('c-dune');
     expect(gaps()).toEqual(['Dune', 'Children of Dune']);
   });

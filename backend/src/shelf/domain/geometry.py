@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from enum import StrEnum
-from math import cos, radians, sin
+from math import copysign, cos, radians, sin
 
 from pydantic import BaseModel, Field
 from shapely.geometry import Point, Polygon
@@ -35,11 +35,29 @@ class Compartment(BaseModel):
         return Box(x0=x0, y0=y0, x1=x1, y1=y1)
 
 
+# A lying book less askew than this lies flat; from here on it is propped against something
+# (app lib/geometry.ts).
+ASKEW = 12
+
+
 class PlacedItem(BaseModel):
     id: str
     box: Box
     orientation: Orientation = Orientation.UPRIGHT
+    lean_deg: float = 0.0
     kind: ItemKind = ItemKind.BOOK
+
+    @property
+    def size(self) -> list[int]:
+        return size_of(self.box, self.lean_deg, self.orientation == Orientation.FLAT)
+
+    @property
+    def foot(self) -> float:
+        """Where it stands, from left to right: the head of a leaning book may be anywhere."""
+        x, half, lean = self.box.center[0], self.size[1] / 2, radians(self.lean_deg)
+        if self.orientation == Orientation.FLAT:
+            return x + (copysign(half * cos(lean), lean) if lean else 0.0)
+        return x - half * sin(lean)
 
 
 class GroupKind(StrEnum):
@@ -62,6 +80,17 @@ def size_of(box: Box, lean_deg: float = 0.0, flat: bool = False) -> list[int]:
         if thick > 2 and tall > 2:
             w, h = thick, tall
     return [round(h), round(w)] if flat else [round(w), round(h)]
+
+
+def _lies(item: PlacedItem, items: Sequence[PlacedItem]) -> bool:
+    """In a stack, or by itself. A book fallen against its neighbours is still one of their row."""
+    return item.orientation == Orientation.FLAT and (
+        abs(item.lean_deg) <= ASKEW
+        or any(
+            o is not item and o.orientation == Orientation.FLAT and _sits_on(item.box, o.box)
+            for o in items
+        )
+    )
 
 
 def rect_compartment(id: str, label: str, box: Box) -> Compartment:
@@ -143,7 +172,7 @@ def _stacks(flats: Sequence[PlacedItem]) -> list[Group]:
     groups: list[Group] = []
     for members in piles.values():
         members.sort(key=lambda m: m.box.center[1])
-        max_hole = 2.0 * _median([m.box.height for m in members])
+        max_hole = 2.0 * _median([m.size[0] for m in members])
         current = [members[0]]
         for item in members[1:]:
             if item.box.y0 - max(m.box.y1 for m in current) > max_hole:
@@ -159,19 +188,19 @@ def group_items(items: Sequence[PlacedItem], run_gap_factor: float = 1.5) -> lis
     """Group the items of one compartment into upright runs and flat stacks.
 
     - Flat items whose horizontal extents overlap substantially form one stack.
-    - Upright, leaning and face-out items form runs; a run is broken by a stack between
-      items or by a horizontal gap larger than ``run_gap_factor`` times the median item width.
+    - Upright, leaning, fallen and face-out items form runs, in the order of their feet; a run
+      is broken by a stack between items or by a horizontal gap larger than ``run_gap_factor``
+      times the median thickness.
     - Books standing at clearly different heights (a second layer on top of a stack, or a
       double-height compartment) form separate runs.
 
     Groups are returned top level first, left to right within a level.
     """
-    groups = _stacks([i for i in items if i.orientation == Orientation.FLAT])
-    standing = sorted(
-        (i for i in items if i.orientation != Orientation.FLAT), key=lambda m: m.box.center[0]
-    )
+    flats = [i for i in items if _lies(i, items)]
+    groups = _stacks(flats)
+    standing = sorted((i for i in items if i not in flats), key=lambda m: m.foot)
     if standing:
-        max_gap = run_gap_factor * _median([m.box.width for m in standing])
+        max_gap = run_gap_factor * _median([m.size[0] for m in standing])
         stack_boxes = [g.box for g in groups]
         runs: list[list[PlacedItem]] = []
         for item in standing:
@@ -182,8 +211,7 @@ def group_items(items: Sequence[PlacedItem], run_gap_factor: float = 1.5) -> lis
                     continue
                 gap = item.box.x0 - last.box.x1
                 stack_between = any(
-                    last.box.center[0] < sb.center[0] < item.box.center[0]
-                    and _y_overlap_ratio(sb, item.box) >= 0.3
+                    last.foot < sb.center[0] < item.foot and _y_overlap_ratio(sb, item.box) >= 0.3
                     for sb in stack_boxes
                 )
                 if gap <= max_gap and not stack_between:

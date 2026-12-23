@@ -22,10 +22,11 @@ import logging
 import re
 import uuid
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from functools import lru_cache
+from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -33,7 +34,7 @@ from pydantic_ai.models import Model
 from shapely.geometry import MultiPolygon, Point, Polygon
 from shapely.geometry import box as rectangle
 from shapely.geometry.base import BaseGeometry
-from sqlalchemy import and_, delete, or_, select, update
+from sqlalchemy import Select, and_, delete, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import LocalModelUnavailable, ModelRouter, Role
@@ -61,8 +62,9 @@ from shelf.db.models import (
     Work,
 )
 from shelf.db.queries import known_copies
-from shelf.domain.diff import AssignmentKind, ChangeReport, KnownCopy, diff_scan
+from shelf.domain.diff import AssignmentKind, ChangeReport, KnownCopy, assign_copies, diff_scan
 from shelf.domain.geometry import Compartment as Shape
+from shelf.domain.geometry import PlacedItem, group_items, size_of
 from shelf.domain.types import BookCandidate, Box, ItemKind, Orientation
 from shelf.imaging import assess_quality, encode_jpeg, load_image
 from shelf.imaging.align import align_to_overview, overview_features
@@ -108,6 +110,7 @@ COVERED_SHARE = 0.6  # a compartment counts as scanned when this much of it was 
 BESIDE_MM = 80.0  # a book this close to a shelf, inside its bookcase, stands on it
 BEYOND_MM = 15.0  # how far outside its bookcase the middle of a book may have been measured
 FAR_OFF_MM = 150.0  # how exact a place is on a photo of a whole bookcase
+SAME_COLOUR, OTHER_COLOUR = 45.0, 80.0  # how far apart the colours of two spines are (0 to 441)
 
 NAMELESS = "object"  # it is no book, and nobody said what it is (app: twin/decor/kinds.ts)
 
@@ -308,6 +311,12 @@ class ScanService:
             to_face = self._as_before(view, photo)
             if to_face is None:
                 raise UnknownPlaceError("I can't tell where the bookcase is in this photo")
+        # A phone that never heard back sends it again.
+        with self.sessions() as db:
+            image = self.storage.put(FileKind.CAPTURE, encode_jpeg(photo, 90))
+            for sent in db.scalars(_wide_photos(unit_id).where(Capture.image == image)):
+                if corners is None or np.allclose(sent.homography, to_face, rtol=1e-4):
+                    return sent.scan_session_id, sent.id
         scan = self.start(library_id, user_id)
         capture = self.add_photo(
             scan, photo, unit_id=unit_id, kind=CaptureKind.OVERVIEW, to_face=to_face.tolist()
@@ -1005,6 +1014,7 @@ class _Settlement:
                     title=title,
                     confidence=decision.confidence,
                     orientation=d.orientation,
+                    lean_deg=d.lean_deg,
                     box=Box.model_validate(d.box_face)
                     if d.box_face and d.capture_id not in self.few
                     else None,
@@ -1088,11 +1098,183 @@ class _Settlement:
             return [f"new:{detection_id}"]
         return []
 
+    def _by_neighbours(
+        self, shelves: dict[str, list[Seen]], library: list[KnownCopy]
+    ) -> dict[str, str | None]:
+        """Unreadable spines, and the copies they are by what stands next to them. Between two books
+        we know are as many things as before: then they are the same, unless they look different.
+        With more or fewer of them, or at the end of a row, only a book that looks the same is it,
+        and only when nothing else does. None when that fails and the row has moved: then a place
+        says nothing either. A wrong book is worse than an unread one."""
+        if self.provisional:
+            return {}
+        seen = [o.model_copy(update={"copy_id": None}) for o in observations(shelves)]
+        known = {a.observation_id: a.copy_id for a in assign_copies(library, seen) if a.copy_id}
+        stood: dict[str, list[Placement]] = {}
+        for p in self.db.scalars(
+            select(Placement).where(
+                Placement.compartment_id.in_([uuid.UUID(c) for c in shelves]),
+                Placement.kind != ItemKind.NON_BOOK,
+            )
+        ):
+            if p.box:
+                stood.setdefault(str(p.compartment_id), []).append(p)
+        out: dict[str, str | None] = {}
+        for cid, items in shelves.items():
+            before = _rows([(p, Box.model_validate(p.box)) for p in stood.get(cid, [])])
+            books = [i for i in items if i.box and i.kind != ItemKind.NON_BOOK]
+            as_before = self._as_before(books, known)
+            for row in _rows([(i, i.box) for i in books]):
+                ends = [None, *(i for i in row if i.id in known), None]
+                for first, last in pairwise(ends):
+                    a = row.index(first) + 1 if first else 0
+                    b = row.index(last) if last else len(row)
+                    if a < b and (first or last):
+                        sides = [(i, known[i.id]) if i else None for i in (first, last)]
+                        out |= self._between(
+                            row[a:b], sides, before, set(known.values()), as_before
+                        )
+        return out
+
+    def _between(
+        self,
+        things: list[Seen],
+        sides: list[tuple[Seen, str] | None],
+        before: list[list[Placement]],
+        taken: set[str],
+        as_before: Callable[[Seen, Placement], tuple[bool, float | None]],
+    ) -> dict[str, str | None]:
+        """What the things between two books we know are, or beyond the last one: see above."""
+        ids = {side[1] for side in sides if side}
+        row = next((r for r in before if ids <= {str(p.copy_id) for p in r}), [])
+        at = [
+            next((n for n, p in enumerate(row) if s and str(p.copy_id) == s[1]), None)
+            for s in sides
+        ]
+        free = [
+            p
+            for p in row[0 if at[0] is None else at[0] + 1 : at[1]]
+            if p.copy_id is None
+            or (
+                str(p.copy_id) not in taken
+                and self.db.get_one(Copy, p.copy_id).status == CopyStatus.ON_SHELF
+            )
+        ]
+        # A photo that was stretched over the shelf only tells what is next to what.
+        exact = all(
+            (self.captures[uuid.UUID(i.capture_id)].alignment or {}).get("method")
+            != "compartment_fit"
+            for i in things
+        )
+        whole = all(sides) and len(things) == len(free)
+        moved = not row or any(
+            not _in_spot(s[0].box, row[n]) for s, n in zip(sides, at, strict=True) if s
+        )
+
+        def fits(item: Seen, p: Placement) -> bool:
+            if item.title or item.identity_keys or item.at_edge or self._says_other(item, p):
+                return False
+            as_large, colours = as_before(item, p)
+            if whole:
+                return as_large and (colours is None or colours < OTHER_COLOUR)
+            return exact and as_large and colours is not None and colours < SAME_COLOUR
+
+        def in_place_of_another(item: Seen, p: Placement) -> bool:
+            """Next to books that didn't move, and with none gone, a book is where it was."""
+            still = not moved and len(things) >= len(free)
+            others = (o for o in free if o is not p)
+            return (
+                still and not _in_spot(item.box, p) and any(_in_spot(item.box, o) for o in others)
+            )
+
+        found: list[tuple[int, int]] = []
+        for n, item in enumerate(things):
+            like = [m for m, p in enumerate(free) if (not whole or m == n) and fits(item, p)]
+            if len(like) == 1 and (
+                whole
+                or (
+                    sum(fits(other, free[like[0]]) for other in things) == 1
+                    and not in_place_of_another(item, free[like[0]])
+                )
+            ):
+                found.append((n, like[0]))
+        # Books that seem to have changed places are too much alike.
+        found = [(n, m) for n, m in found if all((o < n) == (q < m) for o, q in found if o != n)]
+        out: dict[str, str | None] = {i.id: None for i in things if i.copy_id and moved and exact}
+        for n, m in found:
+            copy = self.db.get_one(Copy, free[m].copy_id) if free[m].copy_id else None
+            if copy and (copy.confirmed or not free[m].provisional):  # from afar it was a guess
+                out[things[n].id] = str(copy.id)
+        return out
+
+    def _as_before(
+        self, books: list[Seen], known: dict[str, str]
+    ) -> Callable[[Seen, Placement], tuple[bool, float | None]]:
+        """Compares a spine with a book that stood here: is it as large, and how far apart are the
+        colours? A photo of a row with new books in it is laid down too narrow or too wide, and in
+        the evening everything is darker; the books we know on the same photo tell how much."""
+
+        def look(box: Box, colour: str | None) -> list[float]:
+            rgb = [int(colour[n : n + 2], 16) for n in (1, 3, 5)] if colour else []
+            return [box.width, box.height, *rgb]
+
+        pairs: dict[str, list[tuple[list[float], list[float]]]] = {}
+        for item in books:
+            p, d = self.placed.get(known.get(item.id, "")), self.detections[item.id]
+            turned = p and (p.orientation != d.orientation or abs(p.lean_deg - d.lean_deg) > 3)
+            if p and p.box and not turned and not item.at_edge:
+                was, now = look(Box.model_validate(p.box), p.colour), look(item.box, d.colour)
+                pairs.setdefault(item.capture_id, []).append((was, now))
+
+        def change(capture: str) -> list[float]:
+            out = []
+            for n in range(5):
+                both = [(w[n], i[n]) for w, i in pairs.get(capture, []) if min(len(w), len(i)) > n]
+                total = sum(i for _, i in both)
+                out.append(sum(w for w, _ in both) / total if len(both) > 1 and total else 1.0)
+            return out
+
+        changes = {i.capture_id: change(i.capture_id) for i in books}
+
+        def compare(item: Seen, p: Placement) -> tuple[bool, float | None]:
+            d, by = self.detections[item.id], changes[item.capture_id]
+            was = Box.model_validate(p.box)
+            box = Box(x0=0, y0=0, x1=item.box.width * by[0], y1=item.box.height * by[1])
+            sizes = zip(
+                d.size or size_of(box, d.lean_deg, d.orientation == Orientation.FLAT),
+                p.size or size_of(was, p.lean_deg, p.orientation == Orientation.FLAT),
+                strict=True,
+            )
+            as_large = all(abs(a - b) <= max(5, 0.15 * max(a, b)) for a, b in sizes)
+            if not d.colour or not p.colour:
+                return as_large, None
+            now, then = look(box, d.colour)[2:], look(was, p.colour)[2:]
+            return as_large, float(np.linalg.norm(np.multiply(now, by[2:]) - then))
+
+        return compare
+
+    def _says_other(self, item: Seen, p: Placement) -> bool:
+        """A few words could be read on it, and none of them is on this book."""
+        copy = self.db.get(Copy, p.copy_id) if p.copy_id else None
+        reading = final_reading(self.detections[item.id])
+        said = _words(reading.visible_text) if reading else set()
+        if copy is None or not said:
+            return False
+        authors = work_authors(self.db, copy.work_id)
+        ours = _words(" ".join([copy.spine_text or "", self._title(copy), *authors]))
+        numbers, known = ({w for w in words if w.isdigit()} for words in (said, ours))
+        return (
+            not (numbers <= known or known <= numbers)
+            or self._other_volume(copy, item)
+            or not any(title_similarity(w, o) >= 0.8 for w in said for o in ours)
+        )
+
     def _one_spine_each(self, shelves: dict[str, list[Seen]], library: list[KnownCopy]) -> None:
         """A spine nobody can read was recognised by its place and look, but in a series its
-        neighbour looks the same. A copy goes to a spine that says so in words, or else to the
-        nearest. What is left over needs a better photo."""
+        neighbour looks the same. A copy goes to a spine that says so in words, or that must be it
+        by its neighbours, or else to the nearest. What is left over needs a better photo."""
         copies = {c.copy_id: c for c in library}
+        sure = self._by_neighbours(shelves, library)
 
         def elsewhere(item: Seen, box: Box | None, items: list[Seen]) -> bool:
             """From afar we don't guess that it moved over for another one in its old spot."""
@@ -1102,13 +1284,18 @@ class _Settlement:
 
         def distance(item: Seen) -> float:
             box = copies[item.copy_id].box if item.copy_id in copies else None
+            if item.id in sure:
+                return -1.0
             return abs(item.box.center[0] - box.center[0]) if item.box and box else 0.0
 
         for cid, items in shelves.items():
             free = Counter(k for c in library if c.compartment_id == cid for k in c.identity_keys)
             free.subtract(k for i in items for k in i.identity_keys)
             given: set[str] = set()
-            for item in sorted((i for i in items if i.copy_id), key=distance):
+            unread = [i for i in items if i.copy_id or i.id in sure]
+            for item in unread:
+                item.copy_id = sure.get(item.id, item.copy_id)
+            for item in sorted(unread, key=distance):
                 ours = copies.get(item.copy_id)
                 book = ours.identity_keys[-1] if ours else ""  # the work, whatever the edition
                 fits = ours is not None and not elsewhere(item, ours.box, items)
@@ -1356,7 +1543,8 @@ class _Settlement:
         """They keep their names, which may be ones the family gave them. Which one of before each
         of them is, is decided for all together, or a new one takes the name of its neighbour."""
         here = self.stood.get(cid, [])
-        pairs = [(self._is_it(item, p), n, p) for n, item in enumerate(items) for p in here]
+        names = {p.id: self._names(p) for p in here}
+        pairs = [(self._is_it(item, p, names), n, p) for n, item in enumerate(items) for p in here]
         was: dict[int, Placement] = {}
         for _, n, p in sorted((pair for pair in pairs if pair[0]), key=lambda pair: pair[0]):
             if n not in was and p in here:
@@ -1368,24 +1556,36 @@ class _Settlement:
             placement = self._place(item, cid, 0, stood=old)
             placement.label = name or placement.label
 
-    def _is_it(self, item: Seen, p: Placement) -> tuple[int, float] | None:
+    def _names(self, p: Placement) -> list[str]:
+        """What an ornament is called, and what the last photo of it showed."""
+        was = self.db.get(Detection, p.detection_id) if p.detection_id else None
+        return [n for n in (p.label, _thing(was) if was else None) if n and n != NAMELESS]
+
+    def _is_it(
+        self, item: Seen, p: Placement, names: dict[uuid.UUID, list[str]]
+    ) -> tuple[int, float] | None:
         """Whether an ornament is the one that stood here, the surest first: it is in its old place,
         it is called the same, it is called something else but in that very place, or it has moved a
-        little. With how far it is from there."""
+        little. With how far it is from there. A "blue vase" may be the vase, but not when another
+        one is called just that."""
         if item.box is None:
             return None
         box, is_ornament = Box.model_validate(p.box), p.kind == ItemKind.NON_BOOK
-        was = self.db.get(Detection, p.detection_id) if p.detection_id else None
-        same = _same_thing(_thing(self.detections[item.id]), p.label, _thing(was) if was else None)
+        thing = _thing(self.detections[item.id])
+        called = [k for k, known in names.items() if _is_called(thing, known)]
+        other = bool(called) and p.id not in called
+        same = _same_thing(thing, names[p.id])
         there, far = item.box.iou(box) >= 0.3, _apart(item.box, box)
-        if there and same is not False:
+        if there and same is not False and not other:
             return 1, far
-        if same and is_ornament:
+        if same and is_ornament and not other:
             return 2, far
         if there:
             return 3, far
         near = far < 0.6 * max(box.width, box.height)
-        return (4, far) if near and is_ornament and same is not False else None
+        if near and is_ornament and same is not False:
+            return 4, far
+        return (5, far) if same and is_ornament else None
 
     def _settled(self, item: Seen, cid: str, order: int) -> bool:
         """Somebody already said what this is, or that nobody knows. Don't ask that again."""
@@ -1721,6 +1921,26 @@ def _apart(a: Box, b: Box) -> float:
     return float(np.hypot(a.center[0] - b.center[0], a.center[1] - b.center[1]))
 
 
+def _in_spot(box: Box, p: Placement) -> bool:
+    was = Box.model_validate(p.box)
+    return box.iou(was) >= 0.5 or _apart(box, was) < 0.6 * min(box.width, box.height)
+
+
+def _rows[T: (Seen, Placement)](items: Sequence[tuple[T, Box]]) -> list[list[T]]:
+    """The books that stand next to each other, or lie on each other, in reading order."""
+    by_id = {str(item.id): item for item, _ in items}
+    placed = [
+        PlacedItem(id=str(i.id), box=box, orientation=i.orientation, lean_deg=i.lean_deg)
+        for i, box in items
+    ]
+    return [[by_id[i] for i in group.item_ids] for group in group_items(placed)]
+
+
+def _words(text: str | None) -> set[str]:
+    """What is on a spine, without the small words."""
+    return {w for w in fold(text or "").split() if w.isdigit() or (len(w) > 2 and w != "and")}
+
+
 def _gap(shelf: Shape, box: Box) -> float:
     return float(shelf.shape().distance(rectangle(box.x0, box.y0, box.x1, box.y1)))
 
@@ -1786,13 +2006,16 @@ def _thing(d: Detection) -> str | None:
     return _short_name(text) if text else None
 
 
-def _same_thing(name: str | None, *names: str | None) -> bool | None:
+def _is_called(name: str | None, known: Sequence[str]) -> bool:
+    return bool(name) and any(title_similarity(name, n) >= 0.8 for n in known)
+
+
+def _same_thing(name: str | None, known: Sequence[str]) -> bool | None:
     """Is an ornament that is called this the one with these names? A "wooden owl" is the owl. None
     when nobody can tell: it has no name, or half of one is the same."""
-    known = [n for n in names if n and n != NAMELESS]
     if not name or name.lower() == NAMELESS or not known:
         return None
-    if any(title_similarity(name, n) >= 0.8 for n in known):
+    if _is_called(name, known):
         return True
     said, *called = ({w for w in fold(n).split() if len(w) > 2} for n in (name, *known))
     if any(said and words and (said <= words or words <= said) for words in called):
@@ -1874,20 +2097,48 @@ def _seen_by_others(db: Session, scan: ScanSession, copies: Iterable[uuid.UUID])
     )
 
 
-def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
-    scope = set(scan.scope)
-    there = db.scalars(select(Compartment.id).where(Compartment.id.in_(map(uuid.UUID, scope))))
-    if len(there.all()) < len(scope):
-        raise ScanError("One of these shelves was removed since, so this scan has to stay")
-    later = db.scalars(
-        select(ScanSession.scope).where(
-            ScanSession.library_id == scan.library_id,
+def what_stops_undo(db: Session, scans: Sequence[ScanSession]) -> dict[uuid.UUID, str]:
+    """Which of these finished scans of one library can't be undone any more, and why."""
+    scans = [s for s in scans if s.status == ScanStatus.DONE]
+    if not scans:
+        return {}
+    named = {uuid.UUID(c) for s in scans for c in s.scope}
+    there = {str(c) for c in db.scalars(select(Compartment.id).where(Compartment.id.in_(named)))}
+    later = db.execute(
+        select(ScanSession.completed_at, ScanSession.scope).where(
+            ScanSession.library_id == scans[0].library_id,
             ScanSession.status == ScanStatus.DONE,
-            ScanSession.completed_at > scan.completed_at,
+            ScanSession.completed_at > min(s.completed_at for s in scans),
         )
+    ).all()
+    out = {}
+    for scan in scans:
+        scope = set(scan.scope)
+        if scope - there:
+            out[scan.id] = "One of these shelves was removed since, so this scan has to stay"
+        elif any(at > scan.completed_at and scope & set(other) for at, other in later):
+            out[scan.id] = "A newer scan covers the same shelves; undo that one first"
+    return out
+
+
+def _wide_photos(unit_id: uuid.UUID) -> Select[tuple[Capture]]:
+    """Photos of a whole bookcase that still count, the newest first."""
+    return (
+        select(Capture)
+        .outerjoin(ScanSession, ScanSession.id == Capture.scan_session_id)
+        .where(
+            Capture.unit_id == unit_id,
+            Capture.kind == CaptureKind.OVERVIEW,
+            Capture.homography.is_not(None),
+            or_(ScanSession.id.is_(None), ScanSession.status != ScanStatus.UNDONE),
+        )
+        .order_by(Capture.created_at.desc())
     )
-    if any(scope & set(other) for other in later):
-        raise ScanError("A newer scan covers the same shelves; undo that one first")
+
+
+def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
+    if why := what_stops_undo(db, [scan]).get(scan.id):
+        raise ScanError(why)
     events = db.scalars(
         select(LocationEvent)
         .where(LocationEvent.scan_session_id == scan.id, LocationEvent.kind != EventKind.UNDONE)
@@ -1975,3 +2226,12 @@ def _undo(db: Session, scan: ScanSession, user_id: uuid.UUID | None) -> None:
         .where(Capture.scan_session_id == scan.id, ReviewItem.status == ReviewStatus.OPEN)
     ):
         review.status, review.resolution = ReviewStatus.SKIPPED, {"scan_undone": True}
+    # The photo before it is the map of the bookcase again.
+    for unit in db.scalars(
+        select(Unit)
+        .join(Capture, Capture.id == Unit.overview_capture_id)
+        .where(Capture.scan_session_id == scan.id)
+    ):
+        before = _wide_photos(unit.id).where(Capture.scan_session_id != scan.id)
+        if earlier := db.scalar(before.limit(1)):
+            unit.overview_capture_id = earlier.id

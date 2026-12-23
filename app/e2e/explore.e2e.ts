@@ -326,3 +326,29 @@ test('the room is as you left it, whatever you did elsewhere', async ({ phone })
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
   expect(await phone.locator('canvas').evaluate(isLost)).toBe(false);
 });
+
+test.describe('where things may move', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+  test('the first screen is the room itself: you step into it, and the next time its picture is there at once', async ({ phone }) => {
+    test.slow();
+    const live = phone.locator('.hero__live.is-ready canvas');
+    await expect(live).toBeVisible({ timeout: 60_000 });
+    const view = async () => (await atHome(phone, 'Emma')).library.units[0].view;
+    await expect.poll(async () => Object.keys((await view()) ?? {}), { timeout: 60_000 }).toHaveLength(1);
+
+    await live.evaluate((canvas) => (canvas.id = 'same')); // nothing is made or loaded again
+    await phone.getByRole('link', { name: 'Step into the study' }).tap();
+    await expect(phone.locator('main.is-ready canvas#same')).toBeVisible();
+    await phone.goBack();
+    await expect(phone.locator('.hero__live.is-ready canvas#same')).toBeVisible();
+
+    await openAfresh(phone);
+    const picture = phone.locator('.hero__room img');
+    await expect(picture).toHaveAttribute('src', /views/);
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1440);
+    await phone.getByRole('searchbox').fill('emma');
+    await expect(phone.locator('.hero, canvas')).toHaveCount(0);
+    await expect(phone.locator('.results').getByRole('link', { name: 'Emma' })).toBeVisible();
+  });
+});

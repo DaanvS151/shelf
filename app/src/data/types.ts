@@ -21,6 +21,30 @@ export interface Snapshot {
   items: Item[];
   states: Reading[];
   wishlist: Wish[];
+  slips?: Slip[];
+}
+
+/** A piece of paper in a book: a line from one of the librarians, or what was said about the book in a talk with them. */
+export interface Slip {
+  id: Id;
+  copy: Id;
+  who: string;
+  text: string;
+  /** What somebody else scribbled underneath. */
+  under?: { who: string; text: string };
+  talk?: KeptTalk[];
+  /** Waiting: between the pages, where nobody has seen it. Out: it sticks out at the top. */
+  state: 'waiting' | 'out' | 'read' | 'away';
+  /** The day it came out. */
+  out?: string;
+  made?: string;
+}
+
+/** A question and what was said to it; or what stood on the slip it began with. */
+export interface KeptTalk {
+  heard: string;
+  slip?: boolean;
+  said: { who: string; to?: string; text: string }[];
 }
 
 export interface Person {
@@ -48,6 +72,8 @@ export interface Unit {
   /** `measured`: how its size is known. Empty means guessed from the photo's proportions. */
   appearance?: { style?: string; board_mm?: number; scene?: string; measured?: '' | 'books' | 'tape' };
   photo?: { image: string; width: number; height: number; fromFace: Matrix };
+  /** The 3D view of it, as pictures; `of` marks what stood there (lib/view.ts). */
+  view?: Partial<Record<'day' | 'evening', { image: string; of: string }>>;
   compartments: Compartment[];
 }
 
@@ -246,6 +272,9 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'name_item'; item: Id; label: string; is?: string }
   /** The answer about what this is was a mistake: everything as it was before, the question too. */
   | { kind: 'reopen'; item: Id }
+  | { kind: 'slip'; slip: Id; state: 'out' | 'read' | 'away' }
+  /** What was said about a book stays in it, on one slip; `text` is what it says outside. */
+  | { kind: 'keep_talk'; copy: Id; who: string; text: string; talk: KeptTalk[] }
 );
 
 type WithoutStamp<T> = T extends unknown ? Omit<T, 'id' | 'at'> : never;

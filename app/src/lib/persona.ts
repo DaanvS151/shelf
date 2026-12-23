@@ -4,12 +4,16 @@ import { keep } from './keep';
 export interface Persona {
   key: string;
   name: string;
+  /** Whom "is he right?" can be about. */
+  is?: 'he' | 'she';
   /** What the others call them. In a room their turns start with it. */
   called: string;
   /** The book they come out of; the app's own librarians have none. */
   from?: string;
   /** Anything that is about that book. */
   own?: RegExp;
+  /** A question in a language that is more theirs than the others'. */
+  tongue?: RegExp;
   line: string;
   /** What they sound like, to try before choosing. */
   sample: string;
@@ -28,6 +32,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'nell',
     name: 'Nell',
+    is: 'she',
     called: 'Nell',
     line: 'Ran a second-hand bookshop. Dry, quick, kinder than she sounds.',
     sample: 'Something short for tonight? The Old Man and the Sea. A hundred pages, one fish.',
@@ -37,7 +42,9 @@ export const PERSONAS: Persona[] = [
   {
     key: 'hester',
     name: 'Hester',
+    is: 'she',
     called: 'Hester',
+    tongue: /\b(nie|hierdie|daardie|watter|hoekom|boeke?|vir|lees|het|ons|dink|jy|julle)\b/i,
     line: 'Thirty years in a Karoo town library. Unhurried, exact, at home in Afrikaans.',
     sample: "If you can't sleep, not a thriller. The Hobbit, from the beginning. You know how it ends, so you can stop anywhere.",
     cloth: '#6f6d33',
@@ -46,6 +53,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'theo',
     name: 'Theo',
+    is: 'he',
     called: 'Theo',
     line: 'An archivist. Knows how books came about, and who turned them down.',
     sample: 'More than twenty publishers turned down Dune. The one that took it was known for car repair manuals.',
@@ -55,6 +63,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'sam',
     name: 'Sam',
+    is: 'she',
     called: 'Sam',
     line: 'The friend who reads too much. Relaxed, blunt, strong on fantasy.',
     sample: "The first one's great and about three hundred pages too long, which you'll forgive.",
@@ -73,6 +82,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'vimes',
     name: 'Sam Vimes',
+    is: 'he',
     called: 'Vimes',
     from: 'Discworld',
     own: /discworld|pratchett|guards! guards|men at arms|feet of clay|fifth elephant|night watch|\bthud\b|\bsnuff\b|ankh.morpork|\bvimes\b|captain carrot|where.s my cow/i,
@@ -84,6 +94,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'gandalf',
     name: 'Gandalf',
+    is: 'he',
     called: 'Gandalf',
     from: 'The Lord of the Rings',
     own: /tolkien|lord of the rings|\bhobbits?\b|silmarillion|fellowship of the ring|two towers|return of the king|middle.earth|frodo|bilbo|sauron|mordor|balrog|gandalf|you shall not pass/i,
@@ -95,6 +106,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'atticus',
     name: 'Atticus Finch',
+    is: 'he',
     called: 'Atticus',
     from: 'To Kill a Mockingbird',
     own: /mockingbird|go set a watchman|harper lee|atticus|boo radley|scout finch|maycomb/i,
@@ -106,6 +118,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'poirot',
     name: 'Hercule Poirot',
+    is: 'he',
     called: 'Poirot',
     from: 'Agatha Christie',
     own: /agatha christie|poirot|orient express|roger ackroyd|death on the nile|miss marple|little gr[ea]y cells|\babc murders/i,
@@ -117,6 +130,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'granny',
     name: 'Granny Weatherwax',
+    is: 'she',
     called: 'Granny',
     from: 'Discworld',
     own: /discworld|pratchett|wyrd sisters|witches abroad|lords and ladies|maskerade|carpe jugulum|equal rites|tiffany aching|nanny ogg|weatherwax|wee free men|hat full of sky|wintersmith|shepherd.s crown|ate.nt dead/i,
@@ -128,6 +142,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'elizabeth',
     name: 'Elizabeth Bennet',
+    is: 'she',
     called: 'Elizabeth',
     from: 'Pride and Prejudice',
     own: /pride (and|&) prejudice|jane austen|\bdarcy\b|sense (and|&) sensibility|mansfield park|northanger|persuasion|\bbennet\b|pemberley/i,
@@ -139,6 +154,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'ramotswe',
     name: 'Precious Ramotswe',
+    is: 'she',
     called: 'Mma Ramotswe',
     from: "The No. 1 Ladies' Detective Agency",
     own: /ladies.? detective|mccall smith|kalahari typing|ramotswe|makutsi|tears of the giraffe|botswana/i,
@@ -150,6 +166,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'jo',
     name: 'Jo March',
+    is: 'she',
     called: 'Jo',
     from: 'Little Women',
     own: /little women|alcott|good wives|jo.s boys|little men|\blaurie\b|jo march|marmee/i,
@@ -161,6 +178,7 @@ export const PERSONAS: Persona[] = [
   {
     key: 'becky',
     name: 'Becky Sharp',
+    is: 'she',
     called: 'Becky',
     from: 'Vanity Fair',
     own: /vanity fair|thackeray|becky sharp|amelia sedley/i,
@@ -180,17 +198,25 @@ const FIRST_CLUB = 'vimes,gandalf,atticus,poirot,granny';
 
 const those = (keys = '') => [...new Set(keys.split(','))].flatMap((k) => byKey.get(k) ?? []).slice(0, MOST);
 
+const today = () => new Date().toDateString().replaceAll(' ', '-');
+
 export const persona = {
   /** Everyone who answers: one of them, or the whole book club. */
   get room(): Persona[] {
-    const there = those(keep.get('librarian'));
+    const [day, visitors] = keep.get('visit')?.split(' ') ?? [];
+    const there = those(day === today() ? visitors : keep.get('librarian'));
     return there.length ? there : [PERSONAS[0]];
   },
   get current(): Persona {
     return persona.room[0];
   },
+  /** Whoever wrote the slip that a talk began with answers in it, whoever looks after the books. They leave when the day is over, or without names. */
+  visit(...keys: string[]) {
+    keep.set('visit', keys.length ? `${today()} ${[...new Set(keys)].join(',')}` : undefined);
+  },
   /** One key, or several for a book club. */
   choose(...keys: string[]) {
+    persona.visit();
     const { room } = persona;
     if (keys.length > 1 && room.length === 1) keep.set('alone', room[0].key);
     keep.set('librarian', keys.join(','));
