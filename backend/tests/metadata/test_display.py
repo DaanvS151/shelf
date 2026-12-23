@@ -15,6 +15,12 @@ from shelf.metadata.matching import display_title, main_authors, spine_line, tid
         (None, "KRINGE IN 'N BOS", "af", "Kringe in 'n bos"),
         (None, "Tales from King Arthur (Wordsworth)", "en", "Tales from King Arthur"),
         (None, "the age Of radiance: the epic rise", "en", "The Age of Radiance: The Epic Rise"),
+        (
+            None,
+            "Cannery Row / of Mice and Men / the Moon Is Down",
+            "en",
+            "Cannery Row / Of Mice and Men / The Moon Is Down",
+        ),
         (None, "What are you looking at?", "en", "What Are You Looking At?"),
         (
             "THE AGE OF RADIANCE",
@@ -50,6 +56,8 @@ def test_display_title(read, catalogued, language, shown):
         ("VI KEELAND", "Vi Keeland"),
         ("POPE PIUS XI", "Pope Pius XI"),
         ("Ursula K. Le Guin", "Ursula K. Le Guin"),
+        ("Dr. Peter J. D'Adamo", "Peter J. D'Adamo"),
+        ("Dr. Seuss", "Dr. Seuss"),
     ],
 )
 def test_tidy_author(raw, shown):

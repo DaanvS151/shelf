@@ -90,7 +90,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     for unit in snapshot["units"]:
         shelves = {c["id"] for c in unit["compartments"]}
         sheets[unit["id"]] = atlas_for(
-            storage, [i for i in items if i["shelf"] in shelves], snapshot["copies"]
+            storage, [i for i in items if i["shelf"] in shelves], snapshot["copies"], unit
         )
     scans = [
         json.loads(json.dumps(scan_card(db, scan), default=str))

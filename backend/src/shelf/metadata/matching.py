@@ -403,7 +403,7 @@ def title_case(title: str) -> str:
     words = (hushed(title) if title.isupper() else title).split()
     out = []
     for i, word in enumerate(words):
-        opens = i == 0 or words[i - 1][-1] in ":.-?!"
+        opens = i == 0 or words[i - 1][-1] in ":.-?!/"
         small = word.lower() in _SMALL_WORDS and not opens and i < len(words) - 1
         mixed = any(c.isupper() for c in word[1:])  # McEwan, iPhone, AD
         out.append(word.lower() if small else word if mixed else _capitalised(word))
@@ -464,9 +464,14 @@ def display_title(read: str | None, catalogued: str, language: str | None = None
 _LIFE_DATES = re.compile(r",?\s*\(?\b(?:b\.\s*)?\d{3,4}\??\s*(?:-\s*(?:\d{3,4})?)?\)?\.?$")
 
 
+# "Dr. Peter J. D'Adamo", but Dr. Seuss is a name.
+_DOCTOR = re.compile(r"^(?:dr|prof|professor)\.?\s+(?=\S+\s+\S)", re.IGNORECASE)
+
+
 def tidy_author(name: str) -> str:
-    """A name as people write it: no "Surname, First.", no life dates, no shouting."""
+    """A name as people write it: no "Surname, First.", no life dates, no doctor, no shouting."""
     name = _LIFE_DATES.sub("", " ".join(name.split())).strip(" ,;")
+    name = _DOCTOR.sub("", name)
     if name.endswith(".") and not re.search(r"\b[A-Z]\.$", name):
         name = name[:-1]
     if "," in name and _is_inverted_name(name):

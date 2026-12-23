@@ -18,7 +18,7 @@ type Spot = Pick<Touch, 'clientX' | 'clientY'>;
 /** Fingers tremble. A browser waits longer than this before it does something. */
 const SURE = 5;
 /** So long the next pinch is for the browser. */
-const AGAIN = 3000;
+const AGAIN = 4000;
 
 const apart = ([a, b]: Spot[]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 

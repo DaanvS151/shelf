@@ -40,7 +40,8 @@
    "appearance": {
     "style": "painted-black",
     "scene": "blue-room",
-    "board_mm": 24
+    "board_mm": 24,
+    "board_colour": "#2b2a28"
    },
    "overview": {
     "image": "../samples/a-overview.jpg",
@@ -778,7 +779,8 @@
    "appearance": {
     "style": "stained-pine",
     "scene": "loft",
-    "board_mm": 26
+    "board_mm": 26,
+    "board_colour": "#9a6640"
    },
    "overview": {
     "image": "../samples/b-overview.jpg",
