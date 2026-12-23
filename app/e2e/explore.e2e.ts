@@ -305,6 +305,7 @@ test.describe('on a screen with fine dots', () => {
     });
     expect(await changed(phone, near, await atRest(phone))).toBeLessThan(20);
     await phone.getByRole('button', { name: 'Whole bookcase' }).tap();
+    await atRest(phone); // a second tap at once would be a double tap on a button that has changed, and does nothing
     await phone.getByRole('button', { name: 'See the room' }).tap();
     expect(await changed(phone, whole, await atRest(phone))).toBeLessThan(400);
   });
