@@ -263,7 +263,7 @@ person has read. It works without a connection.
 
 **In a shop.** The lens, for covers, shelves and barcodes.
 
-**Talking.** With one of thirteen librarians, or with the book club, by voice or in writing. They know
+**Talking.** With one of fourteen librarians, or with the book club, by voice or in writing. They know
 the whole catalogue. MCP for other programs.
 
 **The rooms.** Both rooms in 3D with the real spines and ornaments that do something, by day and in

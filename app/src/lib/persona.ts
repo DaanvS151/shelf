@@ -177,6 +177,18 @@ export const PERSONAS: Persona[] = [
     cloth: '#14714c',
     voice: { like: WOMAN, rate: 1.1, pitch: 1.2, tongues: BRITISH },
   },
+  {
+    key: 'nemo',
+    name: 'Captain Nemo',
+    is: 'he',
+    called: 'Nemo',
+    from: 'Twenty Thousand Leagues Under the Sea',
+    own: /jules verne|\bnemo\b|nautilus|thousand leagues|mysterious island|aronnax|ned land/i,
+    line: 'An Indian prince with a submarine and a library on board. Proud, and hard to impress.',
+    sample: 'Read The Old Man and the Sea. One man is alone in a small boat for three days, with a fish that is bigger than the boat. The writer knew the sea, and he does not waste a word.',
+    cloth: '#1f7d7c',
+    voice: { like: MAN, rate: 0.92, pitch: 0.94, tongues: ['en-IN', 'en-GB', 'en'] },
+  },
 ];
 
 const byKey = new Map(PERSONAS.map((p) => [p.key, p]));

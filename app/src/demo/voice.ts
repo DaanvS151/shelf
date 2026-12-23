@@ -32,6 +32,7 @@ const VOICES: Record<string, { voice?: string; rate: number }> = {
   ramotswe: { voice: 'buttery', rate: 0.92 },
   jo: { voice: 'airy', rate: 1.16 },
   becky: { voice: 'glassy', rate: 1.1 },
+  nemo: { voice: 'glassy', rate: 0.88 },
 };
 
 export async function lendVoice() {

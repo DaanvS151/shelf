@@ -15,6 +15,7 @@ export const PLAYS: Record<string, Level> = {
   poirot: 'Hard',
   granny: 'Hard',
   gandalf: 'Hard',
+  nemo: 'Hard',
   plain: 'Hard',
 };
 

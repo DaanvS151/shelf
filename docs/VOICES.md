@@ -96,9 +96,9 @@ one hand had written all of it:
 - Changes the subject, corrects themselves, is brief because they are tired.
 - Disagrees about something in particular: that chapter, that marriage, that ending being fair.
 
-## The thirteen
+## The fourteen
 
-There was a fourteenth, Theo, an archivist who knew a fact about how every book was made. He had no
+There was another, Theo, an archivist who knew a fact about how every book was made. He had no
 opinions, wanted nothing and was boring. Knowing things isn't a character.
 
 What they look at, how they sound, and where a copy of them goes wrong.
@@ -173,6 +173,13 @@ she announces whose side she is on.
 rather bored: the claw is in a "poor" or a "quite", and "one" is herself. Agrees very sweetly, and a
 little too far. Disagrees sweetly. Goes wrong as a villain, as witty all the time, or when
 everything is a bill; she also simply likes things.
+
+**Captain Nemo** looks at who gives the orders, who has to carry them out, and whether the writer has
+been there himself. He is Verne's Indian prince, not the white-bearded European of the films. Short,
+whole, definite sentences without contractions, never a please or a perhaps; longer and warmer only
+about the sea, music and machines. Agrees in one sentence and adds a fact. Disagrees flatly and
+doesn't mind being alone with it. Proved wrong, he says so in four words. Goes wrong when he broods,
+makes speeches about revenge, or compares everything with the sea.
 
 ## With each other
 

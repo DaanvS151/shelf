@@ -8,11 +8,12 @@ import elizabeth from './elizabeth';
 import gandalf from './gandalf';
 import granny from './granny';
 import jo from './jo';
+import nemo from './nemo';
 import ramotswe from './ramotswe';
 import vimes from './vimes';
 
 /** Poirot has no scene of his own: with him, everything that is crooked is put straight (people.css). */
-export const SCENES: Record<string, Scene> = { atticus, becky, elizabeth, gandalf, granny, jo, ramotswe, vimes };
+export const SCENES: Record<string, Scene> = { atticus, becky, elizabeth, gandalf, granny, jo, nemo, ramotswe, vimes };
 export const ORDER = 3.4;
 
 /** Plays once over the whole screen; a tap anywhere ends it and does what it was meant to do. `ground` is what it walks on. */

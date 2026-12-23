@@ -44,7 +44,7 @@ export function cut(c: CanvasRenderingContext2D, x0: number, y0: number, x1: num
 }
 
 /** A shape through points, x and y in turn. */
-export function shape(c: CanvasRenderingContext2D, points: number[], fill?: string, line?: string, width = 2.5) {
+export function shape(c: CanvasRenderingContext2D, points: number[], fill?: string | CanvasGradient, line?: string, width = 2.5) {
   c.beginPath();
   for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
   c.closePath();

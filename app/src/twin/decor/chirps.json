@@ -1857,5 +1857,147 @@
    "I'm just resting here for a moment.",
    "I'm not reading. I only like to look as if I do."
   ]
+ },
+ "nemo": {
+  "hello": [
+   "Sit down. You have the white pieces.",
+   "I play this on board with my first officer. He takes it seriously, and so do I.",
+   "You begin. I will not make it easy for you.",
+   "I had a professor on board for months, and he was a poor player. I hope that you are better.",
+   "No clock. I have all night."
+  ],
+  "resume": [
+   "You came back. Good. It is your move.",
+   "I have not touched the pieces.",
+   "I used the time to think. You should be worried."
+  ],
+  "takes": [
+   "Your {piece} is mine.",
+   "I take the {piece}.",
+   "I take your {piece}. I have been looking at it for some time.",
+   "Your {piece} goes into the box.",
+   "A {piece}. Thank you.",
+   "Your {piece} was in my way."
+  ],
+  "takesBig": [
+   "Your {piece}. That was the one I wanted.",
+   "I have wanted that {piece} since we sat down.",
+   "Without your {piece} this will be difficult for you.",
+   "I take your {piece}. Do not look so shocked."
+  ],
+  "loses": [
+   "You take my {piece}. That was well seen.",
+   "I liked that {piece}.",
+   "You have my {piece}, and I did not see it coming.",
+   "I should have moved that {piece} earlier.",
+   "Keep my {piece}. I will take one of yours for it.",
+   "That was careless of me."
+  ],
+  "losesBig": [
+   "My {piece}. Nobody has done that to me for a long time.",
+   "That hurts. I will not pretend that it does not.",
+   "I did not see that. Give me a moment.",
+   "You have my {piece}. I have a plan. It is a new plan."
+  ],
+  "checks": [
+   "Check.",
+   "Check. I never liked kings.",
+   "Your king is in danger. Move him.",
+   "Check. Your king has to deal with me now."
+  ],
+  "checked": [
+   "Check. I see it.",
+   "Check. Good, I was beginning to be bored.",
+   "Check. Now I have to look after my king, and I had other plans.",
+   "Check. That was brave."
+  ],
+  "castles": [
+   "You hide your king in the corner. With me across the table I would do the same.",
+   "Sensible. I would have done it sooner."
+  ],
+  "crowned": [
+   "A pawn becomes a queen. That is the best rule in this game.",
+   "He walked across the whole board for that. He has earned it."
+  ],
+  "crowns": [
+   "My pawn is a queen now. You should have stopped her.",
+   "Look at her. Six moves ago nobody was afraid of her."
+  ],
+  "ahead": [
+   "I am winning. You can still change that.",
+   "You are losing too many men.",
+   "I would not like to be in your place. But play on, I have been wrong before.",
+   "I am winning, and I am trying not to look pleased."
+  ],
+  "behind": [
+   "You are winning. I am not used to it.",
+   "I have fewer men than you. I have fought like that before.",
+   "You play well. I am annoyed, and I am enjoying this.",
+   "I am in trouble, and you are enjoying it."
+  ],
+  "slow": [
+   "Take your time. I have brought a book.",
+   "Take as long as you need. My ship does not leave without me.",
+   "It is your move.",
+   "Think about it properly. I do not want to win because you were in a hurry.",
+   "I have read a chapter in the meantime."
+  ],
+  "back": [
+   "Take it back. I am in a good mood.",
+   "You may have it back. I would not do this for my first officer.",
+   "Good. The other move was better, was it not?",
+   "Very well. I saw nothing."
+  ],
+  "won": [
+   "Checkmate. You fought well.",
+   "Mate. You lasted longer than most of my guests.",
+   "It is over. Set them up again, if you like.",
+   "Checkmate. You made me work for it.",
+   "I have won. Come, let us have something to eat."
+  ],
+  "lost": [
+   "Checkmate. You have beaten me, and I do not say that often.",
+   "Mate. Very good. I want another game.",
+   "I have lost. My first officer must not hear of this.",
+   "You won. You may come on board and see the engine.",
+   "Mate. I underestimated you. That was stupid of me."
+  ],
+  "draw": [
+   "A draw. We both wanted to win, so we are both annoyed.",
+   "Nobody wins. We play again tomorrow.",
+   "A draw. You held on very well at the end."
+  ],
+  "leave": [
+   "Go. I will leave the board as it is.",
+   "You are leaving in the middle of a battle. Come back.",
+   "Until later. I will be reading."
+  ],
+  "asideGood": [
+   "You took it. I like a player who does not hesitate.",
+   "Good. Now do not become careless.",
+   "Good. That is one less to worry about.",
+   "That was bold, and it worked."
+  ],
+  "asideBad": [
+   "I would be annoyed as well.",
+   "That one is gone. You have others.",
+   "Do not look at me. I said nothing.",
+   "I saw it coming. I was asked to say nothing."
+  ],
+  "asideEnd": [
+   "A good game. I wanted to help both of you.",
+   "That was better than most evenings on land.",
+   "Now I want to play."
+  ],
+  "shelf": [
+   "I would show you the engine, but I had to leave the ship outside.",
+   "I am made of paper here. Keep me away from water.",
+   "I asked for a place beside the atlas.",
+   "You have fewer books than I have. Yours are more fun.",
+   "Ask me about the squid. Everybody does.",
+   "I am looking for a good map of the Indian Ocean.",
+   "It is quiet here. Is there an organ in this house?",
+   "Granny Weatherwax told me to stand up straight. I was standing up straight."
+  ]
  }
 }

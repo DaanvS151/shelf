@@ -21,6 +21,7 @@ const HANDS: Record<string, Hand> = {
   ramotswe: { script: 'printed', ink: '#1d5a63', size: 1.03, space: 0.008 },
   jo: { script: 'printed', ink: '#2a2118', size: 1.02, space: -0.02 },
   becky: { script: 'joined', ink: '#1f4d3c', size: 1.04 },
+  nemo: { script: 'joined', ink: '#10394a', size: 1.02, space: 0.01 },
 };
 
 export const handOf = (who: string): Hand => HANDS[who] ?? HANDS.nell;

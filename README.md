@@ -102,7 +102,7 @@ before the app is published or sold:
 - their drawings in `app/src/eggs`, and the two hats in the picture `app/public/people/room.webp`;
 - their portraits and recordings in `app/public/people`, and `docs/pictures/book-club.webp`.
 
-Elizabeth Bennet, Jo March and Becky Sharp come from books that are free. The photos in
+Elizabeth Bennet, Jo March, Becky Sharp and Captain Nemo come from books that are free. The photos in
 `datasets/samples`, the covers and the ornaments belong to this house, so those come out too.
 
 ## Run it for development
