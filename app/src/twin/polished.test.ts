@@ -1,4 +1,4 @@
-import { Mesh, PerspectiveCamera, Scene, ShaderMaterial, Vector4, type WebGLRenderer } from 'three';
+import { Mesh, PerspectiveCamera, Scene, ShaderMaterial, Vector3, Vector4, type WebGLRenderer } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { Polished } from './polished';
 
@@ -32,6 +32,30 @@ describe('the tiled floor', () => {
     const [there, here] = [book, floor].map((p) => p.clone().applyMatrix4(uniforms.toMirror.value));
     expect(here.x / here.w).toBeCloseTo(there.x / there.w, 6);
     expect(here.y / here.w).toBeCloseTo(there.y / there.w, 6);
+  });
+
+  it('has something to show for every spot of floor on the screen, also when the view is shifted up or down', async () => {
+    for (const shift of [-0.35, 0, 0.35]) {
+      const camera = eye(0.05);
+      camera.setViewOffset(412, 860, 0, shift * 860, 412, 860);
+      camera.updateMatrixWorld();
+      const { uniforms } = await mirror(camera);
+      let spots = 0;
+      for (let u = -0.95; u < 1; u += 0.38)
+        for (let v = -0.95; v < 1; v += 0.19) {
+          const ray = new Vector3(u, v, 0.5).unproject(camera).sub(camera.position);
+          const { x, y, z } = camera.position;
+          const t = -y / ray.y;
+          if (!(t > 0) || z + ray.z * t < 0) continue;
+          const at = new Vector4(x + ray.x * t, 0, z + ray.z * t, 1).applyMatrix4(uniforms.toMirror.value);
+          spots++;
+          for (const n of [at.x / at.w, at.y / at.w]) {
+            expect(n).toBeGreaterThan(0);
+            expect(n).toBeLessThan(1);
+          }
+        }
+      if (shift >= 0) expect(spots).toBeGreaterThan(5);
+    }
   });
 
   it('costs nothing when the floor is out of sight, and stops when it is taken away', async () => {

@@ -42,7 +42,8 @@ export class Polished {
     below.lookAt(below.position.x + ahead.x, below.position.y - ahead.y, below.position.z + ahead.z);
     below.updateMatrixWorld();
     below.projectionMatrix.copy(camera.projectionMatrix);
-    below.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+    below.projectionMatrix.elements[9] *= -1; // a view that is shifted up shows more of what lies low here
+    below.projectionMatrixInverse.copy(below.projectionMatrix).invert();
     (uniforms.toMirror.value as Matrix4).set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(below.projectionMatrix).multiply(below.matrixWorldInverse);
     floor.visible = false;
     renderer.setRenderTarget(target);

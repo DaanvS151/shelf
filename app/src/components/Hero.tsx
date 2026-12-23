@@ -7,7 +7,7 @@ import { project } from '../lib/geometry';
 import { atRest, typing, useSize } from '../lib/hooks';
 import { ahead, loadExplore } from '../lib/parts';
 import { reducedMotion } from '../lib/router';
-import { contents, covered, lay, nowIs, roomName, stillOf, type Frame } from '../lib/view';
+import { contents, covered, lay, nowIs, roomName, seenIn, stillOf, type Frame } from '../lib/view';
 import { lately, leave, room, showUnit, standsThere, take, wake, type Kept } from '../twin/kept';
 import type { Time } from '../twin/light';
 import type { Hooks, Stage } from '../twin/stage';
@@ -15,7 +15,7 @@ import { Link } from './Bits';
 import { UnitDrawing } from './Pickers';
 
 const LEANS = 34; // seconds, and then it is a picture again until somebody comes back to it
-const NOTHING: Hooks = { pick: () => {}, open: () => {}, touched: () => {}, say: () => {}, met: () => {}, table: () => {}, speak: () => {}, close: () => {} };
+const NOTHING: Hooks = { pick: () => {}, open: () => {}, touched: () => {}, say: () => {}, met: () => {}, table: () => {}, speak: () => {}, light: () => {}, at: () => {} };
 
 /** Whether something may move here by itself, and fetch what it needs for that. */
 const mayMove = () => !reducedMotion() && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -32,11 +32,11 @@ export function Hero({ library }: { library: Library }) {
   const beside = width < innerWidth - 100;
   const frame = useMemo<Frame>(() => {
     const foot = several ? 44 : 0;
-    return beside ? { width, height, top: 24, bottom: 20 + foot, side: 24 } : { width, height, top: 68, bottom: 36 + foot, side: 10 };
+    return beside ? { width, height, top: 24, bottom: 20 + foot, side: 24 } : { width, height, top: 48, bottom: 28 + foot, side: 10 };
   }, [width, height, beside, several]);
   const slots = useRef<(HTMLElement | null)[]>([]);
-  const seat = useMemo(() => covered(unit, frame), [unit.width, unit.height, frame]); // eslint-disable-line react-hooks/exhaustive-deps
-  const live = useLive(library, unit, time, seat, () => slots.current[at]);
+  const seat = useMemo(() => covered(seenIn(unit, time), frame), [unit.width, unit.height, unit.view, time, frame]); // eslint-disable-line react-hooks/exhaustive-deps
+  const live = useLive(library, unit, seat, () => slots.current[at]);
 
   useLayoutEffect(() => {
     if (width && row.current) row.current.scrollLeft = at * width;
@@ -82,7 +82,7 @@ export function Hero({ library }: { library: Library }) {
 
 /** Day or evening: as somebody chose in the 3D view, and as it is now when they come back to the app hours later. */
 function useHour(): Time {
-  const [time, setTime] = useState<Time>(() => room()?.stage.wish ?? nowIs());
+  const [time, setTime] = useState<Time>(() => room()?.stage.time ?? nowIs());
   useEffect(() => {
     let was = nowIs();
     const look = () => {
@@ -96,11 +96,11 @@ function useHour(): Time {
 }
 
 /** Puts the room itself in the place of its picture. Gives the bookcase that can be seen like that. */
-function useLive(library: Library, unit: Unit, time: Time, frame: Frame, slot: () => HTMLElement | null | undefined) {
+function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLElement | null | undefined) {
   const [live, setLive] = useState(() => (mayMove() && standsThere(unit.id) ? unit.id : undefined));
   const mine = useRef<Kept>(undefined);
-  const latest = useRef({ frame, time });
-  latest.current = { frame, time };
+  const latest = useRef(frame);
+  latest.current = frame;
   const holds = contents(library, unit);
   const known = frame.width > 0;
 
@@ -147,8 +147,7 @@ function useLive(library: Library, unit: Unit, time: Time, frame: Frame, slot: (
       canvas.tabIndex = -1;
       canvas.addEventListener('webglcontextlost', dark);
       place.append(canvas);
-      stage.asPicture(latest.current.frame);
-      void stage.light(latest.current.time);
+      stage.asPicture(latest.current);
       showUnit(mine.current, library, unit, true).catch(console.warn);
       if (Made) look(); // it took a moment to come, and they may have scrolled on
     };
@@ -187,7 +186,6 @@ function useLive(library: Library, unit: Unit, time: Time, frame: Frame, slot: (
   useEffect(() => {
     mine.current?.stage.asPicture(frame);
   }, [frame]);
-  useEffect(() => void mine.current?.stage.light(time), [time]);
   return live;
 }
 
@@ -195,7 +193,7 @@ function useLive(library: Library, unit: Unit, time: Time, frame: Frame, slot: (
 function Picture({ unit, time, frame }: { unit: Unit; time: Time; frame: Frame }) {
   const [lost, setLost] = useState<string>();
   const still = stillOf(unit, time);
-  if (still && still !== lost) return <img src={picture(still)} alt="" style={lay(unit, covered(unit, frame))} decoding="sync" fetchPriority="high" draggable={false} onError={() => setLost(still)} />;
+  if (still && still !== lost) return <img src={picture(still)} alt="" style={lay(seenIn(unit, time), covered(seenIn(unit, time), frame))} decoding="sync" fetchPriority="high" draggable={false} onError={() => setLost(still)} />;
   if (!unit.photo) return <UnitDrawing unit={unit} />;
   const { image, width, height, fromFace } = unit.photo;
   const [x, y] = project(fromFace, [unit.width / 2, unit.height / 2]);
@@ -206,10 +204,10 @@ function Picture({ unit, time, frame }: { unit: Unit; time: Time; frame: Frame }
 export function StillRoom({ unit, time, top, bottom }: { unit: Unit; time: Time; top: number; bottom: number }) {
   const [box, { width, height }] = useSize<HTMLDivElement>();
   const still = stillOf(unit, time);
-  const air = (height - top - bottom) * 0.045; // as `farthest` in twin/stage.ts leaves it
+  const free = { width, height, top: top + 8, bottom: bottom + 8, side: 8 }; // as `firstView` in twin/place.ts leaves it
   return (
     <div className="twin__still" ref={box}>
-      {!still ? <UnitDrawing unit={unit} /> : width > 0 && <img src={picture(still)} alt="" style={lay(unit, { width, height, side: width * 0.02, top: top + air, bottom: bottom + air })} />}
+      {!still ? <UnitDrawing unit={unit} /> : width > 0 && <img src={picture(still)} alt="" style={lay(seenIn(unit, time), free)} />}
     </div>
   );
 }
@@ -224,7 +222,7 @@ export function RoomAhead({ library, query }: { library: Library; query: URLSear
     <main className="twin" aria-busy>
       {unit && (
         <div className="twin__wait">
-          <StillRoom unit={unit} time={room()?.stage.wish ?? nowIs()} top={top} bottom={58} />
+          <StillRoom unit={unit} time={room()?.stage.time ?? nowIs()} top={top} bottom={58} />
         </div>
       )}
     </main>

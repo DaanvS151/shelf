@@ -1,5 +1,6 @@
 /** The mist, and the light in it: soft layers that fray as they get older, with a bow of colours in the fine drops. */
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
+import { PROBES } from '../../probes';
 import { chance, mix, smooth, type Kit } from '../kit';
 
 /** One layer: when it leaves, where to, how far and how large it grows. */
@@ -46,13 +47,11 @@ export class Mist {
     this.look = new InstancedBufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage);
     quad.setAttribute('place', this.place);
     quad.setAttribute('look', this.look);
-    const { mood, from } = kit.where;
+    const { mood } = kit.where;
     const material = kit.keep(
       new ShaderMaterial({
         uniforms: {
-          evening: mood.evening,
-          dayFrom: { value: from.day },
-          eveningFrom: { value: from.evening },
+          ...mood,
           cloud: { value: kit.drawn(128, 128, lumps, false) },
           middle: { value: new Vector3(0.04, -0.12, 0.72).multiplyScalar(wide) },
           round: { value: new Vector2(0.4 * wide, 0.19 * wide) },
@@ -61,14 +60,16 @@ export class Mist {
         vertexShader: /* glsl */ `
 attribute vec4 place; // x, y, z, size
 attribute vec3 look;  // turned, how dense, how frayed
-uniform vec3 dayFrom, eveningFrom, middle;
-uniform float evening;
+uniform vec3 middle;
 varying vec2 vAt, vUv, vLook, vBow;
 varying vec3 vLight;
+${PROBES}
 void main() {
   vec4 at = modelViewMatrix * vec4(place.xyz, 1.0);
   vec3 w = (modelMatrix * vec4(place.xyz, 1.0)).xyz;
-  vLight = normalize(mat3(viewMatrix) * (mix(dayFrom, eveningFrom, evening) - w));
+  vec3 way;
+  lightFrom(w, vec3(0.0, 0.0, 1.0), way);
+  vLight = normalize(mat3(viewMatrix) * way + 1e-4);
   float c = cos(look.x), s = sin(look.x);
   vAt = position.xy * 2.0;
   vUv = mat2(c, s, -s, c) * position.xy * 0.7 + 0.5;

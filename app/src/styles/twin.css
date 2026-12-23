@@ -21,11 +21,29 @@
 .twin canvas:active {
   cursor: grabbing;
 }
+/* Where nothing may move: the view before, that goes away over the next. */
+.twin canvas.twin__was {
+  opacity: 1;
+  pointer-events: none;
+}
 .twin.is-ready canvas {
   opacity: 1;
 }
 .twin canvas:focus-visible + .twin__plates {
   box-shadow: inset 0 0 0 3px #fff;
+}
+/* With the keys Enter goes to what is under this. */
+.twin canvas:focus-visible + .twin__plates::after {
+  content: '';
+  position: absolute;
+  top: calc((100% + var(--over, 0px) - var(--under, 0px)) / 2);
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgb(14 20 26 / 0.6);
 }
 .twin__plates {
   position: absolute;
@@ -47,6 +65,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+/* What only the keys reach shows itself when they do. */
+.twin > button.unseen:focus-visible {
+  z-index: 1;
+  inset: 50% auto auto 50%;
+  width: auto;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--plate);
+  clip-path: none;
+  opacity: 1;
+  translate: -50%;
 }
 .twin__wait,
 .twin__none {
@@ -128,8 +159,7 @@
 .twin__rooms {
   display: flex;
   gap: 2px;
-  justify-self: center;
-  max-width: 100%;
+  min-width: 0;
   padding: 3px;
   border-radius: 999px;
   background: var(--plate);
@@ -198,14 +228,21 @@ button.twin__say {
   text-underline-offset: 3px;
 }
 
-.twin__tools {
-  position: absolute;
-  top: calc(116px + env(safe-area-inset-top));
-  right: 10px;
-  display: grid;
+.twin__row {
+  display: flex;
+  justify-content: space-between;
   gap: 8px;
+  max-width: 560px;
+  pointer-events: none;
 }
-.twin__tools .round {
+.twin__row > * {
+  pointer-events: auto;
+}
+.twin__tools {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+  border-radius: 999px;
   background: var(--plate);
 }
 .twin__who {
@@ -220,6 +257,11 @@ button.twin__say {
 }
 .twin__who .face:first-child:not(:only-child) {
   margin-bottom: 10px;
+}
+.twin__tools .round {
+  width: 42px;
+  height: 40px;
+  min-height: 0;
 }
 .twin__tools .round[aria-pressed='true'] {
   background: var(--ribbon-solid);
@@ -246,16 +288,51 @@ button.twin__say {
   text-align: center;
   pointer-events: none;
 }
+/* Over the picture, above what is always there. */
+.twin__word {
+  position: absolute;
+  inset: auto 10px 100%;
+  display: grid;
+  padding-bottom: 8px;
+  pointer-events: none;
+}
+.twin__hint--passes {
+  animation: passes 6s both;
+}
+@keyframes passes {
+  0%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  6%,
+  88% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+/* The way back. */
+.twin__way,
 .twin__out {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
   color: inherit;
   font: 600 14.5px var(--ui);
+}
+button.twin__way,
+.twin__out {
   pointer-events: auto;
 }
+/* While you type there is no room for it. */
+@media (max-height: 560px) {
+  .twin__way--found {
+    display: none;
+  }
+}
+.twin__way svg,
 .twin__out svg {
   width: 17px;
   height: 17px;
@@ -607,6 +684,12 @@ button.twin__say {
   font-weight: 600;
   line-height: 1.25;
 }
+.twin__found small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 400;
+}
 
 @media (min-width: 900px) {
   .twin {
@@ -615,9 +698,6 @@ button.twin__say {
   .twin__bottom {
     justify-items: center;
   }
-  .twin__tools {
-    top: calc(10px + env(safe-area-inset-top));
-  }
 }
 @media (max-height: 480px) {
   /* A phone on its side: everything in one row at the top and one at the bottom, the shelves between. */
@@ -625,7 +705,6 @@ button.twin__say {
     grid-template-columns: minmax(0, 330px) auto;
     justify-content: start;
     align-items: center;
-    padding-right: 170px; /* the tools */
   }
   .twin__say {
     grid-column: 1 / -1;
@@ -636,10 +715,6 @@ button.twin__say {
     justify-content: end;
     align-items: center;
     padding-bottom: 8px;
-  }
-  .twin__tools {
-    top: calc(8px + env(safe-area-inset-top));
-    grid-auto-flow: column;
   }
   .twin__card,
   .twin__talk {

@@ -71,8 +71,10 @@ const PLACES: Record<number, [x: number, y: number, wide: number, high: number, 
 
 const INK = '#2a2721';
 
-/** `w` by `h` metres, for whatever canvas it gets. It stops after every part, so others can go first. */
-export const printed = (w: number, h: number) => function* (pen: CanvasRenderingContext2D): Generator<void> {
+const TALL = 0.827; // metres: it was drawn for a face as high as this, and is pressed flat for a lower one
+
+/** `w` metres wide, for whatever canvas it gets. It stops after every part, so others can go first. */
+export const printed = (w: number, h = TALL) => function* (pen: CanvasRenderingContext2D): Generator<void> {
   const [W, H] = [pen.canvas.width, pen.canvas.height];
   const paper = pen.createLinearGradient(0, 0, W * 0.5, H);
   paper.addColorStop(0, '#d9d5bf');

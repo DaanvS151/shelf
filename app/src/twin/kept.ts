@@ -129,7 +129,7 @@ const sent = new Map<string, string>();
 function keepStill({ stage, shows }: Kept) {
   if (!shows?.whole) return;
   const { library, unit } = shows;
-  const [time, of] = [stage.wish, markOf(library, unit)];
+  const [time, of] = [stage.time, markOf(library, unit, stage.seen)];
   const key = unit.id + time;
   if ((sent.get(key) ?? unit.view?.[time]?.of) === of) return;
   sent.set(key, of);

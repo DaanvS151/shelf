@@ -4,6 +4,7 @@ import {
   BufferAttribute,
   CanvasTexture,
   Color,
+  DoubleSide,
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -12,7 +13,6 @@ import {
   Ray,
   ShaderMaterial,
   SRGBColorSpace,
-  Vector2,
   Vector3,
   Vector4,
   type Texture,
@@ -22,6 +22,9 @@ import type { Id } from '../data/types';
 import { chance, type Pose, type Solid, type Space } from './arrange';
 import { looksOf, type Looks } from './exposure';
 import { GOLD, LIGHT, nothing } from './light';
+import type { Taken } from './occupied';
+import { PROBES } from './probes';
+import { CASTER_FRAGMENT } from './sun';
 import type { RoomModel } from './room';
 
 export interface Atlas {
@@ -91,6 +94,8 @@ varying vec3 vMark;
 varying vec4 vCloth;
 varying float vFace;
 varying vec3 vSize;
+varying vec3 vLit, vAgainst, vGuess;
+${PROBES}
 
 vec2 turned(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 
@@ -123,6 +128,8 @@ void main() {
   vec4 w = modelMatrix * vec4(p + place.xyz, 1.0);
   vWorld = w.xyz;
   vNormal = n;
+  vLit = lightOn(probes, w.xyz + n * 0.02, n);
+  vAgainst = againstFront(vLit, w.xyz, vGuess);
   vLocal = position + vec3(0.5, 0.5, 1.0);
   vSize = dims.xyz;
   vFace = face;
@@ -140,9 +147,9 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 uniform sampler2D sheet, own, close;
-uniform sampler2D dayLight, eveningLight;
-uniform vec2 lightScale, unitSize;
-uniform vec3 dayOpen, eveningOpen, dayFrom, eveningFrom;
+uniform sampler2D front;
+uniform vec2 unitSize;
+varying vec3 vLit, vAgainst, vGuess;
 varying vec3 vWorld, vNormal, vLocal, vSize;
 varying vec2 vPicture, vClose, vSkin;
 varying vec3 vMark;
@@ -175,18 +182,13 @@ void main() {
     if (vFace < 4.5) inside *= smoothstep(0.0, 0.004 / vSize.z + fwidth(vLocal.z), 1.0 - vLocal.z);
     base = mix(cover * 0.8, base * mix(0.72, 1.0, smoothstep(0.0, 0.12, min(across, 1.0 - across))), inside);
   }
-  vec2 at = clamp(vWorld.xy / unitSize, 0.004, 0.996);
-  vec3 light = seenLight(unpack(texture2D(dayLight, at), lightScale.x), unpack(texture2D(eveningLight, at), lightScale.y));
-  vec3 open = seenLight(dayOpen, eveningOpen);
   // out in the room, or on top of the bookcase
   float out_ = max(smoothstep(0.02, 0.22, vWorld.z), smoothstep(-0.004, 0.004, vWorld.y - unitSize.y));
-  light = mix(light, open * 1.15, out_);
+  vec3 light = mix((texture2D(front, clamp(vWorld.xy / unitSize, 0.004, 0.996)).rgb + vGuess) * vAgainst, vLit, out_);
+  light = seenLight(light);
   vec3 n = normalize(vNormal);
-  // deeper in the shelf less light arrives; tops catch more than undersides
-  float reach = exp(min(vWorld.z + 0.03, 0.0) * mix(11.0, 5.0, max(n.y, 0.0)));
-  float facing = 0.42 + 0.58 * max(n.z, 0.0) + 0.34 * max(n.y, 0.0) - 0.2 * max(-n.y, 0.0);
-  // a round spine is lighter on the side of the window or the lamp
-  facing += 0.34 * n.x * normalize(mix(dayFrom, eveningFrom, evening) - vWorld).x;
+  // between the others less light arrives, the deeper the less; tops catch more than sides
+  float facing = mix(exp(min(vWorld.z + 0.03, 0.0) * mix(11.0, 5.0, max(n.y, 0.0))), 1.0, out_);
   if (vFace < 0.5) {
     // where two books touch hardly any light gets in, nor where one stands on its shelf
     vec2 edge = vec2(min(vLocal.x, 1.0 - vLocal.x) * vSize.x, vLocal.y * vSize.y);
@@ -194,15 +196,18 @@ void main() {
     vec2 shut = (1.0 - smoothstep(vec2(0.0), deep, edge)) * clamp(deep / (fwidth(edge) * 1.5 + 1e-6), 0.0, 1.0);
     facing *= (1.0 - 0.5 * shut.x * (1.0 - out_)) * (1.0 - 0.35 * shut.y * (1.0 - out_));
   }
-  light *= mix(reach, 1.0, out_) * facing * shadeAt(vWorld);
+  light *= facing * shadeAt(vWorld);
+  float sunny = dot(n, sunWay);
+  vec3 sunlit = sunny > 0.0 ? sunAt(vWorld, n) * sunny : vec3(0.0);
+  light += sunlit;
   vec3 seen = base * light;
   // a little sheen on the cloth
   vec3 v = normalize(cameraPosition - vWorld);
   float f = 0.035 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
   float glossy = vSkin.y > 0.5 && vSkin.y < 1.5 ? 1.7 : vSkin.y > 1.5 && vSkin.y < 2.5 ? 0.5 : 1.0;
-  if (vFace < 2.5) seen += mirror(reflect(-v, n), 3.4) * f * 0.45 * glossy * (vFace < 0.5 ? 1.0 : out_) * smoothstep(0.0, 0.25, light.g);
+  if (vFace < 2.5) seen += mirror(vWorld, reflect(-v, n), 3.4) * f * 0.45 * glossy * (vFace < 0.5 ? 1.0 : out_) * smoothstep(0.0, 0.25, light.g);
   // gold on cloth and leather catches what is before it
-  if (vFace < 0.5 && vSkin.y > 1.5) seen = gilded(seen, base / vMark.z, n, v, smoothstep(0.0, 0.3, light.g));
+  if (vFace < 0.5 && vSkin.y > 1.5) seen = gilded(seen, base / vMark.z, vWorld, n, v, smoothstep(0.0, 0.3, light.g));
   // looking for something: the rest steps back
   float back = max(-vMark.x, 0.0);
   seen = mix(seen, vec3(dot(seen, vec3(0.3, 0.55, 0.15))) * 0.22, back * 0.86);
@@ -231,6 +236,8 @@ const between = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export class Books {
   readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+  /** What they are drawn with to know where their shadows fall. */
+  readonly caster: ShaderMaterial;
   /** Where each book is right now. */
   readonly poses = new Map<Id, Pose>();
   private readonly place: InstancedBufferAttribute;
@@ -252,7 +259,7 @@ export class Books {
   private readonly rocking = { value: new Vector4(0, 0, 0, 0) };
   private readonly beat = { value: 0 };
 
-  constructor(readonly solids: Solid[], room: RoomModel, unit: { width: number; height: number }, atlas: Atlas | undefined, sheet: Texture | undefined, titles: (s: Solid) => string) {
+  constructor(readonly solids: Solid[], room: RoomModel, atlas: Atlas | undefined, sheet: Texture | undefined, titles: (s: Solid) => string) {
     const count = solids.length;
     const geometry = bookShape();
     geometry.instanceCount = count;
@@ -299,14 +306,6 @@ export class Books {
         sheet: { value: sheet ?? nothing },
         own: { value: own?.texture ?? nothing },
         close: { value: nothing },
-        dayLight: room.spines.day,
-        eveningLight: room.spines.evening,
-        lightScale: room.spines.scale,
-        unitSize: { value: new Vector2(unit.width, unit.height) },
-        dayOpen: { value: room.spines.open.day },
-        eveningOpen: { value: room.spines.open.evening },
-        dayFrom: { value: room.from.day },
-        eveningFrom: { value: room.from.evening },
         hop: this.hopping,
         rock: this.rocking,
         beat: this.beat,
@@ -314,8 +313,21 @@ export class Books {
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
     });
+    this.caster = new ShaderMaterial({ uniforms: material.uniforms, vertexShader: VERTEX, fragmentShader: CASTER_FRAGMENT, side: DoubleSide });
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
+  }
+
+  /** The space that each book takes up, for the shade behind and between them. */
+  get taken(): Taken[] {
+    return this.solids.flatMap((s) => {
+      const p = this.poses.get(s.id);
+      if (!p || s.id === this.away) return [];
+      const [t, h, deep] = [p.thick ?? s.size[0], s.size[1], s.size[2]];
+      const [c, n] = [Math.cos(p.yaw), Math.sin(p.yaw)];
+      // Turned round its own height, seen from the front: from its spine it runs back, and to one side.
+      return [{ x: p.x - (n * deep) / 2, y: p.y, wide: Math.abs(c) * t + Math.abs(n) * deep, high: h, roll: p.roll, front: Math.max(0, -p.z - (Math.abs(n) * t) / 2), back: -p.z + Math.abs(c) * deep + (Math.abs(n) * t) / 2 }];
+    });
   }
 
   /** How many times brighter this book is than its photo (see exposure.ts). */
@@ -476,14 +488,14 @@ export class Books {
     return best;
   }
 
-  /** The book at this spot on the front of the shelves; `slack` in metres for a thick finger. */
-  at(x: number, y: number, slack: number): Solid | undefined {
+  /** The book at this spot on the front of the shelves; `slack` in metres for a thick finger, `only`: one of these. */
+  at(x: number, y: number, slack: number, only?: Set<Id>): Solid | undefined {
     let best: Solid | undefined;
     let nearest = slack;
     let front = -Infinity; // of the ones right under the finger, the one you see
     for (const s of this.solids) {
       const p = this.poses.get(s.id);
-      if (!p || s.id === this.away) continue;
+      if (!p || s.id === this.away || (only && !only.has(s.id))) continue;
       let [dx, dy] = [x - p.x, y - p.y];
       let [w, h] = [p.thick ?? s.size[0], s.size[1]];
       if (p.yaw < -0.5) [dx, w] = [dx - s.size[2] / 2, s.size[2]];
@@ -506,6 +518,7 @@ export class Books {
   dispose() {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.caster.dispose();
     this.textures.forEach((t) => t.dispose());
   }
 }

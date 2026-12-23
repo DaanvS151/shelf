@@ -296,7 +296,7 @@ names and makes all of them doubtful.
 
 Rooms, bookcases, shelves, languages and sizes are data. A bookcase is an outline with openings in
 millimetres, whatever its shape; a book is a line with a thickness, at any angle. Code never knows
-a label, a room or a position. The two rooms that were modelled by hand are content, made by the scripts in
-`twin/` and found by the name that the bookcase carries. A place that nobody modelled gets a room that is drawn
+a label, a room or a position. The two rooms that were modelled are content: a description in `twin/rooms/`,
+found by the name that the bookcase carries. A place that nobody modelled gets a room that is drawn
 round its own measurements. Lost: tuning things to the photos we happen to have, which looks better
 today and works in one house.

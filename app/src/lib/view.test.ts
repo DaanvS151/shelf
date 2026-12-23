@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Library } from '../data/library';
 import type { Snapshot, Unit } from '../data/types';
-import { covered, fit, lay, markOf, nowIs, roomName, STILL, stillOf } from './view';
+import { covered, fit, lay, markOf, nowIs, roomName, seenIn, STILL, stillOf, type Seen } from './view';
 
 const unit = (id: string, room = 'r', more: Partial<Unit> = {}): Unit => ({
   id, room, label: id, name: `Bookcase ${id}`, kind: 'bookcase', width: 2400, height: 2300, depth: 300,
@@ -12,17 +12,19 @@ const library = (units: Unit[], items: Snapshot['items'] = []) =>
 const book = (id: string, order: number) => ({ id, kind: 'book', shelf: 'u-top', order, where: { room: '', unit: '', shelf: '', spot: '', label: '' } }) as Snapshot['items'][number];
 
 describe('where a kept picture goes', () => {
+  const aside = unit('aside', 'r', { view: { day: { image: 'd', of: '0123456789abcdef@-0.258,0.279,-0.38,0.186' } } });
+
   /** The middle and the size of the front of the bookcase in a picture that is laid out like this. */
-  const front = (at: ReturnType<typeof lay>, u: Unit) => {
+  const front = (at: ReturnType<typeof lay>, u: Seen) => {
     const k = at.width / STILL.width;
-    return { x: at.left + (STILL.width / 2) * k, y: at.top + ((STILL.height + STILL.top - STILL.bottom) / 2) * k, high: u.height * fit(u, STILL) * k };
+    return { x: at.left + (STILL.width / 2) * k, y: at.top + ((STILL.height + STILL.top - STILL.bottom) / 2) * k, high: (u.high - u.low) * fit(u, STILL) * k };
   };
 
   it.each([
     ['a tall phone', { width: 412, height: 430, top: 68, bottom: 80, side: 10 }],
     ['a small phone', { width: 360, height: 320, top: 68, bottom: 80, side: 10 }],
   ])('on %s it covers everything, and the bookcase is where the live room has it', (_, frame) => {
-    for (const u of [unit('wide'), unit('tall', 'r', { width: 1970, height: 3190 })]) {
+    for (const u of [unit('wide'), unit('tall', 'r', { width: 1970, height: 3190 }), aside].map((u) => seenIn(u, 'day'))) {
       const at = lay(u, covered(u, frame));
       expect(at.left).toBeLessThanOrEqual(0);
       expect(at.top).toBeLessThanOrEqual(0);
@@ -31,7 +33,7 @@ describe('where a kept picture goes', () => {
       const seen = front(at, u);
       expect(seen.x).toBeCloseTo(frame.width / 2);
       expect(seen.y).toBeCloseTo((frame.top + frame.height - frame.bottom) / 2);
-      expect(seen.high).toBeCloseTo(u.height * fit(u, frame));
+      expect(seen.high).toBeCloseTo((u.high - u.low) * fit(u, frame));
     }
   });
 
@@ -39,7 +41,7 @@ describe('where a kept picture goes', () => {
     ['a phone on its side', { width: 426, height: 264, top: 24, bottom: 64, side: 24 }],
     ['a very wide screen', { width: 1400, height: 300, top: 20, bottom: 60, side: 20 }],
   ])('on %s it comes nearer rather than leaving an edge bare, and the live room comes along', (_, frame) => {
-    const u = unit('u');
+    const u = seenIn(aside, 'day');
     const near = covered(u, frame);
     const at = lay(u, near);
     expect(at.width).toBeGreaterThanOrEqual(frame.width - 0.01);
@@ -47,7 +49,7 @@ describe('where a kept picture goes', () => {
     expect(at.top + at.height).toBeGreaterThanOrEqual(frame.height - 0.01);
     const seen = front(at, u);
     expect(seen.y).toBeCloseTo((near.top + frame.height - near.bottom) / 2);
-    expect(seen.high).toBeCloseTo(u.height * fit(u, near));
+    expect(seen.high).toBeCloseTo((u.high - u.low) * fit(u, near));
   });
 });
 
@@ -55,18 +57,26 @@ it('the lamp is on in the evening and at night', () => {
   expect([6, 7, 17, 18, 23].map(nowIs)).toEqual(['evening', 'day', 'day', 'evening', 'evening']);
 });
 
-it('the picture of this time of day is shown, or else the other one', () => {
-  const both = unit('u', 'r', { view: { day: { image: 'd', of: '' }, evening: { image: 'e', of: '' } } });
+it('the picture of this time of day is shown, or else the other one; none that was made from another spot', () => {
+  const of = markOf(library([unit('u')], []), unit('u'), { left: -0.5, right: 0.5, low: -0.4, high: 0.4 });
+  const at = (view: Unit['view']) => unit('u', 'r', { view });
+  const both = at({ day: { image: 'd', of }, evening: { image: 'e', of } });
   expect([stillOf(both, 'day'), stillOf(both, 'evening')]).toEqual(['d', 'e']);
-  expect(stillOf(unit('u', 'r', { view: { day: { image: 'd', of: '' } } }), 'evening')).toBe('d');
+  expect(stillOf(at({ day: { image: 'd', of } }), 'evening')).toBe('d');
+  expect(stillOf(at({ day: { image: 'd', of: of.replace(/,\d+$/, '') }, evening: { image: 'e', of } }), 'day')).toBe('e');
+  expect(stillOf(at({ day: { image: 'd', of: '0123456789abcdef@-0.5,0.5,-0.4,0.4' } }), 'day')).toBeUndefined();
   expect(stillOf(unit('u'), 'day')).toBeUndefined();
 });
 
 it('the mark changes with what stands there, and with nothing else', () => {
   const u = unit('u');
-  const mark = (at: Unit, items: Snapshot['items']) => markOf(library([at], items), at);
+  const seen = { left: -0.25, right: 0.28, low: -0.38, high: 0.1862 };
+  const mark = (at: Unit, items: Snapshot['items']) => markOf(library([at], items), at, seen);
   const before = mark(u, [book('a', 0), book('b', 1)]);
-  expect(before).toMatch(/^[0-9a-f]{16}$/);
+  expect(before).toMatch(/^[0-9a-f]{16}@/);
+  expect(before.length).toBeLessThanOrEqual(64); // as the server keeps it
+  expect(seenIn(unit('u', 'r', { view: { day: { image: 'd', of: before } } }), 'day')).toEqual({ ...seen, high: 0.186 });
+  expect(markOf(library([u], [book('a', 0), book('b', 1)]), u, { ...seen, left: -0.4 })).not.toBe(before);
   expect(mark({ ...u, name: 'Another name' }, [book('a', 0), book('b', 1)])).toBe(before);
   expect(mark(u, [book('b', 0), book('a', 1)])).not.toBe(before);
   expect(mark(u, [book('a', 0)])).not.toBe(before);

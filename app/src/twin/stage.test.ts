@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Item } from '../data/types';
 import type { Solid } from './arrange';
+import { Body } from './body';
 import { plainRoom } from './plain';
-import { picture } from './room';
+import { picture } from './picture';
 import { Stage, type Shown } from './stage';
 
 vi.mock('./plain', () => ({ plainRoom: vi.fn(() => Promise.reject(new Error('the plain room'))) }));
-vi.mock('./room', async (original) => ({ ...(await original<object>()), picture: vi.fn() }));
+vi.mock('./picture', () => ({ picture: vi.fn() }));
 vi.mock('./hero', () => ({
   Hero: class {
     turn = 0;
@@ -19,13 +20,13 @@ vi.mock('./hero', () => ({
 
 /** The part of a stage that a test needs: nothing here can draw. */
 const stage = (parts: object) =>
-  Object.assign(Object.create(Stage.prototype), { scene: { add: () => {}, remove: () => {} }, wake: () => {}, leave: () => {}, release: () => {}, within: (v: object) => v, orbit: {}, speed: {}, ...parts });
+  Object.assign(Object.create(Stage.prototype), { scene: { add: () => {}, remove: () => {} }, wake: () => {}, leave: () => {}, release: () => {}, ...parts });
 
 describe('the book in your hand', () => {
   const book = (title: string) => ({ solid: { id: 'b', size: [0.02, 0.2, 0.14], colour: '#445566', faceOut: false, item: {} as Item }, title, byline: '' });
 
   it('changes when somebody says what it is, and stays as it was turned', () => {
-    const on = stage({ room: {}, books: { poses: new Map([['b', {}]]), lightOf: () => 1, takeOut: vi.fn() } });
+    const on = stage({ room: {}, body: new Body(), books: { poses: new Map([['b', {}]]), lightOf: () => 1, takeOut: vi.fn() } });
     on.choose(book('Not recognised yet'));
     const before = on.hero;
     before.turn = 2;
@@ -99,25 +100,30 @@ describe('sharp spines', () => {
     vi.stubGlobal('devicePixelRatio', 2);
     const solids = Array.from({ length: 60 }, (_, n) => ({ id: `b${n}`, size: [0.03, 0.2, 0.14], item: {} }) as Solid);
     const look = vi.fn();
+    const body = new Body();
+    const lens = { width: 412, height: 860, top: 0, bottom: 0, right: 0, aim: 660 };
+    Object.assign(body, { place: { width: 1.8, height: 2, outline: [[0, 0], [1.8, 0], [1.8, 2], [0, 2]], left: -1, right: 3, back: 4, ceiling: 2.6, slope: 0, sights: [], blocks: [], walls: [], marks: [] }, now: lens, then: lens });
+    body.toShelf(0.4, 1, 0.8);
+    body.arrive();
+    body.grab(300, 430, 0);
+    for (let n = 1; n <= 5; n++) body.drag(300 - n * 16, 430, n * 16);
+    body.drop(82);
     const on = stage({
       books: { solids, fineness: () => 500 },
       closeUps: { look },
       shown: { unit: { width: 1800, height: 2000 }, spine: (s: Solid) => `/${s.id}` },
-      arrangement: { poses: new Map(solids.map((s, n) => [s.id, { x: n * 0.03, y: 0.1, roll: 0 }])) },
-      fov: 60,
-      sway: { yaw: 0, pitch: 0 },
+      arrangement: { poses: new Map(solids.map((s, n) => [s.id, { x: n * 0.03, y: 0.9, roll: 0 }])) },
+      sway: { side: 0, up: 0 },
+      width: 412,
       height: 860,
-      halfWide: () => 0.27,
-      halfTall: () => 0.5,
       fingers: new Map(),
-      insets: {},
-      rest: {},
-      goal: { x: 0.2, y: 0.1, z: 0, d: 0.5, yaw: 0, pitch: 0 },
-      view: { x: 0.2, y: 0.1, z: 0, d: 0.5, yaw: 0, pitch: 0 },
-      speed: { x: 1.2, y: 0 },
+      insets: { top: 0, bottom: 0, right: 0 },
+      rest: { top: 0, bottom: 0, right: 0 },
+      free: () => 1,
+      body,
     });
     for (let n = 0; n < 120; n++) on.move(1 / 60), on.lookCloser();
-    expect(on.goal.x).toBeGreaterThan(0.45);
+    expect(body.goal.x).toBeGreaterThan(0.6);
     const asked = look.mock.calls.map(([wanted]) => wanted.map((w: { id: string }) => w.id).sort().join());
     expect(asked[0]).not.toBe('');
     expect(new Set(asked).size).toBeLessThan(3); // it would be 19

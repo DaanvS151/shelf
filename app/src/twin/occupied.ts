@@ -1,0 +1,82 @@
+/**
+ * How full the shelves are: for every centimetre of the bookcase, how far books and ornaments stand
+ * round it and how deep they go. The bookcase is baked empty; this is what makes the wood behind and
+ * between the books dark. It is worked out from the books as they stand, so when one moves its
+ * shade moves along.
+ */
+import type { Space } from './arrange';
+
+export const CELL = 0.01;
+/** Standing on its shelf or lying: the middle of what you see from the front, its size and its slant, and from where to where it is deep. */
+export interface Taken {
+  x: number;
+  y: number;
+  wide: number;
+  high: number;
+  roll: number;
+  front: number;
+  back: number;
+}
+
+export interface Occupied {
+  width: number;
+  height: number;
+  /** Per cell: taken close by, taken in the wider surroundings, where it begins and where it ends (0 the front edge, 255 half a metre in). */
+  data: Uint8Array;
+}
+
+const DEEP = 0.5;
+
+/** The mean over a square round every cell; nothing beyond the shelf counts, so no board lets a shade through. */
+function spread(from: Float32Array, wide: number, high: number, reach: number): Float32Array {
+  let out = from;
+  for (const [n, m, step, line] of [[wide, high, 1, wide], [high, wide, wide, 1]]) {
+    const next = new Float32Array(out.length);
+    for (let j = 0; j < m; j++)
+      for (let i = 0; i < n; i++) {
+        let sum = 0;
+        for (let k = -reach; k <= reach; k++) sum += out[Math.min(n - 1, Math.max(0, i + k)) * step + j * line];
+        next[i * step + j * line] = sum / (2 * reach + 1);
+      }
+    out = next;
+  }
+  return out;
+}
+
+export function occupied(unit: { width: number; height: number }, spaces: Pick<Space, 'left' | 'right' | 'floor' | 'tallest'>[], taken: Taken[]): Occupied {
+  const [width, height] = [Math.ceil(unit.width / CELL), Math.ceil(unit.height / CELL)];
+  const data = new Uint8Array(width * height * 4);
+  for (const s of spaces) {
+    const [x0, x1] = [Math.max(0, Math.round(s.left / CELL)), Math.min(width, Math.round(s.right / CELL))];
+    const [y0, y1] = [Math.max(0, Math.round(s.floor / CELL)), Math.min(height, Math.round(s.tallest / CELL))];
+    const [wide, high] = [x1 - x0, y1 - y0];
+    if (wide <= 0 || high <= 0) continue;
+    const full = new Float32Array(wide * high);
+    const front = new Float32Array(wide * high);
+    const back = new Float32Array(wide * high);
+    for (const t of taken) {
+      if (t.x < s.left - 0.03 || t.x > s.right + 0.03 || t.y < s.floor - 0.03 || t.y > s.tallest + 0.03) continue;
+      const [c, n] = [Math.cos(t.roll), Math.sin(t.roll)];
+      const [ex, ey] = [(Math.abs(c) * t.wide + Math.abs(n) * t.high) / 2, (Math.abs(n) * t.wide + Math.abs(c) * t.high) / 2];
+      const to = (v: number, low: number, most: number) => Math.min(most, Math.max(0, Math.round(v / CELL) - low));
+      for (let j = to(t.y - ey, y0, high); j < to(t.y + ey, y0, high); j++)
+        for (let i = to(t.x - ex, x0, wide); i < to(t.x + ex, x0, wide); i++) {
+          const [dx, dy] = [(x0 + i + 0.5) * CELL - t.x, (y0 + j + 0.5) * CELL - t.y];
+          if (Math.abs(c * dx + n * dy) > t.wide / 2 + CELL / 2 || Math.abs(c * dy - n * dx) > t.high / 2 + CELL / 2) continue;
+          const at = j * wide + i;
+          full[at] = 1;
+          front[at] = Math.max(front[at], 1 - t.front / DEEP); // the one furthest forward
+          back[at] = Math.max(back[at], t.back / DEEP);
+        }
+    }
+    const [near, round, fore, aft] = [spread(full, wide, high, 1), spread(full, wide, high, 5), spread(front, wide, high, 2), spread(back, wide, high, 2)];
+    const sum = spread(full, wide, high, 2);
+    for (let j = 0; j < high; j++)
+      for (let i = 0; i < wide; i++) {
+        const at = j * wide + i;
+        const share = Math.max(sum[at], 1e-3);
+        data.set([near[at] * 255, round[at] * 255, sum[at] ? (1 - fore[at] / share) * 255 : 255, (aft[at] / share) * 255], ((y0 + j) * width + x0 + i) * 4);
+      }
+  }
+  return { width, height, data };
+}

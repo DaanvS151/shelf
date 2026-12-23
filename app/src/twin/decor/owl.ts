@@ -329,11 +329,11 @@ function castShadow(kit: Kit): (Mesh<PlaneGeometry, MeshBasicMaterial> & { fall:
     fall(from: Vector3, bird: Vector3, high: number, open: number) {
       dark.visible = high > 0.05;
       if (!dark.visible) return;
-      const light = kit.where.from[kit.where.mood.evening.value > 0.5 ? 'evening' : 'day'];
       // Straight on from the light, past the owl, to the front of the shelves.
       const [x, y, z] = [from.x + bird.x, from.y + bird.y + 0.05, from.z + bird.z];
-      const on = (0.003 - light.z) / Math.min(-0.05, z - light.z);
-      dark.position.set(light.x + (x - light.x) * on - from.x, light.y + (y - light.y) * on - from.y, 0.003 - from.z);
+      const way = kit.where.towards(new Vector3(x, y, z));
+      const on = Math.min(z - 0.003, 1.2) / Math.max(way.z, 0.3);
+      dark.position.set(x - way.x * on - from.x, y - way.y * on - from.y, 0.003 - from.z);
       dark.scale.set(0.07 + 0.17 * open + 0.1 * z, 0.09 + 0.08 * z, 1);
       // Beside the bookcase and above it there is nothing for it to fall on.
       const { width, height } = kit.where.unit;

@@ -1,0 +1,198 @@
+/**
+ * The things in a room that are only a shape: a table, a chair, a rug, a lamp. Each kind is one small
+ * file; where they stand is in the description of the room. Their light, their shade and their
+ * shadow follow from that (probes.ts, glow.ts, sun.ts), so moving one is a change of numbers.
+ */
+import { AdditiveBlending, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix4, Mesh, MeshBasicMaterial, MeshMatcapMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Box3 } from 'three';
+import type { Block } from './glow';
+import { fetched, finishes, footOf, lampsOf, placeOf, shapes, surface, type RoomModel, type ShapeFile, type ThingAt } from './room';
+
+interface ThingFile extends ShapeFile {
+  /** Boxes that are roughly its shape: from corner to corner, in its own coordinates, and how much light they keep (all of it if it isn't said). */
+  blocks: [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, solid?: number][];
+}
+
+/** Metres: what is lower only lies there. */
+export const FLAT = 0.02;
+
+export class Things {
+  readonly group = new Group();
+  private readonly kept: { dispose: () => void }[] = [];
+  private readonly made = new Map<string, { group: Group; blocks: ThingFile['blocks'] }>();
+  private gone = false;
+
+  constructor(private readonly room: RoomModel, private readonly signal: AbortSignal) {}
+
+  /** Brings in the ones that aren't living ornaments (`others`), and puts them in their places. */
+  async furnish(others: (kind: string) => boolean) {
+    await Promise.all(
+      this.room.things
+        .filter((t) => !others(t.kind) && !this.made.has(t.id))
+        .map((t) =>
+          this.make(t).catch((e: unknown) => {
+            if (!this.signal.aborted) console.warn(t.kind, e); // the room is fine without it
+          }),
+        ),
+    );
+    this.place();
+  }
+
+  private async make(thing: ThingAt) {
+    const at = `${import.meta.env.BASE_URL}rooms/things/${thing.kind}`;
+    const [file, blob] = await Promise.all([fetched(`${at}.json`, this.signal).then((r) => r.json() as Promise<ThingFile>), fetched(`${at}.bin`, this.signal).then((r) => r.arrayBuffer())]);
+    const looks = await finishes(file);
+    if (this.gone) return;
+    const { mood, lamps, light, things } = this.room;
+    const middle = new Vector3().setFromMatrixPosition(placeOf(thing, things));
+    const lamp = lamps.find((l) => l.id === thing.id);
+    const group = new Group();
+    let edged = false;
+    for (const { piece, geometry } of shapes(file, blob)) {
+      this.kept.push(geometry);
+      const [name, part] = piece.material.split('@');
+      const flat = lies(geometry);
+      const material = surface(mood, thing.front ? `${piece.material}@front` : piece.material, { ...looks[name], lamp, mirrors: light.mirrors(middle), shaded: piece.shade !== undefined, aside: this.room.aside(footOf(thing, this.room.things)), ...(flat && { flat, lit: mood.floor.value }) });
+      this.kept.push(material);
+      const mesh = new Mesh(geometry, material);
+      if (thing.front) mesh.renderOrder = 5;
+      if (part === 'hour' || part === 'minute')
+        mesh.onBeforeRender = () => {
+          const now = new Date();
+          const hours = now.getHours() + now.getMinutes() / 60;
+          mesh.rotation.z = -2 * Math.PI * (part === 'hour' ? hours / 12 : hours);
+          mesh.updateMatrixWorld();
+        };
+      group.add(mesh);
+      if (flat && !edged) {
+        const [line, dark] = [contact(geometry.boundingBox!), new MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false, vertexColors: true, toneMapped: false })];
+        this.kept.push(line, dark);
+        group.add(new Mesh(line, dark));
+        edged = true;
+      }
+    }
+    if (thing.light && lamp) group.add(this.glass(thing.light, lamp.gives));
+    group.matrixAutoUpdate = false;
+    this.made.set(thing.id, { group, blocks: file.blocks });
+    this.group.add(group);
+  }
+
+  /** Puts every thing where the description says, and takes away what isn't in it any more. */
+  place() {
+    const { things, lamps, light } = this.room;
+    const now = lampsOf(things);
+    for (const l of lamps) l.there = now.some(({ id }) => id === l.id);
+    for (const l of now) {
+      const known = lamps.find(({ id }) => id === l.id);
+      if (known) {
+        known.at.copy(l.at);
+        Object.assign(known, { watts: l.watts, colour: l.colour });
+      }
+      else lamps.push({ ...l, on: 0 });
+    }
+    const blocks: Block[] = [];
+    for (const [id, { group, blocks: own }] of this.made) {
+      const thing = things.find((t) => t.id === id);
+      group.visible = Boolean(thing);
+      if (!thing) continue;
+      group.matrix.copy(placeOf(thing, things));
+      group.updateMatrixWorld(true);
+      for (const [x0, y0, z0, x1, y1, z1, solid = 1] of own) {
+        if (y1 - y0 < FLAT) continue; // a rug takes no light from what stands round it
+        const middle = new Matrix4().makeTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        blocks.push({ to: group.matrix.clone().multiply(middle).invert(), half: new Vector3(x1 - x0, y1 - y0, z1 - z0).multiplyScalar(0.5), solid });
+      }
+    }
+    // The living ones don't tell their shape, but the description says how large they are.
+    for (const t of things) if (!this.made.has(t.id) && t.size) blocks.push({ to: placeOf(t, things).multiply(new Matrix4().makeTranslation(0, t.size[1] / 2, 0)).invert(), half: new Vector3(...t.size).multiplyScalar(0.42), solid: 1 });
+    light.blocks = blocks;
+    light.stirred();
+  }
+
+  /** The haze of light round a lamp, and the bulb if you see it: what else shines is a thin material. */
+  private glass({ at, bulb, face, aim = [0, -1, 0] }: NonNullable<ThingAt['light']>, gives: Vector3): Group {
+    const keep = <T extends { dispose: () => void }>(thing: T) => (this.kept.push(thing), thing);
+    const { mood } = this.room;
+    const lamp = new Group();
+    lamp.position.set(...at);
+    if (bulb || face) {
+      const glass = keep(new MeshMatcapMaterial({ matcap: keep(frosted()) }));
+      const ball = new Mesh(keep(new SphereGeometry(bulb ?? face, 20, 14)), glass);
+      if (face) {
+        ball.scale.z = 0.12;
+        ball.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), new Vector3(...aim).normalize());
+      }
+      ball.onBeforeRender = () => {
+        const [e, day] = [gives.x, 0.1 + 0.6 * mood.sky.value.y];
+        glass.color.setRGB(day + 5 * e, day + 3.5 * e, 0.96 * day + 1.7 * e);
+      };
+      lamp.add(ball);
+    }
+    const haze = keep(new SpriteMaterial({ map: keep(halo()), blending: AdditiveBlending, depthWrite: false, transparent: true }));
+    const sprite = new Sprite(haze);
+    const eye = new Vector3();
+    sprite.onBeforeRender = (_renderer, _scene, camera) => {
+      haze.opacity = Math.min(1, 0.9 * gives.x);
+      // It hangs in the air before the lamp, equally large to the eye: otherwise a ceiling cuts it off in a straight line.
+      lamp.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
+      const nearer = Math.min(0.9 / eye.length(), 0.4);
+      sprite.position.copy(eye).multiplyScalar(nearer);
+      sprite.scale.setScalar(1.7 * (1 - nearer));
+      sprite.updateMatrixWorld();
+    };
+    lamp.add(sprite);
+    return lamp;
+  }
+
+  dispose() {
+    this.gone = true;
+    this.kept.forEach((k) => k.dispose());
+  }
+}
+
+/** A rug: it has the light of the floor under it. */
+function lies(geometry: BufferGeometry): boolean {
+  geometry.computeBoundingBox();
+  const size = geometry.boundingBox!.getSize(new Vector3());
+  return size.y < 0.03 && size.x > 0.5 && size.z > 0.5 && geometry.boundingBox!.min.y < 0.03;
+}
+
+/** Where a rug lies on the floor it is dark: a thin line that fades within two centimetres. */
+function contact({ min, max }: Box3): BufferGeometry {
+  const ring = (out: number) => [[min.x - out, min.z - out], [max.x + out, min.z - out], [max.x + out, max.z + out], [min.x - out, max.z + out]].flatMap(([x, z]) => [x, 0.0012, z]);
+  const line = new BufferGeometry();
+  line.setAttribute('position', new Float32BufferAttribute([...ring(-0.004), ...ring(0.02)], 3));
+  line.setAttribute('color', new Float32BufferAttribute([0.55, 0].flatMap((dark) => Array(4).fill([1, 1, 1, dark]).flat()), 4));
+  line.setIndex([0, 1, 2, 3].flatMap((a) => [a, (a + 1) % 4, a + 4, (a + 1) % 4, ((a + 1) % 4) + 4, a + 4]));
+  return line;
+}
+
+/** Frosted glass as it is lit from the window side: light at the top left, darker round the edge. */
+function frosted(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const draw = canvas.getContext('2d')!;
+  const round = draw.createRadialGradient(24, 20, 2, 32, 32, 34);
+  round.addColorStop(0, '#fff');
+  round.addColorStop(0.6, '#f4f1ec');
+  round.addColorStop(1, '#c4bfb7');
+  draw.fillStyle = round;
+  draw.fillRect(0, 0, 64, 64);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
+function halo(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const draw = canvas.getContext('2d')!;
+  const fall = draw.createRadialGradient(64, 64, 0, 64, 64, 64);
+  fall.addColorStop(0, 'rgba(255,214,160,0.9)');
+  fall.addColorStop(0.08, 'rgba(255,190,120,0.36)');
+  fall.addColorStop(0.22, 'rgba(255,175,100,0.12)');
+  fall.addColorStop(0.5, 'rgba(255,165,90,0.035)');
+  fall.addColorStop(1, 'rgba(255,160,80,0)');
+  draw.fillStyle = fall;
+  draw.fillRect(0, 0, 128, 128);
+  return new CanvasTexture(canvas);
+}

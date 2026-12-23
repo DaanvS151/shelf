@@ -1,6 +1,8 @@
 /** A small stage for one ornament on its own page: turn it with a finger, tap it and see. */
-import { CanvasTexture, Color, CustomToneMapping, EquirectangularReflectionMapping, Group, PerspectiveCamera, RepeatWrapping, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer } from 'three';
-import { moods, nothing, type Time } from '../light';
+import { evenly, type Three } from '../probes';
+import { CanvasTexture, CustomToneMapping, EquirectangularReflectionMapping, Group, PerspectiveCamera, RepeatWrapping, Scene, SRGBColorSpace, Texture, Vector3, WebGLRenderer } from 'three';
+import { tune } from '../hours';
+import { moods, type Time } from '../light';
 import { maker } from './index';
 import { Kit, clamp, type Ornament, type Spec, type Where } from './kit';
 import { Sounds } from './sound';
@@ -36,7 +38,7 @@ export class Figure {
     this.renderer.toneMappingExposure = 1.25;
     this.renderer.setClearColor(0, 0);
     this.scene.add(this.table);
-    this.mood.evening.value = time === 'evening' ? 1 : 0;
+    tune(this.mood, time === 'evening' ? 20 : 13);
     this.listen();
     void this.fill(spec);
     if (import.meta.env.DEV) Object.assign(window, { figure: this }); // to look at one moment of it (see advance)
@@ -57,16 +59,17 @@ export class Figure {
 
   private async fill(spec: Spec) {
     const { mood } = this;
-    mood.dayAround.value = this.studio(['#f4f7fb', '#8fa3b5', '#2e3b46'], '#ffffff');
-    mood.eveningAround.value = this.studio(['#6d5a4a', '#4a3b33', '#1c1a1c'], '#ffd9a0');
-    mood.aroundScale.value.set(1.5, 1.35);
-    const where: Where = {
-      mood,
-      spines: { day: { value: nothing }, evening: { value: nothing }, scale: { value: new Vector2(1, 1) }, open: { day: new Color(0.78, 0.8, 0.83), evening: new Color(0.74, 0.5, 0.31) } },
-      unit: { width: 1, height: 1 },
-      from: { day: new Vector3(-1.4, 1.8, 2.2), evening: new Vector3(1.1, 1.6, 1.5) },
-      alone: true,
-    };
+    const evening = mood.evening.value > 0.5;
+    mood.around.value = evening ? this.studio(['#6d5a4a', '#4a3b33', '#1c1a1c'], '#ffd9a0') : this.studio(['#f4f7fb', '#8fa3b5', '#2e3b46'], '#ffffff');
+    // A window on the left by day, a lamp on the right in the evening, and a table that throws a little back.
+    const sides: Three[] = evening
+      ? [[1, 0.6, 0.32], [0.3, 0.2, 0.15], [0.9, 0.58, 0.34], [0.2, 0.12, 0.08], [0.85, 0.55, 0.32], [0.2, 0.16, 0.16]]
+      : [[0.4, 0.44, 0.5], [1, 1.02, 1.05], [1, 1.03, 1.08], [0.25, 0.25, 0.26], [0.8, 0.82, 0.85], [0.3, 0.33, 0.38]];
+    const light = evenly(sides);
+    this.lit.push(light);
+    mood.probes.value = light;
+    const way = new Vector3(evening ? 1.1 : -1.4, 1.6, evening ? 1.5 : 2.2).normalize();
+    const where: Where = { mood, unit: { width: 1, height: 1 }, towards: () => way, alone: true };
     const kit = new Kit(where, this.sounds, matchMedia('(prefers-reduced-motion: reduce)').matches, (text) => this.hooks.say(text));
     this.kit = kit;
     try {

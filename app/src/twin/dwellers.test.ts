@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Block, Space } from './arrange';
-import { spotOn } from './dwellers';
+import { fits, spotOn } from './dwellers';
 
 const shelf = (over: Partial<Space> = {}): Space => ({ shelf: 's', left: 0, right: 0.8, floor: 1, tallest: 1.3, roof: () => 1.3, ...over });
 const book = (n: number, left: number, right: number, high: number): Block => ({ id: `b${n}`, left, right, low: 1, high });
@@ -27,5 +27,11 @@ describe('where a paper figure stands', () => {
     const spot = spotOn(shelf({ roof: (x) => 1 + x * 0.35 }), [], [])!;
     expect(spot.x).toBeGreaterThan(0.7);
     expect(spot.foot + spot.high).toBeLessThan(1 + (spot.x - 0.04) * 0.35);
+  });
+
+  it('makes somebody with a broad book smaller at the side of a bookcase, not in the middle', () => {
+    const spot = { shelf: 's', x: 0.055, foot: 0, high: 0.25 };
+    expect(fits('gandalf', spot, { left: 0, right: 0.8 }, false)).toBeLessThan(0.24);
+    expect(fits('gandalf', { ...spot, x: 0.4 }, { left: 0, right: 0.8 }, false)).toBe(0.25);
   });
 });
