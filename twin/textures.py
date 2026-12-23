@@ -153,8 +153,9 @@ def clock(width=640, height=960) -> Image.Image:
 
 
 def chessboard(size=768) -> Image.Image:
-    dark = np.asarray(wood(size, "#5b3520", "#2f1a10", "#1c0f08", 9, 31, 2), float)
-    light = np.asarray(wood(size, "#d9b26b", "#b98845", "#8a5a2a", 9, 32, 1), float)
+    # Neither as dark as the ebony men nor as pale as the boxwood ones: every man has to stand out on both.
+    dark = np.asarray(wood(size, "#6f4d3d", "#58392c", "#3e291f", 9, 31, 2), float)
+    light = np.asarray(wood(size, "#b09a7e", "#9d8465", "#7d6448", 9, 32, 1), float)
     table = np.asarray(wood(size, "#3a251b", "#1f130e", "#120a07", 7, 33, 2), float)
     y, x = np.mgrid[0:size, 0:size] / size
     m = 0.155

@@ -161,7 +161,7 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
 
   // ------------------------------------------------------------------- a game with somebody
 
-  const marks = alone ? undefined : new Marks(kit);
+  const marks = alone ? undefined : new Marks(kit, edge);
   if (marks) group.add(marks.group);
   const opponent = new Opponent();
   kit.keep({ dispose: () => opponent.leave() });
@@ -173,6 +173,7 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
   // What the engine is asked, and what it said. An answer to an earlier question comes too late.
   let [asked, answer, pause]: [number, [Square, Square] | undefined, number] = [0, undefined, 0];
   let thinks = false;
+  let lamp = 0; // the light over the board comes on when somebody sits down
   if (match.begun) men.stand(match, true);
 
   /** Everybody to where the game stands. Who goes there at once doesn't move, and is drawn again all the same. */
@@ -343,6 +344,13 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
         moving = true;
       }
       if (mode === 'watch' && !moving) sit();
+      const to = mode === 'rest' ? 0 : 1;
+      if (marks && lamp !== to) {
+        lamp = kit.calm || Math.abs(to - lamp) < 0.01 ? to : lamp + (to - lamp) * (1 - Math.exp(-dt * 5));
+        marks.shine(lamp);
+        wood.uniforms.colour.value.setScalar(1 + 0.6 * lamp);
+        moving = true;
+      }
       if (thinks) {
         if (!moving) pause -= dt;
         if (answer && !moving && pause <= 0) {
@@ -371,15 +379,15 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
     // In the room: as whoever has White sees it.
     get view() {
       const { x, y, z } = group.position;
-      return alone ? { x: 0, y: 0, z: 0, d: 1, yaw: 0.22, pitch: 0.74 } : { x, y, z, d: mode === 'match' ? 0.8 : 0.99, yaw: group.rotation.y, pitch: mode === 'match' ? 0.98 : 0.72 };
+      return alone ? { x: 0, y: 0, z: 0, d: 1, yaw: 0.22, pitch: 0.74 } : { x, y, z, d: mode === 'match' ? 0.76 : 0.99, yaw: group.rotation.y, pitch: mode === 'match' ? 1.1 : 0.72 };
     },
   };
 }
 
-/** Light wood and ebony, and no two quite the same. */
+/** Boxwood and ebony, and no two quite the same. */
 function tone({ white }: Man, n: number): Color {
   const v = 0.9 + 0.2 * chance(n + 0.3);
-  return white ? new Color(0.35 * v, 0.146 * v, 0.057 * v) : new Color(0.024 * v, 0.019 * v, 0.017 * v);
+  return white ? new Color(0.95 * v, 0.8 * v, 0.56 * v) : new Color(0.034 * v, 0.03 * v, 0.031 * v);
 }
 
 /** The way to the light. */

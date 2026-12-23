@@ -15,7 +15,7 @@ export interface Frame {
 /** The pictures that are kept: ample round the bookcase, so that every screen finds its own part in them. */
 export const STILL: Frame = { width: 1440, height: 1280, top: 280, bottom: 325, side: 170 };
 /** Raise this when the rooms are drawn in another way, and every picture is made again. */
-const LOOK = 3;
+const LOOK = 4;
 
 /** How large a millimetre on the front is in a frame. */
 export const fit = ({ width, height }: Pick<Unit, 'width' | 'height'>, f: Frame) => Math.min((f.width - 2 * f.side) / width, (f.height - f.top - f.bottom) / height);

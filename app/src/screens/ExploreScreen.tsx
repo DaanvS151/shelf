@@ -396,7 +396,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           {time === 'day' ? <Moon /> : <Sun />}
         </button>
         <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(persona.room)}`} aria-pressed={talking} onClick={openTalk}>
-          <Faces room={persona.room} size={persona.room.length > 1 ? 24 : 44} most={2} />
+          <Faces room={persona.room} size={persona.room.length > 1 ? 28 : 44} most={2} />
         </button>
       </div>
 

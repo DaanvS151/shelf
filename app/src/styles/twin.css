@@ -211,6 +211,16 @@ button.twin__say {
 .twin__who {
   overflow: hidden;
 }
+/* Two of them stand one before the other, inside the circle. */
+.twin__who .face:not(:only-child) {
+  border-radius: 50%;
+}
+.twin__who .face + .face {
+  margin: 10px 0 0 -18px;
+}
+.twin__who .face:first-child:not(:only-child) {
+  margin-bottom: 10px;
+}
 .twin__tools .round[aria-pressed='true'] {
   background: var(--ribbon-solid);
   outline: 3px solid var(--ribbon-solid);

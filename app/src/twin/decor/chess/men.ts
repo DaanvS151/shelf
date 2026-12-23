@@ -333,6 +333,8 @@ export class Men {
   private beside(white: boolean, count: number): Place {
     const side = white ? -1 : 1;
     const n = white ? count : count + 32;
+    // Beside a game with somebody they stand in one line, so all of them stay in the picture.
+    if (this.chapter === 'match') return { at: new Vector3(side * (count % 2 ? 0.2315 : 0.2215), 0, side * (0.197 - count * 0.0263)), turn: (chance(n) - 0.5) * 2 + (white ? 0 : Math.PI) };
     return { at: new Vector3(side * (count % 2 ? Math.min(this.edge - 0.017, 0.26) : 0.222), 0, side * (0.186 - count * 0.04)), turn: (chance(n) - 0.5) * 2 + (white ? 0 : Math.PI) };
   }
 
