@@ -602,6 +602,9 @@ export class Library {
     return hits.filter((hit) => {
       if (hit.kind === 'missing') {
         const name = sortable(hit.volume.title);
+        // A book that has just been added is here before anyone has told its series.
+        const writers = this.writersOf(hit.series);
+        if (hits.some((h) => h.kind === 'book' && sortable(h.book.work.title) === name && h.book.authors.some((a) => writers.includes(a.name)))) return false;
         return !missing.has(name) && missing.add(name);
       }
       if (hit.kind !== 'unknown') return true;

@@ -137,6 +137,14 @@ describe('search', () => {
     expect(said('thud')).toEqual(['unknown Thud!']);
   });
 
+  it('does not call a book missing that is here and has no series yet', () => {
+    const shelf = library({
+      ...books(['Going Postal', 'Terry Pratchett'], ['Mort', 'Terry Pratchett']),
+      series: [{ id: 'd', name: 'Discworld', volumes: [{ title: 'Mort', number: 4 }, { title: 'Going Postal', number: 33, work: 'Going Postal' }] }],
+    });
+    expect(shelf.search('mort').map((h) => h.kind)).toEqual(['book']);
+  });
+
   it('gives a side story only for its own name, and a volume of two series once', () => {
     const volumes = [{ title: 'Mort', number: 4 }, { title: 'Troll Bridge', extra: true }];
     const set = library({ series: [{ id: 'd', name: 'Discworld', volumes }, { id: 'death', name: 'Discworld: Death', volumes: [volumes[0]] }] });
