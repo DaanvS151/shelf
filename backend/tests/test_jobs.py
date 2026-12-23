@@ -309,6 +309,17 @@ async def test_sharpening_goes_on_after_a_start(work, monkeypatch):
     assert asked.count(work.home.library) == 2  # after that a scan or the night asks for it
 
 
+async def test_a_library_is_sharpened_by_one_job_at_a_time(work, monkeypatch):
+    """Two would take the same spines, and keep every core of a small server busy for nothing."""
+    monkeypatch.setattr(work.services.settings, "sharpen", True)
+    await work.services.jobs.sharpen(work.home.library)
+    jobs = work.services.jobs.app.job_manager
+    worker = await jobs.register_worker()
+    assert await jobs.fetch_job(queues=None, worker_id=worker)
+    await work.services.jobs.sharpen(work.home.library)  # a scan asks for it meanwhile
+    assert await jobs.fetch_job(queues=None, worker_id=worker) is None
+
+
 async def test_finished_jobs_are_not_kept_for_ever(database_url, tmp_path):
     """There are some hundred a day, and a backup takes them all along."""
     settings = Settings(database_url=database_url, storage_dir=str(tmp_path), run_jobs=False)

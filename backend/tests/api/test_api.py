@@ -153,11 +153,11 @@ def phone(database_url, storage_dir):
     app = create_app(settings, router=router, transport=web.transport())
     with TestClient(app, base_url="https://shelf.test") as client:
         with app.state.services.sessions.begin() as db:
-            library, (owner, _) = create_library(db, "Home", ["Daan", "Partner"])
+            library, (owner, _) = create_library(db, "Home", ["Ann", "Partner"])
             link = access.sign_in_link(db, library.id, owner.id)
         assert client.get("/api/snapshot").status_code == 401
         joined = client.post("/api/join", json={"link": link, "device": "Pixel"})
-        assert joined.json() == {"name": "Daan", "library": "Home"}
+        assert joined.json() == {"name": "Ann", "library": "Home"}
         assert client.post("/api/join", json={"link": link}).status_code == 403  # works once
         yield Phone(client, router, web)
 

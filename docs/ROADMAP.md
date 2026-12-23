@@ -240,8 +240,6 @@ place and photo code doesn't know what a book is, beyond a thickness and a lengt
 ## Small, and useful soon
 
 - **Keep photos that couldn't be sent.** They are only in memory, so closing the app loses them.
-- **Bring over what was changed in the preview.** Every decision made there is written down in a
-  list that the server can't read yet.
 - **A quicker second scan.** Every photo is read from beginning to end, also when nothing changed.
   Comparing it with the previous photo first would leave only what is new.
 - **Say when there is no model.** With a cloud key but no internet a photo is given up after three
@@ -270,4 +268,5 @@ the whole catalogue. MCP for other programs.
 the evening, and a simple room for every other bookcase.
 
 **Around it.** Signing in with a link, two people, nightly look-ups for details and new volumes,
-backups, a preview that keeps what you change, and tests of all of it.
+backups, a preview that keeps what you change and a way to bring that into the library, and tests of
+all of it.

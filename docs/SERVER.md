@@ -29,7 +29,7 @@ Commands are for PowerShell. From step 3 on, run them in the folder `C:\Shelf\in
 
 | | |
 |---|---|
-| Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, and about 15 GB free on the Windows drive is comfortable |
+| Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, of which Shelf takes at most 2, and about 15 GB free on the Windows drive is comfortable |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Keep the choice for WSL 2. Then Settings, General: switch on **Start Docker Desktop when you sign in to your computer** |
 | [Git](https://git-scm.com/download/win) | The standard choices are fine |
 | [Tailscale](https://tailscale.com/download) | On the server and on both phones |
@@ -58,6 +58,7 @@ Every line in `.env` is explained in the file. These matter now:
 |---|---|
 | `POSTGRES_PASSWORD` | Required. A long row of letters and digits; you never have to type it again. Choose it before the first start |
 | `TZ` | Your time zone, for the time of the nightly backup and the date on a loan |
+| `SHELF_PORT` | Leave it at 8000, unless `Get-NetTCPConnection -LocalPort 8000` shows that another program has it. With another number, use that one in step 5 too |
 | `BACKUP_FOLDER` | Preferably a folder on another drive, such as `D:/Shelf backups`, with forward slashes. The folder is made; whatever else is on that drive stays as it is |
 | `LOCAL_MODEL_URL`, `LOCAL_MODEL` | Where Strata listens and what it calls the model |
 | `OPENROUTER_API_KEY` | Optional. With a key, Muse Ember steps in when the local model doesn't answer; that costs money, and the photo or question then leaves the house. Without one, photos wait for the local model |
@@ -77,7 +78,7 @@ backup. `http://localhost:8000` on the server now shows the welcome page.
 
 ### Bring over the library made elsewhere
 
-On the computer where it is now, in the folder `backend`:
+On the computer where it is now, in the folder `backend`, with the settings that the app has there:
 
 ```sh
 uv run shelf backup shelf.zip
@@ -93,7 +94,8 @@ docker compose start app
 ```
 
 It answers with the number of books and pictures. The people come along as well. If there are books
-on the server already, it refuses and changes nothing.
+on the server already, it refuses and changes nothing. The first ten minutes the processor is busy
+with the spines for the 3D rooms; the app can be used meanwhile.
 
 ### Or start with an empty one
 
@@ -166,7 +168,8 @@ docker compose up -d --build
 ```
 
 The library stays. Phones show "There is a new version of Shelf"; press **Use it**. Each update
-leaves an old image of about 1 GB behind, which `docker image prune` clears away.
+leaves an old image of about 1 GB behind, which `docker image prune` clears away. What was kept to
+build faster grows as well; `docker builder prune` clears that.
 
 ## Backups
 
@@ -263,7 +266,7 @@ docker compose logs --tail 60 app
 | `fill it in, in the file .env in this folder` | There is no password in `.env`, or Notepad saved the file as `.env.txt` |
 | Docker doesn't answer | Start Docker Desktop and wait until it says that it is running |
 | An error about `configs` or `content` | Docker Desktop is too old; update it |
-| `port is already allocated`, or access to it is forbidden | Choose another `SHELF_PORT`, run `docker compose up -d`, and repeat `tailscale serve` with that port |
+| The port is not available, already allocated or in use, or access to it is forbidden | Choose another `SHELF_PORT`, run `docker compose up -d`, and repeat `tailscale serve` with that port |
 | `password authentication failed` | `POSTGRES_PASSWORD` was changed after the first start. Put the old one back, or give the database the new one: `docker compose exec db psql -U shelf -c "ALTER USER shelf PASSWORD 'the-new-one'"` |
 | It works on the server, not on a phone | Is Tailscale on, on the phone? Is it the full https address? Does `tailscale serve status` on the server show it? |
 | The camera doesn't open | The address has to start with https. Then look at the permissions for the site in Chrome |
@@ -278,6 +281,9 @@ docker compose logs --tail 60 app
 `docker compose restart` never harms the library.
 
 ## What never to do
+
+**Don't put it on the open internet:** no `tailscale funnel`, and no open port in the router. With
+`tailscale serve` only your own network can knock.
 
 The library lives in two Docker volumes, `shelf_database` and `shelf_pictures`. They survive a
 restart, an update and `docker compose down`. These destroy them, so never do them without a fresh

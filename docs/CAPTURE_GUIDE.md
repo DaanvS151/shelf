@@ -57,8 +57,8 @@ large, soft light helps on the low shelves.
   knows which shelf it sees. Use the phone's own camera for steps 2, 3 and 4.
 - *It doesn't run yet:* use the phone's own camera for everything, and [give the app the photos
   later](#giving-the-photos-to-the-app-later).
-- *The preview on claude.ai* can read shelves too. What you do there doesn't come along to the app at
-  home yet, so keep the photos.
+- *The preview on claude.ai* can read shelves too. What you do there comes along to the app at
+  home, with small pictures of the spines. Keep the photos: the app at home reads them more carefully.
 
 ## 1. Measure
 
@@ -237,8 +237,8 @@ Clear the phone only when the copies open.
 
 ### Answer the open questions
 
-Fifteen books were read, but the app isn't sure of them, and new photos bring new questions. The
-number on the **Scan** tab counts them. Look at the spine and choose **Yes, that's it**, **Another
+New photos bring books that were read, but that the app isn't sure of. The number on the **Scan**
+tab counts them. Look at the spine and choose **Yes, that's it**, **Another
 book** or **Not a book**. If you know something that helps, use **Give the checker a hint**: "the
 Afrikaans one", or "volume 2 of the set next to it". They can wait; nothing depends on them.
 

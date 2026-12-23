@@ -56,8 +56,7 @@ services:
       SHELF_SPEAKING_MODEL: ${SHELF_SPEAKING_MODEL:-kokoro}
       SHELF_SPEAKING_VOICE: ${SHELF_SPEAKING_VOICE:-bf_emma}
     configs:
-      - source: models
-        target: /shelf/backend/config/models.yaml
+      - &models { source: models, target: /shelf/backend/config/models.yaml }
       - source: empty-house
         target: /shelf/empty-house.json
     volumes:
@@ -80,6 +79,7 @@ services:
     pull_policy: never # it is the image made for the app
     depends_on:
       db: { condition: service_healthy }
+    configs: [*models] # for shelf bring
     volumes:
       - pictures:/pictures
       - type: bind
@@ -128,3 +128,4 @@ configs:
         spine_reader: &order {chain: [local${OPENROUTER_API_KEY:+, muse-ember}]}
         verifier: *order
         librarian: *order
+        detective: {chain: [local]} # many calls for each shelf, so never in the cloud

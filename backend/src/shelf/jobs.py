@@ -83,7 +83,8 @@ class Jobs:
 
     async def sharpen(self, library_id: uuid.UUID) -> None:
         if self.services.settings.sharpen:
-            await self._once("sharpen", f"sharpen:{library_id}", library_id=str(library_id))
+            key = f"sharpen:{library_id}"  # also the lock: two at once would do the same spines
+            await self._once("sharpen", key, lock=key, library_id=str(library_id))
 
     async def investigate(self, library_id: uuid.UUID, shelf_id: uuid.UUID | None = None) -> bool:
         """Look again at the spines without a name. False when no model was chosen for that."""

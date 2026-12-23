@@ -406,7 +406,8 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
       const [x, , deep] = project(body.view, phone, sight.at);
       if (to) {
         expect(Math.abs(x - 206)).toBeLessThan(4);
-        expect(Math.abs((sight.wide * phone.aim) / deep / phone.width - (sight.name === 'picture' ? 0.75 : 0.88))).toBeLessThan(0.13);
+        const backToTheWall = Math.min(body.view.x - place.left, place.right - body.view.x) < 0.31; // a wide window in a narrow room
+        expect(Math.abs((sight.wide * phone.aim) / deep / phone.width - (sight.name === 'picture' ? 0.75 : 0.88))).toBeLessThan(backToTheWall ? 0.3 : 0.13);
         expect(place.blocks.every(() => between(place, [body.view.x, 1.5, body.view.z], [body.view.x, 1.5, body.view.z]).size === 0)).toBe(true);
         expect(body.at).toBe('away');
         body.toSight(sight); // once more: back

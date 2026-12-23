@@ -787,9 +787,11 @@ reads more carefully.
 - The latest five scans can be undone, also after a reload. With a newer library they can't any more.
 - **More, Start again** throws all of it away.
 
-Every decision is also written down in a list, so that it could be brought into the real library
-later. Nothing reads that list yet. So keep the photos you scan in the preview: at home you give them
-to the app once more.
+`shelf bring` puts these changes into the real library. [`kept.py`](../backend/src/shelf/services/kept.py)
+reads the documents of the page, and [`bring.py`](../backend/src/shelf/services/bring.py) lays every
+change next to three things: the library the preview began with, the library now, and what came along
+before. What somebody changed at home since stays, and is reported. All of it happens, or nothing.
+Pictures from the preview are small, so keep the photos you scan there.
 
 ## Limits to know about
 

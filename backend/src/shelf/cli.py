@@ -293,6 +293,59 @@ def preview_data(
 
 
 @app.command()
+def bring(
+    where: Annotated[
+        Path, typer.Argument(help="Folder (or file) with the documents of the page's database")
+    ],
+    library_export: Annotated[
+        Path | None,
+        typer.Option(help="data/library.json of that preview; default: library.json next to them"),
+    ] = None,
+    person: Annotated[
+        str | None, typer.Option(help="Whose changes; default: whose preview it was")
+    ] = None,
+    trying: Annotated[bool, typer.Option("--try", help="Say what would happen, and stop")] = False,
+) -> None:
+    """Bring over what was changed in the preview. Twice does no harm."""
+    from shelf.services.bring import bring as bring_over
+    from shelf.services.kept import read_kept
+    from shelf.services.scans import ScanError
+    from shelf.wiring import running_services
+
+    async def run() -> None:
+        kept = read_kept(where, library_export)
+        async with running_services() as services:
+            done = await asyncio.to_thread(
+                bring_over,
+                services.engine,
+                services.storage,
+                services.router,
+                services.resolver,
+                kept,
+                person=person,
+                trying=trying,
+            )
+        if kept.older:
+            typer.echo("The last save there is damaged, so this is the one before it.")
+        would = "Would come along" if trying else "Came along"
+        typer.echo(f"{would}:" if done.came else "There is nothing new to bring.")
+        for line in done.came:
+            typer.echo(f"  {line}")
+        if done.left:
+            typer.echo("Left as it is:")
+        for one in done.left:
+            typer.echo(f"  {one['what']}: {one['why']}")
+        if trying:
+            typer.echo("Nothing has changed yet.")
+
+    try:
+        asyncio.run(run())
+    except ScanError as exc:
+        typer.echo(f"Nothing has changed. {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+
+@app.command()
 def backup(
     file: Annotated[Path, typer.Argument(help="The zip to write; in a folder it is named by date")],
     nightly: Annotated[

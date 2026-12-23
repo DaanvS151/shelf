@@ -275,6 +275,8 @@ test.describe('on a screen with fine dots', () => {
 
   test('spines are sharp close by, also after the browser took the drawing away, and calm from afar', async ({ phone }) => {
     test.slow();
+    await phone.clock.setFixedTime(new Date(2026, 5, 1, 12)); // at dusk the light changes every minute
+    await phone.reload();
     await menu(phone, 'Explore').tap();
     await expect(room(phone)).toBeVisible({ timeout: 60_000 });
     await phone.touchscreen.tap(206, 130); // on the wall: then the hint is gone, which moves the picture a little
@@ -304,7 +306,7 @@ test.describe('on a screen with fine dots', () => {
     expect(await changed(phone, near, await atRest(phone))).toBeLessThan(20);
     await phone.getByRole('button', { name: 'Whole bookcase' }).tap();
     await phone.getByRole('button', { name: 'See the room' }).tap();
-    expect(await changed(phone, whole, await atRest(phone))).toBeLessThan(400); // the sun has gone on a minute
+    expect(await changed(phone, whole, await atRest(phone))).toBeLessThan(400);
   });
 });
 

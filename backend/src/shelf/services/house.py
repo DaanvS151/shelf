@@ -219,6 +219,37 @@ def add_unit(
     return unit, to_face
 
 
+def add_drawn_unit(
+    db: Session, library_id: uuid.UUID, room_id: uuid.UUID, key: uuid.UUID, drawn: dict[str, Any]
+) -> Unit:
+    """A place exactly as an app has it, under a label that is free here."""
+    label = _next_label(db, library_id)
+    unit = Unit(
+        id=key,
+        library_id=library_id,
+        room_id=room_id,
+        label=label,
+        name=drawn["name"],
+        kind=UnitKind(drawn["kind"]),
+        width_mm=drawn["width"],
+        height_mm=drawn["height"],
+        depth_mm=drawn["depth"],
+        outline=drawn.get("outline") or [],
+        appearance=drawn.get("appearance") or {},
+        compartments=[
+            Compartment(
+                label=label + c["label"].removeprefix(drawn["label"]),
+                polygon=c["polygon"],
+                depth_mm=c.get("depth"),
+            )
+            for c in drawn["compartments"]
+        ],
+    )
+    db.add(unit)
+    db.flush()
+    return unit
+
+
 def resize_unit(db: Session, unit: Unit, factor: float, *, measured: str) -> None:
     """Correct the scale of a place, and of everything known to stand in it.
 
