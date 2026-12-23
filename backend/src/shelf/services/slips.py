@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import ModelRouter, Role
 from shelf.ai.personas import PERSONAS, PLAIN, Persona
-from shelf.ai.slips import LONGEST, SHAPES, WAYS, Asked, Left, write_slip
+from shelf.ai.slips import LONGEST, Asked, Left, write_slip
 from shelf.db.models import Copy, CopyStatus, Edition, Slip, SlipState, Work
 from shelf.metadata.text import about_in
 from shelf.services.catalog import bump, work_authors
@@ -155,8 +155,6 @@ class SlipWriter:
             second=second,
             agrees=turn.random() < 0.5,
             left=left,
-            shape=turn.choice(SHAPES),
-            way=turn.choice(WAYS),
         )
 
 

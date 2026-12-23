@@ -30,10 +30,16 @@ shelf this is.
 `;
 }
 
-export async function look(photo: Blob, library: Library, instructions: string, signal?: AbortSignal | null, wanted?: Id): Promise<Verdict[]> {
+/** The whole photo, no larger than it takes to read it. */
+export async function smaller(photo: Blob): Promise<Blob> {
   const image = await load(photo);
   const small = await cut(image, [0, 0, image.width, image.height], 1500);
   image.close();
+  return small;
+}
+
+export async function look(photo: Blob, library: Library, instructions: string, signal?: AbortSignal | null, wanted?: Id): Promise<Verdict[]> {
+  const small = await smaller(photo);
   const sample = await claude();
   let read: unknown;
   try {

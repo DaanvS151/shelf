@@ -101,7 +101,7 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
 
     # Everything the page needs to let them answer each other.
     told = extra["prompts"]
-    assert told["personas"]["nell"]["regards"]["theo"] and told["personas"]["plain"]["agrees"]
+    assert told["personas"]["nell"]["regards"]["sam"] and told["personas"]["plain"]["agrees"]
     assert {"moves", "round", "vote", "knows"} <= set(told["between"])
 
     packed = pictures(files)

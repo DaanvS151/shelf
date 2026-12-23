@@ -7,7 +7,7 @@ import type { Match, Step } from './match';
 import type { Kind } from './pieces';
 
 export type Occasion =
-  | 'hello' | 'resume' | 'quiet' | 'takes' | 'takesBig' | 'loses' | 'losesBig' | 'checks' | 'checked' | 'castles' | 'crowned' | 'crowns'
+  | 'hello' | 'resume' | 'takes' | 'takesBig' | 'loses' | 'losesBig' | 'checks' | 'checked' | 'castles' | 'crowned' | 'crowns'
   | 'ahead' | 'behind' | 'slow' | 'back' | 'won' | 'lost' | 'draw' | 'leave' | 'asideGood' | 'asideBad' | 'asideEnd' | 'shelf';
 export type Lines = Record<string, Partial<Record<Occasion, string[]>>>;
 
@@ -32,7 +32,6 @@ const HOW: Record<Occasion, { weight: number; often: number }> = {
   ahead: { weight: 3, often: 1 },
   behind: { weight: 3, often: 1 },
   slow: { weight: 2, often: 1 },
-  quiet: { weight: 1, often: 0.3 },
   asideGood: { weight: 3, often: 0.45 },
   asideBad: { weight: 3, often: 0.45 },
   asideEnd: { weight: 9, often: 1 },
@@ -42,8 +41,8 @@ const WORTH: Record<Kind, number> = { pawn: 1, knight: 3, bishop: 3, rook: 5, qu
 /** Nobody is interrupted for less, in milliseconds. */
 const HEARD = 3200;
 
-/** What a move is an occasion for, for whoever has Black. */
-export function occasionOf(step: Step, match: Match): { is: Occasion; piece?: Kind } {
+/** What a move is an occasion for, for whoever has Black. Most moves are for nothing: then nobody talks. */
+export function occasionOf(step: Step, match: Match): { is?: Occasion; piece?: Kind } {
   const theirs = MEN[step.man].white;
   const piece = step.taken === undefined ? undefined : match.kinds[step.taken];
   const big = piece === 'queen' || piece === 'rook';
@@ -53,7 +52,7 @@ export function occasionOf(step: Step, match: Match): { is: Occasion; piece?: Ki
   if (step.check) return { is: theirs ? 'checked' : 'checks' };
   if (piece) return { is: theirs ? 'loses' : 'takes', piece };
   if (step.rook && theirs) return { is: 'castles' };
-  return { is: 'quiet' };
+  return {};
 }
 
 /** By how many pawns Black is ahead. */
@@ -63,34 +62,25 @@ export class Chatter {
   private until = 0;
   private weight = 0;
   private stood: 'ahead' | 'behind' | undefined;
-  private lastQuiet = false;
   private readonly said = new Map<string, number[]>();
 
   constructor(private readonly lines: Lines, private readonly random: () => number = Math.random, private readonly now: () => number = () => performance.now()) {}
 
   /** Another game, or another opponent: nobody is ahead yet. */
   begin() {
-    [this.until, this.weight, this.stood, this.lastQuiet] = [0, 0, undefined, false];
+    [this.until, this.weight, this.stood] = [0, 0, undefined];
   }
 
   /** What there is to say about a move; often nothing. */
   after(who: string, step: Step, match: Match): string | undefined {
     const { is, piece } = occasionOf(step, match);
-    if (is !== 'quiet') {
-      this.lastQuiet = false;
-      return this.say(who, is, piece);
-    }
+    if (is) return this.say(who, is, piece);
     // Somebody who gets well ahead says so once, on a move with nothing else in it.
     const by = balance(match);
     const stands = by >= 5 ? 'ahead' : by <= -5 ? 'behind' : undefined;
-    if (stands && stands !== this.stood) {
-      const line = this.say(who, stands);
-      if (line) this.stood = stands;
-      return line;
-    }
-    if (this.lastQuiet) return void (this.lastQuiet = false);
-    const line = this.say(who, 'quiet');
-    this.lastQuiet = Boolean(line);
+    if (!stands || stands === this.stood) return undefined;
+    const line = this.say(who, stands);
+    if (line) this.stood = stands;
     return line;
   }
 

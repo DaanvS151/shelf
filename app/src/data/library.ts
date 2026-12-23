@@ -262,7 +262,7 @@ export class Library {
   }
 
   titleOf(item: Item): string {
-    return this.bookOf(item)?.work.title ?? item.label ?? item.question?.candidate?.title ?? (item.kind === 'prop' ? 'Ornament' : 'No name yet');
+    return this.bookOf(item)?.work.title ?? item.label ?? item.question?.candidate?.title ?? (item.kind === 'prop' ? 'Ornament' : 'Not recognised yet');
   }
 
   /** The shelf where the rest of a series stands, or most of it, and which volumes those are. */

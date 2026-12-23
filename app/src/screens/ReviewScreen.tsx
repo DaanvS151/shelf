@@ -79,7 +79,7 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     last &&
     (() => {
       last.undo();
-      if (!last.later) toast('Your answer is taken back');
+      if (!last.later) toast('Your answer is undone');
     });
 
   if (!item) {
@@ -87,12 +87,12 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     return (
       <main>
         <Bar done={round.length} total={round.length} onPrevious={previous} />
-        <Empty title={round.length ? 'All done' : 'Nothing to answer'}>
-          <p>{round.length ? `${plural(round.length, 'book')} settled. Thank you.` : 'Every book that could be read has a name.'}</p>
+        <Empty title={round.length ? 'All done' : 'No books to check'}>
+          <p>{round.length ? `${plural(round.length, 'book')} checked. Thank you.` : 'I have no questions about your books at the moment.'}</p>
           <p className="buttons">
             {others > 0 && (
               <Link className="button" to="/review" replace>
-                {plural(others, 'more question')}
+                {plural(others, 'more book')} to check
               </Link>
             )}
             <Link className={`button${others ? ' button--soft' : ''}`} to="/" replace>
@@ -213,7 +213,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
                 Later
               </button>
             )}
-            <button type="button" className="textlink" onClick={() => onSettle("Fine, I won't ask about this one again", () => api.skip(item.id))}>
+            <button type="button" className="textlink" onClick={() => onSettle("I won't ask about this one again", () => api.skip(item.id))}>
               I don't know either
             </button>
           </p>

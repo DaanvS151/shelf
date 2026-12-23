@@ -1,7 +1,7 @@
 # One evening with a phone
 
 This is everything to measure, photograph and film at home, in the order in which you do it. It
-serves two things at once: 634 of the 827 books have no name yet, and the 3D rooms can become as
+serves two things at once: 634 of the 827 books are not recognised yet, and the 3D rooms can become as
 sharp as the photos.
 
 An ordinary phone is enough. **To have at hand while you work:**
@@ -184,7 +184,7 @@ harm than good. A lamp beside you, not behind you, is better.
 
 ### The shelves
 
-Each number says how many books there have no name yet, on 22 December 2026. 6 + 14 means a shelf in
+Each number says how many books there are not recognised yet, on 22 December 2026. 6 + 14 means a shelf in
 two halves. The eleven fullest are bold.
 
 **Black bookcase, blue room:** 392 books on 24 shelves.
@@ -278,7 +278,7 @@ In the kids' room, take two or three photos per shelf: picture books are thin. B
 their cover to the front are read from the cover.
 
 A book that isn't on any photo, such as one behind the others or beside a bed, can be added by hand.
-Search for its title in the Library and choose **We have it**.
+Search for its title in the Library and choose **Add a book**.
 
 ## Giving the photos to the app later
 

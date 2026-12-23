@@ -12,7 +12,6 @@ export const PLAYS: Record<string, Level> = {
   atticus: 'Medium',
   elizabeth: 'Medium',
   becky: 'Medium',
-  theo: 'Hard',
   poirot: 'Hard',
   granny: 'Hard',
   gandalf: 'Hard',

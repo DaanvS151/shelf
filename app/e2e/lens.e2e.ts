@@ -17,7 +17,7 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await expect(phone.getByRole('heading', { name: '3 books, 2 you don’t have' })).toBeVisible();
   const answers = phone.getByRole('article');
-  await expect(answers.nth(0)).toContainText('Fills a gap');
+  await expect(answers.nth(0)).toContainText('Fills a gap in a series');
   await expect(answers.nth(0)).toContainText('Children of Dune');
   await expect(answers.nth(0)).toContainText(/You have .*1 and 2/);
   await expect(answers.nth(1)).toContainText(/Not (found )?in your library/);

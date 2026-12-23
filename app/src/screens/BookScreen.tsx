@@ -354,7 +354,7 @@ function Whereabouts({ copy, item, inside }: { copy: Copy; item?: Item; inside?:
       {item ? (
         <>
           <PlaceLink item={item} belongs={Boolean(away) && copy.status !== 'missing'} />
-          {!item.box && item.where.shelf && <p className="hint">Its exact spot comes with the next photo of this shelf.</p>}
+          {!item.box && item.where.shelf && <p className="hint">Photograph this shelf again, and I'll know its exact spot.</p>}
         </>
       ) : (
         copy.status === 'on_shelf' && <p>No place yet. Put it on a shelf, or scan the shelf it stands on.</p>

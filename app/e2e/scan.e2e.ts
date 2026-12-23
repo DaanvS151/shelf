@@ -10,8 +10,8 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf-later'); // without Emma, with Piranesi
   await phone.getByRole('button', { name: 'Done' }).tap();
 
-  await expect(phone.getByRole('heading', { name: '1 book has a name now', level: 1 })).toBeVisible({ timeout: 60_000 });
-  await expect(phone.getByRole('link', { name: 'Piranesi' })).toContainText('Named');
+  await expect(phone.getByRole('heading', { name: '1 book recognised', level: 1 })).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByRole('link', { name: 'Piranesi' })).toContainText('Recognised');
   await expect(phone.getByRole('link', { name: 'Emma' })).toContainText('Not there any more');
 
   await phone.getByRole('button', { name: 'Undo this scan' }).tap();
@@ -27,7 +27,7 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
 
 test('a book the reader was unsure about gets its name from a person', async ({ phone }) => {
   await menu(phone, 'Scan').tap();
-  await phone.getByRole('link', { name: '1 book needs a yes or no' }).tap();
+  await phone.getByRole('link', { name: '1 book to check' }).tap();
   await expect(phone.getByRole('heading', { name: 'Shantaram' })).toBeVisible();
   await phone.getByRole('button', { name: "Yes, that's it" }).tap();
   await expect(phone.getByRole('heading', { name: 'All done' })).toBeVisible();
@@ -46,7 +46,7 @@ test('an answer that is slow to arrive is not asked for again', async ({ phone }
   await phone.getByRole('button', { name: "Yes, that's it" }).tap();
   await phone.getByRole('link', { name: 'To the library' }).tap();
   await expect(searchBox(phone)).toBeVisible();
-  await expect(phone.getByText('1 book needs a yes or no')).toHaveCount(0);
+  await expect(phone.getByText('1 book to check')).toHaveCount(0);
 });
 
 test('photos that are still being sent belong to the scan when it is opened again', async ({ phone }) => {
@@ -131,7 +131,7 @@ test('a double tap answers one question, not the next one as well', async ({ pho
   const answers: string[] = [];
   await phone.route('**/api/items/*/accept', (route) => (answers.push(route.request().url()), route.fulfill({ json: {} })));
   await phone.goto('/scan');
-  await phone.getByRole('link', { name: '2 books need a yes or no' }).tap();
+  await phone.getByRole('link', { name: '2 books to check' }).tap();
   await expect(phone.getByText('1 of 2')).toBeVisible();
   const { x, y, width, height } = (await phone.getByRole('button', { name: "Yes, that's it" }).boundingBox())!;
   await phone.waitForTimeout(800); // somebody looks at it
@@ -186,7 +186,7 @@ test('a new bookcase is added from a photo, and its books are in the library', a
   await phone.getByRole('textbox', { name: 'Name of the room' }).fill('Bedroom');
   await phone.getByRole('button', { name: 'Add it and read the photo' }).tap();
 
-  await expect(phone.getByRole('heading', { name: '3 books have a name now', level: 1 })).toBeVisible({ timeout: 60_000 });
+  await expect(phone.getByRole('heading', { name: '3 books recognised', level: 1 })).toBeVisible({ timeout: 60_000 });
   // Back leads out of the steps that are done, not into an empty form.
   await phone.getByRole('button', { name: 'Back' }).tap();
   await expect(phone.getByRole('heading', { name: 'A new place' })).toHaveCount(0);
@@ -297,7 +297,7 @@ test('the report of a better photo only offers what can still be done', async ({
   await phone.route('**/api/scans/*', async (route) => route.fulfill({ json: { ...(await (await route.fetch()).json()), counts: {}, entries: [], ...more } }));
   // Spines without a name that were seen again are books all the same.
   await phone.reload();
-  await expect(phone.getByRole('heading', { name: 'All as it was' })).toBeVisible();
+  await expect(phone.getByRole('heading', { name: 'Nothing has changed' })).toBeVisible();
   more = { books: 0 };
   await phone.reload();
   await expect(phone.getByRole('heading', { name: 'No books on this photo' })).toBeVisible();
@@ -310,18 +310,18 @@ test('the report of a better photo only offers what can still be done', async ({
 
 test('the scan page says where a photo helps most, and how much, and one tap photographs that shelf', async ({ phone }) => {
   await menu(phone, 'Scan').tap();
-  await expect(phone.getByText('2 of its 4 books have no name yet')).toBeVisible();
-  await phone.getByRole('button', { name: 'Most to gain: the right section' }).tap();
+  await expect(phone.getByText("2 of its 4 books aren't recognised yet")).toBeVisible();
+  await phone.getByRole('button', { name: 'Best shelf to photograph: the right section' }).tap();
   await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
 });
 
 test('a shelf with books without a name has the camera at hand, and that shelf is the one to be photographed', async ({ phone }) => {
   const { units } = await (await phone.request.get('/api/snapshot')).json();
   await phone.goto(`/shelf/${units[0].compartments[1].id}`);
-  await phone.getByRole('link', { name: '1 book needs a yes or no' }).tap();
+  await phone.getByRole('link', { name: '1 book to check' }).tap();
   await expect(phone.getByRole('button', { name: "Yes, that's it" })).toBeVisible();
   await phone.goBack();
-  await expect(phone.getByText('1 book here has no name yet.')).toBeVisible();
+  await expect(phone.getByText("1 book here isn't recognised yet.")).toBeVisible();
   await phone.getByRole('button', { name: 'Take a closer photo' }).tap();
   await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
 });
@@ -343,11 +343,11 @@ test.describe(() => {
     await phone.route('**/api/shelves/*/look-again', (route) => (sent++, route.fulfill({ json: { ok: true } })));
     await phone.waitForTimeout(500);
     await again.dblclick();
-    await expect(phone.getByText("I'm having another look")).toBeVisible();
+    await expect(phone.getByText("I'm looking at these spines again")).toBeVisible();
     expect(sent).toBe(1);
     await phone.getByRole('link', { name: 'Previous shelf: left section' }).tap();
     await expect(phone).toHaveURL(new RegExp(left));
-    await expect(phone.getByText("I'm having another look")).toHaveCount(0);
+    await expect(phone.getByText("I'm looking at these spines again")).toHaveCount(0);
     await expect(again).toHaveCount(0); // everything here has a name
     // The next day it can be asked again: there may be new spines.
     await phone.clock.setFixedTime(Date.now() + 24 * 3_600_000);

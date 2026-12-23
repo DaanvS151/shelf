@@ -10,7 +10,6 @@ interface Hand {
 const HANDS: Record<string, Hand> = {
   nell: { script: 'printed', ink: '#23364f', size: 1 },
   hester: { script: 'joined', ink: '#1f3f66', size: 1 },
-  theo: { script: 'printed', ink: '#5a3b22', size: 0.94, space: -0.012 },
   sam: { script: 'printed', ink: '#2c5a8a', size: 1.05, space: 0.012 },
   plain: { script: 'printed', ink: '#4a4f55', size: 0.96, space: 0.03 },
   vimes: { script: 'printed', ink: '#3b3a38', size: 1.04 },

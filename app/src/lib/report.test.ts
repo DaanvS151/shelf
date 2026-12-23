@@ -8,15 +8,15 @@ const books = (count: number, again = false) => Array.from({ length: count }, ()
 
 describe('what a scan says it did', () => {
   it.each([
-    [books(1), '1 named'],
-    [[...books(5), ...books(8, true)], '5 named and 8 second copies'],
+    [books(1), '1 recognised'],
+    [[...books(5), ...books(8, true)], '5 recognised and 8 second copies'],
     [books(1, true), '1 second copy'],
     [[], ''],
   ])('%#', (entries, text) => expect(fresh(entries)).toBe(text));
 
   it('begins with the most telling', () => {
-    expect(told({ entries: books(2), counts: { new: 2, needs_photo: 1, unchanged: 4 } }, 'All as it was')).toEqual(['2 books have a name now', "1 book couldn't be read", '4 books are where you left them']);
-    expect(told({ entries: [], counts: { unchanged: 0 } }, 'All as it was')).toEqual(['All as it was']);
+    expect(told({ entries: books(2), counts: { new: 2, needs_photo: 1, unchanged: 4 } }, 'Nothing has changed')).toEqual(['2 books recognised', "1 book couldn't be read", "4 books haven't moved"]);
+    expect(told({ entries: [], counts: { unchanged: 0 } }, 'Nothing has changed')).toEqual(['Nothing has changed']);
   });
 });
 
@@ -43,7 +43,7 @@ describe('a scan in the list of them', () => {
   ])('%s: where', (_, more, where) => expect(whereOf(scan(more), library)).toBe(where));
 
   it.each([
-    ['what changed', { counts: { new: 4, moved_in: 1, moved_within: 1, not_seen: 1 } }, '4 named, 2 moved, 1 not seen'],
+    ['what changed', { counts: { new: 4, moved_in: 1, moved_within: 1, not_seen: 1 } }, '4 recognised, 2 moved, 1 not seen'],
     ['nothing did', { shelves: ['s'], counts: { unchanged: 9 } }, 'nothing changed'],
     ['a book in a hand', { shelves: [] }, ''],
     ['a photo that waits for an answer', { lost: 2 }, '2 photos need your help'],

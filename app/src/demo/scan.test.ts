@@ -871,7 +871,7 @@ describe('a new bookcase', () => {
       const id = await scans.overview(unit, (await createImageBitmap(new Blob())) as ImageBitmap);
       await vi.waitFor(() => expect(scans.get(id).status).toBe('done'), PATIENT);
       expect(scans.get(id)).toMatchObject({ overview: true, photos: 2, lost: 0, counts: { new: 2, needs_photo: 1 } });
-      expect(unit.compartments.map((c) => standing(c.id))).toEqual([['Piranesi', 'No name yet'], ['Solaris']]);
+      expect(unit.compartments.map((c) => standing(c.id))).toEqual([['Piranesi', 'Not recognised yet'], ['Solaris']]);
       const items = unit.compartments.flatMap((c) => shelf.library.itemsOn(c.id));
       expect(items.every((i) => i.far)).toBe(true);
       const [x0, , x1] = bounds(unit.compartments[0].polygon);

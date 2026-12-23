@@ -248,6 +248,50 @@ describe('looking for a book', () => {
   });
 });
 
+describe('a barcode', () => {
+  const options: { webSearch?: boolean; tools?: unknown }[] = [];
+  /** Claude with the web, or without it. */
+  const looksUp = (answer: (question: string) => unknown, webSearch = true) => {
+    options.length = 0;
+    lends({ sample: { limits: async () => ({ webSearch }), json: async (question: string, how: object) => (asked.push(question), options.push(how), answer(question)) } });
+  };
+  const scan = async (isbn: string) => (await visit()).send('POST', '/api/lens', form({ isbn }));
+  const workbook = { title: 'Smart-Kids English First Additional Language Grade 1 Workbook', authors: [] };
+
+  it('is looked up on the web by its number, and nothing else goes along', async () => {
+    looksUp(() => ({ books: [workbook] }));
+    const { send, change } = await visit();
+    const { body } = await send('POST', '/api/lens', form({ isbn: '9781485701156' }));
+    expect(body).toMatchObject({ books: [{ title: workbook.title, verdict: 'new', book: { isbn: '9781485701156' } }] });
+    expect(options).toMatchObject([{ webSearch: true, cache: false }]);
+    expect(asked[0]).toContain('9781485701156 book');
+    expect(asked[0]).not.toMatch(/Dune|Home|Reader/);
+
+    // Once it is on the shelf, its number is enough.
+    await change({ kind: 'add_book', book: (body as { books: { book: Record<string, unknown> }[] }).books[0].book, shelf: 'top' });
+    expect((await send('POST', '/api/lens', form({ isbn: '9781485701156' }))).body).toMatchObject({ books: [{ title: workbook.title, verdict: 'have' }] });
+    expect(asked).toHaveLength(1);
+  });
+
+  it('of a book of ours asks nobody', async () => {
+    looksUp(() => ({ books: [] }));
+    expect((await scan('9780441172719')).body).toMatchObject({ books: [{ title: 'Dune', verdict: 'have' }] });
+    expect(asked).toEqual([]);
+  });
+
+  it('is asked without the web where there is none, and may stay unknown', async () => {
+    looksUp(() => ({ books: [] }), false);
+    expect((await scan('9781485701156')).body).toMatchObject({ books: [] });
+    expect(options[0].webSearch).toBeUndefined();
+    expect(asked[0]).toContain('never make one up');
+  });
+
+  it('says so when nobody could look it up', async () => {
+    looksUp(() => Promise.reject({ code: 'rate_limited' }));
+    expect(await scan('9781485701156')).toMatchObject({ status: 400, body: { detail: expect.stringContaining('Too many questions') as string } });
+  });
+});
+
 describe('a spine nobody could read', () => {
   it('gets a suggestion from what the owner says, which can then be accepted', async () => {
     claude({ books: [{ title: 'Persuasion', authors: ['Jane Austen'] }, { title: 'Lady Susan', authors: ['Jane Austen'] }] });

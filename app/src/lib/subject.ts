@@ -108,7 +108,7 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
   const first = state?.status === 'reading' ? 'Is it worth finishing?' : state?.status === 'read' ? 'Did you like it too?' : 'Would I like it?';
   return {
     key, book, title: work.title, line: book.byline,
-    questions: ['What do you make of it?', first, 'What should I read after this?'],
+    questions: ['What do you think of it?', first, 'What should I read after this?'],
     is: `the book ${named(book)}`,
     more: [
       work.year ? `First published in ${work.year}.` : '',
@@ -143,13 +143,13 @@ export function subject(library: Library, key?: string): Subject | undefined {
     if (item.kind === 'prop') {
       const title = item.label ?? 'Ornament';
       const what = whatIs(item) ?? 'nobody has said what it is';
-      return { key, title, line: item.where.room, questions: ['What do you make of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}${what === title ? '' : ` (${what})`} [item:${firstOf(library, item).id}]`, more: [`It stands in: ${place}.`, beside(library, item)].filter(Boolean) };
+      return { key, title, line: item.where.room, questions: ['What do you think of it?', 'Which book goes with it?'], is: `an ornament on their shelves, not a book: ${title}${what === title ? '' : ` (${what})`} [item:${firstOf(library, item).id}]`, more: [`It stands in: ${place}.`, beside(library, item)].filter(Boolean) };
     }
     const guess = item.question?.candidate?.title;
     const title = item.label ?? guess;
     const inside = within(item);
     return {
-      key, title: title ?? 'No name yet', line: item.where.room, questions: title ? ['What is it about?', 'Would I like it?', 'Is that really what it is?'] : ['What could this be?'],
+      key, title: title ?? 'Not recognised yet', line: item.where.room, questions: title ? ['What is it about?', 'Would I like it?', 'Is that really what it is?'] : ['What could this be?'],
       is: `a book on their shelves that isn't identified yet [spine:${id}]${item.label ? `; on its spine it says "${[item.label, item.text].filter(Boolean).join(', ')}"` : ''}`,
       more: [`It stands in: ${place}.`, guess ? `It may be ${guess}${item.question?.candidate?.authors?.length ? ` by ${item.question.candidate.authors.join(' and ')}` : ''}, but nobody has confirmed that.` : '', inside.length ? `In it would be: ${inside.join(', ')}.` : '', beside(library, item)].filter(Boolean),
     };
@@ -194,7 +194,7 @@ export function subject(library: Library, key?: string): Subject | undefined {
     });
     return {
       key, title: capital(brief(place.shelf.name) || place.unit.name), line: place.room.name,
-      questions: ['What would you take from here?', 'What have I been overlooking here?', 'What do these say about us?'],
+      questions: ['Which book would you take from here?', 'Which book here have I forgotten about?', 'What do these books say about us?'],
       is: `one shelf: ${place.room.name}, ${place.unit.name}, ${place.shelf.name}`,
       more: [books.length ? `On it, from the left: ${list(books, 80)}.` : 'No book on it has been identified yet.', guessed.length ? `Also on it: ${guessed.slice(0, 40).join('; ')}.` : '', unread ? `${unread} more on it ${unread === 1 ? "isn't" : "aren't"} identified yet.` : '', things.length ? `Also there: ${[...new Set(things)].join(', ')}.` : ''].filter(Boolean),
     };
@@ -204,7 +204,7 @@ export function subject(library: Library, key?: string): Subject | undefined {
     if (!unit) return undefined;
     const room = library.rooms.get(unit.room)?.name;
     const things = unit.compartments.flatMap((shelf) => ornamentsOn(library, shelf.id).map(({ item, name, what }) => `${name}${what ? ` (${what})` : ''} [item:${item.id}], ${shelf.name}`));
-    return { key, title: unit.name, line: room, questions: ['What would you take from here?', 'What have I been overlooking here?'], is: `the whole bookcase "${unit.name}" in ${room}`, more: ['Its shelves and books are in the catalogue under that place.', things.length ? `Between the books on it, in full view: ${things.slice(0, 40).join('; ')}.` : ''].filter(Boolean) };
+    return { key, title: unit.name, line: room, questions: ['Which book would you take from here?', 'Which book here have I forgotten about?'], is: `the whole bookcase "${unit.name}" in ${room}`, more: ['Its shelves and books are in the catalogue under that place.', things.length ? `Between the books on it, in full view: ${things.slice(0, 40).join('; ')}.` : ''].filter(Boolean) };
   }
   return undefined;
 }

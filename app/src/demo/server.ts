@@ -13,9 +13,9 @@ import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
 import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
 import { choices } from './choices';
-import { claude, explain, listed } from './claude';
+import { canSearch, claude, explain, listed } from './claude';
 import { bothWays, load, sheet } from './image';
-import { check, look } from './lens';
+import { check, look, smaller } from './lens';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, keepPicture, open, pictureData } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
@@ -278,9 +278,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const started = performance.now();
       const isbn = word('isbn');
       const photo = file('photo');
-      let books = isbn ? await barcode(isbn, library) : [];
-      // The catalogue may not know the barcode; the cover next to it says as much.
-      if (!books.length && photo) books = await look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined);
+      const read = photo && (() => look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined));
+      const books = isbn ? await barcode(isbn, library, photo, read) : ((await read?.()) ?? []);
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'POST ask':
@@ -306,12 +305,18 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   }
 }
 
-async function barcode(isbn: string, library: Library): Promise<Verdict[]> {
+/** The book with this number, and then the photo it was read from: the cover next to it says as much. */
+async function barcode(isbn: string, library: Library, photo?: Blob, read?: () => Promise<Verdict[]>): Promise<Verdict[]> {
   const copy = library.data.copies.find((c) => c.isbn === isbn);
   const book = copy && library.book(copy.work);
   if (book) return [check({ title: book.work.title, authors: book.authors.map((a) => a.name), series: [] }, library)];
-  const [first] = await search(new URLSearchParams({ isbn }));
-  return first ? [check(found(first.raw), library)] : [];
+  let trouble: unknown;
+  const [first] = await numbered(isbn, photo).catch((error: unknown) => ((trouble = error), []));
+  if (first) return [check(found({ ...first.raw, isbn }), library)];
+  // With the web the photo was read too. Without it, or when that went wrong, it still can be.
+  if (read && (trouble || !(await canLookUp()))) return read();
+  if (trouble) throw trouble;
+  return [];
 }
 
 /** What the real server writes in a book's history for each change (backend db/models.py EventKind). */
@@ -323,29 +328,54 @@ const BOOKS = `Answer with JSON only: {"books":[{"title":"","subtitle":"","autho
 "series":"","volume":"","language":"en","about":"one or two plain sentences"}]}. "year" is the year of
 first publication. Leave out what you don't know for certain. No match: {"books":[]}.`;
 
-async function books(question: string, images?: Blob[]): Promise<Candidate[]> {
+async function books(question: string, { images, web }: { images?: Blob[]; web?: boolean } = {}): Promise<Candidate[]> {
   const sample = await claude();
-  const answer = await sample.json(`${question}\n\n${BOOKS}`, { images, modelTier: 'default', cache: !images });
+  const answer = await sample.json(`${question}\n\n${BOOKS}`, { images, modelTier: 'default', cache: !images && !web, ...(web && { webSearch: true }) });
   return listed(answer, 'books').filter((b) => typeof b.title === 'string' && b.title).map((b) => candidate(found({ ...b, series: b.series || undefined, volume: b.volume || undefined })));
 }
 
-const search = (q: URLSearchParams) =>
-  books(
-    `Someone is looking for a published book to add to their home library. Title: ${q.get('title') ?? '(not given)'}. Author: ${q.get('author') ?? '(not given)'}. ISBN: ${q.get('isbn') ?? '(not given)'}.\n` +
-      'List the real books this can be, the most likely first, at most five. Never make one up. An ISBN alone only counts if you really know which book has it.',
+const canLookUp = async () => canSearch(await claude());
+
+/**
+ * Which book has this ISBN. School books and small publishers are in no free catalogue, but some shop has
+ * them on its page. A search for the bare number often finds nothing, with a word from the book beside it
+ * more often, so the photo goes along. When the title can be read there, nobody has to search.
+ */
+async function numbered(isbn: string, photo?: Blob): Promise<Candidate[]> {
+  if (!(await canLookUp())) return books(`Which book has ISBN ${isbn}? Only answer if you really know which book has this number; never make one up.`);
+  const image = photo && (await smaller(photo).catch(() => undefined));
+  return books(
+    `Which book has ISBN ${isbn}? ` +
+      (image
+        ? 'The photo shows the book with that barcode. If its own title can be read there, on the back, the spine or in the text about it, that is the answer and you search for nothing. The name of a series or publisher is not a title, and neither are other books that are advertised.\n' +
+          `Otherwise search the web for the number together with the name you can read, such as "Penguin ${isbn}", and then for "${isbn} book". Put nothing else from the photo in a search.\n`
+        : `Search the web for "${isbn} book", and then for the number alone.\n`) +
+      'Leave out quotation marks. Shops, publishers and libraries have the number on the page of the book, or in its address. Give the one book that they show with exactly this number, with its full title (and the grade, level or volume), without a shop’s own additions such as "(Paperback)". Where pages differ, take what most of them say. Another book of the same series with another number is not the one. If no page shows this number after four searches, there is no match.',
+    { images: image && [image], web: true },
   );
+}
+
+async function search(q: URLSearchParams) {
+  const isbn = q.get('isbn');
+  if (isbn) return numbered(isbn);
+  const question =
+    `Someone is looking for a published book to add to their home library. Title: ${q.get('title') ?? '(not given)'}. Author: ${q.get('author') ?? '(not given)'}.\n` +
+    'List the real books this can be, the most likely first, at most five. Never make one up.';
+  const known = await books(question);
+  return known.length || !(await canLookUp()) ? known : books(`${question} Search the web for it.`, { web: true });
+}
 
 async function hint(self: Server, id: Id, text: string) {
   const { shelf } = self;
   const item = shelf.library.items.get(id);
-  if (!item) throw new Refusal('That item is no longer there; a newer scan replaced it');
+  if (!item) throw new Refusal('That item is no longer there. A newer scan replaced it');
   const { image } = visible(self).items.find((i) => i.id === id)!;
   const picture = image && pictureData(image);
   const before = item.question?.candidate;
   const [best, ...others] = await books(
     `The picture shows the spine of one book on a shelf at home, twice: once turned each way.${before ? ` It was taken for "${before.title}"${before.authors?.length ? ` by ${before.authors.join(', ')}` : ''}, which may be wrong.` : ''}\n` +
       `The owner says about it: "${text}"\nWhich book is it? The owner is right about their own book. The most likely first, at most three.`,
-    picture ? [await bothWays(picture)] : undefined,
+    { images: picture ? [await bothWays(picture)] : undefined },
   );
   if (!best) return {};
   const question = { candidate: best, options: others, confidence: 0.8, why: `From what you said: "${text}"` };

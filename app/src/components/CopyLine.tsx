@@ -8,7 +8,7 @@ export function CopyLine({ label, text }: { label: string; text: string }) {
       await navigator.clipboard.writeText(text);
       toast('Copied');
     } catch {
-      toast('Copying is blocked here; select the text instead', { bad: true });
+      toast('Copying is blocked here. Select the text and copy it yourself', { bad: true });
     }
   };
   return (

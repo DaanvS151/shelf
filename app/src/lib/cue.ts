@@ -155,7 +155,7 @@ export function cueFor(question: string, room: Persona[], past: Exchange[], topi
     // One of them judges what another said, and hears back about it.
     const judge = spokenTo[0] ?? least(without(minds, ...asked), (key) => (before.said.some((s) => s.who === key) ? 9 : 0))[0];
     const others = before.said.map((s) => s.who).filter((key) => key !== judge && keys.includes(key));
-    const meant = /\b(?:she|sy)\b/.test(text) ? 'she' : /\b(?:he|hy)\b/.test(text) ? 'he' : undefined;
+    const meant = /\b(?:she|sy)\b/.test(text) ? 'she' : /\b(?:he|hy)\b/.test(text) ? 'he' : /\b(?:they|hulle)\b/.test(text) ? 'they' : undefined;
     const judged = asked.find((key) => key !== judge && keys.includes(key)) ?? others.findLast((key) => personaOf(key).is === meant) ?? others.at(-1);
     if (judge && judged) return `${judge}:rules:${judged},${judged}:ruled:${judge}`;
   }

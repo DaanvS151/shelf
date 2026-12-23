@@ -241,7 +241,7 @@ test('a search always leads on: to Nell, to the wish list, or to putting it in b
   await expect(phone.getByRole('heading', { name: 'Perhaps one of these' })).toBeVisible();
   await searchBox(phone).fill('zebra');
   await expect(phone.getByRole('heading', { name: 'Nothing found for “zebra”' })).toBeVisible();
-  await phone.getByRole('button', { name: 'We have it' }).tap();
+  await phone.getByRole('button', { name: 'Add a book' }).tap();
   await expect(phone.getByRole('dialog', { name: 'Which book do you have?' }).getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
 });
 

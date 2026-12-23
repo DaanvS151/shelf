@@ -60,7 +60,7 @@ describe('looking for a book with the camera', () => {
 
   it('on the right shelf it points at the books beside it when the spine could not be read', () => {
     const answer = hunt(home(), 'Emma', photo('Dune', 'Stoner'));
-    expect(plain(answer.head)).toBe("The right shelf, but I don't see it");
+    expect(plain(answer.head)).toBe("This is the right shelf, but I don't see it");
     expect(answer).toMatchObject({ line: 'It should stand between Dune and Stoner', near: [0, 1] });
   });
 
@@ -135,8 +135,8 @@ describe('looking for a book with two copies', () => {
   const ids = (copies?: Copy[]) => copies?.map((c) => c.id);
 
   it('a photo of the shelf where one stands is the right shelf', () => {
-    expect(plain(hunt(two(), 'Emma', seen('Ulysses', 'Solaris')).head)).toBe("The right shelf, but I don't see it");
-    expect(plain(hunt(two(), 'Emma', seen('Dune', 'Stoner')).head)).toBe("The right shelf, but I don't see it");
+    expect(plain(hunt(two(), 'Emma', seen('Ulysses', 'Solaris')).head)).toBe("This is the right shelf, but I don't see it");
+    expect(plain(hunt(two(), 'Emma', seen('Dune', 'Stoner')).head)).toBe("This is the right shelf, but I don't see it");
     expect(hunt(two(), 'Emma', seen('Beloved'), 'c2').head).toBe('One shelf down');
   });
 

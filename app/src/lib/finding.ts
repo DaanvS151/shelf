@@ -57,7 +57,7 @@ export function hunt(library: Library, work: Id, books: Verdict[], asked?: Id): 
     const near = books.flatMap((v, n) => (v.box && names.some((b) => b.work === v.work) ? [n] : []));
     const where = names.length ? `${whole ?? 'It'} should stand ${pair(names.map((b) => b.title))}` : undefined;
     return {
-      head: 'The right shelf, but I don’t see it',
+      head: 'This is the right shelf, but I don’t see it',
       line: where ?? 'Take a photo from closer by',
       say: `This is the right shelf, but I don’t see it. ${where ? `${where}.` : ''}`.trim(),
       near,
@@ -65,7 +65,7 @@ export function hunt(library: Library, work: Id, books: Verdict[], asked?: Id): 
   }
   if (here.unit.id === there.unit.id) {
     const { head, way } = direction(here, there);
-    return { head, line: whole ? `${whole} is in the ${placeLine(item)}` : `From here to the ${placeLine(item)}`, say: `Not here. ${head}.`, way };
+    return { head, line: whole ? `${whole} is in the ${placeLine(item)}` : `Go to the ${placeLine(item)}`, say: `Not here. ${head}.`, way };
   }
   const line = `This is the ${library.rooms.get(here.unit.room)?.name ?? here.unit.name}. ${whole ? `${whole} is in` : 'Go to'} the ${placeLine(item)}`;
   return { head: 'Another bookcase', line, say: `It isn’t here. It’s in the ${aloud}.` };
@@ -80,7 +80,7 @@ export function whereToLook(library: Library, work: Id, asked?: Id, here?: Place
   const item = items.find((i) => i.shelf === here?.shelf.id) ?? items.find((i) => library.shelves.get(i.shelf)?.unit === here?.unit) ?? items[0];
   const volume = item ? library.bookOf(item) : copies[0] && library.book(copies[0].work);
   const whole = volume && volume.work.id !== work ? volume.work.title : undefined;
-  const line = item ? `${whole ? `It is inside ${whole}, which` : 'It'} should be in the ${placeLine(item)}` : `${whole ? `It is inside ${whole}. ` : ''}Nobody knows where it stands`;
+  const line = item ? `${whole ? `It is inside ${whole}, which` : 'It'} should be in the ${placeLine(item)}` : `${whole ? `It is inside ${whole}. ` : ''}I don’t know where it stands`;
   return { item, whole, line };
 }
 

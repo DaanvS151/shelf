@@ -49,11 +49,11 @@ describe('an answer that is still being written', () => {
 
   it('is read from the whole text as it stands too, every part once, in the voice of who says it', () => {
     const { said, by } = speaker({ ahead: true });
-    const reader = new voice.Reader(somebody('Theo'));
+    const reader = new voice.Reader(somebody('Sam'));
     for (const text of ['It sta', 'It stands in the study.', 'It stands in the study. The next', 'It stands in the study. The next one']) reader.upTo(text);
     void reader.finish();
     expect(said).toEqual(['It stands in the study.', 'The next one']);
-    expect(by).toEqual(['Theo', 'Theo']);
+    expect(by).toEqual(['Sam', 'Sam']);
   });
 
   it('is only cut where a sentence ends', async () => {
@@ -139,12 +139,12 @@ describe('stopping', () => {
     const { said, end } = speaker();
     let talking = '';
     voice.onSpeaking((now, who) => (talking = now ? who!.called : 'nobody'));
-    const all = [voice.speak('One sentence.', somebody('Nell')), voice.speak('And another.', somebody('Theo'))];
+    const all = [voice.speak('One sentence.', somebody('Nell')), voice.speak('And another.', somebody('Sam'))];
     expect(talking).toBe('Nell');
     await settled(() => expect(said).toHaveLength(1));
     end();
     await settled(() => expect(said).toHaveLength(2));
-    expect(talking).toBe('Theo');
+    expect(talking).toBe('Sam');
     end();
     await Promise.all(all);
     expect(talking).toBe('nobody');
@@ -267,9 +267,9 @@ describe('the voice of the server at home', () => {
   it('makes the next sentence while the first is heard, each in the voice of who says it', async () => {
     const { playing, asked, make, over } = home();
     await voice.askHome();
-    const said = [voice.speak('It is in the study.', somebody('Theo')), voice.speak('On the top shelf.', somebody('Nell'))];
+    const said = [voice.speak('It is in the study.', somebody('Sam')), voice.speak('On the top shelf.', somebody('Nell'))];
     await settled(() => expect(asked).toEqual([
-      { text: 'It is in the study.', persona: 'theo' },
+      { text: 'It is in the study.', persona: 'sam' },
       { text: 'On the top shelf.', persona: 'nell' },
     ]));
     make(1); // ready first, but it waits for its turn

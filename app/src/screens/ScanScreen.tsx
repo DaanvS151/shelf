@@ -110,8 +110,8 @@ export default function ScanScreen({ library }: { library: Library }) {
               ))}
             </span>
             <span className="ask__text">
-              <b>{plural(questions.length, 'book needs', 'books need')} a yes or no</b>
-              <span>{questions.every((i) => i.question!.candidate) ? `I have a suggestion${questions.length > 1 ? ' for each' : ''}.` : "I couldn't make out all of them."}</span>
+              <b>{plural(questions.length, 'book')} to check</b>
+              <span>{questions.every((i) => i.question!.candidate) ? (questions.length === 1 ? 'I think I know the title. Is it right?' : 'I think I know the titles. Are they right?') : "I couldn't read all of them."}</span>
             </span>
             <ChevronRight aria-hidden />
           </Link>
@@ -121,10 +121,10 @@ export default function ScanScreen({ library }: { library: Library }) {
             <p>Tap a shelf to photograph it.</p>
             <p className="key">
               <span>
-                <i style={{ background: SHADES.done }} /> has a name
+                <i style={{ background: SHADES.done }} /> recognised
               </span>
               <span>
-                <i style={{ background: SHADES.todo }} /> no name yet, and how many
+                <i style={{ background: SHADES.todo }} /> not recognised yet, with the number of books
               </span>
             </p>
           </div>
@@ -137,10 +137,10 @@ export default function ScanScreen({ library }: { library: Library }) {
               {most?.name && (
                 <div className="gain">
                   <button type="button" className="textlink" disabled={camera.busy} onClick={() => camera.open({ shelf: most.id })}>
-                    <Camera aria-hidden /> Most to gain: {theShelf(most.name)}
+                    <Camera aria-hidden /> Best shelf to photograph: {theShelf(most.name)}
                   </button>
                   <p className="hint">
-                    {unread < books ? `${unread} of its ${books} books ${unread === 1 ? 'has' : 'have'} no name yet` : books === 1 ? 'The one book on it has no name yet' : `None of its ${books} books has a name yet`}
+                    {unread < books ? `${unread} of its ${books} books ${unread === 1 ? "isn't" : "aren't"} recognised yet` : books === 1 ? "The one book on it isn't recognised yet" : `None of its ${books} books is recognised yet`}
                   </p>
                 </div>
               )}

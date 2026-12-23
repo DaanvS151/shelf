@@ -267,7 +267,7 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
     [thinks, pause] = [true, 0.45];
     opponent.answer({ fen: match.fen, level }).then(
       (found) => mine === asked && (answer = found),
-      () => mine === asked && (forget(), kit.say('No answer from the other side. Take your move back and try again.')),
+      () => mine === asked && (forget(), kit.say('Your opponent didn’t answer. Take your move back and try again.')),
     );
   };
   const go = (from: Square, to: Square) => {

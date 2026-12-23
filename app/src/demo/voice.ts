@@ -20,7 +20,6 @@ interface Dictation {
 const VOICES: Record<string, { voice?: string; rate: number }> = {
   nell: { voice: 'rounded', rate: 1.05 },
   hester: { voice: 'buttery', rate: 0.96 },
-  theo: { voice: 'glassy', rate: 1.05 },
   sam: { voice: 'airy', rate: 1.08 },
   plain: { rate: 1.03 },
   // Four voices for a whole cast: neighbours in the book club differ in voice or in pace.

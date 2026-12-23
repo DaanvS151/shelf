@@ -26,7 +26,7 @@ it('says where a book went, and the room when that is another one', () => {
   expect(movedTo(library, library.copies.get('here')!, 'low')).toBe('Moved to the 3rd shelf on the right');
   expect(movedTo(library, library.copies.get('here')!, 'sill-1')).toBe('Moved to Window sill');
   expect(movedTo(library, lent, 'low')).toBe('Moved to the 3rd shelf on the right. Maria still has it');
-  expect(movedTo(library, library.copies.get('nowhere')!, 'low')).toBe('It has its place now: the 3rd shelf on the right, Study');
+  expect(movedTo(library, library.copies.get('nowhere')!, 'low')).toBe('Its place is now: the 3rd shelf on the right, Study');
 });
 
 it('knows who has a book now, when nobody borrowed one on this phone', () => {

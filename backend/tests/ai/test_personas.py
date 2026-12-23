@@ -29,6 +29,7 @@ from shelf.ai.personas import (
     briefing,
     company,
     life,
+    manner,
     persona,
     told,
 )
@@ -155,22 +156,22 @@ async def test_there_is_always_a_librarian(phone, who):
 
 
 async def test_a_room_of_librarians_is_told_about_each_of_them_and_nobody_else(phone):
-    await phone.ask(persona="theo,nell,somebody-we-dropped")
-    assert characters_in(phone.told[0]) == ["nell", "theo"]
+    await phone.ask(persona="sam,nell,somebody-we-dropped")
+    assert characters_in(phone.told[0]) == ["nell", "sam"]
 
 
 async def test_in_a_room_it_is_not_always_the_same_one_who_comes_first(phone):
     for n in range(6):
-        await phone.ask(f"What shall I read in week {n}?", persona="nell,theo")
-    nell, theo = (PERSONAS[k].character for k in ("nell", "theo"))
-    assert {told.index(nell) < told.index(theo) for told in phone.told} == {True, False}
+        await phone.ask(f"What shall I read in week {n}?", persona="nell,sam")
+    nell, sam = (PERSONAS[k].character for k in ("nell", "sam"))
+    assert {told.index(nell) < told.index(sam) for told in phone.told} == {True, False}
 
 
 async def test_somebody_else_can_take_over_halfway_a_conversation(phone):
     await phone.ask(persona="nell", conversation="tonight")
-    await phone.ask("And who wrote it?", persona="theo", conversation="tonight")
-    assert [characters_in(t) for t in phone.told] == [["nell"], ["theo"]]
-    assert "Where is Dune?" in phone.heard[1]  # Theo knows what was asked before
+    await phone.ask("And who wrote it?", persona="sam", conversation="tonight")
+    assert [characters_in(t) for t in phone.told] == [["nell"], ["sam"]]
+    assert "Where is Dune?" in phone.heard[1]  # Sam knows what was asked before
 
 
 async def test_what_the_phone_remembers_counts_for_a_server_that_doesnt(phone):
@@ -252,12 +253,12 @@ async def test_a_spine_they_may_mean_is_pointed_out_beside_the_question(phone, m
 
 
 async def test_who_answers_whom_stands_beside_the_question_and_is_forgotten_after(phone):
-    room = {"persona": "nell,theo", "conversation": "tonight"}
-    await phone.ask("Is it any good?", cue="nell,theo:flat:nell", **room)
-    await phone.ask("And another?", cue="theo,nell:backs:theo", **room)
-    assert "Theo to Nell:" in phone.heard[0] and "Nell to Theo:" not in phone.heard[0]
-    assert "Nell to Theo:" in phone.heard[1] and "Theo to Nell:" not in phone.heard[1]
-    assert phone.heard[1].index("Nell to Theo:") < phone.heard[1].index("And another?")
+    room = {"persona": "nell,sam", "conversation": "tonight"}
+    await phone.ask("Is it any good?", cue="nell,sam:flat:nell", **room)
+    await phone.ask("And another?", cue="sam,nell:backs:sam", **room)
+    assert "Sam to Nell:" in phone.heard[0] and "Nell to Sam:" not in phone.heard[0]
+    assert "Nell to Sam:" in phone.heard[1] and "Sam to Nell:" not in phone.heard[1]
+    assert phone.heard[1].index("Nell to Sam:") < phone.heard[1].index("And another?")
 
 
 async def test_a_wish_goes_off_the_list_when_they_ask_for_that(phone):
@@ -337,7 +338,7 @@ def test_nobody_shouts():
 
 
 def test_who_is_asked():
-    assert persona("theo").name == "Theo"
+    assert persona("sam").name == "Sam"
     assert persona("nobody") is persona(None) is DEFAULT
     assert [p.key for p in company("vimes, granny,vimes,nobody")] == ["vimes", "granny"]
     assert company("") == company(None) == company("nobody") == (DEFAULT,)
@@ -384,3 +385,10 @@ def test_in_a_room_everybody_is_introduced_and_somebody_else_comes_first():
         text = briefing(people, turn)
         assert all(p.character in text for p in people)
         assert min(people, key=lambda p: text.index(f"## {p.called}\n")) is first
+
+
+def test_everybody_with_a_character_has_books_they_do_not_like() -> None:
+    for who in PERSONAS.values():
+        assert bool(who.against) == (who.key != "plain")
+        assert ("can't stand" in manner(who)) == bool(who.against)
+    assert "Lolita" in manner(PERSONAS["vimes"])

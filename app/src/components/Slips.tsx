@@ -38,7 +38,7 @@ export function Written({ who, text, className = '' }: { who: string; text: stri
   );
 }
 
-const label = (slip: Slip) => (slip.talk ? 'What was said about it in a talk, on a slip of paper' : `A slip of paper from ${personaOf(slip.who).called}`);
+const label = (slip: Slip) => (slip.talk ? 'A note from your conversation about this book' : `A note from ${personaOf(slip.who).called}`);
 
 /** What sticks out of a book on its shelf; `lies` when the book does. */
 export function SlipOut({ slip, lies, room }: { slip: Slip; lies?: boolean; /** How much of the book there is to stick out of, in pixels. */ room: number }) {
@@ -124,7 +124,7 @@ function Paper({ slip, work, title, from }: { slip: Slip; work: Id; title: strin
   const throwAway = () => {
     void change({ kind: 'slip', slip: slip.id, state: 'away' });
     setLeaves('away');
-    toast('Thrown away', { action: { label: 'Undo', run: () => void change({ kind: 'slip', slip: slip.id, state: 'read' }) } });
+    toast('Note deleted', { action: { label: 'Undo', run: () => void change({ kind: 'slip', slip: slip.id, state: 'read' }) } });
   };
   const about = `book:${work}`;
   const talk = () => {
@@ -153,7 +153,7 @@ function Paper({ slip, work, title, from }: { slip: Slip; work: Id; title: strin
       <div className="inhand__stage">
         <div className="inhand__paper" ref={paper}>
           <PaperFigure who={slip.who} pose={seated ? 'sit' : 'rest'} height={FIGURE} className="inhand__writer" facing="left" style={{ bottom: `calc(100% - ${seated ? FIGURE * (1 - SEAT) : 3}px)` }} />
-          <div className="inhand__sheet">
+          <div className={`inhand__sheet${slip.text.length > LONG ? ' inhand__sheet--long' : ''}`}>
             {seated && <i className="inhand__legs" style={{ height: FIGURE * (1 - SEAT) - 10 }} />}
             <p>
               <Written who={slip.who} text={slip.text} />
@@ -173,19 +173,19 @@ function Paper({ slip, work, title, from }: { slip: Slip; work: Id; title: strin
           </div>
         </div>
         <p className="inhand__from">
-          {slip.talk ? `From a talk about ${title}${slip.made ? `, ${day(slip.made)}` : ''}` : title}
+          {slip.talk ? `From a conversation about ${title}${slip.made ? `, ${day(slip.made)}` : ''}` : title}
         </p>
         <div className="inhand__do">
           <button type="button" className="button" onClick={talk}>
             <MessageCircle aria-hidden />
-            {slip.talk ? 'Open the talk' : 'Write back'}
+            {slip.talk ? 'Open the conversation' : 'Write back'}
           </button>
           {address() !== `/book/${work}` && (
             <button type="button" className="round" aria-label={`To the book, ${title}`} onClick={book}>
               <BookOpen />
             </button>
           )}
-          <button type="button" className="round" aria-label="Throw it away" onClick={throwAway}>
+          <button type="button" className="round" aria-label="Delete this note" onClick={throwAway}>
             <Trash2 />
           </button>
         </div>
@@ -195,3 +195,4 @@ function Paper({ slip, work, title, from }: { slip: Slip; work: Id; title: strin
 }
 
 const FIGURE = 168;
+const LONG = 130; // characters; more is written a little smaller

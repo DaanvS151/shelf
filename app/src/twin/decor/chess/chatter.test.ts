@@ -7,7 +7,7 @@ import { PLAYS } from './levels';
 import { Match } from './match';
 
 const lines = chirps as Lines;
-const EVERY: Occasion[] = ['hello', 'resume', 'quiet', 'takes', 'takesBig', 'loses', 'losesBig', 'checks', 'checked', 'castles', 'crowned', 'crowns', 'ahead', 'behind', 'slow', 'back', 'won', 'lost', 'draw', 'leave', 'asideGood', 'asideBad', 'asideEnd', 'shelf'];
+const EVERY: Occasion[] = ['hello', 'resume', 'takes', 'takesBig', 'loses', 'losesBig', 'checks', 'checked', 'castles', 'crowned', 'crowns', 'ahead', 'behind', 'slow', 'back', 'won', 'lost', 'draw', 'leave', 'asideGood', 'asideBad', 'asideEnd', 'shelf'];
 const match = (moves: string) => new Match(moves);
 /** The last of these moves, for whoever has Black. */
 const last = (moves: string) => {
@@ -34,7 +34,7 @@ describe('what is said over a game', () => {
   });
 
   it('goes with the move', () => {
-    expect(last('e2e4').is).toBe('quiet');
+    expect(last('e2e4').is).toBeUndefined();
     expect(last('e2e4 d7d5 e4d5')).toMatchObject({ is: 'loses', piece: 'pawn' });
     expect(last('e2e4 d7d5 e4d5 d8d5')).toMatchObject({ is: 'takes', piece: 'pawn' });
     expect(last('e2e4 d7d5 e4d5 d8d5 b1c3 a7a6 c3d5')).toMatchObject({ is: 'losesBig', piece: 'queen' });
@@ -42,18 +42,16 @@ describe('what is said over a game', () => {
     expect(balance(match('e2e4 d7d5 e4d5 d8d5 b1c3 a7a6 c3d5'))).toBe(-9);
   });
 
-  it('takes turns with silence, and nothing small interrupts what is being read', () => {
+  it('says nothing about a move with nothing in it, and nothing small interrupts what is being read', () => {
     let now = 0;
-    const chatter = new Chatter({ x: { quiet: ['a', 'b'], takes: ['the {piece}'], won: ['mine'] } }, () => 0, () => now);
+    const chatter = new Chatter({ x: { takes: ['the {piece}'], won: ['mine'] } }, () => 0, () => now);
     const { step, game } = last('e2e4');
-    expect(chatter.after('x', step, game)).toBe('a');
-    now += 5000;
     expect(chatter.after('x', step, game)).toBeUndefined();
-    now += 5000;
-    expect(chatter.after('x', step, game)).toBe('b'); // and not the same again
     expect(chatter.say('x', 'takes', 'knight')).toBe('the knight');
     expect(chatter.say('x', 'takes', 'knight')).toBeUndefined();
     expect(chatter.say('x', 'won')).toBe('mine');
+    now += 5000;
+    expect(chatter.say('x', 'takes', 'rook')).toBe('the rook');
     expect(chatter.say('nobody', 'won')).toBeUndefined();
   });
 });

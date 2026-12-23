@@ -69,7 +69,7 @@ const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.titl
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
 /** The whole library as one text, shelf by shelf (backend services/library_view.py). An ornament has its number under "item:<id>", and so has a spine nobody has confirmed. */
-export function catalogue(library: Library, numbers: Map<Id, number>, colours: Record<string, string>): string {
+export function catalogue(library: Library, numbers: Map<Id, number>, colours: Record<string, string> = {}): string {
   const { data } = library;
   const entry = (copy: Copy, item?: Item) => {
     const book = library.book(copy.work)!;

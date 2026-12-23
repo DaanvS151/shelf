@@ -56,7 +56,7 @@ function Row({ to, onClick, icon, title, line }: { to?: string; onClick?: () => 
 }
 
 const THEMES = [
-  ['', 'As the phone'],
+  ['', 'Automatic'],
   ['light', 'Light'],
   ['dark', 'Dark'],
 ] as const;
@@ -153,7 +153,7 @@ function More({ library }: { library: Library }) {
         </Section>
         {PREVIEW && (
           <Section title="This preview">
-            <p>Claude reads the photos and speaks for the librarians here, on your own account. The real app will use its own model at home. What you change is kept for you alone.</p>
+            <p>Claude reads the photos and answers as the librarians here, on your own Claude account. The real app will run at home with its own AI model. Only you can see what you change here.</p>
             <div className="sets">
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
             </div>

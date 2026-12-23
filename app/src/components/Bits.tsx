@@ -67,7 +67,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 export const placeLine = (item: Item) => [item.where.room, brief(item.where.shelf) || item.where.unit].filter(Boolean).join(' · ');
 
 /** Under the title of a spine that nobody said yes to. */
-export const howSure = (item: Item) => (item.question ? 'Needs a yes or no' : 'As far as I can read it');
+export const howSure = (item: Item) => (item.question ? 'I’m not sure. Please check it' : 'This is what I can read on the spine');
 
 /** The page of what stands here: of the book, or of the spine while it has no name. */
 export function pageOf(library: Library, item: Item): string {

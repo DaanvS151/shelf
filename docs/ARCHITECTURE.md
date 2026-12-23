@@ -374,7 +374,7 @@ more; `paces` in the model configuration says how that is done for each model. I
 before a word was said, it is tried once more.
 
 **Characters** are texts in [`ai/personas.py`](../backend/src/shelf/ai/personas.py): people with a
-taste and a way of speaking. There are fourteen: four made for this app, nine out of a novel or a
+taste and a way of speaking. There are thirteen: three made for this app, nine out of a novel or a
 series, and one without any character. All follow the same manners, such as answering first and not
 making anything up about a book. Their names, faces and voices for the phone are in
 [`lib/persona.ts`](../app/src/lib/persona.ts), under the same keys. A new librarian needs both, a

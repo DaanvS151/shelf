@@ -50,9 +50,9 @@ roles:
     when_local_down: fallback
   # Optional. The librarians leave a slip of paper in a book, a few books every night. Give it the
   # best writer you have; it takes one call for each book. Leave it out and no new slips are written.
-  slips:
-    chain: [local-qwen, muse-ember]
-    when_local_down: wait
+  # slips:
+  #   chain: [local-qwen, muse-ember]
+  #   when_local_down: wait
   librarian:
     chain: [local-qwen, muse-ember]
     when_local_down: fallback

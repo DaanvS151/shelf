@@ -17,7 +17,7 @@ in which they are worth doing.
 
 ## First: photos and the server
 
-- [ ] Do [the evening with the phone](CAPTURE_GUIDE.md): 552 books on 42 shelves have no name yet.
+- [ ] Do [the evening with the phone](CAPTURE_GUIDE.md): 552 books on 42 shelves are not recognised yet.
 - [ ] Install the server and sign in both phones: [HANDOVER](HANDOVER.md).
 - [ ] Answer the 15 open questions, and measure both bookcases ([why](CALIBRATION.md)).
 - [ ] Try the local model. Nothing was read with it yet: does it read spines well enough, does it
@@ -212,7 +212,7 @@ gets a simple room in 3D by itself.
 - Picture books are thin, with little on the spine. Two or three photos per shelf, and expect more
   questions than elsewhere.
 - Books that stand with the cover to the front are read from their cover, which goes better.
-- Crates and piles can't be read. Those books go in by hand, or with the lens and "We have it".
+- Crates and piles can't be read. Those books go in by hand, or with the lens and "Add a book".
 - *To build:* a mark "for the children" on a place, so that the librarian knows what to suggest at
   bedtime, and Jo March as the one who answers there.
 
@@ -263,7 +263,7 @@ person has read. It works without a connection.
 
 **In a shop.** The lens, for covers, shelves and barcodes.
 
-**Talking.** With one of fourteen librarians, or with the book club, by voice or in writing. They know
+**Talking.** With one of thirteen librarians, or with the book club, by voice or in writing. They know
 the whole catalogue. MCP for other programs.
 
 **The rooms.** Both rooms in 3D with the real spines and ornaments that do something, by day and in

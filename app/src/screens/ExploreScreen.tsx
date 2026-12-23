@@ -31,7 +31,7 @@ import { lately, leave, pictureOf, room, showUnit, standsThere, take } from '../
 import { Stage, type Hooks } from '../twin/stage';
 
 const ORDERS: [Order, string][] = [
-  ['real', 'As they stand'],
+  ['real', 'As on the shelf'],
   ['colour', 'Colour'],
   ['height', 'Height'],
   ['author', 'Author'],
@@ -453,7 +453,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             </p>
           )
         )}
-        {fresh && !line && !thing && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
+        {fresh && !line && !thing && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look around. Tap a shelf to come closer.</p>}
         {playing && <ChessTable table={playing} onAsk={(wish) => stage.current?.ask(wish)} onLeave={() => (held ? pick(undefined) : stage.current?.home())} />}
         {held && !talking && !playing && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
@@ -477,7 +477,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
                 Whole bookcase
               </button>
             ) : (
-              order !== 'real' && <p className="twin__hint">Sorted here only. At home nothing has moved.</p>
+              order !== 'real' && <p className="twin__hint">Only the picture is sorted. Your real books stay where they are.</p>
             )}
             <div className="twin__orders" role="radiogroup" aria-label="Order of the books">
               {ORDERS.map(([key, label]) => (
@@ -621,7 +621,7 @@ function HeldCard({ library, item, sorted, onAsk, onTurn, onAgain, onClose }: { 
         {book && <p>{[book.byline, book.work.year].filter(Boolean).join(', ')}</p>}
         <p className="twin__place">
           <MapPin aria-hidden />
-          {(copy && statusLine(copy)) ?? `${sorted ? 'Really ' : ''}${placeLine(item)}`}
+          {(copy && statusLine(copy)) ?? `${sorted ? 'Its real place: ' : ''}${placeLine(item)}`}
         </p>
       </div>
       <button type="button" className="round" aria-label={thing ? 'Close' : 'Put it back'} onClick={onClose}>

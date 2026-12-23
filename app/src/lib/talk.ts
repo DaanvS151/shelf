@@ -107,7 +107,7 @@ const TROUBLE: Record<Trouble, string> = {
 const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …` : text);
 
 const LATER = 'No connection. I’ll answer as soon as it is back.';
-const BROKEN = 'The answer broke off halfway.';
+const BROKEN = 'The answer stopped halfway.';
 const EMPTY = 'No answer came.';
 const offline = (error: unknown) => error instanceof Offline || globalThis.navigator?.onLine === false;
 /** What a browser says when a connection drops is for programmers. */
@@ -170,7 +170,7 @@ export const answeredLater = (all: Exchange[]) => new Set(all.flatMap((e, n) => 
 /** What they said, for the librarian. A slip lay in the book: then what is on it was said first. */
 export const heardIn = ({ heard, slip, figure }: Exchange) =>
   heard ||
-  (slip ? '(They found a slip of paper in this book, in your handwriting, and want to talk about it. This is what you wrote on it:)' : '') ||
+  (slip ? '(They found a note in this book, in your handwriting, and want to talk about it. This is what you wrote on it:)' : '') ||
   (figure ? '(You stand among the books here as a small paper figure. They walked up to you, and this is what you said to them:)' : '');
 /** The slip once more beside the question they write back with, or "why?" is lost on some models. */
 const writtenOn = (last?: Exchange) =>
@@ -600,8 +600,8 @@ export function useTalk(screen: Front, { see, name, came }: { see?: () => Promis
 }
 
 const WAITS = [
-  { after: 15_000, say: 'Still looking' },
-  { after: 45_000, say: 'Still at it' },
+  { after: 15_000, say: 'Still looking for an answer' },
+  { after: 45_000, say: 'Still working on it' },
 ];
 
 /** What they are doing, for whoever waits for the answer; after a while that they are still at it, and after a longer while `long`. */

@@ -153,7 +153,7 @@ export function BooksScreen({ library, sort, show }: { library: Library; sort: s
           </Empty>
         )}
         {chosen?.length === 0 && (
-          <Empty title="None any more">
+          <Empty title="No books in this list">
             <p>Open a book and scroll to “You and this book” to say how far you are with it.</p>
           </Empty>
         )}
@@ -241,7 +241,7 @@ export function AllSeriesScreen({ library }: { library: Library }) {
     <Lists library={library} title={library.data.series.length ? plural(library.data.series.length, 'series', 'series') : 'Series'} now="series" turn={(to) => go(listAt(to), { replace: true, still: true })}>
       <div className="page">
         {!library.data.series.length && <Empty title="No series found yet">
-          <p>Once your books have a name, I look up which series they belong to. You then see here what is missing.</p>
+          <p>When I recognise your books, I look up which series they belong to. Then you see here what is missing.</p>
         </Empty>}
         {gaps.length > 0 && (
           <Section title="With gaps">
@@ -478,7 +478,7 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
           <Link className="set" to={`/places/new?unit=${unit.id}`}>
             <span className="set__text">
               <b>Take a better photo of it</b>
-              <span>All of it in one picture. The sharper it is, the more books get a name.</span>
+              <span>Get all of it in one picture. The sharper the photo, the more books I can recognise.</span>
             </span>
             <ImageUp aria-hidden />
           </Link>
@@ -500,7 +500,7 @@ function UnitSettings({ library, unit }: { library: Library; unit: Unit }) {
                 <label className="field">
                   <span>Width in centimetres</span>
                   <input name="width" inputMode="decimal" autoComplete="off" defaultValue={Math.round(unit.width) / 10} onFocus={(e) => e.target.select()} data-first />
-                  <small>Outside edge to outside edge, at the front. The height and every book follow from it.</small>
+                  <small>Measure from outside edge to outside edge, at the front. I use it to work out the height and the size of every book.</small>
                 </label>
               ) : (
                 <>
@@ -565,7 +565,7 @@ function RemovePlace({ library, unit, onClose }: { library: Library; unit: Unit;
             ? `${plural(here.length, 'book')} ${here.length === 1 ? 'stands' : 'stand'} here. You can keep ${here.length === 1 ? 'it' : 'them'} in the library, without a place until you move or scan ${here.length === 1 ? 'it' : 'them'} somewhere else.`
             : 'No books stand here.'}
           {away > 0 && ` ${away} more ${away === 1 ? 'belongs here but is' : 'belong here but are'} not on the shelf now. ${away === 1 ? 'It stays' : 'Those stay'} in the library.`}
-          {unnamed > 0 && ' Ornaments and spines without a name go with it.'}
+          {unnamed > 0 && ' Ornaments and books that aren’t recognised yet are removed too.'}
           {" This can't be undone."}
         </p>
         {here.length > 0 && (
@@ -650,14 +650,14 @@ export function ShelfScreen({ library, id, at }: { library: Library; id: string;
         {asks.length > 0 && (
           <p>
             <Link className="button button--soft" to={`/review?only=${asks.map((i) => i.id)}`}>
-              <Check aria-hidden /> {plural(asks.length, 'book needs', 'books need')} a yes or no
+              <Check aria-hidden /> {plural(asks.length, 'book')} to check
             </Link>
           </p>
         )}
         {nameless > 0 && (
           <div className="stack">
             <p className="hint">
-              {plural(nameless, 'book')} here {nameless === 1 ? 'has' : 'have'} no name yet. A closer photo usually helps.
+              {plural(nameless, 'book')} here {nameless === 1 ? "isn't" : "aren't"} recognised yet. A closer photo usually helps.
             </p>
             <p>
               <ShelfCamera shelf={id} className="button button--soft">
@@ -709,7 +709,7 @@ function LookAgain({ shelf }: { shelf: Id }) {
   if (looking) {
     return (
       <p className="hint" role="status">
-        I'm having another look at these spines. It takes a few minutes and you don't have to wait: the names I find turn up here by themselves.
+        I'm looking at these spines again. It takes a few minutes, and you don't have to wait. The books I recognise will appear here.
       </p>
     );
   }
@@ -833,7 +833,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
     }
     setBusy(false);
   };
-  const named = (raw?: Candidate['raw']) => void answer(api.accept(id, raw), 'It has its name now');
+  const named = (raw?: Candidate['raw']) => void answer(api.accept(id, raw), 'Saved');
   const another = (
     <button type="button" className="button button--soft" disabled={busy} onClick={() => setNaming(true)}>
       {guess ? 'Another book' : 'I know this book'}
@@ -846,7 +846,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
   );
   return (
     <main>
-      <TopBar title="No name yet" />
+      <TopBar title="Not recognised yet" />
       <div className="page">
         <div className="where">
           <PlaceLink item={item} />

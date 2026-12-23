@@ -96,7 +96,10 @@ one hand had written all of it:
 - Changes the subject, corrects themselves, is brief because they are tired.
 - Disagrees about something in particular: that chapter, that marriage, that ending being fair.
 
-## The fourteen
+## The thirteen
+
+There was a fourteenth, Theo, an archivist who knew a fact about how every book was made. He had no
+opinions, wanted nothing and was boring. Knowing things isn't a character.
 
 What they look at, how they sound, and where a copy of them goes wrong.
 
@@ -111,17 +114,10 @@ shy"), and Afrikaans when it is the right word. Agrees quietly, by saying exactl
 left vague. Disagrees so gently that it takes a moment to land. Goes wrong as a kind grandmother in
 a landscape, when she is wise about people, or when it is a sad reader again.
 
-**Theo** looks at the thing itself: binding, printer, bookplate, somebody's pencil, what it was
-nearly called. Exact and delighted, starts in the middle, corrects a date, and is then a little shy
-of having said so much. Agrees eagerly, with how that came to be in there. Disagrees in passing,
-with a date, a name or what the writer said about it, and without a "sorry". Goes wrong as a
-lecture, with the word "evidence", or when he only has feelings about the people in it: then he
-could be anybody.
-
 **Sam** looks at what it did to her. Runs on with commas, owns up to things, and halfway a sentence
-she thinks better of it. She agrees too soon and has to take half of it back. Disagrees
-as a friend does, without a run-up. Goes wrong as a young person written by an old one: no slang to
-show off, no "um", no "honestly".
+thinks better of it. Agrees too soon and has to take half of it back. Is "they" to everybody, and
+that is never the subject. Disagrees as a friend does, without a run-up. Goes wrong as a young
+person written by an old one: no slang to show off, no "um", no "honestly".
 
 **Plain** says what is known. No opinion unless asked, no colour, no warmth put on. Goes wrong when
 it tries to be charming, or proud of being plain.
@@ -194,7 +190,6 @@ everything is a bill; she also simply likes things.
   Mma Ramotswe sound like Vimes. Granny has done in five; Atticus needs three sentences to grant you
   something and take it back.
 - They answer about what they look at themselves, also when the others are on about the people in it.
-  Theo without a fact was taken for four different women.
 - Somebody can lose. "You're right about the ending" is worth more than a joke.
 - An old quarrel shows in how short somebody is. It isn't explained.
 - They can be fond of each other. It shows in what they let pass.
@@ -204,31 +199,23 @@ everything is a bill; she also simply likes things.
 
 ## Notes in books
 
-A slip is what somebody scribbles standing up, for the next one who takes the book out. It has no
-opening and no end. It needn't be funny. Many are ten words long. The ones that two outsiders
-remembered had somebody in them: "I told my wife it was the smoke", "we talked about her bins". So
-ask what the book did to whoever writes, or who it made them think of, and then write down half of
-it. A well-made sentence about the plot is nobody's.
+A note tells somebody who has never read the book something that helps them choose: what it is
+about, what it is like to read, who would enjoy it, which one to read first. Two to four plain, whole
+sentences. The person who writes shows in what they pick and in the one opinion they give.
 
-No two start alike: read twenty in a row, and when you hear a pattern, break it. Look out for the
-next one too. Take away one habit and another moves in; count them. Whoever writes underneath tells
-something of their own, and doesn't correct or cap the first. A book that nobody has anything to say
-about has no slip. The owners know their own copy: nothing about what is folded or written in it.
+Every sentence makes sense at once. Say who somebody is before you say anything about them. No
+hints, no riddles, no story about the writer's own life, no moral at the end. Everything in it is
+true, and the end of the book is never given away.
 
-A slip is a remark: an opinion, a grievance, a joke, something odd that this person knows. "The
-nurse goes on about the earthquake" is the book again, only shorter. "I keep looking at who pours
-the wine" is somebody explaining what they are like. Think of an owner who holds the book up and
-asks "And this one?" What somebody then says is the slip: "Margaret talks too much. I would have her
-to tea every week." Nobody answers that question with a scene.
+It was different before, and it was bad. A note was meant to be "a remark", "half of it" was left
+out on purpose, and what happens in the book was "no answer". That gave: "I started a catalogue of
+the books in the footnotes. I got to about forty." The owner asked what on earth that meant, and was
+right. Readers who are models found such lines full of character. So have new notes read by somebody
+who doesn't know the book, and ask them what each one means.
 
-A model writes like what it reads. Told how a sentence goes, it makes that sentence every time. Told
-why somebody picks up the pencil, it writes the reason down and forgets the person. What works is a
-few short things that each of them has said or written about other books: `lines` in
-`ai/personas.py`, which go along with every slip and every round of the club. With a slip go also a
-few of the slips that the same people left in other books here (the oldest, or it copies itself),
-and with a room some talks from other evenings (`OVERHEARD`). Those did more than any rule: the more
-it was told, the more it wrote what it was told. So those have to be good. No two of them built
-alike, each impossible with another name to it, and about books that are unlikely to be asked about.
+A book that nobody has anything to say about has no note. The owners know their own copy: nothing
+about what is folded or written in it. In a volume with several novels the note says which one it is
+about.
 
 Don't trust your own ear about who is speaking. Whoever wrote the lines always knows. Give them,
 without names, to somebody who didn't. And an instruction comes back as a sentence: "there is one

@@ -15,20 +15,20 @@ const copies = (n: number) => plural(n, 'second copy', 'second copies');
 /** "5 named and 8 second copies", over a long list. */
 export function fresh(entries: Pick<ScanEntry, 'type' | 'again'>[]): string {
   const { books, again } = named(entries);
-  return [books && `${books} named`, again && copies(again)].filter(Boolean).join(' and ');
+  return [books && `${books} recognised`, again && copies(again)].filter(Boolean).join(' and ');
 }
 
 /** The most telling first, and then what else there is to say. */
 export function told({ counts: c, entries = [] }: Pick<Scan, 'counts' | 'entries'>, otherwise: string): [head: string, ...rest: string[]] {
   const { books, again } = named(entries);
   const parts = [
-    books && `${plural(books, 'book has', 'books have')} a name now`,
+    books && `${plural(books, 'book')} recognised`,
     again && (books ? `${again} more ${again === 1 ? 'is a second copy' : 'are second copies'}` : copies(again)),
     c.moved_in && `${plural(c.moved_in, 'book')} moved here from another shelf`,
-    c.found && `${plural(c.found, 'book')} came back`,
+    c.found && `${plural(c.found, 'book was', 'books were')} found again`,
     c.not_seen && `${plural(c.not_seen, 'book')} ${c.not_seen === 1 ? "isn't" : "aren't"} there any more`,
     c.needs_photo && `${plural(c.needs_photo, 'book')} couldn't be read`,
-    c.unchanged && `${plural(c.unchanged, 'book')} ${c.unchanged === 1 ? 'is' : 'are'} where you left ${c.unchanged === 1 ? 'it' : 'them'}`,
+    c.unchanged && `${plural(c.unchanged, 'book')} ${c.unchanged === 1 ? "hasn't" : "haven't"} moved`,
   ].filter((s): s is string => Boolean(s));
   return parts.length ? (parts as [string]) : [otherwise];
 }
@@ -52,7 +52,7 @@ export function outcome({ status, counts: c, lost, overview, shelves }: Scan): s
   if (status === 'failed') return 'could not be finished';
   if (status === 'undone') return 'undone';
   const moved = (c.moved_in ?? 0) + (c.moved_within ?? 0);
-  const parts = [c.new && `${c.new} named`, moved && `${moved} moved`, c.found && `${c.found} back`, c.not_seen && `${c.not_seen} not seen`, !overview && lost && `${plural(lost, 'photo needs', 'photos need')} your help`];
+  const parts = [c.new && `${c.new} recognised`, moved && `${moved} moved`, c.found && `${c.found} found again`, c.not_seen && `${c.not_seen} not seen`, !overview && lost && `${plural(lost, 'photo needs', 'photos need')} your help`];
   return parts.filter(Boolean).join(', ') || (shelves.length || overview ? 'nothing changed' : '');
 }
 

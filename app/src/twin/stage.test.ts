@@ -26,10 +26,10 @@ describe('the book in your hand', () => {
 
   it('changes when somebody says what it is, and stays as it was turned', () => {
     const on = stage({ room: {}, books: { poses: new Map([['b', {}]]), lightOf: () => 1, takeOut: vi.fn() } });
-    on.choose(book('No name yet'));
+    on.choose(book('Not recognised yet'));
     const before = on.hero;
     before.turn = 2;
-    on.choose(book('No name yet'));
+    on.choose(book('Not recognised yet'));
     expect(on.hero).toBe(before);
     on.choose(book('Born Free'));
     expect(on.hero.book.title).toBe('Born Free');

@@ -373,7 +373,7 @@ def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decisi
             confidence=min(reading.confidence, 0.8),
             candidate=from_reading(reading),
             shortlist=shortlist,
-            rationale="Clearly readable, but I couldn't find this book anywhere",
+            rationale="I can read the spine, but I couldn't find this book in any catalogue",
             needs_check=True,
         )
     readable = reading.title or reading.authors or reading.set_name
@@ -382,14 +382,14 @@ def decide(reading: SpineReading, candidates: Sequence[BookCandidate]) -> Decisi
             outcome=Outcome.UNREADABLE,
             confidence=reading.confidence,
             shortlist=shortlist,
-            rationale="Too little is readable; a closer photo should settle it",
+            rationale="I can't read enough of the spine. Take a closer photo",
         )
     return Decision(
         outcome=Outcome.REVIEW,
         confidence=reading.confidence,
         candidate=shortlist[0] if shortlist else from_reading(reading),
         shortlist=shortlist,
-        rationale="What I read and what I found about it don't quite agree",
+        rationale="I found a book that looks like it, but not everything on the spine fits",
         needs_check=True,
     )
 

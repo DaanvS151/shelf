@@ -247,7 +247,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
               <li className="said said--soon">
                 <p>
                   <i className="dots" aria-hidden />
-                  <span className={wait.line === 'One moment' ? 'unseen' : ''}>{wait.long ? `${wait.line}. You can look around; the answer will be here.` : wait.line}</span>
+                  <span className={wait.line === 'One moment' ? 'unseen' : ''}>{wait.long ? `${wait.line}. You can leave this screen. The answer will be here when you come back.` : wait.line}</span>
                 </p>
               </li>
             )}
@@ -262,7 +262,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
 
       <footer className="chat__foot" ref={foot}>
         {away && (
-          <button type="button" className="round chat__down" aria-label={unseen ? 'To the new answer' : 'To the newest words'} onClick={() => box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })}>
+          <button type="button" className="round chat__down" aria-label={unseen ? 'Go to the new answer' : 'Go to the end'} onClick={() => box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })}>
             <ArrowDown />
             {unseen && <i className="nav__badge nav__badge--news" aria-hidden />}
           </button>
@@ -294,15 +294,15 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             {topic && (
               <span className="composer__topic">
                 <Topic topic={topic} />
-                <button type="button" aria-label={`Talk about something else than ${topic.title}`} onClick={() => go('/ask', { replace: true, still: true })}>
+                <button type="button" aria-label={`Stop asking about ${topic.title}`} onClick={() => go('/ask', { replace: true, still: true })}>
                   <X />
                 </button>
               </span>
             )}
             {photo && (
               <span className="composer__photo">
-                <img src={photo.url} alt="The photo that goes along" />
-                <button type="button" aria-label="Leave the photo out" onClick={() => setPhoto(undefined)}>
+                <img src={photo.url} alt="The photo that goes with your question" />
+                <button type="button" aria-label="Remove the photo" onClick={() => setPhoto(undefined)}>
                   <X />
                 </button>
               </span>
@@ -488,7 +488,7 @@ function starters(library: Library, room: Persona[]): string[] {
   return [
     room.length > 1 ? 'Which book here should everybody read once?' : 'Something short for tonight',
     book && `Is *${plain(book.work.title)}* any good?`,
-    room.length > 1 ? `${someone.called}, what would you give a friend?` : 'What have I been overlooking?',
+    room.length > 1 ? `${someone.called}, which book would you give a friend?` : 'Which of my books have I forgotten about?',
     series && `What are we missing from *${plain(series.name)}*?`,
   ].filter((q) => q !== undefined);
 }
@@ -522,12 +522,12 @@ function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: Openin
           <img src={portrait(room[0].key)} alt="" width={600} height={600} />
         </button>
       )}
-      <h2>{topic ? topic.title : many ? 'Everybody is here' : room[0].name}</h2>
+      <h2>{topic ? topic.title : many ? 'Ask the book club' : room[0].name}</h2>
       <p>
         {topic
           ? topic.line
           : many
-            ? <>Ask them anything about your books. Whoever has something to say will say it.<span className="opening__tap"> Tap a face to ask one of them.</span></>
+            ? <>Ask them anything about your books. One or more of them will answer.<span className="opening__tap"> Tap a face to ask one of them.</span></>
             : room[0].line}
       </p>
       <Chips questions={questions} onAsk={onAsk} />
@@ -540,7 +540,7 @@ function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: Openin
 function Earlier({ library, talks, onOpen }: { library: Library; talks: EarlierTalk[]; onOpen: (id: string) => void }) {
   const drop = (id: string) => {
     const undo = dropTalk(id);
-    toast('Thrown away', { action: { label: 'Undo', run: undo } });
+    toast('Conversation deleted', { action: { label: 'Undo', run: undo } });
   };
   return (
     <section className="earlier" aria-label="Earlier">
@@ -559,7 +559,7 @@ function Earlier({ library, talks, onOpen }: { library: Library; talks: EarlierT
                   <small>{[subject(library, about)?.title, day].filter(Boolean).map((part, n) => (n ? part : capital(part!))).join(', ')}</small>
                 </span>
               </button>
-              <button type="button" className="round" aria-label={`Throw away the talk that began with ${asked}`} onClick={() => drop(id)}>
+              <button type="button" className="round" aria-label={`Delete the conversation that began with ${asked}`} onClick={() => drop(id)}>
                 <X />
               </button>
             </li>

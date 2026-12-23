@@ -558,12 +558,12 @@ def test_librarian_streams_and_remembers(phone):
     places = re.findall(r"^## (Study.*)$", told, re.MULTILINE)
     assert places and not any("Tall bookcase" in p for p in places)  # the only one in the room
     phone.client.post(
-        "/api/ask", data={**form, "text": "And who wrote it?", "voice": "", "persona": "theo"}
+        "/api/ask", data={**form, "text": "And who wrote it?", "voice": "", "persona": "sam"}
     )
     heard = str(phone.router.heard[-1])
     assert "They: Where is Dune?" in heard and "Nell: It's in the study" in heard
-    assert "only Theo answers" in heard  # he hears it told, as he never said it himself
-    assert "You are Theo" in phone.router.told[-1] and "read on a phone" in phone.router.told[-1]
+    assert "only Sam answers" in heard  # he hears it told, as he never said it himself
+    assert "You are Sam" in phone.router.told[-1] and "read on a phone" in phone.router.told[-1]
 
 
 @pytest.mark.parametrize(("dropped", "ending"), [(1, "books"), (2, "error")])

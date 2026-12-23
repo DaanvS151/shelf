@@ -33,7 +33,13 @@ describe('a round of the book club', () => {
     }
   });
 
-  it.each([['five', club], ['two', people('jo,nell')], ['six', people('gandalf,jo,sam,theo,elizabeth,granny')]])('never does the same twice running, and both agrees and disagrees, with %s', (_, room) => {
+  it('knows whom "they" is about', () => {
+    const talk = people('nell,sam,atticus');
+    const judged = cueFor('Nell, are they right?', talk, [went('Is Dune any good?', 'sam,atticus:flat:sam')]);
+    expect(judged).toBe('nell:rules:sam,sam:ruled:nell');
+  });
+
+  it.each([['five', club], ['two', people('jo,nell')], ['six', people('gandalf,jo,sam,hester,elizabeth,granny')]])('never does the same twice running, and both agrees and disagrees, with %s', (_, room) => {
     const cues = talk(room, 40);
     cues.slice(1).forEach((cue, n) => expect(moves(cue).filter((how) => moves(cues[n]).includes(how))).toEqual([]));
     cues.slice(2).forEach((_cue, n) => {
@@ -79,8 +85,8 @@ describe('a round of the book club', () => {
   });
 
   it('is a vote when they ask for one', () => {
-    for (const text of ['vote!', 'Let’s vote', 'let us vote on it', 'put it to the vote', 'who votes for Dune?', 'hands up who likes Dune', 'stem: Fiela of Poppie', 'kom ons stem']) expect(cueFor(text, people('nell,theo'), [])).toBe('nell:votes,theo:votes');
-    for (const text of ['any book about the right to vote?', 'something about how women got the vote', 'die stem van die boek']) expect(cueFor(text, people('nell,theo'), [])).not.toContain('votes');
+    for (const text of ['vote!', 'Let’s vote', 'let us vote on it', 'put it to the vote', 'who votes for Dune?', 'hands up who likes Dune', 'stem: Fiela of Poppie', 'kom ons stem']) expect(cueFor(text, people('nell,sam'), [])).toBe('nell:votes,sam:votes');
+    for (const text of ['any book about the right to vote?', 'something about how women got the vote', 'die stem van die boek']) expect(cueFor(text, people('nell,sam'), [])).not.toContain('votes');
   });
 
   // Atticus, Granny and Vimes spoke, in that order.
@@ -114,7 +120,7 @@ describe('a round of the book club', () => {
 
   it('is about one of them when they ask that, who then has something to say', () => {
     for (const text of ['Vimes, what do you think of Poirot?', 'What do you think of Poirot, Vimes?', 'Vimes, do you like Poirot?', 'does vimes like poirot']) expect(cueFor(text, club, [])).toBe('vimes:knows:poirot,poirot:stung:vimes');
-    expect(cueFor('what do you make of Theo?', club, [])).toMatch(/^(\w+)(,\1)?:knows:theo/); // who isn't there
+    expect(cueFor('what do you make of Hester?', club, [])).toMatch(/^(\w+)(,\1)?:knows:hester/); // who isn't there
   });
 
   it('never makes the plain one agree or disagree', () => {

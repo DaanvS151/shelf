@@ -35,7 +35,7 @@ test('an answer that broke off can be asked for again', async ({ phone }) => {
   await answers(phone, { text: 'The blue room, on the', end: false }, { text: 'The blue room, on the top shelf.' });
   await talkTo(phone, 'nell');
   await ask(phone, 'Where is Dune?');
-  await expect(phone.getByRole('main')).toContainText('The answer broke off halfway.');
+  await expect(phone.getByRole('main')).toContainText('The answer stopped halfway.');
   await phone.getByRole('button', { name: 'Ask again' }).tap();
   await expect(phone.locator('.said')).toHaveText(/on the top shelf\./);
   await expect(phone.locator('.mine')).toHaveCount(1);
@@ -73,7 +73,7 @@ test('an earlier talk can be read, gone on with and thrown away', async ({ phone
   await expect(phone.locator('.said').last()).toContainText('Shorter than you think.');
   await phone.getByRole('button', { name: 'New conversation' }).tap();
   await expect(earlier.getByRole('listitem')).toHaveCount(1);
-  await earlier.getByRole('button', { name: /^Throw away/ }).tap();
+  await earlier.getByRole('button', { name: /^Delete the conversation/ }).tap();
   await expect(earlier).toBeHidden();
   await phone.getByRole('button', { name: 'Undo' }).tap();
   await expect(earlier).toContainText('Is Dune scary?');

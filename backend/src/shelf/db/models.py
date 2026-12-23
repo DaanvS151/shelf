@@ -597,7 +597,7 @@ class Slip(Base):
         ForeignKey("copy.id", ondelete="CASCADE"), index=True
     )
     who: Mapped[str] = mapped_column(String(40))  # see ai/personas.py
-    text: Mapped[str] = mapped_column(String(200))
+    text: Mapped[str] = mapped_column(String(300))
     under: Mapped[dict[str, Any] | None] = mapped_column(
         JSONB(none_as_null=True)
     )  # somebody else: {"who", "text"}

@@ -12,18 +12,6 @@
    "Back again? Good. Where were we?",
    "I thought you'd given up on this one."
   ],
-  "quiet": [
-   "I sold a lot of chess books. Never read one.",
-   "A man used to play himself in my shop. He hated losing.",
-   "I'm made of paper and my back still hurts.",
-   "I like a quiet game.",
-   "I like snooker better, to be honest.",
-   "Every chess set I sold had a pawn missing.",
-   "My mother played bridge. She shouted at everyone.",
-   "Been awake since six again. I could do with a nap.",
-   "I could do with a biscuit.",
-   "I've no big plan, if you're wondering."
-  ],
   "takes": [
    "Nothing personal. I just wanted your {piece}.",
    "Thanks. You weren't using it, were you?",
@@ -167,18 +155,6 @@
    "Good, you came back. I was hoping you would.",
    "There you are. Sit down, we are not finished."
   ],
-  "quiet": [
-   "My husband never wanted to play. He said I was too serious.",
-   "I shout at the rugby. At chess I behave.",
-   "Someone once returned a chess book with all the answers written in.",
-   "My sister-in-law cheats at Scrabble, in two languages.",
-   "I like this. Nobody has to talk.",
-   "I am not cross, by the way. This is how I look when I think.",
-   "I drive much faster than I play chess.",
-   "When we are done, I must recommend you a book.",
-   "I think I am enjoying this.",
-   "A cup of rooibos would be nice now."
-  ],
   "takes": [
    "Sorry about the {piece}. I would do it again.",
    "What a shame. That was a nice {piece}.",
@@ -309,161 +285,6 @@
    "What are you reading at the moment?"
   ]
  },
- "theo": {
-  "hello": [
-   "You're White, so you start. Sorry, you know that.",
-   "I've counted the pieces. They're all there.",
-   "I usually lose, so don't worry.",
-   "Do you mind if I write the moves down?",
-   "I've read a book about this. It didn't help much."
-  ],
-  "resume": [
-   "Oh, good, you're back. I wrote down where we were.",
-   "Hello again. Nothing's moved, I've been checking.",
-   "You're back. I've been thinking about this one all the time."
-  ],
-  "quiet": [
-   "The artist Duchamp played chess all through his honeymoon. His wife was furious.",
-   "In old chess the queen was a man, the king's adviser.",
-   "In Russian the bishop is called an elephant. I love that.",
-   "Alice in Wonderland has a second book, and it's all one big chess game.",
-   "I always write the moves down. I never read them again.",
-   "There's an old book where every pawn has a job. One's an innkeeper.",
-   "There's a very old chess set where the queens all look worried.",
-   "Every square has a letter and a number. It's so restful.",
-   "I once put my mum's spices in alphabetical order. She was furious.",
-   "I had toast for lunch. I had toast for breakfast as well."
-  ],
-  "takes": [
-   "Sorry, I'm taking your {piece}.",
-   "I'll look after your {piece}, I promise.",
-   "Oh, I actually got your {piece}.",
-   "I did wonder if you'd seen that.",
-   "Is that all right? It's done now, anyway.",
-   "Sorry, I think I can take that."
-  ],
-  "takesBig": [
-   "Your {piece}. I've gone all red.",
-   "I've got your {piece}. I've actually got your {piece}.",
-   "Don't look at me, I'm as surprised as you are.",
-   "This never happens to me. Sorry about your {piece}."
-  ],
-  "loses": [
-   "I was just admiring that {piece}.",
-   "I missed that completely. Well done.",
-   "Oh. Oh, I see what you did.",
-   "I'll write that down. One {piece} lost.",
-   "Yes, you're allowed to do that. I just hoped you wouldn't.",
-   "That was a good {piece}. Never mind."
-  ],
-  "losesBig": [
-   "That's my {piece}. That was my whole plan.",
-   "Oh. Oh no. No, it's all right.",
-   "I'm going to miss that {piece}.",
-   "My dad would swear in Greek now. I'll just say well done."
-  ],
-  "checks": [
-   "Check. I think. Yes, it's check.",
-   "It's check. I've been dying to say it.",
-   "Sorry to interrupt, but that's check.",
-   "Check. The word comes from shah, Persian for king."
-  ],
-  "checked": [
-   "That's not mate, is it? Let me look.",
-   "Yes, I saw it a second too late.",
-   "Check. Right. Let me think.",
-   "Sorry, I was miles away. Check, you said?"
-  ],
-  "castles": [
-   "You've castled. I always leave it too late.",
-   "It's the only move with two pieces. I've always liked castling."
-  ],
-  "crowned": [
-   "I was watching that pawn. I just couldn't stop it.",
-   "Your pawn got all the way. That's lovely. Bad for me, though."
-  ],
-  "crowns": [
-   "My pawn's a queen. That hardly ever happens to me.",
-   "It got there. It actually got there."
-  ],
-  "ahead": [
-   "Don't give up. People have won from worse than this.",
-   "I'm ahead, I think. I've counted twice.",
-   "I'm not used to winning. It's making me nervous.",
-   "This is going well. I'm waiting for something to go wrong."
-  ],
-  "behind": [
-   "I think you're winning. Quite clearly, actually.",
-   "I'm losing. It's all right, I'm used to it.",
-   "My plan isn't working at all.",
-   "I support a team that loses a lot. This feels familiar."
-  ],
-  "slow": [
-   "Take your time. I'm drawing a little horse.",
-   "In the old days there were no chess clocks. You'd have liked that.",
-   "I think I know what you're looking at. Sorry, I'll be quiet.",
-   "Some people play chess by post, and it takes years. We're fine.",
-   "Would it help if I looked the other way?"
-  ],
-  "back": [
-   "That's fine. I'll just rub it out in my notes.",
-   "Oh, good. I was worried about that move.",
-   "Of course. I'd want to take it back too.",
-   "Yes, do. I won't tell anybody."
-  ],
-  "won": [
-   "That's mate. I think I've won. Have I won?",
-   "Checkmate. Sorry. Well, no, I'm not sorry.",
-   "I won. I'm keeping my notes from this one.",
-   "It's mate. I checked it three times.",
-   "I won. Can I be pleased about it for a minute?"
-  ],
-  "lost": [
-   "Could you show me that again, slower?",
-   "You've got me. I walked right into that.",
-   "That's mate. It's a really nice one, too.",
-   "Leave the pieces a minute, I want to write this down.",
-   "You won. Don't feel bad, I nearly always lose.",
-   "Well played. I'll work out later where I went wrong."
-  ],
-  "draw": [
-   "A draw. Half a point each. I'm happy with that.",
-   "It's a draw. Nobody has to say sorry.",
-   "A draw is better than I normally do."
-  ],
-  "leave": [
-   "That's fine. I've got things to do as well.",
-   "I'll leave a note on the board, so nobody moves it.",
-   "See you later. It was just getting interesting."
-  ],
-  "asideGood": [
-   "I didn't even see that one.",
-   "That was good. I nearly said something.",
-   "Oh, that was neat.",
-   "Well done. Sorry, I'm only watching."
-  ],
-  "asideBad": [
-   "Oh no. I can hardly watch.",
-   "That happens to me all the time, if it helps.",
-   "Even very good players miss things like that.",
-   "I'm sorry. I thought it was safe there."
-  ],
-  "asideEnd": [
-   "I wrote all the moves down, if anybody wants them.",
-   "That was a better game than I usually play.",
-   "Can I ask about one of the moves? Or is it too soon?"
-  ],
-  "shelf": [
-   "Don't lend me out. I'm the only copy.",
-   "I'm only paper, so please be careful with tea.",
-   "I like it here. It's quiet and it smells of books.",
-   "Oh, hello. I was just reading the titles.",
-   "I looked myself up in the catalogue. I'm not in it.",
-   "Old books creak at night, you know. It's the glue.",
-   "There's a bit of dust here. I wasn't going to say.",
-   "Please don't eat near these. Sorry. It's your house."
-  ]
- },
  "sam": {
   "hello": [
    "You're White, which means I can copy you for a bit.",
@@ -476,18 +297,6 @@
    "Oh good, you're back, I've been staring at this the whole time.",
    "You're back, I was talking to the pieces.",
    "Don't ask whose go it is, I was hoping you'd know."
-  ],
-  "quiet": [
-   "I've just remembered I owe my flatmate for the gas.",
-   "I'm having a nice time, I've got no idea what's going on.",
-   "I had a really good idea just now and I've lost it.",
-   "I lent my chess set to somebody four years ago. Still waiting.",
-   "The knight's my favourite, it's the only one with a face.",
-   "I told my mum I play chess now and she laughed for a whole minute.",
-   "I watched that whole series about chess, and I mostly remember the clothes.",
-   "I'm making dumplings later, I can't stop thinking about them.",
-   "Do you play with other people too? You can say, I don't mind.",
-   "Some people know all the openings by name. I just move things."
   ],
   "takes": [
    "Can I have this? Great, thanks, sorry.",
@@ -632,18 +441,6 @@
    "Welcome back. It is your move.",
    "Nothing was moved while you were away."
   ],
-  "quiet": [
-   "In a library, chess books are at number 794.1.",
-   "One of the first books printed in English was about chess.",
-   "Knights can jump over other pieces.",
-   "Nabokov, who wrote Lolita, also made chess problems.",
-   "The word checkmate comes from Persian.",
-   "Pawns never move backwards.",
-   "In early chess the queen was a weak piece.",
-   "Stefan Zweig wrote a short novel about chess.",
-   "A bishop always stays on the same colour.",
-   "One tournament game in 1989 lasted 269 moves."
-  ],
   "takes": [
    "I take your {piece}.",
    "That was your {piece}.",
@@ -786,18 +583,6 @@
    "Nobody's touched the board. I kept an eye on it.",
    "Back again? Good. I was getting bored.",
    "There you are. I thought you'd given up."
-  ],
-  "quiet": [
-   "My little boy would've eaten one of these pawns by now.",
-   "My feet hurt. It's the boots.",
-   "It's too quiet. I never like that.",
-   "I could eat a bacon sandwich.",
-   "Some people get paid to play this. I should've looked into that.",
-   "I should be at work. Don't tell anybody.",
-   "I wish I knew what you're planning.",
-   "Detectives in books are always good at this. I'm not.",
-   "The pawns get put in front and the king hides at the back. Typical.",
-   "One of my corporals plays this. He steals the pieces."
   ],
   "takes": [
    "I'm taking your {piece}. Nothing personal.",
@@ -942,18 +727,6 @@
    "There you are. I was beginning to wonder.",
    "Good, you came back. I want to finish this game."
   ],
-  "quiet": [
-   "If you hear humming, that is me.",
-   "A hobbit once beat me at this in ten minutes.",
-   "I do like a quiet game.",
-   "I could tell you what I am planning, but I shall not.",
-   "I should like a glass of red wine with this.",
-   "I was going to say something, and now I have forgotten it.",
-   "Do not ask me for advice. I am on the other side.",
-   "Do you mind if I smoke? I will open the window.",
-   "Now, what are you up to, I wonder?",
-   "It is nice and warm in here."
-  ],
   "takes": [
    "I shall take that {piece}, if you do not mind.",
    "Your {piece}, I think. Thank you.",
@@ -1096,18 +869,6 @@
    "There you are. It's your move.",
    "Welcome back. I left everything where it was.",
    "Good. I was hoping we'd finish this one."
-  ],
-  "quiet": [
-   "I like a quiet game.",
-   "My daughter plays this very fast. I don't.",
-   "I know a judge who plays chess by post. One game took a year.",
-   "I play this for the company more than the winning.",
-   "I like a game where nobody has to talk much.",
-   "I let my children win at chess. Don't tell them.",
-   "My left eye is no good, so I look at everything twice.",
-   "My brother never had the patience for this game.",
-   "My son always asks how long a game takes. I never know.",
-   "I've got a good book waiting, but this is good too."
   ],
   "takes": [
    "I'll have to take that {piece}, I'm afraid.",
@@ -1252,18 +1013,6 @@
    "You have come back. Good, it is your move.",
    "Good. I do not like to leave a thing unfinished."
   ],
-  "quiet": [
-   "I like this game. Everything has its own square.",
-   "George, my valet, always lets me win. It is very annoying.",
-   "My friend Hastings plays this game very badly.",
-   "After this I shall have a hot chocolate.",
-   "Is there a window open? I feel a draught.",
-   "I tried gardening once. It bored me terribly.",
-   "Golf I do not understand. They hit the ball away, and then they look for it.",
-   "They say this is good for the mind. Mine was already good.",
-   "You are looking at my moustache. Everybody does.",
-   "It is easier to catch a murderer than to win at chess."
-  ],
   "takes": [
    "I take your {piece}. The board looks tidier already.",
    "Your {piece}, if you please. Thank you.",
@@ -1406,18 +1155,6 @@
    "You took your time. Sit down.",
    "Oh, you're back. I wasn't waiting.",
    "I didn't touch anything while you were gone. I looked, though."
-  ],
-  "quiet": [
-   "Nothing's wrong. This is just my face.",
-   "I prefer cards. I always win at cards.",
-   "You're up to something. I can tell.",
-   "Talk if you want to. I might not answer.",
-   "My knees say it's going to rain.",
-   "This board needs a good wipe.",
-   "Have you eaten? You look as if you haven't.",
-   "There are whole books about this game. I can't think why.",
-   "My friend sings when she plays. I don't, so be grateful.",
-   "I'm not watching the board. I'm watching you."
   ],
   "takes": [
    "That {piece} was in my way.",
@@ -1562,18 +1299,6 @@
    "I was reading while you were gone. It is your move.",
    "I did not touch a single piece, I promise you."
   ],
-  "quiet": [
-   "My mother talks all through a game. I try not to.",
-   "After this I should like a long walk.",
-   "My father is better at this than I am.",
-   "I had a plan a moment ago.",
-   "You are very quiet. Are you worried?",
-   "This is a good deal quieter than my house.",
-   "One of my sisters cheats at games. I shall not say which.",
-   "Have you really read all these books?",
-   "I was going to say something rude. I have thought better of it.",
-   "I like this better than cards."
-  ],
   "takes": [
    "I shall take your {piece}, thank you.",
    "I am sorry for your {piece}. Only a little.",
@@ -1716,18 +1441,6 @@
    "There you are. I am glad you came back.",
    "Good, you are back. It is your turn.",
    "I looked after the board while you were away."
-  ],
-  "quiet": [
-   "It is nice to sit down for a while.",
-   "The king walks slowly, like me.",
-   "My van is making a strange noise again. I must tell my husband.",
-   "Everybody in books is so thin. I have often noticed it.",
-   "A goat once ate one of my books. I had not finished it.",
-   "I always want to move the horse. It is the nicest one.",
-   "You are good company. You do not talk too much.",
-   "I have a cousin who shouts at the pieces. It does not help.",
-   "I have taken my shoes off. I hope you do not mind.",
-   "There should be a pot of tea on this table."
   ],
   "takes": [
    "I am sorry. I wanted that {piece}.",
@@ -1872,18 +1585,6 @@
    "Oh good, you're back. It's your go.",
    "Where were you? I hate sitting still."
   ],
-  "quiet": [
-   "I'm writing a story in my head. Don't mind me.",
-   "I'd sooner be the horse than the king, wouldn't you?",
-   "Wait, I was thinking about supper.",
-   "I wish the pieces could talk. The queen would shout.",
-   "My friend Laurie taught me this. He says I rush.",
-   "Tell me if I talk too much. Everybody else does.",
-   "I like this better than sewing.",
-   "I'd move three at once if they'd let me.",
-   "I've got ink on my fingers. Don't look.",
-   "If the table shakes, that's my knee."
-  ],
   "takes": [
    "Got your {piece}! Sorry. Not very sorry.",
    "Your {piece} is my prisoner now.",
@@ -2026,18 +1727,6 @@
    "There you are. I missed you terribly.",
    "Welcome back. I didn't cheat while you were gone.",
    "At last. I was getting bored without you."
-  ],
-  "quiet": [
-   "What a nice table. Was it expensive?",
-   "I do like watching you think.",
-   "My husband taught me this. I used to let him win.",
-   "I can see from your face what you're planning.",
-   "I usually play cards. There's money in cards.",
-   "I could cheat, you know. I'm being very good.",
-   "I'd love a glass of champagne. Wouldn't you?",
-   "It's so nice to sit down with somebody clever.",
-   "Don't listen to me. I only talk to distract you.",
-   "I'm not worried. Do I look worried?"
   ],
   "takes": [
    "Your {piece} will be much happier with me.",

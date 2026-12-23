@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { claude, type SampleOptions } from './claude';
+import { claude, explain, type SampleOptions } from './claude';
 
 /** Claude, who fails a number of times before the answer comes. */
 function failing(...errors: unknown[]) {
@@ -43,5 +43,15 @@ describe('a question whose connection breaks', () => {
     vi.stubGlobal('window', { claude: { use: async () => half } });
     expect(await ask({ onText: () => undefined })).toBe('no: broken');
     expect(half).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('what went wrong', () => {
+  it('is put down to this app when this app stumbled, and to the connection when that broke', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(explain(new TypeError("Cannot read properties of undefined (reading 'x')")).message).toContain('in this app');
+    expect(explain(new TypeError('Failed to fetch')).message).toContain('didn’t answer');
+    expect(explain({ code: 'prompt_too_large' }).message).toContain('too much at once');
+    expect(explain({ code: 'upstream_error' }).message).toContain('didn’t answer');
   });
 });

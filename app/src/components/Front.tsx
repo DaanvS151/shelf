@@ -12,7 +12,7 @@ const PREVIEW = import.meta.env.MODE === 'demo';
 /** The server takes no larger file than this. */
 const MOST = 38_000_000;
 /** The photo seems to be of something else. Whoever took it knows better. */
-export const DOUBT = "I don't see a bookcase or a shelf in this photo. If it is one, just go on.";
+export const DOUBT = "I don't see a bookcase or a shelf in this photo. If it is one, just continue.";
 
 export interface Picture {
   /** To show here. */

@@ -26,7 +26,7 @@ export default function LibrariansScreen({ about }: { /** What they were talking
     if (!many) return choose([p]);
     const there = room.includes(p);
     if (there && room.length === 2) return toast('A book club needs at least two');
-    if (!there && room.length === MOST) return toast(`${MOST} is a full table. Send somebody home first.`);
+    if (!there && room.length === MOST) return toast(`A book club can have ${MOST} people at most. Remove somebody first.`);
     choose(there ? room.filter((r) => r !== p) : [...room, p]);
   };
   const play = async (p: Persona) => {
@@ -80,15 +80,15 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         </div>
         <p className="hint">
           {many
-            ? 'They sit together, and whoever has something to say says it. Tap to add somebody or send them home.'
-            : 'They all know the same books. They only differ in what they make of them.'}
+            ? 'You ask a question, and one or more of them answer. Tap somebody to add or remove them.'
+            : 'They all know your books. Each has their own opinions and their own way of talking.'}
         </p>
-        <Section title="Out of a book">{people(PERSONAS.filter((p) => p.from))}</Section>
+        <Section title="Characters from novels">{people(PERSONAS.filter((p) => p.from))}</Section>
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
         <label className="switch">
           <span>
             <b>Notes in books</b>
-            Now and then one of them leaves a slip of paper in a book. What you talk about stays in the book as well.
+            Now and then a librarian leaves a note in one of your books. When you talk about a book, a note of that conversation is kept in it too.
           </span>
           <input type="checkbox" role="switch" checked={useNotes()} onChange={(e) => (notes.on = e.target.checked)} />
         </label>

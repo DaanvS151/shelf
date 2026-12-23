@@ -66,7 +66,7 @@ const UNDO = 5; // only the latest scans can be undone
 const IN_HAND = 3;
 /** With this many titles on a photo of a shelf we know, it is a photo of that shelf. */
 const MANY = 8;
-const LOST = 'This photo got lost. Take it again';
+const LOST = 'This photo is lost. Take it again';
 
 const newestFirst = (a: { started: string }, b: { started: string }) => b.started.localeCompare(a.started);
 const isUnfinished = ({ status }: Session) => status === 'open' || status === 'processing' || status === 'failed';
@@ -416,7 +416,7 @@ export class Scans {
       if (!isUnfinished(session)) continue;
       if (!session.overview) session.shots.forEach((shot) => this.withoutGone(shot));
       else if (session.shots.some((s) => s.unit === unit)) {
-        for (const shot of session.shots) shot.stop?.abort(new Error('Its place is gone'));
+        for (const shot of session.shots) shot.stop?.abort(new Error('That shelf has been removed'));
         session.shots = [];
         this.mine.delete(session.id);
       }
@@ -553,7 +553,7 @@ export class Scans {
     });
     const scan = this.mine.get(id) ?? this.past.find((s) => s.id === id);
     if (scan?.status !== 'done' || !scan.undo || !change) throw new Refusal('This scan can’t be undone any more');
-    if (!this.stand(scan)) throw new Refusal('One of these shelves was removed since, so this scan has to stay');
+    if (!this.stand(scan)) throw new Refusal('One of these shelves was removed since, so this scan can’t be undone');
     const newer = this.list().some((s) => s.id !== id && s.status === 'done' && s.finished! > scan.finished! && s.shelves.some((x) => scan.shelves.includes(x)));
     if (newer) throw new Refusal('A newer scan covers the same shelves. Undo that one first.');
     const undone = { status: 'undone', undo: undefined } as const;

@@ -22,8 +22,8 @@ export function JoinScreen({ link }: { link: string }) {
     }
   };
   return (
-    <Door title="Come in">
-      <p>This link signs in this phone, once. After that the library is always here, also without a connection.</p>
+    <Door title="Welcome">
+      <p>This link signs in this phone. It works once. After that you can always open the library here, also without a connection.</p>
       <form
         className="stack"
         onSubmit={(e) => {

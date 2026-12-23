@@ -86,11 +86,11 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
     stop();
     looking.talk(false);
   }, [stop]);
-  const clear = useCallback(() => {
+  const clear = useCallback((front = false) => {
     hush();
     forget();
     looking.talk(false);
-    looking.clear();
+    looking.clear(front);
   }, [forget]);
   const check = async (what: { photo?: Blob; isbn?: string }, view?: Blob) => {
     forget();
@@ -109,7 +109,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
   const next = useRef(() => undefined as void);
   next.current = () => {
     if (state === 'none') cameraApp.current?.querySelector('input')?.click();
-    else clear();
+    else clear(true);
   };
   useEffect(() => {
     if (sought) return;
@@ -156,7 +156,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
       busy = true;
       void barcodeIn(video.current)
         .then(async (isbn) => {
-          if (!isbn) return;
+          if (!isbn || isbn === looking.loose) return; // that one said nothing: now the front
           tick(30);
           await checkRef.current({ isbn }, await shoot());
         })
@@ -178,13 +178,13 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
           <X />
         </button>
       ) : look ? (
-        <button type="button" className="round" aria-label="Back to the camera" onClick={clear}>
+        <button type="button" className="round" aria-label="Back to the camera" onClick={() => clear()}>
           <X />
         </button>
       ) : (
         <TorchButton camera={camera} />
       )}
-      <span className="finder__say">{live && (sought ? 'Fill the picture with one shelf' : 'One book, a pile or a whole shelf')}</span>
+      <span className="finder__say">{live && (sought ? 'Fill the picture with one shelf' : looking.loose && !look ? 'Now the front cover' : 'One book, a pile or a whole shelf')}</span>
       <SoundButton />
     </div>
   );
@@ -233,7 +233,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
         ) : trouble ? (
           <Trouble trouble={trouble} offline={look?.offline} lookUp={!sought} />
         ) : look ? (
-          <p className="lens__wait">Reading the titles. This can take half a minute.</p>
+          <p className="lens__wait">{look.code ? `Looking up ISBN ${look.code}.` : 'Reading the titles.'} This can take half a minute.</p>
         ) : null}
         <div className={`lens__controls${ways ? ' is-ways' : ''}`}>
           {inTalk ? (
@@ -265,7 +265,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
               )}
               {!(lookUp && look.offline) && (
                 <button type="button" className={`button${copies.length || (trouble && look.photo) ? ' button--soft' : ''}`} onClick={() => (!books && !trouble ? clear() : next.current())}>
-                  {!books && !trouble ? 'Cancel' : trouble || !books?.length ? 'New photo' : sought ? 'Another shelf' : books.length > 1 ? 'Next photo' : 'Next book'}
+                  {!books && !trouble ? 'Cancel' : books?.length === 0 && look.code ? 'Photograph the front' : trouble || !books?.length ? 'New photo' : sought ? 'Another shelf' : books.length > 1 ? 'Next photo' : 'Next book'}
                 </button>
               )}
               {lookUp && !look.offline && (
@@ -421,10 +421,10 @@ function Verdicts({ books, order, look, library, onAsk }: { books: Verdict[]; or
   if (!books.length) {
     return (
       <div className="lens__none">
-        <h2>{code ? 'I don’t know this barcode' : 'I can’t read a title here'}</h2>
+        <h2>{code ? 'Now the front cover, please' : 'I can’t read a title here'}</h2>
         <p>
           {code
-            ? `It says ${code}, but I can’t find a book with that number. Take a photo of the cover instead, or type the title.`
+            ? `I read ISBN ${code}, but couldn’t find which book that is. Turn the book over and photograph the front. The number stays with it, so next time the barcode is enough.`
             : 'Hold the phone closer, so the cover or the spine fills the picture, and keep it still.'}
         </p>
       </div>
@@ -498,7 +498,7 @@ function Sought({ library, book, asked, hunt: found, reading }: { library: Libra
           </>
         ) : (
           <>
-            <h2>{reading ? 'Looking along the spines' : book.work.title}</h2>
+            <h2>{reading ? 'Reading the spines' : book.work.title}</h2>
             <p>{line}</p>
           </>
         )}

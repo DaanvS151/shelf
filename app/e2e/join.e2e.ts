@@ -5,7 +5,7 @@ test.use({ forgiven: /401 \(Unauthorized\)|403 \(Forbidden\)/ });
 
 test('a new phone comes in with a link, and stays signed in', async ({ page, house }) => {
   await page.goto(house.links.Owner);
-  await expect(page.getByRole('heading', { name: 'Come in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
   await page.getByLabel('Name of this phone').fill('Kitchen phone');
   await page.getByRole('button', { name: 'Open the library' }).tap();
   await expect(searchBox(page)).toBeVisible();

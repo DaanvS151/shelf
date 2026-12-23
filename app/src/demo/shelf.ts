@@ -54,6 +54,9 @@ export function found(raw: Raw): Found {
   };
 }
 
+/** An ISBN of thirteen digits whose last one is right, so no digit of it was misread. */
+const isNumber = (isbn?: string) => /^97[89]\d{10}$/.test(isbn ?? '') && [...isbn!].reduce((sum, d, n) => sum + Number(d) * (n % 2 ? 3 : 1), 0) % 10 === 0;
+
 export const candidate = (book: Found): Candidate => ({ title: book.title, authors: book.authors, year: book.year, raw: { ...book } });
 
 export class Refusal extends Error {}
@@ -160,8 +163,10 @@ export class Shelf {
         return { ok: true, copy: op.copy, work };
       }
       case 'add_book': {
-        const work = this.save(found(op.book));
-        const copy = this.addCopy(work, { language: text(op.book.language) });
+        const book = found(op.book);
+        const work = this.save(book);
+        // The number from the back of this very copy: the next time its barcode is enough.
+        const copy = this.addCopy(work, { language: book.language, ...(isNumber(book.isbn) && { isbn: book.isbn }) });
         if (op.shelf) this.set(apply(this.data, { kind: 'move', copy, shelf: op.shelf, id: op.id, at: op.at }));
         return { ok: true, copy, work };
       }
@@ -418,7 +423,7 @@ export class Shelf {
 
   private open(id: Id): Thing {
     const item = this.library.items.get(id);
-    if (!item) throw new Refusal('That item is no longer there; a newer scan replaced it');
+    if (!item) throw new Refusal('That item is no longer there. A newer scan replaced it');
     if (item.copy && !item.question) throw new Refusal('That book has already been identified');
     return item;
   }
@@ -441,7 +446,7 @@ export class Shelf {
   /** The last answer was a mistake: the item as it was, with its question, and what came of the answer gone. */
   private reopen(id: Id) {
     const item: Thing | undefined = this.library.items.get(id);
-    if (!item) throw new Refusal('That item is no longer there; a newer scan replaced it');
+    if (!item) throw new Refusal('That item is no longer there. A newer scan replaced it');
     const last = this.answers.get(id);
     this.answers.delete(id);
     const before: Thing | undefined = last?.before.items.find((i) => i.id === id) ?? (item.kind === 'prop' ? { ...item, is: undefined, label: undefined, ...item.was, was: undefined, kind: 'book' } : undefined);
@@ -475,7 +480,7 @@ export class Shelf {
   private identify(id: Id, raw?: Raw): { copy: Id; title: string } {
     const item = this.open(id);
     const chosen = raw ?? item.question?.candidate?.raw;
-    if (!chosen) throw new Refusal('There is no suggestion to accept; search for the book');
+    if (!chosen) throw new Refusal('There is no suggestion to accept. Search for the book');
     const work = this.save(found(chosen));
     if (item.copy && this.library.copies.get(item.copy)?.work === work) {
       this.settle(id, {}); // it is still the same book

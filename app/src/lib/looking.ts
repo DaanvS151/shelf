@@ -51,6 +51,8 @@ export class Looking {
   talking = false;
   /** How far the list of books was scrolled. */
   scroll = 0;
+  /** The number of a barcode nobody knows. The next photo is of the front of that book, and then it is known. */
+  loose?: string;
   /** In which order the books were told. */
   order?: Groups;
   /** Told what was read, while the screen is there. */
@@ -138,7 +140,9 @@ export class Looking {
     return (this.running = new AbortController());
   }
 
-  clear = () => {
+  /** Back to the camera. `front`: for the front of the book whose barcode said nothing. */
+  clear = (front = false) => {
+    if (!front) this.loose = undefined;
     this.start().abort();
     this.failed = 0;
     this.unseen = false;
@@ -173,13 +177,22 @@ export class Looking {
     void this.read(signal);
   };
 
+  /** What was read, with the number that was still waiting for its book. */
+  private numbered(books: Verdict[]): Verdict[] {
+    const { loose } = this;
+    const { code } = this.look!;
+    this.loose = code && !books.length && !this.wanted ? code : undefined;
+    if (!loose || code || books.length !== 1 || !books[0].book) return books;
+    return [{ ...books[0], book: { ...books[0].book, isbn: loose } }];
+  }
+
   private async read(signal: AbortSignal) {
     try {
       // With a barcode that no catalogue knows, the cover itself is read.
       const { books } = await api.lens({ isbn: this.look?.code, photo: this.look?.photo, wanted: this.wanted }, signal);
       if (signal.aborted) return;
       this.unseen = !this.told;
-      this.set({ ...this.look!, books });
+      this.set({ ...this.look!, books: this.numbered(books) });
       if (!this.told) return;
       tick([18, 60, 18]);
       this.told(books);

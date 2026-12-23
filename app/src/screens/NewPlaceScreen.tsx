@@ -151,10 +151,10 @@ function BetterPhoto({ unit, wanted }: { unit: Unit; wanted: string | null }) {
           </div>
         ) : (
           <>
-            <p className="lead">From a sharper photo of all of {name}, more of its books can be read. It takes nothing away from the ones you scanned from close by.</p>
+            <p className="lead">With a sharper photo of the whole of {name}, I can read more of its books. The books you scanned from close by stay as they are.</p>
             <FrontHint />
             <p>Stand straight in front of it in daylight, with all four corners in the picture, and set your camera to its highest resolution.</p>
-            {PREVIEW && <p className="hint">This preview only reads the shelves where everything is still a guess from a distance.</p>}
+            {PREVIEW && <p className="hint">This preview only reads the shelves you haven't scanned from close by yet.</p>}
           </>
         )}
         <TakePhoto onPhoto={(p) => void take(p)} soft={unsent} />
@@ -241,7 +241,7 @@ function NewPlace({ library, wanted }: { library: Library; wanted: string | null
           <div className="stack">
             <TakePhoto onPhoto={(p) => void choose(p)} />
             <button type="button" className="textlink" onClick={() => (forget(), setStep('shelves'))}>
-              Go on without a photo
+              Continue without a photo
             </button>
           </div>
         </div>
@@ -452,7 +452,7 @@ function Name({ doubt, rooms, named, photographed, onChange, onSave }: NameProps
         {told && wrong ? (
           <small className="is-bad">{LIKE_THIS}. You can also leave it empty.</small>
         ) : (
-          <small>{photographed ? 'Outside edge to outside edge. The height follows from the photo. You can add this later.' : 'Outside edge to outside edge. You can add this later.'}</small>
+          <small>{photographed ? 'Measure from outside edge to outside edge. I work out the height from the photo. You can add this later.' : 'Measure from outside edge to outside edge. You can add this later.'}</small>
         )}
       </label>
       {doubt && <p role="status">{DOUBT}</p>}

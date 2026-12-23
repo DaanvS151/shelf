@@ -476,7 +476,7 @@ describe('what needs doing', () => {
     });
     expect(home.questions.map((i) => i.id)).toEqual(['asked']);
     expect(home.unread.map((i) => i.id)).toEqual(['asked', 'blank']); // with a question it has no name yet either
-    expect(home.itemsOn('s').map((i) => home.titleOf(i))).toEqual(['Dune', 'Emma?', 'No name yet', 'Ornament']);
+    expect(home.itemsOn('s').map((i) => home.titleOf(i))).toEqual(['Dune', 'Emma?', 'Not recognised yet', 'Ornament']);
   });
 
   it('knows what is lent out', () => {

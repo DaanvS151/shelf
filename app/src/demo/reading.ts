@@ -110,7 +110,7 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
           n = -1; // it begins again when the connection is back
           continue;
         }
-        if (code === 'refused') throw new Error('Claude couldn’t use this photo. Take it again, a little different');
+        if (code === 'refused') throw new Error('Claude couldn’t use this photo. Take it again from a slightly different angle');
         if (n === PAUSES.length || reason === 'usage_limit' || FINAL.includes(code ?? '')) throw explain(code ? error : new Trouble(''));
         await unlessStopped(new Promise((next) => setTimeout(next, PAUSES[n] * 1000)));
       }

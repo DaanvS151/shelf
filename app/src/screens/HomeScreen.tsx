@@ -156,7 +156,7 @@ function WaysOn({ library, text, main }: { library: Library; text: string; main?
           Wish list
         </Link>
         <button type="button" className={soft} onClick={() => setAdding(true)}>
-          We have it
+          Add a book
         </button>
       </p>
       {adding && <AddBook library={library} title={text} onClose={() => setAdding(false)} />}
@@ -178,7 +178,7 @@ const Results = memo(function Results({ library, found: { hits, perhaps }, text 
       <Empty title={`Nothing found for “${text}”`}>
         {unknown > 0 && (
           <p>
-            {plural(unknown, 'book')} here {unknown === 1 ? 'has' : 'have'} no name yet, so it may be {unknown === 1 ? 'that one' : 'one of those'}.
+            {plural(unknown, 'book')} here {unknown === 1 ? "isn't" : "aren't"} recognised yet, so it may be {unknown === 1 ? 'that one' : 'one of those'}.
           </p>
         )}
         <WaysOn library={library} text={text} main />
@@ -233,7 +233,7 @@ const Results = memo(function Results({ library, found: { hits, perhaps }, text 
           {folded} more that you don't have <ChevronDown aria-hidden />
         </button>
       )}
-      {hits.length === MOST && !folded && <p className="hint gap-above">These are the best {MOST}. Another word brings the right one up.</p>}
+      {hits.length === MOST && !folded && <p className="hint gap-above">These are the first {MOST}. Type one more word to find the right one.</p>}
       <div className="results__on">
         <p className="hint">Not the one you mean?</p>
         <WaysOn library={library} text={text} />
@@ -283,7 +283,7 @@ function Walk({ library }: { library: Library }) {
     setTimeout(() => (book ? go(`/book/${book.work.id}?copy=${item.copy}`, { from }) : go(`/item/${item.id}`)), 110);
   };
   return (
-    <Section title="Along the shelves">
+    <Section title="Look along your shelves">
       <div
         className="walk"
         ref={ref}
@@ -354,8 +354,8 @@ function Front({ library }: { library: Library }) {
             ))}
           </span>
           <span className="ask__text">
-            <b>{plural(questions.length, 'book needs', 'books need')} a yes or no</b>
-            <span>I have a suggestion for {questions.length === 1 ? 'it' : 'each'}.</span>
+            <b>{plural(questions.length, 'book')} to check</b>
+            <span>{questions.length === 1 ? 'I think I know the title. Is it right?' : 'I think I know the titles. Are they right?'}</span>
           </span>
           <ChevronRight aria-hidden />
         </Link>
@@ -389,7 +389,7 @@ function Front({ library }: { library: Library }) {
                 <span>
                   {capital(unit.name)}
                   <small>
-                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${items.length} have a name` : plural(items.length, 'book')}
+                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${plural(items.length, 'book')} recognised` : plural(items.length, 'book')}
                   </small>
                 </span>
                 <ChevronRight aria-hidden />
@@ -409,7 +409,7 @@ function Front({ library }: { library: Library }) {
       </Section>
 
       {(gaps.length > 0 || wishes > 0) && (
-        <Section title="To look out for" more={gaps.length > 0 && <Link to="/series">All series</Link>}>
+        <Section title="Books to look out for" more={gaps.length > 0 && <Link to="/series">All series</Link>}>
           {gaps.length > 0 && (
             <div className="gaps">
               {gaps.slice(0, 6).map(({ series, have, missing }) => (

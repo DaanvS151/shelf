@@ -185,7 +185,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
           <div className="finder__none shooting__how">
             {map || (!cards.length && <GoodPhoto />)}
             <h2>{aim ? 'Photograph this shelf' : (map && nextIs) || (cards.length ? 'Next shelf or book' : 'Photograph a shelf')}</h2>
-            <p>{map && !aim && covered.size ? "Blue is done. Any other shelf is fine too: I'll see which one it is." : 'Stand right in front of it, close enough to read the spines yourself. A single book in your hand works too.'}</p>
+            <p>{map && !aim && covered.size ? "The blue shelves are done. You can photograph any other shelf, and I'll see which one it is." : 'Stand right in front of it, close enough to read the spines yourself. A single book in your hand works too.'}</p>
             <button type="button" className="textlink" onClick={() => setChoosing(true)}>
               {aim ? 'Another shelf' : map ? 'Choose it myself' : 'Choose the shelf'}
             </button>
@@ -247,7 +247,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
 function shotNote(capture?: Capture, shot?: Shot): { text: string; busy?: boolean; bad?: boolean } {
   if (!capture) return shot?.stuck ? { text: 'Not sent', bad: true } : shot?.waiting ? { text: 'No signal', bad: true } : { text: 'Sending', busy: true };
   if (capture.status === 'failed') return { text: 'Failed', bad: true };
-  if (capture.quality?.verdict === 'retake') return { text: 'Again?', bad: true };
+  if (capture.quality?.verdict === 'retake') return { text: 'Retake', bad: true };
   if (capture.waiting) return { text: PREVIEW ? 'No signal' : 'Waiting', busy: true };
   if (capture.status !== 'done') return { text: capture.found ? `${capture.found} so far` : 'Reading', busy: true };
   const ask = askOf(capture);
@@ -530,8 +530,8 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
     <main className="wall waiting">
       <div>
         <header>
-          <h1>{finished ? 'All read' : read < captures.length ? (many ? (read ? `${read} of ${ofAll} read` : `Reading ${ofAll}`) : 'Reading your photo') : 'Comparing with last time'}</h1>
-          <p>{found ? `${plural(found, 'book')} ${finished ? 'on this scan' : 'so far'}` : finished ? '' : scan.overview ? 'All of its shelves are read one by one. That takes a few minutes.' : 'A full shelf takes up to a minute.'}</p>
+          <h1>{finished ? 'Finished reading' : read < captures.length ? (many ? (read ? `${read} of ${ofAll} read` : `Reading ${ofAll}`) : 'Reading your photo') : 'Comparing with last time'}</h1>
+          <p>{found ? `${plural(found, 'book')} ${finished ? 'in this scan' : 'so far'}` : finished ? '' : scan.overview ? 'All of its shelves are read one by one. That takes a few minutes.' : 'A full shelf takes up to a minute.'}</p>
         </header>
         {shown && <ReadPhoto key={shown.id} capture={shown} live onRead={next} />}
         {many && (
@@ -547,11 +547,11 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
         <footer>
           {finished ? (
             <button type="button" className="button button--light" onClick={onSeen}>
-              {scan.shelves.length ? 'See what changed' : 'Go on'}
+              {scan.shelves.length ? 'See what changed' : 'Continue'}
             </button>
           ) : (
             <>
-              <p>{PREVIEW ? 'You can look around meanwhile. This goes on as long as the app is open.' : 'You can go and do something else. It carries on by itself.'}</p>
+              <p>{PREVIEW ? 'You can use the rest of the app meanwhile. Reading continues as long as the app is open.' : 'You can go and do something else. It carries on by itself.'}</p>
               <Link className="textlink" to="/" replace>
                 Back to the library
               </Link>
@@ -638,7 +638,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
   const inYourHand = hands > 1 ? `${hands} books in your hand` : 'The book in your hand';
   const named = (scan.entries?.length ?? 0) - entries.length;
   const now = { entries, counts: { ...scan.counts, needs_photo: Math.max(0, (scan.counts.needs_photo ?? 0) - named) } };
-  const [head, ...rest] = told(now, nothing && hands ? inYourHand : nothing && left.length ? help : scan.overview && !(had && scan.books) ? (had ? 'No books on this photo' : 'No books seen yet') : nothing ? whereOf(scan, library) : 'All as it was');
+  const [head, ...rest] = told(now, nothing && hands ? inYourHand : nothing && left.length ? help : scan.overview && !(had && scan.books) ? (had ? 'No books on this photo' : 'No books seen yet') : nothing ? whereOf(scan, library) : 'Nothing has changed');
   // The photos that wait for an answer go on in the scan that is open. It is finished once there are no more.
   const further = useRef<{ scan: Id; photos: number }>(undefined);
   const answer: Answer = async (work) => {
@@ -734,8 +734,8 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
               })}
             </span>
             <span className="ask__text">
-              <b>{plural(open.length, 'book needs', 'books need')} a yes or no</b>
-              <span>I wasn't sure enough about {open.length > 1 ? 'these' : 'this one'}.</span>
+              <b>{plural(open.length, 'book')} to check</b>
+              <span>I'm not sure about {open.length > 1 ? 'these' : 'this one'}.</span>
             </span>
             <ChevronRight aria-hidden />
           </Link>
@@ -766,7 +766,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
         {!undone && changed.map(([shelf, list]) => <ShelfReport key={shelf} library={library} shelf={shelf} room={roomOf(shelf)} entries={list} open={changed.length === 1} />)}
         {!undone && byShelf.length > 1 && quiet.length > 0 && (
           <details className="more">
-            <summary>{quiet.length > 1 ? `${quiet.length} shelves are` : `${changed.length ? 'The other shelf' : 'One shelf'} is`} as {quiet.length > 1 ? 'they were' : 'it was'}</summary>
+            <summary>{quiet.length > 1 ? `${quiet.length} shelves haven't` : `${changed.length ? 'The other shelf' : 'One shelf'} hasn't`} changed</summary>
             {quiet.map(([shelf, list]) => (
               <ShelfReport key={shelf} library={library} shelf={shelf} room={roomOf(shelf)} entries={list} />
             ))}
@@ -907,7 +907,7 @@ function ShelfReport({ library, shelf, room, entries, open: unfolded }: ShelfRep
   const row = (e: ScanEntry, n: number) => {
     const copy = e.copy ? library.copies.get(e.copy) : undefined;
     const first = e.again && copy ? library.book(copy.work)?.copies.find((c) => c.id !== copy.id && library.placeOf(c)) : undefined;
-    const what = { new: first ? `You also have it on ${elsewhere(library.placeOf(first)!.shelf)}` : e.again ? 'A second copy' : 'Named', found: 'Back on the shelf', moved_in: e.from && library.shelves.has(e.from) ? `Came from ${elsewhere(e.from)}` : 'Moved here', not_seen: 'Not there any more', corrected: library.owned.some((b) => b.work.title === e.title) ? "I'd counted it twice" : "I'd misread this one", moved_within: '', to_review: '', needs_photo: '' }[e.type];
+    const what = { new: first ? `You also have it on ${elsewhere(library.placeOf(first)!.shelf)}` : e.again ? 'A second copy' : 'Recognised', found: 'Back on the shelf', moved_in: e.from && library.shelves.has(e.from) ? `Came from ${elsewhere(e.from)}` : 'Moved here', not_seen: 'Not there any more', corrected: library.owned.some((b) => b.work.title === e.title) ? "I'd counted it twice" : "I'd misread this one", moved_within: '', to_review: '', needs_photo: '' }[e.type];
     const line = (
       <>
         <b>{e.title}</b>
@@ -938,7 +938,7 @@ function ShelfReport({ library, shelf, room, entries, open: unfolded }: ShelfRep
           <ul className="log">{fresh.map(row)}</ul>
         ))}
       {others.length > 0 && <ul className="log">{others.map(row)}</ul>}
-      {!told.length && !unread && <p className="hint gap-above">Everything as it was.</p>}
+      {!told.length && !unread && <p className="hint gap-above">Nothing has changed here.</p>}
       {unread > 0 && (
         <div className="gap-above">
           <p className="hint">{plural(unread, 'spine')} couldn't be read.</p>

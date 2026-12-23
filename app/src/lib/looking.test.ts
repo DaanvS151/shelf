@@ -211,3 +211,40 @@ describe('what the lens looks at', () => {
     expect(lens.look?.books).toEqual([other]);
   });
 });
+
+describe('a barcode nobody knows', () => {
+  const book = { title: 'Smart-Kids English Grade 1' };
+  const workbook: Verdict = { ...dune, ...book, book };
+
+  it('gives its number to the book on the next photo, the front', async () => {
+    reads([], [workbook]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ isbn: '9781485701156' }, photo);
+    expect(lens.loose).toBe('9781485701156');
+    lens.clear(true);
+    await lens.see({ photo });
+    expect(lens.look?.books).toMatchObject([{ book: { isbn: '9781485701156' } }]);
+    expect(lens.loose).toBeUndefined();
+  });
+
+  it('gives it to none of several, nor to a later one', async () => {
+    reads([], [workbook, dune], [workbook]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ isbn: '9781485701156' }, photo);
+    await lens.see({ photo });
+    await lens.see({ photo });
+    expect(lens.look?.books).toEqual([workbook]);
+  });
+
+  it('is let go by whoever closes it', async () => {
+    reads([], [workbook]);
+    const lens = new Looking();
+    lens.enter('');
+    await lens.see({ isbn: '9781485701156' }, photo);
+    lens.clear();
+    await lens.see({ photo });
+    expect(lens.look?.books).toEqual([workbook]);
+  });
+});

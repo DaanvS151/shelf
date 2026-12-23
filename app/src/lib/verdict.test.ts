@@ -80,8 +80,8 @@ describe('a book we do not have', () => {
 
   it('may fill a gap', () => {
     const told = tell(seen('missing', { title: 'Children of Dune', series }), none);
-    expect(told).toMatchObject({ head: 'Fills a gap', line: 'No. 3 of Dune. You have numbers 1 and 2', tone: 'gap' });
-    expect(said(told.say)).toBe("You don't have this one, and it fills a gap. It's number 3 of Dune. You have numbers 1 and 2.");
+    expect(told).toMatchObject({ head: 'Fills a gap in a series', line: 'No. 3 of Dune. You have numbers 1 and 2', tone: 'gap' });
+    expect(said(told.say)).toBe("You don't have this one, and it fills a gap in a series. It's number 3 of Dune. You have numbers 1 and 2.");
   });
 
   it('may be half a volume, or have none', () => {
@@ -114,15 +114,15 @@ describe('a whole shelf in a shop', () => {
 
   it('is told in a few sentences', () => {
     expect(tellAll([have, seen('new', { title: 'A' }), seen('wished', { title: 'Stoner' }), gap('Mort')], ours)).toBe(
-      'I see 4 books. Mort would fill a gap. Stoner is on your wish list. You don\'t have A. You have Dune.',
+      'I see 4 books. Mort would fill a gap in a series. Stoner is on your wish list. You don\'t have A. You have Dune.',
     );
-    expect(tellAll([gap('Mort'), gap('Sourcery'), seen('new', { title: 'A' })], ours)).toBe("I see 3 books. Mort and Sourcery would fill gaps. You don't have any of them.");
+    expect(tellAll([gap('Mort'), gap('Sourcery'), seen('new', { title: 'A' })], ours)).toBe("I see 3 books. Mort and Sourcery would fill gaps in your series. You don't have any of them.");
     expect(tellAll([have, have, seen('new', { title: 'A' })], ours)).toBe("I see 3 books. You don't have A. You have the other 2.");
     expect(tellAll([have, have], ours)).toBe('I see 2 books. You have them all.');
   });
 
   it('is not read out title by title', () => {
-    expect(tellAll(['Mort', 'Sourcery', 'Equal Rites', 'Wyrd Sisters', 'Pyramids'].map(gap), ours)).toContain('Mort, Sourcery, Equal Rites and 2 more would fill gaps.');
+    expect(tellAll(['Mort', 'Sourcery', 'Equal Rites', 'Wyrd Sisters', 'Pyramids'].map(gap), ours)).toContain('Mort, Sourcery, Equal Rites and 2 more would fill gaps in your series.');
   });
 
   it('of one book is that book', () => {
@@ -138,12 +138,12 @@ describe('a book that may be ours after all', () => {
 
   it('is, when a spine reads like it, in whatever order', () => {
     const ours = library([], [unread('i1', 'Herman Melville: Treasury of World Masterpieces')]);
-    expect(tell(seen('new', { title: 'Treasury of World Masterpieces: Herman Melville', authors: ['Herman Melville'] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(seen('new', { title: 'Treasury of World Masterpieces: Herman Melville', authors: ['Herman Melville'] }), ours)).toMatchObject({ head: 'You probably have it', item: 'i1' });
   });
 
   it('is, when it stands on the spine or inside a book we call something else', () => {
     const ours = library([dune({ work: 'novels', text: 'JANE AUSTEN | Emma and Other Stories', contents: ['dune'] })], [onShelf('c1')]);
-    for (const title of ['Emma and Other Novels', 'Emma', 'Dune']) expect(tell(seen('new', { title, authors: [] }), ours), title).toMatchObject({ head: 'Probably yours', line: 'Yours is called The Complete Novels · Study · middle, 3rd shelf', copy: { id: 'c1' } });
+    for (const title of ['Emma and Other Novels', 'Emma', 'Dune']) expect(tell(seen('new', { title, authors: [] }), ours), title).toMatchObject({ head: 'You probably have it', line: 'Yours is called The Complete Novels · Study · middle, 3rd shelf', copy: { id: 'c1' } });
   });
 
   it('is never said not to be here while a spine gives only the name of its writer', () => {
@@ -168,7 +168,7 @@ describe('a book that may be ours after all', () => {
       expect(told.head, authors[0]).toBe('Not found in your library');
       expect(told.hint).toBeUndefined();
     }
-    expect(tell(seen('new', { title: 'Collected Works', authors: ['Brent Weeks'] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(seen('new', { title: 'Collected Works', authors: ['Brent Weeks'] }), ours)).toMatchObject({ head: 'You probably have it', item: 'i1' });
   });
 
   it('is not known by the name of its writer alone', () => {
@@ -178,7 +178,7 @@ describe('a book that may be ours after all', () => {
 
   it('is a volume of somebody’s work when only the writer could be read', () => {
     const orwell = seen('new', { title: 'George Orwell', authors: ['George Orwell'] });
-    expect(tell(orwell, library([], [unread('i1', 'George Orwell: Novels')]))).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(orwell, library([], [unread('i1', 'George Orwell: Novels')]))).toMatchObject({ head: 'You probably have it', item: 'i1' });
   });
 
   it('may be about a writer, or be by them', () => {
@@ -188,13 +188,13 @@ describe('a book that may be ours after all', () => {
   });
 
   it('is called by a number, and its spine says so', () => {
-    expect(tell(seen('new', { title: 'Eleven', authors: ['Mark Watson'] }), library([], [unread('i1', 'ELEVEN')]))).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(seen('new', { title: 'Eleven', authors: ['Mark Watson'] }), library([], [unread('i1', 'ELEVEN')]))).toMatchObject({ head: 'You probably have it', item: 'i1' });
   });
 
   it('is when more stands on the spine, if its writer does too', () => {
     const ours = library([], [unread('i1', 'George Orwell | Animal Farm | Penguin Modern Classics')]);
-    expect(tell(seen('new', { title: 'Animal Farm', authors: ['George Orwell'] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
-    expect(tell(seen('new', { title: 'Animal Farm', authors: [] }), ours)).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(seen('new', { title: 'Animal Farm', authors: ['George Orwell'] }), ours)).toMatchObject({ head: 'You probably have it', item: 'i1' });
+    expect(tell(seen('new', { title: 'Animal Farm', authors: [] }), ours)).toMatchObject({ head: 'You probably have it', item: 'i1' });
   });
 
   it.each([
@@ -205,7 +205,7 @@ describe('a book that may be ours after all', () => {
     ['GUNS, GERMS, AND STEEL | Diamond', 'Guns, Germs and Steel', 'Jared Diamond'],
     ['1984 | George Orwell', 'Nineteen Eighty-Four', 'George Orwell'],
   ])('“%s” is %s by %s, however short that title is', (spine, title, author) => {
-    expect(tell(seen('new', { title, authors: [author] }), library([], [unread('i1', spine)]))).toMatchObject({ head: 'Probably yours', item: 'i1' });
+    expect(tell(seen('new', { title, authors: [author] }), library([], [unread('i1', spine)]))).toMatchObject({ head: 'You probably have it', item: 'i1' });
   });
 
   it.each([
@@ -224,8 +224,8 @@ describe('a book that may be ours after all', () => {
   });
 
   it('may be one of those that nobody has recognised', () => {
-    expect(tell(other, library([], [unread('i1'), unread('i2')])).doubt).toBe('2 of your books have no name yet, so it may be one of those');
-    expect(tell(other, library([], [unread('i1')])).doubt).toBe('1 of your books has no name yet, so it may be that one');
+    expect(tell(other, library([], [unread('i1'), unread('i2')])).doubt).toBe('2 of your books aren’t recognised yet, so it may be one of those');
+    expect(tell(other, library([], [unread('i1')])).doubt).toBe('1 of your books isn’t recognised yet, so it may be that one');
     expect(tell(other, none)).toMatchObject({ head: 'Not in your library' });
   });
 });
@@ -325,8 +325,8 @@ describe('a photo of many books', () => {
   const row = (count: number, wide: number) => Array.from({ length: count }, (_, n) => seen('new', { title: `Book ${n}`, box: [n * wide, 100, (n + 1) * wide, 700] }));
 
   it('from far away isn’t the whole of it', () => {
-    expect(summary(row(6, 60), none)).toEqual({ head: '6 books, none of them yours', line: undefined });
-    expect(summary(row(6, 12), none)).toEqual({ head: '6 books, none of them yours', line: 'I couldn’t read them all. Come closer, one shelf at a time.' });
+    expect(summary(row(6, 60), none)).toEqual({ head: '6 books, you have none of them', line: undefined });
+    expect(summary(row(6, 12), none)).toEqual({ head: '6 books, you have none of them', line: 'I couldn’t read them all. Come closer, one shelf at a time.' });
     const few = [0, 300, 600].map((x) => seen('new', { box: [x, 100, x + 30, 190] })); // only the thick ones could be read
     expect(summary(few, none).line).toContain('Come closer');
     expect(summary(row(15, 60), none).line).toContain('15 at most from one photo');
@@ -335,8 +335,8 @@ describe('a photo of many books', () => {
   it('says how many we don’t have', () => {
     const have = seen('have', { copies: ['c1'] });
     const ours = library([dune()], [onShelf('c1'), unread('i1'), unread('i2')]);
-    expect(summary([have, have], ours)).toEqual({ head: '2 books, all yours', line: undefined });
-    expect(summary([have, seen('new', { title: 'A' }), seen('wished', { title: 'B' })], ours)).toEqual({ head: '3 books, 2 you don’t have', line: 'I can’t be sure: 2 of yours have no name yet.' });
+    expect(summary([have, have], ours)).toEqual({ head: '2 books, you have them all', line: undefined });
+    expect(summary([have, seen('new', { title: 'A' }), seen('wished', { title: 'B' })], ours)).toEqual({ head: '3 books, 2 you don’t have', line: 'I can’t be sure: 2 of your books aren’t recognised yet.' });
   });
 
   it('is told to the librarian as it stands there', () => {

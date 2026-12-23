@@ -53,7 +53,7 @@ function doubts(v: Verdict, library: Library): Pick<Told, 'doubt' | 'hint'> {
   const spine = signed ?? library.mentions(v.title);
   if (spine) return { doubt: `But a spine at home says ${signed ? 'only ' : ''}“${spine.label ?? spine.question?.candidate?.title}”: ${placeLine(spine)}`, hint: spine.id };
   const unread = library.unread.length;
-  return unread ? { doubt: `${unread} of your books ${unread === 1 ? 'has' : 'have'} no name yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
+  return unread ? { doubt: `${unread} of your books ${unread === 1 ? 'isn’t' : 'aren’t'} recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
 }
 
 export function tell(v: Verdict, library: Library): Told {
@@ -77,10 +77,10 @@ export function tell(v: Verdict, library: Library): Told {
   const seen = library.reads(v.title, v.authors);
   if (seen) {
     return {
-      head: 'Probably yours',
+      head: 'You probably have it',
       line: `I think this is it: ${placeLine(seen)}`,
       tone: 'have',
-      say: `I think you have ${v.title}. A spine that reads like it stands in ${inTheRoom(seen.where.room)}, ${seen.where.shelf || seen.where.unit}, but nobody has confirmed it.`,
+      say: `I think you have ${v.title}. A book that looks like it is in ${inTheRoom(seen.where.room)}, ${seen.where.shelf || seen.where.unit}, but nobody has checked it yet.`,
       item: seen.id,
     };
   }
@@ -89,7 +89,7 @@ export function tell(v: Verdict, library: Library): Told {
     const [at, called] = [library.placeOf(like), library.book(like.work)!.work.title];
     const there = statusLine(like) ?? (at && placeLine(at));
     return {
-      head: 'Probably yours',
+      head: 'You probably have it',
       line: [`Yours is called ${called}`, there].filter(Boolean).join(' · '),
       tone: 'have',
       say: `I think you have ${v.title}. Yours is called ${called}.${at && like.status === 'on_shelf' ? ` It's in ${inTheRoom(at.where.room)}, ${at.where.shelf || at.where.unit}.` : ''}`,
@@ -105,11 +105,11 @@ export function tell(v: Verdict, library: Library): Told {
   const others = have.length ? `You have ${have.length === 1 ? 'number ' : 'numbers '}${numbers(have)}` : undefined;
   if (v.verdict === 'missing') {
     return {
-      head: 'Fills a gap',
+      head: 'Fills a gap in a series',
       line: [which, others].filter(Boolean).join('. '),
       tone: 'gap',
       ...doubt,
-      say: `${absent} this one, and it fills a gap. ${which ? `It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.` : ''} ${others ? `${others}.` : ''}`.replace('no. ', 'number '),
+      say: `${absent} this one, and it fills a gap in a series. ${which ? `It's ${which.charAt(0).toLowerCase()}${which.slice(1)}.` : ''} ${others ? `${others}.` : ''}`.replace('no. ', 'number '),
     };
   }
   if (v.verdict === 'wished') return { head: 'On your wish list', line: [which, which && v.series?.id && others].filter(Boolean).join('. ') || undefined, tone: 'wish', ...(doubt.hint && doubt), say: `${v.title} is on your wish list. You don't have it yet.` };
@@ -153,8 +153,8 @@ export function summary(books: Verdict[], library: Library): { head: string; lin
   const lacking = inGroups(books, library).first.length;
   const unread = library.unread.length;
   return {
-    head: `${plural(books.length, 'book')}, ${!lacking ? 'all yours' : lacking === books.length ? 'none of them yours' : `${lacking} you don’t have`}`,
-    line: andTheRest(books) ?? (lacking && unread > 1 ? `I can’t be sure: ${unread} of yours have no name yet.` : undefined),
+    head: `${plural(books.length, 'book')}, ${!lacking ? 'you have them all' : lacking === books.length ? 'you have none of them' : `${lacking} you don’t have`}`,
+    line: andTheRest(books) ?? (lacking && unread > 1 ? `I can’t be sure: ${unread} of your books aren’t recognised yet.` : undefined),
   };
 }
 
@@ -168,7 +168,7 @@ export function tellAll(books: Verdict[], library: Library): string {
   const list = (titles: string[]) => (titles.length > 3 ? `${titles.slice(0, 3).join(', ')} and ${titles.length - 3} more` : titles.join(', ').replace(/, (?=[^,]*$)/, ' and '));
   return [
     andTheRest(books) ? `I could read ${books.length} books. Come closer for the rest.` : `I see ${plural(books.length, 'book')}.`,
-    gaps.length && `${list(gaps)} would fill ${gaps.length === 1 ? 'a gap' : 'gaps'}.`,
+    gaps.length && `${list(gaps)} would fill ${gaps.length === 1 ? 'a gap in a series' : 'gaps in your series'}.`,
     wishes.length && `${list(wishes)} ${wishes.length === 1 ? 'is' : 'are'} on your wish list.`,
     have.length > 0 && news.length > 0 && `${absent} ${list(news)}.`,
     have.length === books.length ? 'You have them all.' : have.length ? `You have ${have.length === 1 ? have[0] : `the other ${have.length}`}.` : `${absent} any of them.`,

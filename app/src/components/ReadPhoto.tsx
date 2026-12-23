@@ -8,9 +8,9 @@ const EACH = 170; // milliseconds from one spine to the next
 const line = ({ quad }: Outline) => `M${quad.map(([x, y]) => `${(x * 1000).toFixed(1)} ${(y * 1000).toFixed(1)}`).join('L')}Z`;
 
 /** The preview needs the internet, the real app the computer that reads the photos. */
-export const WAITING = import.meta.env.MODE === 'demo' ? 'No connection. I’ll go on when you are back' : 'Waiting for the computer at home to wake up';
+export const WAITING = import.meta.env.MODE === 'demo' ? 'No connection. I’ll continue when you are online again' : 'Waiting for the computer at home to wake up';
 
-export const NAMES = { sure: 'named', unsure: 'to ask you about', unread: 'unreadable', object: 'not a book' } as const;
+export const NAMES = { sure: 'recognised', unsure: 'to check', unread: 'unreadable', object: 'not a book' } as const;
 
 /** How many of each there are, in words. */
 export function tally(spines: Outline[]): string {

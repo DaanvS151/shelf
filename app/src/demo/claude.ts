@@ -12,12 +12,14 @@ export interface SampleOptions {
   modelTier?: 'quick' | 'default' | 'complex';
   effort?: 'low' | 'medium' | 'high';
   cache?: boolean;
+  /** Claude may look on the web. Not together with tools. What it looks for leaves the house, so nothing private goes in. */
+  webSearch?: boolean;
 }
 
 export interface Sample {
   (input: string | Turn[], options?: SampleOptions): Promise<{ text: string; truncated: boolean }>;
   json: <T>(input: string | Turn[], options?: SampleOptions) => Promise<T>;
-  limits: () => Promise<{ images?: { maxCount: number }; tools?: { maxCount: number } }>;
+  limits: () => Promise<{ images?: { maxCount: number }; tools?: { maxCount: number }; webSearch?: unknown }>;
 }
 
 export async function use<T>(name: string): Promise<T | null> {
@@ -59,8 +61,11 @@ const SAID: Record<string, string> = {
   session_expired: 'Sign in to claude.ai again, then try once more.',
   images_unavailable: 'Photos can’t be sent from here. Open this preview in Chrome.',
   image_rejected: 'That photo couldn’t be used. Try another one.',
-  refused: 'Claude would rather not answer that.',
+  refused: 'Claude won’t answer that question. Try asking something else.',
   offline: 'No connection. Try again when you are online.',
+  prompt_too_large: 'That was too much at once. Start a new conversation and ask again.',
+  empty_completion: 'Claude had no answer to that. Ask it in other words.',
+  ours: 'Something went wrong in this app, not with Claude. Reload the page and try again.',
   nobody: 'This part needs Claude. Open the preview in a browser where you are signed in to claude.ai.',
 };
 
@@ -111,6 +116,9 @@ export async function claude(plain = false): Promise<Sample> {
   });
 }
 
+/** Whether Claude can look on the web from here. */
+export const canSearch = async (sample: Sample) => Boolean((await sample.limits?.().catch(() => undefined))?.webSearch);
+
 /** The things in a list Claude was asked for. It may answer with anything at all. */
 export function listed(answer: unknown, name: string): Record<string, unknown>[] {
   const list = (answer as Record<string, unknown> | null | undefined)?.[name];
@@ -127,5 +135,6 @@ export const explain = (error: unknown): Error => {
   const ours = error instanceof Error && !(error instanceof TypeError) && !(error instanceof DOMException) && message;
   if (ours) return error;
   console.warn(error); // for whoever has to find out why
-  return new Trouble('');
+  // A slip in our own code must not look like Claude being silent. A browser says "fetch" or "network" when a connection broke.
+  return new Trouble(error instanceof TypeError && !/fetch|network|load/i.test(error.message) ? 'ours' : '');
 };

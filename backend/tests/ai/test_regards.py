@@ -103,16 +103,16 @@ def test_somebody_can_judge_what_was_said_before():
 
 
 def test_in_a_vote_everybody_has_a_turn():
-    assert "Nell, Theo" in words("nell:votes,theo:votes", company("nell,theo"))
+    assert "Nell, Sam" in words("nell:votes,sam:votes", company("nell,sam"))
 
 
 def test_somebody_alone_knows_the_others_too():
-    assert REGARDS["nell"]["theo"] in words("nell:knows:theo", company("nell"))
-    assert "No opinion" in words("plain:knows:theo", company("plain"))
+    assert REGARDS["nell"]["sam"] in words("nell:knows:sam", company("nell"))
+    assert "No opinion" in words("plain:knows:sam", company("plain"))
 
 
 @pytest.mark.parametrize(
-    "cue", ["", "nell", ",,::", "theo:knows:nell", "nell:knows:nobody", "x:y:z"]
+    "cue", ["", "nell", ",,::", "sam:knows:nell", "nell:knows:nobody", "x:y:z"]
 )
 def test_a_cue_that_says_nothing_adds_nothing(cue):
     assert words(cue, company("nell")) == ""

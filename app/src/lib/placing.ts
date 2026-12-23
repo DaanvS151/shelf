@@ -19,7 +19,7 @@ export function movedTo(library: Library, copy: Copy, shelf: Id): string {
   const from = library.shelves.get(library.placeOf(copy)?.shelf ?? '')?.unit;
   const { shelf: { name }, unit } = library.shelves.get(shelf)!;
   const to = [theShelf(name) || unit.name, name && unit !== from && roomName(library, unit)].filter(Boolean).join(', ');
-  return `${from ? 'Moved to' : 'It has its place now:'} ${to}${copy.status === 'lent' ? `. ${capital(copy.loan?.to ?? 'somebody')} still has it` : ''}`;
+  return `${from ? 'Moved to' : 'Its place is now:'} ${to}${copy.status === 'lent' ? `. ${capital(copy.loan?.to ?? 'somebody')} still has it` : ''}`;
 }
 
 export function putOn(library: Library, copy: Copy, shelf: Id) {

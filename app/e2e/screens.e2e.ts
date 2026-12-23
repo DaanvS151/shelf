@@ -24,7 +24,7 @@ async function walk(page: Page): Promise<Stop[]> {
   const { id, authors } = works.find((w: { title: string }) => w.title === 'Dune');
   const unread = items.find((i: { copy?: string; question?: unknown }) => !i.copy && !i.question);
   return [
-    ['/', 'To look out for'],
+    ['/', 'Books to look out for'],
     ['/books', '6 titles'],
     ['/books', 'Which book do you have?', tap('Add a book')],
     ['/?q=children', 'Not here, number 3'],
