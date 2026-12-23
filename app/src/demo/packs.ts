@@ -1,4 +1,7 @@
-/** The pictures of the preview. They come in a few packs, because a page can't ask a server for each. */
+/**
+ * The pictures of the preview. They come in packs, because a page can't ask a server for each: first all of them in the
+ * size of a list, and the full ones of a shelf when somebody looks at them (see backend preview.py).
+ */
 
 interface Kept {
   data: Blob;
@@ -23,27 +26,83 @@ export async function again<T>(work: () => Promise<T>): Promise<T> {
 }
 
 const pictures = new Map<string, Kept>();
-const behind = new Map<string, Blob>();
+const behind = new Map<string, string>(); // address to name
+/** In which pack the full picture is, of those that are here in small. */
+const apart = new Map<string, number>();
+const whole = new Map<number, Promise<void>>();
 const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-/** A pack: the length of the index, the index (name to [start, size, type]), then the pictures. */
-export async function open(url: string): Promise<void> {
+/**
+ * A pack: the length of the index, the index (name to [start, size, type]), then the pictures.
+ * Each picture is there as soon as its bytes are; `some` is told now and then that there are more.
+ */
+export async function open(url: string, { full = false, some }: { full?: boolean; some?: () => void } = {}): Promise<void> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  const bytes = await response.arrayBuffer();
-  const length = new DataView(bytes).getUint32(0, true);
-  const index = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, length))) as Record<string, [number, number, string]>;
-  for (const [name, [start, size, type]] of Object.entries(index)) {
-    keepPicture(name, new Blob([new Uint8Array(bytes, 4 + length + start, size)], { type }));
+  const reader = response.body!.getReader();
+  let bytes = new Uint8Array(1 << 16);
+  let filled = 0;
+  let index: [string, [number, number, string]][] | undefined;
+  let from = 0;
+  let next = 0;
+  let told = performance.now();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) {
+      if (filled + value.length > bytes.length) {
+        const more = new Uint8Array(Math.max(2 * bytes.length, filled + value.length));
+        more.set(bytes.subarray(0, filled));
+        bytes = more;
+      }
+      bytes.set(value, filled);
+      filled += value.length;
+    }
+    const length = filled < 4 ? Infinity : new DataView(bytes.buffer).getUint32(0, true);
+    if (!index && filled >= 4 + length) {
+      index = Object.entries(JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + length))) as Record<string, [number, number, string]>);
+      from = 4 + length;
+    }
+    for (; index && next < index.length; next++) {
+      const [name, [start, size, type]] = index[next];
+      if (from + start + size > filled) break;
+      if (full || !pictures.has(name)) keepPicture(name, new Blob([bytes.slice(from + start, from + start + size)], { type }), !full);
+    }
+    if (done) {
+      if (!index || next < index.length) throw new Error(`${url}: broken off`);
+      return;
+    }
+    if (some && performance.now() - told > 1200) {
+      told = performance.now();
+      some();
+    }
   }
+}
+
+/** Which full pictures there are, and in which pack. */
+export function stock(packs: Record<string, number> = {}) {
+  for (const [name, n] of Object.entries(packs)) apart.set(name, n);
+}
+
+/** Fetches the full picture, when only a small one is here. */
+export function full(name: string): Promise<void> | undefined {
+  const n = apart.get(name);
+  if (n === undefined) return undefined;
+  const known = whole.get(n);
+  if (known) return known;
+  const coming = open(`./data/full-${n}.bin`, { full: true }).then(
+    () => apart.forEach((pack, one) => pack === n && apart.delete(one)),
+    () => void whole.delete(n), // the small one stays, and the next look asks again
+  );
+  whole.set(n, coming);
+  return coming;
 }
 
 /** How many pictures have arrived: another number is another view of the library. */
 export let arrived = 0;
 
-export function keepPicture(name: string, data: Blob) {
+export function keepPicture(name: string, data: Blob, first = true) {
   pictures.set(name, { data });
-  arrived++;
+  if (first) arrived++;
 }
 
 /** The pictures made in the preview that something mentions. */
@@ -54,11 +113,16 @@ export function pictureUrl(name: string): string {
   if (!kept) return NOTHING;
   if (!kept.url) {
     kept.url = URL.createObjectURL(kept.data);
-    behind.set(kept.url, kept.data);
+    behind.set(kept.url, name);
   }
   return kept.url;
 }
 
 export const pictureData = (name: string) => pictures.get(name)?.data;
-/** What is behind one of our own addresses; a page there may show it but not fetch it. */
-export const dataAt = (url: string) => behind.get(url);
+/** What is behind one of our own addresses, in full; a page there may show it but not fetch it. */
+export async function dataAt(url: string): Promise<Blob | undefined> {
+  const name = behind.get(url);
+  if (!name) return undefined;
+  await full(name);
+  return pictureData(name);
+}

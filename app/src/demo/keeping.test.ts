@@ -101,7 +101,7 @@ beforeEach(() => {
     if (broken(path)) throw new TypeError('Failed to fetch');
     if (path === './data/library.json') return Response.json(library);
     if (path === './data/extra.json') return Response.json(extra);
-    return new Response(packed(path === './data/spines.bin' ? books.map((id) => `spines/${id}`) : []));
+    return new Response(packed(path === './data/small.bin' ? books.map((id) => `spines/${id}`) : []));
   });
 });
 afterEach(() => void vi.useRealTimers());

@@ -14,6 +14,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+import cv2
+import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -27,8 +29,11 @@ from shelf.services.snapshot import build_snapshot
 from shelf.storage import Storage
 
 PHOTO_WIDTH = 1600
-# A phone loads all covers at once here, so they are no larger than its screen shows them.
 COVER_WIDTH = 560
+# Everything is there quickly in the size of a list: at most so wide and so high. The full pictures
+# come in packs of about this many bytes, shelf by shelf, when somebody looks at them.
+SMALL = {"covers": (230, 400), "spines": (400, 400), "photos": (480, 480)}
+PACK = 450_000
 
 
 def librarian_texts() -> dict[str, Any]:
@@ -116,35 +121,84 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     photos = {u["photo"]["image"] for u in snapshot["units"] if u.get("photo")}
     photos |= {i["photo"]["image"] for i in items if i.get("photo")}
     photos |= {c["image"] for scan in scans for c in scan.get("captures", [])}
-    packs: dict[str, Iterable[tuple[str, Path]]] = {
-        "covers": [
-            (key, storage.scaled(key, COVER_WIDTH))
-            for key in [w.get("cover") for w in snapshot["works"]]
-            + [c.get("front") for c in snapshot["copies"]]
-            if key
-        ],
-        "spines": [
-            (key, storage.path(key))
-            for key in [i.get("image") for i in items]
-            + [c.get("art", {}).get("spine") for c in snapshot["copies"]]
-            if key
-        ],
-        "sheets": [(s["image"], storage.path(s["image"])) for s in sheets.values()],
+    works = {w["id"]: w for w in snapshot["works"]}
+    copies = {c["id"]: c for c in snapshot["copies"]}
+    covers: dict[str, None] = {}
+    spines: dict[str, None] = {}
+    # Shelf by shelf, so that what is looked at together also comes together.
+    for item in items:
+        copy = copies.get(item.get("copy"), {})
+        for key in (copy.get("art", {}).get("spine"), item.get("image")):
+            if key:
+                spines.setdefault(key)
+    spines |= dict.fromkeys(k for c in copies.values() if (k := c.get("art", {}).get("spine")))
+    for item in items:
+        copy = copies.get(item.get("copy"), {})
+        for key in (copy.get("front"), works.get(copy.get("work"), {}).get("cover")):
+            if key:
+                covers.setdefault(key)
+    covers |= dict.fromkeys(k for c in copies.values() if (k := c.get("front")))
+    covers |= dict.fromkeys(k for w in works.values() if (k := w.get("cover")))
+    kinds: dict[str, list[tuple[str, Path]]] = {
+        "spines": [(key, storage.path(key)) for key in spines],
+        "covers": [(key, storage.scaled(key, COVER_WIDTH)) for key in covers],
         "photos": [(key, storage.scaled(key, PHOTO_WIDTH)) for key in sorted(photos)],
-        # The first screen shows these, so they don't wait for the others.
-        "views": [
-            (view["image"], storage.path(view["image"]))
-            for unit in snapshot["units"]
-            for view in unit.get("view", {}).values()
-        ],
     }
+    small: list[tuple[str, bytes]] = []
+    full: list[list[tuple[str, bytes]]] = []
+    for kind, files in kinds.items():
+        room = 0
+        for key, file in files:
+            if not file.exists():
+                continue
+            whole = file.read_bytes()
+            less = _smaller(whole, SMALL[kind])
+            small.append((key, less))
+            if less is whole:
+                continue
+            if room < len(whole):
+                full.append([])
+                room = PACK
+            full[-1].append((key, whole))
+            room -= len(whole)
+    for sheet in sheets.values():
+        if sheet["image"] and storage.path(sheet["image"]).exists():
+            full.append([(sheet["image"], storage.path(sheet["image"]).read_bytes())])
+    # The page draws what has come so far. Books with artwork first: the first screen shows those.
+    art = {k for c in copies.values() if (k := c.get("art", {}).get("spine"))}
+    small.sort(key=lambda one: one[0] not in art)
+    extra["apart"] = {key: n for n, pack in enumerate(full) for key, _ in pack}
+    # The first screen shows these, so they don't wait for the others.
+    views = [
+        (view["image"], storage.path(view["image"]).read_bytes())
+        for unit in snapshot["units"]
+        for view in unit.get("view", {}).values()
+        if storage.path(view["image"]).exists()
+    ]
+    for old in to.glob("*.bin"):
+        old.unlink()
     sizes = {
         "library.json": _json(to / "library.json", snapshot),
         "extra.json": _json(to / "extra.json", extra),
     }
-    for name, files in packs.items():
-        sizes[f"{name}.bin"] = _pack(to / f"{name}.bin", files)
+    named = {"views": views, "small": small} | {f"full-{n}": p for n, p in enumerate(full)}
+    for name, pictures in named.items():
+        sizes[f"{name}.bin"] = _pack(to / f"{name}.bin", pictures)
     return sizes
+
+
+def _smaller(whole: bytes, most: tuple[int, int]) -> bytes:
+    """The picture so large at most; the same one when that saves little."""
+    image = cv2.imdecode(np.frombuffer(whole, np.uint8), cv2.IMREAD_UNCHANGED)
+    if image is None:
+        return whole
+    high, wide = image.shape[:2]
+    share = min(1.0, most[0] / wide, most[1] / high)
+    if share < 1:
+        size = (max(1, round(wide * share)), max(1, round(high * share)))
+        image = cv2.resize(image, size, interpolation=cv2.INTER_AREA)
+    less = cv2.imencode(".webp", image, [cv2.IMWRITE_WEBP_QUALITY, 68])[1].tobytes()
+    return less if len(less) < 0.75 * len(whole) else whole
 
 
 def _json(path: Path, value: Any) -> int:
@@ -152,15 +206,14 @@ def _json(path: Path, value: Any) -> int:
     return path.stat().st_size
 
 
-def _pack(path: Path, files: Iterable[tuple[str, Path]]) -> int:
+def _pack(path: Path, files: Iterable[tuple[str, bytes]]) -> int:
     """The length of the index, the index (name to start, size and type), then the pictures."""
     index: dict[str, tuple[int, int, str]] = {}
     parts: list[bytes] = []
     start = 0
-    for key, file in files:
-        if key in index or not file.exists():
+    for key, data in files:
+        if key in index:
             continue
-        data = file.read_bytes()
         kind = "image/jpeg" if data[:2] == b"\xff\xd8" else "image/webp"
         index[key] = (start, len(data), kind)
         parts.append(data)

@@ -69,7 +69,7 @@ def export(home: Home, folder: Path, to: Path) -> dict[str, bytes]:
 def pictures(files: dict[str, bytes]) -> dict[str, tuple[str, bytes]]:
     """All pictures of all packs, unpacked the way the page does it."""
     found = {}
-    for data in (d for name, d in files.items() if name.endswith(".bin")):
+    for data in (files[name] for name in sorted(files, reverse=True) if name.endswith(".bin")):
         length = struct.unpack("<I", data[:4])[0]
         for key, (start, size, kind) in json.loads(data[4 : 4 + length]).items():
             found[key] = (kind, data[4 + length + start :][:size])

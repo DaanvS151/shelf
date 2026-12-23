@@ -18,7 +18,7 @@ import { bothWays, load, sheet } from './image';
 import { check, look, smaller } from './lens';
 import { inTheClub, type ClubAsked } from './club';
 import { ask, type Prompts } from './librarian';
-import { again, arrived, keepPicture, open, pictureData } from './packs';
+import { again, arrived, full, keepPicture, open, pictureData, stock } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
 import { joined } from './newer';
 import { candidate, found, Refusal, Shelf, type Raw } from './shelf';
@@ -28,6 +28,8 @@ interface Extra {
   history: Record<Id, Event[]>;
   scans: Scan[];
   sheets: Record<Id, SpineSheet>;
+  /** In which pack the full pictures are. */
+  apart?: Record<string, number>;
 }
 
 interface Server {
@@ -44,12 +46,9 @@ interface Server {
   write: () => void;
 }
 
-const packs = new Map<string, Promise<void>>();
-const pack = (name: string) => {
-  const known = packs.get(name) ?? again(() => open(`./data/${name}.bin`));
-  packs.set(name, known);
-  return known;
-};
+/** All pictures in the size of a list; what has come so far is shown. */
+let list: Promise<void> | undefined;
+const small = () => (list ??= again(() => open('./data/small.bin', { some: () => void renew() })).then(renew));
 
 const read = <T>(name: string): Promise<T> =>
   again(async () => {
@@ -80,6 +79,7 @@ async function start(): Promise<Server> {
   // The first screen begins with one of these pictures, so they are there before it. Without them it does with less.
   const views = open('./data/views.bin').catch(() => undefined);
   const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra'), views]);
+  stock(extra.apart);
   let quiet = true;
   let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];
@@ -118,8 +118,8 @@ async function start(): Promise<Server> {
   quiet = false;
   for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, save);
   void (async () => {
-    await Promise.all(['spines', 'covers', 'photos'].map((name) => pack(name).then(renew)));
-    await pack('sheets'); // for the 3D rooms, which also ask for it themselves
+    await small();
+    for (const { image } of Object.values(extra.sheets)) await full(image); // for the 3D rooms, which also ask for it themselves
   })();
   return self;
 }
@@ -373,6 +373,7 @@ async function hint(self: Server, id: Id, text: string) {
   const item = shelf.library.items.get(id);
   if (!item) throw new Refusal('That item is no longer there. A newer scan replaced it');
   const { image } = visible(self).items.find((i) => i.id === id)!;
+  if (image) await full(image);
   const picture = image && pictureData(image);
   const before = item.question?.candidate;
   const [best, ...others] = await books(
@@ -403,10 +404,10 @@ async function spines(self: Server, unitId: Id): Promise<SpineSheet> {
   };
   const ready = extra.sheets[unitId];
   if (ready && drawn(shelf.data).every((i) => i.id in ready.at && !i.image.startsWith('preview/'))) {
-    await pack('sheets');
+    await full(ready.image);
     return ready;
   }
-  await pack('spines');
+  await small();
   const shown = drawn(visible(self));
   if (!shown.length) return { image: '', width: 1, height: 1, at: {} };
   const recipe = JSON.stringify([unitId, ...shown.map((i) => i.image)]);

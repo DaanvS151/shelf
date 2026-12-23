@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { picture } from '../api';
+import { useSharp } from '../lib/sharp';
 import type { Item, Point, Unit } from '../data/types';
 import { outlineOf } from '../demo/slant';
 import { bounds, project } from '../lib/geometry';
@@ -45,6 +46,7 @@ function frame(shot: Shot, W: number, H: number, near: boolean): View {
 
 export function PlacePhoto({ item, unit, alt, near = false }: { item: Item; unit: Unit; alt: string; /** Without the walk up to it. */ near?: boolean }) {
   const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
+  const come = useSharp(1200, unit.photo?.image, item.photo?.image);
   const shots = useMemo(() => {
     const { photo } = unit;
     const own = item.photo?.quad.length === 4 ? item.photo : undefined;
@@ -56,7 +58,7 @@ export function PlacePhoto({ item, unit, alt, near = false }: { item: Item; unit
     const spot = photo && (own && !close ? own.quad : !close && item.box ? onPhoto(outlineOf(item)) : shelf);
     const whole: Shot | undefined = spot && { ...photo, src: picture(photo.image, 1200), quad: spot };
     return { whole, close };
-  }, [item, unit]);
+  }, [item, unit, come]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const first: Step = shots.whole ? 'whole' : 'close';
   const last: Step = shots.close ? 'close' : 'spot';

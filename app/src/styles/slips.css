@@ -156,9 +156,9 @@
 .slipin {
   position: absolute;
   z-index: -1;
-  right: calc(14px + var(--n) * 50px);
+  right: calc(8px + var(--n) * 60px);
   top: -46px; /* the greater part of what can be touched is above the cover */
-  width: 62px;
+  width: 76px; /* so that a long word fits */
   height: 73px;
 }
 .slipin > span {

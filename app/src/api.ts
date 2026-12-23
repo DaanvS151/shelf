@@ -333,7 +333,7 @@ export function picture(key: string, width?: number): string {
 
 /** What is behind an address, for the 3D view to work with. */
 export async function bytes(url: string, signal?: AbortSignal): Promise<Blob> {
-  const here = PREVIEW ? dataAt(url) : undefined;
+  const here = PREVIEW ? await dataAt(url) : undefined;
   if (here) return here;
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`${url}: ${response.status}`);

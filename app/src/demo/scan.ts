@@ -11,7 +11,7 @@ import { ordinal } from '../lib/text';
 import { find, peek, photoOf, setAside, undoOf } from './aside';
 import { asText, breather, cut, fromText, load, partOf, straighten } from './image';
 import { check } from './lens';
-import { namesIn, pictureData } from './packs';
+import { full, namesIn, pictureData } from './packs';
 import { HELD, readPhoto, type Read, type SavePicture, type Seen } from './reading';
 import { settle, takeBack, touched, type View } from './settle';
 import { Refusal, Shelf, type Found } from './shelf';
@@ -425,7 +425,9 @@ export class Scans {
     this.keep();
   }
 
-  private again(shot: Shot) {
+  private again(shot: Shot, tried = false) {
+    const whole = !shot.photo && !tried && full(shot.image); // only a small one is here
+    if (whole) return void whole.then(() => this.again(shot, true));
     const photo = shot.photo ?? pictureData(shot.image);
     shot.stop?.abort();
     Object.assign(shot, { seen: undefined, sofar: undefined, found: undefined, waiting: undefined, stop: undefined }, photo ? { photo, status: 'queued', error: undefined } : { status: 'failed', error: LOST });

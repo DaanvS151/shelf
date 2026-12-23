@@ -1,6 +1,7 @@
 /** The first thing on the first screen: a whole bookcase in its room. A picture at once, and the room itself when the phone has time for it. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { picture } from '../api';
+import { useSharp } from '../lib/sharp';
 import type { Library } from '../data/library';
 import type { Unit } from '../data/types';
 import { project } from '../lib/geometry';
@@ -193,6 +194,7 @@ function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLEle
 function Picture({ unit, time, frame }: { unit: Unit; time: Time; frame: Frame }) {
   const [lost, setLost] = useState<string>();
   const still = stillOf(unit, time);
+  useSharp(800, still ? undefined : unit.photo?.image);
   if (still && still !== lost) return <img src={picture(still)} alt="" style={lay(seenIn(unit, time), covered(seenIn(unit, time), frame))} decoding="sync" fetchPriority="high" draggable={false} onError={() => setLost(still)} />;
   if (!unit.photo) return <UnitDrawing unit={unit} />;
   const { image, width, height, fromFace } = unit.photo;

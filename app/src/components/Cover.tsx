@@ -1,6 +1,7 @@
 /** A book's cover, or one set in type on the colour of its spine when we have no picture. */
 import { useState } from 'react';
 import { picture } from '../api';
+import { useSharp } from '../lib/sharp';
 import type { Book } from '../data/library';
 import type { Id } from '../data/types';
 
@@ -48,6 +49,7 @@ export function Cover({
   held?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  useSharp(width, image);
   const src = image ? picture(image, width) : url;
   if (src && !failed && !ghost) {
     return (

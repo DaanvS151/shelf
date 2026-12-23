@@ -1,6 +1,7 @@
 /** A photo of a shelf with everything in it outlined as it was read, one after the other. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { picture, type Capture, type Outline } from '../api';
+import { useSharp } from '../lib/sharp';
 import type { Point } from '../data/types';
 import { reducedMotion } from '../lib/router';
 
@@ -43,6 +44,7 @@ export function ReadPhoto({ capture, live = false, onRead }: { capture: Capture;
   }, [live, reading, playing, upTo, spines.length]);
   const visible = playing ? spines.slice(0, upTo) : spines;
   const named = playing ? visible.findLast((s) => s.title && s.state !== 'unread') : picked === undefined ? undefined : spines[picked];
+  useSharp(600, capture.image);
   const image = picture(capture.image, 600);
   return (
     <figure className={`reading${reading ? ' is-reading' : ''}${live ? ' is-live' : ''}`} style={{ '--shape': capture.width / capture.height } as CSSProperties}>

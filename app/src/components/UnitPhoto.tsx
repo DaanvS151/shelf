@@ -1,6 +1,7 @@
 /** The photo of a bookcase, cut to the bookcase itself, with every shelf to tap. */
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { picture } from '../api';
+import { useSharp } from '../lib/sharp';
 import type { Id, Point, Unit } from '../data/types';
 import { bounds, project } from '../lib/geometry';
 import { capital, shelfFirst } from '../lib/text';
@@ -9,6 +10,7 @@ const AROUND = 0.015; // of the photo's width, left free round the bookcase
 
 export function UnitPhoto({ unit, photo, onPick }: { unit: Unit; photo: NonNullable<Unit['photo']>; onPick: (shelf: Id) => void }) {
   const { width: W, height: H } = photo;
+  useSharp(W, photo.image);
   const on = (points: Point[]) => points.map((p) => project(photo.fromFace, p));
   const [x0, y0, x1, y1] = bounds(on([[0, 0], [unit.width, 0], [unit.width, unit.height], [0, unit.height]]));
   const free = AROUND * W;

@@ -1,6 +1,7 @@
 /** The spine of a book, as printed or else cut out of the photo, drawn standing up or lying down. */
 import type { CSSProperties } from 'react';
 import { picture } from '../api';
+import { useSharp } from '../lib/sharp';
 import type { Item } from '../data/types';
 import { sizeOf } from '../lib/geometry';
 import { stillOf } from '../twin/decor/stills';
@@ -28,9 +29,10 @@ export function Spine({
   const [w, h] = lying ? [height, thickness] : [thickness, height];
   // The cut-out is stored the way the book lay on the shelf, and what was printed upright; turn it
   // when we show it otherwise.
+  const image = item.art?.spine ?? item.image;
+  useSharp(height, image);
   const still = stillOf(item);
   if (still) return <img className={`spine--thing ${className}`} src={still} alt="" style={{ width: w, height: h, ...style }} loading={eager ? 'eager' : 'lazy'} />;
-  const image = item.art?.spine ?? item.image;
   const turned = Boolean(item.flat && !item.art) !== lying;
   const [iw, ih] = turned ? [h, w] : [w, h];
   if (!image) {
