@@ -57,6 +57,8 @@ export interface Lamp {
   /** Whether it is in the room; how far it is on (0 to 1) follows softly. */
   there: boolean;
   on: number;
+  /** Somebody has put this one out. */
+  out?: boolean;
   /** What it gives now, for the glass and the shade round it. */
   gives: Vector3;
 }
@@ -150,8 +152,9 @@ export class Lighting {
 
   /** A lamp that came or went: its light comes and goes softly. Tells whether it is still on its way. */
   step(dt: number): boolean {
-    const late = this.room.lamps.filter((l) => l.on !== Number(l.there));
-    for (const l of late) l.on = Math.min(1, Math.max(0, l.on + (l.there ? dt : -dt) / FADES));
+    const burns = (l: Lamp) => l.there && !l.out;
+    const late = this.room.lamps.filter((l) => l.on !== Number(burns(l)));
+    for (const l of late) l.on = Math.min(1, Math.max(0, l.on + (burns(l) ? dt : -dt) / FADES));
     this.stale ||= late.length > 0;
     return late.length > 0;
   }

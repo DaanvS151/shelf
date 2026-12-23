@@ -97,3 +97,14 @@ export function atRest(run: () => void, wait = 1200): () => void {
 
 /** Whether somebody is busy with the keyboard. */
 export const typing = () => Boolean(document.activeElement?.matches('input, textarea'));
+
+/** Whether something takes longer than it should, in seconds that the screen was awake. It counts again when `progress` changes. */
+export function useSlow(after: number, progress?: unknown): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    const timer = setTimeout(() => setSlow(true), after * 1000);
+    return () => clearTimeout(timer);
+  }, [after, progress]);
+  return slow;
+}

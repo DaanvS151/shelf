@@ -17,9 +17,10 @@ import type { Library } from '../data/library';
 import { sync } from '../data/store';
 import type { Id, Item } from '../data/types';
 import { coverage, nextShelf, presumed, SHADES } from '../lib/coverage';
-import { tick, useLoad, useSize } from '../lib/hooks';
+import { tick, useLoad, useSize, useSlow } from '../lib/hooks';
 import { bounds } from '../lib/geometry';
 import { address, go, goBack, letGo } from '../lib/router';
+import { follow, opened } from '../lib/following';
 import { isHeic } from '../lib/files';
 import { allSent, beginAgain, forget, leaveOut, send, sendAgain, tidy, tooLate, useShots, type Shot } from '../lib/sending';
 import { askOf, fresh as freshIn, isDoubtful, isRead, seenOn, shelvesOn, told, whereOf, type Ask } from '../lib/report';
@@ -35,6 +36,7 @@ let justOpened = true;
 
 export default function ScanSessionScreen({ library, id, shelf, near }: { library: Library; id: Id; /** The one to photograph. */ shelf?: Id; /** One of the bookcase somebody stands at. */ near?: Id }) {
   const { data: scan, error, reload } = useLoad(() => api.scan(id), [id, library.data.revision]);
+  useEffect(() => void (scan && scan.status !== 'processing' && opened(id)), [scan, id]);
   const busy = scan?.status === 'processing' || scan?.captures?.some((c) => c.status === 'queued' || c.status === 'reading');
   useEffect(() => {
     if (!busy) return;
@@ -116,6 +118,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
       await allSent(id);
       await api.finishScan(id);
       tooLate(id);
+      if (!onlySettled) follow(id);
       if (address() !== `/scan/${id}`) return; // somebody has gone on already
       // Books that were in somebody's hand and have their place: there is nothing more to tell.
       if (onlySettled && !shots.some((s) => !s.id)) return goBack('/scan');
@@ -251,7 +254,7 @@ function shotNote(capture?: Capture, shot?: Shot): { text: string; busy?: boolea
   if (capture.waiting) return { text: PREVIEW ? 'No signal' : 'Waiting', busy: true };
   if (capture.status !== 'done') return { text: capture.found ? `${capture.found} so far` : 'Reading', busy: true };
   const ask = askOf(capture);
-  if (ask) return { text: { failed: 'Failed', empty: 'No books', title: 'Which one?', shelf: 'Where?', elsewhere: 'Where?' }[ask], bad: true };
+  if (ask) return { text: { failed: 'Failed', empty: 'Not read', title: 'Which one?', shelf: 'Where?', elsewhere: 'Where?' }[ask], bad: true };
   return { text: plural(capture.loose?.length ?? capture.found ?? 0, 'book') };
 }
 
@@ -403,7 +406,7 @@ function questionOf(ask: Ask, { library, capture }: Pick<Asked, 'library' | 'cap
     case 'failed':
       return { title: 'This photo wasn’t read', text: `${(capture.error ?? 'Something went wrong').replace(/\.$/, '')}.` };
     case 'empty':
-      return { title: 'I see no books in this photo', text: 'Is there one after all? Then say what it shows.' };
+      return { title: 'I can’t read any books here', text: 'A whole bookcase in one photo is too small to read. Come closer, until one shelf fills the picture.' };
     case 'title':
       return { title: 'I can’t read which book this is', text: 'Type its title, or take the photo again from closer by.' };
     case 'shelf':
@@ -517,6 +520,7 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
   // What was read while the person was still taking photos needn't be shown again, except for the last one.
   const [at, setAt] = useState(() => Math.max(0, captures.findIndex((c) => !isRead(c)) < 0 ? captures.length - 1 : captures.findIndex((c) => !isRead(c))));
   const [seen, setSeen] = useState(false);
+  const slow = useSlow(90, read);
   const shown = captures.at(Math.min(at, captures.length - 1));
   const finished = scan.status === 'done';
   const next = () => (at < captures.length - 1 ? setAt(at + 1) : setSeen(true));
@@ -531,7 +535,7 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
       <div>
         <header>
           <h1>{finished ? 'Finished reading' : read < captures.length ? (many ? (read ? `${read} of ${ofAll} read` : `Reading ${ofAll}`) : 'Reading your photo') : 'Comparing with last time'}</h1>
-          <p>{found ? `${plural(found, 'book')} ${finished ? 'in this scan' : 'so far'}` : finished ? '' : scan.overview ? 'All of its shelves are read one by one. That takes a few minutes.' : 'A full shelf takes up to a minute.'}</p>
+          <p>{found ? `${plural(found, 'book')} ${finished ? 'in this scan' : 'so far'}` : finished ? '' : scan.overview ? 'All of its shelves are read one by one. That takes a few minutes.' : slow ? 'This is taking longer than usual. It goes on by itself, and I’ll tell you when it’s done.' : 'A full shelf takes up to a minute.'}</p>
         </header>
         {shown && <ReadPhoto key={shown.id} capture={shown} live onRead={next} />}
         {many && (

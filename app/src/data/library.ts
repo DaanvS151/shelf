@@ -1,6 +1,7 @@
 /** The whole library in memory, indexed for instant lookups and search. */
 import MiniSearch, { type SearchOptions } from 'minisearch';
 import { unlean } from '../lib/geometry';
+import { isbnIn } from '../lib/text';
 import { volumeOf } from '../lib/written';
 import { heldIn } from './types';
 import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
@@ -456,6 +457,11 @@ export class Library {
   private look(query: string, limit: number): { hits: Hit[]; perhaps: boolean } {
     const text = query.trim();
     if (!text) return { hits: [], perhaps: false };
+    const isbn = isbnIn(text);
+    if (isbn) {
+      const works = new Set(this.data.copies.filter((c) => isbnIn(c.isbn ?? '') === isbn).map((c) => c.work));
+      return { hits: [...works].flatMap((id) => this.book(id) ?? []).map((book) => ({ kind: 'book', book })), perhaps: false };
+    }
     this.index ??= this.buildIndex();
     const index = this.index;
     const typed = words(text);
@@ -477,7 +483,7 @@ export class Library {
       found = look((terms = this.mended(main)), {
         fields: named,
         prefix: (term) => term.length > 2,
-        fuzzy: (term) => (term.length > 7 ? 2 : term.length > 3 ? 1 : false),
+        fuzzy: (term) => (term.length > 7 ? 2 : term.length > 3 || (term.length > 2 && main.length > 1) ? 1 : false),
       });
     }
     const has = (word: string) => found.some((r) => r.terms.some((t) => t.startsWith(word)));

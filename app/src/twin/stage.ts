@@ -1229,11 +1229,13 @@ export class Stage {
       if (!thing.there) continue;
       const { size, group } = thing.ornament;
       if (thing.placed.with && this.room!.aside(thing.placed.with).value > 0.5) continue; // it has stepped out of the way
-      box.set(new Vector3(-size[0] / 2, 0, -size[2] / 2), new Vector3(size[0] / 2, size[1], size[2] / 2)).applyMatrix4(group.matrixWorld);
-      if (!ray.ray.intersectBox(box.expandByScalar(4 * this.fine), hit)) continue;
-      const far = hit.distanceTo(this.camera.position);
+      // In its own directions: round something that stands askew a straight box is far too large.
+      box.set(new Vector3(-size[0] / 2, 0, -size[2] / 2), new Vector3(size[0] / 2, size[1], size[2] / 2));
+      const own = ray.ray.clone().applyMatrix4(group.matrixWorld.clone().invert());
+      if (!own.intersectBox(box.expandByScalar(4 * this.fine), hit)) continue;
+      const far = hit.applyMatrix4(group.matrixWorld).distanceTo(this.camera.position);
       // The corners of the box round something large and round are not that thing.
-      if (Math.min(size[0], size[1]) > 40 * this.fine && !this.touches(x, y, group)) continue;
+      if ((Math.min(size[0], size[1]) > 40 * this.fine || Math.max(size[0], size[2]) > 80 * this.fine) && !this.touches(x, y, group)) continue;
       if (far < nearest) [best, nearest] = [thing, far];
     }
     return best;
@@ -1511,6 +1513,13 @@ export class Stage {
     this.hooks.pick(undefined);
   }
 
+  /** A lamp that burns goes out by itself, and on again. At an hour when it isn't lit, all of them go on. */
+  private press(lamp: RoomModel['lamps'][number]) {
+    if (!lamp.out && !lamp.gives.lengthSq()) return this.hooks.light();
+    lamp.out = !lamp.out;
+    this.wake();
+  }
+
   /** A tap on the room itself: to the window, to a spot on the floor, or at least you look at it. */
   private goWhere(x: number, y: number) {
     const { body, room } = this;
@@ -1534,7 +1543,7 @@ export class Stage {
     if (lamp) met.add(lamp.id);
     const corner = place.corners.find((c) => c.shows.some((id) => met.has(id)));
     if (corner && !(lamp && body.standsBefore(corner.id)) && body.toCorner(corner)) return;
-    if (lamp) return this.hooks.light();
+    if (lamp) return this.press(lamp);
     const sight = sightAt(place, from, d, near);
     if (sight) return body.toSight(sight);
     const at = along(from, d, near);

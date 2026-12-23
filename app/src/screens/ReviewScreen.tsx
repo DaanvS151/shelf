@@ -130,7 +130,7 @@ function Bar({ done, total, onPrevious }: { done: number; total: number; onPrevi
         <ArrowLeft />
       </button>
       <progress value={done} max={Math.max(1, total)} aria-label={`${done} of ${total}`} />
-      <span className="topbar__count">{total ? `${Math.min(done + 1, total)} of ${total}` : ''}</span>
+      <span className="topbar__count">{total > done ? `${total - done} to go` : ''}</span>
       {onPrevious && (
         <button type="button" className="round" aria-label="Previous question" onClick={onPrevious}>
           <Undo2 />

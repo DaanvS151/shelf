@@ -107,3 +107,13 @@ export const theShelf = (shelf: string) => (shelf && shelf.split(', ').every((pa
 
 /** A room in a sentence: "the blue room", but "Maria's room". */
 export const inTheRoom = (room: string) => (/^(the|my|our|\w+'s)\b/i.test(room) ? room : `the ${room.charAt(0).toLowerCase()}${room.slice(1)}`);
+
+/** The ISBN that somebody typed, as the thirteen digits of a barcode; nothing when it is no such number. */
+export function isbnIn(typed: string): string | undefined {
+  const code = typed.replace(/^\s*isbn(-1[03])?[\s:]*/i, '').replace(/[\s-]/g, '').toUpperCase();
+  const last = (twelve: string) => String((10 - ([...twelve].reduce((sum, d, n) => sum + Number(d) * (n % 2 ? 3 : 1), 0) % 10)) % 10);
+  if (/^97[89]\d{10}$/.test(code)) return last(code.slice(0, 12)) === code[12] ? code : undefined;
+  if (!/^\d{9}[\dX]$/.test(code)) return undefined;
+  const sum = [...code].reduce((all, d, n) => all + (d === 'X' ? 10 : Number(d)) * (10 - n), 0);
+  return sum % 11 ? undefined : `978${code.slice(0, 9)}${last(`978${code.slice(0, 9)}`)}`;
+}

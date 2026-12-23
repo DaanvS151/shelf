@@ -152,9 +152,10 @@ function andTheRest(books: Verdict[]): string | undefined {
 export function summary(books: Verdict[], library: Library): { head: string; line?: string } {
   const lacking = inGroups(books, library).first.length;
   const unread = library.unread.length;
+  const rest = andTheRest(books);
   return {
-    head: `${plural(books.length, 'book')}, ${!lacking ? 'you have them all' : lacking === books.length ? 'you have none of them' : `${lacking} you don’t have`}`,
-    line: andTheRest(books) ?? (lacking && unread > 1 ? `I can’t be sure: ${unread} of your books aren’t recognised yet.` : undefined),
+    head: `${rest ? `I could read ${plural(books.length, 'book')}` : plural(books.length, 'book')}${rest && !lacking ? '. ' : ', '}${!lacking ? 'you have them all' : lacking === books.length ? 'you have none of them' : `${lacking} you don’t have`}`,
+    line: rest ?? (lacking && unread > 1 ? `I can’t be sure: ${unread} of your books aren’t recognised yet.` : undefined),
   };
 }
 

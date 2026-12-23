@@ -303,6 +303,7 @@ test.describe('on a screen with fine dots', () => {
     });
     expect(await changed(phone, near, await atRest(phone))).toBeLessThan(20);
     await phone.getByRole('button', { name: 'Whole bookcase' }).tap();
+    await phone.getByRole('button', { name: 'See the room' }).tap();
     expect(await changed(phone, whole, await atRest(phone))).toBeLessThan(400); // the sun has gone on a minute
   });
 });

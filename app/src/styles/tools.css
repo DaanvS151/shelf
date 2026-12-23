@@ -1055,6 +1055,7 @@ details.more[open] > summary::after {
 .verdict h3 {
   display: -webkit-box;
   overflow: hidden;
+  padding-bottom: 0.15em; /* room for the tails of g and y */
   font-size: 18px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -1559,6 +1560,7 @@ li.is-marked .chip {
     flex-direction: column;
   }
   .review .page {
+    width: 100%;
     gap: 14px;
     padding-top: 14px;
     padding-bottom: 0;

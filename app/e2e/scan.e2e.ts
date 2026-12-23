@@ -25,6 +25,34 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await expect(phone.getByRole('heading', { name: 'Nothing found for “piranesi”' })).toBeVisible();
 });
 
+test('a scan that is ready says so, wherever they are by then', async ({ phone }) => {
+  let reading = true;
+  let ours = '';
+  await phone.route(/\/api\/scans(\/[\w-]+)?$/, async (route) => {
+    const response = await route.fetch();
+    const json = await response.json();
+    if (route.request().method() === 'POST') ours = json.id;
+    const still = <T extends { id: string; status: string }>(scan: T): T => (reading && scan.id === ours && scan.status === 'done' ? { ...scan, status: 'processing' } : scan);
+    await route.fulfill({ response, json: Array.isArray(json) ? json.map(still) : still(json) });
+  });
+  await menu(phone, 'Scan').tap();
+  await phone.getByRole('button', { name: 'Start scanning' }).tap();
+  await choosePhoto(phone.getByText('Choose photos'), 'left-shelf-later');
+  await phone.getByRole('button', { name: 'Done' }).tap();
+  await phone.getByRole('link', { name: 'Back to the library' }).tap({ timeout: 30_000 });
+  await expect(phone.getByRole('link', { name: 'Reading your photos' })).toBeVisible();
+  await menu(phone, 'More').tap();
+  reading = false;
+  await expect(phone.getByRole('status')).toContainText('Your scan is ready', { timeout: 30_000 });
+  await menu(phone, 'Library').tap();
+  await phone.getByRole('link', { name: 'Your scan is ready' }).tap();
+  await expect(phone.getByRole('heading', { name: '1 book recognised', level: 1 })).toBeVisible();
+  await phone.getByRole('button', { name: 'Back' }).tap();
+  await expect(searchBox(phone)).toBeVisible();
+  await expect(phone.getByRole('link', { name: 'Your scan is ready' })).toHaveCount(0);
+  await phone.unrouteAll({ behavior: 'ignoreErrors' }); // the page may still be asking
+});
+
 test('a book the reader was unsure about gets its name from a person', async ({ phone }) => {
   await menu(phone, 'Scan').tap();
   await phone.getByRole('link', { name: '1 book to check' }).tap();
@@ -132,14 +160,14 @@ test('a double tap answers one question, not the next one as well', async ({ pho
   await phone.route('**/api/items/*/accept', (route) => (answers.push(route.request().url()), route.fulfill({ json: {} })));
   await phone.goto('/scan');
   await phone.getByRole('link', { name: '2 books to check' }).tap();
-  await expect(phone.getByText('1 of 2')).toBeVisible();
+  await expect(phone.getByText('2 to go')).toBeVisible();
   const { x, y, width, height } = (await phone.getByRole('button', { name: "Yes, that's it" }).boundingBox())!;
   await phone.waitForTimeout(800); // somebody looks at it
   await phone.touchscreen.tap(x + width / 2, y + height / 2);
   await phone.waitForTimeout(300);
   await phone.touchscreen.tap(x + width / 2, y + height / 2);
   await phone.waitForTimeout(800);
-  await expect(phone.getByText('2 of 2')).toBeVisible();
+  await expect(phone.getByText('1 to go')).toBeVisible();
   expect(answers).toHaveLength(1);
 });
 

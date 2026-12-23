@@ -326,7 +326,7 @@ describe('a photo of many books', () => {
 
   it('from far away isn’t the whole of it', () => {
     expect(summary(row(6, 60), none)).toEqual({ head: '6 books, you have none of them', line: undefined });
-    expect(summary(row(6, 12), none)).toEqual({ head: '6 books, you have none of them', line: 'I couldn’t read them all. Come closer, one shelf at a time.' });
+    expect(summary(row(6, 12), none)).toEqual({ head: 'I could read 6 books, you have none of them', line: 'I couldn’t read them all. Come closer, one shelf at a time.' });
     const few = [0, 300, 600].map((x) => seen('new', { box: [x, 100, x + 30, 190] })); // only the thick ones could be read
     expect(summary(few, none).line).toContain('Come closer');
     expect(summary(row(15, 60), none).line).toContain('15 at most from one photo');

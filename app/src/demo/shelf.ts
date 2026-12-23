@@ -41,8 +41,12 @@ export function found(raw: Raw): Found {
     return name ? [{ name, position: position === undefined || position === null ? undefined : String(position) }] : [];
   });
   const year = Number(raw.year ?? raw.publish_year);
+  // "Omnibus 1" is no number in a series: without it the title says less than the spine.
+  const volume = text(raw.volume);
+  const kind = !series.length && volume && /^(?!vol|book|part|deel|boek|band|number|no\b|nr\b)[a-z]{4,}/i.test(volume) ? volume : '';
+  const title = text(raw.title) ?? 'Untitled';
   return {
-    title: text(raw.title) ?? 'Untitled',
+    title: kind && !title.toLowerCase().includes(kind.toLowerCase()) ? `${title} ${kind}` : title,
     subtitle: text(raw.subtitle),
     authors: list(raw.authors).flatMap((a) => text(a) ?? []),
     year: Number.isFinite(year) && year ? Math.round(year) : undefined,

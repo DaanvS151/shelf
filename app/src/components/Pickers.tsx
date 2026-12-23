@@ -5,7 +5,7 @@ import { api } from '../api';
 import { sortable, type Library } from '../data/library';
 import type { Candidate, Id, Unit } from '../data/types';
 import { wordIn } from '../lib/geometry';
-import { numbers, plural, shelfFirst, tidied } from '../lib/text';
+import { isbnIn, numbers, plural, shelfFirst, tidied } from '../lib/text';
 import { roomName } from '../lib/view';
 import { BookRow } from './Bits';
 import { Cover } from './Cover';
@@ -175,6 +175,7 @@ export function BookPicker({
   const [now, setNow] = useState(0);
   const entered = useRef(0);
   const untouched = name === start && author === wrote;
+  const isbn = isbnIn(name);
   useEffect(() => {
     const wait = now === entered.current ? PAUSE : 0;
     entered.current = now;
@@ -183,9 +184,9 @@ export function BookPicker({
     let current = true; // an answer that comes after the next letter is about something else
     const timer = setTimeout(() => {
       api
-        .catalogue({ title: name.trim(), author: author.trim() })
+        .catalogue(isbn ? { isbn } : { title: name.trim(), author: author.trim() })
         .then(
-          (books) => current && (setFound(books), setTrouble(undefined)),
+          (books) => current && (setFound(isbn ? books.map((b) => ({ ...b, raw: { ...b.raw, isbn } })) : books), setTrouble(undefined)),
           (error: Error) => current && (setFound(undefined), setTrouble(error.message)),
         )
         .finally(() => current && setBusy(false));
@@ -195,7 +196,7 @@ export function BookPicker({
       clearTimeout(timer);
       setBusy(false);
     };
-  }, [name, author, untouched, eager, now]);
+  }, [name, author, isbn, untouched, eager, now]);
   const look = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -211,7 +212,7 @@ export function BookPicker({
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="stack">
-        <input id="pick-title" enterKeyHint="search" onKeyDown={look} value={name} onFocus={(e) => e.currentTarget.select()} onChange={(e) => retitle(e.target.value)} placeholder="Title" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} />
+        <input id="pick-title" enterKeyHint="search" onKeyDown={look} value={name} onFocus={(e) => e.currentTarget.select()} onChange={(e) => retitle(e.target.value)} placeholder="Title or ISBN" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} />
         <input id="pick-author" enterKeyHint="search" onKeyDown={look} value={author} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" autoCapitalize="words" />
         {before && !author && (
           <p className="chips">
@@ -243,10 +244,10 @@ export function BookPicker({
               <ChevronRight aria-hidden />
             </button>
           ))}
-          {found && !found.length && !busy && <p>No book found by that name. You can still use what you typed.</p>}
-          {trouble && !busy && <p>{trouble} You can still use what you typed.</p>}
+          {found && !found.length && !busy && <p>{isbn ? 'No book found with this ISBN. Type its title instead.' : 'No book found by that name. You can still use what you typed.'}</p>}
+          {trouble && !busy && <p>{trouble}{!isbn && ' You can still use what you typed.'}</p>}
         </div>
-        {shown.length > 0 && plain.length > 1 ? (
+        {isbn ? null : shown.length > 0 && plain.length > 1 ? (
           <button type="button" className="textlink" onClick={() => onPick(typed)}>
             {shown.length > 1 ? 'None of these' : 'Not this one'}? Use what I typed
           </button>

@@ -510,7 +510,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           </section>
         )}
         {!held && !talking && !playing && (
-          <button type="button" className={`twin__hint twin__way${wanted.trim() ? ' twin__way--found' : ''}`} onClick={() => stage.current?.home(at === 'first' ? 'square' : at === 'square' ? 'first' : undefined)}>
+          <button type="button" className={`twin__hint twin__way${wanted.trim() ? ' twin__way--found' : ''}`} onClick={() => stage.current?.home(at === 'square' ? 'first' : 'square')}>
             <Footprints aria-hidden />
             {at === 'first' ? 'Face the shelves' : at === 'square' ? 'See the room' : 'Whole bookcase'}
           </button>

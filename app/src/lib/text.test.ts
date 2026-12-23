@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { brief, capital, inTheRoom, numbers, ordinal, plural, prose, shelfFirst, surnameIn, theShelf, tidied, volumeNumber, when, whoIs, yearIn } from './text';
+import { brief, capital, inTheRoom, isbnIn, numbers, ordinal, plural, prose, shelfFirst, surnameIn, theShelf, tidied, volumeNumber, when, whoIs, yearIn } from './text';
+
+it('knows an ISBN from any other number', () => {
+  for (const typed of ['9780552773898', '978-0-552-77389-8', 'ISBN 978 0 552 77389 8', '0552773891', '0-552-77389-1']) expect(isbnIn(typed), typed).toBe('9780552773898');
+  for (const typed of ['1984', '9780552773899', '0552773892', '2001: A Space Odyssey', '']) expect(isbnIn(typed), typed).toBeUndefined();
+});
 
 it('counts in words', () => {
   expect(plural(0, 'book')).toBe('0 books');

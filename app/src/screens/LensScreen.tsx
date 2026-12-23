@@ -21,7 +21,7 @@ import type { Book, Library } from '../data/library';
 import { awayAgain, change, changeWithUndo } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { hunt, whereToLook, type Hunt } from '../lib/finding';
-import { tick, useOnce, useSize } from '../lib/hooks';
+import { tick, useOnce, useSize, useSlow } from '../lib/hooks';
 import { takeOffList } from '../lib/listing';
 import { aboutOf, barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
@@ -242,7 +242,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
         ) : trouble ? (
           <Trouble trouble={trouble} offline={look?.offline} lookUp={!sought} />
         ) : look ? (
-          <p className="lens__wait">{look.code ? `Looking up ISBN ${look.code}.` : 'Reading the titles.'} This can take half a minute.</p>
+          <Wait key={look.url ?? look.code} code={look.code} />
         ) : null}
         <div className={`lens__controls${ways ? ' is-ways' : ''}`}>
           {inTalk ? (
@@ -333,6 +333,15 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
         </Sheet>
       )}
     </main>
+  );
+}
+
+function Wait({ code }: { code?: string }) {
+  const slow = useSlow(45);
+  return (
+    <p className="lens__wait" role="status">
+      {code ? `Looking up ISBN ${code}.` : 'Reading the titles.'} {slow ? 'This is taking longer than usual. You can wait, or cancel and take a new photo.' : 'This can take half a minute.'}
+    </p>
   );
 }
 

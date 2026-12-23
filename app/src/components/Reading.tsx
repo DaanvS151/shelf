@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
 import { api, picture } from '../api';
 import type { Library } from '../data/library';
+import { follow, outcome, useReady } from '../lib/following';
 import { useLoad } from '../lib/hooks';
 import { capital } from '../lib/text';
 import { Link } from './Bits';
@@ -22,7 +23,23 @@ export function Reading({ library }: { library: Library }) {
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busy]);
-  if (!busy) return null;
+  const going = busy ? scan.id : undefined;
+  useEffect(() => void (going && follow(going)), [going]);
+  const ready = useReady();
+  if (!busy) {
+    if (!ready) return null;
+    const photo = ready.captures?.at(-1);
+    return (
+      <Link to={`/scan/${ready.id}`} className="ask">
+        {photo && <img className="ask__photo" src={picture(photo.image, 56)} alt="" />}
+        <span className="ask__text">
+          <b>{outcome(ready)}</b>
+          <span>See what was found</span>
+        </span>
+        <ChevronRight aria-hidden />
+      </Link>
+    );
+  }
   const photos = scan.captures ?? [];
   const read = photos.filter((c) => c.status === 'done' || c.status === 'failed').length;
   const now = photos.find((c) => c.status === 'reading') ?? photos.at(-1);

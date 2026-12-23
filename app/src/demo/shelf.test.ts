@@ -557,6 +557,11 @@ describe('a book as it comes in', () => {
       series: [{ name: 'Dune', position: '2' }], year: 1969, isbn: '9780441172696', about: 'Paul rules.',
     });
   });
+  it('keeps what kind of volume it is, as the spine does', () => {
+    expect(found({ title: 'Die Uile', volume: 'Omnibus 1' }).title).toBe('Die Uile Omnibus 1');
+    expect(found({ title: 'Die Uile Omnibus 1', volume: 'Omnibus 1' }).title).toBe('Die Uile Omnibus 1');
+    for (const volume of ['Book 1', 'Volume II', 'Deel 2', 3]) expect(found({ title: 'Dune', volume }).title).toBe('Dune');
+  });
   it('may have half of it missing', () => {
     expect(found({ authors: 'Homer', year: 'long ago', series: '' })).toMatchObject({ title: 'Untitled', authors: ['Homer'], year: undefined, series: [] });
   });
