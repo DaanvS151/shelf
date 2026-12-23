@@ -168,3 +168,42 @@ test('holding the librarian in the menu is for choosing who answers, and how you
   await expect(sheet).toHaveCount(0);
   await expect(phone.getByRole('heading', { name: 'Jo March', level: 1 })).toBeVisible();
 });
+
+test('where the page has no microphone, voice goes by the one on the keyboard, and the answer is said aloud', async ({ phone }) => {
+  await phone.addInitScript(() => {
+    for (const ears of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, ears, { value: undefined });
+    Object.defineProperty(navigator, 'mediaDevices', { value: undefined });
+  });
+  await talkTo(phone, 'nell');
+  await phone.getByRole('button', { name: 'Nell Your librarian' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Who do you want to talk to?' });
+  await sheet.getByRole('button', { name: 'Voice' }).tap();
+  await expect(sheet.getByRole('button', { name: 'Voice' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet.getByText(/microphone key on your phone’s keyboard/)).toBeVisible();
+  await sheet.getByRole('button', { name: /^Talk to/ }).tap();
+  await phone.getByRole('button', { name: 'Tap to talk' }).tap();
+  const field = phone.getByRole('textbox', { name: 'Your question' });
+  await expect(field).toBeFocused();
+  await answers(phone, { text: 'Read *Emma* first.' });
+  await field.fill('What shall I read?');
+  await field.press('Enter');
+  await expect(phone.getByText('first.')).toBeVisible();
+  await expect(phone.getByRole('button', { name: 'Tap to ask more' })).toBeVisible({ timeout: 20_000 }); // it stays with voice
+  await phone.getByRole('button', { name: 'Type instead' }).tap();
+  await expect(field).toBeFocused();
+});
+
+test('everybody in the picture of the club can be tapped, and is asked by name', async ({ phone }) => {
+  await phone.addInitScript(() => localStorage.setItem('company', 'vimes,gandalf,atticus,poirot,granny,nemo'));
+  await phone.goto('/ask');
+  const field = phone.getByRole('textbox', { name: 'Your question' });
+  for (const [name, called] of [
+    ['Sam Vimes', 'Vimes'],
+    ['Granny Weatherwax', 'Granny'],
+  ]) {
+    await phone.getByRole('button', { name: `Ask ${name}` }).tap();
+    await expect(field).toHaveValue(new RegExp(`^${called},`));
+    await field.fill('');
+    await field.blur();
+  }
+});

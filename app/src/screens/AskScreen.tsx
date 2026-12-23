@@ -1,9 +1,11 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
 import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronDown, Keyboard, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
 import { BookCover } from '../components/Cover';
+import { ClubRoom } from '../components/ClubRoom';
 import { Company } from '../components/Company';
 import { Face, Faces, Host } from '../components/Faces';
 import { Written } from '../components/Slips';
@@ -18,6 +20,7 @@ import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
 import { talkBy, useTalkBy } from '../lib/talkby';
+import { warmUp } from '../lib/voice';
 import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
 import { capital, when } from '../lib/text';
 import { wishesIn } from '../lib/wishes';
@@ -69,6 +72,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const many = room.length > 1;
   const voice = useTalkBy() === 'voice';
   const [choosing, setChoosing] = useState(false);
+  /** Where only the keyboard has a microphone, they speak into the field. */
+  const [dictating, setDictating] = useState(false);
   const speaker = useSpeaker();
   const [text, setText] = useState(() => keep.get('draft') ?? '');
   useEffect(() => keep.set('draft', text || undefined), [text]);
@@ -162,6 +167,16 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const foot = useRef<HTMLElement>(null);
   const ground = useCallback(() => foot.current?.getBoundingClientRect().top, []);
 
+  /** Straight from the tap: only then may the microphone, or the keyboard, come up. */
+  const dictate = () => {
+    letGo();
+    atEnd.current = true;
+    if (canHear()) return talk.listen();
+    warmUp(); // the answer is said aloud
+    flushSync(() => setDictating(true));
+    field.current?.focus();
+  };
+
   const sent = useRef(0);
   const send = (words: string) => {
     if (!words && !photo) return;
@@ -218,7 +233,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         }}
       >
         {!lines.length && (!busy || (talk.phase === 'listening' && !talk.heard)) ? (
-          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} earlier={earlier} onOpen={talk.bringBack} />
+          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} onCall={call} writing={writing} earlier={earlier} onOpen={talk.bringBack} />
         ) : (
           <ol aria-live="polite" aria-busy={busy}>
             {lines.map((exchange, n) => (
@@ -274,7 +289,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             {unseen && <i className="nav__badge nav__badge--news" aria-hidden />}
           </button>
         )}
-        {many && (writing || (!lines.length && !busy)) && (
+        {many && (writing || (topic && !lines.length && !busy)) && (
           <div className="chat__room" role="group" aria-label="Ask one of them">
             {room.map((p) => (
               <button key={p.key} type="button" aria-label={`Ask ${p.name}`} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => call(p)}>
@@ -289,14 +304,14 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
           </p>
         )}
         {busy && talk.aloud ? (
-          <TalkButton library={library} talk={talk} count={11} />
-        ) : voice && !busy && !photo ? (
+          <TalkButton library={library} talk={talk} count={11} onPress={canHear() ? undefined : () => (talk.phase === 'answering' ? (flushSync(talk.stop), dictate()) : talk.done())} />
+        ) : voice && !busy && !photo && !dictating && !text ? (
           <div className="chat__voice">
             <PhotoButton className="round" label="Show a photo" onPhotos={([file]) => setPhoto({ file, url: URL.createObjectURL(file) })}>
               <Camera />
             </PhotoButton>
-            <TalkButton library={library} talk={talk} count={7} idle="Tap to talk" onPress={() => (letGo(), (atEnd.current = true), talk.listen())} />
-            <button type="button" className="round" aria-label="Type instead" onClick={() => talkBy.choose('type')}>
+            <TalkButton library={library} talk={talk} count={7} idle="Tap to talk" onPress={dictate} />
+            <button type="button" className="round" aria-label="Type instead" onClick={() => (flushSync(() => talkBy.choose('type')), field.current?.focus())}>
               <Keyboard />
             </button>
           </div>
@@ -332,7 +347,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
               rows={1}
               value={text}
               onFocus={() => setWriting(true)}
-              onBlur={() => setWriting(false)}
+              onBlur={() => (setWriting(false), setDictating(false))}
               // Enter sends. A phone's keyboard may only say so by putting in a new line.
               onChange={(e) => ((e.nativeEvent as InputEvent).inputType === 'insertLineBreak' ? send(text.trim()) : (talk.ear && talk.type(), setText(e.target.value)))}
               onKeyDown={(e) => {
@@ -340,7 +355,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
                 e.preventDefault();
                 send(text.trim());
               }}
-              placeholder={`Ask ${nameOf(room)}${topic ? ` about ${topic.key.startsWith('author:') ? topic.title : 'it'}` : ''}`}
+              placeholder={dictating ? 'Tap the microphone key and speak' : `Ask ${nameOf(room)}${topic ? ` about ${topic.key.startsWith('author:') ? topic.title : 'it'}` : ''}`}
               aria-label="Your question"
               enterKeyHint="send"
               autoComplete="off"
@@ -517,11 +532,14 @@ interface OpeningProps {
   topic?: Subject;
   onAsk: (question: string) => void;
   onEgg: (who: string) => void;
+  onCall: (p: Persona) => void;
+  /** The faces are over the keyboard then. */
+  writing: boolean;
   earlier: EarlierTalk[];
   onOpen: (id: string) => void;
 }
 
-function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: OpeningProps) {
+function Opening({ library, room, topic, onAsk, onEgg, onCall, writing, earlier, onOpen }: OpeningProps) {
   const questions = useMemo(() => topic?.questions ?? starters(library, room), [library, room.length, topic]); // eslint-disable-line react-hooks/exhaustive-deps
   const many = room.length > 1;
   return (
@@ -532,9 +550,7 @@ function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: Openin
           <Faces room={room} size={54} />
         </div>
       ) : many ? (
-        <div className="opening__room">
-          <img src={portrait('room')} alt="" width={1200} height={680} />
-        </div>
+        <ClubRoom className="opening__room" room={room} onCall={writing ? undefined : onCall} />
       ) : (
         <button type="button" className={`opening__print is-${room[0].key}`} aria-label={room[0].name} disabled={!room[0].from} onClick={() => onEgg(room[0].key)}>
           <img src={portrait(room[0].key)} alt="" width={600} height={600} />
@@ -545,7 +561,7 @@ function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: Openin
         {topic
           ? topic.line
           : many
-            ? <>Ask them anything about your books. One or more of them will answer.<span className="opening__tap"> Tap a face to ask one of them.</span></>
+            ? <>Ask them anything about your books. One or more of them will answer.<span className="opening__tap"> Tap somebody to ask only them.</span></>
             : room[0].line}
       </p>
       <Chips questions={questions} onAsk={onAsk} />

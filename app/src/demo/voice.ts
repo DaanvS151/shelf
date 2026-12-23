@@ -1,5 +1,6 @@
 /** Speaking and hearing in the preview, through what claude.ai offers a page. */
 import type { Persona } from '../lib/persona';
+import { keep } from '../lib/keep';
 import { phone, settings, useEars, useVoice, type Ear, type Hearing, type Trouble } from '../lib/voice';
 import { use } from './claude';
 
@@ -38,6 +39,8 @@ const VOICES: Record<string, { voice?: string; rate: number }> = {
 export async function lendVoice() {
   if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) useEars(null);
   const [speech, dictation] = await Promise.all([use<Speech>('tts'), use<Dictation>('dictation')]);
+  // Which of the two this app has, kept with their choices: a report about sound can be understood from that.
+  keep.set('offers', [speech && 'voice', dictation && 'ears', 'speechSynthesis' in window && 'phone voice'].filter(Boolean).join(', ') || 'nothing');
   if (speech) {
     let gone = false; // it doesn't work for this account: the phone's own voice does
     let enough = false; // stopped with the button claude.ai shows: not another word of this answer

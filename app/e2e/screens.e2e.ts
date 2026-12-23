@@ -105,3 +105,24 @@ test('two fingers never zoom the page itself: in a 3D room there would be no way
   expect(await pinch(phone.getByRole('main'))).toBe(1);
   expect(await pinch(phone.getByRole('main'), 100)).toBe(1); // together first, and then apart
 });
+
+test('another design is put on at once, and is still there the next time', async ({ phone }) => {
+  await phone.goto('/more');
+  const designs = phone.getByRole('group', { name: 'Design' });
+  const root = phone.locator('html');
+  for (const [name, key] of [
+    ['Lamplight', 'lamplight'],
+    ['Garden', 'garden'],
+    ['Paper', 'paper'],
+    ['Karoo', 'karoo'],
+  ]) {
+    await designs.getByRole('button', { name }).tap();
+    await expect(root).toHaveAttribute('data-look', key);
+    // Nothing sticks out at the side.
+    expect(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  await phone.reload();
+  await expect(root).toHaveAttribute('data-look', 'karoo');
+  await designs.getByRole('button', { name: 'Study' }).tap();
+  await expect(root).toHaveAttribute('data-look', 'study');
+});

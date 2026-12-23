@@ -103,38 +103,29 @@
 /* ---------------------------------------------------------------- choosing */
 .librarians__head {
   position: relative;
-  display: grid;
-  align-content: space-between;
-  height: min(clamp(230px, 56vw, 420px), 40svh);
   overflow: hidden;
-  background: #14293a;
-  color: #fff;
 }
-.librarians__head > img {
-  position: absolute;
-  inset: 0;
+.librarians__head > .clubroom {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 62%;
+  height: min(62vw, 42svh, 460px);
+  -webkit-mask-image: linear-gradient(#000 84%, transparent);
+  mask-image: linear-gradient(#000 84%, transparent);
 }
-.librarians__head::after {
-  content: '';
+.librarians__head > .topbar {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(rgb(9 24 36 / 0.62), transparent 34% 48%, rgb(9 24 36 / 0.9));
-}
-.librarians__head > .topbar,
-.librarians__head > h1 {
-  position: relative;
+  inset: 0 0 auto;
   z-index: 1;
   background: none;
+  color: #fff;
+}
+.librarians__head .round {
+  background: rgb(10 18 30 / 0.55);
 }
 .librarians__head > h1 {
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
-  padding: 0 var(--side) 18px;
+  padding: 4px var(--side) 0;
   font-size: clamp(27px, 7.6vw, 40px);
   letter-spacing: -0.01em;
 }
@@ -708,16 +699,43 @@
 .opening__room {
   width: calc(100% + 2 * var(--side));
   max-width: 860px;
-  margin-bottom: -22px;
-  -webkit-mask-image: linear-gradient(#000 66%, transparent);
-  mask-image: linear-gradient(#000 66%, transparent);
+  height: min(70.4vw, 42dvh, 560px);
+  margin-bottom: -14px;
+  -webkit-mask-image: linear-gradient(#000 88%, transparent);
+  mask-image: linear-gradient(#000 88%, transparent);
 }
-.opening__room img {
+/* Paper figures in front of a print of a room. They tip up one after the other. */
+.clubroom {
   display: block;
-  width: 100%;
-  height: auto;
-  max-height: 44dvh;
-  object-fit: cover;
+  background: #14293a;
+}
+.clubroom__one {
+  transform-origin: 0 0;
+  pointer-events: none;
+  animation: tip-up 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+.clubroom__one ellipse {
+  fill: rgb(6 12 26 / 0.5);
+}
+.clubroom__one > g {
+  filter: drop-shadow(8px 8px 7px rgb(6 12 26 / 0.55));
+}
+.clubroom rect {
+  fill: transparent;
+  outline: none;
+  cursor: pointer;
+}
+.clubroom__one:has(+ rect:active) {
+  scale: 0.96;
+}
+.clubroom__one:has(+ rect:focus-visible) > g {
+  filter: drop-shadow(0 0 10px #fff);
+}
+@keyframes tip-up {
+  from {
+    transform: scaleY(0.06);
+    opacity: 0;
+  }
 }
 /* A print on its own sheet of paper, not quite straight. */
 .opening__print {
@@ -775,10 +793,16 @@
   .librarians__head {
     height: 64px;
   }
+  .librarians__head > .clubroom {
+    height: 64px;
+  }
   .librarians__head > h1 {
     align-self: start;
+    position: relative;
+    z-index: 1;
     margin-top: -46px;
     padding: 0 var(--side) 0 62px;
+    color: #fff;
     font-size: 24px;
     line-height: 36px;
   }

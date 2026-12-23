@@ -5,7 +5,7 @@ import { useCompany } from '../lib/company';
 import { MOST, nameOf, PERSONAS, portrait } from '../lib/persona';
 import { go } from '../lib/router';
 import { talkBy, useTalkBy } from '../lib/talkby';
-import { canHear, warmUp } from '../lib/voice';
+import { canHear, canSpeak, warmUp } from '../lib/voice';
 import { Link } from './Bits';
 import { Host } from './Faces';
 import { Sheet } from './Sheet';
@@ -40,14 +40,15 @@ export function Company({ onClose, about }: { onClose: () => void; /** What they
         </ul>
         <p className="hint">{many ? `Tap somebody to add or remove them. ${room.length} of ${MOST} are in the club now.` : room[0].line}</p>
         <div className="choice" role="group" aria-label="How you talk">
-          <button type="button" aria-pressed={by === 'voice'} disabled={!canHear()} onClick={() => (warmUp(), talkBy.choose('voice'))}>
+          <button type="button" aria-pressed={by === 'voice'} onClick={() => (warmUp(), talkBy.choose('voice'))}>
             <Mic aria-hidden /> Voice
           </button>
           <button type="button" aria-pressed={by === 'type'} onClick={() => talkBy.choose('type')}>
             <Keyboard aria-hidden /> Typing
           </button>
         </div>
-        {!canHear() && <p className="hint">Voice doesn’t work here: this browser can’t listen.</p>}
+        {by === 'voice' && !canHear() && <p className="hint">Here you speak with the microphone key on your phone’s keyboard: this app gives the page no microphone of its own.</p>}
+        {by === 'voice' && !canSpeak() && <p className="hint">The answers can’t be read aloud in this app. Open the page in Chrome to hear them.</p>}
         <button type="button" className="button" data-first onClick={() => (onClose(), go(`/ask${with_}`))}>
           <Host room={room} size={30} /> Talk to {nameOf(room)}
         </button>

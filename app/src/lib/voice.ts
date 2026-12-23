@@ -115,6 +115,8 @@ export function homeVoice(): Voice {
 let voice: Voice = phone;
 /** Use another voice than the phone's own. */
 export const useVoice = (which: Voice) => void (voice = which);
+/** Some apps show web pages in a window that has no voice at all. */
+export const canSpeak = () => voice !== phone || 'speechSynthesis' in window;
 
 let asked = false;
 /** Once signed in: is there a voice server at home? Then that one speaks, and hears where the browser can't. */

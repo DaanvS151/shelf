@@ -2,6 +2,7 @@
 import { Check, Play, Square } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
+import { ClubRoom } from '../components/ClubRoom';
 import { Faces } from '../components/Faces';
 import { ago, forgetBonds, useBonds } from '../lib/bonds';
 import { useCompany } from '../lib/company';
@@ -55,7 +56,7 @@ export default function LibrariansScreen({ about }: { /** What they were talking
   return (
     <main className="librarians">
       <header className="librarians__head">
-        <img src={portrait('room')} alt="" width={1200} height={680} />
+        <ClubRoom room={room} />
         <TopBar back="/ask" />
         <h1>Who looks after your books?</h1>
       </header>

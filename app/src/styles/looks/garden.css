@@ -1,1 +1,1457 @@
-/* garden: see lib/look.ts */
+/*
+ * Garden. A garden room full of plants: by day linen and sage in the sun, by night warm stone and moss at dusk.
+ * 1. Nothing is ruled: no thin lines between things. What belongs together lies together, like stones in a path.
+ * 2. Every page has ground: the wall ends in a hill, the bar is a grassy hill, and the librarian sits on top of it.
+ * 3. Green is what grows and stands: headers, hills, plants. The page between them is warm stone. Clay is you: what
+ *    you say, where you are, and by night also what you can press.
+ * 4. Plants are cut like the portraits, in one colour with the veins gouged out. They hang from the top, stand on the
+ *    hill or behind a portrait: they never float, never end in a straight cut, and are never behind words.
+ * The plants are made for this design (SVG). Letters: Petrona for titles and what is told, Proza Libre for the rest (OFL).
+ */
+@font-face {
+  font-family: 'Petrona';
+  src: url('./garden/petrona-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Petrona';
+  src: url('./garden/petrona-latin-ext-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Petrona';
+  src: url('./garden/petrona-latin-wght-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Proza Libre';
+  src: url('./garden/proza-libre-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 499;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Proza Libre';
+  src: url('./garden/proza-libre-latin-600-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Proza Libre';
+  src: url('./garden/proza-libre-latin-ext-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 499;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Proza Libre';
+  src: url('./garden/proza-libre-latin-ext-600-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-look='garden'] {
+  --wall: light-dark(#cbdab9, #334f3b);
+  --wall-low: light-dark(#d8e3c9, #2b4332);
+  --on-wall: light-dark(#20342a, #f8efdd);
+  --on-wall-2: light-dark(#384c38, #cdd3b8);
+  /* boards of pale wood; by night they are in the shade */
+  --board: light-dark(#c79f78, #74513a);
+  --board-edge: light-dark(#ddb995, #93694c);
+
+  --bg: light-dark(#f8f3e8, #25241c);
+  --card: light-dark(#fffdf8, #343128);
+  --soft: light-dark(#e8ebd8, #433f32);
+  --ink: light-dark(#22362b, #f5ecda);
+  --ink-2: light-dark(#53634f, #c4bea8);
+  --line: light-dark(#dcdfc9, #534e3e);
+  --action: light-dark(#3a6237, #eeb08e);
+  --on-action: light-dark(#fffdf6, #2e170f);
+  /* unglazed clay */
+  --ribbon: light-dark(#a4472b, #f0a582);
+  --ribbon-solid: #a94d30;
+
+  --title: 'Petrona', Georgia, serif;
+  --ui: 'Proza Libre', system-ui, sans-serif;
+  --round: 20px;
+
+  /* only here: cream that stays cream, clay to write on, the hill behind the hill, and the shape of a pebble */
+  --cream: #f8efdd;
+  --deep: #2e170f;
+  --ground: light-dark(#e6edd8, #263a2b);
+  --clay: light-dark(#a94d30, #8f432b);
+  --hill-far: light-dark(#c9d8b2, #3b5a43);
+  --leaf: light-dark(#4d7a45, #557f55);
+  --pebble: 46% 54% 48% 52% / 52% 46% 54% 48%;
+}
+
+/* The plants, by day and at dusk. */
+:root[data-look='garden'] {
+  --hanging: url('./garden/hanging-day.svg');
+  --stands: url('./garden/behind-day.svg');
+  --bed: url('./garden/bed-day.svg');
+  --pot: url('./garden/pot-day.svg');
+  --shadow: url('./garden/shadow-day.svg');
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look='garden']:not([data-theme='light']) {
+    --hanging: url('./garden/hanging-night.svg');
+    --stands: url('./garden/behind-night.svg');
+    --bed: url('./garden/bed-night.svg');
+    --pot: url('./garden/pot-night.svg');
+    --shadow: url('./garden/shadow-night.svg');
+  }
+}
+:root[data-look='garden'][data-theme='dark'] {
+  --hanging: url('./garden/hanging-night.svg');
+  --stands: url('./garden/behind-night.svg');
+  --bed: url('./garden/bed-night.svg');
+  --pot: url('./garden/pot-night.svg');
+  --shadow: url('./garden/shadow-night.svg');
+}
+/* The outlines of the hills. They are stretched, so only the line counts. */
+:root[data-look='garden'] {
+  --hill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V11C46 1 92 0 146 9C204 19 252 27 312 21C352 17 380 9 400 5V30Z'/%3E%3C/svg%3E");
+  --hill-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V19C60 24 110 22 168 13C226 4 290 0 340 5C366 8 386 13 400 17V30Z'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ controls */
+
+:root[data-look='garden'] {
+  /* these letters stand wide of each other */
+  & body {
+    letter-spacing: -0.008em;
+  }
+  & :is(h1, h2, h3) {
+    font-weight: 680;
+    line-height: 1.16;
+  }
+  & :focus-visible {
+    border-radius: 10px;
+  }
+  & .wall :focus-visible {
+    outline-color: var(--action);
+  }
+  & svg.lucide {
+    stroke-width: 2;
+  }
+
+  & .button {
+    min-height: 50px;
+    padding: 11px 16px;
+    border-radius: 25px 28px 24px 29px / 27px 24px 28px 25px;
+    font-weight: 700;
+  }
+  & .button--bad {
+    background: var(--ribbon-solid);
+    color: #fff;
+  }
+  & .button--light {
+    background: #eeb08e;
+    color: var(--deep);
+  }
+  & .wall .button:not(.button--soft, .button--dim, .button--bad) {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & .wall .button--dim,
+  & .wall .button--soft {
+    background: light-dark(rgb(255 253 246 / 0.72), rgb(248 239 221 / 0.13));
+    color: var(--on-wall);
+  }
+  & .textlink svg.lucide {
+    flex: none;
+  }
+  & input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  & textarea,
+  & select {
+    border-radius: 18px 20px 17px 21px;
+  }
+
+  /* Pebbles beside each other: the one you chose lies on top. */
+  & .choice {
+    gap: 2px;
+    padding: 4px;
+    border-radius: 26px 29px 25px 28px;
+  }
+  & .choice button {
+    min-height: 46px;
+    border-radius: 22px 24px 21px 23px;
+    font-weight: 700;
+  }
+  & .choice button[aria-pressed='true'] {
+    background: var(--action);
+    color: var(--on-action);
+    box-shadow: none;
+  }
+  & :is(.chips > *, .chip) {
+    min-height: 44px;
+    padding: 9px 17px;
+    border-radius: 21px 25px 20px 24px / 23px 21px 24px 20px;
+    font-weight: 700;
+  }
+  & .chips > :nth-child(even) {
+    border-radius: 25px 20px 24px 22px / 21px 24px 21px 25px;
+  }
+  & .chips [aria-pressed='true'] {
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  & .switch {
+    border: 0;
+  }
+  & .switch input {
+    background: light-dark(#b9c5a6, #5d5846);
+  }
+  & .switch input:checked {
+    background: light-dark(#4d7a45, #6f8f5c);
+  }
+  & .switch input::before {
+    background: var(--cream);
+  }
+  & progress {
+    height: 10px;
+    border-radius: 5px;
+  }
+  & progress::-webkit-progress-value {
+    border-radius: 5px;
+  }
+  & .wall progress {
+    background: light-dark(rgb(255 253 246 / 0.7), rgb(248 239 221 / 0.18));
+  }
+  & .wall progress::-webkit-progress-value {
+    background: var(--action);
+  }
+  & .wall progress::-moz-progress-bar {
+    background: var(--action);
+  }
+
+  /* ---------------------------------------------------------------- frame */
+
+  & .page {
+    gap: 36px;
+  }
+  & .section > header h2 {
+    font-size: 23px;
+  }
+  & .section > header {
+    margin-bottom: 14px;
+  }
+  & .topbar h1 {
+    font-size: 21px;
+  }
+  /* Nothing here yet: something will grow. */
+  & .empty::before {
+    content: '';
+    width: 176px;
+    height: 176px;
+    margin: 0 0 4px -22px;
+    background: var(--pot) 50% / contain no-repeat;
+  }
+  & .empty h2 {
+    font-size: 27px;
+  }
+  & .offline {
+    margin: 12px var(--side) 0;
+    padding: 12px 18px;
+    border-radius: 20px 23px 19px 22px;
+  }
+
+  & .sheet::backdrop {
+    background: rgb(16 16 11 / 0.66);
+  }
+  & .sheet__panel {
+    border-radius: 34px 28px 0 0 / 30px 34px 0 0;
+  }
+  & .sheet__panel > header {
+    padding-top: 18px;
+  }
+  & .sheet__panel > header h2 {
+    font-size: 23px;
+  }
+  & .menu {
+    gap: 4px;
+  }
+  & .menu > * {
+    min-height: 56px;
+    padding-inline: 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--card);
+  }
+  & .menu > :first-child {
+    border-radius: 26px 23px 12px 12px;
+  }
+  & .menu > :last-child {
+    border-radius: 12px 12px 24px 27px;
+  }
+  & .menu > :only-child {
+    border-radius: 26px 23px 24px 27px;
+  }
+  & .toast {
+    border-radius: 24px 27px 23px 26px;
+    background: light-dark(#2c4735, #35543f);
+    color: var(--cream);
+    box-shadow: 0 8px 26px rgb(8 22 13 / 0.36);
+  }
+  & .toast--bad {
+    background: var(--ribbon-solid);
+  }
+  & .toast button {
+    color: #f6c6aa;
+  }
+  & .toast--bad button {
+    color: #fff;
+  }
+}
+
+/* The bar is a hill with another one behind it, and the librarian sits on the top. */
+@media (max-width: 899px) {
+  :root[data-look='garden'] {
+    --nav: calc(66px + env(safe-area-inset-bottom));
+    & .nav {
+      border: 0;
+      background: none;
+    }
+    & .nav::before,
+    & .nav::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -20px 0 0;
+      background: var(--ground);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V25C40 17 82 21 116 21C148 21 158 3 198 2C240 1 250 19 284 20C322 21 362 24 400 16V86Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V25C40 17 82 21 116 21C148 21 158 3 198 2C240 1 250 19 284 20C322 21 362 24 400 16V86Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    }
+    & .nav::before {
+      z-index: -2;
+      background: var(--hill-far);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V14C46 9 74 15 112 17C150 18 160 8 200 8C240 8 262 15 300 11C340 7 368 12 400 22V86Z'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V14C46 9 74 15 112 17C150 18 160 8 200 8C240 8 262 15 300 11C340 7 368 12 400 22V86Z'/%3E%3C/svg%3E");
+    }
+  }
+}
+:root[data-look='garden'] {
+  & .nav a {
+    isolation: isolate;
+    gap: 5px;
+    font-weight: 700;
+  }
+  /* A pebble marks the place you are. */
+  & .nav a:not(.nav__ask)[aria-current='page']::before {
+    inset: auto;
+    top: 2px;
+    left: 50%;
+    z-index: -1;
+    width: 54px;
+    height: 33px;
+    margin: 0 0 0 -27px;
+    border-radius: 52% 48% 56% 44% / 56% 48% 52% 44%;
+    background: light-dark(#e3b79f, #96492f);
+    clip-path: none;
+  }
+  @media (min-width: 900px) {
+    & .nav a:not(.nav__ask)[aria-current='page']::before {
+      top: 9px;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 540px) {
+    & .nav::before,
+    & .nav::after {
+      top: -9px;
+    }
+  }
+  & .nav__badge {
+    border: 2px solid var(--ground);
+    box-sizing: content-box;
+  }
+  & .face,
+  & .company__people img {
+    border-radius: var(--pebble);
+  }
+  & .nav__ask > span {
+    border-radius: var(--pebble);
+    box-shadow: 0 0 0 4px var(--ground);
+  }
+  & .nav__ask[aria-current='page'] > span {
+    box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--ribbon);
+  }
+
+  /* ----------------------------------------------------------------- walls */
+
+  & .wall {
+    position: relative;
+    background: var(--shadow) 100% 0 / max(100%, 412px) auto no-repeat, linear-gradient(var(--wall), var(--wall-low));
+  }
+  & .wall--slim {
+    position: sticky;
+    background: var(--wall);
+  }
+  & .wall--slim .search {
+    border-radius: 26px 24px 27px 23px;
+  }
+  /* The ground of the page begins as a hill. */
+  & :is(.wall--room, .wall--plain, .wall--book, .wall--thing):not(.wall--slim)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 28px;
+    background: var(--bg);
+    -webkit-mask: var(--hill) 0 0 / 100% 100% no-repeat;
+    mask: var(--hill) 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  /* A plant hangs in the corner. */
+  & :is(.wall--room, .wall--plain:not(:has(.topbar))):not(.wall--slim)::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: -4px;
+    right: 0;
+    width: 136px;
+    aspect-ratio: 240 / 300;
+    background: var(--hanging) 100% 0 / contain no-repeat;
+    pointer-events: none;
+  }
+  & .wall--plain .page--head {
+    position: relative;
+    z-index: 2;
+    gap: 12px;
+    padding-bottom: 46px;
+  }
+  & .page--head h1 {
+    font-size: 32px;
+  }
+  & .page--head p:not(.buttons) {
+    max-width: min(54ch, 100% - 48px);
+  }
+  & .search {
+    border-radius: 27px 25px 28px 24px;
+    background: light-dark(#fffdf8, #1b1b16);
+  }
+  & .search > svg {
+    left: 18px;
+  }
+  & .search input[type='search'] {
+    padding-left: 52px;
+  }
+  & .search:focus-within {
+    outline-color: var(--action);
+  }
+  & .wall__top h1 {
+    font-size: 35px;
+  }
+
+  /* The bookcase stands behind the hill. */
+  & .home > .wall--room {
+    padding-bottom: 42px;
+    background: var(--wall-low);
+  }
+  & .wall--room:not(.wall--slim)::before {
+    top: -6px;
+    right: -4px;
+    width: 168px;
+    z-index: 2;
+    filter: drop-shadow(-3px 5px 5px rgb(8 20 12 / 0.45));
+  }
+  /* no hair of the picture under the hill, whatever the height comes to */
+  & .hero {
+    background: var(--wall-low);
+  }
+  & .hero__rooms {
+    height: calc(100% - 4px);
+  }
+  & .hero::before {
+    background: radial-gradient(115% 100% at 0 0, rgb(14 32 20 / 0.72), rgb(14 32 20 / 0.52) 34%, rgb(14 32 20 / 0.18) 68%, transparent);
+  }
+  & .wall--room .wall__top h1 {
+    color: var(--cream);
+    text-shadow: 0 1px 12px rgb(10 26 16 / 0.7);
+  }
+  & .hero::after {
+    height: 100px;
+    background: var(--wall-low);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.62' d='M0 100V40C52 20 98 30 150 22C214 12 258 34 312 30C350 27 380 36 400 46V100Z'/%3E%3Cpath d='M0 100V66C40 58 74 42 118 29C172 13 232 14 284 32C326 47 362 60 400 58V100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.62' d='M0 100V40C52 20 98 30 150 22C214 12 258 34 312 30C350 27 380 36 400 46V100Z'/%3E%3Cpath d='M0 100V66C40 58 74 42 118 29C172 13 232 14 284 32C326 47 362 60 400 58V100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+  & .hero__choice {
+    bottom: 33px;
+    gap: 2px;
+  }
+  & .hero__choice button {
+    color: var(--on-wall-2);
+    font-weight: 700;
+    text-shadow: none;
+  }
+  & .hero__choice button[aria-selected='true'] {
+    color: var(--on-wall);
+  }
+  & .hero__choice button[aria-selected='true']::after {
+    inset: 5px 2px;
+    z-index: -1;
+    height: auto;
+    border-radius: 17px 19px 16px 18px;
+    background: light-dark(rgb(255 253 246 / 0.75), rgb(248 239 221 / 0.14));
+  }
+  @media (max-width: 639px) {
+    & .wall--room .wall__search {
+      margin-top: -22px;
+    }
+  }
+  @media (min-width: 640px) {
+    & .wall--room .wall__top h1 {
+      color: var(--on-wall);
+      text-shadow: none;
+    }
+  }
+  & .wall__ask {
+    --behind: light-dark(#eef3e4, #41594a);
+    gap: 11px;
+    margin-top: 12px;
+    padding: 9px 10px;
+    border-radius: 30px 26px 31px 27px;
+    background: light-dark(rgb(255 253 246 / 0.7), rgb(248 239 221 / 0.1));
+  }
+  & .wall__ask b {
+    font: 680 18.5px/1.25 var(--title);
+  }
+  & .wall__ask small {
+    color: var(--on-wall-2);
+  }
+  & .wall__ask.has-answer {
+    background: var(--ribbon-solid);
+    color: #fff;
+  }
+  & .wall__ask.has-answer small {
+    color: #fff;
+  }
+
+  /* ----------------------------------------------------------------- pages */
+
+  /* Four stepping stones into all the books. */
+  & .ways {
+    gap: 9px;
+  }
+  & .ways a {
+    min-height: 58px;
+    background: light-dark(#dbe6c8, #3f5c44);
+    border-radius: 48% 52% 46% 54% / 56% 50% 50% 44%;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  & .ways a:nth-child(2) {
+    background: light-dark(#f1d2bf, #8a452e);
+    border-radius: 54% 46% 52% 48% / 48% 56% 44% 52%;
+  }
+  & .ways a:nth-child(3) {
+    background: light-dark(#ebe2bd, #6b5b31);
+    border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%;
+  }
+  & .ways a:nth-child(4) {
+    background: light-dark(#cfe0d8, #41565a);
+    border-radius: 52% 48% 54% 46% / 46% 54% 46% 54%;
+  }
+  & .home > .page {
+    gap: 32px;
+    padding-top: 12px;
+  }
+  /* A little less room, so that the books on the shelf below come into sight. */
+  @media (max-width: 639px) and (min-height: 700px) {
+    & .hero {
+      height: calc(var(--tall, 100dvh) * 0.45);
+    }
+  }
+  /* What grows at the foot of a page. */
+  & .home > .page::after {
+    content: '';
+    aspect-ratio: 412 / 176;
+    margin: 0 calc(var(--side) * -1) -46px;
+    background: var(--bed) 50% 100% / 100% auto no-repeat;
+    pointer-events: none;
+  }
+  /* A niche in the garden wall: it has a back, and the light falls in from above. */
+  & .walk {
+    background:
+      linear-gradient(to top, var(--board) 38px, var(--board-edge) 38px 42px, transparent 42px),
+      linear-gradient(light-dark(rgb(70 90 50 / 0.2), rgb(10 14 8 / 0.42)), transparent 26px),
+      linear-gradient(light-dark(#d3dfc1, #2f4636), light-dark(#e2ead3, #3a5341));
+  }
+  & .section:has(> .walk) > header {
+    margin-bottom: 13px;
+  }
+  /* On a wide screen there is no bar to stand on: the plants bring their own hill. */
+  @media (min-width: 900px) {
+    & .home > .page::after {
+      background:
+        radial-gradient(50% 100% at 50% 100%, var(--ground) 99.6%, transparent) 50% 100% / 100% 44px no-repeat,
+        var(--bed) 50% 100% / 100% auto no-repeat;
+    }
+    & .walk {
+      border-radius: 18px 22px 6px 5px;
+    }
+  }
+  & .walk figcaption {
+    height: 40px;
+    background: none;
+    color: light-dark(#2f2013, #fbeedd);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  & .walk figcaption span {
+    color: light-dark(#49331f, #ecd6c0);
+  }
+  & .volumes {
+    border-bottom: 7px solid var(--board);
+    border-radius: 0 0 5px 6px;
+  }
+  & .volumes__gap {
+    border-radius: 7px 6px 0 0;
+  }
+  & .volumes__own {
+    background: var(--leaf);
+  }
+  & .gap b,
+  & .seriescard > b {
+    font-family: var(--title);
+  }
+
+  /* What belongs together lies together, with a little ground between. */
+  & .wides,
+  & .sets,
+  & .devices,
+  & .contents,
+  & .history,
+  & .wishes {
+    display: grid;
+    gap: 5px;
+  }
+  & :where(.wide, .set, .devices li, .contents a, .history > li, .switch, .wishes li, .volume, .bookrow) {
+    border: 0;
+    border-radius: 12px 14px 11px 13px;
+    background: var(--card);
+  }
+  & .wide {
+    min-height: 62px;
+    padding: 11px 16px 11px 18px;
+    border-radius: 24px 27px 23px 26px;
+    font-weight: 700;
+  }
+  & .set {
+    min-height: 66px;
+    padding: 11px 16px 11px 18px;
+  }
+  & .set > .face,
+  & .set > .faces {
+    margin-left: -4px;
+  }
+  & .set__text b,
+  & .wide > span {
+    font-weight: 700;
+  }
+  & .switch {
+    margin-top: 5px;
+    padding: 14px 16px 14px 18px;
+  }
+  & .devices li,
+  & .history > li {
+    padding: 12px 18px;
+  }
+  & .contents li {
+    border: 0;
+  }
+  & .contents a {
+    padding: 13px 18px;
+  }
+  & .contents > ol > li + li,
+  & .contents > ul > li + li {
+    margin-top: 5px;
+  }
+  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch) {
+    border-radius: 12px 14px 11px 13px;
+  }
+  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch):first-child {
+    border-radius: 27px 24px 12px 14px;
+  }
+  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch):last-child {
+    border-radius: 13px 11px 25px 28px;
+  }
+  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch):only-child {
+    border-radius: 27px 24px 25px 28px;
+  }
+  & p + .sets {
+    margin-top: 14px;
+  }
+  & .log > li > * {
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 18px 20px 17px 19px;
+    background: var(--card);
+  }
+  & .log {
+    display: grid;
+    gap: 5px;
+  }
+
+  & .results,
+  & .list {
+    padding-top: 14px;
+  }
+  & .bookrow {
+    gap: 14px;
+    margin-bottom: 7px;
+    padding: 11px 14px 11px 10px;
+    border-radius: 20px 24px 19px 23px;
+  }
+  & .bookrow:nth-child(even) {
+    border-radius: 23px 19px 24px 20px;
+  }
+  & .letter > :not(:last-child) .bookrow:last-child {
+    border: 0;
+  }
+  & .bookrow__text {
+    gap: 2px;
+  }
+  & .bookrow__text b {
+    font: 680 18.5px/1.2 var(--title);
+  }
+  & .bookrow__place svg.lucide {
+    color: var(--ribbon);
+  }
+  & .results__more {
+    padding-inline: 12px;
+    border: 0;
+  }
+  & .volume {
+    margin-bottom: 7px;
+    padding-left: 14px;
+    border-radius: 20px 24px 19px 23px;
+  }
+  & :is(.volume, .wishes li) .bookrow {
+    margin: 0;
+    background: none;
+  }
+  & .wishes li {
+    padding-right: 8px;
+  }
+  & .found .bookrow {
+    border: 0;
+  }
+  & .found .bookrow {
+    margin: 0;
+  }
+  & .letters .is-here {
+    color: var(--ribbon);
+  }
+  & .letters b {
+    border-radius: 50% 50% 8px 50%;
+  }
+  & .where__find,
+  & .askrow,
+  & .ask,
+  & .copyline {
+    border-radius: 27px 24px 28px 25px;
+  }
+  & .where__find {
+    padding: 14px 16px 14px 18px;
+  }
+  & .ask {
+    padding: 14px 14px 14px 18px;
+    box-shadow: none;
+  }
+  & .copies :is(a, button) {
+    border-radius: 22px 25px 21px 24px;
+  }
+  & .copies a.is-here {
+    border-width: 2px;
+  }
+  & .actions {
+    gap: 9px;
+  }
+  & .actions button {
+    padding: 14px 4px 12px;
+    border-radius: 30px 34px 28px 36px / 34px 29px 35px 30px;
+    font-weight: 700;
+  }
+  & .actions button:nth-child(even) {
+    border-radius: 35px 29px 34px 30px / 29px 35px 30px 34px;
+  }
+  & .stars button {
+    color: light-dark(#8a9678, #7f9579);
+  }
+  & .stars button[aria-pressed='true'] {
+    color: var(--ribbon);
+  }
+
+  & .wall--book {
+    padding-bottom: 46px;
+  }
+  & .wall--thing {
+    padding-bottom: 46px;
+  }
+  & .wall--book .topbar {
+    position: relative;
+    z-index: 2;
+  }
+  & .book__by a {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  & .held__shadow {
+    background: radial-gradient(closest-side, rgb(8 24 14 / 0.55), rgb(8 24 14 / 0.24) 55%, transparent);
+  }
+  & .where h2 {
+    font-size: 25px;
+  }
+  & .where__away {
+    padding: 5px 14px;
+  }
+  & .about p {
+    font: 460 18px/1.55 var(--title);
+  }
+  & .page .place {
+    border-radius: 30px 25px 32px 27px;
+  }
+  /* The photo lies on a stone, and a line of clay is drawn round the book. */
+  & .page .place:not(.review *) {
+    margin: 20px 6px 6px;
+    box-shadow: 0 0 0 6px var(--card);
+  }
+  & .place__line {
+    stroke: #f0a27c;
+    animation-name: garden-glow;
+  }
+  & .place__dim {
+    fill: rgb(24 20 13 / 0.5);
+  }
+  & .place.is-waiting::before {
+    background: linear-gradient(180deg, transparent 31%, #464234 31% 33%, transparent 33% 64%, #464234 64% 66%, transparent 66%);
+  }
+  & :is(.place, .unitphoto, .reading__photo) {
+    background: #26241c;
+  }
+  & .unitphoto {
+    border-radius: 24px 20px 26px 22px;
+  }
+  & .shelfview {
+    background: linear-gradient(to top, var(--board) 15px, var(--board-edge) 15px 18px, transparent 18px), linear-gradient(light-dark(rgb(70 90 50 / 0.16), rgb(10 14 8 / 0.36)), transparent 26px), linear-gradient(light-dark(#d3dfc1, #2f4636), light-dark(#e2ead3, #3a5341));
+  }
+  & .beside b {
+    font-weight: 700;
+  }
+  & .changed {
+    border-radius: 28px 24px 0 0;
+  }
+
+  /* The drawing of a bookcase: known shelves are green, the others are clay. */
+  & .drawing__case {
+    fill: light-dark(#9a7250, #4b3526);
+  }
+  & .drawing--pine .drawing__case {
+    fill: light-dark(#c79f78, #7a5840);
+  }
+  & .drawing__shelf {
+    fill: light-dark(#e9efdc, #3d4a3a);
+  }
+  & .drawing__shelf.is-button:hover,
+  & .drawing__shelf:focus-visible {
+    fill: light-dark(#cddab9, #51634c);
+  }
+  & .drawing__shelf[style]:not(.is-picked),
+  & .key i {
+    filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='1' height='1'%3E%3CfeColorMatrix values='-.451 2.892 -1.458 0 .016 .444 -.168 .693 0 .031 5.887 -11.091 6.201 0 .003 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#g");
+  }
+  & .drawing text {
+    font-weight: 700;
+  }
+  & .drawing text.on-colour {
+    fill: #1c2b20;
+  }
+  & .key i {
+    width: 18px;
+    height: 16px;
+    border-radius: 52% 48% 56% 44% / 56% 48% 52% 44%;
+  }
+  & .badge {
+    background: var(--leaf);
+  }
+  & :is(.badge.is-gap, .badge.is-wish) {
+    background: var(--ribbon-solid);
+  }
+
+  /* -------------------------------------------------------- the librarians */
+
+  & .opening__room {
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 27px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0V9C46 0 92 -1 146 8C204 18 252 28 312 21C352 16 380 8 400 4V0Z'/%3E%3C/svg%3E") 0 100% / 100% 28px no-repeat;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 27px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0V9C46 0 92 -1 146 8C204 18 252 28 312 21C352 16 380 8 400 4V0Z'/%3E%3C/svg%3E") 0 100% / 100% 28px no-repeat;
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    & .opening__room {
+      margin: 0;
+      -webkit-mask: none;
+      mask: none;
+      border-radius: 24px 20px 26px 22px;
+    }
+  }
+  & .cast {
+    gap: 30px 16px;
+  }
+  & .cast__art img {
+    border-radius: 40% 46% 38% 48% / 46% 38% 48% 42%;
+  }
+  & .cast li:nth-child(even) .cast__art img {
+    border-radius: 46% 38% 48% 40% / 38% 48% 40% 46%;
+  }
+  & .cast .is-chosen img {
+    outline: 3px solid var(--ribbon);
+    outline-offset: 2px;
+  }
+  & .cast__art > svg {
+    top: 14px;
+    left: 14px;
+    background: var(--ribbon-solid);
+  }
+  & .cast__hear {
+    top: 10px;
+    right: 10px;
+    background: rgb(20 40 27 / 0.78);
+    color: var(--cream);
+  }
+  & .cast b {
+    font-weight: 680;
+    font-size: 20px;
+  }
+  & .cast q {
+    font: 470 17px/1.38 var(--title);
+  }
+  & .librarians__go {
+    border: 0;
+  }
+
+  /* The portrait stands in front of the plants: they all begin behind it. */
+  & .opening {
+    isolation: isolate;
+  }
+  & .opening__print {
+    position: relative;
+    margin: 64px 0 24px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & :is(.opening__print, .opening__book)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: 194%;
+    aspect-ratio: 400 / 330;
+    background: var(--stands) 50% / contain no-repeat;
+    translate: -50% -59%;
+    pointer-events: none;
+  }
+  & .opening__print img {
+    border-radius: 52% 48% 55% 45% / 50% 54% 46% 50%;
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    & .opening__print {
+      align-self: start;
+      margin: 56px 0 0 40px;
+    }
+  }
+  & .opening h2 {
+    font-size: 31px;
+  }
+  & .opening__room {
+    margin-bottom: 4px;
+  }
+  & .opening__book::before {
+    width: 300px;
+  }
+  & .earlier h3 {
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-size: 17px;
+  }
+  & .earlier ul {
+    display: grid;
+    gap: 5px;
+  }
+  & .earlier li {
+    padding: 0 12px 0 14px;
+    border: 0;
+    border-radius: 25px 22px 26px 23px;
+    background: var(--card);
+  }
+  & .earlier__open b {
+    font-weight: 700;
+  }
+  & .history__photo,
+  & .history__cover,
+  & .history__shelf {
+    border-radius: 14px 12px 15px 13px;
+  }
+
+  /* ------------------------------------------------------------------ talk */
+
+  /* What you say is clay, what they say stands on the page itself. */
+  & .mine p {
+    padding: 12px 18px;
+    border-radius: 26px 24px 8px 27px / 24px 26px 8px 25px;
+    background: var(--clay);
+    color: #fff8ec;
+  }
+  & .mine > img {
+    border-radius: 24px 22px 26px 23px;
+  }
+  & .said:not(.on-slip, .said--soon) > div > p {
+    font: 460 18.5px/1.46 var(--title);
+  }
+  & .said .said__who {
+    margin-bottom: 3px;
+  }
+  & .said__who b {
+    color: light-dark(color-mix(in oklab, var(--cloth), #000 24%), color-mix(in oklab, var(--cloth), #fff 56%));
+  }
+  & .chat__said ol {
+    gap: 24px;
+  }
+  & .said.hangs {
+    margin-top: -8px;
+  }
+  & .arrived::before,
+  & .arrived::after {
+    height: 6px;
+    background: radial-gradient(circle, var(--line) 2.2px, transparent 2.8px) 50% / 14px 6px repeat-x;
+  }
+  & .fresh {
+    border: 0;
+  }
+  & .fresh .topic {
+    font-weight: 700;
+  }
+  & .composer {
+    padding: 5px;
+    border-radius: 30px 27px 31px 28px;
+    box-shadow: none;
+    background: light-dark(var(--card), var(--soft));
+  }
+  & .composer:focus-within {
+    box-shadow: inset 0 0 0 2px var(--action);
+  }
+  & .composer__go:disabled {
+    opacity: 0.55;
+  }
+  /* The way down stands beside the box to write in, so that it never lies on what somebody reads. */
+  & .chat__foot:has(> .chat__down) {
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: end;
+  }
+  & .chat__foot:has(> .chat__down) > * {
+    grid-column: 1 / -1;
+  }
+  & .chat__foot > .chat__down {
+    position: relative;
+    inset: auto;
+    grid-area: auto / 1;
+    order: 1;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 4px;
+    background: var(--soft);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  & .chat__foot:has(> .chat__down) > :last-child {
+    grid-column: 2;
+    order: 2;
+  }
+  & .chat__room button {
+    border-radius: var(--pebble);
+  }
+  & .said .mentioned a {
+    background: var(--card);
+    box-shadow: none;
+  }
+  & .mentioned a,
+  & .wished li {
+    border-radius: 20px 23px 19px 22px;
+    box-shadow: none;
+  }
+  & .mentioned__thing {
+    border-radius: var(--pebble);
+    background: var(--leaf);
+  }
+  & .answer__text {
+    font-size: 21px;
+  }
+
+  /* ------------------------------------------------------------ the camera */
+
+  & :is(.lens, .shooting) {
+    background: #25241c;
+    color: var(--cream);
+  }
+  & .finder {
+    background: #25241c;
+  }
+  & .finder__top {
+    background: linear-gradient(rgb(16 15 10 / 0.66), transparent);
+  }
+  & :is(.finder__none p, .shooting__ways > .hint) {
+    color: #cbc5ae;
+  }
+  & .shots__none {
+    color: #b7b199;
+  }
+  & .shooting__how .textlink {
+    color: #f3bb9b;
+  }
+  /* The ground of the bar goes on under the buttons, and ends in a hill. */
+  & .lens:not(.is-open, .is-blind) .lens__panel {
+    position: relative;
+    z-index: 1;
+    background: #263a2b;
+    box-shadow: 0 40px 0 #263a2b; /* on under the edge of the bar */
+  }
+  & .lens:not(.is-open, .is-blind) .lens__panel::before {
+    content: '';
+    position: absolute;
+    inset: -21px 0 auto;
+    height: 22px;
+    background: #263a2b;
+    -webkit-mask: var(--hill-back) 0 0 / 100% 100% no-repeat;
+    mask: var(--hill-back) 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  &:has(.lens:not(.is-open, .is-blind)) .nav {
+    --hill-far: #263a2b;
+  }
+  & .lens .finder__map {
+    bottom: 30px;
+  }
+  /* Before there is a picture the plants stand on that hill. */
+  & .lens .finder:has(> .finder__none)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -20px;
+    aspect-ratio: 412 / 176;
+    max-height: 176px;
+    background: url('./garden/bed-night.svg') 50% 100% / contain no-repeat;
+    pointer-events: none;
+  }
+  & .lens .finder__none {
+    padding: 116px 26px 138px;
+  }
+  & .shooting__how p {
+    max-width: 38ch;
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    & .shooting__how p {
+      max-width: 84ch;
+    }
+  }
+  @media (max-height: 800px) {
+    & .goodphoto {
+      width: 210px;
+      margin-bottom: 6px;
+    }
+    & .lens .finder:has(> .finder__none)::after {
+      content: none;
+    }
+    & .lens .finder__none {
+      padding: 112px 26px 34px;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    & .lens .finder__none {
+      padding: 64px 26px 30px;
+    }
+    & .lens:has(.finder__none) .scanfor {
+      top: calc(8px + env(safe-area-inset-top));
+    }
+  }
+  /* The shelf in the drawing is one of this garden room: soft backs in clay, linen and moss, on pale wood. */
+  & .goodphoto {
+    width: min(100%, 226px);
+    margin-bottom: 8px;
+  }
+  & .goodphoto rect {
+    rx: 2.5px;
+  }
+  & .goodphoto rect[fill='#8d3a34'] {
+    fill: #b9603f;
+  }
+  & .goodphoto rect[fill='#d9cfb4'] {
+    fill: #eadfc6;
+  }
+  & .goodphoto rect[fill='#3b5a70'] {
+    fill: #55775a;
+  }
+  & .goodphoto rect[fill='#c08a3e'] {
+    fill: #cda86a;
+  }
+  & .goodphoto rect[fill='#5c7050'] {
+    fill: #8ea873;
+  }
+  & .goodphoto rect[fill='#a9b7bf'] {
+    fill: #d9a58a;
+  }
+  & .goodphoto rect[fill='#6b2e46'] {
+    fill: #7c4030;
+  }
+  & .goodphoto__board {
+    stroke: #93694c;
+    stroke-linecap: round;
+  }
+  & .goodphoto__frame {
+    stroke: #f3bb9b;
+    stroke-width: 4;
+  }
+  & .scanfor {
+    padding: 4px;
+    border-radius: 26px 29px 25px 28px;
+    background: rgb(24 23 17 / 0.72);
+    color: var(--cream);
+  }
+  & .scanfor a {
+    min-height: 44px;
+    border-radius: 22px 24px 21px 23px;
+    font-weight: 700;
+  }
+  & .scanfor a[aria-current='page'] {
+    background: #eeb08e;
+    color: var(--deep);
+  }
+  & .wall .scanfor {
+    background: light-dark(rgb(255 253 246 / 0.6), rgb(16 22 15 / 0.42));
+    color: var(--on-wall);
+  }
+  & .wall .scanfor a[aria-current='page'] {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & .shutter {
+    border-color: var(--cream);
+  }
+  & .shutter::before {
+    background: var(--cream);
+  }
+  & .shutter--camera {
+    color: var(--deep);
+  }
+  & .shots button,
+  & .waiting__photos li {
+    border-radius: 22px 19px 23px 20px;
+  }
+  & .shots button {
+    background: #3b382d;
+  }
+  & .finder__map {
+    border-radius: 18px 16px 19px 17px;
+    background: rgb(24 23 17 / 0.7);
+  }
+  & .finder__none .finder__map {
+    background: none;
+  }
+  & .lens__photos {
+    border-radius: 22px;
+  }
+  & .talkbutton {
+    border-radius: 24px;
+  }
+  & .lens:not(.is-open) .talkbutton .voices {
+    background: linear-gradient(#93694c, #74513a) 50% 100% / 100% 5px no-repeat;
+    padding-bottom: 5px;
+  }
+  & .lens.is-open .lens__panel {
+    border-radius: 34px 28px 0 0 / 30px 34px 0 0;
+  }
+  & .lens.is-blind .lens__panel {
+    border-radius: 0;
+    background: linear-gradient(#2b4332, #213426);
+    color: var(--cream);
+  }
+  & .lens.is-blind :is(.answer__heard, .answer__turn b) {
+    color: #cbc5ae;
+  }
+  & .lens.is-blind .answer .chip,
+  & .button--dim {
+    background: rgb(248 239 221 / 0.15);
+    color: var(--cream);
+  }
+  & .verdicts li {
+    border: 0;
+  }
+  & .verdicts li + li {
+    margin-top: 2px;
+  }
+  & .pointer__line {
+    stroke: #f2a682;
+  }
+  & .stage__picture > img,
+  & .saving img,
+  & .place-new__unsent {
+    border-radius: 14px;
+  }
+  & .corner::before {
+    background: rgb(169 77 48 / 0.6);
+  }
+  & .fronthint__shelf {
+    fill: light-dark(#8a6648, #3a2a1f);
+  }
+  & .waiting footer .textlink {
+    color: var(--on-wall);
+  }
+  & .waiting__photos svg {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & .waiting__photos .is-shown {
+    outline-color: var(--action);
+  }
+
+  /* ------------------------------------------------- slips and the front door */
+
+  & .inhand::backdrop {
+    background: light-dark(rgb(38 52 38 / 0.9), rgb(20 19 14 / 0.92));
+  }
+  & .inhand__from {
+    color: #ddd8c4;
+  }
+  & .inhand__do .button {
+    background: var(--cream);
+    color: var(--deep);
+  }
+  & .inhand__do .round {
+    color: var(--cream);
+  }
+  & .on-slip > div > p {
+    color: #2b2418;
+  }
+  & .door .is-bad {
+    color: var(--ribbon);
+  }
+
+  /* ------------------------------------------------------------ choosing a design */
+
+  & .looks button {
+    border-color: transparent;
+    border-radius: 27px 24px 28px 25px;
+  }
+  & .looks button[aria-pressed='true'] {
+    border-color: var(--ribbon);
+  }
+
+  /* ------------------------------------------------------------- the rooms in 3D */
+
+  & .twin {
+    background: #26261f;
+    color: var(--cream);
+    --plate: rgb(38 42 31 / 0.84);
+  }
+  @media (max-width: 899px) {
+    /* clear of the top of the hill */
+    & .twin__bottom {
+      padding-bottom: 24px;
+    }
+  }
+  & .twin__wait {
+    background: #26261f;
+  }
+  & .twin .round {
+    color: var(--cream);
+  }
+  & .twin :is(.twin__card, .twin__talk) .round {
+    color: var(--ink-2);
+  }
+  & .plate {
+    padding: 1px 8px 2px;
+    border-radius: 6px 5px 7px 5px;
+    background: #f1e6cf;
+    color: #2b2a18;
+    font-weight: 700;
+  }
+  & :is(.twin__rooms, .twin__orders) {
+    border-radius: 25px 28px 24px 27px;
+  }
+  & :is(.twin__rooms, .twin__orders) button {
+    min-height: 40px;
+    border-radius: 21px 24px 20px 23px / 23px 20px 24px 21px;
+    color: #e6e0cc;
+    font-weight: 700;
+  }
+  /* All five orders stay inside their bar, also on a small phone. */
+  @media (max-width: 480px) {
+    & .twin__orders button {
+      padding-inline: 8px;
+      letter-spacing: -0.02em;
+    }
+  }
+  & .twin__rooms button[aria-selected='true'],
+  & .twin__orders button[aria-checked='true'] {
+    background: var(--cream);
+    color: var(--deep);
+  }
+  & .twin__tools .round[aria-pressed='true'] {
+    border-radius: 50%;
+  }
+  & :is(.twin__card, .twin__talk) {
+    border-radius: 30px 26px 31px 27px;
+    box-shadow: 0 10px 30px rgb(6 20 11 / 0.4);
+  }
+  & .twin__card {
+    padding: 18px 10px 16px 22px;
+  }
+  & .twin__card h2 {
+    font-weight: 700;
+    font-size: 21px;
+  }
+  & .twin__found button {
+    border-radius: 20px 23px 19px 22px;
+  }
+  & .rivals {
+    border-radius: 27px 24px 28px 25px;
+  }
+  & .rivals li button {
+    border-radius: 18px;
+    color: var(--cream);
+  }
+  & .rivals small {
+    color: #e6e0cc;
+  }
+  & .bubble {
+    padding: 10px 16px 11px;
+    border-radius: 23px 26px 22px 25px;
+    background: #fbf5e8;
+    color: #22362b;
+  }
+  & .bubble b {
+    color: #53634f;
+  }
+  & .bubble button {
+    border-radius: 18px 20px 17px 19px;
+    background: #e3ead3;
+    color: #22362b;
+  }
+}
+@keyframes garden-glow {
+  to {
+    stroke: #ffdcc4;
+  }
+}

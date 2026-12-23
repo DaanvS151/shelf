@@ -1,15 +1,15 @@
 /** How somebody likes to talk with the librarian: aloud, or by typing. */
 import { useSyncExternalStore } from 'react';
 import { keep } from './keep';
-import { canHear, settings } from './voice';
+import { settings } from './voice';
 
 export type By = 'voice' | 'type';
 const told = new Set<() => void>();
 
 export const talkBy = {
-  /** Where nothing can hear them they type, whatever was chosen. */
+  /** Where the page can't listen itself, the microphone on the phone's own keyboard does. */
   get now(): By {
-    return keep.get('talkby') === 'voice' && canHear() ? 'voice' : 'type';
+    return keep.get('talkby') === 'voice' ? 'voice' : 'type';
   },
   choose(by: By) {
     keep.set('talkby', by);
