@@ -627,6 +627,12 @@ export class Stage {
     return Math.min(need, (this.room?.bounds.back ?? 4.5) - 0.12);
   }
 
+  /** Whether one can still step back from here. */
+  private closer() {
+    if (this.hero) return this.hero.isCloser;
+    return this.goal.d < (this.visiting ? this.visiting.view.d * 1.5 : this.farthest()) * 0.98;
+  }
+
   private farness(d: number) {
     return smooth(1.5, Math.max(2.2, this.farthest()), d);
   }
@@ -1095,6 +1101,7 @@ export class Stage {
       const [x, y] = this.local(e);
       this.fingers.set(e.pointerId, { x, y, x0: x, y0: y, t0: e.timeStamp, onBook: this.fingers.size === 0 && this.hitsHero(x, y) });
       if (this.fingers.size > 1) this.many = true;
+      canvas.toggleAttribute('data-closer', this.closer()); // whose the next pinch is (lib/pinch.ts)
       this.speed.x = this.speed.y = 0;
       this.hero?.hold();
       this.wake();

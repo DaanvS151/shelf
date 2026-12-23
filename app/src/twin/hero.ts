@@ -216,6 +216,9 @@ export class Hero {
     this.near = Math.max(1, Math.min(1.6, this.near * factor));
     this.settled = 0;
   }
+  get isCloser() {
+    return this.near > 1;
+  }
   private near = 1;
 
   step(dt: number, camera: PerspectiveCamera, room: number): boolean {

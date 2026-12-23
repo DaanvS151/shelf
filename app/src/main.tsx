@@ -5,6 +5,7 @@ import { Guard } from './components/Guard';
 import { toast } from './components/Toasts';
 import { start } from './data/store';
 import { keep } from './lib/keep';
+import { guardZoom } from './lib/pinch';
 import { guardTaps } from './lib/taps';
 import './styles/base.css';
 import './styles/screens.css';
@@ -17,6 +18,7 @@ const theme = keep.get('theme');
 if (theme) document.documentElement.dataset.theme = theme;
 
 guardTaps();
+guardZoom();
 void start();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

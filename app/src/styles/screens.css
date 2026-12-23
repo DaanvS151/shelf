@@ -748,7 +748,7 @@ svg.opinion,
   opacity: 0;
   outline-offset: -6px;
   transition: opacity 0.4s;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   cursor: pointer;
 }
 .figure.is-ready canvas {
@@ -780,7 +780,7 @@ svg.opinion,
   margin: 0 10px 10px 12px;
   --eye: calc(var(--h) * -0.14);
   --held: translateY(var(--eye)) perspective(900px) translateY(calc(var(--eye) * -1)) rotateX(-3deg) rotateY(var(--turn, 90deg));
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
@@ -975,11 +975,11 @@ svg.opinion,
   cursor: zoom-in;
 }
 .place.is-near {
-  touch-action: pan-y; /* a swipe up or down still scrolls the page… */
+  touch-action: pan-y pinch-zoom; /* a swipe up or down still scrolls the page… */
   cursor: zoom-out;
 }
 .place.is-close {
-  touch-action: none; /* …until somebody has pinched to look closer */
+  touch-action: pinch-zoom; /* …until somebody has pinched to look closer */
 }
 .place.is-waiting::before {
   content: '';
@@ -1282,7 +1282,7 @@ svg.opinion,
   color: var(--ink-2);
   font: 600 11px/1 var(--ui);
   text-align: center;
-  touch-action: none;
+  touch-action: pinch-zoom;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;

@@ -10,6 +10,8 @@ export interface SampleOptions {
   signal?: AbortSignal;
   images?: Blob[];
   modelTier?: 'quick' | 'default' | 'complex';
+  /** One by name; `modelTier` counts where it can't be had. */
+  model?: string;
   effort?: 'low' | 'medium' | 'high';
   cache?: boolean;
   /** Claude may look on the web. Not together with tools. What it looks for leaves the house, so nothing private goes in. */

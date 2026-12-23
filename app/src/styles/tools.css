@@ -1671,7 +1671,7 @@ li.is-marked .chip {
 }
 .stage__picture {
   position: absolute;
-  touch-action: none;
+  touch-action: pinch-zoom;
   user-select: none;
 }
 .stage__picture > img {
@@ -1736,7 +1736,7 @@ li.is-marked .chip {
   height: 52px;
   margin: -26px 0 0 -26px;
   border-radius: 50%;
-  touch-action: none;
+  touch-action: pinch-zoom;
 }
 .corner::before {
   content: '';
@@ -1775,7 +1775,7 @@ li.is-marked .chip {
   height: 38px;
   margin-top: -19px;
   transform-origin: 0 50%;
-  touch-action: none;
+  touch-action: pinch-zoom;
 }
 .boardline::before {
   content: '';

@@ -133,6 +133,7 @@ export function PlacePhoto({ item, unit, alt, near = false }: { item: Item; unit
       className={`place${step === 'whole' ? '' : ' is-near'}${close ? ' is-close' : ''}${moving ? ' is-held' : ''}${ready ? '' : ' is-waiting'}`}
       role="img"
       aria-label={alt}
+      data-closer={close || undefined}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

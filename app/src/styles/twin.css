@@ -15,7 +15,7 @@
   height: 100%;
   opacity: 0;
   outline: none;
-  touch-action: none;
+  touch-action: pinch-zoom;
   cursor: grab;
 }
 .twin canvas:active {

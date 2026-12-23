@@ -30,6 +30,8 @@ interface Told {
 
 /** Taken from the server's code when the preview is made, so both librarians are the same. */
 export interface Prompts {
+  /** Who plays the librarians, by name. */
+  model?: string;
   instructions: string;
   manners: string;
   guestManners: string;
@@ -439,6 +441,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
           cache: false,
           signal: signal ?? undefined,
           modelTier: 'default',
+          ...(prompts.model && { model: prompts.model }),
           tools: able && tools(library, talk.numbers),
           onText: ({ text }) => {
             if (/^Thinking(\.{3}|…)?$/.test(text) || !text.startsWith(heard)) return; // no answer yet
