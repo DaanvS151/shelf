@@ -15,7 +15,7 @@ import { Link } from './Bits';
 import { UnitDrawing } from './Pickers';
 
 const LEANS = 34; // seconds, and then it is a picture again until somebody comes back to it
-const NOTHING: Hooks = { pick: () => {}, open: () => {}, touched: () => {}, say: () => {}, met: () => {}, close: () => {} };
+const NOTHING: Hooks = { pick: () => {}, open: () => {}, touched: () => {}, say: () => {}, met: () => {}, table: () => {}, close: () => {} };
 
 /** Whether something may move here by itself, and fetch what it needs for that. */
 const mayMove = () => !reducedMotion() && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;

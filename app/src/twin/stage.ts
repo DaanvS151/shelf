@@ -9,6 +9,7 @@ import { asItIs, blocksOf, footOf, printed, solidsOf, sorted, shelfAt, spacesOf,
 import { Books, type Atlas } from './books';
 import { CloseUps, type Wanted } from './close';
 import { maker, ornamentsOf, type Placed } from './decor';
+import type { Table, Wish } from './decor/chess/levels';
 import { Kit, type Angle, type Ornament } from './decor/kit';
 import { Sounds } from './decor/sound';
 import { Hero, type HeroBook } from './hero';
@@ -30,6 +31,8 @@ export interface Hooks {
   say: (text: string | undefined) => void;
   /** An ornament was woken; or it is no longer what somebody is looking at. */
   met: (item: Id | undefined) => void;
+  /** Somebody sits down to a game, or gets up again: what there is to choose. */
+  table: (table: Table | undefined) => void;
   /** We are close to a shelf, or the whole bookcase is in view again. */
   close: (close: boolean) => void;
   /** The whole bookcase stands there with everything on it, and nothing moves any more. */
@@ -257,6 +260,7 @@ export class Stage {
       };
       const front = !placed.onShelf;
       const kit = new Kit({ mood: room.mood, spines: room.spines, unit: { width: unit.width * MM, height: unit.height * MM }, from: room.from, alone: false, front }, this.sounds, this.calm, (text) => this.hooks.say(text), books);
+      kit.table = (table) => this.hooks.table(table);
       try {
         const make = await maker(placed.spec.kind);
         if (signal.aborted || this.gone) return kit.dispose();
@@ -867,7 +871,7 @@ export class Stage {
         moving = true;
       }
       const busy = thing.ornament.step(dt, seen);
-      if (thing.playing && !busy) {
+      if (thing.playing && !busy && !thing.ornament.holds) {
         thing.playing = false;
         if (this.visiting?.thing === thing) this.leave();
       }
@@ -904,6 +908,12 @@ export class Stage {
     const item = this.shown?.library.items.get(id);
     const space = this.spaces.find((s) => s.shelf === item?.shelf);
     if (space && item) this.frameShelf(space, item.box ? ((item.box[0] + item.box[2]) / 2) * MM : (space.left + space.right) / 2);
+  }
+
+  /** A button beside the ornament we are at. */
+  ask(wish: Wish) {
+    this.visiting?.thing.ornament.ask?.(wish);
+    this.wake();
   }
 
   /** Once more. */
@@ -974,6 +984,7 @@ export class Stage {
       kit.dispose();
     }
     this.hooks.say(undefined);
+    this.hooks.table(undefined);
   }
 
   private label(plates: Plate[]) {
@@ -1169,6 +1180,7 @@ export class Stage {
   private tap(x: number, y: number, when: number) {
     this.hooks.touched();
     if (this.hitsHero(x, y)) return this.hooks.open();
+    if (this.visiting?.thing.ornament.tap?.(this.rayAt(x, y).ray)) return this.wake();
     this.hooks.met(undefined);
     const thing = this.thingAt(x, y);
     if (thing) return this.play(thing);

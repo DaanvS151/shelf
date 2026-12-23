@@ -288,6 +288,15 @@ button.twin__say {
   font-weight: 600;
   white-space: nowrap;
 }
+.twin__orders button:disabled {
+  opacity: 0.42;
+}
+.twin__orders button svg {
+  width: 13px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -1px;
+}
 .twin__orders button[aria-checked='true'] {
   background: #fff;
   color: #17222c;

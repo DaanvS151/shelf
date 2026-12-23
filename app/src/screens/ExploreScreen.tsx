@@ -21,6 +21,7 @@ import { canHear, goesOn, useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { contents, nowIs, roomName, stillOf } from '../lib/view';
 import { printed, solidsOf, type Order, type Solid } from '../twin/arrange';
+import { LEVELS, type Table } from '../twin/decor/chess/levels';
 import { kindOf } from '../twin/decor/kinds';
 import type { Time } from '../twin/light';
 import { lately, leave, pictureOf, room, showUnit, standsThere, take } from '../twin/kept';
@@ -65,6 +66,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   }
   const [line, setLine] = useState<string>(); // what an ornament has to say
   const [met, setMet] = useState<Id>(); // the ornament that was tapped
+  const [table, setTable] = useState<Table>(); // they sit at the chess board
   const [close, setClose] = useState(false);
   const wanted = useDeferredValue(query);
 
@@ -141,6 +143,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       touched: () => acts.current.touched(),
       say: setLine,
       met: setMet,
+      table: setTable,
       close: setClose,
     };
     let mine;
@@ -263,6 +266,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const beside = (Boolean(held) || talking) && matchMedia('(max-height: 480px)').matches;
   useEffect(() => stage.current?.setInsets(topSize.height, beside ? 0 : bottomSize.height, beside ? 350 : 0), [topSize.height, bottomSize.height, beside, phase]);
 
+  const playing = table && !talking && !wanted.trim() ? table : undefined;
   const move = (id: Id) => {
     if (id === unit?.id) return;
     if (talking) return setHand(null), enterRoom(id);
@@ -397,7 +401,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       </div>
 
       <div className="twin__bottom" ref={bottom}>
-        {thing && !held && !talking && !wanted.trim() ? (
+        {playing ? (
+          line && (
+            <p className="twin__hint twin__line" role="status">
+              {line}
+            </p>
+          )
+        ) : thing && !held && !talking && !wanted.trim() ? (
           <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
             <b>{kindOf(thing) === 'chess' ? 'Chess set' : library.titleOf(thing)}</b>
             {line && <span role="status">{line}</span>}
@@ -413,7 +423,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           )
         )}
         {fresh && !line && !thing && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look round. Tap a shelf to come closer.</p>}
-        {held && !talking && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
+        {playing && <ChessTable table={playing} onAsk={(wish) => stage.current?.ask(wish)} onLeave={() => (held ? pick(undefined) : stage.current?.home())} />}
+        {held && !talking && !playing && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
         {talking && (
           <section className="twin__talk">
@@ -427,7 +438,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             </div>
           </section>
         )}
-        {!held && !talking && !wanted.trim() && (
+        {!held && !talking && !playing && !wanted.trim() && (
           <>
             {close ? (
               <button type="button" className="twin__hint twin__out" onClick={() => stage.current?.home()}>
@@ -448,6 +459,40 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         )}
       </div>
     </main>
+  );
+}
+
+/** The buttons beside the chess board. */
+function ChessTable({ table: { level, begun, watching }, onAsk, onLeave }: { table: Table; onAsk: Stage['ask']; onLeave: () => void }) {
+  return (
+    <>
+      <button type="button" className="twin__hint twin__out" onClick={onLeave}>
+        <ZoomOut aria-hidden />
+        Leave the table
+      </button>
+      <div className="twin__orders" role="group" aria-label="Chess">
+        {watching ? (
+          <button type="button" onClick={() => onAsk('play')}>
+            Play yourself
+          </button>
+        ) : (
+          <>
+            <button type="button" disabled={!begun} onClick={() => onAsk('back')}>
+              Take back
+            </button>
+            <button type="button" disabled={!begun} onClick={() => onAsk('new')}>
+              New game
+            </button>
+            <button type="button" aria-label={`How well it plays: ${level}`} onClick={() => onAsk(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length])}>
+              {level} <RotateCw aria-hidden />
+            </button>
+            <button type="button" onClick={() => onAsk('watch')}>
+              Famous game
+            </button>
+          </>
+        )}
+      </div>
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 /**
- * What the thirty-two men do: off their shelves, through a famous game, and home again.
+ * What the thirty-two men do: a famous game and home again, or whatever is played against the board.
  *
  * A script says who leaves when, and yields the seconds to wait for the next thing. In the air a man hangs by
  * its head from a hand you don't see, so its foot trails behind. On the board it rocks a little and stands.
@@ -7,6 +7,7 @@
 import { Vector3, type Matrix4, Quaternion } from 'three';
 import { chance, clamp, mix, smooth } from '../kit';
 import { lastWords, MEN, movesOf, type Game, type Move, type Square } from './games';
+import type { Match, Step } from './match';
 import { FOOT, HEIGHT, type Kind } from './pieces';
 
 export const SQUARE = 0.051;
@@ -18,7 +19,8 @@ export interface Place {
 }
 
 export interface Man {
-  readonly kind: Kind;
+  /** A pawn that gets across becomes a queen. */
+  kind: Kind;
   readonly white: boolean;
   /** Where it stands when nobody plays. */
   readonly home: Place;
@@ -79,10 +81,16 @@ const FALL = { sway: 0.34, lands: 0.8, pull: 9, bounce: 0.36 };
 /** From the rim of its foot to the point it rolls round. */
 const ROUND = 0.2037;
 
+/** The two kings, and how high the one is held that somebody picked up. */
+const [WHITE, BLACK] = [4, 16 + 4];
+const LIFT = 0.016;
+
 export class Men {
   readonly all: Man[];
-  /** How far through: at home, on their way or playing, at the end of a game, going home. */
-  chapter: 'home' | 'game' | 'end' | 'leaving' = 'home';
+  /** How far through: at home, on their way or playing, at the end of a game, going home; or in a game with somebody. */
+  chapter: 'home' | 'game' | 'end' | 'leaving' | 'match' = 'home';
+  /** The one somebody has picked up. */
+  held?: number;
   private script?: Generator<number>;
   private rest = 0;
   private game?: Game;
@@ -109,9 +117,59 @@ export class Men {
     if (this.chapter === 'game' || this.chapter === 'end') this.follow(this.leave(true));
   }
 
+  /** Everybody to where a game with somebody has got to. */
+  stand(match: Match, atOnce = false) {
+    this.script = undefined;
+    this.chapter = 'match';
+    this.held = undefined;
+    const places: Place[] = [];
+    for (const [to, n] of match.on) places[n] = this.square(n, to);
+    const count = { true: 0, false: 0 };
+    for (const n of match.taken) places[n] = this.beside(MEN[n].white, count[`${MEN[n].white}`]++);
+    this.all.forEach((man, n) => (man.kind = match.kinds[n]));
+    if (atOnce) this.all.forEach((man, n) => this.put(man, places[n]));
+    else this.send((_, n) => ({ to: places[n], wait: chance(n) * 0.2, loud: 0.08 }));
+    if (match.end !== 'won' && match.end !== 'lost') return;
+    const king = this.all[match.end === 'won' ? BLACK : WHITE];
+    this.topple(king);
+    if (!atOnce) return;
+    king.fall!.time = 20;
+    this.fallOn(king, 0);
+  }
+
+  /** They all hop up once: who sits down can begin. */
+  greet() {
+    if (this.all.every((man) => !man.way)) this.gather();
+  }
+
+  /** One move in a game with somebody. */
+  go(step: Step, atOnce = false) {
+    this.held = undefined;
+    this.make(step, 1.1);
+    const man = this.all[step.man];
+    const { landed } = man.way!;
+    man.way!.landed = () => {
+      if (step.crowned) man.kind = 'queen';
+      landed?.();
+      if (step.end !== 'won' && step.end !== 'lost') return;
+      this.topple(this.all[man.white ? BLACK : WHITE]);
+      this.clatter();
+    };
+    if (!atOnce) return;
+    for (const one of this.all) {
+      if (!one.way) continue;
+      const { to, landed: then } = one.way;
+      this.put(one, to);
+      then?.();
+      if (one.fall) one.fall.time = 20;
+      one.swing.set(0, 0, 0);
+    }
+  }
+
   /** The end of a game at once, or everybody at home at once. */
   set(game?: Game) {
     this.script = undefined;
+    this.all.forEach((man, n) => (man.kind = MEN[n].kind));
     this.chapter = game ? 'end' : 'home';
     const places = game && this.placesAfter(game);
     this.all.forEach((man, n) => this.put(man, places ? places[n] : man.home));
@@ -144,6 +202,8 @@ export class Men {
 
   private *whole(game: Game): Generator<number> {
     this.chapter = 'game';
+    this.held = undefined;
+    this.all.forEach((man, n) => (man.kind = MEN[n].kind));
     this.hands.say(game.who);
     yield this.gather();
     const moves = movesOf(game);
@@ -158,6 +218,10 @@ export class Men {
     yield* this.end();
   }
 
+  private clatter() {
+    for (const [n, loud] of [0.34, 0.16, 0.07].entries()) this.hands.knock('king', loud, FALL.lands + (n > 0 ? bounce(1) : 0) + (n > 1 ? bounce(2) : 0));
+  }
+
   /** Mate. From the middle of the game everybody goes to where the game ends first. */
   private *end(hurry = false): Generator<number> {
     this.chapter = 'end';
@@ -168,7 +232,7 @@ export class Men {
       yield this.send((_, n) => ({ to: places[n], wait: chance(n) * 0.22, span: 0.62, loud: 0.07 })) + 0.1;
     } else yield 0.3;
     this.topple(this.beaten(game));
-    for (const [n, loud] of [0.34, 0.16, 0.07].entries()) this.hands.knock('king', loud, FALL.lands + (n > 0 ? bounce(1) : 0) + (n > 1 ? bounce(2) : 0));
+    this.clatter();
     yield FALL.lands;
     this.hands.say(lastWords(game));
     yield 3.4;
@@ -219,7 +283,7 @@ export class Men {
     if (taken !== undefined) this.dismiss(taken, HEIGHT[mover.kind] + 0.03);
     const leap = mover.kind === 'knight' ? 0.052 : 0.014 + 0.05 * far;
     const landed = () => {
-      if (check) this.shiver(mover.white ? 16 + 4 : 4, mover.at);
+      if (check) this.shiver(mover.white ? BLACK : WHITE, mover.at);
     };
     mover.way = { to: place, wait: taken === undefined ? 0 : 0.13, span, height: Math.max(leap, this.over(mover, place.at, taken)), loud: check ? 0.3 : 0.2, landed, time: 0 };
     if (!rook) return;
@@ -286,7 +350,7 @@ export class Men {
 
   /** The king of whoever did not make the last move. */
   private beaten(game: Game): Man {
-    return this.all[movesOf(game).length % 2 ? 16 + 4 : 4];
+    return this.all[movesOf(game).length % 2 ? BLACK : WHITE];
   }
 
   // -------------------------------------------------------------------------------- moving them
@@ -306,6 +370,9 @@ export class Men {
     const time = way ? (way.time += dt) - way.wait : 0;
     if (man.fall && time <= 0) return this.fallOn(man, dt) || way !== undefined;
     const pull = hanging.set(0, 0, 0);
+    const up = !way && !man.fall ? (this.all[this.held ?? -1] === man ? LIFT : 0) - (at.y - man.floor) : 0;
+    if (Math.abs(up) > 1e-4) at.y += up * (1 - Math.exp(-dt * 16));
+    else if (up) at.y += up;
     if (way && time > 0) {
       const from = (way.from ??= this.leaves(man, way));
       const { to, span, height } = way;
@@ -325,7 +392,7 @@ export class Men {
     if (!free && lean.lengthSq() < 1e-6 && swing.lengthSq() < 2e-3) {
       lean.set(0, 0, 0);
       swing.set(0, 0, 0);
-      return way !== undefined;
+      return way !== undefined || Math.abs(up) > 1e-4;
     }
     const [stiff, slack] = free ? [17, 0.55] : [48, 0.2];
     for (let left = dt; left > 1e-6; left -= 0.004) {

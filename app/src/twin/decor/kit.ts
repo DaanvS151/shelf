@@ -31,10 +31,12 @@ import {
   Vector3,
   ZeroFactor,
   type PerspectiveCamera,
+  type Ray,
   type Texture,
 } from 'three';
 import { colour3, LIGHT, nothing, type Moods, type Time } from '../light';
 import { picture, type RoomModel } from '../room';
+import type { Table, Wish } from './chess/levels';
 import type { Sounds } from './sound';
 
 /** What a maker needs to know about the thing it makes. */
@@ -66,6 +68,12 @@ export interface Ornament {
   step: (dt: number, seen: Seen) => boolean;
   /** From where it is best seen while it plays; otherwise straight from the front. */
   view?: Angle;
+  /** We stay with it, also while nothing moves: somebody has a game going. */
+  readonly holds?: boolean;
+  /** A finger on it while it holds us, in the metres of the room; false: that was beside it. */
+  tap?: (ray: Ray) => boolean;
+  /** A button beside it was pressed. */
+  ask?: (wish: Wish) => void;
 }
 
 export type Maker = (spec: Spec, kit: Kit) => Ornament | Promise<Ornament>;
@@ -255,6 +263,8 @@ export class Kit {
   private readonly stopper = new AbortController();
   /** 1: it steps back, because something else is being looked for. */
   readonly back = { value: 0 };
+  /** What can be asked while a game is on; nothing takes the buttons away. */
+  table: (table?: Table) => void = () => {};
 
   constructor(
     readonly where: Where,

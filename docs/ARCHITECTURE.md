@@ -554,6 +554,12 @@ only fetched when it is there, and does something when it is tapped: chess, an o
 flowers, keys, a pen, an air freshener, a music box, a clock, and two kinds of tin.
 On its own page an ornament can be turned round.
 
+You can sit down at the chess table in the loft and play
+([`twin/decor/chess`](../app/src/twin/decor/chess)). `match.ts` keeps the game, `men.ts` moves the
+pieces. The rules and the engine are [js-chess-engine](https://github.com/josefjadrny/js-chess-engine)
+(MIT, its licence travels along in `app/public/licences`). It thinks in a worker on the phone itself,
+so it needs no server and no connection. The game and the level are kept on the phone.
+
 The app recognises the kind by the name in the library (`kinds.ts`), so a wrong name can be put
 right on the page of the ornament. One that nobody has made yet is its own photo on a card. Blender
 only has a plain shape in its place, for the shadow. The shape of the Buddha comes from `buddha.py`
