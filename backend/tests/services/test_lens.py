@@ -8,10 +8,10 @@ import cv2
 import httpx
 import numpy as np
 import pytest
-from pydantic_ai import BinaryContent, ModelHTTPError, ModelResponse, ToolCallPart
+from pydantic_ai import BinaryContent, ModelHTTPError, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
-from shelf.ai.lens import LensBook
+from shelf.ai.lens import LensBook, LensReading
 from shelf.api.app import create_app
 from shelf.api.deps import get_reading_room, get_services, get_visitor
 from shelf.config import Settings
@@ -145,10 +145,21 @@ class BookSites(FakeWeb):
 
 
 class Reader:
-    """A model that sees these books in every photo it gets, or fails at every one."""
+    """A model that sees these books in every photo it gets, or fails at every one.
 
-    def __init__(self, *books: LensBook, error: Exception | None = None) -> None:
-        self.books, self.error = books, error
+    ``web`` is what another model finds when it searches the web: books, or an error. Without it
+    there is no model that can search.
+    """
+
+    def __init__(
+        self,
+        *books: LensBook,
+        error: Exception | None = None,
+        beside: str | None = None,
+        web: list[LensBook] | Exception | None = None,
+    ) -> None:
+        self.books, self.error, self.beside, self.web = books, error, beside, web
+        self.searched: list[str] = []
         self.photos: list[np.ndarray] = []
         self.questions: list[str] = []
 
@@ -162,9 +173,20 @@ class Reader:
             self.questions.append(messages[0].parts[0].content[0])
             self.photos.append(cv2.imdecode(np.frombuffer(photo, np.uint8), cv2.IMREAD_COLOR))
             books = [b.model_dump(mode="json", exclude_none=True) for b in self.books]
-            return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, {"books": books})])
+            answer = {"books": books, **({"beside": self.beside} if self.beside else {})}
+            return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, answer)])
 
         return FunctionModel(read)
+
+    async def searcher_for(self, role, pace=None):
+        def search(messages, info):
+            assert [t.kind for t in info.model_request_parameters.native_tools] == ["web_search"]
+            self.searched.append(messages[0].parts[0].content)
+            if isinstance(self.web, Exception):
+                raise self.web
+            return ModelResponse(parts=[TextPart(LensReading(books=self.web).model_dump_json())])
+
+        return None if self.web is None else FunctionModel(search)
 
 
 def seen(title: str, *authors: str, **more) -> LensBook:
@@ -342,7 +364,8 @@ async def test_nothing_readable_in_the_photo(lens, web):
     assert web.requests == []
 
 
-async def test_a_model_that_fails_is_explained_in_words(lens):
+@pytest.mark.parametrize("code", [None, "9781485701156"])
+async def test_a_model_that_fails_is_explained_in_words(lens, code):
     lens.router = Reader(error=ModelHTTPError(502, "home-model", "out of memory"))
     room = SimpleNamespace(current=lambda library, user: SimpleNamespace(view=our_library()))
     app = create_app(Settings())
@@ -354,9 +377,12 @@ async def test_a_model_that_fails_is_explained_in_words(lens):
     server = httpx.ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx.AsyncClient(transport=server, base_url="https://shelf.test") as phone:
         files = {"photo": ("cover.jpg", photo(), "image/jpeg")}
-        answer = await phone.post("/api/lens", files=files)
-    assert answer.headers["content-type"] == "application/json"
-    assert " " in answer.json()["detail"]  # the app shows this sentence
+        answer = await phone.post("/api/lens", files=files, data={"isbn": code} if code else {})
+    assert answer.status_code == 409
+    said = answer.json()["detail"]  # the app shows this sentence
+    assert "isn't answering" in said
+    if code:
+        assert code in said and "Type the title" in said
 
 
 # --------------------------------------------------------------------------- barcodes
@@ -397,6 +423,134 @@ async def test_a_barcode_fills_a_gap_when_the_catalogue_adds_the_series_to_the_t
     (answer,) = await lens.check_isbn(MESSIAH, our_library())
     assert answer["title"] == "Dune Messiah"
     assert answer["verdict"] == "missing"
+
+
+# ------------------------------------------------------- a barcode that is in no catalogue
+
+WORKBOOK = "9781485701156"
+WORKBOOK_TITLE = "Smart-Kids English First Additional Language Grade 1 Workbook"
+
+
+async def test_the_book_is_read_beside_a_barcode_nobody_knows(lens):
+    lens.router = Reader(seen("EMMA", "Jane Austen"), web=[seen("Another Book")])
+    (answer,) = await lens.check_isbn(UNKNOWN, our_library(), photo())
+    assert (answer["verdict"], answer["title"]) == ("new", "Emma")
+    assert answer["coverUrl"]  # the title was looked up
+    book = BookCandidate.model_validate(answer["book"])
+    assert (book.source, book.isbn) == ("openlibrary", UNKNOWN)
+    assert UNKNOWN in lens.router.questions[0]
+    assert lens.router.searched == []  # no need
+
+
+async def test_a_number_is_looked_up_on_the_web_when_the_photo_does_not_tell(lens):
+    lens.router = Reader(beside="Smart-Kids,\n Pearson", web=[seen(WORKBOOK_TITLE)])
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), photo())
+    assert (answer["verdict"], answer["title"]) == ("new", WORKBOOK_TITLE)
+    book = {"source": "manual", "title": WORKBOOK_TITLE, "isbn": WORKBOOK}
+    assert answer["book"] == book
+    (asked,) = lens.router.searched
+    assert WORKBOOK in asked and "Smart-Kids, Pearson" in asked
+
+
+async def test_a_number_is_looked_up_on_the_web_without_a_photo_too(lens):
+    lens.router = Reader(web=[seen("Dune", "Frank Herbert", isbn="978-1-4857-0115-6")])
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library())
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
+    assert answer["book"]["isbn"] == WORKBOOK  # for whoever adds it as a second copy
+    assert lens.router.photos == []
+
+
+async def test_a_page_about_another_number_is_no_answer(lens):
+    lens.router = Reader(web=[seen("Emma", "Jane Austen", isbn=EMMA)])
+    assert await lens.check_isbn(WORKBOOK, our_library()) == []
+
+
+async def test_a_number_nobody_can_find_stays_unknown(lens):
+    failing = ModelHTTPError(429, "cloud-model", "too many questions")
+    for reader in (Reader(), Reader(web=[]), Reader(web=failing)):
+        lens.router = reader
+        assert await lens.check_isbn(WORKBOOK, our_library()) == []
+        assert await lens.check_isbn(WORKBOOK, our_library(), photo()) == []
+
+
+async def test_a_search_that_never_ends_is_given_up(lens, monkeypatch):
+    async def forever(role, pace=None):
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(lens_module, "SEARCH_PATIENCE", 0.05)
+    lens.router.searcher_for = forever
+    async with asyncio.timeout(5):
+        assert await lens.check_isbn(WORKBOOK, our_library()) == []
+
+
+async def test_the_web_helps_when_the_reader_fails(lens):
+    failing = ModelHTTPError(502, "home-model", "out of memory")
+    lens.router = Reader(error=failing, web=[seen("Emma", "Jane Austen")])
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), photo())
+    assert answer["title"] == "Emma"
+    lens.router = Reader(error=failing, web=[])
+    with pytest.raises(ModelHTTPError):
+        await lens.check_isbn(WORKBOOK, our_library(), photo())
+
+
+async def test_a_number_is_not_given_to_one_of_several_books(lens):
+    lens.router = Reader(seen("Emma", "Jane Austen"), seen("Piranesi", "Susanna Clarke"))
+    answers = await lens.check_isbn(WORKBOOK, our_library(), photo())
+    assert [a["title"] for a in answers] == ["Emma", "Piranesi"]
+    assert not any("isbn" in a["book"] for a in answers)
+
+
+async def test_a_photo_of_a_book_with_another_number(lens):
+    """Somebody already held up the next book."""
+    lens.router = Reader(seen("Emma", "Jane Austen", isbn=EMMA))
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), photo())
+    assert answer["title"] == "Emma" and "isbn" not in answer["book"]
+    lens.router = Reader(seen("Emma", isbn=EMMA), seen("Piranesi", isbn=WORKBOOK))
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), photo())
+    assert (answer["title"], answer["book"]["isbn"]) == ("Piranesi", WORKBOOK)
+
+
+async def test_a_record_with_almost_that_title_is_another_book(lens):
+    class Nearly:
+        async def resolve(self, query, *, limit=None):
+            if query.isbn:
+                return []
+            title = "Smart-Kids English Home Language Grade 1 Workbook"
+            return [BookCandidate(source="openlibrary", title=title, score=0.84)]
+
+    lens.resolver, lens.router = Nearly(), Reader(seen(WORKBOOK_TITLE))
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), photo())
+    assert answer["title"] == answer["book"]["title"] == WORKBOOK_TITLE
+
+
+async def test_one_book_in_the_hand_can_take_a_number_that_was_read_before(lens):
+    """The app adds that number to the record, so there has to be one."""
+    lens.router = Reader(seen(WORKBOOK_TITLE, "A. Botha"))
+    (answer,) = await lens.look(photo(), our_library())
+    assert answer["book"] == {"source": "manual", "title": WORKBOOK_TITLE, "authors": ["A. Botha"]}
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("code", [EMMA, WORKBOOK])
+async def test_the_second_scan_knows_the_number_at_once(lens, web, sessions, code):
+    """Also when the catalogue's record is of another edition."""
+
+    def view():
+        with sessions() as db:
+            return LibraryView(build_snapshot(db, house.library, house.user))
+
+    with sessions.begin() as db:
+        house = build_house(db)
+    lens.router = Reader(seen("Emma", "Jane Austen"))
+    (answer,) = await lens.check_isbn(code, view(), photo())
+    op = {"id": str(uuid.uuid4()), "kind": "add_book", "book": answer["book"]}
+    with sessions.begin() as db:
+        copy = apply_op(db, house.library, house.user, op)["copy"]
+
+    asked, lens.router = len(web.requests), Reader(error=RuntimeError("no need to ask"))
+    (again,) = await lens.check_isbn(code, view(), photo())
+    assert (again["verdict"], again["copies"]) == ("have", [copy])
+    assert len(web.requests) == asked
 
 
 # -------------------------------------------------------------------- sites that are down

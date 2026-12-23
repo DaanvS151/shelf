@@ -119,6 +119,9 @@ class Drawings:
             raise RuntimeError("nobody checks the readings here")
         return FunctionModel(self._read, stream_function=self._talk, model_name="drawings")
 
+    async def searcher_for(self, role: Role, pace: Any = None) -> None:
+        return None  # nobody here can search the web
+
     def _read(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         (tool,) = info.output_tools
         wanted = tool.parameters_json_schema["properties"]

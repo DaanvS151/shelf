@@ -16,8 +16,8 @@ from typing import Any
 
 import httpx
 
-from shelf.ai.lens import LensBook, read_lens
-from shelf.ai.models import ModelRouter, Pace, Role
+from shelf.ai.lens import LensBook, read_barcode_side, read_lens, search_isbn
+from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
 from shelf.domain.types import BookCandidate
 from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
@@ -42,6 +42,8 @@ PHOTO_MAX_SIDE = 1600
 SAME_BOOK = 0.86
 SAME_WRITER = 0.75
 CATALOGUE_PATIENCE = 8.0  # seconds; the answer about owning it doesn't wait for more
+SEARCH_PATIENCE = 45.0  # for a number that is looked up on the web
+SAME_EDITION_TITLE = 0.93  # "Home Language, Grade 1" isn't "Additional Language, Grade 1"
 
 Series = dict[str, Any]
 Volume = dict[str, Any]
@@ -81,13 +83,35 @@ class LensService:
             reading = await read_lens(encode_jpeg(image, 85), model, wanted=name)
             return await asyncio.to_thread(lambda: [own(b, view, wanted) for b in reading.books])
         reading = await read_lens(encode_jpeg(image, 85), model)
-        return await self.check(reading.books, view)
+        answers = await self.check(reading.books, view)
+        if len(answers) == 1:
+            # The app may still have the number of its barcode, and keeps it with the record.
+            answers[0].setdefault("book", _as_read(answers[0]))
+        return answers
 
-    async def check_isbn(self, isbn: str, view: LibraryView) -> list[dict[str, Any]]:
-        """A scanned barcode. Empty when nobody knows it."""
+    async def check_isbn(
+        self, isbn: str, view: LibraryView, photo: bytes | None = None
+    ) -> list[dict[str, Any]]:
+        """A scanned barcode, and perhaps the photo it was in. Empty when nobody knows it.
+
+        A number that is in no catalogue is looked for in the photo first, and then on the web,
+        if there is a model that can. The number stays with the book, also when the record that
+        was found is of another edition.
+
+        Raises:
+            ValueError: If the photo is needed and can't be opened.
+            One of MODEL_TROUBLE: If the photo couldn't be read and nothing else was found.
+        """
         isbn13 = to_isbn13(isbn)
         if isbn13 is None:
-            return []
+            return [] if photo is None else await self.look(photo, view)
+        known = await self._known_isbn(isbn13, view)
+        if known:
+            return [_numbered(answer, isbn13) for answer in known]
+        return await self._unknown_isbn(isbn13, view, photo)
+
+    async def _known_isbn(self, isbn13: str, view: LibraryView) -> list[dict[str, Any]]:
+        """From our own shelves or the catalogue."""
         for copy in view.snapshot["copies"]:
             if copy.get("isbn") == isbn13:
                 work = view.works[copy["work"]]
@@ -105,6 +129,62 @@ class LensService:
         top = found[0]
         book = LensBook(title=top.title, authors=top.authors, isbn=isbn13, confidence=1)
         return await self.check([book], view, known=[top])
+
+    async def _unknown_isbn(
+        self, isbn13: str, view: LibraryView, photo: bytes | None
+    ) -> list[dict[str, Any]]:
+        seen: list[LensBook] = []  # in the photo
+        beside, trouble = None, None
+        if photo is not None:
+            image = await asyncio.to_thread(load_image, photo, max_side=PHOTO_MAX_SIDE)
+            try:
+                model = await self.router.model_for(Role.LIBRARIAN, Pace.BRISK)
+                side = await read_barcode_side(encode_jpeg(image, 85), isbn13, model)
+                seen, beside = side.books, side.beside
+            except MODEL_TROUBLE as exc:
+                logger.warning("the lens could not read beside a barcode: %r", exc)
+                trouble = exc
+        its = [b for b in seen if _may_have(b, isbn13)]
+        if len(its) != 1:
+            its = await self._on_the_web(isbn13, beside)
+        if its:
+            # That number leads nowhere in the catalogue, but the title may.
+            book = its[0].model_copy(update={"isbn": None})
+            (answer,) = await self.check([book], view, known=[await self._by_title(book)])
+            return [_numbered(answer, isbn13)]
+        if trouble:
+            raise trouble
+        return await self.check(seen, view)  # which one the number is of, nobody knows
+
+    async def _on_the_web(self, isbn13: str, beside: str | None) -> list[LensBook]:
+        try:
+            async with asyncio.timeout(SEARCH_PATIENCE):
+                model = await self.router.searcher_for(Role.LIBRARIAN, Pace.BRISK)
+                if model is None:
+                    return []
+                found = (await search_isbn(isbn13, model, beside)).books
+        except (*MODEL_TROUBLE, TimeoutError) as exc:
+            logger.warning("ISBN %s could not be looked up on the web: %r", isbn13, exc)
+            return []
+        return [b for b in found if _may_have(b, isbn13)][:1]
+
+    async def _by_title(self, book: LensBook) -> BookCandidate:
+        """The catalogue's record of this title, or else the book as it was read."""
+        title = bare_title(book.title)
+        query = BookQuery(title=title, author="; ".join(book.authors) or None)
+        try:
+            async with asyncio.timeout(CATALOGUE_PATIENCE):
+                found = await self.resolver.resolve(query, limit=1)
+        except TimeoutError:
+            found = []
+        for c in found:
+            alike = title_similarity(title, c.title, c.subtitle)
+            if (c.score or 0) >= 0.8 and alike >= SAME_EDITION_TITLE:
+                return c
+        languages = [book.language] if book.language else []
+        return BookCandidate(
+            source="manual", title=title, authors=book.authors, languages=languages
+        )
 
     async def check(
         self,
@@ -507,6 +587,21 @@ def _catalogued(
     if candidate.cover_url:
         answer["coverUrl"] = candidate.cover_url
     return answer
+
+
+def _as_read(answer: dict[str, Any]) -> dict[str, Any]:
+    """What it takes to add a book that is in no catalogue."""
+    return {"source": "manual", "title": answer["title"], "authors": answer["authors"]}
+
+
+def _numbered(answer: dict[str, Any], isbn13: str) -> dict[str, Any]:
+    """The scanned number goes along with the book, and so into the library."""
+    return {**answer, "book": {**answer.get("book", _as_read(answer)), "isbn": isbn13}}
+
+
+def _may_have(book: LensBook, isbn13: str) -> bool:
+    """With another number it is another book. One that was misread says nothing."""
+    return to_isbn13(book.isbn) in (None, isbn13)
 
 
 AN_EDITION = re.compile(

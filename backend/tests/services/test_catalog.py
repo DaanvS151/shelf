@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select
 
-from shelf.db.models import CopyStatus, EditionContent, Library, Work
+from shelf.db.models import CopyStatus, Edition, EditionContent, Library, Work
 from shelf.domain.types import BookCandidate
 from shelf.services.catalog import identify_copy, save_copy, save_work, work_authors
 
@@ -100,6 +100,28 @@ def test_the_book_that_gives_a_volume_its_name_is_in_it_as_well(session, library
         session, library, book("Coming Up for Air", "George Orwell", contents=["Coming Up for Air"])
     )
     assert inside(session, alone) == {}
+
+
+@pytest.mark.parametrize("listed", [True, False])
+def test_a_scanned_number_stays_with_the_copy(session, library, listed):
+    ours, other = "9781485701156", "9780141439587"
+    record = BookCandidate(
+        source="openlibrary",
+        work_id="OL900010W",
+        edition_id="OL900010M",
+        title="Salt Marsh",
+        authors=["D. Marrable"],
+        publisher="Quill",
+        publish_year=1999,
+        isbn13=[ours if listed else other],
+        isbn="978-1-4857-0115-6",
+    )
+    edition = session.get_one(Edition, save_copy(session, library, record).edition_id)
+    assert edition.isbn13 == ours
+    # What the record says about another edition isn't about this one.
+    expected = ("Quill", 1999) if listed else (None, None)
+    assert (edition.publisher, edition.publish_year) == expected
+    assert bool(edition.source_ids) == listed
 
 
 def called(session, copy) -> tuple[str, list[str]]:

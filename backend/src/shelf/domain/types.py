@@ -120,3 +120,5 @@ class BookCandidate(BaseModel):
     volume: str | None = None
     popularity: int | None = None  # number of known editions; breaks ties between namesakes
     score: float | None = None  # source- or matcher-specific relevance in [0, 1]
+    # The number on the book in the hand. The record may be of another edition.
+    isbn: str | None = None

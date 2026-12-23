@@ -46,6 +46,11 @@ router = APIRouter(prefix="/api", tags=["assistant"])
 
 PHOTO_MAX_SIDE = 1280
 CANT_OPEN = "This picture can't be opened. Try another photo"
+NO_READER = "The reader isn't answering. Try again in a moment"
+UNKNOWN_NUMBER = (
+    "Which book has ISBN {} is not known, and the reader isn't answering. Type the title, or try "
+    "again in a moment"
+)
 MAX_STEPS = 8
 HOLD = 200  # characters; about what a model says before it looks something up
 _DOING = {
@@ -70,23 +75,25 @@ async def lens(
 ) -> dict[str, Any]:
     """Which books are in this photo (or behind this barcode), and do we have them?
 
-    With both, the photo is only read when no catalogue knows the barcode. ``wanted`` is the
-    book of ours that somebody is looking for on this shelf.
+    With both, the photo is only read when no catalogue knows the barcode, and then tells which
+    book the barcode is on. ``wanted`` is the book of ours that somebody is looking for on this
+    shelf.
     """
     if not isbn and photo is None:
         raise HTTPException(422, "Send a photo or an ISBN")
     edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
     started = time.monotonic()
-    books = await services.lens.check_isbn(isbn, edition.view) if isbn else []
-    if not books and photo is not None:
-        data = await photo_bytes(photo)
-        try:
-            books = await services.lens.look(data, edition.view, wanted)
-        except ValueError as exc:
-            raise HTTPException(422, CANT_OPEN) from exc
-        except MODEL_TROUBLE as exc:
-            logger.warning("the lens could not read a photo: %r", exc)
-            raise HTTPException(409, "The reader isn't answering. Try again in a moment") from exc
+    data = await photo_bytes(photo) if photo is not None else None
+    try:
+        if isbn:
+            books = await services.lens.check_isbn(isbn, edition.view, data)
+        else:
+            books = await services.lens.look(data or b"", edition.view, wanted)
+    except ValueError as exc:
+        raise HTTPException(422, CANT_OPEN) from exc
+    except MODEL_TROUBLE as exc:
+        logger.warning("the lens could not read a photo: %r", exc)
+        raise HTTPException(409, UNKNOWN_NUMBER.format(isbn) if isbn else NO_READER) from exc
     return {"books": books, "seconds": round(time.monotonic() - started, 1)}
 
 

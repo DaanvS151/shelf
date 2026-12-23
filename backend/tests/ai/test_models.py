@@ -82,6 +82,30 @@ async def test_health_is_cached():
     assert calls == 1
 
 
+async def test_the_web_is_only_searched_by_an_endpoint_that_can_and_may():
+    config = ModelsConfig.load(EXAMPLE)
+    router = ModelRouter(config, env=ENV, http_client=client(True))
+    assert await router.searcher_for(Role.LIBRARIAN) is None
+    for endpoint in config.endpoints.values():
+        endpoint.web_search = True
+    model = await router.searcher_for(Role.LIBRARIAN)
+    assert isinstance(model, OpenRouterModel)  # not the one at home, which has no such tool
+
+
+async def test_nobody_searches_without_a_key_or_when_the_role_stays_at_home():
+    config = ModelsConfig.load(EXAMPLE)
+    for endpoint in config.endpoints.values():
+        endpoint.web_search = True
+    no_key = ModelRouter(config, env={}, http_client=client(True))
+    assert await no_key.searcher_for(Role.LIBRARIAN) is None
+    nobody = ModelRouter(config, env={}, http_client=client(False))
+    assert await nobody.searcher_for(Role.LIBRARIAN) is None
+    config.roles[Role.LIBRARIAN].when_local_down = WhenLocalDown.WAIT
+    for up in (True, False):
+        router = ModelRouter(config, env=ENV, http_client=client(up))
+        assert await router.searcher_for(Role.LIBRARIAN) is None
+
+
 def test_describe_chain():
     router = ModelRouter(ModelsConfig.load(EXAMPLE), env=ENV)
     assert router.describe(Role.SPINE_READER) == (

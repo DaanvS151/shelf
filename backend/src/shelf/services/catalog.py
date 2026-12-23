@@ -268,10 +268,12 @@ def save_edition(
     """The published form on the shelf, when the spine says something about it.
 
     A search result describes the work, not our copy, so its publisher and ISBNs are ignored
-    unless the ISBN was printed on the spine.
+    unless the ISBN was printed on the spine, or scanned and in that very record.
     """
-    printed = None
-    if reading:
+    printed = scanned = to_isbn13(book.isbn)
+    if scanned:
+        pass
+    elif reading:
         printed = to_isbn13(reading.isbn) or next(
             iter(extract_isbns(reading.visible_text or "")), None
         )
@@ -279,7 +281,8 @@ def save_edition(
         printed = to_isbn13(book.isbn13[0])
     set_name = book.set_name or (reading.set_name if reading else None)
     volume = book.volume or (reading.volume if reading else None)
-    publisher = (reading.publisher if reading else None) or (book.publisher if printed else None)
+    same = printed and (not scanned or scanned in book.isbn13)  # the record is of this edition
+    publisher = (reading.publisher if reading else None) or (book.publisher if same else None)
     contents = book.contents or (reading.contents if reading else [])
     if not (printed or set_name or volume or publisher or contents):
         return None
@@ -296,15 +299,15 @@ def save_edition(
         work_id=work.id,
         title=work.title,
         publisher=publisher[:300] if publisher else None,
-        publish_year=book.publish_year if printed else None,
+        publish_year=book.publish_year if same else None,
         isbn13=printed,
         isbn10=to_isbn10(printed) if printed else None,
         language=reading.language if reading else None,
-        cover_url=book.cover_url if printed else None,
+        cover_url=book.cover_url if same else None,
         set_id=book_set.id if book_set else None,
         volume_label=volume[:40] if volume else None,
         origin=_ORIGINS.get(book.source, Origin.MODEL),
-        source_ids={book.source: book.edition_id} if printed and book.edition_id else {},
+        source_ids={book.source: book.edition_id} if same and book.edition_id else {},
         owner_library_id=library_id,
     )
     session.add(edition)

@@ -460,7 +460,23 @@ What to say about them is decided by the library
 ([`services/lens.py`](../backend/src/shelf/services/lens.py)): you have it, you have it inside
 another volume, it is on the wish list, it is missing from a series you have, or it is new. For that
 last part Open Library and Wikidata get eight seconds; after that the answer comes without them. A
-barcode needs no model at all, and is recognised by the phone.
+barcode is recognised by the phone, and needs no model as long as our own shelves or the catalogue
+know its number.
+
+School books and books of small publishers are often in no open catalogue. Then the server goes on
+looking, in this order:
+
+1. If there is a photo, the model reads which book the barcode is on, and that title is looked up.
+2. If that gives nothing, a model of the role `librarian` that may search the web (`web_search: true`)
+   looks for the number. Only the number goes along, and the name of the publisher or series beside
+   it. It gets 45 seconds. Without such a model this step is left out.
+3. If nobody knows, the answer is empty, and the app says so and asks for the front cover. If the
+   model couldn't be reached, the app says that, and that the title can be typed.
+
+The scanned number stays with the book that is added, also when the record that was found is of
+another edition (`isbn` in `BookCandidate`). So the second scan knows it at once, from our own
+shelves. When there are several books in the photo and it isn't clear which one the number is of,
+none of them gets it.
 
 Of several books, what you don't have comes first and stands out in the photo; the rest is one line
 that unfolds. The photo and its answer outlive the screen
@@ -655,6 +671,10 @@ roles:
 A local model is asked first whether it is there, for two seconds at most, and the answer is
 remembered for half a minute. If it isn't, or gives an error, the next one in the chain takes over.
 
+**Some endpoints can search the web themselves,** those of `openrouter` for one. That costs a little
+extra for each search, so it is off until an endpoint has `web_search: true`. It is only used for the
+ISBN of a book that is in no catalogue.
+
 **A cloud model without a key is skipped,** as if it weren't in the chain. So without
 `OPENROUTER_API_KEY` nothing leaves the house and nothing breaks: photos wait for the model at home,
 and the librarian says that it can't answer right now. Whoever does have a key but wants a job to
@@ -719,6 +739,9 @@ What leaves the house:
   list of search results are fetched by the phone itself;
 - photos, and questions together with the catalogue, to the cloud model, but only when the local one
   doesn't answer;
+- with `web_search: true`, the ISBN of a scanned book that is in no catalogue, with the name of the
+  publisher or series beside it, to the cloud model that searches the web for it, also when the local
+  model does answer;
 - what you say to the librarian: recognising speech is done by the browser, and Chrome may send the
   recording to Google for that. Typing avoids it.
 

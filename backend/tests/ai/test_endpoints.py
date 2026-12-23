@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from shelf.ai.lens import read_lens
+from shelf.ai.lens import read_lens, search_isbn
 from shelf.ai.librarian import LibrarianDeps, librarian
 from shelf.ai.models import ModelRouter, ModelsConfig, Role, build_endpoint_model
 from shelf.services.library_view import LibraryView
@@ -107,7 +107,9 @@ def failure(status: int) -> tuple[int, str, str]:
 HALF_AN_ANSWER = '{"books": [{"title": "Du'
 
 
-async def model_with(home: ModelServer, cloud: ModelServer, key: str | None = "k", **settings):
+def router_with(
+    home: ModelServer, cloud: ModelServer, key: str | None = "k", **settings
+) -> ModelRouter:
     config = ModelsConfig.model_validate(
         {
             "allowed_cloud_models": ["cloud/model"],
@@ -121,6 +123,7 @@ async def model_with(home: ModelServer, cloud: ModelServer, key: str | None = "k
                 },
                 "cloud": {
                     "kind": "openrouter",
+                    "web_search": True,
                     "base_url": cloud.url,
                     "model": "cloud/model",
                     "api_key_env": "CLOUD_KEY",
@@ -129,8 +132,11 @@ async def model_with(home: ModelServer, cloud: ModelServer, key: str | None = "k
             "roles": {"librarian": {"chain": ["home", "cloud"]}},
         }
     )
-    router = ModelRouter(config, env={"CLOUD_KEY": key} if key else {})
-    return await router.model_for(Role.LIBRARIAN)
+    return ModelRouter(config, env={"CLOUD_KEY": key} if key else {})
+
+
+async def model_with(home: ModelServer, cloud: ModelServer, key: str | None = "k", **settings):
+    return await router_with(home, cloud, key, **settings).model_for(Role.LIBRARIAN)
 
 
 async def titles_seen(home: ModelServer, cloud: ModelServer, **more) -> list[str]:
@@ -212,6 +218,19 @@ async def test_the_next_model_takes_over_when_an_answer_runs_into_the_token_limi
 async def test_the_model_at_home_works_without_a_key_for_the_cloud():
     with ModelServer(fills_in(books("Dune"))) as home, ModelServer(failure(401)) as cloud:
         assert await titles_seen(home, cloud, key=None) == ["Dune"]
+
+
+async def test_a_number_goes_to_the_web_with_the_model_that_can_search():
+    with ModelServer(failure(500)) as home, ModelServer(says(books("Emma"))) as cloud:
+        model = await router_with(home, cloud).searcher_for(Role.LIBRARIAN)
+        found = await search_isbn("9781485701156", model, "Pearson")
+        assert [b.title for b in found.books] == ["Emma"]
+        assert home.asked == []
+        (question,) = cloud.asked
+        (tool,) = question["tools"]
+        assert "web_search" in tool["type"]
+        # Made to fill in a form, it would answer before it has searched.
+        assert question.get("tool_choice") in (None, "auto")
 
 
 def test_the_example_settings_give_up_on_a_model_at_home_that_hangs():

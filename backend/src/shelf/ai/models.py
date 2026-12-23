@@ -44,6 +44,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.models.openrouter import OpenRouterModel
+from pydantic_ai.native_tools import WebSearchTool
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
@@ -100,6 +101,8 @@ class Endpoint(BaseModel):
     settings: dict[str, Any] = Field(default_factory=dict)  # temperature, max_tokens, extra_body
     # How to make this model think less when somebody is waiting; every server has its own switch.
     paces: dict[Pace, dict[str, Any]] = Field(default_factory=dict)
+    # Some endpoints can search the web themselves. That may cost extra, so only when asked for.
+    web_search: bool = False
 
 
 class RoleConfig(BaseModel):
@@ -244,6 +247,34 @@ class ModelRouter:
         ``LocalModelUnavailable`` is raised). Remaining endpoints are wrapped in a
         FallbackModel so a failure mid-request still falls through to the next one.
         """
+        names = await self._available(role)
+        if not names:
+            raise LocalModelUnavailable(f"no endpoint available for role {role}")
+        return self._chain([build_endpoint_model(self.config, n, self.env, pace) for n in names])
+
+    async def searcher_for(self, role: Role, pace: Pace | None = None) -> Model | None:
+        """Like ``model_for``, but only the endpoints that can search the web themselves.
+
+        None when there are none. A role that waits for its local model stays at home, so it
+        doesn't go to the cloud for this either.
+        """
+        rc, endpoints = self.config.roles[role], self.config.endpoints
+        try:
+            names = await self._available(role)
+        except LocalModelUnavailable:
+            return None
+        if rc.when_local_down == WhenLocalDown.WAIT and any(endpoints[n].local for n in rc.chain):
+            names = [n for n in names if endpoints[n].local]
+        models = [
+            build_endpoint_model(self.config, n, self.env, pace)
+            for n in names
+            if endpoints[n].web_search
+        ]
+        able = [m for m in models if WebSearchTool in m.profile.get("supported_native_tools", ())]
+        return self._chain(able) if able else None
+
+    async def _available(self, role: Role) -> list[str]:
+        """The endpoints of a role that can be asked right now, in chain order."""
         rc = self.config.roles[role]
         names: list[str] = []
         env = os.environ if self.env is None else self.env
@@ -266,9 +297,9 @@ class ModelRouter:
         finally:
             if self._client is None:
                 await client.aclose()
-        if not names:
-            raise LocalModelUnavailable(f"no endpoint available for role {role}")
-        models = [build_endpoint_model(self.config, n, self.env, pace) for n in names]
+        return names
+
+    def _chain(self, models: list[Model]) -> Model:
         model = models[0]
         if len(models) > 1:
             model = FallbackModel(*models, fallback_on=NEXT_MODEL_AFTER)

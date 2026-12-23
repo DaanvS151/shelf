@@ -32,6 +32,9 @@ endpoints:
     paces:
       brisk: {openrouter_reasoning: {effort: low}}
       instant: {openrouter_reasoning: {effort: minimal}}
+    # Look up an ISBN that is in no catalogue on the web. Every search costs a little extra. Only the
+    # number goes along, and the name printed beside it.
+    # web_search: true
 
 roles:
   spine_reader:

@@ -166,6 +166,9 @@ class FakeRouter:
 
         return FunctionModel(respond, model_name="perfect-eyes")
 
+    async def searcher_for(self, role: Role, pace: Any = None) -> None:
+        return None  # nobody here can search the web
+
     def _region_in(self, messages: list[ModelMessage]) -> Box:
         """Which of the possible regions is in the picture we were given?"""
         if len(self.regions) == 1:
