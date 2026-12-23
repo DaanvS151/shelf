@@ -56,7 +56,7 @@ def run(r, fine: bool):
         for name in ("case", "room"):
             unwrap(r, groups[name], WIDE["lamp"] * (1 if fine else 0.5) * 3 / 4)
         groups["outside"].data.uv_layers.new(name="light")
-        shell = {"unit": {k: round(v, 4) for k, v in zip(("width", "height", "depth"), (r.W, r.H, r.D), strict=True)}, "shelves": [c["polygon"] for c in r.UNIT["compartments"]], **export(groups, out / "shell.bin")}
+        shell = {"unit": {k: round(v, 4) for k, v in zip(("width", "height", "depth"), (r.W, r.H, r.D), strict=True)}, "shelves": [c["polygon"] for c in r.UNIT["compartments"]], **export(groups, out / "shell.bin", small=True)}
         (out / "shell.json").write_text(json.dumps({**shell, "looks": looks(r, *groups.values())}, separators=(",", ":")))
         keep_maps(groups, out / "maps.npz")
     else:
@@ -363,8 +363,9 @@ def filled(sheet, known):
     return light.transpose(0, 1, 3, 2, 4).reshape(sheet.shape)
 
 
-def export(groups, path: Path, shade=None):
-    """Vertices by group and material: position, normal, texture and light coordinates, and how open they lie (``shade``)."""
+def export(groups, path: Path, shade=None, small=False):
+    """Vertices by group and material: position, normal, texture and light coordinates, and how open they lie (``shade``).
+    ``small``: places as whole numbers between two corners, the same for all pieces, so that what meets still meets (a tenth of a millimetre)."""
     blob, pieces = bytearray(), []
 
     def put(array):
@@ -373,6 +374,13 @@ def export(groups, path: Path, shade=None):
         at = len(blob)
         blob.extend(array.tobytes())
         return at
+
+    low, high = [f([[v.co.x, v.co.z, -v.co.y] for ob in groups.values() for v in ob.data.vertices], axis=0) for f in (np.min, np.max)] if small else (0, 0)
+
+    def whole(rows, a, b):
+        """Whole numbers for the way from ``a`` to ``b``, and how to get back."""
+        step = np.maximum(b - a, 1e-6) / 65535
+        return {"from": np.round(a, 6).tolist(), "step": step.tolist()}, put(((rows - a) / step).round().clip(0, 65535).astype("<u2"))
 
     for group, ob in groups.items():
         mesh = ob.data
@@ -404,16 +412,27 @@ def export(groups, path: Path, shade=None):
             q = normals[chosen][:, [0, 2, 1]] * [1, 1, -1]
             rows = np.hstack([p.round(5), q.round(3), *(uv[chosen].round(5) for uv in uvs.values())]).astype(np.float32)
             unique, inverse = np.unique(rows, axis=0, return_inverse=True)
+            place, spread = unique[:, :3], unique[:, 6:8]
+            steps = {}
+
+            def put_places(name, rows, a, b):
+                """As they are, or as whole numbers with how to get back."""
+                if not small:
+                    return put(rows.astype("<f4"))
+                steps[name], at = whole(rows, a, b)
+                return at
+
             shaded = shade and [shade((x, -z, y), (nx, -nz, ny)) for x, y, z, nx, ny, nz in unique[:, :6].tolist()]
             pieces.append(
                 {
                     "group": group, "material": mat.name, "vertices": len(unique), "indices": len(inverse),
-                    "position": put(unique[:, :3].astype("<f4")),
+                    "position": put_places("position", place, low, high),
                     "normal": put((unique[:, 3:6] * 127).round().astype(np.int8)),
-                    "tile": put(unique[:, 6:8].astype("<f4")),
+                    "tile": put_places("tile", spread, spread.min(axis=0), spread.max(axis=0)),
                     **({"light": put((unique[:, 8:10].clip(0, 1) * 65535).round().astype("<u2"))} if lit else {}),
                     **({"shade": put((np.clip(shaded, 0, 1) * 255).round().astype(np.uint8))} if shaded else {}),
                     "index": put(inverse.reshape(-1).astype("<u4" if len(unique) > 65535 else "<u2")),
+                    **({"steps": steps} if small else {}),
                 }
             )  # fmt: skip
     path.write_bytes(bytes(blob))

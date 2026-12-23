@@ -243,7 +243,7 @@ def rod(a, b, radius, mat, group="room", sides=10):
     return finish(new_object(mat, bm), mat, group, b - a, smooth=True)
 
 
-def bar(a, b, across, wide, deep, mat, group="room", bevel=0.003):
+def bar(a, b, across, wide, deep, mat, group="room", bevel=0.003, segments=2):
     """A beam from ``a`` to ``b``. It is ``wide`` along ``across`` and lies ``deep`` below the line between them,
     on the side that ``across`` x (b - a) points to."""
     a, b = Vector(a), Vector(b)
@@ -253,7 +253,7 @@ def bar(a, b, across, wide, deep, mat, group="room", bevel=0.003):
     bmesh.ops.create_cube(bm, size=1)
     bmesh.ops.scale(bm, vec=((b - a).length, wide, deep), verts=bm.verts)
     if bevel:
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, affect="EDGES", profile=0.6)
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=segments, affect="EDGES", profile=0.6)
     turn = Matrix((along, across, out)).transposed()
     bmesh.ops.transform(bm, matrix=Matrix.Translation((a + b) / 2 + out * deep / 2) @ turn.to_4x4(), verts=bm.verts)
     if turn.determinant() < 0:

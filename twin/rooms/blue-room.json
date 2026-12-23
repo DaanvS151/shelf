@@ -4,8 +4,9 @@
   "eye": [1.205, 1.287, 3.466],
   "look": [1.205, 1.148, 0],
   "views": {
-    "first": {"eye": [2.2, 1.56, 4.05], "look": [0.66, 0.8, 0], "across": 46},
+    "first": {"eye": [2.1, 1.56, 3.75], "look": [0.8, 0.8, 0], "across": 46},
     "first-wide": {"eye": [2.35, 1.56, 4.5], "look": [1.5, 1.0, 0], "across": 62, "shape": 1.6},
+    "kitchen": {"eye": [2.7, 1.52, 3.62], "look": [3.6, 0.95, 0.6], "across": 48, "shows": ["stool", "dish", "plant", "copper", "cupboards-high", "cupboards-low", "machine", "microwave", "round-clock", "knives"]},
     "as-photographed": {"eye": [3.3224, 1.5625, 4.7273], "look": [2.1721, 1.2516, 1.974], "fov": 42.270, "shape": 1.7778},
     "as-photographed-by-day": {"eye": [1.9656, 1.6121, 3.0023], "look": [1.3442, 1.2382, 0.0912], "fov": 42.297, "shape": 1.7778, "roll": 1.694}},
   "box": {"left": -0.055, "right": 5.2, "back": 6.0, "ceiling": 2.63, "slope": 0},
@@ -20,9 +21,9 @@
     {"shape": "skirting", "along": ["left", "right", "behind", "back"], "of": "floor"}
   ],
   "openings": [
-    {"id": "garden-window", "in": "left", "along": [0.92, 2.59], "up": [0.665, 2.115], "deep": 0.16, "reveal": "window-red", "frame": "window-red", "panes": [3, 5, 0.05], "bars": [0.105, 0.006], "gate": {"of": "gate-brown", "meets": 1.735, "pitch": 0.106, "upright": 0.022, "rows": [1.01, 1.425, 1.78], "cross": 0.16, "frame": 0.06, "stile": 0.065, "rivets": "dish-steel", "locks": [1.078, 1.598]}, "sky": 1.35, "shows": "garden", "outside": [{"of": "fence", "far": 2.35, "along": [-5, 9], "up": [-0.35, 1.72], "tile": [2.07, 2.07]}, {"of": "paving", "near": 0.02, "far": 2.36, "along": [-5, 9], "up": [-0.34, -0.33]}]},
-    {"id": "passage", "in": "back", "along": [2.51, 5.2], "up": [0, 2.63], "deep": 0.12, "reveal": "wall-blue"},
-    {"id": "window-behind", "in": "behind", "along": [2.6, 4.6], "up": [0.8, 2.15], "deep": 0.16, "reveal": "window-red", "frame": "window-red", "panes": [3, 1, 0.05], "sky": 1.2, "shows": "garden"}
+    {"id": "garden-window", "in": "left", "along": [0.92, 2.59], "up": [0.665, 2.115], "deep": 0.16, "reveal": "window-red", "frame": "window-red", "panes": [3, 5, 0.05], "bars": [0.105, 0.006], "gate": {"of": "gate-brown", "meets": 1.735, "pitch": 0.106, "upright": 0.022, "rows": [1.01, 1.425, 1.78], "cross": 0.16, "frame": 0.06, "stile": 0.065, "rivets": "dish-steel", "locks": [1.078, 1.598]}, "sky": 2.9, "shows": "garden-sunny", "outside": [{"of": "fence", "far": 2.35, "along": [-5, 9], "up": [-0.35, 1.72], "tile": [2.07, 2.07]}, {"of": "paving", "near": 0.02, "far": 2.36, "along": [-5, 9], "up": [-0.34, -0.33]}]},
+    {"id": "passage", "in": "back", "along": [2.51, 5.2], "up": [0, 2.63], "deep": 0.12, "reveal": "kitchen"},
+    {"id": "window-behind", "in": "behind", "along": [2.6, 4.6], "up": [0.8, 2.15], "deep": 0.16, "reveal": "window-red", "frame": "window-red", "panes": [3, 1, 0.05], "sky": 0.75, "shows": "garden-sunny"}
   ],
   "solids": [
     {"id": "clock-wall", "x": [2.436, 2.69], "y": [0, 2.63], "z": [0.74, 1.725], "of": "plaster-cream", "sides": {"left": "wall-blue", "right": "kitchen"}, "skirting": ["left", "front", "back"]},
@@ -30,14 +31,15 @@
     {"id": "half-wall", "x": [2.69, 5.2], "y": [0, 0.885], "z": [1.445, 1.565], "of": "brick-tile"},
     {"id": "counter", "x": [2.69, 5.2], "y": [0.885, 0.915], "z": [0.94, 1.915], "of": "granite", "round": 0.08, "edge": 0.0145},
     {"id": "cupboard-wall", "x": [3.43, 5.2], "y": [0, 2.63], "z": [-2.93, -1.0], "of": "kitchen"},
-    {"id": "tile-edge", "x": [2.681, 2.694], "y": [0.915, 2.63], "z": [1.716, 1.729], "of": "white"},
-    {"id": "tile-edge-far", "x": [3.424, 3.437], "y": [0, 2.63], "z": [-1.006, -0.993], "of": "white"},
+    {"id": "tile-edge", "x": [2.681, 2.694], "y": [0.915, 2.63], "z": [1.716, 1.729], "of": "plaster-cream"},
+    {"id": "tile-edge-far", "x": [3.424, 3.437], "y": [0, 2.63], "z": [-1.006, -0.993], "of": "plaster-cream"},
     {"id": "ledge", "x": [1.75, 3.43], "y": [2.13, 2.15], "z": [-2.93, -2.89], "of": "plaster-cream"}
   ],
   "beyond": [
-    {"is": "room", "of": {"floor": "floor", "ceiling": "ceiling-white", "left": "kitchen", "right": "kitchen", "far": "kitchen"}, "x": [1.75, 5.2], "z": [-2.93, -0.4035], "high": 2.63, "window": {"along": [2.1, 3.395], "up": [1.18, 2.06], "deep": 0.1, "reveal": "kitchen", "frame": "steel-grey", "panes": [2, 1, 0.05], "bars": [0.105, 0.006], "gate": {"of": "iron", "meets": 2.75, "pitch": 0.105, "upright": 0.018, "rows": [1.38, 1.78], "cross": 0.15, "frame": 0.04, "stile": 0.05}, "sky": 0.8, "shows": "yard-wall"}}
+    {"is": "room", "of": {"floor": "floor", "ceiling": "ceiling-white", "left": "kitchen", "right": "kitchen", "far": "kitchen"}, "x": [1.75, 5.2], "z": [-2.93, -0.4035], "high": 2.63, "window": {"along": [2.1, 3.395], "up": [1.18, 2.06], "deep": 0.1, "reveal": "kitchen", "frame": "iron", "panes": [2, 1, 0.05], "bars": [0.105, 0.006], "gate": {"of": "iron", "meets": 2.75, "pitch": 0.105, "upright": 0.018, "rows": [1.38, 1.78], "cross": 0.15, "frame": 0.04, "stile": 0.05}, "sky": 0.8, "shows": "yard-wall"}}
   ],
   "suns": [9, 12.5, 17],
+  "light": {"sky": {"quality": 88}, "lamp": {"quality": 80}, "sun": {"quality": 78}, "case-lamp-bowl": {"most": 512}, "case-lamp-copper": {"most": 512}, "room-lamp-bowl": {"most": 768}, "probes": {"step": 2}},
   "mirrors": [{"at": [3.35, 1.3, 0.55], "from": [2.68, 0, -2.93], "to": [5.2, 2.63, 2.7]}],
   "skylight": [1.0, 0.98, 0.93],
   "sun": {"through": "garden-window", "clear": 0.75, "lands": [[5, 1.6, 0.8, 0], [6.5, 0.3, 1.4, 0], [9, 0.65, 0.75, 0], [12.5, 0.6, 0, 1.35], [14.5, 1.0, 0, 0.85], [17, 1.35, 0.6, 0], [18.6, 1.75, 1.2, 0], [21, 0.5, 0, 0.7], [23.5, 1.05, 0.35, 0]]},
@@ -51,12 +53,12 @@
     {"id": "cage", "kind": "flat-wire-lamp", "at": [1.135, 2.63, 1.969], "light": {"watts": 41, "colour": [1.0, 0.79, 0.53]}},
     {"id": "clock", "kind": "clock", "at": [2.436, 1.55, 1.29], "turn": -90, "size": [0.61, 0.6, 0.062]},
     {"id": "switch", "kind": "light-switch", "at": [2.436, 1.33, 1.3], "turn": -90},
-    {"id": "bowl", "kind": "bowl-lamp", "at": [1.51, 1.822, 3.6], "turn": 90, "light": {"watts": 25, "colour": [1.0, 0.67, 0.43], "late": true}},
+    {"id": "bowl", "kind": "bowl-lamp", "at": [1.51, 1.822, 3.6], "turn": 90, "light": {"watts": 32, "colour": [1.0, 0.69, 0.45], "late": true}},
     {"id": "round-clock", "kind": "round-clock", "at": [2.69, 2.222, 1.18], "turn": 90},
     {"id": "stool", "kind": "bar-stool", "at": [3.16, 0, 1.79]},
     {"id": "dish", "kind": "footed-dish", "at": [2.89, 0.915, 1.62]},
     {"id": "plant", "kind": "monstera", "at": [2.806, 0.915, 1.365]},
-    {"id": "copper", "kind": "copper-wire-lamp", "at": [4.083, 2.63, -0.01], "light": {"watts": 27, "colour": [1.0, 0.6, 0.37]}},
+    {"id": "copper", "kind": "copper-wire-lamp", "at": [4.083, 2.63, -0.01], "light": {"watts": 23, "haze": 0.5, "colour": [1.0, 0.69, 0.47]}},
     {"id": "dome", "kind": "ceiling-dome", "at": [3.02, 2.63, -1.78]},
     {"id": "cupboards-high", "kind": "white-cupboards", "at": [4.32, 1.383, -0.84]},
     {"id": "cupboards-low", "kind": "blue-cupboards", "at": [4.38, 0, -0.73]},

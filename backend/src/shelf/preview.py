@@ -33,7 +33,7 @@ COVER_WIDTH = 560
 # Everything is there quickly in the size of a list: at most so wide and so high. The full pictures
 # come in packs of about this many bytes, shelf by shelf, when somebody looks at them.
 SMALL = {"covers": (230, 400), "spines": (400, 400), "photos": (480, 480)}
-PACK = 450_000
+PACK = 900_000
 
 
 def librarian_texts() -> dict[str, Any]:

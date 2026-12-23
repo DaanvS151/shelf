@@ -47,6 +47,10 @@ export interface RoomFile extends Plan {
   things: ThingAt[];
 }
 
+interface Steps {
+  from: number[];
+  step: number[];
+}
 interface Piece {
   group: 'case' | 'room' | 'outside' | 'thing';
   material: string;
@@ -59,6 +63,8 @@ interface Piece {
   /** How open each corner lies between the folds and leaves of its own thing. */
   shade?: number;
   index: number;
+  /** Places and texture as whole numbers: where they begin, and how large a step is. Without it they are what they say. */
+  steps?: Record<'position' | 'tile', Steps>;
   /** The thing it belongs to, when it steps aside (`@front`): what stands on one another goes together. */
   of?: string;
 }
@@ -391,13 +397,19 @@ export async function fetched(url: string, signal: AbortSignal) {
   return response;
 }
 
+/** Numbers from a file from Blender, `size` for every corner. */
+function numbers(blob: ArrayBuffer, at: number, count: number, size: number, steps?: Steps): Float32Array {
+  if (!steps) return new Float32Array(blob, at, count * size);
+  return Float32Array.from(new Uint16Array(blob, at, count * size), (v, n) => steps.from[n % size] + v * steps.step[n % size]);
+}
+
 /** The shapes in a file from Blender. */
 export function shapes({ pieces }: ShapeFile, blob: ArrayBuffer): { piece: Piece; geometry: BufferGeometry }[] {
   return pieces.map((p) => {
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(blob, p.position, p.vertices * 3), 3));
+    geometry.setAttribute('position', new BufferAttribute(numbers(blob, p.position, p.vertices, 3, p.steps?.position), 3));
     geometry.setAttribute('normal', new BufferAttribute(new Int8Array(blob, p.normal, p.vertices * 3), 3, true));
-    geometry.setAttribute('tile', new BufferAttribute(new Float32Array(blob, p.tile, p.vertices * 2), 2));
+    geometry.setAttribute('tile', new BufferAttribute(numbers(blob, p.tile, p.vertices, 2, p.steps?.tile), 2));
     if (p.light !== undefined) geometry.setAttribute('glow', new BufferAttribute(new Uint16Array(blob, p.light, p.vertices * 2), 2, true));
     if (p.shade !== undefined) geometry.setAttribute('shade', new BufferAttribute(new Uint8Array(blob, p.shade, p.vertices), 1, true));
     geometry.setIndex(new BufferAttribute(p.vertices > 65535 ? new Uint32Array(blob, p.index, p.indices) : new Uint16Array(blob, p.index, p.indices), 1));

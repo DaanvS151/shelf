@@ -134,6 +134,7 @@
     },
     "mirrors": {"type": "array", "description": "What is mirrored is seen from the middle of the room, before the bookcase. Where that isn't true, round a corner, `at` is a better place to see it from, for what lies between two corners, `from` and `to`: walls and all.", "items": {"type": "object", "required": ["at", "from", "to"], "additionalProperties": false, "properties": {"at": {"$ref": "#/$defs/point"}, "from": {"$ref": "#/$defs/point"}, "to": {"$ref": "#/$defs/point"}}}},
     "skylight": {"$ref": "#/$defs/point", "description": "The colour of the light from outside, red, green and blue: what a garden or a wall across gives back is warmer than the sky"},
+    "light": {"type": "object", "description": "How carefully the pictures of light are kept, for a room that has many of them: by the kind of light (`lamp`), one source (`lamp-cage`) or one picture of it (`case-lamp-cage`). `quality`: 1 to 100, 92 where it isn't said; `most`: no more pixels wide than this. `probes`: `step`, how coarse their steps are, of 256", "additionalProperties": {"type": "object", "additionalProperties": false, "properties": {"quality": {"type": "integer", "minimum": 1, "maximum": 100}, "most": {"type": "integer"}, "step": {"type": "integer", "minimum": 1}}}},
     "things": {"type": "array", "items": {"$ref": "#/$defs/thing"}}
   }
 }

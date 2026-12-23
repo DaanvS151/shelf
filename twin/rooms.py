@@ -185,7 +185,8 @@ def gate(o: dict, corner, across, up, out):
     """A sliding burglar gate in the front of an opening."""
     g, ((a0, a1), (b0, b1)) = o["gate"], (o["along"], o["up"])
     spot = lambda a, b, deep=0.0: corner + across * (a - a0) + up * (b - b0) + out * deep
-    piece = lambda p, q, side, wide, deep: bar(p - side * 0, q, side, wide, deep, g["of"], bevel=0.002)
+    edge = 0.002 if "in" in o else 0  # round the corner, in the room beyond, nobody comes near enough to see it
+    piece = lambda p, q, side, wide, deep: bar(p, q, side, wide, deep, g["of"], bevel=edge, segments=1)
     f, s, w = g["frame"], g["stile"], g["upright"]
     for a in (a0 + f / 2, a1 - f / 2, g["meets"] - s / 2, g["meets"] + s / 2):
         piece(spot(a, b0), spot(a, b1), across, f if a in (a0 + f / 2, a1 - f / 2) else s * 0.96, 0.045)
@@ -241,7 +242,7 @@ def opening(o: dict, place, inside):
 
         def rail(p, q, side):
             """Wood from p to q, of which ``side`` is the way to its other edge."""
-            bar(p + side * wood / 2 + back, q + side * wood / 2 + back, side if side.cross(q - p).dot(out) > 0 else -side, wood, thick, o["frame"], bevel=0.004)
+            bar(p + side * wood / 2 + back, q + side * wood / 2 + back, side if side.cross(q - p).dot(out) > 0 else -side, wood, thick, o["frame"], bevel=0.004, segments=1 if "gate" in o else 2)  # a gate stands before it
 
         wide, high = (rim[1] - rim[0]).length, (rim[3] - rim[0]).length
         rail(rim[0], rim[1], up)

@@ -81,7 +81,7 @@ def potted(size, of="pot-white", pot=(0.17, 0.225, 0.15), leaves=(), stalk="leaf
     its tip is and where it looks [x, y, z in the app's axes, from the foot of the pot], how many splits, young or old
     (1 or 0), how much it curls and how wide it is."""
     foot, rim, tall = pot[0] / 2, pot[1] / 2, pot[2]
-    lathe([(foot * 0.9, 0), (foot, 0.004), (rim - 0.002, tall - 0.006), (rim, tall - 0.002), (rim - 0.002, tall), (rim - 0.006, tall), (rim - 0.008, tall - 0.003), (rim - 0.010, tall - 0.022)], (0, 0, 0), of, "thing", sides=40)
+    lathe([(foot * 0.9, 0), (foot, 0.004), (rim - 0.002, tall - 0.006), (rim, tall - 0.002), (rim - 0.002, tall), (rim - 0.006, tall), (rim - 0.008, tall - 0.003), (rim - 0.010, tall - 0.022)], (0, 0, 0), of, "thing", sides=30)
     lathe([(rim - 0.009, tall - 0.022), (rim * 0.4, tall - 0.014), (0.0, tall - 0.012)], (0, 0, 0), soil, "thing", sides=16)
     mine = lambda p: Vector((p[0], -p[2], p[1]))
     for i, (at, tip, face, *how) in enumerate(leaves):
@@ -92,8 +92,8 @@ def potted(size, of="pot-white", pot=(0.17, 0.225, 0.15), leaves=(), stalk="leaf
         start = far.normalized() * 0.018 + Vector((0.008 * math.sin(i * 2.4), 0.008 * math.cos(i * 2.4), tall - 0.02))
         rise = max(at.z - start.z, 0.02)
         back = (at - tip).normalized()
-        line = curve([start, start.lerp(at, 0.3) + Vector((0, 0, rise * 0.22 + far.length * 0.10)), start.lerp(at, 0.72) + Vector((0, 0, rise * 0.14 + far.length * 0.11)), at + back * 0.004 - face.normalized() * 0.004, at + (tip - at) * 0.04], 10)
-        tube(line, np.linspace(0.0036, 0.0016, 11), stalk, sides=5)
+        line = curve([start, start.lerp(at, 0.3) + Vector((0, 0, rise * 0.22 + far.length * 0.10)), start.lerp(at, 0.72) + Vector((0, 0, rise * 0.14 + far.length * 0.11)), at + back * 0.004 - face.normalized() * 0.004, at + (tip - at) * 0.04], 8)
+        tube(line, np.linspace(0.0036, 0.0016, 9), stalk, sides=3)
     blocks = [[-rim, 0, -rim, rim, tall, rim]]
     if leaves:
         p = np.array([q for at, tip, *_ in leaves for q in (at, tip)])
