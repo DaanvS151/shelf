@@ -20,6 +20,7 @@ const UP = Math.PI / 6;
 const DOWN = (40 * Math.PI) / 180;
 const FACES = 1.5; // nearer than this a wall is nothing to look at
 const EDGE = 0.2; // and what is so close to the side of the picture is hardly seen
+const CENTRE = 0.36; // right before a wall it has to stand nearer to the middle: the wall never fills most of the picture
 
 export const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -95,6 +96,10 @@ export interface Place {
   walls: Block[];
   /** Where there is something to look at besides walls: the bookcase, windows, things. */
   marks: Three[];
+  /** Those of them that are things and lamps: they are worth seeing right before a wall, too. */
+  things: Three[];
+  /** Views of a part of the room: whoever taps one of these things goes there. */
+  corners: Corner[];
   /** Where somebody stands who comes in, as the room's description says; and on a screen that is wider than high. */
   first?: Standing;
   wide?: Standing;
@@ -108,7 +113,10 @@ export interface Standing {
   across?: number;
   /** A small room: the bookcase may run out of the picture. */
   cut?: boolean;
+  /** Which things this is the view of. */
+  shows?: string[];
 }
+export type Corner = Standing & { id: string; shows: string[] };
 
 // ------------------------------------------------------------------------------- seeing
 
@@ -191,11 +199,12 @@ export function bare(place: Place, pose: Pose, lens: Lens): boolean {
   const ahead: Three = [Math.sin(pose.yaw), 0, -Math.cos(pose.yaw)];
   const near = reach(place, pose, ahead);
   if (ahead[2] < 0 && near > -pose.z / ahead[2] - 0.01 && onCase(place, along(pose, ahead, -pose.z / ahead[2]))) return false;
-  if (near < FACES && !sightAt(place, pose, ahead, near)) return true;
-  return !place.marks.some((at) => {
+  const shown = (edge: number) => (at: Three) => {
     const [x, y, deep] = project(pose, lens, at);
-    return deep > 0 && x > EDGE * wide && x < (1 - EDGE) * wide && y > 0 && y < lens.height && !walled(place, eye, at);
-  });
+    return deep > 0 && x > edge * wide && x < (1 - edge) * wide && y > 0 && y < lens.height && !walled(place, eye, at);
+  };
+  if (near < FACES && !sightAt(place, pose, ahead, near)) return !place.things.some(shown(CENTRE));
+  return !place.marks.some((at) => shown(place.walls.length && place.things.includes(at) ? CENTRE : EDGE)(at));
 }
 
 /** The window, doorway or picture in a line of sight that ends after `near` times its direction. An opening has nothing in it, or a frame; a picture lies on the wall. */
@@ -240,10 +249,19 @@ function whole(place: Place, lens: Lens, { rise, across, cut, ...at }: Spot, edg
 export function doorstep(place: Place, first = place.first): Spot | undefined {
   if (!first) return search(place);
   const { eye, look, across, cut } = first;
-  const spot = free(place, eye[0], eye[2], { wall: 0.1, shelf: 1.3, far: 0.5 });
+  const spot = free(place, eye[0], eye[2], { wall: 0.1, shelf: 1.3, far: cut ? 1 : 0.5 }); // in a small room the next free spot is further away
   if (!spot) return search(place); // somebody put a thing there
   const [dx, dz] = [look[0] - spot[0], spot[1] - look[2]];
   return { x: spot[0], y: eye[1], z: spot[1], yaw: Math.atan2(dx, dz), ...(across && { across, cut, rise: (look[1] - eye[1]) / Math.hypot(dx, dz) }) };
+}
+
+/** The view of a corner. */
+export function cornerView(place: Place, lens: Lens, corner: Corner): Pose | undefined {
+  const { x, z } = { x: corner.eye[0], z: corner.eye[2] };
+  if (!isFree(place, x, z, 0.12)) return undefined; // somebody put a thing there
+  const [dx, dz] = [corner.look[0] - x, z - corner.look[2]];
+  const far = Math.hypot(dx, dz);
+  return { ...whole(place, lens, { x, y: corner.eye[1], z, yaw: Math.atan2(dx, dz), across: corner.across, cut: true, rise: (corner.look[1] - corner.eye[1]) / far }, 8), far };
 }
 
 /** The first view: the room, with the whole bookcase in it. */

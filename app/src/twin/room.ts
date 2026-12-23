@@ -33,8 +33,8 @@ export interface ThingAt {
   size?: Three;
   /** It stands before the bookcase, and steps aside when you come close. */
   front?: boolean;
-  /** A lamp: where its light is, and what it gives. `late`: it stays on at night, `day`: how far it is on by day. `bulb`: a ball of glass this large; otherwise a bowl. `face`: a round in the mouth of a shade, that looks along `aim`. */
-  light?: { at: Three; radius: number; bulb?: number; face?: number; aim?: Three; colour: Three; watts: number; late?: boolean; day?: number };
+  /** A lamp: where its light is, and what it gives. `late`: it stays on at night, `day`: how far it is on by day, `evening`: how far it is on then. `bulb`: a ball of glass this large; otherwise a bowl. `face`: a round in the mouth of a shade, that looks along `aim`. */
+  light?: { at: Three; radius: number; bulb?: number; face?: number; aim?: Three; colour: Three; watts: number; late?: boolean; day?: number; evening?: number; haze?: number };
 }
 
 /** The description of a room: made by hand, and all that has to change when something is moved. */
@@ -86,6 +86,12 @@ export interface Look {
   tone?: [number, number];
   /** So many times that picture goes into the other one, across and up. */
   often?: [number, number];
+  /** Its picture says where it is and where you see through it: a fringe. */
+  sheer?: boolean;
+  /** What you see through an opening, but indoors: another room, equally light at every hour. */
+  own?: boolean;
+  /** Thick glass: so bright does the light on and in it get, at most. */
+  dims?: number;
   /** It is a wire, as thick as this from its middle, in metres: it never gets thinner on the screen than you can see. */
   wire?: number;
 }
@@ -178,7 +184,7 @@ uniform vec3 relief; // how steep; how light at least, and how much more
 uniform vec2 often;
 #endif
 uniform sampler2D lit;
-uniform float gloss, metal, blur;
+uniform float gloss, metal, blur, dims;
 #ifdef SHEEN
 uniform vec3 sheen;
 #endif
@@ -198,7 +204,8 @@ ${PROBES}
 void main() {
   vec3 base = colour;
   #ifdef HAS_MAP
-  base *= texture2D(map, vTile, crisp).rgb;
+  vec4 pictured = texture2D(map, vTile, crisp);
+  base *= pictured.rgb;
   #endif
   #ifdef MIRRORED
   float tone = dot(base, vec3(0.333));
@@ -207,6 +214,9 @@ void main() {
   #ifdef STEPS_ASIDE
   solid = 1.0 - aside;
   if (solid < 0.01) discard;
+  #endif
+  #ifdef SHEER
+  solid *= pictured.a;
   #endif
   #ifdef OUTSIDE
   gl_FragColor = vec4(base * outside, 1.0);
@@ -244,6 +254,11 @@ void main() {
   // The bulb inside it: brightest on the cloth that is nearest.
   vec3 to = bulb - vWorld;
   light += gives * glows * abs(dot(normalize(to), n)) / dot(to, to);
+  #ifdef DIMS
+  // Thick glass spreads it: never a white hole, and darker towards its rim.
+  float rim = max(dot(n, normalize(cameraPosition - vWorld)), 0.0);
+  light *= min(1.0, dims / max(light.r, max(light.g, light.b))) * mix(0.45, 1.0, rim);
+  #endif
   #endif
   vec3 sunny = facing > 0.0 ? sunAt(vWorld, n) * facing : vec3(0.0);
   light += sunny;
@@ -317,7 +332,8 @@ export function surface(mood: Moods, name: string, options: Finish): ShaderMater
   if (options.map) defines.HAS_MAP = '';
   if (options.fine) defines.FINE = '';
   if (look.rough < 0.5 || metal) defines.SHINY = '';
-  if (look.sheen) defines.SHEEN = '';
+  if (look.sheen) defines.SHEEN = defines.VELVET = '';
+  if (look.sheer) defines.SHEER = '';
   if (where === 'front') defines.STEPS_ASIDE = '';
   if (options.outside) defines.OUTSIDE = '';
   if (options.drawn) defines.DRAWN_LIGHT = '';
@@ -328,6 +344,7 @@ export function surface(mood: Moods, name: string, options: Finish): ShaderMater
   if (options.indoors) defines.INDOORS = '';
   if (plain === 'floor') defines.MIRRORED = '';
   if (look.thin) defines.CLOTH = '';
+  if (look.dims) defines.DIMS = '';
   return new ShaderMaterial({
     name,
     defines,
@@ -348,6 +365,8 @@ export function surface(mood: Moods, name: string, options: Finish): ShaderMater
       gloss: { value: 1.4 * (1 - look.rough) },
       blur: { value: 1 + look.rough * 4 },
       metal: { value: metal },
+      dims: { value: look.dims ?? 0 },
+      ...(look.own && { outside: { value: new Vector3(0.5, 0.5, 0.5) } }),
       ...(look.sheen && { sheen: { value: look.sheen } }),
       mirrored: { value: nothing },
       toMirror: { value: new Matrix4() },
@@ -356,7 +375,8 @@ export function surface(mood: Moods, name: string, options: Finish): ShaderMater
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     side: look.thin || metal ? DoubleSide : FrontSide,
-    transparent: where === 'front',
+    transparent: where === 'front' || Boolean(look.sheer),
+    depthWrite: !look.sheer,
   });
 }
 

@@ -3,8 +3,9 @@
   "unit": "B",
   "eye": [0.985, 1.55, 1.44], "look": [0.985, 1.55, 0],
   "views": {
-    "first": {"eye": [0.40, 1.55, 2.0], "look": [1.03, 1.28, 0], "across": 58},
+    "first": {"eye": [0.32, 1.5, 1.6], "look": [1.17, 1.22, 0.25], "across": 62, "cut": true},
     "first-wide": {"eye": [0.3, 1.48, 1.64], "look": [1.3, 1.02, 0.45], "across": 88, "cut": true, "shape": 1.6},
+    "reading-corner": {"eye": [0.34, 1.42, 0.42], "look": [1.55, 0.86, 1.18], "across": 60, "shows": ["chair", "lamp", "side-table"]},
     "as-photographed": {"eye": [0.3992, 1.4437, 1.6799], "look": [1.699, 0.6453, 0.0], "fov": 71.78, "shape": 1.7778, "roll": 2.0},
     "as-photographed-by-day": {"eye": [0.1754, 1.4211, 2.4902], "look": [0.8218, 1.4963, 0.0], "fov": 69.273, "shape": 0.5629, "roll": 1.7}},
   "box": {"left": -0.005, "right": 1.985, "back": 3.4, "ceiling": 3.306, "slope": 0.776},
@@ -21,21 +22,22 @@
     {"id": "door-head", "x": [-0.005, 0.85], "y": [1.96, 3.306], "z": [1.69, 1.79], "of": "wall-taupe-dark"}
   ],
   "openings": [
-    {"id": "low-window", "in": "right", "along": [0.005, 0.50], "up": [0.955, 1.222], "deep": 0.145, "reveal": "beam", "sill": "pine", "frame": "beam", "panes": [1, 1, 0.03], "sky": 1, "shows": "garden"},
-    {"id": "way-out", "in": "behind", "along": [0.05, 1.15], "up": [0, 2.1], "deep": 0.10, "reveal": "plaster", "sky": 0.8, "shows": "garden"}
+    {"id": "low-window", "in": "right", "along": [0.005, 0.50], "up": [0.955, 1.222], "deep": 0.145, "reveal": "beam", "sill": "pine", "frame": "beam", "panes": [1, 1, 0.03], "sky": 0.9, "shows": "garden"},
+    {"id": "way-out", "in": "behind", "along": [0.05, 1.15], "up": [0, 2.1], "deep": 0.10, "reveal": "beam", "sky": 0.42, "shows": "landing"}
   ],
   "skylight": [1.0, 0.96, 0.9],
   "suns": [9, 12.5, 17],
   "sun": {"through": "low-window", "clear": 0.5, "dusk": 0.25, "lands": [[5, 0.2, 0.75, 0.7], [6.5, 0.5, 0, 0.75], [9, 0.9, 0, 0.6], [12.5, 1.3, 0, 0.45], [14.5, 1.2, 0, 0.35], [17, 0.9, 0, 0.2], [18.6, 0.4, 0, 0.12], [21, 0.9, 0, 0.55], [23.5, 1.2, 0, 0.4]]},
   "things": [
     {"id": "rug", "kind": "round-rug", "at": [1.11, 0, 0.857]},
-    {"id": "wall-lamp", "kind": "dish-lamp", "at": [-0.005, 2.035, 0.87], "turn": 90, "light": {"watts": 37, "day": 0.6, "colour": [1.0, 0.76, 0.56]}},
+    {"id": "wall-lamp", "kind": "dish-lamp", "at": [-0.005, 2.035, 0.87], "turn": 90, "light": {"watts": 37, "day": 0.5, "evening": 0.5, "haze": 0.25, "colour": [1.0, 0.76, 0.56]}},
     {"id": "print", "kind": "wide-print", "at": [-0.005, 1.445, 0.80], "turn": 90},
     {"id": "table", "kind": "loft-chess-table", "at": [0.775, 0, 0.708], "turn": 55, "front": true},
     {"id": "chess", "kind": "chess", "on": "table", "at": [0, 0.5406, 0], "size": [0.58, 0.16, 0.58], "front": true},
     {"id": "chair", "kind": "wing-chair", "at": [1.47, 0, 1.195], "turn": -125, "front": true},
     {"id": "side-table", "kind": "tray-table", "at": [1.775, 0, 0.67], "front": true},
-    {"id": "lamp", "kind": "cup-lamp", "at": [1.883, 0, 1.482], "turn": -125.6, "scale": 0.968, "front": true, "light": {"late": true, "watts": 27, "day": 0.35, "colour": [1.0, 0.65, 0.54], "narrow": 1}},
+    {"id": "lamp", "kind": "cup-lamp", "at": [1.883, 0, 1.482], "turn": -125.6, "scale": 0.968, "front": true, "light": {"late": true, "watts": 44, "day": 0.28, "colour": [1.0, 0.67, 0.52], "narrow": 1.4, "soft": 0.12}},
+    {"id": "flex", "kind": "lamp-flex", "at": [1.883, 0, 1.482]},
     {"id": "green", "kind": "sill-plant", "at": [2.085, 0.957, 0.13], "turn": 90}
   ]
 }

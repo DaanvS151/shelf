@@ -150,7 +150,7 @@ def winged_chair(size, of="velvet-blue", back=(), arm=(), foot=(), seat=(), seam
     w, front, rear, under, high = seat
     q = np.linspace(0, 2 * math.pi, 48, endpoint=False)
     c, s = np.cos(q), np.sin(q)
-    square = np.where(s < 0, 3.6, 2.5)  # nearly square before, round behind
+    square = np.where(s < 0, 3.6, 2.8)  # nearly square before, round behind
     k = (np.abs(c) ** square + np.abs(s) ** square) ** (-1 / square)
     x, y = c * k * w, (front + rear) / 2 + s * k * (rear - front) / 2
     mid = np.array([0, (front + rear) / 2 + 0.02, 0])
@@ -171,10 +171,10 @@ def winged_chair(size, of="velvet-blue", back=(), arm=(), foot=(), seat=(), seam
         for sy in (-1, 1):
             tube([(sx * t0, sy * t0, under + 0.03), (sx * (t0 * 0.3 + t1 * 0.7), sy * (t0 * 0.3 + t1 * 0.7), under * 0.3), (sx * t1, sy * t1, 0.001)], [r, r * 0.78, r * 0.62], legs, sides=10, caps=True)
     r3 = lambda *v: [round(float(a), 3) for a in v]
-    x, m, g = np.array(arm)[:, 0].mean(), (t0 + t1) / 2, thick[0] / 2
+    x, g = np.array(arm)[:, 0].mean(), thick[0] / 2
     sides = [r3(a, under, -arm[0][1], b, elbow - 0.01, -np.array(arm)[:-1, 1].min()) for a, b in ((-x - g, g - x), (x - g, x + g))]
     behind = r3(-full * 0.95, high, -middle.max() - g, full * 0.95, roof, -side[0])
-    on = [r3(a - r, 0, b - r, a + r, under, b + r) for a in (-m, m) for b in (-m, m)]
+    on = [r3(a - r, 0, b - r, a + r, under, b + r) for a in (-t1, t1) for b in (-t1, t1)]
     return {"blocks": [r3(-w, under, -rear, w, high, -front), behind, *sides, *on]}
 
 
@@ -212,7 +212,7 @@ def cup_lamp(size, of="lamp-dark", stem=(), shade=(), foot=0.1, thick=0.017, cup
     rod(end - to * 0.017, end + to * 0.017, thick * 0.62, of, "thing", sides=12)
     bulb = b - to * 0.012
     k = lambda v: [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
-    return {"bulb": k(bulb), "radius": round(mouth * 0.6, 3), "aim": k(to), "face": round(mouth - 0.004, 4), "blocks": [
+    return {"bulb": k(bulb), "radius": round(mouth, 3), "aim": k(to), "face": round(mouth - 0.004, 4), "blocks": [
         [-foot, 0, -foot, foot, 0.016, foot],
         [-thick / 2, 0.016, -thick / 2, thick / 2, stem[len(stem) // 2][1], thick / 2],
         [round(v, 3) for v in (-back, mz, bf - back, back, bz, mf + mouth)],
@@ -234,27 +234,24 @@ def tray_table(size, of="tray-gold", lip=0.03, legs="lamp-dark", spread=(0.125, 
     m = spread[0] + (spread[1] - spread[0]) * 0.55
     ring = [(m * math.cos(a), m * math.sin(a), z * 0.45) for a in np.linspace(0, 2 * math.pi, 37)]
     tube(ring, thick * 0.6, legs, sides=6)
-    n = round(r * 0.72, 3)
-    d = sum(spread) / 2
-    return {"blocks": [[-r, z, -n, r, tall, n], [-n, z, -r, n, tall, r], *([round(v, 3) for v in (d * math.cos(a) - thick, 0, -d * math.sin(a) - thick, d * math.cos(a) + thick, z, -d * math.sin(a) + thick)] for a in turns)]}
+    k = lambda x, y, h: [round(x, 4), h, round(-y, 4)]
+    d = spread[1]
+    return {"blocks": [[-r, z, -r, r, tall, r], *([round(v, 3) for v in (d * math.cos(a) - thick, 0, -d * math.sin(a) - thick, d * math.cos(a) + thick, z, -d * math.sin(a) + thick)] for a in turns)],
+            "rods": [[0, z, 0, 0, tall - 0.012, 0, r], *([*k(*a, z), *k(*b, 0), thick] for a, b in zip(*spots, strict=True))]}
 
 
 @shape
-def round_rug(size, of="round-rug", yarn="yarn-cream", fringe=0.04, threads=300):
-    """A round woven rug: its picture, a hem, and a fringe of short threads that lie on the floor, no two alike."""
+def round_rug(size, of="round-rug", yarn="fringe", fringe=0.04, tile=0.25):
+    """A round woven rug: its picture, a hem, and a fringe that lies on the floor, a picture that ends in single threads.
+    ``tile``: how long a piece of fringe the picture shows."""
     r, z = size[0] / 2, size[1]
     k = r - fringe
-    turn = np.linspace(0, 2 * math.pi, 97)[:-1]
-    rows = [[(k * f * math.cos(a), k * f * math.sin(a), h) for a in turn] for f, h in ((1.0, z * 0.86), (0.985, z), (0.0, z))]
-    net(rows, of, ring=True, uv=[[(0.5 + f / 2 * math.cos(a), 0.5 + f / 2 * math.sin(a)) for a in turn] for f in (0.999, 0.984, 0.0)])
-    net([[(d * math.cos(a), d * math.sin(a), h) for a in turn] for d, h in ((k + fringe * 0.86, 0.0008), (k + fringe * 0.4, z * 0.42), (k, z * 0.86), (k - 0.001, z * 0.8))], yarn, ring=True)
-    dice = np.random.default_rng(7)
-    for i in range(threads):
-        a = 2 * math.pi * (i + dice.uniform(-0.3, 0.3)) / threads
-        reach, lean, w = k + fringe * dice.uniform(0.84, 1.03), dice.normal(0, 0.007), math.pi * r / threads * dice.uniform(0.9, 1.15)
-        spot = lambda d, side, h, b: (d * math.cos(b) - side * math.sin(b), d * math.sin(b) + side * math.cos(b), h)
-        thread = [[spot(d, s * w * m, h + up, a + lean * f) for s in (-1, 1)] for d, m, h, up, f in ((k - 0.001, 1, z * 0.86, 0.0012, 0), (k + fringe * 0.45, 1, z * 0.42, 0.0024, 0.4), (reach, 0.7, 0.0006, 0.002, 1))]
-        net(thread, yarn, turned=True)
+    turn = np.linspace(0, 2 * math.pi, 97)
+    rows = [[(k * f * math.cos(a), k * f * math.sin(a), h) for a in turn[:-1]] for f, h in ((1.004, 0.0005), (1.0, z * 0.8), (0.985, z), (0.0, z))]
+    net(rows, of, ring=True, uv=[[(0.5 + f / 2 * math.cos(a), 0.5 + f / 2 * math.sin(a)) for a in turn[:-1]] for f in (0.999, 0.999, 0.984, 0.0)])
+    times = round(2 * math.pi * r / tile)
+    out = ((k - 0.004, z * 0.97, 0.97), (k + fringe * 0.4, z * 0.5, 0.6), (r, 0.0012, 0.02))
+    net([[(d * math.cos(a), d * math.sin(a), h) for a in turn] for d, h, _ in out], yarn, uv=[[(times * a / (2 * math.pi), v) for a in turn] for *_, v in out], turned=True)
 
 
 @shape
@@ -273,11 +270,11 @@ def game_table(size, of="table-dark", board="chessboard", line=None, part=0.74, 
     thin, broad = leg
     for sx in (-1, 1):
         for sy in (-1, 1):
-            rows = []
+            rows = [[(sx * at, sy * at, 0.0)] * 8]  # its foot is shut
             for d, z in ((thin - 0.0015, 0.0), (thin, 0.003), (broad + 0.003, under - apron - shoulder - 0.004), (broad + 0.002, under - apron - shoulder), (broad - 0.004, under - apron - shoulder + 0.001), (broad + 0.001, under - apron), (broad + 0.001, under)):
                 e = d * 0.88
                 rows.append([(sx * at + x, sy * at + y, z) for x, y in ((d, -e), (d, e), (e, d), (-e, d), (-d, e), (-d, -e), (-e, -d), (e, -d))])
-            net(rows, of, ring=True, turned=True, smooth=False)
+            net(rows, of, ring=True, smooth=False)
     for s in (-1, 1):
         for x0, x1, y0, y1 in ((-at + broad, at - broad, s * at - 0.009, s * at + 0.009), (s * at - 0.009, s * at + 0.009, -at + broad, at - broad)):
             soft_box(x0, x1, y0, y1, under - apron, under, of, 0.002)
@@ -299,7 +296,7 @@ def dish_lamp(size, of="brass", glass="opal", clips=3):
         a = math.radians(180 + 360 / clips * i)
         spot = lambda f, d: Vector((r * f * math.cos(a), -deep * d, r * f * math.sin(a)))
         tube([spot(0.38, 0.08), spot(0.9, 0.12), spot(1.02, 0.2), spot(1.025, 0.36), spot(0.985, 0.42)], [0.004, 0.004, 0.0045, 0.0045, 0.0035], of, sides=6, caps=True, flat=1.7)
-    return {"bulb": [0, 0, round(deep * 0.5, 4)], "radius": 0.05, "blocks": []}
+    return {"bulb": [0, 0, round(deep * 0.5, 4)], "radius": round(r * 0.6, 3), "blocks": []}
 
 
 @shape

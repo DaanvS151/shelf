@@ -1,7 +1,7 @@
 /** From the description of a room (see /twin) to the room as somebody stands in it (place.ts): only numbers, no names of rooms. */
 import { Matrix4, Vector3 } from 'three';
 import type { Unit } from '../data/types';
-import type { Block, Place, Sight, Standing, Three } from './place';
+import type { Block, Corner, Place, Sight, Standing, Three } from './place';
 
 /** What a description says that decides where you can stand and what is worth seeing. The rest of it is for others. */
 export interface Plan {
@@ -15,7 +15,7 @@ export interface Plan {
   things?: PlanThing[];
   /** Kinds of things that a photo of the shelves shows, but that don't stand there: they stood before them, and have gone. */
   without?: string[];
-  /** Where you can stand; `first` is where you come in, `first-wide` on a screen that is wider than high. */
+  /** Where you can stand; `first` is where you come in, `first-wide` on a screen that is wider than high. One that `shows` things is where a tap on them takes you. */
   views?: Record<string, Standing>;
 }
 export interface PlanThing {
@@ -74,6 +74,7 @@ export function placeFrom({ box, openings = [], solids = [], beams, things = [],
   const pictures = known.filter((t) => HANGS.includes(t.kind)).map((t): Sight => ({ id: t.id, name: 'picture', at: middleOf(t), wide: t.size[0], high: t.size[1], yaw: (-(t.turn ?? 0) * Math.PI) / 180 }));
   const sights = [...holes, ...pictures];
 
+  const worth = [...lamps, ...known.filter((t) => t.size[1] > FLAT && Math.max(...t.size) >= LARGE).map(middleOf)];
   const tilted = new Matrix4().makeRotationZ(-Math.atan(box.slope));
   const long = Math.hypot(1, box.slope) * (box.right - box.left);
   return {
@@ -85,7 +86,9 @@ export function placeFrom({ box, openings = [], solids = [], beams, things = [],
       ...(beams?.at ?? []).map((z, n) => blockOf(`beam-${n}`, [0, -beams!.deep, -beams!.wide / 2, long, 0, beams!.wide / 2], tilted.clone().setPosition(box.left, box.ceiling, z))),
     ],
     walls: solids.map((s) => blockOf(s.id, [s.x[0], s.y[0], s.z[0], s.x[1], s.y[1], s.z[1]], new Matrix4())),
-    marks: marksOf(outline, sights, [...lamps, ...known.filter((t) => t.size[1] > FLAT && Math.max(...t.size) >= LARGE).map(middleOf)]),
+    marks: marksOf(outline, sights, worth),
+    things: worth,
+    corners: Object.entries(views ?? {}).flatMap(([id, v]): Corner[] => (v.shows ? [{ ...v, id, shows: v.shows }] : [])),
     first: views?.first,
     wide: views?.['first-wide'],
   };

@@ -141,7 +141,7 @@ def wants(r, source: str, lamps: dict):
     """All that this source depends on besides the shell. Another bulb is only a number (`bulb`)."""
     kind, _, n = source.partition("-")
     if kind == "lamp":
-        return [r.ROOM.get("mirrors"), [lamps[n]["light"][k] for k in ("at", "radius", "aim", "narrow") if k in lamps[n]["light"]], [round(v, 4) for row in r.place_of(lamps[n]) for v in row]]
+        return [r.ROOM.get("mirrors"), [lamps[n]["light"][k] for k in ("at", "radius", "aim", "narrow", "soft") if k in lamps[n]["light"]], [round(v, 4) for row in r.place_of(lamps[n]) for v in row]]
     sky = [] if n else [[o.get("sky") for o in r.ROOM["openings"]], r.ROOM.get("skylight")]
     return [{k: v for k, v in r.ROOM["window"].items() if k != "dusk"}, r.ROOM.get("doors"), r.ROOM.get("mirrors"), r.ROOM["suns"][int(n)] if n else None, *sky]
 
@@ -425,7 +425,7 @@ def looks(r, *objects) -> dict:
     out = {}
     for name in sorted({m.name.partition("@")[0] for ob in objects for m in ob.data.materials}):
         about = r.MATERIALS[name]
-        look = out[name] = {"rough": 0.7} | {k: about[k] for k in ("colour", "rough", "metal", "slope", "tone", "often", "wire", "sheen") if k in about}
+        look = out[name] = {"rough": 0.7} | {k: about[k] for k in ("colour", "rough", "metal", "slope", "tone", "often", "wire", "sheen", "sheer", "dims", "own") if k in about}
         if "colour" not in about:
             look["image"] = about.get("image", name)
             if "tint" in about:

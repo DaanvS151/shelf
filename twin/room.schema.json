@@ -71,7 +71,10 @@
           "type": "object", "required": ["watts", "colour"], "additionalProperties": false,
           "properties": {"watts": {"type": "number"}, "colour": {"$ref": "#/$defs/point"}, "at": {"$ref": "#/$defs/point"}, "radius": {"type": "number"}, "late": {"type": "boolean", "description": "Stays on at night"}, "day": {"type": "number", "description": "How far it is on by day, against 1 in the evening: for a room with little daylight"},
             "aim": {"$ref": "#/$defs/point", "description": "Which way its shade points, in the thing's own axes; without it the light goes all ways"},
-            "narrow": {"type": "number", "description": "With `aim`: the light falls off as the cosine to this power, and nothing goes backwards"}}
+            "narrow": {"type": "number", "description": "With `aim`: the light falls off as the cosine to this power, and nothing goes backwards"},
+            "haze": {"type": "number", "description": "How much it dazzles, against 1: less behind thick glass"},
+            "soft": {"type": "number", "description": "With `aim`: so much spills over the rim of its shade"},
+            "evening": {"type": "number", "description": "How far it is on in the evening, where another lamp leads"}}
         }
       }
     }
@@ -85,7 +88,7 @@
       "description": "Places to stand. `fov`: degrees from top to bottom; or `across`: degrees from left to right that have to be in the picture, looking level with the point in the middle, as the app does. `first` is where you come in, `first-wide` on a screen that is wider than high.",
       "additionalProperties": {
         "type": "object", "required": ["eye", "look"], "additionalProperties": false,
-        "properties": {"eye": {"$ref": "#/$defs/point"}, "look": {"$ref": "#/$defs/point"}, "fov": {"type": "number"}, "across": {"type": "number"}, "cut": {"type": "boolean", "description": "A small room: the bookcase may run out of the picture"}, "shape": {"type": "number"}, "shift": {"type": "number"}, "roll": {"type": "number", "description": "How far the camera is turned to the right, in degrees"}}
+        "properties": {"eye": {"$ref": "#/$defs/point"}, "look": {"$ref": "#/$defs/point"}, "fov": {"type": "number"}, "across": {"type": "number"}, "cut": {"type": "boolean", "description": "A small room: the bookcase may run out of the picture"}, "shape": {"type": "number"}, "shift": {"type": "number"}, "shows": {"type": "array", "items": {"type": "string"}, "description": "Things of which this is the view: a tap on one of them takes you there"}, "roll": {"type": "number", "description": "How far the camera is turned to the right, in degrees"}}
       }
     },
     "box": {

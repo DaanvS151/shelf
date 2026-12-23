@@ -6,8 +6,8 @@
  */
 import type { Angle } from './decor/kit';
 import {
-  aimed, along, approach, aside, atShelf, backOff, between, bow, clamp, EYE, eyeAt, facing, firstView, GLANCE, heightOf, KEYS, level, lookFrom, middle, mix, NEAR, onCase, pitchLimits, project, rayAt, reach, roofAt, SHELVES, SPINES, shelfLimits,
-  shelfPose, sightAt, smooth, squareOn, standBefore, turnLimits, walkTo, walled, wayRound, type Lens, type Place, type Pose, type Sight, type Three,
+  aimed, along, approach, aside, atShelf, backOff, between, bow, clamp, cornerView, EYE, eyeAt, facing, firstView, GLANCE, heightOf, KEYS, level, lookFrom, middle, mix, NEAR, onCase, pitchLimits, project, rayAt, reach, roofAt, SHELVES, SPINES, shelfLimits,
+  shelfPose, sightAt, smooth, squareOn, standBefore, turnLimits, walkTo, walled, wayRound, type Corner, type Lens, type Place, type Pose, type Sight, type Three,
 } from './place';
 
 const DEGREE = Math.PI / 180;
@@ -295,6 +295,20 @@ export class Body {
     this.look(sight.at, Infinity);
     this.before = sight.id; // from here you see it as well as you can: once more is back
   }
+
+  /** To where you see a corner of the room best; once more: back again. Tells whether you go. */
+  toCorner(corner: Corner): boolean {
+    const to = cornerView(this.place!, this.then, corner);
+    if (!to) return false;
+    if (this.before === corner.id) this.home();
+    else {
+      this.go(to, PACE.room);
+      this.before = corner.id;
+    }
+    return true;
+  }
+  /** Whether you stand in that view. */
+  standsBefore = (id: string) => this.before === id;
 
   /** To a spot on the floor. */
   toFloor(x: number, z: number) {

@@ -1524,12 +1524,17 @@ export class Stage {
     const seen = eyes.intersectObject(room!.group, true).find((h) => !steps(h.object) && !(h.object instanceof Sprite));
     const wall = reach(place, from, d);
     const near = Math.min(seen?.distance ?? Infinity, wall);
-    // A lamp: it goes on or off.
-    if (room!.lamps.some((lamp) => {
-      const to = lamp.at.clone().sub(ray.origin);
+    const lamp = room!.lamps.find((l) => {
+      const to = l.at.clone().sub(ray.origin);
       const t = to.dot(ray.direction);
       return t > 0 && t < near + 0.3 && to.addScaledVector(ray.direction, -t).length() < 0.2;
-    })) return this.hooks.light();
+    });
+    // A thing that belongs to a corner: you go there. Once you are there a lamp goes on or off.
+    const met = between(place, ray.origin.toArray() as Three, along(from, d, near + 0.03));
+    if (lamp) met.add(lamp.id);
+    const corner = place.corners.find((c) => c.shows.some((id) => met.has(id)));
+    if (corner && !(lamp && body.standsBefore(corner.id)) && body.toCorner(corner)) return;
+    if (lamp) return this.hooks.light();
     const sight = sightAt(place, from, d, near);
     if (sight) return body.toSight(sight);
     const at = along(from, d, near);

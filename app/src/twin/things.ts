@@ -72,6 +72,15 @@ export class Things {
         edged = true;
       }
     }
+    const under = feet(file.blocks, thing.scale);
+    if (under) {
+      const dark = new MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false, vertexColors: true, toneMapped: false });
+      const mesh = new Mesh(under, dark);
+      const aside = this.room.aside(footOf(thing, things));
+      mesh.onBeforeRender = () => void (dark.opacity = 1 - aside.value); // it goes along with what stands on it
+      this.kept.push(under, dark);
+      group.add(mesh);
+    }
     if (thing.light && lamp) group.add(this.glass(thing.light, lamp.gives));
     group.matrixAutoUpdate = false;
     this.made.set(thing.id, { group, blocks: file.blocks, rods: file.rods });
@@ -102,7 +111,7 @@ export class Things {
         const [a, b] = [new Vector3(ax, ay, az), new Vector3(bx, by, bz)];
         const along = b.clone().sub(a);
         const middle = new Matrix4().makeRotationFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), along.clone().normalize())).setPosition(a.add(b).divideScalar(2));
-        blocks.push({ to: group.matrix.clone().multiply(middle).invert(), half: new Vector3(r, (along.length() + r) / 2, r), solid: 1, rod: true });
+        blocks.push({ to: group.matrix.clone().multiply(middle).invert(), half: new Vector3(r, (along.length() + Math.min(r, 0.04)) / 2, r), solid: 1, rod: true });
       }
       for (const [x0, y0, z0, x1, y1, z1, solid = 1] of rods ? [] : own) {
         if (y1 - y0 < FLAT) continue; // a rug takes no light from what stands round it
@@ -117,7 +126,7 @@ export class Things {
   }
 
   /** The haze of light round a lamp, and the bulb if you see it: what else shines is a thin material. */
-  private glass({ at, bulb, face, aim = [0, -1, 0] }: NonNullable<ThingAt['light']>, gives: Vector3): Group {
+  private glass({ at, bulb, face, haze: dazzles = 1, aim = [0, -1, 0] }: NonNullable<ThingAt['light']>, gives: Vector3): Group {
     const keep = <T extends { dispose: () => void }>(thing: T) => (this.kept.push(thing), thing);
     const { mood } = this.room;
     const lamp = new Group();
@@ -150,7 +159,7 @@ export class Things {
       ray.direction.divideScalar(far);
       const seen = !walls.some((w) => (ray.intersectBox(w, hit)?.distanceTo(ray.origin) ?? Infinity) < far);
       const turned = looks ? Math.min(1, Math.max(0, 0.15 + 1.2 * looks.dot(lamp.worldToLocal(eye.copy(ray.origin)).normalize()))) : 1;
-      haze.opacity = seen ? Math.min(1, 0.9 * gives.x) * turned : 0;
+      haze.opacity = seen ? Math.min(1, 0.9 * gives.x) * turned * dazzles : 0;
       // It hangs in the air before the lamp, equally large to the eye: otherwise a ceiling cuts it off in a straight line.
       lamp.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
       const nearer = Math.min(0.9 / eye.length(), 0.4);
@@ -193,6 +202,34 @@ function contact(geometry: BufferGeometry): BufferGeometry {
   line.setAttribute('color', new Float32BufferAttribute([0.55, 0].flatMap((dark) => Array(sides).fill([1, 1, 1, dark]).flat()), 4));
   line.setIndex(Array.from({ length: sides }, (_, a) => [a, (a + 1) % sides, a + sides, (a + 1) % sides, ((a + 1) % sides) + sides, a + sides]).flat());
   return line;
+}
+
+const RUG = 0.0115; // how high a foot may stand on the floor or on a rug
+/** Where a thin foot touches the floor it is dark: a tight round spot that fades. The wide shade under it all is worked out in glow.ts. */
+function feet(blocks: ThingFile['blocks'], scale = 1): BufferGeometry | undefined {
+  const spots = blocks.filter(([x0, y0, z0, x1, y1, z1]) => y0 < 0.01 && y1 > 0.1 && Math.max(x1 - x0, z1 - z0) < 0.12);
+  if (!spots.length) return undefined;
+  const sides = 14;
+  const [at, dark, index]: number[][] = [[], [], []];
+  spots.forEach(([x0, , z0, x1, , z1], n) => {
+    const [r, x, z] = [(x1 - x0 + z1 - z0) / 4, (x0 + x1) / 2, (z0 + z1) / 2];
+    for (const [out, much] of [[0, 0.6], [r, 0.6], [r + 0.014, 0.26], [r + 0.045, 0]])
+      for (let k = 0; k < sides; k++) {
+        const a = (k / sides) * 2 * Math.PI;
+        at.push(x + out * Math.cos(a), RUG / scale, z + out * Math.sin(a));
+        dark.push(1, 1, 1, much);
+      }
+    for (let ring = 0; ring < 3; ring++)
+      for (let k = 0; k < sides; k++) {
+        const [a, b] = [(n * 4 + ring) * sides + k, (n * 4 + ring) * sides + ((k + 1) % sides)];
+        index.push(a, b, a + sides, b, b + sides, a + sides);
+      }
+  });
+  const under = new BufferGeometry();
+  under.setAttribute('position', new Float32BufferAttribute(at, 3));
+  under.setAttribute('color', new Float32BufferAttribute(dark, 4));
+  under.setIndex(index);
+  return under;
 }
 
 /** Frosted glass as it is lit from the window side: light at the top left, darker round the edge. */

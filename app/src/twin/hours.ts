@@ -79,16 +79,16 @@ export function landsAt({ lands }: Opening, hour: number): Vector3 {
 }
 
 /** Gives a room the light of this hour, and says how much each source gives. `suns`: the hours the light of the sun was baked for. */
-export function tune(mood: Moods, hour: number, { opening, suns = [], lamps = [] }: { opening?: Opening; suns?: number[]; lamps?: { name: string; late?: boolean; day?: number }[] } = {}): Shares {
+export function tune(mood: Moods, hour: number, { opening, suns = [], lamps = [] }: { opening?: Opening; suns?: number[]; lamps?: { name: string; late?: boolean; day?: number; evening?: number }[] } = {}): Shares {
   hour = ((hour % 24) + 24) % 24;
   const [[, a], [, b], t] = around(KEYS, hour);
   const three = (key: 'sky' | 'sun' | 'outside' | 'eye') => a[key].map((v, n) => between(v, b[key][n], t)) as Three;
   mood.evening.value = between(a.evening, b.evening, t);
   const sky = three('sky').map((v) => v * between(1, opening?.dusk ?? 1, mood.evening.value)) as Three;
   const shares: Shares = new Map([['sky', sky]]);
-  for (const { name, late, day = 0 } of lamps) {
+  for (const { name, late, day = 0, evening = 1 } of lamps) {
     const key = late ? 'late' : 'lamp';
-    const on = Math.max(between(a[key], b[key], t), day * (1 - mood.evening.value));
+    const on = Math.max(between(a[key], b[key], t) * evening, day * (1 - mood.evening.value));
     shares.set(name, LAMP.map((v) => between(WARM, v, mood.evening.value) * on) as Three);
   }
   mood.sky.value.set(...sky);

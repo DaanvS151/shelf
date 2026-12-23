@@ -81,7 +81,7 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
   const corners = place.outline.map(([x, y]): Three => [x, y, 0]);
 
   it.each([['a phone', phone], ['a small phone', { ...phone, width: 360, height: 678, aim: 534 }], ['a laptop', laptop]])('both whole views show the whole bookcase, on %s', (_, lens) => {
-    const cut = lens.width > lens.height && place.wide?.cut; // a small room says so itself
+    const cut = (lens.width > lens.height ? place.wide : place.first)?.cut; // a small room says so itself
     for (const p of [...(cut ? [] : [firstView(place, lens)]), squareOn(place, lens)]) {
       inside(place, p);
       for (const c of corners) {
@@ -606,6 +606,35 @@ describe('from a description', () => {
   });
   it('what is taken away changes nothing else', () => {
     const less = placeFrom({ ...plan, things: [] }, boxesOf, unit);
-    expect({ ...less, blocks: place.blocks, marks: open.marks, walls: [] }).toEqual({ ...open, walls: [] });
+    expect({ ...less, blocks: place.blocks, marks: open.marks, things: open.things, walls: [] }).toEqual({ ...open, walls: [] });
+  });
+});
+
+describe.each(rooms.filter(({ place }) => place.corners.length))('the corners of $name', ({ place }) => {
+  it.each([['a phone', phone], ['a laptop', laptop]])('are a view of what they are of, on %s', (_, lens) => {
+    for (const corner of place.corners) {
+      const body = bodyIn(place, lens);
+      expect(body.toCorner(corner)).toBe(true);
+      const p = body.goal;
+      inside(place, p);
+      for (const b of place.blocks.filter(({ group }) => corner.shows.includes(group))) {
+        const m = b.to;
+        const by = -1 / (m[0] ** 2 + m[1] ** 2 + m[2] ** 2);
+        const [x, , deep] = project(p, lens, [0, 4, 8].map((n) => (m[n] * m[12] + m[n + 1] * m[13] + m[n + 2] * m[14]) * by) as Three);
+        expect([b.group, deep > 0 && x > 0 && x < lens.width]).toEqual([b.group, true]);
+      }
+      expect(body.standsBefore(corner.id)).toBe(true);
+      body.toCorner(corner); // once more: back
+      expect(run(body).at).toBe('first');
+    }
+  });
+
+  it('are left alone when a thing stands where you would stand', () => {
+    for (const corner of place.corners) {
+      const [x, , z] = corner.eye;
+      const chest = { group: 'chest', half: [0.2, 0.4, 0.2] as Three, to: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -0.4, -z, 1] };
+      const body = bodyIn({ ...place, blocks: [...place.blocks, chest] });
+      expect(body.toCorner(corner)).toBe(false);
+    }
   });
 });

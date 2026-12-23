@@ -133,7 +133,7 @@ void main() {
     float solid = abs(halves[b].w);
     vec3 q = normalize(mat3(blocks[b]) * n);
     float reach = length(h);
-    if (length(max(abs(p) - h, 0.0)) < reach * 3.0) open *= 1.0 - 0.9 * solid * covered(p + q * 0.002, q, h);
+    if (length(max(abs(p) - h, 0.0)) < reach * 3.0) open *= 1.0 - solid * covered(p + q * 0.002, q, halves[b].w < 0.0 ? h * vec3(0.8, 1.0, 0.8) : h); // the square in a round
     for (int l = 0; l < 2; l++) {
       if (lamps[l].w <= 0.0) continue;
       vec3 to = (blocks[b] * vec4(lamps[l].xyz, 1.0)).xyz - p;
@@ -157,7 +157,7 @@ void main() {
     float deep = -vWorld.z, front = t.b * 0.5, back = t.a * 0.5;
     float behind = smoothstep(front - 0.015, front + 0.05, deep);
     // Behind the books only what comes over them arrives; before them they stand like a wall.
-    open = mix(1.0 - 0.45 * t.r * smoothstep(0.05, 0.0, front - deep), 1.0 - 0.93 * smoothstep(0.0, 0.95, mix(t.g, t.r, 0.5)), behind);
+    open = mix(1.0 - 0.45 * t.r * smoothstep(0.05, 0.0, front - deep), 1.0 - 0.93 * smoothstep(0.0, 0.95, mix(t.g, t.r, 0.2)), behind);
   }
   gl_FragColor = vec4(max(open, 0.01));
 }`;

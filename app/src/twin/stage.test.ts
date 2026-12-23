@@ -102,7 +102,7 @@ describe('sharp spines', () => {
     const look = vi.fn();
     const body = new Body();
     const lens = { width: 412, height: 860, top: 0, bottom: 0, right: 0, aim: 660 };
-    Object.assign(body, { place: { width: 1.8, height: 2, outline: [[0, 0], [1.8, 0], [1.8, 2], [0, 2]], left: -1, right: 3, back: 4, ceiling: 2.6, slope: 0, sights: [], blocks: [], walls: [], marks: [] }, now: lens, then: lens });
+    Object.assign(body, { place: { width: 1.8, height: 2, outline: [[0, 0], [1.8, 0], [1.8, 2], [0, 2]], left: -1, right: 3, back: 4, ceiling: 2.6, slope: 0, sights: [], blocks: [], walls: [], marks: [], things: [], corners: [] }, now: lens, then: lens });
     body.toShelf(0.4, 1, 0.8);
     body.arrive();
     body.grab(300, 430, 0);

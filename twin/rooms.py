@@ -22,6 +22,7 @@ import bmesh  # isort: skip
 import jsonschema
 import numpy as np
 from mathutils import Matrix, Vector
+from shapely.affinity import translate
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -302,9 +303,11 @@ def up(points) -> list[tuple[float, float]]:
 def carcass():
     about = ROOM["bookcase"]
     outline = Polygon(up(UNIT["outline"]))
+    if 0 < (gap := -ROOM["box"]["left"]) < 0.01:  # no slit of light between it and the wall
+        outline = outline.union(translate(outline, -gap - 0.001))
     holes = unary_union([Polygon(up(c["polygon"])) for c in UNIT["compartments"]])
     frame = outline.difference(holes)
-    k = W / about["of"]  # what follows was read off a survey with this width
+    k = W / MM / about["of"]  # what follows was read off a survey with this width
     posts = unary_union([box(a * k * MM, -1, b * k * MM, H + 1) for a, b in about["posts"]])
     if lid := about.get("lid"):
         # a wide board lies along the slope, on top of what was measured
@@ -315,8 +318,9 @@ def carcass():
         plank = slope.difference(holes).difference(posts.intersection(box(-1, -1, 3, b + lid)))
         board(plank, about["paint"], -0.004, D, "case", (1, 0, -steep))
         frame = frame.difference(plank)
-    board(frame.intersection(posts), about["paint"], -0.002, D, "case", (0, 0, 1))
-    board(frame.difference(posts), about["paint"], 0.001, D, "case", (1, 0, 0))
+    whole = lambda s: s.buffer(-0.003, join_style="mitre").buffer(0.003, join_style="mitre")  # no slivers where saw cuts just miss each other
+    board(whole(frame.intersection(posts)), about["paint"], -0.002, D, "case", (0, 0, 1))
+    board(whole(frame.difference(posts)), about["paint"], 0.001, D, "case", (1, 0, 0))
     front = Vector((W / 2, -3, H / 2))
     flat(outline.buffer(-0.001), lambda x, z: Vector((x, D - 0.006, z)), about["back"], front, "case", (1, 0, 0))
     for patch in about.get("patches", []):
@@ -409,20 +413,22 @@ def light(source: str):
         given = thing["light"]
         ob = lamp("POINT", "lamp", place_of(thing) @ at(*given["at"]), given["watts"], given["colour"], given["radius"])
         if "aim" in given:
-            shaded(ob, place_of(thing).to_3x3() @ at(*given["aim"]), given.get("narrow", 1))
+            shaded(ob, place_of(thing).to_3x3() @ at(*given["aim"]), given.get("narrow", 1), given.get("soft", 0))
 
 
-def shaded(ob, aim: Vector, narrow: float):
-    """Out of a cup the light falls off as the cosine to a power, and nothing goes backwards."""
+def shaded(ob, aim: Vector, narrow: float, soft: float):
+    """Out of a cup the light falls off as the cosine to a power, and nothing goes backwards; `soft` is what still spills over its rim."""
     data = ob.data
     data.use_nodes = True
     nodes, links = data.node_tree.nodes, data.node_tree.links
-    way, dot, only, power = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeVectorMath"), nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath")
-    dot.operation, only.operation, power.operation = "DOT_PRODUCT", "MAXIMUM", "POWER"
+    way, dot, spill, only, power = nodes.new("ShaderNodeNewGeometry"), nodes.new("ShaderNodeVectorMath"), nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath")
+    dot.operation, spill.operation, only.operation, power.operation = "DOT_PRODUCT", "MULTIPLY_ADD", "MAXIMUM", "POWER"
+    spill.inputs[1].default_value, spill.inputs[2].default_value = 1 / (1 + soft), soft / (1 + soft)
     dot.inputs[1].default_value = aim.normalized()  # `Incoming` of a lamp is the way from it to what it lights
     only.inputs[1].default_value, power.inputs[1].default_value = 0, narrow
     links.new(way.outputs["Incoming"], dot.inputs[0])
-    links.new(dot.outputs["Value"], only.inputs[0])
+    links.new(dot.outputs["Value"], spill.inputs[0])
+    links.new(spill.outputs[0], only.inputs[0])
     links.new(only.outputs[0], power.inputs[0])
     shine = next(n for n in nodes if n.type == "EMISSION")
     links.new(power.outputs[0], shine.inputs["Strength"])

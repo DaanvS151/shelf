@@ -52,6 +52,8 @@ export interface Lamp {
   late?: boolean;
   /** How far it is on by day, in a room that has little daylight. */
   day?: number;
+  /** And how far in the evening, where another lamp leads. */
+  evening?: number;
   /** Whether it is in the room; how far it is on (0 to 1) follows softly. */
   there: boolean;
   on: number;
@@ -171,7 +173,7 @@ export class Lighting {
   /** And of everything else, for later in the day. */
   rest = () => this.fetch([...this.tuned(this.hour).keys()]);
 
-  private tuned = (hour: number) => tune(this.mood, hour, { opening: this.room.window, suns: this.suns, lamps: this.room.lamps.map(({ id, late, day }) => ({ name: `lamp-${id}`, late, day })) });
+  private tuned = (hour: number) => tune(this.mood, hour, { opening: this.room.window, suns: this.suns, lamps: this.room.lamps.map(({ id, late, day, evening }) => ({ name: `lamp-${id}`, late, day, evening })) });
 
   private async fetch(names: string[]) {
     await Promise.all(names.map((name) => {
