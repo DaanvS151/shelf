@@ -271,8 +271,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: max(6px, env(safe-area-inset-top)) 6px 6px;
-  border-bottom: 1px solid var(--line);
+  padding: max(4px, env(safe-area-inset-top)) 6px 4px;
 }
 .chat__who {
   display: flex;
@@ -282,7 +281,7 @@
   min-width: 0;
   color: inherit;
 }
-.chat__who > span:nth-child(2) {
+.chat__who > span {
   display: grid;
   min-width: 0;
 }
@@ -300,23 +299,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.chat__who > svg {
-  flex: none;
-  width: 18px;
-  margin-left: -6px;
-  color: var(--ink-2);
-}
-/* A small phone needs the room for the name; the faces are below as well. A long name takes two lines. */
-@media (max-width: 380px) {
-  .chat__who .face + .face,
-  .chat__who > svg {
-    display: none;
-  }
-  .chat__who h1 {
-    line-height: 1.1;
-    white-space: normal;
-  }
-}
 .chat__said {
   position: relative; /* where a question stands is measured from here */
   overflow: hidden auto;
@@ -325,7 +307,7 @@
 .chat__said ol {
   display: grid;
   align-content: end;
-  gap: 14px;
+  gap: 26px;
   max-width: 760px;
   min-height: 100%;
   margin-inline: auto;
@@ -355,94 +337,78 @@
   object-fit: cover;
 }
 .said {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  column-gap: 10px;
   animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-.said > div {
-  justify-self: start;
-  max-width: 100%;
-}
 .said b {
-  font: 650 14px/1.3 var(--ui);
+  font: 650 15px/1.3 var(--ui);
 }
 .said__who {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  color: var(--ink-2);
 }
 .said .said__who {
-  margin: 0 0 3px 2px;
+  margin-bottom: 4px;
+}
+.said__who button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  color: inherit;
+  text-align: left;
+  opacity: 1;
 }
 .said__who b {
   color: light-dark(color-mix(in oklab, var(--cloth), #000 16%), color-mix(in oklab, var(--cloth), #fff 46%));
 }
+.said__who small {
+  font-size: 14.5px;
+}
+/* What they say stands on the page itself: only the reader's own words are in a balloon. */
 .said > div > p {
   display: grid;
   gap: 0.6em;
   width: fit-content;
-  padding: 10px 15px 11px;
-  border-radius: 4px 17px 17px;
-  background: var(--card);
-  box-shadow: 0 1px 2px rgb(10 25 40 / 0.13);
-  font: 450 17.5px/1.45 var(--title);
+  max-width: 100%;
+  font: 450 17.5px/1.5 var(--title);
   text-wrap: pretty;
 }
-/* An answer to one of the others hangs on what that one said, held by a small face: the one it is for. */
+/* An answer to what stands right above it. */
 .said.hangs {
-  position: relative;
-  margin: -24px 0 0 14px;
-}
-.said:has(+ .hangs) > div > p {
-  padding-bottom: 26px;
-}
-.hangs:has(+ .hangs) > div > p {
-  padding-bottom: 10px;
-}
-.hangs > div {
-  position: relative;
-  padding: 9px 15px 11px 20px;
-  border-radius: 17px;
-  outline: 3px solid var(--bg);
-  background: var(--card);
-}
-.hangs > div > p {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-.hangs .said__who {
-  margin-left: 0;
-}
-.hangs .said__who .face {
-  position: absolute;
-  top: -11px;
-  left: -13px;
-  outline: 3px solid var(--bg);
-}
-.said > :is(.mentioned, .wished) {
-  grid-column: 2;
+  margin-top: -6px;
 }
 .said .mentioned {
-  margin-right: calc(-1 * var(--side));
-  padding: 8px var(--side) 2px 0;
-  scroll-padding-inline: 0;
+  margin-inline: calc(-1 * var(--side));
+  padding: 10px var(--side) 0;
 }
-.said .mentioned.is-one li {
-  flex-basis: min(100%, 340px);
+.said .mentioned li {
+  flex-basis: auto;
+  max-width: min(84%, 320px);
+}
+.said .mentioned a {
+  min-height: 52px;
+  padding: 5px 14px 5px 7px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.said .mentioned b {
+  font-size: 15px;
+}
+.said .mentioned .cover {
+  zoom: 0.75;
 }
 .said--soon {
-  grid-template-columns: auto 1fr;
-  align-items: center;
+  margin-top: -8px;
 }
-.said--soon p {
+.said.said--soon p {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 38px;
+  min-height: 32px;
   color: var(--ink-2);
-  font-size: 14.5px;
+  font: 450 14.5px/1.4 var(--ui);
 }
 .dots {
   display: block;
@@ -564,14 +530,6 @@
 .chat__room .face {
   display: block;
 }
-.chat__chips {
-  flex-wrap: nowrap;
-  max-width: calc(100% + 20px);
-  margin-inline: -10px;
-  padding-inline: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
 .chat__down {
   position: absolute;
   right: 14px;
@@ -585,23 +543,29 @@
   left: auto;
   right: -1px;
 }
-.chat__chips > * {
-  flex: none;
-}
 .composer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 0 2px;
   width: 100%;
+  padding: 4px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.composer:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
 }
 .composer textarea {
   flex: 1;
   width: auto;
   min-width: 0;
   max-height: calc(5 * 1.4em + 24px);
-  padding: 11px 18px;
-  border-radius: 24px;
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 0;
+  background: none;
   line-height: 1.4;
   resize: none;
   overscroll-behavior: contain;
@@ -612,9 +576,9 @@
   white-space: nowrap;
 }
 .composer__go {
-  width: 48px;
-  height: 48px;
-  margin-left: 4px;
+  width: 44px;
+  height: 44px;
+  align-self: end;
   background: var(--action);
   color: var(--on-action);
 }
@@ -832,7 +796,7 @@
   .chat__top {
     padding-block: max(2px, env(safe-area-inset-top)) 2px;
   }
-  .chat__who > .faces .face {
+  .chat__who .face {
     width: 34px;
     height: 34px;
   }
@@ -842,7 +806,6 @@
   .chat__foot {
     padding-block: 4px calc(5px + env(safe-area-inset-bottom));
   }
-  .chat__chips,
   .chat__room,
   .opening__tap {
     display: none;

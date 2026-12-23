@@ -85,3 +85,21 @@ test('every screen fits, can be read by day and by night, and has buttons a fing
   }
   expect([...found].sort()).toEqual([]);
 });
+
+test('two fingers never zoom the page itself: in a 3D room there would be no way back', async ({ phone }) => {
+  const touch = await phone.context().newCDPSession(phone);
+  const pinch = async (on: Locator) => {
+    const { x, y, width, height } = (await on.boundingBox())!;
+    const fingers = (apart: number) => [-1, 1].map((side, id) => ({ x: x + width / 2 + (side * apart) / 2, y: y + height / 2, id }));
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(40) });
+    for (let apart = 55; apart <= 175; apart += 15) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(apart) });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await phone.waitForTimeout(200);
+    return phone.evaluate(() => visualViewport!.scale);
+  };
+  await phone.goto('/');
+  await expect(phone.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  const bar = phone.getByRole('navigation', { name: 'Main' });
+  expect(await pinch(bar.getByRole('link', { name: 'Library' }))).toBe(1);
+  expect(await pinch(phone.getByRole('main'))).toBe(1);
+});

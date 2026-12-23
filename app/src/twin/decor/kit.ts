@@ -149,6 +149,8 @@ export interface Stuff {
   /** Relief from a grey picture; `height` in metres from black to white. */
   relief?: { map: Texture; height: number };
   both?: boolean;
+  /** Cut out of paper along the edge of `map`: the edge is drawn soft, one pixel wide, however near or far it is. */
+  cut?: boolean;
   /** Below 1 it is see-through. Change `material.uniforms.solid.value` to fade. */
   solid?: number;
 }
@@ -217,8 +219,14 @@ vec3 dented(vec3 n) {
 void main() {
   vec3 base = colour * vTint;
   #ifdef HAS_MAP
+  #ifdef CUT_OUT
+  vec4 drawn = texture2D(map, vUv, 0.4); // a fine print, seen small: a little softer than the sharpest that fits
+  float edge = clamp((drawn.a - 0.5) / max(fwidth(drawn.a), 0.004) + 0.5, 0.0, 1.0);
+  if (edge < 0.01) discard;
+  #else
   vec4 drawn = texture2D(map, vUv);
   if (drawn.a < 0.5) discard;
+  #endif
   base *= drawn.rgb;
   #endif
   vec3 n = normalize(gl_FrontFacing ? vNormal : -vNormal);
@@ -256,6 +264,9 @@ void main() {
   // Looking for something else: it steps back, as the books do, however brightly it is lit.
   seen = mix(seen, min(seen, 1.0) * 0.14 + min(dot(seen, vec3(0.3, 0.55, 0.15)), 1.0) * 0.12, back);
   gl_FragColor = vec4(seen, solid);
+  #ifdef CUT_OUT
+  gl_FragColor.a *= edge;
+  #endif
   #ifdef STEPS_ASIDE
   if (aside > 0.99) discard;
   gl_FragColor.a *= 1.0 - aside;
@@ -307,6 +318,7 @@ export class Kit {
     const { where } = this;
     const defines: Record<string, string> = {};
     if (stuff.map) defines.HAS_MAP = '';
+    if (stuff.cut) defines.CUT_OUT = '';
     if (stuff.relief) defines.RELIEF = '';
     if (stuff.tinted) defines.TINTED = '';
     if (where.front) defines.STEPS_ASIDE = '';
@@ -337,7 +349,7 @@ export class Kit {
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
         side: stuff.both ? DoubleSide : FrontSide,
-        transparent: stuff.solid !== undefined || Boolean(where.front),
+        transparent: stuff.solid !== undefined || stuff.cut || Boolean(where.front),
       }),
     );
   }

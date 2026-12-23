@@ -1,5 +1,5 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
-import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronRight, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Camera, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
@@ -71,6 +71,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const [photo, setPhoto] = useState(chosen);
   useEffect(() => void (chosen = photo), [photo]);
   const field = useRef<HTMLTextAreaElement>(null);
+  /** They are about to say something: only then is it of use whom they can say it to. */
+  const [writing, setWriting] = useState(false);
   const topic = useMemo(() => subject(library, about), [library, about]);
   const now: Exchange = { ...talk, said: useInTurn(talk) };
   const lines = [...talk.past, now].filter((e) => e.heard || e.said.length || e.trouble);
@@ -183,12 +185,11 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
           <ArrowLeft />
         </button>
         <Link to={about ? `/librarians?about=${encodeURIComponent(about)}` : '/librarians'} className="chat__who">
-          <Faces room={room} size={40} />
+          {!many && <Face who={room[0].key} size={36} />}
           <span>
             <h1>{many ? 'The book club' : room[0].name}</h1>
-            <small>{many ? (room.length > 3 ? `${COUNT[room.length]} of them` : room.map((p) => p.called).join(', ')) : (room[0].from ?? 'Your librarian')}</small>
+            <small>{many ? (room.length > 3 ? `${COUNT[room.length]} librarians` : room.map((p) => p.called).join(', ')) : (room[0].from ?? 'Your librarian')}</small>
           </span>
-          <ChevronRight aria-hidden />
         </Link>
         <SoundButton />
         {lines.length > 0 && (
@@ -224,6 +225,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
                   topic={topicAt(n)}
                   speaker={exchange === now ? speaker : undefined}
                   answered={answered.has(exchange)}
+                  before={lines[n - 1]?.said.at(-1)?.who}
+                  onCall={busy ? undefined : call}
                   onAgain={busy ? undefined : () => (letGo(), (atEnd.current = true), talk.again(exchange))}
                 />
                 {n === last && news && (
@@ -242,11 +245,15 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             )}
             {talk.phase === 'thinking' && (
               <li className="said said--soon">
-                {many ? <Faces room={room} size={26} most={6} /> : <Face who={room[0].key} />}
                 <p>
                   <i className="dots" aria-hidden />
                   <span className={wait.line === 'One moment' ? 'unseen' : ''}>{wait.long ? `${wait.line}. You can look around; the answer will be here.` : wait.line}</span>
                 </p>
+              </li>
+            )}
+            {left.length > 0 && !busy && !fresh && (
+              <li>
+                <Chips questions={left} onAsk={send} />
               </li>
             )}
           </ol>
@@ -260,12 +267,11 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             {unseen && <i className="nav__badge nav__badge--news" aria-hidden />}
           </button>
         )}
-        {left.length > 0 && lines.length > 0 && !busy && !fresh && <Chips className="chat__chips" questions={left} onAsk={send} />}
-        {many && (
+        {many && (writing || (!lines.length && !busy)) && (
           <div className="chat__room" role="group" aria-label="Ask one of them">
             {room.map((p) => (
-              <button key={p.key} type="button" aria-label={`Ask ${p.name}`} onClick={() => call(p)}>
-                <Face who={p.key} size={42} speaking={speaker === p.key} />
+              <button key={p.key} type="button" aria-label={`Ask ${p.name}`} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => call(p)}>
+                <Face who={p.key} size={38} speaking={speaker === p.key} />
               </button>
             ))}
           </div>
@@ -308,6 +314,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
               ref={field}
               rows={1}
               value={text}
+              onFocus={() => setWriting(true)}
+              onBlur={() => setWriting(false)}
               // Enter sends. A phone's keyboard may only say so by putting in a new line.
               onChange={(e) => ((e.nativeEvent as InputEvent).inputType === 'insertLineBreak' ? send(text.trim()) : (talk.ear && talk.type(), setText(e.target.value)))}
               onKeyDown={(e) => {
@@ -355,8 +363,8 @@ function Topic({ topic: { key, title, book }, width = 22 }: { topic: Subject; wi
   );
 }
 
-const Chips = ({ questions, onAsk, className = '' }: { questions: string[]; onAsk: (question: string) => void; className?: string }) => (
-  <div className={`chips ${className}`}>
+const Chips = ({ questions, onAsk }: { questions: string[]; onAsk: (question: string) => void }) => (
+  <div className="chips">
     {questions.map((q) => (
       <button key={q} type="button" onClick={() => onAsk(plain(q))}>
         <Question of={q} />
@@ -379,15 +387,19 @@ interface LinesProps {
   speaker?: string;
   /** The answer below is for this one too. */
   answered: boolean;
+  /** Who spoke last before this. */
+  before?: string;
+  onCall?: (p: Persona) => void;
   onAgain?: () => void;
 }
 
 const carded = (exchange?: Exchange): Id[] => exchange?.said.flatMap((s) => [...s.books, ...(s.things ?? [])]) ?? [];
 
-function Lines({ library, exchange, cards: above, later, more, topic, speaker, answered, onAgain }: LinesProps) {
+function Lines({ library, exchange, cards: above, later, more, topic, speaker, answered, before, onCall, onAgain }: LinesProps) {
   const wishes = useMemo(() => wishesIn(library, exchange), [library, exchange]);
-  // A book has its card once: not again under every answer, and not right under its own cover.
-  const there: (Id | undefined)[] = [topic?.book?.work.id, ...above];
+  const many = persona.room.length > 1;
+  // A book has its card once: not again under every answer, and not when it is what they are talking about.
+  const there: (Id | undefined)[] = [subject(library, exchange.about)?.book?.work.id, ...above];
   const anew = (ids: Id[] = []) => ids.filter((id) => !there.includes(id));
   const { said } = exchange;
   const hanging = (n: number) => Boolean(said[n]?.to) && said[n].to === said[n - 1]?.who;
@@ -396,7 +408,7 @@ function Lines({ library, exchange, cards: above, later, more, topic, speaker, a
   const cardsAt = (n: number) => {
     let from = n;
     while (hanging(from)) from--;
-    return hanging(n + 1) || (writing && persona.room.length > 1) ? undefined : said.slice(from, n + 1);
+    return hanging(n + 1) || (writing && many) ? undefined : said.slice(from, n + 1);
   };
   return (
     <>
@@ -421,17 +433,18 @@ function Lines({ library, exchange, cards: above, later, more, topic, speaker, a
         const hangs = !exchange.slip && hanging(n);
         return (
           <li key={n} className={`said${turn.to ? ' is-reply' : ''}${hangs ? ' hangs' : ''}${exchange.slip ? ' on-slip' : ''}`} style={{ '--cloth': who.cloth } as CSSProperties}>
-            <Face who={who.key} speaking={speaker === who.key} />
             <div>
-              <span className="said__who">
-                <b>{who.name}</b>
-                {turn.to && (
-                  <>
-                    <span className="unseen">to {personaOf(turn.to).called}</span>
-                    <Face who={turn.to} size={26} />
-                  </>
-                )}
-              </span>
+              {!many && who.key === (n ? said[n - 1].who : before) ? (
+                <b className="unseen">{who.name}</b> // the only one there, and they know who it is
+              ) : (
+                <span className="said__who">
+                  <button type="button" aria-label={many ? `Ask ${who.name}` : undefined} disabled={!many || !onCall || !persona.room.includes(who)} onClick={() => onCall?.(who)}>
+                    <Face who={who.key} size={28} speaking={speaker === who.key} />
+                    <b>{who.name}</b>
+                  </button>
+                  {turn.to && <small>to {personaOf(turn.to).called}</small>}
+                </span>
+              )}
               <p>{exchange.slip ? <Written who={turn.who} text={turn.text} /> : turn.text ? <Words text={turn.text} /> : <i className="dots" aria-label={`${who.called} is about to speak`} />}</p>
             </div>
             {cards && (

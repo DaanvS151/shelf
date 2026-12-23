@@ -86,7 +86,7 @@ export class Paper {
     const plane = new PlaneGeometry(w * scale, h * scale).translate((w / 2 - foot) * scale, (h * scale) / 2, 0);
     const uv = plane.getAttribute('uv');
     for (let n = 0; n < uv.count; n++) uv.setXY(n, (x + uv.getX(n) * w) / wide, 1 - (y + (1 - uv.getY(n)) * h) / tall);
-    const mesh = this.kit.mesh(plane, this.kit.surface({ map, rough: 0.95, both: true }));
+    const mesh = this.kit.mesh(plane, this.kit.surface({ map, rough: 0.95, both: true, cut: true }));
     (mesh.material as ShaderMaterial).uniforms.colour.value.setScalar(this.much);
     mesh.renderOrder = 7;
     this.shapes.set(key, mesh);
