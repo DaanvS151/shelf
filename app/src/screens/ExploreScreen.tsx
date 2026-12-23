@@ -1,6 +1,6 @@
 /** The house in 3D: walk along the shelves, find a book, take it in your hand, sort them all. */
-import { ArrowLeft, ChevronRight, MapPin, Moon, RotateCw, Search, Sun, X, ZoomOut } from 'lucide-react';
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronRight, Footprints, LampDesk, MapPin, Moon, RotateCw, Search, Sun, Sunset, X, ZoomOut } from 'lucide-react';
+import { type CSSProperties, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { picture } from '../api';
 import { Empty, Link, placeLine, statusLine } from '../components/Bits';
 import { BookCover } from '../components/Cover';
@@ -16,7 +16,7 @@ import { keep } from '../lib/keep';
 import { change } from '../data/store';
 import { asTalk } from '../lib/slips';
 import { nameOf, persona, personaOf, PERSONAS, portrait } from '../lib/persona';
-import { cameBack, go, goBack, letGo, note, useCover } from '../lib/router';
+import { cameBack, go, letGo, note, stepBack, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { roundTheRoom } from '../lib/ornaments';
 import { canHear, goesOn, useTalk } from '../lib/talk';
@@ -26,8 +26,9 @@ import { printed, solidsOf, type Order, type Solid } from '../twin/arrange';
 import { LEVELS, PLAYS, type Table } from '../twin/decor/chess/levels';
 import type { Speech } from '../twin/decor/kit';
 import { kindOf } from '../twin/decor/kinds';
-import type { Time } from '../twin/light';
+import { hourNow, moodAt, type MoodName } from '../twin/hours';
 import { lately, leave, pictureOf, room, showUnit, standsThere, take } from '../twin/kept';
+import type { Whole } from '../twin/body';
 import { Stage, type Hooks } from '../twin/stage';
 
 const ORDERS: [Order, string][] = [
@@ -40,6 +41,16 @@ const ORDERS: [Order, string][] = [
 
 /** A talk and what was in their hand, for whoever comes back from the page of a book. */
 let left: { asked?: Id; talking: boolean; hand?: Id | null; last?: Id; hers?: Id } | undefined;
+
+/** The button for the light goes round the day. */
+const NEXT: Record<MoodName, { name: MoodName; Icon: typeof Sun }> = {
+  morning: { name: 'afternoon', Icon: Sunset },
+  afternoon: { name: 'evening', Icon: LampDesk },
+  evening: { name: 'night', Icon: Moon },
+  night: { name: 'morning', Icon: Sun },
+};
+
+const moodOf = (mood?: MoodName) => mood ?? moodAt(hourNow());
 
 export default function ExploreScreen({ library, item: asked, unit: askedUnit }: { library: Library; item?: Id; unit?: Id }) {
   const { units } = library.data;
@@ -54,9 +65,10 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [drawn, setDrawn] = useState(0); // counts, so a book that has just come to its shelf can be taken out
   const [tries, setTries] = useState(0);
   const [order, setOrder] = useState<Order>(() => (askedUnit ? undefined : room()?.stage.left?.order) ?? room()?.stage.order ?? 'real');
-  const [time, setTime] = useState<Time>(() => room()?.stage.wish ?? nowIs());
+  const [mood, setMood] = useState(() => room()?.stage.chosen); // by itself the light follows the clock
+  const next = NEXT[moodOf(mood)];
   const [query, setQuery] = useState('');
-  const [fresh, setFresh] = useState(() => !keep.get('explored'));
+  const [fresh, setFresh] = useState(() => !keep.get('walked'));
   const [talking, setTalking] = useState(() => before?.talking ?? goesOn('room'));
   const [typing, setTyping] = useState(false);
   // What was taken in hand during a talk, or named by the librarian; null: nothing. Otherwise the address says it.
@@ -71,7 +83,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [met, setMet] = useState<Id>(); // the ornament that was tapped
   const [table, setTable] = useState<Table>(); // they sit at the chess board
   const [speech, setSpeech] = useState<Speech>(); // what one of the librarians says
-  const [close, setClose] = useState(false);
+  const [reached, setReached] = useState<string>(); // for who can't see it
+  const [at, setAt] = useState<Whole | 'away'>('first');
   const wanted = useDeferredValue(query);
 
   const heldId = hand === undefined ? asked : (hand ?? undefined);
@@ -121,12 +134,12 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   };
   // Back closes the talk, and then puts the book back. Both steps are made in the tap that opens the talk:
   // a book that is named later comes without a touch, and Chrome skips a step nobody made.
-  const stepBack = () => (talking ? closeTalk() : pick(undefined));
-  useCover(talking || Boolean(hand), stepBack);
-  useCover(talking, stepBack);
+  const putAway = () => (talking ? closeTalk() : pick(undefined));
+  useCover(talking || Boolean(hand), putAway);
+  useCover(talking, putAway);
   // Back leads out of the room only from where you came in: first what was typed goes, then you step back from the shelf.
   useCover(Boolean(query) && !held && !talking, () => setQuery(''));
-  useCover(close && !held && !talking && !query, () => stage.current?.home());
+  useCover(at === 'away' && !held && !talking && !query, () => stage.current?.home());
   const acts = useRef({ pick, open: () => {}, touched: () => {} });
   acts.current = {
     pick,
@@ -134,7 +147,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     touched: () => {
       if (!fresh) return;
       setFresh(false);
-      keep.set('explored', '1');
+      keep.set('walked', '1');
     },
   };
 
@@ -150,7 +163,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       met: setMet,
       table: setTable,
       speak: setSpeech,
-      close: setClose,
+      light: () => setMood((now) => (moodOf(now) === 'evening' ? 'night' : 'evening')), // the lamps go out, or on again
+      at: setAt,
     };
     let mine;
     try {
@@ -160,6 +174,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       return;
     }
     mine.canvas.tabIndex = 0;
+    mine.canvas.setAttribute('role', 'application');
     main.current.prepend(mine.canvas, mine.labels);
     stage.current = mine.stage;
     mine.stage.asPicture(undefined, !askedUnit);
@@ -175,7 +190,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   }, []);
   useEffect(() => {
     const canvas = room()?.canvas;
-    if (canvas && unit) canvas.ariaLabel = `${unit.name} in 3D. Arrow keys to look along the shelves, plus and minus to come closer, Enter to take a book.`;
+    if (canvas && unit) canvas.ariaLabel = `${unit.name} in 3D. Arrow keys to look around or along the shelves, plus and minus to walk, Enter to go to what is in the middle, 0 for the whole room.`;
   }, [unit]);
 
   const holds = unit ? contents(library, unit) : '';
@@ -184,7 +199,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (!mine || !unit) return;
     let current = true;
     if (!standsThere(unit.id)) setPhase('loading'), setWaits(true);
-    void showUnit(mine, library, unit, Boolean(stillOf(unit, time)))
+    void showUnit(mine, library, unit, Boolean(stillOf(unit, mine.stage.time)))
       .then((there) => {
         if (!current || !there) return;
         setPhase('ready');
@@ -200,7 +215,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unit?.id, holds, tries]);
 
-  useEffect(() => void stage.current?.light(time), [time]);
+  useEffect(() => void stage.current?.light(mood), [mood]);
   useEffect(() => {
     if (stage.current && stage.current.order !== order) stage.current.arrange(order);
   }, [order]);
@@ -309,6 +324,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     else (hers.current = undefined), bring(id);
   };
 
+  const hint = phase !== 'ready' ? undefined : order !== 'real' ? 'Only the picture is sorted. Your real books stay where they are.' : fresh ? 'Drag to look around. Tap what you want to see.' : undefined;
+  useEffect(() => {
+    if (!fresh || phase !== 'ready') return;
+    const soon = setTimeout(() => stage.current?.nod(), 1200);
+    return () => clearTimeout(soon);
+  }, [fresh, phase]);
+
   if (!unit) {
     return (
       <main className="page">
@@ -339,11 +361,11 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const inOtherRooms = units.filter((u) => u.id !== unit.id).map((u) => [u, lit?.filter((i) => unitOf(i.id) === u.id).length ?? 0] as const).filter(([, n]) => n);
 
   return (
-    <main className={`twin${phase === 'ready' ? ' is-ready' : ''}`} ref={main}>
+    <main className={`twin${phase === 'ready' ? ' is-ready' : ''}`} ref={main} style={{ '--over': `${topSize.height}px`, '--under': `${beside ? 0 : bottomSize.height}px` } as CSSProperties}>
       <h1 className="unseen">The shelves in 3D</h1>
       {waits && (phase === 'loading' || phase === 'ready') && (
         <div className="twin__wait" role="status" onAnimationEnd={() => setWaits(false)}>
-          <StillRoom unit={unit} time={time} top={topSize.height} bottom={bottomSize.height} />
+          <StillRoom unit={unit} time={room()?.stage.time ?? nowIs()} top={topSize.height} bottom={bottomSize.height} />
           {phase === 'loading' && <span className="unseen">Loading</span>}
         </div>
       )}
@@ -365,9 +387,19 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
         </div>
       )}
 
+      {phase === 'ready' &&
+        stage.current?.sights.map((s) => (
+          <button key={s.id} type="button" className="unseen" onClick={() => (stage.current?.goTo(s), setReached(`You are at the ${s.name}.`))}>
+            Go to the {s.name}
+          </button>
+        ))}
+      <span className="unseen" role="status">
+        {at === 'away' && reached}
+      </span>
+
       <div className="twin__top" ref={top}>
         <div className="twin__bar">
-          <button type="button" className="round" aria-label="Back" onClick={() => goBack('/')}>
+          <button type="button" className="round" aria-label="Back" onClick={() => stepBack('/')}>
             <ArrowLeft />
           </button>
           <form className="search search--small" role="search" onSubmit={(e) => (e.preventDefault(), (document.activeElement as HTMLElement).blur(), enter())}>
@@ -390,16 +422,26 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             )}
           </form>
         </div>
-        {units.length > 1 && !playing && (
-          <div className="twin__rooms" role="tablist" aria-label="Rooms">
-            {units.map((u) => (
-              <button key={u.id} type="button" role="tab" aria-selected={u.id === unit.id} onClick={() => move(u.id)}>
-                {roomName(library, u)}
-                {lit && u.id !== unit.id && inOtherRooms.some(([o]) => o.id === u.id) && <i>{inOtherRooms.find(([o]) => o.id === u.id)![1]}</i>}
-              </button>
-            ))}
+        <div className="twin__row">
+          {units.length > 1 && !playing && (
+            <div className="twin__rooms" role="tablist" aria-label="Rooms">
+              {units.map((u) => (
+                <button key={u.id} type="button" role="tab" aria-selected={u.id === unit.id} onClick={() => move(u.id)}>
+                  {roomName(library, u)}
+                  {lit && u.id !== unit.id && inOtherRooms.some(([o]) => o.id === u.id) && <i>{inOtherRooms.find(([o]) => o.id === u.id)![1]}</i>}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="twin__tools">
+            <button type="button" className="round" aria-label={`Make it ${next.name}`} onClick={() => setMood(next.name)}>
+              <next.Icon />
+            </button>
+            <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(facing)}`} aria-pressed={talking} onClick={openTalk}>
+              <Faces room={facing} size={facing.length > 1 ? 28 : 44} most={2} />
+            </button>
           </div>
-        )}
+        </div>
         {wanted.trim() && !lit?.length && (
           <p className="twin__say twin__no">
             Not found
@@ -418,42 +460,40 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           ))}
       </div>
 
-      <div className="twin__tools">
-        <button type="button" className="round" aria-label={time === 'day' ? 'Make it evening' : 'Make it day'} onClick={() => setTime(time === 'day' ? 'evening' : 'day')}>
-          {time === 'day' ? <Moon /> : <Sun />}
-        </button>
-        <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(facing)}`} aria-pressed={talking} onClick={openTalk}>
-          <Faces room={facing} size={facing.length > 1 ? 28 : 44} most={2} />
-        </button>
-      </div>
-
       {speech && !talking && !wanted.trim() && (
         <Bubble key={speech.text} speech={speech} title={speech.slip && slipTitle(library, speech.slip)} at={(el) => stage.current && ((stage.current.bubble = el ?? undefined), stage.current.placeBubble())} stays={Boolean(playing)} onGone={() => stage.current?.quiet()} onTalk={() => talkTo(speech)} onBook={() => bringSlip(speech.slip!)} />
       )}
 
       <div className="twin__bottom" ref={bottom}>
-        {playing ? (
-          line && (
-            <p className="twin__hint twin__line" role="status">
+        {/* A word, over the picture for a moment: nothing makes way for it. */}
+        <div className="twin__word">
+          {playing ? (
+            line && (
+              <p className="twin__hint" role="status">
+                {line}
+              </p>
+            )
+          ) : thing && !held && !talking && !wanted.trim() ? (
+            <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
+              <b>{kindOf(thing) === 'chess' ? 'Chess set' : library.titleOf(thing)}</b>
+              {line && <span role="status">{line}</span>}
+              <ChevronRight aria-hidden />
+            </Link>
+          ) : line && (!held || held.kind === 'prop') && !talking ? (
+            <p className="twin__hint" role="status">
               {line}
             </p>
-          )
-        ) : thing && !held && !talking && !wanted.trim() ? (
-          <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
-            <b>{kindOf(thing) === 'chess' ? 'Chess set' : library.titleOf(thing)}</b>
-            {line && <span role="status">{line}</span>}
-            <ChevronRight aria-hidden />
-          </Link>
-        ) : (
-          line &&
-          (!held || held.kind === 'prop') &&
-          !talking && (
-            <p className="twin__hint twin__line" role="status">
-              {line}
-            </p>
-          )
-        )}
-        {fresh && !line && !thing && phase === 'ready' && order === 'real' && !held && !talking && !wanted.trim() && <p className="twin__hint">Drag to look around. Tap a shelf to come closer.</p>}
+          ) : (
+            hint &&
+            !held &&
+            !talking &&
+            !wanted.trim() && (
+              <p key={hint} className={`twin__hint${order === 'real' ? '' : ' twin__hint--passes'}`} role="status">
+                {hint}
+              </p>
+            )
+          )}
+        </div>
         {playing && <ChessTable table={playing} onAsk={(wish) => stage.current?.ask(wish)} onLeave={() => (held ? pick(undefined) : stage.current?.home())} />}
         {held && !talking && !playing && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
@@ -469,24 +509,20 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             </div>
           </section>
         )}
+        {!held && !talking && !playing && (
+          <button type="button" className={`twin__hint twin__way${wanted.trim() ? ' twin__way--found' : ''}`} onClick={() => stage.current?.home(at === 'first' ? 'square' : at === 'square' ? 'first' : undefined)}>
+            <Footprints aria-hidden />
+            {at === 'first' ? 'Face the shelves' : at === 'square' ? 'See the room' : 'Whole bookcase'}
+          </button>
+        )}
         {!held && !talking && !playing && !wanted.trim() && (
-          <>
-            {close ? (
-              <button type="button" className="twin__hint twin__out" onClick={() => stage.current?.home()}>
-                <ZoomOut aria-hidden />
-                Whole bookcase
+          <div className="twin__orders" role="radiogroup" aria-label="Order of the books">
+            {ORDERS.map(([key, label]) => (
+              <button key={key} type="button" role="radio" aria-checked={order === key} onClick={() => setOrder(key)}>
+                {label}
               </button>
-            ) : (
-              order !== 'real' && <p className="twin__hint">Only the picture is sorted. Your real books stay where they are.</p>
-            )}
-            <div className="twin__orders" role="radiogroup" aria-label="Order of the books">
-              {ORDERS.map(([key, label]) => (
-                <button key={key} type="button" role="radio" aria-checked={order === key} onClick={() => setOrder(key)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </>
+            ))}
+          </div>
         )}
       </div>
     </main>
@@ -643,6 +679,7 @@ function HeldCard({ library, item, sorted, onAsk, onTurn, onAgain, onClose }: { 
 }
 
 function FoundStrip({ library, items, onPick }: { library: Library; items: Item[]; onPick: (id: Id) => void }) {
+  const twice = (item: Item) => items.some((i) => i !== item && library.titleOf(i) === library.titleOf(item)); // then where it stands says which
   return (
     <section className="twin__found">
       <p>{items.some((i) => i.kind !== 'prop') ? plural(items.length, 'book') : plural(items.length, 'ornament')} here</p>
@@ -654,7 +691,10 @@ function FoundStrip({ library, items, onPick }: { library: Library; items: Item[
               <button type="button" onClick={() => onPick(item.id)}>
                 {book && <BookCover book={book} width={34} copy={item.copy} />}
                 {item.kind === 'prop' && <Spine item={item} title="" scale={44 / Math.max(...sizeOf(item))} />}
-                <span>{library.titleOf(item)}</span>
+                <span>
+                  {library.titleOf(item)}
+                  {twice(item) && <small>{placeLine(item)}</small>}
+                </span>
               </button>
             </li>
           );

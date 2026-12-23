@@ -17,7 +17,7 @@ const nothing = {} as Hooks;
 /** A stage that draws nothing, and says what it was asked. */
 class Drawing {
   lost = false;
-  wish = 'day';
+  time = 'day';
   hooks = nothing;
   show = vi.fn(async () => true);
   refresh = vi.fn(async () => true);
@@ -114,7 +114,7 @@ describe('the picture of the first screen', () => {
     expect(api.keepView.mock.calls).toEqual([['blue', 'day', expect.any(Blob), 'mark of emma']]);
     await settled();
     expect(refresh).toHaveBeenCalledTimes(1);
-    stage.wish = 'evening';
+    stage.time = 'evening';
     stage.hooks.rests!();
     expect(api.keepView).toHaveBeenLastCalledWith('blue', 'evening', expect.any(Blob), 'mark of emma');
   });

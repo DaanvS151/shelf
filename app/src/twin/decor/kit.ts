@@ -34,8 +34,9 @@ import {
   type Ray,
   type Texture,
 } from 'three';
-import { colour3, LIGHT, nothing, type Moods, type Time } from '../light';
-import { picture, type RoomModel } from '../room';
+import { colour3, LIGHT, nothing, type Moods } from '../light';
+import { picture } from '../picture';
+import { PROBES } from '../probes';
 import type { Id, Slip } from '../../data/types';
 import type { Table, Wish } from './chess/levels';
 import type { Sounds } from './sound';
@@ -113,10 +114,9 @@ export interface Angle {
 /** The light it stands in. */
 export interface Where {
   mood: Moods;
-  spines: RoomModel['spines'];
   unit: { width: number; height: number };
-  /** Where most of the light comes from: the window, the lamp. */
-  from: Record<Time, Vector3>;
+  /** The way to where most of the light at this point comes from: the window, a lamp. */
+  towards: (at: Vector3) => Vector3;
   /** On its own page: no shelf round it. */
   alone: boolean;
   /** It stands in the room before the bookcase, and fades when we come close to the shelves. */
@@ -129,8 +129,8 @@ export interface Company {
   hop: (x: number, y: number, strength?: number) => void;
   /** Books on the shelf at this point rock to and fro: 0 stops them. `beat` runs up by 1 for every swing. */
   sway: (x: number, y: number, strength: number, beat: number) => void;
-  /** Lets the time of day run: 0 is day, 1 is evening; without a number it goes back to what it was. */
-  light: (evening?: number) => void;
+  /** Lets the time of day run to this hour; without one it goes back to what it was. */
+  light: (hour?: number) => void;
 }
 
 export type Shade = string | readonly [r: number, g: number, b: number];
@@ -141,6 +141,8 @@ export interface Stuff {
   map?: Texture;
   /** 0 is a mirror, 1 is chalk. */
   rough?: number;
+  /** How much a lamp glints in it, 1 if it isn't said: little on something large and flat, where a glint would cover all of it. */
+  glint?: number;
   metal?: number;
   /** Light of its own: eyes, fireflies. */
   glow?: Shade;
@@ -161,7 +163,12 @@ attribute vec4 color;
 #endif
 varying vec2 vUv;
 varying vec3 vWorld, vNormal, vTint;
+varying vec3 vLit, vWay;
 varying float vOpen;
+uniform sampler2D front;
+uniform vec2 unitSize;
+uniform float alone;
+${PROBES}
 void main() {
   vUv = uv;
   vTint = vec3(1.0);
@@ -180,12 +187,22 @@ void main() {
   vec4 w = m * vec4(position, 1.0);
   vWorld = w.xyz;
   vNormal = transpose(inverse(mat3(m))) * normal; // also right when it is squashed
+  // How much light there is here: out in the room, or on the shelf, where the picture of its front knows it finer.
+  vec3 n = normalize(vNormal);
+  vLit = lightFrom(w.xyz + n * 0.02, n, vWay);
+  float away = max(alone, max(smoothstep(-0.01, 0.25, w.z), smoothstep(-0.004, 0.03, w.y - unitSize.y)));
+  if (away < 1.0) {
+    vec3 guessed;
+    vec3 against = againstFront(vLit, w.xyz, guessed);
+    vec3 shelf = (textureLod(front, clamp(w.xy / unitSize, 0.004, 0.996), 0.0).rgb + guessed) * against;
+    vLit = mix(shelf * exp(min(w.z + 0.03, 0.0) * 3.0), vLit, away);
+  }
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
 const FRAGMENT = /* glsl */ `
 uniform vec3 colour, glow;
-uniform float rough, metal, solid, alone, back;
+uniform float rough, glint, metal, solid, alone, back;
 #ifdef STEPS_ASIDE
 uniform float aside;
 #endif
@@ -196,11 +213,9 @@ uniform sampler2D map;
 uniform sampler2D relief;
 uniform float high;
 #endif
-uniform sampler2D dayLight, eveningLight;
-uniform vec2 lightScale, unitSize;
-uniform vec3 dayOpen, eveningOpen, dayFrom, eveningFrom;
+uniform vec2 unitSize;
 varying vec2 vUv;
-varying vec3 vWorld, vNormal, vTint;
+varying vec3 vWorld, vNormal, vTint, vLit, vWay;
 varying float vOpen;
 ${LIGHT}
 
@@ -235,31 +250,28 @@ void main() {
   #endif
   vec3 v = normalize(cameraPosition - vWorld);
 
-  // How much light there is here: on the shelf, or out in the room.
-  vec2 at = clamp(vWorld.xy / unitSize, 0.004, 0.996);
-  vec3 shelf = seenLight(unpack(texture2D(dayLight, at), lightScale.x), unpack(texture2D(eveningLight, at), lightScale.y));
-  vec3 open = seenLight(dayOpen, eveningOpen) * 1.15;
-  float away = max(alone, max(smoothstep(-0.01, 0.25, vWorld.z), smoothstep(-0.004, 0.03, vWorld.y - unitSize.y)));
-  vec3 light = mix(shelf * exp(min(vWorld.z + 0.03, 0.0) * 5.0), open, away) * shadeAt(vWorld);
-
-  // Where it comes from, so a round thing looks round.
-  vec3 l = normalize(mix(dayFrom, eveningFrom, evening) - vWorld);
-  l = normalize(mix(normalize(vec3(l.x, max(l.y, 0.25), 1.1)), l, away)); // into a shelf it falls from the front
+  vec3 light = seenLight(vLit) * shadeAt(vWorld);
+  // The light knows the shape; what is finer than the shape (a dent, a fold) turns towards it or away.
+  float side = min(length(vWay), 1.0);
+  vec3 l = normalize(vWay + vec3(0.0, 0.05, 0.1));
   float turned = dot(n, l);
   float direct = max(turned * 0.8 + 0.2, 0.0);
-  float shape = 0.30 + 0.86 * direct * direct + 0.16 * n.y + 0.12 * max(n.z, 0.0);
   float hidden = mix(0.25, 1.0, vOpen);
-  vec3 seen = base * light * shape * hidden * (1.0 - metal);
+  float sunny = dot(n, sunWay);
+  vec3 sunlit = sunny > 0.0 ? sunAt(vWorld, n) : vec3(0.0);
+  vec3 seen = base * (light * (1.0 + 0.8 * side * (turned - dot(normalize(vNormal), l))) * hidden + sunlit * sunny) * (1.0 - metal);
 
   // What it mirrors.
   float gloss = 1.0 - rough;
   float f = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0) * gloss;
   float bright = smoothstep(0.0, 0.22, dot(light, vec3(0.333))) * hidden;
-  vec3 room = mirror(reflect(-v, n), 0.6 + rough * 4.4) * mix(mix(0.25, 1.0, max(n.z, 0.0)), 1.0, away) * bright;
-  float spot = pow(max(dot(normalize(l + v), n), 0.0), mix(420.0, 7.0, sqrt(rough))) * mix(1.5, 0.06, sqrt(rough)) * smoothstep(0.0, 0.25, turned);
-  seen += room * mix(vec3(f * gloss), base * 1.5, metal);
+  float away = max(alone, smoothstep(-0.01, 0.25, vWorld.z));
+  vec3 room = mirror(vWorld, reflect(-v, n), 0.6 + rough * 4.4) * mix(mix(0.25, 1.0, max(n.z, 0.0)), 1.0, away) * bright;
+  float spot = pow(max(dot(normalize(l + v), n), 0.0), mix(420.0, 7.0, sqrt(rough))) * mix(1.5, 0.06, sqrt(rough)) * smoothstep(0.0, 0.25, turned) * side * glint;
+  seen += mix(min(room, 3.0) * f * gloss, room * base * 1.5, metal); // in polish no window blazes: you stand before it yourself
   seen += base * light * metal * (0.35 + 0.5 * direct) * hidden;
   seen += light * spot * mix(vec3(1.0), base * 3.0, metal) * hidden;
+  seen += sunlit * pow(max(dot(normalize(sunWay + v), n), 0.0), mix(420.0, 7.0, sqrt(rough))) * mix(1.5, 0.06, sqrt(rough)) * mix(vec3(1.0), base * 3.0, metal);
   seen += glow * vTint;
   // Looking for something else: it steps back, as the books do, however brightly it is lit.
   seen = mix(seen, min(seen, 1.0) * 0.14 + min(dot(seen, vec3(0.3, 0.55, 0.15)), 1.0) * 0.12, back);
@@ -268,8 +280,9 @@ void main() {
   gl_FragColor.a *= edge;
   #endif
   #ifdef STEPS_ASIDE
-  if (aside > 0.99) discard;
-  gl_FragColor.a *= 1.0 - aside;
+  float gone = aside * smoothstep(0.02, 0.06, vWorld.z); // what waits on the shelves stays there
+  if (gone > 0.99) discard;
+  gl_FragColor.a *= 1.0 - gone;
   #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -333,18 +346,11 @@ export class Kit {
           relief: { value: stuff.relief?.map ?? nothing },
           high: { value: stuff.relief?.height ?? 0 },
           rough: { value: stuff.rough ?? 0.6 },
+          glint: { value: stuff.glint ?? 1 },
           metal: { value: stuff.metal ?? 0 },
           solid: { value: stuff.solid ?? 1 },
           alone: { value: where.alone ? 1 : 0 },
           back: this.back,
-          dayLight: where.spines.day,
-          eveningLight: where.spines.evening,
-          lightScale: where.spines.scale,
-          unitSize: { value: new Vector2(where.unit.width, where.unit.height) },
-          dayOpen: { value: where.spines.open.day },
-          eveningOpen: { value: where.spines.open.evening },
-          dayFrom: { value: where.from.day },
-          eveningFrom: { value: where.from.evening },
         },
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,

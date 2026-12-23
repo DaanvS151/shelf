@@ -269,15 +269,15 @@ export default async function owl(spec: Spec, kit: Kit): Promise<Ornament> {
       group.worldToLocal(p.copy(seen.camera.position)).sub(NECK);
       const from = Math.atan2(p.x, p.z);
       const aim = { round: clamp(from, -1.25, 1.25), nod: clamp(-Math.atan2(p.y, Math.hypot(p.x, p.z)), -0.4, 0.3) };
-      const near = 1 - Math.exp(-dt * 2);
+      const near = 1 - Math.exp(-dt * 3);
       let far = 0;
       for (const key of ['round', 'nod'] as const) {
         const step = aim[key] - gaze[key];
         far = Math.max(far, Math.abs(step));
-        gaze[key] = Math.abs(step) < 0.003 ? aim[key] : gaze[key] + step * near;
+        if (Math.abs(step) >= STILL) gaze[key] += step * near;
       }
-      const moving = before < end || far >= 0.003;
-      if (moving || far || evening !== seen.evening) {
+      const moving = before < end || far >= STILL;
+      if (moving || evening !== seen.evening) {
         evening = seen.evening;
         const pose = act();
         const keen = t < end ? smooth(0, 0.35, t) * (1 - smooth(end - DOZE, end, t)) * (1 - calm) : 0;
@@ -291,6 +291,8 @@ export default async function owl(spec: Spec, kit: Kit): Promise<Ornament> {
     },
   };
 }
+
+const STILL = 0.01; // radians that nobody sees: as long as it moves, the picture isn't made sharper
 
 /** A whole turn of the head: it starts slowly, whips round and comes to rest a little past where it should. */
 const whirl = (v: number) => {
@@ -329,11 +331,11 @@ function castShadow(kit: Kit): (Mesh<PlaneGeometry, MeshBasicMaterial> & { fall:
     fall(from: Vector3, bird: Vector3, high: number, open: number) {
       dark.visible = high > 0.05;
       if (!dark.visible) return;
-      const light = kit.where.from[kit.where.mood.evening.value > 0.5 ? 'evening' : 'day'];
       // Straight on from the light, past the owl, to the front of the shelves.
       const [x, y, z] = [from.x + bird.x, from.y + bird.y + 0.05, from.z + bird.z];
-      const on = (0.003 - light.z) / Math.min(-0.05, z - light.z);
-      dark.position.set(light.x + (x - light.x) * on - from.x, light.y + (y - light.y) * on - from.y, 0.003 - from.z);
+      const way = kit.where.towards(new Vector3(x, y, z));
+      const on = Math.min(z - 0.003, 1.2) / Math.max(way.z, 0.3);
+      dark.position.set(x - way.x * on - from.x, y - way.y * on - from.y, 0.003 - from.z);
       dark.scale.set(0.07 + 0.17 * open + 0.1 * z, 0.09 + 0.08 * z, 1);
       // Beside the bookcase and above it there is nothing for it to fall on.
       const { width, height } = kit.where.unit;

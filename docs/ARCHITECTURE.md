@@ -492,29 +492,41 @@ copies it is the one that belongs on this shelf; when the photo doesn't tell, th
 
 ## The rooms in 3D
 
-Made once, in Blender ([`twin/`](../twin)):
+A room is a description: [`twin/rooms/blue-room.json`](../twin/rooms) says how long the walls are,
+where the window is, what everything is made of, and what stands where. Two things are made of it:
 
-1. `textures.py` draws the surfaces: wood, plaster, cloth. Only the rug and the tiles are real, made from
-   photos; those live in `app/public/rooms`.
-2. `rooms.py` builds the room from sizes estimated in the photos, and the bookcase from the library
-   itself, every shelf where it was measured. The books are there as plain blocks, so that they cast
-   shadows. No spine is drawn here.
-3. `bake.py` follows the light through the room, by day and in the evening, and stores it in images:
-   one for the bookcase, one for the room, and one for the light that reaches the spines.
-4. `publish.py` puts the result in `app/public/rooms`, about 3 MB for both rooms together.
+1. **An empty shell, in Blender.** `rooms.py` builds floor, walls, window and the bare bookcase, and
+   `bake.py` follows the light through them. Every source of light gets pictures of its own: the sky,
+   the sun at three hours, each lamp. `publish.py` puts them in `app/public/rooms`.
+2. **Everything loose, as small files of its own.** A rug, a lamp, a chair, a plant: a shape in
+   `rooms/things`, and a line in the description with its place. No loose thing is in the light of
+   the shell.
+
+So moving the chess table is changing one line. No light has to be calculated again, because the
+phone works out what the table shades (below). The table in [`twin/README.md`](../twin/README.md)
+says for every change what it takes.
 
 Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
 
-- The light is in the images, so a phone only has to multiply. Day changes into evening by blending
-  two of them.
+- **Light adds up.** On the phone the pictures of all sources are added into one, each as strong as it
+  is at this hour (`glow.ts`, `hours.ts`), and the shade of what stands in the room is worked into it.
+  That is done when the light or a thing changes, never while you walk about. Books, ornaments and
+  chairs take their light from a grid of points in the room (`probes.ts`). A lamp that was moved is
+  estimated (`estimate.ts`) until somebody calculates it.
+- **The sun is sharp.** Direct sunlight isn't in the pictures. It comes through the window at the
+  angle of the hour and throws shadows of its own (`sun.ts`).
+- **You stand in the room.** `body.ts` is somebody of ordinary height who looks around, walks, comes
+  close to a shelf and stops at walls and furniture (`place.ts`, `plan.ts`). What stands between you
+  and a shelf you came close to steps aside.
 - All books are drawn at once, as one object with as many copies as there are books. Their spines
   come from one large picture per bookcase that the server puts together from the cut-outs
   ([`services/atlas.py`](../backend/src/shelf/services/atlas.py)). A book without a usable picture
   gets a spine with its title set in type.
 - That picture is fine enough to read a shelf from where you stand. Come closer, and the books in
   view get their full picture on a second sheet a moment later (`close.ts`).
-- The tiles of the blue room mirror the bookcase: the room is drawn a second time, small and from
-  below the floor (`polished.ts`). A phone that can't keep up gets a dull floor.
+- A tiled floor mirrors the bookcase: the room is drawn a second time, small and from below the floor
+  (`polished.ts`). A phone that can't keep up draws fewer dots while something moves, then gets a dull
+  floor, then clear air.
 - Nothing is drawn while nothing moves, so the phone stays cool.
 - The room is stretched to the measured size of the bookcase, so after a tape measurement nothing
   has to be made again.
@@ -541,8 +553,8 @@ So taking out, lending, moving, a new scan and a better photo are all visible th
 is opened. A book without a usable picture gets its title in type, and one that was put on a shelf by
 hand goes where there is room.
 
-What doesn't change by itself is the shadow the books threw on the wood when the light was
-calculated. That only shows when a whole shelf has been emptied or filled.
+The shadow the books throw on the wood follows too, for the shell was calculated empty: what is on
+the shelves is drawn into the light on the phone (`occupied.ts`).
 
 ### The room on the home screen
 
@@ -603,8 +615,7 @@ book out, or talk on. They aren't in the still pictures of the home screen, and 
 while books are sorted or looked for.
 
 The app recognises the kind by the name in the library (`kinds.ts`), so a wrong name can be put
-right on the page of the ornament. One that nobody has made yet is its own photo on a card. Blender
-only has a plain shape in its place, for the shadow. The shape of the Buddha comes from `buddha.py`
+right on the page of the ornament. One that nobody has made yet is its own photo on a card. The shape of the Buddha comes from `buddha.py`
 and travels along in the code.
 
 A shelf that is drawn flat (the home page, a shelf page, search) shows a still picture of the same
@@ -613,22 +624,22 @@ ornament, from [`twin/decor/stills`](../app/src/twin/decor/stills). When an orna
 
 ### Making the rooms again
 
-That is only worth it when a bookcase has been filled very differently, or with better measurements
-of the room. Use a separate
-Python environment with `bpy`, `numpy`, `shapely`, `opencv-python-headless`, `pillow`, `fonttools`,
-`brotli` and `pyoidn`; the rooms that are there now were made with Blender 5.3 as `bpy`. The library
-comes from `shelf preview`, as `library.json`.
+Only when a wall, a window, a material or the bookcase itself changes, or for a new room. Use a
+separate Python environment with `bpy`, `numpy`, `shapely`, `opencv-python-headless`, `pillow` and
+`pyoidn`; the rooms that are there now were made with Blender 5.3 as `bpy`. The library comes from
+`shelf preview`, as `library.json`.
 
 ```sh
 cd backend && uv run shelf preview /tmp/shelf && cd ../twin
-python textures.py /tmp/textures
-# A quick look, before the long calculation:
-python rooms.py /tmp/shelf/library.json /tmp/textures /tmp/rooms preview blue-room day
-# The rooms for the app:
-python rooms.py /tmp/shelf/library.json /tmp/textures /tmp/rooms bake blue-room --fine
-python rooms.py /tmp/shelf/library.json /tmp/textures /tmp/rooms bake loft --fine
-python publish.py /tmp/rooms /tmp/textures ../app/public/rooms /tmp/shelf/library.json
+# The description and the loose things, in seconds:
+python rooms.py /tmp/shelf/library.json textures /tmp/rooms things blue-room
+# The light, about 7 minutes for a room, and only what is out of date:
+python rooms.py /tmp/shelf/library.json textures /tmp/rooms bake blue-room --fine
+python publish.py /tmp/rooms textures ../app/public/rooms /tmp/shelf/library.json
 ```
+
+`twin/textures` holds the pictures of the materials. The pattern of the rugs and the colours of tiles
+and paint come from photos of the house, the relief from CC0 scans; no photo of a room is in here.
 
 ## Models, and how to swap them
 

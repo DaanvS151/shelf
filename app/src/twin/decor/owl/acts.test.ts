@@ -1,6 +1,6 @@
-import { Color, PerspectiveCamera, Texture, Vector2, Vector3, type BufferGeometry, type InstancedMesh, type Mesh, type MeshBasicMaterial, type Object3D } from 'three';
+import { PerspectiveCamera, Texture, Vector3, type BufferGeometry, type InstancedMesh, type Mesh, type MeshBasicMaterial, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
-import { moods, nothing } from '../../light';
+import { moods } from '../../light';
 import fireflies from '../fireflies';
 import keys from '../keys';
 import { Kit, type Maker, type Ornament, type Spec } from '../kit';
@@ -22,9 +22,8 @@ class Bare extends Kit {
 }
 
 async function made(kind: string, { calm = false, alone = false, evening = 0 } = {}) {
-  const spines = { day: { value: nothing }, evening: { value: nothing }, scale: { value: new Vector2(1, 1) }, open: { day: new Color(), evening: new Color() } };
   const mute = Object.assign(new Sounds(), { voice: () => {}, noise: () => {} });
-  const kit = new Bare({ mood: moods(), spines, unit: { width: 2.4, height: 2.2 }, from: { day: new Vector3(0, 1.8, 2), evening: new Vector3(1, 1.8, 2) }, alone }, mute, calm, () => {});
+  const kit = new Bare({ mood: moods(), unit: { width: 2.4, height: 2.2 }, towards: () => new Vector3(0, 0.6, 0.8), alone }, mute, calm, () => {});
   const [make, what] = MAKERS[kind];
   const thing = await make(what, kit);
   // As the phone sees it once it has come close.

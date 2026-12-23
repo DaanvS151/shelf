@@ -6,6 +6,7 @@ import type { Library } from '../data/library';
 import type { Id, Slip, Unit } from '../data/types';
 import { persona, PERSONAS } from '../lib/persona';
 import { slipsIn } from '../lib/slips';
+import { cutOf, TALL, type Pose } from '../lib/figures';
 import { chance, type Block, type Footprint, type Space } from './arrange';
 import type { Placed } from './decor';
 
@@ -62,6 +63,16 @@ export function residents(library: Library, unit: Unit, day: string): string[] {
   return [...mine, ...others].slice(0, MOST);
 }
 
+const POSES: Pose[] = ['rest', 'show', 'read'];
+
+/** How tall somebody can be here without an elbow or a book going through the side of the bookcase. */
+export function fits(who: string, { x, high }: Spot, { left, right }: Pick<Space, 'left' | 'right'>, mirrored: boolean): number {
+  const cuts = POSES.map((pose) => cutOf(who, pose)?.cut).filter((cut) => cut !== undefined);
+  const [before, after] = [Math.max(1, ...cuts.map(([, , , , foot]) => foot)), Math.max(1, ...cuts.map(([, , w, , foot]) => w - foot))];
+  const [a, b] = mirrored ? [after, before] : [before, after];
+  return Math.min(high, ((x - left - 0.004) * TALL) / a, ((right - x - 0.004) * TALL) / b);
+}
+
 /** What somebody wrote about books in this bookcase, for when they are asked: another one first every day. */
 export const notesOf = (library: Library, unit: Unit, who: string, day: string): Slip[] =>
   unit.compartments
@@ -71,8 +82,8 @@ export const notesOf = (library: Library, unit: Unit, who: string, day: string):
     .sort((a, b) => chance(day + a.id) - chance(day + b.id));
 
 /** Where they stand, one on a shelf and not all in one corner. */
-export function dwellersOf(library: Library, unit: Unit, spaces: Space[], blocks: (shelf: Id) => Block[], things: Footprint[], day = new Date().toDateString()): Placed[] {
-  const spots = spaces.flatMap((space) => spotOn(space, blocks(space.shelf), things) ?? []);
+export function dwellersOf(library: Library, unit: Unit, spaces: Space[], blocks: (shelf: Id) => Block[], things: Footprint[], inSight: (spot: Spot) => boolean = () => true, day = new Date().toDateString()): Placed[] {
+  const spots = spaces.flatMap((space) => spotOn(space, blocks(space.shelf), things) ?? []).filter(inSight);
   const taken: Spot[] = [];
   return residents(library, unit, day).flatMap((who, n) => {
     const far = (s: Spot) => Math.min(1, ...taken.map((t) => Math.hypot(t.x - s.x, t.foot - s.foot)));
@@ -81,6 +92,8 @@ export function dwellersOf(library: Library, unit: Unit, spaces: Space[], blocks
     const spot = spots.filter((s) => !taken.some((t) => t.shelf === s.shelf)).sort((a, b) => worth(b) - worth(a))[0];
     if (!spot) return [];
     taken.push(spot);
-    return { id: `who-${who}`, of: [], spec: { kind: 'librarian', label: who, size: [WIDE, spot.high], deepest: 0.1, left: spot.x > (unit.width * 0.001) / 2, notes: notesOf(library, unit, who, day).slice(0, 8), turn: n }, at: [spot.x, spot.foot, 0], turn: 0, onShelf: true };
+    const left = spot.x > (unit.width * 0.001) / 2;
+    const high = fits(who, spot, spaces.find((space) => space.shelf === spot.shelf)!, left);
+    return { id: `who-${who}`, of: [], spec: { kind: 'librarian', label: who, size: [WIDE, high], deepest: 0.1, left, notes: notesOf(library, unit, who, day).slice(0, 8), turn: n }, at: [spot.x, spot.foot, 0], turn: 0, onShelf: true };
   });
 }

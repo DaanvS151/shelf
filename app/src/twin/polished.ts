@@ -8,12 +8,15 @@
 import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, PerspectiveCamera, Vector3, WebGLRenderTarget, type Object3D, type Scene, type ShaderMaterial, type WebGLRenderer } from 'three';
 
 const WIDE = 384; // pixels: it is seen softly, so more would be lost
+const SHINES = 0.8; // seconds until its shine is there
 
 export class Polished {
   private readonly target = new WebGLRenderTarget(WIDE, WIDE, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
   private readonly below = new PerspectiveCamera();
   private readonly uniforms: ShaderMaterial['uniforms'];
   ready = false;
+  /** This phone can't keep up with it: it goes dull, and then costs nothing. */
+  tires = false;
   private gone = false;
 
   constructor(private readonly renderer: WebGLRenderer, private readonly scene: Scene, private readonly floor: Object3D & { material: ShaderMaterial }, camera: PerspectiveCamera, wake: () => void) {
@@ -29,9 +32,18 @@ export class Polished {
     });
   }
 
+  /** Its shine comes and goes softly. Says whether it is still doing so. */
+  step(dt: number): boolean {
+    const { mirrors } = this.uniforms;
+    const to = this.ready && !this.tires ? 1 : 0;
+    if (mirrors.value === to) return false;
+    mirrors.value = to ? Math.min(1, mirrors.value + dt / SHINES) : Math.max(0, mirrors.value - dt / SHINES);
+    return true;
+  }
+
   /** Draws what the floor shows, for this camera. */
   draw(camera: PerspectiveCamera) {
-    if (!this.ready || !sees(camera)) return;
+    if (!this.uniforms.mirrors.value || !sees(camera)) return;
     const { renderer, below, target, uniforms, floor } = this;
     const high = Math.round(WIDE / camera.aspect);
     if (target.height !== high) target.setSize(WIDE, high);
@@ -42,16 +54,17 @@ export class Polished {
     below.lookAt(below.position.x + ahead.x, below.position.y - ahead.y, below.position.z + ahead.z);
     below.updateMatrixWorld();
     below.projectionMatrix.copy(camera.projectionMatrix);
-    below.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+    below.projectionMatrix.elements[9] *= -1; // a view that is shifted up shows more of what lies low here
+    below.projectionMatrixInverse.copy(below.projectionMatrix).invert();
     (uniforms.toMirror.value as Matrix4).set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(below.projectionMatrix).multiply(below.matrixWorldInverse);
     floor.visible = false;
+    const screen = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.clear();
     renderer.render(this.scene, below);
-    renderer.setRenderTarget(null);
+    renderer.setRenderTarget(screen);
     floor.visible = true;
     uniforms.mirrored.value = target.texture;
-    uniforms.mirrors.value = 1;
   }
 
   dispose() {

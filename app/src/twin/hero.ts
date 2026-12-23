@@ -18,7 +18,9 @@ import { inkOn } from '../components/Cover';
 import type { Pose, Solid } from './arrange';
 import { ease, paintSpine } from './books';
 import { colour3, GOLD, LIGHT, nothing } from './light';
-import { picture, type RoomModel } from './room';
+import { picture } from './picture';
+import { PROBES } from './probes';
+import type { RoomModel } from './room';
 
 export interface HeroBook {
   solid: Solid;
@@ -36,27 +38,30 @@ const INSET = 0.0028;
 
 const VERTEX = /* glsl */ `
 varying vec2 vUv;
-varying vec3 vWorld, vNormal, vLocal;
+varying vec3 vWorld, vNormal, vLocal, vLit, vFacing;
+${PROBES}
 void main() {
   vUv = uv;
   vLocal = position;
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
+  vLit = lightOn(probes, w.xyz + vNormal * 0.02, vNormal);
+  vFacing = lightOn(probes, w.xyz, normalize(cameraPosition - w.xyz)); // on a page that is held up to you
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
 const FRAGMENT = /* glsl */ `
 uniform sampler2D map;
-uniform vec3 colour, dayOpen, eveningOpen;
+uniform vec3 colour;
 uniform vec3 key;
 uniform float pages, sheen, forth, bound;
 varying vec2 vUv;
-varying vec3 vWorld, vNormal, vLocal;
+varying vec3 vWorld, vNormal, vLocal, vLit, vFacing;
 ${LIGHT}
 ${GOLD}
 void main() {
-  vec3 base = colour * texture2D(map, vUv).rgb;
+  vec3 base = colour * texture2D(map, vUv, crisp).rgb;
   if (pages > 0.5) {
     float leaf = vLocal.x * 3400.0;
     float sharp = clamp(1.0 - fwidth(leaf) * 0.8, 0.0, 1.0);
@@ -65,15 +70,16 @@ void main() {
   }
   vec3 n = normalize(vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
-  vec3 open = seenLight(dayOpen, eveningOpen);
-  float lit = 0.62 + 0.62 * max(dot(n, key), 0.0);
-  vec3 light = open * lit * mix(0.8, 1.75, forth);
-  // In your hand its paper is white and no lighter: more light would wash a red cover out to pink.
-  light *= mix(1.0, min(1.0, 1.02 / (toneMappingExposure * max(light.r, max(light.g, light.b)))), forth);
+  // Turned to where the light is, a cover is lighter; the room says from which side it comes.
+  vec3 light = seenLight(vLit) * mix(1.0, 0.72 + 0.4 * max(dot(n, key), 0.0), forth);
+  // In your hand its paper is white and no lighter, also in a dark room: you hold it up to read it.
+  vec3 page = seenLight(vFacing);
+  light *= mix(1.0, 0.78 / (max(page.r, max(page.g, page.b))), forth);
+  light = mix(light, vec3(dot(light, vec3(0.3, 0.6, 0.1))), 0.6 * forth); // and its colours are its own
   vec3 seen = base * light;
   float f = 0.035 + 0.6 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-  seen += mirror(reflect(-v, n), 2.4) * f * sheen;
-  if (bound > 0.5) seen = gilded(seen, base, n, v, 1.6);
+  seen += mirror(vWorld, reflect(-v, n), 2.4) * f * sheen;
+  if (bound > 0.5) seen = gilded(seen, base, vWorld, n, v, 1.6);
   gl_FragColor = vec4(seen, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -188,8 +194,17 @@ export class Hero {
     this.settled = 0;
   }
 
+  /** Pulled down with a finger, back to its shelf: by this share of the height of the screen. */
+  pull(share: number) {
+    this.pulled = this.pulling = Math.max(0, share);
+    this.settled = 0;
+  }
+  private pulled = 0;
+  private pulling = 0;
+
   /** Lets go: it turns on to the nearest side. */
   release() {
+    this.pulling = 0;
     const turned = this.turn + this.spin * 9;
     this.target = Math.round(turned / Math.PI) * Math.PI;
     this.settled = 0;
@@ -221,7 +236,8 @@ export class Hero {
   }
   private near = 1;
 
-  step(dt: number, camera: PerspectiveCamera, room: number): boolean {
+  /** `room`: the share of the height that is free; `rise`: how far the picture is slid up (see Pose). */
+  step(dt: number, camera: PerspectiveCamera, room: number, rise = 0): boolean {
     const before = this.progress;
     this.progress = Math.max(0, Math.min(1, this.progress + (this.leaving ? -dt / 0.85 : dt / 1.15)));
     if (this.target !== undefined) {
@@ -229,6 +245,7 @@ export class Hero {
       this.turn += (this.target - this.turn) * k;
       this.tilt += (0 - this.tilt) * k;
     }
+    if (!this.leaving && this.pulled !== this.pulling) this.pulled = Math.abs(this.pulled - this.pulling) < 0.002 ? this.pulling : this.pulling + (this.pulled - this.pulling) * Math.exp(-dt * 12);
     this.settled += dt;
     if (this.calm) {
       this.progress = this.leaving ? 0 : 1;
@@ -248,7 +265,7 @@ export class Hero {
     // as large as the free part of the screen allows
     const wide = half * camera.aspect;
     const away = Math.max((h * 0.5) / (half * room * 0.88), (this.depth * 0.5 + 0.012) / (wide * 0.6), 0.24) / this.near;
-    const hand = new Vector3(0, 0, -away).applyQuaternion(camera.quaternion).add(camera.position);
+    const hand = new Vector3(0, (rise - 2 * half * this.pulled) * away, -away).applyQuaternion(camera.quaternion).add(camera.position);
     const sway = Math.max(0, 1 - this.settled / 5) * Math.sin(this.settled * 1.6) * 0.09;
     const shown = camera.quaternion
       .clone()
@@ -261,7 +278,7 @@ export class Hero {
     this.group.position.copy(at.sub(centre.applyQuaternion(q)));
     this.key.value.set(-0.42, 0.52, 0.74).applyQuaternion(camera.quaternion);
     const turning = this.target !== undefined && Math.abs(this.target - this.turn) + Math.abs(this.tilt) > 0.002;
-    return before !== this.progress || turning || this.settled < 5;
+    return before !== this.progress || turning || this.pulled !== this.pulling || this.settled < 5;
   }
 
   private material(map: Texture, colour: number[], sheen: number, pages = false, bound = 0): ShaderMaterial {
@@ -272,8 +289,6 @@ export class Hero {
           bound: { value: bound },
           map: { value: map },
           colour: { value: colour3(colour) },
-          dayOpen: { value: this.room.spines.open.day },
-          eveningOpen: { value: this.room.spines.open.evening },
           key: this.key,
           sheen: { value: sheen },
           pages: { value: pages ? 1 : 0 },

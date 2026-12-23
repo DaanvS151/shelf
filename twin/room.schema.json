@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A room round a bookcase",
+  "description": "Metres and degrees; x to the right, y up, z towards you; the front left foot of the bookcase is at 0, 0, 0.",
+  "type": "object",
+  "required": ["format", "unit", "eye", "look", "box", "bookcase", "sides", "openings", "suns", "sun", "things"],
+  "additionalProperties": false,
+  "$defs": {
+    "point": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "span": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "material": {"type": "string", "description": "A name in materials.json"},
+    "side": {"enum": ["floor", "ceiling", "left", "right", "back", "behind"]},
+    "opening": {
+      "type": "object",
+      "description": "A window, a door or a passage. The wall gets its hole by itself. `along` is x, or z on a wall beside you; `up` is y, or z on the floor and the ceiling.",
+      "required": ["along", "up", "deep", "reveal"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "in": {"$ref": "#/$defs/side"}, "along": {"$ref": "#/$defs/span"}, "up": {"$ref": "#/$defs/span"},
+        "deep": {"type": "number"}, "reveal": {"$ref": "#/$defs/material"}, "sill": {"$ref": "#/$defs/material", "description": "The lower side of the reveal, if that is another material"}, "frame": {"$ref": "#/$defs/material"},
+        "panes": {"$ref": "#/$defs/point", "description": "How many beside and above each other, and how wide the wood is"},
+        "bars": {"$ref": "#/$defs/span", "description": "Bars that cross before it: how far apart, how thick"},
+        "sky": {"type": "number", "description": "How much of the open sky it sees: 1 is all of it, more is a sky brighter than the hour's"},
+        "shows": {"$ref": "#/$defs/material", "description": "The picture of what is far away"}, "outside": {"type": "array", "description": "What stands or lies near before it: flat, `far` from the wall. `along` and `up` as for the opening. With `near` it slants: its lower edge is that far, its upper edge `far`. `tile`: so large is its picture.", "items": {"type": "object", "required": ["of", "far", "along", "up"], "additionalProperties": false, "properties": {"of": {"$ref": "#/$defs/material"}, "far": {"type": "number"}, "near": {"type": "number"}, "along": {"$ref": "#/$defs/span"}, "up": {"$ref": "#/$defs/span"}, "tile": {"$ref": "#/$defs/span"}}}},
+        "gate": {"$ref": "#/$defs/gate"}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "description": "A sliding burglar gate before a window: upright bars, rows of small crosses between them, two leaves that meet. `meets` is along the wall, `rows` are heights.",
+      "required": ["of", "meets", "pitch", "upright", "rows", "cross", "frame", "stile"],
+      "additionalProperties": false,
+      "properties": {
+        "of": {"$ref": "#/$defs/material"}, "meets": {"type": "number"},
+        "pitch": {"type": "number", "description": "From bar to bar"}, "upright": {"type": "number", "description": "How wide a bar is"},
+        "rows": {"type": "array", "items": {"type": "number"}, "description": "The middle of every row of crosses"},
+        "cross": {"type": "number", "description": "How high a cross is"},
+        "frame": {"type": "number", "description": "How wide the frame round it is"},
+        "stile": {"type": "number", "description": "How wide each of the two uprights is where the leaves meet"},
+        "rivets": {"$ref": "#/$defs/material"},
+        "locks": {"type": "array", "items": {"type": "number"}, "description": "Heights of the lock plates"}
+      }
+    },
+    "face": {"enum": ["left", "right", "front", "back", "top"]},
+    "solid": {
+      "type": "object",
+      "description": "A block of the building that is nailed down: a piece of wall that stands free, a half wall, a counter. `front` looks towards you. Light and people stop at it.",
+      "required": ["id", "x", "y", "z", "of"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "x": {"$ref": "#/$defs/span"}, "y": {"$ref": "#/$defs/span"}, "z": {"$ref": "#/$defs/span"}, "of": {"$ref": "#/$defs/material"},
+        "sides": {"type": "object", "description": "Faces of another material", "propertyNames": {"$ref": "#/$defs/face"}, "additionalProperties": {"$ref": "#/$defs/material"}},
+        "skirting": {"type": "array", "description": "Faces with a skirting", "items": {"$ref": "#/$defs/face"}},
+        "round": {"type": "number", "description": "Radius of its free corner at the front"},
+        "round-back": {"type": "number", "description": "The same at the back"},
+        "edge": {"type": "number", "description": "A worktop: how round its edge is, at most half its height"}
+      }
+    },
+    "thing": {
+      "type": "object",
+      "description": "Something that can be moved. Its kind is a name in things.json, or one of the app's own living ornaments.",
+      "required": ["id", "kind", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "kind": {"type": "string"},
+        "at": {"$ref": "#/$defs/point", "description": "Where it touches the floor, the wall, the ceiling, or the thing it stands `on`"},
+        "on": {"type": "string"}, "turn": {"type": "number", "description": "Degrees round its own height"},
+        "scale": {"type": "number"}, "size": {"$ref": "#/$defs/point"},
+        "front": {"type": "boolean", "description": "Steps aside when you come close to the books"},
+        "light": {
+          "type": "object", "required": ["watts", "colour"], "additionalProperties": false,
+          "properties": {"watts": {"type": "number"}, "colour": {"$ref": "#/$defs/point"}, "at": {"$ref": "#/$defs/point"}, "radius": {"type": "number"}, "late": {"type": "boolean", "description": "Stays on at night"}, "day": {"type": "number", "description": "How far it is on by day, against 1 in the evening: for a room with little daylight"},
+            "aim": {"$ref": "#/$defs/point", "description": "Which way its shade points, in the thing's own axes; without it the light goes all ways"},
+            "narrow": {"type": "number", "description": "With `aim`: the light falls off as the cosine to this power, and nothing goes backwards"}}
+        }
+      }
+    }
+  },
+  "properties": {
+    "format": {"const": 2},
+    "unit": {"type": "string", "description": "Label of the bookcase in the library, where all its measures come from"},
+    "eye": {"$ref": "#/$defs/point"}, "look": {"$ref": "#/$defs/point"},
+    "views": {
+      "type": "object",
+      "description": "Places to stand. `fov`: degrees from top to bottom; or `across`: degrees from left to right that have to be in the picture, looking level with the point in the middle, as the app does. `first` is where you come in, `first-wide` on a screen that is wider than high.",
+      "additionalProperties": {
+        "type": "object", "required": ["eye", "look"], "additionalProperties": false,
+        "properties": {"eye": {"$ref": "#/$defs/point"}, "look": {"$ref": "#/$defs/point"}, "fov": {"type": "number"}, "across": {"type": "number"}, "cut": {"type": "boolean", "description": "A small room: the bookcase may run out of the picture"}, "shape": {"type": "number"}, "shift": {"type": "number"}, "roll": {"type": "number", "description": "How far the camera is turned to the right, in degrees"}}
+      }
+    },
+    "box": {
+      "type": "object", "required": ["left", "right", "back", "ceiling", "slope"], "additionalProperties": false,
+      "description": "The walls beside you, the one behind you (`back`), the ceiling at the left, and how much it drops per metre to the right. The wall behind the bookcase follows from its depth.",
+      "properties": {"left": {"type": "number"}, "right": {"type": "number"}, "back": {"type": "number"}, "ceiling": {"type": "number"}, "slope": {"type": "number"}}
+    },
+    "bookcase": {
+      "type": "object", "required": ["paint", "back", "of", "posts"], "additionalProperties": false,
+      "description": "What the library doesn't know: its materials, and where the uprights are (millimetres in a survey in which it was `of` wide). `lid`: a wide board along a sloping top.",
+      "properties": {
+        "paint": {"$ref": "#/$defs/material"}, "back": {"$ref": "#/$defs/material"}, "of": {"type": "number"},
+        "posts": {"type": "array", "items": {"$ref": "#/$defs/span"}}, "lid": {"type": "number"},
+        "patches": {"type": "array", "items": {"type": "object", "required": ["of", "outline"], "properties": {"of": {"$ref": "#/$defs/material"}, "outline": {"type": "array", "items": {"$ref": "#/$defs/span"}}}}}
+      }
+    },
+    "sides": {"type": "object", "propertyNames": {"$ref": "#/$defs/side"}, "additionalProperties": {"type": ["string", "null"]}},
+    "boards": {"type": "object", "description": "A floor of boards", "required": ["of", "count"], "properties": {"of": {"$ref": "#/$defs/material"}, "count": {"type": "integer"}}},
+    "beams": {
+      "type": "object", "description": "Under the ceiling, along x", "required": ["of", "at", "wide", "deep"], "additionalProperties": false,
+      "properties": {"of": {"$ref": "#/$defs/material"}, "at": {"type": "array", "items": {"type": "number"}}, "wide": {"type": "number"}, "deep": {"type": "number"}, "seams": {"type": "array", "items": {"type": "number"}, "description": "Where the boards of the ceiling meet, as a part of its width"}, "batten": {"$ref": "#/$defs/span", "description": "The strip over such a joint: how wide, how thick"},
+        "others": {"type": "array", "description": "Beams of another size", "items": {"type": "object", "required": ["at"], "additionalProperties": false, "properties": {"at": {"type": "number"}, "wide": {"type": "number"}, "deep": {"type": "number"}}}}}
+    },
+    "strips": {
+      "type": "array",
+      "items": {"type": "object", "required": ["shape", "along", "of"], "properties": {"shape": {"enum": ["skirting", "cove"]}, "along": {"type": "array", "items": {"$ref": "#/$defs/side"}}, "of": {"$ref": "#/$defs/material"}}}
+    },
+    "laid": {
+      "type": "object", "description": "Where the joints of a tiled material lie, on floor and walls alike: `at` a corner where joints cross (x, y, z), `tile` from joint to joint (wide, high), `turn` of the floor in degrees",
+      "propertyNames": {"$ref": "#/$defs/material"},
+      "additionalProperties": {"type": "object", "required": ["at", "tile"], "additionalProperties": false, "properties": {"at": {"$ref": "#/$defs/point"}, "tile": {"$ref": "#/$defs/span"}, "turn": {"type": "number"}}}
+    },
+    "solids": {"type": "array", "items": {"$ref": "#/$defs/solid"}},
+    "openings": {"type": "array", "items": {"$ref": "#/$defs/opening"}},
+    "beyond": {
+      "type": "array", "description": "Rooms behind a passage",
+      "items": {"type": "object", "required": ["of", "x", "z", "high"], "properties": {"is": {"const": "room"}, "of": {"type": "object"}, "x": {"$ref": "#/$defs/span"}, "z": {"$ref": "#/$defs/span"}, "high": {"type": "number"}, "window": {"$ref": "#/$defs/opening"}}}
+    },
+    "suns": {"type": "array", "items": {"type": "number"}, "description": "Hours at which the bounced light of the sun is baked"},
+    "sun": {
+      "type": "object", "required": ["through", "lands"],
+      "properties": {"through": {"type": "string", "description": "The opening that the sun comes in by"}, "clear": {"type": "number", "description": "How much of it the glass and what grows outside let through, 0 to 1 (1 if it isn't said)"}, "dusk": {"type": "number", "description": "How much of the sky's light is left when it is dark outside, 0 to 1 (1 if it isn't said): little if it comes in through another room"}, "lands": {"type": "array", "description": "Hour, and where the middle of its light lands", "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}}}
+    },
+    "mirrors": {"type": "array", "description": "What is mirrored is seen from the middle of the room, before the bookcase. Where that isn't true, round a corner, `at` is a better place to see it from, for what lies between two corners, `from` and `to`: walls and all.", "items": {"type": "object", "required": ["at", "from", "to"], "additionalProperties": false, "properties": {"at": {"$ref": "#/$defs/point"}, "from": {"$ref": "#/$defs/point"}, "to": {"$ref": "#/$defs/point"}}}},
+    "skylight": {"$ref": "#/$defs/point", "description": "The colour of the light from outside, red, green and blue: what a garden or a wall across gives back is warmer than the sky"},
+    "things": {"type": "array", "items": {"$ref": "#/$defs/thing"}}
+  }
+}

@@ -12,7 +12,6 @@ const [BRAKES, THERE, STILL] = [4.3, 5.4, 6.15];
 const TOO_FAR = 3.6; // minutes it goes past the right time, and comes back from
 
 const [HOUR, MINUTE] = [0.15, 0.224]; // how long the hands are
-const WALL = -0.0655; // the block behind the frame hangs against it
 
 /** From where you see the clock and also what the light does to the books: in a wide window, and on a phone. */
 const BROAD: Angle = { x: 2.55, y: 1.45, z: 0.55, d: 3.3, yaw: -0.45, pitch: 0.03 };
@@ -22,15 +21,16 @@ export default async function clock(spec: Spec, kit: Kit): Promise<Ornament> {
   const [w, h] = spec.size;
   const [wide, high] = [w - 2 * BORDER + 0.004, h - 2 * BORDER + 0.004];
   const group = new Group();
-  const paper = behindGlass(kit, await slowly(kit, [768, Math.round((768 * high) / wide)], printed(wide, high)), wide, high);
+  const before = Math.max(spec.deepest - 0.013, 0.02); // so far the face is from the wall that it hangs on
+  const paper = behindGlass(kit, await slowly(kit, [768, Math.round((768 * high) / wide)], printed(wide)), wide, high);
   const face = kit.mesh(new PlaneGeometry(wide, high).translate(0, h / 2, 0.0007), paper);
-  const wood = kit.mesh(frame(w, h, WALL).translate(0, h / 2, 0), kit.surface({ colour: '#d6d6d5', map: await slowly(kit, PAINT, flaking), rough: 0.72 }));
+  const wood = kit.mesh(frame(w, h, -before).translate(0, h / 2, 0), kit.surface({ colour: '#d6d6d5', map: await slowly(kit, PAINT, flaking), rough: 0.72 }));
   const iron = { colour: '#1d1814', rough: 0.46, metal: 0.35, solid: 1 };
   const [short, long] = [kit.mesh(join(hand(HOUR, 1.18), boss().translate(0, 0, 0.0027)), kit.surface(iron)), kit.mesh(hand(MINUTE, 1), kit.surface(iron))];
   short.position.set(0, h / 2, 0.0035);
   long.position.set(0, h / 2, 0.0062);
   long.renderOrder = short.renderOrder = 1;
-  group.add(wood, face, short, long);
+  group.add(new Group().add(wood, face, short, long).translateZ(before));
 
   const view = { ...BROAD };
   let across = 1; // how wide the window is for its height
@@ -61,7 +61,7 @@ export default async function clock(spec: Spec, kit: Kit): Promise<Ornament> {
 
   return {
     group,
-    size: [w, h, 0.013 - WALL],
+    size: [w, h, spec.deepest],
     view,
     play() {
       if (t >= 0) return;
@@ -95,9 +95,11 @@ export default async function clock(spec: Spec, kit: Kit): Promise<Ornament> {
         return false;
       }
       const dark = smooth(1.2, 2.9, t) * (1 - smooth(4.15, 5.2, t));
-      if (t < 5.25) kit.books?.light(late ? 1 - dark : dark);
+      // The day goes by in the room as well; for who prefers less movement it only gets dark and light again.
+      if (kit.calm && t < 5.25) kit.books?.light(late ? 20 - 7 * dark : 13 + 7 * dark);
       if (!kit.calm) {
         const gone = passed(t);
+        kit.books?.light((now + gone) / 60);
         showTime(now + gone, (Math.abs(gone - was) / 60) * ROUND);
         was = gone;
         // Every hour is heard as it goes by.

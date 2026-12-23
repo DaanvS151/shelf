@@ -19,10 +19,8 @@ import { Opponent } from './chess/opponent';
 import { FOOT, HEIGHT, piece, type Kind } from './chess/pieces';
 import { Shadows } from './chess/shade';
 import { Paper } from './paper';
-import { chance, smooth, type Kit, type Ornament, type Seen, type Spec } from './kit';
+import { chance, smooth, type Kit, type Ornament, type Spec } from './kit';
 
-/** From the middle to the edge of the table in the room. */
-const TABLE = 0.296;
 const PITCH: Record<Kind, number> = { king: 300, queen: 330, rook: 365, bishop: 400, knight: 385, pawn: 470 };
 
 /** Every tap plays the next one, also when the ornament was made anew in between. */
@@ -47,9 +45,9 @@ interface Body {
   those: { man: Man; n: number }[];
 }
 
-export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
-  const { alone, from } = kit.where;
-  const edge = alone ? EDGE : TABLE;
+export default async function chess({ size }: Spec, kit: Kit): Promise<Ornament> {
+  const { alone, towards } = kit.where;
+  const edge = alone ? EDGE : size[0] / 2; // of the table it stands on
   const group = new Group();
   const grain = grainOf(kit);
   if (alone) {
@@ -101,10 +99,10 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
   group.add(shadows.mesh);
 
   const [matrix, inverse, light, foot, head] = [new Matrix4(), new Matrix4(), new Vector3(), new Vector3(), new Vector3()];
-  const place = (seen: Seen) => {
+  const place = () => {
     sort();
     inverse.copy(group.matrixWorld).invert();
-    light.lerpVectors(from.day, from.evening, seen.evening).applyMatrix4(inverse);
+    light.copy(towards(group.position)).multiplyScalar(2).add(group.position).applyMatrix4(inverse);
     for (const { mesh, those } of sets) {
       those.forEach(({ man, n }, k) => {
         mesh.setMatrixAt(k, pose(man, matrix));
@@ -336,7 +334,7 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
   return {
     group,
     // On the page the height is what the board takes up of the picture, seen from above.
-    size: alone ? [0.36, 0.4, 0.36] : [TABLE * 2, 0.1, TABLE * 2],
+    size: alone ? [0.36, 0.4, 0.36] : [edge * 2, 0.1, edge * 2],
     get holds() {
       return mode !== 'rest';
     },
@@ -457,7 +455,7 @@ export default async function chess(_: Spec, kit: Kit): Promise<Ornament> {
         }
         moving = true;
       }
-      if (moving || seen.evening !== was || !stands.equals(group.matrixWorld)) place(seen);
+      if (moving || seen.evening !== was || !stands.equals(group.matrixWorld)) place();
       moved ||= moving;
       was = moving ? -1 : seen.evening;
       stands.copy(group.matrixWorld);

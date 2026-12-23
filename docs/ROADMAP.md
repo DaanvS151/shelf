@@ -50,9 +50,9 @@ white sheet of paper in a photo for the colour, and measured sizes.
    light. *Work:* a step in `imaging/`, and a place to say which photo has the sheet. `exposure.ts`
    now evens out the brightness of each shelf by estimate; the sheet replaces guessing.
 3. **The room as it really measures,** with larger pictures of the light. The measured sizes go into
-   `twin/rooms.py`. The light on the bookcase goes from 2048 to 4096 pixels and that on the spines
-   from 512 to 2048, so that shadows between books get an edge. *Work:* numbers in `bake.py` and some
-   hours of calculating. *Costs:* a few times as much to fetch, so the small ones stay for a quick start.
+   `twin/rooms/`. The light on the walls and the bookcase goes from 1024 to 2048
+   pixels, so that shadows in corners get an edge. *Work:* numbers in `bake.py` and an hour of
+   calculating. *Costs:* four times as much to fetch, so the small ones stay for a quick start.
 4. **Ornaments after their photos.** The ones made in code get their shape and colour checked against
    20 photos instead of one. For those that nobody made, the photos give a real object instead of a
    photo on a card. *Work:* an hour or more for each.
@@ -216,8 +216,8 @@ gets a simple room in 3D by itself.
 - *To build:* a mark "for the children" on a place, so that the librarian knows what to suggest at
   bedtime, and Jo March as the one who answers there.
 
-**A room of its own in 3D,** like the two there are, means measuring, modelling in `twin/rooms.py`
-and calculating the light: a day for each room. With the splats of A5 a film would do instead.
+**A room of its own in 3D,** like the two there are, means measuring, a description in
+`twin/rooms/` and calculating the light: a day for each room. With the splats of A5 a film would do instead.
 
 ## G. Other things than books
 

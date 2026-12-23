@@ -29,7 +29,7 @@ export default function musicbox(spec: Spec, kit: Kit): Ornament {
   cover.position.set(0, rim, -d / 2);
   const inner = new Group(); // only there while it is open
   const under = new Group(); // the inside of the lid
-  const [timber, brass, cloth] = [kit.surface({ colour: alone ? undefined : [0.6, 0.5, 0.44], map: walnut(kit, sizes), rough: 0.3 }), polished(kit, 0.28), velvet(kit)];
+  const [timber, brass, cloth] = [kit.surface({ colour: alone ? undefined : [0.6, 0.5, 0.44], map: walnut(kit, sizes), rough: 0.3, glint: 0.12 }), polished(kit, 0.28), velvet(kit)];
   const [shell, metal, soft] = [wood(sizes), fittings(sizes), lining(sizes, floor)];
   const works = movement(kit, floor, rim - 0.0015);
   inner.add(kit.mesh(soft.box, cloth), works.group);

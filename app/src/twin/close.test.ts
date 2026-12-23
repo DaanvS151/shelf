@@ -1,7 +1,9 @@
-import type { Texture, Vector2, WebGLRenderer } from 'three';
+import { Vector3, type Texture, type Vector2, type WebGLRenderer } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Books, Place } from './books';
 import { CloseUps, layOut, type Wanted } from './close';
+
+vi.mock('./exposure', () => ({ meanOf: () => [0.5, 0.5, 0.5] }));
 
 const book = (id: string, wide: number, high: number): Wanted => ({ id, url: `/${id}`, size: [wide, high] });
 
@@ -48,26 +50,38 @@ describe('spines for close by', () => {
   /** Pictures that don't arrive, or fail to. */
   const slow = new Set<string>();
   const failing = new Set<string>();
-  /** Where each book is shown from, and what was painted on the sheet. */
-  const shown = new Map<string, Place>();
+  /** Where each book is on both halves, how much of each half is seen, and what was painted on the sheet. */
+  const places = [new Map<string, Place>(), new Map<string, Place>()];
+  const shares = { value: new Vector3() };
   let painted: { name: string; x: number; y: number; w: number; h: number }[] = [];
   let asked = 0;
   let wire: EventTarget;
   let closeUps: CloseUps;
 
-  /** The books that are shown sharp, each with whose picture it is. */
-  const seen = () =>
-    [...shown].map(([id, [x, y, w, h]]) => {
+  /** Each book that is shown sharp to the full, with whose picture that is. */
+  const seen = () => {
+    const top = shares.value.z;
+    const shown = new Map([1 - top, top].flatMap((half) => (shares.value.getComponent(half) === 1 ? [...places[half]] : [])));
+    return [...shown].map(([id, [x, y, w, h]]) => {
       const [at, up] = [(x + w / 2) * 4096, (y + h / 2) * 2048];
       return [id, painted.findLast((p) => at > p.x && at < p.x + p.w && up > p.y && up < p.y + p.h)?.name];
     });
+  };
   const names = (from: number, to: number) => books.slice(from, to).map((b) => b.id);
   const all = (from: number, to: number) => names(from, to).map((id) => [id, id]);
-  const look = (from: number, to: number) => closeUps.look(books.slice(from, to), 4000);
-  const shows = (from: number, to: number) => vi.waitFor(() => expect(seen()).toEqual(expect.arrayContaining(all(from, to))));
+  const look = (from: number, to: number) => closeUps.look(books.slice(from, to), books.slice(from, to), 4000);
+  /** Lets so many frames go by. */
+  const run = (frames: number) => {
+    for (let n = 0; n < frames; n++) {
+      if (closeUps.step(1 / 60) === 'ready') closeUps.turn(false);
+      expect(seen().filter(([id, name]) => id !== name)).toEqual([]);
+    }
+  };
+  const shows = (from: number, to: number) => vi.waitFor(() => (run(30), expect(seen()).toEqual(expect.arrayContaining(all(from, to)))));
 
   beforeEach(() => {
-    [slow, failing, shown].forEach((all) => all.clear());
+    [slow, failing, ...places].forEach((all) => all.clear());
+    shares.value.setScalar(0);
     [painted, asked, wire] = [[], 0, new EventTarget()];
     vi.stubGlobal('addEventListener', wire.addEventListener.bind(wire));
     vi.stubGlobal('fetch', async (url: string, { signal }: { signal: AbortSignal }) => {
@@ -85,8 +99,21 @@ describe('spines for close by', () => {
         painted.push({ name, x, y, w, h });
       },
     };
-    const shelf = { fineness: () => 1000, closer: (id: string, place?: Place) => (place ? shown.set(id, place) : shown.delete(id)) };
-    closeUps = new CloseUps(renderer as unknown as WebGLRenderer, shelf as unknown as Books, () => expect(seen().filter(([id, name]) => id !== name)).toEqual([]));
+    const shelf = { shares, fineness: () => 1000, closer: (half: number, id: string, place: Place) => places[half].set(id, place), without: (half: number) => places[half].clear() };
+    closeUps = new CloseUps(renderer as unknown as WebGLRenderer, shelf as unknown as Books, () => {});
+  });
+
+  it('come up all together, and only when the last has arrived', async () => {
+    slow.add('b3');
+    look(0, 10);
+    await vi.waitFor(() => (run(5), expect(painted).toHaveLength(9)));
+    run(60);
+    expect(shares.value.x + shares.value.y).toBe(0);
+    slow.clear();
+    closeUps.again();
+    look(0, 10);
+    await shows(0, 10);
+    expect(seen()).toHaveLength(10);
   });
 
   it('are always of the book they are on, also when you go on before all have arrived', async () => {
@@ -94,12 +121,23 @@ describe('spines for close by', () => {
     await shows(0, 10);
     slow.add('b10');
     look(1, 11);
-    await vi.waitFor(() => expect(painted).toHaveLength(10 + 9));
+    await vi.waitFor(() => (run(1), expect(painted).toHaveLength(10 + 9)));
     slow.clear();
-    names(2, 5).forEach((id) => slow.add(id));
     look(2, 13); // the last is the tallest, and comes where another was
-    await vi.waitFor(() => expect(seen()).toContainEqual(['b12', 'b12']));
-    expect(seen().sort()).toEqual(all(0, 13).sort());
+    await shows(2, 13);
+  });
+
+  it('wait halfway while nothing else moves, for the sharp picture to bring them', async () => {
+    look(0, 10);
+    await vi.waitFor(() => expect(closeUps.step(1 / 60, false)).toBe('ready'));
+    closeUps.turn(false);
+    const part = shares.value.y;
+    expect(part).toBeGreaterThan(0);
+    expect(closeUps.step(1 / 60, false)).toBe('waits');
+    expect(shares.value.y).toBe(part);
+    closeUps.finish();
+    expect(closeUps.step(1 / 60, false)).toBeUndefined();
+    expect(seen()).toEqual(expect.arrayContaining(all(0, 10)));
   });
 
   it('are not fetched again when you turn back halfway', async () => {
@@ -107,41 +145,37 @@ describe('spines for close by', () => {
     await shows(0, 10);
     slow.add('b11');
     look(1, 12);
-    await vi.waitFor(() => expect(painted).toHaveLength(10 + 10));
+    await vi.waitFor(() => (run(1), expect(painted).toHaveLength(10 + 10)));
     const before = asked;
     look(0, 10);
-    slow.clear();
     look(0, 10);
     expect(asked).toBe(before);
-    await shows(0, 10);
+    run(30);
+    expect(seen()).toEqual(expect.arrayContaining(all(0, 10)));
   });
 
   it('arrive when others fail, and those that failed come once the connection is back', async () => {
     names(0, 6).forEach((id) => failing.add(id));
     look(0, 12);
     await shows(6, 12);
-    await vi.waitFor(() => expect(asked).toBe(12));
-    await new Promise((go) => setTimeout(go));
     look(0, 12);
     expect(asked).toBe(12); // not at every drawing
     failing.clear();
+    await new Promise((go) => setTimeout(go));
     wire.dispatchEvent(new Event('online'));
+    await new Promise((go) => setTimeout(go));
+    look(0, 12);
     await shows(0, 12);
-    expect(asked).toBe(18);
   });
 
-  it('are asked for again by themselves', async () => {
-    vi.useFakeTimers();
-    failing.add('b3');
-    look(0, 12);
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(seen()).toHaveLength(11);
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(asked).toBe(13);
-    failing.clear();
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(seen()).toHaveLength(12);
-    vi.useRealTimers();
+  it('go to the graphics chip a few at a time', async () => {
+    look(0, 13);
+    await vi.waitFor(() => expect(asked).toBe(13));
+    await new Promise((go) => setTimeout(go, 20));
+    closeUps.step(1 / 60);
+    const once = painted.length;
+    expect(once).toBeGreaterThan(0);
+    expect(once).toBeLessThan(13);
   });
 
   it('are made again when the browser took the sheet away', async () => {

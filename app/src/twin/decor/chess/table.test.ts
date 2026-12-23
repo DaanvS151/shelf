@@ -1,8 +1,8 @@
 /** Somebody plays against the board: with a finger, as on a phone. */
-import { Color, InstancedMesh, Matrix4, PerspectiveCamera, Ray, Texture, Vector2, Vector3, CanvasTexture } from 'three';
+import { InstancedMesh, Matrix4, PerspectiveCamera, Ray, Texture, Vector3, CanvasTexture } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { keep } from '../../../lib/keep';
-import { moods, nothing } from '../../light';
+import { moods } from '../../light';
 import chess from '../chess';
 import { Kit, type Ornament } from '../kit';
 import type { Sounds } from '../sound';
@@ -20,9 +20,8 @@ class Blind extends Kit {
 const quiet = new Proxy({}, { get: () => () => {} }) as Sounds;
 
 async function sat(calm = false) {
-  const light = { day: { value: nothing }, evening: { value: nothing }, scale: { value: new Vector2(1, 1) }, open: { day: new Color(), evening: new Color() } };
   const said: (string | undefined)[] = [];
-  const kit = new Blind({ mood: moods(), spines: light, unit: { width: 1, height: 1 }, from: { day: new Vector3(-1, 2, 2), evening: new Vector3(1, 2, 2) }, alone: false }, quiet, calm, (text) => said.push(text));
+  const kit = new Blind({ mood: moods(), unit: { width: 1, height: 1 }, towards: () => new Vector3(1, 2, 2).normalize(), alone: false }, quiet, calm, (text) => said.push(text));
   let table: Table | undefined;
   kit.table = (now) => (table = now);
   const set: Ornament = await chess({ kind: 'chess', label: '', size: [0.57, 0.16], deepest: 1 }, kit);

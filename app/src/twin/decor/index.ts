@@ -25,14 +25,18 @@ const MAKERS: Record<string, () => Promise<{ default: Maker }>> = {
 export const canMake = (kind?: string): kind is string => kind !== undefined && kind in MAKERS;
 export const maker = async (kind: string): Promise<Maker> => (await MAKERS[kind]()).default;
 
-/** Something of the room itself that can be tapped, as the room's file lists it. */
+/** Something living that belongs to the room itself, where its description puts it. */
 export interface Fixture {
   kind: string;
-  /** Its foot, in the metres of the room as it was made. */
+  /** Its foot. */
   at: [x: number, y: number, z: number];
   /** Round its own height, in radians. */
   turn?: number;
   size: [width: number, height: number, depth: number];
+  /** What it stands on: that goes with it when it steps aside. */
+  on?: string;
+  /** It steps aside when we come to the shelves. */
+  front?: boolean;
 }
 
 export interface Placed {
@@ -42,8 +46,12 @@ export interface Placed {
   spec: Spec;
   at: [x: number, y: number, z: number];
   turn: number;
+  /** It stands before the bookcase, and fades when we come close to the shelves. */
+  front?: boolean;
   /** On a shelf it stands just behind the edge, however deep it turns out to be. */
   onShelf: boolean;
+  /** What steps aside together with it. */
+  with?: string;
 }
 
 const MM = 0.001;
@@ -57,7 +65,7 @@ export function specOf(item: Item, deepest = 0.24): Spec | undefined {
 }
 
 /** Everything that can be tapped here, the large things in the room first: those are seen from the door. Chess pieces are one ornament, whether or not a table stands ready for them. */
-export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], scale: { wide: number; tall: number }): Placed[] {
+export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], without: string[] = []): Placed[] {
   const tall = unit.height * MM;
   const onShelves: Placed[] = [];
   const inRoom: Placed[] = [];
@@ -65,7 +73,7 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
   for (const shelf of unit.compartments) {
     for (const item of library.itemsOn(shelf.id)) {
       const kind = item.kind === 'prop' ? kindOf(item) : undefined;
-      if (!kind || !item.box) continue;
+      if (!kind || !item.box || without.includes(kind)) continue;
       if (kind === 'chess') {
         chess.push(item);
         continue;
@@ -76,11 +84,11 @@ export function ornamentsOf(library: Library, unit: Unit, fixtures: Fixture[], s
   }
   for (const f of fixtures) {
     if (!canMake(f.kind)) continue;
-    const at: [number, number, number] = [f.at[0] * scale.wide, f.at[1] * scale.tall, f.at[2] * scale.wide];
+    const { at } = f;
     const spec: Spec = { kind: f.kind, label: '', size: [f.size[0], f.size[1]], deepest: f.size[2] };
     const chessmen = f.kind === 'chess' ? chess.map((p) => p.id) : [];
     if (f.kind === 'chess' && !chessmen.length) continue;
-    inRoom.push({ id: `room-${f.kind}`, of: chessmen, spec, at, turn: f.turn ?? 0, onShelf: false });
+    inRoom.push({ id: `room-${f.kind}`, of: chessmen, spec, at, turn: f.turn ?? 0, front: f.front, with: f.on ?? f.kind, onShelf: false });
   }
   return [...inRoom, ...onShelves];
 }

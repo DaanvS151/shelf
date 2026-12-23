@@ -23,6 +23,23 @@ export function lightFor(pixels: number[]): number {
   return Math.min(MOST, Math.max(LEAST, (AIM / Math.max(bright, 1e-4)) ** 0.76));
 }
 
+const DOTS = [40, 200]; // enough to know the mean colour of a spine
+let board: CanvasRenderingContext2D | undefined;
+
+/** The mean light, from 0 to 1, of a part of a picture. */
+export function meanOf(image: ImageBitmap, x: number, y: number, w: number, h: number): [number, number, number] {
+  const [wide, high] = [Math.min(DOTS[0], Math.ceil(w)), Math.min(DOTS[1], Math.ceil(h))];
+  board ??= Object.assign(document.createElement('canvas'), { width: DOTS[0], height: DOTS[1] }).getContext('2d', { willReadFrequently: true })!;
+  board.imageSmoothingQuality = 'high';
+  board.drawImage(image, x, y, w, h, 0, 0, wide, high);
+  const { data } = board.getImageData(0, 0, wide, high);
+  const sum: [number, number, number] = [0, 0, 0];
+  for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += LINEAR[data[i + c]] / (wide * high);
+  return sum;
+}
+
+const LINEAR = Float32Array.from({ length: 256 }, (_, v) => (v <= 10 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+
 /** White paper is not as white as a screen can be. */
 const PRINTED = 0.62;
 

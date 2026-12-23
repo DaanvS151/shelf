@@ -114,9 +114,18 @@ describe('as it is', () => {
       { kind: 'prop', label: 'notebook; cut off at right edge', box: [60, 0, 90, 50] },
       { kind: 'prop', label: 'garden gnome', box: [100, 0, 150, 50] },
     ]);
-    const ornaments = withoutSolids(ornamentsOf(lib, unit, [], { wide: 1, tall: 1 }), solidsOf(lib, unit));
+    const ornaments = withoutSolids(ornamentsOf(lib, unit, []), solidsOf(lib, unit));
     expect(ornaments.map((o) => o.spec.kind)).toEqual(['owl', 'standee']);
     expect([...ornaments, ...solidsOf(lib, unit)].map((o) => o.id).sort()).toEqual(['i0', 'i1', 'i2']);
+  });
+
+  it('leaves out what only stood before the shelves in the photo', () => {
+    const lib = library([
+      { kind: 'prop', label: 'garden gnome', box: [0, 0, 50, 50] },
+      { kind: 'prop', label: 'clay owl', box: [60, 0, 90, 50] },
+    ]);
+    expect(ornamentsOf(lib, unit, []).map((o) => o.spec.kind)).toEqual(['standee', 'owl']);
+    expect(ornamentsOf(lib, unit, [], ['standee']).map((o) => o.spec.kind)).toEqual(['owl']);
   });
 
   it('goes by what a thing is, not by its name', () => {
@@ -125,7 +134,7 @@ describe('as it is', () => {
       { kind: 'prop', label: 'The Keys of the Kingdom', is: 'object', box: [60, 0, 90, 50] }, // taken for a book, and no book
       { kind: 'prop', label: 'Our diary', is: 'notebook', box: [100, 0, 150, 50] },
     ]);
-    const ornaments = withoutSolids(ornamentsOf(lib, unit, [], { wide: 1, tall: 1 }), solidsOf(lib, unit));
+    const ornaments = withoutSolids(ornamentsOf(lib, unit, []), solidsOf(lib, unit));
     expect(ornaments.map((o) => o.spec.kind)).toEqual(['owl']);
     expect(solidsOf(lib, unit).map((s) => s.id)).toEqual(['i1', 'i2']);
   });

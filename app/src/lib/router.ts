@@ -277,6 +277,13 @@ export function goBack(otherwise = '/') {
   else go(otherwise, { replace: true });
 }
 
+/** The same as the phone's own back: first what lies over this screen, and only then the screen. */
+export function stepBack(otherwise = '/') {
+  if (later(() => stepBack(otherwise))) return;
+  if (steps) history.back();
+  else goBack(otherwise);
+}
+
 /** The name of the screen that back leads to. */
 export const beneath = () => (entry.under ? parse(entry.under).name : undefined);
 

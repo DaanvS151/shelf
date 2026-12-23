@@ -1,7 +1,7 @@
 /** Plays ornaments without a screen: whatever happens to them, they end exactly as they stood. */
-import { Box3, CanvasTexture, Color, InstancedMesh, Matrix4, Mesh, PerspectiveCamera, ShaderMaterial, Texture, Vector2, Vector3, type Object3D } from 'three';
+import { Box3, CanvasTexture, InstancedMesh, Matrix4, Mesh, PerspectiveCamera, ShaderMaterial, Texture, Vector3, type Object3D } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { moods, nothing } from '../light';
+import { moods } from '../light';
 import butterflies from './butterflies';
 import clock from './clock';
 import flowers from './flowers';
@@ -36,8 +36,7 @@ class Blind extends Kit {
 const quiet = new Proxy({}, { get: () => () => {} }) as Sounds;
 
 async function made(make: Maker, spec: Partial<Spec>, { alone, calm = false }: { alone: boolean; calm?: boolean }): Promise<Ornament> {
-  const light = { day: { value: nothing }, evening: { value: nothing }, scale: { value: new Vector2(1, 1) }, open: { day: new Color(), evening: new Color() } };
-  const where = { mood: moods(), spines: light, unit: { width: 1, height: 1 }, from: { day: new Vector3(-1, 2, 2), evening: new Vector3(1, 2, 2) }, alone };
+  const where = { mood: moods(), unit: { width: 1, height: 1 }, towards: () => new Vector3(-0.3, 0.6, 0.7), alone };
   return make({ kind: '', label: '', size: [0.1, 0.1], deepest: 0.2, ...spec }, new Blind(where, quiet, calm, () => {}));
 }
 

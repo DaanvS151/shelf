@@ -1,7 +1,6 @@
-"""Puts what Blender made into the app: python publish.py WORK_DIR TEXTURES APP/public/rooms SNAPSHOT"""
+"""Puts what Blender made into the app: python publish.py WORK_DIR TEXTURES APP/public/rooms"""
 
 import json
-import math
 import shutil
 import sys
 from pathlib import Path
@@ -10,123 +9,83 @@ import cv2
 import numpy as np
 from PIL import Image
 
-WORK, TEXTURES, OUT, SNAPSHOT = (Path(a) for a in sys.argv[1:5])
-MM = 0.001
-# Where you can stand: walls, and a ceiling that may slope down to the right.
-ROOMS = {
-    "blue-room": {"left": -0.055, "right": 3.32, "back": 4.7, "ceiling": 2.63, "slope": 0},
-    "loft": {"left": -0.012, "right": 1.985, "back": 4.4, "ceiling": 3.32, "slope": 0.7548},
-}
-# Where most of the light comes from, and what can be tapped besides the things on the shelves:
-# its foot, its turn round its own height, and its size (see app/src/twin/decor).
-FROM = {
-    "blue-room": {"day": [-0.055, 1.39, 1.755], "evening": [1.12, 1.99, 1.975]},
-    "loft": {"day": [1.0, 1.35, 3.3], "evening": [1.65, 1.6, 1.32]},
-}
-FIXTURES = {
-    "blue-room": [
-        {"kind": "clock", "at": [3.2535, 1.315, 1.05], "turn": -math.pi / 2, "size": [0.62, 0.93, 0.004]},
-    ],
-    "loft": [{"kind": "chess", "at": [0.775, 0.5406, 0.708], "turn": math.radians(55), "size": [0.572, 0.16, 0.572]}],
-}
-# Blender gives the ornaments a simple shape, so that their shadows are baked. In the app they are
-# alive, so those shapes are taken out again: the whole material, or only what is in their place.
-STAND_INS = {"terracotta", "petals", "tin", "stone", "clock"}
-SHARED = {"white": "air freshener", "toy-green": "green metal tin"}
-
-
-def lift_out(room: dict, blob: bytes, boxes: dict[str, tuple]) -> bytes:
-    """The room without the stand-ins; the pieces in ``room`` are brought up to date."""
-    out, pieces = bytearray(), []
-
-    def add(array: np.ndarray) -> int:
-        out.extend(b"\0" * (-len(out) % 4))
-        at = len(out)
-        out.extend(array.tobytes())
-        return at
-
-    for p in room["pieces"]:
-        name, count = p["material"], p["vertices"]
-        if name in STAND_INS:
-            continue
-        read = lambda kind, at, n: np.frombuffer(blob, kind, count * n, at).reshape(-1, n)  # noqa: E731
-        position = read(np.float32, p["position"], 3)
-        index = np.frombuffer(blob, np.uint32 if count > 65535 else np.uint16, p["indices"], p["index"])
-        faces = index.reshape(-1, 3)
-        if box := boxes.get(SHARED.get(name, "")):
-            low, high = np.array(box[0]) - 0.006, np.array(box[1]) + 0.006
-            middle = position[faces].mean(axis=1)[:, :2]
-            faces = faces[~((middle > low) & (middle < high)).all(axis=1)]
-        used, faces = np.unique(faces, return_inverse=True)
-        faces = faces.astype(np.uint32 if len(used) > 65535 else np.uint16).reshape(-1)
-        pieces.append({
-            **p, "vertices": len(used), "indices": len(faces), "position": add(position[used]),
-            "normal": add(read(np.int8, p["normal"], 3)[used]), "tile": add(read(np.float32, p["tile"], 2)[used]),
-            "light": add(read(np.uint16, p["light"], 2)[used]), "index": add(faces),
-        })  # fmt: skip
-    room["pieces"] = pieces
-    return bytes(out)
-
-
-def places() -> dict[str, tuple]:
-    """Where the ornaments that share a material stand: x and height, in metres."""
-    data = json.loads(SNAPSHOT.read_text())
-    tall = {c["id"]: u["height"] * MM for u in data["units"] for c in u["compartments"]}
-    out = {}
-    for item in data["items"]:
-        label = item.get("label", "").lower()
-        for word in SHARED.values():
-            if item["kind"] == "prop" and word in label and item.get("box"):
-                x0, y0, x1, y1 = (v * MM for v in item["box"])
-                out[word] = ((x0, tall[item["shelf"]] - y1), (x1, tall[item["shelf"]] - y0))
-    return out
-
-
+WORK, TEXTURES, OUT = (Path(a) for a in sys.argv[1:4])
 # Brighter than this looks the same in the app (see seenLight in app/src/twin/light.ts).
 BRIGHTEST = 5.0
 
 
-def finer(path: Path, lit: dict, out: Path) -> None:
-    """The light on a room in smaller steps. A sunny window frame is many times brighter than the
-    ceiling, and with 256 steps for both the ceiling gets bands, each with a tint of its own. So
-    those steps are smoothed out, and what is very bright gives its share to the rest."""
-    root = cv2.imread(str(path)).astype(np.float32) / 255
-    # Only differences of a few steps are smoothed: a shadow keeps its edge.
-    smooth = cv2.bilateralFilter(root, 15, 4.5 / 255, 6)
-    light = cv2.cvtColor(smooth, cv2.COLOR_BGR2YCrCb)
-    tint = cv2.bilateralFilter(light, 21, 3.5 / 255, 9)
-    light[..., 1:] = tint[..., 1:]
-    root = np.clip(cv2.cvtColor(light, cv2.COLOR_YCrCb2BGR), 0, 1)
+FORMAT = 3  # of the light as the app reads it (lighting.ts)
+VIVID = 3
+FULL = 0.93  # so bright is white, to leave some room for its colour
+GREY = np.array([0.299, 0.587, 0.114], np.float32)  # what an image format takes for the brightness
+
+
+def finer(path: Path, lit: dict, out: Path, smooth=True) -> None:
+    """The light on a room, small but without a stain. A sunny window frame is many times brighter than
+    the ceiling, and with 256 steps for both the ceiling gets bands, each with a tint of its own. So
+    those steps are smoothed out, and what is very bright gives its share to the rest. An image format
+    keeps colours far more coarsely than brightness: so the mean colour goes in ``scale``, and what
+    is left of it is laid on VIVID times stronger, which the app takes back (glow.ts)."""
+    root = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
+    if smooth:  # only differences of a few steps: a shadow keeps its edge
+        light = cv2.cvtColor(cv2.bilateralFilter(root, 15, 4.5 / 255, 6), cv2.COLOR_RGB2YCrCb)
+        light[..., 1:] = cv2.bilateralFilter(light, 25, 6 / 255, 10)[..., 1:]
+        root = np.clip(cv2.cvtColor(light, cv2.COLOR_YCrCb2RGB), 0, 1)
     scale = min(lit["scale"], BRIGHTEST)
-    root = np.minimum(root * (lit["scale"] / scale) ** (1 / 3), 1)
-    lit["scale"] = round(scale, 4)
-    pixels = root * 255 + np.random.default_rng(1).uniform(-0.5, 0.5, root.shape[:2])[..., None]
-    rgb = cv2.cvtColor(np.clip(np.round(pixels), 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)
-    Image.fromarray(rgb).save(out, quality=93, method=6, use_sharp_yuv=True)
+    root *= (lit["scale"] / scale) ** (1 / 3)
+    mean = (root**3).mean(axis=(0, 1)) + 1e-6
+    mean /= mean.max()
+    root /= np.cbrt(mean)
+    root *= FULL / np.maximum(root.max(axis=2, keepdims=True), 1)  # what is brighter still keeps its colour
+    grey = root @ GREY
+    tint = root - grey[..., None]
+    room = np.where(tint > 0, 1 - grey[..., None], grey[..., None]) / np.maximum(np.abs(tint), 1e-4)
+    room = room.min(axis=2)  # how much stronger the colour of each point could be
+    root = grey[..., None] + tint * np.minimum(room, VIVID)[..., None]
+    lit["scale"], lit["vivid"] = [round(float(scale * m / FULL**3), 5) for m in mean], VIVID
+    pixels = root * 255 + np.random.default_rng(1).uniform(-0.5, 0.5, grey.shape)[..., None]
+    Image.fromarray(np.clip(np.round(pixels), 0, 255).astype(np.uint8)).save(out, quality=92, method=6)
+
+
+def pictures(file: dict) -> set[str]:
+    return {look[k] for look in file["looks"].values() for k in ("image", "fine") if k in look}
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-used = {"pine", "plaster"}  # also for bookcases nobody has modelled
-for name, bounds in ROOMS.items():
-    source = WORK / name
-    if not (source / "room.json").exists():
-        print("not baked yet:", name)
+used = {"pine"}  # also for bookcases nobody has modelled
+shutil.copytree(WORK / "things", OUT / "things", dirs_exist_ok=True)
+for path in (OUT / "things").glob("*.json"):
+    thing = json.loads(path.read_text())
+    used |= pictures(thing)
+for source in sorted(p.parent for p in WORK.glob("*/room.json")):
+    target = OUT / source.name
+    if not (source / "shell.json").exists():
+        print("not made yet:", source.name)
         continue
-    room = json.loads((source / "room.json").read_text())
-    room["bounds"] = bounds
-    room["from"], room["fixtures"] = FROM[name], FIXTURES[name]
-    target = OUT / name
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir()
-    (target / "room.bin").write_bytes(lift_out(room, (source / "room.bin").read_bytes(), places()))
-    for group, sets in [*room["light"].items(), ("around", room["around"])]:
-        for lit in sets.values():
-            if group in ("room", "case"):
-                finer(source / lit["image"], lit, target / lit["image"])
-            else:
-                shutil.copy(source / lit["image"], target)
+    for file in ("shell.json", "shell.bin"):
+        shutil.copy(source / file, target)
+    room = json.loads((source / "room.json").read_text())
+    kinds = {t["kind"] for t in room["things"]}  # what somebody walks round is known before the shapes are there
+    room["boxes"] = {k: json.loads(p.read_text())["blocks"] for k in sorted(kinds) if (p := WORK / "things" / f"{k}.json").exists()}
     (target / "room.json").write_text(json.dumps(room, separators=(",", ":")))
-    used |= {p["material"].partition("@")[0] for p in room["pieces"]} - set(room["plain"])
-for name in used | {"paint-black"}:
+    shell = json.loads((source / "shell.json").read_text())
+    used |= pictures(shell)
+    if not (source / "bake.json").exists():
+        print("not baked yet:", source.name)  # the app makes do with an estimate
+        continue
+    bake = json.loads((source / "bake.json").read_text())
+    del bake["made"]
+    bake["format"] = FORMAT
+    for group, sources in bake["light"].items():
+        for lit in sources.values():
+            finer(source / lit["image"], lit, target / lit["image"])
+    for lit in (lit for place in (bake["around"], *bake["around"].get("more", [])) for lit in place["images"].values()):
+        finer(source / lit["image"], lit, target / lit["image"], smooth=False)
+    for lit in bake["probes"]["images"].values():
+        shutil.copy(source / lit["image"], target)
+    (target / "bake.json").write_text(json.dumps(bake, separators=(",", ":")))
+for name in used:
     shutil.copy(TEXTURES / f"{name}.webp", OUT)
 print("published", sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) // 1024, "KB")

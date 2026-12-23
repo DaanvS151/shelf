@@ -1,40 +1,13 @@
-/** The room round a bookcase: the shape and the light were made in Blender (see /twin). */
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, FrontSide, Group, LatheGeometry, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshMatcapMaterial, RepeatWrapping, SRGBColorSpace, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, Texture, Vector2, Vector3 } from 'three';
-import { bytes } from '../api';
-import type { Fixture } from './decor';
-import { colour3, LIGHT, moods, nothing, type Moods, type Time } from './light';
-
-export interface Lit {
-  image: string;
-  scale: number;
-}
-
-interface Piece {
-  group: 'case' | 'room' | 'outside';
-  material: string;
-  vertices: number;
-  indices: number;
-  position: number;
-  normal: number;
-  tile: number;
-  light: number;
-  index: number;
-}
-
-export interface RoomFile {
-  unit: { width: number; height: number; depth: number };
-  bounds: Bounds;
-  /** Lamps that shine in the evening: place and size of the bulb. */
-  lamps: [x: number, y: number, z: number, radius: number][];
-  pieces: Piece[];
-  light: Record<'case' | 'room' | 'spines', Partial<Record<Time, Lit>>>;
-  around: Partial<Record<Time, Lit>>;
-  plain: Record<string, [colour: number[], rough: number, metal: number]>;
-  /** What can be tapped here besides the things on the shelves. */
-  fixtures?: Fixture[];
-  /** Where most of the light comes from. */
-  from?: Record<Time, [x: number, y: number, z: number]>;
-}
+/** The room round a bookcase: an empty shell, made in Blender from the room's description (see /twin), and its light. */
+import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Group, Matrix4, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
+import type { Point, Unit } from '../data/types';
+import { carcassOf, sameShelves } from './carcass';
+import { openUp, type Opening } from './hours';
+import { colour3, LIGHT, moods, nothing, type Mirrored, type Moods } from './light';
+import { FORMAT, Lighting, type BakeFile, type Lamp } from './lighting';
+import { picture } from './picture';
+import type { Plan } from './plan';
+import { PROBES, type Three } from './probes';
 
 /** Where you can stand. */
 export interface Bounds {
@@ -46,78 +19,170 @@ export interface Bounds {
   slope: number;
 }
 
-/** Two pictures of light and their strength, shared by every surface they fall on. */
-export interface Light {
-  day: { value: Texture };
-  evening: { value: Texture };
-  scale: { value: Vector2 };
+/** Something that a person can pick up or push, and where it stands. */
+export interface ThingAt {
+  id: string;
+  /** A living ornament (see decor), or a shape from `rooms/things`. */
+  kind: string;
+  /** Its foot in the room, or on the thing that it stands on. */
+  at: Three;
+  on?: string;
+  /** Round its own height, in degrees. */
+  turn?: number;
+  scale?: number;
+  size?: Three;
+  /** It stands before the bookcase, and steps aside when you come close. */
+  front?: boolean;
+  /** A lamp: where its light is, and what it gives. `late`: it stays on at night, `day`: how far it is on by day. `bulb`: a ball of glass this large; otherwise a bowl. `face`: a round in the mouth of a shade, that looks along `aim`. */
+  light?: { at: Three; radius: number; bulb?: number; face?: number; aim?: Three; colour: Three; watts: number; late?: boolean; day?: number };
 }
 
-const light = (): Light => ({ day: { value: nothing }, evening: { value: nothing }, scale: { value: new Vector2(1, 1) } });
+/** The description of a room: made by hand, and all that has to change when something is moved. */
+export interface RoomFile extends Plan {
+  format: number;
+  /** Boxes that are roughly the shape of each kind of thing in it (publish.py). */
+  boxes?: Record<string, number[][]>;
+  box: Bounds;
+  window?: Opening;
+  things: ThingAt[];
+}
+
+interface Piece {
+  group: 'case' | 'room' | 'outside' | 'thing';
+  material: string;
+  vertices: number;
+  indices: number;
+  position: number;
+  normal: number;
+  tile: number;
+  light?: number;
+  /** How open each corner lies between the folds and leaves of its own thing. */
+  shade?: number;
+  index: number;
+  /** The thing it belongs to, when it steps aside (`@front`): what stands on one another goes together. */
+  of?: string;
+}
+
+/** Shapes from Blender, by material. */
+export interface ShapeFile {
+  pieces: Piece[];
+  /** What its materials look like. */
+  looks: Record<string, Look>;
+}
+
+/** A material: a colour or a picture, and perhaps what you see of it from close by. */
+export interface Look {
+  colour?: number[];
+  image?: string;
+  rough: number;
+  metal?: number;
+  /** Velvet: the light that its pile catches where you look along it. */
+  sheen?: Three;
+  /** Light shines through it, as through a curtain or the shade of a lamp. */
+  thin?: boolean;
+  /** A picture with slopes in red and green, as a part of the steepest (`slope`), and in blue how light it is (`tone`: least, and how much more). */
+  fine?: string;
+  slope?: number;
+  tone?: [number, number];
+  /** So many times that picture goes into the other one, across and up. */
+  often?: [number, number];
+  /** It is a wire, as thick as this from its middle, in metres: it never gets thinner on the screen than you can see. */
+  wire?: number;
+}
+interface ShellFile extends ShapeFile {
+  unit: { width: number; height: number; depth: number };
+  /** The openings of the bookcase that was baked. */
+  shelves?: Point[][];
+}
 
 export interface RoomModel {
   group: Group;
   mood: Moods;
   bounds: Bounds;
-  /** Size of the bookcase the room was made for, to fit another measurement. */
+  /** The bookcase, in metres. */
   unit: { width: number; height: number };
-  /** The light on the spines, and the light on a book held out into the room. */
-  spines: Light & { open: Record<Time, Color> };
-  fixtures: Fixture[];
-  from: Record<Time, Vector3>;
-  /** Loads the other time of day if it isn't there yet. */
-  ready: (time: Time) => Promise<void>;
+  window?: Opening;
+  /** What its description says about where you can stand and what is worth seeing. */
+  plan: Plan;
+  boxes: Record<string, number[][]>;
+  /** How far each of the things in it has stepped aside, with all that stands on it. */
+  aside: (thing: string) => { value: number };
+  things: ThingAt[];
+  lamps: Lamp[];
+  light: Lighting;
   dispose: () => void;
 }
 
-const SHINY: Record<string, [gloss: number, blur: number]> = {
-  'paint-black': [0.55, 3.2],
-  floor: [0.8, 2.6],
-  pine: [0.4, 3.6],
-  beam: [0.2, 4],
-  chessboard: [0.8, 2.2],
-  clock: [0.25, 3],
-  painting: [0.7, 1.2],
-};
-
-export async function picture(url: string, { colour = false, repeat = false, signal }: { colour?: boolean; repeat?: boolean; signal?: AbortSignal } = {}): Promise<Texture> {
-  // Decoded off the main thread, so nothing stutters while it loads.
-  const bitmap = await createImageBitmap(await bytes(url, signal), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  const texture = new Texture(bitmap);
-  texture.flipY = false;
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.anisotropy = colour ? 8 : 1;
-  if (colour) texture.colorSpace = SRGBColorSpace;
-  if (repeat) texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.needsUpdate = true;
-  return texture;
-}
+const MM = 0.001;
+/** What comes through a shade of every watt inside it, at a metre: a tenth of what falls on it. */
+const THROUGH = 0.1 / (4 * Math.PI ** 2);
 
 const VERTEX = /* glsl */ `
 attribute vec2 tile;
+#ifndef THING
 attribute vec2 glow;
-varying vec2 vTile, vGlow, vFront;
-varying vec3 vWorld, vNormal;
-uniform vec2 front;
+#endif
+varying vec2 vTile, vGlow;
+varying vec3 vWorld, vNormal, vLit;
+#ifdef SHADED
+attribute float shade;
+#endif
+#ifdef WIRE
+uniform float pixel, wire;
+#endif
+${PROBES}
+#ifdef FLAT
+uniform vec3 roomLow, roomHigh;
+#endif
 void main() {
   vTile = tile;
-  vFront = (position.xy + normal.xy * 0.03) / front; // clear of the board itself, where it is dark
-  vGlow = glow;
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
+  #ifndef THING
+  vGlow = glow;
+  #elif defined(FLAT)
+  vGlow = vec2((w.x - roomLow.x) / (roomHigh.x - roomLow.x), 1.0 - w.z / roomHigh.z);
+  #else
+  vLit = lightOn(probes, w.xyz + vNormal * 0.03, vNormal);
+  #ifdef CLOTH
+  // The light on the side you see, and a little of what falls on the other one.
+  vec3 other = lightOn(probes, w.xyz - vNormal * 0.03, -vNormal);
+  float seen = smoothstep(-0.3, 0.3, dot(vNormal, normalize(cameraPosition - w.xyz)));
+  vLit = mix(other + 0.2 * vLit, vLit + 0.2 * other, seen);
+  #endif
+  #ifdef SHEEN
+  // Velvet drinks the light that falls along its pile: what is turned away from the lamp is nearly black.
+  const vec3 grey = vec3(0.333);
+  float turned = dot(vLit, grey) / (dot(vLit + lightOn(probes, w.xyz - vNormal * 0.03, -vNormal), grey) + 1e-5);
+  vLit *= mix(0.25, 1.35, smoothstep(0.2, 0.75, turned));
+  #endif
+  #ifdef SHADED
+  vLit *= mix(0.2, 1.0, shade);
+  #endif
+  #endif
+  #ifdef WIRE
+  w.xyz += vNormal * max(0.55 * pixel * -(viewMatrix * w).z / projectionMatrix[1][1] - wire, 0.0);
+  #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
 const FRAGMENT = /* glsl */ `
-uniform vec3 colour;
+uniform vec3 colour, outside;
 #ifdef HAS_MAP
 uniform sampler2D map;
 #endif
-uniform sampler2D dayLight, eveningLight;
-uniform vec2 lightScale;
+#ifdef FINE
+uniform sampler2D fine;
+uniform vec3 relief; // how steep; how light at least, and how much more
+uniform vec2 often;
+#endif
+uniform sampler2D lit;
 uniform float gloss, metal, blur;
+#ifdef SHEEN
+uniform vec3 sheen;
+#endif
+uniform vec3 gives, bulb, glows; // the lamp that this belongs to
 #ifdef STEPS_ASIDE
 uniform float aside;
 #endif
@@ -126,17 +191,17 @@ uniform sampler2D mirrored;
 uniform mat4 toMirror;
 uniform float mirrors;
 #endif
-#ifdef EMPTY_LIGHT
-uniform sampler2D dayEmpty, eveningEmpty;
-uniform vec2 emptyScale;
-#endif
-varying vec2 vTile, vGlow, vFront;
-varying vec3 vWorld, vNormal;
+varying vec2 vTile, vGlow;
+varying vec3 vWorld, vNormal, vLit;
 ${LIGHT}
+${PROBES}
 void main() {
   vec3 base = colour;
   #ifdef HAS_MAP
-  base *= texture2D(map, vTile).rgb;
+  base *= texture2D(map, vTile, crisp).rgb;
+  #endif
+  #ifdef MIRRORED
+  float tone = dot(base, vec3(0.333));
   #endif
   float solid = 1.0;
   #ifdef STEPS_ASIDE
@@ -144,32 +209,57 @@ void main() {
   if (solid < 0.01) discard;
   #endif
   #ifdef OUTSIDE
-  gl_FragColor = vec4(base * mix(vec3(4.2), vec3(0.05, 0.08, 0.17), evening), 1.0);
+  gl_FragColor = vec4(base * outside, 1.0);
+  #else
+  vec3 n = normalize(gl_FrontFacing ? vNormal : -vNormal);
+  #ifdef FINE
+  vec3 near = texture2D(fine, vTile * often, crisp).rgb;
+  base *= relief.y + relief.z * near.b;
+  // Which way the picture lies on the surface follows from how both change from pixel to pixel.
+  vec3 px = dFdx(vWorld), py = dFdy(vWorld);
+  vec2 tx = dFdx(vTile), ty = dFdy(vTile);
+  vec3 u = cross(py, n) * tx.x + cross(n, px) * ty.x, v2 = cross(py, n) * tx.y + cross(n, px) * ty.y;
+  vec2 slope = (near.rg * 2.0 - 1.0) * relief.x;
+  vec3 smoothly = n;
+  n = normalize(n + (u * slope.x + v2 * slope.y) * inversesqrt(max(max(dot(u, u), dot(v2, v2)), 1e-12)));
+  #endif
+  #if defined(THING) && !defined(FLAT)
+  vec3 light = vLit;
   #else
   #ifdef DRAWN_LIGHT
-  vec3 light = mix(vec3(0.70, 0.71, 0.72), vec3(0.64, 0.52, 0.40), evening) * vGlow.x;
+  vec3 light = lightOn(probes, vWorld + n * 0.05, n) * vGlow.x;
   #else
-  vec3 day = unpack(texture2D(dayLight, vGlow), lightScale.x), night = unpack(texture2D(eveningLight, vGlow), lightScale.y);
-  #ifdef EMPTY_LIGHT
-  // Where a book stood in Blender no light came at all. When it is taken out, some does: a share of
-  // what would reach the front of an empty shelf.
-  float least = 0.3 * exp(min(vWorld.z, 0.0) * 5.0);
-  day = max(day, unpack(texture2D(dayEmpty, vFront), emptyScale.x) * least);
-  night = max(night, unpack(texture2D(eveningEmpty, vFront), emptyScale.y) * least);
+  vec4 here = texture2D(lit, vGlow); // all light on this spot, and how open it lies
+  vec3 light = here.rgb;
+  if (guessing > 0.5) light += lightOn(guess, vWorld + n * 0.05, n) * here.a;
   #endif
-  vec3 light = seenLight(day, night);
   #endif
-  light *= shadeAt(vWorld);
+  light = seenLight(light) * shadeAt(vWorld);
+  #ifdef FINE
+  light *= max(1.0 + dot(n - smoothly, vec3(0.3, 0.8, 0.5)), 0.6); // most light in a room comes from above and from the middle
+  #endif
+  float facing = dot(n, sunWay);
+  #ifdef CLOTH
+  facing = max(facing, -0.55 * facing); // it shines through
+  // The bulb inside it: brightest on the cloth that is nearest.
+  vec3 to = bulb - vWorld;
+  light += gives * glows * abs(dot(normalize(to), n)) / dot(to, to);
+  #endif
+  vec3 sunny = facing > 0.0 ? sunAt(vWorld, n) * facing : vec3(0.0);
+  light += sunny;
   vec3 seen = base * light * (1.0 - metal);
   #ifdef VELVET
   // Its pile catches the light where you look along it, and swallows it where you look into it.
   float along = 1.0 - max(dot(normalize(vNormal), normalize(cameraPosition - vWorld)), 0.0);
   seen *= 0.8 + 2.4 * along * along * along;
   #endif
+  #ifdef SHEEN
+  seen += sheen * light * pow(1.0 - max(dot(n, normalize(cameraPosition - vWorld)), 0.0), 3.0);
+  #endif
   #ifdef SHINY
-  vec3 n = normalize(gl_FrontFacing ? vNormal : -vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
   float f = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+  float edge = mix(0.04, f, exp2(-blur)); // only what is smooth is a mirror when seen along it
   // In the dark of a shelf there is nothing to mirror.
   float open = smoothstep(0.0, 0.22, dot(light, vec3(0.333)));
   #ifdef INDOORS
@@ -177,17 +267,18 @@ void main() {
   #endif
   #ifdef MIRRORED
   // Tiles: the joints are dull, and the glaze is never quite flat.
-  float here = dot(texture2D(map, vTile).rgb, vec3(0.333));
-  float glaze = smoothstep(0.2, 0.42, here) * mirrors;
-  vec2 dent = vec2(dot(texture2D(map, vTile + vec2(0.006, 0.0)).rgb, vec3(0.333)), dot(texture2D(map, vTile + vec2(0.0, 0.006)).rgb, vec3(0.333))) - here;
+  if (mirrors > 0.0) {
+  float glaze = smoothstep(0.2, 0.42, tone) * mirrors * mirrors * (3.0 - 2.0 * mirrors);
   vec4 at = toMirror * vec4(vWorld, 1.0);
-  vec2 spot = at.xy / at.w + clamp(dent, -0.12, 0.12) * vec2(0.06, 0.12);
+  vec2 spot = at.xy / at.w + clamp(slope, -0.12, 0.12) * vec2(0.05, 0.1) + stray * 0.004;
   // What is further from the floor is seen less sharply; it is also further up in the mirror.
-  vec3 other = textureLod(mirrored, spot, 1.2).rgb * 0.5 + textureLod(mirrored, spot, 2.6).rgb * 0.3 + textureLod(mirrored, spot, 4.0).rgb * 0.2;
+  vec3 other = textureLod(mirrored, spot, 1.5).rgb * 0.6 + textureLod(mirrored, spot, 3.4).rgb * 0.4;
   seen = mix(seen, seen * 0.8 + other * (0.2 + 1.6 * f), glaze);
   open *= 1.0 - glaze;
+  }
   #endif
-  seen += mirror(reflect(-v, n), blur) * mix(vec3(f * gloss * open), base * 1.5, metal) + base * light * metal * 0.7;
+  seen += sunny * gloss * (0.05 + pow(max(dot(reflect(-v, n), sunWay), 0.0), 60.0)); // paint shines a little in every direction
+  seen += mirror(vWorld, reflect(-v, n), blur) * mix(vec3(edge * gloss * open), base * 1.25, metal) + base * light * metal * 0.12;
   #endif
   gl_FragColor = vec4(seen, solid);
   #endif
@@ -195,216 +286,213 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-/** What a surface is made of; the texture may still be loading. */
-export function surface(mood: Moods, name: string, options: { colour?: number[]; map?: Texture; light?: Light; empty?: { light: Light; width: number; height: number }; drawn?: boolean; metal?: number; shine?: [number, number]; outside?: boolean; indoors?: boolean }): ShaderMaterial {
+export interface Finish {
+  map?: Texture;
+  look: Look;
+  fine?: Texture;
+  /** The picture of the light on it; without one it is a thing, lit by the probes. */
+  lit?: Texture;
+  /** The brightness is in its corners, for a room that nobody has unwrapped. */
+  drawn?: boolean;
+  /** Its corners say how open they lie. */
+  shaded?: boolean;
+  /** It lies on the floor, and has the light of the floor. */
+  flat?: boolean;
+  outside?: boolean;
+  indoors?: boolean;
+  /** What it mirrors, if it stands round a corner. */
+  mirrors?: Partial<Mirrored>;
+  /** The lamp that this is a part of. */
+  lamp?: Lamp;
+  /** How far it has stepped aside. */
+  aside?: { value: number };
+}
+
+/** What a surface is made of. */
+export function surface(mood: Moods, name: string, options: Finish): ShaderMaterial {
   const [plain, where] = name.split('@');
-  const shine = options.shine ?? SHINY[plain];
+  const { look } = options;
+  const metal = look.metal ?? 0;
   const defines: Record<string, string> = {};
   if (options.map) defines.HAS_MAP = '';
-  if (shine || options.metal) defines.SHINY = '';
+  if (options.fine) defines.FINE = '';
+  if (look.rough < 0.5 || metal) defines.SHINY = '';
+  if (look.sheen) defines.SHEEN = '';
   if (where === 'front') defines.STEPS_ASIDE = '';
   if (options.outside) defines.OUTSIDE = '';
   if (options.drawn) defines.DRAWN_LIGHT = '';
+  else if (options.flat || !options.lit) defines.THING = '';
+  if (options.flat) defines.FLAT = '';
+  if (options.shaded) defines.SHADED = '';
+  if (look.wire) defines.WIRE = '';
   if (options.indoors) defines.INDOORS = '';
-  if (options.empty) defines.EMPTY_LIGHT = '';
   if (plain === 'floor') defines.MIRRORED = '';
-  if (plain === 'velvet') defines.VELVET = '';
+  if (look.thin) defines.CLOTH = '';
   return new ShaderMaterial({
     name,
     defines,
     uniforms: {
       ...mood,
-      colour: { value: colour3(options.colour ?? [1, 1, 1]) },
+      ...options.mirrors,
+      ...(options.aside && { aside: options.aside }),
+      colour: { value: colour3(look.colour ?? [1, 1, 1]) },
       map: { value: options.map ?? nothing },
-      dayLight: options.light?.day ?? { value: nothing },
-      eveningLight: options.light?.evening ?? { value: nothing },
-      lightScale: options.light?.scale ?? { value: new Vector2(1, 1) },
-      dayEmpty: options.empty?.light.day ?? { value: nothing },
-      eveningEmpty: options.empty?.light.evening ?? { value: nothing },
-      emptyScale: options.empty?.light.scale ?? { value: new Vector2(1, 1) },
-      front: { value: new Vector2(options.empty?.width ?? 1, options.empty?.height ?? 1) },
-      gloss: { value: shine?.[0] ?? 0 },
-      blur: { value: shine?.[1] ?? 2 },
-      metal: { value: options.metal ?? 0 },
+      fine: { value: options.fine ?? nothing },
+      often: { value: new Vector2(...(look.often ?? [1, 1])) },
+      wire: { value: look.wire ?? 0 },
+      relief: { value: new Vector3(look.slope ?? 0, ...(look.tone ?? [1, 0])) },
+      lit: { value: options.lit ?? nothing },
+      gives: { value: options.lamp?.gives ?? new Vector3() },
+      glows: { value: options.lamp ? new Vector3(...options.lamp.colour).multiplyScalar(THROUGH * options.lamp.watts) : new Vector3() },
+      bulb: { value: options.lamp?.at ?? new Vector3(0, -9, 0) },
+      gloss: { value: 1.4 * (1 - look.rough) },
+      blur: { value: 1 + look.rough * 4 },
+      metal: { value: metal },
+      ...(look.sheen && { sheen: { value: look.sheen } }),
       mirrored: { value: nothing },
       toMirror: { value: new Matrix4() },
       mirrors: { value: 0 },
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    side: plain === 'drape' || plain === 'voile' || options.metal ? DoubleSide : FrontSide,
+    side: look.thin || metal ? DoubleSide : FrontSide,
     transparent: where === 'front',
   });
 }
 
-/** Nobody has made this room; a connection that dropped is something else. */
+/** Nobody has made this; a connection that dropped is something else. */
 export class NoSuchRoom extends Error {}
 
-export async function loadRoom(scene: string, time: Time, signal: AbortSignal): Promise<RoomModel> {
-  const at = `${import.meta.env.BASE_URL}rooms/${scene}/`;
-  const get = async (name: string) => {
-    const response = await fetch(at + name, { signal });
-    // The server answers an address it doesn't know with the app itself.
-    if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) throw new NoSuchRoom(at + name);
-    if (!response.ok) throw new Error(`${name}: ${response.status}`);
-    return response;
-  };
-  const [file, blob] = await Promise.all([get('room.json').then((r) => r.json() as Promise<RoomFile>), get('room.bin').then((r) => r.arrayBuffer())]);
-  const mood = moods();
-  const lights: Record<string, Light> = { case: light(), room: light(), spines: light(), outside: light() };
-  const open = { day: new Color(0.5, 0.5, 0.5), evening: new Color(0.5, 0.4, 0.3) };
-  const loaded = new Map<Time, Promise<void>>();
-  const kept: { dispose: () => void }[] = [];
-  const keep = <T extends { dispose: () => void }>(thing: T) => (kept.push(thing), thing);
+export async function fetched(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+  // The server answers an address it doesn't know with the app itself.
+  if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) throw new NoSuchRoom(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response;
+}
 
-  const ready = (when: Time): Promise<void> => {
-    const known = loaded.get(when);
-    if (known) return known;
-    const work = (async () => {
-      const other = when === 'day' ? 'evening' : 'day';
-      const first = !loaded.has(other);
-      const parts = await Promise.all(
-        [...Object.entries(file.light), ['around', file.around] as const].map(async ([name, sets]) => {
-          const lit = sets[when];
-          return lit && ([name, lit.scale, keep(await picture(at + lit.image, { signal }))] as const);
-        }),
-      );
-      for (const part of parts) {
-        if (!part) continue;
-        const [name, scale, texture] = part;
-        if (name === 'around') {
-          texture.wrapS = RepeatWrapping;
-          mood[`${when}Around`].value = texture;
-          mood.aroundScale.value[when === 'day' ? 'x' : 'y'] = scale;
-          if (first) {
-            mood[`${other}Around`].value = texture;
-            mood.aroundScale.value.set(scale, scale);
-          }
-          continue;
-        }
-        const one = lights[name];
-        one[when].value = texture;
-        one.scale.value[when === 'day' ? 'x' : 'y'] = scale;
-        if (first) {
-          one[other].value = texture;
-          one.scale.value.set(scale, scale);
-        }
-        if (name === 'spines') open[when].copy(average(texture, scale)); // others hold on to this one
-      }
-    })();
-    loaded.set(when, work);
-    work.catch(() => loaded.delete(when));
-    return work;
-  };
-
-  const names = new Set(file.pieces.map((p) => p.material.split('@')[0]).filter((n) => !file.plain[n]));
-  const [maps] = await Promise.all([
-    Promise.all([...names].map(async (n) => [n, keep(await picture(`${import.meta.env.BASE_URL}rooms/${n}.webp`, { colour: true, repeat: true, signal }))] as const)).then((m) => new Map(m)),
-    ready(time),
-  ]);
-
-  const group = new Group();
-  for (const p of file.pieces) {
-    const geometry = keep(new BufferGeometry());
+/** The shapes in a file from Blender. */
+export function shapes({ pieces }: ShapeFile, blob: ArrayBuffer): { piece: Piece; geometry: BufferGeometry }[] {
+  return pieces.map((p) => {
+    const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(blob, p.position, p.vertices * 3), 3));
     geometry.setAttribute('normal', new BufferAttribute(new Int8Array(blob, p.normal, p.vertices * 3), 3, true));
     geometry.setAttribute('tile', new BufferAttribute(new Float32Array(blob, p.tile, p.vertices * 2), 2));
-    geometry.setAttribute('glow', new BufferAttribute(new Uint16Array(blob, p.light, p.vertices * 2), 2, true));
+    if (p.light !== undefined) geometry.setAttribute('glow', new BufferAttribute(new Uint16Array(blob, p.light, p.vertices * 2), 2, true));
+    if (p.shade !== undefined) geometry.setAttribute('shade', new BufferAttribute(new Uint8Array(blob, p.shade, p.vertices), 1, true));
     geometry.setIndex(new BufferAttribute(p.vertices > 65535 ? new Uint32Array(blob, p.index, p.indices) : new Uint16Array(blob, p.index, p.indices), 1));
-    const name = p.material.split('@')[0];
-    const plain = file.plain[name];
-    const metal = plain?.[2] ?? 0;
-    const material = keep(
-      surface(mood, p.material, {
-        map: maps.get(name),
-        colour: plain?.[0],
-        metal,
-        shine: metal ? [1, 1 + plain[1] * 4] : plain && plain[1] < 0.45 ? [0.7, 2.4] : undefined,
-        light: lights[p.group],
-        empty: p.group === 'case' ? { light: lights.spines, ...file.unit } : undefined,
-        outside: p.group === 'outside',
-        indoors: p.group === 'case',
+    return { piece: p, geometry };
+  });
+}
+
+const kinds = new Map<string, Promise<Texture>>();
+
+/** A picture of a material; one for the whole app, whoever asks first. `data`: not a colour. */
+export function kindOf(name: string, data = false): Promise<Texture> {
+  const known = kinds.get(name) ?? picture(`${import.meta.env.BASE_URL}rooms/${name}.webp`, { colour: !data, repeat: true });
+  kinds.set(name, known);
+  known.catch(() => kinds.delete(name));
+  return known;
+}
+
+/** How every material of such a file looks. */
+export const finishes = async ({ looks }: ShapeFile): Promise<Record<string, Finish>> =>
+  Object.fromEntries(
+    await Promise.all(
+      Object.entries(looks).map(async ([name, look]) => {
+        const [map, fine] = await Promise.all([look.image && kindOf(look.image), look.fine && kindOf(look.fine, true)]);
+        return [name, { look, ...(map && { map }), ...(fine && { fine }) }] as const;
       }),
-    );
+    ),
+  );
+
+/** What a thing stands on at the very bottom: those go together. */
+export const footOf = (thing: ThingAt, all: ThingAt[]): string => {
+  const under = all.find((t) => t.id === thing.on);
+  return under ? footOf(under, all) : thing.id;
+};
+
+/** Where a thing stands, in the room. */
+export function placeOf(thing: ThingAt, all: ThingAt[]): Matrix4 {
+  const own = new Matrix4().makeRotationY(((thing.turn ?? 0) * Math.PI) / 180).scale(new Vector3().setScalar(thing.scale ?? 1)).setPosition(...thing.at);
+  const under = all.find((t) => t.id === thing.on);
+  return under ? placeOf(under, all).multiply(own) : own;
+}
+
+export const lampsOf = (things: ThingAt[]): Lamp[] =>
+  things.flatMap((t) => (t.light ? [{ ...t.light, id: t.id, at: new Vector3(...t.light.at).applyMatrix4(placeOf(t, things)), there: true, on: 1, gives: new Vector3() }] : []));
+
+/** The room in its true measure: the bookcase was measured again after the room was made. */
+export function fitted(file: RoomFile, wide: number, tall: number): RoomFile {
+  const fit = ([x, y, z]: Three): Three => [x * wide, y * tall, z * wide];
+  const { box, window, views, things, openings, solids } = file;
+  const by = ([a, b]: [number, number], k: number): [number, number] => [a * k, b * k];
+  return {
+    ...file,
+    box: { left: box.left * wide, right: box.right * wide, back: box.back * wide, ceiling: box.ceiling * tall, slope: (box.slope * tall) / wide },
+    window: window && { ...window, at: fit(window.at), across: fit(window.across), up: fit(window.up) },
+    views: views && Object.fromEntries(Object.entries(views).map(([name, v]) => [name, { ...v, eye: fit(v.eye), look: fit(v.look) }])),
+    openings: openings?.map((o) => ({ ...o, along: by(o.along, wide), up: by(o.up, o.in === 'ceiling' ? wide : tall) })),
+    solids: solids?.map((s) => ({ ...s, x: by(s.x, wide), y: by(s.y, tall), z: by(s.z, wide) })),
+    things: things.map((t) => (t.on ? t : { ...t, at: fit(t.at) })),
+  };
+}
+
+function sized(bake: BakeFile, { x, y }: Vector3): BakeFile {
+  const { low, high, deep: [first, step, grows] } = bake.probes;
+  return {
+    ...bake,
+    lamps: Object.fromEntries(Object.entries(bake.lamps).map(([id, at]) => [id, [at[0] * x, at[1] * y, at[2] * x]])),
+    probes: { ...bake.probes, low: [low[0] * x, low[1] * y], high: [high[0] * x, high[1] * y], deep: [first * x, step * x, grows] },
+  };
+}
+
+export async function loadRoom(scene: string, unit: Unit, hour: number, signal: AbortSignal): Promise<RoomModel> {
+  const at = `${import.meta.env.BASE_URL}rooms/${scene}/`;
+  const json = <T>(name: string) => fetched(at + name, signal).then((r) => r.json() as Promise<T>);
+  const [made, shell, blob, bake] = await Promise.all([
+    json<RoomFile>('room.json'),
+    json<ShellFile>('shell.json'),
+    fetched(`${at}shell.bin`, signal).then((r) => r.arrayBuffer()),
+    // A bake is a finish: with one that is missing, or made for another version of the app, there is plainer light.
+    json<BakeFile>('bake.json').then((b) => (b.format === FORMAT ? b : undefined), () => undefined),
+  ]);
+  const now = { width: unit.width * MM, height: unit.height * MM };
+  const size = new Vector3(now.width / shell.unit.width, now.height / shell.unit.height, now.width / shell.unit.width);
+  const file = fitted(made, size.x, size.y);
+  const mood = moods();
+  const looks = await finishes(shell);
+  // A board that has moved since: the bookcase is drawn from its measurements, until somebody bakes it again.
+  const old = shell.shelves && !sameShelves(unit, shell.shelves);
+  const all = shapes(shell, blob).filter(({ piece }) => !(old && piece.group === 'case'));
+  const lamps = lampsOf(file.things);
+  const of = (group: string) => all.filter(({ piece }) => piece.group === group).map(({ geometry }) => geometry);
+  const light = new Lighting(mood, { box: file.box, window: file.window, lamps, unit: now }, { room: of('room'), ...(!old && { case: of('case') }) }, bake && sized(bake, size), at, signal, size);
+  light.set(hour);
+  await light.ready();
+  const kept: { dispose: () => void }[] = [light];
+  const group = new Group();
+  group.scale.copy(size);
+  if (file.window) openUp(mood, file.window);
+  for (const { piece: p, geometry } of all) {
+    geometry.computeBoundingBox();
+    const mirrors = light.mirrors(geometry.boundingBox!.getCenter(new Vector3()).multiply(size));
+    const material = surface(mood, p.material, { mirrors, ...looks[p.material.split('@')[0]], lit: p.group === 'outside' ? nothing : light.glow(p.group as 'case' | 'room'), outside: p.group === 'outside', indoors: p.group === 'case' });
+    kept.push(geometry, material);
     const mesh = new Mesh(geometry, material);
     mesh.name = p.material;
     if (p.material.endsWith('@front')) mesh.renderOrder = 5;
     group.add(mesh);
   }
-  for (const lamp of file.lamps) group.add(bulb(lamp, mood, keep));
-  return {
-    group,
-    mood,
-    bounds: file.bounds,
-    unit: file.unit,
-    spines: { ...lights.spines, open },
-    fixtures: file.fixtures ?? [],
-    from: { day: new Vector3(...(file.from?.day ?? [-0.6, 2.2, 2.6])), evening: new Vector3(...(file.from?.evening ?? [file.unit.width / 2, 2.3, 1.6])) },
-    ready,
-    dispose: () => kept.forEach((k) => k.dispose()),
-  };
-}
-
-/** The mean light in a picture of light. */
-function average(texture: Texture, scale: number): Color {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 16;
-  const draw = canvas.getContext('2d', { willReadFrequently: true })!;
-  draw.drawImage(texture.image as ImageBitmap, 0, 0, 16, 16);
-  const { data } = draw.getImageData(0, 0, 16, 16);
-  const sum = [0, 0, 0];
-  for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += ((data[i + c] / 255) ** 3 * scale) / 256;
-  return new Color(sum[0], sum[1], sum[2]);
-}
-
-/** Frosted glass as it is lit from the window side: light at the top left, darker round the edge. */
-function frosted(): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
-  const draw = canvas.getContext('2d')!;
-  const round = draw.createRadialGradient(24, 20, 2, 32, 32, 34);
-  round.addColorStop(0, '#fff');
-  round.addColorStop(0.6, '#f4f1ec');
-  round.addColorStop(1, '#c4bfb7');
-  draw.fillStyle = round;
-  draw.fillRect(0, 0, 64, 64);
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
-
-/** A lamp you can see: the bulb, and the haze of light round it in the evening. */
-function bulb([x, y, z, radius]: [number, number, number, number], mood: Moods, keep: <T extends { dispose: () => void }>(thing: T) => T): Group {
-  const lamp = new Group();
-  lamp.position.set(x, y, z);
-  const glass = keep(new MeshMatcapMaterial({ matcap: keep(frosted()) }));
-  if (radius > 0) lamp.add(new Mesh(keep(new SphereGeometry(radius, 20, 14)), glass));
-  else {
-    // a frosted bowl on the wall
-    const profile = [0, 0.05, 0.09, 0.118, 0.13, 0.126].map((r, n) => new Vector2(r, [0.062, 0.057, 0.043, 0.02, -0.006, -0.03][n]));
-    const bowl = new Mesh(keep(new LatheGeometry(profile, 40)), glass);
-    bowl.rotation.z = -Math.PI / 2;
-    glass.side = DoubleSide;
-    lamp.add(bowl);
+  if (old) {
+    const name = shell.pieces.find((p) => p.group === 'case')!.material;
+    const [geometry, material] = [carcassOf(unit).geometry(), surface(mood, name, { ...looks[name.split('@')[0]], drawn: true, indoors: true })];
+    kept.push(geometry, material);
+    const mesh = new Mesh(geometry, material);
+    mesh.scale.set(1 / size.x, 1 / size.y, 1 / size.z); // it has its true size already
+    group.add(mesh);
   }
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const draw = canvas.getContext('2d')!;
-  const fall = draw.createRadialGradient(64, 64, 0, 64, 64, 64);
-  fall.addColorStop(0, 'rgba(255,214,160,0.85)');
-  fall.addColorStop(0.18, 'rgba(255,190,120,0.34)');
-  fall.addColorStop(0.5, 'rgba(255,170,95,0.08)');
-  fall.addColorStop(1, 'rgba(255,160,80,0)');
-  draw.fillStyle = fall;
-  draw.fillRect(0, 0, 128, 128);
-  const haze = keep(new SpriteMaterial({ map: keep(new CanvasTexture(canvas)), blending: AdditiveBlending, depthWrite: false, transparent: true }));
-  const sprite = new Sprite(haze);
-  sprite.scale.setScalar(radius > 0 ? 0.75 : 0.9);
-  sprite.onBeforeRender = () => {
-    haze.opacity = 0.9 * mood.evening.value;
-    const e = mood.evening.value;
-    glass.color.setRGB(0.62 + 5.4 * e, 0.6 + 3.6 * e, 0.56 + 1.7 * e);
-  };
-  lamp.add(sprite);
-  return lamp;
+  const asides = new Map<string, { value: number }>();
+  const aside = (thing: string) => asides.get(thing) ?? asides.set(thing, { value: 0 }).get(thing)!;
+  return { group, mood, bounds: file.box, plan: file, boxes: file.boxes ?? {}, aside, unit: now, window: file.window, things: file.things, lamps, light, dispose: () => kept.forEach((k) => k.dispose()) };
 }
