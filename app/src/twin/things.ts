@@ -29,7 +29,7 @@ export class Things {
   async furnish(others: (kind: string) => boolean) {
     await Promise.all(
       this.room.things
-        .filter((t) => !others(t.kind) && !this.made.has(t.id))
+        .filter((t) => !others(t.kind) && !this.made.has(t.id) && !this.room.plan.unseen?.things?.includes(t.id))
         .map((t) =>
           this.make(t).catch((e: unknown) => {
             if (!this.signal.aborted) console.warn(t.kind, e); // the room is fine without it

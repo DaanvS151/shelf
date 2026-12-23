@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import { expect, test as base, type APIRequestContext, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import type { Change, Snapshot } from '../src/data/types';
+import { strict } from './strict';
 
 export { expect };
 
@@ -62,6 +63,7 @@ export async function furnish(request: APIRequestContext): Promise<House> {
 async function watch(context: BrowserContext, forgiven?: RegExp): Promise<string[]> {
   const troubles: string[] = [];
   const note = (text: string) => void (forgiven?.test(text) || troubles.push(text));
+  await context.addInitScript(strict);
   context.on('console', (m) => void (m.type() === 'error' && note(`${m.text()} (${m.location().url})`)));
   context.on('weberror', (e) => note(String(e.error())));
   await context.route(

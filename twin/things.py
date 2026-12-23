@@ -57,11 +57,16 @@ def rug(size, of="rug", edge="linen"):
 
 
 @shape
-def light_switch(size, of="white"):
-    """A plate on the wall with a lever."""
+def light_switch(size, of="white", holes=0):
+    """A plate on the wall with a lever, or with ``holes`` for so many plugs."""
     x, z = size[0] / 2, size[1] / 2
     block(-x, x, -0.011, 0, -z, z, of, "thing", bevel=0.003)
-    block(-0.01, 0.01, -0.017, -0.009, -0.015, 0.015, of, "thing", bevel=0.002)
+    if not holes:
+        block(-0.01, 0.01, -0.017, -0.009, -0.015, 0.015, of, "thing", bevel=0.002)
+    for i in range(holes):
+        for a, b, r in ((0, 0.012, 0.004), (-0.011, -0.007, 0.003), (0.011, -0.007, 0.003)):
+            c = (i - (holes - 1) / 2) * 0.042 + a
+            face([(c - r, -0.0113, b - r), (c + r, -0.0113, b - r), (c + r, -0.0113, b + r), (c - r, -0.0113, b + r)], "gap")
 
 
 @shape

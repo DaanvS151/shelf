@@ -6,7 +6,7 @@
  */
 import type { Angle } from './decor/kit';
 import {
-  aimed, along, approach, aside, atShelf, backOff, between, bow, clamp, cornerView, EYE, eyeAt, facing, firstView, GLANCE, heightOf, KEYS, level, lookFrom, middle, mix, NEAR, onCase, pitchLimits, project, rayAt, reach, roofAt, SHELVES, SPINES, shelfLimits,
+  aimed, along, approach, aside, atShelf, backOff, besideWalls, between, bow, clamp, cornerView, decent, EYE, eyeAt, facing, firstView, GLANCE, heightOf, KEYS, level, lookFrom, middle, mix, NEAR, onCase, pitchLimits, project, rayAt, reach, roofAt, SHELVES, SPINES, shelfLimits,
   shelfPose, sightAt, smooth, squareOn, standBefore, turnLimits, walkTo, walled, wayRound, type Corner, type Lens, type Place, type Pose, type Sight, type Three,
 } from './place';
 
@@ -152,7 +152,14 @@ export class Body {
   now: Lens = { width: 1, height: 1, top: 0, bottom: 0, right: 0, aim: 611 };
   then: Lens = this.now;
   view: Pose = { ...START };
-  goal: Pose = { ...START };
+  private to: Pose = { ...START };
+  /** Where you are going, or stand. What isn't for show doesn't come into the picture from there. */
+  get goal(): Pose {
+    return this.to;
+  }
+  set goal(to: Pose) {
+    this.to = this.place && !this.around ? decent(this.place, this.then, to) : to; // a thing close by is looked at from wherever it is best seen
+  }
   /** The whole view you stand in, if you haven't walked away from it, and the one you had last. */
   stands?: Whole = 'first';
   last: Whole = 'first';
@@ -161,7 +168,7 @@ export class Body {
   cut = () => {};
   /** What has stepped aside: what stands in the way where you go, and what your head is still in. */
   away = new Set<string>();
-  private walk?: { at: (s: number) => Pose; rate: number; t: number; speed: Pose };
+  private walk?: { at: (s: number) => Pose; rate: number; t: number; speed: Pose; /** Back from a thing. */ freely?: boolean };
   /** What your head would go through on this walk. */
   private passes: string[] = [];
   private rates: Partial<Record<keyof Pose, number>> = {};
@@ -381,6 +388,7 @@ export class Body {
   leave() {
     const back = this.around?.back;
     if (back) this.go(back.goal, PACE.near, back.stands);
+    if (back && this.walk) this.walk.freely = true;
   }
 
   private circle(yaw: number, pitch: number, rate?: number, closer = 1) {
@@ -658,6 +666,7 @@ export class Body {
       const { left, right, back } = this.place;
       view.x = clamp(view.x, left + 0.12, right - 0.12);
       view.z = Math.min(view.z, back - 0.1);
+      [view.x, view.z] = besideWalls(this.place, view);
       view.y = clamp(view.y, 0.18, roofAt(this.place, view.x) - 0.12);
     }
     this.view = moving ? view : { ...goal };
@@ -677,6 +686,9 @@ export class Body {
 
   /** Where the eye is now. */
   get eye(): Pose {
+    return this.place && !this.around && !this.walk?.freely ? decent(this.place, this.now, this.head) : this.head;
+  }
+  private get head(): Pose {
     if (!this.nods) return this.view;
     const { t, far } = this.nods;
     return headed(neckOf(this.view), { ...this.view, yaw: this.view.yaw + far * Math.sin((Math.PI * t) / NODS.long) ** 2 });

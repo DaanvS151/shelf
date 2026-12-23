@@ -23,7 +23,7 @@ export interface Seen {
 /** The pictures that are kept: ample round the bookcase, so that every screen finds its own part in them. */
 export const STILL: Frame = { width: 1440, height: 1280, top: 280, bottom: 325, side: 170 };
 /** Raise this when the rooms are drawn in another way, and every picture is made again. */
-const LOOK = 8;
+const LOOK = 9;
 
 /** How large it is in a frame: pixels for a slope of 1. */
 export const fit = ({ left, right, low, high }: Seen, f: Frame) => Math.min((f.width / 2 - f.side) / Math.max(-left, right), (f.height - f.top - f.bottom) / (high - low));

@@ -22,6 +22,7 @@ import { plainRoom } from './plain';
 import { Polished } from './polished';
 import { Body, leaned, type Whole } from './body';
 import { along, between, clamp, framedView, heightOf, middle, mix, onCase, reach, seenFrom, sightAt, smooth, SPINES, type Pose, type Sight, type Three } from './place';
+import { mind } from './plainer';
 import { placeFrom } from './plan';
 import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
 import { Settle } from './settle';
@@ -183,6 +184,7 @@ export class Stage {
     this.renderer.toneMapping = CustomToneMapping; // see light.ts
     this.renderer.toneMappingExposure = 1.25;
     this.settle = new Settle(this.renderer, this.camera, shot);
+    mind(this.renderer, this.scene, () => this.wake());
     this.body.calm = this.calm;
     this.body.cut = () => this.dissolve();
     this.listen();

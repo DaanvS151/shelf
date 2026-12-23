@@ -103,6 +103,10 @@ export interface Place {
   /** Where somebody stands who comes in, as the room's description says; and on a screen that is wider than high. */
   first?: Standing;
   wide?: Standing;
+  /** Where on the floor something begins, to the right of this, that is not for show: it never comes into the picture. */
+  past?: [x: number, z: number];
+  /** The same through a gap in a wall: `from` is where it begins behind the gap, `post` the side of the gap that hides the rest of it. */
+  gaps?: { from: [x: number, z: number]; post: [x: number, z: number] }[];
 }
 
 /** Where somebody stands, and what is in the middle of their picture. */
@@ -218,6 +222,41 @@ export function sightAt(place: Place, from: { x: number; y: number; z: number },
   });
 }
 
+// ------------------------------------------------------------------------ what isn't for show
+
+const CLEAR = Math.PI / 180;
+const FAR_ENOUGH = 0.2; // m: so far you stay to the left of where it begins
+const HALF = (20 * Math.PI) / 180; // of a phone's picture
+
+/** So far to the right may you look from here, or something would come into the picture that isn't for show. */
+export function rightmost({ past, gaps = [] }: Place, lens: Lens, pose: Pose): number {
+  if (!past) return Infinity;
+  const [dx, dz] = [past[0] - pose.x, pose.z - past[1]];
+  let half = 0;
+  for (let row = 0; row <= 8; row++) {
+    const d = rayAt({ ...pose, yaw: 0 }, lens, lens.width, (row / 8) * lens.height);
+    const down = (pose.y * Math.hypot(d[0], d[2])) / -d[1]; // so far away it meets the floor
+    if (d[1] >= 0 || down > Math.hypot(dx, dz)) half = Math.max(half, Math.atan2(d[0], -d[2]));
+  }
+  const to = ([x, z]: [number, number]) => Math.atan2(x - pose.x, pose.z - z) - half - CLEAR;
+  // Whoever looks straight at the shelves may go on doing so.
+  return Math.min(to(past), ...gaps.filter((g) => pose.z > g.post[1] && to(g.from) < to(g.post)).map((g) => Math.max(0, to(g.from))));
+}
+
+/** The same pose, turned to the left as far as it has to be for that. */
+export function decent(place: Place, lens: Lens, pose: Pose): Pose {
+  const most = rightmost(place, lens, pose);
+  return pose.yaw > most ? { ...pose, yaw: most } : pose;
+}
+
+/** Whether you see the middle of the bookcase from there without it. */
+function showable(place: Place, x: number, z: number): boolean {
+  const { past, width } = place;
+  if (!past) return true;
+  const mid = width / 2;
+  return x < past[0] - FAR_ENOUGH && (z <= past[1] || Math.atan2(mid - x, z) < Math.atan2(past[0] - x, z - past[1]) - HALF) && !walled(place, [x, EYE, z], [mid, EYE, 0]);
+}
+
 // --------------------------------------------------------------------------- whole views
 
 /** The bookcase as somebody sees it who looks level, in slopes from the middle. */
@@ -267,15 +306,21 @@ export function cornerView(place: Place, lens: Lens, corner: Corner): Pose | und
 /** The first view: the room, with the whole bookcase in it. */
 export function firstView(place: Place, lens: Lens): Pose {
   const at = doorstep(place, lens.width > lens.height ? place.wide : undefined);
-  return at ? whole(place, lens, at, 8) : squareOn(place, lens);
+  if (!at) return squareOn(place, lens);
+  let pose = whole(place, lens, at, 8);
+  // Turned further to the left the bookcase needs another lens, and that shows more or less at the sides.
+  for (let n = 0; n < 6 && pose.yaw > rightmost(place, lens, pose); n++) pose = whole(place, lens, { ...at, yaw: rightmost(place, lens, pose) }, 8);
+  return pose;
 }
 
 /** The same as a picture on another screen, that keeps free what its frame says. */
 export function framedView(place: Place, frame: Frame): Pose {
   const lens: Lens = { ...frame, right: 0, aim: Infinity };
   const { x, y, z, yaw } = doorstep(place) ?? squareOn(place, { ...lens, aim: 611 });
-  const at = { x, y, z, yaw };
-  return { ...whole(place, lens, at, 0), f: fit(seenFrom(place, at), frame) };
+  const from = (yaw: number): Pose => ((at) => ({ ...whole(place, lens, at, 0), f: fit(seenFrom(place, at), frame) }))({ x, y, z, yaw });
+  let pose = from(yaw);
+  for (let n = 0; n < 6 && pose.yaw > rightmost(place, lens, pose); n++) pose = from(rightmost(place, lens, pose));
+  return pose;
 }
 
 /** How far from the shelves you can stand straight before them: there may be a wall that stands free. */
@@ -347,6 +392,7 @@ export const heightOf = (p: Pose) => p.y + p.rise * p.z;
 export function shelfLimits(place: Place, lens: Lens, x: number, z: number): { x: [number, number]; y: [number, number] } {
   const span = (size: number, low: number): [number, number] => [Math.min(low, size / 2 - 0.02), Math.max(size - low, size / 2 + 0.02)];
   const wide = span(place.width, ((lens.width - lens.right) / 2 / lens.aim) * z * 0.45);
+  if (place.past) wide[1] = Math.max(wide[0], Math.min(wide[1], place.past[0] - 0.02 - (Math.max(0, z - place.past[1]) * lens.width) / 2 / lens.aim));
   const roof = Math.min(place.height, roofAt(place, clamp(x, ...wide)) - 0.2);
   return { x: wide, y: span(roof, ((lens.height * clamp(1 - (lens.top + lens.bottom) / lens.height, 0.3, 1)) / 2 / lens.aim) * z - 0.12) };
 }
@@ -357,16 +403,17 @@ export const atShelf = (place: Place, lens: Lens, p: Pose) => Math.abs(p.yaw) < 
 // ------------------------------------------------------------------------------- the room
 
 /** How far you can turn to the left and to the right: to the last thing that is worth it. What is between two of them you turn past. */
-export function turnLimits(place: Place, lens: Lens, { x, z }: { x: number; z: number }): [number, number] {
+export function turnLimits(place: Place, lens: Lens, { x, z, f = lens.aim }: { x: number; z: number; f?: number }): [number, number] {
   const step = Math.PI / 120;
   const worth = (yaw: number) => !bare(place, { x: x + 0.1 * Math.sin(yaw), y: EYE, z: z - 0.1 * Math.cos(yaw), yaw, pitch: 0, rise: 0, f: lens.aim, far: 1 }, lens);
-  let [left, right] = [-MOST, MOST];
-  while (left < MOST && !worth(left)) left += step;
+  const most = rightmost(place, lens, { x, y: EYE, z, yaw: 0, pitch: 0, rise: 0, f, far: 1 });
+  let [left, right] = [-MOST, Math.min(MOST, most)];
+  while (left < right && !worth(left)) left += step;
   while (right > left && !worth(right)) right -= step;
   const seen = left < right ? [left, right] : [0, 0];
   // Whoever stands where a corner is seen best may look at it.
   const near = place.corners.filter((c) => Math.hypot(c.eye[0] - x, c.eye[2] - z) < 0.25).map((c) => Math.atan2(c.look[0] - c.eye[0], c.eye[2] - c.look[2]));
-  return [Math.min(seen[0]!, ...near), Math.max(seen[1]!, ...near)];
+  return [Math.min(seen[0]!, ...near, most), Math.min(Math.max(seen[1]!, ...near), most)];
 }
 /** Turned on to where there is something to see: the way you were going, unless that is far; or, without a `way`, the nearest. */
 export function facing(place: Place, lens: Lens, pose: Pose, way = 0): Pose {
@@ -390,12 +437,22 @@ export const pitchLimits: [number, number] = [-DOWN, UP];
 
 /** Whether somebody can stand there without a thing or a wall in the way. */
 function isFree(place: Place, x: number, z: number, room = 0.2): boolean {
-  return [...place.blocks, ...place.walls].every((b) => {
+  return showable(place, x, z) && [...place.blocks, ...place.walls].every((b) => {
     const p = into(b, [x, 0, z]);
     const r = grown(b, room);
     // The box of a thing that stands level: only its outline on the floor counts.
     return Math.abs(p[0]) > r[0] || Math.abs(p[2]) > r[2] || heightAbove(b) > 1.9;
   });
+}
+/** The same spot, but beside a wall that it would be in: at the side that is nearest. */
+export function besideWalls(place: Place, { x, y, z }: Pose): [x: number, z: number] {
+  for (const b of place.walls) {
+    const [p, r] = [into(b, [x, y, z]), grown(b, 0.06)];
+    const [i, k] = [r[0] - Math.abs(p[0]), r[2] - Math.abs(p[2])];
+    if (i <= 0 || k <= 0 || Math.abs(p[1]) > r[1]) continue;
+    [x, z] = outof(b, i < k ? [Math.sign(p[0] || 1) * r[0], p[1], p[2]] : [p[0], p[1], Math.sign(p[2] || 1) * r[2]]);
+  }
+  return [x, z];
 }
 /** How high above the floor the underside of a thing is. */
 const heightAbove = (b: Block) => -into(b, [0, 0, 0])[1] - b.half[1];

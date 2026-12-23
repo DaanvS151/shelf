@@ -137,7 +137,7 @@ attribute vec2 glow;
 varying vec2 vTile, vGlow;
 varying vec3 vWorld, vNormal, vLit;
 #ifdef SHADED
-attribute float shade;
+attribute float inFold; // never the name of a uniform: some phones then draw nothing at all
 #endif
 #ifdef WIRE
 uniform float pixel, wire;
@@ -170,7 +170,7 @@ void main() {
   vLit *= mix(0.25, 1.35, smoothstep(0.2, 0.75, turned));
   #endif
   #ifdef SHADED
-  vLit *= mix(0.2, 1.0, shade);
+  vLit *= mix(0.2, 1.0, inFold);
   #endif
   #endif
   #ifdef WIRE
@@ -411,7 +411,7 @@ export function shapes({ pieces }: ShapeFile, blob: ArrayBuffer): { piece: Piece
     geometry.setAttribute('normal', new BufferAttribute(new Int8Array(blob, p.normal, p.vertices * 3), 3, true));
     geometry.setAttribute('tile', new BufferAttribute(numbers(blob, p.tile, p.vertices, 2, p.steps?.tile), 2));
     if (p.light !== undefined) geometry.setAttribute('glow', new BufferAttribute(new Uint16Array(blob, p.light, p.vertices * 2), 2, true));
-    if (p.shade !== undefined) geometry.setAttribute('shade', new BufferAttribute(new Uint8Array(blob, p.shade, p.vertices), 1, true));
+    if (p.shade !== undefined) geometry.setAttribute('inFold', new BufferAttribute(Float32Array.from(new Uint8Array(blob, p.shade, p.vertices), (v) => v / 255), 1));
     geometry.setIndex(new BufferAttribute(p.vertices > 65535 ? new Uint32Array(blob, p.index, p.indices) : new Uint16Array(blob, p.index, p.indices), 1));
     return { piece: p, geometry };
   });
@@ -467,6 +467,7 @@ export function fitted(file: RoomFile, wide: number, tall: number): RoomFile {
     openings: openings?.map((o) => ({ ...o, along: by(o.along, wide), up: by(o.up, o.in === 'ceiling' ? wide : tall) })),
     solids: solids?.map((s) => ({ ...s, x: by(s.x, wide), y: by(s.y, tall), z: by(s.z, wide) })),
     things: things.map((t) => (t.on ? t : { ...t, at: fit(t.at) })),
+    ...(file.unseen && { unseen: { ...file.unseen, past: by(file.unseen.past, wide), gaps: file.unseen.gaps?.map((g) => ({ from: by(g.from, wide), post: by(g.post, wide) })) } }),
   };
 }
 

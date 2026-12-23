@@ -17,6 +17,8 @@ export interface Plan {
   without?: string[];
   /** Where you can stand; `first` is where you come in, `first-wide` on a screen that is wider than high. One that `shows` things is where a tap on them takes you. */
   views?: Record<string, Standing>;
+  /** A part of the house that is not for show. Seen from anywhere it begins at `past`, on the floor, and goes on to the right; `things` stand in it and are never drawn, though a lamp there gives its light. Through a gap in a wall it begins at `from`, until `post` hides it. */
+  unseen?: { past: [x: number, z: number]; gaps?: { from: [x: number, z: number]; post: [x: number, z: number] }[]; things?: string[] };
 }
 export interface PlanThing {
   id: string;
@@ -50,7 +52,7 @@ function standing(things: PlanThing[], { on, at, turn = 0, scale = 1, id }: Plan
 }
 
 /** A room with a bookcase in it. All of it is in metres, from the front left foot of the bookcase. */
-export function placeFrom({ box, openings = [], solids = [], beams, things = [], views }: Plan, boxesOf: Boxes, unit: Pick<Unit, 'width' | 'height' | 'depth' | 'outline'>): Place {
+export function placeFrom({ box, openings = [], solids = [], beams, things = [], views, unseen }: Plan, boxesOf: Boxes, unit: Pick<Unit, 'width' | 'height' | 'depth' | 'outline'>): Place {
   const [width, height, wall] = [unit.width / 1000, unit.height / 1000, -unit.depth / 1000];
   const outline = (unit.outline ?? [[0, 0], [unit.width, 0], [unit.width, unit.height], [0, unit.height]]).map(([x, y]): [number, number] => [x / 1000, height - y / 1000]);
   const top = (x: number) => box.ceiling - box.slope * (x - box.left);
@@ -91,6 +93,7 @@ export function placeFrom({ box, openings = [], solids = [], beams, things = [],
     corners: Object.entries(views ?? {}).flatMap(([id, v]): Corner[] => (v.shows ? [{ ...v, id, shows: v.shows }] : [])),
     first: views?.first,
     wide: views?.['first-wide'],
+    ...(unseen && { past: unseen.past, gaps: unseen.gaps }),
   };
 }
 

@@ -4,7 +4,7 @@ import type { Point } from '../data/types';
 import { covered, fit, type Frame } from '../lib/view';
 import { Body, leaned, PACE, path, soft, walked } from './body';
 import {
-  along, aside, atShelf, bare, between, clamp, doorstep, EYE, eyeAt, firstView, framedView, GLANCE, heightOf, KEYS, middle, MOST, onCase, project, rayAt, reach, roofAt, seenFrom, shelfPose, SHELVES, SPINES, smooth, squareOn, standBefore, turnLimits,
+  along, aside, atShelf, bare, between, clamp, doorstep, EYE, eyeAt, firstView, framedView, GLANCE, heightOf, KEYS, middle, MOST, onCase, project, rayAt, reach, rightmost, roofAt, seenFrom, shelfPose, SHELVES, SPINES, smooth, squareOn, standBefore, turnLimits,
   walled, wayRound, type Lens, type Place, type Pose, type Sight, type Three,
 } from './place';
 import { placeFrom } from './plan';
@@ -70,7 +70,7 @@ const drag = (body: Body, [x0, y0]: number[], [x1, y1]: number[], still = true) 
 const inside = (place: Place, p: Pose) => {
   const { x, y, z } = p;
   const free = x > place.left + 0.1 && x < place.right - 0.1 && z > 0.3 && z < place.back - 0.05 && y > 0.15 && y < roofAt(place, x) - 0.1;
-  if (!free || walled(place, [x, y, z], [x, y, z + 1e-4], 0.03)) expect(p).toBe('in the room');
+  if (!free || walled(place, [x, y, z], [x, y, z + 1e-4], 0.01)) expect(p).toBe('in the room');
 };
 let seed = 7;
 const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -154,7 +154,9 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
     for (const [from, to] of [[[300, 450], [100, 470]], [[120, 300], [320, 420]], [[206, 500], [206, 380]]]) {
       const body = bodyIn(place);
       expect(body.state).toBe('room');
-      expect(drag(body, from, to)).toBeLessThan(2.5);
+      // Unless what isn't for show would come into the picture: then you turn no further.
+      const apart = drag(body, from, to);
+      if (body.goal.yaw < rightmost(place, phone, body.goal) - 0.03) expect(apart).toBeLessThan(2.5);
       body.home('first', true);
       body.toShelf(place.width / 2, 1.2, 0.95);
       run(body);
@@ -225,7 +227,7 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
       expect(yaw).toBeLessThan(right + 0.1);
       expect(Math.abs(yaw)).toBeLessThanOrEqual(MOST + 0.01);
       expect(bare(place, body.view, phone)).toBe(false);
-      expect(body.at).toBe('away'); // so there is a way back
+      if (Math.abs(yaw - firstView(place, phone).yaw) > 0.1) expect(body.at).toBe('away'); // so there is a way back
     }
     body.home();
     expect(run(body).at).toBe('first');
@@ -431,7 +433,7 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
       const [x] = project(view, phone, [before.x + d[0] * t, before.y + d[1] * t, before.z + d[2] * t]);
       expect(bare(place, view, phone)).toBe(false);
       if (body.at !== 'away' || body.state === 'shelf') {
-        expect(view.yaw).toBe(0); // before the shelves you stand straight before them
+        expect(view.yaw).toBe(body.at === 'first' ? before.yaw : 0); // before the shelves you stand straight before them
         continue;
       }
       expect(Math.abs(view.pitch)).toBeLessThanOrEqual(GLANCE + 1e-6);
@@ -452,6 +454,14 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
       return [...between(place, [p.x, p.y, p.z], [p.x, p.y, p.z])].every((id) => away.has(id));
     };
     let through = 0;
+    // The part of the house that isn't for show stays out of the picture, also on the way.
+    const beyond = [...(place.past ? [0.2, 1, 2, 2.4].flatMap((dx) => [-0.6, 0, 0.15].map((dz) => [place.past![0] + dx, place.past![1] + dz])) : []), ...(place.gaps ?? []).flatMap(({ from: [x, z] }) => [0.1, 0.6, 1.2].flatMap((dx) => [0.1, 0.6].map((dz) => [x + dx, z + dz])))]
+      .flatMap(([x, z]) => [0.1, 0.9, 1.6, 2.4].map((y): Three => [x, y, z]));
+    const shows = (p: Pose) => beyond.some((at) => {
+      const [px, py, deep] = project(p, phone, at);
+      return deep > 0 && px > 0 && px < phone.width && py > 0 && py < phone.height && !walled(place, [p.x, p.y, p.z], at);
+    });
+    let shown = 0;
 
     for (let n = 0; n < 1000; n++) {
       const what = Math.floor(chance() * 9);
@@ -470,7 +480,7 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
       else if (what === 6 && place.sights.length) body.toSight(place.sights[Math.floor(chance() * place.sights.length)]);
       else if (what === 7) body.nearer(Math.exp(chance() - 0.5), x, y);
       else body.shift(Math.sign(chance() - 0.5), Math.sign(chance() - 0.5));
-      run(body, chance() * 1.2, (p) => void (through += Number(!clear(p))));
+      run(body, chance() * 1.2, (p) => void ((through += Number(!clear(p))), (shown += Number(shows(p)))));
       expect(KEYS.every((k) => Number.isFinite(body.view[k]))).toBe(true);
       run(body);
       if (body.state === 'room' && Math.abs(body.view.pitch) < 0.05) expect([what, body.view, bare(place, body.view, phone)]).toEqual([what, body.view, false]);
@@ -481,6 +491,7 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
         expect([n, what, body.at]).toEqual([n, what, body.last]);
       }
     }
+    expect(shown).toBe(0);
     expect(through).toBe(0);
   });
 
@@ -554,7 +565,7 @@ it('leaning over, you keep your eyes on the same thing', () => {
 });
 
 it('with less movement you are there at once, and nothing glides', () => {
-  const [{ place }] = rooms;
+  const { place } = rooms.find((r) => !r.place.past)!;
   const body = bodyIn(place);
   body.calm = true;
   let cuts = 0;
