@@ -1,6 +1,8 @@
-import { BookOpenText, Box, Ellipsis, ScanLine, View } from 'lucide-react';
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { BookOpenText, Box, Ellipsis, ScanLine } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
+import { Company } from './components/Company';
+import { Host } from './components/Faces';
 import { Guard } from './components/Guard';
 import { RoomAhead } from './components/Hero';
 import { SlipInHand } from './components/Slips';
@@ -9,9 +11,12 @@ import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
 import { forgetPhotos, resume } from './lib/sending';
+import { useHold } from './lib/hooks';
+import { keep } from './lib/keep';
 import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
 import { ahead, loadExplore, loadLens, loadScan } from './lib/parts';
+import { useRoom } from './lib/persona';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
 import { useAnswerWaits } from './lib/talk';
@@ -92,7 +97,7 @@ export function App() {
   );
 }
 
-const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place', 'ask']);
+const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place']);
 
 function Screen({ route, library }: { route: Route; library: Library }): ReactNode {
   const { name, params, query } = route;
@@ -148,9 +153,9 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
 const TABS = [
   { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series'] },
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
-  { to: '/lens', label: 'Have it?', spoken: 'Have it? Show me a book', icon: View, names: ['lens'] },
-  { to: '/scan', label: 'Scan', icon: ScanLine, names: ['scan'] },
-  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'librarians'] },
+  { to: '/ask', label: 'Librarian', names: ['ask', 'librarians'] },
+  { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'scan'] },
+  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent'] },
 ];
 /** Under which tab each screen in the history was opened, and which one is lit now. */
 const tabs: string[] = [];
@@ -160,26 +165,35 @@ function tabOf(name: string): string {
   return (lit = tabs[depth()] = own ?? (cameBack() ? tabs[depth()] : lit) ?? '/');
 }
 
+const NAMED: Record<string, string> = { '/ask': 'nav__ask', '/lens': 'nav__lens' };
+
 function Nav({ now, questions }: { now: string; questions: number }) {
-  const waits: Record<string, boolean> = { '/': useAnswerWaits('talk'), '/explore': useAnswerWaits('room'), '/lens': useLookWaits() };
+  const room = useRoom();
+  const many = room.length > 1;
+  const waits: Record<string, boolean> = { '/ask': useAnswerWaits('talk'), '/explore': useAnswerWaits('room'), '/lens': useLookWaits() };
+  const [choosing, setChoosing] = useState(false);
+  const hold = useHold(() => (keep.set('held', '1'), setChoosing(true)));
   return (
-    <nav className="nav" aria-label="Main">
-      {TABS.map(({ to, label, spoken, icon: Icon }) => (
-        <Link
-          key={to}
-          to={to}
-          aria-current={to === now ? 'page' : undefined}
-          aria-label={spoken ?? label}
-          className={to === '/lens' ? 'nav__lens' : undefined}
-        >
-          <span>
-            <Icon aria-hidden />
-          </span>
-          {label}
-          {waits[to] && to !== now && <i className="nav__badge nav__badge--news" aria-label="An answer is waiting" />}
-          {label === 'Scan' && questions > 0 && <i className="nav__badge">{questions}</i>}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <nav className="nav" aria-label="Main">
+        {TABS.map(({ to, label, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            aria-current={to === now ? 'page' : undefined}
+            className={NAMED[to]}
+            {...(to === '/ask' && { ...hold, 'aria-haspopup': 'dialog' as const })}
+          >
+            <span>
+              {Icon ? <Icon aria-hidden /> : <Host room={room} size={54} />}
+            </span>
+            {to === '/ask' && many ? 'Book club' : label}
+            {waits[to] && to !== now && <i className="nav__badge nav__badge--news" aria-label="An answer is waiting" />}
+            {label === 'Scan' && questions > 0 && !(waits[to] && to !== now) && <i className="nav__badge">{questions}</i>}
+          </Link>
+        ))}
+      </nav>
+      {choosing && <Company onClose={() => setChoosing(false)} />}
+    </>
   );
 }

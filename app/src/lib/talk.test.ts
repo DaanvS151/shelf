@@ -47,7 +47,8 @@ const last = (asked: Asked[]) => asked.at(-1)!.screen;
 describe('a talk', () => {
   beforeEach(() => {
     vi.stubGlobal('window', {});
-    for (const name of ['talk', 'room', 'talks']) keep.set(name, undefined);
+    for (const name of ['talk', 'room', 'talks', 'visit']) keep.set(name, undefined);
+    persona.choose('nell'); // one librarian, unless a test asks for the club
   });
 
   it('goes on when somebody leaves the screen, and tells that the answer came', async () => {

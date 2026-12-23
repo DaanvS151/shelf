@@ -7,7 +7,7 @@
 import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
 import { deviceName } from '../lib/device';
-import { keep } from '../lib/keep';
+import { dress } from '../lib/look';
 import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
@@ -72,8 +72,7 @@ async function start(): Promise<Server> {
   // Asked first, so that they are mostly there before the first screen.
   void choices()
     .then(() => {
-      const theme = keep.get('theme');
-      if (theme) document.documentElement.dataset.theme = theme;
+      dress();
       return starting && renew();
     })
     .catch(() => undefined);

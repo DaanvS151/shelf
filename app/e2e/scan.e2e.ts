@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Locator, Page } from '@playwright/test';
-import { choosePhoto, choosePhotos, expect, menu, openBook, searchBox, test, whereabouts } from './house';
+import { choosePhoto, choosePhotos, expect, menu, myShelves, openBook, searchBox, test, whereabouts } from './house';
 
 test('a shelf is scanned with a photo, the report tells what changed, and it can be undone', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await myShelves(phone);
   await phone.getByRole('button', { name: 'Start scanning' }).tap();
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf-later'); // without Emma, with Piranesi
   await phone.getByRole('button', { name: 'Done' }).tap();
@@ -35,7 +35,7 @@ test('a scan that is ready says so, wherever they are by then', async ({ phone }
     const still = <T extends { id: string; status: string }>(scan: T): T => (reading && scan.id === ours && scan.status === 'done' ? { ...scan, status: 'processing' } : scan);
     await route.fulfill({ response, json: Array.isArray(json) ? json.map(still) : still(json) });
   });
-  await menu(phone, 'Scan').tap();
+  await myShelves(phone);
   await phone.getByRole('button', { name: 'Start scanning' }).tap();
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf-later');
   await phone.getByRole('button', { name: 'Done' }).tap();
@@ -54,7 +54,7 @@ test('a scan that is ready says so, wherever they are by then', async ({ phone }
 });
 
 test('a book the reader was unsure about gets its name from a person', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await myShelves(phone);
   await phone.getByRole('link', { name: '1 book to check' }).tap();
   await expect(phone.getByRole('heading', { name: 'Shantaram' })).toBeVisible();
   await phone.getByRole('button', { name: "Yes, that's it" }).tap();
@@ -84,7 +84,7 @@ test('photos that are still being sent belong to the scan when it is opened agai
     await route.continue();
   });
   const photos = phone.getByRole('button', { name: /^Photo:/ });
-  await menu(phone, 'Scan').tap();
+  await myShelves(phone);
   await phone.getByRole('button', { name: 'Start scanning' }).tap();
   await Promise.all([phone.waitForResponse('**/photos'), choosePhotos(phone.getByText('Choose photos'), 'left-shelf', 'right-shelf', 'left-shelf-later')]);
   await expect(photos).toHaveCount(3);
@@ -102,7 +102,7 @@ test('a scan that photos are still on their way to can be found back at once', a
     await new Promise((done) => setTimeout(done, 4000));
     await route.continue();
   });
-  await menu(phone, 'Scan').tap();
+  await myShelves(phone);
   await phone.getByRole('button', { name: 'Start scanning' }).tap();
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf');
   await phone.getByRole('button', { name: 'Close' }).tap();
@@ -115,7 +115,7 @@ test.describe(() => {
   test.use({ forgiven: /503/ }); // no signal
   test('a photo that was still waiting when the app was closed is sent later', async ({ phone }) => {
     await phone.route('**/api/scans/*/photos', (route) => route.fulfill({ status: 503 }));
-    await menu(phone, 'Scan').tap();
+    await myShelves(phone);
     await phone.getByRole('button', { name: 'Start scanning' }).tap();
     await choosePhoto(phone.getByText('Choose photos'), 'left-shelf');
     await expect(phone.getByText('No signal')).toBeVisible();
@@ -135,7 +135,7 @@ test.describe(() => {
       if (++sent === 2) await finished;
       await route.continue();
     });
-    await menu(phone, 'Scan').tap();
+    await myShelves(phone);
     await phone.getByRole('button', { name: 'Start scanning' }).tap();
     await choosePhotos(phone.getByText('Choose photos'), 'left-shelf', 'right-shelf');
     await expect.poll(() => sent).toBe(2);
@@ -186,7 +186,7 @@ test('a wrong suggestion is replaced by the right book', async ({ phone }) => {
 });
 
 test('a new bookcase is added from a photo, and its books are in the library', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await myShelves(phone);
   await phone.getByRole('link', { name: 'Add a bookcase or another place' }).tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
 
@@ -337,7 +337,7 @@ test('the report of a better photo only offers what can still be done', async ({
 });
 
 test('the scan page says where a photo helps most, and how much, and one tap photographs that shelf', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await phone.goto('/scan'); // not past the lens, which would have found out that there is no live camera
   await expect(phone.getByText("2 of its 4 books aren't recognised yet")).toBeVisible();
   await phone.getByRole('button', { name: 'Best shelf to photograph: the right section' }).tap();
   await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
@@ -389,7 +389,7 @@ test.describe(() => {
 const photosOf = (phone: Page) => phone.getByRole('button', { name: /^Photo:/ });
 const read = (phone: Page) => phone.getByRole('button', { name: /^Photo: \d/ });
 async function startScanning(phone: Page) {
-  await menu(phone, 'Scan').tap();
+  await phone.goto('/scan'); // not past the lens, which would have found out that there is no live camera
   await phone.getByRole('button', { name: 'Start scanning' }).tap();
 }
 /** Presses a button for photos. Says whether it asks for the camera app, and hands over these files, or none. */
@@ -506,7 +506,7 @@ test.describe(() => {
 // ------------------------------------------------------------------------------ one tap to the camera
 
 test('the next shelf is only a suggestion, and the report leads on', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await phone.goto('/scan'); // not past the lens, which would have found out that there is no live camera
   await phone.getByRole('button', { name: 'left section', exact: true }).tap();
   await expect(phone.getByRole('heading', { name: 'Photograph this shelf' })).toBeVisible();
   await choosePhoto(phone.getByText('Choose photos'), 'left-shelf');

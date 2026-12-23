@@ -18,9 +18,10 @@ async function open() {
 const called = (room: Persona[]) => room.map((p) => p.called);
 
 describe('who looks after the books', () => {
-  it('is Nell until somebody else is chosen, also the next time', async () => {
+  it('is the book club until somebody is chosen, also the next time', async () => {
     const { persona } = await open();
-    expect(called(persona.room)).toEqual(['Nell']);
+    expect(called(persona.room)).toEqual(called(persona.club));
+    expect(persona.alone.called).toBe('Nell');
     persona.choose('hester');
     expect((await open()).persona.current.called).toBe('Hester');
   });
@@ -35,9 +36,20 @@ describe('who looks after the books', () => {
     vi.useRealTimers();
   });
 
-  it('is Nell again when the one that was chosen no longer works here', async () => {
+  it('begins with the club, and still knows who was chosen before that', async () => {
+    localStorage.setItem('librarian', 'hester');
+    localStorage.setItem('alone', 'jo');
+    const { persona } = await open();
+    expect(persona.room.length).toBeGreaterThan(1);
+    expect(persona.alone.called).toBe('Hester');
+    persona.choose('vimes', 'granny');
+    expect(persona.alone.called).toBe('Hester');
+  });
+
+  it('is the book club again when the one that was chosen no longer works here', async () => {
     (await open()).persona.choose('somebody who left');
-    expect(called((await open()).persona.room)).toEqual(['Nell']);
+    const { persona } = await open();
+    expect(called(persona.room)).toEqual(called(persona.club));
   });
 
   it('can be a book club, in the order they were asked', async () => {

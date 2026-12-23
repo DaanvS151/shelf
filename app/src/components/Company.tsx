@@ -1,0 +1,60 @@
+/** Who answers, and how you talk with them: opened by holding the librarian in the menu, or from the top of a talk. */
+import { BookOpenText, Check, Keyboard, Mic } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { useCompany } from '../lib/company';
+import { MOST, nameOf, PERSONAS, portrait } from '../lib/persona';
+import { go } from '../lib/router';
+import { talkBy, useTalkBy } from '../lib/talkby';
+import { canHear, warmUp } from '../lib/voice';
+import { Link } from './Bits';
+import { Host } from './Faces';
+import { Sheet } from './Sheet';
+
+export function Company({ onClose, about }: { onClose: () => void; /** What they were talking about, to go on with it. */ about?: string }) {
+  const { room, many, pick, club, alone } = useCompany();
+  const by = useTalkBy();
+  const with_ = about ? `?about=${encodeURIComponent(about)}` : '';
+  return (
+    <Sheet title="Who do you want to talk to?" onClose={onClose}>
+      <div className="company">
+        <div className="choice" role="group" aria-label="How many">
+          <button type="button" aria-pressed={many} onClick={club}>
+            The book club
+          </button>
+          <button type="button" aria-pressed={!many} onClick={alone}>
+            One librarian
+          </button>
+        </div>
+        <ul className="company__people">
+          {PERSONAS.map((p) => (
+            <li key={p.key} style={{ '--cloth': p.cloth } as CSSProperties}>
+              <button type="button" aria-pressed={room.includes(p)} aria-label={p.name} onClick={() => pick(p)}>
+                <span>
+                  <img src={portrait(p.key, true)} width={132} height={132} alt="" draggable={false} />
+                  {room.includes(p) && <Check aria-hidden />}
+                </span>
+                {p.called}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="hint">{many ? `Tap somebody to add or remove them. ${room.length} of ${MOST} are in the club now.` : room[0].line}</p>
+        <div className="choice" role="group" aria-label="How you talk">
+          <button type="button" aria-pressed={by === 'voice'} disabled={!canHear()} onClick={() => (warmUp(), talkBy.choose('voice'))}>
+            <Mic aria-hidden /> Voice
+          </button>
+          <button type="button" aria-pressed={by === 'type'} onClick={() => talkBy.choose('type')}>
+            <Keyboard aria-hidden /> Typing
+          </button>
+        </div>
+        {!canHear() && <p className="hint">Voice doesn’t work here: this browser can’t listen.</p>}
+        <button type="button" className="button" data-first onClick={() => (onClose(), go(`/ask${with_}`))}>
+          <Host room={room} size={30} /> Talk to {nameOf(room)}
+        </button>
+        <Link className="company__more" to={`/librarians${with_}`}>
+          <BookOpenText aria-hidden /> Read about them and hear their voices
+        </Link>
+      </div>
+    </Sheet>
+  );
+}

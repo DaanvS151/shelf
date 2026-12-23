@@ -15,7 +15,7 @@ import { settings } from "../lib/voice";
 import { wished, wishesIn } from "../lib/wishes";
 import { copiesLine, howSure, Link, placeLine, statusLine } from "./Bits";
 import { BookCover, Cover } from "./Cover";
-import { Face } from "./Faces";
+import { Face, Host } from "./Faces";
 import { Spine } from "./Spine";
 import { toast } from "./Toasts";
 import { sizeOf } from "../lib/geometry";
@@ -122,6 +122,7 @@ export function TalkButton({
   count = 9,
   tall = false,
   onPress,
+  idle,
 }: {
   library: Library;
   talk: Talk;
@@ -129,12 +130,14 @@ export function TalkButton({
   tall?: boolean;
   /** Instead of listening at once. */
   onPress?: () => void;
+  /** What it says before anything was asked. */
+  idle?: string;
 }) {
   const wait = useWait(talk);
   const label = {
     idle: talk.answer
       ? "Tap to ask more"
-      : `Ask ${nameOf(persona.room)}`,
+      : (idle ?? `Ask ${nameOf(persona.room)}`),
     listening: talk.heard ? "Tap to send" : "Listening. Tap to send.",
     thinking: `${wait.line}. Tap to stop.`,
     answering: settings.sound ? "Tap to interrupt" : "Tap to stop",
@@ -158,7 +161,7 @@ export function TalkButton({
         height={tall ? TALL : LOW}
       />
       <span className="talkbutton__label" aria-live="polite">
-        {talk.phase === "idle" && (talk.answer ? <Mic aria-hidden /> : <Face who={persona.room[0].key} size={22} />)}
+        {talk.phase === "idle" && (talk.answer ? <Mic aria-hidden /> : <Host room={persona.room} size={22} />)}
         {label}
       </span>
     </button>

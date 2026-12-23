@@ -1,4 +1,5 @@
 /** Who looks after the books on this phone (their characters live on the server, ai/personas.py). */
+import { useSyncExternalStore } from 'react';
 import { keep } from './keep';
 
 export interface Persona {
@@ -206,8 +207,8 @@ export const persona = {
   /** Everyone who answers: one of them, or the whole book club. */
   get room(): Persona[] {
     const [day, visitors] = keep.get('visit')?.split(' ') ?? [];
-    const there = those(day === today() ? visitors : keep.get('librarian'));
-    return there.length ? there : [PERSONAS[0]];
+    const there = those(day === today() ? visitors : keep.get('company'));
+    return there.length ? there : persona.club;
   },
   get current(): Persona {
     return persona.room[0];
@@ -215,18 +216,20 @@ export const persona = {
   /** Whoever wrote the slip that a talk began with answers in it, whoever looks after the books. They leave when the day is over, or without names. */
   visit(...keys: string[]) {
     keep.set('visit', keys.length ? `${today()} ${[...new Set(keys)].join(',')}` : undefined);
+    for (const tell of told) tell();
   },
   /** One key, or several for a book club. */
   choose(...keys: string[]) {
     persona.visit();
-    const { room } = persona;
-    if (keys.length > 1 && room.length === 1) keep.set('alone', room[0].key);
-    keep.set('librarian', keys.join(','));
+    keep.set('alone', keys.length === 1 ? keys[0] : persona.alone.key);
+    keep.set('company', keys.join(','));
     if (keys.length > 1) keep.set('club', keys.join(','));
+    for (const tell of told) tell();
   },
-  /** Whoever was there before the club came. */
+  /** Whoever was there before the club came. Until the club became the first choice, `librarian` was who had been chosen. */
   get alone(): Persona {
-    return those(keep.get('alone'))[0] ?? persona.current;
+    const before = those(keep.get('company') ? undefined : keep.get('librarian'));
+    return (before.length === 1 ? before[0] : undefined) ?? those(keep.get('alone'))[0] ?? PERSONAS[0];
   },
   /** The book club as it was the last time. */
   get club(): Persona[] {
@@ -234,6 +237,14 @@ export const persona = {
     return last.length > 1 ? last : those(FIRST_CLUB);
   },
 };
+
+const told = new Set<() => void>();
+const listen = (tell: () => void) => (told.add(tell), () => void told.delete(tell));
+/** Everyone who answers, for what stays on the screen while somebody else is chosen. */
+export function useRoom(): Persona[] {
+  useSyncExternalStore(listen, () => persona.room.map((p) => p.key).join());
+  return persona.room;
+}
 
 /** "Nell", "the librarian" or "the book club", for in a sentence. */
 export const nameOf = (room: Persona[]) => (room.length > 1 ? 'the book club' : room[0].key === 'plain' ? 'the librarian' : room[0].name);

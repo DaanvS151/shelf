@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject, type UIEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject, type UIEvent } from 'react';
 
 /** An element's size, kept up to date. */
 export function useSize<T extends HTMLElement>() {
@@ -107,4 +107,63 @@ export function useSlow(after: number, progress?: unknown): boolean {
     return () => clearTimeout(timer);
   }, [after, progress]);
   return slow;
+}
+
+/** What comes up under a finger that is still down must not be tapped when it lets go. */
+function deaf() {
+  const swallow = (e: Event) => (e.preventDefault(), e.stopPropagation());
+  const hear = () => {
+    removeEventListener('click', swallow, true);
+    removeEventListener('pointerdown', hear, true);
+  };
+  const soon = () => void setTimeout(hear, 60);
+  addEventListener('click', swallow, true);
+  addEventListener('pointerdown', hear, true);
+  addEventListener('pointerup', soon, { capture: true, once: true });
+  addEventListener('touchend', soon, { capture: true, once: true });
+}
+
+const HELD = 420; // ms
+const STAYS = 10; // px
+
+/** Holding a button does something else than tapping it. A right click, and the menu key of a keyboard, do the same. */
+export function useHold(what: () => void) {
+  const latest = useRef(what);
+  latest.current = what;
+  const at = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | undefined>(undefined);
+  const did = useRef(0);
+  const end = () => {
+    clearTimeout(at.current?.timer);
+    at.current = undefined;
+  };
+  useEffect(() => end, []);
+  const now = () => {
+    const finger = Boolean(at.current);
+    end();
+    if (Date.now() - did.current < 1000) return; // the phone says it too, a moment later
+    did.current = Date.now();
+    if (finger) deaf();
+    tick();
+    latest.current();
+  };
+  return {
+    onPointerDown: ({ button, clientX: x, clientY: y }: PointerEvent) => {
+      if (button) return;
+      did.current = 0;
+      end();
+      at.current = { x, y, timer: setTimeout(now, HELD) };
+    },
+    onPointerMove: ({ clientX: x, clientY: y }: PointerEvent) => void (at.current && Math.hypot(x - at.current.x, y - at.current.y) > STAYS && end()),
+    onPointerUp: end,
+    onPointerCancel: end,
+    onContextMenu: (e: MouseEvent) => {
+      e.preventDefault();
+      now();
+    },
+    // The finger that held it comes up: that is no tap.
+    onClick: (e: MouseEvent) => {
+      if (did.current) e.preventDefault();
+      did.current = 0;
+    },
+  };
 }

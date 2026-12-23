@@ -2,7 +2,7 @@ import { atHome, choosePhoto, elsewhere, expect, menu, openAfresh, openBook, sea
 import { misfits } from './misfits';
 
 test('a photo of a book in the hand: we have it, and there it stands', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   const answer = phone.getByRole('article');
   await expect(answer).toContainText('You have it');
@@ -13,7 +13,7 @@ test('a photo of a book in the hand: we have it, and there it stands', async ({ 
 });
 
 test('a shelf in a shop: what fills a gap, what is new, what is at home already', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await expect(phone.getByRole('heading', { name: '3 books, 2 you don’t have' })).toBeVisible();
   const answers = phone.getByRole('article');
@@ -45,7 +45,7 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
 
   // The eye is for the next book.
   await menu(phone, 'Library').tap();
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await expect(phone.getByText('Choose a photo')).toBeVisible();
   await expect(answers).toHaveCount(0);
 
@@ -55,7 +55,7 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
 });
 
 test('a new photo starts afresh, whatever was picked in the last one', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await phone.getByRole('button', { name: /^Dune:/ }).tap();
   await expect(phone.locator('.mark.is-marked')).toHaveCount(1);
@@ -66,7 +66,7 @@ test('a new photo starts afresh, whatever was picked in the last one', async ({ 
 });
 
 test('the second half of a double tap does not press what the first one put there', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   const wish = card.getByRole('button', { name: 'Wish list' });
@@ -80,7 +80,7 @@ test('the second half of a double tap does not press what the first one put ther
 });
 
 test('a button in the list stays under the finger, and a tap beside it picks the book', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('listitem').filter({ hasText: 'Piranesi' });
   const bought = card.getByRole('button', { name: 'I bought it' });
@@ -101,7 +101,7 @@ test('a button in the list stays under the finger, and a tap beside it picks the
 });
 
 test('a book that the server refuses is not said to be in the library', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await phone.route('**/api/ops', async (route) => {
@@ -119,7 +119,7 @@ test('a book that the server refuses is not said to be in the library', async ({
 });
 
 test('a book that was bought and then taken out again can be bought once more', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await card.getByRole('button', { name: 'I bought it' }).tap();
@@ -134,7 +134,7 @@ test('a book that was bought and then taken out again can be bought once more', 
 });
 
 test('a book that is tapped once more in the photo comes back into the list', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const list = phone.locator('.verdicts');
   await list.evaluate((ul) => (ul.style.maxHeight = '120px')); // a small phone
@@ -149,7 +149,7 @@ test('a book that is tapped once more in the photo comes back into the list', as
 });
 
 test('back closes the talk before the photo, also when the photo came last', async ({ phone }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   // A large photo takes a while to open.
   await phone.evaluate(() => {
     const open = window.createImageBitmap.bind(window) as (photo: ImageBitmapSource) => Promise<ImageBitmap>;
@@ -176,7 +176,7 @@ test('a wish can be bought, and a book that was away is back, with the first but
   await openBook(phone, 'Dune');
   await phone.getByRole('button', { name: 'Take out' }).tap();
   await expect(whereabouts(phone)).toContainText('Off the shelf');
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const wish = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await wish.getByRole('button', { name: 'Wish list' }).tap();
@@ -196,13 +196,13 @@ test('a wish can be bought, and a book that was away is back, with the first but
 test.describe('without an answer', () => {
   test.use({ forgiven: /Failed to load resource/ });
   test('nothing to read, or no connection: the title can be typed at once', async ({ phone }) => {
-    await menu(phone, 'Have it? Show me a book').tap();
+    await menu(phone, 'Scan').tap();
     await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
     await expect(phone.getByRole('button', { name: 'New photo' })).toBeVisible();
     await phone.getByRole('button', { name: 'Type the title' }).tap();
     await expect(searchBox(phone)).toBeFocused();
 
-    await menu(phone, 'Have it? Show me a book').tap();
+    await menu(phone, 'Scan').tap();
     await phone.route('**/api/lens*', (route) => route.abort());
     await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
     await expect(phone.getByRole('heading', { name: 'No connection' })).toBeVisible();
@@ -213,10 +213,10 @@ test.describe('without an answer', () => {
 
     // The photo was kept, and is read once there is a connection.
     await phone.unroute('**/api/lens*');
-    await expect(phone.locator('.nav__lens .nav__badge')).toBeVisible({ timeout: 30_000 });
-    await menu(phone, 'Have it? Show me a book').tap();
+    await expect(phone.locator('.nav__lens .nav__badge--news')).toBeVisible({ timeout: 30_000 });
+    await menu(phone, 'Scan').tap();
     await expect(phone.getByRole('article')).toHaveCount(2);
-    await expect(phone.locator('.nav__lens .nav__badge')).toHaveCount(0);
+    await expect(phone.locator('.nav__lens .nav__badge--news')).toHaveCount(0);
   });
 });
 
@@ -287,7 +287,7 @@ test('when the photo does not tell which copy it is, the person does', async ({ 
 });
 
 test('what was looked up is in the history of this person, and opens again with its photo', async ({ phone, partner }) => {
-  await menu(phone, 'Have it? Show me a book').tap();
+  await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   await expect(phone.getByRole('article')).toContainText('You have it');
   await choosePhoto(phone.getByRole('button', { name: 'Next book' }), 'in-the-shop');

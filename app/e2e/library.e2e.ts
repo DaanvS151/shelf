@@ -63,7 +63,7 @@ test('from a bookcase to a shelf, a book and the ones beside it, and back to whe
   await phone.locator('.row').getByRole('button', { name: 'Emma' }).tap();
   await expect(phone.getByRole('heading', { name: 'Emma', level: 1 })).toBeVisible();
   // A look at something else in between, and the book is still part of the library.
-  await menu(phone, 'Have it?').tap();
+  await menu(phone, 'Scan').tap();
   await expect(menu(phone, 'Library')).not.toHaveAttribute('aria-current', 'page');
   await phone.goBack();
   await expect(phone.getByRole('heading', { name: 'Emma', level: 1 })).toBeVisible();

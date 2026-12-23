@@ -186,7 +186,7 @@ export default async function chess({ size }: Spec, kit: Kit): Promise<Ornament>
 
   // ----------------------------------------------------------------- who sits across, and who looks on
 
-  let against = PERSONAS.find((p) => p.key === keep.get(KEPT.against))?.key ?? persona.current.key;
+  let against = PERSONAS.find((p) => p.key === keep.get(KEPT.against))?.key ?? persona.alone.key;
   const rival = alone ? undefined : new Paper(kit, 0.215, 0.5, false, kit.wake);
   const guest = alone ? undefined : new Paper(kit, 0.185, 0.5, true, kit.wake);
   rival?.group.position.set(-0.19, 0, -0.258);

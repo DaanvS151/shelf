@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, Search, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
-import { Faces } from '../components/Faces';
+import { Host } from '../components/Faces';
 import { Hero } from '../components/Hero';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
@@ -103,7 +103,7 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
           </form>
           {!searching && (
             <Link to="/ask" className={`wall__ask${answer ? ' has-answer' : ''}`}>
-              <Faces room={persona.room} size={40} most={3} />
+              <Host room={persona.room} size={42} />
               <span>
                 <b>{answer ? `${capital(nameOf(persona.room))} answered` : `Ask ${nameOf(persona.room)}`}</b>
                 <small>{answer ? 'Tap to read it' : 'About a book, or what to read next'}</small>

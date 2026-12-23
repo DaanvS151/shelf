@@ -7,6 +7,7 @@ import { Link, Section } from '../components/Bits';
 import { isLive, PhotoButton } from '../components/Camera';
 import { UnitDrawing } from '../components/Pickers';
 import { Reading } from '../components/Reading';
+import { ScanSwitch } from '../components/ScanSwitch';
 import { useShelfCamera } from '../components/ShelfCamera';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
@@ -37,6 +38,7 @@ export default function ScanScreen({ library }: { library: Library }) {
     <main>
       <header className="wall wall--plain">
         <div className="page page--head">
+          <ScanSwitch now="/scan" questions={questions.length} />
           <h1>Scan shelves</h1>
           <p>{empty ? 'First the bookcase itself: one photo of all of it. Then each shelf from close by.' : 'Photograph your own shelves from close by, or a book you want to add.'}</p>
           <p className="buttons">

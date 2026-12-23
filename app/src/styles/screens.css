@@ -1593,3 +1593,54 @@ svg.opinion,
   border-radius: 2px 2px 0 0;
   box-shadow: inset 5px 0 6px -3px rgb(0 0 0 / 0.4), inset -5px 0 6px -3px rgb(0 0 0 / 0.4);
 }
+
+/* ----------------------------------------------------------- choosing a design */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.looks button {
+  display: grid;
+  gap: 2px;
+  padding: 8px 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: calc(var(--round) + 4px);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 15px/1.3 var(--ui);
+  text-align: left;
+}
+.looks button[aria-pressed='true'] {
+  border-color: var(--ribbon);
+}
+.looks small {
+  color: var(--ink-2);
+  font: 13.5px/1.35 var(--ui);
+}
+.looks__card {
+  display: grid;
+  grid-template: 34px 1fr / 1fr auto;
+  align-items: center;
+  height: 92px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--bg);
+}
+.looks__card i {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  background: var(--wall);
+}
+.looks__card b {
+  padding-left: 12px;
+  font: 600 25px/1 var(--title);
+}
+.looks__card u {
+  width: 38px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 999px;
+  background: var(--action);
+}

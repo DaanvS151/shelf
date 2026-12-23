@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { atHome, expect, test } from './house';
 
 /** The librarians say what the test wants, one answer to a question; without `end` the line drops. */
@@ -11,7 +11,7 @@ async function answers(page: Page, ...said: { text: string; end?: false; loan?: 
 }
 
 async function talkTo(page: Page, ...who: string[]) {
-  await page.evaluate((keys) => localStorage.setItem('librarian', keys), who.join(','));
+  await page.evaluate((keys) => localStorage.setItem('company', keys), who.join(','));
   await page.goto('/ask');
 }
 
@@ -134,4 +134,37 @@ test('the screen stays on while they talk, and no longer', async ({ phone }) => 
   await expect(page).toHaveAttribute('data-locks', '0');
   await expect(phone).toHaveURL(/\/ask/);
   await expect(phone.locator('.mine')).toHaveCount(0);
+});
+
+test('holding the librarian in the menu is for choosing who answers, and how you talk', async ({ phone }) => {
+  await phone.evaluate(() => localStorage.removeItem('company'));
+  const librarian = phone.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Librarian' });
+  const hold = async (link: Locator) => {
+    const { x, y, width, height } = (await link.boundingBox())!;
+    const finger = await phone.context().newCDPSession(phone);
+    const touchPoints = [{ x: x + width / 2, y: y + height / 2 }];
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await expect(phone.getByRole('dialog', { name: 'Who do you want to talk to?' })).toBeVisible();
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await hold(librarian);
+  const sheet = phone.getByRole('dialog', { name: 'Who do you want to talk to?' });
+  await phone.waitForTimeout(700); // letting go of it changes nothing
+  await expect(sheet).toBeVisible();
+  await expect(phone).not.toHaveURL(/ask/);
+  await sheet.getByRole('button', { name: 'The book club', exact: true }).tap();
+  await expect(sheet.getByRole('button', { name: 'Sam Vimes' })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Hercule Poirot' }).tap();
+  await expect(sheet.getByText(/^Tap somebody to add or remove them/)).toBeVisible();
+  await sheet.getByRole('button', { name: 'Talk to the book club' }).tap();
+  await expect(phone).toHaveURL(/\/ask$/);
+  await expect(phone.getByRole('heading', { name: 'The book club', exact: true })).toBeVisible();
+
+  // From the top of the talk the same sheet opens.
+  await phone.getByRole('button', { name: /^The book club/ }).tap();
+  await sheet.getByRole('button', { name: 'One librarian' }).tap();
+  await sheet.getByRole('button', { name: 'Jo March' }).tap();
+  await phone.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(phone.getByRole('heading', { name: 'Jo March', level: 1 })).toBeVisible();
 });

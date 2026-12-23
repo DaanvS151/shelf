@@ -10,8 +10,9 @@ import type { Verdict } from '../api';
 import { BookRow, Link, statusLine } from '../components/Bits';
 import { Finder, GoodPhoto, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { Cover } from '../components/Cover';
-import { Face } from '../components/Faces';
+import { Host } from '../components/Faces';
 import { ShelfPicker } from '../components/Pickers';
+import { ScanSwitch } from '../components/ScanSwitch';
 import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
 import { Badge, copyIn, VerdictCard } from '../components/VerdictCard';
@@ -214,6 +215,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
         )}
         {look && !books && !trouble && <span className="lens__reading" aria-hidden />}
         {!blind && top}
+        {!look && !inTalk && !sought && <ScanSwitch now="/lens" questions={library.questions.length} />}
         {ways && (
           <div className="finder__none shooting__how">
             <PhotoButton from="camera" onPhotos={photographed} className="lens__drawing" label="Take a photo">
@@ -284,7 +286,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
               )}
               {books && books.length > 0 && !sought && (
                 <button type="button" className="button button--soft" onClick={openTalk}>
-                  <Face who={persona.room[0].key} size={26} /> Ask {nameOf(persona.room)}
+                  <Host room={persona.room} size={26} /> Ask {nameOf(persona.room)}
                 </button>
               )}
             </p>

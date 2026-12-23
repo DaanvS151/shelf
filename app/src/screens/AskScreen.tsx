@@ -1,10 +1,11 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
-import { ArrowDown, ArrowLeft, ArrowUp, Camera, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronDown, Keyboard, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '../components/Bits';
 import { PhotoButton } from '../components/Camera';
 import { BookCover } from '../components/Cover';
-import { Face, Faces } from '../components/Faces';
+import { Company } from '../components/Company';
+import { Face, Faces, Host } from '../components/Faces';
 import { Written } from '../components/Slips';
 import { answeredAt, Loaned, Mentioned, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
 import { toast } from '../components/Toasts';
@@ -12,10 +13,11 @@ import type { Library } from '../data/library';
 import { heldIn, type Id } from '../data/types';
 import { keep } from '../lib/keep';
 import { toldIn } from '../lib/loans';
-import { nameOf, persona, personaOf, portrait, type Persona } from '../lib/persona';
+import { nameOf, persona, personaOf, portrait, useRoom, type Persona } from '../lib/persona';
 import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
+import { talkBy, useTalkBy } from '../lib/talkby';
 import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
 import { capital, when } from '../lib/text';
 import { wishesIn } from '../lib/wishes';
@@ -63,8 +65,10 @@ function useInTurn({ said, aloud }: Exchange & { aloud: boolean }): Said[] {
 
 export default function AskScreen({ library, ask, about }: { library: Library; ask?: string; about?: string }) {
   const talk = useTalk((again = about) => ({ about: again, tells: onScreen(library, again) }), { name: 'talk', came: answeredAt('/ask') });
-  const { room } = persona;
+  const room = useRoom();
   const many = room.length > 1;
+  const voice = useTalkBy() === 'voice';
+  const [choosing, setChoosing] = useState(false);
   const speaker = useSpeaker();
   const [text, setText] = useState(() => keep.get('draft') ?? '');
   useEffect(() => keep.set('draft', text || undefined), [text]);
@@ -164,7 +168,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
     letGo();
     atEnd.current = true;
     sent.current = Date.now();
-    void talk.ask(words || 'What book is this?', { photo: photo?.file });
+    void talk.ask(words || 'What book is this?', { photo: photo?.file, aloud: voice });
     setText('');
     setPhoto(undefined);
     field.current?.blur();
@@ -184,13 +188,16 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         <button type="button" className="round" aria-label="Back" onClick={() => goBack('/')}>
           <ArrowLeft />
         </button>
-        <Link to={about ? `/librarians?about=${encodeURIComponent(about)}` : '/librarians'} className="chat__who">
-          {!many && <Face who={room[0].key} size={36} />}
+        <button type="button" className="chat__who" aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+          <Host room={room} size={38} />
           <span>
-            <h1>{many ? 'The book club' : room[0].name}</h1>
+            <h1>
+              {many ? 'The book club' : room[0].name}
+              <ChevronDown aria-hidden />
+            </h1>
             <small>{many ? (room.length > 3 ? `${COUNT[room.length]} librarians` : room.map((p) => p.called).join(', ')) : (room[0].from ?? 'Your librarian')}</small>
           </span>
-        </Link>
+        </button>
         <SoundButton />
         {lines.length > 0 && (
           <button type="button" className="round" aria-label="New conversation" onClick={anew}>
@@ -210,7 +217,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
           look();
         }}
       >
-        {!lines.length && !busy ? (
+        {!lines.length && (!busy || (talk.phase === 'listening' && !talk.heard)) ? (
           <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} earlier={earlier} onOpen={talk.bringBack} />
         ) : (
           <ol aria-live="polite" aria-busy={busy}>
@@ -283,6 +290,16 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         )}
         {busy && talk.aloud ? (
           <TalkButton library={library} talk={talk} count={11} />
+        ) : voice && !busy && !photo ? (
+          <div className="chat__voice">
+            <PhotoButton className="round" label="Show a photo" onPhotos={([file]) => setPhoto({ file, url: URL.createObjectURL(file) })}>
+              <Camera />
+            </PhotoButton>
+            <TalkButton library={library} talk={talk} count={7} idle="Tap to talk" onPress={() => (letGo(), (atEnd.current = true), talk.listen())} />
+            <button type="button" className="round" aria-label="Type instead" onClick={() => talkBy.choose('type')}>
+              <Keyboard />
+            </button>
+          </div>
         ) : (
           <form
             className="composer"
@@ -344,6 +361,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
           </form>
         )}
       </footer>
+      {choosing && <Company about={about} onClose={() => setChoosing(false)} />}
       {egg && (
         <Suspense>
           <Egg key={egg} who={egg} ground={ground} onDone={() => setEgg(undefined)} />
@@ -531,6 +549,7 @@ function Opening({ library, room, topic, onAsk, onEgg, earlier, onOpen }: Openin
             : room[0].line}
       </p>
       <Chips questions={questions} onAsk={onAsk} />
+      {!keep.get('held') && <p className="hint">Hold the {many ? 'Book club' : 'Librarian'} button below to change who answers.</p>}
       {earlier.length > 0 && <Earlier library={library} talks={earlier} onOpen={onOpen} />}
     </div>
   );

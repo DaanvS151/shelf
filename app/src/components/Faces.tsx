@@ -16,3 +16,10 @@ export function Faces({ room, size = 38, most = 3 }: { room: Persona[]; size?: n
     </span>
   );
 }
+
+/** Who answers, as one picture: the librarian, or the emblem of the book club. */
+export const Host = ({ room, size = 38 }: { room: Persona[]; size?: number }) => (
+  <span className={`host${room.length > 1 ? ' host--club' : ''}`} aria-hidden>
+    <Face who={room.length > 1 ? 'club' : room[0].key} size={size} />
+  </span>
+);

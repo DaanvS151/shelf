@@ -13,14 +13,15 @@ import { sizeOf } from '../lib/geometry';
 export function Link({
   to,
   replace,
+  still,
   onClick,
   ...rest
-}: { to: string; replace?: boolean } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+}: { to: string; replace?: boolean; /** Nothing slides. */ still?: boolean } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    go(to, { replace, from: to.startsWith('/book/') ? e.currentTarget.querySelector<HTMLElement>('[data-held]') : undefined });
+    go(to, { replace, still, from: to.startsWith('/book/') ? e.currentTarget.querySelector<HTMLElement>('[data-held]') : undefined });
   };
   return <a href={to} onClick={click} {...rest} />;
 }

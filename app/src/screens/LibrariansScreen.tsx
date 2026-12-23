@@ -3,9 +3,10 @@ import { Check, Play, Square } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
 import { Faces } from '../components/Faces';
-import { toast } from '../components/Toasts';
 import { ago, forgetBonds, useBonds } from '../lib/bonds';
-import { MOST, nameOf, personaOf, persona, PERSONAS, portrait, type Persona } from '../lib/persona';
+import { useCompany } from '../lib/company';
+import { MOST, nameOf, personaOf, PERSONAS, portrait, type Persona } from '../lib/persona';
+import { toast } from '../components/Toasts';
 import { beneath, goBack } from '../lib/router';
 import { notes, useNotes } from '../lib/slips';
 import { hush, introduce, warmUp } from '../lib/voice';
@@ -14,22 +15,10 @@ import { hush, introduce, warmUp } from '../lib/voice';
 const inView = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
 export default function LibrariansScreen({ about }: { /** What they were talking about, to go on with it. */ about?: string }) {
-  const [room, setRoom] = useState(persona.room);
-  const many = room.length > 1;
+  const { room, many, pick, club, alone } = useCompany();
   const [playing, setPlaying] = useState<string>();
   useEffect(() => hush, []);
 
-  const choose = (people: Persona[]) => {
-    persona.choose(...people.map((p) => p.key));
-    setRoom(people);
-  };
-  const pick = (p: Persona) => {
-    if (!many) return choose([p]);
-    const there = room.includes(p);
-    if (there && room.length === 2) return toast('A book club needs at least two');
-    if (!there && room.length === MOST) return toast(`A book club can have ${MOST} people at most. Remove somebody first.`);
-    choose(there ? room.filter((r) => r !== p) : [...room, p]);
-  };
   const play = async (p: Persona) => {
     hush();
     if (playing === p.key) return setPlaying(undefined);
@@ -67,15 +56,15 @@ export default function LibrariansScreen({ about }: { /** What they were talking
     <main className="librarians">
       <header className="librarians__head">
         <img src={portrait('room')} alt="" width={1200} height={680} />
-        <TopBar back="/more" />
+        <TopBar back="/ask" />
         <h1>Who looks after your books?</h1>
       </header>
       <div className="page">
         <div className="choice" role="group" aria-label="How many">
-          <button type="button" aria-pressed={!many} onClick={() => many && choose([persona.alone])}>
+          <button type="button" aria-pressed={!many} onClick={alone}>
             One librarian
           </button>
-          <button type="button" aria-pressed={many} onClick={() => !many && choose(persona.club)}>
+          <button type="button" aria-pressed={many} onClick={club}>
             A book club
           </button>
         </div>

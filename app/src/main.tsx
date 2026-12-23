@@ -4,7 +4,7 @@ import { App } from './App';
 import { Guard } from './components/Guard';
 import { toast } from './components/Toasts';
 import { start } from './data/store';
-import { keep } from './lib/keep';
+import { dress } from './lib/look';
 import { guardZoom } from './lib/pinch';
 import { guardTaps } from './lib/taps';
 import './styles/base.css';
@@ -13,9 +13,12 @@ import './styles/tools.css';
 import './styles/people.css';
 import './styles/twin.css';
 import './styles/slips.css';
+import './styles/looks/lamplight.css';
+import './styles/looks/garden.css';
+import './styles/looks/paper.css';
+import './styles/looks/karoo.css';
 
-const theme = keep.get('theme');
-if (theme) document.documentElement.dataset.theme = theme;
+dress();
 
 guardTaps();
 guardZoom();

@@ -3,7 +3,7 @@ import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Plus, RotateCcw,
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
-import { Faces } from '../components/Faces';
+import { Host } from '../components/Faces';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { CopyLine } from '../components/CopyLine';
@@ -15,6 +15,7 @@ import { isSame } from '../lib/same';
 import { useLoad } from '../lib/hooks';
 import { takeOffList } from '../lib/listing';
 import { keep } from '../lib/keep';
+import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { persona } from '../lib/persona';
 import { note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
@@ -64,6 +65,7 @@ const THEMES = [
 function More({ library }: { library: Library }) {
   const { data: about } = useLoad(api.about, []);
   const [theme, setTheme] = useState(keep.get('theme') ?? '');
+  const [look, setLook] = useState(lookNow());
   const [tongue, setTongue] = useState<Tongue>(settings.tongue);
   const [sound, setSound] = useState(settings.sound);
   const [connecting, setConnecting] = useState(false);
@@ -75,8 +77,12 @@ function More({ library }: { library: Library }) {
   const dress = (to: string) => {
     setTheme(to);
     keep.set('theme', to || undefined);
-    if (to) document.documentElement.dataset.theme = to;
-    else delete document.documentElement.dataset.theme;
+    putOn();
+  };
+  const redo = (to: string) => {
+    setLook(to);
+    keep.set('look', to || undefined);
+    putOn();
   };
   return (
     <main>
@@ -101,7 +107,7 @@ function More({ library }: { library: Library }) {
           <div className="sets">
             <Row
               to="/librarians"
-              icon={<Faces room={persona.room} size={46} />}
+              icon={<Host room={persona.room} size={46} />}
               title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
               line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
             />
@@ -137,21 +143,39 @@ function More({ library }: { library: Library }) {
           </div>
         </Section>
 
-        <Section title="This phone">
-          <Choice label="Colours">
+        <Section title="How it looks">
+          {LOOKS.length > 1 && (
+            <div className="looks" role="group" aria-label="Design">
+              {LOOKS.map(({ key, name, line }) => (
+                <button key={key} type="button" aria-pressed={look === key} data-look={key || 'study'} onClick={() => redo(key)}>
+                  <span className="looks__card" aria-hidden>
+                    <i />
+                    <b>Aa</b>
+                    <u />
+                  </span>
+                  {name}
+                  <small>{line}</small>
+                </button>
+              ))}
+            </div>
+          )}
+          <Choice label="Light or dark">
             {THEMES.map(([key, name]) => (
               <button key={key} type="button" aria-pressed={theme === key} onClick={() => dress(key)}>
                 {name}
               </button>
             ))}
           </Choice>
-          {!PREVIEW && (
+        </Section>
+
+        {!PREVIEW && (
+          <Section title="This phone">
             <div className="sets">
               {owner && <Row onClick={() => setConnecting(true)} title="Connect another app" line="Let another assistant look things up in your library" />}
               <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />
             </div>
-          )}
-        </Section>
+          </Section>
+        )}
         {PREVIEW && (
           <Section title="This preview">
             <p>Claude reads the photos and answers as the librarians here, on your own Claude account. The real app will run at home with its own AI model. Only you can see what you change here.</p>

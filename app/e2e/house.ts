@@ -64,6 +64,8 @@ async function watch(context: BrowserContext, forgiven?: RegExp): Promise<string
   const troubles: string[] = [];
   const note = (text: string) => void (forgiven?.test(text) || troubles.push(text));
   await context.addInitScript(strict);
+  // Nell looks after the books in these tests, unless one says otherwise: a book club takes its time.
+  await context.addInitScript(() => location.protocol.startsWith('http') && (localStorage.getItem('company') ?? localStorage.setItem('company', 'nell')));
   context.on('console', (m) => void (m.type() === 'error' && note(`${m.text()} (${m.location().url})`)));
   context.on('weberror', (e) => note(String(e.error())));
   await context.route(
@@ -112,6 +114,12 @@ export async function openAfresh(page: Page) {
 export const whereabouts = (page: Page) => page.locator('.where');
 
 /** The menu at the bottom. */
+/** To where your own shelves are scanned. */
+export async function myShelves(page: Page) {
+  await menu(page, 'Scan').tap();
+  await page.getByRole('link', { name: 'My shelves' }).tap();
+}
+
 export const menu = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
 
 /** Taps a button that asks for a photo, and chooses one that is on this phone. */

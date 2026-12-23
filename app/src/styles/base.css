@@ -5,6 +5,10 @@
 
 :root {
   color-scheme: light dark;
+}
+/* The colours, letters and shapes of the first design. The others are in looks/, and only say what they do otherwise. */
+:root,
+[data-look='study'] {
   --wall: light-dark(#36566f, #22394d);
   --wall-low: light-dark(#2c4960, #1b2f41);
   --on-wall: #ffffff;
@@ -382,7 +386,7 @@ select:focus {
   inset: auto 0 0;
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr 1fr 76px 1fr 1fr;
+  grid-template-columns: 1fr 1fr 84px 1fr 1fr;
   height: var(--nav);
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--card);
@@ -407,7 +411,7 @@ select:focus {
   color: var(--ink);
 }
 /* A ribbon marks the place you are. */
-.nav a:not(.nav__lens)[aria-current='page']::before {
+.nav a:not(.nav__ask)[aria-current='page']::before {
   content: '';
   position: absolute;
   top: -1px;
@@ -428,20 +432,40 @@ select:focus {
   height: 11px;
   padding: 0;
 }
-.nav__lens .nav__badge--news {
-  top: -20px;
-  left: calc(50% + 12px);
+.nav__ask .nav__badge--news {
+  top: -22px;
+  left: calc(50% + 14px);
 }
-.nav__lens span {
+/* It is held to choose who answers: no menu or picture of the browser's own then. */
+.nav__ask {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.nav__ask img {
+  pointer-events: none;
+}
+/* The librarian looks over the edge of the bar. */
+.nav__ask > span {
   display: grid;
   place-items: center;
-  width: 56px;
+  min-width: 56px;
   height: 56px;
-  margin-top: -27px; /* so that its word stands on one line with the others */
-  border-radius: 50%;
-  background: var(--wall);
-  color: #fff;
+  margin-top: -27px; /* so that the word stands on one line with the others */
+  border-radius: 28px;
+  background: var(--card);
   box-shadow: 0 0 0 5px var(--card);
+}
+.nav__ask[aria-current='page'] > span {
+  box-shadow: 0 0 0 2.5px var(--card), 0 0 0 5px var(--ribbon);
+}
+@media (max-height: 540px) and (max-width: 899px) {
+  /* The keyboard is open: what you write needs the room. */
+  .app:has(.composer textarea:focus) {
+    --nav: 0px;
+  }
+  .app:has(.composer textarea:focus) > .nav {
+    display: none;
+  }
 }
 .nav__badge {
   position: absolute;
@@ -674,10 +698,10 @@ select:focus {
     border-top: 0;
     border-right: 1px solid var(--line);
   }
-  .nav__lens span {
+  .nav__ask > span {
     margin-top: 0;
   }
-  .nav a:not(.nav__lens)[aria-current='page']::before {
+  .nav a:not(.nav__ask)[aria-current='page']::before {
     top: 0;
     left: auto;
     right: -1px;
