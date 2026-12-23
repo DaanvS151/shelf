@@ -4,7 +4,7 @@
  * sees. Barcodes are recognised by themselves. With a book to find, a photo of a shelf shows which
  * one it is, or which way to go.
  */
-import { BookOpenText, Camera as CameraIcon, Check, ChevronDown, ChevronRight, Heart, Images, MoveRight, Plus, X } from 'lucide-react';
+import { BookOpenText, Camera as CameraIcon, Check, ChevronDown, ChevronRight, Heart, History, Images, MoveRight, Plus, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Verdict } from '../api';
 import { BookRow, Link, statusLine } from '../components/Bits';
@@ -23,7 +23,7 @@ import type { Copy, Id } from '../data/types';
 import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useOnce, useSize } from '../lib/hooks';
 import { takeOffList } from '../lib/listing';
-import { barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
+import { aboutOf, barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
 import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
@@ -49,7 +49,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
   const sought = wanted ? library.book(wanted) : undefined;
   // Inside another volume it is that one's spine that has to be found.
   const spine = (sought?.copies.find((c) => c.id === asked) ?? sought?.copies[0])?.work ?? wanted;
-  const [kept] = useState(() => looking.enter([wanted, asked].join(), sought && spine, cameBack()));
+  const [kept] = useState(() => looking.enter(aboutOf(wanted, asked), sought && spine, cameBack()));
   const camera = useCamera();
   const { shoot, state, video } = camera;
   const look = useLook();
@@ -122,8 +122,10 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
   // Back takes away one thing at a time: the sheet, the talk, the photo, and then the lens. The talk
   // is always on top, also when it was opened first, so only how many of the two there are counts.
   const back = () => (looking.talking ? endTalk() : clear());
-  useCover(Boolean(look) || inTalk, back);
-  useCover(Boolean(look) && inTalk, back);
+  // What was opened from the history has that under it.
+  const fresh = Boolean(look) && !look?.past;
+  useCover(fresh || inTalk, back);
+  useCover(fresh && inTalk, back);
 
   const openTalk = () => {
     looking.talk(true);
@@ -178,14 +180,21 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
           <X />
         </button>
       ) : look ? (
-        <button type="button" className="round" aria-label="Back to the camera" onClick={() => clear()}>
+        <button type="button" className="round" aria-label={look.past ? 'Back to your history' : 'Back to the camera'} onClick={() => (look.past ? goBack('/history') : clear())}>
           <X />
         </button>
       ) : (
         <TorchButton camera={camera} />
       )}
       <span className="finder__say">{live && (sought ? 'Fill the picture with one shelf' : looking.loose && !look ? 'Now the front cover' : 'One book, a pile or a whole shelf')}</span>
-      <SoundButton />
+      <span className="finder__more">
+        {!look && !inTalk && !sought && (
+          <Link to="/history" className="round" aria-label="Your history">
+            <History />
+          </Link>
+        )}
+        <SoundButton />
+      </span>
     </div>
   );
   return (

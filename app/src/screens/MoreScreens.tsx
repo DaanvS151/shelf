@@ -91,6 +91,7 @@ function More({ library }: { library: Library }) {
       <div className="page">
         <div className="sets">
           <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
+          <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
           <Row to={read ? '/books?show=read' : '/books'} title="Read by you" line={read ? plural(read, 'book') : 'Mark a book as read on its page'} />
           <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
@@ -203,7 +204,7 @@ function StartAgain({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Start again?" onClose={onClose}>
       <div className="stack">
-        <p>This erases everything you changed in this preview: wishes, loans, ratings and notes, scans, added books and places. It is gone on all your devices, and can't be brought back.</p>
+        <p>This erases everything you changed in this preview: wishes, loans, ratings and notes, your history, scans, added books and places. It is gone on all your devices, and can't be brought back.</p>
         <p>The library goes back to how it was when this preview was made.</p>
         <button type="button" className="button button--bad" disabled={busy} onClick={erase}>
           {busy ? 'Erasing' : 'Erase my changes'}

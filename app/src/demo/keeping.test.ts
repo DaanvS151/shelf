@@ -1,5 +1,5 @@
 /** Nothing somebody changed in the preview gets lost: not by a bad line, another phone, or a page that closes halfway. */
-import { IDBFactory } from 'fake-indexeddb';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Change, Item, Snapshot } from '../data/types';
 import { merge, type Changes } from './changes';
@@ -65,6 +65,7 @@ async function pass(seconds: number) {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   anotherPhone();
+  vi.stubGlobal('IDBKeyRange', IDBKeyRange);
   kept = new Map();
   line = () => {};
   cached = () => false;
@@ -95,7 +96,16 @@ beforeEach(() => {
       kept.delete(path);
     },
   });
-  vi.stubGlobal('window', Object.assign(new EventTarget(), { claude: { use: async (what: string) => ({ db: { doc }, user: { id: async () => 'somebody' } })[what] ?? null } }));
+  const collection = (path: string) => ({
+    limit: () => ({
+      get: async () => {
+        await line('get', path);
+        const docs = [...kept].flatMap(([name, data]) => (name.startsWith(`${path}/`) ? [{ id: name.slice(path.length + 1), data: () => structuredClone(data) }] : []));
+        return cached(path) ? { docs: [], metadata: { fromCache: true } } : { docs, metadata: { fromCache: false } };
+      },
+    }),
+  });
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { claude: { use: async (what: string) => ({ db: { doc, collection }, user: { id: async () => 'somebody' } })[what] ?? null } }));
   vi.stubGlobal('fetch', async (path: string) => {
     fetched.push(path);
     if (broken(path)) throw new TypeError('Failed to fetch');
@@ -788,5 +798,71 @@ describe('merge', () => {
   it('puts only what changed here on top of what is there', () => {
     const all = merge(of({ a: { id: 'a', note: 'x' }, b: { id: 'b' } }), of({ a: { id: 'a', note: 'y' }, c: { id: 'c' } }), of({ a: { id: 'a', note: 'x', title: 'T' }, b: { id: 'b' }, d: { id: 'd' } }));
     expect(all.lists.wishlist).toEqual({ a: { id: 'a', note: 'y', title: 'T' }, c: { id: 'c' }, d: { id: 'd' } });
+  });
+});
+
+describe('what was looked up with the lens', () => {
+  const isbns = { dune: '9780441172719', emma: '9780141439587' };
+  const looks = async (page: Page) => (await page.get<{ id: string; photo?: string; books: { title: string }[] }[]>('/api/looks')).map((l) => ({ ...l, titles: l.books.map((b) => b.title) }));
+  async function lookUp(page: Page, book: keyof typeof isbns, wanted?: string) {
+    const form = new FormData();
+    form.append('isbn', isbns[book]);
+    form.append('photo', new Blob([`the back of ${book}`]));
+    if (wanted) form.append('wanted', wanted);
+    await post(page, '/api/lens', form);
+    await pass(1);
+  }
+  beforeEach(() => {
+    for (const [book, isbn] of Object.entries(isbns)) library.copies.find((c) => c.work === book)!.isbn = isbn;
+    reads(async () => ({ books: [] }));
+  });
+
+  it('is there on another phone, with its photo, and what is removed there is gone here', async () => {
+    const here = await open();
+    await lookUp(here, 'dune');
+    await lookUp(here, 'emma');
+    await lookUp(here, 'emma'); // the same question once more
+    await lookUp(here, 'emma', 'emma'); // looking for our own book on a shelf
+    await pass(3);
+    expect((await looks(here)).map((l) => l.titles)).toEqual([['emma'], ['dune']]);
+
+    anotherPhone();
+    const there = await open();
+    const [emma, dune] = await looks(there);
+    expect([emma.titles, dune.titles]).toEqual([['emma'], ['dune']]);
+    expect(there.packs.pictureUrl(emma.photo!)).toMatch(/^blob:/);
+    expect((await (await there.handle(`/api/looks/${dune.id}/photo`)).blob()).size).toBeGreaterThan(0);
+    await there.handle(`/api/looks/${dune.id}`, { method: 'DELETE' });
+    expect((await looks(there)).map((l) => l.titles)).toEqual([['emma']]);
+    expect((await looks(here)).map((l) => l.titles)).toEqual([['emma']]);
+  });
+
+  it('waits on this phone for a line that fails, and an old answer deletes nothing', async () => {
+    line = () => Promise.reject(new Error('unavailable'));
+    const page = await open();
+    await lookUp(page, 'dune');
+    expect((await looks(page)).map((l) => l.titles)).toEqual([['dune']]);
+    line = () => {};
+    await looks(page);
+    await pass(3);
+    expect([...kept.keys()].filter((name) => name.includes('/lists/'))).toHaveLength(2);
+    cached = (path) => path.endsWith('/looks');
+    expect((await looks(page)).map((l) => l.titles)).toEqual([['dune']]);
+
+    // One that can't be removed everywhere stays, and says so.
+    line = () => Promise.reject(new Error('unavailable'));
+    const [dune] = await looks(page);
+    const answer = await page.handle(`/api/looks/${dune.id}`, { method: 'DELETE' });
+    expect(answer.status).toBe(409);
+    expect(await looks(page)).toHaveLength(1);
+  });
+
+  it('is erased with everything else', async () => {
+    const page = await open();
+    await lookUp(page, 'dune');
+    await pass(3);
+    await page.handle('/api/looks', { method: 'DELETE' });
+    expect(await looks(page)).toEqual([]);
+    expect([...kept.keys()].filter((name) => name.includes('/lists/'))).toEqual([]);
   });
 });

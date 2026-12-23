@@ -35,10 +35,11 @@ from shelf.ai import club
 from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian, perhaps_here
 from shelf.ai.models import MODEL_TROUBLE, Pace, Role
 from shelf.ai.personas import PERSONAS, Persona, company
-from shelf.api.deps import RoomDep, ServicesDep, VisitorDep
+from shelf.api.deps import DbDep, RoomDep, ServicesDep, VisitorDep
 from shelf.api.scans import photo_bytes
 from shelf.db.models import AppUser
 from shelf.imaging import encode_jpeg, load_image
+from shelf.services import looks
 from shelf.services.library_view import LibraryView
 
 logger = logging.getLogger(__name__)
@@ -94,7 +95,34 @@ async def lens(
     except MODEL_TROUBLE as exc:
         logger.warning("the lens could not read a photo: %r", exc)
         raise HTTPException(409, UNKNOWN_NUMBER.format(isbn) if isbn else NO_READER) from exc
+    if books and not wanted:  # looking for a book of ours on a shelf is no question about a book
+        try:
+            await asyncio.to_thread(
+                looks.keep, services.sessions, services.storage, visitor, books, isbn, data
+            )
+        except Exception:  # the answer counts, also when it can't be written down
+            logger.exception("what the lens saw could not be kept")
     return {"books": books, "seconds": round(time.monotonic() - started, 1)}
+
+
+@router.get("/looks")
+def looked_up(db: DbDep, visitor: VisitorDep) -> list[dict[str, Any]]:
+    """What this person looked up with the lens, the latest first."""
+    return looks.told(db, visitor)
+
+
+@router.delete("/looks")
+def forget_all(db: DbDep, services: ServicesDep, visitor: VisitorDep) -> dict[str, Any]:
+    looks.forget(db, services.storage, visitor)
+    return {}
+
+
+@router.delete("/looks/{look_id}")
+def forget_one(
+    look_id: uuid.UUID, db: DbDep, services: ServicesDep, visitor: VisitorDep
+) -> dict[str, Any]:
+    looks.forget(db, services.storage, visitor, look_id)
+    return {}
 
 
 # -------------------------------------------------------------------------- librarian

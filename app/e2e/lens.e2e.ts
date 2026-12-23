@@ -285,3 +285,43 @@ test('when the photo does not tell which copy it is, the person does', async ({ 
   await expect(whereabouts(phone)).toContainText('Right section');
   await expect.poll(async () => Object.fromEntries((await atHome(phone, 'The Hobbit')).copies.map((c) => [c.id, c.status]))).toEqual({ [first]: 'on_shelf', [second]: 'on_shelf' });
 });
+
+test('what was looked up is in the history of this person, and opens again with its photo', async ({ phone, partner }) => {
+  await menu(phone, 'Have it? Show me a book').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
+  await expect(phone.getByRole('article')).toContainText('You have it');
+  await choosePhoto(phone.getByRole('button', { name: 'Next book' }), 'in-the-shop');
+  await expect(phone.getByRole('article')).toHaveCount(2);
+  await phone.getByRole('button', { name: 'Back to the camera' }).tap();
+  await phone.getByRole('link', { name: 'Your history' }).tap();
+
+  await expect(phone.getByRole('heading', { name: 'History', level: 1 })).toBeVisible();
+  const pile = phone.getByRole('button', { name: /^(?!Remove).*and 2 more/ });
+  await expect(pile).toContainText('3 books, 2 you don’t have');
+  await expect(phone.getByRole('button', { name: /^(?!Remove).*The Hobbit/ })).toContainText('You have it');
+  await expect(phone.getByRole('link', { name: /Shelf scan/ }).first()).toBeVisible();
+
+  // Opened again: the photo, the books on it, and everything that can be done with them.
+  await pile.tap();
+  await expect(phone.locator('.shot img')).toBeVisible();
+  await expect(phone.getByRole('article')).toHaveCount(2);
+  await phone.getByRole('article').filter({ hasText: 'Piranesi' }).getByRole('button', { name: 'Wish list' }).tap();
+  await expect(phone.getByRole('article').filter({ hasText: 'Piranesi' })).toContainText('On your wish list');
+  await phone.goBack();
+  await expect(pile).toBeVisible();
+
+  await phone.getByRole('button', { name: /^Remove The Hobbit/ }).tap();
+  await expect(phone.getByRole('button', { name: /The Hobbit/ })).toHaveCount(0);
+  await phone.getByRole('button', { name: 'Undo' }).tap();
+  await expect(phone.getByRole('button', { name: /^Remove The Hobbit/ })).toBeVisible();
+
+  // The other person has a history of their own.
+  await menu(partner, 'More').tap();
+  await partner.getByRole('link', { name: /^History/ }).tap();
+  await expect(partner.getByRole('link', { name: /Shelf scan/ }).first()).toBeVisible();
+  await expect(partner.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+
+  await phone.getByRole('button', { name: 'Delete all looked-up books' }).tap();
+  await phone.getByRole('button', { name: 'Delete them' }).tap();
+  await expect(phone.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+});

@@ -238,6 +238,10 @@ export function lookedAt(key?: string) {
 
 // ----------------------------------------------------------------------- for the librarian
 
+/** What there is to know from the history of this person (lib/looks.ts), which needs far more than this does. */
+let history: ((library: Library) => string | undefined) | undefined;
+export const tellHistory = (told: typeof history) => void (history = told);
+
 /**
  * All of it as text: the first line says what is in front of them, and is all that is kept of it
  * later in a conversation. `extra` is what this screen alone knows.
@@ -253,6 +257,7 @@ export function onScreen(library: Library, key?: string, extra?: string): string
     now && `On their screen: ${now.is}.`,
     ...(now?.more ?? []),
     before.length > 0 && `${now || extra ? 'Before this' : 'A moment ago'} they looked at, the latest first: ${before.join('; ')}.`,
+    history?.(library),
   ]
     .filter(Boolean)
     .join('\n');

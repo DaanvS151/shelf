@@ -527,6 +527,34 @@ def test_a_barcode_nobody_knows_is_answered_from_the_cover(phone):
     assert book["verdict"] == "have"
 
 
+def test_what_was_looked_up_stays_with_the_person(phone):
+    phone.add_bookcase(START)
+    phone.router.lens_books = [{"title": "Shantaram", "authors": ["Roberts"], "confidence": 0.9}]
+    photo = {"photo": ("shop.jpg", picture(610, 470), "image/jpeg")}
+    for _ in range(2):  # the same book twice in a row is one question
+        phone.client.post("/api/lens", files=photo)
+    (look,) = phone.client.get("/api/looks").json()
+    assert look["books"][0]["title"] == "Shantaram" and look["at"]
+    assert phone.client.get(f"/media/{look['photo']}?w=96").status_code == 200
+
+    phone.router.lens_books = [{"title": "Piranesi", "authors": ["Clarke"], "confidence": 0.9}]
+    phone.client.post("/api/lens", files=photo)
+    looks = phone.client.get("/api/looks").json()
+    assert [b["title"] for one in looks for b in one["books"]] == ["Piranesi", "Shantaram"]
+
+    # Looking for a book of our own on a shelf isn't kept, nor a photo without a book.
+    phone.client.post("/api/lens", files=photo, data={"wanted": str(uuid.uuid4())})
+    phone.router.lens_books = []
+    phone.client.post("/api/lens", files=photo)
+    assert len(phone.client.get("/api/looks").json()) == 2
+
+    phone.client.delete(f"/api/looks/{looks[0]['id']}")
+    assert phone.client.get(f"/media/{look['photo']}").status_code == 200  # the other still has it
+    phone.client.delete("/api/looks")
+    assert phone.client.get("/api/looks").json() == []
+    assert phone.client.get(f"/media/{look['photo']}").status_code == 404
+
+
 def test_who_looks_up_a_title_goes_before_the_photos(phone):
     """During a scan hundreds of spines wait for Open Library, at one question a second."""
     (found,) = phone.client.get("/api/catalogue", params={"title": "Piranesi"}).json()

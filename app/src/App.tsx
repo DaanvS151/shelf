@@ -10,6 +10,7 @@ import { onRefusal, sync, useStore } from './data/store';
 import { comeBack, stay } from './demo/return';
 import { forgetPhotos, resume } from './lib/sending';
 import { useLookWaits } from './lib/looking';
+import { loadLooks } from './lib/looks';
 import { ahead, loadExplore, loadLens, loadScan } from './lib/parts';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
@@ -24,6 +25,7 @@ const ExploreScreen = lazy(loadExplore);
 const AskScreen = lazy(() => import('./screens/AskScreen'));
 const LensScreen = lazy(loadLens);
 const LibrariansScreen = lazy(() => import('./screens/LibrariansScreen'));
+const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
 const ScanScreen = lazy(() => import('./screens/ScanScreen'));
 const ScanSessionScreen = lazy(loadScan);
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
@@ -50,6 +52,10 @@ export function App() {
   useEffect(() => {
     if (phase === 'ready') void resume();
     if (phase === 'signed-out') forgetPhotos();
+    if (phase !== 'ready') return;
+    // Also for the librarian, who may be asked about one of them. What is on the screen goes first.
+    const later = setTimeout(() => void loadLooks(), 4000);
+    return () => clearTimeout(later);
   }, [phase]);
   // The words of the preview while it fetches the library stand in index.html, to be there before this script.
   useEffect(() => (phase === 'starting' ? undefined : document.getElementById('opening')?.remove()), [phase]);
@@ -127,6 +133,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} />;
     case 'new-place':
       return <NewPlaceScreen library={library} wanted={query.get('step')} />;
+    case 'history':
+      return <HistoryScreen library={library} />;
     case 'more':
     case 'wishes':
     case 'people':

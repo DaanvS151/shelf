@@ -128,6 +128,16 @@ export interface Verdict {
   };
 }
 
+/** What somebody looked up with the lens, with the photo or the barcode it was read from. */
+export interface LookedUp {
+  id: Id;
+  at: string;
+  isbn?: string | null;
+  /** The picture. */
+  photo?: string | null;
+  books: Verdict[];
+}
+
 /** A book by its name alone. */
 export interface Named {
   title: string;
@@ -284,6 +294,13 @@ export const api = {
 
   lens: (what: { photo?: Blob; isbn?: string; wanted?: Id }, signal?: AbortSignal) =>
     send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
+
+  /** What this person looked up, the latest first. */
+  looks: () => json<LookedUp[]>('/api/looks'),
+  /** The photo of one, as large as it was kept. */
+  lookPhoto: async ({ id, photo }: LookedUp) => (PREVIEW ? (await call(`/api/looks/${id}/photo`)).blob() : bytes(picture(photo!))),
+  dropLook: (id: Id) => remove(`/api/looks/${id}`),
+  dropLooks: () => remove('/api/looks'),
 
   hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),
   async speak(text: string, persona?: string): Promise<Blob> {

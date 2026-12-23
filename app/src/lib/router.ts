@@ -28,6 +28,7 @@ const PATHS: [pattern: string, name: string][] = [
   ['/librarians', 'librarians'],
   ['/more', 'more'],
   ['/wishes', 'wishes'],
+  ['/history', 'history'],
   ['/lent', 'lent'],
   ['/people', 'people'],
   ['/places/new', 'new-place'],

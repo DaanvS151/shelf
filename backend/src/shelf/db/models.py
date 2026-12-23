@@ -609,6 +609,21 @@ class Slip(Base):
     created_at: Mapped[datetime] = _created()
 
 
+class Look(Base):
+    """What one person looked up with the camera: the books that were read, with the photo or the
+    barcode. Whether we have them is asked of the library again when somebody looks back."""
+
+    __tablename__ = "look"
+    __table_args__ = (Index("ix_look_user_id_created_at", "user_id", "created_at"),)
+    id: Mapped[uuid.UUID] = _pk()
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
+    isbn: Mapped[str | None] = mapped_column(String(20))
+    photo: Mapped[str | None] = mapped_column(String(80))  # storage key
+    books: Mapped[list[Any]] = mapped_column(default=list)  # as the lens gave them
+    created_at: Mapped[datetime] = _created()
+
+
 # ---------------------------------------------------------------------- bookkeeping
 
 

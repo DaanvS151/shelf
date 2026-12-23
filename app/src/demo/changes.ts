@@ -197,6 +197,7 @@ const alike = (a: Changes, b: Changes) => {
 // ------------------------------------------------------------------------------ the account
 
 interface Db {
+  collection?: (path: string) => { limit: (n: number) => { get: () => Promise<{ docs: { id: string; data: () => Record<string, unknown> | undefined }[]; metadata?: { fromCache: boolean } }> } };
   doc: (path: string) => {
     get: () => Promise<{ exists: boolean; data: () => Record<string, unknown> | undefined; metadata?: { fromCache: boolean } }>;
     set: (data: Record<string, unknown>) => Promise<unknown>;
@@ -209,6 +210,8 @@ export interface Account {
   read: <T>(name: string) => Promise<T | undefined>;
   write: (name: string, data: object) => Promise<unknown>;
   remove: (name: string) => Promise<unknown>;
+  /** All documents in a list. `sure`: these are all there are. */
+  list: (name: string) => Promise<{ docs: [id: string, data: Record<string, unknown>][]; sure: boolean } | undefined>;
   /** False: another page has it. */
   hold: (name: string) => Promise<boolean>;
 }
@@ -235,7 +238,7 @@ const PAST = 1000; // saves a phone may be behind
 const SMALL = 20_000; // characters that still fit in the head
 const SETS = [...'abcdefghijkl']; // enough that two who save at the same moment seldom choose the same
 
-const soon = <T>(work: Promise<T>, ms: number) => Promise.race([work, new Promise<undefined>((done) => setTimeout(() => done(undefined), ms))]);
+export const soon = <T>(work: Promise<T>, ms: number) => Promise.race([work, new Promise<undefined>((done) => setTimeout(() => done(undefined), ms))]);
 const within = <T>(work: Promise<T>, ms = 60_000) =>
   new Promise<T>((done, fail) => {
     const timer = setTimeout(() => fail(new Error('No answer')), ms);
@@ -263,6 +266,10 @@ export async function account(): Promise<Account | undefined> {
     },
     write: (name, data) => within(doc(name).set(JSON.parse(JSON.stringify(data)) as Record<string, unknown>)),
     remove: (name) => within(doc(name).delete()),
+    list: async (name) => {
+      const found = await within(db.collection!(`data/users/${id}/${name}`).limit(1000).get());
+      return { docs: found.docs.map((d) => [d.id, d.data() ?? {}]), sure: !found.metadata?.fromCache && found.docs.length < 1000 };
+    },
     hold: async (name) => {
       try {
         return (await within(doc(name).acquire!({ holder: me, ttlMs: 90_000 }), 15_000)).acquired;
@@ -636,7 +643,7 @@ const useless = new Set<string>(); // can't be opened, or doesn't fit
 const fetched = new Set<string>();
 
 /** Small enough to keep: a spine about 320 pixels long, or a photo twice that. */
-async function shrunk(picture: Blob, longest: number): Promise<string> {
+export async function shrunk(picture: Blob, longest: number): Promise<string> {
   const image = await createImageBitmap(picture);
   const k = Math.min(1, longest / Math.max(image.width, image.height));
   const canvas = new OffscreenCanvas(Math.max(1, Math.round(image.width * k)), Math.max(1, Math.round(image.height * k)));

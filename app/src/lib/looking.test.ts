@@ -3,6 +3,7 @@ import { api, Offline, type Verdict } from '../api';
 import { Looking } from './looking';
 
 vi.mock('./photo', () => ({ shrink: async (photo: Blob) => photo }));
+vi.mock('./looks', () => ({ loadLooks: async () => {} }));
 
 const dune: Verdict = { title: 'Dune', authors: [], confidence: 1, verdict: 'new' };
 const photo = new Blob(['a photo'], { type: 'image/jpeg' });
@@ -40,6 +41,24 @@ describe('what the lens looks at', () => {
     lens.mark(0);
     expect(lens.enter('')).toBe(true);
     expect(lens.look).toMatchObject({ books: [dune], marked: 0, width: 40 });
+  });
+
+  it('comes back from the history, with the photo a little later, and nobody reads it again', async () => {
+    const asked = reads([dune]);
+    vi.spyOn(api, 'lookPhoto').mockResolvedValue(photo);
+    const lens = new Looking();
+    lens.recall({ id: 'l', at: '2026-12-22T10:00:00Z', photo: 'looks/a.jpg', books: [dune] });
+    expect(lens.enter(',', undefined, false)).toBe(true); // the screen opens anew, as from any other link
+    const told = vi.fn();
+    lens.attend(told);
+    expect(lens.look).toMatchObject({ books: [dune], past: true });
+    expect(lens.look?.url).toBeUndefined();
+    await rest();
+    expect(lens.look).toMatchObject({ books: [dune], past: true, photo, width: 40 });
+    expect(told).not.toHaveBeenCalled();
+    expect(asked).not.toHaveBeenCalled();
+    lens.leave();
+    expect(lens.enter(',', undefined, false)).toBe(false); // whoever taps the eye wants the camera
   });
 
   it('is gone after a while, or when they look for something else', async () => {

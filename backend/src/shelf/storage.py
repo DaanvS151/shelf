@@ -26,6 +26,7 @@ class FileKind(StrEnum):
     ATLAS = "atlases"
     SHARP = "sharp"  # spines, sharpened for looking at (imaging/sharpen.py); made again when lost
     ART = "art"  # how a book really looks, from its published cover
+    LOOK = "looks"  # what somebody held in front of the lens
     VIEW = "views"  # a bookcase in its room, as the 3D view on a phone drew it
 
 
@@ -91,6 +92,12 @@ class Storage:
         if not _KEY.match(key):
             raise KeyError(key)
         return self.root / key
+
+    def remove(self, key: str) -> None:
+        """Gone for good, with its smaller versions. Whoever asks makes sure nothing uses it."""
+        self.path(key).unlink(missing_ok=True)
+        for small in self.root.glob(f"scaled/*/{key.replace('/', '-')}.webp"):
+            small.unlink(missing_ok=True)
 
     def read(self, key: str) -> bytes:
         return self.path(key).read_bytes()

@@ -157,9 +157,9 @@ export default function ScanScreen({ library }: { library: Library }) {
           </Link>
         )}
         {scans && scans.length > 0 && (
-          <Section title="Earlier scans">
+          <Section title="Earlier scans" more={<Link to="/history">All history</Link>}>
             <ul className="log log--scans">
-              {scans.map((scan) => (
+              {scans.slice(0, 5).map((scan) => (
                 <li key={scan.id}>
                   <Link to={`/scan/${scan.id}`}>
                     <b>{whereOf(scan, library)}</b>

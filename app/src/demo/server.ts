@@ -16,6 +16,7 @@ import { choices } from './choices';
 import { canSearch, claude, explain, listed } from './claude';
 import { bothWays, load, sheet } from './image';
 import { check, look, smaller } from './lens';
+import * as looks from './looks';
 import { inTheClub, type ClubAsked } from './club';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, full, keepPicture, open, pictureData, stock } from './packs';
@@ -227,6 +228,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     }
     case 'POST leave':
       await clear();
+      await looks.forget();
       location.reload();
       return new Promise(() => undefined);
     case 'GET devices':
@@ -281,8 +283,15 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const photo = file('photo');
       const read = photo && (() => look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined));
       const books = isbn ? await barcode(isbn, library, photo, read) : ((await read?.()) ?? []);
+      // Looking for a book of ours on a shelf is no question about a book. The answer counts, also when it can't be kept.
+      if (books.length && !word('wanted')) await looks.keep(books, isbn, photo).catch(() => undefined);
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
+    case 'GET looks':
+      return part === 'photo' ? new Response(await looks.photoOf(id)) : json(await looks.told());
+    case 'DELETE looks':
+      await looks.forget(id);
+      return json({});
     case 'POST ask':
       return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), before: word('before') }, library, extra.prompts, init.signal));
     case 'POST club':
