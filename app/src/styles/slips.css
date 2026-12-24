@@ -17,7 +17,8 @@
 
 /* ---------------------------------------------------------------------------- figures */
 
-.figure {
+/* A span: the stage of an ornament on its own page has the same name, and has to feel a finger. */
+span.figure {
   position: relative;
   display: inline-block;
   flex: none;

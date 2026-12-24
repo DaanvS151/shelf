@@ -6,7 +6,7 @@
  * 2. One calm line runs under all of it: the mown path. Where the grass ends, the page begins.
  * 3. By day fresh light and linen. After dark everything is leaf green, the glasshouse and the lamps are lit, the white flowers glow.
  * 4. At home you look in through the window. The librarian looks out of the moon gate in the wall. The books stand in the glasshouse.
- * 5. The bar is the pond in its rim of stones, and you are where the lily pad is.
+ * 5. The bar is the pond in its rim of stones, and you are where the lily pad is (drawn by art/garden/lily.py).
  * 6. What can be touched is a leaf: two round corners, two sharp ones, and the cuts of the gouge where the stalk begins.
  * The drawings are cut like the portraits: a lit half, a shaded half, and veins taken out with a gouge. Each file is day by itself and
  * night when asked for as file.svg#n. Letters: Laila for titles, Proza Libre for the rest (OFL).
@@ -118,12 +118,14 @@
   --at: 0px; /* which stretch */
   --tall-border: 250px; /* the drawing is 3600 by 320 */
   --edge: calc(var(--tall-border) * 0.13); /* so much of it lies over the page */
-  --pads: light-dark(#b2d892, #8ccf97);
   --water: light-dark(#1d5a5e, #0b3a40);
   --leafy: 28px 5px 28px 5px;
   /* three cuts where the stalk begins, on what is most worth touching */
   --cuts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34'%3E%3Cg fill='%23fff' opacity='.34'%3E%3Cpath d='M4 30C5 21 7 14 12 6 11 15 9 23 5.500 30.500Z'/%3E%3Cpath d='M5 31C10 24 15 19 23 14 18 21 13 26 6.500 32Z'/%3E%3Cpath d='M6 32C13 28 19 26 28 25 21 29 14 32 7 33Z'/%3E%3C/g%3E%3C/svg%3E");
   --cuts-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34'%3E%3Cg fill='%23a8305a' opacity='.6'%3E%3Cpath d='M4 30C5 21 7 14 12 6 11 15 9 23 5.500 30.500Z'/%3E%3Cpath d='M5 31C10 24 15 19 23 14 18 21 13 26 6.500 32Z'/%3E%3Cpath d='M6 32C13 28 19 26 28 25 21 29 14 32 7 33Z'/%3E%3C/g%3E%3C/svg%3E");
+  /* the lily pad under the page you are on; written by art/garden/lily.py */
+  --lily: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 41'%3E%3Cg stroke-width='2' stroke-linejoin='round'%3E%3Cpath transform='translate(0 2.5)' fill='%236fa35f' stroke='%236fa35f' d='M49.6 5.3A30 17.5 0 1 0 60.2 13.5L45.5 11.5Z'/%3E%3Cpath fill='%23b2d892' stroke='%23b2d892' d='M49.6 5.3A30 17.5 0 1 0 60.2 13.5L45.5 11.5Z'/%3E%3C/g%3E%3Cpath fill='none' stroke='%2386b56c' stroke-width='1.2' stroke-linecap='round' d='M33.7 10.1L34.8 3.8M24.9 11.0L20.2 5.3M18.3 14.5L9.1 11.2M15.8 19.5L5.0 19.5M18.3 24.5L9.1 27.8M24.9 28.0L20.2 33.7M33.7 28.9L34.8 35.2M42.0 26.9L48.6 31.9M47.2 22.7L57.4 24.9'/%3E%3C/svg%3E");
+  --lily-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 41'%3E%3Cg stroke-width='2' stroke-linejoin='round'%3E%3Cpath transform='translate(0 2.5)' fill='%234a9566' stroke='%234a9566' d='M49.6 5.3A30 17.5 0 1 0 60.2 13.5L45.5 11.5Z'/%3E%3Cpath fill='%238ccf97' stroke='%238ccf97' d='M49.6 5.3A30 17.5 0 1 0 60.2 13.5L45.5 11.5Z'/%3E%3C/g%3E%3Cpath fill='none' stroke='%2363ad7a' stroke-width='1.2' stroke-linecap='round' d='M33.7 10.1L34.8 3.8M24.9 11.0L20.2 5.3M18.3 14.5L9.1 11.2M15.8 19.5L5.0 19.5M18.3 24.5L9.1 27.8M24.9 28.0L20.2 33.7M33.7 28.9L34.8 35.2M42.0 26.9L48.6 31.9M47.2 22.7L57.4 24.9'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look='garden']:not([data-theme='light']) {
@@ -140,6 +142,7 @@
     --pond: var(--pond-night);
     --air: var(--air-night);
     --cuts: var(--cuts-night);
+    --lily: var(--lily-night);
   }
 }
 :root[data-look='garden'][data-theme='dark'] {
@@ -156,6 +159,7 @@
   --pond: var(--pond-night);
   --air: var(--air-night);
   --cuts: var(--cuts-night);
+  --lily: var(--lily-night);
 }
 /* Round a real picture it is evening whatever the hour is: then the picture is what you see. */
 :root[data-look='garden'] :is(.lens.is-live:not(.is-open), .shooting:not(:has(.shooting__ways)), .inhand) {
@@ -186,6 +190,7 @@
   --pond: var(--pond-night);
   --air: var(--air-night);
   --cuts: var(--cuts-night);
+  --lily: var(--lily-night);
 }
 @media (max-width: 899px) {
   :root[data-look='garden'] {
@@ -258,10 +263,13 @@
   }
   & main:has(.scanfor) > .wall--plain {
     --tall-border: 208px;
-    --at: -1358px;
+    --at: clamp(-1402px, 100vw - 1770px, -1358px); /* the last chick is wholly in it */
   }
   & main:has(.scanfor) > .wall--plain .page--head {
-    padding-bottom: 164px;
+    padding-bottom: 180px;
+  }
+  & main:has(.scanfor) > .wall--plain .scanfor {
+    margin-bottom: 14px;
   }
   & .wall .button:not(.button--soft, .button--dim, .button--bad) {
     background: var(--action);
@@ -304,12 +312,9 @@
       linear-gradient(var(--bg) 45%, transparent);
     pointer-events: none;
   }
-  & main:has(.letters) {
-    --from: calc(100% - 30px);
-  }
   & .orders ~ .letters,
   & main:has(.orders) .letters {
-    top: calc(130px + env(safe-area-inset-top));
+    top: calc(147px + env(safe-area-inset-top)); /* clear of the leaves */
   }
   & .wall--slim {
     background: var(--wall);
@@ -354,6 +359,9 @@
   }
   & main:has(> .topbar) {
     --which: 100%;
+  }
+  & main:not(:has(.wall)) .page > .empty {
+    margin: -14px 0 0;
   }
   & .unitview > .hint {
     padding-top: 14px;
@@ -600,6 +608,13 @@
   & :is(.set, .wide, .askrow, .ask, .where__find, .ways a):active {
     background: var(--soft);
   }
+  /* no single word on a line of its own */
+  & :is(.set__text > span, .looks small, .wall__ask small, .opening button) {
+    text-wrap: balance;
+  }
+  & .where__shelf p {
+    text-wrap: pretty;
+  }
   & .set__text b,
   & .wide {
     font-size: 16.5px;
@@ -667,6 +682,7 @@
     background-image: var(--cuts);
     background-position: 0 100%;
     background-repeat: no-repeat;
+    background-size: clamp(0px, (100% - 250px) * 99, 30px) auto; /* on a short button they would touch the first letter */
   }
   & .chips > *,
   & .chip {
@@ -769,13 +785,11 @@
     inset: auto;
     top: calc(50% - 30px);
     left: 50%;
-    width: 68px;
-    height: 35px;
-    margin: 0 0 0 -34px;
-    background: linear-gradient(172deg, var(--pads) 70%, light-dark(#7fb56c, #58a873) 71%);
+    width: 59px;
+    height: 38px;
+    margin: 0 0 0 -29.5px;
+    background: var(--lily) 0 0 / contain no-repeat;
     clip-path: none;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 37'%3E%3Cpath d='M10 28C-1 22 0 11 11 6 27-1 53-1 65 7 73 13 71 24 60 30 48 36 32 37 20 33L26 26Z'/%3E%3C/svg%3E") 50% / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 37'%3E%3Cpath d='M10 28C-1 22 0 11 11 6 27-1 53-1 65 7 73 13 71 24 60 30 48 36 32 37 20 33L26 26Z'/%3E%3C/svg%3E") 50% / contain no-repeat;
   }
   & .nav__badge {
     z-index: 2;
@@ -827,10 +841,20 @@
     border-radius: 36px 12px 0 0;
   }
   & .sheet__panel > header {
-    padding-top: 20px;
+    margin-bottom: 11px;
+    padding: 20px 0 0;
   }
   & .sheet__panel > header h2 {
     font-size: 25px;
+  }
+  /* what goes by underneath fades instead of being cut */
+  & .sheet__panel > header::after {
+    content: '';
+    position: absolute;
+    inset: calc(100% - 1px) 0 auto;
+    height: 12px;
+    background: linear-gradient(var(--bg), transparent);
+    pointer-events: none;
   }
   & .menu {
     gap: 5px;
@@ -865,6 +889,59 @@
   @media (min-width: 900px) {
     & .sheet__panel {
       border-radius: 36px 12px 36px 12px;
+    }
+  }
+
+  /* Who answers: everything fits, and the way in stays in sight, so that the sheet opens at its top. */
+  & .sheet__panel:has(.company) {
+    max-height: min(92dvh, 900px);
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  & .company {
+    gap: 12px;
+  }
+  & .company__people button {
+    gap: 4px;
+  }
+  & .company > .button {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+  }
+  /* words that go by under it fade, and are not cut */
+  & .company > .hint + .button::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 24px;
+    background: linear-gradient(to top, var(--bg) 9px, transparent);
+    pointer-events: none;
+  }
+  & .company__more {
+    margin-top: -4px;
+  }
+  @media (max-height: 800px) {
+    & .sheet__panel:has(.company) {
+      max-height: 95dvh;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+    & .sheet__panel:has(.company) > header {
+      padding-top: 12px;
+      margin-bottom: 6px;
+    }
+    & .sheet__panel:has(.company) > header h2 {
+      font-size: clamp(17px, 5.3vw, 22px);
+      text-wrap: nowrap;
+    }
+    & .company {
+      gap: 9px;
+    }
+    & .company__people {
+      row-gap: 6px;
+    }
+    & .company__people img {
+      width: 52px;
+      height: 52px;
     }
   }
 
@@ -903,6 +980,9 @@
   }
   & .where > p {
     margin-top: 8px;
+  }
+  & .where__shelf p {
+    margin-top: 4px;
   }
   & .where__find {
     padding: 15px 16px 15px 18px;
@@ -1017,8 +1097,8 @@
   /* The moon gate in the old wall: the librarian looks out of it. */
   & .opening .opening__print,
   & .opening:has(.earlier) .opening__print {
-    --wide: max(100vw, 350px); /* so much of the wall goes over the screen; the drawing itself is 640 by 300 */
     --face: min(39vw, 18.600dvh, 220px);
+    --wide: max(66vw, var(--face) / 0.39); /* the wall goes with the face, so that it fills the gate; the drawing itself is 640 by 300 */
     position: relative;
     width: var(--face);
     margin: calc(var(--wide) * 0.302 - var(--face) / 2) 0 calc(var(--wide) * 0.352 - var(--face) / 2);
@@ -1083,7 +1163,11 @@
     z-index: 2;
   }
   & .opening__room {
+    height: min(62vw, 42dvh, 560px); /* as on the page about them */
     margin-bottom: 0;
+  }
+  & .opening__room ~ h2 {
+    margin-top: 22px; /* clear of the leaves */
   }
   & .earlier {
     margin-top: 14px;
@@ -1092,6 +1176,9 @@
     margin-bottom: 7px;
     color: var(--ink);
     font-size: 20px;
+  }
+  & .history .earlier__open b {
+    color: var(--ink);
   }
   & .earlier li {
     margin-bottom: 7px;
@@ -1175,9 +1262,9 @@
   & .chat__foot::before {
     content: '';
     position: absolute;
-    inset: auto 0 100%;
-    height: 20px;
-    background: linear-gradient(to top, var(--bg), transparent);
+    inset: auto 0 calc(100% - 1px);
+    height: 25px;
+    background: linear-gradient(to top, var(--bg) 5px, transparent);
     pointer-events: none;
   }
   & .chat__room button {
@@ -1199,7 +1286,7 @@
     content: '';
     position: absolute;
     left: 50%;
-    top: -19px;
+    top: -33px;
     width: min(100vw, 860px);
     height: 30px;
     translate: -50%;
@@ -1261,7 +1348,14 @@
   & .librarians__go {
     padding-bottom: 48px;
     border: 0;
-    border-radius: 36px 12px 0 0;
+  }
+  & .librarians__go::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    height: 36px;
+    background: linear-gradient(to top, var(--bg), transparent);
+    pointer-events: none;
   }
 
   /* -------------------------------------------------------------- the camera */
@@ -1324,6 +1418,11 @@
     margin-bottom: 6px;
     border-radius: 14px 5px 14px 5px;
     background: light-dark(#f4f4e4, #15301f);
+  }
+  /* the books that listen stand on a board */
+  & .talkbutton:not(.talkbutton--tall) .voices {
+    padding-bottom: 6px;
+    background: linear-gradient(var(--board-edge) 1.5px, var(--board) 1.5px) 50% 100% / 100% 6px no-repeat;
   }
   & .goodphoto__board {
     stroke: light-dark(#8a5f3e, #806a4f);
@@ -1576,9 +1675,52 @@
     & .chat__foot {
       padding-bottom: 30px;
     }
+    /* who answers: the two choices beside each other, and what to do next as well */
+    & .company {
+      grid-template-columns: 1fr 1fr;
+    }
+    & .company > :is(.company__people, .hint) {
+      grid-column: 1 / -1;
+    }
+    & .company > .company__people ~ .choice {
+      grid-area: 1 / 2;
+    }
+    & .company__people img {
+      width: 44px;
+      height: 44px;
+    }
+    & .company > .button {
+      grid-area: 4 / 1;
+    }
+    & .company > .choice ~ .choice + .hint {
+      grid-area: 4 / 2;
+      align-self: center;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    & .company > .hint + .button::before {
+      content: none;
+    }
+    & .company__more {
+      margin: 0;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+    & .company > .hint ~ .hint ~ .company__more {
+      grid-column: 1 / -1;
+    }
     & .librarians__go {
       padding-block: 10px 26px;
       background: none;
+    }
+    & .librarians__go::before,
+    & .librarians__head > h1::before {
+      content: none;
+    }
+    /* the title lies over the arrow back: it must let a tap through */
+    & .librarians__head > h1 {
+      padding-top: 0;
+      pointer-events: none;
     }
     & .finder__none h2 {
       font-size: 24px;
@@ -1594,6 +1736,9 @@
       padding-block: 67px 0;
       line-height: 1.3;
     }
+    & .lens .finder__none p {
+      color: var(--ink);
+    }
     /* the picture beside the words */
     & :is(main > .empty, main:not(:has(.wall)) .page > .empty, main:not(:has(.wall)) .list > .empty) {
       grid-template-columns: min(32vw, 270px) minmax(0, 1fr);
@@ -1608,9 +1753,6 @@
     }
     & main > .empty .buttons > .button {
       padding-inline: 17px;
-    }
-    & main > .empty .buttons > .button:first-child {
-      padding-left: 27px;
     }
     & :is(main > .empty, main:not(:has(.wall)) .page > .empty, main:not(:has(.wall)) .list > .empty)::before {
       grid-row: 1 / span 8;

@@ -1,0 +1,1711 @@
+/* Simple.
+   1. Nothing is drawn. The covers, the room and the portraits are all the colour there is.
+   2. The neutrals are warm: paper by day, charcoal by night. Never quite white, never quite black, no blue in the grey.
+   3. One quiet accent, moss: what you can do, and where you are.
+   4. Titles are large, in one letter with character, and everything begins at the same left edge.
+   5. Space does what lines, boxes and shadows do elsewhere. All of it is a multiple of 4: 24 at the side, 48 between sections, 16 under a heading.
+   6. Two shapes: what is pressed or typed in is round at the ends, a picture or a panel has a corner of 14. */
+@font-face {
+  font-family: 'Hedvig Letters Serif';
+  src: url('./simple/hedvig-letters-serif-latin-400-normal.woff2') format('woff2');
+  font-weight: 100 900; /* there is one, and nothing is thickened by the browser */
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hedvig Letters Serif';
+  src: url('./simple/hedvig-letters-serif-latin-ext-400-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('./simple/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('./simple/hanken-grotesk-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+[data-look='simple'] {
+  /* the walls are the page */
+  --wall: light-dark(#f7f3ec, #1d1a17);
+  --wall-low: light-dark(#f7f3ec, #1d1a17);
+  --on-wall: light-dark(#2c2722, #f2ece2);
+  --on-wall-2: light-dark(#665d54, #b7ada2);
+  --board: light-dark(#d5ccbf, #4a433c);
+  --board-edge: light-dark(#d5ccbf, #4a433c);
+
+  --bg: light-dark(#f7f3ec, #1d1a17);
+  --card: light-dark(#fefcf7, #2a2622);
+  --soft: light-dark(#ebe4d9, #302b26);
+  --ink: light-dark(#2c2722, #f2ece2);
+  --ink-2: light-dark(#665d54, #b7ada2);
+  --line: light-dark(#ded6c9, #3b352f);
+  --action: light-dark(#4a5b39, #bccba3);
+  --on-action: light-dark(#fefcf7, #20261a);
+  /* only for what is lost or goes away */
+  --ribbon: light-dark(#96432d, #e3a48e);
+  --ribbon-solid: #9c4731;
+  --paper: light-dark(#fefcf7, #ece5d9);
+  --paper-low: light-dark(#fefcf7, #ece5d9);
+
+  --title: 'Hedvig Letters Serif', 'Literata Variable', Georgia, serif;
+  --ui: 'Hanken Grotesk', 'Instrument Sans Variable', system-ui, sans-serif;
+  --round: 14px;
+}
+:root[data-look='simple'] {
+  --side: max(24px, env(safe-area-inset-left));
+  --bar: light-dark(#eee8df, #26221e); /* the bar at the bottom: a shade from the page, and no line */
+  --pressed: light-dark(#fefcf7, #4c453d); /* what is chosen out of two or three */
+  --known: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='k' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='0.828 0 0.218 0 0 0.672 0 0.392 0 0 0.781 0 0.132 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#k");
+  --ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1 0 0 -0.36 0.36 0 1 0 -0.25 0.25 0 0 1 -0.15 0.15 0 0 0 1.14 -0.14'/%3E%3C/filter%3E%3C/svg%3E#g");
+  --known-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='k' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='-0.003 0 0.446 0 0 -0.124 0 0.587 0 0 0.008 0 0.345 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#k");
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look='simple']:not([data-theme='light']) {
+    --known: var(--known-night);
+    --ground: none;
+  }
+}
+:root[data-look='simple'][data-theme='dark'] {
+  --known: var(--known-night);
+  --ground: none;
+}
+@media (max-width: 899px) {
+  :root[data-look='simple'] {
+    --nav: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 370px) {
+  :root[data-look='simple'] {
+    --side: max(20px, env(safe-area-inset-left));
+  }
+}
+:root[data-look='simple'] body {
+  font-synthesis: none;
+}
+/* Round a real picture it is dark whatever the hour is: then the picture is what you see. */
+:root[data-look='simple'] :is(.lens.is-live:not(.is-open), .shooting:not(:has(.shooting__ways)), .inhand) {
+  color-scheme: dark; /* the colours by name too: the build works them out at the root, not here */
+  --wall: #1d1a17;
+  --wall-low: #1d1a17;
+  --on-wall: #f2ece2;
+  --on-wall-2: #b7ada2;
+  --board: #4a433c;
+  --bg: #1d1a17;
+  --card: #2a2622;
+  --soft: #302b26;
+  --ink: #f2ece2;
+  --ink-2: #b7ada2;
+  --line: #3b352f;
+  --action: #bccba3;
+  --on-action: #20261a;
+  --ribbon: #e3a48e;
+}
+
+:root[data-look='simple'] :is(.wall, .wall--slim) {
+  background: var(--bg);
+}
+:root[data-look='simple'] :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+/* The books have letters of their own. */
+:root[data-look='simple'] :is(.cover, .spine, .held) {
+  --title: 'Literata Variable', 'Literata', Georgia, serif;
+}
+:root[data-look='simple'] .cover {
+  box-shadow: 0 1px 2px rgb(20 14 8 / 0.24);
+}
+:root[data-look='simple'] :is(.cover--ghost, .volumes__gap) {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--board);
+}
+:root[data-look='simple'] .cover--ghost {
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ headers of pages */
+
+:root[data-look='simple'] .wall--plain .page--head {
+  gap: 12px;
+  padding-top: calc(48px + env(safe-area-inset-top));
+  padding-bottom: 16px;
+}
+:root[data-look='simple'] .wall--plain .topbar + .page--head {
+  padding-top: 8px;
+}
+:root[data-look='simple'] .page--head h1 {
+  font-size: clamp(38px, 11.2vw, 52px);
+  line-height: 1.04;
+}
+:root[data-look='simple'] .page--head .buttons {
+  margin-top: 12px;
+}
+:root[data-look='simple'] .page--head .button {
+  padding-inline: 17px;
+}
+:root[data-look='simple'] .page--head .textlink {
+  color: var(--action);
+}
+:root[data-look='simple'] main:has(.scanfor) > .wall--plain .page--head {
+  padding-top: calc(24px + env(safe-area-inset-top));
+}
+:root[data-look='simple'] .page--head .scanfor {
+  margin-bottom: 20px;
+}
+:root[data-look='simple'] .wall :is(.button--light, .button--light:hover) {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .history .earlier__open b {
+  color: var(--ink);
+}
+:root[data-look='simple'] .history .earlier li {
+  padding: 2px 0;
+}
+:root[data-look='simple'] .history .earlier h3 {
+  margin-bottom: 8px;
+  font-size: 26px;
+}
+:root[data-look='simple'] .button--dim {
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='simple'] .wall :focus-visible {
+  outline-color: var(--action);
+}
+:root[data-look='simple'] :focus-visible {
+  outline-color: var(--action);
+}
+:root[data-look='simple'] progress,
+:root[data-look='simple'] .wall progress {
+  height: 4px;
+  background: var(--soft);
+}
+:root[data-look='simple'] .wall progress::-webkit-progress-value {
+  background: var(--action);
+}
+:root[data-look='simple'] .wall progress::-moz-progress-bar {
+  background: var(--action);
+}
+/* On the pages further in the title is large too, beside the way back. */
+:root[data-look='simple'] .topbar {
+  min-height: 72px;
+  padding-inline: max(12px, calc((100% - 760px) / 2 + 12px)) max(12px, calc((100% - 760px) / 2 + 12px));
+  background: var(--bg);
+  color: var(--ink);
+}
+:root[data-look='simple'] .topbar h1 {
+  font-size: 28px;
+  line-height: 1.24;
+}
+:root[data-look='simple'] .topbar__title h1 {
+  font-size: 26px;
+  line-height: 1.24; /* room for the tails of g and p */
+}
+:root[data-look='simple'] .topbar__title {
+  padding-block: 4px;
+}
+:root[data-look='simple'] .wall .topbar {
+  min-height: 56px;
+  background: none;
+}
+:root[data-look='simple'] main:has(> .topbar) > .page {
+  padding-top: 16px;
+}
+:root[data-look='simple'] .orders {
+  top: calc(72px + max(0px, env(safe-area-inset-top) - 6px));
+  padding-bottom: 12px;
+}
+:root[data-look='simple'] .page {
+  gap: 48px;
+  padding-bottom: 56px;
+}
+:root[data-look='simple'] .section > header {
+  margin-bottom: 16px;
+}
+:root[data-look='simple'] .section > header h2 {
+  font-size: 26px;
+  line-height: 1.12;
+}
+:root[data-look='simple'] .section > header a {
+  font-size: 15px;
+}
+:root[data-look='simple'] .empty {
+  gap: 12px;
+}
+:root[data-look='simple'] .empty h2 {
+  font-size: 32px;
+  line-height: 1.1;
+}
+:root[data-look='simple'] .empty .buttons {
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------------------- home */
+
+:root[data-look='simple'] .wall__top h1 {
+  font-size: clamp(42px, 12.6vw, 60px);
+  line-height: 1;
+}
+:root[data-look='simple'] .wall--room .wall__top h1 {
+  text-shadow: none;
+}
+:root[data-look='simple'] .hero::before,
+:root[data-look='simple'] .hero::after {
+  content: none;
+}
+/* The room is a photo in a frame of air: the name stands over it and the rooms under it, nothing on it. */
+:root[data-look='simple'] .hero {
+  height: calc(clamp(228px, calc(var(--tall, 100dvh) * 0.35), 440px) + 48px);
+}
+:root[data-look='simple'] .hero__rooms {
+  /* It is made taller than what is seen of it: the room that is kept free above and below is cut off, and the bookcase is larger. */
+  --above: 40px;
+  --below: 60px;
+  height: calc(100% - 48px + var(--above) + var(--below));
+  margin-top: calc(-1 * var(--above));
+  clip-path: inset(var(--above) 0 var(--below) round 14px);
+}
+:root[data-look='simple'] .hero__choice {
+  bottom: 0;
+  left: -9px;
+  gap: 6px;
+  height: 44px;
+  max-width: calc(100% + 18px);
+  translate: none;
+}
+:root[data-look='simple'] .hero__choice button {
+  padding: 0 9px; /* wide enough for a finger, and the word still begins at the edge */
+  color: var(--ink-2);
+  text-shadow: none;
+}
+:root[data-look='simple'] .hero__choice button[aria-selected='true'] {
+  color: var(--ink);
+}
+:root[data-look='simple'] .hero__choice button[aria-selected='true']::after {
+  inset: auto 9px 6px;
+  height: 2px;
+  background: var(--action);
+}
+:root[data-look='simple'] .search {
+  height: 52px;
+  border-radius: 26px;
+  background: var(--soft);
+}
+:root[data-look='simple'] .search > svg {
+  left: 18px;
+}
+:root[data-look='simple'] .search input[type='search'] {
+  padding-left: 52px;
+  font-size: 16.5px;
+}
+:root[data-look='simple'] .search button {
+  right: 6px;
+}
+:root[data-look='simple'] .search:focus-within {
+  outline: 2px solid var(--action);
+  outline-offset: 0;
+}
+:root[data-look='simple'] .search--small {
+  height: auto;
+}
+:root[data-look='simple'] .wall--slim .wall__search {
+  padding-block: calc(16px + env(safe-area-inset-top)) 12px;
+}
+:root[data-look='simple'] .wall__ask {
+  --behind: var(--bg);
+  min-height: 64px;
+  margin-top: 12px;
+  padding: 8px 0;
+  background: none;
+  color: var(--ink);
+}
+:root[data-look='simple'] .wall__ask :is(small, svg) {
+  color: var(--ink-2);
+}
+:root[data-look='simple'] .wall__ask.has-answer {
+  --behind: var(--action);
+  padding: 8px 16px 8px 12px;
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .wall__ask.has-answer :is(small, svg) {
+  color: inherit;
+}
+:root[data-look='simple'] .home > .wall:not(.wall--slim) {
+  padding-bottom: 0;
+}
+@media (max-width: 639px) {
+  :root[data-look='simple'] .home > .wall--room:not(.wall--slim) {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-look='simple'] .wall--room .wall__top {
+    position: static;
+    width: 100%;
+    padding: calc(36px + env(safe-area-inset-top)) var(--side) 24px;
+  }
+  :root[data-look='simple'] .hero {
+    order: 1;
+    flex: none;
+    margin-inline: var(--side);
+  }
+  :root[data-look='simple'] .wall--room:not(.wall--slim) .wall__search {
+    order: 2;
+    width: 100%;
+    margin-top: 0;
+    padding-top: 12px;
+  }
+  :root[data-look='simple'] .home > .page {
+    padding-top: 12px;
+  }
+}
+@media (min-width: 640px) {
+  :root[data-look='simple'] .hero {
+    margin: 24px var(--side) 0 8px;
+  }
+  :root[data-look='simple'] .hero__rooms {
+    --above: 0px;
+    --below: 0px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  :root[data-look='simple'] .wall--room .wall__search {
+    padding-top: 24px;
+  }
+}
+:root[data-look='simple'] .ways a {
+  border-radius: 22px;
+  background: var(--soft);
+}
+:root[data-look='simple'] .ask {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--soft);
+  box-shadow: none;
+}
+/* The books stand on one thin line. */
+:root[data-look='simple'] .walk {
+  height: clamp(196px, calc(var(--tall, 100dvh) * 0.29), 262px);
+  background: linear-gradient(to top, transparent 39px, var(--board) 39px 40px, transparent 40px);
+}
+:root[data-look='simple'] .walk figcaption {
+  max-width: calc(100vw - 2 * var(--side));
+  background: none;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+:root[data-look='simple'] .walk figcaption span {
+  color: var(--ink-2);
+}
+:root[data-look='simple'] .row__book {
+  filter: none;
+}
+:root[data-look='simple'] .volumes {
+  border-bottom: 1px solid var(--board);
+}
+:root[data-look='simple'] .volumes__own {
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='simple'] .gaps {
+  gap: 24px;
+}
+:root[data-look='simple'] :is(.gap b, .seriescard > b) {
+  margin-top: 12px;
+  font: 400 19px/1.2 var(--title);
+}
+:root[data-look='simple'] :is(.gap b, .seriescard > b) + span {
+  margin-top: 4px;
+}
+
+/* ------------------------------------------------------ lists: only space between them */
+
+:root[data-look='simple'] :is(.set, .wide) {
+  min-height: 64px;
+  padding: 10px 0;
+  border: 0;
+}
+:root[data-look='simple'] :is(.sets, .wides) {
+  margin-block: -10px;
+}
+:root[data-look='simple'] .choicerow + .sets {
+  margin-top: 8px;
+}
+:root[data-look='simple'] .choicerow {
+  gap: 12px;
+  margin-top: 24px;
+}
+:root[data-look='simple'] :is(.set__text b, .wide, .wall__ask b, .askrow, .where__find) {
+  font-size: 16.5px;
+  font-weight: 600;
+}
+:root[data-look='simple'] .bookrow {
+  gap: 16px;
+  padding: 12px 0;
+}
+:root[data-look='simple'] :is(.bookrow, .letter > :not(:last-child) .bookrow:last-child, .volume, .wishes li, .results__more, .devices li, .contents li, .history li, .verdicts li, .earlier li) {
+  border: 0;
+}
+:root[data-look='simple'] :is(.log > li > *, .menu > *, .switch, .fresh) {
+  border: 0;
+}
+:root[data-look='simple'] .bookrow__text {
+  gap: 2px;
+}
+:root[data-look='simple'] .bookrow__text b {
+  font: 400 19px/1.2 var(--title);
+}
+:root[data-look='simple'] .results {
+  padding-top: 12px;
+}
+:root[data-look='simple'] .results__perhaps {
+  padding: 12px 0;
+  font-size: 26px;
+}
+:root[data-look='simple'] .letter {
+  margin-top: 28px;
+  scroll-margin-top: 60px;
+}
+:root[data-look='simple'] .letter > h2 {
+  top: calc(72px + env(safe-area-inset-top));
+  padding-block: 4px 8px;
+  color: var(--ink);
+  font-size: 26px;
+}
+@media (min-height: 561px) {
+  :root[data-look='simple'] .letters {
+    top: calc(140px + env(safe-area-inset-top));
+  }
+}
+:root[data-look='simple'] .letters .is-here {
+  color: var(--action);
+}
+:root[data-look='simple'] .letters b {
+  border-radius: 14px;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 400;
+}
+:root[data-look='simple'] .writer .writer__name {
+  font: 400 18.5px/1.35 var(--title);
+}
+:root[data-look='simple'] :is(.volume__number, .gapset b, .contents a) {
+  font-weight: 400;
+}
+:root[data-look='simple'] .contents a {
+  font-size: 18px;
+}
+:root[data-look='simple'] .gapset b {
+  font-size: 19px;
+}
+:root[data-look='simple'] .serieslist {
+  gap: 36px;
+}
+
+/* ------------------------------------------------------------- what can be touched */
+
+:root[data-look='simple'] .button {
+  padding-inline: 20px;
+}
+:root[data-look='simple'] .buttons {
+  gap: 8px;
+}
+:root[data-look='simple'] .chips > *,
+:root[data-look='simple'] .chip {
+  min-height: 44px;
+  padding: 10px 15px;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+:root[data-look='simple'] .chips [aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .chips cite {
+  margin: 0;
+  font-family: inherit;
+  font-style: normal;
+}
+:root[data-look='simple'] .choice {
+  padding: 4px;
+  border-radius: 26px;
+}
+:root[data-look='simple'] .choice button {
+  min-height: 44px;
+  border-radius: 22px;
+  font-size: 15px;
+}
+:root[data-look='simple'] .choice button[aria-pressed='true'] {
+  background: var(--pressed);
+  color: var(--ink);
+  box-shadow: none;
+}
+:root[data-look='simple'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select) {
+  min-height: 52px;
+  padding: 13px 16px;
+  border: 1.5px solid transparent;
+  background: var(--soft);
+}
+:root[data-look='simple'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select):focus {
+  border-color: var(--action);
+}
+:root[data-look='simple'] ::placeholder {
+  opacity: 1;
+}
+:root[data-look='simple'] .switch input {
+  background: light-dark(#b3a899, #5a5149);
+}
+:root[data-look='simple'] .switch input::before {
+  background: #fefcf7;
+  box-shadow: none;
+}
+:root[data-look='simple'] .switch input:checked {
+  background: light-dark(#4a5b39, #7f9164);
+}
+:root[data-look='simple'] :is(.askrow, .where__find) {
+  --behind: var(--soft);
+  min-height: 68px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+:root[data-look='simple'] .askrow > span {
+  text-wrap: balance;
+}
+:root[data-look='simple'] .page > .askrow,
+:root[data-look='simple'] .spot > .where__find {
+  margin-top: 0;
+}
+:root[data-look='simple'] .where__find small {
+  font-size: 14.5px;
+}
+:root[data-look='simple'] :is(.badge, .badge.is-gap, .badge.is-wish) {
+  background: light-dark(#4a5b39, #bccba3);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .history__now .badge svg.lucide {
+  color: inherit;
+}
+:root[data-look='simple'] :is(.stars button[aria-pressed='true'], .heart[aria-pressed='true'] svg, .verdict .chip.is-on svg.lucide) {
+  color: var(--action);
+}
+:root[data-look='simple'] :is(.heart[aria-pressed='true'] svg, .verdict .chip.is-on svg.lucide) {
+  fill: var(--action);
+}
+
+/* ---------------------------------------------------------------------- the bar below */
+
+:root[data-look='simple'] .nav {
+  border: 0;
+  background: var(--bar);
+}
+:root[data-look='simple'] .nav a {
+  gap: 2px;
+  font-weight: 550;
+}
+:root[data-look='simple'] .nav a > span {
+  display: grid;
+  place-items: center;
+  height: 34px;
+}
+:root[data-look='simple'] .nav a[aria-current='page'] {
+  color: var(--action);
+  font-weight: 650;
+}
+/* Where you are: a short line at the edge of the bar, over the word. */
+:root[data-look='simple'] .nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 28px;
+  height: 3px;
+  margin: 0 0 0 -14px;
+  border-radius: 0 0 3px 3px;
+  background: var(--action);
+  clip-path: none;
+}
+:root[data-look='simple'] .nav__ask > span,
+:root[data-look='simple'] .nav__ask[aria-current='page'] > span {
+  min-width: 40px;
+  margin-top: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+}
+:root[data-look='simple'] .nav__ask img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+:root[data-look='simple'] .nav__badge {
+  top: 4px;
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .nav__ask .nav__badge--news {
+  top: 4px;
+  left: calc(50% + 12px);
+  box-shadow: 0 0 0 2px var(--bar);
+}
+@media (min-width: 900px) {
+  :root[data-look='simple'] .nav a[aria-current='page']::before {
+    inset: 50% 0 auto auto;
+    width: 3px;
+    height: 28px;
+    margin: -14px 0 0;
+    border-radius: 3px 0 0 3px;
+  }
+}
+
+/* --------------------------------------------------------------------------- sheets */
+
+:root[data-look='simple'] .sheet::backdrop {
+  background: rgb(18 14 11 / 0.6);
+}
+:root[data-look='simple'] .sheet__panel {
+  padding-inline: 24px;
+  border-radius: 24px 24px 0 0;
+  background: light-dark(#f7f3ec, #24201c);
+}
+:root[data-look='simple'] .sheet__panel > header {
+  padding: 20px 0 14px;
+  background: inherit;
+  box-shadow: -10px 0 0 light-dark(#f7f3ec, #24201c); /* the rings of the portraits stick out a little */
+}
+:root[data-look='simple'] .sheet__panel > header h2 {
+  font-size: 25px;
+}
+:root[data-look='simple'] .menu > * {
+  min-height: 56px;
+  font-size: 16.5px;
+}
+@media (min-width: 900px) {
+  :root[data-look='simple'] .sheet__panel {
+    border-radius: 24px;
+  }
+}
+:root[data-look='simple'] .toast {
+  padding: 13px 20px;
+  background: light-dark(#2c2722, #ece5d9);
+  color: light-dark(#f7f3ec, #26211c);
+  box-shadow: none;
+}
+:root[data-look='simple'] .toast--bad {
+  background: var(--ribbon-solid);
+  color: #fefcf7;
+}
+:root[data-look='simple'] .toast button {
+  color: light-dark(#c6d4ae, #435332);
+}
+:root[data-look='simple'] .toast--bad button {
+  color: #fefcf7;
+}
+
+/* --------------------------------------------------------------------------- a book */
+
+:root[data-look='simple'] .wall--book {
+  padding-bottom: 20px;
+}
+:root[data-look='simple'] .book__head {
+  gap: 12px;
+  padding-inline: calc(var(--side) - 8px) var(--side);
+}
+:root[data-look='simple'] .book__head h1 {
+  font-size: min(clamp(25px, 12.4vw - 13px, 46px), 100cqi / (0.54 * var(--letters)));
+  line-height: 1.04;
+}
+:root[data-look='simple'] .book__name {
+  padding-bottom: 8px;
+}
+:root[data-look='simple'] .book__subtitle {
+  font-weight: 400;
+}
+:root[data-look='simple'] .book__by {
+  margin-top: 14px;
+}
+:root[data-look='simple'] .book__by a {
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+:root[data-look='simple'] .held__shadow {
+  background: radial-gradient(closest-side, light-dark(rgb(44 34 24 / 0.3), rgb(8 6 4 / 0.55)), light-dark(rgb(44 34 24 / 0.12), rgb(8 6 4 / 0.22)) 55%, transparent);
+}
+:root[data-look='simple'] .where h2 {
+  margin-bottom: 6px;
+  font-size: 28px;
+  line-height: 1.12;
+}
+:root[data-look='simple'] .where p {
+  text-wrap: balance;
+}
+:root[data-look='simple'] .actions button {
+  gap: 8px;
+  padding: 14px 4px 12px;
+  border-radius: 14px;
+}
+:root[data-look='simple'] :is(.place, .unitphoto) {
+  margin-inline: 0;
+  border-radius: 14px;
+  background: #1d1a17;
+}
+:root[data-look='simple'] .review .place {
+  border-radius: 0;
+}
+:root[data-look='simple'] .place.is-waiting::before {
+  background: linear-gradient(180deg, transparent 31%, #3b352f 31% 33%, transparent 33% 64%, #3b352f 64% 66%, transparent 66%);
+}
+:root[data-look='simple'] .place__dim {
+  fill: rgb(18 14 11 / 0.5);
+}
+:root[data-look='simple'] .place__line {
+  stroke: #fefcf7;
+  animation: none;
+}
+:root[data-look='simple'] .spot {
+  gap: 16px;
+}
+:root[data-look='simple'] .about p {
+  font: 400 17px/1.6 var(--ui);
+}
+:root[data-look='simple'] .about + .source {
+  margin-top: 12px;
+}
+:root[data-look='simple'] .stars {
+  margin-block: 12px;
+}
+:root[data-look='simple'] .copies :is(a, button) {
+  padding: 14px 16px;
+  background: var(--soft);
+}
+:root[data-look='simple'] .seriescard > b {
+  font-size: 26px;
+  line-height: 1.12;
+}
+:root[data-look='simple'] .wall--thing {
+  padding-bottom: 8px;
+}
+:root[data-look='simple'] .wall--thing h1 {
+  font-size: clamp(34px, 10vw, 48px);
+  line-height: 1.04;
+}
+:root[data-look='simple'] .figure p {
+  font: 400 15px/1.35 var(--ui);
+}
+/* The paper figures share this name: they have a white edge and a cast shadow, and can't be touched. An ornament can. */
+:root[data-look='simple'] div.figure {
+  filter: none;
+  pointer-events: auto;
+}
+/* On pale paper its own shadow is a grey stain: brown and thinner there. What is solid stays as it is. */
+:root[data-look='simple'] div.figure canvas {
+  filter: var(--ground);
+}
+:root[data-look='simple'] .figure__photo {
+  border-radius: 14px;
+  box-shadow: none;
+}
+:root[data-look='simple'] .shelfview {
+  background: linear-gradient(to top, transparent 15px, var(--board) 15px 16px, transparent 16px), var(--bg);
+}
+:root[data-look='simple'] .changed {
+  border-bottom: 1px solid var(--board);
+  border-radius: 0;
+  background: none;
+}
+:root[data-look='simple'] .closer {
+  background: var(--soft);
+}
+:root[data-look='simple'] .reading__row {
+  border-bottom: 1px solid var(--board);
+}
+:root[data-look='simple'] .is-live .reading__photo {
+  box-shadow: none;
+}
+:root[data-look='simple'] .found .bookrow {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+/* ------------------------------------------------------------- the map of a bookcase */
+
+:root[data-look='simple'] .drawing__case {
+  fill: light-dark(#f7f3ec, #1d1a17); /* only the gaps between the shelves: no frame */
+}
+:root[data-look='simple'] .drawing--pine .drawing__case {
+  fill: light-dark(#f7f3ec, #1d1a17);
+}
+:root[data-look='simple'] .sheet .drawing__case {
+  fill: light-dark(#f7f3ec, #24201c);
+}
+:root[data-look='simple'] .drawing__shelf {
+  fill: light-dark(#e0d7c8, #443e37);
+}
+:root[data-look='simple'] :is(.drawing__shelf.is-button:hover, .drawing__shelf:focus-visible) {
+  fill: light-dark(#cfc4b2, #5a5249);
+}
+:root[data-look='simple'] .drawing__shelf.is-picked {
+  fill: light-dark(#4a5b39, #bccba3) !important;
+}
+:root[data-look='simple'] .drawing__shelf.is-now {
+  stroke: var(--action);
+}
+:root[data-look='simple'] .drawing text,
+:root[data-look='simple'] .drawing text.on-colour {
+  fill: light-dark(#2c2722, #f2ece2);
+}
+:root[data-look='simple'] .drawing text.on-picked {
+  fill: var(--on-action);
+}
+/* The app has these two shades by heart: blue and sand. Here they are moss and stone; the filter takes the shades in between along. */
+:root[data-look='simple'] .drawing__shelf[style*='color-mix'] {
+  filter: var(--known);
+}
+:root[data-look='simple'] .key span:first-child > i {
+  background: light-dark(#a5b48c, #5f6c4b) !important;
+}
+:root[data-look='simple'] .key span:nth-child(2) > i {
+  background: light-dark(#e0d7c8, #443e37) !important;
+}
+:root[data-look='simple'] .key i {
+  border-radius: 50%;
+}
+:root[data-look='simple'] .fronthint__case {
+  fill: light-dark(#d5ccbf, #4a433c);
+}
+:root[data-look='simple'] .fronthint__shelf {
+  fill: light-dark(#ebe4d9, #302b26);
+}
+:root[data-look='simple'] .fronthint__corner {
+  stroke: var(--action);
+}
+
+/* ------------------------------------------------------------------- the librarians */
+
+:root[data-look='simple'] .face {
+  border-radius: 50%;
+}
+:root[data-look='simple'] .face.is-speaking {
+  outline-color: var(--action);
+}
+:root[data-look='simple'] .chat__top {
+  min-height: 64px;
+  padding-inline: 12px;
+}
+:root[data-look='simple'] .chat__who {
+  gap: 12px;
+}
+:root[data-look='simple'] .chat__who h1 {
+  font-size: clamp(19px, 5vw, 21px);
+}
+/* Before anything is said: a portrait, a name, and air. */
+:root[data-look='simple'] .opening {
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding-top: 20px;
+  text-align: left;
+}
+:root[data-look='simple'] .opening h2 {
+  font-size: clamp(36px, 10.5vw, 52px);
+  line-height: 1.04;
+}
+:root[data-look='simple'] .opening > p {
+  text-wrap: balance;
+}
+:root[data-look='simple'] .opening .chips > * {
+  text-align: left;
+  text-wrap: balance;
+}
+:root[data-look='simple'] .opening .chips {
+  justify-content: start;
+  gap: 8px;
+  margin-top: 12px;
+}
+:root[data-look='simple'] .opening__print,
+:root[data-look='simple'] .opening:has(.earlier) .opening__print {
+  width: min(46vw, 24dvh, 240px);
+  margin: 0 0 12px;
+  padding: 0;
+  border-radius: 14px;
+  background: none;
+  box-shadow: none;
+  rotate: 0deg;
+  animation: none;
+}
+:root[data-look='simple'] .opening__print img {
+  border-radius: 14px;
+}
+:root[data-look='simple'] .opening__room {
+  width: 100%;
+  height: min(58vw, 36dvh, 460px);
+  margin-bottom: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root[data-look='simple'] .clubroom {
+  background: #26221e;
+}
+:root[data-look='simple'] .opening__book {
+  margin: 0 40px 28px 0;
+}
+:root[data-look='simple'] .earlier {
+  max-width: none;
+  margin-top: 28px;
+}
+:root[data-look='simple'] .earlier h3 {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 22px;
+}
+:root[data-look='simple'] .earlier__open {
+  min-height: 64px;
+}
+:root[data-look='simple'] .earlier__open b {
+  font-weight: 600;
+}
+:root[data-look='simple'] .earlier__open small {
+  font-size: 14.5px;
+}
+
+/* Talking */
+:root[data-look='simple'] .chat__said ol {
+  gap: 28px;
+  padding-block: 20px;
+}
+:root[data-look='simple'] .mine p {
+  padding: 12px 18px;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='simple'] .mine > img {
+  border-radius: 14px;
+}
+:root[data-look='simple'] .said > div > p {
+  font: 420 17px/1.55 var(--ui);
+}
+:root[data-look='simple'] .said__who b {
+  color: var(--ink);
+  font: 400 18px/1.2 var(--title);
+}
+:root[data-look='simple'] .said .mentioned a {
+  min-height: 60px;
+  padding: 8px 18px 8px 12px;
+  background: var(--soft);
+  box-shadow: none;
+}
+:root[data-look='simple'] .mentioned a {
+  background: var(--soft);
+  box-shadow: none;
+}
+:root[data-look='simple'] .mentioned b {
+  font-weight: 400;
+}
+:root[data-look='simple'] .mentioned__thing {
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-look='simple'] .wished li {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  box-shadow: none;
+}
+:root[data-look='simple'] .wished li .chip {
+  background: var(--pressed);
+}
+:root[data-look='simple'] .wished li span.chip {
+  background: none;
+}
+:root[data-look='simple'] .fresh .topic {
+  font: 400 24px/1.2 var(--title);
+}
+:root[data-look='simple'] .on-slip > div > p {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--paper);
+  color: #2c2722;
+  box-shadow: none;
+  rotate: 0deg;
+}
+:root[data-look='simple'] .chat__foot {
+  padding: 8px 16px 12px;
+}
+/* What goes under the name above, or under the box to type in, fades: nothing is cut through. */
+:root[data-look='simple'] .chat__said::before {
+  content: '';
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: block;
+  height: var(--under, 20px); /* no higher than the room over the first line, so nothing is pale before it moves */
+  margin-bottom: calc(-1 * var(--under, 20px));
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+:root[data-look='simple'] .chat__foot::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 28px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+:root[data-look='simple'] .composer {
+  background: var(--soft);
+  box-shadow: none;
+}
+:root[data-look='simple'] .composer:focus-within {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+:root[data-look='simple'] .composer textarea {
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 0;
+  background: none;
+}
+:root[data-look='simple'] .composer__go:disabled {
+  background: none;
+  color: var(--ink-2);
+  opacity: 1;
+}
+:root[data-look='simple'] .composer__photo img {
+  border-radius: 14px;
+}
+:root[data-look='simple'] .chat__room button {
+  border-radius: 50%;
+}
+:root[data-look='simple'] .chat__down {
+  background: var(--action);
+  color: var(--on-action);
+  box-shadow: none;
+}
+
+/* Choosing them */
+:root[data-look='simple'] .librarians__head {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--side);
+}
+:root[data-look='simple'] .librarians__head > .topbar {
+  position: static;
+  order: -1;
+  min-height: 64px;
+  margin-left: -12px;
+  padding-inline: 0;
+  color: var(--ink);
+}
+:root[data-look='simple'] .librarians__head .round {
+  background: none;
+}
+:root[data-look='simple'] .librarians__head > .clubroom {
+  max-width: 760px;
+  height: min(54vw, 34svh, 400px);
+  margin-inline: auto;
+  border-radius: 14px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root[data-look='simple'] .librarians__head > h1 {
+  padding: 28px 0 0;
+  font-size: clamp(36px, 10.4vw, 50px);
+  line-height: 1.04;
+}
+:root[data-look='simple'] .librarians .page {
+  gap: 32px;
+}
+:root[data-look='simple'] .librarians .hint {
+  margin: -16px 0 0;
+  font-size: 15px;
+}
+:root[data-look='simple'] .librarians .hint {
+  text-wrap: balance;
+}
+:root[data-look='simple'] .cast {
+  gap: 36px 16px;
+}
+:root[data-look='simple'] .cast__art {
+  margin-bottom: 14px;
+}
+:root[data-look='simple'] .cast__art img {
+  border-radius: 14px;
+}
+:root[data-look='simple'] .cast .is-chosen img {
+  outline: 2.5px solid var(--action);
+  outline-offset: 3px;
+}
+:root[data-look='simple'] .cast__art > svg {
+  top: 10px;
+  left: 10px;
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .cast__hear {
+  background: rgb(29 26 23 / 0.7);
+}
+:root[data-look='simple'] .cast b {
+  font: 400 22px/1.15 var(--title);
+}
+:root[data-look='simple'] .cast small {
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: normal;
+}
+:root[data-look='simple'] .cast li > button > span:last-child,
+:root[data-look='simple'] .cast q {
+  margin-top: 8px;
+}
+:root[data-look='simple'] .cast q {
+  font: 450 15.5px/1.45 var(--ui);
+}
+:root[data-look='simple'] .librarians__go {
+  padding-block: 8px 12px;
+  border: 0;
+}
+:root[data-look='simple'] .librarians__go::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 28px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+:root[data-look='simple'] .company {
+  gap: 20px;
+}
+:root[data-look='simple'] .company > .hint {
+  text-align: left;
+}
+:root[data-look='simple'] .company__people {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 14px 6px;
+}
+:root[data-look='simple'] .company__people button {
+  gap: 7px;
+}
+:root[data-look='simple'] .company__people img {
+  border-radius: 50%;
+}
+:root[data-look='simple'] .company__people [aria-pressed='true'] img {
+  box-shadow: 0 0 0 2px light-dark(#f7f3ec, #24201c), 0 0 0 4px var(--action);
+}
+
+/* A lower screen, such as inside another app: what there is to choose from comes sooner. */
+@media (orientation: portrait) and (max-height: 780px) {
+  :root[data-look='simple'] .sheet__panel {
+    max-height: 92dvh;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  :root[data-look='simple'] .company__more {
+    margin-top: -4px;
+  }
+  :root[data-look='simple'] .librarians__head > .clubroom {
+    height: min(54vw, 27svh);
+  }
+  :root[data-look='simple'] .sheet__panel > header {
+    padding: 14px 0 10px;
+  }
+  :root[data-look='simple'] .company {
+    gap: 14px;
+  }
+  :root[data-look='simple'] .company__people {
+    gap: 10px 6px;
+  }
+  :root[data-look='simple'] .company__people img {
+    width: 52px;
+    height: 52px;
+  }
+  :root[data-look='simple'] .company__people button {
+    gap: 5px;
+  }
+  :root[data-look='simple'] .opening {
+    gap: 10px;
+    padding-top: 12px;
+  }
+  :root[data-look='simple'] .chat__said:has(> .opening) {
+    --under: 12px;
+  }
+  :root[data-look='simple'] .opening__room {
+    height: min(52vw, 27dvh);
+    margin-bottom: 8px;
+  }
+  :root[data-look='simple'] .opening__print,
+  :root[data-look='simple'] .opening:has(.earlier) .opening__print {
+    width: min(38vw, 19dvh);
+    margin-bottom: 8px;
+  }
+  :root[data-look='simple'] .opening .chips {
+    margin-top: 6px;
+  }
+}
+/* A narrow one: no word on a line of its own. */
+@media (max-width: 380px) {
+  :root[data-look='simple'] .company__people {
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  }
+  :root[data-look='simple'] .company__people img {
+    width: 52px;
+    height: 52px;
+  }
+  :root[data-look='simple'] .sheet__panel {
+    padding-inline: 20px;
+  }
+  :root[data-look='simple'] .sheet__panel > header h2,
+  :root[data-look='simple'] .section > header h2 {
+    font-size: 24px;
+  }
+  :root[data-look='simple'] .lens__controls.is-ways {
+    gap: 10px 8px;
+  }
+  :root[data-look='simple'] .lens__controls.is-ways .button {
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------------------ the camera */
+
+/* Over a real picture everything stays dark. Without one it is a page like the others. */
+:root[data-look='simple'] :is(.lens, .shooting, .finder) {
+  background: #1d1a17;
+}
+:root[data-look='simple'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)),
+:root[data-look='simple'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder {
+  background: var(--bg);
+  color: var(--ink);
+}
+:root[data-look='simple'] .finder__top {
+  background: linear-gradient(rgb(29 26 23 / 0.7), transparent);
+}
+:root[data-look='simple'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
+  background: none;
+}
+:root[data-look='simple'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) :is(.finder__aim, .finder__say) {
+  text-shadow: none;
+}
+:root[data-look='simple'] .finder__none {
+  align-content: safe center;
+  justify-items: start;
+  padding: 120px var(--side) 16px;
+  text-align: left;
+}
+:root[data-look='simple'] .finder__none h2 {
+  font-size: clamp(34px, 10vw, 46px);
+  line-height: 1.04;
+}
+:root[data-look='simple'] .finder__none p {
+  max-width: 38ch;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+/* What to photograph: a few spines on a line, and no colours. */
+:root[data-look='simple'] .goodphoto {
+  width: min(44vw, 176px);
+  margin-bottom: 12px;
+}
+:root[data-look='simple'] .goodphoto rect {
+  fill: light-dark(#d5ccbf, #4a433c);
+}
+:root[data-look='simple'] .goodphoto rect:nth-of-type(3n + 1) {
+  fill: light-dark(#bfb4a4, #5e554c);
+}
+:root[data-look='simple'] .goodphoto rect:nth-of-type(6) {
+  fill: var(--action);
+}
+:root[data-look='simple'] .goodphoto__board {
+  stroke: none;
+}
+:root[data-look='simple'] .goodphoto__frame {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+:root[data-look='simple'] :is(.lens, .shooting) .button--light {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .shutter {
+  border-width: 3px;
+  border-color: #f2ece2;
+}
+:root[data-look='simple'] .shutter::before {
+  background: #f2ece2;
+}
+:root[data-look='simple'] .scanfor {
+  padding: 4px;
+  background: var(--soft);
+  color: var(--ink-2);
+}
+:root[data-look='simple'] .scanfor a {
+  min-height: 44px;
+  font-size: 15px;
+}
+:root[data-look='simple'] .scanfor a[aria-current='page'] {
+  background: var(--pressed);
+  color: var(--ink);
+}
+:root[data-look='simple'] .lens .scanfor {
+  left: var(--side);
+  width: min(calc(100% - 2 * var(--side)), 330px);
+  translate: none;
+}
+:root[data-look='simple'] .shots button {
+  border-radius: 14px;
+  background: #302b26;
+  color: #f2ece2;
+}
+:root[data-look='simple'] :is(.shots__none, .shooting__ways > .hint) {
+  color: var(--ink-2);
+}
+:root[data-look='simple'] .shooting__how .textlink {
+  color: var(--action);
+}
+:root[data-look='simple'] .finder__map {
+  background: rgb(29 26 23 / 0.7);
+}
+:root[data-look='simple'] .finder__none .finder__map {
+  padding: 0;
+  background: none;
+}
+:root[data-look='simple'] .finder__none .finder__map .drawing__case {
+  stroke: none;
+}
+:root[data-look='simple'] .finder__map .drawing__shelf.is-now {
+  stroke: var(--action);
+}
+:root[data-look='simple'] .talkbutton__label {
+  font-size: 14px;
+}
+:root[data-look='simple'] .voices {
+  background: linear-gradient(to top, var(--board) 1px, transparent 1px) 50% 100% / 100% 1px no-repeat;
+}
+:root[data-look='simple'] .voices > span {
+  filter: none;
+}
+:root[data-look='simple'] .lens__controls {
+  padding: 12px var(--side) 20px;
+}
+:root[data-look='simple'] .lens.is-open .lens__panel {
+  border-radius: 24px 24px 0 0;
+}
+:root[data-look='simple'] .lens.is-blind .lens__panel {
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root[data-look='simple'] .lens.is-blind .answer .chip {
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='simple'] .lens.is-blind .answer__trouble {
+  color: var(--ribbon);
+}
+:root[data-look='simple'] .answer__text {
+  font: 420 19px/1.5 var(--ui);
+}
+:root[data-look='simple'] .lens.is-blind .answer__text {
+  font-size: 21px;
+}
+:root[data-look='simple'] :is(.verdict h3, .sought h2, .lens__none h2, .lens__sum h2) {
+  font-size: 23px;
+}
+:root[data-look='simple'] .verdicts.is-one .verdict__head {
+  font-weight: 400;
+  font-size: 30px;
+}
+:root[data-look='simple'] .mark {
+  box-shadow: inset 0 0 0 2.5px #fefcf7, 0 0 0 1px rgb(29 26 23 / 0.5);
+}
+:root[data-look='simple'] :is(.mark.is-gap, .mark.is-wish) {
+  background: rgb(188 203 163 / 0.2);
+  box-shadow: inset 0 0 0 3px #bccba3, 0 0 0 1px rgb(29 26 23 / 0.6);
+}
+:root[data-look='simple'] .marks:has(> :nth-child(2)) > .is-have:not(.is-marked) {
+  background: rgb(29 26 23 / 0.42);
+  box-shadow: inset 0 0 0 1px rgb(254 252 247 / 0.45);
+}
+:root[data-look='simple'] .pointer__line {
+  stroke: #bccba3;
+}
+:root[data-look='simple'] .waiting > div {
+  text-align: left;
+}
+:root[data-look='simple'] .waiting h1 {
+  font-size: clamp(36px, 10.4vw, 48px);
+}
+:root[data-look='simple'] .waiting footer {
+  justify-items: start;
+}
+:root[data-look='simple'] .waiting footer .textlink {
+  color: var(--action);
+}
+:root[data-look='simple'] .waiting__photos {
+  justify-content: start;
+}
+:root[data-look='simple'] .waiting__photos li {
+  border-radius: 14px;
+}
+:root[data-look='simple'] .waiting__photos .is-shown {
+  outline-color: var(--action);
+}
+:root[data-look='simple'] .waiting__photos svg {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .row__book.is-marked::before {
+  background: var(--action);
+  clip-path: none;
+}
+:root[data-look='simple'] .review h1 {
+  font-size: 30px;
+}
+:root[data-look='simple'] .review__foot {
+  border: 0;
+}
+:root[data-look='simple'] .corner::before {
+  background: rgb(74 91 57 / 0.6);
+}
+:root[data-look='simple'] .boardline::after {
+  background: #4a5b39;
+}
+
+/* ---------------------------------------------------------------------- the rooms in 3D */
+
+:root[data-look='simple'] .twin {
+  background: #1d1a17;
+  --plate: rgb(29 26 23 / 0.8);
+}
+:root[data-look='simple'] .twin__wait {
+  background: #1d1a17;
+}
+:root[data-look='simple'] :is(.twin__rooms, .twin__orders) {
+  padding: 4px;
+}
+:root[data-look='simple'] :is(.twin__rooms button, .twin__orders button, .rivals small) {
+  color: #d9d0c4;
+}
+:root[data-look='simple'] :is(.twin__rooms button[aria-selected='true'], .twin__orders button[aria-checked='true']) {
+  background: #f2ece2;
+  color: #2c2722;
+}
+:root[data-look='simple'] .twin__rooms i {
+  background: #bccba3;
+  color: #20261a;
+}
+:root[data-look='simple'] .twin__tools .round[aria-pressed='true'] {
+  background: #bccba3;
+  outline-color: #bccba3;
+  color: #20261a;
+}
+:root[data-look='simple'] .twin .search--small {
+  --ink: #f2ece2;
+  --ink-2: #c9c0b4;
+  --action: #bccba3;
+  background: rgb(29 26 23 / 0.86); /* dark by day too, like the other controls here */
+  color: var(--ink);
+  color-scheme: dark;
+}
+:root[data-look='simple'] .twin .search--small input[type='search'] {
+  color: var(--ink);
+}
+:root[data-look='simple'] .plate {
+  border-radius: 4px;
+  background: #ece5d9;
+  color: #2c2722;
+  box-shadow: none;
+}
+:root[data-look='simple'] :is(.twin__card, .twin__talk) {
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: none;
+}
+:root[data-look='simple'] .twin__card {
+  padding: 18px 12px 18px 20px;
+}
+:root[data-look='simple'] .twin__card h2 {
+  font: 400 25px/1.15 var(--title);
+}
+:root[data-look='simple'] .twin__place svg {
+  color: var(--action);
+}
+:root[data-look='simple'] .twin__found button {
+  border-radius: 14px;
+  background: var(--bg);
+}
+:root[data-look='simple'] .rivals {
+  border-radius: 20px;
+}
+:root[data-look='simple'] .bubble {
+  padding: 10px 16px 12px;
+  background: #f7f3ec;
+  color: #2c2722;
+  box-shadow: none;
+}
+:root[data-look='simple'] .bubble b {
+  color: #665d54;
+}
+:root[data-look='simple'] .bubble button {
+  border-radius: 22px;
+  background: #e2dacd;
+  color: #2c2722;
+}
+
+/* ------------------------------------------------------------------ slips out of books */
+
+:root[data-look='simple'] .slipout i {
+  background: var(--paper);
+  box-shadow: none;
+  rotate: 0deg;
+}
+:root[data-look='simple'] .slipin > span {
+  box-shadow: none;
+  background: var(--paper);
+  color: #2c2722;
+  rotate: 0deg;
+}
+:root[data-look='simple'] .inhand::backdrop {
+  background: rgb(29 26 23 / 0.92);
+  backdrop-filter: none;
+}
+:root[data-look='simple'] .inhand__paper {
+  filter: none;
+  rotate: 0deg;
+}
+:root[data-look='simple'] .inhand__sheet {
+  border-radius: 4px;
+  background: var(--paper);
+  color: #2c2722;
+  clip-path: none;
+}
+:root[data-look='simple'] .inhand__from {
+  font: 400 15px/1.45 var(--ui);
+}
+:root[data-look='simple'] .inhand__do .button {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .inhand__do .round {
+  background: var(--soft);
+}
+
+/* --------------------------------------------------------------------- the front door */
+
+:root[data-look='simple'] .door h1 {
+  font-size: 48px;
+  line-height: 1.04;
+}
+:root[data-look='simple'] .door .button {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='simple'] .door .is-bad {
+  color: var(--ribbon);
+}
+:root[data-look='simple'] .door__shelf {
+  border-bottom: 1px solid var(--board);
+}
+:root[data-look='simple'] .door__shelf span {
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ choosing a design */
+
+:root[data-look='simple'] .looks {
+  gap: 16px;
+}
+:root[data-look='simple'] .looks button {
+  border-color: transparent;
+}
+:root[data-look='simple'] .looks button[data-look='simple'] {
+  background: var(--soft);
+}
+:root[data-look='simple'] .looks button[aria-pressed='true'] {
+  border-color: var(--action);
+}
+
+/* ---------------------------------------------------------------- a phone on its side */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :root[data-look='simple'] {
+    --nav: calc(58px + env(safe-area-inset-bottom));
+  }
+  :root[data-look='simple'] .nav a > span {
+    height: 28px;
+  }
+  :root[data-look='simple'] .nav__ask img {
+    width: 32px;
+    height: 32px;
+  }
+  :root[data-look='simple'] :is(.opening h2, .finder__none h2) {
+    font-size: 30px;
+  }
+  :root[data-look='simple'] .opening {
+    column-gap: 28px;
+    padding-top: 8px;
+  }
+  :root[data-look='simple'] .chat__said:has(> .opening) {
+    --under: 8px;
+  }
+  :root[data-look='simple'] .opening .opening__print,
+  :root[data-look='simple'] .opening:has(.earlier) .opening__print {
+    align-self: start;
+    width: min(24vw, 46dvh);
+    margin: 0;
+  }
+  :root[data-look='simple'] .opening__room {
+    align-self: start;
+    width: 34vw;
+    margin: 0;
+  }
+  :root[data-look='simple'] .finder__none {
+    max-width: none;
+    gap: 6px;
+    padding-block: 80px 8px;
+  }
+  /* The choice stands in the same row as the buttons. */
+  :root[data-look='simple'] .lens:not(.is-live, .is-open) .scanfor {
+    top: 12px;
+  }
+  :root[data-look='simple'] .finder__none p {
+    max-width: none;
+  }
+  /* The name of the page beside the way back, without the picture. */
+  :root[data-look='simple'] .librarians__head {
+    flex-direction: row;
+    align-items: center;
+  }
+  :root[data-look='simple'] .librarians__head > .clubroom {
+    display: none;
+  }
+  :root[data-look='simple'] .librarians__head > .topbar {
+    flex: none;
+  }
+  :root[data-look='simple'] .librarians__head > h1 {
+    align-self: center;
+    margin: 0;
+    padding: 0 0 0 8px;
+    color: var(--ink);
+    font-size: 28px;
+  }
+  :root[data-look='simple'] .librarians__go > * {
+    box-shadow: none;
+  }
+  :root[data-look='simple'] .librarians__go::before {
+    content: none;
+  }
+}

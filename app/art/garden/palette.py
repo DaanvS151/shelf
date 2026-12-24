@@ -72,8 +72,11 @@ C['m1']=('#e9ddc4','#3b5c57'); C['m2']=C['m2p']=('#cfbf9f','#2c4a45'); C['m3']=(
 # nasturtiums
 C['na']=('#7fb861','#4a9c69'); C['nb']=('#54914c','#2e7650'); KEY['na']=('#24512f','#0b2c1f'); KEY['nb']=('#24512f','#0b2c1f')
 C['no']=('#f28a2e','#f59a45'); C['nr']=('#cf4a22','#b5472e'); KEY['no']=('#8a340c','#5d2718')
-# a ginger cat in profile
-C['k1']=('#e0925a','#cf8a5f'); C['k2']=('#bd6f3c','#96583f'); C['k3']=('#8a4622','#5f3630'); C['k4']=('#fbeeda','#f2e4d0'); KEY['k1']=('#5f2a17','#2b1a1c')
+# a ginger cat, the hedgehog, the chicks
+C['k1']=('#e59a5f','#d9935f'); C['k2p']=('#c0703a','#975640'); C['k3']=('#a85a2c','#7d4431'); C['k4p']=('#fdf0dc','#f5e6cf'); C['k5']=('#f3b683','#f3bd86'); C['kl']=('#5f2a17','#3a2220'); KEY['k1']=('#5f2a17','#2b1a1c')
+C['u1']=('#8a6a47','#8a7658'); C['u2']=('#5b412a','#51483a'); C['u3']=('#dcbf91','#d3c09b'); KEY['u1']=KEY['u2']=('#33260f','#171f1b')
+C['b2p']=C['b2']
+for a in('k1','u1','u2','p1','e1','g1','n1'): C[a+'p']=C[a]
 def css(night,used=None,kw=1.1):
     i=1 if night else 0; o=''
     for c,v in C.items():

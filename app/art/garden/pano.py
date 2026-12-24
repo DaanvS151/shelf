@@ -132,19 +132,19 @@ steps((234,284,21)); steps((1462,272,16),(1452,285,21))
 # 0-560
 F.put('tortoise',296,238,.31); F.put('stones',404,288,.52); F.put('hosta',18,298,.60); F.put('nasturt',478,280,.46)
 # 560-1010
-F.put('hearts',596,288,.60); F.put('rosette',742,290,.52); F.put('stones',778,292,.46); F.put('tuft',892,296,.62,0,True); F.put('daisies',940,294,.56)
+F.put('hearts',596,283,.60); F.put('rosette',742,290,.52); F.put('stones',778,292,.46); F.put('tuft',892,296,.62,0,True); F.put('daisies',940,294,.56)
 # 1010-1330 the bench under the lights, with a book left on it
 F.put('bench',1130,168,.80); F.put('lavender',1262,284,.56,3); F.put('stones',1296,293,.44)
 # 1330-1830 a cat before the glasshouse, a watering can
 F.put('pot',1408,282,.56); F.put('nasturt',1408,254,.36); F.put('can',1340,276,.42,0,True)
-F.put('catwalk',1700,203,.41); F.put('hearts',1572,294,.50,0,True); 
+F.put('catsit',1707,282,.42); F.put('hearts',1572,288,.50,0,True); 
 # 1830-2140
 F.put('nasturt',1880,284,.46,0,True); F.put('stones',1990,292,.52); F.put('tuft',2060,296,.58)
 # 2140-2706 guineafowl and her chicks
 F.put('hosta',2150,296,.54); F.put('lemontree',2404,254,.72); F.put('daisies',2352,296,.52); F.put('rosette',2434,294,.40)
-F.put('guinea',2498,182,.40,0,True); F.put('chick',2594,252,.30,0,True); F.put('chick',2628,257,.27,0,True); F.put('chick',2663,252,.29,0,True)
+F.put('guinea',2498,182,.40,0,True); F.put('chick',2622,252,.30,0,True); F.put('chick',2656,257,.27,0,True); F.put('chick',2690,252,.29,0,True)
 # 2706-3200
-F.put('hearts',2772,292,.54); F.put('birdbath',2968,274,.74); F.put('frog',2878,242,.32,0,False); F.put('stones',2866,294,.46); F.put('hosta',3052,296,.50); F.put('daisies',3150,294,.54,0,True)
+F.put('hearts',2772,287,.54); F.put('birdbath',2968,274,.74); F.put('frog',2880,236,.32,0,False); F.put('stones',2856,293,.46); F.put('hosta',3052,296,.50); F.put('daisies',3150,294,.54,0,True)
 # 3200-3600
 F.put('nasturt',3216,284,.46); F.put('hedgehog',3424,238,.33); F.put('stones',3530,290,.50,0,True); F.put('tuft',3388,296,.52); F.put('snail',3512,271,.30)
 # ------------------------------------------------------------------- lamps on a string, and what flies at night

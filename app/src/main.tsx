@@ -18,6 +18,7 @@ import './styles/looks/lamplight.css';
 import './styles/looks/garden.css';
 import './styles/looks/paper.css';
 import './styles/looks/karoo.css';
+import './styles/looks/simple.css';
 
 dress();
 

@@ -132,8 +132,8 @@ def shore():
     return L,W,26
 def seal():
     """a rosette: where you are"""
-    F=Fig(); k=14; d=''; q=[(20+17*math.cos(i*2*math.pi/k),20+17*math.sin(i*2*math.pi/k)) for i in range(k)]
-    d=f'M{n(q[0][0])} {n(q[0][1])}'+''.join(f'A4 4 0 0 1 {n(q[(i+1)%k][0])} {n(q[(i+1)%k][1])}' for i in range(k))+'Z'; F.f('seal',d); return [F],40,40
+    F=Fig(); k=14; q=[(17*math.cos(i*2*math.pi/k),17*math.sin(i*2*math.pi/k)) for i in range(k)]
+    d=f'M{n(q[0][0])} {n(q[0][1])}'+''.join(f'A4 4 0 0 1 {n(q[(i+1)%k][0])} {n(q[(i+1)%k][1])}' for i in range(k))+'Z'; F.f('seal',d); return [At(F,28,28)],56,56   # with room for the shadow
 P2=dict(DAY=D,NIGHT=N)
 D.update(wall='#94cddd',c3='#dff1ee',c3c='#b3d9e0',c2='#bbe1e9',c2c='#8fc6d5',r2='#bbe1e9',r3='#dff1ee',r4='#fdf1d4',leaf='#fffdf6',leaf2='#e9e0cd',d1='#8cc9d2',d1c='#5da8b5',d2='#5aafbb',d2c='#3b8d9c',d3='#3c93a5',b1='#4aa7b6',b2='#1f6580',seal='#ffd45c')
 N.update(wall='#15323d',c3='#7d4563',c3c='#a55a6d',c2='#48395a',c2c='#74496a',r2='#48395a',r3='#8a4865',r4='#d9705f',leaf='#f3c7a2',leaf2='#c98d7c',d1='#2f5566',d1c='#4f7b88',d2='#21424f',d2c='#3f6573',d3='#193541',b1='#3a5f74',b2='#1d4755',seal='#ffc58c')

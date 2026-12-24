@@ -107,18 +107,29 @@ def hills(name,c):
     s+=f'<path fill="url(#a)" d="{path(f1)}"/>'
     cuts,caps=hatch(far,f1,7,1); s+=f'<g fill="none" stroke="{c["cut"]}" stroke-linecap="round"><path stroke-width="2.2" opacity="{c["cuto"]}" d="{cuts}"/><path stroke-width="2.8" opacity="{c["capo"]}" d="{caps}"/></g>'
     s+=f'<path fill="url(#b)" d="{path(f2)}"/>'+tufts(21,f2,3,16,120,c['bush2'],.5,.8)
-    s+=house(330,H-f3(330)+2,1.0,c)+pump(520,H-f3(520)+3,1.3,c['wp'],c)+dam(578,H-f3(578)+3,.9,c['dam'],c['rim'])
-    s+=pump(2150,H-f3(2150)+3,1.35,c['wp'],c)+dam(2085,H-f3(2085)+3,.9,c['dam'],c['rim'])
+    s+=house(330,H-f3(330)+2,1.0,c)+pump(520,H-f3(520)+3,1.3,c['wp'],c)+dam(578,H-f3(578)+2,1.15,c['dam'],c['rim'])
+    s+=pump(2150,H-f3(2150)+3,1.35,c['wp'],c)+dam(2085,H-f3(2085)+2,1.15,c['dam'],c['rim'])
     s+=f'<path fill="url(#c)" d="{path(f3)}"/>'
     s+=fence(1560,2620,c['wp'])+sheep(((1905,1.1,1),(1938,.95,-1),(1990,1.15,1),(2250,1.05,-1),(2282,.9,1),(2330,1.1,-1),(690,.95,1),(722,1.05,-1)),c)
     s+=tufts(5,f3,1,14,230,c['bush3'],.75)
     s+=aloe(1255,H-f3(1255)+9,1.0,c['al'],c['bl'])+aloe(1296,H-f3(1296)+10,.66,c['al'],c['bl'])+aloe(3120,H-f3(3120)+10,.95,c['al'],c['bl'])+aloe(2560,H-f3(2560)+9,.72,c['al'],c['bl'])
-    s+=f'<path fill="{c["4"]}" d="{path(f4)}"/>'+tufts(9,f4,-.5,1.2,60,c['4'],1,1.25)+'</svg>'
+    s+=f'<path fill="{c["4"]}" d="{path(f4)}"/></svg>'
     open(OUT+name,'w').write(s); print(name,len(s))
-hills('horizon-night.svg',{'1':('#7c3a50','#9c4a49'),'2':('#4c2745','#5a2c42'),'3':('#301c36','#2a1830'),'4':'#1d1424','cut':'#54263f','cuto':.55,'capo':.6,'bush2':'#2f1a34','bush3':'#1d1024',
- 'hw':'#51304a','hr':'#170d1b','door':'#24132a','win':'#ffc866','lit':1,'wp':'#1a0f1e','dam':'#4a2b46','rim':'#8f5a63','al':'#170d1b','bl':'#e8633a','tree':'#1a0f1e','sheep':'#b98f92','face':'#2a1830'})
+hills('horizon-night.svg',{'1':('#6c3150','#95464a'),'2':('#4c2745','#5a2c42'),'3':('#301c36','#2a1830'),'4':'#1d1424','cut':'#4a2140','cuto':.55,'capo':.6,'bush2':'#2f1a34','bush3':'#1d1024',
+ 'hw':'#51304a','hr':'#170d1b','door':'#24132a','win':'#ffc866','lit':1,'wp':'#1a0f1e','dam':'#3a1f3c','rim':'#9a626c','al':'#170d1b','bl':'#e8633a','tree':'#1a0f1e','sheep':'#b98f92','face':'#2a1830'})
 hills('horizon-day.svg',{'1':('#c98d80','#ddb09a'),'2':('#b4623f','#c98058'),'3':('#a08c55','#b39c66'),'4':'#f7e7d5','cut':'#8f4f46','cuto':.42,'capo':.5,'bush2':'#8a4a30','bush3':'#68703f',
  'hw':'#fdf6ea','hr':'#8d3518','door':'#5f3a2a','win':'#4c5f66','lit':0,'wp':'#4b3a2e','dam':'#c9c2b4','rim':'#8f8a80','al':'#4a5a38','bl':'#c63a14','tree':'#5a6a40','sheep':'#fffaf0','face':'#4b3a2e'})
+def ridge(name,c):
+    """the edge under the strip of sky on the pages further in: far koppies, and the ground the page is made of: what goes by fades into it"""
+    w,h=920,26; t=lambda x,m,wd,hh,l,r: hh*max(0,1-max(0,abs(x-m)-wd)/(hh*(l if x<m else r)))**1.6
+    a=lambda x:9.5+1.1*math.sin(2*math.pi*x*2/w)+t(x,250,30,9,3,3.4)+t(x,318,3,7,3,2.6)+t(x,690,60,7.5,3.6,3)+t(x,60,4,6,4,4)+t(x,980,4,6,4,4)
+    b=lambda x:6+1.3*math.sin(2*math.pi*x/w+1)+.8*math.sin(2*math.pi*x*3/w)
+    line=lambda f,step:'M'+' '.join(f'{x} {n(h-f(x))}' for x in range(0,w+1,step))+f'V{h+14}H0Z'
+    s=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h+14}" width="{w}" height="{h+14}"><linearGradient id="g" x2="0" y1="{h}" y2="{h+14}" gradientUnits="userSpaceOnUse"><stop stop-color="{c[2]}"/><stop offset="1" stop-color="{c[2]}" stop-opacity="0"/></linearGradient><path fill="{c[0]}" d="{line(a,4).replace(f'V{h+14}',f'V{h}')}"/>'
+    s+=pump(846,h-b(846)+1,.21,c[1],c)+f'<path fill="url(#g)" d="{line(b,20)}"/></svg>'
+    open(OUT+name,'w').write(s); print(name,len(s))
+ridge('ridge-night.svg',('#5a2a4c','#1d1424','#1d1424'))
+ridge('ridge-day.svg',('#c98d80','#4b3a2e','#f7e7d5'))
 r=random.Random(11); s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420"><g fill="#fdf3e4">'
 def star(x,y,rad,o): return f'<circle cx="{n(x)}" cy="{n(y)}" r="{rad:.2f}" opacity="{o:.2f}"/>'
 for _ in range(120):

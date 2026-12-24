@@ -110,3 +110,35 @@ def use(i,x,y,s=1,r=0,flip=False):
     if r: t+=f'rotate({n(r)})'
     if s!=1 or flip: t+=f'scale({-s if flip else s:.3g} {s:.3g})'
     return f'<use href="#{i}" transform="{t}"/>'
+# ---------------------------------------------------------------- for the beasts: one soft silhouette, few shapes inside
+def limb(p,N=9,t0=0):
+    """a leg or a tail: points with a width, round at both ends"""
+    P=lambda i:p[max(0,min(len(p)-1,i))]; S=[]
+    for i in range(len(p)-1):
+        a,b,c,e=P(i-1),P(i),P(i+1),P(i+2)
+        for j in range(6):
+            t=j/6; S.append([.5*((2*b[k])+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-e[k])*t*t+(3*b[k]-a[k]-3*c[k]+e[k])*t**3) for k in range(3)])
+    S.append(list(p[-1])); S=S[int(t0*len(S)):]; L=[];R=[]; m=len(S)-1; pick=sorted({round(i*m/N) for i in range(N+1)})
+    for i in pick:
+        a,b=S[max(0,i-1)],S[min(m,i+1)]; l=math.hypot(b[0]-a[0],b[1]-a[1]) or 1; nx,ny=-(b[1]-a[1])/l,(b[0]-a[0])/l; x,y,w=S[i]; L.append((x+nx*w/2,y+ny*w/2)); R.append((x-nx*w/2,y-ny*w/2))
+    r0,r1=S[0][2]/2,S[-1][2]/2; R=R[::-1]
+    return smooth(L)+f'A{n(r1)} {n(r1)} 0 0 0 {nums(R[0])}'+smooth_join(R[0],R)+f'A{n(r0)} {n(r0)} 0 0 0 {nums(L[0])}Z'
+def blob(*p): return smooth(p,True)+'Z'
+def ear(x0,y0,x1,y1,tx,ty,b=2.5):
+    """a triangle with soft sides and a soft tip"""
+    ax,ay=tx+(x0-tx)*.13,ty+(y0-ty)*.13; bx,by=tx+(x1-tx)*.13,ty+(y1-ty)*.13
+    return f'M{nums((x0,y0))}Q{nums(((x0+tx)/2-b,(y0+ty)/2,ax,ay))}Q{nums((tx,ty,bx,by))}Q{nums(((x1+tx)/2+b,(y1+ty)/2,x1,y1))}Z'
+def rot(d_pts,a,cx,cy):
+    c,s=math.cos(math.radians(a)),math.sin(math.radians(a)); return [(cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c,*r) for x,y,*r in d_pts]
+def arc(x0,y0,x1,y1,sag,w=1.8):
+    mx,my=(x0+x1)/2,(y0+y1)/2+sag; return f'M{nums((x0,y0))}Q{nums((mx,my*2-(y0+y1)/2,x1,y1))}Q{nums((mx,my*2-(y0+y1)/2+w*1.6,x0,y0))}Z'
+def dot(x,y,r): return f'M{n(x-r)} {n(y)}a{n(r)} {n(r)} 0 1 0 {n(2*r)} 0a{n(r)} {n(r)} 0 1 0 {n(-2*r)} 0Z'
+def spike(x,y,a,L,w):
+    c,s=math.cos(a),math.sin(a); return f'M{nums((x-s*w/2,y+c*w/2))}Q{nums((x+c*L*.5-s*w*.32,y+s*L*.5+c*w*.32,x+c*L,y+s*L))}Q{nums((x+c*L*.5+s*w*.32,y+s*L*.5-c*w*.32,x+s*w/2,y-c*w/2))}Z'
+def sil(f,c,*d):
+    """one silhouette out of several pieces: the line runs only round the outside (c with a line, c+'p' the same colour without)"""
+    for k in(c,c+'p'):
+        for x in d: f.items.append([k,x,''])
+def inside(f,i,d,fn):
+    """what fn draws stays inside d"""
+    g=Fig(); fn(g); f.raw(f'<clipPath id="{i}"><path d="{d}"/></clipPath><g clip-path="url(#{i})">{g.body()}</g>')

@@ -101,7 +101,7 @@ def near(c,r):
     # 1 low roofs, a cat on one of them, and the clock high over them
     G(-46,84,66,50,44,wall=0,kind='t',rows=two,chim=ch(34,78)); E(60,72,150,40,wall=5,kind='s',cols=4,dorm=(.28,.72),ri=1)
     G(212,92,68,54,38,wall=2,kind='s',rows=two)
-    m.put(0,0,at(392,H-79,.72,cat_walk(c))); E(298,82,200,52,wall=1,kind='t',cols=5,dorm=(.2,.8),chims=[ch(456,80,14,24,3)])
+    m.put(0,0,at(392,H-81.500,.72,cat_walk(c))); E(298,82,200,52,wall=1,kind='t',cols=5,dorm=(.2,.8),chims=[ch(456,80,14,24,3)])
     G(508,104,64,52,42,wall=3,kind='s',half=1,rows=two)
     m.put(0,0,clocktower(622,B,c,r,62,172,1.32,weathercock(c,c.ink)))
     G(730,126,74,58,48,wall=4,kind='s',rows=two,attic=2,chim=ch(806,116,13,24,2,smoke=.7))

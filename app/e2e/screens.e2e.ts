@@ -115,6 +115,7 @@ test('another design is put on at once, and is still there the next time', async
     ['Garden', 'garden'],
     ['Paper', 'paper'],
     ['Karoo', 'karoo'],
+    ['Simple', 'simple'],
   ]) {
     await designs.getByRole('button', { name }).tap();
     await expect(root).toHaveAttribute('data-look', key);
@@ -122,12 +123,12 @@ test('another design is put on at once, and is still there the next time', async
     expect(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   await phone.reload();
-  await expect(root).toHaveAttribute('data-look', 'karoo');
+  await expect(root).toHaveAttribute('data-look', 'simple');
   await designs.getByRole('button', { name: 'Rooftops' }).tap();
   await expect(root).toHaveAttribute('data-look', 'study');
 });
 
-for (const look of ['study', 'lamplight', 'garden', 'paper', 'karoo'])
+for (const look of ['study', 'lamplight', 'garden', 'paper', 'karoo', 'simple'])
   test(`what stands on the drawings can be read: ${look}`, async ({ phone }) => {
     test.slow();
     if (look !== 'study') await phone.addInitScript((key) => localStorage.setItem('look', key), look);

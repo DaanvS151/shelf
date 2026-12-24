@@ -9,7 +9,7 @@ class Pic:
     def __init__(s,w,h): s.w,s.h=w,h; s.defs={}; s.out=[]; s.n=0
     def sym(s,name):
         if name not in s.defs:
-            fn=figs.ALL[name]; f,box=fn(0); s.defs[name]=(chr(97+len(s.defs)%26)+str(len(s.defs)),shrink(f.body(),1,name not in('sunbird','cat','catwalk','chick','snail','tortoise','lamp','seedling')),f.cmds())
+            fn=figs.ALL[name]; f,box=fn(0); s.defs[name]=(chr(97+len(s.defs)%26)+str(len(s.defs)),shrink(f.body(),1,name not in('sunbird','catsit','chick','snail','tortoise','lamp','seedling','guinea','chameleon','hedgehog','frog')),f.cmds())
         return s.defs[name]
     def put(s,name,x,y,sc=1,r=0,flip=False,cls=''):
         i,_,k=s.sym(name); s.n+=k; u=use(i,x,y,sc,r,flip); s.out.append(u.replace('<use',f'<use class="{cls}"') if cls else u); return s

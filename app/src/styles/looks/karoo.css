@@ -67,16 +67,22 @@
   --land-night: url('./karoo/horizon-night.svg');
   --stars-night: url('./karoo/stars.svg');
   --cross-night: url('./karoo/cross.svg');
+  --cutting-night: url('./karoo/bar-night.svg');
+  --ridge-night: url('./karoo/ridge-night.svg');
   --dusk-night: linear-gradient(to top, #bf5a3d 22px, #a3453f 46px, #7a3a53 80px, #4d2d58 126px, #2d2350 184px, #1b1838 276px, #141330 620px);
   --land: url('./karoo/horizon-day.svg');
   --stars: none;
   --cross: none;
+  --cutting: url('./karoo/bar-day.svg');
+  --ridge: url('./karoo/ridge-day.svg');
   --beside: 0px; /* the width of the stars next to a title */
   --dusk: linear-gradient(to top, #f8dcb0 22px, #f4dfbd 60px, #dcdcc8 110px, #b6d0cc 176px, #8fbac6 270px);
   --at: 0px;
   --tall-land: 124px; /* the hills themselves are about half of that */
 
   --aloe: light-dark(#5d6d43, #6f8450);
+  --mist: light-dark(rgb(247 231 213 / 0.45), rgb(29 20 36 / 0.8));
+  --sky-low: light-dark(#a9ccce, #2d2350);
   --earth: light-dark(#87371c, #6b2a18); /* the bar */
   --earth-edge: light-dark(#c06a42, #b85a34);
   --on-earth: #fff6e6;
@@ -87,6 +93,8 @@
     --land: var(--land-night);
     --stars: var(--stars-night);
     --cross: var(--cross-night);
+    --cutting: var(--cutting-night);
+    --ridge: var(--ridge-night);
     --beside: 100px;
     --dusk: var(--dusk-night);
   }
@@ -96,6 +104,8 @@
   --land: var(--land-night);
   --stars: var(--stars-night);
   --cross: var(--cross-night);
+  --cutting: var(--cutting-night);
+  --ridge: var(--ridge-night);
   --dusk: var(--dusk-night);
 }
 @media (max-width: 899px) {
@@ -176,6 +186,9 @@
 :root[data-look='karoo'] main:has(.scanfor) > .wall--plain .page--head {
   padding-bottom: 62px;
 }
+:root[data-look='karoo'] .scanfor + h1 {
+  margin-top: 16px;
+}
 :root[data-look='karoo'] .wall--plain + .page {
   padding-top: 8px;
 }
@@ -212,7 +225,7 @@
   :root[data-look='karoo'] :is(.wall--book, .wall--thing) .topbar::after {
     position: absolute;
     top: 3px;
-    right: 76px;
+    right: calc(max(8px, (100% - 760px) / 2 + 8px) + 60px);
     width: 74px;
     height: 47px;
   }
@@ -244,29 +257,46 @@
 :root[data-look='karoo'] .topbar h1 {
   font-size: 23px;
 }
-/* On the pages further in there is a strip of the sky, and it stays while the land goes by. */
+/* On the pages further in there is a strip of the sky with its own low horizon, and it stays while the page goes by behind it. */
 :root[data-look='karoo'] :is(main, .review) > .topbar {
-  min-height: 62px;
-  border-radius: 0 0 30px 30px;
-  background: linear-gradient(var(--wall), light-dark(#a9ccce, #2d2350));
+  min-height: 60px;
+  background: linear-gradient(var(--wall), var(--sky-low));
   color: var(--on-wall);
 }
 :root[data-look='karoo'] main > .topbar:has(+ :is(.orders, .beside--shelves)) {
-  border-radius: 0;
   background: var(--wall);
 }
+:root[data-look='karoo'] :is(main > .topbar:not(:has(+ :is(.wall, .orders, .beside--shelves))), .review > .topbar, .orders, .wall--slim, .chat:not(:has(.opening)) .chat__top)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(100% - 2px) 0 auto;
+  height: 40px;
+  background:
+    var(--ridge) 100% 0 / 920px 40px repeat-x,
+    linear-gradient(var(--sky-low) 2px, light-dark(#e3dcc0, #7a3a53) 11px, light-dark(#f8d8a6, #c05c3e) 20px) 0 0 / 100% 22px no-repeat;
+  pointer-events: none;
+}
+:root[data-look='karoo'] main.report > .topbar::after {
+  content: none;
+}
+:root[data-look='karoo'] main > .topbar + .page {
+  padding-top: 44px; /* clear of the hills */
+}
+:root[data-look='karoo'] .orders + * {
+  margin-top: 16px;
+}
 :root[data-look='karoo'] .beside--shelves {
-  background: linear-gradient(var(--wall), light-dark(#a9ccce, #2d2350));
+  background: var(--wall); /* the sky behind the books goes on from here */
   color: var(--on-wall);
 }
 :root[data-look='karoo'] main > .topbar :is(p, .partof, .topbar__count) {
   color: var(--on-wall-2);
 }
 :root[data-look='karoo'] .orders {
-  top: calc(61px + max(0px, env(safe-area-inset-top) - 6px));
-  padding-bottom: 14px;
-  border-radius: 0 0 34px 34px;
-  background: linear-gradient(var(--wall), light-dark(#a9ccce, #2d2350));
+  top: calc(59px + max(0px, env(safe-area-inset-top) - 6px));
+  padding-bottom: 10px;
+  background: linear-gradient(var(--wall), var(--sky-low));
 }
 :root[data-look='karoo'] .orders .choice {
   background: light-dark(rgb(255 250 240 / 0.5), rgb(255 243 226 / 0.13));
@@ -276,6 +306,13 @@
 }
 :root[data-look='karoo'] .page {
   gap: 34px;
+  padding-bottom: 58px; /* the last words clear of the stones on the bar */
+}
+:root[data-look='karoo'] .section > p + .sets {
+  margin-top: 16px;
+}
+:root[data-look='karoo'] :is(.page .hint, .page > p) {
+  text-wrap: pretty;
 }
 :root[data-look='karoo'] .section > header {
   margin-bottom: 14px;
@@ -295,7 +332,7 @@
   margin-bottom: 10px;
   border-radius: 126px 126px 0 0; /* a round window; its ground is the page */
   background:
-    var(--land) -1212px calc(100% + 2px) / auto 150px repeat-x,
+    var(--land) -1221px calc(100% + 2px) / auto 150px repeat-x,
     var(--stars) 50% 0,
     var(--dusk) 0 0 / 100% calc(100% - 6px) no-repeat var(--bg);
 }
@@ -314,7 +351,8 @@
 }
 /* The room is a picture with an edge of its own, and it stands in front of the land: nothing of the one is mixed into the other. */
 :root[data-look='karoo'] .hero {
-  --sky: calc(128px + env(safe-area-inset-top));
+  --sky: calc(134px + env(safe-area-inset-top));
+  --at: 22px; /* the wind pump clear of the title */
   padding: var(--sky) 12px 0;
   background:
     linear-gradient(var(--bg) 0 0) 0 calc(var(--sky) + 9px) / 100% 6px no-repeat, /* over the lower edge of the land */
@@ -381,8 +419,7 @@
   margin-top: 12px;
 }
 :root[data-look='karoo'] .wall--slim {
-  background: var(--wall);
-  border-radius: 0 0 30px 30px;
+  background: linear-gradient(var(--wall), var(--sky-low));
 }
 :root[data-look='karoo'] .wall__ask {
   --behind: var(--card);
@@ -579,7 +616,7 @@
   font-weight: 400;
 }
 :root[data-look='karoo'] .results {
-  padding-top: 14px;
+  padding-top: 34px;
 }
 :root[data-look='karoo'] .results__perhaps {
   padding: 6px 0 14px;
@@ -592,7 +629,7 @@
 }
 @media (min-height: 561px) {
   :root[data-look='karoo'] .letters {
-    top: calc(134px + env(safe-area-inset-top)); /* under the sky */
+    top: calc(152px + env(safe-area-inset-top)); /* under the hills */
   }
 }
 :root[data-look='karoo'] .letters b {
@@ -684,8 +721,22 @@
 
 :root[data-look='karoo'] .nav {
   border: 0;
-  background: linear-gradient(var(--earth-edge) 3px, transparent 3px, transparent 6px, rgb(0 0 0 / 0.16) 6px 7px, transparent 7px), var(--earth);
-  box-shadow: 0 -5px 16px light-dark(rgb(92 44 20 / 0.13), rgb(8 4 12 / 0.55));
+  background: none;
+}
+/* Stones, vygies and a meerkat along the edge, the layers of the earth below it (art/karoo/bar.py). */
+:root[data-look='karoo'] .nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -36px 0 0;
+  background: 
+    var(--cutting) 50% 0 / 920px 104px repeat-x,
+    linear-gradient(transparent 60px, var(--earth) 60px),
+    linear-gradient(transparent 2px, var(--mist) 32px); /* what goes by fades before it is behind the stones */
+  pointer-events: none;
+}
+:root[data-look='karoo'] .app:has(.twin) > .nav {
+  --mist: transparent;
 }
 :root[data-look='karoo'] .nav a {
   color: var(--on-earth-2);
@@ -705,26 +756,26 @@
 :root[data-look='karoo'] .nav a:not(.nav__ask)[aria-current='page'] > span {
   color: #2b1409;
 }
-/* Where you are, the sun is. */
+/* Where you are, the sun is, low above the ground. */
 :root[data-look='karoo'] .nav a:not(.nav__ask)[aria-current='page']::before {
   inset: auto;
-  top: calc(50% - 28px);
+  top: calc(50% - 35px);
   left: 50%;
-  width: 56px;
-  height: 32px;
-  margin: 0 0 0 -28px;
-  border-radius: 16px;
-  background: #f5b34d;
+  width: 64px;
+  height: 46px;
+  margin: 0 0 0 -32px;
+  background: url('./karoo/sun.svg') 50% / 100% 100% no-repeat;
   clip-path: none;
 }
 :root[data-look='karoo'] .nav__badge {
   z-index: 2;
 }
+/* The round button lies among the stones of a koppie. */
 :root[data-look='karoo'] .nav__ask > span {
   position: relative;
   min-width: 58px;
   height: 58px;
-  margin-top: -29px;
+  margin-top: -30px; /* the word on one line with the others */
   border-radius: 29px;
   background: var(--earth);
   box-shadow: 0 0 0 4px var(--earth-edge);
@@ -734,6 +785,12 @@
 }
 
 @media (min-width: 900px) {
+  :root[data-look='karoo'] .nav {
+    background: linear-gradient(to left, var(--earth-edge) 3px, transparent 3px), var(--earth);
+  }
+  :root[data-look='karoo'] .nav::before {
+    content: none;
+  }
   :root[data-look='karoo'] .nav__ask > span {
     margin-top: 0;
   }
@@ -747,6 +804,9 @@
 :root[data-look='karoo'] .sheet__panel {
   padding-inline: 20px;
   border-radius: 34px 34px 0 0;
+}
+:root[data-look='karoo'] .sheet__panel {
+  max-height: min(93dvh, 900px);
 }
 :root[data-look='karoo'] .sheet__panel > header {
   padding-top: 20px;
@@ -792,6 +852,40 @@
 :root[data-look='karoo'] .toast--bad button {
   color: #fff;
 }
+/* Who you talk to: all of it is seen at once, on a lower screen too. */
+:root[data-look='karoo'] .sheet__panel:has(> .company) > header h2 {
+  font-size: min(27px, 5.9vw);
+}
+@media (max-height: 800px) {
+  :root[data-look='karoo'] .sheet__panel:has(> .company) {
+    max-height: 96dvh;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  :root[data-look='karoo'] .sheet__panel:has(> .company) > header {
+    padding-block: 12px 6px;
+  }
+  :root[data-look='karoo'] .company {
+    gap: 13px;
+  }
+  :root[data-look='karoo'] .company__people {
+    gap: 14px 6px;
+  }
+}
+@media (max-width: 480px) and (max-height: 800px) {
+  /* five in a row instead of four, so there is one row less */
+  :root[data-look='karoo'] .company__people {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 2px;
+    margin-inline: -6px;
+  }
+  :root[data-look='karoo'] .company__people button {
+    font-size: 13px;
+  }
+  :root[data-look='karoo'] .company__people img {
+    width: 56px;
+    height: 56px;
+  }
+}
 @media (min-width: 900px) {
   :root[data-look='karoo'] .sheet__panel {
     border-radius: 34px;
@@ -833,6 +927,12 @@
 }
 :root[data-look='karoo'] .where > p {
   margin-top: 8px;
+}
+:root[data-look='karoo'] .where__shelf p {
+  margin-top: 4px;
+}
+:root[data-look='karoo'] :is(.where__shelf p, .set__text > :not(b), .wall__ask small, .askrow > span, .opening .chips > *) {
+  text-wrap: balance; /* no single word on a line of its own */
 }
 :root[data-look='karoo'] .where__find {
   padding: 15px 16px 15px 18px;
@@ -904,12 +1004,14 @@
   z-index: 1;
   color: var(--on-wall);
 }
-:root[data-look='karoo'] .chat:not(:has(.opening)) .chat__top {
-  border-radius: 0 0 30px 30px;
-}
 :root[data-look='karoo'] .chat__top {
   background: var(--wall);
   color: var(--on-wall);
+}
+:root[data-look='karoo'] .chat:not(:has(.opening)) .chat__top {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(var(--wall), var(--sky-low));
 }
 :root[data-look='karoo'] .chat__who small {
   color: var(--on-wall-2);
@@ -1097,7 +1199,8 @@
 
 /* Choosing them */
 :root[data-look='karoo'] .librarians__head .round {
-  background: color-mix(in srgb, var(--wall) 78%, transparent);
+  background: color-mix(in srgb, var(--wall) 90%, transparent);
+  color: var(--on-wall);
 }
 :root[data-look='karoo'] .cast {
   gap: 30px 14px;
@@ -1115,6 +1218,8 @@
 :root[data-look='karoo'] .cast__art > svg {
   top: 13px;
   left: 13px;
+  background: var(--action);
+  color: var(--on-action);
 }
 :root[data-look='karoo'] .cast__hear {
   top: 8px;
@@ -1134,7 +1239,15 @@
 :root[data-look='karoo'] .librarians__go {
   padding-bottom: 40px;
   border: 0;
-  border-radius: 30px 30px 0 0;
+}
+/* the faces go by behind it, softly */
+:root[data-look='karoo'] .librarians__go::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 28px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------------------------ the camera */
@@ -1177,7 +1290,13 @@
     color: var(--on-wall);
   }
   :root[data-look='karoo'] .lens .finder__none {
-    padding-block: 118px 26px;
+    align-content: start;
+    gap: 9px;
+    padding-block: 122px 26px;
+  }
+  :root[data-look='karoo'] .lens .goodphoto {
+    width: 214px;
+    margin-bottom: 4px;
   }
 }
 :root[data-look='karoo'] .lens:not(.is-open) .lens__panel {
@@ -1232,6 +1351,10 @@
   background: var(--soft);
   color: var(--ink);
 }
+/* The books by "Ask the book club" stand on wood. */
+:root[data-look='karoo'] .talkbutton:not(.talkbutton--tall) .voices {
+  background: linear-gradient(var(--board-edge) 1px, var(--board) 1px) 50% 100% / 100% 4px no-repeat;
+}
 :root[data-look='karoo'] .shutter {
   width: 78px;
   height: 78px;
@@ -1282,6 +1405,9 @@
 }
 :root[data-look='karoo'] .lens.is-blind .answer__trouble {
   color: light-dark(#8f230a, #ffc9b5);
+}
+:root[data-look='karoo'] .history .earlier__open b {
+  color: var(--ink);
 }
 :root[data-look='karoo'] :is(.verdicts li, .history li, .log > li > *) {
   border-color: var(--line);
@@ -1391,6 +1517,9 @@
 :root[data-look='karoo'] .looks button {
   border-color: transparent;
 }
+:root[data-look='karoo'] .looks small {
+  text-wrap: balance;
+}
 :root[data-look='karoo'] .looks button[aria-pressed='true'] {
   border-color: var(--action);
 }
@@ -1413,18 +1542,22 @@
   :root[data-look='karoo'] .opening .opening__print,
   :root[data-look='karoo'] .opening:has(.earlier) .opening__print {
     align-self: start;
-    width: min(24vw, 42dvh);
-    margin: 10px 0 0;
+    width: min(24vw, 40dvh);
+    margin: 14px 0 0;
+    box-shadow: 0 0 0 6px rgb(255 178 96 / 0.17), 0 0 0 13px rgb(255 178 96 / 0.09);
   }
   :root[data-look='karoo'] .chat__foot {
-    padding-bottom: 14px;
+    padding-bottom: 33px; /* clear of the aloes */
   }
   :root[data-look='karoo'] .librarians__go {
     padding-block: 10px;
     background: none;
   }
+  :root[data-look='karoo'] .librarians__go::before {
+    content: none;
+  }
   :root[data-look='karoo'] .finder__none h2 {
-    font-size: 24px;
+    font-size: 22px;
   }
   /* no room for the land as well as the words */
   :root[data-look='karoo'] .lens:not(.is-live, .is-open) .finder {
@@ -1432,7 +1565,16 @@
     --under: 90px;
   }
   :root[data-look='karoo'] .lens .finder__none {
-    padding-block: 114px 12px;
+    align-content: start;
+    gap: 4px;
+    max-width: 620px;
+    padding-block: 113px 0;
+  }
+  :root[data-look='karoo'] .lens .finder__none p {
+    max-width: none;
+  }
+  :root[data-look='karoo'] .lens .finder__none p ~ p {
+    display: none; /* it did not fit, and the button beside it says it too */
   }
 }
 /* The book club has a picture of its own there, so no land in front of their feet. */

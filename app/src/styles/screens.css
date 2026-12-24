@@ -922,6 +922,7 @@ svg.opinion,
 }
 .where__shelf p {
   color: var(--ink-2);
+  text-wrap: balance;
 }
 .where__end {
   white-space: nowrap;
@@ -1616,6 +1617,7 @@ svg.opinion,
 }
 .looks small {
   color: var(--ink-2);
+  text-wrap: balance;
   font: 13.5px/1.35 var(--ui);
 }
 .looks__card {
@@ -1631,7 +1633,7 @@ svg.opinion,
 .looks__card i {
   grid-column: 1 / -1;
   align-self: stretch;
-  background: var(--wall) 50% var(--night, 0%) / 100% 200%; /* the day picture above the night picture */
+  background: var(--wall) 50% var(--night, 0%) / 100% 204%; /* the day picture above the night picture, and nothing of the other at the edge */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .looks__card {
@@ -1655,6 +1657,9 @@ svg.opinion,
 }
 [data-look='karoo'] > .looks__card i {
   background-image: url('./looks/cards/karoo.webp');
+}
+[data-look='simple'] > .looks__card i {
+  background-image: url('./looks/cards/simple.webp');
 }
 .looks__card b {
   padding-left: 12px;

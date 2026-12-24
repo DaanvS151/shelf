@@ -798,6 +798,7 @@
   }
   .librarians__head > h1 {
     align-self: start;
+    pointer-events: none; /* it lies over the back button */
     position: relative;
     z-index: 1;
     margin-top: -46px;

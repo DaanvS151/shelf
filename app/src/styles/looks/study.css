@@ -105,7 +105,7 @@
   /* the sill at the bottom of a view: 12px */
   --sill: linear-gradient(var(--stone) 5px, var(--stone-low) 5px 11px, light-dark(#8196a3, #0b1420) 11px);
   /* round slates, 22 wide */
-  --scales: radial-gradient(circle at 11px 0, var(--hung) 9.4px, var(--hung-edge) 9.9px 10.9px, transparent 11.4px) 0 100% / 22px 12px repeat-x;
+  --scales: radial-gradient(circle at 11px 0, var(--hung) 9.4px, var(--hung-edge) 9.9px 10.9px, transparent 11.4px) 0 calc(100% + 1px) / 22px 13px repeat-x; /* a pixel lower than it shows, or the next row shines through */
   --hung: light-dark(#a5c8de, #1d3350);
   --hung-edge: light-dark(#5f86a3, #5c7c9c);
   --eaves: light-dark(#7fa3bd, #2c4766);
@@ -204,7 +204,7 @@
   padding-bottom: 112px;
 }
 :root[data-look='study'] .wall--plain {
-  --at: -1312px; /* roofs that stay low: there may be buttons over them */
+  --at: -1321px; /* roofs that stay low: there may be buttons over them */
 }
 :root[data-look='study'] .wall--plain .topbar + .page--head {
   padding-top: 2px;
@@ -215,6 +215,7 @@
   line-height: 0.98;
 }
 :root[data-look='study'] main:has(.scanfor) > .wall--plain h1 {
+  margin-top: 12px;
   padding-right: 0;
 }
 :root[data-look='study'] .page--head .button {
@@ -271,7 +272,7 @@
 :root[data-look='study'] :is(main > .topbar:not(:has(+ :is(.orders, .beside--shelves))), .review > .topbar, .orders, .wall--slim, .chat:not(:has(.opening)) .chat__top, .chat:has(.opening__room) .chat__top)::after {
   content: '';
   position: absolute;
-  inset: 100% 0 auto;
+  inset: calc(100% - 1px) 0 auto; /* no line of light at the join */
   height: 12px;
   background: var(--scales);
   pointer-events: none;
@@ -349,6 +350,9 @@
 :root[data-look='study'] .empty h2 {
   font-size: 36px;
   line-height: 1.02;
+}
+:root[data-look='study'] .page > .empty:not(:last-child) {
+  margin-bottom: 0; /* the button belongs to it */
 }
 /* An empty page is a window that stands open: on what you have not got yet, or on what you were looking for. */
 :root[data-look='study'] :is(main > .empty, main:not(:has(.wall)) .page > .empty, main:not(:has(.wall)) .list > .empty)::before {
@@ -643,7 +647,7 @@
 :root[data-look='study'] :is(.sets, .wides) {
   gap: 0;
   overflow: clip;
-  padding-top: 22px;
+  padding: 22px 0 6px;
   border-radius: 14px 14px 9px 9px;
   background:
     linear-gradient(var(--stone) 3px, var(--eaves) 3px) 0 0 / 100% 11px no-repeat,
@@ -912,13 +916,13 @@
   font-size: 30px;
 }
 :root[data-look='study'] .menu {
+  /* the sheet has its row of slates already */
   overflow: clip;
-  padding-top: 20px;
-  border-radius: 14px 14px 9px 9px;
-  background:
-    linear-gradient(var(--stone) 3px, var(--eaves) 3px) 0 0 / 100% 11px no-repeat,
-    radial-gradient(circle at 11px 0, var(--eaves) 9.4px, var(--hung-edge) 9.9px 10.9px, transparent 11.4px) 50% 11px / 22px 12px repeat-x,
-    var(--card);
+  margin-top: 8px;
+  padding-bottom: 3px;
+  border-radius: 20px 20px 6px 6px;
+  background: var(--card);
+  box-shadow: inset 0 -3px 0 light-dark(#cddae1, #2d435d);
 }
 :root[data-look='study'] .menu > * {
   min-height: 58px;
@@ -978,8 +982,8 @@
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 :root[data-look='study'] .wall--thing {
-  --at: -1290px;
-  --few-at: calc(100% - 64px) -8px;
+  --at: -1321px;
+  --few-at: calc(100% - 70px) 6px;
   padding-bottom: 116px;
 }
 :root[data-look='study'] .wall--thing h1 {
@@ -1105,12 +1109,16 @@
     var(--town) calc(-1 * min(53.9vw, 222px)) calc(100% - 10px) / auto min(47.6vw, 196px) repeat-x,
     var(--moon) calc(50vw - 208px) calc(100% - 138px) / 130px no-repeat,
     var(--stars) 50% 100% / 520px auto repeat-x,
-    var(--clouds) 50% calc(100% - 122px) / 560px auto no-repeat,
+    var(--clouds) 50% calc(100% - 100px) / 560px auto no-repeat,
     light-dark(linear-gradient(to top, #f8ecd2 30px, #e9e8dc 90px, #cfe1e5 150px, #a5c8de 236px), linear-gradient(to top, #54799f, #3d6189 74px, #274469 150px, #17263f 236px));
 }
 :root[data-look='study'] .opening > p:not(.hint) {
   font-size: 16.5px;
   line-height: 1.38;
+}
+/* no last word alone on a line */
+:root[data-look='study'] :is(.wall__ask small, .opening .chips > *) {
+  text-wrap: balance;
 }
 :root[data-look='study'] .opening .chips {
   gap: 6px;
@@ -1164,19 +1172,23 @@
   z-index: 2;
 }
 :root[data-look='study'] .earlier {
-  margin-top: 8px;
+  margin-top: 16px;
 }
 :root[data-look='study'] .earlier h3 {
   margin-bottom: 7px;
   color: var(--ink);
   font-size: 24px;
 }
+:root[data-look='study'] .earlier__open b {
+  color: var(--ink);
+}
 :root[data-look='study'] .earlier li {
   margin-bottom: 7px;
-  padding: 4px 14px 4px 12px;
+  padding: 4px 14px 7px 12px;
   border: 0;
-  border-radius: 18px 18px 8px 8px;
+  border-radius: 18px 18px 6px 6px;
   background: var(--card);
+  box-shadow: inset 0 -3px 0 light-dark(#cddae1, #2d435d);
 }
 
 /* Talking */
@@ -1259,9 +1271,19 @@
   box-shadow: 0 3px 12px rgb(6 12 20 / 0.45);
 }
 
+/* On a short screen both lines about the club fit above the strip. */
+@media (max-height: 760px) and (orientation: portrait) {
+  :root[data-look='study'] .librarians__head > .clubroom {
+    height: min(57vw, 42svh);
+  }
+  :root[data-look='study'] .librarians .page {
+    gap: 34px;
+    padding-top: 20px;
+  }
+}
 /* Choosing them */
 :root[data-look='study'] .librarians__head .round {
-  background: rgb(17 27 41 / 0.78);
+  background: radial-gradient(circle, rgb(17 27 41 / 0.82) 20.5px, transparent 21px); /* clear of the corner */
   color: #f8f1df;
 }
 :root[data-look='study'] .librarians__head > h1 {
@@ -1282,7 +1304,18 @@
   outline: 4px solid #ffca70;
   outline-offset: 2px;
 }
+/* the tick and the voice stand on the sill, clear of the arch */
+:root[data-look='study'] .cast__art > svg {
+  top: auto;
+  bottom: 14px;
+  left: 14px;
+  background: var(--lamp);
+  color: var(--on-lamp);
+}
 :root[data-look='study'] .cast__hear {
+  top: 0;
+  right: 6px;
+  margin-top: calc(100% - 50px); /* the picture is as high as it is wide */
   background: rgb(17 27 41 / 0.76);
 }
 :root[data-look='study'] .cast b {
@@ -1297,15 +1330,76 @@
   font: 450 16px/1.45 var(--ui);
 }
 :root[data-look='study'] .librarians__go {
+  padding-top: 24px;
   padding-bottom: 44px;
   border: 0;
-  border-radius: 26px 26px 0 0;
+  background: var(--sill) 0 0 / 100% 12px no-repeat var(--bg);
 }
 
+:root[data-look='study'] .company__people button {
+  gap: 8px;
+}
+:root[data-look='study'] .company__people [aria-pressed='true'] img {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4.5px var(--lamp); /* the light is on */
+}
 :root[data-look='study'] .company__people img {
-  height: 66px;
+  width: 57px;
+  height: 63px;
   border-radius: 30px 30px 7px 7px;
   object-fit: cover;
+}
+
+/* Fourteen of them fill three rows of five, so that everything below them is in sight. */
+@media (max-width: 639px) {
+  :root[data-look='study'] .company__people {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px 2px;
+  }
+}
+:root[data-look='study'] .company__people svg {
+  right: -5px;
+}
+/* What you do here stays in sight when the rest is too long for the screen. */
+:root[data-look='study'] .company > .button {
+  position: sticky;
+  bottom: -8px;
+  z-index: 1;
+}
+:root[data-look='study'] .company > .button::before {
+  content: '';
+  position: absolute;
+  inset: -12px -20px;
+  background: linear-gradient(transparent, var(--bg)) 0 0 / 100% 12px no-repeat, linear-gradient(var(--bg), var(--bg)) 0 100% / 100% 12px no-repeat;
+  pointer-events: none;
+}
+@media (max-height: 840px) and (orientation: portrait) {
+  :root[data-look='study'] .sheet__panel:has(.company) {
+    max-height: 93dvh;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  :root[data-look='study'] .sheet__panel:has(.company) > header {
+    padding-top: 10px;
+  }
+  :root[data-look='study'] .company {
+    gap: 10px;
+  }
+  :root[data-look='study'] .company__people {
+    row-gap: 8px;
+  }
+  :root[data-look='study'] .company__people button {
+    gap: 6px;
+  }
+  :root[data-look='study'] .company__people img {
+    width: 54px;
+    height: 59px;
+  }
+}
+
+@media (max-width: 400px) {
+  :root[data-look='study'] .company__people img {
+    width: 49px;
+    height: 54px;
+  }
 }
 
 /* ------------------------------------------------------------------------ the camera */
@@ -1330,7 +1424,7 @@
   color: var(--on-wall);
 }
 :root[data-look='study'] .lens .finder {
-  --at: -1312px;
+  --at: -1321px;
 }
 :root[data-look='study'] .shooting .finder {
   --at: calc(100vw - 1330px);
@@ -1344,6 +1438,11 @@
 }
 :root[data-look='study'] .lens:not(.is-live, .is-open) .lens__panel {
   background: var(--bg);
+}
+/* the books that listen stand on a board like all the others */
+:root[data-look='study'] .talkbutton .voices {
+  padding-bottom: 6px;
+  background: linear-gradient(var(--board-edge) 1px, var(--board) 1px) 50% 100% / 100% 6px no-repeat;
 }
 /* over a real picture only the ridge of the roof */
 :root[data-look='study'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray)::before {
@@ -1380,6 +1479,12 @@
   }
   :root[data-look='study'] .lens .finder__none p {
     line-height: 1.35;
+  }
+}
+@media (width < 390px) {
+  :root[data-look='study'] .lens__controls.is-ways .button {
+    padding-inline: 12px;
+    gap: 8px;
   }
 }
 @media (min-height: 761px) {
@@ -1568,6 +1673,10 @@
 
 /* ------------------------------------------------------------------ choosing a design */
 
+/* no last word alone on a line */
+:root[data-look='study'] .looks small {
+  text-wrap: balance;
+}
 :root[data-look='study'] .looks button {
   border-color: transparent;
 }
@@ -1630,12 +1739,18 @@
   :root[data-look='study'] .chat__foot {
     padding-bottom: 14px;
   }
+  :root[data-look='study'] .librarians__head > h1 {
+    pointer-events: none; /* it lies over the way back */
+  }
   :root[data-look='study'] .librarians__go {
     padding-block: 10px;
     background: none;
   }
 }
 /* The book club has a picture of its own there, so no town in front of their feet. */
+:root[data-look='study'] .opening__room {
+  height: min(63vw, 38dvh, 560px);
+}
 :root[data-look='study'] .opening__room ~ h2 {
   margin-top: 26px;
 }

@@ -1916,6 +1916,7 @@ li.is-marked .chip {
 }
 .set__text span {
   color: var(--ink-2);
+  text-wrap: balance;
   font-size: 14.5px;
 }
 .set > svg {
@@ -1929,7 +1930,8 @@ li.is-marked .chip {
 .choicerow > span {
   font-weight: 600;
 }
-.choicerow + .sets {
+.choicerow + .sets,
+.section > p + .sets {
   margin-top: 14px;
 }
 .about-line {
@@ -2019,6 +2021,9 @@ li.is-marked .chip {
 }
 
 /* History: the photo, what it was, and whether we have it now. */
+.history .earlier__open b {
+  color: var(--ink);
+}
 .history .earlier {
   max-width: none;
   margin-top: 0;

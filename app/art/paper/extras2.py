@@ -115,8 +115,8 @@ def crest(W,l,end):
         if c: F.l(c,1.5,cc,o=.9)
         L.append(Sheet(F,1.8))
     return L,W,end
-def bar(): return crest(240,(('b1',48,8,5,0,None),('b2',60,16,6.5,22,'b2c')),26)
-def shore(): return crest(240,(('b1',48,9,5,10,None),('page',60,16,6,30,None)),26)
+def bar(): return crest(240,(('b1',48,16,5,0,None),('b2',60,24,6.5,22,'b2c')),34) # room above for the shadow
+def shore(): return crest(240,(('b1',48,17,5,10,None),('page',60,24,6,30,None)),34)
 def deep():
     L,W,H=X.deep(); return L,W,H
 def floor():

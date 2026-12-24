@@ -338,6 +338,7 @@ test('the room is as you left it, whatever you did elsewhere', async ({ phone })
   // The page of an ornament draws in 3D too. A phone can only do that so many times, so it gives back what it used.
   await visit(`/item/${owl.id}`);
   await expect(phone.locator('.figure.is-ready canvas')).toBeVisible();
+  await phone.locator('.figure canvas').tap(); // only possible if it feels a finger
   const used = (await phone.locator('.figure canvas').elementHandle())!;
   await visit('/lent');
   await expect(phone.locator('.figure')).toBeHidden();

@@ -37,11 +37,7 @@ def pano(c):
         for _ in range(80): x=r.uniform(0,W-200); yy=y+r.uniform(5,h-4); g+=wedge(x,yy,x+r.uniform(50,180),yy,1.8)
         nx=fl[i+1] if i<3 else bg
         s+=P(c['ink'],k,opacity=.4 if L else .22)+P(mix(fl[i],'#c98a4a' if L else '#a87640',.3),g)
-        # the next board begins with a cut edge
         y+=h; s+=P(mix(fl[i],'#000000',.35 if L else .12),rect(0,y-2.4,W,2.6))
-    e=''
-    for _ in range(150): x=r.uniform(0,W-300); e+=wedge(x,F+160+r.uniform(-20,2),x+r.uniform(90,320),F+160+r.uniform(-3,3),r.uniform(3,7))
-    s+=P(bg,e)
     s+=P(c['ink'],rect(0,F-2,W,8),opacity=.45 if L else .25)
     # ------ the light, before what stands in it
     def lamp(x,h,r1,sd,w=3.4,q=.8): # x px, height cm

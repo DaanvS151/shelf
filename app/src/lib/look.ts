@@ -7,6 +7,7 @@ export const LOOKS = [
   { key: 'garden', name: 'Garden', line: 'Among proteas, by a glasshouse' },
   { key: 'paper', name: 'Paper', line: 'A pop-up book of old stories' },
   { key: 'karoo', name: 'Karoo', line: 'Koppies and a windmill at dusk' },
+  { key: 'simple', name: 'Simple', line: 'Calm and plain, only the books' },
 ] as const;
 
 export const lookNow = (): string => LOOKS.find(({ key }) => key === keep.get('look'))?.key ?? '';
