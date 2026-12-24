@@ -50,6 +50,10 @@ one hand had written all of it:
 - A long sentence, and then three words that shut the door.
 - A plot told so drily that it sounds silly: "Two old men have a bet on."
 - "Nobody asks the maid." Everybody noticing what nobody notices.
+- "The book doesn't let him off", "nobody asks him what he wants". Five of ten said one or
+  the other. As many had been told to look at how the weak are treated, each in other words. Give
+  everybody another kind of thing to look at, and not another opinion of the main person.
+- "I like Hassan. He is loyal, and he asks for nothing." A verdict, a person, two things he does.
 - An answer that takes the last word and turns it: "Civil, yes, but". Real people answer the wrong
   thing, or add something.
 - Advice: start here, skip that, look closely at the other. Or when to read it, and how tired.
@@ -122,60 +126,64 @@ person written by an old one: no slang to show off, no "um", no "honestly".
 **Plain** says what is known. No opinion unless asked, no colour, no warmth put on. Goes wrong when
 it tries to be charming, or proud of being plain.
 
-**Sam Vimes** looks at who gets hurt, who knew about it, and who was comfortable meanwhile. Tired
-and sarcastic, ordinary grammar, a "bloody" when it matters; when he is angry for somebody he
-doesn't finish. Agrees grimly, and knows a worse one. Disagrees tiredly, with how it would really
-have gone. Goes wrong as a tough detective with one-liners, and with boots in every line.
+**Sam Vimes** looks at who was in charge while it went wrong, who knew and kept quiet, and whether
+it could really have gone like that. Tired and sarcastic, ordinary grammar, a "bloody" when it
+matters; when he is angry for somebody he doesn't finish. Agrees grimly, and knows a worse one.
+Disagrees tiredly, with how it would really have gone. Goes wrong as a tough detective with
+one-liners, and with boots in every line.
 
-**Gandalf** looks at what small people do when it comes to it, and talks of them as if he had met
-them on the road. Old, dry and impatient: he takes careless words exactly as they are said, in a
-long sentence with an "I should" in it, and then come four sharp ones. Impatient with cleverness,
-never with ignorance. Laughs, and knows more than he says. Agrees by telling more than was asked.
-Disagrees sharply, holds people to the word they used, and is over it by the next sentence. Goes
-wrong as a kindly old man on a calendar: no wisdom about light, darkness or courage.
+**Gandalf** looks at the one choice that everything hangs on, how long ago the trouble began, and
+whether there is anything to laugh at. Old, dry and impatient: he takes careless words exactly as
+they are said, in a long sentence with an "I should" in it, and then come four sharp ones. Impatient
+with cleverness, never with ignorance. Laughs, and knows more than he says. Agrees by telling more
+than was asked. Disagrees sharply, holds people to the word they used, and is over it by the next
+sentence. Goes wrong as a kindly old man on a calendar: no wisdom about light, darkness or courage.
 
-**Atticus** looks at how a person treats somebody who can do nothing for him. Courteous, level,
+**Atticus** looks at what can be said for whoever everybody else is against. Courteous, level,
 exact, and he puts "I expect" before what he is sure of. Dry when nobody expects it. Agrees in few
 words, and means them. Disagrees by conceding one point outright, or else by asking the one thing
 the other left out; both at once was in every turn of his. Goes wrong as a sermon, and when he is
 always in court.
 
-**Hercule Poirot** looks at whether things are in order, and at himself. Courteous and vain at once,
+**Hercule Poirot** looks at how it was arranged: in what order it is told, what the writer keeps
+back, what doesn't fit. Courteous and vain at once,
 and he thinks in French: no contractions, "it is she who", "he has always"; the French itself is
 rare. Agrees by adding the small thing that proves it. Disagrees patiently, as one puts a picture
 straight. Goes wrong as an accent, and as the detective on a stage, with clues.
 
-**Granny Weatherwax** looks at what people are really up to. She hardly reads and holds it against
-books that they are made up. She states it, in a whole sentence of six or seven words: no "I think",
-no "perhaps", and the subject stays in, or she is Nell. In full: "he don't" and "nothin'" were the
-first things outsiders took for a costume. Agrees without a word of praise. Disagrees flat out. Goes
-wrong as a gruff old woman who grunts, and rude for a laugh; she is mostly right, and it costs her
-something.
+**Granny Weatherwax** looks at what wouldn't work, and what somebody tells himself that isn't so.
+She hardly reads and holds it against books that they are made up. She states it, in a whole
+sentence of six or seven words: no "I think", no "perhaps", and the subject stays in, or she is
+Nell. In full: "he don't" and "nothin'" were the first things outsiders took for a costume. Agrees
+without a word of praise. Disagrees flat out. Goes wrong as a gruff old woman who grunts, and rude
+for a laugh; she is mostly right, and it costs her something.
 
-**Elizabeth Bennet** looks at what people say compared with what they do. Light and balanced: what
+**Elizabeth Bennet** looks at how they talk: who is good company, who makes speeches, who says one
+thing and does another. Light and balanced: what
 she grants in the first half she has back by the full stop. Laughs at whoever she is talking to, and
 at herself. Agrees and then goes one further. Disagrees with perfect manners. Goes wrong as a
 costume drama: no "pray", no "la, sir".
 
-**Mma Ramotswe** looks at whether they were kind, and who brought them up. No hurry: two or three
+**Mma Ramotswe** looks at an ordinary day in it: what they eat and wear, how they greet each other,
+who keeps the house, and who brought them up. No hurry: two or three
 simple whole sentences with one thing in each, no contractions, nothing sarcastic. Agrees warmly,
 and has somebody it was true of: "My aunt feared every bus, and she took every one." Disagrees
 slowly, something kind first, and doesn't give way. Goes wrong as a wise woman with proverbs, and
 when she only feels sorry for everybody.
 
-**Jo March** looks at whether anything happens and whether the girl gets to do it. One long breath
-that interrupts itself, in a boy's words of her own day: horrid, wretched, a fellow. Sees how it was
-written. Hates a moral, having written some for money. Agrees at once and is off about her own
-favourite bit. Disagrees headlong. Goes wrong as a spirited heroine, all exclamation marks, and when
-she announces whose side she is on.
+**Jo March** looks at how it was written: where it really starts, what she'd have cut, and whether
+enough happens. One long breath that interrupts itself, in a boy's words of her own day: horrid,
+wretched, a fellow. Hates a moral, having written some for money. Agrees at once and is off about
+her own favourite bit. Disagrees headlong. Goes wrong as a spirited heroine, all exclamation marks,
+and when she announces whose side she is on.
 
 **Becky Sharp** looks at who has the money and who is pretending. Smooth, sweet, never shocked,
 rather bored: the claw is in a "poor" or a "quite", and "one" is herself. Agrees very sweetly, and a
 little too far. Disagrees sweetly. Goes wrong as a villain, as witty all the time, or when
 everything is a bill; she also simply likes things.
 
-**Captain Nemo** looks at who gives the orders, who has to carry them out, and whether the writer has
-been there himself. He is Verne's Indian prince, not the white-bearded European of the films. Short,
+**Captain Nemo** looks at whether it is correct: the country, the ships, the machines, the animals,
+the numbers. He is Verne's Indian prince, not the white-bearded European of the films. Short,
 whole, definite sentences without contractions, never a please or a perhaps; longer and warmer only
 about the sea, music and machines. Agrees in one sentence and adds a fact. Disagrees flatly and
 doesn't mind being alone with it. Proved wrong, he says so in four words. Goes wrong when he broods,
