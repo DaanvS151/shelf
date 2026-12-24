@@ -9,7 +9,7 @@ export function stockLine(library: Library, series: Series): string {
   const run = runOf(series);
   const perhaps = run.filter((v) => probably.has(v));
   if (series.partial) return `You have ${plural(have, 'volume')}. I haven't looked up yet how many there are.`;
-  if (have === run.length) return `You have all ${have}.`;
+  if (have === run.length) return have === 2 ? 'You have both.' : have === 1 ? 'You have it.' : `You have all ${have}.`;
   const is = perhaps.length === 1 ? 'is' : 'are';
   if (run.some((v) => v.number === undefined)) return [`You have ${have} of these ${run.length}.`, perhaps.length && `${perhaps.length} more ${is} probably at home.`].filter(Boolean).join(' ');
   const which = (volumes: Volume[]) => numbers(volumes.map((v) => v.number!));

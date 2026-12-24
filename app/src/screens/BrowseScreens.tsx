@@ -263,7 +263,11 @@ export function AllSeriesScreen({ library }: { library: Library }) {
   const gaps = library.gaps;
   const complete = library.data.series.filter((s) => !s.partial && !library.stock(s).missing.length);
   const shown = new Set([...complete, ...gaps.map((g) => g.series)]);
-  const rest = library.data.series.filter((s) => !shown.has(s)); // nobody numbered these, so nobody can say what is missing
+  const rest = library.data.series.filter((s) => !shown.has(s));
+  const open: [string, Series[]][] = [
+    ['Without numbers', rest.filter((s) => !s.partial)],
+    ["I don't know how many there are", rest.filter((s) => s.partial)],
+  ];
   return (
     <Lists library={library} title={library.data.series.length ? plural(library.data.series.length, 'series', 'series') : 'Series'} now="series" turn={(to) => go(listAt(to), { replace: true, still: true })}>
       <div className="page">
@@ -288,15 +292,15 @@ export function AllSeriesScreen({ library }: { library: Library }) {
             </div>
           </Section>
         )}
-        {rest.length > 0 && (
-          <Section title="I don't know how many there are">
+        {open.map(([title, some]) => some.length > 0 && (
+          <Section key={title} title={title}>
             <div className="serieslist">
-              {rest.map((s) => (
+              {some.map((s) => (
                 <SeriesCard key={s.id} library={library} series={s} line={s.partial ? `${plural(runOf(s).length, 'volume')} here` : `${runOf(s).filter(heldIn).length} of ${runOf(s).length}`} />
               ))}
             </div>
           </Section>
-        )}
+        ))}
       </div>
     </Lists>
   );
