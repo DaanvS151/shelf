@@ -10,6 +10,7 @@ import { change, library as current } from '../data/store';
 import type { Id, Memory, Reading } from '../data/types';
 import { keep } from './keep';
 import { bringBack, forget, isLoved, LOVED, note } from './memory';
+import { saying } from './reading';
 import { capital } from './text';
 
 /** As the marks in the answer say it. */
@@ -18,7 +19,7 @@ export type Told = { remember: string } | { forget: string } | { mark: Mark };
 export type Note = (
   | { memory: Memory }
   | { forgot: Memory }
-  | ({ before?: Pick<Reading, 'status' | 'rating'> } & Mark)
+  | ({ before?: Pick<Reading, 'status' | 'rating' | 'begun' | 'finished'> } & Mark)
   /** Why it couldn't be noted. */
   | { refused: string }
 ) & {
@@ -60,15 +61,17 @@ const bookIn = (library: Library, id: Id) => {
   return book?.copies.length ? book : undefined;
 };
 const isSo = (reading: Reading | undefined, as: Done) => (as === 'loved' ? isLoved(reading) : reading?.status === as);
-const say = ({ book, as }: Mark) => void change({ kind: 'reading', work: book, ...(as === 'loved' ? LOVED : { status: as }) });
+const say = ({ book, as }: Mark, mine?: Reading) => void change({ kind: 'reading', work: book, ...(as === 'loved' ? { ...LOVED, ...saying(mine, 'read') } : saying(mine, as)) });
+/** The dates as they were, where they changed. */
+const datesOf = (now: Reading | undefined, before: Partial<Reading> = {}) => Object.fromEntries((['begun', 'finished'] as const).filter((d) => now?.[d] !== before[d]).map((d) => [d, before[d] ?? '']));
 
 function noteMark(library: Library, { book: id, as }: Mark): Note[] {
   const book = bookIn(library, id);
   const was = book?.mine;
   // Nobody wants to read what they have read: then the librarian mixed something up.
   if (!book || isSo(was, as) || (as === 'want' && was?.status === 'read')) return [];
-  say({ book: id, as });
-  return [{ book: id, as, ...(was && { before: { status: was.status, rating: was.rating } }) }];
+  say({ book: id, as }, was);
+  return [{ book: id, as, ...(was && { before: { status: was.status, rating: was.rating, begun: was.begun, finished: was.finished } }) }];
 }
 
 /**
@@ -136,9 +139,9 @@ export function lineOf(library: Library, note: Note): NoteLine | undefined {
     const book = bookIn(library, id);
     if (!book) return undefined;
     const line = { key: id, text: DID[as](book.work.title), to: `/book/${id}` };
-    if (isSo(book.mine, as)) return { ...line, state: 'Noted', undo: () => void change({ kind: 'reading', work: id, status: before?.status ?? 'unread', ...(as === 'loved' && { rating: before?.rating ?? 0 }) }) };
+    if (isSo(book.mine, as)) return { ...line, state: 'Noted', undo: () => void change({ kind: 'reading', work: id, status: before?.status ?? 'unread', ...(as === 'loved' && { rating: before?.rating ?? 0 }), ...datesOf(book.mine, before) }) };
     const back = (book.mine?.status ?? 'unread') === (before?.status ?? 'unread');
-    return back ? { ...line, state: 'Forgotten', undo: () => say(note) } : undefined;
+    return back ? { ...line, state: 'Forgotten', undo: () => say(note, book.mine) } : undefined;
   }
   const memory = 'memory' in note ? note.memory : note.forgot;
   const now = library.memories.find((m) => m.id === memory.id) ?? knows(library.data, memory.text);

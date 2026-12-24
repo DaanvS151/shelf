@@ -200,7 +200,7 @@ class Settlement {
     const now = new Set(placed.map((i) => i.id));
     const items = [...data.items.filter((i) => !this.stands.has(i.shelf) && !now.has(i.id)), ...placed];
     this.shelf.set({ copies: data.copies.map((c) => this.changed.get(c.id) ?? c), items: inOrder(worded({ ...data, items })) });
-    for (const copy of this.misread) this.shelf.op({ kind: 'remove', copy, id: crypto.randomUUID(), at: new Date().toISOString() });
+    for (const copy of this.misread) this.shelf.misread(copy);
     const close = [...this.stands.values()].flatMap((s) => s.sights.filter((x) => !x.object));
     const far = await this.fromAfar(who, new Set(close.map((s) => s.who)));
     for (const s of close) this.homeless.delete(s.who);

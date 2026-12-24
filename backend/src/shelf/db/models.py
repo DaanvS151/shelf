@@ -562,6 +562,9 @@ class UserBookState(Base):
     read_status: Mapped[ReadStatus] = mapped_column(_enum(ReadStatus), default=ReadStatus.UNREAD)
     rating: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
+    # As far as somebody knows: "2026-12-24", "2026-12", "2026" or "long ago".
+    begun: Mapped[str | None] = mapped_column(String(10))
+    finished: Mapped[str | None] = mapped_column(String(10))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

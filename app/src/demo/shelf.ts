@@ -2,12 +2,13 @@
  * The library of the preview, and every change the server would make to it. Data is never edited in place.
  * What is kept comes from `data`: the items of `library` are as they are shown, narrowed to their artwork.
  */
-import { apply, knows, now, refusal } from '../data/changes';
+import { apply, asRemoved, knows, now, refusal } from '../data/changes';
 import { Library } from '../data/library';
-import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Wish, type Work } from '../data/types';
-import { bounds } from '../lib/geometry';
+import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Removed, type Series, type Snapshot, type Unit, type Volume, type Where, type Wish, type Work } from '../data/types';
+import { bounds, sizeOf } from '../lib/geometry';
 import { likeness, SAME_BOOK, seriesNames, volumeLikeness, writersOf } from '../lib/likeness';
 import { NAMELESS, renamed } from '../twin/decor/kinds';
+import { share } from './lay';
 import { sameAuthors, sameTitle, seriesKey } from './match';
 
 export type Raw = Record<string, unknown>;
@@ -71,6 +72,9 @@ export class Refusal extends Error {}
  */
 export type Copy = Book & { stood?: Item; answer?: { item: Id; was?: Pick<Book, 'status' | 'spine'>; wishes?: Wish[] } };
 
+/** A removed book with all that is needed to put it back: its place, and the volumes it was in its series. */
+type Gone = Removed & { copy: Copy; item?: Item; series?: Pick<Series, 'id' | 'volumes'>[] };
+
 export const missed = (copy: Copy, stood?: Item): Copy => ({ ...copy, status: 'missing', stood: stood && { ...stood, question: undefined } });
 
 /** A spine that was said to be no book, and how it was before; or an ornament that was said to be a book, and what it was called. */
@@ -96,7 +100,7 @@ const ordinal = (position?: string) => {
 
 export class Shelf {
   private view?: Library;
-  /** How a book was before it was removed or moved, as long as that was the last thing done to it. */
+  /** How a book was before it was moved, as long as that was the last thing done to it. */
   private readonly before = new Map<Id, { copy: Copy; item?: Item; series: Series[] }>();
   /** The library around the correction of a book, as long as that was the last thing done to it. */
   private readonly corrected = new Map<Id, { book: string; before: Snapshot; after: Snapshot }>();
@@ -108,11 +112,14 @@ export class Shelf {
   private readonly forgotten = new Map<Id, string>();
   /** The items as they came along with the preview. */
   private readonly home: ReadonlyMap<Id, Item>;
+  /** The library as it came along with the preview. */
+  private readonly published: Snapshot;
   constructor(
     public data: Snapshot,
     private readonly changed: () => void = () => undefined,
   ) {
     this.home = new Map(data.items.map((i) => [i.id, i]));
+    this.published = data;
   }
 
   get library(): Library {
@@ -191,8 +198,9 @@ export class Shelf {
       }
       case 'remove': {
         const copy = this.copy(op.copy);
-        this.before.set(op.copy, { copy, item: this.data.items.find((i) => i.copy === op.copy), series: this.data.series });
+        const gone = { copy, item: this.data.items.find((i) => i.copy === op.copy), series: this.volumesOf(copy) };
         this.set(apply(this.data, op));
+        this.set({ removed: this.data.removed!.map((r) => (r.id === op.copy ? ({ ...r, ...gone } satisfies Gone) : r)) });
         this.tidy();
         return { ok: true };
       }
@@ -223,15 +231,11 @@ export class Shelf {
           });
           return { ok: true };
         }
-        if (!gone) throw new Refusal("That book isn't in the library any more");
-        this.set({
-          copies: [...this.data.copies, gone.copy],
-          items: gone.item ? inOrder([...this.data.items, gone.item]) : this.data.items,
-          series: this.refilled(gone.copy, gone.series),
-        });
+        this.putInAgain(op.copy);
         return { ok: true };
       }
       case 'reading':
+      case 'my_name':
       case 'unwish':
       case 'rename_room':
       case 'rename_unit':
@@ -269,8 +273,56 @@ export class Shelf {
     return copy;
   }
 
+  /** In each series, the volumes that this copy is. */
+  private volumesOf(copy: Copy, all = this.data.series): Pick<Series, 'id' | 'volumes'>[] {
+    const held = new Set([copy.work, ...(copy.contents ?? [])]);
+    return all.map(({ id, volumes }) => ({ id, volumes: volumes.filter((v) => held.has(heldIn(v) ?? '')) })).filter((s) => s.volumes.length);
+  }
+
+  /** A removed book is in the library again, on its shelf when that is still there. */
+  private putInAgain(id: Id) {
+    const { copies, items } = this.published;
+    const home = copies.find((c) => c.id === id); // removed before the list of them was kept
+    const known = this.data.removed?.find((r) => r.id === id) as Gone | undefined;
+    const gone = known ?? (home && { copy: home, item: items.find((i) => i.copy === id), series: this.volumesOf(home, this.published.series) });
+    if (!gone || !this.library.works.has(gone.copy.work)) throw new Refusal("That book isn't in the library any more");
+    let item = gone.item && this.library.shelves.has(gone.item.shelf) ? gone.item : undefined;
+    // Another thing may have taken its name, or stand in its spot by now.
+    if (item && this.library.items.has(item.id)) item = { ...item, id: `new-${id}` };
+    if (item?.box && this.library.itemsOn(item.shelf).some((i) => i.box && share(i as Item & { box: Box }, item as Item & { box: Box }) > 0.2)) {
+      item = { ...item, box: undefined, lean: undefined, size: item.front ? undefined : (sizeOf(item).map(Math.round) as [number, number]) };
+    }
+    this.set({
+      copies: [...this.data.copies, gone.copy],
+      items: item ? inOrder(worded({ ...this.data, items: [...this.data.items, item] })) : this.data.items,
+      series: this.refilled(gone.copy, gone.series ?? []),
+      removed: this.data.removed?.filter((r) => r.id !== id),
+    });
+  }
+
+  /** A closer photo showed that this book was never here. Nobody wants that one back. */
+  misread(copy: Id) {
+    this.op({ kind: 'remove', copy, id: crypto.randomUUID(), at: new Date().toISOString() });
+    this.set({ removed: this.data.removed?.filter((r) => r.id !== copy) });
+  }
+
+  /**
+   * What somebody removed, the last one first. `asked`: every removal that was ever asked for; before this list was
+   * kept that was all there was. A book that came into the library again since isn't gone.
+   */
+  removed(asked: { copy: Id; at: string }[]): Removed[] {
+    const known = (this.data.removed ?? []) as Gone[];
+    const older = asked.filter(({ copy }, n) => !known.some((r) => r.id === copy) && !asked.some((a, m) => m > n && a.copy === copy));
+    const all = [...known, ...older.flatMap(({ copy, at }) => asRemoved(this.published, copy, at).map((r) => ({ ...r, copy: this.published.copies.find((c) => c.id === copy)! })))];
+    const isBack = ({ id, copy, at = '' }: Gone) => this.library.copies.has(id) || this.data.copies.some((c) => c.work === copy.work && Date.parse(c.added ?? '') > Date.parse(at));
+    return all
+      .filter((r) => !isBack(r) && this.library.works.has(r.copy.work))
+      .sort((a, b) => Date.parse(b.at ?? '') - Date.parse(a.at ?? ''))
+      .map(({ id, title, by, cover, at }) => ({ id, title, by, cover, at }));
+  }
+
   /** The series, with the volumes that are in this copy as they were `before`. */
-  private refilled(copy: Copy, before: Series[]): Series[] {
+  private refilled(copy: Copy, before: Pick<Series, 'id' | 'volumes'>[]): Series[] {
     const held = new Set([copy.work, ...(copy.contents ?? [])]);
     const were = new Map(before.map((s) => [s.id, s.volumes.filter((v) => held.has(heldIn(v) ?? ''))]));
     return this.data.series.map((s) => ({ ...s, volumes: s.volumes.map((v) => (heldIn(v) ? v : (were.get(s.id)?.find((b) => b.title === v.title) ?? v))) }));

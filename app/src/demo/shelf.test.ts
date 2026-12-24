@@ -165,6 +165,68 @@ describe('a book that goes', () => {
   });
 });
 
+describe('a book that was removed on an earlier visit', () => {
+  const later = (before: Shelf) => {
+    const shelf = new Shelf(home());
+    shelf.set(JSON.parse(JSON.stringify(before.data)) as Snapshot);
+    return shelf;
+  };
+  const back = (shelf: Shelf, copy = 'c-dune') => shelf.op({ kind: 'restore', copy, id: 'back', at: '2026-12-24T10:00:00.000Z' });
+
+  it('is listed, and comes back in its place and its series', () => {
+    const { shelf, op } = open();
+    const { items, copies } = shelf.data;
+    op({ kind: 'remove', copy: 'c-dune' });
+    const again = later(shelf);
+    expect(again.removed([])).toEqual([{ id: 'c-dune', title: 'Dune', by: 'Frank Herbert', at: '2026-12-22T21:15:00.000Z' }]);
+    back(again);
+    expect(again.data.items).toEqual(items);
+    expect(new Set(again.data.copies)).toEqual(new Set(copies));
+    expect(again.data.series[0].volumes[0].work).toBe('dune');
+    expect(again.removed([])).toEqual([]);
+  });
+
+  it('is found in the published library when it was removed before there was a list', () => {
+    const shelf = new Shelf(home());
+    const { items, copies, removed: _, ...rest } = home();
+    shelf.set({ ...rest, copies: copies.slice(1), items: items.slice(1) });
+    const asked = [{ copy: 'c-dune', at: '2026-12-20T10:00:00.000Z' }];
+    expect(shelf.removed([])).toEqual([]); // nobody asked for that
+    expect(shelf.removed(asked)).toMatchObject([{ id: 'c-dune', title: 'Dune' }]);
+    back(shelf);
+    expect(shelf.data.items).toEqual(items);
+    expect(shelf.removed(asked)).toEqual([]);
+  });
+
+  it('has no exact place when another one stands there by now, and none at all without its shelf', () => {
+    const { shelf, op } = open();
+    op({ kind: 'remove', copy: 'c-dune' });
+    const again = later(shelf);
+    again.set({ items: again.data.items.map((i) => (i.id === 'i-unread' ? { ...i, id: 'i-dune', box: [12, 100, 38, 320] } : i)) });
+    back(again);
+    expect(again.data.items.find((i) => i.copy === 'c-dune')).toMatchObject({ id: 'new-c-dune', shelf: 'top', size: [30, 220], box: undefined });
+
+    const bare = later(shelf);
+    bare.set({ units: [{ ...bookcase, compartments: bookcase.compartments.slice(1) }], items: bare.data.items.filter((i) => i.shelf !== 'top') });
+    back(bare);
+    expect(bare.library.aside.map((c) => c.id)).toEqual(['c-dune']);
+  });
+
+  it('is not listed once it was bought again', () => {
+    const { shelf, op } = open();
+    op({ kind: 'remove', copy: 'c-dune' });
+    op({ kind: 'add_book', book: { title: 'Dune', authors: ['Frank Herbert'] } });
+    expect(shelf.removed([])).toEqual([]);
+  });
+
+  it('is not listed when a photo showed that it was never here', () => {
+    const { shelf } = open();
+    shelf.misread('c-dune');
+    expect(shelf.library.copies.has('c-dune')).toBe(false);
+    expect(shelf.removed([])).toEqual([]);
+  });
+});
+
 describe('a book that was moved', () => {
   it('is back where it was when that was a mistake, and not when something else was done since', () => {
     const { op, shelf, standing } = open();

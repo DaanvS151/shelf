@@ -10,7 +10,7 @@ import { useStore } from '../data/store';
 import { missed } from '../lib/diary';
 import { tick, useSize } from '../lib/hooks';
 import { kindsHere, type Kind } from '../lib/kinds';
-import { MEMORY_LENGTH } from '../lib/memory';
+import { callMe, MEMORY_LENGTH } from '../lib/memory';
 import { nameOf, personaOf, useRoom } from '../lib/persona';
 import { go, goBack, note as noteAddress } from '../lib/router';
 import { answer, decide, deck, hear, isEnough, marksOf, noteKinds, PLENTY, round, save, standing, tellThem, undo, type Answer, type Card, type Told } from '../lib/taste';
@@ -49,8 +49,10 @@ function Kinds({ library }: { library: Library }) {
   const { kinds, own } = round();
   const here = useMemo(() => kindsHere(library), [library]);
   const [text, setText] = useState(own);
+  const [unnamed] = useState(() => library.data.people.some((p) => p.id === library.data.me && !p.name));
+  const name = useRef('');
   // Also when somebody leaves halfway: what was tapped here isn't lost.
-  useEffect(() => () => void noteKinds(), []);
+  useEffect(() => () => void (noteKinds(), callMe(name.current)), []);
 
   const tap = ({ key }: Kind) => {
     tick();
@@ -97,6 +99,12 @@ function Kinds({ library }: { library: Library }) {
             }}
           />
         </label>
+        {unnamed && (
+          <label className="taste__own">
+            <b>What is your name?</b>
+            <input onChange={(e) => (name.current = e.target.value)} autoComplete="given-name" autoCapitalize="words" enterKeyHint="done" maxLength={60} />
+          </label>
+        )}
         <div className="taste__on">
           <button type="button" className="button" onClick={on}>
             On to your books

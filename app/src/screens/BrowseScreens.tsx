@@ -8,7 +8,7 @@ import { AddBook } from '../components/AddBook';
 import { AsideRow } from '../components/AsideRow';
 import { BookRow, Empty, GhostRow, Link, pageOf, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookRows, jumpTo } from '../components/BookRows';
-import { BookCover } from '../components/Cover';
+import { BookCover, Cover } from '../components/Cover';
 import { Guess } from '../components/Guess';
 import { isThere, Neighbours, standsAt } from '../components/Neighbours';
 import { WishHeart } from '../components/Lacking';
@@ -24,12 +24,13 @@ import { sortable, sortBy, surnameFirst, type Book, type Library } from '../data
 import { now } from '../data/changes';
 import { change, refresh, sync } from '../data/store';
 import { heldIn, runOf } from '../data/types';
-import type { Candidate, Copy, Id, Item, Reading, Series, Unit, Volume } from '../data/types';
+import type { Candidate, Copy, Id, Item, Reading, Removed, Series, Unit, Volume } from '../data/types';
 import { along } from '../lib/along';
 import { bounds } from '../lib/geometry';
 import { renamed } from '../twin/decor/kinds';
 import { centimetres, LIKE_THIS } from '../lib/measure';
 import { tick, useLoad, useSideways, useSize } from '../lib/hooks';
+import { inItsYear, lastFirst, LONG_AGO } from '../lib/reading';
 import { address, cameBack, go, goBack, note } from '../lib/router';
 import { couldBe } from '../lib/same';
 import { capital, plural, shelfFirst, surnameIn, volumeNumber, when, yearIn } from '../lib/text';
@@ -81,7 +82,11 @@ function under<T>(list: readonly T[], headOf: (x: T) => string): [string, T[]][]
 }
 
 /** The books in the order somebody chose, under the letter or the day they come with. */
-function grouped(books: readonly Book[], order: Order): [string, Book[]][] {
+function grouped(books: readonly Book[], order: Order, only?: Mine): [string, Book[]][] {
+  if (order === 'new' && only === 'read') {
+    const read = (b: Book) => b.mine?.finished ?? '';
+    return under([...books].sort((a, b) => lastFirst(read(a), read(b))), (b) => (read(b) === LONG_AGO ? 'Long ago' : read(b).slice(0, 4) || 'No date'));
+  }
   if (order === 'title') return under(books, (b) => letterOf(sortable(b.work.title)));
   if (order === 'author') return under(sortBy(books, (b) => surname(b) || '\uffff'), (b) => (surname(b) ? letterOf(surname(b)) : NAMELESS));
   const added = (b: Book) => b.copies.map((c) => c.added ?? '').sort().at(-1) ?? '';
@@ -89,8 +94,14 @@ function grouped(books: readonly Book[], order: Order): [string, Book[]][] {
 }
 const NAMELESS = 'No author';
 
+/** Under a book that you read: when, and the first line of what you wrote about it. */
+function readLine({ mine }: Book): ReactNode {
+  const said = [mine?.finished && capital(inItsYear(mine.finished)), mine?.notes?.split('\n', 1)[0]].filter(Boolean).join(' · ');
+  return said && <span className="bookrow__said">{said}</span>;
+}
+
 /** The lists of all books, each under its own tab. */
-function Lists({ library, title, now, turn, children }: { library: Library; title: string; now: Order | 'series'; turn: (to: Order) => void; children: ReactNode }) {
+function Lists({ library, title, now, newest = 'Newest', turn, children }: { library: Library; title: string; now: Order | 'series'; newest?: string; turn: (to: Order) => void; children: ReactNode }) {
   const [adding, setAdding] = useState(false);
   return (
     <main>
@@ -105,7 +116,7 @@ function Lists({ library, title, now, turn, children }: { library: Library; titl
           <div className="choice" role="group" aria-label="All books">
             {LISTS.map(([list, label]) => (
               <button key={list} type="button" aria-pressed={now === list} onClick={() => (list === 'series' ? go('/series', { replace: true, still: true }) : turn(list))}>
-                {label}
+                {list === 'new' ? newest : label}
               </button>
             ))}
           </div>
@@ -116,13 +127,15 @@ function Lists({ library, title, now, turn, children }: { library: Library; titl
   );
 }
 
+/** What you read begins with what you read last. */
+const usual = (show?: string | null): Order => (show === 'read' ? 'new' : 'title');
 const listAt = (order: Order, show?: Mine) => {
-  const query = new URLSearchParams({ ...(order !== 'title' && { sort: order }), ...(show && { show }) }).toString();
+  const query = new URLSearchParams({ ...(order !== usual(show) && { sort: order }), ...(show && { show }) }).toString();
   return query ? `/books?${query}` : '/books';
 };
 
 export function BooksScreen({ library, sort, show, kind: key }: { library: Library; sort: string | null; show: string | null; /** Only books of one kind (lib/kinds.ts), as the search offers it. */ kind: string | null }) {
-  const [order, setOrder] = useState<Order>(sort === 'author' || sort === 'new' ? sort : 'title');
+  const [order, setOrder] = useState<Order>(LISTS.find(([list]) => list === sort && list !== 'series')?.[0] as Order | undefined ?? usual(show));
   const [only, setOnly] = useState(MINE.find(([mine]) => mine === show)?.[0]);
   const ways = MINE.map(([mine, label, counted, is]) => ({ mine, label, counted, books: library.owned.filter((b) => b.mine && is(b.mine)) })).filter((w) => w.books.length || w.mine === only);
   const way = ways.find((w) => w.mine === only);
@@ -130,7 +143,7 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
   const ofKind = useMemo(() => kind && library.owned.filter((b) => kindsOf(b).includes(kind.key)), [library, kind]);
   const chosen = way?.books ?? ofKind;
   const people = order === 'author' && !chosen; // a list of writers, not of their books
-  const groups = useMemo(() => grouped(chosen ?? library.owned, order), [library, order, only, kind]);
+  const groups = useMemo(() => grouped(chosen ?? library.owned, order, only), [library, order, only, kind]);
   const writers = people ? library.writers.known.map(({ author }) => ({ author, ...writtenBy(library, author.id) })) : [];
   const heads = under(writers, (w) => letterOf(surnameFirst(w.author.name)));
   const nameless = people ? library.writers.nameless : [];
@@ -145,7 +158,7 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
   };
   const title = way ? `${way.books.length} ${way.counted}` : ofKind ? kind!.name : !library.owned.length ? 'All books' : people ? plural(library.writers.known.length, 'author') : plural(library.owned.length, 'title');
   return (
-    <Lists library={library} title={title} now={order} turn={(to) => turn(to, only)}>
+    <Lists library={library} title={title} now={order} newest={only === 'read' ? 'Latest' : undefined} turn={(to) => turn(to, only)}>
       <div className="list list--books">
         {(ways.length > 0 || ofKind) && (
           <div className="chips chips--row" role="group" aria-label="Show only">
@@ -155,7 +168,7 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
               </button>
             )}
             {ways.map(({ mine, label, books }) => (
-              <button key={mine} type="button" aria-pressed={mine === only} onClick={() => turn(order, mine === only ? undefined : mine)}>
+              <button key={mine} type="button" aria-pressed={mine === only} onClick={() => (mine === only ? turn(order === usual(only) ? 'title' : order) : turn(order === usual(only) ? usual(mine) : order, mine))}>
                 {label} <small>{books.length}</small>
               </button>
             ))}
@@ -196,7 +209,7 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
           groups.map(([head, books], n) => (
             <section key={head} className="letter">
               <h2>{head}</h2>
-              <BookRows name={`${order}-${only ?? kind?.key ?? ''}-${head}`} books={books} atOnce={n < 4} />
+              <BookRows name={`${order}-${only ?? kind?.key ?? ''}-${head}`} books={books} atOnce={n < 4} line={only === 'read' ? readLine : undefined} />
             </section>
           ))}
         {order !== 'new' && letters.length > 5 && <Letters all={letters} />}
@@ -898,11 +911,19 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
 
 // ------------------------------------------------------------------------------- lent out
 
+const FEW = 10;
+
 export function LentScreen({ library }: { library: Library }) {
   const lent = library.lent.map((l) => l.copy);
   const out = library.data.copies.filter((c) => c.status === 'out');
   const homeless = library.aside.filter((c) => c.status === 'on_shelf');
   const missing = library.data.copies.filter((c) => c.status === 'missing');
+  const { removed = [] } = library.data;
+  const [all, setAll] = useState(false);
+  const putInAgain = ({ id: copy, title }: Removed) => {
+    void change({ kind: 'restore', copy });
+    toast(`${title} is back in the library`, { action: { label: 'Undo', run: () => void change({ kind: 'remove', copy }) } });
+  };
   const rows = (title: string, list: Copy[]) =>
     list.length > 0 && (
       <Section title={title}>
@@ -924,6 +945,26 @@ export function LentScreen({ library }: { library: Library }) {
         {rows('Lent out', lent)}
         {rows('Somewhere in the house', out)}
         {rows('Not seen in the last scan', missing)}
+        {removed.length > 0 && (
+          <Section title="Removed" more={removed.length > FEW && !all && <button type="button" className="textlink" onClick={() => setAll(true)}>All {removed.length}</button>}>
+            <ul>
+              {removed.slice(0, all ? undefined : FEW).map((book) => (
+                <li key={book.id} className="volume">
+                  <span className="bookrow">
+                    <Cover title={book.title} author={book.by} image={book.cover} width={46} />
+                    <span className="bookrow__text">
+                      <b>{book.title}</b>
+                      <span>{[book.by, book.at && `Removed ${when(book.at)}`].filter(Boolean).join(' · ')}</span>
+                    </span>
+                  </span>
+                  <button type="button" className="chip" aria-label={`Put ${book.title} back in the library`} onClick={() => putInAgain(book)}>
+                    Put it back
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
       </div>
     </main>
   );

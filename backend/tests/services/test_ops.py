@@ -347,6 +347,19 @@ def test_a_book_comes_back_in_its_spot_after_the_bookcase_was_measured(home):
     assert left[2] < middle[0] and middle[2] < right[0]  # none stands in front of another
 
 
+def test_a_removed_book_is_listed_until_it_is_back(home):
+    beloved, trial = home.id("Beloved"), home.id("The Trial")
+    assert "removed" not in home.see() or not home.see()["removed"]
+    home.op("remove", copy=beloved)
+    home.op("remove", copy=trial)
+    last, first = home.see()["removed"]
+    assert (last["title"], first["title"], first["by"]) == ("The Trial", "Beloved", "Toni Morrison")
+    home.op("restore", copy=first["id"])
+    assert [r["id"] for r in home.see()["removed"]] == [trial]
+    home.op("add_book", book={"source": "manual", "title": "The Trial", "authors": ["Franz Kafka"]})
+    assert not home.see()["removed"]  # bought again
+
+
 @pytest.mark.parametrize("kind", ["take_out", "lend", "put_back", "move"])
 def test_a_late_change_does_not_bring_a_removed_book_back(home, kind):
     """The other phone was offline when the book was given away."""
@@ -359,6 +372,31 @@ def test_a_late_change_does_not_bring_a_removed_book_back(home, kind):
 
 
 # ------------------------------------------------------------------------ about the books
+
+
+def test_a_book_was_read_on_a_day_or_in_a_year_or_nobody_knows_when(home):
+    work = home.copy("Beloved")["work"]
+
+    def said() -> dict[str, Any]:
+        return next(s for s in home.see()["states"] if s["work"] == work)
+
+    home.op("reading", work=work, status="read")
+    assert not said().keys() & {"begun", "finished"}
+    for when in ("2026-12-24", "2019-05", "2019", "long ago"):
+        home.op("reading", work=work, begun="2018", finished=when)
+        assert (said()["begun"], said()["finished"], said()["status"]) == ("2018", when, "read")
+    home.op("reading", work=work, finished="")
+    assert "finished" not in said()
+    with pytest.raises(ValidationError):
+        home.op("reading", work=work, finished="last winter")
+
+
+def test_somebody_says_what_they_are_called(home):
+    home.op("my_name", name="Anna")
+    me = next(p for p in home.see()["people"] if p["id"] == str(home.user))
+    assert me["name"] == "Anna"
+    with pytest.raises(ScanError, match="already somebody called anna"):
+        home.op("my_name", by=home.guest(), name="anna")
 
 
 def test_a_note_about_a_copy(home):
@@ -612,6 +650,7 @@ def every_change(home: Home) -> dict[str, dict[str, Any]]:
         },
         "remember": {"memory": str(uuid.uuid4()), "text": "Likes short chapters"},
         "forget": {"memory": str(uuid.uuid4())},
+        "my_name": {"name": "Anna"},
     }
 
 
@@ -657,7 +696,7 @@ def test_books_and_places_of_another_library_are_out_of_reach(home, sessions):
     tries = every_change(others)
     ours, theirs = home.see(), others.see()
 
-    for harmless in ("reading", "wish", "unwish", "slip", "remember", "forget"):
+    for harmless in ("reading", "wish", "unwish", "slip", "remember", "forget", "my_name"):
         del tries[harmless]
     beloved = {"copy": home.id("Beloved"), "shelf": others.left}
     accepted = []

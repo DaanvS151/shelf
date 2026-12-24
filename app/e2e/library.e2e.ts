@@ -290,3 +290,45 @@ test('a wish is asked for once, not again on the way back', async ({ phone }) =>
   await expect(phone.getByRole('button', { name: 'Take Piranesi off the list' })).toBeVisible();
   await expect(sheet).toHaveCount(0);
 });
+
+test('a book goes from the shelf to read, with the day, and the day can be changed', async ({ phone }) => {
+  await openBook(phone, 'Saturday');
+  await phone.getByRole('button', { name: 'Take out' }).tap();
+  await phone.getByRole('status').getByRole('button', { name: "I'm reading it" }).tap();
+  await expect(phone.getByRole('button', { name: 'Started today' })).toBeVisible();
+  await phone.getByRole('button', { name: "It's back" }).tap();
+  await phone.getByRole('dialog', { name: 'Have you finished it?' }).getByRole('button', { name: 'Finished it' }).tap();
+  await phone.getByRole('button', { name: 'Finished today' }).tap();
+  const when = phone.getByRole('dialog', { name: 'When did you finish it?' });
+  await when.getByRole('combobox', { name: 'Year' }).selectOption('2019');
+  await when.getByRole('combobox', { name: 'Month' }).selectOption('May');
+  await when.getByRole('button', { name: 'Save' }).tap();
+  await expect(phone.getByRole('button', { name: 'Finished in May 2019' })).toBeVisible();
+  await openAfresh(phone);
+  await expect(phone.getByRole('button', { name: 'Finished in May 2019' })).toBeVisible();
+});
+
+test('a removed book is put back later', async ({ phone }) => {
+  await openBook(phone, 'Saturday');
+  await phone.getByRole('button', { name: 'More', exact: true }).tap();
+  await phone.getByRole('button', { name: "We don't have this any more" }).tap();
+  await expect(phone.getByRole('status')).toContainText('Saturday is out of the library');
+  await openAfresh(phone);
+  await menu(phone, 'More').tap();
+  await phone.getByRole('link', { name: 'Off the shelves' }).tap();
+  await phone.getByRole('button', { name: 'Put Saturday back in the library' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Removed' })).toHaveCount(0);
+  await openBook(phone, 'Saturday');
+  await expect(phone.getByRole('button', { name: 'Take out' })).toBeVisible();
+});
+
+test('somebody changes their name', async ({ phone }) => {
+  await phone.goto('/people');
+  await phone.getByRole('button', { name: 'Change your name' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'What is your name?' });
+  await sheet.getByRole('textbox', { name: 'Your name' }).fill('anna');
+  await sheet.getByRole('button', { name: 'Save' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Anna' })).toBeVisible();
+  await phone.goto('/more');
+  await expect(phone.getByText('You are Anna.')).toBeVisible();
+});

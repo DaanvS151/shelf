@@ -1436,8 +1436,10 @@ class _Bringing:
             "status": row.read_status.value if row else "unread",
             "rating": row.rating if row else None,
             "notes": row.notes if row else None,
+            "begun": row.begun if row else None,
+            "finished": row.finished if row else None,
         }
-        empty = {"status": "unread", "rating": None, "notes": None}
+        empty = dict.fromkeys(now) | {"status": "unread"}
         change, kept = {}, []
         for name in thing.fields & now.keys():
             value = mine.get(name) or empty[name]
@@ -1447,10 +1449,18 @@ class _Bringing:
                 kept.append(name)
             else:
                 change[name] = value or (0 if name == "rating" else "")
+        if "status" in kept:  # those are the dates of the other answer
+            change = {k: v for k, v in change.items() if k not in ("begun", "finished")}
         if change:
             self._op("reading", by=by, work=str(work.id), **change)
             self.came["reading"] += 1
-        words = {"status": "read mark", "rating": "rating", "notes": "note"}
+        words = {
+            "status": "read mark",
+            "rating": "rating",
+            "notes": "note",
+            "begun": "starting date",
+            "finished": "finishing date",
+        }
         for name in kept:
             self._skip(f"The {words[name]} of {work.title}", "it got another one here")
         return False if kept else None

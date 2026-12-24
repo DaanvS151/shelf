@@ -6,6 +6,7 @@ import { Host } from './components/Faces';
 import { Guard } from './components/Guard';
 import { RoomAhead } from './components/Hero';
 import { SlipInHand } from './components/Slips';
+import { HowFar } from './components/ReadWhen';
 import { leaveToasts, toast, Toasts } from './components/Toasts';
 import type { Library } from './data/library';
 import { onRefusal, sync, useStore } from './data/store';
@@ -97,6 +98,7 @@ export function App() {
       </Guard>
       {!FULL_SCREEN.has(route.name) && <Nav now={tab} questions={library.questions.length} />}
       <SlipInHand library={library} />
+      <HowFar library={library} />
       <Toasts />
     </div>
   );

@@ -19,7 +19,7 @@ import { keepPicture, namesIn, PAUSES, pictureData } from './packs';
 import type { OpenScan, PastScan } from './scan';
 import { inOrder, isTable, textOf, worded, type Table } from './shelf';
 
-const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories'] as const;
+const LISTS = ['people', 'rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories', 'removed'] as const;
 type List = (typeof LISTS)[number];
 type Entry = { id?: string; user?: string; work?: string };
 
@@ -392,7 +392,7 @@ function endOf(text: string, start: number): number {
 
 /** A piece may begin halfway a list. Then the thing itself has to tell what it is. */
 const listOf = (e: Table): List | undefined =>
-  'who' in e ? 'slips' : 'volumes' in e ? 'series' : 'compartments' in e ? 'units' : 'where' in e ? 'items' : 'user' in e ? 'states' : 'status' in e ? 'copies' : 'text' in e && 'at' in e ? 'memories' : 'by' in e || 'added' in e ? 'wishlist' : 'title' in e ? 'works' : undefined;
+  'copy' in e && isTable(e.copy) ? 'removed' : 'who' in e ? 'slips' : 'volumes' in e ? 'series' : 'compartments' in e ? 'units' : 'where' in e ? 'items' : 'user' in e ? 'states' : 'status' in e ? 'copies' : 'text' in e && 'at' in e ? 'memories' : 'by' in e || 'added' in e ? 'wishlist' : 'title' in e ? 'works' : undefined;
 
 /** Everything that is whole in a text of which the beginning or the end may be missing. */
 function rescued(text: string): Changes {

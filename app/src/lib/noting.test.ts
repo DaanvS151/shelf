@@ -104,8 +104,10 @@ describe('what was told in an answer', () => {
     library = home([{ work: 'Emma', status: 'reading', rating: 3 }], [fact('a', 'Likes short books')]);
     const notes = noteDown([[0, { mark: { book: 'Emma', as: 'loved' } }], [0, { forget: 'a' }], [0, { remember: 'Reads in bed' }]], nell);
     const undo = () => notes.flat().forEach((note) => lineOf(library, note)!.undo!());
+    expect(library.reading('Emma')?.finished).toMatch(/^\d{4}-\d\d-\d\d$/); // they were reading it, and now they have read it
     undo();
     expect(library.reading('Emma')).toMatchObject({ status: 'reading', rating: 3 });
+    expect(library.reading('Emma')?.finished).toBeUndefined();
     expect(texts()).toEqual(['Likes short books']);
     expect(lines(notes)).toEqual(['Forgotten: you loved Emma', 'Noted: likes short books', 'Forgotten: reads in bed']);
     expect(takenBack(library, [{ notes: notes.flat() }])).toMatch(/unless they ask: "you loved Emma", "reads in bed"\.$/);

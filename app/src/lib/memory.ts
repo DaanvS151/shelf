@@ -6,6 +6,7 @@ import { knows, neat, refusal } from '../data/changes';
 import type { Library } from '../data/library';
 import { change, library as current } from '../data/store';
 import type { Id, Memory, Reading } from '../data/types';
+import { tidied } from './text';
 
 export { MEMORY_LENGTH } from '../data/changes';
 
@@ -48,6 +49,14 @@ export function forget(id: Id): () => void {
 
 /** A memory as it was: Undo, also when the page was loaded again since. */
 export const bringBack = ({ id, text, by }: Memory) => void change({ kind: 'remember', memory: id, text, ...(by && { by }) });
+
+/** What this person is called, as it was typed. False: there is nothing in it. */
+export function callMe(typed: string): boolean {
+  const name = tidied(typed);
+  const { me, people } = current()?.data ?? {};
+  if (name && name !== people?.find((p) => p.id === me)?.name) void change({ kind: 'my_name', name });
+  return Boolean(name);
+}
 
 /** Loved it: read, with all five stars. */
 export const LOVED = { status: 'read', rating: 5 } as const satisfies Partial<Reading>;

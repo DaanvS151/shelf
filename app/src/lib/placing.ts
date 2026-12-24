@@ -4,14 +4,24 @@ import type { Library } from '../data/library';
 import { awayAgain, change, changeWithUndo } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { keep } from './keep';
+import { askHowFar, saying } from './reading';
 import { capital, theShelf } from './text';
 import { roomName } from './view';
+
+/** Off the shelf, most often to read it. */
+export function takeOut(library: Library, copy: Copy) {
+  void change({ kind: 'take_out', copy: copy.id });
+  const mine = library.reading(copy.work);
+  const reading = { label: "I'm reading it", run: () => void change({ kind: 'reading', work: copy.work, ...saying(mine, 'reading') }) };
+  toast('Off the shelf', { also: mine?.status === 'reading' ? undefined : reading, action: { label: 'Undo', run: () => void change({ kind: 'put_back', copy: copy.id }) } });
+}
 
 export function putBack(library: Library, copy: Copy) {
   const undo = awayAgain(copy);
   void change({ kind: 'put_back', copy: copy.id });
   const title = library.works.get(copy.work)?.title;
   toast(library.placeOf(copy) ? `${title} is back on the shelf` : `${title} is back`, undo && { action: { label: 'Undo', run: () => void change(undo) } });
+  askHowFar(library, copy);
 }
 
 /** "Moved to the 3rd shelf on the right", with the room when it went to another bookcase. */

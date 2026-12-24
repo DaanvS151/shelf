@@ -1,5 +1,5 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
-import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus, Wrench } from 'lucide-react';
+import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Pencil, Plus, RotateCcw, Share2, Trash2, UserPlus, Wrench } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
@@ -17,6 +17,7 @@ import { useLoad } from '../lib/hooks';
 import { takeOffList } from '../lib/listing';
 import { keep } from '../lib/keep';
 import { dress as putOn, lookNow, LOOKS } from '../lib/look';
+import { callMe } from '../lib/memory';
 import { persona } from '../lib/persona';
 import { isProblem } from '../lib/problems';
 import { go, note } from '../lib/router';
@@ -103,7 +104,7 @@ function More({ library }: { library: Library }) {
         <div className="page page--head">
           <h1>More</h1>
           <p>
-            {plural(library.owned.length, 'title')} in {plural(library.data.units.length, 'bookcase')}. You are {me?.name}.
+            {plural(library.owned.length, 'title')} in {plural(library.data.units.length, 'bookcase')}.{me?.name && ` You are ${me.name}.`}
           </p>
         </div>
       </header>
@@ -117,7 +118,7 @@ function More({ library }: { library: Library }) {
           )}
           <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
           <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
-          <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
+          <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).filter(Boolean).join(', ') || 'Say what you are called'} />
         </div>
 
         <Section title="The librarian">
@@ -465,6 +466,7 @@ function People({ library }: { library: Library }) {
   const [link, setLink] = useState<{ url: string; qr: string; name: string }>();
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<Device>();
+  const [naming, setNaming] = useState(false);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const owner = me?.role === 'owner';
   const make = async (who: { person?: Id; new_person?: string }, name: string) => {
@@ -485,7 +487,29 @@ function People({ library }: { library: Library }) {
       <TopBar title="People and phones" back="/more" />
       <div className="page">
         {library.data.people.map((person) => (
-          <Section key={person.id} title={person.name} more={owner && !PREVIEW && <button type="button" className="textlink" onClick={() => void make({ person: person.id }, person.name)}>Add a phone</button>}>
+          <Section
+            key={person.id}
+            title={person.name || 'You'}
+            more={
+              <span className="person__do">
+                {owner && !PREVIEW && (
+                  <button type="button" className="textlink" onClick={() => void make({ person: person.id }, person.name)}>
+                    Add a phone
+                  </button>
+                )}
+                {person === me &&
+                  (me.name ? (
+                    <button type="button" className="round" aria-label="Change your name" onClick={() => setNaming(true)}>
+                      <Pencil />
+                    </button>
+                  ) : (
+                    <button type="button" className="textlink" onClick={() => setNaming(true)}>
+                      Add your name
+                    </button>
+                  ))}
+              </span>
+            }
+          >
             <ul className="devices">
               {devices
                 ?.filter((d) => d.person === person.name)
@@ -518,6 +542,23 @@ function People({ library }: { library: Library }) {
           )
         )}
       </div>
+      {naming && (
+        <Sheet title="What is your name?" onClose={() => setNaming(false)}>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (callMe(String(new FormData(e.currentTarget).get('name') ?? ''))) setNaming(false);
+            }}
+          >
+            <p>Your librarians use it too.</p>
+            <input name="name" data-first defaultValue={me?.name} aria-label="Your name" autoComplete="given-name" autoCapitalize="words" enterKeyHint="done" maxLength={60} />
+            <button type="submit" className="button">
+              Save
+            </button>
+          </form>
+        </Sheet>
+      )}
       {inviting && (
         <Sheet title="Invite somebody" onClose={() => setInviting(false)}>
           <form className="stack" onSubmit={invite}>

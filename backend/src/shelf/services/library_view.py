@@ -39,6 +39,7 @@ _READ = {
 }
 
 
+_MINE = ("status", "rating", "notes", "begun", "finished")  # of what somebody said about a book
 _THICK: list[tuple[float, str]] = [(12, "very thin"), (20, "thin"), (42, ""), (55, "thick")]
 _FILLERS = frozenset(
     {"the", "a", "an", "of", "and", "in", "s", "series", "serie", "book", "books", "novels",
@@ -150,7 +151,7 @@ class LibraryView:
             card["series"] = series
         state = self.states.get(work_id)
         if state:
-            card["reader"] = {k: state[k] for k in ("status", "rating", "notes") if state.get(k)}
+            card["reader"] = {k: state[k] for k in _MINE if state.get(k)}
         return card
 
     def details(self, work_id: str) -> dict[str, Any] | None:
@@ -450,7 +451,7 @@ class LibraryView:
                 status = _lent(copy["loan"])
             parts.append(status.upper())
         state = self.states.get(work["id"]) or {}
-        parts += [_READ.get(state.get("status") or "", "")]
+        parts += [_READ.get(state.get("status") or "", "") + _finished(state)]
         if state.get("rating"):
             parts.append(f"they gave it {state['rating']} of 5")
         return " · ".join(p for p in parts if p)
@@ -535,6 +536,18 @@ def _lent(loan: dict[str, Any]) -> str:
     """ "lent to Anna since 1 December 2026" """
     day = date.fromisoformat(loan["since"][:10])
     return f"lent to {loan['to']} since {day.day} {day:%B %Y}"
+
+
+def _finished(state: dict[str, Any]) -> str:
+    """ ", finished 24 December 2026", ", finished in May 2019", ", long ago" """
+    on = state.get("finished")
+    if not on or state.get("status") != "read":
+        return ""
+    if not on[0].isdigit():
+        return f", {on}"
+    year, month, day = [*map(int, on.split("-")), 0, 0][:3]
+    named = f"{date(year, month, 1):%B} {year}" if month else str(year)
+    return f", finished {day} {named}" if day else f", finished in {named}"
 
 
 def _thickness(mm: float) -> str:

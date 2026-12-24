@@ -369,3 +369,20 @@ def test_a_volume_that_is_probably_here_is_not_missing():
     assert dune["missing"] == ["2. Dune Messiah", "Sisterhood of Dune"]
     text = LibraryView(home).catalogue({})
     assert "have 1. Dune; probably here, not confirmed Children of Dune, Heretics" in text
+
+
+@pytest.mark.parametrize(
+    ("on", "said"),
+    [
+        (None, "they have read it ·"),
+        ("2026-12-24", "they have read it, finished 24 December 2026 ·"),
+        ("2019-05", "they have read it, finished in May 2019 ·"),
+        ("2019", "they have read it, finished in 2019 ·"),
+        ("long ago", "they have read it, long ago ·"),
+    ],
+)
+def test_the_catalogue_says_when_they_read_it(on, said):
+    house = snapshot()
+    for state in house["states"]:
+        state["finished"] = on
+    assert said in LibraryView(house).catalogue({})

@@ -18,8 +18,9 @@ from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import exists, func, select
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.orm import Session, aliased
 
 from shelf.db.models import (
     AppUser,
@@ -32,8 +33,10 @@ from shelf.db.models import (
     Detection,
     Edition,
     EditionContent,
+    EventKind,
     Library,
     Loan,
+    LocationEvent,
     Membership,
     Placement,
     ReviewItem,
@@ -62,6 +65,7 @@ from shelf.metadata.matching import (
 )
 from shelf.metadata.text import about_in, plain_text
 from shelf.pipeline.compartment import Seen, describe
+from shelf.services.catalog import work_authors
 from shelf.services.scans import _short_name, day
 
 FORMAT = 1
@@ -104,6 +108,7 @@ def build_snapshot(
         "wishlist": _wishlist(db, library_id, [w for w in works if w["id"] in owned], authors),
         "memories": _memories(db, library_id, user_id),
         "slips": _slips(db, library_id, {c["id"] for c in copies}),
+        "removed": _removed(db, library_id),
     }
 
 
@@ -138,6 +143,8 @@ def _states(
                 "status": s.read_status.value,
                 "rating": s.rating,
                 "notes": s.notes,
+                "begun": s.begun,
+                "finished": s.finished,
             }
         )
         for s in db.scalars(
@@ -202,6 +209,50 @@ def _memories(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> list[di
     return [
         clean({"id": str(m.id), "text": m.text, "by": m.by, "at": m.created_at.isoformat()})
         for m in memories_of(db, library_id, user_id)
+    ]
+
+
+def _removed(db: Session, library_id: uuid.UUID) -> list[dict[str, Any]]:
+    """What somebody took out of the library, the last one first; each can still be put back. Not
+    what a closer photo showed to be misread, nor a book that came into the house again since."""
+    last = (
+        select(LocationEvent)
+        .where(LocationEvent.library_id == library_id)
+        .order_by(LocationEvent.copy_id, LocationEvent.created_at.desc())
+        .ext(distinct_on(LocationEvent.copy_id))
+        .subquery()
+    )
+    other = aliased(Copy)
+    is_back = exists().where(
+        other.library_id == library_id,
+        other.work_id == Copy.work_id,
+        other.status != CopyStatus.REMOVED,
+        other.created_at > last.c.created_at,
+    )
+    rows = db.execute(
+        select(Copy, Work, last.c.created_at)
+        .join(Work, Work.id == Copy.work_id)
+        .join(last, last.c.copy_id == Copy.id)
+        .where(
+            Copy.library_id == library_id,
+            Copy.status == CopyStatus.REMOVED,
+            last.c.kind == EventKind.REMOVED,
+            last.c.scan_session_id.is_(None),
+            ~is_back,
+        )
+        .order_by(last.c.created_at.desc())
+    )
+    return [
+        clean(
+            {
+                "id": str(copy.id),
+                "title": work.title,
+                "by": ", ".join(work_authors(db, work.id)),
+                "cover": (copy.art or {}).get("front") or work.cover_image,
+                "at": at.isoformat(),
+            }
+        )
+        for copy, work, at in rows
     ]
 
 
