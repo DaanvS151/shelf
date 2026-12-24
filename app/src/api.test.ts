@@ -148,12 +148,22 @@ describe('how a scan went is in the log', () => {
     await api.scan('kept');
     expect(scans()).toMatchObject([{ how: 'done', photos: 3, books: 24, failed: 1, stopped: 1 }]);
   });
+  it('and one that was stopped while photos were still taken, once', async () => {
+    for (const how of ['done', 'undone']) {
+      scan(how, { id: `early ${how}`, books: 5 });
+      await api.stopScan(`early ${how}`, how === 'done');
+      await api.scan(`early ${how}`);
+      await api.stopScan(`early ${how}`, false);
+    }
+    expect(scans().slice(-2)).toMatchObject([{ how: 'done', photos: 3, books: 5 }, { how: 'undone' }]);
+    expect(scans()).toHaveLength(3);
+  });
   it('and one that was thrown away as well, once', async () => {
     scan('processing', { id: 'gone' });
     await api.scan('gone');
     scan('undone', { id: 'gone' });
     await api.stopScan('gone', false);
     await api.scan('gone');
-    expect(scans().slice(1)).toMatchObject([{ how: 'undone' }]);
+    expect(scans().slice(3)).toMatchObject([{ how: 'undone' }]);
   });
 });

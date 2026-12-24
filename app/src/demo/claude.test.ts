@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { claude, explain, type SampleOptions } from './claude';
+import { log } from '../lib/diary';
+import { claude, explain, inTime, listed, type SampleOptions } from './claude';
 
 /** Claude, who fails a number of times before the answer comes. */
 function failing(...errors: unknown[]) {
@@ -46,7 +47,29 @@ describe('a question whose connection breaks', () => {
   });
 });
 
+describe('an answer that never comes', () => {
+  it('is given up after a while, which is in the log, also when whoever was asked doesn’t listen', async () => {
+    const given = inTime(90, () => new Promise(() => undefined)).catch((e: Error) => e.message);
+    await vi.advanceTimersByTimeAsync(91_000);
+    expect(await given).toContain('didn’t answer');
+    expect(log.lines.at(-1)).toMatchObject({ kind: 'answer', facts: { why: 'too late', seconds: 90 } });
+    expect(await inTime(90, async () => 'Yes.')).toBe('Yes.');
+  });
+});
+
 describe('what went wrong', () => {
+  it('is told in plain words when the answer isn’t what was asked for', () => {
+    const garbled = (() => {
+      try {
+        return JSON.parse('Good, that helps.') as Error;
+      } catch (error) {
+        return error;
+      }
+    })();
+    expect(explain(garbled).message).toBe('Claude’s answer couldn’t be read. Try again.');
+    expect(() => listed(['Dune'], 'books')).toThrow('couldn’t be read');
+    expect(log.lines.at(-1)).toMatchObject({ kind: 'answer', facts: { why: 'garbled' } });
+  });
   it('is put down to this app when this app stumbled, and to the connection when that broke', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(explain(new TypeError("Cannot read properties of undefined (reading 'x')")).message).toContain('in this app');

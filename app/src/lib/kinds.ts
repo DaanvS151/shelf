@@ -45,7 +45,7 @@ export const KINDS: Kind[] = [
   { key: 'horror', name: 'Horror', say: 'horror', subject: /horror|ghost|vampire|monsters|supernatural|occult/i, about: /\bhorror\b|\bghosts?\b|vampire/i, story: true },
   { key: 'travel', name: 'Travel', say: 'travel books', subject: /travel|description and/i, about: /\btravels? (through|across|around|book)/i, story: false },
   { key: 'science', name: 'Science and ideas', say: 'books about science and ideas', subject: /science|physics|biology|evolution|psycholog|econom|philosoph|anthropolog|statistic|medicine/i, story: false },
-  { key: 'food', name: 'Cookbooks', say: 'cookbooks', subject: /cook(ing|ery|book)|recipes|food/i, about: /recipes|cookbook/i, story: false },
+  { key: 'food', name: 'Cookbooks', say: 'cookbooks', subject: /cook(ing|ery|book)|recipes|food/i, about: /recipes|cookbook|kookboek/i, story: false },
   { key: 'family', name: 'Family stories', say: 'family stories', subject: /famil(y|ies)|(fathers|mothers|parents) and|sisters|orphans|married people|domestic fiction/i, story: true },
   { key: 'adventure', name: 'Adventure', say: 'adventure stories', subject: /adventure|pirate|treasure|survival|shipwreck|voyages/i, about: /adventure|pirates?\b|shipwreck|treasure/i, story: true },
 ];
@@ -83,9 +83,12 @@ export function kindsOf(book: Book): string[] {
   return kinds;
 }
 
-/** Looked up in, not read: nobody has an opinion on a dictionary. */
+/** Looked up in, not read: nobody has an opinion on a dictionary, and nobody has "read" a cookbook. The memoirs of a cook are another matter. */
 const LOOKED_UP = /dictionary|thesaurus|woordeboek|encyclopa?edia|ensiklopedie|textbook|handbook|\blaw$/i;
-export const isForReading = ({ work: { title } }: Book) => !LOOKED_UP.test(title);
+export function isForReading(book: Book): boolean {
+  const kinds = kindsOf(book);
+  return !LOOKED_UP.test(book.work.title) && (!kinds.includes('food') || kinds.includes('lives'));
+}
 
 const MOST = 14;
 const FEW = 3; // books: with fewer it isn't a kind they have

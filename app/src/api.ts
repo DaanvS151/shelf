@@ -279,9 +279,18 @@ function followed(scan: Scan): Scan {
   if (!PREVIEW && (took || status === 'open')) for (const { id } of lost) if (!failed.has(id)) failed.add(id), note('photo', { why: 'not read', what: 'a scan' });
   if (took && status !== 'open' && status !== 'processing') {
     underway.delete(id);
+    ended.add(id);
     note('scan', { how: status, photos: scan.photos, books: scan.books ?? undefined, failed: Math.max(lost.length, scan.lost - stopped), stopped: stopped || undefined, seconds: took() });
   }
   return scan;
+}
+/** One that is stopped while they still take photos, or that is over at once, was never seen being read. */
+const ended = new Set<Id>();
+function stopped(scan: Scan): Scan {
+  const { id, status } = scan;
+  if (!underway.has(id) && !ended.has(id) && (status === 'done' || status === 'undone')) note('scan', { how: status, photos: scan.photos, books: scan.books ?? undefined, stopped: scan.captures?.filter((c) => c.stopped).length || undefined });
+  ended.add(id);
+  return followed(scan);
 }
 
 const json = async <T>(path: string, init?: RequestInit) => (await call(path, init)).json() as Promise<T>;
@@ -336,7 +345,7 @@ export const api = {
   dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
   /** Stops it, wherever it is. What was read is kept and put in its place, or all of it is thrown away. */
-  stopScan: async (id: Id, keep: boolean) => followed(await post<Scan>(`/api/scans/${id}/stop`, { keep })),
+  stopScan: async (id: Id, keep: boolean) => stopped(await post<Scan>(`/api/scans/${id}/stop`, { keep })),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),
 
   /** Looks once more at the spines on this shelf that have no name. It answers at once; what it finds comes with the library. */
