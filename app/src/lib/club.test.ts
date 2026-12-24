@@ -60,7 +60,7 @@ describe('an evening with the book club', () => {
     expect(replies).toHaveLength(3);
     for (const { who, others, thought, talk: heard, last, remark, screen } of replies) {
       expect(others!.split(',')).not.toContain(who);
-      expect(thought).toBe(`dislikes. Likes: the worms of ${who}. Minds: the prophecy.`);
+      expect(thought).toBe(`You don't like it. What you take to: the worms of ${who}. What you mind: the prophecy.`);
       expect(heard).toMatch(/^They: Hello\nGranny: Yes\.\nNemo: Yes\.\nThey: Any good\?\n\w+: It is sand\.$/);
       expect([last, remark]).toEqual([personaOf(['vimes', 'granny', 'poirot', 'nemo'].find((k) => !replies.some((r) => r.who === k))!).called, 'It is sand.']);
       expect(screen).toBe('On their screen: the book Dune by Frank Herbert.');

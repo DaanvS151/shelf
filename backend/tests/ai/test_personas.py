@@ -411,3 +411,10 @@ def test_everybody_with_a_character_has_books_they_do_not_like() -> None:
         assert bool(who.against) == (who.key != "plain")
         assert ("can't stand" in manner(who)) == bool(who.against)
     assert "Lolita" in manner(PERSONAS["vimes"])
+
+
+def test_what_they_are_told_about_themselves_is_said_to_them() -> None:
+    """Notes that speak of "Vimes" and "him" come back as "Vimes likes that", said by Vimes."""
+    for who in PERSONAS.values():
+        told_so = f"{manner(who)} {' '.join(who.notes)}"
+        assert not re.search(rf"\b{who.called}\b(?! is Latin|\")", told_so), who.key

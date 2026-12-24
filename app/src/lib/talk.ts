@@ -1,4 +1,5 @@
 /** One conversation with the librarian, or with a book club: listen, think, answer aloud, listen again. */
+import { asThemselves } from './asthemselves';
 import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from 'react';
 import { api, Offline, type Loan, type Named } from '../api';
 import { library } from '../data/store';
@@ -420,7 +421,7 @@ export class Conversation {
         // For a server that wasn't there, or has been started again since. The book club only knows it from this.
         before: past.length ? JSON.stringify(past.filter((e) => e.said.length).slice(-BEFORE).map((e) => ({ front: this.screen(e.about).tells.split('\n', 1)[0], heard: heardIn(e), said: e.said.map(({ who, to, text: words }) => ({ who, to, text: words })) }))) : undefined,
       };
-      const events = room.length < 2 ? api.ask(question, mine.signal) : this.inTheClub(question, room, past, about, mine.signal);
+      const events = room.length < 2 ? asThemselves(api.ask(question, mine.signal), room[0]) : this.inTheClub(question, room, past, about, mine.signal);
       for await (const event of events) {
         if (over()) return;
         if ('text' in event) {
@@ -510,7 +511,7 @@ export class Conversation {
       book: home && (subject(home, about)?.book ?? (named ? home.book(named) : undefined)),
       screen: question.screen ?? '',
       signal,
-      answer: (who, more) => api.ask({ ...question, ...more, conversation: '', persona: who.key }, signal),
+      answer: (who, more) => asThemselves(api.ask({ ...question, ...more, conversation: '', persona: who.key }, signal), who),
     });
   }
 

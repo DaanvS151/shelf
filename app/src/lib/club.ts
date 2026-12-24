@@ -10,6 +10,7 @@ import type { Book, Library } from '../data/library';
 import { between, happened, madeUp, mindsOf, type Mind } from './bonds';
 import { calledIn, isForAll, isVote } from './called';
 import { missed } from './diary';
+import { asAnother } from './asthemselves';
 import { booksIn, withoutMarks } from './marked';
 import { personaOf, type Persona } from './persona';
 import type { Exchange } from './talk';
@@ -49,6 +50,11 @@ export function noted(answer: Record<string, unknown>): Mind | undefined {
   const note = [feels, likes && `Likes: ${likes}`, minds && `Minds: ${minds}`, life && `Own life: ${life}`].filter(Boolean).join('. ');
   return { note: `${note}.`.slice(0, 500), cares: Math.min(5, Math.max(0, Number(answer.cares) || 0)) };
 }
+
+const FEELS: Record<string, string> = { loves: 'You love it', enjoys: 'You enjoy it', shrugs: 'It leaves you cold', dislikes: "You don't like it", loathes: "You can't stand it" };
+/** Said to them, and not about them: "Vimes likes that" came of notes that began with "Likes". */
+export const toThem = (note: string) =>
+  note.replace(/^\w+/, (feels) => FEELS[feels] ?? feels).replace('. Likes: ', '. What you take to: ').replace('. Minds: ', '. What you mind: ').replace('. Own life: ', '. From your own life: ');
 
 const thinking = new Map<string, Promise<void>>();
 
@@ -114,7 +120,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
   const said: Turn[] = [];
   const books = new Set<string>();
   const talk = () => [...lines, ...(said.length ? [inOne(said)] : [])].join('\n');
-  const thought = (who: Persona) => (book && mindsOf(book.work.id)[who.key]?.note) || undefined;
+  const thought = (who: Persona) => (book && toThem(mindsOf(book.work.id)[who.key]?.note ?? '')) || undefined;
   const common = (who: Persona) => ({ who: who.key, others: keys.filter((key) => key !== who.key).join(','), thought: thought(who), screen: now.screen && plain(now.screen).slice(0, 900), house: !book });
   const over = () => signal.aborted;
 
@@ -183,7 +189,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
     const count = (key: string) => said.filter((turn) => turn.who === key).length;
     const wanting = all
       .map((one) => (called.includes(one.who.key) && !count(one.who.key) ? { ...one, wants: 9 } : one))
-      .filter((one) => one.text && !repeats(one.text, heard));
+      .filter((one) => one.text && !repeats(one.text, heard) && !asAnother(one.text, one.who));
     const [next] = wanting.filter((one) => one.wants >= enough).sort((a, b) => (everybody ? count(a.who.key) - count(b.who.key) : 0) || b.wants - a.wants || count(a.who.key) - count(b.who.key) || hash(last.text + a.who.key) - hash(last.text + b.who.key));
     if (!next) break;
     yield* say({ who: next.who.key, to: last.who, text: next.text });

@@ -18,6 +18,7 @@ import { toldIn } from '../lib/loans';
 import { nameOf, persona, personaOf, portrait, useRoom, type Persona } from '../lib/persona';
 import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
+import { atHome } from '../lib/athome';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
 import { mayInvite, tellThem } from '../lib/taste';
 import { talkBy, useTalkBy } from '../lib/talkby';
@@ -27,14 +28,6 @@ import { capital, when } from '../lib/text';
 import { wishesIn } from '../lib/wishes';
 
 const Egg = lazy(() => import('../eggs'));
-
-/** Who gets to hear about their own book in this exchange, if anybody. */
-function atHome(library: Library, { heard, said, about: front }: Exchange): string | undefined {
-  return said.find(({ who, text, books }) => {
-    const about = [heard, text, subject(library, front)?.title, ...books.flatMap((id) => library.book(id) ?? []).flatMap((b) => [b.work.title, b.byline])].join('\n');
-    return personaOf(who).own?.test(about);
-  })?.who;
-}
 
 const BEAT = 1000;
 const TWICE = 700; // a second tap on the same spot was meant for the button that was there
