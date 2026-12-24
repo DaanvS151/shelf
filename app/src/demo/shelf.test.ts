@@ -431,7 +431,8 @@ describe('a spine nobody could read', () => {
       shelf.accept('i-next', { title: 'Children of Dune', authors: ['Frank Herbert'], series: [{ name: 'Dune', position: '3' }] });
       op({ kind: 'copy_notes', copy: 'c-dune', notes: 'From Anna' });
       op({ kind: 'reopen', item: 'i-unread' });
-      expect(gaps()).toEqual(['Dune Messiah']);
+      expect(gaps()).toEqual([]); // a spine that reads like it stands there again
+      expect([...shelf.library.stock(shelf.data.series[0]).probably.keys()].map((v) => v.title)).toEqual(['Dune Messiah']);
       expect(shelf.library.copies.get('c-dune')?.notes).toBe('From Anna');
       expect(shelf.library.questions.map((i) => i.id)).toEqual(['i-unread']);
       expect(shelf.data.copies).toHaveLength(3);

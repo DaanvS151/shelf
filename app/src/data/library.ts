@@ -433,7 +433,7 @@ export class Library {
         const known = new Set([...names, ...this.seriesWith(work.id).map((s) => s.name), copy.set ?? ''].map(telling)); // printed on it, but not what it is called
         const inside = this.titlesIn(copy);
         const printed = isCollected(work.title, names) ? (copy.text ?? '').split(/[|,;/]/) : (copy.text ?? '').split('|'); // a volume may have its titles on one line
-        const lines = new Set([work.title, work.subtitle, ...printed, ...inside].flatMap((t) => (t && !known.has(telling(t)) ? [telling(t)] : [])));
+        const lines = new Set([work.title, ...work.title.split(/ \/ |; /), work.subtitle, ...printed, ...inside].flatMap((t) => (t && !known.has(telling(t)) ? [telling(t)] : [])));
         return { copy, names, lines, all: new Set([...lines].flatMap((l) => l.split(' '))) };
       }),
     });

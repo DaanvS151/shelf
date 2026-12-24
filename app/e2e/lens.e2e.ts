@@ -244,8 +244,11 @@ test('a title is typed: what we have is there at once, and what we don’t is lo
   await typeBox(phone).fill('Children of Dune');
   await expect(answer).toContainText('Fills a gap in a series');
   await expect(answer).toContainText(/You have .*1 and 2/);
-  await typeBox(phone).fill('Tolkien');
-  await expect(answer).toContainText('The Hobbit');
+  await typeBox(phone).fill('Tolkien'); // a writer is no book: what is by him is a list, without a "You have it"
+  await expect(phone.getByRole('list', { name: 'From your library' })).toContainText('The Hobbit');
+  await expect(answer).toHaveCount(0);
+  await typeBox(phone).fill('dune 3');
+  await expect(answer).toContainText('No. 3 of Dune');
   await phone.waitForTimeout(1000);
   expect(asked).toEqual([]); // all of it was here
 

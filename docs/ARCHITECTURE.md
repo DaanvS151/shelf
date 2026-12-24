@@ -562,6 +562,19 @@ title, a writer or an ISBN. Our own books come out of the copy on the phone
 ([`lib/typing.ts`](../app/src/lib/typing.ts)), so they are there with every letter and without a
 connection. Only what isn't among them is looked up.
 
+A series with a number after it ("wheel of time 6") is that volume, and only the name of a series is
+what we have of it and what to look for. Only the very book that was typed gets the large "You have
+it"; what merely comes close stands under "Did you mean".
+
+**What is probably at home** is one rule, `probably` in
+[`data/library.ts`](../app/src/data/library.ts): a book of ours with that title on its spine or
+inside it, or else a spine nobody confirmed that reads like it. `stock` goes over the volumes of a
+series with it: which we have, which are probably here, and which are missing. Whatever says that a
+volume is missing asks `stock`: the home page, the lists of series, the wish list, the lens and the
+librarians. The server has the same rule for its own librarian (`_on_a_spine` in
+[`services/library_view.py`](../backend/src/shelf/services/library_view.py)). A volume that
+somebody else wrote than the rest of its series can say so (`authors`).
+
 The scanned number stays with the book that is added, also when the record that was found is of
 another edition (`isbn` in `BookCandidate`). So the second scan knows it at once, from our own
 shelves. When there are several books in the photo and it isn't clear which one the number is of,

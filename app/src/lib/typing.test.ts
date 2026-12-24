@@ -46,6 +46,15 @@ describe('do I have it, typed', () => {
     expect(said('Fiela se Kind')).toMatchObject({ sure: false, books: [] });
   });
 
+  it('says no more than what goes by that name', () => {
+    expect(typed('dune messiah', library)).toMatchObject({ exact: true });
+    expect(typed('Herbert', library)).toMatchObject({ exact: false }); // a writer, not a book
+    expect(typed('dune', library)).toMatchObject({ exact: true, series: { id: 's' } });
+    expect(said('dune').books).toEqual([['Dune', 'have']]); // what is missing stands with the series
+    expect(said('piranezi')).toMatchObject({ sure: false, books: [], near: 1 });
+    expect(said('dune 2')).toMatchObject({ sure: true, books: [['Dune Messiah', 'missing']] });
+  });
+
   it('shows a spine that nobody has recognised yet', () => {
     expect(typed('shantaram', library).spines.map((i) => i.id)).toEqual(['spine']);
   });

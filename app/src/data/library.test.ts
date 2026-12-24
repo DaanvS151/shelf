@@ -528,3 +528,83 @@ describe('a bookcase that is only half known', () => {
     expect(unit.compartments.filter((c) => home.isGuess(c.id)).map((c) => c.id)).toEqual(['empty', 'guessed']);
   });
 });
+
+describe('a series', () => {
+  const jordan = ['Robert Jordan'];
+  const wheel = library({
+    ...books(['The Eye of the World', 'Robert Jordan'], ['The Great Hunt', 'Robert Jordan'], ['The Hollow / The Moving Finger / Three Act Tragedy', 'Agatha Christie'], ['Nemesis', 'Agatha Christie']),
+    works: [
+      ...books(['The Eye of the World', 'Robert Jordan'], ['The Great Hunt', 'Robert Jordan'], ['The Hollow / The Moving Finger / Three Act Tragedy', 'Agatha Christie'], ['Nemesis', 'Agatha Christie']).works!,
+      { id: 'light', title: 'A Memory of Light', authors: ['Robert Jordan', 'Brandon Sanderson'] },
+    ],
+    authors: ['Robert Jordan', 'Brandon Sanderson', 'Agatha Christie'].map((name) => ({ id: name, name })),
+    copies: [
+      { id: 'c1', work: 'The Eye of the World', status: 'lent', loan: { to: 'Anna', since: '2026-01-01' } },
+      { id: 'c2', work: 'The Great Hunt', status: 'on_shelf', language: 'af' },
+      { id: 'c3', work: 'The Hollow / The Moving Finger / Three Act Tragedy', status: 'on_shelf' },
+      { id: 'c4', work: 'Nemesis', status: 'on_shelf' },
+      { id: 'c5', work: 'light', status: 'on_shelf' },
+    ],
+    states: [{ user: 'me', work: 'Nemesis', notes: 'Read this one in the garden' }],
+    items: [{ id: 'crown', kind: 'book', shelf: 's', where, label: 'A Crown of Swords (The Wheel of Time, Book 7)' }],
+    series: [
+      {
+        id: 'wot',
+        name: 'The Wheel of Time',
+        volumes: [
+          { title: 'The Eye of the World', number: 1, work: 'The Eye of the World' },
+          { title: 'The Great Hunt', number: 2, work: 'The Great Hunt' },
+          { title: 'Lord of Chaos', number: 6 },
+          { title: 'A Crown of Swords', number: 7 },
+          { title: 'The Gathering Storm', number: 12, authors: ['Robert Jordan', 'Brandon Sanderson'] },
+          { title: 'A Memory of Light', number: 14, work: 'light' },
+          { title: 'The World of the Wheel', extra: true },
+        ],
+      },
+      { id: 'marple', name: 'Miss Marple', volumes: [{ title: 'The Moving Finger', number: 3 }, { title: 'A Murder Is Announced', number: 4 }, { title: 'Nemesis', number: 11, work: 'Nemesis' }] },
+    ],
+  });
+  const [wot, marple] = wheel.data.series;
+
+  it('misses nothing that is probably at home, on a spine or in a volume', () => {
+    expect(wheel.gaps.map(({ series, have, missing }) => [series.id, have, missing.map((v) => v.number)])).toEqual([['wot', 3, [6, 12]], ['marple', 1, [4]]]);
+    expect([...wheel.stock(wot).probably].map(([v, sign]) => [v.number, sign.item?.id])).toEqual([[7, 'crown']]);
+    expect([...wheel.stock(marple).probably].map(([v, sign]) => [v.number, sign.copy?.id])).toEqual([[3, 'c3']]);
+  });
+
+  it('never misses a title that is a part of a title of ours', () => {
+    const parts = wheel.owned.flatMap((b) => b.work.title.split(' / '));
+    expect(wheel.gaps.flatMap((g) => g.missing).filter((v) => parts.includes(v.title))).toEqual([]);
+  });
+
+  it('is by whoever wrote all we have of it, unless a volume says otherwise', () => {
+    expect(wheel.writersOf(wot)).toEqual(jordan);
+    expect(wheel.writersOf(wot, wot.volumes[2])).toEqual(jordan);
+    expect(wheel.writersOf(wot, wot.volumes[4])).toEqual(['Robert Jordan', 'Brandon Sanderson']);
+  });
+
+  it.each(['wheel of time 6', 'Wheel of Time, book 6', 'the wheel of time #6', 'deel 6 van wheel of time', 'book 6 of the wheel of time'])('gives the volume for "%s"', (typed) => {
+    expect(wheel.find(typed)).toMatchObject({ certain: true, hits: [{ kind: 'missing', volume: { title: 'Lord of Chaos' } }] });
+  });
+
+  it('gives a volume by its number too when it is ours, or may be', () => {
+    expect(wheel.find('wheel of time 2').hits).toMatchObject([{ kind: 'book', book: { work: { title: 'The Great Hunt' } }, why: 'Number 2 of The Wheel of Time' }]);
+    expect(wheel.find('wheel of time 7').hits).toMatchObject([{ kind: 'unknown', item: { id: 'crown' } }]);
+    expect(wheel.find('miss marple 3').hits).toMatchObject([{ kind: 'book', why: 'Probably with The Moving Finger in it', holds: { volume: { number: 3 } } }]);
+    expect(wheel.find('wheel of time 99').certain).toBeUndefined();
+  });
+
+  it('is known when only its name was typed, not when a word of it was', () => {
+    expect(wheel.find('wheel of ti').series?.id).toBe('wot');
+    expect(wheel.find('miss marple').series?.id).toBe('marple');
+    expect(wheel.find('world').series).toBeUndefined();
+  });
+
+  it.each([
+    ['afrikaans', 'The Great Hunt', 'In Afrikaans'],
+    ['anna', 'The Eye of the World', 'Lent to Anna'],
+    ['garden', 'Nemesis', 'Your note: Read this one in the garden'],
+  ])('finds "%s" in what is known of our own books', (typed, title, why) => {
+    expect(wheel.search(typed)).toMatchObject([{ kind: 'book', book: { work: { title } }, why }]);
+  });
+});
