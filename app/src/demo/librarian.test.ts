@@ -51,6 +51,7 @@ const prompts: Prompts = {
   voice: 'You are heard.', screen: 'You are read.', knows: '# The others\n{lines}', noOpinion: 'No opinion.', heard: '{who} sounds like: {lines}',
   personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
   lens: '', reader: '', colours: {},
+  taste: { question: '', nothing: '', marks: [] },
   club: {
     mind: '{who}\n{book}{about} {{"feels"}}', reply: '{who}\nWith {others}.\n{regards}{since}{thought}{screen}{house}\n{talk}\n{everybody}{last}: "{remark}" {{"say"}}', vote: '{who} {others}{thought}{screen}{house} {talk} vote',
     after: 'Between them{since}{book}: {talk}', sitting: 'You are with {others}.', everybody: 'All of you.\n', thought: '\nAlone: {thought}', since: '\nBefore: {since}', screen: '\n({screen})', house: '\nHere: {house}', known: ' Known: {since}',

@@ -23,6 +23,7 @@ const PATHS: [pattern: string, name: string][] = [
   ['/scan', 'scan'],
   ['/scan/:id', 'scan-session'],
   ['/review', 'review'],
+  ['/taste', 'taste'],
   ['/lens', 'lens'],
   ['/ask', 'ask'],
   ['/librarians', 'librarians'],

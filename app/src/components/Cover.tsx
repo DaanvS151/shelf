@@ -37,6 +37,7 @@ export function Cover({
   width,
   ghost = false,
   held,
+  ahead = false,
 }: {
   title: string;
   author?: string;
@@ -47,6 +48,8 @@ export function Cover({
   ghost?: boolean;
   /** Its name when it travels to the book page (see lib/router.ts). */
   held?: string;
+  /** Waits its turn out of sight, and has to be there at once when that comes. */
+  ahead?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   useSharp(width, image);
@@ -54,7 +57,7 @@ export function Cover({
   if (src && !failed && !ghost) {
     return (
       <span className="cover" style={{ width }} data-held={held}>
-        <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        <img src={src} alt="" loading={ahead ? 'eager' : 'lazy'} decoding={ahead ? 'sync' : 'async'} onError={() => setFailed(true)} />
       </span>
     );
   }

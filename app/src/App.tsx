@@ -35,6 +35,7 @@ const YouScreen = lazy(() => import('./screens/YouScreen'));
 const ScanScreen = lazy(() => import('./screens/ScanScreen'));
 const ScanSessionScreen = lazy(loadScan);
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
+const TasteScreen = lazy(() => import('./screens/TasteScreen'));
 const NewPlaceScreen = lazy(() => import('./screens/NewPlaceScreen'));
 const MoreScreens = lazy(() => import('./screens/MoreScreens'));
 
@@ -98,7 +99,7 @@ export function App() {
   );
 }
 
-const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place']);
+const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place', 'taste']);
 
 function Screen({ route, library }: { route: Route; library: Library }): ReactNode {
   const { name, params, query } = route;
@@ -137,6 +138,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} near={query.get('near') ?? undefined} />;
     case 'review':
       return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} />;
+    case 'taste':
+      return <TasteScreen library={library} step={query.get('step')} />;
     case 'new-place':
       return <NewPlaceScreen library={library} wanted={query.get('step')} />;
     case 'history':

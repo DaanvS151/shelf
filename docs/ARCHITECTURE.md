@@ -431,6 +431,17 @@ wherever they were held ([`lib/talks.ts`](../app/src/lib/talks.ts)), and they ar
 of a new talk. An answer that was stopped halfway counts as far as it came. A photo
 can go along with a question.
 
+**What you like** you can tell in one round, `/taste`: first the kinds of books that stand here
+([`lib/kinds.ts`](../app/src/lib/kinds.ts) says which kinds there are and how to see that a book is
+one), then your own books one by one, with a tap for each. Every tap is a mark on that book, the
+kinds become at most two memories, and your own words a third. The order
+([`lib/taste.ts`](../app/src/lib/taste.ts)) begins with what most people know, each time another
+writer and another kind, so that twenty taps already tell a lot; a series of three or more is one
+card. At the end one librarian gets everything you ever marked, says in a few lines what it shows,
+and proposes things to remember. Only what you keep is remembered. That is one question to the
+model, `POST /api/taste` ([`ai/taste.py`](../backend/src/shelf/ai/taste.py)); without an answer the
+round ends just as well.
+
 **Slips of paper.** A librarian leaves a line in a book, now and then with a word underneath from
 another ([`services/slips.py`](../backend/src/shelf/services/slips.py) and
 [`ai/slips.py`](../backend/src/shelf/ai/slips.py)). A slip waits between the pages until somebody

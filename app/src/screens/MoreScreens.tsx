@@ -18,6 +18,7 @@ import { keep } from '../lib/keep';
 import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { persona } from '../lib/persona';
 import { note } from '../lib/router';
+import { tellThem } from '../lib/taste';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { settings, type Tongue } from '../lib/voice';
 import { seriesOf } from '../lib/wishes';
@@ -112,6 +113,7 @@ function More({ library }: { library: Library }) {
               line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
             />
             <Row to="/you" title="What your librarians know" line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you` : 'What you like and how you read'} />
+            <Row to="/taste" icon={<Heart className="set__heart" aria-hidden />} title={tellThem(persona.room)} line="A quick round through your books" />
           </div>
           <Choice label="Answers">
             <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>

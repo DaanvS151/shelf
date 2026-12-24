@@ -46,6 +46,8 @@ export interface Prompts {
   heard: string;
   /** What the book club is asked (club.ts). */
   club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string };
+  /** What a librarian makes of your taste (taste.ts), and how each kind of mark is called there. */
+  taste: { question: string; nothing: string; marks: [status: string, name: string, most: number][] };
   lens: string;
   reader: string;
   colours: Record<string, string>;

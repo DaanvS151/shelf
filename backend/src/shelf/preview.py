@@ -19,7 +19,7 @@ import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shelf.ai import club, lens, librarian, personas, prompts, regards
+from shelf.ai import club, lens, librarian, personas, prompts, regards, taste
 from shelf.api.scans import scan_card
 from shelf.db.models import Membership, ScanSession
 from shelf.domain.colour import colour_name
@@ -77,6 +77,11 @@ def librarian_texts() -> dict[str, Any]:
             "house": club.HOUSE,
             "them": club.THEM,
             "known": club.KNOWN,
+        },
+        "taste": {
+            "question": taste.QUESTION,
+            "nothing": taste.NOTHING_YET,
+            "marks": taste.MARKS,
         },
         "lens": lens.INSTRUCTIONS,
         "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",

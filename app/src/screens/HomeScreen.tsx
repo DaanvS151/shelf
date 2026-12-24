@@ -1,5 +1,5 @@
 /** A bookcase in its room, search, and every way to the books. */
-import { ChevronDown, ChevronRight, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Heart, Search, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
@@ -8,12 +8,14 @@ import { Hero } from '../components/Hero';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
+import { toast } from '../components/Toasts';
 import { sortable, type Book, type Hit, type Library, type Place } from '../data/library';
 import type { Item, Series, Volume } from '../data/types';
 import { useStore } from '../data/store';
 import { bounds, sizeOf } from '../lib/geometry';
 import { useSideways, useSize, useTall } from '../lib/hooks';
-import { nameOf, persona } from '../lib/persona';
+import { nameOf, persona, useRoom } from '../lib/persona';
+import { mayInvite, round, save, tellThem } from '../lib/taste';
 import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
 import { wished } from '../lib/wishes';
@@ -317,6 +319,40 @@ function span(place: Place): [width: number, height: number] {
 // ------------------------------------------------------------------------------- the rest
 
 /** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
+/** The round in which you say what you like. Put away or done, it is still under More. */
+function Invite({ library }: { library: Library }) {
+  const room = useRoom();
+  const [, look] = useState(0);
+  const invite = mayInvite(library);
+  if (!invite) return null;
+  const put = (away: boolean) => {
+    save({ away });
+    look((n) => n + 1);
+  };
+  return (
+    <div className="invite">
+      <Link to="/taste" className="ask">
+        <Heart aria-hidden />
+        <span className="ask__text">
+          <b>{tellThem(room)}</b>
+          <span>{invite === 'begun' ? `${plural(round().count, 'book')} so far. Go on where you stopped` : 'A quick round through your books'}</span>
+        </span>
+      </Link>
+      <button
+        type="button"
+        className="round"
+        aria-label="Put this away"
+        onClick={() => {
+          put(true);
+          toast('You can still find this under More', { action: { label: 'Undo', run: () => put(false) } });
+        }}
+      >
+        <X />
+      </button>
+    </div>
+  );
+}
+
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const gaps = library.gaps;
@@ -360,6 +396,8 @@ function Front({ library }: { library: Library }) {
           <ChevronRight aria-hidden />
         </Link>
       )}
+
+      <Invite library={library} />
 
       {underway.length > 0 && (
         <Section title="You are reading">

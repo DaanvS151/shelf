@@ -605,6 +605,7 @@ def _works(
                 "about": about_in(w.description, languages[str(w.id)]),
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
+                "known": min(len(w.subjects), WELL_KNOWN) or None,
                 "cover": fronts.get(str(w.id)) or w.cover_image,
             }
         )
@@ -732,6 +733,12 @@ _SUBJECT_NOISE = re.compile(
     r"general|[a-z]+, general|translations into)|=|\d{4}-\d{2}",
     re.IGNORECASE,
 )
+
+
+# How many subjects the catalogue has for a book says how many people know it: a famous one has far
+# more than are kept, a forgotten one none. The round through the books begins with what most people
+# have an opinion on.
+WELL_KNOWN = 40
 
 
 def tidy_subjects(subjects: Iterable[Any]) -> list[str]:

@@ -33,7 +33,7 @@ import numpy as np
 import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel
-from pydantic_ai import BinaryContent, ModelMessage, ModelResponse, ToolCallPart
+from pydantic_ai import BinaryContent, ModelMessage, ModelResponse, TextPart, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
@@ -123,6 +123,12 @@ class Drawings:
         return None  # nobody here can search the web
 
     def _read(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        asked = str(messages[0].parts[0].content)
+        if "# What they marked" in asked:  # after a round through the books, see ai/taste.py
+            loved = re.search(r"^Loved: (.*)\.$", asked, re.MULTILINE)
+            say = f"You loved {loved.group(1) if loved else 'nothing yet'}."
+            facts = ["They like deserts.", "Prefers short books"]
+            return ModelResponse(parts=[TextPart(json.dumps({"say": say, "remember": facts}))])
         (tool,) = info.output_tools
         wanted = tool.parameters_json_schema["properties"]
         if "strips" in wanted:

@@ -19,6 +19,7 @@ import { nameOf, persona, personaOf, portrait, useRoom, type Persona } from '../
 import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
+import { mayInvite, tellThem } from '../lib/taste';
 import { talkBy, useTalkBy } from '../lib/talkby';
 import { warmUp } from '../lib/voice';
 import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
@@ -566,6 +567,11 @@ function Opening({ library, room, topic, onAsk, onEgg, onCall, writing, earlier,
             : room[0].line}
       </p>
       <Chips questions={questions} onAsk={onAsk} />
+      {!topic && mayInvite(library) && (
+        <Link className="textlink" to="/taste">
+          {tellThem(room)}
+        </Link>
+      )}
       {!keep.get('held') && <p className="hint">Hold the {many ? 'Book club' : 'Librarian'} button below to change who answers.</p>}
       {earlier.length > 0 && <Earlier library={library} talks={earlier} onOpen={onOpen} />}
     </div>

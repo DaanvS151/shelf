@@ -581,7 +581,7 @@ select:focus {
   inset: calc(116px + env(safe-area-inset-top)) 64px auto 10px;
 }
 /* While somebody takes photos or answers questions the buttons are down here, and nothing lies over those. */
-:root:has(.shooting, .waiting, .review, .place-new) .toasts {
+:root:has(.shooting, .waiting, .review, .taste, .place-new) .toasts {
   inset: calc(66px + env(safe-area-inset-top)) 14px auto;
 }
 :root:has(.waiting) .toasts {
@@ -594,7 +594,7 @@ select:focus {
 :root dialog.sheet[open] > .toasts {
   inset: calc(12px + env(safe-area-inset-top)) 14px auto;
 }
-:root:has(.chat, .twin, .shooting, .waiting, .review, .place-new, .lens) .toasts,
+:root:has(.chat, .twin, .shooting, .waiting, .review, .taste, .place-new, .lens) .toasts,
 .sheet > .toasts {
   flex-direction: column;
 }
