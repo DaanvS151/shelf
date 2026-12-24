@@ -285,6 +285,9 @@ cd app && npx vite build --mode demo
 cd ../backend && uv run shelf preview ../app/dist-demo/data
 ```
 
+For the librarians' own voices in the preview, put `own-voice/` beside `data/`. `app/scripts/own-voice.py` makes it
+and says what it needs.
+
 **Make the 3D rooms again,** for example when a bookcase has been filled differently: see
 [ARCHITECTURE](docs/ARCHITECTURE.md#the-rooms-in-3d).
 

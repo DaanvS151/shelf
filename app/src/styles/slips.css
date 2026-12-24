@@ -392,6 +392,10 @@
   line-height: 1.4;
   cursor: pointer;
 }
+/* Two of them belong together. */
+.page > .switch:has(+ .switch) {
+  margin-bottom: -30px;
+}
 .switch > span {
   flex: 1;
 }
@@ -399,6 +403,13 @@
   display: block;
   color: var(--ink);
   font-size: 16px;
+}
+.switch progress {
+  display: block;
+  margin-top: 8px;
+}
+.switch input:disabled {
+  opacity: 0.5;
 }
 .switch input {
   appearance: none;

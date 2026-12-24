@@ -1,6 +1,6 @@
 /** Who answers, and how you talk with them: opened by holding the librarian in the menu, or from the top of a talk. */
 import { BookOpenText, Check, Keyboard, Mic } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { lazy, Suspense, type CSSProperties } from 'react';
 import { useCompany } from '../lib/company';
 import { MOST, nameOf, PERSONAS, portrait } from '../lib/persona';
 import { go } from '../lib/router';
@@ -9,6 +9,8 @@ import { canHear, canSpeak, warmUp } from '../lib/voice';
 import { Link } from './Bits';
 import { Host } from './Faces';
 import { Sheet } from './Sheet';
+
+const OwnVoices = import.meta.env.MODE === 'demo' ? lazy(() => import('../demo/OwnVoices')) : undefined;
 
 export function Company({ onClose, about }: { onClose: () => void; /** What they were talking about, to go on with it. */ about?: string }) {
   const { room, many, pick, club, alone } = useCompany();
@@ -49,6 +51,11 @@ export function Company({ onClose, about }: { onClose: () => void; /** What they
         </div>
         {by === 'voice' && !canHear() && <p className="hint">Here you speak with the microphone key on your phone’s keyboard: this app gives the page no microphone of its own.</p>}
         {by === 'voice' && !canSpeak() && <p className="hint">The answers can’t be read aloud in this app. Open the page in Chrome to hear them.</p>}
+        {by === 'voice' && OwnVoices && (
+          <Suspense>
+            <OwnVoices />
+          </Suspense>
+        )}
         <button type="button" className="button" data-first onClick={() => (onClose(), go(`/ask${with_}`))}>
           <Host room={room} size={30} /> Talk to {nameOf(room)}
         </button>

@@ -1,6 +1,6 @@
 /** Choosing who looks after the books: one of them, or a book club. */
 import { Check, Play, Square } from 'lucide-react';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
 import { ClubRoom } from '../components/ClubRoom';
 import { Faces } from '../components/Faces';
@@ -11,6 +11,8 @@ import { toast } from '../components/Toasts';
 import { beneath, goBack } from '../lib/router';
 import { notes, useNotes } from '../lib/slips';
 import { hush, introduce, warmUp } from '../lib/voice';
+
+const OwnVoices = import.meta.env.MODE === 'demo' ? lazy(() => import('../demo/OwnVoices')) : undefined;
 
 /** What somebody says is there to be read along, also when it starts below the screen. */
 const inView = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -77,6 +79,11 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         {many && <Between room={room} />}
         <Section title="Characters from novels">{people(PERSONAS.filter((p) => p.from))}</Section>
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
+        {OwnVoices && (
+          <Suspense>
+            <OwnVoices />
+          </Suspense>
+        )}
         <label className="switch">
           <span>
             <b>Notes in books</b>

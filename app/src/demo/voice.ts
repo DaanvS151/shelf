@@ -1,8 +1,9 @@
 /** Speaking and hearing in the preview, through what claude.ai offers a page. */
 import type { Persona } from '../lib/persona';
 import { keep } from '../lib/keep';
-import { phone, settings, useEars, useVoice, type Ear, type Hearing, type Trouble } from '../lib/voice';
+import { onSpeaking, phone, settings, useEars, useVoice, type Ear, type Hearing, type Trouble, type Voice } from '../lib/voice';
 import { use } from './claude';
+import { own, tellAbout } from './ownvoice';
 
 interface Speech {
   speak: (text: string, options?: { voice?: string; rate?: number }) => Promise<void>;
@@ -41,6 +42,7 @@ export async function lendVoice() {
   const [speech, dictation] = await Promise.all([use<Speech>('tts'), use<Dictation>('dictation')]);
   // Which of the two this app has, kept with their choices: a report about sound can be understood from that.
   keep.set('offers', [speech && 'voice', dictation && 'ears', 'speechSynthesis' in window && 'phone voice'].filter(Boolean).join(', ') || 'nothing');
+  let now = phone;
   if (speech) {
     let gone = false; // it doesn't work for this account: the phone's own voice does
     let enough = false; // stopped with the button claude.ai shows: not another word of this answer
@@ -50,7 +52,7 @@ export async function lendVoice() {
       const mine = round;
       return (after = after.then(() => (mine === round ? phone.say(text, who) : undefined)));
     };
-    useVoice({
+    now = {
       ahead: true,
       say: async (text, who) => {
         if (gone) return byPhone(text, who);
@@ -72,10 +74,48 @@ export async function lendVoice() {
         void Promise.resolve(speech.stop()).catch(() => undefined);
         phone.stop();
       },
-    });
+    };
   }
+  choose(now);
   // A page here may not open the microphone by itself, so without dictation there is no hearing.
   useEars(dictation ? (ear) => take(dictation, ear) : null);
+}
+
+/** The librarians' own voices when they are switched on and ready, and otherwise what there was. */
+function choose(before: Voice) {
+  const theirs = ownFirst(before);
+  const take = () => useVoice(own.ready && settings.tongue === 'en' ? theirs : before);
+  let speaking = false;
+  // Whoever begins an answer ends it: two kinds of voices never sound at once.
+  onSpeaking((now) => {
+    if (now && !speaking) take();
+    speaking = now;
+  });
+  own.subscribe(() => void (speaking || take()));
+  take();
+  setTimeout(() => void own.wake(), 2500); // the page itself goes first
+  tellAbout();
+}
+
+function ownFirst(before: Voice): Voice {
+  let round = 0;
+  let after = Promise.resolve();
+  return {
+    ahead: true,
+    async say(text, who) {
+      const mine = round;
+      if ((await own.say(text, who.key)) || mine !== round) return;
+      // They stopped working in the middle of it.
+      if (before.ahead) return before.say(text, who);
+      return (after = after.then(() => (mine === round ? before.say(text, who) : undefined)));
+    },
+    stop() {
+      round++;
+      after = Promise.resolve();
+      own.stop();
+      before.stop();
+    },
+  };
 }
 
 let current: { words: (heard: string, final: boolean) => void; state: (now: { state: string; reason?: string }) => void } | undefined;

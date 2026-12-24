@@ -1,0 +1,194 @@
+/**
+ * Makes the sound, away from the page so that nothing there falters. It takes sentences one after the other, sends
+ * every 80 milliseconds as soon as they are there, and looks in between whether somebody said stop. On a phone with
+ * enough cores there are two of these: one thinks what comes next, the other makes sound of that (see can.ts).
+ */
+import { halves, Model, FRAME, RATE, type Index, type Memory } from './model';
+import { breaths, Pieces } from './tokens';
+
+export type ToWorker =
+  /** May you do this work here at all? */
+  | { do: 'try' }
+  /** With a line to another worker one of them only thinks, and the other is the mouth. */
+  | { do: 'begin'; engine: ArrayBuffer; known: ArrayBuffer; line?: MessagePort; mouth?: boolean }
+  /** `sound`: the mouth needs it too. */
+  | { do: 'part'; data: ArrayBuffer; at: number; sound?: boolean }
+  | { do: 'voices'; data: ArrayBuffer; who: Record<string, [at: number, frames: number]> }
+  | { do: 'say'; id: number; text: string; who: string }
+  /** Get to know these people when there is nothing else to do. */
+  | { do: 'meet'; who: string[] }
+  /** Everything up to this one. */
+  | { do: 'stop'; id: number };
+
+export type FromWorker =
+  | { did: 'try'; wasm: string; quick: boolean }
+  /** The part of `begin`, `part` or `voices` is done. */
+  | { did: 'begin'; way: number }
+  | { did: 'part' | 'voices' }
+  | { did: 'sound'; id: number; sound: Float32Array<ArrayBuffer> }
+  /** All of it: seconds of sound, seconds of work (of the busiest, where two do it), and seconds until the first sound. */
+  | { did: 'say'; id: number; sound: number; work: number; first: number; bytes: number }
+  | { did: 'fail'; id?: number; name: string; message: string };
+
+const STEPS = 1; // in which noise becomes sound: its makers use one
+const SPREAD = Math.sqrt(0.7); // how lively: more also makes more slips of the tongue
+const OVER = -4; // how sure it must be that this was all
+const AFTER = 3; // frames after the end, or the last sound is cut off
+/** The smallest program with one of the instructions that newer browsers have: i32x4.relaxed_dot_i8x16_i7x16_add_s. */
+const QUICK = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 20, 1, 18, 0, 65, 0, 253, 17, 65, 0, 253, 17, 65, 0, 253, 17, 253, 147, 2, 26, 11]);
+const KNOWN = 8; // people whose voice is remembered: 5 to 8 MB each
+
+let model: Model | undefined;
+let pieces: Pieces | undefined;
+let heard = new Uint16Array();
+let people: Record<string, [at: number, frames: number]> = {};
+const met = new Map<string, Memory>();
+let line: { id: number; text: string; who: string }[] = [];
+let toMeet: string[] = [];
+let busy = false;
+
+const tell = (what: FromWorker, give: Transferable[] = []) => postMessage(what, { transfer: give });
+const unpack = (data: ArrayBuffer) => new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+
+/** Lets a message in. */
+const door = new MessageChannel();
+const breath = () => new Promise<void>((go) => ((door.port1.onmessage = () => go()), door.port2.postMessage(0)));
+
+function memoryOf(who: string): Memory {
+  const known = met.get(who);
+  met.delete(who); // to the end of the row
+  const [at, frames] = people[who];
+  const memory = known ?? model!.meet(halves(heard.subarray(at * 512, (at + frames) * 512)));
+  met.set(who, memory);
+  if (met.size > KNOWN) met.delete(met.keys().next().value!);
+  return memory;
+}
+
+/** The same sentence always sounds the same. */
+function chance(text: string) {
+  let seed = [...text].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)!) | 0, 7);
+  const even = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+  return () => Float32Array.from({ length: 32 }, () => SPREAD * Math.sqrt(-2 * Math.log(1 - even())) * Math.cos(2 * Math.PI * even()));
+}
+
+/** From the one who thinks to the mouth: the next 80 milliseconds, or that this was all. */
+type Thought = { id: number; began: number } & ({ frame: Float32Array; fresh: boolean } | { work: number });
+
+const clock = () => (performance.timeOrigin + performance.now()) / 1000; // the same in every worker
+let other: MessagePort | undefined;
+let stopped = -1;
+let spoken = { id: -1, sound: 0, work: 0, first: 0 };
+
+function utter(thought: Thought) {
+  const { id, began } = thought;
+  if (id <= stopped) return;
+  if (spoken.id !== id) spoken = { id, sound: 0, work: 0, first: 0 };
+  if ('work' in thought) {
+    tell({ did: 'say', ...spoken, work: other ? Math.max(spoken.work, thought.work) : spoken.work + thought.work, bytes: model!.bytes });
+    spoken.id = -1;
+    return;
+  }
+  const since = clock();
+  if (thought.fresh) model!.hush();
+  const sound = model!.sound(thought.frame) as Float32Array<ArrayBuffer>;
+  spoken.sound += FRAME / RATE;
+  spoken.work += clock() - since;
+  spoken.first ||= clock() - began;
+  tell({ did: 'sound', id, sound }, [sound.buffer]);
+}
+
+async function say(id: number, text: string, who: string) {
+  const began = clock();
+  const give = (thought: Thought) => (other ? other.postMessage(thought) : utter(thought));
+  let work = 0;
+  for (const part of breaths(text)) {
+    let since = clock();
+    const ids = pieces!.of(part);
+    const noise = chance(part);
+    model!.begin(memoryOf(who), ids);
+    let last: Float32Array | undefined;
+    let end = Math.ceil(((ids.length / 3 + 2) * RATE) / FRAME); // three pieces last at most a second
+    for (let n = 0, over = false; n < end; n++) {
+      const next = model!.next(last, noise(), STEPS);
+      if (!over && next.over > OVER) [over, end] = [true, Math.min(end, n + AFTER)];
+      if (n >= end) break;
+      last = next.frame;
+      work += clock() - since;
+      give({ id, began, frame: last, fresh: n === 0 });
+      await breath();
+      if (id <= stopped) return;
+      since = clock();
+    }
+  }
+  give({ id, began, work });
+}
+
+async function work() {
+  if (busy) return;
+  busy = true;
+  for (;;) {
+    const next = line.shift();
+    if (next) {
+      try {
+        await say(next.id, next.text, next.who);
+      } catch (error) {
+        fail(error, next.id);
+      }
+    } else {
+      const who = toMeet.shift();
+      if (!who) break;
+      if (people[who]) memoryOf(who);
+    }
+    await breath();
+  }
+  busy = false;
+}
+
+const fail = (error: unknown, id?: number) => tell({ did: 'fail', id, name: (error as Error)?.name ?? 'Error', message: String((error as Error)?.message ?? error) });
+
+/** What was asked first is done first, also what takes a while, like unpacking. */
+let before = Promise.resolve();
+const after = (what: () => unknown, id?: number) => (before = before.then(what).then(() => undefined, (error) => fail(error, id)));
+
+addEventListener('message', ({ data }: MessageEvent<ToWorker>) => {
+  if (data.do !== 'stop') return void after(() => take(data));
+  stopped = data.id;
+  line = line.filter(({ id }) => id > stopped);
+});
+
+async function take(data: Exclude<ToWorker, { do: 'stop' }>) {
+  if (data.do === 'try') {
+    const refused = await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])).then(
+      () => 'yes',
+      (error: Error) => `${error.name}: ${error.message}`.slice(0, 160),
+    );
+    tell({ did: 'try', wasm: refused, quick: WebAssembly.validate(QUICK) });
+  } else if (data.do === 'begin') {
+    other = data.line;
+    const [code, known] = await Promise.all([unpack(data.engine).then((bytes) => WebAssembly.compile(bytes)), unpack(data.known)]);
+    const index = JSON.parse(new TextDecoder().decode(known)) as Index;
+    model = new Model(code, index);
+    pieces = new Pieces(index.pieces, index.scores);
+    if (data.mouth) other!.onmessage = ({ data: thought }: MessageEvent<Thought>) => after(() => utter(thought), thought.id);
+    tell({ did: 'begin', way: model.way });
+  } else if (data.do === 'part') {
+    model!.fill(new Uint8Array(await unpack(data.data)), data.at);
+    tell({ did: 'part' });
+  } else if (data.do === 'voices') {
+    heard = new Uint16Array(await unpack(data.data));
+    people = data.who;
+    met.clear();
+    tell({ did: 'voices' });
+  } else if (data.do === 'say') {
+    line.push(data);
+    void work();
+  } else {
+    toMeet = data.who.filter((who) => !met.has(who)).slice(0, KNOWN);
+    void work();
+  }
+}
