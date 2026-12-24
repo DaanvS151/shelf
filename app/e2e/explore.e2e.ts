@@ -78,7 +78,7 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the left');
 
-  // It was opened here, so the bar still says so. Back it goes step by step: the book, the shelf, the whole bookcase.
+  // It was opened here, so the bar still says so. Back it goes step by step: the book, the search, the whole bookcase.
   await expect(menu(phone, 'Explore')).toHaveAttribute('aria-current', 'page');
   await phone.goBack();
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 2 })).toBeVisible();
@@ -86,6 +86,12 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   await expect(phone.getByRole('heading', { name: 'The Hobbit' })).toBeHidden();
   const whole = phone.getByRole('button', { name: 'Whole bookcase' });
   await expect(whole).toBeVisible();
+  // What was looked for is still there, also after the page of the book.
+  const search = phone.getByRole('searchbox', { name: 'Find a book on the shelves' });
+  await expect(search).toHaveValue('hobbit');
+  await expect(phone.getByText('1 book here')).toBeVisible();
+  await phone.goBack();
+  await expect(search).toHaveValue('');
   await phone.goBack();
   await expect(whole).toBeHidden();
   await expect(phone.locator('main.is-ready')).toBeVisible();
