@@ -20,6 +20,7 @@ import { occupied } from './occupied';
 import { picture } from './picture';
 import { plainRoom } from './plain';
 import { Polished } from './polished';
+import { Pool } from './pool';
 import { Body, leaned, type Whole } from './body';
 import { along, between, clamp, framedView, heightOf, middle, mix, onCase, reach, seenFrom, sightAt, smooth, SPINES, type Pose, type Sight, type Three } from './place';
 import { mind } from './plainer';
@@ -95,6 +96,9 @@ const SOON = 0.05; // hours that the light may lag behind the clock
 const FURNISHED = 2500; // milliseconds that a room waits for its things before it is seen
 const PATIENT = 3; // seconds that the sharp picture waits for sharper spines
 const MOST = 90; // spines to have sharp at a time
+const OPEN = 1.25; // how far the eye is open
+const DUSK = [0.75, 0.95]; // and while something that was found is lit: by day, and when it is dark already
+const SWELLS = 1.7; // seconds in which that light swells and is calm again
 const SHELVES = 240; // milliseconds from one reckoning of the shade between the books to the next
 const port = new Vector4();
 const dots = () => Math.min(devicePixelRatio || 1, 2.5); // for each pixel of the page
@@ -130,6 +134,9 @@ export class Stage {
   private arrangement?: Arrangement;
   order: Order = 'real';
   private found?: Set<Id>;
+  private pool?: Pool;
+  private swells?: number; // the light on what was found has yet to swell once: how far that is
+  private awaited = false; // what was found isn't in its place yet: we go there when it is
   /** Who looks: where they are, and where they are going. */
   readonly body = new Body();
   /** The time of day somebody chose; otherwise it is as late as the clock says. */
@@ -185,7 +192,7 @@ export class Stage {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = CustomToneMapping; // see light.ts
-    this.renderer.toneMappingExposure = 1.25;
+    this.renderer.toneMappingExposure = OPEN;
     this.settle = new Settle(this.renderer, this.camera, shot);
     mind(this.renderer, this.scene, () => this.wake());
     this.body.calm = this.calm;
@@ -244,6 +251,9 @@ export class Stage {
     this.spaces = spacesOf(unit);
     this.books = new Books(solidsOf(library, unit), room, sheet && shown.atlas, sheet, (s) => printed(library, s.item));
     this.scene.add(this.books.mesh);
+    this.pool = new Pool(room.mood, room.unit);
+    this.scene.add(this.pool.mesh);
+    void this.renderer.compileAsync(this.pool.mesh, this.camera, this.scene);
     this.closeUps = new CloseUps(this.renderer, this.books, () => this.wake());
     if (room.window) {
       this.shadows = new Shadows(this.renderer, this.scene, room.mood);
@@ -348,7 +358,7 @@ export class Stage {
         const there = standsAlready ? 0 : this.order === 'real' || !placed.onShelf ? 1 : 0;
         ornament.group.scale.setScalar(Math.max(there, 1e-4));
         thing = { placed, ornament, kit, playing: false, there, guest: standsAlready };
-        if (this.found && !placed.of.some((id) => this.found!.has(id))) kit.back.value = 1;
+        kit.back.value = this.behind(placed);
         await this.renderer.compileAsync(ornament.group, this.camera, this.scene);
         if (signal.aborted || this.gone) return kit.dispose();
         made.push(thing);
@@ -368,6 +378,7 @@ export class Stage {
       this.wake();
       const called = now.find(({ placed }) => this.called && !this.called.there && placed.of.includes(this.called.id));
       if (called) this.play(called);
+      else if (this.awaited && this.found) this.frameFound([...this.found]);
     };
     for (const placed of all) await make(placed);
     for (let n = 0; n < 60 && this.open && this.moves && !signal.aborted; n++) await new Promise((go) => setTimeout(go, 50));
@@ -486,15 +497,56 @@ export class Stage {
     books.arrange(this.arrangement.poses, performance.now(), fly && !this.calm);
     for (const hero of [...this.returning, ...(this.hero ? [this.hero] : [])]) hero.belongs(this.arrangement.poses.get(hero.book.solid.id) ?? hero.slot);
     this.label(this.arrangement.plates);
+    this.layPools();
     this.wake();
   }
 
   /** Lights up the books that were found and brings them into view. */
   seek(found: Set<Id> | undefined, look = true) {
+    if (!found?.size) found = undefined; // nothing here: then the room is as it always is
     this.found = found;
+    this.awaited = false;
+    this.swells = found && !this.calm ? 0 : undefined;
     this.books?.seek(found);
-    if (found && look) this.frameBooks([...found]);
+    this.layPools();
+    if (found && look) this.frameFound([...found]);
     this.wake();
+  }
+
+  private isFound = ({ of }: Placed) => of.some((id) => this.found?.has(id));
+  /** Whether an ornament steps back (1), or is what was found (-1). */
+  private behind = (placed: Placed) => (this.found ? (this.isFound(placed) ? -1 : 1) : 0);
+
+  /** Light on the shelves round what was found there. */
+  private layPools() {
+    const { pool, found, books, arrangement } = this;
+    if (!pool || !found || !books || !arrangement) return;
+    const lying = books.solids.flatMap((s) => {
+      const p = found.has(s.id) && arrangement.poses.get(s.id);
+      if (!p) return [];
+      const [t, h, deep] = s.size;
+      const [c, n] = [Math.abs(Math.cos(p.roll)), Math.abs(Math.sin(p.roll))];
+      return s.faceOut ? [{ x: p.x + deep / 2, y: p.y, wide: deep, high: h }] : [{ x: p.x, y: p.y, wide: c * t + n * h, high: c * h + n * t }];
+    });
+    const things = this.order === 'real' ? this.ornaments().filter((o) => o.onShelf && this.isFound(o)) : [];
+    pool.lay([...lying, ...things.map(({ at: [x, y], spec: { size: [wide, high] } }) => ({ x, y: y + high / 2, wide, high }))]);
+  }
+
+  /** The room goes darker for the light on what was found; once we are there that swells a little, once. */
+  private stepDusk(dt: number): boolean {
+    const mood = this.room?.mood;
+    if (!mood) return false;
+    const { dusk, swell } = mood;
+    const aim = this.found ? 1 : 0;
+    const fades = dusk.value !== aim;
+    if (fades) dusk.value = Math.abs(aim - dusk.value) < 0.005 ? aim : mix(dusk.value, aim, 1 - Math.exp(-dt * 6));
+    this.renderer.toneMappingExposure = mix(OPEN, mix(DUSK[0], DUSK[1], mood.evening.value), dusk.value);
+    if (this.swells !== undefined && !fades && !this.body.moves) this.swells += dt / SWELLS;
+    if (this.swells! >= 1) this.swells = undefined;
+    const was = swell.value;
+    // Somebody types on: what is left of it dies away.
+    swell.value = this.swells ? Math.sin(Math.PI * this.swells) ** 2 : was < 0.01 ? 0 : was * Math.exp(-dt * 9);
+    return [this.pool?.step(dt, dusk.value), fades, this.swells !== undefined, swell.value !== was].some(Boolean);
   }
 
   /** The hour that the light should be of. */
@@ -721,15 +773,25 @@ export class Stage {
     return this.room?.things.filter((t) => canMake(t.kind)).map(({ kind, at: [x] }) => ({ kind, side: x < 0 ? 'to the left of the bookcase' : x > wide ? 'to the right of the bookcase' : 'in front of the bookcase' }));
   }
 
-  private frameBooks(ids: Id[]) {
+  private frameFound(ids: Id[]) {
     const things = this.order === 'real' ? this.ornaments().filter((o) => o.onShelf && o.of.some((id) => ids.includes(id))) : [];
     const poses = [...ids.flatMap((id) => this.arrangement?.poses.get(id) ?? []), ...things.map(({ at: [x, y], spec }) => ({ x, y: y + spec.size[1] / 2 }))];
-    if (!poses.length) return;
+    if (!poses.length) return this.frameThing();
     this.leave();
     const { halfWide, halfTall } = this;
     const [xs, ys] = [poses.map((p) => p.x), poses.map((p) => p.y)];
     const [w, h] = [Math.max(...xs) - Math.min(...xs) + 0.35, Math.max(...ys) - Math.min(...ys) + 0.4];
     this.body.toShelf((Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2, Math.max(0.9, w / (2 * halfWide), h / (2 * halfTall)));
+  }
+
+  /** It stands in the room and not on a shelf: we go and look, but leave it asleep. */
+  private frameThing() {
+    const thing = this.things.find(({ placed }) => !placed.onShelf && this.isFound(placed));
+    this.awaited = !thing;
+    const view = thing?.ornament.view;
+    if (!thing || !view || this.visiting?.thing === thing) return;
+    this.leave();
+    if (this.body.visit(view)) this.visiting = { thing, view: { ...view } };
   }
 
   /** From here you see the whole shelf, or as much of it as still leaves the books wide enough for a finger. */
@@ -867,7 +929,7 @@ export class Stage {
     this.restocked ||= flies;
     this.stirred ||= stirs || this.stirs;
     this.stirs = stirs;
-    moving = [this.passTime(dt), this.room?.light.step(dt), stirs, moving].some(Boolean);
+    moving = [this.passTime(dt), this.room?.light.step(dt), this.stepDusk(dt), stirs, moving].some(Boolean);
     const room = this.free(this.rest);
     for (const hero of [...this.returning, ...(this.hero ? [this.hero] : [])]) moving = hero.step(dt, this.camera, room, this.body.view.rise) || moving;
     for (const hero of this.returning.filter((h) => h.progress <= 0)) {
@@ -1125,7 +1187,7 @@ export class Stage {
         moving = this.restocked = true;
       }
       const { back } = thing.kit;
-      const behind = this.found && !thing.placed.of.some((id) => this.found!.has(id)) ? 1 : 0;
+      const behind = this.behind(thing.placed);
       if (back.value !== behind) {
         back.value = Math.abs(behind - back.value) < 0.01 ? behind : mix(back.value, behind, Math.min(1, dt * 9));
         moving = true;
@@ -1613,6 +1675,9 @@ export class Stage {
     this.books?.dispose();
     this.closeUps?.dispose();
     this.closeUps = undefined;
+    if (this.pool) this.scene.remove(this.pool.mesh);
+    this.pool?.dispose();
+    this.pool = undefined;
     this.unfurnish();
     if (this.furniture) this.scene.remove(this.furniture.group);
     this.furniture?.dispose();

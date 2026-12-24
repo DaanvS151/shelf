@@ -276,7 +276,8 @@ void main() {
   seen += sunlit * pow(max(dot(normalize(sunWay + v), n), 0.0), mix(420.0, 7.0, sqrt(rough))) * mix(1.5, 0.06, sqrt(rough)) * mix(vec3(1.0), base * 3.0, metal);
   seen += glow * vTint;
   // Looking for something else: it steps back, as the books do, however brightly it is lit.
-  seen = mix(seen, min(seen, 1.0) * 0.14 + min(dot(seen, vec3(0.3, 0.55, 0.15)), 1.0) * 0.12, back);
+  seen = mix(seen, min(seen, 1.0) * 0.14 + min(dot(seen, vec3(0.3, 0.55, 0.15)), 1.0) * 0.12, max(back, 0.0));
+  if (back < 0.0) seen -= back * underLamp(base, n, v) * hidden;
   gl_FragColor = vec4(seen, solid);
   #ifdef CUT_OUT
   gl_FragColor.a *= edge;
@@ -302,7 +303,7 @@ export const pause = () => new Promise<void>((go) => setTimeout(go));
 export class Kit {
   private readonly kept: { dispose: () => void }[] = [];
   private readonly stopper = new AbortController();
-  /** 1: it steps back, because something else is being looked for. */
+  /** 1: it steps back, because something else is being looked for. -1: it is what was found. */
   readonly back = { value: 0 };
   /** What can be asked while a game is on; nothing takes the buttons away. */
   table: (table?: Table) => void = () => {};

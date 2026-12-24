@@ -55,6 +55,10 @@ export function moods() {
     aside: { value: 0 },
     /** 1: right before a shelf, where the eye gets used to the dusk. */
     near: { value: 0 },
+    /** 1: something was found, and the light of the room goes down for the lamp on that. */
+    dusk: { value: 0 },
+    /** That lamp glows a little brighter, once, when you are there. */
+    swell: { value: 0 },
     ...shot,
   };
 }
@@ -99,7 +103,7 @@ float throughWindow(vec3 p, out float far) {
 `;
 
 export const LIGHT = /* glsl */ `
-uniform float evening, near, crisp;
+uniform float evening, near, crisp, swell;
 uniform vec2 stray;
 uniform sampler2D around;
 uniform vec3 aroundAt, roomLow, roomHigh;
@@ -135,6 +139,18 @@ vec3 mirror(vec3 p, vec3 d, float blur) {
   d = normalize(p + d * max(min(far.x, min(far.y, far.z)), 0.0) - aroundAt);
   vec2 at = vec2(0.5 + atan(d.x, -d.z) * 0.15915494, 0.5 + asin(clamp(d.y, -1.0, 1.0)) * 0.31830989);
   return textureLod(around, at, blur).rgb;
+}
+
+/**
+ * A small warm lamp above and before what was found. It lights colours, but also draws a soft shine on what is black:
+ * a dark cover has no colour to light up, and is seen by that alone.
+ */
+vec3 underLamp(vec3 base, vec3 n, vec3 v) {
+  const vec3 warm = vec3(1.0, 0.76, 0.46);
+  vec3 l = vec3(0.0, 0.64, 0.77);
+  float falls = 0.3 + 0.7 * max(dot(n, l), 0.0);
+  float shine = pow(max(dot(n, normalize(l + v)), 0.0), 9.0);
+  return (warm * base * falls * 1.1 + vec3(0.16, 0.1, 0.045) * shine) * (1.0 + 0.45 * swell);
 }
 
 float shadeAt(vec3 p) {

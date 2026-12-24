@@ -629,6 +629,9 @@ Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
   gets a spine with its title set in type.
 - That picture is fine enough to read a shelf from where you stand. Come closer, and the books in
   view get their full picture on a second sheet a moment later (`close.ts`).
+- What you search for is lit: the room goes a little darker, and a small warm lamp shines on each find.
+  The books and ornaments do that in their own drawing (`underLamp` in `light.ts`), and the light that
+  falls round them is one sheet before the shelves (`pool.ts`), so sixty finds cost as much as one.
 - A tiled floor mirrors the bookcase: the room is drawn a second time, small and from below the floor
   (`polished.ts`). A phone that can't keep up draws fewer dots while something moves, then gets a dull
   floor, then clear air.
