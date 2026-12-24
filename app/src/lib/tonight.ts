@@ -126,7 +126,7 @@ export function leaningIn(text: string, library: Library): Map<string, number> {
     }
     const loose = new Set(words(left));
     for (const kind of KINDS) if (calledBy(kind).some((w) => loose.has(w))) out.set(kind.key, way);
-    for (const { author } of library.writers.known) if (left.includes(fold(author.name))) out.set(author.id, way);
+    for (const { id, name } of library.data.authors) if (left.includes(fold(name))) out.set(id, way);
   }
   return out;
 }
@@ -164,6 +164,8 @@ const speakers = ({ work }: Book, room: Persona[]) => (work.says ?? []).map((s) 
 
 /** Fills what is empty of the three, with as many different librarians, writers and kinds as there are. */
 function fill(library: Library, room: Persona[], pool: Book[], three: (Held | null)[], { day, before, passed, kind }: Kept): Held[] {
+  const all = three.flatMap((h) => h ?? []);
+  if (all.length === THREE) return all;
   const like = leanings(library);
   const worth = new Map(
     pool.map((book) => {
@@ -172,7 +174,7 @@ function fill(library: Library, room: Persona[], pool: Book[], three: (Held | nu
       const liked = within(kindsOf(book).reduce((sum, key) => sum + (like.get(key) ?? 0), 0)) + within(Math.max(0, ...writers) + Math.min(0, ...writers));
       const known = speakers(book, room).length ? 1.5 : work.about ? 0 : -1;
       const long = before.indexOf(work.id);
-      const lately = long < 0 ? 0 : 3 - (2 * (before.length - long)) / BEFORE;
+      const lately = long < 0 ? 0 : 4 - (2 * (before.length - long)) / BEFORE;
       return [book, chance(`${day} ${library.data.me} ${work.id}`) + liked + known + (mine?.status === 'want' ? 0.5 : 0) - lately];
     }),
   );

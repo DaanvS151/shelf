@@ -43,7 +43,7 @@ test('this one is what they are reading, with the way to its shelf, until they t
   await phone.locator('.tonight__picked .where__shelf').tap();
   await expect(phone).toHaveURL(/\/shelf\/.+at=/);
   await phone.goBack();
-  await say(phone, 'Undo');
+  await phone.getByRole('main').getByRole('button', { name: 'Undo' }).tap();
   await expect(three(phone)).toHaveCount(3);
   await expect.poll(() => mark(phone, first!)).toBe('unread');
 });

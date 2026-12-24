@@ -58,7 +58,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 
 | Tables | |
 |---|---|
-| `work`, `edition`, `author` | What was written, in which printing, and by whom |
+| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [Three for tonight](#the-librarian) |
 | `copy` | One book in this house. Two copies of the same edition are two rows |
 | `series`, `series_entry` | All volumes of a series, also those nobody here has |
 | `room`, `unit`, `compartment` | A room, a bookcase or other place, and a shelf or part of one |
@@ -470,6 +470,23 @@ card. At the end one librarian gets everything you ever marked, says in a few li
 and proposes things to remember. Only what you keep is remembered. That is one question to the
 model, `POST /api/taste` ([`ai/taste.py`](../backend/src/shelf/ai/taste.py)); without an answer the
 round ends just as well.
+
+**Three for tonight** on Home holds out three of your own books, each by another of the librarians you
+chose. It takes the place of that round once it is done or put away. The phone chooses them
+([`lib/tonight.ts`](../app/src/lib/tonight.ts)), without a model and without a connection. They stay
+the same until four in the morning, and a book that was held out comes last for about two weeks. Left
+out is what you have read or refused, what is lent or in somebody else's hands, what is for looking
+things up, and a later volume of a series when you haven't read the one before it. What you told the
+librarians and the stars you gave count. *This one* is the ordinary mark "Reading", so it reaches the
+server like any other. Which books were held out is kept with your other choices on the phone
+([`lib/keep.ts`](../app/src/lib/keep.ts)).
+
+What is said of a book, its kinds and its length are stored with the work. `shelf tonight FILE` puts
+them in, and may be run again with a longer file. The file has for each work `kinds` (the keys in
+`lib/kinds.ts`), `pages`, and `says` with a `who` and a `text` of 240 characters at most. A book in it
+with kinds and nothing said is never held out. A book that isn't in it gets the first lines of its
+description, without a librarian, and its kinds are worked out from the subjects. The preview gets
+all of this with `shelf preview`.
 
 **Slips of paper.** A librarian leaves a line in a book, now and then with a word underneath from
 another ([`services/slips.py`](../backend/src/shelf/services/slips.py) and

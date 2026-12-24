@@ -64,7 +64,7 @@ function Three({ library, pool, room, onChange }: { library: Library; pool: Book
                 onChange();
               }}
             >
-              {name.replace(/(?<!’s) books$/, '')}
+              {name.replace(/([^’]\w) books$/, '$1')}
             </button>
           ))}
         </div>

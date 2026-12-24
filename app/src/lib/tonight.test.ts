@@ -88,6 +88,29 @@ it('leaves out what is read, refused, looked up in, passed over, away, in other 
   expect(plainly(library, library.book('two')!)).toBe('You have read one. This is the next one. There is no description of it yet.');
 });
 
+it('a series begins with number one, also when something was written later that comes before it', () => {
+  library = home(['zero', 'one', 'two'].map((id) => ({ id, title: id })), { series: [{ id: 's', name: 'S', volumes: ['zero', 'one', 'two'].map((id, number) => ({ title: id, work: id, number })) }] });
+  expect(candidates(library).map((b) => b.work.id).sort()).toEqual(['one', 'zero']);
+});
+
+it('of a volume with several novels it is the volume, when that is what somebody has a word on', () => {
+  const novels = ['north', 'south'].map((id) => ({ id, title: id }));
+  const copies = [{ id: 'c', work: 'both', status: 'on_shelf', contents: ['north', 'south'] }];
+  library = home([{ id: 'both', title: 'North / South', says: say('vimes') }, ...novels], { copies });
+  expect(candidates(library).map((b) => b.work.id)).toEqual(['both']);
+  library = home([{ id: 'both', title: 'North / South' }, ...novels], { copies });
+  expect(candidates(library).map((b) => b.work.id).sort()).toEqual(['north', 'south']);
+});
+
+it('no book comes back within two weeks when there are enough', () => {
+  library = home(Array.from({ length: 60 }, (_, n) => ({ id: `b${n}`, title: `Book ${n}`, authors: [`a${n}`], about: 'Something.', ...(n < 20 && { says: say(club[n % 4].key) }) })));
+  const seen = Array.from({ length: 14 }, (_, day) => {
+    vi.setSystemTime(new Date(2026, 11, 1 + day, 19));
+    return titles();
+  }).flat();
+  expect(new Set(seen).size).toBe(42);
+});
+
 it('another one comes in the place of one, and the others stay', () => {
   const [a, b, c] = titles();
   another(b);
