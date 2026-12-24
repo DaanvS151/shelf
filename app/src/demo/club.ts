@@ -1,7 +1,7 @@
 /** The book club in the preview: the same questions as the server asks them (backend ai/club.py), answered by Claude. */
 import type { Library } from '../data/library';
 import { claude, explain, Trouble } from './claude';
-import { calledOf, fill, member, namesOf, regard, type Prompts } from './librarian';
+import { aboutThem, calledOf, fill, member, namesOf, regard, type Prompts } from './librarian';
 
 export interface ClubAsked {
   what: 'mind' | 'reply' | 'vote' | 'after';
@@ -48,6 +48,7 @@ export function clubWords(prompts: Prompts, asked: ClubAsked, library?: Library)
     thought: part(club.thought, 'thought', asked.thought),
     screen: part(club.screen, 'screen', asked.screen),
     house: part(club.house, 'house', asked.house && library ? someTitles(library, talk.length) : ''),
+    them: part(club.them ?? '', 'them', library && aboutThem(library)),
     talk,
     regards: others.map((other) => `- ${regard(prompts, who, other)}`).join('\n'),
     since: part(club.since, 'since', asked.since),

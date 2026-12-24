@@ -1,7 +1,7 @@
 /** The librarian in the preview: the same instructions and the same catalogue, answered by Claude. */
-import type { LibrarianEvent, Loan, Named } from '../api';
+import type { Done, LibrarianEvent, Loan, Mark, Named } from '../api';
 import { fold, sortable, within, type Library } from '../data/library';
-import { heldIn, type Copy, type Id, type Item, type Volume } from '../data/types';
+import { heldIn, type Copy, type Id, type Item, type Reading, type Volume } from '../data/types';
 import { personaOf } from '../lib/persona';
 import { ornamentsOn } from '../lib/ornaments';
 import { withNumbers } from '../lib/subject';
@@ -33,6 +33,9 @@ export interface Prompts {
   guestManners: string;
   /** Right beside each question: how to put a book on the wish list. */
   reminder: string;
+  /** What is known about the person who asks, and how to use it. A library published before there was any has none. */
+  known?: string;
+  nothingKnown?: string;
   voice: string;
   screen: string;
   personas: Record<string, Told>;
@@ -42,7 +45,7 @@ export interface Prompts {
   /** How somebody sounds. */
   heard: string;
   /** What the book club is asked (club.ts). */
-  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string>;
+  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string };
   lens: string;
   reader: string;
   colours: Record<string, string>;
@@ -126,6 +129,40 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
   return `${head}.\n${lines.join('\n')}`;
 }
 
+const THEIRS: [said: string, which: (reading: Reading) => boolean][] = [
+  ['They loved', (r) => r.status === 'read' && r.rating === 5],
+  ['Not for them', (r) => r.status === 'not_for_me'],
+  ['They want to read', (r) => r.status === 'want'],
+  ['They are reading', (r) => r.status === 'reading'],
+];
+const BOOKS_TOLD = 15;
+const BOOKS_TOLD_THE_OTHERS = 6;
+const TOLD_THE_OTHERS = 20; // of what they told
+
+/**
+ * What is known of the one who asks, a line for each thing they told and one for each kind of book (backend
+ * services/library_view.py). `memories` keeps the numbers of what they told, as `numbers` does for the books. Without
+ * them it is shorter, for the others in the book club, who only listen. Empty when nothing is known.
+ */
+export function aboutThem(library: Library, numbers?: Map<Id, number>, memories?: Map<Id, number>): string {
+  const noted = memories ? library.memories : library.memories.slice(-TOLD_THE_OTHERS);
+  const most = numbers ? BOOKS_TOLD : BOOKS_TOLD_THE_OTHERS;
+  const called = (work: Id) => {
+    const { title, authors = [] } = library.works.get(work)!;
+    const by = authors.slice(0, 2).map((id) => library.authors.get(id)?.name).join(' and ');
+    return `${numbers ? `b${numberOf(numbers, work)} ` : ''}${title}${by && ` by ${by}`}`;
+  };
+  const mine = library.data.states.filter((s) => s.user === library.data.me && library.works.has(s.work) && library.book(s.work)?.copies.length);
+  return [
+    ...noted.map((m) => `${memories ? `m${numberOf(memories, m.id)}` : '-'} ${m.text}`),
+    ...THEIRS.flatMap(([said, which]) => {
+      const books = mine.filter(which).map((s) => called(s.work));
+      const more = books.length - most;
+      return books.length ? `${said}: ${books.slice(-most).join('; ')}${more > 0 ? `; and ${more} more` : ''}` : [];
+    }),
+  ].join('\n');
+}
+
 const HALF_READ =
   "What could be read on spines that aren't in the catalogue, by shelf, each with a number with an s. When they ask about a book or a writer that one of these fits, also one that is inside such a volume, say it is probably here and on which shelf, and that it hasn't been confirmed yet, and write the number of the spine right after its name: Persuasion [s31].";
 /** What could be read of the spines that nobody has confirmed: enough to say that a book is probably here (backend ai/librarian.py). */
@@ -156,12 +193,47 @@ export function perhapsHere(library: Library, numbers: Map<Id, number>, text: st
   return found.length ? `(On a spine nobody has confirmed, so probably here: ${found.slice(0, 4).join('; ')}.)` : '';
 }
 
-const NUMBERS = String.raw`([bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)`;
+const NUMBERS = String.raw`[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*`;
 const PLUS = String.raw`(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])`;
-const LENT = String.raw`[\[(]\s*${NUMBERS}\s*[,:|]?\s*(lent|lend|loaned|back|returned)\b(?:\s+out\b)?(?:\s+to\b)?\s*[:|]?\s*([^\])\n]*?)\s*[\])]`;
-const MARK = new RegExp(String.raw`\s*(?:\[\s*${NUMBERS}\s*\]|\(\s*${NUMBERS}\s*\)|${LENT}|\[\s*${NUMBERS}\b[^\]\n]*\]|\[\s*(?:${PLUS}|[-–—−])([^\]\n]+)\]|\(\s*${PLUS}([^)\n]+)\)|\[([^\]\n|]+\|[^\]\n|]+)\])`, 'i');
+/** What they say they did with a book, in the words a model finds for it. */
+const DONE: Record<Done, string> = {
+  loved: String.raw`(?:(?:has |have )?read(?: it)?\s*(?:,|;|\||&|and)?\s*)?loved(?: it)?`,
+  not_for_me: String.raw`(?:was |is |it )?not[ _]for[ _](?:me|them|you)|disliked(?: it)?|did(?: not|n['’]t) like(?: it)?`,
+  abandoned: String.raw`gave[ _]up(?: on(?: it)?)?|given up|abandoned|dnf|did(?: not|n['’]t) finish(?: it)?`,
+  want: String.raw`wants?(?:[ _]to[ _]read(?: it)?)?|to read`,
+  reading: String.raw`(?:is |are |now |currently )?reading(?: it)?(?: now)?`,
+  read: String.raw`(?:has |have |already )?(?:read|finished)(?: it)?(?: already)?`,
+};
+const ANY = Object.values(DONE).join('|');
+const doneIn = (words = '') => (Object.keys(DONE) as Done[]).find((done) => new RegExp(`^(?:${DONE[done]})$`, 'i').test(words));
+const REMEMBER = String.raw`remember(?:s|ed)?|memory|memori[sz]e|onthou|noted?(?=\s*:)`;
+const FORGET = 'forget|forgotten|vergeet';
+/** What is remembered may have the number of a book in it. */
+const INSIDE = String.raw`(?:[^\[\]\n]|\[[^\[\]\n]*\])*`;
+const MEMORY = String.raw`\[\s*[+!*]?\s*(?:${REMEMBER}|${FORGET})\b`;
+const MARK = new RegExp(
+  [
+    String.raw`\s*(?:\[\s*(?<numbers>${NUMBERS})\s*\]`,
+    String.raw`\(\s*(?<round>${NUMBERS})\s*\)`,
+    String.raw`[\[(]\s*(?<lent>${NUMBERS})\s*[,:|]?\s*(?<loan>lent|lend|loaned|back|returned)\b(?:\s+out\b)?(?:\s+to\b)?\s*[:|]?\s*(?<to>[^\])\n]*?)\s*[\])]`,
+    String.raw`[\[(]\s*(?<told>${NUMBERS})\s*[,:|]?\s*(?<done>${ANY})\s*[.!]?\s*[\])]`,
+    String.raw`\[\s*(?<did>${ANY})\s*[,:|]?\s*(?<with>${NUMBERS})\s*\]`,
+    String.raw`\[\s*(?<more>${NUMBERS})\b[^\]\n]*\]`,
+    String.raw`\[\s*[+!*]?\s*(?:(?<remember>${REMEMBER})|(?:${FORGET}))\b\s*[:|,-]?(?<what>${INSIDE})\]`,
+    String.raw`\(\s*(?:(?<rememberRound>${REMEMBER})\s*[:|]|(?:${FORGET})\s*(?:[:|]|(?=m\d)))(?<whatRound>[^)\n]*)\)`,
+    String.raw`(?<half>${MEMORY}${INSIDE})(?=\n)`,
+    String.raw`\[\s*(?<known>m\d+)\b(?<knownMore>[^\]\n]*)\]`,
+    String.raw`\(\s*(?<knownRound>m\d+)\s*\)`,
+    String.raw`\[\s*(?:${PLUS}|[-–—−])(?<wish>[^\]\n]+)\]`,
+    String.raw`\(\s*${PLUS}(?<wishRound>[^)\n]+)\)`,
+    String.raw`\[(?<bare>[^\]\n|]+\|[^\]\n|]+)\])`,
+  ].join('|'),
+  'i',
+);
+/** A memory that isn't closed yet, perhaps with the number of a book in it. */
+const HALF = new RegExp(String.raw`\s*${MEMORY}${INSIDE}(?:\[[^\[\]\n]*)?$`, 'i');
 /** What may still become a mark waits for the rest. */
-const OPEN = /\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bos]\d|wish)[^)\n]{0,200}|[bos]|w|wi|wis)?)?$/i;
+const OPEN = new RegExp(String.raw`\s*(?:\[[^\]\n]{0,400}|\(\s*(?:[a-z]{0,10}\s*m?|(?:[+!]|[bosm]\d|wish|(?:${REMEMBER}|${FORGET})\s*(?:[:|]|m\d))[^)\n]{0,400}))?$`, 'i');
 /** "[!Stoner | John Williams]": this one they want on the list now. */
 const PUT = /^\s*[[(]\s*\+?\s*!/;
 /** "[-Stoner | John Williams]": and this one off it. */
@@ -174,39 +246,79 @@ function wished(mark: string): Named | undefined {
   return title ? { title, ...(by && { author: by }) } : undefined;
 }
 
+/** The fact in a mark: without the numbers, quotes and full stop a model may put around it. */
+function remembered(what: string): string {
+  const bare = what
+    .replace(/\s*(?:\[[^\]]*\]|\([bosm]\d+\))/gi, '')
+    .replace(/^\s*m\d+\b\s*[:|,-]?/i, '')
+    .replace(/^[\s"'*_:|“‘]*(?:that\s+)?|[\s"'*_.|”’]+$/gi, '');
+  return /\p{L}/u.test(bare) ? bare : '';
+}
+const ONLY = /^\s*m?\s*\d+(?:\s*(?:[,;&]|and)\s*m?\s*\d+)*\s*\.?\s*$/i;
+const FIRST = /^\s*m\d+(?:\s*(?:[,;&]|and)\s*m\d+)*\b/i;
+
 /**
  * Takes the marks out of an answer as it streams: "Dune [b12]." becomes "Dune." and the book, "[o5]" is an
  * ornament and "[s7]" a spine nobody has confirmed. "[+Stoner | John Williams]" is a book that isn't here; with
  * ! for + it goes on the wish list at once, and with - it goes off it. "[b12 lent to Maria]" and "[b12 back]" are a
- * loan they told about. Those are too useful to lose over a missing plus or the wrong brackets. The server reads the
- * same marks (ai/librarian.py; both are tested with backend/tests/ai/loan_marks.json).
+ * loan they told about, "[b12 loved]" what they made of the book, and "[remember Likes short books]" and "[forget m3]"
+ * what is known about them. Those are too useful to lose over a missing plus or the wrong brackets. A memory without its
+ * last bracket is only half of one: it is taken out and not kept. The server reads the same marks (ai/librarian.py;
+ * both are tested with loan_marks.json and memory_marks.json in backend/tests/ai).
  */
 export class Citations {
   private held = '';
-  constructor(private readonly works: Map<number, Id>) {}
+  constructor(
+    private readonly works: Map<number, Id>,
+    private readonly memories = new Map<number, Id>(),
+  ) {}
 
-  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { thing: Id } | { wish: Named } | { loan: Loan }> {
+  *feed(text: string, last = false): Generator<{ text: string } | { book: Id } | { thing: Id } | { wish: Named } | { loan: Loan } | { mark: Mark } | { remember: string } | { forget: string }> {
     this.held += text;
     for (;;) {
       const mark = MARK.exec(this.held);
-      if (!mark) break;
+      const half = HALF.exec(this.held);
+      if (!mark || (half && half.index <= mark.index)) break; // what was found is the number of a book inside it
       if (mark.index) yield { text: this.held.slice(0, mark.index) };
       this.held = this.held.slice(mark.index + mark[0].length);
-      const [, square, round, lent, how, name, more, plus, plusRound, bare] = mark;
-      const back = /^(back|returned)$/i.test(how ?? '');
-      const to = back ? undefined : name;
-      for (const n of (square ?? round ?? lent ?? more ?? '').match(/\d+/g) ?? []) {
+      const is = mark.groups!;
+      const what = is.what || is.whatRound;
+      if (what) {
+        if (!is.remember && !is.rememberRound) yield* this.forgotten(what);
+        else if (/^\s*[bos]\d/i.test(what)) this.held = `[${what.trim()}]${this.held}`; // it is about a book after all
+        else if (remembered(what)) yield { remember: remembered(what) };
+        continue;
+      }
+      if (is.known || is.knownRound) {
+        if (new RegExp(String.raw`\b(?:${FORGET})\b`, 'i').test(is.knownMore ?? '')) yield* this.forgotten(is.known);
+        else if (is.knownRound && !this.memories.has(Number(is.knownRound.slice(1)))) yield { text: mark[0] }; // "the motorway (M25)"
+        continue;
+      }
+      const back = /^(back|returned)$/i.test(is.loan ?? '');
+      const to = back ? undefined : is.to;
+      const did = doneIn(is.done ?? is.did);
+      for (const n of (is.numbers ?? is.round ?? is.lent ?? is.told ?? is.with ?? is.more ?? '').match(/\d+/g) ?? []) {
         const known = this.works.get(Number(n));
         if (!known) continue;
         if (known.startsWith('item:')) yield { thing: known.slice(5) };
-        else yield back || to ? { loan: { book: known, ...(to && { to }) } } : { book: known };
+        else if (back || to) yield { loan: { book: known, ...(to && { to }) } };
+        else yield did ? { mark: { book: known, as: did } } : { book: known };
       }
-      const wish = wished(plus ?? plusRound ?? bare ?? '');
+      const wish = wished(is.wish ?? is.wishRound ?? is.bare ?? '');
       if (wish) yield { wish: { ...wish, ...(PUT.test(mark[0]) && { put: true }), ...(OFF.test(mark[0]) && { off: true }) } };
     }
-    const end = last ? this.held.length : OPEN.exec(this.held)!.index;
+    const end = Math.min(last ? this.held.length : OPEN.exec(this.held)!.index, HALF.exec(this.held)?.index ?? Infinity);
     if (end) yield { text: this.held.slice(0, end) };
-    this.held = this.held.slice(end);
+    this.held = last ? '' : this.held.slice(end);
+  }
+
+  private *forgotten(what: string): Generator<{ forget: string }> {
+    const numbers = ONLY.exec(what) ?? FIRST.exec(what);
+    if (!numbers) return void (remembered(what) && (yield { forget: remembered(what) }));
+    for (const n of numbers[0].match(/\d+/g)!) {
+      const known = this.memories.get(Number(n));
+      if (known) yield { forget: known };
+    }
   }
 }
 
@@ -216,6 +328,8 @@ type Before = Turn & { people: string };
 interface Talk {
   turns: Before[];
   numbers: Map<Id, number>;
+  /** The number of each memory: m1 is the oldest. */
+  memories: Map<Id, number>;
   /** What was in front of them at the last question; told once. */
   screen?: string;
 }
@@ -362,7 +476,7 @@ const encode = new TextEncoder();
 /** The answer as the server would stream it: one event per line. */
 export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: AbortSignal | null): ReadableStream<Uint8Array> {
   const people = asked.persona || 'nell';
-  const talk = (asked.conversation && talks.get(asked.conversation)) || { turns: before(asked.before, people), numbers: new Map<Id, number>() };
+  const talk = (asked.conversation && talks.get(asked.conversation)) || { turns: before(asked.before, people), numbers: new Map<Id, number>(), memories: new Map<Id, number>() };
   if (asked.conversation) talks.set(asked.conversation, talk);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -372,6 +486,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     halfRead(library, talk.numbers),
     `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
     knows(prompts, people),
+    prompts.known && fill(prompts.known, { known: aboutThem(library, talk.numbers, talk.memories) || (prompts.nothingKnown ?? '') }),
     sittingWith(prompts, asked, people),
     `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${asked.voice ? prompts.voice : prompts.screen}`,
   ].filter(Boolean).join('\n\n');
@@ -391,10 +506,11 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     async start(controller) {
       const tell = (event: LibrarianEvent) => controller.enqueue(encode.encode(`${JSON.stringify(event)}\n`));
       const books: Id[] = [];
-      const words = new Citations(new Map([...talk.numbers].map(([work, n]) => [n, work])));
+      const byNumber = (numbers: Map<Id, number>) => new Map([...numbers].map(([id, n]) => [n, id]));
+      const words = new Citations(byNumber(talk.numbers), byNumber(talk.memories));
       const pass = (text: string, last = false) => {
         for (const part of words.feed(text, last)) {
-          const book = 'loan' in part ? part.loan.book : 'book' in part ? part.book : undefined;
+          const book = 'loan' in part ? part.loan.book : 'mark' in part ? part.mark.book : 'book' in part ? part.book : undefined;
           if (book && !books.includes(book)) books.push(book);
           tell(part);
         }

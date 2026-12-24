@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Library } from '../data/library';
 import type { Snapshot } from '../data/types';
-import { bookMeant, booksIn } from './marked';
+import { bookMeant, booksIn, withoutMarks } from './marked';
 
 const TITLES = { qa: 'Q & A', hobbit: 'The Hobbit', dune: 'Dune', children: 'Children of Dune', it: 'It', enders: 'Ender’s Game', poems: 'Poems', others: 'Poems' };
 const library = new Library({
@@ -34,3 +34,11 @@ it('knows the books in an answer that has no numbers', () => {
   expect(booksIn(library, "For me it is Children of Dune. Or *The Hobbit*, and then Ender's Game.")).toEqual(['children', 'hobbit', 'enders']);
   expect(booksIn(library, 'It is about sand, and Poems, and The Hobbits, and a room with Dune in it')).toEqual([]);
 });
+
+it.each([
+  ['Emma [b12], or (b3).', 'Emma, or.'],
+  ['Good. [remember Likes books like Dune [b1]]', 'Good.'],
+  ['Good [forget m3] and [+Stoner | John Williams] and [note: tall]', 'Good and and'],
+  ['Good. [remember Likes', 'Good.'],
+  ['He said [sic] it (before noon) [once].', 'He said [sic] it (before noon) [once].'],
+])('takes the marks out of what nobody writes marks in: %s', (text, clean) => expect(withoutMarks(text)).toBe(clean));

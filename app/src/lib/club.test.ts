@@ -86,6 +86,19 @@ describe('an evening with the book club', () => {
     turns.slice(1).forEach((turn, k) => expect(turn.to).toBe(turns[k].who));
   });
 
+  it('passes on what the first one noted, and never lets anybody hear a mark', async () => {
+    played(({ what, who }) => (what === 'reply' ? { say: who === 'granny' ? 'Granny: So do I [b12]. [remember Likes sand]' : '', wants: 5 } : { left: [] }));
+    const answer = async function* () {
+      yield { text: 'It is sand.' };
+      yield { remember: 'Likes sand' };
+      yield { books: [], done: true as const };
+    };
+    const { events, turns } = await talk('Vimes, any good?', { answer });
+    expect(turns.map((t) => t.text)).toEqual(['It is sand.', 'So do I.']);
+    expect(events.filter((e) => 'remember' in e)).toHaveLength(1);
+    expect(asked.some((a) => /\[/.test(`${a.talk}${a.remark}`))).toBe(false);
+  });
+
   it('lets everybody speak whose name was called', async () => {
     played(({ what, who }) => (what === 'reply' ? { say: who === 'nemo' ? 'Nemo: I would not.' : 'Well.', wants: who === 'nemo' ? 1 : 4 } : { left: [] }));
     expect((await talk('Vimes and Nemo, any good?')).turns[1]).toEqual({ who: 'nemo', to: 'vimes', text: 'I would not.' });

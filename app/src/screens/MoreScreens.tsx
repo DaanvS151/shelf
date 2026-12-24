@@ -111,6 +111,7 @@ function More({ library }: { library: Library }) {
               title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
               line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
             />
+            <Row to="/you" title="What your librarians know" line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you` : 'What you like and how you read'} />
           </div>
           <Choice label="Answers">
             <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>

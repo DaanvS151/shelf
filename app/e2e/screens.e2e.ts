@@ -52,6 +52,7 @@ async function walk(page: Page): Promise<Stop[]> {
     ['/librarians', 'Who looks after your books?'],
     ['/more', 'Books are read by'],
     ['/more', 'The key is shown only once', connect],
+    ['/you', 'They use this when they choose a book for you'],
     ['/wishes', 'To complete a series'],
     ['/wishes', 'Which book would you like?', tap('Wish for a book')],
     ['/lent', 'Everything is where it belongs'],

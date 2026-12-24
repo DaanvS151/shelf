@@ -31,6 +31,7 @@ const AskScreen = lazy(() => import('./screens/AskScreen'));
 const LensScreen = lazy(loadLens);
 const LibrariansScreen = lazy(() => import('./screens/LibrariansScreen'));
 const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
+const YouScreen = lazy(() => import('./screens/YouScreen'));
 const ScanScreen = lazy(() => import('./screens/ScanScreen'));
 const ScanSessionScreen = lazy(loadScan);
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
@@ -140,6 +141,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <NewPlaceScreen library={library} wanted={query.get('step')} />;
     case 'history':
       return <HistoryScreen library={library} />;
+    case 'you':
+      return <YouScreen library={library} />;
     case 'more':
     case 'wishes':
     case 'people':
@@ -155,7 +158,7 @@ const TABS = [
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
   { to: '/ask', label: 'Librarian', names: ['ask', 'librarians'] },
   { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'scan'] },
-  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent'] },
+  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'you'] },
 ];
 /** Under which tab each screen in the history was opened, and which one is lit now. */
 const tabs: string[] = [];

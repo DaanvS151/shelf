@@ -9,7 +9,7 @@ import { ClubRoom } from '../components/ClubRoom';
 import { Company } from '../components/Company';
 import { Face, Faces, Host } from '../components/Faces';
 import { Written } from '../components/Slips';
-import { answeredAt, Loaned, Mentioned, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
+import { answeredAt, Loaned, Mentioned, Noted, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { heldIn, type Id } from '../data/types';
@@ -485,6 +485,7 @@ function Lines({ library, exchange, cards: above, later, more, topic, speaker, a
                 <Mentioned library={library} ids={anew(cards.flatMap((s) => s.books)).filter((id) => !lent.includes(id))} things={anew(cards.flatMap((s) => s.things ?? []))} />
                 <Loaned library={library} told={told} />
                 <Wished library={library} wishes={wishes.slice(n + 1 - cards.length, n + 1).flat()} />
+                <Noted library={library} notes={cards.flatMap((s) => s.notes ?? [])} />
               </>
             )}
           </li>

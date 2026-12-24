@@ -404,6 +404,45 @@
 .said .mentioned .cover {
   zoom: 0.75;
 }
+/* What they noted about you. It stands on the page itself, as small as it is important: there to check, not to read. */
+.noted {
+  padding: 4px var(--side) 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.said .noted {
+  padding-inline: 0;
+}
+.noted > small {
+  display: block;
+  padding-block: 4px 6px;
+  font-size: inherit;
+}
+.noted li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.noted li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.noted a {
+  padding-block: 11px; /* a finger is wider than a line */
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+.noted button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
 .said--soon {
   margin-top: -8px;
 }

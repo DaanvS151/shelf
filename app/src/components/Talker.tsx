@@ -7,6 +7,7 @@ import type { Library } from "../data/library";
 import type { Id } from "../data/types";
 import { putOnList, takeOffList } from "../lib/listing";
 import { inHand, toldIn, type Told } from "../lib/loans";
+import { lineOf, type Note } from "../lib/noting";
 import { nameOf, persona, personaOf } from "../lib/persona";
 import { lendTo, putBack } from "../lib/placing";
 import { go, reducedMotion } from "../lib/router";
@@ -315,6 +316,31 @@ export function Wished({ library, wishes = [] }: { library: Library; wishes?: Na
   );
 }
 
+/** What they noted about you in this answer. It is saved already; Undo takes it back. */
+export function Noted({ library, notes }: { library: Library; notes: Note[] }) {
+  const lines = notes.flatMap((note) => lineOf(library, note) ?? []);
+  if (!lines.length) return null;
+  return (
+    <div className="noted">
+      <ul>
+        {lines.map(({ key, state, text, to, undo }) => (
+          <li key={key}>
+            <span>
+              {state}: <Link to={to}>{text}</Link>
+            </span>
+            {undo && (
+              <button type="button" aria-label={`Undo: ${text}`} onClick={undo}>
+                Undo
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {notes.some(({ first }) => first) && <small>You can see and change what your librarians know under More.</small>}
+    </div>
+  );
+}
+
 /** The last question, the answer, and the books it names. */
 export function Answer({
   library,
@@ -431,6 +457,7 @@ export function Answer({
       </div>
       <Mentioned library={library} ids={last?.said.flatMap((s) => s.books).filter((id) => !lent.includes(id)) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} copy={inHand(library, last?.about)} onPick={onPick} />
       <Loaned library={library} told={told} onPick={onPick} />
+      {last && <Noted library={library} notes={last.said.flatMap((s) => s.notes ?? [])} />}
       {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last).flat()} />}
     </>
   );

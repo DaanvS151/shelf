@@ -8,6 +8,7 @@ import { evening } from './club';
 import { keep } from './keep';
 import { listed, putOnList, takeOffList } from './listing';
 import { bookMeant, booksIn } from './marked';
+import { noteDown, takenBack, type Note, type Told } from './noting';
 import { persona, personaOf, type Persona } from './persona';
 import { shrink } from './photo';
 import { leaveInBook } from './slips';
@@ -29,6 +30,8 @@ export interface Said {
   wishes?: Named[];
   /** Books of ours they told were lent or have come back (see loans.ts). */
   loans?: Loan[];
+  /** What they noted about you, once the answer was complete (see noting.ts). */
+  notes?: Note[];
 }
 
 /** A question and everything that was said to it. */
@@ -107,6 +110,9 @@ const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …`
 const LATER = 'No connection. I’ll answer as soon as it is back.';
 const BROKEN = 'The answer stopped halfway.';
 const EMPTY = 'No answer came.';
+// A mark, and not a word with it.
+const ONLY_NOTED = 'I’ll keep that in mind.';
+const ONLY_FORGOTTEN = 'I’ll forget that.';
 const offline = (error: unknown) => error instanceof Offline || globalThis.navigator?.onLine === false;
 /** What a browser says when a connection drops is for programmers. */
 const troubleWith = (error: unknown) => (offline(error) ? LATER : error instanceof TypeError ? BROKEN : (error as Error).message || EMPTY);
@@ -371,6 +377,7 @@ export class Conversation {
     const things: [turn: number, thing: Id][] = [];
     const wanted: [turn: number, book: Named][] = [];
     const loans: [turn: number, loan: Loan][] = [];
+    const told: [turn: number, told: Told][] = [];
     let answer = '';
     let marked = 0; // up to where the marks in it were read
     let read: Promise<void> | undefined;
@@ -405,7 +412,7 @@ export class Conversation {
         photo: await Promise.all(views.map((v) => shrink(v, 1280))),
         voice: this.state.aloud,
         persona: room.map((p) => p.key).join(','),
-        screen: [tells, unanswered(open), writtenOn(past.findLast((e) => e.said.length))].filter(Boolean).join('\n'),
+        screen: [tells, unanswered(open), writtenOn(past.findLast((e) => e.said.length)), takenBack(library(), past.flatMap((e) => e.said))].filter(Boolean).join('\n'),
         clock: new Date().toTimeString().slice(0, 5),
         // For a server that wasn't there, or has been started again since. The book club only knows it from this.
         before: past.length ? JSON.stringify(past.filter((e) => e.said.length).slice(-BEFORE).map((e) => ({ front: this.screen(e.about).tells.split('\n', 1)[0], heard: heardIn(e), said: e.said.map(({ who, to, text: words }) => ({ who, to, text: words })) }))) : undefined,
@@ -424,6 +431,13 @@ export class Conversation {
           name(book);
           if (!loans.some(([, loan]) => loan.book === book)) loans.push([place(), { ...event.loan, book }]);
           tell(true);
+        } else if ('mark' in event) {
+          const book = meant(event.mark.book);
+          name(book);
+          told.push([place(), { mark: { ...event.mark, book } }]);
+          tell(true);
+        } else if ('remember' in event || 'forget' in event) {
+          told.push([place(), event]); // an answer that breaks off saves nothing
         } else if ('thing' in event) {
           if (things.some(([, thing]) => thing === event.thing)) continue;
           things.push([place(), event.thing]);
@@ -448,6 +462,7 @@ export class Conversation {
       this.failed = 0;
       if (!whole) throw new Error(BROKEN);
       answer = answer.replace(/\s*:\s*$/, '.'); // the mark that came after it is gone
+      if (!answer.trim() && told.length) answer = told.every(([, one]) => 'forget' in one) ? ONLY_FORGOTTEN : ONLY_NOTED;
       const home = library();
       if (home && ![named, things, wanted].some((marks) => marks.length)) turnsOf(answer, room, false).forEach((turn, n) => booksIn(home, turn.text).forEach((book) => named.some(([, one]) => one === book) || named.push([n, book])));
       tell(false);
@@ -455,6 +470,12 @@ export class Conversation {
       const { put, off } = home ? listed(home, this.state) : { put: [], off: [] };
       put.forEach(putOnList);
       off.forEach(takeOffList);
+      if (told.length) {
+        const last = this.state.said.length - 1;
+        const notes = noteDown(told.map(([turn, one]) => [Math.min(turn, last), one]), (turn) => this.state.said[turn].who);
+        this.set((s) => ({ said: s.said.map((turn, n) => (notes[n] ? { ...turn, notes: notes[n] } : turn)) }));
+        if (this.name) this.store(); // it is saved now, and that shows also when the page is loaded again while they still speak
+      }
       if (home && this.name) leaveInBook(home, settle(this.state));
       if (!this.watched) {
         this.came?.(this.state.said);

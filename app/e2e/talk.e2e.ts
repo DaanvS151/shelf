@@ -2,10 +2,10 @@ import type { Locator, Page } from '@playwright/test';
 import { atHome, expect, test } from './house';
 
 /** The librarians say what the test wants, one answer to a question; without `end` the line drops. */
-async function answers(page: Page, ...said: { text: string; end?: false; loan?: { book: string; to?: string } }[]) {
+async function answers(page: Page, ...said: { text: string; end?: false; loan?: { book: string; to?: string }; more?: object[] }[]) {
   await page.route('**/api/ask', (route) => {
-    const { text, end, loan } = said.shift()!;
-    const events = [{ text }, ...(loan ? [{ loan }] : []), ...(end === false ? [] : [{ books: [], done: true }])];
+    const { text, end, loan, more = [] } = said.shift()!;
+    const events = [{ text }, ...(loan ? [{ loan }] : []), ...more, ...(end === false ? [] : [{ books: [], done: true }])];
     return route.fulfill({ contentType: 'application/x-ndjson', body: events.map((e) => `${JSON.stringify(e)}\n`).join('') });
   });
 }
@@ -55,6 +55,58 @@ test('a loan they tell about is noted with one tap, and can be taken back', asyn
   await expect.poll(async () => (await atHome(phone, 'Emma')).copies[0].loan?.to).toBe('Maria');
   await phone.getByRole('button', { name: 'Undo' }).tap();
   await expect(lend).toBeVisible();
+});
+
+test('what they tell about themselves is noted once, and can be taken back', async ({ phone }) => {
+  const { work } = await atHome(phone, 'Emma');
+  await answers(phone, { text: 'Then Emma did its work.', more: [{ remember: 'likes short books' }, { mark: { book: work.id, as: 'loved' } }] }, { text: 'Half an ans', more: [{ remember: 'Reads in bed' }], end: false });
+  await talkTo(phone, 'nell');
+  await ask(phone, 'I like short books, and I loved Emma');
+  const noted = phone.locator('.noted');
+  await expect(noted).toContainText('Noted: likes short books');
+  await expect(noted).toContainText('Noted: you loved Emma');
+  await expect(noted).toContainText('You can see and change what your librarians know under More.');
+  const known = async () => (await atHome(phone, 'Emma')).library.memories ?? [];
+  const emma = async () => (await atHome(phone, 'Emma')).library.states.find((s) => s.work === work.id);
+  await expect.poll(known).toMatchObject([{ text: 'Likes short books', by: 'nell' }]);
+  await expect.poll(emma).toMatchObject({ status: 'read', rating: 5 });
+  await phone.getByRole('button', { name: 'Undo: you loved Emma' }).tap();
+  await expect(noted).toContainText('Forgotten: you loved Emma');
+  await expect.poll(async () => (await emma())?.rating).toBeUndefined();
+  await phone.reload();
+  await expect(noted).toContainText('Noted: likes short books'); // still there, and not noted again
+  await ask(phone, 'And I read in bed');
+  await expect(phone.getByRole('main')).toContainText('The answer stopped halfway.');
+  expect(await known()).toHaveLength(1);
+  await noted.getByRole('link', { name: 'likes short books' }).tap();
+  await expect(phone.getByRole('heading', { name: 'What your librarians know' })).toBeVisible();
+});
+
+test('you can see, change, remove and write down what the librarians know', async ({ phone }) => {
+  await phone.goto('/more');
+  await phone.getByRole('link', { name: 'What your librarians know' }).tap();
+  const facts = phone.getByRole('list', { name: 'What they know' }).getByRole('listitem');
+  await expect(phone.getByRole('main')).toContainText('Nothing yet.');
+  const line = phone.getByRole('textbox', { name: 'Tell them something about you' });
+  for (const text of ['Reads in bed', 'Likes long books']) {
+    await line.fill(text);
+    await phone.getByRole('button', { name: 'Add' }).tap();
+    await expect(line).toHaveValue('');
+  }
+  await expect(facts).toHaveText([/^Likes long booksWritten by you, today/, /^Reads in bed/]);
+  await line.fill('reads in bed.');
+  await line.press('Enter');
+  await expect(phone.getByRole('alert')).toHaveText('They know that already');
+  await phone.getByRole('button', { name: 'Change: Likes long books' }).tap();
+  await phone.getByRole('textbox', { name: 'Change the words' }).fill('Likes short books');
+  await phone.getByRole('button', { name: 'Save' }).tap();
+  await expect(facts.first()).toContainText('Likes short books');
+  await phone.getByRole('button', { name: 'Remove: Reads in bed' }).tap();
+  await expect(facts).toHaveCount(1);
+  await phone.getByRole('button', { name: 'Undo' }).tap();
+  await expect(facts).toHaveCount(2);
+  await phone.reload();
+  await expect(facts).toHaveText([/^Likes short books/, /^Reads in bed/]);
 });
 
 test('an earlier talk can be read, gone on with and thrown away', async ({ phone }) => {

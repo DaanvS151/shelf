@@ -1922,6 +1922,37 @@ li.is-marked .chip {
 .set > svg {
   color: var(--ink-2);
 }
+/* What the librarians know about you. */
+.known__line {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.known__line textarea {
+  max-height: 40dvh;
+  resize: none;
+  field-sizing: content;
+}
+.known__line [role='alert'] {
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.known .set__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.known li.set {
+  gap: 0;
+}
+.known .set .round {
+  color: var(--ink-2);
+}
+.known .set .round svg {
+  width: 20px;
+}
+.known .set .round:last-child {
+  margin-right: -10px;
+}
 .choicerow {
   display: grid;
   gap: 8px;

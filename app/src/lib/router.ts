@@ -29,6 +29,7 @@ const PATHS: [pattern: string, name: string][] = [
   ['/more', 'more'],
   ['/wishes', 'wishes'],
   ['/history', 'history'],
+  ['/you', 'you'],
   ['/lent', 'lent'],
   ['/people', 'people'],
   ['/places/new', 'new-place'],

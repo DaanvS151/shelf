@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LibrarianEvent } from '../api';
 import { Library } from '../data/library';
 import type { Id, Item, Snapshot } from '../data/types';
+import told from '../../../backend/tests/ai/about_them.json';
 import loanMarks from '../../../backend/tests/ai/loan_marks.json';
+import memoryMarks from '../../../backend/tests/ai/memory_marks.json';
 import type { Turn } from './claude';
 import { clubWords, read } from './club';
-import { ask, briefing, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
+import { aboutThem, ask, briefing, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
 
 const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
 const home = (more: Partial<Snapshot> = {}) =>
@@ -109,6 +111,17 @@ describe('what the librarian knows', () => {
     expect(catalogue(home({ states: [{ user: 'me', work: 'dune', status }] }), new Map(), {}).split('\n').find((l) => l.startsWith('b1 '))).toContain(words);
   });
 
+  it('is what they told about themselves, in the words of the server', () => {
+    const library = new Library(told.snapshot as unknown as Snapshot);
+    const memories = new Map<Id, number>();
+    expect(aboutThem(library, new Map(), memories)).toBe(told.alone);
+    expect([...memories]).toEqual([['m-1', 1], ['m-2', 2]]);
+    expect(aboutThem(library)).toBe(told.club);
+    const less = new Library({ ...library.data, memories: library.data.memories!.slice(1) });
+    expect(aboutThem(less, new Map(), memories)).toMatch(/^m2 Reads in bed\nThey loved/);
+    expect(aboutThem(home({ states: [] }), new Map(), memories)).toBe('');
+  });
+
   it('says so when nothing is wished for', () => {
     expect(catalogue(home({ wishlist: [] }), new Map(), {})).toContain('## On the wish list, not in the house\nNothing.');
   });
@@ -160,6 +173,12 @@ describe('the book club', () => {
     expect(clubWords(prompts, asked)).not.toMatch(/Before|Alone|Here:|All of you/);
     expect(clubWords(prompts, { ...asked, everybody: true })).toContain('All of you.\nVimes: "No."');
   });
+  it('lets all of them know what is known about the one who asks', () => {
+    const told = { ...prompts, club: { ...prompts.club, reply: '{them}', vote: '{them}', them: 'About them:\n{them}' } };
+    const library = home({ memories: [{ id: 'm', text: 'Reads in bed', at: '' }] });
+    for (const what of ['reply', 'vote'] as const) expect(clubWords(told, { ...asked, what }, library)).toBe('About them:\n- Reads in bed\nThey loved: Dune by Frank Herbert');
+    expect(clubWords(told, asked, home({ states: [] }))).toBe('');
+  });
   it('gives them titles of the house when no book is on the table', () => {
     expect(clubWords(prompts, { ...asked, house: true }, home())).toContain('Here: Dune by Frank Herbert; Emma by Jane Austen');
   });
@@ -186,7 +205,7 @@ describe('an answer with numbers in it', () => {
         else if ('book' in part) books.push(`${part.book}@${text.length}`);
         else if ('thing' in part) books.push(`thing ${part.thing}@${text.length}`);
         else if ('loan' in part) books.push(`${part.loan.book} ${part.loan.to ?? 'back'}`);
-        else books.push(`${part.wish.put ? '!' : part.wish.off ? '-' : ''}${part.wish.title}/${part.wish.author}@${text.length}`);
+        else if ('wish' in part) books.push(`${part.wish.put ? '!' : part.wish.off ? '-' : ''}${part.wish.title}/${part.wish.author}@${text.length}`);
       }
     }
     return { text, books };
@@ -223,6 +242,21 @@ describe('an answer with numbers in it', () => {
       const said = [...parts.flatMap((part) => [...citations.feed(part)]), ...citations.feed('', true)];
       expect(said.map((part) => ('text' in part ? part.text : '')).join('')).toBe(text);
       expect(said.flatMap((part) => ('loan' in part ? { ...part.loan, book: Number(part.loan.book) } : 'book' in part ? `book ${part.book}` : 'thing' in part ? `thing ${part.thing}` : []))).toEqual(marks);
+    }
+  });
+
+  it.each(memoryMarks as [string, string, unknown[]][])('reads what they told about themselves as the server does: %s', (written, text, marks) => {
+    for (const parts of [[written], [...written], written.match(/.{1,7}/gs)!]) {
+      const citations = new Citations(new Map([[1, '1'], [2, '2'], [5, 'item:5']]), new Map([[1, 'm-1'], [2, 'm-2']]));
+      const said = [...parts.flatMap((part) => [...citations.feed(part)]), ...citations.feed('', true)];
+      expect(said.map((part) => ('text' in part ? part.text : '')).join('')).toBe(text);
+      expect(
+        said.flatMap((part) => {
+          if ('mark' in part) return { mark: { ...part.mark, book: Number(part.mark.book) } };
+          if ('forget' in part) return { forget: part.forget.startsWith('m-') ? Number(part.forget.slice(2)) : part.forget };
+          return 'remember' in part ? part : 'book' in part ? `book ${part.book}` : 'thing' in part ? `thing ${part.thing}` : [];
+        }),
+      ).toEqual(marks);
     }
   });
 
@@ -332,6 +366,25 @@ const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:du
     await answer('What is Dune about?', 't9');
     await answer('Shorter, please', 't9');
     expect(asked[1].slice(2).map((t) => t.content)).toEqual(['What is Dune about?', 'Dune is about', 'Shorter, please']);
+  });
+
+  it('knows what they told about themselves, and hears of it in marks', async () => {
+    const asked = claude(() => ['Then Dune [b1 loved]. [remember Likes sand] [forget m1]']);
+    const told = { ...prompts, known: '# About them\n{known}', nothingKnown: 'Nothing yet.' };
+    const say = async (library: Library, conversation = '') => {
+      const said = await new Response(ask({ text: 'Hello', conversation }, library, told)).text();
+      return said.split('\n').filter(Boolean).map((l) => JSON.parse(l) as LibrarianEvent);
+    };
+    const library = home({ memories: [{ id: 'm', text: 'Reads in bed', at: '' }] });
+    const events = await say(library, 't30');
+    expect(asked[0][0].content).toContain('# About them\nm1 Reads in bed\nThey loved: b1 Dune by Frank Herbert\n\n');
+    expect(events).toEqual([{ text: 'Then Dune' }, { mark: { book: 'dune', as: 'loved' } }, { text: '.' }, { remember: 'Likes sand' }, { forget: 'm' }, { books: ['dune'], done: true }]);
+    await say(home({ memories: [{ id: 'n', text: 'Likes sand', at: '' }] }), 't30');
+    expect(asked[1][0].content).toContain('m2 Likes sand'); // m1 was the one that is gone
+    await say(home({ states: [] }));
+    expect(asked[2][0].content).toContain('# About them\nNothing yet.');
+    await answer('Hello', '');
+    expect(asked[3][0].content).not.toContain('undefined'); // a library published before there was any of this
   });
 
   it('is told whether it is read or heard, and who is speaking', async () => {

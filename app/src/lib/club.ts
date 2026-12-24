@@ -9,7 +9,7 @@ import { api, type LibrarianEvent } from '../api';
 import type { Book, Library } from '../data/library';
 import { between, happened, madeUp, mindsOf, type Mind } from './bonds';
 import { calledIn, isForAll, isVote } from './called';
-import { booksIn } from './marked';
+import { booksIn, withoutMarks } from './marked';
 import { personaOf, type Persona } from './persona';
 import type { Exchange } from './talk';
 import { inOne, type Turn } from './turns';
@@ -104,7 +104,7 @@ export function repeats(say: string, said: string[]): boolean {
 }
 
 /** Without their own name before it: that is put there by us. */
-const spoken = (value: unknown, who: Persona) => wordsOf(value).replace(new RegExp(`^${who.called}(?: to [^:]{1,30})?:\\s*`, 'i'), '').replace(/\s*\n+\s*/g, ' ');
+const spoken = (value: unknown, who: Persona) => withoutMarks(wordsOf(value)).replace(new RegExp(`^${who.called}(?: to [^:]{1,30})?:\\s*`, 'i'), '').replace(/\s*\n+\s*/g, ' ');
 
 export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
   const { question, room, past, library, book, signal } = now;

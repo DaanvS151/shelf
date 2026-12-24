@@ -1,5 +1,5 @@
 /** Everything the app asks the server. */
-import type { Candidate, Id, Op, Point, Question, Snapshot } from './data/types';
+import type { Candidate, Id, Op, Point, Question, ReadStatus, Snapshot } from './data/types';
 import { dataAt, pictureUrl } from './demo/packs';
 
 export class HttpError extends Error {
@@ -154,6 +154,13 @@ export interface Loan {
   to?: string;
 }
 
+/** What they say they did with a book. */
+export type Done = 'loved' | Exclude<ReadStatus, 'unread'>;
+export interface Mark {
+  book: Id;
+  as: Done;
+}
+
 export type LibrarianEvent =
   | { text: string }
   | { doing: string }
@@ -165,6 +172,12 @@ export type LibrarianEvent =
   | { wish: Named }
   /** What they told about a loan. It is noted when they tap it. */
   | { loan: Loan }
+  /** What they say they did with a book of ours. This and the next two are saved once the answer is complete (lib/noting.ts). */
+  | { mark: Mark }
+  /** What they told about themselves. */
+  | { remember: string }
+  /** What is no longer true: the memory it is, or its words. */
+  | { forget: string }
   | { books: Id[]; done: true }
   | { error: string };
 

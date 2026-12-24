@@ -25,6 +25,10 @@ export function bookMeant(library: Library, marked: Id, text: string, asked = ''
   return found && !twice ? found.id : marked;
 }
 
+/** Without anything that looks like a mark: in the book club only whoever answers first writes them, and nobody should read or hear one. */
+export const withoutMarks = (text: string) =>
+  text.replace(/\s*(?:\[\s*(?:[+!*–—−-]|[bosm]\d|(?:remember|memory|noted?|forget|onthou|vergeet|wish)\b)(?:[^[\]\n]|\[[^[\]\n]*\])*(?:\]|$)|\(\s*[bosm]\d+\s*\))/gi, '');
+
 /** The books in an answer without a single number: every whole title of two words or more, as it is written. */
 export function booksIn(library: Library, text: string): Id[] {
   const titles = new Map<string, Id | undefined>(); // none where two books have the same title
