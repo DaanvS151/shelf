@@ -630,6 +630,7 @@ describe('what a spine says', () => {
     expect(lettering('BRENT WEEKS | Orbit logo | small teal square picture')).toEqual(['BRENT WEEKS', 'Orbit']);
     expect(lettering('orange title of four lines; Robert Jordan in white; grey armour')).toEqual(['Robert Jordan']);
     expect(lettering('two spaced capital words of 5 + 5 letters | paradiso')).toEqual(['paradiso']);
+    expect(lettering('signpost and yellow globe on teal | VINTAGE at the foot | BRENT WEEKS white on black')).toEqual(['VINTAGE', 'BRENT WEEKS']);
     expect(lettering('The Woman in White')).toEqual(['The Woman in White']);
   });
 

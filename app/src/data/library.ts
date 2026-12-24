@@ -124,14 +124,14 @@ export const inWords = (title: string) => (/^\d{1,5}$/.test(title.trim()) ? spel
 export const spelt = (text: string) => text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1').replace(/(?<![\p{L}\d])\d{1,5}(?![\p{L}\d])/gu, (n) => spelled(Number(n)));
 
 /** Words with which the reader of a photo tells what a spine looks like: "small line above", "white square logo". */
-const LOOKS = /\b(lines?|letters?|words?|title|author|logo|emblem|sign|picture|painting|figures?|people|block|label|mark|print|handwriting|glass|sky|armour|shape|discs?|marks|ring|name|white|foot|measured|hidden)\b/;
+const LOOKS = /\b(lines?|letters?|words?|titles?|authors?|script|logo|emblem|sign|picture|painting|figures?|people|block|label|mark|print|handwriting|glass|sky|armour|shape|discs?|marks|ring|name|white|foot|measured|hidden|legible|shadow|reddish|yellow|orange|green|ornament|medallion|globe|panel|pipe|balloon|pistol|cross|rings)\b/;
 /** What is printed on a spine, part by part, without what was only told about it. */
 export const lettering = (text = '') =>
   text
     .split(/[|;/]/)
     .map((part) => part.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').trim())
     .filter((part) => !(/^[^\p{L}]*\p{Ll}/u.test(part) && LOOKS.test(part)))
-    .map((part) => part.replace(/ in (italics|white|black|red|small|square|orange)\b.*$/, '').replace(/(-like)?\s*\blogo\b.*$/, '').replace(/\s+/g, ' ').trim())
+    .map((part) => part.replace(/ (in|on|at) (italics|white|black|red|yellow|small|square|orange|the foot)\b.*$/, '').replace(/ (white|black)$/, '').replace(/(-like)?\s*\blogo\b.*$/, '').replace(/\s+/g, ' ').trim())
     .filter((part) => /\p{L}/u.test(part));
 
 /** What a series is called besides its name. */
