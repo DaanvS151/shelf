@@ -218,17 +218,17 @@ def slips(
 
 
 @app.command()
-def tonight(
+def whatnext(
     file: Annotated[
         Path, typer.Argument(help="JSON: for each work its kinds, pages and what is said of it")
     ],
 ) -> None:
-    """Put in what "Three for tonight" goes by. The same file again changes nothing."""
+    """Put in what the app goes by in "What next?". The same file again changes nothing."""
     from pydantic import TypeAdapter
 
     from shelf.config import Settings
     from shelf.db.session import make_engine, session_factory
-    from shelf.services.tonight import Known, put_in
+    from shelf.services.whatnext import Known, put_in
 
     known = TypeAdapter(dict[uuid.UUID, Known]).validate_json(file.read_bytes())
     with session_factory(make_engine(Settings().database_url)).begin() as db:

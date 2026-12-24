@@ -231,7 +231,7 @@ class Work(Base):
     description: Mapped[str | None] = mapped_column(Text)
     description_source: Mapped[str | None] = mapped_column(String(40))
     subjects: Mapped[list[Any]] = mapped_column(default=list)
-    # Checked by hand, see services/tonight.py. Empty: the app has to work it out.
+    # Checked by hand, see services/whatnext.py. Empty: the app has to work it out.
     kinds: Mapped[list[Any] | None] = mapped_column(JSONB)  # keys of app/src/lib/kinds.ts
     pages: Mapped[int | None] = mapped_column(Integer)  # as most printings have
     says: Mapped[list[Any] | None] = mapped_column(JSONB)  # why one would read it: who, text

@@ -576,7 +576,7 @@
   background: none;
   box-shadow: none;
 }
-:root[data-look='lamplight'] .tonight__says {
+:root[data-look='lamplight'] .whatnext__says {
   border-radius: 5px;
 }
 /* The books stand on a deep window sill, and it is night outside, or morning. */

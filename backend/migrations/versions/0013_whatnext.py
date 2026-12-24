@@ -1,6 +1,6 @@
-"""what kind of book it is, how long, and what the librarians say to whoever wants to read tonight
+"""what kind of book it is, how long, and what the librarians say to whoever chooses what to read next
 
-All three were looked up and written with care, book by book, and come in with ``shelf tonight``.
+All three were looked up and written with care, book by book, and come in with ``shelf whatnext``.
 What isn't filled in, the app works out itself.
 
 Revision ID: 0013

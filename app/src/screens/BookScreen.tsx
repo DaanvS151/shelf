@@ -22,9 +22,9 @@ import { heldIn } from '../data/types';
 import type { Candidate, Copy, Id, Item, ReadStatus, Series, Work } from '../data/types';
 import { useLoad } from '../lib/hooks';
 import { borrowers, lendTo, putBack, putOn, takeOut } from '../lib/placing';
-import { saying } from '../lib/reading';
 import { go, goBack } from '../lib/router';
 import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from '../lib/text';
+import { tell } from '../lib/whatnext';
 import { writtenBy } from '../lib/written';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
@@ -443,7 +443,7 @@ function Yours({ library, book }: { library: Library; book: Book }) {
             key={status}
             type="button"
             aria-pressed={(mine?.status ?? 'unread') === status}
-            onClick={() => void change({ kind: 'reading', work, ...saying(mine, status) })}
+            onClick={() => tell(library, work, status)}
           >
             {label}
           </button>

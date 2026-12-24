@@ -1,40 +1,40 @@
-/* Three for tonight, on Home (components/Tonight.tsx). */
-.tonight {
+/* What next?, on Home and on its own page (components/WhatNext.tsx). */
+.whatnext {
   margin-top: 8px;
 }
-.tonight__three {
+.whatnext__three {
   display: grid;
   grid-template-columns: repeat(var(--of), 1fr);
   justify-items: center;
 }
-.tonight__three > button {
+.whatnext__three > button {
   position: relative;
   padding-top: 68px; /* for whoever sits on the book */
   transition: opacity var(--quick), translate var(--quick);
 }
-.tonight__three > [aria-pressed='false'] {
+.whatnext__three > [aria-pressed='false'] {
   opacity: 0.66;
 }
-.tonight__three:not(:has(.figure)) > button {
+.whatnext__three:not(:has(.figure)) > button {
   padding-top: 8px;
 }
-.tonight__three > :active {
+.whatnext__three > :active {
   translate: 0 -3px;
 }
-.tonight__three .figure {
+.whatnext__three .figure {
   position: absolute;
   z-index: 1;
   margin: 0;
   top: 3px; /* the edge they sit on is the top of the book: see SEAT */
 }
-.tonight__three .tonight__who--rest {
+.whatnext__three .whatnext__who--rest {
   z-index: 0;
   top: 0;
 }
-.tonight__who--rest + .cover {
+.whatnext__who--rest + .cover {
   z-index: 1;
 }
-.tonight__says {
+.whatnext__says {
   position: relative;
   display: grid;
   gap: 10px;
@@ -44,20 +44,20 @@
   background: var(--card);
 }
 /* All three are there, so that the buttons stay where they are. */
-.tonight__words {
+.whatnext__words {
   display: grid;
 }
-.tonight__words > div {
+.whatnext__words > div {
   display: grid;
   align-content: start;
   gap: 10px;
   grid-area: 1 / 1;
 }
-.tonight__words > [aria-hidden='true'] {
+.whatnext__words > [aria-hidden='true'] {
   visibility: hidden;
 }
 /* Points at the one who says it. */
-.tonight__says::before {
+.whatnext__says::before {
   content: '';
   position: absolute;
   top: -9px;
@@ -69,43 +69,63 @@
   translate: -50% 0;
   transition: left var(--quick);
 }
-.tonight h3,
-.tonight__picked h3 {
+.whatnext h3,
+.whatnext__taken h3 {
   font-size: 20px;
 }
-.tonight__picked > a {
+.whatnext__taken > a {
   flex: none;
 }
-.tonight__by {
+.whatnext__by {
   margin-top: 3px;
   color: var(--ink-2);
   font-size: 14.5px;
 }
-.tonight .buttons {
+.whatnext .buttons {
   margin-top: 4px;
 }
-.tonight .buttons > * {
+.whatnext .buttons > * {
   flex: 1;
 }
-.tonight__picked {
+/* In the heading: the way to all of them, and the cross. It is as high as the words beside it. */
+.whatnext__ways {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  margin-block: -11px;
+}
+.whatnext__ways .round {
+  margin-right: -12px;
+  color: var(--ink-2);
+}
+.whatnext__ways .round svg {
+  width: 18px;
+}
+.topbar .whatnext__ways a {
+  padding: 11px 8px;
+  color: var(--action);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.section:has(.whatnext, .whatnext__taken) {
+  scroll-margin-bottom: calc(var(--nav) + 40px); /* clear of what stands on the bar */
+}
+.whatnext__taken {
   display: flex;
   align-items: center;
   gap: 16px;
   margin-top: 14px;
 }
-.tonight__picked .where__shelf {
+.whatnext__taken .where__shelf {
   display: block;
   margin-top: 8px;
 }
-.tonight__picked .where__shelf h2 {
+.whatnext__taken .where__shelf h2 {
   font: 600 15px/1.35 var(--ui);
 }
-.tonight__marks {
+.whatnext__after {
   display: flex;
   align-items: center;
   gap: 18px;
   margin-top: 14px;
-}
-.tonight__marks .choice {
-  flex: 1;
 }

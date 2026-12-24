@@ -746,7 +746,7 @@
     border-radius: 28px 5px 28px 5px;
     box-shadow: none;
   }
-  & .tonight__says {
+  & .whatnext__says {
     border-radius: 28px 5px 28px 5px;
   }
   & :is(.face, .company__people img) {

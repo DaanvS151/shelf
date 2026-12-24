@@ -116,6 +116,7 @@ function More({ library }: { library: Library }) {
           ) : (
             <Row to="/taste" title="Your reading" line="A quick round to say what you have read" />
           )}
+          {library.owned.length > 0 && <Row to="/next" title="What next?" line="Choose a book from your shelves" />}
           <Row to="/lent" title="Off the shelves" line={awayLine(library) || 'Everything is where it belongs'} />
           <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).filter(Boolean).join(', ') || 'Say what you are called'} />

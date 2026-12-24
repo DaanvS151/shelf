@@ -1,4 +1,4 @@
-"""What "Three for tonight" goes by, on its way from a file to the phone."""
+"""What the phone goes by in "What next?", on its way there from a file."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from typer.testing import CliRunner
 
 from shelf.cli import app
-from shelf.services.tonight import Known, put_in
+from shelf.services.whatnext import Known, put_in
 from tests.services.test_ops import BOOKS, Home
 
 pytestmark = pytest.mark.db
@@ -67,9 +67,9 @@ def test_the_command(
 ) -> None:
     monkeypatch.setenv("SHELF_DATABASE_URL", database_url)
     there = work(home, BOOKS[0].title)["id"]
-    file = tmp_path / "tonight.json"
+    file = tmp_path / "whatnext.json"
     file.write_text(json.dumps({there: {"kinds": ["love"], "pages": 900, "says": SAYS}}))
-    done = CliRunner().invoke(app, ["tonight", str(file)])
+    done = CliRunner().invoke(app, ["whatnext", str(file)])
     assert done.exit_code == 0, done.output
     assert "1 of 1 books changed" in done.output
     assert work(home, BOOKS[0].title)["pages"] == 900

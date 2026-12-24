@@ -135,7 +135,7 @@ export interface Work {
   /** What kinds of book it is (lib/kinds.ts), when somebody checked that. */
   kinds?: string[];
   pages?: number;
-  /** Why somebody would read it now, or wouldn't, each by another librarian (lib/tonight.ts). */
+  /** Why somebody would read it now, or wouldn't, each by another librarian (lib/whatnext.ts). */
   says?: { who: string; text: string }[];
 }
 
