@@ -22,7 +22,7 @@ class Speaker:
         self.made = 0
         self.pieces = pieces
 
-    def listen(self, sound):
+    def listen(self, sound, rests):
         self.heard.append(len(sound) // RATE)
         return {"clip": np.array(self.heard[-1])}
 

@@ -13,6 +13,7 @@ from shelf.voices.pocket import (  # noqa: E402
     AFTER_A_CLIP,
     BEFORE,
     FRAME,
+    LEAD,
     LONGEST_CLIP,
     RATE,
     Pocket,
@@ -20,6 +21,8 @@ from shelf.voices.pocket import (  # noqa: E402
     clip,
     passages,
     rested,
+    rests,
+    unhurried,
 )
 
 MODEL = Path(os.environ.get("SHELF_VOICE_MODEL_DIR", "data/pocket-tts"))
@@ -136,6 +139,33 @@ def test_an_answer_has_silence_around_it_and_loses_nothing():
     assert np.array_equal(np.concatenate([*rested(iter(roomy))]), np.concatenate(roomy))
 
 
+def test_who_waits_before_they_begin_is_heard_sooner():
+    silence, word = np.zeros(RATE, np.float32), np.full(4000, 0.2, np.float32)
+    for pieces in ([silence, word], [np.concatenate([silence, word])], [silence, silence, word]):
+        sound = np.concatenate([*rested(iter(pieces))])
+        assert np.array_equal(sound, np.pad(word, (LEAD, AFTER)))
+
+
+def test_who_takes_their_time_is_silent_for_longer_between_two_sentences(tmp_path):
+    word, breath = np.full(5000, 0.2, np.float32), np.full(2000, 0.001, np.float32)
+    rest = np.full(12000, 0.002, np.float32)
+    said = np.concatenate([rest, word, breath, word, rest, word, rest])
+
+    def spoken(times, pieces):
+        return np.concatenate([*unhurried(iter(np.array_split(said, pieces)), times)])
+
+    assert np.array_equal(spoken(1, 7), said)
+    for pieces in (1, 7, 40):
+        slow = spoken(1.5, pieces)
+        assert len(slow) == len(said) + 6000  # only the one between two words, not a breath
+        assert np.count_nonzero(slow == np.float32(0.002)) == 3 * 12000 + 6000
+    assert len(spoken(100, 7)) == len(said) - 12000 + round(1.3 * RATE)
+
+    (tmp_path / "rests.json").write_text('{"vimes": 1.5}')
+    assert [rests(tmp_path / f"{who}.wav") for who in ("vimes", "jo")] == [1.5, 1]
+    assert rests(tmp_path / "elsewhere/vimes.wav") == 1
+
+
 def test_a_clip_without_a_sound_is_refused(tmp_path):
     soundfile.write(tmp_path / "vimes.wav", np.zeros(RATE * 5), RATE)
     with pytest.raises(ValueError, match="hardly a sound"):
@@ -161,7 +191,7 @@ def test_the_whole_clip_is_heard_and_the_same_words_sound_the_same():
     model = Pocket(MODEL)
     sound = np.random.default_rng(1).normal(0, 0.08, 4 * RATE).astype(np.float32)
     voice = model.listen(sound)
-    assert next(v for v in voice.values() if v.ndim == 5).shape[2] == 4 * RATE // FRAME
+    assert next(v for v in voice.heard.values() if v.ndim == 5).shape[2] == 4 * RATE // FRAME
     once, again = (np.concatenate([*model.speak("It is here.", voice)]) for _ in range(2))
     assert 0.4 < len(once) / RATE < 6
     assert np.array_equal(once, again)

@@ -22,7 +22,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, BeforeValidator, Field
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
-from shelf.voices.pocket import RATE, State, clip
+from shelf.voices.pocket import RATE, Voice, clip, rests
 
 logger = logging.getLogger("uvicorn.error")  # where the server itself writes
 
@@ -50,8 +50,8 @@ class Speech(BaseModel):
 
 
 class Speaker(Protocol):
-    def listen(self, sound: np.ndarray) -> State: ...
-    def speak(self, text: str, voice: State) -> Iterator[np.ndarray]: ...
+    def listen(self, sound: np.ndarray, rests: float) -> Voice: ...
+    def speak(self, text: str, voice: Voice) -> Iterator[np.ndarray]: ...
 
 
 class Voices:
@@ -59,7 +59,7 @@ class Voices:
 
     def __init__(self, speaker: Speaker, folders: list[Path]) -> None:
         self._speaker, self._folders = speaker, folders
-        self._kept: dict[Path, tuple[tuple[int, int] | None, State | None]] = {}
+        self._kept: dict[Path, tuple[tuple[int, int] | None, Voice | None]] = {}
         self._complaints: dict[Path, str] = {}
 
     def clips(self) -> dict[str, list[Path]]:
@@ -84,7 +84,7 @@ class Voices:
             if any(self._kept.get(file, (None, True))[1] is not None for file in files)
         )
 
-    def known(self, name: str) -> State | None:
+    def known(self, name: str) -> Voice | None:
         """Their voice, when that takes no work any more."""
         for file in self.clips().get(name, []):
             mark, voice = self._kept.get(file, (None, None))
@@ -94,20 +94,20 @@ class Voices:
                 return voice
         return None
 
-    def of(self, name: str) -> State:
+    def of(self, name: str) -> Voice:
         for file in self.clips().get(name, []):
             if (voice := self._from(file)) is not None:
                 return voice
         raise ValueError(f"No clip of {name} can be used")
 
-    def _from(self, file: Path) -> State | None:
+    def _from(self, file: Path) -> Voice | None:
         """Worked out once, and again when the clip is another one. Nothing when it's no good."""
         if (mark := self._mark(file)) is None:
             return None
         known, voice = self._kept.get(file, (None, None))
         if known != mark:
             try:
-                voice = self._speaker.listen(clip(file))
+                voice = self._speaker.listen(clip(file), rests(file))
             except (ValueError, OSError, soundfile.LibsndfileError) as trouble:
                 self._complain(file, trouble)
                 voice = None

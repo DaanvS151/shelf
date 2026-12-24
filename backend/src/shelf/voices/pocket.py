@@ -13,7 +13,7 @@ import re
 import unicodedata
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -34,7 +34,12 @@ MOST = 200  # characters said in one go, so that the pace follows the meaning; i
 # Samples of silence around what is said, where the model leaves less. A loudspeaker that was asleep
 # swallows the first sound, and without the rest behind it an answer seems to be cut off.
 BEFORE, AFTER = round(0.1 * RATE), round(0.25 * RATE)
+LEAD = round(0.25 * RATE)  # of silence that may stay before the first sound
 AUDIBLE = 0.01
+LOUDER = 1.7  # the model speaks softly, and a phone's loudspeaker is small
+# The model hurries from one sentence to the next. For somebody who takes their time, a silence of
+# their own lasts longer: never one within a sentence, and none gets longer than this.
+A_REST, LONGEST_REST = round(0.18 * RATE), round(1.3 * RATE)
 
 # Two mistakes in the published files, put right without changing their length. The encoder was
 # made for clips of 1.04 seconds and dropped the rest: what it adds to the length must be 0. The
@@ -50,6 +55,11 @@ REPAIRS = {
 KINDS = {"tensor(float)": np.float32, "tensor(int64)": np.int64, "tensor(bool)": np.bool_}
 
 State = dict[str, np.ndarray]
+
+
+class Voice(NamedTuple):
+    heard: State  # what the model remembers of the clip
+    rests: float  # how many times as long this one is silent between sentences
 
 
 class Pocket:
@@ -79,17 +89,18 @@ class Pocket:
         options.enable_cpu_mem_arena = False  # half the memory, and no slower
         return onnxruntime.InferenceSession(network, options, providers=["CPUExecutionProvider"])
 
-    def listen(self, sound: np.ndarray) -> State:
-        """What somebody sounds like, from a clip of them (see ``clip``)."""
+    def listen(self, sound: np.ndarray, rests: float = 1) -> Voice:
+        """What somebody sounds like, from a clip of them (see ``clip``, and ``rests``)."""
         sound = sound[: len(sound) // FRAME * FRAME]
         [heard] = self._encoder.run(None, {"audio": sound[None, None]})
         _, _, voice = self._step(_empty(self._model, 2, heard.shape[1]), read=heard)
-        return voice
+        return Voice(voice, rests)
 
-    def speak(self, text: str, voice: State) -> Iterator[np.ndarray]:
+    def speak(self, text: str, voice: Voice) -> Iterator[np.ndarray]:
         """The sound, in pieces of 0.4 seconds, as soon as each is there."""
         for passage in passages(text):
-            yield from rested(self._sound(passage, voice))
+            sound = unhurried(self._sound(passage, voice.heard), voice.rests)
+            yield from map(louder, rested(sound, voice.rests))
 
     def _sound(self, passage: str, voice: State) -> Iterator[np.ndarray]:
         state = _empty(self._decoder, 1)
@@ -153,24 +164,73 @@ def _roomier(state: State, more: int) -> State:
     }
 
 
-def rested(pieces: Iterator[np.ndarray]) -> Iterator[np.ndarray]:
-    """The same sound with silence before and after it. Nothing of it is cut."""
-    begun, still = False, 0
+def unhurried(pieces: Iterator[np.ndarray], rests: float) -> Iterator[np.ndarray]:
+    """The same sound, with every silence between two sentences ``rests`` times as long, filled with
+    that same silence, so that the room somebody speaks in doesn't fall away."""
+    before, still, begun = np.zeros(0, np.float32), 0, False
+    for piece in pieces:
+        heard = np.flatnonzero(np.abs(piece) > AUDIBLE)
+        if len(heard):
+            quiet = np.diff(heard, prepend=-1) - 1
+            quiet[0] += still
+            all_of_it, done, parts = np.concatenate([before, piece]), len(before), []
+            for i in np.flatnonzero(quiet >= A_REST):
+                if i or begun:
+                    at = len(before) + int(heard[i])
+                    again = all_of_it[max(0, at - A_REST) : at]
+                    more = int(min(quiet[i] * rests, max(LONGEST_REST, quiet[i])) - quiet[i])
+                    there_and_back = np.concatenate([again[::-1], again])
+                    parts += [all_of_it[done:at], np.resize(there_and_back, max(0, more))]
+                    done = at
+            still, begun = len(piece) - 1 - int(heard[-1]), True
+            before = all_of_it[-A_REST:]
+            yield np.concatenate([*parts, all_of_it[done:]])
+        else:
+            still += len(piece)
+            before = np.concatenate([before, piece])[-A_REST:]
+            yield piece
+
+
+def louder(sound: np.ndarray) -> np.ndarray:
+    """Peaks come close to 1 and never over it; what lies under 0.7 only gets louder."""
+    sound = sound * LOUDER
+    over = np.maximum(np.abs(sound) - 0.7, 0)
+    return (np.sign(sound) * (np.abs(sound) - over + 0.3 * np.tanh(over / 0.3))).astype(np.float32)
+
+
+def rested(pieces: Iterator[np.ndarray], rests: float = 1) -> Iterator[np.ndarray]:
+    """The same sound with silence before and after it. Nothing of what is said is cut, but
+    some voices wait a second before they begin, and of that only the last bit stays."""
+    begun, still, lead = False, 0, np.zeros(0, np.float32)
     for piece in pieces:
         if not begun:
-            piece = np.pad(piece, (max(0, BEFORE - _quiet(piece)), 0))
+            piece = np.concatenate([lead, piece])
+            quiet = _quiet(piece)
+            if quiet == len(piece):
+                lead = piece[-LEAD:]
+                continue
+            piece = np.pad(piece[max(0, quiet - LEAD) :], (max(0, BEFORE - quiet), 0))
             begun = True
         end = _quiet(piece[::-1])
         still = end if end < len(piece) else still + end
         yield piece
-    if begun and still < AFTER:
-        yield np.zeros(AFTER - still, np.float32)
+    after = round(AFTER * max(1, rests))
+    if begun and still < after:
+        yield np.zeros(after - still, np.float32)
 
 
 def _quiet(sound: np.ndarray) -> int:
     """How many samples come before there is something to hear."""
     heard = np.flatnonzero(np.abs(sound) > AUDIBLE)
     return int(heard[0]) if len(heard) else len(sound)
+
+
+def rests(file: Path) -> float:
+    """How much longer the one in this clip is silent between sentences: rests.json beside it."""
+    try:
+        return float(json.loads((file.parent / "rests.json").read_bytes()).get(file.stem, 1))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 1
 
 
 def clip(file: Path) -> np.ndarray:

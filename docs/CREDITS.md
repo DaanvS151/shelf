@@ -21,7 +21,33 @@ and mpg123 (LGPL).
 
 Each is one clip in `backend/src/shelf/voices/clips`, named after the librarian.
 
-Where it comes from, and what was changed, is here when the clip is there: a line for everybody, or the tests fail.
+None of them is a recording of a person saying these words. [VoxCPM2](https://github.com/OpenBMB/VoxCPM) by
+OpenBMB (weights Apache 2.0) spoke a few sentences of ours with somebody's voice and accent as its example,
+and with a direction such as "tired, unhurried, a long pause before the last remark". The examples come from
+collections that allow this. Nobody in them was asked to play a librarian, and none is an actor known from
+the part.
 
-| Librarian | The voice | Licence | What was changed |
-|---|---|---|---|
+What was changed afterwards is the same for everybody: cut to about ten seconds, the rumble of the room below
+60 Hz (105 Hz for the high voices) taken out, and made 8 to 25% slower at the same pitch, because the small
+model speaks faster than its clip.
+
+A line for everybody, or the tests fail.
+
+| Librarian | Whose voice was the example | Licence of that recording |
+|---|---|---|
+| `plain` | Speaker p254 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Englishman | CC BY 4.0 |
+| `nell` | Speaker p280 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: a Frenchwoman | CC BY 4.0 |
+| `elizabeth` | Speaker p276 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Englishwoman | CC BY 4.0 |
+| `vimes` | Midlands Bedfordshire Dialect, who gave their voice in Kyutai's [voice donations](https://huggingface.co/kyutai/tts-voices): a man with an English accent | CC0 |
+| `gandalf` | gmaskell92, who gave their voice in Kyutai's [voice donations](https://huggingface.co/kyutai/tts-voices): a man with an English accent | CC0 |
+| `atticus` | Bobby McFern, who gave their voice in Kyutai's [voice donations](https://huggingface.co/kyutai/tts-voices): a man with an American accent | CC0 |
+| `nemo` | Speaker p251 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Indian man | CC BY 4.0 |
+| `granny` | Speaker p267 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Englishwoman | CC BY 4.0 |
+| `ramotswe` | Speaker 6206 of [SLR32](https://www.openslr.org/32/), North-West University and Google: a Setswana woman | CC BY-SA 4.0 |
+| `hester` | Speaker p323 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: a South African woman | CC BY 4.0 |
+| `sam` | Speaker p288 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Irish woman | CC BY 4.0 |
+| `jo` | Speaker p305 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an American woman | CC BY 4.0 |
+| `poirot` | Nobody: a French voice described in words, which then spoke English | - |
+| `becky` | Nobody: a voice described in words | - |
+
+The clip of `ramotswe` may only be passed on under CC BY-SA 4.0 too. Whoever passes on Shelf leaves this table in.
