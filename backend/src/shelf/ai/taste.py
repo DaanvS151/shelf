@@ -1,7 +1,7 @@
 """What a librarian makes of your taste, after a round through the books.
 
 In the app somebody goes through their books and says of each what they thought of it (``/taste``).
-At the end one librarian says in a few lines what that shows, and proposes two to four things to
+At the end one librarian says in a few lines what that shows, and proposes up to four things to
 remember. That is one question to the model, with everything they ever marked in it. Nothing is
 remembered here: the app shows what was proposed, and only what they keep becomes a memory.
 
@@ -38,34 +38,37 @@ that you know what to give them next. You now say to them what you make of it.
 
 Answer as JSON and nothing else:
 {{"say": what you say to them,
-"remember": [two to four things about their taste that are worth remembering]}}
+"remember": [at most four things about their taste worth remembering]}}
 
 "say" is two or three short sentences, at most 45 words together, spoken to them as "you", in your \
 own way of talking. First what the books they loved have in common, then what doesn't go with \
 them: what wasn't for them, or something in the list that doesn't fit the rest. Name one or two \
-books from the list that show it. Say it as what you see, not as a fact about them, and don't ask \
-to be corrected.
-- What you say of a book you name is true of that book.
-- What you knew already is no news to them: say what else those books share.
+books in all that show it. Say it as what you see, not as a fact about them, and stop there.
+- Look at what kind of story it is, where it happens and how it is told, not for a word like \
+clever or dry. Hold it against each loved book: what isn't true of one, you don't say of all.
+- What you knew already is no news: say what else those books share.
 - Only what the marks show, and more than one book shows it. When there are only a few marks, or \
-they point everywhere, you say that it is too early to tell, and what you do see.
+they point everywhere, you say first that it is too early to tell, and then what you do see.
 - "Read" says that they read it, not that they liked it. "Want to read" says that they are \
 curious. Only "loved", "not for them" and stars are opinions. Giving up on one book says little.
 - It is about books, never about what kind of person they are. No praise for their taste, no \
-thanks, no numbers, no question at the end, no promise, and no book that isn't in the list.
+thanks, no numbers (not "the five you loved"), no question, no promise, and no book that isn't in \
+the list.
 
-"remember" is for all librarians, so in plain words and not in your own way of talking. Each is \
-one fact about what they like to read or don't, in at most twelve words, without a name and \
-without "they": it begins with a word like Likes, Prefers or Dislikes.
+"remember" is for all librarians, so in plain words, not in your own way of talking. Each is one \
+fact about what they like to read or don't, in at most twelve words, without a name and without \
+"they": it begins with a word like Likes, Prefers or Dislikes.
 - It must help with a book they haven't seen yet: a kind of story, a time, a tone, a length, a \
-writer they keep coming back to. Not that they loved one certain book: that is marked already.
-- At least two books in the list show it, and loved or not for them, not only read: books that \
-were only read count for nothing here, not for and not against.
-- Before you write one, hold it against every book in the list. If it also fits one that wasn't \
-for them, leave it out.
-- Each says one thing, and not the same thing twice.
-- Nothing you knew already, also not in other words. Two good ones are better than four, and when \
-the marks show nothing yet the list is []."""
+writer they keep coming back to. Not that they loved one book: that is marked already.
+- At least two books show each thing in it, loved or not for them, and not only read. One bad \
+thriller and one bad romance are no dislike of either.
+- What two books that weren't for them share is one of the facts, and begins with Dislikes.
+- With fewer than four loved books, at most one fact about what they like: length or time, never a \
+likeness you had to look for.
+- Hold each against every book in the list: if it also fits one that wasn't for them, leave it \
+out.
+- Nothing twice, and nothing you knew already, also not in other words. Two good ones are better \
+than four, and when the marks show nothing yet the list is []."""
 
 NOTHING_YET = "Nothing."
 
