@@ -232,8 +232,16 @@ void main() {
   if (vFace < 0.5 && vSkin > 1.5) seen = gilded(seen, base / vMark.z, vWorld, n, v, smoothstep(0.0, 0.3, light.g));
   // looking for something: the rest steps back
   float back = max(-vMark.x, 0.0);
-  seen = mix(seen, vec3(dot(seen, vec3(0.3, 0.55, 0.15))) * 0.22, back * 0.86);
-  seen *= 1.0 + 0.35 * max(vMark.x, 0.0);
+  float grey = dot(seen, vec3(0.3, 0.55, 0.15));
+  seen = mix(seen, mix(seen, vec3(grey), 0.45) * 0.68 / (1.0 + 1.8 * grey), back); // where the sun falls too
+  float found = max(vMark.x, 0.0);
+  if (found > 0.0) {
+    // The lamp on it. Along its edges the light catches: from afar that is all of it that you see.
+    vec2 rim = max(vec2(0.0028), fwidth(vLocal.xy) * vSize.xy * 0.9);
+    vec2 to = min(vLocal.xy, 1.0 - vLocal.xy) * vSize.xy / rim;
+    float edge = vFace < 0.5 ? max(exp(-to.x * to.x), exp(-to.y * to.y)) * mix(0.2, 1.0, vLocal.y) : 0.0;
+    seen += found * (underLamp(base, n, v) * mix(0.6, 1.3, vLocal.y) + vec3(1.0, 0.7, 0.36) * edge * mix(0.5, 0.26, near) * (1.0 + 0.6 * swell));
+  }
   gl_FragColor = vec4(seen, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -242,6 +250,7 @@ void main() {
 /** What a book can be bound in, by its number in the shader. */
 const BOUND = ['matt', 'gloss', 'cloth', 'leather'];
 
+const OUT = 0.05; // metres that a found book comes forward
 const UP = new Vector3(0, 1, 0);
 const FORWARD = new Vector3(0, 0, 1);
 
@@ -542,7 +551,7 @@ export class Books {
   }
 
   private set(n: number, p: Pose) {
-    this.place.setXYZW(n, p.x, p.y, p.z + 0.03 * Math.max(0, this.mark.getX(n)), p.roll);
+    this.place.setXYZW(n, p.x, p.y, p.z + OUT * Math.max(0, this.mark.getX(n)), p.roll);
     this.dims.setW(n, p.yaw);
   }
 

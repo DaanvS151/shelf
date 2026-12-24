@@ -672,9 +672,16 @@ button.twin__way,
   color: var(--ink);
   text-align: left;
 }
-.twin__found li .spine,
-.twin__found li .spine--thing {
+.twin__found li .spine {
   flex: none;
+}
+/* an ornament: its picture in the middle of a square, however slender or flat it is */
+.twin__found i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
 }
 .twin__found span:last-child {
   display: -webkit-box;

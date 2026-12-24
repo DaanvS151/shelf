@@ -28,6 +28,20 @@ export function ornamentsOn(library: Library, shelf: Id): Ornament[] {
 /** The one of its kind that has the number. */
 export const firstOf = (library: Library, item: Item): Item => ornamentsOn(library, item.shelf).find((o) => o.name === item.label)?.item ?? item;
 
+/** The pieces and the board are one thing in the room: a chess set. */
+const isChess = (item: Item) => item.kind === 'prop' && kindOf(item) === 'chess';
+export const called = (library: Library, item: Item) => (isChess(item) ? 'Chess set' : library.titleOf(item));
+
+/** How much higher than wide it stands in the photo: a board, or a row of pieces, doesn't. */
+const tall = ({ box }: Item) => (box ? box[3] - box[1] - (box[2] - box[0]) : 0);
+
+/** What a search shows for this one: for any part of a chess set its tallest piece. */
+export function asFound(library: Library, item: Item): Item {
+  if (!isChess(item)) return item;
+  const men = library.shelves.get(item.shelf)?.unit.compartments.flatMap((shelf) => library.itemsOn(shelf.id).filter((i) => isChess(i) && tall(i) > 0)) ?? [];
+  return men.reduce((best, i) => (tall(i) > tall(best) ? i : best), men[0] ?? item);
+}
+
 /** What stands or hangs in the room itself, and on which side of the bookcase. */
 export interface Around {
   kind: string;

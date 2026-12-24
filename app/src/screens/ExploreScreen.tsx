@@ -19,14 +19,13 @@ import { asTalk } from '../lib/slips';
 import { nameOf, persona, personaOf, PERSONAS, portrait } from '../lib/persona';
 import { cameBack, go, letGo, note, stepBack, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
-import { roundTheRoom } from '../lib/ornaments';
+import { asFound, called, roundTheRoom } from '../lib/ornaments';
 import { canHear, goesOn, useTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { contents, nowIs, roomName, stillOf } from '../lib/view';
 import { printed, solidsOf, type Order, type Solid } from '../twin/arrange';
 import { LEVELS, PLAYS, type Table } from '../twin/decor/chess/levels';
 import type { Speech } from '../twin/decor/kit';
-import { kindOf } from '../twin/decor/kinds';
 import { hourNow, moodAt, type MoodName } from '../twin/hours';
 import { lately, leave, pictureOf, room, showUnit, standsThere, take } from '../twin/kept';
 import type { Whole } from '../twin/body';
@@ -478,7 +477,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             )
           ) : thing && !held && !talking && !wanted.trim() ? (
             <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
-              <b>{kindOf(thing) === 'chess' ? 'Chess set' : library.titleOf(thing)}</b>
+              <b>{called(library, thing)}</b>
               {line && <span role="status">{line}</span>}
               <ChevronRight aria-hidden />
             </Link>
@@ -656,7 +655,7 @@ function HeldCard({ library, item, sorted, onAsk, onTurn, onAgain, onClose }: { 
   return (
     <section className="twin__card">
       <div>
-        <h2>{library.titleOf(item)}</h2>
+        <h2>{called(library, item)}</h2>
         {book && <p>{[book.byline, book.work.year].filter(Boolean).join(', ')}</p>}
         <p className="twin__place">
           <MapPin aria-hidden />
@@ -682,7 +681,7 @@ function HeldCard({ library, item, sorted, onAsk, onTurn, onAgain, onClose }: { 
 }
 
 function FoundStrip({ library, items, onPick }: { library: Library; items: Item[]; onPick: (id: Id) => void }) {
-  const twice = (item: Item) => items.some((i) => i !== item && library.titleOf(i) === library.titleOf(item)); // then where it stands says which
+  const twice = (item: Item) => items.some((i) => i !== item && called(library, i) === called(library, item)); // then where it stands says which
   return (
     <section className="twin__found">
       <p>{items.some((i) => i.kind !== 'prop') ? plural(items.length, 'book') : plural(items.length, 'ornament')} here</p>
@@ -693,9 +692,13 @@ function FoundStrip({ library, items, onPick }: { library: Library; items: Item[
             <li key={item.id}>
               <button type="button" onClick={() => onPick(item.id)}>
                 {book && <BookCover book={book} width={34} copy={item.copy} />}
-                {item.kind === 'prop' && <Spine item={item} title="" scale={44 / Math.max(...sizeOf(item))} />}
+                {item.kind === 'prop' && (
+                  <i>
+                    <Spine item={item} title="" scale={48 / Math.max(...sizeOf(item))} />
+                  </i>
+                )}
                 <span>
-                  {library.titleOf(item)}
+                  {called(library, item)}
                   {twice(item) && <small>{placeLine(item)}</small>}
                 </span>
               </button>
@@ -715,7 +718,7 @@ function find(library: Library, query: string): Item[] {
     if (hit.kind === 'book') return hit.book.places.filter((p) => p !== undefined);
     return hit.kind === 'unknown' ? [hit.item] : [];
   });
-  return [...new Set(items)];
+  return [...new Set(items.map((item) => asFound(library, item)))];
 }
 
 function openBook(library: Library, id: Id) {
