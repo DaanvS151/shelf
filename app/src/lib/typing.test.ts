@@ -1,0 +1,75 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { LookedUp } from '../api';
+import { Library } from '../data/library';
+import type { Item } from '../data/types';
+import { checkCandidate } from './have';
+import { halfNumber, typed } from './typing';
+
+// The pieces that write a place also draw links; nobody taps one here.
+vi.mock('./router', () => ({ go: () => {}, goBack: () => {}, carriedAs: () => 'spine', reducedMotion: () => true }));
+
+const DUNE = '9780441172719';
+const where: Item['where'] = { room: 'Study', unit: 'White bookcase', shelf: 'top shelf', spot: '', label: 'A-1' };
+const library = new Library({
+  format: 1, revision: 1, generated: '', library: { id: 'l', name: '' }, me: 'me', people: [], rooms: [], units: [], states: [],
+  authors: [{ id: 'fh', name: 'Frank Herbert' }, { id: 'ja', name: 'Jane Austen' }],
+  works: [{ id: 'dune', title: 'Dune', authors: ['fh'] }, { id: 'novels', title: 'The Complete Novels', authors: ['ja'] }, { id: 'emma', title: 'Emma', authors: ['ja'] }],
+  copies: [{ id: 'c1', work: 'dune', status: 'lent', isbn: DUNE }, { id: 'c2', work: 'novels', status: 'on_shelf', contents: ['emma'] }],
+  series: [{ id: 's', name: 'Dune', volumes: [{ title: 'Dune', number: 1, work: 'dune' }, { title: 'Dune Messiah', number: 2 }] }],
+  wishlist: [{ id: 'w', title: 'Piranesi', authors: ['Susanna Clarke'] }],
+  items: [{ id: 'i', copy: 'c2', kind: 'book', shelf: 'x', where }, { id: 'spine', kind: 'book', shelf: 'x', label: 'Shantaram', where }],
+});
+const said = (text: string, looks?: LookedUp[]) => {
+  const { books, sure, perhaps } = typed(text, library, looks);
+  return { books: books.map((v) => [v.title, v.verdict]), sure, perhaps };
+};
+
+describe('do I have it, typed', () => {
+  it.each([
+    ['a title', 'dune', ['Dune', 'have']],
+    ['its number', 'ISBN 0-441-17271-7', ['Dune', 'have']],
+    ['a book in a collection', 'Emma', ['Emma', 'inside']],
+    ['a volume that is missing', 'Dune Messiah', ['Dune Messiah', 'missing']],
+    ['a wish', 'piranesi', ['Piranesi', 'wished']],
+    ['a title with its writer', 'Emma Austen', ['Emma', 'inside']],
+  ])('knows %s at once, and nobody has to look further', (_, text, first) => {
+    expect(said(text)).toMatchObject({ sure: true, perhaps: false, books: expect.arrayContaining([first]) });
+  });
+
+  it('shows everything by a writer', () => {
+    expect(said('Herbert')).toMatchObject({ sure: true });
+    expect(said('Herbert').books[0]).toEqual(['Dune', 'have']);
+  });
+
+  it('is not sure of half a title, or of nothing', () => {
+    expect(said('pira')).toMatchObject({ sure: false, books: [['Piranesi', 'wished']] });
+    expect(said('Fiela se Kind')).toMatchObject({ sure: false, books: [] });
+  });
+
+  it('shows a spine that nobody has recognised yet', () => {
+    expect(typed('shantaram', library).spines.map((i) => i.id)).toEqual(['spine']);
+  });
+
+  it('knows a number that led to a book before', () => {
+    const isbn = '9781485701156';
+    expect(said(isbn)).toEqual({ books: [], sure: false, perhaps: false });
+    const look: LookedUp = { id: 'l', at: '', isbn, books: [{ title: 'Smart-Kids Grade 1', authors: [], confidence: 1, verdict: 'new' }] };
+    expect(said(isbn, [look])).toEqual({ books: [['Smart-Kids Grade 1', 'new']], sure: true, perhaps: false });
+  });
+
+  it.each([
+    ['978148570', 'short'],
+    ['9781485701157', 'wrong'],
+    ['978-1-4857-0115-6', undefined],
+    ['1984', undefined],
+    ['2001 A Space Odyssey', undefined],
+  ])('says when %s is no whole number', (text, half) => {
+    expect(halfNumber(text)).toBe(half);
+  });
+
+  it('takes the record of the catalogue along, with the number', () => {
+    const raw = { source: 'openlibrary', title: 'Dune Messiah', series: [{ name: 'Dune', position: '2' }] };
+    const v = checkCandidate({ title: 'Dune Messiah', authors: ['Frank Herbert'], raw }, library, '9780441172696');
+    expect(v).toMatchObject({ verdict: 'missing', series: { have: [1] }, book: { ...raw, isbn: '9780441172696' } });
+  });
+});

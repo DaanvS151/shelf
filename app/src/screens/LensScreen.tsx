@@ -4,47 +4,38 @@
  * sees. Barcodes are recognised by themselves. With a book to find, a photo of a shelf shows which
  * one it is, or which way to go.
  */
-import { BookOpenText, Camera as CameraIcon, Check, ChevronDown, ChevronRight, Heart, History, Images, MoveRight, Plus, X } from 'lucide-react';
+import { Camera as CameraIcon, Check, ChevronDown, History, Images, Keyboard, MoveRight, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Verdict } from '../api';
 import { BookRow, Link, statusLine } from '../components/Bits';
 import { Finder, GoodPhoto, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { Cover } from '../components/Cover';
 import { Host } from '../components/Faces';
-import { ShelfPicker } from '../components/Pickers';
 import { ScanSwitch } from '../components/ScanSwitch';
+import { bringBack, Seen } from '../components/Seen';
 import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
-import { Badge, copyIn, VerdictCard } from '../components/VerdictCard';
+import { Badge, copyIn } from '../components/VerdictCard';
 import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { awayAgain, change, changeWithUndo } from '../data/store';
+import { change } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useOnce, useSize, useSlow } from '../lib/hooks';
-import { takeOffList } from '../lib/listing';
 import { aboutOf, barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
 import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { canHear, useTalk } from '../lib/talk';
-import { isSame } from '../lib/same';
-import { capital, shelfFirst } from '../lib/text';
-import { inGroups, renew, seenThroughLens, summary, tell, tellAll, type Groups, type Told } from '../lib/verdict';
+import { capital, publisherOf, shelfFirst } from '../lib/text';
+import { inGroups, renew, seenThroughLens, summary, tell, tellAll, type Groups } from '../lib/verdict';
 import { hush, speak, warmUp } from '../lib/voice';
 import '../styles/shop.css';
 
 /** Where the list of books stands when one was tapped in the photo. */
 const TO_MARKED = -1;
-/** To the search field at home, ready to type. */
-const search = () => go('/?find');
-
-function bringBack(copy: Copy, placed: boolean) {
-  void change({ kind: 'put_back', copy: copy.id });
-  const again = awayAgain(copy);
-  toast(placed ? 'Back on the shelf' : 'It’s back', again && { action: { label: 'Undo', run: () => void change(again) } });
-}
+const type = () => go('/lens/type');
 
 export default function LensScreen({ library, wanted, asked }: { library: Library; /** The book to find. */ wanted?: Id; /** The copy of it somebody came from. */ asked?: Id }) {
   const sought = wanted ? library.book(wanted) : undefined;
@@ -173,6 +164,18 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
   const lookUp = !sought && (look?.offline || books?.length === 0);
   const blind = inTalk && !look && state !== 'on'; // nothing to see: the talk has the whole wall
   const ways = state === 'none' && !look && !inTalk;
+  const typing = !sought && (
+    <p className="lens__type">
+      <Link to="/lens/type">
+        <Keyboard aria-hidden /> Type the title
+      </Link>
+      {looking.loose && (
+        <button type="button" onClick={() => clear()}>
+          Another book
+        </button>
+      )}
+    </p>
+  );
   const photographed = ([photo]: File[]) => void check({ photo });
   const top = (
     <div className="finder__top">
@@ -221,8 +224,8 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
             <PhotoButton from="camera" onPhotos={photographed} className="lens__drawing" label="Take a photo">
               <GoodPhoto />
             </PhotoButton>
-            <h2>{sought ? 'Is it on this shelf?' : 'Do I have this?'}</h2>
-            <p>{sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
+            <h2>{sought ? 'Is it on this shelf?' : looking.loose ? 'Now the front cover' : 'Do I have this?'}</h2>
+            <p>{looking.loose && !sought ? `Photograph the front of the book. ISBN ${looking.loose} stays with it.` : sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
             <NoCamera />
           </div>
         )}
@@ -265,8 +268,8 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
                 </button>
               )}
               {lookUp && look.offline && (
-                <button type="button" className="button" onClick={search}>
-                  Search my library
+                <button type="button" className="button" onClick={type}>
+                  Type the title
                 </button>
               )}
               {trouble && look.photo && (
@@ -280,7 +283,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
                 </button>
               )}
               {lookUp && !look.offline && (
-                <button type="button" className="button button--soft" onClick={search}>
+                <button type="button" className="button button--soft" onClick={type}>
                   Type the title
                 </button>
               )}
@@ -299,6 +302,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
                 <Images aria-hidden /> Choose a photo
               </PhotoButton>
               <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
+              {typing}
             </>
           ) : (
             <>
@@ -307,6 +311,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
               </PhotoButton>
               <button type="button" className="shutter" aria-label={sought ? 'Look for it' : 'Do I have this?'} disabled={state !== 'on'} onClick={() => void press()} />
               <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
+              {typing}
             </>
           )}
         </div>
@@ -444,7 +449,7 @@ function Verdicts({ books, order, look, library, onAsk }: { books: Verdict[]; or
         <h2>{code ? 'Now the front cover, please' : 'I can’t read a title here'}</h2>
         <p>
           {code
-            ? `I read ISBN ${code}, but couldn’t find which book that is. Turn the book over and photograph the front. The number stays with it, so next time the barcode is enough.`
+            ? `I read ISBN ${code}${publisherOf(code) ? `, a number from ${publisherOf(code)},` : ''} but couldn’t find which book that is. Turn the book over and photograph the front. The number stays with it, so next time the barcode is enough.`
             : 'Hold the phone closer, so the cover or the spine fills the picture, and keep it still.'}
         </p>
       </div>
@@ -466,7 +471,15 @@ function Verdicts({ books, order, look, library, onAsk }: { books: Verdict[]; or
   };
   const card = (n: number) => (
     <li key={n} data-n={n} className={marked === n && books.length > 1 ? 'is-marked' : ''} onClick={(e) => pick(e.nativeEvent, n)}>
-      <Seen n={n} verdict={books[n]} library={library} big={books.length === 1} chosen={marked === n} added={n in look.added && !look.added[n].here} onAsk={onAsk} />
+      <Seen
+        verdict={books[n]}
+        library={library}
+        big={books.length === 1}
+        added={n in look.added && !look.added[n].here}
+        onBought={() => looking.bought(n)}
+        onAsk={marked === n && books.length > 1 ? onAsk : undefined}
+        onMistaken={code && books.length === 1 && !look.past ? looking.mistaken : undefined}
+      />
     </li>
   );
   /** Ours in a line or two, as in every other list, unless it was tapped in the photo or isn't certain. */
@@ -527,96 +540,11 @@ function Sought({ library, book, asked, hunt: found, reading }: { library: Libra
   );
 }
 
-interface SeenProps {
-  n: number;
-  verdict: Verdict;
-  library: Library;
-  big: boolean;
-  chosen: boolean;
-  /** Bought just now, and perhaps not in the library yet. */
-  added: boolean;
-  onAsk: (text: string) => void;
-}
-
-function Seen({ n, verdict: v, library, big, chosen, added, onAsk }: SeenProps) {
-  const [placing, setPlacing] = useState(false);
-  const now = tell(v, library);
-  const told: Told = added && now.tone !== 'have' ? { head: 'Now in your library', tone: 'have', say: '' } : now;
-  const copy = told.copy ?? copyIn(v, library);
-  const ours = v.verdict === 'have' || v.verdict === 'inside' ? v.work : told.copy?.work;
-  const away = copy && copy.status !== 'on_shelf' ? copy : undefined;
-  const lacking = !added && v.verdict !== 'have' && v.verdict !== 'inside';
-  const spine = told.item ?? told.hint;
-  const wish = () => {
-    const undo = changeWithUndo({ kind: 'wish', title: v.title, authors: v.authors, series: v.series?.id, book: v.book });
-    toast(`${v.title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
-  };
-  const listed = now.tone === 'wish' && library.data.wishlist.find((w) => (w.work && w.work === v.work) || isSame(v, w));
-  const add = (shelf?: Id) => {
-    const became = looking.bought(n);
-    const book = v.book ?? { source: 'manual', title: v.title, authors: v.authors };
-    const takeBack = changeWithUndo({ kind: 'add_book', book, shelf }, (made) => became(made.ok ? { work: made.work as Id | undefined } : undefined));
-    const undo = () => {
-      became(undefined);
-      return takeBack();
-    };
-    setPlacing(false);
-    toast(`${v.title} is in your library`, { action: { label: 'Undo', run: () => void undo() } });
-  };
-  return (
-    <>
-      <VerdictCard verdict={v} told={told} library={library} big={big}>
-        {away && (
-          <button type="button" className="chip chip--main" onClick={() => bringBack(away, Boolean(library.placeOf(away)))}>
-            <Check aria-hidden /> It’s back
-          </button>
-        )}
-        {ours && (
-          <Link className="chip" to={`/book/${ours}${copy ? `?copy=${copy.id}` : ''}`}>
-            <BookOpenText aria-hidden /> {copy && !away && library.placeOf(copy) ? 'Show me where' : 'Open'}
-          </Link>
-        )}
-        {spine && (
-          <Link className="chip" to={`/item/${spine}`}>
-            <BookOpenText aria-hidden /> Look at {told.item ? 'it' : 'that spine'}
-          </Link>
-        )}
-        {lacking && now.tone !== 'have' && now.tone !== 'wish' && (
-          <button type="button" className="chip" onClick={wish}>
-            <Heart aria-hidden /> Wish list
-          </button>
-        )}
-        {lacking && (
-          <button type="button" className={`chip${listed ? ' chip--main' : ''}`} onClick={() => setPlacing(true)}>
-            <Plus aria-hidden /> I bought it
-          </button>
-        )}
-        {chosen && !big && (
-          <button type="button" className="chip" onClick={() => onAsk(`Tell me about ${v.title}${v.authors[0] ? ` by ${v.authors[0]}` : ''}.`)}>
-            Tell me about it
-          </button>
-        )}
-        {v.series?.id && now.tone !== 'have' && (
-          <Link className="chip" to={`/series/${v.series.id}`}>
-            The series <ChevronRight aria-hidden />
-          </Link>
-        )}
-        {lacking && listed && (
-          <button type="button" className="chip is-on" onClick={() => takeOffList(listed)}>
-            <Heart aria-hidden /> Take it off the list
-          </button>
-        )}
-      </VerdictCard>
-      {placing && <ShelfPicker library={library} title={`Where will ${v.title} stand?`} series={v.series?.id ?? undefined} onClose={() => setPlacing(false)} onPick={add} later={() => add()} />}
-    </>
-  );
-}
-
 function Trouble({ trouble, offline, lookUp }: { trouble: string; offline?: boolean; /** They can look it up themselves. */ lookUp: boolean }) {
   return (
     <div className="lens__none">
       <h2>{offline ? 'No connection' : 'That didn’t work'}</h2>
-      <p>{offline ? `I’ll keep this photo and read it once you’re connected again.${lookUp ? ' Until then you can search your own books: they’re on this phone.' : ''}` : trouble}</p>
+      <p>{offline ? `I’ll keep this photo and read it once you’re connected again.${lookUp ? ' Until then you can type the title: your own books are on this phone.' : ''}` : trouble}</p>
     </div>
   );
 }

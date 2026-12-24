@@ -15,7 +15,7 @@ import { useHold } from './lib/hooks';
 import { keep } from './lib/keep';
 import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
-import { ahead, loadExplore, loadLens, loadScan } from './lib/parts';
+import { ahead, loadExplore, loadLens, loadScan, loadTyped } from './lib/parts';
 import { useRoom } from './lib/persona';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
@@ -29,6 +29,7 @@ import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 const ExploreScreen = lazy(loadExplore);
 const AskScreen = lazy(() => import('./screens/AskScreen'));
 const LensScreen = lazy(loadLens);
+const TypedScreen = lazy(loadTyped);
 const LibrariansScreen = lazy(() => import('./screens/LibrariansScreen'));
 const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
 const ScanScreen = lazy(() => import('./screens/ScanScreen'));
@@ -37,8 +38,8 @@ const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
 const NewPlaceScreen = lazy(() => import('./screens/NewPlaceScreen'));
 const MoreScreens = lazy(() => import('./screens/MoreScreens'));
 
-// In a shop there is often no signal, so this one is here before anybody asks for it.
-addEventListener('load', () => ahead(loadLens));
+// In a shop there is often no signal, so these are here before anybody asks for them.
+addEventListener('load', () => (ahead(loadLens), ahead(loadTyped)));
 
 const PREVIEW = import.meta.env.MODE === 'demo';
 if (PREVIEW) comeBack();
@@ -126,6 +127,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
       return <LensScreen key={route.query.toString()} library={library} wanted={query.get('find') ?? undefined} asked={query.get('copy') ?? undefined} />;
+    case 'typed':
+      return <TypedScreen library={library} route={route} />;
     case 'ask':
       return <AskScreen library={library} ask={query.get('q') ?? undefined} about={query.get('about') ?? undefined} />;
     case 'librarians':
@@ -154,7 +157,7 @@ const TABS = [
   { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series'] },
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
   { to: '/ask', label: 'Librarian', names: ['ask', 'librarians'] },
-  { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'scan'] },
+  { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'typed', 'scan'] },
   { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent'] },
 ];
 /** Under which tab each screen in the history was opened, and which one is lit now. */

@@ -106,3 +106,37 @@
 .finder__more {
   display: flex;
 }
+
+/* The way out for whoever would rather type it. */
+.lens__type {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 28px;
+}
+.lens__type > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lens__type svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+
+/* "Do I have it?" typed. */
+.typein .search--plain {
+  background: var(--soft);
+}
+.typein .verdicts--inhand {
+  margin-top: 0;
+}
+.typein .bookrow {
+  padding-block: 12px;
+}
+.typein .button {
+  justify-self: start;
+}
