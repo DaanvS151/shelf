@@ -203,6 +203,9 @@ const isUnread = (item: Item) => item.kind === 'book' && !item.copy;
 /** The titles inside the volume that a spine probably is. */
 export const within = (item: Item) => (item.question?.candidate?.contents ?? []).filter((title) => typeof title === 'string');
 
+/** Whether we ask about it by ourselves. */
+export const isAsked = (item: Item) => Boolean(item.question && !(item.far && !item.copy));
+
 export class Library {
   readonly rooms: Map<Id, Room>;
   readonly units: Map<Id, Unit>;
@@ -343,9 +346,9 @@ export class Library {
 
   // ------------------------------------------------------------- what needs doing
 
-  /** Books the checker has a question about, in walking order. */
+  /** Books the checker has a question about, in walking order. What it made of a spine in a photo from afar can wait: that is for the round with `unread`. */
   get questions(): Item[] {
-    return this.data.items.filter((i) => i.question);
+    return this.data.items.filter(isAsked);
   }
 
   /** Books without a name so far, also when there is a suggestion: wherever the app counts them, it is these. */
@@ -468,16 +471,35 @@ export class Library {
 
   /** The volume missing from one of our series that this spine seems to be. */
   volumeOn(item: Item): Candidate | undefined {
+    return this.volumesOn.get(item.id);
+  }
+
+  private seeming?: Map<Id, Candidate>;
+  private get volumesOn(): Map<Id, Candidate> {
+    if (this.seeming) return this.seeming;
+    this.seeming = new Map();
     for (const series of this.data.series) {
       const { have, probably } = this.stock(series);
-      const volume = have ? [...probably].find(([v, sign]) => !v.extra && sign.item?.id === item.id)?.[0] : undefined;
-      if (!volume) continue;
-      const authors = this.writersOf(series, volume);
-      const { title, year } = volume;
-      const position = volume.position ?? volume.number?.toString();
-      return { title, authors, year, raw: { source: 'catalog', title, authors, publish_year: year, series: [{ name: series.name, position }] } };
+      if (!have) continue;
+      for (const [volume, { item }] of probably) {
+        if (item && !volume.extra && !this.seeming.has(item.id)) this.seeming.set(item.id, this.asBook(series, volume));
+      }
     }
-    return undefined;
+    return this.seeming;
+  }
+
+  /** What number comes after the one on this book, when it is a volume of the set with this name. */
+  volumeAfter(item: Item | undefined, set: string): number | undefined {
+    const copy = this.copies.get(item?.copy ?? '');
+    const number = Number(copy?.volume);
+    return number && copy?.set && sortable(copy.set) === sortable(set) ? number + 1 : undefined;
+  }
+
+  /** A volume of a series we collect, as something to choose. */
+  asBook(series: Series, volume: Volume): Candidate {
+    const { title, year, position, number } = volume;
+    const authors = this.writersOf(series, volume);
+    return { title, authors, year, raw: { source: 'catalog', title, authors, publish_year: year, series: [{ name: series.name, position: position ?? number?.toString() }] } };
   }
 
   /** An unread spine with this title on it, which may be somebody else's book. */

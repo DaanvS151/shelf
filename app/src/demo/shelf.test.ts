@@ -456,6 +456,17 @@ describe('a spine nobody could read', () => {
     expect(shelf.library.unread).toEqual([]);
   });
 
+  it('may be a volume of a set, and is not the volume that is missing', () => {
+    const volume = (n: string) => ({ source: 'manual', title: 'Works', set_name: 'Works', volume: n });
+    const { shelf, op } = open();
+    const seventh = shelf.accept('i-unread', volume('7')).copy;
+    expect(shelf.library.copies.get(seventh)).toMatchObject({ set: 'Works', volume: '7' });
+    op({ kind: 'reopen', item: 'i-unread' });
+    expect(shelf.library.unread.map((i) => i.id)).toEqual(['i-unread']);
+    const lost = open({ works: [...home().works, { id: 'w', title: 'Works' }], copies: [...home().copies, { id: 'c-7', work: 'w', status: 'missing', set: 'Works', volume: '7' }] });
+    expect(lost.shelf.accept('i-unread', volume('3')).copy).not.toBe('c-7');
+  });
+
   it('is only settled once, and not without an answer', () => {
     const { shelf } = open();
     expect(() => shelf.accept('i-unread')).toThrow('There is no suggestion to accept. Search for the book');

@@ -598,6 +598,10 @@ select:focus {
 :root:has(.shooting, .waiting, .review, .taste, .place-new, .book) .toasts {
   inset: calc(66px + env(safe-area-inset-top)) 14px auto;
 }
+/* What names a book is at the top, right under its spine. */
+:root:has(.naming):not(:has(dialog[open])) .toasts {
+  inset: auto 14px calc(72px + env(safe-area-inset-bottom));
+}
 :root:has(.waiting) .toasts {
   top: calc(14px + env(safe-area-inset-top));
 }

@@ -144,7 +144,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'scan-session':
       return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} near={query.get('near') ?? undefined} />;
     case 'review':
-      return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} />;
+      return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} naming={query.has('all') || query.has('shelf')} shelf={query.get('shelf') ?? undefined} />;
     case 'taste':
       return <TasteScreen library={library} step={query.get('step')} />;
     case 'new-place':

@@ -1,36 +1,52 @@
-/** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. */
-import { ArrowLeft, Check, MessageCircleQuestion, Undo2 } from 'lucide-react';
+/** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. Or those without a name, for whoever knows them. */
+import { ArrowLeft, BookCopy, Check, Clock, MessageCircleQuestion, Undo2, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline } from '../api';
 import { Empty, Link } from '../components/Bits';
 import { Cover } from '../components/Cover';
-import { BookPicker } from '../components/Pickers';
+import { BookPicker, BookSearch, Closer } from '../components/Pickers';
 import { PlacePhoto } from '../components/PlacePhoto';
+import { SetSheet } from '../components/SetSheet';
 import { Sheet } from '../components/Sheet';
-import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { change, sync } from '../data/store';
 import type { Id, Item, Question } from '../data/types';
-import { tick, useSize } from '../lib/hooks';
+import { tick } from '../lib/hooks';
 import { goBack } from '../lib/router';
-import { inLine, type Step } from '../lib/round';
+import { guessOf, inLine, lacking, leave, readOn, toName, type Step } from '../lib/round';
 import { couldBe, isSame } from '../lib/same';
 import { capital, plural } from '../lib/text';
-import { sizeOf } from '../lib/geometry';
 
-export default function ReviewScreen({ library, start, only }: { library: Library; start?: Id; /** Those of one scan. */ only?: Id[] }) {
+export default function ReviewScreen({
+  library,
+  start,
+  only,
+  naming = false,
+  shelf,
+}: {
+  library: Library;
+  start?: Id;
+  /** Those of one scan. */
+  only?: Id[];
+  /** All books without a name instead of what we ask about by ourselves; or those of one shelf. */
+  naming?: boolean;
+  shelf?: Id;
+}) {
   // The list as it was when we sat down; answers come off it one by one.
   const [round] = useState(() => {
-    const open = only ? library.questions.filter((i) => only.includes(i.id)) : library.questions;
+    const open = naming ? toName(library, shelf) : only ? library.data.items.filter((i) => i.question && only.includes(i.id)) : library.questions;
     const at = Math.max(0, open.findIndex((i) => i.id === start));
     return [...open.slice(at), ...open.slice(0, at)];
   });
   /** What was done with them, the last one at the end: that is what is taken back first. */
   const [steps, setSteps] = useState<Step[]>([]);
   const [changed, setChanged] = useState<Record<Id, Question>>({});
+  /** The last answer was typed, so the next one will be too. */
+  const [typing, setTyping] = useState(false);
   const settled = steps.filter((s) => !s.later);
   const later = steps.filter((s) => s.later);
+  const answered = settled.flatMap((s) => [s.id, ...(s.with ?? [])]);
   const queue = inLine(round, steps);
   const item = queue[0];
 
@@ -46,15 +62,17 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
   }, [steps, item?.id]);
   useEffect(() => fetchAgain.current, []);
 
-  const settle = (id: Id, said: string, answer: () => Promise<unknown>) => {
+  /** One answer, or those of a whole set: they are taken back together. */
+  const settle = (said: string, answers: [Id, () => Promise<unknown>][]) => {
     tick();
-    const step: Step = {
-      id,
-      undo: () => {
-        if (!back()) return;
-        sending.current = sending.current.then(() => change({ kind: 'reopen', item: id }));
-      },
+    const sent: Id[] = [];
+    const undo = () => {
+      if (!back()) return;
+      sending.current = sending.current.then(async () => {
+        for (const id of sent.reverse()) await change({ kind: 'reopen', item: id });
+      });
     };
+    let step: Step = { id: answers[0][0], with: answers.slice(1).map(([id]) => id), undo };
     let given = true;
     /** It is the next question again. */
     const back = () => {
@@ -66,13 +84,25 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     };
     setSteps((all) => [...all, step]);
     const hush = toast(said, { action: { label: 'Undo', run: step.undo } });
-    sending.current = sending.current.then(answer).catch((error) => {
-      back();
-      toast(error instanceof Offline ? 'No connection. This one is back in the list.' : (error as Error).message, { bad: true });
+    const send = async () => {
+      for (const [id, answer] of answers) {
+        await answer();
+        sent.push(id);
+      }
+    };
+    sending.current = sending.current.then(send).catch((error) => {
+      if (sent.length) {
+        // What did arrive of a set stays done.
+        const part: Step = { ...step, id: sent[0], with: sent.slice(1) };
+        setSteps((all) => all.map((s) => (s === step ? part : s)));
+        step = part;
+      } else back();
+      toast(error instanceof Offline ? 'No connection. What is not saved is back in the list.' : (error as Error).message, { bad: true });
     });
   };
   const putOff = (id: Id) => {
-    const step: Step = { id, later: true, undo: () => setSteps((all) => all.filter((s) => s !== step)) };
+    if (naming) leave(id);
+    const step: Step = { id, later: true, undo: () => (naming && leave(id, true), setSteps((all) => all.filter((s) => s !== step))) };
     setSteps((all) => [...all, step]);
   };
   const last = steps.at(-1);
@@ -83,12 +113,42 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
       if (!last.later) toast('Your answer is undone');
     });
 
+  // Along the books without a name the bar shows how far the whole library is, or this shelf: nobody does that in one go.
+  const [before] = useState(() => (naming ? (shelf ? library.itemsOn(shelf) : library.data.items).filter((i) => i.kind === 'book' && i.copy).length : 0));
+  const bar = <Bar done={before + round.length - queue.length} total={before + round.length} back={naming ? (shelf ? `/shelf/${shelf}` : '/') : '/scan'} onPrevious={previous} />;
+
+  if (!item && naming) {
+    const rest = later.length + (shelf ? toName(library).filter((i) => i.shelf !== shelf).length : 0);
+    return (
+      <main>
+        {bar}
+        <Empty title={later.length ? `${plural(later.length, 'book')} left for later` : round.length ? 'All done' : 'Every book has a name'}>
+          {answered.length > 0 && <p>{plural(answered.length, 'answer')} saved.</p>}
+          <p className="buttons">
+            {later.length > 0 && (
+              <button type="button" className="button" onClick={() => setSteps(settled)}>
+                Go through {later.length === 1 ? 'it' : 'them'} again
+              </button>
+            )}
+            {rest > later.length && (
+              <Link className={`button${later.length ? ' button--soft' : ''}`} to="/review?all" replace>
+                Go on with other shelves
+              </Link>
+            )}
+            <Link className={`button${rest ? ' button--soft' : ''}`} to="/" replace>
+              To the library
+            </Link>
+          </p>
+        </Empty>
+      </main>
+    );
+  }
   if (!item) {
     const others = library.questions.filter((i) => !steps.some((s) => s.id === i.id)).length;
     const checked = `${plural(settled.length, 'book')} checked.${later.length ? '' : ' Thank you.'}`;
     return (
       <main>
-        <Bar done={round.length} total={round.length} onPrevious={previous} />
+        {bar}
         <Empty title={later.length ? `${plural(later.length, 'book')} left for later` : round.length ? 'All done' : 'No books to check'}>
           <p>{settled.length ? `${checked} ` : ''}
             {later.length ? `You find ${later.length === 1 ? 'it' : 'them'} again under Scan, My shelves.` : round.length ? '' : 'I have no questions about your books at the moment.'}</p>
@@ -118,23 +178,35 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
   }
   return (
     <main className="review">
-      <Bar done={steps.length} total={round.length} onPrevious={previous} />
-      <Card
-        key={item.id}
-        library={library}
-        item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
-        onSettle={(said, answer) => settle(item.id, said, answer)}
-        onLater={() => putOff(item.id)}
-        onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
-      />
+      {bar}
+      {!item.question && !guessOf(library, item) ? (
+        <NameCard
+          key={item.id}
+          library={library}
+          item={item}
+          done={answered}
+          begin={typing}
+          onSettle={(said, answers, typed) => (setTyping(typed), settle(said, answers))}
+          onLater={() => (setTyping(false), putOff(item.id))}
+        />
+      ) : (
+        <Card
+          key={item.id}
+          library={library}
+          item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
+          onSettle={(said, answer) => settle(said, [[item.id, answer]])}
+          onLater={() => putOff(item.id)}
+          onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
+        />
+      )}
     </main>
   );
 }
 
-function Bar({ done, total, onPrevious }: { done: number; total: number; onPrevious?: () => void }) {
+function Bar({ done, total, back, onPrevious }: { done: number; total: number; back: string; onPrevious?: () => void }) {
   return (
     <div className="topbar">
-      <button type="button" className="round" aria-label="Back" onClick={() => goBack('/scan')}>
+      <button type="button" className="round" aria-label="Back" onClick={() => goBack(back)}>
         <ArrowLeft />
       </button>
       <progress value={done} max={Math.max(1, total)} aria-label={`${done} of ${total}`} />
@@ -148,6 +220,9 @@ function Bar({ done, total, onPrevious }: { done: number; total: number; onPrevi
   );
 }
 
+/** It seems to be a volume that is missing from a series: nobody asked about it before. */
+const NOTHING_ASKED: Question = { options: [] };
+
 interface CardProps {
   library: Library;
   item: Item;
@@ -157,9 +232,74 @@ interface CardProps {
   onChanged: (question: Question) => void;
 }
 
+/** A book nobody has a suggestion for: the spine, and right under it where the title goes. */
+function NameCard({
+  library,
+  item,
+  done,
+  begin,
+  onSettle,
+  onLater,
+}: {
+  library: Library;
+  item: Item;
+  /** What was answered in this round. */
+  done: Id[];
+  begin: boolean;
+  onSettle: (said: string, answers: [Id, () => Promise<unknown>][], typed: boolean) => void;
+  onLater: () => void;
+}) {
+  const [set, setSet] = useState(false);
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  const read = readOn(item);
+  const options = useMemo(() => lacking(library, item), [library, item]);
+  const unit = library.shelves.get(item.shelf)?.unit;
+  return (
+    <div className="review__card naming">
+      <Closer item={item} title={item.label ?? '?'} />
+      <div className="page">
+        <h1 className="unseen">What is this book?</h1>
+        <BookSearch quick begin={begin} start={read.title} by={read.author} options={options} library={library} onPick={(book) => onSettle(`Noted: ${book.title}`, [[item.id, () => api.accept(item.id, book.raw)]], true)} />
+        {unit && <PlacePhoto item={item} unit={unit} alt={`Where it stands: ${item.where.shelf}`} />}
+        <div className="review__foot">
+          <p className="review__else">
+            <button type="button" className="textlink" onClick={onLater}>
+              <Clock aria-hidden /> Later
+            </button>
+            <button type="button" className="textlink" onClick={() => setSet(true)}>
+              <BookCopy aria-hidden /> Part of a set
+            </button>
+            <button type="button" className="textlink" onClick={() => onSettle('Not a book', [[item.id, () => api.notABook(item.id)]], false)}>
+              <X aria-hidden /> Not a book
+            </button>
+          </p>
+        </div>
+      </div>
+      {set && (
+        <SetSheet
+          library={library}
+          item={item}
+          done={done}
+          onClose={() => setSet(false)}
+          onName={(title, volumes) => {
+            setSet(false);
+            onSettle(
+              `${plural(volumes.length, 'book')} named: ${title}`,
+              volumes.map(({ item: id, book }) => [id, () => api.accept(id, book)]),
+              false,
+            );
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
-  const question = item.question!;
-  const guess = question.candidate;
+  const question = item.question ?? NOTHING_ASKED;
+  const guess = guessOf(library, item);
   const ours = item.copy ? library.bookOf(item) : undefined; // it stood here before, and now it was read in another way
   const [picking, setPicking] = useState(false);
   const [hinting, setHinting] = useState(false);
@@ -167,7 +307,8 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  const why = question.why && `${question.why.replace(/[.\s]+$/, '')}.`;
+  const readable = !item.question && item.label ? `The spine says “${item.label}”.` : '';
+  const why = readable || (question.why && `${question.why.replace(/[.\s]+$/, '')}.`);
   const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
   const options = useMemo(
     () => (question.options ?? []).filter((o) => (o.title !== guess?.title || o.authors?.[0] !== guess?.authors?.[0]) && couldBe(o, item.label)),
@@ -197,14 +338,16 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
               <p>{why}</p>
             </>
           )}
-          <button type="button" className="textlink" onClick={() => setHinting(true)}>
-            <MessageCircleQuestion aria-hidden /> Give a hint
-          </button>
+          {item.question && (
+            <button type="button" className="textlink" onClick={() => setHinting(true)}>
+              <MessageCircleQuestion aria-hidden /> Give a hint
+            </button>
+          )}
         </div>
         <div className="review__foot">
           <div className="review__answers">
             {guess && (
-              <button type="button" className="button review__yes" onClick={() => onSettle(ours ? `Still ${guess.title}` : `Noted: ${guess.title}`, () => api.accept(item.id))}>
+              <button type="button" className="button review__yes" onClick={() => onSettle(ours ? `Still ${guess.title}` : `Noted: ${guess.title}`, () => api.accept(item.id, item.question ? undefined : guess.raw))}>
                 <Check aria-hidden /> {ours ? 'Yes, still that one' : "Yes, that's it"}
               </button>
             )}
@@ -219,15 +362,19 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
             <button type="button" className="textlink" onClick={onLater}>
               Later
             </button>
-            <button type="button" className="textlink" onClick={() => onSettle("I won't ask about this one again", () => api.skip(item.id))}>
-              I don't know either
-            </button>
+            {item.question && (
+              <button type="button" className="textlink" onClick={() => onSettle("I won't ask about this one again", () => api.skip(item.id))}>
+                I don't know either
+              </button>
+            )}
           </p>
         </div>
       </div>
       {picking && (
         <BookPicker
           title="Which book is it?"
+          item={item}
+          library={library}
           options={options}
           onClose={() => setPicking(false)}
           onPick={(book) => {
@@ -250,19 +397,6 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
           }}
         />
       )}
-    </div>
-  );
-}
-
-/** The spine lying down and as large as the screen allows, so nobody has to tilt their head. */
-function Closer({ item, title }: { item: Item; title: string }) {
-  const [ref, { width }] = useSize<HTMLDivElement>();
-  const [thick, long] = sizeOf(item);
-  const scale = Math.min((width - 36) / long, Math.min(132, innerHeight * 0.13) / thick);
-  if (!item.image) return null;
-  return (
-    <div className="wall closer" ref={ref}>
-      {width > 0 && <Spine item={item} title={title} scale={scale} lying eager />}
     </div>
   );
 }

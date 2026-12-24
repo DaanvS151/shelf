@@ -1,5 +1,5 @@
 /** The lists: all books, series, authors, bookcases, single shelves, and what is lent out. */
-import { BookOpen, Box as Cube, Camera, Check, ChevronLeft, ChevronRight, ImageUp, Pencil, Plus, Ruler, ScanSearch, Trash2 } from 'lucide-react';
+import { BookOpen, Box as Cube, Camera, Check, ChevronLeft, ChevronRight, ImageUp, PenLine, Pencil, Plus, Ruler, ScanSearch, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
@@ -20,7 +20,7 @@ import { ShelfCamera } from '../components/ShelfCamera';
 import { inSight, ShelfRow } from '../components/ShelfRow';
 import { toast } from '../components/Toasts';
 import { UnitPhoto } from '../components/UnitPhoto';
-import { sortable, sortBy, surnameFirst, type Book, type Library } from '../data/library';
+import { isAsked, sortable, sortBy, surnameFirst, type Book, type Library } from '../data/library';
 import { now } from '../data/changes';
 import { change, refresh, sync } from '../data/store';
 import { heldIn, runOf } from '../data/types';
@@ -615,8 +615,8 @@ export function ShelfScreen({ library, id, at }: { library: Library; id: string;
   };
   const books = along(items.filter((i) => i.kind === 'book'));
   const known = books.filter((i) => i.copy);
-  const asks = books.filter((i) => i.question);
-  const nameless = books.filter((i) => !i.copy && !i.question).length;
+  const asks = books.filter(isAsked);
+  const nameless = books.filter((i) => !i.copy && !isAsked(i)).length;
   const siblings = unit.compartments;
   const n = siblings.indexOf(shelf);
   const name = shelfFirst(shelf.name);
@@ -671,7 +671,10 @@ export function ShelfScreen({ library, id, at }: { library: Library; id: string;
             <p className="hint">
               {plural(nameless, 'book')} here {nameless === 1 ? "isn't" : "aren't"} recognised yet. A closer photo usually helps.
             </p>
-            <p>
+            <p className="buttons">
+              <Link className="button button--soft" to={`/review?shelf=${id}`}>
+                <PenLine aria-hidden /> Name {nameless === 1 ? 'it' : 'them'} yourself
+              </Link>
               <ShelfCamera shelf={id} className="button button--soft">
                 <Camera aria-hidden /> Take a closer photo
               </ShelfCamera>

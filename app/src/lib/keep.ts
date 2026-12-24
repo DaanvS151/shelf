@@ -32,7 +32,7 @@ export const keep = {
  * What comes from one person and isn't about this phone: what they told and asked, what the librarians noted and remember
  * of it, whom they lent to, and how far their round through the books is.
  */
-const PERSONAL = ['taste', 'noted', 'talk', 'room', 'lens', 'talks', 'draft', 'looked', 'bonds', 'borrowers'];
+const PERSONAL = ['taste', 'noted', 'talk', 'room', 'lens', 'talks', 'draft', 'looked', 'bonds', 'borrowers', 'put-off'];
 const forgetful = new Set<() => void>();
 /** For whoever has some of that in memory: it has to go there first, or it would be kept again. */
 export const onForgetPerson = (forget: () => void) => void forgetful.add(forget);

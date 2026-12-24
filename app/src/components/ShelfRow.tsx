@@ -1,5 +1,5 @@
 /** One compartment of a real bookcase, every book in its place and to scale. */
-import { memo, useEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { Library, Place } from '../data/library';
 import type { Box, Id, Item } from '../data/types';
 import { ASKEW, bounds, sizeOf } from '../lib/geometry';
@@ -54,6 +54,7 @@ export const ShelfRow = memo(function ShelfRow({
   scale,
   picked,
   marks,
+  tags,
   onPick,
   headroom,
   eager = false,
@@ -65,6 +66,8 @@ export const ShelfRow = memo(function ShelfRow({
   picked?: Id;
   /** Items to point out with a ribbon. */
   marks?: Set<Id>;
+  /** What is chosen, with a word on it. */
+  tags?: Map<Id, string>;
   onPick: (item: Item, spine: HTMLElement) => void;
   /** Height to draw in mm; taller shelves are cut off above. Default: the whole shelf. */
   headroom?: number;
@@ -103,14 +106,20 @@ export const ShelfRow = memo(function ShelfRow({
           <button
             key={item.id}
             type="button"
-            className={`row__book${item.id === picked ? ' is-picked' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ` is-marked${lies ? ' is-lying' : ''}` : ''}${away ? ' is-out' : ''}`}
+            className={`row__book${item.id === picked ? ' is-picked' : ''}${tags?.has(item.id) ? ' is-tagged' : ''}${item.copy ? '' : ' is-unknown'}${marks?.has(item.id) ? ` is-marked${lies ? ' is-lying' : ''}` : ''}${away ? ' is-out' : ''}`}
             aria-label={away ? `${title}. ${away}` : title}
             data-held={`spine-${item.id}`}
+            aria-pressed={tags && item.kind === 'book' && !item.copy ? tags.has(item.id) : undefined}
             onClick={(e) => onPick(item, e.currentTarget)}
             // Most ornaments stand in front of the books.
             style={{ ...spot, zIndex: item.kind === 'prop' && !item.flat ? 1 : undefined }}
           >
             <Spine item={item} title={title} scale={scale} lying={lies} eager={eager} />
+            {tags?.has(item.id) && (
+              <i className={`row__tag${lies ? ' is-lying' : ''}`} style={{ '--n': [...tags.keys()].indexOf(item.id) % (lies ? 4 : 2) } as CSSProperties}>
+                {tags.get(item.id)}
+              </i>
+            )}
           </button>
         );
         if (!slip) return book;

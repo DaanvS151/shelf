@@ -235,6 +235,8 @@ export interface Item {
   label?: string;
   /** What else a photo showed on the spine of a book that nobody confirmed yet. */
   text?: string;
+  /** Who wrote that book, as far as its spine tells. */
+  by?: string[];
   /** What an ornament is, when it is called something else: an owl by the name of Hedwig. See twin/decor/kinds.ts. */
   is?: string;
   shelf: Id;
@@ -249,6 +251,8 @@ export interface Item {
   order?: number;
   /** Its spine, cut out of the photo, the way it lies on the shelf. */
   image?: string;
+  /** Of a spine without a name: as the photo has it. Sharpening guesses at the letters. */
+  cut?: string;
   /** The same as its copy has; the library puts it here. */
   art?: Art;
   colour?: string;

@@ -41,6 +41,15 @@ function visit(base: Snapshot, act: (shelf: Shelf, op: (change: Change) => void)
 const standing = (data: Snapshot, shelf: string) => data.items.filter((i) => i.shelf === shelf).map((i) => i.copy?.slice(2) ?? '?');
 
 describe('what somebody changed', () => {
+  it('is not asked by a newer library: a spine that got its name keeps it', () => {
+    const { kept } = visit(published(), (shelf) => shelf.accept('i-unread', { title: 'Persuasion' }));
+    const newer = published();
+    newer.items = newer.items.map((i) => (i.id === 'i-unread' ? { ...i, question: { candidate: { title: 'Emma', raw: {} } } } : i));
+    const item = new Shelf(applied(newer, kept)).library.items.get('i-unread')!;
+    expect(item.copy).toBeTruthy();
+    expect(item.question).toBeUndefined();
+  });
+
   it('is all there on the next visit', () => {
     const base = published();
     const { now, kept } = visit(base, (shelf, op) => {
