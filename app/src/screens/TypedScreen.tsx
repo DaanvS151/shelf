@@ -216,7 +216,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
             {unread > 0 && ` ${unread} of your books ${unread === 1 ? 'isn’t' : 'aren’t'} recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}.`}
           </p>
         )}
-        {Boolean(wanted) && !enough && !half && !here && !near.length && <p>Nothing of yours goes by that. Type more of the title.</p>}
+        {Boolean(wanted) && !enough && !half && !here && !near.length && <p>You have nothing by that name. Type a little more of it.</p>}
         {near.length > 0 && (
           <section>
             <h2 className="results__perhaps">Did you mean</h2>
