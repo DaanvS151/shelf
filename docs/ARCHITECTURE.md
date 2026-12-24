@@ -472,7 +472,7 @@ four poses in one picture for each, with their places in `app/public/people/figu
 | | Speaking | Hearing |
 |---|---|---|
 | The app at home | The phone's own voices, for each librarian another voice, speed and pitch | The phone's own speech recognition |
-| The app at home with a voice server | Kokoro, for each librarian a voice or a blend of two, and a speed; the phone's voice in Afrikaans, or for a minute after the server took more than six seconds | The same; the voice server only for browsers that can't, if it can hear |
+| The app at home with a voice server | Pocket TTS, for each librarian the voice of a clip; the phone's voice in Afrikaans, or for a minute after the server took more than six seconds | The same; the voice server only for browsers that can't, if it can hear |
 | The preview on claude.ai | The voices claude.ai offers a page, four for the whole cast at different speeds; the phone's own if those aren't there | The dictation of claude.ai. Without it there is only typing |
 | The gallery, the button on a portrait | A recording for each, made beforehand with Kokoro | |
 
@@ -480,6 +480,33 @@ Speaking begins with the first sentence, while the rest is still being written. 
 everybody has a voice of their own. The screen of the phone stays on during a spoken conversation. After signing in
 the app asks `/api/about` whether there is a voice server (`SHELF_VOICE_URL`). Then every sentence is
 made while the one before it is heard ([SERVER](SERVER.md#their-own-voices) has how to switch it on).
+
+**The voice server** ([`voices/`](../backend/src/shelf/voices)) is `shelf voices`, in a container of
+its own from the same Dockerfile. It answers as OpenAI's speech does: `POST /v1/audio/speech` (with
+`voice` the key of a librarian, `speed`, and `response_format` mp3 or wav), `GET /v1/models` and
+`/health`. The model is Pocket TTS from Kyutai, five small networks that run with onnxruntime on
+the processor.
+
+- *A voice is a clip,* `clips/<key>.wav`, and nothing else. A clip with that name in the owner's folder
+  goes first. The folder is looked at for every sentence, so a new clip needs no restart. What the
+  model makes of a clip is worked out once, at the start or when the clip changes, and kept in memory.
+- *One sentence at a time,* first come, first served. An mp3 goes out while it is made. When the app
+  hushes or gives up it breaks off its request, our server passes that on, and the voice server
+  leaves the sentence for the next.
+- *Two repairs* are made in the model as it is loaded (`REPAIRS` in `pocket.py`). The published
+  encoder only heard the first 1.04 seconds of a clip. And the language model copied a memory for 1000
+  frames at every step; it now gets one that fits the sentence, which gives the same sound in half
+  the time.
+
+The model isn't in the repository. The Dockerfile fetches it from a fixed address and checks it. To
+run it without Docker, in `backend`:
+
+```sh
+curl -L https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-pocket-tts-int8-2026-01-26.tar.bz2 | tar xj -C data
+export SHELF_VOICE_MODEL_DIR=data/sherpa-onnx-pocket-tts-int8-2026-01-26
+uv run shelf voices                                # on port 8880
+SHELF_VOICE_URL=http://localhost:8880/v1 uv run uvicorn --factory shelf.api.app:create_app
+```
 
 Another program can look things up through MCP at `/mcp` (with or without a slash behind it), with a token from More, "Connect another
 app". It can search, see a book, a series, what is lent out and an overview, and it can't change

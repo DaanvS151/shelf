@@ -10,7 +10,7 @@ in which they are worth doing.
 | [A](#a-the-final-capture-and-much-better-3d) | Rooms and spines as sharp as the photos | The same evening, then some weeks of work in steps | The photos; for the splats an NVIDIA card |
 | [B](#b-listen-and-read) | Listen to a book or read it, from its own page | Three steps, each useful by itself | The server, Audiobookshelf or Calibre |
 | [C](#c-open-webui) | Ask about your books in the assistant you use already | A quarter of an hour | The server |
-| [D](#d-the-same-voices-at-home) | The voices of the gallery, for everything they say; hearing at home | An evening; the app's part is done | The server |
+| [D](#d-the-same-voices-at-home) | A voice of their own for everybody, for all they say; hearing at home | An evening; the voices are done | The server |
 | [E](#e-markers-on-the-shelves) | A shelf is always recognised, also after a big move | A day, and an hour of sticking | Only if recognising falls short |
 | [F](#f-more-places) | The kids' room and every other shelf | Works today; half an hour per bookcase | Nothing |
 | [G](#g-other-things-than-books) | The same for records, games, tools | Weeks, in steps | The books being right |
@@ -170,21 +170,17 @@ Shelf's tools. They would have to be copied by hand, so only do it if somebody u
 
 ## D. The same voices at home
 
-**What is there.** The voices of the gallery were recorded with
-[Kokoro](https://github.com/hexgrad/kokoro). The app speaks with them for everything they say, as
-soon as the voice container is switched on ([SERVER](SERVER.md#their-own-voices)).
+**What is there.** A voice server that gives every librarian a voice of their own, made from a clip,
+on the processor ([SERVER](SERVER.md#their-own-voices)).
 
 **What is left.**
 
-1. Switch it on and measure. On the processor a sentence should be ready in a second or two.
-2. The gallery's voices were also made a little lower or higher afterwards. The container can't do
-   that, so Granny Weatherwax and Gandalf sound somewhat younger than their recordings.
+1. Switch it on and listen, on the server and with the language model at work.
+2. Record or make clips of your own where you want another voice, and put them in the folder.
 3. Hearing at home as well, so that nothing you say leaves the house: a server with Whisper, such as
    [Speaches](https://github.com/speaches-ai/speaches), and a switch in the app to prefer it to the
-   phone's own recognition. Now it is only used by browsers that have none.
-
-**Decide first:** is there graphics memory left next to the language model? If not, stay with the
-processor.
+   phone's own recognition. Now it is only used by browsers that have none, and it has to be the same
+   server as the one that speaks.
 
 ## E. Markers on the shelves
 

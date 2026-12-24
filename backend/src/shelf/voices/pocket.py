@@ -1,0 +1,237 @@
+"""Pocket TTS, Kyutai's small speech model: it says a text in the voice of a short clip.
+
+On the processor only. Five networks work together: the encoder hears the clip, the conditioner
+reads the text, the language model and its flow make one frame of speech after another, and the
+decoder turns frames into sound. What the clip gives is the same for every sentence, so a voice is
+worked out once and kept.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+RATE = 24_000
+FRAME = 1920  # samples, which is 80 ms
+LONGEST_CLIP = 15  # seconds
+LOUDNESS = 0.08  # of a clip, so that nobody shouts; about -22 dB
+AT_ONCE = 5  # frames decoded together: the first sound comes sooner with fewer, the last later
+AFTER_THE_END = 3  # frames, or the last sound is cut off
+STEPS = 1  # of the flow; its makers use one
+SPREAD = 0.7**0.5  # how lively: more also makes more slips of the tongue
+MOST = 200  # characters said in one breath; the model loses its way in longer ones
+
+# Two mistakes in the published files, put right without changing their length. The encoder was
+# made for clips of 1.04 seconds and dropped the rest: what it adds to the length must be 0. The
+# language model copied a memory of 1000 frames at every step, most of it empty: now its size is up
+# to us, which makes it twice as fast with the same outcome.
+REPAIRS = {
+    "encoder.onnx": [
+        ((24960).to_bytes(8, "little"), bytes(8)),
+        (b'\x1a\x04/Sub"\x03Sub', b'\x1a\x04/Sub"\x03Mul'),
+    ],
+    "lm_main.int8.onnx": [(b"\x0a\x03\x08\xe8\x07", b"\x0a\x03\x12\x01N")],
+}
+KINDS = {"tensor(float)": np.float32, "tensor(int64)": np.int64, "tensor(bool)": np.bool_}
+
+State = dict[str, np.ndarray]
+
+
+class Pocket:
+    """One sentence at a time: not to be shared by two threads at once."""
+
+    def __init__(self, folder: Path, threads: int = 2) -> None:
+        self._folder, self._threads = folder, threads
+        self._encoder = self._load("encoder.onnx")
+        self._conditioner = self._load("text_conditioner.onnx")
+        self._model = self._load("lm_main.int8.onnx")
+        self._flow = self._load("lm_flow.int8.onnx")
+        self._decoder = self._load("decoder.int8.onnx")
+        self._words = Words(folder)
+
+    def _load(self, name: str) -> Any:
+        import onnxruntime  # here, so that the app itself does without
+
+        network = (self._folder / name).read_bytes()
+        for wrong, right in REPAIRS.get(name, []):
+            if wrong not in network:
+                raise ValueError(f"{name} is another version of the model than this was made for")
+            network = network.replace(wrong, right)
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = self._threads
+        # A thread without work sleeps, or it keeps the processor from others.
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        options.enable_cpu_mem_arena = False  # half the memory, and no slower
+        return onnxruntime.InferenceSession(network, options, providers=["CPUExecutionProvider"])
+
+    def listen(self, sound: np.ndarray) -> State:
+        """What somebody sounds like, from a clip of them (see ``clip``)."""
+        sound = sound[: len(sound) // FRAME * FRAME]
+        [heard] = self._encoder.run(None, {"audio": sound[None, None]})
+        _, _, voice = self._step(_empty(self._model, 2, heard.shape[1]), read=heard)
+        return voice
+
+    def speak(self, text: str, voice: State) -> Iterator[np.ndarray]:
+        """The sound, in pieces of 0.4 seconds, as soon as each is there."""
+        for sentence in sentences(text):
+            state = _empty(self._decoder, 1)
+            frames: list[np.ndarray] = []
+            for last, frame in self._frames(sentence, voice):
+                frames.append(frame)
+                if last or len(frames) == AT_ONCE:
+                    latent = np.concatenate(frames, axis=1)
+                    sound, *kept = self._decoder.run(None, {"latent": latent, **state})
+                    state = dict(zip(state, kept, strict=True))
+                    frames = []
+                    yield sound.ravel().clip(-1, 1)
+
+    def _frames(self, sentence: str, voice: State) -> Iterator[tuple[bool, np.ndarray]]:
+        """Frames of speech, and whether that was the last."""
+        ids = self._words.ids(sentence)
+        [read] = self._conditioner.run(None, {"token_ids": np.array([ids])})
+        longest = int((len(ids) / 3 + 2) * RATE / FRAME)  # three of them last at most a second
+        _, _, state = self._step(_roomier(voice, len(ids) + longest), read=read)
+        chance = np.random.default_rng(list(sentence.encode()))  # the same words sound the same
+        frame = np.full((1, 1, 32), np.nan, np.float32)  # which says: begin
+        made, end = 0, longest
+        while made < end:
+            thought, over, state = self._step(state, said=frame)
+            if over.item() > -4:
+                end = min(end, made + AFTER_THE_END)
+            x = chance.normal(0, SPREAD, (1, 32)).astype(np.float32)
+            for step in range(STEPS):
+                s, t = (np.array([[at / STEPS]], np.float32) for at in (step, step + 1))
+                x += self._flow.run(None, {"c": thought, "s": s, "t": t, "x": x})[0] / STEPS
+            frame = x[None]
+            made += 1
+            yield made >= end, frame
+
+    def _step(
+        self, state: State, said: np.ndarray | None = None, read: np.ndarray | None = None
+    ) -> tuple[np.ndarray, np.ndarray, State]:
+        said = np.zeros((1, 0, 32), np.float32) if said is None else said
+        read = np.zeros((1, 0, 1024), np.float32) if read is None else read
+        thought, over, *kept = self._model.run(
+            None, {"sequence": said, "text_embeddings": read, **state}
+        )
+        return thought, over, dict(zip(state, kept, strict=True))
+
+
+def _empty(network: Any, skip: int, room: int = 0) -> State:
+    """What a network remembers before it has heard anything."""
+    return {
+        one.name: np.zeros([room if size == "N" else size for size in one.shape], KINDS[one.type])
+        for one in network.get_inputs()[skip:]
+    }
+
+
+def _roomier(state: State, more: int) -> State:
+    """The same memory, with room for so many frames more."""
+    return {
+        name: np.pad(value, [(0, 0), (0, 0), (0, more), (0, 0), (0, 0)])
+        if value.ndim == 5
+        else value
+        for name, value in state.items()
+    }
+
+
+def clip(file: Path) -> np.ndarray:
+    """Somebody's voice from a file, whatever it was recorded with: wav, flac, ogg or mp3."""
+    import soundfile
+
+    sound, rate = soundfile.read(file, frames=-1, dtype="float32", always_2d=True)
+    sound = sound.mean(axis=1)
+    if rate != RATE:
+        waves = np.fft.rfft(sound)
+        size = round(len(sound) * RATE / rate)
+        fitting = np.zeros(size // 2 + 1, waves.dtype)
+        both = min(len(waves), len(fitting))
+        fitting[:both] = waves[:both]
+        sound = np.fft.irfft(fitting, size) * (size / len(sound))
+    heard = np.flatnonzero(np.abs(sound) > 0.02 * np.abs(sound).max(initial=0))
+    if len(heard) < RATE:
+        raise ValueError(f"there is hardly a sound in {file.name}")
+    sound = sound[heard[0] : heard[-1] + 1][: LONGEST_CLIP * RATE]
+    louder = min(LOUDNESS / np.sqrt(np.mean(sound**2)), 0.95 / np.abs(sound).max())
+    return (sound * louder).astype(np.float32)
+
+
+# ------------------------------------------------------------------------------- text
+
+
+def sentences(text: str) -> list[str]:
+    """What is said in one breath, tidied: the model wants a capital and a full stop."""
+    text = re.sub(r"\s+", " ", text).strip()
+    parts: list[str] = []
+    for sentence in re.split(r"(?<=[.!?…]) |(?<=[.!?…][\"')\u201d\u2019]) ", text):
+        for piece in _pieces(sentence):
+            if parts and len(parts[-1]) + len(piece) < MOST:
+                parts[-1] += " " + piece
+            else:
+                parts.append(piece)
+    return [_tidy(part) for part in parts if re.search(r"\w", part)]
+
+
+def _pieces(sentence: str) -> Iterator[str]:
+    """A sentence that is too long, cut at a comma or else between two words."""
+    while len(sentence) > MOST:
+        at = max(sentence.rfind(mark, 0, MOST) for mark in (", ", "; ", ": ", "\u2014 "))
+        at = at + 1 if at > 0 else sentence.rfind(" ", 0, MOST)
+        at = at if at > 0 else MOST
+        yield sentence[:at]
+        sentence = sentence[at:].strip()
+    yield sentence
+
+
+def _tidy(part: str) -> str:
+    part = part[0].upper() + part[1:]
+    return part if part[-1] in ".!?,;:" else part + "."
+
+
+class Words:
+    """Text in the pieces the model knows, as SentencePiece cuts it: the likeliest row of them."""
+
+    def __init__(self, folder: Path) -> None:
+        self._number: dict[str, int] = json.loads((folder / "vocab.json").read_bytes())
+        self._score: dict[str, float] = json.loads((folder / "token_scores.json").read_bytes())
+        self._longest = max(map(len, self._number))
+
+    def ids(self, text: str) -> list[int]:
+        text = "".join(map(self._known, text))
+        text = "\u2581" + text.replace(" ", "\u2581")
+        best: list[tuple[float, int, list[int]]] = [(0.0, 0, [])]  # score, start, ids: per place
+        for end in range(1, len(text) + 1):
+            found = []
+            for start in range(max(0, end - self._longest), end):
+                piece = text[start:end]
+                if piece in self._number:
+                    score = best[start][0] + self._score[piece]
+                    found.append((score, start, [self._number[piece]]))
+            if not found:  # a letter it doesn't know goes in bytes
+                spelled = [self._number[f"<0x{b:02X}>"] for b in text[end - 1].encode()]
+                found.append((best[end - 1][0] - 100, end - 1, spelled))
+            best.append(max(found, key=lambda one: one[0]))
+        ids: list[int] = []
+        while end:
+            _, end, piece_ids = best[end]
+            ids = piece_ids + ids
+        return ids
+
+    def _known(self, letter: str) -> str:
+        """The nearest thing the model has read: no curly quotes, few accents."""
+        if letter in self._number:
+            return letter
+        return PLAIN.get(letter) or unicodedata.normalize("NFD", letter)[0]
+
+
+PLAIN = {
+    **dict.fromkeys("\u2018\u2019\u02bc", "'"),
+    **dict.fromkeys("\u201c\u201d\u201e\u00ab\u00bb", '"'),
+    "\u2026": "...",
+}

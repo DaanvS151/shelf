@@ -201,6 +201,29 @@ def slips(
 
 
 @app.command()
+def voices(
+    host: Annotated[str, typer.Option(help="Who may ask; 0.0.0.0 is everybody")] = "127.0.0.1",
+    port: Annotated[int, typer.Option()] = 8880,
+) -> None:
+    """The voice server: the librarians' own voices, made on the processor of this computer."""
+    import uvicorn
+
+    from shelf.config import Settings
+    from shelf.voices.pocket import Pocket
+    from shelf.voices.server import CLIPS, create_app
+
+    settings = Settings()
+    folder = Path(settings.voice_model_dir)
+    if not (folder / "vocab.json").is_file():
+        raise typer.BadParameter(
+            f"there is no model in {folder}; docs/ARCHITECTURE.md says where to get it"
+        )
+    speaker = Pocket(folder, settings.voice_threads)
+    clips = [Path(settings.voice_clips_dir), CLIPS]  # your own go first
+    uvicorn.run(create_app(speaker, clips), host=host, port=port)
+
+
+@app.command()
 def artwork(
     folder: Annotated[Path, typer.Argument(help="One folder for each copy, named after its id")],
 ) -> None:

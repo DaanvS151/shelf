@@ -105,8 +105,9 @@ Installing and updating is a command, described in [SERVER](SERVER.md).
 No AGPL, so that everything stays possible with this code.
 
 *Still so,* checked on 22 December 2026. Every package in the app is MIT, ISC or (the fonts) OFL. On
-the server the Postgres driver, psycopg, is LGPL and the list of certificates, certifi, is MPL; the
-rest is as free as the app. The network that sharpens spines, Real-ESRGAN, is BSD. Blender is GPL, but it only makes the rooms; nothing of it is in the
+the server the Postgres driver, psycopg, is LGPL, and so are the libraries for sound that come with
+soundfile (libsndfile, LAME and mpg123); the list of certificates, certifi, is MPL; the rest is as
+free as the app. The speech model is CC BY, which asks for a name: [CREDITS](CREDITS.md). The network that sharpens spines, Real-ESRGAN, is BSD. Blender is GPL, but it only makes the rooms; nothing of it is in the
 app.
 
 ---
@@ -198,11 +199,11 @@ in the photo. See [CALIBRATION](CALIBRATION.md).
 
 ## D26. The phone's own hearing and voice
 
-It answers at once, costs no memory next to the language model, and is there on every phone. Kokoro
-is a choice for whoever has a server that is quick enough: the librarians then sound as they do in
-the gallery, and the phone still takes over when it is slow or off. It is pinned to one version with
-the model inside, because a voice model is code from a stranger too. Lost, for now: Whisper at home. In the preview a page on claude.ai may not open the microphone, so there claude.ai itself
-speaks and takes dictation.
+It answers at once, costs no memory next to the language model, and is there on every phone. A voice
+server is a choice for whoever has a computer that is quick enough, and the phone still takes over
+when it is slow or off. Which one that is has changed: see D42. Lost, for now: Whisper at home. In
+the preview a page on claude.ai may not open the microphone, so there claude.ai itself speaks and
+takes dictation.
 
 The price: Chrome may send what is said to Google to recognise it.
 
@@ -311,3 +312,20 @@ A fact you mention in a talk is saved when the answer is complete, and one line 
 Undo. All librarians share what is known, and nobody else in the house sees it. Lost: asking each time
 whether it may be noted, which interrupts a talk, and a summary the model rewrites after every talk,
 which changes without anybody seeing it.
+
+## D42. A voice is a clip, and it is made on the processor
+
+This replaces Kokoro of D26, whose fixed voices made fourteen people sound like a few. Pocket TTS
+speaks like any clip of ten seconds, so everybody can have a voice of their own, and the owner can
+give somebody another one by putting a file in a folder. It is small enough for the processor, so it
+doesn't compete with the language model for the graphics card, and nothing heavy has to run all day.
+
+It is part of Shelf: a small server that speaks like OpenAI's, so another one can take its place. We
+run the networks ourselves instead of through sherpa-onnx, which has the same model ready to use. It
+costs some 200 lines, and it was needed: the published files used one second of the clip, and
+sherpa-onnx makes the whole sentence before the first sound and can't stop halfway. The model is
+fetched from one address with a fixed checksum while the image is built, and the container has no
+way out to the internet.
+
+Lost: Kokoro, which reads well but can't take on a voice; VoiceStudio as the standard, which is good
+for making a clip but too heavy to leave on; and Afrikaans, which Pocket TTS doesn't speak either.

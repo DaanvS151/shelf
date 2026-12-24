@@ -1,5 +1,6 @@
 """Settings from environment variables (prefix SHELF_) or a .env file."""
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,12 +18,17 @@ class Settings(BaseSettings):
     run_jobs: bool = True  # process scans inside the API process
     job_concurrency: int = 6
     sharpen: bool = True  # make spines sharper than their photo; some seconds of work for each
-    # Optional voice server (OpenAI-compatible, e.g. Speaches or Kokoro-FastAPI). Without
-    # one the app uses the phone's own voices. Leave the hearing model empty if it only speaks.
+    # A voice server that speaks like OpenAI's: our own (`shelf voices`) or another, whose voices
+    # then carry the names of ours: nell, vimes. Without one the phone speaks.
     voice_url: str | None = None  # "http://voice:8000/v1"
-    hearing_model: str = "Systran/faster-distil-whisper-large-v3"
-    speaking_model: str = "speaches-ai/Kokoro-82M-v1.0-ONNX"
-    speaking_voice: str = "bf_emma"
+    voice_key: SecretStr | None = None  # if it wants one
+    speaking_model: str = "pocket-tts"
+    speaking_voice: str = "nell"  # for whoever has no voice of their own
+    hearing_model: str | None = None  # only if it can hear too; ours can't
+    # For `shelf voices` itself.
+    voice_model_dir: str = "data/pocket-tts"
+    voice_clips_dir: str = "data/voices"  # clips of your own, which go before ours
+    voice_threads: int = Field(2, ge=1)
 
 
 def get_settings() -> Settings:

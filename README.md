@@ -104,7 +104,8 @@ before the app is published or sold:
 - `GUESTS` in `backend/src/shelf/ai/personas.py`, with the texts above it;
 - the same people in `PERSONAS` in `app/src/lib/persona.ts`, and `FIRST_CLUB` below it;
 - their drawings in `app/src/eggs`, and the two hats in the picture `app/public/people/room.webp`;
-- their portraits and recordings in `app/public/people`, and `docs/pictures/book-club.webp`.
+- their portraits and recordings in `app/public/people`, and `docs/pictures/book-club.webp`;
+- their clips in `backend/src/shelf/voices/clips`.
 
 Elizabeth Bennet, Jo March, Becky Sharp and Captain Nemo come from books that are free. The photos in
 `datasets/samples`, the covers and the ornaments belong to this house, so those come out too.
@@ -180,7 +181,11 @@ Environment variables, or lines in `backend/.env`:
 | `SHELF_JOB_CONCURRENCY` | `6` | How many jobs at once |
 | `SHELF_MODEL_CACHE_DIR` | none | Record the answers of models here and replay them, so that a second run costs nothing |
 | `SHELF_VOICE_URL` | none | A voice server, for the librarians' [own voices](docs/SERVER.md#their-own-voices). Without one the phone speaks |
-| `SHELF_HEARING_MODEL`, `SHELF_SPEAKING_MODEL`, `SHELF_SPEAKING_VOICE` | see `config.py` | What to ask that voice server for |
+| `SHELF_VOICE_KEY` | none | The key of that voice server, if it wants one |
+| `SHELF_SPEAKING_MODEL`, `SHELF_SPEAKING_VOICE` | `pocket-tts`, `nell` | What to ask it for; the voice is for whoever has none of their own |
+| `SHELF_HEARING_MODEL` | none | Its model for hearing, if it can hear; ours can't |
+| `SHELF_VOICE_MODEL_DIR`, `SHELF_VOICE_CLIPS_DIR` | `data/pocket-tts`, `data/voices` | For `shelf voices` itself: the speech model, and clips of your own |
+| `SHELF_VOICE_THREADS` | `2` | How many threads of the processor it uses |
 
 The keys of the models are not among them. They are read from the environment only, under the names
 that `models.yaml` gives them:
@@ -212,6 +217,7 @@ backend/                the server: FastAPI, SQLAlchemy, Postgres
   src/shelf/pipeline      from a photo to known books
   src/shelf/imaging       finding a photo in the bookcase, straightening, cutting out spines
   src/shelf/ai            the models by role; reader, checker, librarian and lens
+  src/shelf/voices        the voice server, and a clip of everybody's voice
   src/shelf/metadata      Open Library, Wikidata, Google Books, comparing titles
   src/shelf/domain        comparing shelves, geometry, names of shelves
   src/shelf/db            the tables
@@ -302,5 +308,6 @@ cd ../backend && uv run shelf preview ../app/dist-demo/data
 | [SERVER](docs/SERVER.md) | Installing it at home, phones, backups, and what to do when something is wrong |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | How it works |
 | [DECISIONS](docs/DECISIONS.md) | Why it works that way, and what was not chosen |
+| [CREDITS](docs/CREDITS.md) | Whose work the voices are made with |
 | [CALIBRATION](docs/CALIBRATION.md) | How the sizes of the bookcases were found, and how to correct them |
 | [ROADMAP](docs/ROADMAP.md) | What is waiting, what comes next, what each takes and gives |
