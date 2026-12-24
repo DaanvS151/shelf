@@ -233,6 +233,7 @@ describe('the voice of the server at home', () => {
   function home(about: object = { voice: true, hearing: false }) {
     const playing: string[] = [];
     const asked: { text: string; persona: string }[] = [];
+    const wanted: AbortSignal[] = [];
     const answer: ((response: Response) => void)[] = [];
     const phone: string[] = [];
     let over = () => {};
@@ -259,9 +260,10 @@ describe('the voice of the server at home', () => {
     vi.stubGlobal('fetch', (path: string, init: RequestInit) => {
       if (path.endsWith('/about')) return Promise.resolve(Response.json(about));
       asked.push(JSON.parse(String(init.body)));
+      wanted.push(init.signal!);
       return new Promise<Response>((done) => answer.push(done));
     });
-    return { playing, asked, phone, make: (n: number) => answer[n](new Response('sound')), refuse: (n: number) => answer[n](new Response('{}', { status: 502 })), over: () => over() };
+    return { playing, asked, wanted, phone, make: (n: number) => answer[n](new Response('sound')), refuse: (n: number) => answer[n](new Response('{}', { status: 502 })), over: () => over() };
   }
 
   it('makes the next sentence while the first is heard, each in the voice of who says it', async () => {
@@ -307,13 +309,14 @@ describe('the voice of the server at home', () => {
   });
 
   it('stops in the middle of a sentence, and says nothing more', async () => {
-    const { playing, asked, phone, make } = home();
+    const { playing, asked, wanted, phone, make } = home();
     await voice.askHome();
     const said = [voice.speak('It is in the study.'), voice.speak('On the top shelf.')];
     await settled(() => expect(asked).toHaveLength(2));
     make(0);
     await settled(() => expect(playing).toHaveLength(1));
     voice.hush();
+    expect(wanted[1].aborted).toBe(true); // so the server doesn't make it for nobody
     make(1);
     await Promise.all(said); // no longer waits for the end
     expect(playing).toHaveLength(1);

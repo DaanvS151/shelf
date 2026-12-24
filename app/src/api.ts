@@ -303,11 +303,12 @@ export const api = {
   dropLooks: () => remove('/api/looks'),
 
   hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),
-  async speak(text: string, persona?: string): Promise<Blob> {
+  async speak(text: string, persona?: string, signal?: AbortSignal): Promise<Blob> {
     const response = await call('/api/voice/speak', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, persona }),
+      signal,
     });
     return response.blob();
   },

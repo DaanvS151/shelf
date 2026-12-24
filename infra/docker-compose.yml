@@ -51,10 +51,11 @@ services:
       STRATA_API_KEY:
       OPENROUTER_API_KEY:
       SHELF_CONTACT:
-      SHELF_VOICE_URL: ${SHELF_VOICE_URL:-${COMPOSE_PROFILES:+http://voice:8880/v1}}
-      SHELF_HEARING_MODEL: ${SHELF_HEARING_MODEL-}
-      SHELF_SPEAKING_MODEL: ${SHELF_SPEAKING_MODEL:-kokoro}
-      SHELF_SPEAKING_VOICE: ${SHELF_SPEAKING_VOICE:-bf_emma}
+      SHELF_VOICE_URL: ${SHELF_VOICE_URL:-${COMPOSE_PROFILES:+http://voice:8000/v1}}
+      SHELF_VOICE_KEY:
+      SHELF_SPEAKING_MODEL:
+      SHELF_SPEAKING_VOICE:
+      SHELF_HEARING_MODEL:
     configs:
       - &models { source: models, target: /shelf/backend/config/models.yaml }
       - source: empty-house
@@ -63,15 +64,29 @@ services:
       - pictures:/pictures
     ports:
       - 127.0.0.1:${SHELF_PORT:-8000}:8000 # this computer only; Tailscale takes it from there
+    networks: [default, voices]
     extra_hosts:
       - host.docker.internal:host-gateway
 
-  # The librarians' own voices, for whoever puts COMPOSE_PROFILES=voice in .env. Exactly this
-  # version, with the model inside it; it fetches nothing by itself.
+  # The librarians' own voices, for whoever puts COMPOSE_PROFILES=voice in .env. On the processor
+  # only, with the model inside the image; the network it is on goes nowhere but to the app.
   voice:
     <<: *every-service
     profiles: [voice]
-    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44
+    image: shelf-voice
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: voice
+    environment:
+      SHELF_VOICE_THREADS: ${VOICE_THREADS:-2}
+    volumes:
+      - type: bind
+        source: ${VOICE_FOLDER:-./voices}
+        target: /voices
+        read_only: true
+        bind: { create_host_path: true }
+    networks: [voices]
 
   backup:
     <<: [*every-service, *shelf]
@@ -91,6 +106,10 @@ services:
       test: [CMD-SHELL, "find /backups -name 'nightly-*.zip' -mmin -1800 | grep -q ."]
       start_period: 1h
       interval: 10m
+
+networks:
+  voices:
+    internal: true
 
 volumes:
   database:

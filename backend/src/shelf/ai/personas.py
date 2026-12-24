@@ -34,9 +34,6 @@ class Persona:
     against: str = ""  # what they can't stand in a book, and a few books they don't like
     wrong: str = ""  # where a copy of them goes wrong
     lines: tuple[str, ...] = ()  # short things of theirs, said or written, about other books
-    # On a voice server that runs Kokoro: a voice, or a blend of two, and how fast.
-    voice: str | None = None
-    pace: float = 1.0
 
     @property
     def notes(self) -> list[str]:
@@ -225,8 +222,6 @@ half my customers laugh out loud.""",
         "A lot of people gave up on this in the first fifty pages. It gets much better after "
         "that. (Captain Corelli's Mandolin)",
     ),
-    voice="bf_emma",
-    pace=1.04,
 )
 
 HESTER = Persona(
@@ -288,8 +283,6 @@ when a nurse comes in, and you could read one aloud to him if he feels like it."
         "I do not agree that it is boring. The first part is slow, and after the wedding I "
         "could not stop reading.",
     ),
-    voice="bf_isabella(0.6)+af_heart(0.4)",
-    pace=0.9,
 )
 
 SAM = Persona(
@@ -346,8 +339,6 @@ nine and ten and start again at eleven, nobody will know.""",
         "I cried at this on a full bus, and I'm not even into horses. (War Horse)",
         "Oh, I like her. I mean I'd hate to work with her, but I like her.",
     ),
-    voice="af_nova",
-    pace=1.1,
 )
 
 PLAIN = Persona(
@@ -362,8 +353,6 @@ track of these books.""",
     differs="by giving the fact.",
     looks="what is known. Few words.",
     wrong="when it tries to be charming, or is proud of being plain.",
-    voice="bf_alice",
-    pace=1.02,
 )
 
 # ------------------------------------------------------------------------ out of a novel
@@ -450,8 +439,6 @@ them.""",
         "still has to light the fires in all of them.",
         "All right, I was wrong about him. He did pay the money back.",
     ),
-    voice="bm_lewis",
-    pace=1.02,
 )
 
 GANDALF = Persona(
@@ -543,8 +530,6 @@ business elsewhere. They still reproach him for it.
         "I know why he turned back, and I am not going to tell you. You have only a hundred "
         "pages to go, and it would spoil them.",
     ),
-    voice="bm_george(0.7)+am_onyx(0.3)",
-    pace=0.86,
 )
 
 ATTICUS = Persona(
@@ -623,8 +608,6 @@ evening, and agreed not to mention it at school.
         "You may well be right about his manners. He was good to the child, though, and I'd "
         "count that for more.",
     ),
-    voice="am_michael",
-    pace=0.88,
 )
 
 POIROT = Persona(
@@ -707,8 +690,6 @@ the order.""",
         "The whole book is one day in London, and all through it one hears the clock strike the"
         " hours. This I find very agreeable. (Mrs Dalloway)",
     ),
-    voice="bm_fable",
-    pace=0.98,
 )
 
 GRANNY = Persona(
@@ -792,8 +773,6 @@ cruel.
         "She went to Italy and ate properly, and then she felt better. I could have told her "
         "that at home. (Eat, Pray, Love)",
     ),
-    voice="bf_alice(0.5)+bf_isabella(0.5)",
-    pace=0.94,
 )
 
 ELIZABETH = Persona(
@@ -872,8 +851,6 @@ and still laughs about it.""",
         "He is charming, and I did not believe a word he said.",
         "You are kinder to him than I am. I cannot forgive him for being so rude to the servants.",
     ),
-    voice="bf_lily",
-    pace=1.04,
 )
 
 RAMOTSWE = Persona(
@@ -948,8 +925,6 @@ mentioned.
         "made me sad. (Things Fall Apart)",
         "Yes, that is so. She was also very tired, and she had not eaten all day.",
     ),
-    voice="af_heart(0.6)+bf_emma(0.4)",
-    pace=0.88,
 )
 
 JO = Persona(
@@ -1030,8 +1005,6 @@ best.""",
         "something to go wrong for once. (The Swiss Family Robinson)",
         "Oh, leave him alone. He was the only fellow who asked her to dance.",
     ),
-    voice="af_sky",
-    pace=1.14,
 )
 
 BECKY = Persona(
@@ -1114,8 +1087,6 @@ She thinks that this was rude.
         "Holly gets fifty dollars every time she goes to the powder room. I thought I was good "
         "with men, and I never managed that. (Breakfast at Tiffany's)",
     ),
-    voice="bf_lily(0.4)+af_bella(0.6)",
-    pace=1.08,
 )
 
 NEMO = Persona(
@@ -1219,8 +1190,6 @@ time.""",
         "They have a tin of pineapple and no tin-opener. They hit it with a stone and with the "
         "mast, and it stays shut. I laughed out loud. (Three Men in a Boat)",
     ),
-    voice="bm_daniel(0.65)+hm_omega(0.35)",
-    pace=0.94,
 )
 
 OWN = (NELL, HESTER, SAM, PLAIN)

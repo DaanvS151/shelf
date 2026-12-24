@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any
 
 import httpx
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
@@ -441,11 +441,14 @@ class Speak(BaseModel):
 
 async def _voice_server(services: ServicesDep, path: str, **request: Any) -> httpx.Response:
     """Ask our own voice server, which may be off."""
-    if not services.settings.voice_url:
+    settings = services.settings
+    if not settings.voice_url:
         raise HTTPException(404, "No voice server is set up")
-    url = f"{services.settings.voice_url.rstrip('/')}/audio/{path}"
+    url = f"{settings.voice_url.rstrip('/')}/audio/{path}"
+    key = settings.voice_key.get_secret_value() if settings.voice_key else None
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
     try:
-        response = await services.http.post(url, timeout=60, **request)
+        response = await services.http.post(url, timeout=60, headers=headers, **request)
         response.raise_for_status()
     except httpx.HTTPError as trouble:
         logger.warning("The voice server didn't answer: %r", trouble)
@@ -458,6 +461,8 @@ async def hear(
     services: ServicesDep, visitor: VisitorDep, audio: Annotated[UploadFile, File()]
 ) -> dict[str, str]:
     """Speech to text on our own voice server, for browsers without speech recognition."""
+    if not services.settings.hearing_model:
+        raise HTTPException(404, "The voice server can't hear")
     response = await _voice_server(
         services,
         "transcriptions",
@@ -468,27 +473,23 @@ async def hear(
 
 
 @router.post("/voice/speak")
-async def speak(body: Speak, services: ServicesDep, visitor: VisitorDep) -> Response:
-    """Text to speech on our own voice server, in the voice of one of the librarians."""
-    who = PERSONAS.get(body.persona)
-    model = services.settings.speaking_model
-    response = await _voice_server(
-        services,
-        "speech",
-        json={
-            "model": model,
-            "voice": _voice_of(who, model) or services.settings.speaking_voice,
-            "input": body.text,
-            "speed": who.pace if who else 1.0,
-            "response_format": "mp3",
-        },
-    )
-    return Response(response.content, media_type="audio/mpeg")
-
-
-def _voice_of(who: Persona | None, model: str) -> str | None:
-    """Their voices are Kokoro's; another speech model wouldn't know the names. Only
-    Kokoro-FastAPI, where the model is just "kokoro", can blend two; elsewhere the first will do."""
-    if not who or not who.voice or "kokoro" not in model.lower():
-        return None
-    return who.voice if model.lower() == "kokoro" else re.split(r"[(+]", who.voice)[0]
+async def speak(
+    body: Speak, request: Request, services: ServicesDep, visitor: VisitorDep
+) -> Response:
+    """Text to speech on our own voice server, in the voice of one of the librarians. When the
+    phone has hung up the voice server hears that too, and starts on what is still wanted."""
+    sentence = {
+        "model": services.settings.speaking_model,
+        "voice": body.persona if body.persona in PERSONAS else services.settings.speaking_voice,
+        "input": body.text,
+        "response_format": "mp3",
+    }
+    made = asyncio.create_task(_voice_server(services, "speech", json=sentence))
+    try:
+        while not made.done():
+            await asyncio.wait({made}, timeout=0.25)
+            if await request.is_disconnected():
+                return Response(status_code=204)  # nobody gets it
+        return Response(made.result().content, media_type="audio/mpeg")
+    finally:
+        made.cancel()

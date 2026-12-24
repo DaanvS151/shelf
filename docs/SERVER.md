@@ -29,7 +29,7 @@ Commands are for PowerShell. From step 3 on, run them in the folder `C:\Shelf\in
 
 | | |
 |---|---|
-| Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, of which Shelf takes at most 2, and about 15 GB free on the Windows drive is comfortable |
+| Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, of which Shelf takes at most 2 and its [voices](#their-own-voices) 1 more, and about 15 GB free on the Windows drive is comfortable |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Keep the choice for WSL 2. Then Settings, General: switch on **Start Docker Desktop when you sign in to your computer** |
 | [Git](https://git-scm.com/download/win) | The standard choices are fine |
 | [Tailscale](https://tailscale.com/download) | On the server and on both phones |
@@ -235,22 +235,55 @@ inside a container, `localhost` is the container itself. After a change in `.env
 
 ## Their own voices
 
-The phone reads the answers aloud with its own voices. With Kokoro on the server every librarian
-sounds as in the gallery, the same on every phone.
+The phone reads the answers aloud with its own voices. With the voice server beside the app every
+librarian has a voice of their own, the same on every phone. It works on the processor, so the
+graphics card stays with the language model, and nothing leaves the house.
 
 1. In `.env`, take the `#` away in front of `COMPOSE_PROFILES=voice`.
-2. `docker compose up -d`. The first time it fetches about 1.5 GB.
+2. `docker compose up -d --build`. The first time it fetches the model, 100 MB.
 3. Close the app on the phone and open it again. Ask something out loud.
 
-This version works on the processor. A sentence has to be ready within six seconds, or the phone's own
-voice says it and Kokoro is left alone for a minute. If you hear the phone all the time, the computer is
-too slow for it: take the line out again. With an NVIDIA card to spare, the image
-`kokoro-fastapi-gpu` of the same version is many times faster; it needs a few lines more in the
-compose file ([its own example](https://github.com/remsky/Kokoro-FastAPI/blob/master/docker/gpu/docker-compose.yml)).
-Kokoro speaks no Afrikaans, so Afrikaans stays with the phone.
+**What it takes.** 650 to 750 MB of memory, 300 MB more on the disk than Shelf without it, and a
+processor with time to spare; it does nothing while nobody speaks. One second of speech is 0.4 seconds
+of work for one core of a 2.1 GHz server processor (Xeon). On four of those cores, shared with other
+work, the sentence "I would start with this one. It is short, it is funny, and the ending is better
+than you expect." lasts about six seconds, and speech was made this much faster than it is spoken:
 
-**Not tried yet:** the container itself. The app was tested with the same Kokoro voices behind the
-same kind of address.
+| `VOICE_THREADS` | First sound after | With the cores about full | With three times too much to do |
+|---|---|---|---|
+| 1 | 0.2 s | 2.8 times | 1.8 to 2.0 times |
+| 2, the standard | 0.15 to 0.3 s | 3.3 times | 1.6 to 2.1 times |
+| 4 | 0.2 to 0.3 s | 2.3 times | 1.3 times |
+
+The first sentence is as quick as the later ones. After a start it takes 10 to 30 seconds before
+everybody's voice is ready; who is asked for sooner goes first. The phone waits for a whole sentence,
+so what counts there is the speed: with two threads that sentence was there after two to four seconds.
+When the computer had four times too much to do it took five to nine, which is too late. Four threads
+were slower here; on a computer with nothing else to do that may differ, but there was none to try.
+
+A sentence has to be ready within six seconds, or the phone's own voice says it and the server is
+left alone for a minute. If you hear the phone all the time, the computer is too slow or too busy.
+See how long each takes with `docker compose logs voice`, try another number for `VOICE_THREADS`,
+or put the `#` back. It speaks English only, so Afrikaans stays with the phone.
+
+**A voice of your own.** Put a clip in the folder `C:\Shelf\infra\voices` (or `VOICE_FOLDER` in
+`.env`), with the name of a librarian: with a `vimes.wav` there, Vimes sounds like that from the next
+sentence on. Take it away and he is himself again. The names are `nell`, `hester`, `sam`, `plain`,
+`vimes`, `gandalf`, `atticus`, `poirot`, `granny`, `elizabeth`, `ramotswe`, `jo`, `becky` and
+`nemo`.
+
+- Ten seconds or so of one person talking, in a quiet room, in the mood you want to hear. Of a longer
+  clip the first fifteen seconds count.
+- `.wav`, `.flac`, `.ogg` or `.mp3`. A phone often records `.m4a`; save that as `.wav` first.
+- Only somebody who agrees to it. The clip stays in that folder: it isn't part of the repository, and
+  not of the nightly backup either.
+
+If nothing changes, `docker compose logs voice` says what is wrong with the clip.
+
+**Another voice server** can take its place, as long as it answers `/v1/audio/speech` the way
+OpenAI's does, as VoiceStudio does. Give its voices the names above, leave the `#` in front of
+`COMPOSE_PROFILES`, and fill in `SHELF_VOICE_URL`, `SHELF_SPEAKING_MODEL` and, if it wants a key,
+`SHELF_VOICE_KEY`. That was only tried with our own.
 
 ## When something is wrong
 

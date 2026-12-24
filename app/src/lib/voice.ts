@@ -68,7 +68,7 @@ export const phone: Voice = {
 /** The voice server at home. While one sentence is heard the next is already being made. */
 export function homeVoice(): Voice {
   const PATIENCE = 6000;
-  let round = 0;
+  let round = new AbortController(); // ends when all is hushed
   let after: Promise<unknown> = Promise.resolve();
   let playing: HTMLAudioElement | undefined;
   let away = 0; // it didn't answer: until then the phone speaks
@@ -88,8 +88,10 @@ export function homeVoice(): Voice {
     ahead: true,
     say(text, who) {
       const mine = round;
-      // Kokoro speaks no Afrikaans.
-      const made = settings.tongue === 'af' || Date.now() < away ? Promise.resolve(undefined) : api.speak(text, who.key).catch(() => undefined);
+      const needless = new AbortController(); // the server then goes on with what is still wanted
+      mine.signal.addEventListener('abort', () => needless.abort());
+      // The voice server speaks no Afrikaans.
+      const made = settings.tongue === 'af' || Date.now() < away ? Promise.resolve(undefined) : api.speak(text, who.key, needless.signal).catch(() => undefined);
       const said = after.then(async () => {
         if (mine !== round) return;
         let timer: ReturnType<typeof setTimeout>;
@@ -97,14 +99,18 @@ export function homeVoice(): Voice {
         if (mine !== round) return;
         if (sound && (await play(sound))) return;
         if (mine !== round) return;
-        if (!sound) away = Math.max(away, Date.now() + 60_000);
+        if (!sound) {
+          needless.abort();
+          away = Math.max(away, Date.now() + 60_000);
+        }
         await phone.say(text, who);
       });
       after = said;
       return said;
     },
     stop() {
-      round++;
+      round.abort();
+      round = new AbortController();
       after = Promise.resolve();
       playing?.pause();
       phone.stop();
