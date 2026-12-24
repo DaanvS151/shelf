@@ -148,6 +148,11 @@
 .typein .verdicts--inhand {
   margin-top: 0;
 }
+/* A book on a card of its own needs no line to the next. */
+.typein .verdicts li:has(> .bookrow),
+.typein .verdicts li:has(> .bookrow) + li {
+  border-top-width: 0;
+}
 .typein .bookrow {
   padding-block: 12px;
 }

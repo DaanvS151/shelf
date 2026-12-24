@@ -19,7 +19,7 @@ import { useSlow } from '../lib/hooks';
 import { looking, useLookWaits } from '../lib/looking';
 import { loadLooks, useLooks } from '../lib/looks';
 import { go, note, type Route } from '../lib/router';
-import { plural, publisherOf, tidied, volumeNumber } from '../lib/text';
+import { plural, publisherOf, theSeries, tidied, volumeNumber } from '../lib/text';
 import { halfNumber, typed } from '../lib/typing';
 import { renew } from '../lib/verdict';
 import '../styles/shop.css';
@@ -216,6 +216,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
             {unread > 0 && ` ${unread} of your books ${unread === 1 ? 'isn’t' : 'aren’t'} recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}.`}
           </p>
         )}
+        {Boolean(wanted) && !enough && !half && !here && !near.length && <p>Nothing of yours goes by that. Type more of the title.</p>}
         {near.length > 0 && (
           <section>
             <h2 className="results__perhaps">Did you mean</h2>
@@ -285,7 +286,7 @@ function Near({ hit }: { hit: Hit }) {
   if (hit.kind === 'book') return <BookRow book={hit.book} why={hit.why} />;
   if (hit.kind === 'missing') {
     const { series, volume } = hit;
-    return <GhostRow title={volume.title} line={`Not here, ${volume.number !== undefined ? `number ${volumeNumber(volume.number)}` : 'part'} of ${series.name}`} onClick={() => go(`/series/${series.id}`, { level: `[data-volume=${JSON.stringify(volume.title)}]` })} />;
+    return <GhostRow title={volume.title} line={`Not here, ${volume.number !== undefined ? `number ${volumeNumber(volume.number)}` : 'part'} of ${theSeries(series.name)}`} onClick={() => go(`/series/${series.id}`, { level: `[data-volume=${JSON.stringify(volume.title)}]` })} />;
   }
   return hit.kind === 'wish' ? <GhostRow title={hit.wish.title} line="On the wish list" onClick={() => go('/wishes')} /> : null;
 }

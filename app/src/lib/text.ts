@@ -132,3 +132,6 @@ const PUBLISHERS: [start: string, name: string][] = [
 ];
 /** The South African publisher that a number belongs to, when that is one of the known ones. */
 export const publisherOf = (isbn: string) => PUBLISHERS.find(([start]) => isbn.startsWith(start))?.[1];
+
+/** The name of a series inside a line: "No. 4 of the Robert Langdon series", "Part of Discworld". */
+export const theSeries = (name: string) => (/ (series|trilogy|sequence|books|novels)$/i.test(name) && !/^(the|a) /i.test(name) ? `the ${name}` : name);

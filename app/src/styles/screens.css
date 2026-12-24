@@ -609,6 +609,10 @@
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
+/* A card has an edge of its own. */
+.lacking:has(+ .bookrow, + .verdicts) {
+  border-bottom: 0;
+}
 .lacking .seriescard > span:last-child {
   text-wrap: pretty;
 }

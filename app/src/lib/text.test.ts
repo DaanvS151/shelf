@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { brief, capital, inTheRoom, isbnIn, numbers, ordinal, plural, prose, shelfFirst, surnameIn, theShelf, tidied, volumeNumber, when, whoIs, yearIn } from './text';
+import { brief, capital, inTheRoom, isbnIn, numbers, ordinal, plural, prose, shelfFirst, surnameIn, theShelf, theSeries, tidied, volumeNumber, when, whoIs, yearIn } from './text';
 
 it('knows an ISBN from any other number', () => {
   for (const typed of ['9780552773898', '978-0-552-77389-8', 'ISBN 978 0 552 77389 8', '0552773891', '0-552-77389-1']) expect(isbnIn(typed), typed).toBe('9780552773898');
@@ -134,4 +134,8 @@ describe('what was typed in a hurry', () => {
   it('a borrower is a name or somebody of ours', () => {
     expect([whoIs('jan pieters'), whoIs('My sister ')]).toEqual(['Jan Pieters', 'my sister']);
   });
+});
+
+it('names a series inside a line as somebody says it', () => {
+  expect(['Robert Langdon series', 'Discworld', 'The Wheel of Time', 'The Night Angel Trilogy', 'March Trilogy'].map(theSeries)).toEqual(['the Robert Langdon series', 'Discworld', 'The Wheel of Time', 'The Night Angel Trilogy', 'the March Trilogy']);
 });

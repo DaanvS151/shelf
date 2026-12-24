@@ -24,7 +24,7 @@ import { go, note, push, type Route } from '../lib/router';
 import { wished } from '../lib/wishes';
 import { listsFor } from '../lib/lists';
 import { countLine } from '../lib/stock';
-import { brief, capital, plural, volumeNumber } from '../lib/text';
+import { brief, capital, plural, theSeries, volumeNumber } from '../lib/text';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
@@ -195,7 +195,7 @@ const Results = memo(function Results({ library, found: { hits: all, perhaps, se
   if (!all.length && ways) return <div className="results">{ways}</div>;
   if (!all.length) {
     return (
-      <Empty title={`Nothing found for “${text}”`}>
+      <Empty title={text.length > 40 ? 'Nothing found for all of this' : `Nothing found for “${text}”`}>
         {unknown > 0 && (
           <p>
             {plural(unknown, 'book')} here {unknown === 1 ? "isn't" : "aren't"} recognised yet, so it may be {unknown === 1 ? 'that one' : 'one of those'}.
@@ -231,7 +231,7 @@ const Results = memo(function Results({ library, found: { hits: all, perhaps, se
             <GhostRow
               key={`${hit.series.id}-${hit.volume.title}`}
               title={hit.volume.title}
-              line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}${oneSeries ? '' : ` of ${hit.series.name}`}` : `part of ${hit.series.name}`}`}
+              line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}${oneSeries ? '' : ` of ${theSeries(hit.series.name)}`}` : `part of ${theSeries(hit.series.name)}`}`}
               volume={hit.volume.title}
               // In a long series it stays where it was tapped.
               onClick={() => go(`/series/${hit.series.id}`, { level: `[data-volume=${JSON.stringify(hit.volume.title)}]` })}

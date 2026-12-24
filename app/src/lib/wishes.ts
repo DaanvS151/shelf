@@ -7,7 +7,7 @@ import { sortable, sortBy, surnameFirst, type Library, type Sign } from '../data
 import { heldIn, type Id, type Series, type Volume, type Wish } from '../data/types';
 import { isSame } from './same';
 import type { Exchange } from './talk';
-import { numbers, volumeNumber } from './text';
+import { numbers, theSeries, volumeNumber } from './text';
 
 const by = ({ author }: Named) => (author ? [author] : []);
 
@@ -59,7 +59,7 @@ export function inShopOrder(library: Library): Listed[] {
   const listed = library.data.wishlist.map((wish): Listed => {
     const [series, volume] = volumeOf(library, wish) ?? [];
     const authors = series && (wish.series || !wish.authors?.length) ? library.writersOf(series, volume) : (wish.authors ?? []);
-    const which = series && (volume?.number !== undefined ? `No. ${volumeNumber(volume.number)} of ${series.name}` : `Part of ${series.name}`);
+    const which = series && (volume?.number !== undefined ? `No. ${volumeNumber(volume.number)} of ${theSeries(series.name)}` : `Part of ${theSeries(series.name)}`);
     return { wish, authors, which, sign: library.probably(wish.title, authors) };
   });
   return sortBy(listed, ({ wish, authors }) => `${authors[0] ? surnameFirst(authors[0]) : '\uffff'} ${sortable(wish.title)}`);

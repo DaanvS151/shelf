@@ -5,7 +5,7 @@ import { sortable, type Library } from '../data/library';
 import { heldIn, type Copy, type Id } from '../data/types';
 import { isSame } from './same';
 import { named } from './subject';
-import { inTheRoom, isbnIn, numbers, plural, volumeNumber } from './text';
+import { inTheRoom, isbnIn, numbers, plural, theSeries, volumeNumber } from './text';
 
 export interface Told {
   head: string;
@@ -106,7 +106,7 @@ export function tell(v: Verdict, library: Library): Told {
   const s = v.series;
   const have = (s?.have ?? []).filter((n): n is number => n !== null);
   const number = s?.number ?? (s?.position ? Number(s.position) : undefined);
-  const which = s && number ? `No. ${volumeNumber(number)} of ${s.name}` : s ? `Part of ${s.name}` : undefined;
+  const which = s && number ? `No. ${volumeNumber(number)} of ${theSeries(s.name)}` : s ? `Part of ${theSeries(s.name)}` : undefined;
   const others = have.length ? `You have ${have.length === 1 ? 'number ' : 'numbers '}${numbers(have)}` : undefined;
   if (v.verdict === 'missing') {
     return {

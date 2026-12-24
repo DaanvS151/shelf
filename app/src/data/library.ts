@@ -1,7 +1,7 @@
 /** The whole library in memory, indexed for instant lookups and search. */
 import MiniSearch, { type SearchOptions } from 'minisearch';
 import { unlean } from '../lib/geometry';
-import { isbnIn } from '../lib/text';
+import { isbnIn, theSeries } from '../lib/text';
 import { volumeOf } from '../lib/written';
 import { heldIn, runOf } from './types';
 import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Memory, Reading, ReadStatus, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
@@ -738,7 +738,7 @@ export class Library {
       const series = this.seriesWith(work.id);
       const why = reason(left(work.title, byline, initials(byline)), [
         [inside, [...copies.flatMap((c) => this.titlesIn(c)), ...series.flatMap((s) => s.volumes.flatMap((v) => (v.inside === work.id ? v.title : [])))]],
-        [(name) => `Part of ${name}`, series.map((s) => s.name)],
+        [(name) => `Part of ${theSeries(name)}`, series.map((s) => s.name)],
         [(text) => text, work.subtitle ? [work.subtitle] : []],
         [(name) => `Lent to ${name}`, copies.flatMap((c) => (c.status === 'lent' && c.loan ? [c.loan.to] : []))],
         [(text) => `Your note: ${passage({ about: text }, typed.map(stem)) ?? text}`, [hit.book.mine?.notes ?? '', ...copies.map((c) => c.notes ?? '')]],
@@ -830,7 +830,7 @@ export class Library {
   private volumeHit(series: Series, volume: Volume): Hit {
     const held = this.book(heldIn(volume) ?? '');
     const number = volume.number === undefined ? '' : ` ${volume.number}`;
-    if (held) return { kind: 'book', book: held, why: volume.work ? `Number${number} of ${series.name}` : `Number${number} of ${series.name} is in it: ${volume.title}` };
+    if (held) return { kind: 'book', book: held, why: volume.work ? `Number${number} of ${theSeries(series.name)}` : `Number${number} of ${theSeries(series.name)} is in it: ${volume.title}` };
     const { item, copy } = this.stock(series).probably.get(volume) ?? {};
     if (item) return { kind: 'unknown', item, more: 0 };
     if (copy) return { kind: 'book', book: this.book(copy.work)!, why: `Probably with ${volume.title} in it`, holds: { series, volume } };
