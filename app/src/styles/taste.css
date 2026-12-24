@@ -356,6 +356,13 @@
 .invite .round svg {
   width: 18px;
 }
+/* Under More: as wide as the portrait above it. */
+.set > .set__heart {
+  flex: none;
+  width: 46px;
+  color: var(--ribbon);
+  fill: currentColor;
+}
 @media (prefers-reduced-motion: reduce) {
   .pile__card,
   .telling__wait,

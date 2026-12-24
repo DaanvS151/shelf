@@ -47,7 +47,7 @@ the list that show it. Say it so that they can tell you that you are wrong.
 - Only what the marks show, and more than one book shows it. When there are only a few marks, or \
 they point everywhere, you say that it is too early to tell, and what you do see.
 - "Read" says that they read it, not that they liked it. "Want to read" says that they are \
-curious. Only "loved" and "not for them" are opinions, and stars.
+curious. Only "loved", "not for them" and stars are opinions. Giving up on one book says little.
 - It is about books, never about what kind of person they are. No praise for their taste, no \
 thanks, no numbers, no question at the end, no promise, and no book that isn't in the list.
 
@@ -67,7 +67,7 @@ MARKS = (
     ("loved", "Loved", 60),
     ("not_for_me", "Not for them", 50),
     ("abandoned", "Gave up on", 20),
-    ("read", "Read, and said no more", 60),
+    ("read", "Read", 60),
     ("reading", "Reading now", 10),
     ("want", "Want to read", 40),
 )

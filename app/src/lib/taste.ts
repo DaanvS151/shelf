@@ -9,7 +9,7 @@ import { knows, refusal } from '../data/changes';
 import { changeAll, library as current, sync } from '../data/store';
 import { heldIn, runOf, type Change, type Id, type Reading } from '../data/types';
 import { keep } from './keep';
-import { isForReading, kindsHere, kindsOf, sayKinds } from './kinds';
+import { isForReading, KINDS, kindsOf, sayKinds } from './kinds';
 import { forget, LOVED, MEMORY_LENGTH, note, reword } from './memory';
 import { capital } from './text';
 
@@ -109,9 +109,9 @@ function settle(slot: Slot, text: string): string | undefined {
 const short = (list: string, otherwise: string) => (list.length > MEMORY_LENGTH ? otherwise : list);
 
 /** Everything on the first screen, as at most three memories. Says why when your own words can't be remembered. */
-export function noteKinds(library: Library): string | undefined {
+export function noteKinds(): string | undefined {
   const { kinds, own } = round();
-  const those = (how: 'like' | 'not') => kindsHere(library).filter((k) => kinds[k.key] === how);
+  const those = (how: 'like' | 'not') => KINDS.filter((k) => kinds[k.key] === how);
   const [likes, dislikes] = [those('like'), those('not')];
   const refused = [
     settle('likes', likes.length ? short(`Likes ${sayKinds(likes, 'and')}`, 'Likes nearly every kind of book') : ''),

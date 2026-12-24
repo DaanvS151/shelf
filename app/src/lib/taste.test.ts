@@ -117,38 +117,38 @@ it('takes a series apart, and puts it together again', () => {
 it('makes at most two short memories of the kinds, and changes those', () => {
   save({ kinds: { space: 'like', crime: 'like', love: 'not' } });
   library = home([], { works: [...library.data.works, { id: 'x', title: 'X', subjects: ['Crime'] }, { id: 'y', title: 'Y', subjects: ['Romance'] }], copies: [...library.data.copies, { id: 'cx', work: 'x' }, { id: 'cy', work: 'y' }] });
-  noteKinds(library);
+  noteKinds();
   expect(texts().sort()).toEqual(['Doesn’t like love stories', 'Likes science fiction and crime stories']);
-  noteKinds(library);
+  noteKinds();
   expect(sent).toHaveLength(2); // nothing changed, nothing sent
 
   save({ kinds: { space: 'like' }, own: ' I like dystopian science fiction ' });
-  expect(noteKinds(library)).toBeUndefined();
+  expect(noteKinds()).toBeUndefined();
   expect(texts().sort()).toEqual(['I like dystopian science fiction', 'Likes science fiction']);
   expect(library.memories.every((m) => !m.by)).toBe(true); // they said it themselves
   save({ own: '' });
-  noteKinds(library);
+  noteKinds();
   expect(texts()).toEqual(['Likes science fiction']);
 });
 
 it('doesn’t bring back what was forgotten elsewhere', () => {
   save({ kinds: { space: 'like' } });
-  noteKinds(library);
+  noteKinds();
   made({ kind: 'forget', memory: library.memories[0].id });
-  noteKinds(library);
+  noteKinds();
   expect(texts()).toEqual([]);
 });
 
 it('says why their own words can’t be remembered', () => {
   save({ own: 'x'.repeat(MEMORY_LENGTH + 1) });
-  expect(noteKinds(library)).toContain('too long');
+  expect(noteKinds()).toContain('too long');
 });
 
 it('says it shorter for somebody who likes everything', () => {
   library = home([], { works: KINDS.flatMap(({ key }) => [1, 2, 3].map((n) => ({ id: `${key}${n}`, title: key, subjects: ['Fantasy', 'Crime', 'Romance', 'Thriller', 'Horror', 'Adventure', 'Humour', 'Children’s stories', 'Historical fiction', 'Biography', 'Poetry', 'Afrikaans', 'Families', 'Space opera'] }))), copies: KINDS.flatMap(({ key }) => [1, 2, 3].map((n) => ({ id: `c${key}${n}`, work: `${key}${n}` }))) });
   save({ kinds: Object.fromEntries(KINDS.map((k) => [k.key, 'like'])) });
   expect(kindsHere(library).length).toBeGreaterThan(11);
-  expect(noteKinds(library)).toBeUndefined();
+  expect(noteKinds()).toBeUndefined();
   expect(texts()[0].length).toBeLessThanOrEqual(MEMORY_LENGTH);
   expect(sayKinds(KINDS.filter((k) => ['fantasy', 'plays'].includes(k.key)), 'and')).toBe('fantasy, plays and poems');
 });

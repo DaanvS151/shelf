@@ -112,7 +112,7 @@ function More({ library }: { library: Library }) {
               title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
               line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
             />
-            <Row to="/taste" icon={<Heart aria-hidden />} title={tellThem(persona.room)} line="A quick round through your books" />
+            <Row to="/taste" icon={<Heart className="set__heart" aria-hidden />} title={tellThem(persona.room)} line="A quick round through your books" />
           </div>
           <Choice label="Answers">
             <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>

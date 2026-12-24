@@ -9,7 +9,7 @@ import { knownIn, marksIn, tasteWords } from './taste';
 const taste: Prompts['taste'] = {
   question: '{who}\n# Marks\n{marks}\n# Known\n{known}\n{{"say"}}',
   nothing: 'Nothing.',
-  marks: [['loved', 'Loved', 60], ['not_for_me', 'Not for them', 50], ['abandoned', 'Gave up on', 20], ['read', 'Read, and said no more', 60], ['reading', 'Reading now', 10], ['want', 'Want to read', 40]],
+  marks: [['loved', 'Loved', 60], ['not_for_me', 'Not for them', 50], ['abandoned', 'Gave up on', 20], ['read', 'Read', 60], ['reading', 'Reading now', 10], ['want', 'Want to read', 40]],
 };
 const home = (more: object = {}) => new Library({ wishlist: [], people: [], ...example.library, ...more } as unknown as Snapshot);
 const nell = { called: 'Nell', character: 'You are Nell.', own: [], guest: false, manner: '', lines: [], calls: {}, regards: {} };

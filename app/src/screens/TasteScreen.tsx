@@ -1,6 +1,6 @@
 /** "Tell your librarian what you like": a few kinds of books, then your own books one by one, and what they make of it. */
 import { ArrowLeft, Bookmark, Check, Heart, ThumbsDown, Undo2, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from '../components/Bits';
 import { Cover } from '../components/Cover';
 import { Host } from '../components/Faces';
@@ -48,10 +48,8 @@ function Kinds({ library }: { library: Library }) {
   const { kinds, own } = round();
   const here = useMemo(() => kindsHere(library), [library]);
   const [text, setText] = useState(own);
-  const latest = useRef(library);
-  latest.current = library;
   // Also when somebody leaves halfway: what was tapped here isn't lost.
-  useEffect(() => () => void noteKinds(latest.current), []);
+  useEffect(() => () => void noteKinds(), []);
 
   const tap = ({ key }: Kind) => {
     tick();
@@ -60,7 +58,7 @@ function Kinds({ library }: { library: Library }) {
     look((n) => n + 1);
   };
   const on = () => {
-    const refused = noteKinds(library);
+    const refused = noteKinds();
     if (refused) return void toast(refused, { bad: true });
     noteAddress(at('kinds')); // back leads here, and not to where the round had come
     save({ begun: true });
@@ -120,8 +118,9 @@ const AHEAD = 3; // cards that are there already, the one in front included
 
 function Books({ library }: { library: Library }) {
   // The order as it was at the first tap. Until then it follows the library: that may still be coming in.
-  const fresh = useMemo(() => deck(library), [library]);
   const [queue, setQueue] = useState<Card[]>();
+  const settled = Boolean(queue);
+  const fresh = useMemo(() => (settled ? [] : deck(library)), [library, settled]);
   const [gone, setGone] = useState<{ card: Card; did: string }>();
   const cards = queue ?? fresh;
   const card = cards.at(0);
