@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { api, HttpError, Offline } from '../api';
 import { whenBack } from '../lib/again';
 import { note } from '../lib/diary';
+import { forgetPerson } from '../lib/keep';
 import { apply, now } from './changes';
 import { Library } from './library';
 import { local } from './local';
@@ -99,6 +100,7 @@ export function forget() {
   kept = undefined;
   outbox = [];
   void local.clear();
+  forgetPerson();
   set({ phase: 'signed-out', library: undefined, waiting: 0 });
 }
 

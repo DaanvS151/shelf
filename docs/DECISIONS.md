@@ -304,3 +304,10 @@ a label, a room or a position. The two rooms that were modelled are content: a d
 found by the name that the bookcase carries. A place that nobody modelled gets a room that is drawn
 round its own measurements. Lost: tuning things to the photos we happen to have, which looks better
 today and works in one house.
+
+## D41. What you tell a librarian is noted at once
+
+A fact you mention in a talk is saved when the answer is complete, and one line under it says so, with
+Undo. All librarians share what is known, and nobody else in the house sees it. Lost: asking each time
+whether it may be noted, which interrupts a talk, and a summary the model rewrites after every talk,
+which changes without anybody seeing it.

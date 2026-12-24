@@ -11,7 +11,7 @@ import { heldIn, runOf, type Change, type Id, type Reading } from '../data/types
 import { keep } from './keep';
 import { isForReading, KINDS, kindsOf, sayKinds } from './kinds';
 import { forget, LOVED, MEMORY_LENGTH, note, reword } from './memory';
-import { capital } from './text';
+import { asFact } from './noting';
 
 /** What you can say of a book. */
 export type Answer = 'read' | 'loved' | 'no' | 'want';
@@ -248,15 +248,8 @@ const ENOUGH = 5; // books: with fewer there is nothing to make of them
 /** Whether a librarian can say something about it. */
 export const isEnough = (library: Library) => library.owned.filter(said).length >= ENOUGH;
 
-/** "They like crime stories." is how a model may write it, and a memory has no "they" in it. */
-export function plainly(fact: string): string {
-  const text = fact.trim().replace(/^[-•*]\s*/, '').replace(/[.\s]+$/, '');
-  const about = /^(?:they|you|the reader|this reader)\s+(don['’]t|do not|have|are|[a-z]+)\b(.*)$/i.exec(text);
-  if (!about) return capital(text);
-  const [, verb, rest] = about;
-  const one = /^do/i.test(verb) ? 'doesn’t' : /^have$/i.test(verb) ? 'has' : /^are$/i.test(verb) ? 'is' : /s$/i.test(verb) ? verb : `${verb}s`;
-  return capital(`${one.toLowerCase()}${rest}`);
-}
+/** A fact as a memory has it: a model may write it as an item of a list, or with "They" before it. */
+export const plainly = (fact: string) => asFact(fact.trim().replace(/^[-•*]\s*/, '').replace(/[.\s]+$/, ''));
 
 const FACTS = 4;
 

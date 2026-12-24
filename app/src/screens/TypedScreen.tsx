@@ -13,6 +13,7 @@ import { useStore } from '../data/store';
 import type { Candidate, Id, Item } from '../data/types';
 import { sizeOf } from '../lib/geometry';
 import { checkCandidate } from '../lib/have';
+import { note as writeDown } from '../lib/diary';
 import { useSlow } from '../lib/hooks';
 import { looking, useLookWaits } from '../lib/looking';
 import { loadLooks, useLooks } from '../lib/looks';
@@ -79,7 +80,10 @@ export default function TypedScreen({ library, route }: { library: Library; rout
     const timer = setTimeout(
       () =>
         void api.catalogue(isbn ? { isbn } : { title: wanted }).then(
-          (books) => done({ books }),
+          (books) => {
+            if (isbn && !books.length) writeDown('barcode', { what: 'typed', why: 'nothing found' });
+            done({ books });
+          },
           (error: Error) => done({ trouble: error.message, offline: error instanceof Offline || !navigator.onLine }),
         ),
       asked === wanted ? 0 : PAUSE,

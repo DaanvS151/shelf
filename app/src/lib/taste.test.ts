@@ -190,7 +190,7 @@ it('doesn’t ask about a handful of marks, and takes no nonsense for an answer'
 });
 
 it('writes a fact without "they"', () => {
-  expect(['They enjoy the sea.', '- They have no patience', 'Likes ghosts', 'You prefer Austen', 'They do not care for war'].map(plainly)).toEqual(['Enjoys the sea', 'Has no patience', 'Likes ghosts', 'Prefers Austen', 'Doesn’t care for war']);
+  expect(['They enjoy the sea.', '- They have no patience', 'Likes ghosts', 'You prefer Austen', 'They do not care for war'].map(plainly)).toEqual(['Enjoys the sea', 'Has no patience', 'Likes ghosts', 'Prefers Austen', 'Does not care for war']);
 });
 
 it('invites until the round was done, put away, or needless', () => {

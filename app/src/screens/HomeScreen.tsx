@@ -315,8 +315,7 @@ function span(place: Place): [width: number, height: number] {
 
 // ------------------------------------------------------------------------------- the rest
 
-/** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
-/** The round in which you say what you like. Put away or done, it is still under More. */
+/** The round in which you say what you like. Put away or done, there is still a way to it under More, on the page with what your librarians know. */
 function Invite({ library }: { library: Library }) {
   const room = useRoom();
   const [, look] = useState(0);
@@ -341,7 +340,7 @@ function Invite({ library }: { library: Library }) {
         aria-label="Put this away"
         onClick={() => {
           put(true);
-          toast('You can still find this under More', { action: { label: 'Undo', run: () => put(false) } });
+          toast('You can still find this under More, in What your librarians know', { action: { label: 'Undo', run: () => put(false) } });
         }}
       >
         <X />
@@ -350,6 +349,7 @@ function Invite({ library }: { library: Library }) {
   );
 }
 
+/** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const gaps = library.gaps;

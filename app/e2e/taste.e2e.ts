@@ -108,6 +108,7 @@ test('put away on the first page it stays away, and is still under More', async 
   await openLibrary(phone);
   await expect(invite(phone)).toHaveCount(0);
   await phone.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'More' }).tap();
+  await phone.getByRole('link', { name: 'What your librarians know' }).tap();
   await phone.getByRole('link', { name: INVITE }).tap();
   await expect(phone.getByRole('heading', { name: INVITE })).toBeVisible();
 });

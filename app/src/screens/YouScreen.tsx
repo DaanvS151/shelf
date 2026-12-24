@@ -6,7 +6,8 @@ import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import type { Memory } from '../data/types';
 import { forget, known, memories, MEMORY_LENGTH, note, reword } from '../lib/memory';
-import { personaOf } from '../lib/persona';
+import { personaOf, useRoom } from '../lib/persona';
+import { tellThem } from '../lib/taste';
 import { plural, when } from '../lib/text';
 
 /** A line to write in. `save` says why it can't be saved, if it can't. */
@@ -124,8 +125,8 @@ export default function YouScreen({ library }: { library: Library }) {
           <div className="sets">
             <Link to="/taste" className="set">
               <span className="set__text">
-                <b>Tell your librarian what you like</b>
-                <span>Tap through your books</span>
+                <b>{tellThem(useRoom())}</b>
+                <span>A quick round through your books</span>
               </span>
               <ChevronRight aria-hidden />
             </Link>

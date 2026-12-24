@@ -20,7 +20,6 @@ import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { persona } from '../lib/persona';
 import { isProblem } from '../lib/problems';
 import { note } from '../lib/router';
-import { tellThem } from '../lib/taste';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { settings, type Tongue } from '../lib/voice';
 import { seriesOf } from '../lib/wishes';
@@ -104,9 +103,9 @@ function More({ library }: { library: Library }) {
       <div className="page">
         <div className="sets">
           <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
-          <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
           <Row to={read ? '/books?show=read' : '/books'} title="Read by you" line={read ? plural(read, 'book') : 'Mark a book as read on its page'} />
           <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
+          <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />
         </div>
 
@@ -118,8 +117,12 @@ function More({ library }: { library: Library }) {
               title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
               line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
             />
-            <Row to="/you" title="What your librarians know" line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you` : 'What you like and how you read'} />
-            <Row to="/taste" icon={<Heart className="set__heart" aria-hidden />} title={tellThem(persona.room)} line="A quick round through your books" />
+            <Row
+              to="/you"
+              icon={<Heart className="set__heart" aria-hidden />}
+              title="What your librarians know"
+              line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you. Tell them more` : 'Tell them what you like'}
+            />
           </div>
           <Choice label="Answers">
             <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>
@@ -188,7 +191,7 @@ function More({ library }: { library: Library }) {
         )}
         {PREVIEW && (
           <Section title="This preview">
-            <p>Claude reads the photos and answers as the librarians here, on your own Claude account. The real app will run at home with its own AI model. Only you can see what you change here.</p>
+            <p>Claude reads the photos and answers as the librarians here, on your own Claude account. The real app will run at home with its own AI model. Others who open this page don’t see what you change.</p>
             <div className="sets">
               {wrong}
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
@@ -239,7 +242,7 @@ function StartAgain({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Start again?" onClose={onClose}>
       <div className="stack">
-        <p>This erases everything you changed in this preview: wishes, loans, ratings and notes, your history, scans, added books and places. It is gone on all your devices, and can't be brought back.</p>
+        <p>This erases everything you changed in this preview: wishes, loans, ratings and notes, what your librarians know about you, your history, scans, added books and places. It is gone on all your devices, and can't be brought back.</p>
         <p>The library goes back to how it was when this preview was made.</p>
         <button type="button" className="button button--bad" disabled={busy} onClick={erase}>
           {busy ? 'Erasing' : 'Erase my changes'}
@@ -473,7 +476,7 @@ function People({ library }: { library: Library }) {
         ))}
         {error && !devices && <p className="hint">The list of phones needs a connection to the library at home.</p>}
         {PREVIEW ? (
-          <p className="hint">In this preview everybody has their own copy. What you change, lend or wish for is seen only by you. Once the app runs at home you can add phones here, and invite the others in the house.</p>
+          <p className="hint">In this preview everybody has their own copy. The others don’t see what you change, lend or wish for. Once the app runs at home you can add phones here, and invite the others in the house.</p>
         ) : (
           owner && (
             <button type="button" className="button" onClick={() => setInviting(true)}>

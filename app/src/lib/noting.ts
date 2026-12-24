@@ -34,7 +34,7 @@ const AS_IS = /^(?:can|can’t|could|couldn’t|will|won’t|would|never|always|
 
 /** "The user likes short books" and "they like short books" are both "Likes short books". */
 export function asFact(words: string): string {
-  const text = words.trim().replaceAll("'", '’').replace(/^(?:(?:the )?(?:user|reader|owner|person)(?:’s)?|(?:their|your|my)(?= favou?rite\b))\s+(?=\S)/i, '');
+  const text = words.trim().replaceAll("'", '’').replace(/^(?:(?:(?:the|this) )?(?:user|reader|owner|person)(?:’s)?|(?:their|your|my)(?= favou?rite\b))\s+(?=\S)/i, '');
   const said = /^(?:they|you|i)(?:\s+|(?=’))([\p{L}’]+)(.*)$/isu.exec(text);
   if (!said) return capital(text);
   const [, verb, rest] = said;

@@ -24,9 +24,12 @@ const SCREENS: Record<string, string> = {
   'scan-session': 'Scanning a shelf',
   review: 'Books to check',
   lens: 'Camera',
+  typed: 'Do I have it?',
+  taste: 'Tell your librarian what you like',
   ask: 'Librarian',
   librarians: 'The librarians',
   more: 'More',
+  you: 'What your librarians know',
   wishes: 'Wish list',
   history: 'History',
   lent: 'Off the shelves',
@@ -100,6 +103,7 @@ export function told({ kind, facts }: Line): string {
     case 'room':
       return isProblem({ kind, facts } as Line) ? 'The 3D room moved slowly' : 'You were in the 3D room';
     case 'scan':
+      if (facts.how === 'undone') return 'You stopped a scan and threw it away';
       return facts.how === 'failed' ? 'A scan couldn’t be finished' : `A scan of ${plural(Number(facts.photos ?? 0), 'photo')}, ${facts.books === undefined ? 'finished' : plural(Number(facts.books), 'book')}`;
     case 'phone':
       return 'The app was opened';

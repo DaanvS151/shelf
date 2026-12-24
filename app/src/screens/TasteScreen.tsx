@@ -7,6 +7,7 @@ import { Host } from '../components/Faces';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { useStore } from '../data/store';
+import { missed } from '../lib/diary';
 import { tick, useSize } from '../lib/hooks';
 import { kindsHere, type Kind } from '../lib/kinds';
 import { MEMORY_LENGTH } from '../lib/memory';
@@ -248,7 +249,7 @@ function End({ library }: { library: Library }) {
     let left = false;
     // Without an answer the round is just as complete, so nothing is said about it.
     hear(who)
-      .catch(() => undefined)
+      .catch(missed('what a librarian makes of it'))
       .then((now) => !left && (setTold(now), setWaiting(false)));
     return () => void (left = true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -263,7 +264,7 @@ function End({ library }: { library: Library }) {
           <p className="lead">
             {count
               ? `You said something about ${plural(count, 'book')}. ${room.length > 1 ? 'The book club' : room[0].key === 'plain' ? 'The librarian' : room[0].name} will think of it when you ask what to read.`
-              : 'You can do this whenever you like. It is under More.'}
+              : 'You can do this whenever you like. It is under More, in What your librarians know.'}
           </p>
         </header>
         {(waiting || told) && (

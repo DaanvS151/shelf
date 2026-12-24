@@ -212,12 +212,12 @@ const LOG = '/api/log';
 
 /** How long to wait for an answer. Without a limit a weak connection leaves the screen waiting forever. */
 const patience = (path: string, body: unknown) =>
-  path.startsWith('/api/ask') ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : 30_000);
+  path.startsWith('/api/ask') ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : path === '/api/taste' ? 90_000 : 30_000);
 /** How many bytes the files in it are. A photo of a whole bookcase can be 38 million, and some phones send a megabit in a second. */
 const weight = (body: FormData) => [...body.values()].reduce((sum, v) => sum + (v instanceof Blob ? v.size : 0), 0);
 
 /** Seconds before an answer is slow. A photo, and what a model makes of it, may take longer. */
-const slow = (path: string, body: unknown) => (body instanceof FormData || /^\/api\/(?:club|items|voice)/.test(path) ? 60 : 10);
+const slow = (path: string, body: unknown) => (body instanceof FormData || /^\/api\/(?:club|items|taste|voice)/.test(path) ? 60 : 10);
 
 /** What went wrong with an answer goes in the log (lib/diary.ts). In the preview its own server does that, which knows more. */
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
@@ -272,13 +272,14 @@ const failed = new Set<Id>();
 function followed(scan: Scan): Scan {
   const { id, status, captures = [] } = scan;
   if (status === 'processing' && !underway.has(id)) underway.set(id, clock());
-  const lost = captures.filter((c) => c.status === 'failed');
+  const lost = captures.filter((c) => c.status === 'failed' && !c.stopped);
+  const stopped = captures.filter((c) => c.stopped).length;
   const took = underway.get(id);
   // The preview reads them itself, and knows why (demo/reading.ts).
   if (!PREVIEW && (took || status === 'open')) for (const { id } of lost) if (!failed.has(id)) failed.add(id), note('photo', { why: 'not read', what: 'a scan' });
-  if (took && (status === 'done' || status === 'failed')) {
+  if (took && status !== 'open' && status !== 'processing') {
     underway.delete(id);
-    note('scan', { how: status, photos: scan.photos, books: scan.books ?? undefined, failed: Math.max(lost.length, scan.lost), seconds: took() });
+    note('scan', { how: status, photos: scan.photos, books: scan.books ?? undefined, failed: Math.max(lost.length, scan.lost - stopped), stopped: stopped || undefined, seconds: took() });
   }
   return scan;
 }
@@ -335,7 +336,7 @@ export const api = {
   dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
   /** Stops it, wherever it is. What was read is kept and put in its place, or all of it is thrown away. */
-  stopScan: (id: Id, keep: boolean) => post<Scan>(`/api/scans/${id}/stop`, { keep }),
+  stopScan: async (id: Id, keep: boolean) => followed(await post<Scan>(`/api/scans/${id}/stop`, { keep })),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),
 
   /** Looks once more at the spines on this shelf that have no name. It answers at once; what it finds comes with the library. */

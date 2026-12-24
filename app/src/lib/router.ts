@@ -9,7 +9,7 @@ export interface Route {
   hash: string;
 }
 
-const PATHS: [pattern: string, name: string][] = [
+export const PATHS: [pattern: string, name: string][] = [
   ['/', 'home'],
   ['/books', 'books'],
   ['/book/:id', 'book'],

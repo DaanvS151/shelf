@@ -523,7 +523,7 @@ select:focus {
 }
 .sheet__panel > header {
   position: sticky;
-  ttop: -1px;
+  top: -1px;
   z-index: 1;
   display: flex;
   align-items: center;

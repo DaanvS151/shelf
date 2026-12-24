@@ -27,3 +27,6 @@ export const keep = {
     told = tell;
   },
 };
+
+/** What one person told, and what isn't about this phone: how far their round through the books is. It goes when they sign out or start again. */
+export const forgetPerson = () => ['taste', 'noted'].forEach((key) => keep.set(key, undefined));

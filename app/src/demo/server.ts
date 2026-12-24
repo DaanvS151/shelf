@@ -8,6 +8,7 @@ import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
 import { deviceName } from '../lib/device';
 import { askedFor, broke, missed, note as writeDown } from '../lib/diary';
+import { forgetPerson } from '../lib/keep';
 import { dress } from '../lib/look';
 import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
@@ -235,6 +236,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     }
     case 'POST leave':
       await clear();
+      forgetPerson();
       await looks.forget();
       location.reload();
       return new Promise(() => undefined);

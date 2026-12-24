@@ -18,6 +18,7 @@ is in [DECISIONS](DECISIONS.md).
 - [Models, and how to swap them](#models-and-how-to-swap-them)
 - [What is known about a book](#what-is-known-about-a-book)
 - [Work in the background](#work-in-the-background)
+- [The log of problems](#the-log-of-problems)
 - [Who gets in](#who-gets-in)
 - [The preview without a server](#the-preview-without-a-server)
 - [Limits to know about](#limits-to-know-about)
@@ -69,6 +70,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 | `memory` | What the librarians know about one person: single facts, noted in a talk or written down. Nobody else gets to see them |
 | `look` | What one person looked up with the lens: the books that were read, the photo or barcode, and when. Whether we have them is worked out again when it is shown |
 | `slip` | A piece of paper in a copy: a line from a librarian, or what was said about the book in a talk |
+| `phone_log` | What went wrong on each phone, for sixty days: words of the app itself and numbers |
 | `client_op` | Changes that were applied already, by the number the phone gave them |
 | `metadata_cache` | Answers of Open Library and Wikidata |
 
@@ -385,7 +387,7 @@ are saved without a tap, but only once the answer is complete, and one line unde
 Undo ([`lib/noting.ts`](../app/src/lib/noting.ts)). The line stays with that answer, and shows how it
 is now: "Noted" or "Forgotten". What you take back, the model is told not to note again in that talk.
 In the book club only the one who answers first writes such marks. Everything can be seen, changed and
-removed under More, "What your librarians know". The marks are tested on both sides with
+removed under More, "What your librarians know", which is also the way to the round below. The marks are tested on both sides with
 `backend/tests/ai/memory_marks.json`, the section with `about_them.json` beside it.
 
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
@@ -771,9 +773,23 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 | Look again (the detective) | After each scan, shelf by shelf, for spines without a name |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
 | Leave slips in books | Every night, ten books at most, if a model has the role `slips` |
+| Forget old problems | Every night: lines of the log older than sixty days |
 | Tidy up | Every ten minutes: finish scans that somebody walked away from, pick up jobs of a server that stopped, and photos that no job is going to read. Finished jobs are deleted after 14 days, at night |
 
 At home a second container makes a backup every night; see [SERVER](SERVER.md).
+
+## The log of problems
+
+Each phone notes what goes wrong or takes long: errors, answers that failed, photos and barcodes that
+weren't read, scans, the camera refused, the 3D room, a page that moves sideways
+([`lib/diary.ts`](../app/src/lib/diary.ts)). A line is made of words of the app itself and numbers,
+never of a title, a question, an answer or a name. The same thing again within a day is one line with
+a count, and there are 250 at most.
+
+At home the phone hands them to the server, and `shelf log` shows them
+([SERVER](SERVER.md#what-went-wrong-on-a-phone)). In the preview they are a document with the
+account. On the phone itself they are under More, "Problems on this phone", to read, clear or switch
+off. A new screen needs a name in [`lib/problems.ts`](../app/src/lib/problems.ts).
 
 ## Who gets in
 
@@ -788,7 +804,7 @@ What leaves the house:
 - titles, authors and ISBNs, to Open Library and Wikidata, and to Google Books when somebody looks up
   a barcode or a title that Open Library may not have. The server asks for them, but covers in a
   list of search results are fetched by the phone itself;
-- photos, and questions together with the catalogue, to the cloud model, but only when the local one
+- photos, and questions together with the catalogue and what the librarians know about you, to the cloud model, but only when the local one
   doesn't answer;
 - with `web_search: true`, the ISBN of a scanned book that is in no catalogue, with the name of the
   publisher or series beside it, to the cloud model that searches the web for it, also when the local

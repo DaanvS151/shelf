@@ -72,10 +72,14 @@ your own words sends it off to try again.
 
 **Lens.** For in a shop. Point the camera at a book, a pile, a whole shelf or a barcode, and hear
 whether you have it or whether it fills a gap in a series. What you don't have yet can go on the wish list.
+You can also type the title, writer or ISBN.
 
 **Talk to the librarian.** By voice or in writing. The librarian knows the whole catalogue by heart
 and shows the books it names. You choose who answers: one of the app's own librarians, somebody out
 of a novel, or the book club: up to six of them who talk it over, each with a voice of their own.
+They remember what you tell them about yourself. "Tell your librarian what you like" is a quick round
+through your books, with a tap for each: read it, loved it, not for me, want to read. What they know
+is under More, where you can change it.
 
 **Walk through the rooms.** Both rooms in 3D, modelled from the photos, by daylight or lamplight,
 with the real spines on the shelves. A search lights books up; a tap takes one down. The whole
