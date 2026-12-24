@@ -123,6 +123,21 @@ test('another design is put on at once, and is still there the next time', async
   }
   await phone.reload();
   await expect(root).toHaveAttribute('data-look', 'karoo');
-  await designs.getByRole('button', { name: 'Study' }).tap();
+  await designs.getByRole('button', { name: 'Rooftops' }).tap();
   await expect(root).toHaveAttribute('data-look', 'study');
 });
+
+for (const look of ['study', 'lamplight', 'garden', 'paper', 'karoo'])
+  test(`what stands on the drawings can be read: ${look}`, async ({ phone }) => {
+    test.slow();
+    if (look !== 'study') await phone.addInitScript((key) => localStorage.setItem('look', key), look);
+    const found: string[] = [];
+    for (const path of ['/', '/ask', '/lens', '/scan', '/more', '/wishes', '/?q=nothing like it']) {
+      await phone.goto(path);
+      await expect(phone.locator('html')).toHaveAttribute('data-look', look);
+      await expect(phone.getByRole('main')).toBeVisible();
+      await phone.waitForLoadState('networkidle');
+      for (const fault of await misfits(phone, { pictures: true })) found.push(`${path}: ${fault}`);
+    }
+    expect(found).toEqual([]);
+  });

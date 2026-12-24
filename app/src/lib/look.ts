@@ -2,11 +2,11 @@
 import { keep } from './keep';
 
 export const LOOKS = [
-  { key: '', name: 'Study', line: 'Slate blue and white' },
-  { key: 'lamplight', name: 'Lamplight', line: 'Wood and a warm lamp' },
-  { key: 'garden', name: 'Garden', line: 'Leaves, clay and linen' },
-  { key: 'paper', name: 'Paper', line: 'Ink on an old page' },
-  { key: 'karoo', name: 'Karoo', line: 'Dry earth and a wide sky' },
+  { key: '', name: 'Rooftops', line: 'An old town from an attic window' },
+  { key: 'lamplight', name: 'Lamplight', line: 'A reading room with a fire going' },
+  { key: 'garden', name: 'Garden', line: 'Among proteas, by a glasshouse' },
+  { key: 'paper', name: 'Paper', line: 'A pop-up book of old stories' },
+  { key: 'karoo', name: 'Karoo', line: 'Koppies and a windmill at dusk' },
 ] as const;
 
 export const lookNow = (): string => LOOKS.find(({ key }) => key === keep.get('look'))?.key ?? '';

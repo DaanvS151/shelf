@@ -1,980 +1,1752 @@
-/*
- * Paper.
- * 1. The page is a sheet of soft paper: white rag by day; by night the warm black paper of a photo album, with old rose and blue endpapers.
- * 2. Sheets lie on sheets. Every edge is cut clean: a pale line for the thickness of the paper, and a soft shadow under it.
- * 3. What you write on, and what is handed to you, is a card from the catalogue: ruled in blue, with one red line.
- * 4. The librarian is somebody you write to: portraits are stamps still in their sheet, and the way to them is an airmail letter.
- * The pictures are drawn by looks/paper/make.py. Letters: Averia Serif Libre (OFL).
- */
+/* Paper.
+   1. A pop-up book. The whole world is cut out of paper and stands in rows one behind the other: every sheet has a pale cut edge and throws its own shadow.
+   2. By day coloured paper in daylight. By night a paper theatre with the lamp behind it: what is far away glows, what is near is dark.
+   3. Clouds of paper hang down from above, land stands up from below, and the light is between the two. Words stand on the front cloud, where nothing is drawn.
+   4. Every page is open at another story, in one strip that joins at its ends (--at). The camera is under the sea; the librarian is the lamp in the middle.
+   5. Below that, sheets lie on sheets. What can be pressed is one piece of paper more.
+   Drawn by art/pano.py and art/extras.py. Letters: Sansita and Merriweather Sans (OFL). */
 @font-face {
-  font-family: 'Averia Serif';
-  src: url('./paper/averia-serif-libre-latin-400-normal.woff2') format('woff2');
-  font-weight: 100 500;
+  font-family: 'Sansita';
+  src: url('./paper/sansita-latin-700-normal.woff2') format('woff2');
+  font-weight: 100 900; /* there is one weight; nothing is thickened by the browser */
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Averia Serif';
-  src: url('./paper/averia-serif-libre-latin-700-normal.woff2') format('woff2');
-  font-weight: 501 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Averia Serif';
-  src: url('./paper/averia-serif-libre-latin-400-italic.woff2') format('woff2');
-  font-style: italic;
+  font-family: 'Sansita';
+  src: url('./paper/sansita-latin-ext-700-normal.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Merriweather Sans';
+  src: url('./paper/merriweather-sans-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Merriweather Sans';
+  src: url('./paper/merriweather-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 [data-look='paper'] {
-  --wall: light-dark(#bfd0da, #573c41);
-  --wall-low: light-dark(#bfd0da, #573c41);
-  --on-wall: light-dark(#1b2645, #f8eedd);
-  --on-wall-2: light-dark(#35425f, #e0cdc3);
-  --board: light-dark(#725437, #5a4632);
-  --board-edge: light-dark(#a07e58, #83684a);
+  /* the front cloud: the same paper as in the pictures */
+  --wall: light-dark(#8fcfdd, #123644);
+  --wall-low: light-dark(#fbf6ec, #0d2833);
+  --on-wall: light-dark(#1a2a47, #fff3df);
+  --on-wall-2: light-dark(#2b3d5c, #cfdedb);
+  --board: light-dark(#8a4a35, #5f3028);
+  --board-edge: light-dark(#d08a63, #c06a4c);
 
-  --bg: light-dark(#f4f3ee, #262120);
-  --card: light-dark(#fffef9, #362f2c);
-  --soft: light-dark(#e5e9e8, #443c37);
-  --ink: light-dark(#1b2645, #f4ebd9);
-  --ink-2: light-dark(#505a70, #c6bcaa);
-  --line: light-dark(#c3d2e0, #564d47);
-  --action: light-dark(#233256, #e6dabd);
-  --on-action: light-dark(#fbf6e8, #2a2622);
-  --ribbon: light-dark(#b32c28, #f29a8a);
-  --ribbon-solid: #b03a32;
+  --bg: light-dark(#fbf6ec, #0d2833);
+  --card: light-dark(#ffffff, #17414f);
+  --soft: light-dark(#e2eef0, #215567);
+  --ink: light-dark(#1a2a47, #fff3df);
+  --ink-2: light-dark(#4a5a73, #b9d0d2);
+  --line: light-dark(#cfdfe3, #2d6274);
+  --action: light-dark(#bd392b, #ff6c4a);
+  --on-action: light-dark(#ffffff, #2b0e08);
+  --ribbon: light-dark(#ac2f22, #ff9a7e);
+  --ribbon-solid: #b43c33;
 
-  --title: 'Averia Serif', 'Literata Variable', Georgia, serif;
-  --ui: 'Averia Serif', 'Literata Variable', Georgia, serif;
-  --round: 10px;
-
-  /* What is chosen among a few: blue ink, by night a slip of blue paper. */
-  --pick: light-dark(#233256, #9fb3bd);
-  --on-pick: light-dark(#fbf6e8, #1f2426);
-  /* Your own words. */
-  --mine: light-dark(#cddde6, #455c68);
-  --on-mine: light-dark(#1b2645, #f6eedf);
-  /* Pale paper with ink on it, by day and by night: a label, a stamp, a message. */
-  --pale: light-dark(#fdf8ea, #eadfc6);
-  --pale-ink: #242a3c;
-  --margin-red: light-dark(#dd8a83, #a85a50);
-  /* the side of a sheet, where you see how thick it is */
-  --edge: light-dark(#ffffff, #a8967c);
-  --shade: light-dark(rgb(40 52 84 / 0.16), rgb(10 7 5 / 0.42));
-  --fibre: url('./paper/fibre.webp');
-}
-/* Over a camera or a room it is always night. The build turns light-dark() into something that is not looked at again further in, so it is said here once more. */
-:root[data-look='paper'] :is(.lens:not(.is-open), .shooting, .twin, .inhand) {
-  color-scheme: dark;
-  --wall: #573c41;
-  --wall-low: #573c41;
-  --on-wall: #f8eedd;
-  --on-wall-2: #e0cdc3;
-  --board: #5a4632;
-  --board-edge: #83684a;
-  --bg: #262120;
-  --card: #362f2c;
-  --soft: #443c37;
-  --ink: #f4ebd9;
-  --ink-2: #c6bcaa;
-  --line: #564d47;
-  --action: #e6dabd;
-  --on-action: #2a2622;
-  --ribbon: #f29a8a;
-  --pick: #9fb3bd;
-  --on-pick: #1f2426;
-  --mine: #455c68;
-  --on-mine: #f6eedf;
-  --pale: #eadfc6;
-  --margin-red: #a85a50;
-  --edge: #a8967c;
-  --shade: rgb(10 7 5 / 0.42);
+  --title: 'Sansita', 'Literata Variable', Georgia, serif;
+  --ui: 'Merriweather Sans', 'Instrument Sans Variable', system-ui, sans-serif;
+  --round: 16px;
 }
 
-/* ------------------------------------------------------------------- the sheets */
+/* ----------------------------------------------------------------- the world, and how a sheet lies */
 
-:root[data-look='paper'] :is(body, .topbar, .orders, .letter > h2, .sheet__panel, .sheet__panel > header, .librarians__go, .review__foot, .lens__panel, .wall, .nav) {
-  background-image: var(--fibre);
-  background-size: 560px;
+:root[data-look='paper'] {
+  --world-night: url('./paper/world-night.svg');
+  --ceiling-night: url('./paper/ceiling-night.svg');
+  --brow-night: url('./paper/brow-night.svg');
+  --fringe-night: url('./paper/fringe-night.svg');
+  --hang-night: url('./paper/hang-night.svg');
+  --moon-night: url('./paper/moonlet-night.svg');
+  --ring-night: url('./paper/ring-night.svg');
+  --none-night: url('./paper/none-night.svg');
+  --wish-night: url('./paper/wish-night.svg');
+  --deep-night: url('./paper/deep-night.svg');
+  --surface-night: url('./paper/surface-night.svg');
+  --cove-night: url('./paper/cove-night.svg');
+  --bar-night: url('./paper/bar-night.svg');
+  --shore-night: url('./paper/shore-night.svg');
+  --seal-night: url('./paper/seal-night.svg');
+  --glow-night: linear-gradient(#2f6f84 0 0);
+  --water-night: linear-gradient(#1a4a5c, #1f5669 50%, #276173 76%, #5595a3 85%, #cbd6bf);
+
+  --world: url('./paper/world-day.svg');
+  --ceiling: url('./paper/ceiling-day.svg');
+  --brow: url('./paper/brow-day.svg');
+  --fringe: url('./paper/fringe-day.svg');
+  --hang: url('./paper/hang-day.svg');
+  --moon: url('./paper/moonlet-day.svg');
+  --ring: url('./paper/ring-day.svg');
+  --none: url('./paper/none-day.svg');
+  --wish: url('./paper/wish-day.svg');
+  --deep: url('./paper/deep-day.svg');
+  --surface: url('./paper/surface-day.svg');
+  --cove: url('./paper/cove-day.svg');
+  --bar: url('./paper/bar-day.svg');
+  --shore: url('./paper/shore-day.svg');
+  --seal: url('./paper/seal-day.svg');
+  --glow: linear-gradient(#8fcfdd 0 0);
+  --water: linear-gradient(#7cc3cf, #93d0d8 42%, #b9e2e2 66%, #e6f3e6 84%, #fdf1d4);
+
+  --at: 0px;
+  --tall-land: 190px; /* the strip is 4000 by 300: this much of it is a scale of 0.633 */
+  --gap: 118px; /* between the front cloud and the ground: how high the light stands */
+
+  --cut: light-dark(#ffffff, rgb(255 226 180 / 0.36)); /* the side of a sheet, where you see how thick it is */
+  --shade: light-dark(rgb(28 58 90 / 0.17), rgb(3 10 15 / 0.5));
+  --sheet: 0 0 0 1.25px var(--cut), -1px 2px 3px var(--shade), -2px 6px 13px var(--shade);
+  --under: 0 -2px 5px light-dark(rgb(28 58 90 / 0.13), transparent); /* on the sheet that it lies on */
+  --slot: light-dark(#d9e8eb, #081d26); /* a hole cut in the page: something lies in it */
+  --slot-in: inset 0 2px 4px light-dark(rgb(28 58 90 / 0.2), rgb(0 0 0 / 0.5)), 0 0 0 1.25px var(--cut);
+  --sea: light-dark(#1f6580, #1a4d60); /* the bar */
+  --on-sea: #fff6e8;
+  --on-sea-2: light-dark(#e3f1f3, #d3dcd8);
 }
-:root[data-look='paper'] .wall {
-  background-color: var(--wall);
+@media (prefers-color-scheme: dark) {
+  :root[data-look='paper']:not([data-theme='light']) {
+    --world: var(--world-night);
+    --ceiling: var(--ceiling-night);
+    --brow: var(--brow-night);
+    --fringe: var(--fringe-night);
+    --hang: var(--hang-night);
+    --moon: var(--moon-night);
+    --ring: var(--ring-night);
+    --none: var(--none-night);
+    --wish: var(--wish-night);
+    --deep: var(--deep-night);
+    --surface: var(--surface-night);
+    --cove: var(--cove-night);
+    --bar: var(--bar-night);
+    --shore: var(--shore-night);
+    --seal: var(--seal-night);
+    --glow: var(--glow-night);
+    --water: var(--water-night);
+  }
 }
-:root[data-look='paper'] .wall .topbar,
-:root[data-look='paper'] .librarians__head .topbar,
-:root[data-look='paper'] .lens:not(.is-open) .lens__panel {
-  background: none;
+:root[data-look='paper'][data-theme='dark'] {
+  --world: var(--world-night);
+  --ceiling: var(--ceiling-night);
+  --brow: var(--brow-night);
+  --fringe: var(--fringe-night);
+  --hang: var(--hang-night);
+  --moon: var(--moon-night);
+  --ring: var(--ring-night);
+  --none: var(--none-night);
+  --wish: var(--wish-night);
+  --deep: var(--deep-night);
+  --surface: var(--surface-night);
+  --cove: var(--cove-night);
+  --bar: var(--bar-night);
+  --shore: var(--shore-night);
+  --seal: var(--seal-night);
+  --glow: var(--glow-night);
+  --water: var(--water-night);
 }
-:root[data-look='paper'] .wall :focus-visible {
+@media (max-width: 899px) {
+  :root[data-look='paper'] {
+    --nav: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+:root[data-look='paper'] body {
+  font-synthesis: none;
+}
+/* Round a real picture it is evening whatever the hour is: then the picture is what you see. */
+:root[data-look='paper'] :is(.lens.is-live:not(.is-open), .shooting:not(:has(.shooting__ways)), .inhand, .twin) {
+  color-scheme: dark; /* the colours by name too: the build works them out at the root, not here */
+  --wall: #123644;
+  --wall-low: #0d2833;
+  --on-wall: #fff3df;
+  --on-wall-2: #cfdedb;
+  --board: #5f3028;
+  --board-edge: #c06a4c;
+  --bg: #0d2833;
+  --card: #17414f;
+  --soft: #215567;
+  --ink: #fff3df;
+  --ink-2: #b9d0d2;
+  --line: #2d6274;
+  --action: #ff6c4a;
+  --on-action: #2b0e08;
+  --ribbon: #ff9a7e;
+  --cut: rgb(255 226 180 / 0.36);
+  --shade: rgb(3 10 15 / 0.5);
+  --sheet: 0 0 0 1.25px var(--cut), -1px 2px 3px var(--shade), -2px 6px 13px var(--shade);
+  --slot: #081d26;
+  --slot-in: inset 0 2px 4px rgb(0 0 0 / 0.5), 0 0 0 1.25px var(--cut);
+}
+:root[data-look='paper'] :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* The books have letters of their own. */
+:root[data-look='paper'] :is(.cover, .spine, .held) {
+  --title: 'Literata Variable', 'Literata', Georgia, serif;
+}
+
+/* ------------------------------------------------------------------ headers of pages */
+
+/* From front to back: the clouds with the words, the land, the light. The cloud goes on upwards as plain paper. */
+:root[data-look='paper'] :is(.wall--plain, .wall--book, .wall--thing, .waiting) {
+  --cloud: calc(100% - var(--gap) + 44px);
+  background:
+    linear-gradient(var(--bg) 0 0) 0 100% / 100% 2px no-repeat,
+    linear-gradient(var(--wall) 0 0) 0 0 / 100% calc(100% - var(--gap) - 105px) no-repeat,
+    var(--ceiling) var(--drift, 0px) var(--cloud) / 1200px 150px repeat-x,
+    var(--world) var(--at) calc(100% + 1px) / auto var(--tall-land) repeat-x,
+    var(--glow) no-repeat var(--bg);
+}
+:root[data-look='paper'] .wall--plain .page--head {
+  gap: 8px;
+  padding-top: calc(22px + env(safe-area-inset-top));
+  padding-bottom: calc(var(--gap) + 38px);
+}
+:root[data-look='paper'] .wall--plain .topbar + .page--head {
+  padding-top: 0;
+}
+:root[data-look='paper'] .page--head h1 {
+  font-size: clamp(34px, 10.6vw, 54px);
+  line-height: 1.06;
+}
+:root[data-look='paper'] .page--head .button {
+  padding-inline: 15px;
+}
+:root[data-look='paper'] .page--head p:not(.buttons) {
+  font-size: 16px;
+}
+/* A castle, and who lives next door. */
+:root[data-look='paper'] .wall--plain {
+  --at: -978px;
+  --drift: -60px;
+  --tall-land: 152px;
+  --gap: 140px;
+}
+/* The plain with the mills: two riders. */
+:root[data-look='paper'] main:has(.scanfor) > .wall--plain {
+  --tall-land: 170px;
+  --gap: 142px;
+  --at: -1744px;
+  --drift: -410px;
+}
+:root[data-look='paper'] .wall--plain + .page {
+  padding-top: 14px;
+}
+/* The moon hangs where nothing is written. */
+@media (min-width: 400px) {
+  :root[data-look='paper'] .page--head h1 {
+    position: relative;
+  }
+  :root[data-look='paper'] .page--head h1::after,
+  :root[data-look='paper'] :is(.wall--book, .wall--thing) .topbar::after {
+    content: '';
+    position: absolute;
+    width: 124px;
+    height: 64px;
+    background: var(--moon) 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  :root[data-look='paper'] .page--head h1::after {
+    top: calc(-22px - env(safe-area-inset-top));
+    right: -4px;
+  }
+  :root[data-look='paper'] .topbar + .page--head h1::after,
+  :root[data-look='paper'] main:has(.scanfor) .page--head h1::after {
+    content: none;
+  }
+  :root[data-look='paper'] :is(.wall--book, .wall--thing) .topbar {
+    position: relative;
+    pointer-events: none; /* the slip sticks out of the book right under it */
+  }
+  :root[data-look='paper'] :is(.wall--book, .wall--thing) .topbar > * {
+    pointer-events: auto;
+  }
+  :root[data-look='paper'] :is(.wall--book, .wall--thing) .topbar::after {
+    top: 0;
+    right: calc(max(8px, (100% - 760px) / 2 + 8px) + 58px);
+  }
+}
+:root[data-look='paper'] .wall .button--light {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='paper'] .wall:not(.waiting) .button--dim {
+  background: light-dark(#e4f3f6, #215567);
+  color: var(--on-wall);
+}
+:root[data-look='paper'] .wall:not(.waiting) :focus-visible {
   outline-color: var(--on-wall);
 }
-:root[data-look='paper'] .wall.shelfview {
-  background: linear-gradient(to top, var(--board) 15px, var(--board-edge) 15px 16px, transparent 16px), var(--fibre) 0 0 / 560px, var(--wall);
+:root[data-look='paper'] .wall:not(.waiting) progress {
+  background: light-dark(rgb(26 42 71 / 0.18), rgb(255 240 224 / 0.2));
 }
-/* A sheet lies on the page: its side catches the light, and a soft shadow falls. */
-:root[data-look='paper'] :is(.wall--plain, .wall--book, .wall--thing) {
-  position: relative;
-  border-bottom: 3px solid var(--edge);
-  box-shadow: 0 2px 3px var(--shade), 0 8px 18px var(--shade);
+:root[data-look='paper'] .wall progress::-webkit-progress-value {
+  background: var(--action);
 }
-/* An old postmark in the corner of a plain sheet, half off it. */
-:root[data-look='paper'] .wall--plain {
-  isolation: isolate;
-  overflow: clip;
-  overflow-clip-margin: 30px;
+:root[data-look='paper'] .wall progress::-moz-progress-bar {
+  background: var(--action);
 }
-:root[data-look='paper'] .wall--plain::before {
+:root[data-look='paper'] .topbar h1 {
+  font-size: 24px;
+}
+/* On the pages further in only the front cloud is left. It has a hem, and the page goes by behind it. */
+:root[data-look='paper'] :is(main, .review) > .topbar,
+:root[data-look='paper'] .wall--slim,
+:root[data-look='paper'] .orders,
+:root[data-look='paper'] .chat:not(:has(.opening)) .chat__top {
+  background: var(--wall);
+  color: var(--on-wall);
+}
+:root[data-look='paper'] :is(main, .review) > .topbar {
+  min-height: 60px;
+}
+:root[data-look='paper'] :is(main > .topbar:not(:has(+ :is(.orders, .beside--shelves))), .review > .topbar, .wall--slim, .orders, .chat .chat__top)::after {
   content: '';
   position: absolute;
   z-index: -1;
-  top: calc(12px + env(safe-area-inset-top));
-  right: 12px;
-  width: 124px;
-  height: 60px;
-  background: var(--on-wall);
-  opacity: 0.2;
-  -webkit-mask: url('./paper/postmark.svg') 0 0 / 100% 100%;
-  mask: url('./paper/postmark.svg') 0 0 / 100% 100%;
-  rotate: -8deg;
+  inset: calc(100% - 2px) 0 auto;
+  height: 62px;
+  background:
+    var(--fringe) 50% -6px / 1200px 46px repeat-x,
+    linear-gradient(var(--bg) 34px, transparent 52px); /* what goes by is gone before it reaches the hem */
   pointer-events: none;
 }
-:root[data-look='paper'] .wall--plain:has(.scanfor)::before {
-  inset: auto 18px 16px auto;
+:root[data-look='paper'] .chat:has(.opening) .chat__top::after {
+  background: var(--fringe) 50% -6px / 1200px 46px repeat-x;
 }
-:root[data-look='paper'] .page--head h1 {
-  font-size: 31px;
+:root[data-look='paper'] .beside--shelves {
+  background: var(--wall);
+  color: var(--on-wall);
+}
+:root[data-look='paper'] main > .topbar :is(p, .partof, .topbar__count) {
+  color: var(--on-wall-2);
+}
+:root[data-look='paper'] .orders {
+  top: calc(59px + max(0px, env(safe-area-inset-top) - 6px));
+  padding-bottom: 10px;
+}
+:root[data-look='paper'] main > .topbar:not(:has(+ :is(.wall, .orders, .beside--shelves))) + *,
+:root[data-look='paper'] .orders + * {
+  margin-top: 22px;
+}
+:root[data-look='paper'] .page {
+  gap: 30px;
+}
+:root[data-look='paper'] .section > header {
+  margin-bottom: 14px;
+}
+:root[data-look='paper'] .section > header h2 {
+  font-size: 28px;
+  line-height: 1.12;
+}
+:root[data-look='paper'] .empty h2 {
+  font-size: 32px;
+  line-height: 1.12;
+}
+@media (min-width: 640px) {
+  :root[data-look='paper'] :is(.page, .list) .empty {
+    margin-inline: auto;
+  }
+}
+/* An empty page is a book that opens by itself: a whale that has just gone, or a castle for whoever wishes. */
+:root[data-look='paper'] :is(main > .empty, main:not(:has(.wall--plain)) .page > .empty, main:not(:has(.wall--plain)) .list > .empty)::before {
+  content: '';
+  width: min(300px, 100%);
+  aspect-ratio: 300 / 212;
+  justify-self: center;
+  margin-bottom: 14px;
+  background: var(--wish) 50% / contain no-repeat;
+}
+:root[data-look='paper'] main:has(.wall--slim) :is(.results, .list, .page, main) .empty::before,
+:root[data-look='paper'] main:has(.wall--slim) > .empty.empty::before {
+  background-image: var(--none);
 }
 
-/* ----------------------------------------------------------------- the first page */
+/* ---------------------------------------------------------------------------- home */
 
-:root[data-look='paper'] .home > .wall {
-  background-color: var(--bg);
-  color: var(--ink);
+:root[data-look='paper'] .home > .wall--room {
+  background: var(--bg);
 }
-/* The photograph has a pale border along the bottom, and the page begins under it. */
+:root[data-look='paper'] .wall--room .wall__top {
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+:root[data-look='paper'] .wall__top h1 {
+  font-size: clamp(36px, 10.9vw, 54px);
+  line-height: 1;
+}
+:root[data-look='paper'] .wall--room .wall__top h1 {
+  text-shadow: none;
+}
+/* The name is on the great cloud; beside it the sky is open, and a ship goes by. */
+:root[data-look='paper'] .hero {
+  --sky: calc(176px + env(safe-area-inset-top));
+  --at: 14px;
+  padding: var(--sky) 14px 0;
+  background:
+    var(--brow) 0 env(safe-area-inset-top) / 1600px 130px no-repeat,
+    linear-gradient(var(--wall) 0 0) 0 0 / 100% env(safe-area-inset-top) no-repeat,
+    linear-gradient(var(--bg) 0 0) 0 calc(var(--sky) + 6px) / 100% 100% no-repeat,
+    var(--world) var(--at) calc(var(--sky) - var(--tall-land) + 8px) / auto var(--tall-land) repeat-x,
+    var(--glow) 0 0 / 100% calc(var(--sky) + 6px) no-repeat;
+}
 :root[data-look='paper'] .hero::before {
   content: none;
 }
-:root[data-look='paper'] .hero::after {
-  inset: auto 0 0;
-  height: 76px;
-  border-top: 4px solid light-dark(#ffffff, #cfc3a9);
-  background: var(--fibre) 0 0 / 560px, var(--bg);
+:root[data-look='paper'] .hero__rooms {
+  /* it is made taller than what is seen of it: the room that is kept free above and below is cut off, and the bookcase is larger */
+  --above: 44px;
+  --below: 32px;
+  height: calc(100% + var(--above) + var(--below) - 4px);
+  margin-top: calc(-1 * var(--above));
+  clip-path: inset(var(--above) 1px calc(var(--below) + 3px) round 18px);
 }
-/* The name is a label, printed and pasted on. */
-:root[data-look='paper'] .wall__top h1,
-:root[data-look='paper'] .librarians__head > h1 {
-  width: fit-content;
-  margin: 0;
-  padding: 15px 23px 13px;
-  border: 1px solid transparent;
-  border-image: url('./paper/label.svg') 24 / 24px;
-  border-radius: 4px;
-  background: var(--pale) border-box;
-  color: var(--pale-ink);
-  font-size: 28px;
-  text-shadow: none;
-  box-shadow: 0 1px 2px rgb(10 7 5 / 0.4), 0 5px 14px rgb(10 7 5 / 0.3);
+/* The picture is a sheet as well: its cut edge. */
+:root[data-look='paper'] .hero::after {
+  inset: var(--sky) 14px 4px;
+  height: auto;
+  border: 3px solid light-dark(#fff, #ffe0b0);
+  border-radius: 18px;
+  background: none;
 }
 :root[data-look='paper'] .hero__choice {
-  bottom: 27px;
-  gap: 6px;
+  bottom: 14px;
+  gap: 2px;
+  padding: 4px;
+  overflow: visible;
+  border-radius: 16px;
+  background: light-dark(rgb(23 50 70 / 0.9), rgb(13 40 51 / 0.92));
 }
 :root[data-look='paper'] .hero__choice button {
-  color: var(--ink-2);
-  font-size: 16px;
-  font-weight: 400;
+  z-index: 0;
+  padding: 0 18px;
+  color: #f3e6d8;
   text-shadow: none;
 }
 :root[data-look='paper'] .hero__choice button[aria-selected='true'] {
-  color: var(--ink);
-  font-weight: 700;
+  color: #2b0e08;
 }
-:root[data-look='paper'] .hero__choice button[aria-selected='true']::after,
-:root[data-look='paper'] .nav a[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  inset: auto 12px 5px;
-  width: auto;
-  height: 6px;
-  margin: 0;
-  border-radius: 0;
-  background: var(--ribbon);
-  clip-path: none;
-  -webkit-mask: url('./paper/under.svg') 0 0 / 100% 100%;
-  mask: url('./paper/under.svg') 0 0 / 100% 100%;
+:root[data-look='paper'] .hero__choice button[aria-selected='true']::after {
+  z-index: -1;
+  inset: 0;
+  height: auto;
+  border-radius: 12px;
+  background: #ffe6b4;
 }
-@media (min-width: 640px) {
-  :root[data-look='paper'] .hero::after {
-    content: none;
-  }
-  :root[data-look='paper'] .hero__choice {
-    padding-inline: 8px;
-    border-radius: 8px;
-    background: var(--card);
-  }
-}
-
-/* ------------------------------------------------------ what is written on: ruled cards */
-
 :root[data-look='paper'] .search {
-  border-radius: var(--round);
-  background:
-    linear-gradient(90deg, transparent 47px, var(--margin-red) 47px 48.5px, transparent 48.5px),
-    var(--card);
-  box-shadow: 0 0 0 1px light-dark(transparent, #48433c), 0 1px 2px var(--shade), 0 4px 12px var(--shade);
+  height: 58px;
+  border-radius: 18px;
+  background: light-dark(#ffffff, #1b4a59);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .search--small {
+  height: auto;
 }
 :root[data-look='paper'] .search > svg {
-  left: 13px;
+  left: 19px;
+  color: var(--action);
 }
 :root[data-look='paper'] .search input[type='search'] {
-  padding-left: 61px;
-  border: 0;
-  background: none;
-  box-shadow: none;
+  padding-left: 54px;
+}
+:root[data-look='paper'] .search button {
+  right: 7px;
 }
 :root[data-look='paper'] .search:focus-within {
-  outline: 2px solid light-dark(#26355c, #cfc3a9);
-  outline-offset: 1px;
+  outline: 3px solid var(--action);
 }
-:root[data-look='paper'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), select) {
-  border: 0;
-  background: linear-gradient(var(--line), var(--line)) 14px calc(100% - 9px) / calc(100% - 28px) 1.5px no-repeat, var(--card);
-  color: var(--ink);
-  box-shadow: 0 0 0 1px light-dark(#dfe5e8, #48433c), 0 1px 2px var(--shade);
+:root[data-look='paper'] .wall--room .wall__search {
+  margin-top: 12px;
 }
-/* Ruled, and the lines go along with what you write. */
-:root[data-look='paper'] textarea {
-  border: 0;
-  background:
-    linear-gradient(var(--card), var(--card)) 0 0 / 100% 12px no-repeat local,
-    repeating-linear-gradient(transparent 0 26px, var(--line) 26px 27px) 0 9px / 100% 27px local,
-    var(--card);
-  color: var(--ink);
-  box-shadow: 0 0 0 1px light-dark(#dfe5e8, #48433c), 0 1px 2px var(--shade);
-  line-height: 27px;
-}
-:root[data-look='paper'] :is(input, textarea, select):focus {
-  outline: 2px solid light-dark(#26355c, #cfc3a9);
-  outline-offset: 1px;
-}
-:root[data-look='paper'] .search input:focus,
-:root[data-look='paper'] .composer textarea:focus {
-  outline: none;
-}
-:root[data-look='paper'] ::placeholder {
-  opacity: 1;
-}
-
-:root[data-look='paper'] .typed input {
-  border-radius: var(--round);
-}
-
-/* ----------------------------------------------------------------- letters and stamps */
-
-/* Small, a stamp is a picture with a pale border, cut straight. */
-:root[data-look='paper'] :is(.face, .company__people img, .host--club .face) {
-  padding: 2.5px;
-  border-radius: 4px;
-  background: var(--pale);
-  box-shadow: 0 0 0 0.5px rgb(20 14 10 / 0.3), 0 1px 2px rgb(20 14 10 / 0.35);
-}
-:root[data-look='paper'] .face.is-speaking {
-  background: var(--ribbon-solid);
-  outline: 0;
-}
-/* An airmail letter: the stripes run along the bottom of it. */
-:root[data-look='paper'] :is(.wall__ask, .askrow) {
-  gap: 13px;
-  padding: 10px 12px 15px 11px;
-  border-radius: var(--round);
-  background:
-    repeating-linear-gradient(-45deg, light-dark(#c4544c, #a0544b) 0 9px, transparent 9px 15px, light-dark(#5877a8, #66828f) 15px 24px, transparent 24px 30px) 0 100% / 100% 5px no-repeat,
-    linear-gradient(light-dark(#f4eedd, #b3a68d) 0 0) 0 100% / 100% 5px no-repeat,
-    var(--card);
-  color: var(--ink);
-  box-shadow: 0 0 0 1px light-dark(transparent, #48433c), 0 1px 2px var(--shade), 0 4px 12px var(--shade);
-}
+/* Asking and the four ways to all the books: a card with four tabs that stand out from behind it. */
 :root[data-look='paper'] .wall__ask {
-  margin-top: 14px;
+  --behind: var(--card);
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  padding: 11px 16px 11px 12px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--sheet);
 }
-:root[data-look='paper'] .wall__ask small {
-  color: var(--ink-2);
+:root[data-look='paper'] .wall__ask b {
+  font: 400 20px/1.25 var(--title);
 }
-:root[data-look='paper'] .wall__ask > svg {
+:root[data-look='paper'] .wall__ask :is(small, svg) {
   color: var(--ink-2);
 }
 :root[data-look='paper'] .wall__ask.has-answer {
+  --behind: var(--ribbon-solid);
   background: var(--ribbon-solid);
-  color: #fff8ea;
+  color: #fff;
 }
 :root[data-look='paper'] .wall__ask.has-answer :is(small, svg) {
   color: inherit;
 }
+:root[data-look='paper'] .home > .wall:not(.wall--slim) {
+  padding-bottom: 0;
+}
+:root[data-look='paper'] .ways {
+  gap: 7px;
+  padding-inline: 10px;
+}
+:root[data-look='paper'] .ways a {
+  position: relative;
+  min-height: 68px;
+  padding-top: 13px;
+  border-radius: 0 0 16px 16px;
+  color: light-dark(#1a2a47, #fff3df);
+  font-weight: 600;
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .ways a:nth-child(1) {
+  background: light-dark(#f7c9bb, #8a3a2c);
+}
+:root[data-look='paper'] .ways a:nth-child(2) {
+  background: light-dark(#fbdf9d, #74551f);
+}
+:root[data-look='paper'] .ways a:nth-child(3) {
+  background: light-dark(#cbe2b4, #27655a);
+}
+:root[data-look='paper'] .ways a:nth-child(4) {
+  background: light-dark(#b8e0e4, #286080);
+}
+:root[data-look='paper'] .ways a:active {
+  filter: brightness(0.94);
+}
+:root[data-look='paper'] .home > .page {
+  margin-top: -12px;
+  padding-top: 0;
+}
+@media (max-width: 639px) {
+  :root[data-look='paper'] .hero {
+    height: calc(var(--sky) + clamp(206px, calc(var(--tall, 100dvh) * 0.335), 420px));
+  }
+}
+@media (min-width: 640px) {
+  :root[data-look='paper'] .home > .wall--room:not(.wall--slim) {
+    --gap: 112px;
+    padding-bottom: 96px;
+    background:
+      linear-gradient(var(--bg) 0 0) 0 100% / 100% 2px no-repeat,
+      linear-gradient(var(--wall) 0 0) 0 0 / 100% calc(100% - var(--gap) - 105px) no-repeat,
+      var(--ceiling) 0 calc(100% - var(--gap) + 44px) / 1200px 150px repeat-x,
+      var(--world) 20px calc(100% + 1px) / auto var(--tall-land) repeat-x,
+      var(--glow) no-repeat var(--bg);
+  }
+  :root[data-look='paper'] .hero {
+    padding: 22px 24px 0 8px;
+    background: none;
+  }
+  :root[data-look='paper'] .hero::after {
+    inset: 22px 24px 0 8px;
+  }
+  :root[data-look='paper'] .hero__rooms {
+    --above: 0px;
+    --below: 0px;
+    height: 100%;
+    -webkit-mask: none;
+    mask: none;
+  }
+  :root[data-look='paper'] .wall--room .wall__search {
+    margin-top: 0;
+  }
+  :root[data-look='paper'] .home > .page {
+    margin-top: 0;
+    padding-top: 22px;
+  }
+  :root[data-look='paper'] .ways {
+    padding-inline: 0;
+  }
+  :root[data-look='paper'] .ways a {
+    min-height: 52px;
+    padding-top: 0;
+    border-radius: 16px;
+  }
+}
+:root[data-look='paper'] .ask {
+  padding: 16px 16px 16px 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+/* The books stand on the stage of the theatre: cranes and stars on threads above them, and behind them a rabbit who is late. */
+:root[data-look='paper'] .walk {
+  height: clamp(204px, calc(var(--tall, 100dvh) * 0.31), 280px);
+  background:
+    linear-gradient(to top, var(--board) 44px, var(--board-edge) 44px 47px, rgb(0 0 0 / 0.22) 47px 50px, transparent 50px),
+    var(--hang) 50% 0 / 800px 130px repeat-x,
+    var(--world) -1943px calc(100% - 38px) / auto 220px repeat-x,
+    var(--glow) 0 -44px no-repeat var(--bg);
+}
+:root[data-look='paper'] .walk figcaption {
+  height: 44px;
+  background: none;
+  color: #fff3df;
+  font-size: 14.5px;
+  line-height: 44px;
+}
+:root[data-look='paper'] .walk figcaption span {
+  color: #f3d9cb;
+}
+:root[data-look='paper'] .volumes {
+  border-bottom: 6px solid var(--board);
+}
+:root[data-look='paper'] .volumes__own {
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='paper'] :is(.gap b, .seriescard > b) {
+  font: 400 18.5px/1.2 var(--title);
+}
 
-/* -------------------------------------------------------------------------- the bar */
+/* ------------------------------------------------------------- lists: sheets that lie over one another */
+
+:root[data-look='paper'] :is(.sets, .wides) {
+  display: grid;
+  gap: 0;
+}
+:root[data-look='paper'] :is(.set, .wide) {
+  position: relative;
+  min-height: 66px;
+  padding: 12px 14px 12px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .set:has(> .faces) {
+  padding-left: 14px;
+}
+/* The next one lies on the foot of the one before it. */
+:root[data-look='paper'] :is(.sets > .set, .wides > .wide):not(:last-child) {
+  min-height: 80px;
+  padding-bottom: 27px;
+  border-radius: 18px 18px 0 0;
+}
+:root[data-look='paper'] :is(.sets > .set, .wides > .wide):not(:first-child) {
+  margin-top: -15px;
+  box-shadow: var(--sheet), var(--under);
+}
+:root[data-look='paper'] :is(.set, .wide, .askrow, .ask, .where__find):active {
+  background: var(--soft);
+}
+:root[data-look='paper'] .set__text b,
+:root[data-look='paper'] .wide {
+  font-size: 16.5px;
+  font-weight: 650;
+}
+:root[data-look='paper'] .bookrow {
+  margin-bottom: 10px;
+  padding: 12px 16px 12px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .letter > :not(:last-child) .bookrow:last-child,
+:root[data-look='paper'] :is(.volume, .wishes li, .results__more, .devices li) {
+  border-bottom: 0;
+}
+:root[data-look='paper'] .bookrow__text b {
+  font: 400 18.5px/1.22 var(--title);
+}
+:root[data-look='paper'] .wishes li {
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .wishes li > :first-child {
+  margin: 0;
+}
+:root[data-look='paper'] .wishes .bookrow {
+  background: none;
+  box-shadow: none;
+}
+:root[data-look='paper'] .volume {
+  gap: 6px;
+}
+:root[data-look='paper'] .volume__number,
+:root[data-look='paper'] .gapset b,
+:root[data-look='paper'] .contents a {
+  font-weight: 400;
+}
+:root[data-look='paper'] .results {
+  padding-top: 46px;
+}
+:root[data-look='paper'] .results__perhaps {
+  padding: 6px 0 14px;
+  font-size: 24px;
+}
+:root[data-look='paper'] .letter > h2 {
+  margin-bottom: 3px; /* or it covers the cut edge of the first sheet */
+  padding-block: 6px;
+  color: var(--ribbon);
+  font-size: 27px;
+}
+@media (min-height: 561px) {
+  :root[data-look='paper'] .letters {
+    top: calc(138px + env(safe-area-inset-top)); /* under the cloud */
+  }
+}
+:root[data-look='paper'] .letters b {
+  border-radius: 16px 16px 4px 16px;
+  font-weight: 400;
+}
+:root[data-look='paper'] .writer {
+  padding-left: 18px;
+}
+:root[data-look='paper'] .writer .writer__name {
+  font: 400 18.5px/1.35 var(--title);
+}
+
+/* ------------------------------------------------------------- what can be touched */
+
+/* A ticket: its corners are clipped round where the browser can do that, and it lies on a second one. */
+:root[data-look='paper'] .button {
+  min-height: 52px;
+  padding-inline: 22px;
+  border-radius: 13px;
+  corner-shape: scoop;
+  font-weight: 650;
+}
+:root[data-look='paper'] .button:not(.button--soft, .button--dim, :disabled) {
+  box-shadow: 0 0 0 1.25px light-dark(#fff, #ffc4ad), 0 4px 0 light-dark(#86231a, #a83a24), -2px 8px 12px var(--shade);
+}
+:root[data-look='paper'] :is(.button--soft, .button--dim) {
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .button:active:not(:disabled) {
+  translate: 0 2px;
+}
+:root[data-look='paper'] .chips > * {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 13px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+  font-size: 15px;
+}
+:root[data-look='paper'] .chip {
+  min-height: 46px;
+  padding-inline: 16px;
+  border-radius: 13px;
+  font-size: 15px;
+}
+:root[data-look='paper'] .chips [aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='paper'] .chips cite {
+  font-style: normal;
+  font-family: var(--title);
+  font-size: 1.08em;
+  margin-inline: 0.12em 0.04em;
+}
+:root[data-look='paper'] .chips--row {
+  margin-block: -8px;
+  padding-block: 8px 14px; /* room for the shadow in a strip that scrolls */
+}
+:root[data-look='paper'] .choice {
+  padding: 5px;
+  border-radius: 17px;
+  background: var(--slot);
+  box-shadow: var(--slot-in);
+}
+:root[data-look='paper'] .choice button {
+  min-height: 45px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+:root[data-look='paper'] .choice button[aria-pressed='true'] {
+  background: light-dark(#fff, #ffe6b4);
+  color: light-dark(#1a2a47, #0f2c38);
+  box-shadow: 0 0 0 1.25px light-dark(#fff, #fff3df), -1px 3px 6px var(--shade);
+}
+:root[data-look='paper'] .orders .choice {
+  background: light-dark(#74bccc, #081d26);
+}
+:root[data-look='paper'] .orders .choice button:not([aria-pressed='true']) {
+  color: var(--on-wall);
+}
+:root[data-look='paper'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select) {
+  min-height: 54px;
+  padding: 14px 18px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select):focus {
+  border-color: var(--action);
+}
+:root[data-look='paper'] .switch input {
+  background: light-dark(#a9bfc6, #4d6d79);
+}
+:root[data-look='paper'] .switch input:checked {
+  background: light-dark(#23797c, #3f9490);
+}
+:root[data-look='paper'] .askrow {
+  --behind: var(--card);
+  padding: 12px 16px 12px 12px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+  font-size: 16.5px;
+}
+:root[data-look='paper'] .askrow .faces {
+  --behind: var(--card);
+}
+:root[data-look='paper'] .face {
+  border-radius: 50%;
+}
+:root[data-look='paper'] .badge {
+  background: #226f72;
+}
+:root[data-look='paper'] :is(.badge.is-gap, .badge.is-wish) {
+  background: var(--ribbon-solid);
+}
+
+/* ------------------------------------------------------- the bar is the front of the sea */
 
 :root[data-look='paper'] .nav {
   border: 0;
-  background-color: var(--card);
-  box-shadow: 0 -4px 14px var(--shade);
-}
-:root[data-look='paper'] .nav a {
-  gap: 2px;
-  padding-bottom: 9px;
-  color: var(--ink-2);
-  font-size: 13.5px;
-  font-weight: 400;
-  line-height: 1.25;
-}
-:root[data-look='paper'] .nav a[aria-current='page'] {
-  color: var(--ink);
-  font-weight: 700;
-}
-:root[data-look='paper'] .nav a[aria-current='page']::before,
-:root[data-look='paper'] .nav a:has(.nav__badge)[aria-current='page']::before {
-  inset: auto 50% 6px;
-  width: 46px;
-  height: 5px;
-  margin: 0;
-  translate: -50%;
-}
-:root[data-look='paper'] .nav__ask > span,
-:root[data-look='paper'] .nav__ask[aria-current='page'] > span {
-  border-radius: 0;
-  background: none;
+  background: var(--sea);
   box-shadow: none;
 }
-:root[data-look='paper'] .nav__ask .face {
-  padding: 3px;
-  border-radius: 5px;
-  box-shadow: 0 0 0 0.5px rgb(20 14 10 / 0.35), 0 2px 7px rgb(20 14 10 / 0.45);
+:root[data-look='paper'] .nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 calc(100% - 10px);
+  height: 26px;
+  background: var(--bar) 50% 0 / 240px 26px repeat-x;
+  pointer-events: none;
+}
+:root[data-look='paper'] .nav a {
+  gap: 5px;
+  color: var(--on-sea-2);
+  font-weight: 500;
+}
+:root[data-look='paper'] .nav a[aria-current='page'] {
+  color: var(--on-sea);
+  font-weight: 650;
+}
+:root[data-look='paper'] .nav a:not(.nav__ask) > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+:root[data-look='paper'] .nav a:not(.nav__ask)[aria-current='page'] > span {
+  color: #2b0e08;
+}
+/* Where you are, the sun has come up out of the waves. */
+:root[data-look='paper'] .nav a:not(.nav__ask)[aria-current='page']::before {
+  inset: auto;
+  top: calc(50% - 35px);
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 -22px;
+  border-radius: 0;
+  background: var(--seal) 50% / contain no-repeat;
+  clip-path: none;
 }
 :root[data-look='paper'] .nav__badge {
-  background: var(--ribbon-solid);
-  color: #fff8ea;
+  z-index: 2;
 }
-@media (max-width: 899px) {
-  :root[data-look='paper'] .nav {
-    border-top: 3px solid light-dark(#e4dcc8, #a8967c);
+:root[data-look='paper'] .nav__ask > span {
+  position: relative;
+  min-width: 58px;
+  height: 58px;
+  margin-top: -31px;
+  border-radius: 29px;
+  background: var(--sea);
+  box-shadow: 0 0 0 3.5px light-dark(#fff, #ffe0b0), -2px 6px 10px 3px rgb(3 10 15 / 0.38);
+}
+:root[data-look='paper'] .nav__ask[aria-current='page'] > span {
+  box-shadow: 0 0 0 4.5px light-dark(#ffd45c, #ffe6b4), -2px 6px 10px 3px rgb(3 10 15 / 0.38);
+}
+@media (min-width: 900px) {
+  :root[data-look='paper'] .nav::before {
+    content: none;
+  }
+  :root[data-look='paper'] .nav__ask > span {
+    margin-top: 0;
   }
 }
 
-/* ------------------------------------------------------------------ buttons and choices */
+/* --------------------------------------------------------------------------- sheets */
 
-/* A button is a label: a fine line is printed inside its edge. */
-:root[data-look='paper'] .button {
-  border-radius: 9px;
-  background: var(--action);
-  color: var(--on-action);
-  font-weight: 700;
-  box-shadow: inset 0 0 0 3px var(--action), inset 0 0 0 4px color-mix(in srgb, var(--on-action) 38%, transparent), 0 1px 2px var(--shade), 0 3px 8px var(--shade);
+:root[data-look='paper'] .sheet::backdrop {
+  background: light-dark(rgb(16 40 60 / 0.58), rgb(3 10 15 / 0.7));
 }
-:root[data-look='paper'] .button--soft,
-:root[data-look='paper'] .button--dim {
-  background: none;
-  color: inherit;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 50%, transparent);
+:root[data-look='paper'] .sheet__panel {
+  padding-inline: 20px;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -2px 0 light-dark(#fff, #ffe0b0), 0 -10px 26px rgb(3 10 15 / 0.4);
 }
-:root[data-look='paper'] .button:disabled {
-  background: none;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 50%, transparent);
-  opacity: 0.6;
+:root[data-look='paper'] .sheet__panel > header {
+  padding-top: 18px;
 }
-:root[data-look='paper'] .button--bad {
-  background: var(--ribbon-solid);
-  color: #fff8ea;
-  box-shadow: inset 0 0 0 3px var(--ribbon-solid), inset 0 0 0 4px rgb(255 248 234 / 0.4);
+:root[data-look='paper'] .sheet__panel > header h2 {
+  font-size: 28px;
+  line-height: 1.12;
 }
-:root[data-look='paper'] :is(.chips > *, .chip, .actions button, .chat__trouble button) {
-  border-radius: 9px;
+:root[data-look='paper'] .menu {
+  gap: 0;
+  padding: 2px 2px 8px;
+}
+:root[data-look='paper'] .menu > * {
+  position: relative;
+  min-height: 60px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 18px;
   background: var(--card);
-  color: var(--ink);
-  font-weight: 400;
-  box-shadow: 0 0 0 1px light-dark(#d3dbe0, #514c45), 0 1px 3px var(--shade);
+  box-shadow: var(--sheet);
+  font-weight: 600;
 }
-:root[data-look='paper'] :is(.chips > *, .chip) {
-  font-size: 15px;
+:root[data-look='paper'] .menu > :not(:last-child) {
+  min-height: 73px;
+  padding-bottom: 15px;
+  border-radius: 18px 18px 0 0;
 }
-:root[data-look='paper'] :is(.chips [aria-pressed='true'], .chip[aria-pressed='true'], .actions .is-main) {
-  background: var(--pick);
-  color: var(--on-pick);
-  box-shadow: none;
+:root[data-look='paper'] .menu > :not(:first-child) {
+  margin-top: -15px;
+  box-shadow: var(--sheet), var(--under);
 }
-:root[data-look='paper'] .chip.chip--main {
-  background: var(--action);
-  color: var(--on-action);
-  box-shadow: 0 1px 3px var(--shade);
+:root[data-look='paper'] .toasts {
+  margin-bottom: 18px; /* clear of the face */
 }
-:root[data-look='paper'] .chips small {
-  opacity: 0.85;
+:root[data-look='paper'] .toast {
+  border-radius: 16px;
+  padding: 14px 20px;
+  background: light-dark(#1d4f69, #1f5f74);
+  color: #fff6e8;
+  box-shadow: 0 0 0 1.25px light-dark(#fff, #ffe0b0), 0 8px 24px rgb(3 10 15 / 0.5);
 }
-:root[data-look='paper'] .chips--row {
-  padding-block: 2px 5px; /* room for the edge of a card in a strip that scrolls */
-}
-:root[data-look='paper'] .wished span.chip {
-  background: none;
-  box-shadow: none;
-}
-:root[data-look='paper'] .actions button {
-  font-size: 14.5px;
-}
-:root[data-look='paper'] .actions button svg {
-  color: var(--ink-2);
-}
-:root[data-look='paper'] :is(.choice, .scanfor) {
-  gap: 3px;
-  padding: 4px;
-  border-radius: var(--round);
-  background: light-dark(rgb(27 38 69 / 0.09), rgb(12 9 7 / 0.3));
-  color: inherit;
-  box-shadow: none;
-}
-:root[data-look='paper'] :is(.choice button, .scanfor a) {
-  border-radius: 7px;
-  color: inherit;
-  font-size: 15px;
-  font-weight: 400;
-}
-:root[data-look='paper'] :is(.choice button[aria-pressed='true'], .scanfor a[aria-current='page']) {
-  background: var(--pick);
-  color: var(--on-pick);
-  font-weight: 700;
-  box-shadow: 0 1px 3px var(--shade);
-}
-:root[data-look='paper'] :is(.textlink, .where > p a, .section > header a) {
-  text-decoration: underline 1.5px color-mix(in srgb, var(--ribbon) 80%, transparent);
-  text-underline-offset: 5px;
-}
-:root[data-look='paper'] .switch input {
-  background: var(--soft);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 60%, transparent);
-}
-:root[data-look='paper'] .switch input::before {
-  background: light-dark(#fff, #d8ccb4);
-}
-:root[data-look='paper'] .switch input:checked {
-  background: var(--pick);
-  box-shadow: none;
-}
-:root[data-look='paper'] .switch input:checked::before {
-  background: light-dark(#fff, #242220);
-}
-:root[data-look='paper'] .stepper .round {
-  border-radius: 9px;
-}
-
-/* --------------------------------------------------------------------- the lists */
-
-:root[data-look='paper'] .section > header h2 {
-  font-size: 22px;
-}
-:root[data-look='paper'] .section > header a {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 400;
-}
-/* The guides that stand out of a drawer of cards, all of one kind of card. */
-:root[data-look='paper'] .ways {
-  gap: 6px;
-  border-bottom: 3px solid light-dark(#cdb98a, #7d6d52);
-}
-:root[data-look='paper'] .ways a {
-  min-height: 46px;
-  padding-top: 3px;
-  border-radius: 11px 11px 0 0;
-  background: light-dark(#f1e4c2, #4d4435);
-  color: var(--ink);
-  font-size: 15.5px;
-  font-weight: 400;
-  box-shadow: inset 0 1.5px 0 light-dark(#fff9e8, #75664d);
-}
-/* A card out of the catalogue: a red line under what it is about, blue ones under the rest. */
-:root[data-look='paper'] .page > :is(.section:has(> .wides, > .sets, > .bookrow), .sets) {
-  margin-inline: -4px;
-}
-:root[data-look='paper'] :is(.section:has(> .wides, > .sets, > .bookrow), .page > .sets, .empty) {
-  padding: 15px 16px 5px;
-  border-radius: 12px;
-  background: var(--fibre) 0 0 / 560px, var(--card);
-  box-shadow: 0 0 0 1px light-dark(transparent, #3e3a34), 0 1px 2px var(--shade), 0 5px 16px var(--shade);
-}
-:root[data-look='paper'] .page > .sets {
-  padding-top: 2px;
-}
-:root[data-look='paper'] .section:has(> .wides, > .sets, > .bookrow) > header,
-:root[data-look='paper'] .empty h2 {
-  margin: 0 -16px;
-  padding: 0 16px 10px;
-  border-bottom: 1.5px solid var(--margin-red);
-}
-:root[data-look='paper'] .section > :is(.wides, .sets) > :first-child {
-  border-top: 0;
-}
-:root[data-look='paper'] :is(.section, .page) > :is(.wides, .sets) > :last-child {
-  border-bottom: 0;
-}
-:root[data-look='paper'] main .empty {
-  width: min(480px, 100% - 28px);
-  max-width: none;
-  margin: 5vh auto;
-  padding-bottom: 18px;
-}
-:root[data-look='paper'] main .page .empty {
-  width: auto;
-  margin: 2vh -4px;
-}
-:root[data-look='paper'] .empty .buttons > .button {
-  padding-inline: 14px; /* three beside each other */
-}
-:root[data-look='paper'] .walk figcaption {
-  color: #f6ecd6;
-  font-size: 14.5px;
-}
-:root[data-look='paper'] .walk figcaption span {
-  color: #e8dcc4;
-}
-:root[data-look='paper'] :is(.ask, .where__find, .copies :is(a, button), .found .bookrow) {
-  border-radius: var(--round);
-  background: var(--card);
-  box-shadow: 0 0 0 1px light-dark(transparent, #48433c), 0 1px 2px var(--shade), 0 3px 10px var(--shade);
-}
-:root[data-look='paper'] .volumes__own,
-:root[data-look='paper'] .mentioned__thing {
-  color: var(--on-wall);
-}
-
-/* ------------------------------------------------------------------------ a book */
-
-:root[data-look='paper'] .book__by a {
-  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
-}
-/* Stamped on it: it isn't here. */
-:root[data-look='paper'] .where__away {
-  border: 2px solid var(--ribbon);
-  border-radius: 7px;
-  background: none;
-  color: var(--ribbon) !important;
-  font-size: 15px;
-  padding: 4px 12px;
-}
-:root[data-look='paper'] .badge {
-  background: var(--pick);
-  color: var(--on-pick);
-}
-:root[data-look='paper'] .badge:is(.is-gap, .is-wish) {
+:root[data-look='paper'] .toast--bad {
   background: var(--ribbon-solid);
+}
+:root[data-look='paper'] .toast button {
+  color: #ffd45c;
+}
+:root[data-look='paper'] .toast--bad button {
   color: #fff;
 }
-:root[data-look='paper'] .stars svg {
-  stroke-width: 1.4;
+@media (min-width: 900px) {
+  :root[data-look='paper'] .sheet__panel {
+    border-radius: 26px;
+  }
 }
 
-:root[data-look='paper'] .place__line {
-  stroke: #fbf0d6;
-}
+/* --------------------------------------------------------------------------- a book */
 
-/* -------------------------------------------------------------------- the letters */
-
-:root[data-look='paper'] .mine p {
-  padding: 11px 16px;
-  border-radius: 12px 12px 3px 12px;
-  background: var(--mine);
-  color: var(--on-mine);
-  box-shadow: 0 1px 2px var(--shade), 0 3px 9px var(--shade);
+/* A train goes over the viaduct behind it. */
+:root[data-look='paper'] .wall--book {
+  --at: -790px;
+  --drift: -110px;
+  padding-bottom: 26px;
 }
-:root[data-look='paper'] .mine > img {
-  border: 5px solid var(--pale);
-  border-radius: 4px;
+:root[data-look='paper'] .book__name {
+  padding-bottom: calc(var(--gap) + 18px); /* the words stay on the cloud */
 }
-:root[data-look='paper'] .said__who b {
-  font-size: 16px;
+:root[data-look='paper'] .book__head h1 {
+  font-size: min(clamp(24px, 12vw - 12px, 46px), 100cqi / (0.52 * var(--letters)));
+  line-height: 1.08;
 }
-:root[data-look='paper'] .mentioned a,
-:root[data-look='paper'] .said .mentioned a,
-:root[data-look='paper'] .wished li {
-  border-radius: var(--round);
-  background: linear-gradient(var(--margin-red), var(--margin-red)) 0 6px / 100% 1px no-repeat, var(--card);
-  box-shadow: 0 0 0 1px light-dark(transparent, #48433c), 0 1px 2px var(--shade), 0 3px 9px var(--shade);
+:root[data-look='paper'] :is(.book__subtitle, .inhand__from) {
+  font-weight: 400;
 }
-:root[data-look='paper'] .said .mentioned {
-  padding-bottom: 8px; /* the shadow of the cards */
+:root[data-look='paper'] .book__by a {
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
-:root[data-look='paper'] .said .mentioned a {
-  min-height: 60px;
-  padding-top: 11px;
+:root[data-look='paper'] .wall--thing {
+  --at: -270px;
+  padding-bottom: calc(var(--gap) + 34px);
 }
-:root[data-look='paper'] .wished li {
-  padding-top: 13px;
+:root[data-look='paper'] .wall--thing h1 {
+  font-size: clamp(30px, 9vw, 44px);
 }
-:root[data-look='paper'] .composer {
-  border-radius: 12px;
+:root[data-look='paper'] .figure p {
+  font-style: normal;
+}
+:root[data-look='paper'] .where h2 {
+  font-size: 28px;
+  line-height: 1.14;
+}
+:root[data-look='paper'] .where > p {
+  margin-top: 8px;
+}
+:root[data-look='paper'] .where__find {
+  padding: 15px 16px 15px 18px;
+  border-radius: 18px;
   background: var(--card);
-  box-shadow: 0 0 0 1px light-dark(#dfe5e8, #514c45), 0 1px 2px var(--shade), 0 4px 12px var(--shade);
+  box-shadow: var(--sheet);
 }
-:root[data-look='paper'] .composer:focus-within {
-  box-shadow: 0 0 0 2px light-dark(#26355c, #cfc3a9);
+:root[data-look='paper'] .actions button {
+  gap: 6px;
+  padding: 14px 4px 12px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
 }
-:root[data-look='paper'] .composer textarea {
-  background: none;
-  box-shadow: none;
-  line-height: 1.4;
+:root[data-look='paper'] .actions button svg {
+  color: var(--ribbon);
 }
-:root[data-look='paper'] :is(.composer__go, .chat__down) {
-  border-radius: 9px;
+:root[data-look='paper'] :is(.place, .unitphoto) {
+  background: #0a1a22;
 }
-:root[data-look='paper'] .composer__go:disabled {
-  background: none;
-  color: var(--ink);
+:root[data-look='paper'] .place.is-waiting::before {
+  background: linear-gradient(180deg, transparent 31%, #215567 31% 33%, transparent 33% 64%, #215567 64% 66%, transparent 66%);
 }
-:root[data-look='paper'] .chat__room button {
-  border-radius: 5px;
+:root[data-look='paper'] .about p {
+  font: 400 16.5px/1.64 var(--ui);
 }
-/* A stamp that is still in its sheet: the holes are there, the edge is straight. */
-:root[data-look='paper'] .opening__print,
-:root[data-look='paper'] .cast__art img {
-  --hole: light-dark(#d5cdb8, #a3967e);
-  padding: 13px;
-  border-radius: 5px;
-  background:
-    linear-gradient(var(--pale), var(--pale)) 50% / calc(100% - 15px) calc(100% - 15px) no-repeat,
-    radial-gradient(circle, var(--hole) 1.2px, transparent 1.8px) 0 0 / 7.5px 7.5px round,
-    var(--pale);
-  box-shadow: 0 1px 2px var(--shade), 0 8px 20px var(--shade);
+:root[data-look='paper'] .stars button[aria-pressed='true'] {
+  color: light-dark(#c07a0c, #ffe6b4);
 }
-:root[data-look='paper'] .opening__print {
+:root[data-look='paper'] .copies :is(a, button) {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .shelfview {
+  background: linear-gradient(to top, var(--board) 16px, var(--board-edge) 16px 18px, transparent 18px), var(--hang) 50% 0 / 800px 130px repeat-x, var(--glow) no-repeat var(--bg);
+}
+:root[data-look='paper'] :is(.changed, .closer) {
+  background: var(--hang) 50% 0 / 800px 130px repeat-x, var(--glow) no-repeat var(--bg);
+}
+:root[data-look='paper'] .found .bookrow {
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------- drawings */
+
+:root[data-look='paper'] .drawing__case {
+  fill: light-dark(#234760, #081820);
+}
+:root[data-look='paper'] .drawing--pine .drawing__case {
+  fill: light-dark(#c07a4e, #8a5548);
+}
+:root[data-look='paper'] .drawing__shelf {
+  fill: light-dark(#e2eef0, #2b5361);
+}
+:root[data-look='paper'] :is(.drawing__shelf.is-button:hover, .drawing__shelf:focus-visible) {
+  fill: light-dark(#c3dde2, #3d6c7b);
+}
+:root[data-look='paper'] .fronthint__shelf {
+  fill: #2b5361;
+}
+/* The app has these two shades by heart: blue and sand. Here they are sea-green and apricot paper: the red in them tells how far along a shade is. */
+:root[data-look='paper'] .drawing__shelf[style*='color-mix'] {
+  filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1.322 0 0 0 -0.243 -0.092 0 0 0 0.789 -0.356 0 0 0 0.882 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#p");
+}
+:root[data-look='paper'] .key span:first-child > i {
+  background: #7fbcae !important;
+}
+:root[data-look='paper'] .key span:nth-child(2) > i {
+  background: #f2b48f !important;
+}
+:root[data-look='paper'] .key i {
+  border-radius: 4px;
+  box-shadow: 0 0 0 1.25px var(--cut);
+}
+
+/* ------------------------------------------------------------------- the librarians */
+
+/* Before anything is said: the face is the lamp in the middle of the theatre. Clouds stand round it, each with an opening, and the sea lies in front. */
+:root[data-look='paper'] .chat:has(.opening) .chat__top {
+  z-index: 2;
+}
+:root[data-look='paper'] .chat__top {
   position: relative;
-  padding: 15px;
+  background: var(--wall);
+  color: var(--on-wall);
 }
-/* The post has been: two rings and the waves beside them. */
-:root[data-look='paper'] .opening__print::after {
+:root[data-look='paper'] .chat:not(:has(.opening)) .chat__top {
+  z-index: 2;
+}
+:root[data-look='paper'] .chat__who small {
+  color: var(--on-wall-2);
+}
+:root[data-look='paper'] .chat__who h1 {
+  font-size: clamp(20px, 5.2vw, 23px);
+}
+:root[data-look='paper'] .opening {
+  position: relative;
+  isolation: isolate;
+  align-content: start;
+  overflow: clip;
+  overflow-clip-margin: 60px;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+:root[data-look='paper'] .opening h2 {
+  position: relative;
+  margin-top: 40px;
+  font-size: 34px;
+  line-height: 1.05;
+}
+:root[data-look='paper'] .opening h2::before,
+:root[data-look='paper'] .opening h2::after {
   content: '';
   position: absolute;
-  top: 8%;
-  left: 74%;
-  width: 118px;
-  height: 57px;
-  background: light-dark(#26355c, #e9dfc8);
-  opacity: 0.8;
-  -webkit-mask: url('./paper/postmark.svg') 0 0 / 100% 100%;
-  mask: url('./paper/postmark.svg') 0 0 / 100% 100%;
-  rotate: -9deg;
+  left: 50%;
+  width: 100vw;
+  translate: -50%;
+  pointer-events: none;
 }
+:root[data-look='paper'] .opening h2::before {
+  z-index: 1;
+  bottom: calc(100% + 1px);
+  height: 200px;
+  background: linear-gradient(var(--bg) 0 0) 0 100% / 100% 2px no-repeat, var(--cove) 50% calc(100% + 1px) / auto 200px repeat-x;
+}
+:root[data-look='paper'] .opening h2::after {
+  z-index: -1;
+  bottom: calc(100% + 6px);
+  height: 620px;
+  background: linear-gradient(to top, transparent 290px, var(--wall) 290px), var(--ring) 50% calc(100% + 128px) / 900px 420px no-repeat, var(--wall);
+}
+:root[data-look='paper'] .opening > p {
+  line-height: 1.45;
+}
+:root[data-look='paper'] .opening .chips {
+  gap: 9px;
+  margin-top: 6px;
+}
+:root[data-look='paper'] .opening .chips > * {
+  padding-block: 8px;
+  line-height: 1.35;
+}
+:root[data-look='paper'] .opening__print,
+:root[data-look='paper'] .opening:has(.earlier) .opening__print {
+  width: min(54vw, 29dvh, 270px);
+  margin: 34px 0 -2px;
+  padding: 5px;
+  border-radius: 50%;
+  background: light-dark(#fff, #fff0d0);
+  box-shadow: -3px 5px 0 rgb(3 10 15 / 0.12), -5px 10px 14px rgb(3 10 15 / 0.24);
+  rotate: 0deg;
+}
+:root[data-look='paper'] .opening:has(.earlier) .opening__print {
+  width: min(39vw, 18dvh, 220px);
+}
+@media (max-height: 720px) {
+  :root[data-look='paper'] .opening .opening__print,
+  :root[data-look='paper'] .opening:has(.earlier) .opening__print {
+    width: min(34vw, 18dvh);
+  }
+  :root[data-look='paper'] .opening h2 {
+    font-size: 30px;
+  }
+}
+:root[data-look='paper'] .opening__print img {
+  border-radius: 50%;
+}
+:root[data-look='paper'] .opening__book {
+  margin: 26px 0 26px;
+}
+:root[data-look='paper'] .opening__book .faces {
+  z-index: 2;
+}
+:root[data-look='paper'] .earlier {
+  margin-top: 14px;
+}
+:root[data-look='paper'] .earlier h3 {
+  margin-bottom: 9px;
+  color: var(--ink);
+  font-size: 22px;
+}
+:root[data-look='paper'] .earlier li {
+  margin-bottom: 10px;
+  padding: 4px 14px 4px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
+}
+/* The club has a room of its own: it stands behind the hem of the cloud. */
 :root[data-look='paper'] .opening__room {
   margin-bottom: 0;
-  border-bottom: 4px solid light-dark(#ffffff, #cfc3a9);
   -webkit-mask-image: none;
   mask-image: none;
 }
-:root[data-look='paper'] .earlier .faces .face {
-  box-shadow: 0 0 0 0.5px rgb(20 14 10 / 0.3);
+:root[data-look='paper'] .opening__room ~ h2 {
+  margin-top: 14px;
+}
+:root[data-look='paper'] .opening__room ~ h2::before {
+  z-index: 1;
+  bottom: calc(100% + 20px);
+  height: 26px;
+  background: var(--shore) 50% 0 / 240px 26px repeat-x;
+}
+:root[data-look='paper'] .opening__room ~ h2::after {
+  content: none;
 }
 
-/* ---------------------------------------------------------------- choosing who it is */
-
-:root[data-look='paper'] .librarians__head > h1 {
-  max-width: 330px;
-  margin: 0 0 16px var(--side);
-  font-size: 26px;
+/* Talking */
+:root[data-look='paper'] .chat:not(:has(.opening)) .chat__said {
+  padding-top: 44px;
 }
-:root[data-look='paper'] .librarians__head .round,
-:root[data-look='paper'] .cast__hear {
-  background: var(--pale);
-  color: var(--pale-ink);
-  box-shadow: 0 1px 4px rgb(10 7 5 / 0.45);
+:root[data-look='paper'] .mine p {
+  padding: 12px 17px;
+  border-radius: 18px 18px 4px 18px;
+  background: light-dark(#1f6580, #8a3a2c);
+  color: #fff6e8;
+  box-shadow: var(--sheet);
+  font-size: 16.5px;
 }
-:root[data-look='paper'] .librarians__head .round {
-  border-radius: 9px;
+:root[data-look='paper'] .mine > img {
+  border-radius: 14px;
+  box-shadow: var(--sheet);
 }
-:root[data-look='paper'] .cast__hear {
-  top: 9px;
-  right: 9px;
+:root[data-look='paper'] .said > div > p {
+  font: 400 16.5px/1.6 var(--ui);
 }
-:root[data-look='paper'] .cast__art {
-  margin-bottom: 13px;
+:root[data-look='paper'] .said__who b {
+  font: 400 18.5px/1.2 var(--title);
+  color: light-dark(color-mix(in oklab, var(--cloth), #1a2a47 38%), color-mix(in oklab, var(--cloth), #ffe9d6 62%));
 }
-:root[data-look='paper'] .cast .is-chosen img {
-  outline: 3px solid var(--ribbon);
-  outline-offset: 2.5px;
+:root[data-look='paper'] .mentioned a,
+:root[data-look='paper'] .said .mentioned a {
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sheet);
 }
-:root[data-look='paper'] .cast small {
-  font-size: 14.5px;
+:root[data-look='paper'] .said .mentioned a {
+  padding: 8px 17px 8px 11px;
 }
-/* The same stamps, small, in the sheet that asks who you want to talk to. */
-:root[data-look='paper'] .company__people img {
-  opacity: 0.72;
+:root[data-look='paper'] .said .mentioned {
+  padding: 4px 4px 12px;
 }
-:root[data-look='paper'] .company__people [aria-pressed='true'] img {
-  opacity: 1;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4.5px var(--ribbon);
+:root[data-look='paper'] .mentioned b {
+  font-weight: 400;
 }
-:root[data-look='paper'] .company__people svg {
-  background: var(--ribbon-solid);
-  color: #fff;
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  :root[data-look='paper'] .librarians__head > h1 {
-    align-self: start;
-    max-width: none;
-    margin: -52px 0 0 calc(max(8px, (100% - 760px) / 2 + 8px) + 54px);
-    padding: 6px 18px 3px;
-    border-image-width: 12px;
-    font-size: 20px;
-    line-height: 32px;
-  }
-  :root[data-look='paper'] .opening__print::after {
-    content: none; /* beside it are the questions */
-  }
-}
-
-/* --------------------------------------------------------------------- the camera */
-
-:root[data-look='paper'] :is(.lens:not(.is-open), .shooting) {
-  background: var(--fibre) 0 0 / 560px, var(--bg);
+:root[data-look='paper'] .mentioned__thing {
+  border-radius: 50%;
+  background: var(--soft);
   color: var(--ink);
 }
-:root[data-look='paper'] :is(.lens:not(.is-live, .is-open), .shooting) .finder:not(:has(.is-on)) {
-  background: none;
-  color: inherit;
+:root[data-look='paper'] .wished li {
+  padding: 11px 12px;
+  border-radius: 16px;
+  box-shadow: var(--sheet);
 }
-:root[data-look='paper'] :is(.lens:not(.is-live, .is-open), .shooting) .finder:not(:has(.is-on)) .finder__top {
+:root[data-look='paper'] .fresh {
+  border: 0;
+}
+:root[data-look='paper'] .fresh .topic {
+  font: 400 23px/1.2 var(--title);
+}
+:root[data-look='paper'] .composer {
+  padding: 7px;
+  border-radius: 20px;
+  background: light-dark(#ffffff, #1b4a59);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .composer:focus-within {
+  box-shadow: 0 0 0 2.5px var(--action);
+}
+:root[data-look='paper'] .composer textarea {
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 0;
   background: none;
+  box-shadow: none;
+}
+:root[data-look='paper'] .composer__go {
+  border-radius: 14px;
+}
+:root[data-look='paper'] .composer__photo img {
+  border-radius: 12px;
+}
+:root[data-look='paper'] .chat__foot {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 38px; /* clear of the face in the bar */
+}
+:root[data-look='paper'] .chat__foot::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 20px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+:root[data-look='paper'] .chat__room button {
+  border-radius: 50%;
+}
+:root[data-look='paper'] .chat__down {
+  border-radius: 14px;
+  background: var(--action);
+  color: var(--on-action);
+  box-shadow: 0 3px 12px rgb(3 10 15 / 0.45);
+}
+
+/* Choosing them */
+:root[data-look='paper'] .librarians__head {
+  position: relative;
+}
+:root[data-look='paper'] .librarians__head > .clubroom {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root[data-look='paper'] .librarians__head > .clubroom {
+  box-shadow: none;
+}
+:root[data-look='paper'] .librarians__head > h1 {
+  position: relative;
+}
+:root[data-look='paper'] .librarians__head > h1::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 6px);
+  left: 50%;
+  width: 100vw;
+  height: 26px;
+  background: var(--shore) 50% 0 / 240px 26px repeat-x;
+  translate: -50%;
+  pointer-events: none;
+}
+:root[data-look='paper'] .librarians__head .round {
+  background: var(--wall);
+  color: var(--on-wall);
+  box-shadow: 0 0 0 1.25px var(--cut);
+}
+:root[data-look='paper'] .cast {
+  gap: 30px 18px;
+}
+:root[data-look='paper'] .cast__art {
+  margin-bottom: 14px;
+}
+:root[data-look='paper'] .cast__art img {
+  border: 4px solid light-dark(#fff, #ffe0b0);
+  border-radius: 24px;
+  box-shadow: -1px 2px 3px var(--shade), -3px 7px 14px var(--shade);
+}
+:root[data-look='paper'] .cast .is-chosen img {
+  outline: 3.5px solid light-dark(#bd392b, #ff9d78);
+  outline-offset: 0;
+}
+:root[data-look='paper'] .cast__art > svg {
+  top: 13px;
+  left: 13px;
+}
+:root[data-look='paper'] .cast__hear {
+  top: 10px;
+  right: 10px;
+  background: rgb(13 40 51 / 0.78);
+}
+:root[data-look='paper'] .cast b {
+  font: 400 22px/1.15 var(--title);
+}
+:root[data-look='paper'] .cast small {
+  margin-top: 3px;
+  font-style: normal;
+}
+:root[data-look='paper'] .cast q {
+  font: 400 15.5px/1.5 var(--ui);
+}
+:root[data-look='paper'] .librarians__go {
+  padding-bottom: 42px;
+  border: 0;
+  box-shadow: 0 -1.25px 0 var(--cut), 0 -6px 14px var(--shade);
+}
+
+/* ------------------------------------------------------------------------ the camera */
+
+/* Over a real picture everything stays dark. Without one you are under the sea. */
+:root[data-look='paper'] :is(.lens, .shooting) {
+  background: #0d2833;
+}
+:root[data-look='paper'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) {
+  background: var(--bg);
+  color: var(--ink);
+}
+:root[data-look='paper'] .finder {
+  background: #0d2833;
+}
+:root[data-look='paper'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder {
+  background:
+    linear-gradient(var(--bg) 0 0) 0 100% / 100% 2px no-repeat,
+    var(--surface) 0 calc(env(safe-area-inset-top) - 12px) / 1200px 96px repeat-x,
+    var(--deep) var(--at) calc(100% + 1px) / auto var(--tall-land) repeat-x,
+    var(--water) 0 78px / 100% calc(100% - 78px) no-repeat,
+    light-dark(#dff1ee, #5f9fad);
+  color: var(--on-wall);
+}
+:root[data-look='paper'] .lens .finder {
+  --at: -60px;
+  --tall-land: 200px;
+}
+:root[data-look='paper'] .shooting .finder {
+  --at: -430px;
+  --tall-land: 200px;
+}
+:root[data-look='paper'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
+  background: none;
+}
+@media (min-height: 761px) {
+  :root[data-look='paper'] .lens .finder__none {
+    align-content: start;
+    padding-block: 126px 140px;
+    gap: 10px;
+  }
+}
+@media (max-height: 760px) {
+  :root[data-look='paper'] .lens .finder {
+    --tall-land: 128px; /* the words come down lower here: the ship is smaller and stays under them */
+    --at: -20px;
+  }
+  :root[data-look='paper'] .lens .finder__none {
+    align-content: start;
+    gap: 8px;
+    padding-block: 118px 40px;
+  }
+  :root[data-look='paper'] .lens .goodphoto {
+    width: min(100%, 186px);
+    margin-bottom: 2px;
+  }
+}
+:root[data-look='paper'] .lens:not(.is-open) .lens__panel {
+  position: relative;
+  background: #0d2833;
+}
+:root[data-look='paper'] .lens:not(.is-live, .is-open) .lens__panel {
+  background: var(--bg);
+}
+:root[data-look='paper'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray)::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 calc(100% - 8px);
+  height: 26px; /* over a real picture only the nearest waves */
+  background: var(--bar-night) 50% 0 / 240px 26px repeat-x;
+  pointer-events: none;
+}
+:root[data-look='paper'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray) {
+  background: #1a4d60;
+}
+:root[data-look='paper'] .shooting__tray {
+  position: relative;
+}
+:root[data-look='paper'] .finder__top {
+  background: linear-gradient(rgb(6 18 24 / 0.72), transparent);
+}
+:root[data-look='paper'] .finder__none h2 {
+  font-size: 33px;
 }
 :root[data-look='paper'] .finder__none p {
+  color: var(--on-wall-2);
+}
+/* How to do it, as a small print with a cut edge. */
+:root[data-look='paper'] .goodphoto {
+  width: min(100%, 248px);
+  margin-bottom: 8px;
+  justify-self: center;
+  border-radius: 14px;
+  background: light-dark(#fffdf6, #123644);
+  box-shadow: var(--sheet);
+}
+:root[data-look='paper'] .goodphoto__board {
+  stroke: light-dark(#8a4a35, #8e4b34);
+}
+:root[data-look='paper'] .goodphoto__frame {
+  stroke: light-dark(#bd392b, #ff6c4a);
+}
+:root[data-look='paper'] :is(.lens, .shooting) .button--light {
+  background: var(--action);
+  color: var(--on-action);
+}
+:root[data-look='paper'] :is(.lens, .shooting) .button--dim {
+  background: var(--card);
+  color: var(--ink);
+}
+@media (width < 390px) {
+  :root[data-look='paper'] .lens__controls .button {
+    gap: 7px;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+:root[data-look='paper'] .shutter {
+  width: 78px;
+  height: 78px;
+  border-color: #fff0d0;
+}
+:root[data-look='paper'] .shutter::before {
+  background: #ff6c4a;
+}
+:root[data-look='paper'] .scanfor {
+  padding: 5px;
+  border-radius: 17px;
+  background: light-dark(#d5ecef, #081d26);
+  box-shadow: var(--slot-in);
+  color: light-dark(#1a2a47, #fff3df);
+}
+:root[data-look='paper'] .scanfor a {
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+:root[data-look='paper'] .scanfor a[aria-current='page'] {
+  background: light-dark(#fff, #ffe6b4);
+  color: light-dark(#1a2a47, #0f2c38);
+  box-shadow: 0 0 0 1.25px light-dark(#fff, #fff3df), -1px 3px 6px var(--shade);
+}
+:root[data-look='paper'] :is(.shots button, .waiting__photos li) {
+  border-radius: 12px;
+}
+:root[data-look='paper'] .shots button {
+  background: #215567;
+  color: #fff;
+}
+:root[data-look='paper'] :is(.shots__none, .shooting__ways > .hint) {
   color: var(--ink-2);
 }
 :root[data-look='paper'] .shooting__how .textlink {
-  color: var(--ink);
+  color: light-dark(#8f2318, #ffc9ae);
 }
-/* How to do it, as a small print in the album: rose paper with a pale border. */
-:root[data-look='paper'] .goodphoto {
-  box-sizing: border-box;
-  width: min(86%, 268px);
-  height: auto;
-  margin-inline: auto;
-  padding: 18px 20px;
-  border: 7px solid var(--pale);
-  border-radius: 4px;
-  background: var(--wall);
-  box-shadow: 0 1px 2px var(--shade), 0 10px 24px var(--shade);
-  rotate: -1.2deg;
+:root[data-look='paper'] .lens.is-open .lens__panel {
+  margin-top: -26px;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -2px 0 light-dark(#fff, #ffe0b0), 0 -10px 24px rgb(3 10 15 / 0.4);
 }
-:root[data-look='paper'] .goodphoto__board {
-  stroke: #33241f;
-}
-:root[data-look='paper'] .goodphoto__frame {
-  stroke: #f0d9a8;
-  stroke-width: 2.5;
-}
-@media (max-height: 700px) {
-  :root[data-look='paper'] .goodphoto {
-    width: 144px;
-    margin-top: 14px;
-    padding: 7px 9px;
-    border-width: 5px;
-  }
-}
-:root[data-look='paper'] .lens .scanfor {
-  background: rgb(26 22 19 / 0.78);
-  color: var(--ink);
-}
-:root[data-look='paper'] .lens:not(.is-live, .is-open) .scanfor {
-  background: rgb(12 9 7 / 0.32);
-}
-/* The librarian's own few books, on a board. */
-:root[data-look='paper'] .lens:not(.is-open) .voices {
-  background: linear-gradient(to top, var(--board) 3px, var(--board-edge) 3px 4px, transparent 4px) 50% 100% / 100% 4px no-repeat;
-}
-:root[data-look='paper'] .shutter {
-  border-color: var(--pale);
-}
-:root[data-look='paper'] .shutter::before {
-  background: var(--pale);
-}
-/* What was found comes up from below like any other sheet. */
 :root[data-look='paper'] .lens.is-blind .lens__panel {
-  background: var(--fibre) 0 0 / 560px, var(--wall);
+  border-radius: 0;
+  margin: 0;
+  background: linear-gradient(to top, var(--bg) 100px, transparent 100px), var(--deep) -860px calc(100% - 98px) / auto 190px repeat-x, var(--water) no-repeat;
+  box-shadow: none;
   color: var(--on-wall);
 }
 :root[data-look='paper'] .lens.is-blind .answer .chip {
-  background: none;
-  color: inherit;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent);
+  background: light-dark(#fffdf6, #17414f);
+  color: var(--on-wall);
 }
 :root[data-look='paper'] .lens.is-blind .answer__trouble {
-  color: inherit;
+  color: light-dark(#8f2318, #ffc9b5);
 }
-
-/* ------------------------------------------------------------ drawings of a bookcase */
-
-/* The blue and the orange of the shelves are in the page itself; here they become paper. */
-:root[data-look='paper'] :is(.drawing, .key i) {
-  filter: sepia(0.18) saturate(0.84) brightness(0.97);
+:root[data-look='paper'] :is(.verdicts li, .history li, .log > li > *) {
+  border-color: var(--line);
 }
-:root[data-look='paper'] .drawing__case {
-  fill: light-dark(#3a4257, #171412);
+:root[data-look='paper'] :is(.verdict h3, .sought h2) {
+  font-size: 23px;
 }
-:root[data-look='paper'] .drawing--pine .drawing__case {
-  fill: light-dark(#a8794a, #8a6540);
+:root[data-look='paper'] .verdicts.is-one .verdict__head {
+  font-weight: 400;
+  font-size: 30px;
 }
-:root[data-look='paper'] .drawing__shelf {
-  fill: light-dark(#e7ecec, #46413a);
+:root[data-look='paper'] .answer__text {
+  font: 450 19.5px/1.5 var(--ui);
 }
-:root[data-look='paper'] .drawing__shelf.is-button:hover,
-:root[data-look='paper'] .drawing__shelf:focus-visible {
-  fill: light-dark(#cbd8e0, #5d564c);
+:root[data-look='paper'] .waiting h1 {
+  font-size: 40px;
 }
-:root[data-look='paper'] :is(.history__photo, .history__cover, .history__shelf, .ask__photo, .key i) {
-  border-radius: 3px;
-}
-
-/* --------------------------------------------------------------- sheets and messages */
-
-:root[data-look='paper'] .toast {
-  border-radius: var(--round);
-  background: var(--pale);
-  color: var(--pale-ink);
-  box-shadow: 0 1px 2px rgb(10 7 5 / 0.35), 0 6px 20px rgb(10 7 5 / 0.35);
-}
-:root[data-look='paper'] .toast button {
-  color: #a32a25;
-}
-:root[data-look='paper'] .toast.toast--bad {
-  background: var(--ribbon-solid);
-  color: #fff8ea;
-}
-:root[data-look='paper'] .toast.toast--bad button {
-  color: inherit;
-}
-:root[data-look='paper'] .sheet::backdrop {
-  background: light-dark(rgb(44 38 42 / 0.5), rgb(14 10 8 / 0.62));
-}
-@media (max-width: 899px) {
-  :root[data-look='paper'] .sheet__panel {
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -3px 0 var(--edge);
-  }
-}
-
-/* --------------------------------------------------------- where the wall was dark blue */
-
-:root[data-look='paper'] .wall progress {
-  background: color-mix(in srgb, var(--on-wall) 22%, transparent);
-}
-:root[data-look='paper'] .wall progress::-webkit-progress-value {
-  background: var(--on-wall);
-}
-:root[data-look='paper'] .wall progress::-moz-progress-bar {
-  background: var(--on-wall);
+:root[data-look='paper'] .waiting {
+  --at: -790px;
+  --gap: 150px;
+  padding-bottom: 200px;
 }
 :root[data-look='paper'] .waiting footer .textlink {
   color: var(--on-wall);
 }
-:root[data-look='paper'] .waiting__photos svg {
-  background: var(--pale);
-  color: var(--pale-ink);
+
+/* ---------------------------------------------------------------------- the rooms in 3D */
+
+:root[data-look='paper'] .twin {
+  background: #0d2833;
+  --plate: rgb(13 40 51 / 0.86);
+}
+:root[data-look='paper'] .twin__wait {
+  background: var(--hang-night) 50% 0 / 800px 130px repeat-x, linear-gradient(#123644, #2f6f84 60%, #5f9fad);
+}
+:root[data-look='paper'] :is(.twin__rooms, .twin__orders, .twin__tools) {
+  border-radius: 17px;
+}
+:root[data-look='paper'] :is(.twin__rooms, .twin__orders) button {
+  border-radius: 12px;
+}
+:root[data-look='paper'] :is(.twin__rooms button, .twin__orders button, .rivals small) {
+  color: #e9dfd4;
+}
+:root[data-look='paper'] :is(.twin__rooms button[aria-selected='true'], .twin__orders button[aria-checked='true']) {
+  background: #ffe6b4;
+  color: #2b0e08;
+}
+:root[data-look='paper'] .twin__tools .round[aria-pressed='true'] {
+  background: #ff6c4a;
+  outline-color: #ff6c4a;
+  color: #2b0e08;
+}
+:root[data-look='paper'] .twin .search--small {
+  background: rgb(28 62 74 / 0.94);
+}
+@media (max-width: 899px) and (min-height: 481px) {
+  :root[data-look='paper'] .twin__bottom {
+    padding-bottom: 38px; /* clear of the face in the bar */
+  }
+}
+:root[data-look='paper'] :is(.twin__card, .twin__talk) {
+  border-radius: 20px;
+}
+:root[data-look='paper'] .twin__card {
+  padding: 20px 12px 18px 22px;
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-look='paper'] .twin__card h2 {
+  font: 400 25px/1.15 var(--title);
+}
+:root[data-look='paper'] .twin__found button {
+  border-radius: 14px;
+}
+:root[data-look='paper'] .rivals {
+  border-radius: 18px;
+}
+:root[data-look='paper'] .bubble {
+  border-radius: 16px;
+  background: #fff3e2;
+  color: #1a2a47;
+}
+:root[data-look='paper'] .bubble b {
+  color: #8f3a30;
+}
+:root[data-look='paper'] .bubble button {
+  border-radius: 12px;
+  background: #ffe6b4;
+  color: #2b0e08;
+}
+
+/* --------------------------------------------------------------------- the front door */
+
+:root[data-look='paper'] .door h1 {
+  font-size: 52px;
 }
 :root[data-look='paper'] .door .button {
   background: var(--action);
   color: var(--on-action);
 }
 :root[data-look='paper'] .door .is-bad {
-  color: light-dark(#8f1d1a, #ffc3b8);
+  color: light-dark(#8f2318, #ffc9b5);
 }
 :root[data-look='paper'] .inhand::backdrop {
-  background: light-dark(rgb(52 46 48 / 0.88), rgb(22 18 16 / 0.92));
+  background: rgb(5 16 22 / 0.88);
+  backdrop-filter: none;
 }
 :root[data-look='paper'] .inhand__do .button {
-  background: var(--action);
-  color: var(--on-action);
+  background: #ff6c4a;
+  color: #2b0e08;
 }
 
-/* ------------------------------------------------------------------- the room in 3D */
+/* ------------------------------------------------------------------ choosing a design */
 
-:root[data-look='paper'] .twin,
-:root[data-look='paper'] .twin__wait {
-  background-color: #2b2724;
+:root[data-look='paper'] .looks button {
+  border-color: transparent;
 }
-:root[data-look='paper'] .twin {
-  --plate: rgb(36 32 29 / 0.88);
-  color: #f4ebd9;
+:root[data-look='paper'] .looks button[aria-pressed='true'] {
+  border-color: var(--action);
 }
-:root[data-look='paper'] .plate {
-  border-radius: 3px;
-  background: #ece0c4;
-  color: #242a3c;
-}
-:root[data-look='paper'] .twin .round {
-  color: #f4ebd9;
-}
-:root[data-look='paper'] :is(.twin__rooms, .twin__orders, .twin__tools, .twin__say, .twin__hint, .twin__found p, .rivals) {
-  border-radius: var(--round);
-}
-:root[data-look='paper'] :is(.twin__rooms, .twin__orders) button {
-  border-radius: 7px;
-  color: #e6dcc8;
-  font-weight: 400;
-}
-:root[data-look='paper'] .twin__rooms button[aria-selected='true'],
-:root[data-look='paper'] .twin__orders button[aria-checked='true'] {
-  background: var(--pale);
-  color: var(--pale-ink);
-}
-:root[data-look='paper'] .twin__bar > .round {
-  border-radius: var(--round);
-}
-:root[data-look='paper'] .twin__who .face {
-  padding: 0;
-  border-radius: 6px;
-  background: none;
-  box-shadow: none;
-}
-:root[data-look='paper'] .twin__card {
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--ink);
-}
-:root[data-look='paper'] .twin__card h2 {
-  padding-bottom: 6px;
-  border-bottom: 1.5px solid var(--margin-red);
-}
-:root[data-look='paper'] .twin__card .round {
-  color: var(--ink-2);
-}
-:root[data-look='paper'] .twin__found button {
-  border-radius: var(--round);
-  background: var(--card);
-  color: var(--ink);
-}
-:root[data-look='paper'] .twin__talk {
-  border-radius: 12px;
-}
-:root[data-look='paper'] .bubble {
-  border-radius: 10px;
-  background: #f1e7ce;
-}
-:root[data-look='paper'] .bubble button {
-  background: #dfd3b6;
-}
-:root[data-look='paper'] .twin__none .empty :is(h2, p) {
-  color: var(--ink);
-}
-/* On its side, without a camera, the words begin under the two ways to scan. */
+
+/* ---------------------------------------------------------------- a phone on its side */
+
 @media (orientation: landscape) and (max-height: 500px) {
-  :root[data-look='paper'] .lens:not(.is-live, .is-open) .finder__none {
-    align-content: start;
+  :root[data-look='paper'] .opening {
+    align-content: center;
+    gap: 6px 30px;
+  }
+  :root[data-look='paper'] .opening h2 {
+    margin: 0;
+    font-size: 26px;
+  }
+  :root[data-look='paper'] .opening h2::before,
+  :root[data-look='paper'] .opening h2::after {
+    content: none;
+  }
+  :root[data-look='paper'] .opening .opening__print,
+  :root[data-look='paper'] .opening:has(.earlier) .opening__print {
+    align-self: start;
+    width: min(21vw, 36dvh);
+    margin: 34px 0 0;
+    /* the theatre, as far as there is room for it: sheets with a round opening */
+    box-shadow: 0 0 0 8px light-dark(#cdebee, #5f9fad), 0 0 0 9px var(--cut), 0 0 0 17px light-dark(#aedde6, #2f6f84), 0 0 0 18px var(--cut);
+  }
+  :root[data-look='paper'] .chat__foot {
+    padding-bottom: 16px;
+  }
+  :root[data-look='paper'] .librarians__go {
+    padding-block: 10px;
+    background: none;
+    box-shadow: none;
+  }
+  :root[data-look='paper'] .finder__none h2 {
+    font-size: 24px;
+  }
+  /* the title lies on the picture of the room: a dark sheet between the two */
+  :root[data-look='paper'] .librarians__head::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--wall);
+  }
+  :root[data-look='paper'] .librarians__head > h1 {
+    pointer-events: none;
+  }
+  :root[data-look='paper'] .librarians__head > h1::before,
+  :root[data-look='paper'] .chat:has(.opening) .chat__top::after {
+    content: none;
+  }
+  :root[data-look='paper'] .opening > .opening__room {
+    align-self: start;
+    margin-top: 10px;
+  }
+  /* no room for the sea floor as well as the words */
+  :root[data-look='paper'] .lens:not(.is-live, .is-open) .finder {
+    --deep: linear-gradient(transparent, transparent);
+    --water: linear-gradient(light-dark(#7cc3cf, #1d5164) 0 0);
+    background-color: light-dark(#dff1ee, #5f9fad);
+  }
+  :root[data-look='paper'] .lens .finder__none {
     gap: 4px;
-    max-width: 700px;
-    padding: 114px 26px 0;
+    max-width: 640px;
+    padding-block: 112px 6px;
   }
-  :root[data-look='paper'] .lens:not(.is-live, .is-open) .finder__none h2 {
-    font-size: 21px;
-  }
-  :root[data-look='paper'] .lens:not(.is-live, .is-open) .finder__none p {
+  :root[data-look='paper'] .lens .finder__none p {
     max-width: none;
-    font-size: 15px;
-    line-height: 1.4;
+  }
+}
+:root[data-look='paper'] .unitview > .hint:first-child {
+  padding-top: 18px; /* clear of the hem */
+}
+/* On a narrow phone the same stories, a little smaller: nobody is cut in half. */
+@media (max-width: 389px) {
+  :root[data-look='paper'] .hero {
+    --tall-land: 173px;
+    --at: 10px;
+  }
+  :root[data-look='paper'] main:not(:has(.scanfor)) > .wall--plain {
+    --tall-land: 141px;
+    --gap: 130px;
+    --at: -901px;
+  }
+  :root[data-look='paper'] .lens .finder__none {
+    padding-top: 125px;
+  }
+  :root[data-look='paper'] .lens .goodphoto {
+    width: min(100%, 172px);
   }
 }

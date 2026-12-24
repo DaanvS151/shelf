@@ -1620,9 +1620,9 @@ svg.opinion,
 }
 .looks__card {
   display: grid;
-  grid-template: 34px 1fr / 1fr auto;
+  grid-template: 1fr 42px / 1fr auto;
   align-items: center;
-  height: 92px;
+  height: 132px;
   margin-bottom: 8px;
   overflow: hidden;
   border-radius: var(--round);
@@ -1631,11 +1631,34 @@ svg.opinion,
 .looks__card i {
   grid-column: 1 / -1;
   align-self: stretch;
-  background: var(--wall);
+  background: var(--wall) 50% var(--night, 0%) / 100% 200%; /* the day picture above the night picture */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .looks__card {
+    --night: 100%;
+  }
+}
+[data-theme='dark'] .looks__card {
+  --night: 100%;
+}
+[data-look='study'] > .looks__card i {
+  background-image: url('./looks/cards/study.webp');
+}
+[data-look='lamplight'] > .looks__card i {
+  background-image: url('./looks/cards/lamplight.webp');
+}
+[data-look='garden'] > .looks__card i {
+  background-image: url('./looks/cards/garden.webp');
+}
+[data-look='paper'] > .looks__card i {
+  background-image: url('./looks/cards/paper.webp');
+}
+[data-look='karoo'] > .looks__card i {
+  background-image: url('./looks/cards/karoo.webp');
 }
 .looks__card b {
   padding-left: 12px;
-  font: 600 25px/1 var(--title);
+  font: 600 22px/1 var(--title);
 }
 .looks__card u {
   width: 38px;

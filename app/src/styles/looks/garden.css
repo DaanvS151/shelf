@@ -1,36 +1,31 @@
 /*
- * Garden. A garden room full of plants: by day linen and sage in the sun, by night warm stone and moss at dusk.
- * 1. Nothing is ruled: no thin lines between things. What belongs together lies together, like stones in a path.
- * 2. Every page has ground: the wall ends in a hill, the bar is a grassy hill, and the librarian sits on top of it.
- * 3. Green is what grows and stands: headers, hills, plants. The page between them is warm stone. Clay is you: what
- *    you say, where you are, and by night also what you can press.
- * 4. Plants are cut like the portraits, in one colour with the veins gouged out. They hang from the top, stand on the
- *    hill or behind a portrait: they never float, never end in a straight cut, and are never behind words.
- * The plants are made for this design (SVG). Letters: Petrona for titles and what is told, Proza Libre for the rest (OFL).
+ * Garden. You walk along one long border in a Cape garden, close by, at the height of the flowers.
+ * 1. Every page looks at another stretch of the same border (--at): the gate in the old wall, king proteas with a sunbird, the bench
+ *    under the lamps, the glasshouse and the cat, crane flowers, the lemon tree and the guineafowl, arums by the bird bath, red-hot pokers.
+ *    One main thing in each, and somebody to be found.
+ * 2. One calm line runs under all of it: the mown path. Where the grass ends, the page begins.
+ * 3. By day fresh light and linen. After dark everything is leaf green, the glasshouse and the lamps are lit, the white flowers glow.
+ * 4. At home you look in through the window. The librarian looks out of the moon gate in the wall. The books stand in the glasshouse.
+ * 5. The bar is the pond in its rim of stones, and you are where the lily pad is.
+ * 6. What can be touched is a leaf: two round corners, two sharp ones, and the cuts of the gouge where the stalk begins.
+ * The drawings are cut like the portraits: a lit half, a shaded half, and veins taken out with a gouge. Each file is day by itself and
+ * night when asked for as file.svg#n. Letters: Laila for titles, Proza Libre for the rest (OFL).
  */
 @font-face {
-  font-family: 'Petrona';
-  src: url('./garden/petrona-latin-wght-normal.woff2') format('woff2');
+  font-family: 'Laila';
+  src: url('./garden/laila-latin-700-normal.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Petrona';
-  src: url('./garden/petrona-latin-ext-wght-normal.woff2') format('woff2');
+  font-family: 'Laila';
+  src: url('./garden/laila-latin-ext-700-normal.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Petrona';
-  src: url('./garden/petrona-latin-wght-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Proza Libre';
@@ -66,174 +61,221 @@
 }
 
 [data-look='garden'] {
-  --wall: light-dark(#cbdab9, #334f3b);
-  --wall-low: light-dark(#d8e3c9, #2b4332);
-  --on-wall: light-dark(#20342a, #f8efdd);
-  --on-wall-2: light-dark(#384c38, #cdd3b8);
-  /* boards of pale wood; by night they are in the shade */
-  --board: light-dark(#c79f78, #74513a);
-  --board-edge: light-dark(#ddb995, #93694c);
+  /* the air over the garden, and what is written on it */
+  --wall: light-dark(#d5e6da, #143526);
+  --wall-low: light-dark(#e6efdf, #1b4431);
+  --on-wall: light-dark(#143028, #f5f4e2);
+  --on-wall-2: light-dark(#38564a, #cfe3cf);
+  /* the potting bench */
+  --board: light-dark(#8a5f3e, #4b3b2c);
+  --board-edge: light-dark(#b98a60, #806a4f);
 
-  --bg: light-dark(#f8f3e8, #25241c);
-  --card: light-dark(#fffdf8, #343128);
-  --soft: light-dark(#e8ebd8, #433f32);
-  --ink: light-dark(#22362b, #f5ecda);
-  --ink-2: light-dark(#53634f, #c4bea8);
-  --line: light-dark(#dcdfc9, #534e3e);
-  --action: light-dark(#3a6237, #eeb08e);
-  --on-action: light-dark(#fffdf6, #2e170f);
-  /* unglazed clay */
-  --ribbon: light-dark(#a4472b, #f0a582);
-  --ribbon-solid: #a94d30;
+  --bg: light-dark(#f8f4e9, #0e1d15);
+  --card: light-dark(#fffef8, #1a3325);
+  --soft: light-dark(#e2ead5, #274a35);
+  --ink: light-dark(#17332b, #f3f3e2);
+  --ink-2: light-dark(#4b6156, #b9ccb8);
+  --line: light-dark(#d5dcc6, #2c4c39);
+  --action: light-dark(#1f6146, #f6a3bd);
+  --on-action: light-dark(#ffffff, #400a20);
+  /* king protea */
+  --ribbon: light-dark(#a82f50, #f8a7c0);
+  --ribbon-solid: #ad3558;
 
-  --title: 'Petrona', Georgia, serif;
+  --title: 'Laila', 'Literata Variable', Georgia, serif;
   --ui: 'Proza Libre', system-ui, sans-serif;
-  --round: 20px;
-
-  /* only here: cream that stays cream, clay to write on, the hill behind the hill, and the shape of a pebble */
-  --cream: #f8efdd;
-  --deep: #2e170f;
-  --ground: light-dark(#e6edd8, #263a2b);
-  --clay: light-dark(#a94d30, #8f432b);
-  --hill-far: light-dark(#c9d8b2, #3b5a43);
-  --leaf: light-dark(#4d7a45, #557f55);
-  --pebble: 46% 54% 48% 52% / 52% 46% 54% 48%;
+  --round: 22px;
+  --leaf: light-dark(#3f7f52, #34805a);
 }
 
-/* The plants, by day and at dusk. */
+/* ------------------------------------------------------------------ the garden */
+
 :root[data-look='garden'] {
-  --hanging: url('./garden/hanging-day.svg');
-  --stands: url('./garden/behind-day.svg');
-  --bed: url('./garden/bed-day.svg');
-  --pot: url('./garden/pot-day.svg');
-  --shadow: url('./garden/shadow-day.svg');
+  --front-night: url('./garden/border.svg#n');
+  --behind-night: url('./garden/border-back.svg#n');
+  --moon-night: url('./garden/moon.svg#n');
+  --creeper-night: url('./garden/creeper.svg#n');
+  --nook-night: url('./garden/nook.svg#n');
+  --empty-night: url('./garden/empty.svg#n');
+  --pane-night: url('./garden/pane.svg#n');
+  --bough-night: url('./garden/bough.svg#n');
+  --pond-night: url('./garden/pond.svg#n');
+  --sprig-night: url('./garden/sprig.svg#n');
+  --vine-night: url('./garden/vine.svg#n');
+  --sprig: url('./garden/sprig.svg');
+  --vine: url('./garden/vine.svg');
+  --front: url('./garden/border.svg');
+  --behind: url('./garden/border-back.svg');
+  --moon: url('./garden/moon.svg');
+  --creeper: url('./garden/creeper.svg');
+  --nook: url('./garden/nook.svg');
+  --empty: url('./garden/empty.svg');
+  --pane: url('./garden/pane.svg');
+  --bough: url('./garden/bough.svg');
+  --pond: url('./garden/pond.svg');
+  --air-night: linear-gradient(to top, #357a59, #286248 26%, #184532 54%, #0f3024 80%, #0c271d);
+  --air: linear-gradient(to top, #f4f2dc, #e6efdc 34%, #d3e6da 72%, #c8e0da);
+  --at: 0px; /* which stretch */
+  --tall-border: 250px; /* the drawing is 3600 by 320 */
+  --edge: calc(var(--tall-border) * 0.13); /* so much of it lies over the page */
+  --pads: light-dark(#b2d892, #8ccf97);
+  --water: light-dark(#1d5a5e, #0b3a40);
+  --leafy: 28px 5px 28px 5px;
+  /* three cuts where the stalk begins, on what is most worth touching */
+  --cuts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34'%3E%3Cg fill='%23fff' opacity='.34'%3E%3Cpath d='M4 30C5 21 7 14 12 6 11 15 9 23 5.500 30.500Z'/%3E%3Cpath d='M5 31C10 24 15 19 23 14 18 21 13 26 6.500 32Z'/%3E%3Cpath d='M6 32C13 28 19 26 28 25 21 29 14 32 7 33Z'/%3E%3C/g%3E%3C/svg%3E");
+  --cuts-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34'%3E%3Cg fill='%23a8305a' opacity='.6'%3E%3Cpath d='M4 30C5 21 7 14 12 6 11 15 9 23 5.500 30.500Z'/%3E%3Cpath d='M5 31C10 24 15 19 23 14 18 21 13 26 6.500 32Z'/%3E%3Cpath d='M6 32C13 28 19 26 28 25 21 29 14 32 7 33Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look='garden']:not([data-theme='light']) {
-    --hanging: url('./garden/hanging-night.svg');
-    --stands: url('./garden/behind-night.svg');
-    --bed: url('./garden/bed-night.svg');
-    --pot: url('./garden/pot-night.svg');
-    --shadow: url('./garden/shadow-night.svg');
+    --front: var(--front-night);
+    --sprig: var(--sprig-night);
+    --vine: var(--vine-night);
+    --behind: var(--behind-night);
+    --moon: var(--moon-night);
+    --creeper: var(--creeper-night);
+    --nook: var(--nook-night);
+    --empty: var(--empty-night);
+    --pane: var(--pane-night);
+    --bough: var(--bough-night);
+    --pond: var(--pond-night);
+    --air: var(--air-night);
+    --cuts: var(--cuts-night);
   }
 }
 :root[data-look='garden'][data-theme='dark'] {
-  --hanging: url('./garden/hanging-night.svg');
-  --stands: url('./garden/behind-night.svg');
-  --bed: url('./garden/bed-night.svg');
-  --pot: url('./garden/pot-night.svg');
-  --shadow: url('./garden/shadow-night.svg');
+  --front: var(--front-night);
+    --sprig: var(--sprig-night);
+    --vine: var(--vine-night);
+  --behind: var(--behind-night);
+  --moon: var(--moon-night);
+  --creeper: var(--creeper-night);
+  --nook: var(--nook-night);
+  --empty: var(--empty-night);
+  --pane: var(--pane-night);
+  --bough: var(--bough-night);
+  --pond: var(--pond-night);
+  --air: var(--air-night);
+  --cuts: var(--cuts-night);
 }
-/* The outlines of the hills. They are stretched, so only the line counts. */
-:root[data-look='garden'] {
-  --hill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V11C46 1 92 0 146 9C204 19 252 27 312 21C352 17 380 9 400 5V30Z'/%3E%3C/svg%3E");
-  --hill-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V19C60 24 110 22 168 13C226 4 290 0 340 5C366 8 386 13 400 17V30Z'/%3E%3C/svg%3E");
+/* Round a real picture it is evening whatever the hour is: then the picture is what you see. */
+:root[data-look='garden'] :is(.lens.is-live:not(.is-open), .shooting:not(:has(.shooting__ways)), .inhand) {
+  color-scheme: dark;
+  --wall: #143526;
+  --wall-low: #1b4431;
+  --on-wall: #f5f4e2;
+  --on-wall-2: #cfe3cf;
+  --bg: #0e1d15;
+  --card: #1a3325;
+  --soft: #274a35;
+  --ink: #f3f3e2;
+  --ink-2: #b9ccb8;
+  --line: #2c4c39;
+  --action: #f6a3bd;
+  --on-action: #400a20;
+  --ribbon: #f8a7c0;
+  --front: var(--front-night);
+    --sprig: var(--sprig-night);
+    --vine: var(--vine-night);
+  --behind: var(--behind-night);
+  --moon: var(--moon-night);
+  --creeper: var(--creeper-night);
+  --nook: var(--nook-night);
+  --empty: var(--empty-night);
+  --pane: var(--pane-night);
+  --bough: var(--bough-night);
+  --pond: var(--pond-night);
+  --air: var(--air-night);
+  --cuts: var(--cuts-night);
+}
+@media (max-width: 899px) {
+  :root[data-look='garden'] {
+    --nav: calc(68px + env(safe-area-inset-bottom));
+  }
 }
 
-/* ------------------------------------------------------------------ controls */
-
 :root[data-look='garden'] {
-  /* these letters stand wide of each other */
   & body {
-    letter-spacing: -0.008em;
+    font-synthesis: none;
+    letter-spacing: -0.008em; /* these letters stand wide of each other */
   }
   & :is(h1, h2, h3) {
-    font-weight: 680;
-    line-height: 1.16;
+    font-weight: 700;
+    letter-spacing: -0.012em;
   }
-  & :focus-visible {
-    border-radius: 10px;
-  }
-  & .wall :focus-visible {
-    outline-color: var(--action);
-  }
-  & svg.lucide {
-    stroke-width: 2;
+  /* The books have letters of their own. */
+  & :is(.cover, .spine, .held) {
+    --title: 'Literata Variable', 'Literata', Georgia, serif;
   }
 
-  & .button {
-    min-height: 50px;
-    padding: 11px 16px;
-    border-radius: 25px 28px 24px 29px / 27px 24px 28px 25px;
-    font-weight: 700;
+  & .wall {
+    position: relative;
+    background: var(--air);
   }
-  & .button--bad {
-    background: var(--ribbon-solid);
-    color: #fff;
+  & .wall--slim {
+    position: sticky;
   }
-  & .button--light {
-    background: #eeb08e;
-    color: var(--deep);
+  & :is(.wall--plain, .wall--book, .wall--thing, .waiting) {
+    background:
+      var(--front) var(--at) 100% / auto var(--tall-border) repeat-x,
+      var(--behind) var(--at) 100% / auto var(--tall-border) repeat-x,
+      var(--air) 0 0 / 100% calc(100% - var(--edge)) no-repeat var(--bg);
+  }
+
+  /* ---------------------------------------------------------- headers of pages */
+
+  & .wall--plain .page--head {
+    gap: 9px;
+    padding-top: calc(24px + env(safe-area-inset-top));
+    padding-bottom: 176px;
+  }
+  & .wall--plain .topbar + .page--head {
+    padding-top: 2px;
+  }
+  & .page--head h1 {
+    font-size: clamp(34px, 10vw, 50px);
+    line-height: 1.06;
+  }
+  & .page--head .button {
+    padding-inline: 15px;
+  }
+  & .page--head p:not(.buttons) {
+    font-size: 16.5px;
+  }
+  & .wall--plain + .page {
+    padding-top: 10px;
+  }
+  & main:has(.sets) > .wall--plain .page--head {
+    padding-bottom: 206px;
+  }
+  & main:has(.sets) > .wall--plain {
+    --tall-border: 226px;
+    --at: calc(100vw - 1290px); /* the cat is always wholly in it */
+    background:
+      var(--front) var(--at) 100% / auto var(--tall-border) repeat-x,
+      var(--behind) var(--at) 100% / auto var(--tall-border) repeat-x,
+      var(--moon) calc(100% - 26px) 22px / 44px auto no-repeat,
+      var(--air) 0 0 / 100% calc(100% - var(--edge)) no-repeat var(--bg);
+  }
+  & main:has(.scanfor) > .wall--plain {
+    --tall-border: 208px;
+    --at: -1358px;
+  }
+  & main:has(.scanfor) > .wall--plain .page--head {
+    padding-bottom: 164px;
   }
   & .wall .button:not(.button--soft, .button--dim, .button--bad) {
     background: var(--action);
     color: var(--on-action);
   }
-  & .wall .button--dim,
-  & .wall .button--soft {
-    background: light-dark(rgb(255 253 246 / 0.72), rgb(248 239 221 / 0.13));
+  & .wall :is(.button--dim, .button--soft) {
+    background: light-dark(rgb(255 254 246 / 0.82), rgb(43 82 60 / 0.94));
     color: var(--on-wall);
   }
-  & .textlink svg.lucide {
-    flex: none;
-  }
-  & input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
-  & textarea,
-  & select {
-    border-radius: 18px 20px 17px 21px;
-  }
-
-  /* Pebbles beside each other: the one you chose lies on top. */
-  & .choice {
-    gap: 2px;
-    padding: 4px;
-    border-radius: 26px 29px 25px 28px;
-  }
-  & .choice button {
-    min-height: 46px;
-    border-radius: 22px 24px 21px 23px;
-    font-weight: 700;
-  }
-  & .choice button[aria-pressed='true'] {
-    background: var(--action);
-    color: var(--on-action);
-    box-shadow: none;
-  }
-  & :is(.chips > *, .chip) {
-    min-height: 44px;
-    padding: 9px 17px;
-    border-radius: 21px 25px 20px 24px / 23px 21px 24px 20px;
-    font-weight: 700;
-  }
-  & .chips > :nth-child(even) {
-    border-radius: 25px 20px 24px 22px / 21px 24px 21px 25px;
-  }
-  & .chips [aria-pressed='true'] {
-    background: var(--action);
-    color: var(--on-action);
-  }
-
-  & .switch {
-    border: 0;
-  }
-  & .switch input {
-    background: light-dark(#b9c5a6, #5d5846);
-  }
-  & .switch input:checked {
-    background: light-dark(#4d7a45, #6f8f5c);
-  }
-  & .switch input::before {
-    background: var(--cream);
-  }
-  & progress {
-    height: 10px;
-    border-radius: 5px;
-  }
-  & progress::-webkit-progress-value {
-    border-radius: 5px;
+  & .wall :focus-visible {
+    outline-color: var(--action);
   }
   & .wall progress {
-    background: light-dark(rgb(255 253 246 / 0.7), rgb(248 239 221 / 0.18));
+    background: light-dark(rgb(23 51 43 / 0.15), rgb(245 243 226 / 0.2));
   }
   & .wall progress::-webkit-progress-value {
     background: var(--action);
@@ -241,1217 +283,1347 @@
   & .wall progress::-moz-progress-bar {
     background: var(--action);
   }
-
-  /* ---------------------------------------------------------------- frame */
-
+  & .topbar h1 {
+    font-size: 22px;
+  }
+  /* On the pages further in the strip at the top ends in a stalk; its leaves hang at one end only. */
+  & :is(main, .review) > .topbar {
+    min-height: 58px;
+    background: var(--wall);
+    color: var(--on-wall);
+  }
+  & :is(main > .topbar:not(:has(+ :is(.orders, .beside--shelves))), .review > .topbar, .wall--slim, .orders, .beside--shelves, .chat:not(:has(.opening)) .chat__top)::after {
+    content: '';
+    position: absolute;
+    inset: calc(100% - 3px) 0 auto;
+    height: 30px;
+    /* what goes by underneath fades before it reaches the leaves, so that no word is cut to pieces */
+    background:
+      var(--sprig) var(--from, 100%) 0 / 168px auto no-repeat,
+      linear-gradient(light-dark(#34724c, #2c7650) 0 0) 0 1px / 100% 3px no-repeat,
+      linear-gradient(var(--bg) 45%, transparent);
+    pointer-events: none;
+  }
+  & main:has(.letters) {
+    --from: calc(100% - 30px);
+  }
+  & .orders ~ .letters,
+  & main:has(.orders) .letters {
+    top: calc(130px + env(safe-area-inset-top));
+  }
+  & .wall--slim {
+    background: var(--wall);
+  }
+  & main.report > .topbar::after {
+    content: none;
+  }
+  & main > .topbar :is(p, .partof, .topbar__count) {
+    color: var(--on-wall-2);
+  }
+  & :is(.orders, .beside--shelves) {
+    background: var(--wall);
+    color: var(--on-wall);
+  }
+  & .orders .choice {
+    background: light-dark(rgb(255 254 246 / 0.6), rgb(43 82 60 / 0.75));
+  }
+  & .orders .choice button:not([aria-pressed='true']) {
+    color: var(--on-wall);
+  }
   & .page {
     gap: 36px;
-  }
-  & .section > header h2 {
-    font-size: 23px;
   }
   & .section > header {
     margin-bottom: 14px;
   }
-  & .topbar h1 {
-    font-size: 21px;
-  }
-  /* Nothing here yet: something will grow. */
-  & .empty::before {
-    content: '';
-    width: 176px;
-    height: 176px;
-    margin: 0 0 4px -22px;
-    background: var(--pot) 50% / contain no-repeat;
+  & .section > header h2 {
+    font-size: 26px;
+    line-height: 1.12;
   }
   & .empty h2 {
-    font-size: 27px;
+    font-size: 31px;
+    line-height: 1.12;
   }
-  & .offline {
-    margin: 12px var(--side) 0;
-    padding: 12px 18px;
-    border-radius: 20px 23px 19px 22px;
-  }
-
-  & .sheet::backdrop {
-    background: rgb(16 16 11 / 0.66);
-  }
-  & .sheet__panel {
-    border-radius: 34px 28px 0 0 / 30px 34px 0 0;
-  }
-  & .sheet__panel > header {
-    padding-top: 18px;
-  }
-  & .sheet__panel > header h2 {
-    font-size: 23px;
-  }
-  & .menu {
-    gap: 4px;
-  }
-  & .menu > * {
-    min-height: 56px;
-    padding-inline: 18px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--card);
-  }
-  & .menu > :first-child {
-    border-radius: 26px 23px 12px 12px;
-  }
-  & .menu > :last-child {
-    border-radius: 12px 12px 24px 27px;
-  }
-  & .menu > :only-child {
-    border-radius: 26px 23px 24px 27px;
-  }
-  & .toast {
-    border-radius: 24px 27px 23px 26px;
-    background: light-dark(#2c4735, #35543f);
-    color: var(--cream);
-    box-shadow: 0 8px 26px rgb(8 22 13 / 0.36);
-  }
-  & .toast--bad {
-    background: var(--ribbon-solid);
-  }
-  & .toast button {
-    color: #f6c6aa;
-  }
-  & .toast--bad button {
-    color: #fff;
-  }
-}
-
-/* The bar is a hill with another one behind it, and the librarian sits on the top. */
-@media (max-width: 899px) {
-  :root[data-look='garden'] {
-    --nav: calc(66px + env(safe-area-inset-bottom));
-    & .nav {
-      border: 0;
-      background: none;
-    }
-    & .nav::before,
-    & .nav::after {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: -20px 0 0;
-      background: var(--ground);
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V25C40 17 82 21 116 21C148 21 158 3 198 2C240 1 250 19 284 20C322 21 362 24 400 16V86Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V25C40 17 82 21 116 21C148 21 158 3 198 2C240 1 250 19 284 20C322 21 362 24 400 16V86Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-    }
-    & .nav::before {
-      z-index: -2;
-      background: var(--hill-far);
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V14C46 9 74 15 112 17C150 18 160 8 200 8C240 8 262 15 300 11C340 7 368 12 400 22V86Z'/%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 86' preserveAspectRatio='none'%3E%3Cpath d='M0 86V14C46 9 74 15 112 17C150 18 160 8 200 8C240 8 262 15 300 11C340 7 368 12 400 22V86Z'/%3E%3C/svg%3E");
-    }
-  }
-}
-:root[data-look='garden'] {
-  & .nav a {
-    isolation: isolate;
-    gap: 5px;
-    font-weight: 700;
-  }
-  /* A pebble marks the place you are. */
-  & .nav a:not(.nav__ask)[aria-current='page']::before {
-    inset: auto;
-    top: 2px;
-    left: 50%;
-    z-index: -1;
-    width: 54px;
-    height: 33px;
-    margin: 0 0 0 -27px;
-    border-radius: 52% 48% 56% 44% / 56% 48% 52% 44%;
-    background: light-dark(#e3b79f, #96492f);
-    clip-path: none;
-  }
-  @media (min-width: 900px) {
-    & .nav a:not(.nav__ask)[aria-current='page']::before {
-      top: 9px;
-    }
-  }
-  @media (max-width: 899px) and (max-height: 540px) {
-    & .nav::before,
-    & .nav::after {
-      top: -9px;
-    }
-  }
-  & .nav__badge {
-    border: 2px solid var(--ground);
-    box-sizing: content-box;
-  }
-  & .face,
-  & .company__people img {
-    border-radius: var(--pebble);
-  }
-  & .nav__ask > span {
-    border-radius: var(--pebble);
-    box-shadow: 0 0 0 4px var(--ground);
-  }
-  & .nav__ask[aria-current='page'] > span {
-    box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--ribbon);
-  }
-
-  /* ----------------------------------------------------------------- walls */
-
-  & .wall {
-    position: relative;
-    background: var(--shadow) 100% 0 / max(100%, 412px) auto no-repeat, linear-gradient(var(--wall), var(--wall-low));
-  }
-  & .wall--slim {
-    position: sticky;
-    background: var(--wall);
-  }
-  & .wall--slim .search {
-    border-radius: 26px 24px 27px 23px;
-  }
-  /* The ground of the page begins as a hill. */
-  & :is(.wall--room, .wall--plain, .wall--book, .wall--thing):not(.wall--slim)::after {
+  /* Nothing found: but the gate stands open. Nothing wished for yet: something will grow. */
+  & :is(main > .empty, main:not(:has(.wall)) .page > .empty, main:not(:has(.wall)) .list > .empty)::before {
     content: '';
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 28px;
+    width: min(100%, 320px);
+    aspect-ratio: 320 / 232;
+    margin: 0 0 6px -6px;
+    background: var(--empty) 0 var(--which, 0%) / 100% auto no-repeat;
+  }
+  & main:has(> .topbar) {
+    --which: 100%;
+  }
+  & .unitview > .hint {
+    padding-top: 14px;
+  }
+  /* sideways it begins where everything else on the page begins */
+  & main > .empty {
+    max-width: 760px;
+  }
+
+  /* ------------------------------------------------------------------ home */
+
+  /* You stand outside in the garden and look in: the room is what you see through the window. */
+  & .home > .wall--room {
     background: var(--bg);
-    -webkit-mask: var(--hill) 0 0 / 100% 100% no-repeat;
-    mask: var(--hill) 0 0 / 100% 100% no-repeat;
-    pointer-events: none;
-  }
-  /* A plant hangs in the corner. */
-  & :is(.wall--room, .wall--plain:not(:has(.topbar))):not(.wall--slim)::before {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    top: -4px;
-    right: 0;
-    width: 136px;
-    aspect-ratio: 240 / 300;
-    background: var(--hanging) 100% 0 / contain no-repeat;
-    pointer-events: none;
-  }
-  & .wall--plain .page--head {
-    position: relative;
-    z-index: 2;
-    gap: 12px;
-    padding-bottom: 46px;
-  }
-  & .page--head h1 {
-    font-size: 32px;
-  }
-  & .page--head p:not(.buttons) {
-    max-width: min(54ch, 100% - 48px);
-  }
-  & .search {
-    border-radius: 27px 25px 28px 24px;
-    background: light-dark(#fffdf8, #1b1b16);
-  }
-  & .search > svg {
-    left: 18px;
-  }
-  & .search input[type='search'] {
-    padding-left: 52px;
-  }
-  & .search:focus-within {
-    outline-color: var(--action);
   }
   & .wall__top h1 {
-    font-size: 35px;
-  }
-
-  /* The bookcase stands behind the hill. */
-  & .home > .wall--room {
-    padding-bottom: 42px;
-    background: var(--wall-low);
-  }
-  & .wall--room:not(.wall--slim)::before {
-    top: -6px;
-    right: -4px;
-    width: 168px;
-    z-index: 2;
-    filter: drop-shadow(-3px 5px 5px rgb(8 20 12 / 0.45));
-  }
-  /* no hair of the picture under the hill, whatever the height comes to */
-  & .hero {
-    background: var(--wall-low);
-  }
-  & .hero__rooms {
-    height: calc(100% - 4px);
-  }
-  & .hero::before {
-    background: radial-gradient(115% 100% at 0 0, rgb(14 32 20 / 0.72), rgb(14 32 20 / 0.52) 34%, rgb(14 32 20 / 0.18) 68%, transparent);
+    font-size: clamp(38px, 11.2vw, 52px);
+    line-height: 1;
   }
   & .wall--room .wall__top h1 {
-    color: var(--cream);
-    text-shadow: 0 1px 12px rgb(10 26 16 / 0.7);
+    text-shadow: none;
+  }
+  & .hero {
+    --top: calc(118px + env(safe-area-inset-top));
+    --bed: 62px;
+    --frame: light-dark(#fffdf5, #86a595);
+    --frame-dark: light-dark(#b7b199, #213f31);
+    --frame-low: light-dark(#e4dcc4, #56786a);
+    --lime: light-dark(#ece6d2, #1c4431);
+    padding: var(--top) 22px var(--bed);
+    background:
+      linear-gradient(var(--bg) 0 0) 0 100% / 100% 24px no-repeat,
+      /* the sill: its top, its front, the shadow under it */
+      linear-gradient(var(--frame) 0 6px, var(--frame-low) 6px 14px, var(--frame-dark) 14px) 50% calc(100% - var(--bed) + 17px) / calc(100% - 12px) 18px no-repeat,
+      /* the frame, and a line of shadow round it */
+      linear-gradient(var(--frame) 0 0) 50% calc(var(--top) - 9px) / calc(100% - 26px) calc(100% - var(--top) - var(--bed) + 9px) no-repeat,
+      linear-gradient(var(--frame-dark) 0 0) 50% calc(var(--top) - 11px) / calc(100% - 22px) calc(100% - var(--top) - var(--bed) + 11px) no-repeat,
+      linear-gradient(light-dark(#f3eedd, #143526), var(--lime) 60%) 0 0 / 100% calc(100% - 20px) no-repeat var(--bg);
+  }
+  & .hero::before {
+    z-index: 1;
+    inset: 0;
+    height: auto;
+    background: var(--creeper) 100% calc(var(--top) - min(31.300vw, 129px)) / min(100%, 412px) auto no-repeat;
   }
   & .hero::after {
-    height: 100px;
-    background: var(--wall-low);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.62' d='M0 100V40C52 20 98 30 150 22C214 12 258 34 312 30C350 27 380 36 400 46V100Z'/%3E%3Cpath d='M0 100V66C40 58 74 42 118 29C172 13 232 14 284 32C326 47 362 60 400 58V100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath fill-opacity='.62' d='M0 100V40C52 20 98 30 150 22C214 12 258 34 312 30C350 27 380 36 400 46V100Z'/%3E%3Cpath d='M0 100V66C40 58 74 42 118 29C172 13 232 14 284 32C326 47 362 60 400 58V100Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 200px;
+    background: var(--front) var(--at) 100% / auto 250px repeat-x;
+  }
+  & .hero__rooms {
+    /* it is made taller than what is seen of it, so that the bookcase is larger */
+    --above: 40px;
+    --below: 30px;
+    height: calc(100% + var(--above) + var(--below));
+    margin-top: calc(-1 * var(--above));
+    clip-path: inset(var(--above) 0 var(--below) round 2px);
   }
   & .hero__choice {
-    bottom: 33px;
+    bottom: calc(var(--bed) + 10px);
     gap: 2px;
+    border-radius: 24px 9px 24px 9px;
+    background: light-dark(rgb(255 254 246 / 0.95), rgb(13 36 25 / 0.92));
   }
   & .hero__choice button {
-    color: var(--on-wall-2);
+    z-index: 0;
+    padding: 0 19px;
+    color: light-dark(#38564a, #cfe3cf);
     font-weight: 700;
     text-shadow: none;
   }
   & .hero__choice button[aria-selected='true'] {
-    color: var(--on-wall);
+    color: var(--on-action);
   }
   & .hero__choice button[aria-selected='true']::after {
-    inset: 5px 2px;
     z-index: -1;
+    inset: 4px;
     height: auto;
-    border-radius: 17px 19px 16px 18px;
-    background: light-dark(rgb(255 253 246 / 0.75), rgb(248 239 221 / 0.14));
+    border-radius: 20px 7px 20px 7px;
+    background: var(--action);
   }
   @media (max-width: 639px) {
-    & .wall--room .wall__search {
-      margin-top: -22px;
+    & .hero {
+      height: calc(var(--top) + clamp(262px, calc(var(--tall, 100dvh) * 0.385), 470px));
     }
   }
-  @media (min-width: 640px) {
-    & .wall--room .wall__top h1 {
-      color: var(--on-wall);
-      text-shadow: none;
-    }
+  & .search {
+    height: 56px;
+    border-radius: 28px 5px 28px 5px;
+    background: light-dark(#fffef8, #274a35);
+  }
+  & .search--small {
+    height: auto;
+    border-radius: 23px 5px 23px 5px;
+  }
+  & .search > svg {
+    left: 18px;
+    color: var(--action);
+  }
+  & .search input[type='search'] {
+    padding-left: 52px;
+  }
+  & .search button {
+    right: 6px;
+  }
+  & .search:focus-within {
+    outline: 3px solid var(--action);
+  }
+  & .home > .wall:not(.wall--slim) {
+    padding-bottom: 0;
+  }
+  & .wall--room .wall__search {
+    margin-top: 8px;
   }
   & .wall__ask {
-    --behind: light-dark(#eef3e4, #41594a);
+    --behind: var(--card);
     gap: 11px;
-    margin-top: 12px;
-    padding: 9px 10px;
-    border-radius: 30px 26px 31px 27px;
-    background: light-dark(rgb(255 253 246 / 0.7), rgb(248 239 221 / 0.1));
+    margin-top: 10px;
+    padding: 9px 14px 9px 12px;
+    border-radius: 28px 5px 28px 5px;
+    background: var(--card);
+    color: var(--ink);
   }
   & .wall__ask b {
-    font: 680 18.5px/1.25 var(--title);
+    font: 700 18.5px/1.25 var(--title);
   }
-  & .wall__ask small {
-    color: var(--on-wall-2);
+  & .wall__ask :is(small, svg) {
+    color: var(--ink-2);
   }
   & .wall__ask.has-answer {
+    --behind: var(--ribbon-solid);
     background: var(--ribbon-solid);
     color: #fff;
   }
-  & .wall__ask.has-answer small {
-    color: #fff;
+  & .wall__ask.has-answer :is(small, svg) {
+    color: inherit;
   }
-
-  /* ----------------------------------------------------------------- pages */
-
-  /* Four stepping stones into all the books. */
+  /* four leaves on one stalk */
   & .ways {
-    gap: 9px;
+    gap: 6px;
   }
   & .ways a {
-    min-height: 58px;
-    background: light-dark(#dbe6c8, #3f5c44);
-    border-radius: 48% 52% 46% 54% / 56% 50% 50% 44%;
-    font-size: 15px;
+    min-height: 54px;
+    border-radius: 24px 6px 24px 6px;
+    background: light-dark(#d5e4c6, #2a5239);
+    color: var(--ink);
     font-weight: 700;
   }
-  & .ways a:nth-child(2) {
-    background: light-dark(#f1d2bf, #8a452e);
-    border-radius: 54% 46% 52% 48% / 48% 56% 44% 52%;
-  }
-  & .ways a:nth-child(3) {
-    background: light-dark(#ebe2bd, #6b5b31);
-    border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%;
-  }
-  & .ways a:nth-child(4) {
-    background: light-dark(#cfe0d8, #41565a);
-    border-radius: 52% 48% 54% 46% / 46% 54% 46% 54%;
+  & .ways a:nth-child(even) {
+    border-radius: 6px 24px 6px 24px;
+    background: light-dark(#e3ecd2, #21412f);
   }
   & .home > .page {
-    gap: 32px;
-    padding-top: 12px;
+    padding-top: 10px;
   }
-  /* A little less room, so that the books on the shelf below come into sight. */
-  @media (max-width: 639px) and (min-height: 700px) {
-    & .hero {
-      height: calc(var(--tall, 100dvh) * 0.45);
-    }
-  }
-  /* What grows at the foot of a page. */
-  & .home > .page::after {
-    content: '';
-    aspect-ratio: 412 / 176;
-    margin: 0 calc(var(--side) * -1) -46px;
-    background: var(--bed) 50% 100% / 100% auto no-repeat;
-    pointer-events: none;
-  }
-  /* A niche in the garden wall: it has a back, and the light falls in from above. */
-  & .walk {
-    background:
-      linear-gradient(to top, var(--board) 38px, var(--board-edge) 38px 42px, transparent 42px),
-      linear-gradient(light-dark(rgb(70 90 50 / 0.2), rgb(10 14 8 / 0.42)), transparent 26px),
-      linear-gradient(light-dark(#d3dfc1, #2f4636), light-dark(#e2ead3, #3a5341));
-  }
-  & .section:has(> .walk) > header {
-    margin-bottom: 13px;
-  }
-  /* On a wide screen there is no bar to stand on: the plants bring their own hill. */
-  @media (min-width: 900px) {
-    & .home > .page::after {
+  @media (min-width: 640px) {
+    & .home > .wall--room:not(.wall--slim) {
+      --at: -330px;
+      padding-bottom: 190px;
       background:
-        radial-gradient(50% 100% at 50% 100%, var(--ground) 99.6%, transparent) 50% 100% / 100% 44px no-repeat,
-        var(--bed) 50% 100% / 100% auto no-repeat;
+        var(--front) var(--at) 100% / auto var(--tall-border) repeat-x,
+        var(--behind) var(--at) 100% / auto var(--tall-border) repeat-x,
+        var(--air) 0 0 / 100% calc(100% - var(--edge)) no-repeat var(--bg);
     }
-    & .walk {
-      border-radius: 18px 22px 6px 5px;
+    & .hero {
+      padding: 24px 24px 0 8px;
+      background: none;
     }
+    & .hero::before,
+    & .hero::after {
+      content: none;
+    }
+    & .hero__rooms {
+      --above: 0px;
+      --below: 0px;
+      -webkit-mask: none;
+      mask: none;
+      border-radius: 6px;
+    }
+    & .hero__choice {
+      bottom: 12px;
+    }
+    & .home > .page {
+      padding-top: 22px;
+    }
+  }
+  /* The books stand on the potting bench, inside the glasshouse. */
+  & .walk {
+    height: clamp(200px, calc(var(--tall, 100dvh) * 0.3), 270px);
+    background:
+      linear-gradient(to top, var(--board) 42px, var(--board-edge) 42px 46px, transparent 46px),
+      var(--pane) 50% 0 / auto 270px repeat-x,
+      linear-gradient(light-dark(#cfe4dc, #12382a), light-dark(#eef2de, #2f6a4e));
   }
   & .walk figcaption {
-    height: 40px;
+    height: 42px;
     background: none;
-    color: light-dark(#2f2013, #fbeedd);
-    font-size: 14px;
-    font-weight: 700;
+    color: #fff7e6;
+    font-size: 14.5px;
+    line-height: 42px;
   }
   & .walk figcaption span {
-    color: light-dark(#49331f, #ecd6c0);
+    color: light-dark(#fbe9d2, #dccdbb);
   }
   & .volumes {
-    border-bottom: 7px solid var(--board);
-    border-radius: 0 0 5px 6px;
-  }
-  & .volumes__gap {
-    border-radius: 7px 6px 0 0;
+    border-bottom: 6px solid var(--board);
   }
   & .volumes__own {
-    background: var(--leaf);
+    background: var(--soft);
+    color: var(--ink);
   }
-  & .gap b,
-  & .seriescard > b {
-    font-family: var(--title);
+  & :is(.gap b, .seriescard > b) {
+    font: 700 17.5px/1.25 var(--title);
   }
 
-  /* What belongs together lies together, with a little ground between. */
-  & .wides,
-  & .sets,
-  & .devices,
-  & .contents,
-  & .history,
-  & .wishes {
+  /* ------------------------------------------------- lists: leaf upon leaf */
+
+  & :is(.sets, .wides) {
     display: grid;
     gap: 5px;
   }
-  & :where(.wide, .set, .devices li, .contents a, .history > li, .switch, .wishes li, .volume, .bookrow) {
+  & :is(.sets, .wides, .wishes) {
+    position: relative;
+  }
+  & :is(.sets, .wides, .wishes)::before {
+    content: '';
+    position: absolute;
+    inset: 2px auto 2px -20px;
+    width: 22px;
+    background: var(--vine) 0 0 / 22px 72px no-repeat round;
+    pointer-events: none;
+  }
+  & :is(.set, .wide) {
+    min-height: 64px;
+    padding: 12px 14px 12px 18px;
     border: 0;
-    border-radius: 12px 14px 11px 13px;
+    border-radius: 26px 5px 26px 5px;
     background: var(--card);
   }
-  & .wide {
-    min-height: 62px;
-    padding: 11px 16px 11px 18px;
-    border-radius: 24px 27px 23px 26px;
-    font-weight: 700;
+  & .set:has(> .faces) {
+    padding-left: 14px;
   }
-  & .set {
-    min-height: 66px;
-    padding: 11px 16px 11px 18px;
-  }
-  & .set > .face,
-  & .set > .faces {
-    margin-left: -4px;
+  & :is(.set, .wide, .askrow, .ask, .where__find, .ways a):active {
+    background: var(--soft);
   }
   & .set__text b,
-  & .wide > span {
+  & .wide {
+    font-size: 16.5px;
     font-weight: 700;
   }
-  & .switch {
-    margin-top: 5px;
-    padding: 14px 16px 14px 18px;
-  }
-  & .devices li,
-  & .history > li {
-    padding: 12px 18px;
-  }
-  & .contents li {
-    border: 0;
-  }
-  & .contents a {
-    padding: 13px 18px;
-  }
-  & .contents > ol > li + li,
-  & .contents > ul > li + li {
-    margin-top: 5px;
-  }
-  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch) {
-    border-radius: 12px 14px 11px 13px;
-  }
-  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch):first-child {
-    border-radius: 27px 24px 12px 14px;
-  }
-  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch):last-child {
-    border-radius: 13px 11px 25px 28px;
-  }
-  & :is(.wides, .sets, .devices, .history, .wishes) > :is(.wide, .set, li, .switch):only-child {
-    border-radius: 27px 24px 25px 28px;
-  }
-  & p + .sets {
-    margin-top: 14px;
-  }
-  & .log > li > * {
-    padding: 13px 18px;
-    border: 0;
-    border-radius: 18px 20px 17px 19px;
-    background: var(--card);
-  }
-  & .log {
-    display: grid;
-    gap: 5px;
-  }
-
-  & .results,
-  & .list {
-    padding-top: 14px;
+  & :is(.letter > :not(:last-child) .bookrow:last-child, .volume, .wishes li, .results__more, .devices li) {
+    border-bottom: 0;
   }
   & .bookrow {
-    gap: 14px;
     margin-bottom: 7px;
-    padding: 11px 14px 11px 10px;
-    border-radius: 20px 24px 19px 23px;
-  }
-  & .bookrow:nth-child(even) {
-    border-radius: 23px 19px 24px 20px;
-  }
-  & .letter > :not(:last-child) .bookrow:last-child {
+    padding: 12px 16px 12px 12px;
     border: 0;
-  }
-  & .bookrow__text {
-    gap: 2px;
+    border-radius: 26px 5px 26px 5px;
+    background: var(--card);
   }
   & .bookrow__text b {
-    font: 680 18.5px/1.2 var(--title);
-  }
-  & .bookrow__place svg.lucide {
-    color: var(--ribbon);
-  }
-  & .results__more {
-    padding-inline: 12px;
-    border: 0;
-  }
-  & .volume {
-    margin-bottom: 7px;
-    padding-left: 14px;
-    border-radius: 20px 24px 19px 23px;
-  }
-  & :is(.volume, .wishes li) .bookrow {
-    margin: 0;
-    background: none;
+    font: 700 17px/1.28 var(--ui);
   }
   & .wishes li {
-    padding-right: 8px;
+    margin-bottom: 7px;
+    border-radius: 26px 5px 26px 5px;
+    background: var(--card);
   }
-  & .found .bookrow {
-    border: 0;
-  }
-  & .found .bookrow {
+  & .wishes li > :first-child {
     margin: 0;
+  }
+  & .volume {
+    gap: 6px;
+  }
+  & .results,
+  & .list {
+    padding-top: 20px;
+  }
+  & .results__perhaps {
+    padding: 6px 0 14px;
+    font-size: 24px;
+  }
+  & .letter > h2 {
+    padding-block: 6px;
+    color: var(--ribbon);
+    font-size: 26px;
   }
   & .letters .is-here {
     color: var(--ribbon);
   }
   & .letters b {
-    border-radius: 50% 50% 8px 50%;
+    border-radius: 28px 28px 6px 28px;
   }
-  & .where__find,
-  & .askrow,
-  & .ask,
-  & .copyline {
-    border-radius: 27px 24px 28px 25px;
+  & .writer .writer__name {
+    font: 700 17px/1.35 var(--ui);
   }
-  & .where__find {
-    padding: 14px 16px 14px 18px;
+  & .found .bookrow {
+    border: 0;
   }
-  & .ask {
-    padding: 14px 14px 14px 18px;
+
+  /* ---------------------------------------------------- what can be touched */
+
+  & .button {
+    min-height: 52px;
+    padding-inline: 22px;
+    border-radius: var(--leafy);
+    font-weight: 700;
+  }
+  & .button:not(.button--soft, .button--dim, .button--bad, .textlink) {
+    background-image: var(--cuts);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+  }
+  & .chips > *,
+  & .chip {
+    min-height: 46px;
+    padding: 10px 17px;
+    border-radius: 23px 5px 23px 5px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  & .chips > :nth-child(even) {
+    border-radius: 5px 23px 5px 23px;
+  }
+  & .chips [aria-pressed='true'] {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & .chips cite {
+    font-style: normal;
+  }
+  & .choice {
+    padding: 4px;
+    border-radius: 27px 10px 27px 10px;
+  }
+  & .choice button {
+    min-height: 46px;
+    border-radius: 23px 7px 23px 7px;
+    font-weight: 700;
+  }
+  & .choice button[aria-pressed='true'] {
+    background: var(--action);
+    color: var(--on-action);
     box-shadow: none;
   }
-  & .copies :is(a, button) {
-    border-radius: 22px 25px 21px 24px;
+  & :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select) {
+    min-height: 54px;
+    padding: 14px 18px;
+    border: 2px solid transparent;
+    border-radius: 26px 5px 26px 5px;
+    background: var(--card);
   }
-  & .copies a.is-here {
-    border-width: 2px;
+  & :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select):focus {
+    border-color: var(--action);
   }
-  & .actions {
-    gap: 9px;
+  & .switch input {
+    background: light-dark(#a9bba4, #4b6a56);
   }
-  & .actions button {
-    padding: 14px 4px 12px;
-    border-radius: 30px 34px 28px 36px / 34px 29px 35px 30px;
-    font-weight: 700;
+  & .switch input:checked {
+    background: light-dark(#3f7f52, #46a06c);
   }
-  & .actions button:nth-child(even) {
-    border-radius: 35px 29px 34px 30px / 29px 35px 30px 34px;
+  & .askrow {
+    --behind: var(--soft);
+    padding: 12px 18px 12px 12px;
+    border-radius: 32px 10px 32px 10px;
+    font-size: 16.5px;
   }
-  & .stars button {
-    color: light-dark(#8a9678, #7f9579);
+  & .askrow .faces {
+    --behind: var(--soft);
   }
-  & .stars button[aria-pressed='true'] {
-    color: var(--ribbon);
+  & .ask {
+    padding: 16px 16px 16px 18px;
+    border-radius: 28px 5px 28px 5px;
+    box-shadow: none;
   }
-
-  & .wall--book {
-    padding-bottom: 46px;
-  }
-  & .wall--thing {
-    padding-bottom: 46px;
-  }
-  & .wall--book .topbar {
-    position: relative;
-    z-index: 2;
-  }
-  & .book__by a {
-    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  }
-  & .held__shadow {
-    background: radial-gradient(closest-side, rgb(8 24 14 / 0.55), rgb(8 24 14 / 0.24) 55%, transparent);
-  }
-  & .where h2 {
-    font-size: 25px;
-  }
-  & .where__away {
-    padding: 5px 14px;
-  }
-  & .about p {
-    font: 460 18px/1.55 var(--title);
-  }
-  & .page .place {
-    border-radius: 30px 25px 32px 27px;
-  }
-  /* The photo lies on a stone, and a line of clay is drawn round the book. */
-  & .page .place:not(.review *) {
-    margin: 20px 6px 6px;
-    box-shadow: 0 0 0 6px var(--card);
-  }
-  & .place__line {
-    stroke: #f0a27c;
-    animation-name: garden-glow;
-  }
-  & .place__dim {
-    fill: rgb(24 20 13 / 0.5);
-  }
-  & .place.is-waiting::before {
-    background: linear-gradient(180deg, transparent 31%, #464234 31% 33%, transparent 33% 64%, #464234 64% 66%, transparent 66%);
-  }
-  & :is(.place, .unitphoto, .reading__photo) {
-    background: #26241c;
-  }
-  & .unitphoto {
-    border-radius: 24px 20px 26px 22px;
-  }
-  & .shelfview {
-    background: linear-gradient(to top, var(--board) 15px, var(--board-edge) 15px 18px, transparent 18px), linear-gradient(light-dark(rgb(70 90 50 / 0.16), rgb(10 14 8 / 0.36)), transparent 26px), linear-gradient(light-dark(#d3dfc1, #2f4636), light-dark(#e2ead3, #3a5341));
-  }
-  & .beside b {
-    font-weight: 700;
-  }
-  & .changed {
-    border-radius: 28px 24px 0 0;
-  }
-
-  /* The drawing of a bookcase: known shelves are green, the others are clay. */
-  & .drawing__case {
-    fill: light-dark(#9a7250, #4b3526);
-  }
-  & .drawing--pine .drawing__case {
-    fill: light-dark(#c79f78, #7a5840);
-  }
-  & .drawing__shelf {
-    fill: light-dark(#e9efdc, #3d4a3a);
-  }
-  & .drawing__shelf.is-button:hover,
-  & .drawing__shelf:focus-visible {
-    fill: light-dark(#cddab9, #51634c);
-  }
-  & .drawing__shelf[style]:not(.is-picked),
-  & .key i {
-    filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='1' height='1'%3E%3CfeColorMatrix values='-.451 2.892 -1.458 0 .016 .444 -.168 .693 0 .031 5.887 -11.091 6.201 0 .003 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#g");
-  }
-  & .drawing text {
-    font-weight: 700;
-  }
-  & .drawing text.on-colour {
-    fill: #1c2b20;
-  }
-  & .key i {
-    width: 18px;
-    height: 16px;
-    border-radius: 52% 48% 56% 44% / 56% 48% 52% 44%;
+  & :is(.face, .company__people img) {
+    border-radius: 50%;
   }
   & .badge {
-    background: var(--leaf);
+    background: light-dark(#3f7f52, #2f7a52);
   }
   & :is(.badge.is-gap, .badge.is-wish) {
     background: var(--ribbon-solid);
   }
 
-  /* -------------------------------------------------------- the librarians */
+  /* ------------------------------------------------------- the bar is the pond */
 
-  & .opening__room {
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 27px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0V9C46 0 92 -1 146 8C204 18 252 28 312 21C352 16 380 8 400 4V0Z'/%3E%3C/svg%3E") 0 100% / 100% 28px no-repeat;
-    mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 27px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0V9C46 0 92 -1 146 8C204 18 252 28 312 21C352 16 380 8 400 4V0Z'/%3E%3C/svg%3E") 0 100% / 100% 28px no-repeat;
-  }
-  @media (orientation: landscape) and (max-height: 500px) {
-    & .opening__room {
-      margin: 0;
-      -webkit-mask: none;
-      mask: none;
-      border-radius: 24px 20px 26px 22px;
-    }
-  }
-  & .cast {
-    gap: 30px 16px;
-  }
-  & .cast__art img {
-    border-radius: 40% 46% 38% 48% / 46% 38% 48% 42%;
-  }
-  & .cast li:nth-child(even) .cast__art img {
-    border-radius: 46% 38% 48% 40% / 38% 48% 40% 46%;
-  }
-  & .cast .is-chosen img {
-    outline: 3px solid var(--ribbon);
-    outline-offset: 2px;
-  }
-  & .cast__art > svg {
-    top: 14px;
-    left: 14px;
-    background: var(--ribbon-solid);
-  }
-  & .cast__hear {
-    top: 10px;
-    right: 10px;
-    background: rgb(20 40 27 / 0.78);
-    color: var(--cream);
-  }
-  & .cast b {
-    font-weight: 680;
-    font-size: 20px;
-  }
-  & .cast q {
-    font: 470 17px/1.38 var(--title);
-  }
-  & .librarians__go {
+  & .nav {
     border: 0;
+    background: var(--water);
   }
-
-  /* The portrait stands in front of the plants: they all begin behind it. */
-  & .opening {
-    isolation: isolate;
-  }
-  & .opening__print {
-    position: relative;
-    margin: 64px 0 24px;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-  & :is(.opening__print, .opening__book)::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 50%;
-    left: 50%;
-    width: 194%;
-    aspect-ratio: 400 / 330;
-    background: var(--stands) 50% / contain no-repeat;
-    translate: -50% -59%;
-    pointer-events: none;
-  }
-  & .opening__print img {
-    border-radius: 52% 48% 55% 45% / 50% 54% 46% 50%;
-  }
-  @media (orientation: landscape) and (max-height: 500px) {
-    & .opening__print {
-      align-self: start;
-      margin: 56px 0 0 40px;
-    }
-  }
-  & .opening h2 {
-    font-size: 31px;
-  }
-  & .opening__room {
-    margin-bottom: 4px;
-  }
-  & .opening__book::before {
-    width: 300px;
-  }
-  & .earlier h3 {
-    margin-bottom: 8px;
-    color: var(--ink);
-    font-size: 17px;
-  }
-  & .earlier ul {
-    display: grid;
+  & .nav a {
+    color: light-dark(#dcefe4, #bfd8d0);
+    font-weight: 600;
     gap: 5px;
   }
-  & .earlier li {
-    padding: 0 12px 0 14px;
-    border: 0;
-    border-radius: 25px 22px 26px 23px;
-    background: var(--card);
+  & .nav a[aria-current='page'] {
+    color: #fffdf0;
   }
-  & .earlier__open b {
+  & .nav a:not(.nav__ask) > span {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    height: 28px;
+  }
+  & .nav a:not(.nav__ask)[aria-current='page'] > span {
+    color: #0f2f1d;
+  }
+  /* Where you are, a lily pad floats. */
+  & .nav a:not(.nav__ask)[aria-current='page']::before {
+    inset: auto;
+    top: calc(50% - 30px);
+    left: 50%;
+    width: 68px;
+    height: 35px;
+    margin: 0 0 0 -34px;
+    background: linear-gradient(172deg, var(--pads) 70%, light-dark(#7fb56c, #58a873) 71%);
+    clip-path: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 37'%3E%3Cpath d='M10 28C-1 22 0 11 11 6 27-1 53-1 65 7 73 13 71 24 60 30 48 36 32 37 20 33L26 26Z'/%3E%3C/svg%3E") 50% / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 37'%3E%3Cpath d='M10 28C-1 22 0 11 11 6 27-1 53-1 65 7 73 13 71 24 60 30 48 36 32 37 20 33L26 26Z'/%3E%3C/svg%3E") 50% / contain no-repeat;
+  }
+  & .nav__badge {
+    z-index: 2;
+  }
+  & .nav__ask > span {
+    position: relative;
+    min-width: 58px;
+    height: 58px;
+    margin-top: -29px;
+    border-radius: 29px;
+    background: var(--water);
+    box-shadow: 0 0 0 4px light-dark(#7fb56c, #4a9a6b);
+  }
+  & .nav__ask[aria-current='page'] > span {
+    box-shadow: 0 0 0 4px light-dark(#f2a3a0, #f6a3bd);
+  }
+  @media (max-width: 899px) {
+    & .nav {
+      background: none;
+    }
+    & .nav::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -29px 0 0;
+      background: var(--pond) calc(50% + var(--drift, 0px)) 0 / 824px 110px repeat-x, linear-gradient(transparent 40px, var(--water) 40px);
+      pointer-events: none;
+    }
+  }
+  /* sideways the frog sits between two of the buttons again */
+  @media (min-width: 640px) {
+    & .nav {
+      --drift: 74px;
+    }
+  }
+  @media (min-width: 900px) {
+    & .nav__ask > span {
+      margin-top: 0;
+    }
+  }
+
+  /* ----------------------------------------------------------------- sheets */
+
+  & .sheet::backdrop {
+    background: rgb(3 14 9 / 0.72);
+  }
+  & .sheet__panel {
+    padding-inline: 20px;
+    border-radius: 36px 12px 0 0;
+  }
+  & .sheet__panel > header {
+    padding-top: 20px;
+  }
+  & .sheet__panel > header h2 {
+    font-size: 25px;
+  }
+  & .menu {
+    gap: 5px;
+  }
+  & .menu > * {
+    min-height: 58px;
+    padding-inline: 18px;
+    border: 0;
+    border-radius: 26px 5px 26px 5px;
+    background: var(--card);
     font-weight: 700;
   }
-  & .history__photo,
-  & .history__cover,
-  & .history__shelf {
-    border-radius: 14px 12px 15px 13px;
+  & .toasts {
+    margin-bottom: 22px; /* clear of the face and the plants */
+  }
+  & .toast {
+    border-radius: var(--leafy);
+    padding: 14px 22px;
+    background: light-dark(#1f4a3a, #2d5c42);
+    color: #fbf9ea;
+    box-shadow: 0 8px 26px rgb(3 14 9 / 0.45);
+  }
+  & .toast--bad {
+    background: var(--ribbon-solid);
+  }
+  & .toast button {
+    color: #ffc3d3;
+  }
+  & .toast--bad button {
+    color: #fff;
+  }
+  @media (min-width: 900px) {
+    & .sheet__panel {
+      border-radius: 36px 12px 36px 12px;
+    }
   }
 
-  /* ------------------------------------------------------------------ talk */
+  /* ----------------------------------------------------------------- a book */
 
-  /* What you say is clay, what they say stands on the page itself. */
+  & .wall--book {
+    --at: -362px;
+    padding-bottom: 46px;
+  }
+  @media (min-width: 900px) {
+    & .wall--book {
+      --at: -96px;
+    }
+  }
+  & .book__name {
+    padding-bottom: 116px; /* the words stay in the open air */
+  }
+  & .book__head h1 {
+    font-size: min(clamp(24px, 11.4vw - 12px, 44px), 100cqi / (0.56 * var(--letters)));
+    line-height: 1.08;
+  }
+  & .book__by a {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  & .wall--thing {
+    --tall-border: 184px; /* the flowers end below the name */
+    --at: -1045px;
+    padding-bottom: 190px;
+  }
+  & .wall--thing h1 {
+    font-size: clamp(30px, 9vw, 44px);
+  }
+  & .where h2 {
+    font-size: 26px;
+    line-height: 1.14;
+  }
+  & .where > p {
+    margin-top: 8px;
+  }
+  & .where__find {
+    padding: 15px 16px 15px 18px;
+    border-radius: 28px 5px 28px 5px;
+  }
+  & .actions button {
+    gap: 6px;
+    padding: 14px 4px 12px;
+    border-radius: 24px 7px 24px 7px;
+    font-weight: 700;
+  }
+  & .actions button:nth-child(even) {
+    border-radius: 7px 24px 7px 24px;
+  }
+  & .stars button[aria-pressed='true'] {
+    color: light-dark(#b3701a, #f3cf6a);
+  }
+  & .copies :is(a, button) {
+    padding: 14px 18px;
+    border-radius: 26px 5px 26px 5px;
+  }
+  & :is(.place, .unitphoto, .reading__photo) {
+    background: #0c1711;
+  }
+  & .place.is-waiting::before {
+    background: linear-gradient(180deg, transparent 31%, #214531 31% 33%, transparent 33% 64%, #214531 64% 66%, transparent 66%);
+  }
+  & .about p {
+    font: 400 17px/1.62 var(--ui);
+  }
+  & .shelfview {
+    background:
+      linear-gradient(to top, var(--board) 15px, var(--board-edge) 15px 18px, transparent 18px),
+      var(--pane) 50% 0 / auto 270px repeat-x,
+      linear-gradient(light-dark(#cfe4dc, #12382a), light-dark(#eef2de, #2f6a4e));
+  }
+  & :is(.changed, .closer) {
+    background: var(--air);
+  }
+
+  /* --------------------------------------------------------------- drawings */
+
+  & .drawing__case {
+    fill: light-dark(#6b4a30, #07110c);
+  }
+  & .drawing--pine .drawing__case {
+    fill: light-dark(#b98a60, #806a4f);
+  }
+  & .drawing__shelf {
+    fill: light-dark(#e6ecd8, #2f573f);
+  }
+  & .drawing__shelf.is-button:hover,
+  & .drawing__shelf:focus-visible {
+    fill: light-dark(#cfdcb9, #447353);
+  }
+  & .fronthint__shelf {
+    fill: light-dark(#6f8b76, #2f573f);
+  }
+  /* The app has these two shades by heart: here they are leaf and protea. */
+  & .drawing__shelf[style]:not(.is-picked),
+  & .key i {
+    filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='1' height='1'%3E%3CfeColorMatrix values='-.451 2.892 -1.458 0 .016 .444 -.168 .693 0 .031 5.887 -11.091 6.201 0 .003 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#g");
+  }
+  & .drawing text.on-colour {
+    fill: #17261d;
+  }
+  & .key i {
+    border-radius: 9px 3px 9px 3px;
+  }
+
+  /* --------------------------------------------------------- the librarians */
+
+  & .chat__top {
+    position: relative;
+    z-index: 2;
+    background: var(--wall);
+    color: var(--on-wall);
+  }
+  & .chat__who small {
+    color: var(--on-wall-2);
+  }
+  & .chat__who h1 {
+    font-size: clamp(18px, 4.9vw, 21px);
+  }
+  & .opening {
+    position: relative;
+    isolation: isolate;
+    align-content: start;
+    overflow: clip;
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+  & .opening h2 {
+    position: relative;
+    margin-top: 8px;
+    font-size: 32px;
+    line-height: 1.08;
+  }
+  /* The air of the garden, down to where the leaves are. */
+  & .opening__print ~ h2::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    left: 50%;
+    bottom: calc(100% + 26px);
+    width: 100vw;
+    height: 700px;
+    translate: -50%;
+    background: light-dark(linear-gradient(to top, #eef1dc, #dcebdc 90px, #d5e6da 200px), linear-gradient(to top, #286248, #1f533c 90px, #184532 190px, #143526 280px));
+    pointer-events: none;
+  }
+  /* The moon gate in the old wall: the librarian looks out of it. */
+  & .opening .opening__print,
+  & .opening:has(.earlier) .opening__print {
+    --wide: max(100vw, 350px); /* so much of the wall goes over the screen; the drawing itself is 640 by 300 */
+    --face: min(39vw, 18.600dvh, 220px);
+    position: relative;
+    width: var(--face);
+    margin: calc(var(--wide) * 0.302 - var(--face) / 2) 0 calc(var(--wide) * 0.352 - var(--face) / 2);
+    padding: 0;
+    border-radius: 50%;
+    background: none;
+    box-shadow: none;
+    rotate: none;
+  }
+  & .opening__print img {
+    /* some prints have a pale edge of paper: that falls outside the circle */
+    border-radius: 0;
+    clip-path: circle(47.6%);
+    scale: 1.05;
+  }
+  & .opening__print::before,
+  & .opening__print::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--wide) * 0.36408);
+    left: 50%;
+    width: calc(var(--wide) * 1.5534);
+    aspect-ratio: 640 / 300;
+    translate: -50%;
+    background: var(--nook) 0 0 / 100% auto no-repeat;
+    pointer-events: none;
+  }
+  & .opening__print::before {
+    z-index: -1;
+  }
+  & .opening__print::after {
+    z-index: 1;
+    background-position: 0 100%;
+  }
+  /* With more room the whole wall is there, with its two posts. */
+  @media (min-width: 640px) {
+    & .opening .opening__print,
+    & .opening:has(.earlier) .opening__print {
+      --wide: 440px;
+      --face: 172px;
+    }
+    & .opening__print ~ h2::after {
+      content: none;
+    }
+  }
+  & .opening > p {
+    line-height: 1.42;
+  }
+  & .opening .chips {
+    gap: 7px;
+    margin-top: 6px;
+  }
+  & .opening .chips > * {
+    padding: 10px 14px;
+    font-size: 14.75px;
+    line-height: 1.35;
+  }
+  & .opening__book {
+    margin: 26px 0;
+  }
+  & .opening__book .faces {
+    z-index: 2;
+  }
+  & .opening__room {
+    margin-bottom: 0;
+  }
+  & .earlier {
+    margin-top: 14px;
+  }
+  & .earlier h3 {
+    margin-bottom: 7px;
+    color: var(--ink);
+    font-size: 20px;
+  }
+  & .earlier li {
+    margin-bottom: 7px;
+    padding: 4px 14px 4px 12px;
+    border: 0;
+    border-radius: 26px 5px 26px 5px;
+    background: var(--card);
+  }
+
+  /* Talking: what you say is a petal, what they say stands on the page itself. */
   & .mine p {
-    padding: 12px 18px;
-    border-radius: 26px 24px 8px 27px / 24px 26px 8px 25px;
-    background: var(--clay);
-    color: #fff8ec;
+    padding: 13px 18px;
+    border-radius: 26px 26px 6px 26px;
+    background: light-dark(#a82f50, #9c3257);
+    color: #fff;
+    font-size: 16.5px;
   }
   & .mine > img {
-    border-radius: 24px 22px 26px 23px;
+    border-radius: 26px 5px 26px 5px;
   }
-  & .said:not(.on-slip, .said--soon) > div > p {
-    font: 460 18.5px/1.46 var(--title);
+  & .said > div > p {
+    font: 400 17px/1.56 var(--ui);
   }
-  & .said .said__who {
-    margin-bottom: 3px;
+  & .said__who button {
+    min-height: 44px;
+    margin-block: -4px;
+  }
+  & .topic {
+    min-height: 44px;
   }
   & .said__who b {
-    color: light-dark(color-mix(in oklab, var(--cloth), #000 24%), color-mix(in oklab, var(--cloth), #fff 56%));
+    font: 700 17px/1.2 var(--title);
+    color: light-dark(color-mix(in oklab, var(--cloth), #10281f 40%), color-mix(in oklab, var(--cloth), #f2f7e6 60%));
   }
-  & .chat__said ol {
-    gap: 24px;
+  & .mentioned a,
+  & .said .mentioned a {
+    border-radius: 26px 5px 26px 5px;
+    background: var(--card);
+    box-shadow: none;
   }
-  & .said.hangs {
-    margin-top: -8px;
+  & .said .mentioned a {
+    padding: 8px 18px 8px 11px;
   }
-  & .arrived::before,
-  & .arrived::after {
-    height: 6px;
-    background: radial-gradient(circle, var(--line) 2.2px, transparent 2.8px) 50% / 14px 6px repeat-x;
+  & .mentioned__thing {
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--ink);
+  }
+  & .wished li {
+    padding: 11px 12px;
+    border-radius: 26px 5px 26px 5px;
+    box-shadow: none;
   }
   & .fresh {
     border: 0;
   }
   & .fresh .topic {
-    font-weight: 700;
+    font: 700 22px/1.2 var(--title);
   }
   & .composer {
-    padding: 5px;
-    border-radius: 30px 27px 31px 28px;
+    padding: 6px;
+    border-radius: 31px 11px 31px 11px;
+    background: light-dark(#fffef8, #274a35);
     box-shadow: none;
-    background: light-dark(var(--card), var(--soft));
   }
   & .composer:focus-within {
-    box-shadow: inset 0 0 0 2px var(--action);
+    box-shadow: inset 0 0 0 2.5px var(--action);
   }
-  & .composer__go:disabled {
-    opacity: 0.55;
+  & .composer textarea {
+    min-height: 44px;
+    padding: 10px 6px;
+    border: 0;
+    background: none;
   }
-  /* The way down stands beside the box to write in, so that it never lies on what somebody reads. */
-  & .chat__foot:has(> .chat__down) {
-    grid-template-columns: 46px minmax(0, 1fr);
-    align-items: end;
+  & .composer__photo img {
+    border-radius: 18px 6px 18px 6px;
   }
-  & .chat__foot:has(> .chat__down) > * {
-    grid-column: 1 / -1;
+  & .chat__foot {
+    padding-bottom: 44px; /* clear of the face in the bar and of the reeds */
   }
-  & .chat__foot > .chat__down {
-    position: relative;
-    inset: auto;
-    grid-area: auto / 1;
-    order: 1;
-    width: 46px;
-    height: 46px;
-    margin-bottom: 4px;
-    background: var(--soft);
-    color: var(--ink);
-    box-shadow: none;
-  }
-  & .chat__foot:has(> .chat__down) > :last-child {
-    grid-column: 2;
-    order: 2;
+  & .chat__foot::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 20px;
+    background: linear-gradient(to top, var(--bg), transparent);
+    pointer-events: none;
   }
   & .chat__room button {
-    border-radius: var(--pebble);
+    border-radius: 50%;
   }
-  & .said .mentioned a {
-    background: var(--card);
-    box-shadow: none;
-  }
-  & .mentioned a,
-  & .wished li {
-    border-radius: 20px 23px 19px 22px;
-    box-shadow: none;
-  }
-  & .mentioned__thing {
-    border-radius: var(--pebble);
-    background: var(--leaf);
-  }
-  & .answer__text {
-    font-size: 21px;
+  & .chat__down {
+    background: var(--action);
+    color: var(--on-action);
+    box-shadow: 0 3px 12px rgb(3 14 9 / 0.45);
   }
 
-  /* ------------------------------------------------------------ the camera */
-
-  & :is(.lens, .shooting) {
-    background: #25241c;
-    color: var(--cream);
+  /* The club has a picture of its own: it ends in the same stalk as every strip at the top. */
+  & :is(.opening__room, .librarians__head > .clubroom) {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  & .finder {
-    background: #25241c;
+  & .opening__room ~ h2::before,
+  & .librarians__head > h1::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -19px;
+    width: min(100vw, 860px);
+    height: 30px;
+    translate: -50%;
+    background:
+      var(--sprig) 100% 0 / 168px auto no-repeat,
+      linear-gradient(light-dark(#34724c, #2c7650) 0 0) 0 1px / 100% 3px no-repeat;
+    pointer-events: none;
   }
-  & .finder__top {
-    background: linear-gradient(rgb(16 15 10 / 0.66), transparent);
-  }
-  & :is(.finder__none p, .shooting__ways > .hint) {
-    color: #cbc5ae;
-  }
-  & .shots__none {
-    color: #b7b199;
-  }
-  & .shooting__how .textlink {
-    color: #f3bb9b;
-  }
-  /* The ground of the bar goes on under the buttons, and ends in a hill. */
-  & .lens:not(.is-open, .is-blind) .lens__panel {
+  & .librarians__head > h1 {
     position: relative;
-    z-index: 1;
-    background: #263a2b;
-    box-shadow: 0 40px 0 #263a2b; /* on under the edge of the bar */
+    padding-top: 30px;
   }
-  & .lens:not(.is-open, .is-blind) .lens__panel::before {
-    content: '';
-    position: absolute;
-    inset: -21px 0 auto;
-    height: 22px;
-    background: #263a2b;
-    -webkit-mask: var(--hill-back) 0 0 / 100% 100% no-repeat;
-    mask: var(--hill-back) 0 0 / 100% 100% no-repeat;
-    pointer-events: none;
+  & .librarians__head > h1::before {
+    top: -3px;
+    width: 100vw;
   }
-  &:has(.lens:not(.is-open, .is-blind)) .nav {
-    --hill-far: #263a2b;
+
+  /* Choosing them */
+  & .librarians__head .round {
+    background: light-dark(rgb(23 51 43 / 0.78), rgb(13 36 25 / 0.82));
   }
-  & .lens .finder__map {
-    bottom: 30px;
+  & .cast {
+    gap: 30px 14px;
   }
-  /* Before there is a picture the plants stand on that hill. */
-  & .lens .finder:has(> .finder__none)::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -20px;
-    aspect-ratio: 412 / 176;
-    max-height: 176px;
-    background: url('./garden/bed-night.svg') 50% 100% / contain no-repeat;
-    pointer-events: none;
+  & .cast__art {
+    margin-bottom: 12px;
   }
-  & .lens .finder__none {
-    padding: 116px 26px 138px;
+  & .cast__art img {
+    border-radius: 58px 14px 58px 14px;
   }
-  & .shooting__how p {
-    max-width: 38ch;
+  & .cast li:nth-child(even) .cast__art img {
+    border-radius: 14px 58px 14px 58px;
   }
-  @media (orientation: landscape) and (max-height: 560px) {
-    & .shooting__how p {
-      max-width: 84ch;
-    }
+  & .cast .is-chosen img {
+    outline: 3.5px solid light-dark(#4d9560, #7ecb93);
+    outline-offset: 2px;
   }
-  @media (max-height: 800px) {
-    & .goodphoto {
-      width: 210px;
-      margin-bottom: 6px;
-    }
-    & .lens .finder:has(> .finder__none)::after {
-      content: none;
-    }
-    & .lens .finder__none {
-      padding: 112px 26px 34px;
-    }
+  & .cast__art > svg {
+    top: 13px;
+    left: 13px;
+    background: light-dark(#2c6b4b, #2a754f);
   }
-  @media (orientation: landscape) and (max-height: 560px) {
-    & .lens .finder__none {
-      padding: 64px 26px 30px;
-    }
-    & .lens:has(.finder__none) .scanfor {
-      top: calc(8px + env(safe-area-inset-top));
-    }
+  & .cast__hear {
+    top: 9px;
+    right: 9px;
+    background: rgb(9 32 21 / 0.76);
+    color: #fff;
   }
-  /* The shelf in the drawing is one of this garden room: soft backs in clay, linen and moss, on pale wood. */
-  & .goodphoto {
-    width: min(100%, 226px);
-    margin-bottom: 8px;
+  & .cast b {
+    font: 700 20px/1.15 var(--title);
   }
-  & .goodphoto rect {
-    rx: 2.5px;
+  & .cast small {
+    margin-top: 3px;
+    font-style: normal;
   }
-  & .goodphoto rect[fill='#8d3a34'] {
-    fill: #b9603f;
+  & .cast q {
+    font: 400 15.5px/1.5 var(--ui);
   }
-  & .goodphoto rect[fill='#d9cfb4'] {
-    fill: #eadfc6;
+  & .librarians__go {
+    padding-bottom: 48px;
+    border: 0;
+    border-radius: 36px 12px 0 0;
   }
-  & .goodphoto rect[fill='#3b5a70'] {
-    fill: #55775a;
+
+  /* -------------------------------------------------------------- the camera */
+
+  & :is(.lens, .shooting, .finder) {
+    background: #0e1d15;
   }
-  & .goodphoto rect[fill='#c08a3e'] {
-    fill: #cda86a;
+  & :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) {
+    background: var(--bg);
+    color: var(--ink);
   }
-  & .goodphoto rect[fill='#5c7050'] {
-    fill: #8ea873;
-  }
-  & .goodphoto rect[fill='#a9b7bf'] {
-    fill: #d9a58a;
-  }
-  & .goodphoto rect[fill='#6b2e46'] {
-    fill: #7c4030;
-  }
-  & .goodphoto__board {
-    stroke: #93694c;
-    stroke-linecap: round;
-  }
-  & .goodphoto__frame {
-    stroke: #f3bb9b;
-    stroke-width: 4;
-  }
-  & .scanfor {
-    padding: 4px;
-    border-radius: 26px 29px 25px 28px;
-    background: rgb(24 23 17 / 0.72);
-    color: var(--cream);
-  }
-  & .scanfor a {
-    min-height: 44px;
-    border-radius: 22px 24px 21px 23px;
-    font-weight: 700;
-  }
-  & .scanfor a[aria-current='page'] {
-    background: #eeb08e;
-    color: var(--deep);
-  }
-  & .wall .scanfor {
-    background: light-dark(rgb(255 253 246 / 0.6), rgb(16 22 15 / 0.42));
+  & :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder {
+    background:
+      var(--front) var(--at) 100% / auto var(--tall-border) repeat-x,
+      var(--behind) var(--at) 100% / auto var(--tall-border) repeat-x,
+      var(--air) 0 0 / 100% calc(100% - var(--edge)) no-repeat var(--bg);
     color: var(--on-wall);
   }
-  & .wall .scanfor a[aria-current='page'] {
+  & .lens .finder {
+    --tall-border: 170px;
+    --at: calc(50vw - var(--tall-border) * 9.275); /* the bird bath in the middle */
+  }
+  & .shooting .finder {
+    --at: -2030px;
+    --tall-border: 206px;
+  }
+  /* A bough of the lemon tree hangs in over the top on the left. */
+  & .lens:not(.is-live, .is-open) .finder::before {
+    content: '';
+    position: absolute;
+    top: calc(-52px + env(safe-area-inset-top));
+    left: -14px;
+    width: 236px;
+    aspect-ratio: 280 / 236;
+    background: var(--bough) 100% 0 / contain no-repeat;
+    scale: -1 1;
+    pointer-events: none;
+  }
+  & :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
+    background: none;
+  }
+  & .lens:not(.is-live, .is-open) .finder__top .round {
+    background: light-dark(rgb(255 254 246 / 0.9), rgb(17 46 32 / 0.9));
+    color: var(--on-wall);
+  }
+  & .lens .finder__none {
+    padding-block: 122px 130px;
+  }
+  & .finder__top {
+    background: linear-gradient(rgb(5 20 13 / 0.72), transparent);
+  }
+  & .finder__none h2 {
+    font-size: 30px;
+  }
+  & .finder__none p {
+    color: var(--on-wall-2);
+  }
+  & .goodphoto {
+    width: min(100%, 268px);
+    margin-bottom: 6px;
+    border-radius: 14px 5px 14px 5px;
+    background: light-dark(#f4f4e4, #15301f);
+  }
+  & .goodphoto__board {
+    stroke: light-dark(#8a5f3e, #806a4f);
+  }
+  & .goodphoto__frame {
+    stroke: light-dark(#a82f50, #f6a3bd);
+    stroke-width: 4;
+  }
+  & .lens:not(.is-open) .lens__panel {
+    position: relative;
+    background: #0e1d15;
+  }
+  & .lens:not(.is-live, .is-open) .lens__panel {
+    background: var(--bg);
+  }
+  & .lens__controls {
+    padding-bottom: 32px;
+  }
+  & .lens__controls .button {
+    padding-inline: 12px;
+  }
+  & :is(.lens, .shooting) .button--light {
     background: var(--action);
     color: var(--on-action);
   }
+  & :is(.lens, .shooting) .button--dim {
+    background: var(--soft);
+    color: var(--ink);
+  }
   & .shutter {
-    border-color: var(--cream);
+    width: 78px;
+    height: 78px;
+    border-color: #f5f3e2;
   }
   & .shutter::before {
-    background: var(--cream);
+    background: #f6a3bd;
   }
   & .shutter--camera {
-    color: var(--deep);
+    color: #400a20;
   }
-  & .shots button,
-  & .waiting__photos li {
-    border-radius: 22px 19px 23px 20px;
+  & .scanfor {
+    padding: 4px;
+    border-radius: 27px 10px 27px 10px;
+    background: light-dark(#fbfaee, #17372a);
+    color: var(--on-wall);
+  }
+  & .scanfor a {
+    min-height: 46px;
+    border-radius: 23px 7px 23px 7px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  & .scanfor a[aria-current='page'] {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & :is(.shots button, .waiting__photos li) {
+    border-radius: 20px 7px 20px 7px;
   }
   & .shots button {
-    background: #3b382d;
+    background: #274a35;
+    color: #fff;
   }
-  & .finder__map {
-    border-radius: 18px 16px 19px 17px;
-    background: rgb(24 23 17 / 0.7);
+  & :is(.shots__none, .shooting__ways > .hint) {
+    color: var(--ink-2);
   }
-  & .finder__none .finder__map {
-    background: none;
-  }
-  & .lens__photos {
-    border-radius: 22px;
-  }
-  & .talkbutton {
-    border-radius: 24px;
-  }
-  & .lens:not(.is-open) .talkbutton .voices {
-    background: linear-gradient(#93694c, #74513a) 50% 100% / 100% 5px no-repeat;
-    padding-bottom: 5px;
+  & .shooting__how .textlink {
+    color: var(--action);
   }
   & .lens.is-open .lens__panel {
-    border-radius: 34px 28px 0 0 / 30px 34px 0 0;
+    margin-top: -28px;
+    border-radius: 36px 12px 0 0;
   }
   & .lens.is-blind .lens__panel {
+    margin: 0;
     border-radius: 0;
-    background: linear-gradient(#2b4332, #213426);
-    color: var(--cream);
+    background: var(--air);
+    color: var(--on-wall);
   }
-  & .lens.is-blind :is(.answer__heard, .answer__turn b) {
-    color: #cbc5ae;
+  & .lens.is-blind .answer .chip {
+    background: light-dark(rgb(255 254 246 / 0.85), rgb(43 82 60 / 0.94));
+    color: var(--on-wall);
   }
-  & .lens.is-blind .answer .chip,
-  & .button--dim {
-    background: rgb(248 239 221 / 0.15);
-    color: var(--cream);
+  & .lens.is-blind .answer__trouble {
+    color: light-dark(#8f1f36, #ffc4d3);
   }
-  & .verdicts li {
-    border: 0;
+  & :is(.verdicts li, .history li, .log > li > *) {
+    border-color: var(--line);
   }
-  & .verdicts li + li {
-    margin-top: 2px;
+  & :is(.verdict h3, .sought h2) {
+    font-size: 21px;
   }
-  & .pointer__line {
-    stroke: #f2a682;
+  & .verdicts.is-one .verdict__head {
+    font-size: 28px;
   }
-  & .stage__picture > img,
-  & .saving img,
-  & .place-new__unsent {
-    border-radius: 14px;
+  & .answer__text {
+    font: 400 20px/1.5 var(--ui);
   }
-  & .corner::before {
-    background: rgb(169 77 48 / 0.6);
+  & .waiting h1 {
+    font-size: 38px;
   }
-  & .fronthint__shelf {
-    fill: light-dark(#8a6648, #3a2a1f);
+  & .waiting {
+    --at: -2030px;
+    padding-bottom: 220px;
   }
   & .waiting footer .textlink {
     color: var(--on-wall);
   }
-  & .waiting__photos svg {
-    background: var(--action);
-    color: var(--on-action);
-  }
-  & .waiting__photos .is-shown {
-    outline-color: var(--action);
-  }
-
-  /* ------------------------------------------------- slips and the front door */
-
-  & .inhand::backdrop {
-    background: light-dark(rgb(38 52 38 / 0.9), rgb(20 19 14 / 0.92));
-  }
-  & .inhand__from {
-    color: #ddd8c4;
-  }
-  & .inhand__do .button {
-    background: var(--cream);
-    color: var(--deep);
-  }
-  & .inhand__do .round {
-    color: var(--cream);
-  }
-  & .on-slip > div > p {
-    color: #2b2418;
-  }
-  & .door .is-bad {
-    color: var(--ribbon);
-  }
-
-  /* ------------------------------------------------------------ choosing a design */
-
-  & .looks button {
-    border-color: transparent;
-    border-radius: 27px 24px 28px 25px;
-  }
-  & .looks button[aria-pressed='true'] {
-    border-color: var(--ribbon);
-  }
-
-  /* ------------------------------------------------------------- the rooms in 3D */
-
-  & .twin {
-    background: #26261f;
-    color: var(--cream);
-    --plate: rgb(38 42 31 / 0.84);
-  }
-  @media (max-width: 899px) {
-    /* clear of the top of the hill */
-    & .twin__bottom {
-      padding-bottom: 24px;
+  @media (max-height: 800px) {
+    & .goodphoto {
+      width: 164px;
+      margin-bottom: 0;
+    }
+    & .lens .finder {
+      --tall-border: 108px;
+    }
+    & .lens .finder__none {
+      gap: 9px;
+      padding-block: 112px 72px;
+    }
+    & .lens .finder__none h2 {
+      font-size: 27px;
     }
   }
+
+  /* ------------------------------------------------------ the rooms in 3D */
+
+  & .twin {
+    background: #0e1d15;
+    --plate: rgb(15 38 27 / 0.86);
+  }
   & .twin__wait {
-    background: #26261f;
+    background: linear-gradient(#0c271d, #184532 55%, #286248);
   }
-  & .twin .round {
-    color: var(--cream);
-  }
-  & .twin :is(.twin__card, .twin__talk) .round {
-    color: var(--ink-2);
-  }
-  & .plate {
-    padding: 1px 8px 2px;
-    border-radius: 6px 5px 7px 5px;
-    background: #f1e6cf;
-    color: #2b2a18;
-    font-weight: 700;
+  & :is(.twin__rooms button, .twin__orders button, .rivals small) {
+    color: #d6e6d6;
   }
   & :is(.twin__rooms, .twin__orders) {
-    border-radius: 25px 28px 24px 27px;
+    border-radius: 25px 9px 25px 9px;
   }
   & :is(.twin__rooms, .twin__orders) button {
-    min-height: 40px;
-    border-radius: 21px 24px 20px 23px / 23px 20px 24px 21px;
-    color: #e6e0cc;
-    font-weight: 700;
+    border-radius: 21px 7px 21px 7px;
   }
-  /* All five orders stay inside their bar, also on a small phone. */
+  & :is(.twin__rooms button[aria-selected='true'], .twin__orders button[aria-checked='true']) {
+    background: #f1f0d8;
+    color: #13301f;
+  }
+  & .twin__tools .round[aria-pressed='true'] {
+    background: #86cf96;
+    outline-color: #86cf96;
+    color: #0f2f1d;
+  }
+  & .twin .search--small {
+    background: light-dark(rgb(255 254 246 / 0.95), rgb(19 48 34 / 0.92));
+  }
+  @media (max-width: 899px) and (min-height: 481px) {
+    & .twin__bottom {
+      padding-bottom: 38px; /* clear of the face and the reeds */
+    }
+  }
   @media (max-width: 480px) {
     & .twin__orders button {
       padding-inline: 8px;
       letter-spacing: -0.02em;
     }
   }
-  & .twin__rooms button[aria-selected='true'],
-  & .twin__orders button[aria-checked='true'] {
-    background: var(--cream);
-    color: var(--deep);
-  }
-  & .twin__tools .round[aria-pressed='true'] {
-    border-radius: 50%;
-  }
   & :is(.twin__card, .twin__talk) {
-    border-radius: 30px 26px 31px 27px;
-    box-shadow: 0 10px 30px rgb(6 20 11 / 0.4);
+    border-radius: 30px 11px 30px 11px;
   }
   & .twin__card {
-    padding: 18px 10px 16px 22px;
+    padding: 20px 12px 18px 22px;
   }
   & .twin__card h2 {
-    font-weight: 700;
-    font-size: 21px;
+    font: 700 22px/1.18 var(--title);
   }
   & .twin__found button {
-    border-radius: 20px 23px 19px 22px;
+    border-radius: 22px 8px 22px 8px;
   }
   & .rivals {
-    border-radius: 27px 24px 28px 25px;
-  }
-  & .rivals li button {
-    border-radius: 18px;
-    color: var(--cream);
-  }
-  & .rivals small {
-    color: #e6e0cc;
+    border-radius: 28px 5px 28px 5px;
   }
   & .bubble {
-    padding: 10px 16px 11px;
-    border-radius: 23px 26px 22px 25px;
-    background: #fbf5e8;
-    color: #22362b;
+    border-radius: 24px 24px 24px 8px;
+    background: #fbf9ea;
+    color: #17332b;
   }
   & .bubble b {
-    color: #53634f;
+    color: #4b6156;
   }
   & .bubble button {
-    border-radius: 18px 20px 17px 19px;
-    background: #e3ead3;
-    color: #22362b;
+    border-radius: 20px 7px 20px 7px;
+    background: #dbe6cb;
+    color: #17332b;
   }
-}
-@keyframes garden-glow {
-  to {
-    stroke: #ffdcc4;
+
+  /* ----------------------------------------------------------- the front door */
+
+  & .door h1 {
+    font-size: 48px;
+  }
+  & .door .button {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  & .door .is-bad {
+    color: light-dark(#8f1f36, #ffc4d3);
+  }
+  & .inhand::backdrop {
+    background: rgb(5 20 13 / 0.9);
+    backdrop-filter: none;
+  }
+  & .inhand__do .button {
+    background: #f6a3bd;
+    color: #400a20;
+  }
+
+  /* -------------------------------------------------------- choosing a design */
+
+  & .looks button {
+    border-color: transparent;
+    border-radius: 26px 10px 26px 10px;
+  }
+  & .looks button[aria-pressed='true'] {
+    border-color: var(--action);
+  }
+
+  /* ----------------------------------------------------- a phone on its side */
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    & .opening {
+      align-content: center;
+      gap: 6px 30px;
+    }
+    & .opening h2 {
+      margin: 0;
+      font-size: 25px;
+    }
+    & .opening__print ~ h2::after,
+    & .opening__print::before,
+    & .opening__print::after {
+      content: none;
+    }
+    & .opening .opening__print,
+    & .opening:has(.earlier) .opening__print {
+      align-self: start;
+      width: min(24vw, 42dvh);
+      margin: 10px 0 0;
+      border: 5px solid light-dark(#d3c6aa, #506e67);
+    }
+    & .chat__foot {
+      padding-bottom: 30px;
+    }
+    & .librarians__go {
+      padding-block: 10px 26px;
+      background: none;
+    }
+    & .finder__none h2 {
+      font-size: 24px;
+    }
+    /* no room for the garden as well as the words: only the bough */
+    & .lens .finder {
+      --front: none;
+      --behind: none;
+      --edge: 0px;
+    }
+    & .lens .finder__none {
+      gap: 3px;
+      padding-block: 67px 0;
+      line-height: 1.3;
+    }
+    /* the picture beside the words */
+    & :is(main > .empty, main:not(:has(.wall)) .page > .empty, main:not(:has(.wall)) .list > .empty) {
+      grid-template-columns: min(32vw, 270px) minmax(0, 1fr);
+      align-content: center;
+      column-gap: 26px;
+      max-width: 760px;
+      margin-top: 32px;
+    }
+    & main > .empty h2 {
+      text-wrap: wrap;
+      font-size: 28px;
+    }
+    & main > .empty .buttons > .button {
+      padding-inline: 17px;
+    }
+    & main > .empty .buttons > .button:first-child {
+      padding-left: 27px;
+    }
+    & :is(main > .empty, main:not(:has(.wall)) .page > .empty, main:not(:has(.wall)) .list > .empty)::before {
+      grid-row: 1 / span 8;
+      align-self: center;
+    }
+    & :is(main > .empty, .page > .empty, .list > .empty) > * {
+      grid-column: 2;
+    }
+    & .twin__bottom {
+      padding-bottom: 28px;
+    }
+    & .lens:not(.is-live, .is-open) .scanfor {
+      top: calc(8px + env(safe-area-inset-top));
+    }
   }
 }

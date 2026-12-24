@@ -80,6 +80,11 @@ export default defineConfig(({ mode }) => ({
     }),
   ],
   base: mode === 'demo' ? './' : '/',
-  build: { target: 'es2022', outDir: mode === 'demo' ? 'dist-demo' : 'dist' },
+  build: {
+    target: 'es2022',
+    outDir: mode === 'demo' ? 'dist-demo' : 'dist',
+    // A font is always a file of its own: the server doesn't allow one inside the stylesheet, however small.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
+  },
   server: { proxy: Object.fromEntries(['/api', '/media', '/mcp', '/health'].map((path) => [path, SERVER])) },
 }));

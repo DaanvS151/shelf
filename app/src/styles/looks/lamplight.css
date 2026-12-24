@@ -1,30 +1,24 @@
-/*
- * Lamplight: a reading room in the evening.
- * 1. What carries is wood: the top of a page, the bar at the bottom, and a board under every part of a page, as in a bookcase.
- * 2. Light falls from above: every edge is lit on top and dark below. The lamp itself hangs in one place only, over a portrait.
- * 3. What you press is brass; what you said is on green leather.
- * 4. What you read lies on a quiet ground without grain. By night the wood is walnut, by day pale oak with dark letters.
- */
+/* Lamplight.
+   1. You are inside, in an old house, and every page is another stretch of one long wall: the door, the high shelves, the reading chair,
+      the fire, the window, the clock, a game of chess, the piano (--at). The page itself is the floor in front of it.
+   2. By night the lamps and the fire are all the light there is, on bottle green and brown. By day the sun lies over the same wall.
+   3. Light is cut, as in the portraits: short strokes round every lamp, and one bright edge on whatever stands near it.
+   4. Whoever answers has a frame: on the mantelpiece over the fire, or let into the edge of the desk at the bottom.
+   5. What you press is a plate with its corners cut out: brass by night, green enamel by day. Lists are drawers in a chest.
+   6. Words stand on the wallpaper, above the furniture, or on the floor. The books keep their own colours and letters. */
 @font-face {
-  font-family: 'Vollkorn';
-  src: url('./lamplight/vollkorn-latin-wght-normal.woff2') format('woff2');
-  font-weight: 400 900;
+  font-family: 'Texturina';
+  src: url('./lamplight/texturina-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Vollkorn';
-  src: url('./lamplight/vollkorn-latin-ext-wght-normal.woff2') format('woff2');
-  font-weight: 400 900;
+  font-family: 'Texturina';
+  src: url('./lamplight/texturina-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF;
-}
-@font-face {
-  font-family: 'Vollkorn';
-  src: url('./lamplight/vollkorn-latin-wght-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 400 900;
-  font-display: swap;
 }
 @font-face {
   font-family: 'Cabin';
@@ -42,1093 +36,1683 @@
 }
 
 [data-look='lamplight'] {
-  --wall: light-dark(#dcc199, #4b2f1d);
-  --wall-low: light-dark(#cfae7f, #3a2316);
-  --on-wall: light-dark(#2f1c0e, #fff6e4);
-  --on-wall-2: light-dark(#523720, #e6cfae);
-  --board: light-dark(#b78c58, #573620);
-  --board-edge: light-dark(#e6c795, #8a5c39);
+  /* the wall */
+  --wall: light-dark(#bac6a6, #1e332a);
+  --wall-low: light-dark(#f8f0e0, #20150e);
+  --on-wall: light-dark(#2c1d10, #fff3dc);
+  --on-wall-2: light-dark(#453421, #dfd0ae);
+  --board: light-dark(#945a2d, #5a3119);
+  --board-edge: light-dark(#bd8045, #8a5025);
 
-  --bg: light-dark(#f8f2e7, #2a1c12);
-  --card: light-dark(#fffbf3, #3a291d);
-  --soft: light-dark(#ecdfc9, #473324);
-  --ink: light-dark(#2d1d12, #f6ead7);
-  --ink-2: light-dark(#66503d, #d2bc9e);
-  --line: light-dark(#dccbae, #573f2c);
-  --action: light-dark(#1f5540, #e8c27c);
-  --on-action: light-dark(#fff8e8, #2a1a0c);
-  --ribbon: light-dark(#97261f, #f39a83);
-  --ribbon-solid: #97291f;
+  /* the floor */
+  --bg: light-dark(#f8f0e0, #20150e);
+  --card: light-dark(#fffaf0, #33241a);
+  --soft: light-dark(#ecdfc6, #443022);
+  --ink: light-dark(#2c1d10, #f8ecd8);
+  --ink-2: light-dark(#64503b, #d0ba9b);
+  --line: light-dark(#dccbac, #4d3826);
+  --action: light-dark(#235843, #e8b95f);
+  --on-action: light-dark(#fffaf0, #2a1a0c);
+  --ribbon: light-dark(#9a2b1d, #f59a78);
+  --ribbon-solid: #9c2d1e;
 
-  --title: 'Vollkorn', 'Literata Variable', Georgia, serif;
+  --title: 'Texturina', 'Literata Variable', Georgia, serif;
   --ui: 'Cabin', 'Instrument Sans Variable', system-ui, sans-serif;
-  --round: 7px;
+  --round: 6px;
 }
 
+/* ------------------------------------------------------------------- the wall */
+
 :root[data-look='lamplight'] {
-  --wood: url('./lamplight/oak.webp');
-  --lamp: none; /* by day it is not lit, and taken away */
-  --lamp-room: 18px;
-  --brass: light-dark(#a87a35, #c99b54);
-  --brass-line: light-dark(rgb(122 82 28 / 0.55), rgb(214 168 96 / 0.42));
-  --plate-of-brass: linear-gradient(#f0d197, #d5aa61 45%, #bd8e46);
-  --glow: light-dark(rgb(255 250 235 / 0.5), rgb(255 190 104 / 0.3));
-  --shade: light-dark(rgb(120 78 32 / 0.16), rgb(18 9 4 / 0.42)); /* where the light on a piece of wood ends */
-  --nose: light-dark(#fbeccd, #b98a4b); /* the edge of a board that faces the light */
-  --leather: light-dark(#235440, #1f4a39);
-  --lit: light-dark(rgb(255 255 255 / 0.75), rgb(255 220 170 / 0.13)); /* the upper edge of whatever lies in the light */
-  --cast: light-dark(rgb(84 52 20 / 0.28), rgb(10 5 2 / 0.55)); /* and the shadow under it */
-  --raised: inset 0 1px 0 var(--lit), 0 1px 0 var(--cast), 0 3px 8px light-dark(rgb(84 52 20 / 0.12), rgb(10 5 2 / 0.3));
-  --sunk: inset 0 2px 5px light-dark(rgb(74 44 14 / 0.3), rgb(8 4 1 / 0.62)), 0 1px 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 214 160 / 0.13));
-  --carve: light-dark(rgb(106 68 28 / 0.42), rgb(14 7 3 / 0.7)); /* a groove in the wood */
+  --room-night: url('./lamplight/room-night.svg');
+  --wallpaper-night: url('./lamplight/paper-night.svg');
+  --frame-night: url('./lamplight/frame-night.svg');
+  --shelf-night: url('./lamplight/shelf-night.svg');
+  --sill-night: url('./lamplight/sill-night.svg');
+  --desk-night: url('./lamplight/desk-night.svg');
+  --ledge-night: url('./lamplight/ledge-night.svg');
+  --write-night: url('./lamplight/write-night.svg');
+  --plate-night: url('./lamplight/plate-night.svg');
+  --tag-night: url('./lamplight/tag-night.svg');
+  /* the ceiling is dark, and what stands below in the light throws some of it up the wall */
+  --dusk-night: linear-gradient(rgb(6 12 9 / 0.5), rgb(6 12 9 / 0.12) 45%, transparent 75%);
+
+  --room: url('./lamplight/room-day.svg');
+  --wallpaper: url('./lamplight/paper-day.svg');
+  --frame: url('./lamplight/frame-day.svg');
+  --shelf: url('./lamplight/shelf-day.svg');
+  --sill: url('./lamplight/sill-day.svg');
+  --desk: url('./lamplight/desk-day.svg');
+  --ledge: url('./lamplight/ledge-day.svg');
+  --write: url('./lamplight/write-day.svg'); /* a tag that is being written on */
+  --enamel: url('./lamplight/plate-day.svg');
+  --press: url('./lamplight/plate-day.svg');
+  --tag: url('./lamplight/tag-day.svg');
+  --dusk: linear-gradient(rgb(255 250 226 / 0.34), transparent 70%);
+
+  --wide: 100vw;
+  --at: 0px; /* which stretch of the wall; it is 3600 px long at 340 high */
+  --high: 340px;
+  --scale: 1;
+  --brass: light-dark(#a8762c, #dcaa50);
+  --groove: light-dark(#c9ad7f, #140c07); /* between two drawers */
+  --chest: light-dark(#b98a55, #150d08);
+  --lit: light-dark(#ffffff, #5c422c); /* the upper edge of a drawer */
+  --cast: light-dark(rgb(84 52 20 / 0.26), rgb(8 4 1 / 0.55));
+  --rail: linear-gradient(light-dark(#e2b67c, #a8682f) 0 1.5px, light-dark(#bd8045, #6e3f20) 1.5px 5px, light-dark(#6b3d1f, #2a170d) 5px); /* the picture rail */
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look='lamplight']:not([data-theme='light']) {
-    --wood: url('./lamplight/walnut.webp');
-    --lamp: url('./lamplight/lamp.svg');
-    --lamp-room: 46px;
+    --room: var(--room-night);
+    --wallpaper: var(--wallpaper-night);
+    --frame: var(--frame-night);
+    --shelf: var(--shelf-night);
+    --sill: var(--sill-night);
+    --desk: var(--desk-night);
+    --ledge: var(--ledge-night);
+    --write: var(--write-night);
+    --press: var(--plate-night);
+    --tag: var(--tag-night);
+    --dusk: var(--dusk-night);
   }
 }
 :root[data-look='lamplight'][data-theme='dark'] {
-  --wood: url('./lamplight/walnut.webp');
-  --lamp: url('./lamplight/lamp.svg');
-  --lamp-room: 46px;
+  --room: var(--room-night);
+  --wallpaper: var(--wallpaper-night);
+  --frame: var(--frame-night);
+  --shelf: var(--shelf-night);
+  --sill: var(--sill-night);
+  --desk: var(--desk-night);
+  --ledge: var(--ledge-night);
+  --write: var(--write-night);
+  --press: var(--plate-night);
+  --tag: var(--tag-night);
+  --dusk: var(--dusk-night);
 }
-
+@media (max-width: 899px) {
+  :root[data-look='lamplight'] {
+    --nav: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+/* Round a real picture it is evening whatever the hour is: then the picture is what you see. */
+:root[data-look='lamplight'] :is(.lens.is-live:not(.is-open), .shooting:not(:has(.shooting__ways)), .inhand) {
+  color-scheme: dark; /* the colours by name too: the build works them out at the root, not here */
+  --wall: #1e332a;
+  --wall-low: #20150e;
+  --on-wall: #fff3dc;
+  --on-wall-2: #dfd0ae;
+  --board: #5a3119;
+  --board-edge: #8a5025;
+  --bg: #20150e;
+  --card: #33241a;
+  --soft: #443022;
+  --ink: #f8ecd8;
+  --ink-2: #d0ba9b;
+  --line: #4d3826;
+  --action: #e8b95f;
+  --on-action: #2a1a0c;
+  --ribbon: #f59a78;
+  --brass: #dcaa50;
+  --room: var(--room-night);
+  --wallpaper: var(--wallpaper-night);
+  --press: var(--plate-night);
+  --tag: var(--tag-night);
+  --dusk: var(--dusk-night);
+}
 :root[data-look='lamplight'] body {
-  font-size: 16.5px;
+  font-synthesis: none;
   font-variant-numeric: lining-nums;
 }
 :root[data-look='lamplight'] :is(h1, h2, h3) {
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: 0;
 }
-:root[data-look='lamplight'] :focus-visible {
-  outline-color: var(--brass);
-}
-:root[data-look='lamplight'] .wall :focus-visible {
-  outline-color: light-dark(#1f5540, #f3d592);
-}
-/* What lies over a picture or in the hand is dark by day too. */
-:root[data-look='lamplight'] :is(.inhand, .waiting, .shooting, .lens, .twin, .hero, .librarians__head) {
-  --on-wall: #fff6e4;
-  --on-wall-2: #e6cfae;
-}
 :root[data-look='lamplight'] ::selection {
-  background: #d5aa61;
+  background: #dcaa50;
   color: #2a1a0c;
 }
+/* The books have letters of their own. */
+:root[data-look='lamplight'] :is(.cover, .spine, .held) {
+  --title: 'Literata Variable', 'Literata', Georgia, serif;
+}
 
-/* ------------------------------------------------------------------ the wood */
-
-:root[data-look='lamplight'] :is(.wall, .topbar, .chat__top, .report > .topbar) {
-  background-color: var(--wall);
-  background-image: radial-gradient(90% 100% at 50% 0, var(--glow), transparent 72%), linear-gradient(transparent 40%, var(--shade)), var(--wood);
-  background-position: 50% 0, 0 0, 50% 0;
-  background-size: 100% 100%, 100% 100%, 640px 384px;
+:root[data-look='lamplight'] .wall {
+  background: var(--dusk), var(--wallpaper) 50% 0 var(--wall);
   color: var(--on-wall);
 }
-/* The moulding along the lower edge: a lit nose, a line of brass, and what it keeps from the light. */
-:root[data-look='lamplight'] :is(.wall:not(.wall--slim, .wall--room), .topbar, .chat__top) {
-  border-bottom: 1px solid var(--carve);
-  box-shadow: inset 0 -1px 0 var(--nose), inset 0 -5px 0 light-dark(rgb(255 250 235 / 0.3), rgb(255 200 130 / 0.07)), inset 0 -6px 0 var(--carve), 0 7px 14px -5px var(--cast);
+:root[data-look='lamplight'] :is(.wall--plain, .wall--book, .wall--thing, .waiting) {
+  background:
+    var(--room) var(--at) calc(100% + 1px + var(--drop, 0px)) / auto var(--high) repeat-x,
+    var(--dusk),
+    var(--wallpaper) 50% 0 var(--bg);
 }
-:root[data-look='lamplight'] .wall .topbar {
-  border: 0;
-  background: none;
-  box-shadow: none;
+
+/* ------------------------------------------------------------------ headers of pages */
+
+:root[data-look='lamplight'] .wall--plain .page--head {
+  gap: 8px;
+  padding-top: calc(22px + env(safe-area-inset-top));
+  padding-bottom: 150px;
 }
-:root[data-look='lamplight'] .wall:not(.wall--slim) {
-  position: relative;
-}
-:root[data-look='lamplight'] .wall--slim {
-  border-bottom: 1px solid var(--carve);
-  box-shadow: inset 0 -1px 0 var(--nose), 0 7px 14px -5px var(--cast);
-}
-:root[data-look='lamplight'] :is(.wall h1, .topbar h1, .chat__who h1) {
-  text-shadow: 0 1px 1px light-dark(rgb(255 246 224 / 0.7), rgb(10 4 0 / 0.7));
-}
-:root[data-look='lamplight'] :is(.topbar__title p, .topbar__count, .chat__who small) {
-  color: var(--on-wall-2);
-}
-:root[data-look='lamplight'] .topbar :is(.partof, .textlink) {
-  color: light-dark(#1f5540, #ffdf9f);
-}
-:root[data-look='lamplight'] .topbar .heart[aria-pressed='true'] svg {
-  fill: light-dark(#97261f, #f39a83);
-  color: light-dark(#97261f, #f39a83);
-}
-/* On the page of a book the light falls on the book. */
-:root[data-look='lamplight'] .wall--book {
-  background-image: radial-gradient(280px 330px at min(28%, 50% - 268px + 150px) 110px, light-dark(rgb(255 251 238 / 0.75), rgb(255 184 96 / 0.4)), transparent), linear-gradient(transparent 30%, light-dark(rgb(120 78 32 / 0.2), rgb(18 9 4 / 0.55))), var(--wood);
-}
-:root[data-look='lamplight'] .book__by a {
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-}
-:root[data-look='lamplight'] .wall progress {
-  background: light-dark(rgb(84 52 20 / 0.24), rgb(14 7 3 / 0.55));
+:root[data-look='lamplight'] .wall--plain .topbar + .page--head {
+  padding-top: 2px;
 }
 :root[data-look='lamplight'] .page--head h1 {
-  font-size: 31px;
+  font-size: clamp(33px, 10vw, 50px);
+  line-height: 1.08;
 }
-
-/* A little of the light reaches the page under it. */
-:root[data-look='lamplight'] :is(.wall + .page, .home > .page, .chat__said, .list) {
-  background: radial-gradient(70% 340px at 50% 0, light-dark(rgb(255 254 250 / 0.9), rgb(255 188 110 / 0.09)), transparent) no-repeat;
+:root[data-look='lamplight'] .page--head .button {
+  padding-inline: 16px;
 }
-
-/* ------------------------------------------------------------------ home */
-
-:root[data-look='lamplight'] .hero {
-  height: clamp(250px, calc(var(--tall, 100dvh) * 0.455), 540px);
+:root[data-look='lamplight'] .page--head p:not(.buttons) {
+  font-size: 16.5px;
 }
-:root[data-look='lamplight'] .hero::before {
-  background:
-    radial-gradient(115% 100% at 0 0, rgb(30 15 5 / 0.62), rgb(30 15 5 / 0.46) 30%, rgb(30 15 5 / 0.18) 65%, transparent),
-    linear-gradient(rgb(30 15 5 / 0.34), rgb(30 15 5 / 0.16) 40%, transparent 85%);
-}
-/* You look into the room over a wooden sill, not through a fog. */
-:root[data-look='lamplight'] .hero::after {
-  height: 104px;
-  background: linear-gradient(transparent, rgb(26 13 5 / 0.34) 40%, rgb(26 13 5 / 0.8));
-  box-shadow: inset 0 -1px 0 rgb(12 5 1 / 0.8);
-}
-:root[data-look='lamplight'] .wall--room .wall__top h1 {
-  font-size: 34px;
-}
-:root[data-look='lamplight'] .home > .wall--room {
-  padding-bottom: 14px;
-  background-image: linear-gradient(light-dark(rgb(255 250 235 / 0.4), rgb(255 190 110 / 0.26)), transparent 70%), var(--wood);
-  background-position: 0 100%, 50% 100%;
-  background-size: 100% 180px, 640px 384px;
-  background-repeat: no-repeat, repeat;
+/* More: the way out, with the light of the hall. */
+:root[data-look='lamplight'] main:has(.sets) > .wall--plain {
+  --scale: 0.84;
+  --high: calc(340px * var(--scale));
+  --at: calc(100vw - 334px);
 }
 @media (max-width: 639px) {
-  :root[data-look='lamplight'] .wall--room .wall__top h1 {
-    color: #fff6e4;
-    text-shadow: 0 1px 12px rgb(24 11 3 / 0.7);
+  :root[data-look='lamplight'] main:has(.sets) > .wall--plain p {
+    max-width: calc(100vw - 128px); /* and nobody writes on the door */
+  }
+}
+/* Scanning: books on low shelves, and the globe. */
+:root[data-look='lamplight'] main:has(.scanfor) > .wall--plain {
+  --at: -923px;
+}
+@media (max-width: 639px) {
+  /* the same three things on every phone, and nothing half */
+  :root[data-look='lamplight'] main:has(.scanfor) > .wall--plain {
+    --high: 82.5vw;
+    --at: -224vw;
+  }
+}
+:root[data-look='lamplight'] .wall--plain + .page {
+  padding-top: 10px;
+}
+:root[data-look='lamplight'] .wall .button--dim {
+  border-image-source: var(--tag);
+  color: var(--ink);
+}
+:root[data-look='lamplight'] .wall :focus-visible {
+  outline-color: var(--on-wall);
+}
+:root[data-look='lamplight'] .wall progress {
+  background: light-dark(rgb(60 40 16 / 0.2), rgb(255 243 220 / 0.2));
+}
+:root[data-look='lamplight'] progress::-webkit-progress-value {
+  background: var(--action);
+}
+:root[data-look='lamplight'] progress::-moz-progress-bar {
+  background: var(--action);
+}
+@media (min-width: 640px) {
+  /* there the piano comes into view, and the door is round the corner */
+  :root[data-look='lamplight'] main:has(.sets) > .wall--plain {
+    --at: calc(100vw - 134px);
+  }
+}
+/* On the pages further in there is a strip of the wall with its picture rail, and it stays while the floor goes by. */
+:root[data-look='lamplight'] :is(main, .review) > .topbar,
+:root[data-look='lamplight'] .chat__top {
+  min-height: 62px;
+  background: var(--rail) 0 100% / 100% 6px no-repeat, var(--wallpaper) 50% 0 var(--wall);
+  color: var(--on-wall);
+}
+:root[data-look='lamplight'] :is(main, .review) > .topbar {
+  padding-bottom: 12px;
+}
+:root[data-look='lamplight'] main > .topbar:has(+ :is(.orders, .beside--shelves)) {
+  background: var(--wallpaper) 50% 0 var(--wall);
+}
+:root[data-look='lamplight'] .beside--shelves {
+  background: var(--wallpaper) 50% -62px var(--wall);
+  color: var(--on-wall);
+}
+:root[data-look='lamplight'] main > .topbar :is(p, .partof, .topbar__count) {
+  color: var(--on-wall-2);
+}
+:root[data-look='lamplight'] .topbar h1 {
+  font-size: 23px;
+}
+:root[data-look='lamplight'] .orders {
+  top: calc(61px + max(0px, env(safe-area-inset-top) - 6px));
+  padding-bottom: 16px;
+  background: var(--rail) 0 100% / 100% 6px no-repeat, var(--wallpaper) 50% -62px var(--wall);
+}
+:root[data-look='lamplight'] .page {
+  gap: 32px;
+}
+:root[data-look='lamplight'] .section > header {
+  margin-bottom: 14px;
+}
+:root[data-look='lamplight'] .section > header h2 {
+  font-size: 25px;
+  line-height: 1.12;
+}
+:root[data-look='lamplight'] .empty h2 {
+  font-size: 30px;
+}
+/* An empty page is a stretch of the wall as well, from side to side, right under its bar: the piano, */
+:root[data-look='lamplight'] :is(main > .empty, main:not(:has(.wall:not(.wall--slim))) .page > .empty, main:not(:has(.wall:not(.wall--slim))) .list > .empty) {
+  --scale: 0.84;
+  --at: calc(var(--wide) / 2 - 3290px * var(--scale));
+  margin-top: 0;
+}
+:root[data-look='lamplight'] :is(main > .empty, main:not(:has(.wall:not(.wall--slim))) .page > .empty, main:not(:has(.wall:not(.wall--slim))) .list > .empty)::before {
+  content: '';
+  height: 266px;
+  margin-inline: calc(var(--side) * -1);
+  margin-bottom: 6px;
+  background:
+    var(--room) var(--at) calc(100% + 1px) / auto calc(340px * var(--scale)) repeat-x,
+    var(--wallpaper) 50% 0 var(--bg);
+}
+:root[data-look='lamplight'] main:not(:has(.wall:not(.wall--slim))) :is(.page, .list):has(> .empty:first-child) {
+  padding-top: 0;
+}
+/* the high shelves, when nothing was found, */
+:root[data-look='lamplight'] main.home.home:not(:has(.wall--room)) > .empty {
+  --at: calc(var(--wide) / 2 - 812px * var(--scale));
+}
+/* and the window, where there is something to wish for. */
+:root[data-look='lamplight'] main:not(.home) .page:has(> .empty ~ .buttons, > .empty ~ .button) > .empty,
+:root[data-look='lamplight'] main:not(.home) .page:has(> .empty):has(.lucide-heart) > .empty {
+  --at: calc(var(--wide) / 2 - 2330px * var(--scale));
+}
+@media (min-width: 640px) {
+  /* the page is narrower than the wall there: the wall goes on */
+  :root[data-look='lamplight'] {
+    --wide: 100vw;
+  }
+  :root[data-look='lamplight'] main:has(.empty) {
+    overflow-x: clip;
+  }
+  :root[data-look='lamplight'] :is(main > .empty, main:not(:has(.wall:not(.wall--slim))) .page > .empty, main:not(:has(.wall:not(.wall--slim))) .list > .empty)::before {
+    width: var(--wide);
+    margin-inline: calc(240px - var(--side) - var(--wide) / 2) 0;
+  }
+  :root[data-look='lamplight'] main:not(:has(.wall:not(.wall--slim))) :is(.page, .list) > .empty::before {
+    margin-left: calc(-1 * max(0px, (var(--wide) - 760px) / 2) - var(--side));
+  }
+}
+@media (min-width: 900px) {
+  :root[data-look='lamplight'] {
+    --wide: calc(100vw - 92px);
+  }
+}
+
+/* ---------------------------------------------------------------------------- home */
+
+:root[data-look='lamplight'] .home > .wall--room {
+  --sky: calc(128px + env(safe-area-inset-top));
+  background: var(--bg);
+}
+:root[data-look='lamplight'] .wall__top h1 {
+  font-size: clamp(36px, 10.8vw, 52px);
+  line-height: 1.04;
+}
+:root[data-look='lamplight'] .wall--room .wall__top h1 {
+  text-shadow: none;
+}
+/* The room hangs in a frame between two shelves: over it the lamp, the owl who sits up by night, and a mouse; */
+:root[data-look='lamplight'] .hero {
+  padding: var(--sky) 20px 26px;
+  background:
+    var(--ledge) 100% calc(var(--sky) - 128px) / 640px 128px no-repeat,
+    var(--dusk),
+    var(--wallpaper) 50% 0 var(--wall);
+}
+:root[data-look='lamplight'] .hero__rooms {
+  /* it is made taller than what is seen of it: the room that is kept free above and below is cut off, and the bookcase is larger */
+  --above: 40px;
+  --below: 30px;
+  height: calc(100% + var(--above) + var(--below));
+  margin-top: calc(-1 * var(--above));
+  clip-path: inset(var(--above) 0 var(--below));
+}
+:root[data-look='lamplight'] .hero::before {
+  z-index: 1;
+  inset: calc(var(--sky) - 9px) 11px 25px;
+  height: auto;
+  border: 0 solid;
+  border-image: var(--frame) 30 / 20px;
+  background: none;
+}
+/* under it the mantelshelf, with the cat and a pot of tea. */
+:root[data-look='lamplight'] .hero::after {
+  z-index: 1;
+  inset: auto 0 0;
+  height: 84px;
+  background: var(--shelf) 50% 0 / 620px 84px repeat-x;
+}
+:root[data-look='lamplight'] .hero__choice {
+  bottom: 27px;
+  gap: 0;
+  padding: 0 5px;
+  border: 0 solid;
+  border-image: var(--tag-night) 14 fill / 13px;
+}
+:root[data-look='lamplight'] .hero__choice button {
+  z-index: 0;
+  padding: 0 15px;
+  color: #f0dcbb;
+  text-shadow: none;
+}
+:root[data-look='lamplight'] .hero__choice button[aria-selected='true'] {
+  color: #2a1a0c;
+}
+:root[data-look='lamplight'] .hero__choice button[aria-selected='true']::after {
+  z-index: -1;
+  inset: 5px 2px;
+  height: auto;
+  border: 0 solid;
+  border-image: var(--plate-night) 14 fill / 10px;
+  border-radius: 0;
+  background: none;
+}
+:root[data-look='lamplight'] .search {
+  height: 58px;
+  border: 0 solid;
+  border-radius: 0;
+  border-image: var(--tag) 14 fill / 14px;
+  background: none;
+}
+:root[data-look='lamplight'] .search--small {
+  height: auto;
+}
+:root[data-look='lamplight'] .search > svg {
+  left: 18px;
+  color: var(--action);
+}
+:root[data-look='lamplight'] .search input[type='search'] {
+  padding-left: 52px;
+}
+:root[data-look='lamplight'] .search button {
+  right: 7px;
+}
+:root[data-look='lamplight'] .search:focus-within {
+  border-image-source: var(--write);
+  outline: none;
+}
+:root[data-look='lamplight'] .wall--room .wall__search {
+  margin-top: 14px;
+}
+:root[data-look='lamplight'] .wall--slim {
+  padding-bottom: 16px;
+  background: var(--rail) 0 100% / 100% 6px no-repeat, var(--wallpaper) 50% 0 var(--wall);
+}
+/* Nothing found: the wall goes on under the box. */
+:root[data-look='lamplight'] .home:has(.empty) .wall--slim {
+  background: var(--wallpaper) 50% 0 var(--wall);
+}
+/* Asking and the four ways to all the books are one chest of drawers. */
+:root[data-look='lamplight'] .wall__ask {
+  --behind: var(--card);
+  position: relative;
+  margin-top: 14px;
+  padding: 11px 16px 10px 13px;
+  border-radius: 5px 5px 0 0;
+  background: var(--card);
+  box-shadow: inset 0 1.5px 0 var(--lit), 0 0 0 4px var(--chest);
+  color: var(--ink);
+}
+:root[data-look='lamplight'] .wall__ask b {
+  font: 700 19px/1.25 var(--title);
+}
+:root[data-look='lamplight'] .wall__ask small {
+  color: var(--ink-2);
+}
+:root[data-look='lamplight'] .wall__ask > svg {
+  color: var(--brass);
+}
+:root[data-look='lamplight'] .wall__ask.has-answer {
+  --behind: var(--ribbon-solid);
+  background: var(--ribbon-solid);
+  color: #fff;
+}
+:root[data-look='lamplight'] .wall__ask.has-answer :is(small, svg) {
+  color: inherit;
+}
+:root[data-look='lamplight'] .home > .wall:not(.wall--slim) {
+  padding-bottom: 0;
+}
+:root[data-look='lamplight'] .home > .page {
+  padding-top: 4px;
+}
+:root[data-look='lamplight'] .ways {
+  position: relative;
+  z-index: 1;
+  gap: 4px;
+  border-radius: 0 0 5px 5px;
+  background: var(--chest);
+  box-shadow: 0 0 0 4px var(--chest), 0 10px 12px -2px var(--cast);
+}
+:root[data-look='lamplight'] .ways a {
+  min-height: 56px;
+  padding-bottom: 7px;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% calc(100% - 9px), var(--brass) 3px, transparent 3.6px), var(--card);
+  box-shadow: inset 0 1.5px 0 var(--lit);
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 650;
+}
+:root[data-look='lamplight'] .ways a:active {
+  background-color: var(--soft);
+}
+@media (max-width: 380px) {
+  :root[data-look='lamplight'] .hero {
+    background-position: calc(100% + 9px) calc(var(--sky) - 128px), 0 0, 50% 0; /* the owl a step away from the name */
+  }
+}
+@media (max-width: 639px) {
+  :root[data-look='lamplight'] .hero {
+    height: calc(var(--sky) + 26px + clamp(204px, calc(var(--tall, 100dvh) * 0.325), 400px));
+  }
+}
+@media (min-width: 640px) {
+  :root[data-look='lamplight'] .home > .wall--room:not(.wall--slim) {
+    --at: -998px;
+    padding-bottom: 150px;
+    background:
+      var(--room) var(--at) calc(100% + 1px) / auto var(--high) repeat-x,
+      var(--dusk),
+      var(--wallpaper) 50% 0 var(--bg);
+  }
+  :root[data-look='lamplight'] .hero {
+    padding: 34px 34px 10px 20px;
+    background: none;
+  }
+  :root[data-look='lamplight'] .hero__rooms {
+    --above: 0px;
+    --below: 0px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  :root[data-look='lamplight'] .hero::before {
+    content: '';
+    inset: 25px 25px 1px 11px;
+  }
+  :root[data-look='lamplight'] .hero::after {
+    content: none;
   }
   :root[data-look='lamplight'] .hero__choice {
-    bottom: 6px;
+    bottom: 22px;
   }
   :root[data-look='lamplight'] .wall--room .wall__search {
     margin-top: 0;
-    padding-top: 16px;
-    border-top: 2px solid light-dark(#e6cda4, #94643f);
-    box-shadow: inset 0 1px 0 light-dark(#fdf3dc, #b98a4b);
+  }
+  :root[data-look='lamplight'] .wall__ask {
+    border-radius: 5px;
+  }
+  :root[data-look='lamplight'] .home > .page {
+    padding-top: 22px;
+  }
+  :root[data-look='lamplight'] .ways {
+    border-radius: 5px;
   }
 }
-:root[data-look='lamplight'] .hero__choice button {
-  color: #f0dfc6;
-  text-shadow: 0 1px 6px rgb(24 11 3 / 0.95);
-}
-:root[data-look='lamplight'] .hero__choice button[aria-selected='true'] {
-  color: #fff6e4;
-}
-:root[data-look='lamplight'] .hero__choice button[aria-selected='true']::after {
-  border-radius: 1px;
-  background: linear-gradient(90deg, #b98a4b, #f3d592, #b98a4b);
-}
-
-/* The search box is let into the wood. */
-:root[data-look='lamplight'] .search {
-  border: 1px solid light-dark(#a5793f, #1c0f07);
-  border-radius: 6px;
-  background: light-dark(#fffcf5, #1d120b);
-  box-shadow: inset 0 2px 5px light-dark(rgb(74 44 14 / 0.2), rgb(0 0 0 / 0.55)), 0 0 0 1px light-dark(rgb(255 248 230 / 0.6), rgb(214 168 96 / 0.55));
-}
-:root[data-look='lamplight'] .search:focus-within {
-  outline: 2px solid light-dark(#8a5f22, #dcb46a);
-  outline-offset: 1px;
-}
-:root[data-look='lamplight'] .history .search--plain {
-  background: var(--card);
-}
-
-/* The way to the librarian is a line on the wood, not one more box. */
-:root[data-look='lamplight'] .wall__ask {
-  margin: 10px 0 0;
-  padding: 6px 4px;
-  border-radius: 6px;
+:root[data-look='lamplight'] .ask {
+  padding: 15px 16px;
+  border: 0 solid;
+  border-radius: 0;
+  border-image: var(--tag) 14 fill / 14px;
   background: none;
-}
-:root[data-look='lamplight'] .wall__ask small {
-  color: var(--on-wall-2);
-  font-size: 14.5px;
-}
-:root[data-look='lamplight'] .wall__ask .face {
-  box-shadow: 0 0 0 1.5px var(--brass), 0 2px 5px var(--cast);
-}
-:root[data-look='lamplight'] .wall__ask.has-answer {
-  padding-inline: 10px 8px;
-  background: var(--ribbon-solid);
-  color: #fff6e4;
-}
-:root[data-look='lamplight'] .wall__ask.has-answer small {
-  color: #ffe9dc;
-}
-
-/* Four labels on the edge of the shelf, as a library has them. */
-@media (max-width: 759px) {
-  :root[data-look='lamplight'] .home > .page > .ways {
-    margin: -22px calc(var(--side) * -1) 0;
-    padding: 0 var(--side) 14px;
-    border-bottom: 1px solid var(--carve);
-    background: linear-gradient(transparent 50%, var(--shade)), var(--wood) 50% 0 / 640px 384px;
-    background-color: var(--wall-low);
-    box-shadow: inset 0 -1px 0 var(--nose), inset 0 -5px 0 light-dark(rgb(255 250 235 / 0.3), rgb(255 200 130 / 0.07)), inset 0 -6px 0 var(--carve), 0 8px 16px -5px var(--cast);
-  }
-}
-:root[data-look='lamplight'] .ways a {
-  position: relative;
-  isolation: isolate;
-  min-height: 48px;
-  background: none;
-  color: #2f1d0e;
-  font-size: 15px;
-  font-weight: 650;
-}
-:root[data-look='lamplight'] .ways a::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 5px 0;
-  border: 1px solid light-dark(#b08544, #b98a4b);
-  border-radius: 4px;
-  background: light-dark(#fffaee, #dfcba5);
-  box-shadow: 0 1px 2px var(--cast);
-}
-
-:root[data-look='lamplight'] .section > header h2 {
-  font-size: 22px;
-}
-/* Each part of a page stands in a compartment of its own: a board under it, from side to side, and the shade of that board on what follows. */
-:root[data-look='lamplight'] .page > :is(.section, .sets):not(:last-child, :has(> .walk))::after {
-  content: '';
-  display: block;
-  height: 12px;
-  margin: 26px calc(var(--side) * -1) 0;
-  background: linear-gradient(light-dark(#fbeccd, #b07d4c), light-dark(#fbeccd, #b07d4c)) 0 0 / 100% 1.5px no-repeat, linear-gradient(light-dark(rgb(196 150 92 / 0.25), rgb(255 190 110 / 0.16)), light-dark(rgb(140 92 40 / 0.4), rgb(18 9 4 / 0.2))), var(--wood) 50% 40% / 640px 384px;
-  box-shadow: 0 1px 0 var(--carve), 0 11px 14px -5px var(--cast);
-}
-:root[data-look='lamplight'] .section .set:last-child,
-:root[data-look='lamplight'] .sets > .set:last-child,
-:root[data-look='lamplight'] .wide:last-child {
-  border-bottom: 0;
   box-shadow: none;
 }
-:root[data-look='lamplight'] .section > header + .wides > .wide:first-child,
-:root[data-look='lamplight'] .gaps + .wide {
-  border-top: 0;
-}
-:root[data-look='lamplight'] :is(.set, .wide, .askrow, .where__find, .ask) > svg:last-child {
-  color: var(--brass);
-}
-
-/* Books on a real board, lit from above, against the back of the bookcase. */
+/* The books stand on a deep window sill, and it is night outside, or morning. */
 :root[data-look='lamplight'] .walk {
-  height: clamp(188px, calc(var(--tall, 100dvh) * 0.29), 258px);
-  box-shadow: 0 8px 14px -6px var(--cast);
-  /* the back, darker, above the edge of the board */
+  height: clamp(200px, calc(var(--tall, 100dvh) * 0.3), 272px);
   background:
-    linear-gradient(light-dark(#fbeccd, #a87746), light-dark(#fbeccd, #a87746)) 0 calc(100% - 44px) / 100% 2px no-repeat,
-    linear-gradient(transparent, light-dark(rgb(120 78 32 / 0.3), rgb(20 9 3 / 0.34))) 0 100% / 100% 44px no-repeat,
-    linear-gradient(light-dark(rgb(74 44 14 / 0.4), rgb(16 7 2 / 0.6)), transparent) 0 0 / 100% 9px no-repeat,
-    radial-gradient(80% 90% at 50% 0, light-dark(rgb(255 246 222 / 0.5), rgb(255 184 100 / 0.24)), transparent) 0 0 / 100% calc(100% - 46px) no-repeat,
-    linear-gradient(light-dark(rgb(146 100 50 / 0.34), rgb(20 11 5 / 0.62)), light-dark(rgb(122 78 34 / 0.55), rgb(14 7 3 / 0.8))) 0 0 / 100% calc(100% - 46px) no-repeat,
-    var(--wood) 0 100% / 640px 384px;
-  background-attachment: scroll, scroll, scroll, scroll, scroll, local;
+    linear-gradient(to top, var(--board) 40px, var(--board-edge) 40px 45px, light-dark(#e2b67c, #cf8d45) 45px 47px, transparent 47px),
+    var(--sill) calc(50% - 92px) calc(100% - 47px) / auto 226px no-repeat,
+    var(--wallpaper) 50% 0 var(--wall);
+}
+@media (min-width: 640px) {
+  :root[data-look='lamplight'] .walk {
+    background-position: 0 0, 50% calc(100% - 47px), 50% 0;
+  }
 }
 :root[data-look='lamplight'] .walk figcaption {
   height: 44px;
   background: none;
-  color: #2f1d0e;
-  font-size: 14px;
-  line-height: 43px;
-}
-:root[data-look='lamplight'] .walk figcaption a {
-  position: relative;
-  isolation: isolate;
-  padding-inline: 13px;
-}
-:root[data-look='lamplight'] .walk figcaption a::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 8px 0;
-  border-radius: 3px;
-  background: radial-gradient(circle at 6px 50%, #6d4a1c 1.3px, transparent 1.8px), radial-gradient(circle at calc(100% - 6px) 50%, #6d4a1c 1.3px, transparent 1.8px), var(--plate-of-brass);
-  box-shadow: inset 0 1px 0 rgb(255 246 214 / 0.8), 0 1px 3px rgb(14 6 2 / 0.6);
+  color: #fff3dc;
+  font-size: 14.5px;
+  line-height: 42px;
 }
 :root[data-look='lamplight'] .walk figcaption span {
-  color: #4a3115;
+  color: #ffecce;
 }
 :root[data-look='lamplight'] .volumes {
-  border-bottom: 7px solid var(--board);
-  border-image: linear-gradient(light-dark(#e6c795, #b07f4d) 0 1.5px, var(--board) 1.5px) 7;
+  border-bottom: 9px solid var(--board);
+  border-image: linear-gradient(to top, var(--board) 3.5px, light-dark(#4a2a15, #24140c) 3.5px 4.5px, light-dark(#bd8045, #8a5025) 4.5px 7.5px, light-dark(#e2b67c, #cf8d45) 7.5px) 9;
 }
-:root[data-look='lamplight'] .shelfview.shelfview.shelfview {
+:root[data-look='lamplight'] .volumes__own {
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='lamplight'] :is(.gap b, .seriescard > b) {
+  font: 650 17.5px/1.22 var(--title);
+}
+
+/* ------------------------------------------------------------- lists are drawers */
+
+:root[data-look='lamplight'] :is(.sets, .wides) {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--chest);
+  box-shadow: 0 9px 12px -5px var(--cast);
+}
+:root[data-look='lamplight'] :is(.set, .wide) {
+  min-height: 66px;
+  padding: 12px 14px 12px 16px;
   border: 0;
-  background:
-    linear-gradient(light-dark(#fbeccd, #b98652) 2px, light-dark(#d9b987, #6f4a2e) 2px, light-dark(#bd935d, #4a2f1d)) 0 100% / 100% 16px no-repeat,
-    linear-gradient(light-dark(rgb(74 44 14 / 0.4), rgb(16 7 2 / 0.6)), transparent) 0 0 / 100% 10px no-repeat,
-    radial-gradient(70% 80% at 50% 0, light-dark(rgb(255 246 222 / 0.5), rgb(255 184 100 / 0.2)), transparent),
-    linear-gradient(light-dark(rgb(146 100 50 / 0.34), rgb(20 11 5 / 0.6)), light-dark(rgb(122 78 34 / 0.55), rgb(14 7 3 / 0.8))),
-    var(--wood) 0 0 / 640px 384px;
-  box-shadow: 0 8px 14px -6px var(--cast);
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow: inset 0 1.5px 0 var(--lit);
 }
-:root[data-look='lamplight'] :is(.volumes__own, .mentioned__thing) {
-  background: light-dark(#7d5228, #573620);
+:root[data-look='lamplight'] :not(.wides) > .wide {
+  outline: 4px solid var(--chest);
+  outline-offset: 0;
+  border-radius: 2px;
 }
-:root[data-look='lamplight'] .orders {
-  padding-top: 10px;
+:root[data-look='lamplight'] :is(.set, .wide):active,
+:root[data-look='lamplight'] .where__find:active {
+  background: var(--soft);
 }
-:root[data-look='lamplight'] :is(.volume__number, .letters, .wall h1, .topbar h1, .reading figcaption b) {
-  font-variant-numeric: lining-nums;
-}
-:root[data-look='lamplight'] .where__away {
-  border-radius: 5px;
-}
-:root[data-look='lamplight'] .changed {
-  border-bottom-color: var(--board);
-}
-
-/* ------------------------------------------------------------------ rows and cards */
-
-/* A line is a groove: dark, with the light on its lower side. */
-:root[data-look='lamplight'] :is(.bookrow, .results__more, .set, .volume, .contents li, .devices li, .wishes li):not(:last-child),
-:root[data-look='lamplight'] .letter > :not(:last-child) .bookrow:last-child {
-  border-bottom-color: light-dark(#dccbae, #170e08);
-  box-shadow: 0 1px 0 light-dark(#fffdf8, #4a3626);
-}
-:root[data-look='lamplight'] :is(.wishes li > :first-child, .volume .bookrow, .found .bookrow) {
-  box-shadow: none;
-}
+:root[data-look='lamplight'] .set__text b,
 :root[data-look='lamplight'] .wide {
-  border-block-color: light-dark(#dccbae, #170e08);
-  box-shadow: 0 1px 0 light-dark(#fffdf8, #4a3626);
+  font-size: 16.5px;
+  font-weight: 650;
+}
+:root[data-look='lamplight'] :is(.set, .wide, .askrow, .where__find, .ask) > svg:last-child {
+  color: var(--brass);
+}
+/* A list of books is a bookcase: every cover stands on a board of its own, with its title beside it. */
+:root[data-look='lamplight'] .bookrow {
+  border-bottom-color: var(--line);
+}
+:root[data-look='lamplight'] .bookrow:not(.writer, .volume *, .found *, .wishes *) {
+  position: relative;
+  align-items: end;
+  width: auto;
+  margin-inline: calc(var(--side) * -1);
+  padding: 16px var(--side) 9px;
+  border-bottom: 0;
+}
+:root[data-look='lamplight'] .bookrow:not(.writer, .volume *, .found *, .wishes *)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 15px;
+  background: var(--desk) 50% 0 / 480px 100px;
+  box-shadow: 0 9px 9px -3px var(--cast);
+  pointer-events: none;
+}
+:root[data-look='lamplight'] .bookrow:not(.writer, .volume *, .found *, .wishes *) > :is(.cover, .bookrow__spine, .bookrow__photo) {
+  position: relative;
+  z-index: 1; /* it stands on the board, not behind it */
+}
+:root[data-look='lamplight'] .bookrow:not(.writer, .volume *, .found *, .wishes *) > .cover {
+  box-shadow: 0 2px 2px rgb(20 9 2 / 0.6), 5px 1px 5px rgb(20 9 2 / 0.4);
+}
+:root[data-look='lamplight'] .bookrow:not(.writer, .volume *, .found *, .wishes *) > .bookrow__text {
+  align-self: center;
+  padding-bottom: 17px;
+}
+/* Where the alphabet stands beside them the boards end before it. */
+@media (min-height: 561px) {
+  :root[data-look='lamplight'] .list:has(.letters) .bookrow:not(.writer, .volume *, .found *, .wishes *),
+  :root[data-look='lamplight'] main:has(.letters) .bookrow:not(.writer, .volume *, .found *, .wishes *) {
+    margin-right: 0;
+    padding-right: 0;
+  }
 }
 :root[data-look='lamplight'] .bookrow__text b {
-  font-size: 18px;
+  font: 650 18px/1.24 var(--title);
 }
-/* A list is a bookcase too: every cover stands on a thin board, with its title beside it. */
-:root[data-look='lamplight'] .bookrow:not(.volume *, .found *, .section > :last-child) {
-  align-items: end;
-  padding: 11px 0 0;
-  border-bottom: 4px solid var(--board);
-  border-image: linear-gradient(var(--board-edge) 0 1px, var(--board) 1px) 4;
-  box-shadow: 0 6px 7px -5px var(--cast);
+:root[data-look='lamplight'] :is(.volume, .wishes li, .results__more, .devices li) {
+  border-color: var(--line);
 }
-:root[data-look='lamplight'] .bookrow:not(.volume *, .found *, .section > :last-child) > .bookrow__text {
-  align-self: center;
-  padding-bottom: 10px;
+:root[data-look='lamplight'] .results {
+  padding-top: 14px;
 }
-:root[data-look='lamplight'] :is(.ask, .copies :is(a, button), .found .bookrow, .copyline, .wished li, .mentioned a) {
-  border: 1px solid light-dark(#d3bc97, #1a100a);
-  border-radius: 6px;
-  background: linear-gradient(light-dark(#fffaf0, #3f2d21), light-dark(#f8efdf, #35261b));
-  box-shadow: var(--raised);
+:root[data-look='lamplight'] .results__perhaps {
+  padding: 6px 0 14px;
+  font-size: 23px;
 }
-:root[data-look='lamplight'] :is(.askrow, .where__find) {
-  padding: 14px 18px 14px 16px;
-  border: 1px solid light-dark(#d3bc97, #1a100a);
-  border-radius: 6px;
-  background: linear-gradient(light-dark(#fffaf0, #3f2d21), light-dark(#f8efdf, #35261b));
-  box-shadow: var(--raised);
+:root[data-look='lamplight'] .letter > h2 {
+  padding-block: 6px;
+  color: var(--ribbon);
+  font-size: 26px;
 }
-:root[data-look='lamplight'] :is(.askrow, .where__find):focus-visible {
-  outline: 2.5px solid var(--brass);
-  outline-offset: 2px;
+@media (min-height: 561px) {
+  :root[data-look='lamplight'] .letters {
+    top: calc(138px + env(safe-area-inset-top)); /* under the wall */
+  }
 }
-:root[data-look='lamplight'] .askrow .faces {
-  --behind: var(--card);
+:root[data-look='lamplight'] .letters b {
+  border-radius: 6px 6px 2px 6px;
 }
-:root[data-look='lamplight'] .copies a.is-here {
-  border-color: var(--brass);
-}
-:root[data-look='lamplight'] .mentioned__thing {
-  border-radius: 5px;
+:root[data-look='lamplight'] .writer .writer__name {
+  font: 650 18px/1.35 var(--title);
 }
 
-/* ------------------------------------------------------------------ what you touch */
+/* ------------------------------------------------------------- what can be touched */
 
 :root[data-look='lamplight'] .button {
-  border-radius: 7px;
-  background: linear-gradient(light-dark(#2f6d54, #f2d59c), light-dark(#1d4e3b, #d3a75d));
-  box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.28), rgb(255 250 228 / 0.75)), inset 0 -1px 0 rgb(40 20 4 / 0.28), 0 1px 0 var(--cast), 0 3px 7px var(--cast);
-  font-weight: 650;
-  letter-spacing: 0.005em;
-}
-:root[data-look='lamplight'] .button:active:not(:disabled) {
-  scale: 1;
-  translate: 0 1px;
-  filter: brightness(0.92);
+  min-height: 52px;
+  padding-inline: 24px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--press) 14 fill / 14px;
+  background: none;
+  font-weight: 700;
+  font-size: 16.5px;
 }
 :root[data-look='lamplight'] .button--soft {
-  background: linear-gradient(light-dark(#fbf3e4, #4c3728), light-dark(#ecdec6, #3c2a1e));
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--brass-line), 0 2px 5px light-dark(rgb(84 52 20 / 0.16), rgb(10 5 2 / 0.4));
+  border-image-source: var(--tag);
 }
 :root[data-look='lamplight'] .button--bad {
-  background: linear-gradient(#a93a2c, #85211a);
-  color: #fff3e8;
+  border-image: none;
+  background: var(--ribbon-solid);
 }
-:root[data-look='lamplight'] :is(.button--light, .door .button, .inhand__do .button) {
-  background: linear-gradient(#f2d59c, #d3a75d);
-  color: #2a1a0c;
-  box-shadow: inset 0 1px 0 rgb(255 250 228 / 0.75), inset 0 -1px 0 rgb(40 20 4 / 0.28), 0 1px 0 rgb(14 6 2 / 0.5), 0 3px 7px rgb(14 6 2 / 0.4);
+:root[data-look='lamplight'] :is(.wall, .lens, .shooting) .button--light {
+  border-image-source: var(--press);
+  background: none;
+  color: var(--on-action);
 }
-:root[data-look='lamplight'] .button--dim {
-  background: rgb(28 14 5 / 0.42);
-  color: #fff6e4;
-  box-shadow: inset 0 0 0 1px rgb(232 194 124 / 0.6), inset 0 2px 4px rgb(14 6 2 / 0.3);
-}
-/* By day the wood is pale, and the main thing on it is green as everywhere. */
-:root[data-look='lamplight'] .wall .button--light {
-  background: linear-gradient(light-dark(#2f6d54, #f2d59c), light-dark(#1d4e3b, #d3a75d));
-  color: light-dark(#fff8e8, #2a1a0c);
-  box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.28), rgb(255 250 228 / 0.75)), 0 1px 0 var(--cast), 0 3px 7px var(--cast);
-}
-:root[data-look='lamplight'] .wall .button--dim {
-  background: light-dark(rgb(255 250 238 / 0.72), rgb(28 14 5 / 0.42));
-  color: var(--on-wall);
-  box-shadow: inset 0 0 0 1px light-dark(rgb(122 82 28 / 0.55), rgb(232 194 124 / 0.6)), 0 1px 2px light-dark(rgb(84 52 20 / 0.16), transparent);
-}
-:root[data-look='lamplight'] .button .face {
-  border-radius: 4px;
-}
-
-/* Suggestions: small wooden tags with a brass edge. */
 :root[data-look='lamplight'] .chips > *,
 :root[data-look='lamplight'] .chip {
-  border-radius: 7px;
-  background: linear-gradient(light-dark(#fffaf0, #3e2c20), light-dark(#f3e7d2, #34241a));
-  box-shadow: inset 0 0 0 1px var(--brass-line), 0 1px 3px light-dark(rgb(84 52 20 / 0.14), rgb(10 5 2 / 0.4));
-}
-:root[data-look='lamplight'] .chips cite {
-  font-size: 1.08em;
+  min-height: 46px;
+  padding: 10px 17px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 12px;
+  background: none;
+  font-size: 15.5px;
 }
 :root[data-look='lamplight'] :is(.chips [aria-pressed='true'], .chip[aria-pressed='true'], .chip--main) {
-  background: var(--plate-of-brass);
-  color: #2a1a0c;
-  box-shadow: inset 0 1px 0 rgb(255 250 228 / 0.75), 0 1px 3px var(--cast);
+  border-image-source: var(--press);
+  color: var(--on-action);
+}
+:root[data-look='lamplight'] .chips cite {
+  font: 650 1em var(--title);
+  font-style: normal;
 }
 :root[data-look='lamplight'] .wished span.chip {
+  border-image: none;
+}
+:root[data-look='lamplight'] .choice {
+  gap: 0;
+  padding: 5px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 14px;
   background: none;
-  box-shadow: none;
 }
-
-/* A slot in the wood, with a slip of brass that slides in it. */
-:root[data-look='lamplight'] :is(.choice, .scanfor) {
-  gap: 3px;
-  padding: 4px;
-  border-radius: 8px;
-  background: light-dark(#e2d2b6, #1b110a);
-  box-shadow: var(--sunk);
-}
-:root[data-look='lamplight'] :is(.choice button, .scanfor a) {
-  border-radius: 5px;
-  font-size: 15px;
+:root[data-look='lamplight'] .choice button {
+  min-height: 46px;
+  border-radius: 3px;
+  font-size: 15.5px;
   font-weight: 600;
 }
-:root[data-look='lamplight'] :is(.choice button[aria-pressed='true'], .scanfor a[aria-current='page']) {
-  background: linear-gradient(90deg, transparent, #c1924b 12% 88%, transparent) 50% calc(100% - 5px) / calc(100% - 22px) 2px no-repeat, linear-gradient(light-dark(#fffbf2, #6b4a32), light-dark(#f6ead5, #543825));
-  color: var(--ink);
-  box-shadow: inset 0 1px 0 light-dark(#fff, rgb(255 220 170 / 0.3)), 0 1px 4px rgb(10 5 2 / 0.45);
+:root[data-look='lamplight'] .choice button[aria-pressed='true'] {
+  border: 0 solid;
+  border-image: var(--press) 14 fill / 12px;
+  background: none;
+  color: var(--on-action);
+  box-shadow: none;
 }
-:root[data-look='lamplight'] .scanfor a[aria-current='page'] {
-  background: linear-gradient(90deg, transparent, #f3d592 12% 88%, transparent) 50% calc(100% - 5px) / calc(100% - 26px) 2px no-repeat, linear-gradient(#7c573b, #5f4029);
-  color: #fff6e4;
-  box-shadow: inset 0 1px 0 rgb(255 220 170 / 0.36), 0 1px 4px rgb(10 5 2 / 0.45);
+:root[data-look='lamplight'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select) {
+  min-height: 54px;
+  padding: 14px 16px;
+  border: 2px solid light-dark(#c9ad7f, #5c422c);
+  border-radius: 4px;
+  background: light-dark(#fffdf7, #170e08);
 }
-:root[data-look='lamplight'] .scanfor {
-  background: rgb(24 12 5 / 0.62);
-  color: #f6e6cc;
-}
-:root[data-look='lamplight'] .wall .scanfor {
-  background: light-dark(rgb(112 72 30 / 0.26), rgb(24 12 5 / 0.62));
-  color: light-dark(#3a2413, #f6e6cc);
-  box-shadow: inset 0 2px 4px light-dark(rgb(74 44 14 / 0.22), rgb(8 4 1 / 0.62)), 0 1px 0 light-dark(rgb(255 255 255 / 0.5), rgb(255 214 160 / 0.13));
-}
-:root[data-look='lamplight'] .wall .scanfor a[aria-current='page'] {
-  background: linear-gradient(90deg, transparent, #c1924b 12% 88%, transparent) 50% calc(100% - 5px) / calc(100% - 26px) 2px no-repeat, linear-gradient(light-dark(#fffcf5, #7c573b), light-dark(#f8eeda, #5f4029));
-  color: light-dark(#2f1c0e, #fff6e4);
-  box-shadow: inset 0 1px 0 light-dark(#fff, rgb(255 220 170 / 0.36)), 0 1px 4px light-dark(rgb(84 52 20 / 0.35), rgb(10 5 2 / 0.45));
-}
-:root[data-look='lamplight'] input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']),
-:root[data-look='lamplight'] :is(textarea, select) {
-  border: 1px solid light-dark(#c5aa80, #150c06);
-  border-radius: 6px;
-  background: light-dark(#fffaf0, #1c120b);
-  box-shadow: var(--sunk);
-}
-:root[data-look='lamplight'] :is(input, textarea, select):focus {
-  border-color: var(--brass);
-}
-:root[data-look='lamplight'] .actions button {
-  border-radius: 6px;
-  background: linear-gradient(light-dark(#fffaf0, #453124), light-dark(#eee0c8, #35251a));
-  box-shadow: var(--raised), inset 0 0 0 1px light-dark(rgb(122 82 28 / 0.28), rgb(214 168 96 / 0.16));
-}
-:root[data-look='lamplight'] .actions button svg {
-  color: light-dark(#7d5a26, #e8c27c);
-}
-:root[data-look='lamplight'] .actions .is-main {
-  background: var(--plate-of-brass);
-  color: #2a1a0c;
-}
-:root[data-look='lamplight'] .actions .is-main svg {
-  color: inherit;
-}
-:root[data-look='lamplight'] .stars button[aria-pressed='true'] {
-  color: light-dark(#b0782a, #eec379);
+:root[data-look='lamplight'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='search']), textarea, select):focus {
+  border-color: var(--action);
 }
 :root[data-look='lamplight'] .switch input {
-  background: light-dark(#cbb48f, #150c06);
-  box-shadow: var(--sunk);
-}
-:root[data-look='lamplight'] .switch input::before {
-  background: linear-gradient(#f8e2b4, #c1924b);
+  background: light-dark(#c9ad7f, #5c422c);
 }
 :root[data-look='lamplight'] .switch input:checked {
-  background: light-dark(#2b6950, #2f6a51);
+  background: light-dark(#235843, #3f7a5c);
 }
-:root[data-look='lamplight'] progress {
-  background: light-dark(#d9c5a4, #150c06);
+:root[data-look='lamplight'] :is(.askrow, .where__find) {
+  --behind: var(--card);
+  padding: 14px 16px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 14px;
+  background: none;
+  font-size: 16.5px;
 }
-:root[data-look='lamplight'] progress::-webkit-progress-value {
-  background: linear-gradient(90deg, #b98a4b, #f3d592);
+:root[data-look='lamplight'] .face {
+  border-radius: 50%;
 }
 :root[data-look='lamplight'] .badge {
-  background: light-dark(#2b6950, #2f6a51);
+  background: light-dark(#235843, #3f7a5c);
 }
 :root[data-look='lamplight'] :is(.badge.is-gap, .badge.is-wish) {
   background: var(--ribbon-solid);
 }
 
-/* ------------------------------------------------------------------ the shelf at the bottom */
+/* --------------------------------------------- the bar is the edge of a desk */
 
 @media (max-width: 899px) {
   :root[data-look='lamplight'] .nav {
-    border-top: 0;
-    /* the top of the board, its nose in the light, and the front of it */
-    background:
-      linear-gradient(light-dark(#fff3d9, #c1905a), light-dark(#fff3d9, #c1905a)) 0 0 / 100% 1px no-repeat,
-      linear-gradient(light-dark(#eed5ab, #7d5333), light-dark(#d9b987, #653f26)) 0 1px / 100% 5px no-repeat,
-      linear-gradient(var(--carve), transparent) 0 6px / 100% 4px no-repeat,
-      linear-gradient(transparent 30%, light-dark(rgb(120 78 32 / 0.14), rgb(16 7 2 / 0.5))),
-      var(--wood) 50% 30% / 640px 384px;
-    background-color: var(--wall);
-    box-shadow: 0 -8px 16px -6px var(--cast);
+    border: 0;
+    background: linear-gradient(transparent 45%, light-dark(rgb(60 30 8 / 0.24), rgb(10 5 2 / 0.5))), var(--desk) 50% 0 / 480px 100px var(--board);
+    box-shadow: 0 -4px 14px light-dark(rgb(84 52 20 / 0.24), rgb(6 3 1 / 0.6));
+  }
+}
+@media (min-width: 900px) {
+  :root[data-look='lamplight'] .nav {
+    border-right: 6px solid var(--board-edge);
+    background: var(--board);
   }
 }
 :root[data-look='lamplight'] .nav a {
-  color: light-dark(#482e17, #dcc5a3);
+  gap: 4px;
+  padding-top: 9px;
+  color: #f3dfbf;
   font-size: 13px;
   font-weight: 600;
-  text-shadow: 0 1px 1px light-dark(rgb(255 246 224 / 0.6), rgb(20 8 1 / 0.55));
-}
-:root[data-look='lamplight'] .nav a:not(.nav__ask) {
-  padding-top: 5px;
 }
 :root[data-look='lamplight'] .nav a[aria-current='page'] {
-  color: light-dark(#2a1709, #ffe3ab);
+  color: #fff6e2;
   font-weight: 700;
 }
-/* Where you are, the light is on. */
+:root[data-look='lamplight'] .nav a:not(.nav__ask) > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+:root[data-look='lamplight'] .nav a:not(.nav__ask)[aria-current='page'] > span {
+  color: #2a1a0c;
+}
+/* Where you are, the drawer has its plate. */
 :root[data-look='lamplight'] .nav a:not(.nav__ask)[aria-current='page']::before {
-  z-index: -1;
-  inset: 6px 4px auto;
-  width: auto;
-  height: 56px;
-  margin: 0;
-  background: radial-gradient(50% 100% at 50% 0, light-dark(rgb(255 252 240 / 0.85), rgb(255 206 124 / 0.5)), light-dark(rgb(255 252 240 / 0.3), rgb(255 190 104 / 0.14)) 60%, transparent);
+  inset: auto;
+  top: calc(50% - 23px);
+  left: 50%;
+  width: 54px;
+  height: 32px;
+  margin: 0 0 0 -27px;
+  border: 0 solid;
+  border-image: var(--plate-night) 14 fill / 10px;
+  background: none;
   clip-path: none;
 }
-:root[data-look='lamplight'] .nav a:not(.nav__ask)[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 40px;
-  height: 6px;
-  margin-left: -20px;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(light-dark(#c99a4e, #fff0c4), light-dark(#93651f, #d5a558));
-  box-shadow: 0 1px 6px light-dark(rgb(255 246 224 / 0.8), rgb(255 206 124 / 0.75));
+:root[data-look='lamplight'] .nav__badge {
+  z-index: 2;
 }
-/* An alcove over the board: there they stand. */
+/* The back of the desk rises in the middle, and there they hang. */
 :root[data-look='lamplight'] .nav__ask {
-  padding-top: 4px;
+  isolation: isolate;
+}
+@media (max-width: 899px) {
+  :root[data-look='lamplight'] .nav .nav__ask {
+    padding-top: 14px; /* its word on one line with the others */
+  }
 }
 :root[data-look='lamplight'] .nav__ask > span {
   position: relative;
-  align-items: end;
-  width: 64px;
-  min-width: 0;
-  height: 61px;
-  margin-top: -30px;
-  padding: 4px 4px 0;
-  overflow: hidden;
-  border-radius: 32px 32px 3px 3px;
-  background: linear-gradient(#fbe3ac, #c1924b 40%, #8f6430);
-  box-shadow: 0 -4px 10px var(--cast), 0 2px 3px rgb(14 6 2 / 0.55), inset 0 0 0 1px rgb(60 32 6 / 0.35);
+  min-width: 56px;
+  height: 56px;
+  margin-top: -34px;
+  border-radius: 50%;
+  background: #2a170d;
+  box-shadow: 0 0 0 2px #2a170d, 0 0 0 5px #dcaa50, 0 0 0 6px #6b4415;
 }
-:root[data-look='lamplight'] .nav__ask :is(.faces, .host) {
-  display: flex;
-  overflow: hidden;
-  width: 56px;
-  height: 57px;
-  align-items: end;
-  justify-content: center;
-  border-radius: 28px 28px 0 0;
-  background: #2a1a0f;
-}
-:root[data-look='lamplight'] .nav__ask .face {
-  border-radius: 0;
-}
-:root[data-look='lamplight'] .nav__ask .face:only-child {
-  width: 57px;
-  height: 57px;
-}
-:root[data-look='lamplight'] .nav__ask .face:not(:only-child) {
-  width: 40px;
-  height: 57px;
-}
-:root[data-look='lamplight'] .nav__ask[aria-current='page'] > span {
-  background: linear-gradient(#fffbe4, #f3cf85 45%, #c1924b);
-  box-shadow: 0 0 18px 2px rgb(255 204 120 / 0.6), 0 2px 3px rgb(14 6 2 / 0.55);
-}
-:root[data-look='lamplight'] .nav__badge {
-  box-shadow: 0 0 0 1.5px rgb(255 226 170 / 0.7);
-}
-
-/* ------------------------------------------------------------------ portraits */
-
-:root[data-look='lamplight'] .face {
-  border-radius: 5px;
-}
-:root[data-look='lamplight'] .face.is-speaking {
-  outline-color: var(--brass);
-}
-:root[data-look='lamplight'] :is(.chat__room button, .cast__art img) {
-  border-radius: 5px;
-}
-/* Framed on the wall: walnut, a mount of cream card, and a lamp over it. */
-:root[data-look='lamplight'] .opening__print {
-  position: relative;
-  margin-top: var(--lamp-room);
-  padding: 12px 12px 14px;
-  border: 9px solid;
-  border-color: light-dark(#a8733f, #8a5b38) light-dark(#7b4c24, #58361f) light-dark(#5f3817, #432716) light-dark(#8c5a2e, #6b4328);
-  border-radius: 3px;
-  background: linear-gradient(#fff3d8, #ead9b6);
-  box-shadow: inset 0 2px 5px rgb(40 20 4 / 0.55), inset 0 0 0 1px rgb(150 104 44 / 0.6), 0 3px 3px rgb(14 6 2 / 0.3), 0 16px 26px light-dark(rgb(84 52 20 / 0.34), rgb(8 4 1 / 0.6));
-}
-/* It hangs from the top of the page, however far that is, and straight over a print that is not. */
-:root[data-look='lamplight'] .opening__print::before {
-  content: '';
-  position: absolute;
-  bottom: calc(100% + 17px);
-  left: calc(50% - 62px);
-  width: 124px;
-  height: 60vh;
-  background: var(--lamp) 50% 100% / 100% 41px no-repeat, linear-gradient(90deg, #7d5522, #f3d592 45%, #7d5522) 50% 0 / 2px calc(100% - 40px) no-repeat;
-  rotate: 1.6deg;
-  transform-origin: 50% 100%;
-  pointer-events: none;
-}
-:root[data-look='lamplight'] .opening__print.is-poirot::before {
-  rotate: none;
-}
-@media (prefers-color-scheme: light) {
-  :root[data-look='lamplight']:not([data-theme='dark']) .opening__print::before {
-    content: none;
+@media (max-width: 899px) {
+  :root[data-look='lamplight'] .nav__ask::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: calc(100% - 9px);
+    width: 84px;
+    height: 41px;
+    margin-left: -42px;
+    border-radius: 42px 42px 0 0 / 40px 40px 0 0;
+    background: var(--board);
+    box-shadow: inset 0 2px 0 light-dark(#e2b67c, #cf8d45), inset 0 7px 0 var(--board-edge), 0 -3px 9px light-dark(rgb(84 52 20 / 0.2), rgb(6 3 1 / 0.45));
   }
 }
-:root[data-look='lamplight'][data-theme='light'] .opening__print::before {
-  content: none;
+:root[data-look='lamplight'] .nav__ask[aria-current='page'] > span {
+  box-shadow: 0 0 0 2px #2a170d, 0 0 0 5px #ffe0a0, 0 -4px 13px 6px rgb(255 206 120 / 0.5);
 }
-:root[data-look='lamplight'] .opening__print::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(85% 70% at 50% 0, light-dark(rgb(255 246 222 / 0.2), rgb(255 224 150 / 0.42)), transparent);
-  pointer-events: none;
+@media (min-width: 900px) {
+  :root[data-look='lamplight'] .nav__ask > span {
+    margin-top: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------- sheets */
+
+:root[data-look='lamplight'] .sheet::backdrop {
+  background: rgb(12 7 3 / 0.68);
+}
+:root[data-look='lamplight'] .sheet__panel {
+  padding-inline: 20px;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 0 0 1px light-dark(#6b3d1f, #0c0704);
+}
+:root[data-look='lamplight'] .sheet__panel > header {
+  margin-inline: -20px;
+  padding: 24px 12px 12px 20px;
+  background: var(--rail) 0 0 / 100% 6px no-repeat, var(--bg);
+}
+:root[data-look='lamplight'] .sheet__panel > header h2 {
+  font-size: 25px;
+}
+:root[data-look='lamplight'] .menu {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--chest);
+}
+:root[data-look='lamplight'] .menu > * {
+  min-height: 58px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow: inset 0 1.5px 0 var(--lit);
+  font-weight: 600;
+}
+:root[data-look='lamplight'] .toasts {
+  margin-bottom: 22px; /* clear of the face */
+}
+:root[data-look='lamplight'] .toast {
+  border-radius: 5px;
+  padding: 14px 20px;
+  background: #3f2818;
+  box-shadow: inset 0 0 0 1.5px #a8762c, 0 8px 24px rgb(10 5 2 / 0.5);
+  color: #fff3dc;
+}
+:root[data-look='lamplight'] .toast--bad {
+  background: var(--ribbon-solid);
+}
+:root[data-look='lamplight'] .toast button {
+  color: #ffd88f;
+}
+:root[data-look='lamplight'] .toast--bad button {
+  color: #fff;
+}
+@media (min-width: 900px) {
+  :root[data-look='lamplight'] .sheet__panel {
+    border-radius: 8px;
+  }
+}
+
+/* --------------------------------------------------------------------------- a book */
+
+/* Beside the reading chair, under the small lamp. */
+:root[data-look='lamplight'] .wall--book {
+  --at: calc(100vw - 72px - 1390px * var(--scale));
+  --high: calc(340px * var(--scale));
+  --scale: 0.87;
+  padding-bottom: 34px;
+}
+:root[data-look='lamplight'] .book__name {
+  padding-bottom: 134px; /* the words stay on the wallpaper */
+}
+:root[data-look='lamplight'] .book__head h1 {
+  font-size: min(clamp(24px, 11.4vw - 12px, 44px), 100cqi / (0.56 * var(--letters)));
+  line-height: 1.08;
+}
+:root[data-look='lamplight'] :is(.book__subtitle, .inhand__from) {
+  font-weight: 500;
+}
+:root[data-look='lamplight'] .book__by a {
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+@media (min-width: 640px) {
+  :root[data-look='lamplight'] .wall--book {
+    --at: calc(50vw - 1040px); /* only low things under the words */
+  }
+}
+/* Something that is not a book: over the dog, who leaves the wall free for a name of any length. */
+:root[data-look='lamplight'] .wall--thing {
+  --scale: 1.27;
+  --drop: 22px; /* a little less floor, so the place below stays in sight */
+  --high: calc(340px * var(--scale));
+  --at: calc(50vw - 3032px * var(--scale));
+  padding-bottom: 170px;
+}
+:root[data-look='lamplight'] .wall--thing h1 {
+  font-size: clamp(29px, 8.6vw, 42px);
+}
+:root[data-look='lamplight'] .figure p {
+  font-style: normal;
+}
+:root[data-look='lamplight'] .where h2 {
+  font-size: 26px;
+  line-height: 1.14;
+}
+:root[data-look='lamplight'] .where > p {
+  margin-top: 8px;
+}
+:root[data-look='lamplight'] .actions button {
+  gap: 6px;
+  padding: 14px 4px 12px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 13px;
+  background: none;
+}
+:root[data-look='lamplight'] .actions button svg {
+  color: light-dark(#8a5a1c, #e8b95f);
+}
+:root[data-look='lamplight'] .actions .is-main {
+  border-image-source: var(--press);
+  color: var(--on-action);
+}
+:root[data-look='lamplight'] .actions .is-main svg {
+  color: inherit;
+}
+:root[data-look='lamplight'] :is(.place, .unitphoto, .reading__photo) {
+  background: #140c07;
+}
+:root[data-look='lamplight'] .place.is-waiting::before {
+  background: linear-gradient(180deg, transparent 31%, #3a2012 31% 33%, transparent 33% 64%, #3a2012 64% 66%, transparent 66%);
+}
+:root[data-look='lamplight'] .about p {
+  font: 400 17.5px/1.6 var(--ui);
+}
+:root[data-look='lamplight'] .stars button[aria-pressed='true'] {
+  color: light-dark(#b0701a, #f0bd62);
+}
+:root[data-look='lamplight'] .copies :is(a, button) {
+  padding: 14px 16px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 14px;
+  background: none;
+}
+:root[data-look='lamplight'] :is(.shelfview, .changed, .closer) {
+  background: linear-gradient(to top, var(--board) 14px, var(--board-edge) 14px 17px, transparent 17px), var(--dusk), var(--wallpaper) 50% 0 var(--wall);
+}
+:root[data-look='lamplight'] .found .bookrow {
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------- drawings */
+
+:root[data-look='lamplight'] .drawing__case {
+  fill: light-dark(#6b3d1f, #0d0704);
+}
+:root[data-look='lamplight'] .drawing--pine .drawing__case {
+  fill: light-dark(#bd8045, #8a5025);
+}
+:root[data-look='lamplight'] .drawing__shelf {
+  fill: light-dark(#f0e2c6, #443022);
+}
+:root[data-look='lamplight'] :is(.drawing__shelf.is-button:hover, .drawing__shelf:focus-visible) {
+  fill: light-dark(#e2cb9f, #5c422c);
+}
+:root[data-look='lamplight'] .fronthint__shelf {
+  fill: #443022;
+}
+:root[data-look='lamplight'] .fronthint__corner {
+  stroke: light-dark(#a8762c, #ffe0a0);
+}
+/* The app has these two shades by heart: blue and sand. Here they are sage and brass; the filter takes the shades in between along. */
+:root[data-look='lamplight'] .drawing__shelf[style*='color-mix'] {
+  filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='k' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='0.977 0 0 0 0.004 0.103 0 0 0 0.626 -0.184 0 0 0 0.585 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#k");
+}
+:root[data-look='lamplight'] .key span:first-child > i {
+  background: #8daf7b !important;
+}
+:root[data-look='lamplight'] .key span:nth-child(2) > i {
+  background: #e2b86a !important;
+}
+:root[data-look='lamplight'] .key i {
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------- the librarians */
+
+/* Before anything is said: the portrait stands on the mantelpiece, over the fire and the cat. */
+:root[data-look='lamplight'] .chat__who small {
+  color: var(--on-wall-2);
+}
+:root[data-look='lamplight'] .chat__who h1 {
+  font-size: clamp(19px, 5vw, 22px);
+}
+:root[data-look='lamplight'] .chat__who h1 svg {
+  color: var(--on-wall-2);
+}
+:root[data-look='lamplight'] .chat:has(.opening__print) .chat__top {
+  background: var(--wallpaper) 50% 0 var(--wall);
+}
+:root[data-look='lamplight'] .opening {
+  --scale: 0.76;
+  --hearth: calc(340px * var(--scale));
+  position: relative;
+  isolation: isolate;
+  align-content: start;
+  overflow: clip;
+  gap: 8px;
+  padding-bottom: 12px;
 }
 :root[data-look='lamplight'] .opening h2 {
-  font-size: 31px;
+  position: relative;
+  font-size: 32px;
+  line-height: 1.06;
 }
-:root[data-look='lamplight'] .cast .is-chosen img {
-  outline-color: var(--brass);
+:root[data-look='lamplight'] .opening__print ~ h2 {
+  margin-top: calc(147px * var(--scale) + 4px);
 }
-:root[data-look='lamplight'] .cast__art img {
-  box-shadow: 0 0 0 1px light-dark(rgb(84 52 20 / 0.35), rgb(214 168 96 / 0.3)), 0 4px 10px var(--cast);
+:root[data-look='lamplight'] .opening__print ~ h2::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: calc(100% + 1px);
+  width: 100vw;
+  height: 640px;
+  translate: -50%;
+  background:
+    var(--room) calc(50vw - 1800px * var(--scale)) calc(100% + 1px) / auto var(--hearth) repeat-x,
+    var(--wallpaper) 50% 0 var(--bg);
+  pointer-events: none;
 }
-:root[data-look='lamplight'] .cast__hear {
-  background: rgb(36 18 7 / 0.72);
+:root[data-look='lamplight'] .opening > p {
+  line-height: 1.42;
 }
-:root[data-look='lamplight'] .librarians__head > .topbar {
+:root[data-look='lamplight'] .opening .chips {
+  gap: 7px;
+  margin-top: 6px;
+}
+:root[data-look='lamplight'] .opening .chips > * {
+  padding-block: 9px;
+  line-height: 1.35;
+}
+:root[data-look='lamplight'] .opening__print,
+:root[data-look='lamplight'] .opening:has(.earlier) .opening__print {
+  position: relative;
+  width: min(48vw, 26dvh, 260px);
+  margin: 8px 0 0;
+  padding: 16px;
+  border: 0 solid;
+  border-radius: 2px;
+  border-image: var(--frame) 30 / 28px;
+  background: linear-gradient(#f3e2bd, #e2cb9f) content-box, #6e1c17;
+  background-clip: padding-box;
+  box-shadow: 0 6px 16px rgb(8 4 1 / 0.45);
+  rotate: 0deg;
+}
+:root[data-look='lamplight'] .opening:has(.earlier) .opening__print {
+  width: min(35vw, 17dvh, 200px);
+  padding: 14px;
+  border-image-width: 25px;
+}
+@media (max-height: 720px) {
+  :root[data-look='lamplight'] .opening {
+    --scale: 0.62;
+  }
+  :root[data-look='lamplight'] .opening .opening__print,
+  :root[data-look='lamplight'] .opening:has(.earlier) .opening__print {
+    width: min(33vw, 18dvh);
+    padding: 13px;
+    border-image-width: 23px;
+  }
+  :root[data-look='lamplight'] .opening h2 {
+    font-size: 28px;
+  }
+}
+:root[data-look='lamplight'] .opening__book {
+  margin: 22px 0;
+}
+:root[data-look='lamplight'] .earlier {
+  margin-top: 14px;
+}
+:root[data-look='lamplight'] .earlier h3 {
+  margin-bottom: 9px;
+  color: var(--ink);
+  font-size: 20px;
+}
+:root[data-look='lamplight'] .earlier li {
+  margin-bottom: 4px;
+  padding: 4px 12px;
   border: 0;
-  background: none;
-  box-shadow: none;
-}
-:root[data-look='lamplight'] .librarians__go {
-  border-top-color: var(--brass-line);
-  padding-bottom: 40px;
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow: inset 0 1.5px 0 var(--lit), 0 0 0 4px var(--chest);
 }
 
-/* ------------------------------------------------------------------ talking */
-
+/* Talking */
 :root[data-look='lamplight'] .mine p {
-  padding: 11px 16px;
-  border-radius: 10px 10px 3px 10px;
-  background: radial-gradient(120% 100% at 50% 0, rgb(255 236 180 / 0.13), transparent 70%), var(--leather);
-  box-shadow: inset 0 1px 0 rgb(255 240 200 / 0.18), 0 3px 8px var(--cast);
+  padding: 14px 19px;
+  border: 0 solid;
+  border-radius: 0;
+  border-image: var(--enamel) 14 fill / 14px;
+  background: none;
   color: #fdf5e2;
+  font-size: 16.5px;
 }
 :root[data-look='lamplight'] .mine > img {
   border-radius: 6px;
 }
 :root[data-look='lamplight'] .said > div > p {
-  font-size: 18.5px;
-  line-height: 1.46;
+  font: 420 18px/1.52 var(--ui);
 }
-:root[data-look='lamplight'] .said .mentioned a {
-  background: linear-gradient(light-dark(#fffaf0, #3f2d21), light-dark(#f8efdf, #35261b));
-  box-shadow: var(--raised);
+:root[data-look='lamplight'] .said__who b {
+  font: 650 17.5px/1.2 var(--title);
+  color: light-dark(color-mix(in oklab, var(--cloth), #2c1d10 38%), color-mix(in oklab, var(--cloth), #ffe9c4 62%));
 }
-:root[data-look='lamplight'] .about p {
-  font-size: 18px;
-  line-height: 1.55;
-}
-:root[data-look='lamplight'] .chat__foot {
-  padding-bottom: 36px;
-}
-:root[data-look='lamplight'] .composer {
-  border-radius: 9px;
-  background: light-dark(#fffaf0, #1c120b);
-  box-shadow: inset 0 2px 5px light-dark(rgb(74 44 14 / 0.22), rgb(0 0 0 / 0.5)), 0 0 0 1px light-dark(#c5aa80, #6b4c2a), 0 1px 0 2px var(--lit);
-}
-:root[data-look='lamplight'] .composer:focus-within {
-  box-shadow: inset 0 2px 5px light-dark(rgb(74 44 14 / 0.22), rgb(0 0 0 / 0.5)), 0 0 0 2px var(--brass);
-}
-:root[data-look='lamplight'] .composer textarea {
+:root[data-look='lamplight'] .mentioned a,
+:root[data-look='lamplight'] .said .mentioned a,
+:root[data-look='lamplight'] .wished li {
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 13px;
   background: none;
   box-shadow: none;
+}
+:root[data-look='lamplight'] .said .mentioned a {
+  padding: 9px 17px 9px 11px;
+}
+:root[data-look='lamplight'] .mentioned__thing {
+  border-radius: 4px;
+  background: var(--soft);
+  color: var(--ink);
+}
+:root[data-look='lamplight'] .wished li {
+  padding: 11px 12px;
+}
+:root[data-look='lamplight'] .fresh {
   border: 0;
 }
-:root[data-look='lamplight'] .composer__go {
-  border-radius: 6px;
-  background: linear-gradient(light-dark(#2f6d54, #f2d59c), light-dark(#1d4e3b, #d3a75d));
+:root[data-look='lamplight'] .fresh .topic {
+  font: 700 22px/1.2 var(--title);
 }
-:root[data-look='lamplight'] .composer__go:disabled {
-  background: var(--soft);
-  color: var(--ink-2);
-  opacity: 0.75;
-}
-:root[data-look='lamplight'] .chat__down {
-  border-radius: 7px;
-  box-shadow: inset 0 0 0 1px var(--brass-line), 0 3px 10px var(--cast);
-}
-:root[data-look='lamplight'] .chat__trouble button {
-  border-radius: 7px;
-}
-
-/* ------------------------------------------------------------------ empty, a sheet, a word at the bottom */
-
-/* Nothing here: a shelf with room on it, from side to side as the one on the first page. */
-:root[data-look='lamplight'] .app > :not(.twin) .empty::before {
-  content: '';
-  height: 148px;
-  margin: -7vh calc(var(--side) * -1) 12px;
-  background:
-    url('./lamplight/books.svg') var(--side) calc(100% - 12px) / auto 104px no-repeat,
-    linear-gradient(light-dark(#fbeccd, #b98a4b), light-dark(#fbeccd, #b98a4b)) 0 calc(100% - 11px) / 100% 1.5px no-repeat,
-    linear-gradient(transparent, var(--shade)) 0 100% / 100% 12px no-repeat,
-    linear-gradient(light-dark(rgb(74 44 14 / 0.4), rgb(16 7 2 / 0.6)), transparent) 0 0 / 100% 9px no-repeat,
-    radial-gradient(70% 100% at 50% 0, light-dark(rgb(255 246 222 / 0.5), rgb(255 184 100 / 0.26)), transparent) 0 0 / 100% calc(100% - 12px) no-repeat,
-    linear-gradient(light-dark(rgb(146 100 50 / 0.34), rgb(20 11 5 / 0.62)), light-dark(rgb(122 78 34 / 0.55), rgb(14 7 3 / 0.8))) 0 0 / 100% calc(100% - 12px) no-repeat,
-    var(--wood) 50% 100% / 640px 384px;
-  box-shadow: 0 9px 13px -6px var(--cast);
-}
-:root[data-look='lamplight'] .app > :not(.twin) :is(.page, .list) .empty::before {
-  margin-top: calc(-4vh - 22px);
-}
-@media (min-width: 640px) {
-  :root[data-look='lamplight'] .app > :not(.twin) .empty.empty.empty::before {
-    margin-top: 0;
-    margin-inline: 0;
-  }
-}
-:root[data-look='lamplight'] .empty h2 {
-  position: relative;
-  font-size: 26px;
-}
-:root[data-look='lamplight'] .sheet__panel {
-  border-radius: 10px 10px 0 0;
-  box-shadow: inset 0 2px 0 var(--brass), 0 -10px 30px rgb(10 5 2 / 0.4);
-}
-:root[data-look='lamplight'] .sheet__panel > header {
-  box-shadow: inset 0 2px 0 var(--brass);
-}
-:root[data-look='lamplight'] .sheet__panel > header h2 {
-  font-size: 22px;
-}
-:root[data-look='lamplight'] .sheet::backdrop {
-  background: rgb(18 9 3 / 0.62);
-}
-:root[data-look='lamplight'] .toast {
-  border-radius: 7px;
-  background: #3a2517;
-  box-shadow: inset 0 0 0 1px rgb(214 168 96 / 0.55), 0 8px 22px rgb(10 5 2 / 0.5);
-  color: #fff3de;
-}
-:root[data-look='lamplight'] .toast--bad {
-  background: #85211a;
-}
-:root[data-look='lamplight'] .toast button {
-  color: #f3d592;
-}
-:root[data-look='lamplight'] .inhand::backdrop {
-  background: light-dark(rgb(62 36 14 / 0.86), rgb(22 12 5 / 0.88));
-}
-:root[data-look='lamplight'] .letters b {
-  border-radius: 8px 8px 2px 8px;
-}
-
-/* ------------------------------------------------------------------ pictures and drawings */
-
-:root[data-look='lamplight'] .place {
-  background: #1a100a;
-  box-shadow: 0 0 0 1px light-dark(rgb(122 82 28 / 0.5), rgb(214 168 96 / 0.4)), 0 6px 16px var(--cast);
-}
-:root[data-look='lamplight'] :is(.unitphoto, .reading__photo) {
-  background: #1a100a;
-}
-/* Recognised is the green of the leather, not yet is brass. The app writes one blue and one peach on them: this turns those into the two of this design, and all that lies between. */
-:root[data-look='lamplight'] {
-  --shelves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1.012 0 0 0 -0.027 0.299 0 0 0 0.479 -0.035 0 0 0 0.541 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#f");
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-look='lamplight']:not([data-theme='light']) {
-    --shelves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1.047 0 0 0 -0.403 0.196 0 0 0 0.212 -0.207 0 0 0 0.375 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#f");
-  }
-}
-:root[data-look='lamplight'][data-theme='dark'] {
-  --shelves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1.047 0 0 0 -0.403 0.196 0 0 0 0.212 -0.207 0 0 0 0.375 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#f");
-}
-:root[data-look='lamplight'] .drawing__shelf:is([style*='color-mix'], [style*='143, 183, 214'], [style*='230, 195, 154']):not(.is-picked, .is-now),
-:root[data-look='lamplight'] .key i {
-  filter: var(--shelves);
-}
-:root[data-look='lamplight'] .key i {
+:root[data-look='lamplight'] .composer {
+  padding: 7px;
+  border: 0 solid;
   border-radius: 3px;
+  border-image: var(--tag) 14 fill / 14px;
+  background: none;
+  box-shadow: none;
 }
-:root[data-look='lamplight'] .drawing__case {
-  fill: light-dark(#a87a45, #6b4427);
+:root[data-look='lamplight'] .composer:focus-within {
+  border-image-source: var(--write);
 }
-:root[data-look='lamplight'] .drawing--pine .drawing__case {
-  fill: light-dark(#c39a63, #7d5333);
-}
-:root[data-look='lamplight'] .drawing__shelf {
-  fill: light-dark(#f3e8d4, #1e130b);
-}
-:root[data-look='lamplight'] .drawing text {
-  fill: var(--ink);
-}
-:root[data-look='lamplight'] .drawing text.on-colour {
-  fill: light-dark(#22150b, #fff3dd);
-}
-:root[data-look='lamplight'] .drawing text.on-picked {
-  fill: #fff;
-}
-:root[data-look='lamplight'] :is(.hero__room, .twin__still, .finder__map) .drawing :is(.drawing__case, polygon:not([style*='fill'])) {
-  fill: none;
-}
-:root[data-look='lamplight'] .looks button {
-  border-radius: 9px;
-}
-:root[data-look='lamplight'] .looks button[aria-pressed='true'] {
-  border-color: var(--brass);
-}
-:root[data-look='lamplight'] .door__shelf {
-  border-bottom-color: var(--board);
-}
-
-/* ------------------------------------------------------------------ the camera */
-
-:root[data-look='lamplight'] :is(.lens, .shooting, .finder) {
-  background: #1a100a;
-  color: #fff6e4;
-}
-:root[data-look='lamplight'] .finder__none,
-:root[data-look='lamplight'] .lens .finder:has(.finder__none) {
-  background: radial-gradient(64% 46% at 50% 30%, rgb(255 190 104 / 0.2), transparent);
-}
-:root[data-look='lamplight'] .lens .finder:has(.finder__none) .finder__none {
+:root[data-look='lamplight'] .composer textarea {
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 0;
   background: none;
 }
-:root[data-look='lamplight'] .finder__none p,
-:root[data-look='lamplight'] .shots__none,
-:root[data-look='lamplight'] .shooting__ways > .hint {
-  color: #dcc7a8;
+:root[data-look='lamplight'] .composer__go {
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--press) 14 fill / 11px;
+  background: none;
+}
+:root[data-look='lamplight'] .composer__photo img {
+  border-radius: 5px;
+}
+:root[data-look='lamplight'] .chat__foot {
+  padding-bottom: 42px; /* clear of the face in the bar */
+}
+:root[data-look='lamplight'] .chat__foot::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 18px;
+  background: linear-gradient(to top, var(--bg), transparent);
+  pointer-events: none;
+}
+:root[data-look='lamplight'] .chat__room button {
+  border-radius: 50%;
+}
+:root[data-look='lamplight'] .chat__down {
+  border: 0 solid;
+  border-radius: 0;
+  border-image: var(--press) 14 fill / 11px;
+  background: none;
+  color: var(--on-action);
+  box-shadow: none;
+}
+@media (max-width: 899px) and (min-height: 501px) {
+  /* beside the face in the bar, where nothing is said */
+  :root[data-look='lamplight'] .chat__down {
+    bottom: 0;
+  }
+}
+
+/* The books that listen stand on a board as well. */
+:root[data-look='lamplight'] .talkbutton .voices {
+  padding-bottom: 8px;
+  background: linear-gradient(light-dark(#e2b67c, #cf8d45) 1.5px, light-dark(#bd8045, #8a5025) 1.5px 4px, light-dark(#4a2a15, #24140c) 4px 5px, var(--board) 5px) 50% 100% / 100% 8px no-repeat;
+}
+/* Their own picture stands on a ledge of the same wood. */
+:root[data-look='lamplight'] :is(.opening__room, .librarians__head > .clubroom) {
+  border-bottom: 9px solid var(--board);
+  border-image: linear-gradient(to top, var(--board) 2.5px, light-dark(#4a2a15, #24140c) 2.5px 4px, light-dark(#bd8045, #8a5025) 4px 7.5px, light-dark(#e2b67c, #cf8d45) 7.5px) 9;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:root[data-look='lamplight'] .opening__room {
+  height: min(63vw, 38dvh, 560px);
+  margin-bottom: 0;
+}
+:root[data-look='lamplight'] .librarians__head > h1 {
+  padding-top: 16px;
+}
+/* Choosing them: a wall of small gilt frames */
+:root[data-look='lamplight'] .librarians__head .round {
+  background: rgb(20 34 28 / 0.78);
+}
+:root[data-look='lamplight'] .librarians__head > h1 {
+  padding-bottom: 8px; /* the tail of the y */
+}
+:root[data-look='lamplight'] .cast {
+  gap: 32px 24px;
+}
+:root[data-look='lamplight'] .section:has(> .cast) > header {
+  margin-bottom: 22px;
+}
+:root[data-look='lamplight'] .cast__art {
+  margin-bottom: 12px;
+}
+:root[data-look='lamplight'] .cast__art img {
+  border-radius: 1px;
+}
+:root[data-look='lamplight'] .cast__art::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 0 solid;
+  border-image: var(--frame) 30 / 24px;
+  pointer-events: none;
+}
+:root[data-look='lamplight'] .cast .is-chosen img {
+  outline: 3px solid light-dark(#235843, #ffe0a0);
+  outline-offset: 5px;
+}
+:root[data-look='lamplight'] .cast__art > svg {
+  z-index: 1;
+  top: 15px;
+  left: 15px;
+}
+:root[data-look='lamplight'] .cast__hear {
+  z-index: 1;
+  top: 11px;
+  right: 11px;
+  background: rgb(30 17 8 / 0.76);
+}
+:root[data-look='lamplight'] .cast b {
+  font: 700 20px/1.15 var(--title);
+}
+:root[data-look='lamplight'] .cast small {
+  margin-top: 3px;
+  font-style: normal;
+}
+:root[data-look='lamplight'] .cast q {
+  font: 450 16px/1.5 var(--ui);
+}
+:root[data-look='lamplight'] .librarians__go {
+  padding-top: 18px;
+  padding-bottom: 48px;
+  border: 0;
+  background: var(--rail) 0 0 / 100% 6px no-repeat, var(--bg);
+}
+:root[data-look='lamplight'] .company__people img {
+  width: 66px;
+  height: 66px;
+  border: 7px solid;
+  border-image: var(--frame) 30;
+  border-radius: 0;
+}
+:root[data-look='lamplight'] .company__people [aria-pressed='true'] img {
+  box-shadow: 0 0 0 2.5px var(--action);
+}
+
+/* ------------------------------------------------------------------------ the camera */
+
+/* Over a real picture everything stays dark. Without one there is the room itself, by day or by night. */
+:root[data-look='lamplight'] :is(.lens, .shooting, .finder) {
+  background: #20150e;
+}
+:root[data-look='lamplight'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) {
+  background: var(--bg);
+  color: var(--ink);
+}
+:root[data-look='lamplight'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder {
+  background:
+    var(--room) var(--at) calc(100% + 1px) / auto var(--high) repeat-x,
+    var(--dusk),
+    var(--wallpaper) 50% 0 var(--bg);
+  color: var(--on-wall);
+}
+/* A game left half way, and the dog. */
+:root[data-look='lamplight'] .lens .finder {
+  --scale: 0.8;
+  --high: calc(340px * var(--scale));
+  --at: calc(50vw - 2872px * var(--scale));
+}
+:root[data-look='lamplight'] .shooting .finder {
+  --at: -923px;
+}
+@media (max-width: 639px) {
+  :root[data-look='lamplight'] .shooting .finder {
+    --high: 82.5vw;
+    --at: -224vw;
+  }
+}
+:root[data-look='lamplight'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
+  background: none;
 }
 :root[data-look='lamplight'] .finder__top {
-  background: linear-gradient(rgb(20 10 4 / 0.66), transparent);
+  background: linear-gradient(rgb(20 11 5 / 0.72), transparent);
 }
-:root[data-look='lamplight'] .waiting__photos svg {
-  color: #6b4427;
+@media (min-height: 761px) {
+  :root[data-look='lamplight'] .lens .finder__none {
+    padding-block: 118px 138px;
+  }
+}
+@media (orientation: portrait) and (max-height: 760px) {
+  /* a small phone: the example half as large, and game and dog stay */
+  :root[data-look='lamplight'] .lens .finder {
+    --scale: 0.57;
+    --at: calc(50vw - 2820px * var(--scale));
+  }
+  :root[data-look='lamplight'] .lens .goodphoto {
+    width: 148px;
+    margin-bottom: 0;
+    border-image-width: 14px;
+  }
+  :root[data-look='lamplight'] .lens .finder__none {
+    gap: 7px;
+    align-content: start;
+    padding-block: 118px 78px;
+  }
+}
+/* A phone with the bars of its browser: everything a size smaller, so that game and dog stay. */
+@media (orientation: portrait) and (min-height: 761px) and (max-height: 845px) {
+  :root[data-look='lamplight'] .lens .finder {
+    --scale: 0.7;
+  }
+  :root[data-look='lamplight'] .lens .goodphoto {
+    width: 226px;
+    margin-bottom: 4px;
+  }
+  :root[data-look='lamplight'] .lens .finder__none {
+    gap: 8px;
+    padding-block: 122px 100px;
+  }
+}
+@media (max-width: 380px) {
+  :root[data-look='lamplight'] .lens .button {
+    padding-inline: 10px;
+  }
+}
+:root[data-look='lamplight'] .finder__none h2 {
+  font-size: 30px;
+}
+:root[data-look='lamplight'] .finder__none p {
+  color: var(--on-wall-2);
+}
+/* A good photo hangs on the wall as an example, in a frame. */
+:root[data-look='lamplight'] .goodphoto {
+  border: 0 solid;
+  border-image: var(--frame) 30 / 24px;
+  background: light-dark(#fbf2dd, #17251f);
 }
 :root[data-look='lamplight'] .goodphoto__board {
-  stroke: #7d5333;
+  stroke: var(--board-edge);
 }
 :root[data-look='lamplight'] .goodphoto__frame {
-  stroke: #e8c27c;
+  stroke: none; /* the gilt one says the same */
+}
+:root[data-look='lamplight'] :is(.lens, .shooting) .button--dim {
+  border-image-source: var(--tag);
+  background: none;
+  color: var(--ink);
+}
+:root[data-look='lamplight'] .lens:not(.is-open) .lens__panel {
+  background: #20150e;
+}
+:root[data-look='lamplight'] .lens:not(.is-live, .is-open) .lens__panel {
+  background: var(--bg);
 }
 :root[data-look='lamplight'] .shutter {
-  border-color: #e3b86e;
-  box-shadow: 0 0 0 2px rgb(20 10 4 / 0.5), 0 3px 10px rgb(10 5 2 / 0.5);
+  width: 78px;
+  height: 78px;
+  border-color: #dcaa50;
 }
 :root[data-look='lamplight'] .shutter::before {
-  background: radial-gradient(circle at 50% 24%, #fffaf0, #f0dcb4);
+  background: linear-gradient(#fff3d0, #e8b95f);
 }
-:root[data-look='lamplight'] :is(.shooting__how .textlink, .waiting footer .textlink) {
-  color: #f3d592;
+:root[data-look='lamplight'] .scanfor {
+  gap: 0;
+  padding: 5px;
+  border: 0 solid;
+  border-radius: 3px;
+  border-image: var(--tag) 14 fill / 14px;
+  background: none;
+  color: var(--ink);
+}
+:root[data-look='lamplight'] .scanfor a {
+  min-height: 46px;
+  border-radius: 3px;
+  font-size: 15.5px;
+}
+:root[data-look='lamplight'] .scanfor a[aria-current='page'] {
+  border: 0 solid;
+  border-image: var(--press) 14 fill / 12px;
+  background: none;
+  color: var(--on-action);
+}
+:root[data-look='lamplight'] :is(.shots button, .waiting__photos li) {
+  border-radius: 5px;
+}
+:root[data-look='lamplight'] .shots button {
+  background: #443022;
+  color: #fff;
+}
+:root[data-look='lamplight'] :is(.shots__none, .shooting__ways > .hint) {
+  color: var(--ink-2);
+}
+:root[data-look='lamplight'] .shooting__how .textlink {
+  color: light-dark(#235843, #ffd88f);
 }
 :root[data-look='lamplight'] .lens.is-open .lens__panel {
-  border-radius: 10px 10px 0 0;
-  box-shadow: inset 0 2px 0 var(--brass);
+  border-radius: 8px 8px 0 0;
+  background: var(--rail) 0 0 / 100% 6px no-repeat, var(--bg);
 }
 :root[data-look='lamplight'] .lens.is-blind .lens__panel {
   border-radius: 0;
-  background: radial-gradient(90% 60% at 50% 0, rgb(255 190 104 / 0.3), transparent), linear-gradient(transparent 40%, rgb(18 9 4 / 0.45)), url('./lamplight/walnut.webp') 50% 0 / 640px 384px;
-  background-color: #4b2f1d;
-  box-shadow: none;
+  background: linear-gradient(to top, var(--bg) 90px, transparent 90px), var(--room) calc(50vw - 1800px) calc(100% - 89px) / auto 340px repeat-x, var(--wallpaper) 50% 0 var(--wall);
+  color: var(--on-wall);
 }
-:root[data-look='lamplight'] .talkbutton .voices {
-  background: linear-gradient(to top, #8a5c39 3px, #c1905a 3px) 50% 100% / 100% 4px no-repeat;
+:root[data-look='lamplight'] .lens.is-blind .answer__trouble {
+  color: var(--ribbon);
 }
-:root[data-look='lamplight'] .typed input {
-  border-radius: 7px;
+:root[data-look='lamplight'] :is(.verdicts li, .history li, .log > li > *) {
+  border-color: var(--line);
+}
+:root[data-look='lamplight'] :is(.verdict h3, .sought h2) {
+  font-size: 21px;
+}
+:root[data-look='lamplight'] .verdicts.is-one .verdict__head {
+  font-size: 28px;
+}
+:root[data-look='lamplight'] .answer__text {
+  font: 450 20px/1.5 var(--ui);
+}
+/* While it is read there is a clock to look at. */
+:root[data-look='lamplight'] .waiting {
+  --at: calc(50vw - 2600px);
+  padding-bottom: 180px;
+}
+:root[data-look='lamplight'] .waiting h1 {
+  font-size: 38px;
+}
+:root[data-look='lamplight'] .waiting footer .textlink {
+  color: var(--on-wall);
+}
+:root[data-look='lamplight'] .waiting__photos svg {
+  color: var(--board-edge);
 }
 
-/* ------------------------------------------------------------------ the rooms in 3D */
+/* ---------------------------------------------------------------------- the rooms in 3D */
 
 :root[data-look='lamplight'] .twin {
-  --plate: rgb(38 22 11 / 0.84);
-  background: #3a2316;
-  color: #fff6e4;
+  background: #20150e;
+  --plate: rgb(32 20 12 / 0.84);
 }
 :root[data-look='lamplight'] .twin__wait {
-  background: #3a2316;
+  background: var(--wallpaper-night) 50% 0 #1e332a;
 }
 :root[data-look='lamplight'] :is(.twin__rooms, .twin__orders, .twin__tools, .twin__say, .twin__hint, .rivals, .twin__found p, .twin__bar > .round) {
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px rgb(226 184 110 / 0.36), 0 2px 8px rgb(14 6 2 / 0.35);
+  border: 0 solid;
+  border-radius: 0;
+  border-image: var(--tag-night) 14 fill / 12px;
+  background: none;
 }
 :root[data-look='lamplight'] :is(.twin__rooms button, .twin__orders button, .twin__tools .round) {
-  border-radius: 5px;
-  color: #f0dfc6;
+  border-radius: 0;
 }
-:root[data-look='lamplight'] :is(.twin__rooms button[aria-selected='true'], .twin__orders button[aria-checked='true']) {
-  background: linear-gradient(90deg, transparent, #f3d592 12% 88%, transparent) 50% calc(100% - 4px) / calc(100% - 20px) 2px no-repeat, linear-gradient(#80593c, #62422a);
-  color: #fff6e4;
-  box-shadow: inset 0 1px 0 rgb(255 220 170 / 0.36), 0 1px 4px rgb(10 5 2 / 0.45);
+:root[data-look='lamplight'] :is(.twin__rooms button, .twin__orders button, .rivals small) {
+  color: #f0dcbb;
 }
-@media (max-width: 899px) {
+:root[data-look='lamplight'] :is(.twin__rooms button[aria-selected='true'], .twin__orders button[aria-checked='true'], .twin__tools .round[aria-pressed='true']) {
+  border: 0 solid;
+  border-image: var(--plate-night) 14 fill / 10px;
+  background: none;
+  outline: 0;
+  color: #2a1a0c;
+}
+:root[data-look='lamplight'] .twin .search--small {
+  border-radius: 0;
+}
+@media (max-width: 899px) and (min-height: 481px) {
   :root[data-look='lamplight'] .twin__bottom {
-    padding-bottom: 32px; /* clear of the alcove in the shelf below */
+    padding-bottom: 42px; /* clear of the face in the bar */
   }
 }
-:root[data-look='lamplight'] .cast__art > svg {
-  background: #235440;
-  box-shadow: 0 0 0 1.5px #e3b86e;
+:root[data-look='lamplight'] :is(.twin__card, .twin__talk) {
+  border: 0 solid;
+  border-radius: 0;
+  border-image: var(--tag) 14 fill / 16px;
+  background: none;
+  box-shadow: none;
 }
-:root[data-look='lamplight'] .fronthint__shelf {
-  fill: #1f130b;
-}
-:root[data-look='lamplight'] .fronthint__corner {
-  stroke: light-dark(#a87a35, #f3d592);
-}
-:root[data-look='lamplight'] .twin__card,
-:root[data-look='lamplight'] .twin__talk {
-  border-radius: 9px;
-  box-shadow: inset 0 2px 0 var(--brass), 0 10px 30px rgb(10 5 2 / 0.5);
+:root[data-look='lamplight'] .twin__card h2 {
+  font: 700 23px/1.15 var(--title);
 }
 :root[data-look='lamplight'] .twin__found button {
-  border-radius: 6px;
-}
-:root[data-look='lamplight'] .rivals small {
-  color: #dcc7a8;
+  border-radius: 4px;
 }
 :root[data-look='lamplight'] .bubble {
-  border-radius: 8px;
-  color: #2d1d12;
+  border-radius: 6px;
+  background: #fbf0d8;
+  color: #2c1d10;
 }
 :root[data-look='lamplight'] .bubble b {
-  color: #6b4c2a;
+  color: #7a4a1c;
 }
 :root[data-look='lamplight'] .bubble button {
-  border-radius: 6px;
-  color: #2d1d12;
+  border-radius: 4px;
+  background: #ecd39c;
+  color: #2c1d10;
 }
 
-:root[data-look='lamplight'] .lens.is-blind .answer .chip {
-  background: rgb(36 19 8 / 0.5);
-  box-shadow: inset 0 0 0 1px rgb(232 194 124 / 0.5);
-  color: #fff6e4;
+/* --------------------------------------------------------------------- the front door */
+
+:root[data-look='lamplight'] .door {
+  background: var(--room) calc(50vw - 330px) calc(100% + 1px) / auto 340px repeat-x, var(--dusk), var(--wallpaper) 50% 0 var(--bg);
+}
+:root[data-look='lamplight'] .door h1 {
+  font-size: 48px;
+}
+:root[data-look='lamplight'] .door .button {
+  color: var(--on-action);
+}
+:root[data-look='lamplight'] .door .is-bad {
+  color: var(--ribbon);
+}
+:root[data-look='lamplight'] .inhand::backdrop {
+  background: rgb(18 10 5 / 0.88);
+  backdrop-filter: none;
+}
+:root[data-look='lamplight'] .inhand__do .button {
+  border-image-source: var(--plate-night);
+  color: #2a1a0c;
 }
 
-/* ------------------------------------------------------------------ a tablet, a computer */
+/* ------------------------------------------------------------------ choosing a design */
 
-@media (min-width: 640px) {
-  :root[data-look='lamplight'] :is(.wall + .page, .home > .page, .list) {
-    background: radial-gradient(50% 340px at 50% 0, light-dark(rgb(255 254 250 / 0.9), rgb(255 188 110 / 0.09)), transparent) no-repeat;
-  }
-  :root[data-look='lamplight'] .hero {
-    height: clamp(264px, calc(var(--tall, 100dvh) * 0.62), 640px);
-  }
-  :root[data-look='lamplight'] .hero::after {
-    mask: linear-gradient(90deg, transparent, #000 40%);
-  }
-  :root[data-look='lamplight'] .home > .wall--room {
-    padding-bottom: 0;
-    background-image: radial-gradient(60% 90% at 20% 0, var(--glow), transparent), var(--wood);
-    background-position: 0 0, 50% 0;
-    background-size: 100% 100%, 640px 384px;
-  }
+:root[data-look='lamplight'] .looks button {
+  border-color: transparent;
 }
-@media (min-width: 900px) {
-  :root[data-look='lamplight'] .nav {
-    border-right: 1px solid var(--carve);
-    background: linear-gradient(90deg, transparent 60%, var(--shade)), var(--wood) 0 0 / 640px 384px;
-    box-shadow: inset -1px 0 0 var(--nose), 8px 0 16px -6px var(--cast);
-  }
-  :root[data-look='lamplight'] .nav__ask > span {
-    margin-top: 0;
-  }
-  :root[data-look='lamplight'] .sheet__panel {
-    border-radius: 10px;
-  }
+:root[data-look='lamplight'] .looks button[aria-pressed='true'] {
+  border-color: var(--action);
 }
 
-/* ------------------------------------------------------------------ who answers */
+/* ---------------------------------------------------------------- a phone on its side */
 
-:root[data-look='lamplight'] :is(.wall__ask, .askrow, .set, .button, .chat__who, .chip, .talkbutton) .host--club .face {
-  border-radius: 50%;
-}
-:root[data-look='lamplight'] .chat__who h1 svg {
-  color: var(--on-wall-2);
-}
-:root[data-look='lamplight'] .company__people img {
-  border-radius: 6px;
-}
-:root[data-look='lamplight'] .company__people [aria-pressed='true'] img {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brass);
-}
-:root[data-look='lamplight'] .company__people svg {
-  background: #235440;
-  color: #fff6e4;
-  box-shadow: 0 0 0 1.5px #e3b86e;
+@media (orientation: landscape) and (max-height: 500px) {
+  :root[data-look='lamplight'] .opening {
+    align-content: center;
+    gap: 6px 30px;
+  }
+  :root[data-look='lamplight'] .opening .opening__print ~ h2 {
+    margin: 0;
+    font-size: 25px;
+  }
+  :root[data-look='lamplight'] .opening h2::before {
+    content: none;
+  }
+  :root[data-look='lamplight'] .chat:has(.opening__print) .chat__top {
+    background: var(--rail) 0 100% / 100% 6px no-repeat, var(--wallpaper) 50% 0 var(--wall);
+  }
+  :root[data-look='lamplight'] .opening .opening__room {
+    align-self: start;
+    margin-top: 10px;
+    border-radius: 0;
+  }
+  :root[data-look='lamplight'] .opening .opening__print,
+  :root[data-look='lamplight'] .opening:has(.earlier) .opening__print {
+    align-self: start;
+    width: min(24vw, 41dvh);
+    margin: 10px 0 0;
+  }
+  :root[data-look='lamplight'] .chat__foot {
+    padding-bottom: 14px;
+  }
+  :root[data-look='lamplight'] .librarians__go {
+    padding-block: 10px;
+    background: none;
+  }
+  :root[data-look='lamplight'] .finder__none h2 {
+    font-size: 24px;
+  }
+  /* no room for the furniture as well as the words */
+  :root[data-look='lamplight'] .lens:not(.is-live, .is-open) .finder {
+    --room: linear-gradient(transparent, transparent);
+  }
+  :root[data-look='lamplight'] .lens .finder__none {
+    gap: 4px;
+    max-width: none;
+    padding-block: 111px 8px;
+  }
+  :root[data-look='lamplight'] .lens .finder__none p {
+    max-width: none;
+  }
 }
