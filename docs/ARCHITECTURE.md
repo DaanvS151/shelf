@@ -858,9 +858,14 @@ answer again, without a model. That doesn't work for the librarian, whose answer
 
 - **Open Library**: synopsis, subjects, years, authors, and the cover. It prefers the cover of a
   printing like the one on the shelf, by ISBN, publisher and language.
+  A synopsis is often written to sell the book. Rules in
+  [`metadata/blurb.py`](../backend/src/shelf/metadata/blurb.py) cut that out before it is kept:
+  whole sentences with prizes, sales, films, printings, reviews and praise, and here and there an
+  adjective. The page then says "From Open Library, shortened". A prize or a film in the story
+  itself stays. Texts that are in the library already are left as they are.
 - **Wikidata**: which series a book belongs to, in which order, and which volumes there are. That is
   how the gaps are found. Series are looked up again after 60 days, for new volumes.
-- **The model**: if nobody has a synopsis, or only an advertisement, a short note from memory. The page
+- **The model**: if nobody has a synopsis, or nothing is left of it, a short note from memory. The page
   then says "Written by AI from memory", and a book it doesn't know gets none.
 
 Both sources are asked at a steady pace, and faster if `SHELF_CONTACT` has an e-mail address. All

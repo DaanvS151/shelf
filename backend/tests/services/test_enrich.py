@@ -78,6 +78,26 @@ async def test_a_book_that_was_typed_in_gets_its_details_too(sessions, tmp_path)
         assert db.get_one(Work, nobody).description is None  # not that Emma
 
 
+async def test_a_synopsis_comes_without_what_sells_it(sessions, tmp_path, monkeypatch):
+    raw = "The #1 New York Times bestseller. Emma finds husbands for everybody but herself."
+    with sessions.begin() as db:
+        library_id = build_house(db).library
+        emma = own(db, library_id, "Emma", "Austen")
+    async with create_http_client(transport=FakeWeb().transport()) as client:
+        enricher = Enricher(sessions, Storage(tmp_path), client)
+        ask = enricher.openlibrary.work_record
+
+        async def advertised(key):
+            return replace(await ask(key), description=raw)
+
+        monkeypatch.setattr(enricher.openlibrary, "work_record", advertised)
+        await enricher.run(library_id)
+    with sessions() as db:
+        work = db.get_one(Work, emma)
+        assert work.description == "Emma finds husbands for everybody but herself."
+        assert work.description_source == "openlibrary-shortened"
+
+
 async def test_an_advertisement_is_left_out(sessions, tmp_path, monkeypatch):
     shop = "The complete e-book of Emma, only $0.99."
     with sessions.begin() as db:

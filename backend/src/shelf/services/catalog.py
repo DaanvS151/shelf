@@ -29,6 +29,7 @@ from shelf.db.models import (
     WorkAuthor,
 )
 from shelf.domain.types import BookCandidate, Box
+from shelf.metadata.blurb import synopsis
 from shelf.metadata.isbn import extract_isbns, to_isbn10, to_isbn13
 from shelf.metadata.matching import (
     SAME_WORK_TITLE,
@@ -49,6 +50,7 @@ _ORIGINS = {
     "googlebooks": Origin.GOOGLEBOOKS,
     "manual": Origin.MANUAL,
 }
+_CATALOGUES = {"openlibrary", "googlebooks"}  # their descriptions can be the publisher's
 
 
 def bump(session: Session, library_id: uuid.UUID) -> None:
@@ -181,13 +183,18 @@ def save_work(
     origin = _ORIGINS.get(book.source, Origin.MODEL)
     read_title = reading.title if reading else None
     language = reading.language if reading else next(iter(book.languages), None)
+    about, about_from = book.description, book.source if book.description else None
+    if book.source in _CATALOGUES:
+        about, about_from = synopsis(
+            book.description, book.source, book.title, book.authors, [language, *book.languages]
+        )
     work = Work(
         title=display_title(read_title, book.title, language)[:500],
         subtitle=book.subtitle,
         first_publish_year=book.publish_year,
         original_language=book.languages[0] if len(book.languages) == 1 else None,
-        description=book.description,
-        description_source=book.source if book.description else None,
+        description=about,
+        description_source=about_from,
         cover_url=book.cover_url,
         origin=origin,
         source_ids={book.source: book.work_id} if book.work_id and book.source in _ORIGINS else {},

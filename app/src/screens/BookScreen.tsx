@@ -28,7 +28,13 @@ import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from 
 import { writtenBy } from '../lib/written';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
-const ABOUT_BY: Record<string, string> = { model: 'Written by AI', written: 'Written by AI' };
+const ABOUT_BY: Record<string, string> = {
+  model: 'Written by AI',
+  written: 'Written by AI',
+  'openlibrary-shortened': 'From Open Library, shortened',
+  googlebooks: 'From Google Books',
+  'googlebooks-shortened': 'From Google Books, shortened',
+};
 /** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
 const language = (code: string) =>
   code

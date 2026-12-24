@@ -231,7 +231,11 @@ def unique(values: list[str]) -> list[str]:
 
 _LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)|\[([^\]]+)\]\[\d+\]")
 _FOOTNOTE = re.compile(r"^\s*\[\d+\]:.*$", re.MULTILINE)
-_SOURCE = re.compile(r"\n-{3,}.*|\(?\[?source\]?\(?:?.*$|\*{3,}.*", re.IGNORECASE | re.DOTALL)
+# A "source" line and all below it, but not "a source of tension" or "resourceful".
+_SOURCE = re.compile(
+    r"\n-{3,}.*|[(\[]+source\b.*|(?:^|(?<=[.!?\"\u201d]) )\W*source ?:.*|\*{3,}.*",
+    re.IGNORECASE | re.DOTALL | re.MULTILINE,
+)
 _HTML = re.compile(r"</?[a-zA-Z][^>]*>")
 SHORTEST_ABOUT = 25  # anything shorter ("a novel") says nothing
 # Ends on a stub or on a word no sentence ends with, without a full stop.
@@ -291,11 +295,15 @@ def about_in(text: str | None, languages: Collection[str | None]) -> str | None:
     return plain if plain and language_of(plain) in {None, "en", *languages} else None
 
 
-def is_about_the_book(text: str) -> bool:
-    """Not an advertisement, and not a text with stray letters of another script in it."""
+def in_one_script(text: str) -> bool:
+    """Without stray letters of another script, which come of a wrong encoding."""
     letters = [ch for ch in text if unicodedata.category(ch) in {"Lu", "Ll", "Lo"}]
     strange = sum(ch > "\u024f" and "LATIN" not in unicodedata.name(ch, "") for ch in letters)
-    return not _ADVERT.search(text) and strange in {0, len(letters)}
+    return strange in {0, len(letters)}
+
+
+def is_about_the_book(text: str) -> bool:
+    return not _ADVERT.search(text) and in_one_script(text)
 
 
 def plain_text(text: str | None) -> str | None:

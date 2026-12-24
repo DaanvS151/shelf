@@ -252,3 +252,12 @@ def test_a_subtitle_is_part_of_the_same_book(session, library):
     for title in ("Wrenlore", "Wrenlore: A Short History of Small Birds"):
         again = save_copy(session, library, book(title, "Tess Abernathy-Kloot"))
         assert again.work_id == ours.work_id
+
+
+def test_a_synopsis_is_kept_without_what_sells_it(session, library):
+    told = "Three sisters run a farm in Kent."
+    listed = book("The Farm", "Jane Doe").model_copy(
+        update={"source": "googlebooks", "description": f"{told} Now a major motion picture!"}
+    )
+    work = session.get_one(Work, save_work(session, library, listed).id)
+    assert (work.description, work.description_source) == (told, "googlebooks-shortened")

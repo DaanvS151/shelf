@@ -43,6 +43,7 @@ from shelf.db.models import (
 from shelf.domain.types import BookCandidate, SeriesRef
 from shelf.imaging import load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
+from shelf.metadata.blurb import synopsis
 from shelf.metadata.matching import author_similarity, same_title, same_work, title_similarity
 from shelf.metadata.openlibrary import (
     COVERS_URL,
@@ -262,11 +263,13 @@ class Enricher:
         try:
             found.record = await self.openlibrary.work_record(book.ol_key)
             if found.record:
-                about = about_in(found.record.description, [book.language])
-                found.description = (
-                    found.record.description if about and is_about_the_book(about) else None
+                found.description, found.description_source = synopsis(
+                    found.record.description,
+                    "openlibrary",
+                    book.title,
+                    book.authors,
+                    [book.language],
                 )
-                found.description_source = "openlibrary" if found.description else None
                 found.series = list(found.record.series)
                 found.authors = [
                     a

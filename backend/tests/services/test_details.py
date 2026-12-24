@@ -191,6 +191,10 @@ def test_colours_have_names(colour, name):
             "By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.",
             "By J.R.R. Tolkien, of the U.S.A. and Ph.D fame.",
         ),
+        (
+            "Her gift is a source of tension, and she is resourceful.\n\n([source][1])",
+            "Her gift is a source of tension, and she is resourceful.",
+        ),
         ("He keeps his family alive.From the Hardcover edition.", "He keeps his family alive."),
         (
             "It won the Nebula Award\\[3\\] and the Hugo[4].",
