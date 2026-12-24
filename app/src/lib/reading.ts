@@ -1,6 +1,8 @@
 /** When a book was read, as far as somebody knows: "2026-12-24", "2026-12", "2026", or long ago. Nothing is a good answer too. */
+import { useSyncExternalStore } from 'react';
 import { now } from '../data/changes';
-import type { Reading, ReadStatus } from '../data/types';
+import type { Library } from '../data/library';
+import type { Copy, Reading, ReadStatus, Work } from '../data/types';
 import { when } from './text';
 
 export const LONG_AGO = 'long ago';
@@ -47,3 +49,28 @@ export const inItsYear = (date: string) => (date.length < 7 || date === LONG_AGO
 /** The last one first; of one year what only has that year comes after its months, and long ago after everything with a year. */
 export const lastFirst = (a = '', b = '') => rank(b).localeCompare(rank(a));
 const rank = (date: string) => (date === LONG_AGO ? '1' : date && `2${date}`);
+
+// ------------------------------------------------------------------------------ back on the shelf
+
+let back: Work | undefined;
+const listeners = new Set<() => void>();
+const ask = (work?: Work) => {
+  back = work;
+  listeners.forEach((l) => l());
+};
+const listen = (l: () => void) => {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+};
+
+/** The book they are asked about (components/ReadWhen.tsx), until `asked`. */
+export const useBack = () => useSyncExternalStore(listen, () => back);
+export const asked = () => ask();
+
+/** A book you are reading goes back: have you finished it? Somebody who had borrowed it doesn't know. */
+export function askHowFar(library: Library, copy: Copy) {
+  if (copy.status === 'lent') return;
+  const work = [copy.work, ...(copy.contents ?? [])].find((id) => library.reading(id)?.status === 'reading');
+  // The page that this was on may be going away: that comes first.
+  if (work) setTimeout(() => ask(library.works.get(work)), 300);
+}

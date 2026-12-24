@@ -6,11 +6,11 @@ import type { Library } from '../data/library';
 import { awayAgain, change, changeWithUndo } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { takeOffList } from '../lib/listing';
+import { askHowFar } from '../lib/reading';
 import { isSame } from '../lib/same';
 import { tell, type Told } from '../lib/verdict';
 import { Link } from './Bits';
 import { ShelfPicker } from './Pickers';
-import { askHowFar } from './ReadWhen';
 import { toast } from './Toasts';
 import { copyIn, VerdictCard } from './VerdictCard';
 

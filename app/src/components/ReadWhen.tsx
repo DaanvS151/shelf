@@ -1,10 +1,10 @@
 /** When you read a book, and how far you came with one that goes back on its shelf. */
 import { Pencil } from 'lucide-react';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import type { Library } from '../data/library';
 import { change } from '../data/store';
-import type { Copy, Reading, ReadStatus, Work } from '../data/types';
-import { dated, LONG_AGO, MONTHS, saying, today, yesterday } from '../lib/reading';
+import type { Reading, ReadStatus } from '../data/types';
+import { asked, dated, LONG_AGO, MONTHS, saying, today, useBack, yesterday } from '../lib/reading';
 import { Sheet } from './Sheet';
 
 /** "Finished 24 December", to tap when that isn't right. */
@@ -93,32 +93,14 @@ function Pick({ title, date = '', onPick, onClose }: { title: string; date?: str
 
 /* ------------------------------------------------------------- back on the shelf */
 
-let back: Work | undefined;
-const listeners = new Set<() => void>();
-const listen = (l: () => void) => {
-  listeners.add(l);
-  return () => void listeners.delete(l);
-};
-const ask = (work?: Work) => {
-  back = work;
-  listeners.forEach((l) => l());
-};
-
-/** A book you are reading goes back: have you finished it? Somebody who had borrowed it doesn't know. */
-export function askHowFar(library: Library, copy: Copy) {
-  if (copy.status === 'lent') return;
-  const work = [copy.work, ...(copy.contents ?? [])].find((id) => library.reading(id)?.status === 'reading');
-  // The page that this was on may be going away: that comes first.
-  if (work) setTimeout(() => ask(library.works.get(work)), 300);
-}
-
 const ANSWERS: [string, ReadStatus?][] = [['Finished it', 'read'], ['Gave up', 'abandoned'], ['Still reading']];
 
+/** A book you are reading went back on its shelf: once, how far you came. */
 export function HowFar({ library }: { library: Library }) {
-  const work = useSyncExternalStore(listen, () => back);
+  const work = useBack();
   if (!work) return null;
   return (
-    <Sheet title="Have you finished it?" onClose={() => ask()}>
+    <Sheet title="Have you finished it?" onClose={asked}>
       <div className="stack">
         <p>{work.title}</p>
         {ANSWERS.map(([label, status]) => (
@@ -128,7 +110,7 @@ export function HowFar({ library }: { library: Library }) {
             className={status === 'read' ? 'button' : 'button button--soft'}
             onClick={() => {
               if (status) void change({ kind: 'reading', work: work.id, ...saying(library.reading(work.id), status) });
-              ask();
+              asked();
             }}
           >
             {label}

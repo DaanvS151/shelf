@@ -316,7 +316,7 @@ export class Shelf {
     const all = [...known, ...older.flatMap(({ copy, at }) => asRemoved(this.published, copy, at).map((r) => ({ ...r, copy: this.published.copies.find((c) => c.id === copy)! })))];
     const isBack = ({ id, copy, at = '' }: Gone) => this.library.copies.has(id) || this.data.copies.some((c) => c.work === copy.work && Date.parse(c.added ?? '') > Date.parse(at));
     return all
-      .filter((r) => !isBack(r))
+      .filter((r) => !isBack(r) && this.library.works.has(r.copy.work))
       .sort((a, b) => Date.parse(b.at ?? '') - Date.parse(a.at ?? ''))
       .map(({ id, title, by, cover, at }) => ({ id, title, by, cover, at }));
   }

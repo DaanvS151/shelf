@@ -1,11 +1,10 @@
 /** A copy goes back, or on another shelf: it is said where, and can be taken back. */
-import { askHowFar } from '../components/ReadWhen';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import { awayAgain, change, changeWithUndo } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { keep } from './keep';
-import { saying } from './reading';
+import { askHowFar, saying } from './reading';
 import { capital, theShelf } from './text';
 import { roomName } from './view';
 

@@ -126,6 +126,7 @@ describe('the preview answers like the server at home', () => {
 
   it('with what happened to a book, the newest first', async () => {
     const { change, send } = await visit();
+    await change({ kind: 'my_name', name: 'Reader' });
     await change({ kind: 'lend', copy: 'c-dune', to: 'a friend' });
     await change({ kind: 'put_back', copy: 'c-dune' });
     expect((await send('GET', '/api/history/c-dune')).body).toMatchObject([{ kind: 'returned', by: 'Reader' }, { kind: 'lent', note: 'a friend' }, { kind: 'placed' }]);
