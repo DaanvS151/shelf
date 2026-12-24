@@ -162,7 +162,7 @@ describe('an answer that is no list of books', () => {
   };
 
   it.each([[null], [[]], [{}], [{ books: null }], [{ books: { title: 'Dune' } }]])('is a reason to try again: %j', async (answer) => {
-    await expect(answers(answer)).rejects.toThrow('Claude didn’t answer. Try again in a moment.');
+    await expect(answers(answer)).rejects.toThrow('Claude’s answer couldn’t be read. Try again.');
   });
 
   it('is used as far as it is one', async () => {

@@ -43,6 +43,20 @@
   padding: 10px var(--side) calc(14px + env(safe-area-inset-bottom));
   background: var(--bg);
 }
+/* At the end it comes after the question there, not over it. */
+.taste__on.taste__next {
+  position: static;
+  gap: 10px;
+}
+/* And while they type: with the keyboard up it would lie over the words. */
+.taste__page:has(textarea:focus) .taste__on {
+  position: static;
+}
+@media (max-height: 560px) {
+  .taste__on {
+    position: static;
+  }
+}
 
 .kinds {
   display: flex;
@@ -50,19 +64,20 @@
   gap: 9px;
 }
 .kinds button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+  position: relative;
   min-height: 46px;
-  padding: 8px 16px;
+  padding: 8px 27px; /* the sign has its place already, so nothing moves under a second tap */
   border-radius: var(--round);
   background: var(--soft);
   font-weight: 550;
   transition: background-color var(--quick);
 }
 .kinds svg {
-  width: 17px;
-  height: 17px;
+  position: absolute;
+  top: calc(50% - 7px);
+  left: 8px;
+  width: 14px;
+  height: 14px;
 }
 .kinds [data-how='like'],
 .facts__say button:first-child[aria-pressed='true'] {
@@ -104,8 +119,11 @@
   min-height: 0;
   margin-top: 22px;
 }
-:root:is([data-look='karoo'], [data-look='paper']) .pile {
-  margin-top: 40px; /* clear of the hills or the waves under the bar */
+:root[data-look='karoo'] .pile {
+  margin-top: 40px; /* clear of the hills under the bar */
+}
+:root[data-look='paper'] main.taste--books > .topbar + .pile.pile {
+  margin-top: 52px; /* and of the waves, with the mist below them */
 }
 .pile__card {
   position: absolute;
@@ -262,7 +280,7 @@
 .taste__else {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 18px;
   margin-top: 6px;
 }
 .taste__else button {
@@ -272,9 +290,31 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.taste__else button:first-child {
+  line-height: 1.25;
+  text-align: left;
+  text-wrap: balance;
+  white-space: normal;
+}
 .taste__else button:last-child {
   min-width: 56px;
   text-align: right;
+}
+
+/* A phone on its side: the book on the left, and what you say of it beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .taste--books {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .taste--books > .topbar {
+    grid-column: 1 / -1;
+  }
+  .taste--books > .taste__foot {
+    align-self: center;
+    margin-inline: 0;
+    padding-top: 22px;
+  }
 }
 
 /* What they make of it. */
@@ -330,9 +370,6 @@
 .facts__say button:last-child[aria-pressed='true'] {
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--line);
-}
-.taste__next {
-  gap: 10px;
 }
 
 /* On Home, until the round was done or this was put away. */

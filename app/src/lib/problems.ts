@@ -48,6 +48,8 @@ const ANSWERS: Record<string, string> = {
   'too much': 'A question was too long to answer',
   'nothing said': 'An answer was empty',
   'nobody there': PREVIEW ? 'Claude can’t be used from this page' : 'The library at home didn’t answer',
+  'too late': 'An answer never came',
+  garbled: 'An answer couldn’t be read',
   connection: 'The connection broke',
   offline: 'There was no connection',
 };

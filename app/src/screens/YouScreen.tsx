@@ -93,8 +93,7 @@ export default function YouScreen({ library }: { library: Library }) {
   const facts = memories(library);
   const { marked, read, loved, reading, want, notForMe, gaveUp } = known(library);
   const counts = [
-    read && `${read} read`,
-    loved && `${loved} loved`,
+    read && (loved === read ? `${read} you loved` : `${read} read${loved ? `, ${loved} of them loved` : ''}`),
     reading && `${reading} you are reading`,
     want && `${want} you want to read`,
     notForMe && `${notForMe} not for you`,

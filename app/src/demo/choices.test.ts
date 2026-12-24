@@ -9,8 +9,8 @@ async function open(stored: Map<string, unknown>, slow?: Promise<unknown>) {
       return { read: async (name: string) => stored.get(name), write: async (name: string, data: unknown) => void stored.set(name, structuredClone(data)) };
     },
   }));
-  const [{ keep }, { choices }] = await Promise.all([import('../lib/keep'), import('./choices')]);
-  return { keep, ready: choices() };
+  const [{ keep }, { choices, written }] = await Promise.all([import('../lib/keep'), import('./choices')]);
+  return { keep, written, ready: choices() };
 }
 
 beforeEach(() => {
@@ -55,6 +55,15 @@ it('is written at once when the page goes', async () => {
   keep.set('librarian', 'granny');
   window.dispatchEvent(new Event('pagehide'));
   expect(stored.get('choices')).toEqual({ kept: { librarian: 'granny' } });
+});
+
+it('all of it is written before a page that waits for that goes', async () => {
+  const stored = new Map<string, unknown>([['choices', { kept: { taste: '{}', noted: '1', talk: 'long', look: 'karoo' } }]]);
+  const { keep, written, ready } = await open(stored);
+  await ready;
+  for (const key of ['taste', 'noted', 'talk']) keep.set(key, undefined);
+  await written();
+  expect(stored.get('choices')).toEqual({ kept: { look: 'karoo' } });
 });
 
 it('what was chosen before the account answered counts', async () => {

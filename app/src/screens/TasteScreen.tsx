@@ -1,6 +1,6 @@
 /** "Tell your librarian what you like": a few kinds of books, then your own books one by one, and what they make of it. */
 import { ArrowLeft, Bookmark, Check, Heart, ThumbsDown, Undo2, type LucideIcon } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from '../components/Bits';
 import { Cover } from '../components/Cover';
 import { Host } from '../components/Faces';
@@ -13,7 +13,7 @@ import { kindsHere, type Kind } from '../lib/kinds';
 import { MEMORY_LENGTH } from '../lib/memory';
 import { nameOf, personaOf, useRoom } from '../lib/persona';
 import { go, goBack, note as noteAddress } from '../lib/router';
-import { answer, decide, deck, hear, isEnough, marksOf, noteKinds, PLENTY, round, save, tellThem, undo, type Answer, type Card, type Told } from '../lib/taste';
+import { answer, decide, deck, hear, isEnough, marksOf, noteKinds, PLENTY, round, save, standing, tellThem, undo, type Answer, type Card, type Told } from '../lib/taste';
 import { plural } from '../lib/text';
 
 const at = (step: 'kinds' | 'books' | 'end') => `/taste?step=${step}`;
@@ -115,6 +115,7 @@ const ANSWERS: { did: Answer; one: string; all: string; icon: LucideIcon }[] = [
   { did: 'no', one: 'Not for me', all: 'Not for me', icon: ThumbsDown },
   { did: 'want', one: 'Want to read', all: 'Want to read', icon: Bookmark },
 ];
+const SEEN = 250; // ms that a card has to be there before a tap is about it: the second half of a double tap was for the one before
 const AHEAD = 3; // cards that are there already, the one in front included
 
 function Books({ library }: { library: Library }) {
@@ -132,8 +133,10 @@ function Books({ library }: { library: Library }) {
     save({ done: done || round().count >= PLENTY || !card });
     go(at('end'));
   };
-  const say = (did: Answer | 'skip' | 'split') => {
-    if (!card) return;
+  const shown = useRef(0);
+  useEffect(() => void (shown.current = performance.now()), [card?.key]);
+  const say = (did: Answer | 'skip' | 'split', tap: MouseEvent) => {
+    if (!card || tap.timeStamp < shown.current + SEEN) return;
     tick();
     const rest = cards.slice(1);
     const next = did === 'split' ? [...card.books.map((id) => ({ key: id, books: [id] })), ...rest] : rest;
@@ -167,7 +170,7 @@ function Books({ library }: { library: Library }) {
       <div className="taste__foot" data-quick>
         <div className="taste__answers">
           {ANSWERS.map(({ did, one, all, icon: Icon }) => (
-            <button key={did} type="button" className={`taste__answer is-${did}`} onClick={() => say(did)}>
+            <button key={did} type="button" className={`taste__answer is-${did}`} onClick={(tap) => say(did, tap)}>
               <Icon aria-hidden /> {several ? all : one}
             </button>
           ))}
@@ -177,11 +180,11 @@ function Books({ library }: { library: Library }) {
             That’s enough for now
           </button>
           {several && (
-            <button type="button" onClick={() => say('split')}>
+            <button type="button" onClick={(tap) => say('split', tap)}>
               One by one
             </button>
           )}
-          <button type="button" onClick={() => say('skip')}>
+          <button type="button" onClick={(tap) => say('skip', tap)}>
             Skip
           </button>
         </div>
@@ -282,7 +285,7 @@ function End({ library }: { library: Library }) {
             )}
           </section>
         )}
-        {!waiting && told && told.remember.length > 0 && <Remember told={told} onChange={setTold} />}
+        {!waiting && told && told.remember.length > 0 && <Remember told={standing(told, library)} onChange={setTold} />}
         <div className="taste__on taste__next">
           <Link className="button" to={`/ask?q=${encodeURIComponent('What should I read next?')}`}>
             Ask {nameOf(room)} what to read next

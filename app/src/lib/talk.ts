@@ -5,7 +5,7 @@ import { library } from '../data/store';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
 import { evening } from './club';
-import { keep } from './keep';
+import { keep, onForgetPerson } from './keep';
 import { listed, putOnList, takeOffList } from './listing';
 import { bookMeant, booksIn } from './marked';
 import { noteDown, takenBack, type Note, type Told } from './noting';
@@ -241,6 +241,8 @@ export class Conversation {
   private waiting?: () => void;
   /** How often this question found no connection. */
   private failed = 0;
+  /** Whoever had it has signed out: nothing of it is kept any more. */
+  private over = false;
   byHand = false;
   private readonly listeners = new Set<() => void>();
 
@@ -284,6 +286,7 @@ export class Conversation {
   }
 
   private store() {
+    if (this.over) return;
     this.at = Date.now();
     // A photo lives as long as the page does.
     const lasting = (all: Exchange[]) => all.slice(-LONGEST).map(({ photo: _, ...rest }) => rest);
@@ -565,6 +568,14 @@ export class Conversation {
     this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
   };
 
+  /** For good, without a trace. */
+  end() {
+    this.over = true;
+    this.quiet();
+    this.draft.current = '';
+    this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [] });
+  }
+
   /** A talk that begins with what stood on a slip, or goes on where it stopped, with those who said it. */
   begin = (past: Exchange[], id?: string) => {
     this.forget();
@@ -584,6 +595,13 @@ export class Conversation {
 }
 
 const open = new Map<string, Conversation>();
+onForgetPerson(() => {
+  for (const [name, talk] of open) {
+    talk.end();
+    tidings.set(name, false);
+  }
+  open.clear();
+});
 
 /** Talks with an answer nobody has read yet. */
 const tidings = {

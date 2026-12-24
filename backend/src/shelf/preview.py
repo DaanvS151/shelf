@@ -71,6 +71,7 @@ def librarian_texts() -> dict[str, Any]:
             "after": club.AFTER,
             "everybody": club.EVERYBODY,
             "sitting": club.SITTING,
+            "short": club.SHORT,
             "thought": club.THOUGHT,
             "since": club.SINCE,
             "screen": club.SEEN,

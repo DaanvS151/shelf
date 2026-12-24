@@ -68,6 +68,7 @@ const SAID: Record<string, string> = {
   offline: 'No connection. Try again when you are online.',
   prompt_too_large: 'That was too much at once. Start a new conversation and ask again.',
   empty_completion: 'Claude had no answer to that. Ask it in other words.',
+  garbled: 'Claude’s answer couldn’t be read. Try again.',
   ours: 'Something went wrong in this app, not with Claude. Reload the page and try again.',
   nobody: 'This part needs Claude. Open the preview in a browser where you are signed in to claude.ai.',
 };
@@ -153,13 +154,34 @@ export async function claude(plain = false): Promise<Sample> {
   });
 }
 
+/** Gives up on an answer that doesn't come, also when nobody hears that it isn't wanted any more. */
+export async function inTime<T>(seconds: number, ask: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal | null): Promise<T> {
+  const late = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const waited = new Promise<never>((_, no) => {
+    timer = setTimeout(() => {
+      note('answer', { what: 'Claude', why: 'too late', seconds });
+      no(new Trouble(''));
+      late.abort();
+    }, seconds * 1000);
+  });
+  try {
+    return await Promise.race([ask(signal ? AbortSignal.any([signal, late.signal]) : late.signal), waited]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Whether Claude can look on the web from here. */
 export const canSearch = async (sample: Sample) => Boolean((await sample.limits?.().catch(() => undefined))?.webSearch);
 
 /** The things in a list Claude was asked for. It may answer with anything at all. */
 export function listed(answer: unknown, name: string): Record<string, unknown>[] {
   const list = (answer as Record<string, unknown> | null | undefined)?.[name];
-  if (!Array.isArray(list)) throw new Trouble('');
+  if (!Array.isArray(list)) {
+    note('answer', { what: 'Claude', why: 'garbled' });
+    throw new Trouble('garbled');
+  }
   return list.filter((e) => typeof e === 'object' && e !== null);
 }
 
@@ -169,6 +191,7 @@ export const explain = (error: unknown): Error => {
   const { code, reason, message } = (error ?? {}) as { code?: unknown; reason?: string; message?: string };
   if (globalThis.navigator?.onLine === false) return new Trouble('offline');
   if (typeof code === 'string' && code) return new Trouble(reason ?? code);
+  if (error instanceof SyntaxError) return new Trouble('garbled'); // it wasn't the JSON that was asked for
   const ours = error instanceof Error && !(error instanceof TypeError) && !(error instanceof DOMException) && message;
   if (ours) return error;
   console.warn(error); // for whoever has to find out why

@@ -53,7 +53,7 @@ export const bringBack = ({ id, text, by }: Memory) => void change({ kind: 'reme
 export const LOVED = { status: 'read', rating: 5 } as const satisfies Partial<Reading>;
 export const isLoved = (reading?: Reading) => reading?.status === LOVED.status && reading.rating === LOVED.rating;
 
-/** How much the librarians know. The books are those in the house; one that was loved also counts as read. */
+/** How much the librarians know. The books are those in the house; one that was loved is among those that were read. */
 export function known(library: Library) {
   const mine = library.owned.flatMap(({ mine }) => mine ?? []);
   const count = (status: Reading['status']) => mine.filter((r) => r.status === status).length;

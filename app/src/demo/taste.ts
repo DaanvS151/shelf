@@ -1,6 +1,6 @@
 /** What a librarian makes of your taste, in the preview: the same question as the server asks (backend ai/taste.py), answered by Claude. */
 import type { Library } from '../data/library';
-import { claude, explain } from './claude';
+import { claude, explain, inTime } from './claude';
 import { read } from './club';
 import { fill, member, type Prompts } from './librarian';
 
@@ -31,10 +31,12 @@ export function tasteWords(prompts: Prompts, who: string, library: Library): str
   return fill(question, { who: member(prompts, teller, turn), marks: marksIn(library, prompts.taste) || nothing, known: knownIn(library) || nothing });
 }
 
+const PATIENCE = 90; // seconds, as with the server (api.ts)
+
 export async function theirTaste(who: string, library: Library, prompts: Prompts, signal?: AbortSignal | null) {
   try {
     const sample = await claude();
-    const { text } = await sample(tasteWords(prompts, who, library), { cache: false, signal: signal ?? undefined, modelTier: 'default', ...(prompts.model && { model: prompts.model }) });
+    const { text } = await inTime(PATIENCE, (mine) => sample(tasteWords(prompts, who, library), { cache: false, signal: mine, modelTier: 'default', ...(prompts.model && { model: prompts.model }) }), signal);
     return read(text);
   } catch (error) {
     throw explain(error);

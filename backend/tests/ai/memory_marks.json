@@ -31,5 +31,18 @@
   ["Dune [b99 loved].", "Dune.", []],
   ["Good. [remember Likes short", "Good.", []],
   ["Good. [remember Likes books like Dune [b1]", "Good.", []],
-  ["Good. [remember Likes short\nAnd Dune [b1].", "Good.\nAnd Dune.", ["book 1"]]
+  ["Good. [remember Likes short\nAnd Dune [b1].", "Good.\nAnd Dune.", ["book 1"]],
+  ["Remember Me [!Remember Me | Sophie Kinsella] is on it.", "Remember Me is on it.", [{"wish": {"title": "Remember Me", "author": "Sophie Kinsella", "put": true}}]],
+  ["Try it [+Memory, Sorrow and Thorn | Tad Williams].", "Try it.", [{"wish": {"title": "Memory, Sorrow and Thorn", "author": "Tad Williams"}}]],
+  ["Memory [Memory | Lois McMaster Bujold].", "Memory.", [{"wish": {"title": "Memory", "author": "Lois McMaster Bujold"}}]],
+  ["It is on it [!Forget Me Not | Ellie Terry].", "It is on it.", [{"wish": {"title": "Forget Me Not", "author": "Ellie Terry", "put": true}}]],
+  ["Try it [+Remembered Rapture | bell hooks].", "Try it.", [{"wish": {"title": "Remembered Rapture", "author": "bell hooks"}}]],
+  ["Try it [+Remember Me].", "Try it.", [{"wish": {"title": "Remember Me"}}]],
+  ["Good. [+remember Likes Dune | Dislikes Emma]", "Good.", [{"remember": "Likes Dune | Dislikes Emma"}]],
+  ["Good. [+Remember to read in bed] [Remember | Likes Dune]", "Good.", [{"remember": "to read in bed"}, {"remember": "Likes Dune"}]],
+  ["Dune is upstairs (note: the second copy is lent to Maria).", "Dune is upstairs (note: the second copy is lent to Maria).", []],
+  ["Take Emma. (Note: they come in any order.)", "Take Emma. (Note: they come in any order.)", []],
+  ["Take Emma. [Note: it is the only one here.]", "Take Emma. [Note: it is the only one here.]", []],
+  ["Emma is here (remember: it was a present).", "Emma is here (remember: it was a present).", []],
+  ["Good. (noted: likes short books) [note: dislikes horror]", "Good.", [{"remember": "likes short books"}, {"remember": "dislikes horror"}]]
 ]

@@ -18,7 +18,7 @@ vi.mock('../data/store', () => ({
 const taste = vi.fn<(who: string) => Promise<object>>();
 vi.mock('../api', () => ({ api: { taste: (who: string) => taste(who) } }));
 const { keep } = await import('./keep');
-const { answer, decide, deck, hear, mayInvite, noteKinds, plainly, round, save, undo } = await import('./taste');
+const { answer, decide, deck, hear, mayInvite, noteKinds, plainly, round, save, standing, undo } = await import('./taste');
 const { KINDS, kindsHere, kindsOf, sayKinds } = await import('./kinds');
 
 /** Title, writer, how well known, and what the catalogue calls it. */
@@ -34,6 +34,7 @@ const BOOKS: [title: string, writer: string, known: number, subjects?: string[]]
   ['Solaris', 'Lem', 10, ['Science fiction']],
   ['The Trial', 'Kafka', 0],
   ['Concise Oxford Dictionary', 'Fowler', 40],
+  ['Jamie at Home', 'Oliver', 40, ['Cookery']],
 ];
 const home = (states: Partial<Reading>[] = [], more: object = {}) =>
   new Library({
@@ -172,6 +173,13 @@ it('hears what they make of it once, in plain words, without what is known', asy
   decide(decide(kept, 1, false), 0, false);
   expect(texts()).toEqual(['Likes crime stories']);
   expect(round().told!.remember.map((r) => r.kept)).toEqual(['no', 'no', undefined]);
+
+  // Kept, and thrown away on another page: then it can be kept again.
+  const again = decide(round().told!, 2, true);
+  made({ kind: 'forget', memory: again.remember[2].kept! });
+  expect(standing(again).remember[2].kept).toBeUndefined();
+  decide(again, 2, true);
+  expect(texts()).toEqual(['Likes crime stories', 'Prefers a slow start']);
 
   await hear('nell');
   expect(taste).toHaveBeenCalledTimes(1);

@@ -272,8 +272,15 @@ export async function hear(who: string): Promise<Told | undefined> {
   return heard;
 }
 
+/** As it stands now: what was kept here and thrown away on another page can be kept again. */
+export const standing = (told: Told, library = current()): Told => ({
+  ...told,
+  remember: told.remember.map((one) => (one.kept && one.kept !== 'no' && !library?.memories.some((m) => m.id === one.kept) ? { text: one.text } : one)),
+});
+
 /** Keep or No, and the other one after all. */
-export function decide(told: Told, at: number, keepIt: boolean): Told {
+export function decide(before: Told, at: number, keepIt: boolean): Told {
+  const told = standing(before);
   const one = told.remember[at];
   if (one.kept && keepIt === (one.kept !== 'no')) return told;
   let kept: Id | 'no' = 'no';
