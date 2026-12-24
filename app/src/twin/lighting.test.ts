@@ -117,10 +117,21 @@ describe('the hours', () => {
   it('go by without a jump, midnight included', () => {
     let before = at(0);
     for (let hour = 0.05; hour <= 24; hour += 0.05) {
+      const eye = mood.eye.value.clone();
       const now = at(hour);
+      expect(mood.eye.value.distanceTo(eye), `the eye at ${hour.toFixed(2)}`).toBeLessThan(0.1);
       for (const [name, share] of now) share.forEach((v, n) => expect(Math.abs(v - before.get(name)![n]), `${name} at ${hour.toFixed(2)}`).toBeLessThan(name.startsWith('sun') ? 0.3 * hours.bounces : 0.45));
       before = now;
     }
+  });
+
+  it('give a room its own eye for the dark, and leave its day alone', () => {
+    const eyeAt = (hour: number, dark?: Three) => (tune(mood, hour, { dark }), mood.eye.value.toArray());
+    const dark: Three = [2.1, 2.3, 1.6];
+    expect(eyeAt(20, dark)).toEqual(dark);
+    expect(eyeAt(13, dark)).toEqual(eyeAt(13));
+    expect(eyeAt(18.65, dark)[1]).toBeGreaterThan(eyeAt(18.65)[1]);
+    expect(eyeAt(18.65, dark)[1]).toBeLessThan(dark[1]);
   });
 
   it('move the sun over the room without a break', () => {

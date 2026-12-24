@@ -89,7 +89,7 @@ export class Lighting {
 
   constructor(
     private readonly mood: Moods,
-    private readonly room: { box: Bounds; window?: Opening; lamps: Lamp[]; unit: { width: number; height: number } },
+    private readonly room: { box: Bounds; window?: Opening; dark?: Three; lamps: Lamp[]; unit: { width: number; height: number } },
     shell: Partial<Record<'case' | 'room', BufferGeometry[]>>,
     private readonly bake: BakeFile | undefined,
     private readonly at: string,
@@ -176,7 +176,7 @@ export class Lighting {
   /** And of everything else, for later in the day. */
   rest = () => this.fetch([...this.tuned(this.hour).keys()]);
 
-  private tuned = (hour: number) => tune(this.mood, hour, { opening: this.room.window, suns: this.suns, lamps: this.room.lamps.map(({ id, late, day, evening }) => ({ name: `lamp-${id}`, late, day, evening })) });
+  private tuned = (hour: number) => tune(this.mood, hour, { opening: this.room.window, suns: this.suns, dark: this.room.dark, lamps: this.room.lamps.map(({ id, late, day, evening }) => ({ name: `lamp-${id}`, late, day, evening })) });
 
   private async fetch(names: string[]) {
     await Promise.all(names.map((name) => {

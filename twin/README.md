@@ -8,6 +8,7 @@ everything loose is a small file of its own, and the app puts it where the descr
 | move books, take them away, bring in new ones | nothing here: that is the library | follows by itself |
 | move, turn, take away or add a table, a chair, a rug, a lamp | change its line under `things` in the room | follows by itself; a lamp is estimated until somebody bakes it |
 | another bulb: stronger, weaker, another colour | `light` of that lamp in the room | follows by itself, exactly |
+| a darker or lighter evening | `dark` in the room (how light, how much light that takes, how deep the shadows stay), or `eye` in the app's `hours.json` for every room | nothing |
 | use another table or lamp | another `kind`: a line in `things.json` (shape, material, size), or a new `@shape` in `things.py` | follows by itself |
 | paint a wall, take another wood | a name in the room, a line in `materials.json` | bake |
 | move a window, make a wall longer, hang a beam | `openings`, `box`, `beams` in the room | bake |

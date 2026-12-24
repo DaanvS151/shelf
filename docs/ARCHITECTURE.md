@@ -604,6 +604,9 @@ Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
   estimated (`estimate.ts`) until somebody calculates it.
 - **The sun is sharp.** Direct sunlight isn't in the pictures. It comes through the window at the
   angle of the hour and throws shadows of its own (`sun.ts`).
+- **The eye gets used to it.** How light the picture is follows the hour (`eye` in `hours.json`). A room
+  can have an eye of its own for the evening (`dark` in its description): in the loft one lamp leads,
+  and its corners stay dark.
 - **You stand in the room.** `body.ts` is somebody of ordinary height who looks around, walks, comes
   close to a shelf and stops at walls and furniture (`place.ts`, `plan.ts`). What stands between you
   and a shelf you came close to steps aside.
