@@ -1583,6 +1583,9 @@ li.is-marked .chip {
 .review .place {
   margin: 0;
 }
+:root:has(.review) {
+  overflow-anchor: none; /* a spine that comes in later moved the whole card up */
+}
 .review__card {
   animation: arrive 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
