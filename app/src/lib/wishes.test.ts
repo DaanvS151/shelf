@@ -74,6 +74,6 @@ describe('the wish list for a shop', () => {
   });
 
   it('is sent without what is probably at home', () => {
-    expect(listToSend(listed)).toBe('Books we would like:\n- Orson Scott Card: Xenocide (No. 3 of Ender)\n- Susanna Clarke: Piranesi\n\nTo complete our series:\n- Orson Scott Card: Ender, numbers 2 and 3');
+    expect(listToSend(listed)).toBe('Books we would like:\n- Orson Scott Card: Xenocide (No. 3 of Ender)\n- Susanna Clarke: Piranesi\n\nTo complete our series:\n- Orson Scott Card: Ender, numbers 2 and 3 (Speaker for the Dead, Xenocide)');
   });
 });

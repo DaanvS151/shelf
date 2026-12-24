@@ -73,7 +73,9 @@ export function listToSend(library: Library): string {
   const wishes = inShopOrder(library).flatMap(({ wish, authors, which, sign }) => (sign ? [] : [`- ${[authors.join(' & '), wish.title].filter(Boolean).join(': ')}${which ? ` (${which})` : ''}`]));
   const gaps = toComplete(library).map(({ series, missing }) => {
     const numbered = missing.every((v) => v.number !== undefined);
-    return `- ${library.writersOf(series).join(' & ')}: ${series.name}, ${numbered ? `${missing.length === 1 ? 'number' : 'numbers'} ${numbers(missing.map((v) => v.number!))}` : missing.map((v) => v.title).join(', ')}`;
+    const titles = missing.map((v) => v.title).join(', ');
+    // Few books have their number on them: the titles are there too, as long as that is short.
+    return `- ${library.writersOf(series).join(' & ')}: ${series.name}, ${numbered ? `${missing.length === 1 ? 'number' : 'numbers'} ${numbers(missing.map((v) => v.number!))}${missing.length < 4 ? ` (${titles})` : ''}` : titles}`;
   });
   return [wishes.length && ['Books we would like:', ...wishes].join('\n'), gaps.length && ['To complete our series:', ...gaps].join('\n')].filter(Boolean).join('\n\n');
 }
