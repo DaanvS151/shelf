@@ -294,16 +294,31 @@ class _Bringing:
                 " Fetch them again, or say whose they are with --person"
             )
         self.ids: dict[str, str] = dict(known.get("ids", {}))  # their name in the preview, and here
-        self.brought = {name: dict(known.get("brought", {}).get(name, {})) for name in LISTS}
         # Somebody who erased the preview and started again takes nothing back that is here now.
         first = next(iter(self.changes.get("log") or []), {})
         self.began = {"base": self.changes.get("base"), "began": first.get("at")}
         again = all(known.get(k) == v for k, v in self.began.items())
+        self.brought = {
+            name: self._known(name, known.get("brought", {}).get(name, {}), again) for name in LISTS
+        }
         self.news = {name: self._news(name, again) for name in LISTS}
         self.sessions: list[tuple[ScanSession, dict[str, Any] | None]] = []
         self.stood: dict[tuple[uuid.UUID, uuid.UUID], list[tuple[Placement, dict[str, Any]]]]
         self.stood = defaultdict(list)
         self.earlier: dict[uuid.UUID, dict[str, Any] | None] = {}  # books, before they changed
+
+    def _known(self, name: str, brought: dict[str, Any], again: bool) -> dict[str, Any]:
+        """What came along before. The library of a newer preview holds it already, so it isn't
+        among the changes there any more. That is no reason to take it back, now or later on."""
+        if again:
+            return dict(brought)
+        was, here = self.file.was.get(name, {}), self.lists.get(name, {})
+        return {
+            key: {"was": _bare(was.get(key)), "now": last["now"]}
+            if key in here
+            else {**last, "past": True}
+            for key, last in brought.items()
+        }
 
     def _news(self, name: str, again: bool) -> dict[str, _Thing]:
         """What the preview says that it didn't before. What it said before and doesn't now was
@@ -312,16 +327,18 @@ class _Bringing:
         was = self.file.was.get(name, {})
         for key, change in self.lists.get(name, {}).items():
             last = self.brought[name].get(key)
-            before = last["was"] if last and again else _bare(was.get(key))
+            before = last["was"] if last and "past" not in last else _bare(was.get(key))
             mine = _bare(_whole(name, key, before, change))
             known = [before, last["now"]] if last else [before]
             latest = known[-1] or {}
             fields = {f for f in {*latest, *(mine or {})} if latest.get(f) != (mine or {}).get(f)}
             if fields or (mine is None) != (known[-1] is None):
-                out[key] = _Thing(key, mine, known, fields, last["was"] if last else before)
+                out[key] = _Thing(key, mine, known, fields, before)
         if again:
             for key, last in self.brought[name].items():
-                if key not in self.lists.get(name, {}) and last["now"] != last["was"]:
+                if "past" in last or key in self.lists.get(name, {}):
+                    continue
+                if last["now"] != last["was"]:
                     now, was_then = last["now"] or {}, last["was"] or {}
                     fields = {f for f in {*now, *was_then} if now.get(f) != was_then.get(f)}
                     out[key] = _Thing(key, last["was"], [last["now"]], fields, last["was"])

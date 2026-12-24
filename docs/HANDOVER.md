@@ -117,10 +117,10 @@ docker compose ps
 ## 6. Put your library in
 
 This unpacks the file into the backup folder. If you chose another folder in step 4, put that in the
-place of the last part, between quotes: `"D:\Shelf backups"`.
+place of `"C:\Shelf\infra\backups"`, with the quotes: `"D:\Shelf backups"`.
 
 ```powershell
-Expand-Archive "$HOME\Downloads\move.zip" "C:\Shelf\infra\backups"
+Expand-Archive "$HOME\Downloads\move.zip" "C:\Shelf\infra\backups" -Force
 docker compose stop app
 docker compose exec backup shelf restore /backups/shelf.zip
 docker compose start app
@@ -224,7 +224,8 @@ Remove the old icon of the preview from the home screen, so that nobody goes on 
 
 ## 12. Look again the next morning
 
-In the backup folder is a file that begins with `nightly-`, with last night's date, and `docker compose ps` says `healthy` three times.
+**You should see** a file in the backup folder that begins with `nightly-`, with last night's date. And
+`docker compose ps` says `healthy` three times.
 
 [Try that backup once](SERVER.md#backups), next to the real library. When that works, delete `move.zip`, and
 in the backup folder `shelf.zip` and `preview`. Leave the preview on claude.ai for a week or two, until you
@@ -272,7 +273,8 @@ home since stays as it is, and is listed with the reason.
 Tried on 24 December 2026, on a Linux computer with Docker: steps 4 to 8 and 10 from nothing, with a real
 library of 339 books from an older version, made-up changes of each kind that a script made in the preview
 itself, and a stand-in for the model. The library was compared with what the preview showed, and opened
-in a browser, where the librarian answered. Also a backup afterwards, putting it back, and trying one next to
+in a browser, where the librarian answered. Steps 6 and 7 were also done, without Docker, with a library
+that had changes of an earlier preview in it already. Also a backup afterwards, putting it back, and trying one next to
 the real library.
 
 **Not tried,** because the server was down: Windows itself, with Docker Desktop, PowerShell and Notepad;

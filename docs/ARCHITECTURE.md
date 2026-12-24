@@ -951,8 +951,8 @@ reads more carefully.
   tabs don't undo each other. The save before it stays until the new one is complete. An answer that
   claude.ai gives from its cache doesn't count: it may say that there is nothing where there is.
 - Nobody has a name there until they say what they are called, under *People and phones* or in the round
-  through their books: the copy was published by one person and is opened by others too. `shelf bring` takes that name along, and
-  asks whose changes these are when it is somebody else's.
+  through their books: the copy was published by one person and is opened by others too. `shelf bring`
+  takes that name along, and asks whose changes these are when it is somebody else's.
 - A removed book is kept with its place and its volumes. One that went before that list was kept is
   known from the log, and comes from the copy the page began with.
 - Spines cut out of new photos are large on the phone and small with the account.

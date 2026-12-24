@@ -305,7 +305,7 @@ and says what it needs; [ARCHITECTURE](docs/ARCHITECTURE.md#changing-a-voice) ha
 
 | | |
 |---|---|
-| [HANDOVER](docs/HANDOVER.md) | One page: from nothing to the app on both phones |
+| [HANDOVER](docs/HANDOVER.md) | Step by step: from nothing to the app on both phones, with the library and the preview's changes |
 | [CAPTURE_GUIDE](docs/CAPTURE_GUIDE.md) | One evening with a phone: what to measure, photograph and film, and what for |
 | [capture-guide/](docs/capture-guide/README.md) | The same as a checklist for on the phone |
 | [SERVER](docs/SERVER.md) | Installing it at home, phones, backups, and what to do when something is wrong |

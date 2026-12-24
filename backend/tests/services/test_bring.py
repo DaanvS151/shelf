@@ -505,6 +505,26 @@ def test_erasing_the_preview_takes_nothing_back(home, preview):
     assert home.copy("Beloved")["notes"] == "First"
 
 
+def test_a_newer_preview_takes_nothing_back_either(home, preview):
+    """Its library holds what came along before, so that is no change any more."""
+    preview.add_book("Emma", "Jane Austen")
+    stoner = preview.change("copies", home.id("Stoner"), notes="First")
+    preview.bring()
+    preview.start()
+    preview.lists = {}
+    beloved = preview.change("copies", home.id("Beloved"), notes="Second")
+    preview.change("copies", stoner, volume=2)
+    assert preview.bring().came
+    for _ in range(2):
+        assert preview.bring() == Brought([], [])
+    assert (home.copy("Emma")["status"], home.copy("Beloved")["notes"]) == ("on_shelf", "Second")
+
+    del preview.lists["copies"][beloved], preview.lists["copies"][stoner]
+    preview.bring()
+    assert "notes" not in home.copy("Beloved")
+    assert home.copy("Stoner")["notes"] == "First"
+
+
 def test_a_book_that_was_removed_here_stays_away(home, preview):
     emma = preview.add_book("Emma", "Jane Austen")
     preview.bring()

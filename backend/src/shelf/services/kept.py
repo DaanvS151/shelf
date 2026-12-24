@@ -45,7 +45,7 @@ def read_kept(where: Path, library: Path | None = None) -> Kept:
     if library is None:  # Windows likes to unpack a folder into another one of the same name
         around = where if where.is_dir() else where.parent
         library = around / LIBRARY
-        if not library.is_file():
+        if where.is_dir() and not library.is_file():
             library = next(iter(sorted(around.rglob(LIBRARY))), library)
     if not library.is_file():
         raise ScanError(f"There is no {LIBRARY} here. The page of the preview has it, under data")

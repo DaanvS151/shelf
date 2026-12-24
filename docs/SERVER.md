@@ -1,8 +1,10 @@
 # Shelf on the server at home
 
 From an empty folder to both phones signed in, on Windows 10 with Docker Desktop. Count on an hour,
-most of it waiting for downloads. **Moving your library and what you did in the preview to this computer?
-Follow [HANDOVER](HANDOVER.md)** step by step; it sends you here for the details. Afterwards Shelf starts by itself and makes a backup every night.
+most of it waiting for downloads. Afterwards Shelf starts by itself and makes a backup every night.
+
+**Moving your library and what you did in the preview to this computer?** Follow
+[HANDOVER](HANDOVER.md) step by step; it sends you here for the details.
 
 > **Leave what is on this computer alone.** Shelf needs one folder of its own, and Docker keeps the
 > rest inside a file on the Windows drive. No drive has to be initialised, formatted, partitioned
