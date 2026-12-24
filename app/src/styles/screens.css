@@ -448,7 +448,7 @@
 /* Four ways into all the books. */
 .ways {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr) 1.25fr; /* the last one has two words */
   gap: 8px;
 }
 .ways a {
@@ -1123,7 +1123,14 @@ svg.opinion,
 .life {
   margin-bottom: 6px;
 }
-.about + .source {
+.about__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.about__foot > .source:only-child {
   margin-top: 8px;
 }
 .contents li {
@@ -1205,6 +1212,9 @@ svg.opinion,
   overflow-x: auto;
   scrollbar-width: none;
 }
+.covers > a {
+  flex: none;
+}
 .about + .covers {
   margin-top: 16px;
 }
@@ -1251,6 +1261,9 @@ svg.opinion,
   z-index: 4;
   padding: 2px max(var(--side), calc((100% - 760px) / 2 + var(--side))) 8px;
   background: var(--bg);
+}
+.orders .choice {
+  grid-template-columns: repeat(3, 1fr) 1.35fr;
 }
 .chips--row {
   flex-wrap: nowrap;

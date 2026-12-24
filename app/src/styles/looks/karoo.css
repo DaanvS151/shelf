@@ -1573,9 +1573,6 @@
   :root[data-look='karoo'] .lens .finder__none p {
     max-width: none;
   }
-  :root[data-look='karoo'] .lens .finder__none p ~ p {
-    display: none; /* it did not fit, and the button beside it says it too */
-  }
 }
 /* The book club has a picture of its own there, so no land in front of their feet. */
 :root[data-look='karoo'] .opening__room ~ h2::before,

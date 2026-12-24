@@ -5,6 +5,7 @@ import { api } from '../api';
 import { About } from '../components/About';
 import { AskRow } from '../components/AskRow';
 import { AddBook } from '../components/AddBook';
+import { AsideRow } from '../components/AsideRow';
 import { BookRow, Empty, GhostRow, Link, pageOf, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookRows, jumpTo } from '../components/BookRows';
 import { BookCover } from '../components/Cover';
@@ -13,7 +14,7 @@ import { isThere, Neighbours, standsAt } from '../components/Neighbours';
 import { WishHeart } from '../components/Lacking';
 import { PlaceLink } from '../components/PlaceLink';
 import { PlacePhoto } from '../components/PlacePhoto';
-import { BookPicker, ShelfPicker, UnitDrawing } from '../components/Pickers';
+import { BookPicker, UnitDrawing } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { ShelfCamera } from '../components/ShelfCamera';
 import { inSight, ShelfRow } from '../components/ShelfRow';
@@ -29,7 +30,6 @@ import { bounds } from '../lib/geometry';
 import { renamed } from '../twin/decor/kinds';
 import { centimetres, LIKE_THIS } from '../lib/measure';
 import { tick, useLoad, useSideways, useSize } from '../lib/hooks';
-import { putBack, putOn } from '../lib/placing';
 import { address, cameBack, go, goBack, note } from '../lib/router';
 import { couldBe } from '../lib/same';
 import { capital, plural, shelfFirst, surnameIn, volumeNumber, when, yearIn } from '../lib/text';
@@ -50,7 +50,7 @@ const LISTS: [Order | 'series', string][] = [
   ['title', 'Titles'],
   ['author', 'Authors'],
   ['series', 'Series'],
-  ['new', 'Newest'],
+  ['new', 'Just added'],
 ];
 /** Ways to see only what somebody did with their books, and what that is called with a number before it. */
 const MINE: [Mine, label: string, counted: string, (reading: Reading) => boolean][] = [
@@ -168,7 +168,7 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
         )}
         {chosen?.length === 0 && (
           <Empty title="No books in this list">
-            <p>Open a book and scroll to “You and this book” to say how far you are with it.</p>
+            <p>You say on the page of a book whether you want to read it, or have read it.</p>
           </Empty>
         )}
         {heads.map(([head, writers]) => (
@@ -570,6 +570,9 @@ function RemovePlace({ library, unit, onClose }: { library: Library; unit: Unit;
   );
 }
 
+/** What has to be seen of the first thing on a shelf, and the room that is left before it. */
+const AT_LEAST = 40; // px
+
 /** `at`: the book somebody came from. */
 export function ShelfScreen({ library, id, at }: { library: Library; id: string; at?: Id }) {
   const place = library.shelves.get(id);
@@ -578,7 +581,14 @@ export function ShelfScreen({ library, id, at }: { library: Library; id: string;
   const keep = useSideways(`shelf-${id}`, row, width > 0);
   const marks = useMemo(() => new Set(at && [at]), [at]);
   useLayoutEffect(() => {
-    if (width > 0 && !cameBack()) row.current?.querySelector('.is-marked')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (!width || cameBack()) return;
+    const box = row.current;
+    const marked = box?.querySelector('.is-marked');
+    if (marked) return marked.scrollIntoView({ inline: 'center', block: 'nearest' });
+    // On an empty stretch nobody can tell that something stands further on.
+    const first = Math.min(...[...(box?.querySelectorAll('.row__book') ?? [])].map((b) => b.getBoundingClientRect().left));
+    const edge = box?.getBoundingClientRect();
+    if (box && edge && Number.isFinite(first) && first > edge.right - AT_LEAST) box.scrollLeft += first - edge.left - AT_LEAST;
   }, [at, width > 0]);
   if (!place) return <Lost />;
   const { shelf, unit, room } = place;
@@ -889,7 +899,6 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
 // ------------------------------------------------------------------------------- lent out
 
 export function LentScreen({ library }: { library: Library }) {
-  const [placing, setPlacing] = useState<Copy>();
   const lent = library.lent.map((l) => l.copy);
   const out = library.data.copies.filter((c) => c.status === 'out');
   const homeless = library.aside.filter((c) => c.status === 'on_shelf');
@@ -898,20 +907,9 @@ export function LentScreen({ library }: { library: Library }) {
     list.length > 0 && (
       <Section title={title}>
         <ul>
-          {list.map((copy) => {
-            const book = library.book(copy.work);
-            const placeless = copy.status === 'on_shelf';
-            return (
-              book && (
-                <li key={copy.id} className="volume">
-                  <BookRow book={book} copy={copy} note={placeless ? false : undefined} />
-                  <button type="button" className="chip" aria-label={placeless ? `Put ${book.work.title} on a shelf` : `${book.work.title} is back`} onClick={() => (placeless ? setPlacing(copy) : putBack(library, copy))}>
-                    {placeless ? 'Put on a shelf' : "It's back"}
-                  </button>
-                </li>
-              )
-            );
-          })}
+          {list.map((copy) => (
+            <AsideRow key={copy.id} library={library} copy={copy} />
+          ))}
         </ul>
       </Section>
     );
@@ -927,18 +925,6 @@ export function LentScreen({ library }: { library: Library }) {
         {rows('Somewhere in the house', out)}
         {rows('Not seen in the last scan', missing)}
       </div>
-      {placing && (
-        <ShelfPicker
-          library={library}
-          title="Where does it stand?"
-          series={library.seriesWith(placing.work)[0]?.id}
-          onClose={() => setPlacing(undefined)}
-          onPick={(shelf) => {
-            setPlacing(undefined);
-            putOn(library, placing, shelf);
-          }}
-        />
-      )}
     </main>
   );
 }

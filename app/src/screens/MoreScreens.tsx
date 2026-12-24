@@ -78,7 +78,12 @@ function More({ library }: { library: Library }) {
   const [leaving, setLeaving] = useState(false);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const owner = me?.role === 'owner';
-  const read = library.owned.filter((b) => b.mine?.status === 'read').length;
+  const done = library.owned.filter((b) => b.mine?.status === 'read');
+  const reading = [
+    { show: 'reading', books: library.underway, as: 'reading' },
+    { show: 'want', books: library.wanted, as: 'to read' },
+    { show: 'read', books: done, as: 'read' },
+  ].filter(({ books }) => books.length);
   const problems = useLog().filter((line) => isProblem(line) && Date.now() - Date.parse(line.last ?? line.at) < WEEK).length;
   const wrong = <Row to="/problems" icon={<Wrench aria-hidden />} title="Problems on this phone" line={problems ? `${problems} in the last week` : 'None in the last week'} />;
   const away = library.aside.length + library.data.copies.filter((c) => c.status === 'missing').length;
@@ -96,7 +101,7 @@ function More({ library }: { library: Library }) {
     <main>
       <header className="wall wall--plain">
         <div className="page page--head">
-          <h1>{library.data.library.name}</h1>
+          <h1>More</h1>
           <p>
             {plural(library.owned.length, 'title')} in {plural(library.data.units.length, 'bookcase')}. You are {me?.name}.
           </p>
@@ -105,7 +110,11 @@ function More({ library }: { library: Library }) {
       <div className="page">
         <div className="sets">
           <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
-          <Row to={read ? '/books?show=read' : '/books'} title="Read by you" line={read ? plural(read, 'book') : 'Mark a book as read on its page'} />
+          {reading.length ? (
+            <Row to={`/books?show=${reading[0].show}`} title="Your reading" line={reading.map(({ books, as }) => `${books.length} ${as}`).join(', ')} />
+          ) : (
+            <Row to="/taste" title="Your reading" line="A quick round to say what you have read" />
+          )}
           <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
           <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).join(', ')} />

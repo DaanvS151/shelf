@@ -16,6 +16,7 @@ test('what one person does, the other sees on coming back to the app', async ({ 
     })
     .toContain('Belongs in the study');
   await expect(partner.getByText('Owner has read it and gave it 4 stars')).toBeVisible();
+  await partner.getByRole('button', { name: 'Stars, notes and more' }).tap();
   await expect(partner.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: '4 stars' })).toHaveAttribute('aria-pressed', 'false');
 });
 

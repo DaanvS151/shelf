@@ -2,7 +2,9 @@
 import { ChevronDown, ChevronRight, Heart, Search, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AddBook } from '../components/AddBook';
+import { AsideRow } from '../components/AsideRow';
 import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
+import { BookCover } from '../components/Cover';
 import { Host } from '../components/Faces';
 import { Hero } from '../components/Hero';
 import { SeriesFound } from '../components/Lacking';
@@ -381,7 +383,6 @@ function Invite({ library }: { library: Library }) {
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const gaps = library.gaps;
-  const aside = library.aside;
   const wishes = library.data.wishlist.length;
   if (!library.data.units.length && !library.owned.length) {
     return (
@@ -396,13 +397,16 @@ function Front({ library }: { library: Library }) {
     );
   }
   const underway = library.underway;
+  const wanted = library.wanted;
+  const aside = library.aside;
+  const others = aside.filter((copy) => !underway.some((book) => book.copies.includes(copy))); // a book stands here once
   return (
     <div className="page">
       <nav className="ways" aria-label="All books">
         <Link to="/books">Titles</Link>
         <Link to="/books?sort=author">Authors</Link>
         <Link to="/series">Series</Link>
-        <Link to="/books?sort=new">Newest</Link>
+        <Link to="/books?sort=new">Just added</Link>
       </nav>
 
       <Reading library={library} />
@@ -427,16 +431,30 @@ function Front({ library }: { library: Library }) {
       {underway.length > 0 && (
         <Section title="You are reading">
           {underway.map((book) => (
-            <BookRow key={book.work.id} book={book} />
+            <BookRow key={book.work.id} book={book} copy={aside.find((copy) => book.copies.includes(copy))} />
           ))}
         </Section>
       )}
 
-      {aside.length > 0 && (
-        <Section title="Off the shelves" more={aside.length > 3 ? <Link to="/lent">All {aside.length}</Link> : undefined}>
-          {aside.slice(0, 3).map((copy) => (
-            <BookRow key={copy.id} book={library.book(copy.work)!} copy={copy} />
-          ))}
+      {wanted.length > 0 && (
+        <Section title="Next to read" more={wanted.length > 3 && <Link to="/books?show=want">All {wanted.length}</Link>}>
+          <div className="covers">
+            {wanted.slice(0, 10).map((book) => (
+              <Link key={book.work.id} to={`/book/${book.work.id}`} aria-label={book.work.title}>
+                <BookCover book={book} width={84} />
+              </Link>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {others.length > 0 && (
+        <Section title="Off the shelves" more={others.length > 3 && <Link to="/lent">All {aside.length}</Link>}>
+          <ul>
+            {others.slice(0, 3).map((copy) => (
+              <AsideRow key={copy.id} library={library} copy={copy} />
+            ))}
+          </ul>
         </Section>
       )}
 

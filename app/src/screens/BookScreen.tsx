@@ -1,5 +1,5 @@
 /** One book: where it is, what it is about, and what you can do with it. */
-import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
+import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronDown, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
@@ -26,7 +26,7 @@ import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from 
 import { writtenBy } from '../lib/written';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
-const ABOUT_BY: Record<string, string> = { model: 'Written by AI from memory', written: 'Written for this library' };
+const ABOUT_BY: Record<string, string> = { model: 'Written by AI', written: 'Written by AI' };
 /** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
 const language = (code: string) =>
   code
@@ -45,14 +45,20 @@ function partOf(series: Series, [work, ...inside]: Id[]): string {
   const isIn = (w: Id) => series.volumes.some((v) => heldIn(v) === w);
   if (!isIn(work) && !inside.every(isIn)) return series.name;
   const held = series.volumes.flatMap((v) => ([work, ...inside].includes(heldIn(v) ?? '') && !v.extra && v.number !== undefined ? [v.number] : []));
-  return held.length ? `${series.name}, ${held.length > 1 ? 'numbers' : 'number'} ${numbers(held)}` : series.name;
+  return held.length ? `${series.name}, ${held.length > 1 ? 'numbers' : 'number'}\u00a0${numbers(held)}` : series.name;
 }
+
+/** Of a work in many parts, how many are listed at first. */
+const FEW = 4;
 
 export function BookScreen({ library, id, copyId }: { library: Library; id: string; copyId?: string }) {
   // It turned out to be another book, or that was taken back: this is still the page of this copy.
   const asked = library.copies.get(copyId ?? '');
   const book = library.book(asked && asked.work !== id && !asked.contents?.includes(id) ? asked.work : id);
   const [open, setOpen] = useState<'lend' | 'move' | 'menu' | 'wrong' | 'history'>();
+  /** How each copy was found on opening its page. */
+  const [came] = useState(() => new Map<Id, boolean>());
+  const [allCopies, setAllCopies] = useState(false);
   if (!book) {
     return (
       <main>
@@ -70,11 +76,13 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   const roomOf = differs((c) => library.placeOf(c)?.where.room);
   const publisherOf = differs((c) => c.publisher);
   const copies = [...book.copies].sort((a, b) => (a.volume ?? '').localeCompare(b.volume ?? '', 'en', { numeric: true }));
+  const shown = allCopies || copies.length <= FEW + 1 ? copies : copies.filter((c, n) => n < FEW || c === copy);
   const facts = [
     partOfWork(book, copy),
     work.year && String(work.year),
     copy?.publisher,
     copy?.language && copy.language !== 'en' && language(copy.language),
+    book.copies.length > 1 && !partOfWork(book, copy) && copiesOf(book),
   ].filter(Boolean);
 
   const correct = async ({ title, raw }: Candidate) => {
@@ -98,10 +106,52 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   const series = [...new Set(works.flatMap((w) => library.seriesWith(w)))];
   /** Without a place it can't be taken from there, or go back to it. */
   const homeless = copy && !item && (copy.status === 'on_shelf' || copy.status === 'out');
+  /** What isn't on its shelf is mostly here to go back, so then the buttons come first. They don't jump from under a finger when that changes. */
+  if (copy && !came.has(copy.id)) came.set(copy.id, copy.status === 'lent' || copy.status === 'out' || Boolean(homeless));
+  const isAway = copy && came.get(copy.id);
   const undoable = (text: string, what: Parameters<typeof change>[0], undo?: Parameters<typeof change>[0]) => {
     void change(what);
     toast(text, undo && { action: { label: 'Undo', run: () => void change(undo) } });
   };
+
+  const actions = copy && (
+    <div className="actions">
+      {homeless ? (
+        <button type="button" className="is-main" onClick={() => setOpen('move')}>
+          <Move aria-hidden />
+          Put it on a shelf
+        </button>
+      ) : copy.status === 'on_shelf' ? (
+        <button type="button" onClick={() => undoable('Off the shelf', { kind: 'take_out', copy: copy.id }, { kind: 'put_back', copy: copy.id })}>
+          <ArrowUpFromLine aria-hidden />
+          Take out
+        </button>
+      ) : (
+        <button type="button" className="is-main" onClick={() => putBack(library, copy)}>
+          <Undo2 aria-hidden />
+          It's back
+        </button>
+      )}
+      {(copy.status === 'on_shelf' || copy.status === 'out') && (
+        <button type="button" onClick={() => setOpen('lend')}>
+          <HandHeart aria-hidden />
+          Lend
+        </button>
+      )}
+      {!homeless && (
+        <button type="button" onClick={() => setOpen('move')}>
+          <Move aria-hidden />
+          Move
+        </button>
+      )}
+      {item && (
+        <button type="button" onClick={() => go(`/explore?item=${item.id}`)}>
+          <Cube aria-hidden />
+          In 3D
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <main className="book">
@@ -146,43 +196,30 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </Empty>
         )}
 
-        {copy && (
-          <div className="actions">
-            {homeless ? (
-              <button type="button" className="is-main" onClick={() => setOpen('move')}>
-                <Move aria-hidden />
-                Put it on a shelf
-              </button>
-            ) : copy.status === 'on_shelf' ? (
-              <button type="button" onClick={() => undoable('Off the shelf', { kind: 'take_out', copy: copy.id }, { kind: 'put_back', copy: copy.id })}>
-                <ArrowUpFromLine aria-hidden />
-                Take out
-              </button>
-            ) : (
-              <button type="button" className="is-main" onClick={() => putBack(library, copy)}>
-                <Undo2 aria-hidden />
-                It's back
-              </button>
-            )}
-            {(copy.status === 'on_shelf' || copy.status === 'out') && (
-              <button type="button" onClick={() => setOpen('lend')}>
-                <HandHeart aria-hidden />
-                Lend
-              </button>
-            )}
-            {!homeless && (
-              <button type="button" onClick={() => setOpen('move')}>
-                <Move aria-hidden />
-                Move
-              </button>
-            )}
-            {item && (
-              <button type="button" onClick={() => go(`/explore?item=${item.id}`)}>
-                <Cube aria-hidden />
-                In 3D
-              </button>
-            )}
-          </div>
+        {isAway && actions}
+
+        {work.about && (
+          <Section title="About the book">
+            <About text={work.about} lines={4} source={ABOUT_BY[work.aboutBy ?? ''] ?? 'From Open Library'} />
+          </Section>
+        )}
+
+        <Yours library={library} book={book} />
+
+        {!isAway && actions}
+
+        <AskRow about={`book:${work.id}`} />
+
+        {(copy?.contents?.length ?? 0) > 0 && !inside && (
+          <Section title="In this volume">
+            <ul className="contents">
+              {copy!.contents!.map((w) => (
+                <li key={w}>
+                  <Link to={`/book/${w}`}>{library.works.get(w)?.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
         )}
 
         {copy && <Spot library={library} work={work} copy={copy} item={item} />}
@@ -190,7 +227,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         {book.copies.length > 1 && (
           <Section title={copiesOf(book)}>
             <div className="copies">
-              {copies.map((c) => {
+              {shown.map((c) => {
                 const place = library.placeOf(c);
                 const away = statusLine(c);
                 const shelf = place && (capital(shelfFirst(place.where.shelf)) || place.where.unit);
@@ -205,29 +242,11 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                 );
               })}
             </div>
-          </Section>
-        )}
-
-        {work.about && (
-          <Section title="About the book">
-            <About text={work.about} />
-            <p className="source">{ABOUT_BY[work.aboutBy ?? ''] ?? 'From Open Library'}</p>
-          </Section>
-        )}
-
-        <AskRow about={`book:${work.id}`} />
-
-        <Yours library={library} book={book} />
-
-        {(copy?.contents?.length ?? 0) > 0 && !inside && (
-          <Section title="In this volume">
-            <ul className="contents">
-              {copy!.contents!.map((w) => (
-                <li key={w}>
-                  <Link to={`/book/${w}`}>{library.works.get(w)?.title}</Link>
-                </li>
-              ))}
-            </ul>
+            {shown.length < copies.length && (
+              <button type="button" className="textlink" onClick={() => setAllCopies(true)}>
+                Show all {copies.length}
+              </button>
+            )}
           </Section>
         )}
 
@@ -373,19 +392,22 @@ function LastSeen({ copy }: { copy: Copy }) {
 }
 
 const STATUSES: [ReadStatus, string][] = [
-  ['unread', 'Not yet'],
   ['want', 'Want to read'],
   ['reading', 'Reading'],
   ['read', 'Read'],
   ['abandoned', 'Gave up'],
   ['not_for_me', 'Not for me'],
+  ['unread', 'Not read'],
 ];
 
+/** Three answers at first. The rest, with stars and notes, is there once you said something, or by the arrow. */
 function Yours({ library, book }: { library: Library; book: Book }) {
   const mine = library.reading(book.work.id);
   const others = library.data.people.filter((p) => p.id !== library.data.me);
   const [typed, setTyped] = useState<string>(); // until it is saved; otherwise the field shows what is known, also from another phone
   const work = book.work.id;
+  const [open, setOpen] = useState(false);
+  if (!open && ((mine?.status ?? 'unread') !== 'unread' || mine?.rating || mine?.notes)) setOpen(true); // and it stays, also when you take that back
   // Kept after a pause in typing, and on the way out: the phone's back button doesn't blur the field.
   const save = useRef(() => {});
   save.current = () => {
@@ -406,9 +428,9 @@ function Yours({ library, book }: { library: Library; book: Book }) {
     };
   }, []);
   return (
-    <Section title="You and this book">
-      <div className="choice choice--threes" role="group" aria-label="Have you read it?">
-        {STATUSES.map(([status, label]) => (
+    <section aria-label="You and this book">
+      <div className={`choice ${open ? 'choice--threes' : 'choice--first'}`} role="group" aria-label="Have you read it?">
+        {(open ? STATUSES : STATUSES.slice(0, 3)).map(([status, label]) => (
           <button
             key={status}
             type="button"
@@ -418,29 +440,38 @@ function Yours({ library, book }: { library: Library; book: Book }) {
             {label}
           </button>
         ))}
-      </div>
-      <div className="stars" role="group" aria-label="Your rating">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-label={plural(n, 'star')}
-            aria-pressed={(mine?.rating ?? 0) >= n}
-            onClick={() => void change({ kind: 'reading', work, rating: mine?.rating === n ? 0 : n })}
-          >
-            <Star />
+        {!open && (
+          <button type="button" aria-label="Stars, notes and more" aria-expanded={false} onClick={() => setOpen(true)}>
+            <ChevronDown aria-hidden />
           </button>
-        ))}
+        )}
       </div>
-      <textarea
-        id="notes"
-        value={typed ?? mine?.notes ?? ''}
-        onChange={(e) => setTyped(e.target.value)}
-        onBlur={() => save.current()}
-        placeholder="Notes to yourself"
-        aria-label="Your notes"
-        rows={2}
-      />
+      {open && (
+        <>
+          <div className="stars" role="group" aria-label="Your rating">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-label={plural(n, 'star')}
+                aria-pressed={(mine?.rating ?? 0) >= n}
+                onClick={() => void change({ kind: 'reading', work, rating: mine?.rating === n ? 0 : n })}
+              >
+                <Star />
+              </button>
+            ))}
+          </div>
+          <textarea
+            id="notes"
+            value={typed ?? mine?.notes ?? ''}
+            onChange={(e) => setTyped(e.target.value)}
+            onBlur={() => save.current()}
+            placeholder="Notes to yourself"
+            aria-label="Your notes"
+            rows={2}
+          />
+        </>
+      )}
       {others.flatMap((person) => {
         const state = library.reading(work, person.id);
         if (!state?.status || state.status === 'unread') return [];
@@ -453,7 +484,7 @@ function Yours({ library, book }: { library: Library; book: Book }) {
           </p>,
         ];
       })}
-    </Section>
+    </section>
   );
 }
 

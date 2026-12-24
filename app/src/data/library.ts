@@ -4,7 +4,7 @@ import { unlean } from '../lib/geometry';
 import { isbnIn } from '../lib/text';
 import { volumeOf } from '../lib/written';
 import { heldIn, runOf } from './types';
-import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Memory, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
+import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Memory, Reading, ReadStatus, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
 
 export interface Book {
   work: Work;
@@ -365,7 +365,16 @@ export class Library {
 
   /** What I am in the middle of. */
   get underway(): Book[] {
-    return this.data.states.filter((s) => s.user === this.data.me && s.status === 'reading').flatMap((s) => (this.copiesOf.has(s.work) ? (this.book(s.work) ?? []) : []));
+    return this.markedAs('reading');
+  }
+
+  /** What I want to read next. */
+  get wanted(): Book[] {
+    return this.markedAs('want');
+  }
+
+  private markedAs(status: ReadStatus): Book[] {
+    return this.data.states.filter((s) => s.user === this.data.me && s.status === status).flatMap((s) => (this.copiesOf.has(s.work) ? (this.book(s.work) ?? []) : []));
   }
 
   get lent(): { copy: Copy; book: Book }[] {

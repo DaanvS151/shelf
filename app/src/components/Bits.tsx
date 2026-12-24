@@ -110,7 +110,7 @@ function Mine({ of: { status, rating } }: { of: Reading }) {
 }
 
 /** A work in parts has more copies too, and then each of them says which part it is. */
-const inParts = ({ copies }: Book) => copies.length > 1 && copies.every((c) => c.volume);
+const inParts = ({ copies }: Book) => copies.every((c) => c.volume) && new Set(copies.map((c) => c.volume)).size > 1;
 export const partOfWork = (book: Book, copy?: Copy) => (copy?.volume && inParts(book) ? `Volume ${copy.volume}` : undefined);
 export const copiesOf = (book: Book) => `${book.copies.length} ${inParts(book) ? 'volumes' : 'copies'}`;
 

@@ -1491,6 +1491,10 @@
   :root[data-look='study'] .lens .finder__none {
     padding-block: 130px 108px;
   }
+  :root[data-look='study'] .lens .goodphoto {
+    width: min(100%, 300px, 40dvh - 150px); /* the words end above the roofs */
+    justify-self: center;
+  }
 }
 :root[data-look='study'] .finder__none h2 {
   font-size: 38px;
