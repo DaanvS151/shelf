@@ -55,13 +55,13 @@ export function lendTo(copy: Copy, to: string) {
   toast(`Lent to ${to}`, { action: { label: 'Undo', run: undo } });
 }
 
-/** "1 lent out, 2 in the house": what is on the page of that name (LentScreen). Nothing when every book is in its place. */
+/** "1 lent out, 2 taken out": what is on the page of that name (LentScreen). Nothing when every book is in its place. */
 export function awayLine(library: Library): string {
   const count = (status: Copy['status']) => library.data.copies.filter((c) => c.status === status).length;
   const parts: [number, string][] = [
     [library.aside.filter((c) => c.status === 'on_shelf').length, 'without a place'],
     [count('lent'), 'lent out'],
-    [count('out'), 'in the house'],
+    [count('out'), 'taken out'],
     [count('missing'), 'not seen in the last scan'],
   ];
   return parts.flatMap(([n, what]) => (n ? `${n} ${what}` : [])).join(', ');

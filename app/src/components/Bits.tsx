@@ -119,12 +119,14 @@ export function copiesLine(book: Book): string {
   const where = book.copies.map((copy, n) => (copy.status !== 'on_shelf' && statusLine(copy)) || (book.places[n] ? placeLine(book.places[n]) : 'no place yet'));
   if (new Set(where).size === 1) return `${copiesOf(book)}, ${where[0]}`;
   let said = ''; // the room that was named last
-  const short = where.map((at) => {
+  const short = [...new Set(where)].map((at) => {
     const [room, shelf] = at.split(' · ');
-    if (!shelf) return at;
-    if (room === said) return shelf;
+    const same = where.filter((other) => other === at).length;
+    const count = same > 1 ? ` (${same})` : '';
+    if (!shelf) return at + count;
+    if (room === said) return shelf + count;
     said = room;
-    return at;
+    return at + count;
   });
   return `${copiesOf(book)}: ${short.join(short.join().includes(', ') ? '; ' : ' and ')}`;
 }
