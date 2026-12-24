@@ -137,7 +137,7 @@ function reads(answer: () => Promise<unknown>, size = 100) {
   around.use = async (what) => (what === 'sample' ? Object.assign(async () => ({ text: JSON.stringify(await answer()), truncated: false }), { limits: async () => ({ images: { maxCount: 1 } }) }) : use(what));
   const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
   const pen = { drawImage: () => {}, putImageData: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => pixels(w, h), createImageData: pixels };
-  vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob([new Uint8Array(size)])) }) });
+  vi.stubGlobal('document', Object.assign(new EventTarget(), { createElement: () => ({ getContext: () => pen, toBlob: (done: (b: Blob) => void) => done(new Blob([new Uint8Array(size)])) }) }));
   vi.stubGlobal('createImageBitmap', async () => ({ width: 1600, height: 600, close: () => {} }));
   vi.stubGlobal('OffscreenCanvas', class {
     getContext = () => ({ drawImage: () => {} });
