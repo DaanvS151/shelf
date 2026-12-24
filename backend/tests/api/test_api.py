@@ -527,6 +527,17 @@ def test_a_barcode_nobody_knows_is_answered_from_the_cover(phone):
     assert book["verdict"] == "have"
 
 
+def test_a_number_is_known_once_the_front_of_its_book_was_photographed(phone):
+    phone.add_bookcase(START)
+    isbn, front = "9780060175405", {"photo": ("c.jpg", START.photo(ALL), "image/jpeg")}
+    phone.router.lens_books = []
+    assert phone.client.post("/api/lens", data={"isbn": isbn}, files=front).json()["books"] == []
+    phone.router.lens_books = [{"title": "Piranesi", "authors": ["Clarke"], "confidence": 0.9}]
+    phone.client.post("/api/lens", data={"number": isbn}, files=front)
+    (book,) = phone.client.post("/api/lens", data={"isbn": isbn}).json()["books"]
+    assert (book["title"], book["book"]["isbn"]) == ("Piranesi", isbn)
+
+
 def test_what_was_looked_up_stays_with_the_person(phone):
     phone.add_bookcase(START)
     phone.router.lens_books = [{"title": "Shantaram", "authors": ["Roberts"], "confidence": 0.9}]

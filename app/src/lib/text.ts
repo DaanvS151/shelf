@@ -117,3 +117,18 @@ export function isbnIn(typed: string): string | undefined {
   const sum = [...code].reduce((all, d, n) => all + (d === 'X' ? 10 : Number(d)) * (10 - n), 0);
   return sum % 11 ? undefined : `978${code.slice(0, 9)}${last(`978${code.slice(0, 9)}`)}`;
 }
+
+/** Who gave out the numbers that begin like this (backend metadata/isbn.py). */
+const PUBLISHERS: [start: string, name: string][] = [
+  ['9780624', 'Tafelberg'],
+  ['97807981', 'Human & Rousseau'],
+  ['978086486', 'David Philip'],
+  ['97814152', 'Penguin Random House South Africa'],
+  ['97814314', 'Jacana'],
+  ['97814853', 'Protea Boekhuis'],
+  ['97814859', 'Penguin Random House South Africa'],
+  ['978186842', 'Jonathan Ball'],
+  ['978186919', 'Protea Boekhuis'],
+];
+/** The South African publisher that a number belongs to, when that is one of the known ones. */
+export const publisherOf = (isbn: string) => PUBLISHERS.find(([start]) => isbn.startsWith(start))?.[1];

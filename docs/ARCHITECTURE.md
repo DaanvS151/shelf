@@ -42,7 +42,7 @@ flowchart LR
   end
   app -->|"https, over Tailscale"| server
   server -->|"when that fails, and<br/>there is a key"| cloud["Cloud model<br/>through OpenRouter"]
-  server --> sources["Open Library<br/>Wikidata"]
+  server --> sources["Open Library, Wikidata<br/>Google Books"]
   other["Another program"] -->|MCP| server
 ```
 
@@ -118,6 +118,11 @@ photo waits. The server looks again every 30 seconds, for as long as it takes, a
 "Waiting for the model at home to wake up" ([`jobs.py`](../backend/src/shelf/jobs.py)). So you can
 photograph with the model switched off. A photo is only given up when a model did answer and it went
 wrong three times. Then the app offers "Try again".
+
+**Stopping halfway.** "Stop this scan" asks one question: keep what was read, or throw the scan away.
+Kept, the scan is settled with the photos that were read; the others stay with it and can be read
+later. From that moment no photo of it is read any more, and an answer that was still on its way is
+thrown away.
 
 **Which shelf is it?** The photo is compared with the wide photo of each bookcase: points that look
 the same in both (SIFT), and at least twelve of them that agree on one perspective
@@ -464,15 +469,24 @@ last part Open Library and Wikidata get eight seconds; after that the answer com
 barcode is recognised by the phone, and needs no model as long as our own shelves or the catalogue
 know its number.
 
-School books and books of small publishers are often in no open catalogue. Then the server goes on
-looking, in this order:
+A barcode goes from our own shelves, to the books that were photographed earlier, to Open Library and
+Google Books together. When those two say something quite different about a number, neither is
+believed. School books and books of small publishers are often in no catalogue. Then the server goes
+on looking, in this order:
 
 1. If there is a photo, the model reads which book the barcode is on, and that title is looked up.
 2. If that gives nothing, a model of the role `librarian` that may search the web (`web_search: true`)
    looks for the number. Only the number goes along, and the name of the publisher or series beside
    it. It gets 45 seconds. Without such a model this step is left out.
-3. If nobody knows, the answer is empty, and the app says so and asks for the front cover. If the
-   model couldn't be reached, the app says that, and that the title can be typed.
+3. If nobody knows, the answer is empty, and the app says so and asks for the front cover. The number
+   is kept with what is read on that photo ([`services/looks.py`](../backend/src/shelf/services/looks.py)),
+   so the same barcode is known the next time, also when the book wasn't added. If the model couldn't
+   be reached, the app says that, and that the title can be typed.
+
+**Typing instead** ([`TypedScreen`](../app/src/screens/TypedScreen.tsx)) gives the same answers to a
+title, a writer or an ISBN. Our own books come out of the copy on the phone
+([`lib/typing.ts`](../app/src/lib/typing.ts)), so they are there with every letter and without a
+connection. Only what isn't among them is looked up.
 
 The scanned number stays with the book that is added, also when the record that was found is of
 another edition (`isbn` in `BookCandidate`). So the second scan knows it at once, from our own
@@ -718,8 +732,8 @@ answer again, without a model. That doesn't work for the librarian, whose answer
   the librarian from memory", and a book it doesn't know gets none.
 
 Both sources are asked at a steady pace, and faster if `SHELF_CONTACT` has an e-mail address. All
-answers are kept in the database. There is an adapter for Google Books as well, which isn't
-connected.
+answers are kept in the database. Google Books is only asked for somebody who waits: see
+[The lens](#the-lens).
 
 ## Work in the background
 
@@ -747,7 +761,8 @@ in once with a link or QR code that works one time, for 24 hours. The owner make
 
 What leaves the house:
 
-- titles, authors and ISBNs, to Open Library and Wikidata. The server asks for them, but covers in a
+- titles, authors and ISBNs, to Open Library and Wikidata, and to Google Books when somebody looks up
+  a barcode or a title that Open Library may not have. The server asks for them, but covers in a
   list of search results are fetched by the phone itself;
 - photos, and questions together with the catalogue, to the cloud model, but only when the local one
   doesn't answer;

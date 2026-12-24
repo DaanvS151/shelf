@@ -18,7 +18,7 @@ It runs on a computer at home. The family uses it on their phones, as an app tha
 keeps working without a connection. Reading spines and answering questions is done by a language
 model: the one on the same computer first. A cloud model steps in when that one doesn't answer, but
 only if you gave it a key. What the app knows about books comes from open sources, Open Library and
-Wikidata.
+Wikidata. Google Books helps out with a barcode or a title they don't know.
 
 There are two ways to run it:
 
@@ -208,7 +208,7 @@ backend/                the server: FastAPI, SQLAlchemy, Postgres
   src/shelf/pipeline      from a photo to known books
   src/shelf/imaging       finding a photo in the bookcase, straightening, cutting out spines
   src/shelf/ai            the models by role; reader, checker, librarian and lens
-  src/shelf/metadata      Open Library, Wikidata, comparing titles
+  src/shelf/metadata      Open Library, Wikidata, Google Books, comparing titles
   src/shelf/domain        comparing shelves, geometry, names of shelves
   src/shelf/db            the tables
   src/shelf/eval          comparing models on the sample photos

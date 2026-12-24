@@ -1,10 +1,10 @@
 """Book metadata: ISBN handling, open metadata sources, fuzzy matching and resolution.
 
 Sources: Open Library (search, editions, descriptions, covers), Wikidata (series and
-reading order) and, optionally, Google Books. All are reached through one shared
-``httpx.AsyncClient`` (see :func:`create_http_client`) and combined by
-:class:`MetadataResolver`. None of the adapters has been verified against the live APIs
-yet; see each module's docstring.
+reading order) and Google Books, for somebody who waits with a barcode or a title. All
+are reached through one shared ``httpx.AsyncClient`` (see :func:`create_http_client`) and
+combined by :class:`MetadataResolver`. See each module's docstring for what the source
+really answers.
 """
 
 from shelf.metadata.base import (
@@ -18,7 +18,7 @@ from shelf.metadata.base import (
     SourceHttp,
     create_http_client,
 )
-from shelf.metadata.googlebooks import GoogleBooksSource
+from shelf.metadata.googlebooks import GoogleBooksSource, GoogleFeedSource
 from shelf.metadata.isbn import extract_isbns, normalize_isbn, to_isbn10, to_isbn13
 from shelf.metadata.matching import dedupe_candidates, rank_candidates
 from shelf.metadata.openlibrary import OpenLibrarySource
@@ -30,6 +30,7 @@ __all__ = [
     "BookQuery",
     "DescriptionSource",
     "GoogleBooksSource",
+    "GoogleFeedSource",
     "InMemoryCache",
     "MetadataResolver",
     "MetadataSource",

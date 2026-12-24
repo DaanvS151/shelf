@@ -186,7 +186,7 @@ function More({ library }: { library: Library }) {
         )}
         {about && (
           <p className="hint about-line">
-            {PREVIEW ? 'Shelf, preview.' : `Shelf ${about.version}. Books are read by ${about.models.reader ?? 'the server'}.`} Book data from Open Library and Wikidata.
+            {PREVIEW ? 'Shelf, preview.' : `Shelf ${about.version}. Books are read by ${about.models.reader ?? 'the server'}.`} Book data from Open Library, Wikidata and Google Books.
           </p>
         )}
       </div>

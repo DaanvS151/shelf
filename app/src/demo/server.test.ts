@@ -267,7 +267,9 @@ describe('a barcode', () => {
     expect(asked[0]).toContain('9781485701156 book');
     expect(asked[0]).not.toMatch(/Dune|Home|Reader/);
 
-    // Once it is on the shelf, its number is enough.
+    // The second time its number is enough, also when it isn't on a shelf.
+    expect((await send('POST', '/api/lens', form({ isbn: '9781485701156' }))).body).toMatchObject({ books: [{ title: workbook.title, verdict: 'new', book: { isbn: '9781485701156' } }] });
+    expect(asked).toHaveLength(1);
     await change({ kind: 'add_book', book: (body as { books: { book: Record<string, unknown> }[] }).books[0].book, shelf: 'top' });
     expect((await send('POST', '/api/lens', form({ isbn: '9781485701156' }))).body).toMatchObject({ books: [{ title: workbook.title, verdict: 'have' }] });
     expect(asked).toHaveLength(1);

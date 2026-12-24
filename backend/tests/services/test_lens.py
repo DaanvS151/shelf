@@ -365,12 +365,13 @@ async def test_nothing_readable_in_the_photo(lens, web):
 
 
 @pytest.mark.parametrize("code", [None, "9781485701156"])
-async def test_a_model_that_fails_is_explained_in_words(lens, code):
+async def test_a_model_that_fails_is_explained_in_words(lens, code, monkeypatch):
+    monkeypatch.setattr("shelf.services.looks.by_number", lambda *_: None)
     lens.router = Reader(error=ModelHTTPError(502, "home-model", "out of memory"))
     room = SimpleNamespace(current=lambda library, user: SimpleNamespace(view=our_library()))
     app = create_app(Settings())
     app.dependency_overrides = {
-        get_services: lambda: SimpleNamespace(lens=lens),
+        get_services: lambda: SimpleNamespace(lens=lens, sessions=None),
         get_reading_room: lambda: room,
         get_visitor: lambda: SimpleNamespace(library_id=uuid.uuid4(), user_id=uuid.uuid4()),
     }
@@ -463,6 +464,45 @@ async def test_a_number_is_looked_up_on_the_web_without_a_photo_too(lens):
 async def test_a_page_about_another_number_is_no_answer(lens):
     lens.router = Reader(web=[seen("Emma", "Jane Austen", isbn=EMMA)])
     assert await lens.check_isbn(WORKBOOK, our_library()) == []
+
+
+async def test_the_publisher_in_the_number_helps_to_find_it(lens):
+    lens.router = Reader(web=[])
+    assert await lens.check_isbn("9780798100007", our_library()) == []
+    assert "Human & Rousseau" in lens.router.searched[0]
+
+
+async def test_what_was_found_behind_a_number_before_is_known_at_once(lens, web):
+    """The front was photographed after it, and nobody has to do that twice."""
+    lens.router = Reader(error=RuntimeError("no need to ask"))
+    before = {"title": WORKBOOK_TITLE, "authors": ["A. Botha"], "verdict": "new"}
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), photo(), before)
+    assert (answer["title"], answer["book"]["isbn"]) == (WORKBOOK_TITLE, WORKBOOK)
+    before = {"title": "Dune", "authors": ["Frank Herbert"], "book": {"isbn": WORKBOOK}}
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library(), None, before)
+    assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
+    assert not any("/isbn/" in r.url.path for r in web.requests)
+
+
+@pytest.mark.parametrize(
+    ("other", "title"),
+    [
+        (BookCandidate(source="b", title="Plant Care", authors=["P. Fern"]), None),
+        (BookCandidate(source="b", title="Emma: A Novel", authors=[]), "Emma"),
+        (BookCandidate(source="b", title="Die Buurmeisie", authors=["Jane Austen"]), "Emma"),
+    ],
+    ids=["another book", "the same one", "in translation"],
+)
+async def test_two_catalogues_that_disagree_give_no_book(lens, other, title):
+    class Both:
+        async def resolve(self, query, *, limit=None):
+            books = [BookCandidate(source="a", title="Emma", authors=["Jane Austen"]), other]
+            return [b.model_copy(update={"isbn13": [EMMA], "score": 1}) for b in books]
+
+    lens.resolver = Both()
+    assert [a["title"] for a in await lens.check_isbn(EMMA, our_library())] == [title][
+        : bool(title)
+    ]
 
 
 async def test_a_number_nobody_can_find_stays_unknown(lens):

@@ -50,6 +50,21 @@ def keep(
         )
 
 
+def by_number(
+    sessions: sessionmaker[Session], library_id: uuid.UUID, isbn: str
+) -> dict[str, Any] | None:
+    """The book that somebody here found behind this number before. The latest answer counts: when
+    the first one was wrong, they photographed the front after it."""
+    with sessions() as db:
+        books = db.scalar(
+            select(Look.books)
+            .where(Look.library_id == library_id, Look.isbn == isbn)
+            .order_by(Look.created_at.desc())
+            .limit(1)
+        )
+    return books[0] if books and len(books) == 1 else None
+
+
 def told(db: Session, visitor: Visitor) -> list[dict[str, Any]]:
     return [
         {

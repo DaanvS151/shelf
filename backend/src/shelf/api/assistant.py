@@ -72,13 +72,15 @@ async def lens(
     visitor: VisitorDep,
     photo: Annotated[UploadFile | None, File()] = None,
     isbn: Annotated[str | None, Form()] = None,
+    number: Annotated[str | None, Form()] = None,
     wanted: Annotated[str | None, Form()] = None,
 ) -> dict[str, Any]:
     """Which books are in this photo (or behind this barcode), and do we have them?
 
     With both, the photo is only read when no catalogue knows the barcode, and then tells which
-    book the barcode is on. ``wanted`` is the book of ours that somebody is looking for on this
-    shelf.
+    book the barcode is on. ``number`` is a barcode nobody knew, of the book whose front is in this
+    photo: whoever scans it next time gets this answer. ``wanted`` is the book of ours that somebody
+    is looking for on this shelf.
     """
     if not isbn and photo is None:
         raise HTTPException(422, "Send a photo or an ISBN")
@@ -87,7 +89,10 @@ async def lens(
     data = await photo_bytes(photo) if photo is not None else None
     try:
         if isbn:
-            books = await services.lens.check_isbn(isbn, edition.view, data)
+            before = await asyncio.to_thread(
+                looks.by_number, services.sessions, visitor.library_id, isbn
+            )
+            books = await services.lens.check_isbn(isbn, edition.view, data, before)
         else:
             books = await services.lens.look(data or b"", edition.view, wanted)
     except ValueError as exc:
@@ -96,9 +101,10 @@ async def lens(
         logger.warning("the lens could not read a photo: %r", exc)
         raise HTTPException(409, UNKNOWN_NUMBER.format(isbn) if isbn else NO_READER) from exc
     if books and not wanted:  # looking for a book of ours on a shelf is no question about a book
+        code = isbn or (number if len(books) == 1 else None)
         try:
             await asyncio.to_thread(
-                looks.keep, services.sessions, services.storage, visitor, books, isbn, data
+                looks.keep, services.sessions, services.storage, visitor, books, code, data
             )
         except Exception:  # the answer counts, also when it can't be written down
             logger.exception("what the lens saw could not be kept")

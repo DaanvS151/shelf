@@ -82,6 +82,12 @@ export async function keep(books: Verdict[], isbn?: string, photo?: Blob) {
   void send(all, look);
 }
 
+/** The book that was found behind this number before. The latest answer counts: when the first one was wrong, they photographed the front after it. */
+export async function behind(isbn: string): Promise<Verdict | undefined> {
+  const look = latest(await here()).find((l) => l.isbn === isbn);
+  return look?.books.length === 1 ? look.books[0] : undefined;
+}
+
 /** The latest first. What another phone looked up is there too, and what it deleted isn't. */
 export async function told(): Promise<LookedUp[]> {
   const all = await here();

@@ -46,6 +46,14 @@ describe('a book we have', () => {
     expect(said(told.say)).toMatch(/^You have Dune\. You have 2 copies\. It's in the study/);
   });
 
+  it('is another edition when both have a number, and the numbers differ', () => {
+    const line = (isbn: string | undefined, book: Verdict['book']) => tell(seen('have', { copies: ['c1'], book }), library([dune({ isbn })], [onShelf('c1')])).line;
+    expect(line('9780441172719', { isbn: '9780441013593' })).toBe('Yours is another edition · Study · middle, 3rd shelf');
+    expect(line('9780441172719', { isbn: '0-441-17271-7' })).toBe('Study · middle, 3rd shelf');
+    expect(line(undefined, { isbn: '9780441013593' })).toBe('Study · middle, 3rd shelf');
+    expect(line('9780441172719', undefined)).toBe('Study · middle, 3rd shelf');
+  });
+
   it('that has no place is still ours', () => {
     expect(said(tell(seen('have', { copies: ['c1'] }), library([dune()], [])).say)).toBe('You have Dune.');
   });
