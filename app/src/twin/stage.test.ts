@@ -89,6 +89,7 @@ describe('a room', () => {
 
   it('is not replaced by a plain one when the connection drops', async () => {
     vi.mocked(plainRoom).mockClear();
+    vi.stubGlobal('addEventListener', () => {});
     await expect(show(() => Promise.reject(new TypeError('Failed to fetch')))).rejects.toThrow('Failed to fetch');
     await expect(show(async () => new Response('', { status: 502 }))).rejects.toThrow('502');
     expect(plainRoom).not.toHaveBeenCalled();

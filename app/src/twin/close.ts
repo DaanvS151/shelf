@@ -8,6 +8,7 @@ import { LinearFilter, SRGBColorSpace, Texture, Vector2, WebGLRenderTarget, type
 import type { Id } from '../data/types';
 import type { Books } from './books';
 import { bytes } from '../api';
+import { later } from '../lib/patient';
 import { meanOf } from './exposure';
 
 const HALF = 2048;
@@ -210,10 +211,3 @@ export class CloseUps {
     this.target.dispose();
   }
 }
-
-/** So many milliseconds from now, or once there is a connection again. */
-const later = (ms: number) =>
-  new Promise<unknown>((go) => {
-    setTimeout(go, ms);
-    addEventListener('online', go, { once: true });
-  });

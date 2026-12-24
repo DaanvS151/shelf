@@ -1,6 +1,7 @@
 /** The room round a bookcase: an empty shell, made in Blender from the room's description (see /twin), and its light. */
 import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Group, Matrix4, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import type { Point, Unit } from '../data/types';
+import { patient } from '../lib/patient';
 import { carcassOf, sameShelves } from './carcass';
 import { openUp, type Opening } from './hours';
 import { colour3, LIGHT, moods, nothing, type Mirrored, type Moods } from './light';
@@ -390,7 +391,7 @@ export function surface(mood: Moods, name: string, options: Finish): ShaderMater
 export class NoSuchRoom extends Error {}
 
 export async function fetched(url: string, signal: AbortSignal) {
-  const response = await fetch(url, { signal });
+  const response = await patient(() => fetch(url, { signal }), signal, [700]);
   // The server answers an address it doesn't know with the app itself.
   if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) throw new NoSuchRoom(url);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);

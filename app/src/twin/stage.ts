@@ -24,6 +24,7 @@ import { Body, leaned, type Whole } from './body';
 import { along, between, clamp, framedView, heightOf, middle, mix, onCase, reach, seenFrom, sightAt, smooth, SPINES, type Pose, type Sight, type Three } from './place';
 import { mind } from './plainer';
 import { broke, missed, note } from '../lib/diary';
+import { patient } from '../lib/patient';
 import { placeFrom } from './plan';
 import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
 import { Settle } from './settle';
@@ -252,7 +253,11 @@ export class Stage {
     this.passes = undefined;
     this.hour = this.aimed;
     room.light.set(this.hour);
-    this.furniture = new Things(room, signal);
+    const furnished = () => {
+      this.stirred = this.restocked = true;
+      this.wake();
+    };
+    this.furniture = new Things(room, signal, furnished);
     this.scene.add(this.furniture.group);
     this.drift = SETTLES;
     this.arrange(this.order, false);
@@ -260,10 +265,7 @@ export class Stage {
     this.body.stands = 'first';
     this.home('first', true);
     this.wake();
-    const things = this.furniture.furnish(canMake).then(() => {
-      this.stirred = this.restocked = true;
-      this.wake();
-    });
+    const things = this.furniture.furnish(canMake).then(furnished);
     const ornaments = this.furnish();
     void ornaments.then(() => this.guests).then(() => this.polish(room));
     await Promise.race([Promise.all([things, ornaments]), new Promise((go) => setTimeout(go, FURNISHED))]);
@@ -332,7 +334,7 @@ export class Stage {
         this.wake();
       };
       try {
-        const makes = await maker(placed.spec.kind);
+        const makes = await patient(() => maker(placed.spec.kind), signal, [700, 2500]);
         if (signal.aborted || this.gone) return kit.dispose();
         const [x, y, z] = placed.at;
         const [wide, high] = placed.spec.size;

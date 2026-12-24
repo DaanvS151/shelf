@@ -5,6 +5,7 @@
  */
 import { AdditiveBlending, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix4, Box3, Mesh, MeshBasicMaterial, MeshMatcapMaterial, Quaternion, Ray, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three';
 import { broke } from '../lib/diary';
+import { later, patient } from '../lib/patient';
 import type { Block } from './glow';
 import { fetched, finishes, footOf, lampsOf, placeOf, shapes, surface, type RoomModel, type ShapeFile, type ThingAt } from './room';
 
@@ -24,22 +25,43 @@ export class Things {
   private readonly made = new Map<string, { group: Group; blocks: ThingFile['blocks']; rods?: ThingFile['rods'] }>();
   private gone = false;
 
-  constructor(private readonly room: RoomModel, private readonly signal: AbortSignal) {}
+  /** `late` hears of what arrives after the room was shown. */
+  constructor(private readonly room: RoomModel, private readonly signal: AbortSignal, private readonly late = () => {}) {}
 
   /** Brings in the ones that aren't living ornaments (`others`), and puts them in their places. */
   async furnish(others: (kind: string) => boolean) {
+    const missing: ThingAt[] = [];
     await Promise.all(
       this.room.things
         .filter((t) => !others(t.kind) && !this.made.has(t.id) && !this.room.plan.unseen?.things?.includes(t.id))
         .map((t) =>
           this.make(t).catch((e: unknown) => {
-            if (this.signal.aborted) return;
-            console.warn(t.kind, e); // the room is fine without it
-            broke(e, `a thing in the room, ${t.kind}`);
+            if (e instanceof TypeError) missing.push(t); // the connection dropped
+            else this.without(t, e);
           }),
         ),
     );
     this.place();
+    void this.bring(missing);
+  }
+
+  /** The room is there without them; they come in as soon as they can. */
+  private async bring(missing: ThingAt[]) {
+    const bring = async (t: ThingAt) => {
+      await later(2000);
+      if (this.signal.aborted) return;
+      await patient(async () => this.made.has(t.id) || this.make(t), this.signal, [4000, 10_000, 30_000, 60_000]);
+      if (this.gone) return;
+      this.place();
+      this.late();
+    };
+    await Promise.all(missing.map((t) => bring(t).catch((e: unknown) => this.without(t, e))));
+  }
+
+  private without(t: ThingAt, e: unknown) {
+    if (this.signal.aborted) return;
+    console.warn(t.kind, e); // the room is fine without it
+    broke(e, `a thing in the room, ${t.kind}`);
   }
 
   private async make(thing: ThingAt) {
