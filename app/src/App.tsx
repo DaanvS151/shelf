@@ -20,6 +20,7 @@ import { useRoom } from './lib/persona';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
 import { useAnswerWaits } from './lib/talk';
+import { started } from './lib/watch';
 import { askHome } from './lib/voice';
 import { BookScreen } from './screens/BookScreen';
 import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
@@ -36,6 +37,7 @@ const ScanSessionScreen = lazy(loadScan);
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
 const NewPlaceScreen = lazy(() => import('./screens/NewPlaceScreen'));
 const MoreScreens = lazy(() => import('./screens/MoreScreens'));
+const ProblemsScreen = lazy(() => import('./screens/ProblemsScreen'));
 
 // In a shop there is often no signal, so this one is here before anybody asks for it.
 addEventListener('load', () => ahead(loadLens));
@@ -63,7 +65,7 @@ export function App() {
     return () => clearTimeout(later);
   }, [phase]);
   // The words of the preview while it fetches the library stand in index.html, to be there before this script.
-  useEffect(() => (phase === 'starting' ? undefined : document.getElementById('opening')?.remove()), [phase]);
+  useEffect(() => (phase === 'starting' ? undefined : (started(), document.getElementById('opening')?.remove())), [phase]);
 
   if (route.name === 'join') return <JoinScreen link={route.hash} />;
   if (phase === 'starting') return <div className="app" />;
@@ -144,6 +146,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'wishes':
     case 'people':
       return <MoreScreens library={library} which={name} add={query.get('add') ?? undefined} />;
+    case 'problems':
+      return <ProblemsScreen />;
     default:
       return <Lost />;
   }
@@ -155,7 +159,7 @@ const TABS = [
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
   { to: '/ask', label: 'Librarian', names: ['ask', 'librarians'] },
   { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'scan'] },
-  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent'] },
+  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'wishes', 'people', 'lent', 'problems'] },
 ];
 /** Under which tab each screen in the history was opened, and which one is lit now. */
 const tabs: string[] = [];

@@ -1934,6 +1934,58 @@ li.is-marked .chip {
 .section > p + .sets {
   margin-top: 14px;
 }
+.problems {
+  display: grid;
+}
+.problems li {
+  border-bottom: 1px solid var(--line);
+}
+.problems summary {
+  display: grid;
+  align-content: center;
+  min-height: 60px;
+  padding: 9px 0;
+  line-height: 1.35;
+  cursor: pointer;
+  list-style: none;
+}
+.problems summary::-webkit-details-marker {
+  display: none;
+}
+.problems summary b {
+  font-weight: 600;
+}
+.problems summary span {
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.problems dl {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.problems dl > div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+}
+.problems dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+details.more--tall > summary {
+  padding: 12px 0;
+}
+.sets.sets--below {
+  margin-top: 14px;
+}
+.switch.switch--first {
+  padding-top: 0;
+  border-top: 0;
+}
 .about-line {
   text-wrap: pretty;
 }

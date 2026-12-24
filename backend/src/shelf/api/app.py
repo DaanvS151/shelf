@@ -20,7 +20,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.routing import Route
 
 from shelf import __version__
-from shelf.api import assistant, auth, library, scans
+from shelf.api import assistant, auth, library, phone_log, scans
 from shelf.api.body_limit import BodyLimit
 from shelf.api.deps import ServicesDep, VisitorDep
 from shelf.api.headers import SafeHeaders
@@ -130,6 +130,7 @@ def create_app(settings: Settings | None = None, **parts: Any) -> FastAPI:
     app.include_router(library.media)
     app.include_router(scans.router)
     app.include_router(assistant.router)
+    app.include_router(phone_log.router)
 
     def known(token: str) -> Visitor | None:
         with app.state.services.sessions.begin() as db:

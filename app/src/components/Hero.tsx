@@ -4,6 +4,7 @@ import { picture } from '../api';
 import { useSharp } from '../lib/sharp';
 import type { Library } from '../data/library';
 import type { Unit } from '../data/types';
+import { broke, factsOf, missed, note } from '../lib/diary';
 import { project } from '../lib/geometry';
 import { atRest, typing, useSize } from '../lib/hooks';
 import { ahead, loadExplore } from '../lib/parts';
@@ -141,7 +142,8 @@ function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLEle
       if (!wanted || mine.current) return;
       try {
         mine.current = take(hooks, Made);
-      } catch {
+      } catch (error) {
+        note('refused', { what: '3D', why: factsOf(error).says ?? factsOf(error).what });
         return; // no 3D here: the picture does
       }
       const { stage, canvas } = mine.current;
@@ -149,7 +151,7 @@ function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLEle
       canvas.addEventListener('webglcontextlost', dark);
       place.append(canvas);
       stage.asPicture(latest.current);
-      showUnit(mine.current, library, unit, true).catch(console.warn);
+      showUnit(mine.current, library, unit, true).catch((error: unknown) => (console.warn(error), broke(error, 'the room at home')));
       if (Made) look(); // it took a moment to come, and they may have scrolled on
     };
     const begin = () => {
@@ -160,7 +162,7 @@ function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLEle
     };
     const fetch = () => {
       ahead(loadExplore);
-      void import('../twin/stage').then(({ Stage }) => start(Stage), () => undefined);
+      void import('../twin/stage').then(({ Stage }) => start(Stage), missed('the 3D part'));
     };
     const end = () => {
       wanted = leaned = false;

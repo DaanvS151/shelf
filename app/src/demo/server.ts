@@ -7,13 +7,14 @@
 import type { Device, Scan, SpineSheet, Verdict } from '../api';
 import type { Library } from '../data/library';
 import { deviceName } from '../lib/device';
+import { askedFor, broke, missed, note as writeDown } from '../lib/diary';
 import { dress } from '../lib/look';
 import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
 import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
 import { choices } from './choices';
-import { canSearch, claude, explain, listed } from './claude';
+import { canSearch, claude, explain, isClaudes, listed, Trouble } from './claude';
 import { bothWays, load, sheet } from './image';
 import { check, look, smaller } from './lens';
 import * as looks from './looks';
@@ -75,9 +76,9 @@ async function start(): Promise<Server> {
       dress();
       return starting && renew();
     })
-    .catch(() => undefined);
+    .catch(missed('the choices with the account'));
   // The first screen begins with one of these pictures, so they are there before it. Without them it does with less.
-  const views = open('./data/views.bin').catch(() => undefined);
+  const views = open('./data/views.bin').catch(missed('the pictures of the rooms'));
   const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra'), views]);
   stock(extra.apart);
   let quiet = true;
@@ -172,6 +173,9 @@ export async function handle(path: string, init: RequestInit = {}): Promise<Resp
     return await answer(path, init);
   } catch (error) {
     if ((error as Error).name === 'AbortError') throw error;
+    // What Claude has trouble with is written down where it is asked (claude.ts).
+    if (error instanceof Refusal) writeDown('answer', { what: askedFor(path), why: 'refused' });
+    else if (!(error instanceof Trouble) && !isClaudes(error)) broke(error, askedFor(path));
     return json({ detail: explain(error).message }, error instanceof Refusal ? 409 : 400);
   }
 }
@@ -283,7 +287,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const read = photo && (() => look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined));
       const books = isbn ? await barcode(isbn, library, photo, read) : ((await read?.()) ?? []);
       // Looking for a book of ours on a shelf is no question about a book. The answer counts, also when it can't be kept.
-      if (books.length && !word('wanted')) await looks.keep(books, isbn, photo).catch(() => undefined);
+      if (books.length && !word('wanted')) await looks.keep(books, isbn, photo).catch(missed('keeping what was looked up'));
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'GET looks':

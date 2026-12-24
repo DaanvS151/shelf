@@ -13,6 +13,8 @@
  *
  * A room or a photo that is looked at from closer by is marked `data-closer`, until it is all in view again.
  */
+import { note } from './diary';
+
 type Spot = Pick<Touch, 'clientX' | 'clientY'>;
 
 /** Fingers tremble. A browser waits longer than this before it does something. */
@@ -79,7 +81,9 @@ export function guardZoom(page = document.documentElement) {
     const together = widest === apart(from) && apart(to) < widest * 0.75;
     from = [];
     const { target } = e.changedTouches[0] ?? e;
-    loose(together && !(target as Element).closest?.('[data-closer]'));
+    const stuck = together && !(target as Element).closest?.('[data-closer]');
+    if (stuck) note('zoom', { why: 'fingers came together' }); // whoever does that may have a page that is too large
+    loose(stuck);
   };
   window.addEventListener('touchstart', start, { capture: true, passive: true });
   window.addEventListener('touchmove', move, { capture: true, passive: false }); // or it could not be stopped

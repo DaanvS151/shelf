@@ -1,6 +1,7 @@
 /** The phone's camera inside the app: live view, sharp stills, the torch, and another way in without one. */
 import { Flashlight, FlashlightOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
+import { factsOf, missed, note } from '../lib/diary';
 import { photosIn } from '../lib/files';
 
 export interface Camera {
@@ -60,17 +61,22 @@ export function useCamera(): Camera {
         setTorch(track.getCapabilities?.().torch ? false : undefined);
         if (video.current) {
           video.current.srcObject = found;
-          await video.current.play().catch(() => undefined);
+          await video.current.play().catch(missed('the picture of the camera'));
         }
         setState('on');
-      } catch {
-        if (!gone) setState('none'); // refused, or there is no camera
+      } catch (error) {
+        if (gone) return;
+        note('refused', { what: 'camera', why: factsOf(error).what });
+        setState('none'); // refused, or there is no camera
       }
     };
     // The camera belongs to whoever is on screen; give it back when the app isn't.
     const onVisibility = () => (document.hidden ? close() : void open());
     void open();
-    const waited = setTimeout(() => setState((now) => (now === 'starting' ? 'none' : now)), PATIENCE * 1000);
+    const waited = setTimeout(() => {
+      if (!stream.current && !gone && !document.hidden) note('refused', { what: 'camera', why: 'no answer', seconds: PATIENCE });
+      setState((now) => (now === 'starting' ? 'none' : now));
+    }, PATIENCE * 1000);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       gone = true;
@@ -97,8 +103,8 @@ export function useCamera(): Camera {
         const sensor = new window.ImageCapture(track);
         const { imageWidth, imageHeight } = await sensor.getPhotoCapabilities();
         return await sensor.takePhoto({ imageWidth: imageWidth?.max, imageHeight: imageHeight?.max });
-      } catch {
-        /* some phones refuse; the live view is still a good photo */
+      } catch (error) {
+        note('photo', { what: 'the sharp photo', why: factsOf(error).what }); // some phones refuse; the live view is still a good photo
       }
     }
     const canvas = document.createElement('canvas');
@@ -160,6 +166,7 @@ export function PhotoInput({ onPhotos, from = 'photos', multiple = false, heicTo
       className="unseen"
       onClick={({ currentTarget: input, timeStamp }) => {
         if (from === 'photos') return;
+        if (inVain) note('refused', { what: 'camera app', why: 'no photo came' });
         if (inVain) input.removeAttribute('capture');
         else input.setAttribute('capture', 'environment');
         inVain = true;

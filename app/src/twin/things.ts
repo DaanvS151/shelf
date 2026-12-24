@@ -4,6 +4,7 @@
  * shadow follow from that (probes.ts, glow.ts, sun.ts), so moving one is a change of numbers.
  */
 import { AdditiveBlending, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix4, Box3, Mesh, MeshBasicMaterial, MeshMatcapMaterial, Quaternion, Ray, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three';
+import { broke } from '../lib/diary';
 import type { Block } from './glow';
 import { fetched, finishes, footOf, lampsOf, placeOf, shapes, surface, type RoomModel, type ShapeFile, type ThingAt } from './room';
 
@@ -32,7 +33,9 @@ export class Things {
         .filter((t) => !others(t.kind) && !this.made.has(t.id) && !this.room.plan.unseen?.things?.includes(t.id))
         .map((t) =>
           this.make(t).catch((e: unknown) => {
-            if (!this.signal.aborted) console.warn(t.kind, e); // the room is fine without it
+            if (this.signal.aborted) return;
+            console.warn(t.kind, e); // the room is fine without it
+            broke(e, `a thing in the room, ${t.kind}`);
           }),
         ),
     );

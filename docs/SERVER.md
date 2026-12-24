@@ -280,6 +280,21 @@ docker compose logs --tail 60 app
 
 `docker compose restart` never harms the library.
 
+### What went wrong on a phone
+
+Each phone keeps a log of what goes wrong: errors, slow or failed answers, photos that weren't read,
+the camera refused, a 3D room that is slow. It hands that to the server, where it stays for sixty
+days. This shows it, first a summary for each kind and then the lines:
+
+```powershell
+docker compose exec app shelf log
+docker compose exec app shelf log --days 30 --kind answer
+```
+
+There are never titles, questions, answers, names, notes or photos in it. It does say which phone,
+by the name under More, **People and phones**. On the phone itself it is under More, **Problems on
+this phone**, where it can be cleared, here as well, and switched off.
+
 ## What never to do
 
 **Don't put it on the open internet:** no `tailscale funnel`, and no open port in the router. With

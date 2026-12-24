@@ -3,6 +3,8 @@
  * size of a list, and the full ones of a shelf when somebody looks at them (see backend preview.py).
  */
 
+import { broke } from '../lib/diary';
+
 interface Kept {
   data: Blob;
   url?: string;
@@ -16,7 +18,8 @@ export async function again<T>(work: () => Promise<T>): Promise<T> {
   for (let n = 0; ; n++) {
     try {
       return await work();
-    } catch {
+    } catch (error) {
+      if (n === 1) broke(error, 'fetching the library'); // the first time may be a hiccup
       await new Promise<unknown>((next) => {
         const timer = setTimeout(next, (PAUSES[n] ?? PAUSES.at(-1)!) * 1000);
         window.addEventListener('online', () => (clearTimeout(timer), next(undefined)), { once: true });

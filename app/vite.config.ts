@@ -1,9 +1,20 @@
+import { execFileSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const WALL = '#36566f'; // the same blue as --wall in src/styles/base.css
 const SERVER = process.env.SHELF_SERVER ?? 'http://127.0.0.1:8000';
+
+/** Which version of the app this is, for the log of problems (src/lib/watch.ts). In a container there is no git to ask. */
+const version = () => {
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: import.meta.dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return '';
+  }
+};
+process.env.VITE_BUILD ??= version();
 
 /** The preview is a page on claude.ai, which wants to know in words what a page is. */
 const describe: Plugin = {

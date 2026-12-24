@@ -1,5 +1,6 @@
 /** One screen that can't be drawn, or can't be fetched, doesn't take the rest of the app with it. `whole`: it is the app itself. */
 import { Component, type ReactNode } from 'react';
+import { broke } from '../lib/diary';
 import { Empty, Link } from './Bits';
 
 export class Guard extends Component<{ children: ReactNode; whole?: boolean }, { broken: boolean; offline?: boolean }> {
@@ -9,7 +10,8 @@ export class Guard extends Component<{ children: ReactNode; whole?: boolean }, {
   private readonly again = () => this.state.broken && location.reload();
   /** Without a connection a new page would be an empty one. */
   private readonly tryAgain = () => (navigator.onLine ? this.again() : this.setState({ offline: true }));
-  componentDidCatch() {
+  componentDidCatch(error: unknown) {
+    broke(error, this.props.whole ? 'the whole app' : 'the screen');
     document.getElementById('opening')?.remove(); // it would hide this for ever
   }
   componentDidMount() {
