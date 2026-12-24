@@ -8,7 +8,7 @@ import type { Memory } from '../data/types';
 import { forget, known, memories, MEMORY_LENGTH, note, reword } from '../lib/memory';
 import { personaOf, useRoom } from '../lib/persona';
 import { tellThem } from '../lib/taste';
-import { plural, when } from '../lib/text';
+import { capital, plural, when } from '../lib/text';
 
 /** A line to write in. `save` says why it can't be saved, if it can't. */
 function Line({ label, text: before = '', button, example, save, onDone }: { label: string; text?: string; button: string; example?: string; save: (text: string) => string | undefined; onDone?: () => void }) {
@@ -101,7 +101,7 @@ export default function YouScreen({ library }: { library: Library }) {
     gaveUp && `${gaveUp} you gave up on`,
   ].filter(Boolean);
   const add = (text: string) => {
-    const done = note(text);
+    const done = note(capital(text.trim()));
     if ('refused' in done) return done.refused;
     return 'known' in done ? 'They know that already' : undefined;
   };

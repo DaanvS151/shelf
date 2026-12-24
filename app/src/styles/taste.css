@@ -104,6 +104,9 @@
   min-height: 0;
   margin-top: 22px;
 }
+:root:is([data-look='karoo'], [data-look='paper']) .pile {
+  margin-top: 40px; /* clear of the hills or the waves under the bar */
+}
 .pile__card {
   position: absolute;
   inset: 0;
@@ -336,8 +339,9 @@
 .invite {
   position: relative;
 }
-.invite .ask {
-  padding: 14px 52px 14px 16px;
+/* Room for the button on top of it; each design has its own padding. */
+.invite .ask__text {
+  margin-right: 34px;
 }
 .invite .ask > svg {
   flex: none;

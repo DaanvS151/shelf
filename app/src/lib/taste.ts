@@ -12,6 +12,7 @@ import { keep } from './keep';
 import { isForReading, KINDS, kindsOf, sayKinds } from './kinds';
 import { forget, LOVED, MEMORY_LENGTH, note, reword } from './memory';
 import { asFact } from './noting';
+import { capital } from './text';
 
 /** What you can say of a book. */
 export type Answer = 'read' | 'loved' | 'no' | 'want';
@@ -116,7 +117,7 @@ export function noteKinds(): string | undefined {
   const refused = [
     settle('likes', likes.length ? short(`Likes ${sayKinds(likes, 'and')}`, 'Likes nearly every kind of book') : ''),
     settle('dislikes', dislikes.length ? short(`Doesn’t like ${sayKinds(dislikes, 'or')}`, 'Doesn’t like most kinds of books') : ''),
-    settle('own', own.trim()),
+    settle('own', capital(own.trim())),
   ];
   return refused.find(Boolean);
 }
