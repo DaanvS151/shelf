@@ -212,7 +212,7 @@ test.describe('without an answer', () => {
     await phone.getByRole('button', { name: 'Type the title' }).tap();
     await expect(typeBox(phone)).toBeFocused();
     await typeBox(phone).fill('dune');
-    await expect(phone.getByRole('link', { name: /^Dune Frank Herbert/ })).toContainText('Study');
+    await expect(phone.getByRole('article').filter({ hasText: 'You have it' })).toContainText('Study');
 
     // The photo was kept, and is read once there is a connection.
     await phone.unroute('**/api/lens*');

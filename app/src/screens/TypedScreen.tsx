@@ -138,9 +138,8 @@ export default function TypedScreen({ library, route }: { library: Library; rout
       />
     </li>
   );
-  const only = !own.series && mine.length + theirs.length + own.spines.length === 1;
-  /** Only the book that was typed gets the big "You have it". Of anything else its name has to be read first. */
-  const isIt = only && (!mine.length || own.exact);
+  const only = mine.length + theirs.length + own.spines.length === 1;
+  const alone = only && (!mine.length || own.exact);
   const shown = all === wanted ? mine : mine.slice(0, MANY);
   // The book that is called what they typed comes before the series of that name.
   const series = own.series && <SeriesFound key={own.series.id} library={library} series={own.series} />;
@@ -187,15 +186,16 @@ export default function TypedScreen({ library, route }: { library: Library; rout
 
         {!own.exact && series}
         {(shown.length > 0 || own.spines.length > 0) && (
-          <ul className={`verdicts verdicts--inhand${isIt ? ' is-one' : ''}`} aria-label="From your library">
-            {shown.map((v) => {
-              const book = !isIt && isOurs(v) && v.work ? library.book(v.work) : undefined;
+          <ul className={`verdicts verdicts--inhand${alone ? ' is-one' : ''}`} aria-label="From your library">
+            {shown.map((v, n) => {
+              // Only the book that was typed gets a "You have it". Of anything else the title has to be read first.
+              const book = !(own.exact && !n) && isOurs(v) && v.work ? library.book(v.work) : undefined;
               return book ? (
                 <li key={book.work.id}>
                   <BookRow book={book} />
                 </li>
               ) : (
-                card(v, isIt)
+                card(v, alone)
               );
             })}
             {own.spines.slice(0, 3).map((item) => (

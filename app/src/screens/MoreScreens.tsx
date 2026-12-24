@@ -437,7 +437,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
       {ours && (
         <Sheet title={ours.have ? 'You have this one' : 'You probably have this one'} onClose={() => setOurs(undefined)}>
           <div className="stack">
-            {ours.have ? <BookRow book={ours.have} /> : <GhostRow title={ours.book.title} line={signOf(library, ours.sign!).line} onClick={() => go(signOf(library, ours.sign!).to)} />}
+            {ours.have ? <BookRow book={ours.have} /> : <GhostRow title={ours.book.title} line={ours.book.authors?.join(' & ')} more={signOf(library, ours.sign!).where} onClick={() => go(signOf(library, ours.sign!).to)} />}
             <button type="button" className="button button--soft" onClick={() => (setOurs(undefined), wish(ours.book))}>
               Wish for it anyway
             </button>

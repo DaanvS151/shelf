@@ -29,7 +29,7 @@ export function countLine(library: Library, series: Series): string {
 }
 
 /** Where a book is that is probably at home, and the page of the spine or the book that says so. */
-export function signOf(library: Library, { item, copy }: Sign): { line: string; to: string } {
-  if (item) return { line: `Probably at home: ${placeLine(item)}`, to: `/item/${item.id}` };
-  return { line: `Probably at home, in ${library.book(copy.work)!.work.title}`, to: `/book/${copy.work}?copy=${copy.id}` };
+export function signOf(library: Library, { item, copy }: Sign): { line: string; where: string; to: string } {
+  const where = item ? placeLine(item) : `In ${library.book(copy.work)!.work.title}`;
+  return { line: `Probably at home: ${where.replace(/^In /, 'in ')}`, where, to: item ? `/item/${item.id}` : `/book/${copy.work}?copy=${copy.id}` };
 }
