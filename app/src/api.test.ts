@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { api, HttpError, Offline, picture, type LibrarianEvent } from './api';
+import { log } from './lib/diary';
 
 /** The server answers this, whatever is asked. Returns what was asked. */
 function answering(answer: () => Response) {
@@ -133,4 +134,26 @@ it('waits longer for a photo that is larger', async () => {
   patience.mockRestore();
   expect(small).toBeCloseTo(120, 0);
   expect(large).toBeGreaterThan(250); // a phone that sends one megabit in a second gets it there
+});
+
+describe('how a scan went is in the log', () => {
+  const scan = (status: string, more: object = {}) => answering(() => Response.json({ id: `${status}-scan`, status, photos: 3, lost: 0, ...more }));
+  const scans = () => log.lines.filter((line) => line.kind === 'scan').map((line) => line.facts);
+
+  it('and photos that were left out when it was stopped are no failures', async () => {
+    const captures = [{ id: 'a', status: 'done' }, { id: 'b', status: 'failed' }, { id: 'c', status: 'failed', stopped: true }];
+    scan('processing', { id: 'kept' });
+    await api.stopScan('kept', true);
+    scan('done', { id: 'kept', books: 24, lost: 2, captures });
+    await api.scan('kept');
+    expect(scans()).toMatchObject([{ how: 'done', photos: 3, books: 24, failed: 1, stopped: 1 }]);
+  });
+  it('and one that was thrown away as well, once', async () => {
+    scan('processing', { id: 'gone' });
+    await api.scan('gone');
+    scan('undone', { id: 'gone' });
+    await api.stopScan('gone', false);
+    await api.scan('gone');
+    expect(scans().slice(1)).toMatchObject([{ how: 'undone' }]);
+  });
 });
