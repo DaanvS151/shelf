@@ -28,22 +28,31 @@ export type Note = (
 
 const MOST = 3; // facts out of one answer: nobody tells more than that at once
 
-const VERBS: Record<string, string> = { are: 'is', '’re': 'is', '’m': 'is', am: 'is', have: 'has', '’ve': 'has', do: 'does', 'don’t': 'doesn’t', 'aren’t': 'isn’t', 'haven’t': 'hasn’t', go: 'goes' };
+const VERBS: Record<string, string> = { are: 'is', '’re': 'is', '’m': 'is', am: 'is', have: 'has', '’ve': 'has', do: 'does', 'don’t': 'doesn’t', 'aren’t': 'isn’t', 'haven’t': 'hasn’t', go: 'goes', '’d': 'would', '’ll': 'will' };
+/** What people say of themselves as readers. Of any other word nobody knows here whether it is a verb. */
+const KNOWN =
+  'like dislike love hate enjoy prefer adore appreciate admire detest loathe dread mind miss read reread re-read finish start begin stop skip skim abandon devour want need wish hope try avoid find think feel know believe care choose pick look watch listen learn study teach work live travel commute collect buy borrow lend own keep get give take see speak understand struggle tend lose forget remember fall sleep laugh cry write use follow come turn wait ask bring share value expect'.split(' ');
 const third = (verb: string) => verb.replace(/(?<=[^aeiou])y$/, 'ie').replace(/(?<=[sc]h|ss|x)$/, 'e') + 's';
-const AS_IS = /^(?:can|can’t|could|couldn’t|will|won’t|would|never|always|only|often|usually|really|did|didn’t|was|were|used)$/;
+const VERB = new Map([...KNOWN.map((verb) => [verb, third(verb)] as const), ...KNOWN.map((verb) => [third(verb), third(verb)] as const), ...Object.entries(VERBS)]);
+/** What may stand before the verb. */
+const BEFORE = /^(?:(?:no longer|not|never|always|only|often|usually|really|mostly|also|still|sometimes|rarely|seldom|hardly|generally|normally|especially|particularly|quite|just|now|even)\s+)+/iu;
+const AS_IS = /^(?:can|can’t|cannot|could|couldn’t|will|won’t|would|wouldn’t|might|may|must|should|shouldn’t|did|didn’t|was|wasn’t|were|weren’t|used)$/;
 
-/** "The user likes short books" and "they like short books" are both "Likes short books". */
+/** "The user likes short books" and "they like short books" are both "Likes short books". What can't be turned into that stays as it was said. */
 export function asFact(words: string): string {
   const text = words.trim().replaceAll("'", '’').replace(/^(?:(?:(?:the|this) )?(?:user|reader|owner|person)(?:’s)?|(?:their|your|my)(?= favou?rite\b))\s+(?=\S)/i, '');
-  const said = /^(?:they|you|i)(?:\s+|(?=’))([\p{L}’]+)(.*)$/isu.exec(text);
+  const said = /^(?:they|you|i)(?:\s+|(?=’))(.+)$/isu.exec(text)?.[1];
   if (!said) return capital(text);
-  const [, verb, rest] = said;
+  const before = BEFORE.exec(said)?.[0] ?? '';
+  const [, verb, rest] = /^([\p{L}’-]+)(.*)$/su.exec(said.slice(before.length)) ?? [];
+  if (!verb) return capital(text);
   const word = verb.toLowerCase();
-  return capital(`${VERBS[word] ?? (AS_IS.test(word) || /[^s]s$/.test(word) ? word : third(word))}${rest}`);
+  const does = VERB.get(word) ?? (AS_IS.test(word) ? word : undefined);
+  return capital(does ? `${before}${does}${rest}` : text);
 }
 
 /** In the middle of a line: "likes short books", but "Terry Pratchett is a favourite". */
-const SMALL = /^(?:(?:dis)?likes|loves|hates|enjoys|prefers|reads|wants|needs|has|is|isn’t|does|doesn’t|can|can’t|cannot|never|always|only|avoids|finds|collects|speaks|gets|buys|listens|thinks|would|will|usually|often|favourite|knows|likes|hou|lees|verkies|wil|het|kan)(?!\p{L})/iu;
+const SMALL = /^(?:(?:dis)?likes|loves|hates|enjoys|prefers|reads|wants|needs|has|is|isn’t|does|doesn’t|can|can’t|cannot|never|always|only|avoids|finds|collects|speaks|gets|buys|listens|thinks|would|will|might|may|must|usually|often|mostly|also|still|sometimes|rarely|really|no longer|not|they|favourite|knows|likes|hou|lees|verkies|wil|het|kan)(?!\p{L})/iu;
 export const inLine = (text: string) => (SMALL.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
 
 const bookIn = (library: Library, id: Id) => {

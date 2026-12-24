@@ -14,7 +14,7 @@ import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
 import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
-import { choices } from './choices';
+import { choices, written } from './choices';
 import { canSearch, claude, explain, isClaudes, listed, Trouble } from './claude';
 import { bothWays, load, sheet } from './image';
 import { check } from '../lib/have';
@@ -237,6 +237,9 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST leave':
       await clear();
       forgetPerson();
+      await written().catch(() => {
+        throw new Error('Your changes are gone, but I couldn’t erase your talks with the librarians yet. Check your connection and try again.');
+      });
       await looks.forget();
       location.reload();
       return new Promise(() => undefined);

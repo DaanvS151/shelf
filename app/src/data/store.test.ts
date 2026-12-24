@@ -333,6 +333,7 @@ describe('a server that is not well', () => {
     // The next person on this phone begins their own round through the books.
     const { keep } = await import('../lib/keep');
     keep.set('taste', '{"count":3}');
+    keep.set('talk', '{"id":"t","at":0,"past":[]}');
     keep.set('look', 'karoo');
     server.instead = away;
     await app.change({ kind: 'take_out', copy: 'dune' });
@@ -344,7 +345,7 @@ describe('a server that is not well', () => {
       await vi.advanceTimersByTimeAsync(600_000);
       expect(server.tries).toBe(tries);
       expect(app.now().phase).toBe('signed-out');
-      expect([keep.get('taste'), keep.get('look')]).toEqual([undefined, 'karoo']);
+      expect([keep.get('taste'), keep.get('talk'), keep.get('look')]).toEqual([undefined, undefined, 'karoo']);
     } finally {
       vi.useRealTimers();
     }

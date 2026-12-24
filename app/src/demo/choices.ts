@@ -11,6 +11,10 @@ const REST = 1200; // ms between two writes
 type Kept = Record<string, string>;
 
 let told = () => {};
+let writeNow = async () => {};
+/** Everything that was chosen is in the account when this is done; it breaks when that can't be. For a page that is about to go. */
+export const written = () => writeNow();
+
 /** They have been read. */
 export const known = new Promise<void>((done) => (told = done));
 
@@ -27,12 +31,21 @@ export async function choices(): Promise<void> {
   };
   let resting: ReturnType<typeof setTimeout> | undefined;
   let fresh = false;
+  let last: Promise<unknown> = Promise.resolve();
+  const send = () => (last = mine.write(PLACE, { kept: all }));
+  writeNow = async () => {
+    await last.catch(() => undefined); // or an older one could arrive after it
+    clearTimeout(resting);
+    resting = undefined;
+    fresh = false;
+    await send().catch(send);
+  };
   const write = () => {
     if (!fresh) return;
     fresh = false;
     clearTimeout(resting);
     resting = setTimeout(() => ((resting = undefined), write()), REST);
-    void mine.write(PLACE, { kept: all }).catch(missed('keeping the choices')); // the next change brings it along
+    void send().catch(missed('keeping the choices')); // the next change brings it along
   };
   const change = (key: string, value: string | undefined) => {
     put(key, value);

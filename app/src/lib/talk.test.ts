@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, Offline, type LibrarianEvent } from '../api';
 import { Library } from '../data/library';
 import type { Snapshot } from '../data/types';
-import { keep } from './keep';
+import { forgetPerson, keep } from './keep';
 import { persona, personaOf } from './persona';
 import { answeredLater, arrived, Conversation, conversation, STOPPED, type Exchange, type Said } from './talk';
 import { useEars, type Ear } from './voice';
@@ -193,6 +193,25 @@ describe('a talk', () => {
     await rest();
     expect(asked[2].conversation).not.toBe(asked[0].conversation);
     expect(earlier()).toEqual(['One']); // one and the same
+  });
+
+  it('leaves nothing behind for the next person, also when an answer was still coming', async () => {
+    const { says, ends, rest } = librarian();
+    const talk = conversation('talk');
+    talk.enter();
+    void talk.ask('One');
+    await rest();
+    await says('First.');
+    await ends();
+    void talk.ask('Two');
+    await rest();
+    await says('Sec');
+    forgetPerson();
+    await says('ond.');
+    await ends();
+    talk.leave();
+    expect([talk.state.past, keep.get('talk'), keep.get('talks')]).toEqual([[], undefined, undefined]);
+    expect(conversation('talk')).not.toBe(talk);
   });
 
   it('is among the earlier ones only when something was asked, and once when it came out of a book again', async () => {

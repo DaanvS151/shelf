@@ -9,7 +9,7 @@
  */
 import { within, type Book, type Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
-import { keep } from './keep';
+import { keep, onForgetPerson } from './keep';
 import { firstOf, ornamentsOn } from './ornaments';
 import { whatIs } from '../twin/decor/kinds';
 import { brief, capital } from './text';
@@ -219,6 +219,7 @@ interface Step {
 const RECENT = 45 * 60_000;
 const MOST = 5;
 let steps: Step[] | undefined;
+onForgetPerson(() => void (steps = undefined));
 
 function trail(): Step[] {
   try {

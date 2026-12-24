@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { api, type LookedUp } from '../api';
 import { fold, type Library } from '../data/library';
 import type { Id } from '../data/types';
+import { onForgetPerson } from './keep';
 import { tellHistory } from './subject';
 import { when } from './text';
 import { renew, tell } from './verdict';
@@ -17,6 +18,7 @@ const show = (next: Known) => {
   known = next;
   listeners.forEach((l) => l());
 };
+onForgetPerson(() => show({}));
 /** Taken off the list, and gone for good as soon as nobody can undo it any more. */
 const going = new Map<Id, ReturnType<typeof setTimeout>>();
 const UNDO = 9000; // ms, a little longer than the message with "Undo" stays

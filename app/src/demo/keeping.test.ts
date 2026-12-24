@@ -658,6 +658,22 @@ describe('starting again', () => {
     expect(await again.get('/api/history/c-emma')).toEqual([]);
   });
 
+  it('leaves nothing of what was told to the librarians either', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    const page = await open();
+    await page.snapshot();
+    await pass(3);
+    const { keep } = await import('../lib/keep');
+    for (const key of ['look', 'taste', 'noted', 'talk', 'talks']) keep.set(key, `"secret ${key}"`);
+    await pass(5);
+    expect(JSON.stringify([...kept.values()])).toContain('secret talks');
+    void page.handle('/api/leave', { method: 'POST' });
+    await pass(8);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(JSON.stringify([...kept.values()]).match(/secret \w+/g)).toEqual(['secret look']);
+  });
+
   it('says so when the account can’t be reached, and keeps everything', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { reload });

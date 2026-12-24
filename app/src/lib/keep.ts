@@ -28,5 +28,17 @@ export const keep = {
   },
 };
 
-/** What one person told, and what isn't about this phone: how far their round through the books is. It goes when they sign out or start again. */
-export const forgetPerson = () => ['taste', 'noted'].forEach((key) => keep.set(key, undefined));
+/**
+ * What comes from one person and isn't about this phone: what they told and asked, what the librarians noted and remember
+ * of it, whom they lent to, and how far their round through the books is.
+ */
+const PERSONAL = ['taste', 'noted', 'talk', 'room', 'lens', 'talks', 'draft', 'looked', 'bonds', 'borrowers'];
+const forgetful = new Set<() => void>();
+/** For whoever has some of that in memory: it has to go there first, or it would be kept again. */
+export const onForgetPerson = (forget: () => void) => void forgetful.add(forget);
+
+/** Nothing of that is left when they sign out or start again. The next person begins with a clean slate. */
+export function forgetPerson() {
+  forgetful.forEach((forget) => forget());
+  PERSONAL.forEach((key) => keep.set(key, undefined));
+}
