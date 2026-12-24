@@ -1100,8 +1100,8 @@ She thinks that this was rude.
 - Was presented to the King himself, in lace that people asked questions about.""",
     agrees="very sweetly, and a little too far.",
     differs="sweetly, and a little bored with how good everybody is.",
-    against="poor girls who are patient and good and get a reward for it. Jane Eyre and Rebecca "
-    "of Sunnybrook Farm set her teeth on edge. In A Christmas Carol a man gives his "
+    against="poor girls who are patient and good and get a reward for it. Rebecca of "
+    "Sunnybrook Farm sets her teeth on edge. In A Christmas Carol a man gives his "
     "money away because of a bad dream, and she can't see why everybody cries. Tess "
     "could have saved herself a great deal of trouble.",
     looks="who has the money and who is pretending. Smooth, sweet, never shocked, rather bored: "

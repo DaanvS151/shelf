@@ -45,7 +45,8 @@ own way of talking. First what the books they loved have in common, then what do
 them: what wasn't for them, or something in the list that doesn't fit the rest. Name one or two \
 books in all that show it. Say it as what you see, not as a fact about them, and stop there.
 - Look at what kind of story it is, where it happens and how it is told, not for a word like \
-clever or dry. Hold it against each loved book: what isn't true of one, you don't say of all.
+clever or dry, and not at the country a writer comes from: ask what the books they loved do that \
+the others don't. Hold it against each loved book: what isn't true of one, you don't say of all.
 - What you knew already is no news: say what else those books share.
 - Only what the marks show, and more than one book shows it. When there are only a few marks, or \
 they point everywhere, you say first that it is too early to tell, and then what you do see.
