@@ -226,7 +226,6 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
             </PhotoButton>
             <h2>{sought ? 'Is it on this shelf?' : looking.loose ? 'Now the front cover' : 'Do I have this?'}</h2>
             <p>{looking.loose && !sought ? `Photograph the front of the book. ISBN ${looking.loose} stays with it.` : sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
-            <NoCamera />
           </div>
         )}
       </Finder>
@@ -301,6 +300,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
               <PhotoButton onPhotos={photographed} className="button button--dim">
                 <Images aria-hidden /> Choose a photo
               </PhotoButton>
+              <NoCamera />
               <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
               {typing}
             </>

@@ -780,7 +780,7 @@
 :root[data-look='simple'] .about p {
   font: 400 17px/1.6 var(--ui);
 }
-:root[data-look='simple'] .about + .source {
+:root[data-look='simple'] .about .source {
   margin-top: 12px;
 }
 :root[data-look='simple'] .stars {

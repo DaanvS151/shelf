@@ -219,6 +219,11 @@ select:focus {
   grid-auto-flow: row;
   grid-template-columns: repeat(3, 1fr);
 }
+/* The first three of them, and the way to the rest. */
+.choice--first {
+  grid-auto-flow: row;
+  grid-template-columns: 1.3fr 1fr 1fr 44px;
+}
 .choice button {
   min-height: 42px;
   padding: 6px 8px;
@@ -227,6 +232,15 @@ select:focus {
   font-size: 14.5px;
   font-weight: 550;
   line-height: 1.2;
+}
+.choice--first > button {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.choice--first svg {
+  width: 20px;
+  height: 20px;
 }
 .choice button[aria-pressed='true'] {
   background: light-dark(#ffffff, #42525f);
@@ -580,8 +594,8 @@ select:focus {
 :root:has(.twin) .toasts {
   inset: calc(116px + env(safe-area-inset-top)) 64px auto 10px;
 }
-/* While somebody takes photos or answers questions the buttons are down here, and nothing lies over those. */
-:root:has(.shooting, .waiting, .review, .taste, .place-new) .toasts {
+/* While somebody takes photos, answers questions or has a book before them the buttons are down here, and nothing lies over those. */
+:root:has(.shooting, .waiting, .review, .taste, .place-new, .book) .toasts {
   inset: calc(66px + env(safe-area-inset-top)) 14px auto;
 }
 :root:has(.waiting) .toasts {
@@ -594,7 +608,7 @@ select:focus {
 :root dialog.sheet[open] > .toasts {
   inset: calc(12px + env(safe-area-inset-top)) 14px auto;
 }
-:root:has(.chat, .twin, .shooting, .waiting, .review, .taste, .place-new, .lens) .toasts,
+:root:has(.chat, .twin, .shooting, .waiting, .review, .taste, .place-new, .book, .lens) .toasts,
 .sheet > .toasts {
   flex-direction: column;
 }

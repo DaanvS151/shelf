@@ -1083,7 +1083,14 @@ svg.opinion,
 .life {
   margin-bottom: 6px;
 }
-.about + .source {
+.about__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.about__foot > .source:only-child {
   margin-top: 8px;
 }
 .contents li {
