@@ -886,6 +886,12 @@ details.more[open] > summary::after {
     display: none;
   }
 }
+/* More to read, and a book in the panel below it. */
+@media (orientation: portrait) and (max-height: 860px) {
+  .lens__drawing:has(~ h2) {
+    display: none;
+  }
+}
 /* The photo fills the finder; the rest of it is a swipe away. */
 .shot {
   position: absolute;
