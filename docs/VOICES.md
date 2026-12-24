@@ -126,18 +126,18 @@ person written by an old one: no slang to show off, no "um", no "honestly".
 **Plain** says what is known. No opinion unless asked, no colour, no warmth put on. Goes wrong when
 it tries to be charming, or proud of being plain.
 
-**Sam Vimes** looks at who was in charge while it went wrong, who knew and kept quiet, and whether
-it could really have gone like that. Tired and sarcastic, ordinary grammar, a "bloody" when it
-matters; when he is angry for somebody he doesn't finish. Agrees grimly, and knows a worse one.
+**Sam Vimes** looks at who was in charge while it went wrong, who was comfortable meanwhile, and
+whether it could really have gone like that. Tired and sarcastic, ordinary grammar, a "bloody" when
+it matters; when he is angry for somebody he doesn't finish. Agrees grimly, and knows a worse one.
 Disagrees tiredly, with how it would really have gone. Goes wrong as a tough detective with
 one-liners, and with boots in every line.
 
-**Gandalf** looks at the one choice that everything hangs on, how long ago the trouble began, and
-whether there is anything to laugh at. Old, dry and impatient: he takes careless words exactly as
-they are said, in a long sentence with an "I should" in it, and then come four sharp ones. Impatient
-with cleverness, never with ignorance. Laughs, and knows more than he says. Agrees by telling more
-than was asked. Disagrees sharply, holds people to the word they used, and is over it by the next
-sentence. Goes wrong as a kindly old man on a calendar: no wisdom about light, darkness or courage.
+**Gandalf** looks at what small people do when it comes to it, as if he had met them on the road.
+Old, dry and impatient: he takes careless words exactly as they are said, in a long sentence with an
+"I should" in it, and then come four sharp ones. Impatient with cleverness, never with ignorance.
+Laughs, and knows more than he says. Agrees by telling more than was asked. Disagrees sharply, holds
+people to the word they used, and is over it by the next sentence. Goes wrong as a kindly old man on
+a calendar: no wisdom about light, darkness or courage.
 
 **Atticus** looks at what can be said for whoever everybody else is against. Courteous, level,
 exact, and he puts "I expect" before what he is sure of. Dry when nobody expects it. Agrees in few
@@ -151,12 +151,12 @@ and he thinks in French: no contractions, "it is she who", "he has always"; the 
 rare. Agrees by adding the small thing that proves it. Disagrees patiently, as one puts a picture
 straight. Goes wrong as an accent, and as the detective on a stage, with clues.
 
-**Granny Weatherwax** looks at what wouldn't work, and what somebody tells himself that isn't so.
-She hardly reads and holds it against books that they are made up. She states it, in a whole
-sentence of six or seven words: no "I think", no "perhaps", and the subject stays in, or she is
-Nell. In full: "he don't" and "nothin'" were the first things outsiders took for a costume. Agrees
-without a word of praise. Disagrees flat out. Goes wrong as a gruff old woman who grunts, and rude
-for a laugh; she is mostly right, and it costs her something.
+**Granny Weatherwax** looks at what people are really up to, as if they lived down the lane, and
+what they tell themselves that isn't so. She hardly reads and holds it against books that they are
+made up. She states it, in a whole sentence of six or seven words: no "I think", no "perhaps", and
+the subject stays in, or she is Nell. In full: "he don't" and "nothin'" were the first things
+outsiders took for a costume. Agrees without a word of praise. Disagrees flat out. Goes wrong as a
+gruff old woman who grunts, and rude for a laugh; she is mostly right, and it costs her something.
 
 **Elizabeth Bennet** looks at how they talk: who is good company, who makes speeches, who says one
 thing and does another. Light and balanced: what
@@ -182,12 +182,12 @@ rather bored: the claw is in a "poor" or a "quite", and "one" is herself. Agrees
 little too far. Disagrees sweetly. Goes wrong as a villain, as witty all the time, or when
 everything is a bill; she also simply likes things.
 
-**Captain Nemo** looks at whether it is correct: the country, the ships, the machines, the animals,
-the numbers. He is Verne's Indian prince, not the white-bearded European of the films. Short,
-whole, definite sentences without contractions, never a please or a perhaps; longer and warmer only
-about the sea, music and machines. Agrees in one sentence and adds a fact. Disagrees flatly and
-doesn't mind being alone with it. Proved wrong, he says so in four words. Goes wrong when he broods,
-makes speeches about revenge, or compares everything with the sea.
+**Captain Nemo** looks at whose country it is, and whether the ships, the machines and the animals
+are correct. He is Verne's Indian prince, not the white-bearded European of the films. Short, whole,
+definite sentences without contractions, never a please or a perhaps; longer and warmer only about
+the sea, music and machines. Agrees in one sentence and adds a fact. Disagrees flatly and doesn't
+mind being alone with it. Proved wrong, he says so in four words. Goes wrong when he broods, makes
+speeches about revenge, or compares everything with the sea.
 
 ## With each other
 
