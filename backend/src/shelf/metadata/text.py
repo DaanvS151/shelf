@@ -245,6 +245,11 @@ _SENTENCE_END = re.compile(r"[.!?…][\"\u201d\u2019)]*(?=\s|$)")
 _GLUED = re.compile(r"(?<=[a-z\d.][.!?…])(?=[A-Z][a-z])")
 _PRINTING = re.compile(r"\s*From the [\w ]{0,20}(?:Hardcover|Paperback) edition\.?$")
 _MARK = re.compile(r"\\?\[\d+\\?\]")  # a footnote that is not there
+# What a shop says about its own printing, or a list instead of a text.
+_ADVERT = re.compile(
+    r"\be-?books?\b|[£$€]\s?\d[\d.,]*[.,]\d\d\b|\balso contained in\b|\bcontained in:",
+    re.IGNORECASE,
+)
 # The small words that tell a language by themselves, few of them shared.
 _SMALL = {
     "en": "the and of to is that with his her was for who it",
@@ -284,6 +289,13 @@ def about_in(text: str | None, languages: Collection[str | None]) -> str | None:
     Open Library keeps one description per work, now and then that of a translation."""
     plain = plain_text(text)
     return plain if plain and language_of(plain) in {None, "en", *languages} else None
+
+
+def is_about_the_book(text: str) -> bool:
+    """Not an advertisement, and not a text with stray letters of another script in it."""
+    letters = [ch for ch in text if unicodedata.category(ch) in {"Lu", "Ll", "Lo"}]
+    strange = sum(ch > "\u024f" and "LATIN" not in unicodedata.name(ch, "") for ch in letters)
+    return not _ADVERT.search(text) and strange in {0, len(letters)}
 
 
 def plain_text(text: str | None) -> str | None:

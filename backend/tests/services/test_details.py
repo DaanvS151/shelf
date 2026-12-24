@@ -6,7 +6,7 @@ from shelf.ai.schemas import SpineReading
 from shelf.domain.colour import colour_name
 from shelf.domain.types import BookCandidate, Box
 from shelf.metadata.matching import tidy_author
-from shelf.metadata.text import about_in, language_of, plain_text
+from shelf.metadata.text import about_in, is_about_the_book, language_of, plain_text
 from shelf.pipeline.compartment import Seen, merge_overlapping
 from shelf.pipeline.identify import Identifier, LibraryIndex, Outcome, Spot, decide
 from shelf.services.enrich import first_year
@@ -217,3 +217,21 @@ def test_a_description_is_one_the_people_here_can_read():
     assert about_in(SPANISH, ["es"]) == SPANISH
     assert about_in(AFRIKAANS, ["af"]) == AFRIKAANS
     assert about_in(ENGLISH, ["af"]) == ENGLISH
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This eBook contains all the stories, with a table of contents.",
+        "A boy finds a dragon's egg. Paperback, £7.99.",
+        "A boy finds a dragon's egg. Also contained in the Inheritance Omnibus.",
+        "The orphans are sent to a school. \u5976 It is a bad one.",
+    ],
+)
+def test_an_advertisement_is_not_about_the_book(text):
+    assert not is_about_the_book(text)
+
+
+def test_money_and_accents_in_a_story_are_fine():
+    assert is_about_the_book("Zoë inherits $25,000 and a house in Višegrad.")
+    assert is_about_the_book("Вторая мировая война")  # a Russian book, for people who read that

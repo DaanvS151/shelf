@@ -89,6 +89,15 @@ describe('writing back', () => {
     expect(asTalk(slip('dune', { talk: kept.talk }), 'book:dune')).toEqual(talk.slice(1));
   });
 
+  it('has words on the outside that need nobody else', () => {
+    const club: Exchange = {
+      heard: 'Any good?', about: 'book:dune',
+      said: [{ who: 'vimes', text: 'Sand gets into everything.', books: [] }, { who: 'becky', to: 'vimes', text: 'You said "sand", and I object.', books: [] }],
+    };
+    leaveInBook(home(), [club]);
+    expect(vi.mocked(change).mock.calls[0][0]).toMatchObject({ who: 'vimes', text: 'Sand gets into everything.' });
+  });
+
   it('leaves it in the copy the slip came out of, and goes on in that one', () => {
     const twice = (...slips: Slip[]) => {
       const { data } = home(...slips);

@@ -815,8 +815,8 @@ answer again, without a model. That doesn't work for the librarian, whose answer
   printing like the one on the shelf, by ISBN, publisher and language.
 - **Wikidata**: which series a book belongs to, in which order, and which volumes there are. That is
   how the gaps are found. Series are looked up again after 60 days, for new volumes.
-- **The model**: if nobody has a synopsis, a short note from memory. The page then says "Written by
-  the librarian from memory", and a book it doesn't know gets none.
+- **The model**: if nobody has a synopsis, or only an advertisement, a short note from memory. The page
+  then says "Written by AI from memory", and a book it doesn't know gets none.
 
 Both sources are asked at a steady pace, and faster if `SHELF_CONTACT` has an e-mail address. All
 answers are kept in the database. Google Books is only asked for somebody who waits: see

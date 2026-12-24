@@ -26,6 +26,10 @@ _STATUS = {
 
 
 _LANGUAGES = {"af": "Afrikaans", "nl": "Dutch", "fr": "French", "de": "German", "zu": "Zulu"}
+_ABOUT_NOTES = {  # where the text about a book came from, unless a catalogue has it
+    "model": "written by AI from memory, not from a catalogue",
+    "written": "written for this library, not from a catalogue",
+}
 _READ = {
     "read": "they have read it",
     "reading": "they are reading it",
@@ -158,8 +162,8 @@ class LibraryView:
         about = work.get("about")
         if about:
             card["about"] = about[:1800]
-            if work.get("aboutBy") == "model":
-                card["about_note"] = "written by AI, not from a catalogue"
+            if source := _ABOUT_NOTES.get(work.get("aboutBy")):
+                card["about_note"] = source
         card["subjects"] = work.get("subjects", [])
         card["author_notes"] = [
             {k: a[k] for k in ("name", "born", "died", "bio") if a.get(k)}
