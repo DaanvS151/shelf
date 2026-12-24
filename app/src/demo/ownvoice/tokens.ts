@@ -18,9 +18,11 @@ function cut(sentence: string): string[] {
 const FOREIGN = /(?=[\u0370-\u{10ffff}])(?!\p{Script=Latin})[\p{L}\p{M}\p{So}\p{Sk}\p{Cs}]|[\u200d\ufe0f]/gu;
 const LIST_MARK = /(?:^|(?<=[.!?:;] ))[-–—•] /g;
 /**
- * "Yes: the first is missing." The model swallows a word or two before such a mark when it has only just begun, and with
- * it the answer. Before a comma it doesn't.
+ * "Yes. It is there." The model often swallows a word that stands by itself before it goes on, and with it the answer:
+ * "Yes" was lost 7 times out of 18, and with a comma behind it never. Before a colon or a dash it happens too, and also with a
+ * few words together.
  */
+const FIRST_WORD = /^(?![^\p{L}\p{N}]?(?:Mrs?|Ms|Dr|St|Prof)\.)([^\p{L}\p{N}]?\p{L}{2,})[.!](?=\s)/u;
 const SHORT_START = /^([^.,!?;:…–—]{1,30}?)(?:\s*[:;–—]|\s+-)+(?=\s)/;
 
 /** What is said in one go each, as many whole sentences as fit: with a capital and a full stop, or the model drops the first word or garbles the last. */
@@ -35,7 +37,7 @@ export function passages(text: string): string[] {
   }
   return parts
     .filter((part) => /[\p{L}\p{N}]/u.test(part))
-    .map((part) => part.replace(SHORT_START, '$1,'))
+    .map((part) => part.replace(FIRST_WORD, '$1,').replace(SHORT_START, '$1,'))
     .map((part) => {
       const start = part.search(/[\p{L}\p{N}]/u);
       const text = part.slice(0, start) + part[start].toUpperCase() + part.slice(start + 1);

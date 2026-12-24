@@ -34,6 +34,12 @@ describe('a long text', () => {
 
   // The same as in backend/tests/voices/test_pocket.py.
   it.each([
+    ['Yes. It is there. Good.', 'Yes, It is there. Good.'],
+    ['No! Not that one.', 'No, Not that one.'],
+    ['Of course. It is there.', 'Of course. It is there.'],
+    ['Mr. Darcy is there.', 'Mr. Darcy is there.'],
+    ['J. R. R. Tolkien wrote it.', 'J. R. R. Tolkien wrote it.'],
+    ['Yes.', 'Yes.'],
     ['Yes: the first is missing.', 'Yes, the first is missing.'],
     ['No — it is upstairs; look there.', 'No, it is upstairs; look there.'],
     ['Well - who knows?', 'Well, who knows?'],

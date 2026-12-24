@@ -30,7 +30,7 @@ needs_model = pytest.mark.skipif(not (MODEL / "vocab.json").is_file(), reason="n
     ("text", "said"),
     [
         ("it is\n in the  study", ["It is in the study."]),
-        ("Yes. It is here!", ["Yes. It is here!"]),
+        ("There it is. It is here!", ["There it is. It is here!"]),
         ("“Who is it?” she said.", ["“Who is it?” she said."]),
         ("… — !", []),
         ("Of a sentence, this part,", ["Of a sentence, this part."]),
@@ -48,6 +48,12 @@ def test_the_model_gets_whole_sentences(text, said):
 @pytest.mark.parametrize(
     ("text", "said"),
     [
+        ("Yes. It is there. Good.", "Yes, It is there. Good."),
+        ("No! Not that one.", "No, Not that one."),
+        ("Of course. It is there.", "Of course. It is there."),
+        ("Mr. Darcy is there.", "Mr. Darcy is there."),
+        ("J. R. R. Tolkien wrote it.", "J. R. R. Tolkien wrote it."),
+        ("Yes.", "Yes."),
         ("Yes: the first is missing.", "Yes, the first is missing."),
         ("No — it is upstairs; look there.", "No, it is upstairs; look there."),
         ("Well - who knows?", "Well, who knows?"),
@@ -58,7 +64,7 @@ def test_the_model_gets_whole_sentences(text, said):
     ],
 )
 def test_a_short_beginning_gets_a_comma(text, said):
-    """Before another mark the model swallows it, and with it the yes or the no."""
+    """Before another mark the model often swallows it, and with it the yes or the no."""
     assert passages(text) == [said]
 
 

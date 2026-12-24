@@ -238,7 +238,7 @@ def _pieces(sentence: str) -> Iterator[str]:
 
 
 def _tidy(part: str) -> str:
-    part = SHORT_START.sub(r"\1,", part).rstrip(" ,;:\u2013\u2014-")
+    part = SHORT_START.sub(r"\1,", FIRST_WORD.sub(r"\1,", part)).rstrip(" ,;:\u2013\u2014-")
     part = part[0].upper() + part[1:]
     return part if re.search(r"[.!?\u2026][\"')\u201d\u2019]?$", part) else part + "."
 
@@ -288,8 +288,10 @@ class Words:
         return PLAIN.get(letter) or unicodedata.normalize("NFD", letter)[0]
 
 
-# "Yes: the first is missing." The model swallows a word or two before such a mark when it has only
-# just begun, and with it the answer. Before a comma it doesn't.
+# "Yes. It is there." The model often swallows a word that stands by itself before it goes on, and
+# with it the answer: "Yes" was lost 7 times out of 18, and with a comma behind it never. Before a
+# colon or a dash it happens too, and also with a few words together.
+FIRST_WORD = re.compile(r"^(?!\W?(?:Mrs?|Ms|Dr|St|Prof)\.)(\W?[^\W\d_]{2,})[.!](?=\s)")
 SHORT_START = re.compile(
     r"^([^.,!?;:\u2026\u2013\u2014]{1,30}?)(?:\s*[:;\u2013\u2014]|\s+-)+(?=\s)"
 )

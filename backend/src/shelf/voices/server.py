@@ -59,7 +59,7 @@ class Voices:
 
     def __init__(self, speaker: Speaker, folders: list[Path]) -> None:
         self._speaker, self._folders = speaker, folders
-        self._kept: dict[Path, tuple[tuple[int, int], State | None]] = {}
+        self._kept: dict[Path, tuple[tuple[int, int] | None, State | None]] = {}
         self._complaints: dict[Path, str] = {}
 
     def clips(self) -> dict[str, list[Path]]:
@@ -120,7 +120,7 @@ class Voices:
             now = file.stat()
         except OSError as trouble:
             self._complain(file, trouble)
-            self._kept.pop(file, None)
+            self._kept[file] = (None, None)
             return None
         return now.st_mtime_ns, now.st_size
 

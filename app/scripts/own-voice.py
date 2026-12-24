@@ -2,8 +2,8 @@
 
     python app/scripts/own-voice.py MODEL VOICES OUT [--voices]
 
-MODEL   Pocket TTS as exported by sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx/releases, tag tts-models): best
-        sherpa-onnx-pocket-tts-2026-01-26, which has the exact weights; the int8 one also works.
+MODEL   Pocket TTS as exported by sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx/releases, tag tts-models):
+        sherpa-onnx-pocket-tts-2026-01-26, which has the exact weights. The int8 one is only good for --voices.
         Pocket TTS is by Kyutai, https://github.com/kyutai-labs/pocket-tts, weights CC BY 4.0.
 VOICES  a clip for each librarian, <key>.wav: backend/src/shelf/voices/clips.
 OUT     goes beside the preview as own-voice/. It never goes into git.
@@ -317,7 +317,8 @@ def main() -> None:
     ask.add_argument("clips", type=Path)
     ask.add_argument("out", type=Path)
     ask.add_argument("--voices", action="store_true", help="only what comes from the clips")
-    ask.add_argument("--big", choices=["four", "eight", "exact"], default="four", help="how exact the largest part is")
+    # With four bits it is 25 MB less, but then the voices often swallow a short first word: "Yes" 19 times out of 46, with eight never in 48.
+    ask.add_argument("--big", choices=["four", "eight", "exact"], default="eight", help="how exact the largest part is")
     ask.add_argument("--exact", default="", help="parts of the decoder that keep ordinary numbers, with commas")
     a = ask.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -325,6 +326,8 @@ def main() -> None:
     if a.voices:
         recordings(a.model, a.clips)
         return
+    if not (a.model / "lm_flow.onnx").exists():
+        raise SystemExit(f"{a.model} has rounded weights; this takes the exact ones")
     engine(a.out)
     pack = Pack()
     text = words(pack, a.model)

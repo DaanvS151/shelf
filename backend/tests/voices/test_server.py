@@ -120,6 +120,9 @@ async def test_a_clip_that_is_no_good_is_refused_before_the_answer_begins(folder
         assert (await http.get("/health")).json()["voices"] == ["nell", "vimes"]
         (own / "nell.wav").symlink_to(own / "away.wav")
         assert (await say("nell")).content  # ours
+        (own / "gone.wav").symlink_to(own / "away.wav")
+        assert (await say("gone")).status_code == 400
+        assert "gone" not in (await http.get("/health")).json()["voices"]
 
 
 async def test_a_folder_that_cannot_be_read_takes_nobody_elses_voice(folders, monkeypatch):

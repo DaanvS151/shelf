@@ -501,8 +501,8 @@ the processor.
   `pocket.py` puts 0.3 seconds of silence behind every clip, and the script for the preview uses it
   too. Of what the model makes nothing is cut; there are at least 0.1 seconds of silence before it and
   0.25 behind it.
-- *What it can't say.* A short word before a colon or a dash gets a comma instead ("Yes: it is here"), because the model
-  tends to swallow it. Letters that aren't Latin, and emoji, are left out: over those it babbles. The preview does the
+- *What it can't say.* A first word that stands by itself ("Yes. It is here") gets a comma instead, and so do a few words
+  before a colon or a dash, because the model tends to swallow them. Letters that aren't Latin, and emoji, are left out: over those it babbles. The preview does the
   same (`tokens.ts`).
 - *One answer at a time,* first come, first served. An mp3 goes out while it is made. When the app
   hushes or gives up it breaks off its request, our server passes that on, and the voice server
@@ -894,7 +894,7 @@ Pictures from the preview are small, so keep the photos you scan there.
 
 A page on claude.ai can't reach the voices at home, so there the phone makes them itself, with Pocket TTS
 (Kyutai, 100 million parameters). It is off until somebody asks for it, among the librarians or where *Voice* is
-chosen, because it takes about 60 MB. The code is in `app/src/demo/ownvoice/`:
+chosen, because it takes about 90 MB. The code is in `app/src/demo/ownvoice/`:
 
 - `kernels.c` is the arithmetic, 13 kB of WebAssembly, and `model.ts` the model. A general library for this was
   15 MB and needed three seconds for one second of sound, because it copied all that the model remembers at every step.
@@ -911,7 +911,8 @@ went, never what was said.
 The files are made by `app/scripts/own-voice.py` from the published model and the same clips as at home
 ([how to change a voice](#changing-a-voice)), and lie beside the preview as `own-voice/`. They don't go into git. When
 only voices have changed, about 2 MB, a phone that has the rest fetches them without asking. `node e2e/ownvoice.mjs DIST` tries all of it in a frame
-with rules as strict as on claude.ai. The weights are CC BY 4.0; they were made smaller here (four and eight bits),
+with rules as strict as on claude.ai. The weights are CC BY 4.0; they were made smaller here (eight bits; with
+four the first word of an answer was often swallowed),
 as `app/public/licences/pocket-tts.txt` says.
 
 ### Changing a voice
@@ -933,7 +934,7 @@ whoever makes the next one). One person talking for 8 to 16 seconds, clean, any 
 `backend/tests/voices/test_clips.py` fails when a clip, its text or its line in CREDITS is missing, or when a play button
 still has the voice of another clip.
 
-The rest of `own-voice/` is the model: made once, by the same command without `--voices`. To try a voice at home first, put
+The rest of `own-voice/` is the model: made once, by the same command without `--voices` and with the exact weights (the script says which). To try a voice at home first, put
 the clip in the server's own folder ([SERVER](SERVER.md#their-own-voices)). That takes no build and no script.
 
 ## Limits to know about
