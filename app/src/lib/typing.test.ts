@@ -82,3 +82,9 @@ describe('do I have it, typed', () => {
     expect(v).toMatchObject({ verdict: 'missing', series: { have: [1] }, book: { ...raw, isbn: '9780441172696' } });
   });
 });
+
+it('knows the numbers in a title by their figures', () => {
+  const { data } = library;
+  const verne = new Library({ ...data, works: [...data.works, { id: 'days', title: 'Around the World in Eighty Days', authors: [] }], copies: [...data.copies, { id: 'c3', work: 'days', status: 'on_shelf' }] });
+  expect(typed('around the world in 80 days', verne)).toMatchObject({ sure: true, exact: true, near: [], books: [{ verdict: 'have' }] });
+});

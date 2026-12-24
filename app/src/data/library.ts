@@ -120,6 +120,20 @@ function spelled(n: number): string {
 /** A title in numbers, in words. */
 export const inWords = (title: string) => (/^\d{1,5}$/.test(title.trim()) ? spelled(Number(title)) : title);
 
+/** The numbers in what somebody types, in words: "around the world in 80 days". */
+export const spelt = (text: string) => text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1').replace(/(?<![\p{L}\d])\d{1,5}(?![\p{L}\d])/gu, (n) => spelled(Number(n)));
+
+/** Words with which the reader of a photo tells what a spine looks like: "small line above", "white square logo". */
+const LOOKS = /\b(lines?|letters?|words?|title|author|logo|emblem|sign|picture|painting|figures?|people|block|label|mark|print|handwriting|glass|sky|armour|shape|discs?|marks|ring|name|white|foot|measured|hidden)\b/;
+/** What is printed on a spine, part by part, without what was only told about it. */
+export const lettering = (text = '') =>
+  text
+    .split(/[|;/]/)
+    .map((part) => part.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').trim())
+    .filter((part) => !(/^[^\p{L}]*\p{Ll}/u.test(part) && LOOKS.test(part)))
+    .map((part) => part.replace(/ in (italics|white|black|red|small|square|orange)\b.*$/, '').replace(/(-like)?\s*\blogo\b.*$/, '').replace(/\s+/g, ' ').trim())
+    .filter((part) => /\p{L}/u.test(part));
+
 /** What a series is called besides its name. */
 const RUN = new Set(['series', 'trilogy', 'saga', 'cycle', 'sequence', 'chronicles', 'chronicle', 'book', 'books', 'novel', 'novels', 'reeks']);
 const NTH = String.raw`(?:(?:book|volume|vol|part|number|no|nr|boek|deel|nommer)\b\.?\s*)?#?(\d{1,3}(?:\.\d)?)`;
@@ -573,6 +587,19 @@ export class Library {
     return found.hits.length ? found : { hits: this.about(query), perhaps: true };
   }
 
+  /** The series or the book that these are the first letters of: "lotr". */
+  private shortFor(typed: string): string | undefined {
+    if (typed.length < 3) return undefined;
+    const is = (name: string) => [words(name), words(name).filter((w) => !SMALL.has(w)), words(sortable(name))].some((all) => all.length > 2 && all.map((w) => w[0]).join('') === typed);
+    return this.data.series.find((s) => is(s.name) && this.stock(s).have > 0)?.name ?? this.owned.find((b) => is(b.work.title))?.work.title;
+  }
+
+  /** The series or the writer in "narnia 9" or "pratchett 5", when there is no such number. */
+  private withoutNumber(text: string): string | undefined {
+    const name = NAME_NTH.exec(text)?.[1];
+    return name && (this.called(name).length || this.writers.known.some((w) => words(w.author.name).at(-1) === words(name).at(-1))) ? name : undefined;
+  }
+
   /** The series that go by this name, or by part of it. `whole`: that is all of its name. */
   private called(name: string, begun = false): { series: Series; whole: boolean }[] {
     const bare = (text: string) => words(text).filter((w) => !SMALL.has(w) && !RUN.has(w));
@@ -602,13 +629,15 @@ export class Library {
   /** The series that is meant by what was typed, when it can be no other. */
   private seriesTyped(text: string, hits: Hit[]): Series | undefined {
     const like = this.called(text, true).filter(({ series }) => series.volumes.some((v) => !v.extra));
-    const whole = like.find((l) => l.whole)?.series;
+    const inFull = new Set(this.called(text).map(({ series }) => series));
+    const whole = like.find((l) => l.whole && inFull.has(l.series))?.series;
     if (whole || like.length !== 1) return whole;
     const [{ series }] = like;
     const size = (line: string) => words(line).filter((w) => !SMALL.has(w) && !RUN.has(w)).length;
-    if (size(text) * 2 > size(series.name)) return series;
+    // Half a word can begin anything: "king" isn't the Kingkiller Chronicle.
+    if (inFull.has(series) && size(text) * 2 > size(series.name)) return series;
     const isOfIt = (hit: Hit) => (hit.kind === 'missing' ? hit.series === series : hit.kind === 'book' && (this.seriesWith(hit.book.work.id).includes(series) || hit.holds?.series === series));
-    return hits.length > 1 && hits.every(isOfIt) ? series : undefined;
+    return hits.length > 1 && hits.every((hit) => hit.kind === 'unknown' || isOfIt(hit)) ? series : undefined;
   }
 
   /** What goes by these words, in its title, its writer or its series, or in what else is known about it. */
@@ -633,10 +662,14 @@ export class Library {
       );
     // What was typed…
     let terms = typed.map((w) => [w]);
-    let found = look(terms);
-    // …and only if that is nothing, what was meant by it, and what comes close to that.
-    if (!found.length) found = look((terms = this.mended(typed)));
     const named = ['title', 'authors', 'series']; // of all the other words about a book there is always one that comes close
+    // One or two letters stand on many a spine.
+    const where = typed.join('').length < 3 ? { fields: named } : {};
+    let found = look(terms, where);
+    // …and only if that is nothing, what was meant by it, and what comes close to that.
+    if (!found.length) found = look((terms = this.mended(typed)), where);
+    const other = found.length ? undefined : typed.length === 1 ? this.shortFor(typed[0]) : this.withoutNumber(text);
+    if (other) return this.look(other, limit);
     if (!found.length) found = look(terms, { fields: named, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
     const main = words(text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1')).filter((w) => !SMALL.has(w)).flatMap((w) => (/^\d+$/.test(w) ? spelled(Number(w)).split(' ') : [w]));
     if (!found.length && main.length) {
@@ -711,7 +744,7 @@ export class Library {
         [(text) => `Your note: ${passage({ about: text }, typed.map(stem)) ?? text}`, [hit.book.mine?.notes ?? '', ...copies.map((c) => c.notes ?? '')]],
         [(name) => `In ${name.split(' ')[0]}`, languages(copies).map((l) => `${l.name} ${l.own} ${l.own}e`)],
         [(subject) => `About: ${subject}`, work.subjects ?? []],
-        [printed, copies.flatMap((c) => [c.set ?? '', c.publisher ?? '', ...(c.text ?? '').split('|')])],
+        [printed, copies.flatMap((c) => [c.set ?? '', c.publisher ?? '', ...lettering(c.text)])],
       ]);
       return why ? { ...hit, why } : hit;
     }
@@ -720,7 +753,7 @@ export class Library {
     const label = this.titleOf(hit.item);
     if (kind === 'prop') return { ...hit, why: reason(left(label), [[(what) => what, [is ?? '']]]) };
     const writers = question?.candidate?.authors ?? [];
-    const parts = text.split(/[|,;]/);
+    const parts = text.split(/[|,;]/).flatMap(lettering);
     const titles = telling(label).split(' ').some((w) => COLLECTED.has(w) && !ONES.includes(w)) ? parts.filter((p) => !this.spines.people.has(telling(p))) : [];
     return { ...hit, why: reason(left(label, ...writers), [[inside, [...within(hit.item), ...titles]], [printed, parts]]) };
   }
@@ -825,14 +858,21 @@ export class Library {
 
   private readonly known = new Set<string>();
   private sounds?: Map<string, string[]>;
-  /** Slips nobody notices while typing: "theif" for "thief", "mocking bird" for "mockingbird". And names as they are spelled elsewhere. */
+  /** Slips nobody notices while typing: "theif" for "thief", "mocking bird" for "mockingbird", "davinci" for "da vinci". And names as they are spelled elsewhere. */
   private mended(typed: string[]): string[][] {
     const out: string[][] = [];
     for (const word of typed) {
       const joined = (out.at(-1)?.[0] ?? '') + word;
       const swapped = Array.from(word.slice(1), (_, i) => word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2)).find((w) => this.known.has(w));
       if (out.length && this.known.has(joined)) out[out.length - 1] = [joined];
-      else out.push(this.known.has(word) ? [word] : swapped ? [swapped] : [word, ...this.alike(word)]);
+      else if (this.known.has(word)) out.push([word]);
+      else if (swapped) out.push([swapped]);
+      else {
+        const like = this.alike(word);
+        const cut = like.length ? undefined : Array.from(word.slice(3), (_, i) => [word.slice(0, i + 2), word.slice(i + 2)]).find((two) => two.every((half) => half.length > 1 && this.known.has(half)));
+        if (cut) out.push(...cut.map((half) => [half]));
+        else out.push([word, ...like]);
+      }
     }
     return out;
   }
@@ -868,7 +908,7 @@ export class Library {
         series: this.seriesWith(id).map((s) => [s.name, ...s.volumes.filter((v) => v.inside === id).map((v) => v.title)].join(' ')).join(' '),
         subjects: (book.work.subjects ?? []).join(' '),
         // What is printed on a volume is about the volume, not about each work inside it.
-        spine: book.copies.flatMap((c) => (c.work === id ? [c.text, c.publisher, c.set, ...this.titlesIn(c)] : [])).filter(Boolean).join(' '),
+        spine: book.copies.flatMap((c) => (c.work === id ? [...lettering(c.text), c.publisher, c.set, ...this.titlesIn(c)] : [])).filter(Boolean).join(' '),
         own: [...languages(book.copies).map((l) => `${l.name} ${l.own} ${l.own}e`), book.mine?.notes, ...book.copies.flatMap((c) => [c.notes, c.status === 'lent' && c.loan?.to])].filter(Boolean).join(' '),
       });
     }
@@ -885,7 +925,7 @@ export class Library {
     for (const item of this.data.items) {
       const maybe = item.question?.candidate;
       const title = item.label ?? maybe?.title;
-      if (!item.copy && title) docs.push({ ...blank, id: `i:${item.id}`, title, spine: [item.text, item.is, ...(maybe?.authors ?? []), maybe?.title, ...within(item)].filter(Boolean).join(' ') });
+      if (!item.copy && title) docs.push({ ...blank, id: `i:${item.id}`, title, spine: [...(item.text ?? '').split(/[|,;]/).flatMap(lettering), item.is, ...(maybe?.authors ?? []), maybe?.title, ...within(item)].filter(Boolean).join(' ') });
     }
     index.addAll(docs);
     return index;

@@ -1,6 +1,6 @@
 /** "Do I have it?" for whoever types it: what our own library says to a title, a writer or a number, on this phone. */
 import type { LookedUp, Verdict } from '../api';
-import { fold, initials, inWords, sortable, within, type Hit, type Library } from '../data/library';
+import { fold, initials, sortable, spelt, within, type Hit, type Library } from '../data/library';
 import type { Item, Series, Volume } from '../data/types';
 import { isbnIn } from './text';
 import { renew } from './verdict';
@@ -28,14 +28,14 @@ const words = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boole
 /** Whether each word that was typed begins one of these. */
 function fits(text: string, names: string[]): boolean {
   const there = names.flatMap(words);
-  return [text, inWords(text)].some((typed) => words(typed).every((w) => there.some((one) => one.startsWith(w))));
+  return [text, spelt(text)].some((typed) => words(typed).every((w) => there.some((one) => one.startsWith(w))));
 }
 const signed = (authors: string[]) => authors.flatMap((name) => [name, initials(name)]);
 
 /** All of the title was typed and nothing that isn't in it or in the name of its writer; or only the name of the writer. */
 function isIt({ title, authors }: Verdict, text: string): boolean {
   const bare = (line: string) => words(sortable(line)).join(' ');
-  if ([text, inWords(text)].some((one) => bare(one) === bare(title))) return true;
+  if ([text, spelt(text)].some((one) => bare(one) === bare(title))) return true;
   const [typed, called, by] = [words(text), words(title), authors.map(words)];
   const more = typed.filter((w) => !called.includes(w));
   const whole = called.every((w) => typed.includes(w)) && by.some((name) => more.every((w) => name.includes(w)));

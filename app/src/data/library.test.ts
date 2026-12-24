@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Library, names, type Hit } from './library';
+import { lettering, Library, names, type Hit } from './library';
 import { runOf, type Art, type Item, type Snapshot, type Unit } from './types';
 import { sizeOf } from '../lib/geometry';
 
@@ -607,5 +607,37 @@ describe('a series', () => {
     ['garden', 'Nemesis', 'Your note: Read this one in the garden'],
   ])('finds "%s" in what is known of our own books', (typed, title, why) => {
     expect(wheel.search(typed)).toMatchObject([{ kind: 'book', book: { work: { title } }, why }]);
+  });
+
+  it('is known by its first letters, and by its name when there is no such number', () => {
+    expect(wheel.find('wot').series?.id).toBe('wot');
+    expect(wheel.find('wheel of time 99').series?.id).toBe('wot');
+    expect(wheel.find('catch 22').hits).toEqual([]);
+  });
+
+  it('is not taken from the first letters of a word', () => {
+    const chronicle = library({ ...books(['The Name of the Wind', 'Patrick Rothfuss'], ['King Lear', 'William Shakespeare']), series: [{ id: 'kk', name: 'The Kingkiller Chronicle', volumes: [{ title: 'The Name of the Wind', number: 1, work: 'The Name of the Wind' }] }] });
+    expect(chronicle.find('king').series).toBeUndefined();
+    expect(chronicle.find('k').series).toBeUndefined();
+    expect(chronicle.find('kingk').hits).toHaveLength(1);
+    expect(chronicle.find('kingkiller').series?.id).toBe('kk');
+  });
+});
+
+describe('what a spine says', () => {
+  it('is what is printed on it, not what was told about it', () => {
+    expect(lettering("NA 'N PLAAS | second, smaller line under it | dark logo right")).toEqual(["NA 'N PLAAS"]);
+    expect(lettering('BRENT WEEKS | Orbit logo | small teal square picture')).toEqual(['BRENT WEEKS', 'Orbit']);
+    expect(lettering('orange title of four lines; Robert Jordan in white; grey armour')).toEqual(['Robert Jordan']);
+    expect(lettering('two spaced capital words of 5 + 5 letters | paradiso')).toEqual(['paradiso']);
+    expect(lettering('The Woman in White')).toEqual(['The Woman in White']);
+  });
+
+  it('is not searched for one letter, and words that were joined are found', () => {
+    const { copies, ...rest } = books(['The Da Vinci Code', 'Dan Brown']);
+    const home = library({ ...rest, copies: copies!.map((c) => ({ ...c, text: 'Corgi 0-552-14951-X' })) });
+    expect(home.search('x')).toEqual([]);
+    expect(home.search('corgi')).toHaveLength(1);
+    expect(home.search('davinci code')).toHaveLength(1);
   });
 });
