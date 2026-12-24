@@ -11,7 +11,8 @@ from pydantic_ai.models import Model
 
 INSTRUCTIONS = """\
 You write the back-cover note for a book in someone's home library: two or three plain
-sentences on what it is about and what kind of book it is, without spoilers or praise.
+sentences on who it is about, where, and what goes wrong, or on what it explains. No praise, no
+questions, and not a word about the ending.
 Write in English, also for books in other languages.
 
 Only write about a book you actually know. If you are not sure which book this is, or you

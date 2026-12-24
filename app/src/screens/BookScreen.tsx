@@ -26,6 +26,7 @@ import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from 
 import { writtenBy } from '../lib/written';
 
 const LANGUAGES = new Intl.DisplayNames('en', { type: 'language' });
+const ABOUT_BY: Record<string, string> = { model: 'Written by AI from memory', written: 'Written for this library' };
 /** The reader wrote the code down; for a dictionary that can be "en/af", which DisplayNames refuses. */
 const language = (code: string) =>
   code
@@ -210,7 +211,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
         {work.about && (
           <Section title="About the book">
             <About text={work.about} />
-            <p className="source">{work.aboutBy === 'model' ? 'I wrote this from memory' : 'From Open Library'}</p>
+            <p className="source">{ABOUT_BY[work.aboutBy ?? ''] ?? 'From Open Library'}</p>
           </Section>
         )}
 

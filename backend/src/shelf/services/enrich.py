@@ -52,7 +52,7 @@ from shelf.metadata.openlibrary import (
     WorkRecord,
     cover_url_for_id,
 )
-from shelf.metadata.text import about_in, fold, ordinal_number, parse_year
+from shelf.metadata.text import about_in, fold, is_about_the_book, ordinal_number, parse_year
 from shelf.metadata.wikidata import WikidataSource
 from shelf.services.catalog import bump
 from shelf.storage import FileKind, Storage
@@ -262,10 +262,9 @@ class Enricher:
         try:
             found.record = await self.openlibrary.work_record(book.ol_key)
             if found.record:
+                about = about_in(found.record.description, [book.language])
                 found.description = (
-                    found.record.description
-                    if about_in(found.record.description, [book.language])
-                    else None
+                    found.record.description if about and is_about_the_book(about) else None
                 )
                 found.description_source = "openlibrary" if found.description else None
                 found.series = list(found.record.series)
@@ -316,7 +315,8 @@ class Enricher:
             return None
         try:
             model = await self.router.model_for(Role.LIBRARIAN)
-            return await describe_book(book.title, book.authors, book.year, model)
+            note = await describe_book(book.title, book.authors, book.year, model)
+            return note if note and is_about_the_book(note) else None
         except Exception as exc:  # a nicety; never worth failing a job over
             logger.warning("no note for %s: %s", book.title, exc)
             return None

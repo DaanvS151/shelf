@@ -1,5 +1,6 @@
 """Filling in synopses, covers and series, with a stand-in for the book sites."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import httpx
@@ -75,6 +76,29 @@ async def test_a_book_that_was_typed_in_gets_its_details_too(sessions, tmp_path)
         assert work.source_ids["openlibrary"].startswith("/works/")
         assert work.description == "What Emma is about, in one line." and work.cover_image
         assert db.get_one(Work, nobody).description is None  # not that Emma
+
+
+async def test_an_advertisement_is_left_out(sessions, tmp_path, monkeypatch):
+    shop = "The complete e-book of Emma, only $0.99."
+    with sessions.begin() as db:
+        library_id = build_house(db).library
+        emma = own(db, library_id, "Emma", "Austen")
+    async with create_http_client(transport=FakeWeb().transport()) as client:
+        enricher = Enricher(sessions, Storage(tmp_path), client)
+        ask = enricher.openlibrary.work_record
+
+        async def advertised(key):
+            return replace(await ask(key), description=shop)
+
+        async def note(book):
+            return "Emma finds husbands for other people."
+
+        monkeypatch.setattr(enricher.openlibrary, "work_record", advertised)
+        monkeypatch.setattr(enricher, "_note", note)
+        await enricher.run(library_id)
+    with sessions() as db:
+        work = db.get_one(Work, emma)
+        assert (work.description, work.description_source) == (await note(None), "model")
 
 
 async def test_one_odd_record_does_not_keep_the_others_from_their_details(

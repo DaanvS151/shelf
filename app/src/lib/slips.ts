@@ -79,7 +79,8 @@ export const asTalk = (slip: Slip, about: string): Exchange[] =>
     ? slip.talk.map(({ heard, slip: written, said }) => ({ heard, about, ...(written && { slip: true as const }), said: said.map((s) => ({ ...s, books: [] })) }))
     : [{ heard: '', about, slip: true, said: [{ who: slip.who, text: slip.text, books: [] }, ...(slip.under ? [{ ...slip.under, to: slip.who, books: [] }] : [])] }];
 
-/** A talk about a book stays in the book, behind earlier ones: on the outside the last words that were said about it. */
+/** A talk about a book stays in the book, behind earlier ones: on the outside the last
+ * words that were said about it, if they can be read alone: not those that answer another librarian. */
 export function leaveInBook(library: Library, talk: Exchange[]) {
   const about = talk.at(-1)?.about;
   const copies = (about?.startsWith('book:') && library.book(about.slice(5))?.copies) || [];
@@ -87,7 +88,8 @@ export function leaveInBook(library: Library, talk: Exchange[]) {
   const pulled = talk.find((e) => e.slip)?.said[0]?.text;
   const holds = (which: (slip: Slip) => boolean) => copies.find((c) => library.data.slips?.some((s) => s.copy === c.id && s.state !== 'away' && which(s)));
   const copy = holds((s) => !s.talk && s.text === pulled) ?? holds((s) => Boolean(s.talk)) ?? copies.find((c) => library.placeOf(c)) ?? copies[0];
-  const last = talk.at(-1)?.said.findLast((s) => s.text);
+  const words = talk.at(-1)?.said.filter((s) => s.text);
+  const last = words?.findLast((s) => !s.to) ?? words?.at(-1);
   if (!notes.on || !copy || !last) return;
   const fresh: KeptTalk[] = talk
     .filter((e) => e.about === about && e.said.length)
