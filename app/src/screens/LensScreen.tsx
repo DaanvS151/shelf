@@ -224,7 +224,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
             <PhotoButton from="camera" onPhotos={photographed} className="lens__drawing" label="Take a photo">
               <GoodPhoto />
             </PhotoButton>
-            <h2>{sought ? 'Is it on this shelf?' : looking.loose ? 'Now the front cover' : 'Do I have this?'}</h2>
+            {(sought || looking.loose) && <h2>{sought ? 'Is it on this shelf?' : 'Now the front cover'}</h2>}
             <p>{looking.loose && !sought ? `Photograph the front of the book. ISBN ${looking.loose} stays with it.` : sought ? 'Take a photo of one shelf. If the book is there, it lights up.' : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
           </div>
         )}

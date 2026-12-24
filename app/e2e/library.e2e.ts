@@ -122,6 +122,7 @@ test('moving a book by mistake can be undone', async ({ phone }) => {
 test('a rating is still there when the app is opened again', async ({ phone }) => {
   await openBook(phone, 'Dune');
   const star = (n: string) => phone.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: n });
+  await phone.getByRole('button', { name: 'Stars, notes and more' }).tap();
   await Promise.all([phone.waitForResponse('**/api/ops'), star('4 stars').tap()]);
   await expect(star('4 stars')).toHaveAttribute('aria-pressed', 'true');
   await openAfresh(phone);
@@ -243,7 +244,7 @@ test('a book you want to read, and one that is not for you, are in the lists of 
 test('a book belongs to the tab it was opened from, not to one that was looked at before', async ({ phone }) => {
   await searchBox(phone).fill('dune');
   await menu(phone, 'More').tap();
-  await expect(phone.getByRole('link', { name: /^Read by you/ })).toBeVisible();
+  await expect(phone.getByRole('link', { name: /^Your reading/ })).toBeVisible();
   await phone.goBack();
   await phone.locator('.results .bookrow').first().tap();
   await expect(phone.getByRole('heading', { level: 1, name: 'Dune' })).toBeVisible();

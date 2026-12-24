@@ -1468,7 +1468,7 @@
     gap: 9px;
   }
   :root[data-look='paper'] .lens .goodphoto {
-    width: min(100%, 232px);
+    width: min(100%, 232px, 40dvh - 175px); /* the words end above the ship */
   }
 }
 @media (max-height: 760px) {

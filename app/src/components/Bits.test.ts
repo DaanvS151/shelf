@@ -50,5 +50,6 @@ describe('where the copies of one book are', () => {
     expect(line([{ status: 'out' }, {}], [undefined, at('Loft', 'top shelf')])).toBe('2 copies: Off the shelf and Loft · top shelf');
     expect(line([{ status: 'out' }, {}], [at('Loft', 'bottom shelf'), at('Loft', 'top shelf')])).toBe('2 copies: Off the shelf and Loft · top shelf');
     expect(line([{ volume: '1' }, { volume: '2' }], [at('Loft', 'top shelf'), at('Loft', 'top shelf')])).toBe('2 volumes, Loft · top shelf');
+    expect(line([{ volume: '2' }, { volume: '2' }], [at('Loft', 'top shelf'), at('Loft', 'top shelf')])).toBe('2 copies, Loft · top shelf');
   });
 });

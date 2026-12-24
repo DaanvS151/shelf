@@ -403,7 +403,7 @@ function Front({ library }: { library: Library }) {
       {underway.length > 0 && (
         <Section title="You are reading">
           {underway.map((book) => (
-            <BookRow key={book.work.id} book={book} />
+            <BookRow key={book.work.id} book={book} copy={aside.find((copy) => book.copies.includes(copy))} />
           ))}
         </Section>
       )}

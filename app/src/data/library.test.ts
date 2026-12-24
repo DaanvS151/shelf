@@ -451,17 +451,18 @@ describe('what needs doing', () => {
     expect(home.aside.map((c) => c.work)).toEqual(['Ulysses', 'Kim', 'Emma']);
   });
 
-  it('knows what I am in the middle of, and leaves out what others read or what is gone', () => {
+  it('knows what I am in the middle of and what comes next, and leaves out what others read or what is gone', () => {
     const home = library({
       ...books(['Dune'], ['Emma'], ['Saturday']),
       states: [
         { user: 'me', work: 'Dune', status: 'reading' },
-        { user: 'me', work: 'Emma', status: 'read' },
+        { user: 'me', work: 'Emma', status: 'want' },
         { user: 'somebody', work: 'Saturday', status: 'reading' },
         { user: 'me', work: 'Given away', status: 'reading' },
       ],
     });
     expect(home.underway.map((b) => b.work.title)).toEqual(['Dune']);
+    expect(home.wanted.map((b) => b.work.title)).toEqual(['Emma']);
   });
 
   it('keeps open questions, unread spines and ornaments apart', () => {

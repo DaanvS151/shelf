@@ -843,6 +843,9 @@ details.more[open] > summary::after {
 .lens__controls.is-ways > .talkbutton {
   grid-area: 1 / 2 / 3 / 3;
 }
+.lens .lens__controls.is-ways .button {
+  padding-inline: 12px; /* on one line beside the books */
+}
 .lens__controls.is-ways > .hint {
   grid-column: 1 / -1;
   text-align: center;
@@ -876,6 +879,12 @@ details.more[open] > summary::after {
 .lens__drawing {
   display: block;
   cursor: pointer;
+}
+/* On a small phone the words come before the example. */
+@media (orientation: portrait) and (max-height: 680px) {
+  .lens__drawing {
+    display: none;
+  }
 }
 /* The photo fills the finder; the rest of it is a swipe away. */
 .shot {
