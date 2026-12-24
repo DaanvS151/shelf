@@ -402,8 +402,7 @@ function Front({ library }: { library: Library }) {
       </Empty>
     );
   }
-  const invited = mayInvite(library);
-  const picked = invited ? undefined : pickedOf(library);
+  const picked = pickedOf(library);
   const underway = library.underway.filter((book) => book !== picked);
   const wanted = library.wanted.filter((book) => book !== picked);
   const aside = library.aside;
@@ -434,8 +433,6 @@ function Front({ library }: { library: Library }) {
         </Link>
       )}
 
-      <Invite library={library} onPut={() => look((n) => n + 1)} />
-
       {underway.length > 0 && (
         <Section title="You are reading">
           <ul>
@@ -453,7 +450,9 @@ function Front({ library }: { library: Library }) {
         </Section>
       )}
 
-      {!invited && <Tonight library={library} />}
+      <Tonight library={library} />
+
+      <Invite library={library} onPut={() => look((n) => n + 1)} />
 
       {wanted.length > 0 && (
         <Section title="Next to read" more={wanted.length > 3 && <Link to="/books?show=want">All {wanted.length}</Link>}>

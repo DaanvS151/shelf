@@ -372,7 +372,7 @@ test('the room is as you left it, whatever you did elsewhere', async ({ phone })
   await before.evaluate((canvas) => (canvas as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
   await menu(phone, 'Explore').tap();
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
-  expect(await phone.locator('canvas').evaluate(isLost)).toBe(false);
+  expect(await phone.getByRole('application').evaluate(isLost)).toBe(false); // the last picture of the old one may still lie over it
 });
 
 test.describe('where things may move', () => {
