@@ -150,7 +150,7 @@ vec3 underLamp(vec3 base, vec3 n, vec3 v) {
   vec3 l = vec3(0.0, 0.64, 0.77);
   float falls = 0.3 + 0.7 * max(dot(n, l), 0.0);
   float shine = pow(max(dot(n, normalize(l + v)), 0.0), 9.0);
-  return warm * (base * falls * 1.1 + 0.095 * shine) * (1.0 + 0.45 * swell);
+  return warm * (base * falls * 1.1 + 0.12 * shine) * (1.0 + 0.45 * swell);
 }
 
 float shadeAt(vec3 p) {

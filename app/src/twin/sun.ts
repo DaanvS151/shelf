@@ -221,7 +221,7 @@ export class Air {
     const seen = strength > 0.01 && this.lit;
     this.there = Math.min(1, Math.max(0, this.there + (this.tires ? -dt : dt) / COMES));
     this.late = Math.min(this.late + dt * speed, 0.06); // when nothing was drawn for a while it goes on from where it was
-    this.own.strength.value = strength * this.there;
+    this.own.strength.value = strength * this.there * (1 - 0.8 * this.mood.dusk.value); // it never outshines what was found
     this.group.visible = seen && this.there > 0;
     return seen && this.there !== Number(!this.tires);
   }

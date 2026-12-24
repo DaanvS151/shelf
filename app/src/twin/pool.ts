@@ -57,7 +57,7 @@ void main() {
   vec2 rim = min(vAt, 1.0 - vAt) * size / float(${2 * ROUND});
   float there = dusk * smoothstep(0.0, 1.0, min(rim.x, rim.y));
   float grain = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0; // no rings in so soft a light
-  gl_FragColor = vec4(vec3(0.17, 0.105, 0.045) * lit * lit * there * (1.0 + 1.3 * far + 0.5 * swell) + grain * there, 1.0 - 0.42 * there * (1.0 - lit));
+  gl_FragColor = vec4(vec3(0.2, 0.124, 0.053) * lit * lit * there * (1.0 + 1.3 * far + 0.5 * swell) + grain * there, 1.0 - 0.42 * there * (1.0 - lit));
 }`;
 
 export class Pool {
