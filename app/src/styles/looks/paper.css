@@ -581,6 +581,10 @@
   background: var(--card);
   box-shadow: var(--sheet);
 }
+:root[data-look='paper'] .tonight__says {
+  border-radius: 18px;
+  box-shadow: var(--sheet);
+}
 /* The books stand on the stage of the theatre: cranes and stars on threads above them, and behind them a rabbit who is late. */
 :root[data-look='paper'] .walk {
   height: clamp(204px, calc(var(--tall, 100dvh) * 0.31), 280px);

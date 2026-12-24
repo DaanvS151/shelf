@@ -12,6 +12,7 @@ import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
+import { Tonight } from '../components/Tonight';
 import { sortable, type Book, type Found, type Hit, type Library, type Place } from '../data/library';
 import type { Item, Series, Volume } from '../data/types';
 import { useStore } from '../data/store';
@@ -26,6 +27,7 @@ import { listsFor } from '../lib/lists';
 import { guessOf } from '../lib/round';
 import { countLine } from '../lib/stock';
 import { brief, capital, plural, theSeries, volumeNumber } from '../lib/text';
+import { pickedOf } from '../lib/tonight';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
@@ -348,14 +350,13 @@ function span(place: Place): [width: number, height: number] {
 // ------------------------------------------------------------------------------- the rest
 
 /** The round in which you say what you like. Put away or done, there is still a way to it under More, on the page with what your librarians know. */
-function Invite({ library }: { library: Library }) {
+function Invite({ library, onPut }: { library: Library; onPut: () => void }) {
   const room = useRoom();
-  const [, look] = useState(0);
   const invite = mayInvite(library);
   if (!invite) return null;
   const put = (away: boolean) => {
     save({ away });
-    look((n) => n + 1);
+    onPut();
   };
   return (
     <div className="invite">
@@ -383,6 +384,7 @@ function Invite({ library }: { library: Library }) {
 
 /** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
 function Front({ library }: { library: Library }) {
+  const [, look] = useState(0);
   const questions = library.questions;
   const nameless = library.unread;
   const guesses = nameless.filter((i) => guessOf(library, i)).length;
@@ -400,8 +402,10 @@ function Front({ library }: { library: Library }) {
       </Empty>
     );
   }
-  const underway = library.underway;
-  const wanted = library.wanted;
+  const invited = mayInvite(library);
+  const picked = invited ? undefined : pickedOf(library);
+  const underway = library.underway.filter((book) => book !== picked);
+  const wanted = library.wanted.filter((book) => book !== picked);
   const aside = library.aside;
   const others = aside.filter((copy) => !underway.some((book) => book.copies.includes(copy))); // a book stands here once
   return (
@@ -430,7 +434,7 @@ function Front({ library }: { library: Library }) {
         </Link>
       )}
 
-      <Invite library={library} />
+      <Invite library={library} onPut={() => look((n) => n + 1)} />
 
       {underway.length > 0 && (
         <Section title="You are reading">
@@ -448,6 +452,8 @@ function Front({ library }: { library: Library }) {
           </ul>
         </Section>
       )}
+
+      {!invited && <Tonight library={library} />}
 
       {wanted.length > 0 && (
         <Section title="Next to read" more={wanted.length > 3 && <Link to="/books?show=want">All {wanted.length}</Link>}>

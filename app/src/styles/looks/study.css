@@ -610,6 +610,9 @@
   border-radius: 20px 20px 9px 9px;
   box-shadow: none;
 }
+:root[data-look='study'] .tonight__says {
+  border-radius: 20px 20px 9px 9px;
+}
 /* The books stand on a board before the window, and the town is lit behind them. */
 :root[data-look='study'] .walk {
   height: clamp(200px, calc(var(--tall, 100dvh) * 0.3), 276px);

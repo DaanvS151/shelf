@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
@@ -214,6 +215,27 @@ def slips(
                 typer.echo(f"{done} slips are in their books")
 
     asyncio.run(run())
+
+
+@app.command()
+def tonight(
+    file: Annotated[
+        Path, typer.Argument(help="JSON: for each work its kinds, pages and what is said of it")
+    ],
+) -> None:
+    """Put in what "Three for tonight" goes by. The same file again changes nothing."""
+    from pydantic import TypeAdapter
+
+    from shelf.config import Settings
+    from shelf.db.session import make_engine, session_factory
+    from shelf.services.tonight import Known, put_in
+
+    known = TypeAdapter(dict[uuid.UUID, Known]).validate_json(file.read_bytes())
+    with session_factory(make_engine(Settings().database_url)).begin() as db:
+        changed, strangers = put_in(db, known)
+    typer.echo(f"{changed} of {len(known)} books changed")
+    if strangers:
+        typer.echo(f"{strangers} aren't here")
 
 
 @app.command()

@@ -518,6 +518,9 @@
   border-radius: 28px;
   box-shadow: none;
 }
+:root[data-look='karoo'] .tonight__says {
+  border-radius: 28px;
+}
 /* The books stand on the ground, against the last of the light. */
 :root[data-look='karoo'] .walk {
   height: clamp(196px, calc(var(--tall, 100dvh) * 0.3), 270px);

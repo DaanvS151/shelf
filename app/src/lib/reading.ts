@@ -18,7 +18,7 @@ export function yesterday(): string {
  * What changes when somebody says how far they are. Only what happens now gets the date of today: starting on it, and
  * finishing a book they were reading. A book they once read has no date until they give one.
  */
-export function saying(mine: Reading | undefined, status: ReadStatus): Pick<Reading, 'status' | 'begun' | 'finished'> {
+export function saying(mine: Pick<Reading, 'status' | 'begun' | 'finished'> | undefined, status: ReadStatus): Pick<Reading, 'status' | 'begun' | 'finished'> {
   const day = today();
   const justNow = mine?.finished === day;
   if (status === 'reading' && mine?.status !== 'reading') {

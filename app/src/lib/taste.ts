@@ -128,14 +128,16 @@ const SERIES = 3; // volumes: with fewer it saves nothing
 
 const SPREAD = 80; // cards; nobody does more in one sitting, and the next time it is worked out again
 
-const said = ({ mine }: Book) => Boolean(mine?.rating || (mine?.status && mine.status !== 'unread'));
+export const said = ({ mine }: Book) => Boolean(mine?.rating || (mine?.status && mine.status !== 'unread'));
 
-/** Books that can be asked about: nothing was said of them, and people read them from cover to cover. */
-function open(library: Library): Book[] {
+/** Books that people read from cover to cover. */
+export function readable(library: Library): Book[] {
   const inside = new Set(library.data.copies.filter((c) => c.contents?.length).map((c) => c.work));
   const ofItself = (book: Book) => !inside.has(book.work.id); // one volume with several novels: those come by themselves
-  return library.owned.filter((b) => !said(b) && ofItself(b) && isForReading(b));
+  return library.owned.filter((b) => ofItself(b) && isForReading(b));
 }
+/** Those that can be asked about: nothing was said of them. */
+const open = (library: Library) => readable(library).filter((b) => !said(b));
 
 /** How likely it is that somebody has an opinion on it, from 0 to 1. */
 function fame({ work, authors }: Book): number {

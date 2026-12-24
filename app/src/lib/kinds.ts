@@ -26,6 +26,10 @@ const year = (text = '') => (/bc/i.test(text) ? 0 : Number(/\d{3,4}(?=\D*$)/.exe
 /** Written before 1930, or by somebody who was dead soon after. An old book often has only the year of our printing. */
 const isOld = ({ work, authors }: Book) => (work.year ?? Infinity) < OLD || authors.some((a) => year(a.died) < OLD + 5);
 
+/** Up to so many pages it can be read in an evening or two. */
+const SHORT = 200;
+const isShort = ({ work: { pages } }: Book) => Boolean(pages && pages <= SHORT);
+
 /** In the order they are asked about. When a house has more kinds than fit, those at the end wait: they are what people say least. */
 export const KINDS: Kind[] = [
   { key: 'fantasy', name: 'Fantasy', say: 'fantasy', subject: /fantas[yt]|magic|wizard|dragon|\belves|fairies|imaginary (places|wars)|\(imaginary place/i, about: /\bfantasy\b|wizard|dragons?\b|sorcer|\bdwar(f|ves)\b/i, story: true },
@@ -48,6 +52,7 @@ export const KINDS: Kind[] = [
   { key: 'food', name: 'Cookbooks', say: 'cookbooks', subject: /cook(ing|ery|book)|recipes|food/i, about: /recipes|cookbook|kookboek/i, story: false },
   { key: 'family', name: 'Family stories', say: 'family stories', subject: /famil(y|ies)|(fathers|mothers|parents) and|sisters|orphans|married people|domestic fiction/i, story: true },
   { key: 'adventure', name: 'Adventure', say: 'adventure stories', subject: /adventure|pirate|treasure|survival|shipwreck|voyages/i, about: /adventure|pirates?\b|shipwreck|treasure/i, story: true },
+  { key: 'short', name: 'Short books', say: 'short books', also: isShort },
 ];
 
 /** A modern novel is what somebody calls a story of our time that has no better name. */
@@ -69,10 +74,16 @@ function isStory({ work: { subjects = [], about = '', title, subtitle = '' } }: 
 }
 
 const found = new WeakMap<object, string[]>();
-/** The kinds a book is, by their key. */
+/** The kinds a book is, by their key. What somebody checked goes before what its words say. */
 export function kindsOf(book: Book): string[] {
   const known = found.get(book.work);
   if (known) return known;
+  const checked = book.work.kinds;
+  if (checked) {
+    const kinds = KINDS.filter(({ key }) => checked.includes(key) || (key === 'short' && isShort(book))).map((k) => k.key);
+    found.set(book.work, kinds);
+    return kinds;
+  }
   const { subjects = [], about = '', subtitle = '' } = book.work;
   const said = subjects.join('\n');
   const told = [book.work.title, subtitle, about].join('\n');

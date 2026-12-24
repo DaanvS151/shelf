@@ -675,6 +675,9 @@ def _works(
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
                 "known": min(len(w.subjects), WELL_KNOWN) or None,
+                "kinds": w.kinds,
+                "pages": w.pages,
+                "says": w.says,
                 "cover": fronts.get(str(w.id)) or w.cover_image,
             }
         )

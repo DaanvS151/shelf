@@ -132,6 +132,11 @@ export interface Work {
   /** How much a catalogue has about it, up to 40: a book everybody knows has most. */
   known?: number;
   cover?: string;
+  /** What kinds of book it is (lib/kinds.ts), when somebody checked that. */
+  kinds?: string[];
+  pages?: number;
+  /** Why somebody would read it now, or wouldn't, each by another librarian (lib/tonight.ts). */
+  says?: { who: string; text: string }[];
 }
 
 export interface Volume {

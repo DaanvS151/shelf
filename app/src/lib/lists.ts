@@ -1,7 +1,7 @@
 /** Words somebody types in the search that name a list of books and not a book: "lent out", "wish list", "crime". */
 import { words, type Library } from '../data/library';
 import type { Reading } from '../data/types';
-import { kindsOf, KINDS } from './kinds';
+import { kindsOf, KINDS, type Kind } from './kinds';
 import { plural } from './text';
 
 export interface List {
@@ -36,10 +36,14 @@ export function listsFor(text: string, library: Library): List[] {
   return [...lists, ...kinds(library, telling)];
 }
 
+/** The words that give a kind away. */
+export const calledBy = ({ key, name, say }: Kind) => words(`${name} ${say} ${ALSO[key] ?? ''}`).filter((w) => !ANY.has(w));
+
 /** Each word that was typed begins one in the name of the kind. */
 function kinds(library: Library, typed: string[]): List[] {
-  return KINDS.flatMap(({ key, name, say }) => {
-    const called = words(`${name} ${say} ${ALSO[key] ?? ''}`).filter((w) => !ANY.has(w));
+  return KINDS.flatMap((kind) => {
+    const { key, name } = kind;
+    const called = calledBy(kind);
     if (!typed.every((w) => called.some((one) => one.startsWith(w)))) return [];
     const n = library.owned.filter((b) => kindsOf(b).includes(key)).length;
     return n ? [{ name, line: count(n), to: `/books?kind=${key}` }] : [];

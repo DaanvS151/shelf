@@ -1,0 +1,111 @@
+/* Three for tonight, on Home (components/Tonight.tsx). */
+.tonight {
+  margin-top: 8px;
+}
+.tonight__three {
+  display: grid;
+  grid-template-columns: repeat(var(--of), 1fr);
+  justify-items: center;
+}
+.tonight__three > button {
+  position: relative;
+  padding-top: 68px; /* for whoever sits on the book */
+  transition: opacity var(--quick), translate var(--quick);
+}
+.tonight__three > [aria-pressed='false'] {
+  opacity: 0.66;
+}
+.tonight__three:not(:has(.figure)) > button {
+  padding-top: 8px;
+}
+.tonight__three > :active {
+  translate: 0 -3px;
+}
+.tonight__three .figure {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  top: 3px; /* the edge they sit on is the top of the book: see SEAT */
+}
+.tonight__three .tonight__who--rest {
+  z-index: 0;
+  top: 0;
+}
+.tonight__who--rest + .cover {
+  z-index: 1;
+}
+.tonight__says {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 16px 18px 18px;
+  border-radius: 16px;
+  background: var(--card);
+}
+/* All three are there, so that the buttons stay where they are. */
+.tonight__words {
+  display: grid;
+}
+.tonight__words > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  grid-area: 1 / 1;
+}
+.tonight__words > [aria-hidden='true'] {
+  visibility: hidden;
+}
+/* Points at the one who says it. */
+.tonight__says::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: calc((var(--at) + 0.5) / var(--of) * 100%);
+  width: 20px;
+  height: 10px;
+  background: inherit;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  translate: -50% 0;
+  transition: left var(--quick);
+}
+.tonight h3,
+.tonight__picked h3 {
+  font-size: 20px;
+}
+.tonight__picked > a {
+  flex: none;
+}
+.tonight__by {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.tonight .buttons {
+  margin-top: 4px;
+}
+.tonight .buttons > * {
+  flex: 1;
+}
+.tonight__picked {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+.tonight__picked .where__shelf {
+  display: block;
+  margin-top: 8px;
+}
+.tonight__picked .where__shelf h2 {
+  font: 600 15px/1.35 var(--ui);
+}
+.tonight__marks {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+.tonight__marks .choice {
+  flex: 1;
+}
