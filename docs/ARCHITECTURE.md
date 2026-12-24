@@ -296,6 +296,18 @@ A spine that can't be read is not a question, because a person can't answer it f
 Those are counted on the drawing of the bookcase under Scan: the number on a shelf is what is still
 to be read there. Whoever knows the book can still name it: tap the spine, "I know this book".
 
+For many of them there is a round, from Home ("Name books yourself") or from a shelf: the same screen
+as the questions, with a field for the title under each spine
+([`lib/round.ts`](../app/src/lib/round.ts) has the order). Whatever is put off with "Later" comes last,
+also the next time. "Part of a set" names several spines at once: one title, and numbers in the order
+in which they stand. The spine is shown as it is in the photo, because sharpening guesses at letters.
+
+`shelf ask-names` gives this round suggestions
+([`services/likely.py`](../backend/src/shelf/services/likely.py)). It reads what the detective already
+wrote down about spines seen from a distance, and asks about a title that a catalogue knows by the
+writer who was read as well. Nothing gets a name by it. The app doesn't bring these questions up by
+itself: from the same photo most people know no more.
+
 ## On the phone: fast, and without a connection
 
 ```mermaid

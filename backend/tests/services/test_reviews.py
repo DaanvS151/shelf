@@ -13,7 +13,7 @@ import pytest
 from pydantic_ai import ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import FunctionModel
 
-from shelf.db.models import Placement, ScanSession
+from shelf.db.models import Copy, Placement, ScanSession
 from shelf.domain.types import BookCandidate
 from shelf.services.catalog import one_at_a_time
 from shelf.services.reviews import ReviewService, attach
@@ -155,6 +155,19 @@ async def test_a_missing_book_is_found_again(desk, home):
     assert str(desk.reviews.accept(desk.item, home.user, ours)) == beloved["id"]
     assert home.copy("Beloved")["status"] == "on_shelf"
     assert home.titles(home.left) == ["Middlemarch", "The Trial", "Beloved"]
+
+
+async def test_a_missing_volume_is_not_another_one_of_its_set(desk, home):
+    await desk.scan()
+    copies = []
+    for number in ("7", "3", "7"):
+        volume = BookCandidate(source="manual", title="Works", set_name="Works", volume=number)
+        copies.append(desk.reviews.accept(desk.item, home.user, volume))
+        with home.sessions() as db:  # it isn't there any more, and the spine has no name again
+            db.get_one(Copy, copies[-1]).status = "missing"
+            db.get_one(Placement, desk.item).copy_id = None
+            db.commit()
+    assert copies[0] == copies[2] != copies[1]
 
 
 @pytest.mark.parametrize("away", ["take_out", "lend"])

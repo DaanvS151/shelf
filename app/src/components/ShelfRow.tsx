@@ -1,5 +1,5 @@
 /** One compartment of a real bookcase, every book in its place and to scale. */
-import { memo, useEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { Library, Place } from '../data/library';
 import type { Box, Id, Item } from '../data/types';
 import { ASKEW, bounds, sizeOf } from '../lib/geometry';
@@ -115,7 +115,11 @@ export const ShelfRow = memo(function ShelfRow({
             style={{ ...spot, zIndex: item.kind === 'prop' && !item.flat ? 1 : undefined }}
           >
             <Spine item={item} title={title} scale={scale} lying={lies} eager={eager} />
-            {tags?.has(item.id) && <i className="row__tag">{tags.get(item.id)}</i>}
+            {tags?.has(item.id) && (
+              <i className={`row__tag${lies ? ' is-lying' : ''}`} style={{ '--n': [...tags.keys()].indexOf(item.id) % (lies ? 4 : 2) } as CSSProperties}>
+                {tags.get(item.id)}
+              </i>
+            )}
           </button>
         );
         if (!slip) return book;

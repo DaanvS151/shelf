@@ -14,7 +14,7 @@ export interface Named {
   book: Record<string, unknown>;
 }
 
-const TALL = 150; // pixels
+const TALL = 170; // pixels
 
 export function SetSheet({ library, item, done, onClose, onName }: { library: Library; item: Item; /** These have just got their name. */ done: Id[]; onClose: () => void; onName: (title: string, volumes: Named[]) => void }) {
   const place = library.shelves.get(item.shelf)!;

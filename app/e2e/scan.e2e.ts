@@ -460,6 +460,32 @@ test('a shelf with books without a name has the camera at hand, and that shelf i
   await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
 });
 
+test('a book without a name gets one in the round from Home, as a volume of a set, with one way back', async ({ phone }) => {
+  const nameless = phone.getByRole('link', { name: 'Name books yourself' });
+  await phone.goto('/');
+  await nameless.tap();
+  await expect(phone.getByText('2 to go')).toBeVisible();
+  await phone.getByRole('button', { name: 'Later' }).tap(); // the one with a suggestion
+  await phone.getByRole('button', { name: 'Part of a set' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Which books are the set?' });
+  const name = async (first: string) => {
+    await sheet.getByRole('textbox', { name: 'Title of the set' }).fill('collected plays');
+    await sheet.getByRole('textbox', { name: 'Number of the first one' }).fill(first);
+    await sheet.getByRole('button', { name: 'Name 1 book' }).tap();
+    await expect(phone.getByRole('heading', { name: '1 book left for later' })).toBeVisible();
+  };
+  await name('3');
+  await phone.getByRole('button', { name: 'Previous question' }).tap();
+  await phone.getByRole('button', { name: 'Part of a set' }).tap();
+  await name('4');
+  await expect(async () => {
+    const { copies } = await (await phone.request.get('/api/snapshot')).json();
+    expect(copies.filter((c: { set?: string }) => c.set).map((c: { volume: string }) => c.volume)).toEqual(['4']);
+  }).toPass();
+  await phone.getByRole('link', { name: 'To the library' }).tap();
+  await expect(nameless).toContainText('1 book without a name');
+});
+
 test.describe(() => {
   test.use({ forgiven: /409/ }); // what the test is about
   test('spines without a name are looked at again, where the server can', async ({ phone }) => {

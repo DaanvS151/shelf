@@ -561,3 +561,20 @@ def test_files_as_windows_writes_them(home, preview):
     assert home.copy("Beloved")["notes"] == "Line\u2028another"
     with pytest.raises(ScanError, match="There is no"):
         read_kept(preview.folder / "elsewhere", library)
+
+
+def test_the_volumes_of_a_set_keep_their_numbers(home, preview):
+    work = preview.add("works", title="Collected Works", authors=[])
+    for volume in ("1", "2"):
+        named = {"set": "Collected Works", "volume": volume}
+        copy = preview.add("copies", work=work, status="on_shelf", added=now(), **named)
+        x = 1000 + 50 * int(volume)
+        spot = {"shelf": home.right, "kind": "book", "lean": 0, "box": [x, 450, x + 34, 680]}
+        preview.add("items", copy=copy, order=int(volume), **spot)
+    assert preview.bring() == Brought(["2 books added"], [])
+    copies = [c for c in home.see()["copies"] if c.get("set")]
+    assert sorted((c["set"], c["volume"]) for c in copies) == [
+        ("Collected Works", "1"),
+        ("Collected Works", "2"),
+    ]
+    assert preview.bring() == Brought([], [])

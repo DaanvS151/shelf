@@ -21,7 +21,7 @@ from shelf.metadata.matching import authors_similarity, display_title, same_titl
 from shelf.metadata.text import fold
 from shelf.services.catalog import bump, one_at_a_time, work_authors
 
-LIKELY = 0.4  # a guess by the detective (docs/ARCHITECTURE.md); below that it is no more than a word
+LIKELY = 0.4  # how sure the detective is of a guess; below that it is no more than a word
 CATALOGUES = ("openlibrary", "wikidata", "googlebooks")
 NO_YEARS = range(1801), (1900,)  # what catalogues put when they don't know when it was written
 VOLUME = re.compile(r"\s*\(([^()]+?),? (?:book|volume|vol\.?|#)\s*(\d+)\)\s*$", re.IGNORECASE)
@@ -109,7 +109,7 @@ def _stands_here(db: Session, placement: Placement, book: BookCandidate) -> bool
 
 
 def why(reading: dict[str, Any], book: BookCandidate) -> str:
-    """What the photo really showed of it, in a few words. A word with a letter to guess is not read."""
+    """What the photo really showed of it. A word with a letter to guess is not read."""
     seen = set(fold(re.sub(r"\S*\?+\S*", " ", reading.get("visible_text") or "")).split())
     lines = [*book.authors, book.title]
     read = list(dict.fromkeys(bit for line in lines for bit in _read_of(line, seen)))
