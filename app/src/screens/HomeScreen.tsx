@@ -23,6 +23,7 @@ import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
 import { wished } from '../lib/wishes';
 import { listsFor } from '../lib/lists';
+import { guessOf } from '../lib/round';
 import { countLine } from '../lib/stock';
 import { brief, capital, plural, theSeries, volumeNumber } from '../lib/text';
 
@@ -383,7 +384,7 @@ function Invite({ library }: { library: Library }) {
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
   const nameless = library.unread;
-  const guesses = nameless.filter((i) => i.question?.candidate).length;
+  const guesses = nameless.filter((i) => guessOf(library, i)).length;
   const gaps = library.gaps;
   const wishes = library.data.wishlist.length;
   if (!library.data.units.length && !library.owned.length) {
@@ -432,9 +433,18 @@ function Front({ library }: { library: Library }) {
 
       {underway.length > 0 && (
         <Section title="You are reading">
-          {underway.map((book) => (
-            <BookRow key={book.work.id} book={book} copy={aside.find((copy) => book.copies.includes(copy))} />
-          ))}
+          <ul>
+            {underway.map((book) => {
+              const out = aside.find((copy) => book.copies.includes(copy));
+              return out ? (
+                <AsideRow key={book.work.id} library={library} copy={out} />
+              ) : (
+                <li key={book.work.id} className="volume">
+                  <BookRow book={book} />
+                </li>
+              );
+            })}
+          </ul>
         </Section>
       )}
 

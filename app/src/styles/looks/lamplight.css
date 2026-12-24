@@ -1538,7 +1538,7 @@
     --at: calc(50vw - 2820px * var(--scale));
   }
   :root[data-look='lamplight'] .lens .goodphoto {
-    width: 148px;
+    width: min(148px, 100dvh - 600px); /* the words end above the candle */
     margin-bottom: 0;
     border-image-width: 14px;
   }

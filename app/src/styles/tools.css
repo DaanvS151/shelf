@@ -1646,6 +1646,8 @@ li.is-marked .chip {
   align-self: center;
 }
 .closer--turns {
+  align-content: center;
+  min-height: 60px; /* a thin book leaves room for the button all the same */
   padding-right: calc(var(--side) + 44px);
 }
 .review:has(.naming) > .topbar::after {
@@ -1722,6 +1724,9 @@ li.is-marked .chip {
     aspect-ratio: auto;
     height: clamp(120px, 24dvh, 210px);
   }
+  .review__card:not(.naming) .place {
+    height: clamp(110px, 100dvh - 590px, 210px); /* why it may be that one has to be in sight as well */
+  }
   .review .closer {
     padding-block: 12px;
   }
@@ -1736,6 +1741,19 @@ li.is-marked .chip {
     padding: 12px var(--side) env(safe-area-inset-bottom);
     border-top: 1px solid var(--line);
     background: var(--bg);
+  }
+}
+/* A keyboard is open: the spine, the title and what to do with it get the room. */
+@media (max-width: 759px) and (max-height: 480px) {
+  .review > .naming > .page {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .naming > .page > .stack {
+    gap: 8px;
+  }
+  .naming .review__foot {
+    position: static;
   }
 }
 .textlink {

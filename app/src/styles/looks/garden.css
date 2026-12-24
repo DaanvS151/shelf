@@ -1533,7 +1533,7 @@
   }
   @media (max-height: 800px) {
     & .goodphoto {
-      width: 164px;
+      width: min(164px, 100dvh - 580px); /* the words end above the flowers */
       margin-bottom: 0;
     }
     & .lens .finder {

@@ -599,7 +599,7 @@ const atTheBoard = ({ who, level, score, watching }: Table) =>
 /** Everybody who can sit across the chess board. */
 function Rivals({ who, onPick, onClose }: { who: string; onPick: (who: string) => void; onClose: () => void }) {
   const chosen = useRef<HTMLButtonElement>(null);
-  useEffect(() => chosen.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), []);
+  useEffect(() => void chosen.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), []);
   return (
     <section className="rivals" aria-label="Who do you play against?">
       <p>

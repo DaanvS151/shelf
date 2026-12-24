@@ -63,7 +63,7 @@ from shelf.metadata.matching import (
     spine_line,
     title_similarity,
 )
-from shelf.metadata.text import about_in, plain_text
+from shelf.metadata.text import about_in, bio_in
 from shelf.pipeline.compartment import Seen, describe
 from shelf.services.catalog import work_authors
 from shelf.services.scans import _short_name, day
@@ -89,7 +89,7 @@ def build_snapshot(
     works = _works(db, library_id, copies)
     rooms = db.scalars(select(Room).where(Room.library_id == library_id).order_by(Room.name))
     owned = {c["work"] for c in copies} | {w for c in copies for w in c.get("contents", [])}
-    authors = _authors(db, works)
+    authors = _authors(db, works, {c.get("language", "en") for c in copies})
     return {
         "format": FORMAT,
         "revision": library.revision,
@@ -682,14 +682,16 @@ def _works(
     ]
 
 
-def _authors(db: Session, works: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+def _authors(
+    db: Session, works: Sequence[dict[str, Any]], languages: set[str]
+) -> list[dict[str, Any]]:
     ids = {uuid.UUID(a) for w in works for a in w.get("authors", [])}
     return [
         clean(
             {
                 "id": str(a.id),
                 "name": a.name,
-                "bio": plain_text(a.bio),
+                "bio": bio_in(a.bio, languages),
                 "born": a.source_ids.get("born"),
                 "died": a.source_ids.get("died"),
             }

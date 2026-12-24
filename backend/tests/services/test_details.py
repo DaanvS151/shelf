@@ -6,7 +6,13 @@ from shelf.ai.schemas import SpineReading
 from shelf.domain.colour import colour_name
 from shelf.domain.types import BookCandidate, Box
 from shelf.metadata.matching import tidy_author
-from shelf.metadata.text import about_in, is_about_the_book, language_of, plain_text
+from shelf.metadata.text import (
+    about_in,
+    bio_in,
+    is_about_the_book,
+    language_of,
+    plain_text,
+)
 from shelf.pipeline.compartment import Seen, merge_overlapping
 from shelf.pipeline.identify import Identifier, LibraryIndex, Outcome, Spot, decide
 from shelf.services.enrich import first_year
@@ -235,3 +241,35 @@ def test_an_advertisement_is_not_about_the_book(text):
 def test_money_and_accents_in_a_story_are_fine():
     assert is_about_the_book("Zoë inherits $25,000 and a house in Višegrad.")
     assert is_about_the_book("Вторая мировая война")  # a Russian book, for people who read that
+
+
+@pytest.mark.parametrize(
+    ("raw", "shown"),
+    [
+        ("http://viaf.org/viaf/57675618\n\nhttps://en.wikipedia.org/wiki/Henry_Gray", None),
+        ("The date was ignored for matching purposes, so this is a mishmash of works.", None),
+        ("Un novelista que vive en la ciudad con su familia y que escribe para los niños.", None),
+        (
+            "He wrote plays, poems and historical novels.1",
+            "He wrote plays, poems and historical novels.",
+        ),
+        (
+            "She lives in Dublin and wrote her first novel in 2004.",
+            "She lives in Dublin and wrote her first novel in 2004.",
+        ),
+        (
+            '"William "Bill" Bryson is an author of books on travel." - Wikipedia',
+            'William "Bill" Bryson is an author of books on travel.',
+        ),
+        (
+            "He is a statistician who writes about elections. *--Wikipedia*",
+            "He is a statistician who writes about elections.",
+        ),
+        (
+            'Woolf called her "the most perfect artist among women.',
+            'Woolf called her "the most perfect artist among women."',
+        ),
+    ],
+)
+def test_only_what_is_told_about_an_author_is_shown(raw, shown):
+    assert bio_in(raw, {"en", "af"}) == shown

@@ -37,6 +37,7 @@ import { capital, plural, shelfFirst, surnameIn, volumeNumber, when, yearIn } fr
 import { kindsOf, KINDS } from '../lib/kinds';
 import { countLine, signOf, stockLine } from '../lib/stock';
 import { wished } from '../lib/wishes';
+import { guessOf } from '../lib/round';
 import { howMany, volumeOf, writtenBy } from '../lib/written';
 import { BookScreen } from './BookScreen';
 
@@ -390,7 +391,7 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
         {(author.bio || life) && (
           <div>
             {life && <p className="source life">{life}</p>}
-            {author.bio && <About key={id} text={author.bio} lines={6} />}
+            {author.bio && <About key={id} text={author.bio} lines={6} source="From Open Library" />}
           </div>
         )}
         <Section title={`${howMany(written)} on your shelves`}>
@@ -601,7 +602,10 @@ export function ShelfScreen({ library, id, at }: { library: Library; id: string;
     if (!width || cameBack()) return;
     const box = row.current;
     const marked = box?.querySelector('.is-marked');
-    if (marked) return marked.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (marked) {
+      marked.scrollIntoView({ inline: 'center', block: 'nearest' }); // gives a promise in new browsers, and React would call it
+      return;
+    }
     // On an empty stretch nobody can tell that something stands further on.
     const first = Math.min(...[...(box?.querySelectorAll('.row__book') ?? [])].map((b) => b.getBoundingClientRect().left));
     const edge = box?.getBoundingClientRect();
@@ -828,8 +832,8 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
   const book = library.bookOf(item);
   if (book && !question) return <BookScreen library={library} id={book.work.id} copyId={item.copy} />; // somebody has said what it is
   const unit = library.shelves.get(item.shelf)?.unit;
-  const volume = question?.candidate ? undefined : library.volumeOn(item);
-  const guess = question?.candidate ?? volume;
+  const guess = guessOf(library, item);
+  const volume = question?.candidate ? undefined : guess;
   const spine = printed(item).join(', ');
   const seen = item.far
     ? spine
@@ -880,7 +884,7 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
               {another}
               {noBook}
             </div>
-            {(question?.why || spine) && <p className="hint gap-above">{question?.why ?? `The spine says “${spine}”.`}</p>}
+            {(question?.why || spine) && <p className="hint gap-above">{question?.why ?? `${item.far ? 'From a distance I can make out' : 'The spine says'} “${spine}”.`}</p>}
           </Section>
         ) : (
           <div className="stack">

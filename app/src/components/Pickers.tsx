@@ -5,7 +5,7 @@ import { api } from '../api';
 import { fold, sortable, type Library } from '../data/library';
 import type { Candidate, Id, Item, Unit } from '../data/types';
 import { sizeOf, wordIn } from '../lib/geometry';
-import { useSize } from '../lib/hooks';
+import { useHeight, useSize } from '../lib/hooks';
 import { isSame } from '../lib/same';
 import { isbnIn, numbers, plural, shelfFirst, tidied } from '../lib/text';
 import { roomName } from '../lib/view';
@@ -140,10 +140,11 @@ const PAUSE = import.meta.env.MODE === 'demo' ? 1200 : 450;
 /** A spine lying down and as large as the screen allows, so nobody has to tilt their head. */
 export function Closer({ item, title }: { item: Item; title: string }) {
   const [ref, { width }] = useSize<HTMLDivElement>();
+  const height = useHeight();
   const [head, setHead] = useState(false);
   const [thick, long] = sizeOf(item);
   const beside = item.copy ? 0 : 44; // room for the button
-  const scale = Math.min((width - 36 - beside) / long, Math.min(132, innerHeight * 0.13) / thick);
+  const scale = Math.min((width - 36 - beside) / long, Math.min(132, height * 0.13) / thick);
   const image = item.cut ?? item.image;
   if (!image) return null;
   return (
@@ -206,7 +207,13 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
   useEffect(() => {
     const wait = now === entered.current ? PAUSE : 0;
     entered.current = now;
-    if (name.trim().length < 3 || (wait && !eager && untouched)) return;
+    if (name.trim().length < 3) {
+      // What was found belonged to a title that isn't there any more.
+      setFound(undefined);
+      setTrouble(undefined);
+      return;
+    }
+    if (wait && !eager && untouched) return;
     setBusy(true);
     let current = true; // an answer that comes after the next letter is about something else
     const timer = setTimeout(() => {

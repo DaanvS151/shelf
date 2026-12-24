@@ -1821,6 +1821,6 @@
     padding-top: 131px;
   }
   :root[data-look='paper'] .lens .goodphoto {
-    width: min(100%, 160px);
+    width: min(160px, 100dvh - 600px); /* the words end above the submarine */
   }
 }

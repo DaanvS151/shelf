@@ -14,7 +14,7 @@ import { change, sync } from '../data/store';
 import type { Id, Item, Question } from '../data/types';
 import { tick } from '../lib/hooks';
 import { goBack } from '../lib/router';
-import { guessOf, inLine, lacking, leave, readOn, toName, type Step } from '../lib/round';
+import { drop, guessOf, inLine, lacking, leave, readOn, toName, type Step } from '../lib/round';
 import { couldBe, isSame } from '../lib/same';
 import { capital, plural } from '../lib/text';
 
@@ -62,9 +62,10 @@ export default function ReviewScreen({
   }, [steps, item?.id]);
   useEffect(() => fetchAgain.current, []);
 
-  /** One answer, or those of a whole set: they are taken back together. */
-  const settle = (said: string, answers: [Id, () => Promise<unknown>][]) => {
+  /** One answer, or those of a whole set: they are taken back together. `dropped`: they don't know either. */
+  const settle = (said: string, answers: [Id, () => Promise<unknown>][], dropped = false) => {
     tick();
+    if (dropped) drop(answers[0][0]);
     const sent: Id[] = [];
     const undo = () => {
       if (!back()) return;
@@ -78,6 +79,7 @@ export default function ReviewScreen({
     const back = () => {
       const was = given;
       given = false;
+      if (dropped) drop(answers[0][0], true);
       setSteps((all) => all.filter((s) => s !== step));
       hush();
       return was;
@@ -115,7 +117,7 @@ export default function ReviewScreen({
 
   // Along the books without a name the bar shows how far the whole library is, or this shelf: nobody does that in one go.
   const [before] = useState(() => (naming ? (shelf ? library.itemsOn(shelf) : library.data.items).filter((i) => i.kind === 'book' && i.copy).length : 0));
-  const bar = <Bar done={before + round.length - queue.length} total={before + round.length} back={naming ? (shelf ? `/shelf/${shelf}` : '/') : '/scan'} onPrevious={previous} />;
+  const bar = <Bar done={before + round.length - (naming ? round.filter((i) => !answered.includes(i.id)) : queue).length} total={before + round.length} back={naming ? (shelf ? `/shelf/${shelf}` : '/') : '/scan'} onPrevious={previous} />;
 
   if (!item && naming) {
     const rest = later.length + (shelf ? toName(library).filter((i) => i.shelf !== shelf).length : 0);
@@ -194,7 +196,8 @@ export default function ReviewScreen({
           key={item.id}
           library={library}
           item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
-          onSettle={(said, answer) => settle(said, [[item.id, answer]])}
+          onSettle={(said, answer, dropped) => settle(said, [[item.id, answer]], dropped)}
+          naming={naming}
           onLater={() => putOff(item.id)}
           onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
         />
@@ -226,8 +229,10 @@ const NOTHING_ASKED: Question = { options: [] };
 interface CardProps {
   library: Library;
   item: Item;
+  /** Among all books without a name; there it comes back at the end, without a suggestion. */
+  naming: boolean;
   /** What to say about it, and how to send it. */
-  onSettle: (said: string, answer: () => Promise<unknown>) => void;
+  onSettle: (said: string, answer: () => Promise<unknown>, dropped?: boolean) => void;
   onLater: () => void;
   onChanged: (question: Question) => void;
 }
@@ -286,7 +291,7 @@ function NameCard({
           onName={(title, volumes) => {
             setSet(false);
             onSettle(
-              `${plural(volumes.length, 'book')} named: ${title}`,
+              volumes.length > 1 ? `${plural(volumes.length, 'book')} named: ${title}` : `Noted: ${title}`,
               volumes.map(({ item: id, book }) => [id, () => api.accept(id, book)]),
               false,
             );
@@ -297,7 +302,7 @@ function NameCard({
   );
 }
 
-function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
+function Card({ library, item, naming, onSettle, onLater, onChanged }: CardProps) {
   const question = item.question ?? NOTHING_ASKED;
   const guess = guessOf(library, item);
   const ours = item.copy ? library.bookOf(item) : undefined; // it stood here before, and now it was read in another way
@@ -307,7 +312,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, []);
-  const readable = !item.question && item.label ? `The spine says “${item.label}”.` : '';
+  const readable = !item.question && item.label ? `${item.far ? 'The photo is blurred. I think it says' : 'The spine says'} “${item.label}”.` : '';
   const why = readable || (question.why && `${question.why.replace(/[.\s]+$/, '')}.`);
   const unit = library.units.get(item.where.unit) ?? library.shelves.get(item.shelf)?.unit;
   const options = useMemo(
@@ -321,7 +326,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
       <div className="page">
         {guess ? (
           <section className="guess">
-            <Cover title={guess.title} author={guess.authors?.[0]} url={guess.coverUrl} colour={item.colour} width={84} />
+            <Cover title={guess.title} author={guess.authors?.[0]} url={guess.coverUrl} colour={item.colour} width={72} />
             <div>
               <h1>{ours ? `Is this still ${guess.title}?` : guess.title}</h1>
               <p>{[guess.authors?.join(' & '), guess.year].filter(Boolean).join(' · ')}</p>
@@ -363,7 +368,7 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
               Later
             </button>
             {item.question && (
-              <button type="button" className="textlink" onClick={() => onSettle("I won't ask about this one again", () => api.skip(item.id))}>
+              <button type="button" className="textlink" onClick={() => onSettle(naming ? "I won't suggest this again" : "I won't ask about this one again", () => api.skip(item.id), true)}>
                 I don't know either
               </button>
             )}

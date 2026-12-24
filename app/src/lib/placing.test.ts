@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { Library } from '../data/library';
 import type { Copy, Item, Snapshot, Unit } from '../data/types';
-import { borrowers, movedTo } from './placing';
+import { awayLine, borrowers, movedTo } from './placing';
 
 const shelf = (id: string, name: string) => ({ id, name, label: id, polygon: [] });
 const unit = (id: string, room: string, name: string, compartments: Unit['compartments']): Unit => ({ id, room, name, label: id, kind: 'bookcase', width: 1, height: 1, depth: 1, compartments });
@@ -31,4 +31,9 @@ it('says where a book went, and the room when that is another one', () => {
 
 it('knows who has a book now, when nobody borrowed one on this phone', () => {
   expect(borrowers(library)).toEqual(['Maria']);
+});
+
+it('says what is not on its shelf by what became of it', () => {
+  expect(awayLine(library)).toBe('1 without a place, 1 lent out');
+  expect(awayLine(new Library({ ...library.data, copies: [library.copies.get('here')!] }))).toBe('');
 });

@@ -202,7 +202,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
 
         {work.about && (
           <Section title="About the book">
-            <About text={work.about} lines={4} source={ABOUT_BY[work.aboutBy ?? ''] ?? 'From Open Library'} />
+            <About text={work.about} lines={6} source={ABOUT_BY[work.aboutBy ?? ''] ?? 'From Open Library'} />
           </Section>
         )}
 
@@ -274,7 +274,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           if (!author.bio && !others.length) return null;
           return (
             <Section key={author.id} title={author.name} more={others.length > 0 && <Link to={`/author/${author.id}`}>All {books.length}</Link>}>
-              {author.bio && <About text={author.bio} lines={4} />}
+              {author.bio && <About text={author.bio} lines={4} source="From Open Library" />}
               {others.length > 0 && (
                 <div className="covers">
                   {others.slice(0, 10).map((b) => (

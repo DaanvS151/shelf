@@ -31,6 +31,17 @@ export function useTall() {
   return size.tall;
 }
 
+/** How high the window is now, so without what a keyboard covers. */
+export function useHeight() {
+  const [height, setHeight] = useState(innerHeight);
+  useEffect(() => {
+    const measure = () => setHeight(innerHeight);
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }, []);
+  return height;
+}
+
 const far = new Map<string, number>();
 
 /** A row that scrolls sideways is where it was when somebody comes back to it. Returns the scroll handler. */

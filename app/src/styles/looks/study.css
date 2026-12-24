@@ -1471,7 +1471,7 @@
   }
   :root[data-look='study'] .lens .goodphoto {
     justify-self: center;
-    width: 168px;
+    width: min(168px, 100dvh - 580px); /* the words end above the roofs */
     margin-bottom: 2px;
   }
   :root[data-look='study'] .lens .finder__none h2 {

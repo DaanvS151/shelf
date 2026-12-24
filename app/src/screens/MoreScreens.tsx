@@ -19,6 +19,7 @@ import { keep } from '../lib/keep';
 import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { callMe } from '../lib/memory';
 import { persona } from '../lib/persona';
+import { awayLine } from '../lib/placing';
 import { isProblem } from '../lib/problems';
 import { go, note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
@@ -87,7 +88,6 @@ function More({ library }: { library: Library }) {
   ].filter(({ books }) => books.length);
   const problems = useLog().filter((line) => isProblem(line) && Date.now() - Date.parse(line.last ?? line.at) < WEEK).length;
   const wrong = <Row to="/problems" icon={<Wrench aria-hidden />} title="Problems on this phone" line={problems ? `${problems} in the last week` : 'None in the last week'} />;
-  const away = library.aside.length + library.data.copies.filter((c) => c.status === 'missing').length;
   const dress = (to: string) => {
     setTheme(to);
     keep.set('theme', to || undefined);
@@ -116,7 +116,7 @@ function More({ library }: { library: Library }) {
           ) : (
             <Row to="/taste" title="Your reading" line="A quick round to say what you have read" />
           )}
-          <Row to="/lent" title="Off the shelves" line={away ? `${plural(away, 'book')} away or without a place` : 'Everything is where it belongs'} />
+          <Row to="/lent" title="Off the shelves" line={awayLine(library) || 'Everything is where it belongs'} />
           <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
           <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).filter(Boolean).join(', ') || 'Say what you are called'} />
         </div>

@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { Library } from '../data/library';
 import type { Item, Snapshot } from '../data/types';
 import { keep } from './keep';
-import { inLine, lacking, leave, readOn, setAround, toName } from './round';
+import { drop, guessOf, inLine, lacking, leave, readOn, setAround, toName } from './round';
 
 const round = ['a', 'b', 'c'].map((id) => ({ id }));
 const ids = (...steps: string[]) => inLine(round, steps.map((id) => ({ id }))).map((i) => i.id).join('');
@@ -30,7 +30,7 @@ const home = (items: Item[], parts: Partial<Snapshot> = {}) =>
   });
 const order = (library: Library, shelf?: string) => toName(library, shelf).map((i) => i.id).join(' ');
 
-beforeEach(() => keep.set('put-off', undefined));
+beforeEach(() => ['put-off', 'dropped'].forEach((key) => keep.set(key, undefined)));
 
 test('the easiest books come first, and what was left for later last, also next time', () => {
   const question = { candidate: { title: 'Emma', raw: {} } };
@@ -73,4 +73,19 @@ test('the next number of a set follows the volume before it', () => {
   expect(home([item], { copies }).volumeAfter(item, 'works')).toBe(13);
   expect(home([item], { copies }).volumeAfter(item, 'Letters')).toBeUndefined();
   expect(home([item]).volumeAfter(undefined, 'Works')).toBeUndefined();
+});
+
+test('a suggestion nobody was sure of is not made again as a missing volume, nor filled in as if it was read', () => {
+  const series = [{ id: 's', name: 'Dune', volumes: [{ title: 'Dune', number: 1, work: 'dune' }, { title: 'Dune Messiah', number: 2 }] }];
+  const item = spine('a', 'one', 1, { far: true, label: 'Dune Messiah', by: ['Frank Herbert'] });
+  const library = home([spine('named', 'one', 0, { copy: 'c' }), item, spine('blank', 'one', 2)], { series });
+  expect(guessOf(library, item)?.title).toBe('Dune Messiah');
+  expect(order(library)).toBe('a blank');
+  drop('a');
+  expect(guessOf(library, item)).toBeUndefined();
+  expect(readOn(item)).toEqual({ title: '', author: '' });
+  expect(order(library)).toBe('blank a');
+  drop('a', true);
+  expect(guessOf(library, item)?.title).toBe('Dune Messiah');
+  expect(order(library)).toBe('a blank');
 });

@@ -19,18 +19,25 @@ export const inLine = <T extends { id: Id }>(round: T[], steps: Pick<Step, 'id' 
 
 // ------------------------------------------------------------------------ books without a name
 
-const KEY = 'put-off';
 const short = (id: Id) => id.slice(0, 8);
-const putOff = () => (keep.get(KEY) ?? '').split(' ').filter(Boolean);
-
-/** Somebody doesn't know this one now: it comes last from then on, also in a next round. `not`: they do after all. */
-export function leave(id: Id, not = false) {
-  const rest = putOff().filter((one) => one !== short(id));
-  keep.set(KEY, (not ? rest : [...rest, short(id)]).join(' ') || undefined);
+const listed = (key: string) => (keep.get(key) ?? '').split(' ').filter(Boolean);
+function list(key: string, id: Id, not: boolean) {
+  const rest = listed(key).filter((one) => one !== short(id));
+  keep.set(key, (not ? rest : [...rest, short(id)]).join(' ') || undefined);
 }
 
+/** Somebody doesn't know this one now: it comes last from then on, also in a next round. `not`: they do after all. */
+export const leave = (id: Id, not = false) => list('put-off', id, not);
+
+/** Nobody could say whether the suggestion was right, so it isn't made a second time. `not`: that was taken back. */
+export function drop(id: Id, not = false) {
+  list('dropped', id, not);
+  leave(id, not);
+}
+const isDropped = (item: Item) => !item.question && listed('dropped').includes(short(item.id));
+
 /** What the book may be: what was asked about it, or a volume that is missing from a series. */
-export const guessOf = (library: Library, item: Item): Candidate | undefined => item.question?.candidate ?? library.volumeOn(item);
+export const guessOf = (library: Library, item: Item): Candidate | undefined => item.question?.candidate ?? (isDropped(item) ? undefined : library.volumeOn(item));
 
 /**
  * The books without a name in the order in which they are easiest. On one shelf that is as they stand. In the whole
@@ -38,7 +45,7 @@ export const guessOf = (library: Library, item: Item): Candidate | undefined => 
  * most books have a name the photo shows most, and the neighbours help.
  */
 export function toName(library: Library, shelf?: Id): Item[] {
-  const later = putOff();
+  const later = listed('put-off');
   const inTurn = (items: Item[]) => [...items.filter((i) => !later.includes(short(i.id))), ...later.flatMap((id) => items.filter((i) => short(i.id) === id))];
   const onShelf = (id: Id) => along(library.itemsOn(id).filter((i) => i.kind === 'book'));
   const nameless = (items: Item[]) => items.filter((i) => !i.copy);
@@ -51,7 +58,9 @@ export function toName(library: Library, shelf?: Id): Item[] {
 }
 
 /** What can be filled in already: the title that was read, or only who wrote it. */
-export function readOn({ label = '', by = [] }: Item): { title: string; author: string } {
+export function readOn(item: Item): { title: string; author: string } {
+  if (isDropped(item)) return { title: '', author: '' }; // what stands there is that same suggestion
+  const { label = '', by = [] } = item;
   const onlyWriter = by.some((name) => fold(name) === fold(label));
   return { title: onlyWriter ? '' : label, author: by.join(' & ') };
 }

@@ -315,3 +315,27 @@ def plain_text(text: str | None) -> str | None:
         text = text[: ends[-1]].rstrip() if ends else ""
     text = _without_lists(text)
     return text if len(text) >= SHORTEST_ABOUT else None
+
+
+# A remark between cataloguers, or nothing but where to look somebody up.
+_CATALOGUER = re.compile(
+    r"\bmishmash\b|\bfor matching purposes\b|\bduplicate (?:record|author|entry)\b"
+    r"|\bmultiple authors\b|\bworks by (?:an? )?undated\b",
+    re.IGNORECASE,
+)
+_BARE_LINK = re.compile(r"https?://\S+")
+_CREDIT = re.compile(r"[\s(*\u2013\u2014-]*(?:from )?\bwikipedia\b[\s)*.]*$", re.IGNORECASE)
+_LOST_MARK = re.compile(r"(?<=[a-z][.!?])\d{1,2}$")  # "historical novels.1"
+
+
+def bio_in(text: str | None, languages: Collection[str | None]) -> str | None:
+    """What is told about an author, for somebody who reads these ``languages`` or English."""
+    plain = about_in(_BARE_LINK.sub("", text or ""), languages)
+    if not plain or _CATALOGUER.search(plain):
+        return None
+    told = _LOST_MARK.sub("", _CREDIT.sub("", plain))
+    if told.count('"') % 2:  # quoted as a whole, and the other end was at the credit or lost
+        told = told.strip('"') if told[0] == '"' or told[-1] == '"' else told + '"'
+    elif told[0] == told[-1] == '"' and told.count('"') != 2:
+        told = told[1:-1]
+    return told if len(told) >= SHORTEST_ABOUT else None
