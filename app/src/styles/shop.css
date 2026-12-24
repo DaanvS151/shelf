@@ -107,6 +107,20 @@
   display: flex;
 }
 
+/* On a narrow phone the name under the voices takes two lines, rather than stick out at the side. */
+@media (orientation: portrait) and (max-width: 400px) {
+  .lens__controls:not(.is-ways) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .lens:not(.is-open) .lens__controls:not(.is-ways) > .talkbutton {
+    max-width: 100%;
+  }
+  .lens:not(.is-open) .lens__controls:not(.is-ways) .talkbutton__label {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
 /* The way out for whoever would rather type it. */
 .lens__type {
   display: flex;
