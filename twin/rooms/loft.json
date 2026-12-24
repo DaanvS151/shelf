@@ -26,17 +26,18 @@
     {"id": "way-out", "in": "behind", "along": [0.05, 1.15], "up": [0, 2.1], "deep": 0.10, "reveal": "beam", "sky": 0.42, "shows": "landing"}
   ],
   "skylight": [1.0, 0.96, 0.9],
+  "dark": [1.8, 2.0, 1.5],
   "suns": [9, 12.5, 17],
   "sun": {"through": "low-window", "clear": 0.5, "dusk": 0.25, "lands": [[5, 0.2, 0.75, 0.7], [6.5, 0.5, 0, 0.75], [9, 0.9, 0, 0.6], [12.5, 1.3, 0, 0.45], [14.5, 1.2, 0, 0.35], [17, 0.9, 0, 0.2], [18.6, 0.4, 0, 0.12], [21, 0.9, 0, 0.55], [23.5, 1.2, 0, 0.4]]},
   "things": [
     {"id": "rug", "kind": "round-rug", "at": [1.11, 0, 0.857]},
-    {"id": "wall-lamp", "kind": "dish-lamp", "at": [-0.005, 2.035, 0.87], "turn": 90, "light": {"watts": 37, "day": 0.5, "evening": 0.34, "haze": 0.25, "colour": [1.0, 0.76, 0.56]}},
+    {"id": "wall-lamp", "kind": "dish-lamp", "at": [-0.005, 2.035, 0.87], "turn": 90, "light": {"watts": 37, "day": 0.5, "evening": 0.06, "haze": 0.25, "colour": [1.0, 0.76, 0.56]}},
     {"id": "print", "kind": "wide-print", "at": [-0.005, 1.445, 0.80], "turn": 90},
     {"id": "table", "kind": "loft-chess-table", "at": [0.775, 0, 0.708], "turn": 55, "front": true},
     {"id": "chess", "kind": "chess", "on": "table", "at": [0, 0.5406, 0], "size": [0.58, 0.16, 0.58], "front": true},
     {"id": "chair", "kind": "wing-chair", "at": [1.47, 0, 1.195], "turn": -125, "front": true},
     {"id": "side-table", "kind": "tray-table", "at": [1.775, 0, 0.67], "front": true},
-    {"id": "lamp", "kind": "cup-lamp", "at": [1.883, 0, 1.482], "turn": -125.6, "scale": 0.968, "front": true, "light": {"late": true, "watts": 58, "day": 0.22, "colour": [1.0, 0.67, 0.52], "narrow": 1.4, "soft": 0.12}},
+    {"id": "lamp", "kind": "cup-lamp", "at": [1.883, 0, 1.482], "turn": -125.6, "scale": 0.968, "front": true, "light": {"late": true, "watts": 100, "day": 0.128, "colour": [1.0, 0.65, 0.47], "narrow": 1.4, "soft": 0.12}},
     {"id": "flex", "kind": "lamp-flex", "at": [1.883, 0, 1.482]},
     {"id": "green", "kind": "sill-plant", "at": [2.085, 0.957, 0.13], "turn": 90}
   ]

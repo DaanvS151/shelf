@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from '../data/types';
 import { covered, fit, type Frame } from '../lib/view';
-import { Body, leaned, PACE, path, soft, walked } from './body';
+import { Body, clearOf, leaned, PACE, path, round, soft, walked } from './body';
 import {
   along, aside, atShelf, bare, between, clamp, doorstep, EYE, eyeAt, firstView, framedView, GLANCE, heightOf, KEYS, middle, MOST, onCase, project, rayAt, reach, rightmost, roofAt, seenFrom, shelfPose, SHELVES, SPINES, smooth, squareOn, standBefore, turnLimits,
   walled, wayRound, type Lens, type Place, type Pose, type Sight, type Three,
@@ -117,6 +117,24 @@ describe.each(rooms)('in $name', ({ place, shelves }) => {
     const chest = { group: 'chest', half: [0.2, 0.4, 0.2] as Three, to: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -0.4, -z, 1] };
     const at = doorstep({ ...place, blocks: [...place.blocks, chest] })!;
     expect(Math.hypot(at.x - x, at.z - z)).toBeGreaterThan(0.3);
+  });
+
+  it('a table is seen from as far off as it takes to have all of it clear of the panels', () => {
+    const [x, y, z] = [(place.left + place.right) / 2, 0.55, 0.8];
+    const shows = [-0.25, 0.25].flatMap((a) => [-0.25, 0.25].map((b): Three => [x + a, y, z + b]));
+    const best = { x, y, z, d: 0.7, yaw: 0, pitch: 1.06, shows };
+    const near = clearOf(place, phone, best);
+    const far = clearOf(place, { ...phone, bottom: phone.bottom + 300 }, best);
+    expect(near.d).toBeGreaterThan(best.d);
+    expect(far.d).toBeGreaterThan(near.d);
+    for (const p of shows) {
+      const [px, py] = project(round(place, phone, near), phone, p);
+      expect(px).toBeGreaterThan(0);
+      expect(px).toBeLessThan(phone.width);
+      expect(py).toBeGreaterThan(phone.top);
+      expect(py).toBeLessThan(phone.height - phone.bottom);
+    }
+    expect(clearOf(place, phone, { ...best, shows: undefined }).d).toBe(best.d);
   });
 
   it('every shelf is reached from both whole views, close enough and straight, without going through anything', () => {

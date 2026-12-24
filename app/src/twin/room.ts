@@ -45,6 +45,8 @@ export interface RoomFile extends Plan {
   boxes?: Record<string, number[][]>;
   box: Bounds;
   window?: Opening;
+  /** How the eye gets used to it when it is dark outside, if not as in hours.json: a small room with one lamp shows its own dark corners. */
+  dark?: Three;
   things: ThingAt[];
 }
 
@@ -501,7 +503,7 @@ export async function loadRoom(scene: string, unit: Unit, hour: number, signal: 
   const all = shapes(shell, blob).filter(({ piece }) => !(old && piece.group === 'case'));
   const lamps = lampsOf(file.things);
   const of = (group: string) => all.filter(({ piece }) => piece.group === group).map(({ geometry }) => geometry);
-  const light = new Lighting(mood, { box: file.box, window: file.window, lamps, unit: now }, { room: of('room'), ...(!old && { case: of('case') }) }, bake && sized(bake, size), at, signal, size);
+  const light = new Lighting(mood, { box: file.box, window: file.window, dark: file.dark, lamps, unit: now }, { room: of('room'), ...(!old && { case: of('case') }) }, bake && sized(bake, size), at, signal, size);
   light.set(hour);
   await light.ready();
   const kept: { dispose: () => void }[] = [light];

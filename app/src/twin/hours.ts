@@ -78,8 +78,8 @@ export function landsAt({ lands }: Opening, hour: number): Vector3 {
   return new Vector3(between(p[1], q[1], along), between(p[2], q[2], along), between(p[3], q[3], along));
 }
 
-/** Gives a room the light of this hour, and says how much each source gives. `suns`: the hours the light of the sun was baked for. */
-export function tune(mood: Moods, hour: number, { opening, suns = [], lamps = [] }: { opening?: Opening; suns?: number[]; lamps?: { name: string; late?: boolean; day?: number; evening?: number }[] } = {}): Shares {
+/** Gives a room the light of this hour, and says how much each source gives. `suns`: the hours the light of the sun was baked for, `dark`: the eye of the evening in this room. */
+export function tune(mood: Moods, hour: number, { opening, suns = [], dark, lamps = [] }: { opening?: Opening; suns?: number[]; dark?: Three; lamps?: { name: string; late?: boolean; day?: number; evening?: number }[] } = {}): Shares {
   hour = ((hour % 24) + 24) % 24;
   const [[, a], [, b], t] = around(KEYS, hour);
   const three = (key: 'sky' | 'sun' | 'outside' | 'eye') => a[key].map((v, n) => between(v, b[key][n], t)) as Three;
@@ -94,7 +94,7 @@ export function tune(mood: Moods, hour: number, { opening, suns = [], lamps = []
   mood.sky.value.set(...sky);
   mood.lamp.value = between(a.lamp, b.lamp, t);
   mood.outside.value.set(...three('outside'));
-  mood.eye.value.set(...three('eye'));
+  mood.eye.value.set(...(three('eye').map((v, n) => between(v, dark?.[n] ?? v, mood.evening.value)) as Three));
   if (!opening) return shares;
   const sun = three('sun').map((v) => v * (opening.clear ?? 1)) as Three;
   mood.sun.value.set(...sun);

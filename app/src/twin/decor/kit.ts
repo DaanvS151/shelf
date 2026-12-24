@@ -109,6 +109,8 @@ export interface Angle {
   d: number;
   yaw: number;
   pitch: number;
+  /** Points that have to be in the picture, clear of the panels: where they aren't, you stand further off. */
+  shows?: [x: number, y: number, z: number][];
 }
 
 /** The light it stands in. */
