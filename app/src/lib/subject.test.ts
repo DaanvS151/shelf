@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Library } from '../data/library';
 import type { Item, Snapshot } from '../data/types';
 import { keep } from './keep';
-import { lookedAt, onScreen, subject, subjectOn, withNumbers } from './subject';
+import { lastBook, lookedAt, onScreen, pointsAtBook, subject, subjectOn, withNumbers } from './subject';
 
 vi.stubGlobal('history', { state: null, replaceState() {} });
 vi.stubGlobal('location', { pathname: '/', search: '', hash: '' });
@@ -98,6 +98,16 @@ describe('what a question is about', () => {
 });
 
 describe('what they looked at before', () => {
+  it.each(['Give me a vibe check on this one', 'Would I like it?', 'Is it any good?', 'Tell me about it', 'What is this', 'What is it about?', 'Has anybody read this book?'])('is what they point at: %s', (question) => expect(pointsAtBook(question)).toBe(true));
+  it.each(['Hello', 'What shall I read next?', 'A book that makes me laugh', 'It rained all day', 'What did you like that year?', 'How many books do I have?'])('is not: %s', (question) => expect(pointsAtBook(question)).toBe(false));
+
+  it('gives the book, also when it was in their hand in 3D and something else came after', () => {
+    expect(lastBook(library)).toBeUndefined();
+    for (const key of ['book:emma', 'item:i1', 'author:fh']) lookedAt(key);
+    expect(lastBook(library)?.work.id).toBe('dune');
+    expect(lastBook(library, Date.now() + 1)).toBeUndefined();
+  });
+
   it('goes along, the latest first, without what is open now', () => {
     for (const key of ['author:fh', 'book:emma', 'item:i1', 'book:dune']) lookedAt(key);
     expect(onScreen(library)).toBe('A moment ago they looked at, the latest first: the book Dune [book:dune] by Frank Herbert; the book Emma [book:emma]; the page of the author Frank Herbert.');

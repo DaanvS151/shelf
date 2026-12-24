@@ -239,6 +239,14 @@ export function lookedAt(key?: string) {
   keep.set('looked', JSON.stringify(steps));
 }
 
+/** "This one", "is it any good", "tell me about it": they point at a book without its title. */
+const POINTS = /\b(?:this|that) (?:one|book|story|novel)\b|\b(?:this|it)[\s?.!]*$|\b(?:about|of|like|liked|read|start|finish|enjoy|buy|lend) (?:this|it)\b|\bis (?:this|it) (?:any|about|good|worth|sad|funny|scary|long|hard|for|as|too|like)\b/i;
+export const pointsAtBook = (question: string) => POINTS.test(question);
+
+/** The book they looked at last, if that was after `since`. */
+export const lastBook = (library: Library, since = 0): Book | undefined =>
+  trail().filter((s) => s.at > since).flatMap((s) => subject(library, s.key)?.book ?? [])[0];
+
 // ----------------------------------------------------------------------- for the librarian
 
 /** What there is to know from the history of this person (lib/looks.ts), which needs far more than this does. */

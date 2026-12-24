@@ -5,6 +5,7 @@ import { api, Offline, type Loan, type Named } from '../api';
 import { library } from '../data/store';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
+import type { Book, Library } from '../data/library';
 import { evening } from './club';
 import { keep, onForgetPerson } from './keep';
 import { listed, putOnList, takeOffList } from './listing';
@@ -13,7 +14,7 @@ import { noteDown, takenBack, type Note, type Told } from './noting';
 import { persona, personaOf, type Persona } from './persona';
 import { shrink } from './photo';
 import { leaveInBook } from './slips';
-import { subject } from './subject';
+import { lastBook, pointsAtBook, subject } from './subject';
 import { earlierTalk, fileTalk } from './talks';
 import { turnsOf } from './turns';
 import { canHear, hush, listen as hear, onSpeaking, Reader, settings, warmUp, type Hearing, type Trouble } from './voice';
@@ -499,16 +500,27 @@ export class Conversation {
     else this.set({ phase: 'idle', doing: undefined });
   }
 
+  /** When the club was last asked something, and about which book. */
+  private club: { at: number; book?: Book } = { at: 0 };
+
+  /** "Is this one any good?", asked from the bar below: the book they looked at since the last question, or else the one they were on. */
+  private pointed(home: Library, past: Exchange[]): Book | undefined {
+    if (!past.length) return lastBook(home);
+    return this.club.at ? (lastBook(home, this.club.at) ?? this.club.book) : undefined;
+  }
+
   /** They all hear the question, and what the others say to it (club.ts). */
   private inTheClub(question: Parameters<typeof api.ask>[0], room: Persona[], past: Exchange[], about: string | undefined, signal: AbortSignal) {
     const home = library();
     const [named] = home && !about ? booksIn(home, question.text) : [];
+    const book = home && (subject(home, about)?.book ?? (named ? home.book(named) : !about && pointsAtBook(question.text) ? this.pointed(home, past) : undefined));
+    this.club = { at: Date.now(), book };
     return evening({
       question: question.text,
       room,
       past,
       library: home,
-      book: home && (subject(home, about)?.book ?? (named ? home.book(named) : undefined)),
+      book,
       screen: question.screen ?? '',
       signal,
       answer: (who, more) => asThemselves(api.ask({ ...question, ...more, conversation: '', persona: who.key }, signal), who),
