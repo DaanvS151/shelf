@@ -125,6 +125,36 @@ def test_a_loan_they_told_about(written, text, marks):
         assert found == marks
 
 
+@pytest.mark.parametrize(
+    ("written", "text", "marks"),
+    json.loads(Path(__file__).with_name("memory_marks.json").read_text()),
+)
+def test_what_they_told_about_themselves(written, text, marks):
+    """The app reads them the same way: demo/librarian.test.ts goes through the same file."""
+    for parts in ([written], list(written), re.findall(r"(?s).{1,7}", written)):
+        citations = Citations({"1": 1, "2": 2, "item:5": 5}, {"m-1": 1, "m-2": 2})
+        events = [e for part in parts for e in citations.feed(part)] + [*citations.finish()]
+        assert said(events) == text
+        found = []
+        for kind, value in events:
+            if kind == "mark":
+                found.append({"mark": value | {"book": int(value["book"])}})
+            elif kind == "forget" and value.startswith("m-"):
+                found.append({"forget": int(value[2:])})
+            elif kind != "text":
+                found.append({kind: value} if kind in ("remember", "forget") else f"{kind} {value}")
+        assert found == marks
+
+
+def test_half_a_memory_is_never_shown():
+    citations = Citations(WORKS, {"m-1": 1})
+    assert said(citations.feed("Good. [remember Likes Dune [b1], and")) == "Good."
+    assert [*citations.feed(" Emma] Now.")] == [
+        ("remember", "Likes Dune, and Emma"),
+        ("text", " Now."),
+    ]
+
+
 def test_the_article_of_an_afrikaans_title_is_no_quote():
     for mark in ("[+'n Huis vir Nadia | Dalene Matthee]", '[+"\'n Huis vir Nadia"]'):
         [(_, book)] = [e for e in pieces(mark) if e[0] == "wish"]
@@ -299,6 +329,21 @@ def test_an_unconfirmed_spine_with_the_title_they_ask_for_is_pointed_out():
     assert here.endswith("probably here: The Lost Symbol [s2]; Moby Dick [s3].)")
     assert "A Crown of Swords" in perhaps_here(view, numbers, "do we have a crown of swords?")
     assert perhaps_here(view, numbers, "Put The Lost World on it. It is dusty.") == ""
+
+
+def test_what_is_known_about_them_is_told_as_in_the_app():
+    """demo/librarian.test.ts goes through the same file."""
+    told = json.loads(Path(__file__).with_name("about_them.json").read_text())
+    view = LibraryView(told["snapshot"])
+    numbers, memories = {}, {}
+    assert view.about_them(numbers, memories) == told["alone"]
+    assert memories == {"m-1": 1, "m-2": 2}
+    assert view.about_them() == told["club"]
+    # A number stays with its memory for as long as they talk.
+    left = LibraryView({**told["snapshot"], "memories": told["snapshot"]["memories"][1:]})
+    assert left.about_them(numbers, memories).startswith("m2 Reads in bed\nThey loved")
+    nobody = LibraryView({**told["snapshot"], "me": "somebody else"} | {"memories": []})
+    assert nobody.about_them(numbers, memories) == ""
 
 
 def test_an_empty_wish_list_is_known_to_be_empty():

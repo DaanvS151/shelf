@@ -8,7 +8,9 @@ Pydantic AI runs the loop. Other programs get the same library over MCP (see ``s
 The model writes a book's number after its title, "Dune [b12]", and "[+Stoner | John Williams]"
 after one that isn't in the house (see ``REMINDER``). The wish list is in its hands in the same way:
 the app does what its marks say, and nothing without one. "Dune [b12 lent to Maria]" and
-"Dune [b12 back]" give a button that notes the loan. ``Citations`` takes them out of
+"Dune [b12 back]" give a button that notes the loan. What they tell about themselves is noted by a
+mark as well: "[remember Likes short books]", "[forget m3]", and "Dune [b12 loved]" for a book of
+theirs. ``Citations`` takes them out of
 the answer while it streams and tells the app which book is being talked about, so the app can
 show it, or light it up in the 3D room, at the moment it is mentioned.
 """
@@ -32,7 +34,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v11"
+LIBRARIAN_VERSION = "librarian-v12"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -77,6 +79,27 @@ the button. Do this only when they tell you so, not when they ask who has a book
 it. When you can't tell which book they mean, or who has it now, ask, and write only its number.
 Of two copies, say where each one stands.
 
+You remember what they tell you about themselves, from one talk to the next, and so do the others
+who look after these books with you. What is known already stands under "What you know about them".
+A mark adds to it, at the very end of your answer: [remember Likes dystopian science fiction]. In it
+stands one plain fact, short, without a name and without "I" or "you", in the language they speak.
+Write it when they tell you something about their taste, how they read or how they want to be
+helped that will still be true next month, also when they only say it in passing; and whenever they
+ask you to remember something. Leave it out for what they feel like today, for what they asked you
+just now, for what stands there already in other words, and for what you only guess. Their health,
+their money and the private affairs of somebody else you never write down of your own accord.
+When something that stands there is no longer true, or they ask you to forget it, write its number:
+[forget m3]. When they have changed their mind, write both: [forget m3] [remember Likes long books].
+What they tell about one book in the catalogue is no such fact, but goes with its number, right
+after the title: Dune [b12 loved], [b12 read] when they have finished it, [b12 reading] when they
+are in it now, [b12 want] when they want to read it, [b12 gave up], and [b12 not for me] when it
+isn't their kind of book. Only when they say it of themselves, and only when the catalogue doesn't
+say it yet.
+The mark is what does it: without it nothing is kept, so never say that you will remember something
+and write no mark. They don't see the mark. The app shows a small line under your answer that says
+what was noted, so don't announce it either. When they ask you to remember or forget something, say
+in a few words that you will.
+
 Ornaments stand between the books: an owl, a chessboard, flowers. They have a number too, with an
 o: o5 Owl. You know where each of them is as well as you know the books. Name one, and its number
 comes right after it: the owl [o5]. Ornaments are not books, so never count them as books or
@@ -118,7 +141,26 @@ off, write -: The Tin Drum [-The Tin Drum | Günter Grass] is off your list. Onl
 it. If you have to ask which book they mean, write no mark. Their own books, ornaments and \
 unconfirmed spines get their number: [b12], [o5], [s31]. When they tell you that they lent a book \
 of theirs to somebody, or that it is back, its number says so: [b12 lent to Maria], or [b12 back]. \
-That is a button too, and only their tap notes it.)"""
+That is a button too, and only their tap notes it. When they tell you something about themselves \
+as a reader that will still be true next month, or ask you to remember something, your answer ends \
+with it: [remember Likes short books]. What is no longer true: [forget m3]. Not what they feel \
+like today or ask for now, not what you know already, and nothing private about somebody else. \
+What they say they did with a book of theirs goes with its number: [b12 read], [b12 loved], \
+[b12 reading], [b12 want], [b12 gave up] or [b12 not for me]. Most answers need none of these.)"""
+
+KNOWN = """\
+# What you know about them
+
+They told this to you, or to one of the others who look after these books. Let it decide what you \
+suggest and what you advise against, and say so when they are about to pick something that goes \
+against it. Don't recite it, and don't begin with it: somebody who knows a friend's taste just \
+takes the right book from the shelf. Don't suggest what they have read, what they gave up on or \
+what wasn't for them, unless they ask for it. Never act as if you remember something that isn't \
+here and wasn't said in this talk. When they ask what you know about them, tell them in your own \
+words what stands here, and that they can change it under More. The numbers are only for your marks.
+
+{known}"""
+NOTHING_KNOWN = "Nothing yet."
 
 VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
@@ -139,6 +181,8 @@ class LibrarianDeps:
     thought: str = ""  # what they made of the book they are asked about
     since: str = ""  # what happened between them on other evenings
     turn: int = 0  # differs from question to question, see ``briefing``
+    # The number of each memory in this conversation: m1 is the oldest.
+    memories: dict[str, int] = field(default_factory=dict)
     # The number of each book in the catalogue text (work id to number), and of each ornament and
     # unconfirmed spine ("item:<id>"); kept for a conversation.
     numbers: dict[str, int] = field(default_factory=dict)
@@ -244,6 +288,7 @@ def _manner(ctx: RunContext[LibrarianDeps]) -> str:
         "# Who you are",
         briefing(deps.who, deps.turn),
         knows(deps.who),
+        KNOWN.format(known=deps.view.about_them(deps.numbers, deps.memories) or NOTHING_KNOWN),
         sitting_with(deps.club, deps.thought, deps.since) if deps.club else "",
         f"{them}{today} {VOICE if deps.voice else SCREEN}",
     ]
@@ -346,23 +391,54 @@ _AROUND = re.compile(
 _BY = re.compile(r",?\s+by\s+|\s+[-\N{EN DASH}\N{EM DASH}]\s+", re.IGNORECASE)
 
 
+_NUMBERS = r"[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*"
+# What they say they did with a book, in the words a model finds for it.
+_DONE = {
+    "loved": r"(?:(?:has |have )?read(?: it)?\s*(?:,|;|\||&|and)?\s*)?loved(?: it)?",
+    "not_for_me": r"(?:was |is |it )?not[ _]for[ _](?:me|them|you)|disliked(?: it)?"
+    r"|did(?: not|n['\u2019]t) like(?: it)?",
+    "abandoned": r"gave[ _]up(?: on(?: it)?)?|given up|abandoned|dnf"
+    r"|did(?: not|n['\u2019]t) finish(?: it)?",
+    "want": r"wants?(?:[ _]to[ _]read(?: it)?)?|to read",
+    "reading": r"(?:is |are |now |currently )?reading(?: it)?(?: now)?",
+    "read": r"(?:has |have |already )?(?:read|finished)(?: it)?(?: already)?",
+}
+_ANY = "|".join(_DONE.values())
+_REMEMBER = r"remember(?:s|ed)?|memory|memori[sz]e|onthou|noted?(?=\s*:)"
+_FORGET = r"forget|forgotten|vergeet"
+# What is remembered may have the number of a book in it.
+_INSIDE = r"(?:[^\[\]\n]|\[[^\[\]\n]*\])*"
+_MEMORY = rf"\[\s*[+!*]?\s*(?:{_REMEMBER}|{_FORGET})\b"
+
+
 class Citations:
     """Takes the marks out of an answer as it streams: "Dune [b12]." → "Dune." and book 12.
 
     "[o5]" is an ornament, "[s7]" a spine nobody has confirmed. "[+Stoner | John Williams]" is a
     book they don't have, for the wish list; with ! for + it goes there at once, and with - it goes
-    off it. "[b12 lent to Maria]" and "[b12 back]" are a loan they told about. Those are too useful
-    to lose over a missing plus or the wrong brackets. The app's ``demo/librarian.ts`` reads the
-    same marks (both are tested with ``tests/ai/loan_marks.json``).
+    off it. "[b12 lent to Maria]" and "[b12 back]" are a loan they told about, "[b12 loved]" what
+    they made of the book, and "[remember Likes short books]" and "[forget m3]" what is known about
+    them. Those are too useful to lose over a missing plus or the wrong brackets. A memory without
+    its last bracket is only half of one: it is taken out and not kept. The app's
+    ``demo/librarian.ts`` reads the same marks (both are tested with ``tests/ai/loan_marks.json``
+    and ``tests/ai/memory_marks.json``).
     """
 
     _MARK = re.compile(
-        r"\s*(?:\[\s*(?P<numbers>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*\]"
-        r"|\(\s*(?P<round>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*\)"
-        r"|[\[(]\s*(?P<lent>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\s*[,:|]?\s*"
+        rf"\s*(?:\[\s*(?P<numbers>{_NUMBERS})\s*\]"
+        rf"|\(\s*(?P<round>{_NUMBERS})\s*\)"
+        rf"|[\[(]\s*(?P<lent>{_NUMBERS})\s*[,:|]?\s*"
         r"(?P<loan>lent|lend|loaned|back|returned)\b(?:\s+out\b)?(?:\s+to\b)?\s*[:|]?\s*"
         r"(?P<to>[^\])\n]*?)\s*[\])]"
-        r"|\[\s*(?P<more>[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*)\b[^\]\n]*\]"
+        rf"|[\[(]\s*(?P<told>{_NUMBERS})\s*[,:|]?\s*(?P<done>{_ANY})\s*[.!]?\s*[\])]"
+        rf"|\[\s*(?P<did>{_ANY})\s*[,:|]?\s*(?P<with>{_NUMBERS})\s*\]"
+        rf"|\[\s*(?P<more>{_NUMBERS})\b[^\]\n]*\]"
+        rf"|\[\s*[+!*]?\s*(?:(?P<remember>{_REMEMBER})|(?:{_FORGET}))\b\s*[:|,-]?"
+        rf"(?P<what>{_INSIDE})\]"
+        rf"|\(\s*(?:(?P<remember_round>{_REMEMBER})\s*[:|]|(?:{_FORGET})\s*(?:[:|]|(?=m\d)))"
+        r"(?P<what_round>[^)\n]*)\)"
+        rf"|(?P<half>{_MEMORY}{_INSIDE})(?=\n)"
+        r"|\[\s*(?P<known>m\d+)\b(?P<known_more>[^\]\n]*)\]|\(\s*(?P<known_round>m\d+)\s*\)"
         r"|\[\s*(?:[+!]\s*[+!]?|[-\u2013\u2014\u2212]|wish(?:\s?list)?\s*[:|])(?P<wish>[^\]\n]+)\]"
         r"|\(\s*(?:[+!]\s*[+!]?|wish(?:\s?list)?\s*[:|])(?P<wish_round>[^)\n]+)\)"
         r"|\[(?P<bare>[^\]\n|]+\|[^\]\n|]+)\])",
@@ -372,17 +448,25 @@ class Citations:
     _OFF = re.compile(r"\s*\[\s*[-\u2013\u2014\u2212]")
     # What may still become a mark.
     _OPEN = re.compile(
-        r"\s*(?:\[[^\]\n]{0,200}|\(\s*(?:(?:[+!]|[bos]\d|wish)[^)\n]{0,200}|[bos]|w|wi|wis)?)?$",
+        r"\s*(?:\[[^\]\n]{0,400}|\(\s*(?:[a-z]{0,10}\s*m?"
+        rf"|(?:[+!]|[bosm]\d|wish|(?:{_REMEMBER}|{_FORGET})\s*(?:[:|]|m\d))[^)\n]{{0,400}}))?$",
         re.IGNORECASE,
     )
+    # A memory that isn't closed yet, perhaps with the number of a book in it.
+    _HALF = re.compile(rf"\s*{_MEMORY}{_INSIDE}(?:\[[^\[\]\n]*)?$", re.IGNORECASE)
+    _ONLY = re.compile(r"\s*m?\s*\d+(?:\s*(?:[,;&]|and)\s*m?\s*\d+)*\s*\.?\s*", re.IGNORECASE)
+    _FIRST = re.compile(r"\s*m\d+(?:\s*(?:[,;&]|and)\s*m\d+)*\b", re.IGNORECASE)
 
-    def __init__(self, works: dict[str, int]) -> None:
+    def __init__(self, works: dict[str, int], memories: dict[str, int] | None = None) -> None:
         self._works = works
+        self._memories = {} if memories is None else memories
         self._held = ""
 
     def feed(self, text: str) -> Iterator[tuple[str, Any]]:
-        """("text", words), ("book", work id), ("thing", item id), ("wish", {title, author}) and
-        ("loan", {book, to}), which has no ``to`` when the book is back."""
+        """("text", words), ("book", work id), ("thing", item id), ("wish", {title, author}),
+        ("loan", {book, to}), which has no ``to`` when the book is back, ("mark", {book, as}) for
+        what they did with a book, ("remember", words), and ("forget", memory id), or the words of
+        it when the model wrote those."""
         self._held += text
         yield from self._split(final=False)
 
@@ -391,9 +475,27 @@ class Citations:
 
     def _split(self, *, final: bool) -> Iterator[tuple[str, Any]]:
         while mark := self._MARK.search(self._held):
+            half = self._HALF.search(self._held)
+            if half and half.start() <= mark.start():
+                break  # what was found is the number of a book inside it
             if before := self._held[: mark.start()]:
                 yield "text", before
             self._held = self._held[mark.end() :]
+            if (what := mark["what"] or mark["what_round"]) is not None:
+                if mark["remember"] or mark["remember_round"]:
+                    if re.match(r"\s*[bos]\d", what, re.IGNORECASE):  # it is about a book after all
+                        self._held = f"[{what.strip()}]{self._held}"
+                    elif fact := remembered(what):
+                        yield "remember", fact
+                else:
+                    yield from self._forgotten(what)
+                continue
+            if mark["known"] or mark["known_round"]:
+                if re.search(rf"\b(?:{_FORGET})\b", mark["known_more"] or "", re.IGNORECASE):
+                    yield from self._forgotten(mark["known"])
+                elif mark["known_round"] and not self._memory(mark["known_round"]):
+                    yield "text", mark[0]  # "the motorway (M25)"
+                continue
             if wish := mark["wish"] or mark["wish_round"] or mark["bare"]:
                 if (book := wished(wish))["title"]:
                     signs = {"put": self._PUT, "off": self._OFF}
@@ -403,17 +505,52 @@ class Citations:
             by_number = {n: w for w, n in self._works.items()}
             back = (mark["loan"] or "").lower() in ("back", "returned")
             to = None if back else mark["to"]
-            named = mark["numbers"] or mark["round"] or mark["lent"] or mark["more"]
+            did = _as(mark["done"] or mark["did"] or "")
+            numbers = ("numbers", "round", "lent", "told", "with", "more")
+            named = next((mark[group] for group in numbers if mark[group]), "")
             for number in re.findall(r"\d+", named):
                 if known := by_number.get(int(number)):
                     if known.startswith("item:"):
                         yield "thing", known.removeprefix("item:")
                     elif back or to:
                         yield "loan", {"book": known} | ({"to": to} if to else {})
+                    elif did:
+                        yield "mark", {"book": known, "as": did}
                     else:
                         yield "book", known
         # Something that may still become a number waits for the rest.
-        end = len(self._held) if final else self._OPEN.search(self._held).start()  # type: ignore[union-attr]
+        half = self._HALF.search(self._held)
+        start = self._OPEN.search(self._held).start()  # type: ignore[union-attr]
+        end = min(len(self._held) if final else start, half.start() if half else len(self._held))
         if ready := self._held[:end]:
-            self._held = self._held[end:]
             yield "text", ready
+        self._held = "" if final else self._held[end:]
+
+    def _memory(self, number: str) -> str | None:
+        n = int(re.sub(r"\D", "", number))
+        return next((m for m, known in self._memories.items() if known == n), None)
+
+    def _forgotten(self, what: str) -> Iterator[tuple[str, Any]]:
+        if numbers := self._ONLY.fullmatch(what) or self._FIRST.match(what):
+            for number in re.findall(r"\d+", numbers[0]):
+                if known := self._memory(number):
+                    yield "forget", known
+        elif fact := remembered(what):
+            yield "forget", fact
+
+
+def _as(done: str) -> str | None:
+    return next((k for k, v in _DONE.items() if re.fullmatch(v, done, re.IGNORECASE)), None)
+
+
+_ROUND_IT = re.compile(
+    r"^[\s\"'*_:|\u201c\u2018]*(?:that\s+)?|[\s\"'*_.|\u201d\u2019]+$", re.IGNORECASE
+)
+
+
+def remembered(what: str) -> str:
+    """The fact in a mark: without the numbers, quotes and full stop a model may put around it."""
+    bare = re.sub(r"\s*(?:\[[^\]]*\]|\([bosm]\d+\))", "", what)
+    bare = re.sub(r"^\s*m\d+\b\s*[:|,-]?", "", bare, flags=re.IGNORECASE)
+    bare = _ROUND_IT.sub("", bare)
+    return bare if re.search(r"[^\W\d_]", bare) else ""

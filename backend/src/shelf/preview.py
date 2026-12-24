@@ -43,6 +43,8 @@ def librarian_texts() -> dict[str, Any]:
         "manners": personas.MANNERS,
         "guestManners": personas.GUEST_MANNERS,
         "reminder": librarian.REMINDER,
+        "known": librarian.KNOWN,
+        "nothingKnown": librarian.NOTHING_KNOWN,
         "voice": librarian.VOICE,
         "screen": librarian.SCREEN,
         "personas": {
@@ -73,6 +75,7 @@ def librarian_texts() -> dict[str, Any]:
             "since": club.SINCE,
             "screen": club.SEEN,
             "house": club.HOUSE,
+            "them": club.THEM,
             "known": club.KNOWN,
         },
         "lens": lens.INSTRUCTIONS,

@@ -371,6 +371,18 @@ in the 3D room; anywhere else both are offered. Say something newer about that b
 button goes. The server and the preview each read the marks, and
 both are tested with `backend/tests/ai/loan_marks.json`.
 
+**What they know about you.** Each question carries a short section with what you told the librarians
+about yourself, numbered `m1`, `m2` and so on, and the books you loved, want to read or didn't like.
+All of them share it, the book club too. The model adds to it with marks at the end of an answer:
+`[remember Likes dystopian science fiction]` and `[forget m3]`, and `[b12 loved]` (or `read`,
+`reading`, `want`, `gave up`, `not for me`) for what you say you did with a book of the house. These
+are saved without a tap, but only once the answer is complete, and one line under it says so, with
+Undo ([`lib/noting.ts`](../app/src/lib/noting.ts)). The line stays with that answer, and shows how it
+is now: "Noted" or "Forgotten". What you take back, the model is told not to note again in that talk.
+In the book club only the one who answers first writes such marks. Everything can be seen, changed and
+removed under More, "What your librarians know". The marks are tested on both sides with
+`backend/tests/ai/memory_marks.json`, the section with `about_them.json` beside it.
+
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
 more; `paces` in the model configuration says how that is done for each model. If an answer fails
 before a word was said, it is tried once more.

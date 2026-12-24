@@ -134,6 +134,7 @@ class Conversation:
 
     messages: list[ModelMessage] = field(default_factory=list)
     numbers: dict[str, int] = field(default_factory=dict)
+    memories: dict[str, int] = field(default_factory=dict)
     screen: str = ""  # what was in front of them at the last question; told once
     who: Persona | None = None  # who said it; nobody when it was more than one
     last: float = field(default_factory=time.monotonic)
@@ -190,8 +191,10 @@ async def ask(
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named (``{"wish"}`` when it
     isn't in the house, with ``put`` or ``off`` when the librarian changes the wish list;
     ``{"thing"}`` for an ornament or a spine nobody has confirmed; ``{"loan"}`` for a book of theirs
-    that they lent ``to`` somebody, or without that one that is back), ``{"doing"}`` while something
-    is looked up, and ``{"books", "done"}`` or ``{"error"}`` at the end.
+    that they lent ``to`` somebody, or without that one that is back; ``{"mark"}`` for what they say
+    they did with one), ``{"remember"}`` and ``{"forget"}`` for what they told about themselves
+    (the app saves that once the answer is complete), ``{"doing"}`` while something is looked up,
+    and ``{"books", "done"}`` or ``{"error"}`` at the end.
     """
     if not text.strip() and not photo:
         raise HTTPException(422, "Say something or show a book")
@@ -223,6 +226,7 @@ async def ask(
         since=since,
         turn=len(talk.messages) + sum(text.encode()),
         numbers=talk.numbers,
+        memories=talk.memories,
     )
     seen = _with_numbers(screen.strip(), edition.view, talk.numbers)
     joined = bool(talk.messages) and talk.who != who
@@ -286,12 +290,14 @@ async def in_the_club(
     """One of the book club makes up their mind about a book, answers another, or votes; or what
     a talk has changed between them. The app leads the talk (``lib/club.ts``)."""
     house: list[str] = []
-    if asked.house:
+    them = ""
+    if asked.house or asked.what in ("reply", "vote"):
         edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
-        house = edition.view.some_titles(club.SAMPLE, len(asked.talk))
+        house = edition.view.some_titles(club.SAMPLE, len(asked.talk)) if asked.house else []
+        them = edition.view.about_them()
     try:
         model = await services.router.model_for(Role.LIBRARIAN, Pace.BRISK)
-        return await club.ask_one(club.words(asked, house), model)
+        return await club.ask_one(club.words(asked, house, them), model)
     except MODEL_TROUBLE as exc:
         logger.warning("nobody in the club answered: %r", exc)
         raise HTTPException(409, "They can't answer right now. Try again in a moment") from exc
@@ -378,12 +384,12 @@ async def _telling(
     Models tend to say what they are about to look up. Text is held back until it is long
     enough to be the answer, and dropped when a tool call follows instead.
     """
-    citations = Citations(talk.numbers)
+    citations = Citations(talk.numbers, talk.memories)
     held: str | None = ""
 
     def told(parts: Iterator[tuple[str, Any]]) -> Iterator[dict[str, Any]]:
         for kind, value in parts:
-            book = value["book"] if kind == "loan" else value if kind == "book" else None
+            book = value["book"] if kind in ("loan", "mark") else value if kind == "book" else None
             if book and book not in books:
                 books.append(book)
             yield {kind: value}

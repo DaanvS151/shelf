@@ -37,6 +37,13 @@ def test_what_they_thought_and_remember_goes_along():
     assert all(words in text for words in ("loves.", "- They made up.", "(Dune)", "Emma by"))
 
 
+def test_all_of_them_know_what_the_one_who_asks_told():
+    for what in ("reply", "vote"):
+        text = club.words(REPLY.model_copy(update={"what": what}), them="- Reads in bed")
+        assert "about the one who asks" in text and "- Reads in bed" in text
+        assert "about the one who asks" not in club.words(REPLY.model_copy(update={"what": what}))
+
+
 def test_an_opinion_is_made_alone():
     text = club.words(club.Asked(what="mind", who="vimes", book='"Dune"', about="Sand."))
     assert '"Dune"' in text and "Sand." in text and VIMES.character in text

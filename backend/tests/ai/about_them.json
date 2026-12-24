@@ -1,0 +1,486 @@
+{
+ "snapshot": {
+  "format": 1,
+  "revision": 1,
+  "generated": "",
+  "library": {
+   "id": "l",
+   "name": ""
+  },
+  "me": "me",
+  "people": [],
+  "rooms": [],
+  "units": [],
+  "authors": [
+   {
+    "id": "fh",
+    "name": "Frank Herbert"
+   },
+   {
+    "id": "ja",
+    "name": "Jane Austen"
+   },
+   {
+    "id": "tp",
+    "name": "Terry Pratchett"
+   },
+   {
+    "id": "ng",
+    "name": "Neil Gaiman"
+   },
+   {
+    "id": "rk",
+    "name": "Rudyard Kipling"
+   }
+  ],
+  "works": [
+   {
+    "id": "dune",
+    "title": "Dune",
+    "authors": [
+     "fh"
+    ]
+   },
+   {
+    "id": "emma",
+    "title": "Emma",
+    "authors": [
+     "ja"
+    ]
+   },
+   {
+    "id": "omens",
+    "title": "Good Omens",
+    "authors": [
+     "tp",
+     "ng"
+    ]
+   },
+   {
+    "id": "beowulf",
+    "title": "Beowulf"
+   },
+   {
+    "id": "one",
+    "title": "Kim",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "both",
+    "title": "Two novels",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "gone",
+    "title": "Given away",
+    "authors": [
+     "ja"
+    ]
+   },
+   {
+    "id": "w1",
+    "title": "Volume 1",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w2",
+    "title": "Volume 2",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w3",
+    "title": "Volume 3",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w4",
+    "title": "Volume 4",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w5",
+    "title": "Volume 5",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w6",
+    "title": "Volume 6",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w7",
+    "title": "Volume 7",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w8",
+    "title": "Volume 8",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w9",
+    "title": "Volume 9",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w10",
+    "title": "Volume 10",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w11",
+    "title": "Volume 11",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w12",
+    "title": "Volume 12",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w13",
+    "title": "Volume 13",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w14",
+    "title": "Volume 14",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w15",
+    "title": "Volume 15",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w16",
+    "title": "Volume 16",
+    "authors": [
+     "rk"
+    ]
+   },
+   {
+    "id": "w17",
+    "title": "Volume 17",
+    "authors": [
+     "rk"
+    ]
+   }
+  ],
+  "copies": [
+   {
+    "id": "c-dune",
+    "work": "dune",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-emma",
+    "work": "emma",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-omens",
+    "work": "omens",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-beowulf",
+    "work": "beowulf",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-both",
+    "work": "both",
+    "status": "on_shelf",
+    "contents": [
+     "one"
+    ]
+   },
+   {
+    "id": "c-w1",
+    "work": "w1",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w2",
+    "work": "w2",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w3",
+    "work": "w3",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w4",
+    "work": "w4",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w5",
+    "work": "w5",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w6",
+    "work": "w6",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w7",
+    "work": "w7",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w8",
+    "work": "w8",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w9",
+    "work": "w9",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w10",
+    "work": "w10",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w11",
+    "work": "w11",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w12",
+    "work": "w12",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w13",
+    "work": "w13",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w14",
+    "work": "w14",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w15",
+    "work": "w15",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w16",
+    "work": "w16",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-w17",
+    "work": "w17",
+    "status": "on_shelf"
+   }
+  ],
+  "items": [],
+  "series": [],
+  "wishlist": [],
+  "states": [
+   {
+    "user": "me",
+    "work": "dune",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "other",
+    "work": "emma",
+    "status": "want"
+   },
+   {
+    "user": "me",
+    "work": "emma",
+    "status": "not_for_me"
+   },
+   {
+    "user": "me",
+    "work": "omens",
+    "status": "want"
+   },
+   {
+    "user": "me",
+    "work": "gone",
+    "status": "want"
+   },
+   {
+    "user": "me",
+    "work": "beowulf",
+    "status": "reading",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "one",
+    "status": "read",
+    "rating": 4
+   },
+   {
+    "user": "me",
+    "work": "w1",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w2",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w3",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w4",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w5",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w6",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w7",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w8",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w9",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w10",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w11",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w12",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w13",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w14",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w15",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w16",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "w17",
+    "status": "read",
+    "rating": 5
+   },
+   {
+    "user": "me",
+    "work": "both",
+    "status": "read",
+    "rating": 5
+   }
+  ],
+  "memories": [
+   {
+    "id": "m-1",
+    "text": "Likes dystopian science fiction",
+    "by": "nell",
+    "at": "2026-12-01T10:00:00Z"
+   },
+   {
+    "id": "m-2",
+    "text": "Reads in bed",
+    "at": "2026-12-02T10:00:00Z"
+   }
+  ]
+ },
+ "alone": "m1 Likes dystopian science fiction\nm2 Reads in bed\nThey loved: b5 Volume 4 by Rudyard Kipling; b6 Volume 5 by Rudyard Kipling; b7 Volume 6 by Rudyard Kipling; b8 Volume 7 by Rudyard Kipling; b9 Volume 8 by Rudyard Kipling; b10 Volume 9 by Rudyard Kipling; b11 Volume 10 by Rudyard Kipling; b12 Volume 11 by Rudyard Kipling; b13 Volume 12 by Rudyard Kipling; b14 Volume 13 by Rudyard Kipling; b15 Volume 14 by Rudyard Kipling; b16 Volume 15 by Rudyard Kipling; b17 Volume 16 by Rudyard Kipling; b18 Volume 17 by Rudyard Kipling; b19 Two novels by Rudyard Kipling; and 4 more\nNot for them: b20 Emma by Jane Austen\nThey want to read: b21 Good Omens by Terry Pratchett and Neil Gaiman\nThey are reading: b22 Beowulf",
+ "club": "- Likes dystopian science fiction\n- Reads in bed\nThey loved: Volume 13 by Rudyard Kipling; Volume 14 by Rudyard Kipling; Volume 15 by Rudyard Kipling; Volume 16 by Rudyard Kipling; Volume 17 by Rudyard Kipling; Two novels by Rudyard Kipling; and 13 more\nNot for them: Emma by Jane Austen\nThey want to read: Good Omens by Terry Pratchett and Neil Gaiman\nThey are reading: Beowulf"
+}

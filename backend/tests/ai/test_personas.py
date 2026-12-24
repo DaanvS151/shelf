@@ -273,6 +273,20 @@ async def test_a_wish_goes_off_the_list_when_they_ask_for_that(phone):
     assert "[-" not in "".join(e.get("text", "") for e in events)
 
 
+async def test_what_they_told_about_themselves_is_known_and_can_be_added_to(phone, monkeypatch):
+    await phone.ask()
+    assert "# What you know about them" in phone.told[0] and "Nothing yet." in phone.told[0]
+    monkeypatch.setitem(LIBRARY, "memories", [{"id": "m-1", "text": "Reads in bed", "at": ""}])
+    phone.answer = ["Good. [remember Likes ", "sand] [forget m1]"]
+    answer = await phone.http.post("/api/ask", data={"text": "I like sand", "conversation": "a"})
+    events = [json.loads(line) for line in answer.text.splitlines()]
+    assert events[:-1] == [{"text": "Good."}, {"remember": "Likes sand"}, {"forget": "m-1"}]
+    assert "\nm1 Reads in bed" in phone.told[1]
+    monkeypatch.setitem(LIBRARY, "memories", [{"id": "m-2", "text": "Likes sand", "at": ""}])
+    await phone.ask(conversation="a")
+    assert "\nm2 Likes sand" in phone.told[2]  # m1 was the one that is gone
+
+
 async def test_a_question_that_overtook_another_can_bring_its_photo_too(phone):
     file = io.BytesIO()
     Image.new("RGB", (40, 40)).save(file, "JPEG")

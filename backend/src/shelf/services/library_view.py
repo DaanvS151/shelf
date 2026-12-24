@@ -6,6 +6,7 @@ Works on the same snapshot the app has, so everybody gives the same answers.
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import date
 from typing import Any
 
@@ -37,6 +38,17 @@ _FILLERS = frozenset(
     {"the", "a", "an", "of", "and", "in", "s", "series", "serie", "book", "books", "novels",
      "volumes", "saga", "cycle", "trilogy"}
 )  # fmt: skip
+
+
+# What a librarian hears about them: which books, and how many of each.
+_THEIRS: list[tuple[str, Callable[[dict[str, Any]], bool]]] = [
+    ("They loved", lambda s: s.get("status") == "read" and s.get("rating") == 5),
+    ("Not for them", lambda s: s.get("status") == "not_for_me"),
+    ("They want to read", lambda s: s.get("status") == "want"),
+    ("They are reading", lambda s: s.get("status") == "reading"),
+]
+_BOOKS_TOLD, _BOOKS_TOLD_THE_OTHERS = 15, 6
+_TOLD_THE_OTHERS = 20  # of what they told
 
 
 def _told(name: str) -> str:
@@ -295,6 +307,40 @@ class LibraryView:
                 " so a book that isn't listed may still be here"
             )
         return f"{head}.\n" + "\n".join(lines)
+
+    def about_them(
+        self, numbers: dict[str, int] | None = None, memories: dict[str, int] | None = None
+    ) -> str:
+        """What is known of the one who asks, a line for each thing they told and one for each kind
+        of book. ``memories`` keeps the numbers of what they told (m1, m2...), as ``numbers`` does
+        for the books. Without them it is shorter, for the others in the book club, who only
+        listen. Empty when nothing is known."""
+        noted = self.snapshot.get("memories") or []
+        lines = [
+            f"m{memories.setdefault(m['id'], len(memories) + 1)} {m['text']}"
+            if memories is not None
+            else f"- {m['text']}"
+            for m in (noted if memories is not None else noted[-_TOLD_THE_OTHERS:])
+        ]
+        most = _BOOKS_TOLD if numbers is not None else _BOOKS_TOLD_THE_OTHERS
+        for said, which in _THEIRS:
+            books = [
+                self._called(work, numbers)
+                for work, state in self.states.items()
+                if self._owned(work) and work in self.works and which(state)
+            ]
+            if books:
+                # The last ones: in the app that is what they said last.
+                more = f"; and {len(books) - most} more" if len(books) > most else ""
+                lines.append(f"{said}: {'; '.join(books[-most:])}{more}")
+        return "\n".join(lines)
+
+    def _called(self, work: str, numbers: dict[str, int] | None) -> str:
+        by = " and ".join(self.author_names(work)[:2])
+        title = f"{self.works[work]['title']}{f' by {by}' if by else ''}"
+        if numbers is None:
+            return title
+        return f"b{numbers.setdefault(work, len(numbers) + 1)} {title}"
 
     def _entry(
         self, copy: dict[str, Any], item: dict[str, Any] | None, numbers: dict[str, int]

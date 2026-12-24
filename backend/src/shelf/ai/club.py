@@ -53,7 +53,7 @@ REPLY = """\
 
 You are with {others}. Together you look after a family's books, and you have known each other for \
 years. How you treat them, never something to say aloud:
-{regards}{since}{thought}{screen}{house}
+{regards}{since}{thought}{screen}{house}{them}
 
 # What was said
 
@@ -93,7 +93,7 @@ VOTE = """\
 
 # This evening
 
-You are with {others}. Together you look after a family's books.{thought}{screen}{house}
+You are with {others}. Together you look after a family's books.{thought}{screen}{house}{them}
 
 # What was said
 
@@ -129,6 +129,10 @@ HOUSE = """
 Some of the books in this house, in case you would rather give them another. Whether they have one \
 that isn't here you don't know:
 {house}"""
+THEM = """
+
+What all of you know about the one who asks. It may change what you say, but don't recite it:
+{them}"""
 
 AFTER = """\
 Below is a talk between a few people who look after a family's books, and somebody of that family \
@@ -173,8 +177,8 @@ class Asked(BaseModel):
     everybody: bool = Field(False, description="Whether the question was for all of them")
 
 
-def words(asked: Asked, house: Sequence[str] = ()) -> str:
-    """The question as the model gets it."""
+def words(asked: Asked, house: Sequence[str] = (), them: str = "") -> str:
+    """The question as the model gets it. ``them``: what is known about the one who asks."""
 
     def part(text: str, value: str, name: str) -> str:
         return text.format(**{name: value}) if value else ""
@@ -197,6 +201,7 @@ def words(asked: Asked, house: Sequence[str] = ()) -> str:
         "thought": part(THOUGHT, asked.thought, "thought"),
         "screen": part(SEEN, asked.screen, "screen"),
         "house": part(HOUSE, "; ".join(house), "house"),
+        "them": part(THEM, them, "them"),
         "talk": asked.talk,
     }
     if asked.what == "vote":

@@ -102,7 +102,8 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
     # Everything the page needs to let them answer each other.
     told = extra["prompts"]
     assert told["personas"]["nell"]["regards"]["sam"]
-    assert {"mind", "reply", "vote", "after"} <= set(told["club"])
+    assert {"mind", "reply", "vote", "after", "them"} <= set(told["club"])
+    assert "{known}" in told["known"] and told["nothingKnown"]
 
     packed = pictures(files)
     named = set(PICTURE.findall(files["library.json"].decode() + files["extra.json"].decode()))
