@@ -692,6 +692,7 @@ def _authors(
                 "id": str(a.id),
                 "name": a.name,
                 "bio": bio_in(a.bio, languages),
+                "bioBy": (a.source_ids or {}).get("bio"),
                 "born": a.source_ids.get("born"),
                 "died": a.source_ids.get("died"),
             }

@@ -113,6 +113,8 @@ export interface Author {
   id: Id;
   name: string;
   bio?: string;
+  /** "written" when the text isn't from Open Library. */
+  bioBy?: string;
   /** As the source has it: "1936", "24 Aug 1936", "620 BC". */
   born?: string;
   died?: string;

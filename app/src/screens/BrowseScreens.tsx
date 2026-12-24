@@ -391,7 +391,7 @@ export function AuthorScreen({ library, id }: { library: Library; id: string }) 
         {(author.bio || life) && (
           <div>
             {life && <p className="source life">{life}</p>}
-            {author.bio && <About key={id} text={author.bio} lines={6} source="From Open Library" />}
+            {author.bio && <About key={id} text={author.bio} lines={6} source={author.bioBy ? 'Written by AI' : 'From Open Library'} />}
           </div>
         )}
         <Section title={`${howMany(written)} on your shelves`}>
