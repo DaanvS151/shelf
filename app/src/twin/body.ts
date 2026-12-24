@@ -19,6 +19,7 @@ const NECK = 0.1; // your eyes are this far before what your head turns on
 const GIVES = { turn: 8 * DEGREE, step: 0.06, back: 0.12 }; // how far it gives past a limit
 const ASIDE = 5 * DEGREE; // turned by more than this you look elsewhere
 const PAUSE = 0.22; // seconds without a turn of the wheel, and it has stopped
+const MARGIN = 6; // pixels between a panel and what has to be seen
 const NODS = { far: 9 * DEGREE, long: 2.4 };
 
 export type Whole = 'first' | 'square';
@@ -110,6 +111,22 @@ export function round(place: Place, lens: Lens, { x, y, z, d, yaw, pitch }: Angl
   return { x: ex, y: ey, z: ez, yaw: Math.atan2(x - ex, ez - z), pitch: Math.atan2(y - ey, far), rise: 0, f: lens.aim, far };
 }
 
+/** As near as somebody asks, or as much further off as it takes for all it shows to lie clear of the panels. */
+export function clearOf(place: Place, lens: Lens, best: Angle): Angle {
+  const { shows, d } = best;
+  if (!shows) return best;
+  const { width, height, top, bottom, right } = lens;
+  const seen = (d: number) => {
+    const pose = round(place, lens, { ...best, d });
+    return shows.every((p) => {
+      const [x, y] = project(pose, lens, p);
+      return x > MARGIN && x < width - right - MARGIN && y > top + MARGIN && y < height - bottom - MARGIN;
+    });
+  };
+  const steps = Array.from({ length: 21 }, (_, n) => d * (1 + 0.04 * n));
+  return { ...best, d: steps.find(seen) ?? steps.at(-1)! };
+}
+
 interface Hold {
   kind: 'turn' | 'step' | 'round';
   /** The point under the finger. */
@@ -177,7 +194,7 @@ export class Body {
   private carry?: Pose;
   private hold?: Hold;
   private pinch?: Pinch;
-  private around?: { best: Angle; now: Angle; back: { goal: Pose; stands?: Whole } };
+  private around?: { asked: Angle; best: Angle; now: Angle; back: { goal: Pose; stands?: Whole } };
   /** The window, doorway or picture that you stand before. */
   private before?: string;
   private nods?: { t: number; far: number };
@@ -266,7 +283,8 @@ export class Body {
   /** The panels or the screen changed: the same view, as it is then. */
   refit() {
     const { stands, goal, place, walk } = this;
-    if (!place || this.around) return;
+    if (!place) return;
+    if (this.around) return this.around.asked.shows && this.follow(this.around.asked);
     if (stands && !this.turned) return this.home(stands);
     if (this.state !== 'shelf') return void (this.goal = { ...goal, f: this.then.aim });
     if (!walk) this.toShelf(goal.x, heightOf(goal), goal.z);
@@ -365,19 +383,22 @@ export class Body {
   // -------------------------------------------------------------------------- round a thing
 
   /** To a thing, to look at it from its best side. Gives whether you can: there may be a wall where you would stand. */
-  visit(best: Angle): boolean {
+  visit(asked: Angle): boolean {
+    const best = clearOf(this.place!, this.then, asked);
     const to = round(this.place!, this.then, best);
     if (walled(this.place!, [to.x, to.y, to.z], [best.x, best.y, best.z], 0.1)) return false;
     const back = this.around?.back ?? { goal: this.goal, stands: this.stands };
-    this.around = { best: { ...best }, now: { ...best }, back };
+    this.around = { asked, best: { ...best }, now: { ...best }, back };
     this.set(to, PACE.near);
     return true;
   }
 
   /** It wants to be seen from elsewhere. What a finger changed meanwhile stays. */
-  follow(best: Angle) {
+  follow(asked: Angle) {
     const { around } = this;
     if (!around) return;
+    const best = clearOf(this.place!, this.then, asked);
+    around.asked = asked;
     const { best: was, now } = around;
     around.now = { ...best, d: (now.d * best.d) / was.d, yaw: now.yaw + best.yaw - was.yaw, pitch: now.pitch + best.pitch - was.pitch };
     around.best = { ...best };

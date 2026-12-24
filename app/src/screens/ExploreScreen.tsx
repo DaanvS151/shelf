@@ -83,6 +83,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [line, setLine] = useState<string>(); // what an ornament has to say
   const [met, setMet] = useState<Id>(); // the ornament that was tapped
   const [table, setTable] = useState<Table>(); // they sit at the chess board
+  const [choosing, setChoosing] = useState(false); // and look who else could sit across
   const [speech, setSpeech] = useState<Speech>(); // what one of the librarians says
   const [reached, setReached] = useState<string>(); // for who can't see it
   const [at, setAt] = useState<Whole | 'away'>('first');
@@ -162,7 +163,10 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       touched: () => acts.current.touched(),
       say: setLine,
       met: setMet,
-      table: setTable,
+      table: (now) => {
+        setTable(now);
+        if (!now || now.watching) setChoosing(false);
+      },
       speak: setSpeech,
       light: () => setMood((now) => (moodOf(now) === 'evening' ? 'night' : 'evening')), // the lamps go out, or on again
       at: setAt,
@@ -436,6 +440,21 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
               ))}
             </div>
           )}
+          {playing && (
+            <div className="twin__seats">
+              <button type="button" className="twin__hint twin__out" aria-label="Leave the table" onClick={() => (held ? pick(undefined) : stage.current?.home())}>
+                <ZoomOut aria-hidden />
+                Leave
+              </button>
+              {!playing.watching && (
+                <button type="button" className="twin__hint twin__out twin__rival" aria-label={`You play against ${personaOf(playing.who).name}. Somebody else?`} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+                  <img src={portrait(playing.who, true)} alt="" />
+                  <span>{playing.who === 'plain' ? 'Librarian' : personaOf(playing.who).called}</span>
+                  <ChevronRight aria-hidden />
+                </button>
+              )}
+            </div>
+          )}
           <div className="twin__tools">
             <button type="button" className="round" aria-label={`Make it ${next.name}`} onClick={() => setMood(next.name)}>
               <next.Icon />
@@ -469,7 +488,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
 
       <div className="twin__bottom" ref={bottom}>
         {/* A word, over the picture for a moment: nothing makes way for it. */}
-        <div className="twin__word">
+        <div className={`twin__word${playing ? ' twin__word--kept' : ''}`}>
           {playing ? (
             line && (
               <p className="twin__hint" role="status">
@@ -497,7 +516,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             )
           )}
         </div>
-        {playing && <ChessTable table={playing} onAsk={(wish) => stage.current?.ask(wish)} onLeave={() => (held ? pick(undefined) : stage.current?.home())} />}
+        {playing && (choosing ? <Rivals who={playing.who} onPick={(who) => stage.current?.ask({ against: who })} onClose={() => setChoosing(false)} /> : <ChessTable table={playing} onAsk={(wish) => stage.current?.ask(wish)} />)}
         {held && !talking && !playing && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
         {!held && !talking && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
         {talking && (
@@ -578,74 +597,58 @@ const atTheBoard = ({ who, level, score, watching }: Table) =>
     ? 'They are at the chess table in the loft, where a famous game is being shown.'
     : `They are at the chess table in the loft and play White against ${personaOf(who).called}, who has Black and is there as a paper figure (${level.toLowerCase()} level). ${score ? `The game so far: ${score}. ${score.split(' ').filter((w) => !w.endsWith('.')).length % 2 ? 'Black' : 'White'} is to move.` : 'Nobody has moved yet.'} Whoever has Black speaks of it as their own game.`;
 
-/** The buttons beside the chess board. */
-function ChessTable({ table: { who, level, begun, watching }, onAsk, onLeave }: { table: Table; onAsk: Stage['ask']; onLeave: () => void }) {
-  const [choosing, setChoosing] = useState(false);
+/** Everybody who can sit across the chess board. */
+function Rivals({ who, onPick, onClose }: { who: string; onPick: (who: string) => void; onClose: () => void }) {
   const chosen = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (choosing) chosen.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [choosing]);
-  if (choosing) {
-    return (
-      <section className="rivals" aria-label="Who do you play against?">
-        <p>
-          Who do you play against?
-          <button type="button" className="round" aria-label="Close" onClick={() => setChoosing(false)}>
-            <X />
-          </button>
-        </p>
-        <ul>
-          {PERSONAS.map((p) => (
-            <li key={p.key}>
-              <button type="button" ref={p.key === who ? chosen : undefined} aria-pressed={p.key === who} onClick={() => (onAsk({ against: p.key }), setChoosing(false))}>
-                <img src={portrait(p.key, true)} alt="" />
-                <b>{p.key === 'plain' ? 'Librarian' : p.called}</b>
-                <small>{PLAYS[p.key]}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  }
+  useEffect(() => chosen.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), []);
   return (
-    <>
-      <div className="twin__seats">
-        <button type="button" className="twin__hint twin__out" onClick={onLeave}>
-          <ZoomOut aria-hidden />
-          Leave the table
+    <section className="rivals" aria-label="Who do you play against?">
+      <p>
+        Who do you play against?
+        <button type="button" className="round" aria-label="Close" onClick={onClose}>
+          <X />
         </button>
-        {!watching && (
-          <button type="button" className="twin__hint twin__out twin__rival" aria-label={`You play against ${personaOf(who).name}. Somebody else?`} onClick={() => setChoosing(true)}>
-            <img src={portrait(who, true)} alt="" />
-            {who === 'plain' ? 'Librarian' : personaOf(who).called}
-            <ChevronRight aria-hidden />
+      </p>
+      <ul>
+        {PERSONAS.map((p) => (
+          <li key={p.key}>
+            <button type="button" ref={p.key === who ? chosen : undefined} aria-pressed={p.key === who} onClick={() => (onPick(p.key), onClose())}>
+              <img src={portrait(p.key, true)} alt="" />
+              <b>{p.key === 'plain' ? 'Librarian' : p.called}</b>
+              <small>{PLAYS[p.key]}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The buttons under the chess board. */
+function ChessTable({ table: { level, begun, watching }, onAsk }: { table: Table; onAsk: Stage['ask'] }) {
+  return (
+    <div className="twin__orders" role="group" aria-label="Chess">
+      {watching ? (
+        <button type="button" onClick={() => onAsk('play')}>
+          Play yourself
+        </button>
+      ) : (
+        <>
+          <button type="button" disabled={!begun} onClick={() => onAsk('back')}>
+            Take back
           </button>
-        )}
-      </div>
-      <div className="twin__orders" role="group" aria-label="Chess">
-        {watching ? (
-          <button type="button" onClick={() => onAsk('play')}>
-            Play yourself
+          <button type="button" disabled={!begun} onClick={() => onAsk('new')}>
+            New game
           </button>
-        ) : (
-          <>
-            <button type="button" disabled={!begun} onClick={() => onAsk('back')}>
-              Take back
-            </button>
-            <button type="button" disabled={!begun} onClick={() => onAsk('new')}>
-              New game
-            </button>
-            <button type="button" aria-label={`How well it plays: ${level}`} onClick={() => onAsk(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length])}>
-              {level} <RotateCw aria-hidden />
-            </button>
-            <button type="button" onClick={() => onAsk('watch')}>
-              Famous game
-            </button>
-          </>
-        )}
-      </div>
-    </>
+          <button type="button" aria-label={`How well it plays: ${level}`} onClick={() => onAsk(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length])}>
+            {level} <RotateCw aria-hidden />
+          </button>
+          <button type="button" onClick={() => onAsk('watch')}>
+            Famous game
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 

@@ -331,6 +331,16 @@ export default async function chess({ size }: Spec, kit: Kit): Promise<Ornament>
   };
 
   const stands = new Matrix4();
+  // The board, what was taken beside it, and whoever sits across: none of it under a panel. Worked out again only when the table has moved.
+  let whole: { shows: [number, number, number][]; from: Matrix4 } | undefined;
+  const shows = () => {
+    group.updateMatrix();
+    if (!whole?.from.equals(group.matrix)) {
+      const corners = [[-0.25, 0, 0.22], [0.25, 0, 0.22], [-0.27, 0.22, -0.26], [0.23, 0.2, -0.26]];
+      whole = { shows: corners.map(([x, y, z]) => new Vector3(x, y, z).applyMatrix4(group.matrix).toArray()), from: group.matrix.clone() };
+    }
+    return whole.shows;
+  };
   return {
     group,
     // On the page the height is what the board takes up of the picture, seen from above.
@@ -478,7 +488,7 @@ export default async function chess({ size }: Spec, kit: Kit): Promise<Ornament>
       const yaw = group.rotation.y;
       if (mode !== 'match') return { x, y, z, d: 0.99, yaw, pitch: 0.72 };
       const beyond = 0.085; // whoever sits across is in the picture from head to foot
-      return { x: x - Math.sin(yaw) * beyond, y, z: z - Math.cos(yaw) * beyond, d: 0.79, yaw, pitch: 1.06 };
+      return { x: x - Math.sin(yaw) * beyond, y, z: z - Math.cos(yaw) * beyond, d: 0.79, yaw, pitch: 1.06, shows: shows() };
     },
   };
 }

@@ -296,6 +296,13 @@ button.twin__say {
   padding-bottom: 8px;
   pointer-events: none;
 }
+/* At the chess board it has a line of its own, so it never lies on the pieces. */
+.twin__word--kept {
+  position: static;
+  align-items: end;
+  min-height: 36px;
+  padding: 0;
+}
 .twin__hint--passes {
   animation: passes 6s both;
 }
@@ -389,19 +396,25 @@ button.twin__way,
   color: #17222c;
 }
 
-/* Who you play against, and everybody else who can sit there. */
+/* The way out, who you play against, and everybody else who can sit there. */
 .twin__seats {
   display: flex;
-  justify-content: center;
   gap: 8px;
-  pointer-events: none;
+  min-width: 0;
 }
 .twin__rival {
+  min-width: 0;
   padding: 4px 10px 4px 5px;
+}
+.twin__rival span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .twin__rival img {
   width: 30px;
   height: 30px;
+  flex: none;
   border-radius: 50%;
 }
 .rivals {
