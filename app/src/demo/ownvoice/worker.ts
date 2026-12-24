@@ -4,7 +4,7 @@
  * enough cores there are two of these: one thinks what comes next, the other makes sound of that (see can.ts).
  */
 import { halves, Model, FRAME, RATE, type Index, type Memory } from './model';
-import { passages, Pieces } from './tokens';
+import { passages, Pieces, spelled } from './tokens';
 
 export type ToWorker =
   /** May you do this work here at all? */
@@ -13,7 +13,7 @@ export type ToWorker =
   | { do: 'begin'; engine: ArrayBuffer; known: ArrayBuffer; line?: MessagePort; mouth?: boolean }
   /** `sound`: the mouth needs it too. */
   | { do: 'part'; data: ArrayBuffer; at: number; sound?: boolean }
-  | { do: 'voices'; data: ArrayBuffer; who: Record<string, [at: number, frames: number, rests?: number]> }
+  | { do: 'voices'; data: ArrayBuffer; who: Record<string, [at: number, frames: number, says?: Record<string, string>]> }
   | { do: 'say'; id: number; text: string; who: string }
   /** Get to know these people when there is nothing else to do. */
   | { do: 'meet'; who: string[] }
@@ -38,8 +38,6 @@ const AFTER = 3; // frames after the end, or the last sound is cut off
 // sound, and without the rest behind it an answer seems to be cut off. The server at home does the same.
 const [BEFORE, BEHIND] = [0.1 * RATE, 0.25 * RATE];
 const LOUDER = 1.7; // the model speaks softly, and a phone's loudspeaker is small
-// A silence between two sentences, and how long one may get (see `again`).
-const [A_REST, LONGEST_REST] = [0.18 * RATE, 1.3 * RATE];
 const AUDIBLE = 0.01;
 /** The smallest program with one of the instructions that newer browsers have: i32x4.relaxed_dot_i8x16_i7x16_add_s. */
 const QUICK = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 20, 1, 18, 0, 65, 0, 253, 17, 65, 0, 253, 17, 65, 0, 253, 17, 253, 147, 2, 26, 11]);
@@ -48,7 +46,7 @@ const KNOWN = 8; // people whose voice is remembered: 5 to 10 MB each
 let model: Model | undefined;
 let pieces: Pieces | undefined;
 let heard = new Uint16Array();
-let people: Record<string, [at: number, frames: number, rests?: number]> = {};
+let people: Record<string, [at: number, frames: number, says?: Record<string, string>]> = {};
 const met = new Map<string, Memory>();
 let line: { id: number; text: string; who: string }[] = [];
 let toMeet: string[] = [];
@@ -84,14 +82,13 @@ function chance(text: string) {
 }
 
 /** From the one who thinks to the mouth: the next 80 milliseconds, or that this was all. */
-type Thought = { id: number; began: number; rests: number } & ({ frame: Float32Array; fresh: boolean } | { work: number; bytes: number });
+type Thought = { id: number; began: number } & ({ frame: Float32Array; fresh: boolean } | { work: number; bytes: number });
 
 const clock = () => (performance.timeOrigin + performance.now()) / 1000; // the same in every worker
 let other: MessagePort | undefined;
 let stopped = -1;
 let spoken = { id: -1, sound: 0, work: 0, first: 0 };
 let still = 0; // how long it has been quiet
-let hush = new Float32Array(FRAME); // the 80 ms before
 let lead: Float32Array<ArrayBuffer>[] | undefined; // until the first sound of a passage
 
 /** Peaks come close to 1 and never over it; what lies under 0.7 only gets louder. As at home, in pocket.py. */
@@ -116,20 +113,12 @@ function rest(id: number, samples: number) {
   tell({ did: 'sound', id, sound }, [sound.buffer]);
 }
 
-/** The silence of just now once more, to and fro, for somebody who takes their time between two sentences. */
-function again(id: number, samples: number) {
-  if (samples < 1) return;
-  const was = hush;
-  const sound = Float32Array.from({ length: Math.round(samples) }, (_, i) => was[Math.floor(i / FRAME) % 2 ? i % FRAME : FRAME - 1 - (i % FRAME)]);
-  send(id, sound);
-}
-
 function utter(thought: Thought) {
-  const { id, began, rests } = thought;
+  const { id, began } = thought;
   if (id <= stopped) return;
   if (spoken.id !== id) spoken = { id, sound: 0, work: 0, first: 0 };
   if ('work' in thought) {
-    if (spoken.sound) rest(id, BEHIND * rests - still);
+    if (spoken.sound) rest(id, BEHIND - still);
     tell({ did: 'say', ...spoken, work: other ? Math.max(spoken.work, thought.work) : spoken.work + thought.work, bytes: other ? model!.bytes + thought.bytes : model!.bytes });
     spoken.id = -1;
     return;
@@ -141,7 +130,7 @@ function utter(thought: Thought) {
   spoken.work += clock() - since;
   spoken.first ||= clock() - began;
   if (thought.fresh) {
-    if (spoken.sound > FRAME / RATE) rest(id, BEHIND * rests - still); // the passage before this one
+    if (spoken.sound > FRAME / RATE) rest(id, BEHIND - still); // the passage before this one
     lead = [];
   }
   const quiet = sound.findIndex(hum);
@@ -151,12 +140,7 @@ function utter(thought: Thought) {
     rest(id, BEFORE - lead.length * FRAME - quiet);
     for (const silence of lead) send(id, silence);
     lead = undefined;
-  } else {
-    const own = still + quiet;
-    // As at home (unhurried in pocket.py): the same silence again, so that the room doesn't fall away.
-    if (quiet >= 0 && own >= A_REST) again(id, Math.min(own * rests, Math.max(LONGEST_REST, own)) - own);
   }
-  hush = sound.slice();
   const last = sound.findLastIndex(hum);
   still = last < 0 ? still + sound.length : sound.length - 1 - last;
   send(id, sound);
@@ -166,8 +150,7 @@ async function say(id: number, text: string, who: string) {
   const began = clock();
   const give = (thought: Thought) => (other ? other.postMessage(thought) : utter(thought));
   let work = 0;
-  const rests = people[who]?.[2] ?? 1;
-  for (const part of passages(text)) {
+  for (const part of passages(spelled(text, people[who]?.[2] ?? {}))) {
     let since = clock();
     const ids = pieces!.of(part);
     const noise = chance(part);
@@ -180,13 +163,13 @@ async function say(id: number, text: string, who: string) {
       if (n >= end) break;
       last = next.frame;
       work += clock() - since;
-      give({ id, began, rests, frame: last, fresh: n === 0 });
+      give({ id, began, frame: last, fresh: n === 0 });
       await breath();
       if (id <= stopped) return;
       since = clock();
     }
   }
-  give({ id, began, rests, work, bytes: model!.bytes });
+  give({ id, began, work, bytes: model!.bytes });
 }
 
 async function work() {

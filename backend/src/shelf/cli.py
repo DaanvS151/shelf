@@ -209,8 +209,8 @@ def voices(
     import uvicorn
 
     from shelf.config import Settings
-    from shelf.voices.pocket import Pocket
-    from shelf.voices.server import CLIPS, create_app
+    from shelf.voices.pocket import CLIPS, Pocket
+    from shelf.voices.server import create_app
 
     settings = Settings()
     folder = Path(settings.voice_model_dir)

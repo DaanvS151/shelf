@@ -28,7 +28,7 @@ import numpy as np
 
 APP = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(APP.parent / "backend/src"))
-from shelf.voices.pocket import RATE, Pocket, clip, rests  # noqa: E402  the server at home hears a clip in the same way
+from shelf.voices.pocket import RATE, Pocket, clip, sounds  # noqa: E402  the server at home hears a clip in the same way
 
 KERNELS = APP / "src/demo/ownvoice/kernels.c"
 PART = 8_000_000  # bytes in a file; a page may not have one above 32 MiB, and a small one is soon tried again
@@ -253,7 +253,7 @@ def voices(folder: Path, clips: Path, out: Path) -> None:
     for file in sorted(clips.glob("*.wav")):
         [heard] = listen.run(None, {"audio": clip(file)[None, None]})
         data.append(heard.reshape(-1, 512).astype("<f2"))
-        who[file.stem] = [at, len(data[-1]), rests(file)]
+        who[file.stem] = [at, len(data[-1]), sounds(file)]
         at += len(data[-1])
     if not who:
         raise SystemExit(f"No clips in {clips}")
@@ -270,7 +270,7 @@ def recordings(folder: Path, clips: Path) -> None:
     speaker = Pocket(folder, threads=2)
     for key, _, text in re.findall(r"""^    key: '(\w+)',$.*?^    sample: (["'])(.*?)\2,$""", people, re.M | re.S):
         if (file := clips / f"{key}.wav").exists():
-            sound = np.concatenate([*speaker.speak(text, speaker.listen(clip(file), rests(file)))])
+            sound = np.concatenate([*speaker.speak(text, speaker.listen(clip(file), sounds(file)))])
             with soundfile.SoundFile(APP / f"public/people/{key}.mp3", "w", RATE, 1, **RECORDING) as recording:
                 # A test looks whether it is still that clip (backend/tests/voices/test_clips.py).
                 recording.comment = f"clip {hashlib.sha256(file.read_bytes()).hexdigest()[:12]}"

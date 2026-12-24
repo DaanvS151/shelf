@@ -22,11 +22,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, BeforeValidator, Field
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
-from shelf.voices.pocket import RATE, Voice, clip, rests
+from shelf.voices.pocket import RATE, Voice, clip, sounds
 
 logger = logging.getLogger("uvicorn.error")  # where the server itself writes
 
-CLIPS = Path(__file__).parent / "clips"
 SOUNDS = {".wav", ".flac", ".ogg", ".mp3"}
 MODEL = "pocket-tts"
 TYPES = {"mp3": "audio/mpeg", "wav": "audio/wav"}
@@ -50,7 +49,7 @@ class Speech(BaseModel):
 
 
 class Speaker(Protocol):
-    def listen(self, sound: np.ndarray, rests: float) -> Voice: ...
+    def listen(self, sound: np.ndarray, says: dict[str, str]) -> Voice: ...
     def speak(self, text: str, voice: Voice) -> Iterator[np.ndarray]: ...
 
 
@@ -107,7 +106,7 @@ class Voices:
         known, voice = self._kept.get(file, (None, None))
         if known != mark:
             try:
-                voice = self._speaker.listen(clip(file), rests(file))
+                voice = self._speaker.listen(clip(file), sounds(file))
             except (ValueError, OSError, soundfile.LibsndfileError) as trouble:
                 self._complain(file, trouble)
                 voice = None
