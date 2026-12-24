@@ -1,16 +1,13 @@
 {
-  "atticus": 2,
-  "becky": 1.5,
-  "elizabeth": 1.6,
-  "gandalf": 2.1,
-  "granny": 2,
-  "hester": 2,
-  "jo": 1.5,
-  "nell": 1.6,
-  "nemo": 2,
-  "plain": 1.9,
-  "poirot": 1.6,
-  "ramotswe": 2,
-  "sam": 1.6,
-  "vimes": 1.6
+  "atticus": 1.2,
+  "becky": 1.15,
+  "elizabeth": 1.1,
+  "gandalf": 1.2,
+  "granny": 1.2,
+  "hester": 1.2,
+  "nell": 1.15,
+  "nemo": 1.15,
+  "poirot": 1.15,
+  "ramotswe": 1.2,
+  "sam": 1.15
 }

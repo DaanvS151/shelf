@@ -496,9 +496,9 @@ the processor.
 - *A voice is a clip,* `clips/<key>.wav`, and nothing else. A clip with that name in the owner's folder
   goes first. The folder is looked at for every request, so a new clip needs no restart. What the
   model makes of a clip is worked out once, at the start or when the clip changes, and kept in memory.
-- *Rests.* The model hurries from one sentence to the next, also after a clip with long silences. So
-  `clips/rests.json` says for each librarian how many times as long their own silences between two
-  sentences last, up to 1.3 seconds. Nothing else is changed in what the model says: no stretching,
+- *Rests.* The model rests between sentences as the clip does, now short, now long. For the few who should
+  take more time, `clips/rests.json` says how many times as long their own silences last, up to 1.3 seconds.
+  Keep it under 1.3 times: with more, all of them get the same length, and that sounds like a machine. Nothing else is changed in what the model says: no stretching,
   no shifting, no cleaning up, only 4.6 dB louder. Somebody who isn't in it, as in the owner's folder, speaks as the model does.
 - *Silence behind the clip.* The model goes on where the clip ends. If that is on its last sound, it
   begins in the middle of a breath and swallows the first word of what it says. So `clip()` in

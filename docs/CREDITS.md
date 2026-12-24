@@ -28,7 +28,7 @@ collections that allow this. Nobody in them was asked to play a librarian, and n
 the part.
 
 What was changed afterwards is the same for everybody: cut to about ten seconds, the rumble of the room below
-60 Hz (105 Hz for the high voices) taken out, and made 8 to 25% slower at the same pitch, because the small
+60 Hz (105 Hz for the high voices) taken out, and made 8 to 35% slower at the same pitch, because the small
 model speaks faster than its clip.
 
 A line for everybody, or the tests fail.
