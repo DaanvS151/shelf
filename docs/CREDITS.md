@@ -28,8 +28,8 @@ collections that allow this. Nobody in them was asked to play a librarian, and n
 the part.
 
 What was changed afterwards is the same for everybody: cut to about ten seconds, and the rumble of the room below
-60 Hz (105 Hz for the high voices) taken out. Four were made 10% faster, and Vimes 4% slower. His voice was also
-made hoarse, by a program that weakens every second beat of the vocal cords. The person from London doesn't sound like that.
+60 Hz (105 Hz for the high voices) taken out. Four were made 10% faster, and Vimes 6% slower. His voice was also
+made a little hoarse, by a program that weakens every second beat of the vocal cords. The person from London doesn't sound like that.
 
 A line for everybody, or the tests fail.
 
