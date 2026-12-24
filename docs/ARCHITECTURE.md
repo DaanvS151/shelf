@@ -58,7 +58,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 
 | Tables | |
 |---|---|
-| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [Three for tonight](#the-librarian) |
+| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [What next?](#the-librarian) |
 | `copy` | One book in this house. Two copies of the same edition are two rows |
 | `series`, `series_entry` | All volumes of a series, also those nobody here has |
 | `room`, `unit`, `compartment` | A room, a bookcase or other place, and a shelf or part of one |
@@ -471,22 +471,26 @@ and proposes things to remember. Only what you keep is remembered. That is one q
 model, `POST /api/taste` ([`ai/taste.py`](../backend/src/shelf/ai/taste.py)); without an answer the
 round ends just as well.
 
-**Three for tonight** on Home holds out three of your own books, each by another of the librarians you
-chose. It takes the place of that round once it is done or put away. The phone chooses them
-([`lib/tonight.ts`](../app/src/lib/tonight.ts)), without a model and without a connection. They stay
-the same until four in the morning, and a book that was held out comes last for about two weeks. Left
-out is what you have read or refused, what is lent or in somebody else's hands, what is for looking
-things up, and a later volume of a series when you haven't read the one before it. What you told the
-librarians and the stars you gave count. *This one* is the ordinary mark "Reading", so it reaches the
-server like any other. Which books were held out is kept with your other choices on the phone
-([`lib/keep.ts`](../app/src/lib/keep.ts)).
+**What next?** holds out three of your own books, each by another of the librarians you chose. It stands
+on Home only while you aren't reading anything. It begins with what you marked "Want to read" and adds
+others from the shelves; the row "Next to read" is there when this isn't. The phone chooses them
+([`lib/whatnext.ts`](../app/src/lib/whatnext.ts)), without a model and without a connection. They stay
+until you tap *Another*, choose a kind, or do something with one of the books, and what was passed over
+comes again only after 250 others. Left out is what you have read or refused, what is lent or in
+somebody else's hands, what is for looking things up, and a later volume of a series when you haven't
+read the one before it; a book you want to read is only left out when it isn't at home. What you told
+the librarians and the stars you gave count. *This one* is the ordinary mark "Reading", so it reaches
+the server like any other, and for that day Home shows large where the book stands. Once you no longer
+read anything the choice begins anew. Put away with the cross it comes back when you finish a book or
+give up on one, and it is always under More, at `/next`. Which books were held out is kept with your
+other choices on the phone ([`lib/keep.ts`](../app/src/lib/keep.ts)).
 
-What is said of a book, its kinds and its length are stored with the work. `shelf tonight FILE` puts
+What is said of a book, its kinds and its length are stored with the work. `shelf whatnext FILE` puts
 them in, and may be run again with a longer file. The file has for each work `kinds` (the keys in
 `lib/kinds.ts`), `pages`, and `says` with a `who` and a `text` of 240 characters at most. A book in it
-with kinds and nothing said is never held out. A book that isn't in it gets the first lines of its
-description, without a librarian, and its kinds are worked out from the subjects. The preview gets
-all of this with `shelf preview`.
+with kinds and nothing said is only held out when you want to read it. A book that isn't in it gets the
+first lines of its description, without a librarian, and its kinds are worked out from the subjects. The
+preview gets all of this with `shelf preview`.
 
 **Slips of paper.** A librarian leaves a line in a book, now and then with a word underneath from
 another ([`services/slips.py`](../backend/src/shelf/services/slips.py) and

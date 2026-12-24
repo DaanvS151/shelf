@@ -26,6 +26,7 @@ const SCREENS: Record<string, string> = {
   lens: 'Camera',
   typed: 'Do I have it?',
   taste: 'Tell your librarian what you like',
+  next: 'What next?',
   ask: 'Librarian',
   librarians: 'The librarians',
   more: 'More',

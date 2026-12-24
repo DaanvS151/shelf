@@ -1,8 +1,8 @@
-"""What "Three for tonight" on the home screen goes by: what kind of book it is, how long it is, and
+"""What the home screen goes by in "What next?": what kind of book it is, how long it is, and
 one or two sentences on why somebody would read it now, or wouldn't.
 
-It is looked up and written elsewhere, and comes in with ``shelf tonight FILE``. The app chooses the
-books (app/src/lib/tonight.ts), and manages without for a book that has none of this.
+It is looked up and written elsewhere, and comes in with ``shelf whatnext FILE``. The app
+chooses the books (app/src/lib/whatnext.ts), and manages without for a book that has none of this.
 """
 
 from __future__ import annotations

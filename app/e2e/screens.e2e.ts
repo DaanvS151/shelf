@@ -58,6 +58,7 @@ async function walk(page: Page): Promise<Stop[]> {
     ['/taste?step=kinds', 'Tell your librarian what you like'],
     ['/taste?step=books', 'What did you think of it?'],
     ['/taste?step=end', 'No books this time'],
+    ['/next', 'Another'],
     ['/librarians', 'Who looks after your books?'],
     ['/more', 'Books are read by'],
     ['/more', 'The key is shown only once', connect],

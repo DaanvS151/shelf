@@ -24,6 +24,7 @@ export const PATHS: [pattern: string, name: string][] = [
   ['/scan/:id', 'scan-session'],
   ['/review', 'review'],
   ['/taste', 'taste'],
+  ['/next', 'next'],
   ['/lens', 'lens'],
   ['/lens/type', 'typed'],
   ['/ask', 'ask'],

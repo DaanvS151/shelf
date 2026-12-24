@@ -92,7 +92,7 @@ export const PlaceLine = ({ item }: { item: Item }) => (
 );
 
 /** What I thought of a book, small enough for a list. */
-function Mine({ of: { status, rating } }: { of: Reading }) {
+export function Mine({ of: { status, rating } }: { of: Reading }) {
   if (rating) {
     return (
       <span className="opinion" role="img" aria-label={`You gave it ${rating} out of 5`}>

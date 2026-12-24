@@ -12,7 +12,7 @@ import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
-import { Tonight } from '../components/Tonight';
+import { AllOfThem, Taken, useNext, WhatNext } from '../components/WhatNext';
 import { sortable, type Book, type Found, type Hit, type Library, type Place } from '../data/library';
 import type { Item, Series, Volume } from '../data/types';
 import { useStore } from '../data/store';
@@ -27,7 +27,7 @@ import { listsFor } from '../lib/lists';
 import { guessOf } from '../lib/round';
 import { countLine } from '../lib/stock';
 import { brief, capital, plural, theSeries, volumeNumber } from '../lib/text';
-import { pickedOf } from '../lib/tonight';
+import { goesOn, isDue, putAway, takenOf } from '../lib/whatnext';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
@@ -382,9 +382,33 @@ function Invite({ library, onPut }: { library: Library; onPut: () => void }) {
   );
 }
 
+/** Puts the three away. They are still under More, and come back by themselves once a book is finished. */
+function PutAway({ onPut }: { onPut: () => void }) {
+  const put = (away: boolean) => {
+    putAway(away);
+    onPut();
+  };
+  return (
+    <button
+      type="button"
+      className="round"
+      aria-label="Put What next? away"
+      onClick={() => {
+        put(true);
+        toast('You can still find this under More', { action: { label: 'Undo', run: () => put(false) } });
+      }}
+    >
+      <X />
+    </button>
+  );
+}
+
 /** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
 function Front({ library }: { library: Library }) {
   const [, look] = useState(0);
+  const again = () => look((n) => n + 1);
+  const next = useNext(library, isDue(library));
+  useEffect(() => goesOn(library));
   const questions = library.questions;
   const nameless = library.unread;
   const guesses = nameless.filter((i) => guessOf(library, i)).length;
@@ -402,11 +426,12 @@ function Front({ library }: { library: Library }) {
       </Empty>
     );
   }
-  const picked = pickedOf(library);
-  const underway = library.underway.filter((book) => book !== picked);
-  const wanted = library.wanted.filter((book) => book !== picked);
+  const taken = takenOf(library);
+  const underway = taken ? [taken, ...library.underway.filter((book) => book !== taken)] : library.underway;
+  const wanted = next ? [] : library.wanted;
   const aside = library.aside;
-  const others = aside.filter((copy) => !underway.some((book) => book.copies.includes(copy))); // a book stands here once
+  const above = [...underway, ...(next?.three ?? []).map(({ book }) => book)];
+  const others = aside.filter((copy) => !above.some((book) => book.copies.includes(copy))); // a book stands here once
   return (
     <div className="page">
       <nav className="ways" aria-label="All books">
@@ -438,7 +463,11 @@ function Front({ library }: { library: Library }) {
           <ul>
             {underway.map((book) => {
               const out = aside.find((copy) => book.copies.includes(copy));
-              return out ? (
+              return book === taken ? (
+                <li key={book.work.id}>
+                  <Taken library={library} book={book} onChange={again} />
+                </li>
+              ) : out ? (
                 <AsideRow key={book.work.id} library={library} copy={out} />
               ) : (
                 <li key={book.work.id} className="volume">
@@ -450,9 +479,21 @@ function Front({ library }: { library: Library }) {
         </Section>
       )}
 
-      <Tonight library={library} />
+      {next && (
+        <Section
+          title="What next?"
+          more={
+            <span className="whatnext__ways">
+              <AllOfThem library={library} next={next} />
+              <PutAway onPut={again} />
+            </span>
+          }
+        >
+          <WhatNext library={library} next={next} onChange={again} />
+        </Section>
+      )}
 
-      <Invite library={library} onPut={() => look((n) => n + 1)} />
+      <Invite library={library} onPut={again} />
 
       {wanted.length > 0 && (
         <Section title="Next to read" more={wanted.length > 3 && <Link to="/books?show=want">All {wanted.length}</Link>}>

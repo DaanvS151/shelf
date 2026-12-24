@@ -1,17 +1,17 @@
 /**
- * "Three for tonight" on Home: three of your own books, each held out by another librarian. The phone chooses them
- * itself, so they are there at once. They are the same all day, and different ones tomorrow. What was said of a book
- * comes with the library (backend services/tonight.py); where nobody said anything there is a plain line of what is known.
+ * "What next?": three of your own books, each held out by another librarian, for when a book is finished and there has to
+ * be another. First those you want to read, then others from the shelves. The phone chooses them itself, so they are there
+ * at once, and they stay until something is done with them. What was said of a book comes with the library (backend
+ * services/whatnext.py); where nobody said anything there is a plain line of what is known.
  */
-import { now } from '../data/changes';
 import { fold, words, type Book, type Library } from '../data/library';
 import { change } from '../data/store';
-import { heldIn, runOf, type Id, type Reading, type Volume } from '../data/types';
+import { heldIn, runOf, type Id, type Reading, type ReadStatus, type Volume } from '../data/types';
 import { keep } from './keep';
 import { isForReading, kindsOf, KINDS, type Kind } from './kinds';
 import { calledBy } from './lists';
 import type { Persona } from './persona';
-import { saying } from './reading';
+import { saying, today } from './reading';
 import { firstWords } from './slips';
 import { readable, said } from './taste';
 import { prose } from './text';
@@ -30,39 +30,50 @@ export interface Offer {
 }
 
 interface Kept {
-  day: string;
   /** The kind that was tapped (lib/kinds.ts). */
   kind?: string;
-  /** The three of every kind that was looked at today; under '' those of any kind. Null: another has to come. */
+  /** The three of every kind that was looked at; under '' those of any kind. Null: another has to come. */
   held: Record<string, (Held | null)[]>;
-  /** "Another": not again today. */
+  /** Held out before and not chosen, the last ones at the end. */
   passed: Id[];
-  /** "This one", and what was marked before. */
-  picked?: { work: Id; was?: Pick<Reading, 'status' | 'begun' | 'finished'> };
-  /** Held out on the days before, the last ones at the end. */
-  before: Id[];
+  /** "This one", on which day, and what was marked before. */
+  taken?: { work: Id; day: string; was?: Pick<Reading, 'status' | 'begun' | 'finished'> };
+  /** Put away on Home, until a book is finished. */
+  away?: boolean;
+  /** They were reading when Home was last looked at. */
+  busy?: boolean;
 }
 
-const KEY = 'tonight';
-const BEFORE = 45; // books: two weeks without the same one
-const NIGHT = 4; // hours after midnight that still belong to the evening
+const KEY = 'next';
+const PASSED = 250; // books: many more than anybody goes through before the first of them comes again
 
-export const evening = (at = new Date()) => now(new Date(at.getTime() - NIGHT * 3_600_000)).slice(0, 10);
-
-/** What is kept, for this day. */
-export function tonight(day = evening()): Kept {
-  let kept: Partial<Kept> = {};
+function kept(): Kept {
   try {
-    kept = JSON.parse(keep.get(KEY) ?? '{}') as Partial<Kept>;
+    return { held: {}, passed: [], ...(JSON.parse(keep.get(KEY) ?? '{}') as Partial<Kept>) };
   } catch {
-    /* then it begins again */
+    return { held: {}, passed: [] };
   }
-  const { held = {}, passed = [], before = [] } = kept;
-  if (kept.day === day) return { ...kept, day, held, passed, before };
-  const seen = [...passed, ...Object.values(held).flatMap((three) => three.flatMap((h) => h?.work ?? []))];
-  return { day, held: {}, passed: [], before: [...before.filter((id) => !seen.includes(id)), ...new Set(seen)].slice(-BEFORE) };
 }
-const save = (more: Partial<Kept>) => keep.set(KEY, JSON.stringify({ ...tonight(), ...more }));
+const save = (more: Partial<Kept>) => stay({ ...kept(), ...more });
+/** What has to be kept so that the three stay. */
+export const stay = (next: Kept) => {
+  const text = JSON.stringify(next);
+  if (keep.get(KEY) !== text) keep.set(KEY, text);
+};
+const passing = (passed: Id[], more: Id[]) => [...passed.filter((id) => !more.includes(id)), ...more].slice(-PASSED);
+
+const isWanted = (library: Library, work: Id) => library.reading(work)?.status === 'want';
+
+/** As it was left. After a book was read it begins anew, and what they want to read has its turn again. */
+function since(library: Library): Kept {
+  const was = kept();
+  if (!was.busy || library.underway.length) return was;
+  const seen = Object.values(was.held).flatMap((three) => three.flatMap((h) => h?.work ?? []));
+  return { held: {}, passed: passing(was.passed, [...new Set(seen)]).filter((id) => !isWanted(library, id)) };
+}
+
+/** Whether it stands on Home: only when they aren't reading anything. */
+export const isDue = (library: Library) => !library.underway.length && !since(library).away;
 
 /* ------------------------------------------------------------------------ which books can be */
 
@@ -81,10 +92,10 @@ function inTurn(library: Library, { work }: Book): boolean {
   });
 }
 
-/** Somebody went through it and had nothing to say to whoever wants to read tonight: a textbook, or half a set. */
+/** Somebody went through it and had nothing to say to whoever looks for something to read: a textbook, or half a set. */
 const isPassedOver = ({ work }: Book) => Boolean(work.kinds && !work.says?.length);
 
-/** At home, not read or refused, and not in the hands of somebody else here. */
+/** At home, not read or refused, and not in the hands of somebody else here. What they want to read themselves always can be. */
 export function candidates(library: Library): Book[] {
   const { me, states } = library.data;
   const theirs = new Set(states.filter((s) => s.user !== me && s.status === 'reading').map((s) => s.work));
@@ -93,13 +104,13 @@ export function candidates(library: Library): Book[] {
   // Of a volume with several novels: the novels, or the volume itself when that is what somebody has a word on.
   const whole = new Set(volumes.filter((b) => spoken(b) && isForReading(b)));
   const isInside = ({ work, copies }: Book) => copies.every((c) => c.work !== work.id && whole.has(library.book(c.work)!));
-  const books = [...readable(library).filter((b) => spoken(b) || !isInside(b)), ...whole];
-  return books.filter((b) => (!said(b) || (b.mine?.status === 'want' && !b.mine.rating)) && b.copies.some((c) => c.status === 'on_shelf') && !theirs.has(b.work.id) && !isPassedOver(b) && inTurn(library, b));
+  const others = [...readable(library).filter((b) => spoken(b) || !isInside(b)), ...whole].filter((b) => !said(b) && !isPassedOver(b) && inTurn(library, b));
+  return [...library.wanted, ...others].filter((b) => b.copies.some((c) => c.status === 'on_shelf') && !theirs.has(b.work.id));
 }
 
 const FIRST = ['short', 'funny', 'crime', 'fantasy', 'afrikaans'];
 
-/** The kinds there is a choice in: those an evening asks for first. */
+/** The kinds there is a choice in: those people ask for first. */
 export function chips(books: Book[]): Kind[] {
   const there = KINDS.filter(({ key }) => books.filter((b) => kindsOf(b).includes(key)).length >= THREE);
   const place = ({ key }: Kind) => (FIRST.includes(key) ? FIRST.indexOf(key) : FIRST.length);
@@ -162,20 +173,21 @@ function chance(text: string): number {
 /** Whoever of the room has something to say about it. */
 const speakers = ({ work }: Book, room: Persona[]) => (work.says ?? []).map((s) => s.who).filter((who) => room.some((p) => p.key === who));
 
+const FIRST_OF_ALL = 100; // more than anything else can count for
+
 /** Fills what is empty of the three, with as many different librarians, writers and kinds as there are. */
-function fill(library: Library, room: Persona[], pool: Book[], three: (Held | null)[], { day, before, passed, kind }: Kept): Held[] {
+function fill(library: Library, room: Persona[], pool: Book[], three: (Held | null)[], { passed, kind }: Kept): Held[] {
   const all = three.flatMap((h) => h ?? []);
   if (all.length === THREE) return all;
   const like = leanings(library);
   const worth = new Map(
     pool.map((book) => {
-      const { work, authors, mine } = book;
+      const { work, authors } = book;
       const writers = authors.map((a) => like.get(a.id) ?? 0);
       const liked = within(kindsOf(book).reduce((sum, key) => sum + (like.get(key) ?? 0), 0)) + within(Math.max(0, ...writers) + Math.min(0, ...writers));
       const known = speakers(book, room).length ? 1.5 : work.about ? 0 : -1;
-      const long = before.indexOf(work.id);
-      const lately = long < 0 ? 0 : 4 - (2 * (before.length - long)) / BEFORE;
-      return [book, chance(`${day} ${library.data.me} ${work.id}`) + liked + known + (mine?.status === 'want' ? 0.5 : 0) - lately];
+      // Each time in another order: with one order the same books would keep coming round.
+      return [book, chance(`${passed.at(-1) ?? ''} ${library.data.me} ${work.id}`) + liked + known + (isWanted(library, work.id) ? FIRST_OF_ALL : 0)];
     }),
   );
   const out: (Held | null | undefined)[] = [...three];
@@ -202,20 +214,51 @@ function fill(library: Library, room: Persona[], pool: Book[], three: (Held | nu
   return out.flatMap((h) => h ?? []);
 }
 
-/** The three for now, and what has to be kept so that they stay. */
-export function offers(library: Library, room: Persona[], pool = candidates(library)): { three: Offer[]; kept: Kept } {
-  const kept = tonight();
-  const kind = chips(pool).some((k) => k.key === kept.kind) ? kept.kind! : '';
-  const here = kind ? pool.filter((b) => kindsOf(b).includes(kind)) : pool;
-  const ids = new Set(here.map((b) => b.work.id));
-  const isGood = ({ work, who }: Held) => ids.has(work) && (who ? speakers(library.book(work)!, room).includes(who) : !speakers(library.book(work)!, room).length);
-  const three = fill(library, room, here, (kept.held[kind] ?? []).map((h) => (h && isGood(h) ? h : null)), { ...kept, kind });
+/** What was held out and still can be. Whoever said it may have left the room: then another says something. */
+function standing(library: Library, room: Persona[], pool: Book[], { held, passed }: Kept, kind: string): (Held | null)[] {
+  const ids = new Set(pool.map((b) => b.work.id));
+  const three = (held[kind] ?? []).map((h, _, all) => {
+    if (!h || !ids.has(h.work)) return null;
+    const who = speakers(library.book(h.work)!, room);
+    return h.who && who.includes(h.who) ? h : { work: h.work, who: who.find((key) => !all.some((o) => o?.who === key)) ?? who[0] };
+  });
+  // What they said since that they want to read goes in front of what they didn't.
+  const isMine = (h: Held | null) => Boolean(h && isWanted(library, h.work));
+  const more = pool.filter(({ work: { id } }) => isWanted(library, id) && !passed.includes(id) && !three.some((h) => h?.work === id));
+  const others = three.filter((h) => h && !isMine(h));
+  if (!more.length || !others.length) return three;
+  return [...three.filter(isMine), ...more.slice(0, THREE).map(() => null), ...others].slice(0, THREE);
+}
+
+export interface Next {
+  three: Offer[];
+  /** The kind that was chosen, and those there is a choice in. */
+  kind?: Kind;
+  kinds: Kind[];
+  /** There are others than these three. */
+  more: boolean;
+  /** For `stay`. */
+  kept: Kept;
+}
+
+/** The three for now. Nothing when there is no book to choose. */
+export function offers(library: Library, room: Persona[], pool = candidates(library)): Next | undefined {
+  if (!pool.length) return undefined;
+  const now = since(library);
+  const kinds = chips(pool);
+  const kind = kinds.find((k) => k.key === now.kind);
+  const key = kind?.key ?? '';
+  const here = kind ? pool.filter((b) => kindsOf(b).includes(key)) : pool;
+  const three = fill(library, room, here, standing(library, room, here, now, key), { ...now, kind: key });
   return {
     three: three.map(({ work, who }) => {
       const book = library.book(work)!;
       return { book, who, text: book.work.says?.find((s) => s.who === who)?.text ?? plainly(library, book) };
     }),
-    kept: { ...kept, kind: kind || undefined, held: { ...kept.held, [kind]: three } },
+    kind,
+    kinds,
+    more: here.length > THREE,
+    kept: { ...now, kind: kind?.key, held: { ...now.held, [key]: three } },
   };
 }
 
@@ -243,43 +286,60 @@ const NOTHING = 'There is no description of it yet.';
 
 /* ----------------------------------------------------------------------- what they do with it */
 
-export const stay = (kept: Kept) => {
-  const text = JSON.stringify(kept);
-  if (keep.get(KEY) !== text) keep.set(KEY, text);
-};
 export const choose = (kind?: string) => save({ kind });
+export const putAway = (away: boolean) => save({ away: away || undefined });
 
 /** This one goes back, and another comes in its place. */
 export function another(work: Id) {
-  const { held, kind = '', passed } = tonight();
-  save({ passed: [...passed.filter((id) => id !== work), work], held: { ...held, [kind]: (held[kind] ?? []).map((h) => (h?.work === work ? null : h)) } });
+  const { held, kind = '', passed } = kept();
+  save({ passed: passing(passed, [work]), held: { ...held, [kind]: (held[kind] ?? []).map((h) => (h?.work === work ? null : h)) } });
 }
 
 /** This one: they are reading it from now on. */
 export function take(library: Library, work: Id) {
   const mine = library.reading(work);
-  save({ picked: { work, ...(mine && { was: { status: mine.status, begun: mine.begun, finished: mine.finished } }) } });
   void change({ kind: 'reading', work, ...saying(mine, 'reading') });
+  save({ taken: { work, day: today(), ...(mine && { was: { status: mine.status, begun: mine.begun, finished: mine.finished } }) } });
 }
 
-/** Not to read now, but to read next. */
-export function mark(work: Id, status: 'reading' | 'want') {
-  const { picked } = tonight();
-  void change({ kind: 'reading', work, begun: picked?.was?.begun ?? '', ...(status === 'want' ? { status } : saying(picked?.was, status)) });
-}
+const as = (work: Id, { status = 'unread', begun = '', finished = '' }: Partial<Reading> = {}) => void change({ kind: 'reading', work, status, begun, finished });
 
 /** Everything as it was, the three as well. */
 export function putBack() {
-  const { picked } = tonight();
-  if (!picked) return;
-  save({ picked: undefined });
-  const { status = 'unread', begun = '', finished = '' } = picked.was ?? {};
-  void change({ kind: 'reading', work: picked.work, status, begun, finished });
+  const { taken } = kept();
+  if (!taken) return;
+  as(taken.work, taken.was);
+  save({ taken: undefined });
 }
 
-/** The book of tonight, as long as it is marked as that. */
-export function pickedOf(library: Library): Book | undefined {
-  const { picked } = tonight();
-  const status = picked && library.reading(picked.work)?.status;
-  return status === 'reading' || status === 'want' ? library.book(picked!.work) : undefined;
+/** They can't get at it now: it is for later, and another comes in its place. Gives what undoes that. */
+export function later(library: Library, work: Id): () => void {
+  const [was, mine] = [kept(), library.reading(work)];
+  as(work, { ...was.taken?.was, status: 'want' });
+  another(work);
+  save({ taken: undefined });
+  return () => {
+    as(work, mine);
+    stay(was);
+  };
+}
+
+/** The book they took today, as long as they are reading it and it stands on its shelf: they may still be on their way to it. */
+export function takenOf(library: Library): Book | undefined {
+  const { taken } = kept();
+  const book = taken?.day === today() && library.reading(taken.work)?.status === 'reading' ? library.book(taken.work) : undefined;
+  return book?.copies.some((c) => c.status === 'on_shelf') ? book : undefined;
+}
+
+/** While they read, Home has seen it: once they no longer do, it begins anew. */
+export const goesOn = (library: Library) => {
+  if (library.underway.length && !takenOf(library)) save({ busy: true, taken: undefined });
+};
+
+/** How far they are with a book. Whoever finishes one or stops has to choose another, also when this was put away. */
+export function tell(library: Library, work: Id, status: ReadStatus) {
+  const mine = library.reading(work);
+  void change({ kind: 'reading', work, ...saying(mine, status) });
+  if (status !== mine?.status && (status === 'read' || status === 'abandoned')) putAway(false);
+  if (status === 'want') save({ passed: kept().passed.filter((id) => id !== work) }); // it wasn't, when it was passed over
 }

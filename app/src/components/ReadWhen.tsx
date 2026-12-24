@@ -4,7 +4,8 @@ import { useState } from 'react';
 import type { Library } from '../data/library';
 import { change } from '../data/store';
 import type { Reading, ReadStatus } from '../data/types';
-import { asked, dated, LONG_AGO, MONTHS, saying, today, useBack, yesterday } from '../lib/reading';
+import { asked, dated, LONG_AGO, MONTHS, today, useBack, yesterday } from '../lib/reading';
+import { tell } from '../lib/whatnext';
 import { Sheet } from './Sheet';
 
 /** "Finished 24 December", to tap when that isn't right. */
@@ -109,7 +110,7 @@ export function HowFar({ library }: { library: Library }) {
             type="button"
             className={status === 'read' ? 'button' : 'button button--soft'}
             onClick={() => {
-              if (status) void change({ kind: 'reading', work: work.id, ...saying(library.reading(work.id), status) });
+              if (status) tell(library, work.id, status);
               asked();
             }}
           >
