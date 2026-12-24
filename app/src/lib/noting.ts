@@ -19,7 +19,7 @@ export type Told = { remember: string } | { forget: string } | { mark: Mark };
 export type Note = (
   | { memory: Memory }
   | { forgot: Memory }
-  | ({ before?: Pick<Reading, 'status' | 'rating' | 'begun' | 'finished'> } & Mark)
+  | ({ before?: Pick<Reading, 'status' | 'rating' | 'begun' | 'finished' | 'reached'> } & Mark)
   /** Why it couldn't be noted. */
   | { refused: string }
 ) & {
@@ -62,8 +62,8 @@ const bookIn = (library: Library, id: Id) => {
 };
 const isSo = (reading: Reading | undefined, as: Done) => (as === 'loved' ? isLoved(reading) : reading?.status === as);
 const say = ({ book, as }: Mark, mine?: Reading) => void change({ kind: 'reading', work: book, ...(as === 'loved' ? { ...LOVED, ...saying(mine, 'read') } : saying(mine, as)) });
-/** The dates as they were, where they changed. */
-const datesOf = (now: Reading | undefined, before: Partial<Reading> = {}) => Object.fromEntries((['begun', 'finished'] as const).filter((d) => now?.[d] !== before[d]).map((d) => [d, before[d] ?? '']));
+/** The dates, and how far they were, as it was before, where that changed. */
+const datesOf = (now: Reading | undefined, before: Partial<Reading> = {}) => Object.fromEntries((['begun', 'finished', 'reached'] as const).filter((d) => now?.[d] !== before[d]).map((d) => [d, before[d] ?? '']));
 
 function noteMark(library: Library, { book: id, as }: Mark): Note[] {
   const book = bookIn(library, id);
@@ -71,7 +71,7 @@ function noteMark(library: Library, { book: id, as }: Mark): Note[] {
   // Nobody wants to read what they have read: then the librarian mixed something up.
   if (!book || isSo(was, as) || (as === 'want' && was?.status === 'read')) return [];
   say({ book: id, as }, was);
-  return [{ book: id, as, ...(was && { before: { status: was.status, rating: was.rating, begun: was.begun, finished: was.finished } }) }];
+  return [{ book: id, as, ...(was && { before: { status: was.status, rating: was.rating, begun: was.begun, finished: was.finished, reached: was.reached } }) }];
 }
 
 /**

@@ -386,3 +386,18 @@ def test_the_catalogue_says_when_they_read_it(on, said):
     for state in house["states"]:
         state["finished"] = on
     assert said in LibraryView(house).catalogue({})
+
+
+@pytest.mark.parametrize(
+    ("status", "said"),
+    [
+        ("reading", "they are reading it, and have got to \"chapter '3'\" ·"),
+        ("abandoned", "they gave up on it, and had got to \"chapter '3'\" ·"),
+        ("read", "they have read it ·"),
+    ],
+)
+def test_the_catalogue_says_how_far_they_have_got(status, said):
+    house = snapshot()
+    for state in house["states"]:
+        state |= {"status": status, "reached": 'chapter "3"'}
+    assert said in LibraryView(house).catalogue({})

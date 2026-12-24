@@ -14,6 +14,7 @@ import { PlacePhoto } from '../components/PlacePhoto';
 import { ReadWhen } from '../components/ReadWhen';
 import { Sheet } from '../components/Sheet';
 import { SlipsInBook } from '../components/Slips';
+import { Reached, StoryChips } from '../components/SoFar';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
@@ -24,6 +25,7 @@ import { useLoad } from '../lib/hooks';
 import { borrowers, lendTo, putBack, putOn, takeOut } from '../lib/placing';
 import { saying } from '../lib/reading';
 import { go, goBack } from '../lib/router';
+import { isUnderway } from '../lib/story';
 import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from '../lib/text';
 import { writtenBy } from '../lib/written';
 
@@ -448,7 +450,13 @@ function Yours({ library, book }: { library: Library; book: Book }) {
           </button>
         )}
       </div>
-      {(mine?.status === 'read' || mine?.status === 'reading') && <ReadWhen mine={mine} />}
+      {(mine?.status === 'read' || mine?.status === 'reading') && (
+        <div className="readfacts">
+          <ReadWhen mine={mine} />
+          {isUnderway(book) && <Reached mine={mine} />}
+        </div>
+      )}
+      <StoryChips library={library} book={book} />
       {open && (
         <>
           <div className="stars" role="group" aria-label="Your rating">

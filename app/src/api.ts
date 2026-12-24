@@ -397,7 +397,7 @@ export const api = {
 
   /** The librarian's answer as it is being written. */
   async *ask(
-    question: { text: string; conversation: string; photo?: Blob[]; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string; /** In the book club: who sit with them, what this one made of the book, and what happened between them before. */ others?: string; thought?: string; since?: string; /** What was said before, for a server that doesn't know. */ before?: string },
+    question: { text: string; conversation: string; photo?: Blob[]; voice?: boolean; persona?: string; clock?: string; /** What they have in front of them. */ screen?: string; /** In the book club: who sit with them, what this one made of the book, and what happened between them before. */ others?: string; thought?: string; since?: string; /** They ask for the story: up to where they are, or before this volume (lib/story.ts). */ story?: 'here' | 'before'; /** What was said before, for a server that doesn't know. */ before?: string },
     signal?: AbortSignal,
   ): AsyncGenerator<LibrarianEvent> {
     const response = await call('/api/ask', {

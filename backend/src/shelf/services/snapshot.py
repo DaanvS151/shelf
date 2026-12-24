@@ -145,6 +145,7 @@ def _states(
                 "notes": s.notes,
                 "begun": s.begun,
                 "finished": s.finished,
+                "reached": s.reached,
             }
         )
         for s in db.scalars(

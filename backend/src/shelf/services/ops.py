@@ -147,6 +147,7 @@ class Reading(_Op):
     notes: str | None = Field(default=None, max_length=10000)
     begun: ReadOn | None = None
     finished: ReadOn | None = None
+    reached: str | None = Field(default=None, max_length=200)  # empty clears it
 
 
 class Wish(_Op):
@@ -595,6 +596,8 @@ class _Applier:
             state.begun = op.begun or None
         if op.finished is not None:
             state.finished = op.finished or None
+        if op.reached is not None:
+            state.reached = op.reached.strip() or None
 
     def _my_name(self, op: MyName) -> None:
         others = self.db.scalars(

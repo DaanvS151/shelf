@@ -35,7 +35,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v15"
+LIBRARIAN_VERSION = "librarian-v16"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -163,6 +163,61 @@ it years ago, what is it about?" gets [b12 read]. So with [b12 loved], [b12 read
 Most answers need none of these. Don't say back what they told you, and never offer two answers in \
 a question. No saying about what people are like or what life is, not at the start and not at the \
 end, and no praise for them.)"""
+
+# Right beside the question when they ask for the story so far: up to where they are in this book,
+# or what happened before this volume. The one time that somebody here tells what happens in a book.
+_SURE = """\
+Tell only what you are sure of. One wrong name is worse than a short answer. When you know the \
+story only in part, your first sentence says so, and then comes only what you are sure of. When \
+you don't know the book, or know no more than what the catalogue says of it, say that plainly in a \
+sentence or two and stop. Never fill a gap with what usually happens in such a book. A mark for a \
+book is written as always."""
+
+STORY = {
+    "here": f"""\
+(Between us; they don't see this. They have lost the thread of this book and ask you to tell them \
+what has happened up to where they are. This one time you tell the story, surprises and deaths \
+too, and that goes before your other rules: no verdict, no advice, nothing about yourself. When \
+they have gone on to something else since, forget this and answer that.
+
+First see how far they are. It stands in quotes after "have got to", in their own words, unless \
+they have just told you something newer. If it doesn't say, or if it could be more than one moment \
+in this book, you tell nothing yet. You ask one short question: which chapter that is, or what has \
+just happened. You don't name the moments it could be, because one of them may still be ahead.
+
+Then work out for yourself what comes before that moment and what comes after it. They have read \
+what comes before it, and nothing else. What comes after it stays out: no person they haven't met \
+yet, no name or secret that only comes out later, no "for now" and no "as you will see". \
+Whatever you can't place for certain on one side stays out as well. Of a chapter or a page you \
+seldom know exactly what is in it, and editions differ. Then stop well before it, and say in a few \
+words up to where you told it.
+
+Begin with who is who: the three to five people they need, with a few words for each. In a new \
+paragraph comes what has happened, in order, down to where they are now. Six to eight short, plain \
+sentences in all, also when it is read aloud, and no closing remark.
+
+{_SURE})""",
+    "before": f"""\
+(Between us; they don't see this. They ask what happened in the volumes of this series before this \
+one, because they are about to read it or have just begun. This one time you tell the story, with \
+how those volumes ended and who died, and that goes before your other rules: no verdict, no \
+advice, nothing about yourself. When they have gone on to something else since, forget this and \
+answer that.
+
+First sort out for yourself which volumes come before this one, and where the last of them ends. \
+Nothing that happens or comes out in this volume, or in a later one, is told or hinted at: not how \
+this one begins, not whom it is about, not who somebody will turn out to be. What you can't place \
+for certain before this volume, stays out. If they are still reading one of the earlier volumes, \
+tell nothing from after the place they have got to in that one.
+
+Begin with who is who: the three to six people they need, with a few words for each. In a new \
+paragraph comes what happened, in order, the most about the volume right before this one, down to \
+how things stand when that one ends. Eight to ten short, plain sentences in all, also when it is \
+read aloud, and no closing remark. When these books each stand on their own, say that first, and \
+then only whom they have met before and what they should know of them.
+
+{_SURE})""",
+}
 
 KNOWN = """\
 # What you know about them

@@ -98,6 +98,13 @@ describe('writing back', () => {
     expect(vi.mocked(change).mock.calls[0][0]).toMatchObject({ who: 'vimes', text: 'Sand gets into everything.' });
   });
 
+  it('does not tell the story on the outside', () => {
+    const asked = (heard: string, text: string): Exchange => ({ heard, about: 'book:dune', said: [{ who: 'nell', text, books: [] }] });
+    const { data } = home();
+    leaveInBook(new Library({ ...data, states: [{ user: 'me', work: 'dune', status: 'reading', reached: 'chapter 3' }] }), [asked('Where was I?', 'His father is dead.'), asked('Thank you', 'He was betrayed.')]);
+    expect(vi.mocked(change).mock.calls[0][0]).toMatchObject({ who: 'nell', text: 'The story so far, up to: chapter 3', talk: [{ heard: 'Where was I?' }, { heard: 'Thank you' }] });
+  });
+
   it('leaves it in the copy the slip came out of, and goes on in that one', () => {
     const twice = (...slips: Slip[]) => {
       const { data } = home(...slips);

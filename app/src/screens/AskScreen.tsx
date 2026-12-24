@@ -109,11 +109,11 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   useEffect(() => {
     if (!ask) return;
     const soon = setTimeout(() => {
-      go('/ask', { replace: true, still: true });
+      go(about ? `/ask?about=${encodeURIComponent(about)}` : '/ask', { replace: true, still: true });
       void put(ask);
     });
     return () => clearTimeout(soon);
-  }, [ask, put]);
+  }, [ask, about, put]);
 
   // The newest words stay in sight, up to where the question would leave; unless somebody has scrolled up to read.
   // Whoever comes back from a book finds the place where they were, until they touch it.

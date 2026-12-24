@@ -5,7 +5,7 @@ import { heldIn, type Copy, type Id, type Item, type Reading, type Volume } from
 import { personaOf } from '../lib/persona';
 import { ornamentsOn } from '../lib/ornaments';
 import { dated, LONG_AGO } from '../lib/reading';
-import { withNumbers } from '../lib/subject';
+import { quoted, withNumbers } from '../lib/subject';
 import { inOne } from '../lib/turns';
 import { sizeOf } from '../lib/geometry';
 import { claude, explain, isStop, type SampleOptions, type Turn } from './claude';
@@ -34,6 +34,8 @@ export interface Prompts {
   guestManners: string;
   /** Right beside each question: how to put a book on the wish list. */
   reminder: string;
+  /** The same for a question about the story: up to where they are, or before this volume. A library published before there was any has none. */
+  story?: Record<string, string>;
   /** What is known about the person who asks, and how to use it. A library published before there was any has none. */
   known?: string;
   nothingKnown?: string;
@@ -76,6 +78,12 @@ function finished({ status, finished: on }: Reading): string {
   return on.length === 10 ? `, finished ${spoken(on)}` : `, finished ${dated(on)}`;
 }
 
+/** ", and have got to "chapter 10"" */
+function gotTo({ status, reached }: Reading): string {
+  const have = reached && { reading: 'have', abandoned: 'had' }[status as string];
+  return have ? `, and ${have} got to "${quoted(reached)}"` : '';
+}
+
 const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
@@ -98,7 +106,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       [thick, item?.colour && colours[item.colour]].filter(Boolean).join(', '),
       item?.where.spot,
       copy.loan ? `LENT TO ${copy.loan.to} SINCE ${spoken(copy.loan.since)}` : AWAY[copy.status],
-      state && READ[state.status ?? ''] && `${READ[state.status!]}${finished(state)}`,
+      state && READ[state.status ?? ''] && `${READ[state.status!]}${finished(state)}${gotTo(state)}`,
       state?.rating && `they gave it ${state.rating} of 5`,
     ]
       .filter(Boolean)
@@ -168,7 +176,7 @@ export function aboutThem(library: Library, numbers?: Map<Id, number>, memories?
   return [
     ...noted.map((m) => `${memories ? `m${numberOf(memories, m.id)}` : '-'} ${m.text}`),
     ...THEIRS.flatMap(([said, which]) => {
-      const books = mine.filter(which).map((s) => called(s.work));
+      const books = mine.filter(which).map((s) => `${called(s.work)}${gotTo(s)}`);
       const more = books.length - most;
       return books.length ? `${said}: ${books.slice(-most).join('; ')}${more > 0 ? `; and ${more} more` : ''}` : [];
     }),
@@ -416,6 +424,8 @@ export interface Asked {
   others?: string;
   thought?: string;
   since?: string;
+  /** They ask for the story (lib/story.ts). */
+  story?: string;
   /** What was said earlier, for when it isn't known here. */
   before?: string;
 }
@@ -431,7 +441,7 @@ function details(library: Library, work: Id) {
     subjects: found.work.subjects,
     authors: found.authors.map((a) => ({ name: a.name, born: a.born, died: a.died, bio: a.bio?.slice(0, 900) })),
     editions: found.copies.map((c) => ({ publisher: c.publisher, set: c.set, isbn: c.isbn, notes: c.notes })),
-    reader: state && { status: state.status, rating: state.rating, notes: state.notes },
+    reader: state && { status: state.status, rating: state.rating, notes: state.notes, reached: state.reached },
   };
 }
 
@@ -535,7 +545,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   // It counts most right beside the question, and only for this one.
   const last = turns[turns.length - 1];
-  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short].filter(Boolean).map((text) => `${text}\n\n`);
+  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short, asked.story && prompts.story?.[asked.story]].filter(Boolean).map((text) => `${text}\n\n`);
   last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${between.join('')}${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },

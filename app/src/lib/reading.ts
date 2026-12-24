@@ -16,18 +16,20 @@ export function yesterday(): string {
 
 /**
  * What changes when somebody says how far they are. Only what happens now gets the date of today: starting on it, and
- * finishing a book they were reading. A book they once read has no date until they give one.
+ * finishing a book they were reading. A book they once read has no date until they give one. Whoever has finished it,
+ * or begins again, isn't halfway any more.
  */
-export function saying(mine: Reading | undefined, status: ReadStatus): Pick<Reading, 'status' | 'begun' | 'finished'> {
+export function saying(mine: Reading | undefined, status: ReadStatus): Pick<Reading, 'status' | 'begun' | 'finished' | 'reached'> {
   const day = today();
   const justNow = mine?.finished === day;
+  const nowhere = mine?.reached && { reached: '' };
   if (status === 'reading' && mine?.status !== 'reading') {
     const goesOn = mine?.begun && (justNow || !mine.finished); // "Read" was a slip of the finger, or it lay aside for a while
-    return { status, ...(!goesOn && { begun: day }), ...(justNow && { finished: '' }) };
+    return { status, ...(!goesOn && { begun: day, ...nowhere }), ...(justNow && { finished: '' }) };
   }
   // Read before, and only today they said that they are reading it: that was a mistake.
   const isAgain = !(mine?.finished && mine.begun === day);
-  return { status, ...(status === 'read' && mine?.status === 'reading' && isAgain && { finished: day }) };
+  return { status, ...(status === 'read' && { ...(mine?.status === 'reading' && isAgain && { finished: day }), ...nowhere }) };
 }
 
 const month = new Intl.DateTimeFormat('en-GB', { month: 'long' });

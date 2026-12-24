@@ -10,6 +10,7 @@ import { Hero } from '../components/Hero';
 import { SeriesFound } from '../components/Lacking';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
+import { Bookmark } from '../components/SoFar';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import { sortable, type Book, type Found, type Hit, type Library, type Place } from '../data/library';
@@ -438,10 +439,13 @@ function Front({ library }: { library: Library }) {
             {underway.map((book) => {
               const out = aside.find((copy) => book.copies.includes(copy));
               return out ? (
-                <AsideRow key={book.work.id} library={library} copy={out} />
+                <AsideRow key={book.work.id} library={library} copy={out}>
+                  <Bookmark library={library} book={book} />
+                </AsideRow>
               ) : (
                 <li key={book.work.id} className="volume">
                   <BookRow book={book} />
+                  <Bookmark library={library} book={book} />
                 </li>
               );
             })}

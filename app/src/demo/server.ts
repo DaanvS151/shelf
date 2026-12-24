@@ -310,7 +310,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       await looks.forget(id);
       return json({});
     case 'POST ask':
-      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), before: word('before') }, library, extra.prompts, init.signal));
+      return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), story: word('story'), before: word('before') }, library, extra.prompts, init.signal));
     case 'POST club':
       return json(await inTheClub(body as unknown as ClubAsked, library, extra.prompts, init.signal));
     case 'POST taste':

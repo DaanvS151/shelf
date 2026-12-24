@@ -11,6 +11,7 @@ import { within, type Book, type Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
 import { keep, onForgetPerson } from './keep';
 import { firstOf, ornamentsOn } from './ornaments';
+import { storyQuestions } from './story';
 import { whatIs } from '../twin/decor/kinds';
 import { brief, capital } from './text';
 import type { Route } from './router';
@@ -25,6 +26,8 @@ export interface Subject {
   questions: string[];
   /** For the librarian: what it is, in one line… */
   is: string;
+  /** How far they have got in it. It stands in that first line, so it goes along with every question. */
+  far?: string;
   /** …and what there is to know about it. */
   more: string[];
 }
@@ -41,6 +44,8 @@ export function subjectOn({ name, params, query }: Route): string | undefined {
 export const named = (book: Book) => `${book.work.title} [book:${book.work.id}]${book.authors.length ? ` by ${book.authors.map((a) => a.name).join(' and ')}` : ''}`;
 const list = (books: Book[], most: number) => books.slice(0, most).map(named).join('; ') + (books.length > most ? `; and ${books.length - most} more` : '');
 const cut = (text: string, most: number) => (text.length > most ? `${text.slice(0, most)}…` : text);
+/** Their own words, to stand between quotes. */
+export const quoted = (text: string) => text.replace(/["“”]/g, "'");
 const READ: Record<string, string> = { read: 'They have read it.', reading: 'They are reading it now.', abandoned: 'They gave up on it.', want: 'They want to read it.', not_for_me: "It wasn't for them.", unread: "They haven't read it yet." };
 
 const copyOf = (library: Library, { copies }: Book) => copies.filter((c) => c.status === 'on_shelf').flatMap((c) => library.placeOf(c) ?? [])[0] as Item | undefined;
@@ -110,8 +115,9 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
   const first = state?.status === 'reading' ? 'Is it worth finishing?' : state?.status === 'read' ? 'Did you like it too?' : 'Would I like it?';
   return {
     key, book, title: work.title, line: book.byline,
-    questions: ['What do you think of it?', first, 'What should I read after this?'],
+    questions: [...storyQuestions(library, book), 'What do you think of it?', first, 'What should I read after this?'],
     is: `the book ${named(book)}`,
+    far: state?.status === 'reading' && state.reached ? `They are reading it, and have got to "${quoted(state.reached)}".` : undefined,
     more: [
       work.year ? `First published in ${work.year}.` : '',
       ...(copies.length ? copies.slice(0, 4).map((c) => whereIs(library, c)) : ["They don't have it."]),
@@ -119,7 +125,7 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
       ...inside,
       contents.length ? `In it: ${contents.slice(0, 40).join(', ')}.` : '',
       ...series,
-      READ[state?.status ?? ''] ?? '',
+      state?.status === 'reading' && state.reached ? '' : (READ[state?.status ?? ''] ?? ''),
       state?.rating ? `They gave it ${state.rating} of 5.` : '',
       state?.notes ? `Their own notes: ${cut(state.notes, 600)}` : '',
       ...copies.flatMap((c) => (c.notes ? `Note with their copy: ${cut(c.notes, 300)}` : [])),
@@ -257,7 +263,7 @@ export function onScreen(library: Library, key?: string, extra?: string): string
     .map((s) => s.is);
   return [
     extra,
-    now && `On their screen: ${now.is}.`,
+    now && [`On their screen: ${now.is}.`, now.far].filter(Boolean).join(' '),
     ...(now?.more ?? []),
     before.length > 0 && `${now || extra ? 'Before this' : 'A moment ago'} they looked at, the latest first: ${before.join('; ')}.`,
     history?.(library),

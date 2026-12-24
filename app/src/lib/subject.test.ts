@@ -49,6 +49,13 @@ describe('what a question is about', () => {
     expect(onScreen(library, 'book:emma')).toContain('Lent to a friend since 2026-12-01.');
   });
 
+  it('is how far they have got in it too, right beside its name', () => {
+    const at = (reached?: string) => new Library({ ...library.data, states: [{ user: 'me', work: 'dune', status: 'reading', reached }] });
+    expect(onScreen(at('the "worm"'), 'book:dune').split('\n')[0]).toBe('On their screen: the book Dune [book:dune] by Frank Herbert. They are reading it, and have got to "the \'worm\'".');
+    expect(subject(at('chapter 3'), 'book:dune')!.questions[0]).toBe('Where was I?');
+    expect(onScreen(at(), 'book:dune')).toContain('\nThey are reading it now.');
+  });
+
   it('can be anything else that has a page', () => {
     expect(onScreen(library, 'series:s')).toContain('1. Dune [book:dune], read; 2. Dune Messiah, NOT HERE');
     expect(onScreen(library, 'author:fh')).toContain('On their shelves: Dune [book:dune]');

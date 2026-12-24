@@ -8,8 +8,8 @@ afterEach(() => void vi.useRealTimers());
 const today = '2026-12-24';
 const after = (mine: Partial<Reading> | undefined, ...said: ReadStatus[]) =>
   said.reduce<Partial<Reading> | undefined>((now, status) => {
-    const { begun, finished } = { ...now, ...saying(now as Reading | undefined, status) };
-    return { status, ...(begun && { begun }), ...(finished && { finished }) };
+    const { begun, finished, reached } = { ...now, ...saying(now as Reading | undefined, status) };
+    return { status, ...(begun && { begun }), ...(finished && { finished }), ...(reached && { reached }) };
   }, mine);
 
 it('gives a date only to what happens now', () => {
@@ -32,6 +32,14 @@ it('has the dates as they were after a wrong tap', () => {
 it('begins again with a book that was read before', () => {
   expect(after({ status: 'read', begun: '2018', finished: '2019' }, 'reading')).toEqual({ status: 'reading', begun: today, finished: '2019' });
   expect(after({ status: 'reading', begun: '2026-12-03', finished: '2019' }, 'read')).toMatchObject({ finished: today });
+});
+
+it('knows how far you are until you have finished it, or begin again', () => {
+  const halfway = { status: 'reading', begun: '2026-12-03', reached: 'chapter 10' } as const;
+  expect(after(halfway, 'read')).toEqual({ status: 'read', begun: '2026-12-03', finished: today });
+  expect(after(halfway, 'abandoned')).toEqual({ ...halfway, status: 'abandoned' });
+  expect(after(halfway, 'abandoned', 'reading')).toEqual(halfway);
+  expect(after({ ...halfway, status: 'abandoned', finished: '2019' }, 'reading')).toEqual({ status: 'reading', begun: today, finished: '2019' });
 });
 
 it.each([

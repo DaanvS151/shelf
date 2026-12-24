@@ -276,6 +276,8 @@ export interface Reading {
   /** When they began and finished it, as far as they know: a day, a month or a year, or that it was long ago (lib/reading.ts). */
   begun?: string;
   finished?: string;
+  /** How far they have got in it, in their own words: "chapter 10", or what has just happened there. */
+  reached?: string;
 }
 
 export interface Wish {
@@ -300,7 +302,7 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'copy_notes'; copy: Id; notes: string }
   | { kind: 'correct'; copy: Id; book: Record<string, unknown> }
   | { kind: 'add_book'; book: Record<string, unknown>; shelf?: Id }
-  | { kind: 'reading'; work: Id; status?: ReadStatus; rating?: number; notes?: string; /** Empty: not known. */ begun?: string; finished?: string }
+  | { kind: 'reading'; work: Id; status?: ReadStatus; rating?: number; notes?: string; /** Empty: not known. */ begun?: string; finished?: string; reached?: string }
   | { kind: 'wish'; title: string; authors?: string[]; series?: Id; note?: string; book?: Record<string, unknown> }
   | { kind: 'unwish'; wish: Id }
   | { kind: 'rename_room'; room: Id; name: string }

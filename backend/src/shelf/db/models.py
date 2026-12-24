@@ -565,6 +565,8 @@ class UserBookState(Base):
     # As far as somebody knows: "2026-12-24", "2026-12", "2026" or "long ago".
     begun: Mapped[str | None] = mapped_column(String(10))
     finished: Mapped[str | None] = mapped_column(String(10))
+    # How far they have got, in their own words, a chapter or a page.
+    reached: Mapped[str | None] = mapped_column(String(200))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

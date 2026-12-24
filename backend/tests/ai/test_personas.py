@@ -264,6 +264,25 @@ async def test_the_wish_list_is_mentioned_right_beside_the_question_and_only_the
     assert phone.heard[1].index("Put Emma") < phone.heard[1].index("[+Title | Author]")
 
 
+async def test_the_story_is_told_only_when_they_ask_for_it(phone):
+    """How to tell it stands last before the question, and not with the next one."""
+    screen = 'On their screen: the book Dune. They are reading it, and have got to "the desert".'
+    more = {"screen": screen, "conversation": "tonight"}
+    await phone.ask("Where was I?", story="here", **more)
+    await phone.ask("What happened before this one?", story="before", **more)
+    await phone.ask("Thank you", **more)
+    marks = ("have lost the thread of this book", "ask what happened in the volumes")
+    assert [[mark in heard for mark in marks] for heard in phone.heard] == [
+        [True, False],
+        [False, True],
+        [False, False],
+    ]
+    first = phone.heard[0]
+    assert first.index("have got to") < first.index(marks[0]) < first.index("Where was I?")
+    refused = await phone.http.post("/api/ask", data={"text": "Hello", "story": "the end"})
+    assert refused.status_code == 422
+
+
 async def test_a_spine_they_may_mean_is_pointed_out_beside_the_question(phone, monkeypatch):
     spine = {"id": "i1", "kind": "book", "shelf": "s1", "label": "The Lost Symbol"}
     spine["where"] = {"room": "Study", "unit": "Oak bookcase", "shelf": "top"}

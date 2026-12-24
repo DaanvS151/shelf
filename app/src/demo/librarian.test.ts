@@ -123,6 +123,11 @@ describe('what the librarian knows', () => {
     expect(catalogue(home({ states: [{ user: 'me', work: 'dune', status }] }), new Map(), {}).split('\n').find((l) => l.startsWith('b1 '))).toContain(words);
   });
 
+  it.each([['reading', 'they are reading it, and have got to "chapter 3"'], ['abandoned', 'they gave up on it, and had got to "chapter 3"'], ['read', 'they have read it']] as const)('tells how far they have got: %s', (status, words) => {
+    const text = catalogue(home({ states: [{ user: 'me', work: 'dune', status, reached: 'chapter 3' }] }), new Map(), {});
+    expect(text.split('\n').find((l) => l.startsWith('b1 '))!.split(' · ')).toContain(words);
+  });
+
   it('is what they told about themselves, in the words of the server', () => {
     const library = new Library(told.snapshot as unknown as Snapshot);
     const memories = new Map<Id, number>();
@@ -358,6 +363,16 @@ describe('a talk', () => {
     await say('Put Emma on my list');
     await say('And another');
     expect(asked[1].slice(2).map((t) => t.content)).toEqual(['(On their screen: the series Dune.)\n\nPut Emma on my list', 'Yes.', '(On their screen: the series Dune.)\n\n(Between us: [+Title | Author].)\n\nAnd another']);
+  });
+
+  it('is told how to tell the story only when they ask for it', async () => {
+    const asked = claude(() => ['Yes.']);
+    const told = { ...prompts, reminder: '(Between us.)', story: { here: '(Up to where they are.)', before: '(Before this one.)' } };
+    const say = (text: string, story?: string) => new Response(ask({ text, story, conversation: 't21' }, home(), told)).text();
+    await say('Where was I?', 'here');
+    await say('And before?', 'before');
+    await say('Thank you');
+    expect(asked.map((turns) => turns.at(-1)!.content)).toEqual(['(Between us.)\n\n(Up to where they are.)\n\nWhere was I?', '(Between us.)\n\n(Before this one.)\n\nAnd before?', '(Between us.)\n\nThank you']);
   });
 
   it('knows after a reload what the last questions were about', async () => {

@@ -66,6 +66,18 @@ describe('a talk', () => {
     expect([talk.state.phase, talk.state.heard, text(talk)]).toEqual(['idle', 'Is it scary?', 'Not at all.']);
   });
 
+  it('says when they ask for the story, also when they only answer where they are', async () => {
+    const { asked, says, ends, rest } = librarian();
+    const talk = new Conversation('talk');
+    for (const [heard, answer] of [['Is it scary?', 'No.'], ['Where was I?', 'Which boat was that?'], ['The one on the lake', 'He is on the lake.'], ['Thanks', 'Good.']]) {
+      void talk.ask(heard);
+      await rest();
+      await says(answer);
+      await ends();
+    }
+    expect(asked.map((question) => question.story)).toEqual([undefined, 'here', 'here', undefined]);
+  });
+
   it('is still there after a reload, also a question that was on its way', async () => {
     const { says, ends, rest } = librarian();
     const talk = new Conversation('talk');

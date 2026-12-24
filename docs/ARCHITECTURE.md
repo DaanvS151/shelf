@@ -352,6 +352,10 @@ The app fills in today only for what happens today: starting on a book, and fini
 reading. What was marked as read in any other way, also before there were dates, has none until you
 give one. Putting a book back that you are reading asks once whether you have finished it.
 
+**How far you are** in a story you are reading is a few words of your own (`reached`): "chapter 10",
+or what has just happened. It stands with the dates on the book's page and under the book on Home,
+and goes when you finish the book or begin again. Undo brings it back.
+
 **A removed book** stays in the snapshot under `removed`, and *Off the shelves* lists it with a button
 to put it back. Not what a closer photo showed to be misread, nor a book that was bought again.
 
@@ -411,6 +415,18 @@ is now: "Noted" or "Forgotten". What you take back, the model is told not to not
 In the book club only the one who answers first writes such marks. Everything can be seen, changed and
 removed under More, "What your librarians know", which is also the way to the round below. The marks are tested on both sides with
 `backend/tests/ai/memory_marks.json`, the section with `about_them.json` beside it.
+
+**The story so far.** Nobody here tells how a book ends. There is one exception, for a story you are
+in the middle of: "Where was I?" is answered with who is who and what has happened up to where you
+are, and "What happened before this one?" with the volumes before a later one. How far you are is in
+the first line about the book on the screen, in the catalogue and in what they know about you, so
+they keep to it in every talk. The app hears in the words that somebody asks for the story
+([`lib/story.ts`](../app/src/lib/story.ts)) and says so with the question; only then does the model
+get `STORY` ([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)), right beside it. When a
+librarian first asks where you are, your answer still counts as the same question. In the book club
+one of them tells it and the others leave it at that. The slip that keeps such a talk says on the
+outside only that it is the story so far, because somebody else in the house may still have to read
+that book.
 
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
 more; `paces` in the model configuration says how that is done for each model. If an answer fails

@@ -1192,13 +1192,41 @@ svg.opinion,
   gap: 8px;
   min-height: 44px;
   margin-top: 6px;
+  text-align: left;
 }
 .readwhen svg {
   width: 16px;
   height: 16px;
 }
-.readwhen + .stars {
+/* When you began and how far you are: beside each other as long as that fits. */
+.readfacts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+}
+.readfacts + .stars {
   margin-top: 0;
+}
+.storychips {
+  margin: 8px 0 14px;
+}
+.readfacts + .storychips {
+  margin-top: 4px;
+}
+/* Right under its book in a list. */
+.bookmark {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  width: 100%;
+  margin: -10px 0 4px;
+  padding-left: 14px;
+}
+.bookmark > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
 }
 .stars button {
   padding: 9px;
@@ -1252,6 +1280,7 @@ svg.opinion,
 }
 .volume {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   border-bottom: 1px solid var(--line);
 }
@@ -1259,7 +1288,8 @@ svg.opinion,
   border-bottom: 0;
 }
 .volume .bookrow {
-  flex: 1;
+  flex: 1 0 0;
+  width: auto;
   border-bottom: 0;
 }
 .volume__number {

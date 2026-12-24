@@ -53,6 +53,19 @@ describe('an evening with the book club', () => {
     expect(asked.filter((a) => a.what === 'reply').map((a) => a.who)).toEqual(['granny', 'poirot', 'nemo', 'vimes']);
   });
 
+  it('leaves the story so far to one of them', async () => {
+    played(() => mind);
+    const answer = vi.fn(async function* () {
+      yield { text: 'He is in the desert.' };
+      yield { books: [], done: true as const };
+    });
+    const { turns, events } = await talk('Granny, where was I?', { book: dune, alone: true, answer });
+    expect(turns).toEqual([{ who: 'granny', text: 'He is in the desert.' }]);
+    expect(events.at(-1)).toEqual({ books: [], done: true });
+    expect(answer).toHaveBeenCalledWith(personaOf('granny'), { others: '', since: '' });
+    expect(asked).toEqual([]);
+  });
+
   it('lets each of them hear what was said, and nothing of what another keeps to himself', async () => {
     played(({ what, who }) => (what === 'mind' ? { ...mind, likes: `the worms of ${who}` } : { say: '', wants: 0 }));
     await talk('Any good?', { book: dune, past: [went('Hello', 'granny', 'nemo')], screen: 'On their screen: the book Dune [book:dune] by Frank Herbert.' });

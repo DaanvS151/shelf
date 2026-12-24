@@ -9,6 +9,7 @@ import { mayComeOut, now } from '../data/changes';
 import { change } from '../data/store';
 import type { Id, KeptTalk, Slip } from '../data/types';
 import { keep } from './keep';
+import { storyIn, storyTitle } from './story';
 import type { Exchange } from './talk';
 
 const SOON = 1200; // they look at the shelf first
@@ -80,7 +81,8 @@ export const asTalk = (slip: Slip, about: string): Exchange[] =>
     : [{ heard: '', about, slip: true, said: [{ who: slip.who, text: slip.text, books: [] }, ...(slip.under ? [{ ...slip.under, to: slip.who, books: [] }] : [])] }];
 
 /** A talk about a book stays in the book, behind earlier ones: on the outside the last
- * words that were said about it, if they can be read alone: not those that answer another librarian. */
+ * words that were said about it, if they can be read alone: not those that answer another librarian. Where the
+ * story was told it only says that, for whoever hasn't read so far. */
 export function leaveInBook(library: Library, talk: Exchange[]) {
   const about = talk.at(-1)?.about;
   const copies = (about?.startsWith('book:') && library.book(about.slice(5))?.copies) || [];
@@ -95,5 +97,7 @@ export function leaveInBook(library: Library, talk: Exchange[]) {
     .filter((e) => e.about === about && e.said.length)
     .map(({ heard, slip, said }) => ({ heard, ...(slip && { slip }), said: said.map(({ who, to, text }) => ({ who, ...(to && { to }), text })) }));
   const before = library.data.slips?.find((s) => s.copy === copy.id && s.talk && s.state !== 'away')?.talk?.filter((e) => !fresh.some((f) => f.heard === e.heard)) ?? [];
-  void change({ kind: 'keep_talk', copy: copy.id, who: last.who, text: firstWords(last.text), talk: [...before, ...fresh].slice(-KEPT) });
+  const story = talk.map((_, n) => storyIn(talk.slice(0, n + 1))).findLast(Boolean);
+  const outside = story ? storyTitle(story, library.reading(about!.slice(5))?.reached) : last.text;
+  void change({ kind: 'keep_talk', copy: copy.id, who: last.who, text: firstWords(outside), talk: [...before, ...fresh].slice(-KEPT) });
 }

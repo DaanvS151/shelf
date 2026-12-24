@@ -1441,6 +1441,7 @@ class _Bringing:
             "notes": row.notes if row else None,
             "begun": row.begun if row else None,
             "finished": row.finished if row else None,
+            "reached": row.reached if row else None,
         }
         empty = dict.fromkeys(now) | {"status": "unread"}
         change, kept = {}, []
@@ -1452,8 +1453,9 @@ class _Bringing:
                 kept.append(name)
             else:
                 change[name] = value or (0 if name == "rating" else "")
-        if "status" in kept:  # those are the dates of the other answer
-            change = {k: v for k, v in change.items() if k not in ("begun", "finished")}
+        if "status" in kept:  # the dates and the place in it belong to the other answer
+            left = ("begun", "finished", "reached")
+            change = {k: v for k, v in change.items() if k not in left}
         if change:
             self._op("reading", by=by, work=str(work.id), **change)
             self.came["reading"] += 1
@@ -1463,6 +1465,7 @@ class _Bringing:
             "notes": "note",
             "begun": "starting date",
             "finished": "finishing date",
+            "reached": "bookmark",
         }
         for name in kept:
             self._skip(f"The {words[name]} of {work.title}", "it got another one here")

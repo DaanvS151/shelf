@@ -29,6 +29,8 @@ export interface Evening {
   book?: Book;
   /** What they have in front of them. */
   screen: string;
+  /** One of them answers and the others leave it at that: the story so far is no matter of opinion, and they might give more of it away. */
+  alone?: boolean;
   signal: AbortSignal;
   /** Asks this one of them the question, as a librarian on their own is asked. */
   answer: (who: Persona, more: { others: string; thought?: string; since: string }) => AsyncIterable<LibrarianEvent>;
@@ -129,7 +131,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
     }
   }
 
-  if (book) await Promise.race([makeUpMinds(book, room), new Promise((next) => setTimeout(next, MIND_TIME))]);
+  if (book && !now.alone) await Promise.race([makeUpMinds(book, room), new Promise((next) => setTimeout(next, MIND_TIME))]);
   if (over()) return;
 
   if (isVote(question)) {
@@ -147,7 +149,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
   // One of them answers.
   const first = opener(now);
   const answer: Turn = { who: first.key, text: '' };
-  for await (const event of now.answer(first, { others: common(first).others, thought: thought(first), since: between(keys, first.key) })) {
+  for await (const event of now.answer(first, now.alone ? { others: '', since: '' } : { others: common(first).others, thought: thought(first), since: between(keys, first.key) })) {
     if ('error' in event) return yield event;
     if ('done' in event) event.books.forEach((id) => books.add(id));
     else if (!('text' in event)) yield event;
@@ -158,7 +160,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
   }
   if (over()) return;
   answer.text = answer.text.trim();
-  if (!answer.text) return yield { books: [...books], done: true };
+  if (!answer.text || now.alone) return yield { books: [...books], done: true };
   said.push(answer);
 
   // The others have heard it.

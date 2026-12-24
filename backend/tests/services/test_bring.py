@@ -298,6 +298,21 @@ def test_what_changed_here_since_stays_and_is_told(home, preview):
     assert whole(home) == before
 
 
+def test_how_far_they_are_in_a_book_comes_along(home, preview):
+    me = str(home.user)
+    beloved, trial = home.copy("Beloved")["work"], home.copy("The Trial")["work"]
+    reading = {"user": me, "status": "reading"}
+    preview.change("states", f"{me}/{beloved}", **reading, work=beloved, reached="chapter 3")
+    assert preview.bring() == Brought(["1 book read, rated or written about"], [])
+    home.op("reading", work=beloved, reached="chapter 5")
+    preview.change("states", f"{me}/{beloved}", **reading, work=beloved, reached="chapter 4")
+    preview.change("states", f"{me}/{trial}", **reading, work=trial, reached="page 9")
+    why = "it got another one here"
+    assert preview.bring().left == [{"what": "The bookmark of Beloved", "why": why}]
+    states = {s["work"]: s["reached"] for s in home.see()["states"]}
+    assert states == {beloved: "chapter 5", trial: "page 9"}
+
+
 def test_when_a_book_was_read_comes_along(home, preview):
     me = str(home.user)
     beloved, trial = home.copy("Beloved")["work"], home.copy("The Trial")["work"]

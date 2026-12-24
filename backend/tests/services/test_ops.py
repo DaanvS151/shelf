@@ -391,6 +391,20 @@ def test_a_book_was_read_on_a_day_or_in_a_year_or_nobody_knows_when(home):
         home.op("reading", work=work, finished="last winter")
 
 
+def test_how_far_somebody_has_got_in_a_book(home):
+    work = home.copy("Beloved")["work"]
+
+    def said() -> dict[str, Any]:
+        return next(s for s in home.see()["states"] if s["work"] == work)
+
+    home.op("reading", work=work, status="reading", reached=" Sethe is at the river ")
+    assert (said()["status"], said()["reached"]) == ("reading", "Sethe is at the river")
+    home.op("reading", work=work, notes="Slowly")
+    assert said()["reached"] == "Sethe is at the river"
+    home.op("reading", work=work, status="read", reached="")
+    assert "reached" not in said()
+
+
 def test_somebody_says_what_they_are_called(home):
     home.op("my_name", name="Anna")
     me = next(p for p in home.see()["people"] if p["id"] == str(home.user))

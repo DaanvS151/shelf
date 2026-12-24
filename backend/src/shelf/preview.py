@@ -43,6 +43,7 @@ def librarian_texts() -> dict[str, Any]:
         "manners": personas.MANNERS,
         "guestManners": personas.GUEST_MANNERS,
         "reminder": librarian.REMINDER,
+        "story": librarian.STORY,
         "known": librarian.KNOWN,
         "nothingKnown": librarian.NOTHING_KNOWN,
         "voice": librarian.VOICE,

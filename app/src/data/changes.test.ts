@@ -203,11 +203,14 @@ it('a removed book is listed, the last one first, until it is put back', () => {
   expect(after({ kind: 'remove', copy: 'c-dune' }, { kind: 'restore', copy: 'c-dune' }).removed).toEqual([]);
 });
 
-it('a date of reading is known, changed and forgotten without touching the rest', () => {
+it('a date of reading, and how far they are, is known, changed and forgotten without touching the rest', () => {
   const mine = (...changes: Change[]) => after(...changes).states.find((s) => s.user === 'me');
   const finished = (date: string): Change => ({ kind: 'reading', work: 'dune', finished: date });
   expect(mine(finished('2019-05'))).toEqual({ ...home.states[0], finished: '2019-05' });
   expect(mine(finished('2019-05'), finished(''))).toEqual(home.states[0]);
+  const reached = (reached: string): Change => ({ kind: 'reading', work: 'dune', reached });
+  expect(mine(reached('chapter 3'), reached('chapter 4'))).toEqual({ ...home.states[0], reached: 'chapter 4' });
+  expect(mine(reached('chapter 3'), reached(''))).toEqual(home.states[0]);
 });
 
 it('only the one who uses this phone gets another name', () => {

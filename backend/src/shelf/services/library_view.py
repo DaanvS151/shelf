@@ -39,7 +39,8 @@ _READ = {
 }
 
 
-_MINE = ("status", "rating", "notes", "begun", "finished")  # of what somebody said about a book
+# Of what somebody said about a book.
+_MINE = ("status", "rating", "notes", "begun", "finished", "reached")
 _THICK: list[tuple[float, str]] = [(12, "very thin"), (20, "thin"), (42, ""), (55, "thick")]
 _FILLERS = frozenset(
     {"the", "a", "an", "of", "and", "in", "s", "series", "serie", "book", "books", "novels",
@@ -409,7 +410,7 @@ class LibraryView:
         most = _BOOKS_TOLD if numbers is not None else _BOOKS_TOLD_THE_OTHERS
         for said, which in _THEIRS:
             books = [
-                self._called(work, numbers)
+                self._called(work, numbers) + _got_to(state)
                 for work, state in self.states.items()
                 if self._owned(work) and work in self.works and which(state)
             ]
@@ -451,7 +452,7 @@ class LibraryView:
                 status = _lent(copy["loan"])
             parts.append(status.upper())
         state = self.states.get(work["id"]) or {}
-        parts += [_READ.get(state.get("status") or "", "") + _finished(state)]
+        parts += [_READ.get(state.get("status") or "", "") + _finished(state) + _got_to(state)]
         if state.get("rating"):
             parts.append(f"they gave it {state['rating']} of 5")
         return " · ".join(p for p in parts if p)
@@ -548,6 +549,15 @@ def _finished(state: dict[str, Any]) -> str:
     year, month, day = [*map(int, on.split("-")), 0, 0][:3]
     named = f"{date(year, month, 1):%B} {year}" if month else str(year)
     return f", finished {day} {named}" if day else f", finished in {named}"
+
+
+def _got_to(state: dict[str, Any]) -> str:
+    """ ", and have got to "chapter 10"" """
+    have = {"reading": "have", "abandoned": "had"}.get(state.get("status") or "")
+    if not have or not state.get("reached"):
+        return ""
+    said = re.sub('["\u201c\u201d]', "'", state["reached"])
+    return f', and {have} got to "{said}"'
 
 
 def _thickness(mm: float) -> str:

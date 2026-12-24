@@ -137,6 +137,7 @@ export function apply(data: Snapshot, op: Op): Snapshot {
         ...(op.notes !== undefined && { notes: op.notes || undefined }),
         ...(op.begun !== undefined && { begun: op.begun || undefined }),
         ...(op.finished !== undefined && { finished: op.finished || undefined }),
+        ...(op.reached !== undefined && { reached: op.reached || undefined }),
       };
       return { ...data, states: [...data.states.filter((s) => !mine(s)), state] };
     }

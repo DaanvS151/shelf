@@ -62,7 +62,7 @@ const FACTS = /\b(cookbook|recipes|dictionary|textbook|handbook|introduction to|
 const isTold = ({ work: { subjects = [], about = '' } }: Book) => TOLD.test(subjects.join('\n').replace(/non-?fiction/gi, '')) || /\bnovel|\bstor(y|ies) (about|of)|\btells? the story|\bfable/i.test(about);
 
 /** Whether it is one: also when nobody says so, as long as nothing speaks against it. */
-function isStory({ work: { subjects = [], about = '', title, subtitle = '' } }: Book): boolean {
+export function isStory({ work: { subjects = [], about = '', title, subtitle = '' } }: Book): boolean {
   const said = subjects.join('\n');
   if (TOLD.test(said.replace(/non-?fiction/gi, ''))) return true;
   return !TRUE.test(said) && !FACTS.test([title, subtitle, about].join('\n'));
