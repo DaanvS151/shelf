@@ -463,6 +463,9 @@ def update_report(db: Session, placement: Placement, change: dict[str, Any]) -> 
         else e
         for e in scan.change_report["entries"]
     ]
+    for e in entries:
+        if e["type"] == "new" and e.get("copy") and e.get("copy") == e.get("stood"):
+            e["type"] = "moved_within"  # it is still the book that stood there
     # Another book turned out to stand where one of ours was asked about: then ours is gone.
     for e in [e for e in entries if e.get("placement") == str(placement.id) and e.get("stood")]:
         gone = {"type": "not_seen", "compartment": e["compartment"], "copy": e["stood"]}
@@ -474,7 +477,8 @@ def update_report(db: Session, placement: Placement, change: dict[str, Any]) -> 
     counts: dict[str, int] = {}
     for entry in entries:
         counts[entry["type"]] = counts.get(entry["type"], 0) + 1
-    counts["unchanged"] = scan.change_report["counts"].get("unchanged", 0)
+    was = scan.change_report["counts"]
+    counts |= {kind: was[kind] for kind in ("unchanged", "far") if kind in was}
     scan.change_report = {**scan.change_report, "entries": entries, "counts": counts}
 
 

@@ -222,3 +222,24 @@ def _body_splits(body: str) -> list[str]:
             publication = body[group_len + registrant_len :]
             splits.append(f"{group}-{registrant}-{publication}")
     return splits
+
+
+# Who gave out the numbers that begin like this, as catalogues tell. 978-0-620 is left out: those
+# are given to anybody who publishes a book of their own.
+_PUBLISHERS = {
+    "9780624": "Tafelberg",
+    "97807981": "Human & Rousseau",
+    "978086486": "David Philip",
+    "97814152": "Penguin Random House South Africa",
+    "97814314": "Jacana",
+    "97814853": "Protea Boekhuis",
+    "97814859": "Penguin Random House South Africa",
+    "978186842": "Jonathan Ball",
+    "978186919": "Protea Boekhuis",
+}
+
+
+def publisher_of(raw: str | None) -> str | None:
+    """The South African publisher that a number belongs to, when that is one of the known ones."""
+    isbn13 = to_isbn13(raw) or ""
+    return next((name for start, name in _PUBLISHERS.items() if isbn13.startswith(start)), None)

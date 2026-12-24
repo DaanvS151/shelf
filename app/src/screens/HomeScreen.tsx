@@ -46,9 +46,6 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
     if (text) stepped.current = true;
   }, [text]);
   useEffect(() => {
-    if (route.query.has('find')) field.current?.focus(); // sent here to type a title
-  }, [route]);
-  useEffect(() => {
     // Ready before the first letter, but not while the screen is still coming in.
     const timer = setTimeout(() => library.prepare(), 600);
     return () => clearTimeout(timer);

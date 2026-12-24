@@ -78,6 +78,11 @@ class Jobs:
         if await asyncio.to_thread(self.services.scans.request_finish, scan_id):
             await self._settle(scan_id)
 
+    async def stop_scan(self, scan_id: uuid.UUID, user_id: uuid.UUID | None, keep: bool) -> None:
+        """Nobody waits for the rest of it."""
+        if await self.services.scans.stop(scan_id, keep=keep, user_id=user_id):
+            await self._settle(scan_id)
+
     async def enrich(self, library_id: uuid.UUID) -> None:
         await self._once("enrich", f"enrich:{library_id}", library_id=str(library_id))
 

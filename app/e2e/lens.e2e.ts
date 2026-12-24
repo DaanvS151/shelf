@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { atHome, choosePhoto, elsewhere, expect, menu, openAfresh, openBook, searchBox, secondHobbit, test, whereabouts } from './house';
 import { misfits } from './misfits';
 
@@ -200,24 +201,105 @@ test.describe('without an answer', () => {
     await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
     await expect(phone.getByRole('button', { name: 'New photo' })).toBeVisible();
     await phone.getByRole('button', { name: 'Type the title' }).tap();
-    await expect(searchBox(phone)).toBeFocused();
+    await expect(typeBox(phone)).toBeFocused();
 
     await menu(phone, 'Scan').tap();
     await phone.route('**/api/lens*', (route) => route.abort());
     await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
     await expect(phone.getByRole('heading', { name: 'No connection' })).toBeVisible();
-    await expect(phone.locator('.lens__next .button:not(.button--soft)')).toHaveText(['Search my library']);
+    await expect(phone.locator('.lens__next .button:not(.button--soft)')).toHaveText(['Type the title']);
     await phone.waitForTimeout(400); // the photo was chosen in this very spot: any faster is a double tap
-    await phone.getByRole('button', { name: 'Search my library' }).tap();
-    await expect(searchBox(phone)).toBeFocused();
+    await phone.getByRole('button', { name: 'Type the title' }).tap();
+    await expect(typeBox(phone)).toBeFocused();
+    await typeBox(phone).fill('dune');
+    await expect(phone.getByRole('link', { name: /^Dune Frank Herbert/ })).toContainText('Study');
 
     // The photo was kept, and is read once there is a connection.
     await phone.unroute('**/api/lens*');
-    await expect(phone.locator('.nav__lens .nav__badge--news')).toBeVisible({ timeout: 30_000 });
-    await menu(phone, 'Scan').tap();
+    await phone.getByRole('link', { name: 'Your photo has been read: look at it' }).tap({ timeout: 30_000 });
     await expect(phone.getByRole('article')).toHaveCount(2);
     await expect(phone.locator('.nav__lens .nav__badge--news')).toHaveCount(0);
   });
+});
+
+/** Where the title is typed, for whoever can't use the camera. */
+const typeBox = (phone: Page) => phone.getByRole('searchbox', { name: 'Title, writer or ISBN' });
+
+test('a title is typed: what we have is there at once, and what we don’t is looked up', async ({ phone }) => {
+  const asked: string[] = [];
+  phone.on('request', (r) => void (r.url().includes('/api/catalogue') && asked.push(r.url())));
+  await menu(phone, 'Scan').tap();
+  await phone.getByRole('link', { name: 'Type the title' }).tap();
+  await expect(typeBox(phone)).toBeFocused();
+  const answer = phone.getByRole('article');
+
+  await typeBox(phone).fill('the hobbit');
+  await expect(answer).toContainText('You have it');
+  await expect(answer).toContainText('Study · left');
+  await answer.getByRole('link', { name: 'Show me where' }).tap();
+  await expect(whereabouts(phone)).toContainText('Left section: 2nd from the left');
+  await phone.goBack();
+  await expect(typeBox(phone)).toHaveValue('the hobbit');
+
+  await typeBox(phone).fill('Children of Dune');
+  await expect(answer).toContainText('Fills a gap in a series');
+  await expect(answer).toContainText(/You have .*1 and 2/);
+  await typeBox(phone).fill('Tolkien');
+  await expect(answer).toContainText('The Hobbit');
+  await phone.waitForTimeout(1000);
+  expect(asked).toEqual([]); // all of it was here
+
+  await typeBox(phone).fill('Lolita');
+  await expect(phone.getByText(/^Not among your \d+ books that have a name\./)).toBeVisible();
+  await expect(answer).toContainText('Vladimir Nabokov');
+  await expect(answer).toContainText(/Not (found )?in your library/);
+  await answer.getByRole('button', { name: 'Wish list' }).tap();
+  await expect(answer).toContainText('On your wish list');
+  await answer.getByRole('button', { name: 'I bought it' }).tap();
+  await phone.getByRole('dialog').getByRole('button', { name: 'Decide later' }).tap();
+  await expect(answer).toContainText('You have it');
+  expect(asked).toHaveLength(1);
+
+  // One tap on Back is enough to be with the camera again, however much was typed.
+  await phone.getByRole('button', { name: 'Back' }).tap();
+  await expect(phone.getByText('Choose a photo')).toBeVisible();
+});
+
+test.describe('typed without a connection', () => {
+  test.use({ forgiven: /Failed to load resource|ERR_/ });
+  test('our own books are there, and the rest waits', async ({ phone }) => {
+    await menu(phone, 'Scan').tap();
+    await phone.getByRole('link', { name: 'Type the title' }).tap();
+    await phone.context().setOffline(true);
+    await typeBox(phone).fill('emma');
+    await expect(phone.getByRole('article')).toContainText('You have it');
+    await typeBox(phone).fill('Lolita');
+    await expect(phone.getByText('No connection, so I can’t look up which book this is.')).toBeVisible();
+    const plain = phone.getByRole('list', { name: 'As you typed it' }).getByRole('article');
+    await plain.getByRole('button', { name: 'Wish list' }).tap();
+    await expect(phone.getByRole('article')).toContainText('On your wish list');
+    await phone.getByRole('article').getByRole('button', { name: 'Take it off the list' }).tap();
+    await phone.context().setOffline(false);
+    await expect(phone.getByRole('article')).toContainText('Vladimir Nabokov', { timeout: 30_000 });
+  });
+});
+
+test('a number nobody knows: the front is photographed, and the next time the number is enough', async ({ phone }) => {
+  const number = '9781485701156';
+  await menu(phone, 'Scan').tap();
+  await phone.getByRole('link', { name: 'Type the title' }).tap();
+  await typeBox(phone).fill('978148570');
+  await expect(phone.getByText('This one isn’t complete yet')).toBeVisible();
+  await typeBox(phone).fill('978-1-4857-0115-6');
+  await phone.getByRole('button', { name: 'Photograph the front' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Now the front cover' })).toBeVisible();
+  await expect(phone.getByRole('main')).toContainText(`ISBN ${number} stays with it`);
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
+  await expect(phone.getByRole('article')).toContainText('You have it');
+  const { books } = await (await phone.request.post('/api/lens', { multipart: { isbn: number } })).json();
+  expect(books[0].title).toBe('The Hobbit');
+  await phone.goto(`/lens/type?q=${number}`);
+  await expect(phone.getByRole('article')).toContainText('The Hobbit');
 });
 
 test('looking for a book: which way to go, and then which one it is', async ({ phone }) => {

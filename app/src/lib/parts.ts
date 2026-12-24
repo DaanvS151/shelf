@@ -12,4 +12,5 @@ export const ahead = (load: () => Promise<unknown>) => void load().then(() => {}
 
 export const loadExplore = part(() => import('../screens/ExploreScreen'));
 export const loadLens = part(() => import('../screens/LensScreen'));
+export const loadTyped = part(() => import('../screens/TypedScreen'));
 export const loadScan = part(() => import('../screens/ScanSessionScreen'));

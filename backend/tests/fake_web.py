@@ -58,6 +58,8 @@ class FakeWeb:
                 return httpx.Response(400)
             sparql = parse_qs(request.content.decode())["query"][0]
             return httpx.Response(200, json=self._wikidata(sparql))
+        if host == "books.google.com":
+            return httpx.Response(200, json={"feed": {"entry": []}})
         if path == "/search.json":
             return httpx.Response(200, json={"docs": self._search(request.url.params)})
         if path.startswith("/works/"):

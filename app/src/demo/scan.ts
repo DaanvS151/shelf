@@ -7,10 +7,11 @@
 import type { Capture, Outline, Scan, Verdict } from '../api';
 import type { Box, Compartment, Id, Point, Unit } from '../data/types';
 import { bounds, corners, fromSquare, project } from '../lib/geometry';
+import { asNow } from '../lib/report';
 import { ordinal } from '../lib/text';
 import { find, peek, photoOf, setAside, undoOf } from './aside';
 import { asText, breather, cut, fromText, load, partOf, straighten } from './image';
-import { check } from './lens';
+import { check } from '../lib/have';
 import { full, namesIn, pictureData } from './packs';
 import { HELD, readPhoto, type Read, type SavePicture, type Seen } from './reading';
 import { settle, takeBack, touched, type View } from './settle';
@@ -67,8 +68,13 @@ const IN_HAND = 3;
 /** With this many titles on a photo of a shelf we know, it is a photo of that shelf. */
 const MANY = 8;
 const LOST = 'This photo is lost. Take it again';
+const STOPPED = 'You stopped before it was read';
+/** So many scans that were thrown away are remembered, for another phone that still has them open. */
+const THROWN = 5;
 
 const newestFirst = (a: { started: string }, b: { started: string }) => b.started.localeCompare(a.started);
+/** Thrown away: there is nothing to show of it, but it doesn't begin again either. */
+const isThrown = ({ status }: Pick<Scan, 'status'>, photos: number) => status === 'undone' && !photos;
 const isUnfinished = ({ status }: Session) => status === 'open' || status === 'processing' || status === 'failed';
 const said = (error: unknown) => (error as Error).message.replace(/\.$/, '');
 
@@ -193,7 +199,9 @@ export class Scans {
     private readonly others: Others = ALONE,
   ) {}
 
-  list = (): Scan[] => [...[...this.mine.values()].filter((s) => s.shots.length).map(card), ...this.past.filter((s) => s.photos && !this.mine.has(s.id)).map(told)].sort(newestFirst);
+  list = (): Scan[] => [...[...this.mine.values()].filter((s) => s.shots.length).map((s) => ({ ...card(s), counts: this.countsOf(s) })), ...this.past.filter((s) => s.photos && !this.mine.has(s.id)).map((s) => ({ ...told(s), counts: this.countsOf(s) }))].sort(newestFirst);
+  /** With the answers that were given since. */
+  private countsOf = (scan: Pick<Scan, 'status' | 'counts' | 'entries'>) => (scan.status === 'done' ? asNow(scan, this.shelf.library).counts : scan.counts);
 
   get(id: Id): Scan {
     const session = this.mine.get(id);
@@ -259,8 +267,9 @@ export class Scans {
     const late = [...mine, ...this.past].filter((s) => s.undo).sort(newestFirst).slice(UNDO);
     for (const session of mine) if (late.includes(session)) session.undo = undefined;
     this.past = this.past.map((s) => (late.includes(s) ? { ...s, undo: undefined } : s));
-    const past = [...mine.filter((s) => !isUnfinished(s) && s.shots.length).map((s): PastScan => ({ ...this.get(s.id), undo: s.undo })), ...this.past.filter((s) => s.photos && !this.mine.has(s.id))];
-    this.kept(past.sort(newestFirst).slice(0, 20), mine.filter((s) => isUnfinished(s) && s.shots.length).slice(0, 5).map(forLater));
+    const all = [...mine.filter((s) => !isUnfinished(s) && (s.shots.length || isThrown(s, 0))).map((s): PastScan => ({ ...this.get(s.id), undo: s.undo })), ...this.past.filter((s) => (s.photos || isThrown(s, 0)) && !this.mine.has(s.id))].sort(newestFirst);
+    const [thrown, past] = [true, false].map((is) => all.filter((s) => isThrown(s, s.photos) === is));
+    this.kept([...past.slice(0, 20), ...thrown.slice(0, THROWN)], mine.filter((s) => isUnfinished(s) && s.shots.length).slice(0, 5).map(forLater));
   }
 
   /** Takes over what was kept earlier, or arrives late from the account. What is going on here goes on. */
@@ -316,6 +325,7 @@ export class Scans {
 
   private async take(session: Session, photo: Blob, shelf?: Id, sum?: string): Promise<Shot> {
     const shot = await this.shotOf(photo, shelf, false, sum);
+    this.going(session.id); // it may have been stopped meanwhile
     this.addTo(session, shot);
     return shot;
   }
@@ -430,7 +440,7 @@ export class Scans {
     if (whole) return void whole.then(() => this.again(shot, true));
     const photo = shot.photo ?? pictureData(shot.image);
     shot.stop?.abort();
-    Object.assign(shot, { seen: undefined, sofar: undefined, found: undefined, waiting: undefined, stop: undefined }, photo ? { photo, status: 'queued', error: undefined } : { status: 'failed', error: LOST });
+    Object.assign(shot, { stopped: undefined, seen: undefined, sofar: undefined, found: undefined, waiting: undefined, stop: undefined }, photo ? { photo, status: 'queued', error: undefined } : { status: 'failed', error: LOST });
     this.next();
   }
 
@@ -500,9 +510,38 @@ export class Scans {
     return this.get(id);
   }
 
+  /**
+   * Stops a scan, and with it all reading. What was read is kept and put in its place, and the other photos wait until
+   * somebody wants them read after all. Or nothing of it is kept.
+   */
+  async stop(id: Id, keep: boolean): Promise<Scan> {
+    const session = this.mine.get(id);
+    if (!session || !isUnfinished(session)) {
+      // It was finished just now. To throw it away, what it changed is taken back.
+      if (!keep && this.get(id).status === 'done') await this.undo(id);
+      return this.get(id);
+    }
+    const isKept = keep && (!session.overview || session.shots.some((s) => s.seen));
+    for (const shot of session.shots) {
+      if (shot.status !== 'queued' && shot.status !== 'reading') continue;
+      const { stop } = shot;
+      Object.assign(shot, { status: 'failed', error: STOPPED, stopped: true, stop: undefined, sofar: undefined, found: undefined, waiting: undefined });
+      stop?.abort(new Error(STOPPED));
+    }
+    if (isKept) {
+      const isWaited = session.status === 'processing'; // for the last photo
+      Object.assign(session, { status: 'processing', error: undefined });
+      if (!isWaited) void this.conclude(session);
+    } else Object.assign(session, { status: 'undone', finished: new Date().toISOString(), shots: [], error: undefined });
+    this.next();
+    this.keep();
+    return this.get(id);
+  }
+
   private async conclude(session: Session) {
     try {
       while (session.shots.some((s) => s.status === 'queued' || s.status === 'reading')) await new Promise((next) => setTimeout(next, 300));
+      if (session.status !== 'processing') return; // it was thrown away
       if (!session.overview) session.shots.forEach((shot) => this.withoutGone(shot));
       const views = session.shots.flatMap((shot): View[] => {
         const { shelf, seen, width, height, exact } = shot;
@@ -519,15 +558,17 @@ export class Scans {
         return this.keep();
       }
       // Another phone may have it open as well. Then one of them puts the books in their place.
-      while (this.mine.get(session.id) === session && !(await this.others.turn(session.id))) await new Promise((next) => setTimeout(next, 3000));
-      if (this.mine.get(session.id) !== session) return;
+      while (this.mine.get(session.id) === session && !(await this.others.turn(session.id)) && session.status === 'processing') await new Promise((next) => setTimeout(next, 3000));
+      const isOver = () => this.mine.get(session.id) !== session || session.status !== 'processing';
+      if (isOver()) return;
       const { before, after, report } = await this.compare(views, session.overview);
-      if (this.mine.get(session.id) !== session) return;
+      if (isOver()) return;
       const change = touched(before, after);
       setAside(undoOf(session.id), JSON.stringify(change));
       Object.assign(session, report, { status: 'done', finished: new Date().toISOString(), undo: namesIn(change) });
       this.shelf.set(after);
     } catch (error) {
+      if (session.status !== 'processing') return;
       Object.assign(session, { status: 'failed', error: error instanceof Refusal ? error.message : 'Something went wrong while comparing' });
     }
     this.keep();

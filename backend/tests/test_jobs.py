@@ -15,7 +15,7 @@ from sqlalchemy import select
 from shelf.ai.models import LocalModelUnavailable, Role
 from shelf.config import Settings
 from shelf.db.models import Capture, ScanSession
-from shelf.services.scans import open_photo
+from shelf.services.scans import ScanError, open_photo
 from shelf.wiring import Services, running_services
 from tests.fake_web import FakeWeb
 from tests.services.test_ops import BOOKS, Home
@@ -31,6 +31,7 @@ class Reader(FakeRouter):
         super().__init__()
         self.shelf, self.regions = VirtualShelf(BOOKS[:3]), [SHELVES["A-1-1"]]
         self.away = self.broken = self.stopped = 0
+        self.slow: asyncio.Event | None = None  # set when it began on a photo it never finishes
 
     async def model_for(self, role: Role, pace: Any = None) -> Any:
         if role == Role.SPINE_READER and self.away:
@@ -42,6 +43,9 @@ class Reader(FakeRouter):
         if role == Role.SPINE_READER and self.broken:
             self.broken -= 1
             raise ModelHTTPError(400, "home-model", "the picture makes no sense to me")
+        if role == Role.SPINE_READER and self.slow and self.calls:
+            self.slow.set()
+            await asyncio.sleep(3600)
         return await super().model_for(role, pace)
 
 
@@ -197,6 +201,62 @@ async def test_a_photo_without_a_job_is_read_after_all(work):
     await work.tick("tidy")
     assert work.seen(scan)[0] == "done"
     assert work.services.scans.pending_photos(just_now) == 1  # its job may be on its way
+
+
+# ------------------------------------------------------------------------------ stopping
+
+
+@pytest.mark.parametrize("finishing", [False, True])
+@pytest.mark.parametrize("keep", [True, False])
+async def test_a_scan_is_stopped_halfway(work, keep, finishing):
+    """One photo has been read, the next one is being read, and a third waits."""
+    scan, jobs = await work.scan(0, 0, 0), work.services.jobs
+    work.reader.slow = asyncio.Event()
+    before = work.home.see()
+    if finishing:
+        await jobs.finish_scan(scan)
+    working = asyncio.create_task(
+        jobs.app.run_worker_async(wait=False, concurrency=1, install_signal_handlers=False)
+    )
+    await asyncio.wait_for(work.reader.slow.wait(), 20)
+    await jobs.stop_scan(scan, work.home.user, keep)
+    await asyncio.wait_for(working, 20)
+    work.reader.slow, asked = None, work.reader.calls
+    await work.run()
+    await work.tick("tidy")
+    assert work.reader.calls == asked == 1  # nothing is read any more
+    assert {job["status"] for job in work.queue.jobs.values()} == {"succeeded"}
+    status, report = work.seen(scan)
+    with work.home.sessions() as db:
+        photos = db.scalars(select(Capture).where(Capture.scan_session_id == scan)).all()
+        again = [p.id for p in photos if p.error]
+    if keep:
+        assert (status, report["counts"], len(again)) == ("done", {"unchanged": 3}, 2)
+        await jobs.stop_scan(scan, work.home.user, True)  # a double tap
+        assert work.seen(scan)[0] == "done"
+        # Somebody wants the rest read after all, in another scan.
+        later = work.services.scans.start(work.home.library, work.home.user)
+        with work.home.sessions.begin() as db:
+            db.get_one(Capture, again[0]).scan_session_id = later
+        work.services.scans.read_again(later, again[0])
+        await jobs.photo_added(again[0])
+        await work.run()
+        assert work.reader.calls == 2
+    else:
+        assert (status, report, photos) == ("undone", {}, [])
+        assert work.home.see() == before
+        with pytest.raises(ScanError):
+            work.services.scans.add_photo(scan, work.reader.shelf.photo(SHELVES["A-1-1"]))
+
+
+async def test_a_scan_thrown_away_just_after_it_was_finished_is_undone(work):
+    scan, titles = await work.scan(0), work.home.titles(work.home.left)
+    work.reader.shelf = VirtualShelf(BOOKS[:2])
+    await work.services.jobs.finish_scan(scan)
+    await work.run()
+    assert work.home.titles(work.home.left) != titles
+    await work.services.jobs.stop_scan(scan, work.home.user, False)
+    assert work.seen(scan)[0] == "undone" and work.home.titles(work.home.left) == titles
 
 
 # ------------------------------------------------------------------------------ scans

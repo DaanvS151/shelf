@@ -266,4 +266,34 @@ describe('a barcode nobody knows', () => {
     await lens.see({ photo });
     expect(lens.look?.books).toEqual([workbook]);
   });
+
+  it('keeps the number nobody knew until a front is read, and sends it along', async () => {
+    const book = { source: 'manual', title: 'Dune' };
+    const asked = reads([], [], [{ ...dune, book }], [dune]);
+    const lens = new Looking();
+    lens.enter(',');
+    await lens.see({ isbn: '9781485701156' }, photo);
+    expect(lens.loose).toBe('9781485701156');
+    lens.clear(true);
+    await lens.see({ photo }); // too blurred
+    lens.clear(true);
+    await lens.see({ photo });
+    expect(asked.mock.calls.map(([what]) => what.number)).toEqual([undefined, '9781485701156', '9781485701156']);
+    expect(lens.look?.books?.[0].book).toEqual({ ...book, isbn: '9781485701156' });
+    lens.clear();
+    await lens.see({ photo });
+    expect(asked.mock.calls.at(-1)![0].number).toBeUndefined();
+  });
+
+  it('asks for the front when it is another book than was found behind the number', async () => {
+    reads([dune]);
+    const lens = new Looking();
+    lens.enter(',');
+    await lens.see({ isbn: '9780441172719' }, photo);
+    lens.mistaken();
+    expect([lens.look, lens.loose]).toEqual([undefined, '9780441172719']);
+    lens.leave();
+    expect(lens.enter(',', undefined, false)).toBe(true); // also from the page where it was typed
+    expect(lens.loose).toBe('9780441172719');
+  });
 });

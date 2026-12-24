@@ -16,7 +16,13 @@ from shelf.ai.models import ModelRouter, ModelsConfig
 from shelf.config import Settings, get_settings
 from shelf.db.session import make_engine, session_factory
 from shelf.jobs import Jobs
-from shelf.metadata import MetadataResolver, OpenLibrarySource, RetryPolicy, create_http_client
+from shelf.metadata import (
+    GoogleFeedSource,
+    MetadataResolver,
+    OpenLibrarySource,
+    RetryPolicy,
+    create_http_client,
+)
 from shelf.metadata.store import PostgresCache
 from shelf.services.detective import DetectiveService
 from shelf.services.enrich import Enricher
@@ -76,7 +82,12 @@ async def running_services(
         )
         # Spines of a scan may stand in our own queue for minutes. That is no reason to give up.
         patience = 45 if urgent else 900
-        return MetadataResolver([source], source_timeout=patience, describe_top=0)
+        # For somebody who waits, with a barcode or a title that Open Library doesn't have.
+        retry = RetryPolicy(attempts=2, backoff_max=2)
+        more = [GoogleFeedSource(http, cache=cache, retry=retry, urgent=True)] if urgent else []
+        return MetadataResolver(
+            [source], last=more, source_timeout=patience, describe_top=0, fill_in_search=False
+        )
 
     in_the_background, at_once = look_up(5, urgent=False), look_up(3, urgent=True)
     services = Services(

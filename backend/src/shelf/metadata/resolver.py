@@ -9,7 +9,8 @@ Flow:
    work, so they enrich (series from Wikidata, descriptions from Google) without adding
    noise.
 3. **Text search.** Without an ISBN, or if no source recognised it, every source is asked
-   to ``search`` concurrently.
+   to ``search`` concurrently. The sources of the last resort (``last``) are only asked when
+   what the others found doesn't look like it. By number they are asked with the others.
 4. Results are merged across sources (:func:`dedupe_candidates`), ranked
    (:func:`rank_candidates`), cut to ``limit``, and the best few lacking a synopsis are
    described by sources that can (:class:`DescriptionSource`).
@@ -43,6 +44,8 @@ from shelf.metadata.wikidata import WikidataSource
 
 logger = logging.getLogger(__name__)
 
+GRACE = 2.0  # seconds that the others get once one source knows the number
+SURE_ENOUGH = 0.6  # with a lower score the sources of the last resort are asked too
 MAX_ISBNS = 2  # spine text rarely holds more than one book's ISBN (10 and 13 forms)
 
 type SourceCall = Callable[[MetadataSource], Awaitable[list[BookCandidate]]]
@@ -70,8 +73,12 @@ class MetadataResolver:
         describe_top: int = 1,
         fill_in_search: bool = True,
         source_priority: Sequence[str] = DEFAULT_SOURCE_PRIORITY,
+        last: Sequence[MetadataSource] = (),
+        grace: float = GRACE,
     ) -> None:
         self._sources = list(sources)
+        self._last = list(last)
+        self._grace = grace
         self._limit = limit
         self._min_score = min_score
         self._source_timeout = source_timeout
@@ -102,6 +109,12 @@ class MetadataResolver:
         if not candidates and query.has_text():
             strategy = "search"
             candidates = await self._call_all("search", _searching(query), failures)
+            if self._last and not any(
+                (c.score or 0.0) >= SURE_ENOUGH for c in rank_candidates(query, candidates)
+            ):
+                candidates += await self._call_all(
+                    "search", _searching(query), failures, self._last
+                )
         ranking_query = query.model_copy(update={"isbn": isbns[0]}) if isbns else query
         merged = dedupe_candidates(candidates, source_priority=self._source_priority)
         ranked = [
@@ -123,13 +136,18 @@ class MetadataResolver:
         return extract_isbns(query.free_text)[:MAX_ISBNS] if query.free_text else []
 
     async def _isbn_phase(self, isbns: list[str], failures: dict[str, str]) -> list[BookCandidate]:
-        per_source = await asyncio.gather(
-            *(self._call_one(s, "by_isbn", _by_isbns(isbns), failures) for s in self._sources)
-        )
+        asked = [
+            asyncio.create_task(self._call_one(s, "by_isbn", _by_isbns(isbns), failures))
+            for s in (*self._sources, *self._last)
+        ]
+        per_source = await self._first_and_more(asked)
+        for source, task in zip((*self._sources, *self._last), asked, strict=True):
+            if not task.done():
+                failures.setdefault(source.name, "slower than another one that knows it")
         found = [c for results in per_source for c in results]
         if not found or not self._fill_in_search:
             return found
-        silent = [s for s, results in zip(self._sources, per_source, strict=True) if not results]
+        silent = [s for s, results in zip(self._sources, per_source, strict=False) if not results]
         silent = [s for s in silent if s.name not in failures]
         best = rank_candidates(BookQuery(isbn=isbns[0]), found)[0]
         follow_up = BookQuery(title=best.title, author=next(iter(best.authors), None))
@@ -139,11 +157,34 @@ class MetadataResolver:
         enrich = [c for results in extra for c in results if any(same_work(c, f) for f in found)]
         return found + enrich
 
+    async def _first_and_more(
+        self, asked: Sequence[asyncio.Task[list[BookCandidate]]]
+    ) -> list[list[BookCandidate]]:
+        """What each source answered. Once one of them knows the book, a slow one isn't waited
+        for much longer."""
+        waiting = set(asked)
+        try:
+            while waiting and not any(t.done() and t.result() for t in asked):
+                _, waiting = await asyncio.wait(waiting, return_when=asyncio.FIRST_COMPLETED)
+            if waiting:
+                await asyncio.wait(waiting, timeout=self._grace)
+            return [t.result() if t.done() else [] for t in asked]
+        finally:
+            for task in asked:
+                task.cancel()
+
     async def _call_all(
-        self, label: str, call: SourceCall, failures: dict[str, str]
+        self,
+        label: str,
+        call: SourceCall,
+        failures: dict[str, str],
+        sources: Sequence[MetadataSource] | None = None,
     ) -> list[BookCandidate]:
         results = await asyncio.gather(
-            *(self._call_one(s, label, call, failures) for s in self._sources)
+            *(
+                self._call_one(s, label, call, failures)
+                for s in (self._sources if sources is None else sources)
+            )
         )
         return [c for result in results for c in result]
 

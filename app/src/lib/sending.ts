@@ -187,6 +187,9 @@ export const tidy = (scan: Id) => drop(scan, (s) => Boolean(s.id));
 /** Somebody left this photo out of the scan. */
 export const forget = (scan: Id, capture: Id) => drop(scan, (s) => s.id === capture);
 
+/** Nothing of this scan is kept, so its photos aren't either. */
+export const throwAway = (scan: Id) => drop(scan, () => true);
+
 /** The photos that came too late aren't needed any more. */
 export const leaveOut = (scan: Id) => drop(scan, (s) => Boolean(s.late));
 

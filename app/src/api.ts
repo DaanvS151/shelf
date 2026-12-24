@@ -26,7 +26,9 @@ export type EntryType =
   | 'not_seen'
   | 'corrected'
   | 'to_review'
-  | 'needs_photo';
+  | 'needs_photo'
+  /** Not a book after all: somebody said so. */
+  | 'prop';
 
 /** One line of a scan report. */
 export interface ScanEntry {
@@ -40,6 +42,8 @@ export interface ScanEntry {
   from?: Id;
   /** A second copy of a book we already had. */
   again?: boolean;
+  /** Our copy that stood in this very place, when the question is whether this is still that one. */
+  stood?: Id;
 }
 
 /** One thing in a photo of a shelf: where it is, as parts of the photo's size, and what it was read as. */
@@ -71,6 +75,8 @@ export interface Capture {
   left?: boolean | null;
   /** The model at home isn't on, or in the preview there is no connection. The photo is read as soon as there is. */
   waiting?: boolean | null;
+  /** The scan was stopped before this photo was read. */
+  stopped?: boolean | null;
   /** In the answer to `placePhoto`: the scan it is in now. */
   scan?: Id;
 }
@@ -81,7 +87,8 @@ export interface Scan {
   started: string;
   finished?: string | null;
   photos: number;
-  counts: Partial<Record<EntryType | 'unchanged', number>>;
+  /** Of the books on the photos: what became of them, and `far` those in a wide photo that were too far away to tell. */
+  counts: Partial<Record<EntryType | 'unchanged' | 'far', number>>;
   shelves: Id[];
   overview: boolean;
   /** Photos that couldn't be used. */
@@ -283,6 +290,8 @@ export const api = {
   placePhoto: (scan: Id, capture: Id, shelf?: Id | null, hand?: boolean) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf, hand }),
   dropPhoto: (scan: Id, capture: Id) => remove(`/api/scans/${scan}/photos/${capture}`),
   finishScan: (id: Id) => post<Scan>(`/api/scans/${id}/finish`),
+  /** Stops it, wherever it is. What was read is kept and put in its place, or all of it is thrown away. */
+  stopScan: (id: Id, keep: boolean) => post<Scan>(`/api/scans/${id}/stop`, { keep }),
   undoScan: (id: Id) => post(`/api/scans/${id}/undo`),
 
   /** Looks once more at the spines on this shelf that have no name. It answers at once; what it finds comes with the library. */
@@ -305,7 +314,7 @@ export const api = {
   /** How a bookcase looks in its room now, for the first screen; `of` says what stands on it. */
   keepView: (unit: Id, time: 'day' | 'evening', photo: Blob, of: string) => json(`/api/units/${unit}/view/${time}`, { method: 'PUT', body: form({ photo, of }) }),
 
-  lens: (what: { photo?: Blob; isbn?: string; wanted?: Id }, signal?: AbortSignal) =>
+  lens: (what: { photo?: Blob; isbn?: string; /** A barcode nobody knew, of the book whose front is in this photo. */ number?: string; wanted?: Id }, signal?: AbortSignal) =>
     send<{ books: Verdict[]; seconds: number }>('/api/lens', what, signal),
 
   /** What this person looked up, the latest first. */

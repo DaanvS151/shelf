@@ -38,6 +38,7 @@ from tests.virtual_shelf import (
     FakeRouter,
     VBook,
     VirtualShelf,
+    adds_up,
     build_house,
     row,
 )
@@ -142,7 +143,7 @@ class Home:
         capture = scans.add_photo(scan, photo, compartment_id=uuid.UUID(self.left))
         await scans.process_photo(capture)
         assert scans.request_finish(scan)
-        scans.settle(scan)
+        adds_up(scans.settle(scan))
         return scan
 
 

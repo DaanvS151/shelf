@@ -5,7 +5,7 @@ import { sortable, type Library } from '../data/library';
 import { heldIn, type Copy, type Id } from '../data/types';
 import { isSame } from './same';
 import { named } from './subject';
-import { inTheRoom, numbers, plural, volumeNumber } from './text';
+import { inTheRoom, isbnIn, numbers, plural, volumeNumber } from './text';
 
 export interface Told {
   head: string;
@@ -56,6 +56,12 @@ function doubts(v: Verdict, library: Library): Pick<Told, 'doubt' | 'hint'> {
   return unread ? { doubt: `${unread} of your books ${unread === 1 ? 'isn’t' : 'aren’t'} recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}` } : {};
 }
 
+/** Both numbers are known, and they differ. A book in several editions has a number for each. */
+const isOther = ({ book }: Verdict, copies: Copy[]) => {
+  const isbn = isbnIn(String(book?.isbn ?? ''));
+  return Boolean(isbn) && copies.length > 0 && copies.every((c) => c.isbn && isbnIn(c.isbn) !== isbn);
+};
+
 export function tell(v: Verdict, library: Library): Told {
   const copies = (v.copies ?? []).flatMap((id) => library.copies.get(id) ?? []);
   // A book that is lent keeps its place, but that is not where it is.
@@ -67,7 +73,7 @@ export function tell(v: Verdict, library: Library): Told {
     const more = copies.length > 1 ? `You have ${copies.length} copies. ` : '';
     const own = v.as ? `You have ${v.title} under another title, ${v.as}.` : `You have ${v.title}.`;
     const each = copies.length > 1 && v.work ? library.book(v.work) : undefined;
-    const line = [v.as && `Yours is called ${v.as}`, (each && copiesLine(each).replace(/^\d+ copies[:,] /, '')) ?? where ?? 'No place yet'].filter(Boolean).join(' · ') || undefined;
+    const line = [v.as && `Yours is called ${v.as}`, isOther(v, copies) && 'Yours is another edition', (each && copiesLine(each).replace(/^\d+ copies[:,] /, '')) ?? where ?? 'No place yet'].filter(Boolean).join(' · ') || undefined;
     return { head: copies.length > 1 ? `You have ${copies.length} copies` : 'You have it', line, tone: 'have', say: `${own} ${more}${aloud}` };
   }
   if (v.verdict === 'inside') {

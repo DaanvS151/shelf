@@ -36,7 +36,13 @@ from shelf.services.house import NewUnit, add_unit, keep_view, remove_unit
 from shelf.services.in_hand import book_of, in_hand, is_placed, other_shelf
 from shelf.services.lens import own
 from shelf.services.library_view import LibraryView
-from shelf.services.scans import ScanError, UnknownPlaceError, open_photo, what_stops_undo
+from shelf.services.scans import (
+    STOPPED,
+    ScanError,
+    UnknownPlaceError,
+    open_photo,
+    what_stops_undo,
+)
 from shelf.services.snapshot import question_for_the_app
 from shelf.storage import FileKind
 
@@ -142,12 +148,17 @@ def scan_card(db: Session, scan: ScanSession, view: LibraryView | None = None) -
 
 def _capture_card(p: Capture, seen: Sequence[Detection] = ()) -> dict[str, Any]:
     waits = p.status == CaptureStatus.QUEUED and (p.error or "").startswith("LocalModelUnavailable")
+    stopped = p.status == CaptureStatus.FAILED and p.error == STOPPED
+    error = None
+    if p.status == CaptureStatus.FAILED:
+        error = "Something went wrong at home while I was reading it"
+    if stopped:
+        error = "You stopped before it was read"
     return {
         "id": str(p.id),
         "status": p.status.value,
-        "error": "Something went wrong at home while I was reading it"
-        if p.status == CaptureStatus.FAILED
-        else None,
+        "error": error,
+        "stopped": stopped or None,
         "waiting": waits or None,  # for the model at home
         "image": p.image,
         "width": p.width,
@@ -356,6 +367,22 @@ async def finish(scan_id: uuid.UUID, services: ServicesDep, visitor: VisitorDep)
     with services.sessions() as db:
         _scan(db, visitor, scan_id)
     await services.jobs.finish_scan(scan_id)
+    with services.sessions() as db:
+        return scan_card(db, db.get_one(ScanSession, scan_id))
+
+
+class Stop(BaseModel):
+    keep: bool  # what was read, or nothing of it
+
+
+@router.post("/scans/{scan_id}/stop")
+async def stop(
+    scan_id: uuid.UUID, body: Stop, services: ServicesDep, visitor: VisitorDep
+) -> dict[str, Any]:
+    """Break it off halfway."""
+    with services.sessions() as db:
+        _scan(db, visitor, scan_id)
+    await services.jobs.stop_scan(scan_id, visitor.user_id, body.keep)
     with services.sessions() as db:
         return scan_card(db, db.get_one(ScanSession, scan_id))
 

@@ -232,3 +232,27 @@ async def test_a_synopsis_that_cannot_be_had_costs_nothing_else():
     result = await soon(asked.resolve_detailed(BookQuery(title="Dune")))
     assert titles(result.candidates) == ["Dune"]
     assert result.candidates[0].description is None
+
+
+# --------------------------------------------------------------- the last resort
+
+
+async def test_the_last_resort_is_only_asked_when_the_others_find_nothing_like_it():
+    first = Site("openlibrary", book("Dune", HERBERT))
+    last = Site("googlefeed", book("Twyfelbos", "François Loots"), book("Dune", HERBERT))
+    ask = resolver(first, last=[last])
+    assert titles(await ask.resolve(BookQuery(title="Dune", author=HERBERT))) == ["Dune"]
+    assert last.asked == []
+    assert titles(await ask.resolve(BookQuery(title="Twyfelbos"))) == ["Twyfelbos"]
+
+
+async def test_a_number_is_answered_by_whoever_knows_it_without_waiting_for_the_others():
+    known = book("Twyfelbos", "François Loots", isbn13=[ISBN])
+    slow = Site("openlibrary", trouble="hangs")
+    ask = MetadataResolver([slow], last=[Site("googlefeed", known)], grace=0.01)
+    assert titles(await soon(ask.resolve(BookQuery(isbn=ISBN)))) == ["Twyfelbos"]
+
+
+async def test_a_number_nobody_knows_is_no_book():
+    ask = resolver(Site("openlibrary", trouble="down"), last=[Site("googlefeed")])
+    assert await soon(ask.resolve(BookQuery(isbn=ISBN))) == []

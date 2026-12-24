@@ -651,7 +651,7 @@ class _Bringing:
         self.db.flush()
 
     def _entry_here(self, entry: dict[str, Any]) -> dict[str, Any]:
-        named = ("compartment", "copy", "placement", "from")
+        named = ("compartment", "copy", "placement", "from", "stood")
         return {k: str(self._id(v)) if k in named else v for k, v in entry.items() if v is not None}
 
     def _put_together(

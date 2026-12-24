@@ -97,7 +97,7 @@ export class Looking {
     if (!kept) {
       this.clear();
       this.talk(false);
-    }
+    } else if (!this.look) this.unseen = false;
     return kept;
   }
 
@@ -156,6 +156,18 @@ export class Looking {
     this.set(undefined);
   };
 
+  /** It isn't the book that was found behind its barcode. The front of it says which one it is, and that counts from then on. */
+  mistaken = () => this.unknown(this.look?.code);
+
+  /** Nobody knows which book has this number, so the next photo is of the front of it. */
+  unknown = (code?: string) => {
+    this.clear();
+    this.loose = code;
+    [this.about, this.left] = [aboutOf(), Date.now()];
+    this.unseen = true; // the screen that opens keeps the number
+    this.listeners.forEach((tell) => tell());
+  };
+
   /** A new photo, or a barcode with what the camera saw then. */
   async see(what: { photo?: Blob; isbn?: string }, view?: Blob) {
     const { signal } = this.start();
@@ -205,7 +217,7 @@ export class Looking {
   private numbered(books: Verdict[]): Verdict[] {
     const { loose } = this;
     const { code } = this.look!;
-    this.loose = code && !books.length && !this.wanted ? code : undefined;
+    this.loose = books.length || this.wanted ? undefined : (code ?? loose);
     if (!loose || code || books.length !== 1 || !books[0].book) return books;
     return [{ ...books[0], book: { ...books[0].book, isbn: loose } }];
   }
@@ -213,7 +225,7 @@ export class Looking {
   private async read(signal: AbortSignal) {
     try {
       // With a barcode that no catalogue knows, the cover itself is read.
-      const { books } = await api.lens({ isbn: this.look?.code, photo: this.look?.photo, wanted: this.wanted }, signal);
+      const { books } = await api.lens({ isbn: this.look?.code, number: this.look?.code || this.wanted ? undefined : this.loose, photo: this.look?.photo, wanted: this.wanted }, signal);
       if (signal.aborted) return;
       this.unseen = !this.told;
       this.set({ ...this.look!, books: this.numbered(books) });

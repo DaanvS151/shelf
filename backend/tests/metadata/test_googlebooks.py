@@ -5,7 +5,12 @@ import logging
 import pytest
 
 from shelf.metadata.base import BookQuery, InMemoryCache, MetadataSourceError
-from shelf.metadata.googlebooks import GOOGLE_BOOKS_URL, GoogleBooksSource
+from shelf.metadata.googlebooks import (
+    GOOGLE_BOOKS_URL,
+    GOOGLE_FEED_URL,
+    GoogleBooksSource,
+    GoogleFeedSource,
+)
 
 VOLUMES = f"{GOOGLE_BOOKS_URL}/volumes"
 KEY = "not-a-real-key"
@@ -83,3 +88,65 @@ async def test_the_key_is_sent_but_not_kept_with_the_answer(router, client, colo
     # Without the key it is still the same question, so the kept answer serves.
     assert await GoogleBooksSource(client, cache=kept).search(dune) == with_key
     assert len(router.requests) == 1
+
+
+# ------------------------------------------------------------- the feed that needs no key
+
+FEED = f"{GOOGLE_FEED_URL}/volumes"
+SKULP = "9781485300694"
+
+
+def entry(title: str, *numbers: str, **more: str) -> dict:
+    """An entry as the feed writes it (the shape is that of a real answer)."""
+    said = {name: [{"$t": text}] for name, text in more.items()}
+    titles = [{"$t": t} for t in title.split(" | ")]
+    names = [{"$t": "an-id"}, *({"$t": f"ISBN:{n}"} for n in numbers)]
+    return {
+        "title": {"type": "text", "$t": titles[0]["$t"]},
+        "link": [
+            {
+                "rel": "http://schemas.google.com/books/2008/thumbnail",
+                "href": "http://books.google.com/books/content?id=an-id&img=1",
+            }
+        ],
+        "dc$title": titles,
+        "dc$identifier": names,
+        **{f"dc${name}": values for name, values in said.items()},
+    }
+
+
+def feed(router, *entries: dict) -> None:
+    router.json("GET", FEED, {"feed": {"openSearch$totalResults": {"$t": "0"}, "entry": entries}})
+
+
+async def test_the_feed_knows_a_book_by_its_number(router, client):
+    more = {"creator": "Hennie Aucamp", "date": "2014-05", "language": "af"}
+    feed(router, entry("Skulp [Afrikaans] | verse", "1485300694", SKULP, **more))
+    (book,) = await GoogleFeedSource(client).by_isbn("978-1-4853-0069-4")
+    assert (book.title, book.subtitle, book.authors) == ("Skulp", "verse", ["Hennie Aucamp"])
+    assert (book.publish_year, book.languages, book.isbn13) == (2014, ["af"], [SKULP])
+    assert book.cover_url == "https://books.google.com/books/content?id=an-id&img=1"
+    assert router.requests[0].url.params["q"] == f"isbn:{SKULP}"
+
+
+async def test_a_book_with_another_number_is_not_the_one(router, client):
+    feed(router, entry("Another Book", "9780552124751"), entry("No Number"))
+    assert await GoogleFeedSource(client).by_isbn(SKULP) == []
+    feed(router, entry("Another Book", "9780552124751"))
+    assert await GoogleFeedSource(client).by_isbn(SKULP) == []
+
+
+async def test_the_only_answer_counts_when_it_gives_no_number(router, client):
+    feed(router, entry("Eeu"))
+    (book,) = await GoogleFeedSource(client).by_isbn(SKULP)
+    assert (book.title, book.isbn13) == ("Eeu", [SKULP])
+
+
+async def test_the_feed_without_an_answer(router, client):
+    router.json("GET", FEED, {"feed": {"openSearch$totalResults": {"$t": "0"}}})
+    source = GoogleFeedSource(client)
+    assert await source.by_isbn(SKULP) == []
+    assert await source.search(BookQuery(title="Twyfelbos", author="François Loots")) == []
+    assert (
+        router.requests[-1].url.params["q"] == "intitle:Twyfelbos inauthor:François inauthor:Loots"
+    )

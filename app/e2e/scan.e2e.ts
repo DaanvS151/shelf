@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Locator, Page } from '@playwright/test';
-import { choosePhoto, choosePhotos, expect, menu, myShelves, openBook, searchBox, test, whereabouts } from './house';
+import { atHome, choosePhoto, choosePhotos, expect, menu, myShelves, openBook, searchBox, test, whereabouts } from './house';
 
 test('a shelf is scanned with a photo, the report tells what changed, and it can be undone', async ({ phone }) => {
   await myShelves(phone);
@@ -13,6 +13,7 @@ test('a shelf is scanned with a photo, the report tells what changed, and it can
   await expect(phone.getByRole('heading', { name: '1 book recognised', level: 1 })).toBeVisible({ timeout: 60_000 });
   await expect(phone.getByRole('link', { name: 'Piranesi' })).toContainText('Recognised');
   await expect(phone.getByRole('link', { name: 'Emma' })).toContainText('Not there any more');
+  await expect(phone.getByText("6 books in this scan: 1 recognised, 5 were there already. 1 book isn't there any more.")).toBeVisible();
 
   await phone.getByRole('button', { name: 'Undo this scan' }).tap();
   await phone.getByRole('button', { name: 'Yes, undo it' }).tap();
@@ -145,6 +146,111 @@ test.describe(() => {
     await phone.getByRole('button', { name: 'Read it in a new scan' }).tap();
     await expect(phone.getByRole('button', { name: /^Photo: \d/ })).toBeVisible({ timeout: 60_000 });
   });
+});
+
+/** Asks to stop. What is tapped at once after it counts as the second half of a double tap (lib/taps.ts). */
+async function stopScan(phone: Page) {
+  await phone.getByRole('button', { name: 'Stop this scan' }).tap();
+  await expect(phone.getByRole('dialog', { name: 'Stop this scan?' })).toBeVisible();
+  await phone.waitForTimeout(500);
+}
+
+/** How many photos of the latest scan have been read. */
+async function photosRead(phone: Page): Promise<number> {
+  const [{ id }] = await (await phone.request.get('/api/scans')).json();
+  const scan = await (await phone.request.get(`/api/scans/${id}`)).json();
+  return scan.captures.filter((c: { status: string }) => c.status === 'done').length;
+}
+
+test('a scan is stopped halfway: what was read is kept, and the rest is read later or not at all', async ({ phone }) => {
+  await myShelves(phone);
+  await phone.getByRole('button', { name: 'Start scanning' }).tap();
+  await expect(phone.getByRole('button', { name: 'Stop this scan' })).toHaveCount(0);
+  await choosePhotos(phone.getByText('Choose photos'), 'left-shelf-later', 'slow-shelf');
+  await expect.poll(() => photosRead(phone), { timeout: 60_000 }).toBe(1);
+  await phone.getByRole('button', { name: 'Done' }).tap();
+  await expect(phone.getByRole('heading', { name: '1 of 2 photos read' })).toBeVisible();
+  await stopScan(phone);
+  const sheet = phone.getByRole('dialog', { name: 'Stop this scan?' });
+  await expect(sheet).toContainText('6 books read so far, on 1 of 2 photos. Do you want to keep them?');
+  await sheet.getByRole('button', { name: 'Close' }).tap(); // no, it goes on
+  await expect(phone.getByRole('heading', { name: '1 of 2 photos read' })).toBeVisible();
+  await phone.waitForTimeout(500);
+  await stopScan(phone);
+  await sheet.getByRole('button', { name: 'Keep what was read' }).tap();
+
+  await expect(phone.getByRole('heading', { name: '1 book recognised', level: 1 })).toBeVisible({ timeout: 30_000 });
+  await expect(phone.getByRole('heading', { name: "1 photo wasn't read" })).toBeVisible();
+  const scans = async () => (await (await phone.request.get('/api/scans')).json()) as { status: string; overview: boolean; photos: number }[];
+  const before = (await scans()).length;
+  await phone.getByRole('button', { name: 'Read it now' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Reading your photo' })).toBeVisible();
+  await stopScan(phone);
+  await expect(sheet).toContainText('Nothing has been read yet. Do you want to keep the photo for later?');
+  await sheet.getByRole('button', { name: 'Throw this scan away' }).tap();
+  await expect(phone.getByRole('status')).toContainText('This scan is thrown away');
+  await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible();
+  await expect(phone.getByRole('link', { name: 'Reading your photos' })).toHaveCount(0);
+  expect(await scans()).toHaveLength(before); // that of the photo is not among them
+  await openBook(phone, 'Piranesi');
+});
+
+test.describe(() => {
+  test.use({ forgiven: /409/ }); // the photo that comes after it
+  test('a scan is thrown away while its photos are still being sent, and none of it comes back', async ({ phone }) => {
+    let go = () => {};
+    const stopped = new Promise<void>((done) => (go = done));
+    let sent = 0;
+    await phone.route('**/api/scans/*/photos', async (route) => {
+      if (++sent === 2) await stopped;
+      await route.continue().catch(() => {});
+    });
+    await myShelves(phone);
+    const before = await (await phone.request.get('/api/scans')).json();
+    await phone.getByRole('button', { name: 'Start scanning' }).tap();
+    await choosePhotos(phone.getByText('Choose photos'), 'left-shelf-later', 'right-shelf');
+    await expect.poll(() => photosRead(phone), { timeout: 60_000 }).toBe(1);
+    await phone.getByRole('button', { name: 'Done' }).tap(); // it waits for the last photo
+    await stopScan(phone);
+    await phone.getByRole('button', { name: 'Throw this scan away' }).tap();
+    await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible();
+    go();
+    await phone.waitForTimeout(1500);
+    await phone.reload();
+    await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible();
+    await expect(phone.getByRole('link', { name: /on their way|too late|isn't done yet/ })).toHaveCount(0);
+    expect(await (await phone.request.get('/api/scans')).json()).toEqual(before);
+    expect((await atHome(phone, 'Emma')).copies).toHaveLength(1);
+  });
+});
+
+test.describe(() => {
+  test.use({ forgiven: /503/ }); // no signal
+  test('without a connection a scan can’t be stopped, and it says so', async ({ phone }) => {
+    await myShelves(phone);
+    await phone.getByRole('button', { name: 'Start scanning' }).tap();
+    await choosePhoto(phone.getByText('Choose photos'), 'slow-shelf');
+    await phone.route('**/api/scans/*/stop', (route) => route.fulfill({ status: 503 }));
+    await stopScan(phone);
+    await phone.getByRole('button', { name: 'Throw this scan away' }).tap();
+    await expect(phone.getByRole('dialog').getByRole('alert')).toContainText('No connection, so the scan couldn’t be stopped');
+    await phone.unroute('**/api/scans/*/stop');
+    await phone.getByRole('button', { name: 'Throw this scan away' }).tap();
+    await expect(phone.getByRole('heading', { name: 'Scan shelves' })).toBeVisible();
+  });
+});
+
+test('a question that is left for later counts as done for now, and can be answered after all', async ({ phone }) => {
+  await phone.goto('/review');
+  await expect(phone.getByText('1 to go')).toBeVisible();
+  await phone.getByRole('button', { name: 'Later' }).tap();
+  await expect(phone.getByRole('heading', { name: '1 book left for later' })).toBeVisible();
+  await expect(phone.getByText(/to go/)).toHaveCount(0);
+  await phone.waitForTimeout(500);
+  await phone.getByRole('button', { name: 'Check it now' }).tap();
+  await expect(phone.getByText('1 to go')).toBeVisible();
+  await phone.getByRole('button', { name: "Yes, that's it" }).tap();
+  await expect(phone.getByText('1 book checked. Thank you.')).toBeVisible();
 });
 
 test('a double tap answers one question, not the next one as well', async ({ phone }) => {

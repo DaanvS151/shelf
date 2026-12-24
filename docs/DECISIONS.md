@@ -183,8 +183,12 @@ lost phone can be signed out. Lost: passwords, and letting in everybody on the h
 ## D24. Open sources for book data
 
 Open Library and Wikidata may be asked without a key, and what they say may be kept. Wikidata knows
-the order of a series, which is what finding gaps needs. Lost: Google Books, whose data isn't open;
-an adapter was written, but it isn't connected.
+the order of a series, which is what finding gaps needs. Google Books isn't open data, so it is not a
+source for the library as a whole. It is only asked when somebody waits with a barcode or a title,
+because it knows many South African books that Open Library doesn't: of 17 numbers that were tried,
+Open Library knew about 8 and the two together 15. It goes through a public feed that needs no key,
+and that Google may close one day; then everything works as it did without it. Lost: the official
+interface, which refuses nearly every question without a key.
 
 ## D25. Real sizes from books of a known edition
 

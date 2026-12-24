@@ -15,7 +15,9 @@ import { answered, applied, clear, difference, pictures, recall, remember, save,
 import { choices } from './choices';
 import { canSearch, claude, explain, listed } from './claude';
 import { bothWays, load, sheet } from './image';
-import { check, look, smaller } from './lens';
+import { check } from '../lib/have';
+import { publisherOf } from '../lib/text';
+import { look, smaller } from './lens';
 import * as looks from './looks';
 import { inTheClub, type ClubAsked } from './club';
 import { theirTaste } from './taste';
@@ -283,9 +285,10 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const isbn = word('isbn');
       const photo = file('photo');
       const read = photo && (() => look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined));
+      const number = word('number');
       const books = isbn ? await barcode(isbn, library, photo, read) : ((await read?.()) ?? []);
       // Looking for a book of ours on a shelf is no question about a book. The answer counts, also when it can't be kept.
-      if (books.length && !word('wanted')) await looks.keep(books, isbn, photo).catch(() => undefined);
+      if (books.length && !word('wanted')) await looks.keep(books, isbn ?? (books.length === 1 ? number : undefined), photo).catch(() => undefined);
       return json({ books, seconds: (performance.now() - started) / 1000 });
     }
     case 'GET looks':
@@ -306,6 +309,10 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST scans':
       if (!id) return json(scans.start());
       if (part === 'finish') return json(scans.finish(id));
+      if (part === 'stop') {
+        if (!scans.has(id)) await answered();
+        return json(await scans.stop(id, body.keep === true));
+      }
       if (part === 'undo') return json((await scans.undo(id), {}));
       if (last === 'shelf') return json(scans.place(id, sub, (body.shelf as Id | null) ?? undefined, body.hand === true));
       // A photo that goes on after a reload may be of a scan that wasn't kept, or that the account knows.
@@ -325,6 +332,8 @@ async function barcode(isbn: string, library: Library, photo?: Blob, read?: () =
   const copy = library.data.copies.find((c) => c.isbn === isbn);
   const book = copy && library.book(copy.work);
   if (book) return [check({ title: book.work.title, authors: book.authors.map((a) => a.name), series: [] }, library)];
+  const before = await looks.behind(isbn);
+  if (before) return [check(found({ title: before.title, authors: before.authors, ...before.book, isbn }), library)];
   let trouble: unknown;
   const [first] = await numbered(isbn, photo).catch((error: unknown) => ((trouble = error), []));
   if (first) return [check(found({ ...first.raw, isbn }), library)];
@@ -363,8 +372,8 @@ async function numbered(isbn: string, photo?: Blob): Promise<Candidate[]> {
     `Which book has ISBN ${isbn}? ` +
       (image
         ? 'The photo shows the book with that barcode. If its own title can be read there, on the back, the spine or in the text about it, that is the answer and you search for nothing. The name of a series or publisher is not a title, and neither are other books that are advertised.\n' +
-          `Otherwise search the web for the number together with the name you can read, such as "Penguin ${isbn}", and then for "${isbn} book". Put nothing else from the photo in a search.\n`
-        : `Search the web for "${isbn} book", and then for the number alone.\n`) +
+          `Otherwise search the web for the number together with the name you can read, such as "${publisherOf(isbn) ?? 'Penguin'} ${isbn}", and then for "${isbn} book". Put nothing else from the photo in a search.\n`
+        : `Search the web for "${[isbn, publisherOf(isbn) ?? 'book'].join(' ')}", and then for the number alone.\n`) +
       'Leave out quotation marks. Shops, publishers and libraries have the number on the page of the book, or in its address. Give the one book that they show with exactly this number, with its full title (and the grade, level or volume), without a shop’s own additions such as "(Paperback)". Where pages differ, take what most of them say. Another book of the same series with another number is not the one. If no page shows this number after four searches, there is no match.',
     { images: image && [image], web: true },
   );

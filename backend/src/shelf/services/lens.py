@@ -21,7 +21,7 @@ from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
 from shelf.domain.types import BookCandidate
 from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
-from shelf.metadata.isbn import to_isbn13
+from shelf.metadata.isbn import publisher_of, to_isbn13
 from shelf.metadata.matching import (
     DERIVATIVE,
     author_similarity,
@@ -90,10 +90,15 @@ class LensService:
         return answers
 
     async def check_isbn(
-        self, isbn: str, view: LibraryView, photo: bytes | None = None
+        self,
+        isbn: str,
+        view: LibraryView,
+        photo: bytes | None = None,
+        before: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """A scanned barcode, and perhaps the photo it was in. Empty when nobody knows it.
 
+        ``before`` is what was found behind this number an earlier time (``looks.by_number``).
         A number that is in no catalogue is looked for in the photo first, and then on the web,
         if there is a model that can. The number stays with the book, also when the record that
         was found is of another edition.
@@ -105,13 +110,15 @@ class LensService:
         isbn13 = to_isbn13(isbn)
         if isbn13 is None:
             return [] if photo is None else await self.look(photo, view)
-        known = await self._known_isbn(isbn13, view)
+        known = await self._known_isbn(isbn13, view, before)
         if known:
             return [_numbered(answer, isbn13) for answer in known]
         return await self._unknown_isbn(isbn13, view, photo)
 
-    async def _known_isbn(self, isbn13: str, view: LibraryView) -> list[dict[str, Any]]:
-        """From our own shelves or the catalogue."""
+    async def _known_isbn(
+        self, isbn13: str, view: LibraryView, before: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
+        """From our own shelves, from an earlier time or from the catalogues."""
         for copy in view.snapshot["copies"]:
             if copy.get("isbn") == isbn13:
                 work = view.works[copy["work"]]
@@ -119,13 +126,21 @@ class LensService:
                     title=work["title"], authors=view.author_names(work["id"]), confidence=1
                 )
                 return await self.check([book], view)
+        if before:
+            book = LensBook(title=before["title"], authors=before["authors"], confidence=1)
+            record = {**_as_read(before), **before.get("book", {}), "isbn": None}
+            return await self.check([book], view, known=[BookCandidate.model_validate(record)])
         try:
             async with asyncio.timeout(CATALOGUE_PATIENCE):
-                found = await self.resolver.resolve(BookQuery(isbn=isbn13), limit=1)
+                found = await self.resolver.resolve(BookQuery(isbn=isbn13), limit=5)
         except TimeoutError:
             found = []
         if not found:
             return []
+        its = [c for c in found if isbn13 in c.isbn13]
+        if any(_is_another(its[0], c) for c in its[1:]):
+            logger.info("the catalogues don't agree about ISBN %s", isbn13)
+            return []  # a wrong book is worse than none
         top = found[0]
         book = LensBook(title=top.title, authors=top.authors, isbn=isbn13, confidence=1)
         return await self.check([book], view, known=[top])
@@ -146,7 +161,7 @@ class LensService:
                 trouble = exc
         its = [b for b in seen if _may_have(b, isbn13)]
         if len(its) != 1:
-            its = await self._on_the_web(isbn13, beside)
+            its = await self._on_the_web(isbn13, beside or publisher_of(isbn13))
         if its:
             # That number leads nowhere in the catalogue, but the title may.
             book = its[0].model_copy(update={"isbn": None})
@@ -602,6 +617,12 @@ def _numbered(answer: dict[str, Any], isbn13: str) -> dict[str, Any]:
 def _may_have(book: LensBook, isbn13: str) -> bool:
     """With another number it is another book. One that was misread says nothing."""
     return to_isbn13(book.isbn) in (None, isbn13)
+
+
+def _is_another(a: BookCandidate, b: BookCandidate) -> bool:
+    """Two records of one number that can't be of the same book. By the same writer, it may be a
+    title in another language."""
+    return title_similarity(a.title, b.title) < 0.5 and not _same_writer(a.authors, b.authors)
 
 
 AN_EDITION = re.compile(

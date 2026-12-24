@@ -37,6 +37,7 @@ export function follow(id: Id) {
     if (scan && scan.status !== 'processing') {
       followed.delete(id);
       if (scan.status === 'open' || address() === page) return;
+      if (scan.status === 'undone') return; // somebody threw it away
       set(scan);
       // On these pages it stands at the top.
       if (!['/', '/scan'].includes(address())) toast(outcome(scan), { news: page, action: { label: 'See it', run: () => go(page) } });

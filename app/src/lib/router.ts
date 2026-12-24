@@ -25,6 +25,7 @@ const PATHS: [pattern: string, name: string][] = [
   ['/review', 'review'],
   ['/taste', 'taste'],
   ['/lens', 'lens'],
+  ['/lens/type', 'typed'],
   ['/ask', 'ask'],
   ['/librarians', 'librarians'],
   ['/more', 'more'],

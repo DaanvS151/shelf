@@ -3,7 +3,7 @@
  * services/scans.py, domain/diff.py and pipeline/compartment.py), in short: a thing on two photos is
  * one thing, every book is the copy that stood nearest, and a photo only tells about what it shows.
  */
-import type { EntryType, Scan, ScanEntry } from '../api';
+import type { Scan, ScanEntry } from '../api';
 import { fold, type Library } from '../data/library';
 import { heldIn, type Box, type Id, type Item, type Point, type Snapshot } from '../data/types';
 import { ASKEW, bounds, sizeOf } from '../lib/geometry';
@@ -172,12 +172,14 @@ class Settlement {
     this.assign();
     for (const stand of this.stands.values()) this.sameThings(stand);
     const placed: Item[] = [];
+    let books = 0; // as they were put in their places: what was read as a box may be a book we know
     for (const [id, stand] of this.stands) {
       const here: Item[] = [];
       const loose = new Set<Item>();
       for (const sight of stand.sights) {
         const item = this.place(id, sight);
         here.push(item);
+        if (item.kind === 'book') books++;
         if (sight.guess) loose.add(item);
         await this.breathe();
       }
@@ -202,28 +204,30 @@ class Settlement {
     const close = [...this.stands.values()].flatMap((s) => s.sights.filter((x) => !x.object));
     const far = await this.fromAfar(who, new Set(close.map((s) => s.who)));
     for (const s of close) this.homeless.delete(s.who);
-    const counts: Partial<Record<EntryType | 'unchanged', number>> = { unchanged: this.unchanged };
+    const counts: Scan['counts'] = { unchanged: this.unchanged + far.known };
     for (const { type } of this.entries) counts[type] = (counts[type] ?? 0) + 1;
-    return { counts, shelves, entries: this.entries, books: close.length + far, note: this.note() };
+    if (far.books > far.known) counts.far = far.books - far.known;
+    return { counts, shelves, entries: this.entries, books: books + far.books, note: this.note() };
   }
 
   /**
    * From a photo of the whole bookcase we only learn which books are where they were. It misses too
    * much, and is too far away, to put anything in another place or to say that it has gone.
    */
-  private async fromAfar(who: Map<Seen, Id>, close: Set<Id | undefined>): Promise<number> {
-    const far = new Map<unknown, Id | undefined>();
+  private async fromAfar(who: Map<Seen, Id>, close: Set<Id | undefined>): Promise<{ books: number; /** So many of them are where they were. */ known: number }> {
+    const far = new Set<unknown>();
+    let known = 0;
     for (const view of this.wide) {
       const things = thingsOn(view, who).filter((t) => !t.object && !(t.who && close.has(t.who)));
       const lie = await onUnit(this.before, view.shelf, things, [view.width, view.height], this.breathe);
       for (const { who, box } of things) {
         if (who && far.has(who)) continue;
-        far.set(who ?? box, who);
+        far.add(who ?? box);
         const copies = (who && this.before.book(who)?.copies) || [];
-        if (lie && copies.some((c) => c.status === 'on_shelf' && isNear(this.before.placeOf(c), onto(lie, box)))) this.unchanged++;
+        if (lie && copies.some((c) => c.status === 'on_shelf' && isNear(this.before.placeOf(c), onto(lie, box)))) known++;
       }
     }
-    return far.size;
+    return { books: far.size, known };
   }
 
   private note(): string | undefined {
@@ -610,7 +614,7 @@ class Settlement {
   private doubted(item: Item, { book, text, confidence }: Sight, copy: Copy): Item {
     const { id } = this.before.placeOf(copy)!;
     const work = this.before.works.get(copy.work)!;
-    this.entries.push({ type: 'to_review', compartment: item.shelf, placement: id, title: work.title });
+    this.entries.push({ type: 'to_review', compartment: item.shelf, placement: id, title: work.title, stood: copy.id });
     const asked = { title: work.title, authors: this.shelf.namesOf(work), year: work.year, raw: { title: work.title, work_id: work.id } };
     return { ...item, id, copy: copy.id, question: { candidate: asked, options: [candidate(book!)], confidence, why: `${work.title} stood here. The spine now reads "${line(text || book!.title)}".` } };
   }
