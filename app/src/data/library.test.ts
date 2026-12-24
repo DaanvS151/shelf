@@ -215,6 +215,16 @@ describe('search', () => {
     expect(shelf.volumeOn({ ...shelf.items.get('i')!, id: 'other' })).toBeUndefined();
   });
 
+  it('doesn’t take half a topic for the title that was typed', () => {
+    const two = books(['Mort', 'Terry Pratchett'], ['Romeo and Juliet', 'William Shakespeare']);
+    const shelf = library({ ...two, works: [two.works![0], { ...two.works![1], subjects: ['Mortal enemies', 'Drama'] }] });
+    const titles = (typed: string) => shelf.search(typed).map((hit) => hit.kind === 'book' && hit.book.work.title);
+    expect(titles('mort')).toEqual(['Mort']);
+    expect(titles('mortal')).toEqual(['Romeo and Juliet']);
+    expect(titles('morta')).toEqual(['Romeo and Juliet']); // nothing goes by that name
+    expect(titles('dram')).toEqual(['Romeo and Juliet']);
+  });
+
   it('says why something was found when its title doesn’t show it', () => {
     const { works, authors, copies } = books(['The Iliad and the Odyssey', 'Homer'], ['The Odyssey', 'Homer'], ['Mort', 'Terry Pratchett']);
     const shelf = library({

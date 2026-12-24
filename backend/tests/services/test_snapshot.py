@@ -243,6 +243,17 @@ def test_topics_are_readable():
     ]
 
 
+def test_topics_are_in_english():
+    listed = [
+        "Conflicto entre generaciones",
+        "Drama",
+        "Roman américain",
+        "Romance",
+        "Life in France",
+    ]
+    assert tidy_subjects(listed) == ["Drama", "Romance", "Life in France"]
+
+
 def test_what_the_catalogue_has_much_about_is_well_known(home):
     with home.sessions.begin() as db:
         db.get_one(Work, uuid.UUID(home.copy("Beloved")["work"])).subjects = [

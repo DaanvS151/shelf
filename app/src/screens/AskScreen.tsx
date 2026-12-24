@@ -514,7 +514,7 @@ function starters(library: Library, room: Persona[]): string[] {
   const series = gaps.length ? gaps[day % gaps.length] : undefined;
   const someone = room[day % room.length];
   return [
-    room.length > 1 ? 'Which book here should everybody read once?' : 'Something short for tonight',
+    room.length > 1 ? 'Which book here should everybody read once?' : 'Something short that is really good',
     book && `Is *${plain(book.work.title)}* any good?`,
     room.length > 1 ? `${someone.called}, which book would you give a friend?` : 'Which of my books have I forgotten about?',
     series && `What are we missing from *${plain(series.name)}*?`,

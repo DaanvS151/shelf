@@ -36,7 +36,7 @@ export const PERSONAS: Persona[] = [
     is: 'she',
     called: 'Nell',
     line: 'Ran a second-hand bookshop for years. Quick and honest.',
-    sample: "If you want something short for tonight, take The Old Man and the Sea. It's about a hundred pages, so you can finish it before bed.",
+    sample: "If you want something short, take The Old Man and the Sea. It's about a hundred pages, and nobody has ever told me they gave up on it.",
     cloth: '#8d2620',
     voice: { like: WOMAN, rate: 1.05, pitch: 1 },
   },

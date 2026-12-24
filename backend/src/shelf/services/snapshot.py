@@ -818,6 +818,14 @@ _SUBJECT_NOISE = re.compile(
 WELL_KNOWN = 40
 
 
+# The catalogue has the same topics in Spanish, French and more, and some of them aren't in English.
+_FOREIGN = re.compile(
+    r"[áéíóúñçàèêëöüäß]|\b(?:conflicto|cuentos|enemistad|novela|roman|lectures et|signes)\b"
+    r"|\w (?:entre|de|del|du|des|et|y|und|der) \w",
+    re.IGNORECASE,
+)
+
+
 def tidy_subjects(subjects: Iterable[Any]) -> list[str]:
     """A handful of readable topics out of Open Library's long, noisy list."""
     out: list[str] = []
@@ -827,7 +835,7 @@ def tidy_subjects(subjects: Iterable[Any]) -> list[str]:
         key = subject.lower()
         if not 3 < len(subject) < 32 or _SUBJECT_NOISE.search(subject) or key in seen:
             continue
-        if any(key in s or s in key for s in seen):
+        if _FOREIGN.search(subject) or any(key in s or s in key for s in seen):
             continue
         seen.add(key)
         out.append(subject[0].upper() + subject[1:])

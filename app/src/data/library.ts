@@ -682,6 +682,10 @@ export class Library {
         fuzzy: (term) => (term.length > 7 ? 2 : term.length > 3 || (term.length > 2 && main.length > 1) ? 1 : false),
       });
     }
+    // Half a topic is no reason beside a name that has the word: "mort" is Mort, and not whatever is about mortality.
+    const only = (r: (typeof found)[number], field: string) => Object.values(r.match).every((fields) => fields.every((one) => one === field));
+    if (found.some((r) => Object.values(r.match).some((fields) => fields.some((field) => named.includes(field)))))
+      found = found.filter((r) => !only(r, 'subjects') || Object.keys(r.match).every((term) => terms.some((either) => either.includes(term))));
     const has = (word: string) => found.some((r) => r.terms.some((t) => t.startsWith(word)));
     const meant = terms.map((either) => either.find(has) ?? either[0]);
     const hits = this.asSets(this.inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), meant.join(' ')))
