@@ -1979,9 +1979,6 @@ li.is-marked .chip {
 details.more--tall > summary {
   padding: 12px 0;
 }
-.sets.sets--below {
-  margin-top: 14px;
-}
 .switch.switch--first {
   padding-top: 0;
   border-top: 0;

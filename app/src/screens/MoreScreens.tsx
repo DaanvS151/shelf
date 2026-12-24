@@ -186,7 +186,7 @@ function More({ library }: { library: Library }) {
         {PREVIEW && (
           <Section title="This preview">
             <p>Claude reads the photos and answers as the librarians here, on your own Claude account. The real app will run at home with its own AI model. Only you can see what you change here.</p>
-            <div className="sets sets--below">
+            <div className="sets">
               {wrong}
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
             </div>
