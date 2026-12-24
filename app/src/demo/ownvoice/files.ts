@@ -7,7 +7,7 @@ export interface List {
   engine: { quick: File; plain: File };
   known: File;
   parts: (File & { at: number; sound?: boolean })[];
-  voices: File & { who: Record<string, [at: number, frames: number]> };
+  voices: File & { who: Record<string, [at: number, frames: number, says?: Record<string, string>]> };
 }
 
 const NAME = 'own-voice';

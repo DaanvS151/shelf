@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { passages, Pieces } from './tokens';
+import sounds from '../../../../backend/src/shelf/voices/clips/sounds.json';
+import { passages, Pieces, spelled } from './tokens';
 import known from './tokens.fixture.json';
 
 /** What sherpa-onnx makes of sentences as the librarians say them, with only the pieces that occur in them. */
@@ -50,4 +51,12 @@ describe('a long text', () => {
     ['Read the Οδύσσεια 😀👍🏽 by Homer.', 'Read the by Homer.'],
     ['£5 for naïve Zoë.', '£5 for naïve Zoë.'],
   ])('%s', (text, said) => expect(passages(text)).toEqual([said]));
+});
+
+describe('a name in the spelling that sounds right', () => {
+  it.each([
+    [sounds.everybody, 'I like Vimes, and Vimes’s boots.', 'I like Vymes, and Vymes’s boots.'],
+    [sounds.atticus, "I'd ask. I’d say it in my mind, I think: Iris isn't I.", "Ah'd ask. Ah'd say it in mah mind, Ah think: Iris isn't Ah."],
+    [{}, 'I, Claudius', 'I, Claudius'],
+  ])('%#', (says, text, read) => expect(spelled(text, says as Record<string, string>)).toBe(read));
 });

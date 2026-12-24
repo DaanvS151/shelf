@@ -23,13 +23,13 @@ Each is one clip in `backend/src/shelf/voices/clips`, named after the librarian.
 
 None of them is a recording of a person saying these words. [VoxCPM2](https://github.com/OpenBMB/VoxCPM) by
 OpenBMB (weights Apache 2.0) spoke a few sentences of ours with somebody's voice and accent as its example,
-and with a direction such as "tired, unhurried, a long pause before the last remark". The examples come from
+and with a direction such as "gruff, matter-of-fact, dry and suspicious". The examples come from
 collections that allow this. Nobody in them was asked to play a librarian, and none is an actor known from
 the part.
 
-What was changed afterwards is the same for everybody: cut to about ten seconds, the rumble of the room below
-60 Hz (105 Hz for the high voices) taken out, and made 8 to 35% slower at the same pitch, because the small
-model speaks faster than its clip.
+What was changed afterwards is the same for everybody: cut to about ten seconds, and the rumble of the room below
+60 Hz (105 Hz for the high voices) taken out. Four were made 10% faster, and Vimes 4% slower. His voice was also
+made hoarse, by a program that weakens every second beat of the vocal cords. The person from London doesn't sound like that.
 
 A line for everybody, or the tests fail.
 
@@ -38,9 +38,9 @@ A line for everybody, or the tests fail.
 | `plain` | Speaker p254 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Englishman | CC BY 4.0 |
 | `nell` | Speaker p280 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: a Frenchwoman | CC BY 4.0 |
 | `elizabeth` | Speaker p276 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Englishwoman | CC BY 4.0 |
-| `vimes` | Midlands Bedfordshire Dialect, who gave their voice in Kyutai's [voice donations](https://huggingface.co/kyutai/tts-voices): a man with an English accent | CC0 |
+| `vimes` | Speaker p243 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: a man from London | CC BY 4.0 |
 | `gandalf` | gmaskell92, who gave their voice in Kyutai's [voice donations](https://huggingface.co/kyutai/tts-voices): a man with an English accent | CC0 |
-| `atticus` | Bobby McFern, who gave their voice in Kyutai's [voice donations](https://huggingface.co/kyutai/tts-voices): a man with an American accent | CC0 |
+| `atticus` | Nobody: an old judge from Mississippi described in words | - |
 | `nemo` | Speaker p251 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Indian man | CC BY 4.0 |
 | `granny` | Speaker p267 of [VCTK](https://doi.org/10.7488/ds/2645), University of Edinburgh: an Englishwoman | CC BY 4.0 |
 | `ramotswe` | Speaker 6206 of [SLR32](https://www.openslr.org/32/), North-West University and Google: a Setswana woman | CC BY-SA 4.0 |

@@ -25,6 +25,10 @@ const LIST_MARK = /(?:^|(?<=[.!?:;] ))[-–—•] /g;
 const FIRST_WORD = /^(?![^\p{L}\p{N}]?(?:Mrs?|Ms|Dr|St|Prof)\.)([^\p{L}\p{N}]?\p{L}{2,})[.!](?=\s)/u;
 const SHORT_START = /^([^.,!?;:…–—]{1,30}?)(?:\s*[:;–—]|\s+-)+(?=\s)/;
 
+const WORD = /[\p{L}\p{M}]+(?:['’](?:d|ll|m|ve)(?![\p{L}\p{M}]))?/gu;
+/** The text as the model should read it aloud, as `spelled` in pocket.py does. "Vimes" it says like "memes". */
+export const spelled = (text: string, says: Record<string, string>): string => text.replace(WORD, (word) => says[word.replace('’', "'")] ?? word);
+
 /** What is said in one go each, as many whole sentences as fit: with a capital and a full stop, or the model drops the first word or garbles the last. */
 export function passages(text: string): string[] {
   const parts: string[] = [];

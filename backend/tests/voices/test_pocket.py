@@ -12,6 +12,7 @@ from shelf.voices.pocket import (  # noqa: E402
     AFTER,
     AFTER_A_CLIP,
     BEFORE,
+    CLIPS,
     FRAME,
     LEAD,
     LONGEST_CLIP,
@@ -21,8 +22,8 @@ from shelf.voices.pocket import (  # noqa: E402
     clip,
     passages,
     rested,
-    rests,
-    unhurried,
+    sounds,
+    spelled,
 )
 
 MODEL = Path(os.environ.get("SHELF_VOICE_MODEL_DIR", "data/pocket-tts"))
@@ -146,24 +147,21 @@ def test_who_waits_before_they_begin_is_heard_sooner():
         assert np.array_equal(sound, np.pad(word, (LEAD, AFTER)))
 
 
-def test_who_takes_their_time_is_silent_for_longer_between_two_sentences(tmp_path):
-    word, breath = np.full(5000, 0.2, np.float32), np.full(2000, 0.001, np.float32)
-    rest = np.full(12000, 0.002, np.float32)
-    said = np.concatenate([rest, word, breath, word, rest, word, rest])
+def test_a_name_is_read_in_the_spelling_that_sounds_right(tmp_path):
+    (tmp_path / "sounds.json").write_text(
+        """{"everybody": {"Vimes": "Vymes"}, "atticus": {"I": "Ah", "I'd": "Ah'd", "my": "mah"}}"""
+    )
+    others, atticus = (sounds(tmp_path / f"{who}.wav") for who in ("jo", "atticus"))
+    assert others["Vimes"] == "Vymes" and "I" not in others
+    assert spelled("I am Vimes\u2019s boots, Vimes.", others) == "I am Vymes\u2019s boots, Vymes."
+    said = "I'd ask Vimes. I\u2019d say it in my mind, I think: Iris isn't I."
+    heard = "Ah'd ask Vymes. Ah'd say it in mah mind, Ah think: Iris isn't Ah."
+    assert spelled(said, atticus) == heard
 
-    def spoken(times, pieces):
-        return np.concatenate([*unhurried(iter(np.array_split(said, pieces)), times)])
-
-    assert np.array_equal(spoken(1, 7), said)
-    for pieces in (1, 7, 40):
-        slow = spoken(1.5, pieces)
-        assert len(slow) == len(said) + 6000  # only the one between two words, not a breath
-        assert np.count_nonzero(slow == np.float32(0.002)) == 3 * 12000 + 6000
-    assert len(spoken(100, 7)) == len(said) - 12000 + round(1.3 * RATE)
-
-    (tmp_path / "rests.json").write_text('{"vimes": 1.5}')
-    assert [rests(tmp_path / f"{who}.wav") for who in ("vimes", "jo")] == [1.5, 1]
-    assert rests(tmp_path / "elsewhere/vimes.wav") == 1
+    # The names in ours count for a clip of the owner too.
+    assert sounds(tmp_path / "elsewhere/atticus.wav") == sounds(CLIPS / "jo.wav")
+    (tmp_path / "sounds.json").write_text("[]")
+    assert sounds(tmp_path / "jo.wav")["Vimes"] == "Vymes"
 
 
 def test_a_clip_without_a_sound_is_refused(tmp_path):
