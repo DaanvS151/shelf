@@ -352,7 +352,7 @@ function Invite({ library }: { library: Library }) {
 /** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
-  const nameless = library.data.items.filter((i) => i.kind === 'book' && !i.copy);
+  const nameless = library.unread;
   const guesses = nameless.filter((i) => i.question?.candidate).length;
   const gaps = library.gaps;
   const aside = library.aside;
