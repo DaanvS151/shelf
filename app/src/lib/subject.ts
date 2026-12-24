@@ -100,8 +100,10 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
   const series = library.seriesWith(work.id).map((s) => {
     const main = s.volumes.filter((v) => !v.extra);
     const at = s.volumes.find((v) => v.work === work.id);
-    const missing = main.filter((v) => !heldIn(v)).map((v) => v.title);
-    return `Series: ${s.name}${at?.position ? `, number ${at.position}` : ''}. ${main.length - missing.length} of ${main.length} are here${missing.length ? `; missing: ${missing.slice(0, 8).join(', ')}` : ''}.`;
+    const { probably, missing: absent } = library.stock(s);
+    const missing = absent.map((v) => v.title);
+    const perhaps = main.filter((v) => probably.has(v)).map((v) => v.title);
+    return `Series: ${s.name}${at?.position ? `, number ${at.position}` : ''}. ${main.filter(heldIn).length} of ${main.length} are here${perhaps.length ? `; probably here too, not confirmed: ${perhaps.join(', ')}` : ''}${missing.length ? `; missing: ${missing.slice(0, 8).join(', ')}` : ''}.`;
   });
   const inside = copies.filter((c) => c.work !== work.id).map((c) => `It is in a collection: ${library.works.get(c.work)?.title}.`);
   const contents = copies.flatMap((c) => (c.work === work.id ? (c.contents ?? []) : [])).flatMap((id) => (id !== work.id && library.works.get(id)?.title) || []);
@@ -158,13 +160,13 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const series = library.series.get(id);
     if (!series) return undefined;
     const run = runOf(series);
-    const missing = run.filter((v) => !heldIn(v));
+    const { have, probably, missing } = library.stock(series);
     const volume = (v: (typeof run)[number]) => {
       const held = heldIn(v);
-      return `${v.position ? `${v.position}. ` : ''}${v.title}${held ? ` [book:${held}]` : ', NOT HERE'}${library.reading(held ?? '')?.status === 'read' ? ', read' : ''}`;
+      return `${v.position ? `${v.position}. ` : ''}${v.title}${held ? ` [book:${held}]` : probably.has(v) ? ', PROBABLY HERE, not confirmed' : ', NOT HERE'}${library.reading(held ?? '')?.status === 'read' ? ', read' : ''}`;
     };
     return {
-      key, title: series.name, line: missing.length ? `${run.length - missing.length} of ${run.length} on your shelves` : `All ${run.length} on your shelves`,
+      key, title: series.name, line: have < run.length ? `${have} of ${run.length} on your shelves` : `All ${run.length} on your shelves`,
       questions: ['Where do I start?', ...(missing.length ? ['Which one should I look for next?'] : []), 'Is it worth reading to the end?'],
       is: `the series ${series.name}`,
       more: [`Its volumes: ${run.slice(0, 80).map(volume).join('; ')}.`],

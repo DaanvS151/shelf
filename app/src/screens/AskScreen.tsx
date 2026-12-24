@@ -12,7 +12,7 @@ import { Written } from '../components/Slips';
 import { answeredAt, Loaned, Mentioned, Noted, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
-import { heldIn, type Id } from '../data/types';
+import type { Id } from '../data/types';
 import { keep } from '../lib/keep';
 import { toldIn } from '../lib/loans';
 import { nameOf, persona, personaOf, portrait, useRoom, type Persona } from '../lib/persona';
@@ -515,8 +515,8 @@ function starters(library: Library, room: Persona[]): string[] {
   const known = library.owned.filter((b) => b.work.about && b.work.cover);
   const book = known.length ? known[(day * 7) % known.length] : undefined;
   const gaps = library.data.series.filter((s) => {
-    const missing = s.volumes.filter((v) => !v.extra && !heldIn(v)).length;
-    return missing > 0 && missing < s.volumes.length;
+    const { have, missing } = library.stock(s);
+    return have > 0 && missing.length > 0;
   });
   const series = gaps.length ? gaps[day % gaps.length] : undefined;
   const someone = room[day % room.length];

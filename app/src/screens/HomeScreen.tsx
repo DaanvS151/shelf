@@ -5,11 +5,12 @@ import { AddBook } from '../components/AddBook';
 import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
 import { Host } from '../components/Faces';
 import { Hero } from '../components/Hero';
+import { SeriesFound } from '../components/Lacking';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
-import { sortable, type Book, type Hit, type Library, type Place } from '../data/library';
+import { sortable, type Book, type Found, type Hit, type Library, type Place } from '../data/library';
 import type { Item, Series, Volume } from '../data/types';
 import { useStore } from '../data/store';
 import { bounds, sizeOf } from '../lib/geometry';
@@ -19,6 +20,8 @@ import { mayInvite, round, save, tellThem } from '../lib/taste';
 import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
 import { wished } from '../lib/wishes';
+import { listsFor } from '../lib/lists';
+import { countLine } from '../lib/stock';
 import { brief, capital, plural, volumeNumber } from '../lib/text';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
@@ -169,10 +172,36 @@ const FEW = 3;
 let unfolded = '';
 
 /** Drawn again when there are other hits, not with every letter. */
-const Results = memo(function Results({ library, found: { hits, perhaps }, text }: { library: Library; found: { hits: Hit[]; perhaps: boolean }; text: string }) {
+const Results = memo(function Results({ library, found: { hits: all, perhaps, series }, text }: { library: Library; found: Found; text: string }) {
   const [open, setOpen] = useState(unfolded);
   const unknown = library.unread.length;
-  if (!hits.length) {
+  const lists = useMemo(() => listsFor(text, library), [text, library]);
+  const ways = lists.length > 0 && (
+    <div className="wides">
+      {lists.map(({ name, line, to }) => (
+        <Link key={to} to={to} className="wide">
+          <span>
+            {name} <small>{line}</small>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+      ))}
+    </div>
+  );
+  // What is missing from the series they typed stands together, on the card of that series.
+  const hits = series ? all.filter((hit) => !(hit.kind === 'missing' && hit.series === series)) : all;
+  if (!all.length && ways) {
+    return (
+      <div className="results">
+        {ways}
+        <div className="results__on">
+          <p className="hint">Not the one you mean?</p>
+          <WaysOn library={library} text={text} />
+        </div>
+      </div>
+    );
+  }
+  if (!all.length) {
     return (
       <Empty title={`Nothing found for “${text}”`}>
         {unknown > 0 && (
@@ -184,17 +213,26 @@ const Results = memo(function Results({ library, found: { hits, perhaps }, text 
       </Empty>
     );
   }
-  const numbered = numbersOf(library, hits);
+  const numbered = numbersOf(library, all);
   const lacking = hits.filter((hit) => hit.kind === 'missing');
   const missing = new Set(lacking.map((hit) => sortable(hit.volume.title)));
   const oneSeries = lacking.length > 1 && new Set(lacking.map((hit) => hit.series)).size === 1; // then they said which one
   const end = hits.findLastIndex((hit) => hit.kind !== 'missing') + 1 + FEW;
   const folded = open === text || hits.length < end + FEW ? 0 : hits.length - end;
+  // A book that is called what they typed comes before the series of that name.
+  const named = series && hits[0]?.kind === 'book' && sortable(hits[0].book.work.title) === sortable(text) ? hits[0].book : undefined;
+  const card = series && <SeriesFound key={series.id} library={library} series={series} />;
+  const isPart = (book: Book) => Boolean(series && library.seriesWith(book.work.id).includes(series));
   return (
     <div className="results">
+      {ways}
+      {!named && card}
       {perhaps && <h2 className="results__perhaps">Perhaps {hits.length > 1 ? 'one of these' : 'this one'}</h2>}
       {hits.slice(0, hits.length - folded).map((hit) => {
-        if (hit.kind === 'book') return <BookRow key={hit.book.work.id} book={hit.book} number={numbered.get(hit.book)} why={hit.why} />;
+        if (hit.kind === 'book') {
+          const row = <BookRow key={hit.book.work.id} book={hit.book} number={numbered.get(hit.book)} why={hit.holds || !isPart(hit.book) ? hit.why : undefined} />;
+          return hit.book === named ? [row, card] : row;
+        }
         if (hit.kind === 'missing') {
           const n = hit.volume.number;
           return (
@@ -447,13 +485,11 @@ function Front({ library }: { library: Library }) {
         <Section title="Books to look out for" more={gaps.length > 0 && <Link to="/series">All series</Link>}>
           {gaps.length > 0 && (
             <div className="gaps">
-              {gaps.slice(0, 6).map(({ series, have, missing }) => (
+              {gaps.slice(0, 6).map(({ series }) => (
                 <Link key={series.id} to={`/series/${series.id}`} className="gap">
                   <VolumeShelf library={library} series={series} limit={12} />
                   <b>{series.name}</b>
-                  <span>
-                    {have} of {have + missing.length}
-                  </span>
+                  <span>{countLine(library, series)}</span>
                 </Link>
               ))}
             </div>

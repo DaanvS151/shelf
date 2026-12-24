@@ -3,7 +3,7 @@ import MiniSearch, { type SearchOptions } from 'minisearch';
 import { unlean } from '../lib/geometry';
 import { isbnIn } from '../lib/text';
 import { volumeOf } from '../lib/written';
-import { heldIn } from './types';
+import { heldIn, runOf } from './types';
 import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Memory, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
 
 export interface Book {
@@ -23,14 +23,35 @@ export interface Writer {
   books: Book[];
 }
 
+/** What says that a book is probably at home, though nobody has confirmed it: a spine that reads like it, or a book of ours that has it on its spine or inside it. */
+export type Sign = { item: Item; copy?: undefined } | { copy: Copy; item?: undefined };
+
+/** A series on our shelves: how many of its volumes are there, which probably are, and which aren't. */
+export interface Stock {
+  have: number;
+  /** Side stories too; the others count only the numbered run. */
+  probably: Map<Volume, Sign>;
+  missing: Volume[];
+}
+
 /** `why` it was found, when its title and its writer don't show that. */
 export type Hit =
-  | { kind: 'book'; book: Book; why?: string }
+  /** `holds`: the volume of a series that is probably in it. */
+  | { kind: 'book'; book: Book; why?: string; holds?: { series: Series; volume: Volume } }
   /** Part of a series we collect, but not on the shelves. */
   | { kind: 'missing'; series: Series; volume: Volume }
   | { kind: 'wish'; wish: Wish }
   /** Something on a shelf that has not been identified, or an ornament with how many more of its kind stand there. */
   | { kind: 'unknown'; item: Item; more: number; why?: string };
+
+/** `perhaps`: none of it is what was typed, it only comes close. `certain`: a volume that was asked for by its number. */
+export interface Found {
+  hits: Hit[];
+  perhaps: boolean;
+  certain?: boolean;
+  /** The series that was typed, and nothing else. */
+  series?: Series;
+}
 
 interface Doc {
   id: string;
@@ -40,6 +61,8 @@ interface Doc {
   series: string;
   subjects: string;
   spine: string;
+  /** What is known of our own: its language, who has it, and what was noted. */
+  own: string;
 }
 
 export interface Place {
@@ -67,7 +90,7 @@ export const words = (text: string) => fold(text).replace(/&/g, ' and ').split(/
 /** Small words people leave out, or put in, when they type a title from memory. */
 const SMALL = new Set(['the', 'a', 'an', 'and', 'by', 'of', 'in', 'die', 'en', 'n', 'van', 'deur']);
 /** "J. R. R. Tolkien" is typed as "jrr tolkien". */
-const initials = (name: string) => fold(name).replace(/[^\p{L} ]+/gu, ' ').match(/(?<=^| )\p{L}(?: +\p{L})+(?= |$)/gu)?.map((run) => run.replaceAll(' ', '')).join(' ') ?? '';
+export const initials = (name: string) => fold(name).replace(/[^\p{L} ]+/gu, ' ').match(/(?<=^| )\p{L}(?: +\p{L})+(?= |$)/gu)?.map((run) => run.replaceAll(' ', '')).join(' ') ?? '';
 /** What somebody says around the words that count: "that book about a boy who has a dog". */
 const CHAT = new Set([...SMALL, ...'about who whom whose that this those there their which what when where why how with without for from into on at to is are was were be been has have had do does did one some something somebody someone i my me we our you your he she it its him her his they them not no or but as if book books novel story read'.split(' ')]);
 /** The part of a word that stays: "dogs" and "dog", "stories" and "story". */
@@ -96,6 +119,25 @@ function spelled(n: number): string {
 
 /** A title in numbers, in words. */
 export const inWords = (title: string) => (/^\d{1,5}$/.test(title.trim()) ? spelled(Number(title)) : title);
+
+/** What a series is called besides its name. */
+const RUN = new Set(['series', 'trilogy', 'saga', 'cycle', 'sequence', 'chronicles', 'chronicle', 'book', 'books', 'novel', 'novels', 'reeks']);
+const NTH = String.raw`(?:(?:book|volume|vol|part|number|no|nr|boek|deel|nommer)\b\.?\s*)?#?(\d{1,3}(?:\.\d)?)`;
+/** "Wheel of Time 6", "wheel of time, book 6", "witcher #3". */
+const NAME_NTH = new RegExp(String.raw`^(.*\p{L}.*?)[\s,:-]+${NTH}$`, 'iu');
+/** "Book 6 of the Wheel of Time". */
+const NTH_OF_NAME = new RegExp(String.raw`^${NTH}\s+(?:of|in|van|uit)\s+(.*\p{L}.*)$`, 'iu');
+
+/** A language in English and in itself, for whoever types "Dutch", "Nederlands" or "Nederlandse". */
+const languageIn = (code: string, said: string) => {
+  try {
+    return new Intl.DisplayNames(said, { type: 'language', fallback: 'none' }).of(code) ?? '';
+  } catch {
+    return '';
+  }
+};
+/** What the books in this language are called: "Afrikaans". A dictionary can be "en/af". */
+const languages = (copies: Copy[]) => [...new Set(copies.flatMap((c) => c.language?.split(/[^a-z-]+/i).filter(Boolean) ?? []))].map((code) => ({ name: languageIn(code, 'en'), own: languageIn(code, code) })).filter((l) => l.name);
 
 /** The words of a title that matter: "The Hound, and Other Stories" is "hound". */
 const telling = (title: string) =>
@@ -343,29 +385,48 @@ export class Library {
       .sort((a, b) => order(a) - order(b));
   }
 
+  private readonly stocks = new Map<Series, Stock>();
+  /** What we have of a series and what we lack. Wherever the app says that a volume is missing, it is by this. */
+  stock(series: Series): Stock {
+    const known = this.stocks.get(series);
+    if (known) return known;
+    const run = runOf(series);
+    const probably = new Map<Volume, Sign>();
+    for (const volume of series.volumes) {
+      const sign = heldIn(volume) ? undefined : this.probably(volume.title, this.writersOf(series, volume));
+      if (sign) probably.set(volume, sign);
+    }
+    const stock = { have: run.filter(heldIn).length, probably, missing: run.filter((v) => !heldIn(v) && !probably.has(v)) };
+    this.stocks.set(series, stock);
+    return stock;
+  }
+
+  private lacking?: ({ series: Series } & Stock)[];
   /** Series we have part of, the nearly complete ones first. */
-  get gaps(): { series: Series; have: number; missing: Volume[] }[] {
-    return this.data.series
-      .map((series) => {
-        const main = series.volumes.filter((v) => !v.extra);
-        const missing = main.filter((v) => !heldIn(v));
-        return { series, have: main.length - missing.length, missing };
-      })
+  get gaps(): ({ series: Series } & Stock)[] {
+    return (this.lacking ??= this.data.series
+      .filter((s) => s.volumes.some((v) => !v.extra))
+      .map((series) => ({ series, ...this.stock(series) }))
       .filter((s) => s.have > 0 && s.missing.length > 0)
-      .sort((a, b) => score(b) - score(a));
+      .sort((a, b) => score(b) - score(a)));
   }
 
   /** The unread spines, and those of our books line by line, in the words that tell one title from another. */
-  private lettering?: { people: Set<string>; unread: { item: Item; lines: Line[] }[]; ours: { copy: Copy; names: string[]; lines: Set<string>; all: Set<string> }[] };
+  private lettering?: { people: Set<string>; unread: { item: Item; lines: Line[] }[]; saying: Map<string, { item: Item; lines: Line[] }[]>; ours: { copy: Copy; names: string[]; lines: Set<string>; all: Set<string> }[] };
   private get spines() {
-    return (this.lettering ??= {
+    if (this.lettering) return this.lettering;
+    const unread = this.data.items
+      .filter(isUnread)
+      .map((item) => {
+        const maybe = item.question?.candidate;
+        return { item, lines: [{ title: item.label }, { title: item.label?.replace(TAIL, '') }, { title: item.text && [item.label, item.text].filter(Boolean).join(' | ') }, { title: maybe?.title, by: maybe?.authors }, ...within(item).map((title) => ({ title, by: maybe?.authors }))].flatMap(({ title, by = [] }) => (title ? [{ line: telling(title), sorted: inAnyOrder(telling(title)), on: blocks(title), by }] : [])) };
+      });
+    const saying = new Map<string, typeof unread>();
+    for (const spine of unread) for (const word of new Set(spine.lines.flatMap(({ line, on }) => [line, ...on]).flatMap((l) => l.split(' ')))) push(saying, word, spine);
+    return (this.lettering = {
       people: new Set(this.data.authors.map((a) => telling(a.name))),
-      unread: this.data.items
-        .filter(isUnread)
-        .map((item) => {
-          const maybe = item.question?.candidate;
-          return { item, lines: [{ title: item.label }, { title: item.label?.replace(TAIL, '') }, { title: item.text && [item.label, item.text].filter(Boolean).join(' | ') }, { title: maybe?.title, by: maybe?.authors }, ...within(item).map((title) => ({ title, by: maybe?.authors }))].flatMap(({ title, by = [] }) => (title ? [{ line: telling(title), sorted: inAnyOrder(telling(title)), on: blocks(title), by }] : [])) };
-        }),
+      unread,
+      saying,
       ours: this.data.copies.map((copy) => {
         const { work, authors } = this.book(copy.work)!;
         const names = authors.map((a) => a.name);
@@ -389,15 +450,20 @@ export class Library {
     // When there is more on it than the title, or anybody can have written that, its writer has to be there too.
     const [sorted, anybodys] = [inAnyOrder(wanted), isAnybodys(wanted)];
     const same = ({ line, sorted: also, on, by }: Line) => agree(authors, by) && ((also === sorted && !anybodys) || ((authors.length ? theirs(line, by) : !anybodys) && isBlock(wanted, on, names)));
-    return this.spines.unread.find(({ lines }) => lines.some(same))?.item;
+    // Only a spine with its rarest word on it can be the one.
+    const { unread, saying } = this.spines;
+    const some = wanted.split(' ').filter((w) => !names.has(w)).map((w) => saying.get(w) ?? []);
+    const least = some.length ? some.reduce((few, those) => (those.length < few.length ? those : few)) : unread;
+    return least.find(({ lines }) => lines.some(same))?.item;
   }
 
   /** The volume missing from one of our series that this spine seems to be. */
   volumeOn(item: Item): Candidate | undefined {
-    for (const { series, missing } of this.gaps) {
-      const authors = this.writersOf(series);
-      const volume = missing.find((v) => this.reads(v.title, authors)?.id === item.id);
+    for (const series of this.data.series) {
+      const { have, probably } = this.stock(series);
+      const volume = have ? [...probably].find(([v, sign]) => !v.extra && sign.item?.id === item.id)?.[0] : undefined;
       if (!volume) continue;
+      const authors = this.writersOf(series, volume);
       const { title, year } = volume;
       const position = volume.position ?? volume.number?.toString();
       return { title, authors, year, raw: { source: 'catalog', title, authors, publish_year: year, series: [{ name: series.name, position }] } };
@@ -418,8 +484,16 @@ export class Library {
     if (wanted.length < 4) return undefined;
     if (isWriter(wanted, authors)) return this.spines.ours.find(({ copy, names }) => agree(authors, names) && isCollected(this.works.get(copy.work)!.title, names))?.copy;
     return this.spines.ours.find(
-      ({ names, lines, all }) => agree(authors, names) && (lines.has(wanted) || (each.length > 2 && each.every((w) => all.has(w)))),
+      ({ names, lines, all }) => (lines.has(wanted) || (each.length > 2 && each.every((w) => all.has(w)))) && agree(authors, names),
     )?.copy;
+  }
+
+  /** The one rule for what is probably at home; without a sign it isn't there, as far as we know. A book somebody named says more than a spine nobody confirmed. */
+  probably(title: string, authors: string[] = []): Sign | undefined {
+    const copy = this.titled(title, authors)?.copies[0] ?? this.resembles(title, authors);
+    if (copy) return { copy };
+    const item = this.reads(title, authors);
+    return item && { item };
   }
 
   /** An unread spine that gives away no more than who wrote it, or that it is a volume of their work. */
@@ -427,9 +501,14 @@ export class Library {
     return this.spines.unread.find(({ lines }) => authors.some((name) => lines.some(({ line }) => onlyBy(line, words(name)))))?.item;
   }
 
+  private byTitle?: Map<string, Book[]>;
   /** The book of ours that is called this. */
   titled(title: string, authors: string[]): Book | undefined {
-    return this.owned.find((b) => sortable(b.work.title) === sortable(title) && agree(authors, b.authors.map((a) => a.name)));
+    if (!this.byTitle) {
+      this.byTitle = new Map();
+      for (const book of this.owned) push(this.byTitle, sortable(book.work.title), book);
+    }
+    return this.byTitle.get(sortable(title))?.find((b) => agree(authors, b.authors.map((a) => a.name)));
   }
 
   /** Whether a book that is called this is on the wish list. */
@@ -437,9 +516,13 @@ export class Library {
     return this.data.wishlist.some((w) => sortable(w.title) === sortable(title) && agree(authors, w.authors ?? []));
   }
 
-  /** Who wrote the volumes of a series, as far as we have them. */
-  writersOf(series: Series): string[] {
-    return [...new Set(series.volumes.flatMap((v) => this.book(heldIn(v) ?? '')?.authors ?? []))].map((a) => a.name);
+  /** Who writes a series: whoever wrote all of what we have of it, so not the one who finished it. For one volume the list may say who did. */
+  writersOf(series: Series, volume?: Volume): string[] {
+    if (volume?.authors) return volume.authors;
+    const each = series.volumes.map((v) => this.book(heldIn(v) ?? '')?.authors.map((a) => a.name) ?? []).filter((by) => by.length);
+    const all = [...new Set(each.flat())];
+    const shared = all.filter((name) => each.every((by) => by.includes(name)));
+    return shared.length ? shared : all;
   }
 
   // ------------------------------------------------------------------- search
@@ -453,13 +536,52 @@ export class Library {
     return this.look(query, limit).hits;
   }
 
-  /** The same, and if that is nothing, what those words may be about. `perhaps`: none of it is what was typed, it only comes close. */
-  find(query: string, limit = 60): { hits: Hit[]; perhaps: boolean } {
+  /** The same, and if that is nothing, what those words may be about. */
+  find(query: string, limit = 60): Found {
     const found = this.look(query, limit);
     return found.hits.length ? found : { hits: this.about(query), perhaps: true };
   }
 
-  private look(query: string, limit: number): { hits: Hit[]; perhaps: boolean } {
+  /** The series that go by this name, or by part of it. `whole`: that is all of its name. */
+  private called(name: string, begun = false): { series: Series; whole: boolean }[] {
+    const bare = (text: string) => words(text).filter((w) => !SMALL.has(w) && !RUN.has(w));
+    const typed = bare(name);
+    if (!typed.length) return [];
+    const either = this.mended(typed);
+    return this.data.series.flatMap((series) => {
+      const those = bare(series.name);
+      const all = either.every((some, n) => some.some((w) => those.some((one) => one === w || (begun && n === either.length - 1 && one.startsWith(w)))));
+      return all && this.stock(series).have > 0 ? [{ series, whole: those.length === either.length }] : [];
+    });
+  }
+
+  /** The volumes that somebody names by their number in the series. */
+  private numbered(text: string): Hit[] {
+    const [after, before] = [NAME_NTH.exec(text), NTH_OF_NAME.exec(text)];
+    const [name, number] = after ? [after[1], Number(after[2])] : before ? [before[2], Number(before[1])] : [];
+    if (!name) return [];
+    const like = this.called(name).flatMap(({ series, whole }) => {
+      const volume = series.volumes.find((v) => v.number === number);
+      return volume ? [{ whole, hit: this.volumeHit(series, volume) }] : [];
+    });
+    const whole = like.filter((l) => l.whole);
+    return (whole.length ? whole : like).map((l) => l.hit);
+  }
+
+  /** The series that is meant by what was typed, when it can be no other. */
+  private seriesTyped(text: string, hits: Hit[]): Series | undefined {
+    const like = this.called(text, true).filter(({ series }) => series.volumes.some((v) => !v.extra));
+    const whole = like.find((l) => l.whole)?.series;
+    if (whole || like.length !== 1) return whole;
+    const [{ series }] = like;
+    const size = (line: string) => words(line).filter((w) => !SMALL.has(w) && !RUN.has(w)).length;
+    if (size(text) * 2 > size(series.name)) return series;
+    const isOfIt = (hit: Hit) => (hit.kind === 'missing' ? hit.series === series : hit.kind === 'book' && (this.seriesWith(hit.book.work.id).includes(series) || hit.holds?.series === series));
+    return hits.length > 1 && hits.every(isOfIt) ? series : undefined;
+  }
+
+  /** What goes by these words, in its title, its writer or its series, or in what else is known about it. */
+  look(query: string, limit = 60): Found {
     const text = query.trim();
     if (!text) return { hits: [], perhaps: false };
     const isbn = isbnIn(text);
@@ -469,12 +591,14 @@ export class Library {
     }
     this.index ??= this.buildIndex();
     const index = this.index;
+    const volumes = this.numbered(text);
+    if (volumes.length) return { hits: volumes, perhaps: false, certain: true };
     const typed = words(text);
     /** Each word, or one of the others it may stand for; the last perhaps by half. */
     const look = (terms: string[][], how: SearchOptions = {}) =>
       index.search(
         { combineWith: 'AND', queries: terms.map((queries, i) => ({ combineWith: 'OR', queries, prefix: i === terms.length - 1, ...how })) },
-        { boost: { title: 4, authors: 3, series: 2, subtitle: 1, spine: 0.6, subjects: 0.5 }, boostDocument: (id) => ({ b: 1, w: 0.7, s: 0.5, i: 0.4 })[String(id)[0]] ?? 1 },
+        { boost: { title: 4, authors: 3, series: 2, subtitle: 1, spine: 0.6, subjects: 0.5, own: 0.3 }, boostDocument: (id) => ({ b: 1, w: 0.7, s: 0.5, i: 0.4 })[String(id)[0]] ?? 1 },
       );
     // What was typed…
     let terms = typed.map((w) => [w]);
@@ -496,7 +620,8 @@ export class Library {
     const hits = this.asSets(this.inTurn(found.flatMap((r) => this.hit(String(r.id)) ?? []), meant.join(' ')))
       .slice(0, limit)
       .map((hit) => this.explained(hit, meant.filter((w) => !SMALL.has(w))));
-    return { hits, perhaps: !meant.every(has) };
+    const perhaps = !meant.every(has);
+    return { hits, perhaps, series: this.seriesTyped(text, hits) };
   }
 
   /** What there is to read about each book, to look for words that are in no title. Made when somebody first needs it. */
@@ -543,6 +668,7 @@ export class Library {
     const printed = (text: string) => `On the spine: ${text.replace(/[?\s]*\?{2}[?\s]*/g, ' … ').trim()}`;
     if (hit.kind === 'book') {
       const { work, byline, copies } = hit.book;
+      if (hit.holds) return hit;
       const volume = volumeOf(this, hit.book);
       if (volume) return { ...hit, why: `In ${volume.work.title}` };
       const series = this.seriesWith(work.id);
@@ -550,6 +676,9 @@ export class Library {
         [inside, [...copies.flatMap((c) => this.titlesIn(c)), ...series.flatMap((s) => s.volumes.flatMap((v) => (v.inside === work.id ? v.title : [])))]],
         [(name) => `Part of ${name}`, series.map((s) => s.name)],
         [(text) => text, work.subtitle ? [work.subtitle] : []],
+        [(name) => `Lent to ${name}`, copies.flatMap((c) => (c.status === 'lent' && c.loan ? [c.loan.to] : []))],
+        [(text) => `Your note: ${passage({ about: text }, typed.map(stem)) ?? text}`, [hit.book.mine?.notes ?? '', ...copies.map((c) => c.notes ?? '')]],
+        [(name) => `In ${name.split(' ')[0]}`, languages(copies).map((l) => `${l.name} ${l.own} ${l.own}e`)],
         [(subject) => `About: ${subject}`, work.subjects ?? []],
         [printed, copies.flatMap((c) => [c.set ?? '', c.publisher ?? '', ...(c.text ?? '').split('|')])],
       ]);
@@ -574,7 +703,7 @@ export class Library {
     const rank = (hit: Hit) => {
       const [name, by] =
         hit.kind === 'book' ? [hit.book.work.title, hit.book.authors.map((a) => a.name)]
-        : hit.kind === 'missing' ? [hit.volume.title, this.writersOf(hit.series)]
+        : hit.kind === 'missing' ? [hit.volume.title, this.writersOf(hit.series, hit.volume)]
         : hit.kind === 'wish' ? [hit.wish.title, hit.wish.authors]
         : [this.titleOf(hit.item), hit.item.question?.candidate?.authors];
       const title = this.spines.people.has(telling(name)) ? '' : plain(sortable(name)); // with only its writer on it, a spine has no title
@@ -610,11 +739,14 @@ export class Library {
     const sets = new Map<string, Hit & { kind: 'unknown' }>();
     const missing = new Set<string>();
     const seen = new Set<Item>();
+    const books = new Set<Book>();
+    const holding = new Set(hits.flatMap((hit) => (hit.kind === 'book' && hit.holds ? [hit.book] : [])));
     return hits.filter((hit) => {
+      if (hit.kind === 'book') return (hit.holds || !holding.has(hit.book)) && !books.has(hit.book) && books.add(hit.book);
       if (hit.kind === 'missing') {
         const name = sortable(hit.volume.title);
         // A book that has just been added is here before anyone has told its series.
-        const writers = this.writersOf(hit.series);
+        const writers = this.writersOf(hit.series, hit.volume);
         if (hits.some((h) => h.kind === 'book' && sortable(h.book.work.title) === name && h.book.authors.some((a) => writers.includes(a.name)))) return false;
         return !missing.has(name) && missing.add(name);
       }
@@ -630,6 +762,17 @@ export class Library {
     });
   }
 
+  /** A volume of a series, wherever it is: ours, probably at home, or not here. */
+  private volumeHit(series: Series, volume: Volume): Hit {
+    const held = this.book(heldIn(volume) ?? '');
+    const number = volume.number === undefined ? '' : ` ${volume.number}`;
+    if (held) return { kind: 'book', book: held, why: volume.work ? `Number${number} of ${series.name}` : `Number${number} of ${series.name} is in it: ${volume.title}` };
+    const { item, copy } = this.stock(series).probably.get(volume) ?? {};
+    if (item) return { kind: 'unknown', item, more: 0 };
+    if (copy) return { kind: 'book', book: this.book(copy.work)!, why: `Probably with ${volume.title} in it`, holds: { series, volume } };
+    return { kind: 'missing', series, volume };
+  }
+
   private hit(key: string): Hit | undefined {
     const [kind, id, n] = key.split(':');
     if (kind === 'b') {
@@ -639,9 +782,7 @@ export class Library {
     if (kind === 's') {
       const series = this.series.get(id);
       const volume = series?.volumes[Number(n)];
-      const spine = volume && this.reads(volume.title, this.writersOf(series!)); // it seems to stand here after all
-      if (spine) return { kind: 'unknown', item: spine, more: 0 };
-      return volume && { kind: 'missing', series: series!, volume };
+      return volume && this.volumeHit(series!, volume);
     }
     if (kind === 'w') {
       const wish = this.data.wishlist.find((w) => w.id === id);
@@ -678,12 +819,12 @@ export class Library {
 
   private buildIndex(): MiniSearch<Doc> {
     const index = new MiniSearch<Doc>({
-      fields: ['title', 'subtitle', 'authors', 'series', 'subjects', 'spine'],
+      fields: ['title', 'subtitle', 'authors', 'series', 'subjects', 'spine', 'own'],
       tokenize: words,
       processTerm: (term) => (this.known.add(term), term),
       searchOptions: { processTerm: (term) => term },
     });
-    const blank = { subtitle: '', authors: '', series: '', subjects: '', spine: '' };
+    const blank = { subtitle: '', authors: '', series: '', subjects: '', spine: '', own: '' };
     const docs: Doc[] = [];
     for (const id of this.copiesOf.keys()) {
       const book = this.book(id);
@@ -697,11 +838,12 @@ export class Library {
         subjects: (book.work.subjects ?? []).join(' '),
         // What is printed on a volume is about the volume, not about each work inside it.
         spine: book.copies.flatMap((c) => (c.work === id ? [c.text, c.publisher, c.set, ...this.titlesIn(c)] : [])).filter(Boolean).join(' '),
+        own: [...languages(book.copies).map((l) => `${l.name} ${l.own} ${l.own}e`), book.mine?.notes, ...book.copies.flatMap((c) => [c.notes, c.status === 'lent' && c.loan?.to])].filter(Boolean).join(' '),
       });
     }
     for (const series of this.data.series) {
-      const by = this.writersOf(series).map((name) => `${name} ${initials(name)}`).join(' ');
       series.volumes.forEach((volume, n) => {
+        const by = this.writersOf(series, volume).map((name) => `${name} ${initials(name)}`).join(' ');
         // The side stories and collected editions of a series are found by their own name only.
         if (!heldIn(volume)) docs.push({ ...blank, id: `s:${series.id}:${n}`, title: volume.title, ...(!volume.extra && { series: series.name, authors: by }) });
       });
@@ -731,7 +873,7 @@ const says = (text: string, word: string) => text.includes(word.length > 3 ? ` $
 
 const LONG = 12; // words: two lines on a phone
 /** The bit about a book where most of these words stand together. */
-function passage({ about = '', subjects = [] }: Work, asked: string[]): string | undefined {
+function passage({ about = '', subjects = [] }: Pick<Work, 'about' | 'subjects'>, asked: string[]): string | undefined {
   const text = about.trim().split(/\s+/);
   const here = text.map((word) => asked.filter((w) => says(line(word), w)));
   const near = (from: number) => new Set(here.slice(from, from + LONG - 3).flat()).size;

@@ -110,7 +110,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'home':
       return <HomeScreen library={library} route={route} />;
     case 'books':
-      return <BooksScreen library={library} sort={query.get('sort')} show={query.get('show')} />;
+      return <BooksScreen library={library} sort={query.get('sort')} show={query.get('show')} kind={query.get('kind')} />;
     case 'book':
       return <BookScreen library={library} id={params.id} copyId={query.get('copy') ?? undefined} />;
     case 'all-series':

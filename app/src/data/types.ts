@@ -125,6 +125,8 @@ export interface Volume {
   position?: string;
   number?: number;
   year?: number;
+  /** Who wrote it, when that isn't who wrote the rest of the series. */
+  authors?: string[];
   /** Set when we have it. */
   work?: Id;
   /** Set when we have it inside a one-volume edition of the whole series. */

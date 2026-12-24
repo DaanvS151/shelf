@@ -162,6 +162,7 @@ export function VolumeShelf({ library, series, limit }: { library: Library; seri
   const start = limit ? Math.max(0, Math.min(first - 2, all.length - limit)) : 0;
   const main = all.slice(start, limit && start + limit);
   const height = 92;
+  const { probably } = library.stock(series);
   const standing = (volume: Volume) => library.book(heldIn(volume) ?? '')?.places.find(Boolean);
   const box = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -176,9 +177,11 @@ export function VolumeShelf({ library, series, limit }: { library: Library; seri
         const item = standing(volume);
         if (held && n && (volume.inside ? main[n - 1].inside === volume.inside : item && item === standing(main[n - 1]))) return null; // one spine for them all
         if (!held) {
+          const perhaps = probably.has(volume);
           return (
-            <span key={n} className="volumes__gap" title={volume.title}>
+            <span key={n} className={`volumes__gap${perhaps ? ' is-probable' : ''}`} title={volume.title}>
               {label}
+              {perhaps && '?'}
             </span>
           );
         }
@@ -190,13 +193,14 @@ export function VolumeShelf({ library, series, limit }: { library: Library; seri
   );
 }
 
-export function GhostRow({ title, line, volume, onClick }: { title: string; line: ReactNode; /** Of a series: its own page finds it by this. */ volume?: string; onClick?: () => void }) {
+export function GhostRow({ title, line, more, volume, onClick }: { title: string; line: ReactNode; /** On a line of its own. */ more?: string; /** Of a series: its own page finds it by this. */ volume?: string; onClick?: () => void }) {
   const row = (
     <>
       <Cover title={title} width={46} ghost />
       <span className="bookrow__text">
         <b>{title}</b>
         <span>{line}</span>
+        {more && <span>{more}</span>}
       </span>
     </>
   );

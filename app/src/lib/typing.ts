@@ -1,29 +1,41 @@
 /** "Do I have it?" for whoever types it: what our own library says to a title, a writer or a number, on this phone. */
 import type { LookedUp, Verdict } from '../api';
-import { fold, sortable, type Library } from '../data/library';
-import type { Item } from '../data/types';
+import { fold, initials, inWords, sortable, within, type Hit, type Library } from '../data/library';
+import type { Item, Series, Volume } from '../data/types';
 import { isbnIn } from './text';
 import { renew } from './verdict';
 
 export interface Typed {
   /** The number that was typed. */
   isbn?: string;
-  /** Books of ours, then what is missing from a series or on the wish list. */
+  /** Books of ours that are called this, wholly or in part, or are by this writer; then what is missing from a series or on the wish list. */
   books: Verdict[];
+  /** The first of them is the very book that was typed, and not just one by its writer. */
+  exact: boolean;
+  /** What only comes close. */
+  near: Hit[];
+  /** The series that was typed. What is missing from it isn't among the books. */
+  series?: Series;
   /** Spines at home nobody has recognised yet, with this on them. */
   spines: Item[];
   /** One of them is what was typed, so nobody has to look further. */
   sure: boolean;
-  /** None of them is what was typed; they only come close. */
-  perhaps: boolean;
 }
 
 const MOST = 30;
 const words = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** Whether each word that was typed begins one of these. */
+function fits(text: string, names: string[]): boolean {
+  const there = names.flatMap(words);
+  return [text, inWords(text)].some((typed) => words(typed).every((w) => there.some((one) => one.startsWith(w))));
+}
+const signed = (authors: string[]) => authors.flatMap((name) => [name, initials(name)]);
+
 /** All of the title was typed and nothing that isn't in it or in the name of its writer; or only the name of the writer. */
 function isIt({ title, authors }: Verdict, text: string): boolean {
-  if (sortable(title) === sortable(text)) return true;
+  const bare = (line: string) => words(sortable(line)).join(' ');
+  if ([text, inWords(text)].some((one) => bare(one) === bare(title))) return true;
   const [typed, called, by] = [words(text), words(title), authors.map(words)];
   const more = typed.filter((w) => !called.includes(w));
   const whole = called.every((w) => typed.includes(w)) && by.some((name) => more.every((w) => name.includes(w)));
@@ -32,19 +44,32 @@ function isIt({ title, authors }: Verdict, text: string): boolean {
 
 export function typed(text: string, library: Library, looks: LookedUp[] = []): Typed {
   const isbn = isbnIn(text);
-  const { hits, perhaps: close } = library.find(text, MOST);
-  const perhaps = close && hits.length > 0;
+  const { hits, certain, series } = library.look(text, MOST);
+  const near: Hit[] = [];
+  /** One that isn't called this may be meant all the same, but not when hardly anything was typed. */
+  const isCalled = (hit: Hit, names: string[]) => {
+    const is = Boolean(isbn || certain) || fits(text, names);
+    if (!is && words(text).some((w) => w.length > 2)) near.push(hit);
+    return is;
+  };
+  const volumeIn = (series: Series, volume: Volume) => {
+    const about = { id: series.id, name: series.name, number: volume.number, position: volume.position, have: [], missing: [] };
+    return renew({ title: volume.title, authors: library.writersOf(series, volume), year: volume.year, confidence: 1, verdict: volume.extra ? 'new' : 'missing', series: about }, library);
+  };
   const books = hits.flatMap((hit): Verdict[] => {
     if (hit.kind === 'book') {
-      const { work, authors } = hit.book;
+      const { work, authors, copies } = hit.book;
+      if (hit.holds) return [volumeIn(hit.holds.series, hit.holds.volume)];
+      const inside = copies.flatMap((c) => (c.work === work.id ? (c.contents ?? []) : [])).flatMap((id) => library.works.get(id)?.title ?? []);
+      const called = [work.title, work.subtitle ?? '', ...inside, ...library.seriesWith(work.id).map((s) => s.name), ...signed(authors.map((a) => a.name))];
+      if (!isCalled(hit, called)) return [];
       return [renew({ title: work.title, authors: authors.map((a) => a.name), year: work.year, confidence: 1, verdict: 'new', work: work.id, book: isbn ? { isbn } : undefined }, library)];
     }
     if (hit.kind === 'missing') {
-      const { series, volume } = hit;
-      const about = { id: series.id, name: series.name, number: volume.number, position: volume.position, have: [], missing: [] };
-      return [renew({ title: volume.title, authors: library.writersOf(series), year: volume.year, confidence: 1, verdict: volume.extra ? 'new' : 'missing', series: about }, library)];
+      if (hit.series === series || !isCalled(hit, [hit.volume.title, hit.series.name, ...signed(library.writersOf(hit.series, hit.volume))])) return [];
+      return [volumeIn(hit.series, hit.volume)];
     }
-    if (hit.kind === 'wish') return [renew({ title: hit.wish.title, authors: hit.wish.authors ?? [], confidence: 1, verdict: 'wished', work: hit.wish.work }, library)];
+    if (hit.kind === 'wish' && isCalled(hit, [hit.wish.title, ...signed(hit.wish.authors ?? [])])) return [renew({ title: hit.wish.title, authors: hit.wish.authors ?? [], confidence: 1, verdict: 'wished', work: hit.wish.work }, library)];
     return [];
   });
   if (isbn && !books.length) {
@@ -55,13 +80,18 @@ export function typed(text: string, library: Library, looks: LookedUp[] = []): T
   // A volume that is missing can be on the wish list too.
   const once = books.filter((v, n) => books.findIndex((b) => sortable(b.title) === sortable(v.title) && (b.work === v.work || !b.work || !v.work)) === n);
   const isOurs = (v: Verdict) => v.verdict === 'have' || v.verdict === 'inside';
-  const spines = hits.flatMap((hit) => (hit.kind === 'unknown' && hit.item.kind === 'book' ? [hit.item] : []));
+  const isOnIt = (item: Item) => certain || fits(text, [library.titleOf(item), ...within(item), ...signed(item.question?.candidate?.authors ?? [])]) || library.reads(text)?.id === item.id;
+  const spines = hits.flatMap((hit) => (hit.kind === 'unknown' && hit.item.kind === 'book' && isOnIt(hit.item) ? [hit.item] : []));
+  const all = certain ? once : [...once.filter(isOurs), ...once.filter((v) => !isOurs(v))];
+  const isBy = ({ authors }: Verdict) => fits(text, signed(authors));
   return {
     isbn,
-    books: [...once.filter(isOurs), ...once.filter((v) => !isOurs(v))],
+    books: all,
+    exact: Boolean(isbn || certain) || (all.length > 0 && isIt(all[0], text) && !isBy(all[0])),
+    near,
+    series,
     spines,
-    sure: !perhaps && (isbn ? once.length > 0 : once.some((v) => isIt(v, text))),
-    perhaps,
+    sure: Boolean(certain) || (isbn ? once.length > 0 : once.some((v) => isIt(v, text))),
   };
 }
 

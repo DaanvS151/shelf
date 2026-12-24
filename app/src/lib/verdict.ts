@@ -80,7 +80,7 @@ export function tell(v: Verdict, library: Library): Told {
     const whole = copies[0] && library.book(copies[0].work)?.work.title;
     return { head: 'You have it in a collection', line: [whole, where].filter(Boolean).join(' · '), tone: 'have', say: `You already have this, inside ${whole ?? 'a collected edition'}. ${aloud}` };
   }
-  const seen = library.reads(v.title, v.authors);
+  const { item: seen, copy: like } = library.probably(v.title, v.authors) ?? {};
   if (seen) {
     return {
       head: 'You probably have it',
@@ -90,7 +90,6 @@ export function tell(v: Verdict, library: Library): Told {
       item: seen.id,
     };
   }
-  const like = library.resembles(v.title, v.authors);
   if (like) {
     const [at, called] = [library.placeOf(like), library.book(like.work)!.work.title];
     const there = statusLine(like) ?? (at && placeLine(at));

@@ -20,8 +20,8 @@ const library = new Library({
   items: [{ id: 'i', copy: 'c2', kind: 'book', shelf: 'x', where }, { id: 'spine', kind: 'book', shelf: 'x', label: 'Shantaram', where }],
 });
 const said = (text: string, looks?: LookedUp[]) => {
-  const { books, sure, perhaps } = typed(text, library, looks);
-  return { books: books.map((v) => [v.title, v.verdict]), sure, perhaps };
+  const { books, sure, near } = typed(text, library, looks);
+  return { books: books.map((v) => [v.title, v.verdict]), sure, near: near.length };
 };
 
 describe('do I have it, typed', () => {
@@ -33,7 +33,7 @@ describe('do I have it, typed', () => {
     ['a wish', 'piranesi', ['Piranesi', 'wished']],
     ['a title with its writer', 'Emma Austen', ['Emma', 'inside']],
   ])('knows %s at once, and nobody has to look further', (_, text, first) => {
-    expect(said(text)).toMatchObject({ sure: true, perhaps: false, books: expect.arrayContaining([first]) });
+    expect(said(text)).toMatchObject({ sure: true, near: 0, books: expect.arrayContaining([first]) });
   });
 
   it('shows everything by a writer', () => {
@@ -52,9 +52,9 @@ describe('do I have it, typed', () => {
 
   it('knows a number that led to a book before', () => {
     const isbn = '9781485701156';
-    expect(said(isbn)).toEqual({ books: [], sure: false, perhaps: false });
+    expect(said(isbn)).toEqual({ books: [], sure: false, near: 0 });
     const look: LookedUp = { id: 'l', at: '', isbn, books: [{ title: 'Smart-Kids Grade 1', authors: [], confidence: 1, verdict: 'new' }] };
-    expect(said(isbn, [look])).toEqual({ books: [['Smart-Kids Grade 1', 'new']], sure: true, perhaps: false });
+    expect(said(isbn, [look])).toEqual({ books: [['Smart-Kids Grade 1', 'new']], sure: true, near: 0 });
   });
 
   it.each([

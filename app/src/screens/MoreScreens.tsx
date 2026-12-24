@@ -10,7 +10,7 @@ import { CopyLine } from '../components/CopyLine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
 import { change, changeWithUndo, forget } from '../data/store';
-import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
+import type { Candidate, Id, Wish } from '../data/types';
 import { isSame } from '../lib/same';
 import { useLog } from '../lib/diary';
 import { useLoad } from '../lib/hooks';
@@ -22,7 +22,9 @@ import { isProblem } from '../lib/problems';
 import { note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { settings, type Tongue } from '../lib/voice';
-import { seriesOf } from '../lib/wishes';
+import { sendText } from '../lib/sendtext';
+import { signOf } from '../lib/stock';
+import { inShopOrder, listToSend, seriesOf, toComplete } from '../lib/wishes';
 
 export default function MoreScreens({ library, which, add }: { library: Library; which: 'more' | 'wishes' | 'people'; add?: string }) {
   if (which === 'wishes') return <Wishes library={library} add={add} />;
@@ -299,17 +301,20 @@ function Connect({ onClose }: { onClose: () => void }) {
 
 // -------------------------------------------------------------------------------- wishes
 
-/** Who writes a series: whoever wrote the parts we have. */
-const writers = (library: Library, series: Series) =>
-  series.volumes.flatMap((v) => library.book(heldIn(v) ?? '')?.authors.map((a) => a.name) ?? []).filter((name, n, all) => all.indexOf(name) === n);
-
 function Wishes({ library, add }: { library: Library; add?: string }) {
   const [adding, setAdding] = useState(add);
   const [bought, setBought] = useState<Wish>();
   const [ours, setOurs] = useState<{ book: Candidate; have: Book }>();
   useEffect(() => void (add && note('/wishes')), [add]); // asked once, not again on the way back
+  const [unsent, setUnsent] = useState<string>();
   const wishes = library.data.wishlist;
-  const gaps = library.gaps.filter((s) => s.have > 1).slice(0, 8);
+  const gaps = toComplete(library);
+  const send = async () => {
+    const [title, text] = ['Books to look out for', listToSend(library)];
+    const became = await sendText(title, text);
+    if (became === 'copied') toast('The list is copied. Paste it in a message');
+    if (became === 'blocked') setUnsent(text);
+  };
   const wished = (title: string) => wishes.some((w) => w.title === title);
   const put = (book: { title: string; authors?: string[]; series?: Id; book?: Record<string, unknown> }) => {
     const undo = changeWithUndo({ kind: 'wish', ...book });
@@ -344,13 +349,13 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
       <div className="page">
         {wishes.length ? (
           <ul className="wishes">
-            {wishes.map((w) => {
+            {inShopOrder(library).map(({ wish: w, authors, which, sign }) => {
               const by = library.data.people.find((p) => p.id === w.by && library.data.people.length > 1)?.name;
               return (
                 <li key={w.id}>
-                  <GhostRow title={w.title} line={[w.authors?.join(' & '), w.note, by && `for ${by}`].filter(Boolean).join(' · ')} />
+                  <GhostRow title={w.title} line={[authors.join(' & '), w.note, by && `for ${by}`].filter(Boolean).join(' · ')} more={which} />
                   <span className="wishes__buttons">
-                    <button type="button" className="chip" onClick={() => setBought(w)}>
+                    <button type="button" className="chip" onClick={() => setBought({ ...w, authors })}>
                       <Check aria-hidden /> I bought it
                     </button>
                     <button
@@ -362,6 +367,11 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
                       <Trash2 />
                     </button>
                   </span>
+                  {sign && (
+                    <Link className="wishes__sign" to={signOf(library, sign).to}>
+                      {signOf(library, sign).line} <ChevronRight aria-hidden />
+                    </Link>
+                  )}
                 </li>
               );
             })}
@@ -374,6 +384,11 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
         <button type="button" className="button" onClick={() => setAdding('')}>
           <Heart aria-hidden /> Wish for a book
         </button>
+        {(wishes.length > 0 || gaps.length > 0) && (
+          <button type="button" className="button button--soft" onClick={() => void send()}>
+            <Share2 aria-hidden /> Send this list
+          </button>
+        )}
         {gaps.length > 0 && (
           <Section title="To complete a series" more={<Link to="/series">All series</Link>}>
             {gaps.map(({ series, missing }) => (
@@ -390,7 +405,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
                       disabled={wished(v.title)}
                       onClick={(e) => {
                         tapped.current = { chip: e.currentTarget, top: e.currentTarget.getBoundingClientRect().top };
-                        put({ title: v.title, authors: writers(library, series), series: series.id });
+                        put({ title: v.title, authors: library.writersOf(series, v), series: series.id });
                       }}
                     >
                       {wished(v.title) ? <Check aria-hidden /> : <Plus aria-hidden />}
@@ -409,6 +424,14 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </Section>
         )}
       </div>
+      {unsent && (
+        <Sheet title="Send this list" onClose={() => setUnsent(undefined)}>
+          <div className="stack">
+            <p>Copying is blocked here. Hold your finger on the text to select and copy it.</p>
+            <pre className="tosend">{unsent}</pre>
+          </div>
+        </Sheet>
+      )}
       {adding !== undefined && <BookPicker title="Which book would you like?" start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
       {ours && (
         <Sheet title="You have this one" onClose={() => setOurs(undefined)}>

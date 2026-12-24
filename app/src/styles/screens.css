@@ -526,6 +526,12 @@
   border-radius: 2px 2px 0 0;
   color: var(--ink-2);
 }
+/* Probably at home: a firm line, and a question mark behind its number. */
+.volumes__gap.is-probable {
+  width: 21px;
+  border-style: solid;
+  color: var(--ink);
+}
 .volumes__own {
   background: var(--wall);
   color: #fff;
@@ -594,6 +600,37 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink-2);
   font-weight: 600;
+}
+/* A series that was typed: what we have of it, and below that each volume to look for on one line. */
+.lacking {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lacking .seriescard > span:last-child {
+  text-wrap: pretty;
+}
+.lacking .seriescard svg.lucide {
+  width: 17px;
+  height: 17px;
+  vertical-align: -2px;
+}
+.lacking > ul {
+  margin-top: 8px;
+}
+.lacking li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.25;
+}
+.lacking li > span:nth-child(2) {
+  flex: 1;
+}
+.lacking .volume__number {
+  width: 30px;
+}
+.lacking > .results__more {
+  border-bottom: 0;
 }
 .results__on {
   display: grid;

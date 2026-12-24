@@ -123,8 +123,10 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
   lines.push('\n## On the wish list, not in the house', ...(wishes.length ? wishes : ['Nothing.']));
   const gaps = data.series.flatMap((s) => {
     const main = s.volumes.filter((v) => !v.extra);
-    const [have, missing] = [main.filter(heldIn), main.filter((v) => !heldIn(v))];
-    return have.length && missing.length ? `${s.name}: have ${some(have.map(volume))}; missing ${some(missing.map(volume))}` : [];
+    const { probably, missing } = library.stock(s);
+    const [have, perhaps] = [main.filter(heldIn), main.filter((v) => probably.has(v))];
+    if (!have.length || !(missing.length + perhaps.length)) return [];
+    return `${s.name}: have ${some(have.map(volume))}${perhaps.length ? `; probably here, not confirmed ${some(perhaps.map(volume))}` : ''}${missing.length ? `; missing ${some(missing.map(volume))}` : ''}`;
   });
   if (gaps.length) lines.push('\n## Series with books missing', ...gaps);
   const head = `${library.owned.length} titles read so far${unread ? `; ${unread} more books stand on the shelves whose spines nobody has read yet, so a book that isn't listed may still be here` : ''}`;

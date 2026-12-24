@@ -5,10 +5,11 @@
 import { Camera, Search, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { api, Offline, type Verdict } from '../api';
-import { BookRow, Link, PlaceLine, TopBar } from '../components/Bits';
+import { BookRow, GhostRow, Link, PlaceLine, TopBar } from '../components/Bits';
+import { SeriesFound } from '../components/Lacking';
 import { Seen } from '../components/Seen';
 import { Spine } from '../components/Spine';
-import { sortable, type Library } from '../data/library';
+import { sortable, type Hit, type Library } from '../data/library';
 import type { Candidate, Id, Item } from '../data/types';
 import { whenBack } from '../lib/again';
 import { sizeOf } from '../lib/geometry';
@@ -18,7 +19,7 @@ import { useSlow } from '../lib/hooks';
 import { looking, useLookWaits } from '../lib/looking';
 import { loadLooks, useLooks } from '../lib/looks';
 import { go, note, type Route } from '../lib/router';
-import { plural, publisherOf, tidied } from '../lib/text';
+import { plural, publisherOf, tidied, volumeNumber } from '../lib/text';
 import { halfNumber, typed } from '../lib/typing';
 import { renew } from '../lib/verdict';
 import '../styles/shop.css';
@@ -26,6 +27,7 @@ import '../styles/shop.css';
 /** How long somebody has stopped typing before a book is looked up. In the preview it's Claude who looks, which takes longer. */
 const PAUSE = import.meta.env.MODE === 'demo' ? 1200 : 600;
 const FEW = 5; // of the books that were looked up; the right one is among the first
+const CLOSE = 3; // of what only comes close
 const MANY = 8; // of our own, before the rest is folded away
 
 interface Looked {
@@ -68,10 +70,14 @@ export default function TypedScreen({ library, route }: { library: Library; rout
   const own = useMemo(() => typed(wanted, library, looks), [wanted, library, looks]);
   const { isbn, sure } = own;
   const half = halfNumber(wanted);
-  const mine = own.perhaps ? own.books.slice(0, 3) : own.books;
+  const mine = own.books;
+  /** Something here goes by what was typed. */
+  const here = mine.length > 0 || own.spines.length > 0 || Boolean(own.series);
+  const near = here ? [] : own.near.slice(0, CLOSE);
   const known = looked?.text === wanted ? looked : undefined;
-  const enough = wanted.length > 2 && !half;
-  const wants = enough && !sure && (asked === wanted || Boolean(isbn) || own.perhaps || !(mine.length || own.spines.length));
+  // One or two letters are looked up only when somebody asks for it: there are books called "It" and "Emma".
+  const enough = !half && (wanted.length > 2 || (Boolean(wanted) && asked === wanted));
+  const wants = enough && !sure && (asked === wanted || Boolean(isbn) || !here);
   const busy = wants && !known;
   const slow = useSlow(12, wanted);
   const once = () => setTries((n) => n + 1);
@@ -116,7 +122,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
     return checkCandidate({ title, authors: [], raw: { source: 'manual', title, authors: [] } }, library, loose);
   }, [wanted, library, loose]);
   const none = Boolean(known) && !known?.trouble && !theirs.length;
-  const nothing = Boolean(known) && !theirs.length && !mine.length;
+  const nothing = Boolean(known) && !theirs.length && !here;
 
   const card = (v: Verdict, big: boolean) => (
     <li key={`${v.title}${v.authors[0]}${v.year}`}>
@@ -132,7 +138,9 @@ export default function TypedScreen({ library, route }: { library: Library; rout
       />
     </li>
   );
-  const only = mine.length + theirs.length + own.spines.length === 1;
+  const only = !own.series && mine.length + theirs.length + own.spines.length === 1;
+  /** Only the book that was typed gets the big "You have it". Of anything else its name has to be read first. */
+  const isIt = only && (!mine.length || own.exact);
   const shown = all === wanted ? mine : mine.slice(0, MANY);
   const [unread, named] = [library.unread.length, library.owned.length];
   return (
@@ -145,7 +153,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
           onSubmit={(e) => {
             e.preventDefault();
             field.current?.blur();
-            if (enough) setAsked(text.trim());
+            if (!halfNumber(text.trim())) setAsked(text.trim() || undefined);
             if (known?.trouble) again();
           }}
         >
@@ -175,17 +183,17 @@ export default function TypedScreen({ library, route }: { library: Library; rout
         )}
         {loose && !isbn && <p className="hint">ISBN {loose} goes with the book, if you add it.</p>}
 
-        {own.perhaps && mine.length > 0 && !busy && <h2 className="results__perhaps">Do you mean {mine.length > 1 ? 'one of these' : 'this one'}?</h2>}
+        {own.series && <SeriesFound key={own.series.id} library={library} series={own.series} />}
         {(shown.length > 0 || own.spines.length > 0) && (
-          <ul className={`verdicts verdicts--inhand${only ? ' is-one' : ''}`} aria-label="From your library">
+          <ul className={`verdicts verdicts--inhand${isIt ? ' is-one' : ''}`} aria-label="From your library">
             {shown.map((v) => {
-              const book = !only && isOurs(v) && v.work ? library.book(v.work) : undefined;
+              const book = !isIt && isOurs(v) && v.work ? library.book(v.work) : undefined;
               return book ? (
                 <li key={book.work.id}>
                   <BookRow book={book} />
                 </li>
               ) : (
-                card(v, only)
+                card(v, isIt)
               );
             })}
             {own.spines.slice(0, 3).map((item) => (
@@ -199,22 +207,30 @@ export default function TypedScreen({ library, route }: { library: Library; rout
           </button>
         )}
 
-        {enough && !mine.length && !own.spines.length && theirs.length !== 1 && (
+        {enough && !here && theirs.length !== 1 && (
           <p>
             Not among your {plural(named, 'book')} that {named === 1 ? 'has' : 'have'} a name.
             {unread > 0 && ` ${unread} of your books ${unread === 1 ? 'isn’t' : 'aren’t'} recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}.`}
           </p>
         )}
+        {near.length > 0 && (
+          <section>
+            <h2 className="results__perhaps">Did you mean</h2>
+            {near.map((hit) => (
+              <Near key={hit.kind === 'book' ? hit.book.work.id : hit.kind === 'missing' ? hit.volume.title : hit.kind === 'wish' ? hit.wish.id : hit.item.id} hit={hit} />
+            ))}
+          </section>
+        )}
         {theirs.length > 0 && (
           <>
-            {(mine.length > 0 || theirs.length > 1) && <h2 className="results__perhaps">{mine.length ? 'Other books it can be' : 'Which one is it?'}</h2>}
+            {(here || theirs.length > 1) && <h2 className="results__perhaps">{here ? 'Other books it can be' : 'Which one is it?'}</h2>}
             <ul className={`verdicts verdicts--inhand${only ? ' is-one' : ''}`} aria-label="From the catalogue">
               {theirs.map((v) => card(v, only))}
             </ul>
           </>
         )}
 
-        {half && !mine.length && <p>{half === 'short' ? 'An ISBN has 10 or 13 digits. This one isn’t complete yet.' : 'That ISBN isn’t right. Check the digits.'}</p>}
+        {half && !here && <p>{half === 'short' ? 'An ISBN has 10 or 13 digits. This one isn’t complete yet.' : 'That ISBN isn’t right. Check the digits.'}</p>}
         {busy && (
           <p className="looking" role="status">
             {slow ? 'Still looking it up. This takes longer than usual.' : 'Looking it up…'}
@@ -228,7 +244,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
             </button>
           </>
         )}
-        {none && mine.length > 0 && <p role="status">I found no other book by that name. Type more of the title, or add the writer.</p>}
+        {none && here && <p role="status">I found no other book by that name. Type more of the title, or add the writer.</p>}
         {nothing && !known?.trouble && (
           <p>{isbn ? `I couldn’t find which book this number is of${publisherOf(isbn) ? `. It is a number from ${publisherOf(isbn)}` : ''}.` : 'I found no book by that name either.'}</p>
         )}
@@ -259,6 +275,16 @@ export default function TypedScreen({ library, route }: { library: Library; rout
       </div>
     </main>
   );
+}
+
+/** Something that is called nearly like what was typed. Whether it is here stands small, or it reads as an answer. */
+function Near({ hit }: { hit: Hit }) {
+  if (hit.kind === 'book') return <BookRow book={hit.book} why={hit.why} />;
+  if (hit.kind === 'missing') {
+    const { series, volume } = hit;
+    return <GhostRow title={volume.title} line={`Not here, ${volume.number !== undefined ? `number ${volumeNumber(volume.number)}` : 'part'} of ${series.name}`} onClick={() => go(`/series/${series.id}`, { level: `[data-volume=${JSON.stringify(volume.title)}]` })} />;
+  }
+  return hit.kind === 'wish' ? <GhostRow title={hit.wish.title} line="On the wish list" onClick={() => go('/wishes')} /> : null;
 }
 
 /** A spine at home that nobody has recognised yet, with these words on it. */
