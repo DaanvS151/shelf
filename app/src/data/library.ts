@@ -142,6 +142,9 @@ const NAME_NTH = new RegExp(String.raw`^(.*\p{L}.*?)[\s,:-]+${NTH}$`, 'iu');
 /** "Book 6 of the Wheel of Time". */
 const NTH_OF_NAME = new RegExp(String.raw`^${NTH}\s+(?:of|in|van|uit)\s+(.*\p{L}.*)$`, 'iu');
 
+/** "Lent to Marie": whoever has it stands with the book. */
+const LENT_TO = /^(?:lent|loaned|borrowed) (?:to|by) (.+)$/i;
+
 /** A language in English and in itself, for whoever types "Dutch", "Nederlands" or "Nederlandse". */
 const languageIn = (code: string, said: string) => {
   try {
@@ -668,7 +671,7 @@ export class Library {
     let found = look(terms, where);
     // …and only if that is nothing, what was meant by it, and what comes close to that.
     if (!found.length) found = look((terms = this.mended(typed)), where);
-    const other = found.length ? undefined : typed.length === 1 ? this.shortFor(typed[0]) : this.withoutNumber(text);
+    const other = found.length ? undefined : (LENT_TO.exec(text)?.[1] ?? (typed.length === 1 ? this.shortFor(typed[0]) : this.withoutNumber(text)));
     if (other) return this.look(other, limit);
     if (!found.length) found = look(terms, { fields: named, fuzzy: (term) => (term.length > 4 ? 0.2 : false) });
     const main = words(text.replace(/(\d)[ ,.](?=\d{3}\b)/g, '$1')).filter((w) => !SMALL.has(w)).flatMap((w) => (/^\d+$/.test(w) ? spelled(Number(w)).split(' ') : [w]));

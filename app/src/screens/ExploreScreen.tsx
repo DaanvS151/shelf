@@ -39,8 +39,8 @@ const ORDERS: [Order, string][] = [
   ['year', 'Year'],
 ];
 
-/** A talk and what was in their hand, for whoever comes back from the page of a book. */
-let left: { asked?: Id; talking: boolean; hand?: Id | null; last?: Id; hers?: Id } | undefined;
+/** A talk, what was in their hand and what they looked for, for whoever comes back from the page of a book. */
+let left: { asked?: Id; query: string; talking: boolean; hand?: Id | null; last?: Id; hers?: Id } | undefined;
 
 /** The button for the light goes round the day. */
 const NEXT: Record<MoodName, { name: MoodName; Icon: typeof Sun }> = {
@@ -67,7 +67,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const [order, setOrder] = useState<Order>(() => (askedUnit ? undefined : room()?.stage.left?.order) ?? room()?.stage.order ?? 'real');
   const [mood, setMood] = useState(() => room()?.stage.chosen); // by itself the light follows the clock
   const next = NEXT[moodOf(mood)];
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(before?.query ?? '');
   const [fresh, setFresh] = useState(() => !keep.get('walked'));
   const [talking, setTalking] = useState(() => before?.talking ?? goesOn('room'));
   const [typing, setTyping] = useState(false);
@@ -266,7 +266,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     brought.current = last;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [last]);
-  useEffect(() => void (left = { asked, talking, hand, last, hers: hers.current }), [asked, talking, hand, last]);
+  useEffect(() => void (left = { asked, query, talking, hand, last, hers: hers.current }), [asked, query, talking, hand, last]);
 
   // Only when the address asks for something else, or the book in it moved: not at every change of the library.
   const askedRoom = unitOf(asked) || askedUnit;

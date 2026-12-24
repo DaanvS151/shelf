@@ -604,6 +604,7 @@ describe('a series', () => {
   it.each([
     ['afrikaans', 'The Great Hunt', 'In Afrikaans'],
     ['anna', 'The Eye of the World', 'Lent to Anna'],
+    ['lent to anna', 'The Eye of the World', 'Lent to Anna'],
     ['garden', 'Nemesis', 'Your note: Read this one in the garden'],
   ])('finds "%s" in what is known of our own books', (typed, title, why) => {
     expect(wheel.search(typed)).toMatchObject([{ kind: 'book', book: { work: { title } }, why }]);

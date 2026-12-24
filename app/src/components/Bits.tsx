@@ -140,6 +140,7 @@ const Copies = ({ book }: { book: Book }) => (
 export function BookRow({ book, copy, note, line, number, why }: { book: Book; /** When it is about this one of its copies. */ copy?: Copy; note?: ReactNode; /** What to say instead of who wrote it, on a page of one writer. */ line?: string; /** Which volume of its series it is, where that matters. */ number?: number; /** Why it is in this list. */ why?: string }) {
   const away = copy ? statusLine(copy) : book.copies.map(statusLine).find(Boolean);
   const place = copy ? book.places[book.copies.indexOf(copy)] : book.places.find(Boolean);
+  const several = !copy && book.copies.length > 1;
   return (
     <Link to={`/book/${book.work.id}${copy ? `?copy=${copy.id}` : ''}`} className="bookrow">
       <BookCover book={book} width={46} copy={copy?.id} />
@@ -149,9 +150,9 @@ export function BookRow({ book, copy, note, line, number, why }: { book: Book; /
           {[number !== undefined && `Number ${volumeNumber(number)}`, partOfWork(book, copy), line ?? book.byline].filter(Boolean).join(' · ')}
           {book.mine && <Mine of={book.mine} />}
         </span>
-        {why && <span className="bookrow__why">{why}</span>}
+        {why && !(!several && away?.startsWith(why)) && <span className="bookrow__why">{why}</span>}
         {note ??
-          (!copy && book.copies.length > 1 ? <Copies book={book} /> : away ? <span className="is-away">{away}</span> : place ? <PlaceLine item={place} /> : <span className="bookrow__place">No place yet</span>)}
+          (several ? <Copies book={book} /> : away ? <span className="is-away">{away}</span> : place ? <PlaceLine item={place} /> : <span className="bookrow__place">No place yet</span>)}
       </span>
     </Link>
   );
