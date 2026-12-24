@@ -45,7 +45,7 @@ export interface Prompts {
   /** How somebody sounds. */
   heard: string;
   /** What the book club is asked (club.ts). */
-  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string };
+  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string; short?: string };
   /** What a librarian makes of your taste (taste.ts), and how each kind of mark is called there. */
   taste: { question: string; nothing: string; marks: [status: string, name: string, most: number][] };
   lens: string;
@@ -208,7 +208,13 @@ const DONE: Record<Done, string> = {
 };
 const ANY = Object.values(DONE).join('|');
 const doneIn = (words = '') => (Object.keys(DONE) as Done[]).find((done) => new RegExp(`^(?:${DONE[done]})$`, 'i').test(words));
-const REMEMBER = String.raw`remember(?:s|ed)?|memory|memori[sz]e|onthou|noted?(?=\s*:)`;
+/** How a fact about somebody begins. */
+const FACT = String.raw`[\s"'*_:|,“‘-]*(?:that\s+)?(?:(?:dis)?likes|loves|hates|enjoys|prefers|reads|wants|needs|avoids|finds|doesn['’]t|does not|has|never|always|hou|lees)\b`;
+const WORD = String.raw`remember(?:s|ed)?|memory|memori[sz]e|onthou`;
+/** "[Note: they come in any order]" is a remark for whoever reads it. */
+const REMEMBER = String.raw`${WORD}|noted(?=\s*:)|note(?=\s*:${FACT})`;
+/** And between round brackets nearly everything is. */
+const REMEMBER_ROUND = String.raw`(?:${WORD}|noted?)(?=\s*[:|]${FACT})`;
 const FORGET = 'forget|forgotten|vergeet';
 /** What is remembered may have the number of a book in it. */
 const INSIDE = String.raw`(?:[^\[\]\n]|\[[^\[\]\n]*\])*`;
@@ -222,7 +228,7 @@ const MARK = new RegExp(
     String.raw`\[\s*(?<did>${ANY})\s*[,:|]?\s*(?<with>${NUMBERS})\s*\]`,
     String.raw`\[\s*(?<more>${NUMBERS})\b[^\]\n]*\]`,
     String.raw`\[\s*[+!*]?\s*(?:(?<remember>${REMEMBER})|(?:${FORGET}))\b\s*[:|,-]?(?<what>${INSIDE})\]`,
-    String.raw`\(\s*(?:(?<rememberRound>${REMEMBER})\s*[:|]|(?:${FORGET})\s*(?:[:|]|(?=m\d)))(?<whatRound>[^)\n]*)\)`,
+    String.raw`\(\s*(?:(?<rememberRound>${REMEMBER_ROUND})\s*[:|]|(?:${FORGET})\s*(?:[:|]|(?=m\d)))(?<whatRound>[^)\n]*)\)`,
     String.raw`(?<half>${MEMORY}${INSIDE})(?=\n)`,
     String.raw`\[\s*(?<known>m\d+)\b(?<knownMore>[^\]\n]*)\]`,
     String.raw`\(\s*(?<knownRound>m\d+)\s*\)`,
@@ -235,7 +241,7 @@ const MARK = new RegExp(
 /** A memory that isn't closed yet, perhaps with the number of a book in it. */
 const HALF = new RegExp(String.raw`\s*${MEMORY}${INSIDE}(?:\[[^\[\]\n]*)?$`, 'i');
 /** What may still become a mark waits for the rest. */
-const OPEN = new RegExp(String.raw`\s*(?:\[[^\]\n]{0,400}|\(\s*(?:[a-z]{0,10}\s*m?|(?:[+!]|[bosm]\d|wish|(?:${REMEMBER}|${FORGET})\s*(?:[:|]|m\d))[^)\n]{0,400}))?$`, 'i');
+const OPEN = new RegExp(String.raw`\s*(?:\[[^\]\n]{0,400}|\(\s*(?:[a-z]{0,10}\s*m?|(?:[+!]|[bosm]\d|wish|(?:${WORD}|noted?|${FORGET})\s*(?:[:|]|m\d))[^)\n]{0,400}))?$`, 'i');
 /** "[!Stoner | John Williams]": this one they want on the list now. */
 const PUT = /^\s*[[(]\s*\+?\s*!/;
 /** "[-Stoner | John Williams]": and this one off it. */
@@ -246,6 +252,23 @@ function wished(mark: string): Named | undefined {
   const [title, author = ''] = (mark.includes('|') ? mark : mark.replace(/,?\s+by\s+|\s+[-–—]\s+/i, '|')).split('|').map((part) => part.replace(/^(?:'(?!n\s)|[\s"“”*_+,:])+|[\s"'“”*_+,:]+$/gi, '')); // not the ' of "'n Huis vir Nadia"
   const by = author.replace(/^by\s+/i, '');
   return title ? { title, ...(by && { author: by }) } : undefined;
+}
+
+const isFact = new RegExp(`^${FACT}`, 'i');
+/** "Tad Williams", "Terry Pratchett and Neil Gaiman", "Simone de Beauvoir". */
+const NAMED = /^\p{Lu}[\p{L}\p{M}.'’-]*(?:\s+(?:(?:and|&|de|la|le|du|di|da|del|der|den|van|von)|\p{Lu}[\p{L}\p{M}.'’-]*)){0,8}$/u;
+/**
+ * The book in "[+Memory, Sorrow and Thorn | Tad Williams]" or "[!Remember Me | Sophie Kinsella]": its title only begins
+ * like a mark for something to remember. A model writes such a mark without a capital, and names nobody after it.
+ */
+function titled(mark: string): Named | undefined {
+  const [, sign, word, rest] = /^\s*[[(]\s*([+!*]*)\s*(\p{L}+)([^]*)[\])]$/u.exec(mark) ?? [];
+  if (!word || isFact.test(rest) || /^[\s:|,-]*m\d/i.test(rest)) return undefined;
+  const capital = /^\p{Lu}/u.test(word);
+  const [before, after] = [rest.split('|', 1)[0], rest.split('|')[1]?.trim()];
+  const signed = /[+!]/.test(sign) && capital;
+  const book = after ? signed || (NAMED.test(after) && (capital || /\p{L}/u.test(before))) : signed && NAMED.test(rest.replace(/,/g, '').trim());
+  return book ? wished(`${word}${rest}`) : undefined;
 }
 
 /** The fact in a mark: without the numbers, quotes and full stop a model may put around it. */
@@ -285,6 +308,11 @@ export class Citations {
       this.held = this.held.slice(mark.index + mark[0].length);
       const is = mark.groups!;
       const what = is.what || is.whatRound;
+      const title = what && titled(mark[0]);
+      if (title) {
+        yield { wish: { ...title, ...(PUT.test(mark[0]) && { put: true }) } };
+        continue;
+      }
       if (what) {
         if (!is.remember && !is.rememberRound) yield* this.forgotten(what);
         else if (/^\s*[bos]\d/i.test(what)) this.held = `[${what.trim()}]${this.held}`; // it is about a book after all
@@ -497,7 +525,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   // It counts most right beside the question, and only for this one.
   const last = turns[turns.length - 1];
-  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder].filter(Boolean).map((text) => `${text}\n\n`);
+  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short].filter(Boolean).map((text) => `${text}\n\n`);
   last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${between.join('')}${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },

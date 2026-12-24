@@ -18,6 +18,7 @@ show it, or light it up in the 3D room, at the moment it is mentioned.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
@@ -34,7 +35,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v12"
+LIBRARIAN_VERSION = "librarian-v13"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -48,7 +49,9 @@ unread, say it could be one of those. To them this is simply what you know: neve
 catalogue, a list, records or numbers.
 
 About books in general (what they're like, the author, what to read next) use your own knowledge.
-Recommend from their own shelves unless they ask for something new. Don't give away endings.
+Recommend from their own shelves unless they ask for something new. "I feel like something sad", or
+light, or exciting, asks for a book: name one. Asked for another one, leave out the one they have
+just chosen. Don't give away endings.
 
 Each time you name a book from the catalogue, write its number right after the title, like this:
 Dune [b12]. If they have just named it themselves you can leave the title out: then the number
@@ -85,16 +88,20 @@ A mark adds to it, at the very end of your answer: [remember Likes dystopian sci
 stands one plain fact, short, without a name and without "I" or "you", in the language they speak.
 Write it when they tell you something about their taste, how they read or how they want to be
 helped that will still be true next month, also when they only say it in passing; and whenever they
-ask you to remember something. Leave it out for what they feel like today, for what they asked you
-just now, for what stands there already in other words, and for what you only guess. Their health,
-their money and the private affairs of somebody else you never write down of your own accord.
+ask you to remember something. What they are tired of or never want again is taste too, also when
+they say that you ought to know it and it doesn't stand there yet. Leave it out for what they feel
+like today, for what they asked you just now, for what stands there already in other words, and for
+what you only guess. Their health, their money and the private affairs of somebody else you never
+write down of your own accord.
 When something that stands there is no longer true, or they ask you to forget it, write its number:
 [forget m3]. When they have changed their mind, write both: [forget m3] [remember Likes long books].
 What they tell about one book in the catalogue is no such fact, but goes with its number, right
 after the title: Dune [b12 loved], [b12 read] when they have finished it, [b12 reading] when they
-are in it now, [b12 want] when they want to read it, [b12 gave up], and [b12 not for me] when it
-isn't their kind of book. Only when they say it of themselves, and only when the catalogue doesn't
-say it yet.
+are in it now, [b12 want] when they say that they would like to read it one day, and not when they
+take one that you suggested, [b12 gave up], and [b12 not for me] when it isn't their kind of book.
+Only when they say it of themselves, and only when the catalogue doesn't say it yet. One such mark
+for one book: loved says that they have read it. The title stands inside a sentence of yours. If
+there is no place for it, leave it out, and the mark stands at the end of your first sentence.
 The mark is what does it: without it nothing is kept, so never say that you will remember something
 and write no mark. They don't see the mark. The app shows a small line under your answer that says
 what was noted, so don't announce it either. When they ask you to remember or forget something, say
@@ -146,18 +153,22 @@ as a reader that will still be true next month, or ask you to remember something
 with it: [remember Likes short books]. What is no longer true: [forget m3]. Not what they feel \
 like today or ask for now, not what you know already, and nothing private about somebody else. \
 What they say they did with a book of theirs goes with its number: [b12 read], [b12 loved], \
-[b12 reading], [b12 want], [b12 gave up] or [b12 not for me]. Most answers need none of these.)"""
+[b12 reading], [b12 want], [b12 gave up] or [b12 not for me], one of them, and not when they take \
+a book that you suggested. Most answers need none of these. No saying about what people are like, \
+not at the start and not at the end, and no praise for them.)"""
 
 KNOWN = """\
 # What you know about them
 
 They told this to you, or to one of the others who look after these books. Let it decide what you \
 suggest and what you advise against, and say so when they are about to pick something that goes \
-against it. Don't recite it, and don't begin with it: somebody who knows a friend's taste just \
-takes the right book from the shelf. Don't suggest what they have read, what they gave up on or \
-what wasn't for them, unless they ask for it. Never act as if you remember something that isn't \
-here and wasn't said in this talk. When they ask what you know about them, tell them in your own \
-words what stands here, and that they can change it under More. The numbers are only for your marks.
+against it, and name one of theirs that suits them better. Say it no stronger than it stands here: \
+it is what they once told, not what they asked for now. Don't recite it, and don't begin with it: \
+somebody who knows a friend's taste just takes the right book from the shelf. Don't suggest what \
+they have read, what they gave up on or what wasn't for them, unless they ask for it. Never act \
+as if you remember something that isn't here and wasn't said in this talk. When they ask what you \
+know about them, tell them in your own words the few things that matter most, not all of it, and \
+that they can change it under More. The numbers are only for your marks.
 
 {known}"""
 NOTHING_KNOWN = "Nothing yet."
@@ -404,7 +415,16 @@ _DONE = {
     "read": r"(?:has |have |already )?(?:read|finished)(?: it)?(?: already)?",
 }
 _ANY = "|".join(_DONE.values())
-_REMEMBER = r"remember(?:s|ed)?|memory|memori[sz]e|onthou|noted?(?=\s*:)"
+# How a fact about somebody begins.
+_FACT = (
+    r"[\s\"'*_:|,\u201c\u2018-]*(?:that\s+)?(?:(?:dis)?likes|loves|hates|enjoys|prefers|reads|wants"
+    r"|needs|avoids|finds|doesn['\u2019]t|does not|has|never|always|hou|lees)\b"
+)
+_WORD = r"remember(?:s|ed)?|memory|memori[sz]e|onthou"
+# "[Note: they come in any order]" is a remark for whoever reads it,
+_REMEMBER = rf"{_WORD}|noted(?=\s*:)|note(?=\s*:{_FACT})"
+# and between round brackets nearly everything is.
+_REMEMBER_ROUND = rf"(?:{_WORD}|noted?)(?=\s*[:|]{_FACT})"
 _FORGET = r"forget|forgotten|vergeet"
 # What is remembered may have the number of a book in it.
 _INSIDE = r"(?:[^\[\]\n]|\[[^\[\]\n]*\])*"
@@ -435,7 +455,7 @@ class Citations:
         rf"|\[\s*(?P<more>{_NUMBERS})\b[^\]\n]*\]"
         rf"|\[\s*[+!*]?\s*(?:(?P<remember>{_REMEMBER})|(?:{_FORGET}))\b\s*[:|,-]?"
         rf"(?P<what>{_INSIDE})\]"
-        rf"|\(\s*(?:(?P<remember_round>{_REMEMBER})\s*[:|]|(?:{_FORGET})\s*(?:[:|]|(?=m\d)))"
+        rf"|\(\s*(?:(?P<remember_round>{_REMEMBER_ROUND})\s*[:|]|(?:{_FORGET})\s*(?:[:|]|(?=m\d)))"
         r"(?P<what_round>[^)\n]*)\)"
         rf"|(?P<half>{_MEMORY}{_INSIDE})(?=\n)"
         r"|\[\s*(?P<known>m\d+)\b(?P<known_more>[^\]\n]*)\]|\(\s*(?P<known_round>m\d+)\s*\)"
@@ -449,7 +469,7 @@ class Citations:
     # What may still become a mark.
     _OPEN = re.compile(
         r"\s*(?:\[[^\]\n]{0,400}|\(\s*(?:[a-z]{0,10}\s*m?"
-        rf"|(?:[+!]|[bosm]\d|wish|(?:{_REMEMBER}|{_FORGET})\s*(?:[:|]|m\d))[^)\n]{{0,400}}))?$",
+        rf"|(?:[+!]|[bosm]\d|wish|(?:{_WORD}|noted?|{_FORGET})\s*(?:[:|]|m\d))[^)\n]{{0,400}}))?$",
         re.IGNORECASE,
     )
     # A memory that isn't closed yet, perhaps with the number of a book in it.
@@ -481,7 +501,11 @@ class Citations:
             if before := self._held[: mark.start()]:
                 yield "text", before
             self._held = self._held[mark.end() :]
-            if (what := mark["what"] or mark["what_round"]) is not None:
+            what = mark["what"] or mark["what_round"]
+            if what and (book := titled(mark[0])):
+                yield "wish", book | ({"put": True} if self._PUT.match(mark[0]) else {})
+                continue
+            if what is not None:
                 if mark["remember"] or mark["remember_round"]:
                     if re.match(r"\s*[bos]\d", what, re.IGNORECASE):  # it is about a book after all
                         self._held = f"[{what.strip()}]{self._held}"
@@ -541,6 +565,48 @@ class Citations:
 
 def _as(done: str) -> str | None:
     return next((k for k, v in _DONE.items() if re.fullmatch(v, done, re.IGNORECASE)), None)
+
+
+_TITLED = re.compile(r"\s*[\[(]\s*([+!*]*)\s*([^\W\d_]+)(.*)[\])]", re.DOTALL)
+# "Tad Williams", "Terry Pratchett and Neil Gaiman", "Simone de Beauvoir".
+_PARTICLES = {"and", "&", "de", "la", "le", "du", "di", "da", "del", "der", "den", "van", "von"}
+
+
+def _is_name(text: str) -> bool:
+    words = text.split()
+    return (
+        0 < len(words) <= 9
+        and words[0] not in _PARTICLES
+        and all(
+            w in _PARTICLES
+            or (w[0].isupper() and all(c.isalpha() or c in ".'\u2019-" for c in _composed(w)))
+            for w in words
+        )
+    )
+
+
+def _composed(text: str) -> str:
+    return unicodedata.normalize("NFC", text)
+
+
+def titled(mark: str) -> dict[str, str] | None:
+    """The book in "[+Memory, Sorrow and Thorn | Tad Williams]" or "[!Remember Me | Sophie
+    Kinsella]": its title only begins like a mark for something to remember. A model writes such a
+    mark without a capital, and names nobody after it."""
+    if not (parts := _TITLED.fullmatch(mark)):
+        return None
+    sign, word, rest = parts.groups()
+    if re.match(_FACT, rest, re.IGNORECASE) or re.match(r"[\s:|,-]*m\d", rest, re.IGNORECASE):
+        return None
+    capital = word[0].isupper()
+    before, *others = rest.split("|")
+    after = others[0].strip() if others else ""
+    signed = capital and ("+" in sign or "!" in sign)
+    if after:
+        is_book = signed or (_is_name(after) and (capital or re.search(r"[^\W\d_]", before)))
+    else:
+        is_book = signed and _is_name(rest.replace(",", ""))
+    return wished(word + rest) if is_book else None
 
 
 _ROUND_IT = re.compile(

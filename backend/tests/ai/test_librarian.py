@@ -142,7 +142,8 @@ def test_what_they_told_about_themselves(written, text, marks):
             elif kind == "forget" and value.startswith("m-"):
                 found.append({"forget": int(value[2:])})
             elif kind != "text":
-                found.append({kind: value} if kind in ("remember", "forget") else f"{kind} {value}")
+                words = kind in ("remember", "forget", "wish")
+                found.append({kind: value} if words else f"{kind} {value}")
         assert found == marks
 
 

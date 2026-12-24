@@ -241,6 +241,7 @@ async def ask(
         *([f"({seen.partition(chr(10))[0] if seen == talk.screen else seen})"] if seen else []),
         *([here] if (here := perhaps_here(edition.view, talk.numbers, text)) else []),
         REMINDER,
+        *([club.SHORT] if deps.club else []),
         text.strip() or "What book is this? Tell me about it.",
         *pictures,
     ]
@@ -453,7 +454,7 @@ def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
                 part.content = [
                     "(a photo they showed earlier)" if isinstance(c, BinaryContent) else c
                     for c in content
-                    if not (isinstance(c, str) and c == REMINDER)
+                    if not (isinstance(c, str) and c in (REMINDER, club.SHORT))
                 ]
     return messages
 

@@ -78,9 +78,10 @@ verdict. 3: you would lean forward. 5: nobody could stop you}}
 It is about that remark: you pick up one thing in it and object to it, laugh at it, turn it round, \
 ask about it, or tell what it reminds you of. One short sentence, or at most thirty words, spoken, \
 in your own way of talking, and not about your principles. Somebody who hasn't read the book hears \
-it once and knows whom and what you mean. It doesn't begin with agreeing, or with the words or \
-the name of {last}, and it doesn't end in a saying. Nothing from the second half of the book, no \
-exclamation marks, no dropped letters, and nothing that was said already."""
+it once and knows whom and what you mean. It doesn't end in a saying. Nothing from the second \
+half of the book, no exclamation marks, no dropped letters, and nothing that was said already. The \
+first words are what you object to, ask or remember, in words of your own, and not a nod to \
+{last}."""
 
 EVERYBODY = """\
 They asked all of you, so this time everybody gives their own opinion, in a few words, unless \
@@ -112,6 +113,8 @@ SITTING = """\
 
 You are with {others}, who will speak for themselves. Say your own piece and no more than that: at \
 most forty words."""
+# Right beside the question, where it isn't overlooked.
+SHORT = "(You are not alone tonight, so at most forty words this time.)"
 THOUGHT = """
 
 What you made of this book when you were alone with it, as notes. Never say them as they stand:

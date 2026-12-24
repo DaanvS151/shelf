@@ -41,9 +41,12 @@ Answer as JSON and nothing else:
 "remember": [two to four things about their taste that are worth remembering]}}
 
 "say" is two or three short sentences, at most 45 words together, spoken to them as "you", in your \
-own way of talking. First what the books they loved have in common, then where that stops: what \
-wasn't for them, or something in the list that doesn't fit the rest. Name one or two books from \
-the list that show it. Say it so that they can tell you that you are wrong.
+own way of talking. First what the books they loved have in common, then what doesn't go with \
+them: what wasn't for them, or something in the list that doesn't fit the rest. Name one or two \
+books from the list that show it. Say it as what you see, not as a fact about them, and don't ask \
+to be corrected.
+- What you say of a book you name is true of that book.
+- What you knew already is no news to them: say what else those books share.
 - Only what the marks show, and more than one book shows it. When there are only a few marks, or \
 they point everywhere, you say that it is too early to tell, and what you do see.
 - "Read" says that they read it, not that they liked it. "Want to read" says that they are \
@@ -56,7 +59,11 @@ one fact about what they like to read or don't, in at most twelve words, without
 without "they": it begins with a word like Likes, Prefers or Dislikes.
 - It must help with a book they haven't seen yet: a kind of story, a time, a tone, a length, a \
 writer they keep coming back to. Not that they loved one certain book: that is marked already.
-- At least two books in the list show it, and none speaks clearly against it.
+- At least two books in the list show it, and loved or not for them, not only read: books that \
+were only read count for nothing here, not for and not against.
+- Before you write one, hold it against every book in the list. If it also fits one that wasn't \
+for them, leave it out.
+- Each says one thing, and not the same thing twice.
 - Nothing you knew already, also not in other words. Two good ones are better than four, and when \
 the marks show nothing yet the list is []."""
 

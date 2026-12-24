@@ -255,7 +255,7 @@ describe('an answer with numbers in it', () => {
         said.flatMap((part) => {
           if ('mark' in part) return { mark: { ...part.mark, book: Number(part.mark.book) } };
           if ('forget' in part) return { forget: part.forget.startsWith('m-') ? Number(part.forget.slice(2)) : part.forget };
-          return 'remember' in part ? part : 'book' in part ? `book ${part.book}` : 'thing' in part ? `thing ${part.thing}` : [];
+          return 'remember' in part || 'wish' in part ? part : 'book' in part ? `book ${part.book}` : 'thing' in part ? `thing ${part.thing}` : [];
         }),
       ).toEqual(marks);
     }
