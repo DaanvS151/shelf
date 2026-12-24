@@ -34,6 +34,7 @@ const PATHS: [pattern: string, name: string][] = [
   ['/you', 'you'],
   ['/lent', 'lent'],
   ['/people', 'people'],
+  ['/problems', 'problems'],
   ['/places/new', 'new-place'],
   ['/join', 'join'],
 ];

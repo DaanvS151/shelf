@@ -8,6 +8,7 @@ import { api, HttpError, picture } from '../api';
 import { refresh } from '../data/store';
 import type { Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
+import { clock, here, missed, note } from '../lib/diary';
 import { contents, markOf, STILL } from '../lib/view';
 import type { Hooks, Shown, Stage } from './stage';
 
@@ -18,6 +19,10 @@ export interface Kept {
   /** What is drawn, or being drawn. */
   shows?: { library: Library; unit: Unit; holds: string; there: boolean; whole: boolean; done: Promise<boolean> };
   letGo?: ReturnType<typeof setTimeout>;
+  /** The screen it is on, which is gone when there is something to say about it. */
+  on?: string;
+  /** Seconds until the first room stood there, for the log. */
+  stood?: number;
 }
 
 let kept: Kept | undefined;
@@ -61,8 +66,20 @@ export const wake = (mine: Kept, hooks: Hooks) =>
     },
   });
 
+/** What this visit was like, in the log: only when something moved long enough to say, or it was new. */
+function tellHow(mine: Kept) {
+  const { pictures, fps, longest, ...rest } = mine.stage.told();
+  const moved = pictures >= 30;
+  if (mine.stood === undefined && !moved) return;
+  note('room', { stood: mine.stood, ...(moved && { fps, longest }), ...rest, whole: mine.shows?.whole ? 'yes' : 'no' }, mine.on);
+  mine.stood = undefined;
+}
+// The phone is put away: nobody may ever come back to it. Before the log is written, which waits for the same.
+globalThis.addEventListener?.('visibilitychange', () => document.hidden && kept?.canvas.isConnected && tellHow(kept), true);
+
 /** Leaves the room to whoever comes next. */
 export function leave(mine: Kept) {
+  tellHow(mine);
   mine.stage.sleep();
   mine.canvas.remove();
   mine.labels.remove();
@@ -95,9 +112,12 @@ export function showUnit(mine: Kept, library: Library, unit: Unit, still: boolea
   lately.unit = unit.id;
   const shows: Kept['shows'] = { library, unit, holds, there: same && before.there, whole: false, done: Promise.resolve(false) };
   const current = () => mine.shows === shows;
+  const took = clock();
+  mine.on = here();
   shows.done = draw(mine.stage, library, unit, shows.there, still, current).then(
     (whole) => {
       if (!current()) return false;
+      if (!shows.there) mine.stood = took();
       Object.assign(shows, { there: true, whole, ...(!whole && { holds: '' }) }); // without all pictures we try again the next time
       return true;
     },
@@ -113,7 +133,7 @@ export function showUnit(mine: Kept, library: Library, unit: Unit, still: boolea
 
 /** False when it has to do without the pictures of its spines. */
 async function draw(on: Stage, library: Library, unit: Unit, same: boolean, still: boolean, current: () => boolean): Promise<boolean> {
-  const sheet = await api.spines(unit.id).catch(() => undefined);
+  const sheet = await api.spines(unit.id).catch(missed('the spines of a bookcase'));
   if (!current()) return false;
   const known = sheet && Object.keys(sheet.at).length > 0;
   const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined, spine: pictureOf, still };

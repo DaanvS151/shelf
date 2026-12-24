@@ -5,6 +5,7 @@
  * a material says so only in a log that nobody reads, and what is made of it isn't there.
  */
 import { Mesh, MeshBasicMaterial, ShaderMaterial, type Material, type Object3D, type Texture, type WebGLProgram, type Vector3, type WebGLRenderer } from 'three';
+import { note } from '../lib/diary';
 import { keep } from '../lib/keep';
 
 /** What a material can do without, the first thing first. */
@@ -47,6 +48,7 @@ export function mind(renderer: WebGLRenderer, scene: Object3D, again: () => void
       const before = keep.get('refused')?.split('\n') ?? [];
       const line = `${[...names].join(', ') || 'something'}: ${said.slice(0, 400) || 'no reason given'} (${chip ? gl.getParameter(chip.UNMASKED_RENDERER_WEBGL) : 'unknown chip'})`;
       console.error(`Not drawn as it should be: ${line}`);
+      note('plainer', { what: [...names].join(', ') || 'something', chip: chip ? String(gl.getParameter(chip.UNMASKED_RENDERER_WEBGL)) : undefined });
       if (!before.includes(line)) keep.set('refused', [...before, line].slice(-6).join('\n'));
       again();
     });

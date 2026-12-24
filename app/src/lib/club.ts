@@ -9,6 +9,7 @@ import { api, type LibrarianEvent } from '../api';
 import type { Book, Library } from '../data/library';
 import { between, happened, madeUp, mindsOf, type Mind } from './bonds';
 import { calledIn, isForAll, isVote } from './called';
+import { missed } from './diary';
 import { booksIn, withoutMarks } from './marked';
 import { personaOf, type Persona } from './persona';
 import type { Exchange } from './talk';
@@ -172,7 +173,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
     const asked = { talk: talk(), last: personaOf(last.who).called, remark: last.text, ...(everybody && { everybody }) };
     const all = await Promise.all(
       others.map(async (who) => {
-        const reply = await api.club({ what: 'reply', ...common(who), ...asked, since: between(keys, who.key) }, signal).catch(() => undefined);
+        const reply = await api.club({ what: 'reply', ...common(who), ...asked, since: between(keys, who.key) }, signal).catch(missed('a reply in the club'));
         return { who, failed: !reply, text: spoken(reply?.say, who), wants: Number(reply?.wants) || 0 };
       }),
     );

@@ -1,5 +1,5 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
-import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus } from 'lucide-react';
+import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Plus, RotateCcw, Share2, Trash2, UserPlus, Wrench } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
@@ -12,11 +12,13 @@ import type { Book, Library } from '../data/library';
 import { change, changeWithUndo, forget } from '../data/store';
 import { heldIn, type Candidate, type Id, type Series, type Wish } from '../data/types';
 import { isSame } from '../lib/same';
+import { useLog } from '../lib/diary';
 import { useLoad } from '../lib/hooks';
 import { takeOffList } from '../lib/listing';
 import { keep } from '../lib/keep';
 import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { persona } from '../lib/persona';
+import { isProblem } from '../lib/problems';
 import { note } from '../lib/router';
 import { tellThem } from '../lib/taste';
 import { capital, plural, volumeNumber, when } from '../lib/text';
@@ -57,6 +59,8 @@ function Row({ to, onClick, icon, title, line }: { to?: string; onClick?: () => 
   );
 }
 
+const WEEK = 7 * 24 * 3600_000;
+
 const THEMES = [
   ['', 'Automatic'],
   ['light', 'Light'],
@@ -74,6 +78,8 @@ function More({ library }: { library: Library }) {
   const me = library.data.people.find((p) => p.id === library.data.me);
   const owner = me?.role === 'owner';
   const read = library.owned.filter((b) => b.mine?.status === 'read').length;
+  const problems = useLog().filter((line) => isProblem(line) && Date.now() - Date.parse(line.last ?? line.at) < WEEK).length;
+  const wrong = <Row to="/problems" icon={<Wrench aria-hidden />} title="Problems on this phone" line={problems ? `${problems} in the last week` : 'None in the last week'} />;
   const away = library.aside.length + library.data.copies.filter((c) => c.status === 'missing').length;
   const dress = (to: string) => {
     setTheme(to);
@@ -175,6 +181,7 @@ function More({ library }: { library: Library }) {
           <Section title="This phone">
             <div className="sets">
               {owner && <Row onClick={() => setConnecting(true)} title="Connect another app" line="Let another assistant look things up in your library" />}
+              {wrong}
               <Row onClick={() => setLeaving(true)} icon={<LogOut aria-hidden />} title="Sign this phone out" />
             </div>
           </Section>
@@ -183,6 +190,7 @@ function More({ library }: { library: Library }) {
           <Section title="This preview">
             <p>Claude reads the photos and answers as the librarians here, on your own Claude account. The real app will run at home with its own AI model. Only you can see what you change here.</p>
             <div className="sets">
+              {wrong}
               <Row onClick={() => setLeaving(true)} icon={<RotateCcw aria-hidden />} title="Start again" />
             </div>
           </Section>

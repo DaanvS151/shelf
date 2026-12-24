@@ -7,6 +7,8 @@ import { start } from './data/store';
 import { dress } from './lib/look';
 import { guardZoom } from './lib/pinch';
 import { guardTaps } from './lib/taps';
+import { address, parse } from './lib/router';
+import { watch } from './lib/watch';
 import './styles/base.css';
 import './styles/screens.css';
 import './styles/tools.css';
@@ -21,6 +23,7 @@ import './styles/looks/paper.css';
 import './styles/looks/karoo.css';
 import './styles/looks/simple.css';
 
+watch(() => parse(address()).name);
 dress();
 
 guardTaps();
@@ -35,6 +38,9 @@ createRoot(document.getElementById('root')!).render(
 );
 
 if (import.meta.env.MODE === 'demo') void import('./demo/voice').then(({ lendVoice }) => lendVoice());
+// Where the log of problems is kept. It is only there for repairs, so without it the app is fine.
+if (import.meta.env.MODE === 'demo') import('./demo/log').then(({ keepWithAccount }) => keepWithAccount()).catch(() => undefined);
+else import('./data/log').then(({ keepAtHome }) => keepAtHome()).catch(() => undefined);
 if (import.meta.env.PROD && import.meta.env.MODE !== 'demo') {
   void import('virtual:pwa-register').then(({ registerSW }) => {
     const update = registerSW({

@@ -1,6 +1,7 @@
 /** Everything the app asks the server. */
 import type { Candidate, Id, Op, Point, Question, ReadStatus, Snapshot } from './data/types';
 import { dataAt, pictureUrl } from './demo/packs';
+import { askedFor, broke, clock, heardOf, note, troubleOf, type Line } from './lib/diary';
 
 export class HttpError extends Error {
   constructor(
@@ -207,6 +208,7 @@ export interface Device {
 }
 
 const PREVIEW = import.meta.env.MODE === 'demo';
+const LOG = '/api/log';
 
 /** How long to wait for an answer. Without a limit a weak connection leaves the screen waiting forever. */
 const patience = (path: string, body: unknown) =>
@@ -214,7 +216,27 @@ const patience = (path: string, body: unknown) =>
 /** How many bytes the files in it are. A photo of a whole bookcase can be 38 million, and some phones send a megabit in a second. */
 const weight = (body: FormData) => [...body.values()].reduce((sum, v) => sum + (v instanceof Blob ? v.size : 0), 0);
 
+/** Seconds before an answer is slow. A photo, and what a model makes of it, may take longer. */
+const slow = (path: string, body: unknown) => (body instanceof FormData || /^\/api\/(?:club|items|voice)/.test(path) ? 60 : 10);
+
+/** What went wrong with an answer goes in the log (lib/diary.ts). In the preview its own server does that, which knows more. */
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
+  if (PREVIEW || path === LOG) return ask(path, init).catch((error: unknown) => Promise.reject(heardOf(error)));
+  const took = clock();
+  const what = askedFor(path);
+  try {
+    const response = await ask(path, init);
+    const seconds = took();
+    if (seconds > slow(path, init.body)) note('answer', { what, why: 'slow', seconds });
+    return response;
+  } catch (error) {
+    const signedOut = error instanceof HttpError && error.status === 401;
+    if (!init.signal?.aborted && !signedOut) note('answer', { what, ...(error instanceof Offline ? { why: navigator.onLine ? 'nobody there' : 'offline' } : troubleOf(error)), seconds: took() });
+    throw heardOf(error);
+  }
+}
+
+async function ask(path: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
     // The preview on claude.ai brings its own server along, inside the page.
@@ -223,7 +245,8 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
       const ends = [init.signal, patience(path, init.body)].filter((s) => s != null);
       response = await fetch(path, { credentials: 'same-origin', ...init, signal: ends.length > 1 ? AbortSignal.any(ends) : ends[0] });
     }
-  } catch {
+  } catch (error) {
+    if (PREVIEW) broke(error, 'the library'); // its server is a part of the app that has to be fetched too
     throw new Offline();
   }
   if (response.ok || response.status === 304) return response;
@@ -237,6 +260,27 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
     /* not JSON */
   }
   throw new HttpError(response.status, detail);
+}
+
+/** Seconds before the first word of a librarian is slow. */
+const SLOW_WORD = 25;
+
+/** Scans that are being read, since when, and photos of them that failed. */
+const underway = new Map<Id, () => number>();
+const failed = new Set<Id>();
+/** How a scan went is in the log as well. */
+function followed(scan: Scan): Scan {
+  const { id, status, captures = [] } = scan;
+  if (status === 'processing' && !underway.has(id)) underway.set(id, clock());
+  const lost = captures.filter((c) => c.status === 'failed');
+  const took = underway.get(id);
+  // The preview reads them itself, and knows why (demo/reading.ts).
+  if (!PREVIEW && (took || status === 'open')) for (const { id } of lost) if (!failed.has(id)) failed.add(id), note('photo', { why: 'not read', what: 'a scan' });
+  if (took && (status === 'done' || status === 'failed')) {
+    underway.delete(id);
+    note('scan', { how: status, photos: scan.photos, books: scan.books ?? undefined, failed: Math.max(lost.length, scan.lost), seconds: took() });
+  }
+  return scan;
 }
 
 const json = async <T>(path: string, init?: RequestInit) => (await call(path, init)).json() as Promise<T>;
@@ -284,7 +328,7 @@ export const api = {
 
   scans: () => json<Scan[]>('/api/scans'),
   startScan: () => post<Scan>('/api/scans'),
-  scan: (id: Id) => json<Scan>(`/api/scans/${id}`),
+  scan: async (id: Id) => followed(await json<Scan>(`/api/scans/${id}`)),
   addPhoto: (scan: Id, photo: Blob, shelf?: Id) => send<Capture>(`/api/scans/${scan}/photos`, { photo, shelf }),
   /** Says what a photo shows: this shelf, or a book in somebody's `hand`. One that couldn't be read is read again. */
   placePhoto: (scan: Id, capture: Id, shelf?: Id | null, hand?: boolean) => post<Capture>(`/api/scans/${scan}/photos/${capture}/shelf`, { shelf, hand }),
@@ -324,6 +368,11 @@ export const api = {
   dropLook: (id: Id) => remove(`/api/looks/${id}`),
   dropLooks: () => remove('/api/looks'),
 
+  /** Lines of the log of problems, for whoever repairs the app. */
+  log: (lines: Line[]) => post(LOG, { lines }),
+  /** This phone's lines are gone there too. */
+  clearLog: () => remove(LOG),
+
   hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),
   async speak(text: string, persona?: string): Promise<Blob> {
     const response = await call('/api/voice/speak', {
@@ -352,13 +401,27 @@ export const api = {
       body: form({ ...question, voice: String(question.voice ?? false) }),
     });
     const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    const took = clock();
+    let late = !PREVIEW;
     let rest = '';
     for (;;) {
-      const { value, done } = await reader.read();
+      const { value, done } = await reader.read().catch((error: unknown) => {
+        if (!PREVIEW && !signal?.aborted) note('answer', { what: 'ask', why: 'connection', seconds: took() });
+        throw error;
+      });
+      if (late && value) {
+        late = false;
+        if (took() > SLOW_WORD) note('answer', { what: 'ask', why: 'slow', seconds: took() });
+      }
       rest += value ?? '';
       const lines = rest.split('\n');
       rest = lines.pop() ?? '';
-      for (const line of lines) if (line) yield JSON.parse(line) as LibrarianEvent;
+      for (const line of lines) {
+        if (!line) continue;
+        const event = JSON.parse(line) as LibrarianEvent;
+        if (!PREVIEW && 'error' in event) note('answer', { what: 'ask', why: 'something else', seconds: took() });
+        yield event;
+      }
       if (done) return;
     }
   },

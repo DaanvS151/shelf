@@ -5,6 +5,7 @@
  * server at home with a voice server beside it speaks in the librarians' own voices.
  */
 import { api } from '../api';
+import { note } from './diary';
 import { keep } from './keep';
 import { persona, type Persona } from './persona';
 
@@ -59,7 +60,12 @@ export const phone: Voice = {
       const patience = () => setTimeout(done, 2500 + (text.length * 110) / character.rate);
       let limit = patience();
       words.onstart = () => (clearTimeout(limit), (limit = patience()));
-      words.onend = words.onerror = () => (clearTimeout(limit), done());
+      const over = () => (clearTimeout(limit), done());
+      words.onend = over;
+      words.onerror = ({ error }) => {
+        if (error !== 'interrupted' && error !== 'canceled') note('refused', { what: 'sound', why: error });
+        over();
+      };
       synth.speak(words);
     }),
   stop: () => window.speechSynthesis?.cancel(),
@@ -260,9 +266,16 @@ export const canHear = () => (ownEars === undefined ? Boolean(Recognition()) || 
 
 export function listen(ear: Ear): Hearing {
   hush();
-  if (ownEars) return ownEars(ear);
+  const told: Ear = {
+    ...ear,
+    done: (heard, trouble) => {
+      if (trouble) note('refused', { what: 'microphone', why: { refused: 'not allowed', nothing: 'heard nothing', failed: 'didn’t work' }[trouble] });
+      ear.done(heard, trouble);
+    },
+  };
+  if (ownEars) return ownEars(told);
   const Speech = Recognition();
-  return Speech ? withPhone(new Speech(), ear) : withServer(ear);
+  return Speech ? withPhone(new Speech(), told) : withServer(told);
 }
 
 function withPhone(speech: SpeechRecognition, ear: Ear): Hearing {

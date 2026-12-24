@@ -23,6 +23,7 @@ import { Polished } from './polished';
 import { Body, leaned, type Whole } from './body';
 import { along, between, clamp, framedView, heightOf, middle, mix, onCase, reach, seenFrom, sightAt, smooth, SPINES, type Pose, type Sight, type Three } from './place';
 import { mind } from './plainer';
+import { broke, missed, note } from '../lib/diary';
 import { placeFrom } from './plan';
 import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
 import { Settle } from './settle';
@@ -160,6 +161,7 @@ export class Stage {
   private painted = false; // the last picture was one of the whole scene
   private slow = 0; // how long pictures take, more or less
   private before = 0; // how long the last picture took
+  private pace = { pictures: 0, ms: 0, longest: 0 }; // while something moved, since somebody asked
   private at: Whole | 'away' = 'first';
   private moves = false;
   private fresh = true; // something else may be seen, though nothing moves
@@ -227,7 +229,7 @@ export class Stage {
     const plain = () => plainRoom(unit, this.aimed, signal);
     const [room, sheet] = await Promise.all([
       shown.scene ? loadRoom(shown.scene, unit, this.aimed, signal).catch((e: unknown) => (e instanceof NoSuchRoom ? plain() : Promise.reject(e))) : plain(),
-      shown.sheet ? picture(shown.sheet, { colour: true, signal }).catch(() => undefined) : undefined,
+      shown.sheet ? picture(shown.sheet, { colour: true, signal }).catch(missed('the pictures of the spines')) : undefined,
     ]);
     if (signal.aborted || this.gone) {
       room.dispose();
@@ -350,7 +352,9 @@ export class Stage {
         made.push(thing);
       } catch (error) {
         kit.dispose();
-        if (!signal.aborted) console.warn(placed.spec.kind, error); // the shelf is fine without it
+        if (signal.aborted) return;
+        console.warn(placed.spec.kind, error); // the shelf is fine without it
+        broke(error, `an ornament, ${placed.spec.kind}`);
       }
     };
     const put = () => {
@@ -816,6 +820,22 @@ export class Stage {
     this.frame = 0;
   }
 
+  /** How it went since the last time somebody asked: how fast, and how sharp this phone can draw it. */
+  told() {
+    const { pictures, ms, longest } = this.pace;
+    const { settle, polished, air, renderer } = this;
+    this.pace = { pictures: 0, ms: 0, longest: 0 };
+    const without = [!settle.able && 'no sharper at rest', polished?.tires && 'dull floor', air?.tires && 'clear air', this.tires && 'stands still'].filter(Boolean);
+    return {
+      pictures,
+      fps: pictures ? (pictures / ms) * 1000 : undefined,
+      longest,
+      share: settle.share,
+      dots: renderer.getPixelRatio(),
+      quality: without.join(', ') || 'all of it',
+    };
+  }
+
   /** The browser took the drawing board away, for another page or for want of memory. */
   get lost() {
     return this.renderer.getContext().isContextLost();
@@ -918,6 +938,11 @@ export class Stage {
 
   /** How long the pictures take. One slow picture is a hiccup; two in a row count, and very slow ones at once. */
   private clocked(raw: number) {
+    if (this.moves && raw < 2000) {
+      this.pace.pictures++;
+      this.pace.ms += raw;
+      this.pace.longest = Math.max(this.pace.longest, raw);
+    }
     const wait = this.leaning ? raw / 2 : raw;
     const took = Math.min(wait, this.before);
     this.before = wait;
@@ -1373,7 +1398,7 @@ export class Stage {
       this.wake();
     }, false);
     on('contextmenu', (e) => e.preventDefault(), false);
-    on('webglcontextlost' as 'click', (e) => e.preventDefault(), false);
+    on('webglcontextlost' as 'click', (e) => (note('lost', { asleep: this.asleep ? 'yes' : 'no' }), e.preventDefault()), false);
     on('webglcontextrestored' as 'click', () => {
       this.closeUps?.again(); // the rest is drawn from what is still in memory
       this.room?.light.stirred();

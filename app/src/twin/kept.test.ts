@@ -22,6 +22,7 @@ class Drawing {
   show = vi.fn(async () => true);
   refresh = vi.fn(async () => true);
   sleep = vi.fn();
+  told = () => ({ pictures: 0, quality: 'all of it' });
   dispose = vi.fn();
   resume = (hooks: Hooks) => void (this.hooks = hooks);
   portrait = vi.fn(() => ({ toBlob: (done: (b: Blob) => void) => done(new Blob(['a picture'])) }));

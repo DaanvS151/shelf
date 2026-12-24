@@ -1,5 +1,6 @@
 /** Speaking and hearing in the preview, through what claude.ai offers a page. */
 import type { Persona } from '../lib/persona';
+import { note, troubleOf } from '../lib/diary';
 import { keep } from '../lib/keep';
 import { phone, settings, useEars, useVoice, type Ear, type Hearing, type Trouble } from '../lib/voice';
 import { use } from './claude';
@@ -61,6 +62,7 @@ export async function lendVoice() {
           const { code, reason } = error as { code?: string; reason?: string };
           // Whoever has switched reading aloud off for this page doesn't want to hear another voice instead.
           if (code === 'not_granted' || (code === 'stopped' && reason !== 'stopped')) enough = true;
+          if (code !== 'stopped') note('refused', { what: 'sound', ...troubleOf(error) });
           if (code !== 'unavailable') return; // the words are on the screen
           gone = true;
           await byPhone(text, who);

@@ -10,6 +10,7 @@ import { Spine } from '../components/Spine';
 import { Answer, answeredAt, TalkButton, TypeQuestion } from '../components/Talker';
 import type { Library } from '../data/library';
 import type { Id, Item } from '../data/types';
+import { broke, factsOf, note as writeDown } from '../lib/diary';
 import { sizeOf } from '../lib/geometry';
 import { useSize } from '../lib/hooks';
 import { keep } from '../lib/keep';
@@ -169,7 +170,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     let mine;
     try {
       mine = take(hooks, Stage);
-    } catch {
+    } catch (error) {
+      writeDown('refused', { what: '3D', why: factsOf(error).says ?? factsOf(error).what });
       setPhase('none'); // no 3D on this device
       return;
     }
@@ -208,6 +210,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
       .catch((error: unknown) => {
         if (!current) return;
         console.error(error);
+        broke(error, 'the room');
         setPhase('failed');
       });
     return () => void (current = false);

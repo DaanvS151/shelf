@@ -643,6 +643,26 @@ class Look(Base):
 # ---------------------------------------------------------------------- bookkeeping
 
 
+class PhoneLog(Base):
+    """What went wrong on a signed-in phone, one line each, for whoever repairs the app. The same
+    thing again and again is one line that counts. See services/phone_log.py."""
+
+    __tablename__ = "phone_log"
+    __table_args__ = (Index("ix_phone_log_created_at", "created_at"),)
+    token_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("access_token.id", ondelete="CASCADE"), primary_key=True
+    )
+    line: Mapped[str] = mapped_column(String(12), primary_key=True)  # the phone's name for it
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True))  # by the phone's clock
+    last: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    times: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(20))
+    screen: Mapped[str] = mapped_column(String(20))
+    app: Mapped[str] = mapped_column(String(60))  # which version
+    facts: Mapped[dict[str, Any]] = mapped_column()
+    created_at: Mapped[datetime] = _created()
+
+
 class ClientOp(Base):
     """Changes sent by the app. The id comes from the phone, so a resend is harmless."""
 

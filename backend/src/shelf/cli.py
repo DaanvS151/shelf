@@ -346,6 +346,26 @@ def bring(
 
 
 @app.command()
+def log(
+    days: Annotated[int, typer.Option(min=1, max=60, help="How far back")] = 7,
+    kind: Annotated[str | None, typer.Option(help="Only this kind, as in the summary")] = None,
+    lines: Annotated[int, typer.Option(min=0, help="How many lines, the latest ones")] = 100,
+) -> None:
+    """What went wrong on the phones: a summary for each kind, then the lines."""
+    from shelf.config import Settings
+    from shelf.db.session import make_engine, session_factory
+    from shelf.services import phone_log
+
+    engine = make_engine(Settings().database_url)
+    try:
+        with session_factory(engine)() as db:
+            for line in phone_log.told(db, days=days, kind=kind, at_most=lines):
+                typer.echo(line)
+    finally:
+        engine.dispose()
+
+
+@app.command()
 def backup(
     file: Annotated[Path, typer.Argument(help="The zip to write; in a folder it is named by date")],
     nightly: Annotated[

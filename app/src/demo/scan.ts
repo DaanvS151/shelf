@@ -6,6 +6,7 @@
  */
 import type { Capture, Outline, Scan, Verdict } from '../api';
 import type { Box, Compartment, Id, Point, Unit } from '../data/types';
+import { broke } from '../lib/diary';
 import { bounds, corners, fromSquare, project } from '../lib/geometry';
 import { asNow } from '../lib/report';
 import { ordinal } from '../lib/text';
@@ -569,6 +570,7 @@ export class Scans {
       this.shelf.set(after);
     } catch (error) {
       if (session.status !== 'processing') return;
+      if (!(error instanceof Refusal)) broke(error, 'comparing a scan');
       Object.assign(session, { status: 'failed', error: error instanceof Refusal ? error.message : 'Something went wrong while comparing' });
     }
     this.keep();
@@ -619,7 +621,8 @@ export class Scans {
         const width = Math.min(1600, Math.max(700, Math.hypot(b[0] - a[0], b[1] - a[1])));
         shots.push(await this.shotOf(await straighten(photo, partOf(unit.photo!.fromFace, [x0, y0, x1, y1]), width, (width * (y1 - y0)) / (x1 - x0)), id, true));
       }
-    } catch {
+    } catch (error) {
+      broke(error, 'the photo of a new bookcase');
       // The bookcase is there. The shelves that are missing now can be photographed from close by.
     }
     this.addTo(session, ...shots); // all at once: a scan that is kept with half of its shelves would never miss the others

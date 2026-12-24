@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react';
 import { api, HttpError, Offline } from '../api';
 import { whenBack } from '../lib/again';
+import { note } from '../lib/diary';
 import { apply, now } from './changes';
 import { Library } from './library';
 import { local } from './local';
@@ -228,6 +229,7 @@ async function flush() {
       answers.set(id, answer);
       if (!undone) askers.get(id)?.(answer);
       askers.delete(id);
+      if (!answer.ok && !undone) note('change', { why: 'not taken', what: answered.find((op) => op.id === id)?.kind });
       if (!answer.ok && !undone) reasons.add(String(answer.error ?? 'That change could not be saved'));
     }
     for (const reason of reasons) complaints.forEach((l) => l(reason));
@@ -243,6 +245,9 @@ export function useStore(): State {
     () => state,
   );
 }
+
+/** Whether the server has let this phone in. */
+export const signedIn = () => state.phase === 'ready' && state.online;
 
 /** The library as it is now, if there is one. */
 export const library = () => state.library;

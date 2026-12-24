@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { api, Offline, type LookedUp, type Verdict } from '../api';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
+import { clock, missed, note, troubleOf, type Facts } from './diary';
 import { tick } from './hooks';
 import { loadLooks } from './looks';
 import { shrink } from './photo';
@@ -42,7 +43,7 @@ export async function barcodeIn(view: Blob | HTMLVideoElement): Promise<string |
   if (!window.BarcodeDetector) return undefined;
   const image = view instanceof Blob ? await createImageBitmap(view).catch(() => undefined) : view;
   if (!image) return undefined;
-  const codes = await new window.BarcodeDetector({ formats: ['ean_13'] }).detect(image).catch(() => []);
+  const codes = await new window.BarcodeDetector({ formats: ['ean_13'] }).detect(image).catch(missed('looking for a barcode', []));
   if (image instanceof ImageBitmap) image.close();
   const books = [...new Set(codes.map((c) => c.rawValue).filter((c) => /^97[89]\d{10}$/.test(c)))];
   return books.length === 1 ? books[0] : undefined;
@@ -180,6 +181,7 @@ export class Looking {
     [this.scroll, this.order] = [0, undefined];
     if (photo && !size) {
       this.unseen = !this.told;
+      note('photo', { what: 'the camera', why: 'can’t be opened', sort: photo.type, kilobytes: photo.size / 1000 });
       return this.set({ width: 0, height: 0, added: {}, trouble: BAD_PICTURE });
     }
     this.set({ photo, url: photo && URL.createObjectURL(photo), width: size?.width ?? 0, height: size?.height ?? 0, code, added: {} });
@@ -223,10 +225,14 @@ export class Looking {
   }
 
   private async read(signal: AbortSignal) {
+    const took = clock();
+    const { code, photo, width, height } = this.look!;
+    const not = (why: string, because?: Facts[string]) => note(code ? 'barcode' : 'photo', { what: 'the camera', why, because, seconds: took(), kilobytes: photo && photo.size / 1000, wide: width || undefined, high: height || undefined });
     try {
       // With a barcode that no catalogue knows, the cover itself is read.
       const { books } = await api.lens({ isbn: this.look?.code, number: this.look?.code || this.wanted ? undefined : this.loose, photo: this.look?.photo, wanted: this.wanted }, signal);
       if (signal.aborted) return;
+      if (!books.length) not(this.wanted ? 'not on this photo' : 'nothing found');
       this.unseen = !this.told;
       this.set({ ...this.look!, books: this.numbered(books) });
       if (books.length && !this.wanted) void loadLooks();
@@ -235,6 +241,7 @@ export class Looking {
       this.told(books);
     } catch (error) {
       if (signal.aborted) return;
+      not('not read', error instanceof Offline ? 'connection' : troubleOf(error)?.why);
       const offline = error instanceof Offline || globalThis.navigator?.onLine === false;
       this.unseen = offline || !this.told;
       this.set({ ...this.look!, trouble: (error as Error).message, offline });

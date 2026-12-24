@@ -1,4 +1,5 @@
 /** What a page on claude.ai may ask of the app around it. Every part of it may be missing. */
+import { clock, heardOf, note, troubleOf } from '../lib/diary';
 
 export interface Turn {
   role: 'user' | 'assistant';
@@ -72,12 +73,16 @@ const SAID: Record<string, string> = {
 };
 
 export class Trouble extends Error {
-  constructor(code: string) {
-    super(SAID[code] ?? 'Claude didn’t answer. Try again in a moment.');
+  constructor(readonly kind: string) {
+    super(SAID[kind] ?? 'Claude didn’t answer. Try again in a moment.');
+    heardOf(this);
   }
 }
 
 export const isStop = (error: unknown) => (error as { code?: string }).code === 'cancelled';
+
+/** It comes from the app around this page: it has a code of its own. */
+export const isClaudes = (error: unknown) => typeof (error as { code?: unknown } | undefined)?.code === 'string';
 
 const PAUSE = 900; // ms, for a connection to come back
 
@@ -107,14 +112,44 @@ function patient<T>(ask: (input: string | Turn[], options?: SampleOptions) => Pr
   };
 }
 
+/** Seconds before an answer is slow: until its first word, or the whole of one that isn't heard as it is written. */
+const SLOW = 25;
+
+/** Writes down which answers didn't come, or late (lib/diary.ts). Not what was asked or said. */
+function timed<T>(ask: (input: string | Turn[], options?: SampleOptions) => Promise<T>) {
+  return async (input: string | Turn[], options?: SampleOptions): Promise<T> => {
+    const took = clock();
+    const what = `Claude${options?.images?.length ? ', with a photo' : ''}${options?.webSearch ? ', with the web' : ''}`;
+    let first: number | undefined;
+    const { onText } = options ?? {};
+    const heard = onText && ((update: Parameters<typeof onText>[0]) => ((first ??= took()), onText(update)));
+    try {
+      const answer = await ask(input, heard ? { ...options, onText: heard } : options);
+      const seconds = first ?? took();
+      if (seconds > SLOW) note('answer', { what, why: 'slow', seconds });
+      return answer;
+    } catch (error) {
+      const trouble = options?.signal?.aborted ? undefined : troubleOf(error);
+      if (trouble) note('answer', { what, ...trouble, seconds: took() });
+      throw heardOf(error);
+    }
+  };
+}
+const listening = (sample: Sample): Sample =>
+  Object.assign(timed((input, options) => sample(input, options)), { json: timed((input, options) => sample.json(input, options)) as Sample['json'], limits: sample.limits?.bind(sample) });
+
 /** Claude, or a clear message why not. `plain` is for whoever has its own way to try again. */
 export async function claude(plain = false): Promise<Sample> {
-  const sample = await use<Sample>('sample');
-  if (!sample) throw new Trouble('nobody');
+  const found = await use<Sample>('sample');
+  if (!found) {
+    note('answer', { what: 'Claude', why: 'nobody there' });
+    throw new Trouble('nobody');
+  }
+  const sample = listening(found);
   if (plain) return sample;
   return Object.assign(patient((input, options) => sample(input, options)), {
     json: patient((input, options) => sample.json(input, options)) as Sample['json'],
-    limits: sample.limits?.bind(sample),
+    limits: sample.limits,
   });
 }
 

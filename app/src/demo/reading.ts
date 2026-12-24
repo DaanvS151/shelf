@@ -1,6 +1,7 @@
 /** Claude reads a photo of a shelf: every thing in it, each with a picture of its own. */
 import type { Box, Point } from '../data/types';
 import { bounds, fromSquare } from '../lib/geometry';
+import { clock as timer, note, troubleOf } from '../lib/diary';
 import { claude, explain, Trouble, written, type Sample } from './claude';
 import { breather, colourOf, cut, load, straighten, views } from './image';
 import { found, type Found, type Raw } from './shelf';
@@ -84,6 +85,7 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
     });
   // Only the time that the page is awake counts: in a phone that is put away everything stands still.
   let waited = 0;
+  const took = timer();
   const clock = setInterval(() => !isOffline() && (waited += 5) >= PATIENCE && stop.abort(new Error('Reading this photo took too long')), 5000);
   const had: Raw[] = [];
   let size: Size = { width: 1, height: 1 };
@@ -115,6 +117,10 @@ export async function readPhoto(photo: Blob, instructions: string, save: SavePic
         await unlessStopped(new Promise((next) => setTimeout(next, PAUSES[n] * 1000)));
       }
     }
+  } catch (error) {
+    const late = waited >= PATIENCE;
+    if (late || !signal.aborted) note('photo', { what: 'a scan', why: 'not read', because: late ? 'too long' : troubleOf(error)?.why, kilobytes: photo.size / 1000, read: had.length, seconds: took() });
+    throw error;
   } finally {
     clearInterval(clock);
   }

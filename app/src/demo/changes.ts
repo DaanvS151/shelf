@@ -10,6 +10,7 @@
 import { toast } from '../components/Toasts';
 import { inOrderNoted } from '../data/changes';
 import { local } from '../data/local';
+import { missed, note, troubleOf } from '../lib/diary';
 import { heldIn, type Id, type Series, type Snapshot, type Volume } from '../data/types';
 import * as aside from './aside';
 import { inParts, PART } from './aside';
@@ -484,7 +485,7 @@ async function exchange() {
       if (there) void aside.remove(aside.mentioned(there).filter((name) => !names.has(name)), mine);
     } else waiting = true;
   }
-  if (saved()) await pictures.exchange(mine).catch(() => (timer ??= setTimeout(save, 30_000)));
+  if (saved()) await pictures.exchange(mine).catch((error: unknown) => (missed('keeping pictures')(error), (timer ??= setTimeout(save, 30_000))));
   if (looks.length) timer ??= setTimeout(save, looks.shift()! * 1000);
 }
 
@@ -533,7 +534,8 @@ async function work() {
     try {
       await exchange();
       failed = 0;
-    } catch {
+    } catch (error) {
+      note('change', { why: 'not kept yet', ...troubleOf(error), times: failed + 1 });
       clearTimeout(timer);
       timer = setTimeout(save, (PAUSES[failed++] ?? PAUSES.at(-1)!) * 1000);
       if (failed > 1) tell();

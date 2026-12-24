@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 
 from shelf.ai.models import LocalModelUnavailable
 from shelf.db.models import Capture, CaptureStatus, Library, ScanSession, ScanStatus
+from shelf.services import phone_log
 from shelf.services.sharp_spines import sharpen_spines
 
 if TYPE_CHECKING:
@@ -239,11 +240,16 @@ class Jobs:
                 include_cancelled=True,
                 include_aborted=True,
             )
+            await asyncio.to_thread(self._tidy_phone_log)
             for library_id in await asyncio.to_thread(self._libraries):
                 await self.enrich(library_id)
                 await self.sharpen(library_id)
                 if services.slips.on_duty:
                     await self._once("slips", f"slips:{library_id}", library_id=str(library_id))
+
+    def _tidy_phone_log(self) -> None:
+        with self.services.sessions.begin() as db:
+            phone_log.tidy(db)
 
     def _libraries(self) -> list[uuid.UUID]:
         with self.services.sessions() as db:
