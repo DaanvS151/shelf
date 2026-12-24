@@ -46,16 +46,16 @@ export default function ProblemsScreen() {
             <p>{on ? 'If something goes wrong, you can see it here.' : 'The log is off, so nothing new is added.'}</p>
           </Empty>
         )}
+        {newest.length > 0 && (
+          <button type="button" className="button button--soft" disabled={busy} onClick={empty}>
+            Clear
+          </button>
+        )}
         {newest.length > problems.length && (
           <details className="more more--tall">
             <summary>What else is in the log</summary>
             <Lines of={newest.filter((line) => !isProblem(line))} />
           </details>
-        )}
-        {newest.length > 0 && (
-          <button type="button" className="button button--soft" disabled={busy} onClick={empty}>
-            Clear
-          </button>
         )}
       </div>
     </main>
