@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openBook, openLibrary, remembered, test, whereabouts } from './house';
+import { expect, menu, openBook, openLibrary, remembered, test, whereabouts } from './house';
 
 test.use({ serviceWorkers: 'allow', forgiven: /ERR_INTERNET_DISCONNECTED|ERR_FAILED/ });
 
@@ -31,6 +31,22 @@ test('a change made without a connection reaches the server once, as soon as the
   await openBook(phone, 'Saturday');
   await expect(whereabouts(phone)).toContainText('Lent to the neighbours');
   expect(await remembered(phone, 'Saturday')).toEqual(['placed', 'lent']);
+});
+
+test.describe('without the app kept on the phone', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('a screen that was not opened before opens when the signal is gone', async ({ phone, context }) => {
+    await phone.waitForTimeout(2000); // a moment on the first screen
+    await phone.waitForLoadState('networkidle');
+    await context.setOffline(true);
+    await menu(phone, 'More').tap();
+    await phone.getByRole('link', { name: 'Wish list' }).tap();
+    await expect(phone.getByRole('button', { name: 'Wish for a book' })).toBeVisible();
+    await menu(phone, 'Scan').tap();
+    await expect(phone.getByRole('link', { name: 'My shelves' })).toBeVisible();
+    await menu(phone, 'Librarian').tap();
+    await expect(phone.getByRole('textbox', { name: 'Your question' })).toBeVisible();
+  });
 });
 
 test('a change is not made twice when the answer to it got lost', async ({ phone }) => {

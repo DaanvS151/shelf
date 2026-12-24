@@ -1520,6 +1520,12 @@
     --at: -224vw;
   }
 }
+/* On a small phone the words need the whole wall. */
+@media (max-height: 760px) {
+  :root[data-look='lamplight'] .shooting .finder {
+    --room: linear-gradient(transparent, transparent);
+  }
+}
 :root[data-look='lamplight'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
   background: none;
 }
@@ -1638,7 +1644,7 @@
   color: var(--ink-2);
 }
 :root[data-look='lamplight'] .shooting__how .textlink {
-  color: light-dark(#235843, #ffd88f);
+  color: light-dark(#1b4735, #ffd88f);
 }
 :root[data-look='lamplight'] .lens.is-open .lens__panel {
   border-radius: 8px 8px 0 0;

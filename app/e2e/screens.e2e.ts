@@ -153,3 +153,46 @@ for (const look of ['study', 'lamplight', 'garden', 'paper', 'karoo', 'simple'])
     }
     expect(found).toEqual([]);
   });
+
+for (const look of ['study', 'lamplight', 'garden', 'paper', 'karoo', 'simple'])
+  test(`on a small phone nothing covers what somebody has to read: ${look}`, async ({ phone }) => {
+    test.slow();
+    await phone.setViewportSize({ width: 384, height: 678 });
+    if (look !== 'study') await phone.addInitScript((key) => localStorage.setItem('look', key), look);
+    const get = async (path: string) => (await phone.request.get(path)).json();
+    const box = async (at: Locator) => (await at.boundingBox())!;
+
+    // What they could ask about a book stands above the field.
+    const { works } = await get('/api/snapshot');
+    const { id } = works.find((w: { title: string }) => w.title === 'Dune');
+    await phone.goto(`/book/${id}`);
+    await phone.getByRole('link', { name: /about it$/ }).tap();
+    const question = await box(phone.locator('.opening .chips > *').first());
+    expect.soft(question.y + question.height).toBeLessThan((await box(phone.locator('.composer'))).y);
+
+    // What came of a scan stands clear of the bar and what hangs under it.
+    const [scan] = await get('/api/scans');
+    await phone.goto(`/scan/${scan.id}`);
+    const heading = phone.locator('.report h1');
+    await expect(heading).toBeVisible();
+    const hem = await phone.locator('.report > .topbar').evaluate((bar) => {
+      const { content, top, height } = getComputedStyle(bar, '::after');
+      return bar.getBoundingClientRect().top + (content === 'none' ? bar.clientHeight : parseFloat(top) + Math.min(26, parseFloat(height)));
+    });
+    expect.soft((await box(heading)).y).toBeGreaterThanOrEqual(hem);
+
+    // Why it may be that book, all of it.
+    await phone.goto('/review');
+    const hint = await box(phone.getByRole('button', { name: 'Give a hint' }));
+    expect.soft(hint.y + hint.height).toBeLessThanOrEqual((await box(phone.locator('.review__foot'))).y);
+
+    await phone.goto('/history');
+    await phone.locator('.earlier__open small').first().evaluate((el) => (el.textContent = 'Shelf scan · 95 recognised, 3 moved here, 18 to check · 22:54')); // a long one
+    expect.soft(await phone.locator('.earlier__open small').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))).toEqual([]);
+
+    await phone.goto('/scan');
+    await phone.getByRole('button', { name: 'Start scanning' }).tap();
+    await choosePhoto(phone.getByText('Choose photos'), 'left-shelf-later');
+    await expect(phone.locator('.shots li img')).toHaveCount(1);
+    expect.soft((await misfits(phone, { pictures: true })).filter((fault) => fault.startsWith('Hard to read'))).toEqual([]);
+  });

@@ -108,6 +108,7 @@ const TROUBLE: Record<Trouble, string> = {
 
 /** Somebody who was stopped in the middle of a sentence. */
 const cutOff = (text: string) => (/[\p{L}\p{N},;:]$/u.test(text) ? `${text} …` : text);
+const brokenOff = (said: Said[]) => said.map((turn, n) => (n === said.length - 1 ? { ...turn, text: cutOff(turn.text) } : turn));
 
 const LATER = 'No connection. I’ll answer as soon as it is back.';
 const BROKEN = 'The answer stopped halfway.';
@@ -155,6 +156,7 @@ interface Kept {
 }
 
 const LIFETIME = 3 * 3600_000; // as long as the server knows what was said
+const EVERY = 1500; // ms between two times that a growing answer is kept
 const LONGEST = 40;
 const BEFORE = 8; // questions a server is told that doesn't know the talk
 
@@ -243,6 +245,8 @@ export class Conversation {
   private waiting?: () => void;
   /** How often this question found no connection. */
   private failed = 0;
+  /** An answer is on its way, and hasn't come to its end. */
+  private coming = false;
   /** Whoever had it has signed out: nothing of it is kept any more. */
   private over = false;
   byHand = false;
@@ -283,7 +287,9 @@ export class Conversation {
   private set(change: Partial<TalkState> | ((s: TalkState) => Partial<TalkState>)) {
     const before = this.state;
     this.state = { ...before, ...(typeof change === 'function' ? change(before) : change) };
-    if (this.name && (this.state.phase !== before.phase || this.state.past !== before.past)) this.store();
+    // While it is being written too, now and then: a phone may close the page in the middle of an answer.
+    const more = this.coming && this.state.said !== before.said && Date.now() - this.at > EVERY;
+    if (this.name && (this.state.phase !== before.phase || this.state.past !== before.past || more)) this.store();
     for (const listener of this.listeners) listener();
   }
 
@@ -292,7 +298,11 @@ export class Conversation {
     this.at = Date.now();
     // A photo lives as long as the page does.
     const lasting = (all: Exchange[]) => all.slice(-LONGEST).map(({ photo: _, ...rest }) => rest);
-    const kept: Kept = { id: this.id, at: this.at, given: this.given, past: lasting(settle(this.state)) };
+    // Whoever finds it again has to see that this wasn't all of it. In a room, whoever was done may have been the last.
+    const { said, people = [] } = this.state;
+    const cut = this.coming && said.length > 0 && (people.length < 2 || cutOff(said.at(-1)!.text) !== said.at(-1)!.text);
+    const now = cut ? { ...this.state, said: brokenOff(said), trouble: BROKEN } : this.state;
+    const kept: Kept = { id: this.id, at: this.at, given: this.given, past: lasting(settle(now)) };
     keep.set(this.name!, kept.past.length ? JSON.stringify(kept) : undefined);
     if (this.state.phase === 'idle') this.file();
   }
@@ -304,6 +314,7 @@ export class Conversation {
   }
 
   private quiet() {
+    this.coming = false;
     this.running?.abort();
     this.hearing?.cancel();
     this.hearing = undefined;
@@ -338,7 +349,7 @@ export class Conversation {
       this.set((s) => ({
         phase: 'idle',
         doing: undefined,
-        said: s.said.map((turn, n) => (n === s.said.length - 1 ? { ...turn, text: cutOff(turn.text) } : turn)),
+        said: brokenOff(s.said),
         trouble: s.said.length ? s.trouble : STOPPED,
       }));
   };
@@ -376,6 +387,7 @@ export class Conversation {
     if (shown) this.photos.set(shown, photo);
     const { room } = persona;
     const { about, tells } = this.screen(again);
+    this.coming = true;
     this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, people: room.map((p) => p.key), photo: shown, about });
     const readers: Reader[] = [];
     const named: [turn: number, book: Id][] = [];
@@ -466,6 +478,7 @@ export class Conversation {
       if (over()) return;
       this.failed = 0;
       if (!whole) throw new Error(BROKEN);
+      this.coming = false;
       answer = answer.replace(/\s*:\s*$/, '.'); // the mark that came after it is gone
       if (!answer.trim() && told.length) answer = told.every(([, one]) => 'forget' in one) ? ONLY_FORGOTTEN : ONLY_NOTED;
       const home = library();
@@ -489,6 +502,7 @@ export class Conversation {
       await read;
     } catch (error) {
       if (over()) return;
+      this.coming = false;
       this.set({ phase: 'idle', doing: undefined, trouble: troubleWith(error) });
       // Nobody has to ask it again: that goes by itself as soon as there is a connection.
       if (offline(error)) this.waiting = whenBack(() => this.again(), this.failed++);

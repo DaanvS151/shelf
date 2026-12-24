@@ -16,7 +16,7 @@ import { useHold } from './lib/hooks';
 import { keep } from './lib/keep';
 import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
-import { ahead, loadExplore, loadLens, loadScan, loadTyped } from './lib/parts';
+import { ahead, loadExplore, loadLens, loadScan, loadTyped, rest } from './lib/parts';
 import { useRoom } from './lib/persona';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
@@ -29,20 +29,20 @@ import { HomeScreen } from './screens/HomeScreen';
 import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 
 const ExploreScreen = lazy(loadExplore);
-const AskScreen = lazy(() => import('./screens/AskScreen'));
+const AskScreen = lazy(rest.AskScreen);
 const LensScreen = lazy(loadLens);
 const TypedScreen = lazy(loadTyped);
-const LibrariansScreen = lazy(() => import('./screens/LibrariansScreen'));
-const HistoryScreen = lazy(() => import('./screens/HistoryScreen'));
-const YouScreen = lazy(() => import('./screens/YouScreen'));
-const ScanScreen = lazy(() => import('./screens/ScanScreen'));
+const LibrariansScreen = lazy(rest.LibrariansScreen);
+const HistoryScreen = lazy(rest.HistoryScreen);
+const YouScreen = lazy(rest.YouScreen);
+const ScanScreen = lazy(rest.ScanScreen);
 const ScanSessionScreen = lazy(loadScan);
-const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
-const NextScreen = lazy(() => import('./screens/NextScreen'));
-const TasteScreen = lazy(() => import('./screens/TasteScreen'));
-const NewPlaceScreen = lazy(() => import('./screens/NewPlaceScreen'));
-const MoreScreens = lazy(() => import('./screens/MoreScreens'));
-const ProblemsScreen = lazy(() => import('./screens/ProblemsScreen'));
+const ReviewScreen = lazy(rest.ReviewScreen);
+const NextScreen = lazy(rest.NextScreen);
+const TasteScreen = lazy(rest.TasteScreen);
+const NewPlaceScreen = lazy(rest.NewPlaceScreen);
+const MoreScreens = lazy(rest.MoreScreens);
+const ProblemsScreen = lazy(rest.ProblemsScreen);
 
 // In a shop there is often no signal, so these are here before anybody asks for them.
 addEventListener('load', () => (ahead(loadLens), ahead(loadTyped)));
@@ -65,9 +65,11 @@ export function App() {
     if (phase === 'ready') void resume();
     if (phase === 'signed-out') forgetPhotos();
     if (phase !== 'ready') return;
-    // Also for the librarian, who may be asked about one of them. What is on the screen goes first.
+    // What is on the screen goes first. The other screens are small, and by the time somebody taps one the signal may be gone.
+    const next = setTimeout(() => [loadScan, ...Object.values(rest)].forEach(ahead), 1500);
+    // Also for the librarian, who may be asked about one of them.
     const later = setTimeout(() => void loadLooks(), 4000);
-    return () => clearTimeout(later);
+    return () => (clearTimeout(next), clearTimeout(later));
   }, [phase]);
   // The words of the preview while it fetches the library stand in index.html, to be there before this script.
   useEffect(() => (phase === 'starting' ? undefined : (started(), document.getElementById('opening')?.remove())), [phase]);

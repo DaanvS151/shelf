@@ -265,6 +265,14 @@ test('a search always leads on: to Nell, to the wish list, or to putting it in b
   await expect(phone.getByRole('dialog', { name: 'Which book do you have?' }).getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
 });
 
+test('a volume that is missing goes from a search to the wish list, by its own name', async ({ phone }) => {
+  await searchBox(phone).fill('dune 3');
+  await phone.locator('.results').getByRole('button', { name: 'Add Children of Dune to the wish list' }).tap();
+  await expect(phone.getByRole('status')).toContainText('Children of Dune is on the wish list');
+  await expect(phone.locator('.results .bookrow', { hasText: 'Children of Dune' })).toContainText('On the wish list, number 3');
+  await expect.poll(async () => (await atHome(phone, 'Dune')).library.wishlist.map((w) => [w.title, w.authors])).toContainEqual(['Children of Dune', ['Frank Herbert']]);
+});
+
 test('a wish that was bought goes next to its series', async ({ phone }) => {
   await phone.goto('/wishes');
   await phone.getByRole('button', { name: 'Children of Dune' }).tap();

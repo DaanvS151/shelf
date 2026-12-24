@@ -240,6 +240,9 @@
 :root[data-look='paper'] .wall--plain + .page {
   padding-top: 14px;
 }
+:root[data-look='paper'] main.report > .topbar + .wall--plain .page--head {
+  padding-top: 44px; /* clear of the hem */
+}
 /* The moon hangs where nothing is written. */
 @media (min-width: 400px) {
   :root[data-look='paper'] .page--head h1 {
@@ -1216,6 +1219,14 @@
 :root[data-look='paper'] .opening__book {
   margin: 26px 0 26px;
 }
+@media (max-height: 720px) {
+  :root[data-look='paper'] .opening__book {
+    margin: 58px 0 0;
+  }
+  :root[data-look='paper'] .opening__book ~ h2 {
+    margin-top: 20px;
+  }
+}
 :root[data-look='paper'] .opening__book .faces {
   z-index: 2;
 }
@@ -1489,6 +1500,11 @@
     width: min(100%, 140px);
     margin-bottom: 0;
   }
+  /* no room for the sea floor as well as the words */
+  :root[data-look='paper'] .shooting .finder {
+    --deep: linear-gradient(transparent, transparent);
+    --water: linear-gradient(light-dark(#7cc3cf, #1d5164) 0 0);
+  }
 }
 :root[data-look='paper'] .lens:not(.is-open) .lens__panel {
   position: relative;
@@ -1588,7 +1604,7 @@
   color: var(--ink-2);
 }
 :root[data-look='paper'] .shooting__how .textlink {
-  color: light-dark(#8f2318, #ffc9ae);
+  color: light-dark(#85200f, #ffc9ae);
 }
 /* The books beside the buttons stand on a board. */
 :root[data-look='paper'] .talkbutton:not(.talkbutton--tall) .voices {

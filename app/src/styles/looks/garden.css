@@ -1385,6 +1385,12 @@
     --at: -2030px;
     --tall-border: 206px;
   }
+  /* On a small phone the words come down to here. */
+  @media (max-height: 760px) {
+    & .shooting .finder {
+      --tall-border: 56px;
+    }
+  }
   /* A bough of the lemon tree hangs in over the top on the left. */
   & .lens:not(.is-live, .is-open) .finder::before {
     content: '';
@@ -1493,7 +1499,7 @@
     color: var(--ink-2);
   }
   & .shooting__how .textlink {
-    color: var(--action);
+    color: light-dark(#1f6146, #ffd3e2);
   }
   & .lens.is-open .lens__panel {
     margin-top: -28px;

@@ -81,6 +81,25 @@ describe('a talk', () => {
     expect(past.map((e) => [e.heard, e.said.map((s) => s.text).join(), e.trouble])).toEqual([['One', 'First.', undefined], ['Two', '', STOPPED]]);
   });
 
+  it('says that an answer broke off when the page went in the middle of it, and keeps what had come', async () => {
+    const { says, ends, rest } = librarian();
+    const clock = vi.spyOn(Date, 'now');
+    const talk = new Conversation('talk');
+    talk.enter();
+    void talk.ask('What is it about?');
+    await rest();
+    await says('A desert');
+    clock.mockReturnValue(Date.now() + 5000);
+    await says(' planet and');
+    clock.mockRestore();
+    const [found] = new Conversation('talk').state.past;
+    expect(found).toMatchObject({ said: [{ text: 'A desert planet and …' }], trouble: 'The answer stopped halfway.' });
+    await says(' its spice.');
+    await ends();
+    expect(new Conversation('talk').state.past).toMatchObject([{ said: [{ text: 'A desert planet and its spice.' }] }]);
+    expect(new Conversation('talk').state.past[0].trouble).toBeUndefined();
+  });
+
   it('can be stopped, asked again, and the librarian knows what was asked', async () => {
     const { asked, says, ends, fails, rest } = librarian();
     const talk = new Conversation('talk');

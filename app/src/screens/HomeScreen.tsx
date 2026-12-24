@@ -7,7 +7,7 @@ import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShel
 import { BookCover } from '../components/Cover';
 import { Host } from '../components/Faces';
 import { Hero } from '../components/Hero';
-import { SeriesFound } from '../components/Lacking';
+import { SeriesFound, WishHeart } from '../components/Lacking';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
@@ -232,14 +232,16 @@ const Results = memo(function Results({ library, found: { hits: all, perhaps, se
         if (hit.kind === 'missing') {
           const n = hit.volume.number;
           return (
-            <GhostRow
-              key={`${hit.series.id}-${hit.volume.title}`}
-              title={hit.volume.title}
-              line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}${oneSeries ? '' : ` of ${theSeries(hit.series.name)}`}` : `part of ${theSeries(hit.series.name)}`}`}
-              volume={hit.volume.title}
-              // In a long series it stays where it was tapped.
-              onClick={() => go(`/series/${hit.series.id}`, { level: `[data-volume=${JSON.stringify(hit.volume.title)}]` })}
-            />
+            <div key={`${hit.series.id}-${hit.volume.title}`} className="volume">
+              <GhostRow
+                title={hit.volume.title}
+                line={`${wished(library, hit.volume) ? 'On the wish list' : 'Not here'}, ${n !== undefined ? `number ${volumeNumber(n)}${oneSeries ? '' : ` of ${theSeries(hit.series.name)}`}` : `part of ${theSeries(hit.series.name)}`}`}
+                volume={hit.volume.title}
+                // In a long series it stays where it was tapped.
+                onClick={() => go(`/series/${hit.series.id}`, { level: `[data-volume=${JSON.stringify(hit.volume.title)}]` })}
+              />
+              <WishHeart library={library} series={hit.series} volume={hit.volume} />
+            </div>
           );
         }
         if (hit.kind === 'wish') {

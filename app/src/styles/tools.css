@@ -1731,7 +1731,7 @@ li.is-marked .chip {
     height: clamp(120px, 24dvh, 210px);
   }
   .review__card:not(.naming) .place {
-    height: clamp(110px, 100dvh - 590px, 210px); /* why it may be that one has to be in sight as well */
+    height: clamp(84px, 100dvh - 616px, 210px); /* why it may be that one has to be in sight as well */
   }
   .review .closer {
     padding-block: 12px;
@@ -1747,6 +1747,15 @@ li.is-marked .chip {
     padding: 12px var(--side) env(safe-area-inset-bottom);
     border-top: 1px solid var(--line);
     background: var(--bg);
+  }
+  /* What goes on behind it fades, instead of being cut through the middle of a line. */
+  .review__foot::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 22px;
+    background: linear-gradient(transparent, var(--bg));
+    pointer-events: none;
   }
 }
 /* A keyboard is open: the spine, the title and what to do with it get the room. */
@@ -2270,6 +2279,9 @@ details.more--tall > summary {
 /* History: the photo, what it was, and whether we have it now. */
 .history .earlier__open b {
   color: var(--ink);
+}
+.history .earlier__open small {
+  white-space: normal; /* the time is at the end of it */
 }
 .history .earlier {
   max-width: none;

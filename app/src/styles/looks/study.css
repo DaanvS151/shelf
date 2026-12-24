@@ -1432,6 +1432,12 @@
 :root[data-look='study'] .shooting .finder {
   --at: calc(100vw - 1330px);
 }
+/* On a small phone the words come down to here. */
+@media (max-height: 760px) {
+  :root[data-look='study'] .shooting .finder {
+    --town-high: 52px;
+  }
+}
 :root[data-look='study'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
   background: none;
 }

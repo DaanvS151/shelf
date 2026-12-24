@@ -14,3 +14,18 @@ export const loadExplore = part(() => import('../screens/ExploreScreen'));
 export const loadLens = part(() => import('../screens/LensScreen'));
 export const loadTyped = part(() => import('../screens/TypedScreen'));
 export const loadScan = part(() => import('../screens/ScanSessionScreen'));
+
+/** Every other screen: all are fetched once the first one is there, for a phone that loses its signal. */
+export const rest = {
+  AskScreen: part(() => import('../screens/AskScreen')),
+  LibrariansScreen: part(() => import('../screens/LibrariansScreen')),
+  HistoryScreen: part(() => import('../screens/HistoryScreen')),
+  YouScreen: part(() => import('../screens/YouScreen')),
+  ScanScreen: part(() => import('../screens/ScanScreen')),
+  ReviewScreen: part(() => import('../screens/ReviewScreen')),
+  NextScreen: part(() => import('../screens/NextScreen')),
+  TasteScreen: part(() => import('../screens/TasteScreen')),
+  NewPlaceScreen: part(() => import('../screens/NewPlaceScreen')),
+  MoreScreens: part(() => import('../screens/MoreScreens')),
+  ProblemsScreen: part(() => import('../screens/ProblemsScreen')),
+};
