@@ -1567,6 +1567,9 @@ li.is-marked .chip {
   .lens__controls.is-ways > .talkbutton {
     grid-area: auto;
   }
+  .lens__controls.is-ways > .hint {
+    display: none; /* no room, and the button beside the camera says it too */
+  }
 }
 
 /* -------------------------------------------------------------- answering questions */

@@ -226,6 +226,7 @@ test('a note written on another phone survives a look at the book on this one', 
 test('a book you want to read, and one that is not for you, are in the lists of all books', async ({ phone }) => {
   const mark = async (title: string, as: string) => {
     await openBook(phone, title);
+    if (as === 'Not for me') await phone.getByRole('button', { name: 'Stars, notes and more' }).tap();
     const button = phone.getByRole('group', { name: 'Have you read it?' }).getByRole('button', { name: as, exact: true });
     await button.tap();
     await expect(button).toHaveAttribute('aria-pressed', 'true');

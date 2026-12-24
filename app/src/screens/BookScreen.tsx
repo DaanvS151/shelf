@@ -44,7 +44,7 @@ function partOf(series: Series, [work, ...inside]: Id[]): string {
   const isIn = (w: Id) => series.volumes.some((v) => heldIn(v) === w);
   if (!isIn(work) && !inside.every(isIn)) return series.name;
   const held = series.volumes.flatMap((v) => ([work, ...inside].includes(heldIn(v) ?? '') && !v.extra && v.number !== undefined ? [v.number] : []));
-  return held.length ? `${series.name}, ${held.length > 1 ? 'numbers' : 'number'} ${numbers(held)}` : series.name;
+  return held.length ? `${series.name}, ${held.length > 1 ? 'numbers' : 'number'}\u00a0${numbers(held)}` : series.name;
 }
 
 /** Of a work in many parts, how many are listed at first. */
