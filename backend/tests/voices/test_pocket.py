@@ -7,7 +7,19 @@ import numpy as np
 import pytest
 
 soundfile = pytest.importorskip("soundfile")
-from shelf.voices.pocket import FRAME, RATE, Pocket, Words, clip, sentences  # noqa: E402
+from shelf.voices.pocket import (  # noqa: E402
+    AFTER,
+    AFTER_A_CLIP,
+    BEFORE,
+    FRAME,
+    LONGEST_CLIP,
+    RATE,
+    Pocket,
+    Words,
+    clip,
+    passages,
+    rested,
+)
 
 MODEL = Path(os.environ.get("SHELF_VOICE_MODEL_DIR", "data/pocket-tts"))
 needs_model = pytest.mark.skipif(not (MODEL / "vocab.json").is_file(), reason="no speech model")
@@ -24,12 +36,17 @@ needs_model = pytest.mark.skipif(not (MODEL / "vocab.json").is_file(), reason="n
     ],
 )
 def test_the_model_gets_whole_sentences(text, said):
-    assert sentences(text) == said
+    assert passages(text) == said
 
 
-def test_a_long_text_is_said_in_several_breaths_and_nothing_is_lost():
+def test_a_passage_is_said_in_one_go():
+    said = "It is in the study. The third shelf, next to Emma. " * 3 + "Shall I show you the way?"
+    assert passages(said) == [said]
+
+
+def test_a_long_text_is_said_in_several_parts_and_nothing_is_lost():
     text = "A sentence of some length about books, " * 8 + "and the end. Then " + "x" * 450 + "."
-    said = sentences(text)
+    said = passages(text)
     assert max(map(len, said)) <= 201
     assert "".join(said).lower().replace(" ", "").replace(".", "") == text.lower().replace(
         " ", ""
@@ -44,9 +61,44 @@ def test_a_clip_may_come_from_any_recorder(tmp_path):
     file = tmp_path / "vimes.wav"
     soundfile.write(file, np.stack([both, both], axis=1), 44_100, subtype="PCM_24")
     sound = clip(file)
-    assert len(sound) / RATE == pytest.approx(3, abs=0.02)  # and the silence is gone
-    assert np.sqrt(np.mean(sound**2)) == pytest.approx(0.08, abs=0.002)  # no longer a whisper
-    assert np.abs(np.fft.rfft(sound)).argmax() / 3 == pytest.approx(220, abs=2)
+    heard = np.flatnonzero(np.abs(sound) > 0.001)
+    # Most of the second of silence on either side is gone.
+    assert heard[0] / RATE == pytest.approx(0.2, abs=0.01)
+    assert (heard[-1] - heard[0]) / RATE == pytest.approx(3, abs=0.02)
+    said = sound[heard[0] : heard[-1]]
+    assert np.sqrt(np.mean(said**2)) == pytest.approx(0.085, abs=0.005)  # no longer a whisper
+    assert np.abs(np.fft.rfft(said)).argmax() / 3 == pytest.approx(220, abs=2)
+
+
+@pytest.mark.parametrize("seconds", [8, 15.9, 25])
+def test_silence_comes_behind_every_clip(tmp_path, seconds):
+    """Without it the model swallows the first words of what it says."""
+    noise = np.random.default_rng(1).normal(0, 0.1, int(seconds * RATE))
+    soundfile.write(tmp_path / "vimes.wav", noise, RATE, subtype="FLOAT")
+    sound = clip(tmp_path / "vimes.wav")
+    assert len(sound) % FRAME == 0  # the model leaves out the rest of a frame
+    silent = len(sound) - 1 - np.flatnonzero(sound)[-1]
+    assert AFTER_A_CLIP == 0.3
+    assert AFTER_A_CLIP * RATE <= silent < AFTER_A_CLIP * RATE + FRAME
+    assert np.count_nonzero(sound) / RATE == pytest.approx(min(seconds, LONGEST_CLIP), abs=2)
+
+
+def test_a_long_clip_ends_between_two_words(tmp_path):
+    noise = np.random.default_rng(1).normal(0, 0.1, 30 * RATE)
+    noise[15 * RATE : int(15.1 * RATE)] = 0
+    soundfile.write(tmp_path / "vimes.wav", noise, RATE)
+    said = np.flatnonzero(clip(tmp_path / "vimes.wav"))
+    assert said[-1] / RATE == pytest.approx(15, abs=0.06)
+
+
+def test_an_answer_has_silence_around_it_and_loses_nothing():
+    word = np.full(4000, 0.2, np.float32)
+    quiet = np.zeros(1000, np.float32)
+    said = [np.concatenate([quiet, word]), np.concatenate([word, quiet]), quiet]
+    sound = np.concatenate([*rested(iter(said))])
+    assert np.array_equal(sound, np.pad(np.concatenate([word, word]), (BEFORE, AFTER)))
+    roomy = [np.zeros(BEFORE + 5, np.float32), word, np.zeros(AFTER + 5, np.float32)]
+    assert np.array_equal(np.concatenate([*rested(iter(roomy))]), np.concatenate(roomy))
 
 
 def test_a_clip_without_a_sound_is_refused(tmp_path):

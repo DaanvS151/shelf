@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any
 
 import httpx
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import Response, StreamingResponse
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
 from pydantic_ai.exceptions import UsageLimitExceeded
@@ -466,7 +466,9 @@ class Speak(BaseModel):
     persona: str = Field("", max_length=20)
 
 
-async def _voice_server(services: ServicesDep, path: str, **request: Any) -> httpx.Response:
+async def _voice_server(
+    services: ServicesDep, path: str, stream: bool = False, **asked: Any
+) -> httpx.Response:
     """Ask our own voice server, which may be off."""
     settings = services.settings
     if not settings.voice_url:
@@ -475,7 +477,10 @@ async def _voice_server(services: ServicesDep, path: str, **request: Any) -> htt
     key = settings.voice_key.get_secret_value() if settings.voice_key else None
     headers = {"Authorization": f"Bearer {key}"} if key else {}
     try:
-        response = await services.http.post(url, timeout=60, headers=headers, **request)
+        request = services.http.build_request("POST", url, timeout=60, headers=headers, **asked)
+        response = await services.http.send(request, stream=stream)
+        if response.is_error:
+            await response.aclose()
         response.raise_for_status()
     except httpx.HTTPError as trouble:
         logger.warning("The voice server didn't answer: %r", trouble)
@@ -500,23 +505,30 @@ async def hear(
 
 
 @router.post("/voice/speak")
-async def speak(
-    body: Speak, request: Request, services: ServicesDep, visitor: VisitorDep
-) -> Response:
-    """Text to speech on our own voice server, in the voice of one of the librarians. When the
-    phone has hung up the voice server hears that too, and starts on what is still wanted."""
-    sentence = {
-        "model": services.settings.speaking_model,
-        "voice": body.persona if body.persona in PERSONAS else services.settings.speaking_voice,
-        "input": body.text,
-        "response_format": "mp3",
-    }
-    made = asyncio.create_task(_voice_server(services, "speech", json=sentence))
-    try:
-        while not made.done():
-            await asyncio.wait({made}, timeout=0.25)
-            if await request.is_disconnected():
-                return Response(status_code=204)  # nobody gets it
-        return Response(made.result().content, media_type="audio/mpeg")
-    finally:
-        made.cancel()
+async def speak(body: Speak, services: ServicesDep, visitor: VisitorDep) -> StreamingResponse:
+    """Text to speech on our own voice server, in the voice of one of the librarians. The sound is
+    passed on while it is made. When the phone hangs up the voice server hears that too, and starts
+    on what is still wanted."""
+    response = await _voice_server(
+        services,
+        "speech",
+        stream=True,
+        json={
+            "model": services.settings.speaking_model,
+            "voice": body.persona if body.persona in PERSONAS else services.settings.speaking_voice,
+            "input": body.text,
+            "response_format": "mp3",
+        },
+    )
+
+    async def sound() -> AsyncIterator[bytes]:
+        try:
+            async for piece in response.aiter_bytes():
+                yield piece
+        except httpx.HTTPError as trouble:
+            logger.warning("The voice server broke off: %r", trouble)
+            raise
+        finally:
+            await response.aclose()
+
+    return StreamingResponse(sound(), media_type="audio/mpeg")

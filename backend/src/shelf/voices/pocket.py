@@ -2,7 +2,7 @@
 
 On the processor only. Five networks work together: the encoder hears the clip, the conditioner
 reads the text, the language model and its flow make one frame of speech after another, and the
-decoder turns frames into sound. What the clip gives is the same for every sentence, so a voice is
+decoder turns frames into sound. What the clip gives is the same for whatever is said, so a voice is
 worked out once and kept.
 """
 
@@ -19,13 +19,21 @@ import numpy as np
 
 RATE = 24_000
 FRAME = 1920  # samples, which is 80 ms
-LONGEST_CLIP = 15  # seconds
+LONGEST_CLIP = 16  # seconds
+EDGE = 0.2  # seconds of quiet that may stay around what is said in a clip
+# Seconds of silence behind every clip before the model hears it. A clip that ends on its last sound
+# makes the model begin in the middle of a breath, and it swallows the first words of what it says.
+AFTER_A_CLIP = 0.3
 LOUDNESS = 0.08  # of a clip, so that nobody shouts; about -22 dB
 AT_ONCE = 5  # frames decoded together: the first sound comes sooner with fewer, the last later
 AFTER_THE_END = 3  # frames, or the last sound is cut off
 STEPS = 1  # of the flow; its makers use one
 SPREAD = 0.7**0.5  # how lively: more also makes more slips of the tongue
-MOST = 200  # characters said in one breath; the model loses its way in longer ones
+MOST = 200  # characters said in one go, so that the pace follows the meaning; it gets lost in more
+# Samples of silence around what is said, where the model leaves less. A loudspeaker that was asleep
+# swallows the first sound, and without the rest behind it an answer seems to be cut off.
+BEFORE, AFTER = round(0.1 * RATE), round(0.25 * RATE)
+AUDIBLE = 0.01
 
 # Two mistakes in the published files, put right without changing their length. The encoder was
 # made for clips of 1.04 seconds and dropped the rest: what it adds to the length must be 0. The
@@ -44,7 +52,7 @@ State = dict[str, np.ndarray]
 
 
 class Pocket:
-    """One sentence at a time: not to be shared by two threads at once."""
+    """One passage at a time: not to be shared by two threads at once."""
 
     def __init__(self, folder: Path, threads: int = 2) -> None:
         self._folder, self._threads = folder, threads
@@ -79,25 +87,28 @@ class Pocket:
 
     def speak(self, text: str, voice: State) -> Iterator[np.ndarray]:
         """The sound, in pieces of 0.4 seconds, as soon as each is there."""
-        for sentence in sentences(text):
-            state = _empty(self._decoder, 1)
-            frames: list[np.ndarray] = []
-            for last, frame in self._frames(sentence, voice):
-                frames.append(frame)
-                if last or len(frames) == AT_ONCE:
-                    latent = np.concatenate(frames, axis=1)
-                    sound, *kept = self._decoder.run(None, {"latent": latent, **state})
-                    state = dict(zip(state, kept, strict=True))
-                    frames = []
-                    yield sound.ravel().clip(-1, 1)
+        for passage in passages(text):
+            yield from rested(self._sound(passage, voice))
 
-    def _frames(self, sentence: str, voice: State) -> Iterator[tuple[bool, np.ndarray]]:
+    def _sound(self, passage: str, voice: State) -> Iterator[np.ndarray]:
+        state = _empty(self._decoder, 1)
+        frames: list[np.ndarray] = []
+        for last, frame in self._frames(passage, voice):
+            frames.append(frame)
+            if last or len(frames) == AT_ONCE:
+                latent = np.concatenate(frames, axis=1)
+                sound, *kept = self._decoder.run(None, {"latent": latent, **state})
+                state = dict(zip(state, kept, strict=True))
+                frames = []
+                yield sound.ravel().clip(-1, 1)
+
+    def _frames(self, passage: str, voice: State) -> Iterator[tuple[bool, np.ndarray]]:
         """Frames of speech, and whether that was the last."""
-        ids = self._words.ids(sentence)
+        ids = self._words.ids(passage)
         [read] = self._conditioner.run(None, {"token_ids": np.array([ids])})
         longest = int((len(ids) / 3 + 2) * RATE / FRAME)  # three of them last at most a second
         _, _, state = self._step(_roomier(voice, len(ids) + longest), read=read)
-        chance = np.random.default_rng(list(sentence.encode()))  # the same words sound the same
+        chance = np.random.default_rng(list(passage.encode()))  # the same words sound the same
         frame = np.full((1, 1, 32), np.nan, np.float32)  # which says: begin
         made, end = 0, longest
         while made < end:
@@ -141,8 +152,30 @@ def _roomier(state: State, more: int) -> State:
     }
 
 
+def rested(pieces: Iterator[np.ndarray]) -> Iterator[np.ndarray]:
+    """The same sound with silence before and after it. Nothing of it is cut."""
+    begun, still = False, 0
+    for piece in pieces:
+        if not begun:
+            piece = np.pad(piece, (max(0, BEFORE - _quiet(piece)), 0))
+            begun = True
+        end = _quiet(piece[::-1])
+        still = end if end < len(piece) else still + end
+        yield piece
+    if begun and still < AFTER:
+        yield np.zeros(AFTER - still, np.float32)
+
+
+def _quiet(sound: np.ndarray) -> int:
+    """How many samples come before there is something to hear."""
+    heard = np.flatnonzero(np.abs(sound) > AUDIBLE)
+    return int(heard[0]) if len(heard) else len(sound)
+
+
 def clip(file: Path) -> np.ndarray:
-    """Somebody's voice from a file, whatever it was recorded with: wav, flac, ogg or mp3."""
+    """Somebody's voice from a file, whatever it was recorded with: wav, flac, ogg or mp3.
+
+    It comes in whole frames, as the model hears them. app/scripts/own-voice.py uses this too."""
     import soundfile
 
     sound, rate = soundfile.read(file, frames=-1, dtype="float32", always_2d=True)
@@ -157,16 +190,28 @@ def clip(file: Path) -> np.ndarray:
     heard = np.flatnonzero(np.abs(sound) > 0.02 * np.abs(sound).max(initial=0))
     if len(heard) < RATE:
         raise ValueError(f"there is hardly a sound in {file.name}")
-    sound = sound[heard[0] : heard[-1] + 1][: LONGEST_CLIP * RATE]
+    edge = round(EDGE * RATE)
+    sound = _shorter(sound[max(0, heard[0] - edge) : heard[-1] + edge])
     louder = min(LOUDNESS / np.sqrt(np.mean(sound**2)), 0.95 / np.abs(sound).max())
-    return (sound * louder).astype(np.float32)
+    whole = -(-(len(sound) + round(AFTER_A_CLIP * RATE)) // FRAME) * FRAME
+    return np.pad(sound * louder, (0, whole - len(sound))).astype(np.float32)
+
+
+def _shorter(sound: np.ndarray) -> np.ndarray:
+    """The first sixteen seconds at most, ending where it is quietest and not halfway a word."""
+    most, look = LONGEST_CLIP * RATE, 2 * RATE
+    if len(sound) <= most:
+        return sound
+    loud = np.convolve(sound[most - look : most] ** 2, np.ones(RATE // 20), "valid")
+    return sound[: most - look + RATE // 40 + int(loud.argmin())]
 
 
 # ------------------------------------------------------------------------------- text
 
 
-def sentences(text: str) -> list[str]:
-    """What is said in one breath, tidied: the model wants a capital and a full stop."""
+def passages(text: str) -> list[str]:
+    """What is said in one go: as many whole sentences as fit. The model wants a capital and a full
+    stop."""
     text = re.sub(r"\s+", " ", text).strip()
     parts: list[str] = []
     for sentence in re.split(r"(?<=[.!?…]) |(?<=[.!?…][\"')\u201d\u2019]) ", text):

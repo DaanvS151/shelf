@@ -3,8 +3,8 @@
  * site's page, as on claude.ai, and under rules as strict as there. Switches the librarians' own voices on, asks a book club of two
  * something, and measures what reaches the loudspeaker. Exit 1 if something is wrong.
  *
- * What: allowed (all of it works), refused (the page may not run wasm), nothing-kept (no storage), slow (a phone, by slowing
- * the browser 4 times). All of them without a word.
+ * What: allowed (all of it works), refused (the page may not run wasm), nothing-kept (no storage), slow (a phone that can't keep
+ * up). All of them without a word. CORES=2 makes it one worker instead of two.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -38,7 +38,8 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=document-user-activation-required', '--host-resolver-rules=MAP localhost 127.0.0.1, MAP app.localhost 127.0.0.1'] });
 
 /** What the test wants to know: everything that goes to the loudspeaker, and what is said in place of Claude. */
-function inPage({ says, keeps }) {
+function inPage({ says, keeps, lame, cores }) {
+  if (cores) Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => cores });
   window.heard = [];
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (at = 0, ...more) {
@@ -54,6 +55,13 @@ function inPage({ says, keeps }) {
     window.cut = performance.now();
     return stop.apply(this, when);
   };
+  if (lame) {
+    // Every second of speech took a second to make.
+    const { set } = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage');
+    Object.defineProperty(Worker.prototype, 'onmessage', { set(hears) {
+      set.call(this, ({ data }) => hears({ data: data.did === 'say' ? { ...data, work: data.sound } : data }));
+    } });
+  }
   window.byPhone = [];
   SpeechSynthesis.prototype.speak = (words) => (window.byPhone.push(words.text), setTimeout(() => words.onend?.({}), 50));
   if (!keeps) Object.defineProperty(window, 'caches', { get: () => { throw new DOMException('no', 'SecurityError'); } });
@@ -82,10 +90,10 @@ const until = async (what, true_, most = 60_000) => {
   return false;
 };
 
-async function open({ keeps = true, slow = 1, context } = {}) {
+async function open({ keeps = true, lame = false, context } = {}) {
   if (!context) {
     context = await browser.newContext({ viewport: { width: 412, height: 860 }, hasTouch: true, isMobile: true });
-    await context.addInitScript(inPage, { says: SAYS, keeps });
+    await context.addInitScript(inPage, { says: SAYS, keeps, lame, cores: Number(process.env.CORES) || 0 });
   }
   const outer = await context.newPage();
   const lines = [];
@@ -98,13 +106,6 @@ async function open({ keeps = true, slow = 1, context } = {}) {
     throw error;
   });
   const app = outer.frames().at(-1);
-  // The app and its workers, slowed as a phone is slower than this machine.
-  const slowed = async () => {
-    if (slow === 1) return;
-    const session = await context.newCDPSession(outer);
-    await session.send('Emulation.setCPUThrottlingRate', { rate: slow });
-  };
-  await slowed();
   const go = (to) => app.evaluate((path) => {
       const state = { path, depth: 1 };
       history.pushState(state, '');
@@ -151,10 +152,10 @@ const RUNS = {
     const phone = await open();
     await phone.go('/librarians');
     await phone.row.waitFor();
-    check(/\d\d MB, once/.test(await phone.says()), 'the row tells what it takes:', (await phone.says()).replaceAll('\n', ' '));
+    check(/Downloads \d\d MB once: use Wi-Fi/.test(await phone.says()), 'the row tells what it takes:', (await phone.says()).replaceAll('\n', ' '));
     await phone.outer.screenshot({ path: `${process.env.PICTURES ?? '/tmp'}/own-off.png` });
     await phone.row.tap();
-    check(await until('fetching', async () => /Fetching/.test(await phone.says())), 'it fetches');
+    check(await until('fetching', async () => /Downloading/.test(await phone.says())), 'it fetches');
     await phone.row.scrollIntoViewIfNeeded();
     await phone.outer.screenshot({ path: `${process.env.PICTURES ?? '/tmp'}/own-fetching.png` });
     check(await ready(phone), 'and is ready, also when the connection broke once');
@@ -177,7 +178,7 @@ const RUNS = {
     check(long > 6 && long < 16, `two people said ${long.toFixed(1)} seconds of 31 words`);
     check(talking > 0.6 && all.every(({ peak }) => peak <= 1.2), `it is no silence: ${Math.round(talking * 100)} % of it is loud enough, peak ${Math.max(...all.map(({ peak }) => peak)).toFixed(2)}`);
     const { gaps, speed } = await phone.news();
-    check(!overlap && breaks.length === 2 + gaps, 'one after the other, with these breaks between them:', breaks.join(', '), `(${gaps} because it was too slow for a moment; it makes ${speed} seconds in a second)`);
+    check(!overlap && breaks.length === 1 + gaps, 'each in one go, one after the other, with this between them:', breaks.join(', '), `(${gaps} because it was too slow for a moment; it makes ${speed} seconds in a second)`);
     check(all.every(({ state }) => state === 'running') && !(await phone.app.evaluate(() => window.byPhone.length)), 'and not by the voice of the phone');
     if (process.env.PICTURES) fs.writeFileSync(`${process.env.PICTURES}/heard.f32`, Buffer.from(Float32Array.from(await phone.app.evaluate(() => window.heard.flatMap(({ sound }) => sound))).buffer));
 
@@ -223,7 +224,7 @@ const RUNS = {
     await again.go('/librarians');
     check((await until('ready again', async () => /^On\./m.test(await again.says()), 40_000)) && !fetched, 'opened again it is ready without fetching anything');
     await again.row.tap();
-    check(await until('off', async () => /here already/.test(await again.says())), 'and it can be switched off');
+    check(await until('off', async () => /on your phone already/.test(await again.says())), 'and it can be switched off');
     await phone.context.close();
   },
 
@@ -233,8 +234,22 @@ const RUNS = {
     await phone.go('/librarians');
     await phone.row.waitFor();
     await phone.row.tap();
-    check(await until('impossible', async () => /Not possible/.test(await phone.says())), 'without leave to run wasm it says so:', (await phone.says()).replaceAll('\n', ' '));
+    check(await until('impossible', async () => /doesn’t allow/.test(await phone.says())), 'without leave to run wasm it says so:', (await phone.says()).replaceAll('\n', ' '));
     await phone.outer.screenshot({ path: `${process.env.PICTURES ?? '/tmp'}/own-impossible.png` });
+    console.log('      report:', JSON.stringify(await phone.news()));
+    await phone.go('/ask');
+    await phone.ask('Let’s vote: the green one or the red one?');
+    check(await until('the phone', () => phone.app.evaluate(() => window.byPhone.length >= 2)), 'and the voice of the phone says it');
+    await phone.context.close();
+  },
+
+  async slow() {
+    wasm = true;
+    const phone = await open({ lame: true });
+    await phone.go('/librarians');
+    await phone.row.waitFor();
+    await phone.row.tap();
+    check(await until('too slow', async () => /too slow for this, so you hear the usual voices/.test(await phone.says()), 180_000), 'a slow phone is told so:', (await phone.says()).replaceAll('\n', ' '));
     console.log('      report:', JSON.stringify(await phone.news()));
     await phone.go('/ask');
     await phone.ask('Let’s vote: the green one or the red one?');
@@ -250,9 +265,9 @@ const RUNS = {
     await phone.row.waitFor();
     check(/each time you open the app/.test(await phone.says()), 'where nothing can be kept it says so:', (await phone.says()).replaceAll('\n', ' '));
     await phone.row.tap();
-    await until('fetching', async () => /Fetching: [1-9]/.test(await phone.says()));
+    await until('fetching', async () => /Downloading: [1-9]/.test(await phone.says()));
     await phone.row.tap();
-    check(await until('off', async () => /To fetch/.test(await phone.says())), 'fetching can be stopped');
+    check(await until('off', async () => /Downloads \d/.test(await phone.says())), 'fetching can be stopped');
     slowly = 0;
     await phone.row.tap();
     check(await ready(phone), 'and begun again, and works from memory');

@@ -34,6 +34,7 @@ export interface Host {
 export const ENOUGH = 1.15; // seconds of sound in a second: any slower and it falters
 const TRIAL = 'I know where that book is, it stands in the study.';
 const PAUSE = 4000;
+const LITTLE = 4e6; // bytes, no more than a photo: a voice that has changed, not the whole model
 const CHOICE = 'voices';
 const NEWS = 'ownvoice';
 
@@ -92,11 +93,11 @@ export class Own {
     if (this.state.is === 'absent' || this.state.is === 'off') this.set({ is: 'off', size, once, trouble });
   }
 
-  /** They chose it before and everything is here: then it needs no asking. */
+  /** They chose it before, and everything is here but perhaps a few voices that have changed: then it needs no asking. */
   async wake() {
     if (keep.get(CHOICE) !== 'own') return;
     await this.look();
-    if (this.state.is === 'off' && !this.state.size) await this.on();
+    if (this.state.is === 'off' && this.state.size < LITTLE) await this.on();
   }
 
   async on() {
@@ -225,7 +226,7 @@ export class Own {
     if (this.state.is === 'ready') this.off('They stopped working. Switch them on to try again.');
   }
 
-  /** A phone that gets hot gets slow: when the last sentences all took longer to make than to say, it ends. */
+  /** A phone that gets hot gets slow: when the last answers all took longer to make than to say, it ends. */
   private made({ sound, work }: Made) {
     if (sound < 1) return; // "Yes." says nothing about speed
     this.speeds = [...this.speeds, short(sound / work)].slice(-5);

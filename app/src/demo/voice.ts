@@ -2,6 +2,7 @@
 import type { Persona } from '../lib/persona';
 import { note, troubleOf } from '../lib/diary';
 import { keep } from '../lib/keep';
+import { PASSAGE } from '../lib/passage';
 import { onSpeaking, phone, settings, useEars, useVoice, type Ear, type Hearing, type Trouble, type Voice } from '../lib/voice';
 import { use } from './claude';
 import { own, tellAbout } from './ownvoice';
@@ -104,6 +105,7 @@ function ownFirst(before: Voice): Voice {
   let after = Promise.resolve();
   return {
     ahead: true,
+    passage: PASSAGE,
     async say(text, who) {
       const mine = round;
       if ((await own.say(text, who.key)) || mine !== round) return;

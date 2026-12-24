@@ -475,12 +475,17 @@ four poses in one picture for each, with their places in `app/public/people/figu
 | The app at home with a voice server | Pocket TTS, for each librarian the voice of a clip; the phone's voice in Afrikaans, or for a minute after the server took more than six seconds | The same; the voice server only for browsers that can't, if it can hear |
 | The preview on claude.ai | The voices claude.ai offers a page, four for the whole cast at different speeds; the phone's own if those aren't there | The dictation of claude.ai. Without it there is only typing |
 | The preview, with *Their own voices* on | Everybody's own voice, made on the phone itself: see [the preview](#their-own-voices-made-on-the-phone) | As above |
-| The gallery, the button on a portrait | A recording for each, made beforehand with Kokoro | |
+| The gallery, the button on a portrait | A recording for each, made beforehand from the same clips | |
 
 Speaking begins with the first sentence, while the rest is still being written. In the book club
 everybody has a voice of their own. The screen of the phone stays on during a spoken conversation. After signing in
-the app asks `/api/about` whether there is a voice server (`SHELF_VOICE_URL`). Then every sentence is
-made while the one before it is heard ([SERVER](SERVER.md#their-own-voices) has how to switch it on).
+the app asks `/api/about` whether there is a voice server (`SHELF_VOICE_URL`;
+[SERVER](SERVER.md#their-own-voices) has how to switch it on).
+
+The librarians' own voices, from the server or made on the phone, don't get single sentences but
+passages of whole sentences, up to 200 characters, so that the pace follows the meaning. Each is made
+while the one before it is heard. What the server makes can be heard while it is being made; a browser
+that can't do that (an iPhone, for one) gets sentences there, one by one.
 
 **The voice server** ([`voices/`](../backend/src/shelf/voices)) is `shelf voices`, in a container of
 its own from the same Dockerfile. It answers as OpenAI's speech does: `POST /v1/audio/speech` (with
@@ -489,14 +494,19 @@ its own from the same Dockerfile. It answers as OpenAI's speech does: `POST /v1/
 the processor.
 
 - *A voice is a clip,* `clips/<key>.wav`, and nothing else. A clip with that name in the owner's folder
-  goes first. The folder is looked at for every sentence, so a new clip needs no restart. What the
+  goes first. The folder is looked at for every request, so a new clip needs no restart. What the
   model makes of a clip is worked out once, at the start or when the clip changes, and kept in memory.
-- *One sentence at a time,* first come, first served. An mp3 goes out while it is made. When the app
+- *Silence behind the clip.* The model goes on where the clip ends. If that is on its last sound, it
+  begins in the middle of a breath and swallows the first word of what it says. So `clip()` in
+  `pocket.py` puts 0.3 seconds of silence behind every clip, and the script for the preview uses it
+  too. Of what the model makes nothing is cut; there are at least 0.1 seconds of silence before it and
+  0.25 behind it.
+- *One answer at a time,* first come, first served. An mp3 goes out while it is made. When the app
   hushes or gives up it breaks off its request, our server passes that on, and the voice server
-  leaves the sentence for the next.
+  leaves the rest for the next.
 - *Two repairs* are made in the model as it is loaded (`REPAIRS` in `pocket.py`). The published
   encoder only heard the first 1.04 seconds of a clip. And the language model copied a memory for 1000
-  frames at every step; it now gets one that fits the sentence, which gives the same sound in half
+  frames at every step; it now gets one that fits the text, which gives the same sound in half
   the time.
 
 The model isn't in the repository. The Dockerfile fetches it from a fixed address and checks it. To
@@ -886,7 +896,7 @@ chosen, because it takes about 60 MB. The code is in `app/src/demo/ownvoice/`:
   15 MB and needed three seconds for one second of sound, because it copied all that the model remembers at every step.
 - `worker.ts` makes 80 milliseconds of sound at a time. From four cores on there are two of these workers, one
   that thinks what comes next and one that makes sound of it.
-- `can.ts` tries what the app allows, `files.ts` fetches and keeps, `speaker.ts` puts the sentences behind each
+- `can.ts` tries what the app allows, `files.ts` fetches and keeps, `speaker.ts` puts the passages behind each
   other, and `own.ts` decides. After fetching, the phone makes one sentence: if it can't do that at least 1.15
   times as fast as people talk, everything stays as it was. The same if the app doesn't let a page run
   WebAssembly. Afrikaans is always for the phone's own voice.
@@ -894,10 +904,30 @@ chosen, because it takes about 60 MB. The code is in `app/src/demo/ownvoice/`:
 What happened is kept with their choices under `ownvoice`: what was allowed, how long fetching took and how fast it
 went, never what was said.
 
-The files are made by `app/scripts/own-voice.py` from the published model and one clip for each librarian, and lie
-beside the preview as `own-voice/`. They don't go into git. `node e2e/ownvoice.mjs DIST` tries all of it in a frame
+The files are made by `app/scripts/own-voice.py` from the published model and the same clips as at home
+([how to change a voice](#changing-a-voice)), and lie beside the preview as `own-voice/`. They don't go into git. When
+only voices have changed, about 2 MB, a phone that has the rest fetches them without asking. `node e2e/ownvoice.mjs DIST` tries all of it in a frame
 with rules as strict as on claude.ai. The weights are CC BY 4.0; they were made smaller here (four and eight bits),
 as `app/public/licences/pocket-tts.txt` says.
+
+### Changing a voice
+
+A voice is one clip: `backend/src/shelf/voices/clips/<key>.wav`, with what is said in it beside it as `<key>.txt` (nothing
+reads that, it is for whoever makes the next one). One person talking for 8 to 16 seconds, clean, any sample rate.
+
+1. Replace the clip. The voice server at home needs nothing else but a new build (`docker compose up -d --build`).
+2. For the preview and the play buttons on the portraits run, in the root of the repository:
+
+   ```sh
+   python app/scripts/own-voice.py MODEL backend/src/shelf/voices/clips own-voice --voices
+   ```
+
+   `MODEL` is the folder of the voice server's model; the script says what else it needs. It makes the voices file
+   in `own-voice/`, which goes beside the preview, and `app/public/people/*.mp3`, which go into git.
+3. Write in [CREDITS](CREDITS.md) where the clip comes from and what its licence allows.
+
+The rest of `own-voice/` is the model: made once, by the same command without `--voices`. To try a voice at home first, put
+the clip in the server's own folder ([SERVER](SERVER.md#their-own-voices)). That takes no build and no script.
 
 ## Limits to know about
 

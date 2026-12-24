@@ -19,8 +19,8 @@ type Kernels = Record<string, (...numbers: number[]) => number>;
 
 export const RATE = 24_000;
 export const FRAME = 1920; // samples in 80 ms
-const MOST = 500; // frames in one sentence, 40 seconds
-const ROOM = 176 + 160 + MOST; // a voice of 14 seconds, the words, and the sound
+const MOST = 500; // frames in one passage, 40 seconds
+const ROOM = 208 + 160 + MOST; // a voice of 16 seconds, the words, and the sound
 const [WIDE, HEADS, LAYERS] = [1024, 16, 6];
 const HEAD = 64;
 const CHUNK = 32; // pieces that go through the model together
@@ -47,7 +47,7 @@ export function halves(from: Uint16Array): Float32Array {
   return to;
 }
 
-/** What a voice said before, as the model remembers it: every sentence begins from there. */
+/** What a voice said before, as the model remembers it: every passage begins from there. */
 export interface Memory {
   places: number;
   keys: Float32Array;
@@ -180,7 +180,7 @@ export class Model {
     for (let n = 0; n < LAYERS * 2 * HEADS; n++) what(this.at[`keys${Math.floor(n / (2 * HEADS))}`] + (n % (2 * HEADS)) * ROOM * HEAD * 4, n);
   }
 
-  /** Begins a sentence in a voice. */
+  /** Begins a passage in a voice. */
   begin({ places, keys }: Memory, pieces: number[]) {
     this.each((at, n) => this.floats(at, places * HEAD).set(keys.subarray(n * places * HEAD, (n + 1) * places * HEAD)));
     this.places = places;
@@ -267,7 +267,7 @@ export class Model {
 
   // ------------------------------------------------------------------------------ to sound
 
-  /** A new sentence: what sounded before is forgotten. */
+  /** A new passage: what sounded before is forgotten. */
   hush() {
     this.heard = this.kept = 0;
     for (const [name, floats] of Object.entries(WINDOWS)) this.floats(this.at[`was.${name}`], floats).fill(0);

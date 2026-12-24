@@ -96,6 +96,35 @@ describe('an answer that is still being written', () => {
   });
 });
 
+describe('for a voice that wants a passage', () => {
+  const passages = (text: string[]) => {
+    const { said } = speaker({ ahead: true, passage: 200 });
+    const reader = new voice.Reader();
+    for (const piece of text) reader.add(piece);
+    void reader.finish();
+    return said;
+  };
+
+  it('a few sentences are said in one go, and the rest when it is over', () => {
+    const one = 'It is in the study, on the third shelf. You read it in the spring and gave it four stars. ';
+    const two = 'The next one is better, I think, and nobody has borrowed it.';
+    expect(passages([one, two])).toEqual([one + two]);
+    expect(passages([one, two, ' ', one, two])).toEqual([one + two, one + two]);
+  });
+
+  it('none is longer than that voice can say, and no word is lost', () => {
+    const text = 'A short one, said fast. And then a longer one about a man who sails to an island and finds nobody there but a goat! '.repeat(6);
+    const said = passages(text.match(/.{1,7}/g)!);
+    expect(said.join(' ')).toBe(text.trim());
+    expect(Math.max(...said.map((one) => one.length))).toBeLessThanOrEqual(200);
+    expect(said.length).toBeLessThanOrEqual(6); // of twelve sentences
+  });
+
+  it('the lines of a list keep their pause', () => {
+    expect(passages(['You have:\n- Emma\n- The Light Fantastic\n- Dune'])).toEqual(['You have: - Emma. - The Light Fantastic. - Dune']);
+  });
+});
+
 describe('stopping', () => {
   it('is at once, and what was still waiting is never said', async () => {
     const { said, end } = speaker();
@@ -263,19 +292,19 @@ describe('the voice of the server at home', () => {
       wanted.push(init.signal!);
       return new Promise<Response>((done) => answer.push(done));
     });
-    return { playing, asked, wanted, phone, make: (n: number) => answer[n](new Response('sound')), refuse: (n: number) => answer[n](new Response('{}', { status: 502 })), over: () => over() };
+    return { playing, asked, wanted, phone, answer, make: (n: number) => answer[n](new Response('sound')), refuse: (n: number) => answer[n](new Response('{}', { status: 502 })), over: () => over() };
   }
 
   it('makes the next sentence while the first is heard, each in the voice of who says it', async () => {
     const { playing, asked, make, over } = home();
     await voice.askHome();
     const said = [voice.speak('It is in the study.', somebody('Sam')), voice.speak('On the top shelf.', somebody('Nell'))];
-    await settled(() => expect(asked).toEqual([
-      { text: 'It is in the study.', persona: 'sam' },
-      { text: 'On the top shelf.', persona: 'nell' },
-    ]));
-    make(1); // ready first, but it waits for its turn
+    await settled(() => expect(asked).toEqual([{ text: 'It is in the study.', persona: 'sam' }]));
+    await Promise.resolve();
+    expect(asked).toHaveLength(1); // the next only when this one is there, or it might overtake it
     make(0);
+    await settled(() => expect(asked[1]).toEqual({ text: 'On the top shelf.', persona: 'nell' }));
+    make(1); // it waits for its turn
     await settled(() => expect(playing).toHaveLength(1));
     over();
     await settled(() => expect(playing).toHaveLength(2));
@@ -312,15 +341,54 @@ describe('the voice of the server at home', () => {
     const { playing, asked, wanted, phone, make } = home();
     await voice.askHome();
     const said = [voice.speak('It is in the study.'), voice.speak('On the top shelf.')];
-    await settled(() => expect(asked).toHaveLength(2));
+    await settled(() => expect(asked).toHaveLength(1));
     make(0);
-    await settled(() => expect(playing).toHaveLength(1));
+    await settled(() => expect([playing.length, asked.length]).toEqual([1, 2]));
     voice.hush();
     expect(wanted[1].aborted).toBe(true); // so the server doesn't make it for nobody
     make(1);
     await Promise.all(said); // no longer waits for the end
     expect(playing).toHaveLength(1);
     expect(phone).toEqual([]);
+  });
+
+  it('is heard while it is still being made, where the phone can do that', async () => {
+    const { playing, asked, phone, answer, over } = home();
+    const given: string[] = [];
+    let ended = 0;
+    class Source extends EventTarget {
+      static isTypeSupported = () => true;
+      readyState = 'open';
+      addSourceBuffer = () => {
+        const buffer = new EventTarget();
+        const appendBuffer = (piece: Uint8Array) => (given.push(new TextDecoder().decode(piece)), queueMicrotask(() => buffer.dispatchEvent(new Event('updateend'))));
+        return Object.assign(buffer, { updating: false, appendBuffer });
+      };
+      endOfStream = () => void ((this.readyState = 'ended'), ended++);
+    }
+    vi.stubGlobal('MediaSource', Source);
+    Object.assign(window, { MediaSource: Source });
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((source) => (setTimeout(() => (source as MediaSource).dispatchEvent(new Event('sourceopen'))), 'blob:it'));
+    await voice.askHome();
+    void voice.speak('It is in the study.');
+    void voice.speak('On the top shelf.');
+    await settled(() => expect(asked).toHaveLength(1));
+    let more!: ReadableStreamDefaultController<Uint8Array>;
+    answer[0](new Response(new ReadableStream({ start: (it) => void (more = it) })));
+    const write = (text: string) => more.enqueue(new TextEncoder().encode(text));
+    write('one ');
+    await settled(() => expect([playing.length, asked.length, given]).toEqual([1, 2, ['one ']]));
+    write('two');
+    await settled(() => expect(given).toEqual(['one ', 'two']));
+    expect(ended).toBe(0);
+    more.close();
+    await settled(() => expect(ended).toBe(1));
+    // The second breaks off before there was a sound of it: then the phone says it.
+    answer[1](new Response(new ReadableStream({ start: (it) => it.error(new TypeError('gone')) })));
+    expect(phone).toEqual([]);
+    over();
+    await settled(() => expect(phone).toEqual(['On the top shelf.']));
+    vi.restoreAllMocks();
   });
 
   it('is asked for again when there was no connection the first time', async () => {

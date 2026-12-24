@@ -1,6 +1,6 @@
-/** A sentence as Pocket TTS wants it, and the pieces of words it knows, as sherpa-onnx cuts them. */
+/** A text as Pocket TTS wants it, and the pieces of words it knows, as sherpa-onnx cuts them. */
 
-const MOST = 200; // characters in one breath: the model loses its way in longer ones
+import { PASSAGE as MOST } from '../../lib/passage';
 
 /** The nearest thing the model has read: no curly quotes, few accents. */
 const PLAIN: Record<string, string> = { '‘': "'", '’': "'", 'ʼ': "'", '“': '"', '”': '"', '„': '"', '«': '"', '»': '"', '…': '...', '–': '—' };
@@ -14,8 +14,8 @@ function cut(sentence: string): string[] {
   return [sentence.slice(0, end), ...cut(sentence.slice(end).trim())];
 }
 
-/** What is said in one breath each: with a capital and a full stop, or the model drops the first word or garbles the last. */
-export function breaths(text: string): string[] {
+/** What is said in one go each, as many whole sentences as fit: with a capital and a full stop, or the model drops the first word or garbles the last. */
+export function passages(text: string): string[] {
   const parts: string[] = [];
   for (const sentence of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…]["')”’]?) /)) {
     for (const piece of cut(sentence)) {

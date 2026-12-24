@@ -1,5 +1,5 @@
 /**
- * One sentence after the other, each in the voice of who says it: while the first is heard the next is already being
+ * One passage after the other, each in the voice of who says it: while the first is heard the next is already being
  * made. Every 80 milliseconds go to the loudspeaker as they come, right behind each other.
  */
 import type { FromWorker, ToWorker } from './worker';
@@ -14,9 +14,7 @@ export interface Loudspeaker {
 const START = 0.2; // seconds in hand before somebody begins, so that a stumble isn't heard
 const MORE = 0.1; // and so much more after every time that it ran out
 const MOST = 0.6;
-const PAUSE = 0.12; // between two sentences, and between two people a little more
-const OTHER = 0.25;
-const LENGTH = 1920 / 24_000;
+const OTHER = 0.15; // between two people, on top of the silence that is part of what they say
 
 interface Line {
   id: number;
@@ -33,7 +31,9 @@ interface Line {
   done: (heard: boolean) => void;
 }
 
-/** What it was like to make a sentence. */
+const inHand = ({ waiting }: Line) => waiting.reduce((sum, sound) => sum + sound.length, 0) / 24_000;
+
+/** What it was like to make it. */
 export type Made = Extract<FromWorker, { did: 'say' }>;
 
 export class Speaker {
@@ -102,15 +102,15 @@ export class Speaker {
     const { speaker } = this;
     for (const line of [...this.lines]) {
       if (!line.begun) {
-        if (!line.made && line.waiting.length * LENGTH < this.start) return;
+        if (!line.made && inHand(line) < this.start) return;
         line.begun = true;
         if (line.asked !== undefined) this.waits.push((performance.now() - line.asked) / 1000);
-        const rest = this.last === undefined ? 0 : this.last === line.who ? PAUSE : OTHER;
+        const rest = this.last === undefined || this.last === line.who ? 0 : OTHER;
         this.until = Math.max(speaker.now + 0.02, this.until + rest);
         this.last = line.who;
       } else if (line.waiting.length && this.until < speaker.now) {
         // It ran out: take the same moment in hand again, or it stumbles at every step.
-        if (!line.made && line.waiting.length * LENGTH < this.start) return;
+        if (!line.made && inHand(line) < this.start) return;
         this.gaps++;
         this.start = Math.min(MOST, this.start + MORE);
         this.until = speaker.now + 0.02;

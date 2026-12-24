@@ -6,7 +6,9 @@
  */
 import { api } from '../api';
 import { note } from './diary';
+import { canFollow, Incoming } from './incoming';
 import { keep } from './keep';
+import { PASSAGE } from './passage';
 import { persona, type Persona } from './persona';
 
 // ------------------------------------------------------------------------------ settings
@@ -32,12 +34,14 @@ export const settings = {
 
 // ------------------------------------------------------------------------------ speaking
 
-/** Says one sentence in somebody's voice; resolves when it has been said, or cut off by `stop`. */
+/** Says something in somebody's voice; resolves when it has been said, or cut off by `stop`. */
 export interface Voice {
   say: (text: string, who: Persona) => Promise<void>;
   stop: () => void;
   /** Can take the next sentence while it is still saying this one, so there is no pause between them. */
   ahead?: boolean;
+  /** Would rather have a few sentences together, up to so many characters: then its pace follows the meaning. */
+  readonly passage?: number;
 }
 
 export const phone: Voice = {
@@ -71,15 +75,17 @@ export const phone: Voice = {
   stop: () => window.speechSynthesis?.cancel(),
 };
 
-/** The voice server at home. While one sentence is heard the next is already being made. */
+/** The voice server at home. What it makes is heard while it is being made, and what comes next is asked for meanwhile. */
 export function homeVoice(): Voice {
   const PATIENCE = 6000;
   let round = new AbortController(); // ends when all is hushed
   let after: Promise<unknown> = Promise.resolve();
+  let begun: Promise<unknown> = Promise.resolve(); // the server has started on what was asked last
   let playing: HTMLAudioElement | undefined;
   let away = 0; // it didn't answer: until then the phone speaks
-  const play = async (sound: Blob) => {
-    const url = URL.createObjectURL(sound);
+  const speaks = () => settings.tongue === 'en' && Date.now() >= away; // it has no Afrikaans
+  const play = async (sound: Incoming) => {
+    const url = sound.address();
     const heard = await new Promise<boolean>((done) => {
       playing = new Audio(url);
       playing.onended = playing.onpause = () => done(true);
@@ -92,20 +98,25 @@ export function homeVoice(): Voice {
   };
   return {
     ahead: true,
+    get passage() {
+      return speaks() && canFollow() ? PASSAGE : undefined;
+    },
     say(text, who) {
       const mine = round;
       const needless = new AbortController(); // the server then goes on with what is still wanted
       mine.signal.addEventListener('abort', () => needless.abort());
-      // The voice server speaks no Afrikaans.
-      const made = settings.tongue === 'af' || Date.now() < away ? Promise.resolve(undefined) : api.speak(text, who.key, needless.signal).catch(() => undefined);
+      // Asked in turn, or a short answer might overtake the one before it.
+      const ask = () => (speaks() && !needless.signal.aborted ? api.speak(text, who.key, needless.signal) : Promise.reject(new Error('not now')));
+      const sound = speaks() ? new Incoming(begun.then(ask)) : undefined;
+      if (sound) begun = sound.ready;
       const said = after.then(async () => {
         if (mine !== round) return;
         let timer: ReturnType<typeof setTimeout>;
-        const sound = await Promise.race([made, new Promise<undefined>((late) => (timer = setTimeout(late, PATIENCE)))]).finally(() => clearTimeout(timer));
+        const ready = sound && (await Promise.race([sound.ready, new Promise<false>((late) => (timer = setTimeout(() => late(false), PATIENCE)))]).finally(() => clearTimeout(timer)));
         if (mine !== round) return;
-        if (sound && (await play(sound))) return;
+        if (ready && (await play(sound))) return;
         if (mine !== round) return;
-        if (!sound) {
+        if (!ready) {
           needless.abort();
           away = Math.max(away, Date.now() + 60_000);
         }
@@ -205,9 +216,12 @@ export async function introduce(who: Persona): Promise<void> {
 /** Up to the end of a sentence; the dots in "J. R. R. Tolkien" and "Mr. Darcy" are none. */
 const SENTENCE = /^[\s\S]*?(?:[!?…:;]|(?<!(?:^|[^\p{L}])(?:\p{Lu}|Mrs?|Ms|Dr|St))\.)(?=[\s”"’)]|\n)[”"’)]?|^[^\n]+\n/u;
 
-/** Reads a text aloud while it grows: every sentence as soon as it is complete. */
+const ENOUGH = 0.6; // of a passage: waiting for one more sentence takes longer than it is worth
+
+/** Reads a text aloud while it grows: every sentence as soon as it is complete, or a few together for a voice that likes that. */
 export class Reader {
   private rest = '';
+  private together = '';
   private seen = 0;
   private last: Promise<void> = Promise.resolve();
   constructor(private readonly who: Persona = persona.current) {}
@@ -222,13 +236,26 @@ export class Reader {
       const end = this.rest.match(SENTENCE);
       if (!end || (end[0].length < 12 && this.rest.length < 60)) return;
       this.rest = this.rest.slice(end[0].length);
-      this.last = speak(end[0], this.who);
+      this.say(end[0]);
     }
   }
   finish(): Promise<void> {
-    if (this.rest.trim()) this.last = speak(this.rest, this.who);
+    if (this.rest.trim()) this.say(this.rest);
     this.rest = '';
+    this.flush();
     return this.last;
+  }
+  private say(sentence: string) {
+    const most = voice.passage ?? 0;
+    if (this.together.length + sentence.length > most) this.flush();
+    this.together += sentence;
+    if (this.together.length >= most * ENOUGH) this.flush();
+  }
+  private flush() {
+    // A line of a list has no full stop, and next to the others it needs one.
+    const said = voice.passage ? this.together.replace(/(?<=[\p{L}\p{N}])\s*\n/gu, '.\n') : this.together;
+    if (said.trim()) this.last = speak(said, this.who);
+    this.together = '';
   }
 }
 

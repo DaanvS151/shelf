@@ -1,7 +1,7 @@
 # Credits
 
-What the librarians' own voices on the server at home are made with. How it works is in
-[ARCHITECTURE](ARCHITECTURE.md), how to switch it on in [SERVER](SERVER.md#their-own-voices).
+What the librarians' own voices are made with, on the server at home and in the preview. How it works
+is in [ARCHITECTURE](ARCHITECTURE.md), how to switch it on in [SERVER](SERVER.md#their-own-voices).
 
 ## The speech model
 
@@ -10,7 +10,8 @@ What the librarians' own voices on the server at home are made with. How it work
 [pocket-tts-onnx-export](https://github.com/KevinAHM/pocket-tts-onnx-export) by KevinAHM, and made
 smaller and published by [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0). Shelf
 changes two things in them while loading: the encoder hears the whole clip, and the language model
-keeps a smaller memory. The licence travels along in the image, in `/voice-model`.
+keeps a smaller memory. The licence travels along in the image, in `/voice-model`. The preview has the same weights,
+rounded and packed by `app/scripts/own-voice.py`, with `app/public/licences/pocket-tts.txt`.
 
 It runs with [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). Sound is read and written
 with [soundfile](https://github.com/bastibe/python-soundfile) (BSD), which brings libsndfile, LAME
@@ -20,6 +21,4 @@ and mpg123 (LGPL).
 
 Each is one clip in `backend/src/shelf/voices/clips`, named after the librarian.
 
-The clips that are there now are stand-ins: four computer-made voices for fourteen people, made with
-[Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0). The real ones replace them, and then their
-sources and licences come here.
+Where each comes from and what its licence allows is written here when it is put there.

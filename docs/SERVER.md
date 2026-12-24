@@ -255,26 +255,26 @@ than you expect." lasts about six seconds, and speech was made this much faster 
 | 2, the standard | 0.15 to 0.3 s | 3.3 times | 1.6 to 2.1 times |
 | 4 | 0.2 to 0.3 s | 2.3 times | 1.3 times |
 
-The first sentence is as quick as the later ones. After a start it takes 10 to 30 seconds before
-everybody's voice is ready; who is asked for sooner goes first. The phone waits for a whole sentence,
-so what counts there is the speed: with two threads that sentence was there after two to four seconds.
-When the computer had four times too much to do it took five to nine, which is too late. Four threads
-were slower here; on a computer with nothing else to do that may differ, but there was none to try.
+After a start it takes 10 to 30 seconds before everybody's voice is ready; who is asked for sooner goes
+first. Chrome on Android begins to speak while the rest is being made. An iPhone waits for a whole
+sentence, which took two to four seconds with two threads. Four threads were slower here; on a computer
+with nothing else to do that may differ, but there was none to try.
 
-A sentence has to be ready within six seconds, or the phone's own voice says it and the server is
+The sound has to begin within six seconds, or the phone's own voice says it and the server is
 left alone for a minute. If you hear the phone all the time, the computer is too slow or too busy.
 See how long each takes with `docker compose logs voice`, try another number for `VOICE_THREADS`,
 or put the `#` back. It speaks English only, so Afrikaans stays with the phone.
 
 **A voice of your own.** Put a clip in the folder `C:\Shelf\infra\voices` (or `VOICE_FOLDER` in
 `.env`), with the name of a librarian: with a `vimes.wav` there, Vimes sounds like that from the next
-sentence on. Take it away and he is himself again. The names are `nell`, `hester`, `sam`, `plain`,
+answer on. Take it away and he is himself again. The names are `nell`, `hester`, `sam`, `plain`,
 `vimes`, `gandalf`, `atticus`, `poirot`, `granny`, `elizabeth`, `ramotswe`, `jo`, `becky` and
 `nemo`.
 
 - Ten seconds or so of one person talking, in a quiet room, in the mood you want to hear. Of a longer
-  clip the first fifteen seconds count.
+  clip the first sixteen seconds count.
 - `.wav`, `.flac`, `.ogg` or `.mp3`. A phone often records `.m4a`; save that as `.wav` first.
+- Leave the clip as it was recorded: no noise suppression and no other pitch.
 - Only somebody who agrees to it. The clip stays in that folder: it isn't part of the repository, and
   not of the nightly backup either.
 

@@ -81,7 +81,7 @@ export default function LibrariansScreen({ about }: { /** What they were talking
         <Section title="Made for this library">{people(PERSONAS.filter((p) => !p.from))}</Section>
         {OwnVoices && (
           <Suspense>
-            <OwnVoices />
+            <OwnVoices plays />
           </Suspense>
         )}
         <label className="switch">

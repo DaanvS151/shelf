@@ -5,14 +5,14 @@ import type { List } from './files';
 import { Own, type Host, type State } from './own';
 import type { FromWorker, ToWorker } from './worker';
 
-const file = (name: string, bytes: number) => ({ file: name, bytes });
+const file = (name: string, megabytes: number) => ({ file: name, bytes: megabytes * 1e6 });
 const LIST: List = {
   engine: { quick: file('quick', 5), plain: file('plain', 4) },
   known: file('known', 15),
   parts: [{ ...file('one', 100), at: 0 }, { ...file('two', 80), at: 100 }],
   voices: { ...file('voices', 10), who: { plain: [0, 10], vimes: [10, 10] } },
 };
-const ALL = 210;
+const ALL = 210e6;
 
 /** A phone: how quick it is, what it allows, and what it has. */
 function phone({ speed = 3, wasm = 'yes', stores = true, breaks = '' } = {}) {
@@ -32,12 +32,12 @@ function phone({ speed = 3, wasm = 'yes', stores = true, breaks = '' } = {}) {
     isHere: async (name) => here.has(name),
     lasts: async () => stores,
     tidy: async () => {},
-    async get({ file: name, bytes }, signal) {
+    async get({ file: name }, signal) {
       await hold;
       signal.throwIfAborted();
       if (breaks === name) throw new TypeError('Failed to fetch');
       if (stores) here.add(name);
-      return new ArrayBuffer(bytes);
+      return new ArrayBuffer(8);
     },
     can: async () => {
       maker = {
@@ -126,7 +126,7 @@ describe('their own voices', () => {
     here.add('one');
     states.length = 0;
     await own.on();
-    expect(states[0]).toEqual({ is: 'fetching', size: ALL - 100, done: 0 });
+    expect(states[0]).toEqual({ is: 'fetching', size: ALL - 100e6, done: 0 });
     expect(own.ready).toBe(true);
   });
 
@@ -146,6 +146,17 @@ describe('their own voices', () => {
     expect(own.now()).toMatchObject({ is: 'off' });
     for (const name of ['quick', 'known', 'one', 'two', 'voices']) here.add(name);
     await own.wake();
+    expect(own.ready).toBe(true);
+  });
+
+  it('take a voice that has changed without asking again', async () => {
+    const { own, here } = phone();
+    keep.set('voices', 'own');
+    for (const name of ['quick', 'known', 'one', 'two']) here.add(name);
+    const { bytes } = LIST.voices;
+    LIST.voices.bytes = 1.2e6;
+    await own.wake();
+    LIST.voices.bytes = bytes;
     expect(own.ready).toBe(true);
   });
 

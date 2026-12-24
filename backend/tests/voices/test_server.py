@@ -17,13 +17,13 @@ class Speaker:
     """Hums for half a second at a time, and remembers what it was asked."""
 
     def __init__(self, pieces: int = 4) -> None:
-        self.heard: list[float] = []  # how long each clip was
+        self.heard: list[int] = []  # how many whole seconds each clip was
         self.said: list[str] = []
         self.made = 0
         self.pieces = pieces
 
     def listen(self, sound):
-        self.heard.append(round(len(sound) / RATE, 1))
+        self.heard.append(len(sound) // RATE)
         return {"clip": np.array(self.heard[-1])}
 
     def speak(self, text, voice):
@@ -92,12 +92,12 @@ async def test_a_clip_of_your_own_goes_first_without_another_step(folders):
         (own / "Vimes.wav").unlink()
         await say("Gone.")
     assert speaker.said == [
-        "4.0: Ours.",
-        "4.0: Still ours.",
-        "6.0: Yours.",
-        "7.0: A better one.",
-        "4.0: A broken one.",
-        "4.0: Gone.",
+        "4: Ours.",
+        "4: Still ours.",
+        "6: Yours.",
+        "7: A better one.",
+        "4: A broken one.",
+        "4: Gone.",
     ]
     assert speaker.heard == [4, 6, 7]
 
@@ -136,13 +136,13 @@ async def test_who_has_gone_is_forgotten_and_the_rest_keeps_its_turn(folders):
         await asyncio.sleep(0.01)
     gone[1].set()  # while waiting
     await second
-    assert speaker.said == ["5.0: One."]  # one at a time
+    assert speaker.said == ["5: One."]  # one at a time
     gone[0].set()  # halfway
     await first
     made = speaker.made
     assert made < 300
     assert await third > 1000
-    assert speaker.said == ["5.0: One.", "5.0: Three."]
+    assert speaker.said == ["5: One.", "5: Three."]
     assert speaker.made <= made + 301  # nobody went on with the first
 
 

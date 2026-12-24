@@ -1,6 +1,6 @@
 """The voice server: text in, sound out, the way OpenAI's does it. Nobody outside is asked.
 
-It makes one sentence at a time, because two at once would both be late. The others wait in line,
+It makes one answer at a time, because two at once would both be late. The others wait in line,
 and leave it when whoever asked has gone.
 """
 
@@ -91,7 +91,7 @@ def create_app(speaker: Speaker, folders: list[Path]) -> FastAPI:
     async def warm_up() -> None:
         started = time.monotonic()
         for name in voices.clips():
-            async with turn:  # who asks for a sentence meanwhile goes in between
+            async with turn:  # who asks for something meanwhile goes in between
                 try:
                     await run_in_threadpool(voices.of, name)
                 except (ValueError, OSError) as trouble:

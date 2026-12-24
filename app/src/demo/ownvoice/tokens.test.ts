@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breaths, Pieces } from './tokens';
+import { passages, Pieces } from './tokens';
 import known from './tokens.fixture.json';
 
 /** What sherpa-onnx makes of sentences as the librarians say them, with only the pieces that occur in them. */
@@ -18,12 +18,17 @@ describe('a sentence as the model reads it', () => {
 });
 
 describe('a long text', () => {
-  it('is said in as many breaths as it needs, without losing a word', () => {
+  it('is said in one go when it isn’t that long', () => {
+    const said = `${'It is in the study. The third shelf, next to Emma. '.repeat(3)}Shall I show you the way?`;
+    expect(passages(said)).toEqual([said]);
+  });
+
+  it('is said in as many parts as it needs, without losing a word', () => {
     const long = 'It stands in the study, on the left, beside the atlas; I put it there myself, and nobody has touched it since. '.repeat(5);
-    const parts = breaths(long);
+    const parts = passages(long);
     expect(parts.length).toBeGreaterThan(2);
     expect(parts.every((part) => part.length <= 200)).toBe(true);
     expect(parts.join(' ').match(/\w+/g)).toEqual(long.match(/\w+/g));
   });
-  it('without anything to say is nothing', () => expect(breaths(' … ')).toEqual([]));
+  it('without anything to say is nothing', () => expect(passages(' … ')).toEqual([]));
 });

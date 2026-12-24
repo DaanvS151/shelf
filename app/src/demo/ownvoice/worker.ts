@@ -1,10 +1,10 @@
 /**
- * Makes the sound, away from the page so that nothing there falters. It takes sentences one after the other, sends
+ * Makes the sound, away from the page so that nothing there falters. It takes passages one after the other, sends
  * every 80 milliseconds as soon as they are there, and looks in between whether somebody said stop. On a phone with
  * enough cores there are two of these: one thinks what comes next, the other makes sound of that (see can.ts).
  */
 import { halves, Model, FRAME, RATE, type Index, type Memory } from './model';
-import { breaths, Pieces } from './tokens';
+import { passages, Pieces } from './tokens';
 
 export type ToWorker =
   /** May you do this work here at all? */
@@ -34,9 +34,13 @@ const STEPS = 1; // in which noise becomes sound: its makers use one
 const SPREAD = Math.sqrt(0.7); // how lively: more also makes more slips of the tongue
 const OVER = -4; // how sure it must be that this was all
 const AFTER = 3; // frames after the end, or the last sound is cut off
+// Silence around what is said, in samples, where the model leaves less. A loudspeaker that was asleep swallows the first
+// sound, and without the rest behind it an answer seems to be cut off. The server at home does the same.
+const [BEFORE, BEHIND] = [0.1 * RATE, 0.25 * RATE];
+const AUDIBLE = 0.01;
 /** The smallest program with one of the instructions that newer browsers have: i32x4.relaxed_dot_i8x16_i7x16_add_s. */
 const QUICK = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 20, 1, 18, 0, 65, 0, 253, 17, 65, 0, 253, 17, 65, 0, 253, 17, 253, 147, 2, 26, 11]);
-const KNOWN = 8; // people whose voice is remembered: 5 to 8 MB each
+const KNOWN = 8; // people whose voice is remembered: 5 to 10 MB each
 
 let model: Model | undefined;
 let pieces: Pieces | undefined;
@@ -64,7 +68,7 @@ function memoryOf(who: string): Memory {
   return memory;
 }
 
-/** The same sentence always sounds the same. */
+/** The same words always sound the same. */
 function chance(text: string) {
   let seed = [...text].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)!) | 0, 7);
   const even = () => {
@@ -83,12 +87,23 @@ const clock = () => (performance.timeOrigin + performance.now()) / 1000; // the 
 let other: MessagePort | undefined;
 let stopped = -1;
 let spoken = { id: -1, sound: 0, work: 0, first: 0 };
+let still = 0; // how long it has been quiet
+
+const hum = (sample: number) => Math.abs(sample) > AUDIBLE;
+
+/** The silence that is still wanted, which is made quicker than sound. */
+function rest(id: number, samples: number) {
+  if (samples <= 0) return;
+  const sound = new Float32Array(samples);
+  tell({ did: 'sound', id, sound }, [sound.buffer]);
+}
 
 function utter(thought: Thought) {
   const { id, began } = thought;
   if (id <= stopped) return;
   if (spoken.id !== id) spoken = { id, sound: 0, work: 0, first: 0 };
   if ('work' in thought) {
+    if (spoken.sound) rest(id, BEHIND - still);
     tell({ did: 'say', ...spoken, work: other ? Math.max(spoken.work, thought.work) : spoken.work + thought.work, bytes: model!.bytes });
     spoken.id = -1;
     return;
@@ -99,6 +114,13 @@ function utter(thought: Thought) {
   spoken.sound += FRAME / RATE;
   spoken.work += clock() - since;
   spoken.first ||= clock() - began;
+  if (thought.fresh) {
+    if (spoken.sound > FRAME / RATE) rest(id, BEHIND - still); // the passage before this one
+    const quiet = sound.findIndex(hum);
+    rest(id, BEFORE - (quiet < 0 ? sound.length : quiet));
+  }
+  const last = sound.findLastIndex(hum);
+  still = last < 0 ? still + sound.length : sound.length - 1 - last;
   tell({ did: 'sound', id, sound }, [sound.buffer]);
 }
 
@@ -106,7 +128,7 @@ async function say(id: number, text: string, who: string) {
   const began = clock();
   const give = (thought: Thought) => (other ? other.postMessage(thought) : utter(thought));
   let work = 0;
-  for (const part of breaths(text)) {
+  for (const part of passages(text)) {
     let since = clock();
     const ids = pieces!.of(part);
     const noise = chance(part);

@@ -375,15 +375,8 @@ export const api = {
   clearLog: () => remove(LOG),
 
   hear: (audio: Blob) => send<{ text: string }>('/api/voice/hear', { audio }),
-  async speak(text: string, persona?: string, signal?: AbortSignal): Promise<Blob> {
-    const response = await call('/api/voice/speak', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, persona }),
-      signal,
-    });
-    return response.blob();
-  },
+  /** The sound comes in while it is made. */
+  speak: (text: string, persona?: string, signal?: AbortSignal) => call('/api/voice/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, persona }), signal }),
 
   /** One of the book club makes up their mind, answers another, or votes; or what a talk has left (lib/club.ts). */
   club: (asked: { what: 'mind' | 'reply' | 'vote' | 'after'; who?: string; others?: string; book?: string; about?: string; talk?: string; last?: string; remark?: string; thought?: string; since?: string; screen?: string; house?: boolean; everybody?: boolean }, signal?: AbortSignal) =>

@@ -1,15 +1,18 @@
 """Makes the files with which the preview speaks in the librarians' own voices.
 
-    python -I app/scripts/own-voice.py MODEL VOICES OUT
+    python app/scripts/own-voice.py MODEL VOICES OUT [--voices]
 
 MODEL   Pocket TTS as exported by sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx/releases, tag tts-models): best
         sherpa-onnx-pocket-tts-2026-01-26, which has the exact weights; the int8 one also works.
         Pocket TTS is by Kyutai, https://github.com/kyutai-labs/pocket-tts, weights CC BY 4.0.
-VOICES  a clip for each librarian: <key>.wav, 8 to 14 seconds. A new clip and this script are all a new voice takes.
+VOICES  a clip for each librarian, <key>.wav: backend/src/shelf/voices/clips.
 OUT     goes beside the preview as own-voice/. It never goes into git.
 
-Needs numpy, onnx, onnxruntime, soundfile, and clang with wasm-ld for the arithmetic (src/demo/ownvoice/kernels.c).
-`--voices` makes only the voices again. How the weights lie in memory is explained in kernels.c.
+With --voices, after changing a clip, it only makes what comes from the clips: the voices, and the recordings behind the
+play buttons (public/people/<key>.mp3), which do go into git. That takes the int8 model, the one of the server at home.
+
+Needs numpy, onnx, onnxruntime, soundfile, and clang with wasm-ld for the arithmetic (src/demo/ownvoice/kernels.c). How
+the weights lie in memory is explained there.
 """
 
 import argparse
@@ -17,15 +20,19 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 import zlib
 from pathlib import Path
 
 import numpy as np
 
-KERNELS = Path(__file__).parent.parent / "src/demo/ownvoice/kernels.c"
+APP = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(APP.parent / "backend/src"))
+from shelf.voices.pocket import RATE, Pocket, clip  # noqa: E402  the server at home hears a clip in the same way
+
+KERNELS = APP / "src/demo/ownvoice/kernels.c"
 PART = 8_000_000  # bytes in a file; a page may not have one above 32 MiB, and a small one is soon tried again
-RATE, FRAME, LONGEST = 24_000, 1920, 14
-LOUDNESS = 0.08
+RECORDING = {"format": "MP3", "bitrate_mode": "VARIABLE", "compression_level": 0.5}
 BLOCK = 64  # weights of four bits that share a scale
 
 
@@ -216,14 +223,6 @@ def words(pack: Pack, folder: Path) -> dict:
     return {"pieces": pieces, "scores": [round(scores[p], 4) for p in pieces]}
 
 
-def trimmed(sound: np.ndarray) -> np.ndarray:
-    """Without the silence around it, as loud as every other clip, and in whole frames. The server at home does the same."""
-    heard = np.flatnonzero(np.abs(sound) > 0.02 * np.abs(sound).max())
-    sound = sound[heard[0] : heard[-1] + 1][: LONGEST * RATE]
-    sound = sound[: len(sound) // FRAME * FRAME]
-    return sound * min(LOUDNESS / np.sqrt(np.mean(sound**2)), 0.95 / np.abs(sound).max())
-
-
 def encoder(folder: Path) -> tuple[object, np.ndarray]:
     """The network that listens to a clip, without its last step: that table makes of 512 numbers the 1024 of lm_main."""
     import onnx
@@ -246,25 +245,34 @@ def encoder(folder: Path) -> tuple[object, np.ndarray]:
 def voices(folder: Path, clips: Path, out: Path) -> None:
     """What the encoder hears in each clip: 512 numbers for every 80 ms, in half precision."""
     import onnxruntime
-    import soundfile
 
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = 2
     listen = onnxruntime.InferenceSession(encoder(folder)[0].SerializeToString(), options)
     who, data, at = {}, [], 0
-    for clip in sorted(clips.glob("*.wav")):
-        sound, rate = soundfile.read(clip, dtype="float32", always_2d=True)
-        if rate != RATE:
-            raise SystemExit(f"{clip}: {rate} samples a second, and it should be {RATE}")
-        [heard] = listen.run(None, {"audio": trimmed(sound.mean(1))[None, None]})
+    for file in sorted(clips.glob("*.wav")):
+        [heard] = listen.run(None, {"audio": clip(file)[None, None]})
         data.append(heard.reshape(-1, 512).astype("<f2"))
-        who[clip.stem] = [at, len(data[-1])]
+        who[file.stem] = [at, len(data[-1])]
         at += len(data[-1])
     if not who:
         raise SystemExit(f"No clips in {clips}")
-    file = keep(out, "voices", b"".join(d.tobytes() for d in data))
-    change(out, voices={**file, "who": who})
-    print(f"{len(who)} voices, {file['bytes'] / 1e6:.1f} MB: {', '.join(who)}")
+    made = keep(out, "voices", b"".join(d.tobytes() for d in data))
+    change(out, voices={**made, "who": who})
+    print(f"{len(who)} voices, {made['bytes'] / 1e6:.1f} MB: {', '.join(who)}")
+
+
+def recordings(folder: Path, clips: Path) -> None:
+    """What everybody says when somebody taps the play button on their portrait."""
+    import soundfile
+
+    people = (APP / "src/lib/persona.ts").read_text("utf-8")
+    speaker = Pocket(folder, threads=2)
+    for key, _, text in re.findall(r"""^    key: '(\w+)',$.*?^    sample: (["'])(.*?)\2,$""", people, re.M | re.S):
+        if (file := clips / f"{key}.wav").exists():
+            sound = np.concatenate([*speaker.speak(text, speaker.listen(clip(file)))])
+            soundfile.write(APP / f"public/people/{key}.mp3", sound, RATE, **RECORDING)
+            print(f"{key} says it in {len(sound) / RATE:.1f} seconds")
 
 
 def engine(out: Path) -> None:
@@ -305,13 +313,14 @@ def main() -> None:
     ask.add_argument("model", type=Path)
     ask.add_argument("clips", type=Path)
     ask.add_argument("out", type=Path)
-    ask.add_argument("--voices", action="store_true", help="only the voices")
+    ask.add_argument("--voices", action="store_true", help="only what comes from the clips")
     ask.add_argument("--big", choices=["four", "eight", "exact"], default="four", help="how exact the largest part is")
     ask.add_argument("--exact", default="", help="parts of the decoder that keep ordinary numbers, with commas")
     a = ask.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     voices(a.model, a.clips, a.out)
     if a.voices:
+        recordings(a.model, a.clips)
         return
     engine(a.out)
     pack = Pack()
