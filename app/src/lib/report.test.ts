@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Capture, Outline, Scan, ScanEntry } from '../api';
 import { Library } from '../data/library';
-import type { Unit } from '../data/types';
-import { askOf, fresh, isDoubtful, outcome, seenOn, shelvesOn, told, whereOf } from './report';
+import type { Item, Snapshot, Unit } from '../data/types';
+import { asNow, askOf, fresh, isDoubtful, outcome, seenOn, shelvesOn, told, whereOf } from './report';
 
 const books = (count: number, again = false) => Array.from({ length: count }, (): ScanEntry => ({ type: 'new', again: again || undefined }));
 
@@ -15,8 +15,47 @@ describe('what a scan says it did', () => {
   ])('%#', (entries, text) => expect(fresh(entries)).toBe(text));
 
   it('begins with the most telling', () => {
-    expect(told({ entries: books(2), counts: { new: 2, needs_photo: 1, unchanged: 4 } }, 'Nothing has changed')).toEqual(['2 books recognised', "1 book couldn't be read", "4 books haven't moved"]);
+    expect(told({ entries: books(2), counts: { new: 2, needs_photo: 1, unchanged: 4 } }, 'Nothing has changed')).toEqual(['2 books recognised', "7 books in this scan: 2 recognised, 4 were there already, 1 couldn't be read"]);
     expect(told({ entries: [], counts: { unchanged: 0 } }, 'Nothing has changed')).toEqual(['Nothing has changed']);
+  });
+
+  it.each([
+    [[...books(1), ...books(1, true)], { unchanged: 5, moved_within: 1, not_seen: 2, far: 3 }, 1, ['1 book recognised', '12 books in this scan: 1 recognised, 1 second copy, 6 were there already, 3 too far away to read, 1 in your hand', "2 books aren't there any more"]],
+    [[], { unchanged: 6 }, 0, ['Nothing has changed', 'All 6 books in this scan were there already']],
+    [[], { unchanged: 1 }, 0, ['Nothing has changed', 'The one book in this scan was there already']],
+    [[], { to_review: 2 }, 0, ['2 books to check']],
+    [books(3), {}, 0, ['3 books recognised']],
+    [books(3), { not_seen: 1 }, 0, ['3 books recognised', "1 book isn't there any more"]],
+    [[], { not_seen: 1, unchanged: 4 }, 0, ["1 book isn't there any more", 'All 4 books in this scan were there already']],
+  ] as [ScanEntry[], Scan['counts'], number, string[]][])('gives every book one place, and together they are all of them: %#', (entries, counts, hands, said) => {
+    expect(told({ entries, counts }, 'Nothing has changed', hands)).toEqual(said);
+  });
+});
+
+describe('what came of the books, as things are now', () => {
+  const at = (id: string, more: Partial<Item>): Item => ({ id, kind: 'book', shelf: 's', where: {}, ...more }) as Item;
+  const library = new Library({
+    format: 1, revision: 1, generated: '', library: { id: 'l', name: '' }, me: 'me', people: [], authors: [], series: [], states: [], wishlist: [], rooms: [],
+    units: [{ id: 'u', name: 'case', compartments: [{ id: 's', name: 'top shelf', polygon: [] }] }] as unknown as Unit[],
+    works: [{ id: 'w-emma', title: 'Emma', authors: [] }, { id: 'w-dune', title: 'Dune', authors: [] }],
+    copies: [{ id: 'c-emma', work: 'w-emma', status: 'on_shelf' }, { id: 'c-dune', work: 'w-dune', status: 'missing' }],
+    items: [at('named', { copy: 'c-emma' }), at('asked', { question: {} }), at('vase', { kind: 'prop' }), at('nameless', {})],
+  } as unknown as Snapshot);
+  const now = (...entries: ScanEntry[]) => asNow({ counts: { to_review: entries.length, unchanged: 2 }, entries }, library);
+  it.each([
+    ['a question that is still open', { placement: 'asked' }, { to_review: 1 }],
+    ['one that was answered', { placement: 'named' }, { new: 1 }],
+    ['is it still that book? It is', { placement: 'named', stood: 'c-emma' }, { moved_within: 1 }],
+    ['is it still that book? It is another', { placement: 'named', stood: 'c-dune' }, { new: 1, not_seen: 1 }],
+    ['not a book after all', { placement: 'vase' }, { prop: 1 }],
+    ['nobody knows it', { placement: 'nameless' }, { needs_photo: 1 }],
+    ['gone since', { placement: 'gone' }, { needs_photo: 1 }],
+  ])('%s', (_, entry, counts) => expect(now({ type: 'to_review', title: 'Read wrong', ...entry }).counts).toEqual({ unchanged: 2, ...counts }));
+
+  it('has the title that somebody gave it, and leaves a question alone until the library is there', () => {
+    const entry: ScanEntry = { type: 'to_review', title: 'Read wrong', placement: 'named' };
+    expect(now(entry).entries).toMatchObject([{ type: 'new', copy: 'c-emma', title: 'Emma' }]);
+    expect(asNow({ counts: {}, entries: [{ ...entry, placement: 'gone' }] }, library, false).counts).toEqual({ to_review: 1 });
   });
 });
 
@@ -43,7 +82,7 @@ describe('a scan in the list of them', () => {
   ])('%s: where', (_, more, where) => expect(whereOf(scan(more), library)).toBe(where));
 
   it.each([
-    ['what changed', { counts: { new: 4, moved_in: 1, moved_within: 1, not_seen: 1 } }, '4 recognised, 2 moved, 1 not seen'],
+    ['what changed', { counts: { new: 4, moved_in: 1, moved_within: 1, to_review: 2, not_seen: 1 } }, '4 recognised, 1 moved here, 2 to check, 1 not seen'],
     ['nothing did', { shelves: ['s'], counts: { unchanged: 9 } }, 'nothing changed'],
     ['a book in a hand', { shelves: [] }, ''],
     ['a photo that waits for an answer', { lost: 2 }, '2 photos need your help'],

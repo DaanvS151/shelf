@@ -3,14 +3,10 @@ import type { Id } from '../data/types';
 
 export interface Step {
   id: Id;
-  /** It was only put off. */
+  /** It was left for later. */
   later?: true;
   undo: () => void;
 }
 
-/** The questions still to answer: what was put off comes last, the longest ago first. */
-export function inLine<T extends { id: Id }>(round: T[], steps: Pick<Step, 'id' | 'later'>[]): T[] {
-  const left = round.filter((i) => !steps.some((s) => s.id === i.id && !s.later));
-  const putOff = (i: T) => steps.findLastIndex((s) => s.id === i.id);
-  return left.map((i) => ({ i, at: putOff(i) })).sort((a, b) => a.at - b.at).map(({ i }) => i);
-}
+/** The questions still to come. What is answered goes, and so does what is left for later: that is for another round. */
+export const inLine = <T extends { id: Id }>(round: T[], steps: Pick<Step, 'id'>[]): T[] => round.filter((i) => !steps.some((s) => s.id === i.id));

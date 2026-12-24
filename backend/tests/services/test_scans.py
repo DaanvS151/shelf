@@ -33,6 +33,7 @@ from tests.virtual_shelf import (
     FakeRouter,
     VBook,
     VirtualShelf,
+    adds_up,
     build_house,
     row,
 )
@@ -85,7 +86,7 @@ class Rig:
             ]
             await self.scans.process_photo(capture)
             self.scans.request_finish(scan)
-            return scan, self.scans.settle(scan)
+            return scan, adds_up(self.scans.settle(scan))
         return scan, None
 
     async def scan(self, shelf, *regions):
@@ -96,7 +97,7 @@ class Rig:
             self.router.regions = [region]
             await self.scans.process_photo(capture)
         assert self.scans.request_finish(scan)
-        return scan, self.scans.settle(scan)
+        return scan, adds_up(self.scans.settle(scan))
 
     def shelf_titles(self, label):
         with self.sessions() as db:

@@ -1,6 +1,7 @@
 /** What photos do to a bookcase with several shelves, and taking that back (settle.ts), without the screens and the reading. */
 import { describe, expect, it } from 'vitest';
 import type { Box, Item, Point, Snapshot } from '../data/types';
+import { booksIn } from '../lib/report';
 import type { Seen } from './reading';
 import { settle, takeBack, touched, WIDE } from './settle';
 import { Shelf } from './shelf';
@@ -39,7 +40,11 @@ const view = (shelf: string, part: Box, things: (Partial<Seen> & { at: Box; titl
   return { shelf, seen, width: w * 4, height: h * 4 };
 };
 const of = (shelf: string): Box => { const [x, y] = corner(shelf); return [x - 40, y - 30, x + wide + 40, y + high + 30]; };
-const look = (shelf: Shelf, ...views: ReturnType<typeof view>[]) => settle(shelf, views, false, () => true);
+const look = async (shelf: Shelf, ...views: ReturnType<typeof view>[]) => {
+  const report = await settle(shelf, views, false, () => true);
+  expect(booksIn(report)).toBe(report.books); // whatever happens, every book is counted, and once
+  return report;
+};
 const standing = (shelf: Shelf, id: string) => shelf.library.itemsOn(id).map((i) => shelf.library.titleOf(i) || i.label);
 const row = (shelf: string, titles: string[]) => titles.map((title, n) => ({ title, at: upright(shelf, n) }));
 
@@ -55,7 +60,7 @@ describe('a photo of a whole bookcase', () => {
     const shelf = home(ROWS);
     const before = JSON.stringify(shelf.data.items);
     const report = await look(shelf, view('a', whole, read));
-    expect(report).toEqual({ counts: { unchanged: 9 }, shelves: [], entries: [], books: 11, note: WIDE });
+    expect(report).toEqual({ counts: { unchanged: 9, far: 2 }, shelves: [], entries: [], books: 11, note: WIDE });
     expect(JSON.stringify(shelf.data.items)).toBe(before);
     expect(shelf.data.copies.every((c) => c.status === 'on_shelf')).toBe(true);
   });

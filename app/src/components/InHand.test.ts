@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Snapshot } from '../data/types';
-import { check } from '../demo/lens';
+import { check } from '../lib/have';
 import { found, Shelf } from '../demo/shelf';
 import { anotherOf } from './InHand';
 

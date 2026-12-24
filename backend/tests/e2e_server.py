@@ -85,6 +85,8 @@ SHOP = VirtualShelf(
 )
 IN_THE_SHOP = Box(x0=20, y0=420, x1=180, y1=690)
 IN_THE_HAND = HOME.books[1].box  # The Hobbit
+# Nobody ever gets to the end of this one.
+SLOW = VirtualShelf(row("A-1-1", "Ulysses / James Joyce", "Stoner / John Williams", start=200))
 
 PEOPLE = ["Owner", "Partner"]
 ALIKE = 14.0  # mean difference of two small pictures; the same shelf stays well under it
@@ -110,6 +112,7 @@ class Drawings:
             *((shelf, box) for shelf in (HOME, LATER) for box in (LEFT, RIGHT)),
             (SHOP, IN_THE_SHOP),
             (HOME, IN_THE_HAND),
+            (SLOW, LEFT),
         ]
         self.small = [_small(cv2.imdecode(_bytes(s.photo(b)), 1)) for s, b in self.known]
         self.go_on: dict[str, asyncio.Event] = {}
@@ -122,30 +125,33 @@ class Drawings:
     async def searcher_for(self, role: Role, pace: Any = None) -> None:
         return None  # nobody here can search the web
 
-    def _read(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+    async def _read(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         (tool,) = info.output_tools
         wanted = tool.parameters_json_schema["properties"]
         if "strips" in wanted:
             answer: dict[str, Any] = {"strips": []}
         elif "items" in wanted:
-            answer = {"items": self._items(messages)}
+            shelf, box = self._photo(messages)
+            if shelf is SLOW:
+                await asyncio.sleep(3600)
+            answer = {"items": shelf.reading(box)["items"] if shelf else []}
         elif "books" in wanted:
             fields = ("title", "authors", "confidence", "box")
-            books = [i for i in self._items(messages) if i["title"]]
+            shelf, box = self._photo(messages)
+            books = [i for i in shelf.reading(box)["items"] if i["title"]] if shelf else []
             answer = {"books": [{f: b[f] for f in fields} for b in books]}
         else:
             answer = {"known": False, "note": ""}
         return ModelResponse(parts=[ToolCallPart(tool.name, answer)])
 
-    def _items(self, messages: list[ModelMessage]) -> list[dict[str, Any]]:
+    def _photo(self, messages: list[ModelMessage]) -> tuple[VirtualShelf, Box] | tuple[None, None]:
         content = (c for p in messages[0].parts for c in p.content if isinstance(c, BinaryContent))
         seen = _small(cv2.imdecode(_bytes(next(content).data), 1))
         far = [float(np.abs(seen - small).mean()) for small in self.small]
         best = int(np.argmin(far))
         if far[best] > ALIKE:
-            return []
-        shelf, box = self.known[best]
-        return shelf.reading(box)["items"]
+            return None, None
+        return self.known[best]
 
     async def _talk(self, messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str]:
         """Half an answer, and the rest once the test has seen that half (``/e2e/go-on``)."""
@@ -188,6 +194,7 @@ def take_photos(folder: Path) -> None:
         "left-shelf": HOME.photo(LEFT),
         "left-shelf-later": LATER.photo(LEFT),
         "right-shelf": HOME.photo(RIGHT),
+        "slow-shelf": SLOW.photo(LEFT),
         "second-bookcase": on_a_wall(SECOND),
         "in-the-hand": HOME.photo(IN_THE_HAND),
         "in-the-shop": SHOP.photo(IN_THE_SHOP),

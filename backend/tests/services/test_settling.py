@@ -80,7 +80,7 @@ async def test_a_photo_of_the_whole_bookcase_moves_and_misses_nothing(four_shelv
     misread = START.without("Emma").moved("Dune", "A-1-2", 500).plus(MORT)
     scan, said = await rig.scan(misread, ALL)
     assert said["entries"] == [] and said["compartments"] == []
-    assert said["counts"] == {"unchanged": 5}  # one of the two Fiela's, and not Dune
+    assert said["counts"] == {"unchanged": 5, "far": 2}  # one of the two Fiela's, and not Dune
     assert said["note"] == (
         "This shows more than one shelf. Come closer, one shelf at a time, for the rest."
     )

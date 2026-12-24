@@ -324,6 +324,74 @@ describe('a scan that was not finished', () => {
   });
 });
 
+describe('a scan that is stopped halfway', () => {
+  const ROW = ['Dune', 'Emma', 'Stoner'];
+  /** One photo is read, another is being read, and a third waits behind it. */
+  async function halfway(data = library({ left: ROW })) {
+    const page = preview(data);
+    const { scans, readings } = page;
+    const { id } = scans.start();
+    readings.push(photo([...ROW, 'Piranesi']));
+    await scans.add(id, new Blob([`photo ${++taken}`]), 'left');
+    await vi.waitFor(() => expect(scans.get(id).captures![0].status).toBe('done'), PATIENT);
+    for (let n = 0; n < 3; n++) await scans.add(id, new Blob([`photo ${++taken}`]), 'right');
+    await vi.waitFor(() => expect(page.asked).toHaveBeenCalledTimes(3), PATIENT);
+    return { ...page, id };
+  }
+
+  it('keeps what was read, and has the rest read when somebody wants that', async () => {
+    const { scans, readings, asked, standing, settled, id } = await halfway();
+    await scans.stop(id, true);
+    const done = await settled(id);
+    expect(done).toMatchObject({ status: 'done', photos: 4, lost: 3, counts: { unchanged: 3, new: 1 } });
+    expect(done.captures!.map((c) => [c.status, c.stopped, c.left])).toEqual([['done', undefined, undefined], ...Array(3).fill(['failed', true, true])]);
+    expect(standing('left')).toEqual([...ROW, 'Piranesi']);
+    expect(asked).toHaveBeenCalledTimes(3); // the one that waited is never sent
+    readings.push(photo(['Mort']));
+    const moved = scans.place(id, done.captures![1].id);
+    expect(moved.scan).not.toBe(id);
+    await vi.waitFor(() => expect(scans.get(moved.scan!).captures![0]).toMatchObject({ status: 'done', found: 1 }), PATIENT);
+    expect(scans.get(id)).toMatchObject({ photos: 3, lost: 2 });
+  });
+
+  it('while the last photos are waited for as well', async () => {
+    const { scans, settled, standing, id } = await halfway();
+    scans.finish(id);
+    await scans.stop(id, true);
+    expect(await settled(id)).toMatchObject({ status: 'done', counts: { unchanged: 3, new: 1 } });
+    expect(standing('left')).toHaveLength(4);
+  });
+
+  it.each([['while photos are taken', false], ['while the last photos are waited for', true]])('is gone when it is thrown away %s, on every phone', async (_, finished) => {
+    const { scans, readings, asked, standing, kept, id } = await halfway();
+    if (finished) scans.finish(id);
+    const other = preview(library({ left: ROW }), kept().past, kept().open);
+    vi.unstubAllGlobals();
+    await scans.stop(id, false);
+    expect(scans.list()).toEqual([]);
+    readings.push(photo(['Mort'])); // for nobody
+    await new Promise((next) => setTimeout(next, 700));
+    expect(asked).toHaveBeenCalledTimes(3);
+    expect(scans.get(id)).toMatchObject({ status: 'undone', photos: 0 });
+    expect(standing('left')).toEqual(ROW);
+    await expect(scans.add(id, new Blob(['too late']), 'left')).rejects.toThrow('That scan has been finished');
+    expect(kept().open).toEqual([]);
+    other.scans.recall(kept().past, kept().open);
+    expect(other.scans.list()).toEqual([]);
+    const later = preview(library({ left: ROW }), kept().past, kept().open);
+    expect(later.scans.at(id).status).toBe('undone'); // an old link doesn't begin it again
+    expect(later.scans.start().id).not.toBe(id);
+  });
+
+  it('is undone when it was finished just before', async () => {
+    const { scans, scan, standing } = preview(library({ left: ROW }));
+    const { id } = await scan(['left', photo([...ROW, 'Piranesi'])]);
+    expect((await scans.stop(id, true)).status).toBe('done');
+    expect((await scans.stop(id, false)).status).toBe('undone');
+    expect(standing('left')).toEqual(ROW);
+  });
+});
+
 describe('a scan that is open on two phones', () => {
   const ROW = ['Dune', 'Emma', 'Stoner'];
 

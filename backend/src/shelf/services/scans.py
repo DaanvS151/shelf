@@ -123,6 +123,9 @@ OVERVIEW_HINT = (
 )
 
 
+STOPPED = "stopped"  # why a photo wasn't read: somebody stopped the scan
+
+
 class ScanError(Exception):
     """Something the person can act on; the message is shown in the app."""
 
@@ -215,6 +218,8 @@ class ScanService:
         self.storage = storage
         self.router = router
         self.resolver = resolver
+        self._reading: dict[uuid.UUID, asyncio.Task[None]] = {}  # what this process works on
+        self._broken_off: set[asyncio.Task[None]] = set()  # by somebody, not by a server going down
 
     # ----------------------------------------------------------------- capturing
 
@@ -361,6 +366,20 @@ class ScanService:
         job = await asyncio.to_thread(self._begin, capture_id)
         if job is None:
             return
+        work = asyncio.create_task(self._read(job, last_try))
+        self._reading[capture_id] = work
+        try:
+            await work
+        except asyncio.CancelledError:
+            if work not in self._broken_off:
+                raise
+        finally:
+            self._broken_off.discard(work)
+            if self._reading.get(capture_id) is work:
+                del self._reading[capture_id]
+
+    async def _read(self, job: PhotoJob, last_try: bool) -> None:
+        capture_id = job.capture_id
         try:
             photo = await asyncio.to_thread(lambda: load_image(self.storage.path(job.image)))
             model = await self.router.model_for(Role.SPINE_READER)
@@ -385,6 +404,8 @@ class ScanService:
             capture = db.get(Capture, capture_id, with_for_update=True)
             if capture is None or capture.status == CaptureStatus.DONE:
                 return None
+            if capture.status == CaptureStatus.FAILED and capture.error == STOPPED:
+                return None  # nobody wants it read any more
             if capture.scan_session_id is None:
                 return None  # it was left out before anybody looked at it
             if capture.kind == CaptureKind.OVERVIEW and capture.unit_id is None:
@@ -665,6 +686,48 @@ class ScanService:
                 scan.status, scan.error = ScanStatus.PROCESSING, None
         return self.pending_photos(scan_id) == 0
 
+    async def stop(
+        self, scan_id: uuid.UUID, *, keep: bool, user_id: uuid.UUID | None = None
+    ) -> bool:
+        """Nothing goes on reading for this scan. With ``keep`` what was read is still put in its
+        place, and the other photos wait until somebody wants them read after all. Otherwise it
+        is as if there had been no scan. Returns True when ``settle`` can run."""
+        photos, settles = await asyncio.to_thread(self._stop, scan_id, keep, user_id)
+        for capture_id in photos:
+            if work := self._reading.get(capture_id):
+                self._broken_off.add(work)
+                work.cancel()
+        return settles
+
+    def _stop(
+        self, scan_id: uuid.UUID, keep: bool, user_id: uuid.UUID | None
+    ) -> tuple[list[uuid.UUID], bool]:
+        with self.sessions.begin() as db:
+            scan = _to_change(db, scan_id)
+            if scan.status in (ScanStatus.DONE, ScanStatus.UNDONE):
+                if scan.status == ScanStatus.DONE and not keep:  # it was finished just now
+                    _undo(db, scan, user_id)
+                    scan.status = ScanStatus.UNDONE
+                    bump(db, scan.library_id)
+                return [], False
+            photos = db.scalars(
+                select(Capture).where(Capture.scan_session_id == scan_id).with_for_update()
+            ).all()
+            waiting = [
+                p for p in photos if p.status in (CaptureStatus.QUEUED, CaptureStatus.READING)
+            ]
+            for photo in waiting:
+                photo.status, photo.error = CaptureStatus.FAILED, STOPPED
+            whole = bool(photos) and all(p.kind == CaptureKind.OVERVIEW for p in photos)
+            if keep and not (whole and not any(p.status == CaptureStatus.DONE for p in photos)):
+                scan.status, scan.error = ScanStatus.PROCESSING, None
+                return [p.id for p in waiting], True
+            for photo in photos:
+                photo.scan_session_id = None
+            scan.status, scan.error = ScanStatus.UNDONE, None
+            scan.completed_at = datetime.now(UTC)
+            return [p.id for p in waiting], False
+
     def give_up(self, scan_id: uuid.UUID, error: str) -> None:
         """Applying it went wrong every time. The photos are kept, so it can be tried again."""
         with self.sessions.begin() as db:
@@ -915,7 +978,7 @@ class _Settlement:
         }
         self.in_doubt: dict[str, Copy] = {}  # may be this book, which stood in the same spot
         self.entries: list[dict[str, Any]] = []
-        self.to_review = self.need_photo = self.unchanged = 0
+        self.to_review = self.need_photo = self.unchanged = self.too_far = 0
 
     # -- what was seen
 
@@ -1371,6 +1434,7 @@ class _Settlement:
         self._one_spine_each(shelves, library)
         self._people_know_better(shelves)
         more = self._look_from_afar(library, shelves)
+        self.too_far = more - self.unchanged  # nobody can tell from there what became of them
         self.books = sum(i.kind != ItemKind.NON_BOOK for s in shelves.values() for i in s) + more
         first_look = scope - self._scanned_before()
 
@@ -1604,6 +1668,11 @@ class _Settlement:
         self._place(item, cid, 0 if ornament else order, stood=old)
         if ornament:
             old.kind, old.label = ItemKind.NON_BOOK, name
+            self.books -= 1
+        else:
+            entry = {"type": "needs_photo", "compartment": cid, "placement": str(old.id)}
+            self.entries.append(entry | ({"title": name} if name else {}))
+            self.need_photo += 1
         self.db.add(
             ReviewItem(
                 library_id=self.library_id,
@@ -1736,6 +1805,7 @@ class _Settlement:
             return
         if near := self._seen_nearer(item, cid):
             near.reading_order = order
+            self.unchanged += 1
             return
         d, decision = self.detections[item.id], self.decisions[item.id]
         placement = self._place(item, cid, order)
@@ -1872,6 +1942,8 @@ class _Settlement:
         counts["unchanged"] = self.unchanged + sum(
             len(c.unchanged) for c in report.compartments.values()
         )
+        if self.too_far:
+            counts["far"] = self.too_far
         failed = self.db.scalars(
             select(Capture.id).where(
                 Capture.scan_session_id == self.scan.id, Capture.status == CaptureStatus.FAILED

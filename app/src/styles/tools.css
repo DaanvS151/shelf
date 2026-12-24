@@ -395,6 +395,12 @@ details.more[open] > summary::after {
   height: 100%;
   object-fit: cover;
 }
+.shots li > img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+}
 .shots button span {
   position: absolute;
   inset: auto 0 0;
@@ -431,6 +437,18 @@ details.more[open] > summary::after {
 }
 .shooting__buttons > :last-child {
   justify-self: end;
+}
+.shots--report + p {
+  margin-bottom: 14px;
+}
+.shooting__stop {
+  display: block;
+  min-height: 44px;
+  width: 100%;
+  margin: 6px 0 -8px;
+  text-align: center;
+  padding-inline: 16px;
+  color: inherit;
 }
 /* Without a live camera: the camera app, the phone's photos, and Done. */
 .shooting__ways {
@@ -723,6 +741,17 @@ details.more[open] > summary::after {
 }
 .waiting footer .textlink {
   color: #fff;
+}
+.waiting p.waiting__ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 28px;
+}
+.waiting__ways .textlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .waiting__photos {
   display: flex;

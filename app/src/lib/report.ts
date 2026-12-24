@@ -18,19 +18,67 @@ export function fresh(entries: Pick<ScanEntry, 'type' | 'again'>[]): string {
   return [books && `${books} recognised`, again && copies(again)].filter(Boolean).join(' and ');
 }
 
-/** The most telling first, and then what else there is to say. */
-export function told({ counts: c, entries = [] }: Pick<Scan, 'counts' | 'entries'>, otherwise: string): [head: string, ...rest: string[]] {
+type Now = Pick<Scan, 'counts'> & { entries: ScanEntry[] };
+
+/**
+ * What came of the books on the photos, as things are now: somebody may have answered a question since,
+ * or named a spine that couldn't be read. `isHere`: the library is the one after this scan.
+ */
+export function asNow({ counts, entries }: Pick<Scan, 'counts' | 'entries'>, library: Library, isHere = true): Now {
+  if (!entries) return { counts, entries: [] };
+  const now = entries.flatMap((e): ScanEntry[] => {
+    if (!e.placement || (e.type !== 'to_review' && e.type !== 'needs_photo')) return [e];
+    const item = library.items.get(e.placement);
+    if (!item) return [isHere ? { ...e, type: 'needs_photo' } : e];
+    if (item.question) return [{ ...e, type: 'to_review' }];
+    if (item.copy && item.copy === e.stood) return [{ ...e, type: 'moved_within', copy: item.copy }]; // it is still that book
+    const stood = e.stood && library.copies.get(e.stood);
+    const gone: ScanEntry[] = stood && stood.status === 'missing' && !entries.some((o) => o.copy === e.stood) ? [{ type: 'not_seen', compartment: e.compartment, copy: e.stood, title: library.works.get(stood.work)?.title }] : [];
+    if (item.kind === 'prop') return [{ ...e, type: 'prop' }, ...gone];
+    return [item.copy ? { ...e, type: 'new', copy: item.copy, title: library.bookOf(item)?.work.title ?? e.title } : { ...e, type: 'needs_photo' }, ...gone];
+  });
+  const sums: Scan['counts'] = { unchanged: counts.unchanged, far: counts.far };
+  for (const { type } of now) sums[type] = (sums[type] ?? 0) + 1;
+  return { entries: now, counts: sums };
+}
+
+/** Every book on the photos is in one of these, so together they are all of them. */
+const ON_PHOTO = ['new', 'moved_in', 'found', 'to_review', 'unchanged', 'moved_within', 'needs_photo', 'far'] as const;
+
+/** How many books there are on the photos of a scan that is over, a book on two of them counted once. */
+export const booksIn = ({ counts }: Pick<Scan, 'counts'>) => ON_PHOTO.reduce((sum, type) => sum + (counts[type] ?? 0), 0);
+
+/**
+ * What a scan did, the most telling first. Then how many books it was of, and what became of each. `hands`: the
+ * books in it that somebody held.
+ */
+export function told({ counts: c, entries }: Now, otherwise: string, hands = 0): [head: string, ...rest: string[]] {
   const { books, again } = named(entries);
-  const parts = [
+  const stood = (c.unchanged ?? 0) + (c.moved_within ?? 0);
+  const gone = c.not_seen && `${plural(c.not_seen, 'book')} ${c.not_seen === 1 ? "isn't" : "aren't"} there any more`;
+  const [head = otherwise] = [
     books && `${plural(books, 'book')} recognised`,
-    again && (books ? `${again} more ${again === 1 ? 'is a second copy' : 'are second copies'}` : copies(again)),
+    again && copies(again),
     c.moved_in && `${plural(c.moved_in, 'book')} moved here from another shelf`,
     c.found && `${plural(c.found, 'book was', 'books were')} found again`,
-    c.not_seen && `${plural(c.not_seen, 'book')} ${c.not_seen === 1 ? "isn't" : "aren't"} there any more`,
+    gone,
+    c.to_review && `${plural(c.to_review, 'book')} to check`,
     c.needs_photo && `${plural(c.needs_photo, 'book')} couldn't be read`,
-    c.unchanged && `${plural(c.unchanged, 'book')} ${c.unchanged === 1 ? "hasn't" : "haven't"} moved`,
   ].filter((s): s is string => Boolean(s));
-  return parts.length ? (parts as [string]) : [otherwise];
+  const parts = [
+    books && `${books} recognised`,
+    again && copies(again),
+    c.moved_in && `${c.moved_in} moved here`,
+    c.found && `${c.found} found again`,
+    c.to_review && `${c.to_review} to check`,
+    stood && `${stood} ${stood === 1 ? 'was' : 'were'} there already`,
+    c.needs_photo && `${c.needs_photo} couldn't be read`,
+    c.far && `${c.far} too far away to read`,
+    hands && `${hands} in your hand`,
+  ].filter(Boolean);
+  const all = booksIn({ counts: { ...c, new: books + again } }) + hands;
+  const sum = parts.length > 1 ? `${all} books in this scan: ${parts.join(', ')}` : all === stood && stood ? (stood === 1 ? 'The one book in this scan was there already' : `All ${stood} books in this scan were there already`) : '';
+  return [head, sum, head === gone ? '' : gone].filter((s): s is string => Boolean(s)) as [string];
 }
 
 /** Which part of the house a scan was of, for a list of them: "Study · right, 5th shelf". */
@@ -51,8 +99,7 @@ export function outcome({ status, counts: c, lost, overview, shelves }: Scan): s
   if (status === 'processing') return 'being read';
   if (status === 'failed') return 'could not be finished';
   if (status === 'undone') return 'undone';
-  const moved = (c.moved_in ?? 0) + (c.moved_within ?? 0);
-  const parts = [c.new && `${c.new} recognised`, moved && `${moved} moved`, c.found && `${c.found} found again`, c.not_seen && `${c.not_seen} not seen`, !overview && lost && `${plural(lost, 'photo needs', 'photos need')} your help`];
+  const parts = [c.new && `${c.new} recognised`, c.moved_in && `${c.moved_in} moved here`, c.found && `${c.found} found again`, c.to_review && `${c.to_review} to check`, c.not_seen && `${c.not_seen} not seen`, !overview && lost && `${plural(lost, 'photo needs', 'photos need')} your help`];
   return parts.filter(Boolean).join(', ') || (shelves.length || overview ? 'nothing changed' : '');
 }
 

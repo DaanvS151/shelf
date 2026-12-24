@@ -15,7 +15,8 @@ import { answered, applied, clear, difference, pictures, recall, remember, save,
 import { choices } from './choices';
 import { canSearch, claude, explain, listed } from './claude';
 import { bothWays, load, sheet } from './image';
-import { check, look, smaller } from './lens';
+import { check } from '../lib/have';
+import { look, smaller } from './lens';
 import * as looks from './looks';
 import { inTheClub, type ClubAsked } from './club';
 import { ask, type Prompts } from './librarian';
@@ -302,6 +303,10 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST scans':
       if (!id) return json(scans.start());
       if (part === 'finish') return json(scans.finish(id));
+      if (part === 'stop') {
+        if (!scans.has(id)) await answered();
+        return json(await scans.stop(id, body.keep === true));
+      }
       if (part === 'undo') return json((await scans.undo(id), {}));
       if (last === 'shelf') return json(scans.place(id, sub, (body.shelf as Id | null) ?? undefined, body.hand === true));
       // A photo that goes on after a reload may be of a scan that wasn't kept, or that the account knows.

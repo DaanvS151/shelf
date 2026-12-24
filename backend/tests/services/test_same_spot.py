@@ -16,7 +16,7 @@ from shelf.db.models import (
 )
 from shelf.domain.types import BookCandidate
 from tests.services.test_scans import START, Rig
-from tests.virtual_shelf import VBook, VirtualShelf
+from tests.virtual_shelf import VBook, VirtualShelf, adds_up
 
 pytestmark = pytest.mark.db
 
@@ -118,7 +118,8 @@ async def test_a_doubt_that_was_our_book_after_all_leaves_nothing_missing(rig):
     rig.reviews.skip(item, rig.house.user)
     rig.reviews.accept(item, rig.house.user, BookCandidate.model_validate(ours))
     with rig.sessions() as db:
-        assert "not_seen" not in db.get_one(ScanSession, scan).change_report["counts"]
+        report = adds_up(db.get_one(ScanSession, scan).change_report)
+    assert changes(report) == {"moved_within": 1}  # it was there already, so it isn't new
 
 
 # ------------------------------------------------------------- a series in one livery

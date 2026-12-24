@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Library } from '../data/library';
 import type { Snapshot } from '../data/types';
-import { check, look } from './lens';
+import { check } from '../lib/have';
+import { look } from './lens';
 import { found, type Raw } from './shelf';
 
 /** Dune (1 of 6) and Northern Lights (1 of 3) stand here, Emma inside a collection, and Stoner is wished for. */

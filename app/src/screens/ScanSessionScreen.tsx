@@ -1,7 +1,7 @@
 /** Taking the photos of a scan, waiting while they are read, and then what changed on the shelves. */
 import { Camera as CameraIcon, Check, ChevronRight, ImagePlus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { api, picture, type Capture, type EntryType, type Scan, type ScanEntry, type Verdict } from '../api';
+import { api, Offline, picture, type Capture, type EntryType, type Scan, type ScanEntry, type Verdict } from '../api';
 import { AddBook } from '../components/AddBook';
 import { Empty, Link, Section, TopBar } from '../components/Bits';
 import { InHand } from '../components/InHand';
@@ -22,8 +22,8 @@ import { bounds } from '../lib/geometry';
 import { address, go, goBack, letGo } from '../lib/router';
 import { follow, opened } from '../lib/following';
 import { isHeic } from '../lib/files';
-import { allSent, beginAgain, forget, leaveOut, send, sendAgain, tidy, tooLate, useShots, type Shot } from '../lib/sending';
-import { askOf, fresh as freshIn, isDoubtful, isRead, seenOn, shelvesOn, told, whereOf, type Ask } from '../lib/report';
+import { allSent, beginAgain, forget, leaveOut, send, sendAgain, throwAway, tidy, tooLate, useShots, type Shot } from '../lib/sending';
+import { asNow, askOf, booksIn, fresh as freshIn, isDoubtful, isRead, seenOn, shelvesOn, told, whereOf, type Ask } from '../lib/report';
 import { capital, inTheRoom, plural, shelfFirst, theShelf } from '../lib/text';
 import { renew, tell } from '../lib/verdict';
 import { roomName } from '../lib/view';
@@ -45,6 +45,8 @@ export default function ScanSessionScreen({ library, id, shelf, near }: { librar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busy]);
   const done = scan?.status === 'done';
+  /** The library is the one after this scan. */
+  const [here, setHere] = useState(false);
   // Somebody who watches the photos being read sees the last one through before the outcome comes.
   const [watching, setWatching] = useState(false);
   const seen = () => {
@@ -54,7 +56,7 @@ export default function ScanSessionScreen({ library, id, shelf, near }: { librar
   const waiting = scan?.status === 'processing';
   if (waiting && !watching) setWatching(true);
   useEffect(() => {
-    if (done) void sync();
+    if (done) void sync().finally(() => setHere(true));
   }, [done]);
 
   if (error && !scan) {
@@ -72,8 +74,8 @@ export default function ScanSessionScreen({ library, id, shelf, near }: { librar
   }
   if (!scan) return <main className="shooting" aria-busy />;
   if (scan.status === 'open') return <Shooting library={library} id={id} scan={scan} first={shelf} near={near} reload={reload} />;
-  if (waiting || (done && watching)) return <Waiting scan={scan} onSeen={seen} />;
-  return <Report library={library} scan={scan} reload={reload} />;
+  if (waiting || (done && watching)) return <Waiting scan={scan} onSeen={seen} reload={reload} />;
+  return <Report library={library} scan={scan} isHere={here} reload={reload} />;
 }
 
 // --------------------------------------------------------------------------- taking photos
@@ -87,6 +89,8 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
   const [open, setOpen] = useState<Id>();
   const [flash, setFlash] = useState(0);
   const [finishing, setFinishing] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const stopped = useRef(false);
   const strip = useRef<HTMLUListElement>(null);
   const captures = scan.captures ?? [];
 
@@ -116,6 +120,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
     try {
       sendAgain(id);
       await allSent(id);
+      if (stopped.current) return;
       await api.finishScan(id);
       tooLate(id);
       if (!onlySettled) follow(id);
@@ -125,7 +130,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
       letGo(`/scan/${id}`); // after a report that led on to this scan, there is one report to leave
       reload();
     } catch (error) {
-      toast((error as Error).message, { bad: true });
+      if (!stopped.current) toast((error as Error).message, { bad: true });
       setFinishing(false);
     }
   };
@@ -226,6 +231,11 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
           </button>
           {blind && <NoCamera many />}
         </div>
+        {cards.length > 0 && (
+          <button type="button" className="textlink shooting__stop" onClick={() => setStopping(true)}>
+            Stop this scan
+          </button>
+        )}
       </div>
       {choosing && (
         <ShelfPicker
@@ -242,6 +252,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
           }}
         />
       )}
+      {stopping && <StopScan scan={scan} photos={cards.length} onClose={() => setStopping(false)} onStopped={() => ((stopped.current = true), reload())} />}
       {opened && <ShotSheet library={library} scan={id} capture={opened} onClose={() => setOpen(undefined)} reload={reload} onPhotos={blind ? add : undefined} onDone={() => void finish()} />}
     </main>
   );
@@ -512,14 +523,72 @@ function Question({ ask, ...asked }: Asked & { ask: Ask }) {
 
 // ------------------------------------------------------------------------------- waiting
 
+interface StopScanProps {
+  scan: Scan;
+  /** With those that are still on their way. */
+  photos: number;
+  onClose: () => void;
+  /** What was read is kept, and is put in its place now. */
+  onStopped: () => void;
+}
+
+/** One question: what to do with what was read so far. Nothing is read any more after that. */
+function StopScan({ scan, photos, onClose, onStopped }: StopScanProps) {
+  const [busy, setBusy] = useState(false);
+  const [trouble, setTrouble] = useState<string>();
+  const captures = scan.captures ?? [];
+  const read = captures.filter((c) => c.status === 'done');
+  const left = photos - captures.filter(isRead).length;
+  const books = seenOn(read);
+  const what = scan.overview ? 'shelf' : 'photo';
+  const many = (n: number) => plural(n, what, scan.overview ? 'shelves' : 'photos');
+  const stop = async (keep: boolean) => {
+    setBusy(true);
+    try {
+      await api.stopScan(scan.id, keep);
+    } catch (error) {
+      setTrouble(error instanceof Offline ? 'No connection, so the scan couldn’t be stopped. Try again in a moment.' : (error as Error).message);
+      return setBusy(false);
+    }
+    onClose();
+    if (keep) {
+      tooLate(scan.id); // what hadn't been sent waits on the phone
+      return onStopped();
+    }
+    throwAway(scan.id);
+    void sync();
+    toast('This scan is thrown away');
+    if (address() === `/scan/${scan.id}`) goBack('/scan');
+  };
+  return (
+    <Sheet title="Stop this scan?" onClose={onClose}>
+      <div className="stack">
+        <p>{read.length ? `${plural(books, 'book')} read so far${left > 0 || read.length < photos ? `, on ${read.length} of ${many(photos)}` : ''}. Do you want to keep ${books === 1 ? 'it' : 'them'}?` : scan.overview ? 'Nothing has been read yet.' : `Nothing has been read yet. Do you want to keep the ${photos === 1 ? 'photo' : `${photos} photos`} for later?`}</p>
+        {(read.length > 0 || !scan.overview) && (
+          <button type="button" className="button" disabled={busy} onClick={() => void stop(true)}>
+            {read.length ? 'Keep what was read' : `Keep the ${photos === 1 ? 'photo' : 'photos'}`}
+          </button>
+        )}
+        <button type="button" className="button button--soft" disabled={busy} onClick={() => void stop(false)}>
+          {read.length || !scan.overview ? 'Throw this scan away' : 'Stop'}
+        </button>
+        {trouble && !busy && <p role="alert">{trouble}</p>}
+        {read.length > 0 && left > 0 && !scan.overview && <p className="hint">{left === 1 ? 'The other photo stays' : `The other ${left} photos stay`} with the scan when you keep it. You can have {left === 1 ? 'it' : 'them'} read later.</p>}
+      </div>
+    </Sheet>
+  );
+}
+
 /** The photos one after the other, with what was read on them. */
-function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
+function Waiting({ scan, onSeen, reload }: { scan: Scan; onSeen: () => void; reload: () => void }) {
   const captures = scan.captures ?? [];
   const read = captures.filter(isRead).length;
-  const found = scan.books ? scan.books + captures.reduce((sum, c) => sum + (c.loose?.length ?? 0), 0) : seenOn(captures);
+  // The report counts them in the same way.
+  const found = scan.status === 'done' ? booksIn(scan) + captures.reduce((sum, c) => sum + (c.loose?.length ?? 0), 0) : seenOn(captures);
   // What was read while the person was still taking photos needn't be shown again, except for the last one.
   const [at, setAt] = useState(() => Math.max(0, captures.findIndex((c) => !isRead(c)) < 0 ? captures.length - 1 : captures.findIndex((c) => !isRead(c))));
   const [seen, setSeen] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const slow = useSlow(90, read);
   const shown = captures.at(Math.min(at, captures.length - 1));
   const finished = scan.status === 'done';
@@ -556,20 +625,26 @@ function Waiting({ scan, onSeen }: { scan: Scan; onSeen: () => void }) {
           ) : (
             <>
               <p>{PREVIEW ? 'You can use the rest of the app meanwhile. Reading continues as long as the app is open.' : 'You can go and do something else. It carries on by itself.'}</p>
-              <Link className="textlink" to="/" replace>
-                Back to the library
-              </Link>
+              <p className="waiting__ways">
+                <Link className="textlink" to="/" replace>
+                  Back to the library
+                </Link>
+                <button type="button" className="textlink" onClick={() => setStopping(true)}>
+                  Stop this scan
+                </button>
+              </p>
             </>
           )}
         </footer>
       </div>
+      {stopping && !finished && <StopScan scan={scan} photos={captures.length} onClose={() => setStopping(false)} onStopped={() => (setSeen(true), reload())} />}
     </main>
   );
 }
 
 // -------------------------------------------------------------------------------- report
 
-const QUIET: EntryType[] = ['needs_photo', 'moved_within', 'to_review'];
+const QUIET: EntryType[] = ['needs_photo', 'moved_within', 'to_review', 'prop'];
 
 /** Photos that arrived when the scan was over: from another phone, or after a day without a connection. */
 function Late({ scan, tone = '' }: { scan: Id; tone?: string }) {
@@ -605,11 +680,11 @@ function seenWhole(library: Library, scan: Scan) {
   return { place, had };
 }
 
-function Report({ library, scan, reload }: { library: Library; scan: Scan; reload: () => void }) {
+function Report({ library, scan, isHere, reload }: { library: Library; scan: Scan; isHere: boolean; reload: () => void }) {
   const [undoing, setUndoing] = useState(false);
   const [sure, setSure] = useState(false);
-  // A spine that somebody has named since is no longer one that couldn't be read.
-  const entries = useMemo(() => (scan.entries ?? []).filter((e) => e.type !== 'needs_photo' || !e.placement || !library.items.get(e.placement)?.copy), [scan, library]);
+  const now = useMemo(() => asNow(scan, library, isHere), [scan, library, isHere]);
+  const { entries } = now;
   const byShelf = useMemo(() => {
     const out = new Map<Id, ScanEntry[]>(scan.shelves.map((s) => [s, []]));
     for (const e of entries) if (e.compartment) out.set(e.compartment, [...(out.get(e.compartment) ?? []), e]);
@@ -625,6 +700,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
     const ask = capture.left && askOf(capture);
     return ask ? [{ capture, ask }] : [];
   });
+  const stopped = left.flatMap(({ capture }) => (capture.stopped ? capture : []));
   const help = `${plural(left.length, 'photo needs', 'photos need')} your help`;
   const { place, had } = seenWhole(library, scan);
   const camera = useShelfCamera();
@@ -640,15 +716,12 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
   // The most telling of these is the headline, the others follow it.
   const nothing = !scan.shelves.length && !scan.overview;
   const inYourHand = hands > 1 ? `${hands} books in your hand` : 'The book in your hand';
-  const named = (scan.entries?.length ?? 0) - entries.length;
-  const now = { entries, counts: { ...scan.counts, needs_photo: Math.max(0, (scan.counts.needs_photo ?? 0) - named) } };
-  const [head, ...rest] = told(now, nothing && hands ? inYourHand : nothing && left.length ? help : scan.overview && !(had && scan.books) ? (had ? 'No books on this photo' : 'No books seen yet') : nothing ? whereOf(scan, library) : 'Nothing has changed');
+  const [head, ...rest] = told(now, nothing && hands ? inYourHand : nothing && left.length ? help : scan.overview && !(had && scan.books) ? (had ? 'No books on this photo' : 'No books seen yet') : nothing ? whereOf(scan, library) : 'Nothing has changed', nothing ? 0 : hands);
   // The photos that wait for an answer go on in the scan that is open. It is finished once there are no more.
   const further = useRef<{ scan: Id; photos: number }>(undefined);
   const answer: Answer = async (work) => {
     try {
-      const to = ((await work) as Capture | undefined)?.scan;
-      if (to) further.current = { scan: to, photos: (further.current?.photos ?? 0) + 1 };
+      for (const to of [(await work) as Capture | Capture[] | undefined].flat()) if (to?.scan) further.current = { scan: to.scan, photos: (further.current?.photos ?? 0) + 1 };
       const now = (await api.scan(scan.id)).captures ?? [];
       if (further.current && !now.some((c) => c.left)) {
         const { scan: on, photos } = further.current;
@@ -687,7 +760,7 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
           {undone ? <p>The shelves are as they were before this scan.</p> : rest.length > 0 && <p>{rest.join('. ')}.</p>}
           {!undone && scan.note && <p>{scan.note}</p>}
           {left.length > 0 && !(nothing && !hands) && <p>{help}.</p>}
-          {!undone && scan.overview && scan.lost > 0 && <p>{plural(scan.lost, 'shelf', 'shelves')} couldn't be read.</p>}
+          {!undone && scan.overview && scan.lost > 0 && <p>{scan.captures?.some((c) => c.stopped) ? `You stopped before ${plural(scan.lost, 'shelf was', 'shelves were')} read.` : `${plural(scan.lost, 'shelf', 'shelves')} couldn't be read.`}</p>}
           {doubtful && had && <p>Was this a photo of something else? Then undo this scan. What you scanned from close by is still as it was.</p>}
           {doubtful && !had && <p>There is hardly anything on these shelves. Was it a photo of something else? Then you can remove {capital(place.name)} again.</p>}
           {!undone && scan.overview && !doubtful && <p>{!place ? 'This place has been removed since.' : had ? 'This was a photo from a distance. What you scanned from close by is as it was. For the rest, photograph the shelves from close by.' : 'This was a first look from a distance. Photograph each shelf from close by to read the rest.'}</p>}
@@ -762,7 +835,8 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
             )}
           </section>
         ))}
-        {left.map(({ capture, ask }) => (
+        {stopped.length > 0 && <Unread scan={scan.id} captures={stopped} answer={answer} />}
+        {left.filter((l) => !l.capture.stopped).map(({ capture, ask }) => (
           <Section key={capture.id} title={questionOf(ask, { library, capture }).title}>
             <Question library={library} scan={scan.id} capture={capture} ask={ask} answer={answer} />
           </Section>
@@ -798,6 +872,37 @@ function Report({ library, scan, reload }: { library: Library; scan: Scan; reloa
         </Sheet>
       )}
     </main>
+  );
+}
+
+/** The scan was stopped before these photos were read. */
+function Unread({ scan, captures, answer }: { scan: Id; captures: Capture[]; answer: Answer }) {
+  const [busy, setBusy] = useState(false);
+  const it = captures.length === 1 ? 'it' : 'them';
+  const all = (one: (capture: Capture) => Promise<unknown>) => {
+    setBusy(true);
+    const work = captures.reduce<Promise<unknown[]>>(async (before, capture) => [...(await before), await one(capture)], Promise.resolve([]));
+    void answer(work).finally(() => setBusy(false));
+  };
+  return (
+    <Section title={`${plural(captures.length, "photo wasn't", "photos weren't")} read`}>
+      <ul className="shots shots--report">
+        {captures.map((c) => (
+          <li key={c.id}>
+            <img src={picture(c.image, 90)} alt="" />
+          </li>
+        ))}
+      </ul>
+      <p>You stopped the scan before {it === 'it' ? 'it was' : 'they were'} read.</p>
+      <p className="buttons">
+        <button type="button" className="button" disabled={busy} onClick={() => all((c) => api.placePhoto(scan, c.id))}>
+          Read {it} now
+        </button>
+        <button type="button" className="button button--soft" disabled={busy} onClick={() => all((c) => leavePhotoOut(scan, c))}>
+          Leave {it} out
+        </button>
+      </p>
+    </Section>
   );
 }
 
@@ -911,7 +1016,7 @@ function ShelfReport({ library, shelf, room, entries, open: unfolded }: ShelfRep
   const row = (e: ScanEntry, n: number) => {
     const copy = e.copy ? library.copies.get(e.copy) : undefined;
     const first = e.again && copy ? library.book(copy.work)?.copies.find((c) => c.id !== copy.id && library.placeOf(c)) : undefined;
-    const what = { new: first ? `You also have it on ${elsewhere(library.placeOf(first)!.shelf)}` : e.again ? 'A second copy' : 'Recognised', found: 'Back on the shelf', moved_in: e.from && library.shelves.has(e.from) ? `Came from ${elsewhere(e.from)}` : 'Moved here', not_seen: 'Not there any more', corrected: library.owned.some((b) => b.work.title === e.title) ? "I'd counted it twice" : "I'd misread this one", moved_within: '', to_review: '', needs_photo: '' }[e.type];
+    const what = { new: first ? `You also have it on ${elsewhere(library.placeOf(first)!.shelf)}` : e.again ? 'A second copy' : 'Recognised', found: 'Back on the shelf', moved_in: e.from && library.shelves.has(e.from) ? `Came from ${elsewhere(e.from)}` : 'Moved here', not_seen: 'Not there any more', prop: '', corrected: library.owned.some((b) => b.work.title === e.title) ? "I'd counted it twice" : "I'd misread this one", moved_within: '', to_review: '', needs_photo: '' }[e.type];
     const line = (
       <>
         <b>{e.title}</b>

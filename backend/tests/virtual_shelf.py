@@ -248,3 +248,21 @@ def build_house(db: Session) -> House:
     db.add(unit)
     db.flush()
     return House(library.id, user.id, unit.id, {c.label: c.id for c in unit.compartments})
+
+
+ON_PHOTO = (
+    "new",
+    "moved_in",
+    "found",
+    "to_review",
+    "unchanged",
+    "moved_within",
+    "needs_photo",
+    "far",
+)
+
+
+def adds_up(report: dict[str, Any]) -> dict[str, Any]:
+    """Every book on the photos has one place in the report, so together they are all of them."""
+    assert sum(report["counts"].get(kind, 0) for kind in ON_PHOTO) == report["books"]
+    return report

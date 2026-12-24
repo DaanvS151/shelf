@@ -30,6 +30,7 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
   const [steps, setSteps] = useState<Step[]>([]);
   const [changed, setChanged] = useState<Record<Id, Question>>({});
   const settled = steps.filter((s) => !s.later);
+  const later = steps.filter((s) => s.later);
   const queue = inLine(round, steps);
   const item = queue[0];
 
@@ -83,22 +84,29 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
     });
 
   if (!item) {
-    const others = library.questions.filter((i) => !settled.some((s) => s.id === i.id)).length;
+    const others = library.questions.filter((i) => !steps.some((s) => s.id === i.id)).length;
+    const checked = `${plural(settled.length, 'book')} checked.${later.length ? '' : ' Thank you.'}`;
     return (
       <main>
         <Bar done={round.length} total={round.length} onPrevious={previous} />
-        <Empty title={round.length ? 'All done' : 'No books to check'}>
-          <p>{round.length ? `${plural(round.length, 'book')} checked. Thank you.` : 'I have no questions about your books at the moment.'}</p>
+        <Empty title={later.length ? `${plural(later.length, 'book')} left for later` : round.length ? 'All done' : 'No books to check'}>
+          <p>{settled.length ? `${checked} ` : ''}
+            {later.length ? `You find ${later.length === 1 ? 'it' : 'them'} again under Scan, My shelves.` : round.length ? '' : 'I have no questions about your books at the moment.'}</p>
           <p className="buttons">
+            {later.length > 0 && (
+              <button type="button" className="button" onClick={() => setSteps(settled)}>
+                Check {later.length === 1 ? 'it' : 'them'} now
+              </button>
+            )}
             {others > 0 && (
-              <Link className="button" to="/review" replace>
+              <Link className={`button${later.length ? ' button--soft' : ''}`} to="/review" replace>
                 {plural(others, 'more book')} to check
               </Link>
             )}
-            <Link className={`button${others ? ' button--soft' : ''}`} to="/" replace>
+            <Link className={`button${others || later.length ? ' button--soft' : ''}`} to="/" replace>
               To the library
             </Link>
-            {!others && library.unread.length > 0 && (
+            {!others && !later.length && library.unread.length > 0 && (
               <Link className="button button--soft" to="/scan" replace>
                 Scan more shelves
               </Link>
@@ -110,13 +118,13 @@ export default function ReviewScreen({ library, start, only }: { library: Librar
   }
   return (
     <main className="review">
-      <Bar done={settled.length} total={round.length} onPrevious={previous} />
+      <Bar done={steps.length} total={round.length} onPrevious={previous} />
       <Card
         key={item.id}
         library={library}
         item={changed[item.id] ? { ...item, question: changed[item.id] } : item}
         onSettle={(said, answer) => settle(item.id, said, answer)}
-        onLater={queue.length > 1 ? () => putOff(item.id) : undefined}
+        onLater={() => putOff(item.id)}
         onChanged={(q) => setChanged((c) => ({ ...c, [item.id]: q }))}
       />
     </main>
@@ -145,7 +153,7 @@ interface CardProps {
   item: Item;
   /** What to say about it, and how to send it. */
   onSettle: (said: string, answer: () => Promise<unknown>) => void;
-  onLater?: () => void;
+  onLater: () => void;
   onChanged: (question: Question) => void;
 }
 
@@ -208,11 +216,9 @@ function Card({ library, item, onSettle, onLater, onChanged }: CardProps) {
             </button>
           </div>
           <p className="review__else">
-            {onLater && (
-              <button type="button" className="textlink" onClick={onLater}>
-                Later
-              </button>
-            )}
+            <button type="button" className="textlink" onClick={onLater}>
+              Later
+            </button>
             <button type="button" className="textlink" onClick={() => onSettle("I won't ask about this one again", () => api.skip(item.id))}>
               I don't know either
             </button>
