@@ -11,6 +11,9 @@ app/dist/
 app/dev-dist/
 app/dist-demo/
 
+# Made by app/scripts/own-voice.py, 60 MB
+/own-voice/
+
 # Local data and secrets
 .env
 infra/.env

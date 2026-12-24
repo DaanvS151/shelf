@@ -474,6 +474,7 @@ four poses in one picture for each, with their places in `app/public/people/figu
 | The app at home | The phone's own voices, for each librarian another voice, speed and pitch | The phone's own speech recognition |
 | The app at home with a voice server | Pocket TTS, for each librarian the voice of a clip; the phone's voice in Afrikaans, or for a minute after the server took more than six seconds | The same; the voice server only for browsers that can't, if it can hear |
 | The preview on claude.ai | The voices claude.ai offers a page, four for the whole cast at different speeds; the phone's own if those aren't there | The dictation of claude.ai. Without it there is only typing |
+| The preview, with *Their own voices* on | Everybody's own voice, made on the phone itself: see [the preview](#their-own-voices-made-on-the-phone) | As above |
 | The gallery, the button on a portrait | A recording for each, made beforehand with Kokoro | |
 
 Speaking begins with the first sentence, while the rest is still being written. In the book club
@@ -874,6 +875,29 @@ reads the documents of the page, and [`bring.py`](../backend/src/shelf/services/
 change next to three things: the library the preview began with, the library now, and what came along
 before. What somebody changed at home since stays, and is reported. All of it happens, or nothing.
 Pictures from the preview are small, so keep the photos you scan there.
+
+### Their own voices, made on the phone
+
+A page on claude.ai can't reach the voices at home, so there the phone makes them itself, with Pocket TTS
+(Kyutai, 100 million parameters). It is off until somebody asks for it, among the librarians or where *Voice* is
+chosen, because it takes about 60 MB. The code is in `app/src/demo/ownvoice/`:
+
+- `kernels.c` is the arithmetic, 13 kB of WebAssembly, and `model.ts` the model. A general library for this was
+  15 MB and needed three seconds for one second of sound, because it copied all that the model remembers at every step.
+- `worker.ts` makes 80 milliseconds of sound at a time. From four cores on there are two of these workers, one
+  that thinks what comes next and one that makes sound of it.
+- `can.ts` tries what the app allows, `files.ts` fetches and keeps, `speaker.ts` puts the sentences behind each
+  other, and `own.ts` decides. After fetching, the phone makes one sentence: if it can't do that at least 1.15
+  times as fast as people talk, everything stays as it was. The same if the app doesn't let a page run
+  WebAssembly. Afrikaans is always for the phone's own voice.
+
+What happened is kept with their choices under `ownvoice`: what was allowed, how long fetching took and how fast it
+went, never what was said.
+
+The files are made by `app/scripts/own-voice.py` from the published model and one clip for each librarian, and lie
+beside the preview as `own-voice/`. They don't go into git. `node e2e/ownvoice.mjs DIST` tries all of it in a frame
+with rules as strict as on claude.ai. The weights are CC BY 4.0; they were made smaller here (four and eight bits),
+as `app/public/licences/pocket-tts.txt` says.
 
 ## Limits to know about
 

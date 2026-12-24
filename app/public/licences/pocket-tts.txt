@@ -1,0 +1,7 @@
+Pocket TTS, the model that speaks for the librarians in the preview, is by Kyutai
+(https://github.com/kyutai-labs/pocket-tts). Its weights are licensed under the Creative Commons
+Attribution 4.0 International License: https://creativecommons.org/licenses/by/4.0/legalcode
+
+They were taken from the export by sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx, tag tts-models,
+sherpa-onnx-pocket-tts-2026-01-26) and changed: rounded to four and eight bits, put in another order and
+packed, by app/scripts/own-voice.py. The part that listens to a clip is left out.
