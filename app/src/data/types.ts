@@ -115,6 +115,8 @@ export interface Work {
   about?: string;
   aboutBy?: string;
   subjects?: string[];
+  /** How much a catalogue has about it, up to 40: a book everybody knows has most. */
+  known?: number;
   cover?: string;
 }
 

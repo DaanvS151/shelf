@@ -18,6 +18,7 @@ import { bothWays, load, sheet } from './image';
 import { check, look, smaller } from './lens';
 import * as looks from './looks';
 import { inTheClub, type ClubAsked } from './club';
+import { theirTaste } from './taste';
 import { ask, type Prompts } from './librarian';
 import { again, arrived, full, keepPicture, open, pictureData, stock } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
@@ -296,6 +297,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), before: word('before') }, library, extra.prompts, init.signal));
     case 'POST club':
       return json(await inTheClub(body as unknown as ClubAsked, library, extra.prompts, init.signal));
+    case 'POST taste':
+      return json(await theirTaste(String(body.who ?? ''), library, extra.prompts, init.signal));
     case 'GET scans':
       if (!id) return json(scans.list());
       if (!scans.has(id)) await answered();

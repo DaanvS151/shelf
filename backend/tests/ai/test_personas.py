@@ -180,6 +180,15 @@ async def test_the_others_are_asked_by_themselves(phone):
     assert answer.status_code == 409
 
 
+async def test_one_of_them_says_what_they_make_of_your_taste(phone):
+    phone.answer = ['{"say": "Sand suits you.", "remember": ["Likes deserts"]}']
+    answer = await phone.http.post("/api/taste", json={"who": "granny"})
+    assert answer.json() == {"say": "Sand suits you.", "remember": ["Likes deserts"]}
+    assert characters_in(phone.heard[0].replace("\\n", "\n").replace("\\'", "'")) == ["granny"]
+    phone.answer = ["Nothing to say."]
+    assert (await phone.http.post("/api/taste", json={"who": "granny"})).status_code == 409
+
+
 async def test_somebody_else_can_take_over_halfway_a_conversation(phone):
     await phone.ask(persona="nell", conversation="tonight")
     await phone.ask("And who wrote it?", persona="sam", conversation="tonight")

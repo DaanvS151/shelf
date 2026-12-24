@@ -1,0 +1,366 @@
+/* "Tell your librarian what you like" (screens/TasteScreen.tsx). For one hand: what is tapped most is at the bottom. */
+.taste {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin-bottom: calc(var(--nav) * -1);
+}
+.taste .topbar__title {
+  line-height: 1.3;
+}
+.taste .topbar__title b {
+  font-weight: 650;
+}
+.taste .taste__page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  gap: 22px;
+  padding-top: 26px;
+  padding-bottom: 0;
+}
+.taste__page h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.taste__page .lead {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.taste__own {
+  display: grid;
+  gap: 8px;
+}
+/* On a small screen the page is longer than that, and then this stays in sight. */
+.taste__on {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  margin: auto calc(var(--side) * -1) 0;
+  padding: 10px var(--side) calc(14px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.kinds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: var(--round);
+  background: var(--soft);
+  font-weight: 550;
+  transition: background-color var(--quick);
+}
+.kinds svg {
+  width: 17px;
+  height: 17px;
+}
+.kinds [data-how='like'],
+.facts__say button:first-child[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.kinds [data-how='like'] svg {
+  fill: currentColor;
+}
+.kinds [data-how='not'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+
+/* The books: the page is as high as the screen, and the front takes what the buttons leave. */
+.taste--books {
+  height: 100dvh;
+  min-height: 0;
+  overflow: clip;
+}
+.taste__undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--action);
+  font-weight: 600;
+}
+.taste__undo svg {
+  width: 19px;
+  height: 19px;
+}
+.pile {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 22px;
+}
+.pile__card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-inline: var(--side);
+  transition:
+    opacity 0.18s ease-out,
+    translate 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pile__card.is-next {
+  opacity: 0;
+  translate: 36px 0;
+  transition: none;
+}
+.pile__card.is-gone {
+  opacity: 0;
+  translate: -44px 0;
+}
+.pile__words {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  max-width: 420px;
+  height: 78px;
+  text-align: center;
+}
+.pile__words h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 21px;
+  line-height: 1.25;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pile__words p {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pile__mark {
+  position: absolute;
+  top: 34%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--on-action);
+}
+.pile__mark.is-loved {
+  background: var(--ribbon-solid);
+  color: #fff;
+}
+.pile__mark.is-loved svg {
+  fill: currentColor;
+}
+.pile__mark svg {
+  width: 30px;
+  height: 30px;
+}
+.fronts {
+  position: relative;
+  flex: none;
+}
+.fronts .cover {
+  position: absolute;
+}
+/* One by itself is shown whole, as wide as it is. */
+.fronts:not(.fronts--several) {
+  display: grid;
+  justify-items: center;
+}
+.fronts:not(.fronts--several) .cover {
+  position: relative;
+  height: 100%;
+}
+.fronts:not(.fronts--several) .cover:has(img) {
+  width: auto !important;
+  max-width: min(78vw, 400px);
+  aspect-ratio: auto;
+}
+.fronts:not(.fronts--several) img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.fronts--several .cover:nth-child(1) {
+  z-index: 3;
+  inset: auto auto 0 0;
+}
+.fronts--several .cover:nth-child(2) {
+  z-index: 2;
+  inset: 9% auto auto 9%;
+}
+.fronts--several .cover:nth-child(3) {
+  z-index: 1;
+  inset: 0 0 auto auto;
+}
+
+.taste__foot {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 4px var(--side) calc(6px + env(safe-area-inset-bottom));
+}
+.taste__answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.taste__answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 62px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: var(--soft);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: scale var(--quick);
+}
+@media (max-width: 385px) {
+  .taste__answer {
+    gap: 7px;
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+}
+.taste__answer:active {
+  scale: 0.97;
+}
+.taste__answer svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+.taste__answer.is-loved svg {
+  color: var(--ribbon);
+  fill: currentColor;
+}
+.taste__else {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+.taste__else button {
+  min-height: 46px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.taste__else button:last-child {
+  min-width: 56px;
+  text-align: right;
+}
+
+/* What they make of it. */
+.telling {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 54px;
+}
+.telling__wait {
+  align-self: center;
+  color: var(--ink-2);
+  animation: breathe 1.3s ease-in-out infinite alternate;
+}
+.telling__said {
+  animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.telling__said p {
+  margin-top: 2px;
+  font: 450 17.5px/1.5 var(--title);
+  text-wrap: pretty;
+}
+.facts h2 {
+  font-size: 17px;
+}
+.facts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.35;
+}
+.facts .is-no {
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+.facts__say {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.facts__say button {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: var(--round);
+  background: var(--soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+.facts__say button:last-child[aria-pressed='true'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.taste__next {
+  gap: 10px;
+}
+
+/* On Home, until the round was done or this was put away. */
+.invite {
+  position: relative;
+}
+.invite .ask {
+  padding: 14px 52px 14px 16px;
+}
+.invite .ask > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--ribbon);
+  fill: currentColor;
+}
+.invite .round {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  color: var(--ink-2);
+  translate: 0 -50%;
+}
+.invite .round svg {
+  width: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pile__card,
+  .telling__wait,
+  .telling__said {
+    animation: none;
+    transition: none;
+  }
+}

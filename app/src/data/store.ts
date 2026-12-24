@@ -151,6 +151,16 @@ export async function change(what: Change, id: string = crypto.randomUUID()): Pr
   return answers.get(id);
 }
 
+let rest: ReturnType<typeof setTimeout> | undefined;
+/** Several changes at once, or many in a row: all are sent right away, but the library is only fetched again once they stop coming. */
+export function changeAll(what: Change[]) {
+  if (!what.length) return;
+  keep([...outbox, ...what.map((one) => stamped(one))]);
+  void send();
+  clearTimeout(rest);
+  rest = setTimeout(sync, 2500);
+}
+
 const stamped = (what: Change, id: string = crypto.randomUUID()) => ({ ...what, id, at: now() }) as Op;
 
 /** What takes "It's back" back: somebody had the wrong book in their hand. */

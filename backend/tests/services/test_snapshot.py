@@ -243,6 +243,15 @@ def test_topics_are_readable():
     ]
 
 
+def test_what_the_catalogue_has_much_about_is_well_known(home):
+    with home.sessions.begin() as db:
+        db.get_one(Work, uuid.UUID(home.copy("Beloved")["work"])).subjects = [
+            f"Topic {n}" for n in range(99)
+        ]
+    known = {w["title"]: w.get("known") for w in home.see()["works"]}
+    assert known["Beloved"] == 40 and known["Middlemarch"] is None
+
+
 def test_a_book_nobody_named_is_not_shown_as_raw_spine_text(home):
     ours = select(Placement).where(Placement.library_id == home.library).limit(2)
     with home.sessions.begin() as db:

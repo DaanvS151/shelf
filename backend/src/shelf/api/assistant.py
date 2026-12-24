@@ -31,7 +31,7 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.usage import UsageLimits
 
-from shelf.ai import club
+from shelf.ai import club, taste
 from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian, perhaps_here
 from shelf.ai.models import MODEL_TROUBLE, Pace, Role
 from shelf.ai.personas import PERSONAS, Persona, company
@@ -294,6 +294,21 @@ async def in_the_club(
         return await club.ask_one(club.words(asked, house), model)
     except MODEL_TROUBLE as exc:
         logger.warning("nobody in the club answered: %r", exc)
+        raise HTTPException(409, "They can't answer right now. Try again in a moment") from exc
+
+
+@router.post("/taste")
+async def their_taste(
+    asked: taste.Asked, services: ServicesDep, room: RoomDep, visitor: VisitorDep
+) -> dict[str, Any]:
+    """After a round through the books: what one librarian makes of the marks, and what they would
+    like to remember. Nothing is remembered before the app says so."""
+    edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
+    try:
+        model = await services.router.model_for(Role.LIBRARIAN, Pace.BRISK)
+        return await club.ask_one(taste.words(asked.who, edition.view), model)
+    except MODEL_TROUBLE as exc:
+        logger.warning("nobody said what they make of the marks: %r", exc)
         raise HTTPException(409, "They can't answer right now. Try again in a moment") from exc
 
 

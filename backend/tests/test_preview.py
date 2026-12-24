@@ -103,6 +103,7 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
     told = extra["prompts"]
     assert told["personas"]["nell"]["regards"]["sam"]
     assert {"mind", "reply", "vote", "after"} <= set(told["club"])
+    assert "{marks}" in told["taste"]["question"]
 
     packed = pictures(files)
     named = set(PICTURE.findall(files["library.json"].decode() + files["extra.json"].decode()))

@@ -1,0 +1,51 @@
+{
+  "library": {
+    "me": "me",
+    "rooms": [],
+    "units": [],
+    "authors": [
+      {"id": "a1", "name": "Frank Herbert"},
+      {"id": "a2", "name": "Jane Austen"},
+      {"id": "a3", "name": "Agatha Christie"},
+      {"id": "a4", "name": "Terry Pratchett"},
+      {"id": "a5", "name": "Arthur Conan Doyle"}
+    ],
+    "works": [
+      {"id": "w1", "title": "At Bertram's Hotel", "authors": ["a3"]},
+      {"id": "w2", "title": "Dune", "authors": ["a1"]},
+      {"id": "w3", "title": "Emma", "authors": ["a2"]},
+      {"id": "w4", "title": "Going Postal", "authors": ["a4"]},
+      {"id": "w5", "title": "The Hound of the Baskervilles", "authors": ["a5"]},
+      {"id": "w6", "title": "Nemesis", "authors": ["a3"]},
+      {"id": "w7", "title": "A Nameless Pamphlet", "authors": []},
+      {"id": "w8", "title": "Persuasion", "authors": ["a2"]},
+      {"id": "w9", "title": "Pride and Prejudice", "authors": ["a2"]},
+      {"id": "w10", "title": "Sleeping Murder", "authors": ["a3"]},
+      {"id": "w11", "title": "Thud!", "authors": ["a4"]},
+      {"id": "w12", "title": "An Unread Book", "authors": []}
+    ],
+    "copies": [],
+    "items": [],
+    "series": [],
+    "states": [
+      {"work": "w1", "user": "me", "status": "read", "rating": 5},
+      {"work": "w2", "user": "me", "status": "abandoned"},
+      {"work": "w3", "user": "me", "status": "not_for_me"},
+      {"work": "w4", "user": "me", "status": "read"},
+      {"work": "w5", "user": "me", "rating": 5},
+      {"work": "w6", "user": "me", "status": "read", "rating": 4},
+      {"work": "w7", "user": "me", "status": "reading"},
+      {"work": "w8", "user": "me", "status": "unread", "rating": 2},
+      {"work": "w9", "user": "me", "status": "want"},
+      {"work": "w10", "user": "me", "status": "not_for_me", "rating": 2},
+      {"work": "w11", "user": "me", "status": "read", "rating": 5},
+      {"work": "w12", "user": "somebody else", "status": "read", "rating": 5}
+    ],
+    "memories": [
+      {"id": "m1", "text": "Likes crime stories and funny books", "at": "2026-01-01T00:00:00Z"},
+      {"id": "m2", "text": "Reads in the train", "at": "2026-01-02T00:00:00Z"}
+    ]
+  },
+  "marks": ["Loved: At Bertram's Hotel by Agatha Christie; The Hound of the Baskervilles by Arthur Conan Doyle; Thud! by Terry Pratchett.", "Not for them: Emma by Jane Austen; Sleeping Murder by Agatha Christie (2 of 5 stars).", "Gave up on: Dune by Frank Herbert.", "Read, and said no more: Going Postal by Terry Pratchett; Nemesis by Agatha Christie (4 of 5 stars); Persuasion by Jane Austen (2 of 5 stars).", "Reading now: A Nameless Pamphlet.", "Want to read: Pride and Prejudice by Jane Austen."],
+  "known": ["- Likes crime stories and funny books", "- Reads in the train"]
+}
