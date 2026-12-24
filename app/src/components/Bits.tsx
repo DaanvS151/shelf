@@ -1,5 +1,5 @@
 /** Small shared pieces: links, the bar at the top of a screen, book rows, the volumes of a series. */
-import { ArrowLeft, BookOpen, Check, MapPin, Star } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, Check, MapPin, Star, ThumbsDown } from 'lucide-react';
 import { useLayoutEffect, useRef, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import type { Book, Library } from '../data/library';
 import type { Copy, Item, Reading, Series, Volume } from '../data/types';
@@ -104,6 +104,8 @@ function Mine({ of: { status, rating } }: { of: Reading }) {
   }
   if (status === 'read') return <Check className="opinion" role="img" aria-label="You have read it" />;
   if (status === 'reading') return <BookOpen className="opinion" role="img" aria-label="You are reading it" />;
+  if (status === 'want') return <Bookmark className="opinion" role="img" aria-label="You want to read it" />;
+  if (status === 'not_for_me') return <ThumbsDown className="opinion" role="img" aria-label="Not for you" />;
   return null;
 }
 

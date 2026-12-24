@@ -140,6 +140,7 @@ async def test_nothing_private_and_nothing_of_another_library_goes_along(home, s
     await furnish(others, folder, THEIRS)
     others.op("lend", copy=others.id("Fludd"), to="The plumber")
     others.op("wish", title="Bring Up the Bodies")
+    home.op("remember", memory=str(uuid.uuid4()), text="Reads when nobody is looking")
     with sessions.begin() as db:
         link = access.sign_in_link(db, home.library, home.user)
         key = access.join(db, access.sign_in_link(db, home.library, home.user), "Kitchen phone")
@@ -150,7 +151,7 @@ async def test_nothing_private_and_nothing_of_another_library_goes_along(home, s
 
     hashes = [hashlib.sha256(secret.encode()).hexdigest() for secret in (link, key)]
     settings = [str(tmp_path), "postgresql", "OPENROUTER", "api_key"]
-    private = [link, key, *hashes, address, "Kitchen phone", *settings]
+    private = [link, key, *hashes, address, "Kitchen phone", "nobody is looking", *settings]
     assert [p for p in private if p in library + extra] == []
 
     # The librarians may well talk about Wolf Hall; that is how they were written.

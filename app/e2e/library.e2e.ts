@@ -222,6 +222,24 @@ test('a note written on another phone survives a look at the book on this one', 
   await expect.poll(onServer).toBeUndefined();
 });
 
+test('a book you want to read, and one that is not for you, are in the lists of all books', async ({ phone }) => {
+  const mark = async (title: string, as: string) => {
+    await openBook(phone, title);
+    const button = phone.getByRole('group', { name: 'Have you read it?' }).getByRole('button', { name: as, exact: true });
+    await button.tap();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await phone.getByRole('button', { name: 'Back' }).tap();
+  };
+  await mark('Dune', 'Want to read');
+  await mark('The Hobbit', 'Not for me');
+  await phone.goto('/books');
+  await phone.getByRole('button', { name: /^Want to read/ }).tap();
+  await expect(phone.locator('.bookrow')).toHaveCount(1);
+  await expect(phone.locator('.bookrow').filter({ hasText: 'Dune' }).getByRole('img', { name: 'You want to read it' })).toBeVisible();
+  await phone.getByRole('button', { name: /^Not for me/ }).tap();
+  await expect(phone.locator('.bookrow').filter({ hasText: 'The Hobbit' }).getByRole('img', { name: 'Not for you' })).toBeVisible();
+});
+
 test('a book belongs to the tab it was opened from, not to one that was looked at before', async ({ phone }) => {
   await searchBox(phone).fill('dune');
   await menu(phone, 'More').tap();

@@ -105,6 +105,10 @@ describe('what the librarian knows', () => {
     expect(here('Put The Lost World on it. It is dusty.')).toBe('');
   });
 
+  it.each([['want', 'they want to read it'], ['not_for_me', "it wasn't for them"], ['reading', 'they are reading it'], ['abandoned', 'they gave up on it']] as const)('tells what they said about a book: %s', (status, words) => {
+    expect(catalogue(home({ states: [{ user: 'me', work: 'dune', status }] }), new Map(), {}).split('\n').find((l) => l.startsWith('b1 '))).toContain(words);
+  });
+
   it('says so when nothing is wished for', () => {
     expect(catalogue(home({ wishlist: [] }), new Map(), {})).toContain('## On the wish list, not in the house\nNothing.');
   });

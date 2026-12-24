@@ -87,6 +87,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     snapshot = json.loads(
         json.dumps(build_snapshot(db, library_id, member.user_id, storage.best), default=str)
     )
+    snapshot["memories"] = []  # private, and everybody who can open the page gets these files
     items = snapshot["items"]
     # The page shows a book in the colour of its artwork, when it has that.
     shades = [i.get("colour") for i in items]

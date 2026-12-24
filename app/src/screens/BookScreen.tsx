@@ -373,9 +373,11 @@ function LastSeen({ copy }: { copy: Copy }) {
 
 const STATUSES: [ReadStatus, string][] = [
   ['unread', 'Not yet'],
+  ['want', 'Want to read'],
   ['reading', 'Reading'],
   ['read', 'Read'],
   ['abandoned', 'Gave up'],
+  ['not_for_me', 'Not for me'],
 ];
 
 function Yours({ library, book }: { library: Library; book: Book }) {
@@ -404,7 +406,7 @@ function Yours({ library, book }: { library: Library; book: Book }) {
   }, []);
   return (
     <Section title="You and this book">
-      <div className="choice" role="group" aria-label="Have you read it?">
+      <div className="choice choice--threes" role="group" aria-label="Have you read it?">
         {STATUSES.map(([status, label]) => (
           <button
             key={status}
@@ -441,7 +443,7 @@ function Yours({ library, book }: { library: Library; book: Book }) {
       {others.flatMap((person) => {
         const state = library.reading(work, person.id);
         if (!state?.status || state.status === 'unread') return [];
-        const label = { reading: 'is reading it', read: 'has read it', abandoned: 'gave up on it' }[state.status];
+        const label = { want: 'wants to read it', reading: 'is reading it', read: 'has read it', abandoned: 'gave up on it', not_for_me: 'says it’s not for them' }[state.status];
         return [
           <p key={person.id} className="others">
             <Check aria-hidden />

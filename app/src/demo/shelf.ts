@@ -2,7 +2,7 @@
  * The library of the preview, and every change the server would make to it. Data is never edited in place.
  * What is kept comes from `data`: the items of `library` are as they are shown, narrowed to their artwork.
  */
-import { apply, now } from '../data/changes';
+import { apply, knows, now, refusal } from '../data/changes';
 import { Library } from '../data/library';
 import { heldIn, type Box, type Candidate, type Copy as Book, type Id, type Item, type Op, type Series, type Snapshot, type Unit, type Volume, type Where, type Wish, type Work } from '../data/types';
 import { bounds } from '../lib/geometry';
@@ -104,6 +104,8 @@ export class Shelf {
   private making?: { op: Id; names: Set<Id> };
   /** The library around the last answer about an unnamed spine. */
   private readonly answers = new Map<Id, { before: Snapshot; after: Snapshot }>();
+  /** Since when they knew what was forgotten on this visit, for Undo. */
+  private readonly forgotten = new Map<Id, string>();
   /** The items as they came along with the preview. */
   private readonly home: ReadonlyMap<Id, Item>;
   constructor(
@@ -238,6 +240,18 @@ export class Shelf {
         this.set(apply(this.data, op));
         if (op.kind === 'rename_room' || op.kind === 'rename_unit') this.reword();
         return { ok: true };
+      case 'remember': {
+        const why = refusal(this.data, op);
+        if (why) throw new Refusal(why);
+        this.set(apply(this.data, { ...op, at: this.forgotten.get(op.memory) ?? op.at }));
+        return { ok: true, memory: knows(this.data, op.text)!.id };
+      }
+      case 'forget': {
+        const gone = this.library.memories.find((m) => m.id === op.memory);
+        if (gone) this.forgotten.set(gone.id, gone.at);
+        this.set(apply(this.data, op));
+        return { ok: true };
+      }
       case 'reopen':
         this.reopen(op.item);
         return { ok: true };

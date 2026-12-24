@@ -4,7 +4,7 @@ import { unlean } from '../lib/geometry';
 import { isbnIn } from '../lib/text';
 import { volumeOf } from '../lib/written';
 import { heldIn } from './types';
-import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
+import type { Art, Author, Candidate, Compartment, Copy, Id, Item, Memory, Reading, Room, Series, Snapshot, Unit, Volume, Wish, Work } from './types';
 
 export interface Book {
   work: Work;
@@ -62,7 +62,7 @@ export const fold = (text: string) =>
     .toLowerCase()
     .replace(/[ßæœøłđðþı]/g, (letter) => PLAIN[letter]);
 
-const words = (text: string) => fold(text).replace(/&/g, ' and ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+export const words = (text: string) => fold(text).replace(/&/g, ' and ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 /** Small words people leave out, or put in, when they type a title from memory. */
 const SMALL = new Set(['the', 'a', 'an', 'and', 'by', 'of', 'in', 'die', 'en', 'n', 'van', 'deur']);
@@ -314,6 +314,11 @@ export class Library {
   /** Nothing on this shelf was seen from close by or named by a person, and there are no ornaments: all of it is a guess from a distance. */
   isGuess(shelf: Id): boolean {
     return this.itemsOn(shelf).every((i) => i.kind === 'book' && i.far && (!i.copy || (this.copies.get(i.copy)?.sure ?? 1) < 1));
+  }
+
+  /** What the librarians know about me, the oldest first. */
+  get memories(): readonly Memory[] {
+    return this.data.memories ?? [];
   }
 
   /** What I am in the middle of. */

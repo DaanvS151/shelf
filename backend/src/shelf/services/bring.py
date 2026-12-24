@@ -45,6 +45,7 @@ from shelf.db.models import (
     LocationEvent,
     Look,
     Membership,
+    Memory,
     Placement,
     ReviewItem,
     ReviewStatus,
@@ -102,6 +103,7 @@ LISTS = (
     "states",
     "wishlist",
     "slips",
+    "memories",
 )
 IN_WORDS = ("where", "photo")  # these follow from the place itself, or from the photo here
 SPOT = {"shelf", "box", "size", "lean", "flat", "front", "image", "colour", "far"}
@@ -143,6 +145,7 @@ CAME = {
     "unwished": ("wish taken off the list", "wishes taken off the list"),
     "series": ("volume in a series", "volumes in a series"),
     "slips": ("slip in a book", "slips in books"),
+    "memories": ("thing the librarians know", "things the librarians know"),
     "scans": ("scan", "scans"),
     "photos": ("photo that still has to be read", "photos that still have to be read"),
     "looks": ("look-up from the lens", "look-ups from the lens"),
@@ -330,6 +333,7 @@ class _Bringing:
         self._each("states", self._state, lambda t: self._title(t.key.partition("/")[2]))
         self._each("series", self._series, lambda t: _name(t))
         self._each("slips", self._slip, lambda t: f"A slip in {self._title_of(t)}")
+        self._each("memories", self._memory, lambda t: "Something the librarians know")
         self.listed = {
             w["id"] for w in build_snapshot(self.db, self.library_id, self.user_id)["wishlist"]
         }
@@ -1566,6 +1570,33 @@ class _Bringing:
             if mine.get("out"):
                 slip.came_out = date.fromisoformat(mine["out"])
             self.came["slips"] += not thing.is_new
+
+    def _memory(self, thing: _Thing) -> None:
+        """What the librarians know about the person whose preview it was."""
+        mine, key = thing.mine, self._id(thing.key)
+        row = self.db.get(Memory, key)
+        if mine is None:
+            if row is not None:
+                self._op("forget", memory=str(key))
+                self.came["memories"] += 1
+            return
+        if row is None and not thing.is_new:
+            raise ScanError("it was removed here")
+        if row is not None and (row.text, row.by) == (mine["text"], mine.get("by")):
+            return
+        if row is not None and row.text not in [mine["text"], *thing.values("text")]:
+            raise ScanError("it got other words here")
+        self.db.flush()
+        fact = {
+            "memory": str(key),
+            "at": mine.get("at"),
+            "text": mine["text"],
+            "by": mine.get("by"),
+        }
+        change = {"id": str(uuid.uuid4()), "kind": "remember", **fact}
+        done = apply_op(self.db, self.library_id, self.user_id, change)
+        self.ids[thing.key] = done["memory"]
+        self.came["memories"] += 1
 
     # ------------------------------------------------------------------ where a book has been
 

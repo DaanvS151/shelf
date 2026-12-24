@@ -172,6 +172,26 @@ describe('the next visit', () => {
     expect((await later.snapshot()).wishlist.map((w) => w.title)).toEqual(['The Dispossessed']);
   });
 
+  it('still knows what you like, on this phone and on another one, with a library that has no memories', async () => {
+    const kept = new Map<string, unknown>();
+    account(kept);
+    const first = await visit();
+    await first.change({ kind: 'take_out', copy: 'c-dune' }); // kept, as before there were memories
+    expect((await first.snapshot()).memories).toBeUndefined();
+    const [noted] = await first.change({ kind: 'remember', memory: 'm1', text: 'Likes dystopian science fiction', by: 'nell' }, { kind: 'remember', memory: 'm2', text: 'Reads in bed' }, { kind: 'forget', memory: 'm2' });
+    expect(noted).toMatchObject({ ok: true, memory: 'm1' });
+    const known = [{ id: 'm1', text: 'Likes dystopian science fiction', by: 'nell', at: '2026-12-22T10:00:00Z' }];
+    expect((await first.snapshot()).memories).toEqual(known);
+    await first.written();
+    await vi.waitFor(() => expect(JSON.stringify([...kept.values()])).toContain('dystopian'), PATIENT);
+    expect(JSON.stringify([...kept.values()])).not.toContain('Reads in bed'); // forgotten is gone
+    expect((await (await visit()).snapshot()).memories).toEqual(known);
+    vi.stubGlobal('indexedDB', new IDBFactory());
+    account(kept);
+    const there = await visit();
+    await vi.waitFor(async () => expect((await there.snapshot()).memories).toEqual(known), PATIENT);
+  });
+
   it('on another phone brings what was done on this one', async () => {
     const kept = new Map<string, unknown>();
     await afterAWish(kept);

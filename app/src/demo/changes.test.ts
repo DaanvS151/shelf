@@ -52,16 +52,27 @@ describe('what somebody changed', () => {
       op({ kind: 'unwish', wish: 'w1' });
       op({ kind: 'wish', title: 'The Dispossessed' });
       op({ kind: 'slip', slip: 's1', state: 'away' });
+      op({ kind: 'reading', work: 'stoner', status: 'not_for_me' });
+      op({ kind: 'remember', memory: 'm1', text: 'Reads in bed', by: 'nell' });
+      op({ kind: 'remember', memory: 'm2', text: 'Likes short books' });
+      op({ kind: 'forget', memory: 'm2' });
+      op({ kind: 'remember', memory: 'm1', text: 'Reads on the train' });
       op({ kind: 'keep_talk', copy: 'c-dune', who: 'nell', text: 'Worms.', talk: [{ heard: 'Why?', said: [{ who: 'nell', text: 'Worms.' }] }] });
       op({ kind: 'add_book', book: { title: 'Mort', authors: ['Terry Pratchett'], series: 'Discworld', volume: 4 }, shelf: 'middle' });
       shelf.accept('i-unread', { title: 'Beloved', authors: ['Toni Morrison'] });
     });
     const again = applied(base, kept);
     const plain = (list: unknown[] = []) => list.map((e) => JSON.stringify(e)).sort();
-    for (const list of ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips'] as const) {
+    for (const list of ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories'] as const) {
       expect(plain(again[list]), list).toEqual(plain(now[list]));
     }
     for (const shelf of shelves) expect(standing(again, shelf), shelf).toEqual(standing(now, shelf));
+  });
+
+  it('is one memory when two phones noted the same, and the older one stays', () => {
+    const memory = (id: string, at: string) => ({ [id]: { id, text: 'Reads in bed', at } });
+    const { memories } = applied(published(), { memories: { ...memory('b', '2026-12-03T10:00:00Z'), ...memory('a', '2026-12-02T10:00:00+02:00') } });
+    expect(memories!.map((m) => m.id)).toEqual(['a']);
   });
 
   it('is little: only what was touched', () => {

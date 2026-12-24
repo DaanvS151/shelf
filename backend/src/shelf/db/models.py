@@ -158,6 +158,8 @@ class ReadStatus(StrEnum):
     READING = "reading"
     READ = "read"
     ABANDONED = "abandoned"
+    WANT = "want"  # to read it one day
+    NOT_FOR_ME = "not_for_me"
 
 
 # ------------------------------------------------------------------ tenancy and users
@@ -563,6 +565,20 @@ class UserBookState(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class Memory(Base):
+    """One plain fact that the librarians know about a person: noted by one of them in a talk, or
+    written down by the person. Nobody else in the house gets to see it."""
+
+    __tablename__ = "memory"
+    __table_args__ = (Index("ix_memory_user_id_library_id", "user_id", "library_id"),)
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)  # from the phone
+    library_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("library.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("app_user.id", ondelete="CASCADE"))
+    text: Mapped[str] = mapped_column(String(200))
+    by: Mapped[str | None] = mapped_column(String(40))  # see ai/personas.py; None: the person
+    created_at: Mapped[datetime] = _created()
 
 
 class WishlistItem(Base):

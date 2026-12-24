@@ -200,6 +200,40 @@ def test_slips_and_talks(home, preview):
     assert (kept["copy"], kept["talk"], kept["made"]) == (home.id("Stoner"), TALK, "2026-03-02")
 
 
+def test_what_the_librarians_know_comes_along_with_its_person(home, preview):
+    since = "2026-03-02T10:00:00+00:00"
+    fact = {"text": "Likes dystopian science fiction", "by": "nell", "at": since}
+    first = preview.add("memories", **fact)
+    second = preview.add("memories", text="Reads in bed", at=now())
+    assert preview.bring() == Brought(["2 things the librarians know"], [])
+    assert home.see()["memories"][0] == {"id": first, **fact}
+    after = home.see()
+    assert preview.bring() == Brought([], []) and home.see() == after
+    # Later one got other words there, and the other was removed.
+    preview.lists["memories"][first].update(text="Loves dystopian science fiction", by=None)
+    del preview.lists["memories"][second]
+    assert preview.bring() == Brought(["2 things the librarians know"], [])
+    assert home.see()["memories"] == [
+        {"id": first, "text": "Loves dystopian science fiction", "at": since}
+    ]
+
+
+def test_what_the_librarians_heard_here_as_well_is_one_memory(home, preview):
+    here = home.op("remember", memory=new(), text="Reads in bed")["memory"]
+    other = home.op("remember", memory=new(), text="Likes short books")["memory"]
+    twice = preview.add("memories", text="reads in bed.", at=now())
+    preview.bring()
+    assert [m["id"] for m in home.see()["memories"]] == [here, other]
+    preview.lists["memories"][twice]["text"] = "Reads on the train"
+    home.op("remember", memory=here, text="Reads in the bath")
+    left = [{"what": "Something the librarians know", "why": "it got other words here"}]
+    assert preview.bring() == Brought([], left)
+    home.op("forget", memory=here)
+    left[0]["why"] = "it was removed here"
+    assert preview.bring() == Brought([], left)
+    assert [m["id"] for m in home.see()["memories"]] == [other]
+
+
 def test_a_scan_puts_a_new_book_on_its_shelf_with_its_picture(home, preview):
     """And finds one that has moved: the same place, and one place only."""
     spines = [f"preview/{new()}", f"preview/{new()}"]

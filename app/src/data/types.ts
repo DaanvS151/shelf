@@ -22,6 +22,18 @@ export interface Snapshot {
   states: Reading[];
   wishlist: Wish[];
   slips?: Slip[];
+  /** Only of the person who asks. A library kept from before they were there has none. */
+  memories?: Memory[];
+}
+
+/** One plain fact that the librarians know about this person. */
+export interface Memory {
+  id: Id;
+  text: string;
+  /** The librarian who noted it. Without one the person wrote it. */
+  by?: string;
+  /** Since when they know it. */
+  at: string;
 }
 
 /** A piece of paper in a book: a line from one of the librarians, or what was said about the book in a talk with them. */
@@ -231,7 +243,7 @@ export interface Item {
   where: Where;
 }
 
-export type ReadStatus = 'unread' | 'reading' | 'read' | 'abandoned';
+export type ReadStatus = 'unread' | 'want' | 'reading' | 'read' | 'abandoned' | 'not_for_me';
 
 export interface Reading {
   user: Id;
@@ -275,6 +287,9 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'slip'; slip: Id; state: 'out' | 'read' | 'away' }
   /** What was said about a book stays in it, on one slip; `text` is what it says outside. */
   | { kind: 'keep_talk'; copy: Id; who: string; text: string; talk: KeptTalk[] }
+  /** Something the librarians know about this person. The same memory again: in other words, or back after it was forgotten. */
+  | { kind: 'remember'; memory: Id; text: string; by?: string }
+  | { kind: 'forget'; memory: Id }
 );
 
 type WithoutStamp<T> = T extends unknown ? Omit<T, 'id' | 'at'> : never;

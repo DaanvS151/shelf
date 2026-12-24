@@ -214,7 +214,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
           if (done) return { id: op.id, ok: true, ...done.answer };
           const { ok, ...made } = shelf.op(op);
           const result: Raw = { id: op.id, ok, ...made };
-          decided(op, op.at, Object.keys(made).length ? made : undefined);
+          // What was forgotten may not stay in the account by way of the log.
+          decided(op.kind === 'remember' ? { ...op, text: undefined } : op, op.at, Object.keys(made).length ? made : undefined);
           const event = EVENTS[op.kind];
           if ('copy' in op && event) note(op.copy, event, { at: op.at, ...(op.kind === 'lend' && { note: op.to }) });
           if (op.kind === 'add_book') note(String(result.copy), 'placed', { at: op.at });

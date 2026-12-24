@@ -49,7 +49,7 @@ export interface Prompts {
 }
 
 const LANGUAGES: Record<string, string> = { af: 'Afrikaans', nl: 'Dutch', fr: 'French', de: 'German', zu: 'Zulu' };
-const READ: Record<string, string> = { read: 'they have read it', reading: 'they are reading it', abandoned: 'they gave up on it' };
+const READ: Record<string, string> = { read: 'they have read it', reading: 'they are reading it', abandoned: 'they gave up on it', want: 'they want to read it', not_for_me: "it wasn't for them" };
 const AWAY: Record<string, string> = { out: 'TAKEN OFF THE SHELF, SOMEWHERE IN THE HOUSE', lent: 'LENT OUT', missing: 'NOT SEEN AT THE LAST SCAN' };
 
 /** Its number in this talk, a new one if it has none yet. */

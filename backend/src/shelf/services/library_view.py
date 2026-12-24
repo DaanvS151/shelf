@@ -27,6 +27,8 @@ _READ = {
     "read": "they have read it",
     "reading": "they are reading it",
     "abandoned": "they gave up on it",
+    "want": "they want to read it",
+    "not_for_me": "it wasn't for them",
 }
 
 

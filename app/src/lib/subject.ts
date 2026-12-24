@@ -41,7 +41,7 @@ export function subjectOn({ name, params, query }: Route): string | undefined {
 export const named = (book: Book) => `${book.work.title} [book:${book.work.id}]${book.authors.length ? ` by ${book.authors.map((a) => a.name).join(' and ')}` : ''}`;
 const list = (books: Book[], most: number) => books.slice(0, most).map(named).join('; ') + (books.length > most ? `; and ${books.length - most} more` : '');
 const cut = (text: string, most: number) => (text.length > most ? `${text.slice(0, most)}…` : text);
-const READ: Record<string, string> = { read: 'They have read it.', reading: 'They are reading it now.', abandoned: 'They gave up on it.', unread: "They haven't read it yet." };
+const READ: Record<string, string> = { read: 'They have read it.', reading: 'They are reading it now.', abandoned: 'They gave up on it.', want: 'They want to read it.', not_for_me: "It wasn't for them.", unread: "They haven't read it yet." };
 
 const copyOf = (library: Library, { copies }: Book) => copies.filter((c) => c.status === 'on_shelf').flatMap((c) => library.placeOf(c) ?? [])[0] as Item | undefined;
 

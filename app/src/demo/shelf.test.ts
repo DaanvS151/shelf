@@ -566,3 +566,25 @@ describe('a book as it comes in', () => {
     expect(found({ authors: 'Homer', year: 'long ago', series: '' })).toMatchObject({ title: 'Untitled', authors: ['Homer'], year: undefined, series: [] });
   });
 });
+
+describe('what the librarians know', () => {
+  it('comes back after Undo with since when they know it', () => {
+    const { shelf } = open();
+    const op = (change: Change, at: string) => shelf.op({ ...change, id: at, at });
+    const fact: Change = { kind: 'remember', memory: 'm', text: 'Reads in bed', by: 'nell' };
+    expect(op(fact, '2026-12-01T10:00:00Z')).toEqual({ ok: true, memory: 'm' });
+    const known = shelf.data.memories;
+    op({ kind: 'forget', memory: 'm' }, '2026-12-22T10:00:00Z');
+    expect(shelf.data.memories).toEqual([]);
+    op(fact, '2026-12-22T10:00:05Z');
+    expect(shelf.data.memories).toEqual(known);
+    expect(op({ ...fact, memory: 'other' }, '2026-12-23T10:00:00Z')).toEqual({ ok: true, memory: 'm' });
+  });
+
+  it('is refused in plain words when there is no more room', () => {
+    const memories = Array.from({ length: 100 }, (_, n) => ({ id: `m${n}`, text: `Fact ${n}`, at: '2026-12-01T10:00:00Z' }));
+    const { op, shelf } = open({ memories });
+    expect(() => op({ kind: 'remember', memory: 'new', text: 'One more' })).toThrow('Your librarians can remember 100 things about you. Remove one to add another');
+    expect(shelf.data.memories).toHaveLength(100);
+  });
+});

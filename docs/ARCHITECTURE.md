@@ -66,6 +66,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 | `scan_session`, `capture`, `detection` | A scan, its photos, and each thing seen in them, with every reading |
 | `review_item` | A question for a person, with the conversation of the checker that asked it |
 | `loan`, `user_book_state`, `wishlist_item` | Who has it, how far each person is, and wishes |
+| `memory` | What the librarians know about one person: single facts, noted in a talk or written down. Nobody else gets to see them |
 | `look` | What one person looked up with the lens: the books that were read, the photo or barcode, and when. Whether we have them is worked out again when it is shown |
 | `slip` | A piece of paper in a copy: a line from a librarian, or what was said about the book in a talk |
 | `client_op` | Changes that were applied already, by the number the phone gave them |

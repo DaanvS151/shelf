@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shelf.db.models import Copy, CopyStatus, Edition, Placement
+from shelf.db.models import Copy, CopyStatus, Edition, Memory, Placement
 from shelf.domain.diff import KnownCopy
 from shelf.domain.types import Box
 
@@ -45,3 +46,12 @@ def known_copies(session: Session, library_id: uuid.UUID) -> list[KnownCopy]:
         )
         for copy, edition, placement in rows
     ]
+
+
+def memories_of(session: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> Sequence[Memory]:
+    """What the librarians know about this one person, the oldest first."""
+    return session.scalars(
+        select(Memory)
+        .where(Memory.library_id == library_id, Memory.user_id == user_id)
+        .order_by(Memory.created_at, Memory.id)
+    ).all()

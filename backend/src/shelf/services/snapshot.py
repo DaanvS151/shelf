@@ -49,6 +49,7 @@ from shelf.db.models import (
     Work,
     WorkAuthor,
 )
+from shelf.db.queries import memories_of
 from shelf.domain.geometry import Compartment as Shape
 from shelf.domain.shelf_names import shelf_names
 from shelf.domain.types import Box, ItemKind, Orientation
@@ -101,6 +102,7 @@ def build_snapshot(
         "items": _items(db, library_id, best),
         "states": _states(db, library_id, works),
         "wishlist": _wishlist(db, library_id, [w for w in works if w["id"] in owned], authors),
+        "memories": _memories(db, library_id, user_id),
         "slips": _slips(db, library_id, {c["id"] for c in copies}),
     }
 
@@ -192,6 +194,14 @@ def _wishlist(
             .order_by(WishlistItem.created_at.desc())
         )
         if not granted(w)
+    ]
+
+
+def _memories(db: Session, library_id: uuid.UUID, user_id: uuid.UUID) -> list[dict[str, Any]]:
+    """What the librarians know about the person who asks, and never about anybody else."""
+    return [
+        clean({"id": str(m.id), "text": m.text, "by": m.by, "at": m.created_at.isoformat()})
+        for m in memories_of(db, library_id, user_id)
     ]
 
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sizeOf } from '../lib/geometry';
-import { apply, now } from './changes';
+import { apply, now, refusal } from './changes';
 import type { Change, Item, Snapshot } from './types';
 
 const where = (label: string, shelf: string): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot: 'left half', label });
@@ -130,6 +130,41 @@ describe('what I think of a book', () => {
   });
 });
 
+describe('what the librarians know about me', () => {
+  const fact = { kind: 'remember', memory: 'm', text: 'Likes dystopian science fiction', by: 'nell' } as const;
+  const texts = (data: Snapshot) => (data.memories ?? []).map((m) => m.text);
+
+  it('is noted, said in other words, forgotten and brought back, also in a library from before there were memories', () => {
+    expect(home.memories).toBeUndefined();
+    expect(after({ kind: 'forget', memory: 'm' })).toEqual(home);
+    expect(after({ ...fact, text: ' Likes  dystopian science fiction\n' }).memories).toEqual([{ id: 'm', text: fact.text, by: 'nell', at: expect.any(String) as string }]);
+    const reworded = after(fact, { kind: 'remember', memory: 'm', text: 'Loves it' });
+    expect(reworded.memories).toEqual([{ id: 'm', text: 'Loves it', at: after(fact).memories![0].at }]);
+    expect(texts(after(fact, { kind: 'forget', memory: 'm' }))).toEqual([]);
+    expect(texts(after(fact, { kind: 'forget', memory: 'm' }, fact))).toEqual([fact.text]);
+  });
+
+  it('is there once, however it is written', () => {
+    expect(texts(after(fact, { ...fact, memory: 'n', text: 'likes dystopian, science-fiction!' }))).toEqual([fact.text]);
+    expect(texts(after(fact, { ...fact, memory: 'n', text: 'Reads in bed' }, { ...fact, memory: 'n', text: fact.text.toUpperCase() }))).toEqual([fact.text]);
+    expect(texts(after({ ...fact, text: '♥' }, { ...fact, memory: 'n', text: '!!' }))).toEqual(['♥', '!!']);
+  });
+
+  it('has a hundred at most, of two hundred characters, and the oldest stay', () => {
+    const memories = Array.from({ length: 100 }, (_, n) => ({ id: `m${n}`, text: `Fact ${n}`, at: '2026-12-01T10:00:00Z' }));
+    const full = { ...home, memories };
+    const say = (data: Snapshot, memory: string, text: string) => apply(data, { kind: 'remember', memory, text, id: 'x', at: '2026-12-22T10:00:00Z' });
+    expect(say(full, 'new', 'One more')).toBe(full);
+    expect(refusal(full, { memory: 'new', text: 'One more' })).toContain('Remove one to add another');
+    expect(refusal(full, { memory: 'new', text: 'fact 7' })).toBeUndefined(); // known already
+    expect(texts(say(full, 'm0', 'Other words'))[0]).toBe('Other words');
+    expect(refusal(home, { memory: 'new', text: '😀'.repeat(200) })).toBeUndefined();
+    expect(refusal(home, { memory: 'new', text: 'x'.repeat(201) })).toContain('Keep it under 200 characters');
+    expect(refusal(home, { memory: 'new', text: ' ' })).toContain('nothing to remember');
+    expect(texts(say(home, 'new', 'x'.repeat(201)))).toEqual([]);
+  });
+});
+
 describe('the wish list', () => {
   it('has the newest wish on top, from me, and loses the one that is crossed off', () => {
     const data = after({ kind: 'wish', title: 'The Dispossessed', authors: ['Ursula K. Le Guin'], note: 'second-hand' }, { kind: 'unwish', wish: 'w1' });
@@ -173,6 +208,8 @@ it('the library underneath is never touched, because waiting changes are shown o
     { kind: 'reading', work: 'dune', rating: 1 },
     { kind: 'wish', title: 'The Dispossessed' },
     { kind: 'unwish', wish: 'w1' },
+    { kind: 'remember', memory: 'm', text: 'Reads in bed' },
+    { kind: 'forget', memory: 'm' },
     { kind: 'rename_room', room: 'r', name: 'Library' },
     { kind: 'rename_unit', unit: 'u', name: 'Tall bookcase' },
     { kind: 'remove', copy: 'c-dune' },

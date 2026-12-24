@@ -214,6 +214,11 @@ select:focus {
   border-radius: var(--round);
   background: var(--soft);
 }
+/* Six answers, in two rows. */
+.choice--threes {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, 1fr);
+}
 .choice button {
   min-height: 42px;
   padding: 6px 8px;

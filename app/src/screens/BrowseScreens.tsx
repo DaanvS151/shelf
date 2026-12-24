@@ -41,7 +41,7 @@ const PREVIEW = import.meta.env.MODE === 'demo';
 // ------------------------------------------------------------------------------ all books
 
 type Order = 'title' | 'author' | 'new';
-type Mine = 'reading' | 'read' | 'abandoned' | 'rated' | 'notes';
+type Mine = 'want' | 'reading' | 'read' | 'abandoned' | 'not_for_me' | 'rated' | 'notes';
 
 const LISTS: [Order | 'series', string][] = [
   ['title', 'Titles'],
@@ -51,9 +51,11 @@ const LISTS: [Order | 'series', string][] = [
 ];
 /** Ways to see only what somebody did with their books, and what that is called with a number before it. */
 const MINE: [Mine, label: string, counted: string, (reading: Reading) => boolean][] = [
+  ['want', 'Want to read', 'to read', (r) => r.status === 'want'],
   ['reading', 'Reading', 'being read', (r) => r.status === 'reading'],
   ['read', 'Read', 'read', (r) => r.status === 'read'],
   ['abandoned', 'Gave up', 'given up', (r) => r.status === 'abandoned'],
+  ['not_for_me', 'Not for me', 'not for you', (r) => r.status === 'not_for_me'],
   ['rated', 'With stars', 'with stars', (r) => Boolean(r.rating)],
   ['notes', 'With notes', 'with notes', (r) => Boolean(r.notes)],
 ];

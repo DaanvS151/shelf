@@ -23,6 +23,7 @@ from shelf.db.models import (
     EventKind,
     Loan,
     LocationEvent,
+    Memory,
     Placement,
     ReadStatus,
     Room,
@@ -34,8 +35,10 @@ from shelf.db.models import (
     Work,
     WorkAuthor,
 )
+from shelf.db.queries import memories_of
 from shelf.domain.geometry import size_of
 from shelf.domain.types import BookCandidate, Box, Orientation
+from shelf.metadata.text import fold
 from shelf.services.catalog import (
     bump,
     identify_copy,
@@ -59,6 +62,11 @@ logger = logging.getLogger(__name__)
 
 SLIPS_OUT = 3  # in the whole house; the app counts as well, see app/src/data/changes.ts
 KEPT_OF_A_TALK = 12  # questions, the last ones
+# The app has the same numbers and the same words, see app/src/data/changes.ts.
+MEMORIES, MEMORY_LENGTH = 100, 200
+NOTHING_TO_NOTE = "There is nothing to remember in that"
+TOO_LONG = f"That is too long to remember. Keep it under {MEMORY_LENGTH} characters"
+TOO_MANY = f"Your librarians can remember {MEMORIES} things about you. Remove one to add another"
 
 
 class _Op(BaseModel):
@@ -215,6 +223,21 @@ class KeepTalk(_CopyOp):
     talk: list[_Exchange] = Field(min_length=1, max_length=KEPT_OF_A_TALK)
 
 
+class Remember(_Op):
+    """Something the librarians know about this person. The same memory again: in other words, or
+    back after it was forgotten."""
+
+    kind: Literal["remember"]
+    memory: uuid.UUID
+    text: str = Field(max_length=5000)
+    by: str | None = Field(default=None, max_length=40)  # the librarian who noted it
+
+
+class Forget(_Op):
+    kind: Literal["forget"]
+    memory: uuid.UUID
+
+
 type AnyOp = Annotated[
     TakeOut
     | Lend
@@ -234,7 +257,9 @@ type AnyOp = Annotated[
     | NameItem
     | Reopen
     | SlipIs
-    | KeepTalk,
+    | KeepTalk
+    | Remember
+    | Forget,
     Field(discriminator="kind"),
 ]
 OPS: TypeAdapter[AnyOp] = TypeAdapter(AnyOp)
@@ -645,3 +670,59 @@ class _Applier:
         slip.state = SlipState.READ  # they were there
         self.db.flush()
         return {"slip": str(slip.id)}
+
+    def _remember(self, op: Remember) -> dict[str, Any]:
+        text = " ".join(op.text.split())
+        if not text:
+            raise ScanError(NOTHING_TO_NOTE)
+        if len(text) > MEMORY_LENGTH:
+            raise ScanError(TOO_LONG)
+        memory = self.db.get(Memory, op.memory)
+        if memory is not None and not self._is_mine(memory):
+            raise ScanError("That isn't something about you")
+        others = [m for m in memories_of(self.db, self.library_id, self.user_id) if m is not memory]
+        same = next((m for m in others if _gist(m.text) == _gist(text)), None)
+        if same is not None:  # one of the two is enough: the one that was there first
+            if memory is not None:
+                self.db.delete(memory)
+            return {"memory": str(same.id)}
+        if memory is None:
+            if len(others) >= MEMORIES:
+                raise ScanError(TOO_MANY)
+            since = self._noted_before(op.memory) or op.at or datetime.now(UTC)
+            memory = Memory(
+                id=op.memory, library_id=self.library_id, user_id=self.user_id, created_at=since
+            )
+            self.db.add(memory)
+        memory.text, memory.by = text, op.by
+        return {"memory": str(memory.id)}
+
+    def _forget(self, op: Forget) -> None:
+        memory = self.db.get(Memory, op.memory)
+        if memory is None or not self._is_mine(memory):
+            return
+        # Only since when it was known, for Undo. Its words are gone.
+        self.kept["undo"] = {"memory": str(memory.id), "since": memory.created_at.isoformat()}
+        self.db.delete(memory)
+
+    def _is_mine(self, memory: Memory) -> bool:
+        return (memory.library_id, memory.user_id) == (self.library_id, self.user_id)
+
+    def _noted_before(self, memory: uuid.UUID) -> datetime | None:
+        since = self.db.scalar(
+            select(ClientOp.result["undo"]["since"].astext)
+            .where(
+                ClientOp.library_id == self.library_id,
+                ClientOp.user_id == self.user_id,
+                ClientOp.kind == "forget",
+                ClientOp.result["undo"]["memory"].astext == str(memory),
+            )
+            .order_by(ClientOp.created_at.desc())
+            .limit(1)
+        )
+        return datetime.fromisoformat(since) if since else None
+
+
+def _gist(text: str) -> str:
+    """Two memories with the same one are the same."""
+    return fold(text) or text

@@ -1,6 +1,7 @@
 /** Shows a change at once, before the server has heard of it. The next snapshot replaces this. */
 import { sizeOf } from '../lib/geometry';
-import type { Copy, Id, Item, Op, Slip, Snapshot, Unit } from './types';
+import { words } from './library';
+import type { Copy, Id, Item, Memory, Op, Slip, Snapshot, Unit } from './types';
 
 const swap = <T>(list: T[], match: (x: T) => boolean, change: (x: T) => T) => list.map((x) => (match(x) ? change(x) : x));
 
@@ -60,6 +61,34 @@ export function mayComeOut({ slips = [], copies }: Snapshot, today: string): boo
   const here = new Set(copies.map((c) => c.id));
   const came = slips.filter((s) => s.out && here.has(s.copy));
   return came.filter((s) => s.state === 'out').length < OUT && !came.some((s) => s.out! >= today);
+}
+
+// The server has the same numbers and the same words, see backend services/ops.py.
+export const MEMORIES = 100;
+export const MEMORY_LENGTH = 200; // characters
+/** The words of a memory as they are kept. */
+export const neat = (text: string) => text.trim().split(/\s+/).join(' ');
+/** Two memories with the same one are the same. */
+const gist = (text: string) => words(text).join(' ') || text;
+/** The memory that says this already. `but`: leaves that one out. */
+export const knows = ({ memories = [] }: Snapshot, text: string, but?: Id): Memory | undefined => memories.find((m) => m.id !== but && gist(m.text) === gist(neat(text)));
+
+/** Why this can't be remembered, if it can't. */
+export function refusal(data: Snapshot, { memory, text }: { memory: Id; text: string }): string | undefined {
+  const { memories = [] } = data;
+  if (!neat(text)) return 'There is nothing to remember in that';
+  if ([...neat(text)].length > MEMORY_LENGTH) return `That is too long to remember. Keep it under ${MEMORY_LENGTH} characters`;
+  if (memories.length < MEMORIES || memories.some((m) => m.id === memory) || knows(data, text)) return undefined;
+  return `Your librarians can remember ${MEMORIES} things about you. Remove one to add another`;
+}
+
+/** The oldest first, each once: two phones may have noted the same. */
+export function inOrderNoted(memories: Memory[]): Memory[] {
+  const seen = new Set<string>();
+  return [...memories]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1))
+    .filter(({ text }) => !seen.has(gist(text)) && seen.add(gist(text)))
+    .slice(0, MEMORIES);
 }
 
 export function apply(data: Snapshot, op: Op): Snapshot {
@@ -136,6 +165,18 @@ export function apply(data: Snapshot, op: Op): Snapshot {
       const slip: Slip = { ...there, made: op.at.slice(0, 10), id: there?.id ?? op.id, copy: op.copy, who: op.who, text: op.text, talk: op.talk, state: 'read' };
       return { ...data, slips: there ? swap(slips, (s) => s === there, () => slip) : [...slips, slip] };
     }
+    case 'remember': {
+      const { memories = [] } = data;
+      const text = neat(op.text);
+      if (refusal(data, op)) return data;
+      const was = memories.find((m) => m.id === op.memory);
+      // One of the two is enough: the one that was there first.
+      if (knows(data, text, op.memory)) return was ? { ...data, memories: memories.filter((m) => m !== was) } : data;
+      const memory: Memory = { id: op.memory, text, ...(op.by && { by: op.by }), at: was?.at ?? op.at };
+      return { ...data, memories: was ? swap(memories, (m) => m === was, () => memory) : inOrderNoted([...memories, memory]) };
+    }
+    case 'forget':
+      return data.memories ? { ...data, memories: data.memories.filter((m) => m.id !== op.memory) } : data;
     case 'restore':
     case 'correct':
     case 'add_book':

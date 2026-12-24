@@ -8,6 +8,7 @@
  * phone, another tab, or an answer that took its time.
  */
 import { toast } from '../components/Toasts';
+import { inOrderNoted } from '../data/changes';
 import { local } from '../data/local';
 import { heldIn, type Id, type Series, type Snapshot, type Volume } from '../data/types';
 import * as aside from './aside';
@@ -17,7 +18,7 @@ import { keepPicture, namesIn, PAUSES, pictureData } from './packs';
 import type { OpenScan, PastScan } from './scan';
 import { inOrder, isTable, textOf, worded, type Table } from './shelf';
 
-const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips'] as const;
+const LISTS = ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories'] as const;
 type List = (typeof LISTS)[number];
 type Entry = { id?: string; user?: string; work?: string };
 
@@ -91,7 +92,7 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
   for (const list of LISTS) {
     const changed = lists[list];
     if (!changed) continue;
-    const there = (base[list] ?? []) as Entry[]; // a library published earlier has no slips
+    const there = (base[list] ?? []) as Entry[]; // a library published earlier has no slips, and no library that is published has memories
     const known = new Set(there.map(nameOf));
     const kept = there.flatMap((e) => {
       const change = changed[nameOf(e)] as Table | null | undefined;
@@ -101,6 +102,7 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
     const fresh = Object.entries(changed).flatMap(([name, e]) => (!known.has(name) && isWhole(name, e) ? (without(e) as Entry) : []));
     (next as unknown as Record<string, unknown[]>)[list] = [...kept, ...fresh];
   }
+  if (next.memories) next.memories = inOrderNoted(next.memories);
   // A newer library may know a book better by now, or have lost it.
   const works = new Set(next.works.map((w) => w.id));
   const home = new Map(base.copies.map((c) => [c.id, c.work]));
@@ -389,7 +391,7 @@ function endOf(text: string, start: number): number {
 
 /** A piece may begin halfway a list. Then the thing itself has to tell what it is. */
 const listOf = (e: Table): List | undefined =>
-  'who' in e ? 'slips' : 'volumes' in e ? 'series' : 'compartments' in e ? 'units' : 'where' in e ? 'items' : 'user' in e ? 'states' : 'status' in e ? 'copies' : 'by' in e || 'added' in e ? 'wishlist' : 'title' in e ? 'works' : undefined;
+  'who' in e ? 'slips' : 'volumes' in e ? 'series' : 'compartments' in e ? 'units' : 'where' in e ? 'items' : 'user' in e ? 'states' : 'status' in e ? 'copies' : 'text' in e && 'at' in e ? 'memories' : 'by' in e || 'added' in e ? 'wishlist' : 'title' in e ? 'works' : undefined;
 
 /** Everything that is whole in a text of which the beginning or the end may be missing. */
 function rescued(text: string): Changes {

@@ -609,6 +609,8 @@ def every_change(home: Home) -> dict[str, dict[str, Any]]:
             "text": "Try page nine.",
             "talk": [{"heard": "Why?", "said": []}],
         },
+        "remember": {"memory": str(uuid.uuid4()), "text": "Likes short chapters"},
+        "forget": {"memory": str(uuid.uuid4())},
     }
 
 
@@ -654,7 +656,7 @@ def test_books_and_places_of_another_library_are_out_of_reach(home, sessions):
     tries = every_change(others)
     ours, theirs = home.see(), others.see()
 
-    for harmless in ("reading", "wish", "unwish", "slip"):
+    for harmless in ("reading", "wish", "unwish", "slip", "remember", "forget"):
         del tries[harmless]
     beloved = {"copy": home.id("Beloved"), "shelf": others.left}
     accepted = []
