@@ -1032,7 +1032,7 @@ export class Stage {
       this.before = wait;
       this.slow = mix(this.slow || 12, took, Math.min(0.5, took / 170));
       if (this.slow > 26 && this.leaning) [this.tires, this.leaning] = [true, undefined];
-    } else if (!this.moves) this.keeps.stop();
+    } else if (!this.moves || !this.complete) this.keeps.stop(); // while a room is being furnished it is busy with that
     else if (this.keeps.took(wait, this.least)) this.settle.share = this.keeps.share; // while everything passes by nobody counts the pixels
   }
 

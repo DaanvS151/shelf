@@ -54,6 +54,27 @@ describe('a phone', () => {
     expect(pace.spent).toBe(false);
   });
 
+  it('that is held back by its processor misses nothing that you would see', () => {
+    for (const [script, most] of [[31, 0], [55, 2]]) {
+      const pace = new Pace();
+      let without = 0;
+      for (let n = 0; n < 90; n++) {
+        use(pace, () => ({ chip: 9, script }), 1);
+        without += Number(pace.out.has('shine') || pace.out.has('air'));
+      }
+      expect(without).toBeLessThanOrEqual(most); // very slow: each is tried once
+    }
+  });
+
+  it('that is slow for a few movements keeps its sunbeam, its shining floor and its sharpness at rest', () => {
+    const pace = new Pace();
+    for (let n = 0; n < 5; n++) {
+      use(pace, () => ({ chip: 260, script: 60 }), 1);
+      expect([...pace.out].filter((part) => part !== 'floor')).toEqual([]);
+      expect(pace.spent).toBe(false);
+    }
+  });
+
   it('that is held back by its processor leaves out what does help', () => {
     const pace = new Pace();
     const seen = use(pace, () => ({ chip: 9, script: 17, floor: 13 }), 60);

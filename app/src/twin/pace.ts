@@ -9,6 +9,8 @@
 
 const FINE = 20; // ms a picture: on time on a screen of 50 or more a second, whether it could do 120 or not
 const LATE = 25; // from here on something has to go
+const POOR = 34; // and only from here on, so many movements in a row, something that you would miss
+const OFTEN = 6;
 const CRAWLS = 45; // too slow to wait until everything stands still
 const AIM = 17;
 const HELPS = 0.85; // so much of the time it took before, or less
@@ -20,6 +22,7 @@ const [FIRST, LONGEST] = [6, 96]; // movements until something is tried again
 /** What can be left out, in this order. `floor`: it mirrors only in every second picture; `shine`: it doesn't at all. */
 const PARTS = ['pixels', 'floor', 'shine', 'air'] as const;
 export type Part = (typeof PARTS)[number];
+const missed = (part: Part) => part === 'shine' || part === 'air';
 
 interface Trial {
   part: Part;
@@ -41,6 +44,7 @@ export class Pace {
   private sum = 0;
   private count = 0;
   private fine = 0; // movements in a row that went well
+  private poor = 0; // and that went badly
   private trial?: Trial;
   private readonly wait = new Map<Part, number>();
   private readonly patience = new Map<Part, number>();
@@ -82,6 +86,7 @@ export class Pace {
     this.trial = undefined;
     if (trial) this.judge(trial, cost);
     this.fine = cost < FINE ? this.fine + 1 : 0;
+    this.poor = cost > POOR ? this.poor + 1 : 0;
     if (!this.trial && cost > LATE) this.lessen(cost, least);
     else if (!this.trial && cost < FINE) this.restore(cost);
     if (cost < FINE) this.spent = false;
@@ -105,9 +110,9 @@ export class Pace {
   }
 
   private lessen(cost: number, least: number) {
-    const part = PARTS.find((p) => !this.waits(p) && (p === 'pixels' ? this.share > least : !this.out.has(p) && this.has(p)));
+    const part = PARTS.find((p) => !this.waits(p) && (this.poor >= OFTEN || !missed(p)) && (p === 'pixels' ? this.share > least : !this.out.has(p) && this.has(p)));
     if (part) this.leave(part, cost, least);
-    else if (cost > 2 * AIM && this.share <= least && least < 1) this.spent = true;
+    else if (this.poor >= OFTEN && this.share <= least && least < 1) this.spent = true;
   }
 
   private leave(part: Part, before: number, least: number) {
@@ -135,7 +140,7 @@ export class Pace {
   private waits = (part: Part) => (this.wait.get(part) ?? 0) > 0;
 
   private rest(part: Part) {
-    const long = this.patience.get(part) ?? FIRST;
+    const long = this.patience.get(part) ?? (missed(part) ? LONGEST : FIRST);
     this.wait.set(part, long);
     this.patience.set(part, Math.min(LONGEST, long * 2));
   }
