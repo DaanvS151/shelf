@@ -592,6 +592,9 @@
   padding: 12px 0 2px;
   font-size: 18px;
 }
+.results > .wides:not(:last-child) {
+  margin-bottom: 8px;
+}
 .results__more {
   display: flex;
   align-items: center;

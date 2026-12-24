@@ -2101,6 +2101,25 @@ details.more--tall > summary {
   align-items: center;
   flex: none;
 }
+.wishes li:has(.wishes__sign) {
+  flex-wrap: wrap;
+}
+.wishes__sign {
+  flex: 1 0 100%;
+  padding: 8px 0 10px 60px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.wishes__sign svg.lucide {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+.tosend {
+  white-space: pre-wrap;
+  user-select: text;
+  font: inherit;
+}
 /* on a small phone the title gets the width, and the buttons stand under it */
 @media (width < 390px) {
   .wishes li {

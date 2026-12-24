@@ -150,7 +150,7 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
         {(ways.length > 0 || ofKind) && (
           <div className="chips chips--row" role="group" aria-label="Show only">
             {ofKind && (
-              <button type="button" aria-pressed onClick={() => go(listAt(order), { replace: true, still: true })}>
+              <button type="button" aria-pressed onClick={() => (setKind(undefined), note(listAt(order)))}>
                 {kind!.name} <small>{ofKind.length}</small>
               </button>
             )}

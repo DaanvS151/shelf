@@ -142,6 +142,8 @@ export default function TypedScreen({ library, route }: { library: Library; rout
   /** Only the book that was typed gets the big "You have it". Of anything else its name has to be read first. */
   const isIt = only && (!mine.length || own.exact);
   const shown = all === wanted ? mine : mine.slice(0, MANY);
+  // The book that is called what they typed comes before the series of that name.
+  const series = own.series && <SeriesFound key={own.series.id} library={library} series={own.series} />;
   const [unread, named] = [library.unread.length, library.owned.length];
   return (
     <main>
@@ -183,7 +185,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
         )}
         {loose && !isbn && <p className="hint">ISBN {loose} goes with the book, if you add it.</p>}
 
-        {own.series && <SeriesFound key={own.series.id} library={library} series={own.series} />}
+        {!own.exact && series}
         {(shown.length > 0 || own.spines.length > 0) && (
           <ul className={`verdicts verdicts--inhand${isIt ? ' is-one' : ''}`} aria-label="From your library">
             {shown.map((v) => {
@@ -201,13 +203,14 @@ export default function TypedScreen({ library, route }: { library: Library; rout
             ))}
           </ul>
         )}
+        {own.exact && series}
         {shown.length < mine.length && (
           <button type="button" className="textlink" onClick={() => setAll(wanted)}>
             Show all {mine.length}
           </button>
         )}
 
-        {enough && !here && theirs.length !== 1 && (
+        {enough && !here && !near.length && theirs.length !== 1 && (
           <p>
             Not among your {plural(named, 'book')} that {named === 1 ? 'has' : 'have'} a name.
             {unread > 0 && ` ${unread} of your books ${unread === 1 ? 'isn’t' : 'aren’t'} recognised yet, so it may be ${unread === 1 ? 'that one' : 'one of those'}.`}

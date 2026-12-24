@@ -8,7 +8,7 @@ import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { Sheet } from '../components/Sheet';
 import { CopyLine } from '../components/CopyLine';
 import { toast } from '../components/Toasts';
-import type { Book, Library } from '../data/library';
+import type { Book, Library, Sign } from '../data/library';
 import { change, changeWithUndo, forget } from '../data/store';
 import type { Candidate, Id, Wish } from '../data/types';
 import { isSame } from '../lib/same';
@@ -19,7 +19,7 @@ import { keep } from '../lib/keep';
 import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { persona } from '../lib/persona';
 import { isProblem } from '../lib/problems';
-import { note } from '../lib/router';
+import { go, note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
 import { settings, type Tongue } from '../lib/voice';
 import { sendText } from '../lib/sendtext';
@@ -304,7 +304,7 @@ function Connect({ onClose }: { onClose: () => void }) {
 function Wishes({ library, add }: { library: Library; add?: string }) {
   const [adding, setAdding] = useState(add);
   const [bought, setBought] = useState<Wish>();
-  const [ours, setOurs] = useState<{ book: Candidate; have: Book }>();
+  const [ours, setOurs] = useState<{ book: Candidate; have?: Book; sign?: Sign }>();
   useEffect(() => void (add && note('/wishes')), [add]); // asked once, not again on the way back
   const [unsent, setUnsent] = useState<string>();
   const wishes = library.data.wishlist;
@@ -332,8 +332,9 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
   const pick = (book: Candidate) => {
     setAdding(undefined);
     const have = library.owned.find((b) => isSame(book, { title: b.work.title, subtitle: b.work.subtitle, authors: b.authors.map((a) => a.name) }));
+    const sign = library.probably(book.title, book.authors);
     if (wishes.some((w) => isSame(book, w))) toast(`${book.title} is on the wish list already`);
-    else if (have) setOurs({ book, have });
+    else if (have ?? sign) setOurs({ book, have, sign });
     else wish(book);
   };
   const get = (shelf?: Id) => {
@@ -434,9 +435,9 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
       )}
       {adding !== undefined && <BookPicker title="Which book would you like?" start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
       {ours && (
-        <Sheet title="You have this one" onClose={() => setOurs(undefined)}>
+        <Sheet title={ours.have ? 'You have this one' : 'You probably have this one'} onClose={() => setOurs(undefined)}>
           <div className="stack">
-            <BookRow book={ours.have} />
+            {ours.have ? <BookRow book={ours.have} /> : <GhostRow title={ours.book.title} line={signOf(library, ours.sign!).line} onClick={() => go(signOf(library, ours.sign!).to)} />}
             <button type="button" className="button button--soft" onClick={() => (setOurs(undefined), wish(ours.book))}>
               Wish for it anyway
             </button>

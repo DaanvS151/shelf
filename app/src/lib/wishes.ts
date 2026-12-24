@@ -58,7 +58,7 @@ interface Listed {
 export function inShopOrder(library: Library): Listed[] {
   const listed = library.data.wishlist.map((wish): Listed => {
     const [series, volume] = volumeOf(library, wish) ?? [];
-    const authors = wish.series && series ? library.writersOf(series, volume) : (wish.authors ?? []);
+    const authors = series && (wish.series || !wish.authors?.length) ? library.writersOf(series, volume) : (wish.authors ?? []);
     const which = series && (volume?.number !== undefined ? `No. ${volumeNumber(volume.number)} of ${series.name}` : `Part of ${series.name}`);
     return { wish, authors, which, sign: library.probably(wish.title, authors) };
   });

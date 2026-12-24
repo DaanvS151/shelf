@@ -190,17 +190,7 @@ const Results = memo(function Results({ library, found: { hits: all, perhaps, se
   );
   // What is missing from the series they typed stands together, on the card of that series.
   const hits = series ? all.filter((hit) => !(hit.kind === 'missing' && hit.series === series)) : all;
-  if (!all.length && ways) {
-    return (
-      <div className="results">
-        {ways}
-        <div className="results__on">
-          <p className="hint">Not the one you mean?</p>
-          <WaysOn library={library} text={text} />
-        </div>
-      </div>
-    );
-  }
+  if (!all.length && ways) return <div className="results">{ways}</div>;
   if (!all.length) {
     return (
       <Empty title={`Nothing found for “${text}”`}>

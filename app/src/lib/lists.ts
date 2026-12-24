@@ -10,7 +10,7 @@ export interface List {
   to: string;
 }
 
-const count = (n: number) => (n ? plural(n, 'book') : 'nothing at the moment');
+const count = (n: number) => (n ? plural(n, 'book') : 'Nothing at the moment');
 const withThis = (library: Library, is: (reading: Reading) => boolean) => library.owned.filter((b) => b.mine && is(b.mine)).length;
 
 /** What each list may be called, and where it is. */

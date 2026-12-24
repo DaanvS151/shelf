@@ -358,7 +358,8 @@ def book_details(ctx: RunContext[LibrarianDeps], book: str) -> dict[str, Any] | 
 
 @librarian.tool
 def series_status(ctx: RunContext[LibrarianDeps], name: str) -> list[dict[str, Any]] | str:
-    """Every volume of a series: which are in the house and which are missing.
+    """Every volume of a series: which are in the house, which are missing, and which are probably
+    here, on a spine nobody has confirmed.
 
     Args:
         name: The series.

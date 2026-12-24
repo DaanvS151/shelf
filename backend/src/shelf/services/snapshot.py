@@ -683,6 +683,8 @@ def series_volumes(
                     "position": m.get("position"),
                     "number": number,
                     "year": m.get("year"),
+                    # Only when somebody else wrote it than the rest of the series.
+                    "authors": m.get("authors"),
                     "work": mine,
                     # Companions, maps and short stories: listed, but not counted as missing.
                     "extra": (number is None or number != int(number)) or None,

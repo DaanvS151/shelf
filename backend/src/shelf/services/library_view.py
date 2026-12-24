@@ -5,9 +5,11 @@ Works on the same snapshot the app has, so everybody gives the same answers.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import date
+from functools import cached_property
 from typing import Any
 
 from rapidfuzz import fuzz
@@ -51,10 +53,30 @@ _BOOKS_TOLD, _BOOKS_TOLD_THE_OTHERS = 15, 6
 _TOLD_THE_OTHERS = 20  # of what they told
 
 
+_SMALL = frozenset({"the", "a", "an", "and", "by", "of", "in", "die", "en", "n", "van", "deur"})
+# What stands apart on a spine: "FOUNDATION | Isaac Asimov".
+_APART = re.compile(r"[|,;:/()\[\]]| [-\u2013\u2014] ")
+# "A Crown of Swords (The Wheel of Time, Book 7)": what comes after the title.
+_TAIL = re.compile(r"\s*[(\[][^)\]]*[)\]]$")
+
+
 def _told(name: str) -> str:
     """The words that tell one series from another: "the Witcher series" is "witcher"."""
     words = fold(name).split()
     return " ".join(w for w in words if w not in _FILLERS) or " ".join(words)
+
+
+def _telling(title: str) -> str:
+    """The words of a title that matter: "The Path of Daggers" is "path daggers"."""
+    return " ".join(w for w in fold(title).split() if w not in _SMALL)
+
+
+def _parts(text: str) -> set[str]:
+    """What stands apart on a spine, and what a few in a row say together: a title can be on two
+    lines."""
+    parts = [p for part in _APART.split(text) if (p := _telling(part))]
+    runs = range(len(parts))
+    return {" ".join(parts[i : j + 1]) for i in runs for j in runs[i : i + 3]}
 
 
 class LibraryView:
@@ -162,7 +184,7 @@ class LibraryView:
         return card
 
     def series(self, name: str | None = None) -> list[dict[str, Any]]:
-        """Series in the house: which volumes are here and which are missing."""
+        """Series in the house: which volumes are here, probably here, and missing."""
         found = [
             (fuzz.token_set_ratio(_told(name), _told(s["name"])) if name else 100, s)
             for s in self.snapshot["series"]
@@ -172,15 +194,64 @@ class LibraryView:
             if score < 80:
                 break
             main = [v for v in series["volumes"] if not v.get("extra")]
-            missing = [v for v in main if not self._owned(v.get("work") or v.get("inside"))]
-            out.append(
-                {
-                    "series": series["name"],
-                    "have": [_volume(v) for v in main if v not in missing],
-                    "missing": [_volume(v) for v in missing],
-                }
-            )
+            here = [v for v in main if self._owned(v.get("work") or v.get("inside"))]
+            by = {
+                words[-1]
+                for v in here
+                for name in self.author_names(v.get("work") or v["inside"])
+                if (words := fold(name).split())
+            }
+            maybe = [v for v in main if v not in here and self._on_a_spine(v["title"], by)]
+            status = {
+                "series": series["name"],
+                "have": [_volume(v) for v in here],
+                "missing": [_volume(v) for v in main if v not in here and v not in maybe],
+            }
+            if maybe:
+                status["probably_here_not_confirmed"] = [_volume(v) for v in maybe]
+            out.append(status)
         return out
+
+    def _on_a_spine(self, title: str, surnames: set[str]) -> bool:
+        """Whether a spine nobody confirmed, or a volume of ours with more titles on it, says this.
+        The app has the same rule (data/library.ts, probably). A title among other words needs its
+        writer beside it: anybody can have written "The Enemy"."""
+        wanted = _telling(title)
+        if len(wanted) < 4:
+            return False
+        return any(
+            (wanted == whole and unsigned)
+            or (wanted in parts and (not surnames or not surnames.isdisjoint(words)))
+            for whole, unsigned, parts, words in self._spines
+        )
+
+    @cached_property
+    def _spines(self) -> list[tuple[str, bool, set[str], set[str]]]:
+        """Of each such spine what it is called, whether nobody knows by whom, what stands apart
+        on it, and all its words."""
+        out = []
+        for item in self.snapshot["items"]:
+            if item["kind"] == "book" and not item.get("copy"):
+                maybe = (item.get("question") or {}).get("candidate") or {}
+                name = item.get("label") or maybe.get("title") or ""
+                said = [name, item.get("text"), maybe.get("title"), *(maybe.get("contents") or [])]
+                out.append((name, said, maybe.get("authors") or [], set()))
+        for copy in self.snapshot["copies"]:
+            title = self.works[copy["work"]]["title"]
+            # Printed on it, but not what it is called.
+            sets = [copy.get("set") or "", *(s["name"] for s, _ in self._series(copy["work"]))]
+            besides = {form(name) for name in sets for form in (_told, _telling)}
+            by = self.author_names(copy["work"])
+            out.append((title, [title, copy.get("text")], by, besides))
+        return [
+            (
+                _telling(_TAIL.sub("", name)),
+                not authors,
+                {part for text in said if text for part in _parts(text)} - besides,
+                set(fold(" ".join([*filter(None, said), *authors])).split()),
+            )
+            for name, said, authors, besides in out
+        ]
 
     def on_loan(self) -> list[dict[str, Any]]:
         return [
@@ -293,9 +364,17 @@ class LibraryView:
             for w in wishes
         ] or ["Nothing."]
         gaps = [
-            f"{s['series']}: have {_brief(s['have'])}; missing {_brief(s['missing'])}"
+            "; ".join(
+                f"{what} {_brief(s[key])}"
+                for key, what in (
+                    ("have", f"{s['series']}: have"),
+                    ("probably_here_not_confirmed", "probably here, not confirmed"),
+                    ("missing", "missing"),
+                )
+                if s.get(key)
+            )
             for s in self.series()
-            if s["have"] and s["missing"]
+            if s["have"] and (s["missing"] or "probably_here_not_confirmed" in s)
         ]
         if gaps:
             lines += ["\n## Series with books missing", *gaps]

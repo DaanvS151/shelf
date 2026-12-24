@@ -350,3 +350,22 @@ def test_what_is_known_about_them_is_told_as_in_the_app():
 def test_an_empty_wish_list_is_known_to_be_empty():
     text = LibraryView({**snapshot(), "wishlist": []}).catalogue({})
     assert "## On the wish list, not in the house\nNothing." in text
+
+
+def test_a_volume_that_is_probably_here_is_not_missing():
+    home = snapshot()
+    volumes = home["series"][0]["volumes"]
+    titles = ["Children of Dune", "Heretics of Dune", "Chapterhouse: Dune", "Sisterhood of Dune"]
+    volumes += [{"title": t, "number": n} for n, t in enumerate(titles, 3)]
+    home["items"][1] |= {"label": "Children of Dune (Dune, Book 3)"}
+    by_somebody_else = {"label": "Omnibus", "text": "Sisterhood of Dune | Brian Clark"}
+    home["items"].append(home["items"][1] | {"id": "i3"} | by_somebody_else)
+    two = {"id": "w3", "title": "Heretics of Dune / Chapterhouse: Dune", "authors": ["a1"]}
+    home["works"].append(two)
+    home["copies"].append({"id": "c3", "work": "w3", "status": "on_shelf"})
+    [dune] = LibraryView(home).series("Dune")
+    assert dune["have"] == ["1. Dune"]
+    assert dune["probably_here_not_confirmed"] == titles[:3]
+    assert dune["missing"] == ["2. Dune Messiah", "Sisterhood of Dune"]
+    text = LibraryView(home).catalogue({})
+    assert "have 1. Dune; probably here, not confirmed Children of Dune, Heretics" in text
