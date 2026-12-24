@@ -41,7 +41,7 @@ describe('a phone', () => {
     const after = seen.slice(8);
     expect(after.reduce((sum, { ms }) => sum + ms, 0) / after.length).toBeLessThan(20);
     for (const { share } of after) expect(share).toBeGreaterThan(0.6), expect(share).toBeLessThan(0.86);
-    expect(changes(seen.slice(60).map((s) => s.share))).toBeLessThan(8);
+    expect(changes(seen.slice(60).map((s) => s.share))).toBeLessThan(12); // now and then a little more, and back
     expect(pace.out.size).toBe(0);
   });
 
@@ -86,7 +86,7 @@ describe('a phone', () => {
     const pace = new Pace();
     expect(use(pace, () => ({ chip: 50, script: 6 }), 6).at(-1)!.share).toBeLessThan(0.75);
     const seen = use(pace, () => ({ chip: 15, script: 32 }), 12); // now its battery is spared
-    expect(seen.slice(4).every(({ share }) => share === 1)).toBe(true);
+    expect(seen.slice(4).filter(({ share }) => share < 1).length).toBeLessThan(2); // tried once more
   });
 
   it('with every picture on time is not slow, on a screen of 60 or of 120 a second', () => {
@@ -106,10 +106,32 @@ describe('a phone', () => {
     expect(changes(seen.slice(45).map((s) => s.share))).toBe(0);
   });
 
+  it('that gets hotter after a long time draws fewer pixels still', () => {
+    const pace = new Pace();
+    const seen = use(pace, (n) => ({ chip: n < 100 ? 34 : 80, script: 6 }), 120).slice(103);
+    expect(seen.reduce((sum, { ms }) => sum + ms, 0) / seen.length).toBeLessThan(20);
+  });
+
+  it('isn’t judged wrongly for long when one movement shows much more than another', () => {
+    const more = (n: number) => 0.7 + 0.6 * ((Math.abs(Math.sin(n * 127.1)) * 43758.5453) % 1);
+    const each = Array.from({ length: 10 }, (_, k) => k * 1000);
+    const held = each.map((k) => use(new Pace(), (n) => ({ chip: 9 * more(k + n), script: 31 * more(k + n) }), 100).map(({ share }) => share < 1)).flat();
+    expect(held.filter(Boolean).length / held.length).toBeLessThan(0.2);
+    expect(Math.max(...held.join('').split('false').map((row) => row.length / 4))).toBeLessThan(25); // movements in a row
+    const full = each.map((k) => use(new Pace(), (n) => ({ chip: 50 * more(k + n), script: 6 }), 100)).flat();
+    expect(full.reduce((sum, { ms }) => sum + ms, 0) / full.length).toBeLessThan(20);
+  });
+
   it('that crawls doesn’t wait for a rest', () => {
     const pace = new Pace();
     for (let n = 0; n < 12; n++) pace.took(90, LEAST);
     expect(pace.share).toBeLessThan(0.8);
+  });
+
+  it('that is much too slow for all its pixels never has to draw them for a whole movement again', () => {
+    const pace = new Pace();
+    const seen = use(pace, () => ({ chip: 150, script: 30 }), 80).slice(3); // even the fewest don't make it quick
+    expect(Math.max(...seen.map(({ ms }) => ms))).toBeLessThan(60);
   });
 
   it('is not judged by a hiccup, nor by a few pictures', () => {

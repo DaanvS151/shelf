@@ -81,6 +81,7 @@ export class Lighting {
   private stale = true; // the shares, or what there is to add up
   private settled = true;
   private begun = false; // it has been put together once
+  private turns = false; // a lamp or the hour is on its way
   private readonly up = new Set<Texture>(); // the pictures that are on the graphics chip
   private moved = true; // what stands in the room
   private refilled = true; // what stands on the shelves
@@ -143,7 +144,7 @@ export class Lighting {
   /** The light of this hour. */
   set(hour: number) {
     this.hour = hour;
-    this.stale = true;
+    this.stale = this.turns = true;
     this.tuned(hour);
   }
 
@@ -157,7 +158,7 @@ export class Lighting {
     const burns = (l: Lamp) => l.there && !l.out;
     const late = this.room.lamps.filter((l) => l.on !== Number(burns(l)));
     for (const l of late) l.on = Math.min(1, Math.max(0, l.on + (burns(l) ? dt : -dt) / FADES));
-    this.stale ||= late.length > 0;
+    if (late.length) this.stale = this.turns = true;
     return late.length > 0;
   }
 
@@ -215,7 +216,7 @@ export class Lighting {
     return this.stale || this.refilled;
   }
 
-  /** Puts the light together when something has changed. `passing`: somebody moves the room, so the pictures it takes go to the graphics chip one at a time first. */
+  /** Puts the light together when something has changed. `passing`: somebody moves the room, so the pictures it takes go to the graphics chip one at a time first. But not while the light itself comes or goes: the walls would stay behind, and then catch up at once. */
   draw(renderer: WebGLRenderer, passing = false) {
     if (!this.due) return;
     this.settled = false;
@@ -228,11 +229,11 @@ export class Lighting {
       for (const [name, { texture }] of part?.layers ?? []) {
         if (this.up.has(texture) || !shares.get(name)?.some((s) => s > 0)) continue;
         this.up.add(texture);
-        if (!passing || !this.begun) continue;
+        if (!passing || this.turns || !this.begun) continue;
         renderer.initTexture(texture);
         return;
       }
-    this.stale = false;
+    this.stale = this.turns = false;
     this.begun = true;
     for (const l of room.lamps) {
       const share = shares.get(`lamp-${l.id}`)!.map((s) => s * l.on) as Three;

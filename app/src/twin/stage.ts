@@ -177,6 +177,7 @@ export class Stage {
   private pace = { pictures: 0, ms: 0, longest: 0 }; // while something moved, since somebody asked
   private at: Whole | 'away' = 'first';
   private moves = false;
+  private fades = false; // the shine of the floor or the sunbeam comes or goes
   private fresh = true; // something else may be seen, though nothing moves
   private open = false; // the room is on the screen
   private gone = false;
@@ -974,7 +975,8 @@ export class Stage {
     let works = this.closeUps?.step(dt, moving || !this.settle.able);
     // Sharper spines come up while things move, or else with the sharp picture.
     if (works === 'ready' && (moving || !this.settle.began)) [works] = [this.settle.able ? 'waits' : 'moves', this.closeUps!.turn(false)];
-    moving = this.polished?.step(dt) || works === 'moves' || moving;
+    const shines = this.polished?.step(dt) ?? false;
+    moving ||= shines || works === 'moves';
     if (!draw) return;
     this.placeBubble();
     if (!this.hero && !(this.fingers.size && this.closeUps?.busy) && (!moving || now - this.looked > LOOKS)) {
@@ -985,6 +987,7 @@ export class Stage {
     if (this.painted) this.clocked(raw);
     this.fresh ||= this.moves && !moving; // the last step to where it stands
     this.moves = moving;
+    this.fades = clears || shines;
     this.painted = this.idle = false;
     this.settle.far = this.body.view.far;
     // What cast a shadow or gave light has changed, while nothing moves.
@@ -1032,7 +1035,7 @@ export class Stage {
       this.before = wait;
       this.slow = mix(this.slow || 12, took, Math.min(0.5, took / 170));
       if (this.slow > 26 && this.leaning) [this.tires, this.leaning] = [true, undefined];
-    } else if (!this.moves || !this.complete) this.keeps.stop(); // while a room is being furnished it is busy with that
+    } else if (!this.moves || this.fades || !this.complete) this.keeps.stop(); // what is still fading isn't left out yet, and while a room is being furnished it is busy with that
     else if (this.keeps.took(wait, this.least)) this.settle.share = this.keeps.share; // while everything passes by nobody counts the pixels
   }
 
