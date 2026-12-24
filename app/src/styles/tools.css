@@ -1656,6 +1656,9 @@ li.is-marked .chip {
 .review:has(.naming) > .topbar::after {
   content: none !important; /* what a look hangs under the bar would hang over the spine */
 }
+.review > .topbar + .naming {
+  margin-top: 0 !important; /* so it needs no room either */
+}
 .review .naming > .page {
   gap: 18px;
 }

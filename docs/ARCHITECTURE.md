@@ -301,6 +301,8 @@ as the questions, with a field for the title under each spine
 ([`lib/round.ts`](../app/src/lib/round.ts) has the order). Whatever is put off with "Later" comes last,
 also the next time. "Part of a set" names several spines at once: one title, and numbers in the order
 in which they stand. The spine is shown as it is in the photo, because sharpening guesses at letters.
+A suggestion nobody could judge ("I don't know either") is not made again: that spine comes back last,
+with an empty title.
 
 `shelf ask-names` gives this round suggestions
 ([`services/likely.py`](../backend/src/shelf/services/likely.py)). It reads what the detective already
