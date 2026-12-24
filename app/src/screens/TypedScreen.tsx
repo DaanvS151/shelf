@@ -9,8 +9,8 @@ import { BookRow, Link, PlaceLine, TopBar } from '../components/Bits';
 import { Seen } from '../components/Seen';
 import { Spine } from '../components/Spine';
 import { sortable, type Library } from '../data/library';
-import { useStore } from '../data/store';
 import type { Candidate, Id, Item } from '../data/types';
+import { whenBack } from '../lib/again';
 import { sizeOf } from '../lib/geometry';
 import { checkCandidate } from '../lib/have';
 import { note as writeDown } from '../lib/diary';
@@ -33,12 +33,14 @@ interface Looked {
   books?: Candidate[];
   trouble?: string;
   offline?: boolean;
+  /** The answer to which try, and how many of them in a row found no connection. */
+  tries: number;
+  failed: number;
 }
 /** Whoever comes back from a book finds what was looked up as it was. */
 let last: Looked | undefined;
 
 export default function TypedScreen({ library, route }: { library: Library; route: Route }) {
-  const { online } = useStore();
   const { looks } = useLooks();
   /** The photo that couldn't be sent when they came here to type. */
   const photoRead = useLookWaits();
@@ -48,6 +50,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
   const [looked, setLooked] = useState(last);
   /** What somebody asked to have looked up, though there are books of ours like it. */
   const [asked, setAsked] = useState(last?.text);
+  const [tries, setTries] = useState(last?.tries ?? 0);
   const [bought, setBought] = useState<string[]>([]);
   const [all, setAll] = useState('');
   /** The number of a barcode nobody knew. It goes along with the book that is chosen here. */
@@ -71,11 +74,18 @@ export default function TypedScreen({ library, route }: { library: Library; rout
   const wants = enough && !sure && (asked === wanted || Boolean(isbn) || own.perhaps || !(mine.length || own.spines.length));
   const busy = wants && !known;
   const slow = useSlow(12, wanted);
+  const once = () => setTries((n) => n + 1);
+  const again = () => {
+    setLooked((last = undefined));
+    once();
+  };
+  // By itself when the connection is back. Until there is an answer what stands here stays.
+  useEffect(() => (known?.offline ? whenBack(once, known.failed - 1) : undefined), [known]);
   useEffect(() => {
-    if (!wants || (known && !known.offline) || (known && !online)) return;
+    if (!wants || known?.tries === tries) return;
     let current = true; // an answer that comes after the next letter is about something else
-    const done = (answer: Omit<Looked, 'text'>) => {
-      if (current) setLooked((last = { text: wanted, ...answer }));
+    const done = (answer: Pick<Looked, 'books' | 'trouble' | 'offline'>) => {
+      if (current) setLooked((last = { text: wanted, tries, failed: answer.offline ? (known?.failed ?? 0) + 1 : 0, ...answer }));
     };
     const timer = setTimeout(
       () =>
@@ -86,14 +96,14 @@ export default function TypedScreen({ library, route }: { library: Library; rout
           },
           (error: Error) => done({ trouble: error.message, offline: error instanceof Offline || !navigator.onLine }),
         ),
-      asked === wanted ? 0 : PAUSE,
+      asked === wanted || known ? 0 : PAUSE,
     );
     return () => {
       current = false;
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wants, wanted, isbn, asked, online]);
+  }, [wants, wanted, isbn, asked, tries]);
 
   const number = isbn ?? loose;
   const found = useMemo(() => (known?.books ?? []).slice(0, FEW).map((c) => checkCandidate(c, library, number)), [known, library, number]);
@@ -105,6 +115,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
     const title = tidied(wanted);
     return checkCandidate({ title, authors: [], raw: { source: 'manual', title, authors: [] } }, library, loose);
   }, [wanted, library, loose]);
+  const none = Boolean(known) && !known?.trouble && !theirs.length;
   const nothing = Boolean(known) && !theirs.length && !mine.length;
 
   const card = (v: Verdict, big: boolean) => (
@@ -135,6 +146,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
             e.preventDefault();
             field.current?.blur();
             if (enough) setAsked(text.trim());
+            if (known?.trouble) again();
           }}
         >
           <Search aria-hidden />
@@ -202,13 +214,21 @@ export default function TypedScreen({ library, route }: { library: Library; rout
           </>
         )}
 
-        {half && !mine.length && <p>{half === 'short' ? 'An ISBN has 10 or 13 digits. This one isn’t complete yet.' : 'That isn’t a right ISBN. Check the digits.'}</p>}
+        {half && !mine.length && <p>{half === 'short' ? 'An ISBN has 10 or 13 digits. This one isn’t complete yet.' : 'That ISBN isn’t right. Check the digits.'}</p>}
         {busy && (
           <p className="looking" role="status">
             {slow ? 'Still looking it up. This takes longer than usual.' : 'Looking it up…'}
           </p>
         )}
-        {known?.trouble && <p>{known.offline ? 'No connection, so I can’t look up which book this is.' : known.trouble}</p>}
+        {known?.trouble && (
+          <>
+            <p>{known.offline ? 'No connection, so I can’t look up which book this is.' : known.trouble}</p>
+            <button type="button" className="button button--soft" onClick={again}>
+              Try again
+            </button>
+          </>
+        )}
+        {none && mine.length > 0 && <p role="status">I found no other book by that name. Type more of the title, or add the writer.</p>}
         {nothing && !known?.trouble && (
           <p>{isbn ? `I couldn’t find which book this number is of${publisherOf(isbn) ? `. It is a number from ${publisherOf(isbn)}` : ''}.` : 'I found no book by that name either.'}</p>
         )}
@@ -219,7 +239,7 @@ export default function TypedScreen({ library, route }: { library: Library; rout
             </button>
           </p>
         )}
-        {nothing && !isbn && (
+        {(nothing || (none && asked === wanted && !isOurs(plain))) && !isbn && (
           <ul className="verdicts verdicts--inhand" aria-label="As you typed it">
             {card(plain, false)}
           </ul>

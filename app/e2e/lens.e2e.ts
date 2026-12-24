@@ -282,6 +282,26 @@ test.describe('typed without a connection', () => {
     await phone.context().setOffline(false);
     await expect(phone.getByRole('article')).toContainText('Vladimir Nabokov', { timeout: 30_000 });
   });
+  test('after trouble it is one tap to try again', async ({ phone }) => {
+    let asked = 0;
+    await phone.route('**/api/catalogue*', (route) => (asked++ ? route.continue() : route.fulfill({ status: 502, json: { detail: 'The catalogue is away' } })));
+    await menu(phone, 'Scan').tap();
+    await phone.getByRole('link', { name: 'Type the title' }).tap();
+    await typeBox(phone).fill('Lolita');
+    await phone.getByRole('button', { name: 'Try again' }).tap();
+    await expect(phone.getByRole('article')).toContainText('Vladimir Nabokov');
+    await expect(phone.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+    expect(asked).toBe(2);
+  });
+  test('asked for another book when there is none, it says so', async ({ phone }) => {
+    await phone.route('**/api/catalogue*', (route) => route.fulfill({ json: [] }));
+    await menu(phone, 'Scan').tap();
+    await phone.getByRole('link', { name: 'Type the title' }).tap();
+    await typeBox(phone).fill('hobb');
+    await phone.getByRole('button', { name: 'It’s another book: look it up' }).tap();
+    await expect(phone.getByText('I found no other book by that name.')).toBeVisible();
+    await expect(phone.getByRole('list', { name: 'From your library' })).toContainText('The Hobbit');
+  });
 });
 
 test('a number nobody knows: the front is photographed, and the next time the number is enough', async ({ phone }) => {
