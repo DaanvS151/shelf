@@ -501,6 +501,9 @@ the processor.
   `pocket.py` puts 0.3 seconds of silence behind every clip, and the script for the preview uses it
   too. Of what the model makes nothing is cut; there are at least 0.1 seconds of silence before it and
   0.25 behind it.
+- *What it can't say.* A short word before a colon or a dash gets a comma instead ("Yes: it is here"), because the model
+  tends to swallow it. Letters that aren't Latin, and emoji, are left out: over those it babbles. The preview does the
+  same (`tokens.ts`).
 - *One answer at a time,* first come, first served. An mp3 goes out while it is made. When the app
   hushes or gives up it breaks off its request, our server passes that on, and the voice server
   leaves the rest for the next.
@@ -513,6 +516,7 @@ The model isn't in the repository. The Dockerfile fetches it from a fixed addres
 run it without Docker, in `backend`:
 
 ```sh
+mkdir -p data
 curl -L https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-pocket-tts-int8-2026-01-26.tar.bz2 | tar xj -C data
 export SHELF_VOICE_MODEL_DIR=data/sherpa-onnx-pocket-tts-int8-2026-01-26
 uv run shelf voices                                # on port 8880
@@ -912,8 +916,8 @@ as `app/public/licences/pocket-tts.txt` says.
 
 ### Changing a voice
 
-A voice is one clip: `backend/src/shelf/voices/clips/<key>.wav`, with what is said in it beside it as `<key>.txt` (nothing
-reads that, it is for whoever makes the next one). One person talking for 8 to 16 seconds, clean, any sample rate.
+A voice is one clip: `backend/src/shelf/voices/clips/<key>.wav`, with what is said in it beside it as `<key>.txt` (for
+whoever makes the next one). One person talking for 8 to 16 seconds, clean, any sample rate.
 
 1. Replace the clip. The voice server at home needs nothing else but a new build (`docker compose up -d --build`).
 2. For the preview and the play buttons on the portraits run, in the root of the repository:
@@ -925,6 +929,9 @@ reads that, it is for whoever makes the next one). One person talking for 8 to 1
    `MODEL` is the folder of the voice server's model; the script says what else it needs. It makes the voices file
    in `own-voice/`, which goes beside the preview, and `app/public/people/*.mp3`, which go into git.
 3. Write in [CREDITS](CREDITS.md) where the clip comes from and what its licence allows.
+
+`backend/tests/voices/test_clips.py` fails when a clip, its text or its line in CREDITS is missing, or when a play button
+still has the voice of another clip.
 
 The rest of `own-voice/` is the model: made once, by the same command without `--voices`. To try a voice at home first, put
 the clip in the server's own folder ([SERVER](SERVER.md#their-own-voices)). That takes no build and no script.

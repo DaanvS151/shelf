@@ -14,10 +14,19 @@ function cut(sentence: string): string[] {
   return [sentence.slice(0, end), ...cut(sentence.slice(end).trim())];
 }
 
+/** The model reads the Latin alphabet. Over another one, or over emoji, it babbles for a minute. */
+const FOREIGN = /(?=[\u0370-\u{10ffff}])(?!\p{Script=Latin})[\p{L}\p{M}\p{So}\p{Sk}\p{Cs}]|[\u200d\ufe0f]/gu;
+const LIST_MARK = /(?:^|(?<=[.!?:;] ))[-–—•] /g;
+/**
+ * "Yes: the first is missing." The model swallows a word or two before such a mark when it has only just begun, and with
+ * it the answer. Before a comma it doesn't.
+ */
+const SHORT_START = /^([^.,!?;:…–—]{1,30}?)(?:\s*[:;–—]|\s+-)+(?=\s)/;
+
 /** What is said in one go each, as many whole sentences as fit: with a capital and a full stop, or the model drops the first word or garbles the last. */
 export function passages(text: string): string[] {
   const parts: string[] = [];
-  for (const sentence of text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…]["')”’]?) /)) {
+  for (const sentence of text.replace(FOREIGN, ' ').replace(/\s+/g, ' ').trim().replace(LIST_MARK, '').split(/(?<=[.!?…]["')”’]?) /)) {
     for (const piece of cut(sentence)) {
       const last = parts.at(-1);
       if (last !== undefined && last.length + piece.length < MOST) parts[parts.length - 1] = `${last} ${piece}`;
@@ -26,6 +35,7 @@ export function passages(text: string): string[] {
   }
   return parts
     .filter((part) => /[\p{L}\p{N}]/u.test(part))
+    .map((part) => part.replace(SHORT_START, '$1,'))
     .map((part) => {
       const start = part.search(/[\p{L}\p{N}]/u);
       const text = part.slice(0, start) + part[start].toUpperCase() + part.slice(start + 1);

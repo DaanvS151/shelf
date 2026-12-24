@@ -113,9 +113,50 @@ describe('stop', () => {
   });
 });
 
-it('when it breaks, what nobody heard yet is for somebody else', async () => {
-  const said = [speaker.say('One.', 'vimes'), speaker.say('Two.', 'granny')];
-  made(1, 5, false);
-  speaker.fail();
-  expect(await Promise.all(said)).toEqual([true, false]);
+describe('when it breaks', () => {
+  it('what is there is still heard, and after that the rest is for somebody else', async () => {
+    const said = ['One.', 'Two.', 'Three.', 'Four.'].map((text) => speaker.say(text, 'vimes'));
+    made(1, 10);
+    made(2, 10);
+    made(3, 5, false);
+    await wait(0.2);
+    speaker.fail();
+    const later = speaker.say('Five.', 'vimes');
+    expect(playing.map(({ who }) => who).filter((who) => who > 2)).toEqual([]); // half of the third would be heard twice
+    expect(await told(said[2])).toBe('not yet');
+    await wait(0.7);
+    expect([await told(said[0]), await told(said[1]), await told(said[2])]).toEqual([true, 'not yet', 'not yet']);
+    await wait(1);
+    expect(await Promise.all([...said, later])).toEqual([true, true, false, false, false]);
+    expect(speaker.speaking).toBe(false);
+    expect(await speaker.say('Six.', 'vimes')).toBe(false);
+  });
+
+  it('halfway what is being heard, that isn’t said again', async () => {
+    const said = [speaker.say('One.', 'vimes'), speaker.say('Two.', 'granny')];
+    made(1, 5, false);
+    await wait(0.2);
+    speaker.fail();
+    expect(await told(said[0])).toBe('not yet');
+    await wait(1);
+    expect(await Promise.all(said)).toEqual([true, false]);
+  });
+
+  it('before anything was heard, somebody else says all of it', async () => {
+    const said = [speaker.say('One.', 'vimes'), speaker.say('Two.', 'granny')];
+    made(1, 5, false);
+    speaker.fail();
+    expect(playing).toEqual([]);
+    expect(await Promise.all(said)).toEqual([false, false]);
+  });
+
+  it('stop is still silence', async () => {
+    const said = [speaker.say('One.', 'vimes'), speaker.say('Two.', 'granny')];
+    made(1, 10);
+    await wait(0.2);
+    speaker.fail();
+    speaker.stop();
+    expect(playing).toEqual([]);
+    expect(await Promise.all(said)).toEqual([true, true]);
+  });
 });

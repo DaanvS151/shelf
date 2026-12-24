@@ -20,6 +20,7 @@ import numpy as np
 RATE = 24_000
 FRAME = 1920  # samples, which is 80 ms
 LONGEST_CLIP = 16  # seconds
+MOST_OF_A_FILE = 60  # seconds that are read of a recording, however long it goes on
 EDGE = 0.2  # seconds of quiet that may stay around what is said in a clip
 # Seconds of silence behind every clip before the model hears it. A clip that ends on its last sound
 # makes the model begin in the middle of a breath, and it swallows the first words of what it says.
@@ -178,8 +179,9 @@ def clip(file: Path) -> np.ndarray:
     It comes in whole frames, as the model hears them. app/scripts/own-voice.py uses this too."""
     import soundfile
 
-    sound, rate = soundfile.read(file, frames=-1, dtype="float32", always_2d=True)
-    sound = sound.mean(axis=1)
+    with soundfile.SoundFile(file) as recording:
+        rate = recording.samplerate
+        sound = recording.read(MOST_OF_A_FILE * rate, dtype="float32", always_2d=True).mean(axis=1)
     if rate != RATE:
         waves = np.fft.rfft(sound)
         size = round(len(sound) * RATE / rate)
@@ -212,7 +214,8 @@ def _shorter(sound: np.ndarray) -> np.ndarray:
 def passages(text: str) -> list[str]:
     """What is said in one go: as many whole sentences as fit. The model wants a capital and a full
     stop."""
-    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", "".join(map(_sayable, text))).strip()
+    text = LIST_MARK.sub("", text)
     parts: list[str] = []
     for sentence in re.split(r"(?<=[.!?…]) |(?<=[.!?…][\"')\u201d\u2019]) ", text):
         for piece in _pieces(sentence):
@@ -235,8 +238,18 @@ def _pieces(sentence: str) -> Iterator[str]:
 
 
 def _tidy(part: str) -> str:
+    part = SHORT_START.sub(r"\1,", part).rstrip(" ,;:\u2013\u2014-")
     part = part[0].upper() + part[1:]
-    return part if part[-1] in ".!?,;:" else part + "."
+    return part if re.search(r"[.!?\u2026][\"')\u201d\u2019]?$", part) else part + "."
+
+
+def _sayable(letter: str) -> str:
+    """The model reads the Latin alphabet. Over another, or over emoji, it babbles for a minute."""
+    if letter in JOINERS:
+        return " "
+    if letter < "\u0370" or unicodedata.category(letter) not in OTHER_LETTERS:
+        return letter
+    return letter if "LATIN" in unicodedata.name(letter, "") else " "
 
 
 class Words:
@@ -274,6 +287,15 @@ class Words:
             return letter
         return PLAIN.get(letter) or unicodedata.normalize("NFD", letter)[0]
 
+
+# "Yes: the first is missing." The model swallows a word or two before such a mark when it has only
+# just begun, and with it the answer. Before a comma it doesn't.
+SHORT_START = re.compile(
+    r"^([^.,!?;:\u2026\u2013\u2014]{1,30}?)(?:\s*[:;\u2013\u2014]|\s+-)+(?=\s)"
+)
+LIST_MARK = re.compile(r"(?:^|(?<=[.!?:;] ))[-\u2013\u2014\u2022] ")
+OTHER_LETTERS = {"Lu", "Ll", "Lt", "Lm", "Lo", "Mn", "Mc", "Me", "So", "Sk", "Cs"}
+JOINERS = "\u200d\ufe0f"  # which make one emoji of a few
 
 PLAIN = {
     **dict.fromkeys("\u2018\u2019\u02bc", "'"),

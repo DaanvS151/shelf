@@ -30,5 +30,18 @@ describe('a long text', () => {
     expect(parts.every((part) => part.length <= 200)).toBe(true);
     expect(parts.join(' ').match(/\w+/g)).toEqual(long.match(/\w+/g));
   });
-  it('without anything to say is nothing', () => expect(passages(' … ')).toEqual([]));
+  it.each([' … ', '😀', 'Οδύσσεια 👍🏽'])('without anything to say is nothing: %s', (text) => expect(passages(text)).toEqual([]));
+
+  // The same as in backend/tests/voices/test_pocket.py.
+  it.each([
+    ['Yes: the first is missing.', 'Yes, the first is missing.'],
+    ['No — it is upstairs; look there.', 'No, it is upstairs; look there.'],
+    ['Well - who knows?', 'Well, who knows?'],
+    ['“Yes”: that is what he said.', '“Yes”, that is what he said.'],
+    ['You have: - Emma. - Dune.', 'You have, Emma. Dune.'],
+    ['It is there. One thing: it is heavy.', 'It is there. One thing: it is heavy.'],
+    ['At 10:30 we read aloud.', 'At 10:30 we read aloud.'],
+    ['Read the Οδύσσεια 😀👍🏽 by Homer.', 'Read the by Homer.'],
+    ['£5 for naïve Zoë.', '£5 for naïve Zoë.'],
+  ])('%s', (text, said) => expect(passages(text)).toEqual([said]));
 });

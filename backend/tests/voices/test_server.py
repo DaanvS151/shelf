@@ -3,14 +3,14 @@
 import asyncio
 import io
 import json
+from pathlib import Path
 
 import httpx
 import numpy as np
 import pytest
 
 soundfile = pytest.importorskip("soundfile")
-from shelf.ai.personas import PERSONAS  # noqa: E402
-from shelf.voices.server import CLIPS, RATE, create_app  # noqa: E402
+from shelf.voices.server import RATE, create_app  # noqa: E402
 
 
 class Speaker:
@@ -102,9 +102,71 @@ async def test_a_clip_of_your_own_goes_first_without_another_step(folders):
     assert speaker.heard == [4, 6, 7]
 
 
-async def ask(app, text: str, gone: asyncio.Event) -> int:
+async def test_a_clip_that_is_no_good_is_refused_before_the_answer_begins(folders):
+    own = folders[0]
+    own.mkdir()
+    (own / "broken.wav").write_bytes(bytes(200))
+    async with phone(Speaker(), folders) as http:
+
+        async def say(voice: str) -> httpx.Response:
+            return await http.post("/v1/audio/speech", json={"input": "Yes.", "voice": voice})
+
+        for _ in range(2):
+            answer = await say("broken")
+            assert (answer.status_code, answer.json()["detail"]) == (
+                400,
+                "No clip of broken can be used",
+            )
+        assert (await http.get("/health")).json()["voices"] == ["nell", "vimes"]
+        (own / "nell.wav").symlink_to(own / "away.wav")
+        assert (await say("nell")).content  # ours
+
+
+async def test_a_folder_that_cannot_be_read_takes_nobody_elses_voice(folders, monkeypatch):
+    own = folders[0]
+    own.mkdir()
+    look = Path.iterdir
+
+    def refuse(folder):
+        if folder == own:
+            raise PermissionError(13, "Permission denied")
+        return look(folder)
+
+    monkeypatch.setattr(Path, "iterdir", refuse)
+    async with phone(Speaker(), folders) as http:
+        assert (await http.get("/health")).json()["voices"] == ["nell", "vimes"]
+
+
+async def test_without_any_voice_it_is_not_well(tmp_path):
+    async with phone(Speaker(), [tmp_path / "own", tmp_path / "ours"]) as http:
+        assert (await http.get("/health")).status_code == 503
+
+
+@pytest.mark.parametrize("asked", [{}, {"speed": 0.8}, {"response_format": "wav"}])
+async def test_nothing_to_say_is_a_moment_of_silence(folders, asked):
+    """Without a single byte the app would think that the server is broken."""
+    async with phone(Speaker(pieces=0), folders) as http:
+        emoji = {"input": "\U0001f44d", "voice": "nell", **asked}
+        answer = await http.post("/v1/audio/speech", json=emoji)
+        sound, _ = soundfile.read(io.BytesIO(answer.content))
+        assert 0.05 < len(sound) / RATE < 0.4
+        assert not sound.any()
+
+
+async def test_half_an_emoji_is_left_out(folders):
+    speaker = Speaker()
+    async with phone(speaker, folders) as http:
+        body = b'{"voice": "nell", "input": "\\ud83d Hi."}'
+        answer = await http.post(
+            "/v1/audio/speech", content=body, headers={"content-type": "application/json"}
+        )
+        assert answer.status_code == 200
+    assert speaker.said == ["5:  Hi."]
+
+
+async def ask(app, text: str, gone: asyncio.Event, **more) -> int:
     """Asks as a web server passes it on, and hangs up when told to. The number of bytes."""
-    body = json.dumps({"input": text, "voice": "nell"}).encode()
+    body = json.dumps({"input": text, "voice": "nell", **more}).encode()
     messages = iter([{"type": "http.request", "body": body, "more_body": False}])
     got = 0
 
@@ -124,12 +186,13 @@ async def ask(app, text: str, gone: asyncio.Event) -> int:
     return got
 
 
-async def test_who_has_gone_is_forgotten_and_the_rest_keeps_its_turn(folders):
+@pytest.mark.parametrize("kind", [{}, {"response_format": "wav"}, {"speed": 0.9}])
+async def test_who_has_gone_is_forgotten_and_the_rest_keeps_its_turn(folders, kind):
     speaker = Speaker(pieces=300)
     app = create_app(speaker, folders)
     gone = [asyncio.Event() for _ in range(3)]
     first, second, third = (
-        asyncio.create_task(ask(app, text, hung_up))
+        asyncio.create_task(ask(app, text, hung_up, **kind))
         for text, hung_up in zip(["One.", "Two.", "Three."], gone, strict=True)
     )
     while speaker.made < 3:
@@ -144,8 +207,3 @@ async def test_who_has_gone_is_forgotten_and_the_rest_keeps_its_turn(folders):
     assert await third > 1000
     assert speaker.said == ["5: One.", "5: Three."]
     assert speaker.made <= made + 301  # nobody went on with the first
-
-
-@pytest.mark.skipif(not CLIPS.is_dir(), reason="no clips")
-def test_everybody_has_a_clip():
-    assert {file.stem for file in CLIPS.glob("*.wav")} == set(PERSONAS)

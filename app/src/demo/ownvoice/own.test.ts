@@ -15,13 +15,13 @@ const LIST: List = {
 const ALL = 210e6;
 
 /** A phone: how quick it is, what it allows, and what it has. */
-function phone({ speed = 3, wasm = 'yes', stores = true, breaks = '' } = {}) {
+function phone({ speed = 3, wasm = 'yes', stores = true, breaks = '', error = 'RuntimeError' } = {}) {
   const here = new Set<string>();
   const asked: ToWorker[] = [];
   let maker: Maker;
   let ended = 0;
   const answer = (what: ToWorker): FromWorker | undefined => {
-    if (breaks === what.do) return { did: 'fail', name: 'RuntimeError', message: 'unreachable' };
+    if (breaks === `do ${what.do}`) return { did: 'fail', name: error, message: 'it broke' };
     if (what.do === 'begin') return { did: 'begin', way: 1 };
     if (what.do === 'part' || what.do === 'voices') return { did: what.do };
     if (what.do === 'say') return { did: 'say', id: what.id, sound: 3, work: 3 / speed, first: 0.2, bytes: 1e8 };
@@ -32,6 +32,7 @@ function phone({ speed = 3, wasm = 'yes', stores = true, breaks = '' } = {}) {
     isHere: async (name) => here.has(name),
     lasts: async () => stores,
     tidy: async () => {},
+    forget: async (name) => void here.delete(name),
     async get({ file: name }, signal) {
       await hold;
       signal.throwIfAborted();
@@ -137,6 +138,23 @@ describe('their own voices', () => {
     mend();
     await own.on();
     expect(own.ready).toBe(true);
+  });
+
+  it('fetch a damaged part again, and only that', async () => {
+    const { own, here, mend } = phone({ breaks: 'do voices', error: 'TypeError' });
+    await own.on();
+    await vi.waitFor(() => expect(own.now()).toMatchObject({ is: 'off', size: 10e6, trouble: expect.stringContaining('damaged') as string }));
+    expect(here.has('voices')).toBe(false);
+    mend();
+    await own.on();
+    expect(own.ready).toBe(true);
+  });
+
+  it('say so when there is no memory for them', async () => {
+    const { own, here } = phone({ breaks: 'do begin', error: 'RangeError' });
+    await own.on();
+    await vi.waitFor(() => expect(own.now()).toMatchObject({ is: 'off', trouble: expect.stringContaining('memory') as string }));
+    expect(here.has('known')).toBe(true);
   });
 
   it('come back by themselves when everything is here, and are never fetched unasked', async () => {

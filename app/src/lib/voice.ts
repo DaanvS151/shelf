@@ -171,7 +171,7 @@ export function onSpeaking(watcher: Watcher) {
 /** Say this after whatever is being said now. */
 export function speak(text: string, who: Persona = persona.current): Promise<void> {
   const words = plain(text);
-  if (!settings.sound || !words) return Promise.resolve();
+  if (!settings.sound || !/[\p{L}\p{N}]/u.test(words)) return Promise.resolve(); // an emoji by itself has no sound
   const mine = turn;
   if (!left++) tell(who);
   const before = line.then(() => void (mine === turn && tell(who)));

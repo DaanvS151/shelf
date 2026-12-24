@@ -197,6 +197,12 @@ it('a sentence that goes wrong does not hold up the next', async () => {
   expect(said).toEqual(['Bad luck.', 'Good luck.']);
 });
 
+it('an emoji by itself is not said, nor a line', async () => {
+  const { said } = speaker();
+  await voice.speak('😀 —');
+  expect(said).toEqual([]);
+});
+
 it('marks and links are not read out', () => {
   expect(voice.plain('# Tonight\n\n**Dune** or _Emma_,\nfrom [the top shelf](/shelf/1)')).toBe('Tonight Dune or Emma, from the top shelf');
 });

@@ -29,7 +29,7 @@ Commands are for PowerShell. From step 3 on, run them in the folder `C:\Shelf\in
 
 | | |
 |---|---|
-| Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, of which Shelf takes at most 2 and its [voices](#their-own-voices) 1 more, and about 15 GB free on the Windows drive is comfortable |
+| Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, of which Shelf takes at most 2 and its [voices](#their-own-voices) up to 1.5 more, and about 15 GB free on the Windows drive is comfortable |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Keep the choice for WSL 2. Then Settings, General: switch on **Start Docker Desktop when you sign in to your computer** |
 | [Git](https://git-scm.com/download/win) | The standard choices are fine |
 | [Tailscale](https://tailscale.com/download) | On the server and on both phones |
@@ -243,7 +243,7 @@ graphics card stays with the language model, and nothing leaves the house.
 2. `docker compose up -d --build`. The first time it fetches the model, 100 MB.
 3. Close the app on the phone and open it again. Ask something out loud.
 
-**What it takes.** 650 to 750 MB of memory, 300 MB more on the disk than Shelf without it, and a
+**What it takes.** 750 MB to 1 GB of memory, and 1.5 GB for a moment after a start; 300 MB more on the disk than Shelf without it, and a
 processor with time to spare; it does nothing while nobody speaks. One second of speech is 0.4 seconds
 of work for one core of a 2.1 GHz server processor (Xeon). On four of those cores, shared with other
 work, the sentence "I would start with this one. It is short, it is funny, and the ending is better
@@ -261,7 +261,8 @@ sentence, which took two to four seconds with two threads. Four threads were slo
 with nothing else to do that may differ, but there was none to try.
 
 The sound has to begin within six seconds, or the phone's own voice says it and the server is
-left alone for a minute. If you hear the phone all the time, the computer is too slow or too busy.
+left alone for a minute. That also happens when somebody else is being answered: it says one passage
+at a time. If you hear the phone all the time, the computer is too slow or too busy.
 See how long each takes with `docker compose logs voice`, try another number for `VOICE_THREADS`,
 or put the `#` back. It speaks English only, so Afrikaans stays with the phone.
 
@@ -272,13 +273,14 @@ answer on. Take it away and he is himself again. The names are `nell`, `hester`,
 `nemo`.
 
 - Ten seconds or so of one person talking, in a quiet room, in the mood you want to hear. Of a longer
-  clip the first sixteen seconds count.
+  clip the first sixteen seconds count, and after the first minute nothing is read.
 - `.wav`, `.flac`, `.ogg` or `.mp3`. A phone often records `.m4a`; save that as `.wav` first.
 - Leave the clip as it was recorded: no noise suppression and no other pitch.
 - Only somebody who agrees to it. The clip stays in that folder: it isn't part of the repository, and
   not of the nightly backup either.
 
-If nothing changes, `docker compose logs voice` says what is wrong with the clip.
+If nothing changes, `docker compose logs voice` says what is wrong with the clip. Until it is put right
+he keeps the voice he had.
 
 **Another voice server** can take its place, as long as it answers `/v1/audio/speech` the way
 OpenAI's does, as VoiceStudio does. Give its voices the names above, leave the `#` in front of

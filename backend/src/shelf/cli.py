@@ -214,11 +214,12 @@ def voices(
 
     settings = Settings()
     folder = Path(settings.voice_model_dir)
-    if not (folder / "vocab.json").is_file():
+    try:
+        speaker = Pocket(folder, settings.voice_threads)
+    except (OSError, ValueError) as trouble:
         raise typer.BadParameter(
-            f"there is no model in {folder}; docs/ARCHITECTURE.md says where to get it"
-        )
-    speaker = Pocket(folder, settings.voice_threads)
+            f"no whole model in {folder}: {trouble}. docs/ARCHITECTURE.md says where to get it"
+        ) from trouble
     clips = [Path(settings.voice_clips_dir), CLIPS]  # your own go first
     uvicorn.run(create_app(speaker, clips), host=host, port=port)
 

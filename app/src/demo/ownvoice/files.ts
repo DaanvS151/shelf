@@ -70,6 +70,9 @@ export async function get({ file, bytes }: File, signal: AbortSignal): Promise<A
   }
 }
 
+/** One that turned out to be damaged is fetched again the next time. */
+export const forget = async (file: string) => void (await (await drawer())?.delete(address(file)).catch(() => undefined));
+
 /** Lets go of those of an earlier version. */
 export async function tidy(files: string[]) {
   const cache = await drawer();

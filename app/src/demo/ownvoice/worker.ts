@@ -26,7 +26,7 @@ export type FromWorker =
   | { did: 'begin'; way: number }
   | { did: 'part' | 'voices' }
   | { did: 'sound'; id: number; sound: Float32Array<ArrayBuffer> }
-  /** All of it: seconds of sound, seconds of work (of the busiest, where two do it), and seconds until the first sound. */
+  /** All of it: seconds of sound, seconds of work (of the busiest, where two do it), and seconds until the first sound. `bytes`: the memory for that. */
   | { did: 'say'; id: number; sound: number; work: number; first: number; bytes: number }
   | { did: 'fail'; id?: number; name: string; message: string };
 
@@ -81,7 +81,7 @@ function chance(text: string) {
 }
 
 /** From the one who thinks to the mouth: the next 80 milliseconds, or that this was all. */
-type Thought = { id: number; began: number } & ({ frame: Float32Array; fresh: boolean } | { work: number });
+type Thought = { id: number; began: number } & ({ frame: Float32Array; fresh: boolean } | { work: number; bytes: number });
 
 const clock = () => (performance.timeOrigin + performance.now()) / 1000; // the same in every worker
 let other: MessagePort | undefined;
@@ -104,7 +104,7 @@ function utter(thought: Thought) {
   if (spoken.id !== id) spoken = { id, sound: 0, work: 0, first: 0 };
   if ('work' in thought) {
     if (spoken.sound) rest(id, BEHIND - still);
-    tell({ did: 'say', ...spoken, work: other ? Math.max(spoken.work, thought.work) : spoken.work + thought.work, bytes: model!.bytes });
+    tell({ did: 'say', ...spoken, work: other ? Math.max(spoken.work, thought.work) : spoken.work + thought.work, bytes: other ? model!.bytes + thought.bytes : model!.bytes });
     spoken.id = -1;
     return;
   }
@@ -147,7 +147,7 @@ async function say(id: number, text: string, who: string) {
       since = clock();
     }
   }
-  give({ id, began, work });
+  give({ id, began, work, bytes: model!.bytes });
 }
 
 async function work() {
@@ -164,7 +164,11 @@ async function work() {
     } else {
       const who = toMeet.shift();
       if (!who) break;
-      if (people[who]) memoryOf(who);
+      try {
+        if (people[who]) memoryOf(who);
+      } catch {
+        // No room, say. When they have something to say it is tried again, and then it counts.
+      }
     }
     await breath();
   }

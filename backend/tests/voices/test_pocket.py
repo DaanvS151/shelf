@@ -1,6 +1,7 @@
 """The speech model: what it is given to read and to hear, and once for real when it is there."""
 
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -32,11 +33,33 @@ needs_model = pytest.mark.skipif(not (MODEL / "vocab.json").is_file(), reason="n
         ("Yes. It is here!", ["Yes. It is here!"]),
         ("“Who is it?” she said.", ["“Who is it?” she said."]),
         ("… — !", []),
+        ("Of a sentence, this part,", ["Of a sentence, this part."]),
+        # What the model would babble about.
+        ("Read the Οδύσσεια 😀👍🏽 by Homer.", ["Read the by Homer."]),
+        ("Οδύσσεια 😀", []),
+        ("£5 for naïve Zoë.", ["£5 for naïve Zoë."]),
         ("", []),
     ],
 )
 def test_the_model_gets_whole_sentences(text, said):
     assert passages(text) == said
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        ("Yes: the first is missing.", "Yes, the first is missing."),
+        ("No — it is upstairs; look there.", "No, it is upstairs; look there."),
+        ("Well - who knows?", "Well, who knows?"),
+        ("“Yes”: that is what he said.", "“Yes”, that is what he said."),
+        ("You have: - Emma. - Dune.", "You have, Emma. Dune."),
+        ("It is there. One thing: it is heavy.", "It is there. One thing: it is heavy."),
+        ("At 10:30 we read aloud.", "At 10:30 we read aloud."),
+    ],
+)
+def test_a_short_beginning_gets_a_comma(text, said):
+    """Before another mark the model swallows it, and with it the yes or the no."""
+    assert passages(text) == [said]
 
 
 def test_a_passage_is_said_in_one_go():
@@ -48,9 +71,8 @@ def test_a_long_text_is_said_in_several_parts_and_nothing_is_lost():
     text = "A sentence of some length about books, " * 8 + "and the end. Then " + "x" * 450 + "."
     said = passages(text)
     assert max(map(len, said)) <= 201
-    assert "".join(said).lower().replace(" ", "").replace(".", "") == text.lower().replace(
-        " ", ""
-    ).replace(".", "")
+    marks = re.compile(r"[ .,]")
+    assert marks.sub("", "".join(said).lower()) == marks.sub("", text.lower())
 
 
 def test_a_clip_may_come_from_any_recorder(tmp_path):
@@ -89,6 +111,13 @@ def test_a_long_clip_ends_between_two_words(tmp_path):
     soundfile.write(tmp_path / "vimes.wav", noise, RATE)
     said = np.flatnonzero(clip(tmp_path / "vimes.wav"))
     assert said[-1] / RATE == pytest.approx(15, abs=0.06)
+
+
+def test_of_an_endless_recording_only_the_beginning_is_read(tmp_path, monkeypatch):
+    monkeypatch.setattr("shelf.voices.pocket.MOST_OF_A_FILE", 4)
+    noise = np.random.default_rng(1).normal(0, 0.1, 9 * RATE)
+    soundfile.write(tmp_path / "vimes.wav", noise, RATE)
+    assert len(clip(tmp_path / "vimes.wav")) / RATE == pytest.approx(4.3, abs=0.09)
 
 
 def test_an_answer_has_silence_around_it_and_loses_nothing():

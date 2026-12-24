@@ -271,7 +271,10 @@ def recordings(folder: Path, clips: Path) -> None:
     for key, _, text in re.findall(r"""^    key: '(\w+)',$.*?^    sample: (["'])(.*?)\2,$""", people, re.M | re.S):
         if (file := clips / f"{key}.wav").exists():
             sound = np.concatenate([*speaker.speak(text, speaker.listen(clip(file)))])
-            soundfile.write(APP / f"public/people/{key}.mp3", sound, RATE, **RECORDING)
+            with soundfile.SoundFile(APP / f"public/people/{key}.mp3", "w", RATE, 1, **RECORDING) as recording:
+                # A test looks whether it is still that clip (backend/tests/voices/test_clips.py).
+                recording.comment = f"clip {hashlib.sha256(file.read_bytes()).hexdigest()[:12]}"
+                recording.write(sound)
             print(f"{key} says it in {len(sound) / RATE:.1f} seconds")
 
 

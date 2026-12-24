@@ -25,9 +25,12 @@ interface Line {
   waiting: Float32Array<ArrayBuffer>[];
   /** Pieces that are at the loudspeaker. */
   playing: Set<() => void>;
-  begun?: boolean;
+  /** The moment from which it sounds. */
+  from?: number;
   /** Everything has been made. */
   made?: boolean;
+  /** It never will be: somebody else has to say it, when it is its turn. */
+  lost?: boolean;
   done: (heard: boolean) => void;
 }
 
@@ -46,6 +49,7 @@ export class Speaker {
   /** How many seconds it was quiet before somebody who was asked something began to speak. */
   readonly waits: number[] = [];
   private start = START;
+  private broken = false;
 
   constructor(
     private readonly send: (what: ToWorker) => void,
@@ -61,8 +65,9 @@ export class Speaker {
   say(text: string, who: string): Promise<boolean> {
     return new Promise((done) => {
       const id = ++this.count;
-      this.lines.push({ id, who, text, asked: this.speaking ? undefined : performance.now(), waiting: [], playing: new Set(), done });
-      this.send({ do: 'say', id, text, who });
+      this.lines.push({ id, who, text, asked: this.speaking ? undefined : performance.now(), waiting: [], playing: new Set(), done, lost: this.broken });
+      if (this.broken) this.leave();
+      else this.send({ do: 'say', id, text, who });
     });
   }
 
@@ -71,28 +76,40 @@ export class Speaker {
     this.lines = [];
     this.until = 0;
     this.last = undefined;
-    if (lines.length) this.send({ do: 'stop', id: this.count });
+    if (lines.length && !this.broken) this.send({ do: 'stop', id: this.count });
     for (const line of lines) {
       line.playing.forEach((cut) => cut());
       line.done(true);
     }
   }
 
-  /** It doesn't go any more. What nobody has heard yet, somebody else has to say. */
+  /** Nothing more will be made. What there is, is still heard; the rest somebody else has to say, after that. */
   fail() {
-    const lines = this.lines;
-    this.lines = [];
-    for (const line of lines) {
-      line.playing.forEach((cut) => cut());
-      line.done(Boolean(line.begun)); // half a sentence twice is worse than half a sentence
+    this.broken = true;
+    for (const line of this.lines) {
+      if (line.made) continue;
+      if (line.from !== undefined && line.from <= this.speaker.now) line.made = true; // the same twice is worse than half of it
+      else {
+        line.lost = true;
+        line.waiting = [];
+        line.playing.forEach((cut) => cut());
+        line.playing.clear();
+      }
     }
+    this.play();
+    this.leave();
+  }
+
+  /** Those that are lost and whose turn it is. */
+  private leave() {
+    while (this.lines[0]?.lost) this.lines.shift()!.done(false);
   }
 
   take(what: FromWorker) {
     if (what.did !== 'sound' && what.did !== 'say') return;
     const line = this.lines.find(({ id }) => id === what.id);
     if (what.did === 'say') this.made(what);
-    if (!line) return; // stopped in the meantime
+    if (!line || this.broken) return; // stopped in the meantime
     if (what.did === 'sound') line.waiting.push(what.sound);
     else line.made = true;
     this.play();
@@ -101,12 +118,12 @@ export class Speaker {
   private play() {
     const { speaker } = this;
     for (const line of [...this.lines]) {
-      if (!line.begun) {
+      if (line.lost) return;
+      if (line.from === undefined) {
         if (!line.made && inHand(line) < this.start) return;
-        line.begun = true;
         if (line.asked !== undefined) this.waits.push((performance.now() - line.asked) / 1000);
         const rest = this.last === undefined || this.last === line.who ? 0 : OTHER;
-        this.until = Math.max(speaker.now + 0.02, this.until + rest);
+        line.from = this.until = Math.max(speaker.now + 0.02, this.until + rest);
         this.last = line.who;
       } else if (line.waiting.length && this.until < speaker.now) {
         // It ran out: take the same moment in hand again, or it stumbles at every step.
@@ -132,5 +149,6 @@ export class Speaker {
     if (!line.made || line.waiting.length || line.playing.size || !this.lines.includes(line)) return;
     this.lines.splice(this.lines.indexOf(line), 1);
     line.done(true);
+    this.leave();
   }
 }

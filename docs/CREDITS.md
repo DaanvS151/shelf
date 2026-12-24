@@ -21,4 +21,7 @@ and mpg123 (LGPL).
 
 Each is one clip in `backend/src/shelf/voices/clips`, named after the librarian.
 
-Where each comes from and what its licence allows is written here when it is put there.
+Where it comes from, and what was changed, is here when the clip is there: a line for everybody, or the tests fail.
+
+| Librarian | The voice | Licence | What was changed |
+|---|---|---|---|

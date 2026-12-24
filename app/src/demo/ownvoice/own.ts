@@ -27,6 +27,7 @@ export interface Host {
   isHere: (file: string) => Promise<boolean>;
   lasts: () => Promise<boolean>;
   tidy: (files: string[]) => Promise<void>;
+  forget: (file: string) => Promise<void>;
   can: () => Promise<Can>;
   loudspeaker: () => Loudspeaker & { wake: () => Promise<boolean> };
 }
@@ -37,6 +38,11 @@ const PAUSE = 4000;
 const LITTLE = 4e6; // bytes, no more than a photo: a voice that has changed, not the whole model
 const CHOICE = 'voices';
 const NEWS = 'ownvoice';
+
+const DROPPED = 'The connection dropped. Switch it on again to go on.';
+const DAMAGED = 'A part of the download was damaged. Switch it on to fetch that part again.';
+const FULL = 'Your phone has no memory to spare for this now. Close some apps and try again.';
+const FAILED = 'They can’t start. Switch it on to try again.';
 
 /**
  * What happened, kept with their choices, because nobody who works on this app can hold this phone: whether the app allows
@@ -137,27 +143,38 @@ export class Own {
         answers.push({ did, done: done as (what: FromWorker) => void, fail });
         maker.send(what, give);
       });
+    let dropped = false;
+    const damaged: string[] = [];
+    /** A file that can't be unpacked. */
+    const unless = (...files: File[]) => (error: Error) => {
+      if (error.name === 'TypeError' || error.name === 'SyntaxError') damaged.push(...files.map(({ file }) => file));
+      throw error;
+    };
     try {
       let done = 0;
       const began = Date.now();
       const fetched = async (file: File) => {
-        const data = await this.host.get(file, signal);
+        const data = await this.host.get(file, signal).catch((error: unknown) => {
+          dropped = true;
+          throw error;
+        });
         signal.throwIfAborted();
         if (missing.has(file.file)) this.set({ is: 'fetching', size, done: Math.min(size, (done += file.bytes)) });
         return data;
       };
-      const [engine, known] = [await fetched(quick ? list.engine.quick : list.engine.plain), await fetched(list.known)];
-      const { way } = await ask({ do: 'begin', engine, known }, 'begin', [engine, known]);
+      const program = quick ? list.engine.quick : list.engine.plain;
+      const [engine, known] = [await fetched(program), await fetched(list.known)];
+      const { way } = await ask({ do: 'begin', engine, known }, 'begin', [engine, known]).catch(unless(program, list.known));
       const parts = [...list.parts];
       const some = async () => {
         for (let part; (part = parts.shift()); ) {
           const data = await fetched(part);
-          await ask({ do: 'part', data, at: part.at, sound: part.sound }, 'part', [data]);
+          await ask({ do: 'part', data, at: part.at, sound: part.sound }, 'part', [data]).catch(unless(part));
         }
       };
       await Promise.all([some(), some()]);
       const voices = await fetched(list.voices);
-      await ask({ do: 'voices', data: voices, who: list.voices.who }, 'voices', [voices]);
+      await ask({ do: 'voices', data: voices, who: list.voices.who }, 'voices', [voices]).catch(unless(list.voices));
       signal.throwIfAborted();
       note({ way, stored: await this.host.lasts(), ...(size && { megabytes: short(size / 1e6), fetching: short((Date.now() - began) / 1000) }) });
       void this.host.tidy(files.map(({ file }) => file));
@@ -191,9 +208,10 @@ export class Own {
       if (over()) return;
       const { name, message } = error as Error;
       note({ trouble: `${name}: ${message}`.slice(0, 160) });
-      const refused = name === 'CompileError' || name === 'RangeError' || name === 'LinkError' || name === 'RuntimeError';
-      if (refused) this.give({ is: 'impossible' });
-      else this.off('The connection dropped. Switch it on again to go on.');
+      if (name === 'CompileError' || name === 'LinkError' || name === 'RuntimeError') return this.give({ is: 'impossible' });
+      this.end();
+      await Promise.all(damaged.map((file) => this.host.forget(file)));
+      this.off(dropped ? DROPPED : damaged.length ? DAMAGED : name === 'RangeError' ? FULL : FAILED);
     }
   }
 
@@ -215,8 +233,7 @@ export class Own {
   private end() {
     this.running?.abort();
     this.running = undefined;
-    this.speaker?.fail();
-    this.speaker = undefined;
+    this.speaker?.fail(); // it stays, for what is still to be heard
     this.maker?.end();
     this.maker = undefined;
   }
@@ -254,6 +271,6 @@ export class Own {
   stop() {
     this.round++;
     this.speaker?.stop();
-    if (this.speaker) this.meet();
+    if (this.ready) this.meet();
   }
 }
