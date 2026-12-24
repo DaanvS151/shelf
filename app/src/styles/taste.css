@@ -334,7 +334,8 @@
 }
 .telling__said p {
   margin-top: 2px;
-  font: 450 17.5px/1.5 var(--title);
+  font-size: 17px;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 .facts h2 {
