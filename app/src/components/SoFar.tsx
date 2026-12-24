@@ -1,11 +1,11 @@
 /** How far you are in the story you are reading, and the way to the librarian who tells what came before that. */
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
-import type { Book, Library } from '../data/library';
+import type { Book } from '../data/library';
 import { change } from '../data/store';
 import type { Reading } from '../data/types';
 import { nameOf, useRoom } from '../lib/persona';
-import { isUnderway, storyQuestions } from '../lib/story';
+import { canCatchUp, isUnderway, WHERE_WAS_I } from '../lib/story';
 import { capital } from '../lib/text';
 import { Link } from './Bits';
 import { Sheet } from './Sheet';
@@ -54,7 +54,7 @@ function Say({ reached = '', onSave, onClose }: { reached?: string; onSave: (rea
           autoComplete="off"
           enterKeyHint="done"
         />
-        <p className="hint">Or say what has just happened. {capital(nameOf(room))} can then tell you who is who and what came before, and nothing that is still to come.</p>
+        <p className="hint">Or say what has just happened. {capital(nameOf(room))} can then tell you who is who and what came before. That is from memory, so a detail can be wrong.</p>
         <button className="button" disabled={!text.trim()}>
           Save
         </button>
@@ -68,35 +68,31 @@ function Say({ reached = '', onSave, onClose }: { reached?: string; onSave: (rea
   );
 }
 
-const askAbout = (book: Book, question: string) => `/ask?about=${encodeURIComponent(`book:${book.work.id}`)}&q=${encodeURIComponent(question)}`;
-
-/** On the page of the book: "Where was I?", and of a later volume "What happened before this one?". */
-export function StoryChips({ library, book }: { library: Library; book: Book }) {
-  const questions = storyQuestions(library, book);
-  if (!questions.length) return null;
+/** The question itself, once it is known how far you are. */
+function Ask({ book, className }: { book: Book; className?: string }) {
+  if (!canCatchUp(book)) return null;
   return (
-    <div className="chips storychips">
-      {questions.map((question) => (
-        <Link key={question} to={askAbout(book, question)}>
-          {question}
-        </Link>
-      ))}
-    </div>
+    <Link className={className} to={`/ask?about=${encodeURIComponent(`book:${book.work.id}`)}&q=${encodeURIComponent(WHERE_WAS_I)}`}>
+      {WHERE_WAS_I}
+    </Link>
   );
 }
 
-/** Under a book you are reading in a list: how far you are, and "Where was I?" once that is known. */
-export function Bookmark({ library, book }: { library: Library; book: Book }) {
+/** On the page of the book, under the dates. */
+export const StoryChip = ({ book }: { book: Book }) =>
+  canCatchUp(book) && (
+    <div className="chips storychips">
+      <Ask book={book} />
+    </div>
+  );
+
+/** Under a book you are reading in a list. */
+export function Bookmark({ book }: { book: Book }) {
   if (!isUnderway(book)) return null;
-  const [question] = book.mine!.reached ? storyQuestions(library, book) : [];
   return (
     <div className="bookmark">
       <Reached mine={book.mine!} />
-      {question && (
-        <Link className="textlink" to={askAbout(book, question)}>
-          {question}
-        </Link>
-      )}
+      <Ask book={book} className="textlink" />
     </div>
   );
 }

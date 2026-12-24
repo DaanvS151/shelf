@@ -440,12 +440,12 @@ function Front({ library }: { library: Library }) {
               const out = aside.find((copy) => book.copies.includes(copy));
               return out ? (
                 <AsideRow key={book.work.id} library={library} copy={out}>
-                  <Bookmark library={library} book={book} />
+                  <Bookmark book={book} />
                 </AsideRow>
               ) : (
                 <li key={book.work.id} className="volume">
                   <BookRow book={book} />
-                  <Bookmark library={library} book={book} />
+                  <Bookmark book={book} />
                 </li>
               );
             })}

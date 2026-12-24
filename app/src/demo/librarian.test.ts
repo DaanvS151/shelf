@@ -367,12 +367,11 @@ describe('a talk', () => {
 
   it('is told how to tell the story only when they ask for it', async () => {
     const asked = claude(() => ['Yes.']);
-    const told = { ...prompts, reminder: '(Between us.)', story: { here: '(Up to where they are.)', before: '(Before this one.)' } };
-    const say = (text: string, story?: string) => new Response(ask({ text, story, conversation: 't21' }, home(), told)).text();
-    await say('Where was I?', 'here');
-    await say('And before?', 'before');
+    const told = { ...prompts, reminder: '(Between us.)', story: '(Up to where they are.)' };
+    const say = (text: string, story?: boolean) => new Response(ask({ text, story, conversation: 't21' }, home(), told)).text();
+    await say('Where was I?', true);
     await say('Thank you');
-    expect(asked.map((turns) => turns.at(-1)!.content)).toEqual(['(Between us.)\n\n(Up to where they are.)\n\nWhere was I?', '(Between us.)\n\n(Before this one.)\n\nAnd before?', '(Between us.)\n\nThank you']);
+    expect(asked.map((turns) => turns.at(-1)!.content)).toEqual(['(Between us.)\n\n(Up to where they are.)\n\nWhere was I?', '(Between us.)\n\nThank you']);
   });
 
   it('knows after a reload what the last questions were about', async () => {

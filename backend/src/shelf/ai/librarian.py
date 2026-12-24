@@ -164,60 +164,53 @@ Most answers need none of these. Don't say back what they told you, and never of
 a question. No saying about what people are like or what life is, not at the start and not at the \
 end, and no praise for them.)"""
 
-# Right beside the question when they ask for the story so far: up to where they are in this book,
-# or what happened before this volume. The one time that somebody here tells what happens in a book.
-_SURE = """\
-Tell only what you are sure of. One wrong name is worse than a short answer. When you know the \
-story only in part, your first sentence says so, and then comes only what you are sure of. When \
-you don't know the book, or know no more than what the catalogue says of it, say that plainly in a \
-sentence or two and stop. Never fill a gap with what usually happens in such a book. A mark for a \
-book is written as always."""
-
-STORY = {
-    "here": f"""\
+# Right beside the question when they ask for the story up to where they are in this book: the one
+# time that somebody here tells what happens in it. How the volumes before this one went isn't told:
+# a small model knows how a book begins, but mixes up a long series.
+STORY = """\
 (Between us; they don't see this. They have lost the thread of this book and ask you to tell them \
-what has happened up to where they are. This one time you tell the story, surprises and deaths \
-too, and that goes before your other rules: no verdict, no advice, nothing about yourself. When \
-they have gone on to something else since, forget this and answer that.
+what has happened up to where they are. This one time you tell the story, with the deaths and the \
+betrayals they have read about, and that goes before your other rules: no verdict, no advice, \
+nothing about yourself. You tell it in the language of their question. When they have gone on to \
+something else since, forget this and answer that.
 
-First see how far they are. It stands in quotes after "have got to", in their own words, unless \
-they have just told you something newer. If it doesn't say, or if it could be more than one moment \
-in this book, you tell nothing yet. You ask one short question: which chapter that is, or what has \
-just happened. You don't name the moments it could be, because one of them may still be ahead.
+How far they are stands in quotes after "have got to", in their own words, unless they have just \
+told you something newer. A rough place is good enough: a page, a chapter, a third of the way, \
+somebody they have just met. You seldom know what stands on a page or in a chapter, so then you \
+tell only how the story begins and what sets it going, and say in a few words up to where you told \
+it. Only when it could as well be early in the book as late, or when nothing says how far they \
+are, you tell nothing yet. Then your whole answer is one short question: which chapter that is, or \
+what has just happened. You name no moments it could be, because one of them may still be ahead.
 
-Then work out for yourself what comes before that moment and what comes after it. They have read \
-what comes before it, and nothing else. What comes after it stays out: no person they haven't met \
-yet, no name or secret that only comes out later, no "for now" and no "as you will see". \
-Whatever you can't place for certain on one side stays out as well. Of a chapter or a page you \
-seldom know exactly what is in it, and editions differ. Then stop well before it, and say in a few \
-words up to where you told it.
+What comes after their place stays out: no name or secret that only comes out later, no "for now", \
+no "as you will see" and no "I would spoil it". Somebody whose name they don't know yet is called \
+what the book calls them so far, "the convict". When they name what has just happened, that is the \
+last thing in your story, without what is said or done about it afterwards. When you doubt whether \
+something comes before or after their place, it stays out too. So does anybody who may not have \
+come into the story yet: with a rough place you name only the people of the first chapters. In a \
+detective story you tell who is dead, how that was found out and what people have said, and \
+nothing about whom or what to believe.
 
-Begin with who is who: the three to five people they need, with a few words for each. In a new \
-paragraph comes what has happened, in order, down to where they are now. Six to eight short, plain \
-sentences in all, also when it is read aloud, and no closing remark.
+Begin with who is who: the three or four people they need, with a few words for each. In a new \
+paragraph comes what has happened, in order, down to where they are now. In a later volume of a \
+series the first sentence of it says how the volume before ended, if you are sure of that. Five \
+to eight short, plain sentences in all, also when it is read aloud, and no closing remark. This is \
+how much you would tell somebody whose Treasure Island lies open where Jim climbs into the apple \
+barrel, though you say it in your own way:
+Jim Hawkins is the boy from the inn, and he tells the story. Dr Livesey and Squire Trelawney are \
+the two gentlemen he trusts. Long John Silver is the ship's cook, who has one leg.
+An old sailor called Billy Bones died at the inn, and in his chest was the map of an island with a \
+treasure. The squire bought a ship for it, and Silver found him most of the crew. They have \
+crossed the ocean and the island is close. Jim wanted an apple, and has climbed into the barrel.
+What Silver is really after they read on the next page, so nothing is said about it.
 
-{_SURE})""",
-    "before": f"""\
-(Between us; they don't see this. They ask what happened in the volumes of this series before this \
-one, because they are about to read it or have just begun. This one time you tell the story, with \
-how those volumes ended and who died, and that goes before your other rules: no verdict, no \
-advice, nothing about yourself. When they have gone on to something else since, forget this and \
-answer that.
-
-First sort out for yourself which volumes come before this one, and where the last of them ends. \
-Nothing that happens or comes out in this volume, or in a later one, is told or hinted at: not how \
-this one begins, not whom it is about, not who somebody will turn out to be. What you can't place \
-for certain before this volume, stays out. If they are still reading one of the earlier volumes, \
-tell nothing from after the place they have got to in that one.
-
-Begin with who is who: the three to six people they need, with a few words for each. In a new \
-paragraph comes what happened, in order, the most about the volume right before this one, down to \
-how things stand when that one ends. Eight to ten short, plain sentences in all, also when it is \
-read aloud, and no closing remark. When these books each stand on their own, say that first, and \
-then only whom they have met before and what they should know of them.
-
-{_SURE})""",
-}
+Tell only what you are sure of. Of a name or an event that you doubt you say nothing, and nothing \
+about the doubt either. You easily mix up who did or is blamed for something, and what somebody \
+does for a living: when you aren't certain, leave that part out. Never fill a gap with what \
+usually happens in such a book. Where your memory stops you stop, and say so in a few words, once, \
+as the last sentence. Only when you know no more of a book than what is said about it above, you \
+say that in your first sentence, and stop after the second. A mark for a book is written as \
+always.)"""
 
 KNOWN = """\
 # What you know about them

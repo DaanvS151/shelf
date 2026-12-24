@@ -12,7 +12,7 @@ import { noteDown, takenBack, type Note, type Told } from './noting';
 import { persona, personaOf, type Persona } from './persona';
 import { shrink } from './photo';
 import { leaveInBook } from './slips';
-import { storyIn } from './story';
+import { asksForStory } from './story';
 import { subject } from './subject';
 import { earlierTalk, fileTalk } from './talks';
 import { turnsOf } from './turns';
@@ -418,7 +418,7 @@ export class Conversation {
         persona: room.map((p) => p.key).join(','),
         screen: [tells, unanswered(open), writtenOn(past.findLast((e) => e.said.length)), takenBack(library(), past.flatMap((e) => e.said))].filter(Boolean).join('\n'),
         clock: new Date().toTimeString().slice(0, 5),
-        story: storyIn([...past, { heard: text, about, said: [] }]),
+        story: asksForStory([...past, { heard: text, about, said: [] }]),
         // For a server that wasn't there, or has been started again since. The book club only knows it from this.
         before: past.length ? JSON.stringify(past.filter((e) => e.said.length).slice(-BEFORE).map((e) => ({ front: this.screen(e.about).tells.split('\n', 1)[0], heard: heardIn(e), said: e.said.map(({ who, to, text: words }) => ({ who, to, text: words })) }))) : undefined,
       };

@@ -75,7 +75,7 @@ describe('a talk', () => {
       await says(answer);
       await ends();
     }
-    expect(asked.map((question) => question.story)).toEqual([undefined, 'here', 'here', undefined]);
+    expect(asked.map((question) => question.story)).toEqual([false, true, true, false]);
   });
 
   it('is still there after a reload, also a question that was on its way', async () => {

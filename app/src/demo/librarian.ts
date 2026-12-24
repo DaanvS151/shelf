@@ -34,8 +34,8 @@ export interface Prompts {
   guestManners: string;
   /** Right beside each question: how to put a book on the wish list. */
   reminder: string;
-  /** The same for a question about the story: up to where they are, or before this volume. A library published before there was any has none. */
-  story?: Record<string, string>;
+  /** The same for a question about the story up to where they are. A library published before there was any has none. */
+  story?: string;
   /** What is known about the person who asks, and how to use it. A library published before there was any has none. */
   known?: string;
   nothingKnown?: string;
@@ -424,8 +424,8 @@ export interface Asked {
   others?: string;
   thought?: string;
   since?: string;
-  /** They ask for the story (lib/story.ts). */
-  story?: string;
+  /** They ask for the story up to where they are (lib/story.ts). */
+  story?: boolean;
   /** What was said earlier, for when it isn't known here. */
   before?: string;
 }
@@ -545,7 +545,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   // It counts most right beside the question, and only for this one.
   const last = turns[turns.length - 1];
-  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short, asked.story && prompts.story?.[asked.story]].filter(Boolean).map((text) => `${text}\n\n`);
+  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short, asked.story && prompts.story].filter(Boolean).map((text) => `${text}\n\n`);
   last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${between.join('')}${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },

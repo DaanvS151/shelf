@@ -11,7 +11,7 @@ import { within, type Book, type Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
 import { keep, onForgetPerson } from './keep';
 import { firstOf, ornamentsOn } from './ornaments';
-import { storyQuestions } from './story';
+import { canCatchUp, WHERE_WAS_I } from './story';
 import { whatIs } from '../twin/decor/kinds';
 import { brief, capital } from './text';
 import type { Route } from './router';
@@ -115,7 +115,7 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
   const first = state?.status === 'reading' ? 'Is it worth finishing?' : state?.status === 'read' ? 'Did you like it too?' : 'Would I like it?';
   return {
     key, book, title: work.title, line: book.byline,
-    questions: [...storyQuestions(library, book), 'What do you think of it?', first, 'What should I read after this?'],
+    questions: [...(canCatchUp(book) ? [WHERE_WAS_I] : []), 'What do you think of it?', first, 'What should I read after this?'],
     is: `the book ${named(book)}`,
     far: state?.status === 'reading' && state.reached ? `They are reading it, and have got to "${quoted(state.reached)}".` : undefined,
     more: [

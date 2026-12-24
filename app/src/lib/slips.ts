@@ -9,7 +9,7 @@ import { mayComeOut, now } from '../data/changes';
 import { change } from '../data/store';
 import type { Id, KeptTalk, Slip } from '../data/types';
 import { keep } from './keep';
-import { storyIn, storyTitle } from './story';
+import { asksForStory, storyTitle } from './story';
 import type { Exchange } from './talk';
 
 const SOON = 1200; // they look at the shelf first
@@ -97,7 +97,7 @@ export function leaveInBook(library: Library, talk: Exchange[]) {
     .filter((e) => e.about === about && e.said.length)
     .map(({ heard, slip, said }) => ({ heard, ...(slip && { slip }), said: said.map(({ who, to, text }) => ({ who, ...(to && { to }), text })) }));
   const before = library.data.slips?.find((s) => s.copy === copy.id && s.talk && s.state !== 'away')?.talk?.filter((e) => !fresh.some((f) => f.heard === e.heard)) ?? [];
-  const story = talk.map((_, n) => storyIn(talk.slice(0, n + 1))).findLast(Boolean);
-  const outside = story ? storyTitle(story, library.reading(about!.slice(5))?.reached) : last.text;
+  const story = talk.some((_, n) => asksForStory(talk.slice(0, n + 1)));
+  const outside = story ? storyTitle(library.reading(about!.slice(5))?.reached) : last.text;
   void change({ kind: 'keep_talk', copy: copy.id, who: last.who, text: firstWords(outside), talk: [...before, ...fresh].slice(-KEPT) });
 }

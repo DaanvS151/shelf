@@ -11,7 +11,7 @@ import uuid
 from collections import OrderedDict
 from collections.abc import AsyncIterable, AsyncIterator, Iterator
 from dataclasses import dataclass, field
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 import httpx
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -185,16 +185,16 @@ async def ask(
     others: Annotated[str, Form(max_length=120)] = "",
     thought: Annotated[str, Form(max_length=600)] = "",
     since: Annotated[str, Form(max_length=4000)] = "",
-    story: Annotated[Literal["", "here", "before"], Form()] = "",
+    story: Annotated[bool, Form()] = False,
     before: Annotated[str, Form(max_length=60_000)] = "",
     photo: Annotated[list[UploadFile] | None, File()] = None,
 ) -> StreamingResponse:
     """Talk to the librarian. ``screen`` tells what they have in front of them (see the app's
     ``lib/subject.ts``), so "this" is about that. In the book club ``others`` sit with the one who
     answers, ``thought`` is what that one made of the book, and ``since`` what happened between
-    them before (see ``shelf.ai.club``). ``story`` is set when they ask what has happened: ``here``,
-    up to where they are in this book, or ``before`` this volume. ``before`` is what was said
-    earlier, as the phone kept it, for a server that has forgotten it. Answers as lines of JSON:
+    them before (see ``shelf.ai.club``). ``story`` is set when they ask what has happened up
+    to where they are in this book. ``before`` is what was said earlier, as the phone kept it, for
+    a server that has forgotten it. Answers as lines of JSON:
 
     ``{"text"}`` as it is written, ``{"book"}`` right after a book is named (``{"wish"}`` when it
     isn't in the house, with ``put`` or ``off`` when the librarian changes the wish list;
@@ -244,7 +244,7 @@ async def ask(
         *([here] if (here := perhaps_here(edition.view, talk.numbers, text)) else []),
         REMINDER,
         *([club.SHORT] if deps.club else []),
-        *([STORY[story]] if story else []),
+        *([STORY] if story else []),
         text.strip() or "What book is this? Tell me about it.",
         *pictures,
     ]
@@ -457,7 +457,7 @@ def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
                 part.content = [
                     "(a photo they showed earlier)" if isinstance(c, BinaryContent) else c
                     for c in content
-                    if not (isinstance(c, str) and c in (REMINDER, club.SHORT, *STORY.values()))
+                    if not (isinstance(c, str) and c in (REMINDER, club.SHORT, STORY))
                 ]
     return messages
 

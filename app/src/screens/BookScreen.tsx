@@ -14,7 +14,7 @@ import { PlacePhoto } from '../components/PlacePhoto';
 import { ReadWhen } from '../components/ReadWhen';
 import { Sheet } from '../components/Sheet';
 import { SlipsInBook } from '../components/Slips';
-import { Reached, StoryChips } from '../components/SoFar';
+import { Reached, StoryChip } from '../components/SoFar';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
@@ -456,7 +456,7 @@ function Yours({ library, book }: { library: Library; book: Book }) {
           {isUnderway(book) && <Reached mine={mine} />}
         </div>
       )}
-      <StoryChips library={library} book={book} />
+      <StoryChip book={book} />
       {open && (
         <>
           <div className="stars" role="group" aria-label="Your rating">

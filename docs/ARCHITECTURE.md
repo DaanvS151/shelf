@@ -418,15 +418,21 @@ removed under More, "What your librarians know", which is also the way to the ro
 
 **The story so far.** Nobody here tells how a book ends. There is one exception, for a story you are
 in the middle of: "Where was I?" is answered with who is who and what has happened up to where you
-are, and "What happened before this one?" with the volumes before a later one. How far you are is in
-the first line about the book on the screen, in the catalogue and in what they know about you, so
-they keep to it in every talk. The app hears in the words that somebody asks for the story
-([`lib/story.ts`](../app/src/lib/story.ts)) and says so with the question; only then does the model
-get `STORY` ([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)), right beside it. When a
-librarian first asks where you are, your answer still counts as the same question. In the book club
-one of them tells it and the others leave it at that. The slip that keeps such a talk says on the
-outside only that it is the story so far, because somebody else in the house may still have to read
-that book.
+are. How far you are is in the first line about the book on the screen, in the catalogue and in what
+they know about you, so they keep to it in every talk. The app hears in the words that somebody asks
+for the story ([`lib/story.ts`](../app/src/lib/story.ts)) and says so with the question; only then
+does the model get `STORY` ([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)), right beside
+it. When a librarian first asks where you are, your answer still counts as the same question. In the
+book club one of them tells it and the others leave it at that. The slip that keeps such a talk says
+on the outside only that it is the story so far, because somebody else in the house may still have to
+read that book.
+
+It is told from memory, and a small model remembers how a book begins far better than how it goes on.
+Of 32 trial answers about 16 books, four had a fact wrong and four told a little too much, so the app
+says beforehand that a detail can be wrong. What happened in the volumes *before* one isn't offered:
+a third of those answers were wrong, and the rest hardly said anything. Letting the model search the
+web for the plot first took up to a minute and gave other mistakes. Whoever wants to add it, needs a
+better model for it, or texts about each volume that somebody has checked.
 
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
 more; `paces` in the model configuration says how that is done for each model. If an answer fails
