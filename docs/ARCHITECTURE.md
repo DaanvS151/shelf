@@ -333,6 +333,14 @@ number on the phone, go into a list, and are sent in order. If the answer got lo
 again, and the server, which remembers the numbers, does nothing the second time. When the server
 refuses something, the app says why and lets that change go.
 
+**When you read a book** is a day, a month, a year or "long ago" ([`lib/reading.ts`](../app/src/lib/reading.ts)).
+The app fills in today only for what happens today: starting on a book, and finishing one you were
+reading. What was marked as read in any other way, also before there were dates, has none until you
+give one. Putting a book back that you are reading asks once whether you have finished it.
+
+**A removed book** stays in the snapshot under `removed`, and *Off the shelves* lists it with a button
+to put it back. Not what a closer photo showed to be misread, nor a book that was bought again.
+
 **Pictures** are fetched in the size the screen needs and kept, up to 6000 of them. The app itself
 is kept as well. A new version is fetched in the background, after which the app reloads itself
 once.
@@ -883,6 +891,10 @@ reads more carefully.
 - Before writing, the page looks what is there and puts its own changes on top. Two phones or two
   tabs don't undo each other. The save before it stays until the new one is complete. An answer that
   claude.ai gives from its cache doesn't count: it may say that there is nothing where there is.
+- Nobody has a name there until they say what they are called, under *People and phones* or in the round
+  through their books: the copy was published by one person and is opened by others too.
+- A removed book is kept with its place and its volumes. One that went before that list was kept is
+  known from the log, and comes from the copy the page began with.
 - Spines cut out of new photos are large on the phone and small with the account.
 - An unfinished scan goes on after a reload. A photo that wasn't read yet is kept for a day, in a
   document of its own ([`demo/aside.ts`](../app/src/demo/aside.ts)). A scan that is open on two

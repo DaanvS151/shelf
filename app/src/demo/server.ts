@@ -85,6 +85,8 @@ async function start(): Promise<Server> {
   const views = open('./data/views.bin').catch(missed('the pictures of the rooms'));
   const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra'), views]);
   stock(extra.apart);
+  // It was published by one of them and is opened by others too. Whoever this is hasn't said so yet.
+  base.people = base.people.map((p) => (p.id === base.me ? { ...p, name: '' } : p));
   let quiet = true;
   let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];
@@ -134,16 +136,18 @@ async function start(): Promise<Server> {
  * lost gives way to the one the book had at home, and one that is still on its way is left out:
  * then the screens draw the book with its title.
  */
-function visible({ base, shelf, views }: Server): Snapshot {
+function visible({ base, shelf, views, log }: Server): Snapshot {
   const { data } = shelf;
   if (view?.of === data && view.arrived === arrived) return view.data;
   const home = new Map(base.items.flatMap((i) => [[i.id, i.image], [i.copy, i.image]]));
   const here = (...names: (string | undefined)[]) => names.find((name) => name && pictureData(name));
+  const removals = log.flatMap(({ at, body }) => ((body as Partial<Op> | undefined)?.kind === 'remove' ? [{ copy: (body as { copy: Id }).copy, at }] : []));
   view = {
     of: data,
     arrived,
     data: {
       ...data,
+      removed: shelf.removed(removals).map((r) => ({ ...r, cover: here(r.cover) })),
       works: data.works.map((w) => (w.cover && !here(w.cover) ? { ...w, cover: undefined } : w)),
       copies: data.copies.map((c) => ({ ...c, spine: here(c.spine, home.get(c.id)), front: here(c.front), art: c.art && here(c.art.spine) ? c.art : undefined })),
       items: data.items.map((i) => ({ ...i, image: here(i.image, home.get(i.copy ?? i.id)) })),
@@ -195,7 +199,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   const body = typeof init.body === 'string' ? (JSON.parse(init.body) as Raw) : {};
   const file = (name: string) => (form?.get(name) instanceof Blob ? (form.get(name) as Blob) : undefined);
   const word = (name: string) => (typeof form?.get(name) === 'string' ? (form.get(name) as string) : undefined);
-  const me = library.data.people.find((p) => p.id === library.data.me)?.name;
+  const me = library.data.people.find((p) => p.id === library.data.me)?.name || undefined;
   const now = new Date().toISOString();
   const note = (copy: Id, kind: string, extra: Partial<Event> = {}) => {
     const item = shelf.library.data.items.find((i) => i.copy === copy);
@@ -244,7 +248,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       location.reload();
       return new Promise(() => undefined);
     case 'GET devices':
-      return json([{ id: 'this', name: deviceName(), person: me ?? 'You', kind: 'device', since: library.data.generated, this: true }] satisfies Device[]);
+      return json([{ id: 'this', name: deviceName(), person: me ?? '', kind: 'device', since: library.data.generated, this: true }] satisfies Device[]);
     case 'DELETE devices':
     case 'POST links':
     case 'POST tokens':

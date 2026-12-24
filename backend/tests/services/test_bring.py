@@ -298,6 +298,18 @@ def test_what_changed_here_since_stays_and_is_told(home, preview):
     assert whole(home) == before
 
 
+def test_when_a_book_was_read_comes_along(home, preview):
+    me = str(home.user)
+    beloved, trial = home.copy("Beloved")["work"], home.copy("The Trial")["work"]
+    read = {"user": me, "status": "read"}
+    preview.change("states", f"{me}/{beloved}", **read, work=beloved, finished="2019-05")
+    preview.change("states", f"{me}/{trial}", **read, work=trial)  # from before there were dates
+    assert preview.bring() == Brought(["2 books read, rated or written about"], [])
+    states = {s["work"]: s for s in home.see()["states"]}
+    assert states[beloved]["finished"] == "2019-05"
+    assert states[trial] == {**read, "work": trial}
+
+
 def test_trying_changes_nothing(home, preview):
     preview.add_book("Emma", "Jane Austen")
     before = home.see()

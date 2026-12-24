@@ -24,6 +24,18 @@ export interface Snapshot {
   slips?: Slip[];
   /** Only of the person who asks. A library kept from before they were there has none. */
   memories?: Memory[];
+  /** The last one first. A library kept from before they were listed has none. */
+  removed?: Removed[];
+}
+
+/** A book that somebody took out of the library, and can still put back. */
+export interface Removed {
+  /** Its copy. */
+  id: Id;
+  title: string;
+  by?: string;
+  cover?: string;
+  at?: string;
 }
 
 /** One plain fact that the librarians know about this person. */
@@ -253,6 +265,9 @@ export interface Reading {
   status?: ReadStatus;
   rating?: number;
   notes?: string;
+  /** When they began and finished it, as far as they know: a day, a month or a year, or that it was long ago (lib/reading.ts). */
+  begun?: string;
+  finished?: string;
 }
 
 export interface Wish {
@@ -277,7 +292,7 @@ export type Op = { id: Id; at: string } & (
   | { kind: 'copy_notes'; copy: Id; notes: string }
   | { kind: 'correct'; copy: Id; book: Record<string, unknown> }
   | { kind: 'add_book'; book: Record<string, unknown>; shelf?: Id }
-  | { kind: 'reading'; work: Id; status?: ReadStatus; rating?: number; notes?: string }
+  | { kind: 'reading'; work: Id; status?: ReadStatus; rating?: number; notes?: string; /** Empty: not known. */ begun?: string; finished?: string }
   | { kind: 'wish'; title: string; authors?: string[]; series?: Id; note?: string; book?: Record<string, unknown> }
   | { kind: 'unwish'; wish: Id }
   | { kind: 'rename_room'; room: Id; name: string }
@@ -292,6 +307,8 @@ export type Op = { id: Id; at: string } & (
   /** Something the librarians know about this person. The same memory again: in other words, or back after it was forgotten. */
   | { kind: 'remember'; memory: Id; text: string; by?: string }
   | { kind: 'forget'; memory: Id }
+  /** What the person who uses this phone is called. */
+  | { kind: 'my_name'; name: string }
 );
 
 type WithoutStamp<T> = T extends unknown ? Omit<T, 'id' | 'at'> : never;

@@ -16,6 +16,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from shelf.db.models import (
+    AppUser,
     ClientOp,
     Compartment,
     Copy,
@@ -23,6 +24,7 @@ from shelf.db.models import (
     EventKind,
     Loan,
     LocationEvent,
+    Membership,
     Memory,
     Placement,
     ReadStatus,
@@ -131,12 +133,20 @@ class AddBook(_Op):
     shelf: uuid.UUID | None = None
 
 
+# As far as somebody knows: a day, a month, a year, or that it was long ago. Empty clears it.
+type ReadOn = Annotated[
+    str, Field(pattern=r"^(\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?|long ago)?$")
+]
+
+
 class Reading(_Op):
     kind: Literal["reading"]
     work: uuid.UUID
     status: ReadStatus | None = None
     rating: int | None = Field(default=None, ge=0, le=5)  # 0 clears it
     notes: str | None = Field(default=None, max_length=10000)
+    begun: ReadOn | None = None
+    finished: ReadOn | None = None
 
 
 class Wish(_Op):
@@ -238,6 +248,13 @@ class Forget(_Op):
     memory: uuid.UUID
 
 
+class MyName(_Op):
+    """What the person who sends this is called."""
+
+    kind: Literal["my_name"]
+    name: Name
+
+
 type AnyOp = Annotated[
     TakeOut
     | Lend
@@ -259,7 +276,8 @@ type AnyOp = Annotated[
     | SlipIs
     | KeepTalk
     | Remember
-    | Forget,
+    | Forget
+    | MyName,
     Field(discriminator="kind"),
 ]
 OPS: TypeAdapter[AnyOp] = TypeAdapter(AnyOp)
@@ -573,6 +591,20 @@ class _Applier:
             state.rating = op.rating or None
         if op.notes is not None:
             state.notes = op.notes.strip() or None
+        if op.begun is not None:
+            state.begun = op.begun or None
+        if op.finished is not None:
+            state.finished = op.finished or None
+
+    def _my_name(self, op: MyName) -> None:
+        others = self.db.scalars(
+            select(AppUser)
+            .join(Membership, Membership.user_id == AppUser.id)
+            .where(Membership.library_id == self.library_id, AppUser.id != self.user_id)
+        )
+        if any(fold(p.display_name) == fold(op.name) for p in others):
+            raise ScanError(f"There is already somebody called {op.name} here")
+        self.db.get_one(AppUser, self.user_id).display_name = op.name
 
     def _wish(self, op: Wish) -> dict[str, Any]:
         work_id = None

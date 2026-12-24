@@ -53,6 +53,7 @@ describe('what somebody changed', () => {
       op({ kind: 'wish', title: 'The Dispossessed' });
       op({ kind: 'slip', slip: 's1', state: 'away' });
       op({ kind: 'reading', work: 'stoner', status: 'not_for_me' });
+      op({ kind: 'my_name', name: 'Anna' });
       op({ kind: 'remember', memory: 'm1', text: 'Reads in bed', by: 'nell' });
       op({ kind: 'remember', memory: 'm2', text: 'Likes short books' });
       op({ kind: 'forget', memory: 'm2' });
@@ -63,7 +64,7 @@ describe('what somebody changed', () => {
     });
     const again = applied(base, kept);
     const plain = (list: unknown[] = []) => list.map((e) => JSON.stringify(e)).sort();
-    for (const list of ['rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories'] as const) {
+    for (const list of ['people', 'removed', 'rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories'] as const) {
       expect(plain(again[list]), list).toEqual(plain(now[list]));
     }
     for (const shelf of shelves) expect(standing(again, shelf), shelf).toEqual(standing(now, shelf));

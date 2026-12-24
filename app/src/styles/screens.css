@@ -1135,6 +1135,20 @@ svg.opinion,
   display: flex;
   margin: 10px -9px 12px;
 }
+.readwhen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+}
+.readwhen svg {
+  width: 16px;
+  height: 16px;
+}
+.readwhen + .stars {
+  margin-top: 0;
+}
 .stars button {
   padding: 9px;
   color: var(--ink-2);

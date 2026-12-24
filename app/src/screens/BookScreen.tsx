@@ -11,6 +11,7 @@ import { Held } from '../components/Held';
 import { isThere, Neighbours } from '../components/Neighbours';
 import { PlaceLink } from '../components/PlaceLink';
 import { PlacePhoto } from '../components/PlacePhoto';
+import { ReadWhen } from '../components/ReadWhen';
 import { Sheet } from '../components/Sheet';
 import { SlipsInBook } from '../components/Slips';
 import { Spine } from '../components/Spine';
@@ -20,7 +21,8 @@ import { change } from '../data/store';
 import { heldIn } from '../data/types';
 import type { Candidate, Copy, Id, Item, ReadStatus, Series, Work } from '../data/types';
 import { useLoad } from '../lib/hooks';
-import { borrowers, lendTo, putBack, putOn } from '../lib/placing';
+import { borrowers, lendTo, putBack, putOn, takeOut } from '../lib/placing';
+import { saying } from '../lib/reading';
 import { go, goBack } from '../lib/router';
 import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from '../lib/text';
 import { writtenBy } from '../lib/written';
@@ -153,7 +155,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
                 Put it on a shelf
               </button>
             ) : copy.status === 'on_shelf' ? (
-              <button type="button" onClick={() => undoable('Off the shelf', { kind: 'take_out', copy: copy.id }, { kind: 'put_back', copy: copy.id })}>
+              <button type="button" onClick={() => takeOut(library, copy)}>
                 <ArrowUpFromLine aria-hidden />
                 Take out
               </button>
@@ -412,12 +414,13 @@ function Yours({ library, book }: { library: Library; book: Book }) {
             key={status}
             type="button"
             aria-pressed={(mine?.status ?? 'unread') === status}
-            onClick={() => void change({ kind: 'reading', work, status })}
+            onClick={() => void change({ kind: 'reading', work, ...saying(mine, status) })}
           >
             {label}
           </button>
         ))}
       </div>
+      {(mine?.status === 'read' || mine?.status === 'reading') && <ReadWhen mine={mine} />}
       <div className="stars" role="group" aria-label="Your rating">
         {[1, 2, 3, 4, 5].map((n) => (
           <button

@@ -1,7 +1,7 @@
 /** Shows a change at once, before the server has heard of it. The next snapshot replaces this. */
 import { sizeOf } from '../lib/geometry';
 import { words } from './library';
-import type { Copy, Id, Item, Memory, Op, Slip, Snapshot, Unit } from './types';
+import type { Copy, Id, Item, Memory, Op, Removed, Slip, Snapshot, Unit } from './types';
 
 const swap = <T>(list: T[], match: (x: T) => boolean, change: (x: T) => T) => list.map((x) => (match(x) ? change(x) : x));
 
@@ -46,6 +46,16 @@ function place(data: Snapshot, copy: Id, shelfId: Id): Snapshot {
   };
   return { ...data, items: [...data.items.filter((i) => i !== current), item] };
 }
+
+/** What the list of removed books says about a copy that is still here. */
+export function asRemoved({ copies, works, authors }: Snapshot, id: Id, at?: string): Removed[] {
+  const copy = copies.find((c) => c.id === id);
+  const work = works.find((w) => w.id === copy?.work);
+  if (!copy || !work) return [];
+  const names = (work.authors ?? []).flatMap((a) => authors.find((b) => b.id === a)?.name ?? []);
+  return [{ id, title: work.title, by: names.join(', ') || undefined, cover: copy.front ?? work.cover, at }];
+}
+const without = (removed: Removed[] = [], copy: Id) => removed.filter((r) => r.id !== copy);
 
 /** The time here, with how far that is from UTC: a book lent just after midnight was lent today. */
 export function now(date = new Date()): string {
@@ -113,6 +123,7 @@ export function apply(data: Snapshot, op: Op): Snapshot {
         ...data,
         copies: data.copies.filter((c) => c.id !== op.copy),
         items: data.items.filter((i) => i.copy !== op.copy),
+        removed: [...asRemoved(data, op.copy, op.at), ...without(data.removed, op.copy)],
       };
     case 'copy_notes':
       return onCopy(data, op.copy, (c) => ({ ...c, notes: op.notes || undefined }));
@@ -124,6 +135,8 @@ export function apply(data: Snapshot, op: Op): Snapshot {
         ...(op.status !== undefined && { status: op.status }),
         ...(op.rating !== undefined && { rating: op.rating || undefined }),
         ...(op.notes !== undefined && { notes: op.notes || undefined }),
+        ...(op.begun !== undefined && { begun: op.begun || undefined }),
+        ...(op.finished !== undefined && { finished: op.finished || undefined }),
       };
       return { ...data, states: [...data.states.filter((s) => !mine(s)), state] };
     }
@@ -177,7 +190,10 @@ export function apply(data: Snapshot, op: Op): Snapshot {
     }
     case 'forget':
       return data.memories ? { ...data, memories: data.memories.filter((m) => m.id !== op.memory) } : data;
-    case 'restore':
+    case 'my_name':
+      return { ...data, people: swap(data.people, (p) => p.id === data.me, (p) => ({ ...p, name: op.name })) };
+    case 'restore': // where it stood only the server knows
+      return data.removed ? { ...data, removed: without(data.removed, op.copy) } : data;
     case 'correct':
     case 'add_book':
     case 'measure_unit':

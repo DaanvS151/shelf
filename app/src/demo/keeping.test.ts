@@ -809,6 +809,17 @@ describe('what is ours', () => {
   });
 });
 
+describe('the name of whoever opens it', () => {
+  const called = async (page: Page) => (await page.snapshot()).people.map((p) => p.name);
+  it('is nobody’s until they say so, and is there the next time', async () => {
+    const page = await open();
+    expect(await called(page)).toEqual(['']);
+    await page.change({ kind: 'my_name', name: 'Reader' }); // also when it is the name it was published with
+    await pass(2);
+    expect(await called(await open())).toEqual(['Reader']);
+  });
+});
+
 describe('merge', () => {
   const of = (wishlist: Record<string, unknown>): Changes => ({ saved: '1', lists: { wishlist }, scans: [], log: [] });
   it('puts only what changed here on top of what is there', () => {

@@ -4,6 +4,7 @@ import { fold, sortable, within, type Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Reading, type Volume } from '../data/types';
 import { personaOf } from '../lib/persona';
 import { ornamentsOn } from '../lib/ornaments';
+import { dated, LONG_AGO } from '../lib/reading';
 import { withNumbers } from '../lib/subject';
 import { inOne } from '../lib/turns';
 import { sizeOf } from '../lib/geometry';
@@ -68,6 +69,13 @@ const THICK: [number, string][] = [[12, 'very thin'], [20, 'thin'], [42, ''], [5
 const thickness = (mm: number) => (THICK.find(([most]) => mm < most) ?? [0, 'very thick'])[1];
 const spoken = (day: string) => new Date(`${day.slice(0, 10)}T12:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+/** ", finished 24 December 2026", ", finished in May 2019", ", long ago" */
+function finished({ status, finished: on }: Reading): string {
+  if (status !== 'read' || !on) return '';
+  if (on === LONG_AGO) return `, ${on}`;
+  return on.length === 10 ? `, finished ${spoken(on)}` : `, finished ${dated(on)}`;
+}
+
 const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
@@ -90,7 +98,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       [thick, item?.colour && colours[item.colour]].filter(Boolean).join(', '),
       item?.where.spot,
       copy.loan ? `LENT TO ${copy.loan.to} SINCE ${spoken(copy.loan.since)}` : AWAY[copy.status],
-      READ[state?.status ?? ''],
+      state && READ[state.status ?? ''] && `${READ[state.status!]}${finished(state)}`,
       state?.rating && `they gave it ${state.rating} of 5`,
     ]
       .filter(Boolean)
@@ -518,7 +526,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     knows(prompts, people),
     prompts.known && fill(prompts.known, { known: aboutThem(library, talk.numbers, talk.memories) || (prompts.nothingKnown ?? '') }),
     sittingWith(prompts, asked, people),
-    `${me && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${asked.voice ? prompts.voice : prompts.screen}`,
+    `${me?.name && !/^(me|you|the owner|owner)$/i.test(me.name) ? `You're talking to ${me.name}; use the name rarely. ` : ''}Today is ${today}, and it is ${new Date().toTimeString().slice(0, 5)}. ${asked.voice ? prompts.voice : prompts.screen}`,
   ].filter(Boolean).join('\n\n');
   const screen = withNumbers(asked.screen ?? '', talk.numbers);
   const said = question(screen === talk.screen ? screen.split('\n', 1)[0] : screen, asked.text);

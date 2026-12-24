@@ -6,6 +6,8 @@ interface Toast {
   id: number;
   text: string;
   action?: { label: string; run: () => void };
+  /** What else can be done about it, before the way back. */
+  also?: { label: string; run: () => void };
   bad?: boolean;
   /** It came by itself, while they were busy with something else: that needs a longer look. This is the page it is about. */
   news?: string;
@@ -75,16 +77,20 @@ export function Toasts() {
       {list.map((t) => (
         <div key={t.id} className={`toast${t.bad ? ' toast--bad' : ''}`}>
           {t.text}
-          {t.action && (
-            <button
-              type="button"
-              onClick={() => {
-                t.action!.run();
-                update(toasts.filter((x) => x.id !== t.id));
-              }}
-            >
-              {t.action.label}
-            </button>
+          {[t.also, t.action].map(
+            (action) =>
+              action && (
+                <button
+                  key={action.label}
+                  type="button"
+                  onClick={() => {
+                    action.run();
+                    update(toasts.filter((x) => x.id !== t.id));
+                  }}
+                >
+                  {action.label}
+                </button>
+              ),
           )}
         </div>
       ))}

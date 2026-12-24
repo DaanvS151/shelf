@@ -17,14 +17,13 @@ import { Sheet } from '../components/Sheet';
 import { Spine } from '../components/Spine';
 import { Badge, copyIn } from '../components/VerdictCard';
 import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
-import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
-import { change } from '../data/store';
 import type { Copy, Id } from '../data/types';
 import { hunt, whereToLook, type Hunt } from '../lib/finding';
 import { tick, useOnce, useSize, useSlow } from '../lib/hooks';
 import { aboutOf, barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
+import { takeOut } from '../lib/placing';
 import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { canHear, useTalk } from '../lib/talk';
@@ -128,10 +127,8 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
   const copies = found?.copies ?? [];
   const [choosing, setChoosing] = useState(false);
   const take = (copy: Copy) => {
-    if (copy.status === 'on_shelf') {
-      void change({ kind: 'take_out', copy: copy.id });
-      toast('Off the shelf', { action: { label: 'Undo', run: () => void change({ kind: 'put_back', copy: copy.id }) } });
-    } else bringBack(copy, true);
+    if (copy.status === 'on_shelf') takeOut(library, copy);
+    else bringBack(library, copy, true);
     const page = `/book/${sought!.work.id}?copy=${copy.id}`;
     if (copy.id === asked) goBack(page);
     else go(page, { replace: true });

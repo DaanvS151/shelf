@@ -350,3 +350,20 @@ def test_what_is_known_about_them_is_told_as_in_the_app():
 def test_an_empty_wish_list_is_known_to_be_empty():
     text = LibraryView({**snapshot(), "wishlist": []}).catalogue({})
     assert "## On the wish list, not in the house\nNothing." in text
+
+
+@pytest.mark.parametrize(
+    ("on", "said"),
+    [
+        (None, "they have read it ·"),
+        ("2026-12-24", "they have read it, finished 24 December 2026 ·"),
+        ("2019-05", "they have read it, finished in May 2019 ·"),
+        ("2019", "they have read it, finished in 2019 ·"),
+        ("long ago", "they have read it, long ago ·"),
+    ],
+)
+def test_the_catalogue_says_when_they_read_it(on, said):
+    house = snapshot()
+    for state in house["states"]:
+        state["finished"] = on
+    assert said in LibraryView(house).catalogue({})

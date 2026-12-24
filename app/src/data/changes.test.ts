@@ -197,6 +197,23 @@ it('what only the server can work out is left as it is', () => {
   ).toEqual(home);
 });
 
+it('a removed book is listed, the last one first, until it is put back', () => {
+  const { removed } = after({ kind: 'remove', copy: 'c-dune' }, { kind: 'remove', copy: 'c-emma' }, { kind: 'remove', copy: 'never here' });
+  expect(removed).toMatchObject([{ id: 'c-emma', title: 'Emma' }, { id: 'c-dune', title: 'Dune', at: '2026-12-22T21:15:00.000Z' }]);
+  expect(after({ kind: 'remove', copy: 'c-dune' }, { kind: 'restore', copy: 'c-dune' }).removed).toEqual([]);
+});
+
+it('a date of reading is known, changed and forgotten without touching the rest', () => {
+  const mine = (...changes: Change[]) => after(...changes).states.find((s) => s.user === 'me');
+  const finished = (date: string): Change => ({ kind: 'reading', work: 'dune', finished: date });
+  expect(mine(finished('2019-05'))).toEqual({ ...home.states[0], finished: '2019-05' });
+  expect(mine(finished('2019-05'), finished(''))).toEqual(home.states[0]);
+});
+
+it('only the one who uses this phone gets another name', () => {
+  expect(after({ kind: 'my_name', name: 'Anna' }).people.map((p) => p.name)).toEqual(['Anna', 'Two']);
+});
+
 it('the library underneath is never touched, because waiting changes are shown on top of it again and again', () => {
   const before = structuredClone(home);
   after(
@@ -212,7 +229,9 @@ it('the library underneath is never touched, because waiting changes are shown o
     { kind: 'forget', memory: 'm' },
     { kind: 'rename_room', room: 'r', name: 'Library' },
     { kind: 'rename_unit', unit: 'u', name: 'Tall bookcase' },
+    { kind: 'my_name', name: 'Anna' },
     { kind: 'remove', copy: 'c-dune' },
+    { kind: 'restore', copy: 'c-dune' },
   );
   expect(home).toEqual(before);
 });

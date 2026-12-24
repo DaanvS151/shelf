@@ -108,6 +108,17 @@ describe('what the librarian knows', () => {
     expect(here('Put The Lost World on it. It is dusty.')).toBe('');
   });
 
+  it.each([
+    [undefined, 'they have read it'],
+    ['2026-12-24', 'they have read it, finished 24 December 2026'],
+    ['2019-05', 'they have read it, finished in May 2019'],
+    ['2019', 'they have read it, finished in 2019'],
+    ['long ago', 'they have read it, long ago'],
+  ])('tells when they read it: %s', (finished, words) => {
+    const text = catalogue(home({ states: [{ user: 'me', work: 'dune', status: 'read', finished }] }), new Map(), {});
+    expect(text.split('\n').find((l) => l.startsWith('b1 '))!.split(' · ')).toContain(words);
+  });
+
   it.each([['want', 'they want to read it'], ['not_for_me', "it wasn't for them"], ['reading', 'they are reading it'], ['abandoned', 'they gave up on it']] as const)('tells what they said about a book: %s', (status, words) => {
     expect(catalogue(home({ states: [{ user: 'me', work: 'dune', status }] }), new Map(), {}).split('\n').find((l) => l.startsWith('b1 '))).toContain(words);
   });
