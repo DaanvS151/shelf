@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Books, Place } from './books';
 import { CloseUps, layOut, type Wanted } from './close';
 
-vi.mock('./exposure', () => ({ meanOf: () => [0.5, 0.5, 0.5] }));
+vi.mock('./exposure', () => ({ DOTS: [40, 200], meanOf: () => [0.5, 0.5, 0.5] }));
 
 const book = (id: string, wide: number, high: number): Wanted => ({ id, url: `/${id}`, size: [wide, high] });
 

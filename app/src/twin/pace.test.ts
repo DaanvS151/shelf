@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { Pace } from './pace';
+
+const LEAST = 1 / 2.5;
+
+/** What a picture costs: `chip` for all its pixels, `script` whatever is drawn, `floor` for what that mirrors. */
+interface Phone {
+  chip: number;
+  script: number;
+  floor?: number;
+  screen?: number; // pictures a second
+}
+
+/** Moves the room so many times and lets it rest after each. Tells the share during each movement, and how long its pictures took. */
+function use(pace: Pace, phone: (n: number) => Phone, times: number) {
+  let late = 0;
+  return Array.from({ length: times }, (_, n) => {
+    const { chip, script, floor = 0, screen = 60 } = phone(n);
+    const shown: number[] = [];
+    for (let k = 0; k < 90; k++) {
+      const shines = pace.out.has('shine') ? 0 : pace.out.has('floor') ? 0.5 : 1;
+      // Drawing and script go side by side, and a screen shows a picture only at its own beat.
+      late += Math.max(chip * pace.share ** 2, script + floor * shines);
+      const beats = Math.max(1, Math.round((late * screen) / 1000));
+      const ms = (beats * 1000) / screen;
+      late = Math.max(-1000 / screen, Math.min(0, late - ms));
+      shown.push(ms);
+      pace.took(k === 40 ? ms + 200 : ms, LEAST); // now and then something else keeps it busy
+    }
+    const share = pace.share;
+    pace.weigh(LEAST);
+    return { share, ms: shown.reduce((a, b) => a + b) / shown.length };
+  });
+}
+const changes = (all: number[]) => all.filter((v, n) => n && v !== all[n - 1]).length;
+
+describe('a phone', () => {
+  it('with too many pixels draws fewer, and stays there', () => {
+    const pace = new Pace();
+    const seen = use(pace, () => ({ chip: 34, script: 6 }), 120);
+    const after = seen.slice(8);
+    expect(after.reduce((sum, { ms }) => sum + ms, 0) / after.length).toBeLessThan(20);
+    for (const { share } of after) expect(share).toBeGreaterThan(0.6), expect(share).toBeLessThan(0.86);
+    expect(changes(seen.slice(60).map((s) => s.share))).toBeLessThan(8);
+    expect(pace.out.size).toBe(0);
+  });
+
+  it('that is held back by its processor stays sharp', () => {
+    const pace = new Pace();
+    const seen = use(pace, () => ({ chip: 9, script: 31 }), 200);
+    expect(seen.filter(({ share }) => share < 1).length).toBeLessThan(8);
+    expect(seen.slice(-60).filter(({ share }) => share < 1).length).toBeLessThan(2);
+    expect(pace.out.size).toBe(0); // the floor and the air have nothing to do with it either
+    expect(pace.spent).toBe(false);
+  });
+
+  it('that is held back by its processor leaves out what does help', () => {
+    const pace = new Pace();
+    const seen = use(pace, () => ({ chip: 9, script: 17, floor: 13 }), 60);
+    expect(pace.out).toEqual(new Set(['floor']));
+    expect(seen.at(-1)!.share).toBe(1);
+  });
+
+  it('gets its pixels back when fewer of them no longer help', () => {
+    const pace = new Pace();
+    expect(use(pace, () => ({ chip: 50, script: 6 }), 6).at(-1)!.share).toBeLessThan(0.75);
+    const seen = use(pace, () => ({ chip: 15, script: 32 }), 12); // now its battery is spared
+    expect(seen.slice(4).every(({ share }) => share === 1)).toBe(true);
+  });
+
+  it('with every picture on time is not slow, on a screen of 60 or of 120 a second', () => {
+    for (const screen of [60, 120]) {
+      const pace = new Pace();
+      const seen = use(pace, () => ({ chip: 7, script: 5, screen }), 50);
+      expect(seen.every(({ share }) => share === 1)).toBe(true);
+      expect(pace.out.size).toBe(0);
+    }
+  });
+
+  it('that is hot for a while is sharp again after it', () => {
+    const pace = new Pace();
+    const seen = use(pace, (n) => ({ chip: n < 20 ? 60 : 12, script: 6 }), 70);
+    expect(seen[15].share).toBeLessThan(0.7);
+    expect(seen[45].share).toBe(1);
+    expect(changes(seen.slice(45).map((s) => s.share))).toBe(0);
+  });
+
+  it('that crawls doesn’t wait for a rest', () => {
+    const pace = new Pace();
+    for (let n = 0; n < 12; n++) pace.took(90, LEAST);
+    expect(pace.share).toBeLessThan(0.8);
+  });
+
+  it('is not judged by a hiccup, nor by a few pictures', () => {
+    const pace = new Pace();
+    for (let n = 0; n < 20; n++) pace.took(n === 9 ? 900 : 16.7, LEAST);
+    expect(pace.weigh(LEAST)).toBe(false);
+    for (let n = 0; n < 5; n++) pace.took(40, LEAST);
+    expect(pace.weigh(LEAST)).toBe(false);
+  });
+});

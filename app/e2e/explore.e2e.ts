@@ -47,6 +47,8 @@ async function hobbit(page: Page, height: number) {
 
 test('the shelves are there in 3D; a tap takes a book out, and another one opens it', async ({ phone }) => {
   test.slow(); // drawn without a graphics card
+  await phone.clock.setFixedTime(new Date(2026, 5, 1, 12)); // late in the evening the room is too dark to count colours in
+  await phone.reload();
   await menu(phone, 'Explore').tap();
   await expect(phone.locator('main.is-ready')).toBeVisible({ timeout: 60_000 });
   const room = await look(phone);

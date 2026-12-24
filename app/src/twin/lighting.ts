@@ -4,7 +4,7 @@
  * A source without a bake, or a lamp that isn't where it was baked, is estimated instead
  * (estimate.ts). So a room looks right with an old bake and with none.
  */
-import { BufferGeometry, DataTexture, FloatType, Float32BufferAttribute, LinearFilter, RepeatWrapping, Vector3, Vector4, type WebGLRenderer } from 'three';
+import { BufferGeometry, DataTexture, FloatType, Float32BufferAttribute, LinearFilter, RepeatWrapping, type Texture, Vector3, Vector4, type WebGLRenderer } from 'three';
 import { estimate, gridOf, lamp, patch, skyIn } from './estimate';
 import { Glow, takenOf, type Block } from './glow';
 import { landsAt, tune, type Opening } from './hours';
@@ -80,6 +80,8 @@ export class Lighting {
   private hour = 12;
   private stale = true; // the shares, or what there is to add up
   private settled = true;
+  private begun = false; // it has been put together once
+  private readonly up = new Set<Texture>(); // the pictures that are on the graphics chip
   private moved = true; // what stands in the room
   private refilled = true; // what stands on the shelves
   private taken?: DataTexture;
@@ -163,7 +165,7 @@ export class Lighting {
   shelve(full: Occupied) {
     this.taken?.dispose();
     this.taken = takenOf(full);
-    this.refilled = this.stale = true;
+    this.refilled = true;
   }
 
   /** Brings in the pictures of what shines at this hour. Without a connection there is an estimate. */
@@ -210,15 +212,28 @@ export class Lighting {
 
   /** Something has changed that isn't drawn yet. */
   get due() {
-    return this.stale;
+    return this.stale || this.refilled;
   }
 
-  /** Puts the light together when something has changed. */
-  draw(renderer: WebGLRenderer) {
-    if (!this.stale) return;
-    this.stale = this.settled = false;
+  /** Puts the light together when something has changed. `passing`: somebody moves the room, so the pictures it takes go to the graphics chip one at a time first. */
+  draw(renderer: WebGLRenderer, passing = false) {
+    if (!this.due) return;
+    this.settled = false;
     const { mood, glows, room, without, probes, guess } = this;
     const shares = this.tuned(this.hour);
+    // Other books on the shelves change nothing but the shade in the bookcase.
+    const only = !this.stale && this.begun;
+    const parts = only ? [glows.case] : [...Object.values(glows), ...this.corners.map((c) => c.glow)];
+    for (const part of parts)
+      for (const [name, { texture }] of part?.layers ?? []) {
+        if (this.up.has(texture) || !shares.get(name)?.some((s) => s > 0)) continue;
+        this.up.add(texture);
+        if (!passing || !this.begun) continue;
+        renderer.initTexture(texture);
+        return;
+      }
+    this.stale = false;
+    this.begun = true;
     for (const l of room.lamps) {
       const share = shares.get(`lamp-${l.id}`)!.map((s) => s * l.on) as Three;
       shares.set(`lamp-${l.id}`, share);
@@ -241,9 +256,10 @@ export class Lighting {
     if (this.moved) for (const g of ['case', 'room', 'floor'] as const) glows[g]?.darken(renderer, this.blocks, lamps);
     if ((this.moved || this.refilled) && this.taken) glows.case?.shelve(renderer, this.taken, room.unit);
     this.refilled = false;
-    for (const glow of [...Object.values(glows), ...this.corners.map((c) => c.glow)]) glow.mix(renderer, baked, own);
+    for (const part of parts) part?.mix(renderer, baked, own);
     renderer.setRenderTarget(null);
     renderer.autoClear = autoClear;
+    if (only) return;
 
     if (this.moved) guess.layers.clear();
     this.moved = false;
@@ -259,6 +275,7 @@ export class Lighting {
     if (this.settled) return;
     this.settled = true;
     for (const glow of [...Object.values(this.glows), ...this.corners.map((c) => c.glow)]) glow.rest();
+    this.up.clear();
   }
 
   private estimated(name: string): Float32Array {

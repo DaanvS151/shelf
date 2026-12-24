@@ -9,7 +9,7 @@ import type { Id } from '../data/types';
 import type { Books } from './books';
 import { bytes } from '../api';
 import { later } from '../lib/patient';
-import { meanOf } from './exposure';
+import { DOTS, meanOf } from './exposure';
 
 const HALF = 2048;
 const GAP = 2;
@@ -17,6 +17,7 @@ const FINEST = 6400; // pixels per metre; the pictures have no more than that
 const WORTH = 1.15; // how much finer than the large sheet it must be to be worth fetching
 const TOGETHER = 4;
 const PIECE = 400_000; // pixels to the graphics chip in one frame, so that none takes longer
+const PASSING = 80_000; // and while somebody moves the room
 const [COMES, GOES] = [0.6, 0.3]; // seconds
 
 /** A spine we would like to have sharp. `size` in metres, as its picture lies. */
@@ -66,7 +67,7 @@ export class CloseUps {
   private coming = new Map<Id, number>();
   private loading?: AbortController;
   /** Has arrived, but isn't on the sheet yet. */
-  private arrived: { image: ImageBitmap; spot: Spot }[] = [];
+  private arrived: { image: ImageBitmap; spot: Spot; light: [number, number, number] }[] = [];
   private all = false; // everything that could come has arrived
   private clean = false; // nothing is left on the other half of what was there before
   private pause = 2000;
@@ -108,11 +109,15 @@ export class CloseUps {
     const missed: Id[] = [];
     const work = async () => {
       for (let spot = spots.shift(); spot && !signal.aborted; spot = spots.shift()) {
-        const image = await bytes(spot.url, signal)
-          .then((blob) => createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: spot!.w, resizeHeight: spot!.h, resizeQuality: 'high' }))
-          .catch(() => undefined);
+        const { w, h } = spot;
+        // A small one too, to know how light it is: both are made beside the page, where no picture waits for it.
+        const [image, small] = await bytes(spot.url, signal)
+          .then((blob) => Promise.all([[w, h], [Math.min(w, DOTS[0]), Math.min(h, DOTS[1])]].map(([resizeWidth, resizeHeight]) => createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth, resizeHeight, resizeQuality: 'high' }))))
+          .catch(() => []);
+        const light = small && !signal.aborted && meanOf(small, 0, 0, Math.min(w, DOTS[0]), Math.min(h, DOTS[1]));
+        small?.close();
         if (signal.aborted) return image?.close();
-        if (image) this.arrived.push({ image, spot });
+        if (image && light) this.arrived.push({ image, spot, light });
         else missed.push(spot.id); // it stays as it is
         this.wake();
       }
@@ -159,13 +164,12 @@ export class CloseUps {
       this.clean = true;
     }
     if (!this.arrived.length) return 'ready';
-    for (let dots = 0; dots < PIECE && this.arrived.length; ) {
-      const { image, spot } = this.arrived.shift()!;
+    for (let dots = 0; dots < (glides ? PASSING : PIECE) && this.arrived.length; ) {
+      const { image, spot, light } = this.arrived.shift()!;
       const { id, x, y, w, h } = spot;
       dots += w * h;
-      const [r, g, b] = meanOf(image, 0, 0, w, h);
       this.put(image, spot, other);
-      books.closer(other, id, [(other * HALF + x + 0.5) / (2 * HALF), (y + 0.5) / HALF, (w - 1) / (2 * HALF), (h - 1) / HALF], [r, g, b]);
+      books.closer(other, id, [(other * HALF + x + 0.5) / (2 * HALF), (y + 0.5) / HALF, (w - 1) / (2 * HALF), (h - 1) / HALF], light);
     }
     return 'works';
   }

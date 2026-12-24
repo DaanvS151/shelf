@@ -15,7 +15,7 @@ async function mirror(camera: PerspectiveCamera) {
   const renderer = { setRenderTarget: vi.fn(), getRenderTarget: () => null, compileAsync: () => Promise.resolve(), clear: vi.fn(), render: vi.fn() };
   const floor = new Mesh(undefined, new ShaderMaterial({ uniforms: { mirrored: { value: null }, toMirror: { value: camera.matrix.clone() }, mirrors: { value: 0 } } }));
   const polished = new Polished(renderer as unknown as WebGLRenderer, new Scene(), floor, camera, () => {});
-  await Promise.resolve();
+  await new Promise((go) => setTimeout(go));
   while (polished.step(0.1));
   polished.draw(camera);
   return { polished, renderer, uniforms: floor.material.uniforms };
@@ -71,5 +71,16 @@ describe('the tiled floor', () => {
     expect(whole.renderer.render).toHaveBeenCalledTimes(1);
     whole.polished.dispose();
     expect(whole.uniforms.mirrors.value).toBe(0);
+  });
+
+  it('can be drawn for every second picture while something moves, but never for the one that stays', async () => {
+    const camera = eye(0.2);
+    const { polished, renderer } = await mirror(camera);
+    polished.spares = true;
+    for (let n = 0; n < 10; n++) polished.draw(camera, true);
+    expect(renderer.render).toHaveBeenCalledTimes(1 + 5);
+    polished.draw(camera);
+    polished.draw(camera);
+    expect(renderer.render).toHaveBeenCalledTimes(1 + 5 + 2);
   });
 });

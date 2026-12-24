@@ -20,6 +20,7 @@ import { occupied } from './occupied';
 import { picture } from './picture';
 import { plainRoom } from './plain';
 import { Polished } from './polished';
+import { Pace } from './pace';
 import { Pool } from './pool';
 import { Body, leaned, type Whole } from './body';
 import { along, between, clamp, framedView, heightOf, middle, mix, onCase, reach, seenFrom, sightAt, smooth, SPINES, type Pose, type Sight, type Three } from './place';
@@ -31,6 +32,7 @@ import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type
 import { Settle } from './settle';
 import { Air, Shadows } from './sun';
 import { Things } from './things';
+import { warm } from './warm';
 import type { Library } from '../data/library';
 import { nowIs, STILL, type Frame, type Seen } from '../lib/view';
 
@@ -100,6 +102,7 @@ const OPEN = 1.25; // how far the eye is open
 const DUSK = [0.75, 0.95]; // and while something that was found is lit: by day, and when it is dark already
 const SWELLS = 1.7; // seconds in which that light swells and is calm again
 const SHELVES = 240; // milliseconds from one reckoning of the shade between the books to the next
+const LOOKS = 100; // milliseconds from one look at which spines should be sharp to the next, while something moves
 const port = new Vector4();
 const dots = () => Math.min(devicePixelRatio || 1, 2.5); // for each pixel of the page
 
@@ -167,8 +170,10 @@ export class Stage {
   private last = 0;
   private rested = 0; // seconds that nothing has moved
   private painted = false; // the last picture was one of the whole scene
-  private slow = 0; // how long pictures take, more or less
-  private before = 0; // how long the last picture took
+  private slow = 0; // how long pictures take while it leans over as a picture on another screen, more or less
+  private before = 0; // how long the last one took
+  /** What this phone can keep up with. */
+  private readonly keeps = new Pace((part) => (part === 'air' ? Boolean(this.air?.group.visible) : Boolean(this.polished?.seen)));
   private pace = { pictures: 0, ms: 0, longest: 0 }; // while something moved, since somebody asked
   private at: Whole | 'away' = 'first';
   private moves = false;
@@ -193,6 +198,7 @@ export class Stage {
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = CustomToneMapping; // see light.ts
     this.renderer.toneMappingExposure = OPEN;
+    this.scene.matrixWorldAutoUpdate = false; // see prepare
     this.settle = new Settle(this.renderer, this.camera, shot);
     mind(this.renderer, this.scene, () => this.wake());
     this.body.calm = this.calm;
@@ -258,6 +264,7 @@ export class Stage {
     if (room.window) {
       this.shadows = new Shadows(this.renderer, this.scene, room.mood);
       this.air = new Air(room.mood, room.bounds);
+      this.air.tires = this.keeps.out.has('air');
       this.scene.add(this.air.group);
     }
     this.passes = undefined;
@@ -305,7 +312,10 @@ export class Stage {
   /** A tiled floor gets its shine once everything it mirrors is there. */
   private polish(room: RoomModel) {
     const floor = room.group.getObjectByName('floor') as Mesh<BufferGeometry, ShaderMaterial> | undefined;
-    if (floor && this.room === room) this.polished = new Polished(this.renderer, this.scene, floor, this.camera, () => this.wake());
+    if (floor && this.room === room) {
+      this.polished = new Polished(this.renderer, this.scene, floor, this.camera, () => this.wake());
+      this.spare();
+    }
   }
 
   /** Makes the ornaments and puts them in their places, all at once; the librarians come after them. */
@@ -360,6 +370,7 @@ export class Stage {
         thing = { placed, ornament, kit, playing: false, there, guest: standsAlready };
         kit.back.value = this.behind(placed);
         await this.renderer.compileAsync(ornament.group, this.camera, this.scene);
+        await warm(this.renderer, ornament.group);
         if (signal.aborted || this.gone) return kit.dispose();
         made.push(thing);
       } catch (error) {
@@ -412,9 +423,12 @@ export class Stage {
 
   /** Tells whoever walks about here what stands where. */
   private layOut(room: RoomModel, unit: Unit) {
-    this.body.place = placeFrom({ ...room.plan, things: room.things }, (kind) => room.boxes[kind], unit);
+    const place = placeFrom({ ...room.plan, things: room.things }, (kind) => room.boxes[kind], unit);
+    this.body.place = place;
+    this.stands = [...new Set(place.blocks.map((b) => b.group))];
   }
 
+  private stands: string[] = []; // what can step aside
   private furnished = '';
   private other = () => {}; // fetches that light; a picture on another screen does without
   private ornaments(): Placed[] {
@@ -575,7 +589,7 @@ export class Stage {
     const aim = this.passing ?? this.aimed;
     const ahead = (((aim - this.hour) % 24) + 24) % 24;
     const off = Math.min(ahead, 24 - ahead);
-    if (this.passing === undefined && !this.passes && off < SOON) return false;
+    if (this.passing === undefined && !this.passes && (off < SOON || (off < 0.2 && this.moves))) return false; // it waits until nobody moves
     // A little later while nothing moves: that comes in softly (see tick).
     if (this.passing !== undefined || this.calm || (off < 0.2 && !this.passes && !this.moves)) [this.hour, this.passes] = [aim, undefined];
     else {
@@ -887,14 +901,14 @@ export class Stage {
   /** How it went since the last time somebody asked: how fast, and how sharp this phone can draw it. */
   told() {
     const { pictures, ms, longest } = this.pace;
-    const { settle, polished, air, renderer } = this;
+    const { settle, keeps, renderer } = this;
     this.pace = { pictures: 0, ms: 0, longest: 0 };
-    const without = [!settle.able && 'no sharper at rest', polished?.tires && 'dull floor', air?.tires && 'clear air', this.tires && 'stands still'].filter(Boolean);
+    const without = [!settle.able && 'no sharper at rest', keeps.out.has('floor') && 'floor by halves', keeps.out.has('shine') && 'dull floor', keeps.out.has('air') && 'clear air', this.tires && 'stands still'].filter(Boolean);
     return {
       pictures,
       fps: pictures ? (pictures / ms) * 1000 : undefined,
       longest,
-      share: settle.share,
+      share: keeps.share,
       dots: renderer.getPixelRatio(),
       quality: without.join(', ') || 'all of it',
     };
@@ -945,7 +959,7 @@ export class Stage {
       const { view, away } = this.body;
       mood.near.value = smooth(2.4, 1.0, view.far);
       // What stands in the way steps aside.
-      for (const thing of new Set(this.body.place!.blocks.map((b) => b.group))) {
+      for (const thing of this.stands) {
         const much = this.room!.aside(thing);
         const aim = away.has(thing) ? 1 : 0;
         if (much.value === aim) continue;
@@ -963,7 +977,10 @@ export class Stage {
     moving = this.polished?.step(dt) || works === 'moves' || moving;
     if (!draw) return;
     this.placeBubble();
-    if (!this.hero && !(this.fingers.size && this.closeUps?.busy)) this.lookCloser();
+    if (!this.hero && !(this.fingers.size && this.closeUps?.busy) && (!moving || now - this.looked > LOOKS)) {
+      this.looked = now;
+      this.lookCloser();
+    }
     this.placePlates();
     if (this.painted) this.clocked(raw);
     this.fresh ||= this.moves && !moving; // the last step to where it stands
@@ -990,7 +1007,7 @@ export class Stage {
       return this.goOn(now);
     }
     if (this.keepUp()) return this.goOn(now);
-    const plain = this.order === 'real' && !this.found && !this.hero && this.at !== 'away' && !this.passes && this.passing === undefined;
+    const plain = this.order === 'real' && !this.fingers.size && !this.found && !this.hero && this.at !== 'away' && !this.passes && this.passing === undefined;
     if (plain && this.complete && this.polished?.ready !== false) this.hooks.rests?.();
     if (!drifts) return;
     // Nothing moves but the dust.
@@ -999,8 +1016,9 @@ export class Stage {
     this.goOn(now);
   };
   private idle = false;
+  private looked = 0; // when sharper spines were last asked for
 
-  /** How long the pictures take. One slow picture is a hiccup; two in a row count, and very slow ones at once. */
+  /** How long the pictures take. */
   private clocked(raw: number) {
     if (this.moves && raw < 2000) {
       this.pace.pictures++;
@@ -1008,42 +1026,41 @@ export class Stage {
       this.pace.longest = Math.max(this.pace.longest, raw);
     }
     const wait = this.leaning ? raw / 2 : raw;
-    const took = Math.min(wait, this.before);
-    this.before = wait;
-    this.slow = mix(this.slow || 12, took, Math.min(0.5, took / 170));
     // A picture to look at stays sharp: then rather one that stands still.
     if (this.framed) {
+      const took = Math.min(wait, this.before);
+      this.before = wait;
+      this.slow = mix(this.slow || 12, took, Math.min(0.5, took / 170));
       if (this.slow > 26 && this.leaning) [this.tires, this.leaning] = [true, undefined];
-    } else if (this.moves && this.slow > 45) {
-      // Too slow to wait until it stands still: while everything passes by nobody counts the pixels.
-      this.settle.share = Math.max(1 / this.renderer.getPixelRatio(), this.settle.share * Math.sqrt(19 / this.slow));
-      this.slow = 18;
-    }
+    } else if (!this.moves) this.keeps.stop();
+    else if (this.keeps.took(wait, this.least)) this.settle.share = this.keeps.share; // while everything passes by nobody counts the pixels
+  }
+
+  /** The smallest share of the pixels: one for each pixel of the page. */
+  private get least() {
+    return 1 / this.renderer.getPixelRatio();
   }
 
   /**
-   * At rest, with the sharp picture on the screen: from the next movement on it draws fewer pixels if this phone
-   * was slow, or a few more if it wasn't. Nobody sees that. True when there is something to draw for it.
+   * At rest, with the sharp picture on the screen: from the next movement on it draws what this phone can keep up with
+   * (see pace.ts). Nobody sees that. True when there is something to draw for it.
    */
   private keepUp(): boolean {
-    const { settle, slow, polished, air } = this;
-    if (!slow || this.framed) return false;
+    const { settle, keeps } = this;
     this.slow = this.before = 0;
-    const least = 1 / this.renderer.getPixelRatio();
-    let share = settle.able ? settle.share : least;
-    if (slow > 26 && share > least) share = Math.max(least, share * Math.sqrt(19 / slow));
-    else if (slow > 34 && polished && !polished.tires) {
-      // Still too much for this phone: then a dull floor, after that clear air, and then no sharper picture at rest.
-      polished.tires = true;
-      return true;
-    } else if (slow > 34 && air?.group.visible && !air.tires) {
-      air.tires = true;
-      return true;
-    } else if (slow > 34) settle.able = false;
-    else if (slow < 20 && settle.able) share = Math.min(1, share * 1.08); // perhaps it was only busy with something else
-    if (share === settle.share) return false;
-    this.unseen(() => (settle.share = share));
+    if (this.framed) return false;
+    const other = keeps.weigh(this.least);
+    this.spare();
+    if (keeps.share !== settle.share) this.unseen(() => (settle.share = keeps.share));
+    else if (!other) return false;
     return true;
+  }
+
+  private spare() {
+    const { settle, polished, air, keeps: { out, spent } } = this;
+    settle.able = !spent;
+    if (polished) [polished.spares, polished.tires] = [out.has('floor'), out.has('shine')];
+    if (air) air.tires = out.has('air');
   }
 
   /** Something is different from the next movement on, and not on the screen now. */
@@ -1087,25 +1104,27 @@ export class Stage {
   /** `still`: nothing has moved since the last time, and the dust comes later. */
   private paint(still = false) {
     this.painted = true;
-    if (!still) this.prepare();
+    if (still) this.scene.updateMatrixWorld();
+    else this.prepare(this.moves);
     if (this.room) this.room.mood.pixel.value = 2 / this.renderer.getCurrentViewport(port).w;
     this.air?.stir(!still, this.reach());
     this.renderer.render(this.scene, this.camera);
   }
 
   /** The light, the shadows and what the floor mirrors, as far as they have changed. */
-  private prepare() {
+  private prepare(passing = false) {
+    this.scene.updateMatrixWorld(); // once for all that is drawn of it
     this.shelve();
-    this.room?.light.draw(this.renderer);
+    this.room?.light.draw(this.renderer, passing && this.open);
     if (this.books && this.shadows) this.shadows.draw(this.books.mesh, this.books.caster, this.stirred);
     this.stirred = false;
-    this.reflect();
+    this.reflect(passing);
   }
 
-  private reflect() {
+  private reflect(passing = false) {
     const air = this.air?.group.visible;
     if (air) this.air!.group.visible = false; // the floor doesn't show it
-    this.polished?.draw(this.camera);
+    this.polished?.draw(this.camera, passing);
     if (air) this.air!.group.visible = true;
   }
 

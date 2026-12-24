@@ -354,6 +354,9 @@ export class Books {
     this.caster = new ShaderMaterial({ uniforms: material.uniforms, vertexShader: VERTEX, fragmentShader: CASTER_FRAGMENT, side: DoubleSide });
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
+    // The browser makes smaller versions of the sheet once, the first time it is measured: now, while nobody moves yet.
+    const first = solids.findIndex((s) => atlas?.at[s.id]);
+    if (sheet && first >= 0) this.meanLight(first);
   }
 
   /** The space that each book takes up, for the shade behind and between them. */

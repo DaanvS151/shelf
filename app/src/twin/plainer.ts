@@ -38,8 +38,8 @@ export function mind(renderer: WebGLRenderer, scene: Object3D, again: () => void
       scene.traverse((o) => {
         if (!(o instanceof Mesh) || Array.isArray(o.material)) return;
         const material = o.material as Material;
-        const drawn = (renderer.properties.get(material) as { currentProgram?: WebGLProgram }).currentProgram;
-        if (drawn?.program !== program) return;
+        const { programs } = renderer.properties.get(material) as { programs?: Map<string, WebGLProgram> };
+        if (![...(programs?.values() ?? [])].some((p) => p.program === program)) return; // it can be tried before it is drawn (see warm.ts)
         names.add(material.name || material.type);
         if (!instead.has(material)) instead.set(material, plainer(material));
         o.material = instead.get(material) ?? material;

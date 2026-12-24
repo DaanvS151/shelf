@@ -32,12 +32,16 @@ function spread(from: Float32Array, wide: number, high: number, reach: number): 
   let out = from;
   for (const [n, m, step, line] of [[wide, high, 1, wide], [high, wide, wide, 1]]) {
     const next = new Float32Array(out.length);
-    for (let j = 0; j < m; j++)
+    for (let j = 0; j < m; j++) {
+      // From one cell to the next one comes in and one goes out.
+      const at = j * line, last = at + (n - 1) * step;
+      let sum = 0;
+      for (let k = -reach; k <= reach; k++) sum += out[Math.min(n - 1, Math.max(0, k)) * step + at];
       for (let i = 0; i < n; i++) {
-        let sum = 0;
-        for (let k = -reach; k <= reach; k++) sum += out[Math.min(n - 1, Math.max(0, i + k)) * step + j * line];
-        next[i * step + j * line] = sum / (2 * reach + 1);
+        next[i * step + at] = sum / (2 * reach + 1);
+        sum += (i + reach + 1 < n ? out[(i + reach + 1) * step + at] : out[last]) - (i > reach ? out[(i - reach) * step + at] : out[at]);
       }
+    }
     out = next;
   }
   return out;
@@ -59,9 +63,11 @@ export function occupied(unit: { width: number; height: number }, spaces: Pick<S
       const [c, n] = [Math.cos(t.roll), Math.sin(t.roll)];
       const [ex, ey] = [(Math.abs(c) * t.wide + Math.abs(n) * t.high) / 2, (Math.abs(n) * t.wide + Math.abs(c) * t.high) / 2];
       const to = (v: number, low: number, most: number) => Math.min(most, Math.max(0, Math.round(v / CELL) - low));
-      for (let j = to(t.y - ey, y0, high); j < to(t.y + ey, y0, high); j++)
-        for (let i = to(t.x - ex, x0, wide); i < to(t.x + ex, x0, wide); i++) {
-          const [dx, dy] = [(x0 + i + 0.5) * CELL - t.x, (y0 + j + 0.5) * CELL - t.y];
+      const [i0, i1, j0, j1] = [to(t.x - ex, x0, wide), to(t.x + ex, x0, wide), to(t.y - ey, y0, high), to(t.y + ey, y0, high)];
+      for (let j = j0; j < j1; j++)
+        for (let i = i0; i < i1; i++) {
+          const dx = (x0 + i + 0.5) * CELL - t.x;
+          const dy = (y0 + j + 0.5) * CELL - t.y;
           if (Math.abs(c * dx + n * dy) > t.wide / 2 + CELL / 2 || Math.abs(c * dy - n * dx) > t.high / 2 + CELL / 2) continue;
           const at = j * wide + i;
           full[at] = 1;
@@ -75,7 +81,11 @@ export function occupied(unit: { width: number; height: number }, spaces: Pick<S
       for (let i = 0; i < wide; i++) {
         const at = j * wide + i;
         const share = Math.max(sum[at], 1e-3);
-        data.set([near[at] * 255, round[at] * 255, sum[at] ? (1 - fore[at] / share) * 255 : 255, (aft[at] / share) * 255], ((y0 + j) * width + x0 + i) * 4);
+        const to = ((y0 + j) * width + x0 + i) * 4;
+        data[to] = near[at] * 255;
+        data[to + 1] = round[at] * 255;
+        data[to + 2] = sum[at] > 1e-6 ? (1 - fore[at] / share) * 255 : 255;
+        data[to + 3] = (aft[at] / share) * 255;
       }
   }
   return { width, height, data };

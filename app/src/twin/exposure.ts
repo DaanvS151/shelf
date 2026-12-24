@@ -23,7 +23,7 @@ export function lightFor(pixels: number[]): number {
   return Math.min(MOST, Math.max(LEAST, (AIM / Math.max(bright, 1e-4)) ** 0.76));
 }
 
-const DOTS = [40, 200]; // enough to know the mean colour of a spine
+export const DOTS = [40, 200]; // enough to know the mean colour of a spine
 let board: CanvasRenderingContext2D | undefined;
 
 /** The mean light, from 0 to 1, of a part of a picture. */

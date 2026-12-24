@@ -109,7 +109,12 @@ export class Probes {
       for (const [name, share] of from.shares) {
         const layer = from.layers.get(name);
         if (!layer || !share.some((s) => s > 0)) continue;
-        for (let i = 0; i < sum.length; i += 3) for (let c = 0; c < 3; c++) sum[i + c] += layer[i + c] * share[c];
+        const [r, g, b] = share;
+        for (let i = 0; i < sum.length; i += 3) {
+          sum[i] += layer[i] * r;
+          sum[i + 1] += layer[i + 1] * g;
+          sum[i + 2] += layer[i + 2] * b;
+        }
       }
     const half = texture.image.data as Uint16Array;
     for (let i = 0, j = 0; i < sum.length; i += 3, j += 4) for (let c = 0; c < 3; c++) half[j + c] = DataUtils.toHalfFloat(Math.min(sum[i + c], 6e4));
