@@ -166,6 +166,22 @@ def look_again(
     asyncio.run(run())
 
 
+@app.command(name="ask-names")
+def ask_names() -> None:
+    """Ask in the app about spines in a wide photo that the detective had an idea about."""
+    from sqlalchemy import select
+
+    from shelf.config import Settings
+    from shelf.db.models import Library
+    from shelf.db.session import make_engine, session_factory
+    from shelf.services.likely import ask_about_likely
+
+    with session_factory(make_engine(Settings().database_url)).begin() as db:
+        for library_id in db.scalars(select(Library.id)).all():
+            titles = ask_about_likely(db, library_id)
+            typer.echo("\n".join([*titles, f"{len(titles)} questions"]))
+
+
 @app.command()
 def slips(
     file: Annotated[

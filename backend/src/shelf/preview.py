@@ -138,7 +138,7 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     # Shelf by shelf, so that what is looked at together also comes together.
     for item in items:
         copy = copies.get(item.get("copy"), {})
-        for key in (copy.get("art", {}).get("spine"), item.get("image")):
+        for key in (copy.get("art", {}).get("spine"), item.get("image"), item.get("cut")):
             if key:
                 spines.setdefault(key)
     spines |= dict.fromkeys(k for c in copies.values() if (k := c.get("art", {}).get("spine")))

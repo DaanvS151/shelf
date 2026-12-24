@@ -1,15 +1,18 @@
 /** Choosing a shelf on a drawing of the bookcase, and naming a book by hand. */
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, RotateCw } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '../api';
-import { sortable, type Library } from '../data/library';
-import type { Candidate, Id, Unit } from '../data/types';
-import { wordIn } from '../lib/geometry';
+import { fold, sortable, type Library } from '../data/library';
+import type { Candidate, Id, Item, Unit } from '../data/types';
+import { sizeOf, wordIn } from '../lib/geometry';
+import { useSize } from '../lib/hooks';
+import { isSame } from '../lib/same';
 import { isbnIn, numbers, plural, shelfFirst, tidied } from '../lib/text';
 import { roomName } from '../lib/view';
 import { BookRow } from './Bits';
 import { Cover } from './Cover';
 import { Sheet } from './Sheet';
+import { Spine } from './Spine';
 
 /** The front of a bookcase as a drawing; `fill` decides how each compartment looks. */
 export function UnitDrawing({
@@ -134,18 +137,28 @@ export function ShelfPicker({
 /** How long somebody has stopped typing before we look. In the preview it's Claude who looks, which takes longer. */
 const PAUSE = import.meta.env.MODE === 'demo' ? 1200 : 450;
 
-/** Search the open catalogue, or take the title as typed. */
-export function BookPicker({
-  title,
-  start = '',
-  by: wrote = '',
-  eager = false,
-  options = [],
-  onPick,
-  onClose,
-  library,
-}: {
-  title: string;
+/** A spine lying down and as large as the screen allows, so nobody has to tilt their head. */
+export function Closer({ item, title }: { item: Item; title: string }) {
+  const [ref, { width }] = useSize<HTMLDivElement>();
+  const [head, setHead] = useState(false);
+  const [thick, long] = sizeOf(item);
+  const beside = item.copy ? 0 : 44; // room for the button
+  const scale = Math.min((width - 36 - beside) / long, Math.min(132, innerHeight * 0.13) / thick);
+  const image = item.cut ?? item.image;
+  if (!image) return null;
+  return (
+    <div className={`wall closer${beside ? ' closer--turns' : ''}`} ref={ref}>
+      {width > 0 && <Spine item={{ ...item, image }} title={title} scale={scale} lying eager style={head ? { rotate: '180deg' } : undefined} />}
+      {!item.copy && (
+        <button type="button" className="round closer__turn" aria-label="Turn it round" onClick={() => setHead(!head)}>
+          <RotateCw />
+        </button>
+      )}
+    </div>
+  );
+}
+
+interface Searching {
   start?: string;
   /** Who wrote it, as far as we know. More names go with an "&" between them. */
   by?: string;
@@ -154,10 +167,24 @@ export function BookPicker({
   /** What else it could be, until somebody types a title. */
   options?: Candidate[];
   onPick: (book: Candidate) => void;
-  onClose: () => void;
   /** To say so when it is there already. */
   library?: Library;
-}) {
+  /** One after another: what we know ourselves is shown while somebody types, and `begin` puts the cursor in the field. */
+  quick?: boolean;
+  begin?: boolean;
+}
+
+/** Search the open catalogue, or take the title as typed. */
+export function BookPicker({ title, onClose, item, ...search }: Omit<Searching, 'quick' | 'begin'> & { title: string; onClose: () => void; /** The spine it is about: nobody can read what a sheet covers. */ item?: Item }) {
+  return (
+    <Sheet title={title} onClose={onClose}>
+      {item && <Closer item={item} title="" />}
+      <BookSearch {...search} />
+    </Sheet>
+  );
+}
+
+export function BookSearch({ start = '', by: wrote = '', eager = false, options = [], onPick, library, quick = false, begin = false }: Searching) {
   const [name, setName] = useState(start);
   const [author, setAuthor] = useState(wrote);
   /** The writer of the old title. Of another one that may be somebody else, so then it is only offered. */
@@ -207,56 +234,95 @@ export function BookPicker({
   const authors = by.split(/\s*&\s*/).filter(Boolean);
   const typed: Candidate = { title: plain, authors, raw: { source: 'manual', title: plain, authors } };
   const others = untouched && !busy ? options : [];
-  const shown = found ?? others;
+  const known = quick && library ? knownBooks(library, name, author) : [];
+  const shown = [...known, ...(found?.filter((c) => !known.some((k) => isSame(c, k))) ?? others)];
+  const writers = quick && library ? writersLike(library, author) : [];
   const ours = library && plain.length > 2 ? library.owned.find((b) => sortable(b.work.title) === sortable(plain) && (!by || b.byline.toLowerCase().includes(by.toLowerCase()))) : undefined;
   return (
-    <Sheet title={title} onClose={onClose}>
-      <div className="stack">
-        <input id="pick-title" enterKeyHint="search" onKeyDown={look} value={name} onFocus={(e) => e.currentTarget.select()} onChange={(e) => retitle(e.target.value)} placeholder="Title or ISBN" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} />
-        <input id="pick-author" enterKeyHint="search" onKeyDown={look} value={author} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" autoCapitalize="words" />
-        {before && !author && (
-          <p className="chips">
-            <button type="button" className="chip" onClick={() => setAuthor(before)}>
-              Also by {before}
-            </button>
-          </p>
-        )}
-        {ours && (
-          <div className="stack stack--tight">
-            <p>You already have this one. Go on if it is a second copy.</p>
-            <BookRow book={ours} />
-          </div>
-        )}
-        <div className="found" aria-busy={busy}>
-          {busy && (
-            <p className="looking" role="status">
-              Looking it up…
-            </p>
-          )}
-          {!found && others.length > 0 && <h3>What else it could be</h3>}
-          {shown.map((c, n) => (
-            <button key={n} type="button" className="bookrow" onClick={() => onPick(c)}>
-              <Cover title={c.title} url={c.coverUrl} width={46} />
-              <span className="bookrow__text">
-                <b>{c.title}</b>
-                <span>{[c.authors?.join(', '), c.year].filter(Boolean).join(' · ')}</span>
-              </span>
-              <ChevronRight aria-hidden />
+    <div className="stack">
+      <input id="pick-title" enterKeyHint="search" onKeyDown={look} value={name} onFocus={(e) => e.currentTarget.select()} onChange={(e) => retitle(e.target.value)} placeholder="Title or ISBN" aria-label="Title" autoComplete="off" autoCapitalize="words" data-first={start ? undefined : true} autoFocus={begin} />
+      <input id="pick-author" enterKeyHint="search" onKeyDown={look} value={author} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setAuthor(e.target.value)} placeholder="Author" aria-label="Author" autoComplete="off" autoCapitalize="words" />
+      {writers.length > 0 && (
+        <p className="chips">
+          {writers.map((writer) => (
+            <button key={writer} type="button" className="chip" onClick={() => setAuthor(writer)}>
+              {writer}
             </button>
           ))}
-          {found && !found.length && !busy && <p>{isbn ? 'No book found with this ISBN. Type its title instead.' : 'No book found by that name. You can still use what you typed.'}</p>}
-          {trouble && !busy && <p>{trouble}{!isbn && ' You can still use what you typed.'}</p>}
+        </p>
+      )}
+      {before && !author && (
+        <p className="chips">
+          <button type="button" className="chip" onClick={() => setAuthor(before)}>
+            Also by {before}
+          </button>
+        </p>
+      )}
+      {ours && !known.length && (
+        <div className="stack stack--tight">
+          <p>You already have this one. Go on if it is a second copy.</p>
+          <BookRow book={ours} />
         </div>
-        {isbn ? null : shown.length > 0 && plain.length > 1 ? (
-          <button type="button" className="textlink" onClick={() => onPick(typed)}>
-            {shown.length > 1 ? 'None of these' : 'Not this one'}? Use what I typed
-          </button>
-        ) : (
-          <button type="button" className="button button--soft" disabled={plain.length < 2} onClick={() => onPick(typed)}>
-            {plain.length > 1 ? `Use “${plain}”${by && ` by ${by}`}` : 'Type a title first'}
-          </button>
+      )}
+      <div className="found" aria-busy={busy}>
+        {busy && (
+          <p className="looking" role="status">
+            Looking it up…
+          </p>
         )}
+        {!found && others.length > 0 && <h3>{quick ? 'Is it one of these?' : 'What else it could be'}</h3>}
+        {shown.map((c, n) => (
+          <button key={n} type="button" className="bookrow" onClick={() => onPick(c)}>
+            <Cover title={c.title} url={c.coverUrl} width={46} />
+            <span className="bookrow__text">
+              <b>{c.title}</b>
+              <span>{[c.authors?.join(', '), c.year].filter(Boolean).join(' · ')}</span>
+              {c.raw.source === 'catalog' && c.raw.work_id ? <span>You have this one already</span> : null}
+            </span>
+            <ChevronRight aria-hidden />
+          </button>
+        ))}
+        {found && !shown.length && !busy && <p>{isbn ? 'No book found with this ISBN. Type its title instead.' : 'No book found by that name. You can still use what you typed.'}</p>}
+        {trouble && !busy && <p>{trouble}{!isbn && ' You can still use what you typed.'}</p>}
       </div>
-    </Sheet>
+      {isbn || (quick && plain.length < 2) ? null : shown.length > 0 && plain.length > 1 ? (
+        <button type="button" className="textlink" onClick={() => onPick(typed)}>
+          {shown.length > 1 ? 'None of these' : 'Not this one'}? Use what I typed
+        </button>
+      ) : (
+        <button type="button" className="button button--soft" disabled={plain.length < 2} onClick={() => onPick(typed)}>
+          {plain.length > 1 ? `Use “${plain}”${by && ` by ${by}`}` : 'Type a title first'}
+        </button>
+      )}
+    </div>
   );
+}
+
+/** What we know ourselves with this title: books that are here, volumes that are missing from a series, and wishes. */
+function knownBooks(library: Library, title: string, author: string, most = 3): Candidate[] {
+  if (title.trim().length < 3) return [];
+  const begins = (known: string) => sortable(known).startsWith(sortable(title.trim()));
+  return library
+    .search(`${title} ${author}`.trim(), 12)
+    .flatMap((hit): Candidate[] => {
+      if (hit.kind === 'missing') return begins(hit.volume.title) ? [library.asBook(hit.series, hit.volume)] : [];
+      if (hit.kind === 'book') {
+        const { work, authors } = hit.book;
+        const names = authors.map((a) => a.name);
+        return begins(work.title) ? [{ title: work.title, authors: names, year: work.year, raw: { source: 'catalog', work_id: work.id, title: work.title, authors: names } }] : [];
+      }
+      if (hit.kind === 'wish' && begins(hit.wish.title)) return [{ title: hit.wish.title, authors: hit.wish.authors, raw: { source: 'manual', title: hit.wish.title, authors: hit.wish.authors ?? [] } }];
+      return [];
+    })
+    .slice(0, most);
+}
+
+/** Writers on our shelves with a name that begins like this. */
+function writersLike(library: Library, typed: string, most = 3): string[] {
+  const start = fold(typed.trim());
+  if (start.length < 2 || library.data.authors.some((a) => fold(a.name) === start)) return [];
+  return library.writers.known
+    .map((w) => w.author.name)
+    .filter((name) => fold(name).startsWith(start) || fold(name).split(' ').some((word) => word.startsWith(start)))
+    .slice(0, most);
 }

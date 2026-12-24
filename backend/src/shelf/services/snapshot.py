@@ -307,7 +307,8 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
     questions = _questions(db, library_id)
     photos = _photo_boxes(db, [p.detection_id for p, *_ in rows if p.detection_id])
     things = what_they_are(db, [p for p, *_ in rows if p.kind == ItemKind.NON_BOOK])
-    lettering = _lettering(db, [p for p, *_ in rows if not p.copy_id and p.kind == ItemKind.BOOK])
+    unnamed = [p for p, *_ in rows if not p.copy_id and p.kind == ItemKind.BOOK]
+    lettering, writers = _lettering(db, unnamed), _writers(db, unnamed)
     by_shelf: dict[uuid.UUID, list[Any]] = defaultdict(list)
     for row in rows:
         by_shelf[row[1].id].append(row)
@@ -335,6 +336,7 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
                         "kind": "prop" if placement.kind == ItemKind.NON_BOOK else "book",
                         "label": _spelled(placement),
                         "text": lettering.get(placement.id),
+                        "by": writers.get(placement.id),
                         "is": things.get(placement.id),
                         "shelf": str(compartment.id),
                         "box": _round_box(placement.box),
@@ -344,6 +346,12 @@ def _items(db: Session, library_id: uuid.UUID, best: Callable[[str], str]) -> li
                         "front": placement.orientation == Orientation.FACE_OUT or None,
                         "order": placement.reading_order,
                         "image": image,
+                        # Sharpening guesses at letters. Whoever has to read them sees the photo.
+                        "cut": placement.image
+                        if not placement.copy_id
+                        and placement.kind == ItemKind.BOOK
+                        and image != placement.image
+                        else None,
                         "colour": placement.colour,
                         "far": placement.provisional or None,
                         "question": question,
@@ -431,6 +439,16 @@ def _lettering(db: Session, unnamed: Sequence[Placement]) -> dict[uuid.UUID, str
         if new:
             out[p.id] = ", ".join(new)
     return out
+
+
+def _writers(db: Session, unnamed: Sequence[Placement]) -> dict[uuid.UUID, list[str]]:
+    """Who wrote the book, as far as its spine or the set it belongs to tells. Often that is all."""
+    found = {p.detection_id: p.id for p in unnamed if p.detection_id and p.label}
+    return {
+        found[d.id]: authors
+        for d in db.scalars(select(Detection).where(Detection.id.in_(found)))
+        if d.readings and (authors := d.readings[0].get("authors"))
+    }
 
 
 def what_they_are(db: Session, ornaments: Sequence[Placement]) -> dict[uuid.UUID, str]:

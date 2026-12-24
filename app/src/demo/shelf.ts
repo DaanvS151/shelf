@@ -29,6 +29,9 @@ export interface Found {
   isbn?: string;
   about?: string;
   work?: Id;
+  /** The set this copy belongs to, and which volume of it this is. */
+  set?: string;
+  volume?: string;
 }
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
@@ -55,6 +58,8 @@ export function found(raw: Raw): Found {
     isbn: text(list(raw.isbn13 ?? raw.isbn)[0]),
     about: text(raw.description ?? raw.about),
     work: text(raw.work_id),
+    set: text(raw.set_name),
+    volume: text(raw.set_name) && volume,
   };
 }
 
@@ -378,7 +383,7 @@ export class Shelf {
 
   private sharesAuthor = (works: Id[], work: Work) => works.some((id) => this.library.works.get(id)?.authors?.some((a) => work.authors?.includes(a)));
 
-  addCopy(work: Id, extra: { language?: string; spine?: string; text?: string } = {}): Id {
+  addCopy(work: Id, extra: { language?: string; spine?: string; text?: string; set?: string; volume?: string } = {}): Id {
     const id = this.newId('copy');
     const wished = this.data.wishlist.find((w) => w.work === work)?.series;
     this.set({
@@ -499,14 +504,15 @@ export class Shelf {
     const item = this.open(id);
     const chosen = raw ?? item.question?.candidate?.raw;
     if (!chosen) throw new Refusal('There is no suggestion to accept. Search for the book');
-    const work = this.save(found(chosen));
+    const book = found(chosen);
+    const work = this.save(book);
     if (item.copy && this.library.copies.get(item.copy)?.work === work) {
       this.settle(id, {}); // it is still the same book
       return { copy: item.copy, title: this.library.works.get(work)!.title };
     }
-    const lost = this.data.copies.find((c) => c.work === work && !this.library.placeOf(c) && c.status !== 'lent' && c.status !== 'out');
+    const lost = this.data.copies.find((c) => c.work === work && !this.library.placeOf(c) && c.status !== 'lent' && c.status !== 'out' && (!book.volume || c.volume === book.volume));
     const { wishlist } = this.data;
-    const copy = lost?.id ?? this.addCopy(work, { spine: item.image });
+    const copy = lost?.id ?? this.addCopy(work, { spine: item.image, ...(book.set && { set: book.set, volume: book.volume }) });
     const answer = lost ? { item: id, was: { status: lost.status, spine: lost.spine } } : { item: id, wishes: wishlist.filter((w) => !this.data.wishlist.includes(w)) };
     this.set({ copies: this.data.copies.map((c) => (c.id === copy ? { ...c, ...(lost && { status: 'on_shelf', spine: item.image ?? c.spine }), answer } : c)) });
     this.settle(id, { copy, label: undefined, is: undefined, was: undefined, kind: 'book' });

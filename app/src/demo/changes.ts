@@ -87,6 +87,9 @@ export function difference(base: Snapshot, now: Snapshot): Changes['lists'] {
   return out;
 }
 
+/** Somebody has said what this spine is. A newer library may ask it, and that is no question any more. */
+const answers = (change: Table) => Boolean(change.copy) || 'kind' in change;
+
 export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
   const next = { ...base } as Snapshot;
   const without = (e: Table) => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null));
@@ -98,7 +101,7 @@ export function applied(base: Snapshot, lists: Changes['lists']): Snapshot {
     const kept = there.flatMap((e) => {
       const change = changed[nameOf(e)] as Table | null | undefined;
       if (change === undefined) return [e];
-      return change ? [without(isWhole(nameOf(e), change) ? change : { ...e, ...change })] : [];
+      return change ? [without(isWhole(nameOf(e), change) ? change : { ...e, ...(list === 'items' && answers(change) && { question: null }), ...change })] : [];
     });
     const fresh = Object.entries(changed).flatMap(([name, e]) => (!known.has(name) && isWhole(name, e) ? (without(e) as Entry) : []));
     (next as unknown as Record<string, unknown[]>)[list] = [...kept, ...fresh];

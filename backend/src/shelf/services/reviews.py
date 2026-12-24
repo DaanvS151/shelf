@@ -15,7 +15,7 @@ from typing import Any
 from pydantic_ai import ModelMessagesTypeAdapter
 from pydantic_ai.messages import ToolCallPart
 from pydantic_ai.tools import DeferredToolRequests
-from sqlalchemy import and_, delete, or_, select
+from sqlalchemy import and_, delete, or_, select, true
 from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import ModelRouter, Role
@@ -26,6 +26,7 @@ from shelf.db.models import (
     CopyStatus,
     Detection,
     DetectionStatus,
+    Edition,
     EventKind,
     LocationEvent,
     Placement,
@@ -230,12 +231,15 @@ def attach(
         # The person's answer decides; a wrong reading must not leak into the record.
         reading = reading.model_copy(update={"title": None, "authors": []})
     work = save_work(db, placement.library_id, book, reading)
+    volume = select(Edition.id).where(Edition.volume_label == book.volume)
     lost = db.scalar(
         select(Copy)
         .outerjoin(Placement, Placement.copy_id == Copy.id)
         .where(
             Copy.library_id == placement.library_id,
             Copy.work_id == work.id,
+            # Of a set somebody names, volume 3 isn't the volume 7 that is missing.
+            Copy.edition_id.in_(volume) if book.source == "manual" and book.volume else true(),
             or_(
                 Copy.status.in_([CopyStatus.OUT, CopyStatus.LENT]),
                 and_(

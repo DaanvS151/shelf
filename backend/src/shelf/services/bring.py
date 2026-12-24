@@ -1065,6 +1065,9 @@ class _Bringing:
         book = self._suggested(spine, mine["work"]) if spine else None
         work = self._work(mine["work"], book)
         book = book or BookCandidate(source="catalog", title=work.title, work_id=str(work.id))
+        if mine.get("volume") or mine.get("set"):  # one of a set that was named in one go
+            of_set = {"set_name": mine.get("set"), "volume": mine.get("volume")}
+            book = book.model_copy(update=of_set)
         copy = self._twin(work, shelf, spine)
         if copy is not None:
             self.came["same"] += 1

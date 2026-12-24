@@ -352,6 +352,8 @@ function Invite({ library }: { library: Library }) {
 /** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
 function Front({ library }: { library: Library }) {
   const questions = library.questions;
+  const nameless = library.data.items.filter((i) => i.kind === 'book' && !i.copy);
+  const guesses = nameless.filter((i) => i.question?.candidate).length;
   const gaps = library.gaps;
   const aside = library.aside;
   const wishes = library.data.wishlist.length;
@@ -436,6 +438,17 @@ function Front({ library }: { library: Library }) {
               <span>
                 Add a bookcase
                 <small>One photo of the whole thing, and I read the spines</small>
+              </span>
+              <ChevronRight aria-hidden />
+            </Link>
+          )}
+          {nameless.length > 0 && (
+            <Link to="/review?all" className="wide">
+              <span>
+                Name books yourself
+                <small>
+                  {plural(nameless.length, 'book')} without a name{guesses > 0 && `. For ${guesses} I have a suggestion`}
+                </small>
               </span>
               <ChevronRight aria-hidden />
             </Link>

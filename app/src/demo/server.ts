@@ -146,7 +146,7 @@ function visible({ base, shelf, views }: Server): Snapshot {
       ...data,
       works: data.works.map((w) => (w.cover && !here(w.cover) ? { ...w, cover: undefined } : w)),
       copies: data.copies.map((c) => ({ ...c, spine: here(c.spine, home.get(c.id)), front: here(c.front), art: c.art && here(c.art.spine) ? c.art : undefined })),
-      items: data.items.map((i) => ({ ...i, image: here(i.image, home.get(i.copy ?? i.id)) })),
+      items: data.items.map((i) => ({ ...i, image: here(i.image, home.get(i.copy ?? i.id)), cut: here(i.cut) })),
       units: data.units.map((u) => ({
         ...u,
         photo: u.photo?.image.startsWith('preview/') && !here(u.photo.image) ? undefined : u.photo,

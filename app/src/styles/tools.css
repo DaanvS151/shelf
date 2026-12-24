@@ -1613,6 +1613,70 @@ li.is-marked .chip {
 .review__why p {
   color: var(--ink-2);
 }
+/* Some titles run up instead of down. */
+.closer {
+  position: relative;
+}
+.closer__turn {
+  position: absolute;
+  right: 6px;
+  align-self: center;
+}
+.closer--turns {
+  padding-right: calc(var(--side) + 44px);
+}
+/* While somebody types, the spine stays in sight. */
+.naming .closer {
+  position: sticky;
+  top: calc(56px + max(0px, env(safe-area-inset-top) - 6px));
+  z-index: 3;
+}
+.review:has(.naming) > .topbar::after {
+  content: none !important; /* what a look hangs under the bar would hang over the spine */
+}
+.review .naming > .page {
+  gap: 18px;
+}
+/* The shelf a set is picked from. */
+.setrow {
+  overflow-x: auto;
+  padding: 26px 14px 10px;
+  border-radius: 14px;
+}
+.setrow .row__book:not([aria-pressed]) {
+  opacity: 0.4;
+}
+.row__book.is-tagged {
+  translate: 0 -10px;
+  outline: 2px solid var(--action);
+}
+.row__tag {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  min-width: 20px;
+  padding: 2px 4px;
+  border-radius: 10px;
+  background: var(--action);
+  color: var(--on-action);
+  font: 700 12px/1.3 var(--ui);
+  text-align: center;
+  translate: -50%;
+}
+.setrow__first {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.setrow__first small {
+  display: block;
+  color: var(--ink-2);
+}
+.setrow__first input {
+  width: 84px;
+  text-align: center;
+}
 /* On a phone the answers stay where the thumb is, whatever is above them. */
 @media (max-width: 759px) {
   .review {
@@ -1639,6 +1703,9 @@ li.is-marked .chip {
   }
   .review .closer {
     padding-block: 12px;
+  }
+  .review > .naming > .page {
+    padding-bottom: 0 !important; /* the row at the bottom is the end of it, whatever a look has there */
   }
   .review__foot {
     position: sticky;
