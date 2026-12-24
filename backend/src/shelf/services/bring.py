@@ -93,6 +93,7 @@ from shelf.storage import FileKind, Storage
 MEMORY = "bring"  # the kind of ClientOp that knows what came along before
 PAST = 1000  # saves that the preview remembers (changes.ts)
 LISTS = (
+    "people",
     "rooms",
     "units",
     "authors",
@@ -122,6 +123,7 @@ SINCE = {
 }
 PHOTOGRAPHED = "that shelf was photographed here since"
 CAME = {
+    "called": ("name of a person", "names of people"),
     "rooms": ("room", "rooms"),
     "units": ("bookcase", "bookcases"),
     "names": ("new name for a room or bookcase", "new names for rooms and bookcases"),
@@ -197,6 +199,15 @@ def whose(db: Session, kept: Kept, name: str | None = None) -> AppUser:
     if len(found) != 1:
         names = " or ".join(p.display_name for p in people)
         raise ScanError(f"Whose changes are these? Say {names}")
+    said = ((kept.changes.get("lists") or {}).get("people", {}).get(kept.me) or {}).get("name")
+    other = next(
+        (p for p in people if p is not found[0] and fold(p.display_name) == fold(said or "")), None
+    )
+    if other is not None and not name:
+        raise ScanError(
+            f"Whoever made these changes is called {other.display_name}."
+            f' Add --person "{other.display_name}"'
+        )
     return found[0]
 
 
@@ -322,6 +333,7 @@ class _Bringing:
         one_at_a_time(self.db, self.library_id)
         self.started = self.db.scalar(select(func.clock_timestamp()))
         self._shelves_photographed_since()
+        self._each("people", self._person, lambda t: "What you are called")
         self._each("rooms", self._room, lambda t: _name(t))
         self._each("units", self._unit, lambda t: _name(t))
         self.here = build_snapshot(self.db, self.library_id, self.user_id)
@@ -455,6 +467,22 @@ class _Bringing:
                 if c["id"] == here:
                     return f"{c['name']} of the {unit['name']}" if c.get("name") else unit["name"]
         return None
+
+    # ------------------------------------------------------------------ people
+
+    def _person(self, thing: _Thing) -> None:
+        """What they said they are called. Nobody can change the name of somebody else there."""
+        name = (thing.mine or {}).get("name")
+        now = self.db.get_one(AppUser, self.user_id).display_name
+        is_theirs = str(self.user_id) == self.file.me
+        if thing.key != self.file.me or not name or name == now:
+            return
+        if not is_theirs and fold(name) == fold(now):
+            return
+        if not is_theirs or now not in thing.values("name"):
+            raise ScanError(f"it is {now} here")
+        self._op("my_name", name=name)
+        self.came["called"] += 1
 
     # ------------------------------------------------------------------ rooms and bookcases
 

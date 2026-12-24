@@ -1,8 +1,8 @@
 # Shelf on the server at home
 
 From an empty folder to both phones signed in, on Windows 10 with Docker Desktop. Count on an hour,
-most of it waiting for downloads. The short version, with what you have to decide, is
-[HANDOVER](HANDOVER.md). Afterwards Shelf starts by itself and makes a backup every night.
+most of it waiting for downloads. **Moving your library and what you did in the preview to this computer?
+Follow [HANDOVER](HANDOVER.md)** step by step; it sends you here for the details. Afterwards Shelf starts by itself and makes a backup every night.
 
 > **Leave what is on this computer alone.** Shelf needs one folder of its own, and Docker keeps the
 > rest inside a file on the Windows drive. No drive has to be initialised, formatted, partitioned
@@ -30,7 +30,7 @@ Commands are for PowerShell. From step 3 on, run them in the folder `C:\Shelf\in
 | | |
 |---|---|
 | Windows 10, version 22H2 | `winver` shows it. Docker needs 8 GB of memory, of which Shelf takes at most 2 and its [voices](#their-own-voices) up to 1.5 more, and about 15 GB free on the Windows drive is comfortable |
-| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Keep the choice for WSL 2. Then Settings, General: switch on **Start Docker Desktop when you sign in to your computer** |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/), 4.27 or newer | Is it there already? Keep it, and update it from its own menu if it is older. Keep the choice for WSL 2. Then Settings, General: switch on **Start Docker Desktop when you sign in to your computer** |
 | [Git](https://git-scm.com/download/win) | The standard choices are fine |
 | [Tailscale](https://tailscale.com/download) | On the server and on both phones |
 
@@ -93,7 +93,9 @@ docker compose exec backup shelf restore /backups/shelf.zip
 docker compose start app
 ```
 
-It answers with the number of books and pictures. The people come along as well. If there are books
+It answers with the number of books and pictures. The people come along as well, and a backup of an older
+version is brought up to date. What was changed in the preview comes after this:
+[HANDOVER, step 7](HANDOVER.md#7-bring-what-you-did-in-the-preview). If there are books
 on the server already, it refuses and changes nothing. The first ten minutes the processor is busy
 with the spines for the 3D rooms; the app can be used meanwhile.
 
@@ -312,6 +314,9 @@ docker compose logs --tail 60 app
 | Nothing works after a restart | Somebody has to sign in to Windows first |
 | A link doesn't work | It was used, or is older than a day. Make a new one |
 | No phone is signed in any more | `docker compose exec app shelf link`, as in step 6. For somebody else, add `--person "Name"` |
+| `Shelf is running on this database; stop it first` | `docker compose stop app`, and then the same command again |
+| `A backup is being made at this moment` | Wait a minute, and then the same command again |
+| `There is no /backups/preview`, or `no library.json here` | The folder `preview` isn't in the backup folder, or it isn't whole. Unpack it again |
 
 `docker compose restart` never harms the library.
 
