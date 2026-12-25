@@ -59,7 +59,7 @@ export class Unseen {
     this.known = [];
     this.rugs = [];
     for (const each of standing)
-      each.traverse((mesh) => {
+      each.traverseVisible((mesh) => { // a rug that was taken away covers nothing
         if (!(mesh instanceof Mesh)) return;
         mesh.updateWorldMatrix(true, false);
         const geometry = mesh.geometry as BufferGeometry;

@@ -56,6 +56,10 @@ describe('what nobody can see', () => {
     rug.userData.covers = true;
     // Seen from 1.5 metres under the floor, at three metres: what is low and behind the middle shines in the rug.
     expect(drawn([rug, box(0, 1.2, 0.3), box(0.8, 1.2, 0.3)], under, [], undefined, true).slice(1)).toEqual([false, true]);
+    const away = new Group().add(rug); // taken away
+    away.visible = false;
+    const low = box(0, 1.2, 0.3);
+    expect(drawn([away, low], under, [], [low], true)).toEqual([true]);
   });
 
   it('counts for ornaments that rest, and never for one that is played with', () => {
