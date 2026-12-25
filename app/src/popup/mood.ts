@@ -42,6 +42,13 @@ const LOOKS: Record<Time, Look[]> = {
   ],
 };
 
+/** With snow the light is another one: pink at the edge of the sky, and blue in every shadow. */
+const WINTER: Partial<Record<Time, Look>> = {
+  dawn: { top: '#7d9cc9', low: '#ffd9cf', haze: '#d9cfe0', over: '#cfc3e0', much: 0.1, sun: '#fff1d6', light: { dark: 0.25, key: '#ffe4d6', much: 3.3, sky: '#bfcdf2', floor: '#8b93b8', soft: 1.35, behind: '#36405f' } },
+  day: { top: '#6fa9d4', low: '#edf4f6', haze: '#c9dcea', over: '#dfeaf6', much: 0.05, sun: '#fff0bd', light: { dark: 0, key: '#fff7ea', much: 3.5, sky: '#c3d8f6', floor: '#93a2bd', soft: 1.35, behind: '#2f4a5e' } },
+  dusk: { top: '#4f5f9c', low: '#f6b7a6', haze: '#a9a3c8', over: '#6a6aa8', much: 0.16, sun: '#ffe3c0', light: { dark: 0.6, key: '#ffcfb4', much: 2.9, sky: '#9fb0ea', floor: '#6d78ad', soft: 1.35, behind: '#262c50' } },
+};
+
 export interface Mood extends Look {
   time: Time;
   weather: Weather;
@@ -61,7 +68,9 @@ export interface Mood extends Look {
 export function moodOf(d: Dice, time: Time, weather: Weather = 'clear', inside = false): Mood {
   const looks = LOOKS[time];
   let look = looks[Math.floor(d() * looks.length)];
-  const grey = { cloudy: 0.35, rain: 0.6, storm: 0.7, fog: 0.55, snow: 0.45, wind: 0.15, clear: 0 }[weather];
+  const snowy = weather === 'snow' && !inside && WINTER[time];
+  if (snowy) look = snowy;
+  const grey = snowy ? 0 : { cloudy: 0.35, rain: 0.6, storm: 0.7, fog: 0.55, snow: 0.45, wind: 0.15, clear: 0 }[weather];
   if (grey && !inside) {
     const cold = time === 'night' ? '#2b3550' : weather === 'storm' ? '#4c5a68' : '#9fb0b8';
     const wash = (c: string, t = grey) => blend(c, cold, t);
