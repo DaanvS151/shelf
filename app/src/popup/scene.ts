@@ -52,7 +52,7 @@ export interface Flat {
 export interface Scene {
   layers: Layer[];
   /** The two pages: the colour of the ground in front and at the back, and what is painted on it. */
-  ground: { colour: string; far: string; drawn?: Drawn; rug?: Rug; flat?: Flat[] };
+  ground: { colour: string; far: string; drawn?: Drawn; rug?: Rug; flat?: Flat[]; /** The place has seen to the snow itself. */ snowed?: boolean };
   light: { dark: number; key: string; much: number; sky: string; floor: string; soft: number; behind: string };
   falls?: Falls;
   /** Where a lamp or a fire burns, in the book: x, y, z. */

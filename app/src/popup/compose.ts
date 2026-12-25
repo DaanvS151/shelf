@@ -164,7 +164,9 @@ export function compose(opening: Opening, seed: string): Scene {
 
   // A second bed in the bedroom looks silly. But something has to be left to tap.
   const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name && !(there.inside && OUTDOORS.has(t.name)));
-  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
+  // A storm out of doors has its lightning in the sky already.
+  const struck = setting.layers.some((l) => l.cards.some((c) => c.part === 'bolt'));
+  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name) && !(struck && t.name === 'lightning'));
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.
@@ -216,7 +218,7 @@ export function compose(opening: Opening, seed: string): Scene {
   for (const [row, all] of cards) layers.push(row.z < 0.05 ? sheet(row.z, all, 81, -1) : sheet(row.z, all, 77));
   layers.sort((a, b) => a.z - b.z);
   const light = { ...mood.light, ...setting.light };
-  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves';
+  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves' && !setting.ground.snowed;
   const ground = white ? { colour: mood.bare('#eef3f8').top, far: mood.bare('#e2eaf2', 0.3).top, drawn: setting.ground.drawn === 'path' ? ('path' as const) : ('snow' as const) } : setting.ground;
   return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire ?? lamp };
 }
