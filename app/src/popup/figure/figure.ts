@@ -126,6 +126,8 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   }
   if (thing?.bows && !pose.busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
   const b = bodyOf(build, set, her);
+  // About every other piece of cloth has a pattern.
+  if (outfit.prints && d() < 0.55) b.print = one(d, outfit.prints);
   const ground = standsOn(set, b);
   const wayOf = (a: Arm) => set.turn?.[a === b.near ? 0 : 1] ?? a.bend[1];
   const grip = (a: Arm): Point => [a.wrist[0] + Math.sin((wayOf(a) * Math.PI) / 180) * 9, a.wrist[1] + Math.cos((wayOf(a) * Math.PI) / 180) * 9];
@@ -221,6 +223,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   if (set.seat === 'sea') outfit.astern?.(pen, b);
   if (k.pale && !set.seat) wisps(pen, b);
   if (!hats.some((h) => HATS[h].faceless)) pen.at(b.head, (p) => { if (hair in HAIR) HAIR[hair].under?.(p); face(p, profile(k, her, has), has('stout')); });
+  // Behind the back.
+  const away = set.away && !thing?.near && holder !== 'near';
+  if (away) handOf(b.near);
   torso(pen, b, set.seat === 'bed' || set.seat === 'sea' ? { ...outfit, skirt: undefined, over: undefined } : outfit);
   if (!set.bare) furniture(pen, set, b, ground, 'over');
   PROPS[set.prop ?? '']?.over?.(pen, b, ground);
@@ -243,7 +248,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   sleeve(pen, b, b.near, outfit, true);
   for (const e of extras) e.over?.(pen, b);
   if (holder === 'near') hold(pen);
-  handOf(b.near);
+  if (!away) handOf(b.near);
   PROPS[set.prop ?? '']?.last?.(pen, b, ground);
 
   let { pieces } = pen;
@@ -256,7 +261,8 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
   const main = PAINT[dye];
   const papers: Record<string, string> = { main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', skin: strange ? SKINS[strange] : SKIN[skin], blush: blend(strange ? SKINS[strange] : SKIN[skin], '#c0402c', skin === 'light' ? 0.24 : 0.3), lip: blend(strange ? SKINS[strange] : SKIN[skin], '#7a1f22', 0.6), hair: colour, strand: blend(colour, lightOf(colour) > 0.45 ? '#5a3a20' : '#e8c9a0', 0.22), dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
-  const paper = (of: string) => { const c = papers[of] ?? of; return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
+  const tone = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!; const c = papers[dye] ?? dye; return sign ? toned(c, sign) : c; };
+  const paper = (of: string) => { const c = tone(of); return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
   const [near, far] = [b.near, b.far].map((a): Point => { const [{ x, y }] = turned([{ x: grip(a)[0], y: grip(a)[1] }], { rot: set.rot }); return [x - middle, y - foot]; });
   return {
     back: outfit.back,
@@ -265,6 +271,11 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   };
 }
 
+/** The same paper where the light falls on it otherwise. What is nearly black can't get darker, so it gets a little lighter. */
+const toned = (c: string, sign: string): string => {
+  const black = lightOf(c) < 0.34;
+  return sign === '+' ? shift(c, black ? 0.1 : 0.055, 1.02) : shift(c, (black ? 0.055 : -0.06) * sign.length, 1 - 0.07 * sign.length);
+};
 /** Every colour becomes a shade of the same stone. */
 const STONE = '#aaa79b';
 const hewn = (c: string, of: string) => blend(shift(of, -0.17, 0.9), shift(of, 0.13, 0.8), Math.max(0, Math.min(1, (lightOf(c) - 0.2) / 0.75)));

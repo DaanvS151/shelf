@@ -50,6 +50,8 @@ export interface Pose {
   short?: boolean;
   /** Which way a hand points when that isn't on from the arm. */
   turn?: [number | undefined, number | undefined];
+  /** The near hand goes behind the back as well. */
+  away?: boolean;
   /** Both hands on the ground: so far in front of the shoulders. */
   floor?: [number | undefined, number | undefined];
   /** The far arm comes over the chest. */
@@ -71,9 +73,10 @@ export interface Pose {
   /** A person may stand like this without anybody asking for it. */
   plain?: boolean;
 }
-const STAND: [Bend, Bend] = [[-3, -5], [5, 2]];
-const WIDE: [Bend, Bend] = [[-14, -16], [16, 10]];
-const STRIDE: [Bend, Bend] = [[-10, -32], [17, 3]];
+/** The weight is on one leg, the other one stands a little ahead. */
+const STAND: [Bend, Bend] = [[-3, -7], [13, -2]];
+const WIDE: [Bend, Bend] = [[-13, -18], [19, 7]];
+const STRIDE: [Bend, Bend] = [[-9, -36], [24, 4]];
 const SEAT: [Bend, Bend] = [[86, 2], [88, 10]];
 
 /** In somebody's arms. */
@@ -84,15 +87,15 @@ const HUNG: Pose = { near: [-138, -164], far: [142, 162], legs: [[-3, -2], [3, 2
 const DRAGGED: Pose = { lean: 34, head: -18, near: [148, 146], far: [152, 150], legs: [[2, -4], [9, 2]], hands: ['fist', 'fist'], rot: -89, full: true, busy: true };
 
 export const POSES: Record<string, Pose> = {
-  standing: { near: [-15, 2], far: [16, 22], legs: STAND, plain: true },
-  waiting: { near: [-34, 38], far: [18, 12], legs: STAND, hands: ['fist', 'open'], plain: true },
-  walking: { lean: 3, near: [-24, -14], far: [25, 40], legs: STRIDE, plain: true },
-  running: { lean: 14, head: -6, near: [-58, 22], far: [44, 128], legs: [[-22, -88], [58, 6]], hands: ['fist', 'fist'], up: 10, low: true },
-  jumping: { lean: 6, head: -8, near: [-120, -150], far: [130, 160], legs: [[-30, -80], [62, 0]], up: 60, own: true },
-  dancing: { lean: -3, head: 6, near: [-72, -96], far: [112, 172], legs: [[-34, -52], [5, 1]], hands: ['open', 'open'], up: 0, own: true },
-  marching: { near: [-30, -24], far: [35, 88], legs: [[-12, -30], [52, 10]], hands: ['fist', 'fist'], low: true },
-  sneaking: { lean: 24, head: -8, near: [18, 100], far: [50, 118], legs: [[-6, -58], [48, -6]], hands: ['open', 'open'], low: true },
-  climbing: { lean: 8, head: -14, near: [198, 186], far: [118, 164], legs: [[-6, -20], [84, 4]], hands: ['fist', 'fist'], up: 30, own: true },
+  standing: { lean: -1, head: 1, near: [-13, 5], far: [21, 34], legs: STAND, plain: true },
+  waiting: { lean: -3, head: 5, near: [-36, 44], far: [16, 26], legs: STAND, hands: ['fist', 'open'], plain: true },
+  walking: { lean: 4, near: [-28, -10], far: [28, 48], legs: STRIDE, plain: true },
+  running: { lean: 17, head: -10, near: [-64, 24], far: [42, 132], legs: [[-27, -90], [59, 2]], hands: ['fist', 'fist'], up: 12, low: true },
+  jumping: { lean: 4, head: -10, near: [-118, -150], far: [128, 160], legs: [[-34, -88], [70, -10]], up: 60, own: true },
+  dancing: { lean: -5, head: 8, near: [-70, -98], far: [108, 168], legs: [[-38, -58], [6, -1]], hands: ['open', 'open'], up: 0, own: true },
+  marching: { lean: 2, near: [-32, -22], far: [36, 92], legs: [[-13, -34], [54, 6]], hands: ['fist', 'fist'], low: true },
+  sneaking: { lean: 27, head: -12, near: [16, 102], far: [48, 122], legs: [[-4, -62], [54, -10]], hands: ['open', 'open'], low: true },
+  climbing: { lean: 9, head: -16, near: [196, 180], far: [118, 168], legs: [[-8, -24], [88, -2]], hands: ['fist', 'fist'], up: 30, own: true },
   falling: { lean: 6, head: -14, near: [-112, -146], far: [118, 152], legs: [[-16, -58], [58, -6]], hands: ['open', 'open'], rot: -118, up: 90 },
   flying: { rot: 72, head: -46, near: [-10, -4], far: [160, 170], legs: [[-8, -10], [2, -4]], up: 150, own: true },
   sitting: { near: [14, 76], far: [26, 60], legs: SEAT, hands: ['flat', 'flat'], seat: 'chair' },
@@ -106,23 +109,23 @@ export const POSES: Record<string, Pose> = {
   crawling: { lean: 86, head: -56, near: [2, 6], far: [24, 10], legs: [[-26, -90], [28, -88]], hands: ['flat', 'flat'], turn: [80, 80], floor: [4, 44], busy: true },
   bowing: { lean: 46, head: 14, near: [0, 0], far: [-26, -14], legs: STAND, hands: ['flat', 'open'], touch: [[96, -104], undefined], turn: [128, undefined] },
   digging: { lean: 32, head: -4, near: [0, 0], far: [0, 0], legs: [[-12, -26], [38, -2]], hands: ['fist', 'fist'], touch: [[46, -96], [92, -6]], takes: 'spade', works: true, busy: true },
-  pushing: { lean: 26, head: -14, near: [62, 82], far: [70, 86], legs: [[-26, -44], [32, -10]], hands: ['flat', 'flat'], busy: true },
-  pointing: { near: [-34, 38], far: [84, 88], legs: STAND, hands: ['fist', 'point'], busy: true, hand: 'near' },
-  waving: { near: [-14, 2], far: [130, 172], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
-  'arms up': { head: -12, near: [-140, -168], far: [146, 166], legs: WIDE, own: true },
-  'reaching out': { lean: 8, near: [-12, 6], far: [74, 84], legs: STRIDE, hands: ['open', 'flat'], own: true },
-  'arms crossed': { near: [6, 98], far: [18, -74], legs: STAND, hands: ['fist', 'fist'], busy: true, plain: true },
-  'hands on hips': { near: [-46, 44], far: [48, -42], legs: WIDE, hands: ['fist', 'fist'], plain: true },
-  'hands behind the back': { near: [-28, 26], far: [-10, -30], legs: STAND, hands: ['fist', 'fist'], plain: true },
+  pushing: { lean: 31, head: -18, near: [60, 82], far: [70, 86], legs: [[-32, -48], [36, -14]], hands: ['flat', 'flat'], busy: true },
+  pointing: { lean: -3, head: 3, near: [-38, 46], far: [86, 91], legs: STAND, hands: ['fist', 'point'], busy: true, hand: 'near' },
+  waving: { lean: -3, head: 2, near: [-13, 5], far: [124, 174], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
+  'arms up': { lean: -3, head: -12, near: [-142, -170], far: [146, 170], legs: WIDE, own: true },
+  'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true },
+  'arms crossed': { lean: -4, head: 4, near: [6, 100], far: [18, -76], legs: STAND, hands: ['fist', 'fist'], busy: true, plain: true },
+  'hands on hips': { lean: -2, head: 2, near: [-46, 46], far: [48, -42], legs: WIDE, hands: ['fist', 'fist'], plain: true },
+  'hands behind the back': { lean: -3, head: 4, near: [-30, 34], far: [4, -52], legs: STAND, hands: ['fist', 'fist'], away: true, plain: true },
   arguing: { lean: 9, near: [-40, 44], far: [62, 122], legs: STRIDE, hands: ['fist', 'point'], busy: true, hand: 'near' },
-  talking: { near: [-10, 40], far: [38, 92], legs: STAND, hands: ['open', 'open'], plain: true },
+  talking: { lean: 2, head: 1, near: [-14, 36], far: [36, 98], legs: STAND, hands: ['open', 'open'], plain: true },
   thinking: { head: 8, near: [26, 148], far: [20, -74], legs: STAND, hands: ['fist', 'fist'], touch: ['chin', undefined], front: true, busy: true, plain: true },
   crying: { lean: 10, head: 28, near: [40, 152], far: [22, -76], legs: STAND, hands: ['flat', 'fist'], touch: ['eyes', undefined], front: true, busy: true },
   frightened: { lean: -14, head: -2, near: [66, 156], far: [86, 156], legs: [[-4, -26], [30, 4]], hands: ['open', 'open'], turn: [166, 172], busy: true },
   'looking out': { lean: 5, head: -4, near: [-46, 44], far: [0, 0], legs: STAND, hands: ['fist', 'flat'], touch: [undefined, 'brow'], turn: [undefined, -98], busy: true, hand: 'near' },
   listening: { lean: 12, head: 8, near: [0, 0], far: [18, 20], legs: STRIDE, hands: ['open', 'open'], touch: ['ear', undefined], raised: [true, false], turn: [150, undefined], busy: true },
-  fighting: { lean: 14, near: [40, 142], far: [88, 94], legs: [[-32, -46], [44, -8]], hands: ['fist', 'fist'] },
-  throwing: { lean: -14, head: 8, near: [-104, -176], far: [80, 96], legs: [[-8, -22], [48, 12]], hands: ['fist', 'open'], hand: 'near', busy: true },
+  fighting: { lean: 15, head: -6, near: [36, 146], far: [84, 96], legs: [[-32, -48], [50, -12]], hands: ['fist', 'fist'] },
+  throwing: { lean: -16, head: 12, near: [-106, -174], far: [78, 98], legs: [[-6, -28], [54, 14]], hands: ['fist', 'open'], hand: 'near', busy: true },
   batting: { lean: 8, head: 0, near: [0, 0], far: [0, 0], legs: [[-20, -30], [32, -8]], hands: ['fist', 'fist'], touch: [[-46, -158], [-30, -148]], raised: [true, true], front: true, takes: 'bat', busy: true },
   leading: { lean: 4, head: -6, near: [-60, -48], far: [140, 150], legs: STRIDE, hands: ['open', 'fist'], own: true },
   shouting: { lean: 8, head: -12, near: [0, 0], far: [40, 70], legs: STRIDE, hands: ['open', 'fist'], touch: ['cheek', undefined], turn: [132, undefined], busy: true },
