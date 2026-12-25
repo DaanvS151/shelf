@@ -22,6 +22,10 @@ interface Cutting {
   where?: 'air' | 'water' | 'far';
   /** It gives light. */
   lit?: boolean;
+  /** The colour that the one asked for takes the place of; without it, that of the first sheet with a *. */
+  main?: string;
+  /** When it stands there small, its sheets lie close together, so that what belongs together stays together. */
+  close?: boolean;
   /** Sheets of coloured paper, from the back to the front. With a * it takes the colour that is asked for. */
   art: [colour: string, shapes: Sheets][];
 }
@@ -56,7 +60,7 @@ const SHORES = new Set(['river', 'coast', 'island', 'sea', 'open sea']);
 const SEAS = new Set(['sea', 'open sea', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
-const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi']);
+const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
@@ -238,16 +242,17 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
   const burns = t.lit && mood.dark > 0.3;
   const part = `${name}${n}`;
   const move: Card['move'] = t.where === 'air' ? { how: 'bob', far: 0.018, takes: 5 + (n % 3), after: n } : t.where === 'water' ? { how: 'rock', far: 0.045, takes: 5, about: [x, y + high * 0.1], after: n } : undefined;
-  const main = t.art.find(([c]) => c[0] === '*')?.[0].slice(1);
+  const main = t.main ?? t.art.find(([c]) => c[0] === '*')?.[0].slice(1);
   const asked = colour && main && PAINT[colour];
+  const apart = t.close && high < 0.5 ? Math.min(0.0032, (high * 0.13) / t.art.length) : 0.0032;
   return t.art.map(([c, shapes], k): Card => {
     const plain = c.replace('*', '');
     // Another colour keeps the lights and the darks of the drawing.
-    const own = asked && c[0] === '*' ? blend(plain, shift(asked, (lightOf(plain) - lightOf(main)) * 0.9), 0.82) : shift(plain, 0, 0.88);
+    const own = asked && c[0] === '*' ? blend(plain, shift(asked, (lightOf(plain) - lightOf(main)) * 0.9), t.main ? 0.96 : 0.82) : shift(plain, 0, 0.88);
     const lamp = burns && !(asked && c[0] === '*') && lightOf(plain) > 0.78;
     return {
-      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * 0.0032 + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, move,
-      tone: lamp ? { top: blend(own, '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) },
+      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * apart + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, move,
+      tone: lamp ? { top: blend(own, '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) + (t.close && high < 0.5 && lightOf(own) > 0.84 ? 0.42 : 0) },
     };
   }).map((card, k) => (burns && !k ? { ...card, shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: high > 0.3 ? 0.16 : 0.4, colour: '#ffc873' } } : card));
 }
