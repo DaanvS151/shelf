@@ -16,15 +16,36 @@ const version = () => {
 };
 process.env.VITE_BUILD ??= version();
 
-/** The preview is a page on claude.ai, which wants to know in words what a page is. */
+/**
+ * The preview is a page on claude.ai, which wants to know in words what a page is. Its library comes in files, and there
+ * is no server or service worker of ours to have them ready, so the page itself asks for what comes first.
+ */
 const describe: Plugin = {
   name: 'describe-the-preview',
-  transformIndexHtml: (html) =>
-    html.replace(
-      '</title>',
-      `</title>
-    <meta name="claude:search" content="A working preview of Shelf, an app for the books in a house. Search the library, see on which shelf each book stands, walk through the rooms in 3D with the real spines, and talk to a librarian about what to read. Point the camera at a book to hear whether it is already at home or fills a gap in a series, and photograph a shelf to have it read and compared." />`,
-    ),
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { bundle }) => {
+      // Otherwise only the script of the app would find its server, and only that the library: one after the other.
+      const server = Object.values(bundle ?? {}).find((c) => c.type === 'chunk' && c.facadeModuleId?.endsWith('/src/demo/server.ts'));
+      const parts = server?.type === 'chunk' ? [server.fileName, ...server.imports].filter((name) => !html.includes(name)) : [];
+      const [styles = ''] = /<link rel="stylesheet"[^>]*>/.exec(html) ?? [];
+      return html
+        .replace(styles, '')
+        .replace(
+          '</title>',
+          `</title>
+    <meta name="claude:search" content="A working preview of Shelf, an app for the books in a house. Search the library, see on which shelf each book stands, walk through the rooms in 3D with the real spines, and talk to a librarian about what to read. Point the camera at a book to hear whether it is already at home or fills a gap in a series, and photograph a shelf to have it read and compared." />
+    ${parts.map((name) => `<link rel="modulepreload" crossorigin href="./${name}" />`).join('\n    ')}`,
+        )
+        .replace(
+          '<div id="root">',
+          // A script waits for the stylesheet before it, so how the page looks comes first and then this. src/demo/packs.ts takes it over.
+          `${styles}
+    <script>window.early = Object.fromEntries(['./data/library.json', './data/views.bin'].map((url) => [url, fetch(url).catch(() => undefined)]));</script>
+    <div id="root">`,
+        );
+    },
+  },
 };
 
 export default defineConfig(({ mode }) => ({

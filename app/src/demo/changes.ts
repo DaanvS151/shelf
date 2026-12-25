@@ -577,6 +577,9 @@ export async function turn(scan: Id): Promise<boolean> {
 /** What a scan changed, to undo it. */
 export const undoing = (scan: Id) => aside.find(aside.undoOf(scan), account);
 
+/** Whether this phone has nothing of an earlier visit. */
+export const untouched = () => soon(local.get('changes').then((found) => !found), 1500);
+
 const here = async () => {
   const found = await local.get<Changes & { known?: typeof known }>('changes');
   if (found?.scans) await aside.open(found);

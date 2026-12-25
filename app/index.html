@@ -13,7 +13,10 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Shelf</title>
     <style>
-      /* What the preview shows until its library is here (App.tsx takes it away). It stands in the page itself, so on a slow line there is something to read at once. */
+      /* What the preview shows until its library is here (App.tsx takes it away). It stands in the page itself, and its stylesheet comes after it (vite.config.ts), so on a slow line there is something to read at once. */
+      :root {
+        color-scheme: light dark; /* before the stylesheet says so too */
+      }
       #opening {
         display: none;
       }

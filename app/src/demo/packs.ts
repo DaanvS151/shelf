@@ -28,6 +28,14 @@ export async function again<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Asks for a file of the preview, or takes the answer to what the page itself has asked already (vite.config.ts). That one serves once: what broke off is asked for anew. */
+export async function ask(url: string): Promise<Response> {
+  const { early } = globalThis as { early?: Record<string, Promise<Response | undefined>> };
+  const coming = early?.[url];
+  delete early?.[url];
+  return (await coming) ?? fetch(url);
+}
+
 const pictures = new Map<string, Kept>();
 const behind = new Map<string, string>(); // address to name
 /** In which pack the full picture is, of those that are here in small. */
@@ -40,7 +48,7 @@ const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAA
  * Each picture is there as soon as its bytes are; `some` is told now and then that there are more.
  */
 export async function open(url: string, { full = false, some }: { full?: boolean; some?: () => void } = {}): Promise<void> {
-  const response = await fetch(url);
+  const response = await ask(url);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
   const reader = response.body!.getReader();
   let bytes = new Uint8Array(1 << 16);
@@ -81,9 +89,51 @@ export async function open(url: string, { full = false, some }: { full?: boolean
   }
 }
 
+let stocked = () => {};
+const known = new Promise<void>((done) => (stocked = done));
 /** Which full pictures there are, and in which pack. */
 export function stock(packs: Record<string, number> = {}) {
   for (const [name, n] of Object.entries(packs)) apart.set(name, n);
+  stocked();
+}
+
+/** What somebody waits for. The pictures for the lists, which come by themselves, make way for it. */
+const hurried = new Set<Promise<unknown>>();
+export function goesFirst<T>(work: Promise<T>): Promise<T> {
+  hurried.add(work);
+  const done = () => void hurried.delete(work);
+  work.then(done, done);
+  return work;
+}
+const LONG = 20_000; // ms; a line that is so slow has to be shared
+const clear = async () => {
+  for (const until = performance.now() + LONG; hurried.size && performance.now() < until; ) await Promise.race([...hurried, new Promise((next) => setTimeout(next, LONG))]).catch(() => undefined);
+};
+
+let listed = () => {};
+/** All pictures are here in the size of a list, so the line is free for what somebody may look at next. */
+export const quiet = new Promise<void>((done) => (listed = done));
+
+/** All pictures in the size of a list, from these packs. Two at a time, so the line never waits for the next one to begin. */
+export async function lists(names: string[], some: () => void): Promise<void> {
+  const left = [...names];
+  const fetchSome = async () => {
+    for (let name = left.shift(); name; name = left.shift()) {
+      const url = `./data/${name}.bin`;
+      await clear();
+      await again(() => open(url, { some }));
+    }
+  };
+  await Promise.all([fetchSome(), fetchSome()]);
+  listed();
+}
+
+/** The full picture for a screen, which may be there before it is known where to find it. `soon`: only once the line is free. True when there is something new to see. */
+export async function sharp(name: string, soon = false): Promise<boolean> {
+  await Promise.all([known, soon && quiet]);
+  const coming = full(name);
+  await coming;
+  return Boolean(coming);
 }
 
 /** Fetches the full picture, when only a small one is here. */
@@ -92,7 +142,7 @@ export function full(name: string): Promise<void> | undefined {
   if (n === undefined) return undefined;
   const known = whole.get(n);
   if (known) return known;
-  const coming = open(`./data/full-${n}.bin`, { full: true }).then(
+  const coming = goesFirst(open(`./data/full-${n}.bin`, { full: true })).then(
     () => apart.forEach((pack, one) => pack === n && apart.delete(one)),
     () => void whole.delete(n), // the small one stays, and the next look asks again
   );

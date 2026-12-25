@@ -13,7 +13,7 @@ import { dress } from '../lib/look';
 import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
-import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
+import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, untouched, type Changes, type Event } from './changes';
 import { choices, written } from './choices';
 import { canSearch, claude, explain, isClaudes, listed, Trouble } from './claude';
 import { bothWays, load, sheet } from './image';
@@ -24,7 +24,7 @@ import * as looks from './looks';
 import { inTheClub, type ClubAsked } from './club';
 import { theirTaste } from './taste';
 import { ask, type Prompts } from './librarian';
-import { again, arrived, full, keepPicture, open, pictureData, stock } from './packs';
+import { again, arrived, ask as askFor, full, keepPicture, lists, open, pictureData, stock } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
 import { joined } from './newer';
 import { candidate, found, Refusal, Shelf, type Raw } from './shelf';
@@ -36,6 +36,8 @@ interface Extra {
   sheets: Record<Id, SpineSheet>;
   /** In which pack the full pictures are. */
   apart?: Record<string, number>;
+  /** In how many packs all pictures are in the size of a list. In an older copy they are in one. */
+  lists?: number;
 }
 
 interface Server {
@@ -52,13 +54,15 @@ interface Server {
   write: () => void;
 }
 
+type Seen = Pick<Server, 'base' | 'shelf' | 'views' | 'log'>;
+
 /** All pictures in the size of a list; what has come so far is shown. */
 let list: Promise<void> | undefined;
-const small = () => (list ??= again(() => open('./data/small.bin', { some: () => void renew() })).then(renew));
+const small = ({ extra }: Server) => (list ??= lists(extra.lists ? Array.from({ length: extra.lists }, (_, n) => `small-${n}`) : ['small'], () => void renew()).then(renew));
 
 const read = <T>(name: string): Promise<T> =>
   again(async () => {
-    const response = await fetch(`./data/${name}.json`);
+    const response = await askFor(`./data/${name}.json`);
     if (!response.ok) throw new Error(`The preview is incomplete (${name})`);
     return (await response.json()) as T;
   });
@@ -73,6 +77,14 @@ const server = () =>
     throw error;
   }));
 
+/**
+ * What the first screen begins with: the library as it was published, before the rest that came along with it is here.
+ * Not when this phone has changes of an earlier visit, because those belong in it.
+ */
+let tell: (first: Seen) => void = () => {};
+const first = new Promise<Seen>((done) => (tell = done));
+let ready = false;
+
 async function start(): Promise<Server> {
   // Asked first, so that they are mostly there before the first screen.
   void choices()
@@ -83,10 +95,14 @@ async function start(): Promise<Server> {
     .catch(missed('the choices with the account'));
   // The first screen begins with one of these pictures, so they are there before it. Without them it does with less.
   const views = open('./data/views.bin').catch(missed('the pictures of the rooms'));
-  const [base, extra] = await Promise.all([read<Snapshot>('library'), read<Extra>('extra'), views]);
-  stock(extra.apart);
+  const base = await read<Snapshot>('library');
+  const more = read<Extra>('extra'); // only now, or it would take its share of the line from the library
   // It was published by one of them and is opened by others too. Whoever this is hasn't said so yet.
   base.people = base.people.map((p) => (p.id === base.me ? { ...p, name: '' } : p));
+  await views;
+  if (await untouched()) tell({ base, shelf: new Shelf(base), views: new Map(), log: [] });
+  const extra = await more;
+  stock(extra.apart);
   let quiet = true;
   let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];
@@ -124,8 +140,9 @@ async function start(): Promise<Server> {
   if (before) show(before);
   quiet = false;
   for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, save);
+  ready = true;
   void (async () => {
-    await small();
+    await small(self);
     for (const { image } of Object.values(extra.sheets)) await full(image); // for the 3D rooms, which also ask for it themselves
   })();
   return self;
@@ -136,7 +153,7 @@ async function start(): Promise<Server> {
  * lost gives way to the one the book had at home, and one that is still on its way is left out:
  * then the screens draw the book with its title.
  */
-function visible({ base, shelf, views, log }: Server): Snapshot {
+function visible({ base, shelf, views, log }: Seen): Snapshot {
   const { data } = shelf;
   if (view?.of === data && view.arrived === arrived) return view.data;
   const home = new Map(base.items.flatMap((i) => [[i.id, i.image], [i.copy, i.image]]));
@@ -174,6 +191,14 @@ const savePicture = (picture: Blob): string => {
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
+/** The library as it is, by its number and by how many of its pictures are here. */
+const markOf = ({ shelf: { data } }: Seen) => `"${data.generated}-${data.revision}-${arrived}"`;
+/** It stays inside the page, so it isn't written out as text to be read again: with every few pictures that arrive, that would take longer than showing them. */
+const snapshotOf = (seen: Seen): Response => {
+  const data = visible(seen);
+  return Object.assign(new Response(null, { headers: { etag: markOf(seen) } }), { json: async () => data });
+};
+
 const NO_SERVER = 'This preview has no server at home to connect to yet. In the real app this works.';
 
 export async function handle(path: string, init: RequestInit = {}): Promise<Response> {
@@ -192,6 +217,11 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   const url = new URL(path, 'http://shelf');
   const [, , what, id, part, sub, last] = url.pathname.split('/');
   const method = init.method ?? 'GET';
+  const known = new Headers(init.headers).get('If-None-Match');
+  if (method === 'GET' && what === 'snapshot' && !known && !ready) {
+    const seen = await Promise.race([server().then(() => undefined), first]);
+    if (seen) return snapshotOf(seen);
+  }
   const self = await server();
   const { shelf, scans, extra } = self;
   const { library } = shelf;
@@ -214,9 +244,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
 
   switch (`${method} ${what}`) {
     case 'GET snapshot': {
-      const etag = `"${library.data.generated}-${library.data.revision}-${arrived}"`;
-      if (new Headers(init.headers).get('If-None-Match') === etag) return new Response(null, { status: 304 });
-      return json(visible(self), 200, { etag });
+      return known === markOf(self) ? new Response(null, { status: 304 }) : snapshotOf(self);
     }
     case 'POST ops': {
       const results = (body.ops as Op[]).map((op) => {
@@ -441,7 +469,7 @@ async function spines(self: Server, unitId: Id): Promise<SpineSheet> {
     await full(ready.image);
     return ready;
   }
-  await small();
+  await small(self);
   const shown = drawn(visible(self));
   if (!shown.length) return { image: '', width: 1, height: 1, at: {} };
   const recipe = JSON.stringify([unitId, ...shown.map((i) => i.image)]);

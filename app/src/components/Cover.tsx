@@ -52,7 +52,7 @@ export function Cover({
   ahead?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  useSharp(width, image);
+  useSharp(width, [image]);
   const src = image ? picture(image, width) : url;
   if (src && !failed && !ghost) {
     return (

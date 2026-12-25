@@ -46,7 +46,7 @@ function frame(shot: Shot, W: number, H: number, near: boolean): View {
 
 export function PlacePhoto({ item, unit, alt, near = false }: { item: Item; unit: Unit; alt: string; /** Without the walk up to it. */ near?: boolean }) {
   const [ref, { width: W, height: H }] = useSize<HTMLDivElement>();
-  const come = useSharp(1200, unit.photo?.image, item.photo?.image);
+  const come = useSharp(1200, [unit.photo?.image, item.photo?.image]);
   const shots = useMemo(() => {
     const { photo } = unit;
     const own = item.photo?.quad.length === 4 ? item.photo : undefined;

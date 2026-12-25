@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { picture } from '../api';
-import { dataAt, full, keepPicture, open, pictureData, pictureUrl, stock } from './packs';
+import { ask, dataAt, full, keepPicture, open, pictureData, pictureUrl, stock } from './packs';
 
 /** A pack as backend preview.py writes it: the length of the index, the index, the pictures one after another. */
 function pack(pictures: Record<string, [bytes: number[], type: string]>): ArrayBuffer {
@@ -77,6 +77,42 @@ describe('the pictures of the preview', () => {
     await open('./data/small.bin');
     expect(await bytes(pictureData('spines/big.webp'))).toEqual([1, 2, 3, 4]); // a late small one doesn't take its place
     expect(full('spines/big.webp')).toBeUndefined();
+  });
+
+  it('take over what the page itself has asked for, once, and ask themselves when that failed', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => (asked.push(url), new Response('asked again')));
+    vi.stubGlobal('early', { './a': Promise.resolve(new Response('early')), './b': Promise.resolve(undefined) });
+    expect(await (await ask('./a')).text()).toBe('early');
+    expect(await (await ask('./a')).text()).toBe('asked again');
+    expect(await (await ask('./b')).text()).toBe('asked again');
+    expect(asked).toEqual(['./a', './b']);
+  });
+
+  it('for the lists make way for what somebody opens; what is further down the page waits for them', async () => {
+    vi.resetModules();
+    const fresh = await import('./packs');
+    const asked: string[] = [];
+    const answers: (() => void)[] = [];
+    vi.stubGlobal('fetch', (url: string) => new Promise((done) => (asked.push(url), answers.push(() => done(new Response(pack({ [url]: [[1], 'image/webp'] })))))));
+    const all = fresh.lists(['small-0', 'small-1', 'small-2', 'small-3'], () => {});
+    await vi.waitFor(() => expect(asked).toEqual(['./data/small-0.bin', './data/small-1.bin']));
+    fresh.stock({ near: 1, far: 2 });
+    const [near, far] = [fresh.sharp('near'), fresh.sharp('far', true)];
+    await vi.waitFor(() => expect(asked.at(-1)).toBe('./data/full-1.bin'));
+    answers[0]();
+    answers[1]();
+    await new Promise((next) => setTimeout(next, 20));
+    expect(asked).toHaveLength(3); // no more of the lists as long as somebody waits
+    answers[2]();
+    expect(await near).toBe(true);
+    await vi.waitFor(() => expect(asked.slice(3)).toEqual(['./data/small-2.bin', './data/small-3.bin']));
+    answers.slice(3).forEach((answer) => answer());
+    await all;
+    await vi.waitFor(() => expect(asked.at(-1)).toBe('./data/full-2.bin'));
+    answers.at(-1)!();
+    expect(await far).toBe(true);
+    expect(await fresh.sharp('nobody knows it')).toBe(false);
   });
 
   it('that broke off halfway are asked for again', async () => {

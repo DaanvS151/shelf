@@ -1,7 +1,7 @@
 /** The first thing on the first screen: a whole bookcase in its room. A picture at once, and the room itself when the phone has time for it. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { picture } from '../api';
-import { useSharp } from '../lib/sharp';
+import { useSharp, whenQuiet } from '../lib/sharp';
 import type { Library } from '../data/library';
 import type { Unit } from '../data/types';
 import { broke, factsOf, missed, note } from '../lib/diary';
@@ -97,6 +97,14 @@ function useHour(): Time {
   return time;
 }
 
+/** When the line is free, and then the phone too. Gives what calls it off. */
+function whenFree(work: () => void): () => void {
+  let off = false;
+  let callOff = (): void => void (off = true);
+  void whenQuiet().then(() => off || (callOff = atRest(work)));
+  return () => callOff();
+}
+
 /** Puts the room itself in the place of its picture. Gives the bookcase that can be seen like that. */
 function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLElement | null | undefined) {
   const [live, setLive] = useState(() => (mayMove() && standsThere(unit.id) ? unit.id : undefined));
@@ -133,7 +141,7 @@ function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLEle
         sees = seen.at(-1)!.intersectionRatio > 0.2;
         callOff();
         if (mine.current) look();
-        else if (sees) callOff = atRest(fetch); // nobody waits for it while they are further down
+        else if (sees) callOff = whenFree(fetch); // nobody waits for it while they are further down
       },
       { threshold: 0.2 },
     );
@@ -196,7 +204,7 @@ function useLive(library: Library, unit: Unit, frame: Frame, slot: () => HTMLEle
 function Picture({ unit, time, frame }: { unit: Unit; time: Time; frame: Frame }) {
   const [lost, setLost] = useState<string>();
   const still = stillOf(unit, time);
-  useSharp(800, still ? undefined : unit.photo?.image);
+  useSharp(800, [still ? undefined : unit.photo?.image]);
   if (still && still !== lost) return <img src={picture(still)} alt="" style={lay(seenIn(unit, time), covered(seenIn(unit, time), frame))} decoding="sync" fetchPriority="high" draggable={false} onError={() => setLost(still)} />;
   if (!unit.photo) return <UnitDrawing unit={unit} />;
   const { image, width, height, fromFace } = unit.photo;

@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 from sqlalchemy import select
 
+from shelf import preview
 from shelf.db.models import AppUser, Capture, CaptureKind, Copy, Membership, Unit, Work
 from shelf.preview import write_preview
 from shelf.services import access
@@ -121,6 +122,17 @@ async def test_large_photos_are_made_smaller(home, tmp_path):
     photo = json.loads(files["library.json"])["units"][0]["photo"]["image"]
     _, data = pictures(files)[photo]
     assert cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR).shape[:2] == (799, 1600)
+
+
+async def test_the_small_pictures_come_in_packs_that_are_soon_there(home, tmp_path, monkeypatch):
+    await furnish(home, tmp_path / "pictures", BOOKS[:3])
+    whole = export(home, tmp_path / "pictures", tmp_path / "whole")
+    monkeypatch.setattr(preview, "LIST_PACK", 2000)
+    cut = export(home, tmp_path / "pictures", tmp_path / "cut")
+    count = json.loads(cut["extra.json"])["lists"]
+    assert count > json.loads(whole["extra.json"])["lists"] == 1
+    assert {f"small-{n}.bin" for n in range(count)} == {n for n in cut if n.startswith("small")}
+    assert pictures(cut) == pictures(whole)
 
 
 async def test_a_lost_picture_does_not_stop_it(home, tmp_path):

@@ -37,14 +37,14 @@ function flatten(item: Drawn): Drawn {
   return { ...item, lean: undefined, box: [x - long / 2, y - thick / 2, x + long / 2, y + thick / 2] };
 }
 
-/** Whether it is on the screen, for the greater part of its height. */
-function useInSight(ref: RefObject<HTMLElement | null>): boolean {
+/** Whether it is on the screen, for the greater part of its height unless another margin is given. */
+function useInSight(ref: RefObject<HTMLElement | null>, rootMargin = '-15% -15%'): boolean {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const sight = new IntersectionObserver(([{ isIntersecting }]) => setSeen(isIntersecting), { rootMargin: '-15% -15%' });
+    const sight = new IntersectionObserver(([{ isIntersecting }]) => setSeen(isIntersecting), { rootMargin });
     if (ref.current) sight.observe(ref.current);
     return () => sight.disconnect();
-  }, [ref]);
+  }, [ref, rootMargin]);
   return seen;
 }
 
@@ -77,6 +77,7 @@ export const ShelfRow = memo(function ShelfRow({
 }) {
   const row = useRef<HTMLDivElement>(null);
   const looking = useInSight(row);
+  const near = useInSight(row, '50%');
   const out = useSlipsOn(library, place.shelf.id, slips && looking);
   const [left, top, right, floor] = bounds(place.shelf.polygon);
   const items = lineUp(inSight(library, place.shelf.id), floor, left).map(flatten);
@@ -114,7 +115,7 @@ export const ShelfRow = memo(function ShelfRow({
             // Most ornaments stand in front of the books.
             style={{ ...spot, zIndex: item.kind === 'prop' && !item.flat ? 1 : undefined }}
           >
-            <Spine item={item} title={title} scale={scale} lying={lies} eager={eager} />
+            <Spine item={item} title={title} scale={scale} lying={lies} eager={eager} further={!near} />
             {tags?.has(item.id) && (
               <i className={`row__tag${lies ? ' is-lying' : ''}`} style={{ '--n': [...tags.keys()].indexOf(item.id) % (lies ? 4 : 2) } as CSSProperties}>
                 {tags.get(item.id)}

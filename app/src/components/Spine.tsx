@@ -15,6 +15,7 @@ export function Spine({
   style,
   className = '',
   eager = false,
+  further = false,
 }: {
   item: Item;
   title: string;
@@ -24,13 +25,15 @@ export function Spine({
   style?: CSSProperties;
   className?: string;
   eager?: boolean;
+  /** Not on the screen yet. */
+  further?: boolean;
 }) {
   const [thickness, height] = sizeOf(item).map((mm) => Math.max(3, mm * scale));
   const [w, h] = lying ? [height, thickness] : [thickness, height];
   // The cut-out is stored the way the book lay on the shelf, and what was printed upright; turn it
   // when we show it otherwise.
   const image = item.art?.spine ?? item.image;
-  useSharp(height, image);
+  useSharp(height, [image], further);
   const still = stillOf(item);
   if (still) return <img className={`spine--thing ${className}`} src={still} alt="" style={{ width: w, height: h, ...style }} loading={eager ? 'eager' : 'lazy'} />;
   const turned = Boolean(item.flat && !item.art) !== lying;

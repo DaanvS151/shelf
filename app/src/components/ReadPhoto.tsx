@@ -44,7 +44,7 @@ export function ReadPhoto({ capture, live = false, onRead }: { capture: Capture;
   }, [live, reading, playing, upTo, spines.length]);
   const visible = playing ? spines.slice(0, upTo) : spines;
   const named = playing ? visible.findLast((s) => s.title && s.state !== 'unread') : picked === undefined ? undefined : spines[picked];
-  useSharp(600, capture.image);
+  useSharp(600, [capture.image]);
   const image = picture(capture.image, 600);
   return (
     <figure className={`reading${reading ? ' is-reading' : ''}${live ? ' is-live' : ''}`} style={{ '--shape': capture.width / capture.height } as CSSProperties}>

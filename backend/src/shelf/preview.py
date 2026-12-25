@@ -31,9 +31,11 @@ from shelf.storage import Storage
 PHOTO_WIDTH = 1600
 COVER_WIDTH = 560
 # Everything is there quickly in the size of a list: at most so wide and so high. The full pictures
-# come in packs of about this many bytes, shelf by shelf, when somebody looks at them.
+# come shelf by shelf, when somebody looks at them. All of it is in packs of about so many bytes.
+# Those for the lists come by themselves, and are smaller: what somebody opens soon has the line.
 SMALL = {"covers": (230, 400), "spines": (400, 400), "photos": (480, 480)}
 PACK = 900_000
+LIST_PACK = 300_000
 
 
 def librarian_texts() -> dict[str, Any]:
@@ -157,26 +159,24 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
     small: list[tuple[str, bytes]] = []
     full: list[list[tuple[str, bytes]]] = []
     for kind, files in kinds.items():
-        room = 0
+        large: list[tuple[str, bytes]] = []
         for key, file in files:
             if not file.exists():
                 continue
             whole = file.read_bytes()
             less = _smaller(whole, SMALL[kind])
             small.append((key, less))
-            if less is whole:
-                continue
-            if room < len(whole):
-                full.append([])
-                room = PACK
-            full[-1].append((key, whole))
-            room -= len(whole)
+            if less is not whole:
+                large.append((key, whole))
+        full += _packs(large)
     for sheet in sheets.values():
         if sheet["image"] and storage.path(sheet["image"]).exists():
             full.append([(sheet["image"], storage.path(sheet["image"]).read_bytes())])
     # The page draws what has come so far. Books with artwork first: the first screen shows those.
     art = {k for c in copies.values() if (k := c.get("art", {}).get("spine"))}
     small.sort(key=lambda one: one[0] not in art)
+    lists = _packs(small, LIST_PACK)
+    extra["lists"] = len(lists)
     extra["apart"] = {key: n for n, pack in enumerate(full) for key, _ in pack}
     # The first screen shows these, so they don't wait for the others.
     views = [
@@ -191,10 +191,24 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
         "library.json": _json(to / "library.json", snapshot),
         "extra.json": _json(to / "extra.json", extra),
     }
-    named = {"views": views, "small": small} | {f"full-{n}": p for n, p in enumerate(full)}
+    named = {"views": views}
+    for kind, packs in {"small": lists, "full": full}.items():
+        named |= {f"{kind}-{n}": pack for n, pack in enumerate(packs)}
     for name, pictures in named.items():
         sizes[f"{name}.bin"] = _pack(to / f"{name}.bin", pictures)
     return sizes
+
+
+def _packs(files: list[tuple[str, bytes]], size: int = PACK) -> list[list[tuple[str, bytes]]]:
+    packs: list[list[tuple[str, bytes]]] = []
+    room = 0
+    for key, data in files:
+        if room < len(data):
+            packs.append([])
+            room = size
+        packs[-1].append((key, data))
+        room -= len(data)
+    return packs
 
 
 def _smaller(whole: bytes, most: tuple[int, int]) -> bytes:

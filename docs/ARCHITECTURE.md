@@ -936,7 +936,19 @@ What leaves the house:
 ([`app/src/demo`](../app/src/demo)), as a private page on claude.ai. The screens are the same. A
 request to `/api` ends up in `demo/server.ts` instead of on the network, and answers in the same way.
 The library is a copy, written by `uv run shelf preview`: the data, the instructions of the reader
-and the librarians, and all pictures in five packs.
+and the librarians, and all pictures in packs.
+
+**It opens on a phone with mobile data**, so what is fetched when is a matter of order:
+
+1. The page itself has the words for while it is coming, and asks for the library and the pictures of the
+   rooms before the script of the app is here (`describe` in [`vite.config.ts`](../app/vite.config.ts)).
+2. The first screen is drawn from those two. What else came along follows, and the changes of this person.
+3. Then all pictures in the size of a list, two small packs at a time ([`demo/packs.ts`](../app/src/demo/packs.ts)),
+   and the other screens.
+4. Once those are here (`whenQuiet` in [`lib/sharp.ts`](../app/src/lib/sharp.ts)) the sharp pictures of what is
+   further down the page, and the 3D: not on a slow line.
+
+What somebody opens goes before all of it (`hurry`): no more packs for the lists begin until that is there.
 
 Reading photos, the lens and the librarian run on Claude, on the account of whoever looks at it. It
 gets the instructions of the real server. A page gets few images to work with, so a photo goes along
