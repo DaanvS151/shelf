@@ -72,6 +72,7 @@ test('this one is what they are reading, with the way to its shelf, until they t
 test('a book they can’t get at now is one to read later, and another comes in its place', async ({ phone }) => {
   const all = await titles(phone);
   await say(phone, 'This one');
+  await phone.waitForTimeout(500); // the second of two quick taps on one spot is not meant for the button that came there
   await say(phone, 'Want to read instead');
   await expect(three(phone)).toHaveCount(3);
   expect(await titles(phone)).not.toContain(all[0]);
