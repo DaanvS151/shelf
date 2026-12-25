@@ -4,22 +4,66 @@
  */
 import { whenBack } from '../lib/again';
 import { missed } from '../lib/diary';
+import type { Kept as Bonds } from '../lib/bonds';
 import { keep } from '../lib/keep';
+import type { Round } from '../lib/taste';
+import type { Kept as Next } from '../lib/whatnext';
 import { account, type Account } from './changes';
 
 const PLACE = 'choices';
 const REST = 1200; // ms between two writes
 type Kept = Record<string, string>;
 
-/** What grows over the weeks. Begun anew because the account hadn't answered yet, it doesn't take the place of what is there. */
-const GROWN = ['talks', 'next', 'taste', 'bonds', 'borrowers', 'put-off', 'dropped'];
-type Talks = { id: string }[];
-/** The talks of both; of the others what was there. */
-const together = (key: string, there: string, begun?: string) => {
-  if (key !== 'talks' || !begun) return there;
-  const fresh = JSON.parse(begun) as Talks;
-  return JSON.stringify([...fresh, ...(JSON.parse(there) as Talks).filter(({ id }) => !fresh.some((t) => t.id === id))]);
+type All = { [key: string]: unknown };
+/** One after the other, each once. */
+const joined = (first: string[] = [], then: string[] = []) => [...new Set([...first, ...then])];
+/** Somebody said it now, or it was so. */
+const latest = (there: All, now: All): All => ({ ...there, ...now });
+const lines = (mark: string) => (there: string, now: string) => joined(now.split(mark), there.split(mark)).filter(Boolean).join(mark);
+const texts =
+  <T>(both: (there: T, now: T) => unknown) =>
+  (there: string, now: string) =>
+    JSON.stringify(both(JSON.parse(there) as T, JSON.parse(now) as T));
+
+/**
+ * What grows over the weeks, and how what was begun anew, because the account hadn't answered yet, goes along with what
+ * is there. How long each may become is up to whoever writes it next.
+ */
+const GROWN: Record<string, (there: string, now: string) => string> = {
+  talks: texts<{ id: string }[]>((there, now) => [...now, ...there.filter(({ id }) => !now.some((t) => t.id === id))]),
+  // The three that were held out stay, but for those that were passed over now.
+  next: texts<Partial<Next>>((there, now) => {
+    const passed = now.passed ?? [];
+    const held = Object.entries(there.held ?? {}).map(([kind, three]) => [kind, three.map((one) => (one && passed.includes(one.work) ? null : one))] as const);
+    return { ...latest(there, now), held: { ...now.held, ...Object.fromEntries(held) }, passed: joined(there.passed?.filter((id) => !passed.includes(id)), passed) };
+  }),
+  taste: texts<Partial<Round>>((there, now) => ({
+    ...latest(there, now),
+    kinds: { ...there.kinds, ...now.kinds },
+    own: now.own || there.own,
+    noted: { ...there.noted, ...now.noted },
+    skipped: joined(there.skipped, now.skipped),
+    split: joined(there.split, now.split),
+    steps: [...(there.steps ?? []), ...(now.steps ?? [])],
+    count: (there.count ?? 0) + (now.count ?? 0),
+  })),
+  bonds: texts<Partial<Bonds>>((there, now) => {
+    const minds = { ...there.minds, ...now.minds };
+    for (const [book, mind] of Object.entries(minds)) minds[book] = { ...mind, of: { ...there.minds?.[book]?.of, ...mind.of } };
+    return { between: [...(now.between ?? []), ...(there.between ?? [])], minds };
+  }),
+  borrowers: lines('\n'),
+  'put-off': (there, now) => joined(there.split(' '), now.split(' ')).join(' '), // the last one comes last
+  dropped: lines(' '),
 };
+/** Begun and taken back, or not to be read: then it is what was there. */
+function together(key: string, there: string, now?: string): string {
+  try {
+    return now ? GROWN[key](there, now) : there;
+  } catch {
+    return there;
+  }
+}
 
 let told = () => {};
 let writeNow = async () => {};
@@ -46,7 +90,7 @@ async function reading(): Promise<[mine: Account | undefined, kept: Kept]> {
 /** Reads them, and from then on writes what changes. Without an account it does nothing. */
 export async function choices(): Promise<void> {
   const early = new Map<string, string | undefined>();
-  const anew = GROWN.filter((key) => keep.get(key) === undefined);
+  const anew = Object.keys(GROWN).filter((key) => keep.get(key) === undefined);
   keep.lend({}, (key, value) => void early.set(key, value));
   const [mine, found] = await reading();
   if (!mine) return (writeNow = async () => {}), told(), keep.lend({}, () => undefined);
@@ -91,10 +135,23 @@ export async function choices(): Promise<void> {
     fresh = true;
     if (!resting) write(); // a page can be gone the next moment
   };
+  /** Back on the screen: what another page kept in the meantime is taken over, or the next write would put the older one in its place. */
+  const look = async () => {
+    if (globalThis.document?.visibilityState === 'hidden') return;
+    await last.catch(() => undefined);
+    const before = all;
+    const theirs = (await mine.read<{ kept: Kept }>(PLACE).catch(() => undefined))?.kept;
+    if (!theirs || all !== before || fresh || unsent) return;
+    keep.lend({}, () => undefined);
+    for (const key of Object.keys({ ...all, ...theirs })) if (all[key] !== theirs[key]) keep.set(key, theirs[key]);
+    keep.lend({}, change);
+    all = theirs;
+  };
   const there = all;
   keep.lend(there, change);
   // What was chosen while this was being read is newer.
   for (const [key, value] of early) keep.set(key, there[key] && anew.includes(key) ? together(key, there[key], value) : value);
   told();
   for (const event of ['visibilitychange', 'pagehide']) window.addEventListener(event, once);
+  window.addEventListener('visibilitychange', () => void look());
 }

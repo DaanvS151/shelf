@@ -627,7 +627,8 @@ Of several books, what you don't have comes first and stands out in the photo; t
 that unfolds. The photo and its answer outlive the screen
 ([`lib/looking.ts`](../app/src/lib/looking.ts)): back brings them back, and so does the eye in the
 bar for as long as nobody has seen the answer. A red dot on the eye says that one waits. After that
-the eye means a new photo.
+the eye means a new photo. As with every tab, tapping it while it is open leads to its start
+(`goToTab` in [`lib/router.ts`](../app/src/lib/router.ts)); what was looked up is in the history.
 
 **Find it with the camera,** on the page of a book, uses the same reading the other way round
 ([`lib/finding.ts`](../app/src/lib/finding.ts)). The model hears which book somebody is looking for.
@@ -953,6 +954,13 @@ reads more carefully.
 - Before writing, the page looks what is there and puts its own changes on top. Two phones or two
   tabs don't undo each other. The save before it stays until the new one is complete. An answer that
   claude.ai gives from its cache doesn't count: it may say that there is nothing where there is.
+- A save takes several messages, and a page can be gone before the last of them. So every change also
+  goes at once in a note, in one message, to the account and to the small storage of the browser if
+  there is any ([`demo/unsent.ts`](../app/src/demo/unsent.ts)). The next page puts it on top of what was
+  kept. Where both changed the same thing, the newer change stays.
+- Small choices, and what grows over the weeks (the round, the club's evenings, who borrowed something),
+  are in a document of their own ([`demo/choices.ts`](../app/src/demo/choices.ts)). What is done before
+  the account has answered is added to it, item by item.
 - Nobody has a name there until they say what they are called, under *People and phones* or in the round
   through their books: the copy was published by one person and is opened by others too. `shelf bring`
   takes that name along, and asks whose changes these are when it is somebody else's.

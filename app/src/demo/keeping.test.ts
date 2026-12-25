@@ -3,6 +3,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Change, Item, Snapshot } from '../data/types';
 import { merge, type Changes } from './changes';
+import { apart } from './unsent';
 
 vi.mock('react', async (original) => ({
   ...(await original<typeof import('react')>()),
@@ -50,6 +51,12 @@ function packed(names: string[]) {
 }
 
 const anotherPhone = () => void vi.stubGlobal('indexedDB', new IDBFactory());
+/** A phone that keeps the small things only. */
+function smallStorage() {
+  const all = new Map<string, string>();
+  vi.stubGlobal('localStorage', { getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => void all.set(k, v), removeItem: (k: string) => void all.delete(k), key: (n: number) => [...all.keys()][n] ?? null, get length() { return all.size; } });
+  return all;
+}
 const noStorage = () => void vi.stubGlobal('indexedDB', { open: () => { throw new Error('not here'); } });
 
 const soon = (globalThis as unknown as { setImmediate: (work: (value: unknown) => void) => void }).setImmediate;
@@ -219,7 +226,7 @@ describe('a line that fails', () => {
     const page = await open();
     await page.change(wish('Mort'));
     await pass(24);
-    expect(kept.size).toBe(1);
+    expect(kept.has(`${HOME}/kept`)).toBe(false);
     await pass(120);
     expect(await page.wishes()).toEqual(['Mort', 'Persuasion']);
   });
@@ -820,7 +827,128 @@ describe('the name of whoever opens it', () => {
   });
 });
 
+describe('a page that is gone directly after a change', () => {
+  /** What it had sent by then arrives, and nothing comes after it. */
+  async function gone() {
+    await new Promise((done) => void soon(done));
+    vi.clearAllTimers();
+    line = () => {};
+  }
+  const notes = () => [...kept.keys()].filter((path) => path.includes('/unsent/'));
+  const lentTo = async (page: Page, copy = 'c-emma') => (await page.snapshot()).copies.find((c) => c.id === copy)?.loan?.to;
+  beforeEach(noStorage);
+  afterEach(() => void Reflect.deleteProperty(globalThis, 'localStorage'));
+
+  it('had sent it already, also before the account had answered', async () => {
+    const first = await open();
+    line = (what) => (what === 'get' ? new Promise(() => {}) : undefined); // it never gets to a save
+    await first.change(wish('Mort'));
+    await gone();
+    expect(kept.has(`${HOME}/kept`)).toBe(false);
+    const next = await open();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Mort']);
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Mort');
+    // Once it is among the rest it isn't needed any more, and what is taken back since doesn't come again.
+    const { id } = (await next.snapshot()).wishlist[0];
+    await next.change({ kind: 'unwish', wish: id });
+    await pass(3);
+    await open();
+    await pass(3);
+    expect(notes()).toEqual([]);
+    const last = await open();
+    await pass(3);
+    expect(await last.wishes()).toEqual([]);
+  });
+
+  it('had its last changes sent as it went', async () => {
+    const page = await open();
+    await page.snapshot();
+    await pass(1);
+    line = (what, path) => (what === 'get' || path.endsWith('/kept') ? new Promise(() => {}) : new Promise((done) => setTimeout(done, 5000)));
+    for (const title of ['Mort', 'Sourcery', 'Pyramids']) await page.change(wish(title));
+    const sent: string[] = [];
+    line = (_, path) => void sent.push(path);
+    window.dispatchEvent(new Event('pagehide'));
+    await gone();
+    expect(sent[0]).toContain('/unsent/');
+    const next = await open();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Mort', 'Pyramids', 'Sourcery']);
+  });
+
+  it('kept it on a phone with only a little storage, when nothing could be sent', async () => {
+    const all = smallStorage();
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    line = () => Promise.reject(new Error('no line'));
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Maria' });
+    await gone();
+    const next = await open();
+    await pass(3);
+    expect(await lentTo(next)).toBe('Maria');
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Maria');
+    await open();
+    await pass(3);
+    expect([...all.keys()].filter((key) => key.startsWith('unsent'))).toEqual([]);
+  });
+
+  it('takes nothing back that was changed elsewhere since', async () => {
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    line = (what, path) => (path.includes('/unsent/') && what === 'set' ? undefined : new Promise(() => {}));
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Maria' }, wish('Mort'));
+    await gone();
+    const note = kept.get(notes()[0])!;
+    kept.delete(notes()[0]);
+    const other = await open(); // doesn't know of it
+    await other.snapshot();
+    await new Promise((done) => void soon(done));
+    await pass(2);
+    await other.change({ kind: 'lend', copy: 'c-emma', to: 'Jan' });
+    await pass(3);
+    kept.set(`${HOME}/lists/unsent/gone`, note);
+    const next = await open();
+    await pass(3);
+    expect(await lentTo(next)).toBe('Jan');
+    expect(await next.wishes()).toEqual(['Mort']);
+  });
+
+  it('leaves nothing when somebody starts again', async () => {
+    smallStorage();
+    vi.stubGlobal('location', { reload: () => {} });
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Secret friend' });
+    await pass(3);
+    void page.handle('/api/leave', { method: 'POST' });
+    await pass(8);
+    expect(notes()).toEqual([]);
+    const next = await open();
+    await pass(3);
+    expect(await lentTo(next)).toBeUndefined();
+  });
+
+  it('a note does what the whole would have done, and is small', () => {
+    const entry = (n: number) => ({ at: `2026-12-0${n}`, path: `${n}`, body: n });
+    const before = { saved: '1', lists: { copies: { a: { status: 'lent' }, b: { status: 'out' } }, wishlist: { w: { id: 'w' } } }, scans: [], log: [entry(1), entry(2)], events: { a: [{ kind: 'lent', at: '1' }] } } as unknown as Changes;
+    const mine = { saved: '3', lists: { copies: { a: { status: 'out' }, b: { status: 'out' } } }, scans: [], log: [entry(1), entry(2), entry(3)], events: { a: [{ kind: 'out', at: '3' }, { kind: 'lent', at: '1' }] } } as unknown as Changes;
+    const theirs = { ...before, saved: '2', lists: { ...before.lists, copies: { ...before.lists.copies, c: { status: 'lent' } } } } as Changes;
+    const note = apart(before, mine);
+    expect(merge(note.before, note.mine, theirs)).toEqual(merge(before, mine, theirs));
+    expect(note.mine).toMatchObject({ lists: { copies: { a: { status: 'out' } } }, log: [entry(3)] });
+    expect(note.mine.lists.copies).not.toHaveProperty('b');
+  });
+});
+
 describe('merge', () => {
+  it('leaves what was changed on both sides as the newer one has it, and takes the rest along', () => {
+    const [before, mine, theirs] = [{ a: { id: 'a', note: 'x' }, b: { id: 'b' } }, { a: { id: 'a', note: 'mine' }, c: { id: 'c' } }, { a: { id: 'a', note: 'theirs' }, b: { id: 'b', note: 'theirs' } }].map((wishlist): Changes => ({ saved: '1', lists: { wishlist }, scans: [], log: [] }));
+    expect(merge(before, mine, theirs, true).lists.wishlist).toEqual({ a: { id: 'a', note: 'theirs' }, b: { id: 'b', note: 'theirs' }, c: { id: 'c' } });
+  });
   const of = (wishlist: Record<string, unknown>): Changes => ({ saved: '1', lists: { wishlist }, scans: [], log: [] });
   it('puts only what changed here on top of what is there', () => {
     const all = merge(of({ a: { id: 'a', note: 'x' }, b: { id: 'b' } }), of({ a: { id: 'a', note: 'y' }, c: { id: 'c' } }), of({ a: { id: 'a', note: 'x', title: 'T' }, b: { id: 'b' }, d: { id: 'd' } }));

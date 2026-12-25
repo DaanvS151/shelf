@@ -106,18 +106,99 @@ it('without a connection at the start, or when something is kept, it is tried ag
 
 it('what was begun before the account answered does not take the place of what grew over the weeks', async () => {
   const old = [{ id: 'a', asked: 'Old' }];
-  const stored = new Map<string, unknown>([['choices', { kept: { talks: JSON.stringify(old), next: 'away', borrowers: 'Jan', look: 'paper' } }]]);
+  const stored = new Map<string, unknown>([['choices', { kept: { talks: JSON.stringify(old), next: 'away', borrowers: 'Jan', bonds: '{}', look: 'paper' } }]]);
   let answer = (_: unknown) => {};
   const { keep, ready } = await open(stored, new Promise((done) => (answer = done)));
   keep.set('talks', JSON.stringify([{ id: 'b', asked: 'New' }]));
   keep.set('next', 'begun');
   keep.set('borrowers', 'Piet');
   keep.set('borrowers', undefined); // lent and taken back
+  keep.set('bonds', 'not to be read');
   keep.set('look', 'karoo');
   answer(undefined);
   await ready;
   await vi.advanceTimersByTimeAsync(3000);
   const talks = JSON.stringify([{ id: 'b', asked: 'New' }, ...old]);
   expect([keep.get('talks'), keep.get('next'), keep.get('look')]).toEqual([talks, 'away', 'karoo']);
-  expect(stored.get('choices')).toEqual({ kept: { talks, next: 'away', borrowers: 'Jan', look: 'karoo' } });
+  expect(stored.get('choices')).toEqual({ kept: { talks, next: 'away', borrowers: 'Jan', bonds: '{}', look: 'karoo' } });
+});
+
+/** The account answers late, and in the meantime something was done. */
+async function late(there: Record<string, string>, meanwhile: () => Promise<void>) {
+  const stored = new Map<string, unknown>([['choices', { kept: there }]]);
+  let answer = (_: unknown) => {};
+  const { keep, ready } = await open(stored, new Promise((done) => (answer = done)));
+  await meanwhile();
+  answer(undefined);
+  await ready;
+  await vi.advanceTimersByTimeAsync(3000);
+  expect((stored.get('choices') as { kept: unknown }).kept).toMatchObject(Object.fromEntries(Object.keys(there).map((key) => [key, keep.get(key)])));
+  return keep;
+}
+
+it('a spine that was put off early comes after the others, and a suggestion that was dropped stays so', async () => {
+  const keep = await late({ 'put-off': 'aaaaaaaa bbbbbbbb', dropped: 'cccccccc' }, async () => {
+    const { drop, leave } = await import('../lib/round');
+    leave('dddddddd-1');
+    drop('eeeeeeee-1');
+    leave('eeeeeeee-1', true);
+  });
+  expect(keep.get('put-off')).toBe('aaaaaaaa bbbbbbbb dddddddd');
+  expect(keep.get('dropped')?.split(' ').sort()).toEqual(['cccccccc', 'eeeeeeee']);
+});
+
+it('a loan to a new name comes before the names that were there', async () => {
+  const keep = await late({ borrowers: 'Jan\nMaria' }, async () => (await import('../lib/keep')).keep.set('borrowers', 'Piet\nMaria'));
+  expect(keep.get('borrowers')).toBe('Piet\nMaria\nJan');
+});
+
+it('what the book club made of a book is added to other evenings', async () => {
+  const mind = (note: string) => ({ note, cares: 3 });
+  const there = { between: [{ who: ['vimes', 'poirot'], what: 'agreed', at: 1 }], minds: { emma: { at: 1, of: { vimes: mind('slow'), poirot: mind('neat') } }, dune: { at: 1, of: { vimes: mind('dry') } } } };
+  await late({ bonds: JSON.stringify(there) }, async () => {
+    const { happened, madeUp } = await import('../lib/bonds');
+    happened([{ who: ['vimes', 'granny'], what: 'quarrelled' }], 'Emma', 2);
+    madeUp('emma', 'vimes', mind('better'), 2);
+  });
+  const { between, mindsOf } = await import('../lib/bonds');
+  expect(between(['vimes', 'poirot', 'granny'], undefined, 3).split('\n')).toHaveLength(2);
+  expect([mindsOf('emma'), mindsOf('dune')]).toEqual([{ vimes: mind('better'), poirot: mind('neat') }, { vimes: mind('dry') }]);
+});
+
+it('a round through the books that began early goes on from where it was', async () => {
+  const card = (key: string) => ({ key, books: [key] });
+  const there = { begun: true, kinds: { crime: 'like', horror: 'not' }, own: 'Short ones', noted: { likes: { id: 'm', text: 'Likes crime' } }, skipped: ['emma'], split: ['s'], steps: [{ card: card('emma'), did: 'skip' }], count: 12, next: 'dune' };
+  await late({ taste: JSON.stringify(there) }, async () => {
+    const { answer, save } = await import('../lib/taste');
+    save({ begun: true, kinds: { horror: 'like' } });
+    answer(card('ulysses'), 'skip', card('stoner'));
+  });
+  const { round } = await import('../lib/taste');
+  expect(round()).toMatchObject({ begun: true, kinds: { crime: 'like', horror: 'like' }, own: 'Short ones', noted: there.noted, skipped: ['emma', 'ulysses'], split: ['s'], count: 12, next: 'stoner' });
+  expect(round().steps.map((s) => s.card.key)).toEqual(['emma', 'ulysses']);
+});
+
+it('the three that were held out stay, but for one that was passed over early', async () => {
+  const there = { kind: 'crime', held: { '': [{ work: 'emma', who: 'vimes' }, { work: 'dune' }, null] }, passed: ['ulysses', 'stoner'], busy: true };
+  await late({ next: JSON.stringify(there) }, async () => {
+    const { another, stay } = await import('../lib/whatnext');
+    stay({ held: { '': [{ work: 'emma' }, { work: 'stoner' }, { work: 'persuasion' }] }, passed: [] });
+    another('emma');
+    another('stoner');
+  });
+  const { keep } = await import('../lib/keep');
+  expect(JSON.parse(keep.get('next')!)).toEqual({ kind: 'crime', held: { '': [null, { work: 'dune' }, null] }, passed: ['ulysses', 'emma', 'stoner'], busy: true });
+});
+
+it('a page that comes back takes over what another one kept, and doesn’t put its older ones in their place', async () => {
+  const stored = new Map<string, unknown>([['choices', { kept: { taste: 'old', noted: '1', look: 'paper' } }]]);
+  const { keep, ready } = await open(stored);
+  await ready;
+  stored.set('choices', { kept: { taste: 'new', look: 'paper', talks: '[]' } });
+  window.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(100);
+  expect([keep.get('taste'), keep.get('noted')]).toEqual(['new', undefined]);
+  keep.set('look', 'karoo');
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(stored.get('choices')).toEqual({ kept: { taste: 'new', look: 'karoo', talks: '[]' } });
 });
