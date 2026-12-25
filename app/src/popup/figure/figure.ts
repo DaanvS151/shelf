@@ -35,7 +35,7 @@ export interface Told {
 export type Carried = { of: `#${string}`; ring: Ring; holes?: Ring[] }[];
 export interface Figure {
   /** 600 is as high as they stand; 0,0 is between the feet on the ground, y goes up. */
-  leaves: { colour: string; shapes: Outline[] }[];
+  leaves: { colour: string; shapes: Outline[]; /** How far it lies in front of the first one, in the measures of the book. */ up: number }[];
   wide: number;
   left: number;
   top: number;
@@ -69,12 +69,16 @@ export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?:
   if (kind in GROUPS) return together(kind, told, now);
   if (kind in JOINED) return joined(kind, told, d);
   const { pieces, back, ...rest } = person(kind, told, d, now, carried);
-  return { ...rest, leaves: leavesOf(pieces, back) };
+  return { ...rest, leaves: leavesOf(pieces, 0.05, back) };
 }
 /** Up instead of down, and so many sheets of paper. */
-const leavesOf = (pieces: Piece[], back = PAPER): Figure['leaves'] => {
+/** Not further apart than this, and all together not deeper than there is room for. */
+const STEP = 0.0026;
+const leavesOf = (pieces: Piece[], deep: number, back = PAPER): Figure['leaves'] => {
   const at = (ring: Ring): Ring => ring.map(([x, y]) => [x, -y] as const);
-  return sheetsOf(pieces).map(({ of, shapes }) => ({ colour: of === 'back' ? back : of, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })) }));
+  const all = sheetsOf(pieces);
+  const step = Math.min(STEP, deep / Math.max(...all.map((l) => l.up)));
+  return all.map(({ of, up, shapes }, n) => ({ colour: of === 'back' ? back : of, up: n ? 0.0022 + up * step : 0, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })) }));
 };
 function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried): Cut {
   const said = (told.looks ?? []).map((l) => LOOKS.find((w) => w.toLowerCase() === l.toLowerCase()) ?? l.toLowerCase());
@@ -99,7 +103,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const has = (w: string) => looks.includes(w);
   const outfit = wornBy(her, given, looks.map((l) => EXTRAS[l]?.dress ?? HATS[l]?.dress));
   const strange = said.find((l) => l in SKINS) ?? (told.skin ? undefined : looks.find((l) => l in SKINS));
-  const hair = looks.map((l) => SHAPES[l]).find(Boolean) ?? style;
+  const tied = looks.map((l) => SHAPES[l]).find(Boolean) ?? style;
+  // A grown man has it low in the neck.
+  const hair = tied === 'ponytail' && !her && k.age !== 'child' ? 'queue' : tied;
   const colour = HAIR_COLOURS[looks.map((l) => l.replace(/ hair$/, '')).find((l) => l in HAIR_COLOURS) ?? (skin === 'light' && !strange ? shade : 'black')];
   const asked: Held | undefined = carried && !pose.tows && !pose.bears ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) ? undefined : HELD[held];
 
@@ -337,10 +343,14 @@ function together(name: string, told: Told, now: Dice): Figure {
   const all = GROUPS[name].map(({ kind, x, y = 0, flip, told: own }, n) => {
     const f = figureOf(kind, { skin: told.skin, colour: n ? undefined : told.colour, ...own }, now, now);
     const at = (ring: Ring): Ring => ring.map(([a, b]) => [x + (flip ? -a : a) * f.high, y + b * f.high] as const);
-    return { left: x - f.wide * f.high * 0.6, right: x + f.wide * f.high * 0.6, top: y + f.top * f.high, leaves: f.leaves.map((l) => ({ colour: l.colour, shapes: l.shapes.map((s) => ({ ring: at(s.ring), holes: s.holes?.map(at) })) })) };
+    return { left: x - f.wide * f.high * 0.6, right: x + f.wide * f.high * 0.6, top: y + f.top * f.high, leaves: f.leaves.map((l) => ({ colour: l.colour, up: l.up, shapes: l.shapes.map((s) => ({ ring: at(s.ring), holes: s.holes?.map(at) })) })) };
   });
   const [left, right] = [Math.min(...all.map((a) => a.left)), Math.max(...all.map((a) => a.right))];
-  return { leaves: all.flatMap((a) => a.leaves), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
+  // One behind the other, all of them in the room there is for a group.
+  let deep = 0;
+  const leaves = all.flatMap((a) => { const from = deep; deep += Math.max(...a.leaves.map((l) => l.up)) + STEP; return a.leaves.map((l) => ({ ...l, up: from + l.up })); });
+  const less = Math.min(1, 0.11 / deep);
+  return { leaves: leaves.map((l) => ({ ...l, up: l.up * less })), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
 }
 
 /** What isn't the paper of a person: the bench, the boat. */
@@ -350,7 +360,7 @@ function joined(name: string, told: Told, d: Dice): Figure {
   const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
   const { left, right, top } = boxOf(pieces);
   const middle = (left + right) / 2;
-  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) })), 0.11), wide: right - left, left: left - middle, top: -top, high: 1 };
 }
 
 /** Two of the same sort can't be true at once: what is said goes before what is usual. */

@@ -205,8 +205,8 @@ export function compose(opening: Opening, seed: string): Scene {
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring): Ring => ring.map(([a, b]) => [from + (flip ? -a : a) * size, y + b * size] as const);
       // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
-      return f.leaves.map(({ colour, shapes }, k) => ({
-        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + k * Math.min(0.0026, (TOGETHER.includes(who) ? 0.11 : 0.05) / f.leaves.length) + (k ? 0.0022 : 0), thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
+      return f.leaves.map(({ colour, shapes, up }, k) => ({
+        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
       }));
     }, 0.1);
   }
@@ -228,7 +228,7 @@ function carriedOf(holds: string | undefined): Carried | undefined {
   const name = holds && !(holds in HELD) ? thingOf(holds) : undefined;
   if (!name) return undefined;
   const t = THINGS[name];
-  const high = Math.min(Math.max(80, Math.min(230, t.high * 600)), 200_000 / t.wide);
+  const high = Math.min(Math.max(t.high < 0.12 ? 46 : 80, Math.min(230, t.high * 600)), 200_000 / t.wide);
   const cut = (sheets: Sheets, of: string) => place(sheets, 40, 30, high / 1000, false).map(({ ring, holes }) => ({ of: of as `#${string}`, ring: ring.map(([x, y]) => [x, 60 - y] as const), holes: holes?.map((h) => h.map(([x, y]) => [x, 60 - y] as const)) }));
   return t.art.flatMap(([c, shapes]) => cut(shapes, c.replace('*', '')));
 }
