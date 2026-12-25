@@ -389,7 +389,7 @@ export const api = {
   speak: (text: string, persona?: string, signal?: AbortSignal) => call('/api/voice/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, persona }), signal }),
 
   /** One of the book club makes up their mind, answers another, or votes; or what a talk has left (lib/club.ts). */
-  club: (asked: { what: 'mind' | 'reply' | 'vote' | 'after'; who?: string; others?: string; book?: string; about?: string; talk?: string; last?: string; remark?: string; thought?: string; since?: string; screen?: string; house?: boolean; everybody?: boolean }, signal?: AbortSignal) =>
+  club: (asked: { what: 'mind' | 'reply' | 'vote' | 'after'; who?: string; others?: string; book?: string; about?: string; talk?: string; last?: string; remark?: string; thought?: string; since?: string; screen?: string; house?: boolean; everybody?: boolean; floor?: 'quiet' | 'much' }, signal?: AbortSignal) =>
     json<Record<string, unknown>>('/api/club', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asked), signal }),
 
   /** What one of the librarians makes of everything you marked, and what they would like to remember (lib/taste.ts). */

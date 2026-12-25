@@ -17,6 +17,8 @@ export interface ClubAsked {
   screen?: string;
   house?: boolean;
   everybody?: boolean;
+  /** They have hardly said a word lately, or a good deal more than the others. */
+  floor?: 'quiet' | 'much';
 }
 
 const SAMPLE = 90; // titles of the house
@@ -54,7 +56,7 @@ export function clubWords(prompts: Prompts, asked: ClubAsked, library?: Library)
     since: part(club.since, 'since', asked.since),
     last: asked.last ?? '',
     remark: asked.remark ?? '',
-    everybody: asked.everybody ? club.everybody : '',
+    everybody: asked.everybody ? club.everybody : (asked.floor && club[asked.floor]) || '',
   });
 }
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, type LibrarianEvent } from '../api';
 import type { Book } from '../data/library';
 import { between, forgetBonds, madeUp, mindsOf } from './bonds';
-import { evening, noted, opener, repeats } from './club';
+import { evening, hash, noted, opener, repeats } from './club';
 import { personaOf } from './persona';
 import type { Exchange } from './talk';
 import { turnsOf } from './turns';
@@ -51,6 +51,17 @@ describe('an evening with the book club', () => {
     expect(events.at(-1)).toEqual({ books: [], done: true });
     // In the second round only Vimes, who was answered, still listens: the others had let it go.
     expect(asked.filter((a) => a.what === 'reply').map((a) => a.who)).toEqual(['granny', 'poirot', 'nemo', 'vimes']);
+  });
+
+  it('gives whoever has said little lately the word before somebody who always has a lot to say', async () => {
+    played(({ what, who }) => (what !== 'reply' ? { left: [] } : { say: `${who} says number ${asked.length}`, wants: who === 'granny' ? 5 : who === 'poirot' ? 2 : 0 }));
+    const second = async () => (await talk('Vimes, any good?')).turns.slice(1).map((t) => t.who);
+    expect(await second()).toEqual(['granny']); // the first time only how much they want it counts
+    const all = [await second(), await second(), await second(), await second()].flat();
+    expect(all.filter((who) => who === 'poirot').length).toBeGreaterThan(1);
+    expect(all).toContain('granny');
+    expect(all).not.toContain('nemo'); // nobody has to speak
+    expect(asked.findLast((a) => a.who === 'nemo')!.floor).toBe('quiet'); // but is told that they would like to hear him
   });
 
   it('leaves out whoever is told to be quiet', async () => {
@@ -161,6 +172,18 @@ describe('who answers first', () => {
     madeUp('dune', 'granny', { note: 'loves.', cares: 5 });
     expect(first('Any good?', { book: dune })).toBe('granny');
     expect(first('Any good?', { book: dune, past: [went('So?', 'granny'), went('Really?', 'granny')] })).not.toBe('granny');
+  });
+});
+
+describe('a lot that is drawn', () => {
+  it('favours no name', () => {
+    const wins = new Map<string, number>();
+    const names = ['granny', 'poirot', 'vimes', 'ramotswe', 'atticus', 'nemo'];
+    for (let n = 0; n < 1200; n++) {
+      const [won] = [...names].sort((a, b) => hash(`remark ${n}${a}`) - hash(`remark ${n}${b}`));
+      wins.set(won, (wins.get(won) ?? 0) + 1);
+    }
+    for (const name of names) expect(wins.get(name)).toBeGreaterThan(150);
   });
 });
 

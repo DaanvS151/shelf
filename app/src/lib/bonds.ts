@@ -25,6 +25,8 @@ export interface Bond {
 export interface Kept {
   between: Bond[];
   minds: { [work: Id]: { at: number; of: Record<string, Mind> } };
+  /** How much each of them has said lately: every question counts for less than the one after it. */
+  words?: Record<string, number>;
 }
 
 const MOST = 60; // things that happened
@@ -59,22 +61,46 @@ function write(kept: Kept | undefined) {
 export const mindsOf = (book: Id): Record<string, Mind> => read().minds[book]?.of ?? {};
 
 export function madeUp(book: Id, who: string, mind: Mind, at = Date.now()) {
-  const { between, minds } = read();
+  const { minds, ...rest } = read();
   const all = { ...minds, [book]: { at, of: { ...minds[book]?.of, [who]: mind } } };
-  write({ between, minds: Object.fromEntries(Object.entries(all).sort(([, a], [, b]) => b.at - a.at).slice(0, BOOKS)) });
+  write({ ...rest, minds: Object.fromEntries(Object.entries(all).sort(([, a], [, b]) => b.at - a.at).slice(0, BOOKS)) });
 }
 
 const pair = ({ who }: { who: string[] }) => [...who].sort().join();
 
 export function happened(things: { who: string[]; what: string }[], book?: string, at = Date.now()) {
   if (!things.length) return;
-  const { between, minds } = read();
+  const { between, ...rest } = read();
   const count = new Map<string, number>();
   const all = [...things.map(({ who, what }) => ({ who, what: what.slice(0, LONGEST), at, ...(book && { book }) })), ...between].filter((bond) => {
     count.set(pair(bond), (count.get(pair(bond)) ?? 0) + 1);
     return count.get(pair(bond))! <= EACH;
   });
-  write({ between: all.slice(0, MOST), minds });
+  write({ ...rest, between: all.slice(0, MOST) });
+}
+
+const FADES = 0.8;
+const SWAYS = 1.5; // for one turn less than the others
+const TIPS = 2; // more than this it never gives or takes, or whoever cares wouldn't get the word
+
+/** Who said something to a question, a name for every time, and who else was there. */
+export function spokeUp(room: string[], who: string[]) {
+  const kept = read();
+  const words = { ...kept.words };
+  const usual = mean(room, words);
+  for (const key of room) words[key] = (words[key] ?? usual) * FADES + who.filter((one) => one === key).length;
+  write({ ...kept, words });
+}
+const mean = (room: string[], words: Record<string, number>) => {
+  const known = room.flatMap((key) => words[key] ?? []);
+  return known.length ? known.reduce((sum, n) => sum + n, 0) / known.length : 0;
+};
+
+/** Whose turn it is: above 0 for somebody who has said less lately than the rest of this room, below 0 for who has said more. */
+export function dueIn(room: string[], who: string): number {
+  const { words = {} } = read();
+  const usual = mean(room, words);
+  return Math.max(-TIPS, Math.min(TIPS, SWAYS * (usual - (words[who] ?? usual))));
 }
 
 const DAY = 86_400_000;

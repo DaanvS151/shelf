@@ -2,12 +2,13 @@
  * An evening with the book club. Nobody arranges who says what: one of them answers the question, the
  * others hear it, and each decides whether there is something to say to that, and how badly they want
  * to. Whoever wants to most gets the word, the rest hear that in turn, and it ends when nobody has
- * anything left. Everybody is asked by themselves and knows only what somebody in the room would know
+ * anything left. Some of them always want to and some hardly ever say so, so what somebody has said
+ * lately counts as well: who has been quiet needs less to get the word, and who has talked a lot more. Everybody is asked by themselves and knows only what somebody in the room would know
  * (backend ai/club.py). This file only gives the word.
  */
 import { api, type LibrarianEvent } from '../api';
 import type { Book, Library } from '../data/library';
-import { between, happened, madeUp, mindsOf, type Mind } from './bonds';
+import { between, dueIn, happened, madeUp, mindsOf, spokeUp, type Mind } from './bonds';
 import { asksTheirLife, calledIn, hushedIn, isForAll, isVote } from './called';
 import { missed } from './diary';
 import { asAnother } from './asthemselves';
@@ -18,6 +19,8 @@ import { inOne, type Turn } from './turns';
 
 const WANTS = [3, 3, 4, 4]; // how much somebody must want the word: the longer the talk, the more
 const FOR_ALL = [1, 1, 1, 2, 3];
+const HARDLY = 0.75; // this far from what the others say, and they know it themselves
+const POLITE = 1; // nobody gets the word only because it is their turn
 const MIND_TIME = 6000; // ms that an answer waits for what they make of the book
 const EARLIER = 3; // questions back that they still have in their ears
 
@@ -35,7 +38,13 @@ export interface Evening {
   answer: (who: Persona, more: { others: string; thought?: string; since: string }) => AsyncIterable<LibrarianEvent>;
 }
 
-const hash = (text: string) => [...text].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)!) >>> 0, 7);
+/** A lot to draw. Stirred at the end, or names that begin with an early letter would win from others as long. */
+export const hash = (text: string) => {
+  let sum = [...text].reduce((all, c) => Math.imul(all ^ c.codePointAt(0)!, 16777619), 2166136261);
+  sum = Math.imul(sum ^ (sum >>> 16), 0x85ebca6b);
+  sum = Math.imul(sum ^ (sum >>> 13), 0xc2b2ae35);
+  return (sum ^ (sum >>> 16)) >>> 0;
+};
 const wordsOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 /** The ids in "Dune [book:…]" say nothing to them, and marks are not theirs to write. */
 const plain = (text: string) => text.replace(/ \[(?:(?:book|item|spine):|\+)[^\]]+\]/g, '');
@@ -94,9 +103,10 @@ export function opener({ question, room, past, book }: Pick<Evening, 'question' 
   const own = there.find((p) => p.own?.test(topic) || p.tongue?.test(question)) ?? (asksTheirLife(question) ? there.find((p) => p.knows?.test(question)) : undefined);
   if (own) return own;
   const minds = book ? mindsOf(book.work.id) : {};
+  const keys = room.map((p) => p.key);
   const lately = past.filter((e) => e.said.length).slice(-3);
   const score = ({ key }: Persona) =>
-    (minds[key]?.cares ?? 2) - 2 * lately.filter((e) => e.said[0].who === key).length - (lately.at(-1)?.said.some((s) => s.who === key) ? 1 : 0);
+    (minds[key]?.cares ?? 2) - 2 * lately.filter((e) => e.said[0].who === key).length - (lately.at(-1)?.said.some((s) => s.who === key) ? 1 : 0) + dueIn(keys, key);
   return [...there].sort((a, b) => score(b) - score(a) || hash(question + a.key) - hash(question + b.key))[0];
 }
 
@@ -123,6 +133,10 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
   const thought = (who: Persona) => (book && toThem(mindsOf(book.work.id)[who.key]?.note ?? '')) || undefined;
   const common = (who: Persona) => ({ who: who.key, others: keys.filter((key) => key !== who.key).join(','), thought: thought(who), screen: now.screen && plain(now.screen).slice(0, 900), house: !book });
   const over = () => signal.aborted;
+  // As it stood when they asked: one question is no reason to take the word from somebody halfway.
+  const due = Object.fromEntries(keys.map((key) => [key, dueIn(keys, key)]));
+  const floor = (who: Persona) => (due[who.key] >= HARDLY ? 'quiet' : due[who.key] <= -HARDLY ? 'much' : undefined);
+  const heardFrom = () => spokeUp(keys, said.map((turn) => turn.who));
 
   /** Somebody has the word. */
   function* say(turn: Turn): Generator<LibrarianEvent> {
@@ -180,7 +194,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
     const asked = { talk: talk(), last: personaOf(last.who).called, remark: last.text, ...(everybody && { everybody }) };
     const all = await Promise.all(
       others.map(async (who) => {
-        const reply = await api.club({ what: 'reply', ...common(who), ...asked, since: between(keys, who.key) }, signal).catch(missed('a reply in the club'));
+        const reply = await api.club({ what: 'reply', ...common(who), ...asked, floor: everybody ? undefined : floor(who), since: between(keys, who.key) }, signal).catch(missed('a reply in the club'));
         return { who, failed: !reply, text: spoken(reply?.say, who), wants: Number(reply?.wants) || 0 };
       }),
     );
@@ -189,7 +203,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
     const heard = [...lines, ...said.map((turn) => turn.text)];
     const count = (key: string) => said.filter((turn) => turn.who === key).length;
     const wanting = all
-      .map((one) => (called.includes(one.who.key) && !count(one.who.key) ? { ...one, wants: 9 } : one))
+      .map((one) => ({ ...one, wants: called.includes(one.who.key) && !count(one.who.key) ? 9 : everybody || one.wants <= POLITE ? one.wants : one.wants + due[one.who.key] }))
       .filter((one) => one.text && !repeats(one.text, heard) && !asAnother(one.text, one.who));
     const [next] = wanting.filter((one) => one.wants >= enough).sort((a, b) => (everybody ? count(a.who.key) - count(b.who.key) : 0) || b.wants - a.wants || count(a.who.key) - count(b.who.key) || hash(last.text + a.who.key) - hash(last.text + b.who.key));
     if (!next) break;
@@ -199,6 +213,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
     const awake = new Set([...wanting.filter((one) => one.wants >= 2).map((one) => one.who.key), next.who.key, last.who]);
     listening = listening.filter((p) => awake.has(p.key));
   }
+  heardFrom();
   yield { books: [...books], done: true };
   if (said.length > 2) void lasting(said, room, talk(), book);
 }
