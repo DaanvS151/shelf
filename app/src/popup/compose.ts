@@ -49,6 +49,19 @@ const HAS: Record<string, string[]> = {
   'greek house': ['couch'],
   camp: ['watchtower'],
   bridge: ['bridge'],
+  'poor room': ['bed'],
+  'barn inside': ['horse', 'ladder'],
+  bathroom: ['bath'],
+  bunkhouse: ['bed'],
+  'night club': ['microphone'],
+  'japanese room': ['folding screen', 'kimono'],
+  'space capsule': ['earth'],
+  submarine: ['fish', 'diving helmet'],
+  'ship’s hold': ['barrel', 'sack'],
+  bookshop: ['bookshelf'],
+  'study at night': ['bookshelf', 'globe'],
+  'dark hall': ['throne'],
+  studio: ['easel', 'dust sheet', 'palette'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
 const SHORES = new Set(['river', 'coast', 'island', 'sea', 'open sea']);
