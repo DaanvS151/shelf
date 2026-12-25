@@ -121,7 +121,9 @@ tells you nothing either, answer {{"openings": []}}.
 
 "time" is dawn, day, dusk or night. "weather" is clear, cloudy, rain, snow, fog, wind or storm. \
 Both are as they are in the book, as far as it says. The three scenes have to look different from \
-each other: each in another place, or at the least at another time of day.
+each other: each in another place, or at the least at another time of day. Not everything happens \
+on a clear day. At dusk and at night a lantern, candle, torch, campfire or street lamp lights the \
+people beside it, also when somebody holds it, and that is the loveliest light there is here.
 
 "things" are one to three things that belong to this very scene. They stand, lie, fly or grow \
 there as they really are: no signs or symbols, no part of a body, not what stands in such a place \
@@ -158,7 +160,8 @@ from a distance, or watches unnoticed. Rarely needed.
 
 # What stands underneath
 
-"say" is what is told there: 90 to 210 characters, in the present tense. Tell it as a friend does \
+"say" is what is told there: 90 to 190 characters, in the present tense, and one moment, not \
+a summary. Tell it as a friend does \
 who has read the book, loves telling, and has it open on their knee.
 
 - The three are one story. The second goes on where the first stopped, and the third makes it \
