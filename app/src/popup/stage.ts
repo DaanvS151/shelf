@@ -103,7 +103,7 @@ export class Stage {
   /** An opening that is folded down to be changed for the same one at another time of day. */
   private swap?: { n: number; scene: Scene; done: boolean };
   /** How much of the screen belongs to the buttons above it and to the words below it. */
-  private room = { head: 0, foot: 0.24 };
+  private room = { head: 0, foot: 0.24, aside: 0 };
 
   constructor(readonly canvas: HTMLCanvasElement, readonly book: Book, private readonly hooks: Hooks = {}, readonly calm = false) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }));
@@ -496,16 +496,17 @@ export class Stage {
   }
 
   /** All in pixels of the page; `ratio` is how many of the screen go in one. */
-  resize(width: number, height: number, ratio: number, head = 0, foot = height * 0.24) {
+  /** `head`, `foot` and `aside`: how much of it something else covers, above, below and on the right. */
+  resize(width: number, height: number, ratio: number, head = 0, foot = height * 0.24, aside = 0) {
     this.size = { width, height, ratio };
-    this.room = { head: head / height, foot: foot / height };
+    this.room = { head: head / height, foot: foot / height, aside: aside / width };
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.look();
   }
 
   private look() {
-    const { camera, size, book, room: { head, foot }, tilt } = this;
+    const { camera, size, book, room: { head, foot, aside }, tilt } = this;
     const aspect = size.width / size.height;
     camera.aspect = aspect;
     const opened = smooth(clamp(this.at, 0, 1));
@@ -514,11 +515,11 @@ export class Stage {
     const usable = 1 - foot - head;
     const pitch = mix(1.02, clamp(this.pitch + tilt.pitch, LOW, STEEP), opened);
     const yaw = this.yaw + tilt.yaw * opened;
-    const far = Math.max(mix(1.5, 2.12, opened) / 2 / (tan * aspect), mix(0.95, 1.1, opened) / (tan * usable)) + mix(0, book.tall / 2, opened) * Math.cos(pitch);
+    const far = Math.max(mix(1.5, 2.12, opened) / 2 / (tan * aspect * (1 - aside)), mix(0.95, 1.1, opened) / (tan * usable)) + mix(0, book.tall / 2, opened) * Math.cos(pitch);
     const [x, y] = [mix(0.5, 0, opened), mix(HALF, 0.42, opened)];
     camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * far, y + Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far);
     camera.lookAt(x, y, 0);
-    camera.setViewOffset(size.width, size.height, 0, (size.height * (foot - head)) / 2, size.width, size.height);
+    camera.setViewOffset(size.width, size.height, (size.width * aside) / 2, (size.height * (foot - head)) / 2, size.width, size.height);
   }
   private get yaw() {
     return this.calm ? 0 : Math.sin(this.time * 0.32) * 0.09;
@@ -684,8 +685,8 @@ export class Stage {
     if (this.slow < 24 || this.time < 1.5) return;
     const { width, height, ratio } = this.size;
     if (ratio > 1.15) {
-      const { head, foot } = this.room;
-      this.resize(width, height, Math.max(1.1, ratio * 0.82), head * height, foot * height);
+      const { head, foot, aside } = this.room;
+      this.resize(width, height, Math.max(1.1, ratio * 0.82), head * height, foot * height, aside * width);
     }
     else if (this.key.shadow.mapSize.x > 1024) {
       this.key.shadow.mapSize.set(1024, 1024);

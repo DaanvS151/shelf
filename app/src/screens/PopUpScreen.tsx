@@ -72,7 +72,10 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
     let mine: Stage | undefined;
     const put = () => {
       const { clientWidth: wide, clientHeight: high } = canvas.current!;
-      mine?.resize(wide, high, Math.min(devicePixelRatio || 1, 2.25), head.current?.offsetHeight ?? 0, foot.current?.offsetHeight ?? 0);
+      const [top, words] = [head.current?.offsetHeight ?? 0, foot.current];
+      // On a phone held sideways the words stand next to the book.
+      const beside = words && words.offsetLeft > wide / 3 ? wide - words.offsetLeft : 0;
+      mine?.resize(wide, high, Math.min(devicePixelRatio || 1, 2.25), beside ? 0 : top, beside ? 0 : (words?.offsetHeight ?? 0), beside);
     };
     const size = new ResizeObserver(put);
     const watch = () => (document.hidden ? (mine?.stop(), hush()) : mine?.run());

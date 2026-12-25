@@ -37,7 +37,7 @@ def test_words_the_app_has_no_paper_for_are_left_out_and_the_rest_stays() -> Non
         weather="hail",
         things=[
             {"what": "Red ships", "at": "far left", "colour": "dark red"},
-            {"what": "submarine"},
+            {"what": "trombone"},
             {"what": "candle", "at": "nowhere", "colour": "beige"},
             "old book",
             7,
@@ -58,13 +58,13 @@ def test_words_the_app_has_no_paper_for_are_left_out_and_the_rest_stays() -> Non
 
 
 def test_no_more_than_can_be_seen() -> None:
-    there = kept(things=["submarine", *["ship"] * 6], people=["man"] * 5)
+    there = kept(things=["trombone", *["ship"] * 6], people=["man"] * 5)
     assert (len(there["things"]), len(there["people"])) == (4, 3)
     assert kept(things=None, people="man") == {"place": "sea", "say": SAY}
 
 
 def test_an_opening_in_a_place_we_havent_got_goes_and_two_are_enough() -> None:
-    nowhere = {"place": "submarine", "say": "Short."}
+    nowhere = {"place": "trombone", "say": "Short."}
     several = [opening(), nowhere, "?", opening(place="Dark forest")]
     recipe = Recipe.model_validate({"openings": several})
     assert [o.place for o in recipe.openings] == ["sea", "forest"]

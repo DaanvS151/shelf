@@ -192,15 +192,18 @@
   }
 }
 /* On its side the words stand next to the book. */
-@media (max-height: 480px) and (orientation: landscape) {
-  .popup__pages {
-    min-height: 0;
+@media (max-height: 560px) and (orientation: landscape) {
+  .popup__foot {
+    inset: 56px 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 40%;
+    padding-left: 0;
   }
-  .popup__page {
-    font-size: 16px;
-  }
-  .popup__turn {
-    margin-top: 4px;
+  .popup[data-flat] .popup__foot {
+    inset: 56px 0 0;
+    width: auto;
   }
 }
 

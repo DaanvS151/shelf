@@ -54,13 +54,9 @@ describe('every place', () => {
         expect(new Set(scene.layers.flatMap((l) => l.cards.map((c) => c.part))).size).toBeLessThanOrEqual(MOST_PARTS);
         for (const { cards, z } of scene.layers) {
           expect(Math.abs(z)).toBeLessThan(0.75);
-          for (const { shapes } of cards)
-            for (const { ring } of shapes)
-              for (const [x, y] of ring) {
-                expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
-                expect(Math.abs(x)).toBeLessThanOrEqual(1.02);
-                expect(y).toBeLessThanOrEqual(1.6);
-              }
+          // One question for all of its corners: there are thousands.
+          const out = cards.flatMap(({ shapes }) => shapes.flatMap(({ ring }) => ring.filter(([x, y]) => !(Math.abs(x) <= 1.02 && y <= 1.6))));
+          expect(out).toEqual([]);
         }
       }
   });

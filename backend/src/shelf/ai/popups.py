@@ -48,7 +48,8 @@ SHORTEST, LONGEST = 40, 200  # characters
 EXAMPLE = """\
 {"openings": [
 {"place": "parlour", "time": "night", "weather": "storm",
-"things": [{"what": "treasure chest", "at": "right", "colour": "brown"}, {"what": "candle", "at": "left"}],
+"things": [{"what": "treasure chest", "at": "right", "colour": "brown"}, \
+{"what": "candle", "at": "left"}],
 "people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
 {"what": "old man", "at": "right", "colour": "blue", "skin": "light"}],
 "say": "Jim Hawkins helps his mother in an inn by the sea. An old sailor pays him to look out for \
