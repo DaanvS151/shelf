@@ -52,33 +52,32 @@ SHORTEST, LONGEST = 40, 240  # characters
 
 EXAMPLE = """\
 {"openings": [
-{"place": "inn", "time": "dusk", "weather": "wind",
-"things": [{"what": "treasure chest", "at": "right", "colour": "brown"}],
-"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
-"does": "listening", "looks": ["blond hair", "tousled hair", "waistcoat"]},
-{"who": "the old sailor", "what": "old man", "at": "right", "colour": "blue", "skin": "light", \
-"does": "drinking", "holds": "glass", "looks": ["grey hair", "ponytail", "stout", "coat"]}],
-"say": "An old sailor has come to stay at the inn where Jim Hawkins lives. He gives Jim fourpence \
-a month to watch out for a man with one leg, and before long Jim is dreaming about that man."},
+{"place": "coast", "time": "dawn", "weather": "wind",
+"things": [{"what": "sailing boat", "at": "left", "far": true}],
+"people": [{"who": "the old sailor", "what": "old man", "at": "left", "colour": "blue", \
+"skin": "light", \
+"does": "looking out", "holds": "telescope", "looks": ["coat", "tricorne", "ponytail", "grey \
+hair", "stout"]}, {"who": "Jim", "what": "boy", "at": "right", "colour": "green", "skin": \
+"light", "does": "listening", "looks": ["short hair", "blond hair", "waistcoat"]}],
+"say": "The old sailor at the inn stands on the cliffs all day with a telescope. If a man with one \
+leg ever comes by, Jim Hawkins is to tell him at once."},
 {"place": "harbour", "time": "day", "weather": "clear",
-"things": [{"what": "tall ship", "at": "right", "colour": "brown"}, \
-{"what": "parrot", "at": "middle", "colour": "green"}],
-"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
-"does": "walking", "holds": "map", "looks": ["blond hair", "tousled hair", "waistcoat"]},
-{"who": "Long John Silver", "what": "cook", "at": "right", "colour": "red", "skin": "light", \
-"does": "waving", "holds": "crutch", "looks": ["brown hair", "wooden leg", "tricorne", "coat"]}],
-"say": "When the old sailor dies, there's a treasure map at the bottom of his chest. A ship is \
-hired to go and look, and everybody on board gets on well with the cook, Long John Silver, who has \
-one leg."},
-{"place": "sea", "time": "night", "weather": "clear",
-"things": [{"what": "barrel", "at": "left", "colour": "brown"}],
-"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
-"does": "crouching", "holds": "apple", "looks": ["blond hair", "tousled hair", "waistcoat"]},
-{"who": "Long John Silver", "what": "cook", "at": "right", "colour": "red", "skin": "light", \
-"does": "sitting on the ground", "looks": ["brown hair", "wooden leg", "tricorne", "coat"]}],
-"say": "The evening before they reach the island, Jim climbs right into the apple barrel to get at \
-the last apple. He's still in there when Silver sits down against it and begins to talk about \
-killing the captain."}
+"things": [{"what": "parrot", "at": "right"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", "does": \
+"walking", "holds": "map", "looks": ["short hair", "blond hair", "waistcoat"]}, {"who": "Long \
+John Silver", "what": "sailor", "at": "right", "colour": "purple", "skin": "light", "does": \
+"talking", "feels": "laughing", "holds": "crutch", "looks": ["wooden leg", "tricorne", "tall", \
+"blond hair", "coat"]}],
+"say": "He dies and leaves a treasure map. The cook on the ship that sails to look for it has one \
+leg, but Long John Silver is so clean and friendly that it can't be him."},
+{"place": "island", "time": "dusk", "weather": "clear",
+"things": [{"what": "goat", "at": "right"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", "does": \
+"frightened", "looks": ["short hair", "blond hair", "waistcoat"]}, {"who": "Ben Gunn", "what": \
+"old man", "at": "middle", "colour": "brown", "skin": "light", "does": "kneeling", "feels": \
+"glad", "looks": ["rags", "long beard", "white hair", "tousled hair", "barefoot"]}],
+"say": "On the island somebody in rags comes out from behind the trees. He's been alone there for \
+three years, and asks Jim if he happens to have a piece of cheese on him."}
 ]}"""
 
 QUESTION = (
