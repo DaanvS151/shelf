@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -351,6 +352,20 @@ async def test_every_library_gets_new_details_at_night_once(work, sessions):
     await work.tick("nightly")
     asked = work.details.asked[1:]
     assert asked.count(work.home.library) == 1 and asked.count(others.library) == 1
+
+
+async def test_pop_up_books_are_made_at_night_when_a_model_has_that_role(work):
+    asked = []
+
+    async def write(library_id: uuid.UUID) -> None:
+        asked.append(library_id)
+
+    popups = work.services.popups = SimpleNamespace(on_duty=False, write=write)
+    await work.tick("nightly")
+    assert asked == []
+    popups.on_duty = True
+    await work.tick("nightly")
+    assert asked.count(work.home.library) == 1
 
 
 async def test_sharpening_goes_on_after_a_start(work, monkeypatch):

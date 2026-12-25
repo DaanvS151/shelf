@@ -1,0 +1,57 @@
+/** What a librarian writes down for a pop-up: words only. What it looks like is up to the scissors (compose.ts). */
+import { TIMES, WEATHERS, type Time, type Weather } from './mood';
+
+export const SIDES = ['left', 'middle', 'right'] as const;
+export type Side = (typeof SIDES)[number];
+export const COLOURS = ['red', 'orange', 'gold', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'brown', 'black', 'grey', 'white'] as const;
+export type Colour = (typeof COLOURS)[number];
+export const SKINS = ['light', 'brown', 'dark'] as const;
+
+export interface Thing {
+  what: string;
+  at?: Side;
+  colour?: Colour;
+}
+export interface Someone extends Thing {
+  skin?: (typeof SKINS)[number];
+}
+export interface Opening {
+  place: string;
+  time?: Time;
+  weather?: Weather;
+  things?: Thing[];
+  people?: Someone[];
+  /** What is told under it. */
+  say: string;
+}
+/** A whole pop-up book: three openings, as a rule. */
+export interface Recipe {
+  openings: Opening[];
+}
+
+const FEWEST = 2;
+const MOST = { openings: 3, things: 4, people: 3 };
+const text = (what: unknown) => (typeof what === 'string' ? what.replace(/\s+/g, ' ').trim() : '');
+const list = (what: unknown) => (Array.isArray(what) ? (what as unknown[]) : []).filter((one): one is Record<string, unknown> => typeof one === 'object' && one !== null);
+const one = <T extends string>(of: readonly T[], what: unknown): T | undefined => of.find((name) => name === text(what).toLowerCase());
+
+/**
+ * A recipe as somebody wrote it down, with what isn't right left out. Nothing at all when there is too little left to
+ * make a book of; without openings when they say that they don't know it.
+ */
+export function recipeIn(told: unknown, isPlace: (name: string) => boolean): Recipe | undefined {
+  const { openings } = (told ?? {}) as { openings?: unknown };
+  if (!Array.isArray(openings)) return undefined;
+  if (!openings.length) return { openings: [] };
+  const things = (what: unknown, most: number): Someone[] =>
+    list(what)
+      .filter((t) => text(t.what))
+      .slice(0, most)
+      .map((t) => ({ what: text(t.what), at: one(SIDES, t.at), colour: one(COLOURS, t.colour), skin: one(SKINS, t.skin) }));
+  const good = list(openings).flatMap((o): Opening[] => {
+    const [place, say] = [text(o.place).toLowerCase(), text(o.say)];
+    if (!isPlace(place) || say.length < 20) return [];
+    return [{ place, say, time: one(TIMES, o.time), weather: one(WEATHERS, o.weather), things: things(o.things, MOST.things), people: things(o.people, MOST.people) }];
+  });
+  return good.length < FEWEST ? undefined : { openings: good.slice(0, MOST.openings) };
+}

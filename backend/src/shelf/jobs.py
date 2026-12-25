@@ -210,6 +210,14 @@ class Jobs:
         async def slips(library_id: str) -> None:
             await services.slips.write(uuid.UUID(library_id))
 
+        @app.task(
+            name="popups",
+            queue="details",
+            retry=procrastinate.RetryStrategy(max_attempts=3, exponential_wait=60),
+        )
+        async def popups(library_id: str) -> None:
+            await services.popups.write(uuid.UUID(library_id))
+
         @app.periodic(cron="*/10 * * * *")
         @app.task(name="tidy", queue="scan", queueing_lock="tidy")
         async def tidy(timestamp: int) -> None:
@@ -232,7 +240,7 @@ class Jobs:
         @app.task(name="nightly", queue="details", queueing_lock="nightly")
         async def nightly(timestamp: int) -> None:
             """Look again for details that weren't to be had, and for new parts of series, and let
-            the librarians leave a few slips in books.
+            the librarians leave a few slips in books and a few books be made into pop-ups.
             Old jobs go; there would be some hundred more of them every day."""
             await app.job_manager.delete_old_jobs(
                 KEEP_FINISHED_HOURS,
@@ -246,6 +254,8 @@ class Jobs:
                 await self.sharpen(library_id)
                 if services.slips.on_duty:
                     await self._once("slips", f"slips:{library_id}", library_id=str(library_id))
+                if services.popups.on_duty:
+                    await self._once("popups", f"popups:{library_id}", library_id=str(library_id))
 
     def _tidy_phone_log(self) -> None:
         with self.services.sessions.begin() as db:

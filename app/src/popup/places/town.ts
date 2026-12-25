@@ -1,0 +1,1553 @@
+/** Places with houses, walls and streets. The windows are real holes: at night a sheet that gives light lies behind them. */
+import { arch, between, box, circle, hills, land, line, star, waves, type Dice } from '../draw';
+import { blend, shift } from '../colour';
+import type { Outline, Ring } from '../cut';
+import type { Mood } from '../mood';
+import type { Card, Layer, Motion, Row, Setting } from '../scene';
+import { HALF, heaven, sheet, type Making, type Place } from './common';
+
+type Spot = readonly [number, number];
+type Cut = Ring | Outline;
+const LAMP = '#ffc566';
+const GLASS = '#33414f';
+const IRON = '#2b2c36';
+const CREAM = '#f0e2c2';
+const SNOW = '#f3f5f8';
+
+const pick = <T>(d: Dice, all: readonly T[]): T => all[Math.floor(d() * all.length)];
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const count = <T>(n: number, make: (k: number) => T): T[] => Array.from({ length: n }, (_, k) => make(k));
+const side = (d: Dice): 1 | -1 => (d() < 0.5 ? -1 : 1);
+
+/* ---- Shapes ---- */
+
+/** The same on both sides of x: only the right half is given, from the foot to the top. */
+const lathe = (x: number, y: number, half: readonly Spot[]): Ring => [...half.map(([r, h]) => [x + r, y + h] as const), ...half.filter(([r]) => r > 0).reverse().map(([r, h]) => [x - r, y + h] as const)];
+const beam = (a: Spot, b: Spot, thick: number): Ring => rope([a, b], thick);
+/** A strip along these points, from one thickness to another. */
+function rope(points: readonly Spot[], thick: number, end = thick): Ring {
+  const edge = points.map(([x, y], n) => {
+    const [a, b] = [points[Math.max(0, n - 1)], points[Math.min(points.length - 1, n + 1)]];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const t = mix(thick, end, n / (points.length - 1)) / 2;
+    return { x, y, dx: (-(b[1] - a[1]) / long) * t, dy: ((b[0] - a[0]) / long) * t };
+  });
+  return [...edge.map((e) => [e.x - e.dx, e.y - e.dy] as const), ...edge.reverse().map((e) => [e.x + e.dx, e.y + e.dy] as const)];
+}
+/** What hangs between two points. */
+const sag = (a: Spot, b: Spot, deep: number, steps = 14): Spot[] => line(steps, (t) => [mix(a[0], b[0], t), mix(a[1], b[1], t) - deep * 4 * t * (1 - t)]);
+/** A wall with battlements. */
+function battlement(from: number, to: number, high: number, size: number, y = 0): Ring {
+  const n = Math.max(1, Math.round((to - from) / size / 2)) * 2 + 1;
+  const step = (to - from) / n;
+  return [[from, y], [to, y], ...count(n, (k) => [[to - k * step, high + (k % 2 ? 0 : size)], [to - (k + 1) * step, high + (k % 2 ? 0 : size)]] as Spot[]).flat()];
+}
+/** The crown of a tree, or a bush: a ring of round bumps. */
+const bush = (d: Dice, x: number, y: number, r: number, bumps = 9, squash = 0.9): Ring => {
+  const turn = d() * 3;
+  const size = count(bumps, () => between(d, 0.9, 1.08));
+  return line(bumps * 5, (t) => {
+    const at = t * bumps;
+    const far = r * size[Math.floor(at) % bumps] * (0.86 + 0.16 * Math.sin((at % 1) * Math.PI));
+    return [x + far * Math.cos(t * Math.PI * 2 + turn), Math.max(0, y + far * squash * Math.sin(t * Math.PI * 2 + turn))];
+  }).slice(0, -1);
+};
+/** Rows of tiles with round ends on a roof that is `low` wide at its foot and `top` wide at its ridge. */
+function tiles(x: number, y: number, low: number, top: number, high: number, size: number): Ring[] {
+  const rows = Math.max(2, Math.round(high / (size * 1.15)));
+  return count(rows, (k) => {
+    const [a, b] = [mix(low, top, k / rows) / 2, mix(low, top, (k + 0.74) / rows) / 2];
+    const n = Math.max(2, Math.round((a * 2) / size));
+    const dip = (high / rows) * 0.34;
+    const foot = y + (high * k) / rows + dip;
+    return [...count(n, (i) => [0, 0.3, 0.7].map((t) => [x - a + ((i + t) * 2 * a) / n, foot - (t ? dip : 0)] as Spot)).flat(), [x + a, foot], [x + b, y + (high * (k + 0.74)) / rows], [x - b, y + (high * (k + 0.74)) / rows]];
+  });
+}
+const flag = (x: number, y: number, wide: number, high: number, way = 1): Ring => [[x, y], [x + way * wide * 0.5, y + high * 0.12], [x + way * wide, y], [x + way * wide * 0.72, y - high * 0.5], [x + way * wide, y - high], [x + way * wide * 0.5, y - high * 0.88], [x, y - high]];
+const bird = (x: number, y: number, r: number): Ring => [[x - r, y + r * 0.5], [x - r * 0.45, y + r * 0.42], [x, y], [x + r * 0.45, y + r * 0.42], [x + r, y + r * 0.5], [x + r * 0.4, y + r * 0.14], [x, y - r * 0.24], [x - r * 0.4, y + r * 0.14]];
+
+/** How different two colours are, roughly: 0 to 765. */
+const apart = (a: string, b: string) => [1, 3, 5].reduce((sum, n) => sum + Math.abs(parseInt(a.slice(n, n + 2), 16) - parseInt(b.slice(n, n + 2), 16)), 0);
+
+const green = (c: string) => { const [r, g, b] = [1, 3, 5].map((n) => parseInt(c.slice(n, n + 2), 16)); return g > b + 15 && g > r - 6; };
+
+/* ---- One layer of a town ---- */
+
+interface Stack {
+  level: number;
+  /** Which paper, and what moves with it. */
+  kind: string;
+  shapes: Outline[];
+  card: Omit<Card, 'shapes'>;
+}
+const frame = ({ ring }: Outline) => [Math.min(...ring.map(([x]) => x)), Math.max(...ring.map(([x]) => x)), Math.min(...ring.map(([, y]) => y)), Math.max(...ring.map(([, y]) => y))];
+/** The same paper at two depths becomes one card, wherever nothing lies between the two. */
+function joined(all: Stack[]): Stack[] {
+  const frames = new Map(all.flatMap((s) => s.shapes.map((o) => [o, frame(o)] as const)));
+  const free = (mine: Outline[], others: Outline[]) => mine.every((m) => { const [a, b, c, e] = frames.get(m)!; return others.every((o) => { const [p, q, r, s] = frames.get(o)!; return p >= b || q <= a || r >= e || s <= c; }); });
+  for (let up = all.length - 1; up > 0; up--)
+    for (let low = up - 1; low >= 0; low--) {
+      const [a, b] = [all[low], all[up]];
+      if (a.kind !== b.kind) continue;
+      const between = all.slice(low + 1, up).flatMap((s) => s.shapes);
+      const down = free(b.shapes, between);
+      if (!down && !free(a.shapes, between)) continue;
+      (down ? a : b).shapes.push(...(down ? b : a).shapes);
+      return joined(all.filter((s) => s !== (down ? b : a)));
+    }
+  return all;
+}
+
+/** Whatever is cut from the same paper at the same depth becomes one card: a whole street is then only a few. */
+class Pile {
+  readonly d: Dice;
+  readonly mood: Mood;
+  readonly night: boolean;
+  readonly chimneys: Spot[] = [];
+  /** What lies open to the sky: white when it snows. */
+  open(colour: string, much = 0.84) {
+    return this.mood.weather === 'snow' ? blend(colour, SNOW, much) : colour;
+  }
+  private last = '';
+  private readonly all = new Map<string, Stack>();
+
+  constructor(making: Making, readonly far: number) {
+    [this.d, this.mood, this.night] = [making.d, making.mood, making.mood.dark > 0.3];
+  }
+
+  /** Never the same as its neighbour. */
+  other(all: readonly string[]) {
+    return (this.last = pick(this.d, all.length > 1 ? all.filter((c) => c !== this.last) : all));
+  }
+
+  private readonly used: string[] = [];
+  private readonly few = new Map<Style, Style>();
+  /** One layer has only a few of the colours of its style: that is calmer, and every colour is another card. */
+  style(s: Style): Style {
+    const some = (all: readonly string[], n: number) => {
+      const from = Math.floor(this.d() * all.length);
+      return count(Math.min(n, all.length), (k) => all[(from + k) % all.length]);
+    };
+    const mine = this.few.get(s) ?? { ...s, walls: some(s.walls, this.far > 0.3 ? 2 : 3), roofs: some(s.roofs, 1).map((c) => this.open(c)), doors: some(s.doors, 1) };
+    this.few.set(s, mine);
+    return mine;
+  }
+
+  /** `level`: 0 is behind the windows, 1 the light, 2 the walls, 3 what is stuck on them, 4 the roofs, 5 to 8 what is on those. */
+  put(level: number, dry: string, shapes: readonly Cut[], more: Partial<Card> & { far?: number; high?: number } = {}): this {
+    const colour = this.mood.weather === 'snow' && green(dry) ? this.open(dry, 0.6) : dry;
+    const { far = this.far, high = 0.35, ...rest } = more;
+    // Nearly the same colour, as it looks from here: the same sheet of paper.
+    const paper = rest.part ? colour : (this.used.find((c) => apart(c, colour) < 36 + 130 * far) ?? (this.used.push(colour), colour));
+    const kind = `${paper} ${far} ${high} ${rest.part}`;
+    const known = this.all.get(`${level} ${kind}`) ?? { level, kind, shapes: [], card: { tone: this.mood.tone(paper, far, { high }), ...rest } };
+    known.shapes.push(...shapes.map((s) => ('ring' in s ? s : { ring: s })));
+    this.all.set(`${level} ${kind}`, known);
+    return this;
+  }
+
+  /** Paper with a lamp behind it; by day it is a pale curtain. */
+  lit(shapes: readonly Ring[], level = 1, colour = LAMP, more: Partial<Card> = {}): this {
+    return this.put(level, colour, shapes, { part: colour, tone: this.night ? { top: blend(colour, this.mood.haze, this.far * 0.3), glow: 1.35 - this.far * 0.5 } : this.mood.tone(blend(colour, '#f4ead0', 0.72), this.far), ...more });
+  }
+
+  /** From some of the chimneys: puffs that get wider. */
+  smoke(most = 2, size = 1, colour = '#f3ece0'): this {
+    const { d } = this;
+    const way = side(d);
+    for (const [n, [x, y]] of this.chimneys.filter((_, k, all) => k % Math.ceil(all.length / most) === 0).entries()) {
+      const lean = (Math.abs(x + way * 0.2) > 0.85 ? -way : way) * between(d, 0.8, 1.2);
+      const puffs = count(9, (k) => circle(x + lean * (0.0045 * k ** 1.7 + (k % 2 ? 0.007 : -0.004)) * size, y + (0.012 + 0.019 * k) * size, (0.011 + 0.0032 * k + (k % 3 === 1 ? 0.004 : 0)) * size, 18));
+      this.put(1, colour, puffs, { part: `smoke${n}`, far: Math.min(1, this.far + 0.18), move: { how: 'rock', far: 0.07, takes: 6 + n, about: [x, y], after: n * 2 } });
+    }
+    return this;
+  }
+
+  layer(z: number, degrees?: number, way?: 1 | -1): Layer {
+    const [seen, cards] = [new Map<number, number>(), [] as Card[]];
+    for (const { level, shapes, card } of joined([...this.all.values()].sort((a, b) => a.level - b.level))) {
+      const n = seen.get(level) ?? 0;
+      seen.set(level, n + 1);
+      cards.push({ lift: 0.002 + level * 0.0105 + n * 0.0014, ...card, shapes });
+    }
+    return sheet(z, cards, degrees, way);
+  }
+}
+
+/* ---- Houses ---- */
+
+type Top = 'gable' | 'step' | 'bell' | 'flat' | 'eaves' | 'neck';
+interface Style {
+  walls: readonly string[];
+  roofs: readonly string[];
+  /** Frames, sills and cornices. */
+  trim: string;
+  /** Doors and shutters. */
+  doors: readonly string[];
+  tops: readonly Top[];
+  pane: 'cross' | 'sash' | 'round' | 'plain';
+  /** How often a house has beams, shutters, or a shop. */
+  timber?: number;
+  shutters?: number;
+  shop?: number;
+  tile?: number;
+}
+
+/** The right half of a gable, from the eaves up. */
+const GABLES: Record<Exclude<Top, 'flat' | 'eaves'>, (w: number, rise: number) => Spot[]> = {
+  gable: (w, rise) => [[w, 0], [0, rise]],
+  step: (w, rise) => [...count(4, (k) => [[w * (1 - k * 0.22), (rise * k) / 4], [w * (1 - k * 0.22), (rise * (k + 1)) / 4]] as Spot[]).flat(), [w * 0.16, rise], [w * 0.16, rise * 1.1]],
+  bell: (w, rise) => [[w, 0], ...line(8, (t) => [w * (0.4 + 0.52 * (1 - Math.sin((t * Math.PI) / 2))), rise * (0.05 + 0.7 * t)]), [w * 0.46, rise * 0.78], [w * 0.4, rise * 0.86], ...line(5, (t) => [w * 0.36 * Math.cos((t * Math.PI) / 2), rise * (0.86 + 0.16 * Math.sin((t * Math.PI) / 2))])],
+  neck: (w, rise) => [[w, 0], [w, rise * 0.1], [w * 0.8, rise * 0.14], [w * 0.62, rise * 0.24], [w * 0.55, rise * 0.4], [w * 0.55, rise * 0.76], [w * 0.62, rise * 0.76], [0, rise * 1.05]],
+};
+
+/** A window: gives the holes for the wall, and puts the light behind them and the frame round them. */
+function glass(p: Pile, s: Style, x: number, y: number, w: number, h: number, fine: boolean, shutters = '', chance = 0.66): Ring[] {
+  const round = s.pane === 'round';
+  if (p.d() < (p.night ? chance : 0.3)) p.lit([box(x, y - 0.004, w + 0.008, h + 0.008)], 1, p.far > 0.3 || p.far < 0.15 || p.d() < 0.75 ? LAMP : '#ff9d4d');
+  if (!fine) return [round ? arch(x, y, w, h, 6) : box(x, y, w, h)];
+  const e = Math.min(0.009, w * 0.14);
+  p.put(3, s.trim, [round ? { ring: arch(x, y - e, w + e * 2, h + e * 2, 10), holes: [arch(x, y, w, h, 10)] } : { ring: box(x, y - e, w + e * 2, h + e * 2), holes: [box(x, y, w, h)] }, box(x, y - e * 1.8, w + e * 4.4, e * 1.5)]);
+  if (shutters) p.put(3, shutters, [-1, 1].map((k) => box(x + k * (w * 0.78 + e), y - e * 0.5, w * 0.48, h + e)));
+  const bar = Math.max(0.0045, w * 0.07);
+  if (round) return [arch(x, y, w, h, 10)].flatMap(() => [box(x - w / 4 - bar / 4, y, w / 2 - bar / 2, h * 0.52), box(x + w / 4 + bar / 4, y, w / 2 - bar / 2, h * 0.52), arch(x, y + h * 0.52 + bar, w, h * 0.48 - bar, 10)]);
+  const [across, up] = [s.pane === 'plain' ? 1 : 2, s.pane === 'plain' ? 1 : 2];
+  const [cw, ch] = [(w - bar * (across - 1)) / across, (h - bar * (up - 1)) / up];
+  return count(across * up, (n) => box(x - w / 2 + cw / 2 + (n % across) * (cw + bar), y + Math.floor(n / across) * (ch + bar), cw, ch));
+}
+
+/** A striped awning over a shop or a stall, `out` deep. */
+function awning(p: Pile, x: number, y: number, wide: number, high: number, colour: string, level = 5) {
+  const n = Math.max(5, Math.round(wide / 0.045) | 1);
+  const step = wide / n;
+  const strip = (k: number): Ring => {
+    const [a, b] = [x - wide / 2 + k * step, x - wide / 2 + (k + 1) * step];
+    const up = (v: number) => x + (v - x) * 0.86;
+    return [[up(a), y + high], [a, y], ...line(6, (t) => [mix(a, b, t), y - Math.sin(t * Math.PI) * step * 0.42] as [number, number]).slice(1, -1), [b, y], [up(b), y + high]];
+  };
+  p.put(level, colour, count(n, strip).filter((_, k) => k % 2 === 0)).put(level, CREAM, count(n, strip).filter((_, k) => k % 2 === 1));
+}
+
+interface Plot {
+  y?: number;
+  top?: Top;
+  /** With frames, a door and tiles; without, for far away. */
+  fine?: boolean;
+  shop?: boolean;
+  chimney?: boolean;
+  wall?: string;
+}
+/** A house: `floors` storeys that are each `floor` high, and a roof. Gives how high it is. */
+function house(p: Pile, all: Style, x: number, wide: number, floors: number, floor: number, { y = 0, fine = true, top = pick(p.d, all.tops), shop = fine && p.far < 0.3 && p.d() < (all.shop ?? 0), chimney = p.d() < 0.6, wall = p.other(p.style(all).walls) }: Plot = {}): number {
+  const { d } = p;
+  const s = p.style(all);
+  const roof = s.roofs[0];
+  const wood = s.doors[0];
+  const w = wide / 2;
+  const eaves = y + floors * floor;
+  const gabled = top !== 'flat' && top !== 'eaves';
+  const rise = top === 'flat' ? 0.03 : top === 'eaves' ? floor * between(d, 0.75, 1.05) : top === 'gable' ? wide * between(d, 0.55, 0.78) : Math.min(wide * 0.95, floor * 1.5) * between(d, 0.9, 1.1);
+  const cols = Math.max(1, Math.round(wide / (floor * (s.pane === 'plain' ? 0.6 : 0.74))));
+  const step = wide / cols;
+  const [pw, ph] = [Math.min(step * 0.46, floor * 0.36), floor * (s.pane === 'sash' || s.pane === 'round' ? 0.58 : 0.48)];
+  const timber = fine && d() < (s.timber ?? 0);
+  const shutters = !timber && d() < (s.shutters ?? 0) ? wood : '';
+  const doorAt = fine && !shop ? Math.floor(d() * cols) : -1;
+  const holes: Ring[] = [];
+  p.put(0, GLASS, [box(x, y, wide - 0.02, eaves - y - 0.01)]);
+  for (let f = 0; f < floors; f++)
+    for (let c = 0; c < cols; c++) {
+      const [cx, cy] = [x - w + step * (c + 0.5), y + f * floor + floor * 0.27];
+      if (f || (!shop && c !== doorAt)) holes.push(...glass(p, s, cx, cy, pw, ph, fine, shutters));
+      else if (!shop) p.put(3, s.trim, [arch(cx, y, floor * 0.42, floor * 0.8, 8)]).put(4, wood, [arch(cx, y, floor * 0.32, floor * 0.73, 8)]).lit([arch(cx, y + floor * 0.52, floor * 0.22, floor * 0.14, 6)], 7);
+    }
+  if (shop) {
+    const [sw, sh] = [wide * 0.58, floor * 0.56];
+    const at = x - wide * 0.14;
+    holes.push(...count(3, (k) => box(at + (k - 1) * sw * 0.34, y + floor * 0.16, sw * 0.3, sh)));
+    p.lit([box(at, y + floor * 0.14, sw + 0.01, sh + 0.02)]);
+    p.put(4, wood, [box(at, y, sw + 0.03, floor * 0.13), box(x, y + floor * 0.78, wide * 0.94, floor * 0.16), box(x + wide * 0.33, y, wide * 0.18, floor * 0.7)]).lit([box(x + wide * 0.33, y + floor * 0.34, wide * 0.1, floor * 0.28)], 7);
+    awning(p, at, y + floor * 0.72, sw + 0.05, floor * 0.22, wood);
+  }
+  const peak = gabled ? GABLES[top](w, rise) : ([[w, 0]] as Spot[]);
+  if (gabled && rise > 0.07) {
+    const r = Math.min(wide * 0.09, 0.028);
+    const at = eaves + rise * (top === 'gable' ? 0.26 : 0.3);
+    holes.push(arch(x, at, r * 2, r * 2.6, 6));
+    p.lit([box(x, at, r * 2 + 0.006, r * 2.6)]);
+  }
+  p.put(2, wall, [{ ring: lathe(x, eaves, [[w, y - eaves], ...peak]), holes }]);
+  if (timber) {
+    const t = floor * 0.075;
+    const beams = [box(x, eaves - t / 2, wide, t), ...count(floors, (f) => [box(x, y + f * floor - (f ? t / 2 : 0), wide, t), box(x - w + t / 2, y + f * floor, t, floor), box(x + w - t / 2, y + f * floor, t, floor), ...count(cols - 1, (c) => box(x - w + step * (c + 1), y + f * floor, t, floor)), ...(f ? [beam([x - w + t, y + f * floor], [x - w + step * 0.24, y + (f + 1) * floor], t * 0.8), beam([x + w - t, y + f * floor], [x + w - step * 0.24, y + (f + 1) * floor], t * 0.8)] : [])]).flat()];
+    if (top === 'gable') beams.push(box(x, eaves + rise * 0.62, t, rise * 0.3), beam([x - w * 0.62, eaves], [x - w * 0.3, eaves + rise * 0.6], t * 0.8), beam([x + w * 0.62, eaves], [x + w * 0.3, eaves + rise * 0.6], t * 0.8));
+    p.put(3, '#5b3a2b', beams);
+  } else if (fine && floors > 1 && !shutters) p.put(3, s.trim, count(floors - 1, (f) => box(x, y + (f + 1) * floor - 0.004, wide, 0.008)));
+  const size = s.tile ?? 0.034;
+  if (top === 'flat') p.put(4, s.trim, [box(x, eaves - 0.006, wide + 0.02, 0.02), box(x, eaves - 0.018, wide + 0.006, 0.014)]);
+  else if (top === 'gable') {
+    const [out, t] = [0.022, fine ? 0.032 : 0.022];
+    p.put(4, fine ? shift(roof, -0.07) : roof, [[[x + w + out, eaves - out * 1.4], [x, eaves + rise + t], [x - w - out, eaves - out * 1.4], [x - w - out + t * 0.3, eaves - out * 1.4 - t * 0.5], [x, eaves + rise - t * 0.35], [x + w + out - t * 0.3, eaves - out * 1.4 - t * 0.5]]]);
+  } else if (gabled) p.put(4, s.trim, [box(x, eaves + rise * 0.985, w * (top === 'neck' ? 0.5 : 0.44), 0.012), box(x, eaves - 0.005, wide + 0.008, 0.01)]);
+  else {
+    const [low, ridge] = [wide + 0.035, wide - rise * 0.5];
+    p.put(4, fine ? shift(roof, -0.07) : roof, [[[x - low / 2, eaves - 0.014], [x + low / 2, eaves - 0.014], [x + ridge / 2, eaves + rise], [x - ridge / 2, eaves + rise]]]);
+    if (fine) p.put(5, roof, tiles(x, eaves - 0.016, low, ridge, rise + 0.012, size));
+    if (fine && p.far < 0.3 && rise > 0.1 && d() < 0.7)
+      for (const k of wide > 0.36 ? [-0.24, 0.24] : [0]) {
+        const [cx, cy, r] = [x + k * wide, eaves + rise * 0.2, floor * 0.17];
+        p.put(6, s.trim, [lathe(cx, cy, [[r, 0], [r, r * 1.7], [0, r * 2.7]])]).lit([box(cx, cy + r * 0.4, r * 1.1, r * 1.3)], 7).put(7, roof, [[[cx + r * 1.4, cy + r * 1.45], [cx, cy + r * 3.1], [cx - r * 1.4, cy + r * 1.45], [cx, cy + r * 2.5]]]);
+      }
+  }
+  if (chimney) {
+    const cx = x + (gabled ? w * 0.55 : w * between(d, -0.6, 0.6));
+    const cy = eaves + rise * (gabled ? 0.8 : 1.25) + 0.012;
+    const cw = Math.max(0.02, floor * 0.17);
+    p.put(1, '#874639', [box(cx, eaves - 0.02, cw, cy - eaves), box(cx, cy - 0.028, cw * 1.4, 0.012), box(cx - cw * 0.25, cy - 0.02, cw * 0.3, 0.03), box(cx + cw * 0.25, cy - 0.02, cw * 0.3, 0.03)]);
+    p.chimneys.push([cx, cy]);
+  }
+  return eaves + rise;
+}
+
+interface Street extends Omit<Plot, 'top' | 'y' | 'wall'> {
+  floors: readonly [number, number];
+  floor: number;
+  wide: readonly [number, number];
+  y?: (x: number) => number;
+  gap?: number;
+}
+/** House after house from here to there. */
+function street(p: Pile, s: Style, from: number, to: number, { floors, floor, wide, y = () => 0, gap = 0, ...plot }: Street) {
+  const { d } = p;
+  const widths: number[] = [];
+  for (let left = to - from; left > wide[0] * 0.5; left -= widths.at(-1)! + gap) widths.push(between(d, ...wide));
+  const fit = (to - from - gap * (widths.length - 1)) / widths.reduce((a, b) => a + b, 0);
+  let x = from;
+  for (const one of widths) {
+    const w = one * fit;
+    house(p, s, x + w / 2, w, Math.round(between(d, floors[0] - 0.49, floors[1] + 0.49)), floor * between(d, 0.92, 1.08), { y: y(x + w / 2), ...plot });
+    x += w + gap;
+  }
+}
+
+/* ---- What stands in the streets ---- */
+
+/** A gas lamp, with its light. Four sorts of paper at the most, however many there are. */
+function lamps(p: Pile, all: readonly number[], high: number, y = 0, level = 6) {
+  for (const [n, x] of all.entries()) {
+    const [r, top] = [high * 0.012, y + high];
+    const h = high * 0.2;
+    p.put(level, IRON, [
+      lathe(x, y, [[r * 4, 0], [r * 4, high * 0.03], [r * 2, high * 0.05], [r * 1.7, high * 0.2], [r, high * 0.24], [r, high * 0.76], [r * 2.6, high * 0.78], [r * 2.6, high * 0.8]]),
+      box(x, y + high * 0.7, high * 0.15, r * 1.6),
+      { ring: lathe(x, top - h, [[h * 0.2, 0], [h * 0.34, h * 0.66], [h * 0.42, h * 0.68], [h * 0.2, h * 0.92], [h * 0.06, h * 0.96], [0, h * 1.16]]), holes: [lathe(x, top - h, [[h * 0.15, h * 0.07], [h * 0.26, h * 0.62]])] },
+    ]);
+    p.lit([lathe(x, top - h, [[h * 0.17, h * 0.04], [h * 0.29, h * 0.65]])], level - 1, '#ffd27d', { part: `lamp${n}`, ...(p.night && { shine: { at: [x, top - h * 0.6], wide: high * 1.5, much: 0.55, colour: '#ffbe66' } }) });
+  }
+}
+/** A tree with a round crown. */
+function tree(p: Pile, x: number, y: number, high: number, leaf: string, level = 3) {
+  const colour = p.open(leaf);
+  const { d } = p;
+  const r = high * between(d, 0.27, 0.33);
+  const top = y + high - r;
+  p.put(level, '#5a4032', [rope([[x, y], [x + r * 0.05, y + high * 0.3], [x, top]], high * 0.075, high * 0.03), beam([x, y + high * 0.36], [x + r * 0.55, top - r * 0.1], high * 0.025), beam([x, y + high * 0.32], [x - r * 0.5, top - r * 0.2], high * 0.025)]);
+  const move: Motion = { how: 'drift', far: 0.006, takes: 5 };
+  p.put(level + 1, colour, [bush(d, x, top, r)], { part: 'trees', move, high: 0.7 });
+  p.put(level + 2, shift(colour, 0.055), [bush(d, x - r * 0.2, top + r * 0.22, r * 0.62, 7)], { part: 'trees', move, high: 0.7 });
+}
+const cypress = (d: Dice, x: number, y: number, high: number): Ring => {
+  const w = high * between(d, 0.1, 0.13);
+  return lathe(x, y, [[w * 0.2, 0], [w * 0.2, high * 0.06], [w * 0.8, high * 0.1], [w, high * 0.28], [w * 0.8, high * 0.55], [w * 0.42, high * 0.82], [0, high]]);
+};
+/** Little flags on a string. */
+function bunting(p: Pile, a: Spot, b: Spot, deep: number, colours: readonly string[], level = 8) {
+  const points = sag(a, b, deep, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.05));
+  p.put(level, IRON, [rope(points, 0.005)]);
+  points.slice(1, -1).forEach(([x, y], n) => p.put(level, colours[n % colours.length], [[[x - 0.018, y], [x + 0.018, y], [x, y - 0.044]]]));
+}
+function birds(p: Pile, x: number, y: number, n: number, r = 0.022, colour = '#39404c', level = 8) {
+  const { d } = p;
+  p.put(level, colour, count(n, (k) => bird(x + (k - n / 2) * r * between(d, 2.4, 3.4), y + between(d, -2, 2) * r, r * between(d, 0.7, 1.1))), { part: 'birds', thick: 0.003, move: { how: 'drift', far: 0.05, takes: 11 } });
+}
+/** The hands of a clock and its face; what time it is, is up to the dice. */
+function clock(p: Pile, x: number, y: number, r: number, level = 5) {
+  const at = p.d() * 12;
+  const hand = (turn: number, long: number) => beam([x, y], [x + Math.sin(turn) * long, y + Math.cos(turn) * long], r * 0.16);
+  p.put(level - 1, IRON, [circle(x, y, r * 1.18, 24)]).lit([circle(x, y, r, 24)], 7).put(8, IRON, [hand((at * Math.PI) / 6, r * 0.52), hand(at * Math.PI * 2, r * 0.8)]);
+}
+/** A church tower with a spire; nearby it has a nave and a clock too. */
+function church(p: Pile, x: number, y: number, high: number, wall: string, slate: string, way: 1 | -1 = side(p.d)) {
+  const roof = p.open(slate);
+  const w = high * 0.095;
+  const body = high * 0.56;
+  const [nx, nw, nh] = [x + way * high * 0.24, high * 0.34, high * 0.26];
+  const window = (cx: number, cy: number, a: number, b: number) => (p.lit([arch(cx, cy - 0.003, a + 0.008, b + 0.007, 6)]), arch(cx, cy, a, b, 6));
+  p.put(0, GLASS, [box(x, y, w * 1.8, body * 0.98)]);
+  p.put(2, wall, [
+    { ring: lathe(x, y, [[w, 0], [w, body]]), holes: [window(x, y + body * 0.36, w * 0.5, body * 0.16), window(x, y + body * 0.82, w * 0.45, body * 0.12), window(x - w * 0.55, y + body * 0.82, w * 0.3, body * 0.1), window(x + w * 0.55, y + body * 0.82, w * 0.3, body * 0.1)] },
+  ]);
+  p.put(3, shift(wall, 0.05), [box(x, y + body * 0.6, w * 2.2, high * 0.012), box(x, y + body - 0.004, w * 2.3, high * 0.018)]);
+  p.put(5, roof, [lathe(x, y + body, [[w * 1.2, 0], [w * 0.62, high * 0.07], [0, high * 0.42]]), box(x, y + high * 0.96, 0.006, high * 0.08), box(x, y + high * 1.005, high * 0.034, 0.006)]);
+  if (p.far > 0.45) return;
+  p.put(0, GLASS, [box(nx, y, nw * 0.95, nh * 0.95)]).put(2, wall, [{ ring: box(nx, y, nw, nh), holes: count(3, (k) => window(nx + (k - 1) * nw * 0.27, y + nh * 0.25, nw * 0.12, nh * 0.55)) }]);
+  p.put(4, shift(roof, -0.05), [[[nx - nw / 2 - 0.01, y + nh - 0.01], [nx + nw / 2 + 0.01, y + nh - 0.01], [nx + nw * 0.44, y + nh * 1.75], [nx - nw * 0.44, y + nh * 1.75]]]).put(5, roof, tiles(nx, y + nh - 0.012, nw + 0.02, nw * 0.88, nh * 0.75, high * 0.036));
+  clock(p, x, y + body * 0.7, w * 0.42);
+}
+/** Dry-stone wall, or stones on a quay: a strip of blocks. */
+function blocks(p: Pile, from: number, to: number, high: number, colour: string, level = 2, y = 0) {
+  const { d } = p;
+  const rows = Math.max(1, Math.round(high / 0.045));
+  const size = high / rows;
+  p.put(level, shift(colour, -0.1), [box((from + to) / 2, y, to - from, high - 0.004)]);
+  const stones: Ring[] = [];
+  for (let r = 0; r < rows; r++) for (let x = from - (r % 2 ? size : 0); x < to - 0.01; ) {
+    const w = size * between(d, 1.5, 2.5);
+    const [a, b] = [Math.max(from, x) + 0.003, Math.min(to, x + w) - 0.003];
+    if (b - a > 0.012) stones.push([[a, y + r * size + 0.005], [b, y + r * size + 0.003], [b, y + (r + 1) * size - 0.003], [a, y + (r + 1) * size - 0.001]]);
+    x += w;
+  }
+  p.put(level + 1, colour, stones);
+}
+/** One strip of water that rocks to and fro. */
+const water = ({ d, mood }: Making, z: number, high: number, colour: string, far: number, after: number): Layer =>
+  sheet(z, [{ shapes: [waves(d, HALF, high, between(d, 0.2, 0.28))], tone: mood.tone(colour, far, { low: mood.tone(shift(colour, -0.05), far).top, high: high * 1.2 }), move: { how: 'drift', far: 0.022, takes: 5 + after, after } }], 80);
+/** The glow of the lamps on the ground, and on whoever walks there. */
+const glow = (mood: Mood, x: number, y: number, z: number, much = 0.34, colour = '#ffae58'): Setting['fire'] => (mood.dark > 0.3 ? { at: [x, y, z], colour, much: much * 1.9 * mood.dark } : undefined);
+
+/** The page: in front, at the back, and what is drawn on it. */
+const ground = (mood: Mood, near: string, back: string, far: number, drawn?: Setting['ground']['drawn'], wet = false): Setting['ground'] => {
+  const snow = mood.weather === 'snow';
+  return { colour: mood.tone(snow ? blend(near, SNOW, 0.8) : near).top, far: mood.tone(snow && !wet ? blend(back, SNOW, 0.6) : back, far).top, drawn: snow ? 'snow' : drawn };
+};
+/** Room for the story: in front of the houses, all of it on the ground. */
+const rows = (more: { back?: Partial<Row>; middle?: Partial<Row>; front?: Partial<Row>; air?: Partial<Row> } = {}): Setting['rows'] => ({
+  back: { z: -0.19, on: () => 0, far: 0.16, tall: 0.23, ...more.back },
+  middle: { z: -0.04, on: () => 0, far: 0.07, tall: 0.3, ...more.middle },
+  front: { z: 0.28, on: () => 0, far: 0, tall: 0.36, ...more.front },
+  air: { z: -0.36, on: () => 0.86, far: 0.15, tall: 0.22, ...more.air },
+});
+/** Far hills, for on the sky. */
+const range = (making: Making, low: number, high: number, colour: string, rough = 1.2, far = 0.82): Card => ({ shapes: [hills(making.d, HALF * 0.98, low, high, rough)], tone: making.mood.tone(colour, far, { high }), lift: 0.045 });
+
+/* ---- The places ---- */
+
+const VILLAGE: Style = { walls: ['#f0e0bb', '#e3b56c', '#d08e6e', '#f3ead4', '#c9c29a'], roofs: ['#b04c38', '#97402f', '#a85a35'], trim: '#f6ecd6', doors: ['#2f6470', '#4d6b41', '#8c3230'], tops: ['gable', 'eaves', 'gable', 'eaves'], pane: 'cross', timber: 0.5, shutters: 0.7 };
+const village: Place = {
+  when: 'an old European village: cottages, a church, chimneys that smoke',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const slope = (x: number) => 0.1 + 0.07 * Math.cos((x - way * 0.2) * 3);
+    const far = new Pile(making, 0.5);
+    far.put(2, '#86995c', [land(HALF, slope)]);
+    street(far, VILLAGE, -0.86, way > 0 ? -0.05 : -0.42, { floors: [1, 2], floor: 0.13, wide: [0.13, 0.2], y: (x) => slope(x) - 0.02, gap: 0.03, fine: false, chimney: false });
+    street(far, VILLAGE, way > 0 ? 0.42 : 0.05, 0.86, { floors: [1, 2], floor: 0.13, wide: [0.13, 0.2], y: (x) => slope(x) - 0.02, gap: 0.03, fine: false, chimney: false });
+    const main = new Pile(making, 0.2);
+    const kirk = new Pile(making, 0.3);
+    church(kirk, way * 0.11, 0.05, 0.8, '#f3e6c8', '#4f5f70', way);
+    street(main, VILLAGE, -0.9, way * 0.12 - 0.17, { floors: [1, 2], floor: 0.215, wide: [0.24, 0.32], gap: 0.012 });
+    street(main, VILLAGE, way * 0.12 + 0.17, 0.9, { floors: [1, 2], floor: 0.215, wide: [0.24, 0.32], gap: 0.012 });
+    main.smoke(1);
+    const near = new Pile(making, 0.06);
+    house(near, VILLAGE, way * 0.75, 0.34, 2, 0.235, { top: 'gable', shop: false });
+    tree(near, -way * 0.76, 0, 0.5, '#6f8f45', 3);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) {
+      blocks(edge, k > 0 ? 0.5 : -0.92, k > 0 ? 0.92 : -0.5, 0.09, '#aea28f');
+      edge.put(1, '#5f8042', [bush(d, k * 0.86, 0.1, 0.09), bush(d, k * 0.72, 0.08, 0.06)]);
+    }
+    return {
+      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 1 : 3, more: [range(making, 0.32, 0.5, '#7f9a78')] }), far.layer(-0.46), kirk.layer(-0.385), main.layer(-0.29), near.layer(0.06), edge.layer(0.52)],
+      ground: ground(mood, '#b3a67c', '#a39a6c', 0.4, 'stones'),
+      rows: rows(),
+      fire: glow(mood, 0, 0.4, 0.02),
+    };
+  },
+};
+
+const TERRACE: Style = { walls: ['#94493b', '#743c39', '#b06a4c', '#cdb48c', '#83524a'], roofs: ['#4a5160', '#3f4654', '#5a5058'], trim: '#e8d8b6', doors: ['#23404a', '#6e2430', '#2c4636', '#2b2c36'], tops: ['eaves', 'gable', 'flat', 'eaves', 'step'], pane: 'sash', shop: 0.35, tile: 0.026 };
+const oldStreet: Place = {
+  when: 'a Victorian or Edwardian town: brick terraces, gas lamps, chimneys, fog, detectives',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const back = new Pile(making, 0.72);
+    street(back, TERRACE, -0.9, 0.9, { floors: [3, 4], floor: 0.17, wide: [0.17, 0.26], fine: false });
+    church(back, way * 0.12, 0.1, 0.98, '#a98f78', '#4a5160', way);
+    const row = new Pile(making, 0.42);
+    street(row, TERRACE, -0.9, way * 0.11 - 0.15, { floors: [3, 3], floor: 0.17, wide: [0.19, 0.27] });
+    street(row, TERRACE, way * 0.11 + 0.16, 0.9, { floors: [3, 3], floor: 0.17, wide: [0.19, 0.27] });
+    row.smoke(2, 1.1, '#cfc6bc');
+    const near = new Pile(making, 0.14);
+    street(near, TERRACE, -0.92, -0.42, { floors: [2, 3], floor: 0.2, wide: [0.23, 0.27] });
+    street(near, TERRACE, 0.44, 0.92, { floors: [2, 3], floor: 0.2, wide: [0.23, 0.27] });
+    const edge = new Pile(making, 0);
+    lamps(edge, [-0.44, 0.46], 0.46);
+    const post = new Pile(making, 0);
+    lamps(post, [way * 0.84], 0.52);
+    post.put(2, IRON, [-1, 1].flatMap((k) => [box(k * 0.73, 0.1, 0.34, 0.008), box(k * 0.73, 0.03, 0.34, 0.008), ...count(12, (n) => lathe(k * 0.73 - 0.165 + n * 0.03, 0, [[0.003, 0], [0.003, 0.11], [0.007, 0.122], [0, 0.145]]))]));
+    return {
+      layers: [heaven(making, {}), back.layer(-0.47), row.layer(-0.34), near.layer(-0.2, 76, -1), edge.layer(0.1), post.layer(0.53)],
+      ground: ground(mood, '#8d8478', '#7d766f', 0.4, 'stones'),
+      rows: rows({ back: { z: -0.12 }, middle: { z: -0.02 } }),
+      fire: glow(mood, 0, 0.42, 0.12, 0.42),
+    };
+  },
+};
+
+/** A tower of glass or stone: rows of small windows, of which some are lit. */
+function tower(p: Pile, x: number, y: number, wide: number, high: number, colour: string, kind = Math.floor(p.d() * 4)) {
+  const { d } = p;
+  const top = y + high;
+  const body = kind === 1 ? high * 0.86 : high;
+  const [cell, tall] = [kind === 2 ? wide - 0.02 : kind === 3 ? 0.02 : 0.034, kind === 3 ? 0.07 : 0.034];
+  const [cols, floors] = [Math.max(1, Math.floor((wide - 0.014) / cell)), Math.floor((body - 0.05) / tall)];
+  const at = (c: number, f: number, w: number, h: number) => box(x + (c - (cols - 1) / 2) * ((wide - 0.014) / cols), y + 0.02 + f * tall, w, h);
+  const [w, h] = kind === 2 ? [wide - 0.026, tall * 0.5] : [((wide - 0.014) / cols) * 0.62, tall * (kind === 3 ? 0.84 : 0.6)];
+  const all = count(cols * floors, (n) => [n % cols, Math.floor(n / cols)] as const);
+  p.put(0, blend(GLASS, '#4c7f95', 0.45), [box(x, y, wide - 0.008, body - 0.008)]);
+  p.lit(all.filter(() => d() < (p.night ? 0.42 : 0.16)).map(([c, f]) => (kind === 2 ? box(x + between(d, -0.2, 0.2) * wide, y + 0.02 + f * tall - 0.002, wide * between(d, 0.3, 0.55), h + 0.004) : at(c, f, w + 0.004, h + 0.004))), 1, p.far > 0.4 || d() < 0.7 ? LAMP : '#ff9d4d');
+  p.put(2, colour, [{ ring: box(x, y, wide, body), holes: all.map(([c, f]) => at(c, f, w, h)) }]);
+  const trim = shift(colour, 0.07);
+  if (kind === 1) {
+    p.put(2, colour, [box(x, y + body - 0.004, wide * 0.72, high * 0.07), box(x, y + body + high * 0.06, wide * 0.44, high * 0.07)]);
+    p.put(3, trim, [box(x, y + body - 0.006, wide + 0.012, 0.012), box(x, y + body + high * 0.06, wide * 0.76, 0.01), lathe(x, y + body + high * 0.13, [[wide * 0.14, 0], [0.004, high * 0.06], [0.003, high * 0.2], [0, high * 0.2]])]);
+  } else {
+    p.put(3, trim, [box(x, top - 0.012, wide + 0.01, 0.014)]);
+    if (d() < 0.5) p.put(1, IRON, [box(x - wide * 0.2, top, wide * 0.3, 0.03), box(x + wide * 0.2, top, 0.006, 0.09)]);
+    else p.put(1, '#7a5a48', [box(x + wide * 0.16, top, 0.004, 0.03), box(x + wide * 0.32, top, 0.004, 0.03), lathe(x + wide * 0.24, top + 0.022, [[0.022, 0], [0.022, 0.034], [0, 0.052]])]);
+  }
+  return top;
+}
+const SHOPS: Style = { walls: ['#c8744f', '#e4d6bb', '#4f7f88', '#d8a552'], roofs: ['#46505e'], trim: '#f2e8d4', doors: ['#a23b36', '#2b6a70', '#d08a2e', '#30384a'], tops: ['flat'], pane: 'plain', shop: 1 };
+const city: Place = {
+  when: 'a modern city: towers of glass and stone, traffic, neon',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const paint = ['#5d8a9b', '#d9cbb0', '#3f6a80', '#c97f57', '#8fa7a4'];
+    const horizon = new Pile(making, 0.86);
+    horizon.put(5, '#4d6f82', count(17, (n) => box(-0.85 + n * 0.106, 0, between(d, 0.07, 0.12), 0.34 + 0.3 * Math.exp(-((n - 8 - way * 2) ** 2) / 14) * between(d, 0.5, 1.2) + d() * 0.08)));
+    const skyline = (p: Pile, from: number, to: number, wide: [number, number], high: (x: number) => number) => {
+      for (let x = from; x < to - wide[0] * 0.6; ) {
+        const w = Math.min(between(d, ...wide), to - x);
+        tower(p, x + w / 2, 0, w, high(x + w / 2) * between(d, 0.8, 1.12), p.other(paint));
+        x += w + between(d, 0.004, 0.03);
+      }
+    };
+    const far = new Pile(making, 0.55);
+    tower(far, way * 0.16, 0, 0.2, 1.02, '#d9cbb0', 1);
+    skyline(far, -0.88, way > 0 ? 0.04 : -0.28, [0.14, 0.2], (x) => 0.84 - 0.24 * Math.abs(x));
+    skyline(far, way > 0 ? 0.28 : -0.04, 0.88, [0.14, 0.2], (x) => 0.84 - 0.24 * Math.abs(x));
+    const main = new Pile(making, 0.26);
+    skyline(main, -0.92, -0.2, [0.17, 0.24], (x) => 0.38 + 0.3 * Math.abs(x));
+    skyline(main, 0.2, 0.92, [0.17, 0.24], (x) => 0.38 + 0.3 * Math.abs(x));
+    const near = new Pile(making, 0.08);
+    for (const k of [-1, 1]) street(near, SHOPS, k > 0 ? 0.52 : -0.92, k > 0 ? 0.92 : -0.52, { floors: [1, 2], floor: 0.27, wide: [0.4, 0.42], chimney: false });
+    // Signs that light up, on the sides of the shops.
+    for (const [n, k] of [-1, 1].entries()) near.put(6, IRON, [box(k * 0.53, 0.25, 0.05, 0.19)]).lit(count(3, (i) => (n ? circle(k * 0.53, 0.282 + i * 0.062, 0.015, 14) : box(k * 0.53, 0.268 + i * 0.06, 0.028, 0.034))), 7, n ? '#ff7fa0' : '#6fe0d8');
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) {
+      edge.put(2, '#8f8d8a', [box(k * 0.75, 0, 0.3, 0.045)]).put(3, '#b9b5ab', [box(k * 0.75, 0.034, 0.32, 0.014)]);
+      edge.put(1, '#4f7d56', [bush(d, k * 0.68, 0.07, 0.055, 7), bush(d, k * 0.76, 0.08, 0.065, 7), bush(d, k * 0.84, 0.07, 0.055, 7)]);
+    }
+    const x = -way * 0.52;
+    edge.put(4, IRON, [box(x, 0, 0.014, 0.3), { ring: box(x, 0.28, 0.062, 0.15), holes: count(3, (n) => circle(x, 0.305 + n * 0.05, 0.017, 14)) }]);
+    ['#4fd08a', '#ffc04d', '#ff5a4a'].forEach((c, n) => edge.put(3, c, [circle(x, 0.305 + n * 0.05, 0.02, 14)], n === 0 || mood.dark < 0.3 ? { tone: { top: c, glow: 1.4 } } : { far: 0.1 }));
+    return {
+      layers: [heaven(making, { more: horizon.layer(0).cards.map((c) => ({ ...c, lift: 0.04 })) }), far.layer(-0.47), main.layer(-0.3), near.layer(0.02), edge.layer(0.52)],
+      ground: ground(mood, '#8b8c8c', '#6f777d', 0.4, 'tiles'),
+      rows: rows({ air: { on: () => 0.98 } }),
+      fire: glow(mood, 0, 0.42, 0.06, 0.34, '#ffc58a'),
+    };
+  },
+};
+
+const HALLS: Style = { ...VILLAGE, walls: ['#d99a5b', '#f0e0bb', '#b9583f', '#e8c27a', '#9fb09a'], tops: ['step', 'bell', 'neck', 'gable', 'step'], timber: 0, shutters: 0.25, pane: 'cross' };
+/** A market stall: posts, a striped awning, and what is for sale. */
+function stall(p: Pile, x: number, wide: number, high: number, colour: string, wares: readonly string[]) {
+  const table = high * 0.34;
+  p.put(2, '#6b4632', [box(x - wide * 0.46, 0, 0.014, high * 0.8), box(x + wide * 0.46, 0, 0.014, high * 0.8)]);
+  p.put(1, '#50392f', [box(x, 0, wide * 0.86, high * 0.72)]);
+  p.put(3, '#a8764a', [box(x, 0, wide * 0.96, table)]).put(4, '#c08d5a', count(4, (n) => box(x + (n - 1.5) * wide * 0.235, 0.012, wide * 0.21, table - 0.03)));
+  wares.forEach((c, k) => {
+    const at = x + (k - 1) * wide * 0.3;
+    p.put(5, c, [[-1, 0, 1].map((n) => circle(at + n * wide * 0.075, table + 0.012, wide * 0.046, 12)), [-0.5, 0.5].map((n) => circle(at + n * wide * 0.075, table + 0.034, wide * 0.046, 12)), [circle(at, table + 0.055, wide * 0.046, 12)]].flat());
+  });
+  awning(p, x, high * 0.74, wide * 1.1, high * 0.26, colour, 6);
+  if (p.night) p.lit([circle(x + wide * 0.24, high * 0.62, 0.016, 12)], 5, '#ffdf9a', { part: `lantern${x.toFixed(1)}`, shine: { at: [x + wide * 0.24, high * 0.62], wide: 0.6, much: 0.5, colour: '#ffbe66' } });
+}
+const market: Place = {
+  when: 'a market square: stalls with striped awnings, a town hall, a fair, a crowd',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const hall = new Pile(making, 0.4);
+    // The town hall, with a tower and a clock.
+    const [x, stone, roof] = [way * 0.12, '#e2cda2', '#4d6f73'];
+    const holes = [...count(5, (n) => ({ x: x + (n - 2) * 0.105, y: 0.07, h: 0.13 })), ...count(5, (n) => ({ x: x + (n - 2) * 0.105, y: 0.27, h: 0.1 }))].filter((w) => Math.abs(w.x - x) > 0.05 || w.y > 0.2);
+    hall.put(0, GLASS, [box(x, 0, 0.5, 0.4), box(x, 0.4, 0.09, 0.4)]).lit(holes.filter(() => d() < 0.7).map((w) => box(w.x, w.y, 0.06, w.h)));
+    hall.put(2, stone, [{ ring: box(x, 0, 0.54, 0.42), holes: holes.map((w) => arch(w.x, w.y, 0.05, w.h, 8)) }, { ring: lathe(x, 0.4, [[0.062, 0], [0.062, 0.36]]), holes: [arch(x - 0.026, 0.63, 0.026, 0.08, 6), arch(x + 0.026, 0.63, 0.026, 0.08, 6)] }]);
+    hall.lit([box(x, 0.62, 0.09, 0.1)]).put(3, shift(stone, 0.05), [box(x, 0.225, 0.56, 0.014), box(x, 0.41, 0.58, 0.018), box(x, 0.6, 0.142, 0.012), box(x, 0.752, 0.15, 0.014), arch(x, 0, 0.13, 0.2, 10)]).put(4, '#7b3a30', [arch(x, 0, 0.095, 0.175, 10)]);
+    hall.put(1, shift(roof, -0.05), [[[x - 0.28, 0.42], [x + 0.28, 0.42], [x + 0.2, 0.56], [x - 0.2, 0.56]]]).put(4, roof, [lathe(x, 0.764, [[0.082, 0], [0.066, 0.03], [0.05, 0.075], [0.022, 0.1], [0.022, 0.13], [0.03, 0.136], [0, 0.23]])]);
+    clock(hall, x, 0.52, 0.044);
+    street(hall, HALLS, -0.9, x - 0.29, { floors: [3, 3], floor: 0.16, wide: [0.17, 0.23] });
+    street(hall, HALLS, x + 0.29, 0.9, { floors: [3, 3], floor: 0.16, wide: [0.17, 0.23] });
+    const near = new Pile(making, 0.14);
+    for (const k of [-1, 1]) street(near, HALLS, k > 0 ? 0.6 : -0.92, k > 0 ? 0.92 : -0.6, { floors: [2, 3], floor: 0.2, wide: [0.28, 0.34], shop: false });
+    bunting(near, [-0.6, 0.62], [0.6, 0.62], 0.075, ['#b9402f', CREAM, '#2f6f74']);
+    const stalls = new Pile(making, 0.05);
+    const colours = d() < 0.5 ? ['#b8392f', '#2f6f74', '#cf8a2a'] : ['#2f6f74', '#b8392f', '#5e7d3c'];
+    const wares = pick(d, [['#c8402f', '#e08a2c', '#7f9b3a'], ['#e5b53c', '#c8402f', '#6f8f45'], ['#7a3f63', '#d9762f', '#e5b53c']]);
+    stall(stalls, -0.68, 0.34, 0.42, colours[0], wares);
+    stall(stalls, 0.68, 0.34, 0.42, colours[1], wares);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) {
+      edge.put(2, '#8f6242', [box(k * 0.8, 0, 0.17, 0.08)]).put(3, '#b98656', count(3, (n) => box(k * 0.8, 0.006 + n * 0.026, 0.18, 0.019)));
+      edge.put(1, k === way ? '#c8402f' : '#e0962f', count(5, (n) => circle(k * 0.8 + (n - 2) * 0.034, 0.088 + (n % 2) * 0.014, 0.022, 14)));
+    }
+    edge.put(3, '#a57a4c', [lathe(way * 0.62, 0, [[0.045, 0], [0.058, 0.05], [0.05, 0.075]])]).put(1, '#7f9b3a', [bush(d, way * 0.62, 0.08, 0.045, 7)]);
+    return {
+      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 1 : 3 }), hall.layer(-0.44, 82), near.layer(-0.27), stalls.layer(0.06), edge.layer(0.53)],
+      ground: ground(mood, '#c2aa84', '#a8977c', 0.4, 'stones'),
+      rows: rows({ back: { z: -0.17 }, middle: { z: -0.06, taken: [[-0.86, -0.5], [0.5, 0.86]] } }),
+      fire: glow(mood, 0, 0.42, 0.08, 0.42),
+    };
+  },
+};
+
+/** A round tower of a castle: battlements or a pointed roof, slits of windows, and a flag now and then. */
+function keep(p: Pile, x: number, y: number, wide: number, high: number, stone: string, roof = '', flags = '') {
+  const w = wide / 2;
+  const slits = count(Math.max(1, Math.round(high / 0.2)), (n) => arch(x + (n % 2 ? 0.16 : -0.16) * wide, y + high * 0.3 + n * 0.15, wide * 0.13, wide * 0.34, 6)).filter((s) => s[0][1] < y + high * 0.78);
+  p.put(0, GLASS, [box(x, y, wide * 0.9, high * 0.95)]).lit(slits.filter(() => p.d() < 0.75).map((s) => box((s[0][0] + s[1][0]) / 2, s[0][1] - 0.003, wide * 0.2, wide * 0.42)));
+  p.put(2, stone, [{ ring: box(x, y, wide, high * 0.88), holes: slits }]);
+  const [cx, cy, out] = [x, y + high * 0.84, w * 1.2];
+  p.put(3, shift(stone, 0.045), [[...battlement(cx - out, cx + out, cy + high * 0.09, wide / 7, cy)], ...count(5, (n) => lathe(cx + (n - 2) * out * 0.44, cy - 0.022, [[0.0, 0], [out * 0.13, 0.024]]))]);
+  if (roof) {
+    const [ry, rh] = [cy + high * 0.09 + (wide / 7) * 0.6, wide * between(p.d, 1.35, 1.7)];
+    p.put(1, p.open(roof, 0.6), [[[x - w * 1.02, ry - 0.03], [x + w * 1.02, ry - 0.03], [x + w * 0.42, ry + rh * 0.46], [x, ry + rh], [x - w * 0.42, ry + rh * 0.46]]]);
+    if (flags) pennant(p, x, ry + rh, flags);
+  } else if (flags) pennant(p, x, y + high * 0.93, flags);
+}
+function pennant(p: Pile, x: number, y: number, colour: string, size = 1) {
+  p.put(4, IRON, [box(x, y - 0.012, 0.006, 0.105 * size)]);
+  p.put(4, colour, [flag(x, y + 0.088 * size, 0.085 * size, 0.05 * size)], { part: `flag${x.toFixed(2)}`, move: { how: 'rock', far: 0.09, takes: 2.6 + (Math.abs(x) % 1), about: [x, y + 0.06], after: x * 7 } });
+}
+const castle: Place = {
+  when: 'at the foot of a castle: towers, a gate, knights, kings',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const stone = pick(d, ['#b8ab93', '#a9a7a4', '#c4a684']);
+    const [roof, banner] = pick(d, [['#3d5f7c', '#b8392f'], ['#8d3f35', '#d9a233'], ['#4a4f6e', '#2f7a78']]);
+    const rock = (x: number) => 0.2 + 0.13 * Math.exp(-((x - way * 0.1) ** 2) * 9);
+    const far = new Pile(making, 0.5);
+    far.put(6, '#6f8a5c', [land(HALF, (x) => rock(x) - 0.12 + 0.02 * Math.sin(x * 23) * Math.sin(x * 9))]);
+    const cx = way * 0.1;
+    keep(far, cx, 0.18, 0.2, 0.62, stone, roof, banner);
+    keep(far, cx - 0.19, 0.14, 0.13, 0.5, stone, roof);
+    keep(far, cx + 0.2, 0.14, 0.14, 0.42, stone, roof, banner);
+    keep(far, cx - 0.36, 0.1, 0.12, 0.34, stone, roof);
+    keep(far, cx + 0.38, 0.1, 0.11, 0.38, stone, roof);
+    far.put(1, shift(stone, -0.05), [battlement(cx - 0.4, cx + 0.42, 0.36, 0.022, 0.1)]);
+    const wall = new Pile(making, 0.2);
+    // The gate between two towers, with a portcullis half up.
+    const gate = arch(0, 0, 0.2, 0.3, 14);
+    wall.put(0, '#241f2a', [box(0, 0, 0.24, 0.32)]).put(1, IRON, [...count(6, (n) => box(-0.083 + n * 0.033, 0.13, 0.009, 0.2)), ...count(3, (n) => box(0, 0.16 + n * 0.045, 0.2, 0.008)), ...count(6, (n) => lathe(-0.083 + n * 0.033, 0.112, [[0, 0], [0.009, 0.02]]))].map((r) => r));
+    if (mood.dark > 0.3) wall.put(0, '#ff9d45', [box(0, 0, 0.19, 0.12)], { tone: { top: '#5a2f28', low: '#ffb35c', high: 0.14, glow: 1 }, part: 'inside' });
+    wall.put(2, stone, [{ ring: battlement(-0.18, 0.18, 0.44, 0.032), holes: [gate] }]);
+    for (const k of [-1, 1]) {
+      const [a, b] = [k > 0 ? 0.24 : -0.92, k > 0 ? 0.92 : -0.24];
+      wall.put(2, shift(stone, -0.035), [battlement(a, b, 0.3, 0.034)]).put(3, shift(stone, 0.045), [box((a + b) / 2, 0.262, b - a, 0.012)]);
+      wall.put(3, shift(stone, -0.085), count(9, (n) => box(mix(a, b, (n + 0.5) / 9) + between(d, -0.02, 0.02), between(d, 0.03, 0.22), between(d, 0.03, 0.05), 0.014)));
+    }
+    wall.put(3, shift(stone, 0.06), [{ ring: arch(0, 0, 0.246, 0.33, 14), holes: [gate] }]).put(4, banner, [lathe(0, 0.335, [[0, 0], [0.026, 0.02], [0.026, 0.075]])]);
+    const towers = new Pile(making, 0.14);
+    keep(towers, -0.235, 0, 0.17, 0.56, stone, roof, banner);
+    keep(towers, 0.235, 0, 0.17, 0.56, stone, roof, banner);
+    keep(towers, way * 0.82, 0, 0.19, 0.46, stone);
+    const near = new Pile(making, 0.05);
+    tree(near, -way * 0.78, 0, 0.56, '#5f8145', 3);
+    tree(near, -way * 0.58, 0, 0.38, '#7b9650', 3);
+    near.put(3, '#6f8f4a', [bush(d, way * 0.8, 0.02, 0.1, 9, 0.7), bush(d, way * 0.66, 0.01, 0.07, 7, 0.7)]);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) edge.put(2, '#4f7040', [bush(d, k * 0.84, 0.0, 0.11, 9, 0.8), bush(d, k * 0.68, 0.0, 0.07, 7, 0.8)]).put(3, '#8d867c', [bush(d, k * 0.76, 0.0, 0.06, 5, 0.8)]);
+    return {
+      layers: [heaven(making, { more: [{ ...range(making, 0.36, 0.7, '#62748a', 1.9), lift: 0.045 }] }), far.layer(-0.47), wall.layer(-0.32, 81), towers.layer(-0.28, 80), near.layer(0.04), edge.layer(0.52)],
+      ground: ground(mood, '#8d9c58', '#8a9360', 0.4, 'path'),
+      rows: rows(),
+      fire: glow(mood, 0, 0.3, -0.1, 0.36),
+    };
+  },
+};
+
+/** Barrels and crates, at the front edge. */
+function cargo(p: Pile, x: number, way: number) {
+  const barrel = (cx: number, r: number): Ring => lathe(cx, 0, [[r * 0.8, 0], [r, r * 1.1], [r * 0.8, r * 2.3]]);
+  p.put(3, '#9a6a42', [barrel(x, 0.045), barrel(x + way * 0.1, 0.04)]).put(4, IRON, [[x, 0.045], [x + way * 0.1, 0.04]].flatMap(([cx, r]) => [box(cx, r * 0.45, r * 1.94, 0.007), box(cx, r * 1.7, r * 1.94, 0.007)]));
+  const [cx, w] = [x - way * 0.115, 0.115];
+  p.put(2, '#7d5638', [box(cx, 0, w, w)]).put(3, '#bd8e5c', [box(cx, 0.004, w, 0.02), box(cx, w - 0.022, w, 0.02), box(cx - w / 2 + 0.011, 0, 0.02, w), box(cx + w / 2 - 0.011, 0, 0.02, w), beam([cx - w * 0.42, 0.01], [cx + w * 0.42, w - 0.01], 0.017)]);
+}
+/** A sailing ship, side on: hull, masts, sails and pennants. */
+function ship(p: Pile, x: number, y: number, long: number, colour: string, way: number) {
+  const part = 'ships';
+  const at = (u: number, v: number): Spot => [x + way * u * long, y + v * long];
+  const shape = (...all: Spot[]): Ring => all.map(([u, v]) => at(u, v));
+  const more = { part, move: { how: 'rock', far: 0.013, takes: 6, about: [0, y] } satisfies Motion as Motion };
+  const masts: [number, number][] = [[-0.27, 0.82], [0.03, 1], [0.31, 0.78]];
+  p.put(4, colour, [shape([-0.42, 0], [0.36, 0], [0.47, 0.1], [0.55, 0.2], [0.34, 0.155], [-0.24, 0.145], [-0.27, 0.22], [-0.5, 0.235], [-0.47, 0.1])], more);
+  p.put(5, CREAM, [shape([-0.475, 0.105], [0.475, 0.105], [0.497, 0.132], [-0.478, 0.132])], more);
+  p.lit(count(3, (n) => box(...at(-0.43 + n * 0.065, 0.165), long * 0.035, long * 0.035)), 5, LAMP, more);
+  p.put(1, '#5a4032', [...masts.map(([u, v]) => beam(at(u, 0.1), at(u, v), 0.012)), beam(at(0.45, 0.17), at(0.78, 0.33), 0.01), beam(at(0.31, 0.74), at(0.78, 0.33), 0.0035), beam(at(-0.27, 0.78), at(-0.49, 0.23), 0.0035)], more);
+  // Two sails to a mast, full of wind, and a jib.
+  const sails = masts.flatMap(([u, v]) => [[0.25, 0.6, 0.15, 0.125], [0.63, 0.92, 0.115, 0.085]].map(([a, b, low, top]) => shape([u - low, v * a], ...line(6, (t) => [mix(u - low, u + low, t), v * a + 0.035 * Math.sin(t * Math.PI)] as [number, number]).slice(1, -1), [u + low, v * a], [u + low * 1.12, v * mix(a, b, 0.45)], [u + top, v * b], [u - top, v * b], [u - low * 0.8, v * mix(a, b, 0.5)])));
+  p.put(2, '#f3e6c8', [...sails, shape([0.36, 0.62], [0.72, 0.31], [0.46, 0.27])], more);
+  p.put(3, '#5a4032', masts.flatMap(([u, v]) => [[0.61, 0.135], [0.925, 0.095]].map(([b, r]) => beam(at(u - r, v * b), at(u + r, v * b), 0.008))), more);
+  p.put(3, '#b8392f', masts.map(([u, v]) => flag(at(u, 0)[0], y + (v + 0.045) * long, 0.06, 0.028, -way)), more);
+}
+const STORES: Style = { walls: ['#a2523d', '#c98a4e', '#7d4a40', '#d9c199', '#587f80'], roofs: ['#54515a', '#7b3f35'], trim: '#ead9b5', doors: ['#2f5a62', '#5b3a2b', '#7a2f2c'], tops: ['gable', 'step', 'neck', 'gable', 'bell'], pane: 'round', shutters: 0.5 };
+const harbour: Place = {
+  when: 'a harbour or port: a quay, sailing ships, warehouses, sailors, setting out or coming home',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const far = new Pile(making, 0.36);
+    // Warehouses on either side, and between them the open sea with a lighthouse.
+    for (const k of [-1, 1]) {
+      const [a, b] = [k > 0 ? 0.4 : -0.92, k > 0 ? 0.92 : -0.4];
+      street(far, STORES, a, b, { floors: [2, 3], floor: 0.17, wide: [0.18, 0.26], y: () => 0.05, shop: false, chimney: false });
+      blocks(far, a, b, 0.07, '#a99c88', 5);
+    }
+    const lx = way * 0.2;
+    far.put(1, '#6f7f7a', [bush(d, lx, 0.03, 0.12, 7, 0.55)], { far: 0.6 }).put(2, '#f3e6cc', [lathe(lx, 0.06, [[0.036, 0], [0.022, 0.3]])], { far: 0.42 }).put(3, '#b8392f', [box(lx, 0.14, 0.063, 0.05), box(lx, 0.24, 0.055, 0.05), lathe(lx, 0.405, [[0.032, 0], [0, 0.045]]), box(lx, 0.355, 0.06, 0.01)], { far: 0.42 });
+    far.lit([box(lx, 0.365, 0.034, 0.04)], 2, '#ffe6a8', { part: 'beacon', shine: { at: [lx, 0.385], wide: 0.7, much: 0.7, colour: '#ffdf9a' } });
+    const fleet = new Pile(making, 0.16);
+    ship(fleet, -way * 0.36, 0.045, 0.7, '#2f4a5c', way);
+    ship(fleet, way * 0.6, 0.045, 0.46, '#7c3b30', -way);
+    const quay = new Pile(making, 0.05);
+    blocks(quay, -0.93, 0.93, 0.05, '#b3a68f');
+    for (const x of [-0.6, 0.24, 0.7]) quay.put(4, IRON, [lathe(x * way, 0.04, [[0.018, 0], [0.013, 0.03], [0.024, 0.036], [0.018, 0.052]])]);
+    quay.put(5, '#cdb285', [rope(sag([way * 0.24, 0.07], [way * 0.7, 0.07], 0.022), 0.007)]);
+    // The crane, with a load that swings.
+    const crane = new Pile(making, 0.04);
+    const [cx, tip] = [way * 0.84, way * 0.5];
+    crane.put(2, '#6e4a33', [box(cx, 0, 0.035, 0.44), beam([cx, 0.1], [cx - way * 0.16, 0], 0.022), beam([cx + way * 0.05, 0], [cx, 0.16], 0.022), beam([cx + way * 0.05, 0.38], [tip, 0.64], 0.026), beam([cx, 0.24], [mix(cx, tip, 0.55), 0.52], 0.018)]);
+    crane.put(3, IRON, [circle(cx, 0.22, 0.045, 20), beam([cx, 0.22], [tip, 0.64], 0.004)]).put(4, '#c79b62', [circle(cx, 0.22, 0.03, 20)]);
+    const swing = { part: 'load', move: { how: 'rock', far: 0.05, takes: 4.4, about: [tip, 0.64] } satisfies Motion as Motion };
+    crane.put(4, IRON, [box(tip, 0.42, 0.004, 0.22), beam([tip, 0.47], [tip - 0.045, 0.42], 0.004), beam([tip, 0.47], [tip + 0.045, 0.42], 0.004)], swing).put(5, '#b98652', [box(tip, 0.33, 0.11, 0.09)], swing).put(6, '#8a5f3b', [box(tip - 0.03, 0.33, 0.008, 0.09), box(tip + 0.03, 0.33, 0.008, 0.09)], swing);
+    lamps(crane, [-way * 0.8], 0.48);
+    const edge = new Pile(making, 0);
+    cargo(edge, way * 0.76, -way);
+    edge.put(3, '#cdb285', count(3, (n) => ({ ring: circle(-way * 0.76, 0.022 + n * 0.019, 0.07 - n * 0.008, 24, 0.3), holes: [circle(-way * 0.76, 0.028 + n * 0.019, 0.045 - n * 0.008, 20, 0.22)] })));
+    birds(crane, -way * 0.3, 0.68, 3, 0.03, '#f4efe2');
+    return {
+      layers: [heaven(making, { more: [range(making, 0.2, 0.42, '#5f7f86')] }), far.layer(-0.47), water(making, -0.37, 0.075, '#3f7f93', 0.3, 0), fleet.layer(-0.3), water(making, -0.23, 0.075, '#4688a0', 0.16, 1.4), quay.layer(-0.09, 80), crane.layer(0.03), edge.layer(0.53)],
+      ground: ground(mood, '#b19f83', '#3f7f93', 0.3, 'stones', true),
+      rows: rows({ back: { z: -0.165, on: () => 0.02 }, middle: { z: -0.02 }, air: { on: () => 0.8 } }),
+      fire: glow(mood, 0, 0.42, 0.08, 0.5),
+    };
+  },
+};
+
+/** A steam engine with its carriages, side on: from `x` it goes `way`. */
+function train(p: Pile, x: number, y: number, high: number, way: number, colour: string) {
+  const at = (u: number, v: number): Spot => [x + way * u * high, y + v * high];
+  const shape = (...all: Spot[]): Ring => all.map(([u, v]) => at(u, v));
+  const slab = (u: number, v: number, w: number, h: number) => shape([u, v], [u + w, v], [u + w, v + h], [u, v + h]);
+  const wheel = (u: number, r: number): Outline => ({ ring: circle(...at(u, r), r * high, 24), holes: count(6, (n) => { const a = (n * Math.PI) / 3; return [0.35, 0.8].flatMap((k, i) => (i ? [0.75, 0.25] : [0.25, 0.75]).map((q) => { const [px, py] = at(u, r); return [px + Math.cos(a + q) * r * k * high, py + Math.sin(a + q) * r * k * high] as Spot; })); }) });
+  p.put(2, colour, [slab(-0.52, 0.3, 0.5, 0.74), shape([-0.1, 0.36], [0.98, 0.36], [1.02, 0.42], [1.02, 0.76], [0.98, 0.82], [-0.1, 0.82]), slab(-1.05, 0.28, 0.48, 0.4)]);
+  p.put(3, IRON, [shape([-0.58, 1.02], [0.04, 1.02], [0.0, 1.08], [-0.52, 1.1]), shape([0.76, 0.8], [0.9, 0.8], [0.88, 1.02], [0.94, 1.1], [0.72, 1.1], [0.78, 1.02]), slab(-1.05, 0.22, 2.15, 0.09), shape([1.08, 0.08], [1.24, 0.06], [1.08, 0.34]), circle(...at(1.03, 0.6), 0.09 * high, 16)]);
+  p.put(3, '#d8a545', [shape([0.28, 0.81], [0.46, 0.81], [0.43, 0.92], [0.37, 0.95], [0.31, 0.92]), slab(0.18, 0.36, 0.03, 0.46), slab(0.58, 0.36, 0.03, 0.46), slab(-0.52, 0.42, 0.5, 0.025)]);
+  p.put(5, '#b43b30', [wheel(0.02, 0.23), wheel(0.42, 0.23), wheel(0.8, 0.14), wheel(-0.4, 0.14), wheel(-0.72, 0.14), wheel(-0.95, 0.14)]).put(6, '#d9d2c4', [slab(-0.02, 0.2, 0.48, 0.035)]);
+  p.lit([slab(-0.42, 0.62, 0.17, 0.24), slab(-0.2, 0.62, 0.12, 0.24)], 4).lit([circle(...at(1.08, 0.88), 0.055 * high, 14)], 5, '#ffe3a6', { part: 'headlight', ...(p.night && { shine: { at: [...at(1.12, 0.88)] as [number, number], wide: 0.7, much: 0.6, colour: '#ffd890' } }) });
+  p.chimneys.push([...at(0.83, 1.08)]);
+  for (const [n, u] of [-2.72, -4.32].entries()) {
+    p.put(2, n ? '#d9b36a' : '#c99a4e', [{ ring: slab(u, 0.26, 1.52, 0.72), holes: count(5, (k) => slab(u + 0.1 + k * 0.275, 0.56, 0.2, 0.28)) }]).put(0, GLASS, [slab(u + 0.03, 0.3, 1.46, 0.62)]).lit(count(5, (k) => k).filter(() => p.d() < 0.8).map((k) => slab(u + 0.09 + k * 0.275, 0.55, 0.22, 0.3)));
+    p.put(3, IRON, [shape([u - 0.03, 0.97], [u + 1.55, 0.97], [u + 1.46, 1.08], [u + 0.06, 1.08]), slab(u - 0.04, 0.2, 1.6, 0.08)]).put(3, '#8c3a2e', [slab(u, 0.3, 1.52, 0.17)]).put(5, '#5c5560', [wheel(u + 0.24, 0.13), wheel(u + 0.52, 0.13), wheel(u + 1.0, 0.13), wheel(u + 1.28, 0.13)]);
+  }
+}
+const station: Place = {
+  when: 'an old railway station: a platform, a steam train, a farewell, a journey',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const brick = pick(d, ['#a8573f', '#c08a5c', '#8f5046']);
+    const hall = new Pile(making, 0.42);
+    // The great roof of iron and glass, seen from its open end: a fan of panes.
+    const [w, h] = [0.6, 0.78];
+    const fan = (a: number, k: number): Spot => [Math.cos(a) * w * k, 0.12 + Math.sin(a) * (h - 0.12) * k];
+    const panes = [[0.3, 0.55], [0.59, 0.76], [0.79, 0.93]].flatMap(([from, to], ring) => count(ring ? 14 : 7, (n) => {
+      const [a, b] = [0, 1].map((k) => 0.05 + ((n + k) / (ring ? 14 : 7)) * (Math.PI - 0.1));
+      const g = 0.016 / to;
+      return [...line(3, (t) => fan(mix(a + g, b - g, t), from) as [number, number]), ...line(3, (t) => fan(mix(b - g, a + g, t), to) as [number, number])] as Ring;
+    }));
+    const round = (k: number): Ring => [[w * k, 0], ...line(30, (t) => fan(t * Math.PI, k) as [number, number]), [-w * k, 0]];
+    hall.put(2, '#41585f', [{ ring: round(1), holes: [...panes, [[w * 0.24, 0], ...line(12, (t) => fan(t * Math.PI, 0.24) as [number, number]), [-w * 0.24, 0]], ...[-1, 1].flatMap((k) => count(3, (n) => box(k * w * (0.38 + n * 0.21), 0.012, w * 0.17, 0.1)))] }]).put(3, '#d9c08a', [{ ring: round(1.03), holes: [round(0.975)] }, lathe(0, h * 1.02, [[0.05, 0], [0.03, 0.05], [0, 0.1]])]);
+    if (mood.dark > 0.3) hall.put(1, LAMP, [round(0.97)], { tone: { top: '#c9814a', low: '#ffd28a', high: 0.7, glow: 0.85 }, part: 'glass' });
+    else hall.put(1, '#bcd6d6', [round(0.97)], { far: 0.62 });
+    const wings: Style = { ...TERRACE, walls: [brick], tops: ['eaves'], pane: 'round', trim: '#ead9b5' };
+    for (const k of [-1, 1]) street(hall, wings, k > 0 ? 0.6 : -0.92, k > 0 ? 0.92 : -0.6, { floors: [2, 2], floor: 0.2, wide: [0.3, 0.32], shop: false });
+    const [tx, th] = [way * 0.66, 0.86];
+    hall.put(5, brick, [box(tx, 0, 0.15, th)]).put(6, '#ead9b5', [box(tx, th - 0.012, 0.18, 0.02), box(tx, th - 0.19, 0.162, 0.012), box(tx, 0.3, 0.162, 0.012)]).put(6, '#46555f', [lathe(tx, th + 0.006, [[0.088, 0], [0.05, 0.07], [0.02, 0.1], [0, 0.19]])]);
+    hall.lit([arch(tx, 0.4, 0.05, 0.13)], 6);
+    clock(hall, tx, th - 0.095, 0.052, 7);
+    const rails = new Pile(making, 0.14);
+    train(rails, way * 0.45, 0.02, 0.31, way, pick(d, ['#2f5d4a', '#2f4a6e', '#7a2f2c']));
+    rails.put(0, '#6d6257', [box(0, 0, 1.86, 0.03)]).smoke(1, 2.3);
+    const platform = new Pile(making, 0.06);
+    platform.put(2, '#a3937c', [box(0, 0, 1.86, 0.035)]).put(3, '#efe0b8', [box(0, 0.026, 1.86, 0.012)]);
+    // The roof over the platform, on iron pillars.
+    const cover = new Pile(making, 0.03);
+    const paint = pick(d, ['#3f6b62', '#7a3b35', '#39566e']);
+    for (const k of [-1, 1]) {
+      const [a, b] = [k * 0.42, k * 0.93];
+      const n = 13;
+      const step = (b - a) / n;
+      cover.put(5, paint, [[[a - k * 0.02, 0.6], [b, 0.6], [b, 0.665], [a + k * 0.03, 0.665]]]).put(4, CREAM, count(n, (i): Ring => [[a + i * step + step * 0.06, 0.6], [a + (i + 1) * step - step * 0.06, 0.6], [a + (i + 1) * step - step * 0.06, 0.565], [a + (i + 0.5) * step, 0.54], [a + i * step + step * 0.06, 0.565]]));
+      for (const x of [k * 0.53, k * 0.82]) cover.put(3, paint, [lathe(x, 0, [[0.026, 0], [0.026, 0.05], [0.014, 0.065], [0.01, 0.46], [0.022, 0.475], [0.022, 0.49], [0.01, 0.5], [0.01, 0.6]]), ...[-1, 1].map((q) => rope(line(8, (t) => [x + q * 0.1 * (1 - Math.cos((t * Math.PI) / 2)), 0.47 + 0.12 * Math.sin((t * Math.PI) / 2)]), 0.01))]);
+      cover.lit([lathe(k * 0.675, 0.45, [[0.02, 0], [0.028, 0.03], [0, 0.045]])], 3, '#ffd27d', { part: `lamp${k}`, ...(cover.night && { shine: { at: [k * 0.675, 0.47], wide: 0.75, much: 0.5, colour: '#ffbe66' } }) }).put(3, IRON, [box(k * 0.675, 0.49, 0.005, 0.11)]);
+    }
+    const edge = new Pile(making, 0);
+    // A trolley with trunks.
+    const x = way * 0.74;
+    edge.put(4, IRON, [circle(x - 0.08, 0.026, 0.026, 18), circle(x + 0.08, 0.026, 0.026, 18), box(x, 0.045, 0.28, 0.012), beam([x + way * 0.13, 0.05], [x + way * 0.17, 0.2], 0.01)]);
+    edge.put(3, '#8f5a36', [box(x - 0.045, 0.057, 0.15, 0.075)]).put(3, '#3f6470', [box(x + 0.075, 0.057, 0.08, 0.1)]).put(3, '#b5533c', [box(x - 0.055, 0.134, 0.11, 0.05)]);
+    edge.put(4, '#e0bd80', [box(x - 0.09, 0.057, 0.012, 0.075), box(x, 0.057, 0.012, 0.075), box(x + 0.075, 0.095, 0.08, 0.01), box(x - 0.055, 0.155, 0.11, 0.007)]);
+    // And a bench.
+    edge.put(3, '#a8764a', count(5, (n) => box(-x, 0.075 + n * 0.022 + (n > 1 ? 0.012 : 0), 0.27, 0.015))).put(2, IRON, [-1, 1].flatMap((k) => [box(-x + k * 0.11, 0, 0.012, 0.19), beam([-x + k * 0.11, 0.07], [-x + k * 0.145, 0], 0.01)]));
+    return {
+      layers: [heaven(making, { clouds: 2 }), hall.layer(-0.49, 82), rails.layer(-0.27, 81), platform.layer(-0.16, 80, -1), cover.layer(0.05), edge.layer(0.53)],
+      ground: ground(mood, '#b7a68c', '#8d8578', 0.3, 'tiles'),
+      rows: rows({ back: { z: -0.12 }, middle: { z: -0.03 } }),
+      fire: glow(mood, 0, 0.45, 0.06, 0.5),
+    };
+  },
+};
+
+const HOMES: Style = { walls: ['#efe3c9', '#b9cbbf', '#e2a982', '#d3c08f', '#a9bccb'], roofs: ['#5c5a66', '#a2543f', '#6d5148', '#47606a'], trim: '#fbf4e4', doors: ['#b5402f', '#2f6470', '#d39a35', '#44603f'], tops: ['gable', 'eaves'], pane: 'cross', shutters: 0.4, tile: 0.03 };
+/** A car, side on, with its nose towards `way`. */
+function car(p: Pile, x: number, long: number, way: number, colour: string) {
+  const shape = (...all: Spot[]): Ring => all.map(([u, v]) => [x + way * u * long, v * long]);
+  const wheels = [-0.29, 0.3].map((u): Spot => [x + way * u * long, 0.075 * long]);
+  p.put(3, colour, [{ ring: shape([-0.48, 0.07], [0.48, 0.07], [0.5, 0.13], [0.49, 0.2], [0.44, 0.235], [0.23, 0.255], [0.1, 0.38], [0.05, 0.395], [-0.23, 0.395], [-0.29, 0.37], [-0.38, 0.265], [-0.48, 0.25], [-0.5, 0.15]), holes: [shape([-0.32, 0.262], [-0.1, 0.262], [-0.1, 0.36], [-0.24, 0.36]), shape([-0.075, 0.262], [0.17, 0.262], [0.07, 0.36], [-0.075, 0.36])] }]);
+  p.put(1, '#50656f', [shape([-0.34, 0.24], [0.2, 0.24], [0.08, 0.38], [-0.26, 0.38])]).put(4, IRON, wheels.map(([a, b]) => circle(a, b, long * 0.078, 22))).put(5, '#d9d4c8', wheels.map(([a, b]) => circle(a, b, long * 0.036, 16))).put(4, shift(colour, -0.09), [shape([-0.5, 0.12], [0.5, 0.12], [0.5, 0.14], [-0.5, 0.14]), shape([-0.09, 0.14], [-0.082, 0.14], [-0.082, 0.25], [-0.09, 0.25])]);
+  const at = shape([0.475, 0.19])[0];
+  p.lit([circle(...(at as [number, number]), long * 0.028, 14)], 4, '#ffe9b8', { part: 'headlight', ...(p.night && { shine: { at: [...at] as [number, number], wide: 0.5, much: 0.6, colour: '#ffe2a0' } }) });
+}
+const suburb: Place = {
+  when: 'a suburb: modern family houses with gardens, a quiet road, cars, neighbours',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const green = pick(d, ['#6f9650', '#7f9c4a', '#c98a3c']);
+    const back = new Pile(making, 0.55);
+    back.put(2, '#8aa165', [land(HALF, (x) => 0.1 + 0.03 * Math.sin(x * 5 + way))]);
+    street(back, HOMES, -0.86, 0.86, { floors: [1, 2], floor: 0.15, wide: [0.2, 0.28], gap: 0.1, y: () => 0.09, fine: false });
+    back.put(1, '#5f8252', count(9, (n) => bush(d, -0.8 + n * 0.2 + between(d, -0.05, 0.05), between(d, 0.22, 0.34), between(d, 0.08, 0.13))));
+    const main = new Pile(making, 0.2);
+    // Each house has a garage beside it.
+    const villa = (x: number, k: number) => {
+      const wall = main.other(main.style(HOMES).walls);
+      const g = x + k * 0.235;
+      main.put(2, wall, [box(g, 0, 0.21, 0.2)]).put(4, '#f3ead8', [box(g, 0, 0.15, 0.145)]).put(5, '#d5c8b0', count(4, (n) => box(g, 0.012 + n * 0.034, 0.138, 0.026)));
+      const roof = main.style(HOMES).roofs[0];
+      main.put(4, shift(roof, -0.07), [[[g - 0.12, 0.19], [g + 0.12, 0.19], [g + 0.1, 0.27], [g - 0.1, 0.27]]]).put(5, roof, tiles(g, 0.188, 0.24, 0.2, 0.09, 0.03));
+      house(main, HOMES, x, 0.31, 2, 0.21, { top: 'gable', wall });
+      tree(main, x - k * 0.24, 0, between(d, 0.4, 0.52), green, 6);
+    };
+    villa(-0.52, d() < 0.5 ? 1 : -1);
+    villa(0.5, d() < 0.5 ? 1 : -1);
+    main.smoke(1, 0.9);
+    // Hedges along the pavement, with a way through.
+    const kerb = new Pile(making, 0.1);
+    for (const k of [-1, 1]) kerb.put(2, '#557a45', [box(k * 0.57, 0, 0.7, 0.07), ...count(9, (n) => circle(k * (0.26 + n * 0.078), 0.068, 0.042, 16, 0.6))]);
+    const pavement = new Pile(making, 0.08);
+    pavement.put(1, '#cfc8b8', [box(0, 0, 1.86, 0.022)]).put(2, '#8f8b84', count(15, (n) => box(-0.87 + n * 0.124, 0, 0.004, 0.022)));
+    const near = new Pile(making, 0.04);
+    car(near, way * 0.64, 0.46, -way, pick(d, ['#c2452f', '#2f6f86', '#e0a63a', '#6c8f7c']));
+    const x = -way * 0.72;
+    tree(near, x, 0, 0.7, green, 3);
+    const swing = { part: 'swing', move: { how: 'rock', far: 0.16, takes: 3.2, about: [x + way * 0.12, 0.42] } satisfies Motion as Motion };
+    near.put(2, '#e2cfa4', [box(x + way * 0.09, 0.11, 0.005, 0.31), box(x + way * 0.15, 0.11, 0.005, 0.31)], swing).put(3, '#b5402f', [box(x + way * 0.12, 0.1, 0.085, 0.014)], swing);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) {
+      edge.put(3, '#fbf4e4', [box(k * 0.73, 0.035, 0.36, 0.012), box(k * 0.73, 0.085, 0.36, 0.012), ...count(9, (n) => lathe(k * 0.73 + (n - 4) * 0.042, 0, [[0.013, 0], [0.013, 0.115], [0, 0.135]]))]);
+      edge.put(1, '#557a45', [bush(d, k * 0.8, 0.05, 0.08), bush(d, k * 0.66, 0.03, 0.06)]).put(2, k > 0 ? '#e58aa0' : '#f0c04a', count(6, (n) => circle(k * (0.6 + n * 0.055), 0.07 + 0.045 * Math.sin(n * 2.4), 0.013, 10)));
+    }
+    edge.put(4, '#7d5a42', [box(way * 0.5, 0, 0.018, 0.15)]).put(5, '#b5402f', [arch(way * 0.5, 0.14, 0.09, 0.065)]);
+    return {
+      layers: [heaven(making, { more: [range(making, 0.24, 0.42, '#86a383')] }), back.layer(-0.46), main.layer(-0.3), kerb.layer(-0.17, 80, -1), pavement.layer(-0.1, 80, -1), near.layer(0.05), edge.layer(0.53)],
+      ground: ground(mood, '#8f9092', '#7f9a55', 0.3),
+      rows: rows({ back: { z: -0.12 }, middle: { z: -0.04 } }),
+      fire: glow(mood, 0, 0.42, 0.0, 0.4),
+    };
+  },
+};
+
+const WEST: Style = { walls: ['#c9a274', '#b0634a', '#7f9a93', '#e6d6b4', '#a9835f'], roofs: ['#7a4b3c', '#5b5a62'], trim: '#f4e8cf', doors: ['#7a2f2c', '#2f5a62', '#4a3a30'], tops: ['flat'], pane: 'sash' };
+/** A shop of planks with a false front and a porch. */
+function porched(p: Pile, x: number, wide: number, floors: number, floor: number) {
+  const { d } = p;
+  const wall = p.other(p.style(WEST).walls);
+  const paint = pick(d, p.style(WEST).doors);
+  const top = floors * floor;
+  const peak = pick(d, [[[0.5, 0.0], [0.5, 0.09], [0.34, 0.09], [0.34, 0.16], [0, 0.16]], [[0.5, 0], [0.5, 0.06], [0, 0.17]], [[0.5, 0], [0.5, 0.07], [0.3, 0.07], ...line(8, (t) => [0.3 * Math.cos((t * Math.PI) / 2), 0.07 + 0.11 * Math.sin((t * Math.PI) / 2)])]] as Spot[][]).map(([r, h]): Spot => [r * wide, h * 1.15 - 0.012]);
+  p.put(2, wall, [lathe(x, top, peak)]);
+  p.put(3, WEST.trim, [{ ring: lathe(x, top, peak.map(([r, h]) => [r * 1.05 + 0.002, h + 0.012])), holes: [lathe(x, top - 0.014, [[wide * 0.5, 0.014], ...peak.slice(1)])] }]);
+  house(p, WEST, x, wide, floors, floor, { wall, chimney: false, shop: false });
+  // The planks.
+  p.put(2.5, shift(wall, -0.045), count(floors * 5, (n) => box(x, 0.02 + (n * top) / (floors * 5), wide, 0.0035)));
+  p.put(4, paint, [box(x, top - 0.02, wide * 0.72, 0.05)]).put(5, CREAM, count(6, (n) => box(x + (n - 2.5) * wide * 0.1, top - 0.007, wide * (n % 3 === 1 ? 0.045 : 0.07), 0.024)));
+  const eave = floor * 0.86;
+  p.put(8, paint, [[[x - wide * 0.52, eave - 0.02], [x + wide * 0.52, eave - 0.02], [x + wide * 0.47, eave + 0.03], [x - wide * 0.47, eave + 0.03]]]);
+  p.put(7, WEST.trim, [...count(4, (n) => box(x + (n - 1.5) * wide * 0.32, 0, 0.012, eave)), ...[-1, 1].flatMap((k) => [box(x + k * wide * 0.32, 0.06, wide * 0.32, 0.007), ...count(5, (n) => box(x + k * wide * (0.2 + n * 0.055), 0, 0.005, 0.06))]), box(x, 0, wide, 0.014)]);
+}
+const smallTown: Place = {
+  when: 'a small American or colonial town: a main street, porches, a white church, a western',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const leaf = pick(d, ['#7f9a4c', '#c9772f', '#8a9c50']);
+    const far = new Pile(making, 0.48);
+    far.put(2, '#a8a566', [land(HALF, (x) => 0.07 + 0.03 * Math.sin(x * 4 + way))]);
+    const kirk = new Pile(making, 0.26);
+    church(kirk, way * 0.07, 0.02, 0.74, '#fbf4e4', '#5f6470', way);
+    for (const x of [-0.62, -0.42, 0.52, 0.74]) tree(far, x, 0.06, between(d, 0.34, 0.5), leaf, 3);
+    // A water tower.
+    const wx = -way * 0.3;
+    far.put(3, '#6b4a38', [beam([wx - 0.07, 0.05], [wx - 0.045, 0.42], 0.01), beam([wx + 0.07, 0.05], [wx + 0.045, 0.42], 0.01), beam([wx - 0.065, 0.12], [wx + 0.05, 0.3], 0.006), beam([wx + 0.065, 0.12], [wx - 0.05, 0.3], 0.006)]).put(4, '#a8714b', [box(wx, 0.42, 0.15, 0.13)]).put(5, '#7a4b3c', [lathe(wx, 0.545, [[0.09, 0], [0, 0.07]]), box(wx, 0.45, 0.155, 0.007), box(wx, 0.51, 0.155, 0.007)]);
+    const main = new Pile(making, 0.18);
+    porched(main, -0.74, 0.34, 1, 0.24);
+    porched(main, -0.38, 0.32, 2, 0.21);
+    porched(main, 0.4, 0.32, d() < 0.5 ? 2 : 1, 0.22);
+    porched(main, 0.75, 0.33, 2, 0.2);
+    const near = new Pile(making, 0.04);
+    // A pump that turns in the wind.
+    const [px, py] = [way * 0.8, 0.6];
+    near.put(2, '#6b4a38', [beam([px - 0.075, 0], [px, py], 0.012), beam([px + 0.075, 0], [px, py], 0.012), ...count(4, (n) => box(px, 0.09 + n * 0.12, 0.13 - n * 0.032, 0.007)), beam([px - 0.06, 0.1], [px + 0.045, 0.21], 0.006), beam([px + 0.045, 0.21], [px - 0.035, 0.33], 0.006)]);
+    near.put(4, '#e4d8c0', count(12, (n) => { const a = (n * Math.PI) / 6; const s = (r: number, b: number): Spot => [px + Math.cos(a + b) * r, py + Math.sin(a + b) * r]; return [s(0.025, 0), s(0.115, -0.17), s(0.115, 0.17)]; }), { part: 'vane', move: { how: 'turn', far: 0, takes: mood.weather === 'wind' || mood.weather === 'storm' ? 2.5 : 9, about: [px, py] } }).put(5, '#b5402f', [circle(px, py, 0.018, 14)]).put(3, '#b5402f', [[[px, py - 0.004], [px + way * 0.09, py - 0.004], [px + way * 0.12, py + 0.04], [px + way * 0.12, py - 0.045], [px + way * 0.09, py + 0.006], [px, py + 0.006]]]);
+    lamps(near, [-way * 0.6], 0.44);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) edge.put(3, '#8a6244', [box(k * 0.62, 0, 0.022, 0.15), box(k * 0.86, 0, 0.022, 0.15), box(k * 0.74, 0.11, 0.31, 0.018)]).put(2, k === way ? '#a9924f' : '#8b9a56', count(9, (n) => { const x = k * (0.62 + n * 0.033); return [[x - 0.007, 0], [x + 0.007, 0], [x + between(d, -0.03, 0.03), between(d, 0.05, 0.1)]] as Spot[]; }));
+    cargo(edge, -way * 0.72, way);
+    return {
+      layers: [heaven(making, { more: [range(making, 0.22, 0.44, '#a08a6c', 1)] }), far.layer(-0.47), kirk.layer(-0.4), main.layer(-0.27), near.layer(0.05), edge.layer(0.53)],
+      ground: ground(mood, '#d2ab74', '#b99b69', 0.35, 'sand'),
+      rows: rows({ back: { z: -0.16 }, middle: { z: -0.05 } }),
+      fire: glow(mood, 0, 0.42, 0.04, 0.45),
+    };
+  },
+};
+
+/** A round hut with a roof of thatch in three tiers. */
+function hut(p: Pile, x: number, wide: number, wall: string, y = 0) {
+  const { d } = p;
+  const [w, high] = [wide / 2, wide * 0.46];
+  const straw = p.open(pick(d, ['#b98a45', '#a87a3e', '#c49a52']));
+  const door = pick(d, [-0.18, 0, 0.16]) * wide;
+  p.put(0, '#2b1f22', [box(x, y, wide * 0.8, high * 0.9)]).lit([box(x + door, y, wide * 0.24, high * 0.7)], 1, '#ff9d4d');
+  const window = x + (door > 0 ? -0.28 : 0.3) * wide;
+  p.put(2, wall, [{ ring: lathe(x, y, [[w * 0.84, 0], [w * 0.8, high]]), holes: [arch(x + door, y + 0.004, wide * 0.2, high * 0.7, 10), circle(window, y + high * 0.52, wide * 0.042, 12)] }]);
+  p.lit([circle(window, y + high * 0.52, wide * 0.05, 12)]);
+  // A painted band.
+  const n = 11;
+  const tooth = (wide * 0.8) / n;
+  p.put(3, pick(d, ['#8c3a28', '#f0e0bd', '#3f3a44']), count(n, (k) => x - wide * 0.4 + (k + 0.5) * tooth).filter((cx) => Math.abs(cx - x - door) > wide * 0.13).map((cx) => [[cx - tooth * 0.42, y + high * 0.1], [cx + tooth * 0.42, y + high * 0.1], [cx, y + high * 0.3]] as Spot[]));
+  count(3, (k) => {
+    const [foot, r, up] = [y + high * 0.86 + k * wide * 0.17, w * (1.24 - k * 0.38), wide * (0.27 + (k === 2 ? 0.06 : 0))];
+    const inner = k === 2 ? 0 : r * 0.42;
+    const fringe = 15 - k * 4;
+    p.put(4 + k, shift(straw, (k - 1) * 0.035), [[...count(fringe, (i) => { const a = x - r + (i * 2 * r) / fringe; return [[a, foot + 0.012], [a + r / fringe, foot - between(d, 0.004, 0.016)]] as Spot[]; }).flat(), [x + r, foot + 0.012], [x + inner, foot + up], [x - inner, foot + up]]]);
+  });
+  p.put(7, '#6b4630', [lathe(x, y + high * 0.86 + wide * 0.62, [[wide * 0.045, 0], [wide * 0.03, 0.02], [0, 0.045]])]);
+}
+/** A flat-topped thorn tree. */
+function acacia(p: Pile, x: number, y: number, high: number, level = 3, colour = '#6d7a3a') {
+  const { d } = p;
+  p.put(level, '#4f382c', [rope([[x, y], [x + high * 0.03, y + high * 0.4], [x - high * 0.02, y + high * 0.72]], high * 0.06, high * 0.03), ...[-0.4, -0.2, 0.22, 0.42].map((k) => rope([[x + high * 0.025, y + high * 0.4], [x + k * high * 0.6, y + high * 0.62], [x + k * high, y + high * 0.82]], high * 0.03, high * 0.012))]);
+  const crown = (cx: number, cy: number, w: number): Ring => { const bumps = 6; return [...line(30, (t) => [cx + (t - 0.5) * 2 * w, cy + w * 0.3 * Math.sin(t * Math.PI) ** 0.6 * (0.86 + 0.16 * Math.abs(Math.sin(t * bumps * Math.PI)))] as [number, number]), [cx + w * 0.7, cy - w * 0.09], [cx, cy - w * 0.05], [cx - w * 0.7, cy - w * 0.09]]; };
+  p.put(level + 1, colour, [crown(x, y + high * 0.8, high * between(d, 0.56, 0.64)), crown(x - high * 0.22, y + high * 0.7, high * 0.3)]).put(level + 2, shift(colour, 0.05), [crown(x + high * 0.1, y + high * 0.86, high * 0.36)]);
+}
+/** The thick old tree of the village. */
+function baobab(p: Pile, x: number, high: number) {
+  const { d } = p;
+  const w = high * 0.15;
+  const arms: [number, number, number][] = [[-0.46, 0.8, 0.055], [-0.26, 0.93, 0.05], [0.02, 0.98, 0.05], [0.27, 0.92, 0.05], [0.46, 0.78, 0.055]];
+  p.put(3, '#7d5a48', [lathe(x, 0, [[w * 1.35, 0], [w * 1.02, high * 0.06], [w * 0.95, high * 0.3], [w * 0.75, high * 0.55], [w * 0.3, high * 0.62]]), ...arms.map(([u, v, t]) => rope([[x + u * high * 0.18, high * 0.46], [x + u * high * 0.5, high * 0.66], [x + u * high, high * v]], high * t * 1.7, high * 0.014)), ...arms.flatMap(([u, v]) => [-1, 1].map((k) => rope([[x + u * high * 0.75, high * mix(0.66, v, 0.5)], [x + (u + k * 0.1) * high, high * (v - 0.02)]], high * 0.026, 0.004)))]);
+  p.put(4, shift('#7d5a48', -0.05), [-0.5, 0, 0.45].map((k) => rope([[x + k * w * 1.5, 0.01], [x + k * w * 1.1, high * 0.2], [x + k * w * 0.9, high * 0.42]], 0.008, 0.002)));
+  arms.forEach(([u, v], n) => {
+    p.put(5 + (n % 2), n % 2 ? '#7f8f45' : '#6a7d3c', [bush(d, x + u * high, high * v, high * 0.115, 8, 0.55), bush(d, x + (u - Math.sign(u) * 0.12) * high, high * (v - 0.07), high * 0.075, 7, 0.55)], { part: `leaves${n % 2}`, move: { how: 'rock', far: 0.01, takes: 5 + (n % 2), about: [x, 0] } });
+  });
+}
+const africanVillage: Place = {
+  when: 'a village in Africa: round huts with thatched roofs, a great old tree, red earth',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const walls = ['#c9824e', '#dba768', '#b5663f', '#e0bd8a'];
+    const far = new Pile(making, 0.55);
+    far.put(2, '#c19a55', [land(HALF, (x) => 0.1 + 0.025 * Math.sin(x * 4 + way))]);
+    acacia(far, -way * 0.6, 0.08, 0.4);
+    acacia(far, way * 0.12, 0.08, 0.3);
+    acacia(far, -way * 0.2, 0.09, 0.2);
+    for (const x of [-0.38, 0.36]) hut(far, x * way, 0.2, far.other(walls), 0.05);
+    const main = new Pile(making, 0.2);
+    baobab(main, way * 0.5, 0.8);
+    hut(main, -way * 0.66, 0.42, main.other(walls));
+    hut(main, -way * 0.2, 0.32, main.other(walls));
+    const near = new Pile(making, 0.06);
+    hut(near, way * 0.72, 0.36, near.other(walls));
+    // A fence of sticks.
+    near.put(3, '#8a6242', [...count(8, (n) => { const x = -way * (0.6 + n * 0.042); return rope([[x, 0], [x + between(d, -0.012, 0.012), between(d, 0.13, 0.18)]], 0.012, 0.007); }), beam([-way * 0.58, 0.06], [-way * 0.91, 0.07], 0.007), beam([-way * 0.58, 0.11], [-way * 0.91, 0.105], 0.007)]);
+    const fx = way * 0.24;
+    const flame = (r: number, h: number): Ring => lathe(fx, 0.03, [[r * 0.5, 0], [r, h * 0.28], [r * 0.6, h * 0.55], [r * 0.24, h * 0.78], [0, h]]);
+    near.put(5, '#5a4032', [beam([fx - 0.075, 0.012], [fx + 0.065, 0.045], 0.02), beam([fx + 0.075, 0.012], [fx - 0.065, 0.045], 0.02)]);
+    near.put(3, '#ff7a2e', [flame(0.05, 0.17)], { tone: { top: '#ff6f2a', glow: 1.3 }, part: 'fire', move: { how: 'rock', far: 0.06, takes: 1.3, about: [fx, 0.03] }, shine: { at: [fx, 0.09], wide: 0.8, much: 0.6, colour: '#ff9440' } }).put(4, '#ffd25e', [flame(0.03, 0.1)], { tone: { top: '#ffd25e', glow: 1.5 }, part: 'fire2', move: { how: 'rock', far: 0.09, takes: 0.9, about: [fx, 0.03] } });
+    near.chimneys.push([fx, 0.2]);
+    near.smoke(1, 0.9);
+    const edge = new Pile(making, 0);
+    // Pots, with a band of paint.
+    const pot = (x: number, h: number, c: string) => edge.put(3, c, [lathe(x, 0, [[h * 0.22, 0], [h * 0.46, h * 0.34], [h * 0.4, h * 0.62], [h * 0.18, h * 0.82], [h * 0.28, h * 0.98]])]).put(4, '#f0dcb0', count(5, (n) => { const cx = x + (n - 2) * h * 0.155; return [[cx - h * 0.07, h * 0.38], [cx + h * 0.07, h * 0.38], [cx, h * 0.52]] as Spot[]; }));
+    pot(-way * 0.8, 0.15, '#a34c30');
+    pot(-way * 0.67, 0.11, '#c98249');
+    for (const x of [way * 0.62, way * 0.84]) edge.put(2, '#a8953f', count(11, (n) => { const a = (n - 5) * 0.16; return [[x + n * 0.004 - 0.026, 0], [x + n * 0.004 - 0.012, 0], [x + Math.sin(a) * 0.15, between(d, 0.09, 0.15) * Math.cos(a)]] as Spot[]; }));
+    return {
+      layers: [heaven(making, { clouds: 1, more: [range(making, 0.18, 0.36, '#a0785a', 1)] }), far.layer(-0.46), main.layer(-0.27), near.layer(0.03), edge.layer(0.53)],
+      ground: ground(mood, '#cc8c52', '#c6995a', 0.35, 'sand'),
+      rows: rows({ back: { z: -0.15 }, middle: { z: -0.05, taken: [[Math.min(fx, 0) - 0.02, Math.max(fx, 0) + 0.08]] } }),
+      fire: { at: [fx, 0.16, 0.1], colour: '#ff9a45', much: 0.1 + 0.55 * mood.dark },
+    };
+  },
+};
+
+const WORKS: Style = { walls: ['#97493a', '#7d4038', '#a8604a'], roofs: ['#4d5059'], trim: '#d9b98c', doors: ['#2e4650', '#4a3a34'], tops: ['flat', 'gable'], pane: 'round', shop: 0 };
+const factory: Place = {
+  when: 'a factory or works: brick halls, tall chimneys, smoke, industry, workers',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const stacks = (p: Pile, all: readonly [number, number][]) => {
+      for (const [x, high] of all) {
+        const w = 0.024 + high * 0.022;
+        p.put(2, '#8f4a3b', [lathe(x, 0, [[w * 1.5, 0], [w, high], [w, high + 0.001]])]).put(3, '#d8c3a0', [box(x, high * 0.93, w * 2.35, 0.022), box(x, high * 0.84, w * 2.3, 0.01), box(x, high - 0.01, w * 2.6, 0.014)]);
+        p.chimneys.push([x, high]);
+      }
+    };
+    const far = new Pile(making, 0.6);
+    stacks(far, [[-way * 0.78, 0.66], [-way * 0.1, 0.9], [way * 0.12, 0.78], [way * 0.8, 0.7]]);
+    far.smoke(4, 1.6, '#b3a9a3');
+    // Sheds with roofs like the teeth of a saw: their steep side is glass.
+    const mid = new Pile(making, 0.42);
+    const n = 6;
+    const [tooth, base, up] = [1.72 / n, 0.3, 0.15];
+    const left = (k: number) => -0.86 + k * tooth;
+    const saw: Ring = [[-0.86, 0], [0.86, 0], ...count(n, (i) => { const k = n - 1 - i; return way > 0 ? ([[left(k) + tooth, base], [left(k) + tooth * 0.2, base + up], [left(k), base]] as Spot[]) : ([[left(k) + tooth, base], [left(k) + tooth * 0.8, base + up], [left(k), base]] as Spot[]); }).flat()];
+    const rows2 = count(n * 3, (k) => -0.86 + ((k + 0.5) * 1.72) / (n * 3));
+    mid.put(0, GLASS, [box(0, 0, 1.7, base)]).lit(rows2.filter(() => d() < 0.7).map((x) => box(x, 0.13, 0.066, 0.12)));
+    mid.put(2, '#a65a46', [{ ring: saw, holes: rows2.map((x) => arch(x, 0.135, 0.056, 0.11, 8)) }]).put(3, '#4d5059', count(n, (k) => (way > 0 ? beam([left(k) + tooth * 0.18, base + up + 0.004], [left(k) + tooth, base], 0.022) : beam([left(k) + tooth * 0.82, base + up + 0.004], [left(k), base], 0.022))));
+    mid.lit(count(n, (k): Ring => { const c = left(k) + tooth * (way > 0 ? 0.3 : 0.7); return [[c - 0.028, base + 0.012], [c + 0.028, base + 0.012], [c + 0.028, base + up * 0.56], [c - 0.028, base + up * 0.56]]; }), 4, '#ffb35c').put(5, '#4d5059', count(n, (k) => { const c = left(k) + tooth * (way > 0 ? 0.3 : 0.7); return [box(c, base + 0.01, 0.005, up * 0.6), box(c, base + up * 0.28, 0.06, 0.005)]; }).flat());
+    const main = new Pile(making, 0.16);
+    // The great hall, with its gate.
+    const [x, w, eaves] = [way * 0.46, 0.44, 0.4];
+    const tall = [-0.145, 0.145].flatMap((k) => [arch(x + k, 0.1, 0.1, 0.27, 12)]);
+    main.put(0, GLASS, [box(x, 0, w - 0.02, eaves)]).lit([...[-0.145, 0.145].map((k) => box(x + k, 0.095, 0.11, 0.28)), circle(x, 0.475, 0.05, 20)], 1, '#ffb35c');
+    main.put(2, '#97493a', [{ ring: lathe(x, 0, [[w / 2, 0], [w / 2, eaves], [w * 0.4, eaves + 0.02], [0, eaves + 0.2]]), holes: [...tall, circle(x, 0.475, 0.045, 20)] }]);
+    main.put(3, '#d9b98c', [...tall.map((r) => ({ ring: arch((r[0][0] + r[1][0]) / 2, 0.09, 0.12, 0.29, 12), holes: [r] })), { ring: circle(x, 0.475, 0.058, 20), holes: [circle(x, 0.475, 0.045, 20)] }, box(x, eaves - 0.01, w + 0.012, 0.014), beam([x - w / 2 - 0.01, eaves + 0.005], [x, eaves + 0.21], 0.022), beam([x + w / 2 + 0.01, eaves + 0.005], [x, eaves + 0.21], 0.022)]);
+    main.put(2, IRON, [-0.145, 0.145].flatMap((k) => [box(x + k - 0.017, 0.1, 0.005, 0.26), box(x + k + 0.017, 0.1, 0.005, 0.26), ...count(4, (i) => box(x + k, 0.14 + i * 0.05, 0.1, 0.005))])).put(3, '#3c545c', [box(x, 0, 0.13, 0.2)]).put(4, '#2c3e46', [box(x - 0.032, 0.006, 0.056, 0.185), box(x + 0.032, 0.006, 0.056, 0.185)]);
+    // Offices on the other side, and a pipe over the yard.
+    street(main, WORKS, way > 0 ? -0.9 : 0.4, way > 0 ? -0.4 : 0.9, { floors: [2, 2], floor: 0.17, wide: [0.23, 0.27] });
+    main.put(1, '#6d7a7c', [box(0, 0.3, 0.9, 0.034), ...[-0.3, -0.1, 0.12, 0.24].map((k) => box(k, 0.292, 0.016, 0.05))]);
+    stacks(main, [[-way * 0.32, 0.66]]);
+    main.smoke(1, 1.5, '#cfc4ba');
+    const near = new Pile(making, 0.04);
+    // Water on tall legs.
+    const tx = -way * 0.78;
+    near.put(2, IRON, [beam([tx - 0.085, 0], [tx - 0.06, 0.36], 0.013), beam([tx + 0.085, 0], [tx + 0.06, 0.36], 0.013), beam([tx - 0.08, 0.05], [tx + 0.062, 0.3], 0.006), beam([tx + 0.08, 0.05], [tx - 0.062, 0.3], 0.006), box(tx, 0.17, 0.15, 0.008)]);
+    near.put(3, '#50757a', [lathe(tx, 0.34, [[0.03, 0], [0.095, 0.045], [0.095, 0.17]])]).put(4, '#38565c', [lathe(tx, 0.505, [[0.11, 0], [0, 0.07]]), box(tx, 0.43, 0.194, 0.008)]);
+    lamps(near, [way * 0.86], 0.46);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) {
+      edge.put(2, '#8a4638', [box(k * 0.78, 0, 0.29, 0.1), box(k * 0.61, 0, 0.07, 0.17)]).put(3, '#d8c3a0', [box(k * 0.78, 0.094, 0.3, 0.014), box(k * 0.61, 0.165, 0.09, 0.016)]);
+      edge.put(3, shift('#8a4638', 0.05), count(8, (i) => box(k * (0.67 + (i % 4) * 0.075), 0.02 + Math.floor(i / 4) * 0.04, 0.04, 0.013)));
+    }
+    return {
+      layers: [heaven(making, { clouds: 3 }), far.layer(-0.5), mid.layer(-0.43, 82), main.layer(-0.26, 81), near.layer(0.04), edge.layer(0.53)],
+      ground: ground(mood, '#9b8b7a', '#857a70', 0.35, 'stones'),
+      rows: rows({ back: { z: -0.15 }, middle: { z: -0.04 }, air: { on: () => 0.95 } }),
+      fire: glow(mood, 0, 0.42, 0.04, 0.45, '#ff9f4a'),
+    };
+  },
+};
+
+/** A piece of wall that was left standing: a broken edge, and windows with only air in them. */
+function remains(p: Pile, from: number, to: number, high: (t: number) => number, colour: string, floor: number, level = 2) {
+  const { d } = p;
+  const step = 0.032;
+  const n = Math.round((to - from) / step);
+  const tops = count(n, (k) => Math.max(0.04, high((k + 0.5) / n) + between(d, -0.035, 0.035)));
+  const over = (a: number, b: number) => Math.min(...tops.slice(Math.max(0, Math.floor((a - from) / step)), Math.ceil((b - from) / step)));
+  const cols = Math.max(1, Math.round((to - from) / 0.16));
+  const w = ((to - from) / cols) * 0.42;
+  const spots = count(cols * 5, (k) => [from + ((k % cols) + 0.5) * ((to - from) / cols), 0.06 + Math.floor(k / cols) * floor] as const).filter(([x, y]) => over(x - w, x + w) > y + floor * 0.72);
+  const holes = spots.map(([x, y]) => (y < 0.1 ? box(x, y, w, floor * 0.5) : arch(x, y, w, floor * 0.6, 8)));
+  p.put(level, colour, [{ ring: [[from, 0], [to, 0], ...tops.map((h, k) => [[from + ((k + 1) * (to - from)) / n, h], [from + (k * (to - from)) / n, h]] as Spot[]).reverse().flat()], holes }]);
+  p.put(level + 1, shift(colour, 0.06), [...spots.map(([x, y]) => box(x, y - 0.014, w * 1.35, 0.013)), ...count(Math.floor(tops.reduce((a, b) => Math.max(a, b)) / floor), (f) => (f + 1) * floor + 0.02).flatMap((y) => { const free = tops.findIndex((h) => h > y + 0.03); let till = free; while (till < n && tops[till] > y + 0.03) till++; return free < 0 || till - free < 3 ? [] : [box(from + ((free + till) / 2) * step, y, (till - free) * step - 0.004, 0.011)]; })]);
+  p.put(level + 1, shift(colour, -0.07), count(Math.round((to - from) * 16), () => [between(d, from + 0.03, to - 0.03), between(d, 0.03, 0.5)] as const).filter(([x, y]) => over(x - 0.02, x + 0.02) > y + 0.03 && spots.every(([a, b]) => Math.abs(x - a) > w * 0.75 + 0.02 || y < b - 0.03 || y > b + floor * 0.64)).map(([x, y]) => box(x, y, between(d, 0.025, 0.04), 0.012)));
+  return tops;
+}
+/** Fallen stones in a heap. */
+const rubble = (d: Dice, x: number, wide: number, high: number, many = 12): Ring[] => count(many, () => {
+  const u = between(d, -1, 1);
+  const r = between(d, 0.014, 0.032);
+  const [cx, cy, a] = [x + (u * wide) / 2, Math.max(r * 0.5, high * (1 - Math.abs(u) ** 1.4) * d()), d() * 3];
+  return count(5, (k) => [cx + Math.cos(a + k * 1.26) * r * between(d, 0.8, 1.15), Math.max(0, cy + Math.sin(a + k * 1.26) * r * 0.8)] as Spot);
+});
+/** A tree without leaves. */
+function bare(d: Dice, x: number, y: number, long: number, turn: number, thick: number, deep = 5): Ring[] {
+  const end: Spot = [x + Math.sin(turn) * long, y + Math.cos(turn) * long];
+  const twigs = deep ? count(deep > 3 ? 2 : 2 + Math.floor(d() * 1.4), (k) => bare(d, ...end, long * between(d, 0.62, 0.8), turn + (k - 0.5) * between(d, 0.7, 1.1), thick * 0.64, deep - 1)).flat() : [];
+  return [rope([[x, y], end], thick, thick * 0.62), ...twigs];
+}
+/** Ivy that hangs down over an edge. */
+const ivy = (d: Dice, x: number, y: number, wide: number, long: number): Ring[] => count(Math.round(wide / 0.022), (k) => { const cx = x + (k + 0.5) * 0.022 - wide / 2; const down = long * between(d, 0.25, 1); return count(Math.max(1, Math.round(down / 0.022)), (n) => circle(cx + between(d, -0.007, 0.007), y - n * 0.022, between(d, 0.012, 0.018), 7)); }).flat();
+const ruins: Place = {
+  when: 'ruins: bombed houses, war, or old walls that fell down long ago',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const [stone, dark] = pick(d, [['#b7a68f', '#8c7b6d'], ['#a98a73', '#7d6358'], ['#a7a59c', '#77767a']]);
+    const far = new Pile(making, 0.62);
+    remains(far, -0.88, -0.42, (t) => 0.5 - 0.25 * t + 0.1 * Math.sin(t * 9), dark, 0.16);
+    remains(far, -0.3, 0.26, (t) => 0.26 + 0.26 * Math.abs(Math.sin(t * 4 + way)), stone, 0.16);
+    remains(far, 0.36, 0.88, (t) => 0.3 + 0.32 * t * t + 0.05 * Math.sin(t * 11), dark, 0.16);
+    const main = new Pile(making, 0.26);
+    // What is left of a church: one great window, open to the sky.
+    const gx = way * 0.4;
+    const wall = (k: number): Spot[] => (k > 0 ? [[0.25, 0], [0.25, 0.3], [0.225, 0.3], [0.225, 0.42], [0.2, 0.44], [0.17, 0.6], [0.13, 0.62], [0.09, 0.74], [0.03, 0.82]] : [[-0.02, 0.84], [-0.05, 0.79], [-0.09, 0.75], [-0.13, 0.6], [-0.17, 0.57], [-0.19, 0.36], [-0.22, 0.34], [-0.23, 0.16], [-0.26, 0.13], [-0.26, 0]]);
+    const window = (w: number, y: number, h: number): Ring => { const top = y + h; return [[gx - w / 2, y], [gx + w / 2, y], ...line(8, (t) => [gx + w / 2 - (w / 2) * t ** 1.7, top - w * 0.95 * (1 - t ** 0.9)] as [number, number]), ...line(8, (t) => [gx - (w / 2) * (1 - (1 - t) ** 1.7), top - w * 0.95 * (1 - (1 - t) ** 0.9)] as [number, number]).slice(1)]; };
+    main.put(2, stone, [{ ring: [...wall(1), ...wall(-1)].map(([x, y]) => [gx + way * x, y] as Spot), holes: [window(0.2, 0.2, 0.42), arch(gx - way * 0.02, 0.001, 0.1, 0.119, 10)] }]);
+    main.put(3, shift(stone, 0.07), [{ ring: window(0.25, 0.185, 0.465), holes: [window(0.2, 0.2, 0.42)] }, box(gx, 0.17, 0.3, 0.018), box(gx + way * 0.236, 0, 0.034, 0.29), box(gx - way * 0.225, 0, 0.034, 0.15)]);
+    main.put(1, shift(stone, 0.03), [box(gx - 0.036, 0.2, 0.012, 0.25), box(gx + 0.036, 0.2, 0.012, 0.19), { ring: circle(gx, 0.48, 0.05, 20), holes: [circle(gx, 0.48, 0.038, 18)] }]);
+    remains(main, way > 0 ? -0.9 : 0.24, way > 0 ? -0.24 : 0.9, (t) => { const u = way > 0 ? t : 1 - t; return 0.66 - 0.5 * u ** 1.4 + 0.07 * Math.sin(u * 14); }, shift(dark, 0.05), 0.19);
+    main.put(4, '#6d7f4a', [...ivy(d, gx + way * 0.19, 0.44, 0.09, 0.3), ...ivy(d, -way * 0.72, 0.5, 0.16, 0.26)]);
+    main.put(4, shift(stone, -0.02), rubble(d, way * 0.05, 0.42, 0.09, 22)).put(5, shift(stone, 0.06), rubble(d, way * 0.02, 0.3, 0.06, 12));
+    // Somebody is still there: a candle behind one of the windows.
+    if (main.night) main.lit([box(gx - way * 0.02, 0, 0.13, 0.13)], 1, '#ff9d4d', { part: 'candle', tone: { top: '#8a4a30', low: '#ffbe62', high: 0.13, glow: 1.1 }, shine: { at: [gx - way * 0.02, 0.06], wide: 0.7, much: 0.6, colour: '#ffae58' } });
+    main.put(3, shift(stone, 0.07), [{ ring: arch(gx - way * 0.02, 0, 0.14, 0.145, 10), holes: [arch(gx - way * 0.02, 0, 0.1, 0.12, 10)] }]);
+    birds(main, gx, 0.92, 4, 0.024, '#2d2c34');
+    const near = new Pile(making, 0.08);
+    near.put(3, '#4a3a36', bare(d, -way * 0.72, 0, 0.17, way * 0.08, 0.042));
+    remains(near, way > 0 ? 0.6 : -0.92, way > 0 ? 0.92 : -0.6, (t) => 0.12 + 0.26 * (way > 0 ? t : 1 - t), stone, 0.24);
+    near.put(4, shift(stone, -0.05), [...rubble(d, way * 0.62, 0.26, 0.09, 12), ...rubble(d, -way * 0.72, 0.3, 0.05, 9)]);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) edge.put(3, shift(stone, k * 0.03), rubble(d, k * 0.76, 0.34, 0.07, 14)).put(2, '#76804a', count(9, (n) => { const x = k * (0.6 + n * 0.038); return [[x - 0.006, 0], [x + 0.006, 0], [x + between(d, -0.03, 0.03), between(d, 0.07, 0.14)]] as Spot[]; }));
+    edge.put(4, '#c0453a', count(5, (n) => circle(-way * (0.62 + n * 0.06), between(d, 0.09, 0.13), 0.012, 9)));
+    return {
+      layers: [heaven(making, { clouds: 3, more: [range(making, 0.16, 0.36, '#8b8478')] }), far.layer(-0.47), main.layer(-0.29), near.layer(0.04), edge.layer(0.53)],
+      ground: ground(mood, '#a89a7f', '#8e8671', 0.4, 'stones'),
+      rows: rows({ air: { on: () => 0.98 } }),
+      falls: mood.falls ?? 'dust',
+      fire: glow(mood, gx * 0.7, 0.2, -0.08, 0.26),
+    };
+  },
+};
+
+/** A column: foot, shaft with grooves, and a capital. */
+function column(p: Pile, x: number, y: number, high: number, wide: number, colour: string, level = 3) {
+  const w = wide / 2;
+  p.put(level, colour, [lathe(x, y, [[w * 1.35, 0], [w * 1.35, w * 0.5], [w * 1.1, w * 0.6], [w * 1.04, high * 0.4], [w * 0.86, high - w * 1.5], [w * 1.0, high - w * 1.3], [w * 1.45, high - w * 0.7], [w * 1.5, high - w * 0.1], [w * 1.5, high]])]);
+  if (wide > 0.03) p.put(level + 1, shift(colour, -0.075), [-0.55, 0, 0.55].map((k) => [[x + k * w * 1.2 - w * 0.09, y + w * 0.9], [x + k * w * 1.2 + w * 0.09, y + w * 0.9], [x + k * w + w * 0.07, y + high - w * 1.9], [x + k * w - w * 0.07, y + high - w * 1.9]] as Spot[]));
+}
+/** A temple from the front, on its steps. */
+function temple(p: Pile, x: number, y: number, wide: number, stone: string, roof: string) {
+  const [s, h] = [wide * 0.035, wide * 0.42];
+  p.put(3, stone, [0, 1, 2].map((k) => box(x, y + k * s, wide * (1.12 - k * 0.05), s + 0.002))).put(4, shift(stone, -0.06), [1, 2].map((k) => box(x, y + k * s - 0.002, wide * (1.17 - k * 0.05), 0.004)));
+  const foot = y + 3 * s;
+  p.put(0, '#5d4038', [box(x, foot, wide * 0.94, h)]).lit([box(x, foot, wide * 0.17, h * 0.78)], 1, '#ffb050').put(1, '#a8503c', [box(x - wide * 0.24, foot, wide * 0.26, h * 0.86), box(x + wide * 0.24, foot, wide * 0.26, h * 0.86)]);
+  for (let n = 0; n < 6; n++) column(p, x + (n - 2.5) * wide * 0.178, foot, h, wide * 0.074, shift(stone, 0.03), 3);
+  const top = foot + h;
+  p.put(5, stone, [box(x, top - 0.002, wide * 1.02, wide * 0.075), [[x - wide * 0.55, top + wide * 0.072], [x + wide * 0.55, top + wide * 0.072], [x, top + wide * 0.27]]]).put(6, roof, [[[x - wide * 0.43, top + wide * 0.093], [x + wide * 0.43, top + wide * 0.093], [x, top + wide * 0.238]], ...count(9, (n) => box(x + (n - 4) * wide * 0.115, top + wide * 0.018, wide * 0.05, wide * 0.036))]).put(7, shift(stone, 0.05), [circle(x, top + wide * 0.145, wide * 0.036, 16), ...[-1, 1].map((k) => [[x + k * wide * 0.09, top + wide * 0.1], [x + k * wide * 0.27, top + wide * 0.1], [x + k * wide * 0.1, top + wide * 0.17]] as Spot[]), lathe(x, top + wide * 0.262, [[wide * 0.03, 0], [wide * 0.018, wide * 0.03], [0, wide * 0.075]])]);
+}
+const ANCIENT: Style = { walls: ['#efe0c0', '#e3c391', '#d9a47a', '#f3ead4'], roofs: ['#b9603f', '#a5523a'], trim: '#fbf2dc', doors: ['#2f5f73', '#8c3a2e', '#5b4a35'], tops: ['eaves', 'flat', 'eaves'], pane: 'plain', tile: 0.026 };
+const ancientCity: Place = {
+  when: 'an ancient city: Greece, Rome, Troy: a temple on a hill, columns, the gods',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const marble = pick(d, ['#efe2c6', '#e9d5b0', '#ece5d6']);
+    const hill = (x: number) => 0.1 + 0.24 * (1 / (1 + Math.exp((Math.abs(x - way * 0.08) - 0.44) * 14)));
+    const far = new Pile(making, 0.42);
+    far.put(2, '#b3a472', [land(HALF, hill, 60)]).put(3, shift('#b3a472', 0.05), [land(HALF, (x) => hill(x) - 0.09 + 0.012 * Math.sin(x * 21), 60)]);
+    const up = new Pile(making, 0.4);
+    temple(up, way * 0.08, 0.33, 0.52, marble, pick(d, ['#b5523c', '#2f6a80', '#c99a3c']));
+    up.put(3, '#5f7348', [-0.36, -0.3, 0.33, 0.4, 0.47].map((x) => cypress(d, way * 0.08 + x, 0.26, between(d, 0.16, 0.24))));
+    const main = new Pile(making, 0.2);
+    const town = { floors: [1, 2], floor: 0.17, wide: [0.17, 0.25], chimney: false } as const;
+    street(main, ANCIENT, -0.92, -0.3, { ...town });
+    street(main, ANCIENT, 0.32, 0.92, { ...town });
+    main.put(1, '#4f6b44', [-0.84, -0.56, 0.5, 0.78, 0.86].map((x) => cypress(d, x, 0, between(d, 0.4, 0.58))));
+    // Steps up to the temple.
+    main.put(3, marble, count(6, (n) => box(0, n * 0.022, 0.5 - n * 0.045, 0.0235))).put(4, shift(marble, -0.08), count(6, (n) => box(0, n * 0.022 + 0.018, 0.5 - n * 0.045, 0.004)));
+    const near = new Pile(making, 0.05);
+    // Two pairs of columns, as the sides of the stage.
+    for (const k of [-1, 1]) {
+      for (const x of [0.62, 0.84]) column(near, k * x, 0, 0.5, 0.062, marble, 3);
+      near.put(5, marble, [box(k * 0.73, 0.5, 0.36, 0.05)]).put(6, shift(marble, 0.04), [box(k * 0.73, 0.546, 0.39, 0.018)]).put(6, '#b5603f', count(7, (n) => box(k * 0.73 + (n - 3) * 0.048, 0.512, 0.018, 0.024)));
+    }
+    if (d() < 0.6) near.put(7, '#5f7a45', ivy(d, way * 0.86, 0.55, 0.11, 0.2));
+    for (const k of [-1, 1]) {
+      const x = k * 0.45;
+      near.put(3, '#8a6a4a', [lathe(x, 0, [[0.03, 0], [0.008, 0.03], [0.008, 0.17], [0.036, 0.2], [0.04, 0.212]])]);
+      if (near.night) near.put(2, '#ffab45', [lathe(x, 0.205, [[0.02, 0], [0.028, 0.02], [0.012, 0.052], [0, 0.085]])], { part: `flame${k}`, tone: { top: '#ffb14a', glow: 1.5 }, move: { how: 'rock', far: 0.08, takes: 1.1 + (k > 0 ? 0.2 : 0), about: [x, 0.2] }, shine: { at: [x, 0.24], wide: 0.75, much: 0.6, colour: '#ff9f45' } });
+    }
+    const edge = new Pile(making, 0);
+    const jar = (x: number, h: number, c: string) => edge.put(3, c, [lathe(x, 0, [[h * 0.1, 0], [h * 0.14, h * 0.05], [h * 0.32, h * 0.42], [h * 0.3, h * 0.6], [h * 0.11, h * 0.74], [h * 0.1, h * 0.9], [h * 0.17, h]])]).put(2, c, [-1, 1].map((k) => rope([[x + k * h * 0.12, h * 0.9], [x + k * h * 0.31, h * 0.84], [x + k * h * 0.29, h * 0.6]], h * 0.055))).put(4, '#332a2c', [box(x, h * 0.44, h * 0.61, h * 0.035), box(x, h * 0.56, h * 0.58, h * 0.03)]);
+    jar(way * 0.72, 0.2, '#c0673f');
+    jar(way * 0.85, 0.14, '#d39a5c');
+    edge.put(1, '#6f8a52', [bush(d, -way * 0.8, 0.02, 0.1), bush(d, -way * 0.66, 0.01, 0.065, 7)]).put(4, marble, rubble(d, -way * 0.72, 0.22, 0.04, 5));
+    return {
+      layers: [heaven(making, { more: [range(making, 0.24, 0.46, '#7f93a0', 1.5)] }), far.layer(-0.49), up.layer(-0.46), main.layer(-0.29), near.layer(0.03), edge.layer(0.53)],
+      ground: ground(mood, '#d6c098', '#bda97f', 0.35, 'tiles'),
+      rows: rows(),
+      fire: glow(mood, 0, 0.42, 0.05, 0.5, '#ff9f4a'),
+    };
+  },
+};
+
+/** An arch with a point. */
+const ogive = (x: number, y: number, w: number, h: number): Ring => lathe(x, y, [[w / 2, 0], [w / 2, h - w * 0.85], ...line(7, (t) => [(w / 2) * Math.cos((t * Math.PI) / 2) ** 0.8, h - w * 0.85 * (1 - t ** 1.25)] as [number, number]).slice(1, -1), [0, h]]);
+/** An onion or a half ball on a drum, with a gold point. */
+function dome(p: Pile, x: number, y: number, r: number, colour: string, level = 4, onion = 0.12) {
+  const at = line(12, (t) => { const a = -0.25 + t * (Math.PI / 2 + 0.25); return [r * Math.cos(a) * (1 + (a < 0.5 ? onion * 0.4 : 0)), r * (0.25 + Math.sin(a) * (1 + onion))] as [number, number]; }).slice(0, -1);
+  const top = r * (1.3 + onion * 2.4);
+  p.put(level, p.open(colour, 0.5), [lathe(x, y, [...at, [0, top]])]);
+  p.put(level + 1, shift(colour, 0.07), [-0.5, 0, 0.5].map((k) => rope(line(7, (t) => [x + k * r * 1.1 * Math.cos(t * 1.45), y + r * (0.12 + 1.1 * Math.sin(t * 1.45))] as [number, number]), r * 0.05, r * 0.02)));
+  p.put(level + 1, '#d9a63f', [lathe(x, y + top - 0.012, [[0.005, 0], [0.005, 0.02], [0.012, 0.03], [0.004, 0.042], [0, 0.075]])]);
+}
+function minaret(p: Pile, x: number, y: number, high: number, colour: string, cap: string) {
+  const w = 0.021;
+  p.put(2, colour, [lathe(x, y, [[w * 1.3, 0], [w * 1.3, high * 0.16], [w, high * 0.18], [w * 0.92, high * 0.58], [w * 0.74, high * 0.6], [w * 0.7, high * 0.82]])]).put(3, shift(colour, 0.06), [0.58, 0.8].map((k) => lathe(x, y + high * k - 0.016, [[w * 0.9, 0], [w * 1.75, 0.014], [w * 1.75, 0.03]]))).put(4, cap, [lathe(x, y + high * 0.82, [[w * 0.98, 0], [w * 0.7, high * 0.06], [0, high * 0.18]])]);
+  p.lit([ogive(x, y + high * 0.67, 0.012, 0.045)], 3);
+}
+/** A roof that swings up at its corners. */
+const swoop = (x: number, y: number, wide: number, high: number, ridge = 0.3): Ring => { const w = wide / 2; return lathe(x, y, [[w * 0.62, 0], [w * 0.86, high * 0.04], [w * 1.0, high * 0.24], [w * 0.985, high * 0.34], ...line(6, (t) => [w * mix(0.9, ridge, t ** 0.62), high * mix(0.32, 1, t ** 1.35)] as [number, number]).slice(1)]); };
+/** Lanterns on a string. */
+function lanterns(p: Pile, a: Spot, b: Spot, deep: number, n: number, colour: string, level = 7) {
+  p.put(level, IRON, [rope(sag(a, b, deep), 0.004)]);
+  const all = sag(a, b, deep, n + 1).slice(1, -1);
+  p.lit(all.map(([x, y]) => circle(x, y - 0.034, 0.024, 16, 0.86)), level + 1, colour, { part: 'lanterns', tone: p.night ? { top: colour, low: '#ffb85a', high: a[1] + 0.1, glow: 1.25 } : p.mood.tone(colour), ...(p.night && { shine: { at: [all[0][0], all[0][1] - 0.03], wide: 0.6, much: 0.35, colour: '#ff9a55' } }) });
+  p.put(level + 1, '#d9a63f', all.flatMap(([x, y]) => [box(x, y - 0.014, 0.02, 0.006), box(x, y - 0.06, 0.02, 0.006), box(x, y - 0.075, 0.003, 0.016)]));
+}
+function domes(making: Making): Setting {
+  const { d, mood } = making;
+  const way = side(d);
+  const [sand, blue] = pick(d, [['#e6c896', '#2f8a90'], ['#ead8b4', '#3a6f9c'], ['#dcb083', '#4f9a86']]);
+  const far = new Pile(making, 0.42);
+  // The great mosque.
+  const x = way * 0.1;
+  const arches = [-0.21, -0.105, 0.105, 0.21].map((k) => ogive(x + k, 0.05, 0.062, 0.17));
+  far.put(0, '#3b3a4c', [box(x, 0, 0.56, 0.3)]).lit([box(x, 0, 0.14, 0.3), ...[-0.21, -0.105, 0.105, 0.21].map((k) => box(x + k, 0.045, 0.07, 0.18))], 1, '#ffbe62');
+  far.put(2, sand, [{ ring: box(x, 0, 0.58, 0.32), holes: arches }]).put(3, shift(sand, 0.05), [{ ring: box(x, 0, 0.19, 0.4), holes: [ogive(x, 0, 0.13, 0.3)] }, box(x, 0.31, 0.6, 0.014)]).put(4, blue, [{ ring: ogive(x, 0, 0.16, 0.34), holes: [ogive(x, 0, 0.13, 0.3)] }, box(x, 0.372, 0.17, 0.012)]);
+  far.put(1, sand, [box(x, 0.3, 0.32, 0.16), box(x - 0.215, 0.3, 0.1, 0.06), box(x + 0.215, 0.3, 0.1, 0.06)]).lit(count(5, (n) => ogive(x + (n - 2) * 0.055, 0.405, 0.022, 0.045)), 2);
+  dome(far, x, 0.45, 0.165, blue, 2);
+  dome(far, x - 0.215, 0.35, 0.052, blue, 3);
+  dome(far, x + 0.215, 0.35, 0.052, blue, 3);
+  for (const [k, h] of [[-0.35, 0.86], [0.35, 0.86], [-0.62, 0.62], [0.6, 0.66]]) minaret(far, x + k, 0, h, sand, blue);
+  const main = new Pile(making, 0.18);
+  const homes: Style = { walls: ['#e8cfa0', '#d69a68', '#f0e0c0', '#c98558'], roofs: [blue], trim: shift(sand, 0.08), doors: ['#2f6f78', '#8c3a2e', '#46507a'], tops: ['flat'], pane: 'round', shop: 0.4, shutters: 0.3 };
+  for (const k of [-1, 1]) street(main, homes, k > 0 ? 0.24 : -0.92, k > 0 ? 0.92 : -0.24, { floors: [1, 2], floor: 0.19, wide: [0.2, 0.28], chimney: false });
+  dome(main, -way * 0.74, 0.34, 0.085, '#d8b06a', 1);
+  dome(main, way * 0.52, 0.34, 0.065, blue, 1);
+  const near = new Pile(making, 0.05);
+  // A gate with a pointed arch on one side, palms on the other.
+  const gx = way * 0.75;
+  near.put(2, sand, [{ ring: battlement(gx - 0.17, gx + 0.17, 0.5, 0.026), holes: [ogive(gx, 0, 0.19, 0.38)] }]).put(3, blue, [{ ring: box(gx, 0, 0.27, 0.46), holes: [ogive(gx, 0, 0.21, 0.4)] }]).put(4, shift(sand, 0.08), [...count(7, (n) => star(gx + (n - 3) * 0.036, 0.432, 0.014, 4, 0.6)), ...[-1, 1].flatMap((k) => count(6, (n) => star(gx + k * 0.119, 0.05 + n * 0.062, 0.012, 4, 0.6)))]);
+  palm(near, -way * 0.72, 0.6);
+  palm(near, -way * 0.58, 0.44);
+  lanterns(near, [-0.58, 0.56], [0.58, 0.56], 0.05, 9, pick(d, ['#f0a03c', '#e2703a']));
+  const edge = new Pile(making, 0);
+  // Baskets of spices, and a rug.
+  for (const [n, c] of ['#d9552f', '#e5b23c', '#8c5a2c'].entries()) edge.put(2, c, [lathe(way * (0.62 + n * 0.115), 0.06, [[0.044, 0], [0, 0.05]])]).put(3, '#a87a4c', [lathe(way * (0.62 + n * 0.115), 0, [[0.036, 0], [0.05, 0.058], [0.05, 0.068]])]);
+  edge.put(2, '#5f8a5a', [bush(d, -way * 0.8, 0.09, 0.06, 7), bush(d, -way * 0.66, 0.08, 0.05, 7)]).put(3, blue, [lathe(-way * 0.8, 0, [[0.03, 0], [0.05, 0.05], [0.042, 0.085]]), lathe(-way * 0.66, 0, [[0.025, 0], [0.042, 0.04], [0.036, 0.07]])]);
+  return {
+    layers: [heaven(making, { clouds: 1, more: [range(making, 0.14, 0.3, '#b08c6a', 0.9)] }), far.layer(-0.48), main.layer(-0.28), near.layer(0.03), edge.layer(0.53)],
+    ground: ground(mood, '#d9b684', '#c49f70', 0.35, 'tiles'),
+    rows: rows(),
+    fire: glow(mood, 0, 0.42, 0.05, 0.5),
+  };
+}
+function palm(p: Pile, x: number, high: number, level = 3) {
+  const { d } = p;
+  const lean = between(d, -0.05, 0.05);
+  const top: Spot = [x + lean, high * 0.78];
+  p.put(level, '#8a6242', [rope(line(6, (t) => [x + lean * t * t, top[1] * t] as [number, number]), high * 0.055, high * 0.03)]);
+  const leaf = (a: number, long: number): Ring => {
+    const at = (t: number): Spot => [top[0] + Math.cos(a) * long * t, top[1] + Math.sin(a) * long * t - long * 0.62 * t * t];
+    return [...line(8, (t) => at(t) as unknown as [number, number]), ...line(8, (t) => { const [u, v] = at(1 - t); return [u, v - long * 0.17 * Math.sin((1 - t) * Math.PI) ** 0.7 * (0.75 + 0.25 * (Math.round(t * 8) % 2))] as [number, number]; }).slice(1, -1)];
+  };
+  const move: Motion = { how: 'rock', far: 0.03, takes: 5, about: [...top], after: x * 5 };
+  p.put(level + 1, '#4f7d4a', [-0.35, 0.5, 1.3, 2.0, 2.75, 3.45].map((a) => leaf(a, high * 0.36)), { part: `palm${x.toFixed(1)}`, move }).put(level + 2, '#6b9a55', [0.15, 0.95, 2.3, 3.05].map((a) => leaf(a, high * 0.32)), { part: `palm${x.toFixed(1)}`, move });
+}
+/** A pagoda: one roof above the other. */
+function pagoda(p: Pile, x: number, y: number, tiers: number, wide: number, floor: number, wall: string, tiled: string, beamed: string) {
+  const roof = p.open(tiled);
+  for (let n = 0; n < tiers; n++) {
+    const [w, foot] = [wide * (1 - n * 0.13), y + n * floor * 1.12];
+    const holes = [-0.25, 0, 0.25].map((k) => box(x + k * w * 0.92, foot + floor * 0.12, w * 0.17, floor * 0.42));
+    p.put(0, '#2d2530', [box(x, foot, w * 0.88, floor)]).lit(holes.filter(() => p.d() < 0.8).map((r) => box((r[0][0] + r[1][0]) / 2, foot + floor * 0.11, w * 0.18, floor * 0.45)));
+    p.put(2, wall, [{ ring: box(x, foot, w * 0.94, floor * 1.05), holes }]).put(3, beamed, [...[-0.46, -0.125, 0.125, 0.46].map((k) => box(x + k * w, foot, 0.011, floor * 0.66)), box(x, foot + floor * 0.6, w * 0.98, 0.012), box(x, foot + floor * 0.04, w * 1.04, 0.012)]);
+    p.put(4, roof, [swoop(x, foot + floor * 0.66, w * 1.62, floor * 0.52, 0.5)]).put(5, shift(roof, 0.07), [rope(line(10, (t) => { const u = (t - 0.5) * 2; return [x + u * w * 0.8, foot + floor * (0.68 + 0.14 * Math.abs(u) ** 3)] as [number, number]; }), 0.008)]);
+  }
+  const top = y + tiers * floor * 1.12;
+  p.put(5, '#d9a63f', [lathe(x, top, [[0.012, 0], [0.004, 0.02], [0.012, 0.035], [0.003, 0.05], [0.009, 0.066], [0, 0.12]])]);
+}
+function pagodas(making: Making): Setting {
+  const { d, mood } = making;
+  const way = side(d);
+  const [roof, red] = pick(d, [['#3f5a66', '#b8402f'], ['#4a4a5e', '#c25a35'], ['#3f6358', '#a8392f']]);
+  const cream = '#f1e4c8';
+  const hall = (p: Pile, x: number, wide: number, floor: number, y = 0, tiers = 1) => pagoda(p, x, y, tiers, wide, floor, cream, roof, red);
+  const far = new Pile(making, 0.46);
+  far.put(6, '#7f9668', [land(HALF, (x) => 0.07 + 0.03 * Math.sin(x * 4 + way))]);
+  pagoda(far, way * 0.24, 0.05, 5, 0.25, 0.135, cream, roof, red);
+  hall(far, -way * 0.22, 0.24, 0.17, 0.05);
+  hall(far, -way * 0.66, 0.2, 0.14, 0.05, 2);
+  hall(far, way * 0.7, 0.22, 0.17, 0.05);
+  const pink = pick(d, ['#e8a0ae', '#f0b9b4', '#d9823f']);
+  const main = new Pile(making, 0.18);
+  hall(main, -way * 0.6, 0.38, 0.26);
+  hall(main, way * 0.68, 0.3, 0.2, 0, 2);
+  tree(main, -way * 0.2, 0, 0.44, pink, 6);
+  const near = new Pile(making, 0.05);
+  // A red gate over the way in, and an old tree in blossom.
+  tree(near, -way * 0.78, 0, 0.66, pink, 3);
+  const gx = way * 0.72;
+  near.put(3, red, [lathe(gx - 0.12, 0, [[0.019, 0], [0.015, 0.4]]), lathe(gx + 0.12, 0, [[0.019, 0], [0.015, 0.4]]), box(gx, 0.31, 0.32, 0.024)]).put(4, red, [box(gx, 0.33, 0.026, 0.075)]).put(5, roof, [[[gx - 0.2, 0.44], ...line(10, (t) => { const u = (t - 0.5) * 2; return [gx + u * 0.17, 0.397 + 0.02 * u * u] as [number, number]; }), [gx + 0.2, 0.44], ...line(10, (t) => { const u = (0.5 - t) * 2; return [gx + u * 0.21, 0.428 + 0.03 * u * u] as [number, number]; })]]);
+  lanterns(near, [-0.6, 0.55], [0.56, 0.55], 0.05, 9, '#e2482f');
+  const edge = new Pile(making, 0);
+  // A stone lantern, a pine that was cut into shape, and bamboo.
+  const lx = way * 0.7;
+  edge.put(3, '#a8a294', [lathe(lx, 0, [[0.045, 0], [0.045, 0.018], [0.018, 0.03], [0.018, 0.09], [0.04, 0.1], [0.04, 0.112]]), { ring: box(lx, 0.11, 0.06, 0.055), holes: [box(lx, 0.12, 0.034, 0.036)] }, swoop(lx, 0.158, 0.13, 0.05, 0.12), circle(lx, 0.212, 0.01, 10)]).lit([box(lx, 0.116, 0.044, 0.044)], 2, '#ffc566', { part: 'stone', ...(edge.night && { shine: { at: [lx, 0.14], wide: 0.6, much: 0.55, colour: '#ffb75e' } }) });
+  edge.put(2, '#6b8a4c', [...count(3, (n) => bush(d, way * 0.85 + (n - 1) * 0.045, 0.02 + (n % 2) * 0.03, 0.05, 7))]);
+  edge.put(2, '#5f8a50', count(6, (n) => rope([[-way * (0.62 + n * 0.05), 0], [-way * (0.615 + n * 0.052), between(d, 0.16, 0.27)]], 0.011, 0.007))).put(3, '#7fa65c', count(12, (n) => { const [x, y] = [-way * (0.61 + (n % 6) * 0.052), between(d, 0.07, 0.24)]; const k = n % 2 ? 1 : -1; return [[x, y], [x + k * 0.03, y + 0.022], [x + k * 0.066, y + 0.006], [x + k * 0.03, y + 0.006]] as Spot[]; }));
+  return {
+    layers: [heaven(making, { clouds: 2, more: [range(making, 0.3, 0.62, '#6f8a96', 2)] }), far.layer(-0.47), main.layer(-0.27), near.layer(0.04), edge.layer(0.53)],
+    ground: ground(mood, '#c9b794', '#a5a67e', 0.35, 'tiles'),
+    rows: rows(),
+    falls: mood.falls ?? (mood.dark < 0.3 && pink !== '#d9823f' ? 'petals' : undefined),
+    fire: glow(mood, 0, 0.42, 0.05, 0.5, '#ff8f4a'),
+  };
+}
+const easternCity: Place = {
+  when: 'a city in the East: domes and minarets, or pagodas and lanterns; a bazaar',
+  make: (making) => (making.d() < 0.5 ? domes(making) : pagodas(making)),
+};
+
+/** A palace on the water: rows of pointed windows with balconies. */
+function palace(p: Pile, x: number, wide: number, floors: number, floor: number, wall: string, y: number) {
+  const { d } = p;
+  const pale = '#f6ead0';
+  const n = Math.max(3, Math.round(wide / 0.062));
+  const step = (wide - 0.03) / n;
+  const [holes, frames]: [Ring[], Outline[]] = [[], []];
+  p.put(0, GLASS, [box(x, y, wide - 0.02, floors * floor - 0.01)]);
+  for (let f = 0; f < floors; f++)
+    for (let c = 0; c < n; c++) {
+      const [cx, cy] = [x - wide / 2 + 0.015 + (c + 0.5) * step, y + f * floor + (f ? 0.036 : 0)];
+      const door = f === 0 && c === Math.floor(n / 2);
+      if (f === 0 && !door && c % 2) continue;
+      const [w, h] = [step * (door ? 0.85 : 0.6), floor * (door ? 0.8 : 0.66)];
+      const hole = ogive(cx, cy + (f || door ? 0 : floor * 0.2), w, h * (f || door ? 1 : 0.75));
+      holes.push(hole);
+      frames.push({ ring: ogive(cx, hole[0][1] - 0.001, w * 1.42, h * (f || door ? 1 : 0.75) + w * 0.26), holes: [hole] });
+      if (d() < (p.night ? 0.66 : 0.25)) p.lit([box(cx, hole[0][1], w * 1.15, h * (f || door ? 1 : 0.75))]);
+    }
+  p.put(2, wall, [{ ring: box(x, y, wide, floors * floor), holes }]).put(3, pale, frames);
+  for (let f = 1; f < floors; f++) p.put(4, pale, [box(x, y + f * floor + 0.008, wide * 0.8, 0.007), box(x, y + f * floor + 0.034, wide * 0.8, 0.006), ...count(Math.round(wide / 0.02), (k) => box(x - wide * 0.38 + (k * wide * 0.76) / (Math.round(wide / 0.02) - 1), y + f * floor + 0.012, 0.005, 0.024))]);
+  const top = y + floors * floor;
+  p.put(4, pale, [box(x, top - 0.012, wide + 0.016, 0.018)]);
+  if (d() < 0.5) p.put(3, pale, count(n * 2, (k) => lathe(x - wide / 2 + ((k + 0.5) * wide) / (n * 2), top, [[0.011, 0], [0.004, 0.014], [0.008, 0.022], [0, 0.042]])));
+  else p.put(3, '#b5583c', [[[x - wide / 2 - 0.012, top], [x + wide / 2 + 0.012, top], [x + wide * 0.4, top + 0.055], [x - wide * 0.4, top + 0.055]]]);
+}
+/** A gondola, with its comb of iron at the bow. */
+function gondola(p: Pile, x: number, y: number, long: number, way: number) {
+  const at = (u: number, v: number): Spot => [x + way * u * long, y + v * long];
+  const more = { part: 'gondola', move: { how: 'rock', far: 0.03, takes: 5, about: [x, y] } satisfies Motion as Motion };
+  const under = line(12, (t) => at(-0.5 + t * 0.98, 0.075 * Math.abs(2 * t - 1) ** 2.4 * 2.2) as unknown as [number, number]);
+  const over = line(12, (t) => at(0.5 - t, 0.075 + 0.085 * Math.abs(1 - 2 * t) ** 3 * 2) as unknown as [number, number]);
+  p.put(3, '#26242e', [[...under, ...over], [at(0.47, 0.2), at(0.52, 0.22), at(0.55, 0.36), at(0.5, 0.33), at(0.47, 0.26)], beam(at(-0.3, 0.1), at(0.02, -0.03), 0.006)], more);
+  p.put(4, '#d9a63f', [rope(line(8, (t) => at(-0.4 + t * 0.8, 0.075 + 0.09 * Math.abs(2 * t - 1) ** 3) as unknown as [number, number]), 0.006)], more).put(2, '#b8392f', [[at(-0.12, 0.07), at(0.1, 0.07), at(0.1, 0.13), at(-0.06, 0.13), at(-0.12, 0.2)]], more);
+}
+const CANAL: Style = { walls: ['#8f4a3b', '#c9805a', '#4f5a62', '#e6d3ae', '#6f3f3a', '#a8623f'], roofs: ['#54515a', '#8f4334'], trim: '#f4e9d0', doors: ['#23404a', '#2c4636', '#6e2430'], tops: ['neck', 'step', 'bell', 'neck', 'step', 'bell'], pane: 'cross', shutters: 0.15 };
+/** What is the same in both: water between the houses and a quay in front, where people walk. */
+function onWater(making: Making, back: Layer[], boats: Pile, near: Pile, edge: Pile, colour: string, stone: string): Setting {
+  const { mood } = making;
+  const quay = new Pile(making, 0.05);
+  blocks(quay, -0.93, 0.93, 0.055, stone);
+  return {
+    layers: [...back, water(making, -0.27, 0.07, colour, 0.24, 0), boats.layer(-0.21, 79, -1), water(making, -0.145, 0.07, shift(colour, 0.03), 0.14, 1.4), water(making, -0.045, 0.055, shift(colour, 0.06), 0.06, 2.6), quay.layer(0.02, 80), near.layer(0.07), edge.layer(0.53)],
+    ground: ground(mood, '#c3b094', shift(colour, -0.02), 0.2, 'stones', true),
+    rows: rows({ back: { z: -0.03, tall: 0.24, far: 0.1 }, middle: { z: 0.1 }, front: { z: 0.31 } }),
+    fire: glow(mood, 0, 0.42, 0.0, 0.5),
+  };
+}
+function venice(making: Making): Setting {
+  const { d } = making;
+  const way = side(d);
+  const rose = ['#d98e76', '#e8c088', '#c9695a', '#f0dcb8', '#dba45e'];
+  const far = new Pile(making, 0.5);
+  // The bell tower, and the white church with its great dome.
+  const [bx, cx] = [-way * 0.2, way * 0.2];
+  far.put(2, '#c0694f', [box(bx, 0, 0.1, 0.66)]).put(3, '#f3e6cc', [box(bx, 0.65, 0.115, 0.014), { ring: box(bx, 0.66, 0.1, 0.1), holes: [-0.027, 0, 0.027].map((k) => arch(bx + k, 0.672, 0.018, 0.07, 6)) }, box(bx, 0.758, 0.118, 0.014)]).put(4, '#5f8a80', [lathe(bx, 0.77, [[0.055, 0], [0, 0.2]])]).lit([box(bx, 0.665, 0.085, 0.09)]).put(5, '#d9a63f', [box(bx, 0.96, 0.006, 0.045)]).put(3, shift('#c0694f', -0.06), [box(bx - 0.022, 0.1, 0.008, 0.52), box(bx + 0.022, 0.1, 0.008, 0.52)]);
+  far.put(2, '#f3e8d2', [box(cx, 0, 0.34, 0.27), box(cx, 0.26, 0.2, 0.12)]).lit(count(5, (n) => arch(cx + (n - 2) * 0.038, 0.29, 0.018, 0.06, 6)), 3).put(3, '#fffaf0', [box(cx, 0.265, 0.37, 0.013), box(cx, 0.375, 0.22, 0.012), { ring: arch(cx, 0, 0.16, 0.24, 12), holes: [arch(cx, 0, 0.12, 0.21, 12)] }]);
+  dome(far, cx, 0.37, 0.1, '#a9bcc0', 4, 0.05);
+  dome(far, cx + way * 0.15, 0.27, 0.045, '#a9bcc0', 3, 0.05);
+  const main = new Pile(making, 0.22);
+  const sides = (from: number, to: number) => { for (let x = from; x < to - 0.1; ) { const w = Math.min(to - x, between(d, 0.24, 0.32)); const all = to - x - w < 0.14 ? to - x : w; palace(main, x + all / 2, all - 0.008, d() < 0.55 ? 3 : 2, between(d, 0.165, 0.185), main.other(rose), 0.03); x += all; } };
+  sides(-0.92, -0.3);
+  sides(0.34, 0.92);
+  main.put(1, '#5f7a4c', [bush(d, 0.0, 0.05, 0.13, 9, 0.8), cypress(d, -0.24, 0.02, 0.34), cypress(d, 0.27, 0.02, 0.28)]);
+  const boats = new Pile(making, 0.14);
+  gondola(boats, way * 0.22, 0.045, 0.52, -way);
+  const poles = (p: Pile, all: readonly (readonly [number, number])[], colour: string) => all.forEach(([x, h]) => p.put(3, '#f6ead0', [box(x, 0, 0.024, h)]).put(4, colour, count(Math.floor(h / 0.05), (n): Ring => [[x - 0.012, n * 0.05 + 0.006], [x + 0.012, n * 0.05 + 0.024], [x + 0.012, n * 0.05 + 0.048], [x - 0.012, n * 0.05 + 0.03]])).put(5, '#d9a63f', [circle(x, h + 0.008, 0.015, 12)]));
+  poles(boats, [[-way * 0.32, 0.27], [-way * 0.4, 0.22], [way * 0.68, 0.25]], '#2f5f8a');
+  const near = new Pile(making, 0.04);
+  lamps(near, [-0.66, 0.66], 0.48);
+  const edge = new Pile(making, 0);
+  poles(edge, [[way * 0.84, 0.26], [way * 0.74, 0.2]], '#b8392f');
+  edge.put(3, '#c0673f', [lathe(-way * 0.78, 0, [[0.05, 0], [0.066, 0.07], [0.072, 0.075], [0.072, 0.09]])]).put(2, '#5f7f4c', [bush(d, -way * 0.78, 0.13, 0.075)]).put(3, '#e2707e', count(7, (n) => circle(-way * 0.78 + between(d, -0.055, 0.055), 0.12 + between(d, -0.02, 0.06), 0.012 + (n % 2) * 0.003, 9)));
+  return onWater(making, [heaven(making, { clouds: 2 }), far.layer(-0.49), main.layer(-0.34)], boats, near, edge, pick(d, ['#3f8f94', '#4a8f86']), '#d9c8ab');
+}
+function amsterdam(making: Making): Setting {
+  const { d } = making;
+  const way = side(d);
+  const far = new Pile(making, 0.52);
+  street(far, CANAL, -0.9, 0.9, { floors: [3, 4], floor: 0.145, wide: [0.13, 0.18], fine: false });
+  church(far, way * 0.12, 0.16, 0.86, '#c9a487', '#5f7a78', way);
+  const main = new Pile(making, 0.24);
+  const narrow = { floors: [3, 3], floor: 0.165, wide: [0.17, 0.215], y: () => 0.03, chimney: false } as const;
+  street(main, CANAL, -0.92, -0.26, narrow);
+  street(main, CANAL, 0.28, 0.92, narrow);
+  // A bridge with arches, and light in them.
+  const boats = new Pile(making, 0.14);
+  const deck = (x: number) => 0.1 + 0.075 * Math.cos((x * Math.PI) / 1.0);
+  const spans = [-0.25, 0, 0.25].map((x) => arch(x, 0.0, x ? 0.17 : 0.2, x ? 0.105 : 0.135, 14));
+  const profile = (up: number, half = 0.5): Ring => [[-half, 0], [half, 0], ...line(20, (t) => [half - t * 2 * half, deck(half - t * 2 * half) + up] as [number, number])];
+  boats.put(2, '#9a5442', [{ ring: profile(0.012), holes: spans }]).put(3, '#efe0c0', [...spans.map((r, n) => { const [x, w, h] = [(n - 1) * 0.25, n === 1 ? 0.235 : 0.2, n === 1 ? 0.153 : 0.121]; return { ring: arch(x, 0, w, h, 14), holes: [r] }; }), rope(line(20, (t) => [-0.5 + t, deck(-0.5 + t) + 0.014] as [number, number]), 0.012)]);
+  boats.put(3, IRON, [rope(line(20, (t) => [-0.5 + t, deck(-0.5 + t) + 0.07] as [number, number]), 0.006), ...count(17, (n) => box(-0.48 + n * 0.06, deck(-0.48 + n * 0.06) + 0.01, 0.005, 0.06))]);
+  // Little lamps along the arches, as on winter nights.
+  if (boats.night) boats.lit(spans.flatMap((r) => r.slice(2).filter((_, n) => n % 2 === 0).map(([x, y]) => circle(x, y, 0.0075, 8))), 4, '#ffe0a0');
+  const boat = (x: number, long: number, colour: string) => {
+    const more = { part: 'boats', move: { how: 'rock', far: 0.014, takes: 5.5, about: [0, 0.02] } satisfies Motion as Motion };
+    boats.put(5, colour, [[[x - long / 2, 0.075], [x - long * 0.44, 0.0], [x + long * 0.42, 0.0], [x + long / 2, 0.085]]], more).put(6, CREAM, [[[x - long / 2, 0.066], [x + long * 0.495, 0.074], [x + long / 2, 0.088], [x - long / 2, 0.08]]], more).put(4, '#a8764a', [box(x - long * 0.08, 0.07, long * 0.46, 0.052)], more).lit(count(3, (n) => box(x - long * 0.08 + (n - 1) * long * 0.13, 0.085, long * 0.07, 0.022)), 5, LAMP, more);
+  };
+  boat(way * 0.68, 0.38, '#2f5a62');
+  boat(-way * 0.72, 0.3, '#8c3a2e');
+  const near = new Pile(making, 0.04);
+  const green = pick(d, ['#7f9a4c', '#c9833a', '#8f9f52']);
+  tree(near, way * 0.75, 0, 0.6, green, 3);
+  tree(near, -way * 0.78, 0, 0.5, green, 3);
+  lamps(near, [-way * 0.56], 0.44);
+  const edge = new Pile(making, 0);
+  // A bicycle against the railing.
+  const bx = way * 0.74;
+  const wheel = (x: number): Outline => ({ ring: circle(x, 0.055, 0.055, 26), holes: [circle(x, 0.055, 0.047, 24)] });
+  const rail = (k: number) => [box(k * 0.75, 0.15, 0.36, 0.011), ...count(4, (n) => lathe(k * (0.58 + n * 0.113), 0, [[0.009, 0], [0.009, 0.15], [0.014, 0.165], [0, 0.182]])), box(k * 0.75, 0.075, 0.36, 0.006)];
+  edge.put(2, '#3a5a50', [...rail(1), ...rail(-1)]).put(4, '#24242e', [wheel(bx - 0.08), wheel(bx + 0.085)]);
+  const [saddle, front, pedal, hub, fork]: Spot[] = [[bx - 0.028, 0.125], [bx + 0.06, 0.128], [bx, 0.05], [bx - 0.08, 0.055], [bx + 0.085, 0.055]];
+  edge.put(5, pick(d, ['#b8392f', '#2f6f74', '#24242e']), [beam(saddle, pedal, 0.009), beam([bx - 0.02, 0.112], front, 0.009), beam(pedal, front, 0.009), beam(pedal, hub, 0.008), beam(saddle, hub, 0.007), beam([bx + 0.055, 0.155], fork, 0.008)]).put(6, IRON, [box(bx - 0.032, 0.128, 0.044, 0.011), beam([bx + 0.055, 0.155], [bx + 0.022, 0.163], 0.008), ...count(4, (n) => box(bx - 0.08 + (n % 2) * 0.165, 0.055, 0.0025, 0.0025)), circle(...pedal, 0.013, 12)]);
+  edge.put(3, '#b98656', [box(-bx, 0.075, 0.19, 0.045)]).put(2, '#5f8a4c', [bush(d, -bx, 0.13, 0.06, 9, 0.6)]).put(4, pick(d, ['#e0503f', '#f0b83f', '#e68aa0']), count(7, (n) => lathe(-bx + (n - 3) * 0.026, 0.135 + (n % 2) * 0.018, [[0.006, 0], [0.011, 0.012], [0.009, 0.024], [0, 0.017]])));
+  return onWater(making, [heaven(making, { clouds: 1 }), far.layer(-0.48), main.layer(-0.34)], boats, near, edge, pick(d, ['#4a7f86', '#4f7a72']), '#a98672');
+}
+const canal: Place = {
+  when: 'a city on the water: canals, boats, bridges, Venice or Amsterdam',
+  make: (making) => (making.d() < 0.5 ? venice(making) : amsterdam(making)),
+};
+
+const bridge: Place = {
+  when: 'a great bridge over a wide river, with a town on the far bank; a crossing, a parting',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const hung = d() < 0.5;
+    const river = pick(d, ['#2f7f9f', '#2f8590', '#3f7a9a']);
+    const far = new Pile(making, 0.68);
+    const bank: Style = { ...(hung ? TERRACE : VILLAGE), shop: 0 };
+    street(far, bank, -0.9, 0.9, { floors: [1, 3], floor: 0.12, wide: [0.13, 0.21], y: () => 0.05, fine: false });
+    church(far, -way * 0.2, 0.05, 0.72, '#dcc6a2', '#5f7f7c', way);
+    dome(far, way * 0.42, 0.36, 0.085, '#6f9a92', 1);
+    far.put(1, '#dcc6a2', [box(way * 0.42, 0.05, 0.16, 0.33)]).put(6, '#8f8f7c', [box(0, 0, 1.84, 0.062)]);
+    const span = new Pile(making, 0.17);
+    const deck = hung ? 0.25 : 0.2;
+    if (hung) {
+      // Two towers of stone with pointed arches, and cables like a harp.
+      const stone = pick(d, ['#b58f72', '#a9a092', '#a8674f']);
+      const [tx, high] = [0.5, 0.82];
+      for (const k of [-1, 1]) {
+        const x = k * tx;
+        const gates = [-1, 1].map((q) => ogive(x + q * 0.045, deck + 0.02, 0.06, 0.32));
+        span.put(3, stone, [{ ring: lathe(x, 0, [[0.125, 0], [0.125, 0.08], [0.11, 0.09], [0.105, high]]), holes: gates }]).put(4, shift(stone, 0.06), [box(x, high - 0.045, 0.235, 0.018), box(x, high - 0.004, 0.25, 0.026), box(x, 0.075, 0.262, 0.018), ...gates.map((g, n) => ({ ring: ogive(x + (n ? 0.045 : -0.045), deck + 0.02, 0.076, 0.337), holes: [g] }))]);
+        pennant(span, x, high + 0.02, '#b8392f', 0.8);
+      }
+      const low = deck + 0.055;
+      const cables = [sag([-tx, high], [tx, high], high - low, 26), sag([tx, high], [1.42, high], high - low, 26).filter(([x]) => x < 0.925), sag([-1.42, high], [-tx, high], high - low, 26).filter(([x]) => x > -0.925)];
+      span.put(5, '#5a4a48', [...cables.map((c) => rope(c, 0.011)), ...cables.flatMap((c) => c.slice(1).filter(([x, y]) => y > low + 0.01 && Math.abs(Math.abs(x) - tx) > 0.1).map(([x, y]) => box(x, deck, 0.003, y - deck)))]);
+      span.put(6, '#7a4a3e', [box(0, deck - 0.03, 1.86, 0.035)]).put(7, '#d9b98c', [box(0, deck - 0.002, 1.86, 0.008), box(0, deck + 0.035, 1.86, 0.005), ...count(47, (n) => box(-0.92 + n * 0.04, deck, 0.0035, 0.036))]);
+      span.put(5, '#5a4a48', count(23, (n): Ring => (n % 2 ? beam([-0.9 + n * 0.08, deck - 0.062], [-0.82 + n * 0.08, deck - 0.03], 0.005) : beam([-0.9 + n * 0.08, deck - 0.03], [-0.82 + n * 0.08, deck - 0.062], 0.005)))).put(5, '#7a4a3e', [box(0, deck - 0.067, 1.86, 0.008)]);
+      if (span.night) span.lit(cables.flat().filter((_, n) => n % 2 === 0).map(([x, y]) => circle(x, y, 0.0075, 8)), 7, '#ffe6b0');
+    } else {
+      // Old arches of stone, with a tower at either end.
+      const stone = pick(d, ['#c2aa86', '#b59a80', '#b0a592']);
+      const n = 5;
+      const w = 1.86 / n;
+      const holes = count(n, (k) => arch((k - (n - 1) / 2) * w, 0, w * 0.76, deck - 0.035, 18));
+      span.put(3, stone, [{ ring: box(0, 0, 1.86, deck + 0.012), holes }]).put(4, shift(stone, 0.06), [box(0, deck + 0.004, 1.86, 0.016), ...holes.map((h, k) => ({ ring: arch((k - (n - 1) / 2) * w, 0, w * 0.84, deck - 0.02, 18), holes: [h] }))]);
+      span.put(5, shift(stone, -0.05), count(n - 1, (k) => lathe((k - (n - 2) / 2) * w, 0, [[0.05, 0], [0.05, 0.055], [0.022, 0.1], [0.022, deck + 0.014]])));
+      span.put(2, shift(stone, -0.03), [battlement(-0.93, 0.93, deck + 0.04, 0.0145, deck)]);
+      for (const k of [-1, 1]) {
+        const x = k * 0.72;
+        const gate = ogive(x, deck + 0.01, 0.085, 0.14);
+        span.put(0, '#3a2f35', [box(x, deck, 0.1, 0.16)]).put(3, stone, [{ ring: box(x, deck, 0.17, 0.34), holes: [gate, arch(x - 0.035, deck + 0.21, 0.026, 0.06, 6), arch(x + 0.035, deck + 0.21, 0.026, 0.06, 6)] }]).lit([box(x, deck + 0.2, 0.12, 0.08)], 1);
+        span.put(4, shift(stone, 0.06), [box(x, deck + 0.17, 0.185, 0.012), box(x, deck + 0.335, 0.2, 0.018)]).put(4, '#5a4f5c', [lathe(x, deck + 0.352, [[0.105, 0], [0.05, 0.13], [0.03, 0.14], [0, 0.26]]), ...[-1, 1].map((q) => lathe(x + q * 0.085, deck + 0.335, [[0.018, 0], [0, 0.085]]))]);
+      }
+      lamps(span, [-0.37, -0.02, 0.33].map((x) => x + 0.02), 0.2, deck + 0.012);
+    }
+    // Somebody crosses, slowly.
+    const cart = new Pile(making, 0.2);
+    const cross = { part: 'cart', move: { how: 'drift', far: 0.23, takes: 40, after: d() * 40 } satisfies Motion as Motion };
+    const cx = way * 0.46; // on one page: a card can't drive over the crease
+    if (hung) cart.put(3, '#b8392f', [{ ring: box(cx, deck + 0.012, 0.19, 0.085), holes: count(5, (n) => box(cx + (n - 2) * 0.034, deck + 0.05, 0.024, 0.03)) }], cross).put(4, CREAM, [box(cx, deck + 0.036, 0.192, 0.007), box(cx, deck + 0.094, 0.2, 0.009)], cross).lit([box(cx, deck + 0.046, 0.175, 0.038)], 2, LAMP, cross).put(4, IRON, [-0.055, 0.055].map((x) => circle(cx + x, deck + 0.013, 0.013, 12)), cross);
+    else cart.put(3, '#7a4a34', [[[cx - 0.06, deck + 0.05], [cx + 0.06, deck + 0.05], [cx + 0.07, deck + 0.085], [cx - 0.07, deck + 0.085]]], cross).put(2, '#d9b968', [hay(cx, deck + 0.08, 0.13)], cross).put(4, IRON, [{ ring: circle(cx, deck + 0.036, 0.03, 18), holes: [circle(cx, deck + 0.036, 0.023, 16)] }, box(cx, deck + 0.01, 0.004, 0.05), box(cx, deck + 0.034, 0.05, 0.004), beam([cx + 0.06, deck + 0.055], [cx + 0.12, deck + 0.05], 0.005)], cross).put(3, '#3f3036', [HORSE.map(([x, y]) => [cx + 0.16 + x * 0.115, deck + 0.012 + y * 0.115] as Spot)], cross);
+    const near = new Pile(making, 0.05);
+    near.put(2, '#7f9555', [land(HALF, (x) => 0.03 + 0.1 * Math.max(0, Math.abs(x) - 0.45))]).put(3, '#8a9a5a', count(40, (n) => { const x = (n % 2 ? 1 : -1) * between(d, 0.5, 0.91); return [[x - 0.007, 0.03], [x + 0.007, 0.03], [x + between(d, -0.02, 0.02), between(d, 0.09, 0.17)]] as Spot[]; }));
+    tree(near, way * 0.8, 0.04, 0.5, '#7b9650', 4);
+    const edge = new Pile(making, 0);
+    for (const k of [-1, 1]) blocks(edge, k > 0 ? 0.54 : -0.92, k > 0 ? 0.92 : -0.54, 0.09, '#b0a48e');
+    edge.put(1, '#5f8042', [bush(d, -way * 0.84, 0.1, 0.075), bush(d, way * 0.7, 0.08, 0.06)]);
+    lamps(edge, [-way * 0.66], 0.44);
+    const boat = new Pile(making, 0.1);
+    sloop(boat, way * 0.2, 0.03, 0.3, way);
+    return {
+      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 1 : 3, more: [range(making, 0.2, 0.42, '#7f9486')] }), far.layer(-0.5), water(making, -0.39, 0.06, river, 0.36, 0), cart.layer(-0.29, 81), span.layer(-0.27, 81), water(making, -0.2, 0.07, river, 0.2, 1.3), boat.layer(-0.14, 80, -1), water(making, -0.09, 0.07, shift(river, 0.03), 0.1, 2.2), water(making, -0.0, 0.055, shift(river, 0.07), 0.04, 3.1), near.layer(0.07, 80), edge.layer(0.53)],
+      ground: ground(mood, '#a3a468', river, 0.25, 'grass', true),
+      rows: rows({ back: { z: -0.045, on: () => 0.03, tall: 0.24 }, middle: { z: 0.12 }, front: { z: 0.31 }, air: { on: () => 0.95 } }),
+      fire: glow(mood, 0, 0.42, 0.08, 0.4),
+    };
+  },
+};
+/** A load of hay. */
+const hay = (x: number, y: number, wide: number): Ring => line(16, (t) => [x + (0.5 - t) * wide, y + wide * 0.42 * Math.sin(t * Math.PI) ** 0.6 * (0.9 + 0.1 * Math.abs(Math.sin(t * 16)))]);
+/** A horse that walks to the right, one high. */
+const HORSE: readonly Spot[] = [[-0.42, 0], [-0.34, 0], [-0.32, 0.24], [-0.24, 0.4], [0.14, 0.4], [0.16, 0.2], [0.22, 0], [0.3, 0], [0.26, 0.24], [0.28, 0.46], [0.36, 0.62], [0.44, 0.76], [0.56, 0.68], [0.62, 0.74], [0.5, 0.92], [0.42, 0.98], [0.4, 1.04], [0.36, 0.96], [0.2, 0.76], [0.1, 0.68], [-0.28, 0.7], [-0.4, 0.62], [-0.48, 0.3], [-0.52, 0.32], [-0.46, 0.66], [-0.42, 0.42], [-0.46, 0.24]];
+/** A small boat with one sail. */
+function sloop(p: Pile, x: number, y: number, size: number, way: number) {
+  const at = (...all: Spot[]): Ring => all.map(([u, v]) => [x + way * u * size, y + v * size]);
+  const more = { part: 'sloop', move: { how: 'rock', far: 0.04, takes: 4.6, about: [x, y] } satisfies Motion as Motion };
+  p.put(3, '#a8432f', [at([-0.42, 0.16], [-0.32, 0], [0.32, 0], [0.5, 0.19])], more).put(4, CREAM, [at([-0.42, 0.15], [0.48, 0.175], [0.5, 0.2], [-0.43, 0.18])], more).put(1, '#5a4032', [at([-0.012, 0.1], [0.012, 0.1], [0.01, 1.12], [-0.01, 1.12])], more).put(2, '#f3e6c8', [at([-0.03, 0.28], [-0.03, 1.08], [-0.2, 0.75], [-0.42, 0.26]), at([0.04, 0.25], [0.42, 0.24], [0.26, 0.55], [0.04, 0.95])], more);
+}
+
+export const TOWN: Record<string, Place> = {
+  village, 'old street': oldStreet, city, market, castle, harbour, station, suburb, 'small town': smallTown, 'african village': africanVillage, factory, ruins, 'ancient city': ancientCity, 'eastern city': easternCity, canal, bridge,
+};
