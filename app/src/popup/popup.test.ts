@@ -82,6 +82,13 @@ describe('words', () => {
   });
 });
 
+it('puts no house inside a room', () => {
+  const parts = (place: string) => compose({ place, things: [{ what: 'house' }, { what: 'cake' }], say: '' }, 'b1').layers.flatMap((l) => l.cards.map((c) => c.part ?? ''));
+  expect(parts('parlour').some((p) => p.startsWith('house'))).toBe(false);
+  expect(parts('parlour').some((p) => p.startsWith('cake'))).toBe(true);
+  expect(parts('road').some((p) => p.startsWith('house'))).toBe(true);
+});
+
 describe('somebody', () => {
   const hair = (d: string) => figureOf('man', { does: 'standing' }, dice(d), dice('now')).leaves.map((l) => [l.colour, l.shapes.length].join()).join(' ');
   it('is known again by their name on the next page, and the next man is another man', () => {

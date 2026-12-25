@@ -121,7 +121,8 @@ each other: each in another place, or at the least at another time of day.
 
 "things" are one to three things that belong to this very scene. They stand, lie, fly or grow \
 there as they really are: no signs or symbols, no part of a body, not what stands in such a place \
-anyway, like a bed in a bedroom, and not what somebody holds or sits on. Take them from this list:
+anyway, like a bed in a bedroom, no building inside a room, and not what somebody holds or sits \
+on. Take them from this list:
 {things}
 
 "people" are one to three people who are there and have to do with each other. When a book isn't a \

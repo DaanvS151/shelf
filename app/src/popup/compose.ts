@@ -51,6 +51,8 @@ const HAS: Record<string, string[]> = {
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
 const SHORES = new Set(['river', 'coast', 'island', 'sea']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
+/** What nobody has in a room. */
+const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall']);
 const LARGE = 1.5; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
@@ -127,7 +129,7 @@ export function compose(opening: Opening, seed: string): Scene {
   };
 
   // A second bed in the bedroom looks silly. But something has to be left to tap.
-  const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name);
+  const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name && !(there.inside && OUTDOORS.has(t.name)));
   const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
