@@ -298,7 +298,7 @@ export class Stage {
         if (part < 0) part = parts.length < MOST_PARTS ? parts.push(word) - 1 : 0;
         // What stands out from a fold that comes towards you opens at the crease: there both halves are a little wider.
         const gap = layer.way < 0 ? Math.max(0, card.lift ?? 0) / Math.tan(layer.wing) : 0;
-        const { left, right } = cut(card.shapes, card.thick, gap);
+        const { left, right } = cut(card.shapes, card.thick, gap, layer.z < -0.2);
         for (const [side, half] of [left, right].entries()) {
           if (!half.length) continue;
           places.push(half);
