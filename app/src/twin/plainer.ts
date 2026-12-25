@@ -25,7 +25,7 @@ export function plainer(material: Material): Material | undefined {
   if (!colour) return undefined;
   const flat = new MeshBasicMaterial({ name: material.name, side: material.side, ...('HAS_MAP' in material.defines && map && { map: map.value }) });
   flat.color.setRGB(...colour.value.toArray()).multiplyScalar(0.5);
-  return flat;
+  return Object.assign(flat, { uniforms: material.uniforms }); // it does nothing with them, but whatever moves goes on setting them
 }
 
 /**

@@ -1,6 +1,6 @@
-import { Mesh, Scene, ShaderMaterial, type Object3D, type WebGLRenderer } from 'three';
+import { Mesh, Scene, ShaderMaterial, Vector3, type Object3D, type WebGLRenderer } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { mind, onlyOfRefused } from './plainer';
+import { mind, onlyOfRefused, plainer } from './plainer';
 
 /** A chip that refuses this program. */
 const chip = (bad: unknown) => ({
@@ -43,4 +43,13 @@ it('makes plainer what was refused, also what is only put in the scene later', a
   expect([there, fine, late].map(extras)).toEqual([false, true, true]);
   mend(late);
   expect(extras(late)).toBe(false);
+});
+
+it('leaves whatever moves something to set, also in the plainest there is', () => {
+  const uniforms = { colour: { value: new Vector3(1, 0.5, 0) }, solid: { value: 1 } };
+  const less = plainer(new ShaderMaterial({ uniforms, defines: { SHINY: '' } }))!;
+  const least = plainer(less) as ShaderMaterial;
+  expect(least).not.toBeInstanceOf(ShaderMaterial);
+  expect([less, least].map((m) => (m as ShaderMaterial).uniforms.solid)).toEqual([uniforms.solid, uniforms.solid]);
+  expect(plainer(least)).toBeUndefined();
 });

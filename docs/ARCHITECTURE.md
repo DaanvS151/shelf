@@ -959,9 +959,9 @@ and the librarians, and all pictures in packs.
    account doesn't answer in three seconds. What is done on it is kept at once. What else came along follows.
    The letters of the look somebody chose are sent for as soon as it is known; until then the page has the phone's own.
 3. Then all pictures in the size of a list, two small packs at a time ([`demo/packs.ts`](../app/src/demo/packs.ts)),
-   and the other screens.
+   and the other screens. What has come is shown now and then, whichever pack it was in.
 4. Once those are here (`whenQuiet` in [`lib/sharp.ts`](../app/src/lib/sharp.ts)) the sharp pictures of what is
-   further down the page, and the 3D: not on a slow line.
+   further down the page and, unless the line is slow, the 3D.
 
 What somebody opens goes before all of it (`hurry`): no more packs for the lists begin until that is there.
 
