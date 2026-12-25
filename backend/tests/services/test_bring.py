@@ -310,6 +310,28 @@ def test_when_a_book_was_read_comes_along(home, preview):
     assert states[trial] == {**read, "work": trial}
 
 
+def test_what_somebody_is_called_comes_along_with_that_person(home, preview):
+    guest, me = str(home.guest()), str(home.user)
+    preview.change("people", me, name="Anna")
+    assert preview.bring().came == ["1 name of a person"]
+    assert preview.bring() == Brought([], [])
+    names = {p["id"]: p["name"] for p in home.see()["people"]}
+    assert names == {me: "Anna", guest: "Guest"}
+
+    home.op("my_name", name="Ann")
+    preview.change("people", me, name="Annie")
+    assert preview.bring().left == [{"what": "What you are called", "why": "it is Ann here"}]
+
+
+def test_somebody_who_says_another_name_is_asked_who_it_is(home, preview):
+    home.guest()
+    preview.change("people", str(home.user), name="guest")
+    preview.change("copies", home.id("Beloved"), notes="From a guest")
+    with pytest.raises(ScanError, match='--person "Guest"'):
+        preview.bring()
+    assert preview.bring(person="Guest") == Brought(["1 note in a book"], [])
+
+
 def test_trying_changes_nothing(home, preview):
     preview.add_book("Emma", "Jane Austen")
     before = home.see()
@@ -483,6 +505,26 @@ def test_erasing_the_preview_takes_nothing_back(home, preview):
     assert home.copy("Beloved")["notes"] == "First"
 
 
+def test_a_newer_preview_takes_nothing_back_either(home, preview):
+    """Its library holds what came along before, so that is no change any more."""
+    preview.add_book("Emma", "Jane Austen")
+    stoner = preview.change("copies", home.id("Stoner"), notes="First")
+    preview.bring()
+    preview.start()
+    preview.lists = {}
+    beloved = preview.change("copies", home.id("Beloved"), notes="Second")
+    preview.change("copies", stoner, volume=2)
+    assert preview.bring().came
+    for _ in range(2):
+        assert preview.bring() == Brought([], [])
+    assert (home.copy("Emma")["status"], home.copy("Beloved")["notes"]) == ("on_shelf", "Second")
+
+    del preview.lists["copies"][beloved], preview.lists["copies"][stoner]
+    preview.bring()
+    assert "notes" not in home.copy("Beloved")
+    assert home.copy("Stoner")["notes"] == "First"
+
+
 def test_a_book_that_was_removed_here_stays_away(home, preview):
     emma = preview.add_book("Emma", "Jane Austen")
     preview.bring()
@@ -573,6 +615,8 @@ def test_files_as_windows_writes_them(home, preview):
     assert home.copy("Beloved")["notes"] == "Line\u2028another"
     with pytest.raises(ScanError, match="There is no"):
         read_kept(preview.folder / "elsewhere", library)
+    # unpacked into a folder in a folder
+    assert read_kept(preview.folder.parent).changes == read_kept(preview.folder).changes
 
 
 def test_the_volumes_of_a_set_keep_their_numbers(home, preview):

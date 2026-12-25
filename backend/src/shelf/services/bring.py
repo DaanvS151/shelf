@@ -93,6 +93,7 @@ from shelf.storage import FileKind, Storage
 MEMORY = "bring"  # the kind of ClientOp that knows what came along before
 PAST = 1000  # saves that the preview remembers (changes.ts)
 LISTS = (
+    "people",
     "rooms",
     "units",
     "authors",
@@ -122,6 +123,7 @@ SINCE = {
 }
 PHOTOGRAPHED = "that shelf was photographed here since"
 CAME = {
+    "called": ("name of a person", "names of people"),
     "rooms": ("room", "rooms"),
     "units": ("bookcase", "bookcases"),
     "names": ("new name for a room or bookcase", "new names for rooms and bookcases"),
@@ -197,6 +199,15 @@ def whose(db: Session, kept: Kept, name: str | None = None) -> AppUser:
     if len(found) != 1:
         names = " or ".join(p.display_name for p in people)
         raise ScanError(f"Whose changes are these? Say {names}")
+    said = ((kept.changes.get("lists") or {}).get("people", {}).get(kept.me) or {}).get("name")
+    other = next(
+        (p for p in people if p is not found[0] and fold(p.display_name) == fold(said or "")), None
+    )
+    if other is not None and not name:
+        raise ScanError(
+            f"Whoever made these changes is called {other.display_name}."
+            f' Add --person "{other.display_name}"'
+        )
     return found[0]
 
 
@@ -283,16 +294,31 @@ class _Bringing:
                 " Fetch them again, or say whose they are with --person"
             )
         self.ids: dict[str, str] = dict(known.get("ids", {}))  # their name in the preview, and here
-        self.brought = {name: dict(known.get("brought", {}).get(name, {})) for name in LISTS}
         # Somebody who erased the preview and started again takes nothing back that is here now.
         first = next(iter(self.changes.get("log") or []), {})
         self.began = {"base": self.changes.get("base"), "began": first.get("at")}
         again = all(known.get(k) == v for k, v in self.began.items())
+        self.brought = {
+            name: self._known(name, known.get("brought", {}).get(name, {}), again) for name in LISTS
+        }
         self.news = {name: self._news(name, again) for name in LISTS}
         self.sessions: list[tuple[ScanSession, dict[str, Any] | None]] = []
         self.stood: dict[tuple[uuid.UUID, uuid.UUID], list[tuple[Placement, dict[str, Any]]]]
         self.stood = defaultdict(list)
         self.earlier: dict[uuid.UUID, dict[str, Any] | None] = {}  # books, before they changed
+
+    def _known(self, name: str, brought: dict[str, Any], again: bool) -> dict[str, Any]:
+        """What came along before. The library of a newer preview holds it already, so it isn't
+        among the changes there any more. That is no reason to take it back, now or later on."""
+        if again:
+            return dict(brought)
+        was, here = self.file.was.get(name, {}), self.lists.get(name, {})
+        return {
+            key: {"was": _bare(was.get(key)), "now": last["now"]}
+            if key in here
+            else {**last, "past": True}
+            for key, last in brought.items()
+        }
 
     def _news(self, name: str, again: bool) -> dict[str, _Thing]:
         """What the preview says that it didn't before. What it said before and doesn't now was
@@ -301,16 +327,18 @@ class _Bringing:
         was = self.file.was.get(name, {})
         for key, change in self.lists.get(name, {}).items():
             last = self.brought[name].get(key)
-            before = last["was"] if last and again else _bare(was.get(key))
+            before = last["was"] if last and "past" not in last else _bare(was.get(key))
             mine = _bare(_whole(name, key, before, change))
             known = [before, last["now"]] if last else [before]
             latest = known[-1] or {}
             fields = {f for f in {*latest, *(mine or {})} if latest.get(f) != (mine or {}).get(f)}
             if fields or (mine is None) != (known[-1] is None):
-                out[key] = _Thing(key, mine, known, fields, last["was"] if last else before)
+                out[key] = _Thing(key, mine, known, fields, before)
         if again:
             for key, last in self.brought[name].items():
-                if key not in self.lists.get(name, {}) and last["now"] != last["was"]:
+                if "past" in last or key in self.lists.get(name, {}):
+                    continue
+                if last["now"] != last["was"]:
                     now, was_then = last["now"] or {}, last["was"] or {}
                     fields = {f for f in {*now, *was_then} if now.get(f) != was_then.get(f)}
                     out[key] = _Thing(key, last["was"], [last["now"]], fields, last["was"])
@@ -322,6 +350,7 @@ class _Bringing:
         one_at_a_time(self.db, self.library_id)
         self.started = self.db.scalar(select(func.clock_timestamp()))
         self._shelves_photographed_since()
+        self._each("people", self._person, lambda t: "What you are called")
         self._each("rooms", self._room, lambda t: _name(t))
         self._each("units", self._unit, lambda t: _name(t))
         self.here = build_snapshot(self.db, self.library_id, self.user_id)
@@ -455,6 +484,22 @@ class _Bringing:
                 if c["id"] == here:
                     return f"{c['name']} of the {unit['name']}" if c.get("name") else unit["name"]
         return None
+
+    # ------------------------------------------------------------------ people
+
+    def _person(self, thing: _Thing) -> None:
+        """What they said they are called. Nobody can change the name of somebody else there."""
+        name = (thing.mine or {}).get("name")
+        now = self.db.get_one(AppUser, self.user_id).display_name
+        is_theirs = str(self.user_id) == self.file.me
+        if thing.key != self.file.me or not name or name == now:
+            return
+        if not is_theirs and fold(name) == fold(now):
+            return
+        if not is_theirs or now not in thing.values("name"):
+            raise ScanError(f"it is {now} here")
+        self._op("my_name", name=name)
+        self.came["called"] += 1
 
     # ------------------------------------------------------------------ rooms and bookcases
 

@@ -42,7 +42,11 @@ def read_kept(where: Path, library: Path | None = None) -> Kept:
     folder with such files. ``library``: the library.json of that preview, if it isn't there too."""
     if not where.exists():
         raise ScanError(f"There is no {where}")
-    library = library or (where if where.is_dir() else where.parent) / LIBRARY
+    if library is None:  # Windows likes to unpack a folder into another one of the same name
+        around = where if where.is_dir() else where.parent
+        library = around / LIBRARY
+        if where.is_dir() and not library.is_file():
+            library = next(iter(sorted(around.rglob(LIBRARY))), library)
     if not library.is_file():
         raise ScanError(f"There is no {LIBRARY} here. The page of the preview has it, under data")
     began = _parsed(_read(library))
@@ -74,7 +78,7 @@ def read_kept(where: Path, library: Path | None = None) -> Kept:
         was={
             name: {e.get("id") or f"{e['user']}/{e['work']}": e for e in things}
             for name, things in began.items()
-            if isinstance(things, list) and name != "people"
+            if isinstance(things, list)
         },
         library=uuid.UUID(began["library"]["id"]),
         me=began["me"],
