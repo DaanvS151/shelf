@@ -27,12 +27,12 @@ const HEMP: Paper = '#c9a468';
 const TWIST: Paper = '#8d6a3a';
 
 /** Next to a grown-up: what one looks over is lower for a child. */
-const tallOf = (b: Body) => b.build.torso / 196;
-const box = (x: number, y: number, u: number, v: number) => `${x},${y}! ${u},${y}! ${u},${v}! ${x},${v}!`;
-const leaf = (x: number, y: number, deg: number, long = 18) => { const a = (deg * Math.PI) / 180; const [c, s] = [Math.cos(a), Math.sin(a)]; const at = (u: number, v: number) => `${(x + u * c - v * s).toFixed(1)},${(y + u * s + v * c).toFixed(1)}`; return `${at(0, 0)}! ${at(long * 0.45, -long * 0.36)} ${at(long, 0)}! ${at(long * 0.45, long * 0.36)}`; };
-const wheel = (r: number, cx = 0, cy = 0) => Array.from({ length: 20 }, (_, n) => `${(cx + Math.cos((n * Math.PI) / 10) * r).toFixed(1)},${(cy + Math.sin((n * Math.PI) / 10) * r).toFixed(1)}`).join(' ');
+export const tallOf = (b: Body) => b.build.torso / 196;
+export const box = (x: number, y: number, u: number, v: number) => `${x},${y}! ${u},${y}! ${u},${v}! ${x},${v}!`;
+export const leaf = (x: number, y: number, deg: number, long = 18) => { const a = (deg * Math.PI) / 180; const [c, s] = [Math.cos(a), Math.sin(a)]; const at = (u: number, v: number) => `${(x + u * c - v * s).toFixed(1)},${(y + u * s + v * c).toFixed(1)}`; return `${at(0, 0)}! ${at(long * 0.45, -long * 0.36)} ${at(long, 0)}! ${at(long * 0.45, long * 0.36)}`; };
+export const wheel = (r: number, cx = 0, cy = 0) => Array.from({ length: 20 }, (_, n) => `${(cx + Math.cos((n * Math.PI) / 10) * r).toFixed(1)},${(cy + Math.sin((n * Math.PI) / 10) * r).toFixed(1)}`).join(' ');
 /** A shoot of ivy up a wall: the stem, and leaves on both sides of it. */
-const ivy = (p: Pen, stem: [number, number][], long = 24) => {
+export const ivy = (p: Pen, stem: [number, number][], long = 24) => {
   p.line(DEEP, stem.map(([x, y]) => `${x},${y},4`).join(' '));
   const at: [number, number, number][] = [];
   for (let n = 1; n < stem.length; n++) { const [[a, b], [c, e]] = [stem[n - 1], stem[n]]; const many = Math.max(2, Math.round(Math.hypot(c - a, e - b) / 17)); for (let k = 0; k < many; k++) at.push([a + ((c - a) * k) / many, b + ((e - b) * k) / many, (n * 7 + k) % 5]); }

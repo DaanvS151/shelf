@@ -2,7 +2,7 @@
 import { blend, lightOf, shift } from './colour';
 import type { Outline, Ring } from './cut';
 import { dice } from './draw';
-import { figureOf, HELD, KINDS, PAINT, TOGETHER, type Carried } from './figure/figure';
+import { figureOf, HELD, KINDS, PAINT, shineOf, TOGETHER, type Carried } from './figure/figure';
 import { TOGETHER_ALSO } from './figure/kinds';
 import { POSES } from './figure/pose';
 import { moodOf, type Mood } from './mood';
@@ -238,7 +238,7 @@ export function compose(opening: Opening, seed: string): Scene {
       const at = (ring: Ring, reads?: number): Ring => ring.map(([a, b]) => [from + (!flip ? a : reads === undefined ? -a : a - 2 * reads) * size, y + b * size] as const);
       // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
       return f.leaves.map(({ colour, shapes, up, reads }, k) => ({
-        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
+        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) + shineOf(colour, mood.dark) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
       }));
     }, 0.1);
   }
