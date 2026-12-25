@@ -58,6 +58,9 @@ const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
 const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
+/** What belongs on a table, and the rooms where one stands. */
+const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs']);
+const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.1 + 0.3 * mood.dark;
@@ -171,13 +174,13 @@ export function compose(opening: Opening, seed: string): Scene {
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.
   const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
-  const lay = ({ at, colour, name, far }: (typeof things)[number]) => {
+  const lay = ({ at, colour, name, far, large }: (typeof things)[number]) => {
     const t = THINGS[name];
     const row = far && rowOf(t) === rows.front ? rows.middle : rowOf(t);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
-    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
+    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
     put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
-      const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.3 ? Math.min(2, 1 + high * 1.8) : 0;
+      const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.15 ? Math.min(2, 1 + high * 1.8) * (mood.dark > 0.3 ? 1 : 0.6) : 0;
       if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
       return thingCards(name, t, colour, x, y, high, lift, row, mood, count);
     });
@@ -200,8 +203,8 @@ export function compose(opening: Opening, seed: string): Scene {
     const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds));
     const size = (p.far ? AWAY : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
     put(where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
-      const flip = x > 0.05;
-      if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && !lamp) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.1 };
+      const flip = p.faces ? p.faces === 'left' : x > 0.05;
+      if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && (!lamp || lamp.much < 1.5)) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.5 };
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring): Ring => ring.map(([a, b]) => [from + (flip ? -a : a) * size, y + b * size] as const);
       // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
@@ -210,7 +213,28 @@ export function compose(opening: Opening, seed: string): Scene {
       }));
     }, 0.1);
   }
-  all.filter(later).forEach(lay);
+  // In a room the small things stand on a table, those on one side together.
+  const tabled = TABLES.has(opening.place) ? all.filter((t) => later(t) && TABLETOP.has(t.name) && !t.large) : [];
+  for (const side of new Set(tabled.map((t) => t.at))) {
+    const those = tabled.filter((t) => t.at === side).map((t) => {
+      const c = THINGS[t.name];
+      const high = Math.min(Math.max(0.1, c.high * rows.front.tall * 0.86), 330 / c.wide);
+      return { ...t, high, wide: (c.wide / 1000) * high };
+    });
+    const [top, wide] = [0.185, those.reduce((sum, t) => sum + t.wide + 0.015, 0.05)];
+    put([rows.front, rows.middle], side, { wide: Math.max(0.2, wide), high: top + Math.max(...those.map((t) => t.high)), worth: 0.5 }, (x, y, lift) => {
+      let from = x - wide / 2 + 0.03;
+      const row = rows.front;
+      return [...tableCards(x, y, Math.max(0.2, wide), top, lift, mood, row, count), ...those.flatMap((t, k) => {
+        const at = from + t.wide / 2;
+        from += t.wide + 0.015;
+        const c = THINGS[t.name];
+        if (c.lit && mood.dark > 0.15 && (lamp?.much ?? 0) < 1.4) lamp = { at: [at, y + top + t.high * 0.8, row.z + 0.26], colour: '#ffb066', much: mood.dark > 0.3 ? 1.4 : 0.8 };
+        return thingCards(t.name, c, t.colour, at, y + top - 0.006, t.high, lift + 0.012 + k * 0.002, row, mood, count * 10 + k);
+      })];
+    });
+  }
+  all.filter((t) => later(t) && !tabled.includes(t)).forEach(lay);
 
   // Tall ones further back lean the way the sky leans, or they would come through it when the book shuts.
   const tall = (cards: Card[]) => cards.some((c) => c.shapes.some(({ ring }) => ring.some(([, y]) => y > 0.42)));
@@ -231,6 +255,24 @@ function carriedOf(holds: string | undefined): Carried | undefined {
   const high = Math.min(Math.max(80, Math.min(230, t.high * 600)), 200_000 / t.wide);
   const cut = (sheets: Sheets, of: string) => place(sheets, 40, 30, high / 1000, false).map(({ ring, holes }) => ({ of: of as `#${string}`, ring: ring.map(([x, y]) => [x, 60 - y] as const), holes: holes?.map((h) => h.map(([x, y]) => [x, 60 - y] as const)) }));
   return t.art.flatMap(([c, shapes]) => cut(shapes, c.replace('*', '')));
+}
+
+/** A small round table with a cloth, for what would otherwise stand on the floor. */
+function tableCards(x: number, y: number, wide: number, high: number, lift: number, mood: Mood, row: Row, n: number): Card[] {
+  const half = wide / 2;
+  const [top, drop] = [y + high, high * 0.34];
+  const tone = (c: string) => ({ ...mood.bare(shift(c, 0, 0.88), row.far), high: high * 0.6, glow: seen(mood) });
+  const leg: Ring = [[-0.02, high * 0.7], [0.02, high * 0.7], [0.016, high * 0.3], [0.03, high * 0.16], [half * 0.62, 0.012], [half * 0.62, 0], [0, high * 0.07], [-half * 0.62, 0], [-half * 0.62, 0.012], [-0.03, high * 0.16], [-0.016, high * 0.3]];
+  const scallops = 7;
+  const cloth: Ring = [[-half, 0], [half, 0], ...Array.from({ length: scallops * 6 + 1 }, (_, k): [number, number] => { const t = k / (scallops * 6); return [half * 0.97 - t * 2 * half * 0.97, -drop + 0.014 - Math.abs(Math.sin(t * scallops * Math.PI)) * 0.014]; })];
+  const at = (r: Ring, dy = 0): Ring => r.map(([a, b]) => [x + a, dy + b] as const);
+  const part = `table${n}`;
+  return [
+    { shapes: [{ ring: at(leg, y) }], tone: tone('#7a5233'), lift, thick: 0.004, part },
+    { shapes: [{ ring: at(cloth, top - 0.008) }], tone: tone('#e3cfa6'), lift: lift + 0.004, thick: 0.003, part },
+    { shapes: [{ ring: at([[-half * 0.86, -drop * 0.5], [half * 0.86, -drop * 0.5], [half * 0.85, -drop * 0.62], [-half * 0.85, -drop * 0.62]], top - 0.008) }], tone: tone('#a8322d'), lift: lift + 0.0075, thick: 0.0008, part },
+    { shapes: [{ ring: at([[-half - 0.008, 0], [half + 0.008, 0], [half + 0.008, -0.014], [-half - 0.008, -0.014]], top) }], tone: tone('#f1e3c4'), lift: lift + 0.008, thick: 0.003, part },
+  ];
 }
 
 function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, n: number): Card[] {
