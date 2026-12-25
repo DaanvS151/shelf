@@ -115,13 +115,15 @@ function hides(a: Put, b: Put): number {
 function spot(row: Row, want: number, wide: number, high: number, worth: number, others: Put[]): { x: number; covers: number } {
   const most = Math.max(0, 0.86 - wide / 2);
   const from = Math.max(-most, Math.min(most, want));
+  // People keep to their own side: those who talk look at each other.
+  const stays = worth === 1 ? 0.22 : 0.07;
   const covers = (x: number) => {
     const at: [number, number] = [x - wide / 2, x + wide / 2];
     const own = (row.taken ?? []).reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, at[1]) - Math.max(a, at[0])), 0);
-    return others.reduce((sum, p) => sum + hides({ row, at, high, worth }, p), own) + Math.abs(x - from) * 0.05;
+    return others.reduce((sum, p) => sum + hides({ row, at, high, worth }, p), own) + Math.abs(x - from) * stays;
   };
   let best = { x: from, covers: covers(from) };
-  for (let off = 0.02; off < 1.8 && best.covers > off * 0.05; off += 0.02)
+  for (let off = 0.02; off < 1.8 && best.covers > off * stays; off += 0.02)
     for (const x of [from + off, from - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.001) best = { x, covers: covers(x) };
   return best;
 }
@@ -243,7 +245,7 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
       const plain = c.replace('*', '');
       // Another colour keeps the lights and the darks of the drawing.
       const own = asked && c[0] === '*' ? blend(plain, shift(asked, (lightOf(plain) - lightOf(main)) * 0.9), 0.82) : shift(plain, 0, 0.88);
-      const lamp = burns && lightOf(own) > 0.78;
+      const lamp = burns && !(asked && c[0] === '*') && lightOf(plain) > 0.78;
       return {
         shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * 0.0032, thick: 0.004, part, move,
         tone: lamp ? { top: blend(own, '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) },
