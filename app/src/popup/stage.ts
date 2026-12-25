@@ -137,7 +137,10 @@ export class Stage {
     const flat = this.keep(new PlaneGeometry(9, 9));
     this.pool = this.keep(new MeshBasicMaterial({ map: haloOf(), transparent: true, depthWrite: false, toneMapped: false }));
     const pool = new Mesh(flat, this.pool);
-    const shadow = new Mesh(flat, this.keep(new ShadowMaterial({ opacity: 0.4 })));
+    const dark = this.keep(new ShadowMaterial({ opacity: 0.4 }));
+    // Some browsers refuse it with a uniform that is called the same as what three.js calls the colour of a corner.
+    dark.onBeforeCompile = (shader) => void (shader.fragmentShader = shader.fragmentShader.replace('uniform vec3 color;', '').replace('vec4( color,', 'vec4( vec3( 0.0 ),'));
+    const shadow = new Mesh(flat, dark);
     pool.position.y = -0.004;
     shadow.position.y = -0.001;
     shadow.receiveShadow = true;
@@ -526,7 +529,7 @@ export class Stage {
     this.at = clamp(this.at, 0, Math.max(0, this.count));
     this.was = this.at;
     // Paper that lies down lands with a tap.
-    for (const s of [Math.ceil(before), Math.ceil(this.at)]) if (before < s - 0.02 && this.at >= s - 0.02) this.hooks.sound?.('land', Math.min(1, Math.abs(this.speed)));
+    for (const s of [Math.ceil(before), Math.ceil(this.at)]) if (before < s - 0.02 && this.at >= s - 0.02 && Math.abs(this.speed) > 0.1) this.hooks.sound?.('land', Math.min(1, Math.abs(this.speed)));
     this.change(dt);
     const { tilt } = this;
     const near = 1 - Math.exp(-dt * 6);
