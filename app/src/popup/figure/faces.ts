@@ -101,10 +101,10 @@ export function skull(p: Pen, f: Face, neck = true): void {
   else p.add('blush', blob(child ? 12 : 11, child ? 17 : 15, child ? 8.4 : feels === 'glad' || feels === 'laughing' ? 8 : 7, child ? 7.4 : 6.2, -14));
   // The wing of the nose.
   if (profile !== 'orc') p.line('shade', age === 'old' || profile ? '33.5,7,1.2 31,10,2.4 33,12.4,1.2' : '31.4,5.4,1 29.6,8,2 31,10,1');
-  if (age === 'old' || profile === 'witch') {
+  if (age === 'old') {
     p.line('shade', '28.4,13,1.2 21,17,2.4 17,25.4,1.2', '11,7.6,1 16,9.4,2 21,8,1', '7,-3,1.8 1.6,-6,0.8', '7,0,1.8 1,0.6,0.8', '14,-27,0.8 20,-27.6,1.8 26,-25,0.8');
   } else if (stout < -0.4 && !child) p.line('shade', '6,20,1.2 11,28,3 18,33,1.2');
-  if (profile === 'witch') p.add('shade', blob(43, 2, 3.2));
+  if (profile === 'witch' && age === 'old') p.add('shade', blob(43, 2, 3.2));
 }
 
 /** Drawn last on the face: over a beard. */
@@ -123,7 +123,7 @@ export function mouth(p: Pen, f: Face, bearded = false): void {
 }
 
 /** What one sees of the mouth between a moustache and a beard. */
-export const lipOf = (p: Pen, f: Face) => { if (!mouthOf(f).open) p.line('lip', f.feels === 'sad' || f.feels === 'crying' || f.feels === 'angry' || f.feels === 'stern' ? '18,27.6,1.4 24,25.4,3.2 31,24.4,1.8' : '17.5,24.8,1.4 24,26.8,3.4 31,24.4,1.8'); };
+export const lipOf = (p: Pen, f: Face) => { if (!mouthOf(f).open) p.line('lip', f.feels === 'sad' || f.feels === 'crying' || f.feels === 'angry' || f.feels === 'stern' ? '18,27.6,1.4 24,25.4,3.2 31,24.4,1.8' : f.feels === 'glad' ? '17,24,1.4 24,27,3.4 31,24.4,1.8' : '18,25.4,1.4 24,26,3.2 31,24.6,1.8'); };
 
 /** `x,y,wide` for every word of a line, moved. */
 const shifted = (line: string, dx: number, dy: number, k = 1) => line.split(' ').map((q) => { const [x, y, w] = q.split(',').map(Number); return `${x + dx},${y + dy}${w === undefined ? '' : `,${w * k}`}`; }).join(' ');

@@ -111,7 +111,7 @@ export const POSES: Record<string, Pose> = {
   pushing: { feels: 'stern', lean: 26, head: -14, near: [62, 82], far: [70, 86], legs: [[-26, -44], [32, -10]], hands: ['flat', 'flat'], busy: true },
   pointing: { near: [-34, 38], far: [84, 88], legs: STAND, hands: ['fist', 'point'], busy: true, hand: 'near' },
   waving: { feels: 'glad', near: [-14, 2], far: [130, 172], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
-  'arms up': { feels: 'glad', head: -12, near: [-140, -168], far: [146, 166], legs: WIDE, own: true },
+  'arms up': { head: -12, near: [-140, -168], far: [146, 166], legs: WIDE, own: true },
   'reaching out': { lean: 8, near: [-12, 6], far: [74, 84], legs: STRIDE, hands: ['open', 'flat'], own: true },
   'arms crossed': { feels: 'stern', near: [6, 98], far: [18, -74], legs: STAND, hands: ['fist', 'fist'], busy: true, plain: true },
   'hands on hips': { near: [-46, 44], far: [48, -42], legs: WIDE, hands: ['fist', 'fist'], plain: true },
