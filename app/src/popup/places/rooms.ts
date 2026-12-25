@@ -508,7 +508,8 @@ const japanese = room('in a Japanese room: paper screens, straw mats, a low tabl
   };
 });
 
-const towerStair = room('on a stone stair in a tower: steps along the wall, some of them gone, arrow slits with moonlight, a torch, an owl; climbing up in the dark, fleeing, a prisoner at the top, a trap (Kidnapped, Gothic novels, fairy tales)', (k) => {
+/** Stairs in a tower, by the light of a torch or only of the moon. */
+const stairInTower = (when: string, flames: boolean) => room(when, (k) => {
   const { d, mood, card } = k;
   const stone = pick(d, ['#7f8490', '#8a8377', '#76827f']);
   const [iron, pale, dark] = ['#2b292e', shift(stone, 0.1), shift(stone, -0.16)];
@@ -552,7 +553,7 @@ const towerStair = room('on a stone stair in a tower: steps along the wall, some
         // A rope to hold on to, through rings of iron.
         card(iron, many(6, (n) => ({ ring: circle(-0.6 + n * 0.215, 0.28 + n * 0.116, 0.015, 12), holes: [circle(-0.6 + n * 0.215, 0.28 + n * 0.116, 0.008, 10)] })), 0.004), card('#c9a870', [...many(5, (n) => (n === 3 ? ribbon(flow([[-0.6 + n * 0.215, 0.278 + n * 0.116], [-0.58 + n * 0.215, 0.2 + n * 0.116], [-0.585 + n * 0.215, 0.13 + n * 0.116]], 4), 0.009, 0.004) : ribbon(line(8, (t) => [-0.6 + (n + t) * 0.215, 0.28 + (n + t) * 0.116 - 0.045 * Math.sin(Math.PI * t)] as [number, number]), 0.009)))], 0.0095, 0, { thick: 0.004 }),
       ]),
-      stand(-0.335, torch(-0.27, 0.42, 0.4, 0.004)),
+      ...(flames ? [stand(-0.335, torch(-0.27, 0.42, 0.4, 0.004))] : []),
       stand(-0.21, [
         // The stair goes on over our heads; the wall comes round on both sides.
         card(dark, [[[-0.93, 0], [-0.8, 0], [-0.79, 0.2], [-0.81, 0.4], [-0.78, 0.6], [-0.8, 0.85], [-0.76, 1.0], [-0.93, 1.03]], [[0.93, 0], [0.79, 0], [0.8, 0.3], [0.78, 0.55], [0.93, 0.56]]], 0.0), card(stone, [...many(12, (n) => rect(-0.925, 0.01 + n * 0.083, n % 2 ? -0.87 : -0.84, 0.083 + n * 0.083)), ...many(12, (n) => rect(n % 2 ? -0.862 : -0.832, 0.01 + n * 0.083, -0.805, 0.083 + n * 0.083)), ...many(6, (n) => rect(n % 2 ? 0.87 : 0.84, 0.01 + n * 0.083, 0.925, 0.083 + n * 0.083)), ...many(6, (n) => rect(0.805, 0.01 + n * 0.083, n % 2 ? 0.862 : 0.832, 0.083 + n * 0.083))], 0.0065, 0, { thick: 0.004 }),
@@ -570,10 +571,12 @@ const towerStair = room('on a stone stair in a tower: steps along the wall, some
     ground: k.ground(shift(stone, -0.02), 'flags', { on: [k.laid(night ? '#cfdcff2e' : '#fff0c03a', [[[-0.4, -0.42], [-0.26, -0.42], [-0.06, 0.12], [-0.3, 0.16]], [[0.08, -0.42], [0.24, -0.42], [0.46, 0.1], [0.22, 0.14]]]), k.laid(k.veil(0.12), many(9, () => circle(between(d, -0.9, 0.9), between(d, -0.4, 0.6), between(d, 0.015, 0.04), 9, 0.7)))] }),
     rows: { ...k.rows(0.7, 0.55), back: k.row(-0.26, 0.08, 0.24, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.7], [-0.2, 0.2], [0.7, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [-0.18, 0.18], [0.6, 1]]) },
     falls: 'dust',
-    fire: k.burning([-0.2, 0.55, -0.05], 1.3, '#ff9a4a'),
-    light: { ...dim(k, 0.72), dark: Math.max(0.7, mood.dark) },
+    fire: flames ? k.burning([-0.2, 0.55, -0.05], 1.3, '#ff9a4a') : k.burning([-0.24, 0.72, 0.12], 0.6, night ? '#a9bcf0' : mood.sun),
+    light: { ...dim(k, flames ? 0.72 : 0.62), dark: Math.max(0.7, mood.dark) },
   };
 });
+const towerStair = stairInTower('on a stone stair in a tower: steps along the wall, some of them gone, arrow slits with moonlight, a torch, an owl; climbing up in the dark, fleeing, a prisoner at the top, a trap (Kidnapped, Gothic novels, fairy tales)', true);
+const darkStair = stairInTower('on a stone stair in a tower without any light but what falls in through the slits: no torch, no candle; feeling one’s way up in the dark, a step that is missing (Kidnapped); with a flame take "tower stair"', false);
 
 const bunkhouse = room('in a bunkhouse or a barrack: wooden bunks one above the other, a table with cards, an oil lamp, boots and hats; farm hands, miners, soldiers, boarding school, a camp (Of Mice and Men)', (k) => {
   const { d, mood, card } = k;
@@ -975,7 +978,8 @@ const nightStudy = always('night', 'in a study late at night: one small lamp on 
   };
 });
 
-const darkHall = room('in a great empty hall, nearly dark: columns, a floor of marble, one shaft of light from above, a high chair at the end; a tribunal, a temple of power, loneliness, a dream, a sleeping palace, an interrogation', (k) => {
+/** A hall that is nearly dark, with or without bowls of fire by the entrance. */
+const hallInDark = (when: string, flames: boolean) => room(when, (k) => {
   const { d, mood, card, glows } = k;
   const [stone, light] = pick(d, [['#4f5870', '#dfe8ff'], ['#5a5260', '#ffe9c4'], ['#4a605f', '#e6fff2']] as const);
   const dark = shift(stone, -0.16);
@@ -1010,7 +1014,7 @@ const darkHall = room('in a great empty hall, nearly dark: columns, a floor of m
       ]),
       stand(0.43, [
         // Two bowls of fire by the entrance, burning low.
-        ...[-0.8, 0.8].flatMap((x, n): Card[] => [card(shift(stone, -0.08), [turned(x, 0, [[0.06, 0], [0.05, 0.015], [0.015, 0.035], [0.012, 0.1], [0.022, 0.115], [0.075, 0.14], [0.085, 0.165]], 1, 3)], 0.008 + n * 0.0003, 0, { part: `bowl${n}` }), card(shift(stone, 0.12), [ribbon([[x - 0.082, 0.162], [x + 0.082, 0.162]], 0.008)], 0.0148 + n * 0.0003, 0, { part: `bowl${n}`, thick: 0.004 }), glows('#c9481f', [flame(x, 0.155, 0.1), flame(x - 0.035, 0.155, 0.06, -0.1), flame(x + 0.035, 0.155, 0.065, 0.1)], n * 0.0003, [x, 0.2, 0.7, 0.4, '#ff8a3a'], { always: true, part: `bowl${n}`, move: { how: 'rock', far: 0.06, takes: 1.2, about: [x, 0.155] } }), glows('#ffb84a', [flame(x, 0.155, 0.055, 0.05), flame(x - 0.03, 0.155, 0.03)], 0.0042 + n * 0.0003, undefined, { always: true, part: `bowl${n}`, thick: 0.003, move: { how: 'rock', far: 0.08, takes: 0.9, about: [x, 0.155] } })]),
+        ...(flames ? [-0.8, 0.8] : []).flatMap((x, n): Card[] => [card(shift(stone, -0.08), [turned(x, 0, [[0.06, 0], [0.05, 0.015], [0.015, 0.035], [0.012, 0.1], [0.022, 0.115], [0.075, 0.14], [0.085, 0.165]], 1, 3)], 0.008 + n * 0.0003, 0, { part: `bowl${n}` }), card(shift(stone, 0.12), [ribbon([[x - 0.082, 0.162], [x + 0.082, 0.162]], 0.008)], 0.0148 + n * 0.0003, 0, { part: `bowl${n}`, thick: 0.004 }), glows('#c9481f', [flame(x, 0.155, 0.1), flame(x - 0.035, 0.155, 0.06, -0.1), flame(x + 0.035, 0.155, 0.065, 0.1)], n * 0.0003, [x, 0.2, 0.7, 0.4, '#ff8a3a'], { always: true, part: `bowl${n}`, move: { how: 'rock', far: 0.06, takes: 1.2, about: [x, 0.155] } }), glows('#ffb84a', [flame(x, 0.155, 0.055, 0.05), flame(x - 0.03, 0.155, 0.03)], 0.0042 + n * 0.0003, undefined, { always: true, part: `bowl${n}`, thick: 0.003, move: { how: 'rock', far: 0.08, takes: 0.9, about: [x, 0.155] } })]),
       ]),
     ],
     ground: k.ground(shift(stone, 0.03), 'chequer', { accent: shift(stone, -0.13), on: [k.laid('#8e2f3cd0', [[[-0.075, -0.6], [0.075, -0.6], [0.13, 0.7], [-0.13, 0.7]]]), k.laid('#d3a13a90', [ribbon([[-0.066, -0.6], [-0.118, 0.7]], 0.008), ribbon([[0.066, -0.6], [0.118, 0.7]], 0.008)]), k.laid(`${light}2c`, [circle(0, 0.02, 0.4, 44, 0.62)]), k.laid(`${light}38`, [circle(0, 0.02, 0.27, 40, 0.62)])] }),
@@ -1020,6 +1024,8 @@ const darkHall = room('in a great empty hall, nearly dark: columns, a floor of m
     light: { dark: 0.9, much: mood.light.much * 0.5, behind: '#0d1018' },
   };
 });
+const darkHall = hallInDark('in a great empty hall, nearly dark: columns, a floor of marble, one shaft of light from above, a high chair at the end; a tribunal, a temple of power, loneliness, a dream, a sleeping palace, an interrogation', true);
+const unlitHall = hallInDark('in a great empty hall without any fire or lamp: columns, a floor of marble, one cold shaft of light from above, a high chair at the end; a secret temple, a place where electric light went out, a tribunal in a dream; with bowls of fire take "dark hall"', false);
 
 /** A long flight of space: where something is that stands this deep in it (0 near, 1 far), this high, on this side. */
 const deep = (eye: number, wide = 0.93, quick = 3.2) => ({
@@ -1289,6 +1295,6 @@ const tearoom = room('in a café or a tea room: round marble tables with bentwoo
 });
 
 export const ROOMS: Record<string, Place> = {
-  'poor room': poor, 'barn inside': barn, 'counting-house': countingHouse, corridor, bathroom, 'night club': nightClub, 'japanese room': japanese, 'tower stair': towerStair, bunkhouse,
-  'space capsule': capsule, submarine, 'ship’s hold': hold, bookshop, 'study at night': nightStudy, 'dark hall': darkHall, studio, 'tea room': tearoom,
+  'poor room': poor, 'barn inside': barn, 'counting-house': countingHouse, corridor, bathroom, 'night club': nightClub, 'japanese room': japanese, 'tower stair': towerStair, 'dark tower stair': darkStair, bunkhouse,
+  'space capsule': capsule, submarine, 'ship’s hold': hold, bookshop, 'study at night': nightStudy, 'dark hall': darkHall, 'unlit hall': unlitHall, studio, 'tea room': tearoom,
 };
