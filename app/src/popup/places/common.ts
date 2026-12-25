@@ -25,7 +25,7 @@ export const HALF = 0.93;
  * A fold with cards on it. `degrees`: 74 to 82, the higher the flatter. At the back the crease comes towards the reader
  * (-1) and in front it goes away from them (1): so nothing sticks out of the book when it shuts.
  */
-export const sheet = (z: number, cards: Card[], degrees = 78, way: 1 | -1 = z < -0.2 ? -1 : 1): Layer => ({ z, wing: (degrees * Math.PI) / 180, way, cards });
+export const sheet = (z: number, cards: Card[], degrees = z < -0.2 ? 80 : 78, way: 1 | -1 = z < -0.2 ? -1 : 1): Layer => ({ z, wing: (degrees * Math.PI) / 180, way, cards });
 
 /** How high the sky is at x: a sheet with a round upper edge. */
 const skyAt = (x: number, high: number) => high * (0.72 + 0.28 * Math.sin(((x + HALF) / HALF / 2) * Math.PI) ** 0.6);
@@ -61,7 +61,7 @@ export function heaven({ d, mood }: Making, { high = 1.3, clouds = mood.weather 
   }
   for (let n = 0; n < clouds; n++) {
     const wide = between(d, 0.38, 0.66);
-    const x = between(d, 0.1, 0.55) * (n % 2 ? side : -side);
+    const x = Math.max(between(d, 0.1, 0.55), wide / 2 + 0.03) * (n % 2 ? side : -side); // not over the crease, that would cut it in two
     const y = high * between(d, covered ? 0.52 : 0.46, 0.74);
     const pale = blend(night ? mood.haze : '#fffaf0', mood.low, between(d, 0.1, 0.4));
     cards.push({ shapes: [cloud(d, x, Math.min(y, skyAt(Math.min(HALF, Math.abs(x) + wide / 2), high) - wide * 0.2), wide)], tone: { top: covered ? blend(pale, mood.top, 0.45) : pale, low: blend(pale, mood.top, 0.35), high: y + 0.12, glow: 0.12 }, lift: 0.07 + n * 0.025, part: `cloud${n}`, move: { how: 'drift', far: 0.03, takes: 13 + n * 4, after: n * 5 } });

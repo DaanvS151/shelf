@@ -351,21 +351,32 @@ export class Stage {
         pen.lineTo(x + 58, y);
         pen.stroke();
       }
-    if (drawn === 'tiles' || drawn === 'stones')
-      for (let y = 0, row = 0; y < h; y += 44, row++)
-        for (let x = row % 2 ? -36 : 0; x < w; x += 72) {
+    if (drawn === 'tiles')
+      for (let y = 0, row = 0; y < h; y += 72, row++)
+        for (let x = 0, col = 0; x < w; x += 72, col++) {
+          pen.fillStyle = (row + col) % 2 ? 'rgba(255,250,235,0.13)' : 'rgba(20,20,40,0.1)';
+          pen.fillRect(x + 1, y + 1, 70, 70);
+        }
+    if (drawn === 'stones')
+      for (let y = -10; y < h; y += 46)
+        for (let x = -d() * 60; x < w; ) {
+          const wide = 44 + d() * 62;
           pen.fillStyle = `rgba(${d() < 0.5 ? '255,250,235' : '20,20,40'},${0.05 + d() * 0.1})`;
           pen.beginPath();
-          pen.roundRect(x + 3, y + 3, 66, 38, drawn === 'stones' ? 14 : 2);
+          pen.roundRect(x + 3, y + 3 + d() * 4, wide - 6, 38 - d() * 5, 13);
           pen.fill();
+          x += wide;
         }
     if (drawn === 'path') {
+      // From the front it winds over both pages to where the land begins, narrower and narrower.
+      const steps = Array.from({ length: 41 }, (_, k) => {
+        const t = k / 40;
+        return { x: side * w * (0.42 * (1 - t) ** 1.2 * Math.cos(t * 5.2) + 0.03), y: h * (1 - t), half: 74 - 52 * t };
+      });
       pen.fillStyle = 'rgba(255,240,205,0.5)';
       pen.beginPath();
-      pen.moveTo(0, h);
-      pen.bezierCurveTo(150, h * 0.8, 130, h * 0.6, 60, h * 0.45);
-      pen.bezierCurveTo(20, h * 0.3, 40, h * 0.15, 30, 0);
-      pen.lineTo(0, 0);
+      steps.forEach((s) => pen.lineTo(s.x - s.half, s.y));
+      steps.reverse().forEach((s) => pen.lineTo(s.x + s.half, s.y));
       pen.fill();
     }
     pen.restore();

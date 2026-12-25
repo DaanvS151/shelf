@@ -54,7 +54,7 @@ export interface Mood extends Look {
    */
   tone: (colour: string, far?: number, more?: Partial<Tone>) => Tone;
   /** The same for what came in from elsewhere, like people: snow doesn't lie on that. */
-  bare: (colour: string, far?: number, more?: Partial<Tone>) => Tone;
+  bare: (colour: string, far?: number, more?: Partial<Tone>, over?: number) => Tone;
 }
 
 /** @param inside under a roof: the weather stays out, and it is never quite dark */
@@ -71,8 +71,8 @@ export function moodOf(d: Dice, time: Time, weather: Weather = 'clear', inside =
   if (inside) look = { ...look, much: look.much * 0.45, light: { ...look.light, much: look.light.much * 0.95, key: blend(look.light.key, '#ffd9a4', 0.45), sky: blend(look.light.sky, '#ffe2c4', 0.4), floor: blend(look.light.floor, '#a07a58', 0.4), dark: Math.max(0.3, look.light.dark) } };
   const thick = weather === 'fog' ? 1.5 : 1;
   const falls = inside ? undefined : ({ rain: 'rain', storm: 'rain', snow: 'snow', wind: 'leaves' } as Partial<Record<Weather, Falls>>)[weather];
-  const bare: Mood['bare'] = (colour, far = 0, more = {}) => {
-    const seen = blend(blend(colour, look.over, look.much * (0.5 + 0.5 * Math.min(1, far * 2))), look.haze, Math.min(0.92, far * 0.78 * thick));
+  const bare: Mood['bare'] = (colour, far = 0, more = {}, over = 0.3) => {
+    const seen = blend(blend(colour, look.over, look.much * (over + (1 - over) * Math.min(1, far * 2))), look.haze, Math.min(0.92, far * 0.78 * thick));
     return { top: seen, low: blend(seen, look.haze, 0.12 + 0.3 * Math.min(1, far * thick)), high: 0.35, ...more };
   };
   const snowed = weather === 'snow' && !inside && blend('#f6f9fc', look.over, look.much * 0.7);
@@ -84,7 +84,7 @@ export function moodOf(d: Dice, time: Time, weather: Weather = 'clear', inside =
     falls,
     bare,
     tone: (colour, far, more) => {
-      const dry = bare(colour, far, more);
+      const dry = bare(colour, far, more, 0.5);
       return snowed && !dry.glow ? { ...dry, low: blend(dry.top, snowed, 0.35), top: blend(dry.top, snowed, 0.62), high: dry.high! * 0.45 } : dry;
     },
   };
