@@ -53,6 +53,14 @@ describe('an evening with the book club', () => {
     expect(asked.filter((a) => a.what === 'reply').map((a) => a.who)).toEqual(['granny', 'poirot', 'nemo', 'vimes']);
   });
 
+  it('leaves out whoever is told to be quiet', async () => {
+    played(() => ({ say: 'And I say no.', wants: 5 }));
+    const { turns } = await talk('shush vimes, granny did you like it');
+    expect(turns[0].who).toBe('granny');
+    expect(turns.length).toBeGreaterThan(1);
+    expect(asked.map((a) => a.who)).not.toContain('vimes');
+  });
+
   it('lets each of them hear what was said, and nothing of what another keeps to himself', async () => {
     played(({ what, who }) => (what === 'mind' ? { ...mind, likes: `the worms of ${who}` } : { say: '', wants: 0 }));
     await talk('Any good?', { book: dune, past: [went('Hello', 'granny', 'nemo')], screen: 'On their screen: the book Dune [book:dune] by Frank Herbert.' });

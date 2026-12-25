@@ -8,7 +8,7 @@
 import { api, type LibrarianEvent } from '../api';
 import type { Book, Library } from '../data/library';
 import { between, happened, madeUp, mindsOf, type Mind } from './bonds';
-import { asksTheirLife, calledIn, isForAll, isVote } from './called';
+import { asksTheirLife, calledIn, hushedIn, isForAll, isVote } from './called';
 import { missed } from './diary';
 import { asAnother } from './asthemselves';
 import { booksIn, withoutMarks } from './marked';
@@ -169,7 +169,8 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
 
   // The others have heard it.
   const called = calledIn(question, room).to.slice(1);
-  let listening = room.filter((p) => p.key !== 'plain' || called.includes(p.key));
+  const hushed = hushedIn(question, room);
+  let listening = room.filter((p) => (p.key !== 'plain' || called.includes(p.key)) && !hushed.includes(p.key));
   const everybody = isForAll(question);
   for (const enough of everybody ? FOR_ALL : WANTS) {
     const last = said.at(-1)!;

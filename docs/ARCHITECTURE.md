@@ -442,8 +442,9 @@ lets them speak in turn, each with a verdict of their own. The app only gives th
 
 1. The first time a book comes up, each of them makes up their mind about it, alone. That is kept
    with the book.
-2. One answers the question, as a librarian on their own would: whoever is spoken to (and not whoever is told to be quiet), whoever comes
-   from that book, whoever has lived what "who of you has ever..." asks about, or else whoever cares about it most and has had the word least.
+2. One answers the question, as a librarian on their own would: whoever is spoken to, whoever comes from
+   that book, whoever has lived what "who of you has ever..." asks about, or else whoever cares about it
+   most and has had the word least. Whoever is told to be quiet leaves this question to the others.
 3. The others hear that. Each says what they would say to it and how much they want to, from 0 to 5.
    Whoever wants to most gets the word, and the rest hear that in turn, until nobody wants to or five
    have spoken. A line that repeats what was said already is dropped.

@@ -38,10 +38,22 @@ const CALLED = either(String.raw`^\W*(?:${SOME})\s*[,.:;?!-]`, String.raw`[,.?!]
 const ABOUT = either(String.raw`@\w+ (?:or|of|vs\.?|versus) @\w+`, String.raw`\b(?:of|about|van|oor|with|met) (?:${SOME})`, String.raw`\b(?:is|was|are|were) (?:${SOME}) (?:\w+ )?(?:right|wrong|serious|sure|reg|verkeerd)\b`);
 
 /** "Sshh Gandalf", "be quiet, Granny", "not you, Vimes": they are told to leave the word to somebody else. */
-const QUIET = String.raw`(?:s+h+|hush|(?:be |keep )?quiet|shut up|silence|zip it|not you|bly stil|stil|sjuut|nie jy nie)`;
-const HUSHED = either(String.raw`\b${QUIET}\b\W*(?:now )?@\w+(?:,? (?:and|en|&) @\w+)*`, String.raw`@\w+(?:,? (?:and|en|&) @\w+)*\W*(?:please )?${QUIET}\b`);
+const HUSH = String.raw`(?:s+h+|sh?ush|hush|(?:be|keep) quiet|shut up|zip it|not you|bly stil|sjuut|nie jy nie)`;
+/** These are in titles and descriptions too ("Granny, silence of the lambs?"), so they have to stand by themselves. */
+const STILL = String.raw`(?:quiet|silence|stil)`;
+const THOSE = String.raw`@\w+(?:,? (?:and|en|&) @\w+)*`;
+const HUSHED = either(
+  String.raw`(?:\b${HUSH}|(?:^|[.,!?;]\s*)${STILL})\b\W*(?:(?:now|please|nou|asseblief)\b\W*)?${THOSE}`,
+  String.raw`${THOSE}\W*(?:(?:now|please|nou|asseblief)\b\W*)?(?:${HUSH}\b|${STILL}(?=\s*(?:$|[.,!?;]|(?:now|please|nou|asseblief)\b)))`,
+);
 
 const keysIn = (text: string, form: RegExp) => [...text.matchAll(form)].flatMap(([part]) => [...part.matchAll(/@(\w+)/g)].map(([, key]) => key));
+
+/** Who are told to be quiet, while there is more in the question than that. */
+export function hushedIn(question: string, room: Persona[]): string[] {
+  const all = marked(question, room);
+  return /\p{L}/u.test(all.replace(HUSHED, ' ')) ? keysIn(all, HUSHED) : [];
+}
 
 /** Who are spoken to, and who are only talked about, or told to be quiet while somebody else is asked something. */
 export function calledIn(question: string, room: Persona[]): { to: string[]; about: string[] } {
