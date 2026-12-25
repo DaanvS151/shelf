@@ -45,7 +45,7 @@ const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAA
 
 /**
  * A pack: the length of the index, the index (name to [start, size, type]), then the pictures.
- * Each picture is there as soon as its bytes are; `some` is told now and then that there are more.
+ * Each picture is there as soon as its bytes are; `some` hears of it when there are more.
  */
 export async function open(url: string, { full = false, some }: { full?: boolean; some?: () => void } = {}): Promise<void> {
   const response = await ask(url);
@@ -56,8 +56,8 @@ export async function open(url: string, { full = false, some }: { full?: boolean
   let index: [string, [number, number, string]][] | undefined;
   let from = 0;
   let next = 0;
-  let told = performance.now();
   for (;;) {
+    const before = next;
     const { done, value } = await reader.read();
     if (value) {
       if (filled + value.length > bytes.length) {
@@ -78,13 +78,10 @@ export async function open(url: string, { full = false, some }: { full?: boolean
       if (from + start + size > filled) break;
       if (full || !pictures.has(name)) keepPicture(name, new Blob([bytes.slice(from + start, from + start + size)], { type }), !full);
     }
+    if (next > before) some?.();
     if (done) {
       if (!index || next < index.length) throw new Error(`${url}: broken off`);
       return;
-    }
-    if (some && performance.now() - told > 1200) {
-      told = performance.now();
-      some();
     }
   }
 }
@@ -118,17 +115,25 @@ let listed = () => {};
 /** All pictures are here in the size of a list, so the line is free for what somebody may look at next. */
 export const quiet = new Promise<void>((done) => (listed = done));
 
-/** All pictures in the size of a list, from these packs. Two at a time, so the line never waits for the next one to begin. */
+const EVERY = 1200; // ms from one time that what has come is shown to the next, as a slow phone needs a moment for all of it
+/**
+ * All pictures in the size of a list, from these packs. Two at a time, so the line never waits for the next one to begin.
+ * `some` is told now and then that there are more, whichever pack they were in.
+ */
 export async function lists(names: string[], some: () => void): Promise<void> {
   const left = [...names];
+  let told = performance.now() - EVERY / 2; // the first ones a little sooner
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const more = () => (timer ??= setTimeout(() => ((timer = undefined), (told = performance.now()), some()), told + EVERY - performance.now()));
   const fetchSome = async () => {
     for (let name = left.shift(); name; name = left.shift()) {
       const url = `./data/${name}.bin`;
       await clear();
-      await again(() => open(url, { some }));
+      await again(() => open(url, { some: more }));
     }
   };
   await Promise.all([fetchSome(), fetchSome()]);
+  clearTimeout(timer); // whoever waits for all of them shows them
   listed();
 }
 

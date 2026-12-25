@@ -146,6 +146,27 @@ describe('the pictures of the preview', () => {
     await vi.waitFor(() => expect(asked).toHaveLength(1));
   });
 
+  it('for the lists are shown now and then while they come, however short each pack takes and also when one stays away', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const fresh = await import('./packs');
+    vi.stubGlobal('window', new EventTarget());
+    vi.stubGlobal('fetch', async (url: string) => {
+      await new Promise((next) => setTimeout(next, 700));
+      if (url.endsWith('small-1.bin')) throw new TypeError('Failed to fetch');
+      return new Response(pack({ [url]: [[1], 'image/webp'] }));
+    });
+    const shown: number[] = [];
+    void fresh.lists(Array.from({ length: 7 }, (_, n) => `small-${n}`), () => shown.push(fresh.arrived));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(shown).toEqual([1]);
+    await vi.advanceTimersByTimeAsync(4500);
+    vi.useRealTimers();
+    expect(shown.length).toBeGreaterThan(2);
+    expect(shown.length).toBeLessThan(6);
+    expect(shown.at(-1)).toBe(6);
+  });
+
   it('that broke off halfway are asked for again', async () => {
     vi.stubGlobal('fetch', async () => new Response(pack({ 'x.webp': [[1, 2, 3], 'image/webp'] }).slice(0, -1)));
     await expect(open('./data/small.bin')).rejects.toThrow('broken off');
