@@ -7,6 +7,7 @@ import { BookCover } from '../components/Cover';
 import { Faces } from '../components/Faces';
 import { StillRoom } from '../components/Hero';
 import { Spine } from '../components/Spine';
+import { PopUpSign } from '../components/PopUpRow';
 import { Answer, answeredAt, TalkButton, TypeQuestion } from '../components/Talker';
 import { TourGuides } from '../components/TourGuides';
 import type { Library } from '../data/library';
@@ -745,18 +746,25 @@ function HeldCard({ library, item, sorted, onAsk, onTurn, onAgain, onClose }: { 
           {(copy && statusLine(copy)) ?? `${sorted ? 'Its real place: ' : ''}${placeLine(item)}`}
         </p>
       </div>
-      <button type="button" className="round" aria-label={thing ? 'Close' : 'Put it back'} onClick={onClose}>
-        <X />
-      </button>
-      <div className="twin__do">
-        <Link to={book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`} className="button">
-          {book ? 'About this book' : thing ? 'More about it' : item.label ? 'Is that right?' : 'Say what it is'}
-        </Link>
-        <button type="button" className="button button--soft" onClick={onAsk}>
-          Ask {nameOf(persona.room)}
-        </button>
+      <div className="twin__corner">
         <button type="button" className="round" aria-label={thing ? 'Once more' : 'Turn over'} onClick={thing ? onAgain : onTurn}>
           <RotateCw />
+        </button>
+        <button type="button" className="round" aria-label={thing ? 'Close' : 'Put it back'} onClick={onClose}>
+          <X />
+        </button>
+      </div>
+      <div className="twin__do">
+        <Link to={book ? `/book/${book.work.id}?copy=${item.copy}` : `/item/${item.id}`} className="button">
+          {book ? 'About it' : thing ? 'More about it' : item.label ? 'Is that right?' : 'Say what it is'}
+        </Link>
+        {book && (
+          <Link to={`/popup/${book.work.id}`} className="button button--soft">
+            <PopUpSign /> Pop-up
+          </Link>
+        )}
+        <button type="button" className="button button--soft" aria-label={`Ask ${nameOf(persona.room)}`} onClick={onAsk}>
+          {book ? 'Ask' : `Ask ${nameOf(persona.room)}`}
         </button>
       </div>
     </section>

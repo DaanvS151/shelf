@@ -568,7 +568,7 @@ button.twin__way,
 }
 .twin__card {
   display: grid;
-  grid-template-columns: 1fr 44px;
+  grid-template-columns: 1fr auto;
   gap: 2px 8px;
   padding: 14px 8px 14px 18px;
   animation: rise 0.26s;
@@ -618,8 +618,12 @@ button.twin__way,
     font-size: 14.5px;
   }
 }
-.twin__do .round {
-  background: var(--soft);
+.twin__do svg {
+  width: 21px;
+  height: 21px;
+}
+.twin__corner {
+  display: flex;
 }
 .twin__talk {
   padding: 14px 16px 12px;

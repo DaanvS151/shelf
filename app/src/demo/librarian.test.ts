@@ -52,6 +52,7 @@ const prompts: Prompts = {
   instructions: 'You are a librarian.', reminder: '', manners: 'The books are yours to look after.', guestManners: 'You come out of a book.',
   voice: 'You are heard.', screen: 'You are read.', knows: '# The others\n{lines}', noOpinion: 'No opinion.', heard: '{who} sounds like: {lines}',
   personas: { nell: character('Nell'), vimes: character('Vimes', true, ['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']), granny: character('Granny', true) },
+  popup: '',
   lens: '', reader: '', colours: {},
   taste: { question: '', nothing: '', marks: [] },
   club: {

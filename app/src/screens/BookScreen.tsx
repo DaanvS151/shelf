@@ -10,6 +10,7 @@ import { BookCover, letters } from '../components/Cover';
 import { Held } from '../components/Held';
 import { isThere, Neighbours } from '../components/Neighbours';
 import { PlaceLink } from '../components/PlaceLink';
+import { PopUpRow } from '../components/PopUpRow';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { ReadWhen } from '../components/ReadWhen';
 import { Sheet } from '../components/Sheet';
@@ -203,6 +204,8 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
             <p>I know this title, but you don't have the book.</p>
           </Empty>
         )}
+
+        <PopUpRow work={work.id} />
 
         {isAway && actions}
 

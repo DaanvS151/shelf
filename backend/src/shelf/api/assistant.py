@@ -326,6 +326,22 @@ async def their_taste(
         raise HTTPException(409, "They can't answer right now. Try again in a moment") from exc
 
 
+@router.get("/works/{work_id}/popup")
+async def popup(
+    work_id: uuid.UUID, services: ServicesDep, room: RoomDep, visitor: VisitorDep
+) -> dict[str, Any]:
+    """The scenes of a book as a pop-up book, thought up now when nobody has opened it before.
+    Without any, nobody knows this book or there is no model for it."""
+    edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
+    if str(work_id) not in edition.view.works:
+        raise HTTPException(404, "This book isn't here any more")
+    try:
+        return await services.popups.of(work_id, Pace.BRISK)
+    except MODEL_TROUBLE as exc:
+        logger.warning("nobody made a pop-up book: %r", exc)
+        raise HTTPException(409, "This one can't be made right now. Try again in a moment") from exc
+
+
 class _Turn(BaseModel):
     who: str
     to: str | None = None

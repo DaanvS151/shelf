@@ -218,6 +218,44 @@ def slips(
 
 
 @app.command()
+def popups(
+    file: Annotated[
+        Path | None,
+        typer.Option("--import", help="JSON written elsewhere: for each work its openings"),
+    ] = None,
+    most: Annotated[int, typer.Option(min=1, help="How many books to do")] = 5,
+) -> None:
+    """Make pop-up books of books that have none. The server does a few every night, and one that
+    somebody opens at once."""
+    from pydantic import TypeAdapter
+    from sqlalchemy import select
+
+    from shelf.ai.popups import Recipe
+    from shelf.db.models import Library
+    from shelf.services.popups import put_in
+    from shelf.wiring import running_services
+
+    async def run() -> None:
+        async with running_services() as services:
+            if file:
+                written = TypeAdapter(dict[uuid.UUID, Recipe]).validate_json(file.read_bytes())
+                with services.sessions.begin() as db:
+                    changed, strangers = put_in(db, written)
+                typer.echo(f"{changed} of {len(written)} books changed")
+                if strangers:
+                    typer.echo(f"{strangers} aren't here")
+                return
+            if not services.popups.on_duty:
+                raise typer.BadParameter("no model has the role 'popups' in the models file")
+            with services.sessions() as db:
+                libraries = list(db.scalars(select(Library.id)))
+            for library_id in libraries:
+                typer.echo(f"{await services.popups.write(library_id, most)} pop-up books are made")
+
+    asyncio.run(run())
+
+
+@app.command()
 def whatnext(
     file: Annotated[
         Path, typer.Argument(help="JSON: for each work its kinds, pages and what is said of it")

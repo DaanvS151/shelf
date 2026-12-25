@@ -30,6 +30,7 @@ interface Person {
   wide: number;
   also?: string[];
   colour?: Colour;
+  skin?: Someone['skin'];
   /** From the back to the front, each with the paper it is cut from. */
   sheets: { of: 'back' | 'main' | 'second' | 'skin' | 'hair' | 'dark' | 'light'; shapes: Sheets }[];
 }
@@ -41,6 +42,9 @@ const PAINT: Record<Colour, string> = {
 };
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
 const PAPER = '#f6e8cb';
+const LARGE = 1.35; // people next to their houses, as in any picture book
+/** Whoever it is about has a little light of their own, and at night a little more. */
+const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
 const SHOW: Colour[] = ['red', 'blue', 'brown', 'teal', 'purple', 'gold', 'green'];
 
 const place = (sheets: Sheets, x: number, y: number, size: number, flip: boolean): Outline[] =>
@@ -61,14 +65,16 @@ export const personOf = (word: string) => find(PEOPLE, word);
 
 const HOME: Record<Side, number> = { left: -0.5, middle: 0, right: 0.5 };
 
-/** A free spot in this row, as near as can be to where it was wanted. */
-function spot(row: Row, taken: [number, number][], want: number, wide: number): number {
+/** Where in this row there is room for it: as near as can be to where it was wanted, or else where it covers least. */
+function spot(row: Row, taken: [number, number][], want: number, wide: number): { x: number; covers: number } {
   const all = [...(row.taken ?? []), ...taken];
-  const most = 0.86 - wide / 2;
-  const free = (x: number) => all.every(([a, b]) => x + wide / 2 <= a || x - wide / 2 >= b);
-  for (let off = 0; off < 1.8; off += 0.04)
-    for (const x of [want + off, want - off]) if (Math.abs(x) <= most && free(x)) return x;
-  return Math.max(-most, Math.min(most, want));
+  const most = Math.max(0, 0.86 - wide / 2);
+  const covers = (x: number) => all.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, x + wide / 2) - Math.max(a, x - wide / 2)), 0);
+  const from = Math.max(-most, Math.min(most, want));
+  let best = { x: from, covers: covers(from) };
+  for (let off = 0.02; off < 1.8 && best.covers > 0; off += 0.02)
+    for (const x of [want + off, want - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.02) best = { x, covers: covers(x) };
+  return best;
 }
 
 export function compose(opening: Opening, seed: string): Scene {
@@ -80,9 +86,12 @@ export function compose(opening: Opening, seed: string): Scene {
   const taken = new Map<Row, [number, number][]>();
   const cards = new Map<Row, Card[]>();
   let count = 0;
-  const put = (row: Row, side: Side | undefined, wide: number, make: (x: number, y: number, lift: number) => Card[]) => {
+  /** In the first of these rows where it covers nobody. */
+  const put = (where: Row[], side: Side | undefined, wide: number, make: (x: number, y: number, lift: number) => Card[], beside = 0) => {
+    const want = HOME[side ?? SIDES[(count * 2 + 1) % 3]];
+    const at = (want || (d() < 0.5 ? -beside : beside)) + (d() - 0.5) * 0.08;
+    const [{ row, x }] = where.map((row, n) => ({ row, ...spot(row, taken.get(row) ?? [], at, wide), n })).sort((a, b) => a.covers - b.covers || a.n - b.n);
     const mine = taken.get(row) ?? [];
-    const x = spot(row, mine, HOME[side ?? SIDES[(count * 2 + 1) % 3]] + (d() - 0.5) * 0.08, wide);
     taken.set(row, [...mine, [x - wide / 2 - 0.02, x + wide / 2 + 0.02]]);
     const all = cards.get(row) ?? [];
     cards.set(row, [...all, ...make(x, row.on(x), 0.012 + (all.length % 5) * 0.004)]);
@@ -93,24 +102,27 @@ export function compose(opening: Opening, seed: string): Scene {
     const name = thingOf(what);
     if (!name) continue;
     const t = THINGS[name];
-    const row = t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4) && rows.back ? rows.back : t.high >= 1.1 ? rows.middle : rows.front;
+    const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
+    const row = t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4) && rows.back ? rows.back : t.high >= 1.1 && !small ? rows.middle : rows.front;
     // Small things are shown large, as a pop-up book does, and a tower doesn't stick out of the book.
-    const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : 0.2, t.high * row.tall), (0.95 * 1000) / t.wide);
-    put(row, at, (t.wide / 1000) * high, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
+    const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : 0.2, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
+    put([row], at, (t.wide / 1000) * high, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
   }
   for (const { who, ...p } of (opening.people ?? []).map((p) => ({ ...p, who: personOf(p.what) }))) {
     if (!who) continue;
     const it = PEOPLE[who];
-    const row = count % 4 === 3 ? rows.middle : rows.front;
-    const high = it.high * row.tall;
-    put(row, p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, row, mood, d, count));
+    const high = Math.min(it.high * rows.front.tall * LARGE, 0.66);
+    put([rows.front, rows.middle], p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
   }
 
   const layers: Layer[] = [...setting.layers];
-  for (const [row, all] of cards) layers.push(sheet(row.z, all, 77));
+  // Tall ones further back lean the way the sky leans, or they would come through it when the book shuts.
+  for (const [row, all] of cards) layers.push(row.z < 0.05 ? sheet(row.z, all, 81, -1) : sheet(row.z, all, 77));
   layers.sort((a, b) => a.z - b.z);
   const light = { ...mood.light, ...setting.light };
-  return { layers, ground: setting.ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire };
+  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves';
+  const ground = white ? { colour: mood.bare('#eef3f8').top, far: mood.bare('#e2eaf2', 0.3).top, drawn: setting.ground.drawn === 'path' ? ('path' as const) : ('snow' as const) } : setting.ground;
+  return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire };
 }
 
 function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
@@ -122,15 +134,15 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
   const part = `${name}${n}`;
   const move: Card['move'] = t.where === 'air' ? { how: 'bob', far: 0.018, takes: 5 + (n % 3), after: n } : t.where === 'water' ? { how: 'rock', far: 0.045, takes: 5, about: [x, y + high * 0.1], after: n } : undefined;
   return [
-    { shapes: place(t.back, x, y, high / 1000, flip), tone: burns ? { top: '#ffd88a', glow: 1.1 } : { ...mood.tone(behind, row.far), high: high * 0.6 }, lift, part, move, ...(burns && { shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: 0.4, colour: '#ffc873' } }) },
-    { shapes: place(t.front, x, y, high / 1000, flip), tone: { ...mood.tone(front, row.far), high: high * 0.6 }, lift: lift + 0.017, part, move },
+    { shapes: place(t.back, x, y, high / 1000, flip), tone: burns ? { top: '#ffd88a', glow: 1.1 } : { ...mood.bare(behind, row.far), high: high * 0.6, glow: seen(mood) }, lift, part, move, ...(burns && { shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: 0.4, colour: '#ffc873' } }) },
+    { shapes: place(t.front, x, y, high / 1000, flip), tone: { ...mood.bare(front, row.far), high: high * 0.6, glow: seen(mood) }, lift: lift + 0.017, part, move },
   ];
 }
 
-function personCards(name: string, it: Person, { colour, skin }: Omit<Someone, 'what'>, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
+function personCards(name: string, it: Person, { colour, skin = it.skin }: Omit<Someone, 'what'>, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
   const main = PAINT[colour ?? it.colour ?? SHOW[Math.floor(d() * SHOW.length)]];
   const papers = { back: PAPER, main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), skin: SKIN[skin ?? 'light'], hair: skin && skin !== 'light' ? '#1f1a1c' : (['#3b2519', '#5a3520', '#8a5a2c', '#2a2024'][Math.floor(d() * 4)]), dark: '#25232d', light: '#f8efdc' };
   return it.sheets.map(({ of, shapes }, k) => ({
-    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.tone(papers[of], row.far), high: high * 0.4 }, lift: lift + k * 0.009, thick: 0.005, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
+    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.bare(papers[of], row.far), high: high * 0.4, glow: seen(mood) }, lift: lift + k * 0.0026, thick: 0.003, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
   }));
 }

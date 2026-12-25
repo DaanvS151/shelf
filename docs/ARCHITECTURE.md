@@ -58,7 +58,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 
 | Tables | |
 |---|---|
-| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [What next?](#the-librarian) |
+| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [What next?](#the-librarian), and the scenes of its pop-up book |
 | `copy` | One book in this house. Two copies of the same edition are two rows |
 | `series`, `series_entry` | All volumes of a series, also those nobody here has |
 | `room`, `unit`, `compartment` | A room, a bookcase or other place, and a shelf or part of one |
@@ -527,6 +527,40 @@ model doesn't know stays empty and isn't asked about again.
 The figures are cut out of the portraits ([`PaperFigure`](../app/src/components/PaperFigure.tsx)):
 four poses in one picture for each, with their places in `app/public/people/figures/cast.json`.
 
+**Pop-up books.** Any book opens as a pop-up book: three scenes of cut paper, with a sentence or two
+under each, that show what sort of story it is. A model only writes down in words what is in a scene
+([`ai/popups.py`](../backend/src/shelf/ai/popups.py)): the place, the time and the weather, a few things
+and people with their colours, and what is told. It chooses from the words in
+[`popup_words.json`](../backend/src/shelf/ai/popup_words.json), a list the app makes of all it can cut. A
+thing, person or colour that isn't in it is left out, and an opening in an unknown place goes as a
+whole. With fewer than two openings left, or a text that doesn't fit, the model has to do it again.
+
+The scenes are stored with the work, so they are the same for everybody and are paid for once.
+`GET /api/works/{id}/popup` gives `{"openings": [...]}`
+([`services/popups.py`](../backend/src/shelf/services/popups.py)). For a book that has none yet they are
+thought up while somebody waits, and a second phone that opens the same book waits for the same answer.
+A book the model doesn't know keeps an empty list and isn't asked about again. Without a model for it
+the answer is empty as well, but nothing is stored; when the model doesn't answer it is a 409, as with
+the other questions. `shelf popups` makes some now, `--most` says how many, and
+`shelf popups --import FILE` takes those written elsewhere: an object with the scenes for each work id,
+which replace what was there. `shelf preview` puts them in a file of their own, `popups.json`.
+
+The app cuts and folds the paper ([`app/src/popup`](../app/src/popup)). Everything is drawn in code or comes from
+one small file, so a book costs a kilobyte:
+
+| | |
+|---|---|
+| [`fold.ts`](../app/src/popup/fold.ts) | The fold that real pop-up books are made with: a sheet with a crease, glued to both pages in a V. How far the book is open says where both halves are, so it gets up and lies down by itself |
+| [`places/`](../app/src/popup/places) | A function for each place, that gives sheets with cards on them. Trees, waves and houses are drawn by dice, the same ones each time for the same book |
+| `kit.json`, `people.json` | Things and people as outlines, made from drawings by [`popup-kit.py`](../app/scripts/popup-kit.py). To add one: a line in `popup-kit.txt` or a drawing in `popup-people/` |
+| [`mood.ts`](../app/src/popup/mood.ts) | What the time of day and the weather do to each colour, and the light that goes with them |
+| [`compose.ts`](../app/src/popup/compose.ts) | From a recipe to sheets of paper: who stands where, without two in one spot |
+| [`stage.ts`](../app/src/popup/stage.ts) | The book itself: the cover, the pages, the light, a finger that turns a leaf |
+
+All the paper of one opening is one mesh. Each corner knows its colour, its sheet and how it moves, and
+the graphics chip does the rest ([`paper.ts`](../app/src/popup/paper.ts)), so a phone draws an opening in a few calls.
+After a new place, thing or person, `npx vitest run src/popup -u` writes the list of words for the server.
+
 **Voices** come from different places ([`lib/voice.ts`](../app/src/lib/voice.ts)):
 
 | | Speaking | Hearing |
@@ -830,6 +864,7 @@ example to start from; at home the same settings are part of
 | `detective` | Looks again at spines without a name, and the line-up. It takes many calls. May be left out | Vision, tools |
 | `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
 | `slips` | Writes the slips of paper in books, one call for each. May be left out | Structured answers |
+| `popups` | Thinks up the scenes of the pop-up books, one call for each, now and then while somebody waits. May be left out | Nothing special |
 | `detector` | Nothing; it may be left out | |
 
 ```yaml
@@ -912,6 +947,7 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 | Look again (the detective) | After each scan, shelf by shelf, for spines without a name |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
 | Leave slips in books | Every night, ten books at most, if a model has the role `slips` |
+| Make pop-up books | Every night, five books at most, if a model has the role `popups` |
 | Forget old problems | Every night: lines of the log older than sixty days |
 | Tidy up | Every ten minutes: finish scans that somebody walked away from, pick up jobs of a server that stopped, and photos that no job is going to read. Finished jobs are deleted after 14 days, at night |
 
