@@ -222,9 +222,10 @@ export class Stage {
     const now = nothingYet(scene.light.dark);
     const all = new Group();
     all.position.y = HALF;
-    const flat = this.keep(new PlaneGeometry(0.985, tall * 0.985).rotateX(-PI / 2).translate(0.4925, 0, 0), kept);
+    // Each faces up when it lies open, or it would throw a shadow on itself.
+    const flat = [1, -1].map((up) => this.keep(new PlaneGeometry(0.985, tall * 0.985).rotateX((-PI / 2) * up).translate(0.4925, 0, 0), kept));
     const pages = [-1, 1].map((side) => {
-      const page = new Mesh(flat, this.keep(new MeshStandardMaterial({ map: this.painted(scene, side as 1 | -1, n, kept), roughness: 0.95, side: DoubleSide }), kept));
+      const page = new Mesh(flat[side < 0 ? 1 : 0], this.keep(new MeshStandardMaterial({ map: this.painted(scene, side as 1 | -1, n, kept), roughness: 0.95, side: DoubleSide }), kept));
       page.receiveShadow = page.castShadow = true;
       all.add(page);
       return page;
