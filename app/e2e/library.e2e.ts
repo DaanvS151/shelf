@@ -364,6 +364,6 @@ test('somebody changes their name', async ({ phone }) => {
   await sheet.getByRole('textbox', { name: 'Your name' }).fill('anna');
   await sheet.getByRole('button', { name: 'Save' }).tap();
   await expect(phone.getByRole('heading', { name: 'Anna' })).toBeVisible();
-  await phone.goto('/more');
+  await menu(phone, 'More').tap(); // not by its address: the sheet that closes may still be on its way back
   await expect(phone.getByText('You are Anna.')).toBeVisible();
 });
