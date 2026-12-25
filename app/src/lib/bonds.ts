@@ -22,7 +22,7 @@ export interface Bond {
   /** The title of the book it was about. */
   book?: string;
 }
-interface Kept {
+export interface Kept {
   between: Bond[];
   minds: { [work: Id]: { at: number; of: Record<string, Mind> } };
 }

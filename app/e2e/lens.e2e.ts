@@ -55,6 +55,44 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
   await expect(whereabouts(phone)).toContainText('Right section');
 });
 
+test('a tab that is tapped while it is open goes to its start, on every one of them', async ({ phone }) => {
+  let camera = 0;
+  phone.on('filechooser', () => camera++);
+  await menu(phone, 'Scan').tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
+  await expect(phone.getByRole('article')).toContainText('You have it');
+  const chosen = camera;
+  await menu(phone, 'Scan').dblclick();
+  await expect(phone.getByText('Choose a photo')).toBeVisible();
+  await expect(phone.getByRole('article')).toHaveCount(0);
+  expect(camera).toBe(chosen); // it doesn't open the camera of the phone
+  // What was looked up isn't gone.
+  await phone.getByRole('link', { name: 'Your history' }).tap();
+  await expect(phone.getByRole('main')).toContainText('The Hobbit');
+  await menu(phone, 'Scan').tap();
+  await expect(phone.getByText('Choose a photo')).toBeVisible();
+
+  await menu(phone, 'Library').tap();
+  await searchBox(phone).fill('emma');
+  await expect(phone.getByRole('link', { name: /^Emma/ }).first()).toBeVisible();
+  await menu(phone, 'Library').tap();
+  await expect(searchBox(phone)).toHaveValue('');
+
+  await menu(phone, 'More').tap();
+  await phone.getByRole('link', { name: 'Wish list' }).tap();
+  await expect(phone.getByRole('button', { name: 'Wish for a book' })).toBeVisible();
+  await menu(phone, 'More').tap();
+  await expect(phone.getByRole('heading', { name: 'More', level: 1 })).toBeVisible();
+
+  // A question that is half typed stays.
+  await menu(phone, 'Librarian').tap();
+  const question = phone.getByRole('textbox');
+  await question.fill('Which one did I');
+  await question.blur();
+  await menu(phone, 'Librarian').tap();
+  await expect(question).toHaveValue('Which one did I');
+});
+
 test('a new photo starts afresh, whatever was picked in the last one', async ({ phone }) => {
   await menu(phone, 'Scan').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');

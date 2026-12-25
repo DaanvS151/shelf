@@ -238,7 +238,7 @@ async function afterAWish(kept: Map<string, unknown>) {
   const here = await visit();
   await here.change({ kind: 'wish', title: 'The Dispossessed' });
   await here.written();
-  await vi.waitFor(() => expect(kept.size).toBe(1), PATIENT);
+  await vi.waitFor(() => expect([...kept.keys()].some((path) => path.endsWith('/kept'))).toBe(true), PATIENT);
   vi.stubGlobal('indexedDB', new IDBFactory());
 }
 

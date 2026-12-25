@@ -236,10 +236,10 @@ describe('keeping it', () => {
     expect((await open()).newer).toEqual([many]);
   });
 
-  it('leaves the account alone as long as it has not answered', async () => {
+  it('changes nothing of what is in the account as long as it has not answered', async () => {
     signedIn(() => new Promise(() => {}));
     await (await open()).save(at(6));
-    expect(account.size).toBe(0);
+    expect([...account.keys()].filter((path) => !path.includes('/unsent/'))).toEqual([]);
   });
 
   it('leaves the account alone when it could not be read', async () => {

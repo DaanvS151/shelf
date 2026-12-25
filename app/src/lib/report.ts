@@ -39,6 +39,8 @@ export function asNow({ counts, entries }: Pick<Scan, 'counts' | 'entries'>, lib
   });
   const sums: Scan['counts'] = { unchanged: counts.unchanged, far: counts.far };
   for (const { type } of now) sums[type] = (sums[type] ?? 0) + 1;
+  const { again } = named(now);
+  if (again) sums.again = again;
   return { entries: now, counts: sums };
 }
 
@@ -93,13 +95,15 @@ export function whereOf({ shelves, overview, photos, lost, status }: Scan, libra
   return capital([room, shelf].filter(Boolean).join(' · '));
 }
 
-/** What came of it: "4 named, 2 moved". A scan doesn't know what was done with a book in somebody's hand. */
+/** What came of it, in the numbers of the report: "4 recognised, 2 moved here". A scan doesn't know what was done with a book in somebody's hand. */
 export function outcome({ status, counts: c, lost, overview, shelves }: Scan): string {
   if (status === 'open') return 'not finished yet';
   if (status === 'processing') return 'being read';
   if (status === 'failed') return 'could not be finished';
   if (status === 'undone') return 'undone';
-  const parts = [c.new && `${c.new} recognised`, c.moved_in && `${c.moved_in} moved here`, c.found && `${c.found} found again`, c.to_review && `${c.to_review} to check`, c.not_seen && `${c.not_seen} not seen`, !overview && lost && `${plural(lost, 'photo needs', 'photos need')} your help`];
+  const again = c.again ?? 0;
+  const books = (c.new ?? 0) - again;
+  const parts = [books && `${books} recognised`, again && copies(again), c.moved_in && `${c.moved_in} moved here`, c.found && `${c.found} found again`, c.to_review && `${c.to_review} to check`, c.not_seen && `${c.not_seen} not seen`, !overview && lost && `${plural(lost, 'photo needs', 'photos need')} your help`];
   return parts.filter(Boolean).join(', ') || (shelves.length || overview ? 'nothing changed' : '');
 }
 

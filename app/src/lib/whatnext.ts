@@ -29,7 +29,7 @@ export interface Offer {
   text: string;
 }
 
-interface Kept {
+export interface Kept {
   /** The kind that was tapped (lib/kinds.ts). */
   kind?: string;
   /** The three of every kind that was looked at; under '' those of any kind. Null: another has to come. */

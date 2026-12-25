@@ -13,7 +13,7 @@ import { dress } from '../lib/look';
 import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
-import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, type Changes, type Event } from './changes';
+import { answered, applied, clear, difference, hurry, pictures, recall, remember, turn, undoing, type Changes, type Event } from './changes';
 import { choices, written } from './choices';
 import { canSearch, claude, explain, isClaudes, listed, Trouble } from './claude';
 import { bothWays, load, sheet } from './image';
@@ -123,7 +123,7 @@ async function start(): Promise<Server> {
   const before = await recall({ show: (changes) => (show(changes), void renew()), own, pictures: () => void renew() });
   if (before) show(before);
   quiet = false;
-  for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, save);
+  for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, hurry);
   void (async () => {
     await small();
     for (const { image } of Object.values(extra.sheets)) await full(image); // for the 3D rooms, which also ask for it themselves

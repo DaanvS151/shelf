@@ -54,6 +54,18 @@ test('a book is lent out, stands on the list, and comes back', async ({ phone })
   await expect(whereabouts(phone)).toContainText('Lent to the neighbours, today');
 });
 
+test('a very long name makes no page wider than the phone, and Undo stays within reach', async ({ phone }) => {
+  const { page } = await secondHobbit(phone); // with two copies the name is in their list as well
+  await phone.goto(page);
+  await phone.getByRole('button', { name: 'Lend' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Who is borrowing it?' });
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Zoë 😀 ' + 'x'.repeat(100));
+  await sheet.getByRole('button', { name: 'Lend' }).tap();
+  await expect(phone.getByRole('main')).toContainText('Lent to Zoë 😀');
+  expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBe(phone.viewportSize()!.width);
+  await expect(phone.getByRole('button', { name: 'Undo' })).toBeInViewport({ ratio: 1 });
+});
+
 test('from a bookcase to a shelf, a book and the ones beside it, and back to where you were', async ({ phone }) => {
   const { library } = await atHome(phone, 'Emma');
   const { id } = library.units[0];
@@ -263,6 +275,21 @@ test('a search always leads on: to Nell, to the wish list, or to putting it in b
   await expect(phone.getByRole('heading', { name: 'Nothing found for “zebra”' })).toBeVisible();
   await phone.getByRole('button', { name: 'Add a book' }).tap();
   await expect(phone.getByRole('dialog', { name: 'Which book do you have?' }).getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
+});
+
+test('a title and its writer, typed in one go, go to their own fields, with a way back', async ({ phone }) => {
+  await searchBox(phone).fill('piranesi clarke');
+  await phone.getByRole('link', { name: 'Wish list' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Which book would you like?' });
+  const [title, author] = ['Title', 'Author'].map((name) => sheet.getByRole('textbox', { name }));
+  await expect(title).toHaveValue('Piranesi');
+  await expect(author).toHaveValue('Susanna Clarke');
+  await sheet.getByRole('button', { name: 'Back to what I typed' }).tap();
+  await expect(title).toHaveValue('piranesi clarke');
+  await expect(author).toHaveValue('');
+  await expect(sheet.getByRole('button', { name: 'Use what I typed' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Piranesi Susanna Clarke' }).tap();
+  await expect(phone.getByRole('status')).toContainText('Piranesi is on the wish list');
 });
 
 test('a volume that is missing goes from a search to the wish list, by its own name', async ({ phone }) => {
