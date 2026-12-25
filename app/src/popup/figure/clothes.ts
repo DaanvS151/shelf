@@ -31,7 +31,7 @@ export interface Outfit {
   /** Over the skirt as well, for instance an apron. */
   over?: (p: Pen, b: Body, edge: (t: number, across: number) => Point) => void;
   /** `far`: the other arm in another paper; `edge`: a narrow band at the end of it. */
-  sleeve?: { of?: Paper; far?: Paper; to?: number; wide?: [number, number, number]; cuff?: Paper; edge?: Paper; print?: Print };
+  sleeve?: { of?: Paper; far?: Paper; to?: number; wide?: [number, number, number]; cuff?: Paper; edge?: Paper; /** null: plain, whatever the rest is. */ print?: Print | null };
   /** On top of a sleeve: a shoulder plate, or what hangs from it. */
   plate?: (p: Pen, b: Body, arm: Arm, near: boolean) => void;
   gloves?: Paper;
@@ -60,6 +60,8 @@ export interface Outfit {
   back?: `#${string}`;
   /** Which patterns this cloth comes in: with some people it is plain. */
   prints?: Print[];
+  /** Made for a woman's waist: on a man it is let out. */
+  waisted?: boolean;
   /** What a man has on by that name, if it is something else. */
   his?: Outfit;
 }
@@ -101,6 +103,8 @@ export function halves(her: boolean, hem = 204, open = 118, out = 0): [Knot[], K
   };
   return [half(-1), half(1)];
 }
+/** Only so far up as the cloth goes. */
+const below = (k: Knot[], top: number) => k.filter(({ y }) => y > top).map((q, n, all) => (n === 0 || n === all.length - 1 ? { ...q, corner: true } : q));
 /** The side of the chest that lies in the shadow, from under the arm to the hem. */
 export function shade(her: boolean, hem = 204, out = 0, deep = 0.36): Knot[] {
   const side = sideOf(her, hem, out).filter(([, y]) => y > 20);
@@ -321,14 +325,14 @@ export const OUTFITS = {
     sleeve: { wide: [40, 46, 58], edge: 'second' },
   },
   dress: {
-    legs: 'bare', shoeOf: 'main-', prints: ['dots', 'check', 'border', 'stripes'],
+    waisted: true, legs: 'bare', shoeOf: 'main-', prints: ['dots', 'check', 'border', 'stripes'],
     chest: (p, b) => { bodice(p, b, 'main', 122); p.fold('main-', '4,24,1.4 5,66,2.4 3,112,1.4'); buttons(p, 'light', 8, 34, 92, 4); collar(p, 'light', 1.02); },
     skirt: { long: 0.58, flare: [20, 74] },
     over: (p, b) => p.at(b.chest, (q) => belt(q, true, 'light', 110, 'main-')),
     sleeve: { to: 0.36, wide: [42, 40, 40], cuff: 'light' },
   },
   'long dress': {
-    legs: 'bare', legOf: 'dark', prints: ['border', 'stripes', 'dots'],
+    waisted: true, legs: 'bare', legOf: 'dark', prints: ['border', 'stripes', 'dots'],
     chest: (p, b) => {
       bodice(p, b, 'main', 124);
       p.add('light', '-14,-14! 0,-7 14,-15! 18,2 10,8 13,40 3,56! -8,40 -5,9 -17,4');
@@ -339,7 +343,7 @@ export const OUTFITS = {
     sleeve: { wide: [46, 29, 20], cuff: 'light' },
   },
   gown: {
-    legs: 'bare', legOf: 'dark',
+    waisted: true, legs: 'bare', legOf: 'dark',
     chest: (p, b) => {
       p.add('skin', '-12,-9! 12,-10! 25,5 40,14 38,40 0,50 -36,40 -41,14 -26,5');
       p.add('main', '-45,26! -22,36 1,48 24,34 47,24! 49,54 41,84 29,126! 0,133 -28,126! -34,88 -43,54').add('main-', '47,24! 49,54 41,84 29,126! 16,131! 24,84 30,54 36,30');
@@ -485,7 +489,7 @@ export const OUTFITS = {
       p.add('skin', trunk(b.her, 198));
       p.add('main', b.her ? '-40,40! -30,6! -19,3! -14,30 0,40 14,30 19,2! 30,5! 43,40! 47,54 41,80 29,118 43,170 47,206! 0,211 -48,206! -46,170 -28,118 -35,86 -42,56' : '-50,42! -36,7! -23,3! -16,34 0,46 16,34 23,2! 36,6! 50,42! 60,64 56,96 50,136 53,182 56,206! 0,211 -56,206! -52,182 -47,136 -55,96 -60,64');
       hoops(p, 'light', b.her, 66, 190, 28, 11);
-      p.add(dim('main'), shade(b.her, 206).filter(({ y }) => y > 60));
+      p.add(dim('main'), below(shade(b.her, 206), 48));
       if (b.her) p.add('light', '-14,34! 0,44 14,34! 17,38! 0,50 -17,38!');
     },
     sleeve: { to: 0 },
@@ -519,7 +523,7 @@ export const OUTFITS = {
     },
   },
   sari: {
-    legs: 'bare', shoeOf: GOLD,
+    waisted: true, legs: 'bare', shoeOf: GOLD,
     chest: (p) => { p.add('second', trunk(true, 122)).add('skin', '-12,-9! 0,16 13,-10!'); p.add('main', '-43,16! -20,-2! -4,2! 14,56 34,96! 30,126! 0,132 -29,126! -35,88 -45,52'); p.line(GOLD, '-3,3,6 14,54,6 34,97,6'); p.fold('main-', '-20,8,2 -10,56,4 14,110,2', '-32,16,2 -26,64,4 -6,118,2'); },
     skirt: { long: 0.98, flare: [22, 56], print: 'dots' },
     over: (p, b, edge) => { p.add(GOLD, band(edge, 0.93, 0.985, 0, 6)); p.at(b.chest, (q) => q.add('main-', '-42,16! -24,0! -18,14! -30,60 -34,130 -40,206! -76,198! -66,120 -56,60').add(GOLD, '-39,190! -75,183! -76,197! -40,205!').line('main-', '-34,24,2 -48,90,4 -56,180,5')); },
@@ -550,13 +554,13 @@ export const OUTFITS = {
     legs: 'shorts', legOf: 'second', sockOf: 'light', boot: 0.84, shoeOf: 'light-',
     chest: (p, b) => {
       p.add('skin', trunk(b.her, 120)); const [l, r] = [edgeAt(b.her, 56, false), edgeAt(b.her, 56)];
-      p.add('main', `${-l + 8},42! -32,6! -19,2! -14,26 0,34 14,26 19,1! 32,5! ${r - 8},42! ${r - 0.5},62 ${edgeAt(b.her, 120)},120 ${edgeAt(b.her, 200)},204! 0,210 ${-edgeAt(b.her, 200, false)},204! ${-edgeAt(b.her, 120, false)},120 ${-l + 0.5},62`).add('main-', shade(b.her, 204).filter(({ y }) => y > 50));
+      p.add('main', `${-l + 8},42! -32,6! -19,2! -14,26 0,34 14,26 19,1! 32,5! ${r - 8},42! ${r - 0.5},62 ${edgeAt(b.her, 120)},120 ${edgeAt(b.her, 200)},204! 0,210 ${-edgeAt(b.her, 200, false)},204! ${-edgeAt(b.her, 120, false)},120 ${-l + 0.5},62`).add('main-', below(shade(b.her, 204), 48));
       p.add('light', '-19,72! 21,70! 22,112! -18,114!').line('dark', '-6,82,6 -5,104,6', '5,82,5 13,81,5 7,103,6').line('light', '-13,29,4 0,37,4 13,29,4');
     },
     sleeve: { to: 0 },
   },
   tutu: {
-    legs: 'bare', shoeOf: 'main',
+    waisted: true, legs: 'bare', shoeOf: 'main',
     chest: (p) => {
       p.add('skin', trunk(true, 112)); p.add('main', '-43,40! -20,34 0,46 20,34 48,38! 42,78 29,118 43,170 42,194! 0,204 -42,194! -46,170 -28,118 -35,86').add('main-', '48,38! 42,78 29,118! 17,120! 25,78 32,38!'); p.line('main', '-30,6,6 -28,40,6', '30,5,6 30,40,6');
       p.add('light-', '-28,114! -92,130 -140,176! -120,176 -110,196! -88,184 -72,208! -46,190 -28,214! -6,194 16,216! 36,194 56,210! 72,186 96,198! 106,176 134,180! 94,130 28,114!');
@@ -568,8 +572,8 @@ export const OUTFITS = {
   'skirt suit': {
     legs: 'bare', prints: ['check'],
     chest: (p, b) => { p.add('light', '-18,-8! 0,0 16,-9! 24,20 10,92! -16,24'); jacket(p, b, 'main', 174, 96, 1); lapels(p, b, 'main+', 98, 1.04); p.add('light', '-16,-11! -6,-4 3,14! -14,22! -22,4', '15,-12! 8,-4 3,14! 17,21! 22,2').add('main+', '14,146! 36,142! 38,152! 15,156!'); buttons(p, 'dark', 9, 108, 128, 2); p.dots(GOLD, 5, [28, 48]); },
-    skirt: { long: 0.55, flare: [18, 18], slit: true },
-    sleeve: { wide: [38, 31, 24], cuff: 'light' },
+    skirt: { long: 0.55, flare: [18, 18] },
+    sleeve: { wide: [38, 31, 24], cuff: 'light', print: null },
   },
   /** With two rows of gold buttons. */
   'captain’s coat': {
@@ -587,7 +591,7 @@ export const OUTFITS = {
   /** Bare to the hips. */
   bare: {
     legs: 'shorts', sockOf: 'skin', barefoot: true,
-    chest: (p, b) => { p.add('skin', trunk(b.her, 198)).add('skin-', shade(b.her, 198, 0, 0.26)); if (!b.her) p.line('skin-', '-34,62,1.4 -16,72,3 0,66,1.4', '6,66,1.4 22,72,3 36,62,1.4', '3,96,1.4 4,130,2.4 3,150,1.4'); p.dots('skin-', 3, [3, 160]); p.add('main', '-49,174! 0,182 51,174! 54,206! 0,212 -54,206!'); },
+    chest: (p, b) => { p.add('skin', trunk(b.her, 198)).add('skin-', shade(b.her, 198, 0, 0.26)); if (!b.her) p.line('skin-', '-34,62,1.4 -16,72,3 0,66,1.4', '6,66,1.4 22,72,3 36,62,1.4', '3,96,1.4 4,130,2.4 3,150,1.4'); p.dots('skin-', 3, [3, 160]); if (b.her) p.add('main', '-43,44! -20,40 2,46 24,40 48,42! 43,82! 0,90 -37,82!'); p.add('main', '-49,174! 0,182 51,174! 54,206! 0,212 -54,206!'); },
     sleeve: { to: 0 },
   },
 } satisfies Record<string, Outfit>;
@@ -643,17 +647,20 @@ export function skirtOf(b: Body, { long: down, flare: [top, hem], torn }: Skirt)
       const low = chair ? Math.max(front.ankle[1], back.ankle[1]) - (0.99 - down) * 150 : ground;
       const toe: Point = [Math.max(front.ankle[0] + (12 + hem * 0.18) * k, back.ankle[0] + (12 + hem * 0.18) * k, ahead + 16 * k), low];
       const under = chair ? beside(back, 0.16, -26 * k) : hips[0];
-      const heel: Point = chair ? [behind - (22 + hem * 0.3) * k, low + 4] : [Math.min(back.hip[0] - 34 * k, back.ankle[0] - 40 * k), low];
+      const heel: Point = chair ? [behind - (22 + hem * 0.3) * k, low + 4] : [Math.min(back.hip[0] - 34 * k, back.ankle[0] - 40 * k) - (back.bend[1] < 0 ? 26 * k : 0), low];
       const hollow: Point = chair ? [heel[0] + 12 * k, back.knee[1] + 34 * k] : between(under, heel, 0.5, 6);
       return [[chair ? under : between(under, heel, 0.16), lap], [chair ? between(under, hollow, 0.62, -5) : between(under, heel, 0.32, 4), bend], [hollow, knee], [between(hollow, heel, 0.5), between(knee, toe, 0.5)], [heel, toe]];
     }
-    if (down > 0.7 && front.bend[0] > 70) {
-      // One foot up on a step.
-      const toe: Point = [front.knee[0] + (4 + hem * 0.1) * k, ground - 6];
-      const knee: Point = [front.knee[0] + 26 * k, front.knee[1] + 8];
-      const heel = beside(back, down, -wide(down));
-      const rear = steps.map((t) => beside(back, t, -wide(t)));
-      return [[rear[0], beside(front, 0.2, 24 * k)], [rear[1], beside(front, 0.43, 24 * k)], [rear[2], knee], [rear[3], between(knee, toe, 0.5)], [heel, toe]];
+    // What is long doesn't go up with the foot of whoever runs.
+    const soft = back.bend[0] - 26;
+    const rear: Leg = down > 0.7 && back.bend[0] - back.bend[1] > 24 ? { ...back, bend: [back.bend[0], soft], ankle: beyond(back.knee, soft - 90, build.shin * 0.92) } : back;
+    if (down > 0.7 && front.bend[0] > 42) {
+      // Over the knee in front, and down from there.
+      const knee: Point = [front.knee[0] + 24 * k, front.knee[1] - (front.bend[0] > 70 ? -8 : 10)];
+      const toe: Point = [front.knee[0] + (10 + hem * 0.16) * k, Math.min(ground - 6, front.knee[1] + build.shin * 0.86)];
+      const over = front.bend[0] > 70 ? 24 : 28;
+      const at = steps.map((t) => beside(rear, t, -wide(t)));
+      return [[at[0], beside(front, 0.2, over * k)], [at[1], beside(front, 0.42, over * k)], [at[2], knee], [at[3], between(knee, toe, 0.5, 4)], [at[4], toe]];
     }
     if (kneels && sat) {
       // A short one lies over the knee in front and hangs down a little from it.
@@ -661,10 +668,6 @@ export function skirtOf(b: Body, { long: down, flare: [top, hem], torn }: Skirt)
       const fall: Point[] = [beside(front, 0.2, 30 * k), beside(front, 0.36, 30 * k), [x + 8 * k, y - 27 * k], [x + 23 * k, y - 4 * k], [x + 20 * k, y + (24 + down * 40) * k]];
       return steps.map((t, n) => [beside(back, Math.min(t, 0.5), -Math.max(31 * k, wide(t))), fall[n]]);
     }
-    // What is long doesn't go up with the foot of whoever runs.
-    const kicked = down > 0.7 && back.bend[0] - back.bend[1] > 24;
-    const soft = back.bend[0] - 26;
-    const rear: Leg = kicked ? { ...back, bend: [back.bend[0], soft], ankle: beyond(back.knee, soft - 90, build.shin * 0.92) } : back;
     return steps.map((t) => {
       // Whoever kneels has it over the knee: it doesn't follow the lower leg back.
       const to = front.bend[0] - front.bend[1] > 60 ? Math.min(t, 0.5) : t;
@@ -717,12 +720,14 @@ export function leg(p: Pen, b: Body, n: 0 | 1, asked: Outfit): void {
   const size = b.build.high < 0.8 ? 0.98 : b.her ? 0.9 : 1.04;
   const from = scaled([55, 43, 29], k * (o.bulk ?? 1));
   const boots = o.legs === 'boots';
-  const shod = () => o.foot ? footAt(p, it, size, (q) => o.foot!(q, n)) : shoe(p, it, { size, of: n ? dim(o.shoeOf ?? 'dark') : (o.shoeOf ?? 'dark'), high: boots ? 12 : 0, bare: o.barefoot, under: o.legOf ? (n ? dim(cloth) : cloth) : n ? 'skin-' : 'skin', slim: b.her && o.legs === 'bare' && b.build.high > 0.8 });
+  const shod = () => o.foot ? footAt(p, it, size, (q) => o.foot!(q, n)) : shoe(p, it, { size, of: n ? dim(o.shoeOf ?? 'dark') : (o.shoeOf ?? 'dark'), high: boots ? 12 : 0, bare: o.barefoot, under: o.legOf && !o.barefoot ? (n ? dim(cloth) : cloth) : n ? 'skin-' : 'skin', slim: b.her && o.legs === 'bare' && b.build.high > 0.8 });
   /** The far one is in the shadow as a whole, the near one on one side. */
-  const cut = (of: Paper, joints: Joint[], deep = 0.34) => { p.add(n ? dim(of) : of, limb(joints, 'both')); if (!n) p.add(dim(of), shady(joints, deep)); };
-  const bare = (joints: Joint[]) => p.add(n ? 'skin-' : 'skin', limb(joints, 'both'));
+  const cut = (of: Paper, joints: Joint[], deep = 0.34) => { p.add(n ? dim(of) : of, limb(joints, 'both')); if (!n) p.add(dim(of), shady(joints, of === 'dark' ? deep * 0.8 : deep, of === 'dark')); };
+  const bare = (joints: Joint[]) => { p.add(n ? 'skin-' : 'skin', limb(joints, 'both')); if (!n) p.add('skin-', shady(joints, 0.26)); };
   if (o.legs === 'bare') {
-    const joints = legLimb(it, scaled([48, 36, 17], k * 1.1));
+    // What is under the skirt anyway isn't cut out, so it can't show at the hip.
+    const under = b.pose.seat || !o.skirt ? 0 : o.skirt.long > 0.7 ? 0.5 : 0.24;
+    const joints = legLimb(it, scaled([48, 36, 17], k * 1.1), 1, under);
     if (cloth === 'skin') bare(joints);
     else p.add(n ? dim(cloth) : cloth, limb(joints, 'both'));
     shod();
@@ -775,7 +780,7 @@ export function sleeve(p: Pen, b: Body, it: Arm, asked: Outfit, near: boolean): 
   const cloth = limb(joints, 'end');
   if (near) {
     p.add(of, cloth);
-    const print = s.print ?? (o.prints?.length && of === 'main' ? b.print : undefined);
+    const print = s.print === null ? undefined : s.print ?? (o.prints?.length && of === 'main' ? b.print : undefined);
     if (print === 'stripes') p.add(inkOf(of), ...[-0.26, 0.02].map((f) => limb(rail(joints, f, 3.4), 'both')));
     else if (print === 'check') { p.add(lit(of), limb(rail(joints, -0.1, 8), 'both')); round(p, lit(of), (a, c) => armLimb(it, wide, c, a), [0.18, 0.4, 0.62, 0.82].filter((t) => t < to - 0.12), 0.05); }
     else if (print === 'dots') p.dots(inkOf(of), 3.6, ...joints.slice(1, -1).map(([x, y], n): Point => [x + (n % 2 ? 5 : -6) * k, y]));
@@ -824,7 +829,6 @@ function folded(p: Pen, b: Body, { of = 'main', folds, slit, print = b.print, to
   const deep = folds || dim(of);
   const [[ax, ay], [bx, by], [cx, cy], [dx, dy]] = [edge(0, 0.5), edge(1, 0.5), edge(1, 0), edge(1, 1)];
   const [tall, wide] = [Math.hypot(bx - ax, by - ay), Math.hypot(dx - cx, dy - cy)];
-  if (print === 'border') p.add(inkOf(of), band(edge, 0.8, 0.865, 0, 6), band(edge, 0.895, 0.915, 0, 6));
   if (print === 'stripes') p.add(inkOf(of), ...[0.1, 0.26, 0.42, 0.58, 0.74].map((a) => panel(edge, 0.01, 0.955, a, a + 0.035)));
   if (print === 'check') { const step = Math.max(0.11, 32 / tall); for (let t = 0.1; t < 0.9; t += step) p.add(lit(of), band(edge, t, t + step * 0.27, 0, 4)); p.add(lit(of), ...[0.16, 0.44, 0.7].map((a) => panel(edge, 0.01, 0.955, a, a + 9 / Math.max(60, wide), [a, a + 0.09]))); }
   if (print === 'dots') {
@@ -835,15 +839,16 @@ function folded(p: Pen, b: Body, { of = 'main', folds, slit, print = b.print, to
       p.dots(inkOf(of), 3.7, ...Array.from({ length: all }, (_, i) => edge(t, (i + (n % 2 ? 0.7 : 0.3)) / all)));
     }
   }
-  if (folds === false) return void p.add(dim(of), panel(edge, 0.02, 0.975, 0.78, 0.99, [0.72, 0.99]));
+  if (folds === false) return void p.add(dim(of), panel(edge, 0.02, 0.975, 0.8, 0.99, [0.82, 0.99]));
   if (sat) {
     // Over the lap: the shadow is underneath, and the cloth is drawn towards the knees.
     p.add(deep, panel(edge, 0.05, 0.985, 0.01, 0.24, [0.01, 0.3]));
     p.fold(deep, ...[0.42, 0.68].map((a) => [0.3, 0.5, 0.72, 0.99].map((t, n): Joint => [...edge(t, a), 1 + n * Math.min(3, wide * 0.03)])));
     return;
   }
-  p.add(deep, panel(edge, 0.02, 0.985, 0.82, 0.995, [0.7, 0.99]));
-  if (torn || !many) return;
+  p.add(deep, panel(edge, 0.02, 0.985, 0.8, 0.995, [slit ? 0.85 : 0.82, 0.99]));
+  const border = () => { if (print === 'border') p.add(inkOf(of), band(edge, 0.8, 0.865, 0, 6), band(edge, 0.895, 0.915, 0, 6)); };
+  if (torn || !many) return border();
   const at = [0.38, 0.2, 0.46, 0.3];
   for (let n = 1; n < many; n++) {
     const s = n / many;
@@ -853,6 +858,7 @@ function folded(p: Pen, b: Body, { of = 'main', folds, slit, print = b.print, to
     const broad = Math.min(flare[1] / 4, (wide / many) * 0.42);
     p.add(deep, limb([...[0, 0.35, 0.7].map((f): Joint => { const t = from + (0.97 - from) * f; return [...edge(t, lean(t)), 1 + broad * f ** 1.5]; }), [...hem(s, -4), broad]], 'end'));
   }
+  border();
   // A coat falls open a little.
   if (slit) p.add(dim(of, true), limb([[...edge(0.1, 0.52), 1.6], [...edge(0.5, 0.515), 3], [...edge(0.8, 0.51), 6], [...hem(0.5, 1), 13]], 'end'));
 }
@@ -862,6 +868,8 @@ export function torso(p: Pen, b: Body, asked: Outfit): (t: number, across: numbe
   const hidden = b.pose.seat === 'bed' || b.pose.seat === 'sea'; // the blanket or the water is over it
   const skirt = hidden ? undefined : o.skirt;
   const before = p.pieces.length;
+  const him = b;
+  if (o.waisted && !b.her) b = { ...b, her: true, chest: { ...b.chest, wide: (b.chest.wide ?? 1) * 1.34 } };
   let edge: Edge = () => [0, 0];
   let drawn = () => {};
   if (skirt) {
@@ -873,7 +881,7 @@ export function torso(p: Pen, b: Body, asked: Outfit): (t: number, across: numbe
   p.at(b.chest, (q) => o.chest(q, b));
   drawn();
   if (!hidden) o.over?.(p, b, edge);
-  follow(p, b, before, !!skirt, o.belly);
+  follow(p, him, before, !!skirt, o.belly);
   return edge;
 }
 export type { Shape };

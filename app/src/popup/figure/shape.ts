@@ -112,10 +112,10 @@ export function rail(q: Joint[], aside: number, wide: number | ((w: number, n: n
   });
 }
 /** The side of a limb that lies in the shadow, `much` of its width. The light comes from above on the left. */
-export function shady(q: Joint[], much = 0.36): Knot[] {
+export function shady(q: Joint[], much = 0.36, other = false): Knot[] {
   const [a, z] = [q[0], q[q.length - 1]];
   const s = (z[1] - a[1]) * 0.8 - (z[0] - a[0]) * 0.6 >= 0 ? 1 : -1;
-  return limb(rail(q, s * (0.49 - much / 2), (w, n) => w * much * (n ? 1 : 0.7)), 'both');
+  return limb(rail(q, (other ? -s : s) * (0.49 - much / 2), (w, n) => w * much * (n ? 1 : 0.7)), 'both');
 }
 
 /** Which paper it is cut from: a part of the person, or a colour of its own. `other` is a colour that goes with the main one, for a jester. */

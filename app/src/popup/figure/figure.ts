@@ -115,7 +115,10 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   if (outfit.perch && !set.rot && !['bed', 'sea', 'boat', 'bath', 'car', 'horse', 'throne'].includes(set.seat ?? '')) Object.assign(set, { seat: 'rock', by: undefined, up: 0, floor: undefined, lean: Math.min(4, set.lean ?? 0), legs: [[80, 20], [86, 28]] } satisfies Partial<Pose>);
   if (k.stone && !set.rot) set.up = 0;
   if (thing && pose.own) set.hands = (pose.hand ?? thing.hand) === 'near' && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
-  if (thing && !pose.busy && !pose.own) {
+  // Whoever just stands there with crossed arms uses one of them for what they hold.
+  const busy = pose.busy && !(thing && pose.plain);
+  if (thing && pose.plain && pose.front && (thing.far || (thing.hand ?? 'far') === 'far')) set.front = false;
+  if (thing && !busy && !pose.own) {
     if (thing.near) set.near = thing.near;
     if (thing.far) set.far = thing.far;
     if (thing.seated && set.seat) set[thing.hand ?? 'far'] = thing.seated;
@@ -124,7 +127,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
     if (pose.touch) set.touch = [thing.near || thing.hand === 'near' ? undefined : pose.touch[0], thing.far || (thing.hand ?? 'far') === 'far' ? undefined : pose.touch[1]];
     set.hands = [thing.near || thing.hand === 'near' ? 'fist' : (pose.hands?.[0] ?? 'open'), thing.far || thing.hand === 'far' ? 'fist' : (pose.hands?.[1] ?? 'open')];
   }
-  if (thing?.bows && !pose.busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
+  if (thing?.bows && !busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
   const b = bodyOf(build, set, her);
   // About every other piece of cloth has a pattern.
   if (outfit.prints && d() < 0.55) b.print = one(d, outfit.prints);
@@ -136,19 +139,19 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const holding = holder === 'near' ? b.near : b.far;
 
   const touch = [...(set.touch ?? [undefined, undefined])];
-  if (thing?.touch && !pose.busy) touch[holder === 'near' ? 0 : 1] = thing.touch;
+  if (thing?.touch && !busy) touch[holder === 'near' ? 0 : 1] = thing.touch;
   touch.forEach((spot, n) => {
     if (!spot) return;
     const k = build.torso / 196;
     const [{ x, y }] = typeof spot === 'string' ? turned([{ x: SPOTS[spot][0] + (n ? 5 : 0), y: SPOTS[spot][1] }], b.head) : [{ x: spot[0] * k, y: spot[1] * k }];
     reach(n ? b.far : b.near, [x, y], n && set.short ? { arm: build.arm * 0.66, fore: build.fore * 0.72 } : build, set.raised?.[n] ?? (spot === 'ear' && !n));
   });
-  if (thing?.also && !set.works && !pose.busy && holder === 'far') reach(b.near, turnedPoint(grip(b.far), thing.also), build);
-  if (thing?.also && !set.works && !pose.busy && holder === 'near') reach(b.far, turnedPoint(grip(b.near), thing.also), build);
+  if (thing?.also && !set.works && !busy && holder === 'far') reach(b.near, turnedPoint(grip(b.far), thing.also), build);
+  if (thing?.also && !set.works && !busy && holder === 'near') reach(b.far, turnedPoint(grip(b.near), thing.also), build);
   set.floor?.forEach((x, n) => { const a = n ? b.far : b.near; if (x !== undefined) reach(a, [a.shoulder[0] + x, ground - 14], build); });
   // What is too tall to hang from the hand stands on the ground.
   const lap = -22 - (thing?.hangs ?? 0);
-  if (thing?.hangs && set.seat && set.seat !== 'bed' && !pose.busy) reach(holding, [104 * (build.thigh / 146), lap - 9], { arm: build.arm * 0.7, fore: build.fore * 0.8 });
+  if (thing?.hangs && set.seat && set.seat !== 'bed' && !busy) reach(holding, [104 * (build.thigh / 146), lap - 9], { arm: build.arm * 0.7, fore: build.fore * 0.8 });
   else if (thing?.hangs && !set.up && !set.rot && ground - grip(holding)[1] < thing.hangs) reach(holding, [pose.low ? holding.shoulder[0] + 10 : Math.max(holding.wrist[0], holding.shoulder[0] + 40), ground - thing.hangs - 9], build);
 
   const pen = new Pen();
