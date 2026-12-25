@@ -113,14 +113,17 @@ export function mouth(p: Pen, f: Face, bearded = false): void {
   if (f.profile === 'orc') { p.line('#6e2424', f.feels === 'laughing' || f.feels === 'shouting' ? '22,30,3 33,27,9 45,27,7' : '20,31,2 32,28,4 45,26.5,3'); return; }
   if (f.profile === 'witch' && !m.open) { p.line('lip', '12,19,1.4 19,24.5,3.6 29,23,2.4'); return; }
   if (m.open) {
-    p.add('#6e2424', '32,15.4! 26,15.8 18,14.6! 17.6,21 20.6,28.6 27.8,32.4! 28.6,25')
-      .add('light', '31.6,15.7! 26,16 18.8,15! 19.4,18.4 25,19.8 30.6,19.4!').add('#c9655c', '21,28! 23,25 27,25.8 28,32! 23.6,31');
+    p.at({ y: bearded ? 4 : 0 }, (q) => void q.add('#6e2424', '32,15.4! 26,15.8 18,14.6! 17.6,21 20.6,28.6 27.8,32.4! 28.6,25')
+      .add('light', '31.6,15.7! 26,16 18.8,15! 19.4,18.4 25,19.8 30.6,19.4!').add('#c9655c', '21,28! 23,25 27,25.8 28,32! 23.6,31'));
     return;
   }
   if (m.open === false) { p.add('#6e2424', blob(28.6, 22, 3.6, f.feels === 'amazed' ? 5 : 4)); return; }
   if (f.her && f.age !== 'child' && f.age !== 'old' && !bearded && m.lips) { p.add('lip', m.lips); return; }
   if (m.line) p.line(bearded ? '#8a3f38' : 'lip', m.line);
 }
+
+/** What one sees of the mouth between a moustache and a beard. */
+export const lipOf = (p: Pen, f: Face) => { if (!mouthOf(f).open) p.line('lip', f.feels === 'sad' || f.feels === 'crying' || f.feels === 'angry' || f.feels === 'stern' ? '18,27.6,1.4 24,25.4,3.2 31,24.4,1.8' : '17.5,24.8,1.4 24,26.8,3.4 31,24.4,1.8'); };
 
 /** `x,y,wide` for every word of a line, moved. */
 const shifted = (line: string, dx: number, dy: number, k = 1) => line.split(' ').map((q) => { const [x, y, w] = q.split(',').map(Number); return `${x + dx},${y + dy}${w === undefined ? '' : `,${w * k}`}`; }).join(' ');
@@ -135,7 +138,7 @@ export function eye(p: Pen, f: Face): void {
   const feels = f.feels ?? 'calm';
   const child = age === 'child';
   const y = child ? 3 : 0;
-  const thick = her || child ? 0.72 : age === 'old' ? 1.4 : 1;
+  const thick = (her || child ? 0.72 : age === 'old' ? 1.4 : 1) * (0.86 + ((f.own * 5.7) % 1) * 0.34);
   if (profile === 'orc') {
     p.add('#f0c659', '20,-9! 34,-10! 33,-3 27,-1 21.5,-3').add(INK, blob(30, -6.4, 2.6, 3.4));
     p.line('brow', '10,-17,3 22,-18,8 38,-11,5');

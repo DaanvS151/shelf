@@ -1,5 +1,5 @@
 /** Hair and beards, in layers: `lock` is the deeper paper at the back and underneath, `strand` the one that catches the light. As in heads.ts. */
-import { blob } from './faces';
+import { blob, eye, mouth, skull, type Face } from './faces';
 import type { Knot, Paper, Pen, Shape } from './shape';
 
 export type Draw = (p: Pen) => void;
@@ -51,7 +51,7 @@ export interface Hair {
   /** One sees the ear, over the hair. */
   ear?: boolean;
 }
-const NAPE = add('lock', '-4,-22! -30,-26 -39,-8 -37,8 -29,24! -22,22 -17,12! -12,8 -8,14! -6,0 -5,-10!');
+const NAPE = all(add('lock', '-4,-22! -30,-26 -39,-8 -37,8 -29,24! -22,22 -17,12! -12,8 -8,14! -6,0 -5,-10!'), add('hair', '-5,-22! -30,-25 -36,-10 -34,4 -28,15! -22,12 -18,2! -13,-2 -9,2! -7,-6!'), strands('-14,-18,1 -26,-10,3.2 -28,4,1'));
 /** Pinned up behind, below the rim. */
 const KNOT_BELOW = all(add('lock', '-34,-2 -40,-10 -54,-12 -65,-2 -65,12 -54,21 -40,18 -33,10'), add('hair', '-4,-20! -34,-22 -40,-2 -32,14 -21,20! -16,10 -14,2! -8,-2 -4,8! 0,2 0,-10!', '-42,-6 -53,-8 -60,1 -58,12 -48,15 -40,9'), strands('-46,-3,1 -54,0,3 -53,9,3 -46,10,1', '-14,-14,1 -26,-8,3.4 -32,4,1'));
 
@@ -175,6 +175,14 @@ export const HAIR: Record<string, Hair> = {
 };
 export const underHat = (style: string): Hair => ({ ear: HAIR[style]?.ear, on: HAIR[style]?.hat });
 
+/** The face behind the glass of a helmet. */
+export function inside(p: Pen, h: Face & { hair: string }): void {
+  skull(p, h, false);
+  eye(p, h);
+  mouth(p, h);
+  HAIR[['long', 'loose', 'plaits', 'ponytail'].includes(h.hair) ? 'bob' : h.hair]?.on?.(p);
+}
+
 /** Beards lie under the mouth, a moustache over it. */
 const BEARD_LINES = strands('-6,14,1 0,28,3.4 10,42,1', '6,20,1 12,32,3.6 22,46,1', '20,28,1 24,36,3 29,42,1');
 const MOUSTACHE = '34.5,13! 26,11.5 17,14 10,20 3,20! 6,26.5 15,26.4 24,21.6 30,20.4 35.5,20!';
@@ -189,7 +197,7 @@ export const BEARDS: Record<string, Draw> = {
     add('hair', '-14,-4! -8,2 -4,12 8,15 20,13 33,20! 37,38 32,56 32,68! 25,72 22,86! 16,82 12,92! 6,80 0,72! -2,60 -8,54! -8,42 -15,22'),
     strands('-6,14,1 0,32,3.8 -2,52,1', '6,20,1 11,44,4.4 8,74,1', '19,24,1 23,46,4.4 18,76,1', '29,30,1 31,44,3.4 27,60,1'),
   ),
-  'pointed beard': all(add('lock', '9,40! 20,32 33,27! 37,40 31,64! 22,56 14,50'), add('hair', '12,40! 22,33 33,28! 34,39 30,54! 23,49 17,46'), strands('24,36,1 28,43,3 29,51,1')),
+  'pointed beard': all(add('lock', '4,36! 14,33 26,29 32.4,24.5! 37,37 35,50 28,66! 22,56 14,52 8,45'), add('hair', '6,36! 15,33.4 26,29.6 32.4,25! 35,37 32,48 27,57! 20,50 12,43'), strands('14,37,1 21,44,3.2 26,54,1', '25,32,1 29,40,3 29,49,1')),
   sideburns: all(add('lock', '-15,-6! -7,-8! -3,4 2,16 16,20 21,28! 14,35 2,36 -9,28 -15,12'), add('hair', '-14,-6! -8,-7! -4,6 2,19 14,23! 8,30 -2,28 -10,18'), strands('-10,2,1 -5,16,3 3,24,1')),
 };
 export const MOUSTACHES: Record<string, Draw> = {
