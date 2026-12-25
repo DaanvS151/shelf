@@ -51,7 +51,7 @@ export const room = (other: { [K in keyof typeof ROOM]?: Partial<Row> } = {}): S
 export const beside = (side: number, a: number, b: number): [number, number] => (side > 0 ? [a, b] : [-b, -a]);
 
 /** A palm that leans: a trunk and two hands of leaves. */
-function palm(d: Dice, mood: Mood, x: number, high: number, lean: number, far: number, n: number, lift = 0, colour = '#3f7d55', y = 0): Card[] {
+export function palm(d: Dice, mood: Mood, x: number, high: number, lean: number, far: number, n: number, lift = 0, colour = '#3f7d55', y = 0): Card[] {
   const [tx, ty] = [x + lean * high, y + high * 0.8];
   const long = high * 0.42;
   const more = { part: `palm${n}`, move: sway(x, n, 0.014, y) };
@@ -195,12 +195,13 @@ export function farShip({ d, mood }: Making, x: number, y: number, size: number,
   ];
 }
 /** Nothing but water, and another ship a long way off. */
-const openWater: Place['make'] = (making) => {
+/** The sea with nobody's ship under one. Long ago there is no other ship either, and no land. */
+const seaAlone = (making: Making, empty = false): Setting => {
   const { d, mood } = making;
   const side = sideOf(d);
   const sky = heaven(making, { more: gulls(d, mood, side) });
   const sun = sunIn(sky);
-  sky.cards.push(card(land(HALF * 0.98, (x) => 0.3 + 0.09 * Math.max(0, Math.sin(x * 3.4 + side * 1.1)) ** 1.5), mood.tone('#7f93a4', 0.86, { high: 0.4 }), 0.0355), ...horizon(making, 0.3, sun, 0.04), ...farShip(making, side * between(d, 0.3, 0.46), 0.285, 0.2, 0.054));
+  sky.cards.push(...(empty ? [] : [card(land(HALF * 0.98, (x) => 0.3 + 0.09 * Math.max(0, Math.sin(x * 3.4 + side * 1.1)) ** 1.5), mood.tone('#7f93a4', 0.86, { high: 0.4 }), 0.0355)]), ...horizon(making, 0.3, sun, 0.04), ...(empty ? [] : farShip(making, side * between(d, 0.3, 0.46), 0.285, 0.2, 0.054)));
   const jump = -side * between(d, 0.3, 0.42);
   const leap = (x: number, y: number, s: number): Outline => moved([soft([[-1, -0.2], [-0.62, 0.22], [-0.1, 0.5], [0.05, 0.86], [0.2, 0.5], [0.6, 0.3], [0.86, 0], [1.14, -0.12], [0.84, -0.14], [0.5, 0], [0, 0.16], [-0.5, 0.0], [-0.84, -0.42]], 4)], x, y, s, side)[0];
   return {
@@ -225,7 +226,7 @@ const openWater: Place['make'] = (making) => {
 export const sideOf = (d: Dice) => (d() < 0.5 ? -1 : 1);
 const sea: Place = {
   when: 'at sea, a voyage, far from land: people stand on the deck of a ship, and whoever rows or swims is in the water',
-  make: (making) => (making.peopled ? onDeck(making, sideOf(making.d)) : openWater(making)),
+  make: (making) => (making.peopled ? onDeck(making, sideOf(making.d)) : seaAlone(making)),
 };
 const deck: Place = {
   when: 'on the deck of a ship: planks, a rail, the wheel and the mast, sailors, a captain, whalers, passengers, a storm at sea',
@@ -233,7 +234,11 @@ const deck: Place = {
 };
 const openSea: Place = {
   when: 'out on the water itself, no ship under them: a rowing boat, a lifeboat, a raft, a castaway, a swimmer, a shipwreck',
-  make: openWater,
+  make: (making) => seaAlone(making),
+};
+const oldSea: Place = {
+  when: 'the open sea with nothing on it, no ship and no land anywhere: the sea of the myths and of long ago (Ulysses, Midas, Jonah, Narnia, the first day of the world), a swimmer, a god or a monster in the waves; for a steamer or a sailing ship in the distance take "open sea"',
+  make: (making) => seaAlone(making, true),
 };
 
 const forest: Place = {
@@ -668,8 +673,17 @@ const karoo: Place = {
   },
 };
 
-const veld: Place = {
-  when: 'the wide open grassland of South Africa, the Free State or the highveld: yellow grass to the horizon, no mountains, a windpump far away, a lonely farm road, a big sky',
+/** Springbok that graze, and one that jumps. */
+const springbok = (side: number, y: High, mood: Mood): Card[] => {
+  const all = [[0.2, 0.082, 1], [0.32, 0.074, -1], [0.47, 0.078, 1], [-0.06, 0.066, -1], [0.62, 0.066, -1]].map(([x, s, k]) => [side * x, y(side * x) - 0.018, s, k * side] as const);
+  const coat = [soft([[-0.4, 0.5], [-0.42, 0.72], [-0.16, 0.76], [0.14, 0.72], [0.34, 0.78], [0.4, 0.62], [0.3, 0.48], [0, 0.42]]), ...legs([-0.36, -0.28, 0.22, 0.3], 0.54, 0.055), strip([[0.3, 0.64], [0.44, 0.88], [0.48, 1.0]], 0.15, 0.08), soft([[0.42, 1.04], [0.52, 1.08], [0.72, 0.96], [0.68, 0.9], [0.46, 0.94]])];
+  const horns = [strip([[0.47, 1.05], [0.42, 1.2], [0.5, 1.34]], 0.035, 0.015), strip([[0.51, 1.05], [0.5, 1.2], [0.58, 1.32]], 0.035, 0.015), strip([[-0.36, 0.58], [0, 0.53], [0.32, 0.58]], 0.075, 0.03)];
+  const move = { how: 'drift', far: 0.01, takes: 17 } as const;
+  return [card(all.flatMap(([x, y0, s, k]) => moved(coat, x, y0, s, k)), mood.bare('#b9763f', 0.16), 0.012, { part: 'cattle', move }), card(all.flatMap(([x, y0, s, k]) => moved(horns, x, y0, s, k)), mood.bare('#4f3428', 0.16), 0.0165, { part: 'cattle', thick: 0.003, move }), card(all.flatMap(([x, y0, s, k]) => moved([soft([[-0.32, 0.43], [0, 0.4], [0.28, 0.44], [0.3, 0.5], [-0.34, 0.5]], 3), soft([[-0.42, 0.5], [-0.46, 0.68], [-0.36, 0.7]], 3), soft([[0.56, 1.02], [0.7, 0.955], [0.67, 0.91], [0.52, 0.96]], 3)], x, y0, s, k)), mood.bare('#f7ead0', 0.12), 0.017, { part: 'cattle', thick: 0.003, move })];
+};
+/** Grass to the horizon. Long ago without anything of iron, wire or brick in it. */
+const grassland = (when: string, old = false): Place => ({
+  when,
   make: (making) => {
     const { d, mood } = making;
     const side = d() < 0.5 ? -1 : 1;
@@ -705,24 +719,29 @@ const veld: Place = {
       layers: [
         heaven(making, { clouds: mood.weather === 'clear' ? 3 : 5, more: [card(land(HALF * 0.98, (x) => 0.255 + 0.012 * Math.sin(x * 3 + side)), mood.tone('#a3aaa0', 0.86, { high: 0.32 }), 0.038), card(treeline(d, (x) => 0.225 + 0.006 * Math.sin(x * 4), 'leaf', 0.018), mood.tone('#a5a884', 0.72, { high: 0.3 }), 0.047)] }),
         upright(-0.5, [
-          card([...gums.map((x, n) => crown(d, x, y1(x) + 0.055 + (n % 2) * 0.016, 0.026, 0.05, 7)), ...gums.map((x) => ({ ring: box(x, y1(x) - 0.01, 0.007, 0.05) }))], mood.tone('#6d7f5a', 0.4, { high: 0.4 }), 0),
-          card([{ ring: box(home, y1(home) - 0.005, 0.085, 0.038) }], mood.bare('#f4ead6', 0.25), 0.004, { part: 'home' }), card({ ring: [[home - 0.054, y1(home) + 0.03], [home + 0.054, y1(home) + 0.03], [home + 0.036, y1(home) + 0.056], [home - 0.036, y1(home) + 0.056]] }, mood.tone('#a34a36', 0.3), 0.008, { part: 'home' }),
-          pane(mood, [-0.02, 0.02].map((k) => ({ ring: box(home + k, y1(home) + 0.008, 0.012, 0.014) })), 0.01, [home, y1(home) + 0.02], 0.3, 0.3),
-          card(pump, mood.bare('#5f5c60', 0.22), 0.006, { part: 'pump', thick: 0.004 }), card(vane, mood.bare('#a8412f', 0.2), 0.012, { part: 'pump', thick: 0.004 }),
-          card(blades, mood.bare('#eae4d6', 0.12), 0.018, { part: 'pump', thick: 0.003, move: { how: 'turn', far: 1, takes: mood.weather === 'storm' || mood.weather === 'wind' ? 3 : 9, about: [px, top] } }),
-          card({ ring: box(px + side * 0.075, foot, 0.062, 0.03) }, mood.tone('#a9a69c', 0.3), 0.02),
+          ...(old ? [
+            // Thorn trees, flat on top, where otherwise the farm lies.
+            card([-0.19, -0.03, 0.12, 0.3].map((q, n) => crown(d, px + q * side, y1(px) + [0.072, 0.114, 0.082, 0.06][n], [0.05, 0.085, 0.06, 0.04][n], [0.017, 0.026, 0.02, 0.014][n], 9)), mood.tone('#77804f', 0.4, { high: 0.4 }), 0.006), card([-0.19, -0.03, 0.12, 0.3].flatMap((q, n) => { const [x, y, h] = [px + q * side, y1(px) - 0.01, [0.078, 0.122, 0.088, 0.064][n]]; return [strip([[x, y], [x + h * 0.06, y + h * 0.5], [x, y + h]], 0.008, 0.005), strip([[x + h * 0.04, y + h * 0.45], [x + h * 0.32, y + h * 0.98]], 0.005, 0.003), strip([[x + h * 0.02, y + h * 0.5], [x - h * 0.3, y + h * 0.98]], 0.005, 0.003)]; }), mood.tone('#6a5442', 0.36), 0),
+          ] : [
+            card([...gums.map((x, n) => crown(d, x, y1(x) + 0.055 + (n % 2) * 0.016, 0.026, 0.05, 7)), ...gums.map((x) => ({ ring: box(x, y1(x) - 0.01, 0.007, 0.05) }))], mood.tone('#6d7f5a', 0.4, { high: 0.4 }), 0),
+            card([{ ring: box(home, y1(home) - 0.005, 0.085, 0.038) }], mood.bare('#f4ead6', 0.25), 0.004, { part: 'home' }), card({ ring: [[home - 0.054, y1(home) + 0.03], [home + 0.054, y1(home) + 0.03], [home + 0.036, y1(home) + 0.056], [home - 0.036, y1(home) + 0.056]] }, mood.tone('#a34a36', 0.3), 0.008, { part: 'home' }),
+            pane(mood, [-0.02, 0.02].map((k) => ({ ring: box(home + k, y1(home) + 0.008, 0.012, 0.014) })), 0.01, [home, y1(home) + 0.02], 0.3, 0.3),
+            card(pump, mood.bare('#5f5c60', 0.22), 0.006, { part: 'pump', thick: 0.004 }), card(vane, mood.bare('#a8412f', 0.2), 0.012, { part: 'pump', thick: 0.004 }),
+            card(blades, mood.bare('#eae4d6', 0.12), 0.018, { part: 'pump', thick: 0.003, move: { how: 'turn', far: 1, takes: mood.weather === 'storm' || mood.weather === 'wind' ? 3 : 9, about: [px, top] } }),
+            card({ ring: box(px + side * 0.075, foot, 0.062, 0.03) }, mood.tone('#a9a69c', 0.3), 0.02),
+          ]),
           card(meadow(d, y1, 0.012, 150), earth(mood, blend(gold, '#e9d6a0', 0.3), 0.42, { high: 0.24 }), 0.026),
         ]),
         upright(-0.4, [
-          card(poles.map((p) => ({ ring: box(p.x, p.y, 0.004 + p.h * 0.018, p.h) })).concat(poles.map((p) => ({ ring: box(p.x, p.y + p.h * 0.88, p.h * 0.24, p.h * 0.028) }))), mood.tone('#6a5242', 0.2), 0, { part: 'poles' }),
-          card([...line2(-1), ...line2(1)], mood.tone('#4a3f3c', 0.2), 0.004, { part: 'poles', thick: 0.002 }),
-          card(cattle.flatMap(([x, y, s, k]) => moved(cow, x, y, s, k)), mood.bare('#8a4a34', 0.2), 0.012, { part: 'cattle', move: { how: 'drift', far: 0.01, takes: 17 } }),
+          ...(old ? [] : [card(poles.map((p) => ({ ring: box(p.x, p.y, 0.004 + p.h * 0.018, p.h) })).concat(poles.map((p) => ({ ring: box(p.x, p.y + p.h * 0.88, p.h * 0.24, p.h * 0.028) }))), mood.tone('#6a5242', 0.2), 0, { part: 'poles' }),
+          card([...line2(-1), ...line2(1)], mood.tone('#4a3f3c', 0.2), 0.004, { part: 'poles', thick: 0.002 })]),
+          ...(old ? springbok(side, y2, mood) : [card(cattle.flatMap(([x, y, s, k]) => moved(cow, x, y, s, k)), mood.bare('#8a4a34', 0.2), 0.012, { part: 'cattle', move: { how: 'drift', far: 0.01, takes: 17 } })]),
           card(meadow(d, y2, 0.022, 130), earth(mood, gold, 0.27, { high: 0.18 }), 0.02),
         ]),
         upright(-0.25, [card(mounds, mood.tone('#a5663f', 0.14, { high: 0.12 }), 0), card(meadow(d, y3, 0.034, 120), earth(mood, red, 0.16, { high: 0.14 }), 0.012)]),
         upright(-0.05, [card(tree.trunk, mood.tone('#5c4030', 0.06), 0, more), card(tree.top, mood.tone('#6a7a42', 0.06, { high: 0.5 }), 0.01, more), card(tree.top.map((o) => ({ ring: o.ring.map(([x, y]) => [x * 0.84 - side * 0.7 * 0.16, y * 0.94 + 0.034] as const) })), mood.tone('#93994f', 0.04, { high: 0.5 }), 0.018, more), card(banks(d, 0.06, 0.34, 0.045), earth(mood, blend(gold, '#c98a4a', 0.25), 0.07, { high: 0.1 }), 0.026)]),
         sheet(0.5, [
-          card([strip([[post, 0], [post + side * 0.006, 0.23]], 0.024, 0.019), ...[0.09, 0.15, 0.205].flatMap((y) => [strip([[post, y], [post + side * 0.12, y - 0.008], [post + side * 0.25, y - 0.002]], 0.0038, 0.0038)]), strip([[post + side * 0.24, 0], [post + side * 0.236, 0.225]], 0.02, 0.016)], mood.tone('#6a5242'), 0, { part: 'fence' }),
+          old ? card([strip([[post - side * 0.004, 0], [post + side * 0.02, 0.09], [post - side * 0.004, 0.17], [post, 0.236]], 0.03, 0.012), strip([[post + side * 0.018, 0.085], [post + side * 0.085, 0.13], [post + side * 0.1, 0.2]], 0.017, 0.006), strip([[post + side * 0.07, 0.12], [post + side * 0.14, 0.135]], 0.009, 0.004), strip([[post, 0.15], [post - side * 0.05, 0.19]], 0.011, 0.004)], mood.tone('#7a6350'), 0, { part: 'fence' }) : card([strip([[post, 0], [post + side * 0.006, 0.23]], 0.024, 0.019), ...[0.09, 0.15, 0.205].flatMap((y) => [strip([[post, y], [post + side * 0.12, y - 0.008], [post + side * 0.25, y - 0.002]], 0.0038, 0.0038)]), strip([[post + side * 0.24, 0], [post + side * 0.236, 0.225]], 0.02, 0.016)], mood.tone('#6a5242'), 0, { part: 'fence' }),
           // A sakabula: the black bird with the long tail that sits on every post.
           ...([
             [[soft(perch([[-0.05, 0.05], [-0.03, 0.073], [0.0, 0.066], [0.035, 0.04], [0.048, 0.012], [0.022, -0.006], [-0.012, -0.004], [-0.038, 0.014]]), 4), soft(perch([[0.022, 0.032], [0.07, 0.022], [0.13, -0.03], [0.17, -0.1], [0.13, -0.075], [0.1, -0.052], [0.085, -0.075], [0.06, -0.018], [0.02, 0.0]]), 4)], '#26222a', 0.036],
@@ -738,7 +757,9 @@ const veld: Place = {
       rows: room({ back: { z: -0.17, on: () => 0, far: 0.2 }, middle: { z: 0.04, taken: [beside(-side, 0.56, 0.84)] }, air: { on: () => 0.84 } }),
     };
   },
-};
+});
+const veld = grassland('the wide open grassland of South Africa, the Free State or the highveld: yellow grass to the horizon, no mountains, a windpump far away, a lonely farm road, a big sky');
+const oldVeld = grassland('the grassland of South Africa before there were wires, fences and windpumps: yellow grass to the horizon, springbok, thorn trees, anthills, wagon ruts and nothing else; the Great Trek, Zulu and Boer, hunters, the time before 1880; for later take "veld"', true);
 
 /** Sunflowers, each with its face a little to the side. */
 function sunflowers({ d, mood }: Making, spots: Point[], lift: number): Card[] {
@@ -1131,5 +1152,5 @@ export const outside = (place: Place): Place => place.inside ? place : {
   },
 };
 
-const ALL: Record<string, Place> = { sea, forest, coast, river, wood, jungle, mountains, desert, savanna, karoo, farm, 'cape farm': capeFarm, garden, snowfield, island, cave, underwater, moor, 'ship’s deck': deck, 'open sea': openSea, veld };
+const ALL: Record<string, Place> = { sea, forest, coast, river, wood, jungle, mountains, desert, savanna, karoo, farm, 'cape farm': capeFarm, garden, snowfield, island, cave, underwater, moor, 'ship’s deck': deck, 'open sea': openSea, 'sea of long ago': oldSea, veld, 'old veld': oldVeld };
 export const NATURE = Object.fromEntries(Object.entries(ALL).map(([name, place]) => [name, outside(place)]));

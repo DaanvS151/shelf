@@ -1,6 +1,6 @@
 /** What can be cut from paper, in words: whoever writes down what is in a scene chooses from this. The server has it too (backend ai/popup_words.json). */
 import { EVERYBODY, THINGS } from './compose';
-import { HELD, LOOKS, POSES } from './figure/figure';
+import { BORNE, HELD, LOOKS, POSES } from './figure/figure';
 import { PLACES } from './places';
 
 export const WORDS = {
@@ -8,6 +8,6 @@ export const WORDS = {
   things: Object.keys(THINGS),
   people: Object.keys(EVERYBODY),
   does: Object.keys(POSES),
-  holds: Object.keys(HELD),
+  holds: [...Object.keys(HELD), ...BORNE],
   looks: LOOKS,
 };

@@ -154,8 +154,9 @@ several people at once, and have no "does" or "holds". Take the crowd whose clot
 "at" is left, middle or right. Two who talk or fight stand left and right: they look at each \
 other. "colour" is what a thing is painted in or what somebody wears: red, orange, gold, yellow, \
 green, teal, blue, purple, pink, brown, black, grey or white. People in one scene have different \
-colours. "far": true puts somebody or something further off, small, at the back: whoever is seen \
-from a distance, or watches unnoticed. "large": true makes a thing much larger than it is, for a \
+colours, and two who are together can have one each: "red, yellow". "far": true puts somebody \
+or something further off, small, at the back: whoever is seen from a distance, or watches \
+unnoticed. "large": true makes a thing much larger than it is, for a \
 giant spider or the fish of a lifetime. "faces": left or right is for somebody who doesn't look to \
 the middle: two who ride along together both face the same way. All three are rarely needed.
 
@@ -254,9 +255,16 @@ def _worn(told: Any) -> list[str]:
     return list(dict.fromkeys(one for one in found if one))[:MOST_LOOKS]
 
 
+def _colours(told: Any) -> str | None:
+    """ "red, yellow" for two who are together: what the first wears, and the second."""
+    found = [_find(one, COLOURS) for one in str(told or "").split(",")[:2]]
+    return ", ".join(one for one in found if one) or None
+
+
 class Someone(Thing):
     """``who`` ties the pages together: the same name looks the same on each of them."""
 
+    colour: Annotated[str | None, BeforeValidator(_colours)] = None
     skin: Annotated[str | None, _one_of(SKINS)] = None
     who: str | None = None
     does: Annotated[str | None, _one_of(WORDS["does"])] = None

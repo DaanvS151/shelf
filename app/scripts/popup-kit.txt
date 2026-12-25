@@ -4,14 +4,19 @@
 # What else: air, water or far for where it belongs; lit when it gives light at night;
 # close when its sheets lie close together where it stands small;
 # dye #rrggbb for the colour of the drawing that takes the one a book asks for (or else it is the one that covers most).
+# A dye that the drawing doesn't have keeps every colour as it is: the fish stays chalk on slate.
 
 # Buildings
 castle | 3.2 | fortress, citadel, fairy-tale castle, ruins, ruined castle | far lit
+glass palace | 4.2 | crystal palace, great exhibition, palace of glass | far
 palace | 2.9 | mansion, manor, chateau | far lit
-tower | 3.2 | keep, stone tower | far lit close
+tower | 4.6 | keep, stone tower | far lit close
+rapunzel's tower | 4.4 | tower with a braid, rapunzel, tower without a door, tower with a girl at the window | lit
 window in a wall | 1.6 | lit window, window at night, upstairs window, wall with a window | lit dye #3f6b5a close
 church | 3 | chapel, cathedral, abbey, monastery | lit
 house | 1.9 | home, farmhouse, villa, country house, orphanage | lit
+greenhouse | 2.3 | glasshouse, glass house, conservatory, hothouse, orangery
+broken greenhouse | 2.3 | ruined greenhouse, overgrown greenhouse, greenhouse under creeper, fallen greenhouse | close
 wood cabin | 1.9 | cabin, cottage, log cabin, shack | lit
 hut | 1.6 | straw hut, rondavel, kraal
 haunted house | 2.5 | spooky house, ghost house | lit
@@ -38,6 +43,7 @@ greek temple | 2.4 | temple, parthenon, acropolis, bank, museum, court, courthou
 colosseum | 2.4 | arena, amphitheatre | far
 pyramid | 2.8 | pyramids, tomb of the pharaoh | far
 sphinx | 2.4 |  | far
+ibis god | 1.9 | thoth, god with an ibis head, egyptian god | close
 aztec temple | 2.8 | mayan temple, ziggurat, inca temple | far
 stonehenge | 1.6 | dolmen, standing stones, stone circle
 pagoda | 2.8 | chinese temple, buddhist temple, japanese castle | lit
@@ -48,11 +54,14 @@ eiffel tower | 3.2 | paris | far lit
 tower bridge | 2.6 | london, london bridge | far lit
 statue of liberty | 3 | new york, america | far
 statue | 1.1 | bust, philosopher, stone head, idol
+stone falcon | 1.7 | carved falcon, stone bird, zimbabwe bird, falcon on a pillar | close
+drawn fish | 0.85 | fish drawn in chalk, chalk fish, fish sign, ichthys | dye #c9707a close
 bridge | 1.3 | venice, stone bridge, railway bridge, viaduct, rope bridge
 great gun | 1.2 | zam-zammah, kim's gun, bronze gun, big gun | close
 well | 1.35 | wishing well
 fountain | 1.2
 gate | 1.5 | iron gate, garden gate, wall
+dyke | 0.95 | levee, sandbags, flood wall, dike, flood defences, breached dyke | close
 picket fence | 0.8 | fence, garden fence, white fence
 board fence | 0.95 | wooden fence, half-painted fence
 balcony | 2.3 | juliet's balcony
@@ -62,11 +71,13 @@ traffic light | 1.6 | traffic lights, stop light | lit
 petrol pump | 1.3 | gas pump, petrol station, gas station, filling station
 ferris wheel | 2.8 | funfair, amusement park, big wheel, carousel, merry-go-round, fairground | far lit
 graveyard | 1.1 | cemetery, graves, churchyard, crypt, mausoleum, grave, tombstone, gravestone, headstone
-open grave | 1.0 | freshly dug grave, hole in the ground, pit
+open grave | 1.0 | freshly dug grave, hole in the ground
+pit | 1.35 | deep pit, great pit, shaft, mine shaft, round hole, deep hole | lit close
 tomb of a knight | 0.8 | tomb, stone tomb, knight's tomb, effigy
 
 # The land, trees and plants
 mountain | 3.1 | mountains, peak, alps, cliff, summit, everest | far close
+chalk horse | 3.8 | white horse on the hill, white horse hill, chalk figure, hill with a white horse | far
 volcano | 3 | eruption | far lit
 waterfall | 2.4 | falls
 cave | 1.6 | cavern, den, grotto
@@ -79,6 +90,7 @@ tree | 2 | trees, beech, elm, oak, old tree, oak tree, tree of life
 pine tree | 2.2 | fir, spruce, evergreen
 christmas tree | 1.6 | christmas | lit
 willow | 2 | weeping willow
+young willows | 1.9 | willow saplings, three willows, little willows, saplings, pussy willow | close
 fruit tree | 1.8 | apple tree, orchard, orange tree
 bare tree | 2 | dead tree, winter tree
 baobab | 2.2 | acacia, savanna tree
@@ -89,6 +101,7 @@ pond | 0.7 | pool, pool of water, lake, puddle, lily pond
 wheat | 0.8 | grain, harvest, barley, wheat field
 cornfield | 1.5 | corn field, corn, maize, maize field
 haystack | 1.6 | hay, hayrick, haycock, hay bale, stack of hay
+heap of flax | 0.85 | flax, heap of straw, straw, pile of straw, bundles of flax, sheaves | dye #cdb377 close
 hops | 0.7 | hop, hop garden
 hedge | 1 | bush, bushes, shrub, yew, yew hedge, box hedge
 sunflower | 0.9 | sunflowers
@@ -111,6 +124,7 @@ steamboat | 1.8 | paddle steamer, riverboat, steamship | water lit
 ocean liner | 2.1 | liner, cruise ship, titanic, ferry, freighter, cargo ship | water lit
 sinking ship | 1.8 | shipwreck, wreck | water
 sinking sailing ship | 1.8 | sailing ship going down, ship in a storm | water
+burning ship | 2.3 | ship on fire, ship in flames, blazing ship | water lit
 warship | 1.8 | battleship, destroyer, navy | water
 canoe | 0.8 | kayak | water
 rowing boat | 0.7 | rowboat, boat, small boat, skiff | water
@@ -127,7 +141,9 @@ tram | 1.5 | streetcar, subway, metro, underground, railway carriage | lit
 car | 1 | automobile, motor car, racing car, sports car
 police car | 1
 taxi | 1.09 | cab, taxicab, yellow cab
-fifties car | 1.05 | 1950s car, american car, parked car, old car, cadillac, saloon car, sedan
+fifties car | 1.05 | 1950s car, american car, parked car, old car, cadillac, saloon car, sedan | dye #4d9a95
+modern car | 1 | hatchback, car of today, car of our time, family car, new car | dye #a8322d
+row of red cars | 1 | five red cars, red cars in a row, row of cars, line of cars
 jeep | 1.1 | land rover, safari car, suv
 bus | 1.4 | school bus | lit
 truck | 1.4 | lorry
@@ -151,6 +167,7 @@ shopping trolley | 0.8 | shopping cart, supermarket trolley, trolley
 
 # In the air
 aeroplane | 0.8 | propeller plane, old plane, biplane, double-decker plane, flying machine | air
+aeroplane on the ground | 1.7 | fighter on the ground, parked aeroplane, spitfire, hurricane fighter, fighter plane on the ground
 airliner | 0.9 | airplane, plane, jet, aircraft | air
 fighter jet | 0.9 | bomber, warplane | air
 helicopter | 0.9 | chopper | air
@@ -189,11 +206,13 @@ cat | 0.5 | kitten, tomcat, cheshire cat
 horse | 1.25 | pony, stallion, mare, foal
 rearing horse | 1.4 | horse on its hind legs, bucking horse, wild horse
 donkey | 0.8 | mule, ass
-cow | 0.9 | cattle, calf, bull, ox, oxen
+cow | 0.9 | cattle, bull, ox, oxen
+calf | 0.6 | young calf, newborn calf, veal calf | close
 pig | 0.5 | piglet, hog, boar, wild boar, warthog
 sheep | 0.6 | lamb, flock
 goat | 0.7 | billy goat
 chicken | 0.4 | hen, rooster, cockerel, cock
+black hens | 0.45 | three black hens, black hen, black chickens, hens | close
 chick | 0.25 | baby chick, chicks, little bird | dye #e2b64a close
 duck | 0.4 | duckling, mallard
 pheasant | 0.5 | grouse, partridge, game bird | close
@@ -202,6 +221,7 @@ flying goose | 0.7 | wild goose, goose in flight | air close
 geese in flight | 0.9 | flock of geese, wild geese, skein of geese | air close
 rabbit | 0.4 | hare, bunny, white rabbit | dye #94694a close
 mouse | 0.35 | rat, mice, rats
+big mouse | 0.62 | large mouse, big rat, large rat, talking mouse | close
 hedgehog | 0.35 | porcupine, badger, mole
 squirrel | 0.4 | chipmunk
 beaver | 0.45 | beavers, otter
@@ -212,12 +232,14 @@ polar bear | 0.9
 deer | 1.25 | stag, reindeer, elk, moose
 bat | 0.3 | bats | air
 snake | 0.45 | cobra, viper, serpent, mamba
+snake tank | 1.09 | snakes in a tank, glass case with snakes, terrarium, vivarium, reptile case | close
 frog | 0.35 | toad
 butterfly | 0.5 | butterflies, moth, dragonfly | air
 caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom
 fly | 0.35 | flies, housefly, bluebottle | air
 giant fly | 1.2 | enormous fly, huge fly | close
 bee | 0.45 | bees, bumblebee, wasp, beehive, hive | air
+bees among flowers | 0.85 | swarm of bees, bees and flowers, bees at the flowers | close
 beetle | 0.4 | scarab, beetles, ladybird, ladybug, insect
 ant | 0.35 | ants
 spider | 0.5 | tarantula, spider web, cobweb, web
@@ -237,6 +259,7 @@ leopard | 0.8 | cheetah, panther, jaguar
 tiger | 0.9 | tigers
 springbok | 0.85 | antelope, gazelle, impala, buck, kudu
 buffalo | 1.1 | bison, wildebeest
+water buffalo | 1.7 | asian buffalo, carabao | close
 baboon | 0.7 | monkey, ape, chimpanzee
 gorilla | 1.1 | orangutan
 camel | 1.3 | camels, dromedary
@@ -288,6 +311,7 @@ sea monster | 1.6 | leviathan, hydra, monster of the sea | water dye #3c6a74 clo
 griffin | 1.3 | gryphon
 unicorn | 1.2
 winged horse | 1.2 | pegasus | air
+winged horses | 2.1 | two winged horses, pair of winged horses, a white and a black winged horse
 centaur | 1.4 | faun
 minotaur | 1.4 | demon, devil, orc, satan
 mermaid | 1 | siren | water
@@ -322,6 +346,7 @@ greek helmet | 0.6 | roman helmet, spartan helmet
 viking helmet | 0.5 | horned helmet
 samurai helmet | 0.6
 flag | 1.3 | flags, banner, standard | dye #b0402f close
+bull flag | 1.6 | red bull flag, flag with a red bull, green flag with a red bull, red bull on a green field | dye #3f7048 close
 cannon | 0.7 | artillery, field gun, howitzer
 catapult | 1.4 | trebuchet, siege engine, siege
 tank | 1.5 | tanks, panzer
@@ -344,6 +369,7 @@ bed | 0.6 | bedroom
 cradle | 0.7 | crib, cot, baby in a cradle
 bookshelf | 1.1 | bookcase, shelf, books, pile of books
 fireplace | 1.1 | hearth, stove | lit
+coal scuttle | 0.42 | coal, coal bucket, bucket of coal, coal box, coals | close
 door | 1.35 | doorway, wooden door, prison door
 house door | 1.6 | front door, green door, black door
 door knocker | 0.6 | knocker
@@ -358,6 +384,7 @@ portrait of a man | 1.3 | portrait of a gentleman, portrait of a king | dye #2f3
 portrait of a woman | 1.3 | portrait, mona lisa, portrait of a lady | dye #a8453d close
 painting of a ship | 0.7 | ship painting, seascape
 easel | 1.35 | canvas, painter's easel, portrait on an easel | dye #3d5f7c close
+rolled canvas | 0.6 | roll of canvas, rolled painting, rolled-up painting, stolen painting | close
 dust sheet | 1.1 | sheet, cloth, sheet over something
 covered easel | 1.3 | covered painting, hidden painting | dye #6d5a86 close
 clock | 0.5 | alarm clock, cuckoo clock, wall clock, pocket watch, watch
@@ -392,6 +419,7 @@ telephone | 0.4 | phone, smartphone, mobile phone, cell phone
 typewriter | 0.45 | typing
 radio | 0.45 | wireless
 television | 0.6 | tv | lit
+wall screen | 1.8 | telescreen, big screen, big brother on a screen, face on a screen | close
 computer | 0.5 | pc, screen, laptop | lit
 suitcase | 0.6 | luggage, briefcase, bag
 rat trap | 0.25 | mousetrap, mouse trap | close
@@ -400,11 +428,13 @@ backpack | 0.6 | rucksack, hiking, school bag, satchel
 postbox | 1 | mailbox, letterbox, post
 signpost | 1.3 | road sign, crossroads, sign
 bird cage | 0.8 | birdcage, cage, prison, jail
+empty bird cage | 0.8 | empty cage, open bird cage, open cage | close
 
 # In the kitchen
 teapot | 0.45 | kettle, tea
 samovar | 0.6 | tea urn, russian tea urn | close
 cup | 0.45 | coffee, tea cup, teacup, mug
+smashed cups | 0.3 | broken cups, broken china, smashed china, broken crockery, broken cup, shards | close
 cooking pot | 0.45 | pot, pan, saucepan, soup
 cauldron | 0.8 | witch's pot, witches brew, cauldron of soup | dye #7f9c43 close
 knife and fork | 0.6 | cutlery, fork, restaurant
@@ -418,11 +448,13 @@ roast goose | 0.4 | roast chicken, roast turkey, turkey, roast, ham, roast beef
 cheese | 0.35
 easter egg | 0.4 | easter, painted egg
 egg | 0.4 | plain egg, white egg, hen's egg, boiled egg
+blue stone | 0.55 | dragon egg, dragon stone, polished stone, oval stone, precious stone | dye #3d5f8c close
 humpty dumpty | 1.4 | egg on a wall | dye #3d6f8e close
 pizza | 0.45
 noodles | 0.5 | ramen, pasta, rice, bowl
 hamburger | 0.45 | burger, fast food
 cake | 0.6 | birthday cake, birthday, cupcake, muffin, pie, tart, wedding cake | lit
+cake with spiders | 1.09 | miss havisham's cake, rotten wedding cake, old wedding cake, cake with cobwebs, bride-cake | dye #e2d2a8 close
 ice cream | 0.5
 sweets | 0.4 | candy, sweet, chocolate, chocolate bar
 apple | 0.4 | apples, pear, pears
@@ -470,6 +502,7 @@ heap of letters | 0.8 | mountain of letters, heap of envelopes, sacks of mail | 
 quill | 0.7 | ink, inkwell, pen, fountain pen, feather
 pencil | 0.6 | pencils
 newspaper | 0.5 | news
+newspaper cartoon | 1.3 | cartoon, political cartoon, caricature, comic drawing, drawing on an easel | close
 newspapers | 0.45 | bundle of newspapers, stack of newspapers, pile of newspapers | close
 printing press | 1.5 | press, printer, gutenberg
 map | 0.6 | atlas, world map
@@ -547,6 +580,7 @@ fingerprint | 0.7 | evidence
 handcuffs | 0.35 | arrest, chains, chain, slavery, shackles
 pipe | 0.28 | sherlock's pipe, tobacco
 gallows | 1.8 | noose, hanging
+scaffold | 1.9 | platform with steps, executioner's platform, platform with a post, pillory | close
 lead pipe | 0.4
 guillotine | 1.9 | french revolution, execution
 scales | 0.8 | justice, law, balance, gavel, judge's hammer, trial
@@ -566,7 +600,7 @@ crystal ball | 0.5 | fortune teller, prophecy | lit
 magic wand | 0.7 | wand, magic | lit
 wizard's staff | 1.3 | staff
 coffin | 1.2 | casket, funeral
-coffin on trestles | 0.9 | lying coffin, bier, coffin with flowers, closed coffin | close
+coffin on trestles | 0.9 | lying coffin, bier, coffin with flowers, closed coffin | dye #7a4a30 close
 
 # Games and sport
 chess knight | 0.7 | chess, knight piece, chess king, king piece, checkmate, pawn, chess piece

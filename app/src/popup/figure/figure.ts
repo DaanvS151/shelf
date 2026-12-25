@@ -3,7 +3,7 @@ import { blend, lightOf, shift } from '../colour';
 import type { Outline, Ring } from '../cut';
 import type { Dice } from '../draw';
 import type { Colour, Someone } from '../recipe';
-import { bodyOf, buildOf, type Arm, type Build, type Point } from './body';
+import { bodyOf, buildOf, type Arm, type Body, type Build, type Point } from './body';
 import { leg, sleeve, torso, wornBy, wristHand, type Outfit } from './clothes';
 import { wisps } from './costumes';
 import { WARDROBE, type Worn } from './wardrobe';
@@ -20,12 +20,16 @@ import { JOINED, type Cut } from './joined';
 import { PROPS } from './props';
 
 export { HELD, KINDS, POSES };
+/** Whom somebody can have in their arms, by the feet or by the wrist: words for what they hold. */
+export const BORNE = ['man', 'woman', 'boy', 'girl'];
 
 export interface Told {
   does?: string;
   holds?: string;
   looks?: string[];
   colour?: Colour;
+  /** Of two who are together: what the second wears. */
+  second?: Colour;
   skin?: Someone['skin'];
   feels?: Someone['feels'];
   /** How somebody stands who is only part of something: in a group, or in somebody's arms. */
@@ -66,7 +70,10 @@ function sure(all: string[] = [''], said: boolean, d: Dice): string {
 const one = <T>(d: Dice, all: readonly T[]): T => all[Math.floor(d() * all.length)];
 
 /** `d` is of the person: the same one every time. `now` is of the scene. */
-export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried): Figure {
+export function figureOf(kind: string, said: Told, d: Dice, now: Dice, held?: Carried): Figure {
+  // "red, yellow": the first one in red, the second in yellow.
+  const [first, second] = (said.colour ?? '').split(/\s*,\s*/).map((c) => (c in PAINT ? (c as Colour) : undefined));
+  const [told, carried] = [{ ...said, colour: first, second: second ?? said.second }, BORNE.includes(said.holds ?? '') ? undefined : held];
   if (kind in GROUPS) return together(kind, told, now);
   if (kind in JOINED) return joined(kind, told, d);
   const { pieces, back, ...rest } = person(kind, told, d, now, carried);
@@ -93,7 +100,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const cloth = SHOW[Math.floor(d() * SHOW.length)];
   const skin = told.skin ?? k.skin ?? 'light';
   // Whoever looks out through a telescope has no hand left for the sun.
-  const pose = told.does === 'looking out' && HELD[told.holds ?? '']?.touch === 'eyes' ? { ...POSES.standing, lean: 5 } : (told.pose ?? POSES[told.does ?? ''] ?? POSES[does]);
+  const pose = told.does === 'looking out' && HELD[told.holds ?? '']?.touch === 'eyes' ? { ...POSES.standing, lean: 5 } : (told.pose ?? (BORNE.includes(told.holds ?? '') && !POSES[told.does ?? '']?.bears ? POSES['carrying somebody'] : POSES[told.does ?? ''] ?? POSES[does]));
+  // A child is pulled along by a hand held low.
+  const pullsChild = pose.bears?.by === 'arm' && ['boy', 'girl'].includes(told.holds ?? '');
   // Nobody lies in bed with a hat and a coat on.
   const abed = pose.seat === 'bed';
   // In the bath nobody has anything on, whatever they are known by; a hat only if somebody says so.
@@ -109,23 +118,31 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   // A grown man has it low in the neck.
   const hair = tied === 'ponytail' && !her && k.age !== 'child' ? 'queue' : tied;
   const colour = HAIR_COLOURS[looks.map((l) => l.replace(/ hair$/, '')).find((l) => l in HAIR_COLOURS) ?? (skin === 'light' && !strange ? shade : 'black')];
-  const asked: Held | undefined = carried && !pose.tows && !pose.bears ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) ? undefined : HELD[held];
+  // A sword that nobody asked for hangs at the hip, until there is a fight.
+  const sheathed = held === 'sword' && !told.holds && !carried && !pose.seat && !pose.rot && !['fighting', 'hitting'].includes(told.does ?? does);
+  let asked: Held | undefined = carried && !pose.tows && !pose.bears ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds && !(told.holds === 'phone' && pose.takes === 'lit phone') ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) || sheathed ? undefined : HELD[held];
+  // Only who goes on a crusade has a cross on the shield, and in Africa it is of hide and as tall as a man's chest.
+  if (asked === HELD.shield) asked = kind === 'crusader' || worn === 'crusader’s coat' ? TOOLS['shield with a cross'] : skin === 'dark' && worn !== 'armour' && !/armour/.test(worn) ? HELD['hide shield'] : asked;
 
   const [round, large] = [(d() - 0.5) * 0.4, 0.98 + d() * 0.05];
   const build = buildOf(k.age, her, has('very stout') ? 1.6 : has('stout') ? 1 : has('thin') ? -0.7 : round);
   for (const [part, by] of Object.entries(k.build ?? {})) build[part as keyof Build] *= by;
   for (const [part, by] of Object.entries(told.build ?? {})) build[part as keyof Build] *= by;
   build.high *= (k.high ?? 1) * (has('tall') ? 1.1 : has('small') ? 0.86 : large);
+  if (asked?.hangs && asked.child && k.age === 'child') asked = { ...asked, hangs: asked.hangs * asked.child, far: [44, 14] };
   const thing = asked?.hangs && pose.low ? { ...asked, hand: 'near' as const, near: pose.carries ?? asked.far ?? asked.near, far: undefined } : asked;
   const dye = told.colour ?? k.colour ?? cloth;
   // Whoever has a child on the way and nothing else to do lays a hand on it.
   const waits = !!outfit.belly && !!pose.plain && !thing && !pose.touch && !pose.away;
-  const set: Pose = { ...pose, coat: pose.seat === 'car' ? (['red', 'pink', 'brown'].includes(dye) ? 'blue' : 'red') : said.find((l) => HORSES.includes(l)) };
+  const set: Pose = { ...pose, ...(pose.by === 'tower' && { braid: ['long', 'loose', 'plaits', 'ponytail'].includes(hair) }), coat: pose.seat === 'car' || pose.by?.startsWith('coach') || pose.by === 'sleigh' ? (['red', 'pink', 'brown'].includes(dye) ? 'blue' : 'red') : said.find((l) => HORSES.includes(l)) };
+  if (pullsChild) set.near = [-34, -46];
   // Somebody with the tail of a fish sits on a rock, whatever else they do, and a statue doesn't leave its pedestal.
   if (outfit.perch && !set.rot && !['bed', 'sea', 'boat', 'bath', 'car', 'horse', 'throne'].includes(set.seat ?? '')) Object.assign(set, { seat: 'rock', by: undefined, up: 0, floor: undefined, lean: Math.min(4, set.lean ?? 0), legs: [[80, 20], [86, 28]] } satisfies Partial<Pose>);
   if (k.stone && !set.rot) set.up = 0;
   if (waits) Object.assign(set, { touch: [[50, -92], undefined], turn: [74, undefined], hands: ['flat', 'open'], near: [-20, 60] } satisfies Partial<Pose>);
-  if (thing && pose.own) set.hands = ((thing.shoulder && pose.hand === 'far') || (pose.hand ?? thing.hand) === 'near') && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
+  // What takes both arms does so in a leap as well, and what is looked at closely is held low, or it hides the face.
+  if ((thing?.clasped || (thing && carried && pose === POSES.studying)) && pose.own) Object.assign(set, { own: false, near: thing.near, far: thing.far, hands: ['fist', 'fist'] } satisfies Partial<Pose>);
+  if (thing && set.own) set.hands = ((thing.shoulder && pose.hand === 'far') || (pose.hand ?? thing.hand) === 'near') && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
   // Whoever just stands there with crossed arms uses one of them for what they hold.
   const busy = pose.busy && !(thing && pose.plain);
   if (thing && pose.plain && pose.front && (thing.far || (thing.hand ?? 'far') === 'far')) set.front = false;
@@ -139,6 +156,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
     set.hands = [thing.near || thing.hand === 'near' ? 'fist' : (pose.hands?.[0] ?? 'open'), thing.far || thing.hand === 'far' ? 'fist' : (pose.hands?.[1] ?? 'open')];
   }
   if (thing?.bows && !busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
+  // Under the brim of a hat one wouldn't see the eyes of somebody small who bows, so they look up a little and have it further back.
+  const peeps = (set.lean ?? 0) > 30 && !set.rot && (build.head > 1.4 || has('small')) && looks.some((l) => HATS[l]?.hides === 'top');
+  if (peeps) set.head = (set.head ?? 0) - 15;
   const b = bodyOf(build, set, her);
   // About every other piece of cloth has a pattern.
   if (outfit.prints && d() < 0.55) b.print = one(d, outfit.prints);
@@ -155,7 +175,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
     if (!spot) return;
     const k = build.torso / 196;
     const [{ x, y }] = typeof spot === 'string' ? turned([{ x: SPOTS[spot][0] + (n ? 5 : 0), y: SPOTS[spot][1] }], b.head) : [{ x: spot[0] * k, y: spot[1] * k }];
-    reach(n ? b.far : b.near, [x, y], n && set.short ? { arm: build.arm * 0.66, fore: build.fore * 0.72 } : build, set.raised?.[n] ?? (spot === 'ear' && !n));
+    reach(n ? b.far : b.near, [x, y], n && set.short ? { arm: build.arm * 0.66, fore: build.fore * 0.72 } : spot === 'brow' ? longer(n ? b.far : b.near, [x, y], build) : build, set.raised?.[n] ?? (spot === 'ear' && !n));
   });
   if (thing?.also && !set.works && !busy && holder === 'far') reach(b.near, turnedPoint(grip(b.far), thing.also), build);
   if (thing?.also && !set.works && !busy && holder === 'near') reach(b.far, turnedPoint(grip(b.near), thing.also), build);
@@ -169,7 +189,13 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const hold = (p: Pen) => {
     if (!thing) return;
     const [x, y] = grip(holding);
-    const draw = (turn: Turn, down: number) => void p.at(turn, (q) => thing.draw(q, down));
+    // For a child it is larger next to their hand.
+    const size = k.age === 'child' ? (thing.child ?? 1) : 1;
+    const draw = (turn: Turn, down: number) => {
+      const from = p.pieces.length;
+      p.at({ ...turn, size }, (q) => thing.draw(q, down));
+      if (thing.long) for (let n = from; n < p.pieces.length; n++) p.pieces[n].over = true;
+    };
     if (thing.long && set.works) {
       // Through both hands down to the ground, with the end that does the work.
       const [[nx, ny], [fx, fy]] = [grip(b.near), grip(b.far)];
@@ -187,7 +213,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
     if (thing.long && (set.seat === 'horse' || (thing.long === 'up' && pose.own))) return draw({ x, y }, 110);
     if (thing.long && (set.up || set.rot || (set.lean ?? 0) > 12)) return draw({ x, y, rot: thing.long === 'up' ? 12 : 62 }, 150);
     const own = thing.as?.[told.does ?? does];
-    if (thing.carry && !own) return draw({ x, y, rot: thing.carry[0] }, thing.carry[1]);
+    if (thing.carry && !own) return draw({ x, y, rot: set.shoulders ? -56 : thing.carry[0] }, thing.carry[1]);
     const lies = own ? turned([{ x: own.x ?? 0, y: own.y ?? 0 }], {})[0] : { x: 0, y: 0 };
     draw({ x: x + lies.x, y: y + lies.y, rot: (thing.turns && set.rot !== -89 ? -wayOf(holding) : 0) + (own?.rot ?? 0) }, ground - y - (set.seat === 'throne' ? 24 : 0));
   };
@@ -195,8 +221,16 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const load = set.bears;
   const bear = () => {
     if (!load) return;
+    const thing = carried ?? (load.pose.rot === 180 && told.holds && HELD[told.holds] ? drawnOf(HELD[told.holds]) : undefined);
+    if (thing && load.pose.rot === 180) {
+      // By the tail, or by the feet.
+      const [box, [x, y]] = [boxOf(thing), grip(b.far)];
+      const t: Turn = /mouse|rat|cat|kitten|fish|lizard|snake/.test(told.holds ?? '') ? { x: x + (box.top + box.bottom) / 2, y: y - box.left - 8, rot: 90 } : { x: x + (box.left + box.right) / 2, y: y + box.bottom - 8, rot: 180 };
+      pen.pieces.push(...thing.map((c) => ({ ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) })));
+      return;
+    }
     const who = [told.holds ?? '', k.age === 'child' && load.who === 'woman' ? 'girl' : k.age === 'child' && load.who === 'man' ? 'boy' : load.who].map((w) => Object.keys(KINDS).find((n) => n === w || KINDS[n].also?.includes(w))).find(Boolean)!;
-    const other = person(who, { pose: load.by === 'arm' ? { ...load.pose, touch: [undefined, [126, grip(b.near)[1] - ground + 296]] } : load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
+    const other = person(who, { pose: load.by === 'arm' ? { ...load.pose, touch: [undefined, pullsChild ? [104, (258 - ((ground - grip(b.near)[1]) * build.high) / 0.73) / 0.867] : [126, grip(b.near)[1] - ground + 296]] } : load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
     const l = build.torso / 196;
     const size = other.high / build.high;
     // On their feet behind, so far off that the wrist is where the hand is.
@@ -238,7 +272,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   for (const n of legs) if (set.seat !== 'bicycle' || !n) stand(n);
   if (set.seat === 'sea') outfit.astern?.(pen, b);
   if (k.pale && !set.seat) wisps(pen, b);
-  const head: Head = { age: k.age, her, stout: has('stout') || has('very stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: told.feels ?? set.feels ?? k.feels, hair, looks, mark: k.mark };
+  const head: Head = { age: k.age, her, stout: has('stout') || has('very stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: told.feels ?? set.feels ?? k.feels, hair, looks, mark: k.mark, back: peeps ? 7 : 0 };
   pen.at(b.head, (p) => face(p, head));
   // Behind the back.
   const away = set.away && !thing?.near && holder !== 'near';
@@ -253,6 +287,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   for (const e of extras) e.on?.(pen, b, outfit);
   if (!set.tucked) pen.at(b.head, (p) => dressHead(p, head));
   for (const e of extras) e.last?.(pen, b);
+  if (sheathed) scabbard(pen, b);
   if (last) sleeve(pen, b, b.far, outfit, false);
   if (holder === 'far' && (last || inFront(b.far))) hold(pen);
   if (last || (holder === 'far' && inFront(b.far))) handOf(b.far);
@@ -262,8 +297,11 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   else {
     sleeve(pen, b, b.near, outfit, true);
     for (const e of extras) e.over?.(pen, b);
-    if (holder === 'near') hold(pen);
-    if (!away) handOf(b.near);
+    if (thing?.covers && holder === 'near') { handOf(b.near); hold(pen); }
+    else {
+      if (holder === 'near') hold(pen);
+      if (!away) handOf(b.near);
+    }
   }
   PROPS[set.prop ?? '']?.last?.(pen, b, ground);
 
@@ -272,8 +310,11 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   let { pieces } = pen;
   const base = k.stone && !set.rot ? pedestal(pieces, ground) : 0;
   if (set.rot) pieces = pieces.map((p) => ({ ...p, ring: turned(p.ring.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const), holes: p.holes?.map((h) => turned(h.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const)) }));
+  if (set.mirror) pieces = pieces.map((p) => ({ ...p, ring: moved(p.ring, { flip: true }), holes: p.holes?.map((h) => moved(h, { flip: true })) }));
   if (set.flat) { const low = (ring: Ring): Ring => ring.map(([x, y]) => [x, y * set.flat!] as const); pieces = pieces.map((p) => ({ ...p, ring: low(p.ring), holes: p.holes?.map(low) })); }
   const box = boxOf(pieces);
+  // A spear that sticks out above somebody doesn't make them any taller.
+  const crown = pieces.some((p) => p.over) ? boxOf(pieces.filter((p) => !p.over)).top : box.top;
   const foot = (set.rot ? box.bottom : ground + below(set, b)) + (set.up ?? 0) + base;
   const middle = set.rot || set.seat || set.by || set.prop || Math.abs(set.lean ?? 0) > 40 ? (box.left + box.right) / 2 : (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
@@ -286,9 +327,26 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   return {
     back: outfit.back,
     pieces: pieces.map(({ of, ring, holes }) => ({ of: paper(of), ring: at(ring), holes: holes?.map(at) })), arm, near, far,
-    wide: box.right - box.left, left: box.left - middle, top: foot - box.top, high: build.high,
+    wide: box.right - box.left, left: box.left - middle, top: foot - crown, high: build.high,
   };
 }
+
+/** With a sword in it, on a belt at the hip: the hilt before the belly and the point behind the knee. */
+function scabbard(pen: Pen, b: Body): void {
+  const lean = b.pose.lean ?? 0;
+  const down = b.legs[0].bend[1] < -60 || b.legs[1].bend[1] < -60;
+  pen.at({ x: -16 * b.build.wide, y: -26, rot: (down ? 52 : 26) + lean * 0.35, size: (b.build.thigh + b.build.shin) / 290 }, (p) => {
+    p.line('#d3a13a', '-22,-24,9 22,-24,9').line('#4a3022', '0,-62,11 0,-26,10').dots('#d3a13a', 8, [0, -66]);
+    p.add('#6b3a2a', '-10,-18! 10,-18! 7,166 0,200! -7,166').add('#8a4f38', '-10,-18! -3,-18! -1,166 0,196! -7,166').add('#d3a13a', '-11,-19! 11,-19! 11,-4! -11,-4!', '-7.6,158! 7.6,158! 6,176 0,203! -6,176').line('#d3a13a', '-10,40,6 10,40,6');
+  });
+}
+/** The arms longer than they are, as far as it takes to get there without hiding the face. */
+const longer = (a: Arm, [x, y]: Point, { arm, fore }: { arm: number; fore: number }) => {
+  const k = Math.max(1, Math.min(1.4, Math.hypot(x - a.shoulder[0], y - a.shoulder[1]) / ((arm + fore) * 0.9)));
+  return { arm: arm * k, fore: fore * k };
+};
+
+const drawnOf = (it: Held): Piece[] => { const p = new Pen(); it.draw(p, 100); return p.pieces; };
 
 /** Nearly black. */
 const DARK = '#25232d';
@@ -297,6 +355,9 @@ const toned = (c: string, sign: string): string => {
   const black = lightOf(c) < 0.34;
   return sign === '+' ? shift(c, black ? 0.1 : 0.055, 1.02) : shift(c, (black ? 0.055 : -0.06) * sign.length, 1 - 0.07 * sign.length);
 };
+/** Under a hat, long hair or an arm a face would lie in the dark: skin shines a little of itself, by day as much as at night. */
+const FLESH = new Set(Object.values(SKIN).flatMap((c) => { const { blush, lip, shade } = headPapers(c, DARK); return [c, blush, lip, shade].flatMap((of) => [of, toned(of, '-'), toned(of, '+')]); }));
+export const shineOf = (colour: string, dark: number): number => (FLESH.has(colour) ? 0.34 / (0.12 + 0.88 * dark) : 0);
 /** Every colour becomes a shade of the same stone. */
 const STONE = '#aaa79b';
 const hewn = (c: string, of: string) => blend(shift(of, -0.17, 0.9), shift(of, 0.13, 0.8), Math.max(0, Math.min(1, (lightOf(c) - 0.2) / 0.75)));
@@ -312,6 +373,8 @@ function pedestal(pieces: Piece[], ground: number): number {
 const moved = (ring: Ring, t: Turn): Ring => turned(ring.map(([x, y]) => ({ x, y })), t).map(({ x, y }) => [x, y] as const);
 /** At attention, with a spear in the hand on our side. */
 const ON_GUARD: Pose = { feels: 'stern', lean: -2, near: [-9, -2], far: [16, 26], legs: [[-3, -5], [8, 2]], hands: ['fist', 'open'], own: true, hand: 'near' };
+/** The axe over the shoulder, its head behind theirs. */
+const WITH_AXE: Pose = { feels: 'stern', lean: -2, head: 2, near: [6, 112], far: [10, 22], legs: [[-6, -9], [13, 3]], hands: ['fist', 'open'], hand: 'near', busy: true, shoulders: true };
 /** Several people on one card: who, how far to the side, and what they do. */
 const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boolean; told?: Told }[]> = {
   crowd: [
@@ -380,11 +443,28 @@ const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boole
     { kind: 'athlete', x: -150, y: 28, told: { does: 'arms crossed', looks: ['football', 'short hair', 'beard'] } }, { kind: 'athlete', x: -10, y: 30, told: { does: 'hands on hips', looks: ['football', 'curls', 'black hair'], skin: 'dark' } }, { kind: 'athlete', x: 130, y: 28, flip: true, told: { does: 'arms up', looks: ['football', 'parted hair', 'blond hair'] } },
     { kind: 'athlete', x: -262, y: 0, told: { does: 'running', looks: ['football', 'tousled hair', 'red hair'] } }, { kind: 'athlete', x: 62, y: -4, told: { does: 'standing', holds: 'football', looks: ['football', 'short hair', 'black hair'], skin: 'brown' } }, { kind: 'athlete', x: 220, y: 0, flip: true, told: { does: 'waving', looks: ['football', 'short hair', 'moustache'] } },
   ],
+  'ladies of long ago': [
+    { kind: 'lady', x: -186, y: 26, told: { does: 'talking', colour: 'purple', looks: ['long dress', 'pinned up hair', 'brown hair', 'shawl'] } }, { kind: 'lady', x: 64, y: 30, flip: true, told: { does: 'arms crossed', colour: 'green', looks: ['long dress', 'bun', 'grey hair', 'glasses'] } },
+    { kind: 'lady', x: -58, y: -4, told: { does: 'standing', colour: 'red', looks: ['long dress', 'bonnet', 'black hair'] } }, { kind: 'lady', x: 200, y: 6, flip: true, told: { does: 'standing', holds: 'fan', colour: 'blue', looks: ['long dress', 'flowered hat', 'red hair'] } },
+  ],
+  // The axes on the shoulder of each, one behind the other.
+  'men with axes': [
+    { kind: 'man', x: -288, y: 24, told: { pose: WITH_AXE, holds: 'axe', colour: 'red', looks: ['shirt', 'braces', 'cap', 'beard', 'brown hair'] } }, { kind: 'man', x: -100, y: 0, told: { pose: WITH_AXE, holds: 'axe', colour: 'green', looks: ['jersey', 'woolly hat', 'moustache', 'black hair', 'stout'] } },
+    { kind: 'man', x: 92, y: 24, told: { pose: WITH_AXE, holds: 'axe', colour: 'brown', looks: ['waistcoat', 'felt hat', 'grey hair', 'beard'] } }, { kind: 'young man', x: 272, y: 0, told: { pose: WITH_AXE, holds: 'axe', colour: 'blue', looks: ['shirt', 'braces', 'tousled hair', 'red hair', 'thin'] } },
+  ],
+  schoolboys: [
+    { kind: 'boy', x: -158, y: 24, told: { does: 'talking', looks: ['school uniform', 'school cap', 'brown hair'] } }, { kind: 'boy', x: 164, y: 26, flip: true, told: { does: 'laughing', looks: ['school uniform', 'curls', 'red hair'] } },
+    { kind: 'boy', x: -48, y: -2, told: { does: 'hands behind the back', looks: ['school uniform', 'school cap', 'blond hair', 'glasses'] } }, { kind: 'boy', x: 58, y: 30, flip: true, told: { does: 'standing', holds: 'book', looks: ['school uniform', 'school cap', 'black hair'] } },
+  ],
+  'praying people': [
+    { kind: 'man', x: -232, y: 26, told: { does: 'praying', colour: 'brown', looks: ['robe', 'beard', 'brown hair', 'short hair'] } }, { kind: 'woman', x: -48, y: 30, told: { does: 'praying', colour: 'blue', looks: ['robe', 'headscarf', 'black hair'] } }, { kind: 'old man', x: 134, y: 26, told: { does: 'praying', colour: 'purple', looks: ['robe', 'white hair', 'long beard', 'balding'] } },
+    { kind: 'woman', x: -150, y: -8, told: { does: 'praying', colour: 'green', looks: ['robe', 'long hair', 'red hair'] } }, { kind: 'man', x: 44, y: -8, told: { does: 'praying', colour: 'red', looks: ['robe', 'hood', 'black hair'] } },
+  ],
   couple: [{ kind: 'man', x: -46, told: { does: 'standing' } }, { kind: 'woman', x: 50, flip: true, told: { does: 'talking' } }],
   'mother with child': [{ kind: 'woman', x: -60, told: { does: 'reaching out' } }, { kind: 'girl', x: 96, flip: true, told: { does: 'waving' } }],
 };
 /** All of them wear the same colour, this one if nobody says which. */
-const SAME: Record<string, Colour> = { 'football team': 'blue', redcoats: 'red', 'men at arms': 'red', monks: 'brown' };
+const SAME: Record<string, Colour> = { 'football team': 'blue', redcoats: 'red', 'men at arms': 'red', monks: 'brown', schoolboys: 'blue' };
 export const TOGETHER = [...Object.keys(GROUPS), ...Object.keys(JOINED)];
 function together(name: string, told: Told, now: Dice): Figure {
   const all = GROUPS[name].map(({ kind, x, y = 0, flip, told: own }, n) => {
@@ -407,16 +487,31 @@ function joined(name: string, told: Told, d: Dice): Figure {
   const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
   const { left, right, top } = boxOf(pieces);
   const middle = (left + right) / 2;
-  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) })), 0.11), wide: right - left, left: left - middle, top: -top, high: 1 };
+  // Only who hold each other can do that together off the ground.
+  if (name === 'embracing couple' && ['flying', 'floating'].includes(told.does ?? '')) return aloft(pieces, told.does === 'flying' ? 48 : 9, 120);
+  const [t, up] = [{ x: -middle, y: name === 'men in a balloon' ? -FLOATS : 0 }, name === 'men in a balloon' ? FLOATS : 0];
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, t), holes: holes?.map((h) => moved(h, t)) })), 0.11), wide: right - left, left: left - middle, top: up - top, high: LARGER[name] ?? 1 };
+}
+const FLOATS = 90;
+/** So much of these is something else that the people in it would be dolls. */
+const LARGER: Record<string, number> = { 'men in a balloon': 1.6, 'two in a lift': 1.3 };
+
+/** Turned so far, and so high above the ground. */
+function aloft(pieces: Piece[], rot: number, up: number): Figure {
+  const all = pieces.map((p) => ({ of: dyed(p.of), ring: moved(p.ring, { rot }), holes: p.holes?.map((h) => moved(h, { rot })) }));
+  const { left, right, top, bottom } = boxOf(all);
+  const t = { x: -(left + right) / 2, y: -bottom - up };
+  return { leaves: leavesOf(all.map((p) => ({ ...p, ring: moved(p.ring, t), holes: p.holes?.map((h) => moved(h, t)) })), 0.11), wide: right - left, left: (left - right) / 2, top: bottom - top + up, high: 1 };
 }
 
 /** Two of the same sort can't be true at once: what is said goes before what is usual. */
 function clash(own: string, said: string[]): boolean {
-  const sort = (l: string) => (l in SHAPES ? 'hair' : l in SKINS ? 'skin' : /hair$/.test(l) ? 'colour' : l in HATS && HATS[l].hides !== 'none' ? 'hat' : l in HATS ? 'hat' : /beard|moustache|sideburns/.test(l) ? 'beard' : /glasses|eye/.test(l) ? 'eyes' : /stout|thin/.test(l) ? 'build' : l);
-  return said.some((s) => sort(s) === sort(own));
+  const sort = (l: string) => (l in SHAPES ? 'hair' : l in SKINS ? 'skin' : /hair$/.test(l) ? 'colour' : l in HATS ? 'hat' : /beard|moustache|sideburns/.test(l) ? 'beard' : /glasses|eye/.test(l) ? 'eyes' : /stout|thin/.test(l) ? 'build' : l);
+  // Whoever is bald has no ring of hair either.
+  return said.some((s) => sort(s) === sort(own) || (own === 'tonsure' && sort(s) === 'hair'));
 }
 /** Where the fingers go, on the head. */
-const SPOTS: Record<Spot, Point> = { mouth: [34, 28], lips: [62, 56], chin: [22, 42], eyes: [28, 0], brow: [64, -22], ear: [-16, 14], cheek: [26, 40] };
+const SPOTS: Record<Spot, Point> = { mouth: [34, 28], lips: [62, 56], chin: [22, 42], eyes: [28, 0], brow: [74, -27], ear: [-16, 14], 'behind the ear': [-37, 13], cheek: [26, 40] };
 /** An arm that comes back over the chest. */
 const inFront = (a: Arm) => a.wrist[0] < a.shoulder[0] - 10;
 const turnedPoint = ([x, y]: Point, [dx, dy]: [number, number]): Point => [x + dx, y + dy];

@@ -78,6 +78,17 @@ export const mare = (coat?: string): { behind: (q: Pen) => void; reins: (q: Pen,
     reins: (q, [x, y]) => void q.line(strapsOf(of), `${x},${y},4 ${(x + 268) / 2},${Math.max(y, 2) + 4},4 268,2,4`),
   };
 };
+/** In harness, for what is behind them: one, or two side by side. 0,0 is on the back, and they stand on the ground at 432. */
+export const harnessed = (q: Pen, coat?: string, two = false): void => {
+  const of = COATS[coat ?? 'brown'] ?? COATS.brown;
+  if (two) q.at({ x: 42, y: -10 }, (r) => trotting(r, { ...of, of: of.far, far: of.far }));
+  trotting(q, of);
+  bridle(q, strapsOf(of));
+  q.line(strapsOf(of), '-6,2,14 2,90,12 -4,182,12', '-230,72,9 -120,66,9 0,76,9').add('#8e3b34', '-34,-4! -4,6 30,-2! 34,30! 0,38 -36,30!');
+  q.line(HIDE, '94,-52,18 132,6,24 176,42,24 204,46,18').line(BRASS, '120,-14,5 150,24,5 186,40,5');
+};
+/** Where the reins go to. */
+export const MOUTH_OF_HORSE = [268, -24];
 const horse: { behind: Draw; over: Draw } = {
   behind: (p, b, _ground, pose) => p.at({ y: 26, size: horseOf(b) }, (q) => {
     trotting(q, coatOf(pose));

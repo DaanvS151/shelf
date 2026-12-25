@@ -38,7 +38,7 @@ export function rope(points: readonly Spot[], thick: number, end = thick): Ring 
 /** What hangs between two points. */
 export const sag = (a: Spot, b: Spot, deep: number, steps = 14): Spot[] => line(steps, (t) => [mix(a[0], b[0], t), mix(a[1], b[1], t) - deep * 4 * t * (1 - t)]);
 /** A wall with battlements. */
-function battlement(from: number, to: number, high: number, size: number, y = 0): Ring {
+export function battlement(from: number, to: number, high: number, size: number, y = 0): Ring {
   const n = Math.max(1, Math.round((to - from) / size / 2)) * 2 + 1;
   const step = (to - from) / n;
   return [[from, y], [to, y], ...count(n, (k) => [[to - k * step, high + (k % 2 ? 0 : size)], [to - (k + 1) * step, high + (k % 2 ? 0 : size)]] as Spot[]).flat()];
@@ -64,7 +64,7 @@ export function tiles(x: number, y: number, low: number, top: number, high: numb
     return [...count(n, (i) => [0, 0.3, 0.7].map((t) => [x - a + ((i + t) * 2 * a) / n, foot - (t ? dip : 0)] as Spot)).flat(), [x + a, foot], [x + b, y + (high * (k + 0.74)) / rows], [x - b, y + (high * (k + 0.74)) / rows]];
   });
 }
-const flag = (x: number, y: number, wide: number, high: number, way = 1): Ring => [[x, y], [x + way * wide * 0.5, y + high * 0.12], [x + way * wide, y], [x + way * wide * 0.72, y - high * 0.5], [x + way * wide, y - high], [x + way * wide * 0.5, y - high * 0.88], [x, y - high]];
+export const flag = (x: number, y: number, wide: number, high: number, way = 1): Ring => [[x, y], [x + way * wide * 0.5, y + high * 0.12], [x + way * wide, y], [x + way * wide * 0.72, y - high * 0.5], [x + way * wide, y - high], [x + way * wide * 0.5, y - high * 0.88], [x, y - high]];
 const bird = (x: number, y: number, r: number): Ring => [[x - r, y + r * 0.5], [x - r * 0.45, y + r * 0.42], [x, y], [x + r * 0.45, y + r * 0.42], [x + r, y + r * 0.5], [x + r * 0.4, y + r * 0.14], [x, y - r * 0.24], [x - r * 0.4, y + r * 0.14]];
 
 /** How different two colours are, roughly: 0 to 765. */
@@ -525,7 +525,7 @@ const sign = (word: string, x: number, y: number, wide: number, step: number): R
   return LETTERS[c].flatMap((row, r) => (row.match(/x+/g) ? [...row.matchAll(/x+/g)].map((m) => box(x - wide / 2 + (m.index + m[0].length / 2) * w, y + n * step + (4 - r) * h - 0.0004, m[0].length * w, h + 0.0008)) : []));
 });
 /** The hands of a clock and its face; what time it is, is up to the dice. */
-function clock(p: Pile, x: number, y: number, r: number, level = 5) {
+export function clock(p: Pile, x: number, y: number, r: number, level = 5) {
   const at = p.d() * 12;
   const hand = (turn: number, long: number) => beam([x, y], [x + Math.sin(turn) * long, y + Math.cos(turn) * long], r * 0.16);
   p.put(level - 1, IRON, [circle(x, y, r * 1.18, 24)]).lit([circle(x, y, r, 24)], 7).put(8, IRON, [hand((at * Math.PI) / 6, r * 0.52), hand(at * Math.PI * 2, r * 0.8)]);
@@ -556,7 +556,7 @@ function well(p: Pile, x: number, high: number, stone: string, roof: string, y =
   p.put(6, p.open(shift(roof, -0.05)), [[[x - w * 1.3, y + high * 0.72], [x + w * 1.3, y + high * 0.72], [x + w * 0.5, y + high], [x - w * 0.5, y + high]]]).put(7, p.open(roof), tiles(x, y + high * 0.715, w * 2.62, w, high * 0.29, high * 0.11));
 }
 /** A fountain: a wide basin, a bowl on a foot, and water that falls from one into the other. */
-function fountain(p: Pile, x: number, high: number, stone: string) {
+export function fountain(p: Pile, x: number, high: number, stone: string) {
   const h = high;
   p.put(2, stone, [lathe(x, 0, [[h * 0.1, h * 0.2], [h * 0.055, h * 0.3], [h * 0.05, h * 0.5], [h * 0.08, h * 0.56], [h * 0.26, h * 0.64], [h * 0.28, h * 0.68], [h * 0.07, h * 0.69], [h * 0.045, h * 0.8], [h * 0.08, h * 0.86], [h * 0.05, h * 0.95], [0, h]])]);
   const move: Motion = { how: 'drift', far: 0.002, takes: 0.7 };
@@ -612,7 +612,7 @@ export function letterbox(p: Pile, x: number, high: number) {
   p.put(3, '#a8322d', [lathe(x, 0, [[r, high * 0.05], [r, high * 0.84]])]).put(4, '#c04a3c', [lathe(x, high * 0.82, [[r * 1.2, 0], [r * 1.2, high * 0.035], [r * 0.95, high * 0.08], [r * 0.5, high * 0.13], [0, high * 0.145]]), box(x, 0, r * 2.3, high * 0.07)]).put(4, '#2f2830', [box(x, high * 0.69, r * 1.15, high * 0.032)]).put(4, CREAM, [box(x, high * 0.47, r * 0.95, high * 0.14)]).put(5, '#a8322d', [box(x, high * 0.52, r * 0.6, high * 0.012), box(x, high * 0.555, r * 0.6, high * 0.012)]).put(4, '#8a2824', [box(x - r * 0.72, high * 0.09, r * 0.2, high * 0.71)]);
 }
 /** A horse that stands still, its head a little down; one high at the withers. */
-const STEED: readonly Spot[] = [[-0.62, 0.0], [-0.52, 0.0], [-0.5, 0.06], [-0.53, 0.28], [-0.45, 0.42], [-0.36, 0.54], [-0.1, 0.5], [0.2, 0.5], [0.32, 0.54], [0.34, 0.4], [0.32, 0.26], [0.32, 0.05], [0.31, 0], [0.42, 0], [0.42, 0.06], [0.42, 0.28], [0.46, 0.46], [0.55, 0.64], [0.6, 0.8], [0.7, 0.98], [0.76, 0.94], [0.92, 0.76], [1.0, 0.74], [1.04, 0.8], [1.02, 0.9], [0.9, 1.08], [0.84, 1.18], [0.83, 1.29], [0.77, 1.21], [0.66, 1.2], [0.48, 1.06], [0.34, 0.98], [0.1, 0.95], [-0.2, 0.95], [-0.44, 1.0], [-0.6, 0.94], [-0.68, 0.8], [-0.66, 0.6], [-0.6, 0.44], [-0.66, 0.28]];
+export const STEED: readonly Spot[] = [[-0.62, 0.0], [-0.52, 0.0], [-0.5, 0.06], [-0.53, 0.28], [-0.45, 0.42], [-0.36, 0.54], [-0.1, 0.5], [0.2, 0.5], [0.32, 0.54], [0.34, 0.4], [0.32, 0.26], [0.32, 0.05], [0.31, 0], [0.42, 0], [0.42, 0.06], [0.42, 0.28], [0.46, 0.46], [0.55, 0.64], [0.6, 0.8], [0.7, 0.98], [0.76, 0.94], [0.92, 0.76], [1.0, 0.74], [1.04, 0.8], [1.02, 0.9], [0.9, 1.08], [0.84, 1.18], [0.83, 1.29], [0.77, 1.21], [0.66, 1.2], [0.48, 1.06], [0.34, 0.98], [0.1, 0.95], [-0.2, 0.95], [-0.44, 1.0], [-0.6, 0.94], [-0.68, 0.8], [-0.66, 0.6], [-0.6, 0.44], [-0.66, 0.28]];
 export function steed(p: Pile, x: number, high: number, way: number, coat: string, more: Partial<Card> = {}, level = 3) {
   const at = (all: readonly Spot[]): Ring => all.map(([u, v]) => [x + way * u * high, v * high]);
   p.put(level - 0.6, shift(coat, -0.08), [at([[-0.44, 0.0], [-0.34, 0], [-0.33, 0.28], [-0.24, 0.42], [-0.22, 0.56], [-0.5, 0.56], [-0.45, 0.42], [-0.48, 0.28]]), at([[0.2, 0], [0.3, 0], [0.3, 0.28], [0.34, 0.56], [0.12, 0.56], [0.2, 0.28]])], more);
@@ -793,7 +793,7 @@ const oldStreet: Place = {
 };
 
 /** A tower of glass or stone: rows of small windows, of which some are lit. */
-function tower(p: Pile, x: number, y: number, wide: number, high: number, colour: string, kind = Math.floor(p.d() * 4)) {
+export function tower(p: Pile, x: number, y: number, wide: number, high: number, colour: string, kind = Math.floor(p.d() * 4)) {
   const { d } = p;
   const top = y + high;
   const body = kind === 1 ? high * 0.86 : high;

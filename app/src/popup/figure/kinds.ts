@@ -130,6 +130,13 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
   'three dwarves': ['dwarves', 'dwarfs', 'gnomes', 'company of dwarves', 'group of dwarves', 'goblins'],
   'three trolls': ['trolls', 'giants', 'ogres'],
   children: ['kids', 'schoolchildren', 'group of children', 'siblings', 'brothers and sisters', 'orphans', 'pupils', 'boys and girls', 'boys', 'girls'],
+  'three witches': ['witches', 'weird sisters', 'the weird sisters', 'coven', 'witches round a cauldron'],
+  'men in a balloon': ['people in a balloon', 'balloonists', 'aeronauts'],
+  'two in a lift': ['couple in a lift', 'people in a lift', 'two people in a lift'],
+  'ladies of long ago': ['ladies', 'four ladies', 'four women', 'group of women', 'gossiping women', 'sisters of long ago'],
+  'men with axes': ['woodcutters', 'lumberjacks', 'axemen', 'group of woodcutters'],
+  schoolboys: ['group of schoolboys', 'boys in uniform', 'schoolfellows'],
+  'praying people': ['people praying', 'worshippers', 'congregation', 'kneeling people', 'group of praying people'],
   'mother with child': ['mother and child', 'widow with a child', 'mum and child', 'mother and daughter'],
 };
 

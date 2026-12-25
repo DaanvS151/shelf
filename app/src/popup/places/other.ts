@@ -663,8 +663,10 @@ const road: Place = {
       [[[[fx - 0.078, fy + 0.062], [fx + 0.078, fy + 0.062], [fx + 0.05, fy + 0.118], [fx - 0.05, fy + 0.118]], [[fx - s * 0.12 - 0.054, fy + 0.046], [fx - s * 0.12 + 0.054, fy + 0.046], [fx - s * 0.12, fy + 0.1]]], mood.tone('#b0503a', 0.24)],
       [[box(fx - 0.036, fy + 0.022, 0.02, 0.022), box(fx + 0.036, fy + 0.022, 0.02, 0.022), box(fx, fy, 0.02, 0.042)], lamp(mood, '#ffcf7a', 1.3, '#5a6a78'), shine(mood, [fx, fy + 0.04], 0.5, 0.45)]);
     const blooms = [-0.88, -0.78, -0.7, 0.74, 0.82, 0.9].map((x) => [x, between(d, 0.1, 0.17)] as Spot);
-    const [one, two] = [posy(d, blooms.filter((_, n) => n % 2 === 0), 0.03, 0.026, 6), posy(d, blooms.filter((_, n) => n % 2), 0.03, 0.023, 5)];
-    const mile = s * 0.6;
+    const beside = blooms.map(([x, y]): Spot => [x * s > 0 ? x * 0.86 - s * 0.02 : x, y]);
+    const [one, two] = [posy(d, beside.filter((_, n) => n % 2 === 0), 0.03, 0.026, 6), posy(d, beside.filter((_, n) => n % 2), 0.03, 0.023, 5)];
+    // At the very edge, where it stands on nobody's toes; the flowers that grew there make room for it.
+    const mile = s * 0.862;
     /** The top of a stone, from this height on. */
     const capOf = (x: number, from: number, wide: number, high: number): Ring => [[x - wide / 2, from], [x + wide / 2, from], ...arch(x, 0, wide, high).filter(([, y]) => y > from)];
     const rails = (hill: (x: number) => number, from: number, to: number, high: number, posts: number) => { const xs = line(posts - 1, (t) => [from + (to - from) * t, 0]).map(([x]) => x); return [...xs.map((x) => box(x, hill(x) - 0.01, 0.011, high + 0.012)), ...[0.42, 0.84].map((k) => strip(xs.map((x) => [x, hill(x) + high * k] as Spot), () => 0.008))]; };

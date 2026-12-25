@@ -2,7 +2,7 @@
 import { blend, lightOf, shift } from './colour';
 import type { Outline, Ring } from './cut';
 import { dice } from './draw';
-import { figureOf, HELD, KINDS, PAINT, TOGETHER, type Carried } from './figure/figure';
+import { figureOf, HELD, KINDS, PAINT, shineOf, TOGETHER, type Carried } from './figure/figure';
 import { TOGETHER_ALSO } from './figure/kinds';
 import { POSES } from './figure/pose';
 import { moodOf, type Mood } from './mood';
@@ -34,7 +34,9 @@ export const THINGS = kit as unknown as Record<string, Cutting>;
 /** What a place has of its own already. */
 const HAS: Record<string, string[]> = {
   bedroom: ['bed'],
-  parlour: ['fireplace', 'armchair'],
+  nursery: ['bed'],
+  'palace room': ['bed'],
+  parlour: ['fireplace', 'armchair', 'coal scuttle'],
   library: ['bookshelf', 'globe'],
   inn: ['fireplace'],
   stage: ['stage curtain'],
@@ -53,7 +55,7 @@ const HAS: Record<string, string[]> = {
   'greek house': ['couch'],
   camp: ['watchtower'],
   bridge: ['bridge'],
-  'poor room': ['bed'],
+  'poor room': ['bed', 'candle'],
   'barn inside': ['horse', 'ladder'],
   bathroom: ['bath'],
   bunkhouse: ['bed'],
@@ -65,6 +67,9 @@ const HAS: Record<string, string[]> = {
   bookshop: ['bookshelf'],
   'study at night': ['bookshelf', 'globe'],
   'dark hall': ['throne'],
+  'unlit hall': ['throne'],
+  cellar: ['barrel', 'coal scuttle'],
+  'river steamer': ['steamboat'],
   studio: ['easel', 'dust sheet', 'palette'],
   london: ['street lamp', 'clock tower', 'postbox'],
   paris: ['street lamp'],
@@ -75,18 +80,22 @@ const HAS: Record<string, string[]> = {
   'japanese garden': ['pagoda'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea']);
+const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea', 'sea of long ago']);
 /** Where everybody stands or floats in front, with the water behind. */
-const SEAS = new Set(['sea', 'open sea', 'ship’s deck']);
+const SEAS = new Set(['sea', 'open sea', 'sea of long ago', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
-const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
+const OUTDOORS = new Set(['greenhouse', 'broken greenhouse', 'glass palace', 'rapunzel\'s tower', 'chalk horse', 'burning ship', 'dyke', 'young willows', 'castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
 /** What has a door that people beside it could go in by. */
-const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted house', 'barn', 'church', 'hut on chicken legs', 'hospital', 'window in a wall']);
+const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted house', 'barn', 'church', 'hut on chicken legs', 'hospital', 'window in a wall', 'greenhouse', 'broken greenhouse']);
+/** Beasts as large as people or larger, or a horse is a pony. */
+const BEASTS = new Set(['horse', 'white horse', 'cow', 'bull', 'ox', 'buffalo', 'water buffalo', 'camel', 'elephant', 'bear', 'deer', 'stag', 'donkey', 'giraffe', 'rhino', 'zebra', 'moose', 'gorilla', 'unicorn', 'kudu', 'hippo', 'mule']);
+/** What hangs in the air right before somebody's hand. */
+const HOVERS = new Set(['floating dagger']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 /** What belongs on a table, and the rooms where one stands. */
-const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box']);
-const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room']);
+const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box', 'light bulb', 'newspaper', 'lantern', 'crown']);
+const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room', 'nursery', 'dark tower stair', 'unlit hall', 'glasshouse', 'cellar', 'mortuary', 'stairwell', 'palace room', 'hut inside', 'steamer saloon']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.1 + 0.3 * mood.dark;
@@ -200,17 +209,17 @@ export function compose(opening: Opening, seed: string): Scene {
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.
-  const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
+  const railed = opening.place === 'ship’s deck' || opening.place === 'river steamer' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
   const lay = ({ at, colour, name, far, large }: (typeof things)[number]) => {
     const t = THINGS[name];
-    const row = far && rowOf(t) === rows.front ? rows.middle : railed && t.where === 'water' && rows.back ? rows.back : rowOf(t);
-    const homely = row === rows.middle && !far && !small && HOUSES.has(name);
+    const row = HOVERS.has(name) ? rows.middle : far && rowOf(t) === rows.front ? rows.middle : railed && t.where === 'water' && rows.back ? rows.back : rowOf(t);
+    const homely = row === rows.middle && !far && !small && (HOUSES.has(name) ? 1.42 : BEASTS.has(name) ? 1.32 : 0);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
-    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : homely ? 0.84 : 0.74, (homely ? 1.42 : 1) * Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
+    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : HOVERS.has(name) ? 0.24 : homely && large && HOUSES.has(name) ? 0.98 : HOUSES.has(name) && homely ? 0.84 : homely && large ? 0.66 : 0.74, (homely || 1) * Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
     put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
       const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.15 ? Math.min(2, 1 + high * 1.8) * (mood.dark > 0.3 ? 1 : 0.6) : 0;
       if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
-      return thingCards(name, t, colour, x, y, high, lift, row, mood, count);
+      return thingCards(name, t, colour, x, HOVERS.has(name) ? y + 0.33 : y, high, lift, row, mood, count);
     });
   };
   // First what is large, then the people in front of it, and what is small finds a place beside them.
@@ -222,7 +231,7 @@ export function compose(opening: Opening, seed: string): Scene {
     const who = personOf(asked.what);
     if (!who) continue;
     // Nobody walks on the open sea: whoever isn't in or on the water already gets a boat.
-    const p = opening.place === 'open sea' && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
+    const p = (opening.place === 'open sea' || opening.place === 'sea of long ago') && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
     const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : p.far ? [rows.middle] : [rows.front, rows.middle];
     // Without a name the second man in a scene is another man than the first.
     const nth = met.get(who) ?? 0;
@@ -238,7 +247,7 @@ export function compose(opening: Opening, seed: string): Scene {
       const at = (ring: Ring, reads?: number): Ring => ring.map(([a, b]) => [from + (!flip ? a : reads === undefined ? -a : a - 2 * reads) * size, y + b * size] as const);
       // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
       return f.leaves.map(({ colour, shapes, up, reads }, k) => ({
-        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
+        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) + shineOf(colour, mood.dark) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
       }));
     }, 0.1);
   }

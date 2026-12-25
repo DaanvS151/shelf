@@ -130,6 +130,8 @@ export interface Piece {
   of: Paper;
   ring: Ring;
   holes?: Ring[];
+  /** Part of something long in their hands, which may stick out above them. */
+  over?: boolean;
 }
 export type Shape = string | Knot[];
 
