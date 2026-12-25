@@ -57,7 +57,7 @@ def test_no_bracket_is_left_open(what):
     assert not re.search(r"[\u2013\u2014]", text)
 
 
-def test_which_books_two_of_them_quarrel_over_is_asked_of_somebody_who_knows_both():
+def test_which_books_two_of_them_show_is_asked_of_somebody_who_knows_both():
     asked = club.Asked(what="plan", who="vimes", others="granny", books="1. Dune\n2. Emma")
     text = club.words(asked, them="- Reads in bed")
     assert VIMES.character in text and GRANNY.character in text

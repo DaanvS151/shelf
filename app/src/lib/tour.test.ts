@@ -48,12 +48,19 @@ describe('which books they stop at', () => {
     expect(canTour(library, undefined)).toBe(false);
   });
 
-  it('are found by their title, also when they are counted wrong, and only where the two really differ', () => {
+  it('are found by their title, also when they are counted wrong', () => {
     const books = choices(library, unit, two);
-    const agree = { ...quarrel(3, 'Kim'), Granny: ['enjoys', 'the horse'] };
-    const stops = planned({ stops: [quarrel(7, 'dune'), quarrel(1, 'Dune'), agree, quarrel(4, 'Moby Dick'), { n: 5, title: 'Middlemarch' }, null, { ...quarrel(4, ''), title: undefined }] }, two, books);
+    const stops = planned({ stops: [quarrel(7, 'dune'), quarrel(1, 'Dune'), quarrel(4, 'Moby Dick'), { n: 5, title: 'Middlemarch' }, null, { ...quarrel(4, ''), title: undefined }] }, two, books);
     expect(stops.map((s) => [s.work, s.first])).toEqual([['w0', 'granny'], ['w3', 'granny']]);
     expect(planned({ stops: 'none' }, two, books)).toEqual([]);
+  });
+
+  it('are no more than two that they quarrel over, some they both like, and some that one of them asks about', () => {
+    const [both, asks, neither] = [{ ...quarrel(3, 'Kim'), Granny: ['enjoys', 'the horse'] }, { ...quarrel(5, 'Middlemarch'), Granny: ["hasn't read it", 'who Dorothea marries'] }, { ...quarrel(6, 'Dracula'), Vimes: ["hasn't read it", 'a'], Granny: ["hasn't read it", 'b'] }];
+    const stops = planned({ stops: [quarrel(1, 'Dune'), quarrel(2, 'Emma'), quarrel(4, 'Persuasion'), both, asks, neither] }, two, choices(library, unit, two));
+    expect(stops.map((s) => [s.work, s.first, s.quarrel])).toEqual([['w0', 'granny', true], ['w1', 'granny', true], ['w2', 'granny', undefined], ['w4', 'vimes', undefined]]);
+    expect(stops[3].notes.granny).toBe("You haven't read this book. You would like to know: who Dorothea marries");
+    expect(mindsOf('w4').granny).toBeUndefined(); // she may still read it
   });
 
   it('are remembered as what each makes of the book', () => {
@@ -106,7 +113,7 @@ describe('going round', () => {
     const few = new Library({ ...library.data, items: [...library.data.items, ...[20, 21].map((n) => ({ ...library.data.items[0], id: `i${n}`, copy: `c${n}` }))], copies: [...library.data.copies, ...[20, 21].map((n) => ({ ...library.data.copies[0], id: `c${n}`, work: `w${n}` }))], works: [...library.data.works, ...[20, 21].map((n) => ({ ...library.data.works[0], id: `w${n}`, title: `New ${n}` }))] });
     await begin(few, unit, two);
     expect(asked[0].books).not.toMatch(/Dune|Emma/);
-    expect(tourNow().trouble).toContain('nothing to argue about');
+    expect(tourNow().trouble).toContain('They couldn’t choose');
   });
 
   it('says so when they don’t answer, and goes on from there', async () => {

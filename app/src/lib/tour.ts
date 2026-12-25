@@ -1,5 +1,6 @@
 /**
- * Two librarians take you past your own shelves, and at every book they stop at they disagree.
+ * Two librarians take you past your own shelves. Some books they are both fond of, one of them only
+ * one has read, and now and then they really differ: never the same turn at every stop.
  *
  * Which books those are is asked once, of somebody who knows both of them and what stands there
  * (`plan`). At each book one of them says why they stopped, the other hears it and answers, and so
@@ -11,7 +12,7 @@ import { api } from '../api';
 import { fold, type Book, type Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
 import { asAnother } from './asthemselves';
-import { between, madeUp, mindsOf } from './bonds';
+import { between, madeUp, mindsOf, type Mind } from './bonds';
 import { hash, lasting, noted, plain, repeats, spoken, toThem } from './club';
 import { keep, onForgetPerson } from './keep';
 import { persona, personaOf, type Persona } from './persona';
@@ -23,7 +24,8 @@ const FEWEST = 6; // books on the shelves, or there is nothing to choose
 const LISTED = 220; // titles they choose from
 const REMEMBERED = 60; // books of earlier tours, which aren't visited again soon
 /** What somebody must want to say, to answer once more: the longer it gets, the more. */
-const WANTS = [0, 2, 4];
+const WANTS = [0, 2, 3];
+const QUARRELS = 2; // of the six, or it gets old
 const EARLIER = 2; // books back that they still have in their ears
 
 export interface Stop {
@@ -33,6 +35,8 @@ export interface Stop {
   notes: Record<string, string>;
   first: string;
   said: Turn[];
+  /** Here they really differ, and may go on about it. */
+  quarrel?: true;
   /** Everything is said about this one. */
   whole?: true;
 }
@@ -149,12 +153,14 @@ const listed = (library: Library, who: readonly string[], books: { book: Book }[
     .join('\n');
 
 const FOR = /^(?:loves|enjoys)$/;
-const FEELINGS = /^(?:loves|enjoys|shrugs|dislikes|loathes)$/;
+const AGAINST = /^(?:dislikes|loathes)$/;
+const UNREAD = /read|know/;
 
-/** The books out of the answer; what doesn't stand there, or what they agree on after all, is left out. */
+/** The books out of the answer; what doesn't stand there is left out, and so is one quarrel too many. */
 export function planned(answer: Record<string, unknown>, who: readonly [string, string], books: { book: Book; item: Item }[]): Stop[] {
   const stops = Array.isArray(answer.stops) ? (answer.stops as Record<string, unknown>[]) : [];
   const taken = new Set<Id>();
+  let quarrels = 0;
   return stops
     .flatMap((stop) => {
       // They count badly now and then, and a title is right more often.
@@ -163,20 +169,24 @@ export function planned(answer: Record<string, unknown>, who: readonly [string, 
       const there = same[0] ?? (title ? undefined : books[Number(stop?.n) - 1]);
       if (!there || taken.has(there.book.work.id)) return [];
       const notes: Record<string, string> = {};
-      let sides = 0;
+      const minds: Record<string, Mind> = {};
       for (const key of who) {
-        const [feels, why] = [stop[personaOf(key).called]].flat().map((word) => String(word ?? '').trim());
-        if (!FEELINGS.test(feels ?? '') || !why) return [];
-        sides += FOR.test(feels) ? 1 : -1;
+        const [feels = '', why = ''] = [stop[personaOf(key).called]].flat().map((word) => String(word ?? '').trim());
+        if (!why || !(FOR.test(feels) || AGAINST.test(feels) || feels === 'shrugs' || UNREAD.test(feels))) return [];
         const known = mindsOf(there.book.work.id)[key];
-        const mind = noted({ feels, [FOR.test(feels) ? 'likes' : 'minds']: why, cares: 4 })!;
-        if (!known?.cares) madeUp(there.book.work.id, key, mind);
-        notes[key] = known?.cares && FOR.test(known.note.split('.')[0]) === FOR.test(feels) ? known.note : mind.note;
+        const mind: Mind = UNREAD.test(feels) ? { note: `You haven't read this book. You would like to know: ${why}`, cares: 0 } : noted({ feels, [AGAINST.test(feels) ? 'minds' : 'likes']: why, cares: 4 })!;
+        minds[key] = known?.cares ? known : mind;
+        notes[key] = minds[key].note;
       }
-      if (sides) return [];
+      const reads = who.filter((key) => minds[key].cares);
+      if (!reads.length) return [];
+      const feel = who.map((key) => notes[key].split('.')[0]);
+      const quarrel = feel.some((one) => FOR.test(one)) && feel.some((one) => AGAINST.test(one));
+      if (quarrel && ++quarrels > QUARRELS) return [];
+      for (const key of reads) if (!mindsOf(there.book.work.id)[key]?.cares) madeUp(there.book.work.id, key, minds[key]);
       taken.add(there.book.work.id);
-      const first = who.find((key) => String(stop.first).includes(personaOf(key).called)) ?? who[taken.size % 2];
-      return [{ work: there.book.work.id, item: there.item.id, notes, first, said: [] }];
+      const first = reads.find((key) => String(stop.first).includes(personaOf(key).called)) ?? reads[taken.size % reads.length];
+      return [{ work: there.book.work.id, item: there.item.id, notes, first, said: [], ...(quarrel && { quarrel: true as const }) }];
     })
     .slice(0, STOPS);
 }
@@ -206,7 +216,7 @@ export async function begin(library: Library, unit: Unit, who: [string, string])
       if (signal.aborted) return;
       stops = planned(answer, who, books);
     }
-    if (!stops.length) throw new Error('They found nothing to argue about. Try again, or choose two others.');
+    if (!stops.length) throw new Error('They couldn’t choose. Try again, or take two others.');
     const { pairs } = memory();
     set({ planning: undefined, tour: { who, unit: unit.id, stops: inOrder(library, stops), at: 0, line: 0 } }, { pairs: [pairOf(who), ...pairs.filter((pair) => pair !== pairOf(who))].slice(0, 20) });
     void goOn(library);
@@ -273,7 +283,9 @@ async function talkAt(library: Library, n: number, signal: AbortSignal) {
     said.push({ who: key, text });
     change(n, { said: [...said] });
   }
-  while (said.length <= WANTS.length) {
+  // Not every stop is as long as the last one.
+  const most = stop.quarrel ? 1 + WANTS.length : 2 + (hash(stop.work) % 2);
+  while (said.length < most) {
     const last = said.at(-1)!;
     const key = who.find((other) => other !== last.who)!;
     const enough = WANTS[said.length - 1];

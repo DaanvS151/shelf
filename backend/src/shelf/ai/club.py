@@ -11,8 +11,9 @@ two of them is written down (``AFTER``), and they know it the next time. So nobo
 agrees with whom: ``regards`` only says how it began between them.
 
 Two of them also take somebody past the shelves. First it is looked up which books those two would
-really quarrel over (``PLAN``). Before each of those one of them says why they stopped there
-(``STOP``), and from there on it goes as it does in the club (``REPLY`` with ``ROUND``).
+like to show, and what each makes of them (``PLAN``). Before each of those one of them says why they
+stopped there (``STOP``), and from there on it goes as it does in the club (``REPLY`` with
+``ROUND``).
 
 The app leads the talk (``app/src/lib/club.ts``) and asks for one thing at a time. The preview gives
 these same texts to Claude (``app/src/demo/club.ts``).
@@ -179,7 +180,7 @@ KNOWN = """ What they remember already:
 
 PLAN = """\
 Two people who look after a family's books take somebody of that family past one of the \
-bookcases. They stop at six books, and before each of them they disagree.
+bookcases, and stop at six books.
 
 # {one}
 
@@ -199,19 +200,22 @@ bookcases. They stop at six books, and before each of them they disagree.
 
 # Which six?
 
-Six that these two would really quarrel over, each going by what they look at first in a book and \
-by what they have lived through. Only books that you know well enough to say who does what in \
-them. Every quarrel is about something else: whether somebody in it did right, whether it could \
-happen like that, how it is told, whom it is unfair to, whether it is funny. {one} is for three \
-of them and {two} for the other three. Not two by the same writer, and not only the famous ones. \
-If they have read any of these, one or two of those, and for the rest books they haven't read.
+Six that these two would like to show somebody, each going by what they look at first in a book \
+and by what they have lived through. Only books that at least one of them can say something real \
+about: who does what in it, or how it is written. They are six different stops. With two or three \
+they are both fond of the book, each for something of their own. One is a book that only one of \
+them has read, and the other is curious. One may be a book that neither can stand. Over one, or \
+two at the most, they really differ. {one} is for three of them and {two} for the other three. \
+Not two by the same writer, and not only the famous ones. If the family has read any of these, \
+one or two of those, and for the rest books they haven't read.
 
 Answer as JSON and nothing else, the books in the order of the list:
 {{"stops": [{{"n": its number, "title": its title, "first": who takes it off the shelf, "{one}": \
 [feels, why], "{two}": [feels, why]}}]}}
-feels: "loves", "enjoys", "shrugs", "dislikes" or "loathes", and of one book never both for it or \
-both against it. why: what in the book does that to them, a person, a scene or a habit of the \
-writer, in at most twelve words. Nothing from the second half of a book."""
+feels: "loves", "enjoys", "shrugs", "dislikes", "loathes" or "hasn't read it". Whoever takes it \
+off the shelf has read it. why: what in the book does that to them, a person, a scene or a habit \
+of the writer, or what they would like to know of it, in at most twelve words. Nothing from the \
+second half of a book."""
 
 STOP = """\
 {who}
@@ -219,8 +223,8 @@ STOP = """\
 # This walk
 
 You and {others} look after a family's books, and you have known each other for years. Now the \
-two of you take somebody of that family past their own bookcase, and stop at a few books that you \
-don't agree about. How you treat {others}, never something to say aloud:
+two of you take somebody of that family past their own bookcase, and stop at a few books. How you \
+treat {others}, never something to say aloud:
 {regards}{since}{them}
 
 # What was said before the last books
@@ -233,21 +237,22 @@ Now you take {book} off the shelf, and they see it: the title needn't be said.{t
 
 Why did you stop here? Tell them one thing that somebody does in it, so plainly that whoever \
 hasn't read it sees it, and what you make of that. Two or three short sentences, at most forty \
-words, spoken to them in your own way of talking. {others} sees this differently and will say so \
-without your help. Your first words are about somebody in the book and what they do. That you love \
-it or can't stand it, they notice from how you tell it: you don't announce it. Nothing from the \
-second half of the book. No welcome, no "this one", no advice to read it, no exclamation marks, \
-no saying at the end, and it doesn't begin the way anybody began before.
+words, spoken to them in your own way of talking. Your first words are about somebody in the book \
+and what they do. That you are fond of it or can't stand it, they notice from how you tell it: \
+never "I love it", "I enjoy", "I don't like". {others} has a say after you. Nothing from the \
+second half of the book. No welcome, no "this one", no advice to read it, no exclamation marks, no \
+saying at the end, and it doesn't begin the way anybody began before.
 
 Answer as JSON and nothing else:
 {{"say": what you say}}"""
 
 # Instead of ``EVERYBODY``, for whoever goes past the shelves with somebody.
 ROUND = """\
-The two of you are taking them past their own bookcase, and stand before {book}. You disagree \
-about it, and they came to hear that. So this time you do have something to say, unless you have \
-been talked round. They stand beside you: say what somebody in the book does or how it is \
-written, and not only that you mind it.
+The two of you are taking them past their own bookcase, and stand before {book}. This time you do \
+have something to say, and it needn't be an objection. When you are fond of it too, tell what they \
+left out, or what it did to you. When you haven't read it, ask what you would really like to know. \
+Only when you truly see it otherwise do you say so, by what somebody in the book does or how it is \
+written. Never the words "I love it", "I enjoy" or "I don't like".
 
 """
 WALK = "(Nothing yet: this is the first.)"

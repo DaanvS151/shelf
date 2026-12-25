@@ -1,4 +1,4 @@
-/** Two paper librarians on the edge of the screen, who show you a book on your own shelves and disagree about it (lib/tour.ts). */
+/** Two paper librarians on the edge of the screen, who show you books on your own shelves (lib/tour.ts). */
 import { ArrowRight, ChevronLeft, MessageCircle, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Library } from '../data/library';
@@ -93,12 +93,12 @@ export function TourGuides({ library, unit, room, going, onStop, onJoin, onOther
         {!begun ? (
           <>
             <h2>A tour of {room}</h2>
-            <p>{names(who)} show you six of your books. They disagree about every one of them.</p>
+            <p>{names(who)} show you six of your own books.</p>
           </>
         ) : trouble ? (
           <p role="alert">{trouble}</p>
         ) : tour?.over ? (
-          <p>That was the last one. Whose side were you on?</p>
+          <p>That was the last one. Which of them would you read?</p>
         ) : !turn ? (
           <p role="status" className="tour__waits">
             {planning ? `${names(who)} are choosing the books` : `${personaOf(stop!.first).called} takes it off the shelf`}

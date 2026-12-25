@@ -462,7 +462,8 @@ on his.
 
 **A tour of the shelves** ([`lib/tour.ts`](../app/src/lib/tour.ts)) is given by two of them, in the
 3D room. One question, to somebody who knows both, finds six books on those shelves that these two
-would really quarrel over (`PLAN`). At each of them one tells why they stopped there (`STOP`) and
+would like to show, and what each makes of them (`PLAN`): some they are both fond of, one that only
+one of them has read, and at most two they really differ over, or it gets old. At each of them one tells why they stopped there (`STOP`) and
 the other answers as in the club (`REPLY` with `ROUND`), each asked by themselves. The next book is
 made ready while you are at this one. The tour is kept, so it can be left and gone on with, and the
 books of the last tours aren't visited again soon. What each of them made of a book counts in the

@@ -111,6 +111,7 @@ test('what isn’t on the shelves can be asked about or wished for from the room
 });
 
 test('two librarians show them round, and the tour waits for whoever does something else', async ({ phone }) => {
+  test.slow(); // drawn without a graphics card
   let n = 0;
   await phone.route('**/api/club', async (route) => {
     const { what, books = '', who } = route.request().postDataJSON() as { what: string; books?: string; who: string };
@@ -120,7 +121,8 @@ test('two librarians show them round, and the tour waits for whoever does someth
     return route.fulfill({ json: { stops: [first, second] } });
   });
   await phone.evaluate(() => localStorage.setItem('company', 'vimes,granny'));
-  await menu(phone, 'Explore');
+  await phone.reload();
+  await menu(phone, 'Explore').tap();
   await phone.getByRole('button', { name: 'Tour', exact: true }).tap({ timeout: 60_000 });
   await phone.getByRole('button', { name: 'Start' }).tap();
   const tour = phone.getByRole('region', { name: 'A tour of your shelves' });
