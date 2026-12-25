@@ -9,9 +9,9 @@ import { wisps } from './costumes';
 import { WARDROBE, type Worn } from './wardrobe';
 import { EXTRAS } from './extras';
 import { besideBed, furniture, seenLegs, standsOn, under as below } from './furniture';
-import { face, laugh, HAIR, HATS, ON_FACE, underHat, type Profile } from './heads';
+import { dress as dressHead, face, HATS, headPapers, ON_FACE, type Head } from './heads';
 import { HELD, TOOLS, type Held } from './held';
-import { KINDS, kindOf, type Kind } from './kinds';
+import { KINDS, kindOf } from './kinds';
 import { POSES, type Pose, type Spot } from './pose';
 import { boxOf, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
 import { HORSES } from './rides';
@@ -46,7 +46,7 @@ export const PAINT: Record<Colour, `#${string}`> = {
   red: '#a8322d', orange: '#cf6a2a', gold: '#c8922e', yellow: '#dfae3d', green: '#3f6b43', teal: '#2c6f73', blue: '#2f5489', purple: '#64417f', pink: '#c9718a', brown: '#6d432b', black: '#262631', grey: '#6d7078', white: '#efe5d2',
 };
 export const SHOW: Colour[] = ['red', 'blue', 'brown', 'teal', 'purple', 'gold', 'green'];
-const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
+const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#784a34' };
 /** What only creatures have. */
 const SKINS: Record<string, string> = { 'green skin': '#86a05c', 'grey skin': '#90959a', 'clay skin': '#b07a5c', 'blue skin': '#6b93b8' };
 export const PAPER = '#f6e8cb';
@@ -100,7 +100,6 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const strange = said.find((l) => l in SKINS) ?? (told.skin ? undefined : looks.find((l) => l in SKINS));
   const hair = looks.map((l) => SHAPES[l]).find(Boolean) ?? style;
   const colour = HAIR_COLOURS[looks.map((l) => l.replace(/ hair$/, '')).find((l) => l in HAIR_COLOURS) ?? (skin === 'light' && !strange ? shade : 'black')];
-  const hats = looks.filter((l) => l in HATS);
   const asked: Held | undefined = carried && !pose.tows && !pose.bears ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) ? undefined : HELD[held];
 
   const [round, large] = [(d() - 0.5) * 0.4, 0.98 + d() * 0.05];
@@ -220,20 +219,13 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   for (const n of legs) if (set.seat !== 'bicycle' || !n) stand(n);
   if (set.seat === 'sea') outfit.astern?.(pen, b);
   if (k.pale && !set.seat) wisps(pen, b);
-  if (!hats.some((h) => HATS[h].faceless)) pen.at(b.head, (p) => { if (hair in HAIR) HAIR[hair].under?.(p); face(p, profile(k, her, has), has('stout')); });
+  const head: Head = { age: k.age, her, stout: has('stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: set.feels ?? k.feels, hair, looks, mark: k.mark };
+  pen.at(b.head, (p) => face(p, head));
   torso(pen, b, set.seat === 'bed' || set.seat === 'sea' ? { ...outfit, skirt: undefined, over: undefined } : outfit);
   if (!set.bare) furniture(pen, set, b, ground, 'over');
   PROPS[set.prop ?? '']?.over?.(pen, b, ground);
   for (const e of extras) e.on?.(pen, b, outfit);
-  pen.at(b.head, (p) => {
-    for (const l of looks) ON_FACE[l]?.(p);
-    if (set.laughs) laugh(p);
-    const hides = hats.some((h) => HATS[h].hides === 'all') ? 'all' : hats.some((h) => HATS[h].hides === 'top') ? 'top' : 'none';
-    if (hides === 'none') HAIR[hair]?.on?.(p);
-    if (hides === 'top') underHat(hair)?.(p);
-    if (hides !== 'all') k.mark?.(p);
-    for (const h of hats) HATS[h].draw(p);
-  });
+  pen.at(b.head, (p) => dressHead(p, head));
   for (const e of extras) e.last?.(pen, b);
   if (last) sleeve(pen, b, b.far, outfit, false);
   if (holder === 'far' && (last || inFront(b.far))) hold(pen);
@@ -255,7 +247,8 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const middle = set.rot || set.seat || set.by || set.prop || Math.abs(set.lean ?? 0) > 40 ? (box.left + box.right) / 2 : (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
   const main = PAINT[dye];
-  const papers: Record<string, string> = { main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', skin: strange ? SKINS[strange] : SKIN[skin], blush: blend(strange ? SKINS[strange] : SKIN[skin], '#c0402c', skin === 'light' ? 0.24 : 0.3), lip: blend(strange ? SKINS[strange] : SKIN[skin], '#7a1f22', 0.6), hair: colour, strand: blend(colour, lightOf(colour) > 0.45 ? '#5a3a20' : '#e8c9a0', 0.22), dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
+  const flesh = strange ? SKINS[strange] : SKIN[skin];
+  const papers: Record<string, string> = { main, ...headPapers(flesh, colour), second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
   const paper = (of: string) => { const c = papers[of] ?? of; return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
   const [near, far] = [b.near, b.far].map((a): Point => { const [{ x, y }] = turned([{ x: grip(a)[0], y: grip(a)[1] }], { rot: set.rot }); return [x - middle, y - foot]; });
   return {
@@ -346,7 +339,6 @@ function clash(own: string, said: string[]): boolean {
   const sort = (l: string) => (l in SHAPES ? 'hair' : l in SKINS ? 'skin' : /hair$/.test(l) ? 'colour' : l in HATS && HATS[l].hides !== 'none' ? 'hat' : l in HATS ? 'hat' : /beard|moustache|sideburns/.test(l) ? 'beard' : /glasses|eye/.test(l) ? 'eyes' : /stout|thin/.test(l) ? 'build' : l);
   return said.some((s) => sort(s) === sort(own));
 }
-const profile = (k: Kind, her: boolean, has: (w: string) => boolean): Profile => k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : k.age === 'child' ? 'child' : her ? 'her' : 'him');
 /** Where the fingers go, on the head. */
 const SPOTS: Record<Spot, Point> = { mouth: [34, 28], lips: [62, 56], chin: [22, 42], eyes: [28, 0], brow: [64, -22], ear: [-16, 14], cheek: [26, 40] };
 /** An arm that comes back over the chest. */

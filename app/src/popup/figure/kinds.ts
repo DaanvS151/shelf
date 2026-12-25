@@ -1,8 +1,10 @@
 /** Who there is: how old, and what they wear and do when nobody says anything about it. */
 import type { Colour, Someone } from '../recipe';
 import type { Age, Build } from './body';
-import { HATS, type Profile } from './heads';
+import type { Ears, Profile } from './faces';
+import { HATS } from './heads';
 import { LEGENDS } from './legends';
+import type { Feels } from './pose';
 import type { Pen } from './shape';
 import type { Worn } from './wardrobe';
 
@@ -23,6 +25,9 @@ export interface Kind {
   stone?: boolean;
   /** Another face than people have. */
   face?: Profile;
+  ears?: Ears;
+  /** How they look when what they do says nothing about it. */
+  feels?: Feels;
   /** One of these, always the same for the same person. */
   wears: Worn[];
   /** From every row one of the looks; '' is none. */

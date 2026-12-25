@@ -1,88 +1,83 @@
-/** Heads: in profile, looking to the right, 0,0 in the middle and 84 from the crown to the chin. Everything on them turns and grows along. */
+/** Heads: in profile, looking to the right, 0,0 in the middle and 84 from the crown to the chin. Everything on them turns and grows along. The faces are in faces.ts, the hair is in hair.ts. */
+import { blend, lightOf } from '../colour';
 import type { Change } from './clothes';
+import { blob, ear, eye, mouth, skull, type Face } from './faces';
+import { add, all, BEARDS, HAIR, MOUSTACHES, underHat, type Draw } from './hair';
 import { HELMETS } from './helmets';
-import type { Paper, Pen, Shape } from './shape';
+import type { Paper, Pen } from './shape';
+
+export { HAIR };
+export type { Face, Profile } from './faces';
 
 const METAL: Paper = '#9aa3ab';
-const NECK = '5,54 8,72! -24,72! -23,46';
-const PROFILE = {
-  him: `8,-42 24,-31 29,-15 27.5,-8 40,8! 31,13.5 32.5,20 30.5,25 31.5,31 25.5,40.5 17,43.5 7,42! ${NECK} -26,24 -35,2 -31,-24 -14,-41`,
-  her: '8,-42 22,-32 27.5,-18 26.5,-7 36.5,6! 29,11 31.5,17.5 28.5,22 29.5,28.5 23,38.5 14,41.5 5,38! 2,54 4,74! -20,74! -20,46 -26,24 -35,2 -31,-24 -14,-41',
-  child: '6,-44 23,-35 30,-18 29,-5 37,7! 30.5,12 31.5,20 29,27 24,38 15,42.5 6,41! 3,48 6,62! -22,62! -22,44 -26,24 -36,2 -32,-24 -14,-43',
-  hooked: `8,-42 24,-31 30,-14 30,-9 46,6 45,14! 32,14 33,20 31,25 34,32 27,41 17,44 7,42! ${NECK} -26,24 -35,2 -31,-24 -14,-41`,
-  /** A brow like a shelf, a flat nose and a jaw that sticks out. */
-  orc: '0,-37 16,-33 29,-25 40,-15! 33,-5 36,5 47,12 46,20! 37,21 44,27 50,37 46,53 28,63 6,58! 12,70 16,82! -36,82! -36,48 -40,24 -44,2 -40,-20 -22,-35',
-  witch: '0,-41 21,-33 27,-17 29,-8 44,2 52,18! 36,13 30,16 33,21 28,25 31,28 36,34 44,42! 28,47 10,42! 6,56 8,74! -20,74! -20,46 -26,24 -34,2 -30,-20 -18,-36',
-};
-export type Profile = keyof typeof PROFILE;
-/** Whoever is stout has a second chin. */
-export const face = (p: Pen, which: Profile, stout = false) => {
-  p.add('skin', PROFILE[which], ...(stout ? ['-14,30! 6,36 20,38! 23,46 17,56 4,61! -14,62!'] : []));
-  p.dots('blush', 7.5, [13, 14]).add('#2a2230', '18.5,-9 21.5,-4.5 20.5,2 17,3.5 14.5,-1 15.5,-6.5').dots('light', 1.5, [19.5, -4.5]);
-  p.line('hair', '10,-16,2.4 17,-19.5,4 24,-17,2').line('lip', '20,27.5,1.4 25,28.6,3 30,26.6,1.6').add('blush', '-13,-6 -7,-5 -6,3 -10,10 -14,6');
-};
-
-/** The mouth wide open. */
-export const laugh = (p: Pen) => p.add('#6e2424', '34,19! 22,20 14,25! 19,34 31,36! 28,28').add('light', '33,19! 22,20 18,22! 24,25 31,24!');
-
-export type Draw = (p: Pen) => void;
-const add = (of: Paper, ...shapes: Shape[]): Draw => (p) => void p.add(of, ...shapes);
-const all = (...draws: Draw[]): Draw => (p) => draws.forEach((d) => d(p));
+const GOLD: Paper = '#d3a13a';
 /** Locks: a little lighter or darker than the hair. */
 const strands = (...lines: string[]): Draw => (p) => void p.line('strand', ...lines);
+const nothing: Draw = () => {};
 
-const PLAIT: Draw = all(add('hair', '-20,16! -8,28 -12,42 -30,46! -42,34 -38,20', '-40,30! -48,44 -40,58 -20,60! -14,46 -22,34', '-20,48! -12,60 -18,72 -36,76! -46,64 -42,52', '-42,62! -50,74 -43,86 -26,88! -20,76 -28,66', '-32,92! -20,94! -20,106 -28,122! -42,108'), add('second', '-44,84! -18,86! -19,96! -44,94!'), strands('-14,24,1 -24,36,3 -38,40,1', '-40,42,1 -30,52,3 -18,54,1', '-16,60,1 -28,66,3 -41,68,1', '-43,74,1 -34,80,3 -24,81,1'));
-/** Hair. `under` lies behind the head and the back. */
-export const HAIR: Record<string, { on?: Draw; under?: Draw; /** What is left of it under a hat. */ hat?: Draw }> = {
-  short: { on: all(add('hair', '28,-26! 26,-38 14,-49 -8,-50 -30,-42 -40,-20 -38,6 -28,28! -18,24 -13,8! -12,-6 -6,-14! 4,-22 14,-30'), strands('22,-34,1 4,-42,3 -14,-37,1', '10,-31,1 -8,-30,3 -24,-18,3 -29,-2,1')) },
-  parted: { on: all(add('hair', '32,-20! 34,-38 18,-52 -10,-51 -32,-42 -41,-18 -38,8 -29,28! -18,24 -13,8! -14,-8 -8,-20! 8,-18 22,-24'), strands('26,-32,1 8,-42,3 -8,-46,1', '18,-29,1 0,-31,3 -20,-24,3 -30,-6,1')) },
-  curls: { on: all(add('hair', '30,-14! 39,-25 33,-31! 32,-43 19,-46! 13,-56 0,-52! -10,-58 -20,-49! -32,-49 -36,-36! -47,-30 -43,-17! -50,-6 -42,3! -44,16 -33,20! -31,24! -25,28 -17,24! -12,9! -8,7 -6,-7! 5,-7 7,-15! 19,-17 20,-20!'), strands('-28,-32,1 -20,-38,3 -12,-32,3 -18,-26,1', '-4,-40,1 6,-42,3 10,-34,1', '-32,-10,1 -26,-16,3 -20,-10,3 -26,-4,1')) },
-  tousled: { on: add('hair', '34,-14! 36,-34! 28,-36 32,-50! 14,-49 8,-60! -6,-50 -24,-58! -28,-44 -46,-42! -40,-22 -50,-6! -38,4 -40,24! -26,22 -14,8! -12,-8 -4,-18! 8,-16 16,-26! 22,-16') },
-  afro: { on: add('hair', '29,-20! 38,-34 34,-54 14,-66 -14,-68 -42,-56 -56,-32 -54,-4 -42,18 -28,26! -18,18 -13,4! -10,-10 0,-20 16,-20') },
-  balding: { on: all(add('hair', '-3,-15! -14,-27 -34,-22 -42,-2 -38,16 -28,28! -18,23 -13,10 -8,16! -4,4 -9,-6'), (p) => void p.line('hair', '-32,-28,3 -14,-42,4 8,-43,2', '-30,-22,3 -10,-36,3 12,-40,1'), strands('-14,-18,1 -28,-12,3 -32,6,1')) },
-  bald: {},
-  bob: { on: all(add('hair', '30,-16! 32,-34 20,-50 -4,-55 -28,-48 -43,-28 -46,-4 -47,18 -42,36 -26,45 -8,42 5,29! -4,27 -9,17 -7,2 -1,-12 12,-20 22,-21'), strands('4,-44,1 -14,-36,3 -26,-14,3 -28,14,3 -22,34,1', '-14,-46,1 -32,-28,3 -37,0,3 -36,22,1')) },
-  long: { on: all(add('hair', '30,-16! 32,-35 19,-51 -5,-56 -29,-48 -44,-26 -47,4 -50,34 -60,64 -62,94 -72,116! -52,118 -36,106 -28,92! -14,70 -13,44 -6,22 -9,4 -2,-12 12,-20 22,-21'), strands('4,-45,1 -15,-35,3 -26,-8,3 -28,30,3 -38,66,3 -44,96,1', '-14,-47,1 -34,-26,3 -38,8,3 -42,40,3 -52,76,1')) },
-  loose: { on: all(add('hair', '30,-15! 36,-34 22,-53 -4,-59 -32,-51 -49,-28 -48,-4 -60,20 -56,44 -74,68 -70,96 -90,124! -66,130 -52,120! -48,138 -34,130 -24,112! -20,90 -6,72 -14,48 -1,28 -10,10 -4,-10 10,-20 22,-21'), strands('6,-47,1 -14,-38,3 -26,-10,4 -34,22,3 -32,50,4 -46,80,3 -44,108,1', '-14,-50,1 -36,-28,3 -38,2,3 -48,28,3 -46,54,3 -60,84,3 -64,106,1')) },
-  bun: { on: all(add('hair', '-12,-40 -10,-53 -20,-65 -36,-65 -46,-53 -43,-38 -29,-31', '30,-17! 30,-35 16,-49 -6,-52 -26,-44 -39,-24 -39,-2 -31,16 -23,25! -19,13 -12,8 -8,14 -11,27! -4,16 -3,2 0,-10 12,-18 22,-21'), strands('20,-36,1 2,-42,3 -14,-38,3 -24,-28,1', '8,-30,1 -6,-27,3 -20,-12,3 -26,4,1', '-23,-41,1 -35,-45,3 -37,-55,3 -27,-59,3 -20,-53,1')) },
-  'low bun': { on: all(add('hair', '-34,2 -36,-10 -50,-14 -63,-6 -66,10 -56,22 -42,21 -33,14', '30,-17! 29,-35 15,-49 -6,-52 -27,-45 -40,-26 -40,-4 -36,12 -24,22 -10,17! -3,6 -5,-4 2,-14 12,-19 22,-21'), strands('20,-36,1 0,-40,3 -18,-28,3 -28,-6,1', '10,-26,1 -6,-20,3 -18,-4,3 -26,10,1', '-40,-2,1 -52,-5,3 -57,6,3 -50,13,3 -43,9,1')) },
-  plaits: { on: all(add('hair', '30,-17! 30,-36 16,-51 -6,-55 -28,-47 -42,-26 -43,-2 -36,20 -26,28! -14,22 -6,10 -8,-2 0,-13 12,-19 22,-21'), PLAIT, strands('18,-38,1 -2,-40,3 -18,-24,3 -24,4,1')), hat: all(add('hair', '-2,-20! -36,-22 -43,-2 -36,20 -26,28! -14,22 -6,10 -8,-2!'), PLAIT) },
-  ponytail: { on: all(add('hair', '-28,-36! -44,-48 -66,-40 -80,-18 -78,8 -88,34 -100,46! -78,50 -58,36 -52,12 -46,-6 -34,-18!', '30,-17! 30,-36 16,-50 -6,-52 -26,-46 -38,-28 -38,-8 -30,10 -20,22! -17,11 -11,7 -7,12 -9,24! -3,13 -3,0 1,-11 12,-18 22,-21'), add('second', '-28,-42! -38,-42 -44,-30 -41,-14! -31,-16!'), strands('20,-36,1 0,-40,3 -18,-34,3 -28,-26,1', '8,-28,1 -10,-22,3 -24,-14,3 -30,-14,1', '-46,-36,1 -62,-24,3 -66,4,3 -74,34,1')) },
-  'pinned up': { on: all(add('hair', '0,-56 4,-70 -6,-80 -22,-78 -30,-66 -24,-54', '30,-15! 39,-30 35,-50 14,-62 -12,-63 -36,-52 -48,-30 -45,-8 -33,10 -22,24! -19,12 -12,8 -8,13 -10,26! -3,14 -3,0 2,-11 12,-17 22,-20'), strands('28,-42,1 8,-50,4 -10,-52,1', '22,-28,1 0,-36,4 -20,-44,3 -26,-50,1', '4,-22,1 -16,-20,4 -34,-34,1', '-20,0,1 -32,-12,3 -40,-26,1')) },
-};
-const UNDER_A_HAT: Draw = add('hair', '-6,-20! -32,-20 -38,0 -34,20! -17,22 -12,6!');
-/** What one still sees of it under a hat. */
-const BELOW: Record<string, Draw | undefined> = {
-  bald: undefined,
-  long: all(add('hair', '-2,-20! -34,-22 -46,6 -50,34 -60,64 -62,94 -72,116! -52,118 -36,106 -28,92! -14,70 -13,44 -6,22 -9,4!'), strands('-20,-14,1 -28,30,3 -38,66,3 -44,96,1')),
-  loose: all(add('hair', '-2,-20! -36,-22 -48,-2 -60,20 -56,44 -74,68 -70,96 -90,124! -66,130 -52,120! -48,138 -34,130 -24,112! -20,90 -6,72 -14,48 -1,28 -10,10!'), strands('-22,-14,1 -34,22,3 -32,50,4 -46,80,3 -44,108,1')),
-  bob: all(add('hair', '0,-20! -36,-22 -46,-2 -47,18 -42,36 -26,45 -8,42 5,29! -4,27 -9,17 -7,2!'), strands('-22,-16,1 -28,14,3 -22,34,1')),
-  bun: all(add('hair', '-4,-20! -34,-20 -38,-4! -56,-6 -64,8 -52,24 -36,18! -26,25 -10,22! -10,6!'), strands('-40,0,1 -52,0,3 -55,10,3 -46,16,1')),
-  'low bun': all(add('hair', '-4,-20! -34,-20 -38,-4! -56,-6 -64,8 -52,24 -36,18! -26,25 -10,22! -10,6!'), strands('-40,0,1 -52,0,3 -55,10,3 -46,16,1')),
-  ponytail: all(add('hair', '-4,-20! -32,-20 -40,-4! -58,0 -66,22 -62,44 -74,66! -54,62 -44,40 -42,20 -34,14! -20,24 -9,22! -9,4!'), strands('-44,6,1 -54,20,3 -54,48,1')),
-  plaits: HAIR.plaits.hat,
-  curls: add('hair', '-2,-20! -34,-24! -46,-18 -42,-6! -52,4 -40,12! -42,26 -28,26! -20,32 -14,20! -4,16 -10,4! -2,-4 -4,-12!'),
-  afro: add('hair', '-2,-20! -40,-22 -48,-4 -44,14 -32,28! -17,24 -10,6!'),
-};
-export const underHat = (style: string): Draw | undefined => (style in BELOW ? BELOW[style] : UNDER_A_HAT);
-
-/** On the face. */
+/** What one can have on the face. */
 export const ON_FACE: Record<string, Draw> = {
-  moustache: add('hair', '34,12! 20,11 9,17 6,23! 20,23 34,19!'),
-  beard: add('hair', '-14,8! -8,14 8,13 22,12 34,18! 36,30 32,48 18,56 0,52 -16,34'),
-  'long beard': add('hair', '-14,8! -6,14 10,14 24,12 36,18! 38,38 30,74 18,104! 4,90 -8,62 -18,34'),
-  'pointed beard': add('hair', '10,40! 22,30 34,26! 34,40 28,58! 14,52', '34,12! 20,12 10,17 8,22! 20,21 34,18!'),
-  sideburns: add('hair', '-14,-6! -4,-8! 0,14 12,24 14,34! 0,36 -12,24'),
-  glasses: (p) => p.open('dark', '9,-13 26,-14 33,-6 32,5 23,10 11,8 6,-2', '12,-8 24,-9 28,-4 27,2 21,5 13,4 11,-2').line('dark', '-18,-6,4 7,-4,4'),
-  monocle: (p) => void p.open('dark', '22,-14 32,-4 22,6 12,-4', '22,-10 28,-4 22,2 16,-4').line('dark', '14,2,2 10,26,2 2,52,2'),
-  eyepatch: (p) => p.add('dark', '12,-12! 28,-13! 29,2 20,6 12,1').line('dark', '-34,-18,4 30,-10,4', '-34,-14,4 14,-2,3'),
-  'bandaged eye': (p) => p.add('light', '6,-16! 29,-19! 30,4 18,9 7,4').add('light', '-36,-32! -30,-40! 30,-14! 29,-3!', '-36,2! -34,-8! 12,-6! 12,2!'),
-  mask: add('dark', '-32,-14! 0,-12 29,-15! 30,2! 14,4 -4,2 -34,0!'),
+  moustache: nothing,
+  ...BEARDS,
+  glasses: (p) => p.line('dark', '-16,-6.5,3 6,-3.6,3.4').open('dark', blob(18.4, -1.6, 14, 13.4), blob(18.4, -1.6, 10.6, 10)).line('dark', '30,-5,3 35,-3,3').line('light', '11.4,1,1 12.6,-6,2.6 17,-9.4,1'),
+  monocle: (p) => p.open(GOLD, blob(19.4, -1.6, 13.4, 13), blob(19.4, -1.6, 10, 9.6)).line(GOLD, '9,8,1.8 4,28,1.8 6,54,1.8').line('light', '12.6,1,1 13.6,-5.6,2.6 18,-9,1'),
+  eyepatch: (p) => p.line('dark', '-38,-4,3.6 -8,-14,3.6 30,-27,3.6', '-37,2,3 -6,2,3 12,2,3').add('dark', '7,-11! 18,-14.5 30,-13.5! 29.6,2 22,9 13,7 8,-1').line('second', '12,-8.6,1 19,-11,2.2 26,-10.4,1'),
+  'bandaged eye': (p) => p.add('light', '-37,-30! -31,-39! 31,-12! 28,-1!', '-37,3! -35,-8! 14,-9! 14,5!', '5,-13 17,-18 29,-14 30,1 21,10 9,8 3,-1').line('#d9ccb0', '-30,-33,1.4 0,-20,2.4 24,-8,1.4', '-33,-3,1.4 -14,-3,2.4 6,-3,1.4', '9,-9,1.4 17,-3,2.6 25,3,1.4'),
+  /** Over the eyes, with a hole to look through, tied behind. */
+  mask: (p) => p.add('dark', '-33,-12! -42,-6 -50,6! -42,6 -35,3!', '-34,-10! -44,-12 -54,-6! -44,-2 -35,0!').open('dark', '-34,-13! 2,-13 30,-16! 33,-6 34,3! 26,10 12,9 2,3 -34,1!', '9,-1! 14,-7 22,-8 27,-3! 24,3.6 14,3.6'),
 };
+
+/** The papers a head is cut from, for this skin and this hair. */
+export function headPapers(skin: string, hair: string): Record<string, string> {
+  const [pale, fair] = [lightOf(skin), lightOf(hair)];
+  const [r, , b] = [1, 3, 5].map((n) => parseInt(hair.slice(n, n + 2), 16));
+  const [grey, blond] = [fair > 0.6 && r - b < 40, fair > 0.6];
+  return {
+    skin, hair,
+    blush: blend(skin, '#c0402c', pale > 0.7 ? 0.25 : 0.28), lip: blend(skin, '#8a2430', pale > 0.7 ? 0.62 : 0.5),
+    shade: blend(skin, pale > 0.55 ? '#8a4630' : '#2a1518', pale > 0.7 ? 0.3 : 0.34), sheen: blend(skin, '#fff0d6', pale > 0.7 ? 0.36 : 0.2), white: blend('#fbf3e2', skin, 0.1),
+    strand: blend(hair, grey ? '#fffaf0' : blond ? '#fff3d0' : '#e2b98c', grey ? 0.62 : blond ? 0.42 : 0.26), lock: blend(hair, grey ? '#58525a' : blond ? '#6b4526' : '#120c12', grey ? 0.32 : blond ? 0.3 : 0.42),
+    brow: grey ? blend(hair, '#5a5458', 0.4) : blond ? blend(hair, '#6b4a30', 0.42) : hair,
+  };
+}
+
+/** Somebody's head: whose face, and what they have on it. */
+export interface Head extends Face {
+  hair: string;
+  /** All words for what they look like. */
+  looks: string[];
+  mark?: Draw;
+}
+/** The face, before the clothes come over the neck. */
+export function face(p: Pen, h: Head): void {
+  if (h.looks.some((l) => HATS[l]?.faceless)) return;
+  HAIR[h.hair]?.under?.(p);
+  skull(p, h);
+  eye(p, h);
+}
+/** The hair, the beard, glasses and whatever is on the head. */
+export function dress(p: Pen, h: Head): void {
+  const hats = h.looks.filter((l) => l in HATS).map((l) => HATS[l]);
+  const hides = (['all', 'top', 'none'] as const).find((w) => w === 'none' || hats.some((t) => t.hides === w));
+  const bearded = h.looks.some((l) => l in BEARDS && l !== 'sideburns');
+  if (!hats.some((t) => t.faceless)) {
+    for (const l of h.looks) if (l in BEARDS) ON_FACE[l](p);
+    mouth(p, h, bearded);
+    for (const l of h.looks) MOUSTACHES[l]?.(p);
+    for (const l of h.looks) if (!(l in BEARDS)) ON_FACE[l]?.(p);
+  }
+  const hair = hides === 'all' ? undefined : hides === 'top' ? underHat(h.hair) : HAIR[h.hair];
+  hair?.on?.(p);
+  if (hair?.ear && !h.looks.some((l) => /^(beast|spines)/.test(l))) ear(p, h);
+  if (hides !== 'all') h.mark?.(p);
+  for (const t of hats) {
+    t.draw(p, h);
+  }
+}
 
 /** On the head. */
 export interface Hat {
-  draw: Draw;
+  draw: (p: Pen, h: Head) => void;
   /** How much of the hair one doesn't see any more. */
   hides: 'top' | 'all' | 'none';
   /** Instead of a face: a skull. */
