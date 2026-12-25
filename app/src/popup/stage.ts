@@ -1,7 +1,7 @@
 /** The book on the table: it opens, its leaves turn, and what is between them stands up. */
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene as World, ShadowMaterial, Sprite, SpriteMaterial, SRGBColorSpace,
+  MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene as World, ShadowMaterial, SRGBColorSpace,
   Texture, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { cut, type Ring } from './cut';
@@ -38,7 +38,7 @@ interface Standing {
   fold: Fold;
   lag: number;
   goes: number;
-  shines: { card: Card; sprite: Sprite }[];
+  shines: { card: Card; halo: Mesh<PlaneGeometry, MeshBasicMaterial> }[];
 }
 interface Spread {
   scene: Scene;
@@ -252,10 +252,12 @@ export class Stage {
           count += half.length / 6;
         }
         if (card.shine) {
-          const sprite = new Sprite(this.keep(new SpriteMaterial({ map: haloOf(), color: card.shine.colour, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }), kept));
-          sprite.scale.setScalar(card.shine.wide);
-          all.add(sprite);
-          shines.push({ card, sprite });
+          // It lies along the sheet: one that faces you would be cut by the paper that leans back.
+          const { wide, colour } = card.shine;
+          const glow = this.keep(new MeshBasicMaterial({ map: haloOf(), color: colour, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, side: DoubleSide }), kept);
+          const halo = new Mesh(this.keep(new PlaneGeometry(wide, wide), kept), glow);
+          all.add(halo);
+          shines.push({ card, halo });
         }
       }
       return { layer, fold: { left: now.sheets.value[k * 2], right: now.sheets.value[k * 2 + 1] }, lag: 0, goes: 0, shines };
@@ -379,10 +381,35 @@ export class Stage {
       steps.reverse().forEach((s) => pen.lineTo(s.x + s.half, s.y));
       pen.fill();
     }
+    const { rug } = scene.ground;
+    if (rug) {
+      // Half of it on either page, a rim round it and threads along it.
+      const [long, half, mid] = [w * rug.wide, h * 0.5 * rug.deep, h * (rug.at ?? 0.6)];
+      const outline = (less: number) => {
+        pen.beginPath();
+        if (rug.round) pen.ellipse(0, mid, long - less, half - less, 0, 0, 7);
+        else pen.rect(-long + less, mid - half + less, 2 * (long - less), 2 * (half - less));
+        pen.fill();
+      };
+      for (const [colour, less] of [[rug.edge, 0], [rug.colour, 12], [rug.edge, 26], [rug.colour, 31]] as const) {
+        pen.fillStyle = colour;
+        outline(less);
+      }
+      pen.clip();
+      for (let y = mid - half; y < mid + half; y += 7) {
+        stroke(d() < 0.5, 0.07);
+        pen.lineWidth = 2;
+        pen.beginPath();
+        pen.moveTo(0, y);
+        pen.lineTo(long, y);
+        pen.stroke();
+      }
+    }
     pen.restore();
     const map = this.keep(new CanvasTexture(canvas), kept);
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = 8;
+    map.flipY = side > 0; // the left page was turned over
     return map;
   }
 
@@ -456,10 +483,12 @@ export class Stage {
       }
       const breath = this.calm ? 0 : Math.sin(this.time * 0.9 + i * 1.7) * 0.006;
       fold(st.layer, middle + half, middle - half, (st.lag + breath) * open, st.fold);
-      for (const { card, sprite } of st.shines) {
+      for (const { card, halo } of st.shines) {
         const { at: [x, y], much } = card.shine!;
-        sprite.position.set(x, y, (card.lift ?? 0) + 0.03).applyMatrix4(x < 0 ? st.fold.left : st.fold.right);
-        sprite.material.opacity = much * open * open * mix(0.25, 1, now.dark.value);
+        const half = x < 0 ? st.fold.left : st.fold.right;
+        halo.position.set(x, y, (card.lift ?? 0) + 0.03).applyMatrix4(half);
+        halo.quaternion.setFromRotationMatrix(half);
+        halo.material.opacity = much * open * open * mix(0.25, 1, now.dark.value);
       }
     });
     const hops = now.hops.value;

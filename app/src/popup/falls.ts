@@ -1,5 +1,5 @@
 /** What comes down in a scene, or flies up: rain, snow, leaves, sparks. Small bits of paper, all drawn at once. */
-import { Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, Euler } from 'three';
+import { CircleGeometry, Color, DoubleSide, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3, Euler } from 'three';
 import { dice } from './draw';
 import type { Falls } from './scene';
 
@@ -26,6 +26,7 @@ const KINDS: Record<Falls, Kind> = {
   bubbles: { count: 26, size: [0.02, 0.02], colours: ['#c9eef2', '#e6fafa'], speed: -0.16, sway: 0.04, spins: 0 },
   stars: { count: 30, size: [0.014, 0.014], colours: ['#fff3c9', '#ffffff'], speed: 0.015, sway: 0.03, spins: 0.3, blinks: true },
 };
+const ROUND = new Set<Falls>(['bubbles', 'snow', 'fireflies', 'dust']);
 const HIGH = 1.15;
 
 export class Fall {
@@ -37,7 +38,7 @@ export class Fall {
     const kind = (this.kind = KINDS[what]);
     const d = dice(seed + what);
     const material = new MeshBasicMaterial({ side: DoubleSide, transparent: true, opacity: what === 'rain' ? 0.55 : what === 'bubbles' ? 0.6 : 1, depthWrite: false });
-    this.mesh = new InstancedMesh(new PlaneGeometry(...kind.size), material, kind.count);
+    this.mesh = new InstancedMesh(ROUND.has(what) ? new CircleGeometry(kind.size[0] / 2, 12) : new PlaneGeometry(...kind.size), material, kind.count);
     this.mesh.frustumCulled = false;
     this.bits = Array.from({ length: kind.count }, (_, n) => {
       this.mesh.setColorAt(n, colour.set(kind.colours[Math.floor(d() * kind.colours.length)]));

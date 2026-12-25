@@ -42,6 +42,9 @@ const PAINT: Record<Colour, string> = {
 };
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
 const PAPER = '#f6e8cb';
+/** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
+const SHORES = new Set(['river', 'coast', 'island']);
+const QUAYS = new Set(['harbour', 'canal', 'bridge']);
 const LARGE = 1.35; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
@@ -103,7 +106,7 @@ export function compose(opening: Opening, seed: string): Scene {
     if (!name) continue;
     const t = THINGS[name];
     const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
-    const row = t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4) && rows.back ? rows.back : t.high >= 1.1 && !small ? rows.middle : rows.front;
+    const row = t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
     // Small things are shown large, as a pop-up book does, and a tower doesn't stick out of the book.
     const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : 0.2, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
     put([row], at, (t.wide / 1000) * high, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
@@ -112,7 +115,7 @@ export function compose(opening: Opening, seed: string): Scene {
     if (!who) continue;
     const it = PEOPLE[who];
     const high = Math.min(it.high * rows.front.tall * LARGE, 0.66);
-    put([rows.front, rows.middle], p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
+    put(opening.place === 'table' ? [rows.middle, rows.front] : [rows.front, rows.middle], p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
   }
 
   // Tall ones further back lean the way the sky leans, or they would come through it when the book shuts.

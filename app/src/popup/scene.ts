@@ -33,10 +33,20 @@ export interface Layer extends Sheet {
 export type Falls = 'rain' | 'snow' | 'leaves' | 'petals' | 'embers' | 'fireflies' | 'dust' | 'bubbles' | 'stars';
 export type Drawn = 'waves' | 'grass' | 'boards' | 'tiles' | 'stones' | 'sand' | 'snow' | 'path' | 'rug';
 
+/** A rug over the crease. `wide` and `deep`: how much of a page it covers; `at`: how far to the front its middle lies. */
+export interface Rug {
+  colour: string;
+  edge: string;
+  wide: number;
+  deep: number;
+  at?: number;
+  round?: boolean;
+}
+
 export interface Scene {
   layers: Layer[];
   /** The two pages: the colour of the ground in front and at the back, and what is painted on it. */
-  ground: { colour: string; far: string; drawn?: Drawn };
+  ground: { colour: string; far: string; drawn?: Drawn; rug?: Rug };
   light: { dark: number; key: string; much: number; sky: string; floor: string; soft: number; behind: string };
   falls?: Falls;
   /** Where a lamp or a fire burns, in the book: x, y, z. */

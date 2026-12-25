@@ -27,8 +27,8 @@ const LOOKS: Record<Time, Look[]> = {
     { top: '#b9a3c9', low: '#ffe3c0', haze: '#f3d0c8', over: '#f7c9c4', much: 0.1, sun: '#fff3d6', light: { dark: 0.2, key: '#ffe6d2', much: 3, sky: '#e0d6ee', floor: '#a08a90', soft: 1.6, behind: '#4b3d56' } },
   ],
   day: [
-    { top: '#5fa9cf', low: '#d8eee4', haze: '#c5dfde', over: '#fff4d8', much: 0.04, sun: '#fffbe6', light: { dark: 0, key: '#fff6e6', much: 3.3, sky: '#dcecf7', floor: '#a59c88', soft: 1.7, behind: '#2f4a58' } },
-    { top: '#79b9bd', low: '#f4efd2', haze: '#dbe3cb', over: '#fff0cf', much: 0.05, sun: '#fffbe6', light: { dark: 0, key: '#fff3dc', much: 3.3, sky: '#e4eee6', floor: '#a59c88', soft: 1.7, behind: '#31494a' } },
+    { top: '#5fa9cf', low: '#d8eee4', haze: '#c5dfde', over: '#fff4d8', much: 0.04, sun: '#ffe7a0', light: { dark: 0, key: '#fff6e6', much: 3.3, sky: '#dcecf7', floor: '#a59c88', soft: 1.7, behind: '#2f4a58' } },
+    { top: '#79b9bd', low: '#f4efd2', haze: '#dbe3cb', over: '#fff0cf', much: 0.05, sun: '#ffe7a0', light: { dark: 0, key: '#fff3dc', much: 3.3, sky: '#e4eee6', floor: '#a59c88', soft: 1.7, behind: '#31494a' } },
   ],
   dusk: [
     { top: '#ef9a62', low: '#fde1ac', haze: '#eeb48e', over: '#d9784f', much: 0.16, sun: '#fff2c8', light: { dark: 0.4, key: '#ffdcae', much: 3, sky: '#ffd9c0', floor: '#8a7a70', soft: 1.5, behind: '#3b2530' } },

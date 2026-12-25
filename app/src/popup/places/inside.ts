@@ -2,7 +2,7 @@
 import { blend, shift } from '../colour';
 import type { Outline, Ring } from '../cut';
 import { arch, between, box, circle, cloud, hills, land, line, star, type Dice } from '../draw';
-import type { Card, Row, Scene, Setting } from '../scene';
+import type { Card, Row, Scene, Setting, Rug } from '../scene';
 import { HALF, sheet, type Making, type Place } from './common';
 
 type Point = readonly [number, number];
@@ -319,6 +319,9 @@ function mirrored(s: Setting): Setting {
     fire: s.fire && { ...s.fire, at: [-s.fire.at[0], s.fire.at[1], s.fire.at[2]] },
   };
 }
+/** On the floor, in the light of the room. */
+const rug = ({ mood }: Tools, colour: string, edge: string, shape: Omit<Rug, 'colour' | 'edge'>): Rug => ({ colour: mood.bare(colour, 0.05).top, edge: mood.bare(edge, 0.05).top, ...shape });
+
 const room = (when: string, make: (k: Tools) => Setting): Place => ({ when, inside: true, make: (making) => (making.d() < 0.5 ? make(tools(making)) : mirrored(make(tools(making)))) });
 
 // ---- The rooms ----
@@ -372,7 +375,7 @@ const parlour = room('in a living room or sitting room, by the fire at home', (k
         ] as [string, number, Shape[]][]).map(([colour, lift, shapes]) => card(colour, shapes.map((s): Outline => { const o = 'ring' in s ? s : { ring: s }; return { ring: moved(o.ring, -0.75, 0), holes: o.holes?.map((h) => moved(h, -0.75, 0)) }; }), lift, 0, { part: 'tea' })),
       ]),
     ],
-    ground: k.floor('#a8754a', 'boards'),
+    ground: { ...k.floor('#a8754a', 'boards'), rug: rug(k, '#8f3b34', '#e0c48f', { wide: 0.62, deep: 0.62, round: true }) },
     rows: { ...k.rows(0.66), back: k.row(-0.3, 0.12, 0.24, [[-1, -0.02], [0.62, 1]]), front: k.row(0.26, 0, 0.36, [[0.56, 1], [-1, -0.62]]) },
     fire: k.burning([-0.36, 0.3, 0.06], 1.3),
   };
@@ -406,7 +409,7 @@ const library = room('in a library or a study full of books', (k) => {
         k.shade(-0.76, 0.25, 0.17, '#ffd98f', 0.03, 0.9),
       ]),
     ],
-    ground: k.floor('#8f5a38', 'boards'),
+    ground: { ...k.floor('#8f5a38', 'boards'), rug: rug(k, '#2f4f66', '#d9b98a', { wide: 0.6, deep: 0.56 }) },
     rows: { ...k.rows(0.66), front: k.row(0.26, 0, 0.36, [[0.62, 1], [-1, -0.62]]) },
     falls: 'dust',
     fire: k.burning([-0.6, 0.45, 0.35], 0.8, '#ffc27a'),
@@ -527,7 +530,7 @@ const bedroom = room('in a bedroom, asleep or awake in the night, dreaming', (k)
         card('#d9ab4e', [box(0.73, 0.09, 0.034, 0.05), rect(0.6, 0, 0.615, 0.12), rect(0.845, 0, 0.86, 0.12)], 0.02, 0, { part: 'chest' }),
       ]),
     ],
-    ground: k.floor('#9c6a48', 'boards'),
+    ground: { ...k.floor('#9c6a48', 'boards'), rug: rug(k, '#5b6f8f', '#efe0c2', { wide: 0.5, deep: 0.5, round: true }) },
     rows: { ...k.rows(0.62), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [0.54, 1]]) },
     fire: k.burning([-0.05, 0.4, -0.15], 0.75, '#ffbe78'),
   };
@@ -644,7 +647,7 @@ const ballroom = room('in a palace, a throne room, a ball, a feast at court', (k
         card(cloth, [turned(0.74, 0.19, [[0.075, 0], [0.09, 0.14], [0.06, 0.18], [0.001, 0.2]], 1, 4), soft([[0.62, 0.15], [0.63, 0.18], [0.74, 0.19], [0.85, 0.18], [0.86, 0.15]])], 0.022, 0, { part: 'chair' }),
       ]),
     ],
-    ground: k.floor('#d9b083', 'tiles'),
+    ground: { ...k.floor('#d9b083', 'tiles'), rug: rug(k, '#9c2f3a', '#e2b85c', { wide: 0.26, deep: 2, at: 0.5 }) },
     rows: { ...k.rows(0.68), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [0.58, 1]]) },
     fire: k.burning([0, 0.8, -0.05], 1, '#ffd08a'),
   };
@@ -710,7 +713,7 @@ const church = room('inside a church, a chapel, a cathedral or a monastery', (k)
       stand(0.28, [...pew(-0.76, 0.34, 0.19, 0.01), ...pew(0.76, 0.34, 0.19, 0.01)]),
       stand(0.47, [...pew(-0.72, 0.4, 0.2, 0.01), ...pew(0.72, 0.4, 0.2, 0.01)]),
     ],
-    ground: k.floor('#a99a86', 'tiles'),
+    ground: { ...k.floor('#a99a86', 'tiles'), rug: rug(k, '#8a2b35', '#d9b05a', { wide: 0.2, deep: 2, at: 0.5 }) },
     rows: { ...k.rows(0.52, 0.7), front: k.row(0.22, 0, 0.36, [[-1, -0.5], [0.5, 1]]) },
     falls: 'dust',
     fire: k.burning([0, 0.4, -0.2], 1.25, '#ffc988'),
@@ -1483,7 +1486,7 @@ const tent = room('in a tent, a camp, an expedition, nomads, a circus tent', (k)
         card('#c9743a', [turned(0.58, 0, [[0.05, 0], [0.066, 0.035], [0.055, 0.08], [0.018, 0.098], [0.01, 0.116], [0.001, 0.12]], 1, 3), ribbon(flow([[0.53, 0.03], [0.495, 0.055], [0.478, 0.098]], 5), 0.024, 0.012), { ring: circle(0.58, 0.09, 0.06, 24), holes: [circle(0.58, 0.09, 0.05, 24)] }], 0.034, 0, { part: 'kettle' }),
       ]),
     ],
-    ground: k.floor(mood.weather === 'snow' ? '#c9b79a' : '#c2a06c', 'sand'),
+    ground: { ...k.floor(mood.weather === 'snow' ? '#c9b79a' : '#c2a06c', 'sand'), rug: rug(k, '#9a4a34', '#e6c98e', { wide: 0.6, deep: 0.6 }) },
     rows: { ...k.rows(0.6, 0.55), back: k.row(-0.24, 0.1, 0.25, [[-1, -0.44], [0.34, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.5], [0.46, 1]]) },
     fire: k.burning([-0.3, 0.5, -0.1], 1),
   };
@@ -1551,7 +1554,7 @@ const hall = room('in the hall of a mansion, a manor or a castle, a grand stairc
         ...k.plant(-0.73, 0, 0.3, 0.014, stone), ...k.plant(0.73, 0, 0.3, 0.014, stone),
       ]),
     ],
-    ground: k.floor('#cbb491', 'tiles'),
+    ground: { ...k.floor('#cbb491', 'tiles'), rug: rug(k, '#8f2f38', '#dcb35e', { wide: 0.24, deep: 2, at: 0.5 }) },
     rows: { ...k.rows(0.6, 0.62), back: k.row(-0.18, 0.08, 0.25, [[-1, -0.54], [0.56, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.64], [0.64, 1]]) },
     fire: k.burning([-0.4, 0.45, -0.1], 0.9, '#ffd292'),
   };
