@@ -6,11 +6,11 @@ import kit from '../kit.json';
 import type { Tone } from '../paper';
 import type { Card, Flat, Layer, Motion } from '../scene';
 import { HALF, heaven, heap, mist, sheet, sunIn, type Making, type Place } from './common';
-import { blades, bloom, bush as scrub, card, corner, crown, drift, earth, glitter, inSnow, oak, patches, ripples, round, soft, stones, strewn, strip, sunny, swell, sway, trail, treeline, tuft, upright, water as wet, horizon, birch, type Point } from './land';
+import { blades, bloom, bush as scrub, card, corner, crown, drift, earth, glitter, inSnow, oak, patches, ripples, round, snowy, soft, stones, strewn, strip, sunny, swell, sway, trail, treeline, tuft, upright, water as wet, horizon, birch, type Point } from './land';
 import { bank, tower } from './other';
 import * as wild from './nature';
 import {
-  awning, beam, blocks, bush, cat, clock, count, cypress, goat, dome, GLASS, glass, glow, ground, IRON, lamps, lathe, letterbox, mix, ogive, palm, pavements, pigeons, Pile, pools, pot, range, rope, rows, sag, shrub, side, SNOW, street, swoop, thin, tree, washing, water,
+  awning, beam, blocks, bush, cat, count, cypress, goat, dome, GLASS, glass, glow, ground, IRON, lamps, lathe, letterbox, mix, ogive, palm, pavements, pigeons, Pile, pools, pot, range, rope, rows, sag, shrub, side, SNOW, street, swoop, thin, tree, washing, water,
   type Spot, type Style,
 } from './town';
 
@@ -87,8 +87,8 @@ const london: Place = {
     west.put(0, GLASS, [box((from + to) / 2, 0.1, to - from - 0.01, 0.22)]).lit(panes.filter(() => west.home(0.7)).map((r) => box((r[0][0] + r[1][0]) / 2, r[0][1] - 0.003, bay * 0.5, 0.078)));
     west.put(2, stone, [{ ring: box((from + to) / 2, 0.1, to - from, 0.24), holes: panes }]).put(3, shift(stone, 0.06), [...count(bays + 1, (n) => lathe(from + n * bay, 0.1, [[0.007, 0], [0.007, 0.26], [0.01, 0.265], [0, 0.31]])), box((from + to) / 2, 0.232, to - from, 0.006), box((from + to) / 2, 0.335, to - from, 0.01)]);
     west.put(1, '#5a6470', [[[from, 0.34], [to, 0.34], [to - way * 0.02, 0.385], [from + 0.02, 0.385]]]);
-    prop(west, 'clock tower', cx, 0.1, 0.92, { level: 4 });
-    if (west.night) west.lit([circle(cx, 0.615, 0.022, 20)], 8.6, '#ffe6a0', { part: 'face', thick: 0.0015, shine: { at: [cx, 0.615], wide: 0.7, much: 0.5, colour: '#ffdf9a' } });
+    prop(west, 'clock tower', cx, 0.1, 0.92, { level: 4, lamps: [8] });
+    if (west.night) west.lit([circle(cx, 0.562, 0.005, 12)], 8.6, '#ffe6a0', { part: 'face', thick: 0.0015, shine: { at: [cx, 0.562], wide: 0.7, much: 0.5, colour: '#ffdf9a' } });
     // The bridge of Westminster, low over the water.
     const span = new Pile(making, 0.3);
     const [bx, wide] = [-way * 0.24, 0.62];
@@ -488,7 +488,7 @@ const capeTown: Place = {
     kaap(main, -way * 0.765, 0.33, 0.33, hue(5), doors[(first + 1) % 4]);
     kaap(main, way * 0.765, 0.33, 0.3, hue(way > 0 ? 7 : 3), doors[(first + 2) % 4]);
     const near = new Pile(making, 0.04);
-    palm(near, way * 0.83, 0.86, 3);
+    palm(near, way * 0.705, 0.77, 3);
     lamps(near, [-way * 0.58], 0.46);
     const edge = new Pile(making, 0);
     for (const k of both) {
@@ -704,7 +704,7 @@ const underAWindow: Place = {
     if (!snow) edge.put(2.4, '#c23a48', count(9, () => circle(way * between(d, 0.68, 0.92), between(d, 0.05, 0.12), 0.0105, 8)), { thick: 0.004 });
     cat(edge, -way * 0.58, 0, 0.115, way);
     return {
-      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 0 : 3, sunAt: [way * 0.7, 0.85], more: [range(making, 0.2, 0.42, '#7f9a88')] }), garden.layer(-0.47, 81, -1), low.layer(-0.36, 81, -1), wall.layer(-0.33, 81, -1), balcony.layer(-0.2, 81, -1), edge.layer(0.52)],
+      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 0 : 3, sunAt: [way * 0.68, 0.85], more: [range(making, 0.2, 0.42, '#7f9a88')] }), garden.layer(-0.47, 81, -1), low.layer(-0.36, 81, -1), wall.layer(-0.33, 81, -1), balcony.layer(-0.2, 81, -1), edge.layer(0.52)],
       ground: ground(mood, '#a9a06c', '#8f8f60', 0.3, 'grass', false, [{ colour: thin(paper(making, '#d8c79c'), 0.9), shapes: count(11, (n) => ({ ring: circle(0.03 * Math.sin(n * 1.7) * (1 + n * 0.2) + (n % 2 ? 0.075 : -0.075), -0.15 + n * 0.072, between(d, 0.055, 0.075), 11, 0.6) })) }, ...(lit ? [0.5, 0.36, 0.22].map((r) => ({ colour: thin('#ffc46a', 0.16), shapes: [{ ring: [[-0.11, -0.2], [0.11, -0.2], [0.11 + r * 0.5, r - 0.05], [-0.11 - r * 0.5, r - 0.05]] as Spot[] }] })) : [])]),
       rows: rows({ back: { z: -0.12 }, middle: { z: -0.265, on: (x) => (Math.abs(x) < 0.22 ? by : 0), far: 0.1, clear: [-0.2, 0.2] }, air: { z: -0.24, on: () => 0.9 } }),
       fire: glow(mood, 0, 0.42, 0.02, 0.6),
@@ -816,6 +816,7 @@ const stream = wild.outside({
   when: 'a river or a brook in the country without any bridge: reeds, stones in the water, big trees, a heron; for boats, a swim, fishing, a walk along the water, Huckleberry Finn, a baptism',
   make: (making) => {
     const { d, mood } = making;
+    const winter = mood.weather === 'snow';
     const side = wild.sideOf(d);
     const own = '#4b93a2';
     // It comes from far away between two banks, and is broad in front of us.
@@ -862,13 +863,14 @@ card({ ring: [...line(24, (t) => winds(t, -1)), ...line(24, (t) => winds(1 - t, 
         ]),
       ],
       ground: {
-        colour: mood.tone('#6a9a4c').top, far: mood.tone('#7da653', 0.3).top, drawn: 'grass',
+        // In the snow the banks are white, and the water between them dark.
+        ...(winter ? { colour: snowy(mood).top, far: snowy(mood, 0.3).low!, drawn: 'snow' as const, snowed: true } : { colour: mood.tone('#6a9a4c').top, far: mood.tone('#7da653', 0.3).top, drawn: 'grass' as const }),
         flat: [
-          patches(d, mood.tone('#86ad58').top, 6, 0.15, 0.3), under(mood.tone('#b39c6c').top, 0.032), under(mood.tone('#8f7f58').top, 0.018), under(wet(mood, 0.56, own, 0.05), 0.008), under(wet(mood, 0.34, own), -0.008), under(wet(mood, 0.42, own), -0.17), under(wet(mood, 0.6, own), -0.32),
+          patches(d, winter ? snowy(mood, 0.2).top : mood.tone('#86ad58').top, 6, 0.15, 0.3), under(winter ? snowy(mood, 0.4).low! : mood.tone('#b39c6c').top, 0.032), under(mood.tone('#8f7f58').top, 0.018), under(wet(mood, 0.56, own, 0.05), 0.008), under(wet(mood, 0.34, own), -0.008), under(wet(mood, 0.42, own), -0.17), under(wet(mood, 0.6, own), -0.32),
           ripples(d, wet(mood, 0.7, own, 0.05), 24, 0.1, -0.36, 0.08), ...(sun && sunny(mood) ? [{ colour: blend(mood.sun, wet(mood, 0.5, own), 0.3), shapes: glitter(d, sun.x, 0.1, 0.4, 12).map(({ ring }) => ({ ring: ring.map(([x, y]) => [x, y - 0.42] as const) })) }] : []),
           { colour: wet(mood, 0.95, own, 0.06), shapes: rocks.flatMap(([x, z, w]) => [lap(x, -0.125 + z * 0.03, w * 0.95, 0.012), lap(x + side * 0.02, -0.118 + z * 0.03, w * 1.45, 0.005)]) },
           { colour: mood.tone('#a7a196').top, shapes: count(14, (n) => ({ ring: circle(-0.8 + ((n * 0.618) % 1) * 1.6, 0.172 + 0.02 * Math.sin(n * 3), between(d, 0.01, 0.022), 8, 0.7) })) },
-          strewn(d, mood.bare('#f6e6b4').top, 18, 0.0075, 0, 0.24),
+          strewn(d, winter ? snowy(mood).top : mood.bare('#f6e6b4').top, 18, 0.0075, 0, 0.24),
         ],
       },
       rows: wild.room({ back: { z: -0.4, on: (x) => 0.08 * Math.abs(x), far: 0.4 }, middle: { z: 0.05, on: () => 0.005, far: 0.08 }, front: { z: 0.32 } }),
@@ -1270,20 +1272,21 @@ const japaneseGarden: Place = {
       const iris = [0.6, 0.68, 0.755, 0.84, 0.9].map((u, n) => [s * u, 0.13 + (n % 2) * 0.028] as const);
       edge.put(4, '#5a8a55', iris.map(([x, y]) => box(x, 0, 0.0055, y))).put(5, '#5f5aa4', iris.flatMap(([x, y]) => [leafed(x, y, 0.036, -0.5, 0.7), leafed(x, y, 0.036, Math.PI + 0.5, 0.7), leafed(x, y - 0.004, 0.036, -Math.PI / 2, 0.7)])).put(5.5, '#8a80c8', iris.flatMap(([x, y]) => [-0.4, 0.4].map((a) => leafed(x, y - 0.002, 0.034, Math.PI / 2 + a, 0.6)))).put(6, '#e6b84a', iris.map(([x, y]) => leafed(x, y - 0.002, 0.018, -Math.PI / 2, 0.4)), { thick: 0.002 });
     }
-    const wetted = (far: number) => blend(mood.tone(water0, far).top, mood.low, 0.12);
+    const wetted = (far: number) => blend(mood.bare(water0, far).top, mood.low, 0.12);
     const pond = (off: number): Ring => [[-1, -0.5], ...line(40, (t) => { const x = -1 + 2 * t; return [x, 0.045 + off + 0.05 * Math.sin(x * 5 + s) - 0.04 * Math.cos(x * 9)] as [number, number]; }), [1, -0.5]];
     const carp = (x: number, z: number, a: number, k: number): Ring => { const at = (u: number, v: number): Spot => [x + (u * Math.cos(a) - v * Math.sin(a)) * k, z + (u * Math.sin(a) + v * Math.cos(a)) * k]; return [at(0.5, 0), at(0.36, 0.13), at(0.05, 0.16), at(-0.28, 0.05), at(-0.5, 0.15), at(-0.44, 0), at(-0.5, -0.15), at(-0.28, -0.05), at(0.05, -0.16), at(0.36, -0.13)]; };
     const fish = [[0.1, -0.02, 0.5], [0.24, -0.06, 2.6], [-0.12, -0.03, 3.6], [-0.3, 0.0, 0.2], [0.42, -0.03, 1.2]] as const;
     return {
       layers: [sky, back.layer(-0.5), tea.layer(-0.4, 81, -1), gate.layer(-0.29, 81, -1), bridge.layer(-0.16, 80, -1), near.layer(0.06), edge.layer(0.52)],
-      ground: ground(mood, '#d8ceb0', '#8fa06a', 0.3, 'sand', false, [
+      // The pond stays open when it snows.
+      ground: { ...(snow && { snowed: true }), ...ground(mood, '#d8ceb0', '#8fa06a', 0.3, 'sand', false, [
         { colour: paper(making, '#7f9a58', 0.1), shapes: [{ ring: pond(0.055) }] }, { colour: paper(making, '#a8a294', 0.08), shapes: count(30, (n) => { const x = -0.97 + n * 0.067; return { ring: circle(x, 0.055 + 0.05 * Math.sin(x * 5 + s) - 0.04 * Math.cos(x * 9), between(d, 0.018, 0.032), 9, 0.6) }; }) },
         { colour: wetted(0.1), shapes: [{ ring: pond(0) }] }, { colour: wetted(0.4), shapes: [{ ring: pond(-0.2) }] }, { colour: thin(mood.low, 0.35), shapes: count(12, () => ({ ring: circle(between(d, -0.8, 0.8), between(d, -0.4, -0.05), between(d, 0.04, 0.1), 14, 0.06) })) },
         ...(snow ? [] : [{ colour: mood.bare('#6f9f5c').top, shapes: count(12, (n) => { const [x, z, r] = [s * (0.42 + (n % 4) * 0.075), -0.1 + Math.floor(n / 4) * 0.045 + 0.02 * (n % 2), between(d, 0.022, 0.032)]; return { ring: [[x, z] as Spot, ...line(14, (t) => [x + r * Math.cos(0.5 + t * 5.6), z + r * 0.8 * Math.sin(0.5 + t * 5.6)] as [number, number])] }; }) }, { colour: mood.bare('#f3c6cc').top, shapes: [0, 3, 7, 9].map((n) => ({ ring: star(s * (0.42 + (n % 4) * 0.075) + 0.012, -0.095 + Math.floor(n / 4) * 0.045 + 0.02 * (n % 2), 0.021, 8, 0.5) })) }, { colour: mood.bare('#e0663a').top, shapes: fish.map(([x, z, a]) => ({ ring: carp(x, z, a, 0.085) })) }, { colour: mood.bare('#fbf0de').top, shapes: fish.map(([x, z, a]) => ({ ring: circle(x + 0.008 * Math.cos(a), z + 0.008 * Math.sin(a), 0.011, 9, 0.8) })) }]),
         // Gravel that was raked in waves, and stones to step on.
         ...(snow ? [] : [{ colour: paper(making, '#c2b592'), shapes: count(7, (n) => ({ ring: rope(line(50, (t) => { const x = -1 + 2 * t; return [x, 0.2 + n * 0.055 + 0.05 * Math.sin(x * 5 + s) * (1 - n * 0.11) - 0.04 * Math.cos(x * 9) * (1 - n * 0.13)] as [number, number]; }), 0.006) })) }]), { colour: paper(making, '#8f897c'), shapes: [[-0.1, 0.12], [0.0, 0.21], [-0.09, 0.31], [0.02, 0.41], [-0.07, 0.52]].map(([x, z]) => ({ ring: bush(d, x, z, 0.052, 7, 0.66) })) }, { colour: paper(making, '#a8a294'), shapes: [[-0.1, 0.12], [0.0, 0.21], [-0.09, 0.31], [0.02, 0.41], [-0.07, 0.52]].map(([x, z]) => ({ ring: bush(d, x - 0.003, z - 0.005, 0.043, 7, 0.62) })) },
         ...pools(mood, [[lx, 0.5], [hx, -0.28]], 0.24),
-      ]),
+      ]) },
       rows: rows({ back: { z: -0.22, taken: [[Math.min(gx - 0.16, gx + 0.16), gx + 0.16]] }, middle: { z: 0.08 }, air: { on: () => 0.86 } }),
       falls: mood.falls ?? (mood.dark < 0.3 ? (name === 'cherry' ? 'petals' : 'leaves') : 'fireflies'),
       fire: glow(mood, s * 0.3, 0.34, -0.05, 0.5, '#ffb46a'),
@@ -1333,8 +1336,8 @@ const capitol: Place = {
     const shell = (u: number, t: number): [number, number] => [u * r * Math.cos(t * 1.36), cy + tall * Math.sin(t * 1.36)];
     p.put(3, p.open(white, 0.4), [[...line(18, (t) => shell(1, t)), ...line(18, (t) => shell(-1, 1 - t))]]).put(4, shift(white, -0.09), [-0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84].map((u) => rope(line(12, (t) => shell(u, t)), 0.0055, 0.003)), { thick: 0.002 }).put(4.4, shift(white, -0.13), [0.16, 0.36, 0.56].flatMap((t) => [-0.7, -0.42, -0.14, 0.14, 0.42, 0.7].map((u) => { const [x, y] = shell(u, t); return circle(x, y, 0.0068 * (1 - t * 0.4), 9, 1.4); })), { thick: 0.0015 });
     const lan = cy + tall * Math.sin(1.36) - 0.006;
-    p.put(4, white, [box(0, lan, 0.075, 0.012), ...count(5, (n) => box((n - 2) * 0.0125, lan + 0.01, 0.0045, 0.045)), box(0, lan + 0.052, 0.066, 0.009), lathe(0, lan + 0.06, [[0.026, 0], [0.02, 0.018], [0.006, 0.026], [0.006, 0.034]])]).put(3, '#8f949c', [box(0, lan + 0.01, 0.045, 0.045)]).put(4.6, '#6a8478', [lathe(0, lan + 0.092, [[0.008, 0], [0.0105, 0.018], [0.0055, 0.03], [0.0075, 0.036], [0.0065, 0.046], [0, 0.054]])]);
-    if (p.night) p.lit([box(0, lan + 0.01, 0.044, 0.044)], 3.4, '#ffd27d', { part: 'top' });
+    p.put(0.9, white, [box(0, lan, 0.075, 0.012), ...count(5, (n) => box((n - 2) * 0.0125, lan + 0.01, 0.0045, 0.045)), box(0, lan + 0.052, 0.066, 0.009), lathe(0, lan + 0.06, [[0.026, 0], [0.02, 0.018], [0.006, 0.026], [0.006, 0.034]])]).put(0.1, '#8f949c', [box(0, lan + 0.01, 0.045, 0.045)], { part: 'top', thick: 0.003 }).put(0.2, '#6a8478', [lathe(0, lan + 0.092, [[0.008, 0], [0.0105, 0.018], [0.0055, 0.03], [0.0075, 0.036], [0.0065, 0.046], [0, 0.054]])]);
+    if (p.night) p.lit([box(0, lan + 0.01, 0.044, 0.044)], 0.4, '#ffd27d', { part: 'top', thick: 0.003 });
     // Steps as broad as a square, between walls with lamps; on both sides terraces with green.
     const stairs = new Pile(making, 0.2);
     const n = 11;
@@ -1397,8 +1400,9 @@ const pier: Place = {
     hall.put(0, GLASS, [box(0, y0, 0.62, 0.15)]).lit(panes, 1).lit([arch(0, y0, 0.1, 0.17, 12)], 1, '#ffcf80');
     hall.put(2, cream, [{ ring: box(0, y0, 0.64, 0.17), holes: [...panes, arch(0, y0, 0.1, 0.17 - 0.004, 12)] }, box(0, y0 + 0.165, 0.24, 0.1)]).put(3, iron, [...count(15, (n) => box(-0.315 + n * 0.045, y0 + 0.008, 0.0055, 0.155)), box(0, y0 + 0.024, 0.64, 0.006), ...count(20, (n) => box(-0.33 + n * 0.0347, y0 + 0.008, 0.003, 0.03))], { thick: 0.003 }).put(3.4, cream, [{ ring: arch(0, y0, 0.14, 0.2, 12), holes: [arch(0, y0, 0.1, 0.166, 12)] }]);
     const lead = hall.open(roofs);
-    hall.put(4, lead, [[[-0.36, y0 + 0.16], [0.36, y0 + 0.16], [0.31, y0 + 0.225], [-0.31, y0 + 0.225]]]).put(4.4, cream, count(28, (n) => arch(-0.351 + n * 0.026, y0 + 0.146, 0.021, 0.02, 5)), { thick: 0.003 }).put(3.6, '#e6c98a', [circle(0, y0 + 0.215, 0.026, 18)]).put(3.8, '#3a3240', [beam([0, y0 + 0.215], [0, y0 + 0.234], 0.004), beam([0, y0 + 0.215], [0.012, y0 + 0.21], 0.004)], { thick: 0.0015 });
-    dome(hall, 0, y0 + 0.265, 0.115, roofs, 4, 0.16);
+    hall.put(4, lead, [[[-0.36, y0 + 0.16], [0.36, y0 + 0.16], [0.31, y0 + 0.225], [-0.31, y0 + 0.225]]]).put(4.4, cream, count(28, (n) => arch(-0.351 + n * 0.026, y0 + 0.146, 0.021, 0.02, 5)), { thick: 0.003 });
+    // The great dome in the middle lies low, or both halves of the sheet would show its point.
+    dome(hall, 0, y0 + 0.262, 0.115, roofs, 0.1, 0.16, { part: 'dome' });
     for (const k of both) { hall.put(2, cream, [box(k * 0.29, y0 + 0.16, 0.1, 0.075)]).lit([box(k * 0.29 - 0.018, y0 + 0.185, 0.018, 0.034), box(k * 0.29 + 0.018, y0 + 0.185, 0.018, 0.034)], 5); dome(hall, k * 0.29, y0 + 0.235, 0.053, roofs, 4.6, 0.3); }
     // Flags on a line from dome to dome.
     const lines = [sag([-0.29, y0 + 0.345], [0, y0 + 0.44], 0.03, 9), sag([0, y0 + 0.44], [0.29, y0 + 0.345], 0.03, 9)];
@@ -1601,11 +1605,12 @@ const schoolYard: Place = {
     p.put(5, trim, both.map((k) => [[k * 0.215, h + 0.012], [k * 0.215, h + 0.042], [0, h + 0.235], [0, h + 0.2]] as Ring)).put(5, slate, both.map((k) => [[k * 0.225, h + 0.032], [k * 0.225, h + 0.05], [0, h + 0.252], [0, h + 0.23]] as Ring));
     // Doors under an arch, up two steps, with a lamp.
     p.put(3.6, trim, [{ ring: arch(0, 0, 0.148, 0.235, 14), holes: [arch(0, 0.02, 0.108, 0.196, 14)] }]).lit([arch(0, 0.13, 0.108, 0.086, 14)], 3, '#ffd690').put(4, '#2f5f5a', [box(0, 0.03, 0.108, 0.112)]).put(4.4, '#4a7f78', both.flatMap((k) => [box(k * 0.027, 0.042, 0.038, 0.036), box(k * 0.027, 0.088, 0.038, 0.044)]), { thick: 0.003 }).put(4.6, '#d3a13a', both.map((k) => circle(k * 0.0085, 0.084, 0.004, 7)), { thick: 0.002 }).put(5, '#c4b89f', [box(0, 0, 0.2, 0.017), box(0, 0.016, 0.16, 0.016)]);
-    clock(p, 0, h + 0.108, 0.036, 5.4);
+    // It is a quarter past nine. (What stands in the crease lies low, or both halves of the sheet would show it.)
+    p.put(2.1, '#3f4048', [circle(0, h + 0.108, 0.043, 28)], { thick: 0.004 }).put(2.2, '#f6ecd2', [circle(0, h + 0.108, 0.036, 28)], { thick: 0.003 }).put(2.3, '#3f4048', [box(0.013, h + 0.106, 0.03, 0.0045), box(-0.01, h + 0.1055, 0.02, 0.0055), ...count(12, (n) => n).filter((n) => n % 6).map((n) => circle(Math.sin((n * Math.PI) / 6) * 0.029, h + 0.108 + Math.cos((n * Math.PI) / 6) * 0.029, 0.0026, 6))], { thick: 0.002 });
     // The tower with its bell.
     const ty = h + 0.215;
-    p.put(3, trim, [{ ring: box(0, ty - 0.03, 0.094, 0.15), holes: [arch(0, ty + 0.012, 0.056, 0.09, 10)] }, box(0, ty + 0.112, 0.118, 0.012), box(0, ty - 0.006, 0.108, 0.01)]).put(1, '#4a4650', [box(0, ty, 0.07, 0.11)]).put(2, '#d3a13a', [lathe(0, ty + 0.03, [[0.0225, 0], [0.018, 0.008], [0.0135, 0.034], [0.006, 0.044], [0, 0.048]]), circle(0, ty + 0.027, 0.0065, 9)], { part: 'bell', move: { how: 'rock', far: 0.12, takes: 2.4, about: [0, ty + 0.085] } });
-    p.put(4, slate, [[[-0.066, ty + 0.122], [0.066, ty + 0.122], [0.022, ty + 0.2], [0, ty + 0.27], [-0.022, ty + 0.2]]]).put(5, '#d3a13a', [box(0, ty + 0.262, 0.0045, 0.055), [[0.002, ty + 0.302], [0.034, ty + 0.294], [0.002, ty + 0.284]], circle(0, ty + 0.27, 0.007, 9)]);
+    p.put(0.6, trim, [{ ring: box(0, ty - 0.03, 0.094, 0.15), holes: [arch(0, ty + 0.012, 0.056, 0.09, 10)] }, box(0, ty + 0.112, 0.118, 0.012), box(0, ty - 0.006, 0.108, 0.01)], { part: 'tower' }).put(0.05, '#4a4650', [box(0, ty, 0.07, 0.11)], { part: 'tower', thick: 0.003 }).put(0.3, '#d3a13a', [lathe(0, ty + 0.03, [[0.0225, 0], [0.018, 0.008], [0.0135, 0.034], [0.006, 0.044], [0, 0.048]]), circle(0, ty + 0.027, 0.0065, 9)], { part: 'bell', thick: 0.003, move: { how: 'rock', far: 0.12, takes: 2.4, about: [0, ty + 0.085] } });
+    p.put(0.9, slate, [[[-0.066, ty + 0.122], [0.066, ty + 0.122], [0.022, ty + 0.2], [0, ty + 0.27], [-0.022, ty + 0.2]]], { part: 'tower' }).put(0.2, '#d3a13a', [box(0, ty + 0.255, 0.0045, 0.062), [[0.002, ty + 0.302], [0.034, ty + 0.294], [0.002, ty + 0.284]], circle(0, ty + 0.275, 0.007, 9)], { part: 'vane', thick: 0.003 });
     for (const k of both) { p.put(3.4, brick, [box(k * 0.45, h + 0.08, 0.05, 0.1)]).put(3.8, trim, [box(k * 0.45, h + 0.175, 0.062, 0.011)]).put(3.6, '#b9684a', [-0.012, 0.012].map((u) => box(k * 0.45 + u, h + 0.185, 0.015, 0.024))); p.chimneys.push([k * 0.45, h + 0.21]); }
     p.smoke(1, 0.8);
     // The wall round the yard, with railings and the gate.
@@ -1672,8 +1677,9 @@ function settled(layers: Layer[]): Layer[] {
         const some = ring.filter((_, n) => n % Math.ceil(ring.length / 8) === 0).map(([a, b]) => [a + (x - a) * 0.08, b + (y - b) * 0.08] as const);
         return holes?.length ? some : [[x, y] as const, ...some];
       });
+      const [left, right] = [Math.min(...spots.map(([x]) => x)), Math.max(...spots.map(([x]) => x))];
       // The sky behind a place is one sheet, whatever lies upon it.
-      if (layer.z > -0.58 || (c.lift ?? 0) > 0.033) for (const u of under) if (u.face + 0.0007 > face && u.shapes.some((s) => spots.some(([x, y]) => x > s.at[0] && x < s.at[1] && y > s.at[2] && y < s.at[3] && within(x, y, s.ring) && !s.holes.some((h) => within(x, y, h))))) face = u.face + 0.0007;
+      if (layer.z > -0.58 || (c.lift ?? 0) > 0.033) for (const u of under) if (u.face + 0.0007 > face && u.shapes.some((s) => s.at[0] < right && s.at[1] > left && spots.some(([x, y]) => x > s.at[0] && x < s.at[1] && y > s.at[2] && y < s.at[3] && within(x, y, s.ring) && !s.holes.some((h) => within(x, y, h))))) face = u.face + 0.0007;
       under.push({ face, shapes: c.shapes.map(({ ring, holes = [] }) => ({ ring, holes, at: [Math.min(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[1]))] })) });
       cards.set(c, { ...c, lift: face - thick });
     }

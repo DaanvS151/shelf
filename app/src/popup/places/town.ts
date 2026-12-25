@@ -525,7 +525,7 @@ const sign = (word: string, x: number, y: number, wide: number, step: number): R
   return LETTERS[c].flatMap((row, r) => (row.match(/x+/g) ? [...row.matchAll(/x+/g)].map((m) => box(x - wide / 2 + (m.index + m[0].length / 2) * w, y + n * step + (4 - r) * h - 0.0004, m[0].length * w, h + 0.0008)) : []));
 });
 /** The hands of a clock and its face; what time it is, is up to the dice. */
-export function clock(p: Pile, x: number, y: number, r: number, level = 5) {
+function clock(p: Pile, x: number, y: number, r: number, level = 5) {
   const at = p.d() * 12;
   const hand = (turn: number, long: number) => beam([x, y], [x + Math.sin(turn) * long, y + Math.cos(turn) * long], r * 0.16);
   p.put(level - 1, IRON, [circle(x, y, r * 1.18, 24)]).lit([circle(x, y, r, 24)], 7).put(8, IRON, [hand((at * Math.PI) / 6, r * 0.52), hand(at * Math.PI * 2, r * 0.8)]);
@@ -1748,12 +1748,12 @@ const ancientCity: Place = {
 /** An arch with a point. */
 export const ogive = (x: number, y: number, w: number, h: number): Ring => lathe(x, y, [[w / 2, 0], [w / 2, h - w * 0.85], ...line(7, (t) => [(w / 2) * Math.cos((t * Math.PI) / 2) ** 0.8, h - w * 0.85 * (1 - t ** 1.25)] as [number, number]).slice(1, -1), [0, h]]);
 /** An onion or a half ball on a drum, with a gold point. */
-export function dome(p: Pile, x: number, y: number, r: number, colour: string, level = 4, onion = 0.12) {
+export function dome(p: Pile, x: number, y: number, r: number, colour: string, level = 4, onion = 0.12, more: Partial<Card> = {}) {
   const at = line(12, (t) => { const a = -0.25 + t * (Math.PI / 2 + 0.25); return [r * Math.cos(a) * (1 + (a < 0.5 ? onion * 0.4 : 0)), r * (0.25 + Math.sin(a) * (1 + onion))] as [number, number]; }).slice(0, -1);
   const top = r * (1.3 + onion * 2.4);
-  p.put(level, p.open(colour, 0.5), [lathe(x, y, [...at, [0, top]])]);
-  p.put(level + 1, shift(colour, 0.07), [-0.5, 0, 0.5].map((k) => rope(line(7, (t) => [x + k * r * 1.1 * Math.cos(t * 1.45), y + r * (0.12 + 1.1 * Math.sin(t * 1.45))] as [number, number]), r * 0.05, r * 0.02)));
-  p.put(level + 1, '#d9a63f', [lathe(x, y + top - 0.012, [[0.005, 0], [0.005, 0.02], [0.012, 0.03], [0.004, 0.042], [0, 0.075]])]);
+  p.put(level, p.open(colour, 0.5), [lathe(x, y, [...at, [0, top]])], more);
+  p.put(level + 1, shift(colour, 0.07), [-0.5, 0, 0.5].map((k) => rope(line(7, (t) => [x + k * r * 1.1 * Math.cos(t * 1.45), y + r * (0.12 + 1.1 * Math.sin(t * 1.45))] as [number, number]), r * 0.05, r * 0.02)), more);
+  p.put(level + 1, '#d9a63f', [lathe(x, y + top - 0.012, [[0.005, 0], [0.005, 0.02], [0.012, 0.03], [0.004, 0.042], [0, 0.075]])], more);
 }
 function minaret(p: Pile, x: number, y: number, high: number, colour: string, cap: string) {
   const w = 0.021;
