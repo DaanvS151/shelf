@@ -19,6 +19,7 @@ class Drawing {
   lost = false;
   time = 'day';
   hooks = nothing;
+  expect = vi.fn();
   show = vi.fn(async () => true);
   refresh = vi.fn(async () => true);
   sleep = vi.fn();
@@ -66,6 +67,41 @@ describe('the one room', () => {
     expect(kept.standsThere('blue')).toBe(false);
     await kept.showUnit(mine, library('dune'), unit('loft'), false);
     expect(stage.refresh).toHaveBeenCalledTimes(1); // the same room with other books
+  });
+
+  it('has its files on their way while its spines are still coming, and not again for other books', async () => {
+    const { mine, stage } = open();
+    const blue = { ...unit('blue'), appearance: { scene: 'blue-room' } } as Unit;
+    let come!: (sheet: undefined) => void;
+    api.spines.mockImplementationOnce(() => new Promise((done) => (come = done)));
+    const there = kept.showUnit(mine, library(), blue, false);
+    expect(stage.expect.mock.calls).toEqual([['blue-room']]);
+    expect(stage.show).not.toHaveBeenCalled();
+    come(undefined);
+    await there;
+    await kept.showUnit(mine, library('dune'), blue, false);
+    expect(stage.expect).toHaveBeenCalledTimes(1);
+  });
+
+  it('is finished when pictures of its books arrive meanwhile, and only then gets those', async () => {
+    const { mine, stage } = open();
+    let finish!: (whole: boolean) => void;
+    stage.show.mockImplementationOnce(() => new Promise((done) => (finish = done)));
+    const all = ['', 'e', 'em', 'emma'].map((books) => kept.showUnit(mine, library(books), unit('blue'), false));
+    await settled();
+    expect([stage.show.mock.calls.length, stage.refresh.mock.calls.length]).toEqual([1, 0]);
+    finish(true);
+    expect(await Promise.all(all)).toEqual([false, false, false, true]);
+    expect([stage.show.mock.calls.length, stage.refresh.mock.calls.length]).toEqual([1, 1]); // with what came last
+    expect(kept.standsThere('blue')).toBe(true);
+  });
+
+  it('is made after all when that failed while pictures arrived', async () => {
+    const { mine, stage } = open();
+    stage.show.mockRejectedValueOnce(new Error('502'));
+    const first = kept.showUnit(mine, library(), unit('blue'), false);
+    expect(await Promise.all([first, kept.showUnit(mine, library('dune'), unit('blue'), false)])).toEqual([false, true]);
+    expect([stage.show.mock.calls.length, stage.refresh.mock.calls.length]).toEqual([2, 0]);
   });
 
   it('is not there yet while the one before still stands in it', async () => {

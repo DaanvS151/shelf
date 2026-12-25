@@ -10,6 +10,12 @@ export function part<T>(load: () => Promise<T>): () => Promise<T> {
 /** Fetches it before anybody needs it. What doesn't arrive is asked for again then. */
 export const ahead = (load: () => Promise<unknown>) => void load().then(() => {}, () => {});
 
+/** A line, or somebody's wish, that leaves no room for what is only likely to be needed. */
+export function isSlow(): boolean {
+  const { connection } = navigator as { connection?: { saveData?: boolean; effectiveType?: string } };
+  return Boolean(connection?.saveData || (connection?.effectiveType && connection.effectiveType !== '4g'));
+}
+
 export const loadExplore = part(() => import('../screens/ExploreScreen'));
 export const loadLens = part(() => import('../screens/LensScreen'));
 export const loadTyped = part(() => import('../screens/TypedScreen'));

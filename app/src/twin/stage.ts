@@ -28,7 +28,7 @@ import { mind } from './plainer';
 import { broke, missed, note } from '../lib/diary';
 import { patient } from '../lib/patient';
 import { placeFrom } from './plan';
-import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
+import { expect, footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
 import { Settle } from './settle';
 import { Air, Shadows } from './sun';
 import { Things } from './things';
@@ -234,6 +234,9 @@ export class Stage {
   }
 
   // ----------------------------------------------------------------------------- what is shown
+
+  /** This room is wanted in a moment. */
+  readonly expect = expect;
 
   /** Shows a bookcase in its room. Resolves when it is there; false when the pictures of its spines didn't arrive. */
   async show(shown: Shown): Promise<boolean> {

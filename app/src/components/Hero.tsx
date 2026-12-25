@@ -1,6 +1,6 @@
 /** The first thing on the first screen: a whole bookcase in its room. A picture at once, and the room itself when the phone has time for it. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
-import { picture } from '../api';
+import { api, picture } from '../api';
 import { useSharp, whenQuiet } from '../lib/sharp';
 import type { Library } from '../data/library';
 import type { Unit } from '../data/types';
@@ -16,6 +16,7 @@ import type { Hooks, Stage } from '../twin/stage';
 import { Link } from './Bits';
 import { UnitDrawing } from './Pickers';
 
+const PREVIEW = import.meta.env.MODE === 'demo';
 const LEANS = 34; // seconds, and then it is a picture again until somebody comes back to it
 const NOTHING: Hooks = { pick: () => {}, open: () => {}, touched: () => {}, say: () => {}, met: () => {}, table: () => {}, speak: () => {}, light: () => {}, at: () => {} };
 
@@ -231,6 +232,9 @@ export function RoomAhead({ library, query }: { library: Library; query: URLSear
   const holds = library.shelves.get(library.items.get(query.get('item') ?? '')?.shelf ?? '')?.unit.id;
   const unit = library.units.get(holds ?? query.get('unit') ?? lately.unit ?? '') ?? units[0];
   const top = units.length > 1 && innerHeight > 480 ? 108 : 60;
+  useEffect(() => {
+    if (PREVIEW && unit) ahead(() => api.spines(unit.id)); // the largest file it needs comes along with the 3D itself
+  }, [unit?.id]);
   return (
     <main className="twin" aria-busy>
       {unit && (

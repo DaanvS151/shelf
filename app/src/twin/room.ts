@@ -418,7 +418,7 @@ export function surface(mood: Moods, name: string, options: Finish): ShaderMater
 /** Nobody has made this; a connection that dropped is something else. */
 export class NoSuchRoom extends Error {}
 
-export async function fetched(url: string, signal: AbortSignal) {
+export async function fetched(url: string, signal?: AbortSignal) {
   const response = await patient(() => fetch(url, { signal }), signal, [700]);
   // The server answers an address it doesn't know with the app itself.
   if (response.status === 404 || response.headers.get('content-type')?.startsWith('text/html')) throw new NoSuchRoom(url);
@@ -518,16 +518,34 @@ export function still(all: Object3D) {
   });
 }
 
-export async function loadRoom(scene: string, unit: Unit, hour: number, signal: AbortSignal): Promise<RoomModel> {
-  const at = `${import.meta.env.BASE_URL}rooms/${scene}/`;
-  const json = <T>(name: string) => fetched(at + name, signal).then((r) => r.json() as Promise<T>);
-  const [made, shell, blob, bake] = await Promise.all([
+const folder = (scene: string) => `${import.meta.env.BASE_URL}rooms/${scene}/`;
+
+function filesOf(scene: string, signal?: AbortSignal) {
+  const json = <T>(name: string) => fetched(folder(scene) + name, signal).then((r) => r.json() as Promise<T>);
+  return Promise.all([
     json<RoomFile>('room.json'),
     json<ShellFile>('shell.json'),
-    fetched(`${at}shell.bin`, signal).then((r) => r.arrayBuffer()),
+    fetched(`${folder(scene)}shell.bin`, signal).then((r) => r.arrayBuffer()),
     // A bake is a finish: with one that is missing, or made for another version of the app, there is plainer light.
     json<BakeFile>('bake.json').then((b) => (b.format === FORMAT ? b : undefined), () => undefined),
   ]);
+}
+
+/** What was asked for before the room itself. */
+const coming = new Map<string, ReturnType<typeof filesOf>>();
+/** A room that is wanted in a moment: its files and materials come now, together with the spines. */
+export function expect(scene: string) {
+  if (coming.has(scene)) return;
+  const files = filesOf(scene);
+  coming.set(scene, files);
+  files.then(([, shell]) => finishes(shell)).catch(() => void coming.delete(scene)); // the room asks for it again
+}
+
+export async function loadRoom(scene: string, unit: Unit, hour: number, signal: AbortSignal): Promise<RoomModel> {
+  const at = folder(scene);
+  const early = coming.get(scene);
+  coming.delete(scene);
+  const [made, shell, blob, bake] = await (early?.catch(() => filesOf(scene, signal)) ?? filesOf(scene, signal));
   const now = { width: unit.width * MM, height: unit.height * MM };
   const size = new Vector3(now.width / shell.unit.width, now.height / shell.unit.height, now.width / shell.unit.width);
   const file = fitted(made, size.x, size.y);

@@ -203,7 +203,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     const mine = stage.current && room();
     if (!mine || !unit) return;
     let current = true;
-    if (!standsThere(unit.id)) setPhase('loading'), setWaits(true);
+    if (standsThere(unit.id)) setPhase('ready');
+    else setPhase('loading'), setWaits(true);
     void showUnit(mine, library, unit, Boolean(stillOf(unit, mine.stage.time)))
       .then((there) => {
         if (!current || !there) return;

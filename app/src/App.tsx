@@ -16,9 +16,10 @@ import { useHold } from './lib/hooks';
 import { keep } from './lib/keep';
 import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
-import { ahead, loadExplore, loadLens, loadScan, loadTyped, loadVoices, rest } from './lib/parts';
+import { ahead, isSlow, loadExplore, loadLens, loadScan, loadTyped, loadVoices, rest } from './lib/parts';
 import { useRoom } from './lib/persona';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
+import { whenQuiet } from './lib/sharp';
 import { lookedAt, subjectOn } from './lib/subject';
 import { useAnswerWaits } from './lib/talk';
 import { started } from './lib/watch';
@@ -69,6 +70,8 @@ export function App() {
     const next = setTimeout(() => [loadScan, ...Object.values(rest), ...(loadVoices ? [loadVoices] : [])].forEach(ahead), 1500);
     // Also for the librarian, who may be asked about one of them.
     const later = setTimeout(() => void loadLooks(), 4000);
+    // The 3D is large, so it waits until nothing else is on its way.
+    if (PREVIEW) void whenQuiet().then(() => isSlow() || ahead(loadExplore));
     return () => (clearTimeout(next), clearTimeout(later));
   }, [phase]);
   // The words of the preview while it fetches the library stand in index.html, to be there before this script.

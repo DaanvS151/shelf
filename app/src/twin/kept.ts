@@ -9,15 +9,21 @@ import { refresh } from '../data/store';
 import type { Library } from '../data/library';
 import type { Id, Item, Unit } from '../data/types';
 import { clock, here, missed, note } from '../lib/diary';
+import { hurry } from '../lib/sharp';
 import { contents, markOf, STILL } from '../lib/view';
 import type { Hooks, Shown, Stage } from './stage';
+
+/** A bookcase that is put in its room for the first time. Resolves to whether it came to that. */
+interface Making {
+  stands: Promise<boolean>;
+}
 
 export interface Kept {
   stage: Stage;
   canvas: HTMLCanvasElement;
   labels: HTMLElement;
   /** What is drawn, or being drawn. */
-  shows?: { library: Library; unit: Unit; holds: string; there: boolean; whole: boolean; done: Promise<boolean> };
+  shows?: { library: Library; unit: Unit; holds: string; there: boolean; whole: boolean; done: Promise<boolean>; making: Making };
   letGo?: ReturnType<typeof setTimeout>;
   /** The screen it is on, which is gone when there is something to say about it. */
   on?: string;
@@ -110,14 +116,30 @@ export function showUnit(mine: Kept, library: Library, unit: Unit, still: boolea
   const holds = contents(library, unit);
   if (same && before.holds === holds) return before.done;
   lately.unit = unit.id;
-  const shows: Kept['shows'] = { library, unit, holds, there: same && before.there, whole: false, done: Promise.resolve(false) };
+  // While the pictures of the books arrive it holds something else every moment. So a room that is being made is finished, and only then gets its new books.
+  const waits = same && !before.there;
+  const making: Making = waits ? before.making : { stands: Promise.resolve(false) };
+  const shows: Kept['shows'] = { library, unit, holds, there: same && before.there, whole: false, done: Promise.resolve(false), making };
   const current = () => mine.shows === shows;
+  const wanted = () => mine.shows?.making === making;
   const took = clock();
   mine.on = here();
-  shows.done = draw(mine.stage, library, unit, shows.there, still, current).then(
+  const make = () => {
+    const work = draw(mine.stage, library, unit, false, still, wanted);
+    making.stands = work.then(
+      () => {
+        if (wanted()) mine.stood = took();
+        return wanted();
+      },
+      () => false,
+    );
+    return work;
+  };
+  const renew = () => draw(mine.stage, library, unit, true, still, current);
+  const drawing = waits ? making.stands.then((there) => current() && ((shows.there = there) ? renew() : make())) : shows.there ? renew() : make();
+  shows.done = drawing.then(
     (whole) => {
       if (!current()) return false;
-      if (!shows.there) mine.stood = took();
       Object.assign(shows, { there: true, whole, ...(!whole && { holds: '' }) }); // without all pictures we try again the next time
       return true;
     },
@@ -133,11 +155,13 @@ export function showUnit(mine: Kept, library: Library, unit: Unit, still: boolea
 
 /** False when it has to do without the pictures of its spines. */
 async function draw(on: Stage, library: Library, unit: Unit, same: boolean, still: boolean, current: () => boolean): Promise<boolean> {
+  const scene = unit.appearance?.scene;
+  if (scene && !same) on.expect(scene);
   const sheet = await api.spines(unit.id).catch(missed('the spines of a bookcase'));
   if (!current()) return false;
   const known = sheet && Object.keys(sheet.at).length > 0;
-  const shown: Shown = { library, unit, scene: unit.appearance?.scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined, spine: pictureOf, still };
-  return (await (same ? on.refresh(shown) : on.show(shown))) && Boolean(sheet);
+  const shown: Shown = { library, unit, scene, atlas: known ? sheet : undefined, sheet: known ? picture(sheet.image) : undefined, spine: pictureOf, still };
+  return (await hurry(same ? on.refresh(shown) : on.show(shown))) && Boolean(sheet);
 }
 
 // ------------------------------------------------------------- the pictures of the first screen
