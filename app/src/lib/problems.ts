@@ -20,6 +20,7 @@ const SCREENS: Record<string, string> = {
   shelf: 'A shelf',
   item: 'A spine',
   explore: '3D room',
+  popup: 'A pop-up book',
   scan: 'Scan',
   'scan-session': 'Scanning a shelf',
   review: 'Books to check',
