@@ -3,8 +3,9 @@ import { arch, between, box, circle, hills, land, line, star, waves, type Dice }
 import { blend, shift } from '../colour';
 import type { Outline, Ring } from '../cut';
 import type { Mood } from '../mood';
-import type { Card, Layer, Motion, Row, Setting } from '../scene';
+import type { Card, Flat, Layer, Motion, Row, Setting } from '../scene';
 import { HALF, heaven, sheet, type Making, type Place } from './common';
+import { crowd } from './other';
 
 type Spot = readonly [number, number];
 type Cut = Ring | Outline;
@@ -1590,6 +1591,229 @@ function sloop(p: Pile, x: number, y: number, size: number, way: number) {
   p.put(3, '#a8432f', [at([-0.42, 0.16], [-0.32, 0], [0.32, 0], [0.5, 0.19])], more).put(4, CREAM, [at([-0.42, 0.15], [0.48, 0.175], [0.5, 0.2], [-0.43, 0.18])], more).put(1, '#5a4032', [at([-0.012, 0.1], [0.012, 0.1], [0.01, 1.12], [-0.01, 1.12])], more).put(2, '#f3e6c8', [at([-0.03, 0.28], [-0.03, 1.08], [-0.2, 0.75], [-0.42, 0.26]), at([0.04, 0.25], [0.42, 0.24], [0.26, 0.55], [0.04, 0.95])], more);
 }
 
+/* ---- Fields to play on ---- */
+
+const BROOKLYN: Style = { walls: ['#a2553f', '#7f4038', '#b8785a', '#94493b'], roofs: ['#4a4a54'], trim: '#d9bf96', doors: ['#2e4650', '#4a3a34'], tops: ['flat'], pane: 'sash', shop: 0 };
+const TERRACES: Style = { ...TERRACE, walls: ['#a65a46', '#8a4a40', '#b97a5a'], tops: ['eaves', 'gable'], shop: 0 };
+const [CHALK, CLAY] = ['#fbf4e2', '#c98a58'];
+/** A line on the ground, or a ring of it: x and z. */
+const chalk = (points: readonly Spot[], wide = 0.011) => rope(points, wide);
+const oval = (z: number, rx: number, rz: number, wide = 0.011, from = 0, to = 1) => rope(line(40, (t) => { const a = mix(from, to, t) * Math.PI * 2; return [rx * Math.cos(a), z + rz * Math.sin(a)]; }), wide);
+/** Grass that was mown to and fro: bands from left to right, every other one lighter. */
+const mown = (mood: Mood, colour: string, from: number, to: number, many: number, far = 0.05): Flat => ({ colour: mood.tone(shift(colour, 0.035), far).top, shapes: count(many, (k) => ({ ring: [[-1, mix(from, to, k / many)], [1, mix(from, to, k / many)], [1, mix(from, to, (k + 0.5) / many)], [-1, mix(from, to, (k + 0.5) / many)]] })) });
+
+/** Wire in diamonds between posts, with a rail on top. */
+function mesh(p: Pile, from: number, to: number, y: number, high: number, level = 3, colour = '#8f9a98') {
+  const n = Math.round((to - from) / 0.03);
+  p.put(level, colour, count(n, (k) => from + ((k + 0.5) * (to - from)) / n).flatMap((x) => [-1, 1].map((q) => [x - (q * high) / 2, x + (q * high) / 2] as const).filter(([a, b]) => Math.min(a, b) > from && Math.max(a, b) < to).map(([a, b]) => beam([a, y], [b, y + high], 0.0032))), { thick: 0.002 });
+  const posts = Math.max(1, Math.round((to - from) / 0.23));
+  p.put(level + 1, '#5f6c6c', [...count(posts + 1, (k) => box(from + (k * (to - from)) / posts, y - 0.02, 0.009, high + 0.03)), box((from + to) / 2, y + high, to - from, 0.008)]);
+}
+/** A round tank for water on a roof, on legs. */
+function tank(p: Pile, x: number, y: number, high: number) {
+  const r = high * 0.28;
+  p.put(3, IRON, [-0.9, -0.3, 0.3, 0.9].map((k) => box(x + k * r, y, 0.008, high * 0.42)).concat([beam([x - r, y + 0.004], [x + r, y + high * 0.38], 0.005), beam([x + r, y + 0.004], [x - r, y + high * 0.38], 0.005)]));
+  p.put(4, '#96694a', [box(x, y + high * 0.4, r * 2.2, high * 0.38)]).put(5, '#5b4034', [box(x, y + high * 0.47, r * 2.26, 0.006), box(x, y + high * 0.62, r * 2.26, 0.006), [[x - r * 1.3, y + high * 0.77], [x + r * 1.3, y + high * 0.77], [x, y + high]]]);
+}
+/** What is painted on the boards along a field: every sign says what it sells without a word. `r`: half as high as the board. */
+const SIGNS: readonly ((x: number, y: number, r: number) => Cut[])[] = [
+  (x, y, r) => [[[x - r * 0.6, y + r * 0.35], [x + r * 0.42, y + r * 0.35], [x + r * 0.28, y - r * 0.55], [x - r * 0.46, y - r * 0.55]], { ring: circle(x + r * 0.46, y - r * 0.05, r * 0.28, 14), holes: [circle(x + r * 0.46, y - r * 0.05, r * 0.15, 12)] }, box(x - r * 0.1, y - r * 0.72, r * 1.5, r * 0.12), ...[-0.35, 0.05].map((q) => rope(line(6, (t) => [x + r * (q + 0.07 * Math.sin(t * 6)), y + r * (0.45 + t * 0.35)]), r * 0.09))], // coffee
+  (x, y, r) => [star(x, y, r * 0.8, 5, 0.45)],
+  (x, y, r) => [lathe(x, y - r * 0.78, [[r * 0.32, 0], [r * 0.32, r * 0.75], [r * 0.12, r * 1.08], [r * 0.12, r * 1.45], [r * 0.16, r * 1.47], [r * 0.16, r * 1.58]]), circle(x - r * 0.72, y - r * 0.4, r * 0.2, 12), circle(x + r * 0.72, y - r * 0.4, r * 0.2, 12)], // something to drink
+  (x, y, r) => [[[x - r * 1.05, y - r * 0.5], [x + r * 1.05, y - r * 0.5], [x + r * 0.98, y - r * 0.32], [x + r * 0.5, y - r * 0.26], [x + r * 0.4, y + r * 0.52], [x + r * 0.05, y + r * 0.4], [x - r * 0.35, y + r * 0.55], [x - r * 0.5, y - r * 0.26], [x - r * 1, y - r * 0.32]]], // a hat
+  (x, y, r) => [circle(x, y, r * 0.36, 18), ...count(10, (k) => { const a = (k * Math.PI) / 5; return beam([x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5], [x + Math.cos(a) * r * 0.84, y + Math.sin(a) * r * 0.84], r * 0.13); })], // soap, or the sun
+  (x, y, r) => [[[x - r * 0.95, y - r * 0.45], [x + r * 0.95, y - r * 0.45], [x + r * 0.95, y - r * 0.2], [x + r * 0.45, y + r * 0.02], [x - r * 0.05, y + r * 0.18], [x - r * 0.4, y + r * 0.6], [x - r * 0.9, y + r * 0.5]], box(x, y - r * 0.68, r * 1.9, r * 0.14)], // a shoe
+  (x, y, r) => [...[-1, 1].map((k) => ({ ring: circle(x + k * r * 0.52, y, r * 0.42, 18), holes: [circle(x + k * r * 0.52, y, r * 0.3, 16)] })), box(x, y - 0.002, r * 0.26, r * 0.12)], // spectacles
+];
+function boards(p: Pile, from: number, to: number, y: number, high: number, level = 3) {
+  const { d } = p;
+  const n = Math.round((to - from) / (high * 1.75));
+  const step = (to - from) / n;
+  const papers = [['#e9d3a0', '#a23b34'], ['#a8463a', '#f3e2b8'], ['#2f6a72', '#f0d9a0'], ['#d6a03e', '#3a3440'], ['#efe4cc', '#2f5a7a']];
+  const [start, first] = [Math.floor(d() * papers.length), Math.floor(d() * SIGNS.length)];
+  for (let k = 0; k < n; k++) {
+    const x = from + step * (k + 0.5);
+    const [paper, ink] = papers[(start + k * 2) % papers.length];
+    p.put(level, paper, [box(x, y, step - 0.014, high)]).put(level + 1, ink, SIGNS[(first + k * 3) % SIGNS.length](x, y + high / 2, high * 0.42), { thick: 0.004 });
+  }
+}
+/** Tiers of people from here to there, the lowest in front, on a floor that climbs. `y`: how high the first of them sit. */
+function tiers(p: Pile, from: number, to: number, many: number, y: (x: number) => number, step: number, r: number, papers: readonly string[], level = 1) {
+  const { d } = p;
+  for (let k = many - 1; k >= 0; k--) {
+    const c = crowd(d, from, to, r, (x) => y(x) + k * step, (x) => y(x) + (k - 1) * step - 0.02);
+    const at = level + (many - 1 - k) * 0.5;
+    p.put(at, papers[k % papers.length], [c.bodies]).put(at + 0.12, papers[(k + 2) % papers.length], c.some, { thick: 0.003 });
+    for (const [n, skin] of ['#e7bd9a', '#8a5a3e'].entries()) p.put(at + 0.24, skin, c.faces.filter((_, i) => (i % 5 === 2 ? 1 : 0) === n), { thick: 0.003 });
+    // Straw hats and caps, as everybody wore them.
+    const hats = c.faces.filter((_, i) => (i + k) % 3 !== 1).map((f) => [f.reduce((s, [a]) => s + a, 0) / f.length, f.reduce((s, [, b]) => s + b, 0) / f.length] as const);
+    p.put(at + 0.36, k % 2 ? '#f0dfb4' : '#5b4a48', hats.map(([a, b]): Ring => [[a - r * 1.05, b + r * 0.2], [a + r * 1.05, b + r * 0.2], [a + r * 0.62, b + r * 0.42], [a + r * 0.55, b + r * 0.95], [a - r * 0.55, b + r * 0.95], [a - r * 0.62, b + r * 0.42]]), { thick: 0.003 });
+  }
+}
+/** Lamps on a tall mast, for games in the evening. */
+function floods(p: Pile, x: number, high: number, n: number) {
+  p.put(2, '#56616a', [rope([[x, 0], [x, high]], 0.024, 0.012), box(x, high, 0.2, 0.115), box(x, high * 0.5, 0.07, 0.007), box(x, high * 0.74, 0.055, 0.007)]);
+  p.lit(count(8, (k) => circle(x + ((k % 4) - 1.5) * 0.045, high + 0.032 + Math.floor(k / 4) * 0.05, 0.018, 12)), 4, '#fff0cc', { part: `floods${n}`, ...(p.night && { shine: { at: [x, high + 0.06], wide: 0.95, much: 0.6, colour: '#fff0c8' } }) });
+}
+
+/** A baseball bat that leans over to one side, from here to there along it; `more`: that much thicker. */
+function bat(x: number, lean: number, more: number, from = 0, to = 1): Ring {
+  const half = (t: number) => more + (t < 0.04 ? 0.01 : t < 0.35 ? 0.0058 : 0.0058 + 0.0105 * Math.sin((t - 0.35) * 2.4) ** 1.3) * (t > 0.97 ? 0.7 : 1);
+  const edge = (way: 1 | -1) => line(24, (n) => { const t = mix(from, to, n); return [x + lean * mix(-0.08, 0.09, t) - way * 0.64 * half(t), mix(0.013, 0.15, t) + way * lean * 0.77 * half(t)]; });
+  return [...edge(1), ...edge(-1).reverse()];
+}
+
+const ballpark: Place = {
+  when: 'a baseball field: bases, a grandstand, a match between boys or the big league, softball too',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const team = pick(d, ['#2f5f96', '#a83a34', '#2f6a72']);
+    // Behind the fence the backs of brick houses, with tanks for water; on one roof they look for free.
+    const town = new Pile(making, 0.4);
+    const roofs: [x: number, y: number, wide: number][] = [];
+    for (let x = -0.92; x < 0.8; ) {
+      const w = Math.min(between(d, 0.24, 0.32), 0.92 - x);
+      roofs.push([x + w / 2, house(town, BROOKLYN, x + w / 2, w, 3 + Math.floor(d() * 2.4) - (Math.abs(x + w / 2) < 0.3 ? 1 : 0), between(d, 0.128, 0.142), { chimney: false }), w]);
+      x += w + 0.004;
+    }
+    const tall = [...roofs].sort((a, b) => b[1] - a[1]);
+    for (const [x, y, w] of [tall[0], tall[2]]) tank(town, x + w * between(d, -0.2, 0.2), y - 0.02, 0.2);
+    const [fx, fy, fw] = tall.at(-1)!;
+    const free = crowd(d, fx - fw * 0.36, fx + fw * 0.36, 0.017, () => fy - 0.024, () => fy - 0.05);
+    town.put(1, '#3f4f66', [free.bodies]).put(2, '#e7bd9a', free.faces, { thick: 0.003 });
+    // The fence with what is for sale, wire above it, and the board with the score.
+    const fence = new Pile(making, 0.24);
+    fence.put(1, '#2c5344', [box(0, 0, 1.86, 0.17)]).put(2, '#3b6a55', [box(0, 0.162, 1.86, 0.012), box(0, 0, 1.86, 0.018)]);
+    const [sx, sw] = [way * 0.27, 0.42];
+    const ends = [[-0.92, sx - sw / 2 - 0.01], [sx + sw / 2 + 0.01, 0.92]] as const;
+    for (const [a, b] of ends) { boards(fence, a, b, 0.03, 0.122); mesh(fence, a, b, 0.176, 0.12); }
+    fence.put(2, '#22463b', [box(sx, 0, sw, 0.45)]).put(3, '#e8d8b0', [{ ring: box(sx, 0.028, sw - 0.03, 0.4), holes: [box(sx, 0.04, sw - 0.054, 0.376)] }, box(sx, 0.448, sw + 0.04, 0.018)]);
+    const cell = (c: number, r: number) => box(sx - 0.095 + c * 0.033, 0.21 - r * 0.062, 0.025, 0.046);
+    const score = count(18, (n) => [n % 9, Math.floor(n / 9)] as const);
+    fence.put(4, '#3f6f5c', score.filter(([c]) => c > 5).map(([c, r]) => cell(c, r))).lit(score.filter(([c]) => c < 6).map(([c, r]) => cell(c, r)), 4, '#ffe7a8', { part: 'score' });
+    fence.put(4, team, [flag(sx - 0.165, 0.256, 0.045, 0.04)]).put(4, '#d6a03e', [flag(sx - 0.165, 0.194, 0.045, 0.04)]);
+    clock(fence, sx, 0.35, 0.052, 4);
+    fence.lit([[-0.15, 0], [-0.105, 0], [0.105, 0], [0.15, 0]].map(([x]) => circle(sx + x, 0.35, 0.016, 12)), 4, '#ffb35c', { part: 'score' }).lit(count(6, (n) => circle(sx + (n % 3 - 1) * 0.034, 0.075 + Math.floor(n / 3) * 0.032, 0.0095, 10)), 4, '#ff8a5a', { part: 'score' });
+    for (const [n, k] of [-1, 1].entries()) fence.put(1, IRON, [box(sx + k * 0.19, 0.44, 0.007, 0.16)]).put(2, k > 0 ? team : '#d6a03e', [flag(sx + k * 0.19 + 0.003, 0.595, 0.11, 0.065)], { part: `flag${n}`, move: { how: 'rock', far: 0.07, takes: 2.6 + n * 0.4, about: [sx + k * 0.19, 0.56], after: n } });
+    // On one side a grandstand of wood with a roof, on the other plain benches under a mast with lamps.
+    const stand = new Pile(making, 0.08);
+    const [inner, outer, m] = [0.6, 0.93, -way];
+    const at = (x: number) => Math.max(0, x * m - inner);
+    const across = (a: number, b: number): [number, number] => (m > 0 ? [a, b] : [-b, -a]);
+    const strip = (low: (x: number) => number, high: (x: number) => number): Ring => [...line(8, (t) => [m * mix(inner, outer, t), low(m * mix(inner, outer, t))] as [number, number]), ...line(8, (t) => [m * mix(outer, inner, t), high(m * mix(outer, inner, t))] as [number, number])];
+    const roof = (x: number) => 0.45 + at(x) * 0.22;
+    stand.put(0, '#3a463f', [strip(() => 0, (x) => roof(x) + 0.01)]);
+    tiers(stand, ...across(inner, outer), 4, (x) => 0.15 + at(x) * 0.16, 0.063, 0.021, ['#e6d2a6', '#7a8a86', '#b5694c', '#4f6a7f']);
+    stand.put(4, '#3b6a55', [strip(() => 0, (x) => 0.135 + at(x) * 0.12)]).put(4.5, '#4d7f67', count(6, (n) => box(m * (inner + 0.03 + n * 0.055), 0.012, 0.043, 0.092))).put(5, CREAM, [strip((x) => 0.128 + at(x) * 0.12, (x) => 0.144 + at(x) * 0.12)]);
+    const swag = (x: number, r: number): Ring => line(12, (t) => [x + r * Math.cos(t * Math.PI), 0.128 + at(x) * 0.12 - r * 0.86 * Math.sin(t * Math.PI)]);
+    for (const [n, c] of ['#a83a34', CREAM, '#2f5f96'].entries()) stand.put(5.5 + n * 0.3, c, count(3, (k) => swag(m * (inner + 0.056 + k * 0.109), 0.05 - n * 0.016)), { thick: 0.003 });
+    stand.put(6.5, '#2f5a4a', count(3, (k) => { const x = m * mix(inner + 0.012, outer - 0.012, k / 2); return [box(x, 0.13, 0.012, roof(x) - 0.13), beam([x, roof(x) - 0.075], [x - 0.05, roof(x)], 0.007), beam([x, roof(x) - 0.075], [x + 0.05, roof(x)], 0.007)].map((r) => r.map(([a, b]) => [Math.max(-0.95, Math.min(0.95, a)), b] as const)); }).flat());
+    stand.put(7, '#6e4a3a', [strip((x) => roof(x) - 0.012, (x) => roof(x) + 0.075)]).put(7.5, CREAM, [[...strip((x) => roof(x) - 0.02, (x) => roof(x) + 0.008)]]);
+    for (const k of [0, 1, 2]) { const x = m * mix(inner + 0.03, outer - 0.06, k / 2); stand.put(6, IRON, [box(x, roof(x) + 0.06, 0.006, 0.13)]).put(5, k % 2 ? '#d6a03e' : team, [[[x, roof(x) + 0.19], [x + 0.09, roof(x) + 0.163], [x, roof(x) + 0.136]]], { part: `pennant${k}`, move: { how: 'rock', far: 0.06, takes: 2.4 + k * 0.3, about: [x, roof(x)], after: k } }); }
+    const bench = new Pile(making, 0.1);
+    const seat = (x: number) => 0.105 + Math.max(0, -x * m - 0.62) * 0.14;
+    const plain = (a: number, b: number): [number, number] => (m > 0 ? [-b, -a] : [a, b]);
+    tiers(bench, ...plain(0.62, 0.93), 3, seat, 0.056, 0.02, ['#c98a4a', '#e6d2a6', '#5f7d86']);
+    bench.put(4, '#8a6242', [[[-m * 0.62, 0], [-m * 0.93, 0], [-m * 0.93, 0.13], [-m * 0.62, 0.09]]]).put(5, '#a87a52', count(3, (n) => beam([-m * 0.62, 0.016 + n * 0.029], [-m * 0.93, 0.024 + n * 0.04], 0.013)));
+    floods(bench, -m * 0.86, 0.74, 0);
+    // In front only what lies about: a glove with a ball in it, and bats against a rack.
+    const edge = new Pile(making, 0);
+    const [gx, bx] = [way * 0.8, -way * 0.8];
+    const g = 0.13;
+    const glove: Spot[] = [[-0.3, 0], [0.34, 0], [0.46, 0.3], [0.44, 0.62], [0.36, 0.66], [0.3, 0.98], [0.18, 1.02], [0.12, 0.72], [0.09, 1.12], [-0.04, 1.14], [-0.08, 0.74], [-0.14, 1.08], [-0.27, 1.06], [-0.29, 0.62], [-0.38, 0.5], [-0.52, 0.72], [-0.64, 0.66], [-0.58, 0.34]];
+    edge.put(2, '#9c5f36', [glove.map(([x, y]) => [gx + x * g, y * g] as const)]).put(3, '#7a4527', [oval(0, 0, 0), beam([gx - 0.3 * g, 0.12 * g], [gx + 0.38 * g, 0.12 * g], 0.006)].slice(1)).put(4, '#fbf6e8', [circle(gx - 0.02 * g, 0.42 * g, 0.038, 20)]).put(5, '#b8392f', [-1, 1].map((k) => rope(line(8, (t) => [gx - 0.02 * g + k * (0.03 - 0.014 * Math.sin(t * Math.PI)), 0.42 * g - 0.022 + t * 0.044]), 0.0035)), { thick: 0.002 });
+    for (const [n, k] of [-1, 1].entries()) edge.put(2 + n * 1.5, n ? '#d9ab6c' : '#b98550', [bat(bx, k, 0)]).put(2.6 + n * 1.5, '#3a3440', [bat(bx, k, 0.0008, 0.06, 0.3)]);
+    edge.put(1, '#4f8a48', count(30, (n) => { const x = (n % 2 ? 1 : -1) * between(d, 0.62, 0.92); return [[x - 0.006, 0], [x + 0.006, 0], [x + between(d, -0.012, 0.012), between(d, 0.02, 0.05)]] as Spot[]; }));
+
+    // The diamond, seen from behind the plate: a fan of clay with grass in it.
+    const [home, first, second, middle] = [[0, 0.52], [0.5, 0.09], [0, -0.3], 0.1] as const;
+    const far = [first[0] - home[0], first[1] - home[1]] as const;
+    const along = (t: number, out = 0): Spot => [home[0] + far[0] * t + 0.065 * out, home[1] + far[1] * t + 0.05 * out];
+    const reach = (x: number, z: number) => (x / 0.6) ** 2 + ((z - middle) / 0.47) ** 2;
+    let corner = 0;
+    while (reach(...along(corner, 1)) < 1 && corner < 2) corner += 0.01;
+    const [ex, ez] = along(corner, 1);
+    const from = Math.atan2((ez - middle) / 0.47, ex / 0.6);
+    const right: Spot[] = [along(0.1, 1), [ex, ez], ...line(20, (t): [number, number] => { const a = mix(from, -Math.PI / 2, t); return [0.6 * Math.cos(a), middle + 0.47 * Math.sin(a)]; })];
+    const clay: Ring = [...right, ...right.slice(0, -1).reverse().map(([x, z]) => [-x, z] as const)];
+    // The grass inside keeps clear of the bases.
+    const inset = 0.8;
+    const bow = (x: number, z: number, turn: number): Spot[] => line(8, (t) => { const a = turn + mix(-0.86, 0.86, t); return [x * inset - 0.115 * Math.cos(a), middle + (z - middle) * inset - 0.085 * Math.sin(a)]; });
+    const lawn: Ring = [...bow(0.46, middle, 0).reverse(), ...bow(0, 0.5, Math.PI / 2).reverse(), ...bow(-0.46, middle, Math.PI).reverse(), ...bow(0, -0.3, -Math.PI / 2).reverse()];
+    const base = (x: number, z: number, r = 0.034): Ring => [[x - r, z], [x, z + r * 0.72], [x + r, z], [x, z - r * 0.72]];
+    const white = mood.tone(CHALK, 0.03).top;
+    const grassy = '#5f9d52';
+    return {
+      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 2 : 3 }), town.layer(-0.5), fence.layer(-0.4), stand.layer(-0.12), bench.layer(-0.06), edge.layer(0.46)],
+      ground: { ...ground(mood, grassy, grassy, 0.25, 'grass'), flat: [
+        mown(mood, grassy, -0.44, 0.7, 7),
+        { colour: mood.tone(CLAY, 0.05).top, shapes: [{ ring: clay }, { ring: oval(home[1], 0.09, 0.062, 0.15) }, { ring: circle(...home, 0.15, 30, 0.7) }] },
+        { colour: mood.tone(grassy, 0.08).top, shapes: [{ ring: lawn }] },
+        { colour: mood.tone(shift(CLAY, 0.03), 0.04).top, shapes: [{ ring: circle(0, middle + 0.02, 0.085, 24, 0.7) }] },
+        { colour: white, shapes: [...[-1, 1].map((k) => chalk([home, along(1.86)].map(([x, z]) => [x * k, z] as const), 0.012)), box(0, middle + 0.014, 0.06, 0.013), base(first[0] - 0.02, first[1]), base(-first[0] + 0.02, first[1]), base(...second), [[-0.03, 0.5], [0.03, 0.5], [0.03, 0.52], [0, 0.545], [-0.03, 0.52]] as Ring, ...[-1, 1].map((k) => { const r = [[0.05, 0.455], [0.115, 0.455], [0.115, 0.575], [0.05, 0.575]].map(([x, z]) => [x * k, z] as const); return chalk([...r, r[0]], 0.007); })].map((ring) => ({ ring })) },
+      ] },
+      rows: rows({ back: { z: -0.27 }, middle: { z: -0.01, taken: [[-0.95, -0.6], [0.6, 0.95]] }, front: { z: 0.27 }, air: { on: () => 0.86 } }),
+      fire: glow(mood, 0, 0.8, 0.2, 0.7, '#fff0d0'),
+    };
+  },
+};
+
+const goalmouth: Place = {
+  when: 'a football ground: a goal with a net, white lines, a small stand; soccer and rugby',
+  make: (making) => {
+    const { d, mood } = making;
+    const way = side(d);
+    const [ours, theirs] = pick(d, [['#b8372f', '#f0dcae'], ['#2f5f96', '#f0dcae'], ['#d98a2e', '#2c4a63'], ['#2f7a5a', '#f2e6c4']]);
+    const town = new Pile(making, 0.5);
+    street(town, TERRACES, way > 0 ? -0.9 : 0.02, way > 0 ? -0.02 : 0.9, { floors: [2, 2], floor: 0.105, wide: [0.16, 0.2] });
+    town.smoke(2, 0.9);
+    const trees = new Pile(making, 0.42);
+    for (const k of [0, 1, 2, 3]) tree(trees, way * (0.2 + k * 0.2), 0, between(d, 0.4, 0.56), pick(d, ['#6f9a50', '#5f8a4c', '#84a65a']), 3);
+    // A little stand on one side, on the other a rail where people lean, and boards all along.
+    const stand = new Pile(making, 0.22);
+    const [a, b] = way > 0 ? [0.3, 0.92] : [-0.92, -0.3];
+    stand.put(0, '#3d4650', [box((a + b) / 2, 0, b - a, 0.42)]);
+    tiers(stand, a + 0.01, b - 0.01, 3, () => 0.165, 0.068, 0.021, [ours, theirs, shift(ours, -0.1)]);
+    stand.put(4, '#e9dcc0', [box((a + b) / 2, 0, b - a, 0.15)]).put(5, ours, [box((a + b) / 2, 0.142, b - a, 0.014)]);
+    stand.put(6, '#4a5a62', count(4, (k) => box(mix(a + 0.012, b - 0.012, k / 3), 0.14, 0.011, 0.29)));
+    stand.put(6, ours, [[[a - 0.02, 0.415], [b + 0.01, 0.415], [b - 0.01, 0.5], [a, 0.5]]]).put(7, theirs, [...count(8, (k): Ring => { const s = (b - a + 0.03) / 8; const x = a - 0.02 + s * k; return [[x, 0.425], ...line(6, (t) => [x + s * t, 0.418 - 0.022 * Math.sin(t * Math.PI)] as [number, number]), [x + s, 0.425]]; })]);
+    for (const k of [0, 1, 2]) { const x = mix(a + 0.06, b - 0.1, k / 2); stand.put(4, IRON, [box(x, 0.49, 0.006, 0.15)]).put(3, k % 2 ? theirs : ours, [flag(x + 0.003, 0.64, 0.1, 0.06)], { part: `flag${k}`, move: { how: 'rock', far: 0.07, takes: 2.5 + k * 0.35, about: [x, 0.6], after: k } }); }
+    const [c, e] = way > 0 ? [-0.92, 0.27] : [-0.27, 0.92];
+    const fans = way > 0 ? [-0.9, -0.42] : [0.42, 0.9];
+    tiers(stand, fans[0], fans[1], 1, () => 0.17, 0.06, 0.023, [theirs], 1);
+    stand.put(3, '#e9dcc0', [box((c + e) / 2, 0.142, e - c, 0.011), ...count(8, (k) => box(mix(c + 0.01, e - 0.01, k / 7), 0, 0.012, 0.15))]);
+    boards(stand, -0.92, 0.92, 0.012, 0.1, 6);
+    const lights = new Pile(making, 0.34);
+    floods(lights, -way * 0.8, 0.82, 0);
+    // One goal for both games: a net under the bar, and posts that go on.
+    const goal = new Pile(making, 0.06);
+    const [w, h] = [0.31, 0.25];
+    goal.put(1, '#e6e6da', [...count(15, (k) => beam([-w * 0.9 + (k * w * 1.8) / 14, 0.02], [-w + (k * w * 2) / 14, h], 0.003)), ...count(6, (k) => box(0, 0.03 + k * 0.038, w * (1.82 + k * 0.03), 0.003))], { thick: 0.002 });
+    goal.put(3, '#fffaf0', [box(-w, 0, 0.019, 0.7), box(w, 0, 0.019, 0.7), box(0, h - 0.008, w * 2, 0.018)]).put(4, ours, [box(-w, 0, 0.032, 0.15), box(w, 0, 0.032, 0.15)]);
+    for (const [n, k] of [-1, 1].entries()) goal.put(2, '#f3ead2', [box(k * 0.86, 0, 0.008, 0.2)]).put(3, '#e0a63c', [[[k * 0.86, 0.2], [k * 0.86 - k * 0.075, 0.172], [k * 0.86, 0.145]]], { part: `corner${n}`, move: { how: 'rock', far: 0.07, takes: 2.3 + n * 0.4, about: [k * 0.86, 0.15], after: n } });
+    const edge = new Pile(making, 0);
+    const bx = -way * 0.79;
+    edge.put(2, '#fbf6e8', [circle(bx, 0.056, 0.056, 28)]).put(3, '#2b2c36', [star(bx, 0.056, 0.021, 5, 0.8), ...count(5, (k) => { const t = Math.PI / 2 + (k * Math.PI * 2) / 5; return [[Math.cos(t - 0.27) * 0.055, Math.sin(t - 0.27) * 0.055], [Math.cos(t) * 0.055, Math.sin(t) * 0.055], [Math.cos(t + 0.27) * 0.055, Math.sin(t + 0.27) * 0.055], [Math.cos(t) * 0.037, Math.sin(t) * 0.037]].map(([x, y]) => [bx + x, 0.056 + y] as const); })], { thick: 0.003 });
+    // A crate with bottles for the break.
+    const kx = way * 0.8;
+    edge.put(2, '#e3efe9', count(4, (k) => lathe(kx - 0.069 + k * 0.046, 0.03, [[0.015, 0], [0.015, 0.058], [0.006, 0.075], [0.006, 0.09]]))).put(3, '#a87a4c', [box(kx, 0, 0.21, 0.056)]).put(4, '#7d5836', [box(kx, 0.024, 0.21, 0.006), box(kx - 0.1, 0, 0.012, 0.06), box(kx + 0.1, 0, 0.012, 0.06)]);
+    edge.put(1, '#4f8a48', count(34, (n) => { const x = (n % 2 ? 1 : -1) * between(d, 0.6, 0.92); return [[x - 0.006, 0], [x + 0.006, 0], [x + between(d, -0.012, 0.012), between(d, 0.02, 0.05)]] as Spot[]; }));
+    const turf = '#579a50';
+    const [g, r] = [-0.27, 0.47];
+    const boxed = (x: number, z: number) => chalk([[-x, g], [-x, z], [x, z], [x, g]]);
+    return {
+      layers: [heaven(making, { clouds: mood.weather === 'clear' ? 2 : 3, more: [range(making, 0.12, 0.26, '#7f9a78')] }), town.layer(-0.52), trees.layer(-0.47), lights.layer(-0.43), stand.layer(-0.37), goal.layer(-0.24, 80, -1), edge.layer(0.46)],
+      ground: { ...ground(mood, turf, turf, 0.22, 'grass'), flat: [
+        mown(mood, turf, g, 0.69, 7),
+        { colour: mood.tone(CHALK, 0.03).top, shapes: [chalk([[-0.86, 0.75], [-0.86, g], [0.86, g], [0.86, 0.75]]), boxed(0.42, -0.14), boxed(0.62, 0.05), circle(0, -0.02, 0.013, 14, 0.8), oval(-0.02, 0.2, 0.15, 0.011, 0.077, 0.423), chalk([[-0.86, r], [0.86, r]]), oval(r, 0.3, 0.2), circle(0, r, 0.015, 14, 0.8)].map((ring) => ({ ring })) },
+      ] },
+      rows: rows({ back: { z: -0.2 }, middle: { z: -0.02 }, front: { z: 0.28 }, air: { on: () => 0.86 } }),
+      fire: glow(mood, 0, 0.8, 0.2, 0.6, '#fff0d0'),
+    };
+  },
+};
+
 export const TOWN: Record<string, Place> = {
-  village, 'old street': oldStreet, city, market, castle, harbour, station, suburb, 'small town': smallTown, 'african village': africanVillage, factory, ruins, 'ancient city': ancientCity, 'eastern city': easternCity, 'city of domes': domed, canal, venice: lagoon, bridge,
+  village, 'old street': oldStreet, city, market, castle, harbour, station, suburb, 'small town': smallTown, 'african village': africanVillage, factory, ruins, 'ancient city': ancientCity, 'eastern city': easternCity, 'city of domes': domed, canal, venice: lagoon, bridge, 'baseball field': ballpark, 'football ground': goalmouth,
 };

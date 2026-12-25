@@ -8,15 +8,12 @@ drawing, how high it is next to a grown-up (1), other words for it, and what els
 explain). Each becomes two sheets: the drawing, and the paper behind it that shows through its holes. Coordinates are
 whole numbers, 1000 for the height. What neither set has is ours, in `scripts/popup-things/*.svg`.
 
-People are our own drawings, `scripts/popup-people/*.svg`, in flat colours that say from which paper a part is cut
-(`PAPERS`). The first line of such a file is a comment: how high, the colour of the clothes, other words for them,
-and their skin when it isn't light.
+People are not drawings: the app builds them itself (`src/popup/figure/`).
 """
 
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -129,39 +126,6 @@ def others(also: str, more: str) -> dict:
     return {k: v for k, v in said.items() if v}
 
 
-PAPERS = {"#a00000": "main", "#0000a0": "second", "#e0b090": "skin", "#804020": "hair", "#202020": "dark", "#ffffff": "light"}
-
-
-def person(path: Path) -> dict:
-    """The sheets in the order in which they were drawn; what lies next to each other in one colour is one sheet."""
-    from io import StringIO
-
-    text = path.read_text()
-    high, colour, also, skin = [f.strip() for f in f"{re.search('<!--(.*?)-->', text).group(1)}|||".split("|")[:4]]
-    layers: list[tuple[str, object]] = []
-    for shape in SVG.parse(StringIO(text)).elements():
-        if not isinstance(shape, Shape) or str(shape.fill) == "None":
-            continue
-        of = PAPERS[shape.fill.hex.lower()]
-        here = Polygon()
-        for ring in rings(shape):
-            here = here.symmetric_difference(Polygon(ring).buffer(0))
-        if layers and layers[-1][0] == of:
-            layers[-1] = (of, layers[-1][1].union(here))
-        else:
-            layers.append((of, here))
-    whole = unary_union([area for _, area in layers])
-    x0, y0, x1, y1 = whole.bounds
-    scale = 1000 / (y1 - y0)
-    fit = lambda area: affinity.scale(affinity.translate(area, -(x0 + x1) / 2, -y1), scale, -scale, origin=(0, 0))  # noqa: E731
-    back = fit(whole).buffer(15)
-    # Through a bow or a rope you see what is behind it; smaller holes are only gaps between arms and coats.
-    holes = [Polygon(h) for p in polygons(back) for h in p.interiors]
-    back = unary_union([Polygon(p.exterior) for p in polygons(back)]).difference(unary_union([h for h in holes if h.area > 9000]))
-    sheets = [{"of": "back", "shapes": written(back)}, *({"of": of, "shapes": written(fit(area))} for of, area in layers)]
-    return {"high": float(high), "wide": round((x1 - x0) * scale), **others(also, colour), **({"skin": skin} if skin else {}), "sheets": [s for s in sheets if s["shapes"]]}
-
-
 def main(icons: Path, out: Path) -> None:
     here = Path(__file__).parent
     books = {k: json.loads((icons / v / "icons.json").read_text()) for k, v in SETS.items()}
@@ -189,9 +153,7 @@ def main(icons: Path, out: Path) -> None:
     if wrong:
         raise SystemExit("No such drawing, or a word that was there already: " + ", ".join(wrong))
     out.write_text(json.dumps(kit, separators=(",", ":"), ensure_ascii=False) + "\n")
-    people = {p.stem.replace("-", " "): person(p) for p in sorted((here / "popup-people").glob("*.svg"))}
-    out.with_name("people.json").write_text(json.dumps(people, separators=(",", ":"), ensure_ascii=False) + "\n")
-    print(len(people), "people,", len(kit), "things,", round(out.stat().st_size / 1024), "KB")
+    print(len(kit), "things,", round(out.stat().st_size / 1024), "KB")
 
 
 if __name__ == "__main__":

@@ -381,6 +381,17 @@ export class Stage {
       steps.reverse().forEach((s) => pen.lineTo(s.x + s.half, s.y));
       pen.fill();
     }
+    for (const flat of scene.ground.flat ?? []) {
+      pen.fillStyle = flat.colour;
+      for (const { ring, holes = [] } of flat.shapes) {
+        pen.beginPath();
+        for (const one of [ring, ...holes]) {
+          one.forEach(([x, z], k) => (k ? pen.lineTo(side * x * w, h * (0.5 + z / tall)) : pen.moveTo(side * x * w, h * (0.5 + z / tall))));
+          pen.closePath();
+        }
+        pen.fill('evenodd');
+      }
+    }
     const { rug } = scene.ground;
     if (rug) {
       // Half of it on either page, a rim round it and threads along it.

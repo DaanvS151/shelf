@@ -43,30 +43,35 @@ WEATHERS = ("clear", "cloudy", "rain", "snow", "fog", "wind", "storm")
 OPENINGS = 3
 FEWEST = 2
 MOST = {"things": 4, "people": 3}  # in one opening; more and nobody can see what it is
+MOST_LOOKS = 5
 SHORTEST, LONGEST = 40, 240  # characters
 
 EXAMPLE = """\
 {"openings": [
 {"place": "inn", "time": "dusk", "weather": "wind",
-"things": [{"what": "treasure chest", "at": "right", "colour": "brown"}, \
-{"what": "coins", "at": "middle", "colour": "gold"}],
-"people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
-{"what": "old man", "at": "right", "colour": "blue", "skin": "light"}],
+"things": [{"what": "treasure chest", "at": "right", "colour": "brown"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
+"does": "listening", "looks": ["blond hair", "tousled hair", "waistcoat"]},
+{"who": "the old sailor", "what": "old man", "at": "right", "colour": "blue", "skin": "light", \
+"does": "drinking", "holds": "glass", "looks": ["grey hair", "ponytail", "stout", "coat"]}],
 "say": "An old sailor has come to stay at the inn where Jim Hawkins lives. He gives Jim fourpence \
 a month to watch out for a man with one leg, and before long Jim is dreaming about that man."},
 {"place": "harbour", "time": "day", "weather": "clear",
 "things": [{"what": "tall ship", "at": "right", "colour": "brown"}, \
 {"what": "parrot", "at": "middle", "colour": "green"}],
-"people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
-{"what": "cook", "at": "middle", "colour": "white", "skin": "light"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
+"does": "walking", "holds": "map", "looks": ["blond hair", "tousled hair", "waistcoat"]},
+{"who": "Long John Silver", "what": "cook", "at": "right", "colour": "red", "skin": "light", \
+"does": "waving", "holds": "crutch", "looks": ["brown hair", "wooden leg", "tricorne", "coat"]}],
 "say": "When the old sailor dies, there's a treasure map at the bottom of his chest. A ship is \
 hired to go and look, and everybody on board gets on well with the cook, Long John Silver, who has \
 one leg."},
 {"place": "sea", "time": "night", "weather": "clear",
-"things": [{"what": "barrel", "at": "left", "colour": "brown"}, \
-{"what": "apple", "at": "middle", "colour": "red"}],
-"people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
-{"what": "cook", "at": "right", "colour": "white", "skin": "light"}],
+"things": [{"what": "barrel", "at": "left", "colour": "brown"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
+"does": "crouching", "holds": "apple", "looks": ["blond hair", "tousled hair", "waistcoat"]},
+{"who": "Long John Silver", "what": "cook", "at": "right", "colour": "red", "skin": "light", \
+"does": "sitting on the ground", "looks": ["brown hair", "wooden leg", "tricorne", "coat"]}],
 "say": "The evening before they reach the island, Jim climbs right into the apple barrel to get at \
 the last apple. He's still in there when Silver sits down against it and begins to talk about \
 killing the captain."}
@@ -114,19 +119,33 @@ tells you nothing either, answer {{"openings": []}}.
 Both are as they are in the book, as far as it says. The three scenes have to look different from \
 each other: each in another place, or at the least at another time of day.
 
-"things" are two or three things that belong to this very scene, one of them big and one small, \
-and not what stands in such a place anyway, like a bed in a bedroom. Take them from this list:
+"things" are one to three things that belong to this very scene. They stand, lie, fly or grow \
+there as they really are: no signs or symbols, no part of a body, not what stands in such a place \
+anyway, like a bed in a bedroom, and not what somebody holds or sits on. Take them from this list:
 {things}
 
-"people" are one to three people who are there, from this list:
-{people}
-Take the word that fits their age and what they are. Somebody who comes back in another scene has \
-the same word and the same colours again. When a book isn't a story there may be nobody.
+"people" are one to three people who are there and have to do with each other. When a book isn't a \
+story there may be nobody, or somebody who does it: a cook who cooks. Of each you say:
+- "who": the name. Whoever comes back in another scene has the same name, the same "what" and the \
+same looks again, so that they are known at once.
+- "what": the word that fits their age and what they are. Teenagers aren't boys and girls any \
+more. One of these: {people}
+- "does": what they are doing at this very moment in what stands underneath, one of these: {does}. \
+In each scene somebody does something else. Whoever is at a table, in bed, in a boat or riding \
+brings the table, the bed, the boat or the horse along.
+- "holds": what is in their hand, if there is anything: {holds}. A small thing from the other list \
+can be carried too.
+- "looks": two to five words by which they are known, as in the book: hair, beard, glasses, hat, \
+clothes, build. Two people in one book never look alike. From this list: {looks}
+- "skin": light, brown or dark, as in the book. If the book doesn't say, think of where it is set: \
+in a South African or a Nigerian book most people are brown or dark.
+The crowds, "romans", "courtiers", "soldiers", "couple" and "mother with child" are several people \
+at once, and have no "does", "holds" or "looks". Take the crowd whose clothes fit the time.
 
-"at" is left, middle or right. "colour" is what a thing is painted in or what somebody wears: red, \
-orange, gold, yellow, green, teal, blue, purple, pink, brown, black, grey or white. "skin" is \
-light, brown or dark, as in the book. If the book doesn't say, think of where it is set: in a \
-South African or a Nigerian book most people are brown or dark.
+"at" is left, middle or right. Two who talk or fight stand left and right: they look at each \
+other. "colour" is what a thing is painted in or what somebody wears: red, orange, gold, yellow, \
+green, teal, blue, purple, pink, brown, black, grey or white. People in one scene have different \
+colours.
 
 # What stands underneath
 
@@ -208,8 +227,26 @@ class Thing(BaseModel):
     colour: Colour = None
 
 
+def _list(told: Any) -> list[Any]:
+    return told if isinstance(told, list) else []
+
+
+def _worn(told: Any) -> list[str]:
+    """Only what can be cut; "a black skullcap" is "skullcap"."""
+    found = [_find(one, WORDS["looks"]) for one in _list(told)]
+    return list(dict.fromkeys(one for one in found if one))[:MOST_LOOKS]
+
+
 class Someone(Thing):
+    """``who`` ties the pages together: the same name looks the same on each of them."""
+
     skin: Annotated[str | None, _one_of(SKINS)] = None
+    who: str | None = None
+    does: Annotated[str | None, _one_of(WORDS["does"])] = None
+    holds: Annotated[
+        str | None, BeforeValidator(lambda word: _find(word, (*WORDS["holds"], *WORDS["things"])))
+    ] = None
+    looks: Annotated[list[str], BeforeValidator(_worn)] = []
 
 
 class Opening(BaseModel):
@@ -255,10 +292,6 @@ class Recipe(BaseModel):
         return self.model_dump(exclude_defaults=True)
 
 
-def _list(told: Any) -> list[Any]:
-    return told if isinstance(told, list) else []
-
-
 @dataclass(frozen=True)
 class Asked:
     """One book, and what is known about it."""
@@ -278,7 +311,7 @@ def words(asked: Asked) -> str:
         about=asked.about or NOTHING_KNOWN,
         places="\n".join(f"- {name}: {when}" for name, when in WORDS["places"].items()),
         things=", ".join(WORDS["things"]),
-        people=", ".join(WORDS["people"]),
+        **{kind: ", ".join(WORDS[kind]) for kind in ("people", "does", "holds", "looks")},
     )
 
 

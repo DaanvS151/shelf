@@ -3,9 +3,10 @@ import { blend, lightOf } from './colour';
 import type { Outline, Ring } from './cut';
 import { dice, type Dice } from './draw';
 import { figureOf, HELD, KINDS, PAINT, PAPER, SHOW, TOGETHER, type Carried } from './figure/figure';
+import { TOGETHER_ALSO } from './figure/kinds';
+import { POSES } from './figure/pose';
 import { moodOf, type Mood } from './mood';
 import kit from './kit.json';
-import people from './people.json';
 import { PLACES } from './places';
 import { sheet } from './places/common';
 import { SIDES, type Colour, type Opening, type Side, type Someone } from './recipe';
@@ -26,17 +27,7 @@ interface Cutting {
   front: Sheets;
   back: Sheets;
 }
-interface Person {
-  high: number;
-  wide: number;
-  also?: string[];
-  colour?: Colour;
-  skin?: Someone['skin'];
-  /** From the back to the front, each with the paper it is cut from. */
-  sheets: { of: 'back' | 'main' | 'second' | 'skin' | 'hair' | 'dark' | 'light'; shapes: Sheets }[];
-}
 export const THINGS = kit as unknown as Record<string, Cutting>;
-export const PEOPLE = people as unknown as Record<string, Person>;
 
 /** What a place has of its own already. */
 const HAS: Record<string, string[]> = {
@@ -78,21 +69,31 @@ function find<T extends { also?: string[] }>(all: Record<string, T>, word: strin
   return named(asked) ?? named(asked.replace(/s$/, '')) ?? named(words.at(-1)!) ?? named(words.at(-1)!.replace(/s$/, '')) ?? named(words[0]);
 }
 export const thingOf = (word: string) => find(THINGS, word);
-/** Everybody the scissors know; PEOPLE are drawn as they are, the others can do what they are told. */
-export const EVERYBODY: Record<string, { also?: string[] }> = { ...PEOPLE, ...Object.fromEntries(TOGETHER.map((name) => [name, {}])), ...KINDS };
+/** Everybody the scissors know. */
+export const EVERYBODY: Record<string, { also?: string[] }> = { ...Object.fromEntries(TOGETHER.map((name) => [name, { also: TOGETHER_ALSO[name] }])), ...KINDS };
 export const personOf = (word: string) => find(EVERYBODY, word);
 
 const HOME: Record<Side, number> = { left: -0.5, middle: 0, right: 0.5 };
 
-/** Where in this row there is room for it: as near as can be to where it was wanted, or else where it covers least. */
-function spot(row: Row, taken: [number, number][], want: number, wide: number): { x: number; covers: number } {
+/** Where the place itself has something that stands next to this row or just before it: nobody can stand there. */
+const standing = (layers: Layer[], row: Row): [number, number][] =>
+  layers.filter((l) => l.z > row.z - 0.05 && l.z < Math.min(row.z + 0.2, 0.2)).flatMap((l) => l.cards.flatMap((c) => c.shapes.map(({ ring }): [number, number, number] => [Math.min(...ring.map(([x]) => x)), Math.max(...ring.map(([x]) => x)), Math.max(...ring.map(([, y]) => y))])))
+    .filter(([a, b, high]) => high > 0.13 && b - a < 0.7).sort((a, b) => a[0] - b[0])
+    .reduce<[number, number][]>((all, [a, b]) => { const last = all.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else all.push([a, b]); return all; }, []);
+
+/**
+ * Where in this row there is room for it: as near as can be to where it was wanted, or else where it covers least.
+ * `behind`: who stands in the other row, and how bad it is to be hidden by them.
+ */
+function spot(row: Row, taken: [number, number][], want: number, wide: number, behind: [number, number][] = [], much = 0): { x: number; covers: number } {
   const all = [...(row.taken ?? []), ...taken];
   const most = Math.max(0, 0.86 - wide / 2);
-  const covers = (x: number) => all.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, x + wide / 2) - Math.max(a, x - wide / 2)), 0);
+  const over = (some: [number, number][], x: number) => some.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, x + wide / 2) - Math.max(a, x - wide / 2)), 0);
+  const covers = (x: number) => over(all, x) + much * over(behind, x);
   const from = Math.max(-most, Math.min(most, want));
   let best = { x: from, covers: covers(from) };
-  for (let off = 0.02; off < 1.8 && best.covers > 0; off += 0.02)
-    for (const x of [want + off, want - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.02) best = { x, covers: covers(x) };
+  for (let off = 0.02; off < 1.8 && best.covers > 0.001; off += 0.02)
+    for (const x of [want + off, want - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.001) best = { x, covers: covers(x) };
   return best;
 }
 
@@ -100,21 +101,26 @@ export function compose(opening: Opening, seed: string): Scene {
   const d = dice(seed + opening.place);
   const there = PLACES[opening.place] ?? PLACES.forest;
   const mood = moodOf(d, opening.time ?? 'day', opening.weather, there.inside);
-  const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what)) });
-  const { rows } = setting;
+  // Whoever sits in a boat or swims has water under them, and no deck or grass.
+  const afloat = (p: Someone) => ['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') && personOf(p.what)! in KINDS;
+  const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what) && !afloat(p)), abed: !!opening.people?.some((p) => POSES[p.does ?? '']?.seat === 'bed') });
+  const rows = { ...setting.rows, middle: { ...setting.rows.middle, taken: [...(setting.rows.middle.taken ?? []), ...standing(setting.layers, setting.rows.middle)] } };
   const taken = new Map<Row, [number, number][]>();
   const cards = new Map<Row, Card[]>();
   // What hangs in the sky keeps clear of the sun and the moon.
   const sun = setting.layers.flatMap((l) => l.cards).find((c) => c.part === 'sun')?.shine;
   if (sun && rows.air) taken.set(rows.air, [[sun.at[0] - sun.wide / 7, sun.at[0] + sun.wide / 7]]);
   let count = 0;
+  /** Who and what may hide something else: people and small things, each in its row. */
+  const near: { row: Row; at: [number, number] }[] = [];
   /** In the first of these rows where it covers nobody. */
-  const put = (where: Row[], side: Side | undefined, wide: number, make: (x: number, y: number, lift: number) => Card[], beside = 0) => {
+  const put = (where: Row[], side: Side | undefined, wide: number, make: (x: number, y: number, lift: number) => Card[], beside?: number) => {
     const want = HOME[side ?? SIDES[(count * 2 + 1) % 3]];
-    const at = (want || (d() < 0.5 ? -beside : beside)) + (d() - 0.5) * 0.08;
-    const [{ row, x }] = where.map((row, n) => ({ row, ...spot(row, taken.get(row) ?? [], at, wide), n })).sort((a, b) => a.covers - b.covers || a.n - b.n);
+    const at = (want || (d() < 0.5 ? -(beside ?? 0) : (beside ?? 0))) + (d() - 0.5) * 0.08;
+    const [{ row, x }] = where.map((row, n) => ({ row, ...spot(row, taken.get(row) ?? [], at, wide, near.filter((p) => p.row !== row).map((p) => p.at), beside === undefined ? 1 : 0.4), n })).sort((a, b) => (Math.abs(a.covers - b.covers) < 0.01 ? a.n - b.n : a.covers - b.covers));
     const mine = taken.get(row) ?? [];
     taken.set(row, [...mine, [x - wide / 2 - 0.02, x + wide / 2 + 0.02]]);
+    if (where.length > 1 || beside !== undefined) near.push({ row, at: [x - wide / 2, x + wide / 2] });
     const all = cards.get(row) ?? [];
     cards.set(row, [...all, ...make(x, row.on(x), 0.012 + (all.length % 5) * 0.004)]);
     count++;
@@ -123,28 +129,27 @@ export function compose(opening: Opening, seed: string): Scene {
   // A second bed in the bedroom looks silly. But something has to be left to tap.
   const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name);
   const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
-  for (const { at, colour, name } of asked.length ? asked : things) {
+  const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
+  const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
+  const lay = ({ at, colour, name }: (typeof things)[number]) => {
     const t = THINGS[name];
-    const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
-    const row = t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
-    // Small things are shown large, as a pop-up book does, and a tower doesn't stick out of the book.
-    const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : 0.2, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
-    put([row], at, (t.wide / 1000) * high, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
-  }
+    const row = rowOf(t);
+    // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
+    const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.155, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
+    put(row === rows.front && !small ? [rows.front, rows.middle] : [row], at, (t.wide / 1000) * high, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
+  };
+  // First what is large, then the people in front of it, and what is small finds a place beside them.
+  const all = asked.length ? asked : things;
+  const later = (t: (typeof things)[number]) => !small && rowOf(THINGS[t.name]) === rows.front;
+  all.filter((t) => !later(t)).forEach(lay);
   const met = new Map<string, number>();
   for (const p of opening.people ?? []) {
     const who = personOf(p.what);
     if (!who) continue;
-    const where = opening.place === 'table' ? [rows.middle, rows.front] : opening.place === 'sea' ? [rows.front] : [rows.front, rows.middle];
+    const where = opening.place === 'table' || (afloat(p) && opening.place !== 'sea' && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : opening.place === 'sea' ? [rows.front] : [rows.front, rows.middle];
     // Without a name the second man in a scene is another man than the first.
     const nth = met.get(who) ?? 0;
     met.set(who, nth + 1);
-    if (!(who in KINDS) && !TOGETHER.includes(who)) {
-      const it = PEOPLE[who];
-      const high = Math.min(it.high * rows.front.tall * LARGE, 0.66);
-      put(where, p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
-      continue;
-    }
     const book = seed.replace(/\d$/, '');
     const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds, d));
     const size = Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
@@ -157,6 +162,7 @@ export function compose(opening: Opening, seed: string): Scene {
       }));
     }, 0.1);
   }
+  all.filter(later).forEach(lay);
 
   // Tall ones further back lean the way the sky leans, or they would come through it when the book shuts.
   const tall = (cards: Card[]) => cards.some((c) => c.shapes.some(({ ring }) => ring.some(([, y]) => y > 0.42)));
@@ -192,12 +198,4 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
     { shapes: place(t.back, x, y, high / 1000, flip), tone: burns ? { top: '#ffd88a', glow: 1.1 } : { ...mood.bare(behind, row.far), high: high * 0.6, glow: seen(mood) }, lift, part, move, ...(burns && { shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: 0.4, colour: '#ffc873' } }) },
     { shapes: place(t.front, x, y, high / 1000, flip), tone: { ...mood.bare(front, row.far), high: high * 0.6, glow: seen(mood) }, lift: lift + 0.017, part, move },
   ];
-}
-
-function personCards(name: string, it: Person, { colour, skin = it.skin }: Omit<Someone, 'what'>, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
-  const main = PAINT[colour ?? it.colour ?? SHOW[Math.floor(d() * SHOW.length)]];
-  const papers = { back: PAPER, main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), skin: { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' }[skin ?? 'light'], hair: skin && skin !== 'light' ? '#1f1a1c' : (['#3b2519', '#5a3520', '#8a5a2c', '#2a2024'][Math.floor(d() * 4)]), dark: '#25232d', light: '#f8efdc' };
-  return it.sheets.map(({ of, shapes }, k) => ({
-    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.bare(papers[of], row.far), high: high * 0.4, glow: seen(mood) }, lift: lift + k * 0.0026, thick: 0.003, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
-  }));
 }

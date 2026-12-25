@@ -297,7 +297,7 @@ const tools = (making: Making) => {
   const rows = (side = 0.7, air = 0.66): Setting['rows'] => ({ back: row(-0.3, 0.12, 0.24, [[-1, -side], [side, 1]]), middle: row(-0.02, 0.05, 0.3, [[-1, -side], [side, 1]]), front: row(0.28, 0, 0.36), air: { ...row(-0.32, 0.1, 0.22), on: () => air } });
   const floor = (colour: string, drawn?: Scene['ground']['drawn']): Scene['ground'] => ({ colour: mood.tone(colour).top, far: mood.tone(shift(colour, -0.06), 0.2).top, drawn });
   const burning = (at: [number, number, number], much = 1, colour = '#ffa552'): Scene['fire'] => ({ at, colour, much: much * (0.7 + 1.1 * mood.dark) });
-  return { d, mood, lit, card, glows, outside, wall, panelling, pictures, fire, candles, drapes, books, shade, plant, armchair, trunk, rows, row, floor, burning };
+  return { d, mood, abed: making.abed, lit, card, glows, outside, wall, panelling, pictures, fire, candles, drapes, books, shade, plant, armchair, trunk, rows, row, floor, burning };
 };
 type Tools = ReturnType<typeof tools>;
 
@@ -496,13 +496,23 @@ const bedroom = room('in a bedroom, asleep or awake in the night, dreaming', (k)
         ...k.pictures([[0.42, 0.64, 0.2, 0.14], [0.74, 0.62, 0.1, 0.14]], '#c99a45', 0.03),
       ]),
       stand(-0.36, [
-        card(shift(wood, -0.05), [turned(0.42, 0, [[0.31, 0], [0.31, 0.4], [0.27, 0.42], [0.2, 0.46], [0.001, 0.53]], 1, 0)], 0),
-        card(wood, [turned(0.42, 0.1, [[0.25, 0], [0.25, 0.28], [0.17, 0.33], [0.001, 0.38]]), circle(0.11, 0.415, 0.024, 14), circle(0.73, 0.415, 0.024, 14)], 0.01),
-        card('#fbf4e4', [soft([[0.2, 0.2], [0.18, 0.28], [0.29, 0.31], [0.4, 0.28], [0.39, 0.2]]), soft([[0.45, 0.2], [0.44, 0.28], [0.55, 0.31], [0.66, 0.28], [0.64, 0.2]])], 0.022, 0, { part: 'pillow' }),
-        card(quilt, [[[0.13, 0.02], [0.71, 0.02], [0.69, 0.2], [0.65, 0.235], [0.19, 0.235], [0.15, 0.2]]], 0.036, 0, { part: 'bed' }),
-        card(shift(quilt, 0.1, 0.8), patch(0), 0.042, 0, { part: 'bed' }),
-        card('#f0dcae', patch(1), 0.044, 0, { part: 'bed' }),
-        card('#fbf4e4', [soft([[0.17, 0.2], [0.17, 0.245], [0.42, 0.255], [0.67, 0.245], [0.67, 0.2], [0.42, 0.212]])], 0.05, 0, { part: 'bed' }),
+        // Whoever is in bed has one of their own in front: then a chest of drawers stands here, with a jug and a basin.
+        ...(k.abed ? [
+          card(shift(wood, -0.05), [box(0.42, 0.035, 0.54, 0.3), ...[0.19, 0.65].map((x) => turned(x, 0, [[0.014, 0], [0.024, 0.04]], 1, 2)), box(0.42, 0.335, 0.6, 0.022)], 0, 0, { part: 'drawers' }),
+          card(shift(wood, 0.06), many(6, (n) => box(0.42 + (n % 2 ? 0.127 : -0.127), 0.055 + Math.floor(n / 2) * 0.093, 0.236, 0.078)), 0.01, 0, { part: 'drawers' }),
+          card('#d3a243', many(6, (n) => circle(0.42 + (n % 2 ? 0.127 : -0.127), 0.095 + Math.floor(n / 2) * 0.093, 0.011, 12)), 0.02, 0, { part: 'drawers' }),
+          card('#f4ead4', [bows(0.3, 0.54, 0.325, 0.36, 5, 0.018)], 0.022, 0, { part: 'drawers' }),
+          card('#f7f1e2', [turned(0.33, 0.358, [[0.04, 0], [0.05, 0.012], [0.09, 0.075], [0.096, 0.08]], 1, 2), turned(0.5, 0.358, [[0.032, 0], [0.056, 0.05], [0.05, 0.1], [0.026, 0.135], [0.034, 0.18]], 1, 4), ribbon(flow([[0.535, 0.51], [0.595, 0.5], [0.585, 0.43], [0.548, 0.405]], 5), 0.013)], 0.03, 0, { part: 'jug' }),
+          card(quilt, [box(0.33, 0.405, 0.158, 0.01), box(0.5, 0.415, 0.106, 0.011), box(0.5, 0.488, 0.058, 0.008)], 0.036, 0, { part: 'jug', thick: 0.003 }),
+        ] : [
+          card(shift(wood, -0.05), [turned(0.42, 0, [[0.31, 0], [0.31, 0.4], [0.27, 0.42], [0.2, 0.46], [0.001, 0.53]], 1, 0)], 0),
+          card(wood, [turned(0.42, 0.1, [[0.25, 0], [0.25, 0.28], [0.17, 0.33], [0.001, 0.38]]), circle(0.11, 0.415, 0.024, 14), circle(0.73, 0.415, 0.024, 14)], 0.01),
+          card('#fbf4e4', [soft([[0.2, 0.2], [0.18, 0.28], [0.29, 0.31], [0.4, 0.28], [0.39, 0.2]]), soft([[0.45, 0.2], [0.44, 0.28], [0.55, 0.31], [0.66, 0.28], [0.64, 0.2]])], 0.022, 0, { part: 'pillow' }),
+          card(quilt, [[[0.13, 0.02], [0.71, 0.02], [0.69, 0.2], [0.65, 0.235], [0.19, 0.235], [0.15, 0.2]]], 0.036, 0, { part: 'bed' }),
+          card(shift(quilt, 0.1, 0.8), patch(0), 0.042, 0, { part: 'bed' }),
+          card('#f0dcae', patch(1), 0.044, 0, { part: 'bed' }),
+          card('#fbf4e4', [soft([[0.17, 0.2], [0.17, 0.245], [0.42, 0.255], [0.67, 0.245], [0.67, 0.2], [0.42, 0.212]])], 0.05, 0, { part: 'bed' }),
+        ]),
         card(shift(wood, -0.03), [box(-0.03, 0, 0.17, 0.15), box(-0.03, 0.15, 0.2, 0.016)], 0.02),
         card(shift(wood, 0.07), [box(-0.03, 0.03, 0.13, 0.045), box(-0.03, 0.09, 0.13, 0.045)], 0.028),
         card('#4f7d7b', [turned(-0.05, 0.166, [[0.02, 0], [0.03, 0.03], [0.008, 0.06], [0.006, 0.08]], 1, 3)], 0.03),
@@ -755,7 +765,7 @@ const prison = room('in prison, locked up in a cell', (k) => {
         card(iron, [{ ring: circle(-0.83, 0.7, 0.022, 14), holes: [circle(-0.83, 0.7, 0.014, 14)] }, ...many(6, (n) => ({ ring: circle(-0.83, 0.668 - n * 0.034, 0.018, 12, 1.15), holes: [circle(-0.83, 0.668 - n * 0.034, 0.01, 12, 1.2)] })), { ring: circle(-0.83, 0.44, 0.036, 18), holes: [circle(-0.83, 0.44, 0.024, 18)] }], 0.02, 0, { part: 'chain', move: { how: 'rock', far: 0.05, takes: 3.4, about: [-0.83, 0.72] } }),
       ]),
       stand(0.47, [
-        card(iron, [...bars(-0.9, -0.52, 0.6), ...bars(0.6, 0.9, 0.6), box(-0.52, 0, 0.034, 0.64), box(0.6, 0, 0.034, 0.64)], 0.02, 0, { part: 'bars' }),
+        card(iron, [...bars(-0.9, -0.66, 0.5), ...bars(0.7, 0.9, 0.5), box(-0.66, 0, 0.034, 0.54), box(0.7, 0, 0.034, 0.54)], 0.02, 0, { part: 'bars' }),
         // Its only friend.
         card('#5a4c48', [soft([[-0.44, 0], [-0.45, 0.04], [-0.4, 0.07], [-0.34, 0.055], [-0.3, 0.03], [-0.29, 0.014], [-0.33, 0]]), circle(-0.345, 0.063, 0.013, 10), ribbon(flow([[-0.44, 0.012], [-0.5, 0.01], [-0.53, 0.04], [-0.58, 0.03]], 5), 0.009, 0.003)], 0.01, 0, { part: 'rat' }),
       ]),
@@ -1251,7 +1261,7 @@ const courtroom = room('in court, a trial, a judge', (k) => {
         card(light, [rect(-0.93, 0.255, -0.6, 0.28), rect(0.66, 0.255, 0.93, 0.28), ...[-0.87, -0.775, -0.68, 0.75, 0.86].map((x) => ({ ring: box(x, 0.03, 0.082, 0.2), holes: [box(x, 0.048, 0.05, 0.164)] }))], 0.018),
         card(cloth, [-0.86, -0.76, -0.66].map((x) => turned(x, 0.26, [[0.036, 0], [0.04, 0.1], [0.001, 0.13]], 1, 3)), 0.002),
       ]),
-      stand(0.42, [...rail(-0.92, -0.44, 0.2, 0.01), ...rail(0.44, 0.92, 0.2, 0.01)]),
+      stand(0.5, [...rail(-0.9, -0.54, 0.13, 0.01), ...rail(0.54, 0.9, 0.13, 0.01)]),
     ],
     ground: k.floor('#a06a42', 'boards'),
     rows: { ...k.rows(0.6, 0.6), back: k.row(-0.25, 0.1, 0.25, [[-1, -0.58], [0.6, 1]]), front: k.row(0.24, 0, 0.36) },
@@ -1551,7 +1561,7 @@ const hall = room('in the hall of a mansion, a manor or a castle, a grand stairc
         card('#e0a0a8', many(7, (_, t) => circle(0.7 + 0.15 * Math.cos(Math.PI * (0.14 + 0.72 * t)), 0.37 + (0.12 + (Math.round(t * 6) % 2) * 0.045) * Math.sin(Math.PI * (0.14 + 0.72 * t)), 0.028, 12)), 0.034),
       ]),
       stand(0.43, [
-        ...k.plant(-0.73, 0, 0.3, 0.014, stone), ...k.plant(0.73, 0, 0.3, 0.014, stone),
+        ...k.plant(-0.77, 0, 0.24, 0.014, stone), ...k.plant(0.77, 0, 0.24, 0.014, stone),
       ]),
     ],
     ground: { ...k.floor('#cbb491', 'tiles'), rug: rug(k, '#8f2f38', '#dcb35e', { wide: 0.24, deep: 2, at: 0.5 }) },

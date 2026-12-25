@@ -57,6 +57,16 @@ def test_words_the_app_has_no_paper_for_are_left_out_and_the_rest_stays() -> Non
     }
 
 
+def test_somebody_keeps_the_looks_and_the_poses_that_can_be_cut() -> None:
+    danny = {"who": "Danny", "what": "man", "does": "Running", "holds": "an old book"}
+    there = kept(people=[danny | {"looks": ["a black skullcap", "side curls", "a kind heart", 7]}])
+    looks = ["skullcap", "side curls"]
+    assert there["people"] == [danny | {"does": "running", "holds": "book", "looks": looks}]
+    plain = kept(people=[{"what": "man", "does": "juggling", "holds": "fog", "looks": "tall"}])
+    assert plain["people"] == [{"what": "man"}]
+    assert len(kept(people=[{"what": "man", "looks": WORDS["looks"]}])["people"][0]["looks"]) == 5
+
+
 def test_no_more_than_can_be_seen() -> None:
     there = kept(things=["trombone", *["ship"] * 6], people=["man"] * 5)
     assert (len(there["things"]), len(there["people"])) == (4, 3)
@@ -127,7 +137,8 @@ def test_the_question_has_the_book_and_every_word_in_it() -> None:
     text = words(DUNE)
     assert "Dune, by Frank Herbert\nKind: science fiction\n" in text
     assert all(f"- {place}: {when}" in text for place, when in WORDS["places"].items())
-    assert ", ".join(WORDS["things"]) in text and ", ".join(WORDS["people"]) in text
+    for kind in ("things", "people", "does", "holds", "looks"):
+        assert ", ".join(WORDS[kind]) in text
     assert not re.search(r"\{\w*\}|\{\{", text)
     assert "by an unknown writer\nKind: nothing\n" in words(Asked("Dune"))
     for known in (popups.COLOURS, popups.TIMES, popups.WEATHERS, popups.SIDES, popups.SKINS):

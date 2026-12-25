@@ -17,15 +17,17 @@ export interface Build {
   /** Arms and legs. */
   thick: number;
   stoop: number;
+  /** 1 is stout, less than 0 thin. */
+  stout: number;
 }
 export const buildOf = (age: Age, her: boolean, stout = 0): Build => {
-  const of: Record<Age, Build> = {
+  const of: Record<Age, Omit<Build, 'stout'>> = {
     child: { high: 0.66, head: 1.36, torso: 170, thigh: 122, shin: 122, arm: 62, fore: 62, wide: 0.92, thick: 0.86, stoop: 0 },
     teen: { high: 0.9, head: 1.1, torso: 188, thigh: 144, shin: 142, arm: 72, fore: 72, wide: 0.88, thick: 0.86, stoop: 0 },
     grown: { high: 1, head: 1, torso: 196, thigh: 146, shin: 144, arm: 78, fore: 74, wide: 1, thick: 1, stoop: 0 },
     old: { high: 0.93, head: 1.04, torso: 196, thigh: 138, shin: 138, arm: 78, fore: 74, wide: 1.02, thick: 0.96, stoop: 13 },
   };
-  const b = { ...of[age] };
+  const b: Build = { ...of[age], stout };
   if (her) Object.assign(b, { high: b.high * (age === 'child' ? 0.98 : 0.95), wide: b.wide * 0.94, thick: b.thick * 0.8, arm: b.arm * 0.96, fore: b.fore * 0.96 });
   b.wide *= 1 + stout * 0.2;
   b.thick *= 1 + stout * 0.1;

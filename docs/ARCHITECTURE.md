@@ -530,7 +530,9 @@ four poses in one picture for each, with their places in `app/public/people/figu
 **Pop-up books.** Any book opens as a pop-up book: three scenes of cut paper, with a sentence or two
 under each, that show what sort of story it is. A model only writes down in words what is in a scene
 ([`ai/popups.py`](../backend/src/shelf/ai/popups.py)): the place, the time and the weather, a few things
-and people with their colours, and what is told. It chooses from the words in
+with their colours, the people, and what is told. Of each person it says who they are, what they are
+doing, what is in their hands and what they look like. The name ties the pages together: whoever is
+called Danny on two pages has the same hair and the same clothes on both. The model chooses from the words in
 [`popup_words.json`](../backend/src/shelf/ai/popup_words.json), a list the app makes of all it can cut. A
 thing, person or colour that isn't in it is left out, and an opening in an unknown place goes as a
 whole. With fewer than two openings left, or a text that doesn't fit, the model has to do it again.
@@ -552,7 +554,8 @@ one small file, so a book costs a kilobyte:
 |---|---|
 | [`fold.ts`](../app/src/popup/fold.ts) | The fold that real pop-up books are made with: a sheet with a crease, glued to both pages in a V. How far the book is open says where both halves are, so it gets up and lies down by itself |
 | [`places/`](../app/src/popup/places) | A function for each place, that gives sheets with cards on them. Trees, waves and houses are drawn by dice, the same ones each time for the same book |
-| `kit.json`, `people.json` | Things and people as outlines, made from drawings by [`popup-kit.py`](../app/scripts/popup-kit.py). To add one: a line in `popup-kit.txt` or a drawing in `popup-people/` |
+| `kit.json` | Things as outlines, made from drawings by [`popup-kit.py`](../app/scripts/popup-kit.py). To add one: a line in `popup-kit.txt` or a drawing in `popup-things/` |
+| [`figure/`](../app/src/popup/figure) | People with joints, put together while the book opens. A pose is a list of angles (`pose.ts`). Clothes follow the body, so each garment fits every pose (`clothes.ts`, `costumes.ts`), and hats and hair turn along with the head (`heads.ts`, `helmets.ts`). `held.ts` is what hands can hold, `kinds.ts` and `legends.ts` who there is and what they wear when nobody says so. To add one: a line in one of these |
 | [`mood.ts`](../app/src/popup/mood.ts) | What the time of day and the weather do to each colour, and the light that goes with them |
 | [`compose.ts`](../app/src/popup/compose.ts) | From a recipe to sheets of paper: who stands where, without two in one spot |
 | [`stage.ts`](../app/src/popup/stage.ts) | The book itself: the cover, the pages, the light, a finger that turns a leaf |

@@ -341,7 +341,7 @@ const forest: Place = {
         row(-0.44, 13, 0.42, 0.7, '#2f5a48', 0.62),
         row(-0.26, 9, 0.45, 0.8, '#28533f', 0.36, 0.16),
         row(0.06, 8, 0.4, 0.68, '#1f4a38', 0.14, 0.48),
-        row(0.47, 6, 0.28, 0.48, '#163a30', 0, 0.64),
+        row(0.5, 6, 0.22, 0.36, '#163a30', 0, 0.68),
       ],
       ground: { colour: mood.tone('#5d7f4c').top, far: mood.tone('#5d7f4c', 0.6).top, drawn: 'grass' },
       rows: {
@@ -492,7 +492,7 @@ const jungle: Place = {
     const liana = (x: number, top: number, low: number, n: number): Card => card([strip([[x, top], [x + 0.02, (top + low) / 2], [x - 0.01, low]], 0.013, 0.008), ...times(4, (k) => leaf(x + 0.01, low + ((top - low) * (k + 0.3)) / 4, 0.07, 0.036, k % 2 ? -0.7 : -2.4))], mood.tone('#3f7a4d', 0.16), 0.03 + n * 0.006, { move: sway(x, n, 0.035, top) });
     // Big leaves out of one foot, those behind darker.
     const clump = (x: number, size: number, angles: number[], colour: string, far: number, lift: number, veins: number, n: number): Card => card(angles.map((g) => (g * Math.PI) / 180).map((g) => leaf(x, 0.01, size * between(d, 0.9, 1.1) * (1 - 0.42 * Math.max(0, Math.cos(g) * Math.sign(x))), size * 0.36, g, veins)), mood.tone(colour, far, { high: size }), lift, { part: `clump${n}`, move: sway(x, n, 0.014) });
-    const blooms = [[-0.76, 0.19], [-0.63, 0.12], [0.66, 0.2], [0.78, 0.12]].map(([x, y]): Point => [x + d() * 0.04, y + d() * 0.04]);
+    const blooms = [[-0.83, 0.15], [-0.7, 0.08], [0.7, 0.14], [0.82, 0.08]].map(([x, y]): Point => [x + d() * 0.03, y + d() * 0.03]);
     return {
       layers: [
         heaven(making, {
@@ -520,7 +520,7 @@ const jungle: Place = {
         upright(0.08, [...(mood.falls || mood.dark > 0.9 ? [] : [flutter(mood, side * 0.34, 0.36, 0.075, '#4aa3e0', 0, 0.05), flutter(mood, -side * 0.42, 0.27, 0.06, '#f0b63f', 1, 0.055)]), clump(-0.7, 0.4, [150, 120, 92, 64, 38], '#2d6a4a', 0.07, 0, 4, 1), clump(0.7, 0.38, [142, 114, 86, 60, 30], '#2d6a4a', 0.07, 0.002, 4, 2), clump(-0.66, 0.25, [140, 105, 70, 40], '#5b9a4e', 0.03, 0.012, 3, 3), clump(0.68, 0.25, [140, 108, 74, 42], '#5b9a4e', 0.03, 0.014, 3, 4)]),
         sheet(0.48, [
           card(meadow(d, (x) => 0.02 + 0.09 * Math.abs(x) ** 3, 0.03), mood.tone('#1f5140', 0, { high: 0.14 }), 0.02),
-          clump(-0.74, 0.29, [146, 112, 78, 46, 20], '#1d5542', 0, 0, 4, 5), clump(0.74, 0.29, [160, 134, 102, 68, 34], '#1d5542', 0, 0.001, 4, 6),
+          clump(-0.77, 0.22, [146, 112, 78, 46, 20], '#1d5542', 0, 0, 4, 5), clump(0.77, 0.22, [160, 134, 102, 68, 34], '#1d5542', 0, 0.001, 4, 6),
           card(blooms.flatMap(([x, y]) => [strip([[x, 0.02], [x, y]], 0.01, 0.008), ...[2.5, 2, 1.57, 1.14, 0.64].map((g) => leaf(x, y, 0.075, 0.032, g))]), { ...mood.tone(hot), glow: mood.dark > 0.9 ? 0.45 : 0 }, 0.03, { part: 'blooms', move: sway(0, 3, 0.005) }),
         ]),
       ],
@@ -637,7 +637,7 @@ const karoo: Place = {
           card([{ ring: box(wall, 0, 0.2, 0.085), holes: times(8, (n) => box(wall - 0.084 + n * 0.024, 0.012, 0.004, 0.06)) }], mood.tone('#b9b5ab', 0.06), 0.03, { part: 'dam' }),
           card([bush(px + side * 0.17, 0, 0.06), bush(px - side * 0.05, 0, 0.045), bush(-px, 0, 0.07), bush(-px + side * 0.14, 0, 0.05)], mood.tone('#7d8a5c', 0.1), 0.04),
         ]),
-        sheet(0.49, [card(fence(-0.9, 0.9, () => 0.02, 0.17, 0.3, [0.45, 0.68, 0.9], 0.016, 0.0045), mood.tone('#5d4a40'), 0), card(land(HALF, rolling(d, 0.02, 0.045)), earth(mood, soil, 0, { high: 0.08 }), 0.008), card([[-0.84, 0.09], [-0.7, 0.055], [-0.42, 0.04], [0.5, 0.045], [0.74, 0.08], [0.86, 0.05]].map(([x, s]) => bush(x, 0.02, s)), mood.tone('#6d7a4c', 0, { high: 0.1 }), 0.016), card([-0.6, -0.55, 0.6, 0.66].map((x) => tuft(d, x, 0.02, 0.11)), mood.tone('#d9bd72', 0, { high: 0.1 }), 0.024)]),
+        sheet(0.52, [card(fence(-0.9, 0.9, () => 0.015, 0.105, 0.3, [0.45, 0.68, 0.9], 0.016, 0.0045), mood.tone('#5d4a40'), 0), card(land(HALF, rolling(d, 0.02, 0.045)), earth(mood, soil, 0, { high: 0.08 }), 0.008), card([[-0.84, 0.09], [-0.7, 0.055], [-0.42, 0.04], [0.5, 0.045], [0.74, 0.08], [0.86, 0.05]].map(([x, s]) => bush(x, 0.02, s)), mood.tone('#6d7a4c', 0, { high: 0.1 }), 0.016), card([-0.6, -0.55, 0.6, 0.66].map((x) => tuft(d, x, 0.02, 0.11)), mood.tone('#d9bd72', 0, { high: 0.1 }), 0.024)]),
       ],
       ground: { colour: mood.tone(soil).top, far: mood.tone(soil, 0.4).top, drawn: 'sand' },
       rows: room({ back: { z: -0.28, on: () => 0.01, far: 0.22, taken: [[home - 0.14, home + 0.14]] }, middle: { z: 0.04, taken: [beside(side, Math.abs(px) - 0.32, Math.abs(px) + 0.2)] }, air: { on: () => 0.84 } }),
@@ -681,7 +681,7 @@ const farmed = (when: string, cape: boolean): Place => ({
         upright(-0.36, [card(land(HALF, b), earth(mood, '#86a552', 0.28, { high: 0.25 }), 0), card(furrows(b, 6, 0.012), mood.tone('#6a8a42', 0.26), 0.004), card([...moved(BEASTS.sheep, -side * 0.3, b(-side * 0.3) - 0.03, 0.065, side), ...moved(BEASTS.sheep, -side * 0.44, b(-side * 0.44) - 0.05, 0.07, -side), ...moved(BEASTS.sheep, -side * 0.62, b(-side * 0.62) - 0.03, 0.06, side)], mood.tone('#fbf3e2', 0.12, { high: 0.02 }), 0.012, { part: 'sheep' })]),
         upright(-0.22, [...barn, ...(cape && mood.weather !== 'storm' ? [smoke(mood, chimney, 0.39, 0.34, 0.004)] : []), card([crown(d, x + side * 0.42, 0.24, 0.1, 0.17, 9), strip([[x + side * 0.42, 0], [x + side * 0.42, 0.16]], 0.03)], mood.tone('#4a7544', 0.12, { high: 0.4 }), 0.034, { part: 'elm', move: sway(x + side * 0.42, 1) }), card(land(HALF, () => 0.02), earth(mood, '#7d9c4c', 0.16), 0.042)]),
         sheet(0.06, [card(bales.map(([p, r]) => round(p, r * 0.95, r)), mood.bare('#dcb252', 0.05, { high: 0.1 }), 0, { part: 'bales' }), card(bales.map(([p, r]) => strip(line(26, (t) => [p + r * 0.82 * (1 - t) * Math.cos(t * 15), r * 0.95 + r * 0.82 * (1 - t) * Math.sin(t * 15)] as Point), 0.007, 0.005, 1)), mood.bare('#a87a30', 0.05), 0.005, { part: 'bales' }), card(meadow(d, () => 0.012, 0.025, 110), earth(mood, '#7a9a45', 0.06, { high: 0.06 }), 0.014)]),
-        sheet(0.5, [card([...fence(-0.9, -0.34, () => 0.02, 0.17, 0.19, [0.45, 0.82], 0.024, 0.018), ...fence(0.34, 0.9, () => 0.02, 0.17, 0.19, [0.45, 0.82], 0.024, 0.018)], mood.tone('#f1e4c8', 0, { high: 0.1 }), 0, { part: 'fence' }), card(meadow(d, (p) => 0.015 + 0.03 * Math.abs(p), 0.03), earth(mood, '#5a8040', 0, { high: 0.1 }), 0.012), card([0.42, 0.52, 0.6, 0.74, 0.84, -0.44, -0.58, -0.66, -0.8].map((p) => round(p, 0.06 + 0.03 * d(), 0.014)), mood.bare('#d2503c'), 0.02)]),
+        sheet(0.5, [card([...fence(-0.9, -0.46, () => 0.02, 0.115, 0.15, [0.42, 0.84], 0.02, 0.014), ...fence(0.46, 0.9, () => 0.02, 0.115, 0.15, [0.42, 0.84], 0.02, 0.014)], mood.tone('#f1e4c8', 0, { high: 0.1 }), 0, { part: 'fence' }), card(meadow(d, (p) => 0.015 + 0.03 * Math.abs(p), 0.03), earth(mood, '#5a8040', 0, { high: 0.1 }), 0.012), card([0.42, 0.52, 0.6, 0.74, 0.84, -0.44, -0.58, -0.66, -0.8].map((p) => round(p, 0.06 + 0.03 * d(), 0.014)), mood.bare('#d2503c'), 0.02)]),
       ],
       ground: { colour: mood.tone('#7d9c4c').top, far: mood.tone('#9fb35c', 0.35).top, drawn: 'grass' },
       rows: room({ back: { z: -0.29, on: () => 0.02, far: 0.25, taken: [beside(side, 0.1, 0.9)] }, middle: { z: -0.06, taken: [beside(-side, 0.56, 0.95)] } }),
@@ -704,7 +704,7 @@ const garden: Place = {
     const way = arch(gate, 0.001, 0.2, 0.38);
     const roses = times(15, (n) => { const g = (n / 14) * Math.PI * 1.3 - 0.47; return [gate + 0.145 * Math.cos(g) * between(d, 0.92, 1.1), Math.max(0.05, 0.3 + 0.15 * Math.sin(g) * between(d, 0.92, 1.1))] as Point; });
     const bed = (from: number, to: number, count: number) => times(count, (n): Point => [from + ((to - from) * (n + between(d, 0.2, 0.8))) / count, 0.02]);
-    const [f1, f2, f3, f4] = [flowers(d, [...bed(0.5, 0.9, 5), ...bed(-0.9, -0.56, 4)], [0.12, 0.22], 0.036, 'daisy'), flowers(d, [...bed(-0.9, -0.42, 5), ...bed(0.42, 0.9, 5)], [0.08, 0.16], 0.03, 'tulip'), flowers(d, [...bed(-0.86, -0.6, 2), ...bed(0.6, 0.88, 3)], [0.24, 0.3], 0.032, 'bell'), flowers(d, bed(-0.88, 0.88, 13).filter(([x]) => Math.abs(x - gate) > 0.16), [0.08, 0.16], 0.024, 'daisy')];
+    const [f1, f2, f3, f4] = [flowers(d, [...bed(0.6, 0.9, 5), ...bed(-0.9, -0.64, 4)], [0.09, 0.15], 0.036, 'daisy'), flowers(d, [...bed(-0.9, -0.5, 5), ...bed(0.5, 0.9, 5)], [0.06, 0.11], 0.03, 'tulip'), flowers(d, [...bed(-0.88, -0.72, 2), ...bed(0.72, 0.89, 2)], [0.18, 0.24], 0.032, 'bell'), flowers(d, bed(-0.88, 0.88, 13).filter(([x]) => Math.abs(x - gate) > 0.16), [0.08, 0.16], 0.024, 'daisy')];
     const cone = (x: number, n: number): Outline[] => (n % 2 ? [round(x, hedge + 0.05, 0.075), round(x, hedge + 0.15, 0.045)] : [{ ring: [[x - 0.07, hedge], [x - 0.012, hedge + 0.22], [x + 0.012, hedge + 0.22], [x + 0.07, hedge]] }, round(x, hedge + 0.235, 0.02)]);
     const hang = tree - side * 0.19;
     const string = (t: number): Point => [gate + side * (0.16 + 0.74 * t), 0.5 + 0.06 * t - 0.09 * Math.sin(Math.PI * ((t * 2) % 1))];

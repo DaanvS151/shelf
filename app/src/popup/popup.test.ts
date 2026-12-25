@@ -1,12 +1,15 @@
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { compose, PEOPLE, personOf, THINGS, thingOf } from './compose';
+import { compose, EVERYBODY, personOf, THINGS, thingOf } from './compose';
 import { cut } from './cut';
+import { dice } from './draw';
+import { figureOf, KINDS } from './figure/figure';
 import { fold } from './fold';
 import { TIMES, WEATHERS } from './mood';
 import { MOST_PARTS, MOST_SHEETS } from './paper';
 import { PLACES } from './places';
-import { recipeIn } from './recipe';
+import { recipeIn, type Someone } from './recipe';
+import type { Card } from './scene';
 import { WORDS } from './words';
 
 const PI = Math.PI;
@@ -43,7 +46,7 @@ describe('cutting', () => {
 
 describe('every place', () => {
   const things = Object.keys(THINGS);
-  const people = Object.keys(PEOPLE);
+  const people = Object.keys(EVERYBODY);
   it.each(Object.keys(PLACES))('%s: at any time, in any weather, with whatever is in it, it can be cut and stays in the book', (place) => {
     let n = 0;
     for (const time of TIMES)
@@ -72,10 +75,40 @@ describe('words', () => {
     const [one] = Object.keys(THINGS);
     expect(thingOf(`Red ${one}`)).toBe(one);
     expect(thingOf('something nobody ever drew xyz')).toBeUndefined();
-    expect(personOf(Object.keys(PEOPLE)[0].toUpperCase())).toBe(Object.keys(PEOPLE)[0]);
+    expect(personOf(Object.keys(EVERYBODY)[0].toUpperCase())).toBe(Object.keys(EVERYBODY)[0]);
   });
   it('are the ones the server chooses from (with -u they are written there)', async () => {
     await expect(`${JSON.stringify(WORDS, undefined, 1)}\n`).toMatchFileSnapshot('../../../backend/src/shelf/ai/popup_words.json');
+  });
+});
+
+describe('somebody', () => {
+  const hair = (d: string) => figureOf('man', { does: 'standing' }, dice(d), dice('now')).leaves.map((l) => [l.colour, l.shapes.length].join()).join(' ');
+  it('is known again by their name on the next page, and the next man is another man', () => {
+    expect(hair('book/danny')).toBe(hair('book/danny'));
+    expect(new Set(['danny', 'reuven', 'david', 'saul'].map((name) => hair(`book/${name}`))).size).toBe(4);
+    const page = (n: number, ...people: Someone[]) => compose({ place: 'sea', people, say: '' }, `book${n}`).layers.flatMap((l) => l.cards.filter((c) => c.part?.startsWith('man')));
+    const cut = (cards: Card[]) => cards.map((c) => c.shapes.length).join();
+    const danny = { what: 'man', who: 'Danny', does: 'standing' };
+    expect(cut(page(1, danny))).toBe(cut(page(2, danny)));
+    const both = page(1, { what: 'man', at: 'left', does: 'standing' }, { what: 'man', at: 'right', does: 'standing' });
+    const [one, two] = [...new Set(both.map((c) => c.part))].map((part) => both.filter((c) => c.part === part));
+    const seen = (cards: Card[]) => cut(cards) + cards.map((c) => c.tone.top).join();
+    expect(seen(one)).not.toBe(seen(two));
+  });
+  it('can do everything in any clothes, and stands on the ground', () => {
+    const d = dice('all');
+    const kinds = Object.keys(KINDS);
+    [...WORDS.does, ...WORDS.holds, ...WORDS.looks].forEach((word, n) => {
+      const has = (all: string[]) => (all.includes(word) ? word : undefined);
+      const f = figureOf(kinds[n % kinds.length], { does: has(WORDS.does), holds: has(WORDS.holds), looks: WORDS.looks.includes(word) ? [word] : [] }, d, d);
+      const all = f.leaves.flatMap((l) => l.shapes.flatMap((s) => [...s.ring]));
+      expect(all.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)), word).toBe(true);
+      // An oar goes below the boat.
+      expect(Math.min(...all.map(([, y]) => y)), word).toBeGreaterThan(-110);
+      expect(Math.max(...all.map(([, y]) => y)), word).toBeLessThan(1000);
+      expect(f.wide, word).toBeLessThan(1000);
+    });
   });
 });
 
@@ -89,6 +122,10 @@ describe('a recipe', () => {
         { place: 'forest', things: [], people: [], say },
       ],
     });
+  });
+  it('says of somebody who they are, what they do and what they look like', () => {
+    const people = [{ who: ' Danny ', what: 'Teenage boy', does: 'Batting', holds: 'bat', looks: ['Side curls', 3, ''], shoes: 'brown' }];
+    expect(recipeIn({ openings: [{ place: 'sea', say, people }, { place: 'sea', say }] }, isPlace)?.openings[0].people).toEqual([{ who: 'Danny', what: 'Teenage boy', does: 'batting', holds: 'bat', looks: ['side curls'] }]);
   });
   it('is none when too little of it can be used, and empty when they say they don’t know the book', () => {
     expect(recipeIn({ openings: [{ place: 'sea', say }] }, isPlace)).toBeUndefined();

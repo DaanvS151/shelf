@@ -102,7 +102,7 @@ export function limb(q: Joint[] | string, flat: 'none' | 'start' | 'end' | 'both
 }
 
 /** Which paper it is cut from: a part of the person, or a colour of its own. */
-export type Paper = 'main' | 'second' | 'third' | 'skin' | 'hair' | 'dark' | 'light' | `#${string}`;
+export type Paper = 'main' | 'second' | 'third' | 'skin' | 'hair' | 'strand' | 'dark' | 'light' | `#${string}`;
 export interface Piece {
   of: Paper;
   ring: Ring;
@@ -178,27 +178,27 @@ interface Grid {
   y: number;
 }
 /** The squares of the grid that a piece covers. */
-function covered({ ring, holes = [] }: Piece, g: Grid): Uint8Array {
-  const out = new Uint8Array(g.wide * g.high);
-  const lines = [ring, ...holes];
-  for (let row = 0; row < g.high; row++) {
-    const y = g.y + (row + 0.5) * CELL;
-    const cuts: number[] = [];
-    for (const line of lines)
-      for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
-        const [[ax, ay], [bx, by]] = [line[j], line[i]];
-        if (ay > y !== by > y) cuts.push(ax + ((y - ay) / (by - ay)) * (bx - ax));
-      }
+function covered({ ring, holes = [] }: Piece, g: Grid): number[] {
+  const rows: number[][] = [];
+  for (const line of [ring, ...holes])
+    for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
+      const [[ax, ay], [bx, by]] = [line[j], line[i]];
+      const [low, high] = ay < by ? [ay, by] : [by, ay];
+      for (let row = Math.ceil((low - g.y) / CELL - 0.5); g.y + (row + 0.5) * CELL < high; row++) (rows[row] ??= []).push(ax + ((g.y + (row + 0.5) * CELL - ay) / (by - ay)) * (bx - ax));
+    }
+  const out: number[] = [];
+  rows.forEach((cuts, row) => {
     cuts.sort((a, b) => a - b);
     for (let k = 0; k + 1 < cuts.length; k += 2) {
       const to = Math.min(g.wide - 1, Math.floor((cuts[k + 1] - g.x) / CELL - 0.5));
-      for (let col = Math.max(0, Math.ceil((cuts[k] - g.x) / CELL - 0.5)); col <= to; col++) out[row * g.wide + col] = 1;
+      for (let col = Math.max(0, Math.ceil((cuts[k] - g.x) / CELL - 0.5)); col <= to; col++) out.push(row * g.wide + col);
     }
-  }
+  });
   // Thin ones slip between the squares.
+  let last = -1;
   for (const [x, y] of ring) {
-    const [col, row] = [Math.floor((x - g.x) / CELL), Math.floor((y - g.y) / CELL)];
-    if (col >= 0 && row >= 0 && col < g.wide && row < g.high) out[row * g.wide + col] = 1;
+    const cell = Math.floor((y - g.y) / CELL) * g.wide + Math.floor((x - g.x) / CELL);
+    if (cell !== last) out.push((last = cell));
   }
   return out;
 }
@@ -212,8 +212,7 @@ export function sheetsOf(pieces: Piece[]): Leaf[] {
   const box = boxOf(pieces);
   const pad = EDGE + CELL * 3;
   const g: Grid = { x: box.left - pad, y: box.top - pad, wide: Math.ceil((box.right - box.left + pad * 2) / CELL), high: Math.ceil((box.bottom - box.top + pad * 2) / CELL) };
-  const cells = pieces.map((p) => covered(p, g));
-  const lists = cells.map((c) => c.reduce<number[]>((all, v, n) => (v ? (all.push(n), all) : all), []));
+  const lists = pieces.map((p) => covered(p, g));
   const sheets: { of: Paper; top: Uint8Array; shapes: Outline[] }[] = [];
   pieces.forEach(({ of, ring, holes }, n) => {
     let from = 0;
@@ -253,18 +252,19 @@ function around(lists: number[][], g: Grid): Outline[] {
   const at = 0.1;
   // Walk round every spot that is above it, with the outside on the right.
   const v = (col: number, row: number) => field[row * wide + col];
-  const next = new Map<string, [string, Pair]>();
+  const next = new Map<number, [number, Pair]>();
   const cross = (a: number, b: number) => (at - a) / (b - a);
   for (let row = 0; row < high - 1; row++)
     for (let col = 0; col < wide - 1; col++) {
       const [a, b, c, d] = [v(col, row), v(col + 1, row), v(col + 1, row + 1), v(col, row + 1)];
       const kind = (a > at ? 8 : 0) | (b > at ? 4 : 0) | (c > at ? 2 : 0) | (d > at ? 1 : 0);
       if (!kind || kind === 15) continue;
-      const side = {
-        t: [`h${col},${row}`, [col + cross(a, b), row]], r: [`v${col + 1},${row}`, [col + 1, row + cross(b, c)]],
-        b: [`h${col},${row + 1}`, [col + cross(d, c), row + 1]], l: [`v${col},${row}`, [col, row + cross(a, d)]],
-      } as unknown as Record<string, [string, Pair]>;
-      for (const way of ['', 'lb', 'br', 'lr', 'rt', 'lt rb', 'bt', 'lt', 'tl', 'tb', 'tr bl', 'tr', 'rl', 'rb', 'bl'][kind].split(' ')) next.set(side[way[0]][0], [side[way[1]][0], side[way[0]][1]]);
+      const cell = (row * wide + col) * 2; // even: an edge along the top of a square, odd: along its left
+      const side: Record<string, [number, () => Pair]> = {
+        t: [cell, () => [col + cross(a, b), row]], r: [cell + 3, () => [col + 1, row + cross(b, c)]],
+        b: [cell + wide * 2, () => [col + cross(d, c), row + 1]], l: [cell + 1, () => [col, row + cross(a, d)]],
+      };
+      for (const way of ['', 'lb', 'br', 'lr', 'rt', 'lt rb', 'bt', 'lt', 'tl', 'tb', 'tr bl', 'tr', 'rl', 'rb', 'bl'][kind].split(' ')) next.set(side[way[0]][0], [side[way[1]][0], side[way[0]][1]()]);
     }
   const rings: Ring[] = [];
   while (next.size) {

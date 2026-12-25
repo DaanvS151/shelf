@@ -49,7 +49,7 @@ export async function popupWords(id: Id, library: Library, prompts: Prompts): Pr
     about: work.about?.slice(0, ABOUT) ?? 'nothing',
     places: Object.entries(WORDS.places).map(([name, when]) => `- ${name}: ${when}`).join('\n'),
     things: WORDS.things.join(', '),
-    people: WORDS.people.join(', '),
+    ...Object.fromEntries((['people', 'does', 'holds', 'looks'] as const).map((kind) => [kind, WORDS[kind].join(', ')])),
   });
 }
 

@@ -11,6 +11,8 @@ export interface Making {
   mood: Mood;
   /** Somebody will stand in it: then they need something to stand on. */
   peopled?: boolean;
+  /** Somebody lies in a bed, and brings it along. */
+  abed?: boolean;
 }
 export interface Place {
   /** For whoever chooses: when is it this place? A few words. */

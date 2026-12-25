@@ -43,10 +43,16 @@ export interface Rug {
   round?: boolean;
 }
 
+/** Paper of another colour that lies flat on the pages, such as the lines of a field: x as on the cards, and z to the front. */
+export interface Flat {
+  colour: string;
+  shapes: Outline[];
+}
+
 export interface Scene {
   layers: Layer[];
   /** The two pages: the colour of the ground in front and at the back, and what is painted on it. */
-  ground: { colour: string; far: string; drawn?: Drawn; rug?: Rug };
+  ground: { colour: string; far: string; drawn?: Drawn; rug?: Rug; flat?: Flat[] };
   light: { dark: number; key: string; much: number; sky: string; floor: string; soft: number; behind: string };
   falls?: Falls;
   /** Where a lamp or a fire burns, in the book: x, y, z. */
