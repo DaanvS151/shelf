@@ -1,0 +1,375 @@
+{
+ "snapshot": {
+  "format": 1,
+  "revision": 1,
+  "generated": "",
+  "library": {
+   "id": "l",
+   "name": ""
+  },
+  "me": "me",
+  "people": [
+   {
+    "id": "me",
+    "name": "Me",
+    "role": "owner"
+   }
+  ],
+  "rooms": [
+   {
+    "id": "r",
+    "name": "Study"
+   }
+  ],
+  "units": [
+   {
+    "id": "u",
+    "room": "r",
+    "label": "A",
+    "name": "Oak bookcase",
+    "kind": "bookcase",
+    "width": 800,
+    "height": 660,
+    "depth": 280,
+    "compartments": [
+     {
+      "id": "s",
+      "label": "A-1",
+      "name": "top shelf",
+      "polygon": []
+     }
+    ]
+   }
+  ],
+  "authors": [
+   {
+    "id": "hm",
+    "name": "Hugh Mann"
+   },
+   {
+    "id": "cd",
+    "name": "Cor Dam"
+   },
+   {
+    "id": "nt",
+    "name": "Nora Trent"
+   }
+  ],
+  "works": [
+   {
+    "id": "kennel",
+    "title": "The Kennel",
+    "authors": [
+     "hm"
+    ],
+    "about": "A mute boy trains dogs with his father on a farm."
+   },
+   {
+    "id": "night",
+    "title": "A Dog at Night",
+    "authors": [
+     "hm"
+    ],
+    "about": "A boy of fifteen looks for the neighbour who hurt a dog."
+   },
+   {
+    "id": "circus",
+    "title": "The Tent",
+    "authors": [
+     "nt"
+    ],
+    "about": "Two magicians compete in a circus that is only open at night."
+   },
+   {
+    "id": "sea",
+    "title": "The Lighthouse Keeper",
+    "authors": [
+     "nt"
+    ],
+    "about": "He watches the sea and waits for a letter."
+   },
+   {
+    "id": "uile",
+    "title": "Die Uile en die skelms",
+    "authors": [
+     "cd"
+    ]
+   },
+   {
+    "id": "uile2",
+    "title": "Die Uile se nes",
+    "authors": [
+     "cd"
+    ]
+   },
+   {
+    "id": "uile3",
+    "title": "Die Uile in die skool",
+    "authors": [
+     "cd"
+    ]
+   },
+   {
+    "id": "hard",
+    "title": "Die Slowly",
+    "authors": [
+     "nt"
+    ]
+   }
+  ],
+  "copies": [
+   {
+    "id": "c-kennel",
+    "work": "kennel",
+    "status": "on_shelf",
+    "language": "en"
+   },
+   {
+    "id": "c-night",
+    "work": "night",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-circus",
+    "work": "circus",
+    "status": "on_shelf",
+    "language": "en"
+   },
+   {
+    "id": "c-sea",
+    "work": "sea",
+    "status": "on_shelf",
+    "language": "en"
+   },
+   {
+    "id": "c-uile",
+    "work": "uile",
+    "status": "on_shelf",
+    "language": "en"
+   },
+   {
+    "id": "c-uile2",
+    "work": "uile2",
+    "status": "on_shelf",
+    "language": "af"
+   },
+   {
+    "id": "c-uile3",
+    "work": "uile3",
+    "status": "on_shelf"
+   },
+   {
+    "id": "c-hard",
+    "work": "hard",
+    "status": "on_shelf"
+   }
+  ],
+  "items": [
+   {
+    "id": "i-kennel",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-kennel",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-night",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-night",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-circus",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-circus",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-sea",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-sea",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-uile",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-uile",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-uile2",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-uile2",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-uile3",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-uile3",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-hard",
+    "kind": "book",
+    "shelf": "s",
+    "copy": "c-hard",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   },
+   {
+    "id": "i-x",
+    "kind": "book",
+    "shelf": "s",
+    "label": "The Lost Symbol",
+    "where": {
+     "room": "Study",
+     "unit": "Oak bookcase",
+     "shelf": "top shelf",
+     "spot": "",
+     "label": "A"
+    }
+   }
+  ],
+  "series": [
+   {
+    "id": "x",
+    "name": "The Tents",
+    "volumes": [
+     {
+      "title": "The Tent",
+      "position": "1",
+      "number": 1,
+      "work": "circus"
+     },
+     {
+      "title": "The Rope",
+      "position": "2",
+      "number": 2
+     },
+     {
+      "title": "The Net",
+      "position": "3",
+      "number": 3,
+      "authors": [
+       "Ann Other"
+      ]
+     }
+    ]
+   }
+  ],
+  "states": [],
+  "wishlist": [
+   {
+    "id": "w",
+    "title": "The Shadow of the Wind",
+    "authors": [
+     "Carlos Ruiz Zafón"
+    ]
+   },
+   {
+    "id": "w2",
+    "title": "Dust"
+   }
+  ]
+ },
+ "says": [
+  "They have 9 books. 8 of them are known, with 8 different titles in them; of the other 1 nobody has read the spine yet, so a book that isn't listed may still be here.",
+  "## Study, top shelf (and 1 more that nobody has named yet)",
+  "b5 Die Uile en die skelms · Cor Dam · in Afrikaans",
+  "b7 Die Uile in die skool · Cor Dam · in Afrikaans",
+  "b8 Die Slowly · Nora Trent",
+  "The Tents: have 1. The Tent; missing 2. The Rope [+The Rope | Nora Trent], 3. The Net [+The Net | Ann Other]"
+ ],
+ "asked": [
+  [
+   "looking for the one with the dog and the mute boy",
+   [
+    "(What they describe may be this one of theirs, if it fits what you know of it: The Kennel [b1].)"
+   ]
+  ],
+  [
+   "whats that book about a circus at night",
+   [
+    "(What they describe may be this one of theirs, if it fits what you know of it: The Tent [b3].)"
+   ]
+  ],
+  [
+   "would my sister like this one",
+   []
+  ],
+  [
+   "my dog died and the boy next door is mute",
+   []
+  ],
+  [
+   "the one about the sea",
+   []
+  ],
+  [
+   "can u put shadow of the wind on my list",
+   [
+    "(On their wish list already, so no + or ! for it: The Shadow of the Wind.)"
+   ]
+  ],
+  [
+   "do we have the lost symbol, or is there dust on it",
+   [
+    "(On a spine nobody has confirmed, so probably here: The Lost Symbol [s9].)",
+    "(On their wish list already, so no + or ! for it: Dust.)"
+   ]
+  ]
+ ]
+}

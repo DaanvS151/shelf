@@ -32,7 +32,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.usage import UsageLimits
 
 from shelf.ai import club, taste
-from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian, perhaps_here
+from shelf.ai.librarian import REMINDER, Citations, LibrarianDeps, librarian, pointers
 from shelf.ai.models import MODEL_TROUBLE, Pace, Role
 from shelf.ai.personas import PERSONAS, Persona, company
 from shelf.api.deps import DbDep, RoomDep, ServicesDep, VisitorDep
@@ -240,7 +240,7 @@ async def ask(
     prompt: list[Any] = [
         *([_what_was_said(talk, who)] if joined else []),
         *([f"({seen.partition(chr(10))[0] if seen == talk.screen else seen})"] if seen else []),
-        *([here] if (here := perhaps_here(edition.view, talk.numbers, text)) else []),
+        *pointers(edition.view, talk.numbers, text),
         REMINDER,
         *([club.SHORT] if deps.club else []),
         text.strip() or "What book is this? Tell me about it.",

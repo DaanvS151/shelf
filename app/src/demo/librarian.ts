@@ -3,6 +3,7 @@ import type { Done, LibrarianEvent, Loan, Mark, Named } from '../api';
 import { fold, sortable, within, type Library } from '../data/library';
 import { heldIn, type Copy, type Id, type Item, type Reading, type Volume } from '../data/types';
 import { personaOf } from '../lib/persona';
+import { withMark } from '../lib/marked';
 import { ornamentsOn } from '../lib/ornaments';
 import { dated, LONG_AGO } from '../lib/reading';
 import { withNumbers } from '../lib/subject';
@@ -79,6 +80,15 @@ function finished({ status, finished: on }: Reading): string {
 const volume = (v: Volume) => (v.position ? `${v.position}. ${v.title}` : v.title);
 const some = (list: string[], most = 40) => list.slice(0, most).join(', ') + (list.length > most ? ` and ${list.length - most} more` : '');
 
+const AFRIKAANS = /(?:^|\s)['’]n\s|\b(?:en|van|vir) die\b/i;
+/** What was noted, unless the title plainly says Afrikaans: "Die Uile en die rampokkers", or another "Die …" by somebody of whom we have an Afrikaans book. */
+function languageOf({ data, works }: Library, { language, work }: Copy): string | undefined {
+  if (language && language !== 'en') return language;
+  const { title, authors = [] } = works.get(work)!;
+  const theirs = /^die\s/i.test(title) && data.copies.some((c) => c.language === 'af' && works.get(c.work)?.authors?.some((a) => authors.includes(a)));
+  return theirs || AFRIKAANS.test(title) ? 'af' : language;
+}
+
 /** The whole library as one text, shelf by shelf (backend services/library_view.py). An ornament has its number under "item:<id>", and so has a spine nobody has confirmed. */
 export function catalogue(library: Library, numbers: Map<Id, number>, colours: Record<string, string> = {}): string {
   const { data } = library;
@@ -87,12 +97,13 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
     const state = data.states.find((s) => s.user === data.me && s.work === copy.work);
     const series = library.seriesWith(copy.work)[0];
     const at = series?.volumes.find((v) => v.work === copy.work);
+    const language = languageOf(library, copy);
     const thick = item && (item.size || (item.box && Math.abs(item.lean ?? 0) <= 6)) ? thickness(sizeOf(item)[0]) : '';
     return [
       `b${numberOf(numbers, copy.work)} ${book.work.title}`,
       book.authors.slice(0, 2).map((a) => a.name).join(', '),
       book.work.year,
-      copy.language && copy.language !== 'en' && `in ${LANGUAGES[copy.language] ?? copy.language}`,
+      language && language !== 'en' && `in ${LANGUAGES[language] ?? language}`,
       series && `${series.name} ${at?.position ?? ''}`.trim(),
       copy.contents && `contains ${copy.contents.filter((w) => w !== copy.work).flatMap((w) => library.works.get(w)?.title ?? []).join(', ')}`,
       book.work.pages && `${book.work.pages} pages`, // "something short", "I never finish fat books"
@@ -123,7 +134,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       if (!known.length && !more && !here.length) continue;
       unread += more;
       const place = [library.rooms.get(unit.room)?.name, crowded && unit.name, shelf.name].filter(Boolean).join(', ');
-      lines.push(`\n## ${place}${more ? ` (and ${more} not read yet)` : ''}`, ...books, ...(here.length ? [`Ornaments here, not books: ${here.join('; ')}`] : []));
+      lines.push(`\n## ${place}${more ? ` (and ${more} more that nobody has named yet)` : ''}`, ...books, ...(here.length ? [`Ornaments here, not books: ${here.join('; ')}`] : []));
     }
   }
   const loose = data.copies.filter((c) => !library.placeOf(c));
@@ -135,10 +146,11 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
     const { probably, missing } = library.stock(s);
     const [have, perhaps] = [main.filter(heldIn), main.filter((v) => probably.has(v))];
     if (!have.length || !(missing.length + perhaps.length)) return [];
-    return `${s.name}: have ${some(have.map(volume))}${perhaps.length ? `; probably here, not confirmed ${some(perhaps.map(volume))}` : ''}${missing.length ? `; missing ${some(missing.map(volume))}` : ''}`;
+    return `${s.name}: have ${some(have.map(volume))}${perhaps.length ? `; probably here, not confirmed ${some(perhaps.map(volume))}` : ''}${missing.length ? `; missing ${some(missing.map((v) => volume({ ...v, title: withMark(v.title, library.writersOf(s, v)[0]) })))}` : ''}`;
   });
   if (gaps.length) lines.push('\n## Series with books missing', ...gaps);
-  const head = `${library.owned.length} titles read so far${unread ? `; ${unread} more books stand on the shelves whose spines nobody has read yet, so a book that isn't listed may still be here` : ''}`;
+  const [known, titles] = [data.copies.length, `with ${library.owned.length} different titles in them`];
+  const head = `They have ${known + unread} books${unread ? `. ${known} of them are known, ${titles}; of the other ${unread} nobody has read the spine yet, so a book that isn't listed may still be here` : `, ${titles}`}`;
   return `${head}.\n${lines.join('\n')}`;
 }
 
@@ -204,6 +216,43 @@ export function perhapsHere(library: Library, numbers: Map<Id, number>, text: st
     return title ? [`${title} [s${numberOf(numbers, `item:${i.id}`)}]`] : [];
   });
   return found.length ? `(On a spine nobody has confirmed, so probably here: ${found.slice(0, 4).join('; ')}.)` : '';
+}
+
+/** "The one with the dog", "that book about a circus": somebody describes a book. */
+const DESCRIBED = /\b(?:one|book|story|novel|something|boek|storie|een|iets)\b.*\b(?:with|about|where|when|who|whose|had|has|set in|met|oor|waar|wat)\b/is;
+/** Words that tell no book from another (backend services/library_view.py). */
+const NO_SIGN = new Set(
+  `about after again all already and any are back before big boek book but called can could did die does ever for from funny gave get give good got had has have her him his how its
+  just know life like long look looking love met more nie not novel now off old one oor our out over people pls read reading really said say see set she should some something story
+  take tell that the their them then there they think this too two use van very want was wat were what when where which who whose why will with word would writer wrote yes yet you your`.split(/\s+/),
+);
+const signs = (text: string) => new Set(plain(fold(text)).split(' ').filter((w) => w.length > 2 && !NO_SIGN.has(w)).map((w) => w.replace(/s$/, '')));
+/** Together, two rare words are about 1.6. One of them has to be rare by itself: "father", "end" and "world" are in many. And how near a second book must come to the best one. */
+const [ENOUGH, RARE, AS_WELL] = [1.25, 0.7, 0.8];
+/** The books that "the one with the dog and the mute boy" may be: those whose description has the rarest words of the question. None when none stands out. */
+export function described(library: Library, text: string): Id[] {
+  if (!DESCRIBED.test(text)) return [];
+  const about = library.owned.map(({ work }) => ({ id: work.id, has: signs(`${work.title} ${work.about ?? ''}`) }));
+  const asked = [...signs(text)];
+  const rare = new Map(asked.map((sign) => [sign, Math.log(about.length / about.filter(({ has }) => has.has(sign)).length) / Math.log(Math.max(2, about.length))]));
+  const found = about.flatMap(({ id, has }) => {
+    const same = asked.filter((sign) => has.has(sign)).map((sign) => rare.get(sign)!);
+    return same.length > 1 && Math.max(...same) >= RARE ? [{ id, score: same.reduce((sum, one) => sum + one, 0) }] : [];
+  });
+  const best = Math.max(0, ...found.map((f) => f.score));
+  return best < ENOUGH ? [] : found.filter((f) => f.score >= best * AS_WELL).sort((a, b) => b.score - a.score).slice(0, 3).map((f) => f.id);
+}
+
+/** What the catalogue has on just this question, to stand right beside it (backend ai/librarian.py). */
+export function pointers(library: Library, numbers: Map<Id, number>, text: string): string[] {
+  const asked = plain(fold(text));
+  const listed = library.data.wishlist.map((w) => w.title).filter((title) => plain(sortable(title)).length > 5 && asked.includes(plain(sortable(title))));
+  const maybe = described(library, text).map((work) => `${library.works.get(work)!.title} [b${numberOf(numbers, work)}]`);
+  return [
+    perhapsHere(library, numbers, text),
+    listed.length ? `(On their wish list already, so no + or ! for it: ${listed.slice(0, 4).join('; ')}.)` : '',
+    maybe.length ? `(What they describe may be this one of theirs, if it fits what you know of it: ${maybe.join(', or ')}.)` : '',
+  ].filter(Boolean);
 }
 
 const NUMBERS = String.raw`[bos]\d+(?:\s*[,;&]\s*[bos]?\d+)*`;
@@ -547,7 +596,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
   const turns = joining([...talk.turns.slice(-16).map((t) => ({ ...t, content: withNumbers(t.content, talk.numbers) })), { role: 'user', content: said, people }], people);
   // It counts most right beside the question, and only for this one.
   const last = turns[turns.length - 1];
-  const between = [perhapsHere(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short].filter(Boolean).map((text) => `${text}\n\n`);
+  const between = [...pointers(library, talk.numbers, asked.text), prompts.reminder, sittingWith(prompts, asked, people) && prompts.club.short].filter(Boolean).map((text) => `${text}\n\n`);
   last.content = `${last.content.slice(0, last.content.length - asked.text.length)}${between.join('')}${asked.text}`;
   const ready = (more: string): Turn[] => [
     { role: 'user', content: `${[setting, more].filter(Boolean).join('\n\n')}\n\nEverything above is your briefing. Reply only with "Ready." now; from the next message on you are talking with the family.` },

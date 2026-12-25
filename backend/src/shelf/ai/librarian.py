@@ -35,7 +35,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v15"
+LIBRARIAN_VERSION = "librarian-v16"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -144,14 +144,14 @@ REMINDER = """\
 (Between us; they don't see this. It is you who speaks: "I", never your own name. Asked for a \
 book that isn't here, you name it, with its mark right after the title, [+Title | Author], as in: \
 No, The Tin Drum [+The Tin Drum | Günter Grass] isn't here that I know of. So with every book you \
-name that they don't have. When they ask you to put a book on their wish \
-list, in any language, first look for it in the catalogue and among the spines nobody has \
-confirmed, also at what is in a volume. If it is there, say so and where, and write no such mark. \
-If not, write ! for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. When they ask \
-you to take one off, write -: The Tin Drum [-The Tin Drum | Günter Grass] is off your list. Only \
-that mark does it. If you have to ask which book they mean, write no mark. Their own books, \
-ornaments and unconfirmed spines get their number: [b12], [o5], [s31]. When they tell you that \
-they lent a book of theirs to somebody, or that it is back, its number says so: [b12 lent to \
+name that they don't have, also when there are five of them. When they ask you to put a book on \
+their wish list, in any language, first look for it in the catalogue and among the spines nobody \
+has confirmed, also at what is in a volume. If it is there, say so and where, and write no such \
+mark. If not, write ! for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. When \
+they ask you to take one off, write -: The Tin Drum [-The Tin Drum | Günter Grass] is off your \
+list. Only that mark does it. If you have to ask which book they mean, write no mark. Their own \
+books, ornaments and unconfirmed spines get their number: [b12], [o5], [s31]. When they tell you \
+that they lent a book of theirs to somebody, or that it is back, its number says so: [b12 lent to \
 Maria], or [b12 back]. That is a button too, and only their tap notes it. When they tell you \
 something about themselves as a reader that will still be true next month, or ask you to remember \
 something, your answer ends with it: [remember Likes short books]. Also when a question comes \
@@ -187,7 +187,9 @@ VOICE = """\
 Your answer is read aloud: one to three short sentences, plain words, no lists, no markdown, no
 abbreviations. Say numbers the way people do, but write a year in digits, as in 2013."""
 
-SCREEN = "Your answer is read on a phone: a few sentences. A short list only if they ask for one."
+SCREEN = """\
+Your answer is read on a phone: four sentences at most, and mostly fewer. A short list only if \
+they ask for one."""
 
 
 @dataclass
@@ -258,6 +260,33 @@ def perhaps_here(view: LibraryView, numbers: dict[str, int], text: str) -> str:
     if not found:
         return ""
     return f"(On a spine nobody has confirmed, so probably here: {'; '.join(found[:4])}.)"
+
+
+def pointers(view: LibraryView, numbers: dict[str, int], text: str) -> list[str]:
+    """What the catalogue has on just this question, to stand right beside it."""
+    asked = _plain(text)
+    wishes = [w["title"] for w in view.snapshot.get("wishlist", [])]
+    listed = [t for t in wishes if len(_plain(t)) > 5 and _plain(t) in asked]
+    described = [
+        f"{view.works[w]['title']} [b{numbers.setdefault(w, len(numbers) + 1)}]"
+        for w in view.described(text)
+    ]
+    return [
+        *([here] if (here := perhaps_here(view, numbers, text)) else []),
+        *(
+            [f"(On their wish list already, so no + or ! for it: {'; '.join(listed[:4])}.)"]
+            if listed
+            else []
+        ),
+        *(
+            [
+                "(What they describe may be this one of theirs, if it fits what you know of it:"
+                f" {', or '.join(described)}.)"
+            ]
+            if described
+            else []
+        ),
+    ]
 
 
 def _plain(text: str) -> str:
@@ -367,7 +396,9 @@ def series_status(ctx: RunContext[LibrarianDeps], name: str) -> list[dict[str, A
     Args:
         name: The series.
     """
-    return ctx.deps.view.series(name)[:4] or "Nothing of such a series is in the house."
+    return (
+        ctx.deps.view.series(name, marked=True)[:4] or "Nothing of such a series is in the house."
+    )
 
 
 @librarian.tool

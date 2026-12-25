@@ -5,6 +5,7 @@ Works on the same snapshot the app has, so everybody gives the same answers.
 
 from __future__ import annotations
 
+import math
 import re
 from collections import defaultdict
 from collections.abc import Callable
@@ -63,6 +64,36 @@ _SMALL = frozenset({"the", "a", "an", "and", "by", "of", "in", "die", "en", "n",
 _APART = re.compile(r"[|,;:/()\[\]]| [-\u2013\u2014] ")
 # "A Crown of Swords (The Wheel of Time, Book 7)": what comes after the title.
 _TAIL = re.compile(r"\s*[(\[][^)\]]*[)\]]$")
+
+
+# "The one with the dog", "that book about a circus": somebody describes a book.
+_DESCRIBED = re.compile(
+    r"\b(?:one|book|story|novel|something|boek|storie|een|iets)\b.*"
+    r"\b(?:with|about|where|when|who|whose|had|has|set in|met|oor|waar|wat)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+# Words that tell no book from another. The app has the same (demo/librarian.ts).
+_NO_SIGN = frozenset(
+    {"about", "after", "again", "all", "already", "and", "any", "are", "back", "before", "big",
+     "boek", "book", "but", "called", "can", "could", "did", "die", "does", "ever", "for",
+     "from", "funny", "gave", "get", "give", "good", "got", "had", "has", "have", "her", "him",
+     "his", "how", "its", "just", "know", "life", "like", "long", "look", "looking", "love",
+     "met", "more", "nie", "not", "novel", "now", "off", "old", "one", "oor", "our", "out",
+     "over", "people", "pls", "read", "reading", "really", "said", "say", "see", "set", "she",
+     "should", "some", "something", "story", "take", "tell", "that", "the", "their", "them",
+     "then", "there", "they", "think", "this", "too", "two", "use", "van", "very", "want", "was",
+     "wat", "were", "what", "when", "where", "which", "who", "whose", "why", "will", "with",
+     "word", "would", "writer", "wrote", "yes", "yet", "you", "your"}
+)  # fmt: skip
+# Together, two rare words are about 1.6. One of them has to be rare by itself: "father", "end" and
+# "world" are in many. And how near a second book must come to the best one.
+_ENOUGH, _RARE, _AS_WELL = 1.25, 0.7, 0.8
+_AFRIKAANS = re.compile(r"(?:^|\s)['\u2019]n\s|\b(?:en|van|vir) die\b", re.IGNORECASE)
+
+
+def _signs(text: str) -> set[str]:
+    words = {w for w in fold(text).split() if len(w) > 2}
+    return {w.removesuffix("s") for w in words - _NO_SIGN}
 
 
 def _told(name: str) -> str:
@@ -124,6 +155,31 @@ class LibraryView:
         ]
         scored.sort(key=lambda s: (-s[0], self.works[s[1]]["title"]))
         return [self.card(work_id) for _, work_id in scored[:limit]]
+
+    def described(self, text: str) -> list[str]:
+        """The books that "the one with the dog and the mute boy" may be: those whose description
+        has the rarest words of the question. Empty when none stands out."""
+        if not _DESCRIBED.search(text):
+            return []
+        about = {
+            w: _signs(f"{work['title']} {work.get('about') or ''}")
+            for w, work in self.works.items()
+            if self._owned(w)
+        }
+        asked = _signs(text)
+        many = {sign: sum(sign in signs for signs in about.values()) for sign in asked}
+        whole = math.log(max(2, len(about)))
+        rare = {sign: math.log(len(about) / n) / whole for sign, n in many.items() if n}
+        found = [
+            (sum(same), w)
+            for w, signs in about.items()
+            if len(same := [rare[sign] for sign in asked & signs]) > 1 and max(same) >= _RARE
+        ]
+        best = max((score for score, _ in found), default=0)
+        if best < _ENOUGH:
+            return []
+        likely = [f for f in found if f[0] >= best * _AS_WELL]
+        return [w for _, w in sorted(likely, key=lambda f: -f[0])[:3]]
 
     def card(self, work_id: str) -> dict[str, Any]:
         """The essentials of one book, including where every copy is."""
@@ -188,8 +244,9 @@ class LibraryView:
             card["contains"] = contents
         return card
 
-    def series(self, name: str | None = None) -> list[dict[str, Any]]:
-        """Series in the house: which volumes are here, probably here, and missing."""
+    def series(self, name: str | None = None, marked: bool = False) -> list[dict[str, Any]]:
+        """Series in the house: which volumes are here, probably here, and missing. ``marked``: each
+        missing one with the mark a librarian writes after it, "[+Dune Messiah | Frank Herbert]"."""
         found = [
             (fuzz.token_set_ratio(_told(name), _told(s["name"])) if name else 100, s)
             for s in self.snapshot["series"]
@@ -210,12 +267,25 @@ class LibraryView:
             status = {
                 "series": series["name"],
                 "have": [_volume(v) for v in here],
-                "missing": [_volume(v) for v in main if v not in here and v not in maybe],
+                "missing": [
+                    _volume(v) + (self._mark(series, v) if marked else "")
+                    for v in main
+                    if v not in here and v not in maybe
+                ],
             }
             if maybe:
                 status["probably_here_not_confirmed"] = [_volume(v) for v in maybe]
             out.append(status)
         return out
+
+    def _mark(self, series: dict[str, Any], volume: dict[str, Any]) -> str:
+        """By who wrote it, or else by whoever wrote all that we have of the series."""
+        by = volume.get("authors")
+        if not by:
+            works = [v["work"] for v in series["volumes"] if v.get("work") in self.works]
+            each = [names for w in works if (names := self.author_names(w))]
+            by = [n for n in each[0] if all(n in names for names in each)] if each else []
+        return f" [+{' | '.join([volume['title'], *by[:1]])}]"
 
     def _on_a_spine(self, title: str, surnames: set[str]) -> bool:
         """Whether a spine nobody confirmed, or a volume of ours with more titles on it, says this.
@@ -353,7 +423,7 @@ class LibraryView:
                 if not items and not unread[shelf["id"]] and not things[shelf["id"]]:
                     continue
                 more = unread[shelf["id"]]
-                tail = f" (and {more} not read yet)" if more else ""
+                tail = f" (and {more} more that nobody has named yet)" if more else ""
                 lines.append(f"\n## {', '.join([*place, shelf['name']])}{tail}")
                 lines += [self._entry(copies[i["copy"]], i, numbers) for i in items]
                 if here := [_thing(t, numbers) for t in things[shelf["id"]]]:
@@ -378,18 +448,22 @@ class LibraryView:
                 )
                 if s.get(key)
             )
-            for s in self.series()
+            for s in self.series(marked=True)
             if s["have"] and (s["missing"] or "probably_here_not_confirmed" in s)
         ]
         if gaps:
             lines += ["\n## Series with books missing", *gaps]
         total = sum(unread.values())
-        head = f"{len(self.copies)} titles read so far"
+        titles = sum(self._owned(w) for w in self.works)
+        head = f"They have {len(copies) + total} books"
         if total:
             head += (
-                f"; {total} more books stand on the shelves whose spines nobody has read yet,"
-                " so a book that isn't listed may still be here"
+                f". {len(copies)} of them are known, with {titles} different titles in them; of the"
+                f" other {total} nobody has read the spine yet, so a book that isn't listed may"
+                " still be here"
             )
+        else:
+            head += f", with {titles} different titles in them"
         return f"{head}.\n" + "\n".join(lines)
 
     def about_them(
@@ -434,8 +508,8 @@ class LibraryView:
         parts = [f"b{number} {work['title']}", ", ".join(self.author_names(work["id"])[:2])]
         if work.get("year"):
             parts.append(str(work["year"]))
-        if copy.get("language") not in (None, "en"):
-            parts.append(f"in {_LANGUAGES.get(copy['language'], copy['language'])}")
+        if (language := self._language(copy)) not in (None, "en"):
+            parts.append(f"in {_LANGUAGES.get(language, language)}")
         parts += [
             f"{s['name']} {v.get('position') or ''}".strip()
             for s, v in self._series(work["id"])[:1]
@@ -459,6 +533,22 @@ class LibraryView:
         return " · ".join(p for p in parts if p)
 
     # ---------------------------------------------------------------------- helpers
+
+    def _language(self, copy: dict[str, Any]) -> str | None:
+        """What was noted, unless the title plainly says Afrikaans: "Die Uile en die rampokkers",
+        or another "Die ..." by somebody of whom we have an Afrikaans book."""
+        noted = copy.get("language")
+        if noted not in (None, "en"):
+            return noted
+        work = self.works[copy["work"]]
+        begins = re.match(r"die\s", work["title"], re.IGNORECASE)
+        theirs = begins and not self._in_afrikaans.isdisjoint(work.get("authors", []))
+        return "af" if theirs or _AFRIKAANS.search(work["title"]) else noted
+
+    @cached_property
+    def _in_afrikaans(self) -> set[str]:
+        copies = [c for c in self.snapshot["copies"] if c.get("language") == "af"]
+        return {a for c in copies for a in self.works[c["work"]].get("authors", [])}
 
     def some_titles(self, most: int, chance: int) -> list[str]:
         """ "Dune by Frank Herbert", spread over the house; others with another ``chance``."""
@@ -582,7 +672,7 @@ def _thing(thing: dict[str, Any], numbers: dict[str, int]) -> str:
     return f"o{number} {thing['name']}{f' ({more})' if more else ''}"
 
 
-def _brief(volumes: list[str], most: int = 8) -> str:
+def _brief(volumes: list[str], most: int = 40) -> str:
     more = len(volumes) - most
     return ", ".join(volumes[:most]) + (f" and {more} more" if more > 0 else "")
 
