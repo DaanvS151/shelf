@@ -210,12 +210,13 @@ Not two by the same writer, and not only the famous ones. If the family has read
 one or two of those, and for the rest books they haven't read.
 
 Answer as JSON and nothing else, the books in the order of the list:
-{{"stops": [{{"n": its number, "title": its title, "first": who takes it off the shelf, "{one}": \
+{{"stops": [{{"n": its number, "title": its title, "first": "{one}" or "{two}", "{one}": \
 [feels, why], "{two}": [feels, why]}}]}}
-feels: "loves", "enjoys", "shrugs", "dislikes", "loathes" or "hasn't read it". Whoever takes it \
-off the shelf has read it. why: what in the book does that to them, a person, a scene or a habit \
-of the writer, or what they would like to know of it, in at most twelve words. Nothing from the \
-second half of a book."""
+first: who takes it off the shelf, and that one has read it. feels: "loves", "enjoys", "shrugs", \
+"dislikes", "loathes" or "hasn't read it". why: what in the book does that to them, a person, a \
+scene or a habit of the writer, or what they would like to know of it, in at most twelve words, \
+as a note to themselves: "I" and never "he" or "she" for the one whose note it is. Nothing from \
+the second half of a book."""
 
 STOP = """\
 {who}

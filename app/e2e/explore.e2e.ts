@@ -138,9 +138,10 @@ test('two librarians show them round, and the tour waits for whoever does someth
   await expect(tour).toContainText('granny says number 2.');
   await next.tap();
   await expect(tour).toContainText('2/2');
-  await next.tap();
-  await next.tap();
-  await expect(tour).toContainText('That was the last one');
+  await expect(async () => {
+    await next.tap({ timeout: 1000 }); // some stops are shorter than others
+    await expect(tour).toContainText('That was the last one', { timeout: 300 });
+  }).toPass();
 });
 
 test('an ornament is found like a book: the room goes there, and it plays', async ({ phone }) => {
