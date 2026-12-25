@@ -36,8 +36,8 @@ export function PopUpRow({ work }: { work: Id }) {
         <path d="M48 61V53" stroke="#c9b48c" strokeWidth="1.2" />
       </svg>
       <span>
-        <b>Open it as a pop-up book</b>
-        <small>Three paper scenes, no spoilers</small>
+        <b>Open as a pop-up book</b>
+        <small>Three scenes, no spoilers</small>
       </span>
       <ChevronRight aria-hidden />
     </Link>

@@ -124,7 +124,7 @@ export function WhatNext({ library, next: { three, kind, kinds, more, kept }, on
                 Another
               </button>
             )}
-            <Link to={`/popup/${book.work.id}`} className="round round--soft" aria-label="Open it as a pop-up book">
+            <Link to={`/popup/${book.work.id}`} className="whatnext__pop" aria-label="Open it as a pop-up book">
               <PopUpSign />
             </Link>
           </p>
