@@ -28,6 +28,18 @@ export function grainOf(): Texture {
     image.data.set([v, v, v, 255], n * 4);
   }
   pen.putImageData(image, 0, 0);
+  // Dyed by hand: here a little more colour, there a little less.
+  for (let n = 0; n < 46; n++) {
+    const [x, y, r, light] = [d() * size, d() * size, 40 + d() * 60, d() < 0.6];
+    for (const dx of [-size, 0, size])
+      for (const dy of [-size, 0, size]) {
+        const spot = pen.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        spot.addColorStop(0, light ? 'rgba(255,255,255,0.09)' : 'rgba(170,160,160,0.045)');
+        spot.addColorStop(1, light ? 'rgba(255,255,255,0)' : 'rgba(150,140,140,0)');
+        pen.fillStyle = spot;
+        pen.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
+      }
+  }
   pen.lineCap = 'round';
   for (let n = 0; n < 420; n++) {
     const [x, y, a, long] = [d() * size, d() * size, d() * 7, 4 + d() * 16];

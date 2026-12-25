@@ -72,6 +72,54 @@ function haloOf(): Texture {
   return (halo = new CanvasTexture(canvas));
 }
 
+/** A table of old boards, as far as the lamp reaches: white where the light falls, so that the evening can give it its colour. */
+let boards: Texture | undefined;
+function tableOf(): Texture {
+  if (boards) return boards;
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const pen = canvas.getContext('2d')!;
+  const d = dice('table');
+  pen.lineCap = 'round';
+  const high = size / 11;
+  for (let row = 0; row < 11; row++) {
+    const y = row * high;
+    const v = 176 + d() * 44;
+    pen.fillStyle = `rgb(${v},${v * 0.98},${v * 0.95})`;
+    pen.fillRect(0, y, size, high);
+    // The grain runs along, and round a knot here and there.
+    const knot = [d() * size, y + high * (0.3 + d() * 0.4), 26 + d() * 40];
+    for (let n = 0; n < 34; n++) {
+      const at = y + 2 + d() * (high - 4);
+      pen.strokeStyle = d() < 0.62 ? `rgba(40,26,24,${0.05 + d() * 0.13})` : `rgba(255,248,235,${0.05 + d() * 0.1})`;
+      pen.lineWidth = 0.6 + d() * 1.5;
+      pen.beginPath();
+      for (let x = -10; x <= size + 10; x += 22) {
+        const near = Math.exp(-(((x - knot[0]) / knot[2]) ** 2)) * 13 * Math.sign(at - knot[1]);
+        const up = Math.min(y + high - 1, Math.max(y + 1, at + near + Math.sin(x * 0.008 + n) * 2.2));
+        if (x < 0) pen.moveTo(x, up);
+        else pen.lineTo(x, up);
+      }
+      pen.stroke();
+    }
+    pen.fillStyle = 'rgba(16,10,14,0.6)';
+    pen.fillRect(0, y, size, 2.2);
+    pen.fillStyle = 'rgba(255,248,235,0.16)';
+    pen.fillRect(0, y + 2.2, size, 1.4);
+  }
+  // Only as far as the light goes.
+  pen.globalCompositeOperation = 'destination-in';
+  const ring = pen.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [at, a] of [[0, 1], [0.18, 0.86], [0.36, 0.5], [0.6, 0.17], [0.82, 0.04], [1, 0]]) ring.addColorStop(at, `rgba(0,0,0,${a})`);
+  pen.fillStyle = ring;
+  pen.fillRect(0, 0, size, size);
+  boards = new CanvasTexture(canvas);
+  boards.colorSpace = SRGBColorSpace;
+  boards.anisotropy = 8;
+  return boards;
+}
+
 export class Stage {
   readonly renderer: WebGLRenderer;
   private readonly world = new World();
@@ -138,7 +186,7 @@ export class Stage {
   /** Dark, with a pool of light where the book lies. */
   private table() {
     const flat = this.keep(new PlaneGeometry(9, 9));
-    this.pool = this.keep(new MeshBasicMaterial({ map: haloOf(), transparent: true, depthWrite: false, toneMapped: false }));
+    this.pool = this.keep(new MeshBasicMaterial({ map: tableOf(), transparent: true, depthWrite: false, toneMapped: false }));
     const pool = new Mesh(flat, this.pool);
     const dark = this.keep(new ShadowMaterial({ opacity: 0.4 }));
     // Some browsers refuse it with a uniform that is called the same as what three.js calls the colour of a corner.
@@ -479,7 +527,7 @@ export class Stage {
     this.rim.color.copy(key);
     this.rim.intensity = 1.6 + 1.2 * (glow / all);
     this.behind.copy(behind);
-    this.pool.color.copy(behind).lerp(key, 0.34);
+    this.pool.color.copy(behind).lerp(key, 0.4);
     this.pool.opacity = 0.95 - 0.2 * (glow / all);
   }
   /** 1: it stands; 0: it lies down to be changed. */
@@ -560,7 +608,7 @@ export class Stage {
     const usable = 1 - foot - head;
     const pitch = mix(1.02, clamp(this.pitch + tilt.pitch, LOW, STEEP), opened);
     const yaw = this.yaw + tilt.yaw * opened;
-    const far = Math.max(mix(1.5, 2.12, opened) / 2 / (tan * aspect * (1 - aside)), mix(0.95, 1.1, opened) / (tan * usable)) + mix(0, book.tall / 2, opened) * Math.cos(pitch);
+    const far = Math.max(mix(1.5, 2.05, opened) / 2 / (tan * aspect * (1 - aside)), mix(0.95, 1.1, opened) / (tan * usable)) + mix(0, book.tall / 2, opened) * Math.cos(pitch);
     const [x, y] = [mix(0.5, 0, opened), mix(HALF, 0.42, opened)];
     camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * far, y + Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far);
     camera.lookAt(x, y, 0);

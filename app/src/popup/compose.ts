@@ -100,7 +100,7 @@ interface Put {
   high: number;
   worth: number;
 }
-const LOOK = Math.tan(0.5); // from how high one looks down on the book: what stands further back comes out above what is in front
+const LOOK = Math.tan(0.38); // from how high one looks down on the book: what stands further back comes out above what is in front
 /** How much of this one goes behind the other, or of the other behind this one. */
 function hides(a: Put, b: Put): number {
   const wide = Math.min(a.at[1], b.at[1]) - Math.max(a.at[0], b.at[0]);
