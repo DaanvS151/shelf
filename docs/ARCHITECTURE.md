@@ -375,6 +375,12 @@ titles, roughly 80,000 tokens. So it needn't search, and it can answer "somethin
 that I haven't read". A larger library is searched with a tool instead
 ([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)).
 
+What the catalogue has on just this question is easily overlooked in so long a text, so it stands beside
+the question as well (`pointers`): an unconfirmed spine with that title, a title that is on the wish list
+already, and the book that "the one with the dog and the mute boy" may be. That last one is looked for by
+the rarest words of the question in the descriptions, which don't stand in the catalogue. Preview and
+server are tested with the same `backend/tests/ai/pointers.json`.
+
 For more it has tools: the details of a book, the state of a series, and Open Library for books that
 aren't here.
 
@@ -389,7 +395,8 @@ has no number at all, it looks for whole titles of two words or more
 ([`lib/marked.ts`](../app/src/lib/marked.ts)).
 
 **The wish list** changes by such marks only. `[+Title | Author]` after a book that isn't here gives
-a button, `[!Title | Author]` puts it on the list and `[-Title | Author]` takes it off. The app
+a button (a volume that is missing from a series has that mark in the catalogue, to be copied),
+`[!Title | Author]` puts it on the list and `[-Title | Author]` takes it off. The app
 never makes that up from the words of an answer; without a mark there is a button at most.
 
 **Loans.** When you tell that you lent a book, the model writes `[b12 lent to Maria]`, and
@@ -435,8 +442,8 @@ lets them speak in turn, each with a verdict of their own. The app only gives th
 
 1. The first time a book comes up, each of them makes up their mind about it, alone. That is kept
    with the book.
-2. One answers the question, as a librarian on their own would: whoever is spoken to, whoever comes
-   from that book, or else whoever cares about it most and has had the word least.
+2. One answers the question, as a librarian on their own would: whoever is spoken to (and not whoever is told to be quiet), whoever comes
+   from that book, whoever has lived what "who of you has ever..." asks about, or else whoever cares about it most and has had the word least.
 3. The others hear that. Each says what they would say to it and how much they want to, from 0 to 5.
    Whoever wants to most gets the word, and the rest hear that in turn, until nobody wants to or five
    have spoken. A line that repeats what was said already is dropped.

@@ -10,6 +10,7 @@
 import { within, type Book, type Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
 import { keep, onForgetPerson } from './keep';
+import { withMark } from './marked';
 import { firstOf, ornamentsOn } from './ornaments';
 import { whatIs } from '../twin/decor/kinds';
 import { brief, capital } from './text';
@@ -101,7 +102,7 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
     const main = s.volumes.filter((v) => !v.extra);
     const at = s.volumes.find((v) => v.work === work.id);
     const { probably, missing: absent } = library.stock(s);
-    const missing = absent.map((v) => v.title);
+    const missing = absent.map((v) => withMark(v.title, library.writersOf(s, v)[0]));
     const perhaps = main.filter((v) => probably.has(v)).map((v) => v.title);
     return `Series: ${s.name}${at?.position ? `, number ${at.position}` : ''}. ${main.filter(heldIn).length} of ${main.length} are here${perhaps.length ? `; probably here too, not confirmed: ${perhaps.join(', ')}` : ''}${missing.length ? `; missing: ${missing.slice(0, 8).join(', ')}` : ''}.`;
   });
@@ -163,7 +164,7 @@ export function subject(library: Library, key?: string): Subject | undefined {
     const { have, probably, missing } = library.stock(series);
     const volume = (v: (typeof run)[number]) => {
       const held = heldIn(v);
-      return `${v.position ? `${v.position}. ` : ''}${v.title}${held ? ` [book:${held}]` : probably.has(v) ? ', PROBABLY HERE, not confirmed' : ', NOT HERE'}${library.reading(held ?? '')?.status === 'read' ? ', read' : ''}`;
+      return `${v.position ? `${v.position}. ` : ''}${held || probably.has(v) ? v.title : withMark(v.title, library.writersOf(series, v)[0])}${held ? ` [book:${held}]` : probably.has(v) ? ', PROBABLY HERE, not confirmed' : ', NOT HERE'}${library.reading(held ?? '')?.status === 'read' ? ', read' : ''}`;
     };
     return {
       key, title: series.name, line: have < run.length ? `${have} of ${run.length} on your shelves` : `All ${run.length} on your shelves`,

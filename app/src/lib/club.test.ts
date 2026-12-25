@@ -145,6 +145,10 @@ describe('who answers first', () => {
     expect(first('Is Twenty Thousand Leagues Under the Sea any good?')).toBe('nemo');
     expect(first('What do you think of Vimes?')).not.toBe('vimes');
   });
+  it('is who has lived what they ask about', () => {
+    for (const room of [club, [...club].reverse()]) expect(first('who of you has been in a submarine and whats it like', { room })).toBe('nemo');
+    expect(first('hush nemo, who of you has been in a submarine')).not.toBe('nemo');
+  });
   it('is who wants to talk about it most, and not the same one every time', () => {
     madeUp('dune', 'granny', { note: 'loves.', cares: 5 });
     expect(first('Any good?', { book: dune })).toBe('granny');

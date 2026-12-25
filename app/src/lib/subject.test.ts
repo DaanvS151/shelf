@@ -50,7 +50,7 @@ describe('what a question is about', () => {
   });
 
   it('can be anything else that has a page', () => {
-    expect(onScreen(library, 'series:s')).toContain('1. Dune [book:dune], read; 2. Dune Messiah, NOT HERE');
+    expect(onScreen(library, 'series:s')).toContain('1. Dune [book:dune], read; 2. Dune Messiah [+Dune Messiah | Frank Herbert], NOT HERE');
     expect(onScreen(library, 'author:fh')).toContain('On their shelves: Dune [book:dune]');
     expect(onScreen(library, 'shelf:top')).toContain('Also there: Wooden owl.');
     expect(onScreen(library, 'item:owl')).toContain('not a book: Wooden owl [item:owl]');

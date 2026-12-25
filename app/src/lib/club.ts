@@ -8,7 +8,7 @@
 import { api, type LibrarianEvent } from '../api';
 import type { Book, Library } from '../data/library';
 import { between, happened, madeUp, mindsOf, type Mind } from './bonds';
-import { calledIn, isForAll, isVote } from './called';
+import { asksTheirLife, calledIn, isForAll, isVote } from './called';
 import { missed } from './diary';
 import { asAnother } from './asthemselves';
 import { booksIn, withoutMarks } from './marked';
@@ -37,8 +37,8 @@ export interface Evening {
 
 const hash = (text: string) => [...text].reduce((sum, c) => (Math.imul(sum, 31) + c.codePointAt(0)!) >>> 0, 7);
 const wordsOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
-/** The ids in "Dune [book:…]" say nothing to them. */
-const plain = (text: string) => text.replace(/ \[(?:book|item|spine):[^\]]+\]/g, '');
+/** The ids in "Dune [book:…]" say nothing to them, and marks are not theirs to write. */
+const plain = (text: string) => text.replace(/ \[(?:(?:book|item|spine):|\+)[^\]]+\]/g, '');
 
 const UNKNOWN = "You don't know this book, beyond what the family's catalogue says of it.";
 
@@ -84,14 +84,14 @@ function makeUpMinds(book: Book, room: Persona[]): Promise<unknown> {
   );
 }
 
-/** Who answers the question: whoever was spoken to, or comes from that book, or else wants to talk about it most and has had the word least. */
+/** Who answers the question: whoever was spoken to, or comes from that book, or has lived what they ask about, or else wants to talk about it most and has had the word least. */
 export function opener({ question, room, past, book }: Pick<Evening, 'question' | 'room' | 'past' | 'book'>): Persona {
   const { to, about } = calledIn(question, room);
   if (to.length) return personaOf(to[0]);
   const topic = `${question}\n${book ? `${book.work.title} ${book.authors.map((a) => a.name).join(' ')}` : ''}`;
   const free = room.filter((p) => !about.includes(p.key));
   const there = free.filter((p) => p.key !== 'plain').length ? free.filter((p) => p.key !== 'plain') : room;
-  const own = there.find((p) => p.own?.test(topic) || p.tongue?.test(question));
+  const own = there.find((p) => p.own?.test(topic) || p.tongue?.test(question)) ?? (asksTheirLife(question) ? there.find((p) => p.knows?.test(question)) : undefined);
   if (own) return own;
   const minds = book ? mindsOf(book.work.id) : {};
   const lately = past.filter((e) => e.said.length).slice(-3);
