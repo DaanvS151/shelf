@@ -21,6 +21,7 @@ from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
 from shelf.domain.types import BookCandidate
 from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
+from shelf.metadata.covers import cover_link
 from shelf.metadata.isbn import publisher_of, to_isbn13
 from shelf.metadata.matching import (
     DERIVATIVE,
@@ -599,8 +600,8 @@ def _catalogued(
     }
     if candidate.publish_year:
         answer.setdefault("year", candidate.publish_year)
-    if candidate.cover_url:
-        answer["coverUrl"] = candidate.cover_url
+    if cover := cover_link(candidate):
+        answer["coverUrl"] = cover
     return answer
 
 
@@ -611,7 +612,8 @@ def _as_read(answer: dict[str, Any]) -> dict[str, Any]:
 
 def _numbered(answer: dict[str, Any], isbn13: str) -> dict[str, Any]:
     """The scanned number goes along with the book, and so into the library."""
-    return {**answer, "book": {**answer.get("book", _as_read(answer)), "isbn": isbn13}}
+    book = {**answer.get("book", _as_read(answer)), "isbn": isbn13}
+    return {**answer, "book": book, "coverUrl": cover_link(BookCandidate(**book), isbn13)}
 
 
 def _may_have(book: LensBook, isbn13: str) -> bool:

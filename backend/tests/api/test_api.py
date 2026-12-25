@@ -582,6 +582,14 @@ def test_who_looks_up_a_title_goes_before_the_photos(phone):
     assert phone.web.requests[-1].extensions.get("urgent")
 
 
+def test_the_cover_of_any_book_comes_through_the_server(phone):
+    (found,) = phone.client.get("/api/catalogue", params={"title": "Piranesi"}).json()
+    front = phone.client.get(found["coverUrl"])
+    assert (front.status_code, front.headers["content-type"]) == (200, "image/jpeg")
+    assert phone.client.get("/api/cover").status_code == 404
+    assert phone.client.get("/api/cover", params={"google": "../x"}).status_code == 422
+
+
 def test_a_picture_that_cannot_be_opened_is_explained(phone):
     for data in (b"not a picture", START.photo(ALL)[:300]):
         photo = {"photo": ("IMG_1.HEIC", data, "image/heic")}

@@ -305,7 +305,7 @@ async def test_a_book_on_the_wish_list(lens):
     (answer,) = await lens.check([seen("PIRANESI", "Susanna Clarke")], our_library())
     assert answer["verdict"] == "wished"
     assert "copies" not in answer
-    assert answer["coverUrl"].startswith("https://covers.openlibrary.org/")
+    assert answer["coverUrl"].startswith("/api/cover?ol=")
 
 
 async def test_a_new_book_comes_with_all_it_takes_to_add_it(lens):

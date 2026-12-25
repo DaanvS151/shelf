@@ -932,8 +932,8 @@ in once with a link or QR code that works one time, for 24 hours. The owner make
 What leaves the house:
 
 - titles, authors and ISBNs, to Open Library and Wikidata, and to Google Books when somebody looks up
-  a barcode or a title that Open Library may not have. The server asks for them, but covers in a
-  list of search results are fetched by the phone itself;
+  a barcode or a title that Open Library may not have, or a cover. The server asks for them, never
+  the phone;
 - photos, and questions together with the catalogue and what the librarians know about you, to the cloud model, but only when the local one
   doesn't answer;
 - with `web_search: true`, the ISBN of a scanned book that is in no catalogue, with the name of the

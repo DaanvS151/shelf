@@ -73,14 +73,13 @@ async function watch(context: BrowserContext, forgiven?: RegExp): Promise<string
     (route) => {
       const url = new URL(route.request().url());
       if (url.protocol === 'blob:' || url.protocol === 'data:') return route.continue();
-      if (url.host !== 'covers.openlibrary.org') note(`asked ${url.href}`);
-      return route.fulfill({ contentType: 'image/svg+xml', body: COVER });
+      note(`asked ${url.href}`); // covers too come through the server
+      return route.abort();
     },
   );
   return troubles;
 }
 
-const COVER = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#7a5"/></svg>';
 
 export async function signIn(context: BrowserContext, link: string) {
   const joined = await context.request.post('/api/join', { data: { link: link.split('#')[1], device: 'Test phone' } });

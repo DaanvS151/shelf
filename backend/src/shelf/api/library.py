@@ -6,9 +6,9 @@ import asyncio
 import gzip
 import logging
 import uuid
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.exc import OperationalError
@@ -16,7 +16,10 @@ from starlette.concurrency import run_in_threadpool
 
 from shelf.api.deps import COOKIE, RoomDep, ServicesDep, VisitorDep, stay_signed_in
 from shelf.db.models import TokenKind
+from shelf.imaging import encode_jpeg
 from shelf.metadata.base import BookQuery
+from shelf.metadata.covers import addresses, cover_link, fetch_cover
+from shelf.metadata.isbn import to_isbn13
 from shelf.services.atlas import atlas_for
 from shelf.services.history import copy_history
 from shelf.services.ops import apply_op
@@ -26,6 +29,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["library"])
 
 FOREVER = {"Cache-Control": "private, max-age=31536000, immutable"}
+A_MONTH = {"Cache-Control": "private, max-age=2592000"}
 WIDTHS = (96, 200, 400, 800, 1600)
 # Changes that bring in a book nobody has looked up yet.
 BRINGS_BOOKS = {"add_book", "correct", "wish"}
@@ -105,11 +109,28 @@ async def catalogue(
             "title": c.title,
             "authors": c.authors,
             "year": c.publish_year,
-            "coverUrl": c.cover_url,
+            "coverUrl": cover_link(c, query.isbn13),
             "raw": c.model_dump(mode="json", exclude_defaults=True),
         }
         for c in found
     ]
+
+
+@router.get("/cover")
+async def cover(
+    services: ServicesDep,
+    visitor: VisitorDep,
+    ol: int | None = None,
+    google: Annotated[str | None, Query(pattern=r"^[\w-]{1,40}$")] = None,
+    isbn: Annotated[list[str] | None, Query(max_length=3)] = None,
+) -> Response:
+    """The published cover of a book, whether it is ours or not, from whoever has it."""
+    numbers = [n for raw in isbn or [] if (n := to_isbn13(raw))]
+    image = await fetch_cover(services.http, addresses(ol, google, numbers))
+    if image is None:
+        raise HTTPException(404, "Nobody has a cover of this book")
+    data = await asyncio.to_thread(encode_jpeg, image, 88)
+    return Response(data, media_type="image/jpeg", headers=A_MONTH)
 
 
 @router.get("/history/{copy_id}")

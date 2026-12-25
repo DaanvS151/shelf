@@ -41,9 +41,9 @@ from shelf.db.models import (
     WorkAuthor,
 )
 from shelf.domain.types import BookCandidate, SeriesRef
-from shelf.imaging import load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
 from shelf.metadata.blurb import synopsis
+from shelf.metadata.covers import fetch_cover, google_cover
 from shelf.metadata.matching import author_similarity, same_title, same_work, title_similarity
 from shelf.metadata.openlibrary import (
     COVERS_URL,
@@ -62,7 +62,6 @@ logger = logging.getLogger(__name__)
 
 BATCH = 25
 PARALLEL = 6
-COVER_MAX_SIDE = 900
 COVER_WIDTHS = (96, 200, 400)
 SERIES_MAX_AGE = timedelta(days=60)
 # "Part of the series" also covers publishers' catalogues; those aren't something to complete.
@@ -80,6 +79,7 @@ class _Book:
     ol_key: str | None
     language: str | None
     publisher: str | None
+    isbn13: str | None
     has_description: bool
     has_cover: bool
     cover_url: str | None
@@ -156,14 +156,19 @@ class Enricher:
                 .limit(BATCH)
             ).all()
             printings = {
-                work_id: (language, publisher)
-                for work_id, language, publisher in db.execute(
-                    select(Edition.work_id, func.max(Edition.language), func.max(Edition.publisher))
+                work_id: (language, publisher, isbn13)
+                for work_id, language, publisher, isbn13 in db.execute(
+                    select(
+                        Edition.work_id,
+                        func.max(Edition.language),
+                        func.max(Edition.publisher),
+                        func.max(Edition.isbn13),
+                    )
                     .where(Edition.work_id.in_([w.id for w in works]))
                     .group_by(Edition.work_id)
                 )
             }
-            unknown = (None, None)
+            unknown = (None, None, None)
             return [
                 _Book(
                     work_id=w.id,
@@ -174,6 +179,7 @@ class Enricher:
                     ol_key=w.source_ids.get("openlibrary"),
                     language=printings.get(w.id, unknown)[0] or w.original_language,
                     publisher=printings.get(w.id, unknown)[1],
+                    isbn13=printings.get(w.id, unknown)[2],
                     has_description=about_in(w.description, [printings.get(w.id, unknown)[0]])
                     is not None,
                     has_cover=bool(w.cover_image),
@@ -295,17 +301,10 @@ class Enricher:
             urls += [book.cover_url.replace("-M.jpg", f"-{size}.jpg") for size in "LM"]
         for cover_id in record.cover_ids[:3] if record else []:
             urls += [cover_url_for_id(cover_id, size) for size in ("L", "M")]
-        for candidate in dict.fromkeys(urls):
-            try:
-                response = await self.client.get(candidate, timeout=20)
-            except httpx.HTTPError:
-                continue
-            if response.status_code != 200 or len(response.content) < 2000:
-                continue
-            image = await asyncio.to_thread(_as_cover, response.content)
-            if image is not None:
-                return await asyncio.to_thread(self._keep_cover, image)
-        return None
+        if book.isbn13:  # where Open Library has none, Google Books often does
+            urls.append(google_cover(book.isbn13))
+        image = await fetch_cover(self.client, urls)
+        return None if image is None else await asyncio.to_thread(self._keep_cover, image)
 
     def _keep_cover(self, image: np.ndarray) -> str:
         key = self.storage.put_image(FileKind.COVER, image)
@@ -521,17 +520,6 @@ def covers_like_ours(
         ranked.append((same_publisher, bool(same_language), our_title, edition.cover_ids[0]))
     ranked.sort(key=lambda r: r[:3], reverse=True)
     return list(dict.fromkeys(r[3] for r in ranked))
-
-
-def _as_cover(data: bytes) -> np.ndarray | None:
-    try:
-        image = load_image(data, max_side=COVER_MAX_SIDE)
-    except ValueError:
-        return None
-    height, width = image.shape[:2]
-    spread = float(image.std())
-    blank = spread < 6 or (spread < 12 and float(image.mean()) > 235)  # a title page, or nothing
-    return None if height < 120 or width < 60 or blank else image
 
 
 _SERIES_WORDS = {"series", "sequence", "saga", "trilogy", "cycle", "the", "books", "novels"}
