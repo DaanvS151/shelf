@@ -1,9 +1,10 @@
+import type { Someone } from '../recipe';
 /** How somebody stands, sits or runs. Angles in degrees: 0 hangs straight down, 90 points to the front (the right), 180 straight up. */
 export type Bend = [upper: number, lower: number];
 export type HandKind = 'open' | 'fist' | 'point' | 'flat';
 export type Spot = 'mouth' | 'lips' | 'chin' | 'eyes' | 'brow' | 'ear' | 'cheek';
 /** What one sees on the face. */
-export type Feels = (typeof FEELS)[number];
+export type Feels = NonNullable<Someone['feels']>;
 export type Reach = readonly [x: number, y: number];
 export interface Pose {
   /** The back, forwards. */
