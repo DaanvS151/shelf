@@ -555,6 +555,14 @@ test('without a live camera there is always a way to a photo', async ({ phone })
   expect(await press(take)).toBe(true); // it works on this phone
 });
 
+test('where the camera is refused it says so, and what to do', async ({ phone }) => {
+  await phone.addInitScript(() => void (navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'))));
+  await phone.reload();
+  await startScanning(phone);
+  await expect(phone.getByText('The camera is blocked for this page. Allow it in the settings of your browser, then open Shelf again.')).toBeVisible();
+  await expect(phone.getByText('Take a photo', { exact: true })).toBeVisible();
+});
+
 test('a browser that never answers about its camera is not waited for, and may still answer', async ({ phone }) => {
   await phone.addInitScript(() => {
     const canvas = document.createElement('canvas');

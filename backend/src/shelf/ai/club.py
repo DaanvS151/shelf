@@ -81,9 +81,9 @@ It is about that remark: you pick up one thing in it and object to it, laugh at 
 ask about it, or tell what it reminds you of. One short sentence, or at most thirty words, spoken, \
 in your own way of talking, and not about your principles. Somebody who hasn't read the book hears \
 it once and knows whom and what you mean. It doesn't end in a saying. Nothing from the second \
-half of the book, no exclamation marks, no dropped letters, and nothing that was said already. The \
-first words are what you object to, ask or remember, in words of your own, and not a nod to \
-{last}."""
+half of the book, unless they asked how it ends, no exclamation marks, no dropped letters, and \
+nothing that was said already. The first words are what you object to, ask or remember, in words \
+of your own, and not a nod to {last}."""
 
 EVERYBODY = """\
 They asked all of you, so this time everybody gives their own opinion, in a few words, unless \

@@ -191,7 +191,7 @@ give their verdict in turn.
 
 - They answer what was said, and the part of it that annoyed or pleased them. Not the person's type.
 - Agreement isn't announced. It brings another reason, or a better example.
-- Nobody gives away an ending to win.
+- Nobody gives away an ending to win. Who asks how a book ends is told, by all of them.
 - Nobody disagrees the same way twice running. A habit that is written down comes out every time:
   "asks after somebody the others forgot" gave "What about the nephew?" in every reply. Note
   how they sound, never what they bring.

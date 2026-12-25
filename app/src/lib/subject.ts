@@ -108,7 +108,7 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
   });
   const inside = copies.filter((c) => c.work !== work.id).map((c) => `It is in a collection: ${library.works.get(c.work)?.title}.`);
   const contents = copies.flatMap((c) => (c.work === work.id ? (c.contents ?? []) : [])).flatMap((id) => (id !== work.id && library.works.get(id)?.title) || []);
-  const first = state?.status === 'reading' ? 'Is it worth finishing?' : state?.status === 'read' ? 'Did you like it too?' : 'Would I like it?';
+  const first = state?.status === 'reading' ? 'Is it worth finishing?' : state?.status === 'read' ? 'What did you make of the ending?' : 'Would I like it?';
   return {
     key, book, title: work.title, line: book.byline,
     questions: ['What do you think of it?', first, 'What should I read after this?'],

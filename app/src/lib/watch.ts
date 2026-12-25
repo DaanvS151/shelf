@@ -48,9 +48,12 @@ const framed = () => {
   }
 };
 
+/** The preview in the Claude app of a phone, which keeps the camera and the microphone from it. */
+export const inClaudeApp = () => ('claude' in window || framed()) && /; wv\)|\bClaude\b/.test(navigator.userAgent);
+
 /** In the Claude app, on claude.ai in a browser, on the home screen, or just in a browser. */
 function inside(): string {
-  if ('claude' in window || framed()) return /; wv\)|\bClaude\b/.test(navigator.userAgent) ? 'the Claude app' : 'a page of claude.ai';
+  if ('claude' in window || framed()) return inClaudeApp() ? 'the Claude app' : 'a page of claude.ai';
   return matchMedia('(display-mode: standalone)').matches ? 'the home screen' : 'a browser';
 }
 

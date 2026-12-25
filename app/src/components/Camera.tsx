@@ -3,6 +3,8 @@ import { Flashlight, FlashlightOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { factsOf, missed, note } from '../lib/diary';
 import { photosIn } from '../lib/files';
+import { inClaudeApp } from '../lib/watch';
+import { CopyLink } from './CopyLine';
 
 export interface Camera {
   video: RefObject<HTMLVideoElement | null>;
@@ -28,6 +30,8 @@ const PATIENCE = 6;
  */
 let live = import.meta.env.MODE !== 'demo' && Boolean(navigator.mediaDevices?.getUserMedia);
 export const isLive = () => live;
+/** Somebody or something said no to it, which is more than that there is none. */
+let forbidden = false;
 void navigator.permissions
   ?.query({ name: 'camera' as PermissionName })
   .then(({ state }) => (live = state === 'granted' || (live && state !== 'denied')))
@@ -63,20 +67,24 @@ export function useCamera(): Camera {
           video.current.srcObject = found;
           await video.current.play().catch(missed('the picture of the camera'));
         }
+        forbidden = false;
         setState('on');
       } catch (error) {
         if (gone) return;
-        note('refused', { what: 'camera', why: factsOf(error).what });
+        clearTimeout(waited);
+        const why = factsOf(error).what;
+        note('refused', { what: 'camera', why });
+        forbidden = why === 'NotAllowedError';
         setState('none'); // refused, or there is no camera
       }
     };
     // The camera belongs to whoever is on screen; give it back when the app isn't.
     const onVisibility = () => (document.hidden ? close() : void open());
-    void open();
     const waited = setTimeout(() => {
       if (!stream.current && !gone && !document.hidden) note('refused', { what: 'camera', why: 'no answer', seconds: PATIENCE });
       setState((now) => (now === 'starting' ? 'none' : now));
     }, PATIENCE * 1000);
+    void open();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       gone = true;
@@ -193,13 +201,26 @@ export const PhotoButton = ({ className = 'button', label, children, ...input }:
   </label>
 );
 
+/** Where this page is found, for another browser. */
+const ADDRESS = import.meta.env.VITE_ADDRESS as string | undefined;
+
 /** For whoever presses the button and sees no camera. */
-export const NoCamera = ({ many = false }: { many?: boolean }) =>
-  !cameraWorks && (
-    <p className="hint">
-      Camera doesn't open? Take the {many ? 'photos' : 'photo'} with your camera app, then choose {many ? 'them' : 'it'} here.
-    </p>
+export function NoCamera({ many = false }: { many?: boolean }) {
+  if (ADDRESS && inClaudeApp())
+    return (
+      <p className="hint">
+        The Claude app doesn't let Shelf use the camera. It does work in Brave or Chrome. <CopyLink link={ADDRESS} then="Copied. Paste it into the address bar of Brave or Chrome" />
+      </p>
+    );
+  if (forbidden) return <p className="hint">The camera is blocked for this page. Allow it in the settings of your browser, then open Shelf again.</p>;
+  return (
+    !cameraWorks && (
+      <p className="hint">
+        Camera doesn't open? Take the {many ? 'photos' : 'photo'} with your camera app, then choose {many ? 'them' : 'it'} here.
+      </p>
+    )
   );
+}
 
 /** One shelf from side to side, as it should be in the photo. */
 export function GoodPhoto() {
