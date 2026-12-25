@@ -1,7 +1,7 @@
 /** From a recipe to paper: the place, and in it whoever and whatever the story needs. */
 import { blend, lightOf, shift } from './colour';
 import type { Outline, Ring } from './cut';
-import { dice, type Dice } from './draw';
+import { dice } from './draw';
 import { figureOf, HELD, KINDS, PAINT, TOGETHER, type Carried } from './figure/figure';
 import { TOGETHER_ALSO } from './figure/kinds';
 import { POSES } from './figure/pose';
