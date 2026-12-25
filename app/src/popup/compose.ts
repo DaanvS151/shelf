@@ -49,9 +49,16 @@ const HAS: Record<string, string[]> = {
   'greek house': ['couch'],
   camp: ['watchtower'],
   bridge: ['bridge'],
+  london: ['street lamp', 'clock tower', 'postbox'],
+  paris: ['street lamp'],
+  'under a window': ['ladder', 'balcony'],
+  allotment: ['scarecrow'],
+  ranch: ['windmill'],
+  'school yard': ['school'],
+  'japanese garden': ['pagoda'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'coast', 'island', 'sea', 'open sea']);
+const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea']);
 /** Where everybody stands or floats in front, with the water behind. */
 const SEAS = new Set(['sea', 'open sea', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
@@ -93,7 +100,8 @@ const HOME: Record<Side, number> = { left: -0.5, middle: 0, right: 0.5 };
 const standing = (layers: Layer[], row: Row): [number, number][] =>
   layers.filter((l) => l.z > row.z - 0.05 && l.z < Math.min(row.z + 0.2, 0.2)).flatMap((l) => l.cards.flatMap((c) => c.shapes.map(({ ring }): [number, number, number] => [Math.min(...ring.map(([x]) => x)), Math.max(...ring.map(([x]) => x)), Math.max(...ring.map(([, y]) => y))])))
     .filter(([a, b, high]) => high > 0.13 && b - a < 0.7).sort((a, b) => a[0] - b[0])
-    .reduce<[number, number][]>((all, [a, b]) => { const last = all.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else all.push([a, b]); return all; }, []);
+    .reduce<[number, number][]>((all, [a, b]) => { const last = all.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else all.push([a, b]); return all; }, [])
+    .flatMap(([a, b]): [number, number][] => { const [p, q] = row.clear ?? [2, 2]; return p >= b || q <= a ? [[a, b]] : ([[a, p], [q, b]] as [number, number][]).filter(([u, v]) => v > u); });
 
 /** Whoever or whatever has been put down: where, how high, and how bad it is when one doesn't see it (somebody: 1). */
 interface Put {
