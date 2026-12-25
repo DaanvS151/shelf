@@ -121,7 +121,7 @@ beforeEach(() => {
     return new Response(packed(path === './data/small.bin' ? books.map((id) => `spines/${id}`) : []));
   });
 });
-afterEach(() => void vi.useRealTimers());
+afterEach(() => (vi.useRealTimers(), void vi.restoreAllMocks()));
 
 /** Open the preview. Several can be open at the same time: tabs, or with another phone in between. */
 async function open() {
@@ -990,6 +990,13 @@ describe('what was looked up with the lens', () => {
     await there.handle(`/api/looks/${dune.id}`, { method: 'DELETE' });
     expect((await looks(there)).map((l) => l.titles)).toEqual([['emma']]);
     expect((await looks(here)).map((l) => l.titles)).toEqual([['emma']]);
+  });
+
+  it('counts the same question once, also when all of it is within one millisecond', async () => {
+    vi.spyOn(Date.prototype, 'toISOString').mockReturnValue(new Date().toISOString());
+    const page = await open();
+    for (const book of ['dune', 'emma', 'emma'] as const) await lookUp(page, book);
+    expect((await looks(page)).map((l) => l.titles)).toEqual([['emma'], ['dune']]);
   });
 
   it('waits on this phone for a line that fails, and an old answer deletes nothing', async () => {

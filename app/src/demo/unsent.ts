@@ -52,6 +52,13 @@ function unlike(a: Table = {}, b: Table = {}): [Table, Table] {
 }
 const named = (list: { id: string }[] = []): Table => Object.fromEntries(list.map((one) => [one.id, one]));
 
+/** What came to a list. Mostly the rest is the very same, and then its thousands of lines needn't be compared. */
+function added<T>(before: T[], now: T[]): T[] {
+  const [had, has] = [new Set(before), new Set(now)];
+  const gone = new Set(before.filter((one) => !has.has(one)).map(textOf));
+  return now.filter((one) => !had.has(one) && !(gone.size && gone.has(textOf(one))));
+}
+
 /** Two states of everything, with only what isn't the same in both. That puts the same on a third as the whole would. */
 export function apart(before: Changes, mine: Changes): Pick<Note, 'before' | 'mine'> {
   const [was, is]: [Changes, Changes] = [before, mine].map(({ saved, base }): Changes => ({ saved, base, lists: {}, scans: [], log: [] })) as [Changes, Changes];
@@ -61,8 +68,7 @@ export function apart(before: Changes, mine: Changes): Pick<Note, 'before' | 'mi
     if (Object.keys(b).length) is.lists[list] = b;
   }
   for (const key of ['scans', 'open'] as const) [was[key], is[key]] = unlike(named(before[key]), named(mine[key])).map((t) => Object.values(t)) as [never, never];
-  const log = new Set(before.log.map(textOf));
-  is.log = mine.log.filter((entry) => !log.has(textOf(entry)));
+  is.log = added(before.log, mine.log);
   is.events = unlike(before.events, mine.events)[1] as Changes['events'];
   was.events = Object.fromEntries(Object.entries(before.events ?? {}).filter(([copy]) => is.events![copy]));
   return { before: was, mine: is };

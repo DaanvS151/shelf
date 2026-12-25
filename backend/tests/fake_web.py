@@ -83,6 +83,13 @@ class FakeWeb:
     @staticmethod
     def _search(params: httpx.QueryParams) -> list[dict]:
         wanted = fold(params.get("title") or params.get("q") or "")
+
+        def fits(title: str, author: str) -> bool:
+            if fold(title) == wanted:
+                return True
+            words, name = set(wanted.split()), set(fold(title).split())  # a title and its writer
+            return "q" in params and name < words <= name | set(fold(author).split())
+
         return [
             {
                 "key": f"/works/OL{_number(title)}W",
@@ -93,7 +100,7 @@ class FakeWeb:
                 "first_publish_year": 1965,
             }
             for title, author in AUTHORS.items()
-            if fold(title) == wanted
+            if fits(title, author)
         ]
 
     @staticmethod

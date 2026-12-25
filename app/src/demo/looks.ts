@@ -33,7 +33,8 @@ let reading: Promise<Map<Id, Kept>> | undefined;
 const gone = new Set<Id>();
 const here = () =>
   (reading ??= (async () => new Map(((await soon(local.all<Kept>('look:').catch(() => []), 1500)) ?? []).map((look) => [look.id, look])))());
-const latest = (all: Map<Id, Kept>) => [...all.values()].sort((a, b) => b.at.localeCompare(a.at));
+/** The last one first, also of two within the same millisecond. */
+const latest = (all: Map<Id, Kept>) => [...all.values()].reverse().sort((a, b) => b.at.localeCompare(a.at));
 const picture = (text: string) => new Blob([Uint8Array.from(atob(text), (c) => c.charCodeAt(0))], { type: 'image/webp' });
 const titles = (books: Verdict[]) => books.map((b) => b.title).sort().join('\n');
 

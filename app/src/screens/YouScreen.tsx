@@ -1,18 +1,26 @@
 /** What the librarians know about you: every fact on its own, to change or to throw away, and how much you said about your books. */
 import { ChevronRight, Pencil, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Section, TopBar } from '../components/Bits';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import type { Memory } from '../data/types';
+import { onForgetPerson } from '../lib/keep';
 import { forget, known, memories, MEMORY_LENGTH, note, reword } from '../lib/memory';
 import { personaOf, useRoom } from '../lib/persona';
 import { tellThem } from '../lib/taste';
 import { capital, plural, when } from '../lib/text';
 
+/** What was half typed about themselves when they left this screen, for as long as the app is open. */
+let begun = '';
+onForgetPerson(() => void (begun = ''));
+
 /** A line to write in. `save` says why it can't be saved, if it can't. */
 function Line({ label, text: before = '', button, example, save, onDone }: { label: string; text?: string; button: string; example?: string; save: (text: string) => string | undefined; onDone?: () => void }) {
-  const [text, setText] = useState(before);
+  const [text, setText] = useState(before || begun);
+  useEffect(() => {
+    if (!before) begun = text;
+  }, [before, text]);
   const [refused, setRefused] = useState<string>();
   const send = () => {
     if (!text.trim()) return;

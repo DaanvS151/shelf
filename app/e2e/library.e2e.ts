@@ -54,6 +54,18 @@ test('a book is lent out, stands on the list, and comes back', async ({ phone })
   await expect(whereabouts(phone)).toContainText('Lent to the neighbours, today');
 });
 
+test('a very long name makes no page wider than the phone, and Undo stays within reach', async ({ phone }) => {
+  const { page } = await secondHobbit(phone); // with two copies the name is in their list as well
+  await phone.goto(page);
+  await phone.getByRole('button', { name: 'Lend' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Who is borrowing it?' });
+  await sheet.getByRole('textbox', { name: 'Name' }).fill('Zoë 😀 ' + 'x'.repeat(100));
+  await sheet.getByRole('button', { name: 'Lend' }).tap();
+  await expect(phone.getByRole('main')).toContainText('Lent to Zoë 😀');
+  expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBe(phone.viewportSize()!.width);
+  await expect(phone.getByRole('button', { name: 'Undo' })).toBeInViewport({ ratio: 1 });
+});
+
 test('from a bookcase to a shelf, a book and the ones beside it, and back to where you were', async ({ phone }) => {
   const { library } = await atHome(phone, 'Emma');
   const { id } = library.units[0];

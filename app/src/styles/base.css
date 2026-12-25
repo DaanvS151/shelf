@@ -370,7 +370,9 @@ select:focus {
 .empty h2 {
   font-size: 25px;
 }
-/* Titles as somebody typed or pasted them. */
+/* Titles and names as somebody typed or pasted them. */
+.where__away,
+.copies a,
 .empty h2,
 .sheet__panel h2,
 .stack > .button,
