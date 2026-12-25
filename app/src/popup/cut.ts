@@ -9,6 +9,8 @@ export interface Outline {
 }
 
 export const THICK = 0.007;
+/** Both halves go this far over the crease, or a dark line runs through everything that stands in the middle. */
+const OVERLAP = 0.0016;
 
 /** Corners of triangles: x y z and the direction they face, six numbers each. */
 export interface Halves {
@@ -39,18 +41,18 @@ export function cut(outlines: readonly Outline[], thick = THICK): Halves {
   const part = (corners: Corner[], side: 1 | -1): Corner[] =>
     corners.flatMap((a, n) => {
       const b = corners[(n + 1) % corners.length];
-      const [ina, inb] = [a[0] * side >= 0, b[0] * side >= 0];
+      const [ina, inb] = [a[0] * side >= -OVERLAP, b[0] * side >= -OVERLAP];
       const kept = ina ? [a] : [];
       if (ina !== inb) {
-        const t = a[0] / (a[0] - b[0]);
-        kept.push(a.map((v, i) => (i ? v + (b[i] - v) * t : 0)));
+        const t = (a[0] + OVERLAP * side) / (a[0] - b[0]);
+        kept.push(a.map((v, i) => v + (b[i] - v) * t));
       }
       return kept;
     });
   for (let n = 0; n < at.count; n += 3) {
     const three = [corner(n), corner(n + 1), corner(n + 2)];
     for (const [name, side] of [['left', -1], ['right', 1]] as const) {
-      const kept = three.every((c) => c[0] * side >= 0) ? three : three.some((c) => c[0] * side > 1e-6) ? part(three, side) : [];
+      const kept = three.every((c) => c[0] * side >= -OVERLAP) ? three : three.some((c) => c[0] * side > 1e-6) ? part(three, side) : [];
       for (let k = 2; k < kept.length; k++) halves[name].push(...kept[0], ...kept[k - 1], ...kept[k]);
     }
   }
