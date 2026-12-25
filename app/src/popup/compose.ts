@@ -188,8 +188,9 @@ export function compose(opening: Opening, seed: string): Scene {
       const flip = x > 0.05;
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring): Ring => ring.map(([a, b]) => [from + (flip ? -a : a) * size, y + b * size] as const);
+      // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
       return f.leaves.map(({ colour, shapes }, k) => ({
-        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + k * Math.min(0.0026, (TOGETHER.includes(who) ? 0.11 : 0.05) / f.leaves.length), thick: 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
+        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + k * Math.min(0.0026, (TOGETHER.includes(who) ? 0.11 : 0.05) / f.leaves.length) + (k ? 0.0022 : 0), thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
       }));
     }, 0.1);
   }
