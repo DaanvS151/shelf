@@ -62,6 +62,7 @@ class Preview:
     def start(self) -> None:
         with self.home.sessions() as db:
             self.library = build_snapshot(db, self.home.library, self.home.user)
+        self.library["generated"] = now()  # to the microsecond: a test makes two within a second
         (self.folder / "library.json").write_text(json.dumps(self.library, default=str))
         self.base = self.library["generated"]
 
