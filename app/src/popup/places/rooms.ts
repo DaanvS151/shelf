@@ -9,15 +9,6 @@ import { many, pick, rect, mirror, both, moved, flow, soft, turned, ribbon, boun
 
 // ---- What stands about in more than one of them ----
 
-/** What one sees through the window; when it snows, the land is white as well. */
-const view = (k: Tools, what: Parameters<Tools['outside']>[0]): Card[] => {
-  const cards = k.outside(what);
-  if (k.mood.weather !== 'snow') return cards;
-  // The hills far and near, the roofs of the village, the trees.
-  const WHITE: Record<number, [string, number]> = { 0.018: ['#dbe6ea', 0.75], 0.024: ['#e6eeee', 0.8], 0.033: ['#ffffff', 0.85], 0.04: ['#fafcfb', 0.9], 0.045: ['#dfe9e6', 0.5] };
-  return cards.map((c) => { const w = (what.land ?? 'hills') === 'hills' && WHITE[c.lift ?? 0]; return w ? { ...c, tone: { ...c.tone, top: blend(c.tone.top, w[0], w[1]), ...(c.tone.low && { low: blend(c.tone.low, w[0], w[1]) }) } } : c; });
-};
-
 /** A line that wanders, with a branch here and there: old plaster. */
 const crack = (d: Dice, x: number, y: number, long: number, way: number, wide = 0.007): Ring[] => {
   let [a, b, w] = [x, y, way];
@@ -133,7 +124,7 @@ const poor = room('in a poor room: bare cracked plaster, an iron bed, a little s
   return {
     layers: [
       stand(-0.6, [
-        ...view(k, { sun: [[0.05, 0.73], [0.14, 0.73]], land: 'none', half: 0.5, high: 0.96 }),
+        ...k.outside({ sun: [[0.05, 0.73], [0.14, 0.73]], land: 'none', half: 0.5, high: 0.96 }),
         // Not much of a view: a bare hill, and roofs of tin.
         card('#8c9a80', [hills(d, 0.5, 0.53, 0.58, 3)], 0.02, 0.4), card('#8a7a6a', [[[-0.06, 0.4], [0.09, 0.4], [0.09, 0.53], [-0.06, 0.56]], rect(0.15, 0.4, 0.32, 0.52), box(0.03, 0.5, 0.024, 0.12)], 0.028, 0.2), card('#a35e45', [[[-0.08, 0.555], [0.11, 0.525], [0.11, 0.543], [-0.08, 0.575]], [[0.13, 0.515], [0.34, 0.545], [0.34, 0.563], [0.13, 0.533]]], 0.034, 0.2), k.glows(k.lit ? '#ffd27a' : '#4a4640', [box(0.045, 0.48, 0.024, 0.028), box(0.2, 0.47, 0.024, 0.028)], 0.034, undefined, { thick: 0.002 }),
       ]),
@@ -207,7 +198,7 @@ const barn = room('inside a barn or a stable: great beams, a hay loft with a lad
   const swing = { how: 'rock', far: 0.05, takes: 4.2, about } as const;
   return {
     layers: [
-      stand(-0.6, [...view(k, { sun: [[-0.02, 0.58], [0.14, 0.58]], half: 0.51, high: 0.98, from: 0.2 }), { shapes: both([rect(0.5, 0, 0.9, 0.6)]).map((ring) => ({ ring })), tone: { top: mood.low, glow: mood.time === 'night' ? 0.3 : 0.9 }, lift: 0.002 }]),
+      stand(-0.6, [...k.outside({ sun: [[-0.02, 0.58], [0.14, 0.58]], half: 0.51, high: 0.98, from: 0.2 }), { shapes: both([rect(0.5, 0, 0.9, 0.6)]).map((ring) => ({ ring })), tone: { top: mood.low, glow: mood.time === 'night' ? 0.3 : 0.9 }, lift: 0.002 }]),
       stand(-0.5, [
         ...k.wall({ high, colour: wood, holes: [door, ...slits], pattern: 'planks', far: 0.14 }),
         card(beam, [band(high, -0.05, 0.014), { ring: rect(-HALF, 0.66, HALF, 0.71) }, rect(-0.575, 0, -0.525, 0.98), rect(0.525, 0, 0.575, 0.98), rect(-0.2, 0.004, -0.158, 0.66), rect(0.278, 0.004, 0.32, 0.66), ribbon([[-0.55, 0.42], [-0.3, 0.68]], 0.03), ribbon([[0.55, 0.42], [0.42, 0.68]], 0.03), ribbon([[0, 1.17], [0, 0.7]], 0.045)], 0.014, 0.08, { high: 2 }),
@@ -324,7 +315,7 @@ const countingHouse = room('in an old counting-house or a clerk’s office of th
   const rolls = many(20, (n): Point => [-0.755 + (n % 5) * 0.073, 0.6 + Math.floor(n / 5) * 0.077]);
   return {
     layers: [
-      stand(-0.6, [...view(k, { sun: [[-0.14, 0.87], [0.1, 0.87]], land: 'none', from: 0.56, half: 0.5 }), ...roofs(k, 0.6, 0.4, 'dome', -0.02)]),
+      stand(-0.6, [...k.outside({ sun: [[-0.14, 0.87], [0.1, 0.87]], land: 'none', from: 0.56, half: 0.5 }), ...roofs(k, 0.6, 0.4, 'dome', -0.02)]),
       stand(-0.5, [
         ...k.wall({ high: 1.06, colour: paint, holes: [window], pattern: 'none' }), ...k.panelling(0.46, wood, 12),
         card(shift(wood, 0.12), [frame(window, 6, 4, 0.011, 0.024)], 0.014), card(shift(wood, 0.04), [box(-0.03, 0.455, 0.58, 0.026), box(-0.03, 0.952, 0.56, 0.03)], 0.022), card(shift(wood, 0.14), [box(-0.03, 0.976, 0.6, 0.014)], 0.029),
@@ -463,7 +454,7 @@ const japanese = room('in a Japanese room: paper screens, straw mats, a low tabl
   return {
     layers: [
       stand(-0.6, [
-        ...view(k, { sun: [[-0.12, 0.6], [0.08, 0.62]], land: 'none', from: 0.3, half: 0.42, high: 0.86 }),
+        ...k.outside({ sun: [[-0.12, 0.6], [0.08, 0.62]], land: 'none', from: 0.3, half: 0.42, high: 0.86 }),
         // The garden: a far mountain, pines cut like clouds, a maple, a lantern of stone and steps across the pond.
         beyond(snowy ? '#cfdbe4' : '#8fa9b4', [[[-0.4, 0.3], [-0.2, 0.36], [-0.06, 0.52], [0.0, 0.52], [0.14, 0.38], [0.4, 0.3], [0.4, 0.1], [-0.4, 0.1]]], 0.018, 0.5), beyond('#f3f3ee', [[[-0.105, 0.47], [-0.06, 0.52], [0.0, 0.52], [0.05, 0.47], [0.02, 0.48], [-0.01, 0.462], [-0.04, 0.485], [-0.07, 0.465]]], 0.022, 0.2), beyond(snowy ? '#dfe8ea' : '#7f9f78', [hills(d, 0.4, 0.27, 0.34, 6)], 0.026, 0.3),
         beyond('#5a4438', [ribbon(flow([[-0.2, 0.14], [-0.17, 0.26], [-0.22, 0.36], [-0.17, 0.47]], 4), 0.022, 0.012), ribbon([[-0.2, 0.34], [-0.27, 0.38]], 0.011), ribbon([[0.2, 0.14], [0.215, 0.3]], 0.016, 0.01), ribbon([[0.21, 0.27], [0.16, 0.34]], 0.009, 0.005)], 0.031, 0.1), beyond(leafy, [cloudy(-0.16, 0.5, 0.065, 0.45), cloudy(-0.25, 0.41, 0.055, 0.42), cloudy(-0.13, 0.38, 0.045, 0.42), cloudy(-0.08, 0.23, 0.05, 0.6), cloudy(0.03, 0.215, 0.035, 0.6)], 0.036, 0.12), beyond(shift(leafy, 0.09), [cloudy(-0.17, 0.51, 0.042, 0.35), cloudy(-0.255, 0.418, 0.034, 0.35), cloudy(-0.09, 0.24, 0.03, 0.5)], 0.041, 0.1), beyond(red, [cloudy(0.21, 0.39, 0.08, 0.72), cloudy(0.14, 0.35, 0.045, 0.7), cloudy(0.26, 0.33, 0.045, 0.7)], 0.0365, 0.05), beyond(shift(red, 0.08), many(16, () => star(between(d, 0.12, 0.29), between(d, 0.31, 0.45), 0.013, 5, 0.45)), 0.0415, 0.03),
@@ -545,7 +536,7 @@ const towerStair = room('on a stone stair in a tower: steps along the wall, some
   const beam = ([x, y]: Point, lean: number): Ring => [[x - 0.016, y + 0.2], [x + 0.016, y + 0.2], [x + lean + 0.09, 0.02], [x + lean - 0.09, 0.02]];
   return {
     layers: [
-      stand(-0.6, view(k, { sun: [[0.29, 1.07], [0.31, 1.06]], land: 'none', half: 0.86, high: 1.12, from: 0.5 })),
+      stand(-0.6, k.outside({ sun: [[0.29, 1.07], [0.31, 1.06]], land: 'none', half: 0.86, high: 1.12, from: 0.5 })),
       stand(-0.5, [
         ...k.wall({ high, colour: stone, second: shift(stone, 0.05), holes: [...slits, gap], pattern: 'blocks', far: 0.1 }), card(shift(stone, -0.08), many(26, () => { const [x, y] = [between(d, -0.88, 0.8), between(d, 0.05, 0.82)]; return rect(x, y, x + 0.11, y + 0.05); }).filter((r) => slits.every((s) => { const [l, b, q, t] = bounds(s); return r[0][0] > q + 0.02 || r[1][0] < l - 0.02 || r[0][1] > t + 0.02 || r[2][1] < b - 0.02; })), 0.0105, 0.1, { thick: 0.003 }),
         card(pale, slits.map((s) => ({ ring: rect(bounds(s)[0] - 0.022, bounds(s)[1] - 0.024, bounds(s)[2] + 0.022, bounds(s)[3] + 0.026), holes: [s] })), 0.014, 0.08),
@@ -614,7 +605,7 @@ const bunkhouse = room('in a bunkhouse or a barrack: wooden bunks one above the 
   const boot = (x: number, s: number, way: number, lift: number, colour: string, n: number, y = 0): Card[] => k.piece(`boots${n}`, x, y, s, [[colour, lift, [soft([[-0.3, 0.02], [-0.28, 0.35], [-0.32, 0.95], [-0.05, 1.0], [0.05, 0.98], [0.06, 0.5], [0.2, 0.34], [0.52, 0.28], [0.6, 0.12], [0.56, 0.02]], 4)]], [shift(colour, -0.12), lift + 0.006, [rect(-0.3, 0, -0.08, 0.075), rect(-0.08, 0.03, 0.59, 0.075), ribbon(flow([[0.04, 0.5], [0.1, 0.4], [0.2, 0.36]], 3), 0.04, 0.02)]], [shift(colour, 0.1), lift + 0.0065, [ribbon([[-0.3, 0.94], [0.04, 0.93]], 0.06), ribbon(flow([[-0.2, 0.8], [-0.17, 0.5], [-0.2, 0.25]], 3), 0.05, 0.02)]]], { flip: way < 0 });
   return {
     layers: [
-      stand(-0.6, view(k, { sun: [[-0.04, 0.76], [0.05, 0.76]], half: 0.36, high: 0.94, from: 0.6 })),
+      stand(-0.6, k.outside({ sun: [[-0.04, 0.76], [0.05, 0.76]], half: 0.36, high: 0.94, from: 0.6 })),
       stand(-0.5, [
         ...k.wall({ high: 1.02, colour: wood, holes: [window], pattern: 'planks' }),
         card(shift(wood, 0.12), [frame(window, 2, 2, 0.013, 0.024), box(0, 0.532, 0.34, 0.018)], 0.014, 0.06), card(beam, [rect(-HALF, 0.965, HALF, 1.035), rect(-HALF, 0, HALF, 0.03), rect(-0.225, 0, -0.185, 0.99), rect(0.185, 0, 0.225, 0.99)], 0.022, 0.06),
@@ -895,7 +886,7 @@ const bookshop = room('in a bookshop: shelves to the ceiling, tables heaped with
   const top = (x: number, y: number, s: number, c: string, lift: number, part: string): Card[] => [card(c, [[[x - 0.05 * s, y], [x + 0.05 * s, y], [x + 0.046 * s, y + 0.13 * s], [x - 0.046 * s, y + 0.13 * s]]], lift, 0, { part }), card('#f3e8cd', [box(x, y + 0.075 * s, 0.06 * s, 0.026 * s), star(x, y + 0.045 * s, 0.017 * s)], lift + 0.0062, 0, { part, thick: 0.003 })];
   return {
     layers: [
-      stand(-0.6, [...view(k, { sun: [[-0.16, 0.8], [0.06, 0.82]], land: 'none', half: 0.68, high: 1.0, from: 0.5 }), ...roofs(k, 0.6, 0.66, 'dome', -0.14), ...street(k, 0.33, 0.66)]),
+      stand(-0.6, [...k.outside({ sun: [[-0.16, 0.8], [0.06, 0.82]], land: 'none', half: 0.68, high: 1.0, from: 0.5 }), ...roofs(k, 0.6, 0.66, 'dome', -0.14), ...street(k, 0.33, 0.66)]),
       stand(-0.5, [
         ...k.wall({ high: 1.06, colour: wall, holes: [pane, glass], pattern: 'none' }),
         // The window seen from inside, with the name of the shop the wrong way round.
@@ -946,7 +937,7 @@ const nightStudy = always('night', 'in a study late at night: one small lamp on 
   const lamplight = (c: string, much = 0.75) => ({ top: shift(blend(c, '#ffcf86', 0.18), 0.04), glow: much });
   return {
     layers: [
-      stand(-0.6, view(k, { sun: [[-0.44, 0.76], [-0.44, 0.76]], land: 'hills', half: 0.84, high: 1.0, from: 0.5 })),
+      stand(-0.6, k.outside({ sun: [[-0.44, 0.76], [-0.44, 0.76]], land: 'hills', half: 0.84, high: 1.0, from: 0.5 })),
       stand(-0.5, [
         ...k.wall({ high: 1.1, colour: wall, holes: [window], pattern: 'stripes' }), ...k.panelling(0.28, wood),
         card(pale, [{ ring: arch(-0.5, 0.385, 0.37, 0.58, 22), holes: [window] }], 0.014, 0.06), card(pale, [rect(-0.506, 0.42, -0.494, 0.918), rect(-0.65, 0.6, -0.35, 0.611), rect(-0.65, 0.755, -0.35, 0.764), box(-0.5, 0.37, 0.43, 0.022)], 0.0205, 0.05, { thick: 0.004 }),
@@ -998,7 +989,7 @@ const darkHall = room('in a great empty hall, nearly dark: columns, a floor of m
   const tall = [0.36, 0.55].map((x, n) => arch(x, 0.3 - n * 0.0, 0.085 + n * 0.02, 0.5 + n * 0.04, 14)).flatMap((w) => [w, mirror(w)]);
   return {
     layers: [
-      stand(-0.6, view(k, { sun: [[-0.36, 0.64], [0.36, 0.64]], land: 'none', half: 0.78, high: 1.0, from: 0.4 })),
+      stand(-0.6, k.outside({ sun: [[-0.36, 0.64], [0.36, 0.64]], land: 'none', half: 0.78, high: 1.0, from: 0.4 })),
       stand(-0.52, [
         ...k.wall({ high, colour: dark, holes: tall, pattern: 'blocks', far: 0.35 }), card(shift(stone, -0.05), tall.map((w) => ({ ring: grown(w, 0.018), holes: [w] })), 0.0125, 0.25), card(shift(stone, -0.1), tall.map((w) => { const [l, , r, t] = bounds(w); return ribbon([[(l + r) / 2, 0.3], [(l + r) / 2, t]], 0.007); }).concat(tall.flatMap((w) => { const [l, , r] = bounds(w); return [0.42, 0.55, 0.68].map((y) => rect(l, y, r, y + 0.006)); })), 0.0188, 0.2, { thick: 0.003 }),
         // The apse at the end, and the disc over the high chair.
@@ -1122,7 +1113,7 @@ const bathroom = room('in a bathroom: a bath on claw feet full of foam, soap bub
   const foam = (y: number, from: number, to: number, r: number, count: number): Ring[] => many(count, (_, t) => circle(from + (to - from) * t, y + between(d, -0.3, 0.5) * r, r * between(d, 0.75, 1.25), 14));
   return {
     layers: [
-      stand(-0.6, view(k, { sun: [[0.08, 0.88], [0.17, 0.88]], half: 0.42, from: 0.62, high: 1.0 })),
+      stand(-0.6, k.outside({ sun: [[0.08, 0.88], [0.17, 0.88]], half: 0.42, from: 0.62, high: 1.0 })),
       stand(-0.5, [
         ...k.wall({ high: 1.08, colour: paper, holes: [window], pattern: 'sprig', from: TILED + 0.05, edge: '#efe6d2' }),
         // Tiles as high as it splashes, with a band of another colour.
@@ -1194,7 +1185,7 @@ const studio = room('in the studio of a painter: a great slanting north window o
   const pot = (x: number, y: number, s: number, colour: string, lift: number, n: number): Card[] => k.piece(`pot${n}`, x, y, s, [['#b98a54', lift, [-0.28, -0.12, 0.04, 0.2, 0.3].map((a, m) => ribbon([[a * 0.5, 0.6], [a, 1.25 + (m % 3) * 0.16]], 0.05))], [PAINTS[n % 7], lift + 0.0062, [-0.28, 0.04, 0.3].map((a, m) => leaf(a * 1.0, 1.22 + ((m * 2) % 3) * 0.16, 0.26, Math.PI / 2 - a * 0.4, 0.28))], [PAINTS[(n + 2) % 7], lift + 0.0064, [-0.12, 0.2].map((a, m) => leaf(a, 1.38 + m * 0.14, 0.26, Math.PI / 2 - a * 0.4, 0.28))], [colour, lift + 0.0125, [turned(0, 0, [[0.3, 0], [0.33, 0.35], [0.28, 0.72], [0.32, 0.78]], 1, 3)]], [shift(colour, 0.12), lift + 0.0187, [turned(0, 0.42, [[0.33, 0], [0.31, 0.12]])]]]);
   return {
     layers: [
-      stand(-0.6, [...view(k, { sun: [[-0.24, 0.98], [0.22, 0.98]], land: 'none', half: 0.5, high: 1.1, from: 0.5 }), ...roofs(k, 0.52, 0.49, 'dome', 0.12)]),
+      stand(-0.6, [...k.outside({ sun: [[-0.24, 0.98], [0.22, 0.98]], land: 'none', half: 0.5, high: 1.1, from: 0.5 }), ...roofs(k, 0.52, 0.49, 'dome', 0.12)]),
       stand(-0.5, [
         ...k.wall({ high: (x) => 1.16 - 0.42 * Math.max(0, Math.abs(x) - 0.4), colour: wall, holes: [window], pattern: 'none' }),
         // Where the light comes from: iron and glass, half of it in the roof.
@@ -1261,7 +1252,7 @@ const tearoom = room('in a café or a tea room: round marble tables with bentwoo
   const globes: Point[] = [[-0.34, 0.86], [0.0, 0.86], [0.34, 0.86]];
   return {
     layers: [
-      stand(-0.6, [...view(k, { sun: [[-0.36, 0.84], [0.1, 0.84]], land: 'none', half: 0.86, high: 1.0, from: 0.5 }), ...roofs(k, 0.62, 0.84, 'spire', 0.06), ...street(k, 0.36, 0.84)]),
+      stand(-0.6, [...k.outside({ sun: [[-0.36, 0.84], [0.1, 0.84]], land: 'none', half: 0.86, high: 1.0, from: 0.5 }), ...roofs(k, 0.62, 0.84, 'spire', 0.06), ...street(k, 0.36, 0.84)]),
       stand(-0.5, [
         ...k.wall({ high: 1.08, colour: wall, holes: [glass, doorGlass], pattern: 'stripes' }), card(wood, [{ ring: rect(-0.57, 0.27, 0.35, 0.95), holes: [glass] }, { ring: rect(0.38, 0, 0.68, 0.95), holes: [doorGlass] }], 0.0085, 0.06), card(shift(wood, -0.07), [rect(-HALF, 0, 0.375, 0.26), rect(0.685, 0, HALF, 0.26)], 0.0088, 0.06), card(pale, [...many(6, (n) => ({ ring: rect(-0.9 + n * 0.21, 0.045, -0.72 + n * 0.21, 0.22), holes: [rect(-0.885 + n * 0.21, 0.06, -0.735 + n * 0.21, 0.205)] })), { ring: rect(0.71, 0.045, 0.9, 0.22), holes: [rect(0.725, 0.06, 0.885, 0.205)] }, rect(-HALF, 0.255, 0.375, 0.272), rect(0.685, 0.255, HALF, 0.272), rect(-0.12, 0.34, -0.1, 0.9), rect(-0.52, 0.74, 0.3, 0.752), { ring: rect(0.415, 0.02, 0.645, 0.9), holes: [doorGlass, rect(0.46, 0.06, 0.6, 0.23)] }, ...many(5, (n) => rect(-0.45 + n * 0.16, 0.752, -0.443 + n * 0.16, 0.9)).filter((_, n) => n !== 2)], 0.015, 0.05, { thick: 0.004 }), card(gold, [ribbon([[0.43, 0.46], [0.43, 0.56]], 0.012), ...[-0.545, 0.33].map((x) => circle(x, 0.27, 0.0, 6)).slice(2)], 0.0195, 0.03),
         // Half a curtain, as they have it: one sees the hats go by.
