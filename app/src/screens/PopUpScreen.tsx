@@ -9,6 +9,7 @@ import type { Item } from '../data/types';
 import { factsOf, missed, note as writeDown } from '../lib/diary';
 import { tick } from '../lib/hooks';
 import { keep } from '../lib/keep';
+import { printed } from '../lib/printed';
 import { recipeFor } from '../lib/popup';
 import { go, goBack, reducedMotion } from '../lib/router';
 import { hurry } from '../lib/sharp';
@@ -289,9 +290,6 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
     </main>
   );
 }
-
-/** Quotation marks as a printer sets them. */
-export const printed = (text: string) => text.replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(“])'/g, '$1‘').replace(/'/g, '’');
 
 /** Mostly it is there at once. Written for the first time it takes a while, and then that is said. */
 function Making() {
