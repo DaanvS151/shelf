@@ -460,6 +460,14 @@ For a vote everybody is asked at once, without the others' votes. On the screen 
 ([`lib/turns.ts`](../app/src/lib/turns.ts)): "Granny to Vimes: No." is an answer to Vimes, and hangs
 on his.
 
+**A tour of the shelves** ([`lib/tour.ts`](../app/src/lib/tour.ts)) is given by two of them, in the
+3D room. One question, to somebody who knows both, finds six books on those shelves that these two
+would really quarrel over (`PLAN`). At each of them one tells why they stopped there (`STOP`) and
+the other answers as in the club (`REPLY` with `ROUND`), each asked by themselves. The next book is
+made ready while you are at this one. The tour is kept, so it can be left and gone on with, and the
+books of the last tours aren't visited again soon. What each of them made of a book counts in the
+book club afterwards.
+
 **A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The phone
 keeps what was said and shows it again when you come back. What the model has to remember is only in
 the memory of the server. When that is gone the phone sends the last eight questions along with their

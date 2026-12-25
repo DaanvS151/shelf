@@ -57,6 +57,7 @@ const prompts: Prompts = {
   club: {
     mind: '{who}\n{book}{about} {{"feels"}}', reply: '{who}\nWith {others}.\n{regards}{since}{thought}{screen}{house}\n{talk}\n{everybody}{last}: "{remark}" {{"say"}}', vote: '{who} {others}{thought}{screen}{house} {talk} vote',
     after: 'Between them{since}{book}: {talk}', sitting: 'You are with {others}.', everybody: 'All of you.\n', thought: '\nAlone: {thought}', since: '\nBefore: {since}', screen: '\n({screen})', house: '\nHere: {house}', known: ' Known: {since}',
+    plan: '{one}: {first}\n{two}: {second}\n{regards}\n{books}{them} {{"stops": "{one}"}}', stop: '{who}\nWith {others}.{since}\n{talk}\n{book}{thought}{screen} {{"say"}}', round: 'Before {book}.\n', walk: 'The first.',
   },
 };
 
@@ -221,6 +222,9 @@ describe('the book club', () => {
   it('asks what they make of a book, for a vote, and what is left of a talk', () => {
     expect(clubWords(prompts, { what: 'mind', who: 'vimes', book: '"Dune"', about: 'Sand.' })).toMatch(/You are Vimes\.[^]*"Dune" What the family's catalogue says of it: Sand\. \{"feels"\}$/);
     expect(clubWords(prompts, { ...asked, what: 'vote' })).toMatch(/vote$/);
+    expect(clubWords(prompts, { what: 'plan', who: 'vimes', others: 'granny', books: '1. Dune' })).toMatch(/^Vimes: You are Vimes\.[^]*\nGranny: You are Granny\.[^]*Vimes on Granny: [^]*Granny on Vimes: [^]*\n1\. Dune \{"stops": "Vimes"\}$/);
+    expect(clubWords(prompts, { what: 'stop', who: 'vimes', others: 'granny', book: '"Dune"', thought: 'loves' })).toMatch(/With Granny\.\nThe first\.\n"Dune"\nAlone: loves \{"say"\}$/);
+    expect(clubWords(prompts, { ...asked, floor: 'round', book: '"Dune"' })).toContain('Before "Dune".\nVimes: "No."');
     expect(clubWords(prompts, { what: 'after', talk: 'T', book: '"Dune"', since: 'S' })).toBe('Between them Known: S, about "Dune": T');
   });
   it('reads the answer also when there is something around it', () => {

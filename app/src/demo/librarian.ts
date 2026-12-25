@@ -47,7 +47,7 @@ export interface Prompts {
   /** How somebody sounds. */
   heard: string;
   /** What the book club is asked (club.ts). */
-  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string; short?: string; quiet?: string; much?: string };
+  club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string; short?: string; quiet?: string; much?: string; /** The tour of the shelves (tour.ts). */ plan?: string; stop?: string; round?: string; walk?: string };
   /** What a librarian makes of your taste (taste.ts), and how each kind of mark is called there. */
   taste: { question: string; nothing: string; marks: [status: string, name: string, most: number][] };
   lens: string;
@@ -520,10 +520,10 @@ function tools(library: Library, numbers: Map<Id, number>) {
 }
 
 /** The manners of the house and who they are, for the book club too. */
-export const member = (prompts: Prompts, who: string, turn = 0) => {
-  const manners = prompts.personas[who]?.guest ? prompts.guestManners : prompts.manners;
-  return `${manners}\n\n# Who you are\n\n${briefing(prompts, who, turn).slice(manners.length + 2)}`;
-};
+const mannersOf = (prompts: Prompts, who: string) => (prompts.personas[who]?.guest ? prompts.guestManners : prompts.manners);
+/** Only who they are, for whoever has to judge them. */
+export const asPerson = (prompts: Prompts, who: string, turn = 0) => briefing(prompts, who, turn).slice(mannersOf(prompts, who).length + 2);
+export const member = (prompts: Prompts, who: string, turn = 0) => `${mannersOf(prompts, who)}\n\n# Who you are\n\n${asPerson(prompts, who, turn)}`;
 
 const from = <T>(list: T[], first: number) => [...list.slice(first % list.length), ...list.slice(0, first % list.length)];
 const NOTES = 3; // about their own book, with one question

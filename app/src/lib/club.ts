@@ -47,7 +47,7 @@ export const hash = (text: string) => {
 };
 const wordsOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 /** The ids in "Dune [book:…]" say nothing to them, and marks are not theirs to write. */
-const plain = (text: string) => text.replace(/ \[(?:(?:book|item|spine):|\+)[^\]]+\]/g, '');
+export const plain = (text: string) => text.replace(/ \[(?:(?:book|item|spine):|\+)[^\]]+\]/g, '');
 
 const UNKNOWN = "You don't know this book, beyond what the family's catalogue says of it.";
 
@@ -121,7 +121,7 @@ export function repeats(say: string, said: string[]): boolean {
 }
 
 /** Without their own name before it: that is put there by us. */
-const spoken = (value: unknown, who: Persona) => withoutMarks(wordsOf(value)).replace(new RegExp(`^${who.called}(?: to [^:]{1,30})?:\\s*`, 'i'), '').replace(/\s*\n+\s*/g, ' ');
+export const spoken = (value: unknown, who: Persona) => withoutMarks(wordsOf(value)).replace(new RegExp(`^${who.called}(?: to [^:]{1,30})?:\\s*`, 'i'), '').replace(/\s*\n+\s*/g, ' ');
 
 export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
   const { question, room, past, library, book, signal } = now;
@@ -219,7 +219,7 @@ export async function* evening(now: Evening): AsyncGenerator<LibrarianEvent> {
 }
 
 /** What two of them will still know of this talk next month: mostly nothing. */
-async function lasting(said: Turn[], room: Persona[], talk: string, book?: Book) {
+export async function lasting(said: Turn[], room: Persona[], talk: string, book?: Book) {
   const about = book && `"${book.work.title}"`;
   const { left } = await api.club({ what: 'after', book: about, talk, since: between(room.map((p) => p.key)) }).catch(() => ({ left: undefined }));
   if (!Array.isArray(left)) return;

@@ -10,6 +10,10 @@ talked a lot more (``MUCH``), or the bold ones would always win. Afterwards what
 two of them is written down (``AFTER``), and they know it the next time. So nobody has decided who
 agrees with whom: ``regards`` only says how it began between them.
 
+Two of them also take somebody past the shelves. First it is looked up which books those two would
+really quarrel over (``PLAN``). Before each of those one of them says why they stopped there
+(``STOP``), and from there on it goes as it does in the club (``REPLY`` with ``ROUND``).
+
 The app leads the talk (``app/src/lib/club.ts``) and asks for one thing at a time. The preview gives
 these same texts to Claude (``app/src/demo/club.ts``).
 """
@@ -173,6 +177,81 @@ Only what was really said, and nothing they know already."""
 KNOWN = """ What they remember already:
 {since}"""
 
+PLAN = """\
+Two people who look after a family's books take somebody of that family past one of the \
+bookcases. They stop at six books, and before each of them they disagree.
+
+# {one}
+
+{first}
+
+# {two}
+
+{second}
+
+# How they get on
+
+{regards}
+
+# The books on these shelves
+
+{books}{them}
+
+# Which six?
+
+Six that these two would really quarrel over, each going by what they look at first in a book and \
+by what they have lived through. Only books that you know well enough to say who does what in \
+them. Every quarrel is about something else: whether somebody in it did right, whether it could \
+happen like that, how it is told, whom it is unfair to, whether it is funny. {one} is for three \
+of them and {two} for the other three. Not two by the same writer, and not only the famous ones. \
+If they have read any of these, one or two of those, and for the rest books they haven't read.
+
+Answer as JSON and nothing else, the books in the order of the list:
+{{"stops": [{{"n": its number, "title": its title, "first": who takes it off the shelf, "{one}": \
+[feels, why], "{two}": [feels, why]}}]}}
+feels: "loves", "enjoys", "shrugs", "dislikes" or "loathes", and of one book never both for it or \
+both against it. why: what in the book does that to them, a person, a scene or a habit of the \
+writer, in at most twelve words. Nothing from the second half of a book."""
+
+STOP = """\
+{who}
+
+# This walk
+
+You and {others} look after a family's books, and you have known each other for years. Now the \
+two of you take somebody of that family past their own bookcase, and stop at a few books that you \
+don't agree about. How you treat {others}, never something to say aloud:
+{regards}{since}{them}
+
+# What was said before the last books
+
+{talk}
+
+# You
+
+Now you take {book} off the shelf, and they see it: the title needn't be said.{thought}{screen}
+
+Why did you stop here? Tell them one thing that somebody does in it, so plainly that whoever \
+hasn't read it sees it, and what you make of that. Two or three short sentences, at most forty \
+words, spoken to them in your own way of talking. {others} sees this differently and will say so \
+without your help. Your first words are about somebody in the book and what they do. That you love \
+it or can't stand it, they notice from how you tell it: you don't announce it. Nothing from the \
+second half of the book. No welcome, no "this one", no advice to read it, no exclamation marks, \
+no saying at the end, and it doesn't begin the way anybody began before.
+
+Answer as JSON and nothing else:
+{{"say": what you say}}"""
+
+# Instead of ``EVERYBODY``, for whoever goes past the shelves with somebody.
+ROUND = """\
+The two of you are taking them past their own bookcase, and stand before {book}. You disagree \
+about it, and they came to hear that. So this time you do have something to say, unless you have \
+been talked round. They stand beside you: say what somebody in the book does or how it is \
+written, and not only that you mind it.
+
+"""
+WALK = "(Nothing yet: this is the first.)"
+
 FLOOR = {"quiet": QUIET, "much": MUCH}
 SAMPLE = 90  # titles of the house, for somebody who would rather give them another book
 
@@ -180,7 +259,7 @@ SAMPLE = 90  # titles of the house, for somebody who would rather give them anot
 class Asked(BaseModel):
     """One thing the app wants to know of one of them, or of the talk as a whole."""
 
-    what: Literal["mind", "reply", "vote", "after"]
+    what: Literal["mind", "reply", "vote", "after", "plan", "stop"]
     who: str = Field("", max_length=20)
     others: str = Field("", max_length=120)
     book: str = Field("", max_length=400)
@@ -193,7 +272,10 @@ class Asked(BaseModel):
     screen: str = Field("", max_length=4000)
     house: bool = Field(False, description="Whether titles of the house go along")
     everybody: bool = Field(False, description="Whether the question was for all of them")
-    floor: Literal["quiet", "much"] | None = Field(None, description="Said little lately, or a lot")
+    floor: Literal["quiet", "much", "round"] | None = Field(
+        None, description="Said little lately, or a lot; or goes past the shelves with somebody"
+    )
+    books: str = Field("", max_length=40_000, description="What stands there, a numbered line each")
 
 
 def words(asked: Asked, house: Sequence[str] = (), them: str = "") -> str:
@@ -208,6 +290,17 @@ def words(asked: Asked, house: Sequence[str] = (), them: str = "") -> str:
         return AFTER.format(since=since, book=book, talk=asked.talk)
     who = company(asked.who)[0]
     turn = len(asked.talk)
+    if asked.what == "plan":
+        other = company(asked.others)[0]
+        return PLAN.format(
+            one=who.called,
+            two=other.called,
+            first=told(who, turn),
+            second=told(other, turn),
+            regards=f"- {regard(who, other)}\n- {regard(other, who)}",
+            books=asked.books,
+            them=part(THEM, them, "them"),
+        )
     member = f"{GUEST_MANNERS if who.book else MANNERS}\n\n# Who you are\n\n{told(who, turn)}"
     if asked.what == "mind":
         about = f" What the family's catalogue says of it: {asked.about}" if asked.about else ""
@@ -225,13 +318,18 @@ def words(asked: Asked, house: Sequence[str] = (), them: str = "") -> str:
     }
     if asked.what == "vote":
         return VOTE.format(**parts)
+    parts["regards"] = "\n".join(f"- {regard(who, other)}" for other in others)
+    parts["since"] = part(SINCE, asked.since, "since")
+    if asked.what == "stop":
+        return STOP.format(**parts | {"talk": asked.talk or WALK, "book": asked.book})
+    floor = (
+        ROUND.format(book=asked.book) if asked.floor == "round" else FLOOR.get(asked.floor or "")
+    )
     return REPLY.format(
         **parts,
-        regards="\n".join(f"- {regard(who, other)}" for other in others),
-        since=part(SINCE, asked.since, "since"),
         last=asked.last,
         remark=asked.remark,
-        everybody=EVERYBODY if asked.everybody else FLOOR.get(asked.floor or "", ""),
+        everybody=EVERYBODY if asked.everybody else floor,
     )
 
 

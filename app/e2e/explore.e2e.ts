@@ -110,6 +110,37 @@ test('what isn’t on the shelves can be asked about or wished for from the room
   await expect(phone.getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
 });
 
+test('two librarians show them round, and the tour waits for whoever does something else', async ({ phone }) => {
+  let n = 0;
+  await phone.route('**/api/club', async (route) => {
+    const { what, books = '', who } = route.request().postDataJSON() as { what: string; books?: string; who: string };
+    if (what === 'after') return route.fulfill({ json: { left: [] } });
+    if (what !== 'plan') return route.fulfill({ json: { say: `${who} says number ${++n}.`, wants: 1 } });
+    const [first, second] = books.split('\n').map((line, k) => ({ n: k + 1, title: '', first: 'Vimes', Vimes: ['loves', 'the dog'], Granny: ['dislikes', 'the hat'], line }));
+    return route.fulfill({ json: { stops: [first, second] } });
+  });
+  await phone.evaluate(() => localStorage.setItem('company', 'vimes,granny'));
+  await menu(phone, 'Explore');
+  await phone.getByRole('button', { name: 'Tour', exact: true }).tap({ timeout: 60_000 });
+  await phone.getByRole('button', { name: 'Start' }).tap();
+  const tour = phone.getByRole('region', { name: 'A tour of your shelves' });
+  const next = tour.getByRole('button', { name: /^(?:Next|Next book|Finish)$/ });
+  await expect(tour).toContainText('vimes says number 1.');
+  await expect(tour).toContainText('1/2');
+  expect(await misfits(phone)).toEqual([]);
+  await next.tap();
+  await expect(tour).toContainText('granny says number 2.');
+  await phone.goBack();
+  await expect(tour).toBeHidden();
+  await phone.getByRole('button', { name: 'Back to the tour' }).tap();
+  await expect(tour).toContainText('granny says number 2.');
+  await next.tap();
+  await expect(tour).toContainText('2/2');
+  await next.tap();
+  await next.tap();
+  await expect(tour).toContainText('That was the last one');
+});
+
 test('an ornament is found like a book: the room goes there, and it plays', async ({ phone }) => {
   test.slow();
   const { library } = await atHome(phone, 'Emma');

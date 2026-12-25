@@ -299,7 +299,7 @@ async def in_the_club(
     a talk has changed between them. The app leads the talk (``lib/club.ts``)."""
     house: list[str] = []
     them = ""
-    if asked.house or asked.what in ("reply", "vote"):
+    if asked.house or asked.what in ("reply", "vote", "plan", "stop"):
         edition = await asyncio.to_thread(room.current, visitor.library_id, visitor.user_id)
         house = edition.view.some_titles(club.SAMPLE, len(asked.talk)) if asked.house else []
         them = edition.view.about_them()

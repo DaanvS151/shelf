@@ -50,11 +50,33 @@ def test_an_opinion_is_made_alone():
     assert "Granny" not in text.replace(VIMES.character, "")
 
 
-@pytest.mark.parametrize("what", ["mind", "reply", "vote", "after"])
+@pytest.mark.parametrize("what", ["mind", "reply", "vote", "after", "plan", "stop"])
 def test_no_bracket_is_left_open(what):
     text = club.words(REPLY.model_copy(update={"what": what, "book": '"Dune"'}))
     assert not re.search(r"\{\w*\}|\{\{", text)
     assert not re.search(r"[\u2013\u2014]", text)
+
+
+def test_which_books_two_of_them_quarrel_over_is_asked_of_somebody_who_knows_both():
+    asked = club.Asked(what="plan", who="vimes", others="granny", books="1. Dune\n2. Emma")
+    text = club.words(asked, them="- Reads in bed")
+    assert VIMES.character in text and GRANNY.character in text
+    assert REGARDS["granny"]["vimes"] in text and REGARDS["vimes"]["granny"] in text
+    assert "1. Dune\n2. Emma" in text and "- Reads in bed" in text
+    assert '"Vimes": [feels, why], "Granny": [feels, why]' in text
+
+
+def test_before_a_book_on_the_shelves_one_tells_and_the_other_answers():
+    stop = club.Asked(
+        what="stop", who="vimes", others="granny", book='"Dune"', thought="You love it."
+    )
+    text = club.words(stop)
+    assert 'Now you take "Dune" off the shelf' in text and "You love it." in text
+    assert club.WALK in text and GRANNY.character not in text
+    assert club.WALK not in club.words(stop.model_copy(update={"talk": "Granny: No."}))
+    round_ = {"floor": "round", "book": '"Dune"'}
+    assert 'stand before "Dune"' in club.words(REPLY.model_copy(update=round_))
+    assert "stand before" not in club.words(REPLY)
 
 
 def test_whoever_answers_first_knows_who_else_is_there():
