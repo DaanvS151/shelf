@@ -246,7 +246,7 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
     const own = asked && c[0] === '*' ? blend(plain, shift(asked, (lightOf(plain) - lightOf(main)) * 0.9), 0.82) : shift(plain, 0, 0.88);
     const lamp = burns && !(asked && c[0] === '*') && lightOf(plain) > 0.78;
     return {
-      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * 0.0032, thick: 0.004, part, move,
+      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * 0.0032 + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, move,
       tone: lamp ? { top: blend(own, '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) },
     };
   }).map((card, k) => (burns && !k ? { ...card, shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: high > 0.3 ? 0.16 : 0.4, colour: '#ffc873' } } : card));

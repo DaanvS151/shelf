@@ -1,5 +1,5 @@
 /** The paper itself: its grain, its pale cut edge, and the light that comes through it. */
-import { CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Material, type Texture } from 'three';
+import { CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Material, ShaderChunk, type Texture } from 'three';
 import { dice } from './draw';
 import type { Card } from './scene';
 
@@ -123,6 +123,9 @@ vec3 moved(vec3 p) {
   return (uSheets[int(aSheet + 0.5)] * vec4(p, 1.0)).xyz;
 }`;
 
+/** Right beside a flame it doesn't get brighter any more, or a white beard burns out. */
+const LAMPS = ShaderChunk.lights_pars_begin.replaceAll('pow( lightDistance, decayExponent )', 'pow( max( lightDistance, 0.42 ), decayExponent )');
+
 type Shader = Parameters<Material['onBeforeCompile']>[0];
 const move = (shader: Shader, now: Now, more = '') => {
   Object.assign(shader.uniforms, { uSheets: now.sheets, uHops: now.hops, uTime: now.time, uOpen: now.open, uDark: now.dark });
@@ -146,6 +149,7 @@ varying vec4 vLow;`;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${passed}
 uniform float uDark;`)
+      .replace('#include <lights_pars_begin>', LAMPS)
       .replace('#include <map_fragment>', `#include <map_fragment>
       vec3 plain = diffuseColor.rgb;
       vec3 wash = mix(vLow.rgb, vTop, smoothstep(0.0, vCard.z, vCard.x));
