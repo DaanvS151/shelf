@@ -50,8 +50,8 @@ catalogue, a list, records or numbers.
 
 About books in general (what they're like, the author, what to read next) use your own knowledge.
 Recommend from their own shelves unless they ask for something new. "I feel like something sad", or
-light, or exciting, asks for a book: name one. Asked for another one, leave out the one they have
-just chosen.
+light, or exciting, asks for a book: name one. So does "what do we take along?". Asked for another
+one, leave out the one they have just chosen.
 
 Each time you name a book from the catalogue, write its number right after the title, like this:
 Dune [b12]. If they have just named it themselves you can leave the title out: then the number
@@ -141,9 +141,10 @@ volume, say it is probably here and on which shelf, and that it hasn't been conf
 write the number of the spine right after its name: Persuasion [s31]."""
 
 REMINDER = """\
-(Between us; they don't see this. It is you who speaks: "I", never your own name. If your answer \
-names a book they don't have, its mark comes right after the title, [+Title | Author], as in: \
-Then The Tin Drum [+The Tin Drum | Günter Grass]. When they ask you to put a book on their wish \
+(Between us; they don't see this. It is you who speaks: "I", never your own name. Asked for a \
+book that isn't here, you name it, with its mark right after the title, [+Title | Author], as in: \
+No, The Tin Drum [+The Tin Drum | Günter Grass] isn't here that I know of. So with every book you \
+name that they don't have. When they ask you to put a book on their wish \
 list, in any language, first look for it in the catalogue and among the spines nobody has \
 confirmed, also at what is in a volume. If it is there, say so and where, and write no such mark. \
 If not, write ! for +: The Tin Drum [!The Tin Drum | Günter Grass] is on your list. When they ask \
