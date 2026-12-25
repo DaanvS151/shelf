@@ -30,7 +30,7 @@ interface Prop {
   lamps?: readonly number[];
 }
 /** One of the things that are drawn already, as a part of the place: it stands on (x, y) and looks to the right, or with way -1 to the left. */
-function prop(p: Pile, name: string, x: number, y: number, high: number, { way = 1, level = 4, lean = 0, colour, move, without = [], lamps = [] }: Prop = {}) {
+export function prop(p: Pile, name: string, x: number, y: number, high: number, { way = 1, level = 4, lean = 0, colour, move, without = [], lamps = [] }: Prop = {}) {
   const [c, s] = [Math.cos(lean), Math.sin(lean)];
   DRAWN[name].art.forEach(([paper, shapes], k) => {
     if (without.includes(k)) return;
@@ -48,7 +48,7 @@ function prop(p: Pile, name: string, x: number, y: number, high: number, { way =
   });
 }
 /** Uprights with a rail on top: so thin that they need no edge. */
-function railing(p: Pile, from: number, to: number, y: number, high: number, step: number, level: number, colour = IRON, wide = 0.0035) {
+export function railing(p: Pile, from: number, to: number, y: number, high: number, step: number, level: number, colour = IRON, wide = 0.0035) {
   const n = Math.max(2, Math.round((to - from) / step));
   p.put(level, colour, [...count(n + 1, (k) => box(mix(from, to, k / n), y, wide, high)), box((from + to) / 2, y + high - wide, to - from + wide, wide * 1.8), box((from + to) / 2, y + high * 0.12, to - from, wide * 1.2)], { thick: 0.0015 });
 }
@@ -59,7 +59,7 @@ const paper = ({ mood }: Making, colour: string, far = 0.06) => mood.tone(mood.w
 
 const LONDON: Style = { walls: ['#b8925e', '#94503e', '#eadfc8', '#a87a52'], roofs: ['#4b5262'], trim: '#f5ecd8', doors: ['#27323f', '#7a2a2e', '#2b4a40', '#26262e'], tops: ['flat', 'mansard', 'flat'], pane: 'sash', bricks: 6, flowers: 0.3 };
 /** A plane tree in town: a pale trunk with patches, and an airy crown with little balls hanging from it. */
-function plane(p: Pile, x: number, high: number, green: string, level = 3) {
+export function plane(p: Pile, x: number, high: number, green: string, level = 3) {
   tree(p, x, 0, high, green, level);
   const { d } = p;
   p.put(level + 0.4, '#b5a07e', count(6, (n) => { const [a, b] = [x + (n % 2 ? 0.006 : -0.006), high * (0.05 + n * 0.055)]; return [[a - 0.006, b], [a + 0.005, b + 0.004], [a + 0.006, b + 0.02], [a - 0.004, b + 0.024]] as Spot[]; }), { thick: 0.003 });
@@ -190,7 +190,7 @@ function immeuble(p: Pile, x: number, wide: number, floors: number, floor: numbe
   return eaves + steep;
 }
 /** A little round table and a chair of cane, for on the pavement. */
-function terrace(p: Pile, x: number, high: number, way: number, colour: string, level = 4) {
+export function terrace(p: Pile, x: number, high: number, way: number, colour: string, level = 4) {
   const at = (all: readonly Spot[]): Ring => all.map(([u, v]) => [x + way * u * high, v * high]);
   p.put(level, IRON, [lathe(x, 0, [[high * 0.2, 0], [high * 0.2, high * 0.03], [high * 0.03, high * 0.08], [high * 0.03, high * 0.7]])]).put(level + 0.4, '#e9dfc8', [box(x, high * 0.69, high * 0.72, high * 0.05)]);
   p.put(level + 0.8, '#f8f1e0', [at([[-0.2, 0.74], [-0.06, 0.74], [-0.03, 0.86], [-0.23, 0.86]]), at([[-0.27, 0.735], [0.01, 0.735], [0.01, 0.752], [-0.27, 0.752]])]).put(level + 0.8, '#5f7f4c', [at([[0.09, 0.74], [0.21, 0.74], [0.21, 0.98], [0.17, 1.04], [0.17, 1.14], [0.13, 1.14], [0.13, 1.04], [0.09, 0.98]])]);
@@ -219,10 +219,23 @@ const paris: Place = {
     const [nx, stone] = [way * 0.06, '#e0c792'];
     const tall = both.flatMap((k) => [-1, 1].map((q) => ogive(nx + k * 0.082 + q * 0.021, 0.58, 0.026, 0.17)));
     const doors = [-0.082, 0, 0.082].map((k) => ogive(nx + k, 0.06, 0.05, 0.13));
+    // The roof and the thin spire behind the towers, and the arches that prop the nave.
+    const lead = '#7d8d98';
+    lady.put(-1, lead, [[[nx - 0.05, 0.5], [nx + 0.05, 0.5], [nx, 0.665]], lathe(nx, 0.6, [[0.019, 0], [0.019, 0.05], [0.0125, 0.062], [0.0125, 0.105], [0.015, 0.11], [0.004, 0.24], [0.004, 0.36]]), star(nx, 0.955, 0.013, 4, 0.3), ...both.flatMap((k) => [0.03, 0.07].map((a) => [[nx + k * (0.013 + a * 0.2), 0.7 - a], [nx + k * 0.024, 0.725 - a], [nx + k * (0.009 + a * 0.1), 0.725 - a]] as Ring))])
+      .put(-1, shift(stone, -0.12), [...both.flatMap((k) => [0.3, 0.42].map((y) => rope(line(8, (t) => [nx + k * (0.125 + 0.07 * t), y + 0.055 * Math.cos((t * Math.PI) / 2)] as [number, number]), 0.012))), ...both.flatMap((k) => [lathe(nx + k * 0.196, 0, [[0.013, 0], [0.013, 0.42], [0.009, 0.43], [0, 0.49]])])]);
     lady.put(0, '#4d4a52', [box(nx, 0.06, 0.25, 0.49), ...both.map((k) => box(nx + k * 0.082, 0.5, 0.08, 0.29))]).lit([...tall.filter(() => lady.home(0.5)), circle(nx, 0.44, 0.048, 24)], 1, '#ffbe62');
-    lady.put(2, stone, [{ ring: [[nx - 0.13, 0.05], [nx + 0.13, 0.05], [nx + 0.13, 0.8], [nx + 0.035, 0.8], [nx + 0.035, 0.56], [nx - 0.035, 0.56], [nx - 0.035, 0.8], [nx - 0.13, 0.8]], holes: [...tall, circle(nx, 0.44, 0.044, 26), ...doors, ...both.map((k) => ogive(nx + k * 0.083, 0.38, 0.036, 0.11))] }]);
-    lady.put(3, shift(stone, 0.09), [box(nx, 0.545, 0.275, 0.014), box(nx, 0.345, 0.275, 0.012), box(nx, 0.255, 0.275, 0.012), ...both.map((k) => box(nx + k * 0.083, 0.796, 0.105, 0.014)), ...[-0.128, -0.041, 0.041, 0.128].map((k) => box(nx + k, 0.05, 0.013, 0.5)), ...doors.map((h, n) => ({ ring: ogive(nx + (n - 1) * 0.082, 0.06, 0.068, 0.148), holes: [h] }))]);
-    lady.put(3, shift(stone, -0.17), [...count(15, (n) => arch(nx + (n - 7) * 0.0172, 0.275, 0.009, 0.05, 5)), ...count(17, (n) => box(nx + (n - 8) * 0.0155, 0.572, 0.0035, 0.035))], { thick: 0.0015 }).put(3.5, shift(stone, 0.05), [box(nx, 0.6, 0.262, 0.006), ...count(12, (n) => { const a = (n * Math.PI) / 6; return beam([nx + Math.cos(a) * 0.012, 0.44 + Math.sin(a) * 0.012], [nx + Math.cos(a) * 0.045, 0.44 + Math.sin(a) * 0.045], 0.0032); }), { ring: circle(nx, 0.44, 0.052, 26), holes: [circle(nx, 0.44, 0.044, 26)] }], { thick: 0.003 });
+    const pairs = both.map((k) => nx + k * 0.083);
+    const lancets = pairs.flatMap((x) => both.map((q) => ogive(x + q * 0.0125, 0.38, 0.019, 0.08)));
+    // Doors of dark wood with iron on them; boards in the windows of the bells.
+    lady.put(1.4, '#6d4436', doors.map((_, n) => box(nx + (n - 1) * 0.082, 0.06, 0.05, 0.075))).put(1.8, '#b98d4e', [...doors.flatMap((_, n) => both.map((q) => rope([[nx + (n - 1) * 0.082 + q * 0.004, 0.105], [nx + (n - 1) * 0.082 + q * 0.012, 0.116], [nx + (n - 1) * 0.082 + q * 0.021, 0.105]], 0.0028)))], { thick: 0.0015 }).put(1.4, '#8a7a68', tall.flatMap((_, n) => { const x = nx + both[Math.floor(n / 2)] * 0.082 + (n % 2 ? 1 : -1) * 0.021; return count(6, (r) => box(x, 0.592 + r * 0.021, 0.024, 0.0055)); }), { thick: 0.0015 });
+    lady.put(2, stone, [{ ring: [[nx - 0.13, 0.05], [nx + 0.13, 0.05], [nx + 0.13, 0.8], [nx + 0.035, 0.8], [nx + 0.035, 0.56], [nx - 0.035, 0.56], [nx - 0.035, 0.8], [nx - 0.13, 0.8]], holes: [...tall, circle(nx, 0.44, 0.044, 26), ...doors, ...lancets, ...pairs.map((x) => circle(x, 0.4755, 0.0095, 12))] }]);
+    // Buttresses, ledges, and three porches with an arch within an arch.
+    lady.put(3, shift(stone, 0.09), [box(nx, 0.545, 0.275, 0.014), box(nx, 0.345, 0.275, 0.012), box(nx, 0.255, 0.275, 0.012), ...both.map((k) => box(nx + k * 0.083, 0.796, 0.105, 0.014)), ...[-0.128, -0.041, 0.041, 0.128].map((k) => lathe(nx + k, 0.05, [[0.0105, 0], [0.0105, 0.13], [0.008, 0.14], [0.008, 0.33], [0.0065, 0.34], [0.0065, 0.5]])), ...[-0.124, -0.0405, 0.0405, 0.124].map((k) => box(nx + k, 0.555, 0.008, 0.245)), ...doors.map((h, n) => ({ ring: ogive(nx + (n - 1) * 0.082, 0.06, 0.068, 0.148), holes: [h] }))]);
+    lady.put(3.5, shift(stone, -0.1), doors.map((h, n) => ({ ring: ogive(nx + (n - 1) * 0.082, 0.06, 0.059, 0.14), holes: [h] })), { thick: 0.0015 }).put(1.6, shift(stone, -0.02), doors.map((_, n) => { const x = nx + (n - 1) * 0.082; return ogive(x, 0.135, 0.049, 0.053); })).put(2.4, shift(stone, 0.12), doors.flatMap((_, n) => { const x = nx + (n - 1) * 0.082; return [circle(x, 0.166, 0.0055, 9), ...[-0.012, -0.004, 0.004, 0.012].map((q) => box(x + q, 0.139, 0.0045, 0.011)), box(x, 0.06, 0.005, 0.075)]; }), { thick: 0.0015 });
+    // The kings in their row, a hand's breadth above the doors, and the railings high up.
+    lady.put(3, shift(stone, -0.2), [...count(15, (n) => arch(nx + (n - 7) * 0.0172, 0.275, 0.0125, 0.056, 6)), ...count(17, (n) => box(nx + (n - 8) * 0.0155, 0.572, 0.0035, 0.035))], { thick: 0.0015 }).put(3.4, shift(stone, 0.06), count(15, (n) => { const x = nx + (n - 7) * 0.0172; return lathe(x, 0.275, [[0.0048, 0], [0.0036, 0.02], [0.0046, 0.029], [0.0015, 0.0325], [0.0031, 0.037], [0.0024, 0.042], [0, 0.044]]); }), { thick: 0.0015 });
+    lady.put(3.5, shift(stone, 0.05), [box(nx, 0.6, 0.262, 0.006), ...count(12, (n) => { const a = (n * Math.PI) / 6; return beam([nx + Math.cos(a) * 0.012, 0.44 + Math.sin(a) * 0.012], [nx + Math.cos(a) * 0.045, 0.44 + Math.sin(a) * 0.045], 0.003); }), { ring: circle(nx, 0.44, 0.052, 26), holes: [circle(nx, 0.44, 0.044, 26)] }, { ring: circle(nx, 0.44, 0.0265, 22), holes: [circle(nx, 0.44, 0.0235, 22)] }, { ring: circle(nx, 0.44, 0.011, 14), holes: [circle(nx, 0.44, 0.0065, 12)] }], { thick: 0.003 });
+    lady.put(4, shift(stone, 0.13), [{ ring: circle(nx, 0.44, 0.0555, 28), holes: [circle(nx, 0.44, 0.0505, 28)] }, ...pairs.map((x) => ({ ring: ogive(x, 0.37, 0.056, 0.136), holes: [ogive(x, 0.378, 0.0465, 0.12)] })), ...pairs.flatMap((x) => [box(x, 0.838, 0.1, 0.005), ...count(9, (n) => box(x + (n - 4) * 0.0112, 0.81, 0.0034, 0.03)), ...both.map((q) => lathe(x + q * 0.047, 0.8, [[0.0062, 0], [0.0062, 0.035], [0.0025, 0.048], [0, 0.072]]))]), ...both.flatMap((k) => [0.79, 0.548].map((y) => [[nx + k * 0.128, y], [nx + k * 0.152, y + 0.007], [nx + k * 0.152, y + 0.012], [nx + k * 0.128, y + 0.011]] as Ring))], { thick: 0.003 });
     for (const x of [-0.2, -0.12, 0.1, 0.19]) lady.put(6, '#7f9560', [bush(d, nx + x, 0.09, between(d, 0.05, 0.07), 8)]);
     const rear = new Pile(making, 0.28);
     const row = (p: Pile, from: number, to: number, w: number, floors: number, floor: number, cafe = '') => { const n = Math.max(1, Math.round((to - from) / w)); count(n, (k) => immeuble(p, mix(from, to, (k + 0.5) / n), (to - from) / n - 0.003, floors, floor * between(d, 0.96, 1.04), { cafe })); };
@@ -242,7 +255,8 @@ const paris: Place = {
     return {
       layers: [heaven(making, { clouds: mood.weather === 'clear' ? 2 : 4 }), roofs.layer(-0.53), lady.layer(-0.47), rear.layer(-0.35, 81, -1), main.layer(-0.16, 76, -1), walk.layer(-0.1, 80, -1), edge.layer(0.52)],
       ground: ground(mood, '#b3a892', '#a39a8a', 0.4, 'stones', false, [...pavements(mood, [-0.2, 0.2], [-0.58, 0.58], -0.32, '#ddd0b2'), ...pools(mood, [[-way * 0.27, -0.06], [way * 0.7, 0.02]], 0.26)]),
-      rows: rows({ back: { z: -0.2 }, middle: { z: -0.02 }, air: { on: () => 0.95 } }),
+      // What is tall and far, like the Eiffel tower, looks over the roofs beside Notre-Dame.
+      rows: rows({ back: { z: -0.42, on: () => 0.34, tall: 0.3, taken: [[-1, -0.62], [nx - 0.24, nx + 0.24], [0.62, 1]] }, middle: { z: -0.02 }, air: { on: () => 0.95 } }),
       fire: glow(mood, 0, 0.42, 0.08, 0.44),
     };
   },
@@ -1026,8 +1040,13 @@ const dryPlain = wild.outside({
     if (mood.weather === 'clear') sky.cards.push(...([[-s * 0.36, 1.06, 0.4], [s * 0.44, 0.52, 0.5], [-s * 0.6, 0.44, 0.34]] as const).map(([x, y, w], n) => card(heap(d, x, y, w, w * 0.07, 9), mood.tone('#fff6e8', 0.35, { high: 1.2 }), 0.03 + n * 0.004, { part: `thin${n}`, thick: 0.003, move: { how: 'drift', far: 0.02, takes: 24 + n * 6, after: n * 6 } })));
     const curl = (x: number, wide: number, high: number, way: number): Outline => ({ ring: [[x - wide / 2, 0], ...line(9, (t) => [x + (t - 0.5) * wide, high * (0.42 + 0.58 * (way > 0 ? t : 1 - t) ** 2) + 0.004 * Math.sin(t * 21)] as Point), [x + wide / 2, 0]] });
     const bone = '#c9bba6';
-    const branch = (x: number, y: number, k: number, w: number): Outline[] => [strip([[x, y], [x + s * 0.09 * k, y + 0.16 * k], [x + s * 0.05 * k, y + 0.34 * k], [x + s * 0.13 * k, y + 0.5 * k]], w, w * 0.4), strip([[x + s * 0.07 * k, y + 0.22 * k], [x - s * 0.06 * k, y + 0.36 * k], [x - s * 0.1 * k, y + 0.5 * k]], w * 0.55, w * 0.2), strip([[x + s * 0.06 * k, y + 0.36 * k], [x + s * 0.19 * k, y + 0.42 * k], [x + s * 0.24 * k, y + 0.54 * k]], w * 0.42, w * 0.16), strip([[x - s * 0.05 * k, y + 0.34 * k], [x - s * 0.17 * k, y + 0.4 * k]], w * 0.3, w * 0.12), strip([[x + s * 0.08 * k, y + 0.12 * k], [x + s * 0.2 * k, y + 0.2 * k], [x + s * 0.24 * k, y + 0.3 * k]], w * 0.4, w * 0.14)];
-    const tree0 = -s * 0.74;
+    // It leans away over the edge of the page; what broke off lies at its foot, lower than anybody's knees.
+    const branch = (x: number, y: number, k: number, w: number): Outline[] => { const at = (all: readonly Spot[]): Point[] => all.map(([a, b]) => [x - s * a * k, y + b * k]); return [
+      strip(at([[0, 0], [-0.008, 0.1], [0.022, 0.21], [0.012, 0.31], [0.05, 0.43]]), w, w * 0.3), strip(at([[0.02, 0.19], [-0.035, 0.27], [-0.03, 0.34], [-0.052, 0.4]]), w * 0.5, w * 0.18), strip(at([[0.018, 0.23], [0.075, 0.29], [0.085, 0.36]]), w * 0.42, w * 0.16), strip(at([[-0.005, 0.12], [0.05, 0.16], [0.09, 0.225]]), w * 0.42, w * 0.15), strip(at([[-0.032, 0.32], [-0.012, 0.38]]), w * 0.2, w * 0.1),
+      strip(at([[-0.05, 0.012], [-0.15, 0.03], [-0.25, 0.022], [-0.37, 0.034]]), w * 0.62, w * 0.24), strip(at([[-0.17, 0.028], [-0.215, 0.07], [-0.26, 0.082]]), w * 0.32, w * 0.12), strip(at([[-0.26, 0.026], [-0.3, 0.058]]), w * 0.24, w * 0.1), strip(at([[-0.1, 0.022], [-0.085, 0.06]]), w * 0.24, w * 0.1),
+    ]; };
+    // At the very edge and leaning away, or it grows out of the head of whoever stands there like antlers.
+    const tree0 = -s * 0.86;
     return {
       layers: [
         sky,
@@ -1036,7 +1055,7 @@ const dryPlain = wild.outside({
         upright(-0.42, [card(land((x) => 0.055 + 0.012 * Math.abs(Math.sin(x * 17)) + 0.006 * Math.sin(x * 41)), mood.tone(blend(salt, '#fffdf6', 0.4), 0.3, { high: 0.08 }), 0)]),
         // One dead tree, bleached like bone.
         upright(-0.05, [
-          card([...branch(tree0, 0, 1.15, 0.05), { ring: [[tree0 - 0.08, 0], [tree0 - 0.026, 0.035], [tree0 + 0.026, 0.035], [tree0 + 0.075, 0]] }], mood.bare(bone, 0.06), 0.004, { part: 'tree' }), card(branch(tree0 - 0.004, 0.02, 1.1, 0.014).slice(0, 2), mood.bare(blend(bone, '#fffaf0', 0.5), 0.06), 0.008, { part: 'tree', thick: 0.003 }),
+          card([...branch(tree0, 0, 1.15, 0.05), { ring: [[tree0 - 0.08, 0], [tree0 - 0.026, 0.035], [tree0 + 0.026, 0.035], [tree0 + 0.075, 0]] }], mood.bare(bone, 0.06), 0.004, { part: 'tree' }), card([0, 1, 5].map((n) => branch(tree0 - 0.004, 0.012, 1.12, 0.014)[n]), mood.bare(blend(bone, '#fffaf0', 0.5), 0.06), 0.008, { part: 'tree', thick: 0.003 }),
           card([curl(tree0 - 0.13, 0.11, 0.028, -1), curl(tree0 + 0.12, 0.12, 0.032, 1), curl(s * 0.82, 0.16, 0.04, 1), curl(s * 0.68, 0.11, 0.028, -1)], mood.bare(blend(salt, '#b59c80', 0.24), 0.06), 0.014),
         ]),
         sheet(0.5, [
@@ -1686,7 +1705,7 @@ function settled(layers: Layer[]): Layer[] {
     return { ...layer, cards: layer.cards.map((c) => cards.get(c)!) };
   });
 }
-const finished = (place: Place): Place => ({ ...place, make: (making) => { const made = place.make(making); return { ...made, layers: settled(made.layers) }; } });
+export const finished = (place: Place): Place => ({ ...place, make: (making) => { const made = place.make(making); return { ...made, layers: settled(made.layers) }; } });
 
 export const ABROAD: Record<string, Place> = Object.fromEntries(Object.entries({
   london, paris, 'cape town': capeTown, township, 'indian street': indianStreet, capitol, 'japanese garden': japaneseGarden, 'mountain village': mountainVillage,
