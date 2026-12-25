@@ -19,7 +19,7 @@ import { subject } from './subject';
 import { inOne, type Turn } from './turns';
 
 const STOPS = 6;
-const FEWEST = 12; // books on the shelves, or there is nothing to choose
+const FEWEST = 6; // books on the shelves, or there is nothing to choose
 const LISTED = 220; // titles they choose from
 const REMEMBERED = 60; // books of earlier tours, which aren't visited again soon
 /** What somebody must want to say, to answer once more: the longer it gets, the more. */
