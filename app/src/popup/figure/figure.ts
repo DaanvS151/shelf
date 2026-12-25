@@ -13,6 +13,7 @@ import { dress as dressHead, face, HATS, headPapers, ON_FACE, type Head } from '
 import { HELD, TOOLS, type Held } from './held';
 import { KINDS, kindOf } from './kinds';
 import { POSES, type Pose, type Spot } from './pose';
+import { INK } from './stands';
 import { boxOf, edged, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
 import { HORSES } from './rides';
 import { JOINED, type Cut } from './joined';
@@ -35,7 +36,7 @@ export interface Told {
 export type Carried = { of: `#${string}`; ring: Ring; holes?: Ring[] }[];
 export interface Figure {
   /** 600 is as high as they stand; 0,0 is between the feet on the ground, y goes up. */
-  leaves: { colour: string; shapes: Outline[]; /** How far it lies in front of the first one, in the measures of the book. */ up: number }[];
+  leaves: { colour: string; shapes: Outline[]; /** How far it lies in front of the first one, in the measures of the book. */ up: number; /** Letters: the middle of them, about which they are turned back when the whole figure is turned round. */ reads?: number }[];
   wide: number;
   left: number;
   top: number;
@@ -78,8 +79,9 @@ const leavesOf = (pieces: Piece[], deep: number, back = PAPER): Figure['leaves']
   const at = (ring: Ring): Ring => ring.map(([x, y]) => [x, -y] as const);
   const all = sheetsOf(pieces);
   const step = Math.min(STEP, deep / Math.max(...all.map((l) => l.up)));
-  return all.map(({ of, up, shapes }, n) => ({ colour: of === 'back' ? back : of, up: n ? 0.0022 + up * step : 0, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })) }));
+  return all.map(({ of, up, shapes }, n) => ({ colour: of === 'back' ? back : of, up: n ? 0.0022 + up * step : 0, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), ...(of === INK && { reads: middleOf(shapes.map((s) => s.ring)) }) }));
 };
+const middleOf = (rings: Ring[]): number => { const xs = rings.flatMap((r) => r.map(([x]) => x)); return (Math.min(...xs) + Math.max(...xs)) / 2; };
 function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried): Cut {
   const said = (told.looks ?? []).map((l) => LOOKS.find((w) => w.toLowerCase() === l.toLowerCase()) ?? l.toLowerCase());
   const k = kindOf(kind, said);
@@ -308,6 +310,8 @@ function pedestal(pieces: Piece[], ground: number): number {
   return 150;
 }
 const moved = (ring: Ring, t: Turn): Ring => turned(ring.map(([x, y]) => ({ x, y })), t).map(({ x, y }) => [x, y] as const);
+/** At attention, with a spear in the hand on our side. */
+const ON_GUARD: Pose = { feels: 'stern', lean: -2, near: [-9, -2], far: [16, 26], legs: [[-3, -5], [8, 2]], hands: ['fist', 'open'], own: true, hand: 'near' };
 /** Several people on one card: who, how far to the side, and what they do. */
 const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boolean; told?: Told }[]> = {
   crowd: [
@@ -349,13 +353,42 @@ const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boole
     { kind: 'boy', x: -130, y: 22, told: { does: 'waving', looks: ['jersey', 'curls'] } }, { kind: 'girl', x: 112, y: 26, flip: true, told: { does: 'arms up', looks: ['dress', 'loose hair'] } },
     { kind: 'girl', x: -246, told: { does: 'walking', looks: ['plaits', 'dress'] } }, { kind: 'girl', x: -14, told: { does: 'talking', looks: ['bob', 'dress'] } }, { kind: 'boy', x: 236, flip: true, told: { does: 'running', looks: ['cap', 'braces'] } },
   ],
+  'indian crowd': [
+    { kind: 'man', x: -136, y: 26, told: { looks: ['kurta', 'turban', 'beard', 'black hair'], colour: 'orange', skin: 'brown' } }, { kind: 'woman', x: -22, y: 30, flip: true, told: { looks: ['sari', 'bun', 'black hair'], colour: 'pink', skin: 'brown' } }, { kind: 'man', x: 112, y: 26, flip: true, told: { looks: ['kurta', 'moustache', 'short hair', 'black hair'], colour: 'teal', skin: 'brown' } },
+    { kind: 'old man', x: -236, y: 0, told: { looks: ['kurta', 'turban', 'long beard', 'white hair'], colour: 'white', skin: 'brown', holds: 'walking stick' } }, { kind: 'boy', x: -84, y: -4, told: { looks: ['kurta', 'short hair', 'black hair'], colour: 'blue', skin: 'brown', does: 'waving' } }, { kind: 'woman', x: 42, y: 0, told: { looks: ['sari', 'low bun', 'black hair'], colour: 'purple', skin: 'brown', holds: 'basket', does: 'standing' } }, { kind: 'girl', x: 170, y: -4, flip: true, told: { looks: ['sari', 'plaits', 'black hair'], colour: 'yellow', skin: 'brown' } },
+  ],
+  'african crowd': [
+    { kind: 'man', x: -136, y: 26, told: { looks: ['dashiki', 'short hair'], colour: 'blue', skin: 'dark' } }, { kind: 'woman', x: -22, y: 30, flip: true, told: { looks: ['wrap dress', 'headwrap'], colour: 'gold', skin: 'dark' } }, { kind: 'man', x: 112, y: 26, flip: true, told: { looks: ['dashiki', 'skullcap', 'beard'], colour: 'green', skin: 'dark' } },
+    { kind: 'old man', x: -236, y: 0, told: { looks: ['toga', 'white hair', 'balding', 'beard'], colour: 'orange', skin: 'dark', holds: 'staff' } }, { kind: 'boy', x: -84, y: -4, told: { looks: ['dashiki', 'short hair'], colour: 'red', skin: 'dark' } }, { kind: 'woman', x: 42, y: 0, told: { looks: ['wrap dress', 'headwrap'], colour: 'red', skin: 'dark', holds: 'basket', does: 'standing' } }, { kind: 'girl', x: 170, y: -4, flip: true, told: { looks: ['wrap dress', 'plaits'], colour: 'teal', skin: 'dark', does: 'waving' } },
+  ],
+  // Their spears upright beside them, where they hide no face.
+  'men at arms': [[-196, 28, 'short hair'], [-60, 28, 'moustache'], [76, 28, 'beard'], [-128, -2, 'beard'], [8, -2, 'short hair'], [144, -2, 'moustache']].map(([x, y, l]) => ({ kind: 'soldier', x: +x, y: +y, told: { pose: ON_GUARD, holds: 'spear', looks: ['armour', 'helmet', `${l}`] } satisfies Told })),
+  redcoats: [
+    ...[-160, -34, 92].map((x, n) => ({ kind: 'soldier', x, y: 26, told: { does: 'marching', holds: 'gun', looks: ['old uniform', 'tricorne', 'ponytail', ['brown hair', 'black hair', 'blond hair', 'red hair'][n]], colour: 'red' } satisfies Told })),
+    ...[-228, -100, 28].map((x, n) => ({ kind: 'soldier', x, y: -2, told: { does: 'marching', holds: 'gun', looks: ['old uniform', 'tricorne', 'ponytail', ['black hair', 'red hair', 'brown hair', 'grey hair'][n]], colour: 'red' } satisfies Told })),
+    { kind: 'officer', x: 168, y: 0, told: { does: 'marching', holds: 'sword', looks: ['old uniform', 'tricorne', 'wig'], colour: 'red' } },
+  ],
+  monks: [
+    { kind: 'monk', x: -128, y: 26, told: { does: 'walking', looks: ['hood', 'beard'], colour: 'brown' } }, { kind: 'monk', x: 6, y: 28, told: { does: 'walking', looks: ['tonsure', 'grey hair'], holds: 'open book', colour: 'brown' } }, { kind: 'monk', x: 134, y: 26, told: { does: 'walking', looks: ['hood'], holds: 'cross', colour: 'brown' } },
+    { kind: 'monk', x: -196, y: 0, told: { does: 'walking', looks: ['tonsure', 'stout'], holds: 'candle', colour: 'brown' } }, { kind: 'monk', x: -58, y: -2, told: { does: 'walking', looks: ['tonsure', 'long beard', 'white hair'], holds: 'candle', colour: 'brown' } }, { kind: 'monk', x: 78, y: 0, told: { does: 'walking', looks: ['tonsure', 'black hair'], holds: 'candle', colour: 'brown' } },
+  ],
+  dancers: [
+    { kind: 'dancer', x: -136, y: 30, told: { does: 'arms up', looks: ['tutu', 'bun', 'black hair'], colour: 'pink' } }, { kind: 'dancer', x: 136, y: 30, flip: true, told: { does: 'arms up', looks: ['tutu', 'bun', 'red hair'], colour: 'pink' } },
+    { kind: 'dancer', x: -268, y: 0, flip: true, told: { does: 'dancing', looks: ['tutu', 'bun', 'blond hair'], colour: 'pink' } }, { kind: 'dancer', x: 268, y: 0, told: { does: 'dancing', looks: ['tutu', 'bun', 'black hair'], colour: 'pink' } }, { kind: 'dancer', x: 0, y: -4, told: { does: 'dancing', looks: ['tutu', 'low bun', 'brown hair', 'tiara'], colour: 'white' } },
+  ],
+  'football team': [
+    { kind: 'athlete', x: -150, y: 28, told: { does: 'arms crossed', looks: ['football', 'short hair', 'beard'] } }, { kind: 'athlete', x: -10, y: 30, told: { does: 'hands on hips', looks: ['football', 'curls', 'black hair'], skin: 'dark' } }, { kind: 'athlete', x: 130, y: 28, flip: true, told: { does: 'arms up', looks: ['football', 'parted hair', 'blond hair'] } },
+    { kind: 'athlete', x: -262, y: 0, told: { does: 'running', looks: ['football', 'tousled hair', 'red hair'] } }, { kind: 'athlete', x: 62, y: -4, told: { does: 'standing', holds: 'football', looks: ['football', 'short hair', 'black hair'], skin: 'brown' } }, { kind: 'athlete', x: 220, y: 0, flip: true, told: { does: 'waving', looks: ['football', 'short hair', 'moustache'] } },
+  ],
   couple: [{ kind: 'man', x: -46, told: { does: 'standing' } }, { kind: 'woman', x: 50, flip: true, told: { does: 'talking' } }],
   'mother with child': [{ kind: 'woman', x: -60, told: { does: 'reaching out' } }, { kind: 'girl', x: 96, flip: true, told: { does: 'waving' } }],
 };
+/** All of them wear the same colour, this one if nobody says which. */
+const SAME: Record<string, Colour> = { 'football team': 'blue', redcoats: 'red', 'men at arms': 'red', monks: 'brown' };
 export const TOGETHER = [...Object.keys(GROUPS), ...Object.keys(JOINED)];
 function together(name: string, told: Told, now: Dice): Figure {
   const all = GROUPS[name].map(({ kind, x, y = 0, flip, told: own }, n) => {
-    const f = figureOf(kind, { skin: told.skin, colour: n ? undefined : told.colour, ...own }, now, now);
+    const f = figureOf(kind, { skin: told.skin, ...own, colour: SAME[name] ? (told.colour ?? SAME[name]) : (own?.colour ?? (n ? undefined : told.colour)) }, now, now);
     const at = (ring: Ring): Ring => ring.map(([a, b]) => [x + (flip ? -a : a) * f.high, y + b * f.high] as const);
     return { left: x - f.wide * f.high * 0.6, right: x + f.wide * f.high * 0.6, top: y + f.top * f.high, leaves: f.leaves.map((l) => ({ colour: l.colour, up: l.up, shapes: l.shapes.map((s) => ({ ring: at(s.ring), holes: s.holes?.map(at) })) })) };
   });

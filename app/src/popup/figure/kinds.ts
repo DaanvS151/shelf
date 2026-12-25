@@ -108,6 +108,20 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
   'victorian crowd': ['ladies and gentlemen', 'crowd in victorian clothes', 'theatre audience', 'party guests'],
   romans: ['greeks', 'senators', 'athenians'],
   soldiers: ['army', 'troops', 'platoon', 'regiment', 'soldiers marching'],
+  'indian crowd': ['crowd in india', 'people of india', 'indians', 'indian villagers'],
+  'african crowd': ['crowd in africa', 'people of africa', 'african villagers', 'africans'],
+  'men at arms': ['men-at-arms', 'guards with spears', 'soldiers of the king', 'spearmen', 'castle guards'],
+  redcoats: ['british soldiers of long ago', 'soldiers of long ago', 'redcoat soldiers', 'napoleonic soldiers'],
+  monks: ['group of monks', 'friars', 'procession of monks'],
+  dancers: ['ballet', 'ballerinas', 'corps de ballet', 'ballet dancers'],
+  'football team': ['footballers', 'football players', 'soccer team', 'soccer players', 'team of footballers'],
+  'two walking arm in arm': ['couple arm in arm', 'couple walking arm in arm', 'couple out walking'],
+  'two in a carriage': ['couple in a carriage', 'people in a carriage', 'two people in a carriage'],
+  'two on horseback': ['couple on horseback', 'two on one horse', 'two people on horseback', 'two riders'],
+  'adult and child': ['man and boy', 'father and son', 'man with a boy', 'grown-up and child', 'father with child', 'adult with child'],
+  'man and girl': ['father and daughter', 'man with a girl'],
+  'woman and boy': ['mother and son', 'woman with a boy'],
+  'woman and girl': ['woman with a girl'],
   couple: ['lovers', 'man and woman', 'married couple', 'two people', 'bride and groom', 'husband and wife', 'newlyweds', 'family', 'friends', 'parents'],
   'embracing couple': ['couple embracing', 'lovers embracing', 'embrace', 'hug', 'two people embracing', 'kissing couple', 'reunion'],
   'one holding up another': ['wounded man with a helper', 'wounded soldier with a comrade', 'helping the wounded', 'two comrades', 'comrades'],
@@ -120,7 +134,7 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
 };
 
 /** What only she has, and what only he has. */
-const HERS = /^(dress|long dress|gown|blouse|sari|skirt suit|tutu|bob|bun|low bun|plaits|pinned up hair|loose hair|bonnet|headscarf|flowered hat|hair ribbon|tiara|nurse’s cap|maid’s cap|wedding dress|bridal veil|pregnant)$/;
+const HERS = /^(dress|long dress|gown|blouse|sari|skirt suit|tutu|bob|bun|low bun|plaits|pinned up hair|loose hair|bonnet|headscarf|flowered hat|hair ribbon|tiara|nurse’s cap|maid’s cap|wedding dress|bridal veil|pregnant|wrap dress|headwrap)$/;
 const HIS = /^(moustache|beard|long beard|pointed beard|sideburns|balding|bald|side curls|braces|frock coat)$/;
 /** Who that is, looking like this: a teacher with a moustache is a man. */
 export function kindOf(name: string, looks: string[]): Kind {

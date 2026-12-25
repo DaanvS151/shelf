@@ -199,7 +199,7 @@ export const POSES: Record<string, Pose> = {
   'in a balloon': { feels: 'glad', lean: 4, head: -4, near: [0, 0], far: [0, 0], legs: [[0, 0], [4, 2]], hands: ['fist', 'fist'], touch: [[-8, -34], [98, -150]], turn: [40, 150], holding: [[20, 92], [48, 108]], by: 'balloon', up: 34, sunk: true, halo: true },
   'in a carriage': { lean: -4, head: 4, near: [18, 82], far: [30, 78], legs: SEAT, hands: ['flat', 'flat'], seat: 'carriage', sunk: true },
   'at a desk': { lean: 13, head: 14, near: [0, 0], far: [0, 0], legs: [[80, -14], [88, 2]], hands: ['fist', 'flat'], touch: [[128, -112], [196, -112]], turn: [undefined, 78], seat: 'chair', by: 'clerk', hand: 'near', takes: 'pen', busy: true },
-  'on a pile of straw': { lean: -8, head: 8, near: [44, 82], far: [52, 84], legs: [[116, 44], [104, 56]], hands: ['fist', 'fist'], low: true, by: 'straw' },
+  'on a pile of straw': { lean: -8, head: 8, near: [44, 82], far: [52, 84], legs: [[130, 40], [122, 46]], hands: ['fist', 'fist'], low: true, by: 'straw' },
   'on a rock': { lean: 3, head: 2, near: [22, 84], far: [34, 72], legs: [[82, 4], [88, 16]], hands: ['flat', 'flat'], seat: 'rock' },
   hiding: { feels: 'afraid', lean: 20, head: -12, near: [-10, 40], far: [-8, -20], legs: [[60, -60], [60, -60]], full: true, busy: true, by: 'crate', sunk: true, tucked: true },
   // Hurt, caught, or struck down.

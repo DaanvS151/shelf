@@ -70,6 +70,14 @@ const bridle = (q: Pen, of: Paper) => q.line(of, '232,-142,5 252,-86,5 264,-24,5
 /** What the leather is cut from, so that one sees it on that horse. */
 const strapsOf = ({ of }: Coat): Paper => (of === COATS['black horse'].of ? HIDE : IRON);
 
+/** The horse with its saddle, 458 from where one sits to the ground, and the reins from a hand to its mouth: for two who ride it together. */
+export const mare = (coat?: string): { behind: (q: Pen) => void; reins: (q: Pen, from: [number, number]) => void } => {
+  const of = COATS[coat ?? 'brown'] ?? COATS.brown;
+  return {
+    behind: (p) => p.at({ y: 26 }, (q) => { trotting(q, of); bridle(q, strapsOf(of)); q.add('#8e3b34', '-160,-2! -80,-2 -20,8 66,-12! 82,64! 60,88 -40,96 -150,84!').line(BRASS, '-152,74,5 -40,85,5 58,78,5 73,58,5').add(DEEP, '-66,-20! -46,-6 4,0 38,-10 52,-30! 62,-20 62,8! 50,46 14,60 -22,44 -40,14! -64,8!'); }),
+    reins: (q, [x, y]) => void q.line(strapsOf(of), `${x},${y},4 ${(x + 268) / 2},${Math.max(y, 2) + 4},4 268,2,4`),
+  };
+};
 const horse: { behind: Draw; over: Draw } = {
   behind: (p, b, _ground, pose) => p.at({ y: 26, size: horseOf(b) }, (q) => {
     trotting(q, coatOf(pose));

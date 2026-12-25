@@ -338,6 +338,74 @@ export const COSTUMES = {
       });
     },
   },
+  /** A soldier of two or three hundred years ago: white belts crossed over the breast, white breeches, black gaiters. */
+  'old uniform': {
+    legs: 'boots', legOf: 'light', boot: 0.56,
+    chest: (p, b) => {
+      const hem = b.bent ? 202 : 164;
+      p.add('light', trunk(b.her, 176));
+      jacket(p, b, 'main', hem, 150);
+      p.at({ wide: b.her ? 0.76 : 1 }, (q) => {
+        q.add('second', '-15,-10! -32,4 -36,34! -24,60 -6,120! 2,148! -2,80 -14,14', '14,-11! 32,3 38,33! 28,60 14,120! 8,148! 8,80 16,13');
+        q.dots(GOLD, 4, [-28, 24], [-23, 46], [-15, 70], [-8, 94], [31, 23], [26, 46], [20, 70], [14, 94]);
+        q.add('light', '-19,-12! 0,-5 17,-13! 23,2 10,20! 14,44! 3,34! -6,46! -6,20! -21,4!');
+        q.add('light', '-54,22! -38,8! 54,130! 54,148! 44,148!', '52,20! 38,8! -52,126! -52,146! -42,146!').add('light-', '50,126! 54,130! 54,148! 44,148! 38,140!', '-46,120! -52,126! -52,146! -42,146! -36,134!').add(GOLD, '-9,66! 11,66! 11,88! -9,88!').line('light-', '-3,72,2 5,82,2', '5,72,2 -3,82,2');
+        q.add(GOLD, '-62,16! -30,2! -28,11! -60,26!', '30,2! 60,15! 58,25! 28,11!');
+      });
+    },
+    // The tails of the coat hang behind and turn back white at the corners.
+    over: (p, b) => {
+      if (b.bent) return;
+      p.at(b.chest, (q) => q.add('main', '-54,160! -20,164! -26,220 -34,284! -66,280! -62,220').add('second', '-34,284! -66,280! -62,236! -44,258'));
+    },
+    sleeve: { cuff: 'second', wide: [40, 33, 27] },
+  },
+  /** An Indian shirt down to the knee, over narrow white trousers. */
+  kurta: {
+    legs: 'trousers', legOf: 'light', shoeOf: LEATHER,
+    chest: (p, b) => {
+      bodice(p, b, 'main', waist(b), 0, null);
+      p.at({ wide: b.her ? 0.8 : 1 }, (q) => q.add('second', '-17,-12! 0,-5 16,-13! 22,0 14,10! 14,84! 6,94! -2,84! -3,10! -20,2!').add('light', '-12,-10! 1,-5 12,-11! 9,4! 9,30! 2,30! 1,4!').dots(GOLD, 3.4, [6, 42], [6, 56], [6, 70]));
+      p.fold('main-', '-30,60,2 -26,110,5 -30,134,3');
+    },
+    skirt: { long: 0.5, flare: [18, 34] },
+    over: (p, b, edge) => {
+      p.add('second', strip(edge, [0.415, 0.475], [0.01, 0.99])).line(GOLD, ...[0.12, 0.3, 0.48, 0.66, 0.84].map((a) => { const [x, y] = edge(0.445, a); return `${x - 5},${y},4 ${x + 5},${y},4`; }));
+      if (!b.her) p.at(b.chest, (q) => q.add('light', '-46,8! -26,-6! -14,2 -18,60 -26,130 -30,190! -54,186! -50,120 -46,60').line('second', '-29,176,4 -52,173,4', '-28,166,2.5 -51,163,2.5').fold('light-', '-34,14,2 -32,70,4 -40,164,5'));
+    },
+    sleeve: { wide: [40, 35, 32], cuff: 'second' },
+  },
+  /** A wide shirt with needlework round the neck, as men wear it in West Africa. */
+  dashiki: {
+    legs: 'trousers', legOf: 'third', shoeOf: LEATHER,
+    chest: (p, b) => {
+      bodice(p, b, 'main', b.bent ? 202 : 226, 6, null);
+      p.at({ wide: b.her ? 0.8 : 1 }, (q) => {
+        q.add('light', '-26,-6! 0,2 25,-7! 36,16 24,52 4,96! -18,52 -34,16!').add('other', '-20,-6! 0,4 19,-7! 28,16 18,48 4,80! -12,48 -26,16!').add('skin', '-13,-11! 0,-8 12,-12! 15,4 3,34! -14,6!');
+        q.dots('light', 3.4, [-18, 22], [-8, 44], [23, 22], [14, 44], [3, 62]);
+        const y = b.bent ? 178 : 196;
+        for (const x of [-42, -14, 14, 42]) q.add('light', `${x},${y - 13}! ${x + 13},${y}! ${x},${y + 13}! ${x - 13},${y}!`).add('other', `${x},${y - 6}! ${x + 6},${y}! ${x},${y + 6}! ${x - 6},${y}!`);
+      });
+    },
+    sleeve: { to: 0.62, wide: [46, 48, 50], edge: 'other' },
+  },
+  /** A printed cloth wound round under the arms, down to the ankles, and beads. */
+  'wrap dress': {
+    waisted: true, legs: 'bare', barefoot: true,
+    chest: (p) => {
+      p.add('skin', trunk(true, 60)).add('main', '-46,34! -20,41 2,45 24,40 48,32! 50,54 42,84 29,122! 0,130 -28,122! -34,88 -43,54').add('main-', '48,32! 50,54 42,84 29,122! 16,127! 24,84 34,44!');
+      p.add('second', '-46,34! -20,41 2,45 24,40 48,32! 49.5,43! 24,51 2,56 -20,52 -45,45!');
+      p.line('#c8922e', '-20,4,6 0,16,6 20,3,6').line('light', '-26,10,5 0,26,5 26,9,5').dots('#a8322d', 6, [1, 32]);
+    },
+    skirt: { long: 0.94, flare: [18, 40] },
+    over: (p, b, edge) => {
+      for (const [t, wide] of [[0.2, 0.055], [0.46, 0.055], [0.72, 0.055]] as const) p.add('other', strip(edge, [t, t + wide], [0.01, 0.99]));
+      for (const t of [0.35, 0.61, 0.86]) for (const a of [0.14, 0.38, 0.62, 0.86]) { const [x, y] = edge(t, a); p.add('light', `${x},${y - 12}! ${x + 10},${y}! ${x},${y + 12}! ${x - 10},${y}!`).dots('other', 3.6, [x, y]); }
+      // The end of it is tucked in at the waist.
+      if (!b.bent) p.at(b.chest, (q) => q.add('main+', '-6,108! 26,104! 30,122! 20,190 8,236! -4,232! 2,180 -2,128!').add('second', '7,238! -5,234! -4,222! 10,225!'));
+    },
+    sleeve: { to: 0 },
+  },
   /** With the cross of who goes on a crusade. */
   'crusader’s coat': {
     ...PLATED,
