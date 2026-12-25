@@ -209,5 +209,5 @@ export const POSES: Record<string, Pose> = {
   'tied to a post': { feels: 'sad', lean: 3, head: 20, near: [-28, 34], far: [4, -52], legs: [[-2, -3], [5, 2]], hands: ['fist', 'fist'], away: true, full: true, busy: true, by: 'post' },
   'led away': { feels: 'sad', lean: 9, head: 24, near: [0, 0], far: [0, 0], legs: [[-9, -30], [18, 2]], hands: ['fist', 'fist'], touch: [[74, -44], [92, -48]], turn: [70, 76], full: true, busy: true, prop: 'bound hands' },
   'dragging somebody away': { feels: 'stern', lean: 24, head: -10, near: [-66, -84], far: [30, 56], legs: [[-24, -36], [38, -2]], hands: ['fist', 'fist'], bears: { who: 'man', pose: PULLED, x: 0, y: 0, by: 'arm' }, busy: true, full: true },
-  studying: { lean: 6, head: 22, near: [24, 118], far: [0, 126], legs: STAND, hands: ['fist', 'fist'], holding: [[24, 118], [0, 126]], takes: 'letter', own: true, hand: 'near' },
+  studying: { lean: 6, head: 22, near: [18, 104], far: [-14, 116], legs: STAND, hands: ['fist', 'fist'], holding: [[18, 104], [-14, 116]], takes: 'letter', own: true, hand: 'near' },
 };

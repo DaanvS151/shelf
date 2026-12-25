@@ -1,4 +1,5 @@
 /** Where somebody is who doesn't stand on the ground: at a window, on a balcony, in a tree, in a balloon. As in furniture.ts: `behind` goes first, `over` comes over them. */
+import { blob } from './faces';
 import { hand, type Body } from './body';
 import type { Pose } from './pose';
 import { BRASS, DEEP, elbowOf, HIDE, IRON, legsOf, PAGE, PALE, SEAM, STEEL, VELVET, WOOD, type Draw } from './rides';
@@ -112,10 +113,11 @@ const balcony: { behind: Draw; over: Draw } = {
     const top = -34 * tallOf(b);
     p.add(STONE_DARK, ...[-176, 186].map((x) => { const s = x < 0 ? 1 : -1; return `${x},${ground + 18}! ${x + s * 66},${ground + 18}! ${x + s * 58},${ground + 40} ${x + s * 28},${ground + 50} ${x + s * 20},${ground + 84} ${x},${ground + 96}!`; }));
     p.add(STONE, box(-236, ground - 2, 246, ground + 12), box(-224, ground + 12, 234, ground + 26)).add(STONE_DARK, box(-224, ground + 20, 234, ground + 26));
-    // Wrought iron: straight bars, with a scroll in every other opening.
+    // Wrought iron: straight bars, with a ring in every other opening.
     const at = Array.from({ length: 12 }, (_, n) => -220 + n * 41);
     p.line(IRON, ...at.map((x) => `${x},${top + 8},6 ${x},${ground},6`));
-    p.line(IRON, ...at.filter((_, n) => n % 2 === 0 && n < 11).map((x) => { const [m, y] = [x + 20.5, (top + ground) / 2]; return `${m - 8},${y - 34},5 ${m + 8},${y - 42},5 ${m + 11},${y - 18},5 ${m},${y},5 ${m - 11},${y + 18},5 ${m - 8},${y + 42},5 ${m + 8},${y + 34},5`; }));
+    // two rings above each other that reach from bar to bar
+    for (const x of at.filter((_, n) => n % 2 === 0 && n < 11)) for (const u of [-1, 1]) p.open(IRON, blob(x + 20.5, (top + ground) / 2 + u * 21, 21, 21), blob(x + 20.5, (top + ground) / 2 + u * 21, 16, 16));
     p.line(IRON, `-222,${top + 34},5 232,${top + 34},5`, `-222,${ground - 24},5 232,${ground - 24},5`).dots(BRASS, 5.5, ...at.filter((_, n) => n % 2 === 0 && n < 11).map((x): [number, number] => [x + 20.5, (top + ground) / 2]));
     p.line(IRON, `-228,${top},13 238,${top},13`).dots(BRASS, 10, [-226, top - 12], [236, top - 12]);
     // Pots hang on the rail, and what grows in them hangs down.
@@ -277,7 +279,9 @@ const WORD = (p: Pen) => {
 const BASKET = 112;
 const MOUTH = -404;
 const balloon: { behind: Draw; over: Draw } = {
-  behind: (p, b) => p.at({ size: tallOf(b) }, (q) => {
+  behind: (p, b) => p.at({ size: tallOf(b) }, (whole) => {
+    // Rather broad than high, so that a page has room for all of it.
+    whole.at({ y: MOUTH * 0.14, size: 0.86, wide: 1.1 }, (q) => {
     // Seven bands from the mouth to the top, wide in the middle and narrow at the sides.
     const at = [-1, -0.8, -0.48, -0.16, 0.16, 0.48, 0.8, 1];
     const side: [number, number][] = [[46, MOUTH], [96, MOUTH - 58], [166, MOUTH - 150], [204, MOUTH - 250], [186, MOUTH - 344], [122, MOUTH - 412], [0, MOUTH - 440]];
@@ -289,8 +293,9 @@ const balloon: { behind: Draw; over: Draw } = {
     const star = (x: number, y: number, k: number) => Array.from({ length: 10 }, (_, n) => { const [a, r] = [(n * Math.PI) / 5 - Math.PI / 2, n % 2 ? 6.5 : 16]; return `${(x + Math.cos(a) * r * k * (1 - Math.abs(x - 6) / 420)).toFixed(1)},${(y + Math.sin(a) * r * k).toFixed(1)}!`; }).join(' ');
     q.add('#ffe2a0', star(-150, MOUTH - 230, 1), star(-78, MOUTH - 224, 1.1), star(6, MOUTH - 221, 1.2), star(90, MOUTH - 224, 1.1), star(162, MOUTH - 230, 1));
     q.add(BRASS, ...[-0.8, -0.48, -0.16, 0.16, 0.48].map((f, n) => { const [a, c] = [6 + 176 * f, 6 + 176 * [-0.48, -0.16, 0.16, 0.48, 0.8][n]]; const y = MOUTH - 176; return `${a},${y}! ${(a + c) / 2},${y + 26} ${c},${y}! ${c - 3},${y + 8} ${(a + c) / 2},${y + 38} ${a + 3},${y + 8}`; }));
-    q.add('#7b5a3a', `${-44},${MOUTH - 8}! 56,${MOUTH - 8}! 46,${MOUTH + 12}! -34,${MOUTH + 12}!`).line(HEMP, `-26,${MOUTH + 10},4 -72,-24,4`, `38,${MOUTH + 10},4 92,-24,4`);
-    q.add(DEEP, '-110,-26! 124,-26! 118,10! -104,10!');
+    });
+    whole.add('#7b5a3a', `${-44},${MOUTH - 8}! 56,${MOUTH - 8}! 46,${MOUTH + 12}! -34,${MOUTH + 12}!`).line(HEMP, `-26,${MOUTH + 10},4 -72,-24,4`, `38,${MOUTH + 10},4 92,-24,4`);
+    whole.add(DEEP, '-110,-26! 124,-26! 118,10! -104,10!');
   }),
   over: (p, b) => p.at({ size: tallOf(b) }, (q) => {
     q.line(HEMP, `-38,${MOUTH + 6},5 -112,-26,5`, `50,${MOUTH + 6},5 126,-26,5`);
