@@ -201,7 +201,7 @@ export function compose(opening: Opening, seed: string): Scene {
   for (const [row, all] of cards) layers.push(row.z < 0.05 ? sheet(row.z, all, 81, -1) : sheet(row.z, all, 77));
   layers.sort((a, b) => a.z - b.z);
   const light = { ...mood.light, ...setting.light };
-  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves';
+  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves' && !setting.ground.snowed;
   const ground = white ? { colour: mood.bare('#eef3f8').top, far: mood.bare('#e2eaf2', 0.3).top, drawn: setting.ground.drawn === 'path' ? ('path' as const) : ('snow' as const) } : setting.ground;
   return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire };
 }
