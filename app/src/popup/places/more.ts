@@ -6,6 +6,7 @@ import { moodOf } from '../mood';
 import type { Layer } from '../scene';
 import { finished, prop, railing, terrace } from './abroad';
 import { HALF, heaven, type Making, type Place } from './common';
+import { INDOORS } from './indoors';
 import { bare } from './land';
 import { palm as coco } from './nature';
 import {
@@ -695,6 +696,6 @@ const riverSteamer: Place = {
   },
 };
 
-export const MORE: Record<string, Place> = Object.fromEntries(Object.entries({
+export const MORE: Record<string, Place> = { ...Object.fromEntries(Object.entries({
   'italian square': italianSquare, 'tropical town': tropicalTown, 'street of today': streetOfToday, 'dark street': darkStreet, 'burned village': burnedVillage, 'stone gate': stoneGate, 'river steamer': riverSteamer,
-}).map(([name, place]) => [name, finished(place)]));
+}).map(([name, place]) => [name, finished(place)])), ...INDOORS };

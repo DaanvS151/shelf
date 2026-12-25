@@ -10,7 +10,7 @@ import { many, pick, rect, mirror, both, moved, flow, soft, turned, ribbon, boun
 // ---- What stands about in more than one of them ----
 
 /** A line that wanders, with a branch here and there: old plaster. */
-const crack = (d: Dice, x: number, y: number, long: number, way: number, wide = 0.007): Ring[] => {
+export const crack = (d: Dice, x: number, y: number, long: number, way: number, wide = 0.007): Ring[] => {
   let [a, b, w] = [x, y, way];
   const points: Point[] = [[a, b]];
   const more: Ring[] = [];
@@ -24,7 +24,7 @@ const crack = (d: Dice, x: number, y: number, long: number, way: number, wide = 
   return [ribbon(points, wide, 0.0015), ...more];
 };
 /** Where the plaster came off: its edge, and the bricks one sees there. */
-const bare = (d: Dice, x: number, y: number, w: number, h: number): { edge: Ring; rim: Ring; bricks: Ring[] } => {
+export const bare = (d: Dice, x: number, y: number, w: number, h: number): { edge: Ring; rim: Ring; bricks: Ring[] } => {
   const at = many(11, (n) => { const a = (n / 11) * Math.PI * 2; const r = between(d, 0.72, 1.1); return [x + (w / 2) * r * Math.cos(a), y + (h / 2) * r * Math.sin(a)] as Point; });
   const edge = soft(at, 2);
   const [bw, bh] = [0.062, 0.03];
@@ -75,13 +75,13 @@ const kettle = (k: Tools, x: number, y: number, s: number, colour: string, lift:
   [shift(colour, 0.12), 0.011, [turned(0, 0.32, [[0.09, 0], [0.05, 0.03], [0.018, 0.035], [0.024, 0.06], [0.001, 0.075]]), ribbon(flow([[-0.15, 0.07], [-0.155, 0.16], [-0.1, 0.25]], 3), 0.03, 0.012)]],
 ]).map((c) => ({ ...c, lift: (c.lift ?? 0) + lift }));
 /** A candle that has run down over the neck of a bottle. */
-const bottled = (k: Tools, x: number, y: number, s: number, lift: number, glass = '#3f6650', wide = 0.6, much = 0.55): Card[] => [
+export const bottled = (k: Tools, x: number, y: number, s: number, lift: number, glass = '#3f6650', wide = 0.6, much = 0.55): Card[] => [
   k.card(glass, [turned(x, y, [[0.05 * s, 0], [0.055 * s, 0.02 * s], [0.055 * s, 0.13 * s], [0.02 * s, 0.19 * s], [0.02 * s, 0.24 * s]], 1, 3)], lift, 0, { part: `bottle${x}` }), k.card(shift(glass, 0.2), [ribbon([[x - 0.032 * s, y + 0.03 * s], [x - 0.032 * s, y + 0.12 * s]], 0.01 * s)], lift + 0.0055, 0, { part: `bottle${x}`, thick: 0.002 }),
   k.card('#f3e6c8', [box(x, y + 0.23 * s, 0.032 * s, 0.1 * s), soft([[x - 0.03 * s, y + 0.25 * s], [x + 0.03 * s, y + 0.25 * s], [x + 0.034 * s, y + 0.2 * s], [x + 0.02 * s, y + 0.15 * s], [x + 0.012 * s, y + 0.2 * s], [x - 0.012 * s, y + 0.18 * s], [x - 0.024 * s, y + 0.13 * s], [x - 0.033 * s, y + 0.2 * s]], 3)], lift + 0.008, 0, { part: `bottle${x}` }),
   k.glows('#ffd37a', [flame(x, y + 0.332 * s, 0.09 * s)], lift + 0.012, [x, y + 0.37 * s, wide, much], { always: true, part: `bottle${x}`, move: { how: 'rock', far: 0.06, takes: 1.7, about: [x, y + 0.33 * s] } }),
 ];
 /** A lantern of iron and glass with a ring to carry it by. */
-const lantern = (k: Tools, x: number, y: number, s: number, lift: number, { move, metal = '#3a3230', wide = 1, much = 0.6, part = `lantern${x}` }: { move?: Card['move']; metal?: string; wide?: number; much?: number; part?: string } = {}): Card[] => [
+export const lantern = (k: Tools, x: number, y: number, s: number, lift: number, { move, metal = '#3a3230', wide = 1, much = 0.6, part = `lantern${x}` }: { move?: Card['move']; metal?: string; wide?: number; much?: number; part?: string } = {}): Card[] => [
   k.glows('#ffd27a', [turned(x, y + 0.14 * s, [[0.15 * s, 0], [0.2 * s, 0.2 * s], [0.14 * s, 0.42 * s]], 1, 4)], lift, [x, y + 0.35 * s, wide, much], { always: true, move, part }), k.glows('#fff0b8', [flame(x, y + 0.17 * s, 0.26 * s)], lift + 0.006, undefined, { always: true, move, part }),
   k.card(metal, [{ ring: circle(x, y + 0.86 * s, 0.11 * s, 18), holes: [circle(x, y + 0.86 * s, 0.08 * s, 18)] }, turned(x, y, [[0.22 * s, 0], [0.22 * s, 0.06 * s], [0.16 * s, 0.14 * s]]), turned(x, y + 0.55 * s, [[0.22 * s, 0], [0.12 * s, 0.13 * s], [0.06 * s, 0.15 * s], [0.06 * s, 0.21 * s]]), ...[-1, 1].map((q) => ribbon(flow([[x + q * 0.17 * s, y + 0.12 * s], [x + q * 0.225 * s, y + 0.34 * s], [x + q * 0.17 * s, y + 0.57 * s]], 4), 0.022 * s)), box(x, y + 0.33 * s, 0.42 * s, 0.018 * s)], lift + 0.012, 0, { move, part }),
 ];
@@ -95,7 +95,7 @@ const hung = (k: Tools, x: number, y: number, s: number, colour: string, lift: n
   ['#d9c79c', lift + 0.018, [0.3, 0.42, 0.54].map((q) => circle(0.034, -q, 0.011, 8))],
 ]);
 /** A barrel on its foot: staves of two woods, three hoops. */
-const barrel = (k: Tools, x: number, y: number, w: number, h: number, wood: string, lift: number, part = `barrel${x}`): Card[] => {
+export const barrel = (k: Tools, x: number, y: number, w: number, h: number, wood: string, lift: number, part = `barrel${x}`): Card[] => {
   const side = (t: number) => (w / 2) * (0.8 + 0.2 * Math.sin(Math.PI * t));
   const stave = (a: number, b: number): Ring => [...line(8, (t) => [x + a * side(t), y + h * t] as [number, number]), ...line(8, (t) => [x + b * side(1 - t), y + h * (1 - t)] as [number, number])];
   return [
@@ -104,7 +104,7 @@ const barrel = (k: Tools, x: number, y: number, w: number, h: number, wood: stri
   ];
 };
 /** A crate of slats. */
-const crate = (k: Tools, x: number, y: number, w: number, h: number, wood: string, lift: number, part = `crate${x}`): Card[] => [
+export const crate = (k: Tools, x: number, y: number, w: number, h: number, wood: string, lift: number, part = `crate${x}`): Card[] => [
   k.card(shift(wood, -0.16), [box(x, y, w, h)], lift, 0, { part }), k.card(wood, many(4, (n) => box(x, y + (n * h) / 4 + 0.003, w, h / 4 - 0.006)), lift + 0.006, 0, { part }), k.card(shift(wood, 0.07), [box(x - w * 0.44, y, w * 0.12, h), box(x + w * 0.44, y, w * 0.12, h)], lift + 0.012, 0, { part }), k.card('#4a4038', [-1, 1].flatMap((q) => many(4, (n) => circle(x + q * w * 0.44, y + (n + 0.5) * (h / 4), 0.004, 6))), lift + 0.0175, 0, { part, thick: 0.002 }),
 ];
 /** The hours of the night in here, whatever the clock says: how much light there still is. */
@@ -657,7 +657,7 @@ const dial = (k: Tools, x: number, y: number, r: number, way: number, lift: numb
   k.card('#cf9f45', [circle(x, y, r * 1.22, 26)], lift, 0, { part: `dial${n}` }), k.card(face, [circle(x, y, r, 24)], lift + 0.006, 0, { part: `dial${n}`, thick: 0.004 }), k.card('#3a3230', [...many(9, (m) => { const a = Math.PI * (1.2 - (m * 1.4) / 8); return ribbon([[x + r * 0.7 * Math.cos(a), y + r * 0.7 * Math.sin(a)], [x + r * 0.9 * Math.cos(a), y + r * 0.9 * Math.sin(a)]], r * 0.08); }), circle(x, y, r * 0.12, 8)], lift + 0.0105, 0, { part: `dial${n}`, thick: 0.002 }), k.card('#a8322d', [ribbon([[x - r * 0.2 * Math.cos(way), y - r * 0.2 * Math.sin(way)], [x + r * 0.72 * Math.cos(way), y + r * 0.72 * Math.sin(way)]], r * 0.15, r * 0.04)], lift + 0.0135, 0, { part: `dial${n}`, thick: 0.002, move: { how: 'rock', far: 0.12, takes: 3 + n * 0.7, about: [x, y], after: n } }),
 ];
 /** A round window in a frame of brass with bolts. */
-const port = (k: Tools, x: number, y: number, r: number, lift: number, rim = 0.036, bolts = 10, metal = '#cf9f45'): Card[] => [
+export const port = (k: Tools, x: number, y: number, r: number, lift: number, rim = 0.036, bolts = 10, metal = '#cf9f45'): Card[] => [
   k.card(shift(metal, -0.1), [{ ring: circle(x, y, r + rim * 1.2, 44), holes: [circle(x, y, r - 0.001, 40)] }], lift, 0.02), k.card(metal, [{ ring: circle(x, y, r + rim, 44), holes: [circle(x, y, r + 0.004, 40)] }], lift + 0.007, 0.02), k.card(shift(metal, 0.1), [{ ring: circle(x, y, r + rim * 0.36, 40), holes: [circle(x, y, r + 0.003, 40)] }], lift + 0.0125, 0.02, { thick: 0.004 }), k.card(shift(metal, -0.17), many(bolts, (n) => circle(x + (r + rim * 0.68) * Math.cos((n * 2 * Math.PI) / bolts + 0.3), y + (r + rim * 0.68) * Math.sin((n * 2 * Math.PI) / bolts + 0.3), rim * 0.21, 8)), lift + 0.0135, 0.02, { thick: 0.004 }),
 ];
 

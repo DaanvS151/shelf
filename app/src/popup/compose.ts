@@ -34,6 +34,8 @@ export const THINGS = kit as unknown as Record<string, Cutting>;
 /** What a place has of its own already. */
 const HAS: Record<string, string[]> = {
   bedroom: ['bed'],
+  nursery: ['bed'],
+  'palace room': ['bed'],
   parlour: ['fireplace', 'armchair'],
   library: ['bookshelf', 'globe'],
   inn: ['fireplace'],
@@ -75,9 +77,9 @@ const HAS: Record<string, string[]> = {
   'japanese garden': ['pagoda'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea']);
+const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea', 'sea of long ago']);
 /** Where everybody stands or floats in front, with the water behind. */
-const SEAS = new Set(['sea', 'open sea', 'ship’s deck']);
+const SEAS = new Set(['sea', 'open sea', 'sea of long ago', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
 const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
@@ -86,7 +88,7 @@ const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 /** What belongs on a table, and the rooms where one stands. */
 const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box']);
-const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room']);
+const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room', 'nursery', 'dark tower stair', 'unlit hall', 'glasshouse', 'cellar', 'mortuary', 'stairwell', 'palace room', 'hut inside', 'steamer saloon']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.1 + 0.3 * mood.dark;
@@ -200,7 +202,7 @@ export function compose(opening: Opening, seed: string): Scene {
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.
-  const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
+  const railed = opening.place === 'ship’s deck' || opening.place === 'river steamer' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
   const lay = ({ at, colour, name, far, large }: (typeof things)[number]) => {
     const t = THINGS[name];
     const row = far && rowOf(t) === rows.front ? rows.middle : railed && t.where === 'water' && rows.back ? rows.back : rowOf(t);
@@ -222,7 +224,7 @@ export function compose(opening: Opening, seed: string): Scene {
     const who = personOf(asked.what);
     if (!who) continue;
     // Nobody walks on the open sea: whoever isn't in or on the water already gets a boat.
-    const p = opening.place === 'open sea' && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
+    const p = (opening.place === 'open sea' || opening.place === 'sea of long ago') && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
     const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : p.far ? [rows.middle] : [rows.front, rows.middle];
     // Without a name the second man in a scene is another man than the first.
     const nth = met.get(who) ?? 0;
