@@ -67,14 +67,17 @@ test('a finger turns the page and lets it fall back', async ({ phone }) => {
   await expect(phone.locator('.popup')).toHaveCount(0);
 });
 
-test('when it can’t be made that is said, and it can be tried again', async ({ phone }) => {
-  let away = true;
-  await answers(phone, () => (away ? { status: 409, json: { detail: 'Away' } } : { status: 200, json: RECIPE }));
-  await open(phone);
-  await words(phone, 'That didn’t work');
-  away = false;
-  await press(phone, 'Try again');
-  await words(phone, SAYS[0]);
+test.describe('without an answer', () => {
+  test.use({ forgiven: /409/ });
+  test('when it can’t be made that is said, and it can be tried again', async ({ phone }) => {
+    let away = true;
+    await answers(phone, () => (away ? { status: 409, json: { detail: 'Away' } } : { status: 200, json: RECIPE }));
+    await open(phone);
+    await words(phone, 'That didn’t work');
+    away = false;
+    await press(phone, 'Try again');
+    await words(phone, SAYS[0]);
+  });
 });
 
 test('a book nobody knows stays shut', async ({ phone }) => {

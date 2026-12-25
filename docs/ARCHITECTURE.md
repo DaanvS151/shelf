@@ -524,6 +524,9 @@ How they should sound is in [VOICES](VOICES.md). `shelf slips` writes some now, 
 `under` with a `who` and a `text`. A line that somebody has read is never replaced, and a book the
 model doesn't know stays empty and isn't asked about again.
 
+The figures are cut out of the portraits ([`PaperFigure`](../app/src/components/PaperFigure.tsx)):
+four poses in one picture for each, with their places in `app/public/people/figures/cast.json`.
+
 **Pop-up books.** Any book opens as a pop-up book: three scenes of cut paper, with a sentence or two
 under each, that show what sort of story it is. A model only writes down in words what is in a scene
 ([`ai/popups.py`](../backend/src/shelf/ai/popups.py)): the place, the time and the weather, a few things
@@ -542,8 +545,21 @@ the other questions. `shelf popups` makes some now, `--most` says how many, and
 `shelf popups --import FILE` takes those written elsewhere: an object with the scenes for each work id,
 which replace what was there. `shelf preview` puts them in a file of their own, `popups.json`.
 
-The figures are cut out of the portraits ([`PaperFigure`](../app/src/components/PaperFigure.tsx)):
-four poses in one picture for each, with their places in `app/public/people/figures/cast.json`.
+The app cuts and folds the paper ([`app/src/popup`](../app/src/popup)). Everything is drawn in code or comes from
+one small file, so a book costs a kilobyte:
+
+| | |
+|---|---|
+| [`fold.ts`](../app/src/popup/fold.ts) | The fold that real pop-up books are made with: a sheet with a crease, glued to both pages in a V. How far the book is open says where both halves are, so it gets up and lies down by itself |
+| [`places/`](../app/src/popup/places) | A function for each place, that gives sheets with cards on them. Trees, waves and houses are drawn by dice, the same ones each time for the same book |
+| `kit.json`, `people.json` | Things and people as outlines, made from drawings by [`popup-kit.py`](../app/scripts/popup-kit.py). To add one: a line in `popup-kit.txt` or a drawing in `popup-people/` |
+| [`mood.ts`](../app/src/popup/mood.ts) | What the time of day and the weather do to each colour, and the light that goes with them |
+| [`compose.ts`](../app/src/popup/compose.ts) | From a recipe to sheets of paper: who stands where, without two in one spot |
+| [`stage.ts`](../app/src/popup/stage.ts) | The book itself: the cover, the pages, the light, a finger that turns a leaf |
+
+All the paper of one opening is one mesh. Each corner knows its colour, its sheet and how it moves, and
+the graphics chip does the rest ([`paper.ts`](../app/src/popup/paper.ts)), so a phone draws an opening in a few calls.
+After a new place, thing or person, `npx vitest run src/popup -u` writes the list of words for the server.
 
 **Voices** come from different places ([`lib/voice.ts`](../app/src/lib/voice.ts)):
 
