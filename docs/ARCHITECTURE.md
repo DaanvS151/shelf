@@ -679,6 +679,9 @@ Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
   (`polished.ts`). A phone that can't keep up draws fewer dots while something moves, then gets a dull
   floor, then clear air.
 - Nothing is drawn while nothing moves, so the phone stays cool.
+- What can't be seen isn't drawn: worked out for every picture from where things stand (`unseen.ts`).
+  What never moves against each other is drawn as one, within the room and within each thing
+  (`gather.ts`), so a thing can still be moved or taken away.
 - The room is stretched to the measured size of the bookcase, so after a tape measurement nothing
   has to be made again.
 - A bookcase nobody modelled gets a simple room, made on the spot from its measurements

@@ -167,10 +167,10 @@ varying vec2 vUv;
 varying vec3 vWorld, vNormal, vTint;
 varying vec3 vLit, vWay;
 varying float vOpen;
+${PROBES}
 uniform sampler2D front;
 uniform vec2 unitSize;
 uniform float alone;
-${PROBES}
 void main() {
   vUv = uv;
   vTint = vec3(1.0);
@@ -203,6 +203,7 @@ void main() {
 }`;
 
 const FRAGMENT = /* glsl */ `
+${LIGHT}
 uniform vec3 colour, glow;
 uniform float rough, glint, metal, solid, alone, back;
 #ifdef STEPS_ASIDE
@@ -219,7 +220,6 @@ uniform vec2 unitSize;
 varying vec2 vUv;
 varying vec3 vWorld, vNormal, vTint, vLit, vWay;
 varying float vOpen;
-${LIGHT}
 
 #ifdef RELIEF
 vec3 dented(vec3 n) {
@@ -305,6 +305,8 @@ export class Kit {
   private readonly stopper = new AbortController();
   /** 1: it steps back, because something else is being looked for. -1: it is what was found. */
   readonly back = { value: 0 };
+  /** The soft shadows under it: they lie, and are seen from above only. */
+  readonly shades: Mesh[] = [];
   /** What can be asked while a game is on; nothing takes the buttons away. */
   table: (table?: Table) => void = () => {};
 
@@ -398,6 +400,7 @@ export class Kit {
     plane.rotation.x = -Math.PI / 2;
     plane.position.y = 0.0008;
     plane.renderOrder = 1;
+    this.shades.push(plane);
     return plane;
   }
 

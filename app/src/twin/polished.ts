@@ -47,8 +47,8 @@ export class Polished {
     return true;
   }
 
-  /** Draws what the floor shows, for this camera. `passing`: somebody moves the room. */
-  draw(camera: PerspectiveCamera, passing = false) {
+  /** Draws what the floor shows, for this camera. `passing`: somebody moves the room. `without`: draws, but not what can't be seen. */
+  draw(camera: PerspectiveCamera, passing = false, without = (_: PerspectiveCamera, draw: () => void) => draw()) {
     this.seen = Boolean(this.uniforms.mirrors.value) && sees(camera);
     if (!this.seen) return;
     this.skipped = passing && this.spares && !this.skipped && Boolean(this.uniforms.mirrored.value);
@@ -70,7 +70,7 @@ export class Polished {
     const screen = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.clear();
-    renderer.render(this.scene, below);
+    without(below, () => renderer.render(this.scene, below));
     renderer.setRenderTarget(screen);
     floor.visible = true;
     uniforms.mirrored.value = target.texture;

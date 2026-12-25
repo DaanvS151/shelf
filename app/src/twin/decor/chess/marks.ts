@@ -32,6 +32,7 @@ export class Marks {
       const paint = kit.keep(new MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, toneMapped: false }));
       const mesh = kit.keep(new InstancedMesh(kit.keep(shape).rotateX(-Math.PI / 2), paint, most));
       mesh.count = 0;
+      mesh.visible = false;
       mesh.frustumCulled = false;
       mesh.renderOrder = 5.2;
       this.group.add(mesh);
@@ -59,6 +60,7 @@ export class Marks {
   private put(mesh: InstancedMesh, squares: Square[]) {
     squares.forEach((square, k) => mesh.setMatrixAt(k, place.setPosition(((square % 8) - 3.5) * SQUARE, 0.0011, (3.5 - (square >> 3)) * SQUARE)));
     mesh.count = squares.length;
+    mesh.visible = mesh.count > 0; // nothing isn't drawn, but costs as much
     mesh.instanceMatrix.needsUpdate = true;
   }
 }

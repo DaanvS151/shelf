@@ -16,7 +16,7 @@ import { dwellersOf, type Spot } from './dwellers';
 import { Hero, type HeroBook } from './hero';
 import { hourNow, MOODS, type MoodName } from './hours';
 import { shot, type Time } from './light';
-import { occupied } from './occupied';
+import { occupying, type Occupied } from './occupied';
 import { picture } from './picture';
 import { plainRoom } from './plain';
 import { Polished } from './polished';
@@ -32,6 +32,7 @@ import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type
 import { Settle } from './settle';
 import { Air, Shadows } from './sun';
 import { Things } from './things';
+import { Unseen } from './unseen';
 import { warm } from './warm';
 import type { Library } from '../data/library';
 import { nowIs, STILL, type Frame, type Seen } from '../lib/view';
@@ -102,6 +103,7 @@ const OPEN = 1.25; // how far the eye is open
 const DUSK = [0.75, 0.95]; // and while something that was found is lit: by day, and when it is dark already
 const SWELLS = 1.7; // seconds in which that light swells and is calm again
 const SHELVES = 240; // milliseconds from one reckoning of the shade between the books to the next
+const SLICE = 3; // milliseconds of that reckoning in one picture, while something moves
 const LOOKS = 100; // milliseconds from one look at which spines should be sharp to the next, while something moves
 const port = new Vector4();
 const dots = () => Math.min(devicePixelRatio || 1, 2.5); // for each pixel of the page
@@ -199,7 +201,7 @@ export class Stage {
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = CustomToneMapping; // see light.ts
     this.renderer.toneMappingExposure = OPEN;
-    this.scene.matrixWorldAutoUpdate = false; // see prepare
+    this.scene.matrixWorldAutoUpdate = this.scene.matrixAutoUpdate = false; // see prepare
     this.settle = new Settle(this.renderer, this.camera, shot);
     mind(this.renderer, this.scene, () => this.wake());
     this.body.calm = this.calm;
@@ -273,6 +275,7 @@ export class Stage {
     room.light.set(this.hour);
     const furnished = () => {
       this.stirred = this.restocked = true;
+      this.outOfSight = undefined;
       this.wake();
     };
     this.furniture = new Things(room, signal, furnished);
@@ -301,6 +304,7 @@ export class Stage {
     room.things = things;
     await furniture.furnish(canMake);
     if (this.room !== room) return;
+    this.outOfSight = undefined;
     this.layOut(room, this.shown!.unit);
     if (JSON.stringify(this.ornaments()) !== this.furnished) {
       this.unfurnish();
@@ -992,7 +996,7 @@ export class Stage {
     this.settle.far = this.body.view.far;
     // What cast a shadow or gave light has changed, while nothing moves.
     const waits = this.restocked && this.books && this.clock - this.shelved < SHELVES;
-    const due = this.stirred || this.room?.light.due || (this.restocked && this.books && !waits);
+    const due = this.stirred || this.room?.light.due || ((this.restocked || this.shelving) && this.books && !waits);
     if (moving || this.fresh || (due && !this.settle.began)) {
       this.fresh = false;
       this.settle.move(dt, () => this.paint());
@@ -1111,13 +1115,24 @@ export class Stage {
     else this.prepare(this.moves);
     if (this.room) this.room.mood.pixel.value = 2 / this.renderer.getCurrentViewport(port).w;
     this.air?.stir(!still, this.reach());
-    this.renderer.render(this.scene, this.camera);
+    this.without(this.camera, () => this.renderer.render(this.scene, this.camera));
   }
+
+  /** Draws, but without what can't be seen from there. */
+  private without(camera: PerspectiveCamera, draw: () => void, below = false) {
+    if (!this.room || !this.furniture) return draw();
+    if (!this.outOfSight) {
+      this.outOfSight = new Unseen(this.room.plan.solids);
+      this.outOfSight.know([this.room.group, this.furniture.group]);
+    }
+    this.outOfSight.without(camera, this.things, draw, below);
+  }
+  private outOfSight?: Unseen; // until something is placed
 
   /** The light, the shadows and what the floor mirrors, as far as they have changed. */
   private prepare(passing = false) {
     this.scene.updateMatrixWorld(); // once for all that is drawn of it
-    this.shelve();
+    this.shelve(passing && this.open);
     this.room?.light.draw(this.renderer, passing && this.open);
     if (this.books && this.shadows) this.shadows.draw(this.books.mesh, this.books.caster, this.stirred);
     this.stirred = false;
@@ -1127,19 +1142,29 @@ export class Stage {
   private reflect(passing = false) {
     const air = this.air?.group.visible;
     if (air) this.air!.group.visible = false; // the floor doesn't show it
-    this.polished?.draw(this.camera, passing);
+    this.polished?.draw(this.camera, passing, (below, draw) => this.without(below, draw, true));
     if (air) this.air!.group.visible = true;
   }
 
-  /** Tells the light what stands on the shelves; while the books fly, a few times a second. */
-  private shelve() {
+  /** Tells the light what stands on the shelves; while the books fly, a few times a second. `passing`: a few shelves in every picture, so that none waits for all of them. */
+  private shelve(passing = false) {
     const { books, room, spaces, things } = this;
-    if (!books || !room || !this.restocked || this.clock - this.shelved < SHELVES) return;
-    this.restocked = false;
-    this.shelved = this.clock;
-    const small = things.filter((t) => t.placed.onShelf && t.there > 0.5).map(({ placed: { at }, ornament: { size, group: { position } } }) => ({ x: at[0], y: position.y + size[1] / 2, wide: size[0] * 0.8, high: size[1], roll: 0, front: Math.max(0, -position.z - size[2] / 2), back: -position.z + size[2] / 2 }));
-    room.light.shelve(occupied(room.unit, spaces, [...books.taken, ...small]));
+    if (!books || !room) return;
+    if (!this.shelving) {
+      if (!this.restocked || this.clock - this.shelved < SHELVES) return;
+      this.restocked = false;
+      this.shelved = this.clock;
+      const small = things.filter((t) => t.placed.onShelf && t.there > 0.5).map(({ placed: { at }, ornament: { size, group: { position } } }) => ({ x: at[0], y: position.y + size[1] / 2, wide: size[0] * 0.8, high: size[1], roll: 0, front: Math.max(0, -position.z - size[2] / 2), back: -position.z + size[2] / 2 }));
+      this.shelving = occupying(room.unit, spaces, [...books.taken, ...small]);
+    }
+    for (const began = performance.now(); !passing || performance.now() - began < SLICE; ) {
+      const { done, value } = this.shelving.next();
+      if (!done) continue;
+      this.shelving = undefined;
+      return room.light.shelve(value);
+    }
   }
+  private shelving?: Generator<void, Occupied>; // halfway
   private shelved = -Infinity;
 
   private move(dt: number): boolean {
@@ -1703,7 +1728,7 @@ export class Stage {
     this.unfurnish();
     if (this.furniture) this.scene.remove(this.furniture.group);
     this.furniture?.dispose();
-    this.furniture = undefined;
+    this.furniture = this.outOfSight = undefined;
     this.polished?.dispose();
     this.polished = undefined;
     this.shadows?.dispose();
@@ -1711,7 +1736,7 @@ export class Stage {
     this.clearAir();
     if (this.room) this.scene.remove(this.room.group);
     this.room?.dispose();
-    this.books = undefined;
+    this.books = this.shelving = undefined;
     this.room = undefined;
     this.label([]);
   }
