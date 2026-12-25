@@ -42,8 +42,8 @@ const HERS = /dress|gown|blouse|sari|skirt|tutu|bob|bun|plaits|loose hair|bonnet
 const HIS = /moustache|beard|sideburns|bald|braces|suit|tunic|uniform|armour|top hat|bowler|frock/;
 const looksOf = (all: string[] = [], her: boolean) => { const [own, others] = her ? [HERS, HIS] : [HIS, HERS]; return [...all.filter((l) => own.test(l)), ...all.filter((l) => !own.test(l) && !others.test(l))]; };
 
-const HOLDS_HER: Pose = { feels: 'asleep', lean: 5, head: 12, near: [0, 0], far: [0, 0], legs: [[-6, -8], [8, 4]], hands: ['flat', 'flat'], touch: [[88, -122], undefined], turn: [86, undefined], one: true, full: true, busy: true };
-const HOLDS_HIM: Pose = { feels: 'asleep', lean: 7, head: 14, near: [0, 0], far: [0, 0], legs: [[-5, -8], [3, 0]], hands: ['flat', 'flat'], touch: [[62, -150], undefined], turn: [150, undefined], one: true, full: true, busy: true };
+const HOLDS_HER: Pose = { feels: 'asleep', lean: 4, head: 6, near: [0, 0], far: [0, 0], legs: [[-6, -8], [8, 4]], hands: ['flat', 'flat'], touch: [[88, -122], undefined], turn: [86, undefined], one: true, full: true, busy: true };
+const HOLDS_HIM: Pose = { feels: 'asleep', lean: 6, head: 10, near: [0, 0], far: [0, 0], legs: [[-5, -8], [3, 0]], hands: ['flat', 'flat'], touch: [[62, -150], undefined], turn: [150, undefined], one: true, full: true, busy: true };
 const SUPPORTS: Pose = { lean: 2, head: -4, near: [-76, -50], far: [30, 150], legs: [[-10, -28], [18, 4]], hands: ['flat', 'fist'], full: true, busy: true };
 const LEANS: Pose = { feels: 'sad', lean: 24, head: 22, near: [-4, 8], far: [104, 66], legs: [[-4, -52], [40, -20]], hands: ['open', 'open'], full: true, busy: true };
 const ROWS: Pose = { lean: -4, head: 4, near: [0, 0], far: [0, 0], legs: [[80, 40], [84, 40]], hands: ['fist', 'fist'], touch: [[72, -84], [90, -64]], seat: 'boat', bare: true, full: true, busy: true };
@@ -52,13 +52,13 @@ const ON_BENCH: Pose = { near: [6, 44], far: [16, 40], legs: [[52, -4], [66, 2]]
 
 export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
   'embracing couple': (who, told) => {
-    const him = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: HOLDS_HER }), { x: -36 });
-    const her = placed(who('woman', { looks: looksOf(told.looks, true), pose: HOLDS_HIM }), { x: 38, flip: true, size: 0.95 });
+    const him = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: HOLDS_HER }), { x: -58 });
+    const her = placed(who('woman', { looks: looksOf(told.looks, true), pose: HOLDS_HIM }), { x: 46, flip: true, size: 0.88 });
     return [...him.body, ...her.body, ...her.arm, ...him.arm];
   },
   'one holding up another': (who, told) => {
-    const strong = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: SUPPORTS }), { x: 74 });
-    const weak = placed(who('man', { looks: ['bandaged head', ...looksOf(told.looks, false)], pose: LEANS }), { x: -84 });
+    const strong = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: SUPPORTS }), { x: 100 });
+    const weak = placed(who('man', { looks: ['bandaged head', ...looksOf(told.looks, false)], pose: LEANS }), { x: -112, size: 0.96 });
     return [...strong.body, ...strong.arm, ...weak.body, ...weak.arm];
   },
   'two in a boat': (who, told) => {
