@@ -26,6 +26,7 @@ export interface Told {
   looks?: string[];
   colour?: Colour;
   skin?: Someone['skin'];
+  feels?: Someone['feels'];
   /** How somebody stands who is only part of something: in a group, or in somebody's arms. */
   pose?: Pose;
   build?: Partial<Build>;
@@ -114,7 +115,10 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   if (outfit.perch && !set.rot && !['bed', 'sea', 'boat', 'bath', 'car', 'horse', 'throne'].includes(set.seat ?? '')) Object.assign(set, { seat: 'rock', by: undefined, up: 0, floor: undefined, lean: Math.min(4, set.lean ?? 0), legs: [[80, 20], [86, 28]] } satisfies Partial<Pose>);
   if (k.stone && !set.rot) set.up = 0;
   if (thing && pose.own) set.hands = (pose.hand ?? thing.hand) === 'near' && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
-  if (thing && !pose.busy && !pose.own) {
+  // Whoever just stands there with crossed arms uses one of them for what they hold.
+  const busy = pose.busy && !(thing && pose.plain);
+  if (thing && pose.plain && pose.front && (thing.far || (thing.hand ?? 'far') === 'far')) set.front = false;
+  if (thing && !busy && !pose.own) {
     if (thing.near) set.near = thing.near;
     if (thing.far) set.far = thing.far;
     if (thing.seated && set.seat) set[thing.hand ?? 'far'] = thing.seated;
@@ -123,8 +127,10 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
     if (pose.touch) set.touch = [thing.near || thing.hand === 'near' ? undefined : pose.touch[0], thing.far || (thing.hand ?? 'far') === 'far' ? undefined : pose.touch[1]];
     set.hands = [thing.near || thing.hand === 'near' ? 'fist' : (pose.hands?.[0] ?? 'open'), thing.far || thing.hand === 'far' ? 'fist' : (pose.hands?.[1] ?? 'open')];
   }
-  if (thing?.bows && !pose.busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
+  if (thing?.bows && !busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
   const b = bodyOf(build, set, her);
+  // About every other piece of cloth has a pattern.
+  if (outfit.prints && d() < 0.55) b.print = one(d, outfit.prints);
   const ground = standsOn(set, b);
   const wayOf = (a: Arm) => set.turn?.[a === b.near ? 0 : 1] ?? a.bend[1];
   const grip = (a: Arm): Point => [a.wrist[0] + Math.sin((wayOf(a) * Math.PI) / 180) * 9, a.wrist[1] + Math.cos((wayOf(a) * Math.PI) / 180) * 9];
@@ -133,19 +139,19 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const holding = holder === 'near' ? b.near : b.far;
 
   const touch = [...(set.touch ?? [undefined, undefined])];
-  if (thing?.touch && !pose.busy) touch[holder === 'near' ? 0 : 1] = thing.touch;
+  if (thing?.touch && !busy) touch[holder === 'near' ? 0 : 1] = thing.touch;
   touch.forEach((spot, n) => {
     if (!spot) return;
     const k = build.torso / 196;
     const [{ x, y }] = typeof spot === 'string' ? turned([{ x: SPOTS[spot][0] + (n ? 5 : 0), y: SPOTS[spot][1] }], b.head) : [{ x: spot[0] * k, y: spot[1] * k }];
     reach(n ? b.far : b.near, [x, y], n && set.short ? { arm: build.arm * 0.66, fore: build.fore * 0.72 } : build, set.raised?.[n] ?? (spot === 'ear' && !n));
   });
-  if (thing?.also && !set.works && !pose.busy && holder === 'far') reach(b.near, turnedPoint(grip(b.far), thing.also), build);
-  if (thing?.also && !set.works && !pose.busy && holder === 'near') reach(b.far, turnedPoint(grip(b.near), thing.also), build);
+  if (thing?.also && !set.works && !busy && holder === 'far') reach(b.near, turnedPoint(grip(b.far), thing.also), build);
+  if (thing?.also && !set.works && !busy && holder === 'near') reach(b.far, turnedPoint(grip(b.near), thing.also), build);
   set.floor?.forEach((x, n) => { const a = n ? b.far : b.near; if (x !== undefined) reach(a, [a.shoulder[0] + x, ground - 14], build); });
   // What is too tall to hang from the hand stands on the ground.
   const lap = -22 - (thing?.hangs ?? 0);
-  if (thing?.hangs && set.seat && set.seat !== 'bed' && !pose.busy) reach(holding, [104 * (build.thigh / 146), lap - 9], { arm: build.arm * 0.7, fore: build.fore * 0.8 });
+  if (thing?.hangs && set.seat && set.seat !== 'bed' && !busy) reach(holding, [104 * (build.thigh / 146), lap - 9], { arm: build.arm * 0.7, fore: build.fore * 0.8 });
   else if (thing?.hangs && !set.up && !set.rot && ground - grip(holding)[1] < thing.hangs) reach(holding, [pose.low ? holding.shoulder[0] + 10 : Math.max(holding.wrist[0], holding.shoulder[0] + 40), ground - thing.hangs - 9], build);
 
   const pen = new Pen();
@@ -219,8 +225,11 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   for (const n of legs) if (set.seat !== 'bicycle' || !n) stand(n);
   if (set.seat === 'sea') outfit.astern?.(pen, b);
   if (k.pale && !set.seat) wisps(pen, b);
-  const head: Head = { age: k.age, her, stout: has('stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: set.feels ?? k.feels, hair, looks, mark: k.mark };
+  const head: Head = { age: k.age, her, stout: has('stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: told.feels ?? set.feels ?? k.feels, hair, looks, mark: k.mark };
   pen.at(b.head, (p) => face(p, head));
+  // Behind the back.
+  const away = set.away && !thing?.near && holder !== 'near';
+  if (away) handOf(b.near);
   torso(pen, b, set.seat === 'bed' || set.seat === 'sea' ? { ...outfit, skirt: undefined, over: undefined } : outfit);
   if (!set.bare) furniture(pen, set, b, ground, 'over');
   PROPS[set.prop ?? '']?.over?.(pen, b, ground);
@@ -235,7 +244,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   sleeve(pen, b, b.near, outfit, true);
   for (const e of extras) e.over?.(pen, b);
   if (holder === 'near') hold(pen);
-  handOf(b.near);
+  if (!away) handOf(b.near);
   PROPS[set.prop ?? '']?.last?.(pen, b, ground);
 
   let { pieces } = pen;
@@ -248,8 +257,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
   const main = PAINT[dye];
   const flesh = strange ? SKINS[strange] : SKIN[skin];
-  const papers: Record<string, string> = { main, ...headPapers(flesh, k.stone ? '#a88f70' : colour), ...(k.stone && { blush: flesh }), second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
-  const paper = (of: string) => { const c = papers[of] ?? of; return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
+  const papers: Record<string, string> = { main, ...headPapers(flesh, k.stone ? '#a88f70' : colour), ...(k.stone && { blush: flesh }), second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', dark: DARK, light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
+  const tone = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!; const c = papers[dye] ?? dye; return sign ? toned(c, sign) : c; };
+  const paper = (of: string) => { const c = tone(of); return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
   const [near, far] = [b.near, b.far].map((a): Point => { const [{ x, y }] = turned([{ x: grip(a)[0], y: grip(a)[1] }], { rot: set.rot }); return [x - middle, y - foot]; });
   return {
     back: outfit.back,
@@ -258,6 +268,13 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   };
 }
 
+/** Nearly black. */
+const DARK = '#25232d';
+/** The same paper where the light falls on it otherwise. What is nearly black can't get darker, so it gets a little lighter. */
+const toned = (c: string, sign: string): string => {
+  const black = lightOf(c) < 0.34;
+  return sign === '+' ? shift(c, black ? 0.1 : 0.055, 1.02) : shift(c, (black ? 0.055 : -0.06) * sign.length, 1 - 0.07 * sign.length);
+};
 /** Every colour becomes a shade of the same stone. */
 const STONE = '#aaa79b';
 const hewn = (c: string, of: string) => blend(shift(of, -0.17, 0.9), shift(of, 0.13, 0.8), Math.max(0, Math.min(1, (lightOf(c) - 0.2) / 0.75)));
@@ -326,12 +343,14 @@ function together(name: string, told: Told, now: Dice): Figure {
   return { leaves: all.flatMap((a) => a.leaves), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
 }
 
+/** What isn't the paper of a person: the bench, the boat. */
+const dyed = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!; const c = dye === 'dark' ? DARK : dye; return (sign ? toned(c, sign) : c) as `#${string}`; };
 /** People who hold each other or sit in the same boat: one piece of paper. */
 function joined(name: string, told: Told, d: Dice): Figure {
   const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
   const { left, right, top } = boxOf(pieces);
   const middle = (left + right) / 2;
-  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of, ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
 }
 
 /** Two of the same sort can't be true at once: what is said goes before what is usual. */

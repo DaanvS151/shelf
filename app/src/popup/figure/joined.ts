@@ -1,7 +1,7 @@
 /** People who hold each other or sit side by side: arms go round and over, so all of them are cut as one. */
 import type { Told } from './figure';
 import type { Pose } from './pose';
-import { Pen, turned, type Paper, type Piece, type Turn } from './shape';
+import { dim, Pen, turned, type Paper, type Piece, type Turn } from './shape';
 
 type Point = [number, number];
 /** Somebody before it is paper: x to the right and y down, 0,0 between the feet on the ground. */
@@ -65,8 +65,8 @@ export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
     const rower = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: ROWS }), { x: -96, y: -52 });
     const other = placed(who('woman', { looks: looksOf(told.looks, true), pose: RIDES }), { x: 190, y: -52, flip: true });
     const boat = drawn((p) => p.at({ y: -128 }, (q) => {
-      q.add(WOOD, '-330,-58! -200,-14 0,2 210,-12 370,-76! 358,-12 320,64 262,116 226,128! -238,128! -280,106 -316,24');
-      q.line(PALE, '-330,-52,11 -200,-8,11 0,8,11 210,-6,11 368,-68,11').line(DEEP, '-314,14,4 -180,46,4 0,56,4 200,48,4 344,0,4', '-292,62,4 -170,88,4 0,94,4 190,88,4 316,50,4');
+      q.add(WOOD, '-330,-58! -200,-14 0,2 210,-12 370,-76! 358,-12 320,64 262,116 226,128! -238,128! -280,106 -316,24').add(dim(WOOD), '358,-12! 320,64 262,116 226,128! -238,128! -280,106 -302,66! -170,96 0,102 190,96 300,56');
+      q.line(PALE, '-330,-52,11 -200,-8,11 0,8,11 210,-6,11 368,-68,11').line(DEEP, '-314,14,4 -180,46,4 0,56,4 200,48,4 344,0,4');
     }));
     const inside = drawn((p) => p.at({ y: -128 }, (q) => q.add(DEEP, '-326,-56! -190,-30 0,-20 200,-30 366,-74! 340,20! -290,20!')));
     const { x, y } = rower.hand;
@@ -80,7 +80,7 @@ export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
     const her = placed(who('woman', { looks: looksOf(told.looks, true), pose: ON_BENCH, build }), { x: 96, flip: true });
     const bench = drawn((p) => {
       p.line(DEEP, '-236,-300,12 -232,-160,12 -240,-6,11', '236,-300,12 232,-160,12 240,-6,11');
-      for (const y of [-306, -266, -226]) p.add(WOOD, `-256,${y}! 256,${y}! 256,${y + 26}! -256,${y + 26}!`);
+      for (const y of [-306, -266, -226]) p.add(WOOD, `-256,${y}! 256,${y}! 256,${y + 26}! -256,${y + 26}!`).add(dim(WOOD), `-256,${y + 18}! 256,${y + 18}! 256,${y + 26}! -256,${y + 26}!`);
       p.add(WOOD, '-262,-166! 262,-166! 262,-144! -262,-144!').line(DEEP, '-250,-150,8 250,-150,8');
     });
     return [...bench, ...him.body, ...her.body, ...him.arm, ...her.arm];

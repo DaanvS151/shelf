@@ -37,6 +37,10 @@ COLOURS = (
     *("black", "grey", "white"),
 )
 SKINS = ("light", "brown", "dark")
+FEELS = (
+    *("glad", "sad", "afraid", "angry", "asleep", "stern", "amazed", "laughing", "shouting"),
+    "crying",
+)
 TIMES = ("dawn", "day", "dusk", "night")
 WEATHERS = ("clear", "cloudy", "rain", "snow", "fog", "wind", "storm")
 
@@ -135,6 +139,8 @@ more. One of these: {people}
 In each scene somebody does something else. Whoever is at a table, in bed, in a boat, driving \
 or riding brings the table, the bed, the boat, the car or the horse along. "driving" is in a car \
 of today, "driving an old car" in one from before 1950.
+- "feels": what their face says: glad, sad, afraid, angry, asleep, stern, amazed, laughing, \
+shouting or crying. Leave it out when it goes without saying.
 - "holds": what is in their hand, if there is anything: {holds}. A small thing from the other list \
 can be carried too.
 - "looks": two to five words by which they are known, as in the book: hair, beard, glasses, hat, \
@@ -247,6 +253,7 @@ class Someone(Thing):
     skin: Annotated[str | None, _one_of(SKINS)] = None
     who: str | None = None
     does: Annotated[str | None, _one_of(WORDS["does"])] = None
+    feels: Annotated[str | None, _one_of(FEELS)] = None
     holds: Annotated[
         str | None, BeforeValidator(lambda word: _find(word, (*WORDS["holds"], *WORDS["things"])))
     ] = None
