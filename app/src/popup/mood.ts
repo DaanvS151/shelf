@@ -94,7 +94,7 @@ export function moodOf(d: Dice, time: Time, weather: Weather = 'clear', inside =
     bare,
     tone: (colour, far, more) => {
       const dry = bare(colour, far, more, 0.5);
-      return snowed && !dry.glow ? { ...dry, low: blend(dry.top, snowed, 0.35), top: blend(dry.top, snowed, 0.62), high: dry.high! * 0.45 } : dry;
+      return snowed && !dry.glow ? { ...dry, low: blend(dry.top, snowed, 0.14), top: blend(dry.top, snowed, 0.6), high: dry.high! * 0.9 } : dry;
     },
   };
 }

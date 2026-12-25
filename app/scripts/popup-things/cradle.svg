@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520"><!-- paper: ours -->
-  <path fill="#5f3b23" d="M60 424 C140 500 480 500 560 424 L584 446 C500 540 140 540 36 446Z"/>
-  <path fill="#5f3b23" d="M150 400 L190 400 L200 490 L160 484Z"/>
-  <path fill="#5f3b23" d="M440 400 L480 400 L470 484 L430 490Z"/>
   <path fill="#432818" d="M92 270 C84 130 130 60 240 60 L262 270Z"/>
   <path fill="#efe0bf" d="M150 250 C146 206 170 184 220 186 C260 188 276 210 276 256Z"/>
   <circle fill="#e8b48c" cx="232" cy="206" r="36"/>
-  <path fill="#f8efdb" d="M204 236 C184 210 196 168 232 164 C252 162 262 170 262 178 C240 178 226 196 228 220 C228 232 222 240 204 236Z"/>
+  <path fill="#5f3b23" d="M60 424 C140 500 480 500 560 424 L584 446 C500 540 140 540 36 446Z"/>
+  <path fill="#5f3b23" d="M150 400 L190 400 L200 490 L160 484Z"/>
+  <path fill="#5f3b23" d="M440 400 L480 400 L470 484 L430 490Z"/>
   <path fill="none" stroke="#5f3b23" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M240 206 C246 211 254 211 260 206"/>
-  <circle fill="#d8786a" cx="250" cy="222" r="6"/>
   <path fill="#a8322d" d="M236 274 C240 228 290 216 350 220 C420 224 500 236 536 266 L536 300 L236 300Z"/>
+  <path fill="#f8efdb" d="M204 236 C184 210 196 168 232 164 C252 162 262 170 262 178 C240 178 226 196 228 220 C228 232 222 240 204 236Z"/>
   <path fill="#f8efdb" d="M222 276 C222 240 246 222 286 218 C300 230 300 258 296 290 L222 290Z"/>
   <path fill="#7f5534" d="M66 262 L574 262 L526 440 L114 440Z"/>
-  <path fill="#a8784c" d="M66 262 L574 262 L562 306 L78 306Z"/>
   <path fill="#5f3b23" d="M90 352 L550 352 L547 361 L92 361Z"/>
   <path fill="#5f3b23" d="M100 396 L538 396 L535 405 L103 405Z"/>
-  <rect fill="#c99e6b" x="48" y="250" width="544" height="24" rx="11"/>
   <path fill="#432818" d="M320 356 C300 322 262 330 270 356 C276 380 306 388 320 408 C334 388 364 380 370 356 C378 330 340 322 320 356Z"/>
+  <circle fill="#d8786a" cx="250" cy="222" r="6"/>
+  <path fill="#a8784c" d="M66 262 L574 262 L562 306 L78 306Z"/>
+  <rect fill="#c99e6b" x="48" y="250" width="544" height="24" rx="11"/>
   <path fill="#7f5534" d="M52 262 C36 110 100 24 220 20 C246 20 262 26 270 38 C200 50 150 110 158 262Z"/>
   <path fill="#a8784c" d="M52 262 C36 110 100 24 220 20 C160 40 108 110 112 262Z"/>
   <path fill="none" stroke="#c99e6b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M158 256 C152 120 196 56 268 38"/>
