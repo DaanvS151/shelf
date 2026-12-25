@@ -155,7 +155,9 @@ several people at once, and have no "does" or "holds". Take the crowd whose clot
 other. "colour" is what a thing is painted in or what somebody wears: red, orange, gold, yellow, \
 green, teal, blue, purple, pink, brown, black, grey or white. People in one scene have different \
 colours. "far": true puts somebody or something further off, small, at the back: whoever is seen \
-from a distance, or watches unnoticed. Rarely needed.
+from a distance, or watches unnoticed. "large": true makes a thing much larger than it is, for a \
+giant spider or the fish of a lifetime. "faces": left or right is for somebody who doesn't look to \
+the middle: two who ride along together both face the same way. All three are rarely needed.
 
 # What stands underneath
 
@@ -237,6 +239,7 @@ class Thing(BaseModel):
     at: Side = None
     colour: Colour = None
     far: Annotated[bool, BeforeValidator(lambda told: told is True)] = False
+    large: Annotated[bool, BeforeValidator(lambda told: told is True)] = False
 
 
 def _list(told: Any) -> list[Any]:
@@ -256,6 +259,7 @@ class Someone(Thing):
     who: str | None = None
     does: Annotated[str | None, _one_of(WORDS["does"])] = None
     feels: Annotated[str | None, _one_of(FEELS)] = None
+    faces: Annotated[str | None, _one_of(("left", "right"))] = None
     holds: Annotated[
         str | None, BeforeValidator(lambda word: _find(word, (*WORDS["holds"], *WORDS["things"])))
     ] = None

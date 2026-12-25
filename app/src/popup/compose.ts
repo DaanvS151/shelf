@@ -176,7 +176,7 @@ export function compose(opening: Opening, seed: string): Scene {
   const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
   const lay = ({ at, colour, name, far, large }: (typeof things)[number]) => {
     const t = THINGS[name];
-    const row = far && rowOf(t) === rows.front ? rows.middle : rowOf(t);
+    const row = far && rowOf(t) === rows.front ? rows.middle : railed && t.where === 'water' && rows.back ? rows.back : rowOf(t);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
     const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
     put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
@@ -201,7 +201,8 @@ export function compose(opening: Opening, seed: string): Scene {
     met.set(who, nth + 1);
     const book = seed.replace(/\d$/, '');
     const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds));
-    const size = (p.far ? AWAY : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
+    // A crowd is small enough already: any smaller and they are dolls.
+    const size = (p.far ? (TOGETHER.includes(who) ? 0.82 : AWAY) : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
     put(where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
       const flip = p.faces ? p.faces === 'left' : x > 0.05;
       if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && (!lamp || lamp.much < 1.5)) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.5 };
