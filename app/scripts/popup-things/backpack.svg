@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 720"><!-- paper: ours -->
+  <path fill="#7a2224" d="M96 400 C40 400 24 430 24 480 L24 610 C24 650 44 664 96 664Z"/>
+  <path transform="translate(560 0) scale(-1 1)" fill="#7a2224" d="M96 400 C40 400 24 430 24 480 L24 610 C24 650 44 664 96 664Z"/>
+  <path fill="#a8322d" d="M96 420 C56 420 42 444 42 484 L42 606 C42 634 56 646 96 646Z"/>
+  <path transform="translate(560 0) scale(-1 1)" fill="#a8322d" d="M96 420 C56 420 42 444 42 484 L42 606 C42 634 56 646 96 646Z"/>
+  <rect fill="#7f5534" x="30" y="446" width="66" height="28" rx="6"/>
+  <rect transform="translate(560 0) scale(-1 1)" fill="#7f5534" x="30" y="446" width="66" height="28" rx="6"/>
+  <rect fill="#3a6749" x="70" y="44" width="420" height="92" rx="46"/>
+  <path fill="#a8322d" d="M80 300 C80 180 130 118 280 118 C430 118 480 180 480 300 L486 640 C486 690 460 712 410 712 L150 712 C100 712 74 690 74 640Z"/>
+  <path fill="#7a2224" d="M480 300 L486 640 C486 690 460 712 410 712 L340 712 C410 700 436 660 436 600 L432 300Z"/>
+  <path fill="#7a2224" d="M124 470 L436 470 L440 640 C440 676 424 690 392 690 L168 690 C136 690 120 676 120 640Z"/>
+  <path fill="#c0483a" d="M134 480 L426 480 L428 638 C428 668 416 678 390 678 L170 678 C144 678 132 668 132 638Z"/>
+  <path fill="#c0483a" d="M76 300 C74 176 130 110 280 110 C430 110 486 176 484 300 L484 356 C440 408 120 408 76 356Z"/>
+  <circle fill="#24473a" cx="112" cy="90" r="46"/>
+  <circle fill="#5b8558" cx="112" cy="90" r="33"/>
+  <rect fill="#5b8558" x="176" y="54" width="290" height="16" rx="8"/>
+  <path fill="#a8322d" d="M126 462 L434 462 L434 528 C390 556 170 556 126 528Z"/>
+  <path fill="#d8786a" d="M96 290 C96 190 140 134 250 128 C170 150 126 206 122 300 L122 366 C110 362 102 358 96 352Z"/>
+  <path fill="#7f5534" d="M160 40 L200 40 L200 480 L180 500 L160 480Z"/>
+  <path fill="#7f5534" d="M360 40 L400 40 L400 480 L380 500 L360 480Z"/>
+  <rect fill="#7f5534" x="262" y="516" width="36" height="66" rx="6"/>
+  <path fill="none" stroke="#7f5534" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M236 112 C236 20 324 20 324 112"/>
+  <path fill="#dba93f" fill-rule="evenodd" d="M150 400 L210 400 L210 450 L150 450Z M162 412 L162 438 L198 438 L198 412Z"/>
+  <rect fill="#dba93f" x="176" y="406" width="8" height="36" rx="3"/>
+  <path fill="#dba93f" fill-rule="evenodd" d="M350 400 L410 400 L410 450 L350 450Z M362 412 L362 438 L398 438 L398 412Z"/>
+  <rect fill="#dba93f" x="376" y="406" width="8" height="36" rx="3"/>
+  <rect fill="#dba93f" x="254" y="536" width="52" height="24" rx="5"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900"><!-- paper: ours --><g transform="translate(450 450) rotate(-45) translate(-450 -450)">
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#7f5534" d="M154 424 L246 424 L228 880 C222 896 178 896 172 880Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#5f3b23" d="M222 424 L246 424 L228 880 C224 890 216 892 210 892Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#c99e6b" d="M159 560 L241 544 L241 558 L159 574Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#c99e6b" d="M161 590 L239 574 L239 588 L161 604Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#c99e6b" d="M162 620 L238 604 L238 618 L162 634Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#c99e6b" d="M163 650 L237 634 L237 648 L163 664Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#a8322d" d="M200 330 C120 330 78 268 90 200 C98 156 124 134 118 84 C150 100 162 124 164 146 C182 104 170 50 214 0 C216 60 262 84 270 138 C284 124 286 106 284 92 C314 130 326 184 318 236 C308 296 266 330 200 330Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#dc8433" d="M200 330 C132 330 100 276 114 222 C122 194 142 184 142 154 C162 170 170 188 172 204 C190 170 188 124 216 84 C220 134 252 160 254 200 C264 192 268 180 268 170 C296 206 304 330 200 330Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#ffdc82" d="M202 330 C156 330 138 296 148 258 C154 238 168 230 170 210 C182 220 188 232 190 242 C202 220 202 196 216 172 C222 210 248 232 252 262 C256 304 240 330 202 330Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#432818" d="M128 310 C150 296 250 296 272 310 L254 420 L146 420Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#a8784c" d="M126 304 C160 322 240 322 274 304 L270 334 C236 350 164 350 130 334Z"/>
+  <path transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#a8784c" d="M136 356 C166 372 234 372 264 356 L260 384 C230 398 170 398 140 384Z"/>
+  <rect transform="translate(450 450) rotate(45) translate(-200 -450)" fill="#5d5566" x="142" y="404" width="116" height="20" rx="6"/>
+</g></svg>

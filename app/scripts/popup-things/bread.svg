@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420"><!-- paper: ours -->
+  <rect fill="#5f3b23" x="10" y="384" width="800" height="34" rx="8"/>
+  <rect fill="#a8784c" x="10" y="384" width="800" height="12" rx="5"/>
+  <path fill="#b3742f" d="M60 300 C40 180 150 60 330 44 C520 28 720 90 744 250 C752 320 736 384 690 388 L120 388 C80 386 66 340 60 300Z"/>
+  <path fill="#cf9546" d="M80 270 C80 170 180 80 330 64 C480 52 620 90 684 180 C600 110 480 90 360 100 C230 112 120 180 104 300 C90 300 80 290 80 270Z"/>
+  <path transform="translate(210 176) rotate(-28)" fill="#e9c98c" d="M-26 86 C-40 30 -20 -40 24 -76 C40 -30 28 50 -26 86Z"/>
+  <path transform="translate(330 134) rotate(-24)" fill="#e9c98c" d="M-26 86 C-40 30 -20 -40 24 -76 C40 -30 28 50 -26 86Z"/>
+  <path transform="translate(450 126) rotate(-18)" fill="#e9c98c" d="M-26 86 C-40 30 -20 -40 24 -76 C40 -30 28 50 -26 86Z"/>
+  <path transform="translate(570 150) rotate(-8)" fill="#e9c98c" d="M-26 86 C-40 30 -20 -40 24 -76 C40 -30 28 50 -26 86Z"/>
+  <path transform="translate(210 176) rotate(-28)" fill="#f6e2b6" d="M-20 66 C-28 26 -12 -26 16 -54 C18 -20 8 34 -20 66Z"/>
+  <path transform="translate(330 134) rotate(-24)" fill="#f6e2b6" d="M-20 66 C-28 26 -12 -26 16 -54 C18 -20 8 34 -20 66Z"/>
+  <path transform="translate(450 126) rotate(-18)" fill="#f6e2b6" d="M-20 66 C-28 26 -12 -26 16 -54 C18 -20 8 34 -20 66Z"/>
+  <path transform="translate(570 150) rotate(-8)" fill="#f6e2b6" d="M-20 66 C-28 26 -12 -26 16 -54 C18 -20 8 34 -20 66Z"/>
+  <path fill="#7c4a22" d="M744 250 C752 320 736 384 690 388 L120 388 C96 387 80 370 70 344 C200 366 560 372 640 330 C700 300 730 280 744 250Z"/>
+  <path fill="#7c4a22" d="M520 388 C500 340 496 290 520 262 C490 214 530 178 600 176 C680 172 730 206 708 262 C734 296 730 346 712 388Z"/>
+  <path fill="#e9c98c" d="M534 378 C518 336 514 294 538 264 C510 222 546 194 602 192 C668 190 712 214 690 262 C714 294 712 338 698 378Z"/>
+  <ellipse fill="#cf9546" cx="570" cy="240" rx="11" ry="8"/>
+  <ellipse fill="#cf9546" cx="620" cy="226" rx="12" ry="9"/>
+  <ellipse fill="#cf9546" cx="660" cy="250" rx="11" ry="8"/>
+  <ellipse fill="#cf9546" cx="590" cy="290" rx="12" ry="9"/>
+  <ellipse fill="#cf9546" cx="640" cy="300" rx="13" ry="10"/>
+  <ellipse fill="#cf9546" cx="672" cy="330" rx="11" ry="8"/>
+  <ellipse fill="#cf9546" cx="566" cy="338" rx="11" ry="8"/>
+  <ellipse fill="#cf9546" cx="612" cy="346" rx="12" ry="9"/>
+</svg>
