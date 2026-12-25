@@ -120,7 +120,7 @@ export const sunIn = (sky: Layer): { x: number; y: number; r: number } | undefin
 };
 
 /** The sky at the very back, with the sun or the moon, the stars, and clouds that drift. Put more cards on it with `more` (lift 0.036 to 0.06). */
-export function heaven(making: Making, { high = 1.3, clouds = making.mood.weather === 'clear' ? 2 : 4, sun = true, more = [] }: { high?: number; clouds?: number; sun?: boolean; more?: Card[] } = {}): Layer {
+export function heaven(making: Making, { high = 1.3, clouds = making.mood.weather === 'clear' ? 2 : 4, sun = true, sunAt, more = [] }: { high?: number; clouds?: number; sun?: boolean; /** Where the sun or the moon stands, if something large is in front of its usual place. */ sunAt?: [number, number]; more?: Card[] } = {}): Layer {
   const { d } = making;
   const { time, weather } = making.mood;
   const night = time === 'night';
@@ -142,7 +142,8 @@ export function heaven(making: Making, { high = 1.3, clouds = making.mood.weathe
     cards.push({ shapes: [{ ring: [[-HALF, 0], ...edge, [HALF, 0]] }], tone: { top: blend(mood.top, mood.low, 0.26 + n * 0.24), low: mood.low, high: high * part, glow: night ? 0.3 : 0.42 }, lift: 0.003 + n * 0.004, thick: 0.003 });
   }
   const side = d() < 0.5 ? -1 : 1;
-  const at: [number, number] = [side * between(d, 0.24, 0.5), high * (night || time === 'day' ? between(d, 0.62, 0.7) : between(d, 0.53, 0.61))];
+  const usual: [number, number] = [side * between(d, 0.24, 0.5), high * (night || time === 'day' ? between(d, 0.62, 0.7) : between(d, 0.53, 0.61))];
+  const at = sunAt ?? usual;
   const r = night ? between(d, 0.095, 0.125) : between(d, 0.11, 0.145);
   if (night && !covered) {
     // The milky way, and stars of three sizes: dust, small ones, and a few with long points.

@@ -70,6 +70,8 @@ export interface Row {
   tall: number;
   /** What is taken already: from, to. Things are put beside it. */
   taken?: [number, number][];
+  /** From here to there one stands clear, whatever is just in front: up on a balcony or on top of a heap. */
+  clear?: [number, number];
 }
 /** A place without anybody in it: the background, the ground, and room for the story. */
 export interface Setting {

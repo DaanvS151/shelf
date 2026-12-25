@@ -1,6 +1,6 @@
 /** Rooms: a wall with windows you can see through, furniture against it, wings as in a theatre, and a floor to stand on. */
 import { blend, shift } from '../colour';
-import { arch, between, box, circle, cloud, hills, land, line, star, type Dice } from '../draw';
+import { arch, between, box, circle, cloud, dice, hills, land, line, star, type Dice } from '../draw';
 import type { Ring } from '../cut';
 import type { Card } from '../scene';
 import { HALF, sheet, type Place } from './common';
@@ -1092,7 +1092,9 @@ const train = room('on a train, in a railway carriage, a journey by rail', (k) =
     const ground = line(72, (t) => at(t * Math.PI * 2, 0) as [number, number]).slice(0, -1);
     return parts.map(({ colour, lift, far, cut }) => { const c = card(colour, cut(at, ground), lift, far, { move: { how: 'turn', far: 1, takes, about: [x, y] } }); return { ...c, tone: { top: c.tone.top, glow: night ? 0.15 : 0.9 } }; });
   };
-  const tree = (at: Rim, a: number, tall: number): Ring => { const w = tall * 0.9; return [at(a - w * 0.25, -0.01), at(a - w, tall * 0.35), at(a - w * 0.8, tall * 0.8), at(a, tall), at(a + w * 0.8, tall * 0.8), at(a + w, tall * 0.35), at(a + w * 0.25, -0.01)]; };
+  const snowy = mood.weather === 'snow';
+  const copse: [number, number][] = []; // where the trees stand: in winter each has snow on it
+  const tree = (at: Rim, a: number, tall: number): Ring => { const w = tall * 0.9; copse.push([a, tall]); return [at(a - w * 0.25, -0.01), at(a - w, tall * 0.35), at(a - w * 0.8, tall * 0.8), at(a, tall), at(a + w * 0.8, tall * 0.8), at(a + w, tall * 0.35), at(a + w * 0.25, -0.01)]; };
   const pole = (at: Rim, a: number): Ring[] => [[at(a - 0.013, -0.02), at(a - 0.01, 0.19), at(a + 0.01, 0.19), at(a + 0.013, -0.02)], ...[0.135, 0.165].map((h): Ring => [at(a - 0.085, h), at(a - 0.085, h + 0.009), at(a + 0.085, h + 0.009), at(a + 0.085, h)])];
   const house = (at: Rim, a: number): Ring => [at(a - 0.07, -0.01), at(a - 0.07, 0.03), at(a, 0.062), at(a + 0.07, 0.03), at(a + 0.07, -0.01)];
   /** Two by two they face each other: high backs with wings, buttons in the plush, an arm of wood. */
@@ -1117,16 +1119,22 @@ const train = room('on a train, in a railway carriage, a journey by rail', (k) =
       stand(-0.6, [
         ...k.outside({ sun: [[-0.38, 0.78], [0.5, 0.78]], land: 'none', from: 0.5, high: 0.88, half: 0.8 }),
         ...middle.flatMap((x, n) => [
-          ...wheel(x, 0.29, 0.375, 60, [{ colour: '#8fb3a4', lift: 0.022 + n * 0.001, far: 0.45, cut: (_, ground) => [ground] }]),
+          ...wheel(x, 0.29, 0.375, 60, [{ colour: snowy ? '#cfdde3' : '#8fb3a4', lift: 0.022 + n * 0.001, far: 0.45, cut: (_, ground) => [ground] }]),
           ...wheel(x, 0.26, 0.325, 30, [
             { colour: '#c9573f', lift: 0.032 + n * 0.001, far: 0.2, cut: (at) => many(3, (m) => house(at, m * 2.1 + 0.3)) },
-            { colour: '#5f8f5a', lift: 0.036 + n * 0.001, far: 0.2, cut: (at, ground) => [ground, ...many(9, (m) => tree(at, m * 0.7 + d() * 0.2, between(d, 0.045, 0.085)))] },
+            { colour: snowy ? '#56786d' : '#5f8f5a', lift: 0.036 + n * 0.001, far: 0.2, cut: (at, ground) => [ground, ...many(9, (m) => tree(at, m * 0.7 + d() * 0.2, between(d, 0.045, 0.085)))] },
+            ...(snowy ? [{ colour: '#f1f5f4', lift: 0.04 + n * 0.001, far: 0.2, cut: (at: Rim) => { const [w, h] = [0.07, 0.013]; return [
+              line(72, (t) => at(t * Math.PI * 2, 0.006 + 0.004 * Math.sin(t * 90)) as [number, number]).slice(0, -1), ...copse.splice(0).map(([a, tall]): Ring => { const q = tall * 0.9; return [at(a - q * 0.92, tall * 0.62), at(a - q * 0.8, tall * 0.82), at(a, tall * 1.04), at(a + q * 0.8, tall * 0.82), at(a + q * 0.92, tall * 0.62), at(a + q * 0.4, tall * 0.74), at(a, tall * 0.62), at(a - q * 0.4, tall * 0.76)]; }),
+              ...many(3, (m) => m * 2.1 + 0.3).map((a): Ring => [at(a - w * 1.1, 0.026), at(a - w * 1.05, 0.026 + h), at(a, 0.062 + h), at(a + w * 1.05, 0.026 + h), at(a + w * 1.1, 0.026), at(a, 0.056)]),
+            ]; } }] : []),
           ]),
           ...wheel(x, 0.24, 0.262, 14, [
             { colour: '#5a4030', lift: 0.048 + n * 0.001, far: 0, cut: (at) => many(3, (m) => m).flatMap((m) => pole(at, (m * Math.PI * 2) / 3)) },
-            { colour: '#b9a24e', lift: 0.052 + n * 0.001, far: 0.06, cut: (_, ground) => [ground] },
+            { colour: snowy ? '#ffffff' : '#b9a24e', lift: 0.052 + n * 0.001, far: 0.06, cut: (_, ground) => [ground] },
           ]),
         ]),
+        // Snow blows past the glass.
+        ...(snowy ? [0, 1].map((n): Card => { const own = dice(`snow on the line ${n}`); return { ...card('#fdfcf6', many(60, () => { const [x, y, q] = [between(own, -0.76, 0.76), between(own, 0.42, 0.87), between(own, 0.0045, 0.0095)]; return circle(x, y, q, 8, 0.8); }), 0.06 + n * 0.004), tone: { top: '#ffffff', glow: night ? 0.4 : 0.95 }, thick: 0.0015, move: { how: 'drift', far: 0.03 + n * 0.02, takes: 3.4 + n * 1.3, after: n } }; }) : []),
       ]),
       stand(-0.46, [
         ...k.wall({ high: (x) => 0.94 + 0.12 * Math.cos((x / HALF) * (Math.PI / 2)), colour: cream, holes: windows, pattern: 'none' }),

@@ -20,13 +20,19 @@ export interface Pose {
   rot?: number;
   /** How far off the ground. */
   up?: number;
-  seat?: 'chair' | 'armchair' | 'throne' | 'table' | 'piano' | 'bed' | 'horse' | 'bicycle' | 'boat' | 'sea' | 'wheelchair' | 'car' | 'cart' | 'swing' | 'bedside' | 'bench' | 'bath' | 'desk' | 'rock';
+  seat?: 'chair' | 'armchair' | 'throne' | 'table' | 'piano' | 'bed' | 'horse' | 'bicycle' | 'boat' | 'sea' | 'wheelchair' | 'car' | 'cart' | 'swing' | 'bedside' | 'bench' | 'bath' | 'desk' | 'rock' | 'branch' | 'wall' | 'couch' | 'carriage';
   /** What they ride if it isn't a horse, or drive if it isn't an open one from the thirties. */
   mount?: 'donkey' | 'modern';
   /** The colour of the horse, or of the car. */
   coat?: string;
   /** What stands in front of them, or lies on the table; or what they sit on without a seat. */
-  by?: 'stove' | 'plate' | 'paper' | 'typewriter' | 'easel' | 'cello' | 'raft';
+  by?: 'stove' | 'plate' | 'paper' | 'typewriter' | 'easel' | 'cello' | 'raft' | 'window' | 'balcony' | 'ladder' | 'perch' | 'booth' | 'balloon' | 'post' | 'crate' | 'clerk' | 'straw';
+  /** One doesn't see the legs, nor what hangs over them: they are behind a wall or in a basket. */
+  sunk?: boolean;
+  /** The arms are behind what they look over. */
+  tucked?: boolean;
+  /** They are cut out with an edge of their own, before what is behind them. */
+  halo?: boolean;
   /** Without the furniture: a group has its own. */
   bare?: boolean;
   /** The far arm is behind somebody. */
@@ -40,7 +46,7 @@ export interface Pose {
   /** What they have in their hand comes behind them on a rope. */
   tows?: boolean;
   /** Whom they carry or drag: how that body hangs, and where. */
-  bears?: { who: string; pose: Pose; x: number; y: number; flip?: boolean; /** They lie on the ground, pulled along by the hand. */ by?: 'hand' };
+  bears?: { who: string; pose: Pose; x: number; y: number; flip?: boolean; /** `hand`: they lie on the ground, pulled along by it; `arm`: they are on their feet behind, held by the wrist. */ by?: 'hand' | 'arm' };
   /** Something long is swung over the head, and not put down on the ground. */
   strikes?: boolean;
   /** Where a hand goes, near and far: a spot on the head, or a point seen from the hips. */
@@ -67,6 +73,8 @@ export interface Pose {
   own?: boolean;
   /** What hangs from the hand does so on the near side, or the legs hide it. */
   low?: boolean;
+  /** How the near arm goes with something that hangs from it. */
+  carries?: Bend;
   /** No hand left for anything else. */
   full?: boolean;
   /** Both hands on a long tool that works on the ground. */
@@ -89,10 +97,13 @@ const HUNG: Pose = { feels: 'afraid', near: [-138, -164], far: [142, 162], legs:
 /** By the arms, on their back. */
 const DRAGGED: Pose = { feels: 'asleep', lean: 34, head: -18, near: [148, 146], far: [152, 150], legs: [[2, -4], [9, 2]], hands: ['fist', 'fist'], rot: -89, full: true, busy: true };
 
+/** By the wrist, and against it with all their weight. */
+const PULLED: Pose = { feels: 'afraid', lean: -20, head: 14, near: [-34, 20], far: [96, 92], legs: [[22, 8], [44, 20]], hands: ['open', 'fist'], full: true, busy: true };
+
 export const POSES: Record<string, Pose> = {
   standing: { lean: -1, head: 1, near: [-13, 5], far: [21, 34], legs: STAND, plain: true },
   waiting: { lean: -3, head: 5, near: [-36, 44], far: [16, 26], legs: STAND, hands: ['fist', 'open'], plain: true },
-  walking: { lean: 4, near: [-28, -10], far: [28, 48], legs: STRIDE, plain: true },
+  walking: { lean: 4, near: [-28, -10], far: [28, 48], legs: STRIDE, low: true, carries: [24, 36], plain: true },
   running: { lean: 17, head: -10, near: [-64, 24], far: [42, 132], legs: [[-27, -90], [59, 2]], hands: ['fist', 'fist'], up: 12, low: true },
   jumping: { feels: 'glad', lean: 4, head: -10, near: [-118, -150], far: [128, 160], legs: [[-34, -88], [70, -10]], up: 60, own: true },
   dancing: { feels: 'glad', lean: -5, head: 8, near: [-70, -98], far: [108, 168], legs: [[-38, -58], [6, -1]], hands: ['open', 'open'], up: 0, own: true },
@@ -116,7 +127,7 @@ export const POSES: Record<string, Pose> = {
   pointing: { lean: -3, head: 3, near: [-38, 46], far: [86, 91], legs: STAND, hands: ['fist', 'point'], busy: true, hand: 'near' },
   waving: { feels: 'glad', lean: -3, head: 2, near: [-13, 5], far: [124, 174], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
   'arms up': { lean: -3, head: -12, near: [-142, -170], far: [146, 170], legs: WIDE, own: true },
-  'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true },
+  'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },
   'arms crossed': { feels: 'stern', lean: -4, head: 4, near: [6, 100], far: [18, -76], legs: STAND, hands: ['fist', 'fist'], busy: true, plain: true },
   'hands on hips': { lean: -2, head: 2, near: [-46, 46], far: [48, -42], legs: WIDE, hands: ['fist', 'fist'], plain: true },
   'hands behind the back': { lean: -3, head: 4, near: [-30, 34], far: [4, -52], legs: STAND, hands: ['fist', 'fist'], away: true, plain: true },
@@ -175,4 +186,28 @@ export const POSES: Record<string, Pose> = {
   typing: { lean: 10, head: 8, near: [0, 0], far: [0, 0], legs: SEAT, hands: ['flat', 'flat'], touch: [[116, -98], [132, -106]], turn: [70, 72], seat: 'table', by: 'typewriter', full: true, busy: true },
   'painting at an easel': { lean: 2, near: [0, 0], far: [24, 86], legs: STAND, hands: ['fist', 'fist'], touch: [[92, -196], undefined], by: 'easel', hand: 'near', takes: 'paintbrush', busy: true },
   'playing the cello': { feels: 'asleep', lean: 3, head: 4, near: [0, 0], far: [0, 0], legs: [[80, -4], [92, 14]], hands: ['fist', 'fist'], touch: [[58, -34], [110, -168]], seat: 'chair', by: 'cello', hand: 'near', takes: 'cello bow', busy: true },
+  'in a bath': { feels: 'glad', lean: -36, head: 24, near: [62, 97], far: [70, 84], legs: [[90, 80], [142, 40]], hands: ['flat', 'open'], holding: [[48, 104], [62, 104]], seat: 'bath' },
+  // High up, or in something.
+  'at a window': { lean: 13, head: -4, near: [0, 0], far: [0, 0], legs: [[0, 0], [4, 2]], hands: ['flat', 'flat'], touch: [[34, -70], [112, -70]], turn: [78, 84], front: true, holding: [[16, 96], [44, 98]], by: 'window', sunk: true, halo: true },
+  'on a balcony': { lean: 5, head: -2, near: [0, 0], far: [70, 116], legs: STAND, hands: ['fist', 'open'], touch: [[34, -46], undefined], holding: [[20, 88], [52, 108]], by: 'balcony', halo: true },
+  'on a ladder': { lean: 8, head: -10, near: [0, 0], far: [116, 152], legs: [[0, 0], [30, -10]], hands: ['fist', 'open'], touch: [[84, -16], undefined], own: true, hand: 'far', by: 'ladder' },
+  'in a tree': { lean: -2, head: 4, near: [0, 0], far: [30, 66], legs: [[74, -12], [84, 14]], hands: ['fist', 'flat'], touch: [[-66, 22], undefined], holding: [[20, 84], [38, 92]], seat: 'branch', halo: true },
+  'sitting on a wall': { lean: -3, head: 4, near: [0, 0], far: [0, 0], legs: [[68, -10], [80, 12]], hands: ['flat', 'flat'], touch: [[-70, 14], [70, 4]], turn: [-20, 60], holding: [[20, 84], [38, 92]], seat: 'wall' },
+  'standing on a chair': { lean: -3, head: -4, near: [-46, 46], far: [112, 156], legs: STAND, hands: ['fist', 'open'], own: true, hand: 'far', by: 'perch' },
+  'on a couch': { lean: -38, head: 26, near: [0, 0], far: [0, 0], legs: [[80, 88], [88, 90]], hands: ['flat', 'flat'], touch: [[22, -44], [84, -40]], turn: [80, 84], holding: [[34, 116], [52, 118]], seat: 'couch' },
+  'in a telephone box': { lean: 2, head: 4, near: [-13, 5], far: [6, 14], legs: STAND, hands: ['open', 'open'], takes: 'telephone', by: 'booth', halo: true },
+  'in a balloon': { feels: 'glad', lean: 4, head: -4, near: [0, 0], far: [0, 0], legs: [[0, 0], [4, 2]], hands: ['fist', 'fist'], touch: [[-8, -34], [98, -150]], turn: [40, 150], holding: [[20, 92], [48, 108]], by: 'balloon', up: 34, sunk: true, halo: true },
+  'in a carriage': { lean: -4, head: 4, near: [18, 82], far: [30, 78], legs: SEAT, hands: ['flat', 'flat'], seat: 'carriage', sunk: true },
+  'at a desk': { lean: 13, head: 14, near: [0, 0], far: [0, 0], legs: [[80, -14], [88, 2]], hands: ['fist', 'flat'], touch: [[128, -112], [196, -112]], turn: [undefined, 78], seat: 'chair', by: 'clerk', hand: 'near', takes: 'pen', busy: true },
+  'on a pile of straw': { lean: -8, head: 8, near: [44, 82], far: [52, 84], legs: [[130, 40], [122, 46]], hands: ['fist', 'fist'], low: true, by: 'straw' },
+  'on a rock': { lean: 3, head: 2, near: [22, 84], far: [34, 72], legs: [[82, 4], [88, 16]], hands: ['flat', 'flat'], seat: 'rock' },
+  hiding: { feels: 'afraid', lean: 20, head: -12, near: [-10, 40], far: [-8, -20], legs: [[60, -60], [60, -60]], full: true, busy: true, by: 'crate', sunk: true, tucked: true },
+  // Hurt, caught, or struck down.
+  collapsing: { feels: 'crying', lean: -13, head: -36, near: [-44, -20], far: [58, 30], legs: [[32, -88], [42, -86]], hands: ['open', 'open'], full: true, busy: true },
+  'lying hurt': { feels: 'sad', lean: -56, head: 30, near: [0, 0], far: [0, 0], legs: [[126, 40], [88, 88]], hands: ['flat', 'flat'], touch: [[-4, -58], undefined], turn: [96, undefined], floor: [undefined, -58], full: true, busy: true, prop: 'wound' },
+  stumbling: { feels: 'amazed', lean: 40, head: -30, near: [14, 72], far: [112, 100], legs: [[-40, -84], [30, -38]], hands: ['open', 'open'], up: 6, full: true, busy: true, prop: 'stone in the way' },
+  'tied to a post': { feels: 'sad', lean: 3, head: 20, near: [-28, 34], far: [4, -52], legs: [[-2, -3], [5, 2]], hands: ['fist', 'fist'], away: true, full: true, busy: true, by: 'post' },
+  'led away': { feels: 'sad', lean: 9, head: 24, near: [0, 0], far: [0, 0], legs: [[-9, -30], [18, 2]], hands: ['fist', 'fist'], touch: [[74, -44], [92, -48]], turn: [70, 76], full: true, busy: true, prop: 'bound hands' },
+  'dragging somebody away': { feels: 'stern', lean: 24, head: -10, near: [-66, -84], far: [30, 56], legs: [[-24, -36], [38, -2]], hands: ['fist', 'fist'], bears: { who: 'man', pose: PULLED, x: 0, y: 0, by: 'arm' }, busy: true, full: true },
+  studying: { lean: 6, head: 22, near: [18, 104], far: [-14, 116], legs: STAND, hands: ['fist', 'fist'], holding: [[18, 104], [-14, 116]], takes: 'letter', own: true, hand: 'near' },
 };

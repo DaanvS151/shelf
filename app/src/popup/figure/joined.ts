@@ -1,6 +1,8 @@
 /** People who hold each other or sit side by side: arms go round and over, so all of them are cut as one. */
 import type { Told } from './figure';
 import type { Pose } from './pose';
+import { HORSES, mare } from './rides';
+import { COACH, coach } from './stands';
 import { dim, Pen, turned, type Paper, type Piece, type Turn } from './shape';
 
 type Point = [number, number];
@@ -33,8 +35,8 @@ const there = (pieces: Piece[], t: Turn): Piece[] => {
 /** The body and the near arm apart, where they stand. */
 const placed = (c: Cut, { size = 1, ...t }: Turn) => {
   const all = there(c.pieces, { ...t, size: size * c.high });
-  const [hand] = turned([{ x: c.near[0], y: c.near[1] }], { ...t, size: size * c.high });
-  return { body: all.slice(0, c.arm), arm: all.slice(c.arm), hand };
+  const [hand, other] = turned([{ x: c.near[0], y: c.near[1] }, { x: c.far[0], y: c.far[1] }], { ...t, size: size * c.high });
+  return { body: all.slice(0, c.arm), arm: all.slice(c.arm), hand, other };
 };
 const drawn = (make: (p: Pen) => void): Piece[] => { const p = new Pen(); make(p); return p.pieces; };
 /** From what is said about them, first what only he or only she can have. */
@@ -49,6 +51,26 @@ const LEANS: Pose = { feels: 'sad', lean: 24, head: 22, near: [-4, 8], far: [104
 const ROWS: Pose = { lean: -4, head: 4, near: [0, 0], far: [0, 0], legs: [[80, 40], [84, 40]], hands: ['fist', 'fist'], touch: [[72, -84], [90, -64]], seat: 'boat', bare: true, full: true, busy: true };
 const RIDES: Pose = { lean: 2, near: [24, 66], far: [40, 84], legs: [[80, 40], [84, 40]], hands: ['flat', 'flat'], seat: 'boat', bare: true, full: true, busy: true };
 const ON_BENCH: Pose = { near: [6, 44], far: [16, 40], legs: [[52, -4], [66, 2]], hands: ['flat', 'flat'], seat: 'chair', bare: true, full: true, busy: true };
+
+/** The hand on their side is held out to the child, who walks along in front of them. */
+const LEADS: Pose = { lean: 3, head: 10, near: [-24, -4], far: [30, 22], legs: [[-9, -34], [22, 4]], hands: ['open', 'fist'], full: true, busy: true };
+const HELD_BY: Pose = { feels: 'glad', lean: 2, head: -10, near: [-86, -136], far: [28, 50], legs: [[-10, -40], [26, 2]], hands: ['fist', 'open'], full: true, busy: true };
+/** The elbow out, and a hand laid on that arm. */
+const OFFERS: Pose = { feels: 'glad', lean: 1, head: 4, near: [-22, 0], far: [22, 112], legs: [[-9, -34], [22, 4]], hands: ['open', 'fist'], front: true, full: true, busy: true };
+const TAKES: Pose = { feels: 'glad', lean: 2, head: 2, near: [0, 0], far: [24, 46], legs: [[-9, -34], [22, 4]], hands: ['flat', 'open'], touch: [[-34, -98], undefined], turn: [64, undefined], raised: [true, false], full: true, busy: true };
+const IN_COACH: Pose = { lean: -3, head: 4, near: [16, 78], far: [30, 90], legs: [[86, 2], [88, 10]], hands: ['flat', 'open'], seat: 'carriage', sunk: true, bare: true, full: true, busy: true };
+const RIDES_FIRST: Pose = { lean: 5, near: [26, 84], far: [42, 86], legs: [[62, -14], [66, -6]], hands: ['fist', 'fist'], seat: 'horse', bare: true, full: true, busy: true };
+const RIDES_ALONG: Pose = { lean: 7, head: 2, near: [0, 0], far: [40, 80], legs: [[58, -10], [62, -4]], hands: ['flat', 'open'], touch: [[138, -84], undefined], turn: [74, undefined], seat: 'horse', bare: true, one: true, full: true, busy: true };
+
+/** A grown-up who holds a child by the hand. What is said about looks is of the grown-up. */
+const byTheHand = (big: string, small: string) => (who: Who, told: Told): Piece[] => {
+  const grown = placed(who(big, { looks: looksOf(told.looks, big === 'woman'), colour: told.colour, pose: LEADS }), { x: -70 });
+  const cut = who(small, { pose: HELD_BY });
+  const first = placed(cut, {});
+  // The hand of the child where that of the grown-up is: a tall one bows down to it a little less.
+  const child = placed(cut, { x: grown.other.x - first.hand.x + 4 });
+  return [...grown.body, ...grown.arm, ...child.body, ...child.arm];
+};
 
 export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
   'embracing couple': (who, told) => {
@@ -84,5 +106,28 @@ export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
       p.add(WOOD, '-262,-166! 262,-166! 262,-144! -262,-144!').line(DEEP, '-250,-150,8 250,-150,8');
     });
     return [...bench, ...him.body, ...her.body, ...him.arm, ...her.arm];
+  },
+  'adult and child': (who, told) => byTheHand((told.looks ?? []).some((l) => HERS.test(l)) ? 'woman' : 'man', 'boy')(who, told),
+  'man and girl': byTheHand('man', 'girl'),
+  'woman and boy': byTheHand('woman', 'boy'),
+  'woman and girl': byTheHand('woman', 'girl'),
+  'two walking arm in arm': (who, told) => {
+    const him = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: OFFERS }), { x: -52 });
+    const her = placed(who('woman', { looks: looksOf(told.looks, true), pose: TAKES }), { x: 84 });
+    return [...her.body, ...him.body, ...her.arm, ...him.arm];
+  },
+  'two in a carriage': (who, told) => {
+    const him = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: IN_COACH }), { x: -88 });
+    const her = placed(who('woman', { looks: looksOf(told.looks, true), pose: IN_COACH }), { x: 118, flip: true });
+    const { behind, over } = coach(told.colour && ['red', 'pink', 'brown'].includes(told.colour) ? 'blue' : 'red', 1);
+    const at = (draw: typeof over) => drawn((p) => p.at({ y: -COACH }, (q) => draw(q, undefined!, 0, {} as Pose)));
+    return [...at(behind), ...her.body, ...her.arm, ...him.body, ...him.arm, ...at(over)];
+  },
+  'two on horseback': (who, told) => {
+    const { behind, reins } = mare((told.looks ?? []).find((l) => HORSES.includes(l)));
+    const first = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: RIDES_FIRST }), { x: 10 });
+    const second = placed(who('woman', { looks: looksOf(told.looks, true), pose: RIDES_ALONG }), { x: -124 });
+    const at = (draw: (p: Pen) => void) => drawn((p) => p.at({ y: -458 }, draw));
+    return [...at(behind), ...second.body, ...first.body, ...second.arm, ...at((q) => reins(q, [first.hand.x + 4, first.hand.y + 458])), ...first.arm];
   },
 };

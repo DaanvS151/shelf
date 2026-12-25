@@ -11,8 +11,10 @@ export interface Outline {
 export const THICK = 0.007;
 /** Thinner than this the edge can't be seen, so it isn't made. */
 const SEEN = 0.002;
+const SEEN_FAR = 0.0036;
 /** Points that lie closer to the line than this are left out: half a dot on a phone. */
 const NEAR = 0.0007;
+const NEAR_FAR = 0.0012;
 /** Both halves go this far over the crease, or a dark line runs through everything that stands in the middle. */
 const OVERLAP = 0.0016;
 
@@ -55,9 +57,9 @@ export function thinned(ring: Ring, near = NEAR): Ring {
 /**
  * One sheet of paper with these shapes, in two halves where it goes over the crease (x = 0): each half turns
  * with its own page. `over`: how much further than the crease each half goes, for a sheet that stands out from its fold.
- * There is no back: nobody ever sees it, and it would be half of all there is to draw.
+ * What stands `far` back is cut a little less finely, which nobody can see. There is no back: nobody ever sees it, and it would be half of all there is to draw.
  */
-export function cut(outlines: readonly Outline[], thick = THICK, over = 0): Halves {
+export function cut(outlines: readonly Outline[], thick = THICK, over = 0, far = false): Halves {
   const lap = OVERLAP + over;
   const halves: Halves = { left: [], right: [] };
   type Corner = number[]; // x y z nx ny nz
@@ -85,7 +87,7 @@ export function cut(outlines: readonly Outline[], thick = THICK, over = 0): Halv
   };
   for (const { ring, holes = [] } of outlines) {
     const turned = (r: Ring, on: boolean) => {
-      const points = thinned(r).map(([x, y]) => new Vector2(x, y));
+      const points = thinned(r, far ? NEAR_FAR : NEAR).map(([x, y]) => new Vector2(x, y));
       if (points.length > 1 && points[0].equals(points.at(-1)!)) points.pop();
       return ShapeUtils.isClockWise(points) === on ? points.reverse() : points;
     };
@@ -93,7 +95,7 @@ export function cut(outlines: readonly Outline[], thick = THICK, over = 0): Halv
     const all = rings.flat();
     const front = all.map(({ x, y }): Corner => [x, y, thick, 0, 0, 1]);
     for (const [a, b, c] of ShapeUtils.triangulateShape(rings[0], rings.slice(1))) lay(front[a], front[b], front[c]);
-    if (thick < SEEN) continue;
+    if (thick < (far ? SEEN_FAR : SEEN)) continue;
     for (const r of rings)
       r.forEach((a, n) => {
         const b = r[(n + 1) % r.length];

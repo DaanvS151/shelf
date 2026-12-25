@@ -93,10 +93,10 @@ export function skull(p: Pen, f: Face, neck = true): void {
     // The jaw throws its shadow on it.
     if (profile === 'orc') p.add('shade', '-38,34! 14,50! 13,68! -6,66 -26,56 -38,44!');
     else p.add('shade', child ? '-24,26! 4,36! 3,50 -7,48 -17,41!' : her ? '-23,28! 3,36! 2,52 -7,50 -16,43!' : '-26,28! 7,40! 6,57 -5,55 -16,47!');
-    if (stout > 0.6 && profile !== 'orc') p.add('skin', '-20,24! 2,38 19,39! 23,45 19,53.5 7,58 -8,55 -18,46!');
+    if (stout > 0.6 && profile !== 'orc') p.add('skin', '-22,20! 2,36 20,37! 27,46 24,57 11,64 -8,62 -23,52!');
   }
   p.add('skin', outline(f));
-  if (stout > 0.6) p.line('shade', '21,40,1.4 14,45.5,3 4,45,1.4');
+  if (stout > 0.6) p.line('shade', '24,41,1.4 15,48,3.4 1,47,1.4');
   if (profile === 'orc') p.add('shade', '6,-22! 22,-26 36,-19 39,-12! 30,-13 14,-10').line('shade', '30,17,1.6 24,25,3.4 25,34,1.6', '-4,30,1.6 2,40,3.4 12,46,1.6');
   else p.add('blush', blob(child ? 12 : 11, child ? 17 : 15, child ? 8.4 : feels === 'glad' || feels === 'laughing' ? 8 : 7, child ? 7.4 : 6.2, -14));
   // The wing of the nose.

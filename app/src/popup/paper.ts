@@ -75,6 +75,8 @@ export interface Now {
   time: { value: number };
   /** 0 shut, 1 flat open. */
   open: { value: number };
+  /** How far the sheets are from each other, next to when they stand. */
+  near: { value: number };
   /** 0 by day, 1 at night. */
   dark: { value: number };
 }
@@ -83,6 +85,7 @@ export const nothingYet = (dark: number): Now => ({
   hops: { value: Array.from({ length: MOST_PARTS }, () => 0) },
   time: { value: 0 },
   open: { value: 0 },
+  near: { value: 0 },
   dark: { value: dark },
 });
 
@@ -106,6 +109,7 @@ uniform mat4 uSheets[${MOST_SHEETS}];
 uniform float uHops[${MOST_PARTS}];
 uniform float uTime;
 uniform float uOpen;
+uniform float uNear;
 vec3 moved(vec3 p) {
   float phase = (uTime + aMove.w) / aMove.z * 6.2831853;
   float wave = sin(phase) * aMove.y * uOpen;
@@ -119,7 +123,8 @@ vec3 moved(vec3 p) {
   }
   float h = uHops[int(aSpot.z + 0.5)];
   p = vec3(p.x, p.y * cos(h) - p.z * sin(h), p.y * sin(h) + p.z * cos(h));
-  p.z += aSpot.w * sin(uOpen * 1.5707963);
+  // The flatter the sheets lie on each other, the less room there is between them.
+  p.z += aSpot.w * uNear;
   return (uSheets[int(aSheet + 0.5)] * vec4(p, 1.0)).xyz;
 }`;
 
@@ -128,7 +133,7 @@ const LAMPS = ShaderChunk.lights_pars_begin.replaceAll('pow( lightDistance, deca
 
 type Shader = Parameters<Material['onBeforeCompile']>[0];
 const move = (shader: Shader, now: Now, more = '') => {
-  Object.assign(shader.uniforms, { uSheets: now.sheets, uHops: now.hops, uTime: now.time, uOpen: now.open, uDark: now.dark });
+  Object.assign(shader.uniforms, { uSheets: now.sheets, uHops: now.hops, uTime: now.time, uOpen: now.open, uNear: now.near, uDark: now.dark });
   shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>${MOVED}`).replace('#include <begin_vertex>', `vec3 transformed = moved(position);${more}`);
 };
 

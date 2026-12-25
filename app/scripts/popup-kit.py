@@ -125,7 +125,7 @@ def quiet(colour: str) -> str:
 MOST = 16  # sheets of paper for one thing
 
 
-def art(pieces: list[tuple[str, object]]) -> dict:
+def art(pieces: list[tuple[str, object]], dye: str | None = None) -> dict:
     """The coloured sheets, each on the first level where it lies on everything that was painted before it."""
     x0, y0, x1, y1 = unary_union([a for _, a in pieces]).bounds
     scale = 1000 / (y1 - y0)
@@ -155,11 +155,11 @@ def art(pieces: list[tuple[str, object]]) -> dict:
             levels[at][1] = levels[at][1].union(area)
     while len(levels) > MOST:
         levels.remove(min(levels, key=lambda q: q[1].area))
-    # What covers most is the colour that another one takes the place of.
+    # What covers most is the colour that another one takes the place of, unless the list says which one it is.
     much: dict[str, float] = {}
     for n, (colour, area) in enumerate(levels):
         much[colour] = much.get(colour, 0) + area.difference(unary_union([b for _, b in levels[n + 1 :]])).area
-    main = lab(rgb_of(max(much, key=much.get)))
+    main = lab(rgb_of(dye or max(much, key=much.get)))
     out = []
     for colour, area in levels:
         here = lab(rgb_of(colour))
@@ -170,7 +170,7 @@ def art(pieces: list[tuple[str, object]]) -> dict:
                 break
         if shapes:
             out.append([("*" if kin else "") + quiet(colour), shapes])
-    return {"wide": round((x1 - x0) * scale), "art": out}
+    return {"wide": round((x1 - x0) * scale), **({"main": quiet(dye)} if dye else {}), "art": out}
 
 
 def main(out: Path, only: set[str]) -> None:
@@ -187,9 +187,10 @@ def main(out: Path, only: set[str]) -> None:
         twice += sorted({word, *others} & taken)
         taken |= {word, *others}
         where = next((w for w in more.split() if w in ("air", "water", "far")), None)
-        said = {"also": others, "where": where, "lit": "lit" in more.split()}
+        dye = next((w for w in more.split() if w.startswith("#")), None)
+        said = {"also": others, "where": where, "lit": "lit" in more.split(), "close": "close" in more.split()}
         drawing = here / "popup-things" / f"{word.replace(' ', '-').replace(chr(39), '')}.svg"
-        kit[word] = {"high": float(high), **{k: v for k, v in said.items() if v}, **art(painted(drawing.read_text()))}
+        kit[word] = {"high": float(high), **{k: v for k, v in said.items() if v}, **art(painted(drawing.read_text()), dye)}
     if twice:
         raise SystemExit("Words that were there already: " + ", ".join(twice))
     out.write_text(json.dumps(kit, separators=(",", ":"), ensure_ascii=False) + "\n")

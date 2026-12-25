@@ -13,10 +13,10 @@ import {
 
 // --- What only grows or stands out here ---
 
-const gull = (x: number, y: number, s: number): Outline => soft(([[-1, 0.12], [-0.5, 0.42], [0, 0.04], [0.5, 0.46], [1, 0.2], [0.48, 0.24], [0, -0.16], [-0.46, 0.2]] as Point[]).map(([a, b]) => [x + a * s, y + b * s]), 3);
+export const gull = (x: number, y: number, s: number): Outline => soft(([[-1, 0.12], [-0.5, 0.42], [0, 0.04], [0.5, 0.46], [1, 0.2], [0.48, 0.24], [0, -0.16], [-0.46, 0.2]] as Point[]).map(([a, b]) => [x + a * s, y + b * s]), 3);
 /** Beasts one high, that look to the right: only for far away. */
 const legs = (xs: number[], high: number, wide: number) => xs.map((x, n) => strip([[x, high], [x + (n % 2 ? 0.03 : -0.02), 0]], wide, wide * 0.7));
-const BEASTS = {
+export const BEASTS = {
   camel: [soft([[-0.42, 0.5], [-0.38, 0.7], [-0.2, 0.8], [-0.04, 1], [0.12, 0.78], [0.34, 0.7], [0.38, 0.54], [0, 0.45]]), ...legs([-0.34, -0.24, 0.2, 0.3], 0.56, 0.075), strip([[0.28, 0.62], [0.48, 0.56], [0.58, 0.76], [0.6, 0.98]], 0.16, 0.08), soft([[0.54, 1.02], [0.64, 1.05], [0.8, 0.96], [0.76, 0.91], [0.58, 0.93]])],
   giraffe: [soft([[-0.24, 0.42], [-0.22, 0.54], [0, 0.6], [0.16, 0.66], [0.2, 0.5], [0.12, 0.42]]), ...legs([-0.2, -0.13, 0.09, 0.16], 0.48, 0.045), strip([[0.12, 0.54], [0.24, 0.78], [0.32, 1]], 0.13, 0.055), soft([[0.27, 1.03], [0.33, 1.07], [0.48, 0.98], [0.46, 0.94], [0.33, 0.95]]), strip([[-0.22, 0.5], [-0.27, 0.32]], 0.02, 0.03)],
   elephant: [soft([[-0.56, 0.44], [-0.55, 0.78], [-0.3, 0.96], [0.1, 0.93], [0.36, 0.86], [0.34, 0.4], [-0.1, 0.36]]), ...legs([-0.46, -0.3, 0.12, 0.27], 0.5, 0.15), soft([[0.2, 0.62], [0.28, 0.98], [0.5, 1.02], [0.62, 0.8], [0.5, 0.56]]), strip([[0.54, 0.8], [0.68, 0.52], [0.66, 0.24], [0.76, 0.12]], 0.18, 0.06), strip([[0.54, 0.58], [0.72, 0.52], [0.82, 0.58]], 0.045, 0.01)],
@@ -24,20 +24,20 @@ const BEASTS = {
 } satisfies Record<string, Outline[]>;
 
 /** A window: lit when it is dark. */
-const pane = (mood: Mood, shapes: Outline[], lift: number, at: Point, far = 0, wide = 0.5): Card =>
+export const pane = (mood: Mood, shapes: Outline[], lift: number, at: Point, far = 0, wide = 0.5): Card =>
   mood.dark > 0.3 ? card(shapes, { top: '#ffd27a', glow: 1.3 }, lift, { shine: { at, wide, much: 0.45, colour: '#ffc873' } }) : card(shapes, mood.bare('#4d4a4c', far), lift);
 /** Smoke out of a chimney. */
-const smoke = (mood: Mood, x: number, y: number, high: number, lift: number): Card => {
+export const smoke = (mood: Mood, x: number, y: number, high: number, lift: number): Card => {
   const at = (t: number, side: number): Point => [x + high * (0.14 * Math.sin(t * 6.5) * (0.3 + t) + side * (0.03 + 0.075 * Math.sin(Math.PI * t ** 1.3))), y + high * t];
   return card({ ring: [...line(18, (t) => at(t, 1 - t ** 6)), ...line(18, (t) => at(1 - t, (1 - t) ** 6 - 1)).slice(1)] }, mood.tone('#f6eee0', 0.2, { high: 0.02 }), lift, { move: sway(x, 0, 0.06, y) });
 };
-const gulls = (d: Dice, mood: Mood, side: number, colour = '#f7f1e2', count = 3): Card[] =>
+export const gulls = (d: Dice, mood: Mood, side: number, colour = '#f7f1e2', count = 3): Card[] =>
   times(count, (n) => card(gull(side * (0.28 + n * 0.14 + d() * 0.05), 0.66 + (n % 2) * 0.09 + d() * 0.05, between(d, 0.032, 0.05)), mood.tone(colour, 0.15), 0.055 + n * 0.006, { part: 'gulls', move: { ...drift(n, 0.035, 7) } }));
 /** A butterfly that hangs about one spot; its wings beat. */
-const flutter = (mood: Mood, x: number, y: number, s: number, colour: string, n: number, lift: number): Card =>
+export const flutter = (mood: Mood, x: number, y: number, s: number, colour: string, n: number, lift: number): Card =>
   card(moved([-1, 1].flatMap((side) => moved([soft([[0.04, 0], [0.3, 0.75], [0.95, 0.85], [0.9, 0.25], [0.62, 0.02], [0.72, -0.45], [0.4, -0.62], [0.06, -0.2]], 3)], 0, 0, 1, side)).concat(strip([[0, 0.4], [0, -0.45]], 0.12, 0.05)), x, y, s), mood.tone(colour), lift, { part: `butterfly${n}`, thick: 0.003, move: { how: 'flap', far: 0.32, takes: 2.6 + n * 0.7, about: [x, y], after: n } });
 /** What falls in fair weather at night: nothing if the weather itself sends something down. */
-const byNight = (mood: Mood, falls: Falls): Falls | undefined => mood.falls ?? (mood.time === 'night' && mood.weather === 'clear' ? falls : undefined);
+export const byNight = (mood: Mood, falls: Falls): Falls | undefined => mood.falls ?? (mood.time === 'night' && mood.weather === 'clear' ? falls : undefined);
 
 const ROOM = {
   back: { z: -0.37, on: () => 0.06, far: 0.4, tall: 0.2 },
@@ -45,10 +45,10 @@ const ROOM = {
   front: { z: 0.3, on: () => 0, far: 0, tall: 0.36 },
   air: { z: -0.42, on: () => 0.78, far: 0.2, tall: 0.24 },
 } satisfies Record<string, Row>;
-const room = (other: { [K in keyof typeof ROOM]?: Partial<Row> } = {}): Setting['rows'] =>
+export const room = (other: { [K in keyof typeof ROOM]?: Partial<Row> } = {}): Setting['rows'] =>
   ({ back: { ...ROOM.back, ...other.back }, middle: { ...ROOM.middle, ...other.middle }, front: { ...ROOM.front, ...other.front }, air: { ...ROOM.air, ...other.air } });
 /** From a to b, on the left or on the right. */
-const beside = (side: number, a: number, b: number): [number, number] => (side > 0 ? [a, b] : [-b, -a]);
+export const beside = (side: number, a: number, b: number): [number, number] => (side > 0 ? [a, b] : [-b, -a]);
 
 /** A palm that leans: a trunk and two hands of leaves. */
 function palm(d: Dice, mood: Mood, x: number, high: number, lean: number, far: number, n: number, lift = 0, colour = '#3f7d55', y = 0): Card[] {
@@ -76,7 +76,7 @@ function acacia(d: Dice, x: number, high: number, wide: number): { trunk: Outlin
   };
 }
 /** A mountain with its shadow side and its snow. */
-function peak(d: Dice, x: number, high: number, wide: number) {
+export function peak(d: Dice, x: number, high: number, wide: number) {
   const way = (side: number, rough: number): Point[] => line(7, (t, n) => [x + side * wide * (t ** 1.12 + (n % 7 ? between(d, -1, 1) * rough : 0)), high * (1 - t)]);
   const [left, right] = [way(-1, 0.035), way(1, 0.035)];
   const ridge = line(7, (t, n) => [x + wide * (0.16 * t + (n ? (n % 2 ? 0.09 : -0.07) * (0.4 + t) : 0)), high * (1 - t)]);
@@ -87,7 +87,7 @@ function peak(d: Dice, x: number, high: number, wide: number) {
     snow: { ring: [...left.slice(0, 3)].reverse().concat(right.slice(1, 3), cap(2, 7).slice(1, -1)) } as Outline,
   };
 }
-const mountain = (d: Dice, mood: Mood, x: number, high: number, wide: number, colour: string, far: number, lift: number, white = true): Card[] => {
+export const mountain = (d: Dice, mood: Mood, x: number, high: number, wide: number, colour: string, far: number, lift: number, white = true): Card[] => {
   const { body, shade, snow } = peak(d, x, high, wide);
   const more = { part: `peak${x}` };
   return [card(body, mood.tone(colour, far, { high }), lift, more), card(shade, mood.tone(blend(colour, '#1f2a48', 0.3), far, { high }), lift + 0.004, more), ...(white ? [card(snow, mood.tone('#fffcf6', far * 0.3, { high: 0.01, glow: 0.15 }), lift + 0.009, more)] : [])];
@@ -113,7 +113,7 @@ function aloe({ d, mood }: Making, x: number, high: number, lift: number, n: num
   ];
 }
 /** A koppie: slopes of scree, and flat on top. */
-function koppie(d: Dice, x: number, high: number, wide: number, flat = 0.42): [Outline, Outline] {
+export function koppie(d: Dice, x: number, high: number, wide: number, flat = 0.42): [Outline, Outline] {
   const edge = (side: number): Point[] => [[1, 0], [0.8, 0.16], [0.63, 0.4], [0.53, 0.62], [0.5, 0.66], [0.47, 0.8], [0.455, 0.82], [flat, 0.97]].map(([a, b]) => [x + side * a * wide * between(d, 0.97, 1.03), b * high]);
   const [left, right] = [edge(-1), edge(1)];
   const top: Point[] = line(5, (t, n) => [x + (2 * t - 1) * flat * wide * 0.96, high * (n % 2 ? 1 : 0.985)]);
@@ -121,7 +121,7 @@ function koppie(d: Dice, x: number, high: number, wide: number, flat = 0.42): [O
   return [{ ring: [...left, ...top, ...right.reverse()] }, { ring: [...left.slice(4), ...top, ...right.slice(0, 4), ...scree.slice(1, -1)] }];
 }
 /** A fence of posts with rails or wires. */
-const fence = (from: number, to: number, on: High, high: number, step: number, rails: number[], thin = 0.012, wire = 0.008): Outline[] => {
+export const fence = (from: number, to: number, on: High, high: number, step: number, rails: number[], thin = 0.012, wire = 0.008): Outline[] => {
   const count = Math.max(1, Math.round((to - from) / step));
   const at = (n: number) => from + ((to - from) * n) / count;
   return [...times(count + 1, (n) => ({ ring: box(at(n), on(at(n)) - 0.02, thin, high + 0.02) })), ...rails.flatMap((r) => times(count, (n) => strip([[at(n), on(at(n)) + high * r], [at(n + 1), on(at(n + 1)) + high * r]], wire, wire)))];
@@ -183,7 +183,7 @@ function onDeck(making: Making, side: number): Setting {
 }
 
 /** Another ship a long way off, under sail. */
-function farShip({ d, mood }: Making, x: number, y: number, size: number, lift: number): Card[] {
+export function farShip({ d, mood }: Making, x: number, y: number, size: number, lift: number): Card[] {
   const way = d() < 0.5 ? 1 : -1;
   const more = { part: 'ship', thick: 0.004, move: { how: 'rock', far: 0.035, takes: 6, about: [x, y] as Point } } satisfies Partial<Card>;
   const put = (rings: Point[][]) => moved(rings.map((ring) => ({ ring })), x, y, size, way);
@@ -222,7 +222,7 @@ const openWater: Place['make'] = (making) => {
     },
   };
 };
-const sideOf = (d: Dice) => (d() < 0.5 ? -1 : 1);
+export const sideOf = (d: Dice) => (d() < 0.5 ? -1 : 1);
 const sea: Place = {
   when: 'at sea, a voyage, far from land: people stand on the deck of a ship, and whoever rows or swims is in the water',
   make: (making) => (making.peopled ? onDeck(making, sideOf(making.d)) : openWater(making)),
@@ -873,7 +873,8 @@ const snowfield: Place = {
       return card({ ring: [...line(64, (t, n) => [-0.82 + 1.64 * t + 0.03 * Math.sin(t * 16), hem(t) + high * ray(t, n) + 0.002] as Point), ...line(48, (t) => [0.82 - 1.64 * t, hem(1 - t)] as Point)] }, { top: blend(colour, mood.top, dim), glow: 0.8 }, lift, { thick: 0.002, move: drift(1, 0.02, 9) });
     };
     const north = mood.time === 'night' && mood.weather === 'clear';
-    const lights = north ? ([[0.56, '#6a6fe0', 0.62], [0.42, '#3fa9c9', 0.5], [0.29, '#45d6a4', 0.36], [0.16, '#7df0a8', 0.18], [0.045, '#e2ffe0', 0]] as const).map(([high, colour, dim], n) => curtain(high, colour, dim, 0.0165 + n * 0.0017)) : [];
+    // Not every night has them: every other winter does (which one is read from the hills, so that no die is thrown for it).
+    const lights = north && Math.floor(Math.abs(y1(0.31)) * 1e5) % 2 === 0 ? ([[0.56, '#6a6fe0', 0.62], [0.42, '#3fa9c9', 0.5], [0.29, '#45d6a4', 0.36], [0.16, '#7df0a8', 0.18], [0.045, '#e2ffe0', 0]] as const).map(([high, colour, dim], n) => curtain(high, colour, dim, 0.0165 + n * 0.0017)) : [];
     const birch = -side * 0.8;
     return {
       layers: [
@@ -1109,7 +1110,7 @@ const moor: Place = {
 };
 
 /** What the hour and the weather do to all of them: snow on the ground with somebody's steps in it, puddles, fog between the trees. */
-const outside = (place: Place): Place => place.inside ? place : {
+export const outside = (place: Place): Place => place.inside ? place : {
   ...place,
   make: (given) => {
     const { d } = given;

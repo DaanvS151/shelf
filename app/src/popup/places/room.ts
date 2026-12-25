@@ -229,6 +229,8 @@ export const tools = (making: Making, back = false) => {
       const sunny = night ? mood.sun : blend(mood.sun, '#ffb42e', 0.7); // so nobody takes the sun for the moon
       if (shown) cards.push({ shapes: [{ ring: circle(...at, night ? 0.052 : 0.06, 30) }], tone: { top: sunny, glow: 1.4 }, lift: 0.014, part: 'sun', shine: { at: [at[0], at[1]], wide: 0.5, much: 0.5, colour: sunny } });
     }
+    // When it snows, the hills, the roofs and the trees are white.
+    const white = (colour: string, snow: string, much: number) => (mood.weather === 'snow' ? blend(colour, snow, much) : colour);
     if (lands === 'hills') {
       // Hills, a village with its steeple, and trees near by, wherever there is a window.
       const seen = sun.map(([x]) => x);
@@ -236,24 +238,27 @@ export const tools = (making: Making, back = false) => {
       const crown = (x: number, y: number, r: number): Ring => soft(many(7, (n) => { const a = (n / 7) * Math.PI * 2; return [x + r * Math.cos(a) * between(d, 0.85, 1.12), y + r * 1.15 * Math.sin(a) * between(d, 0.85, 1.12)] as Point; }), 3);
       const near = many(Math.round(half * 9), (_, t) => { const x = (t * 2 - 1) * half * 0.94 + between(d, -0.05, 0.05); return { x, r: between(d, 0.025, 0.048), y: from + between(d, -0.01, 0.02) }; });
       cards.push(
-        beyond('#7fa39a', [hills(d, half, from + 0.06, from + 0.17, 2)], 0.018, 0.7),
-        beyond('#5f8a6c', [hills(d, half, from + 0.01, from + 0.1, 2.8)], 0.024, 0.45),
+        beyond(white('#7fa39a', '#dbe6ea', 0.75), [hills(d, half, from + 0.06, from + 0.17, 2)], 0.018, 0.7),
+        beyond(white('#5f8a6c', '#e6eeee', 0.8), [hills(d, half, from + 0.01, from + 0.1, 2.8)], 0.024, 0.45),
         beyond('#e6d3ac', [box(spire, from, 0.03, 0.115), box(spire - 0.05, from, 0.075, 0.055), box(spire + 0.055, from, 0.05, 0.045)], 0.03, 0.3),
-        beyond('#b0523c', [[[spire - 0.02, from + 0.113], [spire + 0.02, from + 0.113], [spire, from + 0.195]], [[spire - 0.092, from + 0.053], [spire - 0.012, from + 0.053], [spire - 0.03, from + 0.088], [spire - 0.074, from + 0.088]], [[spire + 0.026, from + 0.043], [spire + 0.084, from + 0.043], [spire + 0.055, from + 0.075]]], 0.033, 0.25),
+        beyond(white('#b0523c', '#ffffff', 0.85), [[[spire - 0.02, from + 0.113], [spire + 0.02, from + 0.113], [spire, from + 0.195]], [[spire - 0.092, from + 0.053], [spire - 0.012, from + 0.053], [spire - 0.03, from + 0.088], [spire - 0.074, from + 0.088]], [[spire + 0.026, from + 0.043], [spire + 0.084, from + 0.043], [spire + 0.055, from + 0.075]]], 0.033, 0.25),
         { ...beyond(night ? '#ffd27a' : '#6a5a52', [box(spire - 0.065, from + 0.02, 0.012, 0.016), box(spire - 0.04, from + 0.02, 0.012, 0.016), box(spire + 0.055, from + 0.014, 0.012, 0.015), box(spire, from + 0.07, 0.01, 0.018)], 0.036, night ? 0 : 0.2), ...(night && { tone: { top: '#ffd27a', glow: 1.3 } }), thick: 0.002 },
-        beyond('#4c7350', [hills(d, half, from - 0.05, from + 0.035, 3.4)], 0.04, 0.2),
-        beyond('#3f6646', near.map(({ x, y, r }) => crown(x, y + r, r)), 0.045, 0.12), beyond('#6a5038', near.map(({ x, y }) => box(x, y - 0.06, 0.009, 0.07)), 0.043, 0.12),
+        beyond(white('#4c7350', '#fafcfb', 0.9), [hills(d, half, from - 0.05, from + 0.035, 3.4)], 0.04, 0.2),
+        beyond(white('#3f6646', '#dfe9e6', 0.5), near.map(({ x, y, r }) => crown(x, y + r, r)), 0.045, 0.12), beyond('#6a5038', near.map(({ x, y }) => box(x, y - 0.06, 0.009, 0.07)), 0.043, 0.12),
       );
     }
     if (lands === 'town') {
       const roofs: Shape[] = [];
-      const lights: Ring[] = [];
+      const [lights, caps]: Ring[][] = [[], []];
       for (let x = -half; x < half - 0.1; ) {
         const [w, h] = [between(d, 0.07, 0.13), from + between(d, 0.03, 0.2)];
-        roofs.push(d() < 0.5 ? [[x, 0], [x + w, 0], [x + w, h], [x + w / 2, h + w * 0.45], [x, h]] : rect(x, 0, x + w, h));
+        const peaked = d() < 0.5;
+        roofs.push(peaked ? [[x, 0], [x + w, 0], [x + w, h], [x + w / 2, h + w * 0.45], [x, h]] : rect(x, 0, x + w, h));
+        caps.push(peaked ? [[x - 0.003, h - 0.004], [x + w / 2, h + w * 0.45 - 0.014], [x + w + 0.003, h - 0.004], [x + w + 0.003, h + 0.006], [x + w / 2, h + w * 0.45 + 0.008], [x - 0.003, h + 0.006]] : rect(x - 0.002, h - 0.004, x + w + 0.002, h + 0.009));
         for (let y = h - 0.035; y > from - 0.1; y -= 0.036) for (const s of [0.28, 0.66]) if (d() < 0.5) lights.push(box(x + w * s, y, 0.014, 0.018));
         x += w + 0.004;
       }
+      if (mood.weather === 'snow') cards.push({ ...beyond('#eef4f8', caps, 0.026, 0.3), thick: 0.002 });
       cards.push(beyond('#46536b', roofs, 0.02, 0.45), { shapes: lights.map((ring) => ({ ring })), tone: lit ? { top: '#ffd27a', glow: 1.3 } : mood.tone('#c9d6da', 0.5), lift: 0.03, thick: 0.002 });
     }
     if (mood.weather === 'rain' || mood.weather === 'storm') cards.push({ ...card('#dbe8ee', many(80, () => { const [x, y] = [between(d, -half + 0.05, half - 0.05), between(d, from, high - 0.08)]; return [[x, y], [x + 0.004, y], [x + 0.022, y + 0.06], [x + 0.018, y + 0.06]] as Ring; }), 0.05), thick: 0.002 });

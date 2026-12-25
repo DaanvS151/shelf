@@ -13,7 +13,8 @@ import { dress as dressHead, face, HATS, headPapers, ON_FACE, type Head } from '
 import { HELD, TOOLS, type Held } from './held';
 import { KINDS, kindOf } from './kinds';
 import { POSES, type Pose, type Spot } from './pose';
-import { boxOf, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
+import { INK } from './stands';
+import { boxOf, edged, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
 import { HORSES } from './rides';
 import { JOINED, type Cut } from './joined';
 import { PROPS } from './props';
@@ -35,7 +36,7 @@ export interface Told {
 export type Carried = { of: `#${string}`; ring: Ring; holes?: Ring[] }[];
 export interface Figure {
   /** 600 is as high as they stand; 0,0 is between the feet on the ground, y goes up. */
-  leaves: { colour: string; shapes: Outline[] }[];
+  leaves: { colour: string; shapes: Outline[]; /** How far it lies in front of the first one, in the measures of the book. */ up: number; /** Letters: the middle of them, about which they are turned back when the whole figure is turned round. */ reads?: number }[];
   wide: number;
   left: number;
   top: number;
@@ -54,7 +55,7 @@ export const PAPER = '#f6e8cb';
 export const HAIR_COLOURS: Record<string, string> = { black: '#231d20', brown: '#5a3520', blond: '#d1a552', red: '#a4532a', grey: '#a29d98', white: '#efe9dc', dark: '#3b2519' };
 /** Words for what somebody looks like, next to the hats, the beards and the clothes. */
 const SHAPES: Record<string, string> = { 'short hair': 'short', 'parted hair': 'parted', curls: 'curls', 'tousled hair': 'tousled', afro: 'afro', balding: 'balding', bald: 'bald', bob: 'bob', 'long hair': 'long', 'loose hair': 'loose', bun: 'bun', 'low bun': 'low bun', plaits: 'plaits', ponytail: 'ponytail', 'pinned up hair': 'pinned up' };
-const MORE = ['stout', 'thin', 'tall', 'small', 'hooked nose'] as const;
+const MORE = ['stout', 'very stout', 'thin', 'tall', 'small', 'hooked nose'] as const;
 export const LOOKS = [...Object.keys(SHAPES), ...Object.keys(HAIR_COLOURS).filter((c) => c !== 'dark').map((c) => `${c} hair`), ...Object.keys(ON_FACE), ...Object.keys(HATS), ...Object.keys(EXTRAS), ...MORE, ...Object.keys(SKINS).filter((s) => !(s in EXTRAS)), ...HORSES, ...Object.keys(WARDROBE)];
 
 /** What they always have in their hands; what they only have now and then goes by the dice, or stays away when it is said how they are. */
@@ -69,13 +70,18 @@ export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?:
   if (kind in GROUPS) return together(kind, told, now);
   if (kind in JOINED) return joined(kind, told, d);
   const { pieces, back, ...rest } = person(kind, told, d, now, carried);
-  return { ...rest, leaves: leavesOf(pieces, back) };
+  return { ...rest, leaves: leavesOf(pieces, 0.05, back) };
 }
 /** Up instead of down, and so many sheets of paper. */
-const leavesOf = (pieces: Piece[], back = PAPER): Figure['leaves'] => {
+/** Not further apart than this, and all together not deeper than there is room for. */
+const STEP = 0.0026;
+const leavesOf = (pieces: Piece[], deep: number, back = PAPER): Figure['leaves'] => {
   const at = (ring: Ring): Ring => ring.map(([x, y]) => [x, -y] as const);
-  return sheetsOf(pieces).map(({ of, shapes }) => ({ colour: of === 'back' ? back : of, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })) }));
+  const all = sheetsOf(pieces);
+  const step = Math.min(STEP, deep / Math.max(...all.map((l) => l.up)));
+  return all.map(({ of, up, shapes }, n) => ({ colour: of === 'back' ? back : of, up: n ? 0.0022 + up * step : 0, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), ...(of === INK && { reads: middleOf(shapes.map((s) => s.ring)) }) }));
 };
+const middleOf = (rings: Ring[]): number => { const xs = rings.flatMap((r) => r.map(([x]) => x)); return (Math.min(...xs) + Math.max(...xs)) / 2; };
 function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried): Cut {
   const said = (told.looks ?? []).map((l) => LOOKS.find((w) => w.toLowerCase() === l.toLowerCase()) ?? l.toLowerCase());
   const k = kindOf(kind, said);
@@ -99,22 +105,27 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const has = (w: string) => looks.includes(w);
   const outfit = wornBy(her, given, looks.map((l) => EXTRAS[l]?.dress ?? HATS[l]?.dress));
   const strange = said.find((l) => l in SKINS) ?? (told.skin ? undefined : looks.find((l) => l in SKINS));
-  const hair = looks.map((l) => SHAPES[l]).find(Boolean) ?? style;
+  const tied = looks.map((l) => SHAPES[l]).find(Boolean) ?? style;
+  // A grown man has it low in the neck.
+  const hair = tied === 'ponytail' && !her && k.age !== 'child' ? 'queue' : tied;
   const colour = HAIR_COLOURS[looks.map((l) => l.replace(/ hair$/, '')).find((l) => l in HAIR_COLOURS) ?? (skin === 'light' && !strange ? shade : 'black')];
   const asked: Held | undefined = carried && !pose.tows && !pose.bears ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) ? undefined : HELD[held];
 
   const [round, large] = [(d() - 0.5) * 0.4, 0.98 + d() * 0.05];
-  const build = buildOf(k.age, her, has('stout') ? 1 : has('thin') ? -0.7 : round);
+  const build = buildOf(k.age, her, has('very stout') ? 1.6 : has('stout') ? 1 : has('thin') ? -0.7 : round);
   for (const [part, by] of Object.entries(k.build ?? {})) build[part as keyof Build] *= by;
   for (const [part, by] of Object.entries(told.build ?? {})) build[part as keyof Build] *= by;
   build.high *= (k.high ?? 1) * (has('tall') ? 1.1 : has('small') ? 0.86 : large);
-  const thing = asked?.hangs && pose.low ? { ...asked, hand: 'near' as const, near: asked.far ?? asked.near, far: undefined } : asked;
+  const thing = asked?.hangs && pose.low ? { ...asked, hand: 'near' as const, near: pose.carries ?? asked.far ?? asked.near, far: undefined } : asked;
   const dye = told.colour ?? k.colour ?? cloth;
+  // Whoever has a child on the way and nothing else to do lays a hand on it.
+  const waits = !!outfit.belly && !!pose.plain && !thing && !pose.touch && !pose.away;
   const set: Pose = { ...pose, coat: pose.seat === 'car' ? (['red', 'pink', 'brown'].includes(dye) ? 'blue' : 'red') : said.find((l) => HORSES.includes(l)) };
   // Somebody with the tail of a fish sits on a rock, whatever else they do, and a statue doesn't leave its pedestal.
   if (outfit.perch && !set.rot && !['bed', 'sea', 'boat', 'bath', 'car', 'horse', 'throne'].includes(set.seat ?? '')) Object.assign(set, { seat: 'rock', by: undefined, up: 0, floor: undefined, lean: Math.min(4, set.lean ?? 0), legs: [[80, 20], [86, 28]] } satisfies Partial<Pose>);
   if (k.stone && !set.rot) set.up = 0;
-  if (thing && pose.own) set.hands = (pose.hand ?? thing.hand) === 'near' && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
+  if (waits) Object.assign(set, { touch: [[50, -92], undefined], turn: [74, undefined], hands: ['flat', 'open'], near: [-20, 60] } satisfies Partial<Pose>);
+  if (thing && pose.own) set.hands = ((thing.shoulder && pose.hand === 'far') || (pose.hand ?? thing.hand) === 'near') && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
   // Whoever just stands there with crossed arms uses one of them for what they hold.
   const busy = pose.busy && !(thing && pose.plain);
   if (thing && pose.plain && pose.front && (thing.far || (thing.hand ?? 'far') === 'far')) set.front = false;
@@ -135,7 +146,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const wayOf = (a: Arm) => set.turn?.[a === b.near ? 0 : 1] ?? a.bend[1];
   const grip = (a: Arm): Point => [a.wrist[0] + Math.sin((wayOf(a) * Math.PI) / 180) * 9, a.wrist[1] + Math.cos((wayOf(a) * Math.PI) / 180) * 9];
   // A flag is what one waves with.
-  const holder = thing && (thing.long === 'up' && pose.own ? 'far' : (pose.hand ?? thing.hand ?? 'far'));
+  const holder = thing && (thing.shoulder && pose.hand === 'far' ? 'near' : thing.long === 'up' && pose.own ? 'far' : (pose.hand ?? thing.hand ?? 'far'));
   const holding = holder === 'near' ? b.near : b.far;
 
   const touch = [...(set.touch ?? [undefined, undefined])];
@@ -185,10 +196,11 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const bear = () => {
     if (!load) return;
     const who = [told.holds ?? '', k.age === 'child' && load.who === 'woman' ? 'girl' : k.age === 'child' && load.who === 'man' ? 'boy' : load.who].map((w) => Object.keys(KINDS).find((n) => n === w || KINDS[n].also?.includes(w))).find(Boolean)!;
-    const other = person(who, { pose: load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
+    const other = person(who, { pose: load.by === 'arm' ? { ...load.pose, touch: [undefined, [126, grip(b.near)[1] - ground + 296]] } : load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
     const l = build.torso / 196;
     const size = other.high / build.high;
-    const t: Turn = load.by === 'hand' ? { x: grip(b.near)[0] + other.near[0] * size * (load.flip ? 1 : -1), y: ground, size, flip: load.flip } : { x: load.x * l, y: load.y * l, size, flip: load.flip };
+    // On their feet behind, so far off that the wrist is where the hand is.
+    const t: Turn = load.by === 'arm' ? { x: grip(b.near)[0] - other.far[0] * size - 6, y: ground, size } : load.by === 'hand' ? { x: grip(b.near)[0] + other.near[0] * size * (load.flip ? 1 : -1), y: ground, size, flip: load.flip } : { x: load.x * l, y: load.y * l, size, flip: load.flip };
     pen.pieces.push(...other.pieces.map((q) => ({ ...q, ring: moved(q.ring, t), holes: q.holes?.map((h) => moved(h, t)) })));
   };
   const extras = looks.filter((l) => l in EXTRAS).map((l) => EXTRAS[l]);
@@ -202,11 +214,12 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   // A cloak lies over the back of the horse.
   const under = () => { for (const e of extras) e.under?.(pen, b); };
   if (set.seat !== 'horse') under();
-  if (load?.by === 'hand') bear();
+  if (load?.by) bear();
   const legs = k.pale ? [] : seenLegs(set);
   const stand = (n: 0 | 1) => { if (!n && peg?.leg) peg.leg(pen, b, outfit); else leg(pen, b, n, outfit); };
   if (set.seat === 'bicycle' && legs.length) stand(1);
   if (!set.bare) furniture(pen, set, b, ground, 'behind');
+  const cut = pen.pieces.length;
   if (carried && set.tows) {
     const box = boxOf(carried.map((c) => ({ ...c })));
     const size = Math.max(1, 210 / (box.right - box.left), 150 / (box.bottom - box.top));
@@ -225,28 +238,37 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   for (const n of legs) if (set.seat !== 'bicycle' || !n) stand(n);
   if (set.seat === 'sea') outfit.astern?.(pen, b);
   if (k.pale && !set.seat) wisps(pen, b);
-  const head: Head = { age: k.age, her, stout: has('stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: told.feels ?? set.feels ?? k.feels, hair, looks, mark: k.mark };
+  const head: Head = { age: k.age, her, stout: has('stout') || has('very stout') ? 1 : has('thin') ? -0.7 : 0, own: (large - 0.98) / 0.05, profile: k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : undefined), ears: k.ears, feels: told.feels ?? set.feels ?? k.feels, hair, looks, mark: k.mark };
   pen.at(b.head, (p) => face(p, head));
   // Behind the back.
   const away = set.away && !thing?.near && holder !== 'near';
   if (away) handOf(b.near);
-  torso(pen, b, set.seat === 'bed' || set.seat === 'sea' ? { ...outfit, skirt: undefined, over: undefined } : outfit);
+  const armed = () => { sleeve(pen, b, b.near, outfit, true); if (holder === 'near') hold(pen); if (!away) handOf(b.near); };
+  torso(pen, b, set.seat === 'bed' || set.seat === 'sea' || set.sunk ? { ...outfit, skirt: undefined, over: undefined } : outfit);
+  if (set.tucked) { pen.at(b.head, (p) => dressHead(p, head)); armed(); }
+  const covers = pen.pieces.length;
   if (!set.bare) furniture(pen, set, b, ground, 'over');
+  const from = pen.pieces.length;
   PROPS[set.prop ?? '']?.over?.(pen, b, ground);
   for (const e of extras) e.on?.(pen, b, outfit);
-  pen.at(b.head, (p) => dressHead(p, head));
+  if (!set.tucked) pen.at(b.head, (p) => dressHead(p, head));
   for (const e of extras) e.last?.(pen, b);
   if (last) sleeve(pen, b, b.far, outfit, false);
   if (holder === 'far' && (last || inFront(b.far))) hold(pen);
   if (last || (holder === 'far' && inFront(b.far))) handOf(b.far);
-  if (load && load.by !== 'hand') bear();
+  if (load && !load.by) bear();
   const arm = pen.pieces.length;
-  sleeve(pen, b, b.near, outfit, true);
-  for (const e of extras) e.over?.(pen, b);
-  if (holder === 'near') hold(pen);
-  if (!away) handOf(b.near);
+  if (set.tucked) for (const e of extras) e.over?.(pen, b);
+  else {
+    sleeve(pen, b, b.near, outfit, true);
+    for (const e of extras) e.over?.(pen, b);
+    if (holder === 'near') hold(pen);
+    if (!away) handOf(b.near);
+  }
   PROPS[set.prop ?? '']?.last?.(pen, b, ground);
 
+  // The edge round somebody who stands before a room or before leaves, under all that is theirs.
+  if (set.halo) pen.pieces.splice(cut, 0, ...edged([...pen.pieces.slice(cut, covers), ...pen.pieces.slice(from)], PAPER));
   let { pieces } = pen;
   const base = k.stone && !set.rot ? pedestal(pieces, ground) : 0;
   if (set.rot) pieces = pieces.map((p) => ({ ...p, ring: turned(p.ring.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const), holes: p.holes?.map((h) => turned(h.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const)) }));
@@ -257,7 +279,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
   const main = PAINT[dye];
   const flesh = strange ? SKINS[strange] : SKIN[skin];
-  const papers: Record<string, string> = { main, ...headPapers(flesh, k.stone ? '#a88f70' : colour), ...(k.stone && { blush: flesh }), second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', dark: DARK, light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
+  const papers: Record<string, string> = { main, ...headPapers(flesh, k.stone ? '#a88f70' : colour), ...(k.stone && { blush: flesh }), second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', dark: DARK, light: '#f8efdc', cross: lightOf(main) > 0.6 ? '#a8322d' : '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
   const tone = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!; const c = papers[dye] ?? dye; return sign ? toned(c, sign) : c; };
   const paper = (of: string) => { const c = tone(of); return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
   const [near, far] = [b.near, b.far].map((a): Point => { const [{ x, y }] = turned([{ x: grip(a)[0], y: grip(a)[1] }], { rot: set.rot }); return [x - middle, y - foot]; });
@@ -288,6 +310,8 @@ function pedestal(pieces: Piece[], ground: number): number {
   return 150;
 }
 const moved = (ring: Ring, t: Turn): Ring => turned(ring.map(([x, y]) => ({ x, y })), t).map(({ x, y }) => [x, y] as const);
+/** At attention, with a spear in the hand on our side. */
+const ON_GUARD: Pose = { feels: 'stern', lean: -2, near: [-9, -2], far: [16, 26], legs: [[-3, -5], [8, 2]], hands: ['fist', 'open'], own: true, hand: 'near' };
 /** Several people on one card: who, how far to the side, and what they do. */
 const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boolean; told?: Told }[]> = {
   crowd: [
@@ -315,7 +339,7 @@ const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boole
     { kind: 'old man', x: -205, y: 0, told: { looks: ['toga', 'white hair', 'balding'] } }, { kind: 'man', x: -65, y: -4, told: { looks: ['toga', 'short hair'] } }, { kind: 'man', x: 60, y: 0, told: { looks: ['toga', 'short hair'] } },
   ],
   soldiers: [
-    ...[-190, -95, 0, 95, 190].map((x) => ({ kind: 'soldier', x, y: 26, told: { does: 'marching' } })), ...[-240, -145, -50, 45, 140].map((x) => ({ kind: 'soldier', x, y: -2, told: { does: 'marching' } })),
+    ...[-190, -95, 0, 95, 190].map((x, n) => ({ kind: 'soldier', x, y: 26, told: { does: 'marching', holds: n % 3 ? 'gun' : undefined } })), ...[-240, -145, -50, 45, 140].map((x, n) => ({ kind: 'soldier', x, y: -2, told: { does: 'marching', holds: n % 3 === 1 ? undefined : 'gun' } })),
   ],
   'three dwarves': [
     { kind: 'dwarf', x: 0, y: 26, told: { colour: 'red', does: 'arms crossed', looks: ['tunic', 'long beard', 'red hair', 'pointed hat'] } },
@@ -329,18 +353,51 @@ const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boole
     { kind: 'boy', x: -130, y: 22, told: { does: 'waving', looks: ['jersey', 'curls'] } }, { kind: 'girl', x: 112, y: 26, flip: true, told: { does: 'arms up', looks: ['dress', 'loose hair'] } },
     { kind: 'girl', x: -246, told: { does: 'walking', looks: ['plaits', 'dress'] } }, { kind: 'girl', x: -14, told: { does: 'talking', looks: ['bob', 'dress'] } }, { kind: 'boy', x: 236, flip: true, told: { does: 'running', looks: ['cap', 'braces'] } },
   ],
+  'indian crowd': [
+    { kind: 'man', x: -136, y: 26, told: { looks: ['kurta', 'turban', 'beard', 'black hair'], colour: 'orange', skin: 'brown' } }, { kind: 'woman', x: -22, y: 30, flip: true, told: { looks: ['sari', 'bun', 'black hair'], colour: 'pink', skin: 'brown' } }, { kind: 'man', x: 112, y: 26, flip: true, told: { looks: ['kurta', 'moustache', 'short hair', 'black hair'], colour: 'teal', skin: 'brown' } },
+    { kind: 'old man', x: -236, y: 0, told: { looks: ['kurta', 'turban', 'long beard', 'white hair'], colour: 'white', skin: 'brown', holds: 'walking stick' } }, { kind: 'boy', x: -84, y: -4, told: { looks: ['kurta', 'short hair', 'black hair'], colour: 'blue', skin: 'brown', does: 'waving' } }, { kind: 'woman', x: 42, y: 0, told: { looks: ['sari', 'low bun', 'black hair'], colour: 'purple', skin: 'brown', holds: 'basket', does: 'standing' } }, { kind: 'girl', x: 170, y: -4, flip: true, told: { looks: ['sari', 'plaits', 'black hair'], colour: 'yellow', skin: 'brown' } },
+  ],
+  'african crowd': [
+    { kind: 'man', x: -136, y: 26, told: { looks: ['dashiki', 'short hair'], colour: 'blue', skin: 'dark' } }, { kind: 'woman', x: -22, y: 30, flip: true, told: { looks: ['wrap dress', 'headwrap'], colour: 'gold', skin: 'dark' } }, { kind: 'man', x: 112, y: 26, flip: true, told: { looks: ['dashiki', 'skullcap', 'beard'], colour: 'green', skin: 'dark' } },
+    { kind: 'old man', x: -236, y: 0, told: { looks: ['toga', 'white hair', 'balding', 'beard'], colour: 'orange', skin: 'dark', holds: 'staff' } }, { kind: 'boy', x: -84, y: -4, told: { looks: ['dashiki', 'short hair'], colour: 'red', skin: 'dark' } }, { kind: 'woman', x: 42, y: 0, told: { looks: ['wrap dress', 'headwrap'], colour: 'red', skin: 'dark', holds: 'basket', does: 'standing' } }, { kind: 'girl', x: 170, y: -4, flip: true, told: { looks: ['wrap dress', 'plaits'], colour: 'teal', skin: 'dark', does: 'waving' } },
+  ],
+  // Their spears upright beside them, where they hide no face.
+  'men at arms': [[-196, 28, 'short hair'], [-60, 28, 'moustache'], [76, 28, 'beard'], [-128, -2, 'beard'], [8, -2, 'short hair'], [144, -2, 'moustache']].map(([x, y, l]) => ({ kind: 'soldier', x: +x, y: +y, told: { pose: ON_GUARD, holds: 'spear', looks: ['armour', 'helmet', `${l}`] } satisfies Told })),
+  redcoats: [
+    ...[-160, -34, 92].map((x, n) => ({ kind: 'soldier', x, y: 26, told: { does: 'marching', holds: 'gun', looks: ['old uniform', 'tricorne', 'ponytail', ['brown hair', 'black hair', 'blond hair', 'red hair'][n]], colour: 'red' } satisfies Told })),
+    ...[-228, -100, 28].map((x, n) => ({ kind: 'soldier', x, y: -2, told: { does: 'marching', holds: 'gun', looks: ['old uniform', 'tricorne', 'ponytail', ['black hair', 'red hair', 'brown hair', 'grey hair'][n]], colour: 'red' } satisfies Told })),
+    { kind: 'officer', x: 168, y: 0, told: { does: 'marching', holds: 'sword', looks: ['old uniform', 'tricorne', 'wig'], colour: 'red' } },
+  ],
+  monks: [
+    { kind: 'monk', x: -128, y: 26, told: { does: 'walking', looks: ['hood', 'beard'], colour: 'brown' } }, { kind: 'monk', x: 6, y: 28, told: { does: 'walking', looks: ['tonsure', 'grey hair'], holds: 'open book', colour: 'brown' } }, { kind: 'monk', x: 134, y: 26, told: { does: 'walking', looks: ['hood'], holds: 'cross', colour: 'brown' } },
+    { kind: 'monk', x: -196, y: 0, told: { does: 'walking', looks: ['tonsure', 'stout'], holds: 'candle', colour: 'brown' } }, { kind: 'monk', x: -58, y: -2, told: { does: 'walking', looks: ['tonsure', 'long beard', 'white hair'], holds: 'candle', colour: 'brown' } }, { kind: 'monk', x: 78, y: 0, told: { does: 'walking', looks: ['tonsure', 'black hair'], holds: 'candle', colour: 'brown' } },
+  ],
+  dancers: [
+    { kind: 'dancer', x: -136, y: 30, told: { does: 'arms up', looks: ['tutu', 'bun', 'black hair'], colour: 'pink' } }, { kind: 'dancer', x: 136, y: 30, flip: true, told: { does: 'arms up', looks: ['tutu', 'bun', 'red hair'], colour: 'pink' } },
+    { kind: 'dancer', x: -268, y: 0, flip: true, told: { does: 'dancing', looks: ['tutu', 'bun', 'blond hair'], colour: 'pink' } }, { kind: 'dancer', x: 268, y: 0, told: { does: 'dancing', looks: ['tutu', 'bun', 'black hair'], colour: 'pink' } }, { kind: 'dancer', x: 0, y: -4, told: { does: 'dancing', looks: ['tutu', 'low bun', 'brown hair', 'tiara'], colour: 'white' } },
+  ],
+  'football team': [
+    { kind: 'athlete', x: -150, y: 28, told: { does: 'arms crossed', looks: ['football', 'short hair', 'beard'] } }, { kind: 'athlete', x: -10, y: 30, told: { does: 'hands on hips', looks: ['football', 'curls', 'black hair'], skin: 'dark' } }, { kind: 'athlete', x: 130, y: 28, flip: true, told: { does: 'arms up', looks: ['football', 'parted hair', 'blond hair'] } },
+    { kind: 'athlete', x: -262, y: 0, told: { does: 'running', looks: ['football', 'tousled hair', 'red hair'] } }, { kind: 'athlete', x: 62, y: -4, told: { does: 'standing', holds: 'football', looks: ['football', 'short hair', 'black hair'], skin: 'brown' } }, { kind: 'athlete', x: 220, y: 0, flip: true, told: { does: 'waving', looks: ['football', 'short hair', 'moustache'] } },
+  ],
   couple: [{ kind: 'man', x: -46, told: { does: 'standing' } }, { kind: 'woman', x: 50, flip: true, told: { does: 'talking' } }],
   'mother with child': [{ kind: 'woman', x: -60, told: { does: 'reaching out' } }, { kind: 'girl', x: 96, flip: true, told: { does: 'waving' } }],
 };
+/** All of them wear the same colour, this one if nobody says which. */
+const SAME: Record<string, Colour> = { 'football team': 'blue', redcoats: 'red', 'men at arms': 'red', monks: 'brown' };
 export const TOGETHER = [...Object.keys(GROUPS), ...Object.keys(JOINED)];
 function together(name: string, told: Told, now: Dice): Figure {
   const all = GROUPS[name].map(({ kind, x, y = 0, flip, told: own }, n) => {
-    const f = figureOf(kind, { skin: told.skin, colour: n ? undefined : told.colour, ...own }, now, now);
+    const f = figureOf(kind, { skin: told.skin, ...own, colour: SAME[name] ? (told.colour ?? SAME[name]) : (own?.colour ?? (n ? undefined : told.colour)) }, now, now);
     const at = (ring: Ring): Ring => ring.map(([a, b]) => [x + (flip ? -a : a) * f.high, y + b * f.high] as const);
-    return { left: x - f.wide * f.high * 0.6, right: x + f.wide * f.high * 0.6, top: y + f.top * f.high, leaves: f.leaves.map((l) => ({ colour: l.colour, shapes: l.shapes.map((s) => ({ ring: at(s.ring), holes: s.holes?.map(at) })) })) };
+    return { left: x - f.wide * f.high * 0.6, right: x + f.wide * f.high * 0.6, top: y + f.top * f.high, leaves: f.leaves.map((l) => ({ colour: l.colour, up: l.up, shapes: l.shapes.map((s) => ({ ring: at(s.ring), holes: s.holes?.map(at) })) })) };
   });
   const [left, right] = [Math.min(...all.map((a) => a.left)), Math.max(...all.map((a) => a.right))];
-  return { leaves: all.flatMap((a) => a.leaves), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
+  // One behind the other, all of them in the room there is for a group.
+  let deep = 0;
+  const leaves = all.flatMap((a) => { const from = deep; deep += Math.max(...a.leaves.map((l) => l.up)) + STEP; return a.leaves.map((l) => ({ ...l, up: from + l.up })); });
+  const less = Math.min(1, 0.11 / deep);
+  return { leaves: leaves.map((l) => ({ ...l, up: l.up * less })), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
 }
 
 /** What isn't the paper of a person: the bench, the boat. */
@@ -350,7 +407,7 @@ function joined(name: string, told: Told, d: Dice): Figure {
   const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
   const { left, right, top } = boxOf(pieces);
   const middle = (left + right) / 2;
-  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) })), 0.11), wide: right - left, left: left - middle, top: -top, high: 1 };
 }
 
 /** Two of the same sort can't be true at once: what is said goes before what is usual. */

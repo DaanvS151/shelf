@@ -7,7 +7,7 @@ import {
 import { cut, type Ring } from './cut';
 import { dice } from './draw';
 import { Fall } from './falls';
-import { fold, openness, type Fold } from './fold';
+import { fold, leaning, openness, type Fold } from './fold';
 import { painted } from './ground';
 import { ATTRIBUTES, cornerOf, grainOf, MOST_PARTS, MOST_SHEETS, nothingYet, paper, shade, type Now } from './paper';
 import type { Card, Layer, Scene } from './scene';
@@ -292,13 +292,17 @@ export class Stage {
     let count = 0;
     const standing = scene.layers.slice(0, MOST_SHEETS / 2).map((layer, k): Standing => {
       const shines: Standing['shines'] = [];
+      // How much of each sheet's height fits between here and the foot of the page.
+      const out = Math.cos(layer.wing) * layer.way;
+      const fits = layer.cards.flatMap((card) => card.shapes.flatMap(({ ring }) => ring.map(([x, y]) => (y > 0.03 ? (tall / 2 - layer.z - Math.abs(x) * out) / y : 1))));
+      const room = clamp(fits.reduce((a, b) => Math.min(a, b), 1), 0.2, 1);
       for (const card of layer.cards) {
         const word = card.part ?? '';
         let part = parts.indexOf(word);
         if (part < 0) part = parts.length < MOST_PARTS ? parts.push(word) - 1 : 0;
         // What stands out from a fold that comes towards you opens at the crease: there both halves are a little wider.
         const gap = layer.way < 0 ? Math.max(0, card.lift ?? 0) / Math.tan(layer.wing) : 0;
-        const { left, right } = cut(card.shapes, card.thick, gap);
+        const { left, right } = cut(card.shapes, card.thick, gap, layer.z < -0.2);
         for (const [side, half] of [left, right].entries()) {
           if (!half.length) continue;
           places.push(half);
@@ -314,7 +318,7 @@ export class Stage {
           shines.push({ card, halo });
         }
       }
-      return { layer, fold: { left: now.sheets.value[k * 2], right: now.sheets.value[k * 2 + 1] }, lag: 0, goes: 0, shines };
+      return { layer: { ...layer, room }, fold: { left: now.sheets.value[k * 2], right: now.sheets.value[k * 2 + 1] }, lag: 0, goes: 0, shines };
     });
     const [position, normal, uv] = [new Float32Array(count * 3), new Float32Array(count * 3), new Float32Array(count * 2)];
     const more = ATTRIBUTES.map(([, size]) => new Float32Array(count * size));
@@ -417,14 +421,16 @@ export class Stage {
 
   private stand(s: Spread, left: number, right: number, open: number, dt: number) {
     const { now, standing, fall } = s;
+    const quick = dt ? clamp((open - now.open.value) / dt, -4, 4) : 0; // how fast it opens, or shuts
     now.open.value = open;
+    now.near.value = Math.cos(leaning(open));
     now.time.value = this.calm ? 0 : this.time;
     const middle = (left + right) / 2;
     const half = (PI / 2) * open;
     standing.forEach((st, i) => {
       if (dt && !this.calm) {
-        // Paper is late to follow, and swings a little when it has arrived.
-        st.goes += (-150 * st.lag - 9 * st.goes + (this.speed + this.stir) * (i % 2 ? 20 : -20)) * dt;
+        // Paper is late to follow, all of it the same way, and swings a little when it has arrived.
+        st.goes += (-150 * st.lag - 9 * st.goes + quick * (i % 2 ? 21 : 18) + this.stir * (i % 2 ? 20 : -20)) * dt;
         st.lag = clamp(st.lag + st.goes * dt, -0.25, 0.25);
       }
       const breath = this.calm ? 0 : Math.sin(this.time * 0.9 + i * 1.7) * 0.006;
