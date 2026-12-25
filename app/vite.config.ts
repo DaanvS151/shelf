@@ -116,7 +116,7 @@ export default defineConfig(({ mode }) => ({
     target: 'es2022',
     outDir: mode === 'demo' ? 'dist-demo' : 'dist',
     // A font is always a file of its own: the server doesn't allow one inside the stylesheet, however small.
-    assetsInlineLimit: (file, { length }) => (file.endsWith('.woff2') ? false : file.endsWith('.svg') ? length < 6500 : undefined), // the preview may not have too many files
+    assetsInlineLimit: (file, { length }) => (file.endsWith('.woff2') ? false : file.endsWith('.svg') ? length < 7500 : undefined), // the preview may not have too many files
   },
   server: { proxy: Object.fromEntries(['/api', '/media', '/mcp', '/health'].map((path) => [path, SERVER])) },
 }));
