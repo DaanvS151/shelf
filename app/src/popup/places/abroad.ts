@@ -30,7 +30,7 @@ interface Prop {
   lamps?: readonly number[];
 }
 /** One of the things that are drawn already, as a part of the place: it stands on (x, y) and looks to the right, or with way -1 to the left. */
-function prop(p: Pile, name: string, x: number, y: number, high: number, { way = 1, level = 4, lean = 0, colour, move, without = [], lamps = [] }: Prop = {}) {
+export function prop(p: Pile, name: string, x: number, y: number, high: number, { way = 1, level = 4, lean = 0, colour, move, without = [], lamps = [] }: Prop = {}) {
   const [c, s] = [Math.cos(lean), Math.sin(lean)];
   DRAWN[name].art.forEach(([paper, shapes], k) => {
     if (without.includes(k)) return;
@@ -48,7 +48,7 @@ function prop(p: Pile, name: string, x: number, y: number, high: number, { way =
   });
 }
 /** Uprights with a rail on top: so thin that they need no edge. */
-function railing(p: Pile, from: number, to: number, y: number, high: number, step: number, level: number, colour = IRON, wide = 0.0035) {
+export function railing(p: Pile, from: number, to: number, y: number, high: number, step: number, level: number, colour = IRON, wide = 0.0035) {
   const n = Math.max(2, Math.round((to - from) / step));
   p.put(level, colour, [...count(n + 1, (k) => box(mix(from, to, k / n), y, wide, high)), box((from + to) / 2, y + high - wide, to - from + wide, wide * 1.8), box((from + to) / 2, y + high * 0.12, to - from, wide * 1.2)], { thick: 0.0015 });
 }
@@ -59,7 +59,7 @@ const paper = ({ mood }: Making, colour: string, far = 0.06) => mood.tone(mood.w
 
 const LONDON: Style = { walls: ['#b8925e', '#94503e', '#eadfc8', '#a87a52'], roofs: ['#4b5262'], trim: '#f5ecd8', doors: ['#27323f', '#7a2a2e', '#2b4a40', '#26262e'], tops: ['flat', 'mansard', 'flat'], pane: 'sash', bricks: 6, flowers: 0.3 };
 /** A plane tree in town: a pale trunk with patches, and an airy crown with little balls hanging from it. */
-function plane(p: Pile, x: number, high: number, green: string, level = 3) {
+export function plane(p: Pile, x: number, high: number, green: string, level = 3) {
   tree(p, x, 0, high, green, level);
   const { d } = p;
   p.put(level + 0.4, '#b5a07e', count(6, (n) => { const [a, b] = [x + (n % 2 ? 0.006 : -0.006), high * (0.05 + n * 0.055)]; return [[a - 0.006, b], [a + 0.005, b + 0.004], [a + 0.006, b + 0.02], [a - 0.004, b + 0.024]] as Spot[]; }), { thick: 0.003 });
@@ -190,7 +190,7 @@ function immeuble(p: Pile, x: number, wide: number, floors: number, floor: numbe
   return eaves + steep;
 }
 /** A little round table and a chair of cane, for on the pavement. */
-function terrace(p: Pile, x: number, high: number, way: number, colour: string, level = 4) {
+export function terrace(p: Pile, x: number, high: number, way: number, colour: string, level = 4) {
   const at = (all: readonly Spot[]): Ring => all.map(([u, v]) => [x + way * u * high, v * high]);
   p.put(level, IRON, [lathe(x, 0, [[high * 0.2, 0], [high * 0.2, high * 0.03], [high * 0.03, high * 0.08], [high * 0.03, high * 0.7]])]).put(level + 0.4, '#e9dfc8', [box(x, high * 0.69, high * 0.72, high * 0.05)]);
   p.put(level + 0.8, '#f8f1e0', [at([[-0.2, 0.74], [-0.06, 0.74], [-0.03, 0.86], [-0.23, 0.86]]), at([[-0.27, 0.735], [0.01, 0.735], [0.01, 0.752], [-0.27, 0.752]])]).put(level + 0.8, '#5f7f4c', [at([[0.09, 0.74], [0.21, 0.74], [0.21, 0.98], [0.17, 1.04], [0.17, 1.14], [0.13, 1.14], [0.13, 1.04], [0.09, 0.98]])]);
@@ -1705,7 +1705,7 @@ function settled(layers: Layer[]): Layer[] {
     return { ...layer, cards: layer.cards.map((c) => cards.get(c)!) };
   });
 }
-const finished = (place: Place): Place => ({ ...place, make: (making) => { const made = place.make(making); return { ...made, layers: settled(made.layers) }; } });
+export const finished = (place: Place): Place => ({ ...place, make: (making) => { const made = place.make(making); return { ...made, layers: settled(made.layers) }; } });
 
 export const ABROAD: Record<string, Place> = Object.fromEntries(Object.entries({
   london, paris, 'cape town': capeTown, township, 'indian street': indianStreet, capitol, 'japanese garden': japaneseGarden, 'mountain village': mountainVillage,
