@@ -115,8 +115,9 @@ export function compose(opening: Opening, seed: string): Scene {
     put([rows.front, rows.middle], p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
   }
 
-  const layers: Layer[] = [...setting.layers];
   // Tall ones further back lean the way the sky leans, or they would come through it when the book shuts.
+  const tall = (cards: Card[]) => cards.some((c) => c.shapes.some(({ ring }) => ring.some(([, y]) => y > 0.42)));
+  const layers: Layer[] = setting.layers.map((l) => (l.way === 1 && l.z < 0.05 && tall(l.cards) ? sheet(l.z, l.cards, 81, -1) : l));
   for (const [row, all] of cards) layers.push(row.z < 0.05 ? sheet(row.z, all, 81, -1) : sheet(row.z, all, 77));
   layers.sort((a, b) => a.z - b.z);
   const light = { ...mood.light, ...setting.light };
