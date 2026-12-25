@@ -274,7 +274,7 @@ const forest: Place = {
       ],
       ground: {
         colour: mood.tone('#6c8f4e').top, far: mood.tone('#7c9a5c', 0.4).top, drawn: 'grass',
-        flat: [patches(d, mood.tone('#86a45c').top, 9, 0.17), trail(d, side, mood.tone('#c9ae7c', 0.05).top, 0.3), patches(d, mood.tone('#9cb56a').top, 5, 0.08), strewn(d, mood.bare('#f3e9c8').top, 26, 0.0075), strewn(d, mood.tone('#4f7340').top, 34, 0.011)],
+        flat: [patches(d, mood.tone('#86a45c').top, 9, 0.17), patches(d, mood.tone('#9cb56a').top, 5, 0.08), trail(d, side, mood.tone('#c9ae7c', 0.05).top, 0.3), strewn(d, mood.bare('#f3e9c8').top, 26, 0.0075), strewn(d, mood.tone('#4f7340').top, 34, 0.011)],
       },
       rows: {
         back: { z: -0.4, on: () => 0.05, far: 0.4, tall: 0.22 },
@@ -444,7 +444,7 @@ const wood: Place = {
       ],
       ground: {
         colour: mood.tone(autumn ? '#9c8a4e' : '#6f9350').top, far: mood.tone(moss, 0.4).top, drawn: 'grass',
-        flat: [patches(d, mood.tone(autumn ? '#b8a05a' : '#8cae5c').top, 9, 0.17), trail(d, side, mood.tone('#c9ae7c', 0.05).top, 0.26), patches(d, mood.tone(autumn ? '#ccb468' : '#abc070').top, 6, 0.07), ...(autumn ? ['#c4702f', '#a34a2a', '#dcae4c'].map((q) => strewn(d, mood.bare(q).top, 26, 0.014)) : [strewn(d, mood.bare('#f3e9c8').top, 24, 0.0075), strewn(d, mood.tone('#557a42').top, 26, 0.011)])],
+        flat: [patches(d, mood.tone(autumn ? '#b8a05a' : '#8cae5c').top, 9, 0.17), patches(d, mood.tone(autumn ? '#ccb468' : '#abc070').top, 6, 0.07), trail(d, side, mood.tone('#c9ae7c', 0.05).top, 0.26), ...(autumn ? ['#c4702f', '#a34a2a', '#dcae4c'].map((q) => strewn(d, mood.bare(q).top, 26, 0.014)) : [strewn(d, mood.bare('#f3e9c8').top, 24, 0.0075), strewn(d, mood.tone('#557a42').top, 26, 0.011)])],
       },
       rows: room({ back: { z: -0.4, on: () => 0.05 } }),
       falls: autumn ? mood.falls ?? 'leaves' : byNight(mood, 'fireflies'),
@@ -504,7 +504,7 @@ const jungle: Place = {
       ground: {
         colour: mood.tone('#558a4c').top, far: mood.tone(moss, 0.36).top, drawn: 'grass',
         // The water of the fall runs through it to the front.
-        flat: [patches(d, mood.tone('#6fa256').top, 9, 0.16), trail(d, -side, mood.tone('#3f7048').top, 0.36, fall), trail(d, -side, water(mood, 0.4, '#4a9a94'), 0.3, fall), patches(d, mood.tone('#8cb85e').top, 5, 0.07), strewn(d, mood.bare(hot).top, 14, 0.011), strewn(d, mood.tone('#356a42').top, 28, 0.013)],
+        flat: [patches(d, mood.tone('#6fa256').top, 9, 0.16), patches(d, mood.tone('#8cb85e').top, 5, 0.07), trail(d, -side, mood.tone('#3f7048').top, 0.36, fall), trail(d, -side, water(mood, 0.4, '#4a9a94'), 0.3, fall), strewn(d, mood.bare(hot).top, 14, 0.011), strewn(d, mood.tone('#356a42').top, 28, 0.013)],
       },
       rows: room({ back: { on: () => 0.05 }, middle: { taken: [[-0.95, -0.72], [0.72, 0.95]] }, air: { on: () => 0.7 } }),
       falls: byNight(mood, 'fireflies'),
@@ -539,7 +539,7 @@ const mountains: Place = {
       ],
       ground: {
         colour: mood.tone('#7a9c55').top, far: mood.tone('#83a05e', 0.3).top, drawn: 'grass',
-        flat: [patches(d, mood.tone('#93b166').top, 9, 0.18), trail(d, -side, mood.tone('#d3bd94', 0.05).top, 0.22, hut * 0.5), patches(d, mood.tone('#a9c274').top, 5, 0.08), strewn(d, mood.bare('#fbf3e2').top, 26, 0.008), strewn(d, mood.bare('#d3a8c0').top, 16, 0.0075), strewn(d, mood.bare('#a5a6a8').top, 9, 0.013)],
+        flat: [patches(d, mood.tone('#93b166').top, 9, 0.18), patches(d, mood.tone('#a9c274').top, 5, 0.08), trail(d, -side, mood.tone('#d3bd94', 0.05).top, 0.22, hut * 0.5), strewn(d, mood.bare('#fbf3e2').top, 26, 0.008), strewn(d, mood.bare('#d3a8c0').top, 16, 0.0075), strewn(d, mood.bare('#a5a6a8').top, 9, 0.013)],
       },
       rows: room({ back: { z: -0.4, on: () => 0.09, far: 0.3, taken: [[hut - 0.14, hut + 0.14]] }, middle: { taken: [beside(side, 0.58, 0.95)] } }),
     };
@@ -621,7 +621,7 @@ const savanna: Place = {
           card(beds(d, 0.6, 0.9, 5, 0.03).flatMap(([x, y]) => { const h = between(d, 0.2, 0.3) * (0.6 + Math.abs(x) * 0.5); const b = side * 0.03; return [strip([[x, y], [x + b * 0.4, h * 0.6], [x + b, h]], 0.005, 0.003), ...times(5, (k) => leaf(x + b * (1 - k * 0.08), h - k * 0.017, 0.036, 0.011, Math.PI / 2 - side * (0.6 + (k % 2) * 0.5)))]; }), mood.tone(blend(gold, '#7a3f24', 0.5), 0, { high: 0.3 }), 0.02, { move: sway(0, 2, 0.01), thick: 0.004 }),
         ]),
       ],
-      ground: { colour: mood.tone(blend(gold, '#b87a35', 0.2)).top, far: mood.tone(gold, 0.3).top, drawn: 'grass', flat: [patches(d, mood.tone(blend(gold, '#f3dfa0', 0.4)).top, 9, 0.18), trail(d, side, mood.tone('#c98a5c', 0.05).top, 0.24), patches(d, mood.tone(blend(gold, '#8f8a48', 0.4)).top, 6, 0.09), strewn(d, mood.tone(blend(gold, '#7a4a24', 0.5)).top, 34, 0.009)] },
+      ground: { colour: mood.tone(blend(gold, '#b87a35', 0.2)).top, far: mood.tone(gold, 0.3).top, drawn: 'grass', flat: [patches(d, mood.tone(blend(gold, '#f3dfa0', 0.4)).top, 9, 0.18), patches(d, mood.tone(blend(gold, '#8f8a48', 0.4)).top, 6, 0.09), trail(d, side, mood.tone('#c98a5c', 0.05).top, 0.24), strewn(d, mood.tone(blend(gold, '#7a4a24', 0.5)).top, 34, 0.009)] },
       rows: room({ back: { z: -0.3, on: () => 0.02, far: 0.22 }, middle: { z: 0.02, taken: [beside(side, 0.5, 0.74), beside(-side, 0.54, 0.82)] }, air: { on: () => 0.82 } }),
     };
   },
@@ -662,7 +662,7 @@ const karoo: Place = {
           ...bush(making, [[-side * 0.62, 0.01, 0.045], [side * 0.75, 0.01, 0.05], [-side * 0.47, 0.01, 0.03]], '#6d7a4c', 0, 0.046), card(beds(d, 0.5, 0.86, 3, 0.02).flatMap(([x, y]) => blades(d, x, y, 0.13, 0.06, 7)), mood.tone('#d9bd72', 0, { high: 0.12 }), 0.058, { move: sway(0, 1, 0.008), thick: 0.004 }), card(banks(d, 0.035, 0.44, 0), earth(mood, soil, 0, { high: 0.08 }), 0.064),
         ]),
       ],
-      ground: { colour: mood.tone(soil).top, far: mood.tone(soil, 0.4).top, drawn: 'sand', flat: [patches(d, mood.tone(blend(soil, '#f5dcae', 0.4)).top, 8, 0.2), trail(d, -side, mood.tone(blend(soil, '#f7e2bc', 0.55), 0.03).top, 0.28), patches(d, mood.tone(blend(soil, '#8a4f38', 0.25)).top, 5, 0.1), strewn(d, mood.bare(blend(soil, '#7a4a3a', 0.45)).top, 30, 0.012), strewn(d, mood.tone('#87925f').top, 14, 0.018)] },
+      ground: { colour: mood.tone(soil).top, far: mood.tone(soil, 0.4).top, drawn: 'sand', flat: [patches(d, mood.tone(blend(soil, '#f5dcae', 0.4)).top, 8, 0.2), patches(d, mood.tone(blend(soil, '#8a4f38', 0.25)).top, 5, 0.1), trail(d, -side, mood.tone(blend(soil, '#f7e2bc', 0.55), 0.03).top, 0.28), strewn(d, mood.bare(blend(soil, '#7a4a3a', 0.45)).top, 30, 0.012), strewn(d, mood.tone('#87925f').top, 14, 0.018)] },
       rows: room({ back: { z: -0.28, on: () => 0.01, far: 0.22, taken: [[home - 0.14, home + 0.14]] }, middle: { z: 0.04, taken: [beside(side, Math.abs(px) - 0.32, Math.abs(px) + 0.2)] }, air: { on: () => 0.84 } }),
     };
   },
@@ -790,7 +790,7 @@ const farmed = (when: string, cape: boolean): Place => ({
         sheet(0.5, [card([...fence(-0.9, -0.46, () => 0.02, 0.115, 0.15, [0.42, 0.84], 0.02, 0.014), ...fence(0.46, 0.9, () => 0.02, 0.115, 0.15, [0.42, 0.84], 0.02, 0.014)], mood.tone('#f1e4c8', 0, { high: 0.1 }), 0, { part: 'fence' }), ...corner(making, '#5f8542', { high: 0.07, clear: 0.42, grass: 0.13, lift: 0.008, tufts: 5 }),
           ...(cape ? [] : sunflowers(making, [[-side * 0.88, 0.34], [-side * 0.78, 0.27], [-side * 0.68, 0.32], [side * 0.86, 0.25]], 0.012)), ...bloom(making, beds(d, 0.44, 0.88, 6), [0.05, 0.1], cape ? 0.03 : 0.022, cape ? 'daisy' : 'tulip', cape ? '#e08a3c' : '#c4483a', '#5f8542', 0, 0.034, '#5a3a2c'), ...bloom(making, beds(d, 0.46, 0.86, 4), [0.04, 0.07], 0.02, 'daisy', '#fbf1dc', '#5f8542', 0, 0.046)]),
       ],
-      ground: { colour: mood.tone('#7d9c4c').top, far: mood.tone('#9fb35c', 0.35).top, drawn: 'grass', flat: [patches(d, mood.tone('#97b25c').top, 9, 0.18), trail(d, -side, mood.tone('#cfae7a', 0.05).top, 0.3, x * 0.7), patches(d, mood.tone('#b4c06a').top, 5, 0.09), strewn(d, mood.bare('#f7efd4').top, 24, 0.008), strewn(d, mood.bare('#e0b04c').top, 18, 0.0075)] },
+      ground: { colour: mood.tone('#7d9c4c').top, far: mood.tone('#9fb35c', 0.35).top, drawn: 'grass', flat: [patches(d, mood.tone('#97b25c').top, 9, 0.18), patches(d, mood.tone('#b4c06a').top, 5, 0.09), trail(d, -side, mood.tone('#cfae7a', 0.05).top, 0.3, x * 0.7), strewn(d, mood.bare('#f7efd4').top, 24, 0.008), strewn(d, mood.bare('#e0b04c').top, 18, 0.0075)] },
       rows: room({ back: { z: -0.29, on: () => 0.02, far: 0.25, taken: [beside(side, 0.1, 0.9)] }, middle: { z: -0.06, taken: [beside(-side, 0.56, 0.95)] } }),
     };
   },

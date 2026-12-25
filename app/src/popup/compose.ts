@@ -155,7 +155,9 @@ export function compose(opening: Opening, seed: string): Scene {
 
   // A second bed in the bedroom looks silly. But something has to be left to tap.
   const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name && !(there.inside && OUTDOORS.has(t.name)));
-  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
+  // A storm out of doors has its lightning in the sky already.
+  const struck = setting.layers.some((l) => l.cards.some((c) => c.part === 'bolt'));
+  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name) && !(struck && t.name === 'lightning'));
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.

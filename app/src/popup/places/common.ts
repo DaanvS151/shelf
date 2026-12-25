@@ -197,7 +197,7 @@ export function heaven(making: Making, { high = 1.3, clouds = making.mood.weathe
     const roof = skyAt(Math.min(HALF, Math.abs(x) + wide / 2), high) - wide * (wet ? 0.28 : 0.32);
     let y = Math.min(high * (wet ? 0.66 - 0.095 * Math.floor(n / 2) + between(d, -0.02, 0.02) : between(d, covered ? 0.52 : 0.46, 0.74)), roof);
     // It may lie over the foot of the sun, never over its face.
-    if (sun && !wet && Math.abs(x - at[0]) < wide / 2 + r && y < at[1] + r * 1.7 && y + wide * 0.36 > at[1] - r * 0.5) y = at[1] - r * 0.55 - wide * 0.3;
+    if (sun && !wet && Math.abs(x - at[0]) < wide / 2 + r && y < at[1] + r * 2.3 && y + wide * 0.36 > at[1] - r * 0.5) y = at[1] - r * 0.55 - wide * 0.3;
     // What hangs lower is lighter.
     const body = blend(blend(pale, mood.low, between(d, 0.06, 0.22)), lead, heavy - (wet ? 0.13 * Math.floor(n / 2) : 0));
     const [lift, part, move] = [0.068 + n * 0.022, `cloud${n}`, { how: 'drift', far: 0.03, takes: 13 + n * 4, after: n * 5 } as const];

@@ -85,8 +85,9 @@ export function treeline(d: Dice, high: High, kind: 'fir' | 'leaf' | 'mixed', si
     const w = Math.min(HALF - x, s * (fir ? between(d, 0.36, 0.5) : between(d, 0.7, 1.15)));
     const y = high(x + w / 2);
     if (fir) edge.push([x, y], [x + w * 0.28, y + s * 0.36], [x + w * 0.2, y + s * 0.36], [x + w * 0.4, y + s * 0.68], [x + w * 0.35, y + s * 0.68], [x + w / 2, y + s], [x + w * 0.65, y + s * 0.68], [x + w * 0.6, y + s * 0.68], [x + w * 0.8, y + s * 0.36], [x + w * 0.72, y + s * 0.36], [x + w, y]);
-    else edge.push(...line(9, (t): Point => [x + w * t, y + s * 0.62 * Math.sin(Math.PI * t) ** 0.55 * (1 + 0.07 * Math.sin(t * 16))]));
-    x += w * (d() < 0.16 ? 1.5 : 1) * (1.02 / dense);
+    // Leafy ones are round heads that run into one another.
+    else edge.push(...line(9, (t): Point => [x + w * t, y + s * (0.2 + 0.42 * Math.sin(Math.PI * t) ** 0.8 * (1 + 0.07 * Math.sin(t * 16)))]));
+    x += w * (fir && d() < 0.16 ? 1.5 : 1) * (1.02 / dense);
     if (dense > 1) edge.pop();
   }
   return { ring: [[-HALF, 0], ...edge.filter(([x]) => x <= HALF), [HALF, high(HALF)], [HALF, 0]] };
