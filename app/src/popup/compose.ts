@@ -53,7 +53,7 @@ const HAS: Record<string, string[]> = {
   'greek house': ['couch'],
   camp: ['watchtower'],
   bridge: ['bridge'],
-  'poor room': ['bed'],
+  'poor room': ['bed', 'candle'],
   'barn inside': ['horse', 'ladder'],
   bathroom: ['bath'],
   bunkhouse: ['bed'],
@@ -83,9 +83,13 @@ const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
 /** What has a door that people beside it could go in by. */
 const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted house', 'barn', 'church', 'hut on chicken legs', 'hospital', 'window in a wall']);
+/** Beasts as large as people or larger, or a horse is a pony. */
+const BEASTS = new Set(['horse', 'white horse', 'cow', 'bull', 'ox', 'buffalo', 'water buffalo', 'camel', 'elephant', 'bear', 'deer', 'stag', 'donkey', 'giraffe', 'rhino', 'zebra', 'moose', 'gorilla', 'unicorn', 'kudu', 'hippo', 'mule']);
+/** What hangs in the air right before somebody's hand. */
+const HOVERS = new Set(['floating dagger']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 /** What belongs on a table, and the rooms where one stands. */
-const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box']);
+const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box', 'light bulb', 'newspaper', 'lantern', 'crown']);
 const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
@@ -203,14 +207,14 @@ export function compose(opening: Opening, seed: string): Scene {
   const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
   const lay = ({ at, colour, name, far, large }: (typeof things)[number]) => {
     const t = THINGS[name];
-    const row = far && rowOf(t) === rows.front ? rows.middle : railed && t.where === 'water' && rows.back ? rows.back : rowOf(t);
-    const homely = row === rows.middle && !far && !small && HOUSES.has(name);
+    const row = HOVERS.has(name) ? rows.middle : far && rowOf(t) === rows.front ? rows.middle : railed && t.where === 'water' && rows.back ? rows.back : rowOf(t);
+    const homely = row === rows.middle && !far && !small && (HOUSES.has(name) ? 1.42 : BEASTS.has(name) ? 1.32 : 0);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
-    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : homely ? 0.84 : 0.74, (homely ? 1.42 : 1) * Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
+    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : HOVERS.has(name) ? 0.24 : homely && large && HOUSES.has(name) ? 0.98 : HOUSES.has(name) && homely ? 0.84 : homely && large ? 0.66 : 0.74, (homely || 1) * Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
     put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
       const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.15 ? Math.min(2, 1 + high * 1.8) * (mood.dark > 0.3 ? 1 : 0.6) : 0;
       if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
-      return thingCards(name, t, colour, x, y, high, lift, row, mood, count);
+      return thingCards(name, t, colour, x, HOVERS.has(name) ? y + 0.33 : y, high, lift, row, mood, count);
     });
   };
   // First what is large, then the people in front of it, and what is small finds a place beside them.
