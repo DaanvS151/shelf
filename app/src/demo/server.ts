@@ -15,6 +15,7 @@ import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
 import { answered, applied, clear, difference, hurry, pictures, recall, remember, turn, undoing, type Changes, type Event } from './changes';
 import { choices, written } from './choices';
+import { covered } from './covers';
 import { canSearch, claude, explain, isClaudes, listed, Trouble } from './claude';
 import { bothWays, load, sheet } from './image';
 import { check } from '../lib/have';
@@ -299,7 +300,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       const photo = file('photo');
       const read = photo && (() => look(photo, library, extra.prompts.lens, init.signal, word('wanted') as Id | undefined));
       const number = word('number');
-      const books = isbn ? await barcode(isbn, library, photo, read) : ((await read?.()) ?? []);
+      const seen = isbn ? await barcode(isbn, library, photo, read) : ((await read?.()) ?? []);
+      const books = word('wanted') ? seen : await covered(seen, library, isbn ? undefined : photo); // a barcode is on the back
       // Looking for a book of ours on a shelf is no question about a book. The answer counts, also when it can't be kept.
       if (books.length && !word('wanted')) await looks.keep(books, isbn ?? (books.length === 1 ? number : undefined), photo).catch(missed('keeping what was looked up'));
       return json({ books, seconds: (performance.now() - started) / 1000 });
@@ -346,7 +348,7 @@ async function barcode(isbn: string, library: Library, photo?: Blob, read?: () =
   const book = copy && library.book(copy.work);
   if (book) return [check({ title: book.work.title, authors: book.authors.map((a) => a.name), series: [] }, library)];
   const before = await looks.behind(isbn);
-  if (before) return [check(found({ title: before.title, authors: before.authors, ...before.book, isbn }), library)];
+  if (before) return [{ ...check(found({ title: before.title, authors: before.authors, ...before.book, isbn }), library), coverUrl: before.coverUrl }];
   let trouble: unknown;
   const [first] = await numbered(isbn, photo).catch((error: unknown) => ((trouble = error), []));
   if (first) return [check(found({ ...first.raw, isbn }), library)];

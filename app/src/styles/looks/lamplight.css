@@ -1599,9 +1599,6 @@
   background: none;
   color: var(--ink);
 }
-:root[data-look='lamplight'] .lens:not(.is-open) .lens__panel {
-  background: #20150e;
-}
 :root[data-look='lamplight'] .lens:not(.is-live, .is-open) .lens__panel {
   background: var(--bg);
 }

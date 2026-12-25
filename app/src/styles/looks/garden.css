@@ -1440,10 +1440,6 @@
     stroke: light-dark(#a82f50, #f6a3bd);
     stroke-width: 4;
   }
-  & .lens:not(.is-open) .lens__panel {
-    position: relative;
-    background: #0e1d15;
-  }
   & .lens:not(.is-live, .is-open) .lens__panel {
     background: var(--bg);
   }
