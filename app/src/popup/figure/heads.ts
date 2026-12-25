@@ -16,7 +16,11 @@ const PROFILE = {
 };
 export type Profile = keyof typeof PROFILE;
 /** Whoever is stout has a second chin. */
-export const face = (p: Pen, which: Profile, stout = false) => p.add('skin', PROFILE[which], ...(stout ? ['-14,30! 6,36 20,38! 23,46 17,56 4,61! -14,62!'] : []));
+export const face = (p: Pen, which: Profile, stout = false) => {
+  p.add('skin', PROFILE[which], ...(stout ? ['-14,30! 6,36 20,38! 23,46 17,56 4,61! -14,62!'] : []));
+  p.dots('blush', 7.5, [13, 14]).add('#2a2230', '18.5,-9 21.5,-4.5 20.5,2 17,3.5 14.5,-1 15.5,-6.5').dots('light', 1.5, [19.5, -4.5]);
+  p.line('hair', '10,-16,2.4 17,-19.5,4 24,-17,2').line('lip', '20,27.5,1.4 25,28.6,3 30,26.6,1.6').add('blush', '-13,-6 -7,-5 -6,3 -10,10 -14,6');
+};
 
 /** The mouth wide open. */
 export const laugh = (p: Pen) => p.add('#6e2424', '34,19! 22,20 14,25! 19,34 31,36! 28,28').add('light', '33,19! 22,20 18,22! 24,25 31,24!');

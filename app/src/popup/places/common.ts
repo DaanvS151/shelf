@@ -49,6 +49,11 @@ export function heaven({ d, mood }: Making, { high = 1.3, clouds = mood.weather 
   const night = mood.time === 'night';
   const ring: Ring = [[-HALF, 0], ...line(44, (t) => [HALF * (2 * t - 1), skyAt(HALF * (2 * t - 1), high)]), [HALF, 0]];
   const cards: Card[] = [{ shapes: [{ ring }], tone: { top: mood.top, low: mood.low, high: high * 0.8, glow: night ? 0.25 : 0.4 } }];
+  // Behind the first sheet lie two more, each a little smaller and paler, so that one looks into it.
+  for (const [n, part] of [0.84, 0.66].entries()) {
+    const edge = line(44, (t): [number, number] => { const x = HALF * (2 * t - 1); return [x, skyAt(x, high) * part - 0.05 * (1 - Math.abs(x)) + 0.012 * Math.sin(x * 7 + n * 2.4 + d() * 0.02)]; });
+    cards.push({ shapes: [{ ring: [[-HALF, 0], ...edge, [HALF, 0]] }], tone: { top: blend(mood.top, mood.low, 0.3 + n * 0.3), low: mood.low, high: high * part, glow: night ? 0.3 : 0.42 }, lift: 0.004 + n * 0.005, thick: 0.004 });
+  }
   const covered = mood.weather !== 'clear' && mood.weather !== 'wind';
   const side = d() < 0.5 ? -1 : 1;
   const at: [number, number] = [side * between(d, 0.24, 0.5), high * (night || mood.time === 'day' ? between(d, 0.62, 0.7) : between(d, 0.5, 0.6))];
@@ -56,12 +61,12 @@ export function heaven({ d, mood }: Making, { high = 1.3, clouds = mood.weather 
   if (night && !covered) {
     const stars = Array.from({ length: 64 }, () => ({ x: between(d, -0.86, 0.86), y: between(d, 0.4, 0.93) * high, r: between(d, 0.006, 0.016) }));
     const shapes = stars.filter((s) => Math.hypot(s.x - at[0], s.y - at[1]) > r * 1.5 && s.y < skyAt(s.x, high) - 0.04).map((s) => ({ ring: star(s.x, s.y, s.r) }));
-    cards.push({ shapes, tone: { top: '#fff0c0', glow: 1.6 }, lift: 0.008, thick: 0.002 });
+    cards.push({ shapes, tone: { top: '#fff0c0', glow: 1.6 }, lift: 0.015, thick: 0.002 });
   }
   if (sun && mood.weather !== 'rain' && mood.weather !== 'storm') {
     const crescent = night && d() < 0.4;
     const shape = crescent ? sickle(...at, r) : circle(...at, r, 40);
-    cards.push({ shapes: [{ ring: shape }], tone: { top: mood.sun, glow: night ? 1.4 : 0.9 }, lift: 0.02, part: 'sun', shine: { at, wide: r * 7, much: night ? 0.7 : 0.4, colour: mood.sun } });
+    cards.push({ shapes: [{ ring: shape }], tone: { top: mood.sun, glow: night ? 1.4 : 0.9 }, lift: 0.03, part: 'sun', shine: { at, wide: r * 7, much: night ? 0.7 : 0.4, colour: mood.sun } });
   }
   for (let n = 0; n < clouds; n++) {
     const wide = between(d, 0.38, 0.66);

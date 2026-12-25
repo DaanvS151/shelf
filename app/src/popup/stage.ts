@@ -79,6 +79,8 @@ export class Stage {
   private readonly key = new DirectionalLight('#fff', 3);
   private readonly sky = new HemisphereLight('#fff', '#888', 1);
   private readonly fire = new PointLight('#ffb060', 0, 3, 1.6);
+  /** From behind, as if through the paper: it runs along every cut edge. */
+  private readonly rim = new DirectionalLight('#fff', 1);
   private readonly spreads: Spread[] = [];
   private readonly front = new Group();
   private readonly spine: Mesh;
@@ -95,8 +97,8 @@ export class Stage {
   private told = 0;
   private speed = 0;
   private finger?: { x: number; y: number; at: number; pitch: number; way?: 'turn' | 'look'; when: number; moved: number };
-  private pitch = 0.5;
-  private pitchGoal = 0.5;
+  private pitch = 0.38;
+  private pitchGoal = 0.38;
   private readonly tilt = { yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0, base: undefined as [number, number] | undefined };
   private size = { width: 1, height: 1, ratio: 1 };
   private slow = 0;
@@ -117,11 +119,12 @@ export class Stage {
     Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 0.5, far: 8 });
     key.shadow.bias = -0.0006;
     key.shadow.normalBias = 0.006;
-    key.shadow.radius = 3.5;
+    key.shadow.radius = 5;
     key.position.set(-1.5, 3, 2.1);
     key.target.position.set(0, 0.3, 0);
     world.background = this.behind;
-    world.add(key, key.target, this.sky, this.fire);
+    this.rim.position.set(1.6, 2.2, -2.4);
+    world.add(key, key.target, this.sky, this.fire, this.rim);
     this.table();
     this.spine = this.binding();
     this.pose(0);
@@ -473,9 +476,11 @@ export class Stage {
     this.sky.color.copy(sky);
     this.sky.groundColor.copy(floor);
     this.sky.intensity = (soft + 0.9 * shut) / all;
+    this.rim.color.copy(key);
+    this.rim.intensity = 1.6 + 1.2 * (glow / all);
     this.behind.copy(behind);
-    this.pool.color.copy(behind).lerp(key, 0.2);
-    this.pool.opacity = 0.85 - 0.25 * (glow / all);
+    this.pool.color.copy(behind).lerp(key, 0.34);
+    this.pool.opacity = 0.95 - 0.2 * (glow / all);
   }
   /** 1: it stands; 0: it lies down to be changed. */
   private sinks = 1;

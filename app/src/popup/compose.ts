@@ -60,9 +60,9 @@ const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
 const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
-const LARGE = 1.5; // people next to their houses, as in any picture book
+const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
-const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
+const seen = (mood: Mood) => 0.1 + 0.3 * mood.dark;
 
 const place = (sheets: Sheets, x: number, y: number, size: number, flip: boolean): Outline[] =>
   sheets.map(([ring, ...holes]) => {

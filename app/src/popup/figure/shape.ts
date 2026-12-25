@@ -102,7 +102,7 @@ export function limb(q: Joint[] | string, flat: 'none' | 'start' | 'end' | 'both
 }
 
 /** Which paper it is cut from: a part of the person, or a colour of its own. `other` is a colour that goes with the main one, for a jester. */
-export type Paper = 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light' | `#${string}`;
+export type Paper = 'blush' | 'lip' | 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light' | `#${string}`;
 export interface Piece {
   of: Paper;
   ring: Ring;
@@ -170,7 +170,7 @@ export function boxOf(pieces: Piece[]): Box {
 }
 
 const CELL = 5;
-const EDGE = 15; // how far the paper behind it sticks out
+const EDGE = 10; // how far the paper behind it sticks out
 interface Grid {
   wide: number;
   high: number;
@@ -235,7 +235,7 @@ function around(lists: number[][], g: Grid): Outline[] {
   let field = new Float32Array(wide * high);
   for (const list of lists) for (const c of list) field[c] = 1;
   // Three times the mean of the neighbours is as good as a soft brush.
-  const reach = 2;
+  const reach = 1;
   for (let pass = 0; pass < 3; pass++)
     for (const [step, lines, along, next] of [[1, high, wide, wide], [wide, wide, high, 1]]) {
       const soft = new Float32Array(wide * high);
@@ -249,7 +249,7 @@ function around(lists: number[][], g: Grid): Outline[] {
       }
       field = soft;
     }
-  const at = 0.1;
+  const at = 0.12;
   // Walk round every spot that is above it, with the outside on the right.
   const v = (col: number, row: number) => field[row * wide + col];
   const next = new Map<number, [number, Pair]>();
