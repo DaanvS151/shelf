@@ -19,9 +19,9 @@ import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shelf.ai import club, lens, librarian, personas, prompts, regards, taste
+from shelf.ai import club, lens, librarian, personas, popups, prompts, regards, taste
 from shelf.api.scans import scan_card
-from shelf.db.models import Membership, ScanSession
+from shelf.db.models import Membership, ScanSession, Work
 from shelf.domain.colour import colour_name
 from shelf.services.atlas import atlas_for
 from shelf.services.history import copy_history
@@ -92,6 +92,7 @@ def librarian_texts() -> dict[str, Any]:
             "nothing": taste.NOTHING_YET,
             "marks": taste.MARKS,
         },
+        "popup": popups.QUESTION,
         "lens": lens.INSTRUCTIONS,
         "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
     }
@@ -197,12 +198,23 @@ def write_preview(db: Session, storage: Storage, member: Membership, to: Path) -
         "library.json": _json(to / "library.json", snapshot),
         "extra.json": _json(to / "extra.json", extra),
     }
+    # Apart, because nobody needs them before they open a book.
+    (to / "popups.json").unlink(missing_ok=True)
+    if popped := _popups(db, works):
+        sizes["popups.json"] = _json(to / "popups.json", popped)
     named = {"views": views}
     for kind, packs in {"small": lists, "full": full}.items():
         named |= {f"{kind}-{n}": pack for n, pack in enumerate(packs)}
     for name, pictures in named.items():
         sizes[f"{name}.bin"] = _pack(to / f"{name}.bin", pictures)
     return sizes
+
+
+def _popups(db: Session, works: Iterable[str]) -> dict[str, Any]:
+    """The pop-up books that were made already, by work."""
+    ours = Work.id.in_([uuid.UUID(work) for work in works])
+    rows = db.execute(select(Work.id, Work.popup).where(ours, Work.popup.is_not(None)))
+    return {str(work): recipe for work, recipe in rows if recipe["openings"]}
 
 
 def _packs(files: list[tuple[str, bytes]], size: int = PACK) -> list[list[tuple[str, bytes]]]:

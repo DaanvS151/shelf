@@ -16,10 +16,12 @@ import pytest
 from sqlalchemy import select
 
 from shelf import preview
+from shelf.ai import popups
 from shelf.db.models import AppUser, Capture, CaptureKind, Copy, Membership, Unit, Work
 from shelf.preview import write_preview
 from shelf.services import access
 from shelf.services.house import NewUnit, add_unit
+from shelf.services.popups import put_in
 from shelf.storage import FileKind, Storage
 from tests.services.test_ops import BOOKS, Home
 from tests.test_storage import picture
@@ -106,6 +108,7 @@ async def test_the_page_gets_the_library_and_every_picture_in_it(home, tmp_path)
     assert {"mind", "reply", "vote", "after", "them"} <= set(told["club"])
     assert "{known}" in told["known"] and told["nothingKnown"]
     assert "{marks}" in told["taste"]["question"]
+    assert {"{title}", "{about}", "{places}"} <= set(re.findall(r"\{\w+\}", told["popup"]))
 
     packed = pictures(files)
     named = set(PICTURE.findall(files["library.json"].decode() + files["extra.json"].decode()))
@@ -133,6 +136,23 @@ async def test_the_small_pictures_come_in_packs_that_are_soon_there(home, tmp_pa
     assert count > json.loads(whole["extra.json"])["lists"] == 1
     assert {f"small-{n}.bin" for n in range(count)} == {n for n in cut if n.startswith("small")}
     assert pictures(cut) == pictures(whole)
+
+
+async def test_pop_up_books_go_along_apart_and_only_ours(home, sessions, tmp_path):
+    folder, others = tmp_path / "pictures", Home(sessions, THEIRS)
+    assert "popups.json" not in export(home, folder, tmp_path / "preview")
+    recipe = json.loads(popups.EXAMPLE)
+    ours = uuid.UUID(home.copy("Beloved")["work"])
+    known = {ours: recipe, uuid.UUID(home.copy("The Trial")["work"]): {"openings": []}}
+    known[uuid.UUID(others.copy("Fludd")["work"])] = recipe
+    with sessions.begin() as db:
+        put_in(db, {work: popups.Recipe.model_validate(r) for work, r in known.items()})
+    there = json.loads(export(home, folder, tmp_path / "preview")["popups.json"])
+    assert there == {str(ours): recipe}
+
+    with sessions.begin() as db:
+        put_in(db, {ours: popups.Recipe(openings=[])})
+    assert "popups.json" not in export(home, folder, tmp_path / "preview")
 
 
 async def test_a_lost_picture_does_not_stop_it(home, tmp_path):

@@ -1,0 +1,12 @@
+{
+  "places": {
+    "sea": "on the open sea, a voyage, far from land",
+    "forest": "in a wood, among trees",
+    "parlour": "in a room of a house, an inn or a study",
+    "village": "in a village or a small town",
+    "idea": "nowhere in particular: a thought, a feeling, something that can't be seen",
+    "table": "on a table: cooking, a game, a desk with work on it"
+  },
+  "things": ["ship", "chest", "candle", "barrel", "tree", "goat", "horse", "owl", "fox", "raven", "church", "castle", "lighthouse", "book", "pot"],
+  "people": ["man", "woman", "old man", "old woman", "boy", "girl", "sailor", "king"]
+}
