@@ -158,9 +158,9 @@ describe('the pictures of the preview', () => {
     });
     const shown: number[] = [];
     void fresh.lists(Array.from({ length: 7 }, (_, n) => `small-${n}`), () => shown.push(fresh.arrived));
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1300);
     expect(shown).toEqual([1]);
-    await vi.advanceTimersByTimeAsync(4500);
+    await vi.advanceTimersByTimeAsync(4300);
     vi.useRealTimers();
     expect(shown.length).toBeGreaterThan(2);
     expect(shown.length).toBeLessThan(6);

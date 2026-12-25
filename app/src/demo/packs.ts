@@ -122,7 +122,7 @@ const EVERY = 1200; // ms from one time that what has come is shown to the next,
  */
 export async function lists(names: string[], some: () => void): Promise<void> {
   const left = [...names];
-  let told = performance.now() - EVERY / 2; // the first ones a little sooner
+  let told = performance.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const more = () => (timer ??= setTimeout(() => ((timer = undefined), (told = performance.now()), some()), told + EVERY - performance.now()));
   const fetchSome = async () => {
