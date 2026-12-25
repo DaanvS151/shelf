@@ -30,6 +30,7 @@ interface Person {
   wide: number;
   also?: string[];
   colour?: Colour;
+  skin?: Someone['skin'];
   /** From the back to the front, each with the paper it is cut from. */
   sheets: { of: 'back' | 'main' | 'second' | 'skin' | 'hair' | 'dark' | 'light'; shapes: Sheets }[];
 }
@@ -41,6 +42,7 @@ const PAINT: Record<Colour, string> = {
 };
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
 const PAPER = '#f6e8cb';
+const LARGE = 1.35; // people next to their houses, as in any picture book
 const SEEN = 0.28; // at night whoever it is about has a little light of their own
 const SHOW: Colour[] = ['red', 'blue', 'brown', 'teal', 'purple', 'gold', 'green'];
 
@@ -103,7 +105,7 @@ export function compose(opening: Opening, seed: string): Scene {
     if (!who) continue;
     const it = PEOPLE[who];
     const row = count % 4 === 3 ? rows.middle : rows.front;
-    const high = it.high * row.tall;
+    const high = Math.min(it.high * row.tall * LARGE, 0.66);
     put(row, p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, row, mood, d, count));
   }
 
@@ -130,10 +132,10 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
   ];
 }
 
-function personCards(name: string, it: Person, { colour, skin }: Omit<Someone, 'what'>, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
+function personCards(name: string, it: Person, { colour, skin = it.skin }: Omit<Someone, 'what'>, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
   const main = PAINT[colour ?? it.colour ?? SHOW[Math.floor(d() * SHOW.length)]];
   const papers = { back: PAPER, main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), skin: SKIN[skin ?? 'light'], hair: skin && skin !== 'light' ? '#1f1a1c' : (['#3b2519', '#5a3520', '#8a5a2c', '#2a2024'][Math.floor(d() * 4)]), dark: '#25232d', light: '#f8efdc' };
   return it.sheets.map(({ of, shapes }, k) => ({
-    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.bare(papers[of], row.far), high: high * 0.4, glow: SEEN }, lift: lift + k * 0.009, thick: 0.005, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
+    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.bare(papers[of], row.far), high: high * 0.4, glow: SEEN }, lift: lift + k * 0.0026, thick: 0.003, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
   }));
 }

@@ -9,7 +9,8 @@ drawing, how high it is next to a grown-up (1), other words for it, and what els
 paper behind it that shows through its holes. Coordinates are whole numbers, 1000 for the height.
 
 People are our own drawings, `scripts/popup-people/*.svg`, in flat colours that say from which paper a part is cut
-(`PAPERS`). The first line of such a file is a comment: how high, the colour of the clothes, and other words for them.
+(`PAPERS`). The first line of such a file is a comment: how high, the colour of the clothes, other words for them,
+and their skin when it isn't light.
 """
 
 from __future__ import annotations
@@ -102,7 +103,7 @@ def person(path: Path) -> dict:
     from io import StringIO
 
     text = path.read_text()
-    _, high, colour, also = [f.strip() for f in f"{re.search('<!--(.*?)-->', text).group(1)}|||".split("|")[:4]]
+    high, colour, also, skin = [f.strip() for f in f"{re.search('<!--(.*?)-->', text).group(1)}|||".split("|")[:4]]
     layers: list[tuple[str, object]] = []
     for shape in SVG.parse(StringIO(text)).elements():
         if not isinstance(shape, Shape) or str(shape.fill) == "None":
@@ -119,9 +120,12 @@ def person(path: Path) -> dict:
     x0, y0, x1, y1 = whole.bounds
     scale = 1000 / (y1 - y0)
     fit = lambda area: affinity.scale(affinity.translate(area, -(x0 + x1) / 2, -y1), scale, -scale, origin=(0, 0))  # noqa: E731
-    back = unary_union([Polygon(p.exterior) for p in polygons(fit(whole).buffer(26))])
+    back = fit(whole).buffer(15)
+    # Through a bow or a rope you see what is behind it; smaller holes are only gaps between arms and coats.
+    holes = [Polygon(h) for p in polygons(back) for h in p.interiors]
+    back = unary_union([Polygon(p.exterior) for p in polygons(back)]).difference(unary_union([h for h in holes if h.area > 9000]))
     sheets = [{"of": "back", "shapes": written(back)}, *({"of": of, "shapes": written(fit(area))} for of, area in layers)]
-    return {"high": float(high), "wide": round((x1 - x0) * scale), **others(also, colour), "sheets": [s for s in sheets if s["shapes"]]}
+    return {"high": float(high), "wide": round((x1 - x0) * scale), **others(also, colour), **({"skin": skin} if skin else {}), "sheets": [s for s in sheets if s["shapes"]]}
 
 
 def main(icons: Path, out: Path) -> None:
