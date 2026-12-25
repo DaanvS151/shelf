@@ -18,6 +18,7 @@ import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
 import { ahead, isSlow, loadExplore, loadLens, loadScan, loadTyped, loadVoices, rest } from './lib/parts';
 import { useRoom } from './lib/persona';
+import { loadPopUp } from './lib/popup';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { whenQuiet } from './lib/sharp';
 import { lookedAt, subjectOn } from './lib/subject';
@@ -44,6 +45,7 @@ const TasteScreen = lazy(rest.TasteScreen);
 const NewPlaceScreen = lazy(rest.NewPlaceScreen);
 const MoreScreens = lazy(rest.MoreScreens);
 const ProblemsScreen = lazy(rest.ProblemsScreen);
+const PopUpScreen = lazy(loadPopUp);
 
 // In a shop there is often no signal, so these are here before anybody asks for them.
 addEventListener('load', () => (ahead(loadLens), ahead(loadTyped)));
@@ -110,7 +112,7 @@ export function App() {
   );
 }
 
-const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place', 'taste']);
+const FULL_SCREEN = new Set(['scan-session', 'review', 'new-place', 'taste', 'popup']);
 
 function Screen({ route, library }: { route: Route; library: Library }): ReactNode {
   const { name, params, query } = route;
@@ -151,6 +153,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} near={query.get('near') ?? undefined} />;
     case 'review':
       return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} naming={query.has('all') || query.has('shelf')} shelf={query.get('shelf') ?? undefined} />;
+    case 'popup':
+      return <PopUpScreen key={params.id} library={library} id={params.id} />;
     case 'taste':
       return <TasteScreen library={library} step={query.get('step')} />;
     case 'next':

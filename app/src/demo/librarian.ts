@@ -50,6 +50,8 @@ export interface Prompts {
   club: Record<'mind' | 'reply' | 'vote' | 'after' | 'everybody' | 'sitting' | 'thought' | 'since' | 'screen' | 'house' | 'known', string> & { them?: string; short?: string; quiet?: string; much?: string; /** The tour of the shelves (tour.ts). */ plan?: string; stop?: string; round?: string; walk?: string };
   /** What a librarian makes of your taste (taste.ts), and how each kind of mark is called there. */
   taste: { question: string; nothing: string; marks: [status: string, name: string, most: number][] };
+  /** What stands up out of a book (popup.ts). */
+  popup: string;
   lens: string;
   reader: string;
   colours: Record<string, string>;

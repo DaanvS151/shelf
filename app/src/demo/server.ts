@@ -22,6 +22,7 @@ import { check } from '../lib/have';
 import { publisherOf } from '../lib/text';
 import { look, smaller } from './lens';
 import * as looks from './looks';
+import * as popups from './popup';
 import { inTheClub, type ClubAsked } from './club';
 import { theirTaste } from './taste';
 import { ask, type Prompts } from './librarian';
@@ -291,6 +292,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
         throw new Error('Your changes are gone, but I couldn’t erase your talks with the librarians yet. Check your connection and try again.');
       });
       await looks.forget();
+      await popups.forget();
       location.reload();
       return new Promise(() => undefined);
     case 'GET devices':
@@ -360,6 +362,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), before: word('before') }, library, extra.prompts, init.signal));
     case 'POST club':
       return json(await inTheClub(body as unknown as ClubAsked, library, extra.prompts, init.signal));
+    case 'GET works':
+      return json(await popups.scenesOf(id, library, extra.prompts, init.signal));
     case 'POST taste':
       return json(await theirTaste(String(body.who ?? ''), library, extra.prompts, init.signal));
     case 'GET scans':

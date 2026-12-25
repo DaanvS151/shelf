@@ -235,6 +235,8 @@ class Work(Base):
     kinds: Mapped[list[Any] | None] = mapped_column(JSONB)  # keys of app/src/lib/kinds.ts
     pages: Mapped[int | None] = mapped_column(Integer)  # as most printings have
     says: Mapped[list[Any] | None] = mapped_column(JSONB)  # why one would read it: who, text
+    # The scenes of its pop-up book, see services/popups.py. No openings: nobody knows the book.
+    popup: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     cover_url: Mapped[str | None] = mapped_column(String(1000))  # a typical edition's cover
     cover_image: Mapped[str | None] = mapped_column(String(200))  # our cached copy
     enriched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
