@@ -4,7 +4,7 @@ import {
   MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene as World, ShadowMaterial, SRGBColorSpace,
   Texture, Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { cut, OVERLAP, THICK, type Ring } from './cut';
+import { cut, type Ring } from './cut';
 import { dice } from './draw';
 import { Fall } from './falls';
 import { fold, openness, type Fold } from './fold';
@@ -247,8 +247,9 @@ export class Stage {
         const word = card.part ?? '';
         let part = parts.indexOf(word);
         if (part < 0) part = parts.length < MOST_PARTS ? parts.push(word) - 1 : 0;
-        // Where the crease comes towards the reader, what lies in front of the sheet would gape there.
-        const { left, right } = cut(card.shapes, card.thick, OVERLAP + (layer.way < 0 ? Math.max(0, (card.lift ?? 0) + THICK) / Math.tan(layer.wing) : 0));
+        // What stands out from a fold that comes towards you opens at the crease: there both halves are a little wider.
+        const gap = layer.way < 0 ? Math.max(0, card.lift ?? 0) / Math.tan(layer.wing) : 0;
+        const { left, right } = cut(card.shapes, card.thick, gap);
         for (const [side, half] of [left, right].entries()) {
           if (!half.length) continue;
           places.push(half);

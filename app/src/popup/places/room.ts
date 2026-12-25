@@ -200,7 +200,7 @@ export function painted(d: Dice, x: number, y: number, w: number, h: number, wha
 
 // ---- What every room is made with ----
 
-export const tools = (making: Making) => {
+export const tools = (making: Making, back = false) => {
   const { d, mood } = making;
   const lit = mood.dark > 0.3;
   const card = (colour: string, shapes: readonly Shape[], lift: number, far = 0, more: Partial<Card> & { high?: number } = {}): Card => {
@@ -424,6 +424,8 @@ export const tools = (making: Making) => {
     card('#4a3226', [box(x, y + tall * 0.58, wide * 1.03, tall * 0.07), box(x - wide * 0.32, y, wide * 0.07, tall * 0.97), box(x + wide * 0.32, y, wide * 0.07, tall * 0.97)], lift + 0.008, 0, { part: `trunk${x}` }),
     card('#d3a243', [box(x, y + tall * 0.47, wide * 0.1, tall * 0.2)], lift + 0.016, 0, { part: `trunk${x}` }),
   ];
+  /** Letters, notes and whatever else has a right way round: rooms are often mirrored, and this undoes it, about this middle. */
+  const read = (shapes: readonly Shape[], middle = 0): Shape[] => { const turn = (r: Ring): Ring => moved(mirror(r), middle * 2, 0); return back ? shapes.map((q) => ('ring' in q ? { ring: turn(q.ring), holes: q.holes?.map(turn) } : turn(q))) : [...shapes]; };
   /** One thing out of several sheets, drawn round 0 and put down here in this size: colour, how far in front, shapes. */
   const piece = (part: string, x: number, y: number, size: number, all: [string, number, readonly Shape[]][], more: { flip?: boolean; far?: number; move?: Card['move'] } = {}): Card[] => {
     const at = (r: Ring): Ring => moved(r, x, y, size, more.flip ? -1 : 1);
@@ -564,7 +566,7 @@ export const tools = (making: Making) => {
     const p = (k: number, n: number, size: number, turn = 0): Ring[] => many(n, (m) => { const a = ((m + turn) / n) * Math.PI * 2; return circle(x + wide * k * Math.cos(a), at + deep * k * Math.sin(a), size, 10, 0.85); });
     return [laid(pale, many(64, (n) => { const a = (n / 64) * Math.PI * 2; return circle(x + wide * Math.cos(a), at + deep * Math.sin(a), 0.014, 6); })), laid(border, [o(0.985)]), laid(pale, [o(0.9)]), laid(border, [o(0.875)]), laid(accent, p(0.79, 28, 0.02)), laid(pale, p(0.79, 28, 0.0075)), laid(pale, [o(0.7)]), laid(field, [o(0.675)]), laid(accent, many(12, (m) => { const a = (m / 12) * Math.PI * 2; return leaf(0, 0, 1, a, 0.2).map(([u, v]) => [x + wide * 0.58 * u, at + deep * 0.58 * v] as const); })), laid(pale, p(0.6, 12, 0.012, 0.5)), laid(border, [o(0.22)]), laid(pale, [star(x, at, wide * 0.17, 8, 0.55).map(([u, v]) => [u, at + (v - at) * (deep / wide)] as const)]), ...[0.94, 0.5, 0.36].map((k) => laid(veil(0.06), [{ ring: o(k), holes: [o(k - 0.02)] }]))];
   };
-  return { d, mood, abed: making.abed, lit, card, glows, outside, wall, panelling, pictures, fire, candles, drapes, books, shade, plant, armchair, trunk, rows, row, floor, piece, burning, sconces, laid, veil, ground, sunlit, persian, runner, round };
+  return { d, mood, abed: making.abed, lit, card, glows, outside, wall, panelling, pictures, fire, candles, drapes, books, shade, plant, armchair, trunk, rows, row, floor, piece, read, burning, sconces, laid, veil, ground, sunlit, persian, runner, round };
 };
 export type Tools = ReturnType<typeof tools>;
 
@@ -590,4 +592,4 @@ export function mirrored(s: Setting): Setting {
 /** On the floor, in the light of the room. */
 export const rug = ({ mood }: Tools, colour: string, edge: string, shape: Omit<Rug, 'colour' | 'edge'>): Rug => ({ colour: mood.bare(colour, 0.05).top, edge: mood.bare(edge, 0.05).top, ...shape });
 
-export const room = (when: string, make: (k: Tools) => Setting): Place => ({ when, inside: true, make: (making) => (making.d() < 0.5 ? make(tools(making)) : mirrored(make(tools(making)))) });
+export const room = (when: string, make: (k: Tools) => Setting): Place => ({ when, inside: true, make: (making) => { const back = making.d() >= 0.5; const all = make(tools(making, back)); return back ? mirrored(all) : all; } });
