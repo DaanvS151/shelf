@@ -5,9 +5,10 @@ everybody is asked by themselves. Before a book is talked about each of them mak
 about it, alone (``MIND``). One of them answers the question, as a librarian on their own would.
 Then the others have heard it, and each says what they would say to that and how much they want to
 (``REPLY``). Whoever wants to most gets the word, and the others hear that in turn, until nobody
-has anything left to say. Afterwards what has changed between two of them is written down
-(``AFTER``), and they know it the next time. So nobody has decided who agrees with whom:
-``regards`` only says how it began between them.
+has anything left to say. Who has been quiet lately needs to want it less (``QUIET``), and who has
+talked a lot more (``MUCH``), or the bold ones would always win. Afterwards what has changed between
+two of them is written down (``AFTER``), and they know it the next time. So nobody has decided who
+agrees with whom: ``regards`` only says how it began between them.
 
 The app leads the talk (``app/src/lib/club.ts``) and asks for one thing at a time. The preview gives
 these same texts to Claude (``app/src/demo/club.ts``).
@@ -64,7 +65,8 @@ years. How you treat them, never something to say aloud:
 {everybody}{last} has just said: "{remark}"
 
 Have you anything to say to that? Often you haven't, and you let the others talk. You have when \
-that remark rubs you the wrong way, delights you, isn't true, or leaves out what matters to you. \
+that remark rubs you the wrong way, delights you, isn't true, is unkind to somebody, or leaves out \
+what matters to you. \
 What you think of the book yourself is no reason: that is a verdict beside theirs, and it can \
 wait. You may be talked round by a good reason, or dig in. When the family only wanted a fact, a \
 place or something done, or said hello, that is settled now and you have nothing to add. Somebody \
@@ -86,6 +88,18 @@ first words are what you object to, ask or remember, in words of your own, and n
 EVERYBODY = """\
 They asked all of you, so this time everybody gives their own opinion, in a few words, unless \
 somebody has said the same.
+
+"""
+
+# For somebody who has said less lately than the others, and for who has said more.
+QUIET = """\
+You have hardly said a word lately, and the others would like to hear you. A small thing counts, \
+as long as it is yours: standing up for somebody they are hard on, or something you have seen.
+
+"""
+MUCH = """\
+You have said a good deal lately, more than the others. So this time only something that nobody \
+else here would say.
 
 """
 
@@ -159,6 +173,7 @@ Only what was really said, and nothing they know already."""
 KNOWN = """ What they remember already:
 {since}"""
 
+FLOOR = {"quiet": QUIET, "much": MUCH}
 SAMPLE = 90  # titles of the house, for somebody who would rather give them another book
 
 
@@ -178,6 +193,7 @@ class Asked(BaseModel):
     screen: str = Field("", max_length=4000)
     house: bool = Field(False, description="Whether titles of the house go along")
     everybody: bool = Field(False, description="Whether the question was for all of them")
+    floor: Literal["quiet", "much"] | None = Field(None, description="Said little lately, or a lot")
 
 
 def words(asked: Asked, house: Sequence[str] = (), them: str = "") -> str:
@@ -215,7 +231,7 @@ def words(asked: Asked, house: Sequence[str] = (), them: str = "") -> str:
         since=part(SINCE, asked.since, "since"),
         last=asked.last,
         remark=asked.remark,
-        everybody=EVERYBODY if asked.everybody else "",
+        everybody=EVERYBODY if asked.everybody else FLOOR.get(asked.floor or "", ""),
     )
 
 

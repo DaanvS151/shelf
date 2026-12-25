@@ -70,6 +70,8 @@ def librarian_texts() -> dict[str, Any]:
             "vote": club.VOTE,
             "after": club.AFTER,
             "everybody": club.EVERYBODY,
+            "quiet": club.QUIET,
+            "much": club.MUCH,
             "sitting": club.SITTING,
             "short": club.SHORT,
             "thought": club.THOUGHT,
