@@ -263,7 +263,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const middle = set.rot || set.seat || set.by || set.prop || Math.abs(set.lean ?? 0) > 40 ? (box.left + box.right) / 2 : (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
   const main = PAINT[dye];
-  const papers: Record<string, string> = { main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', skin: strange ? SKINS[strange] : SKIN[skin], blush: blend(strange ? SKINS[strange] : SKIN[skin], '#c0402c', skin === 'light' ? 0.24 : 0.3), lip: blend(strange ? SKINS[strange] : SKIN[skin], '#7a1f22', 0.6), hair: colour, strand: blend(colour, lightOf(colour) > 0.45 ? '#5a3a20' : '#e8c9a0', 0.22), dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
+  const papers: Record<string, string> = { main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', skin: strange ? SKINS[strange] : SKIN[skin], blush: blend(strange ? SKINS[strange] : SKIN[skin], '#c0402c', skin === 'light' ? 0.24 : 0.3), lip: blend(strange ? SKINS[strange] : SKIN[skin], '#7a1f22', 0.6), hair: colour, strand: blend(colour, lightOf(colour) > 0.45 ? '#5a3a20' : '#e8c9a0', 0.22), dark: DARK, light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
   const tone = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!; const c = papers[dye] ?? dye; return sign ? toned(c, sign) : c; };
   const paper = (of: string) => { const c = tone(of); return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
   const [near, far] = [b.near, b.far].map((a): Point => { const [{ x, y }] = turned([{ x: grip(a)[0], y: grip(a)[1] }], { rot: set.rot }); return [x - middle, y - foot]; });
@@ -274,6 +274,8 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   };
 }
 
+/** Nearly black. */
+const DARK = '#25232d';
 /** The same paper where the light falls on it otherwise. What is nearly black can't get darker, so it gets a little lighter. */
 const toned = (c: string, sign: string): string => {
   const black = lightOf(c) < 0.34;
@@ -347,12 +349,14 @@ function together(name: string, told: Told, now: Dice): Figure {
   return { leaves: all.flatMap((a) => a.leaves), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
 }
 
+/** What isn't the paper of a person: the bench, the boat. */
+const dyed = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!; const c = dye === 'dark' ? DARK : dye; return (sign ? toned(c, sign) : c) as `#${string}`; };
 /** People who hold each other or sit in the same boat: one piece of paper. */
 function joined(name: string, told: Told, d: Dice): Figure {
   const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
   const { left, right, top } = boxOf(pieces);
   const middle = (left + right) / 2;
-  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of, ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
 }
 
 /** Two of the same sort can't be true at once: what is said goes before what is usual. */

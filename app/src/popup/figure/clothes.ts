@@ -269,7 +269,7 @@ export const OUTFITS = {
     sleeve: { wide: [41, 36, 31], cuff: 'main+' },
   },
   'frock coat': {
-    legs: 'trousers', legOf: 'second',
+    legs: 'trousers', legOf: '#7d766c',
     chest: (p, b) => {
       p.at({ wide: b.her ? 0.84 : 1 }, (q) => {
         q.add('light', '-19,-8! 0,0 17,-9! 26,30 20,90 6,110! -10,80 -24,30').add('second', '-24,46! -8,78 5,96! 18,78 30,46! 36,100 33,152! 6,168 -26,152! -28,96');
@@ -606,7 +606,7 @@ function beside({ hip, knee, ankle, bend }: Leg, t: number, far: number): Point 
 }
 
 /** What hangs down from the waist, over both legs, however they are bent. */
-export function skirtOf(b: Body, { long: down, flare: [top, hem], torn }: Skirt): { shape: Knot[]; edge: Edge; hem: (s: number, down: number) => Point; folds: number } {
+export function skirtOf(b: Body, { long: down, flare: [top, hem], torn, slit }: Skirt): { shape: Knot[]; edge: Edge; hem: (s: number, down: number) => Point; folds: number } {
   const { chest, her, build } = b;
   const k = build.thick;
   const onChest = ([x, y]: Point): Point => { const a = ((chest.rot ?? 0) * Math.PI) / 180; const u = x * (chest.wide ?? 1); return [chest.x! + u * Math.cos(a) - y * Math.sin(a), chest.y! + u * Math.sin(a) + y * Math.cos(a)]; };
@@ -681,7 +681,8 @@ export function skirtOf(b: Body, { long: down, flare: [top, hem], torn }: Skirt)
   const sag = Math.min(12, wideHem * 0.06);
   // The hem goes up and down where the folds are.
   const folds = Math.max(2, Math.min(5, Math.round(wideHem / 42)));
-  const wave = sat ? 0 : Math.min(6.5, (wideHem / folds) * 0.13);
+  // A coat is of thicker cloth, and hangs nearly straight.
+  const wave = sat ? 0 : slit ? 1.8 : Math.min(6.5, (wideHem / folds) * 0.13);
   const hemAt = (s: number, down: number): Point => { const far = sag * 4 * s * (1 - s) + down; return [last[0][0] + dx * s - (dy / wideHem) * far, last[0][1] + dy * s + (dx / wideHem) * far]; };
   const shape = [
     knot(all[0][0], true), ...all.slice(1, -1).map(([r]) => knot(r)), knot(last[0], true),
@@ -850,17 +851,25 @@ function folded(p: Pen, b: Body, { of = 'main', folds, slit, print = b.print, to
   const border = () => { if (print === 'border') p.add(inkOf(of), band(edge, 0.8, 0.865, 0, 6), band(edge, 0.895, 0.915, 0, 6)); };
   if (torn || !many) return border();
   const at = [0.38, 0.2, 0.46, 0.3];
+  if (slit) {
+    // It opens at the front from below the last button: one looks at the inside of it.
+    const from = tall > 190 ? 0.3 : 0.22;
+    const gap = Math.min(34, wide * 0.2);
+    const at = (t: number, f: number): Knot => { const [x, y] = edge(t, 0.53); return { x: x + gap * f, y }; };
+    const [hx, hy] = hem(0.53, 0);
+    p.add(dim(of, true), [{ ...at(from, 0), corner: true }, at((from + 1) / 2, 0.24), { x: hx + gap * 0.62, y: hy + 1, corner: true }, { x: hx - gap * 0.38, y: hy + 1, corner: true }, at((from + 1) / 2, -0.1)]);
+    p.fold(deep, ...[0.24].map((a) => [0.36, 0.6, 0.8, 0.98].map((t, n): Joint => [...edge(t, 0.5 + (a - 0.5) * (0.7 + 0.3 * t)), 1 + n * 2.4])));
+    return border();
+  }
   for (let n = 1; n < many; n++) {
     const s = n / many;
-    if (s > 0.86 || (slit && s > 0.4 && s < 0.6)) continue;
+    if (s > 0.86) continue;
     const from = at[n % 4];
     const lean = (t: number) => 0.5 + (s - 0.5) * (0.62 + 0.38 * t);
     const broad = Math.min(flare[1] / 4, (wide / many) * 0.42);
     p.add(deep, limb([...[0, 0.35, 0.7].map((f): Joint => { const t = from + (0.97 - from) * f; return [...edge(t, lean(t)), 1 + broad * f ** 1.5]; }), [...hem(s, -4), broad]], 'end'));
   }
   border();
-  // A coat falls open a little.
-  if (slit) p.add(dim(of, true), limb([[...edge(0.1, 0.52), 1.6], [...edge(0.5, 0.515), 3], [...edge(0.8, 0.51), 6], [...hem(0.5, 1), 13]], 'end'));
 }
 
 export function torso(p: Pen, b: Body, asked: Outfit): (t: number, across: number) => Point {
