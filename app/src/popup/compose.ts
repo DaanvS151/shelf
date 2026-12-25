@@ -62,9 +62,16 @@ const HAS: Record<string, string[]> = {
   'study at night': ['bookshelf', 'globe'],
   'dark hall': ['throne'],
   studio: ['easel', 'dust sheet', 'palette'],
+  london: ['street lamp', 'clock tower', 'postbox'],
+  paris: ['street lamp'],
+  'under a window': ['ladder', 'balcony'],
+  allotment: ['scarecrow'],
+  ranch: ['windmill'],
+  'school yard': ['school'],
+  'japanese garden': ['pagoda'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'coast', 'island', 'sea', 'open sea']);
+const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea']);
 /** Where everybody stands or floats in front, with the water behind. */
 const SEAS = new Set(['sea', 'open sea', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
@@ -74,8 +81,8 @@ const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house'
 const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted house', 'barn', 'church', 'hut on chicken legs', 'hospital']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 /** What belongs on a table, and the rooms where one stands. */
-const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs']);
-const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom']);
+const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box']);
+const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.1 + 0.3 * mood.dark;
@@ -111,7 +118,8 @@ const HOME: Record<Side, number> = { left: -0.5, middle: 0, right: 0.5 };
 const standing = (layers: Layer[], row: Row): [number, number][] =>
   layers.filter((l) => l.z > row.z - 0.05 && l.z < Math.min(row.z + 0.2, 0.2)).flatMap((l) => l.cards.flatMap((c) => c.shapes.map(({ ring }): [number, number, number] => [Math.min(...ring.map(([x]) => x)), Math.max(...ring.map(([x]) => x)), Math.max(...ring.map(([, y]) => y))])))
     .filter(([a, b, high]) => high > 0.13 && b - a < 0.7).sort((a, b) => a[0] - b[0])
-    .reduce<[number, number][]>((all, [a, b]) => { const last = all.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else all.push([a, b]); return all; }, []);
+    .reduce<[number, number][]>((all, [a, b]) => { const last = all.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else all.push([a, b]); return all; }, [])
+    .flatMap(([a, b]): [number, number][] => { const [p, q] = row.clear ?? [2, 2]; return p >= b || q <= a ? [[a, b]] : ([[a, p], [q, b]] as [number, number][]).filter(([u, v]) => v > u); });
 
 /** Whoever or whatever has been put down: where, how high, and how bad it is when one doesn't see it (somebody: 1). */
 interface Put {
