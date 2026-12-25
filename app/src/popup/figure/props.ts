@@ -1,0 +1,77 @@
+/** What belongs to what somebody does and isn't furniture: an anvil under the hammer, a rope to walk on. As in furniture.ts; `last` comes over the near hand. */
+import type { Body } from './body';
+import type { Paper, Pen } from './shape';
+
+const WOOD: Paper = '#7a5233';
+const PALE: Paper = '#b98a55';
+const HEMP: Paper = '#c9a468';
+const TWIST: Paper = '#8d6a3a';
+const IRON: Paper = '#59606b';
+const STEEL: Paper = '#8d979f';
+const CLOTH: Paper = '#b39468';
+const GLOW: Paper = '#ffd36b';
+const FLAME: Paper = '#e07a2c';
+
+type Draw = (p: Pen, b: Body, ground: number) => void;
+/** The twist of a rope from here to there. */
+const twist = (p: Pen, [ax, ay]: [number, number], [bx, by]: [number, number], wide = 9) => {
+  const many = Math.round(Math.hypot(bx - ax, by - ay) / 24);
+  p.line(HEMP, `${ax},${ay},${wide} ${bx},${by},${wide}`);
+  p.line(TWIST, ...Array.from({ length: many }, (_, n) => { const t = (n + 0.5) / many; const [x, y] = [ax + (bx - ax) * t, ay + (by - ay) * t]; return `${x - 4},${y + 3},2 ${x + 4},${y - 3},2`; }));
+};
+const grips = (b: Body): [[number, number], [number, number]] => [[b.near.wrist[0] + 9, b.near.wrist[1]], [b.far.wrist[0] + 9, b.far.wrist[1]]];
+
+/** On its block, with a glowing bar on it. */
+const anvil: Draw = (p, b, ground) => p.at({ x: 206 * (b.build.torso / 196), y: ground - 288 * (b.build.shin / 144) }, (q) => {
+  const low = 288 * (b.build.shin / 144);
+  q.add(WOOD, `-60,92! 62,92! 58,${(92 + low) / 2} 66,${low}! -64,${low}! -56,${(92 + low) / 2}`).line(PALE, `-30,108,3 -27,${low * 0.6},4 -34,${low - 12},3`, `4,112,3 8,${low * 0.7},4 4,${low - 16},3`, `38,106,3 34,${low * 0.6},4 40,${low - 14},3`);
+  q.add(IRON, '-66,2! 44,2! 48,8 82,8 112,0! 100,22 66,34 38,40! 26,48 24,60 34,76! 46,82 46,94! -52,94! -52,82 -40,76! -28,60 -30,46! -66,32!').line('#8a929c', '-62,6,4 42,6,4');
+  q.line('dark', '-108,-14,5 -84,-9,6 -34,-8,5', '-108,-2,5 -84,-7,6 -36,-1,5').add(FLAME, '-40,-13! 52,-11! 52,1! -40,1!').add(GLOW, '-4,-12! 40,-11! 40,1! -4,1!');
+  q.line(FLAME, '30,-22,5 46,-46,2', '52,-18,5 80,-32,2', '8,-22,5 4,-48,2');
+});
+
+const tautRope: Draw = (p, b) => {
+  const [near, far] = grips(b);
+  const end: [number, number] = [far[0] + 250, far[1] - 26];
+  twist(p, near, end, 11);
+  // What they have hauled in already lies behind them.
+  p.line(HEMP, `${near[0]},${near[1]},10 ${near[0] - 16},${near[1] + 70},10 ${near[0] - 4},${near[1] + 150},10 ${near[0] - 26},${near[1] + 214},9`);
+};
+
+/** A blade under each shoe, wherever that is. */
+const skates: Draw = (p, b) => {
+  for (const { ankle: [x, y], bend } of b.legs) {
+    const flat = Math.abs(bend[1]) < 16 ? 0 : Math.max(-70, Math.min(70, -bend[1] * (bend[1] < 0 ? 0.85 : 0.6)));
+    p.at({ x, y, rot: flat, size: b.build.head > 1.2 ? 0.95 : 1 }, (q) => q.line(STEEL, '-8,14,5 -8,25,5', '24,14,5 24,25,5').line(STEEL, '-18,27,6 34,27,6 48,22,5 50,14,3'));
+  }
+};
+
+const tightrope: { behind: Draw; last: Draw } = {
+  behind: (p, _b, ground) => {
+    for (const s of [-1, 1]) p.line(WOOD, `${s * 262},${ground - 16},12 ${s * 226},${ground + 116},11`, `${s * 262},${ground - 16},12 ${s * 300},${ground + 116},11`, `${s * 243},${ground + 64},8 ${s * 283},${ground + 64},8`);
+    twist(p, [-268, ground + 3], [268, ground + 3], 9);
+  },
+  /** The pole bends a little under its own weight. */
+  last: (p, b) => { const y = (b.near.wrist[1] + b.far.wrist[1]) / 2 + 2; const x = (b.near.wrist[0] + b.far.wrist[0]) / 2; p.line(PALE, `${x - 330},${y + 34},7 ${x - 180},${y + 9},9 ${x},${y},10 ${x + 180},${y + 9},9 ${x + 330},${y + 34},7`); },
+};
+
+/** By the ankles from a rope; upside down, so the rope goes down here. */
+const hung: Draw = (p, b, ground) => {
+  const x = (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
+  p.line(HEMP, `${x},${ground - 20},10 ${x},${ground + 150},10`).line(HEMP, `${x - 26},${ground - 34},10 ${x},${ground - 28},11 ${x + 26},${ground - 34},10`, `${x - 26},${ground - 44},10 ${x},${ground - 38},11 ${x + 26},${ground - 44},10`);
+};
+
+/** On a rope over the ground behind them. */
+const sack: Draw = (p, b, ground) => {
+  const [[x, y]] = grips(b);
+  const [tx, ty] = [x - 104, ground - 74];
+  p.line(HEMP, `${x - 4},${y - 6},9 ${(x + tx) / 2 - 4},${(y + ty) / 2 + 12},9 ${tx},${ty},9`);
+  p.at({ x: tx, y: ty }, (q) => {
+    q.add(CLOTH, '0,-10! 26,-30 34,-14! 28,2 36,18! 18,18 0,12! -40,34 -64,74! -232,74! -262,60 -266,16 -240,-40 -176,-72 -96,-62 -40,-26');
+    q.line(TWIST, '-4,-14,7 -2,14,7').fold(TWIST, '-10,-2,2 -60,-4,5 -96,20,7', '-14,6,2 -50,24,4 -72,56,6', '-150,-56,2 -196,-30,5 -214,16,7', '-120,40,2 -150,54,4 -190,56,3');
+  });
+};
+
+export const PROPS: Record<string, { behind?: Draw; over?: Draw; last?: Draw }> = {
+  anvil: { over: anvil }, 'taut rope': { over: tautRope }, skates: { over: skates }, tightrope, hung: { over: hung }, 'dragged sack': { behind: sack },
+};

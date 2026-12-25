@@ -1,5 +1,5 @@
 /** Clothes: how the back, the arms and the legs are dressed. They follow the body, so they fit in every pose. */
-import { armLimb, hand, legLimb, shoe, type Arm, type Body, type Leg, type Point } from './body';
+import { armLimb, footOf, hand, legLimb, shoe, type Arm, type Body, type Leg, type Point } from './body';
 import { limb, type Joint, type Knot, type Paper, type Pen, type Shape } from './shape';
 
 export interface Skirt {
@@ -26,7 +26,8 @@ export interface Outfit {
   skirt?: Skirt;
   /** Over the skirt as well, for instance an apron. */
   over?: (p: Pen, b: Body, edge: (t: number, across: number) => Point) => void;
-  sleeve?: { of?: Paper; to?: number; wide?: [number, number, number]; cuff?: Paper; edge?: Paper };
+  /** `far`: the other arm in another paper. */
+  sleeve?: { of?: Paper; far?: Paper; to?: number; wide?: [number, number, number]; cuff?: Paper; edge?: Paper };
   /** On top of a sleeve: a shoulder plate, or what hangs from it. */
   plate?: (p: Pen, b: Body, arm: Arm, near: boolean) => void;
   gloves?: Paper;
@@ -36,6 +37,23 @@ export interface Outfit {
   boot?: number;
   bulk?: number;
   torn?: boolean;
+  /** The other leg in another paper. */
+  farLegOf?: Paper;
+  /** What there is instead of a shoe, of the legs, of the arms and of a hand: hooves, bones, the tail of a fish. */
+  foot?: (p: Pen, n: 0 | 1) => void;
+  legAs?: (p: Pen, b: Body, n: 0 | 1) => void;
+  armAs?: (p: Pen, b: Body, arm: Arm, near: boolean) => void;
+  handAs?: (p: Pen, b: Body, arm: Arm, near: boolean) => void;
+  /** A child on the way: how round, 1 is soon. */
+  belly?: number;
+  /** What comes with it: a bride has a veil. */
+  brings?: string[];
+  /** Nobody can stand with it: they sit on a rock. */
+  perch?: boolean;
+  /** What sticks out of the water behind whoever swims. */
+  astern?: (p: Pen, b: Body) => void;
+  /** The paper behind it all, if it isn't the cream one. */
+  back?: `#${string}`;
   /** What a man has on by that name, if it is something else. */
   his?: Outfit;
 }
@@ -102,8 +120,8 @@ export const OUTFITS = {
   },
   shirt: {
     legs: 'trousers',
-    chest: (p, b) => { p.add('light', trunk(b.her, 200)); p.fold('second', '4,14,2 6,110,3 4,198,2'); p.add('light', '-20,-4! 0,8 20,-6! 28,12 12,26! 2,12! -12,26! -26,12'); belt(p, b.her, 'dark', b.her ? 118 : 184); },
-    sleeve: { of: 'light', cuff: 'light', edge: 'second' },
+    chest: (p, b) => { p.add('main', trunk(b.her, 200)); p.fold('second', '4,14,2 6,110,3 4,198,2'); p.add('main', '-20,-4! 0,8 20,-6! 28,12 12,26! 2,12! -12,26! -26,12'); belt(p, b.her, 'dark', b.her ? 118 : 184); },
+    sleeve: { cuff: 'main' },
   },
   /** A shirt with rolled sleeves, a waistcoat or braces. */
   waistcoat: {
@@ -497,18 +515,24 @@ export function skirtOf(b: Body, { long: down, flare: [top, hem], torn }: Skirt)
 
 const scaled = (w: [number, number, number], k: number): [number, number, number] => [w[0] * k, w[1] * k, w[2] * k];
 
-const hisOwn = (b: Body, o: Outfit): Outfit => (!b.her && o.his) || o;
+const hisOwn = (b: { her: boolean }, o: Outfit): Outfit => (!b.her && o.his) || o;
+/** Something somebody has on or is that changes what the clothes look like: bare feet, a belly, the legs of a goat. */
+export type Change = (o: Outfit) => Outfit;
+export const wornBy = (her: boolean, o: Outfit, changes: (Change | undefined)[]): Outfit => changes.reduce<Outfit>((all, change) => change?.(all) ?? all, { ...hisOwn({ her }, o), his: undefined });
+/** Where a foot is, whatever it looks like: 0,0 is the ankle and 15 the ground. */
+export const footAt = (p: Pen, it: Leg, size: number, draw: (q: Pen) => void) => void p.at({ x: it.ankle[0], y: it.ankle[1], rot: it.bend[1] > 60 ? -it.bend[1] : footOf(it), size }, draw);
 /** Bands round an arm or a leg. */
 const round = (p: Pen, of: Paper, make: (from: number, to: number) => Joint[], at: number[], wide: number) => at.forEach((t) => p.add(of, limb(make(t, t + wide), 'both')));
 
 export function leg(p: Pen, b: Body, n: 0 | 1, asked: Outfit): void {
   const o = hisOwn(b, asked);
+  if (o.legAs) return o.legAs(p, b, n);
   const [it, k] = [b.legs[n], b.build.thick];
-  const cloth = o.legOf ?? (o.legs === 'bare' ? 'skin' : 'dark');
+  const cloth = (n ? o.farLegOf : undefined) ?? o.legOf ?? (o.legs === 'bare' ? 'skin' : 'dark');
   const size = 0.94 * (b.build.head > 1.2 ? 1.12 : b.her ? 0.9 : 1);
   const from = scaled([54, 45, 30], k * (o.bulk ?? 1));
   const boots = o.legs === 'boots';
-  const shod = () => shoe(p, it, { size, of: o.shoeOf ?? 'dark', high: boots ? 12 : 0, bare: o.barefoot });
+  const shod = () => o.foot ? footAt(p, it, size, (q) => o.foot!(q, n)) : shoe(p, it, { size, of: o.shoeOf ?? 'dark', high: boots ? 12 : 0, bare: o.barefoot });
   if (o.legs === 'bare') {
     p.add(o.legOf === 'dark' ? 'dark' : cloth, limb(legLimb(it, scaled([44, 33, 20], k * 1.1)), 'both'));
     shod();
@@ -533,6 +557,7 @@ export function leg(p: Pen, b: Body, n: 0 | 1, asked: Outfit): void {
 
 export function sleeve(p: Pen, b: Body, it: Arm, asked: Outfit, near: boolean): void {
   const o = hisOwn(b, asked);
+  if (o.armAs) return o.armAs(p, b, it, near);
   const s = o.sleeve ?? {};
   const [k, to] = [b.build.thick * (near ? 1 : 0.95), s.to ?? 1];
   const wide = scaled(s.wide ?? SLEEVE, k);
@@ -541,7 +566,7 @@ export function sleeve(p: Pen, b: Body, it: Arm, asked: Outfit, near: boolean): 
   const cloth = limb(armLimb(it, wide, to), 'end');
   // A thin lighter edge parts it from the coat.
   if (near) p.at({ x: 4, y: 1 }, (q) => q.add(s.edge ?? 'second', cloth));
-  p.add(s.of ?? 'main', cloth);
+  p.add((near ? undefined : s.far) ?? s.of ?? 'main', cloth);
   if (o.hoops) round(p, o.hoops, (a, c) => armLimb(it, wide, c, a), o.bulk ? [0.46] : [0.1, 0.26, 0.42, 0.58, 0.74, 0.9], o.bulk ? 0.07 : 0.08);
   if (s.cuff) p.add(s.cuff, limb(armLimb(it, wide.map((w) => w + 3) as [number, number, number], to, Math.max(0, to - 0.06)), 'both'));
   o.plate?.(p, b, it, near);
@@ -549,10 +574,10 @@ export function sleeve(p: Pen, b: Body, it: Arm, asked: Outfit, near: boolean): 
 export const wristHand = (p: Pen, b: Body, it: Arm, near: boolean, kind = b.pose.hands?.[near ? 0 : 1] ?? 'open', of?: Paper) => hand(p, it.wrist, it.bend[1], kind, b.build.head > 1.2 ? 0.95 : b.her ? 0.84 : 1, of);
 
 /** What lies over the chest and the hips follows the body: whoever is stout has a belly in it, and whoever sits on their heels a round behind. */
-function follow(p: Pen, { chest, build, her, legs, pose }: Body, from: number, skirt: boolean): void {
+function follow(p: Pen, { chest, build, her, legs, pose }: Body, from: number, skirt: boolean, belly = 0): void {
   const much = Math.max(0, build.stout - 0.15);
   const low = !skirt && !pose.seat && Math.min(legs[0].bend[0], legs[1].bend[0]) > 80;
-  if (!much && !low) return;
+  if (!much && !low && !belly) return;
   const [c, s] = [Math.cos(((chest.rot ?? 0) * Math.PI) / 180), Math.sin(((chest.rot ?? 0) * Math.PI) / 180)];
   const w = chest.wide ?? 1;
   const soft = (t: number) => { const f = Math.max(0, Math.min(1, t)); return f * f * (3 - 2 * f); };
@@ -562,6 +587,8 @@ function follow(p: Pen, { chest, build, her, legs, pose }: Body, from: number, s
     const [u, v] = [(dx * c + dy * s) / w, dy * c - dx * s];
     const bump = v < 140 ? soft((v - 24) / 116) : 1 - 0.85 * soft((v - 140) / 130);
     const out = much * bump * (u > -8 ? front * soft((u + 8) / 58) : -rear * soft((-u - 8) / 40)) + (low && u < 0 ? 20 * soft((v - 110) / 110) * soft(-u / 50) : 0);
+    // It begins under the breast and is roundest just below the waist.
+    if (belly && u > -10) { const round = v < 152 ? soft((v - 42) / 110) : 1 - soft((v - 152) / 140); return [x + belly * 44 * round * soft((u + 10) / 34) * c + out * c, y + belly * 44 * round * soft((u + 10) / 34) * s + out * s]; }
     const up = low && u < 0 ? -12 * soft((v - 120) / 90) * soft(-u / 50) : 0;
     return [x + out * c - up * s, y + out * s + up * c];
   };
@@ -590,7 +617,7 @@ export function torso(p: Pen, b: Body, asked: Outfit): (t: number, across: numbe
   p.at(b.chest, (q) => o.chest(q, b));
   if (skirt?.slit) creases(skirt, [0.62]); // on the same paper as the lapels
   if (!hidden) o.over?.(p, b, edge);
-  follow(p, b, before, !!skirt);
+  follow(p, b, before, !!skirt, o.belly);
   return edge;
 }
 export type { Shape };

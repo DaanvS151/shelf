@@ -46,13 +46,20 @@ const HAS: Record<string, string[]> = {
   'eastern city': ['pagoda'],
   'city of domes': ['mosque'],
   farm: ['barn'],
+  'english farm': ['barn'],
+  'castle hall': ['fireplace'],
+  'greek house': ['couch'],
+  camp: ['watchtower'],
   bridge: ['bridge'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'coast', 'island', 'sea']);
+const SHORES = new Set(['river', 'coast', 'island', 'sea', 'open sea']);
+/** Where everybody stands or floats in front, with the water behind. */
+const SEAS = new Set(['sea', 'open sea', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
-const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall']);
+const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi']);
+const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 const LARGE = 1.5; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
@@ -83,19 +90,36 @@ const standing = (layers: Layer[], row: Row): [number, number][] =>
     .filter(([a, b, high]) => high > 0.13 && b - a < 0.7).sort((a, b) => a[0] - b[0])
     .reduce<[number, number][]>((all, [a, b]) => { const last = all.at(-1); if (last && a <= last[1]) last[1] = Math.max(last[1], b); else all.push([a, b]); return all; }, []);
 
-/**
- * Where in this row there is room for it: as near as can be to where it was wanted, or else where it covers least.
- * `behind`: who stands in the other row, and how bad it is to be hidden by them.
- */
-function spot(row: Row, taken: [number, number][], want: number, wide: number, behind: [number, number][] = [], much = 0): { x: number; covers: number } {
-  const all = [...(row.taken ?? []), ...taken];
+/** Whoever or whatever has been put down: where, how high, and how bad it is when one doesn't see it (somebody: 1). */
+interface Put {
+  row: Row;
+  at: [number, number];
+  high: number;
+  worth: number;
+}
+const LOOK = Math.tan(0.5); // from how high one looks down on the book: what stands further back comes out above what is in front
+/** How much of this one goes behind the other, or of the other behind this one. */
+function hides(a: Put, b: Put): number {
+  const wide = Math.min(a.at[1], b.at[1]) - Math.max(a.at[0], b.at[0]);
+  if (wide <= 0) return 0;
+  if (a.row === b.row) return wide;
+  const [front, back] = a.row.z > b.row.z ? [a, b] : [b, a];
+  const foot = (p: Put) => p.row.on((p.at[0] + p.at[1]) / 2);
+  const over = foot(front) + front.high - foot(back) - (front.row.z - back.row.z) * LOOK;
+  return wide * back.worth * Math.min(1, Math.max(0, over / back.high));
+}
+/** Where in this row there is room for it: as near as can be to where it was wanted, or else where it hides least. */
+function spot(row: Row, want: number, wide: number, high: number, worth: number, others: Put[]): { x: number; covers: number } {
   const most = Math.max(0, 0.86 - wide / 2);
-  const over = (some: [number, number][], x: number) => some.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, x + wide / 2) - Math.max(a, x - wide / 2)), 0);
-  const covers = (x: number) => over(all, x) + much * over(behind, x);
   const from = Math.max(-most, Math.min(most, want));
+  const covers = (x: number) => {
+    const at: [number, number] = [x - wide / 2, x + wide / 2];
+    const own = (row.taken ?? []).reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, at[1]) - Math.max(a, at[0])), 0);
+    return others.reduce((sum, p) => sum + hides({ row, at, high, worth }, p), own) + Math.abs(x - from) * 0.05;
+  };
   let best = { x: from, covers: covers(from) };
-  for (let off = 0.02; off < 1.8 && best.covers > 0.001; off += 0.02)
-    for (const x of [want + off, want - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.001) best = { x, covers: covers(x) };
+  for (let off = 0.02; off < 1.8 && best.covers > off * 0.05; off += 0.02)
+    for (const x of [from + off, from - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.001) best = { x, covers: covers(x) };
   return best;
 }
 
@@ -103,26 +127,24 @@ export function compose(opening: Opening, seed: string): Scene {
   const d = dice(seed + opening.place);
   const there = PLACES[opening.place] ?? PLACES.forest;
   const mood = moodOf(d, opening.time ?? 'day', opening.weather, there.inside);
-  // Whoever sits in a boat or swims has water under them, and no deck or grass.
-  const afloat = (p: Someone) => ['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') && personOf(p.what)! in KINDS;
-  const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what) && !afloat(p)), abed: !!opening.people?.some((p) => POSES[p.does ?? '']?.seat === 'bed') });
+  // Whoever sits in a boat or on a raft, or swims, has water under them, and no deck or grass.
+  const afloat = (p: Someone) => personOf(p.what) === 'two in a boat' || (['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') || POSES[p.does ?? '']?.by === 'raft') && personOf(p.what)! in KINDS;
+  const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what) && !afloat(p)), abed: !!opening.people?.some((p) => ['bed', 'bedside'].includes(POSES[p.does ?? '']?.seat ?? '')) });
   const rows = { ...setting.rows, middle: { ...setting.rows.middle, taken: [...(setting.rows.middle.taken ?? []), ...standing(setting.layers, setting.rows.middle)] } };
-  const taken = new Map<Row, [number, number][]>();
   const cards = new Map<Row, Card[]>();
+  // Whoever asks for a sun or a moon gets that one, and not the one of the sky as well.
+  if (!there.inside && opening.things?.some((t) => HEAVENLY.has(thingOf(t.what) ?? ''))) setting.layers = setting.layers.map((l) => ({ ...l, cards: l.cards.filter((c) => c.part !== 'sun') }));
   // What hangs in the sky keeps clear of the sun and the moon.
   const sun = setting.layers.flatMap((l) => l.cards).find((c) => c.part === 'sun')?.shine;
-  if (sun && rows.air) taken.set(rows.air, [[sun.at[0] - sun.wide / 7, sun.at[0] + sun.wide / 7]]);
+  if (sun && rows.air) rows.air = { ...rows.air, taken: [...(rows.air.taken ?? []), [sun.at[0] - sun.wide / 7, sun.at[0] + sun.wide / 7]] };
   let count = 0;
-  /** Who and what may hide something else: people and small things, each in its row. */
-  const near: { row: Row; at: [number, number] }[] = [];
-  /** In the first of these rows where it covers nobody. */
-  const put = (where: Row[], side: Side | undefined, wide: number, make: (x: number, y: number, lift: number) => Card[], beside?: number) => {
+  const near: Put[] = [];
+  /** In the first of these rows where it hides nobody. */
+  const put = (where: Row[], side: Side | undefined, { wide, high, worth }: { wide: number; high: number; worth: number }, make: (x: number, y: number, lift: number) => Card[], beside = 0) => {
     const want = HOME[side ?? SIDES[(count * 2 + 1) % 3]];
-    const at = (want || (d() < 0.5 ? -(beside ?? 0) : (beside ?? 0))) + (d() - 0.5) * 0.08;
-    const [{ row, x }] = where.map((row, n) => ({ row, ...spot(row, taken.get(row) ?? [], at, wide, near.filter((p) => p.row !== row).map((p) => p.at), beside === undefined ? 1 : 0.4), n })).sort((a, b) => (Math.abs(a.covers - b.covers) < 0.01 ? a.n - b.n : a.covers - b.covers));
-    const mine = taken.get(row) ?? [];
-    taken.set(row, [...mine, [x - wide / 2 - 0.02, x + wide / 2 + 0.02]]);
-    if (where.length > 1 || beside !== undefined) near.push({ row, at: [x - wide / 2, x + wide / 2] });
+    const at = (want || (d() < 0.5 ? -beside : beside)) + (d() - 0.5) * 0.08;
+    const [{ row, x }] = where.map((row, n) => ({ row, ...spot(row, at, wide, high, worth, near), n })).sort((a, b) => (Math.abs(a.covers - b.covers) < 0.01 ? a.n - b.n : a.covers - b.covers));
+    near.push({ row, at: [x - wide / 2 - 0.01, x + wide / 2 + 0.01], high, worth });
     const all = cards.get(row) ?? [];
     cards.set(row, [...all, ...make(x, row.on(x), 0.012 + (all.length % 5) * 0.004)]);
     count++;
@@ -133,29 +155,33 @@ export function compose(opening: Opening, seed: string): Scene {
   const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
+  // Behind the rail of a ship there is only water.
+  const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
   const lay = ({ at, colour, name }: (typeof things)[number]) => {
     const t = THINGS[name];
     const row = rowOf(t);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
     const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.155, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
-    put(row === rows.front && !small ? [rows.front, rows.middle] : [row], at, (t.wide / 1000) * high, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
+    put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
   };
   // First what is large, then the people in front of it, and what is small finds a place beside them.
   const all = asked.length ? asked : things;
   const later = (t: (typeof things)[number]) => !small && rowOf(THINGS[t.name]) === rows.front;
   all.filter((t) => !later(t)).forEach(lay);
   const met = new Map<string, number>();
-  for (const p of opening.people ?? []) {
-    const who = personOf(p.what);
+  for (const asked of opening.people ?? []) {
+    const who = personOf(asked.what);
     if (!who) continue;
-    const where = opening.place === 'table' || (afloat(p) && opening.place !== 'sea' && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : opening.place === 'sea' ? [rows.front] : [rows.front, rows.middle];
+    // Nobody walks on the open sea: whoever isn't in or on the water already gets a boat.
+    const p = opening.place === 'open sea' && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
+    const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : [rows.front, rows.middle];
     // Without a name the second man in a scene is another man than the first.
     const nth = met.get(who) ?? 0;
     met.set(who, nth + 1);
     const book = seed.replace(/\d$/, '');
     const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds, d));
     const size = Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
-    put(where, p.at, f.wide * size, (x, y, lift) => {
+    put(where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
       const flip = x > 0.05;
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring): Ring => ring.map(([a, b]) => [from + (flip ? -a : a) * size, y + b * size] as const);

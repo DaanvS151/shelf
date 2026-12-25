@@ -108,14 +108,15 @@ def sheet(area, more: list[str], wide: float = 16) -> dict:
     holes = [Polygon(h) for p in polygons(back) for h in p.interiors] if through else []
     back = filled(back).difference(unary_union([h for h in holes if h.area > 1500]))
     # As fine as it can be without one drawing taking up the room of five.
-    for fine in (1, 1.3, 1.6, 2, 2.4):
+    # (`fine`: a round one, or one with much to see, may have some more.)
+    for fine in (0.3, 0.5, 0.8, 1.2, 1.6) if "fine" in more else (1, 1.3, 1.6, 2, 2.4):
         front = written(area, fine)
-        if len(json.dumps(front, separators=(",", ":"))) < 520:
+        if len(json.dumps(front, separators=(",", ":"))) < (2400 if "fine" in more else 520):
             break
-    return {"wide": round((x1 - x0) * scale), "front": front, "back": written(back, 2.8)}
+    return {"wide": round((x1 - x0) * scale), "front": front, "back": written(back, 1 if "fine" in more else 2.8)}
 
 
-HOW = {"far", "lit", "air", "water", "lines", "mirror", "open"}
+HOW = {"far", "lit", "air", "water", "lines", "mirror", "open", "fine"}
 
 
 def others(also: str, more: str) -> dict:

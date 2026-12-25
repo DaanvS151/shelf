@@ -14,7 +14,7 @@ from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai import popups
-from shelf.ai.popups import EXAMPLE, QUESTION, WORDS, Asked, Recipe, words, write_popup
+from shelf.ai.popups import EXAMPLE, QUESTION, WORDS, Asked, Recipe, _find, words, write_popup
 from shelf.ai.slips import wrong_with
 
 APP = Path(__file__).parents[3] / "app/src/popup"
@@ -42,7 +42,7 @@ def test_words_the_app_has_no_paper_for_are_left_out_and_the_rest_stays() -> Non
             "old book",
             7,
         ],
-        people=[{"what": "young man", "skin": "dark", "colour": None}, {"what": "robot"}],
+        people=[{"what": "young man", "skin": "dark", "colour": None}, {"what": "kangaroo rider"}],
     )
     assert there == {
         "place": "sea",
@@ -161,3 +161,7 @@ def test_the_app_knows_the_same_colours_times_and_weathers() -> None:
     for name in ("SIDES", "COLOURS", "TIMES", "WEATHERS"):
         [listed] = re.findall(rf"const {name} = \[(.*?)\]", source)
         assert tuple(re.findall(r"'(\w+)'", listed)) == getattr(popups, name)
+
+
+def test_a_word_with_a_capital_letter_in_the_list_is_found_too() -> None:
+    assert _find("Letter A", ["scarf", "letter A"]) == "letter A"

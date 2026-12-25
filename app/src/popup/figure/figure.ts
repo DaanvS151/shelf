@@ -1,19 +1,22 @@
 /** Somebody cut from paper: who, what they do, what they have on and what is in their hands. */
-import { blend, lightOf } from '../colour';
+import { blend, lightOf, shift } from '../colour';
 import type { Outline, Ring } from '../cut';
 import type { Dice } from '../draw';
 import type { Colour, Someone } from '../recipe';
 import { bodyOf, buildOf, type Arm, type Build, type Point } from './body';
-import { leg, sleeve, torso, wristHand, type Outfit } from './clothes';
+import { leg, sleeve, torso, wornBy, wristHand, type Outfit } from './clothes';
 import { wisps } from './costumes';
 import { WARDROBE, type Worn } from './wardrobe';
 import { EXTRAS } from './extras';
-import { besideBed, furniture, seenLegs, standsOn } from './furniture';
-import { face, HAIR, HATS, ON_FACE, underHat, type Profile } from './heads';
+import { besideBed, furniture, seenLegs, standsOn, under as below } from './furniture';
+import { face, laugh, HAIR, HATS, ON_FACE, underHat, type Profile } from './heads';
 import { HELD, TOOLS, type Held } from './held';
 import { KINDS, kindOf, type Kind } from './kinds';
 import { POSES, type Pose, type Spot } from './pose';
-import { boxOf, Pen, sheetsOf, turned, type Turn } from './shape';
+import { boxOf, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
+import { HORSES } from './rides';
+import { JOINED, type Cut } from './joined';
+import { PROPS } from './props';
 
 export { HELD, KINDS, POSES };
 
@@ -23,6 +26,9 @@ export interface Told {
   looks?: string[];
   colour?: Colour;
   skin?: Someone['skin'];
+  /** How somebody stands who is only part of something: in a group, or in somebody's arms. */
+  pose?: Pose;
+  build?: Partial<Build>;
 }
 /** Something from the things that somebody carries: its shapes with y down, 0,0 where the hands are. */
 export type Carried = { of: `#${string}`; ring: Ring; holes?: Ring[] }[];
@@ -41,12 +47,14 @@ export const PAINT: Record<Colour, `#${string}`> = {
 };
 export const SHOW: Colour[] = ['red', 'blue', 'brown', 'teal', 'purple', 'gold', 'green'];
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
+/** What only creatures have. */
+const SKINS: Record<string, string> = { 'green skin': '#86a05c', 'grey skin': '#90959a', 'clay skin': '#b07a5c', 'blue skin': '#6b93b8' };
 export const PAPER = '#f6e8cb';
 export const HAIR_COLOURS: Record<string, string> = { black: '#231d20', brown: '#5a3520', blond: '#d1a552', red: '#a4532a', grey: '#a29d98', white: '#efe9dc', dark: '#3b2519' };
 /** Words for what somebody looks like, next to the hats, the beards and the clothes. */
 const SHAPES: Record<string, string> = { 'short hair': 'short', 'parted hair': 'parted', curls: 'curls', 'tousled hair': 'tousled', afro: 'afro', balding: 'balding', bald: 'bald', bob: 'bob', 'long hair': 'long', 'loose hair': 'loose', bun: 'bun', 'low bun': 'low bun', plaits: 'plaits', ponytail: 'ponytail', 'pinned up hair': 'pinned up' };
 const MORE = ['stout', 'thin', 'tall', 'small', 'hooked nose'] as const;
-export const LOOKS = [...Object.keys(SHAPES), ...Object.keys(HAIR_COLOURS).filter((c) => c !== 'dark').map((c) => `${c} hair`), ...Object.keys(ON_FACE), ...Object.keys(HATS), ...Object.keys(EXTRAS), ...MORE, ...Object.keys(WARDROBE)];
+export const LOOKS = [...Object.keys(SHAPES), ...Object.keys(HAIR_COLOURS).filter((c) => c !== 'dark').map((c) => `${c} hair`), ...Object.keys(ON_FACE), ...Object.keys(HATS), ...Object.keys(EXTRAS), ...MORE, ...Object.keys(SKINS).filter((s) => !(s in EXTRAS)), ...HORSES, ...Object.keys(WARDROBE)];
 
 /** What they always have in their hands; what they only have now and then goes by the dice, or stays away when it is said how they are. */
 function sure(all: string[] = [''], said: boolean, d: Dice): string {
@@ -58,7 +66,17 @@ const one = <T>(d: Dice, all: readonly T[]): T => all[Math.floor(d() * all.lengt
 /** `d` is of the person: the same one every time. `now` is of the scene. */
 export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried): Figure {
   if (kind in GROUPS) return together(kind, told, now);
-  const said = (told.looks ?? []).map((l) => l.toLowerCase());
+  if (kind in JOINED) return joined(kind, told, d);
+  const { pieces, back, ...rest } = person(kind, told, d, now, carried);
+  return { ...rest, leaves: leavesOf(pieces, back) };
+}
+/** Up instead of down, and so many sheets of paper. */
+const leavesOf = (pieces: Piece[], back = PAPER): Figure['leaves'] => {
+  const at = (ring: Ring): Ring => ring.map(([x, y]) => [x, -y] as const);
+  return sheetsOf(pieces).map(({ of, shapes }) => ({ colour: of === 'back' ? back : of, shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })) }));
+};
+function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried): Cut {
+  const said = (told.looks ?? []).map((l) => LOOKS.find((w) => w.toLowerCase() === l.toLowerCase()) ?? l.toLowerCase());
   const k = kindOf(kind, said);
   const her = !!k.her;
   // What is only there by chance (a beard, glasses) stays away once somebody has said what they look like.
@@ -68,31 +86,41 @@ export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?:
   const cloth = SHOW[Math.floor(d() * SHOW.length)];
   const skin = told.skin ?? k.skin ?? 'light';
   // Whoever looks out through a telescope has no hand left for the sun.
-  const pose = told.does === 'looking out' && HELD[told.holds ?? '']?.touch === 'eyes' ? { ...POSES.standing, lean: 5 } : (POSES[told.does ?? ''] ?? POSES[does]);
+  const pose = told.does === 'looking out' && HELD[told.holds ?? '']?.touch === 'eyes' ? { ...POSES.standing, lean: 5 } : (told.pose ?? POSES[told.does ?? ''] ?? POSES[does]);
   // Nobody lies in bed with a hat and a coat on.
   const abed = pose.seat === 'bed';
-  const looks = [...said, ...own.filter((l) => !clash(l, said) && !(abed && (l in HATS || l in EXTRAS)))];
+  // In the bath nobody has anything on, whatever they are known by; a hat only if somebody says so.
+  const bathes = pose.seat === 'bath';
+  const worn: Worn = bathes ? 'bare' : (said.find((l) => l in WARDROBE) as Worn | undefined) ?? (abed ? 'nightshirt' : usual);
+  const given = (bathes ? { ...WARDROBE.bare, legs: 'bare' } : WARDROBE[worn === 'armour' ? (k.armour ?? worn) : worn]) as Outfit;
+  const brought = abed || bathes ? [] : (given.brings ?? []).filter((l) => !clash(l, said));
+  const looks = [...said.filter((l) => !(bathes && l in EXTRAS)), ...brought, ...own.filter((l) => !clash(l, [...said, ...brought]) && !((abed || bathes || pose.seat === 'desk') && (l in HATS || l in EXTRAS)))];
   const has = (w: string) => looks.includes(w);
-  const worn = (said.find((l) => l in WARDROBE) as Worn | undefined) ?? (abed ? 'nightshirt' : usual);
-  const outfit = WARDROBE[worn === 'armour' ? (k.armour ?? worn) : worn] as Outfit;
+  const outfit = wornBy(her, given, looks.map((l) => EXTRAS[l]?.dress ?? HATS[l]?.dress));
+  const strange = said.find((l) => l in SKINS) ?? (told.skin ? undefined : looks.find((l) => l in SKINS));
   const hair = looks.map((l) => SHAPES[l]).find(Boolean) ?? style;
-  const colour = HAIR_COLOURS[looks.map((l) => l.replace(/ hair$/, '')).find((l) => l in HAIR_COLOURS) ?? (skin === 'light' ? shade : 'black')];
+  const colour = HAIR_COLOURS[looks.map((l) => l.replace(/ hair$/, '')).find((l) => l in HAIR_COLOURS) ?? (skin === 'light' && !strange ? shade : 'black')];
   const hats = looks.filter((l) => l in HATS);
-  const asked: Held | undefined = carried ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) ? undefined : HELD[held];
+  const asked: Held | undefined = carried && !pose.tows && !pose.bears ? { hand: 'near', near: [12, 80], far: [38, 82], draw: (p) => { p.pieces.push(...carried.map((c) => { const [t] = p.here(); return { ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) }; })); } } : pose.full ? undefined : told.holds ? HELD[told.holds] : pose.takes ? (HELD[pose.takes] ?? TOOLS[pose.takes]) : abed || (pose.rot ?? 0) < -60 || (told.does && (pose.busy || (!pose.plain && (held === 'walking stick' ? pose.seat !== 'chair' : pose.seat === 'horse' || pose.seat === 'bed')))) ? undefined : HELD[held];
 
   const [round, large] = [(d() - 0.5) * 0.4, 0.98 + d() * 0.05];
   const build = buildOf(k.age, her, has('stout') ? 1 : has('thin') ? -0.7 : round);
   for (const [part, by] of Object.entries(k.build ?? {})) build[part as keyof Build] *= by;
+  for (const [part, by] of Object.entries(told.build ?? {})) build[part as keyof Build] *= by;
   build.high *= (k.high ?? 1) * (has('tall') ? 1.1 : has('small') ? 0.86 : large);
   const thing = asked?.hangs && pose.low ? { ...asked, hand: 'near' as const, near: asked.far ?? asked.near, far: undefined } : asked;
-  const set: Pose = { ...pose };
+  const dye = told.colour ?? k.colour ?? cloth;
+  const set: Pose = { ...pose, coat: pose.seat === 'car' ? (['red', 'pink', 'brown'].includes(dye) ? 'blue' : 'red') : said.find((l) => HORSES.includes(l)) };
+  // Somebody with the tail of a fish sits on a rock, whatever else they do, and a statue doesn't leave its pedestal.
+  if (outfit.perch && !set.rot && !['bed', 'sea', 'boat', 'bath', 'car', 'horse', 'throne'].includes(set.seat ?? '')) Object.assign(set, { seat: 'rock', by: undefined, up: 0, floor: undefined, lean: Math.min(4, set.lean ?? 0), legs: [[80, 20], [86, 28]] } satisfies Partial<Pose>);
+  if (k.stone && !set.rot) set.up = 0;
   if (thing && pose.own) set.hands = (pose.hand ?? thing.hand) === 'near' && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
   if (thing && !pose.busy && !pose.own) {
     if (thing.near) set.near = thing.near;
     if (thing.far) set.far = thing.far;
     if (thing.seated && set.seat) set[thing.hand ?? 'far'] = thing.seated;
     if (pose.lean && Math.abs(pose.lean) > 20) for (const side of ['near', 'far'] as const) if (thing[side]) set[side] = pose[side];
-    if (pose.holding) for (const [n, side] of (['near', 'far'] as const).entries()) if (thing[side] || (thing.hand ?? 'far') === side) set[side] = pose.holding[n];
+    if (pose.holding) for (const [n, side] of (['near', 'far'] as const).entries()) if (thing[side] || (thing.hand ?? 'far') === side) { set[side] = pose.holding[n]; if (set.turn) set.turn = [n ? set.turn[0] : undefined, n ? undefined : set.turn[1]]; }
     if (pose.touch) set.touch = [thing.near || thing.hand === 'near' ? undefined : pose.touch[0], thing.far || (thing.hand ?? 'far') === 'far' ? undefined : pose.touch[1]];
     set.hands = [thing.near || thing.hand === 'near' ? 'fist' : (pose.hands?.[0] ?? 'open'), thing.far || thing.hand === 'far' ? 'fist' : (pose.hands?.[1] ?? 'open')];
   }
@@ -138,6 +166,7 @@ export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?:
       return;
     }
     if (thing.long && set.seat === 'bed') return;
+    if (set.strikes && (thing.long || thing.hangs)) { const [rot, far] = thing.head || !thing.stick ? [-48, 90] : [138, 190]; return draw({ x, y, rot }, far); }
     if (thing.long && set.rot === -89) return draw({ x: -76 * build.wide, y: -40 }, 200);
     if (thing.long && (set.seat === 'horse' || (thing.long === 'up' && pose.own))) return draw({ x, y }, 110);
     if (thing.long && (set.up || set.rot || (set.lean ?? 0) > 12)) return draw({ x, y, rot: thing.long === 'up' ? 12 : 62 }, 150);
@@ -146,36 +175,59 @@ export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?:
     const lies = own ? turned([{ x: own.x ?? 0, y: own.y ?? 0 }], {})[0] : { x: 0, y: 0 };
     draw({ x: x + lies.x, y: y + lies.y, rot: (thing.turns && set.rot !== -89 ? -wayOf(holding) : 0) + (own?.rot ?? 0) }, ground - y - (set.seat === 'throne' ? 24 : 0));
   };
+  // Somebody else in their arms, or behind them on the ground.
+  const load = set.bears;
+  const bear = () => {
+    if (!load) return;
+    const who = [told.holds ?? '', k.age === 'child' && load.who === 'woman' ? 'girl' : k.age === 'child' && load.who === 'man' ? 'boy' : load.who].map((w) => Object.keys(KINDS).find((n) => n === w || KINDS[n].also?.includes(w))).find(Boolean)!;
+    const other = person(who, { pose: load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
+    const l = build.torso / 196;
+    const size = other.high / build.high;
+    const t: Turn = load.by === 'hand' ? { x: grip(b.near)[0] + other.near[0] * size * (load.flip ? 1 : -1), y: ground, size, flip: load.flip } : { x: load.x * l, y: load.y * l, size, flip: load.flip };
+    pen.pieces.push(...other.pieces.map((q) => ({ ...q, ring: moved(q.ring, t), holes: q.holes?.map((h) => moved(h, t)) })));
+  };
   const extras = looks.filter((l) => l in EXTRAS).map((l) => EXTRAS[l]);
   // A wooden leg and a hook come in the place of the real ones; the hook on the side that holds nothing.
   const [peg, hook] = [extras.find((e) => e.leg), extras.find((e) => e.hand)];
   const handOf = (a: Arm) => {
     const near = a === b.near;
     if (hook?.hand && near === (holder === 'far')) hook.hand(pen, b, a);
-    else wristHand(pen, b, { ...a, bend: [a.bend[0], wayOf(a)] }, near, undefined, outfit.gloves);
+    else { const it: Arm = { ...a, bend: [a.bend[0], wayOf(a)] }; if (outfit.handAs) outfit.handAs(pen, b, it, near); else wristHand(pen, b, it, near, undefined, outfit.gloves); }
   };
   // A cloak lies over the back of the horse.
   const under = () => { for (const e of extras) e.under?.(pen, b); };
   if (set.seat !== 'horse') under();
+  if (load?.by === 'hand') bear();
   const legs = k.pale ? [] : seenLegs(set);
   const stand = (n: 0 | 1) => { if (!n && peg?.leg) peg.leg(pen, b, outfit); else leg(pen, b, n, outfit); };
   if (set.seat === 'bicycle' && legs.length) stand(1);
-  furniture(pen, set, b, ground, 'behind');
+  if (!set.bare) furniture(pen, set, b, ground, 'behind');
+  if (carried && set.tows) {
+    const box = boxOf(carried.map((c) => ({ ...c })));
+    const size = Math.max(1, 210 / (box.right - box.left), 150 / (box.bottom - box.top));
+    const [[x, y], t] = [grip(b.near), { x: grip(b.near)[0] - 96 - box.right * size, y: ground - box.bottom * size, size }];
+    const end = [x - 100, ground - (box.bottom - box.top) * size * 0.4];
+    pen.line('#c9a468', `${x},${y},9 ${(x + end[0]) / 2},${(y + end[1]) / 2 + 12},9 ${end[0] - 12},${end[1]},9`);
+    pen.pieces.push(...carried.map((c) => ({ ...c, ring: moved(c.ring, t), holes: c.holes?.map((h) => moved(h, t)) })));
+  } else PROPS[set.prop ?? '']?.behind?.(pen, b, ground);
   if (set.seat === 'horse') under();
   if (thing?.long && set.seat === 'bed') pen.at({ x: besideBed(b), y: ground - 190, rot: -5 }, (p) => thing.draw(p, 190));
   // An arm that comes over the chest is cut last.
   const last = !!set.front || !!set.works;
-  if (!last) sleeve(pen, b, b.far, outfit, false);
+  if (!last && !set.one) sleeve(pen, b, b.far, outfit, false);
   if (holder === 'far' && !last && !inFront(b.far)) hold(pen);
-  if (!last) handOf(b.far);
+  if (!last && !set.one) handOf(b.far);
   for (const n of legs) if (set.seat !== 'bicycle' || !n) stand(n);
+  if (set.seat === 'sea') outfit.astern?.(pen, b);
   if (k.pale && !set.seat) wisps(pen, b);
-  pen.at(b.head, (p) => { if (hair in HAIR) HAIR[hair].under?.(p); face(p, profile(k, her, has), has('stout')); });
+  if (!hats.some((h) => HATS[h].faceless)) pen.at(b.head, (p) => { if (hair in HAIR) HAIR[hair].under?.(p); face(p, profile(k, her, has), has('stout')); });
   torso(pen, b, set.seat === 'bed' || set.seat === 'sea' ? { ...outfit, skirt: undefined, over: undefined } : outfit);
-  furniture(pen, set, b, ground, 'over');
-  for (const e of extras) e.on?.(pen, b);
+  if (!set.bare) furniture(pen, set, b, ground, 'over');
+  PROPS[set.prop ?? '']?.over?.(pen, b, ground);
+  for (const e of extras) e.on?.(pen, b, outfit);
   pen.at(b.head, (p) => {
     for (const l of looks) ON_FACE[l]?.(p);
+    if (set.laughs) laugh(p);
     const hides = hats.some((h) => HATS[h].hides === 'all') ? 'all' : hats.some((h) => HATS[h].hides === 'top') ? 'top' : 'none';
     if (hides === 'none') HAIR[hair]?.on?.(p);
     if (hides === 'top') underHat(hair)?.(p);
@@ -186,26 +238,45 @@ export function figureOf(kind: string, told: Told, d: Dice, now: Dice, carried?:
   if (last) sleeve(pen, b, b.far, outfit, false);
   if (holder === 'far' && (last || inFront(b.far))) hold(pen);
   if (last || (holder === 'far' && inFront(b.far))) handOf(b.far);
+  if (load && load.by !== 'hand') bear();
+  const arm = pen.pieces.length;
   sleeve(pen, b, b.near, outfit, true);
   for (const e of extras) e.over?.(pen, b);
   if (holder === 'near') hold(pen);
   handOf(b.near);
+  PROPS[set.prop ?? '']?.last?.(pen, b, ground);
 
   let { pieces } = pen;
+  const base = k.stone && !set.rot ? pedestal(pieces, ground) : 0;
   if (set.rot) pieces = pieces.map((p) => ({ ...p, ring: turned(p.ring.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const), holes: p.holes?.map((h) => turned(h.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const)) }));
+  if (set.flat) { const low = (ring: Ring): Ring => ring.map(([x, y]) => [x, y * set.flat!] as const); pieces = pieces.map((p) => ({ ...p, ring: low(p.ring), holes: p.holes?.map(low) })); }
   const box = boxOf(pieces);
-  const foot = (set.rot ? box.bottom : ground) + (set.up ?? 0);
-  const middle = set.rot || set.seat || set.by || Math.abs(set.lean ?? 0) > 40 ? (box.left + box.right) / 2 : (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
-  const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, foot - y] as const);
-  const main = PAINT[told.colour ?? k.colour ?? cloth];
-  const papers: Record<string, string> = { back: PAPER, main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), skin: SKIN[skin], hair: colour, strand: blend(colour, lightOf(colour) > 0.45 ? '#5a3a20' : '#e8c9a0', 0.22), dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
-  const paper = (of: string) => { const c = papers[of] ?? of; return k.pale && of !== 'back' ? blend(c, '#edf0ec', 0.74) : c; };
+  const foot = (set.rot ? box.bottom : ground + below(set, b)) + (set.up ?? 0) + base;
+  const middle = set.rot || set.seat || set.by || set.prop || Math.abs(set.lean ?? 0) > 40 ? (box.left + box.right) / 2 : (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
+  const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
+  const main = PAINT[dye];
+  const papers: Record<string, string> = { main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), other: ['gold', 'yellow', 'orange', 'white'].includes(dye) ? '#a8322d' : '#dfae3d', skin: strange ? SKINS[strange] : SKIN[skin], hair: colour, strand: blend(colour, lightOf(colour) > 0.45 ? '#5a3a20' : '#e8c9a0', 0.22), dark: '#25232d', light: '#f8efdc', third: blend(main, lightOf(main) > 0.35 ? '#1f1a26' : '#8d8a94', 0.3) };
+  const paper = (of: string) => { const c = papers[of] ?? of; return (k.pale ? blend(c, '#edf0ec', 0.74) : k.stone ? hewn(c, told.colour ? PAINT[told.colour] : STONE) : c) as `#${string}`; };
+  const [near, far] = [b.near, b.far].map((a): Point => { const [{ x, y }] = turned([{ x: grip(a)[0], y: grip(a)[1] }], { rot: set.rot }); return [x - middle, y - foot]; });
   return {
-    leaves: sheetsOf(pieces).map(({ of, shapes }) => ({ colour: paper(of), shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })) })),
+    back: outfit.back,
+    pieces: pieces.map(({ of, ring, holes }) => ({ of: paper(of), ring: at(ring), holes: holes?.map(at) })), arm, near, far,
     wide: box.right - box.left, left: box.left - middle, top: foot - box.top, high: build.high,
   };
 }
 
+/** Every colour becomes a shade of the same stone. */
+const STONE = '#aaa79b';
+const hewn = (c: string, of: string) => blend(shift(of, -0.17, 0.9), shift(of, 0.13, 0.8), Math.max(0, Math.min(1, (lightOf(c) - 0.2) / 0.75)));
+/** What a statue stands on, as wide as it needs. Gives back how high it is. */
+function pedestal(pieces: Piece[], ground: number): number {
+  const low = boxOf(pieces.map((q) => ({ ...q, ring: q.ring.filter(([, y]) => y > ground - 40) })));
+  const [m, w] = [(low.left + low.right) / 2, Math.max(74, (low.right - low.left) / 2 + 14)];
+  const pen = new Pen();
+  pen.at({ x: m, y: ground }, (p) => p.add('#8f8f8f', `${-w + 8},14! ${w - 8},14! ${w - 8},132! ${-w + 8},132!`).add('#dcdcdc', `${-w},-2! ${w},-2! ${w},12! ${w - 8},22! ${-w + 8},22! ${-w},12!`, `${-w + 6},118! ${w - 6},118! ${w + 6},132! ${w + 6},150! ${-w - 6},150! ${-w - 6},132!`).add('#c4c4c4', `${-w + 24},40! ${w - 24},40! ${w - 24},100! ${-w + 24},100!`));
+  pieces.unshift(...pen.pieces);
+  return 150;
+}
 const moved = (ring: Ring, t: Turn): Ring => turned(ring.map(([x, y]) => ({ x, y })), t).map(({ x, y }) => [x, y] as const);
 /** Several people on one card: who, how far to the side, and what they do. */
 const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boolean; told?: Told }[]> = {
@@ -236,10 +307,22 @@ const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boole
   soldiers: [
     ...[-190, -95, 0, 95, 190].map((x) => ({ kind: 'soldier', x, y: 26, told: { does: 'marching' } })), ...[-240, -145, -50, 45, 140].map((x) => ({ kind: 'soldier', x, y: -2, told: { does: 'marching' } })),
   ],
+  'three dwarves': [
+    { kind: 'dwarf', x: 0, y: 26, told: { colour: 'red', does: 'arms crossed', looks: ['tunic', 'long beard', 'red hair', 'pointed hat'] } },
+    { kind: 'dwarf', x: -178, told: { colour: 'teal', holds: 'pickaxe', does: 'standing', looks: ['tunic', 'long beard', 'grey hair', 'woolly hat'] } }, { kind: 'dwarf', x: 178, flip: true, told: { colour: 'green', holds: 'lantern', does: 'standing', looks: ['tunic', 'long beard', 'brown hair', 'hood'] } },
+      ],
+  'three trolls': [
+    { kind: 'giant', x: 0, y: 40, told: { does: 'hands on hips', colour: 'brown', looks: ['tunic', 'bald'] } },
+    { kind: 'giant', x: -330, told: { holds: 'club', does: 'standing', colour: 'green', looks: ['tunic', 'tousled hair', 'beard', 'stout'] } }, { kind: 'giant', x: 330, flip: true, told: { does: 'arguing', colour: 'grey', looks: ['tunic', 'tousled hair', 'beard'] } },
+  ],
+  children: [
+    { kind: 'boy', x: -130, y: 22, told: { does: 'waving', looks: ['jersey', 'curls'] } }, { kind: 'girl', x: 112, y: 26, flip: true, told: { does: 'arms up', looks: ['dress', 'loose hair'] } },
+    { kind: 'girl', x: -246, told: { does: 'walking', looks: ['plaits', 'dress'] } }, { kind: 'girl', x: -14, told: { does: 'talking', looks: ['bob', 'dress'] } }, { kind: 'boy', x: 236, flip: true, told: { does: 'running', looks: ['cap', 'braces'] } },
+  ],
   couple: [{ kind: 'man', x: -46, told: { does: 'standing' } }, { kind: 'woman', x: 50, flip: true, told: { does: 'talking' } }],
   'mother with child': [{ kind: 'woman', x: -60, told: { does: 'reaching out' } }, { kind: 'girl', x: 96, flip: true, told: { does: 'waving' } }],
 };
-export const TOGETHER = Object.keys(GROUPS);
+export const TOGETHER = [...Object.keys(GROUPS), ...Object.keys(JOINED)];
 function together(name: string, told: Told, now: Dice): Figure {
   const all = GROUPS[name].map(({ kind, x, y = 0, flip, told: own }, n) => {
     const f = figureOf(kind, { skin: told.skin, colour: n ? undefined : told.colour, ...own }, now, now);
@@ -250,12 +333,20 @@ function together(name: string, told: Told, now: Dice): Figure {
   return { leaves: all.flatMap((a) => a.leaves), wide: right - left, left, top: Math.max(...all.map((a) => a.top)), high: 1 };
 }
 
+/** People who hold each other or sit in the same boat: one piece of paper. */
+function joined(name: string, told: Told, d: Dice): Figure {
+  const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
+  const { left, right, top } = boxOf(pieces);
+  const middle = (left + right) / 2;
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of, ring: moved(ring, { x: -middle }), holes: holes?.map((h) => moved(h, { x: -middle })) }))), wide: right - left, left: left - middle, top: -top, high: 1 };
+}
+
 /** Two of the same sort can't be true at once: what is said goes before what is usual. */
 function clash(own: string, said: string[]): boolean {
-  const sort = (l: string) => (l in SHAPES ? 'hair' : /hair$/.test(l) ? 'colour' : l in HATS && HATS[l].hides !== 'none' ? 'hat' : l in HATS ? 'hat' : /beard|moustache|sideburns/.test(l) ? 'beard' : /glasses|eye/.test(l) ? 'eyes' : /stout|thin/.test(l) ? 'build' : l);
+  const sort = (l: string) => (l in SHAPES ? 'hair' : l in SKINS ? 'skin' : /hair$/.test(l) ? 'colour' : l in HATS && HATS[l].hides !== 'none' ? 'hat' : l in HATS ? 'hat' : /beard|moustache|sideburns/.test(l) ? 'beard' : /glasses|eye/.test(l) ? 'eyes' : /stout|thin/.test(l) ? 'build' : l);
   return said.some((s) => sort(s) === sort(own));
 }
-const profile = (k: Kind, her: boolean, has: (w: string) => boolean): Profile => (has('hooked nose') ? (her ? 'witch' : 'hooked') : k.age === 'child' ? 'child' : her ? 'her' : 'him');
+const profile = (k: Kind, her: boolean, has: (w: string) => boolean): Profile => k.face ?? (has('hooked nose') ? (her ? 'witch' : 'hooked') : k.age === 'child' ? 'child' : her ? 'her' : 'him');
 /** Where the fingers go, on the head. */
 const SPOTS: Record<Spot, Point> = { mouth: [34, 28], lips: [62, 56], chin: [22, 42], eyes: [28, 0], brow: [64, -22], ear: [-16, 14], cheek: [26, 40] };
 /** An arm that comes back over the chest. */

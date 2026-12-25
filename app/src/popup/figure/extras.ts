@@ -1,14 +1,16 @@
 /** What comes on top of the clothes: a cloak, a shawl, wings, chains; and what comes in the place of a leg or a hand. */
-import { legLimb, limb, type Arm, type Body, type Point } from './body';
-import type { Outfit } from './clothes';
-import { turned, type Joint, type Knot, type Paper, type Pen } from './shape';
+import { armLimb, legLimb, limb, type Arm, type Body, type Point } from './body';
+import { footAt, type Change, type Outfit } from './clothes';
+import { knots as knotsOf, turned, type Joint, type Knot, type Paper, type Pen } from './shape';
 
 type Draw = (p: Pen, b: Body) => void;
 export interface Extra {
+  /** How the clothes change for it. */
+  dress?: Change;
   /** Behind everybody. */
   under?: Draw;
   /** Over the chest and the skirt. */
-  on?: Draw;
+  on?: (p: Pen, b: Body, o: Outfit) => void;
   /** Over the head as well. */
   last?: Draw;
   /** Over the near sleeve too, but not over the hand. */
@@ -51,6 +53,39 @@ export const EXTRAS: Record<string, Extra> = {
       else p.add('light', '20,0! 42,10! -30,162! -50,146!').add('second', '24,3! 38,9! -32,157! -47,145!').add('second', '-48,138! -30,146! -32,164! -24,232! -40,242! -56,228! -50,170!').line('light', '-55,222,4 -25,227,4');
     }),
   },
+  /** Trousers rolled up, and no shoes. */
+  barefoot: {
+    dress: (o) => {
+      const rolled = o.legs === 'boots' || (o.legs === 'trousers' && !o.hoops);
+      return { ...o, barefoot: true, foot: undefined, legs: rolled ? 'breeches' : o.legs, legOf: o.legs === 'bare' ? undefined : (o.legOf ?? 'dark'), sockOf: 'skin', boot: rolled ? 0.76 : o.legs === 'shorts' ? undefined : o.boot };
+    },
+  },
+  /** With a child: the clothes go over it. */
+  pregnant: { dress: (o) => ({ ...o, belly: 1 }) },
+  /** Of a faun: fur down to the hooves, and they bend back. */
+  'goat legs': {
+    dress: (o) => ({ ...o, legAs: goatLeg }),
+    under: (p, b) => { if (!lies(b.pose)) p.at({ x: -44 * b.build.wide, y: -8, rot: b.pose.lean ?? 0 }, (q) => q.add('hair', '14,12! -8,2 -26,-18 -40,-40! -44,-14 -36,4! -48,2! -34,20 -10,30 12,30!')); },
+    on: (p, b, o) => { if (o.skirt || o.sleeve?.to !== 0) return; onChest((q, { her }) => q.at({ wide: her ? 0.86 : 1 }, (r) => r.add('hair', '-53,162! -40,172! -34,158! -20,174! -8,164! 2,180! 14,164! 24,174! 36,158! 42,172! 54,160! 57,206! 0,214 -57,206!')))(p, b); },
+  },
+  /** Baked, and cracked in the oven. */
+  'clay skin': {
+    dress: (o) => ({ ...o, plate: (p, b, arm, near) => { o.plate?.(p, b, arm, near); if (near && (o.sleeve?.to ?? 1) < 0.9) p.at({ x: arm.elbow[0], y: arm.elbow[1], rot: -arm.bend[1], size: b.build.thick }, (q) => q.line(BAKED, '-13,4,1.5 -4,14,3.5 -8,28,3 2,42,1.5', '11,30,1.5 3,40,3 6,54,1.5')); } }),
+    on: (p, b, o) => { if (o.sleeve?.to === 0) onChest((q) => q.line(BAKED, '54,40,2 34,52,5 38,74,5 18,92,4 24,112,2', '34,52,3 20,46,3 12,34,1.5', '18,92,3 2,96,3 -6,110,1.5', '-24,150,2 -14,136,4 -20,122,1.5'))(p, b); },
+    last: (p, b) => void p.at(b.head, (q) => q.line(BAKED, '-6,-43,2 0,-28,4.5 -8,-14,4 0,2,3 -4,14,1.5', '0,-28,3 12,-24,1.5', '6,44,2 10,32,3.5 4,24,1.5')),
+  },
+  tail: { under: (p, b) => tail(p, b) },
+  /** On the back and on the head: a hedgehog. */
+  spines: { under: (p, b) => quills(p, b, 'back'), on: (p, b) => quills(p, b, 'over'), last: (p, b) => quills(p, b, 'head') },
+  'boxing gloves': { dress: (o) => ({ ...o, handAs: (p, b, { wrist: [x, y], bend }) => void p.at({ x, y, rot: -bend[1], size: b.build.head > 1.2 ? 1 : b.her ? 0.92 : 1.05 }, (q) => q.add('light', '-14,-20! 14,-20! 15,-2! -15,-2!').add('#a8322d', '-15,-4! -23,14 -24,34 -12,48 8,50 24,40 26,18 15,-4!').add('#c65a4c', '10,0! 24,4 34,18 32,32 20,34 14,24 8,14!').line('dark', '-13,-14,2.5 13,-14,2.5')) }) },
+  /** Sewn on the breast, for everybody to see. */
+  'letter A': { on: onChest((p, { her }) => p.at({ x: her ? 10 : 18, y: her ? 62 : 72, size: her ? 1.36 : 1.5 }, (q) => q.open(GOLD, '-25,24! -25,15! -19,12.5! -7.5,-24! 11.5,-24! 23,12.5! 29,15! 29,24! 7,24! 7,15.5! 11,13! 9.5,8! -4.5,8! -6,13! -2,15.5! -2,24!', '-1,-3! 6,-3! 2.5,-14!').open('#b3202a', '-22,21! -22,17! -16,14! -5,-21! 9,-21! 20,14! 26,17! 26,21! 10,21! 10,17! 14,14! 12,5! -7,5! -9,14! -5,17! -5,21!', '-4,0! 9,0! 2.5,-19!'))) },
+  /** On the arms, the chest and the neck; the sleeves are rolled up for it. */
+  tattoos: {
+    dress: (o) => ({ ...o, gloves: undefined, sleeve: { ...o.sleeve, to: Math.min(o.sleeve?.to ?? 1, 0.36), cuff: o.sleeve?.to === 0 ? undefined : o.sleeve?.cuff }, plate: (p, b, arm, near) => { o.plate?.(p, b, arm, near); inkArm(p, b, arm, near); } }),
+    on: (p, b, o) => { if (o.sleeve?.to === 0) onChest((q) => q.line(INK, '-34,54,3 -26,40,4 -14,54,3 -4,40,4 8,54,3 18,40,4 30,54,3 40,42,3', '-30,66,3 -20,56,4 -10,66,3 2,56,4 12,66,3 24,56,4 34,66,3').open(INK, '6,76 26,96 6,116 -14,96', '6,83 19,96 6,109 -7,96').dots(INK, 5, [6, 96]))(p, b); },
+    last: (p, b) => void p.at(b.head, (q) => q.line(INK, '4,14,2 10,20,3.5 18,14,2', '3,22,2 10,29,3.5 19,22,2', '-16,48,2 -6,56,4 4,50,2', '-17,58,2 -6,66,4 5,60,2')),
+  },
   chains: { over: (p, b) => chains(p, b) },
   'wooden leg': {
     leg: (p, b, o) => {
@@ -65,6 +100,76 @@ export const EXTRAS: Record<string, Extra> = {
   },
   hook: { hand: (p, _, { wrist: [x, y], bend }) => void p.at({ x, y, rot: -bend[1] }, (q) => q.add('#7b858e', limb('0,4,8 0,22,8 10,37,8 25,33,7 27,16,2')).add('dark', '-13,-9! 13,-9! 9,9! -9,9!')) },
 };
+
+const INK: Paper = '#2c4a5c';
+const BAKED: Paper = '#6a4231';
+/** Rings, points and a star down the lower arm. */
+function inkArm(p: Pen, b: Body, arm: Arm, near: boolean): void {
+  if (!near) return;
+  const k = b.build.thick;
+  const { elbow: [x, y], bend } = arm;
+  const ring = (t: number, wide: number) => limb(armLimb(arm, [29 * k, 25 * k, 18 * k], t + wide, t), 'both');
+  p.add(INK, ring(0.44, 0.03), ring(0.5, 0.015), ring(0.9, 0.035), ring(0.85, 0.012));
+  p.at({ x, y, rot: -bend[1], size: k }, (q) => q.line(INK, '-10,14,2.5 0,22,4 10,14,2.5', '-10,22,2.5 0,30,4 10,22,2.5').open(INK, '0,34 8,43 0,52 -8,43', '0,38 4,43 0,48 -4,43'));
+}
+
+/** Fur down to the hock, that is bent the other way, and a hoof. */
+const goatLeg: NonNullable<Outfit['legAs']> = (p, b, n) => {
+  const [it, k] = [b.legs[n], b.build.thick];
+  const { hip, knee, ankle, bend } = it;
+  const back = (t: number, far: number): Point => { const a = (bend[1] * Math.PI) / 180; return [knee[0] + (ankle[0] - knee[0]) * t - Math.cos(a) * far * k, knee[1] + (ankle[1] - knee[1]) * t + Math.sin(a) * far * k]; };
+  const hock = back(0.46, 24);
+  footAt(p, it, 0.98, (q) => q.add('dark', '-13,-9! 14,-9! 24,15! 9,15! 6,8! 3,15! -17,15!'));
+  // The shank, and a tuft over the hoof.
+  p.add(n ? 'hair' : 'hair', limb([[...hock, 26 * k], [...back(0.74, 11), 19 * k], [...ankle, 19 * k]], 'none')).at({ x: ankle[0], y: ankle[1], rot: -bend[1] }, (q) => q.add('hair', '-10,-18! -17,-2! -9,-5! -6,4! 0,-3! 6,4! 10,-5! 17,-2! 11,-18!'));
+  p.add('hair', limb([[...hip, 62 * k], [(hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2, 60 * k], [...knee, 46 * k], [...back(0.24, 12), 38 * k], [...hock, 25 * k]], 'start'));
+  // Locks that hang off the back of it.
+  const turn = (from: Point, to: Point) => (Math.atan2(to[0] - from[0], to[1] - from[1]) * -180) / Math.PI;
+  p.at({ x: knee[0], y: knee[1], rot: turn(knee, hock), size: k }, (q) => q.add('hair', '-12,-34! -36,-16! -22,-14! -36,6! -20,6! -30,28! -14,24! -18,44! -4,34!'));
+  p.at({ x: (hip[0] + knee[0]) / 2, y: (hip[1] + knee[1]) / 2, rot: turn(hip, knee), size: k }, (q) => q.line('strand', '-14,-44,1 -18,-26,4 -12,-8,1', '6,-40,1 2,-20,4 8,-2,1', '-8,0,1 -12,18,4 -6,36,1', '12,4,1 8,22,4 14,40,1', '-2,42,1 -5,58,4 1,74,1'));
+};
+
+/** Like that of a lion or of a devil: down from the back, and up again with a tuft. */
+function tail(p: Pen, { pose, build }: Body): void {
+  const w = build.wide;
+  if (lies(pose)) return;
+  p.at({ rot: pose.seat ? 0 : (pose.lean ?? 0) * 0.5 }, (q) => q.line('hair', pose.seat ? `${-30 * w},-4,17 -104,14,13 -150,-10,11 -158,-60,9 -138,-96,8` : `${-34 * w},-10,17 -80,34,14 -118,66,12 -160,58,10 -176,14,9 -160,-30,8`)
+    .at(pose.seat ? { x: -140, y: -92 } : { x: -161, y: -26 }, (r) => r.add('hair', '-8,8! -22,-10 -18,-34 -2,-44! -4,-36! 12,-52 26,-50! 22,-40! 32,-32! 24,-10 8,8!').line('strand', '-2,2,1 -6,-16,4 2,-34,1', '4,2,1 8,-16,4 18,-36,1')));
+}
+
+/** The coat of a hedgehog: points all along a line round the back, a second row over it, and light tips in between. */
+function quills(p: Pen, b: Body, where: 'back' | 'over' | 'head'): void {
+  const deep: Paper = '#5b4230';
+  const pale: Paper = '#87674a';
+  /** Round an oval from one angle to the other (0 is up, less is to the back); every point leans a little on. */
+  const coat = (cx: number, cy: number, rx: number, ry: number, from: number, to: number, many: number, long: number, inside: string): Knot[] => {
+    const at = (deg: number, out: number): Knot => { const a = (deg * Math.PI) / 180; return { x: cx + Math.sin(a) * (rx + out), y: cy - Math.cos(a) * (ry + out), corner: true }; };
+    const step = (to - from) / many;
+    return [...Array.from({ length: many }, (_, n) => [at(from + step * n, 0), at(from + step * (n + 0.95), long)]).flat(), at(to, 0), ...knotsOf(inside)];
+  };
+  const tips = (q: Pen, cx: number, cy: number, rx: number, ry: number, from: number, to: number, many: number, long: number) => q.add('#f0dfb8', ...Array.from({ length: many }, (_, n): Joint[] => {
+    const a = ((from + ((to - from) * (n + 0.5)) / many) * Math.PI) / 180;
+    const c = a - 0.1;
+    return [[cx + Math.sin(a) * rx, cy - Math.cos(a) * ry, 1.5], [cx + Math.sin(c) * (rx + long), cy - Math.cos(c) * (ry + long), 4]];
+  }).map((l) => limb(l)));
+  if (where === 'head') {
+    p.at(b.head, (q) => {
+      q.add(deep, coat(-4, 0, 40, 46, 52, -140, 12, 24, '-14,30! -8,8 2,-14 22,-26!'));
+      q.add(pale, coat(-4, 0, 30, 38, 50, -136, 9, 20, '-12,24! -8,4 2,-14 20,-24!'));
+      tips(q, -4, 0, 34, 41, 28, -132, 9, 15);
+      tips(q, -4, 0, 22, 27, 20, -120, 6, 13);
+      // The ear, a pointed snout with a wet nose, and an eye.
+      q.add('#a8825f', '-14,-12! -20,-26 -6,-32 4,-22 0,-10!').add('#dcbf97', '-26,26! 0,-28! 16,-32 28,-24 36,-8 50,3 60,12! 56,20 40,24 30,34 16,42! 4,46 4,74! -20,74!').dots('dark', 7, [60, 13]).dots('dark', 4.5, [24, -4]);
+    });
+    return;
+  }
+  p.at({ ...b.chest, wide: (b.chest.wide ?? 1) * (b.her ? 0.84 : 1) }, (q) => {
+    if (where === 'back') { q.add(deep, coat(-20, 92, 66, 112, -8, -172, 13, 26, '0,200! 10,90 0,-16!')); return; }
+    q.add(pale, coat(-10, 92, 56, 100, -6, -174, 11, 24, '-8,196! -26,90 -6,-10!'));
+    tips(q, -14, 92, 60, 104, -12, -168, 11, 18);
+    tips(q, -4, 92, 46, 82, -22, -158, 8, 15);
+  });
+}
 
 /** Where that spot of the chest is. */
 const spot = (b: Body, x: number, y: number): Point => { const [k] = turned([{ x, y }], b.chest); return [k.x, k.y]; };
@@ -96,7 +201,7 @@ function pull({ pose, legs }: Body): { way: Point; wind: number } {
 function cloak(p: Pen, b: Body): void {
   const { pose, her, build, legs } = b;
   // In a bed, in the water and in a high seat one sees only what is on the shoulders.
-  if (pose.seat && ['bed', 'sea', 'throne', 'armchair'].includes(pose.seat)) return;
+  if (pose.seat && ['bed', 'sea', 'throne', 'armchair', 'wheelchair', 'car', 'cart', 'bedside', 'bench'].includes(pose.seat)) return;
   const lean = pose.lean ?? 0;
   if (lies(pose)) { p.at(b.chest, (q) => q.add('third', '-26,-12! -70,16 -80,110 -72,210 -86,322! -44,344 -8,328 30,348 66,322! 60,210 68,100 62,20 22,-10!').fold('main', '-58,120,2 -62,210,6 -66,324,12', '40,220,2 44,270,5 40,332,10')); return; }
   const { way, wind } = pull(b);

@@ -125,10 +125,12 @@ function part(all: Joint[], from: number, to: number): Joint[] {
   return [from > 0 ? at(from) : all[0], ...between, to < 1 ? at(to) : all.at(-1)!];
 }
 
-/** A shoe under a leg; whoever sits on the ground or runs has it at an angle. */
-export function shoe(pen: Pen, { ankle, bend }: Leg, { size = 1, of = 'dark', high = 0, bare = false }: { size?: number; of?: Paper; high?: number; bare?: boolean } = {}): void {
-  const flat = Math.abs(bend[1]) < 16 ? 0 : Math.max(-70, Math.min(70, -bend[1] * (bend[1] < 0 ? 0.85 : 0.6)));
-  pen.at({ x: ankle[0], y: ankle[1], rot: bend[1] > 60 ? -bend[1] : flat, size }, (p) => p.add(bare ? 'skin' : of, bare ? '-9,-12! -11,4 -11,14! 24,14 34,11 28,4 12,-2 9,-12!' : `-13,${-14 - high}! -15,2 -15,15! 0,14 14,14 40,15! 45,10 36,2 20,-4 12,${-14 - high}!`));
+/** How far a foot is turned: whoever sits on the ground or runs has it at an angle. */
+export const footOf = ({ bend }: Leg): number => (Math.abs(bend[1]) < 16 ? 0 : Math.max(-70, Math.min(70, -bend[1] * (bend[1] < 0 ? 0.85 : 0.6))));
+/** A shoe under a leg. */
+export function shoe(pen: Pen, it: Leg, { size = 1, of = 'dark', high = 0, bare = false }: { size?: number; of?: Paper; high?: number; bare?: boolean } = {}): void {
+  const { ankle, bend } = it;
+  pen.at({ x: ankle[0], y: ankle[1], rot: bend[1] > 60 ? -bend[1] : footOf(it), size }, (p) => p.add(bare ? 'skin' : of, bare ? '-9,-12! -11,4 -11,14! 24,14 34,11 28,4 12,-2 9,-12!' : `-13,${-14 - high}! -15,2 -15,15! 0,14 14,14 40,15! 45,10 36,2 20,-4 12,${-14 - high}!`));
 }
 /** `deg`: which way the lower arm goes. */
 export function hand(pen: Pen, wrist: Point, deg: number, kind: HandKind, size = 1, of: Paper = 'skin'): void {

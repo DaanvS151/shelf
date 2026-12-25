@@ -1,30 +1,8 @@
-/** What somebody sits on, lies in or rides, drawn along with them. `behind` goes first, `over` comes over the lap. 0,0 is between the hips. */
+/** What somebody sits on, lies in or works at, drawn along with them. `behind` goes first, `over` comes over the lap. 0,0 is between the hips. */
 import type { Body, Leg, Point } from './body';
 import type { Pose } from './pose';
+import { BRASS, CART, COPPER, DEEP, elbowOf, GREEN, HIDE, horseOf, IRON, legsOf, PAGE, PALE, RAFT, RIDES, SEAM, STEEL, VELVET, WOOD, type Draw } from './rides';
 import type { Paper, Pen } from './shape';
-
-const WOOD: Paper = '#7a5233';
-const DEEP: Paper = '#54331f';
-const PALE: Paper = '#b98a55';
-const BRASS: Paper = '#d3a13a';
-const HIDE: Paper = '#a35f38';
-const SEAM: Paper = '#cb8f5e';
-const IRON: Paper = 'dark';
-const STEEL: Paper = '#9aa3ab';
-const COPPER: Paper = '#b9653a';
-const VELVET: Paper = '#8e2436';
-const PAGE: Paper = 'light';
-const HORSE: Paper = '#8a5230';
-const GREEN: Paper = '#2f5b45';
-const WATER: Paper = '#3d7c8c';
-const FOAM: Paper = '#b9dcda';
-
-/** Next to a grown-up man: the legs of a child are shorter, and so is the chair. */
-const legsOf = (b: Body) => (b.build.thigh + b.build.shin) / 290;
-/** Where the elbows are when they hang down: as high as a table. */
-const elbowOf = (b: Body) => -(b.build.torso - 38) + b.build.arm;
-/** A child rides a pony, but not a dog. */
-const horseOf = (b: Body) => Math.max(1, 0.78 / b.build.high);
 
 /** The leg so bent that the ankle is there, the knee to the front. */
 function step(l: Leg, to: Point, { thigh, shin }: { thigh: number; shin: number }): void {
@@ -52,14 +30,26 @@ export function standsOn(pose: Pose, b: Body): number {
     return 124;
   }
   if (pose.seat === 'sea') return 66;
-  if (pose.seat === 'horse') return 26 + 432 * horseOf(b);
+  if (pose.seat === 'horse') return pose.mount === 'donkey' ? 24 + 330 * horseOf(b) : 26 + 432 * horseOf(b);
+  if (pose.seat === 'car') {
+    for (const l of b.legs) Object.assign(l, { knee: [96 * k, 10], ankle: [100 * k, 80], bend: [84, -2] });
+    return (pose.mount === 'modern' ? 140 : 192) * k;
+  }
+  if (pose.seat === 'bath') return 112;
+  if (pose.seat === 'swing') return 236;
+  if (pose.by === 'raft') {
+    // The feet flat on the deck, and the knees up.
+    step(b.legs[0], [152 * k, 20], b.build);
+    step(b.legs[1], [178 * k, 20], b.build);
+    return 34;
+  }
   const [near, far] = b.legs;
-  return Math.max(near.ankle[1] + 14, far.ankle[1] + 14, near.knee[1] + 21, far.knee[1] + 21, pose.seat ? -999 : 27) + (pose.seat === 'throne' ? 24 : 0);
+  return Math.max(near.ankle[1] + 14, far.ankle[1] + 14, near.knee[1] + 21, far.knee[1] + 21, pose.seat ? -999 : 27) + (pose.seat === 'throne' ? 24 : pose.seat === 'wheelchair' ? 26 : pose.seat === 'cart' ? CART * k : pose.seat === 'rock' ? 46 : 0);
 }
-/** Which legs one sees: the blanket, the boat and the horse are in front of the others. */
-export const seenLegs = (pose: Pose): (0 | 1)[] => (pose.seat === 'bed' || pose.seat === 'boat' || pose.seat === 'sea' ? [] : pose.seat === 'horse' ? [0] : [1, 0]);
-
-type Draw = (p: Pen, b: Body, ground: number, pose: Pose) => void;
+/** How far the ground is under what they have their feet on. */
+export const under = (pose: Pose, b: Body): number => (pose.by === 'raft' ? RAFT * Math.max(0.8, legsOf(b)) : 0);
+/** Which legs one sees: the blanket, the boat, the car and the horse are in front of the others. */
+export const seenLegs = (pose: Pose): (0 | 1)[] => (['bed', 'boat', 'sea', 'car'].includes(pose.seat ?? '') ? [] : pose.seat === 'bath' ? [1] : pose.seat === 'horse' ? [0] : [1, 0]);
 
 const chair: Draw = (p, b, ground) => {
   const top = -b.build.torso + 44;
@@ -72,6 +62,8 @@ const stool: Draw = (p, _b, ground) => {
   p.line(DEEP, `-4,${ground - 60},9 -40,${ground - 26},8 -58,${ground - 4},8`, `-4,${ground - 60},9 32,${ground - 26},8 50,${ground - 4},8`);
 };
 
+/** Painted metal, not quite black. */
+const TIN: Paper = '#3c4a50';
 const table: Draw = (p, b, ground, pose) => {
   const [k, top] = [legsOf(b), elbowOf(b) + 14];
   const [from, to] = [68, 306 * k];
@@ -87,6 +79,30 @@ const table: Draw = (p, b, ground, pose) => {
     p.at({ x: 172 * k, y: top }, (q) => q.add(PAGE, '-66,1! 34,1! 58,-20! -38,-20!').line('dark', '-34,-14,2.5 44,-14,2.5', '-42,-8,2.5 36,-8,2.5', '-24,-3,2.5 4,-3,2.5'));
     p.at({ x: 268 * k, y: top }, (q) => q.add(IRON, '-7,-26! 7,-26! 7,-20! 17,-12 17,0! -17,0! -17,-12 -7,-20!'));
   }
+  if (pose.by === 'typewriter') p.at({ x: 186 * k, y: top, size: Math.max(0.85, k) }, (q) => {
+    // The sheet stands up behind the roller; the keys go down in steps to the hands.
+    q.add(PAGE, '4,-58! 18,-150! 86,-144! 68,-56!').line(IRON, '28,-134,3 72,-130,3', '26,-120,3 74,-116,3', '24,-106,3 70,-102,3', '22,-92,3 52,-90,3');
+    q.add(TIN, '-72,0! -76,-14 -66,-20! -20,-34! -6,-60 8,-66! 62,-66! 74,-54 80,0!').add(IRON, '-74,-7! 81,-7! 82,2! -76,2!', '-22,-36! -8,-60! 34,-60! 34,-42 14,-34!');
+    q.line(PAGE, '-66,-25,8 -62,-25,8', '-52,-30,8 -48,-30,8', '-38,-35,8 -34,-35,8').line(IRON, '-4,-68,13 78,-68,13').line(BRASS, '84,-68,16 90,-68,16', '-4,-72,4 -22,-86,4').add(BRASS, '42,-38! 66,-38! 66,-26! 42,-26!');
+  });
+};
+
+/** From where the desk begins. */
+const DESK = 92;
+const desk: Draw = (p, b, ground) => {
+  const [k, top] = [legsOf(b), elbowOf(b) + 16];
+  const to = 420 * k;
+  p.add(DEEP, `${DESK + 14},${top + 10}! ${DESK + 32},${top + 10}! ${DESK + 26},${ground}! ${DESK + 16},${ground}!`);
+  p.add(WOOD, `${238 * k},${top + 10}! ${to - 12},${top + 10}! ${to - 12},${ground - 12}! ${238 * k},${ground - 12}!`).add(DEEP, `${232 * k},${ground - 14}! ${to - 6},${ground - 14}! ${to - 6},${ground}! ${232 * k},${ground}!`);
+  p.add(WOOD, `${DESK},${top}! ${to},${top}! ${to + 7},${top + 7} ${to},${top + 15}! ${DESK},${top + 15}! ${DESK - 7},${top + 7}`);
+  const deep = (ground - 26 - top - 24) / 3;
+  for (const n of [0, 1, 2]) {
+    const y = top + 25 + n * deep;
+    p.add(PALE, `${250 * k},${y}! ${to - 24},${y}! ${to - 24},${y + deep - 9}! ${250 * k},${y + deep - 9}!`).dots(BRASS, 6, [(250 * k + to - 24) / 2, y + deep / 2 - 5]);
+  }
+  p.at({ x: 366 * k, y: top }, (q) => q.add(BRASS, '-26,0! -20,-10 -5,-13 -4,-92! 4,-92! 5,-13 20,-10 26,0!').add(GREEN, '-52,-84! -46,-108 -22,-122 0,-124 22,-122 46,-108 52,-84!').line(BRASS, '-50,-85,5 50,-85,5'));
+  // The ink has been knocked over.
+  p.at({ x: 304 * k, y: top }, (q) => q.add(IRON, '-6,-22! 14,-24! 14,-1! -6,-1! -10,-6 -18,-7! -18,-16! -10,-17', '-54,1! -44,-4 -26,-3 -14,-6! 0,-1! 0,2! -30,2! -31,20 -36,26 -41,20 -42,2!'));
 };
 
 const armchair: { behind: Draw; over: Draw } = {
@@ -143,60 +159,79 @@ const bed: { behind: Draw; over: Draw } = {
   },
 };
 
-/** At a trot: drawn from where one sits, 432 to the ground. */
-const horse: { behind: Draw; over: Draw } = {
-  behind: (p, b) => p.at({ y: 26, size: horseOf(b) }, (q) => {
-    q.line(DEEP, '150,120,78 176,206,42 176,262,36 188,350,22 206,396,18', '-128,120,110 -98,196,60 -112,282,36 -78,360,20 -52,386,18');
-    q.add(IRON, '196,392! 218,388! 236,424 232,432! 204,432!', '-62,374! -44,394! -30,416 -46,424 -68,402!');
-    q.add(IRON, '-196,-6 -226,-22 -262,-6 -284,50 -290,120 -318,196! -276,176 -266,206! -240,150 -234,90 -222,46 -206,22');
-    q.add(HORSE, '214,-168! 246,-158 272,-122 300,-78 326,-46 330,-26 318,-12 300,-10! 292,0 276,-6 262,-26 240,-40 224,-46! 210,-20 206,20 200,64 184,108 158,144 110,168 40,182 -40,180 -104,160! -150,186 -196,166 -226,112 -232,56 -214,12 -176,-12 -128,-12 -60,2 0,4 54,-10 92,-30 124,-76 156,-128 188,-162');
-    q.line(HORSE, '-172,104,124 -176,184,74 -214,268,38 -226,340,24 -232,388,19', '142,116,84 196,186,50 212,232,38 176,300,22 158,328,18');
-    q.add(IRON, '-242,386! -221,386! -206,424 -210,432! -242,432!', '166,316! 150,340! 132,358 118,344 146,312!');
-    q.add(HORSE, '204,-162! 206,-196 218,-208! 230,-186 226,-158!', '188,-156! 186,-188 196,-202! 210,-182 210,-156!');
-    q.add(IRON, '224,-186! 238,-172 240,-140! 226,-152 214,-154! 190,-138 172,-102! 184,-104! 156,-80 140,-48! 152,-50! 124,-26 104,-2! 112,-4! 84,14 62,-6! 66,-22 98,-44 126,-90 160,-142 196,-172');
-    q.line(IRON, '232,-142,5 252,-86,5 264,-24,5', '272,-22,5 296,-46,5 314,-66,5');
-    q.add('second', '-96,-4! -20,8 66,-12! 82,64! 60,84 -40,90 -88,76!').add(DEEP, '-78,-22! -56,-8 0,0 38,-10 52,-30! 62,-20 62,8! 50,46 14,60 -22,44 -40,14! -76,10!');
+const QUILT: Paper = '#7f97a6';
+const QUILT_DARK: Paper = '#5a7284';
+/** The head end is behind them: they sit at the foot of it, with their feet on the floor. */
+const bedside: Draw = (p, b, ground) => {
+  const k = legsOf(b);
+  const [from, to] = [-350 * k, 78 * k];
+  p.add(WOOD, `${from - 14},${ground}! ${from - 14},-128! ${from - 20},-144 ${from - 6},-158 ${from + 8},-144 ${from + 2},-128! ${from + 2},${ground}!`, `${to - 18},60! ${to - 2},60! ${to - 4},${ground}! ${to - 14},${ground}!`, `${from},60! ${to},60! ${to},82! ${from},82!`);
+  p.add('light', `${from + 2},26! ${to - 6},26! ${to + 2},34 ${to},62! ${from + 2},62!`);
+  p.add('light', `${from + 4},28! ${from + 4},-6 ${from + 18},-40 ${from + 58},-46 ${from + 92},-28 ${from + 108},28!`).line('second', `${from + 22},-22,2 ${from + 34},6,4 ${from + 30},24,2`, `${from + 60},-30,2 ${from + 70},-4,4 ${from + 88},20,2`);
+  p.add(QUILT, `${from + 92},24! ${from + 120},12 ${from + 200},18 ${to - 20},20! ${to + 6},28 ${to + 4},96! ${(from + to) / 2 + 60},106 ${from + 104},98!`).add('light', `${from + 84},24! ${from + 104},8 ${from + 132},14! ${from + 142},50 ${from + 138},100! ${from + 100},97! ${from + 96},50`);
+  p.fold(QUILT_DARK, `${from + 200},26,2 ${from + 214},62,4 ${from + 206},100,6`, `${from + 290},26,2 ${from + 280},62,4 ${from + 292},102,6`);
+};
+
+/** In a park, along the path: they sit at the end of it. */
+const bench: Draw = (p, b, ground) => {
+  const [k, top] = [legsOf(b), -b.build.torso + 66];
+  const [from, to] = [-262 * k, 104 * k];
+  for (const x of [from + 34, to - 34]) p.line(IRON, `${x - 14},${top - 14},8 ${x - 10},20,9 ${x - 22},${ground - 40},9 ${x - 34},${ground - 5},10`, `${x - 10},38,9 ${x + 12},60,9 ${x + 14},${ground - 40},9 ${x + 26},${ground - 5},10`, `${x - 20},${ground - 50},6 ${x + 14},${ground - 50},6`);
+  for (const [y, h] of [[top - 6, 24], [top + 30, 24], [top + 66, 24]]) p.add(GREEN, `${from},${y}! ${to},${y}! ${to + 3},${y + h / 2} ${to},${y + h}! ${from},${y + h}! ${from - 3},${y + h / 2}`);
+  p.add(GREEN, `${from - 6},22! ${to + 6},22! ${to + 10},29 ${to + 6},36! ${from - 6},36! ${from - 10},29`);
+};
+
+const FROTH: Paper = '#fbf6ea';
+const SHADE: Paper = '#a9cbd0';
+const TUB: Paper = '#4d7d8d';
+/** On lion's feet, higher behind the back. */
+const bath: { behind: Draw; over: Draw } = {
+  behind: (p, b) => p.at({ size: Math.max(0.8, legsOf(b)) }, (q) => {
+    q.add('light', '-228,-122! -150,-96 -60,-88 100,-88 330,-96! 300,-40! -190,-40!');
+    q.line(BRASS, '330,-60,11 334,-150,11 318,-172,11 294,-168,11 286,-148,11').line(BRASS, '322,-134,7 352,-134,7').dots(BRASS, 8, [354, -134], [320, -134]);
   }),
+  over: (p, b) => p.at({ size: Math.max(0.8, legsOf(b)) }, (q) => {
+    q.add(BRASS, '-150,52! -112,60! -118,84 -100,100 -104,112! -146,112! -158,100 -148,80', '262,52! 224,60! 230,84 214,100 218,112! 258,112! 270,100 260,80');
+    q.add(FROTH, '-92,-70! -96,-92 -80,-108 -58,-102 -40,-120 -14,-116 -2,-98 18,-112 46,-108 58,-94 78,-106 104,-104 118,-90 144,-108 176,-102 190,-88 216,-104 244,-98 262,-70!').dots(FROTH, 9, [20, -138], [208, -128]).dots(FROTH, 6, [40, -154], [-28, -144], [226, -146]);
+    q.line(SHADE, '-70,-90,2 -56,-86,3 -44,-94,2', '20,-94,2 36,-90,3 50,-96,2', '148,-92,2 162,-86,3 178,-92,2', '92,-88,2 104,-86,3 112,-88,2');
+    q.add(TUB, '-226,-112! -150,-82 -60,-72 100,-72 326,-86! 318,-20 290,32 244,62 180,72! -80,72! -150,58 -200,10 -222,-50').line('light', '-232,-120,16 -150,-88,15 -60,-77,15 100,-77,15 332,-92,16').line(SHADE, '-186,-28,3 -160,18,5 -118,44,3');
+  }),
+};
+
+const BLUE: Paper = '#54808c';
+/** They stand before it; one sees what they paint. */
+const EASEL = 128;
+const easel: { behind: Draw; over: Draw } = {
+  behind: (p, b, ground) => {
+    const [k, top] = [b.build.high < 0.8 ? 0.8 : 1, -b.build.torso - 120];
+    p.at({ x: EASEL * k + 8 }, (q) => {
+      q.line(WOOD, `92,${top - 30},10 150,20,11 196,${ground - 4},10`, `92,${top - 30},10 62,20,11 22,${ground - 4},10`).line(DEEP, `92,${top},8 104,20,8 112,${ground - 20},7`, `50,74,7 160,74,7`);
+      q.line(WOOD, `92,${top - 40},14 92,${top + 20},14`);
+      q.add('light', `18,${top + 6}! 184,${top - 14}! 184,-24! 18,-34!`);
+      const low = -34;
+      q.at({ y: low }, (r) => {
+        const high = -(top + 6 - low);
+        r.add('#a9c9cf', `28,${10 - high}! 174,${-8 - high}! 174,-56! 28,-60!`).add('#e2b04a', `112,${34 - high} 130,${50 - high} 112,${66 - high} 94,${50 - high}`);
+        r.add(BLUE, `28,${-high * 0.5}! 56,${-high * 0.66} 84,${-high * 0.5} 118,${-high * 0.7} 174,${-high * 0.46}! 174,-50! 28,-50!`).add('#6d8f4e', '28,-72! 70,-86 120,-70 174,-82! 174,-2! 28,-10!');
+      });
+      q.add(WOOD, '6,-36! 196,-24! 196,-10! 6,-20!');
+    });
+  },
   over: (p, b) => {
-    const k = horseOf(b);
-    const [x, y] = [268 * k, 26 - 24 * k];
-    const [hx, hy] = [b.near.wrist[0] + 10, b.near.wrist[1] + 4];
-    p.line(IRON, `${hx},${hy},4 ${(hx + x) / 2},${Math.max(hy, y) + 4},4 ${x},${y},4`);
-    const [fx, fy] = b.legs[0].ankle;
-    p.line(IRON, `${fx - 6},${fy + 18},6 ${fx + 26},${fy + 14},6`);
+    // The palette, on the hand that doesn't paint.
+    p.at({ x: b.far.wrist[0] + 6, y: b.far.wrist[1] + 2, rot: -8 }, (q) => q.add(PALE, '-34,6 -20,-14 14,-22 50,-14 62,2 48,18 22,20 8,14 -10,22').dots('#a8322d', 6.5, [44, -3], [-6, -6]).dots('light', 6.5, [28, -11]).dots(BLUE, 6.5, [11, -12], [38, 10]));
   },
 };
 
-const round = (r: number): string => Array.from({ length: 20 }, (_, n) => `${(Math.cos((n * Math.PI) / 10) * r).toFixed(1)},${(Math.sin((n * Math.PI) / 10) * r).toFixed(1)}`).join(' ');
-const bicycle: Draw = (p, b) => p.at({ size: legsOf(b) }, (q) => {
-  for (const x of [-80, 238]) q.at({ x, y: 226 }, (w) => {
-    w.add('light', round(104)).line(STEEL, ...[10, 55, 100, 145].map((a) => { const [c, s] = [Math.cos((a * Math.PI) / 180) * 100, Math.sin((a * Math.PI) / 180) * 100]; return `${-c},${-s},2.5 ${c},${s},2.5`; }));
-    w.open(IRON, round(110), round(98)).dots(IRON, 8, [0, 0]);
-  });
-  q.line(GREEN, '60,238,9 -80,226,7', '14,64,8 -80,226,7', '4,34,9 60,238,10', '18,84,9 172,36,9', '178,70,10 60,238,10', '160,-6,10 176,52,11 196,122,9 218,184,7 238,226,6');
-  q.line(IRON, '160,-6,9 156,-40,8 140,-54,8 112,-52,9').add(IRON, '-44,16! -20,18 14,14 40,20! 40,28 6,36 -30,36 -46,28');
-  q.open(IRON, round(27).split(' ').map((w) => { const [x, y] = w.split(',').map(Number); return `${x + 60},${y + 238}`; }).join(' '), round(17).split(' ').map((w) => { const [x, y] = w.split(',').map(Number); return `${x + 60},${y + 238}`; }).join(' '));
-  q.line(IRON, '62,186,7 60,290,7', '48,186,8 80,186,8');
+/** Between the knees, the neck beside the ear; the bow is in the near hand. */
+export const CELLO = { x: 176, rot: -11 };
+const cello: Draw = (p, b, ground) => p.at({ x: CELLO.x * legsOf(b), y: ground - 2, rot: CELLO.rot, size: (b.build.torso / 196) * 0.94 }, (q) => {
+  q.line(IRON, '0,0,5 0,-50,6');
+  q.add('#8c4a22', '0,-40 40,-46 66,-72 70,-108 54,-142 34,-164! 40,-190 58,-206! 58,-236 42,-268 16,-284! -16,-284! -42,-268 -58,-236 -58,-206! -40,-190 -34,-164! -54,-142 -70,-108 -66,-72 -40,-46');
+  q.add('#b5672f', '0,-50 36,-56 58,-78 60,-108 46,-136 24,-164! 30,-192 48,-210! 48,-234 34,-260 12,-274! -12,-274! -34,-260 -48,-234 -48,-210! -30,-192 -24,-164! -46,-136 -60,-108 -58,-78 -36,-56');
+  q.line('dark', '-26,-190,3 -31,-168,5 -25,-146,3', '26,-190,3 31,-168,5 25,-146,3').add('dark', '-9,-66! 9,-66! 13,-126! -13,-126!', '-11,-206! 11,-206! 8,-430! -8,-430!').add(PALE, '-24,-150! -18,-164! 18,-164! 24,-150! 8,-156 -8,-156');
+  q.line(PAGE, '-4,-126,2 -3,-420,2', '4,-126,2 3,-420,2').add('#8c4a22', '-9,-424! 9,-424! 11,-470! 4,-488 14,-498 6,-514 -10,-510 -16,-494 -11,-470!').line('dark', '-24,-440,7 24,-440,7', '-24,-458,7 24,-458,7');
 });
-const pedal: Draw = (p, b) => p.at({ size: legsOf(b) }, (q) => q.line(IRON, '44,292,8 80,292,8'));
-
-const boat: { behind: Draw; over: Draw } = {
-  behind: (p) => p.add(DEEP, '-236,-44! -120,-22 0,-16 140,-22 300,-66! 280,20! -200,20!'),
-  over: (p, b) => {
-    p.add(WOOD, '-240,-46! -130,-10 0,2 150,-8 304,-68! 294,-10 262,60 214,112 180,124! -170,124! -206,104 -232,30');
-    p.line(PALE, '-240,-40,11 -130,-4,11 0,8,11 150,-2,11 302,-60,11').line(DEEP, '-226,18,4 -120,48,4 0,56,4 150,48,4 278,4,4', '-210,62,4 -110,86,4 0,92,4 140,86,4 250,52,4');
-    const [x, y] = [(b.near.wrist[0] + b.far.wrist[0]) / 2 + 4, (b.near.wrist[1] + b.far.wrist[1]) / 2 + 2];
-    const deg = (Math.atan2(4 - y, 138 - x) * 180) / Math.PI;
-    p.at({ x, y, rot: deg }, (q) => q.line(PALE, '-34,0,10 40,0,9 190,0,10').add(PALE, '178,-5! 204,-17 276,-18! 280,0 276,18! 204,17 178,5!').line(WOOD, '208,0,3 270,0,3'));
-    p.line(IRON, '126,-6,5 128,10,6 138,16,6 148,10,6 150,-8,5');
-  },
-};
-
-const sea: Draw = (p) => {
-  p.add(WATER, '-190,-26! -166,-40 -140,-34 -118,-48! -92,-38 -60,-36 -30,-52! 0,-38 40,-38 74,-54! 104,-40 150,-40 186,-54! 216,-40 256,-40 290,-52! 318,-36 344,-38 362,-22! 356,30 330,58 280,66! -120,66! -170,52 -188,20');
-  p.line(FOAM, '-150,-12,3 -110,-20,6 -60,-10,6 -10,-18,3', '40,-10,3 90,-20,6 140,-10,6 190,-18,3', '230,-12,3 270,-20,6 320,-8,3', '-90,24,3 -40,16,6 20,26,3', '110,24,3 170,14,6 240,26,3');
-  p.add(FOAM, '-128,-40! -140,-66 -128,-74 -118,-58! -110,-92 -96,-84 -98,-58! -80,-76 -70,-64 -78,-38! -100,-46');
-};
 
 const pot: Draw = (p, b) => p.at({ x: b.far.wrist[0] - 4, y: b.far.wrist[1] + 116 }, (q) => {
   q.add('light', '-26,-86! -34,-108 -20,-126 -28,-150! -10,-128 -22,-108 -14,-86!', '30,-86! 22,-106 34,-122 28,-142! 44,-120 32,-104 40,-86!');
@@ -220,9 +255,19 @@ const piano: Draw = (p, b, ground) => p.at({ x: 118 * legsOf(b), y: elbowOf(b) +
   q.line(BRASS, '196,-14,6 176,-124,5', '60,2,3 300,2,3').dots(BRASS, 8, [28, low - 8], [267, low - 8]);
 });
 
+/** By the sea, for whoever has the tail of a fish. */
+const rock: Draw = (p, b, ground) => {
+  const k = Math.max(0.8, legsOf(b));
+  p.add('#5d6a6e', `${-150 * k},${ground}! ${-176 * k},${ground - 40} ${-140 * k},${ground - 84}! ${-112 * k},${ground - 130} ${-96 * k},40! ${-60 * k},18 0,26! ${58 * k},20 ${92 * k},38! ${104 * k},84 ${128 * k},${ground - 62}! ${172 * k},${ground - 40} ${186 * k},${ground}!`)
+    .add('#7d8b8d', `${-96 * k},40! ${-60 * k},18 0,26! ${58 * k},20 ${92 * k},38! ${40 * k},52 ${-10 * k},48 ${-46 * k},64!`, `${-140 * k},${ground - 84}! ${-108 * k},${ground - 92} ${-80 * k},${ground - 70}! ${-110 * k},${ground - 60} ${-150 * k},${ground - 52}!`)
+    .line('#46525a', `${-40 * k},${ground - 90},2 ${-56 * k},${ground - 60},5 ${-48 * k},${ground - 24},2`).add('#5f8a5a', `${-168 * k},${ground}! ${-160 * k},${ground - 26} ${-146 * k},${ground - 8}! ${-136 * k},${ground - 38} ${-122 * k},${ground - 10}! ${-108 * k},${ground - 24} ${-100 * k},${ground}!`);
+};
+
 const THINGS: Record<string, { behind?: Draw; over?: Draw }> = {
-  chair: { behind: chair }, table: { behind: chair, over: table }, armchair, throne, bed, horse, boat, sea: { over: sea },
-  bicycle: { behind: bicycle, over: pedal }, piano: { behind: stool, over: piano }, stove: { behind: stove, over: pot },
+  rock: { behind: rock },
+  ...RIDES,
+  chair: { behind: chair }, table: { behind: chair, over: table }, desk: { behind: chair, over: desk }, armchair, throne, bed, bedside: { behind: bedside }, bench: { behind: bench }, bath,
+  piano: { behind: stool, over: piano }, stove: { behind: stove, over: pot }, easel, cello: { over: cello },
 };
 export function furniture(p: Pen, pose: Pose, b: Body, ground: number, when: 'behind' | 'over'): void {
   for (const name of [pose.seat, pose.by]) if (name) THINGS[name]?.[when]?.(p, b, ground, pose);

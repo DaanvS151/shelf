@@ -132,16 +132,17 @@ same looks again, so that they are known at once.
 - "what": the word that fits their age and what they are. Teenagers aren't boys and girls any \
 more. One of these: {people}
 - "does": what they are doing at this very moment in what stands underneath, one of these: {does}. \
-In each scene somebody does something else. Whoever is at a table, in bed, in a boat or riding \
-brings the table, the bed, the boat or the horse along.
+In each scene somebody does something else. Whoever is at a table, in bed, in a boat, driving \
+or riding brings the table, the bed, the boat, the car or the horse along. "driving" is in a car \
+of today, "driving an old car" in one from before 1950.
 - "holds": what is in their hand, if there is anything: {holds}. A small thing from the other list \
 can be carried too.
 - "looks": two to five words by which they are known, as in the book: hair, beard, glasses, hat, \
 clothes, build. Two people in one book never look alike. From this list: {looks}
 - "skin": light, brown or dark, as in the book. If the book doesn't say, think of where it is set: \
 in a South African or a Nigerian book most people are brown or dark.
-The crowds, "romans", "courtiers", "soldiers", "couple" and "mother with child" are several people \
-at once, and have no "does", "holds" or "looks". Take the crowd whose clothes fit the time.
+The crowds, couples, "soldiers", "children", "three dwarves" and other words for more than one are \
+several people at once, and have no "does" or "holds". Take the crowd whose clothes fit the time.
 
 "at" is left, middle or right. Two who talk or fight stand left and right: they look at each \
 other. "colour" is what a thing is painted in or what somebody wears: red, orange, gold, yellow, \
@@ -204,11 +205,11 @@ def _find(word: Any, names: Iterable[str]) -> str | None:
         return None
     asked = word.lower().strip()
     parts = re.split(r"[\s-]+", asked)
-    known = set(names)
+    known = {name.lower(): name for name in names}
     for one in (asked, parts[-1], parts[0]):
         for found in (one, one.removesuffix("s")):
             if found in known:
-                return found
+                return known[found]
     return None
 
 

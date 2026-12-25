@@ -1,6 +1,6 @@
 /** Clothes of long ago and far away: armour, a toga, a kimono, the robe of a king. As in clothes.ts. */
-import { armLimb, limb, type Arm, type Body, type Point } from './body';
-import { trunk, type Outfit } from './clothes';
+import { armLimb, legLimb, limb, type Arm, type Body, type Leg, type Point } from './body';
+import { footAt, halves, trunk, type Outfit } from './clothes';
 import type { Joint, Knot, Paper, Pen, Shape } from './shape';
 
 const STEEL: Paper = '#c6ccd1';
@@ -56,7 +56,198 @@ const ROYAL: Outfit = {
   sleeve: { wide: [38, 42, 46], cuff: 'light', edge: 'second' },
 };
 
+const BONE: Paper = '#eee3c6';
+const COPPER: Paper = '#b9703f';
+const LACE: Paper = '#d9cfbb';
+/** A bone from there to there, with a knob on both ends. */
+const bone = ([ax, ay]: Point, [bx, by]: Point, wide: number): Knot[] => {
+  const at = (t: number, w: number): Joint => [ax + (bx - ax) * t, ay + (by - ay) * t, w * wide];
+  return limb([at(0, 1.7), at(0.12, 1.25), at(0.24, 0.8), at(0.76, 0.8), at(0.88, 1.25), at(1, 1.7)]);
+};
+const aside = ([x, y]: Point, deg: number, far: number): Point => [x + Math.cos((deg * Math.PI) / 180) * far, y - Math.sin((deg * Math.PI) / 180) * far];
+/** The spot between the two legs, for a tail that both are in. */
+const both = ([a, b]: [Leg, Leg]): Leg => { const m = (p: Point, q: Point): Point => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; return { hip: m(a.hip, b.hip), knee: m(a.knee, b.knee), ankle: m(a.ankle, b.ankle), bend: [(a.bend[0] + b.bend[0]) / 2, (a.bend[1] + b.bend[1]) / 2] }; };
+/** The fin at the end of the tail of a fish: 0,0 is where it begins, and it goes down. */
+const fin = (p: Pen) => void p.add('second', '-9,-14! -16,10 -40,40 -78,60! -48,72 -18,62 0,46! 18,62 46,72 78,58! 42,40 16,10 9,-14!').line('main', '-5,4,2 -20,36,4 -50,58,2', '5,4,2 20,36,4 50,57,2', '0,6,2 0,36,3');
+
 export const COSTUMES = {
+  /** A jester: every half of him in the other colour. */
+  motley: {
+    legs: 'trousers', legOf: 'other', farLegOf: 'main',
+    chest: (p, b) => {
+      const half = trunk(b.her, waist(b));
+      p.add('main', half);
+      p.add('other', half.filter(({ x }) => x >= 0).map((k) => (k.x < 1 ? { ...k, corner: true } : k)).concat({ x: 0, y: 1, corner: true }));
+      p.at({ wide: b.her ? 0.7 : 1 }, (q) => q.add('other', '-26,52! -14,72! -26,92! -38,72!', '-26,96! -14,116! -26,136! -38,116!').add('main', '28,52! 40,72! 28,92! 16,72!', '28,96! 40,116! 28,136! 16,116!'));
+    },
+    skirt: { long: 0.24, flare: [24, 34], folds: false },
+    over: (p, b, edge) => {
+      p.add('other', strip(edge, [0, 1], [0.5, 1]));
+      // The hem in points, with a bell on each.
+      const many = 5;
+      const tips = Array.from({ length: many }, (_, n): [Point, Point, Point] => {
+        const [a, c, up] = [edge(1, n / many), edge(1, (n + 1) / many), edge(0.8, (n + 0.5) / many)];
+        const m: Point = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+        const far = Math.hypot(m[0] - up[0], m[1] - up[1]) || 1;
+        return [a, [m[0] + ((m[0] - up[0]) / far) * 30, m[1] + ((m[1] - up[1]) / far) * 30], c];
+      });
+      tips.forEach(([a, m, c], n) => p.add(n % 2 ? 'other' : 'main', [a, m, c].map(([x, y]) => ({ x, y, corner: true }))));
+      p.dots(GOLD, 6, ...tips.map(([, m]) => m));
+      p.at(b.chest, (q) => q.at({ wide: b.her ? 0.8 : 1 }, (r) => { const y = waist(b); r.add('dark', `-51,${y - 5}! 0,${y + 2} 51,${y - 5}! 52,${y + 5}! 0,${y + 12} -52,${y + 5}!`); }));
+    },
+    // The collar lies over the shoulders.
+    plate: (p, b, _, near) => { if (near) p.at({ ...b.chest, wide: (b.chest.wide ?? 1) * (b.her ? 0.8 : 1) }, (q) => q.add('main', '-22,-12! -44,0 -84,34! -50,34 -46,64! -24,40 -8,70! 0,40!').add('other', '20,-12! 40,0 66,30! 42,34 38,62! 18,40 -8,70! -6,30 -8,0').dots(GOLD, 6.5, [-84, 36], [-46, 66], [-8, 72], [38, 64], [66, 32])); },
+    sleeve: { of: 'other', far: 'main', edge: 'third', cuff: GOLD, wide: [37, 34, 27] },
+    foot: (p, n) => p.add(n ? 'other' : 'main', '-14,-16! -16,2 -15,15! 0,14 16,14 42,15 62,8 70,-10 58,-26! 58,-10 46,-4 24,-6 13,-16!').dots(GOLD, 6, [57, -29]),
+  },
+  /** Of canvas and rubber, with a collar of copper, lead on the chest and lead under the shoes. */
+  'diving suit': {
+    legs: 'boots', legOf: 'main', sockOf: 'main', boot: 0.8, bulk: 1.34, gloves: '#4a3427',
+    chest: (p, b) => {
+      p.add('main', trunk(false, b.bent ? 203 : 214, 7));
+      p.add(COPPER, '-34,-16! 0,-6 32,-18! 58,2 64,34 50,50! 0,62 -52,50! -66,34 -60,4').line('#8b4f2b', '-54,42,5 0,53,5 54,42,5').dots(GOLD, 5, [-44, 26], [-18, 36], [14, 37], [44, 26]);
+      p.line('dark', '-16,58,5 -12,78,5', '30,58,5 26,78,5').add('#6f757c', '-20,78! 34,78! 36,100 24,122 7,130 -10,122 -22,100');
+      p.add('#4a3427', '-55,150! 0,158 55,150! 56,166! 0,174 -56,166!').add(GOLD, '-8,152! 14,152! 14,174! -8,174!');
+    },
+    sleeve: { wide: [50, 46, 38], cuff: '#4a3427', edge: 'second' },
+    foot: (p) => p.add('#6f757c', '-24,8! 52,8! 56,16! -26,16!').add('#6b4429', '-22,-34! -24,-6 -22,9! 50,9! 50,-6 38,-14 22,-18 20,-34!').add(COPPER, '28,-17! 40,-13 51,-5 52,9! 26,9!').line(GOLD, '-20,-22,5 20,-22,5', '-21,-6,5 24,-8,5'),
+  },
+  /** Over a suit: open in front, with sleeves that hang down. */
+  'academic gown': {
+    legs: 'trousers', legOf: 'dark',
+    chest: (p, b) => {
+      p.add('light', '-20,-2! -10,-6 16,-4! 24,26 18,80 8,122! -6,70 -20,24').add('#8e2436', '1,10! 11,10! 14,20! 16,80 7,104! -1,80 4,19!');
+      p.add('main', ...halves(b.her, 158, 128, 3));
+      // The hood, with its lining of silk.
+      p.add(GOLD, '-22,-12! -40,0 -34,34 4,112! 10,86 -10,40 -14,6', '19,-13! 38,0 34,32 10,112! 6,86 14,44 13,6').add('light', '-20,-14! -32,-2 -26,30 5,92! 6,76 -8,36 -12,4', '17,-15! 30,-2 27,28 9,92! 8,76 11,40 11,4');
+    },
+    skirt: { long: 0.74, flare: [34, 52], folds: 'second', slit: true },
+    // The sleeve is a sack that hangs from the elbow.
+    plate: (p, b, { elbow: [x, y], shoulder: [u, v] }, near) => {
+      const r = (-(b.pose.rot ?? 0) * Math.PI) / 180;
+      const down = (dx: number, dy: number): Knot => ({ x: x + (dx * Math.cos(r) - dy * Math.sin(r)) * b.build.thick, y: y + (dx * Math.sin(r) + dy * Math.cos(r)) * b.build.thick });
+      const at = (t: number, dx: number): Knot => ({ x: x + (u - x) * t + dx * b.build.thick, y: y + (v - y) * t });
+      const bag: Knot[] = [at(0.9, -20), at(0.4, -28), down(-34, 20), down(-40, 78), { ...down(-34, 118), corner: true }, down(-6, 108), { ...down(18, 86), corner: true }, down(24, 34), at(0.1, 24), at(0.9, 18)];
+      if (near) p.at({ x: 4, y: 1 }, (q) => q.add('second', bag));
+      p.add('main', bag);
+    },
+    sleeve: { of: 'dark', cuff: 'light', edge: 'second' },
+  },
+  /** White, with lace, and a train. Hers is his in the old days as well: nobody else wears it. */
+  'wedding dress': {
+    legs: 'bare', legOf: 'light', shoeOf: 'light', brings: ['bridal veil'],
+    chest: (p) => {
+      p.add('light', trunk(true, 124)).add('skin', '-13,-8! 13,-9! 24,10 12,30 2,34! -10,28 -22,10');
+      p.line(LACE, '-24,8,5 -12,31,5 2,38,5 14,32,5 26,7,5').dots(LACE, 3.4, ...[52, 66, 80, 94, 108].map((y): Point => [4, y])).fold(LACE, '-20,54,1 -13,90,4 -9,120,1', '26,52,1 19,88,4 14,118,1');
+      p.add(LACE, '-29,111! 0,118 29,111! 30,122! 0,129 -30,122!');
+    },
+    skirt: { long: 0.995, flare: [34, 124], of: 'light', folds: LACE },
+    over: (p, _, edge) => {
+      // A garland all along the hem, and a scalloped edge.
+      const many = 9;
+      p.add(LACE, ...Array.from({ length: many }, (_, n): Knot[] => { const at = (t: number, a: number, corner = false): Knot => { const [x, y] = edge(t, a); return { x, y, corner }; }; const [a, m, c] = [n / many, (n + 0.5) / many, (n + 1) / many]; return [at(0.99, a, true), at(0.9, a + 0.01, true), at(0.86, m), at(0.9, c - 0.01, true), at(0.99, c, true)]; }));
+      p.dots('light', 5, ...Array.from({ length: many }, (_, n): Point => edge(0.925, (n + 0.5) / many)));
+    },
+    sleeve: { of: 'light', wide: [44, 30, 21], cuff: LACE, edge: LACE },
+  },
+  /** An open shirt, a waistcoat, short wide breeches and striped stockings. */
+  'pirate’s clothes': {
+    legs: 'breeches', legOf: 'dark', sockOf: 'light',
+    legAs: (p, b, n) => {
+      const [it, k] = [b.legs[n], b.build.thick];
+      p.add('light', limb(legLimb(it, [44 * k, 34 * k, 25 * k], 1, 0.5), 'both')).add('main', ...[0.66, 0.75, 0.84, 0.93].map((t) => limb(legLimb(it, [45 * k, 35 * k, 26 * k], t + 0.045, t), 'both')));
+      footAt(p, it, 0.94 * (b.build.head > 1.2 ? 1.12 : b.her ? 0.9 : 1), (q) => q.add('dark', '-13,-14! -15,2 -15,15! 0,14 14,14 40,15! 45,10 36,2 20,-4 12,-14!'));
+      const cloth = limb(legLimb(it, [58 * k, 66 * k, 58 * k], 0.57), 'both');
+      p.add(n ? '#6b5138' : '#8b6c4a', cloth);
+      if (!n) { const [x, y] = it.knee; p.at({ x, y, rot: -it.bend[0] }, (q) => q.fold('#6b5138', `${10 * k},-70,2 ${12 * k},-34,5 ${10 * k},2,2`, `${-10 * k},-60,2 ${-12 * k},-26,5 ${-10 * k},4,2`)); }
+      p.add('main', limb(legLimb(it, [52 * k, 52 * k, 44 * k], 0.6, 0.555), 'both'));
+    },
+    chest: (p, b) => {
+      const w = b.her ? 0.72 : 1;
+      p.add('light', trunk(b.her, 200)).at({ wide: w }, (q) => q.add('skin', '-15,-5! 5,62! 17,-6! 6,0 -6,0'));
+      p.add('main', ...halves(b.her, b.bent ? 190 : 176, 100, -3));
+      p.add('light', '-19,-8! -40,2 -44,30! -26,26 -8,40! -12,18', '17,-9! 40,0 42,28! 28,26 14,40! 14,16');
+      p.at({ wide: b.her ? 0.62 : 1 }, (q) => q.add('dark', '-51,138! 0,146 51,138! 53,158! 0,166 -53,158!').open(GOLD, '-8,139! 18,139! 18,166! -8,166!', '-2,145! 12,145! 12,160! -2,160!'));
+    },
+    sleeve: { of: 'light', wide: [40, 46, 44], cuff: 'light', edge: 'second' },
+  },
+  /** Nothing but bones, on dark paper. */
+  bones: {
+    legs: 'bare', barefoot: true, back: '#2b2834',
+    chest: (p, b) => {
+      const w = b.her ? 0.84 : 1;
+      p.at({ wide: w }, (q) => {
+        q.line(BONE, ...Array.from({ length: 12 }, (_, n) => `-6,${4 + n * 15.4},15 5,${5 + n * 15.4},15`));
+        // The ribs go round from the spine to the breastbone.
+        for (let n = 0; n < 6; n++) { const y = 24 + n * 16; const out = [38, 45, 48, 48, 44, 38][n]; q.line(BONE, `4,${y},5 ${out},${y + 1},8 ${out * 0.86},${y + 15},6 12,${y + 21 - n},4`, `-4,${y},5 ${-out},${y + 1},8 ${-out * 0.9},${y + 15},6 -10,${y + 22 - n},4`); }
+        q.add(BONE, '4,24! 14,24! 14,100 9,118! 4,100').line(BONE, '4,12,6 28,6,7 50,22,8', '-4,12,6 -28,6,7 -48,20,8');
+        q.open(BONE, '0,166! 22,158 48,154 54,172 42,196 24,214 6,218! 0,208 -6,218! -24,214 -42,196 -54,172 -48,154 -22,158', '18,194 27,190 28,200 19,206', '-18,194 -27,190 -28,200 -19,206');
+      });
+    },
+    armAs: (p, b, { shoulder, elbow, wrist, bend }) => void p.add(BONE, bone(shoulder, elbow, 11 * b.build.thick), bone(aside(elbow, bend[1], 4), aside(wrist, bend[1], 5), 6.5 * b.build.thick), bone(aside(elbow, bend[1], -5), aside(wrist, bend[1], -5), 6.5 * b.build.thick)),
+    legAs: (p, b, n) => {
+      const { hip, knee, ankle, bend } = b.legs[n];
+      const k = b.build.thick;
+      footAt(p, b.legs[n], b.build.head > 1.2 ? 1 : 0.94, (q) => q.add(BONE, '-14,-6! -16,8 -10,15! 2,15 8,8 20,7 36,15! 46,14 40,7 22,-2 8,-10!').line('#2b2834', '20,2,1 28,12,2.5', '28,4,1 36,13,2.5'));
+      p.add(BONE, bone(hip, [knee[0] - (knee[0] - hip[0]) * 0.05, knee[1] - (knee[1] - hip[1]) * 0.05], 14 * k), bone(aside(knee, bend[1], 3), ankle, 11 * k), limb([[...aside(knee, bend[1], -11 * k), 6], [...aside(ankle, bend[1], -9 * k), 6]])).dots(BONE, 9 * k, aside(knee, (bend[0] + bend[1]) / 2, 12 * k));
+    },
+  },
+  /** Plates, bolts and hinges. */
+  'metal body': {
+    legs: 'trousers',
+    chest: (p, b) => {
+      p.at({ wide: b.her ? 0.86 : 1 }, (q) => {
+        q.add('dark', '-26,120! 26,120! 26,170! -26,170!').line('second', '-27,134,5 27,134,5', '-27,146,5 27,146,5', '-27,158,5 27,158,5');
+        q.add('main', '-58,4! -50,-6! 50,-6! 58,4! 52,112! 42,126! -42,126! -52,112!', '-46,162! 46,162! 52,176! 38,212! -38,212! -52,176!').add('second', '-58,8! 58,8! 57,20! -57,20!');
+        q.add('dark', '-22,34! 40,34! 38,82! -22,82!').dots('#f3c85a', 11, [-4, 54]).line('dark', '-4,55,3 2,48,3').add('#a8322d', '14,42! 32,42! 32,50! 14,50!').add('#7fb592', '14,56! 32,56! 32,64! 14,64!').line('second', '-16,74,3 32,74,3');
+        q.dots('second', 3.6, [-44, 34], [-42, 60], [-40, 86], [-36, 110], [40, 98], [34, 114], [-34, 178], [34, 178]).line('dark', '-22,96,4 20,96,4', '-20,105,4 18,105,4');
+      });
+    },
+    armAs: (p, b, arm, near) => {
+      const k = b.build.thick;
+      const { shoulder: [x, y], elbow: [u, v], bend } = arm;
+      p.add('dark', limb(armLimb(arm, [18 * k, 16 * k, 16 * k]), 'end'));
+      p.at({ x, y, rot: -bend[0], size: k }, (q) => q.add('main', '-15,12! 15,12! 12,58! -12,58!').line('second', '-15,42,4 15,42,4').dots(near ? 'second' : 'main', 21, [0, 0]).dots('dark', 6, [0, 0]));
+      p.at({ x: u, y: v, rot: -bend[1], size: k }, (q) => q.add('main', '-13,14! 13,14! 20,62! -20,62!').line('second', '-20,56,5 20,56,5').dots('second', 13, [0, 0]).dots('dark', 4, [0, 0]));
+    },
+    handAs: (p, b, { wrist: [x, y], bend }) => void p.at({ x, y, rot: -bend[1], size: b.build.thick }, (q) => q.add('dark', '-9,-10! 9,-10! 9,2! -9,2!').add('second', '-14,0! 14,0! 20,16 14,34! 6,30! 9,16 4,10! -4,10! -9,16 -6,30! -14,34! -20,16')),
+    legAs: (p, b, n) => {
+      const k = b.build.thick;
+      const it = b.legs[n];
+      const { hip: [x, y], knee: [u, v], bend } = it;
+      p.add('dark', limb(legLimb(it, [24 * k, 22 * k, 22 * k]), 'both'));
+      footAt(p, it, k, (q) => q.add('main', '-24,15! -24,0! -14,-14! 14,-14! 30,-6! 50,4! 50,15!').line('second', '-24,11,5 50,11,5'));
+      const [thigh, shin] = [b.build.thigh, b.build.shin];
+      p.at({ x, y, rot: -bend[0] }, (q) => q.add('main', `${-21 * k},8! ${21 * k},8! ${17 * k},${thigh - 24}! ${-17 * k},${thigh - 24}!`).line('second', `${-19 * k},${thigh - 40},5 ${19 * k},${thigh - 40},5`));
+      p.at({ x: u, y: v, rot: -bend[1] }, (q) => q.add('main', `${-16 * k},22! ${16 * k},22! ${25 * k},${shin - 18}! ${-25 * k},${shin - 18}!`).line('second', `${-22 * k},${shin - 34},5 ${22 * k},${shin - 34},5`).dots('second', 19 * k, [0, 0]).dots('dark', 6 * k, [0, 0]));
+    },
+  },
+  /** From the hips down a fish; on land one sits with it. */
+  'fish tail': {
+    legs: 'bare', perch: true,
+    chest: (p, b) => {
+      p.add('skin', trunk(b.her, 200));
+      if (b.her) p.add('second', '-30,34! -34,50 -22,66 -4,62 2,48! -8,40 -18,38', '34,33! 38,50 26,66 8,62 3,48! 12,40 22,37').line('second', '-28,38,3 -26,10,3 -16,-2,3', '32,37,3 28,10,3 17,-2,3').fold('main', '0,49,1 -14,54,2 -26,58,3', '4,49,1 18,54,2 30,57,3');
+      p.at({ wide: b.her ? 0.86 : 1 }, (q) => q.add('main', '-49,168! -24,160 0,172 24,160 50,166! 56,206! 0,216 -56,206!').add('second', '-50,164! -24,156 0,168 24,156 51,162! 50,174 24,168 0,181 -24,168 -50,176!'));
+    },
+    sleeve: { to: 0 },
+    legAs: (p, b, n) => {
+      if (n) return;
+      const [it, k] = [both(b.legs), Math.max(0.9, b.build.thick)];
+      const { knee: [x, y], ankle: [u, v], bend } = it;
+      p.at({ x: u, y: v, rot: -bend[1] + (b.pose.seat === 'rock' ? -26 : 0), size: k }, fin);
+      p.add('main', limb(legLimb(it, [104 * k, 74 * k, 24 * k]), 'none'));
+      // Rows of scales, smaller towards the end.
+      const row = (from: Point, to: Point, deg: number, t: number, wide: number, odd: boolean) => {
+        const at: Point = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+        const many = odd ? 3 : 4;
+        p.at({ x: at[0], y: at[1], rot: -deg }, (q) => q.line('second', ...Array.from({ length: many }, (_, i) => { const c = (i - (many - 1) / 2) * wide * 0.21; const r = wide * 0.085; return `${c - r},-4,1.5 ${c},4,3.2 ${c + r},-4,1.5`; })));
+      };
+      [0.2, 0.36, 0.52, 0.68, 0.84].forEach((t, i) => row(it.hip, [x, y], bend[0], t, (100 - i * 7) * k, i % 2 === 1));
+      [0.2, 0.36, 0.52].forEach((t, i) => row([x, y], [u, v], bend[1], t, (56 - i * 9) * k, i % 2 === 0));
+    },
+    astern: (p) => void p.at({ x: -158, y: -38, rot: 194, size: 0.95 }, (q) => { q.add('main', '-15,-60! -9,-10! 9,-10! 15,-60!'); fin(q); }),
+  },
   /** A white tunic, and over it the great cloth that goes from the far shoulder to the near hip. */
   toga: {
     legs: 'bare', shoeOf: LEATHER,

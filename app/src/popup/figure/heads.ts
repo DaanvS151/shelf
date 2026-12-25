@@ -1,4 +1,5 @@
 /** Heads: in profile, looking to the right, 0,0 in the middle and 84 from the crown to the chin. Everything on them turns and grows along. */
+import type { Change } from './clothes';
 import { HELMETS } from './helmets';
 import type { Paper, Pen, Shape } from './shape';
 
@@ -9,11 +10,16 @@ const PROFILE = {
   her: '8,-42 22,-32 27.5,-18 26.5,-7 36.5,6! 29,11 31.5,17.5 28.5,22 29.5,28.5 23,38.5 14,41.5 5,38! 2,54 4,74! -20,74! -20,46 -26,24 -35,2 -31,-24 -14,-41',
   child: '6,-44 23,-35 30,-18 29,-5 37,7! 30.5,12 31.5,20 29,27 24,38 15,42.5 6,41! 3,48 6,62! -22,62! -22,44 -26,24 -36,2 -32,-24 -14,-43',
   hooked: `8,-42 24,-31 30,-14 30,-9 46,6 45,14! 32,14 33,20 31,25 34,32 27,41 17,44 7,42! ${NECK} -26,24 -35,2 -31,-24 -14,-41`,
+  /** A brow like a shelf, a flat nose and a jaw that sticks out. */
+  orc: '0,-37 16,-33 29,-25 40,-15! 33,-5 36,5 47,12 46,20! 37,21 44,27 50,37 46,53 28,63 6,58! 12,70 16,82! -36,82! -36,48 -40,24 -44,2 -40,-20 -22,-35',
   witch: '0,-41 21,-33 27,-17 29,-8 44,2 52,18! 36,13 30,16 33,21 28,25 31,28 36,34 44,42! 28,47 10,42! 6,56 8,74! -20,74! -20,46 -26,24 -34,2 -30,-20 -18,-36',
 };
 export type Profile = keyof typeof PROFILE;
 /** Whoever is stout has a second chin. */
 export const face = (p: Pen, which: Profile, stout = false) => p.add('skin', PROFILE[which], ...(stout ? ['-14,30! 6,36 20,38! 23,46 17,56 4,61! -14,62!'] : []));
+
+/** The mouth wide open. */
+export const laugh = (p: Pen) => p.add('#6e2424', '34,19! 22,20 14,25! 19,34 31,36! 28,28').add('light', '33,19! 22,20 18,22! 24,25 31,24!');
 
 export type Draw = (p: Pen) => void;
 const add = (of: Paper, ...shapes: Shape[]): Draw => (p) => void p.add(of, ...shapes);
@@ -75,6 +81,10 @@ export interface Hat {
   draw: Draw;
   /** How much of the hair one doesn't see any more. */
   hides: 'top' | 'all' | 'none';
+  /** Instead of a face: a skull. */
+  faceless?: boolean;
+  /** What else comes with it: a beast has paws. */
+  dress?: Change;
 }
 export const HATS: Record<string, Hat> = {
   ...HELMETS,
@@ -98,6 +108,10 @@ export const HATS: Record<string, Hat> = {
   tonsure: { hides: 'all', draw: all(add('hair', '29.5,-22! 14,-31 -8,-31 -30,-33 -43,-18 -41,6 -30,28! -18,24 -13,8! -12,-4 -2,-12! 12,-17 29,-13!'), strands('20,-22,1 -4,-24,3 -26,-24,3 -34,-8,1', '-22,-14,1 -30,2,3 -28,16,1')) },
   'maid’s cap': { hides: 'none', draw: add('light', '30,-30! 34,-42 24,-46 22,-58 8,-56 0,-66 -12,-58 -26,-60 -30,-48 -42,-44 -38,-32! -28,-36 -20,-26! 0,-38 14,-37') },
   'chef’s hat': { hides: 'top', draw: add('light', '-36,-18! -36,-46! -54,-58 -52,-84 -30,-92 -8,-104 18,-98 36,-88 46,-70 32,-48! 31,-26! 0,-20') },
+  /** Soft, of the same cloth as the uniform, with the flaps buttoned up. */
+  'field cap': { hides: 'top', draw: all(add('main', '-40,-18! -45,-38 -38,-54! -8,-52 14,-60 27,-58 33,-46 35,-30! 0,-22', '24,-34! 46,-28 62,-14! 58,-8 40,-14 28,-16!'), add('third', '-41,-15! -44,-38! -14,-36 6,-46! 22,-40 34,-34! 34,-22! 0,-18'), (p) => void p.dots('#d3a13a', 3.4, [20, -32], [27, -31])) },
+  mortarboard: { hides: 'top', draw: all(add('dark', '-39,-8! -41,-34 -26,-52 4,-55 26,-46 34,-23! 0,-19'), add('#4a4754', '-40,-46! 6,-29! 76,-52! 74,-46! 6,-22! -40,-39!'), add('dark', '-66,-56! 8,-80! 80,-56! 6,-32!'), (p) => void p.line('#d3a13a', '6,-56,4 44,-50,4 58,-46,4 60,-14,3').dots('#d3a13a', 5, [6, -57]).add('#d3a13a', '56,-18! 64,-18! 68,8! 61,11 53,8!')) },
+  'bridal veil': { hides: 'none', draw: all(add('#dfe0de', '4,-54! -20,-58 -44,-36 -56,2 -66,60 -80,130 -96,206! -62,218 -26,204! -24,140 -26,70 -24,20 -20,-14 -8,-36!'), (p) => void p.fold('light', '-26,-38,2 -44,20,4 -62,110,6 -78,204,9', '-14,-36,2 -32,20,4 -42,120,6 -46,210,8').dots('#c9718a', 6.5, [-14, -55], [8, -57], [24, -47]).dots('light', 6, [-25, -49], [-3, -59], [17, -54], [30, -40]).dots('#5d8046', 3.6, [-19, -46], [2, -50], [21, -39])) },
   'peaked cap': { hides: 'top', draw: all(add('main', '-40,-22! -54,-42 -44,-54 -10,-60 24,-66 42,-56 34,-24!'), add('dark', '-41,-28! 0,-34 35,-32! 58,-14 56,-8! 40,-18 32,-20! 0,-20 -40,-14!')) },
   'sailor’s cap': { hides: 'top', draw: all(add('light', '-54,-44! -40,-54 0,-60 40,-54 50,-42! 40,-34 32,-32! -36,-30!'), add('dark', '-38,-35! 0,-38 34,-37! 33,-20! 0,-20 -39,-17!')) },
   helmet: { hides: 'top', draw: all(add('main', '-53,-12! -38,-13 0,-15 40,-17 54,-18! 50,-27 38,-31! 32,-48 2,-57 -30,-50 -39,-28! -50,-22'), (p) => void p.line('dark', '-12,-14,5 0,20,4 12,42,4')) },

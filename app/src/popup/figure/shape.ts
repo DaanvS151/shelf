@@ -101,8 +101,8 @@ export function limb(q: Joint[] | string, flat: 'none' | 'start' | 'end' | 'both
   ];
 }
 
-/** Which paper it is cut from: a part of the person, or a colour of its own. */
-export type Paper = 'main' | 'second' | 'third' | 'skin' | 'hair' | 'strand' | 'dark' | 'light' | `#${string}`;
+/** Which paper it is cut from: a part of the person, or a colour of its own. `other` is a colour that goes with the main one, for a jester. */
+export type Paper = 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light' | `#${string}`;
 export interface Piece {
   of: Paper;
   ring: Ring;
