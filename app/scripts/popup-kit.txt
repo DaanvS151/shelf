@@ -1,12 +1,15 @@
 # a word | how high it is next to a grown-up | other words for it | what else
 #
 # The drawing is popup-things/<the word>.svg, with - for a space and without '.
-# What else: air, water or far for where it belongs; lit when it gives light at night.
+# What else: air, water or far for where it belongs; lit when it gives light at night;
+# close when its sheets lie close together where it stands small;
+# dye #rrggbb for the colour of the drawing that takes the one a book asks for (or else it is the one that covers most).
 
 # Buildings
 castle | 3.2 | fortress, citadel, fairy-tale castle, ruins, ruined castle | far lit
 palace | 2.9 | mansion, manor, chateau | far lit
-tower | 2.7 | keep, stone tower | far lit
+tower | 3.2 | keep, stone tower | far lit close
+window in a wall | 1.6 | lit window, window at night, upstairs window, wall with a window | lit dye #3f6b5a close
 church | 3 | chapel, cathedral, abbey, monastery | lit
 house | 1.9 | home, farmhouse, villa, country house, orphanage | lit
 wood cabin | 1.9 | cabin, cottage, log cabin, shack | lit
@@ -46,6 +49,7 @@ tower bridge | 2.6 | london, london bridge | far lit
 statue of liberty | 3 | new york, america | far
 statue | 1.1 | bust, philosopher, stone head, idol
 bridge | 1.3 | venice, stone bridge, railway bridge, viaduct, rope bridge
+great gun | 1.2 | zam-zammah, kim's gun, bronze gun, big gun | close
 well | 1.35 | wishing well
 fountain | 1.2
 gate | 1.5 | iron gate, garden gate, wall
@@ -62,7 +66,7 @@ open grave | 1.0 | freshly dug grave, hole in the ground, pit
 tomb of a knight | 0.8 | tomb, stone tomb, knight's tomb, effigy
 
 # The land, trees and plants
-mountain | 3 | mountains, peak, alps, cliff, summit, everest | far
+mountain | 3.1 | mountains, peak, alps, cliff, summit, everest | far close
 volcano | 3 | eruption | far lit
 waterfall | 2.4 | falls
 cave | 1.6 | cavern, den, grotto
@@ -112,6 +116,7 @@ canoe | 0.8 | kayak | water
 rowing boat | 0.7 | rowboat, boat, small boat, skiff | water
 lifeboat | 0.9 | life boat | water
 raft | 1.4 |  | water
+tiger in a boat | 1.2 | tiger in a lifeboat, tiger in the lifeboat | water dye #a8322d close
 submarine | 0.9 | nautilus, u-boat | water
 paper boat | 0.6 | origami boat | water
 anchor | 0.8 | harbour, ship's wheel, helm
@@ -137,6 +142,7 @@ covered wagon | 1.4 | wagon, ox wagon
 stagecoach | 2.35 | coach, coach and horses, mail coach, coach and four
 open carriage | 1.4 | carriage, horse and carriage, gig, landau, barouche, phaeton, buggy
 horse and cart | 1.95 | cart, hay cart, hay wagon, loaded wagon, farm cart
+red cart | 0.75 | handcart, pedlar's cart, toy cart, little cart, child's cart | dye #a8322d close
 chariot | 1.4 | charioteer
 sledge | 0.5 | sled, sleigh
 wheelchair | 0.8
@@ -165,6 +171,7 @@ eclipse | 1.6 | solar eclipse, eclipse of the sun, dark sun | air lit
 satellite | 0.8 | sputnik | air
 earth | 1.1 | world, globe of the earth | air
 star | 0.7 | stars, wishing star | air lit
+southern cross | 1.5 | constellation, crux | air lit close
 comet | 0.8 | shooting star, meteor, asteroid | air lit
 lightning | 1 | thunderbolt, electricity | air lit
 rain cloud | 0.9 | cloud, storm cloud | air
@@ -175,6 +182,9 @@ balloons | 0.9 | balloon, party | air
 
 # Animals of the house, the farm and the wood
 dog | 0.6 | hound, puppy, small dog, terrier
+lying dog | 0.3 | sleeping dog, dead dog, dog asleep | dye #a5683d close
+puppies | 0.5 | basket of puppies, litter of puppies | close
+sheep dog | 0.65 | sheepdog, collie, border collie | dye #3b353c close
 cat | 0.5 | kitten, tomcat, cheshire cat
 horse | 1.25 | pony, stallion, mare, foal
 rearing horse | 1.4 | horse on its hind legs, bucking horse, wild horse
@@ -184,9 +194,13 @@ pig | 0.5 | piglet, hog, boar, wild boar, warthog
 sheep | 0.6 | lamb, flock
 goat | 0.7 | billy goat
 chicken | 0.4 | hen, rooster, cockerel, cock
+chick | 0.25 | baby chick, chicks, little bird | dye #e2b64a close
 duck | 0.4 | duckling, mallard
+pheasant | 0.5 | grouse, partridge, game bird | close
 goose | 0.5 | geese, gander
-rabbit | 0.4 | hare, bunny, white rabbit
+flying goose | 0.7 | wild goose, goose in flight | air close
+geese in flight | 0.9 | flock of geese, wild geese, skein of geese | air close
+rabbit | 0.4 | hare, bunny, white rabbit | dye #94694a close
 mouse | 0.35 | rat, mice, rats
 hedgehog | 0.35 | porcupine, badger, mole
 squirrel | 0.4 | chipmunk
@@ -202,10 +216,12 @@ frog | 0.35 | toad
 butterfly | 0.5 | butterflies, moth, dragonfly | air
 caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom
 fly | 0.35 | flies, housefly, bluebottle | air
+giant fly | 1.2 | enormous fly, huge fly | close
 bee | 0.45 | bees, bumblebee, wasp, beehive, hive | air
 beetle | 0.4 | scarab, beetles, ladybird, ladybug, insect
 ant | 0.35 | ants
 spider | 0.5 | tarantula, spider web, cobweb, web
+giant spider | 1.5 | enormous spider, huge spider, monstrous spider | dye #5e4750 close
 scorpion | 0.4
 
 # Animals far from home
@@ -250,7 +266,8 @@ whale tail | 0.9 | whale's tail | water
 dolphin | 0.9 | dolphins, porpoise | water
 shark | 0.7 | great white shark, sharks, shark fin, fin | water
 fish | 0.5 | angelfish, goldfish, salmon, trout, cod, tuna | water
-marlin | 0.8 | swordfish, sailfish, pike, big fish | water
+marlin | 0.8 | swordfish, sailfish, pike | water
+big fish | 1.6 | leaping fish, leaping marlin, great fish, giant fish | water dye #355f80 close
 octopus | 0.8 | kraken, squid, giant squid | water
 jellyfish | 0.7 |  | water lit
 turtle | 0.6 | sea turtle | water
@@ -264,7 +281,10 @@ tyrannosaurus | 1.9 | dinosaur, t-rex, raptor, dinosaurs, velociraptor
 long-necked dinosaur | 2.3 | brontosaurus, diplodocus, brachiosaurus
 pterodactyl | 0.9 | pterosaur | air
 dragon | 1.9 | dragons, wyvern
-sea serpent | 1.4 | sea monster, leviathan, hydra, loch ness monster, lake monster | water
+flying dragon | 1.3 | dragon in flight, dragon in the air | air dye #a8322d close
+baby dragon | 0.5 | dragon hatchling, hatchling, young dragon, newborn dragon | dye #4f7f6a close
+sea serpent | 1.4 | loch ness monster, lake monster | water
+sea monster | 1.6 | leviathan, hydra, monster of the sea | water dye #3c6a74 close
 griffin | 1.3 | gryphon
 unicorn | 1.2
 winged horse | 1.2 | pegasus | air
@@ -275,7 +295,7 @@ giant | 2.2 | ogre, troll, titan, cyclops, stone giant, golem
 bigfoot | 1.5 | yeti, sasquatch, monster
 werewolf | 1.4 | beast
 ghost | 0.9 | spirit, phantom, spook, ghosts | air lit
-skeleton | 1 | bones, bone
+skeleton | 1.05 | bones, bone | close
 grim reaper | 1.3 | death
 genie | 1.1 | djinn, jinn | air
 robot | 1.1 | android, machine man, cyborg, giant robot, mech
@@ -288,6 +308,7 @@ sword | 0.9 | blade, excalibur, longsword, katana, samurai sword
 sword in the stone | 1
 crossed swords | 0.8 | swords, duel, battle, sabre, sabres, cutlass, scimitar
 knife | 0.5 | carving knife, murder weapon, dagger
+floating dagger | 1.1 | dagger in the air, macbeth's dagger | air close
 bow and arrow | 0.9 | bow, archery, quiver, arrows
 arrow | 0.8 | black arrow
 spear | 1.2 | spears, lances, assegai, pikes
@@ -300,7 +321,7 @@ knight's helmet | 0.6 | helmet, armour, armor, suit of armour
 greek helmet | 0.6 | roman helmet, spartan helmet
 viking helmet | 0.5 | horned helmet
 samurai helmet | 0.6
-flag | 1.3 | flags, banner, standard
+flag | 1.3 | flags, banner, standard | dye #b0402f close
 cannon | 0.7 | artillery, field gun, howitzer
 catapult | 1.4 | trebuchet, siege engine, siege
 tank | 1.5 | tanks, panzer
@@ -328,26 +349,37 @@ house door | 1.6 | front door, green door, black door
 door knocker | 0.6 | knocker
 window | 0.8 | windows | lit
 framed window | 1.65 | sash window, window frame, window with curtains, curtains | lit
-mirror | 0.8 | looking glass
+mirror | 1.5 | looking glass, tall mirror, standing mirror | close
+lift | 2.2 | elevator, cage lift, lift cage | lit close
+glass wall | 1.8 | partition, glass partition, visiting room, prison visit | close
 folding screen | 1.5 | japanese screen, chinese screen
-painting | 0.7 | portrait, mona lisa, picture
+painting | 0.8 | picture, landscape, landscape painting | close
+portrait of a man | 1.3 | portrait of a gentleman, portrait of a king | dye #2f3b46 close
+portrait of a woman | 1.3 | portrait, mona lisa, portrait of a lady | dye #a8453d close
 painting of a ship | 0.7 | ship painting, seascape
-easel | 1.3 | canvas, painter's easel, landscape painting
-dust sheet | 1.1 | sheet, cloth, covered painting, covered easel, sheet over something
+easel | 1.35 | canvas, painter's easel, portrait on an easel | dye #3d5f7c close
+dust sheet | 1.1 | sheet, cloth, sheet over something
+covered easel | 1.3 | covered painting, hidden painting | dye #6d5a86 close
 clock | 0.5 | alarm clock, cuckoo clock, wall clock, pocket watch, watch
 hourglass | 0.5 | time, sand clock
-candle | 0.5 | candles, candlelight, candelabra, candlestick, chandelier | lit
-lantern | 0.6 | oil lamp, storm lantern | lit
+candle | 0.5 | candles, candlelight, chandelier | lit
+candlestick | 0.6 | candelabra, silver candlestick, three candles | lit close
+lantern | 0.6 | storm lantern | lit
+oil lamp | 0.5 | paraffin lamp, kerosene lamp, reading lamp | lit dye #4f7f76 close
 paper lantern | 0.7 | chinese lantern, lanterns | air lit
 light bulb | 0.6 | idea, bulb, lamp, table lamp | lit
 street lamp | 1.7 | street light, lamppost, lamp post, gaslight | lit
+neon sign | 1.6 | neon, neon lights | lit close
+searchlight | 1.4 | search light, spotlight | lit close
 torch | 0.8 | flashlight | lit
 magic lamp | 0.5 | aladdin's lamp
 umbrella | 0.8 | parasol
 ladder | 1.3
+leaning ladder | 1.7 | ladder against a wall, ladder against the wall | close
 barrel | 0.6 | keg, cask, barrels, wine cellar
 wash tub | 0.65 | washtub, tub, washboard, laundry
-bath | 0.55 | bathtub, bathroom, shower
+bath | 0.62 | bathtub, bathroom, shower, claw-foot bath | dye #efe7d6 close
+boiler | 1.2 | iron boiler, steam boiler, rusty boiler | close
 sack | 0.6 | grain sack, flour sack
 black blocks | 1.2 | blocks, pile of blocks, bricks, reactor, nuclear reactor
 safe | 0.8 | strongbox, bank safe
@@ -362,6 +394,7 @@ radio | 0.45 | wireless
 television | 0.6 | tv | lit
 computer | 0.5 | pc, screen, laptop | lit
 suitcase | 0.6 | luggage, briefcase, bag
+rat trap | 0.25 | mousetrap, mouse trap | close
 handbag | 0.45 | purse
 backpack | 0.6 | rucksack, hiking, school bag, satchel
 postbox | 1 | mailbox, letterbox, post
@@ -370,9 +403,10 @@ bird cage | 0.8 | birdcage, cage, prison, jail
 
 # In the kitchen
 teapot | 0.45 | kettle, tea
+samovar | 0.6 | tea urn, russian tea urn | close
 cup | 0.45 | coffee, tea cup, teacup, mug
 cooking pot | 0.45 | pot, pan, saucepan, soup
-cauldron | 0.7 | witch's pot
+cauldron | 0.8 | witch's pot, witches brew, cauldron of soup | dye #7f9c43 close
 knife and fork | 0.6 | cutlery, fork, restaurant
 chef's hat | 0.5 | cook's hat, cookery
 wine | 0.7 | wine bottle, bottle, wine glass, glass
@@ -384,6 +418,7 @@ roast goose | 0.4 | roast chicken, roast turkey, turkey, roast, ham, roast beef
 cheese | 0.35
 easter egg | 0.4 | easter, painted egg
 egg | 0.4 | plain egg, white egg, hen's egg, boiled egg
+humpty dumpty | 1.4 | egg on a wall | dye #3d6f8e close
 pizza | 0.45
 noodles | 0.5 | ramen, pasta, rice, bowl
 hamburger | 0.45 | burger, fast food
@@ -397,7 +432,8 @@ grapes | 0.5 | grape, vineyard
 fruit | 0.5 | fruit bowl, still life, watermelon, melon, cherries, cherry, berries
 pumpkin | 0.5 | squash
 jack-o'-lantern | 0.5 | halloween, halloween pumpkin | lit
-carrot | 0.45 | carrots, vegetables, cabbage
+carrot | 0.45 | carrots, vegetables
+cabbages | 0.35 | row of cabbages, cabbage patch, vegetable bed, vegetable garden, lettuce, cabbage | dye #6d9a5b close
 tomato | 0.3 | tomatoes
 honey jar | 0.45 | honey, jar of honey, honey pot, jam jar
 
@@ -409,9 +445,11 @@ witch's hat | 0.6 | wizard's hat, wizard hat
 pirate hat | 0.5 | tricorn
 jester's hat | 0.6 | fool's cap, jester
 dress | 0.9 | ball gown, gown, wedding dress, wedding
-baby clothes | 0.9 | washing line, clothes line, children's clothes
+baby clothes | 0.9 | children's clothes
 kimono | 0.8
 coat | 0.9 | jacket, overcoat, shirt
+washing line | 1.2 | drying washing, clothes line, washing, laundry line | close
+lion skin | 1.1 | lion's skin, animal skin, fur, pelt, hide, fur rug | close
 boot | 0.5 | boots, cowboy boots
 shoe | 0.3 | glass slipper, high heel, slipper, running shoe, shoes
 man's shoe | 0.22 | men's shoe, old shoe, leather shoe
@@ -427,10 +465,12 @@ open book | 0.5 | poem, poetry, story, bible
 spell book | 0.6 | book of spells, grimoire | lit
 scroll | 0.7 | parchment, manuscript, papyrus
 letter | 0.4 | envelope, mail, love letter
-stack of letters | 0.45 | letters, bundle of letters, pile of letters, love letters
+stack of letters | 0.45 | letters, bundle of letters, pile of letters, love letters, loose letters, envelopes | close
+heap of letters | 0.8 | mountain of letters, heap of envelopes, sacks of mail | close
 quill | 0.7 | ink, inkwell, pen, fountain pen, feather
 pencil | 0.6 | pencils
 newspaper | 0.5 | news
+newspapers | 0.45 | bundle of newspapers, stack of newspapers, pile of newspapers | close
 printing press | 1.5 | press, printer, gutenberg
 map | 0.6 | atlas, world map
 treasure map | 0.6
@@ -455,11 +495,12 @@ bagpipes | 0.8 | scotland
 drum | 0.6 | drums
 african drum | 0.7 | djembe
 bell | 0.6 | bells, church bell, gong
+old school bell | 0.5 | school bell, handbell, hand bell | close
 microphone | 0.8 | singer, singing
 music | 0.7 | notes, song, musical notes | air
 theatre masks | 0.7 | masks, drama, comedy, mask, masquerade, carnival mask
 african mask | 0.8 | tribal mask
-stage curtain | 1.7 | stage, curtain
+stage curtain | 2.2 | stage, curtain | dye #a8322d close
 puppet | 0.8 | marionette, pinocchio
 film camera | 0.9 | cinema, movie, film
 camera | 0.45 | photograph
@@ -474,6 +515,7 @@ garden fork | 1 | pitchfork, hayfork, hay fork
 scythe | 1.2 | sickle
 watering can | 0.4 | garden, gardening
 anvil | 0.6 | forge, blacksmith's anvil
+furnace | 1.4 | blast furnace, molten iron, foundry, smelter | lit close
 fishing rod | 0.9 | angling, fishing
 cogs | 0.7 | gears, clockwork, machine, engine, cog, gear
 horseshoe | 0.4 | luck, saddle
@@ -483,6 +525,7 @@ microscope | 0.7 | laboratory, biology
 x-ray machine | 1.4 | x-ray, x ray machine
 telescope | 1.2 | astronomy, observatory
 flask | 0.6 | chemistry, experiment, test tubes, laboratory glass
+lever box | 0.8 | experiment box, skinner box, box with a lever, switch box | close
 potion | 0.5 | magic potion, elixir | lit
 poison | 0.5 | poison bottle
 atom | 0.8 | physics, atoms, quantum, molecule, molecules | lit
@@ -523,11 +566,13 @@ crystal ball | 0.5 | fortune teller, prophecy | lit
 magic wand | 0.7 | wand, magic | lit
 wizard's staff | 1.3 | staff
 coffin | 1.2 | casket, funeral
+coffin on trestles | 0.9 | lying coffin, bier, coffin with flowers, closed coffin | close
 
 # Games and sport
 chess knight | 0.7 | chess, knight piece, chess king, king piece, checkmate, pawn, chess piece
 dice | 0.5 | die, gambling, chance
 roulette wheel | 0.45 | roulette, casino
+gaming table | 0.75 | roulette table, casino table | dye #2f6b4c close
 playing cards | 0.6 | cards, poker, card game
 teddy bear | 0.6 | teddy, toy bear
 doll | 0.6 | russian doll, matryoshka, dolls
