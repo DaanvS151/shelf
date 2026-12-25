@@ -174,6 +174,8 @@ who lives in Z".
 - Tell the one detail that somebody who has read it would tell at table: what was said, how many \
 there were, what was in his pocket. Don't make up gestures or weather to round a scene off: \
 what you add yourself is not in the book.
+- In each of the three somebody does or says something, in a quiet book as well. What goes on in \
+somebody's head can't be cut out of paper.
 - It sounds like the book: a funny one is told with a straight face, a frightening one quietly, a \
 sad one plainly.
 - Somebody who knows nothing about the book understands it at once. At most two new names in one \
