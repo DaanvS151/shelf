@@ -8,6 +8,7 @@ import { cut, type Ring } from './cut';
 import { dice } from './draw';
 import { Fall } from './falls';
 import { fold, openness, type Fold } from './fold';
+import { painted } from './ground';
 import { ATTRIBUTES, cornerOf, grainOf, MOST_PARTS, MOST_SHEETS, nothingYet, paper, shade, type Now } from './paper';
 import type { Card, Layer, Scene } from './scene';
 
@@ -247,7 +248,9 @@ export class Stage {
         const word = card.part ?? '';
         let part = parts.indexOf(word);
         if (part < 0) part = parts.length < MOST_PARTS ? parts.push(word) - 1 : 0;
-        const { left, right } = cut(card.shapes, card.thick);
+        // What stands out from a fold that comes towards you opens at the crease: there both halves are a little wider.
+        const gap = layer.way < 0 ? Math.max(0, card.lift ?? 0) / Math.tan(layer.wing) : 0;
+        const { left, right } = cut(card.shapes, card.thick, gap);
         for (const [side, half] of [left, right].entries()) {
           if (!half.length) continue;
           places.push(half);
@@ -297,130 +300,9 @@ export class Stage {
     return { scene, now, sheet, standing, parts, hops: parts.map(() => 0), pages, fall, all, kept };
   }
 
-  /** The page under it all: a border of plain paper, and the ground. */
+  /** The page under it all, as it is printed (ground.ts). */
   private painted(scene: Scene, side: 1 | -1, n: number, kept: Spread['kept']): Texture {
-    const { tall } = this.book;
-    const [w, h] = [512, Math.round(512 * tall)];
-    const canvas = document.createElement('canvas');
-    [canvas.width, canvas.height] = [w, h];
-    const pen = canvas.getContext('2d')!;
-    const { colour, far, drawn } = scene.ground;
-    pen.fillStyle = '#f3ead8';
-    pen.fillRect(0, 0, w, h);
-    const d = dice(`${n}${colour}${side}`);
-    pen.save();
-    // x from the spine outwards, on either page.
-    const edge = 26;
-    pen.beginPath();
-    pen.moveTo(0, edge);
-    pen.lineTo(w - edge, edge);
-    pen.lineTo(w - edge, h - edge);
-    pen.lineTo(0, h - edge);
-    pen.closePath();
-    pen.clip();
-    const wash = pen.createLinearGradient(0, 0, 0, h);
-    wash.addColorStop(0, far);
-    wash.addColorStop(0.75, colour);
-    pen.fillStyle = wash;
-    pen.fillRect(0, 0, w, h);
-    pen.lineCap = 'round';
-    const stroke = (light: boolean, a: number) => (pen.strokeStyle = light ? `rgba(255,250,235,${a})` : `rgba(20,20,40,${a})`);
-    if (drawn === 'waves' || drawn === 'sand' || drawn === 'snow')
-      for (let y = 40; y < h; y += drawn === 'waves' ? 26 : 38) {
-        stroke(drawn !== 'snow', drawn === 'waves' ? 0.28 : 0.16);
-        pen.lineWidth = drawn === 'waves' ? 3 : 5;
-        pen.beginPath();
-        const p = d() * 7;
-        for (let x = 0; x <= w; x += 8) pen.lineTo(x, y + Math.sin(x / (drawn === 'waves' ? 22 : 70) + p) * (drawn === 'waves' ? 5 : 8));
-        pen.stroke();
-      }
-    if (drawn === 'grass')
-      for (let k = 0; k < 260; k++) {
-        const [x, y] = [d() * w, d() * h];
-        stroke(d() < 0.5, 0.14);
-        pen.lineWidth = 3;
-        pen.beginPath();
-        pen.moveTo(x, y);
-        pen.lineTo(x + (d() - 0.5) * 10, y - 8 - d() * 12);
-        pen.stroke();
-      }
-    if (drawn === 'boards')
-      for (let x = 0; x < w; x += 58) {
-        stroke(false, 0.3);
-        pen.lineWidth = 3;
-        pen.beginPath();
-        pen.moveTo(x, 0);
-        pen.lineTo(x, h);
-        const y = d() * h;
-        pen.moveTo(x, y);
-        pen.lineTo(x + 58, y);
-        pen.stroke();
-      }
-    if (drawn === 'tiles')
-      for (let y = 0, row = 0; y < h; y += 72, row++)
-        for (let x = 0, col = 0; x < w; x += 72, col++) {
-          pen.fillStyle = (row + col) % 2 ? 'rgba(255,250,235,0.13)' : 'rgba(20,20,40,0.1)';
-          pen.fillRect(x + 1, y + 1, 70, 70);
-        }
-    if (drawn === 'stones')
-      for (let y = -10; y < h; y += 46)
-        for (let x = -d() * 60; x < w; ) {
-          const wide = 44 + d() * 62;
-          pen.fillStyle = `rgba(${d() < 0.5 ? '255,250,235' : '20,20,40'},${0.05 + d() * 0.1})`;
-          pen.beginPath();
-          pen.roundRect(x + 3, y + 3 + d() * 4, wide - 6, 38 - d() * 5, 13);
-          pen.fill();
-          x += wide;
-        }
-    if (drawn === 'path') {
-      // From the front it winds over both pages to where the land begins, narrower and narrower.
-      const steps = Array.from({ length: 41 }, (_, k) => {
-        const t = k / 40;
-        return { x: side * w * (0.42 * (1 - t) ** 1.2 * Math.cos(t * 5.2) + 0.03), y: h * (1 - t), half: 74 - 52 * t };
-      });
-      pen.fillStyle = 'rgba(255,240,205,0.5)';
-      pen.beginPath();
-      steps.forEach((s) => pen.lineTo(s.x - s.half, s.y));
-      steps.reverse().forEach((s) => pen.lineTo(s.x + s.half, s.y));
-      pen.fill();
-    }
-    for (const flat of scene.ground.flat ?? []) {
-      pen.fillStyle = flat.colour;
-      for (const { ring, holes = [] } of flat.shapes) {
-        pen.beginPath();
-        for (const one of [ring, ...holes]) {
-          one.forEach(([x, z], k) => (k ? pen.lineTo(side * x * w, h * (0.5 + z / tall)) : pen.moveTo(side * x * w, h * (0.5 + z / tall))));
-          pen.closePath();
-        }
-        pen.fill('evenodd');
-      }
-    }
-    const { rug } = scene.ground;
-    if (rug) {
-      // Half of it on either page, a rim round it and threads along it.
-      const [long, half, mid] = [w * rug.wide, h * 0.5 * rug.deep, h * (rug.at ?? 0.6)];
-      const outline = (less: number) => {
-        pen.beginPath();
-        if (rug.round) pen.ellipse(0, mid, long - less, half - less, 0, 0, 7);
-        else pen.rect(-long + less, mid - half + less, 2 * (long - less), 2 * (half - less));
-        pen.fill();
-      };
-      for (const [colour, less] of [[rug.edge, 0], [rug.colour, 12], [rug.edge, 26], [rug.colour, 31]] as const) {
-        pen.fillStyle = colour;
-        outline(less);
-      }
-      pen.clip();
-      for (let y = mid - half; y < mid + half; y += 7) {
-        stroke(d() < 0.5, 0.07);
-        pen.lineWidth = 2;
-        pen.beginPath();
-        pen.moveTo(0, y);
-        pen.lineTo(long, y);
-        pen.stroke();
-      }
-    }
-    pen.restore();
-    const map = this.keep(new CanvasTexture(canvas), kept);
+    const map = this.keep(new CanvasTexture(painted(scene, side, this.book.tall, `${n}`)), kept);
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = 8;
     map.flipY = side > 0; // the left page was turned over
