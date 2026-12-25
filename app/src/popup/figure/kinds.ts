@@ -64,7 +64,7 @@ export const KINDS: Record<string, Kind> = {
   'old woman': { age: 'old', her: true, wears: ['long dress', 'blouse', 'apron'], looks: [['low bun', 'bun', 'pinned up hair'], ['white hair', 'grey hair'], ['', 'shawl', 'glasses', 'shawl']], holds: ['', '', 'basket', 'walking stick'], also: ['grandmother', 'grandma', 'granny', 'ouma', 'crone', 'old lady'] },
   gentleman: { age: 'grown', wears: ['frock coat'], looks: [['parted hair', 'curls', 'short hair'], ['sideburns', 'moustache', '', 'pointed beard'], ['top hat', '', '', 'bowler hat']], holds: ['', '', 'walking stick'], colour: 'black', also: ['sir', 'lord', 'count', 'duke', 'baron', 'rich man', 'banker', 'nobleman', 'victorian man', 'dandy'] },
   lady: { age: 'grown', her: true, wears: ['long dress', 'gown'], looks: [['pinned up hair', 'bun', 'low bun', 'curls'], ['', 'flowered hat', '']], holds: ['', '', '', 'umbrella'], colour: 'purple', also: ['countess', 'duchess', 'baroness', 'noblewoman', 'victorian woman', 'gentlewoman', 'miss'] },
-  soldier: { age: 'grown', wears: ['uniform'], looks: [['short hair'], ['helmet', 'peaked cap', 'helmet']], holds: ['gun', 'gun', ''], colour: 'green', also: ['private', 'trooper', 'infantryman', 'fighter', 'recruit', 'corporal', 'rebel', 'guard', 'cavalry', 'cavalryman', 'hussar', 'dragoon'] },
+  soldier: { age: 'grown', wears: ['uniform'], looks: [['short hair'], ['helmet', 'peaked cap', 'helmet']], holds: [''], colour: 'green', also: ['private', 'trooper', 'infantryman', 'fighter', 'recruit', 'corporal', 'rebel', 'guard', 'cavalry', 'cavalryman', 'hussar', 'dragoon'] },
   doctor: { age: 'grown', wears: ['white coat'], looks: [HIS_HAIR, ['', 'glasses', 'moustache']], holds: ['', 'bag'], colour: 'blue', other: { looks: [WORK_HAIR, ['', 'glasses']] }, also: ['physician', 'surgeon', 'medic', 'dentist', 'psychiatrist', 'vet', 'healer', 'dr watson'] },
   nurse: { age: 'grown', her: true, wears: ['apron'], looks: [WORK_HAIR, ['nurse’s cap']], holds: ['', 'tray', ''], colour: 'blue', other: { wears: ['white coat'], looks: [HIS_HAIR] }, also: ['sister of mercy', 'midwife', 'matron', 'ward sister', 'carer'] },
   teacher: { age: 'grown', her: true, wears: ['skirt suit', 'blouse', 'long dress'], looks: [['bun', 'pinned up hair', 'low bun', 'bob'], ['', 'glasses']], holds: ['book', 'book', 'open book', ''], colour: 'red', other: { wears: ['suit', 'waistcoat'], looks: [['parted hair', 'balding', 'short hair'], ['glasses', '', 'moustache']] }, also: ['governess', 'schoolmistress', 'schoolmaster', 'librarian', 'lecturer', 'schoolteacher', 'tutor', 'headmaster', 'headmistress', 'reader', 'bookworm', 'person reading', 'young woman reading', 'bibliophile', 'scholar with a book'] },
@@ -89,7 +89,7 @@ export const KINDS: Record<string, Kind> = {
   sailor: { age: 'grown', wears: ['sailor suit', 'sailor suit', 'jersey'], looks: [HIS_HAIR, ['sailor’s cap'], ['', '', 'beard', '']], holds: ['', 'rope', '', 'sack'], colour: 'blue', other: { looks: [WORK_HAIR, ['sailor’s cap']] }, also: ['seaman', 'mariner', 'deckhand', 'crew', 'fisherman', 'navy man', 'sailors', 'whaler', 'boatman', 'ferryman'] },
   captain: { age: 'grown', wears: ['captain’s coat'], looks: [['short hair', 'balding'], ['beard', 'beard', 'sideburns'], ['peaked cap'], ['', 'white hair', 'grey hair']], holds: ['telescope', '', 'pipe'], colour: 'blue', other: { looks: [WORK_HAIR, ['peaked cap']] }, also: ['sea captain', 'skipper', 'admiral', 'first mate', 'navigator', 'old sailor', 'explorer'] },
   pilot: { age: 'grown', wears: ['flying jacket'], looks: [['short hair', 'parted hair'], ['flying helmet', 'flying helmet', 'peaked cap'], ['', 'scarf', 'moustache']], holds: ['', '', 'map'], colour: 'brown', other: { looks: [WORK_HAIR, ['flying helmet'], ['', 'scarf']] }, also: ['airman', 'aviator', 'flyer', 'flight captain', 'fighter pilot'] },
-  officer: { feels: 'stern', age: 'grown', high: 1.02, wears: ['officer'], looks: [['short hair', 'parted hair'], ['peaked cap'], ['moustache', '', 'moustache']], holds: ['', '', 'map', 'walking stick'], colour: 'brown', other: { looks: [WORK_HAIR, ['peaked cap']] }, also: ['general', 'colonel', 'major', 'lieutenant', 'commander', 'commandant', 'military man'] },
+  officer: { feels: 'stern', age: 'grown', high: 1.02, wears: ['officer'], looks: [['short hair', 'parted hair'], ['peaked cap'], ['moustache', '', 'moustache']], holds: [''], colour: 'brown', other: { looks: [WORK_HAIR, ['peaked cap']] }, also: ['general', 'colonel', 'major', 'lieutenant', 'commander', 'commandant', 'military man'] },
   hunter: { age: 'grown', wears: ['tunic'], looks: [HIS_HAIR, ['feathered cap', 'felt hat', 'fur hat'].filter((h) => h in HATS), ['beard', 'moustache', '']], holds: ['gun', 'gun', 'bow'], colour: 'green', other: { looks: [['ponytail', 'plaits'], ['felt hat', '']] }, also: ['woodsman', 'huntsman', 'gamekeeper', 'forester', 'trapper', 'poacher', 'marksman', 'ranger of the woods', 'ranger'] },
   cowboy: { age: 'grown', wears: ['chaps'], looks: [['short hair', 'tousled hair'], ['cowboy hat'], ['moustache', '', 'sideburns']], holds: ['', 'rope', 'gun', ''], does: ['hands on hips', 'standing', 'walking', 'waiting'], colour: 'blue', other: { looks: [['plaits', 'ponytail', 'long hair'], ['cowboy hat']] }, also: ['rancher', 'sheriff', 'gunslinger', 'outlaw of the west', 'cattleman', 'gaucho', 'ranger of the plains', 'wild west'] },
   athlete: { age: 'grown', wears: ['running kit'], looks: [['short hair', 'curls', 'afro'], ['thin', '']], does: ['running', 'running', 'standing', 'hands on hips'], colour: 'red', other: { looks: [['ponytail', 'bob', 'bun'], ['thin', '']] }, also: ['runner', 'sportsman', 'sportswoman', 'footballer', 'sprinter', 'jogger', 'marathon runner', 'champion', 'player of games'] },
@@ -108,6 +108,20 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
   'victorian crowd': ['ladies and gentlemen', 'crowd in victorian clothes', 'theatre audience', 'party guests'],
   romans: ['greeks', 'senators', 'athenians'],
   soldiers: ['army', 'troops', 'platoon', 'regiment', 'soldiers marching'],
+  'indian crowd': ['crowd in india', 'people of india', 'indians', 'indian villagers'],
+  'african crowd': ['crowd in africa', 'people of africa', 'african villagers', 'africans'],
+  'men at arms': ['men-at-arms', 'guards with spears', 'soldiers of the king', 'spearmen', 'castle guards'],
+  redcoats: ['british soldiers of long ago', 'soldiers of long ago', 'redcoat soldiers', 'napoleonic soldiers'],
+  monks: ['group of monks', 'friars', 'procession of monks'],
+  dancers: ['ballet', 'ballerinas', 'corps de ballet', 'ballet dancers'],
+  'football team': ['footballers', 'football players', 'soccer team', 'soccer players', 'team of footballers'],
+  'two walking arm in arm': ['couple arm in arm', 'couple walking arm in arm', 'couple out walking'],
+  'two in a carriage': ['couple in a carriage', 'people in a carriage', 'two people in a carriage'],
+  'two on horseback': ['couple on horseback', 'two on one horse', 'two people on horseback', 'two riders'],
+  'adult and child': ['man and boy', 'father and son', 'man with a boy', 'grown-up and child', 'father with child', 'adult with child'],
+  'man and girl': ['father and daughter', 'man with a girl'],
+  'woman and boy': ['mother and son', 'woman with a boy'],
+  'woman and girl': ['woman with a girl'],
   couple: ['lovers', 'man and woman', 'married couple', 'two people', 'bride and groom', 'husband and wife', 'newlyweds', 'family', 'friends', 'parents'],
   'embracing couple': ['couple embracing', 'lovers embracing', 'embrace', 'hug', 'two people embracing', 'kissing couple', 'reunion'],
   'one holding up another': ['wounded man with a helper', 'wounded soldier with a comrade', 'helping the wounded', 'two comrades', 'comrades'],
@@ -120,7 +134,7 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
 };
 
 /** What only she has, and what only he has. */
-const HERS = /^(dress|long dress|gown|blouse|sari|skirt suit|tutu|bob|bun|low bun|plaits|pinned up hair|loose hair|bonnet|headscarf|flowered hat|hair ribbon|tiara|nurse’s cap|maid’s cap|wedding dress|bridal veil|pregnant)$/;
+const HERS = /^(dress|long dress|gown|blouse|sari|skirt suit|tutu|bob|bun|low bun|plaits|pinned up hair|loose hair|bonnet|headscarf|flowered hat|hair ribbon|tiara|nurse’s cap|maid’s cap|wedding dress|bridal veil|pregnant|wrap dress|headwrap)$/;
 const HIS = /^(moustache|beard|long beard|pointed beard|sideburns|balding|bald|side curls|braces|frock coat)$/;
 /** Who that is, looking like this: a teacher with a moustache is a man. */
 export function kindOf(name: string, looks: string[]): Kind {

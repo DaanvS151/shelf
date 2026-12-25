@@ -799,20 +799,20 @@ export const wristHand = (p: Pen, b: Body, it: Arm, near: boolean, kind = b.pose
 
 /** What lies over the chest and the hips follows the body: whoever is stout has a belly in it, and whoever sits on their heels a round behind. */
 function follow(p: Pen, { chest, build, her, legs, pose }: Body, from: number, skirt: boolean, belly = 0): void {
-  const much = Math.max(0, build.stout - 0.15);
+  const much = Math.max(0, build.stout - 0.15) * (build.stout > 0.6 ? 1.5 : 1);
   const low = !skirt && !pose.seat && Math.min(legs[0].bend[0], legs[1].bend[0]) > 80;
   if (!much && !low && !belly) return;
   const [c, s] = [Math.cos(((chest.rot ?? 0) * Math.PI) / 180), Math.sin(((chest.rot ?? 0) * Math.PI) / 180)];
   const w = chest.wide ?? 1;
   const soft = (t: number) => { const f = Math.max(0, Math.min(1, t)); return f * f * (3 - 2 * f); };
-  const [front, rear] = her ? [25, 14] : [38, 7];
+  const [front, rear] = her ? [38, 28] : [38, 16];
   const push = ([x, y]: readonly [number, number]): readonly [number, number] => {
     const [dx, dy] = [x - chest.x!, y - chest.y!];
     const [u, v] = [(dx * c + dy * s) / w, dy * c - dx * s];
     const bump = v < 140 ? soft((v - 24) / 116) : 1 - 0.85 * soft((v - 140) / 130);
     const out = much * bump * (u > -8 ? front * soft((u + 8) / 58) : -rear * soft((-u - 8) / 40)) + (low && u < 0 ? 20 * soft((v - 110) / 110) * soft(-u / 50) : 0);
-    // It begins under the breast and is roundest just below the waist.
-    if (belly && u > -10) { const round = v < 152 ? soft((v - 42) / 110) : 1 - soft((v - 152) / 140); return [x + belly * 44 * round * soft((u + 10) / 34) * c + out * c, y + belly * 44 * round * soft((u + 10) / 34) * s + out * s]; }
+// It begins under the breast and is roundest just below the waist.
+    if (belly && u > -20) { const round = v < 126 ? soft((v - 48) / 78) ** 0.85 : 1 - soft((v - 132) / 104); const far = belly * 76 * round * soft((u + 20) / 46); return [x + far * c + out * c, y + far * s + out * s]; }
     const up = low && u < 0 ? -12 * soft((v - 120) / 90) * soft(-u / 50) : 0;
     return [x + out * c - up * s, y + out * s + up * c];
   };
@@ -874,7 +874,7 @@ function folded(p: Pen, b: Body, { of = 'main', folds, slit, print = b.print, to
 
 export function torso(p: Pen, b: Body, asked: Outfit): (t: number, across: number) => Point {
   const o = hisOwn(b, asked);
-  const hidden = b.pose.seat === 'bed' || b.pose.seat === 'sea'; // the blanket or the water is over it
+  const hidden = b.pose.seat === 'bed' || b.pose.seat === 'sea' || b.pose.sunk; // the blanket or the water is over it
   const skirt = hidden ? undefined : o.skirt;
   const before = p.pieces.length;
   const him = b;

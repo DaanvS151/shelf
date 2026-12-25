@@ -119,7 +119,7 @@ export function shady(q: Joint[], much = 0.36, other = false): Knot[] {
 }
 
 /** Which paper it is cut from: a part of the person, or a colour of its own. `other` is a colour that goes with the main one, for a jester. */
-type Dye = 'blush' | 'lip' | 'shade' | 'sheen' | 'white' | 'brow' | 'rim' | 'lock' | 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light';
+type Dye = 'cross' | 'blush' | 'lip' | 'shade' | 'sheen' | 'white' | 'brow' | 'rim' | 'lock' | 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light';
 /** With a minus behind it a tone deeper, for the side in the shadow; with two of them deeper still, for what is behind; with a plus a tone lighter. */
 export type Paper = Dye | `${Dye}-` | `${Dye}--` | `${Dye}+` | `#${string}`;
 /** The same paper in the shadow. */
@@ -230,7 +230,15 @@ function covered({ ring, holes = [] }: Piece, g: Grid): number[] {
 
 export interface Leaf {
   of: Paper | 'back';
+  /** How many sheets it lies on: what doesn't touch lies equally high, so a hat is close to the face under it and throws only a small shadow. */
+  up: number;
   shapes: Outline[];
+}
+/** The edge that scissors leave round these, as a piece of its own: for somebody in front of leaves or of a dark room. */
+export function edged(pieces: Piece[], of: Paper): Piece[] {
+  const [box, pad] = [boxOf(pieces), EDGE + GAP + CELL * 3];
+  const g: Grid = { x: box.left - pad, y: box.top - pad, wide: Math.ceil((box.right - box.left + pad * 2) / CELL), high: Math.ceil((box.bottom - box.top + pad * 2) / CELL) };
+  return around(pieces, pieces.map((p) => covered(p, g)), g).map(({ ring, holes }) => ({ of, ring, holes: holes && [...holes] }));
 }
 /** As few sheets as it can be done with: what doesn't touch anything in between moves to a sheet of its own colour. Behind it all one sheet that sticks out a little. */
 export function sheetsOf(pieces: Piece[]): Leaf[] {
@@ -270,6 +278,7 @@ export function sheetsOf(pieces: Piece[]): Leaf[] {
     return now;
   };
   const sheets: Leaf[] = [];
+  const under = new Uint8Array(pieces.length);
   for (let left = pieces.length; left > 0; ) {
     // First a colour that is finished with it; otherwise the one that sets most of the others free.
     let [best, most, of]: [number[], number, Paper | undefined] = [[], -1, undefined];
@@ -289,9 +298,12 @@ export function sheetsOf(pieces: Piece[]): Leaf[] {
     const rest = colours.get(of!)!.filter((n) => !done[n]);
     if (rest.length) colours.set(of!, rest);
     else colours.delete(of!);
-    sheets.push({ of: of!, shapes: best.map((n) => ({ ring: pieces[n].ring, holes: pieces[n].holes })) });
+    const up = 1 + Math.max(...best.map((n) => under[n]));
+    for (const n of best) for (const m of on[n]) if (up > under[m]) under[m] = up;
+    // A hair more for each, where they only just touch.
+    sheets.push({ of: of!, up: up + sheets.length * 0.02, shapes: best.map((n) => ({ ring: pieces[n].ring, holes: pieces[n].holes })) });
   }
-  return [{ of: 'back', shapes: around(pieces, lists, g) }, ...sheets];
+  return [{ of: 'back', up: 0, shapes: around(pieces, lists, g) }, ...sheets];
 }
 
 /** Writes down in every square near the line how far away it is (squared), if that is less than what stands there. */
