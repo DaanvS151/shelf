@@ -119,7 +119,7 @@ export function shady(q: Joint[], much = 0.36, other = false): Knot[] {
 }
 
 /** Which paper it is cut from: a part of the person, or a colour of its own. `other` is a colour that goes with the main one, for a jester. */
-type Dye = 'blush' | 'lip' | 'shade' | 'sheen' | 'white' | 'brow' | 'rim' | 'lock' | 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light';
+type Dye = 'cross' | 'blush' | 'lip' | 'shade' | 'sheen' | 'white' | 'brow' | 'rim' | 'lock' | 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light';
 /** With a minus behind it a tone deeper, for the side in the shadow; with two of them deeper still, for what is behind; with a plus a tone lighter. */
 export type Paper = Dye | `${Dye}-` | `${Dye}--` | `${Dye}+` | `#${string}`;
 /** The same paper in the shadow. */

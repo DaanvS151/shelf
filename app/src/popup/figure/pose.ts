@@ -67,6 +67,8 @@ export interface Pose {
   own?: boolean;
   /** What hangs from the hand does so on the near side, or the legs hide it. */
   low?: boolean;
+  /** How the near arm goes with something that hangs from it. */
+  carries?: Bend;
   /** No hand left for anything else. */
   full?: boolean;
   /** Both hands on a long tool that works on the ground. */
@@ -92,7 +94,7 @@ const DRAGGED: Pose = { feels: 'asleep', lean: 34, head: -18, near: [148, 146], 
 export const POSES: Record<string, Pose> = {
   standing: { lean: -1, head: 1, near: [-13, 5], far: [21, 34], legs: STAND, plain: true },
   waiting: { lean: -3, head: 5, near: [-36, 44], far: [16, 26], legs: STAND, hands: ['fist', 'open'], plain: true },
-  walking: { lean: 4, near: [-28, -10], far: [28, 48], legs: STRIDE, plain: true },
+  walking: { lean: 4, near: [-28, -10], far: [28, 48], legs: STRIDE, low: true, carries: [24, 36], plain: true },
   running: { lean: 17, head: -10, near: [-64, 24], far: [42, 132], legs: [[-27, -90], [59, 2]], hands: ['fist', 'fist'], up: 12, low: true },
   jumping: { feels: 'glad', lean: 4, head: -10, near: [-118, -150], far: [128, 160], legs: [[-34, -88], [70, -10]], up: 60, own: true },
   dancing: { feels: 'glad', lean: -5, head: 8, near: [-70, -98], far: [108, 168], legs: [[-38, -58], [6, -1]], hands: ['open', 'open'], up: 0, own: true },
@@ -116,7 +118,7 @@ export const POSES: Record<string, Pose> = {
   pointing: { lean: -3, head: 3, near: [-38, 46], far: [86, 91], legs: STAND, hands: ['fist', 'point'], busy: true, hand: 'near' },
   waving: { feels: 'glad', lean: -3, head: 2, near: [-13, 5], far: [124, 174], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
   'arms up': { lean: -3, head: -12, near: [-142, -170], far: [146, 170], legs: WIDE, own: true },
-  'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true },
+  'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },
   'arms crossed': { feels: 'stern', lean: -4, head: 4, near: [6, 100], far: [18, -76], legs: STAND, hands: ['fist', 'fist'], busy: true, plain: true },
   'hands on hips': { lean: -2, head: 2, near: [-46, 46], far: [48, -42], legs: WIDE, hands: ['fist', 'fist'], plain: true },
   'hands behind the back': { lean: -3, head: 4, near: [-30, 34], far: [4, -52], legs: STAND, hands: ['fist', 'fist'], away: true, plain: true },

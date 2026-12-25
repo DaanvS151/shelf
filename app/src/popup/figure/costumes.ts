@@ -1,7 +1,7 @@
 /** Clothes of long ago and far away: armour, a toga, a kimono, the robe of a king. As in clothes.ts. */
 import { armLimb, beyond, legLimb, limb, type Arm, type Body, type Leg, type Point } from './body';
 import { bodice, footAt, jacket, shade, trunk, type Outfit } from './clothes';
-import { dim, shady, type Joint, type Knot, type Paper, type Pen, type Shape } from './shape';
+import { dim, lit, shady, type Joint, type Knot, type Paper, type Pen, type Shape } from './shape';
 
 const STEEL: Paper = '#c6ccd1';
 const IRON: Paper = '#9aa3ab';
@@ -68,6 +68,23 @@ const bone = ([ax, ay]: Point, [bx, by]: Point, wide: number): Knot[] => {
 const both = ([a, b]: [Leg, Leg]): Leg => { const m = (p: Point, q: Point): Point => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; return { hip: m(a.hip, b.hip), knee: m(a.knee, b.knee), ankle: m(a.ankle, b.ankle), bend: [(a.bend[0] + b.bend[0]) / 2, (a.bend[1] + b.bend[1]) / 2] }; };
 /** The fin at the end of the tail of a fish: 0,0 is where it begins, and it goes down. */
 const fin = (p: Pen) => void p.add('second', '-9,-14! -16,10 -40,40 -78,60! -48,72 -18,62 0,46! 18,62 46,72 78,58! 42,40 16,10 9,-14!').line('main', '-5,4,2 -20,36,4 -50,58,2', '5,4,2 20,36,4 50,57,2', '0,6,2 0,36,3');
+
+/** Steel round the arms and the legs. */
+const PLATED = {
+  legs: 'trousers', legOf: STEEL, shoeOf: STEEL, gloves: STEEL,
+  skirt: { long: 0.33, flare: [26, 38] },
+  over: (p, b) => {
+    p.at(b.chest, (q) => { const w = b.her ? 29 : 51; const y = b.her ? 116 : 138; q.add('dark', `${-w},${y}! 0,${y + 7} ${w},${y}! ${w + 1},${y + 14}! 0,${y + 21} ${-w - 1},${y + 14}!`).add(GOLD, `-3,${y + 4}! 14,${y + 3}! 14,${y + 21}! -3,${y + 22}!`); });
+    joints(p, b, (q) => q.line(IRON, '-20,-15,4 0,-20,4 21,-15,4', '-19,20,4 0,16,4 19,20,4').add('light', '2,-15 18,-8 20,4 8,16 -10,14 -17,0 -12,-12'));
+  },
+  plate: (p, b, arm) => {
+    const [x, y] = arm.elbow;
+    p.add(IRON, limb(armLimb(arm, [30, 30, 34].map((w) => w * b.build.thick) as [number, number, number], 1, 0.86), 'both')).at({ x, y, size: b.build.thick }, (q) => q.dots(IRON, 20, [0, 0]));
+    upper(p, arm, b.build.thick, (q) => q.add(IRON, '-29,-2! -26,24! -28,44! 0,52 27,44! 25,24! 29,-2!').add(STEEL, '-22,-18! 0,-30 20,-20 28,2 25,24! 0,31 -26,24! -29,2'));
+    p.at({ x, y, size: b.build.thick }, (q) => q.dots(STEEL, 13, [0, 0]));
+  },
+  sleeve: { of: STEEL, edge: IRON, wide: [36, 32, 26] },
+} satisfies Partial<Outfit>;
 
 export const COSTUMES = {
   /** A jester: every half of him in the other colour. */
@@ -297,26 +314,38 @@ export const COSTUMES = {
     },
     sleeve: { wide: [38, 42, 40], edge: 'second' },
   },
-  /** A coat of steel under a coloured one with a cross. */
+  /** Of steel all over: the breast in two plates with a ridge, and a coloured coat under it. */
   armour: {
-    legs: 'trousers', legOf: STEEL, shoeOf: STEEL, gloves: STEEL,
+    ...PLATED,
+    chest: (p, b) => {
+      bodice(p, b, STEEL, waist(b), 0, null);
+      p.add(IRON, '-24,-10! 0,-4 22,-11! 34,8 2,26 -34,8!').add('main', '-19,-12! 0,-7 17,-13! 24,2 1,14 -24,2!');
+      p.at({ wide: b.her ? 0.76 : 1 }, (q) => {
+        q.add(lit(STEEL), '-46,20! -20,30 6,34! 12,72 6,112! -20,108 -44,92! -52,56').add(IRON, '4,33! 12,32! 18,72 12,113! 4,113! 10,72').line(IRON, '-50,96,3 -20,111,4 6,116,4 36,110,4 52,98,3', '-52,116,3 0,130,4 50,117,3');
+        q.dots('light', 3.6, [-42, 34], [-46, 84], [42, 36], [44, 86]).fold('light', '-34,34,2 -40,56,5 -36,82,2');
+      });
+    },
+  },
+  /** A coloured coat over the steel, with the arms of a house on it. */
+  'knight’s coat': {
+    ...PLATED,
     chest: (p, b) => {
       bodice(p, b, 'main', waist(b), 0, null);
       p.add(IRON, '-24,-10! 0,-4 22,-11! 34,8 2,26 -34,8!');
-      p.at({ wide: b.her ? 0.78 : 1 }, (q) => q.add('light', '0,38! 16,38! 16,60! 40,60! 40,75! 16,75! 16,122! 0,122! 0,75! -24,75! -24,60! 0,60!'));
+      p.at({ wide: b.her ? 0.78 : 1 }, (q) => {
+        q.add('light', '-50,104! 4,58! 52,102! 52,124! 4,80! -50,126!');
+        for (const [x, y, k] of [[-26, 54, 1], [32, 52, 1], [4, 116, 1.1]] as const) q.at({ x, y, size: k }, (r) => r.add('light', '0,-13! 4,-4! 13,-4! 6,2! 9,11! 0,6! -9,11! -6,2! -13,-4! -4,-4!'));
+      });
     },
-    skirt: { long: 0.33, flare: [26, 38] },
-    over: (p, b) => {
-      p.at(b.chest, (q) => { const w = b.her ? 29 : 51; const y = b.her ? 116 : 138; q.add('dark', `${-w},${y}! 0,${y + 7} ${w},${y}! ${w + 1},${y + 14}! 0,${y + 21} ${-w - 1},${y + 14}!`).add(GOLD, `-3,${y + 4}! 14,${y + 3}! 14,${y + 21}! -3,${y + 22}!`); });
-      joints(p, b, (q) => q.line(IRON, '-20,-15,4 0,-20,4 21,-15,4', '-19,20,4 0,16,4 19,20,4').add('light', '2,-15 18,-8 20,4 8,16 -10,14 -17,0 -12,-12'));
+  },
+  /** With the cross of who goes on a crusade. */
+  'crusader’s coat': {
+    ...PLATED,
+    chest: (p, b) => {
+      bodice(p, b, 'main', waist(b), 0, null);
+      p.add(IRON, '-24,-10! 0,-4 22,-11! 34,8 2,26 -34,8!');
+      p.at({ wide: b.her ? 0.78 : 1 }, (q) => q.add('cross', '0,38! 16,38! 16,60! 40,60! 40,75! 16,75! 16,122! 0,122! 0,75! -24,75! -24,60! 0,60!'));
     },
-    plate: (p, b, arm) => {
-      const [x, y] = arm.elbow;
-      p.add(IRON, limb(armLimb(arm, [30, 30, 34].map((w) => w * b.build.thick) as [number, number, number], 1, 0.86), 'both')).at({ x, y, size: b.build.thick }, (q) => q.dots(IRON, 20, [0, 0]));
-      upper(p, arm, b.build.thick, (q) => q.add(IRON, '-29,-2! -26,24! -28,44! 0,52 27,44! 25,24! 29,-2!').add(STEEL, '-22,-18! 0,-30 20,-20 28,2 25,24! 0,31 -26,24! -29,2'));
-      p.at({ x, y, size: b.build.thick }, (q) => q.dots(STEEL, 13, [0, 0]));
-    },
-    sleeve: { of: STEEL, edge: IRON, wide: [36, 32, 26] },
   },
   /** Bands of steel over a red tunic, and strips of leather over the skirt. */
   'roman armour': {
