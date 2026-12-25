@@ -24,7 +24,7 @@ import * as looks from './looks';
 import { inTheClub, type ClubAsked } from './club';
 import { theirTaste } from './taste';
 import { ask, type Prompts } from './librarian';
-import { again, arrived, ask as askFor, full, keepPicture, lists, open, pictureData, stock } from './packs';
+import { again, arrived, ask as askFor, askAhead, full, keepPicture, lists, open, pictureData, stock } from './packs';
 import { build, Scans, type NewPlace, type OpenScan, type PastScan } from './scan';
 import { joined } from './newer';
 import { candidate, found, Refusal, Shelf, type Raw } from './shelf';
@@ -100,6 +100,8 @@ async function start(): Promise<Front> {
   // It was published by one of them and is opened by others too. Whoever this is hasn't said so yet.
   base.people = base.people.map((p) => (p.id === base.me ? { ...p, name: '' } : p));
   await views;
+  // The first pictures for the lists come while the phone draws the first screen. An older copy hasn't got them, and then nothing is lost.
+  for (const n of [0, 1]) askAhead(`./data/small-${n}.bin`);
   let quiet = true;
   let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];

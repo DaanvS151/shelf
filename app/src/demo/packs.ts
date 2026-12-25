@@ -35,6 +35,11 @@ export async function ask(url: string): Promise<Response> {
   delete early?.[url];
   return (await coming) ?? fetch(url);
 }
+/** Asks for it now, for whoever opens it in a moment. */
+export function askAhead(url: string) {
+  const page = globalThis as { early?: Record<string, Promise<Response | undefined>> };
+  (page.early ??= {})[url] = fetch(url).catch(() => undefined);
+}
 
 const pictures = new Map<string, Kept>();
 const behind = new Map<string, string>(); // address to name
@@ -122,7 +127,7 @@ const EVERY = 1200; // ms from one time that what has come is shown to the next,
  */
 export async function lists(names: string[], some: () => void): Promise<void> {
   const left = [...names];
-  let told = performance.now();
+  let told = performance.now() - EVERY / 2; // the first two are on their way already
   let timer: ReturnType<typeof setTimeout> | undefined;
   const more = () => (timer ??= setTimeout(() => ((timer = undefined), (told = performance.now()), some()), told + EVERY - performance.now()));
   const fetchSome = async () => {
@@ -137,21 +142,24 @@ export async function lists(names: string[], some: () => void): Promise<void> {
   listed();
 }
 
-/** The full picture for a screen, which may be there before it is known where to find it. `soon`: only once the line is free. True when there is something new to see. */
-export async function sharp(name: string, soon = false): Promise<boolean> {
-  await Promise.all([known, soon && quiet]);
-  const coming = full(name);
+/** `first`: before the pictures for the lists. `along`: together with those, as it is one of many and the others may not be here at all. `later`: only once the line is free. */
+export type When = 'first' | 'along' | 'later';
+/** The full picture for a screen, which may be there before it is known where to find it. True when there is something new to see. */
+export async function sharp(name: string, when: When = 'first'): Promise<boolean> {
+  await Promise.all([known, when === 'later' && quiet]);
+  const coming = full(name, when === 'first');
   await coming;
   return Boolean(coming);
 }
 
 /** Fetches the full picture, when only a small one is here. */
-export function full(name: string): Promise<void> | undefined {
+export function full(name: string, first = true): Promise<void> | undefined {
   const n = apart.get(name);
   if (n === undefined) return undefined;
   const known = whole.get(n);
-  if (known) return known;
-  const coming = goesFirst(open(`./data/full-${n}.bin`, { full: true })).then(
+  if (known) return first ? goesFirst(known) : known;
+  const work = open(`./data/full-${n}.bin`, { full: true });
+  const coming = (first ? goesFirst(work) : work).then(
     () => apart.forEach((pack, one) => pack === n && apart.delete(one)),
     () => void whole.delete(n), // the small one stays, and the next look asks again
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { goesFirst, quiet, sharp } from '../demo/packs';
+import { goesFirst, quiet, sharp, type When } from '../demo/packs';
 
 const PREVIEW = import.meta.env.MODE === 'demo';
 
@@ -12,18 +12,18 @@ export const whenQuiet = (): Promise<void> => (PREVIEW ? quiet : Promise.resolve
 export const hurry = <T>(work: Promise<T>): Promise<T> => (PREVIEW ? goesFirst(work) : work);
 
 /**
- * In the preview the full pictures come when they are looked at, or when the line is free for those that are `further` down
- * the page; the number changes when these have come. The real app asks its server for the right size at once.
+ * In the preview the full pictures come when they are looked at, `when` that suits the others;
+ * the number changes when these have come. The real app asks its server for the right size at once.
  */
-export function useSharp(size: number, names: (string | undefined)[], further = false): number {
+export function useSharp(size: number, names: (string | undefined)[], when: When = 'first'): number {
   const [come, again] = useState(0);
   const wanted = PREVIEW && size >= LARGE ? names.filter(Boolean).join() : '';
   useEffect(() => {
     let on = true;
-    for (const name of wanted.split(',')) if (name) void sharp(name, further).then((fresh) => on && fresh && again((n) => n + 1));
+    for (const name of wanted.split(',')) if (name) void sharp(name, when).then((fresh) => on && fresh && again((n) => n + 1));
     return () => {
       on = false;
     };
-  }, [wanted, further]);
+  }, [wanted, when]);
   return come;
 }

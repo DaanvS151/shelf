@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { picture } from '../api';
-import { ask, dataAt, full, keepPicture, open, pictureData, pictureUrl, stock } from './packs';
+import { ask, askAhead, dataAt, full, keepPicture, open, pictureData, pictureUrl, stock } from './packs';
 
 /** A pack as backend preview.py writes it: the length of the index, the index, the pictures one after another. */
 function pack(pictures: Record<string, [bytes: number[], type: string]>): ArrayBuffer {
@@ -86,7 +86,9 @@ describe('the pictures of the preview', () => {
     expect(await (await ask('./a')).text()).toBe('early');
     expect(await (await ask('./a')).text()).toBe('asked again');
     expect(await (await ask('./b')).text()).toBe('asked again');
-    expect(asked).toEqual(['./a', './b']);
+    askAhead('./c');
+    expect(await (await ask('./c')).text()).toBe('asked again');
+    expect(asked).toEqual(['./a', './b', './c']);
   });
 
   it('for the lists make way for what somebody opens; what is further down the page waits for them', async () => {
@@ -98,7 +100,7 @@ describe('the pictures of the preview', () => {
     const all = fresh.lists(['small-0', 'small-1', 'small-2', 'small-3'], () => {});
     await vi.waitFor(() => expect(asked).toEqual(['./data/small-0.bin', './data/small-1.bin']));
     fresh.stock({ near: 1, far: 2 });
-    const [near, far] = [fresh.sharp('near'), fresh.sharp('far', true)];
+    const [near, far] = [fresh.sharp('near'), fresh.sharp('far', 'later')];
     await vi.waitFor(() => expect(asked.at(-1)).toBe('./data/full-1.bin'));
     answers[0]();
     answers[1]();
@@ -113,6 +115,26 @@ describe('the pictures of the preview', () => {
     answers.at(-1)!();
     expect(await far).toBe(true);
     expect(await fresh.sharp('nobody knows it')).toBe(false);
+  });
+
+  it('for the lists don’t wait for the sharp ones of a shelf that somebody passes, unless one of those is opened', async () => {
+    vi.resetModules();
+    const fresh = await import('./packs');
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      if (url.includes('full')) await new Promise(() => {});
+      return new Response(pack({ [url]: [[1], 'image/webp'] }));
+    });
+    fresh.stock({ spine: 1 });
+    void fresh.sharp('spine', 'along');
+    await vi.waitFor(() => expect(asked).toEqual(['./data/full-1.bin']));
+    await fresh.lists(['small-0', 'small-1'], () => {});
+    void fresh.sharp('spine');
+    await new Promise((next) => setTimeout(next, 5));
+    void fresh.lists(['small-2'], () => {});
+    await new Promise((next) => setTimeout(next, 80));
+    expect(asked).toEqual(['./data/full-1.bin', './data/small-0.bin', './data/small-1.bin']);
   });
 
   it('for the lists wait once for what never ends, not once for every pack', async () => {
@@ -158,9 +180,9 @@ describe('the pictures of the preview', () => {
     });
     const shown: number[] = [];
     void fresh.lists(Array.from({ length: 7 }, (_, n) => `small-${n}`), () => shown.push(fresh.arrived));
-    await vi.advanceTimersByTimeAsync(1300);
+    await vi.advanceTimersByTimeAsync(1000);
     expect(shown).toEqual([1]);
-    await vi.advanceTimersByTimeAsync(4300);
+    await vi.advanceTimersByTimeAsync(4500);
     vi.useRealTimers();
     expect(shown.length).toBeGreaterThan(2);
     expect(shown.length).toBeLessThan(6);
