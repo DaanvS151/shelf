@@ -2,6 +2,7 @@
 import type { Candidate, Id, Op, Point, Question, ReadStatus, Snapshot } from './data/types';
 import { dataAt, pictureUrl } from './demo/packs';
 import { askedFor, broke, clock, heardOf, note, troubleOf, type Line } from './lib/diary';
+import type { Recipe } from './popup/recipe';
 
 export class HttpError extends Error {
   constructor(
@@ -213,12 +214,12 @@ const LOG = '/api/log';
 /** How long to wait for an answer. Without a limit a weak connection leaves the screen waiting forever. */
 const patience = (path: string, body: unknown) =>
   // What comes in piece by piece may take as long as it likes: for speech lib/incoming.ts watches that it goes on.
-  /^\/api\/(?:ask|voice\/speak)/.test(path) ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : path === '/api/taste' ? 90_000 : 30_000);
+  /^\/api\/(?:ask|voice\/speak)/.test(path) ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : path === '/api/taste' || path.endsWith('/popup') ? 90_000 : 30_000);
 /** How many bytes the files in it are. A photo of a whole bookcase can be 38 million, and some phones send a megabit in a second. */
 const weight = (body: FormData) => [...body.values()].reduce((sum, v) => sum + (v instanceof Blob ? v.size : 0), 0);
 
 /** Seconds before an answer is slow. A photo, and what a model makes of it, may take longer. */
-const slow = (path: string, body: unknown) => (body instanceof FormData || /^\/api\/(?:club|items|taste|voice)/.test(path) ? 60 : 10);
+const slow = (path: string, body: unknown) => (body instanceof FormData || /^\/api\/(?:club|items|taste|voice|works)/.test(path) ? 60 : 10);
 
 /** What went wrong with an answer goes in the log (lib/diary.ts). In the preview its own server does that, which knows more. */
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
@@ -392,6 +393,8 @@ export const api = {
   club: (asked: { what: 'mind' | 'reply' | 'vote' | 'after' | 'plan' | 'stop'; who?: string; others?: string; book?: string; about?: string; talk?: string; last?: string; remark?: string; thought?: string; since?: string; screen?: string; house?: boolean; everybody?: boolean; floor?: 'quiet' | 'much' | 'round'; books?: string }, signal?: AbortSignal) =>
     json<Record<string, unknown>>('/api/club', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asked), signal }),
 
+  /** The scenes that stand up out of a book (popup/recipe.ts). The first time they may still have to be written. */
+  popup: (work: Id) => json<Recipe>(`/api/works/${work}/popup`),
   /** What one of the librarians makes of everything you marked, and what they would like to remember (lib/taste.ts). */
   taste: (who: string) => json<{ say?: unknown; remember?: unknown }>('/api/taste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who }) }),
 

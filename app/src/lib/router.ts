@@ -13,6 +13,7 @@ export const PATHS: [pattern: string, name: string][] = [
   ['/', 'home'],
   ['/books', 'books'],
   ['/book/:id', 'book'],
+  ['/popup/:id', 'popup'],
   ['/series', 'all-series'],
   ['/series/:id', 'series'],
   ['/author/:id', 'author'],

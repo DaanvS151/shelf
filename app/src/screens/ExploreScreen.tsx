@@ -7,6 +7,7 @@ import { BookCover } from '../components/Cover';
 import { Faces } from '../components/Faces';
 import { StillRoom } from '../components/Hero';
 import { Spine } from '../components/Spine';
+import { PopUpSign } from '../components/PopUpRow';
 import { Answer, answeredAt, TalkButton, TypeQuestion } from '../components/Talker';
 import { TourGuides } from '../components/TourGuides';
 import type { Library } from '../data/library';
@@ -755,6 +756,11 @@ function HeldCard({ library, item, sorted, onAsk, onTurn, onAgain, onClose }: { 
         <button type="button" className="button button--soft" onClick={onAsk}>
           Ask {nameOf(persona.room)}
         </button>
+        {book && (
+          <Link to={`/popup/${book.work.id}`} className="round" aria-label="Open it as a pop-up book">
+            <PopUpSign />
+          </Link>
+        )}
         <button type="button" className="round" aria-label={thing ? 'Once more' : 'Turn over'} onClick={thing ? onAgain : onTurn}>
           <RotateCw />
         </button>
