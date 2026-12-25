@@ -74,7 +74,7 @@ function grass(d: Dice, low: number, high: number, few = 60): Outline {
   return { ring: [[-HALF, 0], ...top.map(([x, y]) => [max(-HALF, min(HALF, x)), max(0, y)] as const), [HALF, 0]] };
 }
 /** A bank of clouds from edge to edge. */
-function bank(d: Dice, low: number, high: number, bumps: number): Outline {
+export function bank(d: Dice, low: number, high: number, bumps: number): Outline {
   const humps = line(bumps, (t) => [HALF * (2 * t - 1) + between(d, -0.04, 0.04), between(d, 0.8, 1.25)]).map(([x, k]) => ({ x, r: ((HALF * 1.35) / bumps) * k, y: between(d, low, high) }));
   return land(HALF, (x) => max(low * 0.6, ...humps.map((h) => (abs(x - h.x) < h.r ? h.y - h.r * 0.6 + Math.sqrt(h.r ** 2 - (x - h.x) ** 2) : 0))), 130);
 }
@@ -145,7 +145,7 @@ export function crowd(d: Dice, from: number, to: number, r: number, y: (x: numbe
   };
 }
 /** A heap of clouds that towers up: every lobe is round, and the whole a hill. */
-function tower(d: Dice, x: number, y: number, wide: number, high: number, lobes = 7): Outline {
+export function tower(d: Dice, x: number, y: number, wide: number, high: number, lobes = 7): Outline {
   const all = line(lobes - 1, (t) => [x + (t - 0.5) * wide * 0.84, y + high * 0.72 * sin(PI * (0.1 + 0.8 * t)) ** 1.3 * between(d, 0.86, 1.1)]).map(([a, b], n) => ({ x: a, y: b, r: (wide / lobes) * between(d, 0.85, 1.1) * (n === 0 || n === lobes - 1 ? 0.75 : 1) }));
   const top = line(90, (t): [number, number] => { const at = x + (t - 0.5) * wide; return [at, y + max(0.004, ...all.map((l) => (abs(at - l.x) < l.r ? l.y - y + Math.sqrt(l.r ** 2 - (at - l.x) ** 2) : 0)))]; });
   return { ring: [[x + wide / 2, y], [x - wide / 2, y], ...top] };
@@ -390,10 +390,14 @@ function banner(mood: Mood, x: number, high: number, colour: string, n: number, 
     [[put(sign, x, high * 0.72, w * 0.29)], mood.tone('#f0dcae'), more]);
 }
 
+/** Hills under snow are white, however far away. */
+const whitened = (mood: Mood) => (colour: string) => (mood.weather === 'snow' ? blend(colour, '#f3f5f9', 0.84) : colour);
+
 const battlefield: Place = {
   when: 'a battlefield long ago: knights, armies, spears and banners',
   make: (making) => {
     const { d, mood } = making;
+    const white = whitened(mood);
     const s = sideOf(d);
     const [mine, theirs] = pick(d, [['#a8322d', '#2f5489'], ['#2c5f73', '#b8862e'], ['#7a2f4a', '#3f6b43']]);
     // Behind it all a castle on its rock, and two hosts that go down the slopes towards each other.
@@ -422,13 +426,13 @@ const battlefield: Place = {
           [[keep(cx - 0.1, 0.066, 0.4, 0.62), keep(cx + 0.11, 0.074, 0.4, 0.67), keep(cx, 0.17, 0.4, 0.55), keep(cx + 0.03, 0.05, 0.5, 0.73)], mood.tone('#a59a8c', 0.52, { high: 0.8 })],
           [[cap(cx - 0.1, 0.066, 0.622, 0.09), cap(cx + 0.11, 0.074, 0.672, 0.1), cap(cx + 0.03, 0.05, 0.73, 0.09)], mood.tone(theirs, 0.45)],
           [[arch(cx - 0.02, 0.43, 0.045, 0.07), box(cx - 0.1, 0.54, 0.014, 0.03), box(cx + 0.11, 0.58, 0.014, 0.03), box(cx - 0.05, 0.5, 0.012, 0.024), box(cx + 0.04, 0.5, 0.012, 0.024), box(cx + 0.03, 0.66, 0.012, 0.026)], lamp(mood, '#ffcf7a', 1.2, '#54505a'), shine(mood, [cx, 0.52], 0.6, 0.35)],
-          [[land(HALF * 0.98, ridge)], mood.tone('#7f9070', 0.62, { high: 0.45 })]) }),
+          [[land(HALF * 0.98, ridge)], mood.tone(white('#7f9070'), 0.62, { high: 0.45 })]) }),
         sheet(-0.5, pile(0,
           [[...pikes.map(({ at, h, lean }) => put([[-0.003, -0.03], [0.003, -0.03], [0.003, h], [0.009, h], [0, h + 0.036], [-0.009, h], [-0.003, h]], at, slope(at), 1, lean)), ...troops.map(({ x, lean }) => put(box(0, 0, 0.006, 0.27), x, slope(x), 1, lean))], mood.tone('#5a4a44', 0.32)],
           [troops.map(({ x, lean }) => put([[0, 0.27], [0.1, 0.244], [0.07, 0.224], [0.1, 0.198], [0, 0.186]], x, slope(x), 1, lean)), mood.tone(theirs, 0.16)],
           [troops.map((t) => troop(t, 0.035)), mood.tone('#5f6470', 0.38)], [troops.map((t) => troop(t, 0.012)), mood.tone('#8a909a', 0.3)],
           [shields, mood.tone(theirs, 0.18), { thick: 0.004 }],
-          [[land(HALF, slope)], mood.tone('#6f8752', 0.36, { high: 0.35 })])),
+          [[land(HALF, slope)], mood.tone(white('#6f8752'), 0.36, { high: 0.35 })])),
         sheet(-0.4, [
           ...pile(0,
             [tents.flatMap(([x, h]) => [bar([x - h * 0.44, h * 0.5], [x - h * 0.62, 0.02], 0.004), bar([x + h * 0.44, h * 0.5], [x + h * 0.62, 0.02], 0.004)]), mood.tone('#8a6a4a', 0.2), { thick: 0.003 }],
@@ -438,14 +442,14 @@ const battlefield: Place = {
             [tents.map(([x, h]) => roof(x, h, 1, -1)), mood.tone(mine, 0.12)],
             [tents.flatMap(([x, h]) => [roof(x, h, 0.75, 0.38), roof(x, h, 0.02, -0.36), roof(x, h, -0.74, -1)]), mood.tone('#efe2c4', 0.1)],
             [tents.flatMap(([x, h]) => flap(x, h).filter((_, k) => k % 2 === 0)), mood.tone(mine, 0.08), { thick: 0.004 }], [tents.flatMap(([x, h]) => flap(x, h).filter((_, k) => k % 2)), mood.tone('#f4e8cc', 0.08), { thick: 0.004 }],
-            [[hills(d, HALF, 0.03, 0.08, 1.3)], mood.tone('#66804f', 0.24, { high: 0.2 })]),
+            [[hills(d, HALF, 0.03, 0.08, 1.3)], mood.tone(white('#66804f'), 0.24, { high: 0.2 })]),
           { shapes: tents.map(([x, h]) => ({ ring: [[x - 0.004, h * 0.97], [x + 0.004, h * 0.97], [x + 0.004, h + 0.04], [x + 0.08, h + 0.055], [x - 0.004, h + 0.085]] as Ring })), tone: mood.tone(theirs, 0.1), lift: 0.078 },
         ]),
         sheet(-0.27, pile(0,
           [engine([bar([-0.11, 0], [-0.01, 0.17], 0.016), bar([0.09, 0], [-0.01, 0.17], 0.016), bar([-0.15, 0.006], [0.14, 0.006], 0.018), bar([-0.07, 0.07], [0.05, 0.07], 0.01)]), mood.tone('#6d4a30', 0.16)],
           [engine([bar([0.075, 0.105], [-0.2, 0.31], 0.017, 0.009)]), mood.tone('#a8784c', 0.12)],
           [engine([[[0.045, 0.115], [0.105, 0.115], [0.115, 0.05], [0.035, 0.05]], hoop(-0.012, 0.17, 0.018, 0.018, 0.01), circle(-0.205, 0.3, 0.018, 12)]), mood.tone('#6f6a68', 0.12)],
-          [[hills(d, HALF, 0.05, 0.085, 1.7)], mood.tone('#6f8a50', 0.16, { high: 0.12 })])),
+          [[hills(d, HALF, 0.05, 0.085, 1.7)], mood.tone(white('#6f8a50'), 0.16, { high: 0.12 })])),
         sheet(-0.12, [...banner(mood, -0.82, 0.56, mine, 0, sign), ...banner(mood, 0.82, 0.6, mine, 1, sign), ...pile(0.05, [[grass(d, 0.02, 0.07, 46)], mood.tone('#5a7a48', 0.1)])]),
         sheet(0.48, pile(0,
           [[[s * 0.66, 0.2, 0.25], [s * 0.6, 0.17, -0.2], [-s * 0.88, 0.17, 0.25], [s * 0.9, 0.21, -0.28]].map(([x, h, a]) => put([[-0.004, 0], [0.004, 0], [0.004, h * 0.72], [0.02, h * 0.78], [0.02, h], [0, h * 0.94], [-0.02, h], [-0.02, h * 0.78], [-0.004, h * 0.72]], x, 0.03, 1, a)), mood.tone('#a8784c')],
@@ -489,6 +493,7 @@ const trenches: Place = {
     const { d, mood: plain } = making;
     const night = lit(plain);
     const mood = tinted({ ...plain, top: blend(plain.top, night ? '#5a3a44' : '#7a8488', 0.4), low: blend(plain.low, '#eaa566', plain.dark > 0.5 ? 0.45 : 0.5), haze: blend(plain.haze, '#d9b088', 0.45), over: blend(plain.over, night ? '#4a2c44' : '#6a4a4a', night ? 0.85 : 0.4), much: plain.much * 0.7 });
+    const white = whitened(mood);
     const s = sideOf(d);
     const bags = (from: number, to: number, rows: number): Ring[] => Array.from({ length: rows }, (_, k) => { const n = Math.round((to - from) / 0.105) - Math.floor(k * 0.7); const start = from < 0 ? from : to - n * 0.105; return Array.from({ length: n }, (_, i) => put(line(16, (t) => [0.055 * Math.sign(cos(t * 2 * PI)) * abs(cos(t * 2 * PI)) ** 0.5, 0.031 * Math.sign(sin(t * 2 * PI)) * abs(sin(t * 2 * PI)) ** 0.6]), start + 0.052 + i * 0.105 + (k % 2) * 0.03, 0.03 + k * 0.054, 1, between(d, -0.07, 0.07))); }).flat();
     const all = [...bags(-0.91, -0.46, 4), ...bags(0.48, 0.91, 3)];
@@ -518,7 +523,7 @@ const trenches: Place = {
     return {
       layers: [
         heaven({ d, mood }, { clouds: 0, sun: false, more: [
-          ...pile(0.018, [rays, { top: blend(blend(mood.top, mood.low, 0.55), '#ffe3a4', 0.24), glow: 0.25, low: '#ffe3a4', high: 0.75 }, { thick: 0.002, move: { how: 'drift', far: 0.02, takes: 9 } }], ...plume(-s * 0.7, 0, 0.42), ...plume(s * 0.24, 1, 0.5), [[hills(d, HALF * 0.98, 0.2, 0.32, 1.6)], mood.tone('#8a6e54', 0.5), shine(mood, [-s * 0.6, 0.3], 1.2, 0.6, '#ff8a4a')]),
+          ...pile(0.018, [rays, { top: blend(blend(mood.top, mood.low, 0.55), '#ffe3a4', 0.24), glow: 0.25, low: '#ffe3a4', high: 0.75 }, { thick: 0.002, move: { how: 'drift', far: 0.02, takes: 9 } }], ...plume(-s * 0.7, 0, 0.42), ...plume(s * 0.24, 1, 0.5), [[hills(d, HALF * 0.98, 0.2, 0.32, 1.6)], mood.tone(white('#8a6e54'), 0.5), shine(mood, [-s * 0.6, 0.3], 1.2, 0.6, '#ff8a4a')]),
           ...pile(0.06, [[bar([watch[0], watch[1] - 0.1], [watch[0] + s * 0.05, 0.3], 0.003), bar([watch[0] - 0.02, watch[1] - 0.05], [watch[0], watch[1] - 0.12], 0.003), bar([watch[0] + 0.03, watch[1] - 0.05], [watch[0], watch[1] - 0.12], 0.003), box(watch[0], watch[1] - 0.14, 0.022, 0.022)], mood.tone('#4f4540', 0.25), { thick: 0.003 }], [[dome(0, 0, 0.09, 0.09).map(([a, b]) => [watch[0] + s * (0.07 + a * 0.6), watch[1] - 0.045 + b * 0.5] as const), circle(watch[0], watch[1], 0.1, 30, 0.42)], mood.tone('#d9c49a', 0.2), { part: 'balloon' }], [[strip(line(12, (t) => [watch[0] - 0.09 + 0.18 * t, watch[1] - 0.012 - 0.012 * sin(PI * t)]), () => 0.007), strip(line(8, (t) => [watch[0] + 0.03 * sin(PI * t), watch[1] - 0.038 + 0.076 * t]), () => 0.005)], mood.tone('#a8874e', 0.2), { part: 'balloon', thick: 0.003 }]),
           ...plane(s * 0.12, 1.08, 0.13, 0), ...plane(s * 0.66, 0.92, 0.09, 1),
         ] }),
@@ -527,8 +532,8 @@ const trenches: Place = {
           [[arch(c - 0.01, 0.3, 0.09, 0.17), box(c + 0.16, 0.06, 0.13, 0.14)], night ? { top: '#e8864a', low: '#ffb45e', glow: 0.7 } : mood.tone('#54463e', 0.3)],
           [[church], mood.tone('#a5907a', 0.32, { high: 0.5 })], [[...bricks(c, [[-0.06, 0.4], [0.03, 0.44], [-0.06, 0.22], [0.045, 0.28], [0.1, 0.22], [0.05, 0.06], [0.24, 0.1]]), box(c - 0.01, 0.29, 0.12, 0.016)], mood.tone('#c2ab90', 0.28), { thick: 0.004 }],
           [[-0.84, -0.6, -0.1, 0.12, 0.88].flatMap((x) => stump(d, -s * x, between(d, 0.34, 0.54))), mood.tone('#4a3d36', 0.28, { high: 0.6 })],
-          [[hills(d, HALF, 0.05, 0.11, 2.2)], mood.tone('#7a6648', 0.3)])),
-        sheet(-0.22, pile(0, [[...stump(d, s * 0.86, 0.5), ...stump(d, -s * 0.84, 0.42)], mood.tone('#3a302b', 0.1, { high: 0.5 })], [wire(d, -0.86, 0.86, 0.15, 7), mood.tone('#3a3332', 0.08), { thick: 0.004 }], [[hills(d, HALF, 0.02, 0.05, 2.4)], mood.tone('#8a7048', 0.14)])),
+          [[hills(d, HALF, 0.05, 0.11, 2.2)], mood.tone(white('#7a6648'), 0.3)])),
+        sheet(-0.22, pile(0, [[...stump(d, s * 0.86, 0.5), ...stump(d, -s * 0.84, 0.42)], mood.tone('#3a302b', 0.1, { high: 0.5 })], [wire(d, -0.86, 0.86, 0.15, 7), mood.tone('#3a3332', 0.08), { thick: 0.004 }], [[hills(d, HALF, 0.02, 0.05, 2.4)], mood.tone(white('#8a7048'), 0.14)])),
         sheet(0.1, pile(0,
           [[-0.9, -0.78, -0.6, -0.48, 0.5, 0.63, 0.76, 0.9].map((x) => box(x, 0, 0.022, x < 0 ? 0.27 : 0.22)).concat([box(-0.69, 0.225, 0.46, 0.02), box(0.7, 0.17, 0.44, 0.02)]), mood.tone('#7a5638', 0.02)],
           [[bar([-s * 0.52, 0], [-s * 0.47, 0.36], 0.014), bar([-s * 0.62, 0], [-s * 0.57, 0.36], 0.014), ...[0.06, 0.13, 0.2, 0.27, 0.33].map((y) => bar([-s * (0.625 - y * 0.15), y], [-s * (0.505 - y * 0.15), y], 0.012))], mood.tone('#a88052')],
@@ -660,6 +665,8 @@ const road: Place = {
     const blooms = [-0.88, -0.78, -0.7, 0.74, 0.82, 0.9].map((x) => [x, between(d, 0.1, 0.17)] as Spot);
     const [one, two] = [posy(d, blooms.filter((_, n) => n % 2 === 0), 0.03, 0.026, 6), posy(d, blooms.filter((_, n) => n % 2), 0.03, 0.023, 5)];
     const mile = s * 0.6;
+    /** The top of a stone, from this height on. */
+    const capOf = (x: number, from: number, wide: number, high: number): Ring => [[x - wide / 2, from], [x + wide / 2, from], ...arch(x, 0, wide, high).filter(([, y]) => y > from)];
     const rails = (hill: (x: number) => number, from: number, to: number, high: number, posts: number) => { const xs = line(posts - 1, (t) => [from + (to - from) * t, 0]).map(([x]) => x); return [...xs.map((x) => box(x, hill(x) - 0.01, 0.011, high + 0.012)), ...[0.42, 0.84].map((k) => strip(xs.map((x) => [x, hill(x) + high * k] as Spot), () => 0.008))]; };
     return {
       layers: [
@@ -677,7 +684,8 @@ const road: Place = {
           [[[0.35, 1, 0.11], [0.27, -1, 0.09], [0.19, 1, 0.07]].flatMap(([y, to, long]) => [box(post + to * long * 0.42, y + 0.024, long * 0.78, 0.008)]), mood.tone('#7a5a40'), { thick: 0.003 }],
           [[grass(d, 0.012, 0.055, 46)], mood.tone(shift(green, -0.07), 0.06)])]),
         sheet(0.48, pile(0,
-          [[arch(mile + 0.008, 0, 0.1, 0.17)], mood.tone('#a39a88')], [[arch(mile, 0, 0.09, 0.165)], mood.tone('#d6cebc')], [[bar([mile - 0.014, 0.1], [mile - 0.014, 0.135], 0.007), bar([mile, 0.1], [mile, 0.135], 0.007), bar([mile + 0.014, 0.1], [mile + 0.014, 0.135], 0.007), box(mile, 0.082, 0.05, 0.005)], mood.tone('#7a7266'), { thick: 0.003 }],
+          // A milestone: short and stout, with a red cap, a band, and the miles in strokes.
+          [[arch(mile, 0, 0.108, 0.17)], mood.tone('#ddd4bf')], [[capOf(mile, 0.127, 0.108, 0.17), box(mile, 0.115, 0.108, 0.006)], mood.tone('#b5402f')], [[-0.017, 0, 0.017].map((k) => box(mile + k, 0.072, 0.0065, 0.03)), mood.tone('#6a5f52')],
           [[...one.green, ...two.green], mood.tone(shift(green, -0.02)), { thick: 0.004 }], [one.petals, mood.tone('#f6ead0')], [two.petals, mood.tone(pick(d, ['#d9574a', '#6f7fc0', '#c9707a']))], [[...one.hearts, ...two.hearts], mood.tone('#e0ac3c'), { thick: 0.004 }],
           [[grass(d, 0.045, 0.1)], mood.tone(shift(green, -0.12))])),
       ],
