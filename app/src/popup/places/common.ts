@@ -30,6 +30,16 @@ export const sheet = (z: number, cards: Card[], degrees = 78, way: 1 | -1 = z < 
 /** How high the sky is at x: a sheet with a round upper edge. */
 const skyAt = (x: number, high: number) => high * (0.72 + 0.28 * Math.sin(((x + HALF) / HALF / 2) * Math.PI) ** 0.6);
 
+/** A moon with a bite out of it: round the outside, and back along the circle that bit. */
+function sickle(x: number, y: number, r: number): Ring {
+  const [far, by, bite] = [0.42 * r, 0.3, 0.84 * r]; // how far away that circle is, in which direction, and how large
+  const out = Math.acos((r * r + far * far - bite * bite) / (2 * r * far));
+  const back = Math.acos((bite * bite + far * far - r * r) / (2 * bite * far));
+  const [u, v] = [x + far * Math.cos(by), y + far * Math.sin(by)];
+  const round = (cx: number, cy: number, size: number, from: number, to: number) => (t: number): [number, number] => [cx + size * Math.cos(from + (to - from) * t), cy + size * Math.sin(from + (to - from) * t)];
+  return [...line(30, round(x, y, r, by + out, by - out + 2 * Math.PI)), ...line(24, round(u, v, bite, by + Math.PI + back, by + Math.PI - back)).slice(1, -1)];
+}
+
 /** The sky at the very back, with the sun or the moon, the stars, and clouds that drift. Put more cards on it with `more` (lift 0.04 to 0.06). */
 export function heaven({ d, mood }: Making, { high = 1.3, clouds = mood.weather === 'clear' ? 2 : 4, sun = true, more = [] }: { high?: number; clouds?: number; sun?: boolean; more?: Card[] } = {}): Layer {
   const night = mood.time === 'night';
@@ -46,7 +56,7 @@ export function heaven({ d, mood }: Making, { high = 1.3, clouds = mood.weather 
   }
   if (sun && mood.weather !== 'rain' && mood.weather !== 'storm') {
     const crescent = night && d() < 0.4;
-    const shape: Ring = crescent ? [...line(26, (t) => [at[0] + r * Math.cos(-1.2 + t * 4.4), at[1] + r * Math.sin(-1.2 + t * 4.4)]), ...line(22, (t) => [at[0] + r * 0.36 + r * 0.86 * Math.cos(3.35 - t * 4.7), at[1] + r * 0.12 + r * 0.86 * Math.sin(3.35 - t * 4.7)]).slice(1, -1)] : circle(...at, r, 40);
+    const shape = crescent ? sickle(...at, r) : circle(...at, r, 40);
     cards.push({ shapes: [{ ring: shape }], tone: { top: mood.sun, glow: night ? 1.4 : 0.9 }, lift: 0.02, part: 'sun', shine: { at, wide: r * 7, much: night ? 0.7 : 0.4, colour: mood.sun } });
   }
   for (let n = 0; n < clouds; n++) {

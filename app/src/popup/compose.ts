@@ -41,6 +41,7 @@ const PAINT: Record<Colour, string> = {
 };
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
 const PAPER = '#f6e8cb';
+const SEEN = 0.28; // at night whoever it is about has a little light of their own
 const SHOW: Colour[] = ['red', 'blue', 'brown', 'teal', 'purple', 'gold', 'green'];
 
 const place = (sheets: Sheets, x: number, y: number, size: number, flip: boolean): Outline[] =>
@@ -124,8 +125,8 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
   const part = `${name}${n}`;
   const move: Card['move'] = t.where === 'air' ? { how: 'bob', far: 0.018, takes: 5 + (n % 3), after: n } : t.where === 'water' ? { how: 'rock', far: 0.045, takes: 5, about: [x, y + high * 0.1], after: n } : undefined;
   return [
-    { shapes: place(t.back, x, y, high / 1000, flip), tone: burns ? { top: '#ffd88a', glow: 1.1 } : { ...mood.bare(behind, row.far), high: high * 0.6 }, lift, part, move, ...(burns && { shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: 0.4, colour: '#ffc873' } }) },
-    { shapes: place(t.front, x, y, high / 1000, flip), tone: { ...mood.bare(front, row.far), high: high * 0.6 }, lift: lift + 0.017, part, move },
+    { shapes: place(t.back, x, y, high / 1000, flip), tone: burns ? { top: '#ffd88a', glow: 1.1 } : { ...mood.bare(behind, row.far), high: high * 0.6, glow: SEEN }, lift, part, move, ...(burns && { shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: 0.4, colour: '#ffc873' } }) },
+    { shapes: place(t.front, x, y, high / 1000, flip), tone: { ...mood.bare(front, row.far), high: high * 0.6, glow: SEEN }, lift: lift + 0.017, part, move },
   ];
 }
 
@@ -133,6 +134,6 @@ function personCards(name: string, it: Person, { colour, skin }: Omit<Someone, '
   const main = PAINT[colour ?? it.colour ?? SHOW[Math.floor(d() * SHOW.length)]];
   const papers = { back: PAPER, main, second: blend(main, lightOf(main) > 0.6 ? '#4a4038' : '#f1dfbd', 0.5), skin: SKIN[skin ?? 'light'], hair: skin && skin !== 'light' ? '#1f1a1c' : (['#3b2519', '#5a3520', '#8a5a2c', '#2a2024'][Math.floor(d() * 4)]), dark: '#25232d', light: '#f8efdc' };
   return it.sheets.map(({ of, shapes }, k) => ({
-    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.bare(papers[of], row.far), high: high * 0.4 }, lift: lift + k * 0.009, thick: 0.005, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
+    shapes: place(shapes, x, y, high / 1000, x > 0.05), tone: { ...mood.bare(papers[of], row.far), high: high * 0.4, glow: SEEN }, lift: lift + k * 0.009, thick: 0.005, part: `${name}${n}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (n % 3), about: [x, y], after: n * 1.7 },
   }));
 }
