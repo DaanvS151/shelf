@@ -14,6 +14,14 @@ export interface Thing {
 }
 export interface Someone extends Thing {
   skin?: (typeof SKINS)[number];
+  /** The name: whoever has it looks the same on every page. */
+  who?: string;
+  /** What they are doing: one of the poses (figure/pose.ts). */
+  does?: string;
+  /** What is in their hands. */
+  holds?: string;
+  /** Hair, beard, hat, clothes: whatever they are known by. */
+  looks?: string[];
 }
 export interface Opening {
   place: string;
@@ -30,7 +38,7 @@ export interface Recipe {
 }
 
 const FEWEST = 2;
-const MOST = { openings: 3, things: 4, people: 3 };
+const MOST = { openings: 3, things: 4, people: 3, looks: 5 };
 const text = (what: unknown) => (typeof what === 'string' ? what.replace(/\s+/g, ' ').trim() : '');
 const list = (what: unknown) => (Array.isArray(what) ? (what as unknown[]) : []).filter((one): one is Record<string, unknown> => typeof one === 'object' && one !== null);
 const one = <T extends string>(of: readonly T[], what: unknown): T | undefined => of.find((name) => name === text(what).toLowerCase());
@@ -43,15 +51,20 @@ export function recipeIn(told: unknown, isPlace: (name: string) => boolean): Rec
   const { openings } = (told ?? {}) as { openings?: unknown };
   if (!Array.isArray(openings)) return undefined;
   if (!openings.length) return { openings: [] };
-  const things = (what: unknown, most: number): Someone[] =>
+  const things = (what: unknown, most: number) =>
     list(what)
       .filter((t) => text(t.what))
       .slice(0, most)
-      .map((t) => ({ what: text(t.what), at: one(SIDES, t.at), colour: one(COLOURS, t.colour), skin: one(SKINS, t.skin) }));
+      .map((t) => ({ told: t, thing: { what: text(t.what), at: one(SIDES, t.at), colour: one(COLOURS, t.colour) } }));
+  const people = (what: unknown): Someone[] =>
+    things(what, MOST.people).map(({ told: t, thing }) => ({
+      ...thing, skin: one(SKINS, t.skin), who: text(t.who) || undefined, does: text(t.does).toLowerCase() || undefined, holds: text(t.holds).toLowerCase() || undefined,
+      looks: (Array.isArray(t.looks) ? (t.looks as unknown[]) : []).map((l) => text(l).toLowerCase()).filter(Boolean).slice(0, MOST.looks),
+    }));
   const good = list(openings).flatMap((o): Opening[] => {
     const [place, say] = [text(o.place).toLowerCase(), text(o.say)];
     if (!isPlace(place) || say.length < 20) return [];
-    return [{ place, say, time: one(TIMES, o.time), weather: one(WEATHERS, o.weather), things: things(o.things, MOST.things), people: things(o.people, MOST.people) }];
+    return [{ place, say, time: one(TIMES, o.time), weather: one(WEATHERS, o.weather), things: things(o.things, MOST.things).map((t) => t.thing), people: people(o.people) }];
   });
   return good.length < FEWEST ? undefined : { openings: good.slice(0, MOST.openings) };
 }
