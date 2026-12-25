@@ -80,7 +80,7 @@ def test_nobody_knows_it_is_an_answer_and_no_answer_isnt() -> None:
         Recipe.model_validate({})
 
 
-@pytest.mark.parametrize("say", ["Too short.", "long " * 41, None])
+@pytest.mark.parametrize("say", ["Too short.", "long " * 49, None])
 def test_what_is_told_has_to_fit(say: str | None) -> None:
     with pytest.raises(ValidationError):
         Recipe.model_validate({"openings": [opening(say=say)] * 2})
@@ -139,7 +139,7 @@ def test_the_example_keeps_to_the_rules_itself() -> None:
     example = json.loads(EXAMPLE)
     assert Recipe.model_validate(example).kept() == example
     for scene in example["openings"]:
-        assert 60 <= len(scene["say"]) <= 160 and not wrong_with(scene["say"])
+        assert 90 <= len(scene["say"]) <= 210 and not wrong_with(scene["say"])
         assert {thing["what"] for thing in scene["things"]} <= set(WORDS["things"])
         assert {one["what"] for one in scene["people"]} <= set(WORDS["people"])
     assert len({(scene["place"], scene["time"]) for scene in example["openings"]}) == 3

@@ -9,6 +9,8 @@ export interface Making {
   /** For this one scene: every call gives another number from 0 to 1, and the same ones the next time. */
   d: Dice;
   mood: Mood;
+  /** Somebody will stand in it: then they need something to stand on. */
+  peopled?: boolean;
 }
 export interface Place {
   /** For whoever chooses: when is it this place? A few words. */

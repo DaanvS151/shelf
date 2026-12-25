@@ -250,6 +250,44 @@ const surfOf = ({ d, mood }: Making, long: number) => (z: number, high: number, 
 
 // --- The places ---
 
+/** With people in it the sea is seen from a ship: planks to stand on, a rail, a mast, and the water behind that. */
+function onDeck(making: Making, side: number): Setting {
+  const { d, mood } = making;
+  const surf = surfOf(making, 0.3);
+  const wood = '#9a6a44';
+  const [post, rail, light] = [mood.tone('#6d4630', 0.05), mood.tone('#7d5236', 0.02), mood.tone('#c99a63', 0)];
+  const posts = times(15, (n) => -0.9 + (n * 1.8) / 14);
+  const mast = side * 0.74;
+  const ropes = times(4, (n) => strip([[mast - side * 0.02, 0.98 - n * 0.01], [mast - side * (0.2 + n * 0.055), 0.2]], 0.005, 0.005));
+  const rungs = times(6, (n) => { const y = 0.3 + n * 0.1; const t = (0.98 - y) / 0.78; return strip([[mast - side * (0.02 + 0.18 * t), y], [mast - side * (0.02 + 0.34 * t), y]], 0.005, 0.005); });
+  const wheel = { x: -side * 0.7, y: 0.25, r: 0.1 };
+  return {
+    layers: [
+      heaven(making, { more: gulls(d, mood, side) }),
+      surf(-0.42, 0.3, '#2f6690', 0.5, 0),
+      surf(-0.26, 0.23, '#3579a6', 0.3, 1.3),
+      sheet(-0.06, [
+        card([{ ring: box(mast, 0, 0.042, 1.02) }, { ring: box(mast, 0.8, 0.34, 0.022) }], mood.tone('#5a3a2a', 0.1), 0, { part: 'mast' }),
+        card([...ropes, ...rungs], mood.tone('#3b2d28', 0.1), 0.004, { thick: 0.002, part: 'mast' }),
+        card(posts.map((x) => ({ ring: box(x, 0, 0.02, 0.13) })), post, 0.006),
+        card([{ ring: box(0, 0.12, 1.86, 0.026) }, { ring: box(0, 0, 1.86, 0.035) }], rail, 0.012),
+      ], 81, -1),
+      sheet(0.08, [
+        card([{ ring: box(wheel.x, 0, 0.05, wheel.y - 0.05) }], post, 0),
+        card(times(4, (n) => strip([[wheel.x + Math.cos((n * Math.PI) / 4) * wheel.r * 1.35, wheel.y + Math.sin((n * Math.PI) / 4) * wheel.r * 1.35], [wheel.x - Math.cos((n * Math.PI) / 4) * wheel.r * 1.35, wheel.y - Math.sin((n * Math.PI) / 4) * wheel.r * 1.35]], 0.013, 0.013)), post, 0.008, { part: 'wheel' }),
+        card([{ ring: circle(wheel.x, wheel.y, wheel.r, 40), holes: [circle(wheel.x, wheel.y, wheel.r * 0.76, 36)] }, round(wheel.x, wheel.y, wheel.r * 0.24)], light, 0.012, { part: 'wheel' }),
+      ], 80),
+    ],
+    ground: { colour: mood.tone(wood).top, far: mood.tone(wood, 0.25).top, drawn: 'boards' },
+    rows: {
+      back: { z: -0.34, on: () => 0.1, far: 0.35, tall: 0.24 },
+      middle: { z: -0.18, on: () => 0.1, far: 0.2, tall: 0.28 },
+      front: { z: 0.34, on: () => 0, far: 0, tall: 0.34 },
+      air: { z: -0.4, on: () => 0.72, far: 0.2, tall: 0.24 },
+    },
+  };
+}
+
 const sea: Place = {
   when: 'on the open sea, a voyage, far from land',
   make: (making) => {
@@ -260,6 +298,7 @@ const sea: Place = {
     const sail = side * between(d, 0.3, 0.5);
     const boat = (shapes: Point[][], colour: string, lift: number) =>
       card(moved(shapes.map((ring) => ({ ring })), sail, 0.17, 0.23, side), mood.tone(colour, 0.3), lift, { part: 'sail', move: { how: 'rock', far: 0.05, takes: 6, about: [sail, 0.14] } });
+    if (making.peopled) return onDeck(making, side);
     return {
       layers: [
         heaven(making, { more: [{ shapes: [hills(d, HALF * 0.98, 0.1, 0.32, 1.2)], tone: mood.tone('#4d6a78', 0.8), lift: 0.045 }, ...gulls(d, mood, side)] }),

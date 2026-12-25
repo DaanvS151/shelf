@@ -43,28 +43,33 @@ WEATHERS = ("clear", "cloudy", "rain", "snow", "fog", "wind", "storm")
 OPENINGS = 3
 FEWEST = 2
 MOST = {"things": 4, "people": 3}  # in one opening; more and nobody can see what it is
-SHORTEST, LONGEST = 40, 200  # characters
+SHORTEST, LONGEST = 40, 240  # characters
 
 EXAMPLE = """\
 {"openings": [
-{"place": "parlour", "time": "night", "weather": "storm",
+{"place": "inn", "time": "dusk", "weather": "wind",
 "things": [{"what": "treasure chest", "at": "right", "colour": "brown"}, \
-{"what": "candle", "at": "left"}],
+{"what": "coins", "at": "middle", "colour": "gold"}],
 "people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
 {"what": "old man", "at": "right", "colour": "blue", "skin": "light"}],
-"say": "Jim Hawkins helps his mother in an inn by the sea. An old sailor pays him to look out for \
-a man with one leg."},
-{"place": "sea", "time": "dawn", "weather": "wind",
-"things": [{"what": "ship", "at": "middle", "colour": "red"}, {"what": "barrel", "at": "left"}],
-"people": [{"what": "sailor", "at": "right", "colour": "teal", "skin": "light"}],
-"say": "Jim finds a treasure map in the old sailor's chest. A ship takes him to the island, and \
-its cook has one leg."},
-{"place": "forest", "time": "day", "weather": "clear",
-"things": [{"what": "tree", "at": "left", "colour": "green"}, {"what": "goat", "at": "middle"}],
+"say": "An old sailor has come to stay at the inn where Jim Hawkins lives. He gives Jim fourpence \
+a month to watch out for a man with one leg, and before long Jim is dreaming about that man."},
+{"place": "harbour", "time": "day", "weather": "clear",
+"things": [{"what": "tall ship", "at": "right", "colour": "brown"}, \
+{"what": "parrot", "at": "middle", "colour": "green"}],
 "people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
-{"what": "man", "at": "right", "colour": "grey", "skin": "light"}],
-"say": "Most of the sailors turn out to be pirates, and Jim runs off into the trees. There he \
-finds a man who has been alone for three years."}
+{"what": "cook", "at": "middle", "colour": "white", "skin": "light"}],
+"say": "When the old sailor dies, there's a treasure map at the bottom of his chest. A ship is \
+hired to go and look, and everybody on board gets on well with the cook, Long John Silver, who has \
+one leg."},
+{"place": "sea", "time": "night", "weather": "clear",
+"things": [{"what": "barrel", "at": "left", "colour": "brown"}, \
+{"what": "apple", "at": "middle", "colour": "red"}],
+"people": [{"what": "boy", "at": "left", "colour": "green", "skin": "light"},
+{"what": "cook", "at": "right", "colour": "white", "skin": "light"}],
+"say": "The evening before they reach the island, Jim climbs right into the apple barrel to get at \
+the last apple. He's still in there when Silver sits down against it and begins to talk about \
+killing the captain."}
 ]}"""
 
 QUESTION = (
@@ -95,8 +100,10 @@ A book that isn't a story, such as one about cooking, history, science or exerci
 things that are really in it: a dish and how it is made, something that happened, an experiment. \
 Take three that are far apart, so that they show how much there is in it.
 
-Everything is true. If you don't know this book, use only what is known about it above. If that \
-tells you nothing either, answer {{"openings": []}}. An empty answer is better than invented scenes.
+Everything is true. Most books that people have at home you know well enough: tell what happens in \
+them, with the names and the places. A detail you aren't sure of you leave out, and tell the scene \
+without it. If you really don't know the book, use only what is known about it above. Only if that \
+tells you nothing either, answer {{"openings": []}}.
 
 # What is in a scene
 
@@ -107,8 +114,8 @@ tells you nothing either, answer {{"openings": []}}. An empty answer is better t
 Both are as they are in the book, as far as it says. The three scenes have to look different from \
 each other: each in another place, or at the least at another time of day.
 
-"things" are two to four things that belong to this very scene, one of them big and one small, \
-from this list:
+"things" are two or three things that belong to this very scene, one of them big and one small, \
+and not what stands in such a place anyway, like a bed in a bedroom. Take them from this list:
 {things}
 
 "people" are one to three people who are there, from this list:
@@ -123,10 +130,22 @@ South African or a Nigerian book most people are brown or dark.
 
 # What stands underneath
 
-"say" is one or two plain, whole sentences, 60 to 160 characters together, in the present tense. \
-Tell it as a good picture book does, or a friend who has read it: who it is, by name, and what \
-they do or what happens to them. Pick the thing that only happens in this book. It belongs to what \
-can be seen in the scene, and somebody who knows nothing about the book understands it at once.
+"say" is what is told there: 90 to 210 characters, in the present tense. Tell it as a friend does \
+who has read the book, loves telling, and has it open on their knee.
+
+- The three are one story. The second goes on where the first stopped, and the third makes it \
+worse, stranger or closer.
+- Let one thing lead to the next: because, so, until, while, when, which. Not two short statements \
+one after the other. A long sentence may have a short one beside it.
+- Begin where something is happening. Who somebody is comes along the way, and never as "X is a Y \
+who lives in Z".
+- Tell the one detail that somebody who has read it would tell at table: what was said, how many \
+there were, what was in his pocket. Don't make up gestures or weather to round a scene off: \
+what you add yourself is not in the book.
+- It sounds like the book: a funny one is told with a straight face, a frightening one quietly, a \
+sad one plainly.
+- Somebody who knows nothing about the book understands it at once. At most two new names in one \
+scene. What it tells can be seen in the scene.
 
 Always in English, also for a book in Afrikaans.
 
@@ -137,19 +156,22 @@ For Treasure Island by Robert Louis Stevenson:
     + EXAMPLE.replace("{", "{{").replace("}", "}}")
     + """
 
-# A bad one
+# Two bad ones
 
-For the same book: "Young Jim is swept into a world of danger, greed and adventure, where he must \
-learn whom to trust." That fits a hundred books. Nobody does anything in it that you could draw, \
-and it ends with a lesson.
+For the same book: "Young Jim is swept into a world of danger and greed, where he must learn whom \
+to trust." That fits a hundred books. Nobody does anything in it that you could draw.
+
+And: "Jim Hawkins helps his mother in an inn. An old sailor pays him to look out for a man." That \
+is true, and as flat as a report.
 
 # Your answer
 
 Answer with the JSON and nothing else, in the form of the good one.
 
-Before you do, read your sentences over. None of them is a slogan, a question or a lesson. There \
-is no exclamation mark and no dash in them, no row of three adjectives, no "in this book", and \
-nothing like "but nothing is what it seems"."""
+Before you do, read the three aloud, one after the other. Whatever sounds like a report or an \
+advertisement you write again. There is no slogan, question or lesson in it, no exclamation mark, \
+dash or semicolon, no row of three, no "in this book", no "soon", and nothing that promises more, \
+like "but nothing is what it seems" or "and then everything changes"."""
 )
 
 NOTHING_KNOWN = "nothing"

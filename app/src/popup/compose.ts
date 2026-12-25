@@ -42,8 +42,25 @@ const PAINT: Record<Colour, string> = {
 };
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#6b4330' };
 const PAPER = '#f6e8cb';
+/** What a place has of its own already. */
+const HAS: Record<string, string[]> = {
+  bedroom: ['bed'],
+  parlour: ['fireplace', 'armchair'],
+  library: ['bookshelf', 'globe'],
+  inn: ['fireplace'],
+  stage: ['stage curtain'],
+  theatre: ['stage curtain'],
+  station: ['steam train'],
+  'old street': ['street lamp'],
+  castle: ['castle'],
+  circus: ['circus tent', 'ferris wheel'],
+  forest: ['pine tree'],
+  wood: ['tree'],
+  'eastern city': ['mosque', 'pagoda'],
+  bridge: ['bridge'],
+};
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'coast', 'island']);
+const SHORES = new Set(['river', 'coast', 'island', 'sea']);
 const QUAYS = new Set(['harbour', 'canal', 'bridge']);
 const LARGE = 1.35; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
@@ -84,10 +101,13 @@ export function compose(opening: Opening, seed: string): Scene {
   const d = dice(seed + opening.place);
   const there = PLACES[opening.place] ?? PLACES.forest;
   const mood = moodOf(d, opening.time ?? 'day', opening.weather, there.inside);
-  const setting = there.make({ d, mood });
+  const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what)) });
   const { rows } = setting;
   const taken = new Map<Row, [number, number][]>();
   const cards = new Map<Row, Card[]>();
+  // What hangs in the sky keeps clear of the sun and the moon.
+  const sun = setting.layers.flatMap((l) => l.cards).find((c) => c.part === 'sun')?.shine;
+  if (sun && rows.air) taken.set(rows.air, [[sun.at[0] - sun.wide / 7, sun.at[0] + sun.wide / 7]]);
   let count = 0;
   /** In the first of these rows where it covers nobody. */
   const put = (where: Row[], side: Side | undefined, wide: number, make: (x: number, y: number, lift: number) => Card[], beside = 0) => {
@@ -101,9 +121,10 @@ export function compose(opening: Opening, seed: string): Scene {
     count++;
   };
 
-  for (const { what, at, colour } of opening.things ?? []) {
-    const name = thingOf(what);
-    if (!name) continue;
+  // A second bed in the bedroom looks silly. But something has to be left to tap.
+  const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name);
+  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
+  for (const { at, colour, name } of asked.length ? asked : things) {
     const t = THINGS[name];
     const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
     const row = t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
