@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from shelf.ai.librarian import Citations, LibrarianDeps, half_read, perhaps_here
+from shelf.ai.librarian import Citations, LibrarianDeps, half_read, perhaps_here, pointers
 from shelf.services.library_view import LibraryView
 
 WORKS = {"w-dune": 1, "w-emma": 2, "w-kim": 13}
@@ -220,8 +220,8 @@ def snapshot():
 def test_the_catalogue_says_everything_once():
     numbers = {}
     text = LibraryView(snapshot()).catalogue(numbers)
-    assert "2 titles read so far; 1 more books stand on the shelves" in text
-    assert "## Loft, top shelf (and 1 not read yet)" in text
+    assert "They have 3 books. 2 of them are known, with 2 different titles in them;" in text
+    assert "## Loft, top shelf (and 1 more that nobody has named yet)" in text
     line = next(x for x in text.splitlines() if x.startswith("b1 "))
     assert line == (
         "b1 Dune · Frank Herbert · 1965 · Dune 1 · red · 2nd from the left"
@@ -230,7 +230,7 @@ def test_the_catalogue_says_everything_once():
     lent = "b2 Fiela se Kind · in Afrikaans · LENT TO ANNA SINCE 1 December 2026"
     assert lent.lower() in text.lower()
     assert "## On the wish list, not in the house\nEmma · Jane Austen" in text
-    assert "Dune: have 1. Dune; missing 2. Dune Messiah" in text
+    assert "Dune: have 1. Dune; missing 2. Dune Messiah [+Dune Messiah | Frank Herbert]" in text
 
 
 def with_ornaments():
@@ -252,7 +252,7 @@ def test_ornaments_stand_on_their_shelf_and_are_no_books():
     line = "Ornaments here, not books: o2 Hedwig (Wooden owl); o3 Pawn (2 of them)"
     assert line in text.split("## Loft, top shelf")[1].split("##")[0]
     assert "Something dark" not in text
-    assert "2 titles read so far; 1 more books" in text
+    assert text.startswith("They have 3 books. ")
     assert numbers == {"w1": 1, "item:p0": 2, "item:p1": 3, "w2": 4}
     assert [v for k, v in Citations(numbers).feed("The owl [o2], Dune [b1].") if k != "text"] == [
         "p0",
@@ -338,6 +338,17 @@ def test_an_unconfirmed_spine_with_the_title_they_ask_for_is_pointed_out():
     assert here.endswith("probably here: The Lost Symbol [s2]; Moby Dick [s3].)")
     assert "A Crown of Swords" in perhaps_here(view, numbers, "do we have a crown of swords?")
     assert perhaps_here(view, numbers, "Put The Lost World on it. It is dusty.") == ""
+
+
+def test_what_the_catalogue_has_on_just_this_question_stands_beside_it():
+    """demo/librarian.test.ts goes through the same file."""
+    told = json.loads(Path(__file__).with_name("pointers.json").read_text())
+    view = LibraryView(told["snapshot"])
+    assert set(told["says"]) <= set(view.catalogue().splitlines())
+    for asked, lines in told["asked"]:
+        numbers = {}
+        view.catalogue(numbers)
+        assert pointers(view, numbers, asked) == lines, asked
 
 
 def test_what_is_known_about_them_is_told_as_in_the_app():

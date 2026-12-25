@@ -29,6 +29,9 @@ export function bookMeant(library: Library, marked: Id, text: string, asked = ''
 export const withoutMarks = (text: string) =>
   text.replace(/\s*(?:\[\s*(?:[+!*–—−-]|[bosm]\d|(?:remember|memory|noted?|forget|onthou|vergeet|wish)\b)(?:[^[\]\n]|\[[^[\]\n]*\])*(?:\]|$)|\(\s*[bosm]\d+\s*\))/gi, '');
 
+/** A book that isn't here, with the mark a librarian writes after it. */
+export const withMark = (title: string, author?: string) => `${title} [+${[title, author].filter(Boolean).join(' | ')}]`;
+
 /** The books in an answer without a single number: every whole title of two words or more, as it is written. */
 export function booksIn(library: Library, text: string): Id[] {
   const titles = new Map<string, Id | undefined>(); // none where two books have the same title

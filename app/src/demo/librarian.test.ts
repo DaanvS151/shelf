@@ -6,9 +6,10 @@ import told from '../../../backend/tests/ai/about_them.json';
 import loanMarks from '../../../backend/tests/ai/loan_marks.json';
 import memoryMarks from '../../../backend/tests/ai/memory_marks.json';
 import ownNotes from '../../../backend/tests/ai/own_notes.json';
+import pointed from '../../../backend/tests/ai/pointers.json';
 import type { Turn } from './claude';
 import { clubWords, read } from './club';
-import { aboutThem, ask, briefing, catalogue, Citations, closer, halfRead, onTheirMind, perhapsHere, type Prompts } from './librarian';
+import { aboutThem, ask, briefing, catalogue, Citations, closer, halfRead, onTheirMind, perhapsHere, pointers, type Prompts } from './librarian';
 
 const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
 const home = (more: Partial<Snapshot> = {}) =>
@@ -79,9 +80,9 @@ describe('what the librarian knows', () => {
     expect(text.indexOf('Emma')).toBeGreaterThan(text.indexOf('## Not on a shelf'));
     expect(line('Emma')).toContain('LENT TO a friend SINCE 1 December 2026');
     expect(line('Stoner')).toBe('Stoner · John Williams · the hardback');
-    expect(text).toContain('Dune: have 1. Dune; missing 2. Dune Messiah');
-    expect(text).toMatch(/^3 titles read so far; 1 more books stand on the shelves/);
-    expect(text).toContain('## Study, bottom shelf (and 1 not read yet)');
+    expect(text).toContain('Dune: have 1. Dune; missing 2. Dune Messiah [+Dune Messiah | Frank Herbert]');
+    expect(text).toMatch(/^They have 4 books\. 3 of them are known, with 3 different titles in them; of the other 1 /);
+    expect(text).toContain('## Study, bottom shelf (and 1 more that nobody has named yet)');
   });
 
   it('is the ornaments too, each on its shelf, and never as books', () => {
@@ -91,7 +92,7 @@ describe('what the librarian knows', () => {
     const all = catalogue(home({ items: [...data.items, prop('owl', 'Hedwig', 'Wooden owl'), prop('p1', 'Pawn'), prop('p2', 'Pawn'), prop('x', 'Something dark')] }), numbers, {});
     expect(all.split('## Study, bottom shelf')[1].split('##')[0]).toContain(`\nOrnaments here, not books: o${numbers.get('item:owl')} Hedwig (Wooden owl); o${numbers.get('item:p1')} Pawn (2 of them)`);
     expect(all).not.toContain('Something dark');
-    expect(all).toMatch(/^3 titles read so far; 1 more books/);
+    expect(all).toMatch(/^They have 4 books\. /);
     const only = catalogue(home({ items: [prop('owl', 'Hedwig')] }), new Map(), {});
     expect(only).toContain('## Study, bottom shelf\nOrnaments here, not books: o1 Hedwig');
   });
@@ -113,6 +114,17 @@ describe('what the librarian knows', () => {
     expect(here('Put lost symbol and MOBY-DICK on my list, please')).toBe('(On a spine nobody has confirmed, so probably here: The Lost Symbol [s1]; Moby Dick [s2].)');
     expect(here('do we have crown of swords?')).toContain('A Crown of Swords');
     expect(here('Put The Lost World on it. It is dusty.')).toBe('');
+  });
+
+  it('points at what the catalogue has on just this question, as the server does', () => {
+    const library = new Library(pointed.snapshot as unknown as Snapshot);
+    const lines = catalogue(library, new Map(), {}).split('\n');
+    for (const line of pointed.says) expect(lines).toContain(line);
+    for (const [asked, told] of pointed.asked as [string, string[]][]) {
+      const numbers = new Map<Id, number>();
+      catalogue(library, numbers, {});
+      expect(pointers(library, numbers, asked), asked).toEqual(told);
+    }
   });
 
   it.each([

@@ -13,6 +13,8 @@ export interface Persona {
   from?: string;
   /** Anything that is about that book. */
   own?: RegExp;
+  /** What they know from their own life (backend ai/lives.py), for "who of you has ever…". */
+  knows?: RegExp;
   /** A question in a language that is more theirs than the others'. */
   tongue?: RegExp;
   line: string;
@@ -35,6 +37,7 @@ export const PERSONAS: Persona[] = [
     name: 'Nell',
     is: 'she',
     called: 'Nell',
+    knows: /\b(?:bookshop)\b/i,
     line: 'Ran a second-hand bookshop for years. Quick and honest.',
     sample: "If you want something short, take The Old Man and the Sea. It's about a hundred pages, and nobody has ever told me they gave up on it.",
     cloth: '#8d2620',
@@ -46,6 +49,7 @@ export const PERSONAS: Persona[] = [
     is: 'she',
     called: 'Hester',
     tongue: /\b(nie|hierdie|daardie|watter|hoekom|boeke?|vir|lees|het|ons|dink|jy|julle)\b/i,
+    knows: /\b(?:library|librarian|karoo)\b/i,
     line: 'A small-town librarian from the Karoo. Patient, and speaks Afrikaans too.',
     sample: "If you can't sleep, don't start a thriller. Read The Hobbit again. You know how it ends, so you can stop on any page.",
     cloth: '#6f6d33',
@@ -56,6 +60,7 @@ export const PERSONAS: Persona[] = [
     name: 'Sam',
     is: 'they',
     called: 'Sam',
+    knows: /\b(?:tasmania|australia|dentist)\b/i,
     line: 'Reads all the time, mostly fantasy. Relaxed, and always honest.',
     sample: "Start with The Eye of the World. It's a bit too long, but the story is so good that you won't mind.",
     cloth: '#bf4f35',
@@ -77,6 +82,7 @@ export const PERSONAS: Persona[] = [
     called: 'Vimes',
     from: 'Discworld',
     own: /discworld|pratchett|guards! guards|men at arms|feet of clay|fifth elephant|night watch|\bthud\b|\bsnuff\b|ankh.morpork|\bvimes\b|captain carrot|where.s my cow/i,
+    knows: /\b(?:police|policeman|copper|arrested)\b/i,
     line: 'A grumpy, honest police commander. Good at finding missing books.',
     sample: "Read The Count of Monte Cristo. An innocent man is sent to prison, escapes, and takes revenge on everyone who put him there. I liked him, but I'd still have had to arrest him.",
     cloth: '#a97d08',
@@ -89,6 +95,7 @@ export const PERSONAS: Persona[] = [
     called: 'Gandalf',
     from: 'The Lord of the Rings',
     own: /tolkien|lord of the rings|\bhobbits?\b|silmarillion|fellowship of the ring|two towers|return of the king|middle.earth|frodo|bilbo|sauron|mordor|balrog|gandalf|you shall not pass/i,
+    knows: /\b(?:wizards?|magic|dragons?|elves|fireworks)\b/i,
     line: 'An impatient but kind old wizard. Likes books that give you courage.',
     sample: 'I know The Hobbit well, because I was there. I chose Bilbo for that journey when nobody else believed he could do it.',
     cloth: '#6b7074',
@@ -101,6 +108,7 @@ export const PERSONAS: Persona[] = [
     called: 'Atticus',
     from: 'To Kill a Mockingbird',
     own: /mockingbird|go set a watchman|harper lee|atticus|boo radley|scout finch|maycomb/i,
+    knows: /\b(?:lawyer|court|jury)\b/i,
     line: "A calm lawyer from Alabama. Fair, even to a book he doesn't like.",
     sample: "Try A Town Like Alice. It's a love story told by an old lawyer, and he is careful to get every fact right. I liked him for that.",
     cloth: '#a07637',
@@ -113,6 +121,7 @@ export const PERSONAS: Persona[] = [
     called: 'Poirot',
     from: 'Agatha Christie',
     own: /agatha christie|poirot|orient express|roger ackroyd|death on the nile|miss marple|little gr[ea]y cells|\babc murders/i,
+    knows: /\b(?:detective|murder|murderer|belgium)\b/i,
     line: 'A polite Belgian detective. Works out what you would like to read.',
     sample: 'You must read The Curious Incident of the Dog in the Night-Time. A boy wants to know who killed a dog, and he writes down every clue. I would give him a job at once.',
     cloth: '#74495f',
@@ -125,6 +134,7 @@ export const PERSONAS: Persona[] = [
     called: 'Granny',
     from: 'Discworld',
     own: /discworld|pratchett|wyrd sisters|witches abroad|lords and ladies|maskerade|carpe jugulum|equal rites|tiffany aching|nanny ogg|weatherwax|wee free men|hat full of sky|wintersmith|shepherd.s crown|ate.nt dead/i,
+    knows: /\b(?:witch|midwife|broomstick|goats?|bees)\b/i,
     line: 'A strict and sensible witch. Tells you which book will do you good.',
     sample: "Macbeth has three witches in it, and they meet outside in a thunderstorm. A witch with any sense would stay at home and make tea.",
     cloth: '#4d7180',
@@ -137,6 +147,7 @@ export const PERSONAS: Persona[] = [
     called: 'Elizabeth',
     from: 'Pride and Prejudice',
     own: /pride (and|&) prejudice|jane austen|\bdarcy\b|sense (and|&) sensibility|mansfield park|northanger|persuasion|\bbennet\b|pemberley/i,
+    knows: /\b(?:a ball|proposal|proposed)\b/i,
     line: 'Quick and cheerful. Says what she thinks, and admits when she was wrong.',
     sample: 'Do read The Age of Innocence. Everybody knows that two people are in love, and everybody is too polite to mention it. My own neighbours would have talked of nothing else.',
     cloth: '#4d8a2c',
@@ -149,6 +160,7 @@ export const PERSONAS: Persona[] = [
     called: 'Mma Ramotswe',
     from: "The No. 1 Ladies' Detective Agency",
     own: /ladies.? detective|mccall smith|kalahari typing|ramotswe|makutsi|tears of the giraffe|botswana/i,
+    knows: /\b(?:detective|botswana|cattle)\b/i,
     line: 'A detective from Botswana. Patient and kind, even about a bad book.',
     sample: 'The Kalahari Typing School for Men is about a school where men learn to type, because they are too shy to learn it with the women. I am in that book myself, and I can tell you that it is a very good school.',
     cloth: '#2577ab',
@@ -161,6 +173,7 @@ export const PERSONAS: Persona[] = [
     called: 'Jo',
     from: 'Little Women',
     own: /little women|alcott|good wives|jo.s boys|little men|\blaurie\b|jo march|marmee/i,
+    knows: /\b(?:newspaper|theatricals)\b/i,
     line: 'Writes stories herself. Good at choosing books for children.',
     sample: "Read Treasure Island! There's a map, and a boy on a ship full of pirates. I meant to read one chapter and I was up half the night.",
     cloth: '#c05a17',
@@ -173,6 +186,7 @@ export const PERSONAS: Persona[] = [
     called: 'Becky',
     from: 'Vanity Fair',
     own: /vanity fair|thackeray|becky sharp|amelia sedley/i,
+    knows: /\b(?:governess|champagne|gambled?)\b/i,
     line: 'Charming and ambitious. Tells you which book will impress people.',
     sample: "Vanity Fair is about me, so of course I think it's the best book there is. I behave rather badly in it, and you won't be bored for a minute.",
     cloth: '#14714c',
@@ -185,6 +199,7 @@ export const PERSONAS: Persona[] = [
     called: 'Nemo',
     from: 'Twenty Thousand Leagues Under the Sea',
     own: /jules verne|\bnemo\b|nautilus|thousand leagues|mysterious island|aronnax|ned land/i,
+    knows: /\b(?:submarines?|under ?water|bottom of the sea|diving|shipwrecks?|duikboot)\b/i,
     line: 'An Indian prince with a submarine and a library on board. Proud, and hard to impress.',
     sample: 'Read The Old Man and the Sea. One man is alone in a small boat for three days, with a fish that is bigger than the boat. The writer knew the sea, and he does not waste a word.',
     cloth: '#1f7d7c',
