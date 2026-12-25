@@ -31,6 +31,7 @@ from shelf.ai.personas import (
     company,
     life,
     manner,
+    on_their_mind,
     persona,
     told,
 )
@@ -377,6 +378,26 @@ def test_with_every_question_they_have_other_things_on_their_mind():
         fresh = [[n for n in guest.notes if n in told(guest, turn)] for turn in range(9)]
         assert all(len(notes) == NOTES for notes in fresh), guest.key
         assert {n for notes in fresh for n in notes} >= set(guest.notes[:9])
+
+
+@pytest.mark.parametrize(
+    ("asked", "turn", "notes"),
+    json.loads(Path(__file__).with_name("own_notes.json").read_text()),
+)
+def test_what_the_question_is_about_comes_to_mind_first(asked, turn, notes):
+    own = [
+        "The tower: a prisoner.",
+        "The doors: half the evening.",
+        "The eagles: nobody's servants.",
+        "The films: the hat came out well.",
+    ]
+    assert on_their_mind(own, turn, asked) == notes
+
+
+async def test_the_note_about_the_question_reaches_the_model_however_it_is_put(phone):
+    for more in ["", "?", " then", " tho", "??"]:  # another turn each time
+        await phone.ask(f"why didnt the eagles fly the ring there{more}", persona="gandalf")
+    assert all("The eagles are nobody's servants" in told for told in phone.told)
 
 
 def test_what_they_are_told_doesnt_teach_them_dashes():

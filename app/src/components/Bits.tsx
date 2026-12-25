@@ -3,7 +3,7 @@ import { ArrowLeft, Bookmark, BookOpen, Check, MapPin, Star, ThumbsDown } from '
 import { useLayoutEffect, useRef, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import type { Book, Library } from '../data/library';
 import type { Copy, Item, Reading, Series, Volume } from '../data/types';
-import { go, goBack } from '../lib/router';
+import { go, goBack, goToTab } from '../lib/router';
 import { brief, volumeNumber, when } from '../lib/text';
 import { BookCover, Cover } from './Cover';
 import { Spine } from './Spine';
@@ -14,13 +14,15 @@ export function Link({
   to,
   replace,
   still,
+  tab,
   onClick,
   ...rest
-}: { to: string; replace?: boolean; /** Nothing slides. */ still?: boolean } & AnchorHTMLAttributes<HTMLAnchorElement>) {
+}: { to: string; replace?: boolean; /** Nothing slides. */ still?: boolean; /** In the menu. */ tab?: boolean } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const click = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     e.preventDefault();
+    if (tab) return goToTab(to);
     go(to, { replace, still, from: to.startsWith('/book/') ? e.currentTarget.querySelector<HTMLElement>('[data-held]') : undefined });
   };
   return <a href={to} onClick={click} {...rest} />;

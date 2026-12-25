@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from shelf.ai.lives import CHATS, LIVES
+from shelf.metadata.text import fold
 
 
 @dataclass(frozen=True)
@@ -1314,17 +1315,40 @@ def life(who: Persona) -> str:
     return f"{LIFE}\n{LIVES[who.key]}\n\n{TALK}\n{CHATS[who.key]}"
 
 
-def told(who: Persona, turn: int = 0) -> str:
-    """The character, and a few of the notes about their own book: others with each question."""
+# Words of four letters or more that are in any question.
+_ANY_WORD = frozenset(
+    {"about", "book", "books", "does", "ever", "from", "good", "have", "know", "like",
+     "more", "people", "read", "really", "should", "some", "something", "tell", "that",
+     "their", "them", "then", "there", "they", "this", "time", "want", "were",
+     "what", "when", "where", "which", "will", "with", "would", "your"}
+)  # fmt: skip
+
+
+def _words(text: str) -> set[str]:
+    """What a text is about: "The eagles" is "eagle"."""
+    words = {w for w in fold(text).split() if len(w) > 3} - _ANY_WORD
+    return {w.removesuffix("s") for w in words}
+
+
+def on_their_mind(notes: list[str], turn: int = 0, asked: str = "") -> list[str]:
+    """A few of the notes about their own book: others with each question, but first what the
+    question is about. The preview does the same (demo/librarian.ts)."""
+    turned = [notes[(turn + n) % len(notes)] for n in range(len(notes))]
+    return sorted(turned, key=lambda note: -len(_words(note) & _words(asked)))[:NOTES]
+
+
+def told(who: Persona, turn: int = 0, asked: str = "") -> str:
+    """The character, and what is on their mind about their own book."""
     notes = who.notes
     parts = [who.character, life(who), manner(who)]
     text = "\n\n".join(p for p in parts if p)
     if not notes:
         return text
-    own = "\n".join(f"- {notes[(turn + n) % len(notes)]}" for n in range(NOTES))
+    own = "\n".join(f"- {note}" for note in on_their_mind(notes, turn, asked))
     return f"{text}\n\nOn your mind about your own book:\n{own}"
 
 
-def briefing(who: Persona, turn: int = 0) -> str:
-    """Who the model is. ``turn`` is any number that differs from question to question."""
-    return f"{GUEST_MANNERS if who.book else MANNERS}\n\n{told(who, turn)}"
+def briefing(who: Persona, turn: int = 0, asked: str = "") -> str:
+    """Who the model is. ``turn`` is any number that differs from question to question, ``asked``
+    the question itself."""
+    return f"{GUEST_MANNERS if who.book else MANNERS}\n\n{told(who, turn, asked)}"

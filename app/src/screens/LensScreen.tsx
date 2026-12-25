@@ -24,7 +24,7 @@ import { tick, useOnce, useSize, useSlow } from '../lib/hooks';
 import { aboutOf, barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
 import { takeOut } from '../lib/placing';
-import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
+import { cameBack, go, goBack, reducedMotion, useCover, useTabAgain } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { canHear, useTalk } from '../lib/talk';
 import { capital, publisherOf, shelfFirst } from '../lib/text';
@@ -102,13 +102,8 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
     if (state === 'none') cameraApp.current?.querySelector('input')?.click();
     else clear(true);
   };
-  useEffect(() => {
-    if (sought) return;
-    const opened = performance.now(); // the tap that opened this screen may still be on its way here
-    const again = (e: MouseEvent) => void (e.timeStamp > opened && (e.target as Element).closest?.('.nav__lens') && next.current());
-    document.addEventListener('click', again);
-    return () => document.removeEventListener('click', again);
-  }, [sought]);
+  // A photo that is still being read stays; what was read is in the history.
+  useTabAgain(() => void (sought || (look && !books && !trouble) || clear()));
 
   // Back takes away one thing at a time: the sheet, the talk, the photo, and then the lens. The talk
   // is always on top, also when it was opened first, so only how many of the two there are counts.
@@ -120,7 +115,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
 
   const openTalk = () => {
     looking.talk(true);
-    if (canHear()) listen();
+    if (canHear() && !talk.draft.current) listen();
   };
 
   /** Found it: off the shelf it goes, or back where it was missed. */

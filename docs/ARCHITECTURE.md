@@ -370,7 +370,7 @@ the app stays open, also when somebody leaves the camera
 ## The librarian
 
 The model gets the whole catalogue with every question, shelf by shelf: a line per title with its
-author, year, series, spot and colour, and whether you have read it. That is possible up to 2000
+author, year, series, length, spot and colour, and whether you have read it. That is possible up to 2000
 titles, roughly 80,000 tokens. So it needn't search, and it can answer "something short and funny
 that I haven't read". A larger library is searched with a tool instead
 ([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)).
@@ -425,8 +425,8 @@ portrait in two sizes and a recording in `app/public/people`.
 
 **Notes about their own book.** Whoever comes out of a novel has a list of notes about it (`own`),
 for when that book comes up. The model gets three of them with a question and others with the next,
-because otherwise it would tell the same thing every time. In the app a small drawing passes by
-when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conversation.
+because otherwise it would tell the same thing every time. A note about what was asked goes first. In
+the app a small drawing passes by when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conversation.
 
 **The book club** is up to six of them in one room, and nobody arranges who says what. Everybody is
 asked by themselves, with only what they would know: a model that plays five people in one answer
@@ -627,7 +627,8 @@ Of several books, what you don't have comes first and stands out in the photo; t
 that unfolds. The photo and its answer outlive the screen
 ([`lib/looking.ts`](../app/src/lib/looking.ts)): back brings them back, and so does the eye in the
 bar for as long as nobody has seen the answer. A red dot on the eye says that one waits. After that
-the eye means a new photo.
+the eye means a new photo. As with every tab, tapping it while it is open leads to its start
+(`goToTab` in [`lib/router.ts`](../app/src/lib/router.ts)); what was looked up is in the history.
 
 **Find it with the camera,** on the page of a book, uses the same reading the other way round
 ([`lib/finding.ts`](../app/src/lib/finding.ts)). The model hears which book somebody is looking for.
@@ -942,7 +943,9 @@ and the librarians, and all pictures in packs.
 
 1. The page itself has the words for while it is coming, and asks for the library and the pictures of the
    rooms before the script of the app is here (`describe` in [`vite.config.ts`](../app/vite.config.ts)).
-2. The first screen is drawn from those two. What else came along follows, and the changes of this person.
+2. The account is asked for the changes of this person at the same moment. The first screen is drawn from those
+   two and the changes: somebody whose own changes aren't on the phone sees no library without them, unless the
+   account doesn't answer in three seconds. What is done on it is kept at once. What else came along follows.
 3. Then all pictures in the size of a list, two small packs at a time ([`demo/packs.ts`](../app/src/demo/packs.ts)),
    and the other screens.
 4. Once those are here (`whenQuiet` in [`lib/sharp.ts`](../app/src/lib/sharp.ts)) the sharp pictures of what is
@@ -965,6 +968,13 @@ reads more carefully.
 - Before writing, the page looks what is there and puts its own changes on top. Two phones or two
   tabs don't undo each other. The save before it stays until the new one is complete. An answer that
   claude.ai gives from its cache doesn't count: it may say that there is nothing where there is.
+- A save takes several messages, and a page can be gone before the last of them. So every change also
+  goes at once in a note, in one message, to the account and to the small storage of the browser if
+  there is any ([`demo/unsent.ts`](../app/src/demo/unsent.ts)). The next page puts it on top of what was
+  kept. Where both changed the same thing, the newer change stays.
+- Small choices, and what grows over the weeks (the round, the club's evenings, who borrowed something),
+  are in a document of their own ([`demo/choices.ts`](../app/src/demo/choices.ts)). What is done before
+  the account has answered is added to it, item by item.
 - Nobody has a name there until they say what they are called, under *People and phones* or in the round
   through their books: the copy was published by one person and is opened by others too. `shelf bring`
   takes that name along, and asks whose changes these are when it is somebody else's.

@@ -207,7 +207,9 @@ describe('the next visit', () => {
     let answer = () => {};
     account(kept, new Promise((done) => (answer = done)));
     const there = await visit();
-    await there.change({ kind: 'lend', copy: 'c-dune', to: 'a friend' });
+    const change = there.change({ kind: 'lend', copy: 'c-dune', to: 'a friend' });
+    await vi.advanceTimersByTimeAsync(3000); // it waits no longer than that
+    await change;
     answer();
     await vi.waitFor(async () => expect((await there.snapshot()).wishlist).toHaveLength(1), PATIENT);
     expect(await there.status('c-dune')).toBe('lent');
@@ -238,7 +240,7 @@ async function afterAWish(kept: Map<string, unknown>) {
   const here = await visit();
   await here.change({ kind: 'wish', title: 'The Dispossessed' });
   await here.written();
-  await vi.waitFor(() => expect(kept.size).toBe(1), PATIENT);
+  await vi.waitFor(() => expect([...kept.keys()].some((path) => path.endsWith('/kept'))).toBe(true), PATIENT);
   vi.stubGlobal('indexedDB', new IDBFactory());
 }
 
@@ -452,32 +454,6 @@ describe('a better photo of a bookcase that is here', () => {
     const { send } = await visit();
     expect(await send('POST', '/api/units/nowhere/photo', form({ corners: CORNERS }))).toMatchObject({ status: 409, body: { detail: "That bookcase doesn't exist" } });
   });
-});
-
-it('the first screen has its library before the rest that came along is here, unless this phone has changes', async () => {
-  const { fetch } = globalThis;
-  let send: (() => void) | undefined;
-  vi.stubGlobal('fetch', async (path: string) => {
-    if (path === './data/extra.json') await new Promise<void>((done) => (send = done));
-    return fetch(path);
-  });
-  const first = await visit();
-  expect((await first.snapshot()).copies).toHaveLength(2);
-  const asked = first.change({ kind: 'take_out', copy: 'c-dune' }); // waits for all of it
-  send!();
-  expect(await asked).toMatchObject([{ ok: true }]);
-  expect(await first.status('c-dune')).toBe('out');
-  await first.written();
-
-  send = undefined;
-  const second = await visit();
-  let shown = false;
-  const status = second.status('c-dune').then((is) => ((shown = true), is));
-  await vi.waitFor(() => expect(send).toBeDefined());
-  await vi.advanceTimersByTimeAsync(100);
-  expect(shown).toBe(false);
-  send!();
-  expect(await status).toBe('out');
 });
 
 it('a picture of the room is there until the page closes', async () => {

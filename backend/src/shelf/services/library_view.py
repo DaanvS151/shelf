@@ -443,6 +443,8 @@ class LibraryView:
         if copy.get("contents"):
             inside = [self.works[w]["title"] for w in copy["contents"] if w != work["id"]]
             parts.append(f"contains {', '.join(inside)}")
+        if work.get("pages"):  # "something short", "I never finish fat books"
+            parts.append(f"{work['pages']} pages")
         if item is not None:
             parts += [_looks(item, copy.get("art") or {}), item["where"].get("spot") or ""]
         if copy["status"] != "on_shelf":

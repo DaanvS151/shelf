@@ -88,8 +88,8 @@ export interface Scan {
   started: string;
   finished?: string | null;
   photos: number;
-  /** Of the books on the photos: what became of them, and `far` those in a wide photo that were too far away to tell. */
-  counts: Partial<Record<EntryType | 'unchanged' | 'far', number>>;
+  /** Of the books on the photos: what became of them, and `far` those in a wide photo that were too far away to tell. Of the `new` ones `again` are second copies. */
+  counts: Partial<Record<EntryType | 'unchanged' | 'far' | 'again', number>>;
   shelves: Id[];
   overview: boolean;
   /** Photos that couldn't be used. */

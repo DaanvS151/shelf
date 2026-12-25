@@ -3,6 +3,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Change, Item, Snapshot } from '../data/types';
 import { merge, type Changes } from './changes';
+import { apart } from './unsent';
 
 vi.mock('react', async (original) => ({
   ...(await original<typeof import('react')>()),
@@ -50,6 +51,12 @@ function packed(names: string[]) {
 }
 
 const anotherPhone = () => void vi.stubGlobal('indexedDB', new IDBFactory());
+/** A phone that keeps the small things only. */
+function smallStorage() {
+  const all = new Map<string, string>();
+  vi.stubGlobal('localStorage', { getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => void all.set(k, v), removeItem: (k: string) => void all.delete(k), key: (n: number) => [...all.keys()][n] ?? null, get length() { return all.size; } });
+  return all;
+}
 const noStorage = () => void vi.stubGlobal('indexedDB', { open: () => { throw new Error('not here'); } });
 
 const soon = (globalThis as unknown as { setImmediate: (work: (value: unknown) => void) => void }).setImmediate;
@@ -60,6 +67,14 @@ async function pass(seconds: number) {
     await vi.advanceTimersByTimeAsync(250);
     await new Promise((done) => void soon(done));
   }
+}
+
+/** Time goes by until this is over. */
+async function until<T>(work: Promise<T>): Promise<T> {
+  let over = false;
+  void work.finally(() => (over = true));
+  while (!over) await pass(0.25);
+  return work;
 }
 
 beforeEach(() => {
@@ -114,7 +129,7 @@ beforeEach(() => {
     return new Response(packed(path === './data/small.bin' ? books.map((id) => `spines/${id}`) : []));
   });
 });
-afterEach(() => void vi.useRealTimers());
+afterEach(() => (vi.useRealTimers(), void vi.restoreAllMocks()));
 
 /** Open the preview. Several can be open at the same time: tabs, or with another phone in between. */
 async function open() {
@@ -161,6 +176,144 @@ async function standing(page: Page, shelf: string) {
 const wish = (title: string): Change => ({ kind: 'wish', title });
 const old = (changes: Partial<Changes>, saved = '2026-12-21T10:00:00.000Z') => JSON.stringify({ saved, lists: {}, scans: [], log: [], ...changes });
 
+describe('the first screen', () => {
+  /** What the first answer shows; undefined as long as there is none. */
+  async function first() {
+    const page = await open();
+    let seen: Snapshot | undefined;
+    void page.snapshot().then((is) => (seen = is));
+    return { page, seen: () => seen, wishes: () => seen?.wishlist.map((w) => w.title).sort() };
+  }
+  /** What comes with the library after it, once this is called. */
+  function held() {
+    const { fetch } = globalThis;
+    let send = () => {};
+    const sent = new Promise<void>((done) => (send = done));
+    vi.stubGlobal('fetch', async (path: string) => (path === './data/extra.json' && (await sent), fetch(path)));
+    return send;
+  }
+  const slow = (seconds: number) => (line = (what) => (what === 'get' ? new Promise((done) => setTimeout(done, seconds * 1000)) : undefined));
+  async function afterAWish() {
+    const before = await open();
+    await before.change(wish('Persuasion'));
+    await pass(40);
+    anotherPhone();
+  }
+
+  it('waits for the library and the account, not for the rest that comes along', async () => {
+    held();
+    slow(1);
+    const { seen } = await first();
+    await pass(0.5);
+    expect(seen()).toBeUndefined();
+    await pass(1);
+    expect(seen()?.copies).toHaveLength(3);
+  });
+
+  it('has what somebody changed on another phone from the first moment', async () => {
+    await afterAWish();
+    held();
+    slow(0.5);
+    const { wishes } = await first();
+    await pass(1);
+    expect(wishes()).toEqual(['Persuasion']);
+  });
+
+  it('has what a page that is gone couldn’t send any more: with the account, or on this phone', async () => {
+    noStorage();
+    for (const here of [false, true]) {
+      kept.clear();
+      if (here) smallStorage();
+      line = (what) => (what === 'get' || here ? new Promise(() => {}) : undefined);
+      const before = await open();
+      await pass(4);
+      await before.change(wish('Mort'));
+      line = () => new Promise(() => {});
+      expect([...kept.keys()].filter((path) => path.includes('/unsent/'))).toHaveLength(here ? 0 : 1);
+      slow(0.5);
+      const { wishes } = await first();
+      await pass(2);
+      expect(wishes()).toEqual(['Mort']);
+    }
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+
+  it('has the note that this phone kept itself, also when what it kept of everything is older', async () => {
+    smallStorage();
+    const before = await open();
+    await before.change(wish('Persuasion'));
+    await pass(3);
+    const older = globalThis.indexedDB;
+    const { local } = await import('../data/local');
+    vi.spyOn(local, 'set').mockResolvedValue(undefined); // the page is gone before this is written
+    line = () => new Promise(() => {});
+    await before.change(wish('Mort'));
+    vi.stubGlobal('indexedDB', older);
+    slow(0.5);
+    const { wishes } = await first();
+    await pass(2);
+    expect(wishes()).toEqual(['Mort', 'Persuasion']);
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+
+  it('comes after three seconds, but not before the rest, when the account says nothing', async () => {
+    const send = held();
+    line = () => new Promise(() => {});
+    const { seen } = await first();
+    await pass(10);
+    expect(seen()).toBeUndefined();
+    send();
+    await pass(0.5);
+    expect(seen()?.copies).toHaveLength(3);
+  });
+
+  it('keeps what is done on it before the rest has come', async () => {
+    held();
+    const { page } = await first();
+    await pass(1);
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Maria' }, wish('Mort'));
+    expect((await page.snapshot()).wishlist).toHaveLength(1);
+    await pass(3);
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Maria');
+    anotherPhone();
+    const { wishes } = await first();
+    await pass(1);
+    expect(wishes()).toEqual(['Mort']);
+  });
+
+  it('keeps the scans that nobody can go on with yet', async () => {
+    const scans = { scans: [{ id: 'done', status: 'done', started: '2026-12-20T10:00:00Z', photos: 1, counts: {}, shelves: [], overview: false, lost: 0 }], open: [{ id: 'busy', status: 'open', started: '2026-12-21T10:00:00Z', overview: false, shots: [{ id: 'p', status: 'failed', error: 'Too dark', image: 'preview/p', width: 1, height: 1, placed: false }] }] } as unknown as Partial<Changes>;
+    kept.set(`${HOME}/changes`, { text: old(scans), parts: 1, saved: '1' });
+    const send = held();
+    const { page } = await first();
+    await pass(1);
+    await page.change(wish('Mort'));
+    await pass(3);
+    for (const part of ['"done"', '"busy"', 'Mort']) expect(String(kept.get(`${HOME}/kept`)?.text)).toContain(part);
+    send();
+    expect((await page.get<{ id: string }[]>('/api/scans')).map(({ id }) => id)).toEqual(['busy', 'done']);
+    await page.change(wish('Emma'));
+    await pass(3);
+    for (const part of ['"done"', '"busy"', 'Mort', 'Emma']) expect(String(kept.get(`${HOME}/kept`)?.text)).toContain(part);
+  });
+
+  it('knows what was sent just after it asked', async () => {
+    await afterAWish();
+    noStorage();
+    let late = true;
+    line = (what, path) => (what === 'set' && path.includes('/unsent/') && late ? new Promise((done) => setTimeout(done, 700)) : what === 'set' ? new Promise(() => {}) : undefined);
+    const before = await open();
+    await before.snapshot();
+    await before.change(wish('Mort'));
+    late = false;
+    const { fetch } = globalThis;
+    vi.stubGlobal('fetch', async (path: string) => (await new Promise((done) => setTimeout(done, 1500)), fetch(path))); // the library takes longer than the note
+    const { page } = await first();
+    await pass(6);
+    expect(await page.wishes()).toEqual(['Mort', 'Persuasion']);
+  });
+});
+
 describe('a line that fails', () => {
   it('is never taken for an account with nothing in it', async () => {
     const before = await open();
@@ -190,7 +343,7 @@ describe('a line that fails', () => {
     let old = 5;
     cached = () => old-- > 0;
     const page = await open();
-    await page.change(wish('Mort'));
+    await until(page.change(wish('Mort')));
     await pass(30);
     anotherPhone();
     const later = await open();
@@ -207,19 +360,19 @@ describe('a line that fails', () => {
     await pass(1);
     const seen = [tries];
     for (const seconds of [2, 5, 15, 30, 30]) seen.push((await pass(seconds), tries));
-    expect(seen).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(seen).toEqual([2, 3, 4, 5, 6, 7]); // the very first is asked while the library is on its way
     window.dispatchEvent(new Event('online'));
     await pass(1);
-    expect(tries).toBe(7);
+    expect(tries).toBe(8);
   });
 
   it('may take more than twenty seconds to answer', async () => {
     kept.set(`${HOME}/changes`, { text: old({ lists: { wishlist: { w: { id: 'w', title: 'Persuasion' } } } }), parts: 1, saved: '1' });
     line = (what) => (what === 'get' ? new Promise((done) => setTimeout(done, 25_000)) : undefined);
     const page = await open();
-    await page.change(wish('Mort'));
-    await pass(24);
-    expect(kept.size).toBe(1);
+    await until(page.change(wish('Mort')));
+    await pass(20);
+    expect(kept.has(`${HOME}/kept`)).toBe(false);
     await pass(120);
     expect(await page.wishes()).toEqual(['Mort', 'Persuasion']);
   });
@@ -367,7 +520,7 @@ describe('a bad day', () => {
     const all: string[] = [];
     for (let i = 0; i < 12; i++) {
       all.push(`Wish ${i}`);
-      await pages[Math.floor(chance() * 3)].change({ kind: 'wish', title: `Wish ${i}`, note: `${i}`.repeat(i % 2 ? 15_000 : 10) });
+      await until(pages[Math.floor(chance() * 3)].change({ kind: 'wish', title: `Wish ${i}`, note: `${i}`.repeat(i % 2 ? 15_000 : 10) }));
       await pass(chance() * 3);
     }
     await pass(40);
@@ -543,6 +696,24 @@ describe('a newer library', () => {
       expect(series[1].volumes.map((v) => v.work)).toEqual([undefined, 'mort']);
       expect(await later.get('/api/history/c-mort')).toHaveLength(2);
     }
+  });
+
+  it('nor twice when that was the last thing a page did, and only its note arrived', async () => {
+    noStorage();
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    line = (what, path) => (path.includes('/unsent/') && what === 'set' ? undefined : new Promise(() => {}));
+    await page.change(mort());
+    await new Promise((done) => void soon(done));
+    vi.clearAllTimers();
+    line = () => {};
+    published2();
+    const later = await open();
+    await pass(5);
+    const { copies, works } = await later.snapshot();
+    expect([copies, works].map((list) => list.length)).toEqual([4, 4]);
+    expect(await later.get('/api/history/c-mort')).toHaveLength(1);
   });
 
   it('keeps a second copy that was really added here', async () => {
@@ -820,7 +991,148 @@ describe('the name of whoever opens it', () => {
   });
 });
 
+describe('a page that is gone directly after a change', () => {
+  /** What it had sent by then arrives, and nothing comes after it. */
+  async function gone() {
+    await new Promise((done) => void soon(done));
+    vi.clearAllTimers();
+    line = () => {};
+  }
+  const notes = () => [...kept.keys()].filter((path) => path.includes('/unsent/'));
+  const lentTo = async (page: Page, copy = 'c-emma') => (await page.snapshot()).copies.find((c) => c.id === copy)?.loan?.to;
+  beforeEach(noStorage);
+  afterEach(() => void Reflect.deleteProperty(globalThis, 'localStorage'));
+
+  it('had sent it already, also before the account had answered', async () => {
+    const first = await open();
+    line = (what) => (what === 'get' ? new Promise(() => {}) : undefined); // it never gets to a save
+    await until(first.change(wish('Mort')));
+    await gone();
+    expect(kept.has(`${HOME}/kept`)).toBe(false);
+    const next = await open();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Mort']);
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Mort');
+    // Once it is among the rest it isn't needed any more, and what is taken back since doesn't come again.
+    const { id } = (await next.snapshot()).wishlist[0];
+    await next.change({ kind: 'unwish', wish: id });
+    await pass(3);
+    await open();
+    await pass(3);
+    expect(notes()).toEqual([]);
+    const last = await open();
+    await pass(3);
+    expect(await last.wishes()).toEqual([]);
+  });
+
+  it('had its last changes sent as it went', async () => {
+    const page = await open();
+    await page.snapshot();
+    await pass(1);
+    line = (what, path) => (what === 'get' || path.endsWith('/kept') ? new Promise(() => {}) : new Promise((done) => setTimeout(done, 5000)));
+    for (const title of ['Mort', 'Sourcery', 'Pyramids']) await page.change(wish(title));
+    const sent: string[] = [];
+    line = (_, path) => void sent.push(path);
+    window.dispatchEvent(new Event('pagehide'));
+    await gone();
+    expect(sent[0]).toContain('/unsent/');
+    const next = await open();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Mort', 'Pyramids', 'Sourcery']);
+  });
+
+  it('kept it on a phone with only a little storage, when nothing could be sent', async () => {
+    const all = smallStorage();
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    line = () => Promise.reject(new Error('no line'));
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Maria' });
+    await gone();
+    const next = await open();
+    await pass(3);
+    expect(await lentTo(next)).toBe('Maria');
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Maria');
+    await open();
+    await pass(3);
+    expect([...all.keys()].filter((key) => key.startsWith('unsent'))).toEqual([]);
+  });
+
+  it('takes nothing back that was changed elsewhere since', async () => {
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    line = (what, path) => (path.includes('/unsent/') && what === 'set' ? undefined : new Promise(() => {}));
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Maria' }, wish('Mort'));
+    await gone();
+    const note = kept.get(notes()[0])!;
+    kept.delete(notes()[0]);
+    const other = await open(); // doesn't know of it
+    await other.snapshot();
+    await new Promise((done) => void soon(done));
+    await pass(2);
+    await other.change({ kind: 'lend', copy: 'c-emma', to: 'Jan' });
+    await pass(3);
+    kept.set(`${HOME}/lists/unsent/gone`, note);
+    const next = await open();
+    await pass(3);
+    expect(await lentTo(next)).toBe('Jan');
+    expect(await next.wishes()).toEqual(['Mort']);
+  });
+
+  it('keeps nobody waiting when the notes don’t come, and is taken along when they do', async () => {
+    const page = await open();
+    await page.change(wish('Persuasion'));
+    await pass(5);
+    line = (what, path) => (path.includes('/unsent/') && what === 'set' ? undefined : new Promise(() => {}));
+    await page.change(wish('Mort'));
+    await gone();
+    let come = () => {};
+    line = (what, path) => (what === 'get' && path.endsWith('/unsent') ? new Promise((done) => (come = done)) : undefined);
+    const next = await open();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Persuasion']);
+    await next.change(wish('Emma'));
+    await pass(3);
+    come();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Emma', 'Mort', 'Persuasion']);
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Mort');
+  });
+
+  it('leaves nothing when somebody starts again', async () => {
+    smallStorage();
+    vi.stubGlobal('location', { reload: () => {} });
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    await page.change({ kind: 'lend', copy: 'c-emma', to: 'Secret friend' });
+    await pass(3);
+    void page.handle('/api/leave', { method: 'POST' });
+    await pass(8);
+    expect(notes()).toEqual([]);
+    const next = await open();
+    await pass(3);
+    expect(await lentTo(next)).toBeUndefined();
+  });
+
+  it('a note does what the whole would have done, and is small', () => {
+    const entry = (n: number) => ({ at: `2026-12-0${n}`, path: `${n}`, body: n });
+    const before = { saved: '1', lists: { copies: { a: { status: 'lent' }, b: { status: 'out' } }, wishlist: { w: { id: 'w' } } }, scans: [], log: [entry(1), entry(2)], events: { a: [{ kind: 'lent', at: '1' }] } } as unknown as Changes;
+    const mine = { saved: '3', lists: { copies: { a: { status: 'out' }, b: { status: 'out' } } }, scans: [], log: [entry(1), entry(2), entry(3)], events: { a: [{ kind: 'out', at: '3' }, { kind: 'lent', at: '1' }] } } as unknown as Changes;
+    const theirs = { ...before, saved: '2', lists: { ...before.lists, copies: { ...before.lists.copies, c: { status: 'lent' } } } } as Changes;
+    const note = apart(before, mine);
+    expect(merge(note.before, note.mine, theirs)).toEqual(merge(before, mine, theirs));
+    expect(note.mine).toMatchObject({ lists: { copies: { a: { status: 'out' } } }, log: [entry(3)] });
+    expect(note.mine.lists.copies).not.toHaveProperty('b');
+  });
+});
+
 describe('merge', () => {
+  it('leaves what was changed on both sides as the newer one has it, and takes the rest along', () => {
+    const [before, mine, theirs] = [{ a: { id: 'a', note: 'x' }, b: { id: 'b' } }, { a: { id: 'a', note: 'mine' }, c: { id: 'c' } }, { a: { id: 'a', note: 'theirs' }, b: { id: 'b', note: 'theirs' } }].map((wishlist): Changes => ({ saved: '1', lists: { wishlist }, scans: [], log: [] }));
+    expect(merge(before, mine, theirs, true).lists.wishlist).toEqual({ a: { id: 'a', note: 'theirs' }, b: { id: 'b', note: 'theirs' }, c: { id: 'c' } });
+  });
   const of = (wishlist: Record<string, unknown>): Changes => ({ saved: '1', lists: { wishlist }, scans: [], log: [] });
   it('puts only what changed here on top of what is there', () => {
     const all = merge(of({ a: { id: 'a', note: 'x' }, b: { id: 'b' } }), of({ a: { id: 'a', note: 'y' }, c: { id: 'c' } }), of({ a: { id: 'a', note: 'x', title: 'T' }, b: { id: 'b' }, d: { id: 'd' } }));
@@ -862,6 +1174,13 @@ describe('what was looked up with the lens', () => {
     await there.handle(`/api/looks/${dune.id}`, { method: 'DELETE' });
     expect((await looks(there)).map((l) => l.titles)).toEqual([['emma']]);
     expect((await looks(here)).map((l) => l.titles)).toEqual([['emma']]);
+  });
+
+  it('counts the same question once, also when all of it is within one millisecond', async () => {
+    vi.spyOn(Date.prototype, 'toISOString').mockReturnValue(new Date().toISOString());
+    const page = await open();
+    for (const book of ['dune', 'emma', 'emma'] as const) await lookUp(page, book);
+    expect((await looks(page)).map((l) => l.titles)).toEqual([['emma'], ['dune']]);
   });
 
   it('waits on this phone for a line that fails, and an old answer deletes nothing', async () => {

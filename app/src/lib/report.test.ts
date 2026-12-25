@@ -52,6 +52,12 @@ describe('what came of the books, as things are now', () => {
     ['gone since', { placement: 'gone' }, { needs_photo: 1 }],
   ])('%s', (_, entry, counts) => expect(now({ type: 'to_review', title: 'Read wrong', ...entry }).counts).toEqual({ unchanged: 2, ...counts }));
 
+  it('the list of scans gives the same numbers as the report', () => {
+    const { counts, entries } = asNow({ counts: { new: 95, unchanged: 2 }, entries: [...books(92), ...books(3, true)] }, library);
+    expect(told({ counts, entries }, '')).toEqual(['92 books recognised', '97 books in this scan: 92 recognised, 3 second copies, 2 were there already']);
+    expect(outcome({ id: 's', status: 'done', started: '', photos: 1, overview: false, lost: 0, shelves: ['s'], counts })).toBe('92 recognised, 3 second copies');
+  });
+
   it('has the title that somebody gave it, and leaves a question alone until the library is there', () => {
     const entry: ScanEntry = { type: 'to_review', title: 'Read wrong', placement: 'named' };
     expect(now(entry).entries).toMatchObject([{ type: 'new', copy: 'c-emma', title: 'Emma' }]);
@@ -83,6 +89,8 @@ describe('a scan in the list of them', () => {
 
   it.each([
     ['what changed', { counts: { new: 4, moved_in: 1, moved_within: 1, to_review: 2, not_seen: 1 } }, '4 recognised, 1 moved here, 2 to check, 1 not seen'],
+    ['second copies apart', { counts: { new: 95, again: 3 } }, '92 recognised, 3 second copies'],
+    ['only a second copy', { counts: { new: 1, again: 1 } }, '1 second copy'],
     ['nothing did', { shelves: ['s'], counts: { unchanged: 9 } }, 'nothing changed'],
     ['a book in a hand', { shelves: [] }, ''],
     ['a photo that waits for an answer', { lost: 2 }, '2 photos need your help'],

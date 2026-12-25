@@ -13,7 +13,7 @@ import { dress } from '../lib/look';
 import { refresh } from '../data/store';
 import { fromSquare, sizeOf } from '../lib/geometry';
 import type { Candidate, Id, Matrix, Op, Point, Snapshot, Unit } from '../data/types';
-import { answered, applied, clear, difference, pictures, recall, remember, save, turn, undoing, untouched, type Changes, type Event } from './changes';
+import { answered, applied, ask as askAccount, clear, difference, hurry, pictures, recall, remember, turn, undoing, type Changes, type Event } from './changes';
 import { choices, written } from './choices';
 import { canSearch, claude, explain, isClaudes, listed, Trouble } from './claude';
 import { bothWays, load, sheet } from './image';
@@ -40,21 +40,24 @@ interface Extra {
   lists?: number;
 }
 
-interface Server {
+/** The library and what was changed in it: enough for the first screen, and to keep what is done there. */
+interface Front {
   /** The library as it was published. */
   base: Snapshot;
   shelf: Shelf;
-  scans: Scans;
-  extra: Extra;
   events: Record<Id, Event[]>;
   log: Changes['log'];
   /** The rooms as they were drawn here. They aren't kept: another visit draws them again. */
   views: Map<Id, NonNullable<Unit['view']>>;
   /** Keep it as it is now. */
   write: () => void;
+  /** With the rest, which comes after the library. */
+  whole: Promise<Server>;
 }
-
-type Seen = Pick<Server, 'base' | 'shelf' | 'views' | 'log'>;
+interface Server extends Front {
+  scans: Scans;
+  extra: Extra;
+}
 
 /** All pictures in the size of a list; what has come so far is shown. */
 let list: Promise<void> | undefined;
@@ -70,22 +73,17 @@ const read = <T>(name: string): Promise<T> =>
 /** Show the library again. The second time is for when the app was already asking for the one before. */
 const renew = () => refresh().then(refresh);
 
-let starting: Promise<Server> | undefined;
-const server = () =>
+let starting: Promise<Front> | undefined;
+const front = () =>
   (starting ??= start().catch((error: unknown) => {
     starting = undefined; // the next question tries again
     throw error;
   }));
+const server = async () => (await front()).whole;
 
-/**
- * What the first screen begins with: the library as it was published, before the rest that came along with it is here.
- * Not when this phone has changes of an earlier visit, because those belong in it.
- */
-let tell: (first: Seen) => void = () => {};
-const first = new Promise<Seen>((done) => (tell = done));
-let ready = false;
+const LATE = 3000; // ms from the beginning, after which the first screen no longer waits for the account
 
-async function start(): Promise<Server> {
+async function start(): Promise<Front> {
   // Asked first, so that they are mostly there before the first screen.
   void choices()
     .then(() => {
@@ -93,6 +91,8 @@ async function start(): Promise<Server> {
       return starting && renew();
     })
     .catch(missed('the choices with the account'));
+  askAccount();
+  const patience = new Promise((over) => setTimeout(over, LATE));
   // The first screen begins with one of these pictures, so they are there before it. Without them it does with less.
   const views = open('./data/views.bin').catch(missed('the pictures of the rooms'));
   const base = await read<Snapshot>('library');
@@ -100,52 +100,68 @@ async function start(): Promise<Server> {
   // It was published by one of them and is opened by others too. Whoever this is hasn't said so yet.
   base.people = base.people.map((p) => (p.id === base.me ? { ...p, name: '' } : p));
   await views;
-  if (await untouched()) tell({ base, shelf: new Shelf(base), views: new Map(), log: [] });
-  const extra = await more;
-  stock(extra.apart);
   let quiet = true;
   let made: PastScan[] = [];
   let unfinished: OpenScan[] = [];
+  let scans: Scans | undefined;
   const write = () => {
     if (!quiet) remember({ saved: new Date().toISOString(), base: base.generated, lists: difference(base, shelf.data), scans: made, open: unfinished, log: self.log, events: self.events });
   };
   const shelf: Shelf = new Shelf(base, write);
-  const scans = new Scans(shelf, extra.prompts.reader, savePicture, extra.scans, (past, open) => {
-    made = past.filter((s) => !extra.scans.some((e) => e.id === s.id));
-    unfinished = open;
-    hang(shelf, scans);
-    write();
-    if (!quiet) void renew();
-  }, { turn, undoing });
-  const self: Server = { base, shelf, extra, scans, events: {}, log: [], views: new Map(), write };
-  const show = (changes: Changes) => {
+  const rest = async (): Promise<Server> => {
+    const extra = await more;
+    stock(extra.apart);
+    scans = new Scans(shelf, extra.prompts.reader, savePicture, extra.scans, (past, open) => {
+      made = past.filter((s) => !extra.scans.some((e) => e.id === s.id));
+      unfinished = open;
+      hang(shelf, scans!);
+      write();
+      if (!quiet) void renew();
+    }, { turn, undoing });
+    const all = Object.assign(self, { extra, scans }) as Server;
+    const { data } = shelf;
+    quietly(goOn);
+    if (shelf.data !== data) void renew();
+    void (async () => {
+      await small(all);
+      for (const { image } of Object.values(extra.sheets)) await full(image); // for the 3D rooms, which also ask for it themselves
+    })();
+    return all;
+  };
+  /** What it does is no change by somebody, so it isn't kept. */
+  const quietly = (work: () => void) => {
     quiet = true;
-    self.log = changes.log;
-    self.events = changes.events ?? {};
-    shelf.set(applied(base, changes.lists));
-    shelf.tidy();
-    [made, unfinished] = [changes.scans, changes.open ?? []];
-    scans.recall([...made, ...extra.scans], unfinished);
-    hang(shelf, scans);
+    work();
     quiet = false;
   };
+  /** The scans that were kept, once there is what reads them. */
+  const goOn = () => {
+    if (!scans) return;
+    scans.recall([...made, ...self.extra!.scans], unfinished);
+    hang(shelf, scans);
+  };
+  const show = (changes: Changes) =>
+    quietly(() => {
+      self.log = changes.log;
+      self.events = changes.events ?? {};
+      shelf.set(applied(base, changes.lists));
+      shelf.tidy();
+      [made, unfinished] = [changes.scans, changes.open ?? []];
+      goOn();
+    });
   const own = (all: Changes): Changes => {
     const changes = all.base === base.generated ? all : joined(all, base);
     const other = new Shelf(applied(base, changes.lists));
     other.tidy();
     return { ...changes, base: base.generated, lists: difference(base, other.data) };
   };
+  const self: Omit<Front, 'whole'> & { extra?: Extra } = { base, shelf, events: {}, log: [], views: new Map(), write };
   for (const [name, picture] of await pictures.all()) keepPicture(name, picture);
-  const before = await recall({ show: (changes) => (show(changes), void renew()), own, pictures: () => void renew() });
+  const before = await recall({ show: (changes) => (show(changes), void renew()), own, pictures: () => void renew() }, Promise.all([more, patience]));
   if (before) show(before);
   quiet = false;
-  for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, save);
-  ready = true;
-  void (async () => {
-    await small(self);
-    for (const { image } of Object.values(extra.sheets)) await full(image); // for the 3D rooms, which also ask for it themselves
-  })();
-  return self;
+  for (const event of ['visibilitychange', 'pagehide', 'online']) window.addEventListener(event, hurry);
+  return Object.assign(self, { whole: rest() });
 }
 
 /**
@@ -153,7 +169,7 @@ async function start(): Promise<Server> {
  * lost gives way to the one the book had at home, and one that is still on its way is left out:
  * then the screens draw the book with its title.
  */
-function visible({ base, shelf, views, log }: Seen): Snapshot {
+function visible({ base, shelf, views, log }: Front): Snapshot {
   const { data } = shelf;
   if (view?.of === data && view.arrived === arrived) return view.data;
   const home = new Map(base.items.flatMap((i) => [[i.id, i.image], [i.copy, i.image]]));
@@ -192,13 +208,14 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
 /** The library as it is, by its number and by how many of its pictures are here. */
-const markOf = ({ shelf: { data } }: Seen) => `"${data.generated}-${data.revision}-${arrived}"`;
+const markOf = ({ shelf: { data } }: Front) => `"${data.generated}-${data.revision}-${arrived}"`;
 /** It stays inside the page, so it isn't written out as text to be read again: with every few pictures that arrive, that would take longer than showing them. */
-const snapshotOf = (seen: Seen): Response => {
-  const data = visible(seen);
-  return Object.assign(new Response(null, { headers: { etag: markOf(seen) } }), { json: async () => data });
+const snapshotOf = (self: Front): Response => {
+  const data = visible(self);
+  return Object.assign(new Response(null, { headers: { etag: markOf(self) } }), { json: async () => data });
 };
 
+const FIRST = new Set(['GET snapshot', 'POST ops', 'POST items']);
 const NO_SERVER = 'This preview has no server at home to connect to yet. In the real app this works.';
 
 export async function handle(path: string, init: RequestInit = {}): Promise<Response> {
@@ -218,11 +235,9 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
   const [, , what, id, part, sub, last] = url.pathname.split('/');
   const method = init.method ?? 'GET';
   const known = new Headers(init.headers).get('If-None-Match');
-  if (method === 'GET' && what === 'snapshot' && !known && !ready) {
-    const seen = await Promise.race([server().then(() => undefined), first]);
-    if (seen) return snapshotOf(seen);
-  }
-  const self = await server();
+  const question = `${method} ${what}`;
+  // What is seen and done on the first screen doesn't wait for the rest, and does without `scans` and `extra`.
+  const self = (await (FIRST.has(question) ? front() : server())) as Server;
   const { shelf, scans, extra } = self;
   const { library } = shelf;
   const form = init.body instanceof FormData ? init.body : undefined;
@@ -242,7 +257,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     self.write();
   };
 
-  switch (`${method} ${what}`) {
+  switch (question) {
     case 'GET snapshot': {
       return known === markOf(self) ? new Response(null, { status: 304 }) : snapshotOf(self);
     }
@@ -317,7 +332,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       }
       if (part === 'not-a-book') shelf.notABook(id, body.label as string | undefined);
       else if (part === 'skip') shelf.skip(id);
-      else return json(await hint(self, id, String(body.text ?? '')));
+      else return json(await hint(await server(), id, String(body.text ?? '')));
       decided(body);
       return json({});
     }

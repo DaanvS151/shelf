@@ -8,6 +8,7 @@ import { sizeOf, wordIn } from '../lib/geometry';
 import { useHeight, useSize } from '../lib/hooks';
 import { isSame } from '../lib/same';
 import { isbnIn, numbers, plural, shelfFirst, tidied } from '../lib/text';
+import { meant } from '../lib/typing';
 import { roomName } from '../lib/view';
 import { BookRow } from './Bits';
 import { Cover } from './Cover';
@@ -163,7 +164,7 @@ interface Searching {
   start?: string;
   /** Who wrote it, as far as we know. More names go with an "&" between them. */
   by?: string;
-  /** Look `start` up at once, instead of waiting for a better title. */
+  /** Look `start` up at once, instead of waiting for a better title. It comes from a search, so there may be a writer in it as well. */
   eager?: boolean;
   /** What else it could be, until somebody types a title. */
   options?: Candidate[];
@@ -190,10 +191,14 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
   const [author, setAuthor] = useState(wrote);
   /** The writer of the old title. Of another one that may be somebody else, so then it is only offered. */
   const [before, setBefore] = useState('');
+  /** The book that `start` can only be: its title and writer are put in the fields once. */
+  const [filled, setFilled] = useState<{ title: string; by: string }>();
+  const isFilled = filled?.title === name && filled.by === author;
   const retitle = (title: string) => {
+    const known = filled?.by ?? wrote;
     setName(title);
-    if (!start || !wrote || author !== wrote || before) return;
-    setBefore(wrote);
+    if (!start || !known || author !== known || before) return;
+    setBefore(known);
     setAuthor('');
   };
   const [found, setFound] = useState<Candidate[]>();
@@ -213,14 +218,24 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
       setTrouble(undefined);
       return;
     }
-    if (wait && !eager && untouched) return;
+    if (wait && (filled ? isFilled || untouched : !eager && untouched)) return; // what was found stays
     setBusy(true);
     let current = true; // an answer that comes after the next letter is about something else
     const timer = setTimeout(() => {
       api
         .catalogue(isbn ? { isbn } : { title: name.trim(), author: author.trim() })
         .then(
-          (books) => current && (setFound(isbn ? books.map((b) => ({ ...b, raw: { ...b.raw, isbn } })) : books), setTrouble(undefined)),
+          (books) => {
+            if (!current) return;
+            setFound(isbn ? books.map((b) => ({ ...b, raw: { ...b.raw, isbn } })) : books);
+            setTrouble(undefined);
+            const one = eager && untouched && !wrote && !isbn && !filled ? meant(name, books) : undefined;
+            if (!one) return;
+            const [title, by] = [one.title, (one.authors ?? []).join(' & ')];
+            setFilled({ title, by });
+            setName(title);
+            setAuthor(by);
+          },
           (error: Error) => current && (setFound(undefined), setTrouble(error.message)),
         )
         .finally(() => current && setBusy(false));
@@ -230,7 +245,7 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
       clearTimeout(timer);
       setBusy(false);
     };
-  }, [name, author, isbn, untouched, eager, now]);
+  }, [name, author, isbn, untouched, isFilled, eager, now]);
   const look = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -293,8 +308,8 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
         {trouble && !busy && <p>{trouble}{!isbn && ' You can still use what you typed.'}</p>}
       </div>
       {isbn || (quick && plain.length < 2) ? null : shown.length > 0 && plain.length > 1 ? (
-        <button type="button" className="textlink" onClick={() => onPick(typed)}>
-          {shown.length > 1 ? 'None of these' : 'Not this one'}? Use what I typed
+        <button type="button" className="textlink" onClick={() => (isFilled && !untouched ? (setName(start), setAuthor('')) : onPick(typed))}>
+          {shown.length > 1 ? 'None of these' : 'Not this one'}? {isFilled && !untouched ? 'Back to' : 'Use'} what I typed
         </button>
       ) : (
         <button type="button" className="button button--soft" disabled={plain.length < 2} onClick={() => onPick(typed)}>

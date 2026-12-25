@@ -231,6 +231,7 @@ async def ask(
         thought=thought,
         since=since,
         turn=len(talk.messages) + sum(text.encode()),
+        asked=text,
         numbers=talk.numbers,
         memories=talk.memories,
     )

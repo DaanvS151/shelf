@@ -3,7 +3,7 @@
  * where that is possible, and on this phone otherwise. Only the differences are kept, so a newer
  * preview starts from the newer library.
  *
- * Nothing is written before the account has been read, and every write is this visit's own changes
+ * Nothing there is replaced before the account has been read, and every save is this visit's own changes
  * put on top of what the account holds at that moment. So it doesn't matter who was first: another
  * phone, another tab, or an answer that took its time.
  */
@@ -18,6 +18,7 @@ import { use } from './claude';
 import { keepPicture, namesIn, PAUSES, pictureData } from './packs';
 import type { OpenScan, PastScan } from './scan';
 import { inOrder, isTable, textOf, worded, type Table } from './shelf';
+import * as unsent from './unsent';
 
 const LISTS = ['people', 'rooms', 'units', 'authors', 'works', 'series', 'copies', 'items', 'states', 'wishlist', 'slips', 'memories', 'removed'] as const;
 type List = (typeof LISTS)[number];
@@ -145,14 +146,15 @@ function together(mine: Volume[], theirs: Volume[]): Volume[] {
   return [...all, ...rest].sort((a, b) => (a.number ?? 1e6) - (b.number ?? 1e6));
 }
 
-/** What changed from `before` to `mine`, put on `theirs`: per thing, and in a thing per field. */
-function onto(theirs: Table, before: Table, mine: Table, things = false): Table {
+/** What changed from `before` to `mine`, put on `theirs`: per thing, and in a thing per field. `older`: what they changed too stays theirs. */
+function onto(theirs: Table, before: Table, mine: Table, things = false, older = false): Table {
   const out = { ...theirs };
   for (const name of fieldsOf(before, mine)) {
     const [was, is, other] = [before[name], mine[name], theirs[name]];
     if (was === is || textOf(was) === textOf(is)) continue;
-    if (is === undefined) delete out[name];
-    else if (things && isTable(is) && isTable(other)) out[name] = onto(other, isTable(was) ? was : {}, is);
+    if (things && isTable(is) && isTable(other)) out[name] = onto(other, isTable(was) ? was : {}, is, false, older);
+    else if (older && textOf(other) !== textOf(was)) continue;
+    else if (is === undefined) delete out[name];
     else if (name === 'volumes' && Array.isArray(is) && Array.isArray(other)) out[name] = together(is as Series['volumes'], other as Series['volumes']);
     else out[name] = is;
   }
@@ -167,15 +169,15 @@ function grown<T extends { at: string }>(theirs: T[] = [], before: T[] = [], min
   return union(theirs, mine.filter((e) => !known.has(textOf(e))));
 }
 
-/** This visit's own changes, on top of what is kept now. */
-export function merge(before: Changes, mine: Changes, theirs: Changes): Changes {
+/** This visit's own changes, on top of what is kept now. `older`: where both changed the same, theirs is the newer. */
+export function merge(before: Changes, mine: Changes, theirs: Changes, older = false): Changes {
   const lists: Changes['lists'] = {};
   for (const list of LISTS) {
-    const all = onto(theirs.lists[list] ?? {}, before.lists[list] ?? {}, mine.lists[list] ?? {}, true);
+    const all = onto(theirs.lists[list] ?? {}, before.lists[list] ?? {}, mine.lists[list] ?? {}, true, older);
     if (Object.keys(all).length) lists[list] = all;
   }
-  const scans = Object.values(onto(byId(theirs.scans), byId(before.scans), byId(mine.scans))) as PastScan[];
-  const open = Object.values(onto(byId(theirs.open), byId(before.open), byId(mine.open))) as OpenScan[];
+  const scans = Object.values(onto(byId(theirs.scans), byId(before.scans), byId(mine.scans), false, older)) as PastScan[];
+  const open = Object.values(onto(byId(theirs.open), byId(before.open), byId(mine.open), false, older)) as OpenScan[];
   const events = Object.fromEntries(
     [...fieldsOf(theirs.events ?? {}, mine.events ?? {})].flatMap((copy) => {
       const all = grown(theirs.events?.[copy], before.events?.[copy], mine.events?.[copy]);
@@ -237,6 +239,8 @@ interface Head extends Save {
   before?: Save;
   /** The save of the first version of this preview that has been taken along. */
   old?: string;
+  /** Which notes of what wasn't sent yet are in it (unsent.ts). */
+  notes?: unsent.Seen;
 }
 
 const HEAD = 'kept';
@@ -334,10 +338,10 @@ async function pieces(head: Head, { read }: Account): Promise<Changes> {
 }
 
 /** Writes everything in documents nobody needs, and only then says where it is. False: somebody else was faster. */
-async function upload(what: Changes, head: Head | undefined, on: Basis, { read, write }: Account): Promise<Basis | undefined> {
+async function upload(what: Changes, head: Head | undefined, on: Basis, notes: unsent.Seen, { read, write }: Account): Promise<Basis | undefined> {
   const id = shortId();
   const text = JSON.stringify(what);
-  const next: Head = { id, saved: what.saved, past: on.past.slice(0, PAST), before: on.save, old };
+  const next: Head = { id, saved: what.saved, past: on.past.slice(0, PAST), before: on.save, old, notes };
   if (text.length <= SMALL) next.text = text;
   else {
     const free = SETS.filter((s) => s !== head?.set && s !== on.save?.set);
@@ -459,6 +463,19 @@ let unsure = false;
 /** When to look whether a save is still there, or another tab was writing at the same time. */
 let looks: number[] = [];
 let onPhone = false;
+/** The notes that are in what is on the screen. */
+let seen: unsent.Seen = {};
+/** What the account said before the library was here. The first screen begins with it; what is written builds on a newer answer. */
+let early: ReturnType<typeof look> | undefined;
+/** What pages that are gone couldn't send any more. `noted`: that has been taken along. */
+let left: Promise<unsent.Note[]> | undefined;
+let noted = false;
+/** The account has been read since the library is here. */
+let sure = false;
+let hear = () => {};
+/** What the account has is on the screen, or it can't be asked for now. */
+const heard = new Promise<void>((done) => (hear = done));
+const PATIENCE = 1500; // ms that the rest waits for these
 
 const saved = () => Boolean(now && known[0] && alike(now, known[0].what));
 const learn = (id: string, what: Changes) => void (known = [{ id, what }, ...known].slice(0, 6));
@@ -466,23 +483,50 @@ const learn = (id: string, what: Changes) => void (known = [{ id, what }, ...kno
 /** On this phone too, in one go with what it was based on: two tabs share this place. */
 function keepHere() {
   if (now) aside.keep(now);
-  return local.set('changes', { ...now, known });
+  return local.set('changes', { ...now, known, notes: seen });
+}
+
+async function look() {
+  const mine = await account();
+  if (!mine) throw new Error('Nothing can be kept here');
+  const notes = unsent.left(mine);
+  return { mine, notes, found: await Promise.all([mine.read<Head>(HEAD), mine.read<OldPart>('changes')]) };
+}
+/** Asks the account what it has, while the library is still on its way. */
+export function ask() {
+  early ??= look();
+  early.catch(() => undefined); // it is asked again
 }
 
 /** Look what the account has, take over what is new there, and add what is new here. */
 async function exchange() {
+  const first = await early?.catch(() => undefined);
+  early = undefined;
+  if (first) {
+    await catchUp(...first.found, await soon(first.notes, PATIENCE), first.mine);
+    noted = false; // a page that was just closed may still be sending one
+  }
   const mine = await account();
   if (!mine) throw new Error('Nothing can be kept here');
+  left ??= unsent.left(mine);
+  const coming = noted ? [] : soon(left, sure ? 0 : PATIENCE);
   const [head, before] = await Promise.all([mine.read<Head>(HEAD), looked ? undefined : mine.read<OldPart>('changes')]);
-  if (!looked || head?.id !== last || (looks.length && (await textIn(head, mine)) === undefined)) await catchUp(head, before, mine);
+  const notes = await coming;
+  if (!notes && !sure) void left.then(save); // they are taken along as soon as they are there
+  sure = true;
+  const isNew = notes?.some((note) => !unsent.isIn(note, seen));
+  if (!looked || isNew || head?.id !== last || (looks.length && (await textIn(head, mine)) === undefined)) await catchUp(head, before, notes, mine);
+  noted ||= Boolean(notes);
   if (now && !saved()) {
     const what = now;
+    const notes = seen;
     const there = known[0]?.what;
     await aside.upload(what, there, mine);
-    const on = await upload(what, head, basis, mine);
+    const on = await upload(what, head, basis, notes, mine);
     if (on) {
       [last, basis, looks] = [on.past[0], on, [3, 30]];
       learn(last, what);
+      if (now === what) unsent.done();
       void keepHere();
       const names = new Set(aside.mentioned(what));
       if (there) void aside.remove(aside.mentioned(there).filter((name) => !names.has(name)), mine);
@@ -492,7 +536,8 @@ async function exchange() {
   if (looks.length) timer ??= setTimeout(save, looks.shift()! * 1000);
 }
 
-async function catchUp(head: Head | undefined, before: OldPart | undefined, mine: Account) {
+/** `notes`: undefined when they aren't there yet. */
+async function catchUp(head: Head | undefined, before: OldPart | undefined, notes: unsent.Note[] | undefined, mine: Account) {
   const own = (changes: Changes) => page?.own?.(changes) ?? changes;
   const found = await download(head, mine).catch((error: unknown) => {
     if (!head || !(error instanceof Unreadable) || failed < 3) throw error; // it may be there in a moment
@@ -509,19 +554,28 @@ async function catchUp(head: Head | undefined, before: OldPart | undefined, mine
       taken = before.saved;
     }
   }
+  // What a page that is gone couldn't send any more. When that was before the last save, that save is the newer of the two.
+  const had = unsent.both(seen, head?.notes ?? {});
+  const fresh = (notes ?? []).filter((note) => !unsent.isIn(note, had));
+  for (const { before, mine: more } of fresh) there = own(merge(before, more, there, more.saved < there.saved));
+  if (notes?.length) void unsent.forget(mine, notes.filter((note) => unsent.isIn(note, head?.notes ?? {})));
   await aside.download(there, mine);
   // Only the last so many saves are remembered. After a longer time what this phone knew last has to do.
   const base = known.find((k) => on.past.includes(k.id)) ?? (on.past.length >= PAST ? known[0] : undefined);
   const newer = unsure && now && there.saved >= now.saved;
-  const all = !now ? there : newer ? merge(nothing(), there, now) : merge(base ? own(base.what) : nothing(), now, there);
+  const all = !now ? there : newer ? merge(nothing(), there, now) : merge(base ? own(base.what) : nothing(), now, there, now.saved < there.saved);
   learn(on.past[0] ?? '', kept);
   [last, basis, old, looked, unsure] = [head?.id, on, taken, true, false];
-  if (!head && !old) return;
-  if (!now || !alike(now, all)) {
-    now = all;
-    page?.show(all);
+  noted ||= Boolean(notes);
+  seen = fresh.reduce((all, { page, n }) => unsent.both(all, { [page]: n }), unsent.both(had, seen));
+  if (head || old || fresh.length) {
+    if (!now || !alike(now, all)) {
+      now = all;
+      page?.show(all);
+    }
+    void keepHere();
   }
-  void keepHere();
+  hear();
 }
 
 let working: Promise<void> | undefined;
@@ -539,6 +593,8 @@ async function work() {
       failed = 0;
     } catch (error) {
       note('change', { why: 'not kept yet', ...troubleOf(error), times: failed + 1 });
+      if (!noted) [left, sure] = [undefined, false]; // that may have failed as well
+      hear();
       clearTimeout(timer);
       timer = setTimeout(save, (PAUSES[failed++] ?? PAUSES.at(-1)!) * 1000);
       if (failed > 1) tell();
@@ -547,7 +603,13 @@ async function work() {
   } while (waiting && !stopped);
 }
 
-/** Bring the account and this page together, now. Also for when the page is put away or the phone is back online. */
+/** The page is put away, or is back: what wasn't sent goes first, in one message, as there may be no time for more. */
+export function hurry() {
+  if (!stopped) void unsent.send(account, true);
+  save();
+}
+
+/** Bring the account and this page together, now. */
 export function save() {
   clearTimeout(timer);
   timer = undefined;
@@ -577,28 +639,30 @@ export async function turn(scan: Id): Promise<boolean> {
 /** What a scan changed, to undo it. */
 export const undoing = (scan: Id) => aside.find(aside.undoOf(scan), account);
 
-/** Whether this phone has nothing of an earlier visit. */
-export const untouched = () => soon(local.get('changes').then((found) => !found), 1500);
-
 const here = async () => {
-  const found = await local.get<Changes & { known?: typeof known }>('changes');
+  const found = await local.get<Changes & { known?: typeof known; notes?: unsent.Seen }>('changes');
   if (found?.scans) await aside.open(found);
   return found;
 };
 
-/** What this phone has. What the account has is shown as soon as it answers. */
-export async function recall(show: Page | Page['show']): Promise<Changes | undefined> {
+/**
+ * What this phone has. What the account has is shown as soon as it answers. A phone that has nothing, or not all of it,
+ * waits for that, but not longer than for `late`: nobody may think that their changes are gone.
+ */
+export async function recall(show: Page | Page['show'], late: Promise<unknown> = Promise.resolve()): Promise<Changes | undefined> {
   page = typeof show === 'function' ? { show } : show;
   const [found, works] = (await soon(Promise.all([here(), local.set('works', true)]), 1500)) ?? [];
   onPhone = works !== undefined;
   if (found && !now) {
-    const { known: before, ...mine } = found;
+    const { known: before, notes, ...mine } = found;
     now = page.own?.(mine) ?? mine;
     known = before ?? [];
+    seen = unsent.both(notes ?? {}, seen);
     unsure = !before;
   }
   save();
   setTimeout(() => looked || tell(), 12_000);
+  if (!now || unsent.isLeft(seen)) await Promise.race([heard, late]);
   return now;
 }
 
@@ -609,6 +673,7 @@ export async function answered() {
 
 export function remember(changes: Changes) {
   now = { ...changes, pictures: now?.pictures };
+  if (!stopped) seen = unsent.both(seen, unsent.put(known[0]?.what ?? nothing(), now, account));
   void keepHere();
   clearTimeout(timer);
   timer = setTimeout(save, 500);
@@ -627,11 +692,11 @@ export async function clear() {
       const before = await mine.read<OldPart>('changes');
       if (before) await mine.write('changes', { text: JSON.stringify(empty), parts: 1, saved: empty.saved });
       const past = head ? [head.id, ...head.past].slice(0, PAST) : [];
-      await mine.write(HEAD, { id: shortId(), saved: empty.saved, past, old: before && empty.saved, text: JSON.stringify(empty) } satisfies Head);
+      await mine.write(HEAD, { id: shortId(), saved: empty.saved, past, old: before && empty.saved, notes: unsent.both(head?.notes ?? {}, seen), text: JSON.stringify(empty) } satisfies Head);
       // From here on it is gone for good; what is left are documents nothing points at.
       const left = [head, head?.before].flatMap((s) => (s?.set ? Array.from({ length: s.parts! }, (_, n) => `kept-${s.set}-${n}`) : []));
       left.push(...Array.from({ length: Number(before?.parts ?? 1) - 1 }, (_, n) => `changes-${n + 1}`), ...Object.keys(now?.pictures ?? {}));
-      await soon(Promise.all([...left.map(mine.remove), aside.remove(now ? aside.mentioned(now) : [], mine)]).catch(() => undefined), 5000);
+      await soon(Promise.all([...left.map(mine.remove), unsent.forget(mine), aside.remove(now ? aside.mentioned(now) : [], mine)]).catch(() => undefined), 5000);
     } else if ('claude' in window) throw new Error();
   } catch {
     stopped = false;

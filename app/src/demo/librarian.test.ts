@@ -5,9 +5,10 @@ import type { Id, Item, Snapshot } from '../data/types';
 import told from '../../../backend/tests/ai/about_them.json';
 import loanMarks from '../../../backend/tests/ai/loan_marks.json';
 import memoryMarks from '../../../backend/tests/ai/memory_marks.json';
+import ownNotes from '../../../backend/tests/ai/own_notes.json';
 import type { Turn } from './claude';
 import { clubWords, read } from './club';
-import { aboutThem, ask, briefing, catalogue, Citations, closer, halfRead, perhapsHere, type Prompts } from './librarian';
+import { aboutThem, ask, briefing, catalogue, Citations, closer, halfRead, onTheirMind, perhapsHere, type Prompts } from './librarian';
 
 const where = (shelf: string, spot = ''): Item['where'] => ({ room: 'Study', unit: 'White bookcase', shelf, spot, label: 'A' });
 const home = (more: Partial<Snapshot> = {}) =>
@@ -66,6 +67,12 @@ describe('what the librarian knows', () => {
     expect(text.indexOf('## Study, top shelf')).toBeLessThan(text.indexOf('b1 Dune'));
     expect(line('b1 Dune')).toBe('b1 Dune · Frank Herbert · 1965 · Dune 1 · orange · far left · they have read it · they gave it 5 of 5');
     expect(line('Poppie')).toContain('in Afrikaans');
+  });
+
+  it('is how long a book is, when somebody knows', () => {
+    const works = home().data.works.map((w) => (w.id === 'dune' ? { ...w, pages: 600 } : w));
+    expect(catalogue(home({ works }), new Map(), {})).toContain('b1 Dune · Frank Herbert · 1965 · Dune 1 · 600 pages · ');
+    expect(text).not.toContain('pages');
   });
 
   it('is also what can’t be found on a shelf', () => {
@@ -166,6 +173,11 @@ describe('who answers', () => {
     const told = [0, 1, 2, 3].map((turn) => briefing(prompts, 'vimes', turn).match(/He \w+( aloud)?\./g)!);
     for (const notes of told) expect(notes).toHaveLength(3);
     expect(new Set(told.flat())).toEqual(new Set(['He walks.', 'He counts.', 'He reads aloud.', 'He waits.']));
+  });
+
+  it.each(ownNotes as [string, number, string[]][])('has first on their mind what the question is about: %s', (asked, turn, notes) => {
+    const own = ['The tower: a prisoner.', 'The doors: half the evening.', "The eagles: nobody's servants.", 'The films: the hat came out well.'];
+    expect(onTheirMind(own, turn, asked)).toEqual(notes);
   });
 
   it('stands closest to the question, after the manners', () => {
@@ -311,6 +323,12 @@ describe('a talk', () => {
     expect(words(events)).toBe('Read Dune. Or Dune again, and Poppie.');
     expect(events.filter((e) => 'book' in e)).toEqual([{ book: 'dune' }, { book: 'dune' }, { book: 'poppie' }]);
     expect(events.at(-1)).toEqual({ books: ['dune', 'poppie'], done: true });
+  });
+
+  it('gets their note about what was asked, however it is put', async () => {
+    const asked = claude(() => ['No.']);
+    for (const text of ['Do you count', 'Do you count?', 'Do you count??', 'Do you count, then?']) await answer(text, '', { persona: 'vimes' });
+    for (const turns of asked) expect(turns[0].content).toContain('own book:\n- He counts.');
   });
 
   it('remembers what was said before, in this talk only', async () => {

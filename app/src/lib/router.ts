@@ -276,6 +276,30 @@ export function go(path: string, { replace, tab, still, from, level }: Going = {
   show(tab ? 'tab' : 'forward', 0, { still, from, to: from ? '.held' : undefined, level });
 }
 
+/** Screens that may have been left in the middle of something. */
+const starts = new Set<() => boolean | void>();
+
+/**
+ * A tab in the menu leads to its start, also for somebody who is in it already. What a screen shows
+ * without saying so in its address it puts away itself, and it says so when nothing else has to change.
+ */
+export function goToTab(path: string) {
+  const stays = parse(path).name === route.name;
+  const done = stays && [...starts].map((start) => start()).some(Boolean);
+  if (!done) go(path);
+}
+
+/** What this screen does when its own tab is tapped. */
+export function useTabAgain(start: () => boolean | void) {
+  const latest = useRef(start);
+  latest.current = start;
+  useEffect(() => {
+    const now = () => latest.current();
+    starts.add(now);
+    return () => void starts.delete(now);
+  }, []);
+}
+
 export function goBack(otherwise = '/') {
   if (later(() => goBack(otherwise))) return;
   if (landing) return void waiting.push(() => goBack(otherwise)); // or the browser would forget one of the two steps

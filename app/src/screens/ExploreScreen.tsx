@@ -17,7 +17,7 @@ import { keep } from '../lib/keep';
 import { change } from '../data/store';
 import { asTalk } from '../lib/slips';
 import { nameOf, persona, personaOf, PERSONAS, portrait } from '../lib/persona';
-import { cameBack, go, letGo, note, stepBack, useCover } from '../lib/router';
+import { cameBack, go, letGo, note, stepBack, useCover, useTabAgain } from '../lib/router';
 import { onScreen } from '../lib/subject';
 import { asFound, called, roundTheRoom } from '../lib/ornaments';
 import { canHear, goesOn, useTalk } from '../lib/talk';
@@ -131,7 +131,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (playing) persona.visit(playing.who); // over a game it is whoever sits across
     setTalking(true);
     setQuery('');
-    if (canHear()) talk.listen();
+    if (canHear() && !talk.draft.current) talk.listen();
   };
   // Back closes the talk, and then puts the book back. Both steps are made in the tap that opens the talk:
   // a book that is named later comes without a touch, and Chrome skips a step nobody made.
@@ -141,6 +141,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   // Back leads out of the room only from where you came in: first what was typed goes, then you step back from the shelf.
   useCover(Boolean(query) && !held && !talking, () => setQuery(''));
   useCover(at === 'away' && !held && !talking && !query, () => stage.current?.home());
+  useTabAgain(() => {
+    if (talking) talk.stop(), talk.forget(), setTalking(false);
+    setHand(undefined);
+    setQuery('');
+    stage.current?.home('first');
+    return !asked;
+  });
   const acts = useRef({ pick, open: () => {}, touched: () => {} });
   acts.current = {
     pick,

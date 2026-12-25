@@ -582,14 +582,16 @@ export class Conversation {
     });
   }
 
-  /** Clear what was said; the next question starts a new conversation. The old one is among the earlier ones. */
+  /**
+   * Clear what was said; the next question starts a new conversation. The old one is among the earlier
+   * ones, and a question that was half typed is still there.
+   */
   forget = () => {
     this.quiet();
     this.file();
     this.id = crypto.randomUUID();
     this.given = '';
     this.byHand = false;
-    this.draft.current = '';
     persona.visit();
     if (this.name) tidings.set(this.name, false);
     this.set({ ...NOTHING, phase: 'idle', aloud: false, past: [] });

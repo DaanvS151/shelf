@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { atHome, expect, test } from './house';
+import { atHome, expect, menu, test } from './house';
 
 /** The librarians say what the test wants, one answer to a question; without `end` the line drops. */
 async function answers(page: Page, ...said: { text: string; end?: false; loan?: { book: string; to?: string }; more?: object[] }[]) {
@@ -94,6 +94,12 @@ test('you can see, change, remove and write down what the librarians know', asyn
     await expect(line).toHaveValue('');
   }
   await expect(facts).toHaveText([/^Likes long booksWritten by you, today/, /^Reads in bed/]);
+  // What is half typed is there again, also after a tap on the tab.
+  await line.fill('Not after ten');
+  await menu(phone, 'More').tap();
+  await expect(line).toHaveCount(0);
+  await phone.goBack();
+  await expect(line).toHaveValue('Not after ten');
   await line.fill('reads in bed.');
   await line.press('Enter');
   await expect(phone.getByRole('alert')).toHaveText('They know that already');
