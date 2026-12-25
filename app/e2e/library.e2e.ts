@@ -265,6 +265,21 @@ test('a search always leads on: to Nell, to the wish list, or to putting it in b
   await expect(phone.getByRole('dialog', { name: 'Which book do you have?' }).getByRole('textbox', { name: 'Title' })).toHaveValue('zebra');
 });
 
+test('a title and its writer, typed in one go, go to their own fields, with a way back', async ({ phone }) => {
+  await searchBox(phone).fill('piranesi clarke');
+  await phone.getByRole('link', { name: 'Wish list' }).tap();
+  const sheet = phone.getByRole('dialog', { name: 'Which book would you like?' });
+  const [title, author] = ['Title', 'Author'].map((name) => sheet.getByRole('textbox', { name }));
+  await expect(title).toHaveValue('Piranesi');
+  await expect(author).toHaveValue('Susanna Clarke');
+  await sheet.getByRole('button', { name: 'Back to what I typed' }).tap();
+  await expect(title).toHaveValue('piranesi clarke');
+  await expect(author).toHaveValue('');
+  await expect(sheet.getByRole('button', { name: 'Use what I typed' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Piranesi Susanna Clarke' }).tap();
+  await expect(phone.getByRole('status')).toContainText('Piranesi is on the wish list');
+});
+
 test('a volume that is missing goes from a search to the wish list, by its own name', async ({ phone }) => {
   await searchBox(phone).fill('dune 3');
   await phone.locator('.results').getByRole('button', { name: 'Add Children of Dune to the wish list' }).tap();

@@ -3,7 +3,7 @@ import type { LookedUp } from '../api';
 import { Library } from '../data/library';
 import type { Item } from '../data/types';
 import { checkCandidate } from './have';
-import { halfNumber, typed } from './typing';
+import { halfNumber, meant, typed } from './typing';
 
 // The pieces that write a place also draw links; nobody taps one here.
 vi.mock('./router', () => ({ go: () => {}, goBack: () => {}, carriedAs: () => 'spine', reducedMotion: () => true }));
@@ -87,4 +87,27 @@ it('knows the numbers in a title by their figures', () => {
   const { data } = library;
   const verne = new Library({ ...data, works: [...data.works, { id: 'days', title: 'Around the World in Eighty Days', authors: [] }], copies: [...data.copies, { id: 'c3', work: 'days', status: 'on_shelf' }] });
   expect(typed('around the world in 80 days', verne)).toMatchObject({ sure: true, exact: true, near: [], books: [{ verdict: 'have' }] });
+});
+
+describe('words from a search, looked up as a book', () => {
+  const books = [
+    { title: 'The Way of Kings', authors: ['Brandon Sanderson'] }, { title: 'Words of Radiance', authors: ['Brandon Sanderson'] },
+    { title: 'Emma', authors: ['Jane Austen'] }, { title: 'Emma', authors: ['Alexander McCall Smith'] },
+    { title: 'Good Omens', authors: ['Terry Pratchett', 'Neil Gaiman'] }, { title: 'Good Omens', authors: ['Neil Gaiman', 'Terry Pratchett'] },
+    { title: 'The Hobbit', authors: ['J. R. R. Tolkien'] }, { title: 'Die wêreld van Hester', authors: ['Reza de Wet'] },
+  ].map((b) => ({ ...b, raw: {} }));
+  it.each([
+    ['the way of kings sanderson', 'The Way of Kings'],
+    ['Way of Kings by Brandon Sanderson', 'The Way of Kings'],
+    ['words of radiance', 'Words of Radiance'],
+    ['good omens pratchett gaiman', 'Good Omens'],
+    ['hobbit jrr tolkien', 'The Hobbit'],
+    ['die wereld van hester', 'Die wêreld van Hester'],
+    ['emma austen', 'Emma'],
+    ['emma', undefined], // which of the two?
+    ['sanderson', undefined], // a writer is no book
+    ['the way of kings king', undefined],
+    ['way of kings sanderson 2', undefined],
+    ['the way', undefined],
+  ])('%s', (text, title) => expect(meant(text, books)?.title).toBe(title));
 });

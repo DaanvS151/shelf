@@ -90,6 +90,8 @@ def _summary(
         waiting = [p for p in photos if not _is_used(p)]  # some may have been left out since
         seen = _seen(db, waiting)
         lost = sum(not in_hand(p, seen[p.id]) for p in waiting)
+    entries = report.get("entries", [])
+    again = sum(e["type"] == "new" and bool(e.get("again")) for e in entries)
     return {
         "id": str(scan.id),
         "status": scan.status.value,
@@ -97,7 +99,7 @@ def _summary(
         "started": scan.created_at.isoformat(),
         "finished": scan.completed_at.isoformat() if scan.completed_at else None,
         "photos": len(photos),
-        "counts": report.get("counts", {}),
+        "counts": report.get("counts", {}) | ({"again": again} if again else {}),
         "shelves": report.get("compartments", []),
         "lost": lost,
         "books": report.get("books"),

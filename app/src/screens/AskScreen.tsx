@@ -16,7 +16,7 @@ import type { Id } from '../data/types';
 import { keep } from '../lib/keep';
 import { toldIn } from '../lib/loans';
 import { nameOf, persona, personaOf, portrait, useRoom, type Persona } from '../lib/persona';
-import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
+import { cameBack, go, goBack, reducedMotion, useCover, useTabAgain } from '../lib/router';
 import { onScreen, subject, type Subject } from '../lib/subject';
 import { atHome } from '../lib/athome';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
@@ -137,6 +137,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const letGo = () => void (held.current = undefined);
   useLayoutEffect(follow);
   useLayoutEffect(look);
+  useTabAgain(() => (letGo(), (atEnd.current = true), follow()));
   const blank = !lines.length;
   useLayoutEffect(() => void (blank && box.current?.scrollTo({ top: 0 })), [blank]); // what they had read is gone
   // Turned sideways, or with the keyboard open, there is less room.

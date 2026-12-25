@@ -194,6 +194,15 @@ def test_a_photo_of_books_in_somebodys_hand_says_whether_we_have_them(phone):
     assert phone.client.delete(f"/api/scans/{scan}/photos/{photo['id']}").status_code == 200
 
 
+def test_the_list_of_scans_counts_second_copies_apart(phone):
+    phone.add_bookcase(START)
+    more = START.plus(VBook("Dune", "Frank Herbert", "A-1-2", 700, look="another one"))
+    scan = phone.scan(more, Box(x0=700, y0=300, x1=1600, y1=700))
+    assert [e["title"] for e in scan["entries"] if e.get("again")] == ["Dune"]
+    (listed,) = [s for s in phone.client.get("/api/scans").json() if s["id"] == scan["id"]]
+    assert listed["counts"]["again"] == scan["counts"]["again"] == 1 <= listed["counts"]["new"]
+
+
 def test_from_an_empty_house_to_a_library_and_back(phone):
     assert phone.snapshot()["copies"] == []
     first = phone.add_bookcase(START)

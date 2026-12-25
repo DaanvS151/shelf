@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('react', async (original) => ({
   ...(await original<typeof import('react')>()),
   useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
+  useRef: (current: unknown) => ({ current }),
+  useEffect: (does: () => unknown) => void does(),
 }));
 
 interface Visited {
@@ -223,6 +225,41 @@ describe('going around', () => {
     expect(screen().name).toBe('book');
     goBack();
     expect(screen().name).toBe('books');
+  });
+});
+
+describe('a tab that is tapped', () => {
+  // Without a component around it an effect is done at once, and nothing has to be remembered.
+  const start = (router: Awaited<ReturnType<typeof open>>, what: () => boolean | void) => router.useTabAgain(what);
+
+  it('leads to its start from another screen, which has nothing to put away', async () => {
+    const router = await open();
+    const away = vi.fn();
+    start(router, away);
+    router.goToTab('/lens');
+    expect([away.mock.calls.length, router.screen().name]).toEqual([0, 'lens']);
+  });
+
+  it('puts away what is open when somebody is in it already', async () => {
+    const router = await openAt('/lens');
+    const away = vi.fn();
+    start(router, away);
+    router.goToTab('/lens');
+    expect(away).toHaveBeenCalledOnce();
+    expect(tab.visited).toHaveLength(1);
+  });
+
+  it('leaves what is in the address one step back, unless the screen has done all there is', async () => {
+    const router = await openAt('/explore?item=i1');
+    let done = false;
+    start(router, () => done);
+    router.goToTab('/explore');
+    expect(router.screen().query.get('item')).toBeNull();
+    tab.back();
+    expect(router.screen().query.get('item')).toBe('i1');
+    done = true;
+    router.goToTab('/explore');
+    expect(router.screen().query.get('item')).toBe('i1');
   });
 });
 

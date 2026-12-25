@@ -200,6 +200,7 @@ function Nav({ now, questions }: { now: string; questions: number }) {
           <Link
             key={to}
             to={to}
+            tab
             aria-current={to === now ? 'page' : undefined}
             className={NAMED[to]}
             {...(to === '/ask' && { ...hold, 'aria-haspopup': 'dialog' as const })}

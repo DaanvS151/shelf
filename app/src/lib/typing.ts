@@ -1,7 +1,8 @@
 /** "Do I have it?" for whoever types it: what our own library says to a title, a writer or a number, on this phone. */
 import type { LookedUp, Verdict } from '../api';
 import { fold, initials, sortable, spelt, within, type Hit, type Library } from '../data/library';
-import type { Item, Series, Volume } from '../data/types';
+import type { Candidate, Item, Series, Volume } from '../data/types';
+import { isSame } from './same';
 import { isbnIn } from './text';
 import { renew } from './verdict';
 
@@ -32,14 +33,25 @@ function fits(text: string, names: string[]): boolean {
 }
 const signed = (authors: string[]) => authors.flatMap((name) => [name, initials(name)]);
 
-/** All of the title was typed and nothing that isn't in it or in the name of its writer; or only the name of the writer. */
-function isIt({ title, authors }: Verdict, text: string): boolean {
-  const bare = (line: string) => words(sortable(line)).join(' ');
-  if ([text, spelt(text)].some((one) => bare(one) === bare(title))) return true;
-  const [typed, called, by] = [words(text), words(title), authors.map(words)];
-  const more = typed.filter((w) => !called.includes(w));
-  const whole = called.every((w) => typed.includes(w)) && by.some((name) => more.every((w) => name.includes(w)));
-  return whole || by.some((name) => typed.length > 0 && typed.every((w) => name.includes(w)) && typed.includes(name.at(-1)!));
+const bare = (line: string) => words(sortable(line));
+
+/** All of the title was typed, and nothing that isn't in it or in the names of its writers. */
+function isWhole({ title, authors = [] }: Pick<Candidate, 'title' | 'authors'>, text: string): boolean {
+  if ([text, spelt(text)].some((one) => bare(one).join(' ') === bare(title).join(' '))) return true;
+  const [typed, called, by] = [words(text), words(title), signed(authors).flatMap(words)];
+  return called.length > 0 && bare(title).every((w) => typed.includes(w)) && typed.every((w) => called.includes(w) || by.includes(w) || w === 'by');
+}
+
+/** The same, or only the name of the writer was typed. */
+function isIt(book: Verdict, text: string): boolean {
+  const typed = words(text);
+  return isWhole(book, text) || book.authors.map(words).some((name) => typed.length > 0 && typed.every((w) => name.includes(w)) && typed.includes(name.at(-1)!));
+}
+
+/** The one book in the catalogue's answer that goes by all of this, a title with or without its writer. Nothing when it may be another one too. */
+export function meant(text: string, books: Candidate[]): Candidate | undefined {
+  const [first, ...rest] = books.filter((b) => isWhole(b, text));
+  return rest.every((b) => isSame(b, first)) ? first : undefined;
 }
 
 export function typed(text: string, library: Library, looks: LookedUp[] = []): Typed {
