@@ -3,6 +3,7 @@ import type { Body, Leg, Point } from './body';
 import type { Pose } from './pose';
 import { BRASS, CART, COPPER, DEEP, elbowOf, GREEN, HIDE, horseOf, IRON, legsOf, PAGE, PALE, RAFT, RIDES, SEAM, STEEL, VELVET, WOOD, type Draw } from './rides';
 import { dim, lit, type Paper, type Pen } from './shape';
+import { dropOf, lowOf, STANDS } from './stands';
 
 /** The leg so bent that the ankle is there, the knee to the front. */
 function step(l: Leg, to: Point, { thigh, shin }: { thigh: number; shin: number }): void {
@@ -37,6 +38,9 @@ export function standsOn(pose: Pose, b: Body): number {
   }
   if (pose.seat === 'bath') return 112;
   if (pose.seat === 'swing') return 236;
+  if (pose.by === 'ladder') { step(b.legs[0], [-4 * k, 284 * k], b.build); step(b.legs[1], [26 * k, 222 * k], b.build); }
+  const low = lowOf(pose, b);
+  if (low !== undefined) return low;
   if (pose.by === 'raft') {
     // The feet flat on the deck, and the knees up.
     step(b.legs[0], [152 * k, 20], b.build);
@@ -47,9 +51,9 @@ export function standsOn(pose: Pose, b: Body): number {
   return Math.max(near.ankle[1] + 14, far.ankle[1] + 14, near.knee[1] + 21, far.knee[1] + 21, pose.seat ? -999 : 27) + (pose.seat === 'throne' ? 24 : pose.seat === 'wheelchair' ? 26 : pose.seat === 'cart' ? CART * k : pose.seat === 'rock' ? 46 : 0);
 }
 /** How far the ground is under what they have their feet on. */
-export const under = (pose: Pose, b: Body): number => (pose.by === 'raft' ? RAFT * Math.max(0.8, legsOf(b)) : 0);
+export const under = (pose: Pose, b: Body): number => (pose.by === 'raft' ? RAFT * Math.max(0.8, legsOf(b)) : dropOf(pose, b));
 /** Which legs one sees: the blanket, the boat, the car and the horse are in front of the others. */
-export const seenLegs = (pose: Pose): (0 | 1)[] => (['bed', 'boat', 'sea', 'car'].includes(pose.seat ?? '') ? [] : pose.seat === 'bath' ? [1] : pose.seat === 'horse' ? [0] : [1, 0]);
+export const seenLegs = (pose: Pose): (0 | 1)[] => (pose.sunk || ['bed', 'boat', 'sea', 'car'].includes(pose.seat ?? '') ? [] : pose.seat === 'bath' ? [1] : pose.seat === 'horse' ? [0] : [1, 0]);
 
 const chair: Draw = (p, b, ground) => {
   const top = -b.build.torso + 44;
@@ -267,10 +271,12 @@ const rock: Draw = (p, b, ground) => {
 
 const THINGS: Record<string, { behind?: Draw; over?: Draw }> = {
   rock: { behind: rock },
+  ...STANDS,
   ...RIDES,
   chair: { behind: chair }, table: { behind: chair, over: table }, desk: { behind: chair, over: desk }, armchair, throne, bed, bedside: { behind: bedside }, bench: { behind: bench }, bath,
   piano: { behind: stool, over: piano }, stove: { behind: stove, over: pot }, easel, cello: { over: cello },
 };
 export function furniture(p: Pen, pose: Pose, b: Body, ground: number, when: 'behind' | 'over'): void {
-  for (const name of [pose.seat, pose.by]) if (name) THINGS[name]?.[when]?.(p, b, ground, pose);
+  // A clerk has a stool of his own.
+  for (const name of [pose.by === 'clerk' ? undefined : pose.seat, pose.by]) if (name) THINGS[name]?.[when]?.(p, b, ground, pose);
 }

@@ -874,7 +874,7 @@ function folded(p: Pen, b: Body, { of = 'main', folds, slit, print = b.print, to
 
 export function torso(p: Pen, b: Body, asked: Outfit): (t: number, across: number) => Point {
   const o = hisOwn(b, asked);
-  const hidden = b.pose.seat === 'bed' || b.pose.seat === 'sea'; // the blanket or the water is over it
+  const hidden = b.pose.seat === 'bed' || b.pose.seat === 'sea' || b.pose.sunk; // the blanket or the water is over it
   const skirt = hidden ? undefined : o.skirt;
   const before = p.pieces.length;
   const him = b;

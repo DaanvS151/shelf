@@ -234,6 +234,12 @@ export interface Leaf {
   up: number;
   shapes: Outline[];
 }
+/** The edge that scissors leave round these, as a piece of its own: for somebody in front of leaves or of a dark room. */
+export function edged(pieces: Piece[], of: Paper): Piece[] {
+  const [box, pad] = [boxOf(pieces), EDGE + GAP + CELL * 3];
+  const g: Grid = { x: box.left - pad, y: box.top - pad, wide: Math.ceil((box.right - box.left + pad * 2) / CELL), high: Math.ceil((box.bottom - box.top + pad * 2) / CELL) };
+  return around(pieces, pieces.map((p) => covered(p, g)), g).map(({ ring, holes }) => ({ of, ring, holes: holes && [...holes] }));
+}
 /** As few sheets as it can be done with: what doesn't touch anything in between moves to a sheet of its own colour. Behind it all one sheet that sticks out a little. */
 export function sheetsOf(pieces: Piece[]): Leaf[] {
   const box = boxOf(pieces);

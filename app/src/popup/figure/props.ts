@@ -72,6 +72,18 @@ const sack: Draw = (p, b, ground) => {
   });
 };
 
+/** Round both wrists, with an end that hangs down. */
+const boundHands: Draw = (p, b) => {
+  const [[ax, ay], [bx, by]] = grips(b);
+  const [x, y] = [(ax + bx) / 2 - 8, (ay + by) / 2 - 8];
+  p.line(HEMP, `${x - 22},${y - 14},9 ${x + 2},${y - 6},9 ${x + 22},${y - 20},9`, `${x - 20},${y - 4},9 ${x + 4},${y + 4},9 ${x + 24},${y - 10},9`, `${x - 2},${y},8 ${x - 10},${y + 40},7 ${x + 2},${y + 78},7 ${x - 6},${y + 112},6`);
+  p.line(TWIST, ...[-16, -4, 8, 18].map((u) => `${x + u - 3},${y - 5 - u * 0.2},2 ${x + u + 4},${y - 12 - u * 0.2},2`), ...[24, 46, 68, 90].map((v) => `${x - 11},${y + v + 3},2 ${x + 1},${y + v - 3},2`)).dots(HEMP, 7, [x, y + 2]);
+};
+/** Red on the cloth, under the hand. */
+const wound: Draw = (p, b) => { const [x, y] = b.near.wrist; p.add('#a3232a', `${x - 20},${y - 6} ${x + 2},${y - 22} ${x + 32},${y - 18} ${x + 42},${y + 2} ${x + 26},${y + 14} ${x + 20},${y + 34} ${x + 12},${y + 16} ${x - 8},${y + 18}`).add('#7f1820', `${x + 4},${y - 10} ${x + 24},${y - 10} ${x + 30},${y + 2} ${x + 14},${y + 8}`); };
+/** What their foot caught on. */
+const stone: Draw = (p, b, ground) => p.at({ x: b.legs[1].ankle[0] - 34, y: ground + 6 }, (q) => q.add('#827b74', '-52,0! -46,-22 -24,-34! 2,-32 20,-18! 26,0!').add('#a59d92', '-42,-18 -24,-32! 0,-30 12,-20! -8,-16 -20,-8!').add('#55794a', '-66,0! -60,-18 -52,-4! -44,-22 -38,0!', '22,0! 28,-14 34,-3! 42,-16 48,0!'));
+
 export const PROPS: Record<string, { behind?: Draw; over?: Draw; last?: Draw }> = {
-  anvil: { over: anvil }, 'taut rope': { over: tautRope }, skates: { over: skates }, tightrope, hung: { over: hung }, 'dragged sack': { behind: sack },
+  anvil: { over: anvil }, 'taut rope': { over: tautRope }, skates: { over: skates }, tightrope, hung: { over: hung }, 'dragged sack': { behind: sack }, 'stone in the way': { behind: stone }, 'bound hands': { last: boundHands }, wound: { over: wound },
 };

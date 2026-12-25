@@ -13,7 +13,7 @@ import { dress as dressHead, face, HATS, headPapers, ON_FACE, type Head } from '
 import { HELD, TOOLS, type Held } from './held';
 import { KINDS, kindOf } from './kinds';
 import { POSES, type Pose, type Spot } from './pose';
-import { boxOf, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
+import { boxOf, edged, Pen, sheetsOf, turned, type Piece, type Turn } from './shape';
 import { HORSES } from './rides';
 import { JOINED, type Cut } from './joined';
 import { PROPS } from './props';
@@ -194,10 +194,11 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const bear = () => {
     if (!load) return;
     const who = [told.holds ?? '', k.age === 'child' && load.who === 'woman' ? 'girl' : k.age === 'child' && load.who === 'man' ? 'boy' : load.who].map((w) => Object.keys(KINDS).find((n) => n === w || KINDS[n].also?.includes(w))).find(Boolean)!;
-    const other = person(who, { pose: load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
+    const other = person(who, { pose: load.by === 'arm' ? { ...load.pose, touch: [undefined, [126, grip(b.near)[1] - ground + 296]] } : load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
     const l = build.torso / 196;
     const size = other.high / build.high;
-    const t: Turn = load.by === 'hand' ? { x: grip(b.near)[0] + other.near[0] * size * (load.flip ? 1 : -1), y: ground, size, flip: load.flip } : { x: load.x * l, y: load.y * l, size, flip: load.flip };
+    // On their feet behind, so far off that the wrist is where the hand is.
+    const t: Turn = load.by === 'arm' ? { x: grip(b.near)[0] - other.far[0] * size - 6, y: ground, size } : load.by === 'hand' ? { x: grip(b.near)[0] + other.near[0] * size * (load.flip ? 1 : -1), y: ground, size, flip: load.flip } : { x: load.x * l, y: load.y * l, size, flip: load.flip };
     pen.pieces.push(...other.pieces.map((q) => ({ ...q, ring: moved(q.ring, t), holes: q.holes?.map((h) => moved(h, t)) })));
   };
   const extras = looks.filter((l) => l in EXTRAS).map((l) => EXTRAS[l]);
@@ -211,11 +212,12 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   // A cloak lies over the back of the horse.
   const under = () => { for (const e of extras) e.under?.(pen, b); };
   if (set.seat !== 'horse') under();
-  if (load?.by === 'hand') bear();
+  if (load?.by) bear();
   const legs = k.pale ? [] : seenLegs(set);
   const stand = (n: 0 | 1) => { if (!n && peg?.leg) peg.leg(pen, b, outfit); else leg(pen, b, n, outfit); };
   if (set.seat === 'bicycle' && legs.length) stand(1);
   if (!set.bare) furniture(pen, set, b, ground, 'behind');
+  const cut = pen.pieces.length;
   if (carried && set.tows) {
     const box = boxOf(carried.map((c) => ({ ...c })));
     const size = Math.max(1, 210 / (box.right - box.left), 150 / (box.bottom - box.top));
@@ -239,23 +241,32 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   // Behind the back.
   const away = set.away && !thing?.near && holder !== 'near';
   if (away) handOf(b.near);
-  torso(pen, b, set.seat === 'bed' || set.seat === 'sea' ? { ...outfit, skirt: undefined, over: undefined } : outfit);
+  const armed = () => { sleeve(pen, b, b.near, outfit, true); if (holder === 'near') hold(pen); if (!away) handOf(b.near); };
+  torso(pen, b, set.seat === 'bed' || set.seat === 'sea' || set.sunk ? { ...outfit, skirt: undefined, over: undefined } : outfit);
+  if (set.tucked) { pen.at(b.head, (p) => dressHead(p, head)); armed(); }
+  const covers = pen.pieces.length;
   if (!set.bare) furniture(pen, set, b, ground, 'over');
+  const from = pen.pieces.length;
   PROPS[set.prop ?? '']?.over?.(pen, b, ground);
   for (const e of extras) e.on?.(pen, b, outfit);
-  pen.at(b.head, (p) => dressHead(p, head));
+  if (!set.tucked) pen.at(b.head, (p) => dressHead(p, head));
   for (const e of extras) e.last?.(pen, b);
   if (last) sleeve(pen, b, b.far, outfit, false);
   if (holder === 'far' && (last || inFront(b.far))) hold(pen);
   if (last || (holder === 'far' && inFront(b.far))) handOf(b.far);
-  if (load && load.by !== 'hand') bear();
+  if (load && !load.by) bear();
   const arm = pen.pieces.length;
-  sleeve(pen, b, b.near, outfit, true);
-  for (const e of extras) e.over?.(pen, b);
-  if (holder === 'near') hold(pen);
-  if (!away) handOf(b.near);
+  if (set.tucked) for (const e of extras) e.over?.(pen, b);
+  else {
+    sleeve(pen, b, b.near, outfit, true);
+    for (const e of extras) e.over?.(pen, b);
+    if (holder === 'near') hold(pen);
+    if (!away) handOf(b.near);
+  }
   PROPS[set.prop ?? '']?.last?.(pen, b, ground);
 
+  // The edge round somebody who stands before a room or before leaves, under all that is theirs.
+  if (set.halo) pen.pieces.splice(cut, 0, ...edged([...pen.pieces.slice(cut, covers), ...pen.pieces.slice(from)], PAPER));
   let { pieces } = pen;
   const base = k.stone && !set.rot ? pedestal(pieces, ground) : 0;
   if (set.rot) pieces = pieces.map((p) => ({ ...p, ring: turned(p.ring.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const), holes: p.holes?.map((h) => turned(h.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const)) }));
