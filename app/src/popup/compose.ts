@@ -140,6 +140,8 @@ export function compose(opening: Opening, seed: string): Scene {
   // What hangs in the sky keeps clear of the sun and the moon.
   const sun = setting.layers.flatMap((l) => l.cards).find((c) => c.part === 'sun')?.shine;
   if (sun && rows.air) rows.air = { ...rows.air, taken: [...(rows.air.taken ?? []), [sun.at[0] - sun.wide / 7, sun.at[0] + sun.wide / 7]] };
+  // What burns among the things lights whoever stands beside it.
+  let lamp: Scene['fire'];
   let count = 0;
   const near: Put[] = [];
   /** In the first of these rows where it hides nobody. */
@@ -165,7 +167,11 @@ export function compose(opening: Opening, seed: string): Scene {
     const row = rowOf(t);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
     const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
-    put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
+    put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
+      const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.3 ? Math.min(2, 1 + high * 1.8) : 0;
+      if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
+      return thingCards(name, t, colour, x, y, high, lift, row, mood, d, count);
+    });
   };
   // First what is large, then the people in front of it, and what is small finds a place beside them.
   const all = asked.length ? asked : things;
@@ -186,6 +192,7 @@ export function compose(opening: Opening, seed: string): Scene {
     const size = Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
     put(where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
       const flip = x > 0.05;
+      if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && !lamp) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.1 };
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring): Ring => ring.map(([a, b]) => [from + (flip ? -a : a) * size, y + b * size] as const);
       return f.leaves.map(({ colour, shapes }, k) => ({
@@ -203,7 +210,7 @@ export function compose(opening: Opening, seed: string): Scene {
   const light = { ...mood.light, ...setting.light };
   const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves';
   const ground = white ? { colour: mood.bare('#eef3f8').top, far: mood.bare('#e2eaf2', 0.3).top, drawn: setting.ground.drawn === 'path' ? ('path' as const) : ('snow' as const) } : setting.ground;
-  return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire };
+  return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire ?? lamp };
 }
 
 /** Something they carry that isn't among what hands know how to hold: small, with the arms round it. */
