@@ -96,6 +96,39 @@ describe('a room', () => {
   });
 });
 
+describe('a room that nobody sees yet', () => {
+  const unit = {} as Shown['unit'];
+  const made = () => ({ room: { dispose: vi.fn(), group: {} }, furniture: { dispose: vi.fn() }, things: Promise.resolve() });
+
+  it('is made once: the one that was expected is the one that is shown', async () => {
+    const make = vi.fn(async (_: Shown, __: AbortSignal) => made());
+    const on = stage({ loading: new AbortController(), furnishing: new AbortController(), make, clear: () => { throw new Error('so far') } });
+    on.expect({ unit });
+    await expect(on.show({ unit })).rejects.toThrow('so far');
+    expect(make).toHaveBeenCalledTimes(1);
+    await expect(on.show({ unit: {} })).rejects.toThrow('so far');
+    expect(make).toHaveBeenCalledTimes(2);
+    expect(make.mock.calls[0][1].aborted).toBe(true); // what was still coming for the first
+  });
+
+  it('goes away again when another is wanted', async () => {
+    const [first, second] = [made(), made()];
+    const make = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const on = stage({ make });
+    on.expect({ unit });
+    on.expect({ unit: {} });
+    await vi.waitFor(() => expect(first.room.dispose).toHaveBeenCalled());
+    expect(first.furniture.dispose).toHaveBeenCalled();
+    expect(second.room.dispose).not.toHaveBeenCalled();
+  });
+
+  it('takes no copy of the screen to fade from', () => {
+    const again = vi.fn();
+    stage({ open: false, settle: { again }, canvas: { parentElement: {} } }).dissolve();
+    expect(again).not.toHaveBeenCalled();
+  });
+});
+
 describe('sharp spines', () => {
   it('are asked for where you will stop gliding, not for every book that passes', () => {
     vi.stubGlobal('devicePixelRatio', 2);

@@ -100,6 +100,7 @@ export function stock(packs: Record<string, number> = {}) {
 /** What somebody waits for. The pictures for the lists, which come by themselves, make way for it. */
 const hurried = new Set<Promise<void>>();
 const LONG = 20_000; // ms; a line that is so slow has to be shared, and what never ends may not keep it
+const STEP = 50; // ms; what somebody waits for often comes in steps, and the next begins at once
 export function goesFirst<T>(work: Promise<T>): Promise<T> {
   const nothing = () => {};
   const over: Promise<void> = Promise.race([work.then(nothing, nothing), new Promise<void>((next) => setTimeout(next, LONG))]).then(() => void hurried.delete(over));
@@ -107,7 +108,10 @@ export function goesFirst<T>(work: Promise<T>): Promise<T> {
   return work;
 }
 const clear = async () => {
-  while (hurried.size) await Promise.race(hurried);
+  while (hurried.size) {
+    await Promise.race(hurried);
+    await new Promise((next) => setTimeout(next, STEP));
+  }
 };
 
 let listed = () => {};

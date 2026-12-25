@@ -683,6 +683,9 @@ Shown by the app with three.js ([`app/src/twin`](../app/src/twin)):
 - What can't be seen isn't drawn: worked out for every picture from where things stand (`unseen.ts`).
   What never moves against each other is drawn as one, within the room and within each thing
   (`gather.ts`), so a thing can still be moved or taken away.
+- **It is made out of sight.** The room and what stands in it are fetched and brought to the graphics chip while the
+  pictures of the spines are still coming (`expect` in `stage.ts`). Nothing is drawn under the picture that lies over
+  it: the first thing drawn is the whole of it.
 - The room is stretched to the measured size of the bookcase, so after a tape measurement nothing
   has to be made again.
 - A bookcase nobody modelled gets a simple room, made on the spot from its measurements
@@ -946,6 +949,7 @@ and the librarians, and all pictures in packs.
 2. The account is asked for the changes of this person at the same moment. The first screen is drawn from those
    two and the changes: somebody whose own changes aren't on the phone sees no library without them, unless the
    account doesn't answer in three seconds. What is done on it is kept at once. What else came along follows.
+   The letters of the look somebody chose are sent for as soon as it is known; until then the page has the phone's own.
 3. Then all pictures in the size of a list, two small packs at a time ([`demo/packs.ts`](../app/src/demo/packs.ts)),
    and the other screens.
 4. Once those are here (`whenQuiet` in [`lib/sharp.ts`](../app/src/lib/sharp.ts)) the sharp pictures of what is

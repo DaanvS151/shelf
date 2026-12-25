@@ -130,6 +130,22 @@ describe('the pictures of the preview', () => {
     await vi.waitFor(() => expect(asked).toHaveLength(5));
   });
 
+  it('for the lists stay away between two steps of what somebody waits for', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const fresh = await import('./packs');
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => (asked.push(url), new Response(pack({ [url]: [[1], 'image/webp'] }))));
+    const step = (long: number) => fresh.goesFirst(new Promise((done) => setTimeout(done, long)));
+    void step(100).then(() => setTimeout(() => void step(3000), 10));
+    void fresh.lists(['small-0'], () => {});
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toEqual([]);
+    await vi.advanceTimersByTimeAsync(300);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(asked).toHaveLength(1));
+  });
+
   it('that broke off halfway are asked for again', async () => {
     vi.stubGlobal('fetch', async () => new Response(pack({ 'x.webp': [[1, 2, 3], 'image/webp'] }).slice(0, -1)));
     await expect(open('./data/small.bin')).rejects.toThrow('broken off');

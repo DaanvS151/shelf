@@ -28,7 +28,7 @@ import { mind } from './plainer';
 import { broke, missed, note } from '../lib/diary';
 import { patient } from '../lib/patient';
 import { placeFrom } from './plan';
-import { expect, footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
+import { footOf as bottomOf, loadRoom, NoSuchRoom, placeOf, type RoomModel, type ThingAt } from './room';
 import { Settle } from './settle';
 import { Air, Shadows } from './sun';
 import { Things } from './things';
@@ -108,6 +108,25 @@ const LOOKS = 100; // milliseconds from one look at which spines should be sharp
 const port = new Vector4();
 const dots = () => Math.min(devicePixelRatio || 1, 2.5); // for each pixel of the page
 
+/** A room and what stands in it, `things` once all of that is there. */
+interface Made {
+  room: RoomModel;
+  furniture: Things;
+  things: Promise<void>;
+}
+const away = ({ room, furniture }: Made) => (furniture.dispose(), room.dispose());
+
+/** What lives in a room and on the shelves of its bookcase. */
+function ornamentsIn(room: RoomModel, library: Library, unit: Unit): Placed[] {
+  const fixtures = room.things.filter((t) => canMake(t.kind)).map((t): Fixture => {
+    const place = placeOf(t, room.things);
+    const [x, , z] = place.elements;
+    const at = new Vector3().setFromMatrixPosition(place);
+    return { kind: t.kind, at: [at.x, at.y, at.z], turn: Math.atan2(-z, x), size: t.size ?? [0.3, 0.3, 0.3], front: t.front, on: bottomOf(t, room.things) };
+  });
+  return withoutSolids(ornamentsOf(library, unit, fixtures, room.plan.without), solidsOf(library, unit));
+}
+
 /** Everything about a book that you see when you hold it. */
 const looks = ({ solid: { size, colour, faceOut }, ...words }: HeroBook) => JSON.stringify([size, colour, faceOut, words]);
 
@@ -116,6 +135,7 @@ export class Stage {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(60, 1, 0.03, 40);
   private readonly settle: Settle;
+  private readonly mend: (part: Object3D) => void;
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private room?: RoomModel;
   private books?: Books;
@@ -181,7 +201,8 @@ export class Stage {
   private moves = false;
   private fades = false; // the shine of the floor or the sunbeam comes or goes
   private fresh = true; // something else may be seen, though nothing moves
-  private open = false; // the room is on the screen
+  private open = false; // the room is on the screen; until it is, nothing is drawn
+  private unveils = false; // but its first picture, in which all is as it will stay
   private gone = false;
   private complete = false; // every ornament is in its place
   private asleep = false; // off the screen, but kept for when somebody comes back
@@ -203,7 +224,7 @@ export class Stage {
     this.renderer.toneMappingExposure = OPEN;
     this.scene.matrixWorldAutoUpdate = this.scene.matrixAutoUpdate = false; // see prepare
     this.settle = new Settle(this.renderer, this.camera, shot);
-    mind(this.renderer, this.scene, () => this.wake());
+    this.mend = mind(this.renderer, this.scene, () => this.wake());
     this.body.calm = this.calm;
     this.body.cut = () => this.dissolve();
     this.listen();
@@ -235,24 +256,73 @@ export class Stage {
 
   // ----------------------------------------------------------------------------- what is shown
 
-  /** This room is wanted in a moment. */
-  readonly expect = expect;
+  /** A bookcase that is wanted in a moment: its room comes while the pictures of its spines are still on their way. */
+  expect({ library, unit, scene }: Pick<Shown, 'library' | 'unit' | 'scene'>) {
+    this.giveUp();
+    const loading = new AbortController();
+    this.coming = { unit, loading, made: this.make({ library, unit, scene }, loading.signal) };
+    this.coming.made.catch(() => {}); // whoever shows it hears of that
+  }
+  private coming?: { unit: Unit; loading: AbortController; made: Promise<Made> };
+
+  private giveUp() {
+    this.coming?.loading.abort();
+    void this.coming?.made.then(away, () => {});
+    this.coming = undefined;
+  }
+
+  /** The room of a bookcase with what stands in it, out of sight. */
+  private async make({ library, unit, scene }: Pick<Shown, 'library' | 'unit' | 'scene'>, signal: AbortSignal): Promise<Made> {
+    const plain = () => plainRoom(unit, this.aimed, signal);
+    const room = await (scene ? loadRoom(scene, unit, this.aimed, signal).catch((e: unknown) => (e instanceof NoSuchRoom ? plain() : Promise.reject(e))) : plain());
+    const furniture = new Things(room, signal, () => this.stocked());
+    for (const { spec } of ornamentsIn(room, library, unit)) maker(spec.kind).catch(() => {}); // it is asked for again when it is made
+    const early = !this.room; // two rooms at once are much for a phone
+    const things = furniture.furnish(canMake).then(() => (early ? this.ready(furniture.group) : undefined));
+    if (early) await this.ready(room.group);
+    return { room, furniture, things };
+  }
+
+  /** Brings what it takes to draw this to the graphics chip, while nobody waits for a picture. */
+  private async ready(part: Object3D) {
+    await this.renderer.compileAsync(part, this.camera, this.scene);
+    await warm(this.renderer, part, this.open ? undefined : 0); // under what lies over the room nothing has to move
+    this.mend(part);
+  }
+
+  /** All of it in one picture, before what lies over the room goes away. */
+  private unveil() {
+    this.shelved = -Infinity;
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.unveils = this.fresh = true;
+    if (!this.asleep) this.tick(performance.now());
+    this.unveils = false;
+    this.open = this.fresh = true;
+    this.wake();
+  }
+
+  /** Something stands in the room that wasn't there. */
+  private stocked() {
+    this.stirred = this.restocked = true;
+    this.outOfSight = undefined;
+    this.wake();
+  }
 
   /** Shows a bookcase in its room. Resolves when it is there; false when the pictures of its spines didn't arrive. */
   async show(shown: Shown): Promise<boolean> {
     this.loading.abort();
     this.furnishing.abort();
-    this.loading = new AbortController();
     this.latest = shown;
-    const { signal } = this.loading;
     const { unit, library } = shown;
-    const plain = () => plainRoom(unit, this.aimed, signal);
-    const [room, sheet] = await Promise.all([
-      shown.scene ? loadRoom(shown.scene, unit, this.aimed, signal).catch((e: unknown) => (e instanceof NoSuchRoom ? plain() : Promise.reject(e))) : plain(),
-      shown.sheet ? picture(shown.sheet, { colour: true, signal }).catch(missed('the pictures of the spines')) : undefined,
-    ]);
+    if (this.coming?.unit !== unit) this.expect(shown);
+    const { loading, made } = this.coming!;
+    this.coming = undefined;
+    this.loading = loading;
+    const { signal } = loading;
+    const [{ room, furniture, things }, sheet] = await Promise.all([made, shown.sheet ? picture(shown.sheet, { colour: true, signal }).catch(missed('the pictures of the spines')) : undefined]);
     if (signal.aborted || this.gone) {
-      room.dispose();
+      void made.then(away);
       return false;
     }
     this.clear();
@@ -276,27 +346,21 @@ export class Stage {
     this.passes = undefined;
     this.hour = this.aimed;
     room.light.set(this.hour);
-    const furnished = () => {
-      this.stirred = this.restocked = true;
-      this.outOfSight = undefined;
-      this.wake();
-    };
-    this.furniture = new Things(room, signal, furnished);
-    this.scene.add(this.furniture.group);
+    this.furniture = furniture;
+    this.scene.add(furniture.group);
     this.drift = SETTLES;
     this.arrange(this.order, false);
     this.left = undefined;
     this.body.stands = 'first';
     this.home('first', true);
-    this.wake();
-    const things = this.furniture.furnish(canMake).then(furnished);
+    const begun = this.ready(this.scene);
+    const all = things.then(() => (this.stocked(), this.ready(furniture.group)));
     const ornaments = this.furnish();
     void ornaments.then(() => this.guests).then(() => this.polish(room));
-    await Promise.race([Promise.all([things, ornaments]), new Promise((go) => setTimeout(go, FURNISHED))]);
+    await Promise.race([Promise.all([begun, all, ornaments]), new Promise((go) => setTimeout(go, FURNISHED))]);
     if (signal.aborted || this.gone) return false;
     if (this.body.stands && !this.visiting) this.home(this.body.stands, true); // the panels may be there only now
-    this.open = this.fresh = true;
-    this.wake();
+    this.unveil();
     return Boolean(sheet) || !shown.sheet;
   }
 
@@ -378,8 +442,7 @@ export class Stage {
         thing = { placed, ornament, kit, playing: false, there, guest: standsAlready };
         kit.back.value = this.behind(placed);
         ornament.step(0, this.eyed()); // each part in its place before it is drawn: the first picture is what the room is blended from
-        await this.renderer.compileAsync(ornament.group, this.camera, this.scene);
-        await warm(this.renderer, ornament.group);
+        await this.ready(ornament.group);
         if (signal.aborted || this.gone) return kit.dispose();
         made.push(thing);
       } catch (error) {
@@ -443,14 +506,7 @@ export class Stage {
   private ornaments(): Placed[] {
     const { room, shown } = this;
     if (!room || !shown) return [];
-    const { unit, library } = shown;
-    const fixtures = room.things.filter((t) => canMake(t.kind)).map((t): Fixture => {
-      const place = placeOf(t, room.things);
-      const [x, , z] = place.elements;
-      const at = new Vector3().setFromMatrixPosition(place);
-      return { kind: t.kind, at: [at.x, at.y, at.z], turn: Math.atan2(-z, x), size: t.size ?? [0.3, 0.3, 0.3], front: t.front, on: bottomOf(t, room.things) };
-    });
-    return withoutSolids(ornamentsOf(library, unit, fixtures, room.plan.without), solidsOf(library, unit));
+    return ornamentsIn(room, shown.library, shown.unit);
   }
 
   /** On the shelf or on the books below it, whichever carries it. */
@@ -772,7 +828,7 @@ export class Stage {
 
   /** Where nothing may move, one view dissolves into the next. */
   private dissolve() {
-    if (!this.shown || this.framed || this.asleep || !this.canvas.parentElement) return;
+    if (!this.open || this.framed || this.asleep || !this.canvas.parentElement) return;
     this.settle.again(() => this.paint());
     this.anew();
     const was = document.createElement('canvas');
@@ -1001,6 +1057,7 @@ export class Stage {
     // What cast a shadow or gave light has changed, while nothing moves.
     const waits = this.restocked && this.books && this.clock - this.shelved < SHELVES;
     const due = this.stirred || this.room?.light.due || ((this.restocked || this.shelving) && this.books && !waits);
+    if (!this.open && !this.unveils) return void (moving && this.goOn(now));
     if (moving || this.fresh || (due && !this.settle.began)) {
       this.fresh = false;
       this.settle.move(dt, () => this.paint());
@@ -1749,6 +1806,7 @@ export class Stage {
 
   dispose() {
     this.gone = true;
+    this.giveUp();
     this.loading.abort();
     this.off.abort();
     cancelAnimationFrame(this.frame);

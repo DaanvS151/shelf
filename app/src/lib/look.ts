@@ -12,16 +12,18 @@ export const LOOKS = [
 
 export const lookNow = (): string => LOOKS.find(({ key }) => key === keep.get('look'))?.key ?? '';
 
-/** Puts on what was chosen. */
-export function dress() {
+/** Puts on what was chosen. `sure`: nothing else can turn out to have been chosen, so its letters can be on their way before the first screen is there. */
+export function dress(sure = keep.get('look') !== undefined) {
   const { dataset } = document.documentElement;
   dataset.look = lookNow() || 'study';
   const theme = keep.get('theme');
   if (theme) dataset.theme = theme;
   else delete dataset.theme;
   // The bar of the browser has the colour of the top of the page.
-  const wall = getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();
+  const style = getComputedStyle(document.documentElement);
+  const wall = style.getPropertyValue('--wall').trim();
   const [day, night] = /^light-dark\((.*?),\s*(.*)\)$/.exec(wall)?.slice(1) ?? [wall, wall];
   const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? night : day);
+  if (sure) for (const [name, thick] of [['--ui', 400], ['--title', 700]] as const) void document.fonts?.load(`${thick} 16px ${style.getPropertyValue(name).split(',')[0]}`).catch(() => {}); // they are asked for again when they are used
 }

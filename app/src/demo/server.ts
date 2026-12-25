@@ -87,7 +87,7 @@ async function start(): Promise<Front> {
   // Asked first, so that they are mostly there before the first screen.
   void choices()
     .then(() => {
-      dress();
+      dress(true);
       return starting && renew();
     })
     .catch(missed('the choices with the account'));

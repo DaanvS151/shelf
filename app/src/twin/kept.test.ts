@@ -75,7 +75,7 @@ describe('the one room', () => {
     let come!: (sheet: undefined) => void;
     api.spines.mockImplementationOnce(() => new Promise((done) => (come = done)));
     const there = kept.showUnit(mine, library(), blue, false);
-    expect(stage.expect.mock.calls).toEqual([['blue-room']]);
+    expect(stage.expect.mock.calls).toEqual([[expect.objectContaining({ unit: blue, scene: 'blue-room' })]]);
     expect(stage.show).not.toHaveBeenCalled();
     come(undefined);
     await there;

@@ -8,11 +8,11 @@ import { Mesh, Texture, type Material, type Object3D, type ShaderMaterial, type 
 const SLICE = 3; // ms
 const asked = new WeakSet<WebGLProgram>();
 
-export async function warm(renderer: WebGLRenderer, fresh?: Object3D) {
+export async function warm(renderer: WebGLRenderer, fresh?: Object3D, pause = 12) {
   let since = performance.now();
   const breathe = async () => {
     if (performance.now() - since < SLICE) return;
-    await new Promise((go) => setTimeout(go, 12));
+    await new Promise((go) => setTimeout(go, pause));
     since = performance.now();
   };
   for (const program of [...(renderer.info?.programs ?? [])]) {

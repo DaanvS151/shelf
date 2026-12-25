@@ -156,7 +156,7 @@ export function showUnit(mine: Kept, library: Library, unit: Unit, still: boolea
 /** False when it has to do without the pictures of its spines. */
 async function draw(on: Stage, library: Library, unit: Unit, same: boolean, still: boolean, current: () => boolean): Promise<boolean> {
   const scene = unit.appearance?.scene;
-  if (scene && !same) on.expect(scene);
+  if (!same) on.expect({ library, unit, scene });
   const sheet = await api.spines(unit.id).catch(missed('the spines of a bookcase'));
   if (!current()) return false;
   const known = sheet && Object.keys(sheet.at).length > 0;
