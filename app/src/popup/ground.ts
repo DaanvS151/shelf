@@ -552,14 +552,7 @@ export function painted(scene: Scene, side: 1 | -1, tall: number, seed: string):
   const pen = canvas.getContext('2d')!;
   const { colour, far, second = far, drawn, rug, flat = [] } = scene.ground;
   const page: Page = { pen, w, h, side, colour, far, second, dark: scene.light.dark, white: drawn === 'snow' || scene.falls === 'snow', d: dice(`${seed}${colour}${side}`), both: dice(`${seed}${colour}`) };
-  pen.fillStyle = PAGE;
-  pen.fillRect(0, 0, w, h);
   pen.lineCap = pen.lineJoin = 'round';
-  border(page);
-  pen.save();
-  pen.beginPath();
-  field(pen, w, h);
-  pen.clip();
   const wash = pen.createLinearGradient(0, 0, 0, h);
   wash.addColorStop(0, far);
   wash.addColorStop(0.7, colour);
@@ -595,6 +588,13 @@ export function painted(scene: Scene, side: 1 | -1, tall: number, seed: string):
   }
   if (rug) rugOn(page, rug);
   lamp(page);
-  pen.restore();
+  // The plain paper round it comes last, over the edges: that is much quicker than to cut every brush stroke to size.
+  pen.fillStyle = PAGE;
+  pen.beginPath();
+  pen.rect(-20, -20, w + 40, h + 40);
+  field(pen, w, h);
+  pen.closePath();
+  pen.fill('evenodd');
+  border(page);
   return canvas;
 }
