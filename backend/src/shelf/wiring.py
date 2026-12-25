@@ -27,6 +27,7 @@ from shelf.metadata.store import PostgresCache
 from shelf.services.detective import DetectiveService
 from shelf.services.enrich import Enricher
 from shelf.services.lens import LensService
+from shelf.services.popups import PopupWriter
 from shelf.services.reviews import ReviewService
 from shelf.services.scans import ScanService
 from shelf.services.slips import SlipWriter
@@ -48,6 +49,7 @@ class Services:
     enricher: Enricher
     lens: LensService
     slips: SlipWriter
+    popups: PopupWriter
     jobs: Jobs
     working: bool = False  # whether this process is reading photos right now
 
@@ -104,6 +106,7 @@ async def running_services(
         enricher=Enricher(sessions, storage, http, router=router, cache=cache),
         lens=LensService(router, at_once, http, cache),
         slips=SlipWriter(sessions, router),
+        popups=PopupWriter(sessions, router),
         jobs=None,  # type: ignore[arg-type]  # needs the services themselves
     )
     services.jobs = Jobs(services, connector)

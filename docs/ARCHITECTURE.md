@@ -58,7 +58,7 @@ The app is a website that installs itself on the phone (a PWA). It doesn't depen
 
 | Tables | |
 |---|---|
-| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [What next?](#the-librarian) |
+| `work`, `edition`, `author` | What was written, in which printing, and by whom. A work also has its kinds, its length and what librarians say of it for [What next?](#the-librarian), and the scenes of its pop-up book |
 | `copy` | One book in this house. Two copies of the same edition are two rows |
 | `series`, `series_entry` | All volumes of a series, also those nobody here has |
 | `room`, `unit`, `compartment` | A room, a bookcase or other place, and a shelf or part of one |
@@ -524,6 +524,24 @@ How they should sound is in [VOICES](VOICES.md). `shelf slips` writes some now, 
 `under` with a `who` and a `text`. A line that somebody has read is never replaced, and a book the
 model doesn't know stays empty and isn't asked about again.
 
+**Pop-up books.** Any book opens as a pop-up book: three scenes of cut paper, with a sentence or two
+under each, that show what sort of story it is. A model only writes down in words what is in a scene
+([`ai/popups.py`](../backend/src/shelf/ai/popups.py)): the place, the time and the weather, a few things
+and people with their colours, and what is told. It chooses from the words in
+[`popup_words.json`](../backend/src/shelf/ai/popup_words.json), a list the app makes of all it can cut. A
+thing, person or colour that isn't in it is left out, and an opening in an unknown place goes as a
+whole. With fewer than two openings left, or a text that doesn't fit, the model has to do it again.
+
+The scenes are stored with the work, so they are the same for everybody and are paid for once.
+`GET /api/works/{id}/popup` gives `{"openings": [...]}`
+([`services/popups.py`](../backend/src/shelf/services/popups.py)). For a book that has none yet they are
+thought up while somebody waits, and a second phone that opens the same book waits for the same answer.
+A book the model doesn't know keeps an empty list and isn't asked about again. Without a model for it
+the answer is empty as well, but nothing is stored; when the model doesn't answer it is a 409, as with
+the other questions. `shelf popups` makes some now, `--most` says how many, and
+`shelf popups --import FILE` takes those written elsewhere: an object with the scenes for each work id,
+which replace what was there. `shelf preview` puts them in a file of their own, `popups.json`.
+
 The figures are cut out of the portraits ([`PaperFigure`](../app/src/components/PaperFigure.tsx)):
 four poses in one picture for each, with their places in `app/public/people/figures/cast.json`.
 
@@ -830,6 +848,7 @@ example to start from; at home the same settings are part of
 | `detective` | Looks again at spines without a name, and the line-up. It takes many calls. May be left out | Vision, tools |
 | `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
 | `slips` | Writes the slips of paper in books, one call for each. May be left out | Structured answers |
+| `popups` | Thinks up the scenes of the pop-up books, one call for each, now and then while somebody waits. May be left out | Nothing special |
 | `detector` | Nothing; it may be left out | |
 
 ```yaml
@@ -912,6 +931,7 @@ Jobs are rows in Postgres (Procrastinate), and the server process works through 
 | Look again (the detective) | After each scan, shelf by shelf, for spines without a name |
 | Look up details | After each scan, after adding or correcting a book, and every night at 02:23 UTC |
 | Leave slips in books | Every night, ten books at most, if a model has the role `slips` |
+| Make pop-up books | Every night, five books at most, if a model has the role `popups` |
 | Forget old problems | Every night: lines of the log older than sixty days |
 | Tidy up | Every ten minutes: finish scans that somebody walked away from, pick up jobs of a server that stopped, and photos that no job is going to read. Finished jobs are deleted after 14 days, at night |
 

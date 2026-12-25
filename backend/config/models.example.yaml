@@ -56,6 +56,12 @@ roles:
   # slips:
   #   chain: [local-qwen, muse-ember]
   #   when_local_down: wait
+  # Optional. Thinks up the scenes of the pop-up books: when somebody opens one for the first time,
+  # and a few every night. One call for each book, and somebody may be waiting for it. Leave it out
+  # and only the pop-up books that are there already can be opened.
+  # popups:
+  #   chain: [local-qwen, muse-ember]
+  #   when_local_down: fallback
   librarian:
     chain: [local-qwen, muse-ember]
     when_local_down: fallback
