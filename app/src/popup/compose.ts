@@ -126,6 +126,9 @@ function spot(row: Row, want: number, wide: number, high: number, worth: number,
   return best;
 }
 
+/** How large somebody is who is further off. */
+const AWAY = 0.66;
+
 export function compose(opening: Opening, seed: string): Scene {
   const d = dice(seed + opening.place);
   const there = PLACES[opening.place] ?? PLACES.forest;
@@ -162,11 +165,11 @@ export function compose(opening: Opening, seed: string): Scene {
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.
   const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
-  const lay = ({ at, colour, name }: (typeof things)[number]) => {
+  const lay = ({ at, colour, name, far }: (typeof things)[number]) => {
     const t = THINGS[name];
-    const row = rowOf(t);
+    const row = far && rowOf(t) === rows.front ? rows.middle : rowOf(t);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
-    const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
+    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
     put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
       const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.3 ? Math.min(2, 1 + high * 1.8) : 0;
       if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
@@ -175,7 +178,7 @@ export function compose(opening: Opening, seed: string): Scene {
   };
   // First what is large, then the people in front of it, and what is small finds a place beside them.
   const all = asked.length ? asked : things;
-  const later = (t: (typeof things)[number]) => !small && rowOf(THINGS[t.name]) === rows.front;
+  const later = (t: (typeof things)[number]) => !small && !t.far && rowOf(THINGS[t.name]) === rows.front;
   all.filter((t) => !later(t)).forEach(lay);
   const met = new Map<string, number>();
   for (const asked of opening.people ?? []) {
@@ -183,13 +186,13 @@ export function compose(opening: Opening, seed: string): Scene {
     if (!who) continue;
     // Nobody walks on the open sea: whoever isn't in or on the water already gets a boat.
     const p = opening.place === 'open sea' && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
-    const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : [rows.front, rows.middle];
+    const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : p.far ? [rows.middle] : [rows.front, rows.middle];
     // Without a name the second man in a scene is another man than the first.
     const nth = met.get(who) ?? 0;
     met.set(who, nth + 1);
     const book = seed.replace(/\d$/, '');
     const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds, d));
-    const size = Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
+    const size = (p.far ? AWAY : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
     put(where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
       const flip = x > 0.05;
       if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && !lamp) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.1 };

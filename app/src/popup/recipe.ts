@@ -11,6 +11,8 @@ export interface Thing {
   what: string;
   at?: Side;
   colour?: Colour;
+  /** Further off, and so smaller. */
+  far?: boolean;
 }
 export interface Someone extends Thing {
   skin?: (typeof SKINS)[number];
@@ -55,7 +57,7 @@ export function recipeIn(told: unknown, isPlace: (name: string) => boolean): Rec
     list(what)
       .filter((t) => text(t.what))
       .slice(0, most)
-      .map((t) => ({ told: t, thing: { what: text(t.what), at: one(SIDES, t.at), colour: one(COLOURS, t.colour) } }));
+      .map((t) => ({ told: t, thing: { what: text(t.what), at: one(SIDES, t.at), colour: one(COLOURS, t.colour), far: t.far === true || undefined } }));
   const people = (what: unknown): Someone[] =>
     things(what, MOST.people).map(({ told: t, thing }) => ({
       ...thing, skin: one(SKINS, t.skin), who: text(t.who) || undefined, does: text(t.does).toLowerCase() || undefined, holds: text(t.holds).toLowerCase() || undefined,

@@ -147,7 +147,8 @@ several people at once, and have no "does" or "holds". Take the crowd whose clot
 "at" is left, middle or right. Two who talk or fight stand left and right: they look at each \
 other. "colour" is what a thing is painted in or what somebody wears: red, orange, gold, yellow, \
 green, teal, blue, purple, pink, brown, black, grey or white. People in one scene have different \
-colours.
+colours. "far": true puts somebody or something further off, small, at the back: whoever is seen \
+from a distance, or watches unnoticed. Rarely needed.
 
 # What stands underneath
 
@@ -227,6 +228,7 @@ class Thing(BaseModel):
     what: str
     at: Side = None
     colour: Colour = None
+    far: Annotated[bool, BeforeValidator(lambda told: told is True)] = False
 
 
 def _list(told: Any) -> list[Any]:
