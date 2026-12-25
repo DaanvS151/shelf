@@ -1,0 +1,11 @@
+# a word | the drawing | how high it is next to a grown-up | other words for it | air, water or far; lit; its colour
+ship | g:caravel | 2.3 | sailing ship, galleon | water red
+lighthouse | g:lighthouse | 3 | | far lit
+church | g:church | 3 | chapel | lit
+castle | g:castle | 3 | | far lit
+deer | g:deer | 1 | | brown
+owl | g:owl | 0.5 | | brown
+fox | g:fox | 0.6 | | orange
+wood cabin | g:wood-cabin | 1.9 | cabin, hut, cottage | lit brown
+whale tail | g:whale-tail | 0.9 | whale | black
+raven | g:raven | 0.5 | crow | black
