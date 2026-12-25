@@ -156,7 +156,7 @@ interface Kept {
 }
 
 const LIFETIME = 3 * 3600_000; // as long as the server knows what was said
-const EVERY = 1500; // ms between two times that a growing answer is kept
+const EVERY = 3000; // ms between two times that a growing answer is kept
 const LONGEST = 40;
 const BEFORE = 8; // questions a server is told that doesn't know the talk
 
@@ -492,8 +492,8 @@ export class Conversation {
         const last = this.state.said.length - 1;
         const notes = noteDown(told.map(([turn, one]) => [Math.min(turn, last), one]), (turn) => this.state.said[turn].who);
         this.set((s) => ({ said: s.said.map((turn, n) => (notes[n] ? { ...turn, notes: notes[n] } : turn)) }));
-        if (this.name) this.store(); // it is saved now, and that shows also when the page is loaded again while they still speak
       }
+      if (this.name) this.store(); // all of it is there now, also when the page is loaded again while they still speak
       if (home && this.name) leaveInBook(home, settle(this.state));
       if (!this.watched) {
         this.came?.(this.state.said);

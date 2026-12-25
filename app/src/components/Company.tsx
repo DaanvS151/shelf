@@ -2,6 +2,7 @@
 import { BookOpenText, Check, Keyboard, Mic } from 'lucide-react';
 import { lazy, Suspense, type CSSProperties } from 'react';
 import { useCompany } from '../lib/company';
+import { loadVoices } from '../lib/parts';
 import { MOST, nameOf, PERSONAS, portrait } from '../lib/persona';
 import { go } from '../lib/router';
 import { talkBy, useTalkBy } from '../lib/talkby';
@@ -10,7 +11,7 @@ import { Link } from './Bits';
 import { Host } from './Faces';
 import { Sheet } from './Sheet';
 
-const OwnVoices = import.meta.env.MODE === 'demo' ? lazy(() => import('../demo/OwnVoices')) : undefined;
+const OwnVoices = loadVoices && lazy(loadVoices);
 
 export function Company({ onClose, about }: { onClose: () => void; /** What they were talking about, to go on with it. */ about?: string }) {
   const { room, many, pick, club, alone } = useCompany();

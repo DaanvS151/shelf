@@ -16,7 +16,7 @@ import { useHold } from './lib/hooks';
 import { keep } from './lib/keep';
 import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
-import { ahead, loadExplore, loadLens, loadScan, loadTyped, rest } from './lib/parts';
+import { ahead, loadExplore, loadLens, loadScan, loadTyped, loadVoices, rest } from './lib/parts';
 import { useRoom } from './lib/persona';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
 import { lookedAt, subjectOn } from './lib/subject';
@@ -66,7 +66,7 @@ export function App() {
     if (phase === 'signed-out') forgetPhotos();
     if (phase !== 'ready') return;
     // What is on the screen goes first. The other screens are small, and by the time somebody taps one the signal may be gone.
-    const next = setTimeout(() => [loadScan, ...Object.values(rest)].forEach(ahead), 1500);
+    const next = setTimeout(() => [loadScan, ...Object.values(rest), ...(loadVoices ? [loadVoices] : [])].forEach(ahead), 1500);
     // Also for the librarian, who may be asked about one of them.
     const later = setTimeout(() => void loadLooks(), 4000);
     return () => (clearTimeout(next), clearTimeout(later));

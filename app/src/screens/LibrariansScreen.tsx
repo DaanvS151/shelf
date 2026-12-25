@@ -6,13 +6,14 @@ import { ClubRoom } from '../components/ClubRoom';
 import { Faces } from '../components/Faces';
 import { ago, forgetBonds, useBonds } from '../lib/bonds';
 import { useCompany } from '../lib/company';
+import { loadVoices } from '../lib/parts';
 import { MOST, nameOf, personaOf, PERSONAS, portrait, type Persona } from '../lib/persona';
 import { toast } from '../components/Toasts';
 import { beneath, goBack } from '../lib/router';
 import { notes, useNotes } from '../lib/slips';
 import { hush, introduce, warmUp } from '../lib/voice';
 
-const OwnVoices = import.meta.env.MODE === 'demo' ? lazy(() => import('../demo/OwnVoices')) : undefined;
+const OwnVoices = loadVoices && lazy(loadVoices);
 
 /** What somebody says is there to be read along, also when it starts below the screen. */
 const inView = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

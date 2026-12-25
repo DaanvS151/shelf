@@ -25,9 +25,10 @@ import { talkBy, useTalkBy } from '../lib/talkby';
 import { warmUp } from '../lib/voice';
 import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
 import { capital, when } from '../lib/text';
+import { rest } from '../lib/parts';
 import { wishesIn } from '../lib/wishes';
 
-const Egg = lazy(() => import('../eggs'));
+const Egg = lazy(rest.Egg);
 
 const BEAT = 1000;
 const TWICE = 700; // a second tap on the same spot was meant for the button that was there

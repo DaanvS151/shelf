@@ -11,6 +11,16 @@ const PLACE = 'choices';
 const REST = 1200; // ms between two writes
 type Kept = Record<string, string>;
 
+/** What grows over the weeks. Begun anew because the account hadn't answered yet, it doesn't take the place of what is there. */
+const GROWN = ['talks', 'next', 'taste', 'bonds', 'borrowers', 'put-off', 'dropped'];
+type Talks = { id: string }[];
+/** The talks of both; of the others what was there. */
+const together = (key: string, there: string, begun?: string) => {
+  if (key !== 'talks' || !begun) return there;
+  const fresh = JSON.parse(begun) as Talks;
+  return JSON.stringify([...fresh, ...(JSON.parse(there) as Talks).filter(({ id }) => !fresh.some((t) => t.id === id))]);
+};
+
 let told = () => {};
 let writeNow = async () => {};
 /** Everything that was chosen is in the account when this is done; it breaks when that can't be. For a page that is about to go. */
@@ -27,6 +37,7 @@ async function reading(): Promise<[mine: Account | undefined, kept: Kept]> {
       return [mine, (await mine?.read<{ kept: Kept }>(PLACE))?.kept ?? {}];
     } catch (error) {
       missed('the choices with the account')(error);
+      writeNow = () => Promise.reject(error); // nobody may think that it is there, or erased
       await new Promise<void>((next) => void whenBack(next, n));
     }
   }
@@ -35,9 +46,10 @@ async function reading(): Promise<[mine: Account | undefined, kept: Kept]> {
 /** Reads them, and from then on writes what changes. Without an account it does nothing. */
 export async function choices(): Promise<void> {
   const early = new Map<string, string | undefined>();
+  const anew = GROWN.filter((key) => keep.get(key) === undefined);
   keep.lend({}, (key, value) => void early.set(key, value));
   const [mine, found] = await reading();
-  if (!mine) return told(), keep.lend({}, () => undefined);
+  if (!mine) return (writeNow = async () => {}), told(), keep.lend({}, () => undefined);
   let all = found;
   const put = (key: string, value: string | undefined) => {
     const { [key]: _, ...rest } = all;
@@ -79,9 +91,10 @@ export async function choices(): Promise<void> {
     fresh = true;
     if (!resting) write(); // a page can be gone the next moment
   };
+  const there = all;
+  keep.lend(there, change);
   // What was chosen while this was being read is newer.
-  for (const [key, value] of early) change(key, value);
-  keep.lend(all, change);
+  for (const [key, value] of early) keep.set(key, there[key] && anew.includes(key) ? together(key, there[key], value) : value);
   told();
   for (const event of ['visibilitychange', 'pagehide']) window.addEventListener(event, once);
 }

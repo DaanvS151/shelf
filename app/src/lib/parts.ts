@@ -15,7 +15,7 @@ export const loadLens = part(() => import('../screens/LensScreen'));
 export const loadTyped = part(() => import('../screens/TypedScreen'));
 export const loadScan = part(() => import('../screens/ScanSessionScreen'));
 
-/** Every other screen: all are fetched once the first one is there, for a phone that loses its signal. */
+/** Every other screen, and what a librarian does: all are fetched once the first one is there, for a phone that loses its signal. */
 export const rest = {
   AskScreen: part(() => import('../screens/AskScreen')),
   LibrariansScreen: part(() => import('../screens/LibrariansScreen')),
@@ -28,4 +28,8 @@ export const rest = {
   NewPlaceScreen: part(() => import('../screens/NewPlaceScreen')),
   MoreScreens: part(() => import('../screens/MoreScreens')),
   ProblemsScreen: part(() => import('../screens/ProblemsScreen')),
+  Egg: part(() => import('../eggs')),
 };
+
+/** The voices that can be fetched, a part of two of those screens. Only the preview has them. */
+export const loadVoices = import.meta.env.MODE === 'demo' ? part(() => import('../demo/OwnVoices')) : undefined;

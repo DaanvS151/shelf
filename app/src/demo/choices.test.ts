@@ -85,9 +85,10 @@ it('what was chosen before the account answered counts', async () => {
 it('without a connection at the start, or when something is kept, it is tried again until it is', async () => {
   const stored = new Map<string, unknown>([['choices', { kept: { look: 'paper' } }]]);
   let down = true;
-  const { keep, ready } = await open(stored, undefined, () => down);
+  const { keep, ready, written } = await open(stored, undefined, () => down);
   keep.set('talk', 'about Dune');
   await vi.advanceTimersByTimeAsync(3000);
+  await expect(written()).rejects.toThrow('unavailable');
   expect(keep.get('look')).toBeUndefined();
   down = false;
   await vi.advanceTimersByTimeAsync(60_000);
@@ -101,4 +102,22 @@ it('without a connection at the start, or when something is kept, it is tried ag
   down = false;
   await vi.advanceTimersByTimeAsync(60_000);
   expect(stored.get('choices')).toEqual({ kept: { look: 'paper', talk: 'about Emma' } });
+});
+
+it('what was begun before the account answered does not take the place of what grew over the weeks', async () => {
+  const old = [{ id: 'a', asked: 'Old' }];
+  const stored = new Map<string, unknown>([['choices', { kept: { talks: JSON.stringify(old), next: 'away', borrowers: 'Jan', look: 'paper' } }]]);
+  let answer = (_: unknown) => {};
+  const { keep, ready } = await open(stored, new Promise((done) => (answer = done)));
+  keep.set('talks', JSON.stringify([{ id: 'b', asked: 'New' }]));
+  keep.set('next', 'begun');
+  keep.set('borrowers', 'Piet');
+  keep.set('borrowers', undefined); // lent and taken back
+  keep.set('look', 'karoo');
+  answer(undefined);
+  await ready;
+  await vi.advanceTimersByTimeAsync(3000);
+  const talks = JSON.stringify([{ id: 'b', asked: 'New' }, ...old]);
+  expect([keep.get('talks'), keep.get('next'), keep.get('look')]).toEqual([talks, 'away', 'karoo']);
+  expect(stored.get('choices')).toEqual({ kept: { talks, next: 'away', borrowers: 'Jan', look: 'karoo' } });
 });

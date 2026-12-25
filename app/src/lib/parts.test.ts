@@ -20,3 +20,9 @@ it('a part that did not arrive is asked for again', async () => {
   await expect(fetched()).rejects.toThrow('offline');
   expect(await fetched()).toBe('here');
 });
+
+it('only what is in 3D is left until it is needed: the rest is here when the signal goes', () => {
+  const sources = import.meta.glob<string>(['../App.tsx', '../screens/*.tsx', '../components/*.tsx', '../demo/*.tsx'], { query: '?raw', import: 'default', eager: true });
+  const late = Object.values(sources).flatMap((text) => text.match(/lazy\(\(\) => import\([^)]*\)/g) ?? []);
+  expect(late).toEqual(["lazy(() => import('../components/Figure')"]);
+});
