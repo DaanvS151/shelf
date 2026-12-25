@@ -14,9 +14,8 @@ import { go, goBack, reducedMotion } from '../lib/router';
 import { hurry } from '../lib/sharp';
 import { canSpeak, hush, settings, speak, warmUp } from '../lib/voice';
 import { tell } from '../lib/whatnext';
-import { compose } from '../popup/compose';
+import { compose, Stage } from '../popup';
 import type { Opening } from '../popup/recipe';
-import { Stage } from '../popup/stage';
 import { Sounds } from '../twin/decor/sound';
 
 type Phase = 'making' | 'ready' | 'unknown' | 'failed';

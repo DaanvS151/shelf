@@ -40,7 +40,7 @@ export async function scenesOf(id: Id, library: Library, prompts: Prompts, signa
 
 /** The question, with everything in it that can be cut from paper. */
 export async function popupWords(id: Id, library: Library, prompts: Prompts): Promise<string> {
-  const { WORDS } = await import('../popup/words');
+  const { WORDS } = await import('../popup');
   const { work, byline, ...book } = library.book(id)!;
   return fill(prompts.popup, {
     title: work.title,
@@ -56,7 +56,7 @@ export async function popupWords(id: Id, library: Library, prompts: Prompts): Pr
 async function written(id: Id, library: Library, prompts: Prompts, signal?: AbortSignal | null): Promise<Recipe> {
   if (!library.book(id) || !prompts.popup) return { openings: [] };
   try {
-    const { PLACES } = await import('../popup/places');
+    const { PLACES } = await import('../popup');
     const words = await popupWords(id, library, prompts);
     const sample = await claude();
     return await inTime(PATIENCE, async (late) => {
