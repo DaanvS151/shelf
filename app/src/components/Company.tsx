@@ -1,12 +1,12 @@
 /** Who answers, and how you talk with them: opened by holding the librarian in the menu, or from the top of a talk. */
 import { BookOpenText, Check, Keyboard, Mic } from 'lucide-react';
-import { lazy, Suspense, type CSSProperties } from 'react';
+import { lazy, Suspense, useSyncExternalStore, type CSSProperties } from 'react';
 import { useCompany } from '../lib/company';
 import { loadVoices } from '../lib/parts';
 import { MOST, nameOf, PERSONAS, portrait } from '../lib/persona';
 import { go } from '../lib/router';
 import { talkBy, useTalkBy } from '../lib/talkby';
-import { canHear, canSpeak, warmUp } from '../lib/voice';
+import { canHear, canSpeak, onSound, settings, warmUp } from '../lib/voice';
 import { Link } from './Bits';
 import { Host } from './Faces';
 import { Sheet } from './Sheet';
@@ -16,6 +16,7 @@ const OwnVoices = loadVoices && lazy(loadVoices);
 export function Company({ onClose, about }: { onClose: () => void; /** What they were talking about, to go on with it. */ about?: string }) {
   const { room, many, pick, club, alone } = useCompany();
   const by = useTalkBy();
+  const reads = useSyncExternalStore(onSound, () => settings.reads);
   const with_ = about ? `?about=${encodeURIComponent(about)}` : '';
   return (
     <Sheet title="Who do you want to talk to?" onClose={onClose}>
@@ -51,8 +52,16 @@ export function Company({ onClose, about }: { onClose: () => void; /** What they
           </button>
         </div>
         {by === 'voice' && !canHear() && <p className="hint">Here you speak with the microphone key on your phone’s keyboard: this app gives the page no microphone of its own.</p>}
-        {by === 'voice' && !canSpeak() && <p className="hint">The answers can’t be read aloud in this app. Open the page in Chrome to hear them.</p>}
-        {by === 'voice' && OwnVoices && (
+        {by === 'type' && (
+          <label className="switch">
+            <span>
+              <b>Read replies aloud</b>
+            </span>
+            <input type="checkbox" role="switch" checked={reads} onChange={(e) => (warmUp(), (settings.reads = e.target.checked))} />
+          </label>
+        )}
+        {(by === 'voice' || reads) && !canSpeak() && <p className="hint">The answers can’t be read aloud in this app. Open the page in Chrome to hear them.</p>}
+        {(by === 'voice' || reads) && OwnVoices && (
           <Suspense>
             <OwnVoices />
           </Suspense>

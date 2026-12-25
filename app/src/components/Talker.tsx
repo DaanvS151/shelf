@@ -1,6 +1,6 @@
 /** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
 import { BookUp, Box, Check, Heart, Keyboard, Mic, RotateCcw, Send, Undo2, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import type { Named } from "../api";
 import type { Library } from "../data/library";
@@ -12,7 +12,8 @@ import { nameOf, persona, personaOf } from "../lib/persona";
 import { lendTo, putBack } from "../lib/placing";
 import { go, reducedMotion } from "../lib/router";
 import { canHear, useSpeaker, useWait, type Said, type Talk } from "../lib/talk";
-import { settings } from "../lib/voice";
+import { useTalkBy } from "../lib/talkby";
+import { canSpeak, onSound, settings, warmUp } from "../lib/voice";
 import { wished, wishesIn } from "../lib/wishes";
 import { copiesLine, howSure, Link, placeLine, statusLine } from "./Bits";
 import { BookCover, Cover } from "./Cover";
@@ -532,19 +533,25 @@ export function TypeQuestion({
   );
 }
 
-export function SoundButton() {
-  const [on, setOn] = useState(settings.sound);
+/** Whether answers are read aloud. In the chat (`talk`) that goes for a typed question too, and what was answered just now is read at once. */
+export function SoundButton({ talk }: { talk?: Talk }) {
+  const spoken = useTalkBy() === "voice" || !talk || (talk.aloud && !talk.typed && talk.phase !== "idle");
+  const on = useSyncExternalStore(onSound, () => (spoken ? settings.sound : settings.reads));
+  const turn = () => {
+    if (!talk) return void (settings.sound = !on);
+    if (on) {
+      if (spoken) settings.sound = false;
+      else settings.reads = false;
+      return void toast("Replies are no longer read aloud");
+    }
+    if (!canSpeak()) return void toast("This app can’t read aloud. Open Shelf in Chrome or Brave to hear the replies.");
+    warmUp();
+    settings.reads = true;
+    toast("Replies are read aloud");
+    talk.read();
+  };
   return (
-    <button
-      type="button"
-      className="round"
-      aria-label="Read answers aloud"
-      aria-pressed={on}
-      onClick={() => {
-        settings.sound = !on;
-        setOn(!on);
-      }}
-    >
+    <button type="button" className="round" aria-label="Read answers aloud" aria-pressed={on} onClick={turn}>
       {on ? <Volume2 /> : <VolumeX />}
     </button>
   );
