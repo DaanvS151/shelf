@@ -8,7 +8,7 @@ import { Camera as CameraIcon, Check, ChevronDown, History, Images, Keyboard, Mo
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Verdict } from '../api';
 import { BookRow, Link, statusLine } from '../components/Bits';
-import { Finder, GoodPhoto, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
+import { Finder, GoodPhoto, isLive, NoCamera, PhotoButton, TorchButton, useCamera } from '../components/Camera';
 import { Cover } from '../components/Cover';
 import { Host } from '../components/Faces';
 import { ScanSwitch } from '../components/ScanSwitch';
@@ -156,16 +156,19 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
   const lookUp = !sought && (look?.offline || books?.length === 0);
   const blind = inTalk && !look && state !== 'on'; // nothing to see: the talk has the whole wall
   const ways = state === 'none' && !look && !inTalk;
+  /** The picture of the camera has the whole screen, also in the moment before it comes. */
+  const viewing = !look && !inTalk && (state === 'on' || (state === 'starting' && isLive()));
+  const another = looking.loose && (
+    <button type="button" onClick={() => clear()}>
+      Another book
+    </button>
+  );
   const typing = !sought && (
     <p className="lens__type">
       <Link to="/lens/type">
         <Keyboard aria-hidden /> Type the title
       </Link>
-      {looking.loose && (
-        <button type="button" onClick={() => clear()}>
-          Another book
-        </button>
-      )}
+      {another}
     </p>
   );
   const photographed = ([photo]: File[]) => void check({ photo });
@@ -179,22 +182,20 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
         <button type="button" className="round" aria-label={look.past ? 'Back to your history' : 'Back to the camera'} onClick={() => (look.past ? goBack('/history') : clear())}>
           <X />
         </button>
-      ) : (
-        <TorchButton camera={camera} />
-      )}
-      <span className="finder__say">{live && (sought ? 'Fill the picture with one shelf' : looking.loose && !look ? 'Now the front cover' : 'One book, a pile or a whole shelf')}</span>
+      ) : null}
+      <span className="finder__say">{viewing && (sought ? 'Fill the picture with one shelf' : looking.loose && 'Now the front cover')}</span>
       <span className="finder__more">
         {!look && !inTalk && !sought && (
           <Link to="/history" className="round" aria-label="Your history">
             <History />
           </Link>
         )}
-        <SoundButton />
+        {!viewing && <SoundButton />}
       </span>
     </div>
   );
   return (
-    <main className={`lens${look || inTalk ? ' is-open' : ''}${blind ? ' is-blind' : ''}${live ? ' is-live' : ''}`} onClickCapture={once}>
+    <main className={`lens${look || inTalk ? ' is-open' : ''}${blind ? ' is-blind' : ''}${viewing ? ' is-live' : ''}`} onClickCapture={once}>
       <Finder camera={camera}>
         {look?.url && (
           <Photo look={look} at={at}>
@@ -210,7 +211,7 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
         )}
         {look && !books && !trouble && <span className="lens__reading" aria-hidden />}
         {!blind && top}
-        {!look && !inTalk && !sought && <ScanSwitch now="/lens" questions={library.questions.length} />}
+        {!look && !inTalk && !sought && !(viewing && looking.loose) && <ScanSwitch now="/lens" questions={library.questions.length} />}
         {ways && (
           <div className="finder__none shooting__how">
             <PhotoButton from="camera" onPhotos={photographed} className="lens__drawing" label="Take a photo">
@@ -298,12 +299,19 @@ export default function LensScreen({ library, wanted, asked }: { library: Librar
             </>
           ) : (
             <>
-              <PhotoButton onPhotos={photographed} className="lens__photos" label="Choose a photo">
-                <Images aria-hidden /> Photos
+              {looking.loose && !sought && <p className="lens__type">{another}</p>}
+              <PhotoButton onPhotos={photographed} className="round" label="Choose a photo">
+                <Images aria-hidden />
               </PhotoButton>
               <button type="button" className="shutter" aria-label={sought ? 'Look for it' : 'Do I have this?'} disabled={state !== 'on'} onClick={() => void press()} />
-              <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
-              {typing}
+              <span className="lens__side">
+                <TorchButton camera={camera} />
+                {!sought && (
+                  <Link to="/lens/type" className="round" aria-label="Type the title">
+                    <Keyboard aria-hidden />
+                  </Link>
+                )}
+              </span>
             </>
           )}
         </div>

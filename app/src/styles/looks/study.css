@@ -1441,10 +1441,6 @@
 :root[data-look='study'] :is(.lens:not(.is-live, .is-open), .shooting:has(.shooting__ways)) .finder__top {
   background: none;
 }
-:root[data-look='study'] .lens:not(.is-open) .lens__panel {
-  position: relative;
-  background: #111b29;
-}
 :root[data-look='study'] .lens:not(.is-live, .is-open) .lens__panel {
   background: var(--bg);
 }
@@ -1452,16 +1448,6 @@
 :root[data-look='study'] .talkbutton .voices {
   padding-bottom: 6px;
   background: linear-gradient(var(--board-edge) 1px, var(--board) 1px) 50% 100% / 100% 6px no-repeat;
-}
-/* over a real picture only the ridge of the roof */
-:root[data-look='study'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray)::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 calc(100% - 1px);
-  height: 11px;
-  background: radial-gradient(11px 10px at 50% 100%, #111b29 95%, transparent) 50% 0 / 22px 11px repeat-x;
-  pointer-events: none;
 }
 :root[data-look='study'] .shooting__tray {
   position: relative;

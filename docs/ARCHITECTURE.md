@@ -972,6 +972,11 @@ gets the instructions of the real server. A page gets few images to work with, s
 as a whole and in up to three closer views, and there is no second look or checker. The real app
 reads more carefully.
 
+A page there may show no picture from elsewhere, so the cover of a book that isn't yours can't come
+from the catalogue as it does at home. Covers of books you may well come across travel with the page
+(`data/covers.json` and its packs), and a front you photographed is its own cover
+([`demo/covers.ts`](../app/src/demo/covers.ts)). Without those files it does the same with fewer covers.
+
 **What is changed there is kept** ([`demo/changes.ts`](../app/src/demo/changes.ts)):
 
 - Only the differences with the copy are kept, so a newer preview starts from the newer library. A

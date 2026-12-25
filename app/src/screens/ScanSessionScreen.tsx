@@ -214,7 +214,7 @@ function Shooting({ library, id, scan, first, near, reload }: { library: Library
               </li>
             );
           })}
-          {!cards.length && <li className="shots__none">Your photos appear here while they are being read.</li>}
+          {!cards.length && blind && <li className="shots__none">Your photos appear here while they are being read.</li>}
         </ul>
         <div className={blind ? 'shooting__ways' : 'shooting__buttons'}>
           {blind && (

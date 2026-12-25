@@ -62,6 +62,10 @@ export interface TalkState extends Exchange {
   doing?: string;
   /** Spoken question, spoken answer. */
   aloud: boolean;
+  /** Only the answer is aloud: they typed the question, so the field stays and nobody listens afterwards. */
+  typed?: boolean;
+  /** All of the answer is there, and it is still being read. */
+  whole?: boolean;
   /** Why nothing was heard just now. */
   ear?: string;
   /** What was said before this. */
@@ -84,6 +88,8 @@ export interface Talk extends TalkState {
   stop: () => void;
   /** Nobody speaks or listens any more, but the answer still comes. */
   mute: () => void;
+  /** Reads the answer of this moment aloud: the one that is coming, or the last one. */
+  read: () => void;
   /** That was the question; no need to wait for the silence after it. */
   done: () => void;
   /** Clear what was said; the next question starts a new conversation. The old one is among the earlier ones (see talks.ts). */
@@ -160,7 +166,7 @@ const EVERY = 3000; // ms between two times that a growing answer is kept
 const LONGEST = 40;
 const BEFORE = 8; // questions a server is told that doesn't know the talk
 
-const NOTHING = { heard: '', said: [], people: undefined, photo: undefined, about: undefined, slip: undefined, trouble: undefined, joined: undefined, doing: undefined, ear: undefined };
+const NOTHING = { heard: '', said: [], people: undefined, photo: undefined, about: undefined, slip: undefined, trouble: undefined, joined: undefined, doing: undefined, ear: undefined, typed: undefined, whole: undefined };
 /** Somebody tapped stop, or asked something else, before there was an answer. */
 export const STOPPED = 'Stopped before the answer came.';
 const closed = (e: Exchange): Exchange => (e.said.length || e.trouble || e.joined ? e : { ...e, trouble: STOPPED });
@@ -341,6 +347,22 @@ export class Conversation {
     this.set({ aloud: false });
   };
 
+  read = () => {
+    const { phase, said, aloud } = this.state;
+    if ((aloud && phase !== 'idle') || phase === 'listening') return;
+    if (phase !== 'idle') return this.set({ aloud: true, typed: true }); // from its beginning, with the next word that comes
+    if (!said.length) return;
+    this.quiet();
+    const mine = (this.running = new AbortController());
+    this.set({ phase: 'answering', aloud: true, typed: true, whole: true });
+    const all = said.map(({ who, text }) => {
+      const reader = new Reader(personaOf(who));
+      reader.upTo(text);
+      return reader.finish();
+    });
+    void Promise.all(all).then(() => mine.signal.aborted || this.set({ phase: 'idle' }));
+  };
+
   stop = () => {
     const { phase } = this.state;
     this.quiet();
@@ -376,7 +398,7 @@ export class Conversation {
     const all = settle(this.state);
     const at = question ? this.state.past.indexOf(question) : -1; // the one of this moment isn't there yet
     const failed = all.at(at);
-    if (failed?.heard) void this.put(failed.heard, { aloud: this.state.aloud, photo: this.photos.get(failed.photo ?? ''), about: failed.about }, all.filter((e) => e !== failed));
+    if (failed?.heard) void this.put(failed.heard, { aloud: this.state.aloud && !this.state.typed, photo: this.photos.get(failed.photo ?? ''), about: failed.about }, all.filter((e) => e !== failed));
   };
 
   private async put(text: string, { aloud = false, photo, about: again }: How, past: Exchange[]) {
@@ -388,7 +410,7 @@ export class Conversation {
     const { room } = persona;
     const { about, tells } = this.screen(again);
     this.coming = true;
-    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud && settings.sound, past, heard: text, people: room.map((p) => p.key), photo: shown, about });
+    this.set({ ...NOTHING, phase: 'thinking', aloud: aloud ? settings.sound : settings.reads, typed: !aloud, past, heard: text, people: room.map((p) => p.key), photo: shown, about });
     const readers: Reader[] = [];
     const named: [turn: number, book: Id][] = [];
     const things: [turn: number, thing: Id][] = [];
@@ -427,7 +449,7 @@ export class Conversation {
         text,
         conversation: talkWith(this.id, past),
         photo: await Promise.all(views.map((v) => shrink(v, 1280))),
-        voice: this.state.aloud,
+        voice: this.state.aloud && !this.state.typed,
         persona: room.map((p) => p.key).join(','),
         screen: [tells, unanswered(open), writtenOn(past.findLast((e) => e.said.length)), takenBack(library(), past.flatMap((e) => e.said))].filter(Boolean).join('\n'),
         clock: new Date().toTimeString().slice(0, 5),
@@ -499,6 +521,7 @@ export class Conversation {
         this.came?.(this.state.said);
         if (this.name) tidings.set(this.name, true);
       }
+      this.set({ whole: true });
       await read;
     } catch (error) {
       if (over()) return;
@@ -510,7 +533,7 @@ export class Conversation {
     }
     if (over()) return;
     // A spoken conversation goes on until somebody says nothing, or taps to stop.
-    if (this.state.aloud && settings.sound && !this.byHand) this.hear(true);
+    if (this.state.aloud && settings.sound && !this.byHand && !this.state.typed) this.hear(true);
     else this.set({ phase: 'idle', doing: undefined });
   }
 
@@ -682,8 +705,8 @@ export function useTalk(screen: Front, { see, name, came }: { see?: () => Promis
   const shown = (state.phase === 'listening' && !state.heard && state.past.at(-1)) || state;
   const answer = shown.said.map((s) => s.text).join('\n\n');
   const books = useMemo(() => shown.said.flatMap((s) => s.books), [shown.said]);
-  const { id, ask, again, listen, type, stop, mute, done, forget, bringBack, begin, level, byHand, draft } = talk;
-  return { ...state, id, shown, answer, books, ask, again, listen, type, stop, mute, done, forget, bringBack, begin, level, byHand, draft };
+  const { id, ask, again, listen, type, stop, mute, read, done, forget, bringBack, begin, level, byHand, draft } = talk;
+  return { ...state, id, shown, answer, books, ask, again, listen, type, stop, mute, read, done, forget, bringBack, begin, level, byHand, draft };
 }
 
 const WAITS = [

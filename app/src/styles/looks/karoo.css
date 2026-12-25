@@ -1302,22 +1302,8 @@
     margin-bottom: 4px;
   }
 }
-:root[data-look='karoo'] .lens:not(.is-open) .lens__panel {
-  position: relative;
-  background: #1d1424;
-}
 :root[data-look='karoo'] .lens:not(.is-live, .is-open) .lens__panel {
   background: var(--bg);
-}
-:root[data-look='karoo'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray)::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 calc(100% - 2px);
-  height: 20px; /* over a real picture only the nearest ground */
-  border-radius: 58% 42% 0 0 / 100% 82% 0 0;
-  background: #1d1424;
-  pointer-events: none;
 }
 :root[data-look='karoo'] .shooting__tray {
   position: relative;

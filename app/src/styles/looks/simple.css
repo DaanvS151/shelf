@@ -1359,7 +1359,7 @@
   background: var(--pressed);
   color: var(--ink);
 }
-:root[data-look='simple'] .lens .scanfor {
+:root[data-look='simple'] .lens:not(.is-live) .scanfor {
   left: var(--side);
   width: min(calc(100% - 2 * var(--side)), 330px);
   translate: none;

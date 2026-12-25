@@ -96,7 +96,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const calling = room.some((p) => text.trim() === `${p.called},`);
 
   // Back stops the talking first; an answer that is on its way still comes, to be read.
-  useCover(busy && talk.aloud, () => (talk.phase === 'listening' ? talk.stop() : talk.mute()));
+  useCover(busy && talk.aloud && !talk.typed, () => (talk.phase === 'listening' ? talk.stop() : talk.mute()));
 
   // A question from somewhere else in the app is asked once.
   const { ask: put } = talk;
@@ -209,7 +209,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             <small>{many ? (room.length > 3 ? `${COUNT[room.length]} librarians` : room.map((p) => p.called).join(', ')) : (room[0].from ?? 'Your librarian')}</small>
           </span>
         </button>
-        <SoundButton />
+        <SoundButton talk={talk} />
         {lines.length > 0 && (
           <button type="button" className="round" aria-label="New conversation" onClick={anew}>
             <SquarePen />
@@ -239,7 +239,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
                   exchange={exchange}
                   cards={carded(lines[n - 1]).filter((id) => id !== topicAt(n - 1)?.book?.work.id)}
                   later={lines.slice(n + 1).flatMap((e) => e.said)}
-                  more={exchange === now && busy}
+                  more={exchange === now && busy && !talk.whole}
                   topic={topicAt(n)}
                   speaker={exchange === now ? speaker : undefined}
                   answered={answered.has(exchange)}
@@ -299,7 +299,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             {talk.ear}
           </p>
         )}
-        {busy && talk.aloud ? (
+        {busy && talk.aloud && !talk.typed ? (
           <TalkButton library={library} talk={talk} count={11} onPress={canHear() ? undefined : () => (talk.phase === 'answering' ? (flushSync(talk.stop), dictate()) : talk.done())} />
         ) : voice && !busy && !photo && !dictating && !text ? (
           <div className="chat__voice">

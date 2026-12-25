@@ -1,6 +1,6 @@
 /** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
 import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Pencil, Plus, RotateCcw, Share2, Trash2, UserPlus, Wrench } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
 import { BookRow, Empty, GhostRow, Link, Section, TopBar } from '../components/Bits';
 import { Host } from '../components/Faces';
@@ -23,7 +23,7 @@ import { awayLine } from '../lib/placing';
 import { isProblem } from '../lib/problems';
 import { go, note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
-import { settings, type Tongue } from '../lib/voice';
+import { onSound, settings, type Tongue } from '../lib/voice';
 import { sendText } from '../lib/sendtext';
 import { signOf } from '../lib/stock';
 import { inShopOrder, listToSend, seriesOf, toComplete } from '../lib/wishes';
@@ -75,7 +75,7 @@ function More({ library }: { library: Library }) {
   const [theme, setTheme] = useState(keep.get('theme') ?? '');
   const [look, setLook] = useState(lookNow());
   const [tongue, setTongue] = useState<Tongue>(settings.tongue);
-  const [sound, setSound] = useState(settings.sound);
+  const sound = useSyncExternalStore(onSound, () => (settings.reads ? 'all' : settings.sound ? 'spoken' : 'none'));
   const [connecting, setConnecting] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const me = library.data.people.find((p) => p.id === library.data.me);
@@ -138,10 +138,13 @@ function More({ library }: { library: Library }) {
             />
           </div>
           <Choice label="Answers">
-            <button type="button" aria-pressed={sound} onClick={() => setSound((settings.sound = true))}>
+            <button type="button" aria-pressed={sound === 'all'} onClick={() => void (settings.reads = true)}>
               Read aloud
             </button>
-            <button type="button" aria-pressed={!sound} onClick={() => setSound((settings.sound = false))}>
+            <button type="button" aria-pressed={sound === 'spoken'} onClick={() => ((settings.reads = false), void (settings.sound = true))}>
+              When I speak
+            </button>
+            <button type="button" aria-pressed={sound === 'none'} onClick={() => void (settings.sound = false)}>
               On screen only
             </button>
           </Choice>

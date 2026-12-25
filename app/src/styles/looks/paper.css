@@ -1506,25 +1506,8 @@
     --water: linear-gradient(light-dark(#7cc3cf, #1d5164) 0 0);
   }
 }
-:root[data-look='paper'] .lens:not(.is-open) .lens__panel {
-  position: relative;
-  background: #0d2833;
-}
 :root[data-look='paper'] .lens:not(.is-live, .is-open) .lens__panel {
   background: var(--bg);
-}
-:root[data-look='paper'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray)::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 calc(100% - 8px);
-  height: 34px;
-  background: var(--bar-night) 50% 0 / 240px 34px repeat-x;
-  clip-path: inset(1px 0 0);
-  pointer-events: none;
-}
-:root[data-look='paper'] :is(.lens.is-live:not(.is-open) .lens__panel, .shooting:not(:has(.shooting__ways)) .shooting__tray) {
-  background: #1a4d60;
 }
 :root[data-look='paper'] .shooting__tray {
   position: relative;

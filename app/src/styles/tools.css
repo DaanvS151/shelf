@@ -821,6 +821,10 @@ details.more[open] > summary::after {
   color: var(--ink);
   animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* One book has its cover and its buttons in the panel, all of them in sight. */
+.lens.is-open .lens__panel:has(> .verdicts.is-one) {
+  max-height: 74dvh;
+}
 .lens__controls {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -863,18 +867,6 @@ details.more[open] > summary::after {
 }
 .lens__next .button {
   padding-inline: 18px;
-}
-.lens__photos {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  justify-self: start;
-  min-width: 60px;
-  min-height: 52px;
-  border-radius: 14px;
-  font-size: 13.5px;
-  font-weight: 600;
 }
 .lens__drawing {
   display: block;
@@ -975,6 +967,60 @@ details.more[open] > summary::after {
   width: min(calc(100% - 36px), 330px);
   translate: -50% 0;
 }
+/* The camera has the whole screen, and what you press lies over it. */
+.lens.is-live,
+.shooting:not(:has(.shooting__ways)) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.lens.is-live > :is(.finder, .lens__panel),
+.shooting:not(:has(.shooting__ways)) > :is(.finder, .shooting__tray) {
+  grid-area: 1 / 1;
+}
+.lens.is-live > .lens__panel,
+.shooting:not(:has(.shooting__ways)) > .shooting__tray {
+  z-index: 2;
+  align-self: end;
+  background: linear-gradient(transparent, rgb(5 9 12 / 0.6));
+}
+.lens.is-live .round,
+.shooting:not(:has(.shooting__ways)) .round {
+  background: rgb(5 9 12 / 0.62);
+  color: #fff;
+}
+.lens.is-live .lens__controls {
+  padding-top: 28px;
+}
+.lens.is-live .lens__type {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.lens__side {
+  display: flex;
+  gap: 10px;
+  justify-self: end;
+}
+.lens.is-live > .finder > .scanfor {
+  top: calc(8px + env(safe-area-inset-top));
+  right: 64px;
+  left: 10px;
+  width: auto;
+  max-width: 330px;
+  translate: none;
+}
+.shooting:not(:has(.shooting__ways)) .shots:empty {
+  display: none;
+}
+.shooting:not(:has(.shooting__ways)) .shooting__buttons {
+  padding-top: 20px;
+}
+.shooting:not(:has(.shooting__ways)):has(.shots:empty) .shooting__buttons > .button {
+  visibility: hidden; /* nothing to be done with */
+}
+/* Above what is pressed, there are photos: the drawing of the bookcase is at the top. */
+.shooting:not(:has(.shooting__ways)) .finder__map {
+  top: calc(72px + env(safe-area-inset-top));
+  bottom: auto;
+}
+
 /* A lamp moves over the picture while it is being read. */
 .lens__reading {
   position: absolute;
@@ -1541,26 +1587,29 @@ li.is-marked .chip {
 }
 @media (orientation: landscape) and (max-height: 560px) {
   /* The live picture as large as it can be, with the buttons where the thumb is. */
-  .lens.is-live {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  .shooting:not(:has(.shooting__ways)) > .shooting__tray {
+    align-self: stretch;
+    justify-self: end;
+    width: calc(132px + env(safe-area-inset-right));
+    background: linear-gradient(90deg, transparent, rgb(5 9 12 / 0.6));
   }
-  .lens.is-live .lens__panel {
+  .lens.is-live > .lens__panel {
+    align-self: stretch;
+    justify-self: end;
     max-height: none;
+    background: linear-gradient(90deg, transparent, rgb(5 9 12 / 0.6));
   }
   .lens.is-live .lens__controls {
-    grid-template: 1fr auto 1fr / auto;
+    grid-template: auto 1fr auto 1fr / auto;
     justify-items: center;
     height: 100%;
     padding: 10px 14px;
   }
-  .lens.is-live .lens__controls > * {
-    justify-self: center;
-    margin: 0;
+  .lens.is-live .finder__top {
+    right: 96px; /* beside the buttons */
   }
-  .lens.is-live .lens__photos {
-    align-self: start;
-  }
-  .lens.is-live .talkbutton {
+  .lens.is-live .lens__side {
+    flex-direction: column;
     align-self: end;
   }
   .lens .goodphoto {

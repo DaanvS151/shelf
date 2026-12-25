@@ -16,6 +16,10 @@ import { persona, type Persona } from './persona';
 export type Tongue = 'en' | 'af';
 const TONGUES: Record<Tongue, string[]> = { en: ['en-ZA', 'en-GB', 'en-AU', 'en-US', 'en'], af: ['af-ZA', 'af', 'nl-NL'] };
 
+const soundTold = new Set<() => void>();
+/** Hears when one of the choices about sound changes. */
+export const onSound = (tell: () => void) => (soundTold.add(tell), () => void soundTold.delete(tell));
+
 export const settings = {
   get sound() {
     return keep.get('sound') !== 'off';
@@ -23,6 +27,17 @@ export const settings = {
   set sound(on: boolean) {
     keep.set('sound', on ? 'on' : 'off');
     if (!on) hush();
+    soundTold.forEach((tell) => tell());
+  },
+  /** Answers to what was typed are read aloud too. Without this only a spoken question gets a spoken answer. */
+  get reads() {
+    return settings.sound && keep.get('reads') === 'on';
+  },
+  set reads(on: boolean) {
+    keep.set('reads', on ? 'on' : undefined);
+    if (on) settings.sound = true;
+    else hush();
+    soundTold.forEach((tell) => tell());
   },
   get tongue(): Tongue {
     return keep.get('tongue') === 'af' ? 'af' : 'en';

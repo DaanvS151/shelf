@@ -5,7 +5,7 @@ import type { Snapshot } from '../data/types';
 import { forgetPerson, keep } from './keep';
 import { persona, personaOf } from './persona';
 import { answeredLater, arrived, Conversation, conversation, STOPPED, type Exchange, type Said } from './talk';
-import { useEars, type Ear } from './voice';
+import { phone, settings, useEars, useVoice, type Ear } from './voice';
 
 let home: Library | undefined;
 vi.mock('../data/store', async (original) => ({ ...(await original<object>()), library: () => home }));
@@ -423,5 +423,75 @@ describe('a talk', () => {
     expect(text(talk)).toBe('In the loft.');
     expect(ears).toBe(2);
     useEars(null);
+  });
+});
+
+describe('a typed question', () => {
+  const said: string[] = [];
+  let over: () => void = () => undefined;
+  beforeEach(() => {
+    vi.stubGlobal('window', {});
+    said.length = 0;
+    for (const name of ['talk', 'room', 'talks', 'visit', 'sound', 'reads']) keep.set(name, undefined);
+    persona.choose('nell');
+    useVoice({ say: (words) => (said.push(words), new Promise((done) => (over = done))), stop: () => over() });
+    return () => useVoice(phone);
+  });
+
+  it('gets a silent answer, unless they want replies read aloud', async () => {
+    const { says, ends, rest, asked } = librarian();
+    const talk = new Conversation();
+    void talk.ask('Is it scary?');
+    await rest();
+    await says('Not at all.');
+    await ends();
+    expect(said).toEqual([]);
+    expect(talk.state.phase).toBe('idle');
+
+    settings.reads = true;
+    void talk.ask('And sad?');
+    await rest();
+    await says('A little, at the end.');
+    await ends();
+    expect(said).toEqual(['A little, at the end.']);
+    expect(talk.state).toMatchObject({ phase: 'answering', aloud: true, typed: true, whole: true });
+    expect(asked.at(-1)!.voice).toBe(false); // it is on the screen as well
+    over();
+    await rest();
+    expect(talk.state.phase).toBe('idle'); // and nobody starts to listen
+  });
+
+  it('has its last answer read when they switch it on, and is quiet when they switch it off', async () => {
+    const { says, ends, rest } = librarian();
+    const talk = new Conversation();
+    void talk.ask('Is it scary?');
+    await rest();
+    await says('Not at all.');
+    await ends();
+    settings.reads = true;
+    talk.read();
+    await rest();
+    expect(said).toEqual(['Not at all.']);
+    expect(talk.state.phase).toBe('answering');
+    settings.reads = false;
+    await rest();
+    await rest();
+    expect(talk.state).toMatchObject({ phase: 'idle', said: [{ text: 'Not at all.' }] });
+    expect(settings.sound).toBe(true); // a spoken question still gets a spoken answer
+  });
+
+  it('is read from the beginning when they switch it on halfway', async () => {
+    const { says, ends, rest } = librarian();
+    const talk = new Conversation();
+    void talk.ask('Is it scary?');
+    await rest();
+    await says('Not at all, I promise. ');
+    settings.reads = true;
+    talk.read();
+    await says('Read it tonight.');
+    await ends();
+    over();
+    await rest();
+    expect(said).toEqual(['Not at all, I promise.', 'Read it tonight.']);
   });
 });
