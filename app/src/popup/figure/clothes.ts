@@ -530,6 +530,18 @@ export const OUTFITS = {
     sleeve: { of: 'second', to: 0.34, wide: [36, 34, 34], cuff: GOLD },
   },
   /** What people in some trades wear. */
+  /** A blazer with a badge and piping, a striped tie, shorts and long socks. */
+  'school uniform': {
+    legs: 'shorts', legOf: '#6f6a70', sockOf: 'main', shoeOf: 'dark',
+    chest: (p, b) => {
+      const y = long(b, 212);
+      shirt(p, 'third');
+      jacket(p, b, 'main', y, 104);
+      lapels(p, b, 'main+', 104);
+      p.at({ wide: b.her ? 0.8 : 1 }, (q) => { q.add('#c89a3a', '24,58! 46,58! 46,74 35,86 24,74').add('main', '35,62! 38,69! 44,70! 39,74! 40,80! 35,77! 30,80! 31,74! 26,70! 32,69!').add('main+', '18,150! 47,147! 48,158! 20,162!'); buttons(q, '#c89a3a', 9, 122, 150, 2); });
+    },
+    sleeve: { cuff: 'light', edge: '#c89a3a' },
+  },
   'sailor suit': {
     legs: 'wide', legOf: 'main',
     chest: (p, b) => {

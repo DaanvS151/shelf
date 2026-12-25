@@ -19,6 +19,8 @@ export interface Thing {
   large?: boolean;
 }
 export interface Someone extends Thing {
+  /** Of two who are together, what the second wears: written as "red, yellow". */
+  second?: Colour;
   skin?: (typeof SKINS)[number];
   /** The name: whoever has it looks the same on every page. */
   who?: string;
@@ -68,7 +70,7 @@ export function recipeIn(told: unknown, isPlace: (name: string) => boolean): Rec
       .map((t) => ({ told: t, thing: { what: text(t.what), at: one(SIDES, t.at), colour: one(COLOURS, t.colour), far: t.far === true || undefined, large: t.large === true || undefined } }));
   const people = (what: unknown): Someone[] =>
     things(what, MOST.people).map(({ told: t, thing }) => ({
-      ...thing, skin: one(SKINS, t.skin), feels: one(FEELS, t.feels), faces: one(['left', 'right'] as const, t.faces), who: text(t.who) || undefined, does: text(t.does).toLowerCase() || undefined, holds: text(t.holds).toLowerCase() || undefined,
+      ...thing, colour: one(COLOURS, text(t.colour).split(',')[0]), second: one(COLOURS, text(t.colour).split(',')[1]), skin: one(SKINS, t.skin), feels: one(FEELS, t.feels), faces: one(['left', 'right'] as const, t.faces), who: text(t.who) || undefined, does: text(t.does).toLowerCase() || undefined, holds: text(t.holds).toLowerCase() || undefined,
       looks: (Array.isArray(t.looks) ? (t.looks as unknown[]) : []).map((l) => text(l).toLowerCase()).filter(Boolean).slice(0, MOST.looks),
     }));
   const good = list(openings).flatMap((o): Opening[] => {

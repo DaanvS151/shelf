@@ -4,7 +4,7 @@ import type { Change } from './clothes';
 import { blob, ear, eye, lipOf, mouth, skull, type Face } from './faces';
 import { add, all, BEARDS, HAIR, inside, MOUSTACHES, underHat, type Draw } from './hair';
 import { HELMETS } from './helmets';
-import { turned, type Knot, type Paper, type Pen } from './shape';
+import { dim, turned, type Knot, type Paper, type Pen } from './shape';
 
 export { HAIR };
 export type { Face, Profile } from './faces';
@@ -47,6 +47,8 @@ export interface Head extends Face {
   /** All words for what they look like. */
   looks: string[];
   mark?: Draw;
+  /** The hat so many degrees further back. */
+  back?: number;
 }
 /** The face, before the clothes come over the neck. */
 export function face(p: Pen, h: Head): void {
@@ -72,7 +74,9 @@ export function dress(p: Pen, h: Head): void {
   hair?.on?.(p);
   if ((hair?.ear || (hair && h.ears === 'pointed'))) ear(p, h);
   if (hides !== 'all' || h.ears === 'none') h.mark?.(p);
-  for (const t of hats) t.draw(p, h);
+  // Turned about the nape.
+  if (h.back) p.at({ x: -36 * (1 - Math.cos(h.back / 57.3)) + 22 * Math.sin(h.back / 57.3), y: -22 * (1 - Math.cos(h.back / 57.3)) - 36 * Math.sin(h.back / 57.3), rot: -h.back }, (q) => { for (const t of hats) t.draw(q, h); });
+  else for (const t of hats) t.draw(p, h);
 }
 
 /** On the head. */
@@ -196,7 +200,11 @@ export const HATS: Record<string, Hat> = {
   'woolly hat': { hides: 'top', draw: all(add('main', '-37,-20! -40,-42 -24,-59 0,-62 24,-53 31,-26! 0,-22'), (p) => void p.line('light', '-38.6,-40,4.4 -20,-47,4.4 4,-49,4.4 27.6,-44,4.4').add('second', blob(-2, -66, 9.6, 9)).line('main', '-7,-70,1 -4,-67,2.2 -6,-62,1', '1,-72,1 1,-67,2.2 3,-62,1'), add('second', '-40,-29! 0,-36 32,-36! 33,-20! 0,-17 -40,-12!'), (p) => void p.line('main', '-32,-28,1.8 -32,-17,1.8', '-22,-30.6,1.8 -22,-19,1.8', '-12,-32.6,1.8 -12,-20.4,1.8', '-2,-33.4,1.8 -2,-20.6,1.8', '8,-33.8,1.8 8,-21,1.8', '18,-34,1.8 18.6,-21.6,1.8', '27,-34,1.8 27.6,-22.4,1.8')) },
   beret: { hides: 'top', draw: all(add('third', '-38,-26! -14,-32 14,-34 31,-29! 32,-23! 6,-23 -20,-19 -39,-16!'), add('main', '30,-28! 43,-36 38,-50 12,-61 -22,-61 -50,-46 -57,-28 -40,-21! -20,-28 6,-31'), (p) => void p.line('second', '4,-54,1 22,-51,3.6 32,-42,1').line('third', '-44,-28,1 -34,-40,3.2 -14,-47,1', '-8,-61,3 -11,-68,3')) },
   /** Over the hair as well. */
-  blindfold: { hides: 'none', draw: all(add(LINEN, '-39,-6! -52,8 -57,28! -51,25! -46,31! -40,16 -34,5!'), add('light', '-41,-13! -8,-13 28,-17! 32,-9 30,4! -8,5 -40,7!', '-39,-8! -56,-10 -74,0! -69,4! -70,12! -52,5 -38,4!'), (p) => void p.line(LINEN, '-34,-7,1 -8,-7,2.8 24,-11,1', '-34,1,1 -10,0,2.8 22,-2,1').add('light', blob(-40, -2, 5, 6.4))) },
+  blindfold: { hides: 'none', draw: (p, h) => {
+    // Over grey hair or none white linen would look like more of it: then the cloth is dark.
+    const [cloth, deep]: Paper[] = /bald/.test(h.hair) || h.looks.some((l) => /^(grey|white|blond) hair$/.test(l)) ? ['#4a3d52', '#6e5f78'] : ['light', LINEN];
+    all(add(cloth === 'light' ? LINEN : dim(cloth), '-39,-6! -52,8 -57,28! -51,25! -46,31! -40,16 -34,5!'), add(cloth, '-41,-13! -8,-13 28,-17! 32,-9 30,4! -8,5 -40,7!', '-39,-8! -56,-10 -74,0! -69,4! -70,12! -52,5 -38,4!'), (q) => void q.line(deep, '-34,-7,1 -8,-7,2.8 24,-11,1', '-34,1,1 -10,0,2.8 22,-2,1').add(cloth, blob(-40, -2, 5, 6.4)))(p);
+  } },
   'bandaged head': { hides: 'none', draw: all(add('light', '-43,-20! -46,-36 -28,-54 -4,-59 20,-52 31.6,-36! 31,-20! 14,-20 0,-15 -42,-3!'), (p) => void p.line(LINEN, '-42,-14,1.4 -10,-34,3 22,-49,1.4', '-41,-30,1.4 -8,-25,3 30,-30,1.4', '-30,-48,1.4 -6,-46,2.6 26,-44,1.4').add('#b8544a', blob(12, -34, 4.4, 3.6))) },
   fez: { hides: 'none', draw: all(add('#a8322d', '-32,-35! -24,-77! -2,-82 17,-80! 27,-40! 0,-32'), add('#c65a4c', '4,-76! 13.6,-75.6! 21,-45! 11,-42.4!'), add('#7d2323', '-24,-77! -2,-82 17,-80! -2,-75'), (p) => void p.line('dark', '-4,-79,2.6 -24,-78,3.4 -37,-68,3.4 -38,-54,2.6').add('dark', blob(-38, -54, 4), '-41.6,-53! -34.4,-53! -31.6,-34! -35,-36! -38,-32! -41,-36! -44.4,-34!')) },
   'hair ribbon': { hides: 'none', draw: all(add('second', '-6,-58! 5,-56! -8,-36 -12,-10 -16,6! -24,6! -23,-14 -19,-38'), add('second', '-5,-56! -20,-79 -42,-76 -40,-54! -24,-48', '-5,-56! 4,-80 28,-82 27,-60! 12,-50'), (p) => void p.line('third', '-9,-58,1.4 -22,-67,3.4 -34,-68,1.2', '0,-59,1.4 10,-68,3.4 21,-71,1.2').add('third', blob(-5, -56, 5.4, 6.4))) },
