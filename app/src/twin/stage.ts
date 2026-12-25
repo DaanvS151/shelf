@@ -278,15 +278,15 @@ export class Stage {
     const furniture = new Things(room, signal, () => this.stocked());
     for (const { spec } of ornamentsIn(room, library, unit)) maker(spec.kind).catch(() => {}); // it is asked for again when it is made
     const early = !this.room; // two rooms at once are much for a phone
-    const things = furniture.furnish(canMake).then(() => (early ? this.ready(furniture.group) : undefined));
-    if (early) await this.ready(room.group);
+    const things = furniture.furnish(canMake).then(() => (early ? this.ready(furniture.group, signal) : undefined));
+    if (early) await this.ready(room.group, signal);
     return { room, furniture, things };
   }
 
   /** Brings what it takes to draw this to the graphics chip, while nobody waits for a picture. */
-  private async ready(part: Object3D) {
+  private async ready(part: Object3D, signal: AbortSignal) {
     await this.renderer.compileAsync(part, this.camera, this.scene);
-    await warm(this.renderer, part, this.open ? undefined : 0); // under what lies over the room nothing has to move
+    await warm(this.renderer, part, { signal, pause: this.open ? undefined : 0 }); // under what lies over the room nothing has to move
     this.mend(part);
   }
 
@@ -353,8 +353,8 @@ export class Stage {
     this.left = undefined;
     this.body.stands = 'first';
     this.home('first', true);
-    const begun = this.ready(this.scene);
-    const all = things.then(() => (this.stocked(), this.ready(furniture.group)));
+    const begun = this.ready(this.scene, signal);
+    const all = things.then(() => (this.stocked(), this.ready(furniture.group, signal)));
     const ornaments = this.furnish();
     void ornaments.then(() => this.guests).then(() => this.polish(room));
     await Promise.race([Promise.all([begun, all, ornaments]), new Promise((go) => setTimeout(go, FURNISHED))]);
@@ -442,7 +442,7 @@ export class Stage {
         thing = { placed, ornament, kit, playing: false, there, guest: standsAlready };
         kit.back.value = this.behind(placed);
         ornament.step(0, this.eyed()); // each part in its place before it is drawn: the first picture is what the room is blended from
-        await this.ready(ornament.group);
+        await this.ready(ornament.group, signal);
         if (signal.aborted || this.gone) return kit.dispose();
         made.push(thing);
       } catch (error) {

@@ -8,7 +8,8 @@ import { Mesh, Texture, type Material, type Object3D, type ShaderMaterial, type 
 const SLICE = 3; // ms
 const asked = new WeakSet<WebGLProgram>();
 
-export async function warm(renderer: WebGLRenderer, fresh?: Object3D, pause = 12) {
+/** `pause`: between two slices, in ms. `signal`: nobody wants it any more, and what was thrown away stays away. */
+export async function warm(renderer: WebGLRenderer, fresh?: Object3D, { pause = 12, signal }: { pause?: number; signal?: AbortSignal } = {}) {
   let since = performance.now();
   const breathe = async () => {
     if (performance.now() - since < SLICE) return;
@@ -17,8 +18,10 @@ export async function warm(renderer: WebGLRenderer, fresh?: Object3D, pause = 12
   };
   for (const program of [...(renderer.info?.programs ?? [])]) {
     if (asked.has(program)) continue;
-    asked.add(program);
     await breathe();
+    if (signal?.aborted) return;
+    if (asked.has(program)) continue; // by somebody else, meanwhile
+    asked.add(program);
     if (!renderer.info.programs!.includes(program)) continue; // thrown away meanwhile
     program.getUniforms();
     program.getAttributes();
@@ -32,6 +35,7 @@ export async function warm(renderer: WebGLRenderer, fresh?: Object3D, pause = 12
   for (const picture of pictures) {
     if (!picture.version || (renderer.properties.get(picture) as { __version?: number }).__version === picture.version) continue; // nothing to bring, or it is there
     await breathe();
+    if (signal?.aborted) return;
     renderer.initTexture(picture);
   }
 }
