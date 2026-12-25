@@ -115,6 +115,21 @@ describe('the pictures of the preview', () => {
     expect(await fresh.sharp('nobody knows it')).toBe(false);
   });
 
+  it('for the lists wait once for what never ends, not once for every pack', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const fresh = await import('./packs');
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => (asked.push(url), new Response(pack({ [url]: [[1], 'image/webp'] }))));
+    void fresh.goesFirst(new Promise(() => {}));
+    void fresh.lists(['small-0', 'small-1', 'small-2', 'small-3', 'small-4'], () => {});
+    await vi.advanceTimersByTimeAsync(19_000);
+    expect(asked).toEqual([]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(asked).toHaveLength(5));
+  });
+
   it('that broke off halfway are asked for again', async () => {
     vi.stubGlobal('fetch', async () => new Response(pack({ 'x.webp': [[1, 2, 3], 'image/webp'] }).slice(0, -1)));
     await expect(open('./data/small.bin')).rejects.toThrow('broken off');
