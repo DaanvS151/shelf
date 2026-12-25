@@ -274,6 +274,14 @@ def test_an_ornament_is_found_by_what_it_is():
     assert view.ornaments("dune") == []
 
 
+def test_how_long_a_book_is_stands_with_it_when_somebody_knows():
+    home = snapshot()
+    home["works"][0]["pages"] = 600
+    [dune] = [line for line in LibraryView(home).catalogue().splitlines() if "b1 " in line]
+    assert "· 600 pages ·" in dune
+    assert "pages" not in LibraryView(snapshot()).catalogue()
+
+
 def test_a_book_with_artwork_is_described_as_it_was_printed():
     """The photo was dark, and showed a part of the cover next to the spine."""
     home = snapshot()

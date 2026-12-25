@@ -201,6 +201,7 @@ class LibrarianDeps:
     thought: str = ""  # what they made of the book they are asked about
     since: str = ""  # what happened between them on other evenings
     turn: int = 0  # differs from question to question, see ``briefing``
+    asked: str = ""  # the question
     # The number of each memory in this conversation: m1 is the oldest.
     memories: dict[str, int] = field(default_factory=dict)
     # The number of each book in the catalogue text (work id to number), and of each ornament and
@@ -306,7 +307,7 @@ def _manner(ctx: RunContext[LibrarianDeps]) -> str:
     today = f"Today is {date.today():%A %d %B %Y}{clock}."
     parts = [
         "# Who you are",
-        briefing(deps.who, deps.turn),
+        briefing(deps.who, deps.turn, deps.asked),
         knows(deps.who),
         KNOWN.format(known=deps.view.about_them(deps.numbers, deps.memories) or NOTHING_KNOWN),
         sitting_with(deps.club, deps.thought, deps.since) if deps.club else "",

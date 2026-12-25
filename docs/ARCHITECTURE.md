@@ -370,7 +370,7 @@ the app stays open, also when somebody leaves the camera
 ## The librarian
 
 The model gets the whole catalogue with every question, shelf by shelf: a line per title with its
-author, year, series, spot and colour, and whether you have read it. That is possible up to 2000
+author, year, series, length, spot and colour, and whether you have read it. That is possible up to 2000
 titles, roughly 80,000 tokens. So it needn't search, and it can answer "something short and funny
 that I haven't read". A larger library is searched with a tool instead
 ([`ai/librarian.py`](../backend/src/shelf/ai/librarian.py)).
@@ -425,8 +425,8 @@ portrait in two sizes and a recording in `app/public/people`.
 
 **Notes about their own book.** Whoever comes out of a novel has a list of notes about it (`own`),
 for when that book comes up. The model gets three of them with a question and others with the next,
-because otherwise it would tell the same thing every time. In the app a small drawing passes by
-when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conversation.
+because otherwise it would tell the same thing every time. A note about what was asked goes first. In
+the app a small drawing passes by when somebody asks about that book ([`eggs/`](../app/src/eggs)), once in a conversation.
 
 **The book club** is up to six of them in one room, and nobody arranges who says what. Everybody is
 asked by themselves, with only what they would know: a model that plays five people in one answer

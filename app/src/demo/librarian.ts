@@ -95,6 +95,7 @@ export function catalogue(library: Library, numbers: Map<Id, number>, colours: R
       copy.language && copy.language !== 'en' && `in ${LANGUAGES[copy.language] ?? copy.language}`,
       series && `${series.name} ${at?.position ?? ''}`.trim(),
       copy.contents && `contains ${copy.contents.filter((w) => w !== copy.work).flatMap((w) => library.works.get(w)?.title ?? []).join(', ')}`,
+      book.work.pages && `${book.work.pages} pages`, // "something short", "I never finish fat books"
       [thick, item?.colour && colours[item.colour]].filter(Boolean).join(', '),
       item?.where.spot,
       copy.loan ? `LENT TO ${copy.loan.to} SINCE ${spoken(copy.loan.since)}` : AWAY[copy.status],
@@ -480,10 +481,21 @@ const NOTES = 3; // about their own book, with one question
 
 export const fill = (text: string, words: Record<string, string>) => text.replace(/\{\{|\}\}|\{(\w+)\}/g, (mark, name?: string) => (name ? words[name] : mark[0]));
 
+/** Words of four letters or more that are in any question. */
+const ANY_WORD = new Set('about book books does ever from good have know like more people read really should some something tell that their them then there they this time want were what when where which will with would your'.split(' '));
+/** What a text is about: "The eagles" is "eagle". */
+const wordsIn = (text: string) => new Set(plain(fold(text)).split(' ').filter((w) => w.length > 3 && !ANY_WORD.has(w)).map((w) => w.replace(/s$/, '')));
+/** A few of the notes about their own book: others with each question, but first what the question is about (backend ai/personas.py). */
+export function onTheirMind(own: string[], turn = 0, asked = ''): string[] {
+  const about = wordsIn(asked);
+  const fits = (note: string) => [...wordsIn(note)].filter((w) => about.has(w)).length;
+  return from(own, turn).sort((a, b) => fits(b) - fits(a)).slice(0, NOTES);
+}
+
 /** Who answers (backend ai/personas.py, `briefing`). */
-export function briefing({ personas, ...prompts }: Prompts, persona = '', turn = 0): string {
+export function briefing({ personas, ...prompts }: Prompts, persona = '', turn = 0, asked = ''): string {
   const { character, life, manner, own, guest } = personas[persona] ?? personas.nell;
-  const notes = own.length && `On your mind about your own book:\n${from(own, turn).slice(0, NOTES).map((note) => `- ${note}`).join('\n')}`;
+  const notes = own.length && `On your mind about your own book:\n${onTheirMind(own, turn, asked).map((note) => `- ${note}`).join('\n')}`;
   return [guest ? prompts.guestManners : prompts.manners, character, life, manner, notes].filter(Boolean).join('\n\n');
 }
 
@@ -524,7 +536,7 @@ export function ask(asked: Asked, library: Library, prompts: Prompts, signal?: A
     prompts.instructions,
     `# The catalogue\n\n${catalogue(library, talk.numbers, prompts.colours)}`,
     halfRead(library, talk.numbers),
-    `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0))}`,
+    `# Who you are\n\n${briefing(prompts, asked.persona, talk.turns.length + encode.encode(asked.text).reduce((sum, byte) => sum + byte, 0), asked.text)}`,
     knows(prompts, people),
     prompts.known && fill(prompts.known, { known: aboutThem(library, talk.numbers, talk.memories) || (prompts.nothingKnown ?? '') }),
     sittingWith(prompts, asked, people),
