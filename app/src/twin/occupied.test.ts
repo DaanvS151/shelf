@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CELL, occupied, type Taken } from './occupied';
+import { CELL, occupied, occupying, type Taken } from './occupied';
 
 const unit = { width: 1, height: 0.8 };
 const spaces = [
@@ -44,5 +44,11 @@ describe('what stands on the shelves', () => {
     expect(at(leans, 0.2, 0.12).near).toBe(1);
     expect(at(leans, 0.165, 0.2).near).toBeGreaterThan(0.5); // its top went to the left
     expect(at(leans, 0.235, 0.2).near).toBe(0);
+  });
+
+  it('can be reckoned one shelf at a time, with a picture between two of them', () => {
+    const work = occupying(unit, spaces, [book()]);
+    for (const _ of spaces) expect(work.next().done).toBe(false);
+    expect(work.next()).toEqual({ done: true, value: occupied(unit, spaces, [book()]) });
   });
 });

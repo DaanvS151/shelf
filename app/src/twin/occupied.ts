@@ -47,7 +47,19 @@ function spread(from: Float32Array, wide: number, high: number, reach: number): 
   return out;
 }
 
-export function occupied(unit: { width: number; height: number }, spaces: Pick<Space, 'left' | 'right' | 'floor' | 'tallest'>[], taken: Taken[]): Occupied {
+type Shelves = Pick<Space, 'left' | 'right' | 'floor' | 'tallest'>[];
+
+/** All of it at once. */
+export function occupied(unit: { width: number; height: number }, spaces: Shelves, taken: Taken[]): Occupied {
+  const work = occupying(unit, spaces, taken);
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+  }
+}
+
+/** The same, one shelf at a time: between two of them there can be a picture. */
+export function* occupying(unit: { width: number; height: number }, spaces: Shelves, taken: Taken[]): Generator<void, Occupied> {
   const [width, height] = [Math.ceil(unit.width / CELL), Math.ceil(unit.height / CELL)];
   const data = new Uint8Array(width * height * 4);
   for (const s of spaces) {
@@ -87,6 +99,7 @@ export function occupied(unit: { width: number; height: number }, spaces: Pick<S
         data[to + 2] = sum[at] > 1e-6 ? (1 - fore[at] / share) * 255 : 255;
         data[to + 3] = (aft[at] / share) * 255;
       }
+    yield;
   }
   return { width, height, data };
 }

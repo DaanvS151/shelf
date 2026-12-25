@@ -1,8 +1,9 @@
 /** The room round a bookcase: an empty shell, made in Blender from the room's description (see /twin), and its light. */
-import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Group, Matrix4, Mesh, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, FrontSide, Group, Matrix4, Mesh, type Object3D, ShaderMaterial, Vector2, Vector3, type Texture } from 'three';
 import type { Point, Unit } from '../data/types';
 import { patient } from '../lib/patient';
 import { carcassOf, sameShelves } from './carcass';
+import { gathered } from './gather';
 import { openUp, type Opening } from './hours';
 import { colour3, LIGHT, moods, nothing, type Mirrored, type Moods } from './light';
 import { FORMAT, Lighting, type BakeFile, type Lamp } from './lighting';
@@ -145,11 +146,22 @@ attribute float inFold; // never the name of a uniform: some phones then draw no
 #ifdef WIRE
 uniform float pixel, wire;
 #endif
+#ifdef GATHERED
+attribute vec4 paint, grain;
+attribute vec3 finish;
+varying vec4 vPaint, vGrain;
+varying vec3 vFinish;
+#endif
 ${PROBES}
 #ifdef FLAT
 uniform vec3 roomLow, roomHigh;
 #endif
 void main() {
+  #ifdef GATHERED
+  vPaint = paint;
+  vGrain = grain;
+  vFinish = finish;
+  #endif
   vTile = tile;
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
@@ -183,17 +195,33 @@ void main() {
 }`;
 
 const FRAGMENT = /* glsl */ `
-uniform vec3 colour, outside;
+${LIGHT}
+${PROBES}
+// The pictures of its own come last: those that all have in common then keep their place on the chip from one thing to the next.
+uniform vec3 outside;
+#ifdef GATHERED
+// Several pieces in one (gather.ts): each corner says what it is made of.
+varying vec4 vPaint, vGrain;
+varying vec3 vFinish;
+#define colour vPaint.rgb
+#define gloss vPaint.a
+#define relief vGrain.xyz
+#define metal vGrain.w
+#define often vFinish.xy
+#define blur vFinish.z
+#else
+uniform vec3 colour, relief; // how steep; how light at least, and how much more
+uniform vec2 often;
+uniform float gloss, metal, blur;
+#endif
+uniform sampler2D lit;
 #ifdef HAS_MAP
 uniform sampler2D map;
 #endif
 #ifdef FINE
 uniform sampler2D fine;
-uniform vec3 relief; // how steep; how light at least, and how much more
-uniform vec2 often;
 #endif
-uniform sampler2D lit;
-uniform float gloss, metal, blur, dims;
+uniform float dims;
 #ifdef SHEEN
 uniform vec3 sheen;
 #endif
@@ -208,8 +236,6 @@ uniform float mirrors;
 #endif
 varying vec2 vTile, vGlow;
 varying vec3 vWorld, vNormal, vLit;
-${LIGHT}
-${PROBES}
 void main() {
   vec3 base = colour;
   #ifdef HAS_MAP
@@ -483,6 +509,15 @@ function sized(bake: BakeFile, { x, y }: Vector3): BakeFile {
   };
 }
 
+/** Nothing of it moves by itself: its place isn't worked out again for every picture. */
+export function still(all: Object3D) {
+  all.traverse((o) => {
+    if (o !== all && Object.hasOwn(o, 'onBeforeRender')) return;
+    o.updateMatrix();
+    o.matrixAutoUpdate = false;
+  });
+}
+
 export async function loadRoom(scene: string, unit: Unit, hour: number, signal: AbortSignal): Promise<RoomModel> {
   const at = `${import.meta.env.BASE_URL}rooms/${scene}/`;
   const json = <T>(name: string) => fetched(at + name, signal).then((r) => r.json() as Promise<T>);
@@ -510,6 +545,7 @@ export async function loadRoom(scene: string, unit: Unit, hour: number, signal: 
   const group = new Group();
   group.scale.copy(size);
   if (file.window) openUp(mood, file.window);
+  const meshes: Mesh<BufferGeometry, ShaderMaterial>[] = [];
   for (const { piece: p, geometry } of all) {
     geometry.computeBoundingBox();
     const mirrors = light.mirrors(geometry.boundingBox!.getCenter(new Vector3()).multiply(size));
@@ -518,6 +554,10 @@ export async function loadRoom(scene: string, unit: Unit, hour: number, signal: 
     const mesh = new Mesh(geometry, material);
     mesh.name = p.material;
     if (p.material.endsWith('@front')) mesh.renderOrder = 5;
+    meshes.push(mesh);
+  }
+  for (const mesh of gathered(meshes)) {
+    if (!meshes.includes(mesh)) kept.push(mesh.geometry, mesh.material);
     group.add(mesh);
   }
   if (old) {
@@ -528,6 +568,7 @@ export async function loadRoom(scene: string, unit: Unit, hour: number, signal: 
     mesh.scale.set(1 / size.x, 1 / size.y, 1 / size.z); // it has its true size already
     group.add(mesh);
   }
+  still(group);
   const asides = new Map<string, { value: number }>();
   const aside = (thing: string) => asides.get(thing) ?? asides.set(thing, { value: 0 }).get(thing)!;
   return { group, mood, bounds: file.box, plan: file, boxes: file.boxes ?? {}, aside, unit: now, window: file.window, things: file.things, lamps, light, dispose: () => kept.forEach((k) => k.dispose()) };

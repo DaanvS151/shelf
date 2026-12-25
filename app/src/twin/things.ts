@@ -3,11 +3,12 @@
  * file; where they stand is in the description of the room. Their light, their shade and their
  * shadow follow from that (probes.ts, glow.ts, sun.ts), so moving one is a change of numbers.
  */
-import { AdditiveBlending, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix4, Box3, Mesh, MeshBasicMaterial, MeshMatcapMaterial, Quaternion, Ray, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three';
+import { AdditiveBlending, BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Matrix4, Box3, Mesh, MeshBasicMaterial, MeshMatcapMaterial, Quaternion, Ray, type ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from 'three';
 import { broke } from '../lib/diary';
 import { later, patient } from '../lib/patient';
+import { gathered } from './gather';
 import type { Block } from './glow';
-import { fetched, finishes, footOf, lampsOf, placeOf, shapes, surface, type RoomModel, type ShapeFile, type ThingAt } from './room';
+import { fetched, finishes, footOf, lampsOf, placeOf, shapes, still, surface, type RoomModel, type ShapeFile, type ThingAt } from './room';
 
 interface ThingFile extends ShapeFile {
   /** Boxes that are roughly its shape: from corner to corner, in its own coordinates, and how much light they keep (all of it if it isn't said). */
@@ -26,7 +27,9 @@ export class Things {
   private gone = false;
 
   /** `late` hears of what arrives after the room was shown. */
-  constructor(private readonly room: RoomModel, private readonly signal: AbortSignal, private readonly late = () => {}) {}
+  constructor(private readonly room: RoomModel, private readonly signal: AbortSignal, private readonly late = () => {}) {
+    still(this.group);
+  }
 
   /** Brings in the ones that aren't living ornaments (`others`), and puts them in their places. */
   async furnish(others: (kind: string) => boolean) {
@@ -73,6 +76,7 @@ export class Things {
     const middle = new Vector3().setFromMatrixPosition(placeOf(thing, things));
     const lamp = lamps.find((l) => l.id === thing.id);
     const group = new Group();
+    const meshes: Mesh<BufferGeometry, ShaderMaterial>[] = [];
     let edged = false;
     for (const { piece, geometry } of shapes(file, blob)) {
       this.kept.push(geometry);
@@ -81,6 +85,7 @@ export class Things {
       const material = surface(mood, thing.front ? `${piece.material}@front` : piece.material, { ...looks[name], lamp, mirrors: light.mirrors(middle), shaded: piece.shade !== undefined, aside: this.room.aside(footOf(thing, this.room.things)), ...(flat && { flat, lit: mood.floor.value }) });
       this.kept.push(material);
       const mesh = new Mesh(geometry, material);
+      mesh.userData.covers = flat && cornered(geometry); // the floor under it
       if (thing.front) mesh.renderOrder = 5;
       if (part === 'hour' || part === 'minute')
         mesh.onBeforeRender = () => {
@@ -89,7 +94,7 @@ export class Things {
           mesh.rotation.z = -2 * Math.PI * (part === 'hour' ? hours / 12 : hours);
           mesh.updateMatrixWorld();
         };
-      group.add(mesh);
+      meshes.push(mesh);
       if (flat && !edged) {
         const [line, dark] = [contact(geometry), new MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false, vertexColors: true, toneMapped: false })];
         this.kept.push(line, dark);
@@ -97,17 +102,21 @@ export class Things {
         edged = true;
       }
     }
+    for (const mesh of gathered(meshes)) {
+      if (!meshes.includes(mesh)) this.kept.push(mesh.geometry, mesh.material);
+      group.add(mesh);
+    }
     const under = feet(file.blocks, thing.scale);
     if (under) {
       const dark = new MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false, vertexColors: true, toneMapped: false });
       const mesh = new Mesh(under, dark);
-      const aside = this.room.aside(footOf(thing, things));
+      const aside = (mesh.userData.aside = this.room.aside(footOf(thing, things)));
       mesh.onBeforeRender = () => void (dark.opacity = 1 - aside.value); // it goes along with what stands on it
       this.kept.push(under, dark);
       group.add(mesh);
     }
     if (thing.light && lamp) group.add(this.glass(thing.light, lamp.gives));
-    group.matrixAutoUpdate = false;
+    still(group); // see place
     this.made.set(thing.id, { group, blocks: file.blocks, rods: file.rods });
     this.group.add(group);
   }
@@ -209,17 +218,27 @@ function lies(geometry: BufferGeometry): boolean {
   return size.y < 0.03 && size.x > 0.5 && size.z > 0.5 && geometry.boundingBox!.min.y < 0.03;
 }
 
+/** The middle of something that lies, and half of its size. */
+function spanned(geometry: BufferGeometry) {
+  const { min, max } = geometry.boundingBox!;
+  return [(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) / 2, (max.z - min.z) / 2];
+}
+
+/** A round one has nothing near its corners. */
+function cornered(geometry: BufferGeometry): boolean {
+  const at = geometry.getAttribute('position');
+  const [mx, mz, hx, hz] = spanned(geometry);
+  return Array.from({ length: at.count }, (_, n) => Math.min(Math.abs(at.getX(n) - mx) / hx, Math.abs(at.getZ(n) - mz) / hz)).some((v) => v > 0.8);
+}
+
 /** Where a rug lies on the floor it is dark: a thin line that fades within two centimetres. */
 function contact(geometry: BufferGeometry): BufferGeometry {
-  const { min, max } = geometry.boundingBox!;
-  const at = geometry.getAttribute('position');
-  const [mx, mz, hx, hz] = [(min.x + max.x) / 2, (min.z + max.z) / 2, (max.x - min.x) / 2, (max.z - min.z) / 2];
-  // A round one has nothing near its corners.
-  const cornered = Array.from({ length: at.count }, (_, n) => Math.min(Math.abs(at.getX(n) - mx) / hx, Math.abs(at.getZ(n) - mz) / hz)).some((v) => v > 0.8);
-  const sides = cornered ? 4 : 48;
+  const [mx, mz, hx, hz] = spanned(geometry);
+  const straight = cornered(geometry);
+  const sides = straight ? 4 : 48;
   const ring = (out: number) =>
     Array.from({ length: sides }, (_, n) => ((n + 0.5) / sides) * 2 * Math.PI).flatMap((a) => {
-      const [c, s] = cornered ? [Math.sign(Math.cos(a)), Math.sign(Math.sin(a))] : [Math.cos(a), Math.sin(a)];
+      const [c, s] = straight ? [Math.sign(Math.cos(a)), Math.sign(Math.sin(a))] : [Math.cos(a), Math.sin(a)];
       return [mx + c * (hx + out), 0.0012, mz + s * (hz + out)];
     });
   const line = new BufferGeometry();
