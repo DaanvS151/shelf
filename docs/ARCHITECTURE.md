@@ -558,7 +558,7 @@ one small file, so a book costs a kilobyte:
 | [`figure/`](../app/src/popup/figure) | People with joints, put together while the book opens. A pose is a list of angles (`pose.ts`). Clothes follow the body, so each garment fits every pose (`clothes.ts`, `costumes.ts`), and hats, hair and faces turn along with the head (`heads.ts`, `hair.ts`, `faces.ts`, `helmets.ts`). `rides.ts` is what they sit in or on (a horse, a car, a wheelchair), `joined.ts` two people who hold each other. `held.ts` is what hands can hold, `kinds.ts` and `legends.ts` who there is and what they wear when nobody says so. To add one: a line in one of these |
 | [`ground.ts`](../app/src/popup/ground.ts) | What is painted on the two pages: grass, boards, cobbles, rugs, water |
 | [`mood.ts`](../app/src/popup/mood.ts) | What the time of day and the weather do to each colour, and the light that goes with them |
-| [`compose.ts`](../app/src/popup/compose.ts) | From a recipe to sheets of paper: who stands where, without two in one spot. `far` puts somebody at the back and smaller. In the dark the nearest thing that burns becomes the lamp |
+| [`compose.ts`](../app/src/popup/compose.ts) | From a recipe to sheets of paper: who stands where, without two in one spot. `far` puts somebody at the back and smaller. `faces` says which way somebody looks when that isn't to the middle, and `large` makes a giant of a thing. In a room, small things get a table to stand on. In the dark the nearest thing that burns becomes the lamp |
 | [`stage.ts`](../app/src/popup/stage.ts) | The book itself: the cover, the pages, the light, a finger that turns a leaf |
 
 All the paper of one opening is one mesh. Each corner knows its colour, its sheet and how it moves, and
