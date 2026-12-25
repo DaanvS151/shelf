@@ -1373,8 +1373,12 @@ function pagodas(making: Making): Setting {
   };
 }
 const easternCity: Place = {
-  when: 'a city in the East: domes and minarets, or pagodas and lanterns; a bazaar',
-  make: (making) => (making.d() < 0.5 ? domes(making) : pagodas(making)),
+  when: 'a city in China, Japan or Burma: pagodas and paper lanterns',
+  make: (making) => pagodas(making),
+};
+const domed: Place = {
+  when: 'a city with domes and minarets, in India, Arabia, Persia or North Africa; a bazaar',
+  make: domes,
 };
 
 /** A palace on the water: rows of pointed windows with balconies. */
@@ -1496,8 +1500,12 @@ function amsterdam(making: Making): Setting {
   return onWater(making, [heaven(making, { clouds: 1 }), far.layer(-0.48), main.layer(-0.34)], boats, near, edge, pick(d, ['#4a7f86', '#4f7a72']), '#a98672');
 }
 const canal: Place = {
-  when: 'a city on the water: canals, boats, bridges, Venice or Amsterdam',
-  make: (making) => (making.d() < 0.5 ? venice(making) : amsterdam(making)),
+  when: 'a city with canals, tall brick houses and bicycles, such as Amsterdam or Copenhagen',
+  make: amsterdam,
+};
+const lagoon: Place = {
+  when: 'Venice: palaces on the water, gondolas',
+  make: venice,
 };
 
 const bridge: Place = {
@@ -1583,5 +1591,5 @@ function sloop(p: Pile, x: number, y: number, size: number, way: number) {
 }
 
 export const TOWN: Record<string, Place> = {
-  village, 'old street': oldStreet, city, market, castle, harbour, station, suburb, 'small town': smallTown, 'african village': africanVillage, factory, ruins, 'ancient city': ancientCity, 'eastern city': easternCity, canal, bridge,
+  village, 'old street': oldStreet, city, market, castle, harbour, station, suburb, 'small town': smallTown, 'african village': africanVillage, factory, ruins, 'ancient city': ancientCity, 'eastern city': easternCity, 'city of domes': domed, canal, venice: lagoon, bridge,
 };

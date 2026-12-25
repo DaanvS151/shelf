@@ -60,9 +60,12 @@
   text-align: center;
   pointer-events: none;
 }
-.popup__page small {
-  display: block;
-  margin-top: 12px;
+.popup__turn small {
+  flex: 1;
+  max-width: 190px;
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
   color: rgb(251 246 236 / 0.75);
   font: 14px/1.4 var(--ui);
   animation: popup-comes 600ms 1.4s backwards;
@@ -191,6 +194,22 @@
   }
   to {
     background-position: 120px 0, 0 0;
+  }
+}
+/* The browser's own bars take a good part of a phone. The book comes first. */
+@media (max-height: 640px) and (orientation: portrait) {
+  .popup__page {
+    font-size: 17px;
+    line-height: 1.42;
+  }
+  .popup__pages {
+    min-height: 0;
+  }
+  .popup__turn {
+    margin-top: 10px;
+  }
+  .popup__foot {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
   }
 }
 /* On its side the words stand next to the book. */

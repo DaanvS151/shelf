@@ -839,8 +839,12 @@ function palm(d: Dice, x: number, y: number, high: number, lean: number) {
 }
 
 const temple: Place = {
-  when: 'an old temple in the jungle or the desert, lost cities, Egypt, Maya',
-  make: (making) => (making.d() < 0.5 ? jungle(making) : desert(making)),
+  when: 'an old temple overgrown by the jungle: Maya, Aztecs, a lost city',
+  make: (making) => jungle(making),
+};
+const egypt: Place = {
+  when: 'ancient Egypt: pyramids and temples in the sand',
+  make: (making) => desert(making),
 };
 const jungle: Place['make'] = (making) => {
   const { d, mood } = making;
@@ -1346,4 +1350,4 @@ const playground: Place = {
   },
 };
 
-export const OTHER: Record<string, Place> = { space, planet, battlefield, trenches, graveyard, road, sky, fairyland, stadium, circus, underworld, arena, temple, map, table, idea, rooftops, clock, stage, playground };
+export const OTHER: Record<string, Place> = { space, planet, battlefield, trenches, graveyard, road, sky, fairyland, stadium, circus, underworld, arena, temple, 'egyptian temple': egypt, map, table, idea, rooftops, clock, stage, playground };

@@ -258,8 +258,7 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
           </div>
           {openings.map((o, n) => (
             <p key={n} {...page(n + 1)} role="status">
-              {o.say}
-              {!n && fresh && !flat && <small>Swipe to turn the page. Tap what stands up.</small>}
+              {printed(o.say)}
             </p>
           ))}
         </div>
@@ -267,11 +266,15 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
           <button type="button" className="round" aria-label="Back a page" disabled={!at} onClick={() => turn(at - 1)}>
             <ArrowLeft />
           </button>
-          <span aria-hidden>
-            {openings.map((_, n) => (
-              <i key={n} data-on={n + 1 === at || undefined} />
-            ))}
-          </span>
+          {at === 1 && fresh && !flat ? (
+            <small>Swipe to turn the page. Tap what stands up.</small>
+          ) : (
+            <span aria-hidden>
+              {openings.map((_, n) => (
+                <i key={n} data-on={n + 1 === at || undefined} />
+              ))}
+            </span>
+          )}
           {at < count ? (
             <button type="button" className="round" aria-label={at ? 'Next page' : 'Open the book'} onClick={() => turn(at + 1)}>
               {!at && been ? <RotateCcw /> : <ArrowRight />}
@@ -286,6 +289,9 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
     </main>
   );
 }
+
+/** Quotation marks as a printer sets them. */
+export const printed = (text: string) => text.replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(“])'/g, '$1‘').replace(/'/g, '’');
 
 /** Mostly it is there at once. Written for the first time it takes a while, and then that is said. */
 function Making() {

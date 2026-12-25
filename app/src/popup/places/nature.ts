@@ -267,7 +267,9 @@ function onDeck(making: Making, side: number): Setting {
       surf(-0.42, 0.3, '#2f6690', 0.5, 0),
       surf(-0.26, 0.23, '#3579a6', 0.3, 1.3),
       sheet(-0.06, [
-        card([{ ring: box(mast, 0, 0.042, 1.02) }, { ring: box(mast, 0.8, 0.34, 0.022) }], mood.tone('#5a3a2a', 0.1), 0, { part: 'mast' }),
+        card([{ ring: box(mast, 0, 0.042, 1.02) }, { ring: box(mast, 0.79, 0.4, 0.022) }], mood.tone('#5a3a2a', 0.1), 0, { part: 'mast' }),
+        // The sail, rolled up along its yard.
+        card(times(5, (n) => ({ ring: line(24, (t) => [mast + (n - 2) * 0.072 + 0.043 * Math.cos(t * 2 * Math.PI), 0.775 + 0.03 * Math.sin(t * 2 * Math.PI)] as Point).slice(0, -1) })), mood.tone('#f3e6c8', 0.05), 0.01, { part: 'mast' }),
         card([...ropes, ...rungs], mood.tone('#3b2d28', 0.1), 0.004, { thick: 0.002, part: 'mast' }),
         card(posts.map((x) => ({ ring: box(x, 0, 0.02, 0.13) })), post, 0.006),
         card([{ ring: box(0, 0.12, 1.86, 0.026) }, { ring: box(0, 0, 1.86, 0.035) }], rail, 0.012),
@@ -643,8 +645,8 @@ const karoo: Place = {
   },
 };
 
-const farm: Place = {
-  when: 'a farm or the countryside: fields, a barn, animals, harvest',
+const farmed = (when: string, cape: boolean): Place => ({
+  when,
   make: (making) => {
     const { d, mood } = making;
     const side = d() < 0.5 ? -1 : 1;
@@ -652,7 +654,6 @@ const farm: Place = {
     const [a, b] = [rolling(d, 0.26, 0.4, 0.9), rolling(d, 0.13, 0.24, 1)];
     // Furrows run over the hill, close together where they are far.
     const furrows = (high: High, count: number, gap: number) => times(count, (n) => strip(line(8, (t) => { const u = -0.9 + 1.8 * t; return [u, Math.max(0.01, high(u) - gap * (n + 1) ** 1.25)] as Point; }), 0.007, 0.007, 2));
-    const cape = d() < 0.5;
     const barn: Card[] = cape
       ? [
           card([{ ring: box(x, 0, 0.6, 0.17) }], mood.bare('#f3ead8', 0.16), 0, { part: 'house' }),
@@ -686,7 +687,9 @@ const farm: Place = {
       rows: room({ back: { z: -0.29, on: () => 0.02, far: 0.25, taken: [beside(side, 0.1, 0.9)] }, middle: { z: -0.06, taken: [beside(-side, 0.56, 0.95)] } }),
     };
   },
-};
+});
+const farm = farmed('a farm or the countryside: fields, a red barn, animals, harvest', false);
+const capeFarm = farmed('a farm in South Africa: a white farmhouse with a gable, fields', true);
 
 const garden: Place = {
   when: 'a garden: roses, a hedge, a secret gate, a tea party, a swing',
@@ -978,4 +981,4 @@ const moor: Place = {
   },
 };
 
-export const NATURE: Record<string, Place> = { sea, forest, coast, river, wood, jungle, mountains, desert, savanna, karoo, farm, garden, snowfield, island, cave, underwater, moor };
+export const NATURE: Record<string, Place> = { sea, forest, coast, river, wood, jungle, mountains, desert, savanna, karoo, farm, 'cape farm': capeFarm, garden, snowfield, island, cave, underwater, moor };

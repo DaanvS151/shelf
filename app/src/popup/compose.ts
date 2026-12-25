@@ -56,12 +56,14 @@ const HAS: Record<string, string[]> = {
   circus: ['circus tent', 'ferris wheel'],
   forest: ['pine tree'],
   wood: ['tree'],
-  'eastern city': ['mosque', 'pagoda'],
+  'eastern city': ['pagoda'],
+  'city of domes': ['mosque'],
+  farm: ['barn'],
   bridge: ['bridge'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
 const SHORES = new Set(['river', 'coast', 'island', 'sea']);
-const QUAYS = new Set(['harbour', 'canal', 'bridge']);
+const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 const LARGE = 1.35; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
 const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
@@ -136,7 +138,7 @@ export function compose(opening: Opening, seed: string): Scene {
     if (!who) continue;
     const it = PEOPLE[who];
     const high = Math.min(it.high * rows.front.tall * LARGE, 0.66);
-    put(opening.place === 'table' ? [rows.middle, rows.front] : [rows.front, rows.middle], p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
+    put(opening.place === 'table' ? [rows.middle, rows.front] : opening.place === 'sea' ? [rows.front] : [rows.front, rows.middle], p.at, (it.wide / 1000) * high, (x, y, lift) => personCards(who, it, p, x, y, high, lift, rows.front, mood, d, count), 0.1);
   }
 
   // Tall ones further back lean the way the sky leans, or they would come through it when the book shuts.
