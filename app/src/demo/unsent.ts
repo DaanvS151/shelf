@@ -133,7 +133,7 @@ export async function left({ list }: Account): Promise<Note[]> {
   for (let n = 1; n <= 3; n++) {
     const found = await list(LIST).catch(() => undefined);
     notes.push(...(found?.docs ?? []).flatMap(([, { text }]) => read(text)));
-    if (!found || found.sure) break;
+    if (!found || found.sure || n === 3) break;
     await new Promise((next) => setTimeout(next, n * 1000)); // an old answer: the real one comes a little later
   }
   const last = new Map<string, Note>();

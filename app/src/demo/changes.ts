@@ -465,6 +465,10 @@ let looks: number[] = [];
 let onPhone = false;
 /** The notes that are in what is on the screen. */
 let seen: unsent.Seen = {};
+/** What pages that are gone couldn't send any more. `noted`: that has been taken along. */
+let left: Promise<unsent.Note[]> | undefined;
+let noted = false;
+const PATIENCE = 1500; // ms that the rest waits for these
 
 const saved = () => Boolean(now && known[0] && alike(now, known[0].what));
 const learn = (id: string, what: Changes) => void (known = [{ id, what }, ...known].slice(0, 6));
@@ -479,8 +483,10 @@ function keepHere() {
 async function exchange() {
   const mine = await account();
   if (!mine) throw new Error('Nothing can be kept here');
+  left ??= unsent.left(mine);
+  const notes = noted ? [] : soon(left, looked ? 0 : PATIENCE);
   const [head, before] = await Promise.all([mine.read<Head>(HEAD), looked ? undefined : mine.read<OldPart>('changes')]);
-  if (!looked || head?.id !== last || (looks.length && (await textIn(head, mine)) === undefined)) await catchUp(head, before, mine);
+  if (!looked || (!noted && (await notes)) || head?.id !== last || (looks.length && (await textIn(head, mine)) === undefined)) await catchUp(head, before, await notes, mine);
   if (now && !saved()) {
     const what = now;
     const notes = seen;
@@ -500,9 +506,9 @@ async function exchange() {
   if (looks.length) timer ??= setTimeout(save, looks.shift()! * 1000);
 }
 
-async function catchUp(head: Head | undefined, before: OldPart | undefined, mine: Account) {
+/** `notes`: undefined when they aren't there yet. Then they are taken along as soon as they are. */
+async function catchUp(head: Head | undefined, before: OldPart | undefined, notes: unsent.Note[] | undefined, mine: Account) {
   const own = (changes: Changes) => page?.own?.(changes) ?? changes;
-  const notes = looked ? [] : unsent.left(mine);
   const found = await download(head, mine).catch((error: unknown) => {
     if (!head || !(error instanceof Unreadable) || failed < 3) throw error; // it may be there in a moment
     return undefined;
@@ -520,10 +526,9 @@ async function catchUp(head: Head | undefined, before: OldPart | undefined, mine
   }
   // What a page that is gone couldn't send any more. When that was before the last save, that save is the newer of the two.
   const had = unsent.both(seen, head?.notes ?? {});
-  const left = await notes;
-  const fresh = left.filter((note) => !unsent.isIn(note, had));
-  for (const { before, mine: more } of fresh) there = own(merge(before, { ...more, base: there.base ?? more.base }, there, more.saved < there.saved));
-  void unsent.forget(mine, left.filter((note) => unsent.isIn(note, head?.notes ?? {})));
+  const fresh = (notes ?? []).filter((note) => !unsent.isIn(note, had));
+  for (const { before, mine: more } of fresh) there = own(merge(before, more, there, more.saved < there.saved));
+  if (notes?.length) void unsent.forget(mine, notes.filter((note) => unsent.isIn(note, head?.notes ?? {})));
   await aside.download(there, mine);
   // Only the last so many saves are remembered. After a longer time what this phone knew last has to do.
   const base = known.find((k) => on.past.includes(k.id)) ?? (on.past.length >= PAST ? known[0] : undefined);
@@ -531,6 +536,8 @@ async function catchUp(head: Head | undefined, before: OldPart | undefined, mine
   const all = !now ? there : newer ? merge(nothing(), there, now) : merge(base ? own(base.what) : nothing(), now, there, now.saved < there.saved);
   learn(on.past[0] ?? '', kept);
   [last, basis, old, looked, unsure] = [head?.id, on, taken, true, false];
+  if (notes) noted = true;
+  else if (!noted) void left?.then(save);
   seen = fresh.reduce((all, { page, n }) => unsent.both(all, { [page]: n }), unsent.both(had, seen));
   if (!head && !old && !fresh.length) return;
   if (!now || !alike(now, all)) {
@@ -555,6 +562,7 @@ async function work() {
       failed = 0;
     } catch (error) {
       note('change', { why: 'not kept yet', ...troubleOf(error), times: failed + 1 });
+      if (!noted) left = undefined; // that may have failed as well
       clearTimeout(timer);
       timer = setTimeout(save, (PAUSES[failed++] ?? PAUSES.at(-1)!) * 1000);
       if (failed > 1) tell();

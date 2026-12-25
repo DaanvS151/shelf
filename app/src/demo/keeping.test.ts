@@ -552,6 +552,24 @@ describe('a newer library', () => {
     }
   });
 
+  it('nor twice when that was the last thing a page did, and only its note arrived', async () => {
+    noStorage();
+    const page = await open();
+    await page.snapshot();
+    await pass(2);
+    line = (what, path) => (path.includes('/unsent/') && what === 'set' ? undefined : new Promise(() => {}));
+    await page.change(mort());
+    await new Promise((done) => void soon(done));
+    vi.clearAllTimers();
+    line = () => {};
+    published2();
+    const later = await open();
+    await pass(5);
+    const { copies, works } = await later.snapshot();
+    expect([copies, works].map((list) => list.length)).toEqual([4, 4]);
+    expect(await later.get('/api/history/c-mort')).toHaveLength(1);
+  });
+
   it('keeps a second copy that was really added here', async () => {
     published2();
     library.generated = '2026-12-01T10:00:00Z';
@@ -914,6 +932,26 @@ describe('a page that is gone directly after a change', () => {
     await pass(3);
     expect(await lentTo(next)).toBe('Jan');
     expect(await next.wishes()).toEqual(['Mort']);
+  });
+
+  it('keeps nobody waiting when the notes don’t come, and is taken along when they do', async () => {
+    const page = await open();
+    await page.change(wish('Persuasion'));
+    await pass(5);
+    line = (what, path) => (path.includes('/unsent/') && what === 'set' ? undefined : new Promise(() => {}));
+    await page.change(wish('Mort'));
+    await gone();
+    let come = () => {};
+    line = (what, path) => (what === 'get' && path.endsWith('/unsent') ? new Promise((done) => (come = done)) : undefined);
+    const next = await open();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Persuasion']);
+    await next.change(wish('Emma'));
+    await pass(3);
+    come();
+    await pass(3);
+    expect(await next.wishes()).toEqual(['Emma', 'Mort', 'Persuasion']);
+    expect(JSON.stringify(kept.get(`${HOME}/kept`))).toContain('Mort');
   });
 
   it('leaves nothing when somebody starts again', async () => {
