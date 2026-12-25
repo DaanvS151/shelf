@@ -39,8 +39,9 @@ describe('cutting', () => {
     const { left, right } = cut([{ ring: [[-0.5, 0], [0.5, 0], [0.5, 0.4], [-0.5, 0.4]] }]);
     expect(left.length).toBeGreaterThan(0);
     expect(left.length).toBe(right.length);
-    for (let n = 0; n < left.length; n += 6) expect(left[n]).toBeLessThan(1e-6);
-    for (let n = 0; n < right.length; n += 6) expect(right[n]).toBeGreaterThan(-1e-6);
+    // A hair over it, so that no dark line runs through what stands in the middle.
+    for (let n = 0; n < left.length; n += 6) expect(left[n]).toBeLessThan(0.002);
+    for (let n = 0; n < right.length; n += 6) expect(right[n]).toBeGreaterThan(-0.002);
   });
 });
 
