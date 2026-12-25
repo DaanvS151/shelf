@@ -374,6 +374,7 @@ export class Stage {
         ornament.group.scale.setScalar(Math.max(there, 1e-4));
         thing = { placed, ornament, kit, playing: false, there, guest: standsAlready };
         kit.back.value = this.behind(placed);
+        ornament.step(0, this.eyed()); // each part in its place before it is drawn: the first picture is what the room is blended from
         await this.renderer.compileAsync(ornament.group, this.camera, this.scene);
         await warm(this.renderer, ornament.group);
         if (signal.aborted || this.gone) return kit.dispose();
@@ -1222,8 +1223,10 @@ export class Stage {
 
   // --------------------------------------------------------------------------------- ornaments
 
+  private readonly eyed = () => ({ camera: this.camera, evening: this.room?.mood.evening.value ?? 0 });
+
   private stepThings(dt: number): boolean {
-    const seen = { camera: this.camera, evening: this.room?.mood.evening.value ?? 0 };
+    const seen = this.eyed();
     let moving = false;
     for (const thing of this.things) {
       const away = thing.guest && (this.framed || this.found || this.hero || (this.visiting && !this.visiting.thing.placed.onShelf));
