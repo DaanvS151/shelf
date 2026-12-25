@@ -1,5 +1,5 @@
 /** The paper itself: its grain, its pale cut edge, and the light that comes through it. */
-import { CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Material, type Texture } from 'three';
+import { CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, Matrix4, MeshDepthMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Material, ShaderChunk, type Texture } from 'three';
 import { dice } from './draw';
 import type { Card } from './scene';
 
@@ -28,6 +28,18 @@ export function grainOf(): Texture {
     image.data.set([v, v, v, 255], n * 4);
   }
   pen.putImageData(image, 0, 0);
+  // Dyed by hand: here a little more colour, there a little less.
+  for (let n = 0; n < 46; n++) {
+    const [x, y, r, light] = [d() * size, d() * size, 40 + d() * 60, d() < 0.6];
+    for (const dx of [-size, 0, size])
+      for (const dy of [-size, 0, size]) {
+        const spot = pen.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        spot.addColorStop(0, light ? 'rgba(255,255,255,0.09)' : 'rgba(170,160,160,0.045)');
+        spot.addColorStop(1, light ? 'rgba(255,255,255,0)' : 'rgba(150,140,140,0)');
+        pen.fillStyle = spot;
+        pen.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
+      }
+  }
   pen.lineCap = 'round';
   for (let n = 0; n < 420; n++) {
     const [x, y, a, long] = [d() * size, d() * size, d() * 7, 4 + d() * 16];
@@ -111,6 +123,9 @@ vec3 moved(vec3 p) {
   return (uSheets[int(aSheet + 0.5)] * vec4(p, 1.0)).xyz;
 }`;
 
+/** Right beside a flame it doesn't get brighter any more, or a white beard burns out. */
+const LAMPS = ShaderChunk.lights_pars_begin.replaceAll('pow( lightDistance, decayExponent )', 'pow( max( lightDistance, 0.42 ), decayExponent )');
+
 type Shader = Parameters<Material['onBeforeCompile']>[0];
 const move = (shader: Shader, now: Now, more = '') => {
   Object.assign(shader.uniforms, { uSheets: now.sheets, uHops: now.hops, uTime: now.time, uOpen: now.open, uDark: now.dark });
@@ -134,6 +149,7 @@ varying vec4 vLow;`;
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${passed}
 uniform float uDark;`)
+      .replace('#include <lights_pars_begin>', LAMPS)
       .replace('#include <map_fragment>', `#include <map_fragment>
       vec3 plain = diffuseColor.rgb;
       vec3 wash = mix(vLow.rgb, vTop, smoothstep(0.0, vCard.z, vCard.x));

@@ -1,6 +1,7 @@
 /** What comes on top of the clothes: a cloak, a shawl, wings, chains; and what comes in the place of a leg or a hand. */
 import { armLimb, legLimb, limb, type Arm, type Body, type Point } from './body';
 import { footAt, type Change, type Outfit } from './clothes';
+import { blob } from './faces';
 import { knots as knotsOf, turned, type Joint, type Knot, type Paper, type Pen } from './shape';
 
 type Draw = (p: Pen, b: Body) => void;
@@ -158,8 +159,10 @@ function quills(p: Pen, b: Body, where: 'back' | 'over' | 'head'): void {
       q.add(pale, coat(-4, 0, 30, 38, 50, -136, 9, 20, '-12,24! -8,4 2,-14 20,-24!'));
       tips(q, -4, 0, 34, 41, 28, -132, 9, 15);
       tips(q, -4, 0, 22, 27, 20, -120, 6, 13);
-      // The ear, a pointed snout with a wet nose, and an eye.
-      q.add('#a8825f', '-14,-12! -20,-26 -6,-32 4,-22 0,-10!').add('#dcbf97', '-26,26! 0,-28! 16,-32 28,-24 36,-8 50,3 60,12! 56,20 40,24 30,34 16,42! 4,46 4,74! -20,74!').dots('dark', 7, [60, 13]).dots('dark', 4.5, [24, -4]);
+      // The ear, a pointed snout with a wet nose, an eye and a smile.
+      q.add('#dcbf97', '-24,24! -2,-26! 14,-32 28,-24 36,-9 50,2 61,11! 57,20 42,25 31,35 16,42! 4,46 4,74! -20,74!').add('#c5a176', '-22,30! 2,40 18,43! 32,36 44,25! 30,29 14,31 -6,24!', '12,-31! 26,-27 34,-14! 24,-19 10,-20 2,-25!');
+      q.add('#a8825f', blob(-9, -20, 11, 12)).add('#8a5f4a', blob(-7, -19, 6, 7)).add('dark', blob(60.5, 11, 6.6, 6)).line('light', '58,8,1 60.6,6.8,2.2 63,8,1');
+      q.add('#2a2230', blob(23, -5, 4.4, 5.8)).add('light', blob(24.6, -7, 1.5)).line('#6b4a34', '16,-14,1.4 22,-17,3 28,-14.6,1.4', '56,18,1 46,21,2.4 37,18,1').add('#d9956f', blob(20, 9, 7, 5.6));
     });
     return;
   }

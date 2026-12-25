@@ -1,665 +1,424 @@
 /** Rooms: a wall with windows you can see through, furniture against it, wings as in a theatre, and a floor to stand on. */
 import { blend, shift } from '../colour';
-import type { Outline, Ring } from '../cut';
 import { arch, between, box, circle, cloud, hills, land, line, star, type Dice } from '../draw';
-import type { Card, Row, Scene, Setting, Rug } from '../scene';
-import { HALF, sheet, type Making, type Place } from './common';
-
-type Point = readonly [number, number];
-type Shape = Ring | Outline;
-type High = (x: number) => number;
-/** Left, foot, right, top. */
-type Rect = [number, number, number, number];
-
-// ---- The scissors: shapes that rooms are full of ----
-
-const many = <T>(count: number, make: (n: number, t: number) => T): T[] => Array.from({ length: count }, (_, n) => make(n, count > 1 ? n / (count - 1) : 0.5));
-const pick = <T>(d: Dice, all: readonly T[]): T => all[Math.floor(d() * all.length)];
-const rect = (l: number, b: number, r: number, t: number): Ring => [[l, b], [r, b], [r, t], [l, t]];
-const mirror = (ring: Ring): Ring => ring.map(([x, y]) => [-x, y] as const);
-const both = (rings: Ring[]): Ring[] => [...rings, ...rings.map(mirror)];
-const moved = (ring: Ring, x: number, y: number, size = 1, flip = 1): Ring => ring.map(([a, b]) => [x + a * size * flip, y + b * size] as const);
-
-/** A flowing line through these points. */
-function flow(points: readonly Point[], steps = 5, closed = false): Point[] {
-  const n = points.length;
-  const p = (k: number) => (closed ? points[(k + n) % n] : points[Math.min(n - 1, Math.max(0, k))]);
-  const out: Point[] = [];
-  for (let k = 0; k < (closed ? n : n - 1); k++)
-    for (let s = 0; s < steps; s++) {
-      const [a, b, c, e, t] = [p(k - 1), p(k), p(k + 1), p(k + 2), s / steps];
-      const at = (i: 0 | 1) => 0.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - e[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + e[i]) * t ** 3);
-      out.push([at(0), at(1)]);
-    }
-  return closed ? out : [...out, points[n - 1]];
-}
-const soft = (points: readonly Point[], steps = 5): Ring => flow(points, steps, true);
-/** As if it came from a lathe: only the right side is given, from the foot up, as [how far out, how high]. */
-const turned = (x: number, y: number, side: readonly Point[], size = 1, round = 0): Ring => {
-  const right = round ? flow(side, round) : side;
-  return [...right.map(([a, b]) => [x + a * size, y + b * size] as const), ...[...right].reverse().map(([a, b]) => [x - a * size, y + b * size] as const)];
-};
-/** A line as paper: string, wire, a branch. It may run out thin. */
-function ribbon(points: readonly Point[], wide: number, end = wide): Ring {
-  const side = (s: number) =>
-    points.map(([x, y], n) => {
-      const [a, b] = [points[Math.max(0, n - 1)], points[Math.min(points.length - 1, n + 1)]];
-      const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const w = (s * (wide + (end - wide) * (n / (points.length - 1)))) / 2;
-      return [x - ((b[1] - a[1]) / long) * w, y + ((b[0] - a[0]) / long) * w] as const;
-    });
-  return [...side(1), ...side(-1).reverse()];
-}
-const bounds = (ring: Ring): Rect => [Math.min(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[1]))];
-const grown = (ring: Ring, by: number): Ring => {
-  const [l, b, r, t] = bounds(ring);
-  const [x, y] = [(l + r) / 2, (b + t) / 2];
-  return ring.map(([a, c]) => [x + (a - x) * (1 + (2 * by) / (r - l)), y + (c - y) * (1 + (2 * by) / (t - b))] as const);
-};
-/** What of it lies inside this box. */
-function within(ring: Ring, [l, b, r, t]: Rect): Ring {
-  let out: Point[] = [...ring];
-  for (const [i, edge, way] of [[0, l, 1], [0, r, -1], [1, b, 1], [1, t, -1]] as const)
-    out = out.flatMap((p, n) => {
-      const q = out[(n + 1) % out.length];
-      const [a, c] = [(p[i] - edge) * way, (q[i] - edge) * way];
-      const kept: Point[] = a >= 0 ? [p] : [];
-      if (a >= 0 !== c >= 0) kept.push([p[0] + ((q[0] - p[0]) * a) / (a - c), p[1] + ((q[1] - p[1]) * a) / (a - c)]);
-      return kept;
-    });
-  return out;
-}
-/** A frame round this hole, with bars across it. */
-function frame(ring: Ring, across = 2, up = 3, bar = 0.012, rim = 0.022): Outline {
-  const [l, b, r, t] = bounds(ring);
-  const [w, h] = [(r - l) / across, (t - b) / up];
-  const holes = many(across * up, (n) => {
-    const [x, y] = [l + (n % across) * w, b + Math.floor(n / across) * h];
-    return within(ring, [x + (n % across ? bar / 2 : 0.001), y + (n >= across ? bar / 2 : 0.001), x + w - bar / 2, y + h - bar / 2]);
-  });
-  return { ring: grown(ring, rim), holes: holes.filter((hole) => hole.length > 2) };
-}
-/** A pointed arch, as in a church. */
-const pointed = (x: number, y: number, wide: number, high: number, steps = 9): Ring => {
-  const w = wide / 2;
-  const spring = high - wide * 0.86;
-  const side = line(steps, (t) => [w - wide * (1 - Math.cos((t * Math.PI) / 3)), spring + wide * Math.sin((t * Math.PI) / 3)] as [number, number]);
-  return turned(x, y, [[w, 0], ...side.slice(0, -1), [0.0005, high]]);
-};
-/** What stays of these boxes when the windows are cut out. */
-const around = (boxes: Rect[], holes: readonly Ring[]): Ring[] =>
-  holes.map(bounds).reduce(
-    (all, [l, b, r, t]) =>
-      all.flatMap((a): Rect[] =>
-        a[0] >= r || a[2] <= l || a[1] >= t || a[3] <= b ? [a] : ([[a[0], a[1], a[2], b], [a[0], t, a[2], a[3]], [a[0], Math.max(b, a[1]), l, Math.min(t, a[3])], [r, Math.max(b, a[1]), a[2], Math.min(t, a[3])]] as Rect[]).filter((c) => c[2] - c[0] > 0.004 && c[3] - c[1] > 0.004)),
-    boxes,
-  ).map((a) => rect(...a));
-
-/** A strip that follows the top of the wall. */
-const band = (high: High, from: number, to: number, half = HALF): Ring => [...line(48, (t) => [-half + 2 * half * t, high(-half + 2 * half * t) + from] as [number, number]), ...line(48, (t) => [half - 2 * half * t, high(half - 2 * half * t) + to] as [number, number])];
-/** A wall with a way through it, right down to the floor: the way is given as the ring of an arch. */
-const gate = (high: High, way: Ring, half = HALF): Ring => {
-  const [first, second, ...rest] = way; // left foot, right foot, then up and over
-  return [[-half, 0], ...line(48, (t) => [-half + 2 * half * t, high(-half + 2 * half * t)] as [number, number]), [half, 0], second, ...rest, first];
-};
-/** The lower edge of a cloth or a carpet, in bows. */
-const bows = (l: number, r: number, y: number, top: number, count: number, drop: number): Ring => [[r, top], [l, top], ...line(count * 6, (t) => [l + (r - l) * t, y - drop * Math.abs(Math.sin(t * count * Math.PI))] as [number, number])];
-/** A curtain that is tied back. `wide` is negative for the one on the right. */
-function curtain(x: number, wide: number, low: number, top: number): { cloth: Ring; folds: Ring[] } {
-  const h = top - low;
-  const inner = flow([[x + wide, top], [x + wide * 0.9, top - h * 0.3], [x + wide * 0.34, low + h * 0.36], [x + wide * 0.5, low + h * 0.18], [x + wide * 0.56, low]], 6);
-  return { cloth: [[x, low], [x, top], ...inner], folds: [0.3, 0.55, 0.8].map((s) => ribbon(inner.map(([a, b]) => [x + (a - x) * s, b] as const), 0.008, 0.012)) };
-}
-const flame = (x: number, y: number, high: number, lean = 0): Ring => soft([[x, y], [x + high * 0.24, y + high * 0.2], [x + high * 0.2, y + high * 0.48], [x + (0.04 + lean) * high, y + high], [x - high * 0.14, y + high * 0.56], [x - high * 0.25, y + high * 0.24]], 4);
-const leaf = (x: number, y: number, long: number, way: number, wide = 0.16): Ring => {
-  const [c, s] = [Math.cos(way), Math.sin(way)];
-  return flow([[0, 0], [0.35, wide], [0.75, wide * 0.7], [1, 0], [0.75, -wide * 0.5], [0.35, -wide * 0.7]], 3, true).map(([a, b]) => [x + (a * c - b * s) * long, y + (a * s + b * c) * long] as const);
-};
-
-/** Stones round an arch, like the hours round a clock. */
-const arched = (ring: Ring, r: number, wide: number, count: number): Ring[] => {
-  const top = bounds(ring)[3] - r;
-  return many(count, (_, t) => {
-    const [a, half] = [t * Math.PI, (Math.PI / count) * 0.4];
-    const at = (angle: number, out: number): Point => [out * Math.cos(angle), top + out * Math.sin(angle)];
-    return [at(a - half, r + 0.004), at(a - half, r + wide), at(a + half, r + wide), at(a + half, r + 0.004)];
-  });
-};
-/** Some of the stones of a wall, beside and over the way through. */
-const blocksAround = (d: Dice, way: Ring): Ring[] => {
-  const boxes: Rect[] = [];
-  for (let n = 0; n < 12; n++) for (let m = 0; m < 11; m++) {
-    const x = -0.92 + m * 0.168 + (n % 2) * 0.08;
-    if (x < 0.76 && n * 0.084 + 0.08 < 1.08 - 0.3 * Math.max(Math.abs(x), Math.abs(x + 0.16)) ** 2 && d() < 0.6) boxes.push([x, n * 0.084 + 0.006, x + 0.16, n * 0.084 + 0.08]);
-  }
-  return around(boxes, [grown(way, 0.012)]);
-};
-/** Every other strip of the cloth of a tent, from the ground to where it hangs from the pole. */
-const strips = (high: High, way: Ring, count = 13): Ring[] =>
-  many(count, (n) => n).filter((n) => n % 2).flatMap((n) => {
-    const [a, b] = [n, n + 1].map((m) => -1 + (2 * m) / count);
-    // Slanting lines that all go to the top of the pole; what is in the way of the door is left out.
-    const edge = (u: number, t: number): Point => { const x = u * HALF * (1 - t * 0.93); return [x, Math.min(high(x) - 0.012, 0.01 + t * (high(0) - 0.02))]; };
-    const ring: Ring = [...line(16, (t) => edge(a, t) as [number, number]), ...line(16, (t) => edge(b, 1 - t) as [number, number])];
-    const [l, , r, t] = bounds(way);
-    return bounds(ring)[0] < r && bounds(ring)[2] > l && Math.abs(a + b) / 2 < 0.45 ? [within(ring, [-HALF, t + 0.02, HALF, 2])] : [ring];
-  }).filter((r) => r.length > 2);
-
-/** What is high stands flatter, or its corners would stick out of the book when it shuts. */
-const stand = (z: number, cards: Card[]) => sheet(z, cards, z < -0.2 ? 83 : 79);
-
-// ---- What every room is made with ----
-
-const tools = (making: Making) => {
-  const { d, mood } = making;
-  const lit = mood.dark > 0.3;
-  const card = (colour: string, shapes: readonly Shape[], lift: number, far = 0, more: Partial<Card> & { high?: number } = {}): Card => {
-    const { high = 0.5, ...rest } = more;
-    return { shapes: shapes.map((s) => ('ring' in s ? s : { ring: s })), tone: mood.tone(colour, far, { high }), lift, ...rest };
-  };
-  /** Something that burns when it is dark; `at` is where it shines, how wide and how much. */
-  const glows = (colour: string, shapes: readonly Shape[], lift: number, at?: [number, number, number, number?, string?], more: Partial<Card> & { always?: boolean } = {}): Card => {
-    const { always, ...rest } = more;
-    const burns = lit || always;
-    return { ...card(colour, shapes, lift), ...(burns && { tone: { top: colour, glow: 1.1 } }), ...(burns && at && { shine: { at: [at[0], at[1]], wide: at[2], much: at[3] ?? 0.45, colour: at[4] ?? '#ffbf6b' } }), thick: 0.005, ...rest };
-  };
-  /** The world behind the windows. `sun`: where one can see it. */
-  const outside = ({ sun, high = 0.98, half = 0.9, land: lands = 'hills', from = 0.3 }: { sun: Point[]; high?: number; half?: number; land?: 'hills' | 'town' | 'none'; from?: number }): Card[] => {
-    const night = mood.time === 'night';
-    const covered = !['clear', 'wind'].includes(mood.weather);
-    const cards: Card[] = [{ shapes: [{ ring: rect(-half, 0, half, high) }], tone: { top: mood.top, low: mood.low, high: high * 0.95, glow: night ? 0.35 : 0.9 } }];
-    /** Out there it is as light as the day: the wall keeps the light of the scene off it. */
-    const beyond = (colour: string, shapes: readonly Shape[], lift: number, far: number): Card => { const c = card(colour, shapes, lift, far); return { ...c, tone: { ...c.tone, glow: night ? 0.2 : 1 } }; };
-    const at = pick(d, sun.map(([x, y]): Point => [x, y - 0.05])); // seen from above, what is behind the wall seems higher
-    if (covered) cards.push({ ...card(blend(mood.low, mood.top, 0.45), sun.map(([x, y]) => cloud(d, x + 0.03, y - 0.02, 0.26, 4)), 0.03, 0.3), move: { how: 'drift', far: 0.02, takes: 14 } });
-    else {
-      if (night) cards.push({ shapes: many(70, () => ({ ring: star(between(d, -half, half) * 0.97, between(d, from + 0.1, high - 0.03), between(d, 0.005, 0.012)) })).filter((s) => Math.hypot(s.ring[0][0] - at[0], s.ring[0][1] - at[1]) > 0.09), tone: { top: '#fff0c0', glow: 1.6 }, lift: 0.008, thick: 0.002 });
-      const sunny = night ? mood.sun : blend(mood.sun, '#ffb42e', 0.7); // so nobody takes the sun for the moon
-      cards.push({ shapes: [{ ring: circle(...at, night ? 0.052 : 0.06, 30) }], tone: { top: sunny, glow: 1.4 }, lift: 0.014, part: 'sun', shine: { at: [at[0], at[1]], wide: 0.5, much: 0.5, colour: sunny } });
-    }
-    if (lands === 'hills') cards.push(beyond('#54786a', [hills(d, half, from + 0.02, from + 0.13, 2.4)], 0.02, 0.6), beyond('#3f6350', [hills(d, half, from - 0.04, from + 0.07, 3.4)], 0.036, 0.3));
-    if (lands === 'town') {
-      const roofs: Shape[] = [];
-      const lights: Ring[] = [];
-      for (let x = -half; x < half - 0.1; ) {
-        const [w, h] = [between(d, 0.07, 0.13), from + between(d, 0.03, 0.2)];
-        roofs.push(d() < 0.5 ? [[x, 0], [x + w, 0], [x + w, h], [x + w / 2, h + w * 0.45], [x, h]] : rect(x, 0, x + w, h));
-        for (let y = h - 0.035; y > from - 0.1; y -= 0.036) for (const s of [0.28, 0.66]) if (d() < 0.5) lights.push(box(x + w * s, y, 0.014, 0.018));
-        x += w + 0.004;
-      }
-      cards.push(beyond('#46536b', roofs, 0.02, 0.45), { shapes: lights.map((ring) => ({ ring })), tone: lit ? { top: '#ffd27a', glow: 1.3 } : mood.tone('#c9d6da', 0.5), lift: 0.03, thick: 0.002 });
-    }
-    if (mood.weather === 'rain' || mood.weather === 'storm') cards.push({ ...card('#dbe8ee', many(80, () => { const [x, y] = [between(d, -half + 0.05, half - 0.05), between(d, from, high - 0.08)]; return [[x, y], [x + 0.004, y], [x + 0.022, y + 0.06], [x + 0.018, y + 0.06]] as Ring; }), 0.05), thick: 0.002 });
-    if (mood.weather === 'snow') cards.push({ ...card('#fbfaf4', many(90, () => circle(between(d, -half + 0.03, half - 0.03), between(d, from, high - 0.03), between(d, 0.005, 0.01), 7)), 0.05), thick: 0.002, move: { how: 'bob', far: 0.02, takes: 5 } });
-    return cards;
-  };
-  /** The wall itself, with real holes for the windows and a pattern in a second tone. */
-  const wall = ({ high, colour, second = shift(colour, 0.045), holes = [], pattern = 'stripes', from = 0, far = 0.16, edge }: { high: number | High; colour: string; second?: string; holes?: Ring[]; pattern?: 'stripes' | 'planks' | 'blocks' | 'tiles' | 'dots' | 'none'; from?: number; far?: number; edge?: string }): Card[] => {
-    const top: High = typeof high === 'number' ? () => high : high;
-    const flat = typeof high === 'number';
-    const most = Math.max(...line(20, (t) => [0, top(-HALF + 2 * HALF * t)]).map((p) => p[1]));
-    const shapes: Ring[] = [];
-    if (pattern === 'stripes' || pattern === 'planks') {
-      const [step, w] = pattern === 'stripes' ? [0.075, 0.036] : [0.092, 0.084];
-      const boxes: Rect[] = [];
-      for (let x = -HALF + 0.012; x < HALF - 0.03; x += step) boxes.push([x, from, Math.min(HALF - 0.008, x + w), Math.min(top(x), top(x + w)) - 0.012]);
-      shapes.push(...around(boxes, holes));
-    } else if (pattern === 'blocks' || pattern === 'tiles') {
-      const [w, h, gap] = pattern === 'blocks' ? [0.17, 0.082, 0.008] : [0.062, 0.062, 0.005];
-      const boxes: Rect[] = [];
-      for (let y = from, n = 0; y < most; y += h, n++)
-        for (let x = -HALF - (n % 2 && pattern === 'blocks' ? w / 2 : 0); x < HALF; x += w) {
-          const b: Rect = [Math.max(-HALF + 0.008, x), y, Math.min(HALF - 0.008, x + w - gap), y + h - gap];
-          if (b[2] - b[0] > 0.02 && b[3] < Math.min(top(b[0]), top(b[2])) - 0.01 && (pattern === 'tiles' || d() < 0.62)) boxes.push(b);
-        }
-      shapes.push(...around(boxes, holes));
-    } else if (pattern === 'dots')
-      for (let y = from + 0.05, n = 0; y < most - 0.05; y += 0.085, n++)
-        for (let x = -0.88 + (n % 2) * 0.055; x < 0.9; x += 0.11) if (holes.map(bounds).every(([l, b, r, t]) => x < l - 0.02 || x > r + 0.02 || y < b - 0.02 || y > t + 0.02) && y < top(x) - 0.04) shapes.push(star(x, y, 0.017, 4, 0.45));
-    return [
-      { shapes: [flat ? { ring: rect(-HALF, 0, HALF, most), holes } : { ...land(HALF, top), holes }], tone: mood.tone(colour, far, { high: 0.9 }) },
-      ...(shapes.length ? [{ ...card(second, shapes, 0.003, far, { high: 0.9 }), thick: 0.0062 }] : []),
-      ...(edge ? [card(edge, [band(top, -0.05, 0.014)], 0.02, far * 0.6, { high: 2 }), card(shift(edge, -0.06), [band(top, -0.07, -0.045)], 0.012, far * 0.6, { high: 2 })] : []),
-    ];
-  };
-  /** Wood along the foot of the wall, with panels cut into it. */
-  const panelling = (high: number, colour: string, count = 11, far = 0.1): Card[] => {
-    const w = (HALF * 2) / count;
-    return [
-      card(shift(colour, -0.05), [rect(-HALF, 0, HALF, high)], 0.01, far),
-      card(colour, [{ ring: rect(-HALF, 0, HALF, high), holes: many(count, (n) => rect(-HALF + n * w + 0.024, 0.05, -HALF + (n + 1) * w - 0.024, high - 0.035)) }, rect(-HALF, high - 0.012, HALF, high + 0.012)], 0.018, far),
-    ];
-  };
-  /** Pictures on the wall, all in one kind of frame: at, how wide, how high. */
-  const pictures = (all: [number, number, number, number][], colour: string, lift: number, canvas = '#d9c9a0'): Card[] => [
-    card(canvas, all.map(([x, y, w, h]) => box(x, y, w, h)), lift, 0.12),
-    card('#5a5a4a', all.map(([x, y, w, h]) => (h > w ? turned(x, y + 0.004, [[w * 0.4, 0], [w * 0.36, h * 0.26], [w * 0.12, h * 0.38], [w * 0.2, h * 0.52], [w * 0.19, h * 0.7], [0.001, h * 0.82]], 1, 3) : moved(hills(d, w * 0.48, h * 0.2, h * 0.62, 6).ring, x, y + 0.004))), lift + 0.006, 0.15),
-    card(colour, all.map(([x, y, w, h]) => ({ ring: box(x, y - 0.018, w + 0.036, h + 0.036), holes: [box(x, y + 0.004, w - 0.008, h - 0.008)] })), lift + 0.014, 0.06),
-  ];
-  /** A fire that always burns: two sheets of flames that sway against each other. */
-  const fire = (x: number, y: number, wide: number, high: number, lift: number): Card[] => {
-    const row = (count: number, tall: number): Ring[] => many(count, (n, t) => flame(x + (t - 0.5) * wide * (count > 1 ? 0.72 : 0), y, high * tall * (1 - Math.abs(t - 0.5) * 0.9) * between(d, 0.85, 1.1), n % 2 ? 0.1 : -0.1));
-    return [
-      glows('#e2521f', row(4, 1), lift, [x, y + high * 0.45, wide * 3, 0.3, '#ff7a30'], { always: true, tone: { top: '#cf3f14', low: '#e8741f', high: y + high, glow: 0.55 }, part: 'fire', move: { how: 'rock', far: 0.06, takes: 1.3, about: [x, y] } }),
-      glows('#ffb02e', row(3, 0.62), lift + 0.008, undefined, { always: true, tone: { top: '#f39a1e', glow: 0.7 }, part: 'fire', move: { how: 'rock', far: 0.08, takes: 0.9, about: [x, y], after: 0.4 } }),
-    ];
-  };
-  /** Candles, all on one card: at and how high. */
-  const candles = (all: [number, number, number][], lift: number, wide = 0.35, much = 0.5): Card[] => [
-    card('#f3e6c8', all.map(([x, y, h]) => box(x, y, 0.014, h)), lift),
-    glows('#ffd37a', all.map(([x, y, h]) => flame(x, y + h + 0.002, 0.034)), lift + 0.004, [all.reduce((sum, c) => sum + c[0], 0) / all.length, all[0][1] + all[0][2] + 0.02, wide, much], { always: true, part: 'candle' }),
-  ];
-  const drapes = (x: number, wide: number, low: number, top: number, colour: string, lift: number, far = 0.05): Card[] => {
-    const all = [curtain(x - wide / 2, wide * 0.36, low, top), curtain(x + wide / 2, -wide * 0.36, low, top)];
-    return [card(colour, all.map((c) => c.cloth), lift, far), card(shift(colour, -0.07), all.flatMap((c) => c.folds), lift + 0.004, far)];
-  };
-  /** Bookcases full of books, all on the same few cards: left, foot, right, top, and how many shelves. */
-  const books = (cases: [number, number, number, number, number][], lift: number, wood: string, far = 0.08, colours = ['#a8402f', '#2f5f73', '#c99a45', '#58734c']): Card[] => {
-    const all: Ring[][] = colours.map(() => []);
-    for (const [l, y, r, top, shelves] of cases) for (let s = 0, h = (top - y) / shelves; s < shelves; s++)
-      for (let x = l + 0.02; x < r - 0.034; ) {
-        const w = between(d, 0.014, 0.027);
-        const tall = h * between(d, 0.52, 0.8);
-        if (d() < 0.06) x += between(d, 0.01, 0.03); // a gap: somebody is reading it
-        else all[Math.floor(d() * colours.length)].push(rect(x, y + s * h + 0.012, x + w - 0.0025, y + s * h + 0.012 + tall));
-        x += w;
-      }
-    return [
-      card(shift(wood, -0.12), cases.map(([l, y, r, top]) => rect(l, y, r, top)), lift, far),
-      ...all.map((shapes, n) => card(colours[n], shapes, lift + 0.008 + n * 0.002, far)),
-      card(wood, cases.flatMap(([l, y, r, top, shelves]) => { const h = (top - y) / shelves; return [{ ring: rect(l - 0.012, y, r + 0.012, top + 0.02), holes: many(shelves, (s) => rect(l + 0.014, y + s * h + 0.012, r - 0.014, y + (s + 1) * h - 0.004)) }, rect(l - 0.024, top + 0.018, r + 0.024, top + 0.04)]; }), lift + 0.022, far),
-    ];
-  };
-  /** A lamp on a chain, or on a foot: the shade shines. */
-  const shade = (x: number, y: number, wide: number, colour: string, lift: number, shine = 0.6): Card => glows(colour, [turned(x, y, [[wide / 2, 0], [wide * 0.24, wide * 0.56]])], lift, [x, y, shine]);
-  const plant = (x: number, y: number, size: number, lift: number, pot = '#b0603c'): Card[] => [
-    card('#3f6f4a', many(9, (_, t) => leaf(x, y + size * 0.3, size * between(d, 0.55, 0.8), Math.PI * (0.04 + 0.92 * t))), lift, 0, { move: { how: 'rock', far: 0.02, takes: 5, about: [x, y] }, part: `plant${x}` }),
-    card(pot, [turned(x, y, [[size * 0.13, 0], [size * 0.18, size * 0.27], [size * 0.21, size * 0.27], [size * 0.21, size * 0.33]])], lift + 0.01, 0, { part: `plant${x}` }),
-  ];
-  /** An armchair, from the front. */
-  const armchair = (x: number, size: number, colour: string, lift: number): Card[] => {
-    const at = (shape: Ring) => moved(shape, x, 0, size);
-    return [
-      card(shift(colour, -0.06), [at(soft([[-0.36, 0.1], [-0.4, 0.6], [-0.3, 0.98], [0, 1.06], [0.3, 0.98], [0.4, 0.6], [0.36, 0.1]]))], lift, 0, { part: 'chair' }),
-      card(colour, [at(rect(-0.36, 0.1, 0.36, 0.32)), ...[-1, 1].map((s) => at(soft([[s * 0.32, 0.1], [s * 0.3, 0.5], [s * 0.4, 0.6], [s * 0.52, 0.5], [s * 0.5, 0.1]])))], lift + 0.022, 0, { part: 'chair' }),
-      card(shift(colour, 0.06), [at(soft([[-0.29, 0.31], [-0.28, 0.42], [0, 0.45], [0.28, 0.42], [0.29, 0.31]]))], lift + 0.014, 0, { part: 'chair' }),
-      card('#4a2e20', [-0.4, 0.4].map((a) => at(box(a, 0, 0.07, 0.11))), lift + 0.012, 0, { part: 'chair' }),
-    ];
-  };
-  /** A trunk with straps and a lock. */
-  const trunk = (x: number, y: number, wide: number, tall: number, colour: string, lift: number): Card[] => [
-    card(colour, [rect(x - wide / 2, y, x + wide / 2, y + tall * 0.62), soft([[x - wide / 2, y + tall * 0.6], [x - wide / 2, y + tall * 0.84], [x - wide * 0.3, y + tall], [x + wide * 0.3, y + tall], [x + wide / 2, y + tall * 0.84], [x + wide / 2, y + tall * 0.6]], 4)], lift, 0, { part: `trunk${x}` }),
-    card('#4a3226', [box(x, y + tall * 0.58, wide * 1.03, tall * 0.07), box(x - wide * 0.32, y, wide * 0.07, tall * 0.97), box(x + wide * 0.32, y, wide * 0.07, tall * 0.97)], lift + 0.008, 0, { part: `trunk${x}` }),
-    card('#d3a243', [box(x, y + tall * 0.47, wide * 0.1, tall * 0.2)], lift + 0.016, 0, { part: `trunk${x}` }),
-  ];
-  const row = (z: number, far: number, tall: number, taken?: [number, number][]): Row => ({ z, on: () => 0, far, tall, taken });
-  /** The three strips where the story goes, with the sides kept free for the wings. */
-  const rows = (side = 0.7, air = 0.66): Setting['rows'] => ({ back: row(-0.3, 0.12, 0.24, [[-1, -side], [side, 1]]), middle: row(-0.02, 0.05, 0.3, [[-1, -side], [side, 1]]), front: row(0.28, 0, 0.36), air: { ...row(-0.32, 0.1, 0.22), on: () => air } });
-  const floor = (colour: string, drawn?: Scene['ground']['drawn']): Scene['ground'] => ({ colour: mood.tone(colour).top, far: mood.tone(shift(colour, -0.06), 0.2).top, drawn });
-  const burning = (at: [number, number, number], much = 1, colour = '#ffa552'): Scene['fire'] => ({ at, colour, much: much * (0.7 + 1.1 * mood.dark) });
-  return { d, mood, abed: making.abed, lit, card, glows, outside, wall, panelling, pictures, fire, candles, drapes, books, shade, plant, armchair, trunk, rows, row, floor, burning };
-};
-type Tools = ReturnType<typeof tools>;
-
-/** The same room seen in a mirror: half of all books get it that way round. */
-function mirrored(s: Setting): Setting {
-  const turn = (r?: Row): Row | undefined => r && { ...r, on: (x) => r.on(-x), taken: r.taken?.map(([a, b]) => [-b, -a]) };
-  return {
-    ...s,
-    layers: s.layers.map((l) => ({
-      ...l,
-      cards: l.cards.map((c) => ({
-        ...c,
-        shapes: c.shapes.map(({ ring, holes }) => ({ ring: mirror(ring), holes: holes?.map(mirror) })),
-        ...(c.shine && { shine: { ...c.shine, at: [-c.shine.at[0], c.shine.at[1]] as [number, number] } }),
-        ...(c.move?.about && { move: { ...c.move, about: [-c.move.about[0], c.move.about[1]] as [number, number] } }),
-      })),
-    })),
-    rows: { back: turn(s.rows.back), middle: turn(s.rows.middle)!, front: turn(s.rows.front)!, air: turn(s.rows.air) },
-    fire: s.fire && { ...s.fire, at: [-s.fire.at[0], s.fire.at[1], s.fire.at[2]] },
-  };
-}
-/** On the floor, in the light of the room. */
-const rug = ({ mood }: Tools, colour: string, edge: string, shape: Omit<Rug, 'colour' | 'edge'>): Rug => ({ colour: mood.bare(colour, 0.05).top, edge: mood.bare(edge, 0.05).top, ...shape });
-
-const room = (when: string, make: (k: Tools) => Setting): Place => ({ when, inside: true, make: (making) => (making.d() < 0.5 ? make(tools(making)) : mirrored(make(tools(making)))) });
+import type { Ring } from '../cut';
+import type { Card } from '../scene';
+import { HALF, sheet, type Place } from './common';
+import { many, pick, rect, mirror, both, moved, flow, soft, turned, ribbon, bounds, grown, within, frame, pointed, around, band, gate, bows, curtain, flame, frond, leaf, painted, arched, blocksAround, strips, stand, room, type Point, type Shape, type High, type Rect, type Tools, type Painting } from './room';
 
 // ---- The rooms ----
 
+/** The hearth of a good room, seen from the front: tiles, a mantelpiece, a fender of brass, and a fire. */
+const hearth = (k: Tools, x: number, stone: string, tiles: string, wood: string, lift = 0): Card[] => {
+  const { card } = k;
+  const hole = arch(x, 0.006, 0.24, 0.235, 14);
+  return [
+    card('#211819', [box(x, 0, 0.28, 0.26)], lift), card('#3f2c2a', many(12, (n) => box(x - 0.1 + (n % 4) * 0.062 + (Math.floor(n / 4) % 2) * 0.03, 0.03 + Math.floor(n / 4) * 0.062, 0.054, 0.052)).map((r) => within(r, [x - 0.12, 0, x + 0.12, 1])), lift + 0.004, 0, { thick: 0.003 }),
+    ...k.fire(x, 0.04, 0.2, 0.17, lift + 0.012),
+    card('#5a3826', [ribbon([[x - 0.1, 0.04], [x + 0.08, 0.055]], 0.028), ribbon([[x - 0.08, 0.06], [x + 0.1, 0.034]], 0.028)], lift + 0.034), card('#c99a6a', [circle(x - 0.1, 0.04, 0.012, 10), circle(x + 0.1, 0.034, 0.012, 10)], lift + 0.04),
+    card(tiles, [{ ring: box(x, 0, 0.35, 0.3), holes: [hole] }], lift + 0.036), card(shift(tiles, 0.16), both(many(4, (n) => star(0.149, 0.045 + n * 0.066, 0.02, 4, 0.45))).map((r) => moved(r, x, 0)), lift + 0.042, 0, { thick: 0.003 }),
+    card('#c9973f', [ribbon([...hole.slice(1), hole[0]], 0.012)], lift + 0.043),
+    card(stone, [{ ring: [[x - 0.25, 0], [x + 0.25, 0], [x + 0.25, 0.34], [x - 0.25, 0.34]], holes: [box(x, 0.002, 0.33, 0.276)] }], lift + 0.05), card(shift(stone, -0.07), [...[-1, 1].flatMap((q) => [box(x + q * 0.207, 0.05, 0.036, 0.2), box(x + q * 0.207, 0, 0.09, 0.028)]), box(x, 0.292, 0.2, 0.034)], lift + 0.057), card(shift(stone, 0.05), [...[-1, 1].flatMap((q) => [box(x + q * 0.207, 0.06, 0.02, 0.18), circle(x + q * 0.207, 0.31, 0.017, 14)]), turned(x, 0.297, [[0.001, 0], [0.05, 0.012], [0.001, 0.024]])], lift + 0.063, 0, { thick: 0.004 }),
+    card(wood, [box(x, 0.34, 0.6, 0.024), box(x, 0.326, 0.55, 0.016)], lift + 0.068), card(shift(wood, 0.08), [box(x, 0.355, 0.6, 0.008)], lift + 0.075),
+    // The fender, and what one needs to keep a fire going.
+    card('#d3a13a', [box(x, 0.026, 0.4, 0.008), box(x, 0, 0.4, 0.007), ...many(13, (_, t) => box(x - 0.19 + 0.38 * t, 0, 0.0055, 0.03)), ...[-1, 1].map((q) => turned(x + q * 0.2, 0, [[0.011, 0], [0.006, 0.02], [0.013, 0.042], [0.001, 0.056]]))], lift + 0.082),
+  ];
+};
+
 const parlour = room('in a living room or sitting room, by the fire at home', (k) => {
   const { d, card } = k;
-  const [paper, cloth, seat] = pick(d, [['#7f9c86', '#b5533a', '#a8432f'], ['#a65a4e', '#e0c48c', '#3f6a6b'], ['#557a87', '#d9a04e', '#b5533a'], ['#c9a25c', '#4f7468', '#8a3b3a']] as const);
-  const wood = '#8a5534';
-  const window = box(0.42, 0.36, 0.34, 0.5);
+  const [paper, cloth, seat, dado, carpet] = pick(d, [['#6f9483', '#b5533a', '#a8432f', '#e6d7b8', '#8f3b34'], ['#a2574c', '#d9b36c', '#3f6a6b', '#e9d8b4', '#2f5563'], ['#4f7688', '#d9a04e', '#b5533a', '#e6d7b8', '#8f3b34'], ['#c69a50', '#4f7468', '#8a3b3a', '#efe0bd', '#3f6256']] as const);
+  const wood = '#7d4a2e';
+  const gold = '#cf9f45';
+  const window = box(-0.5, 0.4, 0.3, 0.46);
+  const mirror = arch(0, 0.45, 0.29, 0.36, 18);
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[0.35, 0.72], [0.48, 0.74]], from: 0.4 })),
+      stand(-0.6, k.outside({ sun: [[-0.55, 0.74], [-0.45, 0.76]], from: 0.44 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.08, colour: paper, holes: [window], from: 0.26, edge: '#efe2c6' }),
-        ...k.panelling(0.27, '#e6d7b8'),
-        card('#f3e8d0', [frame(window)], 0.026),
-        ...k.drapes(0.42, 0.56, 0.12, 0.94, cloth, 0.04),
-        card(shift(cloth, 0.05), [bows(0.12, 0.72, 0.89, 0.965, 7, 0.028)], 0.06),
-        ...k.pictures([[-0.42, 0.58, 0.24, 0.18], [-0.76, 0.6, 0.11, 0.16], [-0.08, 0.6, 0.1, 0.15]], '#c99a45', 0.03),
+        ...k.wall({ high: 1.08, colour: paper, holes: [window], from: 0.29, edge: '#efe2c6', pattern: pick(d, ['damask', 'leaves', 'ogee']) }),
+        ...k.panelling(0.27, dado),
+        card('#f3e8d0', [frame(window, 2, 3), box(-0.5, 0.36, 0.4, 0.024)], 0.026),
+        ...k.drapes(-0.5, 0.54, 0.1, 0.94, cloth, 0.04),
+        card(shift(cloth, 0.04), [bows(-0.79, -0.21, 0.885, 0.965, 6, 0.034)], 0.06), card(gold, [ribbon(line(60, (t) => [-0.79 + 0.58 * t, 0.887 - 0.034 * Math.abs(Math.sin(t * 6 * Math.PI))] as [number, number]), 0.009), ...many(7, (n) => turned(-0.79 + (n * 0.58) / 6, 0.855, [[0.009, 0], [0.005, 0.02], [0.001, 0.032]])), box(-0.5, 0.96, 0.6, 0.016)], 0.067),
+        // Over the mantelpiece hangs the great looking glass, between two lamps.
+        card('#a9c3c4', [mirror], 0.02, 0.1), card('#cfdedb', [within([[-0.16, 0.5], [-0.1, 0.45], [0.16, 0.74], [0.16, 0.82], [0.1, 0.82]], [-0.142, 0.46, 0.142, 0.74]), within([[-0.02, 0.45], [0.02, 0.45], [0.16, 0.6], [0.16, 0.64]], [-0.142, 0.46, 0.142, 0.74])], 0.024, 0.1, { thick: 0.003 }),
+        card(gold, [{ ring: grown(mirror, 0.028), holes: [mirror] }, turned(0, 0.815, [[0.06, 0], [0.045, 0.035], [0.018, 0.05], [0.001, 0.075]], 1, 3), ...both([leaf(0.02, 0.83, 0.1, 0.25, 0.3), leaf(0.02, 0.83, 0.075, 0.75, 0.3)])], 0.032, 0.04), card(shift(gold, -0.13), [{ ring: grown(mirror, 0.013), holes: [grown(mirror, 0.004)] }], 0.039, 0.04, { thick: 0.003 }),
+        ...k.sconces([[-0.225, 0.62], [0.225, 0.62]], 0.03, 0.095),
+        ...k.pictures([[0.42, 0.64, 0.14, 0.19], [0.64, 0.7, 0.2, 0.14], [0.64, 0.5, 0.17, 0.12], [0.84, 0.62, 0.11, 0.15]], gold, 0.03),
       ]),
       stand(-0.4, [
-        card('#241a1c', [box(-0.42, 0, 0.3, 0.27)], 0),
-        ...k.fire(-0.42, 0.035, 0.2, 0.17, 0.01),
-        card('#5a3826', [ribbon([[-0.52, 0.035], [-0.34, 0.05]], 0.026), ribbon([[-0.5, 0.055], [-0.32, 0.03]], 0.026)], 0.03),
-        card('#d8c7a6', [{ ring: box(-0.42, 0, 0.46, 0.33), holes: [arch(-0.42, 0.006, 0.26, 0.25)] }], 0.036),
-        card('#b9a27c', [box(-0.62, 0.02, 0.03, 0.26), box(-0.22, 0.02, 0.03, 0.26), box(-0.42, 0.275, 0.3, 0.028)], 0.046),
-        card(wood, [box(-0.42, 0.33, 0.54, 0.028), box(-0.42, 0.318, 0.5, 0.014)], 0.058),
-        ...k.candles([[-0.62, 0.36, 0.07], [-0.57, 0.36, 0.05]], 0.066),
-        card('#c99a45', [turned(-0.42, 0.358, [[0.05, 0], [0.05, 0.014], [0.036, 0.02], [0.038, 0.05], [0.001, 0.09]], 1, 3)], 0.066),
-        card('#fbf3dd', [circle(-0.42, 0.405, 0.021, 18)], 0.076),
+        ...hearth(k, 0, '#e3d3b2', shift(paper, -0.1), wood),
+        ...k.candles([[-0.24, 0.363, 0.075], [-0.2, 0.363, 0.055], [0.22, 0.363, 0.065]], 0.076),
+        ...k.piece('mantel', 0, 0.363, 1, [
+          [gold, 0.076, [turned(0, 0, [[0.052, 0], [0.052, 0.014], [0.038, 0.02], [0.04, 0.055], [0.02, 0.078], [0.001, 0.096]], 1, 2)]], ['#fbf3dd', 0.082, [circle(0, 0.046, 0.022, 18)]], ['#3a2a28', 0.087, [ribbon([[0, 0.046], [0, 0.062]], 0.004), ribbon([[0, 0.046], [0.011, 0.04]], 0.004)]],
+          ['#5b8a55', 0.074, many(5, (_, t) => frond(-0.13, 0.05, 0.075, Math.PI * (0.18 + 0.64 * t), 0.24, 0.2))], ['#c9707a', 0.08, many(5, (_, t) => circle(-0.13 + 0.062 * Math.cos(Math.PI * (0.12 + 0.76 * t)), 0.06 + 0.055 * Math.sin(Math.PI * (0.12 + 0.76 * t)), 0.014, 10))], ['#3d6f8e', 0.084, [turned(-0.13, 0, [[0.018, 0], [0.03, 0.022], [0.026, 0.045], [0.014, 0.056], [0.02, 0.066]], 1, 2)]],
+          ['#3d6f8e', 0.078, [turned(0.12, 0, [[0.018, 0], [0.03, 0.02], [0.028, 0.044], [0.016, 0.056], [0.016, 0.062]], 1, 2)]], ['#f3ead6', 0.084, [star(0.12, 0.031, 0.013, 6, 0.45)]], [gold, 0.083, [turned(0.12, 0.06, [[0.018, 0], [0.014, 0.012], [0.001, 0.02]])]],
+        ]),
+      ]),
+      stand(-0.33, [
+        // A low case with books under the pictures.
+        ...k.books([[0.36, 0.01, 0.68, 0.3, 2]], 0.0, wood, 0.04),
+        ...k.piece('flowers', 0.44, 0.34, 1, [['#4f7447', 0.02, many(7, (_, t) => frond(0, 0.07, 0.11, Math.PI * (0.12 + 0.76 * t), 0.22, 0.15))], ['#f0d9a0', 0.026, many(6, (_, t) => circle(0.1 * Math.cos(Math.PI * (0.1 + 0.8 * t)), 0.085 + (0.06 + (Math.round(t * 5) % 2) * 0.035) * Math.sin(Math.PI * (0.1 + 0.8 * t)), 0.02, 10))], ['#c4573a', 0.031, [...many(6, (_, t) => circle(0.1 * Math.cos(Math.PI * (0.1 + 0.8 * t)), 0.085 + (0.06 + (Math.round(t * 5) % 2) * 0.035) * Math.sin(Math.PI * (0.1 + 0.8 * t)), 0.008, 8)), circle(-0.03, 0.1, 0.018, 10), circle(0.045, 0.105, 0.018, 10)]], [shift(cloth, 0.02), 0.034, [turned(0, 0, [[0.025, 0], [0.046, 0.03], [0.04, 0.062], [0.024, 0.08], [0.03, 0.09]], 1, 2)]]]),
       ]),
       stand(-0.22, [
         // The tall clock ticks on one side, the lamp stands on the other.
-        card(shift(wood, -0.08), [turned(-0.8, 0, [[0.085, 0], [0.085, 0.07], [0.062, 0.09], [0.062, 0.36], [0.085, 0.38], [0.085, 0.54], [0.05, 0.57], [0.02, 0.62], [0.001, 0.63]])], 0.01, 0, { part: 'clock' }),
-        card('#2a1c1a', [box(-0.8, 0.12, 0.08, 0.22)], 0.018, 0, { part: 'clock' }),
-        card('#d9ab4e', [box(-0.8, 0.2, 0.006, 0.13), circle(-0.8, 0.195, 0.022, 16)], 0.026, 0, { part: 'clock', move: { how: 'rock', far: 0.13, takes: 2, about: [-0.8, 0.34] } }),
-        card('#fbf0d4', [circle(-0.8, 0.46, 0.06, 26)], 0.02, 0, { part: 'clock' }),
-        card('#2a1c1a', [ribbon([[-0.8, 0.46], [-0.77, 0.485]], 0.008), ribbon([[-0.8, 0.46], [-0.81, 0.505]], 0.007)], 0.028, 0, { part: 'clock' }),
-        card('#4a2e20', [turned(0.78, 0, [[0.07, 0], [0.06, 0.016], [0.012, 0.03], [0.009, 0.42]])], 0.012, 0, { part: 'lamp' }),
-        k.shade(0.78, 0.4, 0.24, '#ffd98f', 0.024, 1),
+        card(shift(wood, -0.05), [turned(-0.82, 0, [[0.09, 0], [0.09, 0.07], [0.066, 0.09], [0.066, 0.38], [0.09, 0.4], [0.09, 0.57], [0.1, 0.58], [0.1, 0.6], [0.05, 0.63], [0.024, 0.66], [0.001, 0.68]])], 0.01, 0, { part: 'clock' }), card(shift(wood, 0.07), [{ ring: box(-0.82, 0.1, 0.108, 0.27), holes: [box(-0.82, 0.12, 0.076, 0.23)] }, box(-0.82, 0.012, 0.14, 0.045), circle(-0.82, 0.645, 0.014, 10)], 0.024, 0, { part: 'clock' }),
+        card('#2a1c1a', [box(-0.82, 0.115, 0.084, 0.24)], 0.017, 0, { part: 'clock' }),
+        card('#dcae4c', [box(-0.82, 0.21, 0.006, 0.14), circle(-0.82, 0.2, 0.025, 16)], 0.022, 0, { part: 'clock', move: { how: 'rock', far: 0.13, takes: 2, about: [-0.82, 0.35] } }),
+        card(gold, [circle(-0.82, 0.486, 0.072, 26)], 0.018, 0, { part: 'clock' }), card('#fbf0d4', [circle(-0.82, 0.486, 0.06, 26)], 0.024, 0, { part: 'clock' }), card('#2a1c1a', [ribbon([[-0.82, 0.486], [-0.79, 0.512]], 0.008), ribbon([[-0.82, 0.486], [-0.83, 0.532]], 0.007), ...many(12, (n) => circle(-0.82 + 0.049 * Math.cos((n * Math.PI) / 6), 0.486 + 0.049 * Math.sin((n * Math.PI) / 6), 0.0035, 6))], 0.03, 0, { part: 'clock', thick: 0.004 }),
+        card('#5a3826', [turned(0.8, 0, [[0.075, 0], [0.066, 0.018], [0.014, 0.034], [0.018, 0.12], [0.009, 0.16], [0.009, 0.46]])], 0.012, 0, { part: 'lamp' }), card(gold, [turned(0.8, 0.13, [[0.018, 0], [0.018, 0.012]]), turned(0.8, 0.4, [[0.016, 0], [0.016, 0.01]])], 0.02, 0, { part: 'lamp' }),
+        k.shade(0.8, 0.44, 0.25, '#ffd98f', 0.026, 1.05), card(cloth, [bows(0.677, 0.923, 0.432, 0.452, 9, 0.014)], 0.033, 0, { part: 'lamp' }),
         // The cat has the best place.
-        card('#33292c', [soft([[-0.2, 0], [-0.215, 0.045], [-0.18, 0.1], [-0.165, 0.125], [-0.135, 0.125], [-0.12, 0.1], [-0.085, 0.045], [-0.1, 0]], 4), circle(-0.15, 0.14, 0.032, 16), [[-0.18, 0.15], [-0.176, 0.19], [-0.155, 0.168]], [[-0.12, 0.15], [-0.124, 0.19], [-0.145, 0.168]]], 0.02, 0, { part: 'cat' }),
-        card('#33292c', [ribbon(flow([[-0.1, 0.014], [-0.05, 0.012], [-0.03, 0.05], [-0.045, 0.09]], 6), 0.018, 0.01)], 0.016, 0, { part: 'cat', move: { how: 'rock', far: 0.16, takes: 2.8, about: [-0.1, 0.014] } }),
+        ...k.piece('cat', 0.2, 0, 1.05, [
+          ['#3a2f34', 0.018, [soft([[-0.055, 0], [-0.068, 0.045], [-0.04, 0.1], [-0.02, 0.13], [0.02, 0.13], [0.04, 0.1], [0.068, 0.045], [0.055, 0]], 4), circle(0, 0.142, 0.034, 18, 0.9), [[-0.031, 0.152], [-0.03, 0.196], [-0.006, 0.172]], [[0.031, 0.152], [0.03, 0.196], [0.006, 0.172]]]],
+          ['#57484c', 0.024, [ribbon(flow([[-0.02, 0.112], [-0.034, 0.07], [-0.03, 0.02]], 4), 0.006), ribbon(flow([[0.02, 0.112], [0.034, 0.07], [0.03, 0.02]], 4), 0.006), [[-0.025, 0.16], [-0.025, 0.182], [-0.013, 0.17]], [[0.025, 0.16], [0.025, 0.182], [0.013, 0.17]]]], [shift(cloth, 0.05), 0.026, [box(0, 0.108, 0.054, 0.01)]],
+        ]),
+        card('#3a2f34', [ribbon(flow([[0.25, 0.014], [0.31, 0.01], [0.335, 0.05], [0.315, 0.09]], 6), 0.019, 0.01)], 0.014, 0, { part: 'cat', move: { how: 'rock', far: 0.16, takes: 2.8, about: [0.25, 0.014] } }),
       ]),
       stand(0.42, [
-        ...k.armchair(0.73, 0.31, seat, 0.01),
-        ...([
-          [shift(wood, -0.03), 0.01, [turned(0, 0, [[0.09, 0], [0.065, 0.02], [0.016, 0.04], [0.024, 0.1], [0.012, 0.17]], 1, 3), box(0, 0.168, 0.3, 0.02)]],
-          ['#f6ecd6', 0.018, [turned(-0.02, 0.188, [[0.038, 0], [0.058, 0.04], [0.044, 0.08], [0.016, 0.088], [0.01, 0.104], [0.001, 0.11]], 1, 3), ribbon(flow([[0.028, 0.215], [0.06, 0.235], [0.072, 0.272]], 4), 0.018, 0.011), { ring: circle(-0.076, 0.232, 0.03, 16), holes: [circle(-0.076, 0.232, 0.017, 16)] }, turned(0.108, 0.188, [[0.014, 0], [0.026, 0.018], [0.028, 0.034]])]],
-          [cloth, 0.026, [box(-0.02, 0.22, 0.106, 0.014)]],
-        ] as [string, number, Shape[]][]).map(([colour, lift, shapes]) => card(colour, shapes.map((s): Outline => { const o = 'ring' in s ? s : { ring: s }; return { ring: moved(o.ring, -0.75, 0), holes: o.holes?.map((h) => moved(h, -0.75, 0)) }; }), lift, 0, { part: 'tea' })),
+        ...k.armchair(0.74, 0.33, seat, 0.006),
+        // Tea for whoever comes.
+        ...k.piece('tea', -0.76, 0, 1, [
+          [shift(wood, 0.02), 0.01, [turned(0, 0, [[0.095, 0], [0.07, 0.02], [0.016, 0.04], [0.026, 0.1], [0.013, 0.17]], 1, 3)]], ['#f3e6c8', 0.019, [bows(-0.165, 0.165, 0.158, 0.19, 9, 0.02)]], [cloth, 0.025, [ribbon(line(54, (t) => [-0.165 + 0.33 * t, 0.163 - 0.02 * Math.abs(Math.sin(t * 9 * Math.PI))] as [number, number]), 0.005)]],
+          ['#5f8fae', 0.026, [turned(-0.02, 0.19, [[0.036, 0], [0.058, 0.036], [0.048, 0.074], [0.03, 0.086], [0.012, 0.09], [0.008, 0.1], [0.012, 0.108], [0.001, 0.116]], 1, 3), ribbon(flow([[0.028, 0.215], [0.066, 0.23], [0.076, 0.262], [0.09, 0.272]], 4), 0.02, 0.01), { ring: circle(-0.078, 0.234, 0.031, 16), holes: [circle(-0.078, 0.234, 0.019, 16)] }]],
+          ['#f7efdc', 0.033, [box(-0.02, 0.228, 0.112, 0.01), ...many(5, (n) => circle(-0.062 + n * 0.021, 0.216, 0.006, 8)), turned(0.118, 0.194, [[0.012, 0], [0.026, 0.018], [0.029, 0.036]]), box(0.118, 0.19, 0.075, 0.005)]], ['#c4573a', 0.038, [box(0.118, 0.214, 0.056, 0.006)]],
+        ]),
+      ]),
+      stand(0.56, [
+        // A basket with wool, right in front.
+        ...k.piece('wool', -0.83, 0, 1, [['#c4573a', 0.006, [circle(-0.035, 0.07, 0.036, 18)]], ['#3d6f8e', 0.009, [circle(0.036, 0.068, 0.034, 18)]], ['#dfae3d', 0.012, [circle(0.002, 0.086, 0.032, 18)]], ['#f3e6c8', 0.017, [ribbon(flow([[-0.022, 0.076], [0, 0.098], [0.026, 0.086]], 3), 0.004), ribbon(flow([[-0.026, 0.088], [-0.004, 0.11], [0.02, 0.104]], 3), 0.004), ribbon([[-0.06, 0.15], [0.03, 0.06]], 0.006), ribbon([[0.066, 0.145], [-0.01, 0.06]], 0.006)]], ['#a8784c', 0.022, [turned(0, 0, [[0.06, 0], [0.08, 0.066]])]], ['#cf9f45', 0.028, [...many(3, (r) => many(6, (n) => box(-0.055 + n * 0.022 + (r % 2) * 0.011, 0.008 + r * 0.018, 0.015, 0.009))).flat(), box(0, 0.06, 0.168, 0.01)]]]),
       ]),
     ],
-    ground: { ...k.floor('#a8754a', 'boards'), rug: rug(k, '#8f3b34', '#e0c48f', { wide: 0.62, deep: 0.62, round: true }) },
-    rows: { ...k.rows(0.66), back: k.row(-0.3, 0.12, 0.24, [[-1, -0.02], [0.62, 1]]), front: k.row(0.26, 0, 0.36, [[0.56, 1], [-1, -0.62]]) },
-    fire: k.burning([-0.36, 0.3, 0.06], 1.3),
+    ground: k.ground('#9a6540', 'herring', { on: [...k.sunlit(window), ...k.persian({ at: 0.13, wide: 0.6, deep: 0.33, field: carpet, border: shift(carpet, -0.09), accent: '#cf9f45' })] }),
+    rows: { ...k.rows(0.66), back: k.row(-0.3, 0.12, 0.24, [[-1, -0.7], [-0.27, 0.27], [0.7, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.2, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[0.57, 1], [-0.17, 0.17], [-1, -0.6]]) },
+    fire: k.burning([0, 0.28, 0.02], 1.2),
   };
 });
 
+/** A globe on its foot, with a ring of brass. */
+const globe = (k: Tools, x: number, y: number, r: number, foot: string, lift: number, sea = '#4d8a92', on = 0): Card[] => k.piece('globe', x, y, r, [
+  [foot, lift, [turned(0, (on - y) / r, [[0.62, 0], [0.5, 0.14], [0.12, 0.26], [0.14, ((y - on) / r) * 0.45], [0.08, (y - on) / r - 1.1]], 1, 2)]], [sea, lift + 0.01, [circle(0, 0, 0.92, 30)]],
+  [shift(sea, 0.07), lift + 0.013, [ribbon(flow([[-0.9, 0.12], [0, -0.06], [0.9, 0.12]], 5), 0.035), ribbon(flow([[-0.1, 0.9], [-0.32, 0], [-0.1, -0.9]], 5), 0.035), ribbon(flow([[0.25, 0.87], [0.42, 0], [0.25, -0.87]], 5), 0.035)]],
+  ['#dcb968', lift + 0.016, [soft([[-0.72, 0.36], [-0.42, 0.66], [-0.05, 0.5], [-0.22, 0.22], [-0.3, 0.02], [-0.6, 0.12]]), soft([[-0.28, -0.02], [0, -0.1], [0.02, -0.4], [-0.18, -0.72], [-0.34, -0.38]]), soft([[0.3, 0.6], [0.66, 0.44], [0.78, 0.1], [0.5, 0.1], [0.36, -0.3], [0.24, 0.05], [0.12, 0.3]])]],
+  ['#cf9f45', lift + 0.022, [{ ring: circle(0, 0, 1.14, 32), holes: [circle(0, 0, 1.02, 32)] }, circle(0.4, 1.06, 0.09, 8), circle(-0.4, -1.06, 0.09, 8), turned(0, -1.3, [[0.18, 0], [0.1, 0.2]])]],
+]);
+
 const library = room('in a library or a study full of books', (k) => {
   const { d, card } = k;
-  const [paper, wood] = pick(d, [['#3f5a4c', '#8a5330'], ['#5a3340', '#7a4a2e'], ['#35505f', '#94603a']] as const);
-  const window = arch(0, 0.42, 0.34, 0.56, 16);
+  const [paper, wood, cloth, carpet] = pick(d, [['#3f5a4c', '#8a5330', '#a8432f', '#7f2f2c'], ['#5a3340', '#7a4a2e', '#3d6f6b', '#2f4f66'], ['#35505f', '#94603a', '#a8432f', '#86382f']] as const);
+  const gold = '#cf9f45';
+  const window = arch(0, 0.44, 0.34, 0.54, 16);
   const ladder = (x: number, lean: number, high: number): Shape[] => [ribbon([[x, 0], [x + lean, high]], 0.017), ribbon([[x + 0.12, 0], [x + 0.1 + lean, high]], 0.017), ...many(9, (n) => { const t = (n + 0.7) / 9.4; return ribbon([[x + lean * t, high * t], [x + 0.12 + (lean - 0.02) * t, high * t]], 0.012); })];
-  const globe: Point = [0.78, 0.21];
+  /** Somebody wise, of plaster. */
+  const bust = (x: number, y: number, s: number): Ring[] => [turned(x, y, [[0.2, 0], [0.2, 0.05], [0.1, 0.1], [0.12, 0.16], [0.36, 0.22], [0.34, 0.36], [0.09, 0.46], [0.08, 0.54]], s, 2), soft([[x - 0.17 * s, y + 0.72 * s], [x - 0.12 * s, y + 0.5 * s], [x, y + 0.45 * s], [x + 0.12 * s, y + 0.5 * s], [x + 0.17 * s, y + 0.72 * s], [x + 0.13 * s, y + 0.9 * s], [x, y + 0.96 * s], [x - 0.13 * s, y + 0.9 * s]], 3)];
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[-0.08, 0.78], [0.08, 0.76]], from: 0.46 })),
+      stand(-0.6, k.outside({ sun: [[-0.08, 0.8], [0.08, 0.78]], from: 0.48 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.16, colour: paper, holes: [window], edge: wood, pattern: 'none' }),
-        card('#efe2c6', [frame(window, 2, 4)], 0.012),
-        ...k.books([[-0.9, 0.02, -0.25, 1.02, 6], [0.25, 0.02, 0.9, 1.02, 6], [-0.21, 0.02, 0.21, 0.34, 2]], 0.02, wood, 0.12),
+        ...k.wall({ high: 1.2, colour: paper, holes: [window], edge: wood, pattern: 'fleur', from: 0.4 }),
+        card('#efe2c6', [frame(window, 2, 4), box(0, 0.405, 0.42, 0.024)], 0.012),
+        ...k.books([[-0.9, 0.02, -0.26, 1.02, 6], [0.26, 0.02, 0.9, 1.02, 6]], 0.02, wood, 0.12),
+        ...k.drapes(0, 0.46, 0.4, 1.06, cloth, 0.044), card(shift(cloth, 0.05), [bows(-0.235, 0.235, 0.99, 1.09, 5, 0.032)], 0.054), card(gold, [ribbon(line(50, (t) => [-0.235 + 0.47 * t, 0.991 - 0.032 * Math.abs(Math.sin(t * 5 * Math.PI))] as [number, number]), 0.009), box(0, 1.08, 0.5, 0.016)], 0.061),
+        // On top of the cases, up in the dusk: heads of plaster and a jar.
+        card('#e3d8c2', [...bust(-0.58, 1.064, 0.13), ...bust(0.58, 1.064, 0.13)], 0.04, 0.08), card('#5f8fa0', [turned(0.8, 1.064, [[0.024, 0], [0.042, 0.04], [0.018, 0.075], [0.024, 0.09]], 1, 2), turned(-0.8, 1.064, [[0.024, 0], [0.042, 0.04], [0.018, 0.075], [0.024, 0.09]], 1, 2)], 0.04, 0.08),
+        ...k.sconces([[-0.235, 0.66], [0.235, 0.66]], 0.066, 0.085),
       ]),
-      stand(-0.36, [card('#c08a4c', ladder(-0.6, 0.12, 0.9), 0.02, 0.02, { part: 'ladder' })]),
-      stand(-0.22, k.books([[-0.92, 0.02, -0.72, 0.9, 5], [0.72, 0.02, 0.92, 0.9, 5]], 0.01, shift(wood, -0.05), 0.02)),
-      stand(0.08, [
-        card(shift(wood, -0.08), [turned(globe[0], 0, [[0.08, 0], [0.06, 0.02], [0.012, 0.03], [0.012, 0.08]]), { ring: circle(...globe, 0.118, 30), holes: [circle(...globe, 0.105, 30)] }], 0.01, 0, { part: 'globe' }),
-        card('#4d8a92', [circle(...globe, 0.095, 30)], 0.02, 0, { part: 'globe' }),
-        card('#d9b765', [soft([[0.7, 0.24], [0.74, 0.27], [0.78, 0.25], [0.76, 0.21], [0.72, 0.19]]), soft([[0.78, 0.19], [0.82, 0.2], [0.82, 0.15], [0.78, 0.13]]), soft([[0.69, 0.17], [0.73, 0.17], [0.73, 0.13], [0.7, 0.14]])], 0.03, 0, { part: 'globe' }),
+      stand(-0.4, [
+        // A seat in the window, with cushions, and drawers for the maps.
+        card(shift(wood, -0.03), [box(0, 0, 0.46, 0.25)], 0), card(shift(wood, 0.06), [...many(6, (n) => box(-0.146 + (n % 3) * 0.146, 0.03 + Math.floor(n / 3) * 0.1, 0.13, 0.082)), box(0, 0.244, 0.49, 0.018)], 0.008), card(gold, many(6, (n) => box(-0.146 + (n % 3) * 0.146, 0.068 + Math.floor(n / 3) * 0.1, 0.034, 0.009)), 0.015),
+        card(cloth, [soft([[-0.225, 0.262], [-0.23, 0.298], [0, 0.306], [0.23, 0.298], [0.225, 0.262]], 3)], 0.006), card('#dfae3d', [soft([[-0.21, 0.3], [-0.215, 0.38], [-0.16, 0.4], [-0.11, 0.38], [-0.115, 0.3]], 3)], 0.004), card('#5f8fa0', [soft([[0.09, 0.3], [0.1, 0.4], [0.16, 0.385], [0.215, 0.36], [0.2, 0.3]], 3)], 0.003),
       ]),
+      stand(-0.35, [card('#c08a4c', ladder(-0.6, 0.12, 0.92), 0.02, 0.02, { part: 'ladder' })]),
+      stand(-0.31, [
+        // The table where somebody was reading a moment ago.
+        ...k.piece('desk', 0.04, 0, 1, [
+          [shift(wood, -0.06), 0.004, [...[-0.2, 0.2].map((x) => turned(x, 0, [[0.02, 0], [0.012, 0.03], [0.022, 0.09], [0.014, 0.15], [0.024, 0.19]], 1, 2)), rect(-0.2, 0.05, 0.2, 0.066)]], [wood, 0.012, [box(0, 0.17, 0.44, 0.036)]], [shift(wood, 0.08), 0.02, [box(0, 0.203, 0.5, 0.02)]], [gold, 0.018, [circle(-0.1, 0.188, 0.008, 8), circle(0.1, 0.188, 0.008, 8)]],
+          ['#f6ecd4', 0.03, [[[-0.075, 0.224], [-0.095, 0.262], ...flow([[-0.095, 0.262], [-0.05, 0.276], [-0.012, 0.258]], 3), [-0.012, 0.224]], [[0.051, 0.224], [0.071, 0.262], ...flow([[0.071, 0.262], [0.026, 0.276], [-0.012, 0.258]], 3), [-0.012, 0.224]]]], [cloth, 0.026, [[[-0.085, 0.221], [-0.108, 0.262], [0.084, 0.262], [0.061, 0.221]]]], ['#9a8a74', 0.036, many(4, (n) => box(-0.05, 0.234 + n * 0.008, 0.044, 0.0024)).concat(many(4, (n) => box(0.026, 0.234 + n * 0.008, 0.044, 0.0024)))],
+          [gold, 0.028, [turned(0.17, 0.223, [[0.036, 0], [0.03, 0.01], [0.007, 0.018], [0.007, 0.1]])]], ['#2f3a4a', 0.028, [turned(-0.17, 0.223, [[0.02, 0], [0.024, 0.018], [0.01, 0.026], [0.012, 0.032]])]], ['#f3ead6', 0.024, [frond(-0.168, 0.25, 0.11, 1.05, 0.2, -0.1)]],
+        ]),
+        k.glows(k.lit ? '#7fd08f' : '#4a8f62', [soft([[0.13, 0.318], [0.15, 0.354], [0.21, 0.366], [0.27, 0.354], [0.29, 0.318]], 4)], 0.036, [0.21, 0.3, 0.75, 0.5, '#ffdf9a']),
+      ]),
+      stand(-0.2, k.books([[-0.92, 0.02, -0.73, 0.9, 5], [0.73, 0.02, 0.92, 0.9, 5]], 0.01, shift(wood, -0.04), 0.02)),
+      stand(0.05, globe(k, 0.8, 0.31, 0.115, shift(wood, -0.08), 0.01)),
       stand(0.42, [
-        ...k.armchair(0.72, 0.31, '#a8432f', 0.01),
-        ...many(4, (n) => card(['#a8402f', '#2f5f73', '#c99a45', '#58734c'][n], [box(-0.76 + (n % 2) * 0.025, n * 0.036, 0.23 - n * 0.018, 0.034)], 0.01 + n * 0.006, 0, { part: 'pile' })),
-        card('#c99a45', [turned(-0.76, 0.144, [[0.045, 0], [0.04, 0.012], [0.007, 0.02], [0.007, 0.12]])], 0.012, 0, { part: 'lamp' }),
-        k.shade(-0.76, 0.25, 0.17, '#ffd98f', 0.03, 0.9),
+        ...k.armchair(0.74, 0.33, cloth, 0.006),
+        ...k.piece('pile', -0.76, 0, 1, [
+          ...many(5, (n): [string, number, Shape[]] => [['#a8402f', '#2f5f73', '#c99a45', '#58734c', '#6d4a6a'][n], 0.01 + n * 0.004, [box((n % 2) * 0.022 - 0.008, n * 0.034, 0.24 - n * 0.02, 0.032)]]), ['#f3e6c8', 0.032, many(5, (n) => box(0.1 + (n % 2) * 0.012 - n * 0.01, n * 0.034 + 0.006, 0.02, 0.02))], ['#e6c678', 0.036, many(5, (n) => box(-0.07 + n * 0.008, n * 0.034, 0.007, 0.032))],
+          [gold, 0.014, [turned(0, 0.17, [[0.045, 0], [0.04, 0.012], [0.007, 0.02], [0.007, 0.12]])]],
+        ]),
+        k.shade(-0.76, 0.275, 0.18, '#ffd98f', 0.03, 0.9),
       ]),
     ],
-    ground: { ...k.floor('#8f5a38', 'boards'), rug: rug(k, '#2f4f66', '#d9b98a', { wide: 0.6, deep: 0.56 }) },
-    rows: { ...k.rows(0.66), front: k.row(0.26, 0, 0.36, [[0.62, 1], [-1, -0.62]]) },
+    ground: k.ground('#8a5636', 'herring', { on: k.persian({ at: 0.14, wide: 0.6, deep: 0.34, field: carpet, border: '#2f3f52', accent: '#cf9f45' }) }),
+    rows: { ...k.rows(0.66), back: k.row(-0.3, 0.12, 0.24, [[-1, -0.7], [-0.26, 0.3], [0.7, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.16, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[0.57, 1], [-0.14, 0.18], [-1, -0.62]]) },
     falls: 'dust',
-    fire: k.burning([-0.6, 0.45, 0.35], 0.8, '#ffc27a'),
+    fire: k.burning([0.05, 0.42, -0.1], 0.9, '#ffc27a'),
   };
 });
 
 const kitchen = room('in a kitchen, cooking, a baker', (k) => {
   const { d, card } = k;
-  const [paper, tile, wood] = pick(d, [['#e8c98a', '#f4ead2', '#4f7d7b'], ['#8fb5ad', '#f4ead2', '#a8603a'], ['#d99a72', '#f6e6cc', '#4a6b84']] as const);
-  const window = box(0.46, 0.38, 0.3, 0.36);
-  const pan = (x: number, y: number, r: number): Shape[] => [circle(x, y - 0.1 - r, r, 22), box(x, y - 0.11, 0.014, 0.11)];
-  const jar = (x: number, y: number, size: number) => turned(x, y, [[size * 0.3, 0], [size * 0.42, size * 0.2], [size * 0.42, size * 0.6], [size * 0.26, size * 0.78], [size * 0.32, size * 0.8], [size * 0.32, size * 0.95], [0.001, size]]);
+  const [paper, tile, wood, accent] = pick(d, [['#e3bd74', '#f1e6cb', '#4a7a76', '#b5533a'], ['#83aba0', '#f1e6cb', '#a8603a', '#a8432f'], ['#d08d62', '#f3e6cc', '#44657f', '#4f7447']] as const);
+  const [copper, iron, cream, brass] = ['#c4703a', '#34363c', '#f6ecd4', '#cf9f45'];
+  const window = box(-0.55, 0.42, 0.32, 0.38);
+  const pan = (x: number, y: number, r: number): Shape[] => [circle(x, y - 0.075 - r, r, 22), box(x, y - 0.085, 0.013, 0.085), { ring: circle(x, y, 0.009, 8), holes: [circle(x, y, 0.004, 6)] }];
+  const jar = (x: number, y: number, size: number) => turned(x, y, [[size * 0.3, 0], [size * 0.42, size * 0.1], [size * 0.42, size * 0.66], [size * 0.28, size * 0.78]]);
+  const jars = [[0.36, 0.09], [0.43, 0.11], [0.51, 0.085], [0.585, 0.1], [0.665, 0.09]] as const;
+  const plates = [0.375, 0.465, 0.555, 0.645];
+  const hung = [-0.225, -0.15, -0.07, 0.07, 0.145, 0.22];
+  /** Tiles as in Delft: here and there one with a flower. */
+  const tiles = many(30 * 9, (n): Rect => [-0.925 + (n % 30) * 0.0617, 0.03 + Math.floor(n / 30) * 0.062, -0.869 + (n % 30) * 0.0617, 0.086 + Math.floor(n / 30) * 0.062]);
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[0.42, 0.64], [0.52, 0.63]], from: 0.42 })),
+      stand(-0.6, k.outside({ sun: [[-0.6, 0.72], [-0.48, 0.71]], from: 0.46 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.02, colour: paper, holes: [window], from: 0.62, edge: '#f3e8d0' }),
-        card(shift(tile, -0.09), around([[-HALF, 0, HALF, 0.6]], [window]), 0.012, 0.12),
-        card(tile, around(many(30 * 9, (n): Rect => [-0.925 + (n % 30) * 0.0617, 0.03 + Math.floor(n / 30) * 0.062, -0.869 + (n % 30) * 0.0617, 0.086 + Math.floor(n / 30) * 0.062]), [window]), 0.016, 0.12),
-        card('#f8efdb', [frame(window), box(0.46, 0.35, 0.38, 0.022)], 0.026),
-        card('#c9573f', [bows(0.27, 0.65, 0.72, 0.79, 6, 0.022)], 0.045),
-        ...k.plant(0.4, 0.372, 0.11, 0.046),
-        // Shelves with plates and jars.
-        card(shift(wood, -0.04), [rect(-0.12, 0.6, 0.2, 0.618), rect(-0.12, 0.76, 0.2, 0.778), rect(-0.1, 0.57, -0.088, 0.6), rect(0.17, 0.57, 0.182, 0.6)], 0.05, 0.05),
-        card('#fbf5e6', [-0.07, 0.02, 0.11].map((x) => circle(x, 0.818, 0.04, 22)), 0.04, 0.03),
-        card('#5d8fa3', [-0.07, 0.02, 0.11].map((x) => ({ ring: circle(x, 0.818, 0.029, 20), holes: [circle(x, 0.818, 0.022, 20)] })), 0.048, 0.03),
-        card('#a8432f', [jar(-0.08, 0.618, 0.09), jar(0.07, 0.618, 0.1)], 0.042, 0.03),
-        card('#d9a347', [jar(-0.005, 0.618, 0.11), jar(0.145, 0.618, 0.085)], 0.046, 0.03),
+        ...k.wall({ high: 1.06, colour: paper, holes: [window], from: 0.64, edge: '#f3e8d0', pattern: 'sprig', second: shift(paper, -0.07), third: accent }),
+        card(shift(tile, -0.12), around([[-HALF, 0, HALF, 0.6]], [window]), 0.012, 0.12), card(tile, around(tiles, [window]), 0.016, 0.12),
+        card('#5f8fae', tiles.filter((_, n) => (n * 7 + Math.floor(n / 30) * 3) % 13 === 0).map(([l, b]) => star(l + 0.028, b + 0.028, 0.019, 4, 0.5)).filter((r) => around([bounds(r)], [grown(window, 0.03)]).length === 1 && Math.abs(r[0][0]) > 0.02), 0.022, 0.12, { thick: 0.003 }),
+        card(accent, [rect(-HALF, 0.592, -0.735, 0.612), rect(-0.365, 0.592, HALF, 0.612)], 0.022, 0.1),
+        card(cream, [frame(window, 2, 2), box(-0.55, 0.385, 0.42, 0.024)], 0.026),
+        card(accent, [bows(-0.745, -0.355, 0.745, 0.83, 6, 0.028)], 0.045), card(cream, many(6, (n) => box(-0.7125 + n * 0.065, 0.745, 0.018, 0.08)), 0.05, 0, { thick: 0.003 }), card(brass, [box(-0.55, 0.826, 0.42, 0.012)], 0.052),
+        ...k.plant(-0.62, 0.41, 0.1, 0.046, accent, 'broad'), ...k.plant(-0.47, 0.41, 0.12, 0.046, '#5f8fae', 'broad'),
+        // Shelves with plates and jars, every one with its label.
+        card(wood, [box(0.51, 0.64, 0.42, 0.018), box(0.51, 0.82, 0.42, 0.018), ...[0.34, 0.68].flatMap((x) => [0.6, 0.78].map((y): Ring => [[x - 0.008, y], [x + 0.008, y], [x + 0.008, y + 0.04], [x - 0.008, y + 0.04]]))], 0.05, 0.05), card(shift(wood, 0.09), [box(0.51, 0.653, 0.42, 0.006), box(0.51, 0.833, 0.42, 0.006)], 0.057, 0.05, { thick: 0.003 }),
+        card(cream, plates.map((x) => circle(x, 0.88, 0.041, 24)), 0.04, 0.03), card('#4f7f9a', plates.flatMap((x): Shape[] => [{ ring: circle(x, 0.88, 0.036, 22), holes: [circle(x, 0.88, 0.027, 22)] }, star(x, 0.88, 0.017, 6, 0.45)]), 0.046, 0.03, { thick: 0.003 }),
+        card('#a8432f', jars.filter((_, n) => n % 3 === 0).map(([x, q]) => jar(x, 0.658, q * 1.1)), 0.042, 0.03), card('#d9a347', jars.filter((_, n) => n % 3 === 1).map(([x, q]) => jar(x, 0.658, q * 1.1)), 0.043, 0.03), card('#6f8f5a', jars.filter((_, n) => n % 3 === 2).map(([x, q]) => jar(x, 0.658, q * 1.1)), 0.044, 0.03),
+        card(cream, jars.map(([x, q]) => box(x, 0.658 + q * 0.3, q * 0.5, q * 0.3)), 0.05, 0.03, { thick: 0.003 }), card('#8a5534', jars.map(([x, q]) => box(x, 0.658 + q * 0.84, q * 0.62, q * 0.13)), 0.047, 0.03),
       ]),
-      stand(-0.4, [
-        // The stove under its hood, and copper pans on a rail.
-        card(shift(tile, -0.03), [[[-0.76, 0.5], [-0.28, 0.5], [-0.38, 0.72], [-0.41, 0.98], [-0.63, 0.98], [-0.66, 0.72]]], 0.01, 0.05),
-        card(wood, [rect(-0.79, 0.47, -0.25, 0.51)], 0.03, 0.04),
-        card('#c9743a', [-0.7, -0.6, -0.5, -0.42, -0.34].flatMap((x, n) => pan(x, 0.48, [0.034, 0.027, 0.038, 0.024, 0.03][n])), 0.024, 0, { part: 'pans' }),
-        card('#2f3338', [rect(-0.76, 0, -0.28, 0.2), rect(-0.78, 0.2, -0.26, 0.222)], 0.02, 0.02),
-        card('#171a1e', [arch(-0.62, 0.04, 0.15, 0.12)], 0.028),
-        ...k.fire(-0.62, 0.045, 0.09, 0.09, 0.034),
-        card('#59616a', [{ ring: grown(arch(-0.62, 0.04, 0.15, 0.12), 0.012), holes: [arch(-0.62, 0.042, 0.146, 0.116)] }, box(-0.4, 0.05, 0.14, 0.11), box(-0.4, 0.17, 0.14, 0.01)], 0.046),
-        card('#a8432f', [turned(-0.44, 0.222, [[0.05, 0], [0.056, 0.05], [0.06, 0.056], [0.05, 0.062], [0.01, 0.075], [0.01, 0.088]])], 0.034, 0, { part: 'pot' }),
-        card('#fdf7ea', [ribbon(flow([[-0.45, 0.33], [-0.43, 0.37], [-0.465, 0.41], [-0.44, 0.46]], 5), 0.02, 0.004)], 0.044, 0, { move: { how: 'drift', far: 0.008, takes: 3 } }),
-        // The sink under the window.
-        card(wood, [rect(0.2, 0, 0.84, 0.2)], 0.012, 0.04),
-        card(shift(wood, 0.06), [0.31, 0.52, 0.73].map((x) => box(x, 0.025, 0.17, 0.15)), 0.02, 0.04),
-        card('#f8efdb', [rect(0.18, 0.2, 0.86, 0.225), circle(0.31, 0.1, 0.009, 8), circle(0.52, 0.1, 0.009, 8), circle(0.73, 0.1, 0.009, 8)], 0.032),
+      stand(-0.42, [
+        // The sink under the window, with its tap.
+        card(wood, [rect(-0.86, 0, -0.27, 0.22)], 0.004, 0.04), card(shift(wood, 0.06), [-0.76, -0.565, -0.37].map((x) => box(x, 0.028, 0.175, 0.165)), 0.012, 0.04), card(shift(wood, -0.03), [-0.76, -0.565, -0.37].map((x) => ({ ring: box(x, 0.044, 0.143, 0.133), holes: [box(x, 0.052, 0.127, 0.117)] })), 0.018, 0.04, { thick: 0.003 }),
+        card(cream, [rect(-0.88, 0.218, -0.25, 0.244), box(-0.565, 0.13, 0.22, 0.1)], 0.024), card(brass, [circle(-0.76, 0.17, 0.01, 8), circle(-0.37, 0.17, 0.01, 8), ribbon(flow([[-0.565, 0.244], [-0.565, 0.3], [-0.545, 0.33], [-0.515, 0.32], [-0.51, 0.295]], 5), 0.012), box(-0.565, 0.244, 0.045, 0.012)], 0.03),
+      ]),
+      stand(-0.36, [
+        // The range under its hood, and copper pans on a rail.
+        card(shift(tile, -0.02), [[[-0.31, 0.52], [0.31, 0.52], [0.21, 0.72], [0.17, 1.02], [-0.17, 1.02], [-0.21, 0.72]]], 0.004, 0.05), card(shift(tile, -0.1), [[[-0.24, 0.655], [0.24, 0.655], [0.232, 0.672], [-0.232, 0.672]], box(0, 0.99, 0.37, 0.022)], 0.011, 0.05), card('#5f8fae', [-0.1, 0, 0.1].map((x) => star(x, 0.6, 0.026, 8, 0.5)), 0.012, 0.05, { thick: 0.003 }),
+        card(wood, [box(0, 0.5, 0.68, 0.034)], 0.02, 0.04), card(shift(wood, 0.09), [box(0, 0.523, 0.68, 0.009)], 0.027, 0.04, { thick: 0.003 }), card(brass, [box(0, 0.482, 0.56, 0.008)], 0.026, 0.02),
+        card(copper, hung.flatMap((x, n) => pan(x, 0.486, [0.041, 0.031, 0.026, 0.027, 0.034, 0.041][n])), 0.03, 0, { part: 'pans' }), card(shift(copper, 0.12), hung.map((x, n) => { const r = [0.041, 0.031, 0.026, 0.027, 0.034, 0.041][n]; return ribbon(flow([[x - r * 0.62, 0.411 - r], [x - r * 0.45, 0.411 - r * 0.48], [x + r * 0.05, 0.411 - r * 0.3]], 4), r * 0.18, r * 0.06); }), 0.0365, 0, { part: 'pans', thick: 0.003 }),
+        card(iron, [box(0, 0.02, 0.58, 0.21), box(0, 0.228, 0.63, 0.022), ...[-0.26, 0.26].map((x) => turned(x, 0, [[0.012, 0], [0.024, 0.026]]))], 0.014, 0.02), card('#1c1a1e', [arch(-0.12, 0.05, 0.19, 0.15)], 0.022),
+        ...k.fire(-0.12, 0.054, 0.13, 0.11, 0.028),
+        card('#5a626b', [{ ring: grown(arch(-0.12, 0.05, 0.19, 0.15), 0.013), holes: [arch(-0.12, 0.052, 0.186, 0.146)] }, box(0.13, 0.06, 0.19, 0.13), box(-0.12, 0.028, 0.16, 0.01)], 0.046), card(brass, [box(0, 0.212, 0.58, 0.009), box(0.13, 0.15, 0.12, 0.009), circle(0.13, 0.115, 0.016, 14), circle(-0.006, 0.12, 0.009, 8)], 0.053, 0, { thick: 0.004 }),
+        ...k.piece('pot', 0.12, 0.25, 1, [[accent, 0.03, [turned(0, 0, [[0.052, 0], [0.062, 0.02], [0.062, 0.062]]), turned(0, 0.066, [[0.066, 0], [0.05, 0.018], [0.01, 0.026], [0.012, 0.04]])]], [shift(accent, 0.1), 0.036, [box(0, 0.056, 0.136, 0.01), box(-0.072, 0.036, 0.02, 0.012), box(0.072, 0.036, 0.02, 0.012)]]]),
+        ...k.piece('kettle', -0.13, 0.25, 1, [[copper, 0.03, [turned(0, 0, [[0.05, 0], [0.062, 0.026], [0.046, 0.064], [0.016, 0.076], [0.012, 0.09]], 1, 3), ribbon(flow([[0.045, 0.02], [0.08, 0.036], [0.092, 0.074]], 4), 0.022, 0.012), { ring: circle(0, 0.068, 0.05, 20), holes: [circle(0, 0.068, 0.041, 20)] }]]]),
+        card('#fdf7ea', [ribbon(flow([[-0.035, 0.335], [-0.015, 0.37], [-0.045, 0.41], [-0.02, 0.455]], 5), 0.018, 0.004)], 0.042, 0, { move: { how: 'drift', far: 0.008, takes: 3 } }),
       ]),
       stand(-0.21, [
-        card(shift(wood, -0.05), [rect(0.7, 0, 0.93, 0.24), rect(0.68, 0.24, 0.93, 0.262), rect(0.72, 0.262, 0.93, 0.72), rect(0.69, 0.72, 0.93, 0.75)], 0.01),
-        card('#fbf5e6', [0.36, 0.5, 0.64].flatMap((y) => [0.76, 0.835, 0.905].map((x) => circle(x, y - 0.015, 0.031, 18))), 0.02),
-        card(shift(wood, 0.05), [rect(0.72, 0.285, 0.93, 0.3), rect(0.72, 0.43, 0.93, 0.445), rect(0.72, 0.57, 0.93, 0.585), box(0.8, 0.05, 0.13, 0.16)], 0.03),
-      ]),
-      stand(0.08, [
-        card('#d9c49a', [soft([[0.7, 0], [0.69, 0.12], [0.72, 0.19], [0.71, 0.225], [0.8, 0.215], [0.87, 0.225], [0.86, 0.19], [0.89, 0.12], [0.88, 0]], 4)], 0.01, 0, { part: 'sack' }),
-        card('#a8432f', [box(0.79, 0.185, 0.145, 0.014), circle(0.79, 0.1, 0.032, 18)], 0.018, 0, { part: 'sack' }),
-        card('#d99a52', [soft([[0.61, 0], [0.6, 0.07], [0.635, 0.12], [0.63, 0.145], [0.69, 0.138], [0.735, 0.145], [0.73, 0.115], [0.755, 0.06], [0.75, 0]], 4)], 0.026, 0, { part: 'sack' }),
+        // A beam with what has to dry, and the dresser with the good plates.
+        card('#6b4530', [rect(-HALF, 0.985, HALF, 1.05)], 0.0), card('#8a5f40', [rect(-HALF, 1.034, HALF, 1.046), ...many(9, (n) => ribbon([[-0.86 + n * 0.2, 1.005 + (n % 3) * 0.006], [-0.74 + n * 0.2, 1.01 + (n % 2) * 0.008]], 0.004))], 0.007, 0, { thick: 0.003 }),
+        ...[-0.86, -0.3, 0.3].flatMap((x, n) => k.piece(`herbs${n}`, x, 0.985, 1, n % 2 ? [['#c9b48a', 0.01, [box(0, -0.2, 0.005, 0.2)]], ['#b5643a', 0.015, many(4, (m) => circle(m % 2 ? 0.017 : -0.017, -0.06 - m * 0.036, 0.024, 14))], ['#d98a52', 0.02, many(4, (m) => ribbon(flow([[(m % 2 ? 0.017 : -0.017) - 0.012, -0.05 - m * 0.036], [(m % 2 ? 0.017 : -0.017) - 0.004, -0.06 - m * 0.036], [(m % 2 ? 0.017 : -0.017) - 0.01, -0.075 - m * 0.036]], 3), 0.004))]] : [['#c9b48a', 0.01, [box(0, -0.06, 0.005, 0.06)]], ['#5b8a55', 0.013, many(5, (_, t) => frond(0, -0.05, 0.15, -Math.PI * (0.32 + 0.36 * t), 0.24, 0.05))], ['#8fae6a', 0.018, many(4, (_, t) => frond(0, -0.05, 0.12, -Math.PI * (0.37 + 0.26 * t), 0.2, 0.05))], [accent, 0.024, [box(0, -0.066, 0.03, 0.012)]]], { move: { how: 'rock', far: 0.03, takes: 4.4 + n * 0.5, about: [x, 0.985] } })),
+        card(shift(wood, -0.07), [rect(0.71, 0.26, 0.93, 0.78)], 0.004), card(shift(wood, -0.02), [rect(0.69, 0, 0.93, 0.25)], 0.012),
+        card(cream, [0.36, 0.5, 0.64].flatMap((y) => [0.765, 0.84, 0.905].map((x) => circle(x, y - 0.012, 0.033, 20))), 0.014), card('#4f7f9a', [0.36, 0.5, 0.64].flatMap((y, n) => [0.765, 0.84, 0.905].map((x) => (n === 1 ? star(x, y - 0.012, 0.022, 6, 0.5) : { ring: circle(x, y - 0.012, 0.027, 18), holes: [circle(x, y - 0.012, 0.019, 18)] }))), 0.02, 0, { thick: 0.003 }),
+        card(shift(wood, 0.05), [rect(0.7, 0.26, 0.725, 0.78), rect(0.7, 0.25, 0.93, 0.274), rect(0.7, 0.424, 0.93, 0.44), rect(0.7, 0.564, 0.93, 0.58), rect(0.7, 0.704, 0.93, 0.72), bows(0.72, 0.93, 0.745, 0.78, 3, 0.02), rect(0.675, 0.775, 0.93, 0.805), box(0.815, 0.03, 0.17, 0.12), box(0.815, 0.17, 0.17, 0.06)], 0.026), card(brass, [circle(0.815, 0.2, 0.01, 8), circle(0.76, 0.09, 0.01, 8)], 0.033), card(copper, [0.75, 0.81, 0.87].map((x) => turned(x, 0.655, [[0.013, 0], [0.019, 0.012], [0.017, 0.036]])), 0.032, 0, { part: 'cups' }),
       ]),
       stand(0.42, [
-        card('#7a4a2c', [rect(-0.93, 0.15, -0.5, 0.176), ...[-0.89, -0.54].map((x) => turned(x, 0, [[0.012, 0], [0.018, 0.04], [0.01, 0.06], [0.02, 0.15]], 1, 3))], 0.01, 0, { part: 'table' }),
-        card('#d99a52', [soft([[-0.88, 0.178], [-0.88, 0.22], [-0.8, 0.245], [-0.72, 0.22], [-0.72, 0.178]])], 0.02, 0, { part: 'bread' }),
-        card('#8a5228', [-0.84, -0.8, -0.76].map((x) => ribbon([[x - 0.012, 0.205], [x + 0.012, 0.232]], 0.009)), 0.03, 0, { part: 'bread' }),
-        card('#5d8fa3', [turned(-0.6, 0.176, [[0.03, 0], [0.06, 0.03], [0.068, 0.055]], 1, 3)], 0.024, 0, { part: 'bowl' }),
-        card('#b8402f', [circle(-0.63, 0.24, 0.024, 16), circle(-0.585, 0.243, 0.026, 16), circle(-0.61, 0.268, 0.023, 16)], 0.014, 0, { part: 'bowl' }),
+        // The table, with a cloth on it and whatever is for supper.
+        card('#8a5534', [rect(-0.93, 0.17, -0.55, 0.195), ...[-0.89, -0.59].map((x) => turned(x, 0, [[0.012, 0], [0.02, 0.04], [0.011, 0.06], [0.023, 0.17]], 1, 3))], 0.006, 0, { part: 'table' }),
+        card(cream, [bows(-0.93, -0.55, 0.13, 0.202, 8, 0.024)], 0.014, 0, { part: 'table' }), card(accent, [...many(8, (n) => box(-0.906 + n * 0.0475, 0.118, 0.01, 0.084)), rect(-0.93, 0.154, -0.55, 0.163)], 0.02, 0, { part: 'table', thick: 0.003 }),
+        ...k.piece('bread', -0.83, 0.202, 1, [['#d39248', 0.02, [soft([[-0.082, 0], [-0.088, 0.04], [0, 0.074], [0.088, 0.04], [0.082, 0]], 5)]], ['#f0cd8a', 0.026, [-0.044, 0, 0.044].map((x) => ribbon([[x - 0.014, 0.018], [x + 0.014, 0.056]], 0.012, 0.005))]]),
+        ...k.piece('bowl', -0.645, 0.202, 1, [['#b8402f', 0.012, [circle(-0.034, 0.062, 0.026, 16), circle(0.032, 0.064, 0.026, 16)]], ['#dfae3d', 0.016, [circle(0, 0.086, 0.027, 16)]], ['#5b8a55', 0.02, [leaf(0, 0.112, 0.035, 0.7, 0.25)]], ['#4f7f9a', 0.026, [turned(0, 0, [[0.032, 0], [0.03, 0.008], [0.064, 0.032], [0.074, 0.06]], 1, 3)]], [cream, 0.032, [box(0, 0.05, 0.146, 0.007), ...many(5, (n) => circle(-0.044 + n * 0.022, 0.036, 0.005, 6))]]]),
+        // Flour, and a goose egg or two.
+        ...k.piece('sack', 0.79, 0, 1, [['#d2b98a', 0.008, [soft([[-0.095, 0], [-0.105, 0.12], [-0.075, 0.19], [-0.088, 0.24], [0, 0.225], [0.088, 0.24], [0.075, 0.19], [0.105, 0.12], [0.095, 0]], 4)]], ['#b3966a', 0.014, [ribbon(flow([[-0.05, 0.18], [-0.066, 0.1], [-0.05, 0.02]], 4), 0.007), ribbon(flow([[0.045, 0.18], [0.064, 0.1], [0.05, 0.02]], 4), 0.007)]], [accent, 0.018, [box(0, 0.186, 0.156, 0.014), turned(0, 0.075, [[0.001, 0], [0.03, 0.03], [0.001, 0.075]], 1, 2)]]]),
+        ...k.piece('crate', 0.63, 0, 1, [['#c4573a', 0.018, [[[-0.08, 0.06], [-0.055, 0.125], [-0.03, 0.06]]]], ['#d98a3a', 0.02, [-0.045, -0.01, 0.02].map((x): Ring => [[x - 0.014, 0.13], [x + 0.014, 0.13], [x + 0.004, 0.05], [x - 0.004, 0.05]])], ['#5b8a55', 0.016, [...[-0.045, -0.01, 0.02].flatMap((x) => [0.35, 0.5, 0.65].map((q) => frond(x, 0.128, 0.05, Math.PI * q, 0.26, 0))), circle(0.066, 0.078, 0.034, 14)]], ['#8fae6a', 0.024, [circle(0.066, 0.076, 0.022, 12)]], ['#a8784c', 0.03, [rect(-0.1, 0.006, 0.1, 0.034), rect(-0.1, 0.042, 0.1, 0.07)]], ['#7a5233', 0.036, [box(-0.088, 0, 0.018, 0.076), box(0.088, 0, 0.018, 0.076)]]]),
       ]),
     ],
-    ground: k.floor('#c98d62', 'tiles'),
-    rows: { ...k.rows(0.62), front: k.row(0.26, 0, 0.36, [[-1, -0.46]]) },
-    fire: k.burning([-0.52, 0.32, 0.06], 1.1),
+    ground: k.ground('#c08a62', 'octagons', { accent, on: [...k.sunlit(window, 2, 2), ...k.round({ x: 0, at: -0.03, wide: 0.3, deep: 0.17, field: '#e3cfa6', border: accent, accent: wood })] }),
+    rows: { ...k.rows(0.62), back: k.row(-0.3, 0.12, 0.24, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.2, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.53], [-0.17, 0.17], [0.54, 1]]) },
+    fire: k.burning([-0.08, 0.32, 0.02], 1.1),
   };
 });
 
 const bedroom = room('in a bedroom, asleep or awake in the night, dreaming', (k) => {
   const { d, card } = k;
-  const [paper, quilt, wood] = pick(d, [['#6f86a6', '#c9573f', '#8a5534'], ['#b98a96', '#4f7d7b', '#7a4a2e'], ['#7fa392', '#d9a347', '#8a5534']] as const);
-  const window = arch(-0.42, 0.34, 0.34, 0.54, 14);
-  const patch = (n: number): Ring[] => many(28, (m) => m).filter((m) => (m + Math.floor(m / 7)) % 3 === n).map((m) => { const [c, r] = [m % 7, Math.floor(m / 7)]; return box(0.42 + (c - 3) * 0.07, 0.035 + r * 0.046, 0.064, 0.04); });
+  const [paper, quilt, wood, drape, carpet] = pick(d, [['#6684a4', '#b5533a', '#8a5534', '#e3cfa6', '#a8432f'], ['#a97484', '#4f7d7b', '#74452b', '#e3cfa6', '#3f6470'], ['#6f9683', '#cf9a3c', '#8a5534', '#b5533a', '#8f3b34']] as const);
+  const gold = '#cf9f45';
+  const cream = '#f6ecd6';
+  const window = arch(-0.56, 0.38, 0.31, 0.52, 14);
+  /** A quilt of many small pieces. */
+  const patch = (n: number): Ring[] => many(45, (m) => m).filter((m) => (m + Math.floor(m / 9)) % 3 === n).map((m) => { const [c, r] = [m % 9, Math.floor(m / 9)]; return box((c - 4) * 0.066, 0.03 + r * 0.044, 0.06, 0.038); });
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[-0.47, 0.72], [-0.36, 0.7]], from: 0.38 })),
+      stand(-0.6, k.outside({ sun: [[-0.61, 0.76], [-0.5, 0.74]], from: 0.42 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.02, colour: paper, holes: [window], pattern: 'dots', from: 0.2, edge: '#f0e4cb' }),
-        card('#e6d7b8', [rect(-HALF, 0, HALF, 0.07)], 0.012, 0.08),
-        card('#f6ecd6', [frame(window, 2, 3)], 0.02),
-        ...k.drapes(-0.42, 0.54, 0.08, 0.95, blend(quilt, '#f3e2c0', 0.35), 0.034),
-        card(wood, [box(-0.42, 0.945, 0.62, 0.02), circle(-0.73, 0.955, 0.018, 12), circle(-0.11, 0.955, 0.018, 12)], 0.05),
-        ...k.pictures([[0.42, 0.64, 0.2, 0.14], [0.74, 0.62, 0.1, 0.14]], '#c99a45', 0.03),
+        ...k.wall({ high: 1.06, colour: paper, holes: [window], pattern: pick(d, ['sprig', 'leaves', 'ogee']), from: 0.24, edge: '#f0e4cb' }),
+        ...k.panelling(0.22, '#e9dcbf', 13),
+        card(cream, [frame(window, 2, 3), box(-0.56, 0.345, 0.4, 0.022)], 0.024),
+        ...k.drapes(-0.56, 0.5, 0.1, 0.97, drape, 0.036), card(wood, [box(-0.56, 0.962, 0.58, 0.018), circle(-0.85, 0.971, 0.017, 12), circle(-0.27, 0.971, 0.017, 12)], 0.052), card(gold, many(10, (n) => ({ ring: circle(-0.56 + (n < 5 ? -1 : 1) * (0.09 + (n % 5) * 0.038), 0.966, 0.012, 10), holes: [circle(-0.56 + (n < 5 ? -1 : 1) * (0.09 + (n % 5) * 0.038), 0.966, 0.007, 10)] })), 0.058, 0, { thick: 0.003 }),
+        ...k.pictures([[0.52, 0.66, 0.2, 0.15, 'cottage'], [0.76, 0.62, 0.12, 0.17, 'vase'], [0.52, 0.5, 0.13, 0.1, 'sea']], gold, 0.03),
       ]),
-      stand(-0.36, [
-        // Whoever is in bed has one of their own in front: then a chest of drawers stands here, with a jug and a basin.
+      stand(-0.38, [
+        // Whoever is in bed has one of their own in front: then a chest of drawers stands here, with a jug, a basin and a looking glass.
         ...(k.abed ? [
-          card(shift(wood, -0.05), [box(0.42, 0.035, 0.54, 0.3), ...[0.19, 0.65].map((x) => turned(x, 0, [[0.014, 0], [0.024, 0.04]], 1, 2)), box(0.42, 0.335, 0.6, 0.022)], 0, 0, { part: 'drawers' }),
-          card(shift(wood, 0.06), many(6, (n) => box(0.42 + (n % 2 ? 0.127 : -0.127), 0.055 + Math.floor(n / 2) * 0.093, 0.236, 0.078)), 0.01, 0, { part: 'drawers' }),
-          card('#d3a243', many(6, (n) => circle(0.42 + (n % 2 ? 0.127 : -0.127), 0.095 + Math.floor(n / 2) * 0.093, 0.011, 12)), 0.02, 0, { part: 'drawers' }),
-          card('#f4ead4', [bows(0.3, 0.54, 0.325, 0.36, 5, 0.018)], 0.022, 0, { part: 'drawers' }),
-          card('#f7f1e2', [turned(0.33, 0.358, [[0.04, 0], [0.05, 0.012], [0.09, 0.075], [0.096, 0.08]], 1, 2), turned(0.5, 0.358, [[0.032, 0], [0.056, 0.05], [0.05, 0.1], [0.026, 0.135], [0.034, 0.18]], 1, 4), ribbon(flow([[0.535, 0.51], [0.595, 0.5], [0.585, 0.43], [0.548, 0.405]], 5), 0.013)], 0.03, 0, { part: 'jug' }),
-          card(quilt, [box(0.33, 0.405, 0.158, 0.01), box(0.5, 0.415, 0.106, 0.011), box(0.5, 0.488, 0.058, 0.008)], 0.036, 0, { part: 'jug', thick: 0.003 }),
+          card('#b9d0cf', [circle(0, 0.63, 0.12, 30, 1.25)], 0.002, 0.04, { part: 'glass' }), card('#d9e6e0', [ribbon([[-0.07, 0.56], [0.05, 0.75]], 0.028), ribbon([[-0.02, 0.54], [0.08, 0.7]], 0.012)], 0.006, 0.04, { part: 'glass', thick: 0.003 }), card(wood, [{ ring: circle(0, 0.63, 0.142, 32, 1.22), holes: [circle(0, 0.63, 0.116, 30, 1.25)] }, turned(0, 0.785, [[0.05, 0], [0.03, 0.03], [0.001, 0.05]], 1, 2), ...[-1, 1].map((q) => turned(q * 0.17, 0.37, [[0.014, 0], [0.009, 0.05], [0.014, 0.2], [0.009, 0.26], [0.013, 0.28], [0.001, 0.3]]))], 0.012, 0.03, { part: 'glass' }),
+          card(shift(wood, -0.05), [box(0, 0.035, 0.54, 0.3), ...[-0.23, 0.23].map((x) => turned(x, 0, [[0.014, 0], [0.026, 0.04]], 1, 2)), box(0, 0.335, 0.6, 0.022)], 0.014, 0, { part: 'drawers' }), card(shift(wood, 0.06), [...many(6, (n) => box(n % 2 ? 0.127 : -0.127, 0.055 + Math.floor(n / 2) * 0.093, 0.236, 0.078)), box(0, 0.35, 0.6, 0.008)], 0.022, 0, { part: 'drawers' }), card(gold, many(6, (n) => circle(n % 2 ? 0.127 : -0.127, 0.095 + Math.floor(n / 2) * 0.093, 0.011, 12)), 0.03, 0, { part: 'drawers' }),
+          card(cream, [bows(-0.2, 0.2, 0.322, 0.36, 8, 0.024)], 0.032, 0, { part: 'drawers' }), card(quilt, [ribbon(line(48, (t) => [-0.2 + 0.4 * t, 0.324 - 0.024 * Math.abs(Math.sin(t * 8 * Math.PI))] as [number, number]), 0.005)], 0.038, 0, { part: 'drawers', thick: 0.003 }),
+          card('#f7f1e2', [turned(-0.1, 0.36, [[0.04, 0], [0.05, 0.012], [0.09, 0.07], [0.098, 0.076]], 1, 2), turned(0.09, 0.36, [[0.032, 0], [0.054, 0.045], [0.048, 0.09], [0.026, 0.12], [0.036, 0.16]], 1, 4), ribbon(flow([[0.122, 0.5], [0.178, 0.49], [0.17, 0.43], [0.136, 0.405]], 5), 0.013)], 0.034, 0, { part: 'jug' }), card('#5f8fae', [...many(5, (n) => star(-0.156 + n * 0.028, 0.408, 0.009, 5, 0.5)), star(0.09, 0.42, 0.026, 6, 0.5), box(0.09, 0.485, 0.058, 0.006), box(-0.1, 0.43, 0.186, 0.005)], 0.04, 0, { part: 'jug', thick: 0.003 }),
         ] : [
-          card(shift(wood, -0.05), [turned(0.42, 0, [[0.31, 0], [0.31, 0.4], [0.27, 0.42], [0.2, 0.46], [0.001, 0.53]], 1, 0)], 0),
-          card(wood, [turned(0.42, 0.1, [[0.25, 0], [0.25, 0.28], [0.17, 0.33], [0.001, 0.38]]), circle(0.11, 0.415, 0.024, 14), circle(0.73, 0.415, 0.024, 14)], 0.01),
-          card('#fbf4e4', [soft([[0.2, 0.2], [0.18, 0.28], [0.29, 0.31], [0.4, 0.28], [0.39, 0.2]]), soft([[0.45, 0.2], [0.44, 0.28], [0.55, 0.31], [0.66, 0.28], [0.64, 0.2]])], 0.022, 0, { part: 'pillow' }),
-          card(quilt, [[[0.13, 0.02], [0.71, 0.02], [0.69, 0.2], [0.65, 0.235], [0.19, 0.235], [0.15, 0.2]]], 0.036, 0, { part: 'bed' }),
-          card(shift(quilt, 0.1, 0.8), patch(0), 0.042, 0, { part: 'bed' }),
-          card('#f0dcae', patch(1), 0.044, 0, { part: 'bed' }),
-          card('#fbf4e4', [soft([[0.17, 0.2], [0.17, 0.245], [0.42, 0.255], [0.67, 0.245], [0.67, 0.2], [0.42, 0.212]])], 0.05, 0, { part: 'bed' }),
+          // A bed with a crown over it, from which the curtains fall.
+          card(shift(drape, -0.05), [[[-0.13, 0.94], [0.13, 0.94], ...flow([[0.13, 0.94], [0.24, 0.74], [0.31, 0.5], [0.33, 0.2]], 5), [0.33, 0.2], [-0.33, 0.2], ...flow([[-0.33, 0.2], [-0.31, 0.5], [-0.24, 0.74], [-0.13, 0.94]], 5)]], 0, 0.05), card(shift(drape, -0.13), many(9, (_, t) => ribbon([[(t - 0.5) * 0.2, 0.92], [(t - 0.5) * 0.56, 0.4]], 0.007, 0.012)), 0.004, 0.05, { thick: 0.003 }),
+          card(shift(wood, -0.05), [turned(0, 0, [[0.31, 0], [0.31, 0.38], [0.27, 0.4], [0.2, 0.45], [0.09, 0.52], [0.001, 0.54]], 1, 3)], 0.01), card(wood, [turned(0, 0.1, [[0.255, 0], [0.255, 0.26], [0.17, 0.32], [0.06, 0.375], [0.001, 0.38]], 1, 3), ...[-1, 1].flatMap((q) => [box(q * 0.315, 0, 0.034, 0.42), circle(q * 0.315, 0.44, 0.026, 16)])], 0.017), card(shift(wood, 0.12), [leaf(0.01, 0.4, 0.13, 0.12, 0.2), mirror(leaf(0.01, 0.4, 0.13, 0.12, 0.2)), circle(0, 0.415, 0.022, 14)], 0.024, 0, { thick: 0.004 }),
+          ...[-1, 1].flatMap((q) => [card(drape, [[[q * 0.02, 0.96], [q * 0.13, 0.96], ...flow([[q * 0.13, 0.96], [q * 0.27, 0.76], [q * 0.36, 0.52], [q * 0.37, 0.14]], 5), [q * 0.37, 0.14], [q * 0.28, 0.14], ...flow([[q * 0.28, 0.14], [q * 0.3, 0.42], [q * 0.18, 0.72], [q * 0.02, 0.93]], 5)]], 0.03 + q * 0.0004, 0.02), card(quilt, [ribbon([[q * 0.265, 0.36], [q * 0.375, 0.38]], 0.022)], 0.038, 0.02)]),
+          card(gold, [turned(0, 0.93, [[0.15, 0], [0.16, 0.03], [0.11, 0.05], [0.05, 0.07], [0.001, 0.1]], 1, 2)], 0.044), card(quilt, [bows(-0.155, 0.155, 0.89, 0.94, 6, 0.024)], 0.038),
+          card('#fbf4e4', [soft([[-0.25, 0.2], [-0.27, 0.29], [-0.14, 0.325], [-0.01, 0.29], [-0.02, 0.2]]), soft([[0.02, 0.2], [0.01, 0.29], [0.14, 0.325], [0.27, 0.29], [0.25, 0.2]])], 0.032, 0, { part: 'pillow' }), card(quilt, [soft([[-0.09, 0.2], [-0.1, 0.275], [0, 0.3], [0.1, 0.275], [0.09, 0.2]], 3)], 0.039, 0, { part: 'pillow' }), card('#f0dcae', [star(0, 0.255, 0.022, 6, 0.5)], 0.045, 0, { part: 'pillow', thick: 0.003 }),
+          card(quilt, [[[-0.315, 0.0], [0.315, 0.0], [0.295, 0.2], [0.26, 0.25], [-0.26, 0.25], [-0.295, 0.2]]], 0.046, 0, { part: 'bed' }), card(shift(quilt, 0.1, 0.8), patch(0), 0.052, 0, { part: 'bed', thick: 0.004 }), card('#f0dcae', patch(1), 0.0535, 0, { part: 'bed', thick: 0.004 }), card(shift(paper, 0.03), patch(2), 0.055, 0, { part: 'bed', thick: 0.004 }),
+          card('#fbf4e4', [bows(-0.29, 0.29, 0.212, 0.26, 11, 0.012)], 0.06, 0, { part: 'bed' }),
         ]),
-        card(shift(wood, -0.03), [box(-0.03, 0, 0.17, 0.15), box(-0.03, 0.15, 0.2, 0.016)], 0.02),
-        card(shift(wood, 0.07), [box(-0.03, 0.03, 0.13, 0.045), box(-0.03, 0.09, 0.13, 0.045)], 0.028),
-        card('#4f7d7b', [turned(-0.05, 0.166, [[0.02, 0], [0.03, 0.03], [0.008, 0.06], [0.006, 0.08]], 1, 3)], 0.03),
-        k.shade(-0.05, 0.235, 0.12, '#ffd98f', 0.04, 0.85),
+      ]),
+      stand(-0.33, [
+        ...[-0.47, 0.47].flatMap((x, n) => [
+          card(shift(wood, -0.02), [box(x, 0.02, 0.16, 0.17), box(x, 0.19, 0.19, 0.018), ...[-1, 1].map((q) => turned(x + q * 0.066, 0, [[0.008, 0], [0.013, 0.03]]))], 0), card(shift(wood, 0.08), [box(x, 0.115, 0.13, 0.055), box(x, 0.035, 0.13, 0.066)], 0.008), card(gold, [circle(x, 0.142, 0.008, 8), circle(x, 0.068, 0.008, 8)], 0.014),
+          card(n ? '#5f8fae' : quilt, [turned(x, 0.208, [[0.022, 0], [0.034, 0.03], [0.01, 0.062], [0.007, 0.09]], 1, 3)], 0.012, 0, { part: `lamp${n}` }), { ...k.shade(x, 0.285, 0.13, '#ffd98f', 0.02 + n * 0.001, 0.8), part: `lamp${n}` },
+        ]),
       ]),
       stand(-0.21, [
-        card(shift(wood, -0.08), [turned(-0.79, 0, [[0.13, 0], [0.13, 0.72], [0.15, 0.73], [0.15, 0.75], [0.08, 0.79], [0.001, 0.81]])], 0.01),
-        card(shift(wood, 0.02), [-0.85, -0.735].flatMap((x) => [box(x, 0.05, 0.095, 0.27), box(x, 0.35, 0.095, 0.33)]), 0.02),
-        card('#e2b45a', [circle(-0.8, 0.36, 0.009, 10), circle(-0.785, 0.36, 0.009, 10)], 0.03),
-      ]),
-      stand(0.06, [
-        // The dressing table and its glass.
-        card(shift(wood, 0.02), [rect(0.66, 0.15, 0.92, 0.17), ...[0.69, 0.89].map((x) => turned(x, 0, [[0.01, 0], [0.016, 0.05], [0.012, 0.15]], 1, 3)), box(0.79, 0.1, 0.2, 0.05), { ring: circle(0.79, 0.29, 0.1, 30, 1.15), holes: [circle(0.79, 0.29, 0.082, 30, 1.17)] }], 0.02, 0, { part: 'glass' }),
-        card('#cfe2e2', [circle(0.79, 0.29, 0.088, 30, 1.16)], 0.012, 0, { part: 'glass' }),
-        card('#d3a243', [circle(0.79, 0.125, 0.009, 8), turned(0.7, 0.17, [[0.012, 0], [0.018, 0.02], [0.006, 0.04], [0.01, 0.05]], 1, 2), turned(0.88, 0.17, [[0.014, 0], [0.014, 0.03]])], 0.03, 0, { part: 'glass' }),
+        // A wardrobe on one side, and on the other a screen with a dress over it.
+        card(shift(wood, -0.07), [turned(-0.8, 0, [[0.13, 0], [0.13, 0.74], [0.155, 0.75], [0.155, 0.775], [0.08, 0.82], [0.001, 0.84]])], 0.01), card(shift(wood, 0.02), [-0.858, -0.742].flatMap((x) => [box(x, 0.06, 0.1, 0.27), box(x, 0.36, 0.1, 0.35)]), 0.018), card(shift(wood, -0.03), [-0.858, -0.742].flatMap((x) => [{ ring: box(x, 0.08, 0.07, 0.23), holes: [box(x, 0.088, 0.054, 0.214)] }, { ring: arch(x, 0.38, 0.07, 0.31, 8), holes: [arch(x, 0.388, 0.054, 0.292, 8)] }]), 0.024, 0, { thick: 0.003 }), card(gold, [circle(-0.808, 0.4, 0.009, 10), circle(-0.792, 0.4, 0.009, 10), star(-0.8, 0.795, 0.024, 8, 0.5)], 0.026),
+        ...[0, 1, 2].map((n) => card(n % 2 ? shift(paper, -0.05) : shift(paper, -0.1), [arch(0.7 + n * 0.095, 0.03, 0.09, 0.6 - (n % 2) * 0.03, 8)], 0.006 + (n % 2) * 0.006)), card(gold, [0, 1, 2].map((n) => ({ ring: arch(0.7 + n * 0.095, 0, 0.094, 0.64 - (n % 2) * 0.03, 8), holes: [arch(0.7 + n * 0.095, 0.04, 0.076, 0.585 - (n % 2) * 0.03, 8)] })), 0.018), card('#e6b8a8', [0, 1, 2].flatMap((n) => [star(0.7 + n * 0.095, 0.36, 0.022, 5, 0.5), star(0.692 + n * 0.095, 0.24, 0.018, 5, 0.5)]), 0.02, 0, { thick: 0.003 }), card('#8fae7a', [0, 1, 2].flatMap((n) => [ribbon(flow([[0.7 + n * 0.095, 0.08], [0.69 + n * 0.095, 0.2], [0.703 + n * 0.095, 0.34]], 4), 0.005), leaf(0.695 + n * 0.095, 0.15, 0.035, 0.6, 0.3), leaf(0.695 + n * 0.095, 0.2, 0.03, 2.5, 0.3)]), 0.0185, 0, { thick: 0.003 }),
+        card(quilt, [soft([[0.72, 0.6], [0.74, 0.625], [0.84, 0.62], [0.86, 0.59], [0.88, 0.36], [0.8, 0.345], [0.71, 0.36]], 3)], 0.026, 0, { part: 'dress' }), card(shift(quilt, -0.08), [0.76, 0.8, 0.84].map((x) => ribbon([[x, 0.59], [x + (x - 0.8) * 0.4, 0.36]], 0.006)), 0.032, 0, { part: 'dress', thick: 0.003 }),
       ]),
       stand(0.43, [
-        // A teddy bear on a stool, and a chest at the foot.
-        card('#a8703c', [soft([[-0.78, 0.09], [-0.8, 0.17], [-0.74, 0.21], [-0.68, 0.17], [-0.7, 0.09]]), ...([[0, 0.245, 0.05], [-0.04, 0.288, 0.02], [0.04, 0.288, 0.02], [-0.055, 0.11, 0.026], [0.055, 0.11, 0.026], [-0.065, 0.17, 0.02], [0.065, 0.17, 0.02]] as const).map(([x, y, size]) => circle(-0.74 + x, y, size, 18))], 0.02, 0, { part: 'bear' }),
-        card('#d9ab6e', [circle(-0.74, 0.232, 0.021, 14), circle(-0.74, 0.14, 0.032, 16), circle(-0.795, 0.11, 0.014, 10), circle(-0.685, 0.11, 0.014, 10)], 0.027, 0, { part: 'bear' }),
-        card('#2a1c1a', [circle(-0.758, 0.257, 0.006, 8), circle(-0.722, 0.257, 0.006, 8), circle(-0.74, 0.24, 0.007, 8)], 0.034, 0, { part: 'bear' }),
-        card(quilt, [rect(-0.86, 0.07, -0.62, 0.095)], 0.012),
-        card(wood, [ribbon([[-0.83, 0], [-0.8, 0.075]], 0.018), ribbon([[-0.65, 0], [-0.68, 0.075]], 0.018)], 0.008),
-        card(shift(wood, -0.02), [rect(0.56, 0, 0.9, 0.12), rect(0.545, 0.12, 0.915, 0.155)], 0.01, 0, { part: 'chest' }),
-        card('#d9ab4e', [box(0.73, 0.09, 0.034, 0.05), rect(0.6, 0, 0.615, 0.12), rect(0.845, 0, 0.86, 0.12)], 0.02, 0, { part: 'chest' }),
+        // A teddy bear on a stool, and a chest with a blanket.
+        ...k.piece('bear', -0.76, 0, 1.12, [
+          [wood, 0.004, [ribbon([[-0.09, 0], [-0.075, 0.075]], 0.017), ribbon([[0.09, 0], [0.075, 0.075]], 0.017), box(0, 0.03, 0.15, 0.01)]], [quilt, 0.01, [soft([[-0.12, 0.066], [-0.12, 0.096], [0, 0.104], [0.12, 0.096], [0.12, 0.066]], 3)]],
+          ['#a8703c', 0.016, [soft([[-0.042, 0.09], [-0.062, 0.16], [0, 0.21], [0.062, 0.16], [0.042, 0.09]]), circle(0, 0.243, 0.05, 20), circle(-0.04, 0.287, 0.02, 14), circle(0.04, 0.287, 0.02, 14), circle(-0.056, 0.108, 0.027, 16), circle(0.056, 0.108, 0.027, 16), ribbon(flow([[-0.045, 0.185], [-0.078, 0.16], [-0.08, 0.13]], 4), 0.03), ribbon(flow([[0.045, 0.185], [0.078, 0.16], [0.08, 0.13]], 4), 0.03)]],
+          ['#dcb277', 0.022, [circle(0, 0.229, 0.022, 14, 0.85), circle(0, 0.142, 0.031, 16), circle(-0.056, 0.108, 0.014, 10), circle(0.056, 0.108, 0.014, 10), circle(-0.04, 0.287, 0.009, 8), circle(0.04, 0.287, 0.009, 8)]], ['#2a1c1a', 0.028, [circle(-0.02, 0.254, 0.006, 8), circle(0.02, 0.254, 0.006, 8), soft([[-0.008, 0.238], [0.008, 0.238], [0, 0.228]], 2)]], ['#c4573a', 0.026, [soft([[0, 0.196], [-0.034, 0.21], [-0.034, 0.18]], 2), soft([[0, 0.196], [0.034, 0.21], [0.034, 0.18]], 2), circle(0, 0.196, 0.008, 8)]],
+        ]),
+        card(shift(wood, -0.02), [rect(0.58, 0, 0.92, 0.13), rect(0.565, 0.13, 0.935, 0.168)], 0.008, 0, { part: 'chest' }), card(shift(wood, 0.08), [{ ring: rect(0.6, 0.014, 0.9, 0.118), holes: [rect(0.61, 0.024, 0.89, 0.108)] }], 0.015, 0, { part: 'chest', thick: 0.004 }), card(gold, [box(0.75, 0.1, 0.036, 0.05), rect(0.63, 0, 0.646, 0.13), rect(0.854, 0, 0.87, 0.13)], 0.019, 0, { part: 'chest' }), card(drape, [soft([[0.62, 0.166], [0.62, 0.196], [0.75, 0.204], [0.88, 0.196], [0.88, 0.166]], 3)], 0.012, 0, { part: 'chest' }), card(quilt, [[[0.66, 0.2], [0.72, 0.202], [0.725, 0.09], [0.66, 0.086]]], 0.024, 0, { part: 'chest' }), card('#f0dcae', [box(0.6925, 0.1, 0.06, 0.008), box(0.6925, 0.12, 0.06, 0.005)], 0.03, 0, { part: 'chest', thick: 0.003 }),
       ]),
     ],
-    ground: { ...k.floor('#9c6a48', 'boards'), rug: rug(k, '#5b6f8f', '#efe0c2', { wide: 0.5, deep: 0.5, round: true }) },
-    rows: { ...k.rows(0.62), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [0.54, 1]]) },
-    fire: k.burning([-0.05, 0.4, -0.15], 0.75, '#ffbe78'),
+    ground: k.ground('#9a6540', 'planks', { on: [...k.sunlit(window), ...k.persian({ at: 0.13, wide: 0.55, deep: 0.31, field: carpet, border: shift(paper, -0.12), accent: '#dfb35c' })] }),
+    rows: { ...k.rows(0.62), back: k.row(-0.3, 0.12, 0.24, [[-1, 1]]), ...(!k.abed && { middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.62], [-0.2, 0.2], [0.62, 1]]) }), front: k.row(0.26, 0, 0.36, k.abed ? [[-1, -0.6], [0.56, 1]] : [[-1, -0.6], [-0.18, 0.18], [0.56, 1]]) },
+    fire: k.burning([0.4, 0.42, -0.1], 0.95, '#ffbe78'),
   };
 });
 
-
 const classroom = room('at school, in a classroom, lessons', (k) => {
-  const { card } = k;
-  const [paper, dado] = pick(k.d, [['#ecdca6', '#5f8068'], ['#a9c6bf', '#8a5534'], ['#e9c79f', '#456a76']] as const);
-  const window = box(-0.62, 0.36, 0.38, 0.5);
+  const { card, d } = k;
+  const [paper, dado, wood] = pick(k.d, [['#e3cb8a', '#4f7462', '#8a5534'], ['#92b3a8', '#7d4a2e', '#7d4a2e'], ['#dfb27e', '#3f6272', '#8a5534']] as const);
+  const [cream, red, blue, gold] = ['#f6ecd4', '#b5432f', '#35657a', '#cf9f45'];
+  const window = box(-0.7, 0.38, 0.32, 0.48);
   const desks = (at: number, size: number): Card[] => {
     const two = (make: (x: number) => Ring[]) => [-at, at].flatMap(make);
     const part = `desk${at}`;
     return [
-      card('#3b3a3c', two((x) => [-0.4, 0.4].map((a) => moved([[-0.09, 0], [0.09, 0], [0.03, 0.06], [0.03, 0.5], [-0.03, 0.5], [-0.03, 0.06]], x + a * size, 0, size))), 0.01, 0, { part }),
-      card('#a5693c', two((x) => [box(x, 0.46 * size, 1.1 * size, 0.24 * size)]), 0.01 + 0.012, 0, { part }),
-      card('#c98a50', two((x) => [box(x, 0.68 * size, 1.2 * size, 0.07 * size), box(x, 0.2 * size, 1.05 * size, 0.09 * size)]), 0.01 + 0.024, 0, { part }),
-      card(size > 0.27 ? '#b5432f' : '#35657a', two((x) => [box(x - 0.2 * size, 0.75 * size, 0.36 * size, 0.06 * size), box(x - 0.17 * size, 0.81 * size, 0.3 * size, 0.05 * size)]), 0.01 + 0.016, 0, { part }),
+      card('#3b3a3c', two((x) => [-0.4, 0.4].flatMap((a) => [moved([[-0.09, 0], [0.09, 0], [0.03, 0.06], [0.03, 0.5], [-0.03, 0.5], [-0.03, 0.06]], x + a * size, 0, size), moved(ribbon(flow([[-0.05, 0.1], [0.06, 0.22], [-0.04, 0.34], [0.05, 0.44]], 3), 0.02), x + a * size, 0, size)])), 0.01, 0, { part }),
+      card(shift(wood, 0.03), two((x) => [box(x, 0.46 * size, 1.1 * size, 0.24 * size)]), 0.022, 0, { part }), card(shift(wood, 0.13), two((x) => [box(x, 0.68 * size, 1.2 * size, 0.07 * size), box(x, 0.2 * size, 1.05 * size, 0.09 * size)]), 0.034, 0, { part }), card(shift(wood, -0.04), two((x) => [box(x, 0.49 * size, 1.02 * size, 0.02 * size), box(x, 0.665 * size, 1.2 * size, 0.02 * size)]), 0.041, 0, { part, thick: 0.003 }),
+      card(size > 0.27 ? red : blue, two((x) => [box(x - 0.24 * size, 0.75 * size, 0.36 * size, 0.06 * size)]), 0.026, 0, { part }), card(size > 0.27 ? '#dfae3d' : red, two((x) => [box(x - 0.21 * size, 0.81 * size, 0.3 * size, 0.05 * size)]), 0.028, 0, { part }),
+      card('#2f3a4a', two((x) => [turned(x + 0.12 * size, 0.75 * size, [[0.05 * size, 0], [0.06 * size, 0.06 * size], [0.03 * size, 0.09 * size]])]), 0.026, 0, { part }), card(cream, two((x) => [frond(x + 0.12 * size, 0.82 * size, 0.36 * size, 1.1, 0.2, -0.05), box(x + 0.34 * size, 0.75 * size, 0.24 * size, 0.018 * size)]), 0.024, 0, { part }),
     ];
   };
   const chalk: Shape[] = [
-    { ring: circle(0.02, 0.65, 0.055, 24), holes: [circle(0.02, 0.65, 0.047, 24)] },
-    ribbon([[0.02, 0.65], [0.07, 0.67]], 0.006),
-    { ring: [[0.14, 0.59], [0.32, 0.59], [0.14, 0.71]], holes: [[[0.148, 0.598], [0.297, 0.598], [0.148, 0.697]]] },
-    ...many(4, (n) => ribbon(flow([[0.4, 0.7 - n * 0.034], [0.45, 0.706 - n * 0.034], [0.5, 0.697 - n * 0.034], [0.6 - (n % 3) * 0.04, 0.702 - n * 0.034]], 3), 0.007)),
-    ribbon(flow([[-0.06, 0.5], [0, 0.55], [0.06, 0.46], [0.12, 0.55], [0.18, 0.46], [0.24, 0.52]], 5), 0.007),
-    ribbon([[-0.08, 0.5], [0.27, 0.5]], 0.004),
-    star(0.4, 0.5, 0.04, 5, 0.45),
-    star(0.5, 0.5, 0.04, 5, 0.45),
+    { ring: circle(-0.24, 0.66, 0.056, 24), holes: [circle(-0.24, 0.66, 0.048, 24)] }, ribbon([[-0.24, 0.66], [-0.19, 0.68]], 0.006), { ring: [[-0.14, 0.6], [0.04, 0.6], [-0.14, 0.72]], holes: [[[-0.132, 0.608], [0.017, 0.608], [-0.132, 0.707]]] },
+    ...many(4, (n) => ribbon(flow([[0.12, 0.71 - n * 0.034], [0.17, 0.716 - n * 0.034], [0.22, 0.707 - n * 0.034], [0.32 - (n % 3) * 0.04, 0.712 - n * 0.034]], 3), 0.007)),
+    ribbon(flow([[-0.32, 0.5], [-0.26, 0.55], [-0.2, 0.46], [-0.14, 0.55], [-0.08, 0.46], [-0.02, 0.52]], 5), 0.007), ribbon([[-0.34, 0.5], [0.01, 0.5]], 0.004), star(0.13, 0.5, 0.034, 5, 0.45), star(0.22, 0.5, 0.034, 5, 0.45), star(0.31, 0.5, 0.034, 5, 0.45),
   ];
+  // What little ones have made: fish, houses, a sun.
+  const drawings = [[0.56, 0.66], [0.56, 0.5], [0.7, 0.42]] as const;
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[-0.68, 0.74], [-0.55, 0.76]], from: 0.42 })),
+      stand(-0.6, k.outside({ sun: [[-0.76, 0.76], [-0.64, 0.77]], from: 0.44 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.04, colour: paper, holes: [window], pattern: 'none', edge: '#f3e8d0' }),
-        ...k.panelling(0.3, dado, 18),
-        card('#f8efdb', [frame(window, 3, 3), box(-0.62, 0.325, 0.46, 0.02)], 0.026),
-        card('#8a5534', [{ ring: box(0.28, 0.36, 0.86, 0.45), holes: [box(0.28, 0.385, 0.81, 0.4)] }, box(0.28, 0.345, 0.88, 0.022)], 0.05),
-        card('#2f4d45', [box(0.28, 0.37, 0.84, 0.43)], 0.028, 0.03),
-        card('#f4f0df', chalk, 0.034, 0),
-        // A string of paper flags, and the clock that is always too slow.
-        ...['#c9573f', '#4f8a8b'].map((colour, n) => card(colour, many(12, (m) => m).filter((m) => m % 2 === n).map((m): Ring => { const x = -0.1 + m * 0.052; const y = 0.955 - 0.05 * Math.sin((m / 11) * Math.PI); return [[x - 0.021, y], [x + 0.021, y], [x, y - 0.056]]; }), 0.03 + n * 0.002)),
-        card('#8a5534', [{ ring: circle(0.72, 0.905, 0.062, 28), holes: [circle(0.72, 0.905, 0.05, 28)] }, ribbon([[0.72, 0.905], [0.72, 0.945]], 0.008), ribbon([[0.72, 0.905], [0.748, 0.89]], 0.008)], 0.04),
-        card('#fbf5e6', [circle(0.72, 0.905, 0.055, 28)], 0.032),
+        ...k.wall({ high: 1.08, colour: paper, holes: [window], pattern: 'none', edge: '#f3e8d0' }), ...k.panelling(0.32, dado, 18),
+        card(cream, [frame(window, 2, 3), box(-0.7, 0.345, 0.4, 0.022)], 0.026), ...k.plant(-0.76, 0.37, 0.12, 0.034, '#b0603c', 'broad'),
+        // The blackboard, and over it all the letters there are.
+        card(wood, [{ ring: box(0, 0.385, 0.86, 0.43), holes: [box(0, 0.41, 0.81, 0.38)] }, box(0, 0.37, 0.88, 0.024)], 0.05), card(shift(wood, 0.1), [{ ring: box(0, 0.392, 0.846, 0.416), holes: [box(0, 0.4, 0.83, 0.4)] }], 0.057, 0, { thick: 0.003 }), card('#2f4d45', [box(0, 0.4, 0.84, 0.41)], 0.028, 0.03), card('#3b5c52', [soft([[-0.3, 0.45], [-0.1, 0.42], [0.2, 0.44], [0.36, 0.52], [0.1, 0.56], [-0.2, 0.52]], 4)], 0.031, 0.03, { thick: 0.003 }), card('#f4f0df', chalk, 0.036, 0, { thick: 0.004 }),
+        card(cream, [box(-0.2, 0.394, 0.06, 0.012), box(0.24, 0.394, 0.045, 0.01)], 0.06), card(red, [box(0.12, 0.394, 0.07, 0.022)], 0.06),
+        card(cream, [box(0, 0.853, 0.86, 0.062)], 0.02, 0.05), ...[red, blue, '#5b8a55'].map((c, n) => card(c, k.read(many(13, (m) => m).filter((m) => m % 3 === n).flatMap((m): Shape[] => { const x = -0.39 + m * 0.065; return [[ribbon([[x - 0.015, 0.864], [x, 0.903], [x + 0.015, 0.864]], 0.007), box(x, 0.876, 0.018, 0.006)], [box(x - 0.01, 0.864, 0.007, 0.04), { ring: circle(x + 0.002, 0.894, 0.0115, 10), holes: [circle(x + 0.002, 0.894, 0.005, 8)] }, { ring: circle(x + 0.003, 0.8745, 0.0125, 10), holes: [circle(x + 0.003, 0.8745, 0.0055, 8)] }], [ribbon(line(12, (t) => [x + 0.016 * Math.cos(0.7 + t * 4.9), 0.884 + 0.02 * Math.sin(0.7 + t * 4.9)] as [number, number]), 0.007)], [box(x - 0.012, 0.864, 0.007, 0.04), ribbon(flow([[x - 0.01, 0.901], [x + 0.014, 0.892], [x + 0.014, 0.876], [x - 0.01, 0.867]], 3), 0.007)], [box(x - 0.01, 0.864, 0.007, 0.04), box(x, 0.897, 0.026, 0.007), box(x - 0.001, 0.881, 0.02, 0.006), box(x, 0.864, 0.026, 0.007)]][m % 5] as Shape[]; })), 0.027, 0.03, { thick: 0.003 })),
+        // Paper flags, the clock that is always too slow, and what the small ones drew.
+        ...[red, '#4f8a8b', '#dfae3d'].map((colour, n) => card(colour, many(15, (m) => m).filter((m) => m % 3 === n).map((m): Ring => { const x = -0.36 + m * 0.0515; const y = 1.01 - 0.05 * Math.sin((m / 14) * Math.PI); return [[x - 0.021, y], [x + 0.021, y], [x, y - 0.056]]; }), 0.04 + n * 0.002, 0, { part: 'flags', move: { how: 'drift', far: 0.003, takes: 4 } })),
+        card(wood, [{ ring: circle(0.72, 0.87, 0.074, 30), holes: [circle(0.72, 0.87, 0.06, 28)] }], 0.044), card('#fbf5e6', [circle(0.72, 0.87, 0.064, 28)], 0.032), card('#3a2a28', [ribbon([[0.72, 0.87], [0.72, 0.915]], 0.007), ribbon([[0.72, 0.87], [0.752, 0.853]], 0.007), ...many(12, (n) => circle(0.72 + 0.05 * Math.cos((n * Math.PI) / 6), 0.87 + 0.05 * Math.sin((n * Math.PI) / 6), 0.004, 6))], 0.038, 0, { thick: 0.004 }),
+        card(cream, drawings.map(([x, y]) => box(x, y, 0.13, 0.115)), 0.022, 0.05), card('#dfae3d', [circle(0.535, 0.735, 0.018, 12), soft([[0.52, 0.55], [0.555, 0.575], [0.595, 0.555], [0.555, 0.532]], 3), [[0.59, 0.555], [0.612, 0.575], [0.612, 0.535]]], 0.028, 0.04, { thick: 0.003 }), card('#5b8a55', [box(0.56, 0.668, 0.115, 0.022), ribbon([[0.7, 0.43], [0.7, 0.48]], 0.006), leaf(0.7, 0.44, 0.03, 0.6, 0.3), leaf(0.7, 0.445, 0.03, 2.5, 0.3)], 0.028, 0.04, { thick: 0.003 }), card(red, [box(0.58, 0.688, 0.036, 0.03), [[0.555, 0.716], [0.605, 0.716], [0.58, 0.742]], star(0.7, 0.495, 0.028, 6, 0.5), ...drawings.map(([x, y]) => circle(x, y + 0.108, 0.006, 8))], 0.031, 0.04, { thick: 0.003 }), card('#5f8fae', [box(0.56, 0.508, 0.115, 0.014)], 0.03, 0.04, { thick: 0.003 }),
       ]),
       stand(-0.36, [
         // The desk of the teacher.
-        card('#8a5534', [rect(0.24, 0.0, 0.36, 0.18), rect(0.6, 0, 0.72, 0.18), rect(0.36, 0.09, 0.6, 0.18)], 0.01),
-        card('#b5794a', [rect(0.21, 0.18, 0.75, 0.202), box(0.3, 0.03, 0.09, 0.055), box(0.3, 0.1, 0.09, 0.055), box(0.66, 0.03, 0.09, 0.055), box(0.66, 0.1, 0.09, 0.055)], 0.022),
-        card('#4d8a92', [circle(0.65, 0.295, 0.055, 26)], 0.016, 0, { part: 'globe' }),
-        card('#c99a45', [turned(0.65, 0.2, [[0.035, 0], [0.03, 0.012], [0.008, 0.02], [0.008, 0.04]]), { ring: circle(0.65, 0.295, 0.068, 26), holes: [circle(0.65, 0.295, 0.06, 26)] }], 0.024, 0, { part: 'globe' }),
-        card('#c0392b', [circle(0.42, 0.224, 0.022, 16)], 0.018, 0, { part: 'apple' }),
-        card('#35657a', [box(0.31, 0.202, 0.13, 0.02), box(0.32, 0.225, 0.12, 0.018)], 0.014),
-        card('#3b3a3c', [-0.32, 0.12].map((x) => box(x, 0.88, 0.006, 0.18)), 0.02),
-        ...[-0.32, 0.12].map((x, n) => k.shade(x, 0.83, 0.16, '#ffe0a0', 0.03 + n * 0.003, 0.6)),
+        card(wood, [rect(-0.26, 0.0, -0.13, 0.19), rect(0.13, 0, 0.26, 0.19), rect(-0.13, 0.09, 0.13, 0.19)], 0.004), card(shift(wood, 0.08), [rect(-0.29, 0.19, 0.29, 0.212), ...[-0.195, 0.195].flatMap((x) => [box(x, 0.025, 0.1, 0.066), box(x, 0.108, 0.1, 0.066)]), box(0, 0.108, 0.22, 0.066)], 0.014), card(gold, [...[-0.195, 0.195].flatMap((x) => [circle(x, 0.058, 0.008, 8), circle(x, 0.141, 0.008, 8)]), circle(0, 0.141, 0.008, 8)], 0.021),
+        card('#c0392b', [circle(-0.03, 0.234, 0.023, 18)], 0.018, 0, { part: 'apple' }), card('#5b8a55', [leaf(-0.03, 0.254, 0.032, 0.6, 0.3)], 0.022, 0, { part: 'apple' }), card(blue, [box(-0.17, 0.212, 0.13, 0.02)], 0.014), card('#dfae3d', [box(-0.165, 0.232, 0.115, 0.018)], 0.015), card(red, [box(-0.175, 0.25, 0.12, 0.018)], 0.016), card(gold, [turned(0.07, 0.212, [[0.034, 0], [0.032, 0.022], [0.018, 0.044], [0.006, 0.05], [0.009, 0.064]], 1, 2)], 0.02, 0, { part: 'bell' }),
+        ...globe(k, 0.2, 0.31, 0.066, gold, 0.012, undefined, 0.212),
+      ]),
+      stand(-0.31, [
+        card('#3b3a3c', [-0.42, 0.42].map((x) => box(x, 0.94, 0.006, 0.13)), 0.02), ...[-0.42, 0.42].map((x, n) => k.shade(x, 0.87, 0.18, '#ffe0a0', 0.03 + n * 0.003, 0.7)), card(dado, [-0.42, 0.42].map((x) => turned(x, 0.955, [[0.026, 0], [0.012, 0.03]])), 0.036),
       ]),
       stand(-0.21, [
-        card(shift(dado, -0.08), [rect(-0.93, 0, -0.7, 0.24)], 0.004),
-        ...k.books([[-0.92, 0.01, -0.71, 0.26, 2]], 0.01, '#a5693c', 0, ['#a8402f', '#d9a347']),
-        ...k.plant(-0.82, 0.3, 0.2, 0.05),
+        ...k.books([[-0.92, 0.01, -0.69, 0.28, 2]], 0.004, '#a5693c', 0), ...globe(k, -0.8, 0.43, 0.075, wood, 0.03, undefined, 0.32),
         // A map of an island on its stand.
-        card('#8a5534', [box(0.8, 0, 0.016, 0.72), ribbon([[0.72, 0], [0.8, 0.1], [0.88, 0]], 0.014), box(0.8, 0.7, 0.28, 0.02), box(0.8, 0.31, 0.28, 0.018)], 0.012, 0, { part: 'map' }),
-        card('#a9cdd0', [rect(0.68, 0.32, 0.92, 0.71)], 0.02, 0, { part: 'map' }),
-        card('#d9b765', [soft([[0.72, 0.6], [0.76, 0.66], [0.82, 0.63], [0.88, 0.64], [0.87, 0.55], [0.82, 0.5], [0.84, 0.43], [0.78, 0.38], [0.76, 0.47], [0.71, 0.52]])], 0.026, 0, { part: 'map' }),
+        card(wood, [box(0.8, 0, 0.016, 0.76), ribbon([[0.72, 0], [0.8, 0.1], [0.88, 0]], 0.014), box(0.8, 0.735, 0.29, 0.024), box(0.8, 0.325, 0.29, 0.02)], 0.012, 0, { part: 'map' }), card('#a3c6c8', [rect(0.67, 0.335, 0.93, 0.745)], 0.02, 0, { part: 'map' }), card('#c4dcd6', [rect(0.68, 0.345, 0.92, 0.35), ...many(4, (n) => box(0.72 + n * 0.055, 0.35, 0.0025, 0.38)), ...many(5, (n) => rect(0.68, 0.41 + n * 0.065, 0.92, 0.4125 + n * 0.065))], 0.023, 0, { part: 'map', thick: 0.003 }),
+        card('#d9b765', [soft([[0.72, 0.63], [0.76, 0.69], [0.82, 0.66], [0.88, 0.67], [0.87, 0.58], [0.82, 0.53], [0.84, 0.46], [0.78, 0.41], [0.76, 0.5], [0.71, 0.55]])], 0.026, 0, { part: 'map' }), card('#7f9a5c', [soft([[0.76, 0.61], [0.79, 0.645], [0.83, 0.62], [0.81, 0.575]], 3), soft([[0.785, 0.47], [0.8, 0.5], [0.815, 0.465], [0.79, 0.44]], 3)], 0.031, 0, { part: 'map', thick: 0.003 }), card(red, [circle(0.79, 0.55, 0.01, 8)], 0.034, 0, { part: 'map', thick: 0.003 }),
       ]),
-      stand(0.08, desks(0.78, 0.24)),
-      stand(0.43, desks(0.72, 0.3)),
+      stand(0.08, desks(0.79, 0.24)),
+      stand(0.43, desks(0.73, 0.31)),
+      stand(0.57, k.piece('satchel', d() < 0.5 ? -0.5 : 0.52, 0, 0.9, [['#8a5230', 0.004, [soft([[-0.075, 0], [-0.08, 0.09], [-0.066, 0.11], [0.066, 0.11], [0.08, 0.09], [0.075, 0]], 2), ribbon(flow([[-0.06, 0.1], [-0.03, 0.155], [0.03, 0.155], [0.06, 0.1]], 4), 0.011)]], ['#a86f3f', 0.011, [soft([[-0.08, 0.05], [-0.078, 0.11], [0.078, 0.11], [0.08, 0.05], [0, 0.03]], 3)]], [gold, 0.018, [box(-0.035, 0.036, 0.018, 0.024), box(0.035, 0.036, 0.018, 0.024)]]])),
     ],
-    ground: k.floor('#b98a5c', 'boards'),
-    rows: { ...k.rows(0.6), front: k.row(0.26, 0, 0.36, [[-1, -0.52], [0.52, 1]]) },
-    fire: k.burning([-0.1, 0.75, -0.1], 0.7, '#ffd9a0'),
+    ground: k.ground('#b08050', 'planks', { on: k.sunlit(window) }),
+    rows: { ...k.rows(0.6), back: k.row(-0.3, 0.12, 0.24, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.6], [-0.12, 0.12], [0.6, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.52], [-0.12, 0.12], [0.52, 1]]) },
+    fire: k.burning([0, 0.75, -0.05], 0.8, '#ffd9a0'),
   };
 });
 
+/** A chandelier of brass with drops of glass, always lit. */
+const chandelier = ({ card, glows }: Tools, x: number, y: number, size: number, lift: number, metal = '#d3a243'): Card[] => {
+  const at = (r: Ring) => moved(r, x, y, size);
+  const spots: [number, number][] = [[-0.5, 0.18], [-0.27, 0.1], [0, 0.07], [0.27, 0.1], [0.5, 0.18]];
+  const more = { part: `chandelier${x}`, move: { how: 'rock', far: 0.012, takes: 5, about: [x, y + size] as [number, number] } } as const;
+  const drop = (a: number, b: number): Ring => at([[a, b - 0.17], [a + 0.025, b - 0.1], [a, b - 0.05], [a - 0.025, b - 0.1]]);
+  return [
+    card(metal, [at(turned(0, 0, [[0.001, -0.14], [0.05, -0.08], [0.03, 0], [0.11, 0.08], [0.05, 0.2], [0.025, 0.3], [0.07, 0.4], [0.02, 0.5], [0.012, 1.1]], 1, 3)), ...both([[[0.02, 0.02], [0.2, -0.05], [0.46, 0], [0.5, 0.16]] as Point[], [[0.02, 0.05], [0.12, 0], [0.24, 0], [0.27, 0.09]] as Point[]].map((p) => ribbon(flow(p, 6), 0.032))).map(at), ...both([ribbon(flow([[0.04, 0.42], [0.2, 0.3], [0.48, 0.16]], 6), 0.014)]).map(at), ...spots.map(([a, b]) => at(box(a, b - 0.012, 0.085, 0.022)))], lift, 0, more),
+    card('#eaf3f2', [...spots.flatMap(([a, b]) => [at(box(a, b, 0.045, 0.11)), drop(a, b)]), ...many(7, (_, t) => { const q = 0.08 + 0.36 * t; return [-1, 1].map((w) => at(circle(w * q, 0.375 - 0.3 * q + 0.015 - 0.1 * Math.sin(t * Math.PI), 0.018, 8))); }).flat()], lift + 0.01, 0, more),
+    glows('#ffd67f', spots.map(([a, b]) => at(flame(a, b + 0.11, 0.13))), lift + 0.016, [x, y + size * 0.15, 0.95, 0.5], { always: true, ...more }),
+  ];
+};
+
 const ballroom = room('in a palace, a throne room, a ball, a feast at court', (k) => {
-  const { d, card, glows } = k;
-  const [paper, cloth, marble] = pick(d, [['#5f86a0', '#a8323a', '#efe2cd'], ['#a5484a', '#3f6f73', '#f3e6d2'], ['#6d9384', '#8c3a5a', '#efe2cd']] as const);
+  const { d, card } = k;
+  const [paper, cloth, marble, accent] = pick(d, [['#4f7d92', '#a8323a', '#efe2cd', '#7f9aa2'], ['#a5484a', '#2f5f73', '#f3e6d2', '#b57a6a'], ['#6d9384', '#8c3a5a', '#efe2cd', '#7d9a88']] as const);
   const gold = '#d3a243';
-  const windows = [-0.68, -0.25, 0.25, 0.68].map((x) => arch(x, 0.17, 0.25, 0.66, 14));
-  const chandelier = (x: number, y: number, size: number, lift: number): Card[] => {
-    const at = (r: Ring) => moved(r, x, y, size);
-    const spots: [number, number][] = [[-0.5, 0.18], [-0.27, 0.1], [0, 0.07], [0.27, 0.1], [0.5, 0.18]];
-    return [
-      card(gold, [at(turned(0, 0, [[0.001, -0.14], [0.05, -0.08], [0.03, 0], [0.11, 0.08], [0.05, 0.2], [0.025, 0.3], [0.07, 0.4], [0.02, 0.5], [0.012, 1.1]], 1, 3)), ...both([[[0.02, 0.02], [0.2, -0.05], [0.46, 0], [0.5, 0.16]] as Point[], [[0.02, 0.05], [0.12, 0], [0.24, 0], [0.27, 0.09]] as Point[]].map((p) => ribbon(flow(p, 6), 0.032))).map(at), ...both([ribbon(flow([[0.04, 0.42], [0.2, 0.3], [0.48, 0.16]], 6), 0.014)]).map(at)], lift, 0, { part: `chandelier${x}`, move: { how: 'rock', far: 0.012, takes: 5, about: [x, y + size] } }),
-      card('#eaf3f2', spots.flatMap(([a, b]) => [at(box(a, b, 0.045, 0.11)), at([[a, b - 0.17], [a + 0.025, b - 0.1], [a, b - 0.05], [a - 0.025, b - 0.1]])]), lift + 0.01, 0, { part: `chandelier${x}`, move: { how: 'rock', far: 0.012, takes: 5, about: [x, y + size] } }),
-      glows('#ffd67f', spots.map(([a, b]) => at(flame(a, b + 0.11, 0.13))), lift + 0.016, [x, y + size * 0.15, 0.95, 0.5], { always: true, part: `chandelier${x}`, move: { how: 'rock', far: 0.012, takes: 5, about: [x, y + size] } }),
-    ];
-  };
+  const at = [-0.735, -0.42, 0.42, 0.735];
+  const windows = at.map((x) => arch(x, 0.2, 0.2, 0.66, 14));
+  const posts = [-0.9, -0.58, -0.265, 0.265, 0.58, 0.9];
   const column = (x: number, wide: number, high: number, lift: number): Card[] => [
     card(marble, [box(x, 0.06, wide, high - 0.1)], lift, 0, { high: 0.8 }),
     card(shift(marble, -0.08), many(3, (n) => box(x + (n - 1) * wide * 0.3, 0.08, wide * 0.1, high - 0.16)), lift + 0.004, 0, { high: 0.8 }),
     card(gold, [turned(x, 0, [[wide * 0.8, 0], [wide * 0.8, 0.03], [wide * 0.62, 0.05], [wide * 0.62, 0.075]]), turned(x, high - 0.1, [[wide * 0.55, 0], [wide * 0.6, 0.02], [wide * 0.62, 0.05], [wide * 0.85, 0.075], [wide * 0.85, 0.1]])], lift + 0.012),
   ];
+  const lily = (x: number, y: number, s: number): Ring[] => [leaf(x, y, s, Math.PI / 2, 0.24), ...both([leaf(0, 0, s * 0.8, 0.75, 0.24)]).map((r) => moved(r, x, y + s * 0.05)), box(x, y + s * 0.12, s * 0.55, s * 0.12), leaf(x, y + s * 0.1, s * 0.42, -Math.PI / 2, 0.24)];
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[-0.27, 0.72], [0.27, 0.72], [0.66, 0.7]], from: 0.24, high: 0.95 })),
+      stand(-0.6, k.outside({ sun: [[-0.42, 0.72], [0.42, 0.72], [0.73, 0.7]], from: 0.34, high: 0.95 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.14, colour: paper, holes: windows, pattern: 'dots', from: 0.86, edge: gold }),
-        ...k.panelling(0.15, marble, 9),
+        ...k.wall({ high: 1.14, colour: paper, holes: windows, pattern: 'damask', from: 0.2, edge: marble }),
+        ...k.panelling(0.17, marble, 13), card(gold, [box(0, 0.178, 1.86, 0.009)], 0.03, 0.05),
         card(marble, windows.map((w) => frame(w, 2, 4, 0.01, 0.026)), 0.026),
-        card(marble, [-0.895, -0.465, 0, 0.465, 0.895].map((x) => box(x, 0.02, 0.07, 1.06)), 0.034, 0.08, { high: 0.9 }),
-        card(gold, [-0.895, -0.465, 0, 0.465, 0.895].flatMap((x) => [turned(x, 0.98, [[0.036, 0], [0.036, 0.015], [0.05, 0.05], [0.05, 0.065]]), box(x, 0.03, 0.08, 0.04)]), 0.044, 0.05),
-        // Red cloth in bows over the windows.
-        card(cloth, [-0.68, -0.25, 0.25, 0.68].flatMap((x) => [bows(x - 0.17, x + 0.17, 0.85, 0.94, 2, 0.06), [[x - 0.17, 0.94], [x - 0.12, 0.94], [x - 0.135, 0.62], [x - 0.175, 0.58]] as Ring, [[x + 0.17, 0.94], [x + 0.12, 0.94], [x + 0.135, 0.62], [x + 0.175, 0.58]] as Ring]), 0.05, 0.05),
-        card(gold, [-0.68, -0.25, 0.25, 0.68].map((x) => box(x, 0.93, 0.37, 0.022)), 0.064, 0.03),
+        card(marble, posts.map((x) => box(x, 0.02, 0.066, 1.06)), 0.034, 0.08, { high: 0.9 }), card(shift(marble, -0.07), posts.flatMap((x) => [-1, 1].map((q) => box(x + q * 0.013, 0.1, 0.007, 0.86))), 0.04, 0.08, { thick: 0.003 }),
+        card(gold, posts.flatMap((x) => [turned(x, 0.98, [[0.034, 0], [0.034, 0.015], [0.048, 0.05], [0.048, 0.065]]), box(x, 0.03, 0.076, 0.04)]), 0.044, 0.05),
+        // Cloth in bows over the windows.
+        card(cloth, at.flatMap((x) => [bows(x - 0.13, x + 0.13, 0.86, 0.945, 2, 0.05), ...[-1, 1].map((q): Ring => [[x + q * 0.13, 0.94], [x + q * 0.09, 0.94], ...flow([[x + q * 0.09, 0.94], [x + q * 0.1, 0.78], [x + q * 0.122, 0.6]], 4), [x + q * 0.135, 0.58]])]), 0.05, 0.05), card(gold, at.flatMap((x) => [ribbon(line(16, (t) => [x - 0.13 + 0.26 * t, 0.86 - 0.05 * Math.abs(Math.sin(t * 2 * Math.PI))] as [number, number]), 0.009), box(x, 0.935, 0.28, 0.02), circle(x, 0.86, 0.012, 10)]), 0.058, 0.04),
+        ...k.sconces([[-0.265, 0.6], [0.265, 0.6]], 0.05, 0.1),
       ]),
-      stand(-0.36, [...chandelier(-0.465, 0.62, 0.4, 0.01), ...chandelier(0.465, 0.62, 0.4, 0.01)]),
-      stand(-0.21, [...column(-0.82, 0.12, 1.02, 0.01), ...column(0.82, 0.12, 1.02, 0.01)]),
+      stand(-0.42, [
+        // The throne under its canopy, three steps up.
+        card(shift(cloth, -0.1), [rect(-0.2, 0.1, 0.2, 0.98)], 0, 0.04), card(shift(cloth, -0.02), many(10, (n) => n).flatMap((n) => many(4, (m) => [(m - 1.5) * 0.1 + (n % 2 ? 0.05 : 0), 0.16 + n * 0.085] as const)).filter(([x]) => Math.abs(x) < 0.17).flatMap(([x, y]) => lily(x, y, 0.03)), 0.006, 0.04, { thick: 0.003 }),
+        ...[-1, 1].flatMap((q) => [card(cloth, [[[q * 0.03, 1.0], [q * 0.23, 1.0], ...flow([[q * 0.23, 1.0], [q * 0.25, 0.7], [q * 0.235, 0.4], [q * 0.25, 0.1]], 5), [q * 0.25, 0.1], [q * 0.17, 0.1], ...flow([[q * 0.17, 0.1], [q * 0.18, 0.4], [q * 0.15, 0.7], [q * 0.03, 0.96]], 5)]], 0.016 + q * 0.0004, 0.02), card(shift(cloth, -0.07), [ribbon(flow([[q * 0.2, 0.96], [q * 0.215, 0.7], [q * 0.205, 0.4], [q * 0.215, 0.11]], 5), 0.008), ribbon(flow([[q * 0.15, 0.96], [q * 0.18, 0.75], [q * 0.19, 0.45]], 5), 0.007)], 0.0225, 0.02, { thick: 0.003 }), card(gold, [ribbon([[q * 0.155, 0.41], [q * 0.255, 0.43]], 0.02), turned(q * 0.21, 0.34, [[0.012, 0], [0.007, 0.03], [0.011, 0.07]])], 0.026, 0.02)]),
+        card(cloth, [bows(-0.25, 0.25, 0.92, 1.0, 5, 0.034)], 0.034), card(gold, [ribbon(line(40, (t) => [-0.25 + 0.5 * t, 0.921 - 0.034 * Math.abs(Math.sin(t * 5 * Math.PI))] as [number, number]), 0.01), box(0, 0.99, 0.53, 0.022), ...many(6, (_, t) => turned(-0.25 + 0.5 * t, 0.892, [[0.001, 0], [0.008, 0.008], [0.006, 0.03]])), turned(0, 1.01, [[0.2, 0], [0.17, 0.02], [0.08, 0.045], [0.05, 0.09], [0.07, 0.12], [0.001, 0.16]], 1, 3), ...both([turned(0.22, 1.01, [[0.018, 0], [0.024, 0.02], [0.001, 0.055]], 1, 2)])], 0.041),
+        card(shift(marble, -0.05), [box(0, 0, 0.7, 0.036)], 0.036), card(marble, [box(0, 0.034, 0.58, 0.036)], 0.026), card(shift(marble, 0.02), [box(0, 0.068, 0.48, 0.036)], 0.018), card(shift(marble, -0.12), [box(0, 0.029, 0.7, 0.006)], 0.043, 0, { thick: 0.003 }),
+        ...k.piece('throne', 0, 0.104, 1, [
+          [gold, 0.03, [turned(0, 0.16, [[0.085, 0], [0.095, 0.2], [0.075, 0.26], [0.03, 0.28], [0.034, 0.31], [0.001, 0.35]], 1, 3), ...[-1, 1].flatMap((q) => [turned(q * 0.09, 0, [[0.016, 0], [0.008, 0.03], [0.014, 0.12]], 1, 3), circle(q * 0.088, 0.4, 0.016, 12)]), box(0, 0.09, 0.22, 0.04)]],
+          [cloth, 0.038, [turned(0, 0.17, [[0.064, 0], [0.07, 0.18], [0.05, 0.23], [0.001, 0.25]], 1, 3), soft([[-0.095, 0.13], [-0.095, 0.155], [0, 0.166], [0.095, 0.155], [0.095, 0.13]], 3)]], [gold, 0.044, [...lily(0, 0.27, 0.06), ...[-1, 1].flatMap((q) => [ribbon(flow([[q * 0.1, 0.24], [q * 0.125, 0.23], [q * 0.12, 0.13]], 4), 0.018), circle(q * 0.107, 0.243, 0.017, 12)])]], ['#c4573a', 0.036, [circle(0, 0.47, 0.012, 10)]],
+        ]),
+      ]),
+      stand(-0.36, [...chandelier(k, -0.465, 0.66, 0.38, 0.01), ...chandelier(k, 0.465, 0.66, 0.38, 0.01)]),
+      stand(-0.21, [...column(-0.86, 0.11, 1.04, 0.01), ...column(0.86, 0.11, 1.04, 0.01)]),
       stand(0.43, [
-        // A harp on one side, a chair of gold on the other.
+        // A harp on one side, an urn full of roses on the other.
         card(gold, [ribbon(flow([[-0.86, 0.03], [-0.87, 0.2], [-0.86, 0.42]], 5), 0.026), ribbon(flow([[-0.87, 0.42], [-0.82, 0.44], [-0.77, 0.36], [-0.7, 0.34], [-0.66, 0.38]], 6), 0.026), ribbon(flow([[-0.66, 0.37], [-0.71, 0.2], [-0.85, 0.05]], 6), 0.03, 0.05), rect(-0.9, 0, -0.76, 0.035), circle(-0.875, 0.43, 0.024, 14)], 0.014, 0, { part: 'harp' }),
         card('#f7edd2', many(9, (_, t) => { const x = -0.84 + t * 0.15; return ribbon([[x, 0.07 + t * 0.2], [x, 0.42 - 0.075 * Math.min(1, t * 1.5)]], 0.004); }), 0.01, 0, { part: 'harp' }),
-        card(gold, [turned(0.74, 0.17, [[0.1, 0], [0.12, 0.17], [0.09, 0.22], [0.03, 0.235], [0.001, 0.27]], 1, 4), ...[0.64, 0.84].map((x) => turned(x, 0, [[0.012, 0], [0.007, 0.03], [0.016, 0.1], [0.016, 0.16]], 1, 3)), rect(0.61, 0.13, 0.87, 0.155)], 0.01, 0, { part: 'chair' }),
-        card(cloth, [turned(0.74, 0.19, [[0.075, 0], [0.09, 0.14], [0.06, 0.18], [0.001, 0.2]], 1, 4), soft([[0.62, 0.15], [0.63, 0.18], [0.74, 0.19], [0.85, 0.18], [0.86, 0.15]])], 0.022, 0, { part: 'chair' }),
+        ...k.piece('urn', 0.77, 0, 1, [
+          [marble, 0.014, [box(0, 0, 0.2, 0.03), box(0, 0.03, 0.165, 0.1), box(0, 0.13, 0.19, 0.02)]], [shift(marble, -0.07), 0.021, [{ ring: box(0, 0.042, 0.13, 0.076), holes: [box(0, 0.05, 0.114, 0.06)] }]], [gold, 0.02, [turned(0, 0.15, [[0.05, 0], [0.02, 0.02], [0.03, 0.035], [0.075, 0.07], [0.08, 0.12], [0.095, 0.13]], 1, 3), ...[-1, 1].map((q): Shape => ({ ring: circle(q * 0.088, 0.225, 0.026, 14), holes: [circle(q * 0.088, 0.225, 0.015, 14)] }))]],
+          ['#4f7447', 0.006, many(9, (_, t) => frond(0, 0.27, 0.15, Math.PI * (-0.02 + 1.04 * t), 0.3, 0.2))], [cloth, 0.012, many(7, (n, t) => circle(0.095 * Math.cos(Math.PI * t), 0.3 + (0.07 + (n % 2) * 0.03) * Math.sin(Math.PI * t), 0.03, 14))], ['#e9a8a0', 0.018, [...many(7, (n, t) => circle(0.095 * Math.cos(Math.PI * t) - 0.003, 0.303 + (0.07 + (n % 2) * 0.03) * Math.sin(Math.PI * t), 0.014, 10)), circle(-0.03, 0.31, 0.027, 14), circle(0.035, 0.315, 0.027, 14)]], [cloth, 0.024, [circle(-0.03, 0.311, 0.012, 10), circle(0.035, 0.316, 0.012, 10)]],
+        ]),
       ]),
     ],
-    ground: { ...k.floor('#d9b083', 'tiles'), rug: rug(k, '#9c2f3a', '#e2b85c', { wide: 0.26, deep: 2, at: 0.5 }) },
-    rows: { ...k.rows(0.68), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [0.58, 1]]) },
-    fire: k.burning([0, 0.8, -0.05], 1, '#ffd08a'),
+    ground: k.ground('#d9bb92', 'diamonds', { accent, on: [...windows.slice(1, 3).flatMap((w) => k.sunlit(w, 2, 4, { from: -0.38, deep: 0.5, much: 0.8 })), ...k.runner({ at: 0.1, wide: 0.17, deep: 0.8, field: cloth, border: shift(cloth, -0.1), accent: gold })] }),
+    rows: { ...k.rows(0.68), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.68], [-0.2, 0.2], [0.68, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [-0.17, 0.17], [0.6, 1]]) },
+    fire: k.burning([0, 0.72, 0], 1.1, '#ffd08a'),
   };
 });
 
@@ -701,8 +460,8 @@ const church = room('inside a church, a chapel, a cathedral or a monastery', (k)
         card('#8a6a4c', [box(0, 0, 0.62, 0.05), box(0, 0.05, 0.5, 0.035)], 0.05, 0.05),
         card('#fbf3e0', [bows(-0.2, 0.2, 0.13, 0.225, 7, 0.02), box(0, 0.08, 0.36, 0.1)], 0.066),
         card('#a8323a', [box(-0.09, 0.075, 0.05, 0.15), box(0.09, 0.075, 0.05, 0.15)], 0.076),
-        card('#d3a243', [box(0, 0.225, 0.02, 0.19), box(0, 0.342, 0.11, 0.02), box(0, 0.225, 0.07, 0.016)], 0.07),
-        ...k.candles([[-0.17, 0.225, 0.07], [-0.12, 0.225, 0.05], [0.12, 0.225, 0.05], [0.17, 0.225, 0.07]], 0.068, 0.45, 0.25),
+        card('#9a6a24', [box(0, 0.225, 0.024, 0.2), box(0, 0.348, 0.12, 0.024), turned(0, 0.225, [[0.045, 0], [0.04, 0.012], [0.014, 0.024]])], 0.08),
+        ...k.candles([[-0.17, 0.225, 0.07], [-0.12, 0.225, 0.05], [0.12, 0.225, 0.05], [0.17, 0.225, 0.07]], 0.068, 0.3, 0.18),
       ]),
       stand(-0.4, [
         card(stone, [gate((x) => 1.1 - 0.24 * Math.abs(x) ** 1.8, round)], 0, 0.1, { high: 0.9 }),
@@ -723,57 +482,64 @@ const church = room('inside a church, a chapel, a cathedral or a monastery', (k)
       stand(0.28, [...pew(-0.76, 0.34, 0.19, 0.01), ...pew(0.76, 0.34, 0.19, 0.01)]),
       stand(0.47, [...pew(-0.72, 0.4, 0.2, 0.01), ...pew(0.72, 0.4, 0.2, 0.01)]),
     ],
-    ground: { ...k.floor('#a99a86', 'tiles'), rug: rug(k, '#8a2b35', '#d9b05a', { wide: 0.2, deep: 2, at: 0.5 }) },
-    rows: { ...k.rows(0.52, 0.7), front: k.row(0.22, 0, 0.36, [[-1, -0.5], [0.5, 1]]) },
+    ground: k.ground('#a99078', 'stars', { accent: '#9a4a3a', on: [...k.runner({ at: 0.1, wide: 0.17, deep: 0.8, field: '#8a2b35', border: '#5f2030', accent: '#d9b05a' }), ...(mood.dark < 0.6 ? glass.map((c, n) => k.laid(`${c}${n ? '55' : '66'}`, many(6, (m) => circle(-0.24 + (m % 3) * 0.2 + n * 0.05, -0.26 + Math.floor(m / 3) * 0.2 + ((n * 7) % 4) * 0.045, 0.045, 10, 0.8)))) : [])] }),
+    rows: { ...k.rows(0.52, 0.7), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.52], [-0.16, 0.16], [0.52, 1]]), front: k.row(0.22, 0, 0.36, [[-1, -0.5], [-0.16, 0.16], [0.5, 1]]) },
     falls: 'dust',
     fire: k.burning([0, 0.4, -0.2], 1.25, '#ffc988'),
   };
 });
 
 const prison = room('in prison, locked up in a cell', (k) => {
-  const { d, mood, card } = k;
-  const stone = pick(d, ['#7f8a92', '#8a8478', '#75857f']);
-  const window = box(0.2, 0.66, 0.26, 0.24);
-  const iron = '#34363c';
-  const bars = (l: number, r: number, high: number): Shape[] => [...many(Math.round((r - l) / 0.075) + 1, (_, t) => box(l + (r - l) * t, 0, 0.018, high)), rect(l - 0.02, 0.1, r + 0.02, 0.124), rect(l - 0.02, high - 0.1, r + 0.02, high - 0.076)];
+  const { d, mood, card, glows } = k;
+  const stone = pick(d, ['#7f8a92', '#8f8878', '#75857f']);
+  const window = box(0.5, 0.66, 0.25, 0.24);
+  const door = arch(0, 0, 0.4, 0.68, 16);
+  const [iron, wood] = ['#34363c', '#6b4a34'];
+  const grille = (l: number, r: number, high: number): Shape[] => [...many(Math.round((r - l) / 0.07) + 1, (_, t) => turned(l + (r - l) * t, 0, [[0.009, 0], [0.009, high], [0.02, high + 0.012], [0.001, high + 0.05]])), rect(l - 0.02, 0.1, r + 0.02, 0.122), rect(l - 0.02, high - 0.07, r + 0.02, high - 0.048)];
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[0.16, 0.82], [0.24, 0.82]], land: 'none', from: 0.6 })),
-      stand(-0.5, [
-        ...k.wall({ high: 1.04, colour: stone, holes: [window], pattern: 'blocks', far: 0.2 }),
-        card(shift(stone, 0.07), [{ ring: box(0.2, 0.63, 0.34, 0.3), holes: [box(0.2, 0.662, 0.256, 0.236)] }], 0.016, 0.1),
-        card(iron, [...many(4, (n) => box(0.11 + n * 0.06, 0.65, 0.014, 0.26)), box(0.2, 0.77, 0.28, 0.012)], 0.012),
-        // How many days it has been.
-        card('#e8e2d0', [[0.52, 0.5], [0.61, 0.5], [0.52, 0.4], [0.61, 0.4]].flatMap(([x, y]) => [...many(4, (n) => ribbon([[x + n * 0.014, y], [x + 0.003 + n * 0.014, y + 0.065]], 0.005)), ribbon([[x - 0.012, y + 0.015], [x + 0.056, y + 0.05]], 0.005)]), 0.012),
-        // The light that falls in: a pale cone on the wall, and in it paler rays between the shadows of the bars.
-        ...([[0.2, 0.004, [[0.075, 0.65], [0.325, 0.65], [0.44, 0], [-0.26, 0]]], [0.42, 0.01, many(5, (n) => [[0.078 + n * 0.053, 0.65], [0.104 + n * 0.053, 0.65], [-0.105 + n * 0.132, 0], [-0.2 + n * 0.132, 0]])]] as [number, number, Ring | Ring[]][]).map(([pale, lift, rays], n): Card => ({ ...card(blend(stone, mood.sun, pale), n ? (rays as Ring[]) : [rays as Ring], lift, 0.12, { high: 0.7, thick: 0.004 }), ...(n && { shine: { at: [0.18, 0.62], wide: 0.7, much: 0.35, colour: mood.sun } }) })),
-        // The door, with its little hatch.
-        card('#5b4a42', [arch(-0.5, 0, 0.32, 0.62, 14)], 0.014),
-        card(iron, [{ ring: grown(arch(-0.5, 0, 0.32, 0.62, 14), 0.012).map(([x, y]): Point => [x, Math.max(0, y)]), holes: [arch(-0.5, 0.012, 0.3, 0.59, 14)] }, box(-0.5, 0.12, 0.3, 0.03), box(-0.5, 0.46, 0.3, 0.03), ...many(4, (n) => box(-0.545 + n * 0.03, 0.33, 0.008, 0.08)), { ring: box(-0.5, 0.32, 0.13, 0.1), holes: [box(-0.5, 0.332, 0.106, 0.076)] }, circle(-0.39, 0.27, 0.018, 12)], 0.03),
-        k.glows('#ffc873', [box(-0.5, 0.33, 0.11, 0.08)], 0.022, [-0.5, 0.37, 0.4, 0.35]),
+      stand(-0.6, [
+        ...k.outside({ sun: [[0.46, 0.82], [0.54, 0.82]], land: 'none', from: 0.6 }),
+        // The corridor: a lantern, and the next door.
+        card('#6f5a48', [rect(-0.26, 0, 0.26, 0.76)], 0.05, 0), card('#87705a', many(5 * 9, (n) => box(-0.24 + (n % 5) * 0.12 + (Math.floor(n / 5) % 2) * 0.06, 0.01 + Math.floor(n / 5) * 0.082, 0.112, 0.074)).map((r) => within(r, [-0.26, 0, 0.26, 0.76])).filter((r) => r.length > 2), 0.056, 0, { thick: 0.003 }), card('#3f2c26', [arch(-0.07, 0, 0.17, 0.46, 12)], 0.062), card('#5a3f30', [-0.12, -0.07, -0.02].map((x) => box(x, 0.02, 0.043, 0.4)), 0.066, 0, { thick: 0.003 }),
+        card('#2b2426', [ribbon([[0.11, 0.56], [0.11, 0.49]], 0.008), box(0.11, 0.55, 0.06, 0.012), turned(0.11, 0.36, [[0.03, 0], [0.03, 0.012]]), turned(0.11, 0.46, [[0.034, 0], [0.012, 0.035]])], 0.07), glows('#ffce7a', [turned(0.11, 0.372, [[0.024, 0], [0.028, 0.088]])], 0.066, [0.11, 0.42, 0.7, 0.6], { always: true }),
       ]),
-      stand(-0.38, [
-        card('#6b4a34', [rect(0.42, 0.13, 0.9, 0.155), ribbon([[0.46, 0], [0.46, 0.14]], 0.022), ribbon([[0.86, 0], [0.86, 0.14]], 0.022)], 0.02, 0, { part: 'bunk' }),
-        card('#d9ccb0', [soft([[0.42, 0.155], [0.42, 0.18], [0.66, 0.187], [0.9, 0.18], [0.9, 0.155]]), soft([[0.75, 0.17], [0.75, 0.22], [0.82, 0.232], [0.89, 0.215], [0.89, 0.17]], 4)], 0.012, 0, { part: 'bunk' }),
-        card('#a85240', [[...flow([[0.43, 0.17], [0.44, 0.205], [0.56, 0.21], [0.7, 0.2], [0.71, 0.13]], 5), ...line(18, (t) => [0.71 - 0.28 * t, 0.075 - 0.012 * Math.abs(Math.sin(t * Math.PI * 4))] as [number, number])]], 0.03, 0, { part: 'bunk' }),
-        card('#d9a05c', [rect(0.435, 0.095, 0.706, 0.107), rect(0.66, 0.08, 0.674, 0.2)], 0.037, 0, { part: 'bunk' }),
-        card(iron, [ribbon([[0.47, 0.155], [0.53, 0.42]], 0.008), ribbon([[0.76, 0.155], [0.72, 0.42]], 0.008)], 0.008, 0, { part: 'bunk' }),
+      stand(-0.5, [
+        ...k.wall({ high: 1.06, colour: stone, holes: [window, door], pattern: 'blocks', far: 0.16 }),
+        card(shift(stone, 0.07), [{ ring: box(0.5, 0.625, 0.34, 0.31), holes: [box(0.5, 0.662, 0.246, 0.236)] }, ...blocksAround(d, door).filter((r) => { const [l, , q, t] = bounds(r); return l > -0.36 && q < 0.36 && t < 0.84; })], 0.016, 0.08),
+        card(iron, [...many(4, (n) => box(0.41 + n * 0.06, 0.65, 0.014, 0.26)), box(0.5, 0.77, 0.27, 0.012)], 0.012),
+        // How many days it has been.
+        card('#ece6d4', [[-0.68, 0.72], [-0.58, 0.72], [-0.48, 0.72], [-0.68, 0.61], [-0.58, 0.61], [-0.48, 0.61], [-0.68, 0.5], [-0.58, 0.5]].flatMap(([x, y], n) => [...many(n === 7 ? 3 : 4, (m) => ribbon([[x + m * 0.015, y], [x + 0.003 + m * 0.015, y + 0.07]], 0.006)), ...(n === 7 ? [] : [ribbon([[x - 0.012, y + 0.015], [x + 0.06, y + 0.055]], 0.006)])]), 0.012),
+        // The light that falls in.
+        ...(mood.dark < 0.6 && ['clear', 'wind'].includes(mood.weather) ? [{ ...card(blend(stone, mood.sun, 0.4), many(4, (n): Ring => [[0.382 + n * 0.062, 0.64], [0.43 + n * 0.062, 0.64], [0.35 + n * 0.09, 0.02], [0.275 + n * 0.09, 0.02]]), 0.01, 0.12, { high: 0.7, thick: 0.003 }), shine: { at: [0.46, 0.64] as [number, number], wide: 0.7, much: 0.35, colour: mood.sun } }] : []),
+      ]),
+      stand(-0.42, [
+        // The door is all bars; the lock is as big as a fist.
+        card(iron, [{ ring: grown(door, 0.004).map(([x, y]): Point => [x, Math.max(0, y)]), holes: [arch(0, 0.02, 0.36, 0.64, 16)] }, ...many(6, (n) => { const x = -0.135 + n * 0.054; return box(x, 0.01, 0.015, 0.49 + Math.sqrt(Math.max(0, 0.034 - x * x))); }), box(0, 0.16, 0.37, 0.026), box(0, 0.43, 0.37, 0.026)], 0.0), card(shift(iron, 0.1), [box(0.12, 0.25, 0.1, 0.12), ...[-0.185, 0.185].flatMap((x) => [0.173, 0.443].map((y) => circle(x, y, 0.011, 8)))], 0.012), card('#17161a', [circle(0.12, 0.315, 0.013, 10), [[0.112, 0.315], [0.128, 0.315], [0.133, 0.275], [0.107, 0.275]]], 0.019, 0, { thick: 0.003 }),
+      ]),
+      stand(-0.36, [
+        // A bunk on chains with one thin blanket.
+        card(iron, [ribbon([[-0.86, 0.17], [-0.74, 0.44]], 0.01), ribbon([[-0.36, 0.17], [-0.44, 0.44]], 0.01), circle(-0.74, 0.44, 0.016, 10), circle(-0.44, 0.44, 0.016, 10)], 0.008, 0, { part: 'bunk' }), card(wood, [rect(-0.92, 0.14, -0.3, 0.17), ribbon([[-0.86, 0], [-0.86, 0.15]], 0.026), ribbon([[-0.36, 0], [-0.36, 0.15]], 0.026)], 0.022, 0, { part: 'bunk' }), card('#d9ccb0', [soft([[-0.92, 0.17], [-0.92, 0.198], [-0.6, 0.205], [-0.3, 0.198], [-0.3, 0.17]], 3), soft([[-0.91, 0.19], [-0.915, 0.245], [-0.83, 0.258], [-0.76, 0.235], [-0.765, 0.19]], 4)], 0.013, 0, { part: 'bunk' }),
+        card('#a85240', [[...flow([[-0.72, 0.19], [-0.71, 0.225], [-0.58, 0.23], [-0.33, 0.22], [-0.31, 0.15]], 5), ...line(24, (t) => [-0.31 - 0.41 * t, 0.085 - 0.014 * Math.abs(Math.sin(t * Math.PI * 5))] as [number, number])]], 0.032, 0, { part: 'bunk' }), card('#d9a05c', [rect(-0.716, 0.105, -0.314, 0.119), rect(-0.716, 0.126, -0.314, 0.132)], 0.039, 0, { part: 'bunk', thick: 0.003 }),
       ]),
       stand(-0.21, [
-        card(shift(stone, -0.07), [[[-0.93, 0], [-0.76, 0], [-0.77, 0.2], [-0.75, 0.4], [-0.78, 0.6], [-0.76, 0.98], [-0.93, 0.98]], [[0.93, 0], [0.8, 0], [0.81, 0.3], [0.79, 0.5], [0.81, 0.98], [0.93, 0.98]]], 0),
-        card(shift(stone, 0), many(9, (n) => rect(n % 2 ? -0.92 : -0.86, 0.03 + n * 0.103, n % 2 ? -0.86 : -0.79, 0.115 + n * 0.103)).concat(many(9, (n) => rect(0.83, 0.03 + n * 0.103, 0.92, 0.115 + n * 0.103))), 0.006),
-        card(iron, [{ ring: circle(-0.83, 0.7, 0.022, 14), holes: [circle(-0.83, 0.7, 0.014, 14)] }, ...many(6, (n) => ({ ring: circle(-0.83, 0.668 - n * 0.034, 0.018, 12, 1.15), holes: [circle(-0.83, 0.668 - n * 0.034, 0.01, 12, 1.2)] })), { ring: circle(-0.83, 0.44, 0.036, 18), holes: [circle(-0.83, 0.44, 0.024, 18)] }], 0.02, 0, { part: 'chain', move: { how: 'rock', far: 0.05, takes: 3.4, about: [-0.83, 0.72] } }),
+        card(shift(stone, -0.07), [[[-0.93, 0], [-0.78, 0], [-0.79, 0.2], [-0.77, 0.4], [-0.8, 0.6], [-0.78, 1.0], [-0.93, 1.0]], [[0.93, 0], [0.78, 0], [0.79, 0.3], [0.77, 0.5], [0.79, 1.0], [0.93, 1.0]]], 0), card(stone, both(many(9, (n) => rect(n % 2 ? 0.79 : 0.86, 0.03 + n * 0.106, n % 2 ? 0.86 : 0.925, 0.118 + n * 0.106)).concat(many(9, (n) => rect(n % 2 ? 0.868 : 0.79, 0.03 + n * 0.106, n % 2 ? 0.925 : 0.852, 0.118 + n * 0.106)))), 0.006, 0, { thick: 0.004 }),
+        card(iron, [{ ring: circle(-0.85, 0.78, 0.024, 14), holes: [circle(-0.85, 0.78, 0.015, 14)] }, ...many(6, (n) => ({ ring: circle(-0.85, 0.745 - n * 0.034, 0.018, 12, 1.15), holes: [circle(-0.85, 0.745 - n * 0.034, 0.01, 12, 1.2)] })), { ring: circle(-0.85, 0.52, 0.036, 18), holes: [circle(-0.85, 0.52, 0.024, 18)] }], 0.02, 0, { part: 'chain', move: { how: 'rock', far: 0.05, takes: 3.4, about: [-0.85, 0.8] } }),
+        // A table for one: a jug, a crust, a candle, a letter begun.
+        ...k.piece('meal', 0.74, 0, 1, [[wood, 0.012, [ribbon([[-0.11, 0], [-0.09, 0.2]], 0.02), ribbon([[0.11, 0], [0.09, 0.2]], 0.02), box(0, 0.09, 0.2, 0.014)]], [shift(wood, 0.09), 0.02, [box(0, 0.2, 0.29, 0.022)]], ['#8a9aa0', 0.026, [turned(-0.085, 0.222, [[0.026, 0], [0.036, 0.03], [0.022, 0.066], [0.027, 0.084]], 1, 3)]], ['#cf9250', 0.026, [soft([[-0.03, 0.222], [-0.034, 0.25], [0.014, 0.262], [0.044, 0.244], [0.044, 0.222]], 3)]], ['#f3e6c8', 0.03, [[[0.03, 0.2], [0.09, 0.2], [0.084, 0.158], [0.036, 0.15]]]]]), ...k.candles([[0.83, 0.222, 0.05]], 0.03, 0.5, 0.5),
       ]),
       stand(0.47, [
-        card(iron, [...bars(-0.9, -0.66, 0.5), ...bars(0.7, 0.9, 0.5), box(-0.66, 0, 0.034, 0.54), box(0.7, 0, 0.034, 0.54)], 0.02, 0, { part: 'bars' }),
-        // Its only friend.
-        card('#5a4c48', [soft([[-0.44, 0], [-0.45, 0.04], [-0.4, 0.07], [-0.34, 0.055], [-0.3, 0.03], [-0.29, 0.014], [-0.33, 0]]), circle(-0.345, 0.063, 0.013, 10), ribbon(flow([[-0.44, 0.012], [-0.5, 0.01], [-0.53, 0.04], [-0.58, 0.03]], 5), 0.009, 0.003)], 0.01, 0, { part: 'rat' }),
+        card(iron, [...grille(-0.92, -0.64, 0.42), ...grille(0.64, 0.92, 0.42)], 0.02, 0, { part: 'bars' }),
+        // A bucket, and its only friend.
+        ...k.piece('bucket', 0.77, 0, 1, [[wood, 0.0, [turned(0, 0, [[0.055, 0], [0.072, 0.13]])]], [shift(wood, 0.1), 0.007, [-0.036, 0, 0.036].map((x) => box(x, 0.004, 0.024, 0.122))], [iron, 0.012, [box(0, 0.02, 0.124, 0.012), box(0, 0.1, 0.142, 0.012), ribbon(flow([[-0.07, 0.12], [-0.05, 0.18], [0.05, 0.18], [0.07, 0.12]], 5), 0.007)]]]),
+        card('#5a4c48', [soft([[-0.44, 0], [-0.45, 0.04], [-0.4, 0.07], [-0.34, 0.055], [-0.3, 0.03], [-0.29, 0.014], [-0.33, 0]]), circle(-0.345, 0.063, 0.013, 10), ribbon(flow([[-0.44, 0.012], [-0.5, 0.01], [-0.53, 0.04], [-0.58, 0.03]], 5), 0.009, 0.003)], 0.01, 0, { part: 'rat' }), card('#e0b0a0', [circle(-0.345, 0.063, 0.006, 8)], 0.017, 0, { part: 'rat', thick: 0.003 }), card('#dfae5c', [[[-0.27, 0], [-0.2, 0], [-0.24, 0.045]]], 0.01),
       ]),
     ],
-    ground: k.floor('#7d7a74', 'stones'),
-    rows: { ...k.rows(0.7, 0.6), back: k.row(-0.28, 0.12, 0.25, [[0.36, 1], [-1, -0.72]]), front: k.row(0.24, 0, 0.36, [[-1, -0.6], [0.66, 1]]) },
+    // Straw on the flagstones, and the shadow of the bars in the light.
+    ground: k.ground('#7d7a74', 'flags', { on: [...k.sunlit(window, 4, 1, { from: -0.2, deep: 0.36, lean: -0.1 }), k.laid('#c9a65c', many(70, () => { const [x, z, a] = [between(d, -0.9, -0.3), between(d, -0.4, 0.05), between(d, 0, 3)]; return ribbon([[x, z], [x + 0.06 * Math.cos(a), z + 0.04 * Math.sin(a)]], 0.005); }))] }),
+    rows: { ...k.rows(0.62, 0.6), back: k.row(-0.28, 0.12, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.62], [-0.2, 0.2], [0.58, 1]]), front: k.row(0.24, 0, 0.36, [[-1, -0.6], [-0.18, 0.18], [0.62, 1]]) },
     falls: 'dust',
-    fire: k.burning([-0.45, 0.4, -0.25], 0.55),
+    fire: k.burning([0.1, 0.42, -0.3], 0.85),
   };
 });
 
@@ -785,6 +551,7 @@ const TUBE: Point[] = [[0.1, 0], [0.16, 0.06], [0.16, 0.95], [0.22, 0.97], [0.22
 const laboratory = room('in a laboratory, an inventor or mad scientist, an alchemist', (k) => {
   const { d, card, glows } = k;
   const [paper, tile, brew] = pick(d, [['#3f6a70', '#dfe6d6', '#7fd66b'], ['#5a4f78', '#d8d3e0', '#4fd0c0'], ['#7a5a48', '#e8dcc0', '#e86aa0']] as const);
+  const brass = '#d3a243';
   const window = arch(-0.56, 0.4, 0.34, 0.5, 14);
   const brews = [brew, '#f0a63c', '#e25a4a', '#4f9fd8'];
   const glass = (all: [number, number, number, Point[], number][], lift: number): Card[] => [
@@ -796,16 +563,20 @@ const laboratory = room('in a laboratory, an inventor or mad scientist, an alche
     layers: [
       stand(-0.6, k.outside({ sun: [[-0.62, 0.78], [-0.5, 0.78]], land: 'town', from: 0.48 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.04, colour: paper, holes: [window], pattern: 'stripes', from: 0.34, edge: shift(paper, -0.1) }),
+        ...k.wall({ high: 1.04, colour: paper, holes: [window], pattern: 'ogee', from: 0.34, edge: shift(paper, -0.1) }),
         card(tile, many(30 * 5, (n) => box(-0.897 + (n % 30) * 0.0618, 0.01 + Math.floor(n / 30) * 0.062, 0.056, 0.056)), 0.01, 0.12),
         card('#8a5534', [rect(-HALF, 0.325, HALF, 0.345)], 0.02, 0.05),
         card('#2f3a40', [frame(window, 3, 4, 0.01, 0.02)], 0.024),
         // Two shelves full of what may not be drunk.
-        card('#8a5534', [rect(-0.2, 0.6, 0.5, 0.618), rect(-0.2, 0.8, 0.5, 0.818), ...[-0.14, 0.44].flatMap((x) => [rect(x, 0.57, x + 0.014, 0.6), rect(x, 0.77, x + 0.014, 0.8)])], 0.05, 0.03),
-        ...glass(many(12, (n) => [-0.15 + (n % 6) * 0.115 + between(d, -0.01, 0.01), n < 6 ? 0.618 : 0.818, between(d, 0.1, 0.135), [FLASK, BULB, TUBE][Math.floor(d() * 3)], n % 4]), 0.034),
+        card('#8a5534', [rect(-0.3, 0.6, 0.4, 0.618), rect(-0.3, 0.8, 0.4, 0.818), ...[-0.24, 0.34].flatMap((x) => [rect(x, 0.57, x + 0.014, 0.6), rect(x, 0.77, x + 0.014, 0.8)])], 0.05, 0.03),
+        ...glass(many(12, (n) => [-0.25 + (n % 6) * 0.115 + between(d, -0.01, 0.01), n < 6 ? 0.618 : 0.818, between(d, 0.1, 0.135), [FLASK, BULB, TUBE][Math.floor(d() * 3)], n % 4]), 0.034),
+        // The moon goes round, and so does everything else.
+        card('#2c4a63', [box(0.68, 0.5, 0.36, 0.36)], 0.022, 0.05), card(brass, [{ ring: box(0.68, 0.485, 0.39, 0.39), holes: [box(0.68, 0.5, 0.36, 0.36)] }, ...[0.145, 0.105, 0.065].map((r) => ({ ring: circle(0.68, 0.68, r, 36), holes: [circle(0.68, 0.68, r - 0.0055, 36)] })), circle(0.783, 0.7, 0.014, 12), star(0.68, 0.68, 0.036, 12, 0.6), circle(0.625, 0.713, 0.011, 10)], 0.03, 0.04, { thick: 0.004 }), card('#e9dcb8', [circle(0.55, 0.62, 0.017, 12), circle(0.72, 0.585, 0.013, 12), ...many(12, (n) => star(0.54 + ((n * 0.618) % 1) * 0.28, 0.52 + ((n * 0.381) % 1) * 0.32, 0.008, 4, 0.4))], 0.034, 0.04, { thick: 0.003 }),
       ]),
       stand(-0.36, [
+        ...[
         card('#6d432b', [rect(-0.28, 0.0, -0.22, 0.2), rect(0.48, 0, 0.54, 0.2), rect(-0.22, 0.05, 0.48, 0.08)], 0.006),
+        card(shift(brass, -0.1), [box(0.13, 0.08, 0.16, 0.09)], 0.004), card(brass, [turned(-0.05, 0.08, TUBE, 0.1), turned(0.32, 0.08, BULB, 0.1, 3), box(0.13, 0.1, 0.12, 0.012), box(0.13, 0.135, 0.12, 0.012)], 0.01),
         card('#a8693e', [rect(-0.32, 0.2, 0.58, 0.225)], 0.02),
         // It drips from the one into the other, over a small flame.
         ...glass([[-0.16, 0.3, 0.2, BULB, 0], [0.26, 0.225, 0.19, FLASK, 1], [0.44, 0.225, 0.13, TUBE, 0], [0.49, 0.225, 0.13, TUBE, 1]], 0.024),
@@ -813,6 +584,7 @@ const laboratory = room('in a laboratory, an inventor or mad scientist, an alche
         card('#2f3a40', [box(-0.16, 0.29, 0.13, 0.01), ribbon([[-0.21, 0.225], [-0.2, 0.29]], 0.009), ribbon([[-0.11, 0.225], [-0.12, 0.29]], 0.009), box(-0.16, 0.225, 0.03, 0.02)], 0.03),
         glows('#ffb02e', [flame(-0.16, 0.243, 0.05)], 0.036, [-0.16, 0.27, 0.45, 0.4], { always: true, move: { how: 'rock', far: 0.1, takes: 0.8, about: [-0.16, 0.243] } }),
         glows(brew, many(6, (n) => circle(-0.16 + between(d, -0.035, 0.035), 0.56 + n * 0.035, between(d, 0.007, 0.014), 12)), 0.03, [-0.16, 0.4, 0.6, 0.35, brew], { move: { how: 'bob', far: 0.025, takes: 3 } }),
+        ].map((c): Card => ({ ...c, shapes: c.shapes.map(({ ring, holes }) => ({ ring: moved(ring, -0.13, 0), holes: holes?.map((h) => moved(h, -0.13, 0)) })), ...(c.shine && { shine: { ...c.shine, at: [c.shine.at[0] - 0.13, c.shine.at[1]] as [number, number] } }), ...(c.move?.about && { move: { ...c.move, about: [c.move.about[0] - 0.13, c.move.about[1]] as [number, number] } }) })),
       ]),
       stand(-0.21, [
         // The machine: a coil with a ball on top, and lightning.
@@ -832,15 +604,15 @@ const laboratory = room('in a laboratory, an inventor or mad scientist, an alche
         card('#f3fbf0', many(7, () => circle(0.74 + between(d, -0.09, 0.09), between(d, 0.06, 0.17), between(d, 0.007, 0.015), 12)), 0.032, 0, { move: { how: 'bob', far: 0.015, takes: 2.6 }, thick: 0.004 }),
       ]),
     ],
-    ground: k.floor('#8a8f8a', 'tiles'),
-    rows: { ...k.rows(0.64), front: k.row(0.26, 0, 0.36, [[-1, -0.5], [0.52, 1]]) },
-    fire: k.burning([-0.1, 0.35, -0.15], 0.8, blend(brew, '#ffd9a0', 0.55)),
+    ground: k.ground('#8f9a92', 'chequer', { accent: shift(paper, -0.03), on: k.sunlit(window, 3, 3) }),
+    rows: { ...k.rows(0.64), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.64], [-0.2, 0.2], [0.64, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.52], [-0.17, 0.17], [0.54, 1]]) },
+    fire: k.burning([-0.2, 0.38, -0.1], 0.9, blend(brew, '#ffd9a0', 0.55)),
   };
 });
 
 const hospital = room('in a hospital, ill in bed, a doctor or a nurse at work', (k) => {
   const { card } = k;
-  const [paper, blanket] = pick(k.d, [['#a9ccc0', '#4f86a0'], ['#e6d6b0', '#b5574a'], ['#a9c3d6', '#5f8f7a']] as const);
+  const [paper, blanket] = pick(k.d, [['#9cc4b4', '#4f86a0'], ['#e3cc94', '#b5574a'], ['#93b6ce', '#c98a4a']] as const);
   const windows = [-0.46, 0, 0.46].map((x) => arch(x, 0.44, 0.24, 0.48, 12));
   const beds = (at: number[], lift: number): Card[] => {
     const all = (rings: Ring[]) => at.flatMap((x) => rings.map((r) => moved(r, x, 0)));
@@ -861,14 +633,18 @@ const hospital = room('in a hospital, ill in bed, a doctor or a nurse at work', 
       stand(-0.6, k.outside({ sun: [[-0.46, 0.8], [0.46, 0.8]], from: 0.5 })),
       stand(-0.5, [
         ...k.wall({ high: 1.06, colour: paper, holes: windows, pattern: 'none', edge: '#f7f4ea' }),
-        card('#f4efe0', [rect(-HALF, 0, HALF, 0.36)], 0.008, 0.12),
+        card('#f4efe0', [rect(-HALF, 0, HALF, 0.36)], 0.006, 0.12),
         card(shift(paper, -0.12), [rect(-HALF, 0.36, HALF, 0.385), rect(-HALF, 0, HALF, 0.04)], 0.014, 0.08),
-        card('#fbf8ee', windows.map((w) => frame(w, 2, 4)), 0.022),
+        card('#fbf8ee', [...windows.map((w) => frame(w, 2, 4)), ...[-0.46, 0, 0.46].map((x) => box(x, 0.405, 0.3, 0.02))], 0.022), ...k.plant(-0.52, 0.425, 0.1, 0.03, '#b0603c', 'broad'), ...k.plant(0.4, 0.425, 0.11, 0.03, blanket, 'broad'),
+        // Curtains one can wash.
+        card(blend(blanket, '#fbf5e6', 0.55), [-0.46, 0, 0.46].flatMap((x) => [bows(x - 0.16, x + 0.16, 0.84, 0.95, 5, 0.018)]), 0.04), card(blanket, [-0.46, 0, 0.46].flatMap((x) => [box(x, 0.945, 0.35, 0.013), ribbon(line(40, (t) => [x - 0.16 + 0.32 * t, 0.849 - 0.018 * Math.abs(Math.sin(t * 5 * Math.PI))] as [number, number]), 0.008)]), 0.046, 0, { thick: 0.004 }),
+        // Tiles as high as one can reach with a cloth.
+        card(shift(paper, -0.02), many(30 * 5, (n): Ring => box(-0.897 + (n % 30) * 0.0618, 0.045 + Math.floor(n / 30) * 0.062, 0.057, 0.057)), 0.0115, 0.14, { thick: 0.003 }),
         card(shift(paper, -0.12), [{ ring: circle(-0.76, 0.76, 0.066, 28), holes: [circle(-0.76, 0.76, 0.053, 28)] }, ribbon([[-0.76, 0.76], [-0.76, 0.8]], 0.008), ribbon([[-0.76, 0.76], [-0.73, 0.75]], 0.008)], 0.03),
         card('#fffdf5', [circle(-0.76, 0.76, 0.06, 28)], 0.02),
         // Charts: how the fever went.
         card('#fffdf5', [box(-0.23, 0.5, 0.11, 0.15), box(0.23, 0.5, 0.11, 0.15), box(0.77, 0.6, 0.2, 0.26)], 0.022),
-        card('#c0463c', [ribbon([[-0.27, 0.54], [-0.25, 0.58], [-0.23, 0.55], [-0.21, 0.61], [-0.19, 0.57]], 0.007), ribbon([[0.19, 0.6], [0.21, 0.56], [0.23, 0.59], [0.25, 0.54], [0.27, 0.55]], 0.007), box(0.77, 0.64, 0.05, 0.18), box(0.77, 0.705, 0.15, 0.05)], 0.03),
+        card('#c0463c', [...[[[-0.27, 0.54], [-0.25, 0.58], [-0.23, 0.55], [-0.21, 0.61], [-0.19, 0.57]], [[0.19, 0.6], [0.21, 0.56], [0.23, 0.59], [0.25, 0.54], [0.27, 0.55]]].flatMap((all) => all.slice(1).map((p, n) => ribbon([all[n] as unknown as Point, p as unknown as Point], 0.008))), box(0.77, 0.64, 0.05, 0.18), box(0.77, 0.705, 0.15, 0.05)], 0.03),
       ]),
       stand(-0.36, [
         ...beds([-0.46, 0.02, 0.5], 0.01),
@@ -889,11 +665,11 @@ const hospital = room('in a hospital, ill in bed, a doctor or a nurse at work', 
         card('#4f86a0', [turned(0.83, 0.225, BULB, 0.17, 3), turned(0.82, 0.08, FLASK, 0.09)], 0.026, 0, { part: 'trolley' }),
         card('#8f9ba0', [box(-0.76, 0.02, 0.014, 0.5), box(-0.76, 0.5, 0.14, 0.012), ribbon([[-0.84, 0.01], [-0.76, 0.05], [-0.68, 0.01]], 0.014)], 0.012, 0, { part: 'drip' }),
         card('#8cc3cf', [soft([[-0.845, 0.36], [-0.87, 0.4], [-0.87, 0.48], [-0.82, 0.505], [-0.77, 0.48], [-0.77, 0.4], [-0.795, 0.36]])], 0.022, 0, { part: 'drip' }),
-        card('#c0463c', [ribbon(flow([[-0.82, 0.38], [-0.82, 0.28], [-0.72, 0.2], [-0.62, 0.24], [-0.58, 0.1]], 6), 0.007)], 0.028, 0, { part: 'drip' }),
+        card('#c0463c', [ribbon(flow([[-0.82, 0.38], [-0.82, 0.28], [-0.79, 0.2], [-0.72, 0.24], [-0.7, 0.33], [-0.748, 0.36]], 6), 0.008)], 0.028, 0, { part: 'drip' }),
       ]),
     ],
-    ground: k.floor('#b9c4ba', 'tiles'),
-    rows: { ...k.rows(0.66), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [0.5, 1]]) },
+    ground: k.ground('#cfc8ac', 'chequer', { accent: shift(paper, -0.06), on: windows.flatMap((w) => k.sunlit(w, 2, 4, { from: -0.2, deep: 0.5, much: 0.8 })) }),
+    rows: { ...k.rows(0.66), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.2, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [-0.18, 0.18], [0.54, 1]]) },
     fire: k.burning([-0.2, 0.35, -0.15], 0.6, '#ffdca8'),
   };
 });
@@ -927,7 +703,12 @@ const theatre = room('on stage or in a theatre, an opera, a play', (k) => {
       stand(-0.5, [
         card('#f7efdc', [cloud(d, -0.3, 0.6, 0.3, 4), cloud(d, 0.4, 0.5, 0.24, 4), ribbon([[-0.36, 0.62], [-0.36, 0.95]], 0.004), ribbon([[-0.24, 0.62], [-0.24, 0.95]], 0.004)], 0.01, 0, { move: { how: 'drift', far: 0.03, takes: 9 } }),
         lamplit(card(shift(hill, -0.08), [hills(d, 0.7, 0.08, 0.26, 3.4)], 0.02, 0.05)),
-        card(night ? '#e8cf9a' : '#c9743a', [rect(-0.4, 0.16, -0.24, 0.32), [[-0.42, 0.32], [-0.22, 0.32], [-0.22, 0.35], [-0.25, 0.35], [-0.25, 0.335], [-0.28, 0.335], [-0.28, 0.35], [-0.31, 0.35], [-0.31, 0.335], [-0.34, 0.335], [-0.34, 0.35], [-0.37, 0.35], [-0.37, 0.335], [-0.4, 0.335], [-0.4, 0.35], [-0.42, 0.35]], rect(-0.25, 0.16, -0.18, 0.42), [[-0.265, 0.42], [-0.165, 0.42], [-0.215, 0.52]]], 0.012, 0.05, { part: 'castle' }),
+        glows('#ffd67f', [[-0.36, 0.22], [-0.29, 0.22], [-0.215, 0.35], [-0.215, 0.27]].map(([x, y]) => arch(x, y, 0.024, 0.04, 6)), 0.02, undefined, { always: true, part: 'castle' }), card(night ? '#b9a07a' : '#c9743a', [rect(-0.4, 0.16, -0.24, 0.32), [[-0.42, 0.32], [-0.22, 0.32], [-0.22, 0.35], [-0.25, 0.35], [-0.25, 0.335], [-0.28, 0.335], [-0.28, 0.35], [-0.31, 0.35], [-0.31, 0.335], [-0.34, 0.335], [-0.34, 0.35], [-0.37, 0.35], [-0.37, 0.335], [-0.4, 0.335], [-0.4, 0.35], [-0.42, 0.35]], rect(-0.25, 0.16, -0.18, 0.42), [[-0.265, 0.42], [-0.165, 0.42], [-0.215, 0.52]]], 0.012, 0.05, { part: 'castle' }),
+      ]),
+      stand(-0.45, [
+        // The sea is made of three boards that somebody moves to and fro; and there goes the ship.
+        ...k.piece('ship', 0.12, 0.13, 1, [['#7a4a2c', 0.004, [[[-0.13, 0.06], [0.13, 0.075], [0.09, -0.02], [-0.09, -0.02]], box(0.005, 0.05, 0.012, 0.32)]], ['#f7ecd2', 0.008, [soft([[0.015, 0.1], [0.12, 0.13], [0.09, 0.26], [0.015, 0.34]], 3), soft([[-0.006, 0.12], [-0.1, 0.13], [-0.07, 0.23], [-0.006, 0.3]], 3)]], [red, 0.012, [[[0.005, 0.37], [0.005, 0.33], [-0.06, 0.352]], box(0, 0.046, 0.23, 0.01)]]], { move: { how: 'rock', far: 0.05, takes: 4.4, about: [0.12, 0.13] } }),
+        ...['#2f5f7a', '#4a86a0', '#7fb3bd'].map((c, n) => card(night ? blend(c, '#2a3560', 0.3) : c, [[...line(72, (t) => [-0.66 + 1.32 * t, 0.17 - n * 0.045 + 0.022 * Math.abs(Math.sin(t * Math.PI * (9 + n) + n))] as [number, number]), [0.66, 0], [-0.66, 0]]], 0.002 + n * 0.01, 0, { move: { how: 'drift', far: 0.014, takes: 4 + n * 0.8 } })),
       ]),
       stand(-0.42, [
         ...[-1, 1].flatMap((s, n) => { const c = curtain(s * 0.68, -s * 0.34, 0.01, 0.9); return [card(red, [c.cloth], 0.01 + n * 0.002, 0, { high: 0.8, part: 'curtain' }), card(shift(red, -0.07), c.folds, 0.018 + n * 0.002, 0, { part: 'curtain' }), card(gold, [ribbon([[s * 0.67, 0.31], [s * 0.55, 0.335]], 0.024)], 0.026 + n * 0.002, 0, { part: 'curtain' })]; }),
@@ -937,15 +718,18 @@ const theatre = room('on stage or in a theatre, an opera, a play', (k) => {
       stand(-0.36, [
         card(shift(red, -0.1), [gate((x) => 0.96 + 0.07 * Math.cos((x / HALF) * (Math.PI / 2)), opening)], 0.01, 0.04, { high: 0.9 }),
         card(gold, [ribbon([...opening.slice(1), opening[0]], 0.045), band((x) => 0.96 + 0.07 * Math.cos((x / HALF) * (Math.PI / 2)), -0.04, 0.014)], 0.022, 0.02, { high: 1.2 }),
-        card(shift(gold, 0.08), [turned(0, 0.8, [[0.001, 0], [0.09, 0.05], [0.1, 0.13], [0.14, 0.18], [0.001, 0.2]], 1, 4), ...both([soft([[0.12, 0.86], [0.2, 0.9], [0.3, 0.87], [0.22, 0.93], [0.13, 0.95]])])], 0.034),
-        card(red, both([soft([[0.045, 0.86], [0.012, 0.9], [0.03, 0.95], [0.06, 0.94], [0.075, 0.9]])]), 0.044),
+        // A shell with leaves round it, and gold vines in the corners.
+        card(shift(gold, 0.08), [...many(7, (_, t) => leaf(0, 0.845, 0.13 + 0.03 * Math.sin(Math.PI * t), Math.PI * (0.1 + 0.8 * t), 0.13)), circle(0, 0.853, 0.026, 16), ...both([ribbon(flow([[0.03, 0.85], [0.12, 0.885], [0.2, 0.87], [0.27, 0.9]], 5), 0.012), leaf(0.1, 0.88, 0.07, 1.1, 0.24), leaf(0.15, 0.88, 0.06, -0.5, 0.24), leaf(0.2, 0.875, 0.07, 0.95, 0.24), leaf(0.26, 0.895, 0.06, 0.25, 0.24)])], 0.034),
+        card(shift(gold, -0.06), [...both([ribbon(flow([[0.52, 0.93], [0.6, 0.9], [0.65, 0.82]], 5), 0.01), leaf(0.54, 0.925, 0.05, 0.5, 0.26), leaf(0.6, 0.9, 0.055, -0.1, 0.26), leaf(0.58, 0.91, 0.05, -2.2, 0.26), leaf(0.64, 0.85, 0.05, 0.2, 0.26)]), ...many(41, (_, t) => -0.62 + 1.24 * t).filter((x) => Math.abs(x) > 0.32).map((x) => circle(x, 0.948 + 0.04 * Math.cos(x * 1.6), 0.007, 8))], 0.03),
       ]),
       stand(-0.21, [
         card(shift(red, -0.14), seats.flatMap((s) => s.dark), 0.012),
         card(shift(red, -0.05), [rect(-0.93, 0, -0.67, 0.9), rect(0.67, 0, 0.93, 0.9)], 0, 0, { high: 0.9 }),
-        card(red, seats.flatMap((s) => s.red), 0.024),
-        card(gold, [...seats.flatMap((s) => s.gold), rect(-0.93, 0.88, -0.65, 0.91), rect(0.65, 0.88, 0.93, 0.91)], 0.034),
-        glows('#ffd67f', both([0.36, 0.74].map((y) => circle(0.79, y - 0.02, 0.024, 16))), 0.03, [-0.79, 0.34, 0.5, 0.35], { always: true }),
+        // In the boxes one sees who has come.
+        card('#e6bb94', [-0.815, -0.765, 0.765, 0.815].flatMap((x, n) => [0.27, 0.645].map((y) => circle(x, y - (n % 2) * 0.012, 0.019, 14, 1.15))), 0.02), card('#3a2a34', [-0.815, -0.765, 0.765, 0.815].flatMap((x, n) => [0.27, 0.645].flatMap((y) => [turned(x, y - 0.11, [[0.036, 0], [0.034, 0.05], [0.012, 0.085]], 1, 3), n % 2 ? circle(x, y + 0.012, 0.018, 12, 0.7) : box(x, y + 0.014, 0.028, 0.032)])), 0.023),
+        card(red, seats.flatMap((s) => s.red), 0.032), card(gold, seats.flatMap((s) => s.red).map((r) => { const [l, b, q] = bounds(r); return ribbon(line(24, (t) => [l + (q - l) * t, b + 0.03 - 0.018 * Math.abs(Math.sin(t * 4 * Math.PI))] as [number, number]), 0.007); }), 0.038, 0, { thick: 0.003 }),
+        card(gold, [...seats.flatMap((s) => s.gold), rect(-0.93, 0.88, -0.65, 0.91), rect(0.65, 0.88, 0.93, 0.91), rect(-0.93, 0.47, -0.66, 0.478), rect(0.66, 0.47, 0.93, 0.478)], 0.04),
+        glows('#ffd67f', both([0.36, 0.74].map((y) => turned(0.895, y - 0.09, [[0.012, 0], [0.02, 0.03], [0.001, 0.05]], 1, 2))), 0.03, [-0.79, 0.34, 0.5, 0.35], { always: true }),
       ]),
       stand(0.4, [
         // Footlights along the edge of the stage.
@@ -961,7 +745,7 @@ const theatre = room('on stage or in a theatre, an opera, a play', (k) => {
         ], 0.02, 0, { part: 'public' }),
       ]),
     ],
-    ground: k.floor('#b07a48', 'boards'),
+    ground: k.ground('#b07a48', 'planks'),
     rows: { ...k.rows(0.6, 0.55), back: k.row(-0.3, 0.05, 0.25, [[-1, -0.52], [0.52, 1]]), front: k.row(0.22, 0, 0.36) },
     fire: k.burning([0, 0.5, 0.58], 1.1, '#ffd08a'),
   };
@@ -969,14 +753,15 @@ const theatre = room('on stage or in a theatre, an opera, a play', (k) => {
 
 const inn = room('in an inn, a tavern, a pub, a bar', (k) => {
   const { d, card, glows } = k;
-  const [plaster, wood] = pick(d, [['#e3c893', '#6b4029'], ['#c9a27a', '#5a3a2a'], ['#d9b98c', '#74452a']] as const);
-  const window = box(0.0, 0.44, 0.36, 0.3);
+  const [plaster, wood, cloth] = pick(d, [['#e3c07f', '#6b4029', '#b5432f'], ['#cf9d6a', '#5a3a2a', '#3f6a6b'], ['#d9b070', '#74452a', '#4f7447']] as const);
+  const window = box(-0.57, 0.46, 0.3, 0.3);
   const light = shift(wood, 0.1);
+  const [stone, iron, brass] = ['#9a8f80', '#3a2f2e', '#d3a243'];
   const barrel = (x: number, y: number, r: number): { wood: Ring; hoop: Shape; staves: Ring[] } => ({ wood: circle(x, y, r, 26), hoop: { ring: circle(x, y, r, 26), holes: [circle(x, y, r * 0.84, 26)] }, staves: [-0.45, 0, 0.45].map((s) => box(x + s * r, y - r * 0.7, 0.005, r * 1.4)) });
-  const barrels = [barrel(-0.72, 0.135, 0.115), barrel(-0.47, 0.135, 0.115), barrel(-0.595, 0.34, 0.115)];
+  const barrels = [barrel(0.6, 0.13, 0.108), barrel(0.82, 0.13, 0.108), barrel(0.71, 0.32, 0.108)];
   const mugs = (all: [number, number, number][], lift: number): Card[] => [
-    card('#c98a50', all.flatMap(([x, y, size]): Shape[] => [box(x, y, size * 0.6, size * 0.75), { ring: box(x + size * 0.38, y + size * 0.15, size * 0.32, size * 0.45), holes: [box(x + size * 0.36, y + size * 0.24, size * 0.18, size * 0.27)] }]), lift, 0, { part: 'mugs' }),
-    card('#fdf6e3', all.map(([x, y, size]) => soft([[x - size * 0.34, y + size * 0.72], [x - size * 0.3, y + size * 0.92], [x, y + size], [x + size * 0.32, y + size * 0.9], [x + size * 0.34, y + size * 0.72]])), lift + 0.006, 0, { part: 'mugs' }),
+    card('#c98a50', all.flatMap(([x, y, size]): Shape[] => [box(x, y, size * 0.6, size * 0.75), { ring: box(x + size * 0.38, y + size * 0.15, size * 0.32, size * 0.45), holes: [box(x + size * 0.36, y + size * 0.24, size * 0.18, size * 0.27)] }]), lift, 0, { part: 'mugs' }), card(iron, all.flatMap(([x, y, size]) => [box(x, y + size * 0.08, size * 0.62, size * 0.09), box(x, y + size * 0.52, size * 0.62, size * 0.09)]), lift + 0.006, 0, { part: 'mugs', thick: 0.003 }),
+    card('#fdf6e3', all.map(([x, y, size]) => soft([[x - size * 0.34, y + size * 0.72], [x - size * 0.3, y + size * 0.92], [x, y + size], [x + size * 0.32, y + size * 0.9], [x + size * 0.34, y + size * 0.72]])), lift + 0.0085, 0, { part: 'mugs' }),
   ];
   const lantern = (x: number, y: number, size: number, lift: number, top: number): Card[] => {
     const move = { how: 'rock', far: 0.06, takes: 4.2, about: [x, top] as [number, number] } as const;
@@ -985,51 +770,53 @@ const inn = room('in an inn, a tavern, a pub, a bar', (k) => {
       card('#33292a', [{ ring: moved(turned(0, 0, [[0.3, 0], [0.3, 0.09], [0.25, 0.1], [0.33, 0.7], [0.36, 0.72], [0.1, 0.95], [0.06, 1.05]]), x, y, size), holes: [-1, 1].map((s) => moved([[s * 0.03, 0.14], [s * 0.2, 0.14], [s * 0.26, 0.64], [s * 0.03, 0.64]], x, y, size)) }, box(x, y + size, 0.007, top - y - size)], lift + 0.008, 0, { move, part: `lantern${x}` }),
     ];
   };
+  const hole: Ring = [[-0.16, 0.006], [0.16, 0.006], [0.16, 0.22], ...line(12, (t) => [0.16 - 0.32 * t, 0.22 + 0.06 * Math.sin(t * Math.PI)] as [number, number]).slice(1, -1), [-0.16, 0.22]];
+  const bottle = (x: number, y: number, h: number): Ring => turned(x, y, [[0.015, 0], [0.016, h * 0.55], [0.006, h * 0.76], [0.006, h]]);
   return {
     layers: [
-      stand(-0.6, k.outside({ sun: [[-0.08, 0.68], [0.08, 0.68]], from: 0.46, high: 0.86 })),
+      stand(-0.6, k.outside({ sun: [[-0.62, 0.7], [-0.52, 0.69]], from: 0.48, high: 0.86 })),
       stand(-0.5, [
-        ...k.wall({ high: 0.98, colour: plaster, holes: [window], pattern: 'none' }),
+        ...k.wall({ high: 1.0, colour: plaster, holes: [window], pattern: 'none' }), card(shift(plaster, -0.045), [soft([[-0.3, 0.6], [-0.24, 0.66], [-0.3, 0.74], [-0.35, 0.68]], 3), soft([[0.32, 0.42], [0.45, 0.45], [0.43, 0.5], [0.33, 0.49]], 3), soft([[-0.85, 0.3], [-0.76, 0.32], [-0.79, 0.38], [-0.86, 0.36]], 3)], 0.006, 0.12, { thick: 0.003 }),
         // Timber, as in an old house.
-        card(wood, [...[-0.9, -0.26, 0.26, 0.9].map((x) => box(x, 0, 0.055, 0.98)), rect(-HALF, 0.8, HALF, 0.86), rect(-0.28, 0.37, 0.28, 0.42), ribbon([[-0.88, 0.55], [-0.66, 0.82]], 0.045), ribbon([[0.88, 0.55], [0.66, 0.82]], 0.045), rect(-HALF, 0.93, HALF, 1)], 0.014, 0.06),
-        card('#3a2a22', [frame(window, 5, 4, 0.007, 0.014)], 0.02),
-        ...k.drapes(0, 0.42, 0.42, 0.78, '#b5432f', 0.026),
-        // The good bottles.
-        card(light, [rect(-0.8, 0.58, -0.32, 0.6), rect(0.34, 0.66, 0.82, 0.68)], 0.05, 0.03),
-        ...['#3f6b4a', '#a8432f', '#d9a347'].map((colour, n) => card(colour, many(5, (m) => turned(-0.755 + (m * 3 + n) * 0.0285, 0.6, [[0.012, 0], [0.013, 0.07], [0.005, 0.095], [0.005, 0.12 + (m % 2) * 0.02]])), 0.03 + n * 0.003, 0.03)),
-        card('#d8d2c0', many(5, (m) => turned(0.4 + m * 0.09, 0.68, [[0.026, 0], [0.032, 0.05], [0.03, 0.075]])), 0.036, 0.03),
+        card(wood, [...[-0.9, -0.33, 0.33, 0.9].map((x) => box(x, 0, 0.055, 0.98)), rect(-HALF, 0.82, HALF, 0.87), rect(-0.9, 0.38, -0.33, 0.425), rect(0.33, 0.38, 0.9, 0.42), ribbon([[-0.88, 0.05], [-0.36, 0.38]], 0.04), ribbon([[0.88, 0.05], [0.36, 0.38]], 0.04), rect(-HALF, 0.95, HALF, 1.02)], 0.014, 0.06),
+        card('#3a2a22', [...frame(window, 1, 1, 0.007, 0.018).holes ? [{ ring: grown(window, 0.018), holes: [window] }] : [], ...many(5, (n) => ribbon([[-0.72 + n * 0.06, 0.46], [Math.min(-0.42, -0.6 + n * 0.06), 0.46 + Math.min(0.3, (Math.min(-0.42, -0.6 + n * 0.06) + 0.72 - n * 0.06) * 2.2)]], 0.006)), ...many(5, (n) => ribbon([[-0.42 - n * 0.06, 0.46], [Math.max(-0.72, -0.54 - n * 0.06), 0.46 + Math.min(0.3, (0.3 - n * 0.06 - Math.max(0, 0.18 - n * 0.06)) * 2.2)]], 0.006))], 0.02),
+        ...k.drapes(-0.57, 0.38, 0.43, 0.8, cloth, 0.03), card(shift(cloth, 0.05), [bows(-0.76, -0.38, 0.755, 0.815, 6, 0.022)], 0.04), card(brass, [box(-0.57, 0.808, 0.42, 0.012)], 0.047),
+        // The good bottles, and the plates of a grandmother.
+        card(light, [rect(0.37, 0.55, 0.87, 0.57), rect(0.37, 0.69, 0.87, 0.71), ...[0.42, 0.82].flatMap((x) => [0.51, 0.65].map((y) => box(x, y, 0.016, 0.04)))], 0.06, 0.03),
+        ...['#3f6b4a', '#a8432f', '#d9a347'].map((colour, n) => card(colour, many(4, (m) => bottle(0.405 + (m * 3 + n) * 0.0385, 0.57, 0.1 + ((m + n) % 3) * 0.008)), 0.034 + n * 0.002, 0.03)), card('#f3e6c8', many(12, (m) => box(0.405 + m * 0.0385, 0.59, 0.024, 0.024)), 0.045, 0.03, { thick: 0.003 }),
+        card('#f3ead6', many(6, (m) => circle(0.42 + m * 0.08, 0.746, 0.036, 20)), 0.036, 0.03), card(cloth, many(6, (m): Shape[] => [{ ring: circle(0.42 + m * 0.08, 0.746, 0.03, 18), holes: [circle(0.42 + m * 0.08, 0.746, 0.024, 18)] }, star(0.42 + m * 0.08, 0.746, 0.014, 5, 0.5)]).flat(), 0.042, 0.03, { thick: 0.003 }),
       ]),
-      stand(-0.4, [
-        card(shift(wood, -0.04), [rect(-HALF, 0.94, HALF, 1.03), ribbon([[-0.86, 0.66], [-0.62, 0.95]], 0.05), ribbon([[0.86, 0.66], [0.62, 0.95]], 0.05), box(-0.88, 0, 0.07, 0.96), box(0.88, 0, 0.07, 0.96)], 0.02),
-        ...lantern(-0.3, 0.68, 0.14, 0.034, 0.95),
-        ...lantern(0.24, 0.72, 0.12, 0.05, 0.95),
-        // Barrels, and the hearth on the other side.
-        card(light, barrels.map((b) => b.wood), 0.0, 0.02, { part: 'barrels' }),
-        card(shift(light, -0.06), barrels.flatMap((b) => b.staves), 0.005, 0.02, { part: 'barrels' }),
-        card('#3a2f2e', barrels.map((b) => b.hoop), 0.009, 0, { part: 'barrels' }),
-        card('#d3a243', barrels.slice(0, 3).flatMap((b) => { const [x, y] = [bounds(b.wood)[0] + 0.115, bounds(b.wood)[1] + 0.05]; return [box(x, y, 0.016, 0.04), box(x, y + 0.036, 0.044, 0.01)]; }), 0.014, 0, { part: 'barrels' }),
-        card(shift(wood, -0.06), [rect(-0.86, 0, -0.33, 0.03)], 0.016),
+      stand(-0.42, [
+        // The hearth that everybody comes for, with the soup over the fire.
+        card('#241a1c', [box(0, 0, 0.36, 0.3)], 0), card('#3f2c2a', many(20, (n) => box(-0.15 + (n % 5) * 0.07 + (Math.floor(n / 5) % 2) * 0.03, 0.03 + Math.floor(n / 5) * 0.062, 0.062, 0.054)).map((r) => within(r, [-0.17, 0, 0.17, 1])).filter((r) => r.length > 2), 0.004, 0, { thick: 0.003 }),
+        ...k.fire(0, 0.04, 0.25, 0.15, 0.01), card('#5a3826', [ribbon([[-0.12, 0.035], [0.1, 0.052]], 0.03), ribbon([[-0.1, 0.055], [0.12, 0.03]], 0.03)], 0.036), card('#c99a6a', [circle(-0.12, 0.035, 0.013, 10), circle(0.12, 0.03, 0.013, 10)], 0.042),
+        card(iron, [box(0, 0.24, 0.006, 0.05), ribbon(flow([[-0.05, 0.2], [-0.04, 0.245], [0.04, 0.245], [0.05, 0.2]], 5), 0.006), turned(0, 0.135, [[0.03, 0], [0.055, 0.02], [0.055, 0.05], [0.045, 0.062], [0.052, 0.07]], 1, 3)], 0.044, 0, { part: 'soup', move: { how: 'rock', far: 0.025, takes: 4, about: [0, 0.29] } }),
+        card(stone, [{ ring: [[-0.27, 0], [0.27, 0], [0.27, 0.34], [0.22, 0.42], [0.17, 0.62], [0.15, 0.96], [-0.15, 0.96], [-0.17, 0.62], [-0.22, 0.42], [-0.27, 0.34]], holes: [hole] }], 0.05), card(shift(stone, 0.06), [...both(many(5, (n) => box(0.215 + (n % 2) * 0.012, 0.014 + n * 0.062, 0.08 - (n % 2) * 0.02, 0.05))), ...many(9, (_, t) => { const x = -0.152 + 0.304 * t; return moved(box(0, 0, 0.032, 0.05), x, 0.226 + 0.06 * Math.sin((x / 0.32 + 0.5) * Math.PI)); }), box(-0.09, 0.44, 0.1, 0.045), box(0.07, 0.5, 0.11, 0.045), box(0.1, 0.8, 0.08, 0.04), box(-0.07, 0.86, 0.09, 0.04)], 0.057, 0, { thick: 0.004 }), card(shift(stone, -0.07), [box(0.05, 0.44, 0.07, 0.045), box(-0.08, 0.76, 0.09, 0.04), box(0.02, 0.9, 0.08, 0.035)], 0.0565, 0, { thick: 0.003 }),
+        card(wood, [box(0, 0.345, 0.66, 0.048)], 0.07), card(shift(wood, 0.09), [box(0, 0.384, 0.66, 0.009), ...[-0.24, -0.08, 0.1, 0.25].map((x) => ribbon([[x - 0.05, 0.362], [x + 0.05, 0.366]], 0.004))], 0.077, 0, { thick: 0.003 }),
+        // A great fish that nobody believes was so great.
+        card(wood, [soft([[-0.15, 0.62], [-0.15, 0.7], [0, 0.735], [0.15, 0.7], [0.15, 0.62], [0, 0.585]], 5)], 0.062), card(shift(wood, 0.12), [soft([[-0.135, 0.63], [-0.135, 0.692], [0, 0.72], [0.135, 0.692], [0.135, 0.63], [0, 0.6]], 5)], 0.068, 0, { thick: 0.003 }), card('#6f9a96', [soft([[-0.115, 0.655], [-0.06, 0.695], [0.02, 0.69], [0.07, 0.662], [0.02, 0.628], [-0.06, 0.625]], 4), [[0.06, 0.662], [0.115, 0.7], [0.1, 0.66], [0.115, 0.62]], [[-0.04, 0.69], [0.02, 0.712], [0.02, 0.685]]], 0.073), card('#dbe6d8', [soft([[-0.09, 0.645], [-0.02, 0.65], [0.05, 0.655], [0, 0.632], [-0.06, 0.63]], 3), circle(-0.083, 0.666, 0.008, 8)], 0.079, 0, { thick: 0.003 }),
+        ...k.candles([[-0.27, 0.393, 0.075], [-0.23, 0.393, 0.05], [0.27, 0.393, 0.065]], 0.078, 0.5), ...mugs([[-0.14, 0.393, 0.07], [-0.07, 0.393, 0.07]], 0.074), card('#4f7f9a', [turned(0.12, 0.393, [[0.03, 0], [0.042, 0.035], [0.02, 0.075], [0.028, 0.09]], 1, 3)], 0.075), card('#d9b46a', many(5, (_, t) => frond(0.12, 0.47, 0.1, Math.PI * (0.25 + 0.5 * t), 0.12, 0.15)), 0.072),
       ]),
-      stand(-0.33, [
-        card('#241a1c', [box(0.54, 0, 0.3, 0.27)], 0),
-        ...k.fire(0.54, 0.03, 0.22, 0.2, 0.008),
-        card('#8f8478', [{ ring: [[0.32, 0], [0.76, 0], [0.76, 0.34], [0.7, 0.4], [0.66, 0.72], [0.42, 0.72], [0.38, 0.4], [0.32, 0.34]], holes: [arch(0.54, 0.006, 0.28, 0.26)] }], 0.03),
-        card('#a89c8c', [box(0.36, 0.05, 0.05, 0.04), box(0.72, 0.12, 0.05, 0.045), box(0.36, 0.2, 0.05, 0.04), box(0.5, 0.46, 0.08, 0.04), box(0.6, 0.54, 0.07, 0.04), box(0.49, 0.62, 0.07, 0.035), box(0.72, 0.03, 0.05, 0.035)], 0.037),
-        card(wood, [box(0.54, 0.32, 0.5, 0.045)], 0.048),
-        ...k.candles([[0.68, 0.365, 0.05]], 0.056),
+      stand(-0.36, [
+        card(light, barrels.map((b) => b.wood), 0.0, 0.02, { part: 'barrels' }), card(shift(light, -0.06), barrels.flatMap((b) => b.staves), 0.005, 0.02, { part: 'barrels' }), card(iron, barrels.map((b) => b.hoop), 0.009, 0, { part: 'barrels' }), card(brass, barrels.flatMap((b) => { const [x, y] = [bounds(b.wood)[0] + 0.108, bounds(b.wood)[1] + 0.05]; return [box(x, y, 0.016, 0.04), box(x, y + 0.036, 0.044, 0.01)]; }), 0.014, 0, { part: 'barrels' }), card(shift(wood, -0.06), [rect(0.47, 0, 0.93, 0.03)], 0.016),
+        // A bench with a high back against the draught.
+        card(wood, [rect(-0.9, 0.0, -0.42, 0.4), ...[-0.9, -0.42].map((x) => circle(x, 0.41, 0.02, 12))], 0.0, 0.02, { part: 'bench' }), card(light, [...many(4, (n) => box(-0.84 + n * 0.12, 0.2, 0.1, 0.17)), rect(-0.93, 0.14, -0.39, 0.165)], 0.009, 0, { part: 'bench' }), card(cloth, [soft([[-0.8, 0.165], [-0.81, 0.26], [-0.72, 0.275], [-0.64, 0.26], [-0.65, 0.165]], 3)], 0.016, 0, { part: 'bench' }),
+      ]),
+      stand(-0.2, [
+        card(shift(wood, -0.04), [rect(-HALF, 0.965, HALF, 1.05), ribbon([[-0.86, 0.72], [-0.68, 0.98]], 0.05), ribbon([[0.86, 0.72], [0.68, 0.98]], 0.05), box(-0.89, 0, 0.07, 0.98), box(0.89, 0, 0.07, 0.98)], 0.02), card(shift(wood, 0.05), [...many(8, (n) => ribbon([[-0.86 + n * 0.22, 1.0 + (n % 3) * 0.008], [-0.72 + n * 0.22, 1.006 + (n % 2) * 0.01]], 0.0045)), rect(-HALF, 1.036, HALF, 1.044)], 0.027, 0, { thick: 0.003 }),
+        ...lantern(-0.36, 0.72, 0.14, 0.034, 0.97), ...lantern(0.36, 0.74, 0.13, 0.05, 0.97),
+        // Hops from the last harvest.
+        card('#7f9a5c', [-0.68, -0.12, 0.13, 0.67].flatMap((x, n) => many(5, (m, t) => frond(x, 0.965, 0.09 + (n % 2) * 0.03, -Math.PI * (0.25 + 0.5 * t) - (m % 2) * 0.05, 0.3, 0.1))), 0.03), card('#b5b56a', [-0.68, -0.12, 0.13, 0.67].flatMap((x) => many(3, (m) => circle(x - 0.03 + m * 0.03, 0.91 - (m % 2) * 0.024, 0.013, 10, 1.3))), 0.036),
       ]),
       stand(0.42, [
-        card(light, [rect(-0.93, 0.16, -0.48, 0.185), ribbon([[-0.86, 0], [-0.62, 0.16]], 0.024), ribbon([[-0.62, 0], [-0.86, 0.16]], 0.024)], 0.01, 0, { part: 'table' }),
-        ...mugs([[-0.82, 0.185, 0.1], [-0.57, 0.185, 0.1], [0.76, 0.25, 0.1]], 0.014),
-        ...k.candles([[-0.7, 0.185, 0.07]], 0.03, 0.7),
-        card(light, [turned(0.76, 0, [[0.1, 0], [0.13, 0.1], [0.13, 0.16], [0.105, 0.25]], 1, 4)], 0.01, 0, { part: 'cask' }),
-        card('#3a2f2e', [turned(0.76, 0.045, [[0.118, 0], [0.126, 0.026]]), turned(0.76, 0.185, [[0.13, 0], [0.12, 0.026]])], 0.02, 0, { part: 'cask' }),
-        card(shift(light, -0.08), [-0.055, 0, 0.055].map((x) => box(0.76 + x, 0.075, 0.006, 0.105)), 0.017, 0, { part: 'cask' }),
+        card(light, [rect(-0.93, 0.18, -0.5, 0.208), ribbon([[-0.86, 0], [-0.64, 0.18]], 0.026), ribbon([[-0.62, 0], [-0.86, 0.18]], 0.026)], 0.01, 0, { part: 'table' }), card(shift(light, 0.08), [rect(-0.93, 0.2, -0.5, 0.208)], 0.017, 0, { part: 'table', thick: 0.003 }),
+        ...mugs([[-0.85, 0.208, 0.1], [0.79, 0.27, 0.1]], 0.018), ...k.candles([[-0.74, 0.208, 0.07]], 0.03, 0.7), card('#e0b25a', [[[-0.67, 0.208], [-0.54, 0.208], [-0.54, 0.27], [-0.56, 0.275]]], 0.02, 0, { part: 'cheese' }), card('#b98634', [circle(-0.575, 0.235, 0.009, 8), circle(-0.61, 0.222, 0.007, 8), circle(-0.555, 0.252, 0.006, 8)], 0.026, 0, { part: 'cheese', thick: 0.003 }),
+        card(light, [turned(0.79, 0, [[0.1, 0], [0.13, 0.1], [0.13, 0.17], [0.105, 0.27]], 1, 4)], 0.01, 0, { part: 'cask' }), card(iron, [turned(0.79, 0.045, [[0.118, 0], [0.126, 0.026]]), turned(0.79, 0.2, [[0.13, 0], [0.12, 0.026]])], 0.02, 0, { part: 'cask' }), card(shift(light, -0.08), [-0.055, 0, 0.055].map((x) => box(0.79 + x, 0.075, 0.006, 0.12)), 0.017, 0, { part: 'cask' }),
       ]),
     ],
-    ground: k.floor('#94643e', 'boards'),
-    rows: { ...k.rows(0.62, 0.55), back: k.row(-0.24, 0.1, 0.25, [[-1, -0.3], [0.32, 1]]), front: k.row(0.24, 0, 0.36, [[-1, -0.46], [0.6, 1]]) },
-    fire: k.burning([0.44, 0.32, 0.12], 1.4),
+    ground: k.ground('#8a5c3a', 'planks', { on: [...k.sunlit(window), ...k.round({ at: 0.0, wide: 0.34, deep: 0.19, field: '#d9b46a', border: cloth, accent: wood })] }),
+    rows: { ...k.rows(0.62, 0.55), back: k.row(-0.3, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.62], [-0.2, 0.2], [0.62, 1]]), front: k.row(0.24, 0, 0.36, [[-1, -0.48], [-0.18, 0.18], [0.62, 1]]) },
+    fire: k.burning([0, 0.3, 0], 1.4),
   };
 });
 
@@ -1046,7 +833,7 @@ const office = room('in an office: a detective, a newspaper, a lawyer, business,
     layers: [
       stand(-0.6, k.outside({ sun: [[-0.24, 0.57], [0.16, 0.57]], land: 'town', from: 0.42 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.02, colour: paper, holes: [window], pattern: 'none', edge: wood }),
+        ...k.wall({ high: 1.02, colour: paper, holes: [window], pattern: 'stripes', from: 0.3, edge: wood }),
         ...k.panelling(0.28, wood, 14),
         card(shift(wood, -0.05), [frame(window, 4, 1, 0.014), box(0, 0.325, 0.76, 0.022)], 0.026),
         card('#efe2c4', [...slats, ...[-0.22, 0.22].map((x) => box(x, 0.53, 0.005, 0.28)), box(0, 0.525, 0.65, 0.014), box(0, 0.81, 0.68, 0.035)], 0.04, 0.02, { move: { how: 'bob', far: 0.002, takes: 4 } }),
@@ -1092,8 +879,8 @@ const office = room('in an office: a detective, a newspaper, a lawyer, business,
         ...k.armchair(-0.74, 0.29, chair, 0.01),
       ]),
     ],
-    ground: k.floor('#8a5c3c', 'boards'),
-    rows: { ...k.rows(0.66), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [0.54, 1]]) },
+    ground: k.ground('#8a5c3c', 'herring', { on: k.persian({ at: 0.12, wide: 0.52, deep: 0.29, field: shift(chair, -0.02), border: '#2f3f4a', accent: '#cf9f45' }) }),
+    rows: { ...k.rows(0.66), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.2, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [-0.18, 0.18], [0.56, 1]]) },
     fire: k.burning([-0.28, 0.42, -0.2], 0.8, '#ffd292'),
   };
 });
@@ -1116,8 +903,10 @@ const attic = room('in an attic or a loft, among old things, treasures under the
         card('#efe2c4', [frame(window, 2, 2, 0.014, 0.026)], 0.014),
         card(beam, [band(high, -0.06, 0.012), rect(-0.52, 0.36, 0.52, 0.4)], 0.024, 0.06, { high: 2 }),
         // What was put away: boxes, a picture, a birdcage.
-        card('#c99a62', [box(-0.42, 0, 0.24, 0.17), box(-0.37, 0.17, 0.17, 0.12), box(0.16, 0, 0.2, 0.13)], 0.04, 0.04),
-        card('#efe2c4', [box(-0.42, 0.075, 0.24, 0.022), box(-0.37, 0.22, 0.17, 0.018), box(0.16, 0.055, 0.2, 0.018)], 0.047, 0.04),
+        card('#c99a62', [box(-0.42, 0, 0.24, 0.17), box(-0.37, 0.17, 0.17, 0.12), box(-0.41, 0.29, 0.13, 0.09)], 0.04, 0.04), card('#b5533a', [box(-0.42, 0.075, 0.24, 0.018), box(-0.42, 0, 0.018, 0.17), box(-0.41, 0.29, 0.015, 0.09)], 0.047, 0.04, { thick: 0.003 }), card('#efe2c4', [box(-0.355, 0.2, 0.08, 0.05), box(-0.5, 0.11, 0.05, 0.035)], 0.047, 0.04), card('#7a5a42', [box(-0.355, 0.228, 0.055, 0.005), box(-0.355, 0.216, 0.04, 0.005)], 0.053, 0.04, { thick: 0.003 }),
+        // On the beam: a jar, a lamp, some books, a model of a boat.
+        card('#4f7f8a', [turned(-0.3, 0.4, [[0.02, 0], [0.036, 0.035], [0.02, 0.07], [0.026, 0.082]], 1, 3)], 0.044, 0.04), card('#a8402f', [box(-0.22, 0.4, 0.022, 0.085), box(-0.174, 0.4, 0.018, 0.075)], 0.044, 0.04), card('#58734c', [box(-0.197, 0.4, 0.02, 0.095)], 0.045, 0.04), card('#c99a45', [box(-0.152, 0.4, 0.02, 0.088)], 0.045, 0.04),
+        card('#7a4a2c', [[[0.13, 0.43], [0.3, 0.436], [0.27, 0.402], [0.16, 0.402]], box(0.215, 0.43, 0.006, 0.12)], 0.044, 0.03), card('#f3e6c8', [soft([[0.222, 0.445], [0.29, 0.455], [0.222, 0.54]], 3), soft([[0.208, 0.445], [0.15, 0.45], [0.208, 0.52]], 3)], 0.05, 0.03),
         card('#d3a243', [{ ring: arch(0.38, 0.4, 0.15, 0.22, 12), holes: many(4, (n) => within(arch(0.38, 0.412, 0.134, 0.2, 12), [0.313 + n * 0.0335 + 0.003, 0.4, 0.313 + (n + 1) * 0.0335 - 0.003, 0.7])) }, { ring: circle(0.38, 0.632, 0.014, 12), holes: [circle(0.38, 0.632, 0.008, 12)] }], 0.05, 0.02),
       ]),
       stand(-0.38, [
@@ -1131,6 +920,13 @@ const attic = room('in an attic or a loft, among old things, treasures under the
         card(beam, [box(-0.56, 0.03, 0.014, 0.2), ribbon([[-0.63, 0], [-0.56, 0.06], [-0.49, 0]], 0.014), circle(-0.56, 0.535, 0.016, 12)], 0.018, 0, { part: 'dummy' }),
         card('#f3e6c8', [ribbon(flow([[-0.605, 0.44], [-0.57, 0.4], [-0.53, 0.42], [-0.515, 0.3]], 5), 0.012)], 0.034, 0, { part: 'dummy' }),
         ...k.trunk(0.44, 0, 0.32, 0.2, '#5f7f7a', 0.03),
+        // A doll's house, and there is light in it.
+        ...k.piece('house', 0, 0, 1, [
+          ['#5a3a2c', 0.02, [box(0, 0, 0.34, 0.02), box(0.075, 0.29, 0.036, 0.1)]], ['#e3b9a0', 0.024, [[[-0.15, 0.02], [0.15, 0.02], [0.15, 0.24], [0, 0.37], [-0.15, 0.24]]]], ['#4f6f7a', 0.034, [ribbon([[-0.185, 0.215], [0, 0.375], [0.185, 0.215]], 0.03)]],
+          ['#f6ecd6', 0.032, [...[-0.09, 0.09].flatMap((x) => [frame(box(x, 0.055, 0.062, 0.07), 2, 2, 0.006, 0.01), frame(box(x, 0.165, 0.062, 0.06), 2, 2, 0.006, 0.01)]), frame(box(0, 0.165, 0.055, 0.06), 2, 2, 0.006, 0.01), frame(circle(0, 0.283, 0.024, 16), 2, 2, 0.005, 0.008), box(0, 0.142, 0.3, 0.008), box(0, 0.02, 0.09, 0.012), ...[-1, 1].map((q) => box(q * 0.036, 0.03, 0.011, 0.105))]], ['#8c3a34', 0.03, [box(0, 0.03, 0.06, 0.098)]], ['#d3a243', 0.036, [circle(0.018, 0.076, 0.006, 8)]],
+          ['#5b8a55', 0.04, [...[-0.09, 0.09].map((x) => soft([[x - 0.035, 0.042], [x - 0.03, 0.058], [x, 0.062], [x + 0.03, 0.058], [x + 0.035, 0.042]], 3))]], ['#e08a7a', 0.045, [-0.115, -0.09, -0.065, 0.065, 0.09, 0.115].map((x) => circle(x, 0.057, 0.008, 8))],
+        ]),
+        k.glows('#ffd98a', [...[-0.09, 0.09].flatMap((x) => [box(x, 0.055, 0.062, 0.07), box(x, 0.165, 0.062, 0.06)]), box(0, 0.165, 0.055, 0.06), circle(0, 0.283, 0.024, 16)], 0.0275, [0, 0.14, 0.45, 0.3], { always: true, part: 'house' }),
       ]),
       stand(-0.21, [
         // A looking glass on its stand; on the trunk a gramophone.
@@ -1153,8 +949,8 @@ const attic = room('in an attic or a loft, among old things, treasures under the
         card('#d3a243', [turned(-0.76, 0.102, [[0.04, 0], [0.044, 0.012]])], 0.026),
       ]),
     ],
-    ground: k.floor(shift(wood, -0.05), 'boards'),
-    rows: { ...k.rows(0.66, 0.55), back: k.row(-0.26, 0.1, 0.24, [[-1, -0.46], [0.24, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.62], [0.44, 1]]) },
+    ground: k.ground(shift(wood, -0.03), 'planks', { on: [...k.sunlit(window, 2, 2, { from: -0.1, deep: 0.36 }), ...k.round({ at: 0.06, wide: 0.42, deep: 0.23, field: '#c99a5a', border: '#4f6f7a', accent: '#a8503a' })] }),
+    rows: { ...k.rows(0.66, 0.55), back: k.row(-0.26, 0.1, 0.24, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.62], [-0.22, 0.22], [0.5, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [-0.18, 0.18], [0.44, 1]]) },
     falls: 'dust',
     fire: k.burning([-0.22, 0.55, -0.15], mood.dark > 0.5 ? 0.9 : 0.7, '#ffcf88'),
   };
@@ -1182,6 +978,8 @@ const dungeon = room('in a dungeon, a crypt, a vault, a cave under a castle', (k
       stand(-0.6, [
         { shapes: [{ ring: rect(-0.5, 0, 0.5, 0.8) }], tone: { top: '#c98a4a', low: '#5a4038', high: 0.7, glow: 0.35 } },
         ...many(3, (g) => card(shift(stone, 0.03 - g * 0.035), many(3, (n) => { const step = (2 - g) * 3 + (2 - n); return rect(-0.32 + step * 0.03, step * 0.045, 0.36, step * 0.045 + 0.045); }), 0.008 + g * 0.014, 0.05)),
+        // The light from above lies on every step.
+        ...many(3, (g) => glows('#c98f5a', many(3, (n) => { const step = (2 - g) * 3 + (2 - n); return rect(-0.32 + step * 0.03, step * 0.045 + 0.036, 0.36, step * 0.045 + 0.044); }), 0.0145 + g * 0.014, undefined, { always: true, thick: 0.003, tone: { top: shift(blend(stone, '#d98a3c', 0.55), 0.06), glow: 0.3 } })),
       ]),
       stand(-0.5, [
         ...k.wall({ high: 1, colour: shift(stone, -0.05), pattern: 'none' }).map((c) => ({ ...c, shapes: [{ ring: gate((x) => 1.12 - 0.3 * x * x, inner) }] })),
@@ -1200,6 +998,11 @@ const dungeon = room('in a dungeon, a crypt, a vault, a cave under a castle', (k
         ...torch(-0.79, 0.4, 0.42, 0.02, 0), ...torch(0.79, 0.4, 0.42, 0.024, 1),
         chain(-0.6, 0.76, 6, 0.012, 0), chain(0.62, 0.74, 4, 0.012, 1),
       ]),
+      stand(-0.33, [
+        // On either side of the steps a stump of a pillar with candles that have burned for years.
+        card(shift(stone, 0.05), [-0.37, 0.41].flatMap((x) => [box(x, 0, 0.16, 0.035), turned(x, 0.035, [[0.055, 0], [0.05, 0.02], [0.05, 0.17], [0.066, 0.19], [0.066, 0.215]])]), 0.01), card(shift(stone, -0.05), [-0.37, 0.41].flatMap((x) => [-0.025, 0, 0.025].map((q) => box(x + q, 0.06, 0.008, 0.14))), 0.017, 0, { thick: 0.003 }),
+        card('#f0e2bd', [-0.37, 0.41].flatMap((x) => [soft([[x - 0.055, 0.25], [x - 0.05, 0.264], [x + 0.05, 0.264], [x + 0.055, 0.25], [x + 0.03, 0.215], [x + 0.012, 0.245], [x - 0.02, 0.2], [x - 0.032, 0.245]], 3)]), 0.022), ...k.candles([[-0.4, 0.26, 0.05], [-0.37, 0.26, 0.085], [-0.337, 0.26, 0.035]], 0.018, 0.55, 0.5), ...k.candles([[0.38, 0.26, 0.07], [0.41, 0.26, 0.04], [0.443, 0.26, 0.06]], 0.0165, 0.55, 0.5),
+      ]),
       stand(0.42, [
         // Stones that fell, and somebody who stayed.
         ...([[0.03, 0.006, rubble], [0.09, 0.013, rubble.map((r) => { const [, b, , t] = bounds(r); return r.map(([x, y]): Point => [x, Math.max(y, b + (t - b) * 0.68)]); })]] as [number, number, Ring[]][]).map(([light, lift, shapes]) => card(shift(blend(stone, '#a08468', 0.4), light), shapes, lift, 0, { part: 'rubble' })),
@@ -1208,8 +1011,8 @@ const dungeon = room('in a dungeon, a crypt, a vault, a cave under a castle', (k
         ...k.candles([[-0.62, 0.1, 0.07], [-0.66, 0.1, 0.045]], 0.014, 0.6),
       ]),
     ],
-    ground: k.floor('#6d655f', 'stones'),
-    rows: { ...k.rows(0.68, 0.6), front: k.row(0.26, 0, 0.36, [[-1, -0.52], [0.48, 1]]) },
+    ground: k.ground(blend(stone, '#8a7a68', 0.55), 'flags', { on: [k.laid('#5f7a4c66', many(26, () => circle(between(d, -0.9, 0.9), between(d, -0.5, 0.6), between(d, 0.012, 0.04), 8, 0.7))), k.laid('#ffb0601c', [[[-0.28, -0.4], [0.32, -0.4], [0.5, 0.2], [-0.4, 0.2]]])] }),
+    rows: { ...k.rows(0.68, 0.6), back: k.row(-0.3, 0.12, 0.24, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.2, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.52], [-0.18, 0.18], [0.48, 1]]) },
     falls: 'embers',
     fire: k.burning([0, 0.5, 0.15], 1.5, '#ff9a4a'),
     // No day down here.
@@ -1235,11 +1038,13 @@ const courtroom = room('in court, a trial, a judge', (k) => {
     layers: [
       stand(-0.6, k.outside({ sun: [[-0.62, 0.8], [0.62, 0.8]], land: 'town', from: 0.48 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.1, colour: wall, holes: windows, from: 0.42, edge: wood }),
+        ...k.wall({ high: 1.1, colour: wall, holes: windows, pattern: 'damask', from: 0.42, edge: wood }),
         ...k.panelling(0.42, wood, 13),
         card('#f3e8d0', windows.map((w) => frame(w, 3, 4, 0.01, 0.024)), 0.026),
         card('#efe2c8', [-0.4, 0.4, -0.86, 0.86].map((x) => box(x, 0.42, 0.07, 0.6)), 0.03, 0.08),
         card(gold, [-0.4, 0.4, -0.86, 0.86].flatMap((x) => [box(x, 0.97, 0.1, 0.035), box(x, 0.42, 0.09, 0.03)]), 0.04, 0.05),
+        // Flags beside the scales.
+        card(gold, both([box(0.35, 0.36, 0.014, 0.66), turned(0.35, 1.01, [[0.014, 0], [0.018, 0.015], [0.001, 0.05]])]), 0.056), card(cloth, both([[[0.345, 1.0], [0.36, 1.0], ...flow([[0.36, 1.0], [0.4, 0.86], [0.44, 0.6]], 5), [0.445, 0.52], [0.42, 0.49], [0.4, 0.53], [0.375, 0.5], [0.345, 0.53]]]), 0.05), card('#efe2c8', both([ribbon(flow([[0.362, 0.94], [0.385, 0.78], [0.398, 0.545]], 5), 0.012, 0.026)]), 0.057, 0, { thick: 0.004 }), card(gold, both([[0.35, 0.53, 0.445, 0.545] as Rect].map((r) => rect(...r))), 0.0575, 0, { thick: 0.003 }),
         // The scales over the judge.
         card(cloth, [[[-0.29, 1.03], [-0.29, 0.62], [0, 0.55], [0.29, 0.62], [0.29, 1.03]]], 0.02, 0.05, { high: 1 }),
         card(gold, [turned(0, 0.68, [[0.06, 0], [0.05, 0.018], [0.01, 0.03], [0.01, 0.2], [0.022, 0.225], [0.001, 0.26]], 1, 0), rect(-0.155, 0.88, 0.155, 0.894), ...pan(1), ...pan(-1)], 0.03, 0),
@@ -1260,11 +1065,13 @@ const courtroom = room('in court, a trial, a judge', (k) => {
         card(shift(wood, -0.05), [rect(-0.93, 0, -0.62, 0.26), rect(0.68, 0, 0.93, 0.26)], 0.008),
         card(light, [rect(-0.93, 0.255, -0.6, 0.28), rect(0.66, 0.255, 0.93, 0.28), ...[-0.87, -0.775, -0.68, 0.75, 0.86].map((x) => ({ ring: box(x, 0.03, 0.082, 0.2), holes: [box(x, 0.048, 0.05, 0.164)] }))], 0.018),
         card(cloth, [-0.86, -0.76, -0.66].map((x) => turned(x, 0.26, [[0.036, 0], [0.04, 0.1], [0.001, 0.13]], 1, 3)), 0.002),
+        // Where the witness stands: a jug, a glass, a book to swear on.
+        card('#a9c8c8', [turned(0.76, 0.28, [[0.022, 0], [0.032, 0.03], [0.018, 0.06], [0.024, 0.075]], 1, 3), turned(0.815, 0.28, [[0.013, 0], [0.017, 0.04]])], 0.014), card('#5a2f2a', [box(0.875, 0.28, 0.07, 0.022)], 0.014), card(gold, [box(0.86, 0.28, 0.006, 0.022), box(0.89, 0.28, 0.006, 0.022)], 0.02, 0, { thick: 0.003 }), card(gold, [-0.87, -0.775, -0.68, 0.75, 0.86].map((x) => star(x, 0.13, 0.02, 4, 0.45)), 0.017, 0, { thick: 0.003 }),
       ]),
-      stand(0.5, [...rail(-0.9, -0.54, 0.13, 0.01), ...rail(0.54, 0.9, 0.13, 0.01)]),
+      stand(0.5, [...rail(-0.92, -0.27, 0.125, 0.01), ...rail(0.27, 0.92, 0.125, 0.01)]),
     ],
-    ground: k.floor('#a06a42', 'boards'),
-    rows: { ...k.rows(0.6, 0.6), back: k.row(-0.25, 0.1, 0.25, [[-1, -0.58], [0.6, 1]]), front: k.row(0.24, 0, 0.36) },
+    ground: k.ground('#b08a62', 'diamonds', { accent: shift(wood, 0.02), on: [...windows.flatMap((w) => k.sunlit(w, 3, 4, { from: -0.2, deep: 0.45 })), ...k.runner({ at: 0.15, wide: 0.17, deep: 0.8, field: cloth, border: shift(cloth, -0.1), accent: gold })] }),
+    rows: { ...k.rows(0.6, 0.6), back: k.row(-0.25, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.6], [-0.18, 0.18], [0.64, 1]]), front: k.row(0.24, 0, 0.36, [[-0.17, 0.17]]) },
     fire: k.burning([0, 0.55, -0.15], 0.75, '#ffd292'),
   };
 });
@@ -1288,16 +1095,17 @@ const train = room('on a train, in a railway carriage, a journey by rail', (k) =
   const tree = (at: Rim, a: number, tall: number): Ring => { const w = tall * 0.9; return [at(a - w * 0.25, -0.01), at(a - w, tall * 0.35), at(a - w * 0.8, tall * 0.8), at(a, tall), at(a + w * 0.8, tall * 0.8), at(a + w, tall * 0.35), at(a + w * 0.25, -0.01)]; };
   const pole = (at: Rim, a: number): Ring[] => [[at(a - 0.013, -0.02), at(a - 0.01, 0.19), at(a + 0.01, 0.19), at(a + 0.013, -0.02)], ...[0.135, 0.165].map((h): Ring => [at(a - 0.085, h), at(a - 0.085, h + 0.009), at(a + 0.085, h + 0.009), at(a + 0.085, h)])];
   const house = (at: Rim, a: number): Ring => [at(a - 0.07, -0.01), at(a - 0.07, 0.03), at(a, 0.062), at(a + 0.07, 0.03), at(a + 0.07, -0.01)];
-  const back = soft([[-0.075, 0.08], [-0.085, 0.4], [-0.09, 0.58], [-0.07, 0.655], [-0.01, 0.675], [0.055, 0.65], [0.075, 0.58], [0.055, 0.42], [0.07, 0.24], [0.06, 0.08]], 4);
+  /** Two by two they face each other: high backs with wings, buttons in the plush, an arm of wood. */
   const seats = (size: number): Card[] => {
-    const at = (r: Ring) => [-1, 1].map((s) => moved(r, s * 0.86, 0, size, -s));
+    const at = (r: Ring) => [-1, 1].map((q) => moved(r, q * 0.86, 0, size, -q));
     const part = `seats${size}`;
+    const back = flow([[-0.07, 0.08], [-0.085, 0.4], [-0.095, 0.62], [-0.06, 0.7], [0.0, 0.715], [0.07, 0.69], [0.1, 0.61], [0.095, 0.53], [0.05, 0.45], [0.045, 0.3], [0.045, 0.08]], 4);
     return [
-      card(wood, [...at([[0, 0], [0.3, 0], [0.3, 0.07], [0.02, 0.07], [0.0, 0.62], [-0.07, 0.64], [-0.07, 0]]), ...at(rect(0.19, 0.08, 0.222, 0.34))], 0.01, 0, { part }),
-      card(plush, [...at(soft([[-0.02, 0.1], [-0.02, 0.24], [0.16, 0.255], [0.32, 0.245], [0.345, 0.2], [0.33, 0.1], [0.16, 0.09]], 4)), ...at(back)], 0.01 + 0.01, 0, { part }),
-      card(shift(plush, -0.07), [0.12, 0.19, 0.26].flatMap((a) => at(ribbon([[a, 0.105], [a, 0.245]], 0.007))).concat(at(ribbon([[0.0, 0.245], [0.34, 0.235]], 0.008)), at(ribbon(flow([[0.066, 0.25], [0.05, 0.36], [0.062, 0.48]], 4), 0.007))), 0.01 + 0.016, 0, { part }),
-      card(cream, [...at(within(back, [-1, 0.52, 1, 1])), ...[-0.055, -0.018, 0.019, 0.056].flatMap((a) => at(circle(a, 0.522, 0.0185, 12)))], 0.01 + 0.022, 0, { part }),
-      card(shift(plush, 0.05), at(soft([[-0.03, 0.335], [-0.03, 0.37], [0.12, 0.385], [0.24, 0.38], [0.27, 0.35], [0.24, 0.325], [0.1, 0.33]], 4)), 0.01 + 0.03, 0, { part }),
+      card(shift(wood, -0.05), [...at(rect(-0.075, 0, 0.3, 0.085)), ...at([[-0.075, 0], [-0.05, 0], [-0.07, 0.62], [-0.1, 0.62]])], 0.008, 0, { part }),
+      card(plush, at(back), 0.014, 0, { part }), card(shift(plush, -0.08), [0.33, 0.43].flatMap((y) => [-0.045, -0.005].flatMap((x) => at(circle(x, y, 0.009, 8)))).concat(at(ribbon(flow([[0.03, 0.12], [0.032, 0.3], [0.04, 0.46], [0.08, 0.55]], 4), 0.008))), 0.02, 0, { part, thick: 0.003 }),
+      card(cream, at([[-0.093, 0.56], ...flow([[-0.095, 0.62], [-0.06, 0.705], [0.0, 0.72], [0.07, 0.695], [0.102, 0.61]], 4), [0.102, 0.61], [0.1, 0.56], ...line(16, (t) => [0.1 - 0.193 * t, 0.56 - 0.02 * Math.abs(Math.sin(t * 4 * Math.PI))] as [number, number])]), 0.024, 0, { part }),
+      card(shift(plush, 0.03), at(soft([[0.0, 0.1], [0.0, 0.22], [0.16, 0.245], [0.32, 0.235], [0.35, 0.19], [0.335, 0.1]], 4)), 0.026, 0, { part }), card(gold, at(rect(0.0, 0.085, 0.335, 0.098)), 0.033, 0, { part, thick: 0.004 }),
+      card(shift(plush, -0.05), at(soft([[0.03, 0.2], [0.03, 0.35], [0.14, 0.375], [0.24, 0.36], [0.25, 0.2]], 3)), 0.034, 0, { part }), card(shift(wood, 0.05), [...at(ribbon(flow([[-0.02, 0.36], [0.1, 0.385], [0.22, 0.385], [0.285, 0.35], [0.275, 0.31]], 5), 0.034)), ...at(turned(0.262, 0, [[0.016, 0], [0.01, 0.04], [0.016, 0.1], [0.01, 0.2], [0.016, 0.33]], 1, 3))], 0.041, 0, { part }),
     ];
   };
   const bag = (x: number, y: number, wide: number, tall: number, colour: string, lift: number): Card[] => [
@@ -1331,12 +1139,17 @@ const train = room('on a train, in a railway carriage, a journey by rail', (k) =
         card('#cfe0de', [box(0, 0.52, 0.13, 0.28)], 0.02, 0.05),
         card(gold, [{ ring: box(0, 0.5, 0.17, 0.32), holes: [box(0, 0.52, 0.126, 0.276)] }, ...[-0.8, 0.8].flatMap((x) => [box(x, 0.56, 0.03, 0.1), box(x, 0.65, 0.07, 0.012)])], 0.03, 0.02),
         glows('#ffd98f', [-0.8, 0.8].map((x) => turned(x, 0.662, [[0.024, 0], [0.042, 0.025], [0.05, 0.08]], 1, 3)), 0.036, [-0.8, 0.7, 0.6, 0.5]),
-        // A little table under the window.
-        card(wood, [rect(0.28, 0.33, 0.62, 0.352), turned(0.45, 0, [[0.06, 0], [0.05, 0.015], [0.014, 0.03], [0.018, 0.16], [0.012, 0.27], [0.04, 0.33]], 1, 3)], 0.07),
-        card('#fbf5e6', [turned(0.38, 0.352, [[0.026, 0], [0.034, 0.03], [0.036, 0.045]]), box(0.38, 0.352, 0.09, 0.006), box(0.53, 0.352, 0.11, 0.008)], 0.076),
+        // The ceiling, with a line of gold; flowers of paler wood in the panels.
+        card(shift(cream, -0.05), many(9, (n) => { const x = -0.8 + n * 0.2; return [[x - 0.085, 0.94], [x + 0.085, 0.94], [x + 0.085, 0.915 + 0.12 * Math.cos(((x + 0.085) / HALF) * (Math.PI / 2))], [x - 0.085, 0.915 + 0.12 * Math.cos(((x - 0.085) / HALF) * (Math.PI / 2))]] as Ring; }).filter((r) => r[2][1] > 0.945 && r[3][1] > 0.945), 0.008, 0.08, { thick: 0.004 }), card(gold, [rect(-HALF, 0.932, HALF, 0.939)], 0.02, 0.02), card(shift(gold, 0.03), many(8, (n) => -0.805 + n * 0.23).flatMap((x) => [...many(3, (_, t) => leaf(x, 0.16, 0.08, Math.PI * (0.28 + 0.44 * t), 0.22)), leaf(x, 0.16, 0.06, -Math.PI / 2, 0.2), circle(x, 0.16, 0.011, 8)]), 0.021, 0.05, { thick: 0.003 }),
         // The rack with its net, and what one takes along.
         card(gold, both([rect(0.7, 0.768, 0.93, 0.78), ...many(3, (n) => ribbon(line(24, (t) => [0.71 + 0.21 * t, 0.768 - (0.012 + n * 0.012) * Math.abs(Math.sin(t * Math.PI * 3))] as [number, number]), 0.004)), ribbon(flow([[0.72, 0.775], [0.735, 0.74], [0.72, 0.715], [0.705, 0.73]], 5), 0.008), ribbon(flow([[0.91, 0.775], [0.895, 0.74], [0.91, 0.715], [0.925, 0.73]], 5), 0.008)]), 0.066),
         ...bag(-0.82, 0.78, 0.19, 0.095, '#a8693e', 0.05), ...bag(0.81, 0.78, 0.17, 0.085, '#4f7468', 0.052),
+      ]),
+      stand(-0.34, [
+        // Between the windows the table is laid: a lamp with a silk shade, tea, and a rose.
+        card(wood, [turned(0, 0, [[0.09, 0], [0.07, 0.018], [0.016, 0.036], [0.024, 0.1], [0.014, 0.22]], 1, 3)], 0.006), card('#fbf3e0', [bows(-0.19, 0.19, 0.2, 0.31, 7, 0.032)], 0.014), card(shift(cream, -0.1), [ribbon([[-0.13, 0.3], [-0.14, 0.2]], 0.006), ribbon([[0.13, 0.3], [0.14, 0.2]], 0.006), ribbon([[-0.05, 0.3], [-0.055, 0.21]], 0.006), ribbon([[0.05, 0.3], [0.055, 0.21]], 0.006)], 0.0205, 0, { thick: 0.003 }), card(plush, [ribbon(line(56, (t) => [-0.19 + 0.38 * t, 0.202 - 0.032 * Math.abs(Math.sin(t * 7 * Math.PI))] as [number, number]), 0.007)], 0.022, 0, { thick: 0.003 }),
+        card(gold, [turned(0, 0.31, [[0.034, 0], [0.026, 0.012], [0.008, 0.022], [0.012, 0.05], [0.006, 0.1]], 1, 2)], 0.02, 0, { part: 'lamp' }), { ...k.shade(0, 0.395, 0.14, '#ffc98a', 0.028, 0.8), part: 'lamp' },
+        card('#5f8fae', [turned(-0.115, 0.31, [[0.028, 0], [0.042, 0.03], [0.03, 0.056], [0.01, 0.064], [0.011, 0.078]], 1, 3), ribbon(flow([[-0.08, 0.33], [-0.055, 0.34], [-0.045, 0.365]], 3), 0.013, 0.007)], 0.022), card('#fbf5e6', [turned(0.095, 0.314, [[0.015, 0], [0.026, 0.02], [0.028, 0.036]], 1, 2), box(0.095, 0.31, 0.075, 0.005)], 0.022), card('#c4414a', [circle(0.155, 0.385, 0.018, 12)], 0.026), card('#4f7447', [ribbon([[0.155, 0.33], [0.155, 0.375]], 0.005), leaf(0.155, 0.35, 0.03, 0.6, 0.3)], 0.022), card('#cfe0de', [turned(0.155, 0.31, [[0.013, 0], [0.008, 0.036]])], 0.024),
       ]),
       stand(-0.28, [
         ...seats(0.66),
@@ -1348,8 +1161,8 @@ const train = room('on a train, in a railway carriage, a journey by rail', (k) =
         card('#f3e3c0', [-0.07, 0, 0.07].map((x) => box(0.76 + x, 0, 0.022, 0.1)).concat([0.35, 0.95, 2.2, 2.8].map((a) => leaf(0.76, 0.128, 0.09, a, 0.3))), 0.02, 0, { part: 'hatbox' }),
       ]),
     ],
-    ground: k.floor('#8c5a44', 'boards'),
-    rows: { ...k.rows(0.6, 0.6), back: k.row(-0.3, 0.1, 0.25, [[-1, -0.58], [0.58, 1]]), front: k.row(0.28, 0, 0.36, [[-1, -0.54], [0.6, 1]]) },
+    ground: k.ground('#8c5a44', 'planks', { on: k.runner({ at: 0, wide: 0.42, deep: 0.8, field: shift(plush, -0.03), border: shift(wood, -0.08), accent: gold }) }),
+    rows: { ...k.rows(0.6, 0.6), back: k.row(-0.3, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.58], [-0.2, 0.2], [0.58, 1]]), front: k.row(0.28, 0, 0.36, [[-1, -0.54], [-0.18, 0.18], [0.6, 1]]) },
     fire: k.burning([-0.55, 0.65, -0.1], 0.6, '#ffd292'),
   };
 });
@@ -1403,6 +1216,9 @@ const cabin = room("below deck, in a ship's cabin, the captain at his table", (k
         card(shift(wood, 0.05), [rect(-0.22, 0.2, 0.46, 0.226)], 0.028),
         card('#f3e6c4', [soft([[-0.12, 0.226], [-0.13, 0.242], [0.06, 0.248], [0.24, 0.242], [0.23, 0.226]], 3), circle(-0.13, 0.243, 0.017, 14), circle(0.245, 0.243, 0.017, 14)], 0.036),
         card(brass, [turned(0.38, 0.226, [[0.04, 0], [0.04, 0.03], [0.034, 0.036], [0.001, 0.038]]), ribbon([[-0.06, 0.25], [-0.02, 0.33]], 0.006), ribbon([[0.02, 0.25], [-0.02, 0.33]], 0.006), circle(-0.02, 0.333, 0.009, 8)], 0.044, 0, { part: 'compass' }),
+        // Beside the chart: a globe, a candle that has run down, books; under it a stool and a chest.
+        ...globe(k, -0.16, 0.315, 0.062, shift(wood, -0.1), 0.032, '#4d8a92', 0.226), card('#a8323a', [box(0.3, 0.226, 0.1, 0.022)], 0.034), card('#3f6f9a', [box(0.295, 0.248, 0.085, 0.02)], 0.035), card('#e3cfa6', [box(0.3, 0.268, 0.075, 0.018)], 0.036), ...k.candles([[0.12, 0.244, 0.05]], 0.03, 0.4, 0.4), card(brass, [turned(0.12, 0.228, [[0.03, 0], [0.026, 0.01], [0.012, 0.018]])], 0.036),
+        card(shift(wood, -0.02), [box(0.36, 0.105, 0.17, 0.02), ribbon([[0.29, 0], [0.31, 0.11]], 0.016), ribbon([[0.43, 0], [0.41, 0.11]], 0.016), rect(-0.13, 0, 0.03, 0.1)], 0.0), card(brass, [rect(-0.115, 0, -0.103, 0.1), rect(0.003, 0, 0.015, 0.1), box(-0.05, 0.05, 0.025, 0.03)], 0.007), card(cloth, [soft([[0.275, 0.122], [0.28, 0.145], [0.36, 0.152], [0.44, 0.145], [0.445, 0.122]], 3)], 0.008),
         glows('#ffd27a', [turned(0.2, 0.68, [[0.03, 0], [0.042, 0.04], [0.03, 0.08]], 1, 3)], 0.05, [0.2, 0.72, 1, 0.6], { always: true, move: swing, part: 'lantern' }),
         card('#3a3230', [{ ring: turned(0.2, 0.66, [[0.045, 0], [0.045, 0.018], [0.05, 0.02], [0.05, 0.1], [0.045, 0.104], [0.02, 0.13], [0.01, 0.15]]), holes: [box(0.176, 0.684, 0.036, 0.072), box(0.224, 0.684, 0.036, 0.072)] }, box(0.2, 0.8, 0.006, 0.13)], 0.058, 0, { move: swing, part: 'lantern' }),
         card(shift(beam, 0.03), [band((x) => high(x) - 0.03, -0.07, 0.03)], 0.02, 0, { high: 2 }),
@@ -1432,8 +1248,8 @@ const cabin = room("below deck, in a ship's cabin, the captain at his table", (k
         card('#3a3230', [...[-0.05, 0, 0.05].map((x) => box(-0.74 + x, 0.01, 0.004, 0.19)), turned(-0.74, 0.035, [[0.109, 0], [0.116, 0.024]]), turned(-0.74, 0.155, [[0.12, 0], [0.114, 0.024]])], 0.03, 0, { part: 'cask' }),
       ]),
     ],
-    ground: k.floor('#a06c44', 'boards'),
-    rows: { ...k.rows(0.7, 0.55), back: k.row(-0.24, 0.1, 0.25, [[-1, -0.32], [0.72, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [0.52, 1]]) },
+    ground: k.ground('#a06c44', 'planks', { on: k.persian({ at: 0.1, wide: 0.46, deep: 0.25, field: shift(cloth, -0.04), border: '#2f4a5a', accent: '#dfb35c' }) }),
+    rows: { ...k.rows(0.7, 0.55), back: k.row(-0.24, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.68], [-0.22, 0.22], [0.68, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [-0.18, 0.18], [0.54, 1]]) },
     fire: k.burning([0.2, 0.6, -0.1], 0.9),
   };
 });
@@ -1455,7 +1271,9 @@ const tent = room('in a tent: an expedition, nomads, an army tent on campaign, a
     layers: [
       stand(-0.6, [
         ...k.outside({ sun: [[-0.07, 0.62], [0.08, 0.6]], from: 0.2, half: 0.34, high: 0.72 }),
-        card(two, [[[-0.17, 0.06], [-0.02, 0.06], [-0.095, 0.24]], [[0.1, 0.06], [0.21, 0.06], [0.155, 0.19]]], 0.05, 0.2),
+        // The others have put up theirs outside, round a fire.
+        card(two, [[[-0.21, 0.17], [-0.03, 0.17], [-0.12, 0.38]], [[0.09, 0.19], [0.22, 0.19], [0.155, 0.33]]], 0.05, 0.12), card(rim, [[[-0.138, 0.17], [-0.102, 0.17], [-0.12, 0.29]], [[0.142, 0.19], [0.168, 0.19], [0.155, 0.27]], ribbon([[-0.12, 0.37], [-0.12, 0.42]], 0.005), [[-0.12, 0.42], [-0.12, 0.395], [-0.08, 0.407]]], 0.056, 0.05, { thick: 0.003 }),
+        glows('#f0842a', [flame(0.03, 0.2, 0.08)], 0.06, [0.03, 0.24, 0.35, 0.5, '#ff9a45'], { always: true, move: { how: 'rock', far: 0.08, takes: 1, about: [0.03, 0.2] } }), card('#5a3826', [ribbon([[-0.01, 0.192], [0.07, 0.206]], 0.012), ribbon([[-0.01, 0.206], [0.07, 0.192]], 0.012)], 0.064),
       ]),
       stand(-0.5, [
         { ...card(one, [{ ring: gate(high, door) }], 0, 0.1, { high: 1.1 }), thick: 0.006 },
@@ -1477,6 +1295,11 @@ const tent = room('in a tent: an expedition, nomads, an army tent on campaign, a
         card('#f3e6c4', [soft([[-0.79, 0.19], [-0.79, 0.21], [-0.68, 0.216], [-0.58, 0.21], [-0.58, 0.19]], 3), circle(-0.795, 0.208, 0.016, 12)], 0.034, 0, { part: 'table' }),
         card('#4f7f8a', [turned(-0.56, 0.19, [[0.022, 0], [0.03, 0.02], [0.03, 0.05]], 1, 0)], 0.04, 0, { part: 'table' }),
       ]),
+      stand(-0.3, [
+        // A low table: tea in a brass pot, figs and oranges.
+        card('#7a4a2e', [turned(0, 0, [[0.11, 0], [0.09, 0.02], [0.13, 0.085]], 1, 3)], 0.006, 0, { part: 'tray' }), card('#d3a243', [soft([[-0.18, 0.088], [-0.175, 0.106], [0.175, 0.106], [0.18, 0.088]], 3), ...many(7, (_, t) => star(-0.09 + 0.18 * t, 0.048, 0.013, 4, 0.5))], 0.013, 0, { part: 'tray' }),
+        card('#c98a3c', [turned(-0.06, 0.106, [[0.026, 0], [0.018, 0.012], [0.042, 0.045], [0.02, 0.08], [0.024, 0.09], [0.008, 0.106], [0.001, 0.13]], 1, 3), ribbon(flow([[-0.09, 0.14], [-0.125, 0.155], [-0.135, 0.19]], 4), 0.016, 0.009), ribbon(flow([[-0.03, 0.18], [0.005, 0.17], [-0.02, 0.13]], 4), 0.009)], 0.018, 0, { part: 'pot' }), card('#e08a3a', [circle(0.055, 0.135, 0.021, 14), circle(0.095, 0.135, 0.021, 14), circle(0.075, 0.162, 0.021, 14)], 0.018, 0, { part: 'fruit' }), card('#4f7447', [leaf(0.075, 0.18, 0.035, 0.7, 0.3), leaf(0.055, 0.153, 0.03, 2.4, 0.3)], 0.024, 0, { part: 'fruit' }), card('#3f6f86', [turned(0.075, 0.106, [[0.02, 0], [0.06, 0.024]], 1, 2)], 0.027, 0, { part: 'fruit' }), card('#f0dcae', [turned(0.012, 0.106, [[0.009, 0], [0.013, 0.034]]), turned(0.145, 0.106, [[0.009, 0], [0.013, 0.034]])], 0.024),
+      ]),
       stand(-0.21, [
         // The cloth at the sides, bound up.
         card(one, [side(1), side(-1)], 0.01, 0, { high: 0.7 }),
@@ -1496,8 +1319,9 @@ const tent = room('in a tent: an expedition, nomads, an army tent on campaign, a
         card('#c9743a', [turned(0.58, 0, [[0.05, 0], [0.066, 0.035], [0.055, 0.08], [0.018, 0.098], [0.01, 0.116], [0.001, 0.12]], 1, 3), ribbon(flow([[0.53, 0.03], [0.495, 0.055], [0.478, 0.098]], 5), 0.024, 0.012), { ring: circle(0.58, 0.09, 0.06, 24), holes: [circle(0.58, 0.09, 0.05, 24)] }], 0.034, 0, { part: 'kettle' }),
       ]),
     ],
-    ground: { ...k.floor(mood.weather === 'snow' ? '#c9b79a' : '#c2a06c', 'sand'), rug: rug(k, '#9a4a34', '#e6c98e', { wide: 0.6, deep: 0.6 }) },
-    rows: { ...k.rows(0.6, 0.55), back: k.row(-0.24, 0.1, 0.25, [[-1, -0.44], [0.34, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.5], [0.46, 1]]) },
+    // Carpets over carpets: that is how one lives on sand.
+    ground: { ...k.floor(mood.weather === 'snow' ? '#c9b79a' : '#c2a06c', 'sand'), flat: [...k.persian({ x: -0.5, at: -0.14, wide: 0.36, deep: 0.2, field: '#3f6470', border: '#7f3a2c', accent: '#dfb35c' }), ...k.persian({ x: 0.5, at: -0.12, wide: 0.36, deep: 0.2, field: '#b07a3a', border: '#4a3040', accent: '#a8432f' }), ...k.persian({ at: 0.16, wide: 0.56, deep: 0.31, field: '#9a3a2c', border: '#2f4a56', accent: '#dfae4c' })] },
+    rows: { ...k.rows(0.6, 0.55), back: k.row(-0.24, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.6], [-0.2, 0.2], [0.6, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.54], [-0.18, 0.18], [0.5, 1]]) },
     fire: k.burning([-0.3, 0.5, -0.1], 1),
   };
 });
@@ -1530,11 +1354,11 @@ const hall = room('in the hall of a mansion or a manor, with portraits and a gra
     layers: [
       stand(-0.6, k.outside({ sun: [[-0.08, 0.88], [0.08, 0.87]], from: 0.6, half: 0.5, high: 1.06 })),
       stand(-0.5, [
-        ...k.wall({ high: 1.14, colour: paper, holes: [window], from: 0.44, edge: stone }),
+        ...k.wall({ high: 1.14, colour: paper, holes: [window], pattern: 'damask', from: 0.44, edge: stone }),
         card(shift(wood, -0.04), [rect(-HALF, 0, HALF, 0.4)], 0.008, 0.1),
         card(wood, [-0.77, 0.77, -0.55, 0.55].map((x) => ({ ring: box(x, 0.02, 0.19, 0.34), holes: [box(x, 0.05, 0.13, 0.28)] })), 0.016, 0.08),
         card('#efe2c8', [frame(window, 4, 5, 0.008, 0.026)], 0.022),
-        ...k.pictures([[-0.72, 0.68, 0.16, 0.24], [-0.44, 0.7, 0.13, 0.19], [0.44, 0.7, 0.13, 0.19], [0.72, 0.68, 0.16, 0.24]], gold, 0.024),
+        ...k.pictures([[-0.72, 0.68, 0.16, 0.24], [-0.44, 0.7, 0.13, 0.19], [0.44, 0.7, 0.13, 0.19], [0.72, 0.68, 0.16, 0.24]], gold, 0.024), ...k.sconces([[-0.575, 0.8], [-0.29, 0.74], [0.29, 0.74], [0.575, 0.8]], 0.03, 0.09),
         // The gallery to the left and to the right of the landing.
         card(stone, [rect(-HALF, 0.385, HALF, 0.42)], 0.05, 0.05),
         card(wood, [...balusters(-0.93, -0.28, 0.42, 0.12), ...balusters(0.28, 0.93, 0.42, 0.12)], 0.056, 0.03),
@@ -1564,8 +1388,8 @@ const hall = room('in the hall of a mansion or a manor, with portraits and a gra
         ...k.plant(-0.77, 0, 0.24, 0.014, stone), ...k.plant(0.77, 0, 0.24, 0.014, stone),
       ]),
     ],
-    ground: { ...k.floor('#cbb491', 'tiles'), rug: rug(k, '#8f2f38', '#dcb35e', { wide: 0.24, deep: 2, at: 0.5 }) },
-    rows: { ...k.rows(0.6, 0.62), back: k.row(-0.18, 0.08, 0.25, [[-1, -0.54], [0.56, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.64], [0.64, 1]]) },
+    ground: k.ground('#cbb491', 'octagons', { accent: shift(paper, -0.12), on: [...k.sunlit(window, 4, 5, { from: -0.16, deep: 0.6 }), ...k.runner({ at: 0.13, wide: 0.24, deep: 0.8, field: carpet, border: shift(carpet, -0.1), accent: '#dcb35e' })] }),
+    rows: { ...k.rows(0.6, 0.62), back: k.row(-0.18, 0.08, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.56], [-0.18, 0.18], [0.56, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [-0.18, 0.18], [0.58, 1]]) },
     fire: k.burning([-0.4, 0.45, -0.1], 0.9, '#ffd292'),
   };
 });
@@ -1626,7 +1450,7 @@ const shop = room('in a shop, behind or before the counter: a grocer, a corner s
     layers: [
       stand(-0.6, k.outside({ sun: [[-0.36, 0.62], [-0.26, 0.6]], land: 'town', from: 0.36, high: 0.86 })),
       stand(-0.5, [
-        ...k.wall({ high: 0.98, colour: paint, holes: [pane, window], pattern: 'none', edge: '#f0e2c4' }),
+        ...k.wall({ high: 0.98, colour: paint, holes: [pane, window], pattern: 'stripes', from: 0.26, edge: '#f0e2c4' }),
         ...k.panelling(0.24, shift(paint, -0.09), 12).map((c) => ({ ...c, shapes: c.shapes.map((s) => ({ ring: within(s.ring, [door + 0.15, 0, HALF, 1]), holes: s.holes?.filter((q) => bounds(q)[0] > door + 0.15) })) })),
         // The door with its bell and the card on a string; the window with what is for sale in it.
         card(wood, [{ ring: box(door, 0, 0.29, 0.7), holes: [pane] }, frame(window, 3, 2, 0.01, 0.02), box(-0.3, 0.262, 0.52, 0.026)], 0.018, 0.05),
@@ -1652,10 +1476,17 @@ const shop = room('in a shop, behind or before the counter: a grocer, a corner s
       stand(-0.33, [
         // The counter.
         card(shift(wood, -0.04), [rect(0.06, 0, 0.92, 0.2)], 0), card(shift(wood, 0.05), [rect(0.03, 0.196, 0.93, 0.224), rect(0.05, 0, 0.93, 0.024), ...many(6, (n) => ({ ring: box(0.135 + n * 0.143, 0.036, 0.124, 0.148), holes: [box(0.135 + n * 0.143, 0.052, 0.094, 0.116)] }))], 0.01),
-        ...till(k, 0.64, 0.224, 0.15, 0.014), ...scales(k, 0.36, 0.224, 0.115, 0.018),
-        card('#d9e6e0', [turned(0.16, 0.224, [[0.042, 0], [0.05, 0.02], [0.05, 0.07], [0.034, 0.09]], 1, 0), turned(0.85, 0.224, [[0.034, 0], [0.04, 0.02], [0.04, 0.055], [0.027, 0.07]])], 0.016, 0, { part: 'sweets' }),
-        card('#d2503c', goods.map((n) => circle(0.135 + (n % 4) * 0.0165, 0.238 + Math.floor(n / 4) * 0.0165, 0.0075, 8)).concat(goods.slice(0, 9).map((n) => circle(0.834 + (n % 3) * 0.016, 0.238 + Math.floor(n / 3) * 0.015, 0.007, 8))), 0.024, 0, { part: 'sweets', thick: 0.004 }),
-        card('#b5843f', [box(0.16, 0.312, 0.076, 0.014), circle(0.16, 0.332, 0.009, 8), box(0.85, 0.292, 0.06, 0.012), circle(0.85, 0.31, 0.008, 8)], 0.022, 0, { part: 'sweets' }),
+        ...till(k, 0.2, 0.224, 0.15, 0.014), ...scales(k, 0.77, 0.224, 0.125, 0.018),
+        card('#d9e6e0', [turned(0.38, 0.224, [[0.042, 0], [0.05, 0.02], [0.05, 0.07], [0.034, 0.09]], 1, 0), turned(0.485, 0.224, [[0.034, 0], [0.04, 0.02], [0.04, 0.055], [0.027, 0.07]])], 0.016, 0, { part: 'sweets' }),
+        card('#d2503c', goods.map((n) => circle(0.355 + (n % 4) * 0.0165, 0.238 + Math.floor(n / 4) * 0.0165, 0.0075, 8)).concat(goods.slice(0, 9).map((n) => circle(0.469 + (n % 3) * 0.016, 0.238 + Math.floor(n / 3) * 0.015, 0.007, 8))), 0.024, 0, { part: 'sweets', thick: 0.004 }),
+        card('#b5843f', [box(0.38, 0.312, 0.076, 0.014), circle(0.38, 0.332, 0.009, 8), box(0.485, 0.292, 0.06, 0.012), circle(0.485, 0.31, 0.008, 8)], 0.022, 0, { part: 'sweets' }),
+        // Under the window everything that is fresh today: bread, cakes, cheese.
+        ...k.piece('table', -0.27, 0, 1, [
+          [shift(wood, -0.02), 0.004, [-0.21, -0.07, 0.07, 0.21].map((x) => turned(x, 0, [[0.012, 0], [0.018, 0.05], [0.01, 0.07], [0.018, 0.17]], 1, 2))], ['#f6ecd4', 0.012, [bows(-0.25, 0.25, 0.115, 0.196, 8, 0.03)]], [cloth, 0.019, [...many(8, (n) => box(-0.219 + n * 0.0625, 0.092, 0.013, 0.104)), box(0, 0.138, 0.5, 0.01)]],
+          ['#cf9250', 0.022, [soft([[-0.24, 0.196], [-0.245, 0.23], [-0.18, 0.262], [-0.115, 0.23], [-0.12, 0.196]], 4)]], ['#f0cd8a', 0.028, [-0.21, -0.18, -0.15].map((x) => ribbon([[x - 0.01, 0.21], [x + 0.01, 0.245]], 0.009, 0.004))],
+          ['#dfae3d', 0.022, [[[0.1, 0.196], [0.24, 0.196], [0.24, 0.245], [0.1, 0.245]], [[0.115, 0.245], [0.2, 0.245], [0.2, 0.285]]]], ['#b5432f', 0.028, [box(0.17, 0.212, 0.14, 0.016)]], ['#b98634', 0.0285, [circle(0.18, 0.258, 0.008, 8), circle(0.155, 0.254, 0.006, 8)]],
+          ['#a9c8c0', 0.022, [turned(0, 0.196, [[0.036, 0], [0.012, 0.01], [0.01, 0.036], [0.085, 0.045], [0.085, 0.052]])]], ['#e6a8a0', 0.024, [turned(0, 0.248, [[0.066, 0], [0.066, 0.045]])]], ['#f7ecd8', 0.03, [[...line(24, (t) => [-0.066 + 0.132 * t, 0.274 - 0.012 * Math.abs(Math.sin(t * 5 * Math.PI))] as [number, number]), [0.066, 0.297], [-0.066, 0.297]]]], ['#b5232f', 0.033, [-0.045, -0.015, 0.015, 0.045].map((x) => circle(x, 0.303, 0.01, 8))],
+        ]),
       ]),
       stand(0.43, [
         // Sacks with their tops rolled down, and a crate of apples.
@@ -1666,8 +1497,8 @@ const shop = room('in a shop, behind or before the counter: a grocer, a corner s
         card(shift(wood, 0.16), [rect(0.63, 0.006, 0.92, 0.04), rect(0.63, 0.047, 0.92, 0.088)], 0.018, 0, { part: 'apples' }), card(shift(wood, 0.04), [0.645, 0.775, 0.905].map((x) => box(x, 0, 0.022, 0.094)), 0.026, 0, { part: 'apples' }),
       ]),
     ],
-    ground: k.floor('#a5754a', 'boards'),
-    rows: { ...k.rows(0.66, 0.6), back: k.row(-0.22, 0.1, 0.25, [[-1, -0.6], [0.0, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [0.6, 1]]) },
+    ground: k.ground('#c9a878', 'chequer', { accent: shift(paint, -0.1), on: k.sunlit(window, 3, 2) }),
+    rows: { ...k.rows(0.66, 0.6), back: k.row(-0.22, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.16, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [-0.17, 0.17], [0.6, 1]]) },
     fire: k.burning([-0.1, 0.6, 0.05], 0.9, '#ffd292'),
   };
 });
@@ -1732,7 +1563,11 @@ const airport = room('at an airport: waiting for a flight, a departure lounge, s
         // A plane going up, and the way to the gates.
         card('#26262c', [...[[[-0.05, 0], [0.012, 0.012], [0.05, 0.005], [0.05, -0.004], [0.012, -0.012], [-0.05, -0.006]], [[0.012, 0.004], [-0.018, 0.042], [-0.03, 0.042], [-0.012, 0.0]], [[0.012, -0.004], [-0.018, -0.042], [-0.03, -0.042], [-0.012, 0.0]], [[-0.036, 0.0], [-0.054, 0.02], [-0.06, 0.02], [-0.052, -0.02], [-0.046, -0.02]]].map((r): Ring => r.map(([a, b]) => [0.43 + (a * 0.8 - b * 0.6) * 0.85, 0.77 + (a * 0.6 + b * 0.8) * 0.85] as const)), box(0.545, 0.761, 0.1, 0.014), [[0.59, 0.742], [0.63, 0.768], [0.59, 0.794]]], 0.011, 0, { thick: 0.004 }),
       ]),
-      stand(-0.31, [...row(-0.6, 5, 0), ...row(0.66, 4, 0)]),
+      stand(-0.31, [
+        ...row(-0.6, 5, 0), ...row(0.66, 4, 0), ...k.plant(-0.21, 0, 0.27, 0.01, '#e3ddcf', 'broad'), ...k.plant(0.33, 0, 0.27, 0.01, '#e3ddcf', 'broad'),
+        // What they do while they wait: a newspaper on a seat, a bear somebody forgot, a cup.
+        card('#f3ecd8', [[[0.79, 0.118], [0.87, 0.118], [0.865, 0.175], [0.795, 0.175]]], 0.03), card('#6a6460', many(4, (n) => box(0.83, 0.13 + n * 0.01, 0.056, 0.004)), 0.036, 0, { thick: 0.003 }), card('#a8703c', [circle(-0.72, 0.145, 0.026, 14), circle(-0.72, 0.184, 0.02, 14), circle(-0.736, 0.2, 0.008, 8), circle(-0.704, 0.2, 0.008, 8), circle(-0.742, 0.122, 0.011, 10), circle(-0.698, 0.122, 0.011, 10)], 0.03, 0, { part: 'bear' }), card('#e3c08a', [circle(-0.72, 0.141, 0.014, 10), circle(-0.72, 0.179, 0.009, 8)], 0.036, 0, { part: 'bear' }),
+      ]),
       stand(0.43, [
         // A trolley with everything they own, and on the other side a rope to wait behind.
         card('#8f989c', [ribbon([[0.93, 0.24], [0.9, 0.035], [0.62, 0.035]], 0.014), ribbon([[0.93, 0.24], [0.915, 0.26], [0.885, 0.262]], 0.016)], 0.004, 0, { part: 'cases' }), card('#33343a', [0.67, 0.87].map((x) => circle(x, 0.018, 0.018, 14)), 0.012, 0, { part: 'cases' }),
@@ -1741,8 +1576,9 @@ const airport = room('at an airport: waiting for a flight, a departure lounge, s
         card('#5b636a', [-0.86, -0.6].flatMap((x) => [turned(x, 0, [[0.045, 0], [0.04, 0.012], [0.009, 0.02], [0.009, 0.2], [0.016, 0.205], [0.016, 0.222]])]), 0.01, 0, { part: 'rope' }), card(livery, [ribbon(flow([[-0.86, 0.206], [-0.73, 0.196], [-0.6, 0.206]], 5), 0.022)], 0.004, 0, { part: 'rope' }),
       ]),
     ],
-    ground: k.floor('#c9cbc2', 'tiles'),
-    rows: { ...k.rows(0.68, 0.6), back: k.row(-0.2, 0.1, 0.25, [[-1, -0.3], [0.42, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [0.6, 1]]) },
+    // Polished stone with the light of the panes in it, and a carpet in the colours of the airline.
+    ground: k.ground('#c6c4b6', 'diamonds', { accent: '#aeb4ae', on: [...k.sunlit(rect(-0.86, 0.13, 0.86, 0.9), 7, 2, { from: -0.45, deep: 0.62, much: 0.8 }), k.laid('#e8b63c', [rect(-0.95, 0.07, 0.95, 0.43)]), k.laid(shift(livery, -0.03), [rect(-0.95, 0.085, 0.95, 0.415)]), k.laid(shift(livery, 0.08), many(16, (n): Ring => { const x = -0.92 + n * 0.12; return [[x, 0.1], [x + 0.05, 0.1], [x + 0.1, 0.25], [x + 0.05, 0.4], [x, 0.4], [x + 0.05, 0.25]]; }))] }),
+    rows: { ...k.rows(0.68, 0.6), back: k.row(-0.2, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.16, 0.2], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [-0.17, 0.17], [0.6, 1]]) },
     fire: k.burning([0, 0.7, 0.1], 0.6, '#fff0d4'),
   };
 });
@@ -1822,8 +1658,10 @@ const castleHall = room('in the great hall of a castle, long ago: bare stone, ba
         card('#4d3a30', [soft([[0.672, 0.112], [0.694, 0.106], [0.706, 0.07], [0.698, 0.038], [0.682, 0.036], [0.672, 0.07]], 3), circle(0.571, 0.04, 0.008, 8), ribbon(flow([[0.616, 0.068], [0.625, 0.062], [0.635, 0.066]], 3), 0.0045), ribbon(flow([[0.8, 0.02], [0.8, 0.055], [0.832, 0.078], [0.866, 0.064]], 5), 0.005), ribbon([[0.8, 0.02], [0.84, 0.016]], 0.005)], 0.018, 0, { part: 'hound', thick: 0.004 }), card(second, [ribbon(flow([[0.7, 0.1], [0.716, 0.07], [0.712, 0.03]], 4), 0.011)], 0.021, 0, { part: 'hound', thick: 0.004 }),
       ]),
     ],
-    ground: { ...k.floor('#8a8278', 'stones'), rug: rug(k, first, second, { wide: 0.26, deep: 1.5, at: 0.35 }) },
-    rows: { ...k.rows(0.66, 0.6), back: k.row(-0.2, 0.1, 0.25, [[-1, -0.66], [0.62, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [0.56, 1]]) },
+    // Rushes on the stones, a carpet up to the table, and the glow of the fire in front of the hearth.
+    ground: k.ground('#8a8278', 'flags', { on: [k.laid('#b99a5c', many(90, (n) => { const [x, z, a] = [(n % 2 ? 1 : -1) * between(d, 0.3, 0.92), between(d, -0.45, 0.66), between(d, 0, 3)]; return ribbon([[x, z], [x + 0.055 * Math.cos(a), z + 0.035 * Math.sin(a)]], 0.0045); })), k.laid('#ffa24a1e', [[[0.42, -0.5], [0.78, -0.5], [0.9, 0.05], [0.3, 0.05]], [[0.48, -0.5], [0.72, -0.5], [0.78, -0.1], [0.4, -0.1]]]), ...k.runner({ at: 0.12, x: -0.06, wide: 0.2, deep: 0.8, field: first, border: shift(first, -0.1), accent: second })] }),
+    // Nobody stands before the fire.
+    rows: { ...k.rows(0.66, 0.6), back: k.row(-0.2, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.6], [-0.24, 0.14], [0.36, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [-0.22, 0.1], [0.37, 1]]) },
     fire: k.burning([0.46, 0.35, 0.05], 1.5, '#ff9a4a'),
     light: { dark: Math.max(0.55, k.mood.dark), much: k.mood.light.much * 0.8 },
   };
@@ -1863,7 +1701,7 @@ const greekHouse = room('in a house or a palace in ancient Greece (or Rome): col
     lines: [-0.26, 0, 0.26].map((s) => ribbon([[x + s * w, foot + high * 0.37], [x + s * w * 0.84, foot + high * 0.89]], w * 0.05)),
     caps: [box(x, foot - 0.002, w * 1.3, high * 0.03), turned(x, foot + high * 0.89, [[w * 0.42, 0], [w * 0.5, high * 0.025], [w * 0.7, high * 0.05]]), box(x, foot + high * 0.94, w * 1.5, high * 0.045)],
   });
-  const far = [-0.25, 0.25].map((x) => pillar(x, 0.05, 0.6, 0.02));
+  const far = [-0.165, 0.165].map((x) => pillar(x, 0.05, 0.6, 0.02));
   const mid = [-0.4, 0.4].map((x) => pillar(x, 0.082, 0.8));
   const near = [-0.84, 0.84].map((x) => pillar(x, 0.12, 0.94));
   const paint = (all: ReturnType<typeof pillar>[], lift: number, away: number): Card[] => [card(marble, all.map((p) => p.shaft), lift, away), card(low, all.map((p) => p.red), lift + 0.005, away), card(shift(marble, -0.09), all.flatMap((p) => p.lines), lift + 0.005, away, { thick: 0.004 }), card(shift(marble, 0.02), all.flatMap((p) => p.caps), lift + 0.011, away)];
@@ -1885,14 +1723,14 @@ const greekHouse = room('in a house or a palace in ancient Greece (or Rome): col
   const pots = [potted(-0.7, 0, 0.27, 'amphora'), potted(-0.86, 0, 0.19, 'hydria'), potted(0.78, 0, 0.21, 'krater')];
   const lyre = (x: number, y: number, s: number): { frame: Ring[]; strings: Ring[] } => ({ frame: [...[-1, 1].map((q) => ribbon(flow([[x + q * 0.1 * s, y], [x + q * 0.34 * s, y + 0.3 * s], [x + q * 0.3 * s, y + 0.7 * s], [x + q * 0.4 * s, y + s]], 5), 0.075 * s, 0.05 * s)), box(x, y + 0.82 * s, 0.86 * s, 0.05 * s), soft([[x - 0.24 * s, y + 0.1 * s], [x, y + 0.18 * s], [x + 0.24 * s, y + 0.1 * s], [x + 0.16 * s, y - 0.16 * s], [x - 0.16 * s, y - 0.16 * s]], 4)], strings: many(5, (n) => box(x + (n - 2) * 0.075 * s, y + 0.1 * s, 0.012 * s, 0.74 * s)) });
   const song = lyre(-0.64, 0.54, 0.16);
-  const tree = 0.02;
+  const tree = 0.07;
   return {
     layers: [
       stand(-0.6, [
-        ...k.outside({ sun: [[-0.16, 0.66], [0.17, 0.66]], land: 'none', half: 0.6, high: 0.9 }),
+        ...k.outside({ sun: [[-0.16, 0.66], [0.17, 0.66]], half: 0.6, high: 0.9, from: 0.4 }),
         // The court: a wall, a roof of tiles, an old olive and the altar.
-        card('#e9dcbc', [rect(-0.55, 0, 0.55, 0.36)], 0.026, 0.3), card('#b86a48', [[[-0.55, 0.36], [0.55, 0.36], [0.55, 0.42], [-0.55, 0.42]]], 0.034, 0.3), card('#8f4a34', many(26, (n) => box(-0.54 + n * 0.0432, 0.36, 0.006, 0.056)), 0.04, 0.28, { thick: 0.004 }),
-        card('#6d5a48', [ribbon(flow([[tree - 0.03, 0], [tree, 0.12], [tree - 0.02, 0.22], [tree + 0.02, 0.34]], 5), 0.045, 0.02), ribbon(flow([[tree, 0.18], [tree + 0.06, 0.26], [tree + 0.1, 0.32]], 4), 0.02, 0.01)], 0.046, 0.2), card('#7d9064', many(9, (n) => { const a = n * 0.7; return soft(many(8, (m) => { const t = (m / 8) * Math.PI * 2; return [tree + 0.02 + Math.cos(a) * 0.08 * (n ? 1 : 0) + 0.055 * Math.cos(t) * between(d, 0.85, 1.1), 0.41 + Math.sin(a) * 0.05 * (n ? 1 : 0) + 0.04 * Math.sin(t) * between(d, 0.85, 1.1)] as Point; }), 3); }), 0.052, 0.2, { part: 'olive', move: { how: 'rock', far: 0.012, takes: 5, about: [tree, 0] } }),
+        card('#e9dcbc', [rect(-0.55, 0, 0.55, 0.36)], 0.048, 0.2), card(clay, meander(-0.4, 0.4, 0.285, 0.045), 0.053, 0.2, { thick: 0.003 }), card('#3f5f4a', [-0.27, 0.27].map((x) => leaf(x, 0.0, 0.5, Math.PI / 2, 0.13)), 0.055, 0.15), card('#cbb58c', [box(-0.09, 0, 0.09, 0.02), box(-0.09, 0.02, 0.07, 0.1), box(-0.09, 0.12, 0.09, 0.018)], 0.066, 0.1), glows('#f0932e', [flame(-0.09, 0.138, 0.06)], 0.066, [-0.09, 0.16, 0.35, 0.4, '#ffa04a'], { always: true, move: { how: 'rock', far: 0.08, takes: 1.1, about: [-0.09, 0.138] } }), card('#b86a48', [[[-0.55, 0.36], [0.55, 0.36], [0.55, 0.42], [-0.55, 0.42]]], 0.056, 0.2), card('#8f4a34', many(26, (n) => box(-0.54 + n * 0.0432, 0.36, 0.006, 0.056)), 0.061, 0.2, { thick: 0.004 }),
+        card('#6d5a48', [ribbon(flow([[tree - 0.03, 0], [tree, 0.12], [tree - 0.02, 0.22], [tree + 0.02, 0.34]], 5), 0.045, 0.02), ribbon(flow([[tree, 0.18], [tree + 0.06, 0.26], [tree + 0.1, 0.32]], 4), 0.02, 0.01)], 0.062, 0.1), card('#7d9064', many(9, (n) => { const a = n * 0.7; return soft(many(8, (m) => { const t = (m / 8) * Math.PI * 2; return [tree + 0.02 + Math.cos(a) * 0.08 * (n ? 1 : 0) + 0.055 * Math.cos(t) * between(d, 0.85, 1.1), 0.41 + Math.sin(a) * 0.05 * (n ? 1 : 0) + 0.04 * Math.sin(t) * between(d, 0.85, 1.1)] as Point; }), 3); }), 0.068, 0.1, { part: 'olive', move: { how: 'rock', far: 0.012, takes: 5, about: [tree, 0] } }),
       ]),
       stand(-0.55, [...paint(far, 0, 0.18), card(marble, [rect(-0.5, 0.612, 0.5, 0.66), rect(-0.5, 0, 0.5, 0.024)], 0.016, 0.18)]),
       stand(-0.5, [
@@ -1904,6 +1742,8 @@ const greekHouse = room('in a house or a palace in ancient Greece (or Rome): col
         card('#8f5a34', [...song.frame, circle(-0.64, 0.7, 0.008, 8)], 0.026, 0.06, { part: 'lyre' }), card('#f7ecd0', song.strings, 0.021, 0.05, { part: 'lyre', thick: 0.003 }),
         card('#7a4e30', [rect(0.5, 0.52, 0.8, 0.536), box(0.54, 0.49, 0.014, 0.034), box(0.76, 0.49, 0.014, 0.034)], 0.026, 0.06), card(black, [...[0.56, 0.74].map((x) => turned(x, 0.536, [[0.022, 0], [0.006, 0.01], [0.006, 0.02], [0.044, 0.044], [0.046, 0.052]])), ...[0.56, 0.74].flatMap((x) => [-1, 1].map((s) => ribbon([[x + s * 0.04, 0.578], [x + s * 0.064, 0.588]], 0.007))), turned(0.65, 0.536, [[0.018, 0], [0.034, 0.04], [0.012, 0.07], [0.02, 0.09]])], 0.026, 0.05), card(clay, [turned(0.65, 0.55, [[0.026, 0], [0.0325, 0.022]]), box(0.56, 0.576, 0.06, 0.006), box(0.74, 0.576, 0.06, 0.006)], 0.032, 0.05, { thick: 0.004 }),
         card(marble, [rect(-HALF, 0.985, HALF, 1.03)], 0.03, 0.06),
+        // Laurel in bows under the frieze, tied with ribbon.
+        card('#5b7f4c', both([0.5, 0.72].flatMap((x) => many(15, (n, t) => { const y = 0.775 - 0.055 * Math.sin(Math.PI * t); return leaf(x - 0.1 + 0.2 * t, y, 0.036, (n % 2 ? 0.6 : -0.9) + (t < 0.5 ? -0.5 : 0.5), 0.26); }))), 0.026, 0.05), card(low, both([0.4, 0.61, 0.82].flatMap((x) => [circle(x, 0.775, 0.013, 10), ribbon([[x, 0.775], [x - 0.014, 0.72]], 0.009), ribbon([[x, 0.775], [x + 0.014, 0.725]], 0.009)])), 0.034, 0.04),
       ]),
       stand(-0.4, [...paint(mid, 0, 0.05), card(marble, [rect(-HALF, 0.795, HALF, 0.85)], 0.024, 0.05), card(cloth, [curtain(0.36, -0.13, 0.02, 0.79).cloth, curtain(-0.36, 0.13, 0.02, 0.79).cloth], -0.012, 0.05), card(shift(cloth, -0.07), [...curtain(0.36, -0.13, 0.02, 0.79).folds, ...curtain(-0.36, 0.13, 0.02, 0.79).folds], -0.007, 0.05)]),
       stand(-0.31, [
@@ -1914,8 +1754,9 @@ const greekHouse = room('in a house or a palace in ancient Greece (or Rome): col
       stand(-0.215, [...paint(near, 0, 0), ...lampstand(-0.41, 0.42, 0.03, 0), ...lampstand(0.41, 0.42, 0.034, 1)]),
       stand(0.43, [card(clay, pots.flatMap((p) => p.clay), 0.01, 0, { part: 'pots' }), card(black, pots.flatMap((p) => p.ears), 0.004, 0, { part: 'pots' }), card(black, pots.flatMap((p) => p.black), 0.017, 0, { part: 'pots', thick: 0.004 })]),
     ],
-    ground: { ...k.floor('#d9c39a', 'tiles'), rug: rug(k, shift(low, 0.03), '#f0dfb4', { wide: 0.4, deep: 0.62, at: 0.16 }) },
-    rows: { ...k.rows(0.62, 0.62), back: k.row(-0.2, 0.1, 0.25, [[-1, -0.42], [0.42, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.56], [0.6, 1]]) },
+    // A floor of small stones: the key pattern along the edges, and a great star in the middle.
+    ground: k.ground('#d3bb90', 'diamonds', { accent: shift(clay, 0.08), on: [k.laid('#efe0bd', [rect(-0.955, -0.33, 0.955, -0.2), rect(-0.955, 0.46, 0.955, 0.6)]), k.laid(black, [...meander(-0.93, 0.93, -0.305, 0.08), ...meander(-0.93, 0.93, 0.49, 0.08)]), ...k.round({ at: 0.13, wide: 0.4, deep: 0.27, field: '#efe0bd', border: black, accent: low, pale: '#efe0bd' })] }),
+    rows: { ...k.rows(0.62, 0.62), back: k.row(-0.2, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.62], [-0.2, 0.2], [0.62, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [-0.18, 0.18], [0.6, 1]]) },
     fire: k.burning([-0.4, 0.45, 0], 0.9 + mood.dark * 0.3, '#ffb060'),
   };
 });
@@ -1933,6 +1774,28 @@ const publicRow = (d: Dice, y: number, r: number, from = -HALF, to = HALF): Ring
       : line(7, (t) => [x - Math.cos(t * Math.PI) * r * 0.78, up + (1.45 + 0.95 * Math.sin(t * Math.PI)) * r]);
     return [[Math.max(from, x - w * 0.52), y - r], [x - w * 0.46, up + r * 0.45], [x - r * 0.5, up + r * 0.85], ...head, [x + r * 0.5, up + r * 0.85], [x + w * 0.46, up + r * 0.45], [Math.min(to, x + w * 0.52), y - r]];
   }).flat(), [to, 0]];
+};
+/** The rows that the lamps reach: coats, faces, hats and here and there a white collar. `dark` is how much of the hall lies over them. */
+const audience = (k: Tools, y: number, r: number, hall: string, dark: number, lift: number, deep: number): Card[] => {
+  const { d, card } = k;
+  const n = Math.round((HALF * 2) / (r * 2.75));
+  const w = (HALF * 2) / n;
+  const people = many(n, (i) => ({ x: -HALF + w * (i + 0.5) + between(d, -0.08, 0.08) * w, y: y + between(d, 0, r * 0.8), coat: Math.floor(d() * 3), skin: Math.floor(d() * 2), hat: Math.floor(d() * 5), turn: between(d, -0.14, 0.14) * r }));
+  const dim = (c: string) => blend(c, hall, dark);
+  const [wide, up] = [r * 0.62, r * 1.62];
+  const of = (key: 'coat' | 'skin' | 'hat', which: number, draw: (p: (typeof people)[number]) => Shape[]) => people.filter((p) => p[key] === which).flatMap(draw);
+  return [
+    card(dim('#33304a'), [rect(-HALF, 0, HALF, y + r * 0.2)], lift, deep),
+    ...['#4f5f86', '#8a4a44', '#7d6a4c'].map((c, i) => card(dim(c), of('coat', i, (p) => [soft([[p.x - w * 0.5, y - r], [p.x - w * 0.46, p.y + r * 0.3], [p.x - r * 0.45, p.y + r * 0.8], [p.x + r * 0.45, p.y + r * 0.8], [p.x + w * 0.46, p.y + r * 0.3], [p.x + w * 0.5, y - r]].map(([a, b]): Point => [Math.max(-HALF, Math.min(HALF, a)), b]), 2)]), lift + 0.004 + i * 0.0006, deep, { thick: 0.004 })),
+    card(dim('#efe2c6'), people.flatMap((p): Shape[] => (p.hat === 4 ? [] : [[[p.x - r * 0.3, p.y + r * 0.8], [p.x + r * 0.3, p.y + r * 0.8], [p.x, p.y - r * 0.1]]])), lift + 0.0085, deep, { thick: 0.003 }),
+    ...['#e8b78e', '#b9825c'].map((c, i) => card(dim(c), of('skin', i, (p) => [circle(p.x + p.turn, p.y + up, wide, 14, 1.2)]), lift + 0.0115 + i * 0.0004, deep, { thick: 0.004 })),
+    ...['#5a4636', '#b08a55', '#6a6f86', '#3a2c2c', '#7a3f2c'].map((c, i) => card(dim(c), of('hat', i, (p) => {
+      const x = p.x + p.turn;
+      if (i < 3) return [soft([[x - r * 1.05, p.y + r * 1.92], [x + r * 1.05, p.y + r * 1.92], [x + r * 0.9, p.y + r * 2.1], [x - r * 0.9, p.y + r * 2.1]], 2), [[x - r * 0.62, p.y + r * 2.05], [x - r * 0.52, p.y + r * 2.72], [x, p.y + r * 2.62], [x + r * 0.52, p.y + r * 2.74], [x + r * 0.62, p.y + r * 2.05]]];
+      const hair = line(9, (t) => [x - Math.cos(t * Math.PI) * wide * 1.12, p.y + up + wide * (0.25 + 1.12 * Math.sin(t * Math.PI))] as [number, number]);
+      return [i === 3 ? hair : [[x - wide * 1.25, p.y + r * 1.1] as Point, ...hair, [x + wide * 1.25, p.y + r * 1.1] as Point, [x + wide * 0.75, p.y + r * 1.75] as Point, [x, p.y + r * 2.1] as Point, [x - wide * 0.75, p.y + r * 1.75] as Point]];
+    }), lift + 0.0145 + i * 0.0004, deep, { thick: 0.004 })),
+  ];
 };
 const ring = room('in a boxing ring: ropes, bright lamps, a dark hall full of people; a fight for money or for the title, wrestling', (k) => {
   const { d, card, glows, mood } = k;
@@ -1952,14 +1815,15 @@ const ring = room('in a boxing ring: ropes, bright lamps, a dark hall full of pe
     layers: [
       stand(-0.6, [
         card('#2a2433', [land(HALF, (x) => 1.0 + 0.16 * (1 - (x / HALF) ** 2))], 0, 0.1, { high: 0.9 }),
-        // Iron under the roof, and smoke that hangs in the light.
-        card('#453c50', [...many(9, (n) => { const x = -0.88 + n * 0.22; return ribbon([[x, 0.98 + 0.12 * (1 - x * x)], [x + (n % 2 ? -0.11 : 0.11), 0.86]], 0.012); }), rect(-0.92, 0.85, 0.92, 0.868), ...many(4, (n) => box(-0.66 + n * 0.44, 0.4, 0.02, 0.46))], 0.008, 0.1),
-        card('#5a5066', [cloud(d, -0.4, 0.72, 0.7, 6), cloud(d, 0.42, 0.66, 0.66, 6)], 0.018, 0.1, { move: { how: 'drift', far: 0.03, takes: 14 } }),
-        card(hall, [publicRow(d, 0.52, 0.022)], 0.028, 0.1), card(shift(hall, 0.06), [publicRow(d, 0.44, 0.024)], 0.036, 0.08),
+        // Iron under the roof.
+        card('#453c50', [...both(many(4, (n) => { const x = 0.11 + n * 0.22; return ribbon([[x, 0.99 + 0.13 * (1 - x * x)], [x + (n % 2 ? -0.1 : 0.1), 0.86]], 0.014); })), rect(-0.92, 0.85, 0.92, 0.868), ...many(4, (n) => box(-0.66 + n * 0.44, 0.4, 0.02, 0.46))], 0.008, 0.1),
+        card('#41405c', [publicRow(d, 0.52, 0.022)], 0.028, 0.1), card('#5d4a5e', [publicRow(d, 0.44, 0.024)], 0.036, 0.08),
+        // Flags over the last row.
+        ...[one, two].flatMap((c, n) => [card(c, both([[[0.2 + n * 0.36, 0.84], [0.36 + n * 0.36, 0.84], [0.36 + n * 0.36, 0.64], [0.28 + n * 0.36, 0.6], [0.2 + n * 0.36, 0.64]]]), 0.022 + n * 0.0004, 0.05), card(rope, both([star(0.28 + n * 0.36, 0.735, 0.042, 5, 0.45), rect(0.2 + n * 0.36, 0.81, 0.36 + n * 0.36, 0.822)]), 0.028, 0.05, { thick: 0.003 })]),
       ]),
-      stand(-0.5, [card(shift(hall, 0.005), [publicRow(d, 0.35, 0.028)], 0, 0.06), card(shift(hall, 0.09), [publicRow(d, 0.26, 0.032)], 0.01, 0.04), card('#f3e3b8', many(5, (n) => { const x = between(d, -0.85, 0.85); return box(x, 0.38 + (n % 3) * 0.05, 0.016, 0.01); }), 0.016, 0, { thick: 0.003 })]),
+      stand(-0.5, [...audience(k, 0.345, 0.029, hall, 0.36, 0, 0.06), ...audience(k, 0.24, 0.033, hall, 0.2, 0.022, 0.04), card('#f3e3b8', many(5, (n) => { const x = between(d, -0.85, 0.85); return box(x, 0.4 + (n % 3) * 0.05, 0.016, 0.01); }), 0.004, 0, { thick: 0.003 })]),
       stand(-0.42, [
-        card(shift(hall, 0.01), [publicRow(d, 0.15, 0.038)], 0, 0.03), card(shift(hall, 0.075), [publicRow(d, 0.06, 0.042)], 0.012, 0.02),
+        ...audience(k, 0.125, 0.038, hall, 0.06, 0, 0.03),
       ]),
       stand(-0.36, [
         // The lamps over the ring: big tin shades on one beam.
@@ -1979,7 +1843,7 @@ const ring = room('in a boxing ring: ropes, bright lamps, a dark hall full of pe
         card('#8f9aa3', [turned(corner + 0.13, 0, [[0.03, 0], [0.042, 0.066]])], 0.004, 0, { part: 'pail' }), card('#5f6a74', [box(corner + 0.13, 0.062, 0.09, 0.008), ribbon(flow([[corner + 0.09, 0.066], [corner + 0.13, 0.112], [corner + 0.17, 0.066]], 5), 0.005)], 0.01, 0, { part: 'pail', thick: 0.004 }),
       ]),
     ],
-    ground: { ...k.floor('#d9cdb2'), flat: [{ colour: mood.tone(shift(two, 0.02), 0.04).top, shapes: [{ ring: circle(0, 0.16, 0.24, 48, 0.78), holes: [circle(0, 0.16, 0.222, 48, 0.77)] }, { ring: star(0, 0.16, 0.13, 5, 0.42).map(([x, y]) => [x, 0.32 - y] as const) }] }] },
+    ground: { ...k.floor('#d9cdb2'), flat: [k.laid(two, [{ ring: rect(-0.955, -0.7, 0.955, 0.7), holes: [rect(-0.86, -0.32, 0.86, 0.56)] }]), k.laid(one, [{ ring: rect(-0.84, -0.3, 0.84, 0.54), holes: [rect(-0.825, -0.285, 0.825, 0.525)] }]), k.laid('#fff6dc50', [circle(-0.42, 0.13, 0.34, 32, 0.62), circle(0.42, 0.13, 0.34, 32, 0.62)]), { colour: mood.tone(shift(two, 0.02), 0.04).top, shapes: [{ ring: circle(0, 0.16, 0.24, 48, 0.78), holes: [circle(0, 0.16, 0.222, 48, 0.77)] }, { ring: star(0, 0.16, 0.13, 5, 0.42).map(([x, y]) => [x, 0.32 - y] as const) }] }] },
     rows: { ...k.rows(0.76, 0.6), back: k.row(-0.18, 0.06, 0.26, [[-1, -0.76], [0.76, 1]]), middle: k.row(-0.04, 0.03, 0.31, [[-1, -0.78], [0.78, 1]]), front: k.row(0.22, 0, 0.36, [[-1, -0.6], [0.8, 1]]) },
     fire: { at: [0, 0.72, 0.05], colour: '#fff0cc', much: 2.2 },
     light: { dark: 0.85, much: mood.light.much * 0.55, key: blend(mood.light.key, '#ffe6bc', 0.5), behind: '#15121b' },
@@ -1993,14 +1857,9 @@ const showing = (about: string, lizard: boolean) => room(about, (k) => {
   const [gold, marble, bone] = ['#cf9f45', '#ece3d0', '#efe3c4'];
   const way = arch(0, 0.001, 0.52, 0.8, 18);
   const beyond = arch(0, 0.001, 0.3, 0.56, 16);
-  /** Something to look at in every frame: hills with a moon, a ship, a vase with flowers. */
-  const art = (x: number, y: number, w: number, h: number, what: number): [string, Shape[]][] => what === 0
-    ? [['#c9d3c0', [box(x, y, w, h)]], ['#f0c766', [circle(x + w * 0.2, y + h * 0.7, h * 0.11, 16)]], ['#5d7f6a', [moved(hills(d, w / 2, h * 0.24, h * 0.5, 8).ring, x, y)]], ['#3a5a48', [moved(hills(d, w / 2, h * 0.1, h * 0.27, 10).ring, x, y)]]]
-    : what === 1
-      ? [['#d9b98a', [box(x, y, w, h)]], ['#3f6b82', [rect(x - w / 2, y, x + w / 2, y + h * 0.3)]], ['#5a3a2a', [[[x - w * 0.24, y + h * 0.33], [x + w * 0.26, y + h * 0.33], [x + w * 0.18, y + h * 0.2], [x - w * 0.18, y + h * 0.2]], box(x, y + h * 0.3, w * 0.02, h * 0.56)]], ['#f7ecd2', [[[x + w * 0.02, y + h * 0.4], [x + w * 0.24, y + h * 0.42], [x + w * 0.02, y + h * 0.84]], [[x - w * 0.02, y + h * 0.4], [x - w * 0.2, y + h * 0.42], [x - w * 0.02, y + h * 0.74]]]]]
-      : [['#4a3a3a', [box(x, y, w, h)]], ['#7d9a5c', many(5, (_, t) => leaf(x, y + h * 0.42, h * 0.32, Math.PI * (0.15 + 0.7 * t)))], ['#e08a6a', many(5, (_, t) => circle(x + h * 0.26 * Math.cos(Math.PI * (0.1 + 0.8 * t)), y + h * 0.48 + h * 0.26 * Math.sin(Math.PI * (0.1 + 0.8 * t)), h * 0.085, 12))], ['#d8c9a0', [turned(x, y + h * 0.08, [[w * 0.1, 0], [w * 0.2, h * 0.14], [w * 0.16, h * 0.28], [w * 0.1, h * 0.34]], 1, 3)]]];
-  const hung: [number, number, number, number, number][] = [[-0.68, 0.46, 0.3, 0.22, 0], [-0.4, 0.5, 0.13, 0.17, 2], [0.42, 0.48, 0.15, 0.19, 2], [0.7, 0.46, 0.27, 0.22, 1]];
-  const canvases = hung.map(([x, y, w, h, what]) => art(x, y, w, h, what));
+  // Where the head of the lizard and the king stand, nothing hangs.
+  const hung: [number, number, number, number, Painting][] = [[-0.71, 0.57, 0.3, 0.215, pick(d, ['alps', 'cottage'])], [-0.42, 0.59, 0.15, 0.19, 'lady'], ...(lizard ? [] : [[0.42, 0.59, 0.15, 0.19, 'gentleman'], [0.71, 0.57, 0.3, 0.215, pick(d, ['sea', 'horse'])]] as [number, number, number, number, Painting][])];
+  const canvases = hung.map(([x, y, w, h, what]) => painted(d, x, y, w, h, what));
   // The lizard: seen from the side, with its tail in the air and all its ribs.
   const [bx, by, s] = [-0.04, 0.0, 0.6];
   const B = (a: number, b: number): Point => [bx + a * s, by + b * s];
@@ -2022,40 +1881,61 @@ const showing = (about: string, lizard: boolean) => room(about, (k) => {
   const glassCase = (x: number, w: number, n: number): Card[] => [
     card(wood, [box(x, 0, w, 0.11), ...[-1, 1].map((q) => box(x + q * (w / 2 - 0.006), 0.1, 0.012, 0.2)), box(x, 0.294, w + 0.016, 0.016), box(x, 0.105, w + 0.016, 0.014)], 0.02, 0, { part: `case${n}` }), card(shift(wood, 0.07), [{ ring: box(x, 0.015, w - 0.03, 0.08), holes: [box(x, 0.028, w - 0.056, 0.054)] }], 0.028, 0, { part: `case${n}` }), glows('#fff0cc', [box(x, 0.284, w - 0.03, 0.008)], 0.012, [x, 0.22, 0.5, 0.45, '#ffe6b4'], { part: `case${n}` }), card(velvet, [box(x, 0.118, w * 0.6, 0.028)], 0.006, 0, { part: `case${n}` }), card(blend(paper, '#e6ede6', 0.42), [box(x, 0.11, w - 0.02, 0.19)], 0, 0.05, { part: `case${n}` }),
   ];
-  /** Somebody of marble on a pedestal: where, how large, and how far in front. */
-  const goddess = (x: number, y: number, size: number, lift: number, part: string): Card[] => {
-    const at = (all: Ring[]): Ring[] => all.map((r) => r.map(([a, b]) => [x + (a - 0.71) * size, y + b * size] as const));
-    return [
-      card(shift(marble, -0.05), at([rect(0.63, 0, 0.79, 0.024), rect(0.645, 0.024, 0.775, 0.15), rect(0.63, 0.15, 0.79, 0.17)]), lift + 0.02, 0, { part }),
-      card('#f6efe0', at([soft([[0.68, 0.17], [0.672, 0.24], [0.666, 0.3], [0.676, 0.345], [0.664, 0.385], [0.65, 0.42], [0.66, 0.436], [0.69, 0.444], [0.699, 0.452], [0.696, 0.468], [0.69, 0.49], [0.7, 0.516], [0.722, 0.518], [0.734, 0.496], [0.728, 0.468], [0.722, 0.45], [0.745, 0.436], [0.762, 0.418], [0.756, 0.39], [0.738, 0.375], [0.735, 0.34], [0.752, 0.3], [0.756, 0.24], [0.746, 0.17]], 4)]), lift + 0.028, 0, { part }),
-      card(shift(marble, -0.13), at([...[0.0, 0.022, 0.044].map((q) => ribbon(flow([[0.748 - q * 0.5, 0.3], [0.716 - q * 0.4, 0.25], [0.7 - q * 0.3 + q * 0.6, 0.175]], 4), 0.0045)), ribbon(flow([[0.67, 0.3], [0.71, 0.285], [0.752, 0.302]], 4), 0.01), ribbon(flow([[0.691, 0.5], [0.712, 0.504], [0.733, 0.49]], 4), 0.006)]), lift + 0.034, 0, { part, thick: 0.004 }),
-    ];
+  /** A woman of marble with a jar on her shoulder, on a pedestal: where, how large, how far in front, and which way. */
+  const goddess = (x: number, y: number, size: number, lift: number, part: string, flip = false): Card[] => k.piece(part, x, y, size, [
+    [shift(marble, -0.06), lift + 0.014, [box(0, 0, 0.3, 0.035), box(0, 0.035, 0.25, 0.16), box(0, 0.195, 0.29, 0.03)]], [shift(marble, -0.13), lift + 0.02, [{ ring: box(0, 0.055, 0.2, 0.12), holes: [box(0, 0.068, 0.174, 0.094)] }]],
+    ['#e6dcc6', lift + 0.016, [soft([[0.085, 0.86], [0.13, 0.87], [0.175, 0.93], [0.16, 1.0], [0.125, 1.03], [0.135, 1.07], [0.07, 1.07], [0.08, 1.03], [0.045, 1.0], [0.05, 0.92]], 3), ribbon(flow([[0.07, 0.79], [0.165, 0.79], [0.2, 0.86], [0.15, 0.93]], 5), 0.04, 0.026)]],
+    ['#e9dfcb', lift + 0.022, [soft([[-0.12, 0.225], [-0.105, 0.42], [-0.115, 0.52], [-0.07, 0.62], [-0.1, 0.74], [-0.085, 0.79], [-0.025, 0.81], [-0.022, 0.84], [0.022, 0.84], [0.025, 0.81], [0.08, 0.8], [0.09, 0.74], [0.065, 0.62], [0.11, 0.5], [0.105, 0.36], [0.14, 0.225]], 4), circle(-0.005, 0.89, 0.048, 20, 1.18)]],
+    [shift(marble, -0.12), lift + 0.028, [soft([[-0.055, 0.88], [-0.05, 0.945], [0, 0.962], [0.046, 0.94], [0.05, 0.89], [0.03, 0.92], [-0.02, 0.925]], 3), circle(-0.062, 0.92, 0.024, 12), ribbon(flow([[-0.085, 0.77], [-0.155, 0.68], [-0.1, 0.57]], 5), 0.036, 0.026)]],
+    [shift(marble, -0.27), lift + 0.0335, [circle(-0.023, 0.89, 0.006, 8), circle(0.014, 0.89, 0.006, 8), ribbon([[-0.016, 0.862], [0.008, 0.862]], 0.006), ribbon([[-0.07, 0.62], [0, 0.605], [0.066, 0.62]], 0.018), ...[-0.07, -0.025, 0.025, 0.075].map((q) => ribbon(flow([[q * 0.6, 0.58], [q * 1.05, 0.42], [q * 1.35, 0.24]], 5), 0.008, 0.015)), ribbon(flow([[-0.05, 0.78], [0, 0.7], [0.05, 0.78]], 4), 0.007)]],
+  ], { flip });
+  /** The head of an old philosopher on a column of green marble. */
+  const thinker = (x: number, y: number, size: number, lift: number): Card[] => k.piece('thinker', x, y, size, [
+    ['#4f6f5f', lift, [box(0, 0.05, 0.2, 0.52)]], ['#6f8f7c', lift + 0.006, [ribbon(flow([[-0.08, 0.12], [-0.02, 0.24], [-0.05, 0.36], [0.03, 0.54]], 4), 0.009, 0.005), ribbon(flow([[0.075, 0.08], [0.03, 0.2], [0.07, 0.34]], 4), 0.007)]],
+    [gold, lift + 0.008, [box(0, 0, 0.29, 0.05), box(0, 0.05, 0.23, 0.02), box(0, 0.55, 0.23, 0.02), box(0, 0.57, 0.28, 0.035)]],
+    [shift(marble, -0.05), lift + 0.014, [box(0, 0.605, 0.12, 0.035), soft([[-0.15, 0.72], [-0.11, 0.655], [0, 0.635], [0.11, 0.655], [0.15, 0.72], [0.1, 0.77], [0.045, 0.79], [-0.045, 0.79], [-0.1, 0.77]], 4)]], ['#f7f0e0', lift + 0.02, [circle(0, 0.885, 0.074, 22, 1.24)]],
+    [shift(marble, -0.09), lift + 0.026, [soft([[-0.076, 0.88], [-0.058, 0.79], [0, 0.735], [0.058, 0.79], [0.076, 0.88], [0.04, 0.858], [0, 0.866], [-0.04, 0.858]], 4), soft([[-0.082, 0.88], [-0.09, 0.95], [-0.05, 0.995], [0, 1.0], [0.05, 0.995], [0.09, 0.95], [0.082, 0.88], [0.06, 0.935], [0, 0.955], [-0.06, 0.935]], 4)]],
+    [shift(marble, -0.22), lift + 0.0325, [ribbon([[-0.045, 0.916], [-0.014, 0.911]], 0.009), ribbon([[0.045, 0.916], [0.014, 0.911]], 0.009), circle(-0.028, 0.895, 0.008, 8), circle(0.028, 0.895, 0.008, 8), ribbon([[-0.02, 0.846], [0.02, 0.846]], 0.008), ...[-0.03, 0, 0.03].map((q) => ribbon(flow([[q, 0.825], [q * 0.8 + 0.006, 0.795], [q * 0.6, 0.765]], 3), 0.005)), ribbon(flow([[-0.09, 0.755], [0, 0.69], [0.1, 0.735]], 4), 0.007)]],
+    ['#f7f0e0', lift + 0.033, [[[-0.007, 0.905], [0.007, 0.905], [0.014, 0.87], [-0.014, 0.87]]]],
+  ]);
+  /** A king of Egypt in his box of gold. */
+  const pharaoh = (x: number, y: number, size: number, lift: number): Card[] => {
+    const cloth: Point[] = [[-0.12, 0.72], [-0.145, 0.86], [-0.1, 0.97], [0, 1.0], [0.1, 0.97], [0.145, 0.86], [0.12, 0.72], [0.09, 0.66], [-0.09, 0.66]];
+    return k.piece('king', x, y, size, [
+      [shift(wood, -0.03), lift, [box(0, 0, 0.42, 0.045), turned(0, 0.045, [[0.13, 0], [0.12, 0.05], [0.2, 0.62], [0.19, 0.72], [0.165, 0.9], [0.09, 0.985], [0.001, 1.0]], 1, 4)]], [gold, lift + 0.008, [turned(0, 0.06, [[0.11, 0], [0.1, 0.05], [0.175, 0.58], [0.165, 0.66], [0.06, 0.7]], 1, 3)]],
+      ['#2f5f86', lift + 0.015, [soft(cloth, 3), ...many(5, (n) => { const y = 0.12 + n * 0.085; return ribbon([[-0.105 - n * 0.013, y], [0, y - 0.025], [0.105 + n * 0.013, y]], 0.02); })]], [gold, lift + 0.021, [...many(5, (n) => [-1, 1].map((q) => ribbon([[q * 0.135, 0.9 - n * 0.045], [q * 0.065, 0.92 - n * 0.045]], 0.013))).flat(), soft([[-0.058, 0.82], [-0.06, 0.91], [0, 0.94], [0.06, 0.91], [0.058, 0.82], [0, 0.755]], 4), box(0, 0.7, 0.022, 0.06), circle(0, 0.955, 0.016, 10)]],
+      ['#a8432f', lift + 0.0215, [ribbon(flow([[-0.14, 0.6], [0, 0.535], [0.14, 0.6]], 5), 0.022)]], ['#231c20', lift + 0.028, [soft([[-0.04, 0.868], [-0.024, 0.878], [-0.008, 0.868], [-0.024, 0.858]], 2), soft([[0.04, 0.868], [0.024, 0.878], [0.008, 0.868], [0.024, 0.858]], 2), ribbon([[-0.044, 0.893], [-0.01, 0.89]], 0.008), ribbon([[0.044, 0.893], [0.01, 0.89]], 0.008), ribbon([[-0.016, 0.805], [0.016, 0.805]], 0.008)]],
+      [gold, lift + 0.029, [ribbon([[-0.12, 0.5], [0.075, 0.68]], 0.022), ribbon([[0.12, 0.5], [-0.075, 0.68]], 0.022)]],
+    ]);
   };
   return {
     layers: [
       stand(-0.6, [
         // The next room, with a goddess at the end of it.
         card(shift(paper, 0.1), [rect(-0.45, 0, 0.45, 0.92)], 0, 0.3), card(marble, [gate(() => 0.92, beyond, 0.45)], 0.01, 0.3), card(shift(paper, 0.2), [beyond], 0.004, 0.36), card(shift(marble, -0.08), [ribbon([...beyond.slice(1), beyond[0]], 0.02)], 0.016, 0.25),
+...(lizard
+          // Behind the lizard the room goes on to a high window; behind the goddess hangs velvet, so that she shines.
+          ? [{ ...card(k.mood.top, [arch(0, 0.17, 0.17, 0.27, 14)], 0.008, 0.3), tone: { top: k.mood.top, low: k.mood.low, high: 0.5, glow: 0.7 } }, card(marble, [{ ring: grown(arch(0, 0.17, 0.17, 0.27, 14), 0.014), holes: [arch(0, 0.171, 0.16, 0.264, 14)] }, box(0, 0.17, 0.008, 0.27), box(0, 0.27, 0.17, 0.007), box(0, 0.35, 0.17, 0.007), box(0, 0.15, 0.22, 0.02)], 0.014, 0.25)]
+          : [card(shift(velvet, -0.1), [beyond], 0.018, 0.2), card(shift(velvet, -0.15), many(5, (n) => ribbon([[-0.1 + n * 0.05, 0.55], [-0.112 + n * 0.056, 0]], 0.009, 0.014)), 0.024, 0.2, { thick: 0.003 })]),
       ]),
       stand(-0.5, [
-        ...k.wall({ high: 1.02, colour: paper, pattern: 'none', edge: marble }).slice(0, 1).map((c) => ({ ...c, shapes: [{ ring: gate(() => 1.02, way) }] })), card(marble, [rect(-HALF, 0.96, HALF, 1.03), rect(-HALF, 0.88, HALF, 0.9)], 0.012, 0.08), card(shift(marble, -0.07), many(31, (n) => box(-0.9 + n * 0.06, 0.93, 0.03, 0.03)), 0.018, 0.08),
+        ...k.wall({ high: 1.02, colour: paper, holes: [way], pattern: 'damask', from: 0.25 }), card(marble, [rect(-HALF, 0.96, HALF, 1.03), rect(-HALF, 0.88, HALF, 0.9)], 0.012, 0.08), card(shift(marble, -0.07), many(31, (n) => box(-0.9 + n * 0.06, 0.93, 0.03, 0.03)), 0.018, 0.08),
         card(shift(paper, -0.06), both([rect(0.29, 0, HALF, 0.22)]), 0.008, 0.1), card(marble, both([rect(0.29, 0.22, HALF, 0.236), rect(0.29, 0, HALF, 0.03)]), 0.014, 0.08), card(marble, [ribbon([...way.slice(1), way[0]], 0.052)], 0.022, 0.05), card(gold, [star(0, 0.845, 0.034, 8, 0.5)], 0.03, 0.03),
         // The paintings: every one hangs from a cord, and has a lamp of its own.
         card('#3a2f2c', hung.flatMap(([x, y, w, h]) => [ribbon([[x - w * 0.3, y + h], [x, 0.875]], 0.0035), ribbon([[x + w * 0.3, y + h], [x, 0.875]], 0.0035)]), 0.012, 0.08, { thick: 0.003 }),
-        ...canvases.flatMap((c, n) => c.map(([colour, shapes], m) => card(colour, shapes, 0.02 + m * 0.0032 + n * 0.0004, 0.06, { thick: 0.003, part: `painting${n}` }))),
+        ...canvases.flatMap((c, n) => c.map(([colour, shapes], m) => card(colour, shapes, 0.018 + m * 0.002 + n * 0.0003, 0.06, { thick: 0.003, part: `painting${n}` }))),
         card(gold, hung.map(([x, y, w, h]) => ({ ring: box(x, y - 0.024, w + 0.05, h + 0.05), holes: [box(x, y + 0.003, w - 0.006, h - 0.006)] })), 0.036, 0.04), card(shift(gold, -0.12), hung.map(([x, y, w, h]) => ({ ring: box(x, y - 0.009, w + 0.02, h + 0.02), holes: [box(x, y - 0.001, w + 0.003, h + 0.003)] })), 0.043, 0.04, { thick: 0.004 }),
         glows(lit ? '#ffe2a0' : '#d8b66a', hung.map(([x, y, w, h]) => box(x, y + h + 0.038, w * 0.4, 0.013)), 0.05, [-0.6, 0.6, 0.8, 0.35, '#ffe0a4']),
       ]),
       stand(-0.41, [
         card(marble, [rect(-0.62, 0, 0.5, stage)], 0.012, 0.03), card(shift(marble, -0.09), [rect(-0.64, stage - 0.004, 0.52, stage + 0.006)], 0.018, 0.02), ...(lizard ? [
           card('#5a4a44', [box(bx - 0.09 * s, stage, 0.008, 0.52 * s), box(bx + 0.24 * s, stage, 0.008, 0.62 * s)], 0.004, 0.02), card(bone, skeleton.map(lifted), 0.022, 0.02, { part: 'lizard', move: { how: 'rock', far: 0.006, takes: 6, about: [bx, stage] } }),
-        ] : goddess(0, stage, 1.75, 0.02, 'goddess')),
+        ] : goddess(0, stage, 0.74, 0.02, 'goddess')),
       ]),
       stand(-0.215, [
         card(marble, both([rect(0.85, 0.08, 0.93, 0.9)]), 0, 0, { high: 0.8 }), card(shift(marble, -0.07), both([rect(0.83, 0, 0.93, 0.08), rect(0.83, 0.88, 0.93, 0.96), ...[0.866, 0.89, 0.914].map((x) => box(x, 0.1, 0.006, 0.76))]), 0.008),
         ...glassCase(-0.7, 0.2, 0), card('#c9683a', [turned(-0.7, 0.146, [[0.022, 0], [0.012, 0.012], [0.042, 0.06], [0.038, 0.08], [0.015, 0.098], [0.022, 0.122]])], 0.012, 0, { part: 'case0' }), card('#2a2226', [turned(-0.7, 0.2, [[0.0425, 0], [0.043, 0.012]]), turned(-0.7, 0.248, [[0.016, 0], [0.022, 0.02]]), ...[-1, 1].map((q) => ribbon(flow([[-0.7 + q * 0.014, 0.258], [-0.7 + q * 0.04, 0.254], [-0.7 + q * 0.04, 0.224]], 3), 0.006))], 0.016, 0, { part: 'case0', thick: 0.004 }),
-        // On the other side somebody of marble, without arms.
-        ...goddess(0.71, 0, 1, 0, 'statue'),
+        ...(lizard ? pharaoh(0.71, 0, 0.7, 0) : thinker(0.71, 0, 0.55, 0)),
       ]),
       stand(0.43, [
         // A rope, so nobody comes too near, and a bench to sit and look.
@@ -2063,8 +1943,8 @@ const showing = (about: string, lizard: boolean) => room(about, (k) => {
         card(wood, [ribbon(flow([[0.64, 0.0], [0.655, 0.05], [0.66, 0.08]], 3), 0.014), ribbon(flow([[0.9, 0.0], [0.885, 0.05], [0.88, 0.08]], 3), 0.014), rect(0.62, 0.078, 0.92, 0.092)], 0.008, 0, { part: 'bench' }), card(velvet, [soft([[0.626, 0.092], [0.624, 0.114], [0.65, 0.124], [0.89, 0.124], [0.916, 0.114], [0.914, 0.092]], 3)], 0.014, 0, { part: 'bench' }), card(gold, many(5, (n) => circle(0.67 + n * 0.05, 0.11, 0.005, 8)), 0.021, 0, { part: 'bench', thick: 0.003 }),
       ]),
     ],
-    ground: k.floor('#a8784c', 'boards'),
-    rows: { ...k.rows(0.6, 0.64), back: k.row(-0.24, 0.1, 0.25, [[-1, -0.56], [0.58, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [0.58, 1]]) },
+    ground: lizard ? k.ground('#cbb48c', 'stars', { accent: shift(paper, -0.02) }) : k.ground('#a8784c', 'herring', { on: k.persian({ at: 0.13, wide: 0.54, deep: 0.3, field: velvet, border: '#2f3f4a', accent: gold }) }),
+    rows: { ...k.rows(0.6, 0.64), back: k.row(-0.24, 0.1, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.6], [-0.2, 0.2], [0.58, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.58], [-0.18, 0.18], [0.57, 1]]) },
     fire: k.burning([0, 0.7, 0.05], 0.8, '#ffe2b0'),
   };
 });
@@ -2108,10 +1988,16 @@ const store = room('in a department store: floors of glass counters under a glas
       stand(-0.6, [
         card(shift(paint, -0.03), [rect(-HALF, 0, HALF, 0.8), line(40, (t) => [...fan(0.37, Math.PI * t)] as [number, number])], 0, 0.2), ...glassy.map((c, n) => glows(blend(c, '#fff3d4', lit ? 0.1 : 0.32), panes[n], 0.012 + n * 0.0008, n ? undefined : [0, 1, 1.2, 0.4, '#ffdc9a'], { always: true, tone: { top: blend(c, '#fff3d4', lit ? 0.1 : 0.32), glow: lit ? 0.55 : 0.8 }, thick: 0.004 })),
         card(metal, [{ ring: line(40, (t) => [...fan(0.365, t * Math.PI)] as [number, number]).concat(line(40, (t) => [...fan(0.345, Math.PI * (1 - t))] as [number, number])) }, line(12, (t) => [...fan(0.062, t * Math.PI)] as [number, number])], 0.02, 0.1),
+        // On the landing a window as high as a house, between palms and curtains.
+        { ...card(k.mood.top, [arch(0, 0.33, 0.36, 0.4, 20)], 0.012), tone: { top: k.mood.top, low: k.mood.low, high: 0.7, glow: 0.7 } }, glows(blend('#e6c36a', '#fff3d4', 0.4), many(9, (n) => { const [a, b] = [(n / 9) * Math.PI, ((n + 1) / 9) * Math.PI]; return [[0.06 * Math.cos(a), 0.55 + 0.06 * Math.sin(a)], [0.165 * Math.cos(a + 0.03), 0.55 + 0.165 * Math.sin(a + 0.03)], [0.165 * Math.cos(b - 0.03), 0.55 + 0.165 * Math.sin(b - 0.03)], [0.06 * Math.cos(b), 0.55 + 0.06 * Math.sin(b)]] as Ring; }).filter((_, n) => n % 2 === 0), 0.018, undefined, { always: true, tone: { top: blend('#e6c36a', '#fff3d4', 0.4), glow: 0.5 }, thick: 0.003 }), glows(blend('#5f9a8f', '#fff3d4', 0.35), [arch(0, 0.551, 0.1, 0.05, 12)], 0.0185, undefined, { always: true, tone: { top: blend('#5f9a8f', '#fff3d4', 0.35), glow: 0.5 }, thick: 0.003 }),
+        card(metal, [{ ring: grown(arch(0, 0.33, 0.36, 0.4, 20), 0.018), holes: [arch(0, 0.331, 0.35, 0.394, 20)] }, box(0, 0.543, 0.36, 0.01), ...[-0.09, 0, 0.09].map((x) => box(x, 0.33, 0.007, 0.215)), box(0, 0.44, 0.36, 0.006), ...many(8, (n) => { const a = ((n + 1) / 9) * Math.PI; return ribbon([[0.05 * Math.cos(a), 0.55 + 0.05 * Math.sin(a)], [0.175 * Math.cos(a), 0.55 + 0.175 * Math.sin(a)]], 0.006); })], 0.024, 0.08), card(carpet, both([curtain(0.29, -0.085, 0.32, 0.76).cloth]), 0.03, 0.08), card(shift(carpet, -0.07), both(curtain(0.29, -0.085, 0.32, 0.76).folds), 0.035, 0.08, { thick: 0.003 }), card(metal, [box(0, 0.755, 0.62, 0.014)], 0.036, 0.06),
+        ...[-0.15, 0.15].flatMap((x) => k.plant(x, 0.31, 0.15, 0.036, metal)),
       ]),
       stand(-0.5, [
         // Two galleries round the hall, with goods and visitors behind the rail.
         card(shift(paint, 0.03), [...both([rect(0.32, 0, HALF, 0.8)]), [[-HALF, 0.79], [-HALF, 1.02], ...line(40, (t) => [...fan(0.41, Math.PI * (1 - t))] as [number, number]).filter(([, y]) => y > 1.02), [HALF, 1.02], [HALF, 0.79], ...line(40, (t) => [...fan(0.365, Math.PI * t)] as [number, number])]], 0, 0.1),
+        // Garlands of plaster all along the top.
+        card(shift(paint, -0.09), both([0.545, 0.68, 0.815].flatMap((x) => [ribbon(line(12, (t) => [x - 0.06 + 0.12 * t, 0.93 - 0.05 * Math.sin(Math.PI * t)] as [number, number]), 0.018), circle(x, 0.88, 0.017, 12)])), 0.008, 0.08), card(metal, both([rect(0.46, 0.965, HALF, 0.975), rect(0.46, 0.83, HALF, 0.838), ...[0.4775, 0.6125, 0.7475, 0.8825].map((x) => star(x, 0.93, 0.02, 8, 0.55))]), 0.012, 0.06, { thick: 0.004 }),
         card('#5f4a42', bays.flatMap((x) => [arch(x, 0.345, 0.22, 0.2, 14), arch(x, 0.605, 0.22, 0.18, 14), arch(x, 0.02, 0.22, 0.27, 14)]), 0.006, 0.1), glows(lit ? '#e8a95a' : '#8a6a52', bays.flatMap((x) => [arch(x, 0.345, 0.19, 0.18, 14), arch(x, 0.605, 0.19, 0.162, 14), arch(x, 0.02, 0.19, 0.25, 14)]), 0.01, [0.6, 0.5, 1.1, 0.25, '#ffd08a'], { tone: lit ? { top: '#d9954e', glow: 0.5 } : k.mood.tone('#8a6a52', 0.1) }),
         card(carpet, [...bays.filter((_, n) => n % 2 === 0).flatMap((x) => stripes(x, 0.36, 0.1)), ...bays.filter((_, n) => n % 2).flatMap((x) => stripes(x, 0.62, 0.085))], 0.016, 0.08), card('#e9dcc0', [...bays.filter((_, n) => n % 2).flatMap((x) => [hat(x - 0.045, 0.4, 0.075), hat(x + 0.045, 0.4, 0.075)]), ...bays.filter((_, n) => n % 2 === 0).flatMap((x) => [hat(x - 0.045, 0.655, 0.07), hat(x + 0.045, 0.655, 0.07)])], 0.016, 0.06),
         card('#3a2f3a', people.flatMap(([x, y, her]): Ring[] => [her ? turned(x, y + 0.02, [[0.034, 0], [0.018, 0.075], [0.026, 0.1], [0.024, 0.118], [0.008, 0.13]]) : turned(x, y + 0.02, [[0.02, 0], [0.024, 0.1], [0.026, 0.12], [0.008, 0.134]]), circle(x, y + 0.165, 0.0165, 12), her ? hat(x, y + 0.172, 0.062) : turned(x, y + 0.174, [[0.024, 0], [0.024, 0.005], [0.015, 0.006], [0.015, 0.03]])]), 0.022, 0.05, { part: 'visitors', move: { how: 'drift', far: 0.006, takes: 9 } }),
@@ -2138,8 +2024,8 @@ const store = room('in a department store: floors of glass counters under a glas
         card('#e8c9a0', [box(0.76, 0, 0.22, 0.085)], 0.006, 0, { part: 'boxes' }), card('#7fa39a', [turned(0.75, 0.085, [[0.075, 0], [0.075, 0.056]])], 0.008, 0, { part: 'boxes' }), card(carpet, [box(0.76, 0, 0.018, 0.085), box(0.76, 0.036, 0.22, 0.012), turned(0.75, 0.141, [[0.082, 0], [0.082, 0.016]])], 0.014, 0, { part: 'boxes' }), card('#f7ecd2', [soft([[0.75, 0.158], [0.715, 0.186], [0.7, 0.174], [0.712, 0.158]], 3), soft([[0.75, 0.158], [0.785, 0.186], [0.8, 0.174], [0.788, 0.158]], 3), circle(0.75, 0.161, 0.008, 8), box(0.75, 0.085, 0.012, 0.056)], 0.02, 0, { part: 'boxes', thick: 0.005 }),
       ]),
     ],
-    ground: { ...k.floor('#d9c6a4', 'tiles'), rug: rug(k, carpet, '#e6c57a', { wide: 0.2, deep: 2, at: 0.5 }) },
-    rows: { ...k.rows(0.7, 0.6), back: k.row(-0.2, 0.08, 0.25, [[-1, -0.38], [0.38, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [0.6, 1]]) },
+    ground: k.ground('#d9c6a4', 'stars', { accent: '#8f9f8f', on: k.runner({ at: 0.12, wide: 0.19, deep: 0.8, field: carpet, border: shift(carpet, -0.1), accent: '#e6c57a' }) }),
+    rows: { ...k.rows(0.7, 0.6), back: k.row(-0.2, 0.08, 0.25, [[-1, 1]]), middle: k.row(-0.02, 0.05, 0.3, [[-1, -0.66], [-0.18, 0.18], [0.66, 1]]), front: k.row(0.26, 0, 0.36, [[-1, -0.6], [-0.17, 0.17], [0.6, 1]]) },
     fire: k.burning([0, 0.7, 0], 1, '#ffd99a'),
   };
 });

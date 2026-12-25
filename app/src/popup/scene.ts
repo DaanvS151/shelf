@@ -31,7 +31,7 @@ export interface Layer extends Sheet {
   cards: Card[];
 }
 export type Falls = 'rain' | 'snow' | 'leaves' | 'petals' | 'embers' | 'fireflies' | 'dust' | 'bubbles' | 'stars';
-export type Drawn = 'waves' | 'grass' | 'boards' | 'tiles' | 'stones' | 'sand' | 'snow' | 'path' | 'rug';
+export type Drawn = 'waves' | 'grass' | 'boards' | 'tiles' | 'stones' | 'sand' | 'snow' | 'path' | 'rug' | 'clouds' | 'stars' | 'chart' | 'embers';
 
 /** A rug over the crease. `wide` and `deep`: how much of a page it covers; `at`: how far to the front its middle lies. */
 export interface Rug {
@@ -52,7 +52,7 @@ export interface Flat {
 export interface Scene {
   layers: Layer[];
   /** The two pages: the colour of the ground in front and at the back, and what is painted on it. */
-  ground: { colour: string; far: string; drawn?: Drawn; rug?: Rug; flat?: Flat[] };
+  ground: { colour: string; far: string; /** For the glow, the ink or the stars in it. */ second?: string; drawn?: Drawn; rug?: Rug; flat?: Flat[]; /** The place has seen to the snow itself. */ snowed?: boolean };
   light: { dark: number; key: string; much: number; sky: string; floor: string; soft: number; behind: string };
   falls?: Falls;
   /** Where a lamp or a fire burns, in the book: x, y, z. */

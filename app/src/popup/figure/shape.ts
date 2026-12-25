@@ -101,8 +101,31 @@ export function limb(q: Joint[] | string, flat: 'none' | 'start' | 'end' | 'both
   ];
 }
 
+/** A line along a limb, `aside` times its width off the middle of it. */
+export function rail(q: Joint[], aside: number, wide: number | ((w: number, n: number) => number)): Joint[] {
+  return q.map(([x, y, w], i): Joint => {
+    const [a, b] = [q[Math.max(0, i - 1)], q[Math.min(q.length - 1, i + 1)]];
+    const [p, r] = [Math.hypot(x - a[0], y - a[1]) || 1, Math.hypot(b[0] - x, b[1] - y) || 1];
+    const [u, v] = [(x - a[0]) / p + (b[0] - x) / r, (y - a[1]) / p + (b[1] - y) / r];
+    const long = Math.hypot(u, v) || 1;
+    return [x + (v * w * aside) / long, y - (u * w * aside) / long, typeof wide === 'number' ? wide : wide(w, i)];
+  });
+}
+/** The side of a limb that lies in the shadow, `much` of its width. The light comes from above on the left. */
+export function shady(q: Joint[], much = 0.36, other = false): Knot[] {
+  const [a, z] = [q[0], q[q.length - 1]];
+  const s = (z[1] - a[1]) * 0.8 - (z[0] - a[0]) * 0.6 >= 0 ? 1 : -1;
+  return limb(rail(q, (other ? -s : s) * (0.49 - much / 2), (w, n) => w * much * (n ? 1 : 0.7)), 'both');
+}
+
 /** Which paper it is cut from: a part of the person, or a colour of its own. `other` is a colour that goes with the main one, for a jester. */
-export type Paper = 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light' | `#${string}`;
+type Dye = 'blush' | 'lip' | 'shade' | 'sheen' | 'white' | 'brow' | 'rim' | 'lock' | 'main' | 'second' | 'third' | 'other' | 'skin' | 'hair' | 'strand' | 'dark' | 'light';
+/** With a minus behind it a tone deeper, for the side in the shadow; with two of them deeper still, for what is behind; with a plus a tone lighter. */
+export type Paper = Dye | `${Dye}-` | `${Dye}--` | `${Dye}+` | `#${string}`;
+/** The same paper in the shadow. */
+export const dim = (of: Paper, more = false): Paper => `${of.replace(/[-+]+$/, '')}${more ? '--' : '-'}` as Paper;
+/** The same paper in the light. */
+export const lit = (of: Paper): Paper => `${of.replace(/[-+]+$/, '')}+` as Paper;
 export interface Piece {
   of: Paper;
   ring: Ring;
@@ -170,7 +193,9 @@ export function boxOf(pieces: Piece[]): Box {
 }
 
 const CELL = 5;
-const EDGE = 15; // how far the paper behind it sticks out
+/** How far the paper behind it sticks out, and how wide a gap is that the scissors don't go into. */
+const EDGE = 5.2;
+const GAP = 10;
 interface Grid {
   wide: number;
   high: number;
@@ -210,91 +235,191 @@ export interface Leaf {
 /** As few sheets as it can be done with: what doesn't touch anything in between moves to a sheet of its own colour. Behind it all one sheet that sticks out a little. */
 export function sheetsOf(pieces: Piece[]): Leaf[] {
   const box = boxOf(pieces);
-  const pad = EDGE + CELL * 3;
+  const pad = EDGE + GAP + CELL * 3;
   const g: Grid = { x: box.left - pad, y: box.top - pad, wide: Math.ceil((box.right - box.left + pad * 2) / CELL), high: Math.ceil((box.bottom - box.top + pad * 2) / CELL) };
   const lists = pieces.map((p) => covered(p, g));
-  const sheets: { of: Paper; top: Uint8Array; shapes: Outline[] }[] = [];
-  pieces.forEach(({ of, ring, holes }, n) => {
-    let from = 0;
-    for (let k = sheets.length - 1; k >= 0 && !from; k--) {
-      let both = 0;
-      if (sheets[k].of !== of) for (const c of lists[n]) both += sheets[k].top[c];
-      if (both > 1) from = k + 1;
+  // What lies directly under each piece, and on it.
+  const top = new Int16Array(g.wide * g.high).fill(-1);
+  const count = new Uint16Array(pieces.length);
+  const on: number[][] = pieces.map(() => []);
+  const waits = new Uint16Array(pieces.length);
+  lists.forEach((list, n) => {
+    const met: number[] = [];
+    for (const c of list) {
+      const m = top[c];
+      if (m >= 0 && m !== n && count[m]++ === 0) met.push(m);
+      top[c] = n;
     }
-    let sheet = sheets.slice(from).find((s) => s.of === of);
-    if (!sheet) sheets.push((sheet = { of, top: new Uint8Array(g.wide * g.high), shapes: [] }));
-    for (const c of lists[n]) sheet.top[c] = 1;
-    sheet.shapes.push({ ring, holes });
+    for (const m of met) {
+      if (count[m] > 1) { on[m].push(n); waits[n]++; }
+      count[m] = 0;
+    }
   });
-  return [{ of: 'back', shapes: around(lists, g) }, ...sheets];
+  const colours = new Map<Paper, number[]>();
+  pieces.forEach(({ of }, n) => { const all = colours.get(of); if (all) all.push(n); else colours.set(of, [n]); });
+  const done = new Uint8Array(pieces.length);
+  /** Everything of this colour that has nothing under it any more but what is on the same sheet. */
+  const sheet = (all: number[]): number[] => {
+    const now: number[] = [];
+    const free = new Map<number, number>();
+    for (const n of all) {
+      if (done[n] || waits[n] - (free.get(n) ?? 0) > 0) continue;
+      now.push(n);
+      for (const m of on[n]) if (pieces[m].of === pieces[n].of) free.set(m, (free.get(m) ?? 0) + 1);
+    }
+    return now;
+  };
+  const sheets: Leaf[] = [];
+  for (let left = pieces.length; left > 0; ) {
+    // First a colour that is finished with it; otherwise the one that sets most of the others free.
+    let [best, most, of]: [number[], number, Paper | undefined] = [[], -1, undefined];
+    for (const [colour, all] of colours) {
+      const now = sheet(all);
+      if (!now.length) continue;
+      let frees = 0;
+      for (const n of now) for (const m of on[n]) if (waits[m] === 1 && pieces[m].of !== colour) frees++;
+      const score = now.length === all.length ? 1e6 : now.length / all.length + frees * 0.6;
+      if (score > most) [best, most, of] = [now, score, colour];
+    }
+    for (const n of best) {
+      done[n] = 1;
+      for (const m of on[n]) waits[m]--;
+    }
+    left -= best.length;
+    const rest = colours.get(of!)!.filter((n) => !done[n]);
+    if (rest.length) colours.set(of!, rest);
+    else colours.delete(of!);
+    sheets.push({ of: of!, shapes: best.map((n) => ({ ring: pieces[n].ring, holes: pieces[n].holes })) });
+  }
+  return [{ of: 'back', shapes: around(pieces, lists, g) }, ...sheets];
 }
 
-/** The outline of all of it together, that much bigger, with the narrow gaps filled. */
-function around(lists: number[][], g: Grid): Outline[] {
-  const { wide, high } = g;
-  let field = new Float32Array(wide * high);
-  for (const list of lists) for (const c of list) field[c] = 1;
-  // Three times the mean of the neighbours is as good as a soft brush.
-  const reach = 2;
-  for (let pass = 0; pass < 3; pass++)
-    for (const [step, lines, along, next] of [[1, high, wide, wide], [wide, wide, high, 1]]) {
-      const soft = new Float32Array(wide * high);
-      for (let l = 0; l < lines; l++) {
-        let sum = 0;
-        for (let k = -reach; k < along; k++) {
-          if (k + reach < along) sum += field[l * next + (k + reach) * step];
-          if (k - reach - 1 >= 0) sum -= field[l * next + (k - reach - 1) * step];
-          if (k >= 0) soft[l * next + k * step] = sum / (reach * 2 + 1);
-        }
-      }
-      field = soft;
+/** Writes down in every square near the line how far away it is (squared), if that is less than what stands there. */
+function measure(field: Float32Array, { wide, high, x: gx, y: gy }: Grid, [ax, ay]: readonly [number, number], [bx, by]: readonly [number, number], reach: number): void {
+  const [top, low] = [Math.max(0, Math.ceil((Math.min(ay, by) - reach - gy) / CELL - 0.5)), Math.min(high - 1, Math.floor((Math.max(ay, by) + reach - gy) / CELL - 0.5))];
+  const dx = bx - ax;
+  const dy = by - ay;
+  const long = dx * dx + dy * dy || 1e-9;
+  const steep = Math.abs(dy) > 1e-6 ? 1 / dy : 0;
+  for (let r = top; r <= low; r++) {
+    const y = gy + (r + 0.5) * CELL - ay;
+    // Only the piece of the line that is near this row counts.
+    let [p, q] = [0, 1];
+    if (steep) {
+      const [t, u] = [(y - reach) * steep, (y + reach) * steep];
+      p = Math.min(1, Math.max(0, t < u ? t : u));
+      q = Math.max(0, Math.min(1, t < u ? u : t));
     }
-  const at = 0.1;
-  // Walk round every spot that is above it, with the outside on the right.
-  const v = (col: number, row: number) => field[row * wide + col];
-  const next = new Map<number, [number, Pair]>();
-  const cross = (a: number, b: number) => (at - a) / (b - a);
-  for (let row = 0; row < high - 1; row++)
-    for (let col = 0; col < wide - 1; col++) {
-      const [a, b, c, d] = [v(col, row), v(col + 1, row), v(col + 1, row + 1), v(col, row + 1)];
-      const kind = (a > at ? 8 : 0) | (b > at ? 4 : 0) | (c > at ? 2 : 0) | (d > at ? 1 : 0);
+    const [u, v] = [ax + dx * p, ax + dx * q];
+    const from = Math.max(0, Math.ceil(((u < v ? u : v) - reach - gx) / CELL - 0.5));
+    const to = Math.min(wide - 1, Math.floor(((u < v ? v : u) + reach - gx) / CELL - 0.5));
+    for (let c = from, n = r * wide + from; c <= to; c++, n++) {
+      const was = field[n];
+      if (was === 0) continue;
+      const x = gx + (c + 0.5) * CELL - ax;
+      let t = (x * dx + y * dy) / long;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const h = x - t * dx;
+      const k = y - t * dy;
+      const far = h * h + k * k;
+      if (far < was) field[n] = far;
+    }
+  }
+}
+/** The lines along which the field is `at`, with what is more than that on the left. */
+function level(field: Float32Array, { wide, high, x: gx, y: gy }: Grid, at: number): Pair[][] {
+  // Every edge of a square has a number: even along its top, odd along its left.
+  const next = new Map<number, number>();
+  const spot = (edge: number): Pair => {
+    const n = edge >> 1;
+    const [c, r] = [n % wide, Math.floor(n / wide)];
+    const [a, b] = [field[n], field[edge & 1 ? n + wide : n + 1]];
+    const t = (at - a) / (b - a);
+    return edge & 1 ? [gx + (c + 0.5) * CELL, gy + (r + 0.5 + t) * CELL] : [gx + (c + 0.5 + t) * CELL, gy + (r + 0.5) * CELL];
+  };
+  for (let r = 0; r < high - 1; r++)
+    for (let c = 0, n = r * wide; c < wide - 1; c++, n++) {
+      const kind = (field[n] > at ? 8 : 0) | (field[n + 1] > at ? 4 : 0) | (field[n + wide + 1] > at ? 2 : 0) | (field[n + wide] > at ? 1 : 0);
       if (!kind || kind === 15) continue;
-      const cell = (row * wide + col) * 2; // even: an edge along the top of a square, odd: along its left
-      const side: Record<string, [number, () => Pair]> = {
-        t: [cell, () => [col + cross(a, b), row]], r: [cell + 3, () => [col + 1, row + cross(b, c)]],
-        b: [cell + wide * 2, () => [col + cross(d, c), row + 1]], l: [cell + 1, () => [col, row + cross(a, d)]],
-      };
-      for (const way of ['', 'lb', 'br', 'lr', 'rt', 'lt rb', 'bt', 'lt', 'tl', 'tb', 'tr bl', 'tr', 'rl', 'rb', 'bl'][kind].split(' ')) next.set(side[way[0]][0], [side[way[1]][0], side[way[0]][1]()]);
+      const [t, right, b, l] = [n * 2, n * 2 + 3, (n + wide) * 2, n * 2 + 1];
+      const go = (from: number, to: number) => void next.set(from, to);
+      switch (kind) {
+        case 1: go(l, b); break;
+        case 2: go(b, right); break;
+        case 3: go(l, right); break;
+        case 4: go(right, t); break;
+        case 5: go(l, t); go(right, b); break;
+        case 6: go(b, t); break;
+        case 7: go(l, t); break;
+        case 8: go(t, l); break;
+        case 9: go(t, b); break;
+        case 10: go(t, right); go(b, l); break;
+        case 11: go(t, right); break;
+        case 12: go(right, l); break;
+        case 13: go(right, b); break;
+        case 14: go(b, l); break;
+      }
     }
-  const rings: Ring[] = [];
+  const rings: Pair[][] = [];
   while (next.size) {
     const ring: Pair[] = [];
     let key = next.keys().next().value!;
-    for (let step = next.get(key); step; step = next.get(key)) {
+    for (let to = next.get(key); to !== undefined; to = next.get(key)) {
       next.delete(key);
-      ring.push([g.x + (step[1][0] + 0.5) * CELL, g.y + (step[1][1] + 0.5) * CELL]);
-      key = step[0];
+      ring.push(spot(key));
+      key = to;
     }
-    if (ring.length > 7) rings.push(thin(ring));
+    if (ring.length > 7) rings.push(ring);
   }
+  return rings;
+}
+/** All of it together with an even edge round it, as scissors go: not into the narrow gaps, and round every inner corner. First too far out, and from there back again. */
+function around(pieces: Piece[], lists: number[][], g: Grid): Outline[] {
+  const { wide, high } = g;
+  const out = EDGE + GAP;
+  const field = new Float32Array(wide * high).fill(1e6);
+  for (const list of lists) for (const c of list) field[c] = 0;
+  /** Whether it is in the middle of paper, so that nothing outside is near it. */
+  const deep = ([x, y]: readonly [number, number]) => { const n = Math.floor((y - g.y) / CELL) * wide + Math.floor((x - g.x) / CELL); return !(field[n] || field[n - 1] || field[n + 1] || field[n - wide] || field[n + wide]); };
+  for (const { ring, holes = [] } of pieces)
+    for (const line of [ring, ...holes]) {
+      let a = line[line.length - 1];
+      let was = deep(a);
+      for (const b of line) {
+        const is = deep(b);
+        if (!was || !is) measure(field, g, a, b, out + CELL * 1.5);
+        [a, was] = [b, is];
+      }
+    }
+  for (let n = 0; n < field.length; n++) field[n] = Math.sqrt(field[n]);
+  const back = new Float32Array(wide * high);
+  for (let n = 0; n < back.length; n++) back[n] = field[n] < out ? 1e6 : 0;
+  for (const ring of level(field, g, out)) {
+    const line = thin(ring, 0.25);
+    // Only inwards: outside it stays nothing.
+    line.forEach((b, n) => measure(back, g, line[(n || line.length) - 1], b, GAP + CELL * 1.5));
+  }
+  for (let n = 0; n < back.length; n++) back[n] = Math.sqrt(back[n]);
+  const rings = level(back, g, GAP).map((r) => thin(r, 0.4));
   const area = (r: Ring) => r.reduce((sum, [x, y], n) => sum + x * r[(n + 1) % r.length][1] - r[(n + 1) % r.length][0] * y, 0) / 2;
-  const sign = Math.sign(rings.map(area).sort((a, b) => Math.abs(b) - Math.abs(a))[0]);
-  const outer = rings.filter((r) => area(r) * sign > 0).map((ring) => ({ ring, holes: [] as Ring[] }));
-  const inside = ([x, y]: readonly [number, number], ring: Ring) => ring.reduce((is, [ax, ay], n) => { const [bx, by] = ring[(n + 1) % ring.length]; return ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !is : is; }, false);
+  const all = rings.map((ring) => ({ ring, area: area(ring) })).sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+  const sign = Math.sign(all[0]?.area ?? 1);
+  const outer = all.filter((r) => r.area * sign > 0).map(({ ring }) => ({ ring, holes: [] as Ring[] }));
+  const within = ([x, y]: readonly [number, number], ring: Ring) => ring.reduce((is, [ax, ay], n) => { const [bx, by] = ring[(n + 1) % ring.length]; return ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !is : is; }, false);
   // A tiny hole looks like a mistake.
-  for (const hole of rings) if (area(hole) * sign < 0 && Math.abs(area(hole)) > 500) outer.find((o) => inside(hole[0], o.ring))?.holes.push(hole);
+  for (const r of all) if (r.area * sign < 0 && Math.abs(r.area) > 650) outer.find((o) => within(r.ring[0], o.ring))?.holes.push(r.ring);
   return outer;
 }
 /** Without the points that lie on the line between their neighbours. */
-function thin(ring: Pair[]): Ring {
+function thin(ring: Pair[], most = 0.7): Pair[] {
   const keep = (a: number, b: number): Pair[] => {
-    let [most, at] = [0.7, -1];
+    let [far, at] = [most, -1];
     const [p, q] = [ring[a], ring[b % ring.length]];
     const long = Math.hypot(q[0] - p[0], q[1] - p[1]);
     for (let n = a + 1; n < b; n++) {
       const [x, y] = ring[n];
       const off = long < 1e-6 ? Math.hypot(x - p[0], y - p[1]) : Math.abs((q[0] - p[0]) * (p[1] - y) - (p[0] - x) * (q[1] - p[1])) / long;
-      if (off > most) [most, at] = [off, n];
+      if (off > far) [far, at] = [off, n];
     }
     return at < 0 ? [p] : [...keep(a, at), ...keep(at, b)];
   };

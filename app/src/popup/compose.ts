@@ -1,8 +1,8 @@
 /** From a recipe to paper: the place, and in it whoever and whatever the story needs. */
-import { blend, lightOf } from './colour';
+import { blend, lightOf, shift } from './colour';
 import type { Outline, Ring } from './cut';
-import { dice, type Dice } from './draw';
-import { figureOf, HELD, KINDS, PAINT, PAPER, SHOW, TOGETHER, type Carried } from './figure/figure';
+import { dice } from './draw';
+import { figureOf, HELD, KINDS, PAINT, TOGETHER, type Carried } from './figure/figure';
 import { TOGETHER_ALSO } from './figure/kinds';
 import { POSES } from './figure/pose';
 import { moodOf, type Mood } from './mood';
@@ -12,7 +12,7 @@ import { sheet } from './places/common';
 import { SIDES, type Colour, type Opening, type Side, type Someone } from './recipe';
 import type { Card, Layer, Row, Scene } from './scene';
 
-type Sheets = number[][][]; // of each shape: its outline and then its holes, as x y x y, 1000 for its height
+type Sheets = number[][][]; // of each shape: its outline and then its holes, as x y, and from there on how far to the next: 1000 for its height
 interface Cutting {
   /** Next to a grown-up. */
   high: number;
@@ -22,10 +22,8 @@ interface Cutting {
   where?: 'air' | 'water' | 'far';
   /** It gives light. */
   lit?: boolean;
-  /** Without anybody saying so it has this colour. */
-  colour?: Colour;
-  front: Sheets;
-  back: Sheets;
+  /** Sheets of coloured paper, from the back to the front. With a * it takes the colour that is asked for. */
+  art: [colour: string, shapes: Sheets][];
 }
 export const THINGS = kit as unknown as Record<string, Cutting>;
 
@@ -60,13 +58,20 @@ const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
 const OUTDOORS = new Set(['castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
-const LARGE = 1.5; // people next to their houses, as in any picture book
+const LARGE = 1.85; // people next to their houses, as in any picture book
 /** Whoever it is about has a little light of their own, and at night a little more. */
-const seen = (mood: Mood) => 0.28 + 0.24 * mood.dark;
+const seen = (mood: Mood) => 0.1 + 0.3 * mood.dark;
 
 const place = (sheets: Sheets, x: number, y: number, size: number, flip: boolean): Outline[] =>
   sheets.map(([ring, ...holes]) => {
-    const at = (flat: number[]): Ring => Array.from({ length: flat.length / 2 }, (_, n) => [x + (flip ? -1 : 1) * flat[n * 2] * size, y + flat[n * 2 + 1] * size] as const);
+    const at = (steps: number[]): Ring => {
+      let [a, b] = [0, 0];
+      return Array.from({ length: steps.length / 2 }, (_, n) => {
+        a += steps[n * 2];
+        b += steps[n * 2 + 1];
+        return [x + (flip ? -a : a) * size, y + b * size] as const;
+      });
+    };
     return { ring: at(ring), holes: holes.map(at) };
   });
 
@@ -97,7 +102,7 @@ interface Put {
   high: number;
   worth: number;
 }
-const LOOK = Math.tan(0.5); // from how high one looks down on the book: what stands further back comes out above what is in front
+const LOOK = Math.tan(0.38); // from how high one looks down on the book: what stands further back comes out above what is in front
 /** How much of this one goes behind the other, or of the other behind this one. */
 function hides(a: Put, b: Put): number {
   const wide = Math.min(a.at[1], b.at[1]) - Math.max(a.at[0], b.at[0]);
@@ -112,16 +117,21 @@ function hides(a: Put, b: Put): number {
 function spot(row: Row, want: number, wide: number, high: number, worth: number, others: Put[]): { x: number; covers: number } {
   const most = Math.max(0, 0.86 - wide / 2);
   const from = Math.max(-most, Math.min(most, want));
+  // People keep to their own side: those who talk look at each other.
+  const stays = worth === 1 ? 0.22 : 0.07;
   const covers = (x: number) => {
     const at: [number, number] = [x - wide / 2, x + wide / 2];
     const own = (row.taken ?? []).reduce((sum, [a, b]) => sum + Math.max(0, Math.min(b, at[1]) - Math.max(a, at[0])), 0);
-    return others.reduce((sum, p) => sum + hides({ row, at, high, worth }, p), own) + Math.abs(x - from) * 0.05;
+    return others.reduce((sum, p) => sum + hides({ row, at, high, worth }, p), own) + Math.abs(x - from) * stays;
   };
   let best = { x: from, covers: covers(from) };
-  for (let off = 0.02; off < 1.8 && best.covers > off * 0.05; off += 0.02)
+  for (let off = 0.02; off < 1.8 && best.covers > off * stays; off += 0.02)
     for (const x of [from + off, from - off]) if (Math.abs(x) <= most && covers(x) < best.covers - 0.001) best = { x, covers: covers(x) };
   return best;
 }
+
+/** How large somebody is who is further off. */
+const AWAY = 0.66;
 
 export function compose(opening: Opening, seed: string): Scene {
   const d = dice(seed + opening.place);
@@ -137,6 +147,8 @@ export function compose(opening: Opening, seed: string): Scene {
   // What hangs in the sky keeps clear of the sun and the moon.
   const sun = setting.layers.flatMap((l) => l.cards).find((c) => c.part === 'sun')?.shine;
   if (sun && rows.air) rows.air = { ...rows.air, taken: [...(rows.air.taken ?? []), [sun.at[0] - sun.wide / 7, sun.at[0] + sun.wide / 7]] };
+  // What burns among the things lights whoever stands beside it.
+  let lamp: Scene['fire'];
   let count = 0;
   const near: Put[] = [];
   /** In the first of these rows where it hides nobody. */
@@ -152,21 +164,27 @@ export function compose(opening: Opening, seed: string): Scene {
 
   // A second bed in the bedroom looks silly. But something has to be left to tap.
   const things = (opening.things ?? []).map((t) => ({ ...t, name: thingOf(t.what)! })).filter((t) => t.name && !(there.inside && OUTDOORS.has(t.name)));
-  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name));
+  // A storm out of doors has its lightning in the sky already.
+  const struck = setting.layers.some((l) => l.cards.some((c) => c.part === 'bolt'));
+  const asked = things.filter((t) => !HAS[opening.place]?.includes(t.name) && !(struck && t.name === 'lightning'));
   const small = opening.place === 'table' || opening.place === 'idea'; // there everything lies in front of you
   const rowOf = (t: Cutting) => t.where === 'air' && rows.air ? rows.air : (t.where === 'far' || t.high >= 2.4 || (t.where === 'water' && QUAYS.has(opening.place) && t.high >= 0.8)) && rows.back ? rows.back : (t.high >= 1.1 && !small) || (t.where === 'water' && SHORES.has(opening.place)) ? rows.middle : rows.front;
   // Behind the rail of a ship there is only water.
   const railed = opening.place === 'ship’s deck' || (opening.place === 'sea' && !!opening.people?.some((p) => personOf(p.what) && !afloat(p)));
-  const lay = ({ at, colour, name }: (typeof things)[number]) => {
+  const lay = ({ at, colour, name, far }: (typeof things)[number]) => {
     const t = THINGS[name];
-    const row = rowOf(t);
+    const row = far && rowOf(t) === rows.front ? rows.middle : rowOf(t);
     // Small things are shown a little larger than they are, so that one sees them, and a tower doesn't stick out of the book.
-    const high = Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.155, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
-    put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => thingCards(name, t, colour, x, y, high, lift, row, mood, d, count));
+    const high = (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : 0.74, Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall), ((t.high < 0.6 || small ? 0.46 : 0.95) * 1000) / t.wide);
+    put(row === rows.front && !small && !railed ? [rows.front, rows.middle] : [row], at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
+      const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.3 ? Math.min(2, 1 + high * 1.8) : 0;
+      if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
+      return thingCards(name, t, colour, x, y, high, lift, row, mood, count);
+    });
   };
   // First what is large, then the people in front of it, and what is small finds a place beside them.
   const all = asked.length ? asked : things;
-  const later = (t: (typeof things)[number]) => !small && rowOf(THINGS[t.name]) === rows.front;
+  const later = (t: (typeof things)[number]) => !small && !t.far && rowOf(THINGS[t.name]) === rows.front;
   all.filter((t) => !later(t)).forEach(lay);
   const met = new Map<string, number>();
   for (const asked of opening.people ?? []) {
@@ -174,19 +192,21 @@ export function compose(opening: Opening, seed: string): Scene {
     if (!who) continue;
     // Nobody walks on the open sea: whoever isn't in or on the water already gets a boat.
     const p = opening.place === 'open sea' && !afloat(asked) && who in KINDS && who !== 'mermaid' ? { ...asked, does: 'in a boat' } : asked;
-    const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : [rows.front, rows.middle];
+    const where = opening.place === 'table' || (afloat(p) && !SEAS.has(opening.place) && SHORES.has(opening.place)) ? [rows.middle] : afloat(p) && rows.back && QUAYS.has(opening.place) ? [rows.back] : SEAS.has(opening.place) ? [rows.front] : p.far ? [rows.middle] : [rows.front, rows.middle];
     // Without a name the second man in a scene is another man than the first.
     const nth = met.get(who) ?? 0;
     met.set(who, nth + 1);
     const book = seed.replace(/\d$/, '');
-    const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds, d));
-    const size = Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
+    const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds));
+    const size = (p.far ? AWAY : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
     put(where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
       const flip = x > 0.05;
+      if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && !lamp) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.1 };
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring): Ring => ring.map(([a, b]) => [from + (flip ? -a : a) * size, y + b * size] as const);
+      // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
       return f.leaves.map(({ colour, shapes }, k) => ({
-        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + k * Math.min(0.0026, (TOGETHER.includes(who) ? 0.11 : 0.05) / f.leaves.length), thick: 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
+        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring), holes: holes?.map(at) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) }, lift: lift + k * Math.min(0.0026, (TOGETHER.includes(who) ? 0.11 : 0.05) / f.leaves.length) + (k ? 0.0022 : 0), thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, y], after: count * 1.7 },
       }));
     }, 0.1);
   }
@@ -198,32 +218,36 @@ export function compose(opening: Opening, seed: string): Scene {
   for (const [row, all] of cards) layers.push(row.z < 0.05 ? sheet(row.z, all, 81, -1) : sheet(row.z, all, 77));
   layers.sort((a, b) => a.z - b.z);
   const light = { ...mood.light, ...setting.light };
-  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves';
+  const white = opening.weather === 'snow' && !there.inside && setting.ground.drawn !== 'waves' && !setting.ground.snowed;
   const ground = white ? { colour: mood.bare('#eef3f8').top, far: mood.bare('#e2eaf2', 0.3).top, drawn: setting.ground.drawn === 'path' ? ('path' as const) : ('snow' as const) } : setting.ground;
-  return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire };
+  return { layers, ground, light, falls: setting.falls ?? mood.falls, fire: setting.fire ?? lamp };
 }
 
 /** Something they carry that isn't among what hands know how to hold: small, with the arms round it. */
-function carriedOf(holds: string | undefined, d: Dice): Carried | undefined {
+function carriedOf(holds: string | undefined): Carried | undefined {
   const name = holds && !(holds in HELD) ? thingOf(holds) : undefined;
   if (!name) return undefined;
   const t = THINGS[name];
   const high = Math.min(Math.max(80, Math.min(230, t.high * 600)), 200_000 / t.wide);
-  const front = PAINT[t.colour ?? SHOW[Math.floor(d() * SHOW.length)]];
   const cut = (sheets: Sheets, of: string) => place(sheets, 40, 30, high / 1000, false).map(({ ring, holes }) => ({ of: of as `#${string}`, ring: ring.map(([x, y]) => [x, 60 - y] as const), holes: holes?.map((h) => h.map(([x, y]) => [x, 60 - y] as const)) }));
-  return [...cut(t.back, lightOf(front) < 0.72 ? '#efe0bf' : blend(front, '#4a4038', 0.62)), ...cut(t.front, front)];
+  return t.art.flatMap(([c, shapes]) => cut(shapes, c.replace('*', '')));
 }
 
-function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, d: Dice, n: number): Card[] {
+function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: number, y: number, high: number, lift: number, row: Row, mood: Mood, n: number): Card[] {
   const flip = x > 0.05;
-  const front = PAINT[colour ?? t.colour ?? SHOW[Math.floor(d() * SHOW.length)]];
-  const dark = lightOf(front) < 0.72;
-  const behind = dark ? PAPER : blend(front, '#4a4038', 0.62);
   const burns = t.lit && mood.dark > 0.3;
   const part = `${name}${n}`;
   const move: Card['move'] = t.where === 'air' ? { how: 'bob', far: 0.018, takes: 5 + (n % 3), after: n } : t.where === 'water' ? { how: 'rock', far: 0.045, takes: 5, about: [x, y + high * 0.1], after: n } : undefined;
-  return [
-    { shapes: place(t.back, x, y, high / 1000, flip), tone: burns ? { top: '#ffd88a', glow: 1.1 } : { ...mood.bare(behind, row.far), high: high * 0.6, glow: seen(mood) }, lift, part, move, ...(burns && { shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: 0.4, colour: '#ffc873' } }) },
-    { shapes: place(t.front, x, y, high / 1000, flip), tone: { ...mood.bare(front, row.far), high: high * 0.6, glow: seen(mood) }, lift: lift + 0.017, part, move },
-  ];
+  const main = t.art.find(([c]) => c[0] === '*')?.[0].slice(1);
+  const asked = colour && main && PAINT[colour];
+  return t.art.map(([c, shapes], k): Card => {
+    const plain = c.replace('*', '');
+    // Another colour keeps the lights and the darks of the drawing.
+    const own = asked && c[0] === '*' ? blend(plain, shift(asked, (lightOf(plain) - lightOf(main)) * 0.9), 0.82) : shift(plain, 0, 0.88);
+    const lamp = burns && !(asked && c[0] === '*') && lightOf(plain) > 0.78;
+    return {
+      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * 0.0032 + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, move,
+      tone: lamp ? { top: blend(own, '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) },
+    };
+  }).map((card, k) => (burns && !k ? { ...card, shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: high > 0.3 ? 0.16 : 0.4, colour: '#ffc873' } } : card));
 }

@@ -1,548 +1,543 @@
-# a word | the drawing | how high it is next to a grown-up | other words for it | what else
+# a word | how high it is next to a grown-up | other words for it | what else
 #
-# The drawing: `g` game-icons, `f` fluent-emoji-high-contrast, `o` ours, in popup-things/. A `-2` after it leaves out a
-# part, counted from the largest (0): a wave under a ship, a sun behind a mountain.
-# What else: air, water or far for where it belongs; lit; its colour; `lines` when it is drawn in lines, so that the paper
-# is what lies between them; `open` when one looks through its large holes; `fine` when
-# it is round, or has so much to see that it needs finer lines; `mirror`, because everything looks to the
-# right; a number turns it so many degrees to the left.
+# The drawing is popup-things/<the word>.svg, with - for a space and without '.
+# What else: air, water or far for where it belongs; lit when it gives light at night.
 
 # Buildings
-castle | o:castle | 3.2 | fortress, citadel, fairy-tale castle, ruins, ruined castle | far lit
-palace | g:medieval-gate | 2.9 | mansion, manor, chateau | far lit
-tower | g:white-tower | 2.7 | keep, stone tower | far lit grey
-church | g:church | 3 | chapel, cathedral, abbey, monastery | lit brown
-house | f:house | 1.9 | home, farmhouse, villa, country house, orphanage | lines lit red
-wood cabin | g:wood-cabin | 1.9 | cabin, cottage, log cabin, shack | lit brown
-hut | g:hut | 1.6 | straw hut, rondavel, kraal | brown
-haunted house | g:spooky-house | 2.5 | spooky house, ghost house | lit purple
-old town | g:medieval-village-01 | 2.4 | inn, tavern, half-timbered house, saloon | lit brown
-village | g:village | 2.4 | town, houses | far lit red
-city | g:modern-city | 2.9 | skyscraper, skyline, skyscrapers, flats, office, office building, hotel | far lit blue
-hospital | g:hospital | 2.6 | clinic, asylum | lit teal
-school | f:school | 2.4 | university, college, classroom | lit red
-shop | g:shop | 1.8 | store, bookshop, bakery, cafe | lit teal
-factory | g:factory | 2.4 | mill, works, chimneys, power station | lit brown
-barn | g:barn | 2 | farm, stable, shed | red
-windmill | g:windmill | 2.4 | water mill, watermill, wind pump, windpump | open brown
-lighthouse | g:lighthouse -1 | 3 | beacon | far lit red
-watchtower | g:watchtower | 2.5 | lookout, guard tower | open lit brown
-clock tower | g:clock-tower | 3 | big ben, belfry | lit gold
-treehouse | g:treehouse | 2.3 | tree house | lit green
-hobbit house | g:hobbit-dwelling | 1.5 | hobbit hole, burrow | lit teal
-hut on chicken legs | o:hut-on-chicken-legs | 2 | baba yaga's hut, witch's hut | lit brown
-tent | g:camping-tent | 1.2 | camp, campsite, pavilion, army tent | lit orange
-circus tent | f:circus-tent | 2.4 | circus, big top | lit red
-tepee | g:tipi | 1.8 | tipi, wigwam | brown
-igloo | g:igloo | 1 | | lit blue
-greek temple | g:greek-temple | 2.4 | temple, parthenon, acropolis, bank, museum, court, courthouse, parliament, library, columns, column, pillars, roman ruins | white
-colosseum | g:coliseum | 2.4 | arena, amphitheatre | far brown
-pyramid | g:great-pyramid -0 | 2.8 | pyramids, tomb of the pharaoh | far gold
-sphinx | g:egyptian-sphinx | 2.4 | | far gold
-aztec temple | g:mayan-pyramid | 2.8 | mayan temple, ziggurat, inca temple | far gold
-stonehenge | g:dolmen | 1.6 | dolmen, standing stones, stone circle | open grey
-pagoda | g:pagoda | 2.8 | chinese temple, buddhist temple, japanese castle | lit red
-japanese gate | g:shinto-shrine | 2 | torii, shrine | open red
-mosque | g:indian-palace | 2.8 | taj mahal, sultan's palace, arabian palace | far lit gold
-russian cathedral | g:saint-basil-cathedral | 2.9 | kremlin, saint basil | far lit red
-eiffel tower | f:tokyo-tower | 3.2 | paris | open far lit brown
-tower bridge | g:tower-bridge | 2.6 | london, london bridge | far lit open blue
-statue of liberty | f:statue-of-liberty | 3 | new york, america | far teal
-statue | g:philosopher-bust | 1.3 | bust, philosopher, stone head, idol | white
-bridge | g:rialto-bridge | 1.3 | venice, stone bridge, railway bridge, viaduct, rope bridge | open brown
-well | g:well | 1 | wishing well | open brown
-fountain | g:water-fountain | 1.2 | | blue
-gate | g:gate | 1.5 | iron gate, garden gate, wall | open black
-picket fence | o:picket-fence | 0.8 | fence, garden fence, white fence | white
-board fence | o:board-fence | 0.95 | wooden fence, half-painted fence | white
-balcony | o:balcony | 2.3 | juliet's balcony | brown fine
-swimming pool | o:swimming-pool | 0.8 | swimming bath, lido | blue
-telephone box | o:telephone-box | 1.6 | phone box, telephone booth, phone booth | lit red
-traffic light | o:traffic-light | 1.6 | traffic lights, stop light | lit black
-petrol pump | o:petrol-pump | 1.3 | gas pump, petrol station, gas station, filling station | red
-ferris wheel | f:ferris-wheel | 2.8 | funfair, amusement park, big wheel, carousel, merry-go-round, fairground | far lit open purple
-graveyard | g:graveyard | 0.9 | cemetery, graves, churchyard, crypt, mausoleum, grave, tombstone, gravestone, headstone | grey
-open grave | o:open-grave | 1.0 | freshly dug grave, hole in the ground, pit | brown
-tomb of a knight | o:knight-tomb | 1.0 | tomb, stone tomb, knight's tomb, effigy | grey fine
+castle | 3.2 | fortress, citadel, fairy-tale castle, ruins, ruined castle | far lit
+palace | 2.9 | mansion, manor, chateau | far lit
+tower | 2.7 | keep, stone tower | far lit
+church | 3 | chapel, cathedral, abbey, monastery | lit
+house | 1.9 | home, farmhouse, villa, country house, orphanage | lit
+wood cabin | 1.9 | cabin, cottage, log cabin, shack | lit
+hut | 1.6 | straw hut, rondavel, kraal
+haunted house | 2.5 | spooky house, ghost house | lit
+old town | 2.4 | inn, tavern, half-timbered house, saloon | lit
+village | 2.4 | town, houses | far lit
+city | 2.9 | skyscraper, skyline, skyscrapers, flats, office, office building, hotel | far lit
+hospital | 2.6 | clinic, asylum | lit
+school | 2.4 | university, college, classroom | lit
+shop | 1.8 | store, bookshop, bakery, cafe | lit
+factory | 2.4 | mill, works, chimneys, power station | lit
+barn | 2 | farm, stable, shed
+windmill | 2.4 | water mill, watermill, wind pump, windpump
+lighthouse | 3 | beacon | far lit
+watchtower | 2.5 | lookout, guard tower | lit
+clock tower | 3 | big ben, belfry | lit
+treehouse | 2.3 | tree house | lit
+hobbit house | 1.5 | hobbit hole, burrow | lit
+hut on chicken legs | 2 | baba yaga's hut, witch's hut | lit
+tent | 1.2 | camp, campsite, pavilion, army tent | lit
+circus tent | 2.4 | circus, big top | lit
+tepee | 1.8 | tipi, wigwam
+igloo | 1 |  | lit
+greek temple | 2.4 | temple, parthenon, acropolis, bank, museum, court, courthouse, parliament, library, columns, column, pillars, roman ruins
+colosseum | 2.4 | arena, amphitheatre | far
+pyramid | 2.8 | pyramids, tomb of the pharaoh | far
+sphinx | 2.4 |  | far
+aztec temple | 2.8 | mayan temple, ziggurat, inca temple | far
+stonehenge | 1.6 | dolmen, standing stones, stone circle
+pagoda | 2.8 | chinese temple, buddhist temple, japanese castle | lit
+japanese gate | 2 | torii, shrine
+mosque | 2.8 | taj mahal, sultan's palace, arabian palace | far lit
+russian cathedral | 2.9 | kremlin, saint basil | far lit
+eiffel tower | 3.2 | paris | far lit
+tower bridge | 2.6 | london, london bridge | far lit
+statue of liberty | 3 | new york, america | far
+statue | 1.1 | bust, philosopher, stone head, idol
+bridge | 1.3 | venice, stone bridge, railway bridge, viaduct, rope bridge
+well | 1.35 | wishing well
+fountain | 1.2
+gate | 1.5 | iron gate, garden gate, wall
+picket fence | 0.8 | fence, garden fence, white fence
+board fence | 0.95 | wooden fence, half-painted fence
+balcony | 2.3 | juliet's balcony
+swimming pool | 1 | swimming bath, lido
+telephone box | 1.45 | phone box, telephone booth, phone booth | lit
+traffic light | 1.6 | traffic lights, stop light | lit
+petrol pump | 1.3 | gas pump, petrol station, gas station, filling station
+ferris wheel | 2.8 | funfair, amusement park, big wheel, carousel, merry-go-round, fairground | far lit
+graveyard | 1.1 | cemetery, graves, churchyard, crypt, mausoleum, grave, tombstone, gravestone, headstone
+open grave | 1.0 | freshly dug grave, hole in the ground, pit
+tomb of a knight | 0.8 | tomb, stone tomb, knight's tomb, effigy
 
 # The land, trees and plants
-mountain | g:peaks | 3 | mountains, peak, alps, cliff, summit, everest | far blue
-volcano | f:volcano | 3 | eruption | far lit red
-waterfall | g:waterfall | 2.4 | falls | blue
-cave | g:cave-entrance | 1.6 | cavern, den, grotto | brown
-desert rocks | g:monument-valley -2 -3 | 2.4 | canyon, wild west, mesa | far orange
-island | g:island -3 -4 -5 | 1.6 | desert island, tropical island | water green
-iceberg | g:peaks | 1.6 | glacier, ice | water white
-crystal | g:crystal-growth | 0.9 | crystals, quartz | lit purple
-rock | g:rock | 0.7 | stone, boulder, meteorite, rocks, stones | grey
-tree | g:beech | 2 | trees, beech, elm, oak, old tree, oak tree, tree of life | green
-pine tree | g:pine-tree | 2.2 | fir, spruce, evergreen | green
-christmas tree | f:christmas-tree | 1.6 | christmas | lines lit green
-willow | g:willow-tree | 2 | weeping willow | open green
-fruit tree | g:fruit-tree | 1.8 | apple tree, orchard, orange tree | green
-bare tree | g:dead-wood | 2 | dead tree, winter tree | open black
-baobab | g:baobab | 2.2 | acacia, savanna tree | brown
-palm tree | g:palm-tree | 2 | palm, coconut tree | open green
-cactus | g:cactus | 1.2 | cactuses, aloe, succulent | green
-reeds | g:reed | 0.9 | bulrushes, cattail, swamp, grass, tall grass, weeds | open gold
-pond | o:pond | 0.7 | pool, pool of water, lake, puddle, lily pond | blue
-wheat | g:wheat | 0.8 | grain, harvest, barley, wheat field | open gold
-cornfield | o:cornfield | 1.5 | corn field, corn, maize, maize field | gold
-haystack | o:haystack | 1.6 | hay, hayrick, haycock, hay bale, stack of hay | gold
-hops | o:hops | 0.7 | hop, hop garden | green
-hedge | o:hedge | 1 | bush, bushes, shrub, yew, yew hedge, box hedge | green
-sunflower | f:sunflower | 0.9 | sunflowers | yellow
-rose | g:rose | 0.7 | roses | red
-flowers | g:flower-pot | 0.7 | pot plant, flower pot, flower, wildflowers, daisy, bouquet, bunch of flowers, tulip, tulips, lotus, water lily | pink
-leaf | g:maple-leaf | 0.4 | leaves, maple leaf, autumn leaf | orange
-seedling | g:sprout | 0.4 | sprout, plant, shoot, beanstalk, vine | teal
-mushroom | g:super-mushroom | 0.4 | toadstool, fly agaric, mushrooms, fungi | red
-scarecrow | g:scarecrow | 1.1 | | open brown
-coral | g:coral | 0.6 | reef, coral reef | open red
-seaweed | g:algae | 0.8 | kelp, algae | green
-campfire | g:campfire | 0.7 | fire, bonfire, flames | lit orange
+mountain | 3 | mountains, peak, alps, cliff, summit, everest | far
+volcano | 3 | eruption | far lit
+waterfall | 2.4 | falls
+cave | 1.6 | cavern, den, grotto
+desert rocks | 2.4 | canyon, wild west, mesa | far
+island | 1.6 | desert island, tropical island | water
+iceberg | 1.6 | glacier, ice | water
+crystal | 0.9 | crystals, quartz | lit
+rock | 0.7 | stone, boulder, meteorite, rocks, stones
+tree | 2 | trees, beech, elm, oak, old tree, oak tree, tree of life
+pine tree | 2.2 | fir, spruce, evergreen
+christmas tree | 1.6 | christmas | lit
+willow | 2 | weeping willow
+fruit tree | 1.8 | apple tree, orchard, orange tree
+bare tree | 2 | dead tree, winter tree
+baobab | 2.2 | acacia, savanna tree
+palm tree | 2 | palm, coconut tree
+cactus | 1.2 | cactuses, aloe, succulent
+reeds | 0.9 | bulrushes, cattail, swamp, grass, tall grass, weeds
+pond | 0.7 | pool, pool of water, lake, puddle, lily pond
+wheat | 0.8 | grain, harvest, barley, wheat field
+cornfield | 1.5 | corn field, corn, maize, maize field
+haystack | 1.6 | hay, hayrick, haycock, hay bale, stack of hay
+hops | 0.7 | hop, hop garden
+hedge | 1 | bush, bushes, shrub, yew, yew hedge, box hedge
+sunflower | 0.9 | sunflowers
+rose | 0.7 | roses
+flowers | 0.7 | pot plant, flower pot, flower, wildflowers, daisy, bouquet, bunch of flowers, tulip, tulips, lotus, water lily
+leaf | 0.4 | leaves, maple leaf, autumn leaf
+seedling | 0.4 | sprout, plant, shoot, beanstalk, vine
+mushroom | 0.4 | toadstool, fly agaric, mushrooms, fungi
+scarecrow | 1.1
+coral | 0.6 | reef, coral reef
+seaweed | 0.8 | kelp, algae
+campfire | 0.7 | fire, bonfire, flames | lit
 
 # On the water
-ship | g:caravel | 2.3 | sailing ship, galleon, pirate ship, caravel | water red
-tall ship | g:shooner-sailboat | 2.2 | schooner, clipper, whaler, frigate | water brown
-sailing boat | g:sailboat | 1.5 | sailboat, yacht, dinghy, fishing boat, trawler | water red
-viking ship | g:drakkar | 1.9 | longship, drakkar, trireme, greek ship, roman galley, galley, argo | water brown
-steamboat | g:paddle-steamer -3 | 1.8 | paddle steamer, riverboat, steamship | water lit red
-ocean liner | f:passenger-ship | 2.1 | liner, cruise ship, titanic, ferry, freighter, cargo ship | water lit mirror black
-sinking ship | g:sinking-ship | 1.8 | shipwreck, wreck | water black
-sinking sailing ship | o:sinking-sailing-ship | 1.8 | sailing ship going down, ship in a storm | water brown fine
-warship | g:battleship | 1.8 | battleship, destroyer, navy | water grey
-canoe | g:wood-canoe | 0.8 | kayak | water brown -32
-rowing boat | o:rowing-boat | 0.7 | rowboat, boat, small boat, skiff | water brown
-lifeboat | o:lifeboat | 0.9 | life boat | water orange
-raft | o:raft | 1.4 | | water brown
-submarine | g:submarine | 0.9 | nautilus, u-boat | water yellow
-paper boat | g:paper-boat -2 -3 | 0.6 | origami boat | water white
-anchor | f:anchor | 0.8 | harbour, ship's wheel, helm | open blue
+ship | 2.3 | sailing ship, galleon, pirate ship, caravel | water
+tall ship | 2.2 | schooner, clipper, whaler, frigate | water
+sailing boat | 1.5 | sailboat, yacht, dinghy, fishing boat, trawler | water
+viking ship | 1.9 | longship, drakkar, trireme, greek ship, roman galley, galley, argo | water
+steamboat | 1.8 | paddle steamer, riverboat, steamship | water lit
+ocean liner | 2.1 | liner, cruise ship, titanic, ferry, freighter, cargo ship | water lit
+sinking ship | 1.8 | shipwreck, wreck | water
+sinking sailing ship | 1.8 | sailing ship going down, ship in a storm | water
+warship | 1.8 | battleship, destroyer, navy | water
+canoe | 0.8 | kayak | water
+rowing boat | 0.7 | rowboat, boat, small boat, skiff | water
+lifeboat | 0.9 | life boat | water
+raft | 1.4 |  | water
+submarine | 0.9 | nautilus, u-boat | water
+paper boat | 0.6 | origami boat | water
+anchor | 0.8 | harbour, ship's wheel, helm
 
 # On land
-steam train | g:steam-locomotive -0 | 1.5 | train, locomotive, steam engine, railway | lit red
-tram | f:tram-car | 1.5 | streetcar, subway, metro, underground, railway carriage | lit teal
-car | f:automobile | 1 | automobile, motor car, racing car, sports car | lines mirror red
-police car | f:police-car | 1 | | mirror blue
-taxi | o:taxi | 1.09 | cab, taxicab, yellow cab | yellow fine
-fifties car | o:fifties-car | 1.05 | 1950s car, american car, parked car, old car, cadillac, saloon car, sedan | teal fine
-jeep | g:jeep -3 -4 | 1.1 | land rover, safari car, suv | gold
-bus | g:bus | 1.4 | school bus | lit yellow
-truck | g:truck | 1.4 | lorry | red
-ambulance | f:ambulance | 1.2 | | mirror red
-fire engine | f:fire-engine | 1.3 | fire truck | lines mirror red
-camper van | g:surfer-van | 1.2 | van, camper, road trip, caravan, trailer | orange
-tractor | g:farm-tractor | 1.2 | | red
-bulldozer | o:bulldozer | 1.6 | digger, excavator | yellow
-motorcycle | f:motorcycle | 0.8 | motorbike, scooter, vespa | mirror black
-bicycle | g:dutch-bike | 0.8 | bike, cycle, penny-farthing | open red
-covered wagon | g:old-wagon | 1.4 | wagon, ox wagon | brown
-stagecoach | o:stagecoach | 2.35 | coach, coach and horses, mail coach, coach and four | brown fine
-open carriage | o:open-carriage | 1.95 | carriage, horse and carriage, gig, landau, barouche, phaeton, buggy | black fine
-horse and cart | o:horse-and-cart | 1.95 | cart, hay cart, hay wagon, loaded wagon, farm cart | brown fine
-chariot | g:chariot | 1.1 | charioteer | gold
-sledge | f:sled | 0.5 | sled, sleigh | red
-wheelchair | f:manual-wheelchair | 0.8 | | mirror blue
-stretcher | o:stretcher | 0.5 | hospital stretcher, litter | red
-shopping trolley | o:shopping-trolley | 0.8 | shopping cart, supermarket trolley, trolley | grey
+steam train | 1.5 | train, locomotive, steam engine, railway | lit
+tram | 1.5 | streetcar, subway, metro, underground, railway carriage | lit
+car | 1 | automobile, motor car, racing car, sports car
+police car | 1
+taxi | 1.09 | cab, taxicab, yellow cab
+fifties car | 1.05 | 1950s car, american car, parked car, old car, cadillac, saloon car, sedan
+jeep | 1.1 | land rover, safari car, suv
+bus | 1.4 | school bus | lit
+truck | 1.4 | lorry
+ambulance | 1.2
+fire engine | 1.3 | fire truck
+camper van | 1.2 | van, camper, road trip, caravan, trailer
+tractor | 1.2
+bulldozer | 1.3 | digger, excavator
+motorcycle | 0.8 | motorbike, scooter, vespa
+bicycle | 0.8 | bike, cycle, penny-farthing
+covered wagon | 1.4 | wagon, ox wagon
+stagecoach | 2.35 | coach, coach and horses, mail coach, coach and four
+open carriage | 1.4 | carriage, horse and carriage, gig, landau, barouche, phaeton, buggy
+horse and cart | 1.95 | cart, hay cart, hay wagon, loaded wagon, farm cart
+chariot | 1.4 | charioteer
+sledge | 0.5 | sled, sleigh
+wheelchair | 0.8
+stretcher | 0.5 | hospital stretcher, litter
+shopping trolley | 0.8 | shopping cart, supermarket trolley, trolley
 
 # In the air
-aeroplane | g:airplane | 0.8 | propeller plane, old plane, biplane, double-decker plane, flying machine | air red
-airliner | f:airplane | 0.9 | airplane, plane, jet, aircraft | air 0 blue
-fighter jet | g:jet-fighter | 0.9 | bomber, warplane | air grey
-helicopter | g:helicopter | 0.9 | chopper | air mirror teal
-hot-air balloon | g:air-balloon | 1.5 | air balloon, hot air balloon | air red
-airship | g:zeppelin | 0.9 | zeppelin, blimp | air gold
-parachute | g:parachute | 1 | | air orange
-kite | g:kite | 0.8 | | air red
-paper crane | g:paper-crane | 0.6 | origami | air red
-rocket | f:rocket | 2.2 | spaceship, spacecraft, starship | lines lit 45 red
-space shuttle | g:space-shuttle | 2.4 | launch, rocket launch | lit blue
-ufo | g:ufo | 1.1 | flying saucer, alien ship | air lit teal
-moon lander | g:lunar-module | 1.4 | lunar module, lander, space probe | open gold
-planet | g:ringed-planet | 1 | saturn, planets | air lit gold
-sun | o:sun | 1.4 | sunshine, sunrise, sunset | air lit yellow fine
-moon | o:full-moon | 1.3 | full moon | air lit white fine
-crescent moon | o:crescent | 1.3 | half moon, new moon, sickle moon | air lit gold fine
-eclipse | o:eclipse | 1.6 | solar eclipse, eclipse of the sun, dark sun | air lit black fine
-satellite | o:sputnik | 0.8 | sputnik | air grey fine
-earth | g:earth-africa-europe | 1.1 | world, globe of the earth | air blue
-star | f:star | 0.7 | stars, wishing star | air lit gold
-comet | f:comet | 0.8 | shooting star, meteor, asteroid | air lines lit gold
-lightning | f:high-voltage | 1 | thunderbolt, electricity | air lit yellow
-rain cloud | f:cloud-with-rain | 0.9 | cloud, storm cloud | air blue
-rainbow | o:rainbow | 1.3 | | air red
-tornado | g:tornado | 2.6 | whirlwind, hurricane, twister | far grey
-snowflake | f:snowflake | 0.7 | frost, winter | air blue
-balloons | g:balloons | 0.9 | balloon, party | air red
+aeroplane | 0.8 | propeller plane, old plane, biplane, double-decker plane, flying machine | air
+airliner | 0.9 | airplane, plane, jet, aircraft | air
+fighter jet | 0.9 | bomber, warplane | air
+helicopter | 0.9 | chopper | air
+hot-air balloon | 1.5 | air balloon, hot air balloon | air
+airship | 0.9 | zeppelin, blimp | air
+parachute | 1 |  | air
+kite | 0.8 |  | air
+paper crane | 0.6 | origami | air
+rocket | 2.2 | spaceship, spacecraft, starship | lit
+space shuttle | 2.4 | launch, rocket launch | lit
+ufo | 1.6 | flying saucer, alien ship | air lit
+moon lander | 1.4 | lunar module, lander, space probe
+planet | 1 | saturn, planets | air lit
+sun | 1.4 | sunshine, sunrise, sunset | air lit
+moon | 1.3 | full moon | air lit
+crescent moon | 1.3 | half moon, new moon, sickle moon | air lit
+eclipse | 1.6 | solar eclipse, eclipse of the sun, dark sun | air lit
+satellite | 0.8 | sputnik | air
+earth | 1.1 | world, globe of the earth | air
+star | 0.7 | stars, wishing star | air lit
+comet | 0.8 | shooting star, meteor, asteroid | air lit
+lightning | 1 | thunderbolt, electricity | air lit
+rain cloud | 0.9 | cloud, storm cloud | air
+rainbow | 1.1 |  | air
+tornado | 2.6 | whirlwind, hurricane, twister | far
+snowflake | 0.7 | frost, winter | air
+balloons | 0.9 | balloon, party | air
 
 # Animals of the house, the farm and the wood
-dog | g:sitting-dog | 0.6 | hound, puppy, small dog, terrier | mirror brown
-cat | g:feline | 0.5 | kitten, tomcat, cheshire cat | black
-horse | f:horse | 1.1 | pony, stallion, mare, foal | mirror brown
-rearing horse | o:rearing-horse | 1.4 | horse on its hind legs, bucking horse, wild horse | brown fine
-donkey | o:donkey | 0.8 | mule, ass | grey
-cow | g:cow | 0.9 | cattle, calf, bull, ox, oxen | brown
-pig | g:pig | 0.5 | piglet, hog, boar, wild boar, warthog | pink
-sheep | g:sheep | 0.6 | lamb, flock | white
-goat | o:goat | 0.7 | billy goat | grey
-chicken | g:chicken | 0.4 | hen, rooster, cockerel, cock | orange
-duck | g:duck | 0.4 | duckling, mallard | white
-goose | g:goose | 0.5 | geese, gander | grey
-rabbit | g:rabbit | 0.4 | hare, bunny, white rabbit | brown
-mouse | g:rat | 0.35 | rat, mice, rats | grey
-hedgehog | f:hedgehog | 0.35 | porcupine, badger, mole | mirror brown
-squirrel | g:squirrel | 0.4 | chipmunk | orange
-beaver | g:beaver | 0.45 | beavers, otter | brown
-fox | g:fox | 0.6 | vixen | orange
-wolf | o:wolf | 0.8 | wolves, jackal, coyote, hyena | grey
-bear | g:polar-bear | 0.85 | brown bear, grizzly | brown
-polar bear | g:polar-bear | 0.9 | | white
-deer | g:deer | 1 | stag, reindeer, elk, moose | open brown
-bat | g:bat | 0.5 | bats | air black
-snake | g:rattlesnake | 0.45 | cobra, viper, serpent, mamba | gold
-frog | g:frog | 0.35 | toad | teal
-butterfly | f:butterfly | 0.5 | butterflies, moth, dragonfly | air orange
-caterpillar | o:caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom | teal fine
-fly | g:fly | 0.35 | flies, housefly, bluebottle | air black
-bee | f:honeybee | 0.45 | bees, bumblebee, wasp, beehive, hive | air mirror gold
-beetle | g:scarab-beetle | 0.4 | scarab, beetles, ladybird, ladybug, insect | blue
-ant | o:ant | 0.35 | ants | black fine
-spider | g:hanging-spider | 0.5 | tarantula, spider web, cobweb, web | open black
-scorpion | g:scorpion | 0.4 | | black
+dog | 0.6 | hound, puppy, small dog, terrier
+cat | 0.5 | kitten, tomcat, cheshire cat
+horse | 1.25 | pony, stallion, mare, foal
+rearing horse | 1.4 | horse on its hind legs, bucking horse, wild horse
+donkey | 0.8 | mule, ass
+cow | 0.9 | cattle, calf, bull, ox, oxen
+pig | 0.5 | piglet, hog, boar, wild boar, warthog
+sheep | 0.6 | lamb, flock
+goat | 0.7 | billy goat
+chicken | 0.4 | hen, rooster, cockerel, cock
+duck | 0.4 | duckling, mallard
+goose | 0.5 | geese, gander
+rabbit | 0.4 | hare, bunny, white rabbit
+mouse | 0.35 | rat, mice, rats
+hedgehog | 0.35 | porcupine, badger, mole
+squirrel | 0.4 | chipmunk
+beaver | 0.45 | beavers, otter
+fox | 0.6 | vixen
+wolf | 0.8 | wolves, jackal, coyote, hyena
+bear | 0.85 | brown bear, grizzly
+polar bear | 0.9
+deer | 1.25 | stag, reindeer, elk, moose
+bat | 0.3 | bats | air
+snake | 0.45 | cobra, viper, serpent, mamba
+frog | 0.35 | toad
+butterfly | 0.5 | butterflies, moth, dragonfly | air
+caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom
+fly | 0.35 | flies, housefly, bluebottle | air
+bee | 0.45 | bees, bumblebee, wasp, beehive, hive | air
+beetle | 0.4 | scarab, beetles, ladybird, ladybug, insect
+ant | 0.35 | ants
+spider | 0.5 | tarantula, spider web, cobweb, web
+scorpion | 0.4
 
 # Animals far from home
-elephant | g:elephant | 1.8 | elephants | grey
-lion | o:lion | 0.95 | lions | gold
-lioness | o:lioness | 0.85 | puma, cougar | gold
-lion cub | o:lion-cub | 0.45 | cub, cubs | gold
-rhino | o:rhino | 1.2 | rhinoceros | grey
-giraffe | o:giraffe | 2.2 | giraffes | gold
-hippo | f:hippopotamus | 0.8 | hippopotamus | lines mirror grey
-zebra | o:zebra | 1 | zebras | black
-leopard | o:leopard | 0.8 | cheetah, panther, jaguar | gold
-tiger | o:tiger | 0.9 | tigers | orange
-springbok | o:springbok | 0.85 | antelope, gazelle, impala, buck, kudu | open orange
-buffalo | g:bison | 1.1 | bison, wildebeest | brown
-baboon | f:monkey | 0.7 | monkey, ape, chimpanzee | brown
-gorilla | g:gorilla | 1.1 | orangutan | black
-camel | g:camel | 1.3 | camels, dromedary | gold
-kangaroo | g:kangaroo | 1 | wallaby | orange
-crocodile | o:crocodile | 0.42 | alligator | teal
-lizard | g:gecko | 0.4 | gecko, chameleon, salamander | orange
-tortoise | g:tortoise | 0.45 | | brown
-mammoth | g:mammoth | 1.9 | mastodon | brown
-penguin | g:penguin | 0.7 | penguins | black
-ostrich | g:ostrich | 1.2 | emu | open black
-flamingo | g:flamingo | 0.9 | flamingos | open pink
+elephant | 1.8 | elephants
+lion | 0.95 | lions
+lioness | 0.85 | puma, cougar
+lion cub | 0.45 | cub, cubs
+rhino | 1.2 | rhinoceros
+giraffe | 2.2 | giraffes
+hippo | 0.9 | hippopotamus
+zebra | 1 | zebras
+leopard | 0.8 | cheetah, panther, jaguar
+tiger | 0.9 | tigers
+springbok | 0.85 | antelope, gazelle, impala, buck, kudu
+buffalo | 1.1 | bison, wildebeest
+baboon | 0.7 | monkey, ape, chimpanzee
+gorilla | 1.1 | orangutan
+camel | 1.3 | camels, dromedary
+kangaroo | 1 | wallaby
+crocodile | 0.42 | alligator
+lizard | 0.4 | gecko, chameleon, salamander
+tortoise | 0.45
+mammoth | 1.9 | mastodon
+penguin | 0.7 | penguins
+ostrich | 1.2 | emu
+flamingo | 0.9 | flamingos
 
 # Birds
-bird | g:finch | 0.4 | songbird, sparrow, robin, nightingale, mockingbird, hummingbird, kingfisher | red
-flying bird | g:falcon-moon -1 | 0.7 | swallow, falcon, hawk, seagull, albatross | air white
-eagle | f:eagle | 0.8 | vulture, bird of prey | air mirror brown
-dove | g:peace-dove | 0.6 | pigeon, peace | air white
-raven | g:raven | 0.5 | crow, blackbird, rook | black
-owl | g:owl | 0.5 | owls | brown
-parrot | f:parrot | 0.5 | macaw, budgie | lines mirror red
-swan | g:swan | 0.6 | swans, heron, stork | water white
-nest | g:nest-eggs | 0.4 | bird's nest, eggs | brown
+bird | 0.4 | songbird, sparrow, robin, nightingale, mockingbird, hummingbird, kingfisher
+flying bird | 0.7 | swallow, falcon, hawk, seagull, albatross | air
+eagle | 0.8 | vulture, bird of prey | air
+dove | 0.6 | pigeon, peace | air
+raven | 0.5 | crow, blackbird, rook
+owl | 0.5 | owls
+parrot | 0.5 | macaw, budgie
+swan | 0.6 | swans, heron, stork | water
+nest | 0.3 | bird's nest, eggs
 
 # In the sea
-whale | g:sperm-whale -1 -2 -3 | 1.3 | sperm whale, moby dick, orca | water blue
-whale tail | g:whale-tail | 0.9 | whale's tail | water black
-dolphin | g:dolphin | 0.9 | dolphins, porpoise | water blue
-shark | o:shark | 0.7 | great white shark, sharks, shark fin, fin | water grey
-fish | g:tropical-fish | 0.5 | angelfish, goldfish, salmon, trout, cod, tuna | water orange
-marlin | o:marlin | 0.8 | swordfish, sailfish, pike, big fish | water blue
-octopus | g:octopus | 0.8 | kraken, squid, giant squid | water purple
-jellyfish | g:jellyfish | 0.7 | | water lit pink
-turtle | g:sea-turtle | 0.6 | sea turtle | water green
-crab | f:crab | 0.4 | crabs, lobster, crayfish | red
-seal | o:seal | 0.6 | sea lion, walrus | grey
-shell | g:nautilus-shell | 0.4 | seashell, ammonite, fossil | pink
-starfish | o:starfish | 0.4 | sea star | orange
+whale | 1.6 | sperm whale, moby dick, orca | water
+whale tail | 0.9 | whale's tail | water
+dolphin | 0.9 | dolphins, porpoise | water
+shark | 0.7 | great white shark, sharks, shark fin, fin | water
+fish | 0.5 | angelfish, goldfish, salmon, trout, cod, tuna | water
+marlin | 0.8 | swordfish, sailfish, pike, big fish | water
+octopus | 0.8 | kraken, squid, giant squid | water
+jellyfish | 0.7 |  | water lit
+turtle | 0.6 | sea turtle | water
+crab | 0.4 | crabs, lobster, crayfish
+seal | 0.6 | sea lion, walrus
+shell | 0.3 | seashell, ammonite, fossil
+starfish | 0.4 | sea star
 
 # Long ago, and never at all
-tyrannosaurus | g:velociraptor | 1.9 | dinosaur, t-rex, raptor, dinosaurs, velociraptor | orange
-long-necked dinosaur | g:diplodocus | 2.3 | brontosaurus, diplodocus, brachiosaurus | teal
-pterodactyl | g:pterodactylus | 0.9 | pterosaur | air brown
-dragon | g:wyvern | 1.9 | dragons, wyvern | red
-sea serpent | g:sea-serpent | 1.4 | sea monster, leviathan, hydra, loch ness monster, lake monster | water green
-griffin | g:griffin-symbol | 1.3 | gryphon | gold
-unicorn | o:unicorn | 1.2 | | white
-winged horse | o:winged-horse | 1.2 | pegasus | air white
-centaur | g:centaur | 1.4 | faun | brown
-minotaur | g:evil-minion | 1.4 | demon, devil, orc, satan | red
-mermaid | g:mermaid -4 -5 -6 -7 -8 | 1 | siren | water teal
-giant | g:giant -1 | 2.2 | ogre, troll, titan, cyclops, stone giant, golem | brown
-bigfoot | g:sasquatch | 1.5 | yeti, sasquatch, monster | brown
-werewolf | g:werewolf | 1.4 | beast | black
-ghost | g:ghost | 0.9 | spirit, phantom, spook, ghosts | air lit white
-skeleton | g:skeleton | 1 | bones, bone | open white
-grim reaper | g:grim-reaper | 1.3 | death | black
-genie | g:djinn | 1.1 | djinn, jinn | air blue
-robot | g:vintage-robot | 1.1 | android, machine man, cyborg, giant robot, mech | teal
-alien | f:alien-monster | 0.8 | space invader, extraterrestrial | purple
-snowman | g:snowman | 1 | | white
-trojan horse | g:trojan-horse | 2.2 | wooden horse, troy | open brown
+tyrannosaurus | 1.9 | dinosaur, t-rex, raptor, dinosaurs, velociraptor
+long-necked dinosaur | 2.3 | brontosaurus, diplodocus, brachiosaurus
+pterodactyl | 0.9 | pterosaur | air
+dragon | 1.9 | dragons, wyvern
+sea serpent | 1.4 | sea monster, leviathan, hydra, loch ness monster, lake monster | water
+griffin | 1.3 | gryphon
+unicorn | 1.2
+winged horse | 1.2 | pegasus | air
+centaur | 1.4 | faun
+minotaur | 1.4 | demon, devil, orc, satan
+mermaid | 1 | siren | water
+giant | 2.2 | ogre, troll, titan, cyclops, stone giant, golem
+bigfoot | 1.5 | yeti, sasquatch, monster
+werewolf | 1.4 | beast
+ghost | 0.9 | spirit, phantom, spook, ghosts | air lit
+skeleton | 1 | bones, bone
+grim reaper | 1.3 | death
+genie | 1.1 | djinn, jinn | air
+robot | 1.1 | android, machine man, cyborg, giant robot, mech
+alien | 0.8 | space invader, extraterrestrial
+snowman | 1
+trojan horse | 2.8 | wooden horse, troy
 
 # War and weapons
-sword | g:broadsword | 0.9 | blade, excalibur, longsword, katana, samurai sword | 45 grey
-sword in the stone | g:sword-in-stone | 1 | | grey
-crossed swords | g:crossed-swords | 0.8 | swords, duel, battle, sabre, sabres, cutlass, scimitar | open grey
-knife | f:kitchen-knife | 0.5 | carving knife, murder weapon, dagger | lines -45 grey
-bow and arrow | g:high-shot | 0.9 | bow, archery, quiver, arrows | open brown
-arrow | o:arrow | 0.8 | black arrow | brown
-spear | g:spears | 1.2 | spears, lances, assegai, pikes | brown
-club | o:club | 0.8 | wooden club, cudgel | brown
-trident | f:trident-emblem | 1.1 | poseidon | open gold
-battle axe | g:battle-axe | 0.8 | war axe | 45 grey
-axe | g:axe-in-stump | 0.7 | hatchet, chopping block | red
-shield | g:templar-shield | 0.7 | crusader shield, coat of arms | red
-knight's helmet | g:visored-helm | 0.6 | helmet, armour, armor, suit of armour | grey
-greek helmet | g:spartan-helmet | 0.6 | roman helmet, spartan helmet | gold
-viking helmet | g:viking-helmet | 0.5 | horned helmet | grey
-samurai helmet | g:samurai-helmet | 0.6 | | red
-flag | g:flying-flag | 1.3 | flags, banner, standard | open red
-cannon | g:cannon | 0.7 | artillery, field gun, howitzer | black
-catapult | g:catapult | 1.4 | trebuchet, siege engine, siege | brown
-tank | g:tank | 1.2 | tanks, panzer | grey
-rifle | g:lee-enfield | 0.8 | gun, shotgun, musket, machine gun | brown
-revolver | g:revolver | 0.4 | pistol, handgun | black
-bomb | f:bomb | 0.5 | explosive, dynamite, tnt, air raid, blitz | black
-mushroom cloud | g:mushroom-cloud | 3 | explosion, atomic bomb, nuclear explosion | far lit orange
-barbed wire | g:barbed-wire | 0.6 | concentration camp, prison camp | open black
-gas mask | g:gas-mask | 0.6 | | grey
-steel helmet | g:stahlhelm | 0.4 | soldier's helmet, army helmet | grey
+sword | 0.9 | blade, excalibur, longsword, katana, samurai sword
+sword in the stone | 1
+crossed swords | 0.8 | swords, duel, battle, sabre, sabres, cutlass, scimitar
+knife | 0.5 | carving knife, murder weapon, dagger
+bow and arrow | 0.9 | bow, archery, quiver, arrows
+arrow | 0.8 | black arrow
+spear | 1.2 | spears, lances, assegai, pikes
+club | 0.8 | wooden club, cudgel
+trident | 1.1 | poseidon
+battle axe | 0.8 | war axe
+axe | 0.7 | hatchet, chopping block
+shield | 0.7 | crusader shield, coat of arms
+knight's helmet | 0.6 | helmet, armour, armor, suit of armour
+greek helmet | 0.6 | roman helmet, spartan helmet
+viking helmet | 0.5 | horned helmet
+samurai helmet | 0.6
+flag | 1.3 | flags, banner, standard
+cannon | 0.7 | artillery, field gun, howitzer
+catapult | 1.4 | trebuchet, siege engine, siege
+tank | 1.5 | tanks, panzer
+rifle | 0.8 | gun, shotgun, musket, machine gun
+revolver | 0.4 | pistol, handgun
+bomb | 0.5 | explosive, dynamite, tnt, air raid, blitz
+mushroom cloud | 3 | explosion, atomic bomb, nuclear explosion | far lit
+barbed wire | 0.6 | concentration camp, prison camp
+gas mask | 0.6
+steel helmet | 0.4 | soldier's helmet, army helmet
 
 # In the house
-armchair | g:armchair | 0.7 | easy chair, rocking chair | red
-couch | o:couch | 0.85 | sofa, settee, chesterfield | red
-chaise longue | o:chaise-longue | 0.75 | daybed, divan, psychiatrist's couch | red
-bench | o:bench | 0.85 | park bench, garden bench | green
-wooden chair | g:wooden-chair | 0.75 | stool, table, chair, kitchen table | open brown
-throne | g:stone-throne | 1.1 | | gold
-bed | g:bed | 0.6 | bedroom | blue
-cradle | o:cradle | 0.7 | crib, cot, baby in a cradle | brown fine
-bookshelf | g:bookshelf | 0.7 | bookcase, shelf, books, pile of books | red
-fireplace | g:fireplace | 0.9 | hearth, stove | lit brown
-door | g:doorway | 1.2 | doorway, wooden door, prison door | brown
-house door | o:house-door | 1.6 | front door, green door, black door | green
-door knocker | o:door-knocker | 0.6 | knocker | gold
-window | g:window | 0.8 | windows | lit blue
-framed window | o:framed-window | 1.65 | sash window, window frame, window with curtains, curtains | lit red
-mirror | g:mirror-mirror | 0.8 | looking glass | gold
-folding screen | o:folding-screen | 1.5 | japanese screen, chinese screen | red
-painting | g:mona-lisa | 0.7 | portrait, mona lisa, picture | gold
-painting of a ship | o:painting-of-a-ship | 0.7 | ship painting, seascape | blue fine
-easel | o:easel | 1.3 | canvas, painter's easel, landscape painting | brown
-dust sheet | o:covered-with-a-sheet | 1.1 | sheet, cloth, covered painting, covered easel, sheet over something | purple
-clock | f:alarm-clock | 0.5 | alarm clock, cuckoo clock, wall clock, pocket watch, watch | red
-hourglass | g:hourglass | 0.7 | time, sand clock | gold
-candle | g:candle-holder | 0.5 | candles, candlelight, candelabra, candlestick, chandelier | lit red
-lantern | g:old-lantern | 0.6 | oil lamp, storm lantern | lit black
-paper lantern | f:red-paper-lantern | 0.7 | chinese lantern, lanterns | air lit red
-light bulb | g:light-bulb | 0.6 | idea, bulb, lamp, table lamp | lit yellow
-street lamp | o:street-lamp | 1.7 | street light, lamppost, lamp post, gaslight | lit black
-torch | g:torch | 0.8 | flashlight | lit 45 brown
-magic lamp | g:magic-lamp | 0.5 | aladdin's lamp | gold
-umbrella | f:umbrella | 0.8 | parasol | red
-ladder | f:ladder | 1.3 | | open brown
-barrel | g:barrel | 0.6 | keg, cask, barrels, wine cellar | brown
-wash tub | o:wash-tub | 0.75 | washtub, tub, washboard, laundry | brown
-bath | g:bathtub | 0.8 | bathtub, bathroom, shower | blue
-sack | o:sack | 0.8 | grain sack, flour sack | gold
-black blocks | o:black-blocks | 1.2 | blocks, pile of blocks, bricks, reactor, nuclear reactor | black
-safe | g:strongbox | 0.8 | strongbox, bank safe | grey
-broom | g:broom | 0.7 | broomstick | brown
-sewing machine | g:sewing-machine | 0.5 | sewing, tailor's machine, needle and thread, needle, thread | black
-scissors | f:scissors | 0.5 | | 180 red
-spinning wheel | g:spinning-wheel | 0.9 | wool, yarn, knitting | open brown
-loom | o:loom | 1.5 | weaving, tapestry | brown
-telephone | g:rotary-phone | 0.4 | phone, smartphone, mobile phone, cell phone | black
-typewriter | o:typewriter | 0.45 | typing | black fine
-radio | f:radio | 0.45 | wireless | brown
-television | f:television | 0.6 | tv | lit brown
-computer | f:desktop-computer | 0.5 | pc, screen, laptop | lit teal
-suitcase | g:suitcase | 0.6 | luggage, briefcase, bag | brown
-handbag | o:handbag | 0.45 | purse | brown
-backpack | g:backpack | 0.6 | rucksack, hiking, school bag, satchel | red
-postbox | g:mailbox | 1 | mailbox, letterbox, post | red
-signpost | g:direction-signs | 1.3 | road sign, crossroads, sign | brown
-bird cage | g:bird-cage | 0.8 | birdcage, cage, prison, jail | gold
+armchair | 0.7 | easy chair, rocking chair
+couch | 0.55 | sofa, settee, chesterfield
+chaise longue | 0.55 | daybed, divan, psychiatrist's couch
+bench | 0.55 | park bench, garden bench
+wooden chair | 0.75 | stool, table, chair, kitchen table
+throne | 1.1
+bed | 0.6 | bedroom
+cradle | 0.7 | crib, cot, baby in a cradle
+bookshelf | 1.1 | bookcase, shelf, books, pile of books
+fireplace | 1.1 | hearth, stove | lit
+door | 1.35 | doorway, wooden door, prison door
+house door | 1.6 | front door, green door, black door
+door knocker | 0.6 | knocker
+window | 0.8 | windows | lit
+framed window | 1.65 | sash window, window frame, window with curtains, curtains | lit
+mirror | 0.8 | looking glass
+folding screen | 1.5 | japanese screen, chinese screen
+painting | 0.7 | portrait, mona lisa, picture
+painting of a ship | 0.7 | ship painting, seascape
+easel | 1.3 | canvas, painter's easel, landscape painting
+dust sheet | 1.1 | sheet, cloth, covered painting, covered easel, sheet over something
+clock | 0.5 | alarm clock, cuckoo clock, wall clock, pocket watch, watch
+hourglass | 0.5 | time, sand clock
+candle | 0.5 | candles, candlelight, candelabra, candlestick, chandelier | lit
+lantern | 0.6 | oil lamp, storm lantern | lit
+paper lantern | 0.7 | chinese lantern, lanterns | air lit
+light bulb | 0.6 | idea, bulb, lamp, table lamp | lit
+street lamp | 1.7 | street light, lamppost, lamp post, gaslight | lit
+torch | 0.8 | flashlight | lit
+magic lamp | 0.5 | aladdin's lamp
+umbrella | 0.8 | parasol
+ladder | 1.3
+barrel | 0.6 | keg, cask, barrels, wine cellar
+wash tub | 0.65 | washtub, tub, washboard, laundry
+bath | 0.55 | bathtub, bathroom, shower
+sack | 0.6 | grain sack, flour sack
+black blocks | 1.2 | blocks, pile of blocks, bricks, reactor, nuclear reactor
+safe | 0.8 | strongbox, bank safe
+broom | 0.9 | broomstick
+sewing machine | 0.5 | sewing, tailor's machine, needle and thread, needle, thread
+scissors | 0.5
+spinning wheel | 0.9 | wool, yarn, knitting
+loom | 1.5 | weaving, tapestry
+telephone | 0.4 | phone, smartphone, mobile phone, cell phone
+typewriter | 0.45 | typing
+radio | 0.45 | wireless
+television | 0.6 | tv | lit
+computer | 0.5 | pc, screen, laptop | lit
+suitcase | 0.6 | luggage, briefcase, bag
+handbag | 0.45 | purse
+backpack | 0.6 | rucksack, hiking, school bag, satchel
+postbox | 1 | mailbox, letterbox, post
+signpost | 1.3 | road sign, crossroads, sign
+bird cage | 0.8 | birdcage, cage, prison, jail
 
 # In the kitchen
-teapot | g:teapot | 0.45 | kettle, tea | blue
-cup | g:coffee-cup | 0.45 | coffee, tea cup, teacup, mug | red
-cooking pot | g:cooking-pot | 0.45 | pot, pan, saucepan, soup | red
-cauldron | g:cauldron | 0.7 | witch's pot | black
-knife and fork | g:knife-fork | 0.6 | cutlery, fork, restaurant | grey
-chef's hat | g:chef-toque | 0.5 | cook's hat, cookery | white
-wine | g:wine-bottle | 0.7 | wine bottle, bottle, wine glass, glass | purple
-beer | g:beer-stein | 0.5 | ale, tankard, pub | gold
-vase | f:amphora | 0.6 | amphora, greek vase, urn, jug, pitcher | orange
-goblet | g:jeweled-chalice | 0.5 | grail, chalice, holy grail | gold
-bread | f:baguette-bread | 0.4 | loaf, baguette, croissant, pastry | lines brown
-roast goose | o:roast-goose | 0.4 | roast chicken, roast turkey, turkey, roast, ham, roast beef | brown
-cheese | g:cheese-wedge | 0.35 | | yellow
-easter egg | g:easter-egg | 0.4 | easter, painted egg | purple
-egg | o:egg | 0.4 | plain egg, white egg, hen's egg, boiled egg | white fine
-pizza | g:pizza-slice | 0.45 | | orange
-noodles | f:steaming-bowl | 0.5 | ramen, pasta, rice, bowl | red
-hamburger | g:hamburger | 0.45 | burger, fast food | brown
-cake | f:birthday-cake | 0.6 | birthday cake, birthday, cupcake, muffin, pie, tart, wedding cake | lit pink
-ice cream | g:ice-cream-cone | 0.5 | | pink
-sweets | g:wrapped-sweet | 0.4 | candy, sweet, chocolate, chocolate bar | pink
-apple | g:shiny-apple | 0.4 | apples, pear, pears | red
-orange | g:orange | 0.4 | citrus, grapefruit, lemon, lemons | orange
-banana | g:banana-bunch | 0.45 | bananas | yellow
-grapes | g:grapes | 0.5 | grape, vineyard | purple
-fruit | g:fruit-bowl | 0.5 | fruit bowl, still life, watermelon, melon, cherries, cherry, berries | orange
-pumpkin | g:pumpkin | 0.5 | squash | orange
-jack-o'-lantern | f:jack-o-lantern | 0.5 | halloween, halloween pumpkin | lines lit orange
-carrot | g:carrot | 0.45 | carrots, vegetables, cabbage | orange
-tomato | g:tomato | 0.4 | tomatoes | red
-honey jar | g:honey-jar | 0.45 | honey, jar of honey, honey pot, jam jar | gold
+teapot | 0.45 | kettle, tea
+cup | 0.45 | coffee, tea cup, teacup, mug
+cooking pot | 0.45 | pot, pan, saucepan, soup
+cauldron | 0.7 | witch's pot
+knife and fork | 0.6 | cutlery, fork, restaurant
+chef's hat | 0.5 | cook's hat, cookery
+wine | 0.7 | wine bottle, bottle, wine glass, glass
+beer | 0.5 | ale, tankard, pub
+vase | 0.6 | amphora, greek vase, urn, jug, pitcher
+goblet | 0.5 | grail, chalice, holy grail
+bread | 0.4 | loaf, baguette, croissant, pastry
+roast goose | 0.4 | roast chicken, roast turkey, turkey, roast, ham, roast beef
+cheese | 0.35
+easter egg | 0.4 | easter, painted egg
+egg | 0.4 | plain egg, white egg, hen's egg, boiled egg
+pizza | 0.45
+noodles | 0.5 | ramen, pasta, rice, bowl
+hamburger | 0.45 | burger, fast food
+cake | 0.6 | birthday cake, birthday, cupcake, muffin, pie, tart, wedding cake | lit
+ice cream | 0.5
+sweets | 0.4 | candy, sweet, chocolate, chocolate bar
+apple | 0.4 | apples, pear, pears
+orange | 0.4 | citrus, grapefruit, lemon, lemons
+banana | 0.45 | bananas
+grapes | 0.5 | grape, vineyard
+fruit | 0.5 | fruit bowl, still life, watermelon, melon, cherries, cherry, berries
+pumpkin | 0.5 | squash
+jack-o'-lantern | 0.5 | halloween, halloween pumpkin | lit
+carrot | 0.45 | carrots, vegetables, cabbage
+tomato | 0.3 | tomatoes
+honey jar | 0.45 | honey, jar of honey, honey pot, jam jar
 
 # To wear
-crown | f:crown | 0.5 | king's crown, royalty, tiara | gold
-top hat | g:top-hat | 0.45 | | black
-cowboy hat | g:western-hat | 0.4 | hat, fedora | brown
-witch's hat | g:pointy-hat | 0.6 | wizard's hat, wizard hat | purple
-pirate hat | g:pirate-hat | 0.5 | tricorn | black
-jester's hat | g:jester-hat | 0.6 | fool's cap, jester | red
-dress | g:ample-dress | 0.9 | ball gown, gown, wedding dress, wedding | pink
-baby clothes | o:baby-clothes | 0.9 | washing line, clothes line, children's clothes | blue
-kimono | g:kimono | 0.8 | | red
-coat | g:pirate-coat | 0.9 | jacket, overcoat, shirt | blue
-boot | g:cowboy-boot | 0.5 | boots, cowboy boots | brown
-shoe | g:high-heel | 0.4 | glass slipper, high heel, slipper, running shoe, shoes | red
-man's shoe | o:mans-shoe | 0.35 | men's shoe, old shoe, leather shoe | black
-sandals | o:sandals | 0.4 | sandal | brown
-ballet shoes | g:ballerina-shoes | 0.6 | ballet, dance | pink
-spectacles | g:spectacles | 0.35 | glasses, eyeglasses | black
-ring | g:diamond-ring | 0.5 | engagement ring, wedding ring, necklace, pendant, amulet | gold
-gold ring | g:ring | 0.35 | one ring | lit gold
+crown | 0.5 | king's crown, royalty, tiara
+top hat | 0.35
+cowboy hat | 0.28 | hat, fedora
+witch's hat | 0.6 | wizard's hat, wizard hat
+pirate hat | 0.5 | tricorn
+jester's hat | 0.6 | fool's cap, jester
+dress | 0.9 | ball gown, gown, wedding dress, wedding
+baby clothes | 0.9 | washing line, clothes line, children's clothes
+kimono | 0.8
+coat | 0.9 | jacket, overcoat, shirt
+boot | 0.5 | boots, cowboy boots
+shoe | 0.3 | glass slipper, high heel, slipper, running shoe, shoes
+man's shoe | 0.22 | men's shoe, old shoe, leather shoe
+sandals | 0.4 | sandal
+ballet shoes | 0.6 | ballet, dance
+spectacles | 0.2 | glasses, eyeglasses
+ring | 0.5 | engagement ring, wedding ring, necklace, pendant, amulet
+gold ring | 0.35 | one ring | lit
 
 # Books, letters, keys and treasure
-book | g:book-cover | 0.6 | diary, secret diary | red
-open book | g:open-book | 0.5 | poem, poetry, story, bible | brown
-spell book | g:spell-book -3 -6 -10 -11 | 0.6 | book of spells, grimoire | lit purple
-scroll | g:scroll-unfurled | 0.7 | parchment, manuscript, papyrus | gold
-letter | g:envelope | 0.4 | envelope, mail, love letter | white
-stack of letters | o:letters | 0.45 | letters, bundle of letters, pile of letters, love letters | blue
-quill | g:quill-ink | 0.7 | ink, inkwell, pen, fountain pen, feather | blue
-pencil | f:pencil | 0.6 | pencils | -135 lines yellow
-newspaper | g:newspaper | 0.5 | news | grey
-printing press | o:printing-press | 1.5 | press, printer, gutenberg | brown
-map | f:world-map | 0.6 | atlas, world map | lines teal
-treasure map | g:treasure-map | 0.6 | | gold
-globe | g:globe | 0.7 | | blue
-compass | g:compass | 0.6 | north, sextant, navigation | gold
-spyglass | g:spyglass | 0.6 | | gold
-key | f:old-key | 0.6 | keys, skeleton key, padlock, lock | 45 gold
-treasure chest | g:open-treasure-chest | 0.7 | treasure, chest of gold, chest, trunk | lit brown
-coins | g:two-coins | 0.6 | coin, money, fortune, gold, gold bars, treasure hoard, money bag, loot | gold
-diamond | g:cut-diamond | 0.5 | jewel, gem, gemstone, jewels, emerald, ruby | lit teal
-gift | g:present | 0.5 | present, presents | red
+book | 0.6 | diary, secret diary
+open book | 0.5 | poem, poetry, story, bible
+spell book | 0.6 | book of spells, grimoire | lit
+scroll | 0.7 | parchment, manuscript, papyrus
+letter | 0.4 | envelope, mail, love letter
+stack of letters | 0.45 | letters, bundle of letters, pile of letters, love letters
+quill | 0.7 | ink, inkwell, pen, fountain pen, feather
+pencil | 0.6 | pencils
+newspaper | 0.5 | news
+printing press | 1.5 | press, printer, gutenberg
+map | 0.6 | atlas, world map
+treasure map | 0.6
+globe | 0.7
+compass | 0.6 | north, sextant, navigation
+spyglass | 0.4
+key | 0.6 | keys, skeleton key, padlock, lock
+treasure chest | 0.7 | treasure, chest of gold, chest, trunk | lit
+coins | 0.6 | coin, money, fortune, gold, gold bars, treasure hoard, money bag, loot
+diamond | 0.5 | jewel, gem, gemstone, jewels, emerald, ruby | lit
+gift | 0.5 | present, presents
 
 # Music, theatre and art
-violin | g:violin | 0.8 | fiddle, viola | 45 brown
-cello | o:cello | 1 | double bass, contrabass | brown
-guitar | g:guitar | 0.9 | banjo, ukulele | 45 brown
-harp | g:harp | 1.1 | lyre | open gold
-piano | g:grand-piano | 1 | grand piano, organ, church organ | black
-accordion | g:accordion | 0.6 | | red
-trumpet | g:trumpet | 0.7 | trombone, bugle, french horn, horn, tuba, flute, saxophone, jazz | gold
-bagpipes | g:bagpipes | 0.8 | scotland | red
-drum | g:drum | 0.6 | drums | red
-african drum | g:djembe | 0.7 | djembe | brown
-bell | g:ringing-bell -1 -2 -3 -4 | 0.6 | bells, church bell, gong | gold
-microphone | g:old-microphone | 0.8 | singer, singing | black
-music | g:musical-notes | 0.7 | notes, song, musical notes | air blue
-theatre masks | g:drama-masks | 0.7 | masks, drama, comedy, mask, masquerade, carnival mask | gold
-african mask | g:tribal-mask | 0.8 | tribal mask | brown
-stage curtain | g:theater-curtains | 1.7 | stage, curtain | red
-puppet | g:puppet | 0.8 | marionette, pinocchio | brown
-film camera | g:film-projector | 0.9 | cinema, movie, film | black
-camera | g:photo-camera | 0.45 | photograph | black
-palette | g:palette | 0.6 | paint, painter's palette, art, paintbrush, brush | brown
+violin | 0.8 | fiddle, viola
+cello | 1 | double bass, contrabass
+guitar | 0.9 | banjo, ukulele
+harp | 1.1 | lyre
+piano | 1 | grand piano, organ, church organ
+accordion | 0.45
+trumpet | 0.45 | trombone, bugle, french horn, horn, tuba, flute, saxophone, jazz
+bagpipes | 0.8 | scotland
+drum | 0.6 | drums
+african drum | 0.7 | djembe
+bell | 0.6 | bells, church bell, gong
+microphone | 0.8 | singer, singing
+music | 0.7 | notes, song, musical notes | air
+theatre masks | 0.7 | masks, drama, comedy, mask, masquerade, carnival mask
+african mask | 0.8 | tribal mask
+stage curtain | 1.7 | stage, curtain
+puppet | 0.8 | marionette, pinocchio
+film camera | 0.9 | cinema, movie, film
+camera | 0.45 | photograph
+palette | 0.6 | paint, painter's palette, art, paintbrush, brush
 
 # Tools and work
-hammer | g:hammer-nails | 0.6 | nails, toolbox, tools, thor's hammer, mjolnir, spanner, wrench | red
-saw | g:hand-saw | 0.6 | carpenter's saw | grey
-pickaxe | f:pick | 0.7 | pick, mining | lines brown
-spade | g:spade | 0.8 | shovel, digging | brown
-garden fork | o:garden-fork | 0.8 | pitchfork, hayfork, hay fork | brown
-scythe | g:scythe | 1.2 | sickle | open black
-watering can | g:watering-can | 0.5 | garden, gardening | blue
-anvil | g:anvil | 0.6 | forge, blacksmith's anvil | black
-fishing rod | g:fishing-pole | 0.9 | angling, fishing | open brown
-cogs | g:big-gear | 0.7 | gears, clockwork, machine, engine, cog, gear | gold
-horseshoe | g:horseshoe | 0.4 | luck, saddle | grey
+hammer | 0.6 | nails, toolbox, tools, thor's hammer, mjolnir, spanner, wrench
+saw | 0.6 | carpenter's saw
+pickaxe | 0.7 | pick, mining
+spade | 0.8 | shovel, digging
+garden fork | 1 | pitchfork, hayfork, hay fork
+scythe | 1.2 | sickle
+watering can | 0.4 | garden, gardening
+anvil | 0.6 | forge, blacksmith's anvil
+fishing rod | 0.9 | angling, fishing
+cogs | 0.7 | gears, clockwork, machine, engine, cog, gear
+horseshoe | 0.4 | luck, saddle
 
 # Learning, science and medicine
-microscope | g:microscope | 0.7 | laboratory, biology | black
-x-ray machine | o:x-ray-machine | 1.4 | x-ray, x ray machine | teal
-telescope | f:telescope | 1.2 | astronomy, observatory | open gold
-flask | g:erlenmeyer | 0.6 | chemistry, experiment, test tubes, laboratory glass | teal
-potion | g:round-potion | 0.5 | magic potion, elixir | lit purple
-poison | g:poison-bottle | 0.5 | poison bottle | teal
-atom | g:atom | 0.8 | physics, atoms, quantum, molecule, molecules | open lit blue
-dna | g:dna1 | 1 | genes, genetics, evolution | teal
-brain | g:brain | 0.7 | mind, psychology, thinking | pink
-heart | g:hearts | 0.6 | love, romance, hearts, human heart | red
-broken heart | g:broken-heart | 0.6 | heartbreak | red
-eye | g:sheikah-eye | 0.6 | big brother, eyes, watching eye | lit teal
-hand | g:hand | 0.6 | hands, palm of a hand | orange
-skull | f:skull | 0.6 | skulls, hamlet | lines white
-syringe | g:syringe | 0.6 | injection, vaccine, doctor's bag, stethoscope | teal
-pills | g:medicines | 0.4 | medicine, pill, drugs, first aid kit, first aid | red
-satellite dish | g:radar-dish | 1.3 | radar | grey
-graduation cap | f:graduation-cap | 0.5 | student, education, mortarboard, mathematics | black
+microscope | 0.7 | laboratory, biology
+x-ray machine | 1.4 | x-ray, x ray machine
+telescope | 1.2 | astronomy, observatory
+flask | 0.6 | chemistry, experiment, test tubes, laboratory glass
+potion | 0.5 | magic potion, elixir | lit
+poison | 0.5 | poison bottle
+atom | 0.8 | physics, atoms, quantum, molecule, molecules | lit
+dna | 1 | genes, genetics, evolution
+brain | 0.7 | mind, psychology, thinking
+heart | 0.6 | love, romance, hearts, human heart
+broken heart | 0.6 | heartbreak
+eye | 0.6 | big brother, eyes, watching eye | lit
+hand | 0.6 | hands, palm of a hand
+skull | 0.6 | skulls, hamlet
+syringe | 0.6 | injection, vaccine, doctor's bag, stethoscope
+pills | 0.4 | medicine, pill, drugs, first aid kit, first aid
+satellite dish | 1.7 | radar
+graduation cap | 0.5 | student, education, mortarboard, mathematics
 
 # Crime, law and politics
-magnifying glass | g:magnifying-glass | 0.6 | clue, detective, mystery, investigation | black
-fingerprint | g:finger-print | 0.7 | evidence | black
-handcuffs | g:handcuffs | 0.5 | arrest, chains, chain, slavery, shackles | grey
-pipe | g:smoking-pipe | 0.4 | sherlock's pipe, tobacco | brown
-gallows | g:gibbet | 1.8 | noose, hanging | open brown
-lead pipe | g:lead-pipe | 0.4 | | grey
-guillotine | g:guillotine | 1.9 | french revolution, execution | red
-scales | g:scales | 0.8 | justice, law, balance, gavel, judge's hammer, trial | open gold
+magnifying glass | 0.6 | clue, detective, mystery, investigation
+fingerprint | 0.7 | evidence
+handcuffs | 0.35 | arrest, chains, chain, slavery, shackles
+pipe | 0.28 | sherlock's pipe, tobacco
+gallows | 1.8 | noose, hanging
+lead pipe | 0.4
+guillotine | 1.9 | french revolution, execution
+scales | 0.8 | justice, law, balance, gavel, judge's hammer, trial
 
 # Faith, magic and death
-cross | g:hasty-grave | 1 | crucifix, wooden cross, rosary | brown
-angel wings | g:angel-outfit | 1 | wings, angel, heaven | lit white
-menorah | f:menorah -0 | 0.8 | hanukkah, jewish candlestick | lit gold
-yin and yang | g:yin-yang | 0.7 | balance of nature, tao, zen | black
-peace sign | o:peace-sign | 0.7 | peace symbol | black fine
-smiley face | o:smiley | 0.7 | smiley, smile | yellow fine
-eye of horus | g:eye-of-horus | 0.6 | hieroglyphs, hieroglyph, ancient egypt, ankh | gold
-sarcophagus | g:sarcophagus | 1.1 | mummy, mummies | gold
-pharaoh | g:pharoah | 0.9 | tutankhamun, pharaoh's mask | gold
-totem pole | g:totem | 1.8 | totem | red
-crystal ball | g:crystal-ball | 0.5 | fortune teller, prophecy | lit purple
-magic wand | g:fairy-wand -3 -4 -5 -6 | 0.7 | wand, magic | lit gold
-wizard's staff | g:wizard-staff | 1.3 | staff | 45 brown
-coffin | g:coffin | 1.1 | casket, funeral | brown
+cross | 1 | crucifix, wooden cross, rosary
+angel wings | 1 | wings, angel, heaven | lit
+menorah | 0.8 | hanukkah, jewish candlestick | lit
+yin and yang | 0.7 | balance of nature, tao, zen
+peace sign | 0.7 | peace symbol
+smiley face | 0.7 | smiley, smile
+eye of horus | 0.6 | hieroglyphs, hieroglyph, ancient egypt, ankh
+sarcophagus | 1.1 | mummy, mummies
+pharaoh | 0.9 | tutankhamun, pharaoh's mask
+totem pole | 2.3 | totem
+crystal ball | 0.5 | fortune teller, prophecy | lit
+magic wand | 0.7 | wand, magic | lit
+wizard's staff | 1.3 | staff
+coffin | 1.2 | casket, funeral
 
 # Games and sport
-chess knight | g:chess-knight | 0.7 | chess, knight piece, chess king, king piece, checkmate, pawn, chess piece | black
-dice | g:rolling-dices | 0.5 | die, gambling, chance | red
-roulette wheel | o:roulette-wheel | 0.6 | roulette, casino | red fine
-playing cards | g:poker-hand | 0.6 | cards, poker, card game | red
-teddy bear | f:teddy-bear | 0.6 | teddy, toy bear | brown
-doll | f:nesting-dolls | 0.6 | russian doll, matryoshka, dolls | red
-football | g:soccer-ball | 0.4 | soccer, soccer ball, ball, rugby, rugby ball, american football | black
-cricket bat | g:cricket-bat | 0.7 | cricket game, baseball, baseball bat | brown
-tennis racket | f:tennis | 0.7 | tennis, racket | blue
-golf | g:golf-flag | 1.2 | golf course | open red
-boxing gloves | g:boxing-glove | 0.5 | boxing, boxing glove | red
-skis | g:skis | 1.1 | skiing, ski | blue
-ice skates | g:ice-skate | 0.5 | ice skating, skate | blue
-trophy | g:trophy-cup | 0.7 | cup of victory, prize, champion, medal, medals | gold
-target | g:archery-target | 0.9 | bullseye, aim | red
-diving helmet | g:diving-helmet | 0.7 | diver, deep-sea diver | gold
-
+chess knight | 0.7 | chess, knight piece, chess king, king piece, checkmate, pawn, chess piece
+dice | 0.5 | die, gambling, chance
+roulette wheel | 0.45 | roulette, casino
+playing cards | 0.6 | cards, poker, card game
+teddy bear | 0.6 | teddy, toy bear
+doll | 0.6 | russian doll, matryoshka, dolls
+football | 0.3 | soccer, soccer ball, ball, rugby, rugby ball, american football
+cricket bat | 0.7 | cricket game, baseball, baseball bat
+tennis racket | 0.7 | tennis, racket
+golf | 1.2 | golf course
+boxing gloves | 0.5 | boxing, boxing glove
+skis | 1.1 | skiing, ski
+ice skates | 0.5 | ice skating, skate
+trophy | 0.7 | cup of victory, prize, champion, medal, medals
+target | 0.9 | bullseye, aim
+diving helmet | 0.7 | diver, deep-sea diver

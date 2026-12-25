@@ -2,7 +2,7 @@
 import type { Body, Leg, Point } from './body';
 import type { Pose } from './pose';
 import { BRASS, CART, COPPER, DEEP, elbowOf, GREEN, HIDE, horseOf, IRON, legsOf, PAGE, PALE, RAFT, RIDES, SEAM, STEEL, VELVET, WOOD, type Draw } from './rides';
-import type { Paper, Pen } from './shape';
+import { dim, lit, type Paper, type Pen } from './shape';
 
 /** The leg so bent that the ankle is there, the knee to the front. */
 function step(l: Leg, to: Point, { thigh, shin }: { thigh: number; shin: number }): void {
@@ -54,11 +54,11 @@ export const seenLegs = (pose: Pose): (0 | 1)[] => (['bed', 'boat', 'sea', 'car'
 const chair: Draw = (p, b, ground) => {
   const top = -b.build.torso + 44;
   p.line(WOOD, `-84,${top - 12},8 -80,${top + 4},13 -66,-50,12 -60,30,13 -72,${ground - 4},9`);
-  p.add(WOOD, `-72,22! 60,22! 66,28 60,40! -68,40!`);
-  p.line(WOOD, `52,34,13 56,${ground - 4},9`, `-62,${ground - 74},7 54,${ground - 74},7`);
+  p.line(dim(WOOD), `-62,${ground - 74},7 54,${ground - 74},7`).line(WOOD, `52,34,13 56,${ground - 4},9`);
+  p.add(WOOD, `-72,22! 60,22! 66,28 60,40! -68,40!`).add(dim(WOOD), '-69,34! 63,34! 60,40! -68,40!');
 };
 const stool: Draw = (p, _b, ground) => {
-  p.add(VELVET, '-58,24! 50,24! 58,34 50,44! -58,44! -66,34').add(DEEP, '-54,44! 46,44! 42,54! -50,54!', `-10,50! 2,50! 6,90 2,${ground - 40}! -10,${ground - 40}! -14,90`);
+  p.add(VELVET, '-58,24! 50,24! 58,34 50,44! -58,44! -66,34').add(dim(VELVET), '-63,37! 55,37! 50,44! -58,44!').add(DEEP, '-54,44! 46,44! 42,54! -50,54!', `-10,50! 2,50! 6,90 2,${ground - 40}! -10,${ground - 40}! -14,90`);
   p.line(DEEP, `-4,${ground - 60},9 -40,${ground - 26},8 -58,${ground - 4},8`, `-4,${ground - 60},9 32,${ground - 26},8 50,${ground - 4},8`);
 };
 
@@ -70,7 +70,7 @@ const table: Draw = (p, b, ground, pose) => {
   const foot = 236 * k;
   p.add(WOOD, `${foot - 11},${top + 10}! ${foot + 11},${top + 10}! ${foot + 9},${top + 60} ${foot + 15},${top + 110} ${foot + 7},${ground - 70} ${foot + 10},${ground - 44}! ${foot - 10},${ground - 44}! ${foot - 7},${ground - 70} ${foot - 15},${top + 110} ${foot - 9},${top + 60}`);
   p.line(WOOD, `${foot},${ground - 58},12 ${foot + 30},${ground - 32},10 ${foot + 54},${ground - 5},9`, `${foot},${ground - 58},12 ${foot - 30},${ground - 32},10 ${foot - 54},${ground - 5},9`);
-  p.add(WOOD, `${from},${top}! ${to},${top}! ${to + 6},${top + 6} ${to},${top + 13}! ${from},${top + 13}! ${from - 6},${top + 6}`);
+  p.add(WOOD, `${from},${top}! ${to},${top}! ${to + 6},${top + 6} ${to},${top + 13}! ${from},${top + 13}! ${from - 6},${top + 6}`).add(dim(WOOD), `${from - 3},${top + 9}! ${to + 3},${top + 9}! ${to},${top + 14}! ${from},${top + 14}!`, `${foot + 1},${top + 14}! ${foot + 11},${top + 14}! ${foot + 9},${top + 60} ${foot + 15},${top + 110} ${foot + 7},${ground - 70} ${foot + 9},${ground - 46}! ${foot + 1},${ground - 46}! ${foot + 1},${ground - 70} ${foot + 5},${top + 110} ${foot + 1},${top + 60}`);
   if (pose.by === 'plate') {
     p.at({ x: 176 * k, y: top }, (q) => q.add(WOOD, '-30,-8! -26,-22 -8,-30 8,-22! 10,-8!').add('#4f7f4a', '4,-8! 4,-20 16,-26 30,-18 32,-8!').add('light', '-52,-10! 52,-10! 44,-2 24,1! -24,1! -44,-2'));
     p.at({ x: 262 * k, y: top }, (q) => b.build.high < 0.8 ? q.add('light', '-14,-36! 14,-36! 11,0! -11,0!') : q.add('light', '-14,-48! 14,-48! 12,-26 3,-17! 3,-4! 13,0! -13,0! -3,-4! -3,-17! -12,-26').add(VELVET, '-12,-38! 12,-38! 10,-27 0,-20 -10,-27'));
@@ -93,7 +93,7 @@ const desk: Draw = (p, b, ground) => {
   const [k, top] = [legsOf(b), elbowOf(b) + 16];
   const to = 420 * k;
   p.add(DEEP, `${DESK + 14},${top + 10}! ${DESK + 32},${top + 10}! ${DESK + 26},${ground}! ${DESK + 16},${ground}!`);
-  p.add(WOOD, `${238 * k},${top + 10}! ${to - 12},${top + 10}! ${to - 12},${ground - 12}! ${238 * k},${ground - 12}!`).add(DEEP, `${232 * k},${ground - 14}! ${to - 6},${ground - 14}! ${to - 6},${ground}! ${232 * k},${ground}!`);
+  p.add(WOOD, `${238 * k},${top + 10}! ${to - 12},${top + 10}! ${to - 12},${ground - 12}! ${238 * k},${ground - 12}!`).add(DEEP, `${232 * k},${ground - 14}! ${to - 6},${ground - 14}! ${to - 6},${ground}! ${232 * k},${ground}!`).add(dim(WOOD), `${238 * k},${top + 14}! ${to - 12},${top + 14}! ${to - 12},${top + 22}! ${238 * k},${top + 22}!`, `${to - 22},${top + 14}! ${to - 12},${top + 14}! ${to - 12},${ground - 14}! ${to - 22},${ground - 14}!`);
   p.add(WOOD, `${DESK},${top}! ${to},${top}! ${to + 7},${top + 7} ${to},${top + 15}! ${DESK},${top + 15}! ${DESK - 7},${top + 7}`);
   const deep = (ground - 26 - top - 24) / 3;
   for (const n of [0, 1, 2]) {
@@ -110,12 +110,12 @@ const armchair: { behind: Draw; over: Draw } = {
     const top = -b.build.torso;
     const to = 88 * legsOf(b);
     p.line(DEEP, `-84,${ground - 40},16 -92,${ground - 4},9`, `${to - 12},${ground - 40},16 ${to - 6},${ground - 4},9`);
-    p.add(HIDE, `-50,${ground - 40}! -96,${ground - 34}! -100,40 -110,-60 -122,${top + 50} -130,${top - 16} -120,${top - 50} -92,${top - 58} -66,${top - 38} -34,${top - 6} -22,${top + 40} -36,${top + 86} -54,${top + 120} -50,30!`);
+    p.add(HIDE, `-50,${ground - 40}! -96,${ground - 34}! -100,40 -110,-60 -122,${top + 50} -130,${top - 16} -120,${top - 50} -92,${top - 58} -66,${top - 38} -34,${top - 6} -22,${top + 40} -36,${top + 86} -54,${top + 120} -50,30!`).add(dim(HIDE), `-34,${top - 6}! -22,${top + 40} -36,${top + 86} -54,${top + 120} -50,30! -76,30! -74,${top + 110} -58,${top + 60} -52,${top + 20}`);
     p.line(SEAM, `-108,${top - 28},3 -106,${top + 40},4 -92,-40,3`);
   },
   over: (p, b, ground) => {
     const [top, to] = [elbowOf(b) + 16, 88 * legsOf(b)];
-    p.add(HIDE, `-96,${top + 34} -84,${top + 8} -40,${top + 6} ${to - 40},${top + 2} ${to - 6},${top - 8} ${to + 14},${top + 6} ${to + 12},${top + 28} ${to},${top + 40}! ${to + 1},120 ${to + 2},${ground - 30}! -96,${ground - 30}! -98,60`);
+    p.add(HIDE, `-96,${top + 34} -84,${top + 8} -40,${top + 6} ${to - 40},${top + 2} ${to - 6},${top - 8} ${to + 14},${top + 6} ${to + 12},${top + 28} ${to},${top + 40}! ${to + 1},120 ${to + 2},${ground - 30}! -96,${ground - 30}! -98,60`).add(dim(HIDE), `-90,${top + 42}! -10,${top + 38} ${to - 36},${top + 32} ${to - 22},${top + 42}! ${to - 22},${top + 58}! ${to - 40},${top + 46} -10,${top + 50} -92,${top + 54}!`, `-97,${ground - 46}! ${to + 1},${ground - 46}! ${to + 2},${ground - 30}! -96,${ground - 30}!`);
     p.line(SEAM, `-78,${top + 32},3 -10,${top + 30},4 ${to - 34},${top + 24},4 ${to - 14},${top + 6},3`, `${to - 22},${top + 40},3 ${to - 20},100,5 ${to - 18},${ground - 38},3`).dots(SEAM, 5, [to - 1, top + 14]);
   },
 };
@@ -123,14 +123,15 @@ const throne: { behind: Draw; over: Draw } = {
   behind: (p, b, ground) => {
     const top = -b.build.torso - 78 * b.build.head;
     p.add(WOOD, `-126,${ground - 20}! -126,${top}! -112,${top - 6} -90,${top - 40} -66,${top - 62}! -42,${top - 40} -20,${top - 6} -6,${top}! -6,30! -40,${ground - 20}!`);
-    p.add(VELVET, `-108,30! -108,${top + 22}! -92,${top + 2} -66,${top - 26}! -40,${top + 2} -24,${top + 22}! -24,30!`);
+    p.add(VELVET, `-108,30! -108,${top + 22}! -92,${top + 2} -66,${top - 26}! -40,${top + 2} -24,${top + 22}! -24,30!`).add(dim(VELVET), `-66,${top - 26}! -40,${top + 2} -24,${top + 22}! -24,30! -52,30! -52,${top + 30}!`);
     p.add(BRASS, `-66,${top - 108}! -53,${top - 80} -66,${top - 52}! -79,${top - 80}`).dots(BRASS, 13, [-118, top - 12]);
     p.add(VELVET, `-100,50! ${80 * legsOf(b)},50! ${80 * legsOf(b)},${ground - 30}! -100,${ground - 30}!`);
-    p.add(WOOD, `-148,${ground - 23}! ${226 * legsOf(b)},${ground - 23}! ${236 * legsOf(b)},${ground}! -160,${ground}!`);
+    p.add(WOOD, `-148,${ground - 23}! ${226 * legsOf(b)},${ground - 23}! ${236 * legsOf(b)},${ground}! -160,${ground}!`).add(dim(WOOD), `-153,${ground - 12}! ${231 * legsOf(b)},${ground - 12}! ${236 * legsOf(b)},${ground}! -160,${ground}!`);
   },
   over: (p, b, ground) => {
     const [top, to] = [elbowOf(b) + 15, 90 * legsOf(b)];
     p.open(WOOD, `-112,${top}! ${to},${top}! ${to + 4},${top + 8} ${to},${top + 16}! ${to - 14},${top + 18}! ${to - 14},26! ${to},30! ${to},${ground - 23}! -112,${ground - 23}!`, `-92,${top + 18}! ${to - 30},${top + 18}! ${to - 30},26! -92,26!`, `-90,${ground - 42}! -90,140 -58,84 -11,60! ${to - 58},84 ${to - 22},140 ${to - 22},${ground - 42}!`);
+    p.add(dim(WOOD), `${to - 12},44! ${to},44! ${to},${ground - 24}! ${to - 12},${ground - 24}!`, `${to - 12},${top + 18}! ${to - 5},${top + 18}! ${to - 5},28! ${to - 12},26!`);
     p.line(BRASS, `-108,36,7 ${to - 4},36,7`).dots(BRASS, 14, [to + 2, top + 7]);
   },
 };
@@ -144,18 +145,18 @@ const bed: { behind: Draw; over: Draw } = {
     const [from, to] = bedOf(b);
     const flat = pose.lean! < -80;
     const soft = flat ? 32 : 22;
-    p.add(WOOD, `${from - 16},-136! ${from - 21},-152 ${from - 8},-166 ${from + 5},-152 ${from},-136! ${from},${ground}! ${from - 16},${ground}!`, `${to},-42! ${to - 5},-56 ${to + 7},-68 ${to + 19},-56 ${to + 14},-42! ${to + 14},${ground}! ${to},${ground}!`, `${from - 4},54! ${to + 4},54! ${to + 4},78! ${from - 4},78!`);
+    p.add(WOOD, `${from - 16},-136! ${from - 21},-152 ${from - 8},-166 ${from + 5},-152 ${from},-136! ${from},${ground}! ${from - 16},${ground}!`, `${to},-42! ${to - 5},-56 ${to + 7},-68 ${to + 19},-56 ${to + 14},-42! ${to + 14},${ground}! ${to},${ground}!`, `${from - 4},54! ${to + 4},54! ${to + 4},78! ${from - 4},78!`).add(dim(WOOD), `${from},68! ${to},68! ${to},78! ${from},78!`, `${from - 6},-132! ${from},-134! ${from},${ground}! ${from - 6},${ground}!`, `${to + 8},-38! ${to + 14},-40! ${to + 14},${ground}! ${to + 8},${ground}!`);
     p.add('light', `${from},${soft}! ${to},${soft}! ${to},57! ${from},57!`);
     if (flat) p.add('light', `${from + 2},36! ${from + 2},6 ${from + 22},-8 ${from + 60},4 ${from + 104},4 ${from + 126},36!`).line('second', `${from + 10},36,3 ${from + 70},33,3 ${from + 124},36,3`);
-    else p.add('light', `${from + 2},22! ${from + 4},-40 ${from + 30},-92 ${from + 62},-86 ${from + 96},-10 ${from + 104},22!`);
+    else p.add('light', `${from + 2},22! ${from + 4},-40 ${from + 30},-92 ${from + 62},-86 ${from + 96},-10 ${from + 104},22!`).add('light-', `${from + 62},-86! ${from + 96},-10 ${from + 104},22! ${from + 60},22! ${from + 70},-20`, `${from},40! ${to},40! ${to},57! ${from},57!`);
   },
   over: (p, b, _ground, pose) => {
     const [, to] = bedOf(b);
     if (pose.lean! < -80) {
       const up = -b.build.torso + 66;
       p.add('second', `${up + 6},40! ${up - 4},-10 ${up + 6},-60! ${up + 50},-64 -40,-54 40,-48 ${to - 70},-38 ${to - 40},-62 ${to - 14},-66 ${to - 2},-30! ${to + 2},52! 60,58 ${up + 20},54!`);
-      p.add('light', `${up + 10},48! ${up - 12},-8 ${up + 2},-62! ${up + 26},-65! ${up + 20},-10 ${up + 36},53!`).fold('main', `-10,-46,2 14,0,4 8,54,6`, `${to - 96},-36,2 ${to - 72},4,4 ${to - 80},52,7`);
-    } else p.add('second', `-46,24! -30,-26 20,-40 110,-42 ${to - 40},-36 ${to - 14},-52 ${to},-20! ${to + 2},48! 100,54 -44,50!`).add('light', '-50,34! -34,-30 -8,-42! 10,-40! -10,-20 -22,38!').fold('main', `40,-34,2 60,0,4 56,50,6`, `150,-36,2 176,0,4 168,52,7`);
+      p.add('light', `${up + 10},48! ${up - 12},-8 ${up + 2},-62! ${up + 26},-65! ${up + 20},-10 ${up + 36},53!`).add('second-', `${to - 66},-40! ${to - 40},-62 ${to - 14},-66 ${to - 2},-30! ${to + 2},52! ${to - 50},55! ${to - 40},10`).fold('second-', `-10,-46,2 14,0,7 8,54,10`, `${to - 130},-42,2 ${to - 106},4,7 ${to - 114},54,10`);
+    } else p.add('second', `-46,24! -30,-26 20,-40 110,-42 ${to - 40},-36 ${to - 14},-52 ${to},-20! ${to + 2},48! 100,54 -44,50!`).add('light', '-50,34! -34,-30 -8,-42! 10,-40! -10,-20 -22,38!').add('second-', `${to - 62},-38! ${to - 40},-36 ${to - 14},-52 ${to},-20! ${to + 2},48! ${to - 46},51! ${to - 36},10`).fold('second-', `40,-34,2 60,0,7 56,50,10`, `120,-38,2 146,0,7 138,52,10`);
   },
 };
 
@@ -168,7 +169,7 @@ const bedside: Draw = (p, b, ground) => {
   p.add(WOOD, `${from - 14},${ground}! ${from - 14},-128! ${from - 20},-144 ${from - 6},-158 ${from + 8},-144 ${from + 2},-128! ${from + 2},${ground}!`, `${to - 18},60! ${to - 2},60! ${to - 4},${ground}! ${to - 14},${ground}!`, `${from},60! ${to},60! ${to},82! ${from},82!`);
   p.add('light', `${from + 2},26! ${to - 6},26! ${to + 2},34 ${to},62! ${from + 2},62!`);
   p.add('light', `${from + 4},28! ${from + 4},-6 ${from + 18},-40 ${from + 58},-46 ${from + 92},-28 ${from + 108},28!`).line('second', `${from + 22},-22,2 ${from + 34},6,4 ${from + 30},24,2`, `${from + 60},-30,2 ${from + 70},-4,4 ${from + 88},20,2`);
-  p.add(QUILT, `${from + 92},24! ${from + 120},12 ${from + 200},18 ${to - 20},20! ${to + 6},28 ${to + 4},96! ${(from + to) / 2 + 60},106 ${from + 104},98!`).add('light', `${from + 84},24! ${from + 104},8 ${from + 132},14! ${from + 142},50 ${from + 138},100! ${from + 100},97! ${from + 96},50`);
+  p.add(QUILT, `${from + 92},24! ${from + 120},12 ${from + 200},18 ${to - 20},20! ${to + 6},28 ${to + 4},96! ${(from + to) / 2 + 60},106 ${from + 104},98!`).add('light', `${from + 84},24! ${from + 104},8 ${from + 132},14! ${from + 142},50 ${from + 138},100! ${from + 100},97! ${from + 96},50`).add(dim(QUILT), `${from + 140},84! ${(from + to) / 2 + 60},90 ${to + 4},80! ${to + 4},96! ${(from + to) / 2 + 60},106 ${from + 138},100!`);
   p.fold(QUILT_DARK, `${from + 200},26,2 ${from + 214},62,4 ${from + 206},100,6`, `${from + 290},26,2 ${from + 280},62,4 ${from + 292},102,6`);
 };
 
@@ -177,7 +178,7 @@ const bench: Draw = (p, b, ground) => {
   const [k, top] = [legsOf(b), -b.build.torso + 66];
   const [from, to] = [-262 * k, 104 * k];
   for (const x of [from + 34, to - 34]) p.line(IRON, `${x - 14},${top - 14},8 ${x - 10},20,9 ${x - 22},${ground - 40},9 ${x - 34},${ground - 5},10`, `${x - 10},38,9 ${x + 12},60,9 ${x + 14},${ground - 40},9 ${x + 26},${ground - 5},10`, `${x - 20},${ground - 50},6 ${x + 14},${ground - 50},6`);
-  for (const [y, h] of [[top - 6, 24], [top + 30, 24], [top + 66, 24]]) p.add(GREEN, `${from},${y}! ${to},${y}! ${to + 3},${y + h / 2} ${to},${y + h}! ${from},${y + h}! ${from - 3},${y + h / 2}`);
+  for (const [y, h] of [[top - 6, 24], [top + 30, 24], [top + 66, 24]]) p.add(GREEN, `${from},${y}! ${to},${y}! ${to + 3},${y + h / 2} ${to},${y + h}! ${from},${y + h}! ${from - 3},${y + h / 2}`).add(dim(GREEN), `${from - 2},${y + h - 7}! ${to + 2},${y + h - 7}! ${to},${y + h}! ${from},${y + h}!`);
   p.add(GREEN, `${from - 6},22! ${to + 6},22! ${to + 10},29 ${to + 6},36! ${from - 6},36! ${from - 10},29`);
 };
 
@@ -194,7 +195,7 @@ const bath: { behind: Draw; over: Draw } = {
     q.add(BRASS, '-150,52! -112,60! -118,84 -100,100 -104,112! -146,112! -158,100 -148,80', '262,52! 224,60! 230,84 214,100 218,112! 258,112! 270,100 260,80');
     q.add(FROTH, '-92,-70! -96,-92 -80,-108 -58,-102 -40,-120 -14,-116 -2,-98 18,-112 46,-108 58,-94 78,-106 104,-104 118,-90 144,-108 176,-102 190,-88 216,-104 244,-98 262,-70!').dots(FROTH, 9, [20, -138], [208, -128]).dots(FROTH, 6, [40, -154], [-28, -144], [226, -146]);
     q.line(SHADE, '-70,-90,2 -56,-86,3 -44,-94,2', '20,-94,2 36,-90,3 50,-96,2', '148,-92,2 162,-86,3 178,-92,2', '92,-88,2 104,-86,3 112,-88,2');
-    q.add(TUB, '-226,-112! -150,-82 -60,-72 100,-72 326,-86! 318,-20 290,32 244,62 180,72! -80,72! -150,58 -200,10 -222,-50').line('light', '-232,-120,16 -150,-88,15 -60,-77,15 100,-77,15 332,-92,16').line(SHADE, '-186,-28,3 -160,18,5 -118,44,3');
+    q.add(TUB, '-226,-112! -150,-82 -60,-72 100,-72 326,-86! 318,-20 290,32 244,62 180,72! -80,72! -150,58 -200,10 -222,-50').add(dim(TUB), '326,-86! 318,-20 290,32 244,62 180,72! -80,72! -150,58 -186,24! -120,40 -40,46 120,44 200,20 244,-24 258,-80!').line('light', '-232,-120,16 -150,-88,15 -60,-77,15 100,-77,15 332,-92,16').line(SHADE, '-186,-28,3 -160,18,5 -118,44,3');
   }),
 };
 
@@ -235,12 +236,12 @@ const cello: Draw = (p, b, ground) => p.at({ x: CELLO.x * legsOf(b), y: ground -
 
 const pot: Draw = (p, b) => p.at({ x: b.far.wrist[0] - 4, y: b.far.wrist[1] + 116 }, (q) => {
   q.add('light', '-26,-86! -34,-108 -20,-126 -28,-150! -10,-128 -22,-108 -14,-86!', '30,-86! 22,-106 34,-122 28,-142! 44,-120 32,-104 40,-86!');
-  q.add(COPPER, '-56,-64! 56,-64! 54,-18 40,0! -40,0! -54,-18').add(COPPER, '-76,-52! -56,-54! -56,-44! -76,-42!', '56,-54! 76,-52! 76,-42! 56,-44!').add(STEEL, '-60,-70! 60,-70! 60,-60! -60,-60!');
+  q.add(COPPER, '-56,-64! 56,-64! 54,-18 40,0! -40,0! -54,-18').add(COPPER, '-76,-52! -56,-54! -56,-44! -76,-42!', '56,-54! 76,-52! 76,-42! 56,-44!').add(dim(COPPER), '22,-60! 56,-60! 54,-18 40,0! 4,0! 22,-20').add(STEEL, '-60,-70! 60,-70! 60,-60! -60,-60!');
 });
 const stove: Draw = (p, b, ground) => {
   const [x, y] = [b.far.wrist[0] - 4, b.far.wrist[1] + 116];
   p.add(IRON, `${x + 70},${y + 4}! ${x + 70},${y - 190}! ${x + 94},${y - 190}! ${x + 94},${y + 4}!`, `${x + 64},${y - 176}! ${x + 100},${y - 176}! ${x + 100},${y - 164}! ${x + 64},${y - 164}!`);
-  p.add(IRON, `${x - 88},${y}! ${x + 112},${y}! ${x + 116},${y + 14}! ${x - 92},${y + 14}!`, `${x - 80},${y + 10}! ${x + 104},${y + 10}! ${x + 104},${ground - 34}! ${x - 80},${ground - 34}!`, `${x - 80},${ground - 40}! ${x - 52},${ground - 40}! ${x - 66},${ground - 20} ${x - 72},${ground}! ${x - 92},${ground}! ${x - 82},${ground - 20}`, `${x + 104},${ground - 40}! ${x + 76},${ground - 40}! ${x + 90},${ground - 20} ${x + 96},${ground}! ${x + 116},${ground}! ${x + 106},${ground - 20}`);
+  p.add(IRON, `${x - 88},${y}! ${x + 112},${y}! ${x + 116},${y + 14}! ${x - 92},${y + 14}!`, `${x - 80},${y + 10}! ${x + 104},${y + 10}! ${x + 104},${ground - 34}! ${x - 80},${ground - 34}!`, `${x - 80},${ground - 40}! ${x - 52},${ground - 40}! ${x - 66},${ground - 20} ${x - 72},${ground}! ${x - 92},${ground}! ${x - 82},${ground - 20}`, `${x + 104},${ground - 40}! ${x + 76},${ground - 40}! ${x + 90},${ground - 20} ${x + 96},${ground}! ${x + 116},${ground}! ${x + 106},${ground - 20}`).add(dim(IRON), `${x + 92},${y + 14}! ${x + 104},${y + 14}! ${x + 104},${ground - 36}! ${x + 92},${ground - 36}!`, `${x - 80},${y + 14}! ${x + 104},${y + 14}! ${x + 104},${y + 22}! ${x - 80},${y + 22}!`, `${x + 86},${y - 162}! ${x + 94},${y - 162}! ${x + 94},${y}! ${x + 86},${y}!`);
   p.line(BRASS, `${x - 84},${y + 30},6 ${x + 108},${y + 30},6`);
   p.open(BRASS, `${x - 62},${y + 50}! ${x + 24},${y + 50}! ${x + 24},${ground - 52}! ${x - 62},${ground - 52}!`, `${x - 58},${y + 54}! ${x + 20},${y + 54}! ${x + 20},${ground - 56}! ${x - 58},${ground - 56}!`);
   p.add('#e07a2c', `${x + 44},${y + 58}! ${x + 88},${y + 58}! ${x + 88},${y + 96}! ${x + 44},${y + 96}!`).add(BRASS, `${x + 52},${y + 96}! ${x + 54},${y + 80} ${x + 62},${y + 68}! ${x + 68},${y + 82} ${x + 76},${y + 74}! ${x + 80},${y + 96}!`).line(BRASS, `${x - 36},${y + 72},6 ${x - 2},${y + 72},6`);
@@ -251,6 +252,7 @@ const piano: Draw = (p, b, ground) => p.at({ x: 118 * legsOf(b), y: elbowOf(b) +
   // The lid stands open, as one sees it from the hall.
   q.add(DEEP, '64,2! 70,-196! 120,-196 156,-150 206,-128 262,-124 304,-96 312,-60 306,2!', '-6,8! 0,2! 48,2! 50,-14! 292,-14! 314,-4 318,20 306,42! 0,42! -6,34!');
   q.add(DEEP, `18,36! 38,36! 34,${low - 14}! 22,${low - 14}!`, `256,36! 278,36! 272,${low - 14}! 262,${low - 14}!`, `92,36! 100,36! 100,${low - 26}! 92,${low - 26}!`, `112,36! 120,36! 120,${low - 26}! 112,${low - 26}!`).line(DEEP, `74,${low - 20},7 124,${low - 24},9`);
+  q.add(lit(DEEP), '76,-4! 82,-182! 118,-182 150,-138 202,-114 260,-111 294,-88 300,-58 295,-4!').add(dim(DEEP), '-2,32! 310,32! 306,42! 0,42!');
   q.add(PAGE, '58,-15! 34,-94! 52,-98! 76,-15!', '-10,0! 46,0! 46,11! -10,11!');
   q.line(BRASS, '196,-14,6 176,-124,5', '60,2,3 300,2,3').dots(BRASS, 8, [28, low - 8], [267, low - 8]);
 });

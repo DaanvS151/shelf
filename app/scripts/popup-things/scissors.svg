@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 820"><!-- paper: ours --><g transform="translate(240 410) rotate(-180) translate(-240 -410)">
+  <path transform="rotate(180 240 410) translate(240 430) scale(-1 1) rotate(11)" fill="#87919a" d="M-24 60 L-30 -60 C-32 -200 -20 -330 -2 -420 C16 -330 26 -180 26 -40 L22 60Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(-1 1) rotate(11)" fill="#aab2b7" d="M-2 -420 C16 -330 26 -180 26 -40 L22 60 L4 60 C6 -100 6 -280 -2 -420Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(-1 1) rotate(11) scale(-1 1)" fill="#a8322d" fill-rule="evenodd" d="M-26 40 L24 40 C30 70 40 90 62 104 C120 140 130 260 80 330 C40 384 -40 380 -62 320 C-80 262 -40 200 -34 140 C-30 110 -26 80 -26 40Z M12 158 C-6 170 -24 240 -26 280 C-26 330 26 336 48 300 C78 250 74 180 46 160 C34 152 22 152 12 158Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(-1 1) rotate(11) scale(-1 1)" fill="#d8786a" d="M66 122 C116 160 118 256 74 318 C64 330 52 338 42 342 C96 290 104 190 60 134Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(-1 1) rotate(11) scale(-1 1)" fill="#d8786a" d="M-14 60 C-14 110 -18 150 -30 190 C-22 180 -10 160 0 150 C6 120 4 90 2 60Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(1 1) rotate(11)" fill="#aab2b7" d="M-24 60 L-30 -60 C-32 -200 -20 -330 -2 -420 C16 -330 26 -180 26 -40 L22 60Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(1 1) rotate(11)" fill="#cfd4d4" d="M-2 -420 C16 -330 26 -180 26 -40 L22 60 L4 60 C6 -100 6 -280 -2 -420Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(1 1) rotate(11) scale(-1 1)" fill="#a8322d" fill-rule="evenodd" d="M-26 40 L24 40 C30 70 40 90 62 104 C120 140 130 260 80 330 C40 384 -40 380 -62 320 C-80 262 -40 200 -34 140 C-30 110 -26 80 -26 40Z M12 158 C-6 170 -24 240 -26 280 C-26 330 26 336 48 300 C78 250 74 180 46 160 C34 152 22 152 12 158Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(1 1) rotate(11) scale(-1 1)" fill="#d8786a" d="M66 122 C116 160 118 256 74 318 C64 330 52 338 42 342 C96 290 104 190 60 134Z"/>
+  <path transform="rotate(180 240 410) translate(240 430) scale(1 1) rotate(11) scale(-1 1)" fill="#d8786a" d="M-14 60 C-14 110 -18 150 -30 190 C-22 180 -10 160 0 150 C6 120 4 90 2 60Z"/>
+  <circle transform="rotate(180 240 410)" fill="#5c656f" cx="240" cy="452" r="25"/>
+  <circle transform="rotate(180 240 410)" fill="#dba93f" cx="240" cy="452" r="18"/>
+  <path transform="rotate(180 240 410)" fill="#93661f" d="M227 446 L253 452 L253 459 L227 453Z"/>
+</g></svg>

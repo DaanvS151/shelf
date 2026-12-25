@@ -52,15 +52,7 @@ A line for everybody, or the tests fail.
 
 The clip of `ramotswe` may only be passed on under CC BY-SA 4.0 too. Whoever passes on Shelf leaves this table in.
 
-## The things in the pop-up books
+## The pop-up books
 
-The animals, ships, houses and everything else that stands up out of the pages are cut from two free sets;
-`app/scripts/popup-kit.txt` lists which drawing became what.
-
-- Icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and its other contributors,
-  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed: cut as two layers of paper and coloured, and
-  some turned, mirrored or without a part.
-- [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (high contrast) by Microsoft, MIT. Changed in the same way.
-
-What neither had is in `app/scripts/popup-things`, drawn by us or made from one of the two; each file says which. All
-names and both licences are in `app/public/licences/popup-things.txt`.
+Everything that stands up out of the pages is ours: the things (`app/scripts/popup-things`), the people
+(`app/src/popup/figure`) and the places (`app/src/popup/places`). No credit is needed for them.

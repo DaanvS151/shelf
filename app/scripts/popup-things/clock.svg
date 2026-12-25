@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600"><!-- paper: ours -->
+  <path fill="#93661f" d="M118 508 L160 530 L122 598 C112 606 92 600 92 586Z"/>
+  <rect transform="rotate(-36 132 132)" fill="#93661f" x="124" y="150" width="16" height="40"/>
+  <path transform="translate(480 0) scale(-1 1)" fill="#93661f" d="M118 508 L160 530 L122 598 C112 606 92 600 92 586Z"/>
+  <rect transform="translate(480 0) scale(-1 1) rotate(-36 132 132)" fill="#93661f" x="124" y="150" width="16" height="40"/>
+  <path transform="rotate(-36 132 132)" fill="#c08d2e" d="M52 158 C52 96 84 64 132 64 C180 64 212 96 212 158Z"/>
+  <path transform="translate(480 0) scale(-1 1) rotate(-36 132 132)" fill="#c08d2e" d="M52 158 C52 96 84 64 132 64 C180 64 212 96 212 158Z"/>
+  <rect fill="#c08d2e" x="232" y="60" width="16" height="100" rx="4"/>
+  <path fill="none" stroke="#c08d2e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M190 60 C196 6 284 6 290 60"/>
+  <circle fill="#7a2224" cx="243" cy="354" r="206"/>
+  <circle fill="#a8322d" cx="240" cy="350" r="206"/>
+  <circle fill="#7a2224" cx="240" cy="350" r="158"/>
+  <circle fill="#dcc596" cx="240" cy="350" r="150"/>
+  <circle fill="#f8efdb" cx="240" cy="353" r="145"/>
+  <circle fill="#dcc596" cx="240" cy="350" r="86"/>
+  <circle fill="#efe0bf" cx="240" cy="350" r="78"/>
+  <rect transform="rotate(0 240 350)" fill="#2b2530" x="233" y="216" width="14" height="36" rx="2"/>
+  <rect transform="rotate(30 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(60 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(90 240 350)" fill="#2b2530" x="233" y="216" width="14" height="36" rx="2"/>
+  <rect transform="rotate(120 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(150 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(180 240 350)" fill="#2b2530" x="233" y="216" width="14" height="36" rx="2"/>
+  <rect transform="rotate(210 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(240 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(270 240 350)" fill="#2b2530" x="233" y="216" width="14" height="36" rx="2"/>
+  <rect transform="rotate(300 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <rect transform="rotate(330 240 350)" fill="#2b2530" x="235.5" y="218" width="10" height="22" rx="2"/>
+  <path transform="rotate(-55 240 350)" fill="#2b2530" d="M234 368 L234 304 C216 296 224 276 240 254 C256 276 264 296 246 304 L246 368Z"/>
+  <path transform="rotate(58 240 350)" fill="#2b2530" d="M234 374 L235 266 C223 260 230 244 240 218 C250 244 257 260 245 266 L246 374Z"/>
+  <rect transform="rotate(-36 132 132)" fill="#93661f" x="46" y="152" width="172" height="14" rx="6"/>
+  <circle transform="rotate(-36 132 132)" fill="#93661f" cx="132" cy="58" r="12"/>
+  <rect transform="translate(480 0) scale(-1 1) rotate(-36 132 132)" fill="#93661f" x="46" y="152" width="172" height="14" rx="6"/>
+  <circle transform="translate(480 0) scale(-1 1) rotate(-36 132 132)" fill="#93661f" cx="132" cy="58" r="12"/>
+  <rect fill="#93661f" x="204" y="78" width="72" height="28" rx="10"/>
+  <path transform="rotate(-36 132 132)" fill="#eecb78" d="M70 146 C72 108 96 82 128 80 C104 96 92 118 90 146Z"/>
+  <path transform="translate(480 0) scale(-1 1) rotate(-36 132 132)" fill="#eecb78" d="M70 146 C72 108 96 82 128 80 C104 96 92 118 90 146Z"/>
+  <circle fill="#c08d2e" cx="240" cy="350" r="13"/>
+  <path fill="#d8786a" d="M174.3 169.6 156 177.3 138.6 187 122.3 198.3 107.2 211.3 93.6 225.8 81.5 241.6 71.2 258.6 62.6 276.5 56 295.3 51.3 314.6 48.6 334.3 48 354.2 49.5 374 53 393.6 58.5 412.7 66 431.1 76.9 426.1 69.9 408.8 64.7 390.9 61.4 372.5 60 353.9 60.6 335.3 63.1 316.8 67.5 298.7 73.7 281.1 81.7 264.3 91.4 248.4 102.7 233.5 115.5 220 129.6 207.8 144.9 197.1 161.3 188.1 178.4 180.9Z"/>
+</svg>

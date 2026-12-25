@@ -37,6 +37,10 @@ COLOURS = (
     *("black", "grey", "white"),
 )
 SKINS = ("light", "brown", "dark")
+FEELS = (
+    *("glad", "sad", "afraid", "angry", "asleep", "stern", "amazed", "laughing", "shouting"),
+    "crying",
+)
 TIMES = ("dawn", "day", "dusk", "night")
 WEATHERS = ("clear", "cloudy", "rain", "snow", "fog", "wind", "storm")
 
@@ -48,33 +52,32 @@ SHORTEST, LONGEST = 40, 240  # characters
 
 EXAMPLE = """\
 {"openings": [
-{"place": "inn", "time": "dusk", "weather": "wind",
-"things": [{"what": "treasure chest", "at": "right", "colour": "brown"}],
-"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
-"does": "listening", "looks": ["blond hair", "tousled hair", "waistcoat"]},
-{"who": "the old sailor", "what": "old man", "at": "right", "colour": "blue", "skin": "light", \
-"does": "drinking", "holds": "glass", "looks": ["grey hair", "ponytail", "stout", "coat"]}],
-"say": "An old sailor has come to stay at the inn where Jim Hawkins lives. He gives Jim fourpence \
-a month to watch out for a man with one leg, and before long Jim is dreaming about that man."},
+{"place": "coast", "time": "dawn", "weather": "wind",
+"things": [{"what": "sailing boat", "at": "left", "far": true}],
+"people": [{"who": "the old sailor", "what": "old man", "at": "left", "colour": "blue", \
+"skin": "light", \
+"does": "looking out", "holds": "telescope", "looks": ["coat", "tricorne", "ponytail", "grey \
+hair", "stout"]}, {"who": "Jim", "what": "boy", "at": "right", "colour": "green", "skin": \
+"light", "does": "listening", "looks": ["short hair", "blond hair", "waistcoat"]}],
+"say": "The old sailor at the inn stands on the cliffs all day with a telescope. If a man with one \
+leg ever comes by, Jim Hawkins is to tell him at once."},
 {"place": "harbour", "time": "day", "weather": "clear",
-"things": [{"what": "tall ship", "at": "right", "colour": "brown"}, \
-{"what": "parrot", "at": "middle", "colour": "green"}],
-"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
-"does": "walking", "holds": "map", "looks": ["blond hair", "tousled hair", "waistcoat"]},
-{"who": "Long John Silver", "what": "cook", "at": "right", "colour": "red", "skin": "light", \
-"does": "waving", "holds": "crutch", "looks": ["brown hair", "wooden leg", "tricorne", "coat"]}],
-"say": "When the old sailor dies, there's a treasure map at the bottom of his chest. A ship is \
-hired to go and look, and everybody on board gets on well with the cook, Long John Silver, who has \
-one leg."},
-{"place": "sea", "time": "night", "weather": "clear",
-"things": [{"what": "barrel", "at": "left", "colour": "brown"}],
-"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", \
-"does": "crouching", "holds": "apple", "looks": ["blond hair", "tousled hair", "waistcoat"]},
-{"who": "Long John Silver", "what": "cook", "at": "right", "colour": "red", "skin": "light", \
-"does": "sitting on the ground", "looks": ["brown hair", "wooden leg", "tricorne", "coat"]}],
-"say": "The evening before they reach the island, Jim climbs right into the apple barrel to get at \
-the last apple. He's still in there when Silver sits down against it and begins to talk about \
-killing the captain."}
+"things": [{"what": "parrot", "at": "right"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", "does": \
+"walking", "holds": "map", "looks": ["short hair", "blond hair", "waistcoat"]}, {"who": "Long \
+John Silver", "what": "sailor", "at": "right", "colour": "purple", "skin": "light", "does": \
+"talking", "feels": "laughing", "holds": "crutch", "looks": ["wooden leg", "tricorne", "tall", \
+"blond hair", "coat"]}],
+"say": "He dies and leaves a treasure map. The cook on the ship that sails to look for it has one \
+leg, but Long John Silver is so clean and friendly that it can't be him."},
+{"place": "island", "time": "dusk", "weather": "clear",
+"things": [{"what": "goat", "at": "right"}],
+"people": [{"who": "Jim", "what": "boy", "at": "left", "colour": "green", "skin": "light", "does": \
+"frightened", "looks": ["short hair", "blond hair", "waistcoat"]}, {"who": "Ben Gunn", "what": \
+"old man", "at": "middle", "colour": "brown", "skin": "light", "does": "kneeling", "feels": \
+"glad", "looks": ["rags", "long beard", "white hair", "tousled hair", "barefoot"]}],
+"say": "On the island somebody in rags comes out from behind the trees. He's been alone there for \
+three years, and asks Jim if he happens to have a piece of cheese on him."}
 ]}"""
 
 QUESTION = (
@@ -117,7 +120,9 @@ tells you nothing either, answer {{"openings": []}}.
 
 "time" is dawn, day, dusk or night. "weather" is clear, cloudy, rain, snow, fog, wind or storm. \
 Both are as they are in the book, as far as it says. The three scenes have to look different from \
-each other: each in another place, or at the least at another time of day.
+each other: each in another place, or at the least at another time of day. Not everything happens \
+on a clear day. At dusk and at night a lantern, candle, torch, campfire or street lamp lights the \
+people beside it, also when somebody holds it, and that is the loveliest light there is here.
 
 "things" are one to three things that belong to this very scene. They stand, lie, fly or grow \
 there as they really are: no signs or symbols, no part of a body, not what stands in such a place \
@@ -135,6 +140,8 @@ more. One of these: {people}
 In each scene somebody does something else. Whoever is at a table, in bed, in a boat, driving \
 or riding brings the table, the bed, the boat, the car or the horse along. "driving" is in a car \
 of today, "driving an old car" in one from before 1950.
+- "feels": what their face says: glad, sad, afraid, angry, asleep, stern, amazed, laughing, \
+shouting or crying. Leave it out when it goes without saying.
 - "holds": what is in their hand, if there is anything: {holds}. A small thing from the other list \
 can be carried too.
 - "looks": two to five words by which they are known, as in the book: hair, beard, glasses, hat, \
@@ -147,11 +154,13 @@ several people at once, and have no "does" or "holds". Take the crowd whose clot
 "at" is left, middle or right. Two who talk or fight stand left and right: they look at each \
 other. "colour" is what a thing is painted in or what somebody wears: red, orange, gold, yellow, \
 green, teal, blue, purple, pink, brown, black, grey or white. People in one scene have different \
-colours.
+colours. "far": true puts somebody or something further off, small, at the back: whoever is seen \
+from a distance, or watches unnoticed. Rarely needed.
 
 # What stands underneath
 
-"say" is what is told there: 90 to 210 characters, in the present tense. Tell it as a friend does \
+"say" is what is told there: 90 to 190 characters, in the present tense, and one moment, not \
+a summary. Tell it as a friend does \
 who has read the book, loves telling, and has it open on their knee.
 
 - The three are one story. The second goes on where the first stopped, and the third makes it \
@@ -227,6 +236,7 @@ class Thing(BaseModel):
     what: str
     at: Side = None
     colour: Colour = None
+    far: Annotated[bool, BeforeValidator(lambda told: told is True)] = False
 
 
 def _list(told: Any) -> list[Any]:
@@ -245,6 +255,7 @@ class Someone(Thing):
     skin: Annotated[str | None, _one_of(SKINS)] = None
     who: str | None = None
     does: Annotated[str | None, _one_of(WORDS["does"])] = None
+    feels: Annotated[str | None, _one_of(FEELS)] = None
     holds: Annotated[
         str | None, BeforeValidator(lambda word: _find(word, (*WORDS["holds"], *WORDS["things"])))
     ] = None

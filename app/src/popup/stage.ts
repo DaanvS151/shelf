@@ -8,6 +8,7 @@ import { cut, type Ring } from './cut';
 import { dice } from './draw';
 import { Fall } from './falls';
 import { fold, openness, type Fold } from './fold';
+import { painted } from './ground';
 import { ATTRIBUTES, cornerOf, grainOf, MOST_PARTS, MOST_SHEETS, nothingYet, paper, shade, type Now } from './paper';
 import type { Card, Layer, Scene } from './scene';
 
@@ -72,6 +73,54 @@ function haloOf(): Texture {
   return (halo = new CanvasTexture(canvas));
 }
 
+/** A table of old boards, as far as the lamp reaches: white where the light falls, so that the evening can give it its colour. */
+let boards: Texture | undefined;
+function tableOf(): Texture {
+  if (boards) return boards;
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const pen = canvas.getContext('2d')!;
+  const d = dice('table');
+  pen.lineCap = 'round';
+  const high = size / 11;
+  for (let row = 0; row < 11; row++) {
+    const y = row * high;
+    const v = 176 + d() * 44;
+    pen.fillStyle = `rgb(${v},${v * 0.98},${v * 0.95})`;
+    pen.fillRect(0, y, size, high);
+    // The grain runs along, and round a knot here and there.
+    const knot = [d() * size, y + high * (0.3 + d() * 0.4), 26 + d() * 40];
+    for (let n = 0; n < 34; n++) {
+      const at = y + 2 + d() * (high - 4);
+      pen.strokeStyle = d() < 0.62 ? `rgba(40,26,24,${0.05 + d() * 0.13})` : `rgba(255,248,235,${0.05 + d() * 0.1})`;
+      pen.lineWidth = 0.6 + d() * 1.5;
+      pen.beginPath();
+      for (let x = -10; x <= size + 10; x += 22) {
+        const near = Math.exp(-(((x - knot[0]) / knot[2]) ** 2)) * 13 * Math.sign(at - knot[1]);
+        const up = Math.min(y + high - 1, Math.max(y + 1, at + near + Math.sin(x * 0.008 + n) * 2.2));
+        if (x < 0) pen.moveTo(x, up);
+        else pen.lineTo(x, up);
+      }
+      pen.stroke();
+    }
+    pen.fillStyle = 'rgba(16,10,14,0.6)';
+    pen.fillRect(0, y, size, 2.2);
+    pen.fillStyle = 'rgba(255,248,235,0.16)';
+    pen.fillRect(0, y + 2.2, size, 1.4);
+  }
+  // Only as far as the light goes.
+  pen.globalCompositeOperation = 'destination-in';
+  const ring = pen.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [at, a] of [[0, 1], [0.18, 0.86], [0.36, 0.5], [0.6, 0.17], [0.82, 0.04], [1, 0]]) ring.addColorStop(at, `rgba(0,0,0,${a})`);
+  pen.fillStyle = ring;
+  pen.fillRect(0, 0, size, size);
+  boards = new CanvasTexture(canvas);
+  boards.colorSpace = SRGBColorSpace;
+  boards.anisotropy = 8;
+  return boards;
+}
+
 export class Stage {
   readonly renderer: WebGLRenderer;
   private readonly world = new World();
@@ -79,6 +128,8 @@ export class Stage {
   private readonly key = new DirectionalLight('#fff', 3);
   private readonly sky = new HemisphereLight('#fff', '#888', 1);
   private readonly fire = new PointLight('#ffb060', 0, 3, 1.6);
+  /** From behind, as if through the paper: it runs along every cut edge. */
+  private readonly rim = new DirectionalLight('#fff', 1);
   private readonly spreads: Spread[] = [];
   private readonly front = new Group();
   private readonly spine: Mesh;
@@ -95,8 +146,8 @@ export class Stage {
   private told = 0;
   private speed = 0;
   private finger?: { x: number; y: number; at: number; pitch: number; way?: 'turn' | 'look'; when: number; moved: number };
-  private pitch = 0.5;
-  private pitchGoal = 0.5;
+  private pitch = 0.38;
+  private pitchGoal = 0.38;
   private readonly tilt = { yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0, base: undefined as [number, number] | undefined };
   private size = { width: 1, height: 1, ratio: 1 };
   private slow = 0;
@@ -117,11 +168,12 @@ export class Stage {
     Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 0.5, far: 8 });
     key.shadow.bias = -0.0006;
     key.shadow.normalBias = 0.006;
-    key.shadow.radius = 3.5;
+    key.shadow.radius = 5;
     key.position.set(-1.5, 3, 2.1);
     key.target.position.set(0, 0.3, 0);
     world.background = this.behind;
-    world.add(key, key.target, this.sky, this.fire);
+    this.rim.position.set(1.6, 2.2, -2.4);
+    world.add(key, key.target, this.sky, this.fire, this.rim);
     this.table();
     this.spine = this.binding();
     this.pose(0);
@@ -135,7 +187,7 @@ export class Stage {
   /** Dark, with a pool of light where the book lies. */
   private table() {
     const flat = this.keep(new PlaneGeometry(9, 9));
-    this.pool = this.keep(new MeshBasicMaterial({ map: haloOf(), transparent: true, depthWrite: false, toneMapped: false }));
+    this.pool = this.keep(new MeshBasicMaterial({ map: tableOf(), transparent: true, depthWrite: false, toneMapped: false }));
     const pool = new Mesh(flat, this.pool);
     const dark = this.keep(new ShadowMaterial({ opacity: 0.4 }));
     // Some browsers refuse it with a uniform that is called the same as what three.js calls the colour of a corner.
@@ -244,7 +296,9 @@ export class Stage {
         const word = card.part ?? '';
         let part = parts.indexOf(word);
         if (part < 0) part = parts.length < MOST_PARTS ? parts.push(word) - 1 : 0;
-        const { left, right } = cut(card.shapes, card.thick);
+        // What stands out from a fold that comes towards you opens at the crease: there both halves are a little wider.
+        const gap = layer.way < 0 ? Math.max(0, card.lift ?? 0) / Math.tan(layer.wing) : 0;
+        const { left, right } = cut(card.shapes, card.thick, gap);
         for (const [side, half] of [left, right].entries()) {
           if (!half.length) continue;
           places.push(half);
@@ -294,130 +348,9 @@ export class Stage {
     return { scene, now, sheet, standing, parts, hops: parts.map(() => 0), pages, fall, all, kept };
   }
 
-  /** The page under it all: a border of plain paper, and the ground. */
+  /** The page under it all, as it is printed (ground.ts). */
   private painted(scene: Scene, side: 1 | -1, n: number, kept: Spread['kept']): Texture {
-    const { tall } = this.book;
-    const [w, h] = [512, Math.round(512 * tall)];
-    const canvas = document.createElement('canvas');
-    [canvas.width, canvas.height] = [w, h];
-    const pen = canvas.getContext('2d')!;
-    const { colour, far, drawn } = scene.ground;
-    pen.fillStyle = '#f3ead8';
-    pen.fillRect(0, 0, w, h);
-    const d = dice(`${n}${colour}${side}`);
-    pen.save();
-    // x from the spine outwards, on either page.
-    const edge = 26;
-    pen.beginPath();
-    pen.moveTo(0, edge);
-    pen.lineTo(w - edge, edge);
-    pen.lineTo(w - edge, h - edge);
-    pen.lineTo(0, h - edge);
-    pen.closePath();
-    pen.clip();
-    const wash = pen.createLinearGradient(0, 0, 0, h);
-    wash.addColorStop(0, far);
-    wash.addColorStop(0.75, colour);
-    pen.fillStyle = wash;
-    pen.fillRect(0, 0, w, h);
-    pen.lineCap = 'round';
-    const stroke = (light: boolean, a: number) => (pen.strokeStyle = light ? `rgba(255,250,235,${a})` : `rgba(20,20,40,${a})`);
-    if (drawn === 'waves' || drawn === 'sand' || drawn === 'snow')
-      for (let y = 40; y < h; y += drawn === 'waves' ? 26 : 38) {
-        stroke(drawn !== 'snow', drawn === 'waves' ? 0.28 : 0.16);
-        pen.lineWidth = drawn === 'waves' ? 3 : 5;
-        pen.beginPath();
-        const p = d() * 7;
-        for (let x = 0; x <= w; x += 8) pen.lineTo(x, y + Math.sin(x / (drawn === 'waves' ? 22 : 70) + p) * (drawn === 'waves' ? 5 : 8));
-        pen.stroke();
-      }
-    if (drawn === 'grass')
-      for (let k = 0; k < 260; k++) {
-        const [x, y] = [d() * w, d() * h];
-        stroke(d() < 0.5, 0.14);
-        pen.lineWidth = 3;
-        pen.beginPath();
-        pen.moveTo(x, y);
-        pen.lineTo(x + (d() - 0.5) * 10, y - 8 - d() * 12);
-        pen.stroke();
-      }
-    if (drawn === 'boards')
-      for (let x = 0; x < w; x += 58) {
-        stroke(false, 0.3);
-        pen.lineWidth = 3;
-        pen.beginPath();
-        pen.moveTo(x, 0);
-        pen.lineTo(x, h);
-        const y = d() * h;
-        pen.moveTo(x, y);
-        pen.lineTo(x + 58, y);
-        pen.stroke();
-      }
-    if (drawn === 'tiles')
-      for (let y = 0, row = 0; y < h; y += 72, row++)
-        for (let x = 0, col = 0; x < w; x += 72, col++) {
-          pen.fillStyle = (row + col) % 2 ? 'rgba(255,250,235,0.13)' : 'rgba(20,20,40,0.1)';
-          pen.fillRect(x + 1, y + 1, 70, 70);
-        }
-    if (drawn === 'stones')
-      for (let y = -10; y < h; y += 46)
-        for (let x = -d() * 60; x < w; ) {
-          const wide = 44 + d() * 62;
-          pen.fillStyle = `rgba(${d() < 0.5 ? '255,250,235' : '20,20,40'},${0.05 + d() * 0.1})`;
-          pen.beginPath();
-          pen.roundRect(x + 3, y + 3 + d() * 4, wide - 6, 38 - d() * 5, 13);
-          pen.fill();
-          x += wide;
-        }
-    if (drawn === 'path') {
-      // From the front it winds over both pages to where the land begins, narrower and narrower.
-      const steps = Array.from({ length: 41 }, (_, k) => {
-        const t = k / 40;
-        return { x: side * w * (0.42 * (1 - t) ** 1.2 * Math.cos(t * 5.2) + 0.03), y: h * (1 - t), half: 74 - 52 * t };
-      });
-      pen.fillStyle = 'rgba(255,240,205,0.5)';
-      pen.beginPath();
-      steps.forEach((s) => pen.lineTo(s.x - s.half, s.y));
-      steps.reverse().forEach((s) => pen.lineTo(s.x + s.half, s.y));
-      pen.fill();
-    }
-    for (const flat of scene.ground.flat ?? []) {
-      pen.fillStyle = flat.colour;
-      for (const { ring, holes = [] } of flat.shapes) {
-        pen.beginPath();
-        for (const one of [ring, ...holes]) {
-          one.forEach(([x, z], k) => (k ? pen.lineTo(side * x * w, h * (0.5 + z / tall)) : pen.moveTo(side * x * w, h * (0.5 + z / tall))));
-          pen.closePath();
-        }
-        pen.fill('evenodd');
-      }
-    }
-    const { rug } = scene.ground;
-    if (rug) {
-      // Half of it on either page, a rim round it and threads along it.
-      const [long, half, mid] = [w * rug.wide, h * 0.5 * rug.deep, h * (rug.at ?? 0.6)];
-      const outline = (less: number) => {
-        pen.beginPath();
-        if (rug.round) pen.ellipse(0, mid, long - less, half - less, 0, 0, 7);
-        else pen.rect(-long + less, mid - half + less, 2 * (long - less), 2 * (half - less));
-        pen.fill();
-      };
-      for (const [colour, less] of [[rug.edge, 0], [rug.colour, 12], [rug.edge, 26], [rug.colour, 31]] as const) {
-        pen.fillStyle = colour;
-        outline(less);
-      }
-      pen.clip();
-      for (let y = mid - half; y < mid + half; y += 7) {
-        stroke(d() < 0.5, 0.07);
-        pen.lineWidth = 2;
-        pen.beginPath();
-        pen.moveTo(0, y);
-        pen.lineTo(long, y);
-        pen.stroke();
-      }
-    }
-    pen.restore();
-    const map = this.keep(new CanvasTexture(canvas), kept);
+    const map = this.keep(new CanvasTexture(painted(scene, side, this.book.tall, `${n}`)), kept);
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = 8;
     map.flipY = side > 0; // the left page was turned over
@@ -473,9 +406,11 @@ export class Stage {
     this.sky.color.copy(sky);
     this.sky.groundColor.copy(floor);
     this.sky.intensity = (soft + 0.9 * shut) / all;
+    this.rim.color.copy(key);
+    this.rim.intensity = 1.6 + 1.2 * (glow / all);
     this.behind.copy(behind);
-    this.pool.color.copy(behind).lerp(key, 0.2);
-    this.pool.opacity = 0.85 - 0.25 * (glow / all);
+    this.pool.color.copy(behind).lerp(key, 0.4);
+    this.pool.opacity = 0.95 - 0.2 * (glow / all);
   }
   /** 1: it stands; 0: it lies down to be changed. */
   private sinks = 1;
@@ -555,7 +490,7 @@ export class Stage {
     const usable = 1 - foot - head;
     const pitch = mix(1.02, clamp(this.pitch + tilt.pitch, LOW, STEEP), opened);
     const yaw = this.yaw + tilt.yaw * opened;
-    const far = Math.max(mix(1.5, 2.12, opened) / 2 / (tan * aspect * (1 - aside)), mix(0.95, 1.1, opened) / (tan * usable)) + mix(0, book.tall / 2, opened) * Math.cos(pitch);
+    const far = Math.max(mix(1.5, 2.05, opened) / 2 / (tan * aspect * (1 - aside)), mix(0.95, 1.1, opened) / (tan * usable)) + mix(0, book.tall / 2, opened) * Math.cos(pitch);
     const [x, y] = [mix(0.5, 0, opened), mix(HALF, 0.42, opened)];
     camera.position.set(x + Math.sin(yaw) * Math.cos(pitch) * far, y + Math.sin(pitch) * far, Math.cos(yaw) * Math.cos(pitch) * far);
     camera.lookAt(x, y, 0);
