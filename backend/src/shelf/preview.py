@@ -93,6 +93,7 @@ def librarian_texts() -> dict[str, Any]:
             "marks": taste.MARKS,
         },
         "popup": popups.QUESTION,
+        "popupLookUp": popups.LOOK_UP,
         "lens": lens.INSTRUCTIONS,
         "reader": f"{prompts.READER_INSTRUCTIONS}\n{prompts.COMPARTMENT_TASK}",
     }

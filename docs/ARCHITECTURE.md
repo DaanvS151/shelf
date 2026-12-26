@@ -541,6 +541,8 @@ The scenes are stored with the work, so they are the same for everybody and are 
 `GET /api/works/{id}/popup` gives `{"openings": [...]}`
 ([`services/popups.py`](../backend/src/shelf/services/popups.py)). For a book that has none yet they are
 thought up while somebody waits, and a second phone that opens the same book waits for the same answer.
+A model that can search the web looks the book up first, by title and writer only, and tells the story from
+those notes: a small model remembers how a book goes, and makes up the details.
 A book the model doesn't know keeps an empty list and isn't asked about again. Without a model for it
 the answer is empty as well, but nothing is stored; when the model doesn't answer it is a 409, as with
 the other questions. `shelf popups` makes some now, `--most` says how many, and
@@ -868,7 +870,7 @@ example to start from; at home the same settings are part of
 | `detective` | Looks again at spines without a name, and the line-up. It takes many calls. May be left out | Vision, tools |
 | `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
 | `slips` | Writes the slips of paper in books, one call for each. May be left out | Structured answers |
-| `popups` | Thinks up the scenes of the pop-up books, one call for each, now and then while somebody waits. May be left out | Nothing special |
+| `popups` | Thinks up the scenes of the pop-up books, one or two calls for each, now and then while somebody waits. May be left out | Searching the web, so that it can look the book up first. Without that it tells what it remembers, and makes up more |
 | `detector` | Nothing; it may be left out | |
 
 ```yaml

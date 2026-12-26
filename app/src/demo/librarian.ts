@@ -52,6 +52,8 @@ export interface Prompts {
   taste: { question: string; nothing: string; marks: [status: string, name: string, most: number][] };
   /** What stands up out of a book (popup.ts). */
   popup: string;
+  /** What is looked up about the book first. A library published before there was that has none. */
+  popupLookUp?: string;
   lens: string;
   reader: string;
   colours: Record<string, string>;

@@ -11,14 +11,15 @@ import asyncio
 import logging
 import uuid
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from pydantic_ai import UnexpectedModelBehavior
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from shelf.ai.models import ModelRouter, Pace, Role
-from shelf.ai.popups import Asked, Recipe, write_popup
+from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
+from shelf.ai.popups import Asked, Recipe, look_up, write_popup
 from shelf.db.models import Copy, CopyStatus, Edition, Work
 from shelf.metadata.text import about_in
 from shelf.services.catalog import work_authors
@@ -28,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 A_NIGHT = 5
 ABOUT = 1500  # characters
+LOOKING = 90  # seconds
 # The kinds of app/src/lib/kinds.ts whose key doesn't say what they are.
 KINDS = {"space": "science fiction", "past": "historical novel", "lives": "true story"}
 
@@ -86,8 +88,21 @@ class PopupWriter:
         if stored is not None:  # it was finished just before we began
             return stored
         asked = await asyncio.to_thread(self._ask, work_id)
+        asked = replace(asked, found=await self._look_up(asked, pace))
         recipe = await write_popup(asked, await self.router.model_for(Role.POPUPS, pace))
         return await asyncio.to_thread(self._keep, work_id, recipe)
+
+    async def _look_up(self, asked: Asked, pace: Pace | None) -> str:
+        """What happens in the book, or nothing: without it the model tells what it remembers."""
+        model = await self.router.searcher_for(Role.POPUPS, pace)
+        if model is None:
+            return ""
+        try:
+            async with asyncio.timeout(LOOKING):
+                return await look_up(asked, model)
+        except (*MODEL_TROUBLE, TimeoutError) as error:
+            logger.warning("couldn't look up %s for its pop-up book: %r", asked.title, error)
+            return ""
 
     def _stored(self, work_id: uuid.UUID) -> dict[str, Any] | None:
         with self.sessions() as db:
