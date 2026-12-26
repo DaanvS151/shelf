@@ -177,7 +177,7 @@ export function compose(opening: Opening, seed: string): Scene {
   const there = PLACES[opening.place] ?? PLACES.forest;
   const mood = moodOf(d, opening.time ?? 'day', opening.weather, there.inside);
   // Whoever sits in a boat or on a raft, or swims, has water under them, and no deck or grass.
-  const afloat = (p: Someone) => personOf(p.what) === 'two in a boat' || (['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') || POSES[p.does ?? '']?.by === 'raft') && personOf(p.what)! in KINDS;
+  const afloat = (p: Someone) => personOf(p.what) === 'two in a boat' || (['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') || POSES[p.does ?? '']?.by === 'raft' || POSES[p.does ?? '']?.prop === 'floes') && personOf(p.what)! in KINDS;
   const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what) && !afloat(p)), abed: !!opening.people?.some((p) => ['bed', 'bedside'].includes(POSES[p.does ?? '']?.seat ?? '')) });
   const rows = { ...setting.rows, middle: { ...setting.rows.middle, taken: [...(setting.rows.middle.taken ?? []), ...standing(setting.layers, setting.rows.middle)] } };
   const cards = new Map<Row, Card[]>();

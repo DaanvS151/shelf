@@ -67,6 +67,12 @@ const IN_LIFT: Pose = { lean: -1, head: 2, near: [-10, 8], far: [16, 50], legs: 
 const STIRS: Pose = { lean: 14, head: 6, near: [66, 84], far: [80, 88], legs: [[-9, -20], [20, 4]], hands: ['fist', 'fist'], full: true, busy: true };
 const CALLS: Pose = { feels: 'shouting', lean: 0, head: -8, near: [-126, -158], far: [130, 160], legs: [[-3, -7], [11, 0]], hands: ['open', 'open'], full: true, busy: true };
 const THROWS: Pose = { feels: 'glad', lean: 10, head: 8, near: [-30, 36], far: [66, 88], legs: [[-6, -14], [18, 4]], hands: ['fist', 'flat'], full: true, busy: true };
+/** The near hand on a pole that lies on that shoulder. */
+const BEARS_POLE: Pose = { feels: 'shouting', lean: 7, head: 2, near: [0, 0], far: [36, 92], legs: [[-12, -42], [30, 4]], hands: ['fist', 'open'], touch: [[40, -168], undefined], turn: [128, undefined], full: true, busy: true };
+const WITH_SPEAR: Pose = { feels: 'shouting', lean: 5, head: -6, near: [-30, 30], far: [112, 150], legs: [[-14, -44], [34, 6]], hands: ['fist', 'fist'], full: true, busy: true };
+/** Holds a blanket by the corner with both hands and leans back. */
+const TOSSES: Pose = { feels: 'glad', lean: -13, head: -16, near: [62, 86], far: [70, 94], legs: [[16, 2], [34, 22]], hands: ['fist', 'fist'], full: true, busy: true };
+const IS_TOSSED: Pose = { feels: 'shouting', lean: 8, head: -14, near: [-128, -100], far: [140, 112], legs: [[52, -10], [104, 58]], hands: ['open', 'open'], full: true, busy: true };
 const IN_BASKET: Pose = { lean: 2, near: [-13, 5], far: [21, 34], legs: [[0, 0], [4, 2]], hands: ['flat', 'open'], sunk: true, full: true, busy: true };
 
 /** A grown-up who holds a child by the hand. What is said about looks is of the grown-up. */
@@ -135,9 +141,9 @@ export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
     return [...horse, ...at(behind), ...her.body, ...her.arm, ...him.body, ...him.arm, ...at(over)];
   },
   'two in a lift': (who, told) => {
-    const him = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: IN_LIFT }), { x: -84, y: -CAGE_DROP });
-    const her = placed(who('woman', { looks: looksOf(told.looks, true), colour: told.second, pose: IN_LIFT }), { x: 92, y: -CAGE_DROP, flip: true });
-    const { behind, over } = cage(-190, 196);
+    const him = placed(who('man', { looks: looksOf(told.looks, false), colour: told.colour, pose: IN_LIFT }), { x: -74, y: -CAGE_DROP });
+    const her = placed(who('woman', { looks: looksOf(told.looks, true), colour: told.second, pose: IN_LIFT }), { x: 84, y: -CAGE_DROP, flip: true });
+    const { behind, over } = cage(-172, 180);
     const at = (draw: typeof over) => drawn((p) => p.at({ y: -314 }, (q) => draw(q, 314 - CAGE_DROP)));
     return [...at(behind), ...him.body, ...him.arm, ...her.body, ...her.arm, ...at(over)];
   },
@@ -151,6 +157,51 @@ export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
     return [...drawn(behind), ...back.body, ...back.arm, ...drawn((p) => over(p, [left.hand.x, left.hand.y])), ...left.body, ...left.arm, ...right.body, ...right.arm];
   },
   /** Four of them, close together in the basket. */
+  /** They bring in what they hunted, with paint on their faces: two have the pole on the shoulder, two run along behind it with spears. */
+  'boys with a pig on a pole': (who, told) => {
+    const boy = (colour: Told['colour'], hair: string[], pose: Pose) => who('boy', { looks: ['bare', 'barefoot', 'painted face', 'thin', ...hair], colour, pose });
+    const [first, last] = [placed(boy(told.colour ?? 'brown', ['tousled hair', 'red hair'], BEARS_POLE), { x: 290 }), placed(boy(told.second ?? 'grey', ['tousled hair', 'black hair'], BEARS_POLE), { x: -262, y: 4 })];
+    const [one, other] = [placed(boy('blue', ['short hair', 'blond hair'], WITH_SPEAR), { x: -66, y: -46 }), placed(boy('green', ['curls', 'brown hair'], WITH_SPEAR), { x: 114, y: -54 })];
+    const spear = ({ x, y }: Turn, rot: number) => drawn((p) => void p.at({ x, y, rot }, (q) => q.line(PALE, '-196,0,8 150,0,7').add('#c4bba8', '142,-13! 214,0! 142,13! 152,0!').line(DEEP, '134,-6,4 140,6,4', '142,-7,4 150,7,4')));
+    const [from, to] = [last.hand, first.hand];
+    const slope = (Math.atan2(to.y! - from.y!, to.x! - from.x!) * 180) / Math.PI;
+    const pig = drawn((p) => void p.at({ x: (from.x! + to.x!) / 2 - 36, y: (from.y! + to.y!) / 2, rot: slope }, (q) => {
+      // By its feet, so the back is below and the head hangs over.
+      const [HOG, HOG_DARK, HOG_LIGHT]: Paper[] = ['#a87563', '#6b4338', '#c79884'];
+      q.line(HOG_DARK, '-84,140,38 -106,70,22 -64,8,16', '56,140,36 86,70,20 52,8,15');
+      q.add(HOG_DARK, '-140,186! -132,226! -112,214! -98,240! -78,226! -58,250! -40,234! -18,254! 2,234! 24,250! 44,228! 66,236! 84,204!').line(HOG_DARK, '-138,148,7 -164,158,6 -168,180,6 -150,184,5 -152,168,5');
+      q.add(HOG, '-140,150! -128,112 -84,96 -20,98 50,96 96,108! 132,120 170,146 206,160! 214,190! 186,206 150,218 104,212! 60,228 -20,234 -92,220 -134,192');
+      q.add(HOG_LIGHT, '-80,106! -20,104 46,104! 14,124 -46,126!').line(HOG_LIGHT, '-66,142,34 -48,70,20 -64,8,15', '72,142,32 40,70,19 52,8,14');
+      q.add(HOG_DARK, '104,166! 78,196 74,250! 108,240 138,196!').add('#dca894', '200,154! 216,158 226,176 224,192 210,198! 202,180').line(HOG_DARK, '158,152,3 184,162,3 202,166,3', '211,170,4 212,174,4', '215,184,4 216,188,4').line(IRON, '142,182,3.4 152,188,3.4 164,184,3.4').add('#f1e6c8', '176,158! 184,182! 192,163!');
+      q.add(IRON, '-76,-4! -50,-4! -56,14! -70,14!', '42,-4! 66,-4! 60,14! 48,14!');
+    }));
+    const dx = (to.x! - from.x!) / Math.hypot(to.x! - from.x!, to.y! - from.y!), dy = (to.y! - from.y!) / Math.hypot(to.x! - from.x!, to.y! - from.y!);
+    const pole = drawn((p) => {
+      p.line(PALE, `${from.x! - dx * 86},${from.y! - dy * 86},13 ${to.x! + dx * 92},${to.y! + dy * 92},12`);
+      for (const at of [-70, 46]) { const [x, y] = [(from.x! + to.x!) / 2 - 28 + dx * at, (from.y! + to.y!) / 2 + dy * at]; p.line('#d8bf8a', ...[-9, 0, 9, 18].map((n) => `${x + n - 4},${y - 10},5 ${x + n + 3},${y + 13},5`)); }
+    });
+    return [...one.body, ...spear(one.other, -58), ...one.arm, ...other.body, ...spear(other.other, -50), ...other.arm, ...pig, ...last.body, ...first.body, ...pole, ...last.arm, ...first.arm];
+  },
+  /** In the dormitory: four hold the corners, and up goes the fifth. */
+  'tossed in a blanket': (who, told) => {
+    const boy = (colour: Told['colour'], hair: string[], pose: Pose) => who('boy', { looks: [...(told.looks?.length ? told.looks : ['nightshirt']), ...hair], colour, pose });
+    const back = [placed(boy('green', ['curls', 'red hair'], TOSSES), { x: -184, y: -72, size: 0.95 }), placed(boy('purple', ['parted hair', 'blond hair'], TOSSES), { x: 192, y: -72, size: 0.95, flip: true })];
+    const front = [placed(boy(told.colour ?? 'blue', ['short hair', 'black hair'], TOSSES), { x: -262 }), placed(boy(told.second ?? 'red', ['tousled hair', 'brown hair'], TOSSES), { x: 270, flip: true })];
+    const up = placed(boy('white', ['curls', 'blond hair'], IS_TOSSED), { x: 142, y: -516, rot: -66 });
+    const [a, b, c, e] = [back[0].hand, back[1].hand, front[1].hand, front[0].hand].map(({ x, y }) => [x!, y!]);
+    const mid = [(e[0] + c[0]) / 2, (e[1] + c[1]) / 2];
+    const cloth = drawn((p) => {
+      p.add('#7f2f2a', `${a[0] - 8},${a[1]}! ${(a[0] + b[0]) / 2},${a[1] - 4} ${b[0] + 8},${b[1]}! ${c[0] + 10},${c[1]}! ${mid[0]},${mid[1] + 6} ${e[0] - 10},${e[1]}!`);
+      p.add('#b5493c', `${a[0]},${a[1] - 6}! ${(a[0] + b[0]) / 2},${a[1] + 16} ${b[0]},${b[1] - 6}! ${c[0] + 6},${c[1] - 4}! ${mid[0]},${mid[1] + 34} ${e[0] - 6},${e[1] - 4}!`);
+      const across = (t: number): [number, number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + 14 - Math.abs(t - 0.5) * 24, e[0] + (c[0] - e[0]) * t, e[1] + 24 - Math.abs(t - 0.5) * 44];
+      p.line('#eadcbc', ...[0.16, 0.38, 0.62, 0.84].map((t) => { const [x, y, u, v] = across(t); return `${x},${y},5 ${u},${v},9`; }));
+      p.line('#eadcbc', `${(a[0] + e[0]) / 2 + 6},${(a[1] + e[1]) / 2 - 2},5 ${mid[0]},${(a[1] + mid[1]) / 2 + 24},6 ${(b[0] + c[0]) / 2 - 6},${(b[1] + c[1]) / 2 - 2},5`);
+      // The edge hangs down in folds.
+      p.add('#8f372f', `${e[0] - 8},${e[1] - 2}! ${mid[0]},${mid[1] + 32} ${c[0] + 8},${c[1] - 2}! ${c[0] - 14},${c[1] + 34}! ${c[0] - 60},${mid[1] + 40} ${mid[0] + 50},${mid[1] + 58} ${mid[0]},${mid[1] + 52} ${mid[0] - 60},${mid[1] + 60} ${e[0] + 60},${mid[1] + 40} ${e[0] + 14},${e[1] + 34}!`);
+      p.line('#5f7f9a', '-96,-440,5 -104,-404,8 -98,-368,5', '8,-420,5 4,-388,8 8,-356,5', '112,-436,5 118,-402,8 112,-368,5');
+    });
+    return [...back.flatMap((x) => [...x.body, ...x.arm]), ...cloth, ...front.flatMap((x) => [...x.body, ...x.arm]), ...up.body, ...up.arm];
+  },
   'men in a balloon': (who, told) => {
     const men: [Told, Turn][] = [
       [{ looks: ['suit', 'beard', 'grey hair', 'short hair'], colour: told.colour ?? 'brown', pose: { ...IN_BASKET, near: [-20, 20], far: [116, 160], hands: ['flat', 'open'] } }, { x: 62, y: 62 }],
