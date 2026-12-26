@@ -101,7 +101,7 @@ function dune(mood: Mood, x: number, high: number, wide: number, side: number, c
   return [card({ ring: [...up, ...down.slice(1)] }, mood.tone(colour, far, { high: high * 1.1 }), lift), card({ ring: [...down, ...crest.reverse().slice(0, -1)] }, mood.tone(blend(colour, '#6a2f3c', 0.38), far, { high: high * 1.6 }), lift + 0.005)];
 }
 /** An aloe: a rosette of thick leaves on its skirt of dry ones, and candles in flower. */
-function aloe({ d, mood }: Making, x: number, high: number, lift: number, n: number): Card[] {
+export function aloe({ d, mood }: Making, x: number, high: number, lift: number, n: number): Card[] {
   const y = high * 0.32;
   const more = { part: `aloe${n}` };
   const star2 = (angles: number[], long: number, wide: number) => angles.map((a) => leaf(x, y, high * long * between(d, 0.9, 1.1), high * wide, a));
