@@ -100,9 +100,20 @@ export async function openBook(page: Page, title: string) {
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
 }
 
+/** How many changes are still on their way to the server (src/data/store.ts). */
+const waiting = () =>
+  new Promise<number>((resolve) => {
+    const request = indexedDB.open('shelf', 1);
+    request.onsuccess = () => {
+      const kept = request.result.transaction('kept').objectStore('kept').get('outbox');
+      kept.onsuccess = () => (request.result.close(), resolve(kept.result?.length ?? 0));
+    };
+  });
+
 /** Opens the page again with nothing kept on the phone but the sign-in: what it shows now comes from the server. */
 export async function openAfresh(page: Page) {
   const { href, origin } = new URL(page.url());
+  await expect.poll(() => page.evaluate(waiting), { message: 'changes that the server has not had yet' }).toBe(0); // or they are wiped here too
   await page.goto('about:blank');
   const browser = await page.context().newCDPSession(page);
   await browser.send('Storage.clearDataForOrigin', { origin, storageTypes: 'indexeddb' });
