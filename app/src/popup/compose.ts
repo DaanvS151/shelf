@@ -85,11 +85,11 @@ const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea',
 const SEAS = new Set(['sea', 'open sea', 'sea of long ago', 'ship’s deck']);
 const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge']);
 /** What nobody has in a room. */
-const OUTDOORS = new Set(['greenhouse', 'broken greenhouse', 'glass palace', 'rapunzel\'s tower', 'chalk horse', 'burning ship', 'dyke', 'young willows', 'castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
+const OUTDOORS = new Set(['greenhouse', 'broken greenhouse', 'glass palace', 'rapunzel\'s tower', 'chalk horse', 'burning ship', 'dyke', 'young willows', 'castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall', 'burning house', 'burning barn', 'dark house', 'white villa', 'elephant pulling a tram', 'winged chariot', 'sandworm']);
 /** What has a door that people beside it could go in by. */
-const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted house', 'barn', 'church', 'hut on chicken legs', 'hospital', 'window in a wall', 'greenhouse', 'broken greenhouse']);
+const HOUSES = new Set(['house', 'wood cabin', 'hut', 'shop', 'school', 'haunted house', 'barn', 'church', 'hut on chicken legs', 'hospital', 'window in a wall', 'greenhouse', 'broken greenhouse', 'burning house', 'burning barn', 'dark house', 'white villa']);
 /** Beasts as large as people or larger, or a horse is a pony. */
-const BEASTS = new Set(['horse', 'white horse', 'cow', 'bull', 'ox', 'buffalo', 'water buffalo', 'camel', 'elephant', 'bear', 'deer', 'stag', 'donkey', 'giraffe', 'rhino', 'zebra', 'moose', 'gorilla', 'unicorn', 'kudu', 'hippo', 'mule']);
+const BEASTS = new Set(['horse', 'white horse', 'cow', 'bull', 'ox', 'buffalo', 'water buffalo', 'camel', 'elephant', 'bear', 'deer', 'stag', 'donkey', 'giraffe', 'rhino', 'zebra', 'moose', 'gorilla', 'unicorn', 'kudu', 'hippo', 'mule', 'sandworm', 'cow in a flannel suit', 'animals on each other\'s backs']);
 /** What hangs in the air right before somebody's hand. */
 const HOVERS = new Set(['floating dagger']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
@@ -177,7 +177,7 @@ export function compose(opening: Opening, seed: string): Scene {
   const there = PLACES[opening.place] ?? PLACES.forest;
   const mood = moodOf(d, opening.time ?? 'day', opening.weather, there.inside);
   // Whoever sits in a boat or on a raft, or swims, has water under them, and no deck or grass.
-  const afloat = (p: Someone) => personOf(p.what) === 'two in a boat' || (['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') || POSES[p.does ?? '']?.by === 'raft') && personOf(p.what)! in KINDS;
+  const afloat = (p: Someone) => personOf(p.what) === 'two in a boat' || (['boat', 'sea'].includes(POSES[p.does ?? '']?.seat ?? '') || POSES[p.does ?? '']?.by === 'raft' || POSES[p.does ?? '']?.prop === 'floes') && personOf(p.what)! in KINDS;
   const setting = there.make({ d, mood, peopled: !!opening.people?.some((p) => personOf(p.what) && !afloat(p)), abed: !!opening.people?.some((p) => ['bed', 'bedside'].includes(POSES[p.does ?? '']?.seat ?? '')) });
   const rows = { ...setting.rows, middle: { ...setting.rows.middle, taken: [...(setting.rows.middle.taken ?? []), ...standing(setting.layers, setting.rows.middle)] } };
   const cards = new Map<Row, Card[]>();
