@@ -781,7 +781,9 @@ const oldStreet: Place = {
     lamps(post, [way * 0.86], 0.54);
     post.put(2, IRON, [-1, 1].flatMap((k) => [box(k * 0.73, 0.1, 0.34, 0.008), box(k * 0.73, 0.03, 0.34, 0.008), ...count(12, (n) => lathe(k * 0.73 - 0.165 + n * 0.03, 0, [[0.003, 0], [0.003, 0.11], [0.007, 0.122], [0, 0.145]]))]));
     for (const k of [-1, 1]) shrub(post, k * 0.66, 0.02, 0.05, '#4f7048', 0);
-    letterbox(post, -way * 0.85, 0.24);
+    // Two barrels in front of a shop: nothing from one country only, this street stands in many.
+    post.put(3, '#8a5f3c', [[0.85, 0.05], [0.755, 0.036]].map(([x, r]) => lathe(-way * x, 0, [[r * 0.8, 0], [r, r * 1.2], [r * 0.8, r * 2.5]])));
+    post.put(4, IRON, [[0.85, 0.05], [0.755, 0.036]].flatMap(([x, r]) => [0.4, 1.95].map((y) => box(-way * x, r * y, r * 1.86, 0.007))));
     cat(post, way * 0.64, 0, 0.1, -way, '#39323a', 4);
     return {
       layers: [heaven(making, {}), back.layer(-0.5), lane.layer(-0.42), row.layer(-0.34), near.layer(-0.2, 76, -1), traffic.layer(-0.13, 80, -1), edge.layer(0.1), post.layer(0.53)],
