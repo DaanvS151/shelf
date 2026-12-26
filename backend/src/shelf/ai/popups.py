@@ -180,7 +180,12 @@ and that is known above or that you remember for certain. Tell the one detail th
 has read it would tell at table: what was said, how many there were, what was in his pocket.
 - The hour, the weather and the candle you choose for the picture are not facts about the book. In \
 "say" they only come when they are in the book. No gestures, sounds or habits to round a scene off \
-either: what you add yourself is not in it.
+either, and no reason why somebody does a thing, unless you know it: what you add yourself is not \
+in it.
+- Notes are not scenes. Before somebody speaks, walks or brings something, ask yourself whether \
+they can at that moment of the book: they may be ill, far away, dead or not there yet. What \
+somebody thinks they don't say.
+- The three tell three different things. No fact comes back in another one.
 - In each of the three somebody does or says something, in a quiet book as well. What goes on in \
 somebody's head can't be cut out of paper.
 - It sounds like the book: a funny one is told with a straight face, a frightening one quietly, a \
@@ -226,10 +231,12 @@ enough. If you find nothing in one language, try the language the book is writte
 Then write down, in plain notes in English and at most 350 words, what those pages say:
 - who is in it, with names, ages, what they do, and what they look like if a page says so
 - where and when it is set
-- what happens in the first half, in order, as exactly as the pages tell it: who does or says what \
-to whom. The small exact things are worth most. Of a book that isn't a story: five or six \
-things that are really in it, far apart, each with what is said about it.
+- how things stand when the book begins: who is ill, dead, away or can't speak, who knows whom
+- the first scene, and then what happens in the first half, in order, as exactly as the pages \
+tell it: who does or says what to whom. The small exact things are worth most. Of a book that \
+isn't a story: five or six things that are really in it, far apart, each with what is said about it.
 
+If pages disagree, say so, and which of them knows the book best. \
 Only what the pages say, or what you know for certain about this very book; no guesses, no praise. \
 Not how it ends. Another book with the same title is not the one. If you find nothing about the \
 book and don't know it either, answer with the one word: nothing"""

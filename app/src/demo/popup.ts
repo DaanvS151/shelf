@@ -1,6 +1,7 @@
 /**
  * The scenes of a book as a pop-up. Those of the books that were here when the preview was made travel with the page.
  * For any other book Claude is asked the same as on the server (backend ai/popups.py), and the account keeps the answer.
+ * It is asked once for each book, and a small model makes up the details, so this isn't left to the one that plays the librarians.
  */
 import type { Library } from '../data/library';
 import type { Id } from '../data/types';
@@ -63,7 +64,7 @@ async function written(id: Id, library: Library, prompts: Prompts, signal?: Abor
     const words = await popupWords(id, library, prompts, await lookedUp(id, library, prompts, sample, signal));
     return await inTime(PATIENCE, async (late) => {
       for (let n = 1; ; n++) {
-        const { text } = await sample(words, { cache: false, signal: late, modelTier: 'default', ...(prompts.model && { model: prompts.model }) });
+        const { text } = await sample(words, { cache: false, signal: late, modelTier: 'default' });
         const recipe = recipeIn(told(text), (name) => name in PLACES);
         if (recipe) return recipe;
         if (n === 2) throw new Trouble('garbled');
@@ -80,7 +81,7 @@ async function lookedUp(id: Id, library: Library, prompts: Prompts, sample: Samp
   const { work, byline } = library.book(id)!;
   const question = fill(prompts.popupLookUp, { title: work.title, author: byline || 'an unknown writer' });
   try {
-    const { text } = await inTime(LOOKING, (late) => sample(question, { cache: false, webSearch: true, signal: late, modelTier: 'default', ...(prompts.model && { model: prompts.model }) }), signal);
+    const { text } = await inTime(LOOKING, (late) => sample(question, { cache: false, webSearch: true, signal: late, modelTier: 'default' }), signal);
     return /^\W*nothing\W*$/i.test(text) ? '' : text.trim().slice(0, NOTES);
   } catch (error) {
     if (signal?.aborted) throw error;
