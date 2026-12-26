@@ -1119,7 +1119,7 @@ const iceGarden = room('a garden of ice in a striped tent: trees, roses and an a
   const { d, card, glows } = k;
   const [white, pale, blue, deep] = ['#f7fbfc', '#d6e8f0', '#a6cbdd', '#6f9fba'];
   const ice = (colour: string, shapes: readonly (Ring | Outline)[], lift: number, far = 0, glow = 0.42, more: Partial<Card> & { high?: number } = {}): Card => { const c = card(colour, shapes, lift, far, more); return { ...c, tone: { ...c.tone, low: blend(colour, deep, 0.28), high: 0.7, glow } }; };
-  const roof = (x: number) => 0.66 + 0.56 * (1 - Math.abs(x) / HALF) ** 0.82;
+  const roof = (x: number) => 0.66 + 0.56 * Math.max(0, 1 - Math.abs(x) / HALF) ** 0.82;
   const cloth: Ring = [[-HALF, 0], [HALF, 0], ...line(30, (t) => [HALF * (1 - 2 * t), roof(HALF * (1 - 2 * t))] as [number, number])];
   const stripes = count(13, (n) => n).filter((n) => n % 2).map((n): Ring => { const [a, b] = [n, n + 1].map((m) => -1 + (2 * m) / 13); const edge = (u: number, t: number): [number, number] => { const x = u * HALF * (1 - Math.max(0, t - 0.52) * 2.0); return [x, t * (t < 0.52 ? roof(x) / 0.52 * 0.52 : roof(x)) * 0.985]; }; return [...line(14, (t) => edge(a, t)), ...line(14, (t) => edge(b, 1 - t))]; });
   /** A tree of ice: boughs that fork, and on them leaves thin as glass. */
@@ -1130,7 +1130,7 @@ const iceGarden = room('a garden of ice in a striped tent: trees, roses and an a
     const at = (p: readonly [number, number]): Spot => [Math.max(-0.95, Math.min(0.95, p[0])), p[1]];
     return [
       ice(blue, all.map((b) => rope([at(b.from), at(b.to)], b.wide, b.end)), lift, far, 0.3, more), ice(white, all.filter((b) => b.wide > high * 0.012).map((b) => rope([at(b.from), at(b.to)].map(([a, c]) => [a - b.wide * 0.18, c] as const), b.wide * 0.4, b.end * 0.36)), lift + 0.006, far, 0.5, { ...more, thick: 0.003 }),
-      ice(pale, tips.flatMap((b) => count(3, (q) => leaf(at(b.to)[0] + between(d, -0.02, 0.02), b.to[1] + between(d, -0.02, 0.02), high * between(d, 0.055, 0.085), between(d, 0, 6.28) + q))), lift + 0.0105, far, 0.45, { ...more, thick: 0.004 }), ice(white, tips.flatMap((b) => [leaf(at(b.to)[0], b.to[1], high * 0.06, between(d, 0.4, 2.7)), circle(at(b.to)[0] + between(d, -0.015, 0.015), b.to[1] - high * 0.03, high * 0.007, 6, 1.6)]), lift + 0.0145, far, 0.7, { ...more, thick: 0.003 }),
+      ice(pale, tips.flatMap((b, m) => count(m % 2 ? 2 : 3, (q) => leaf(at(b.to)[0] + between(d, -0.02, 0.02), b.to[1] + between(d, -0.02, 0.02), high * between(d, 0.055, 0.085), between(d, 0, 6.28) + q))), lift + 0.0105, far, 0.45, { ...more, thick: 0.004 }), ice(white, tips.flatMap((b) => [leaf(at(b.to)[0], b.to[1], high * 0.06, between(d, 0.4, 2.7)), circle(at(b.to)[0] + between(d, -0.015, 0.015), b.to[1] - high * 0.03, high * 0.007, 6, 1.6)]), lift + 0.0145, far, 0.7, { ...more, thick: 0.003 }),
     ];
   };
   /** A rose, petal in petal. */
@@ -1599,7 +1599,15 @@ const crystalPalace = room('inside the Crystal Palace, the Great Exhibition of 1
     fire: lit ? k.burning([0, 0.7, -0.05], 0.6, '#ffd9a0') : undefined,
   };
 });
-export const FURTHER: Record<string, Place> = {
+/** Whatever the dice say, no bough grows further than the book is wide. */
+const kept = (place: Place): Place => ({ ...place, make: (making) => {
+  const setting = place.make(making);
+  const near = ([x, y]: Spot): Spot => [Math.max(-1, Math.min(1, x)), y];
+  const inside = (ring: Ring): Ring => (ring.some(([x]) => Math.abs(x) > 1) ? ring.map(near) : ring);
+  return { ...setting, layers: setting.layers.map((l) => ({ ...l, cards: l.cards.map((c) => ({ ...c, shapes: c.shapes.map((o) => ({ ...o, ring: inside(o.ring) })) })) })) };
+} });
+
+export const FURTHER: Record<string, Place> = Object.fromEntries(Object.entries({
   ...Object.fromEntries(Object.entries({ veranda, 'old china': oldChina, 'southern harbour': southernHarbour, warship, rome, 'spanish village': spanishVillage, 'rice fields': riceFields, 'cave of shadows': caveOfShadows, 'poor suburb': poorSuburb, 'watchtower inside': watchtowerInside }).map(([name, place]) => [name, finished(place)])),
   ...Object.fromEntries(Object.entries({ 'old karoo': oldKaroo, 'table bay': tableBay, 'frozen river': frozenRiver }).map(([name, place]) => [name, outside(place)])),
   'chinese house': chineseHouse,
@@ -1609,4 +1617,4 @@ export const FURTHER: Record<string, Place> = {
   'laboratory without light': darkLaboratory,
   'operating train': operatingTrain,
   'crystal palace': crystalPalace,
-};
+} satisfies Record<string, Place>).map(([name, place]) => [name, kept(place)]));

@@ -82,12 +82,14 @@ const HAS: Record<string, string[]> = {
   'cave of shadows': ['campfire'],
   'crystal palace': ['fountain'],
   'watchtower inside': ['lantern'],
+  'spanish village': ['donkey', 'guitar'],
+  'rice fields': ['water buffalo'],
 };
 /** Where the water lies behind whoever stands in front, and where it lies behind the quay as well. */
-const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea', 'sea of long ago', 'table bay', 'frozen river']);
+const SHORES = new Set(['river', 'stream', 'coast', 'island', 'sea', 'open sea', 'sea of long ago', 'frozen river']);
 /** Where everybody stands or floats in front, with the water behind. */
 const SEAS = new Set(['sea', 'open sea', 'sea of long ago', 'ship’s deck', 'warship']);
-const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge', 'southern harbour']);
+const QUAYS = new Set(['harbour', 'canal', 'venice', 'bridge', 'southern harbour', 'table bay']);
 /** What nobody has in a room. */
 const OUTDOORS = new Set(['greenhouse', 'broken greenhouse', 'glass palace', 'rapunzel\'s tower', 'chalk horse', 'burning ship', 'dyke', 'young willows', 'castle', 'palace', 'tower', 'church', 'haunted house', 'old town', 'village', 'city', 'hospital', 'school', 'factory', 'windmill', 'lighthouse', 'watchtower', 'clock tower', 'house', 'hut', 'barn', 'wood cabin', 'shop', 'circus tent', 'greek temple', 'colosseum', 'pyramid', 'aztec temple', 'pagoda', 'mosque', 'russian cathedral', 'eiffel tower', 'tower bridge', 'ferris wheel', 'mountain', 'volcano', 'igloo', 'bridge', 'waterfall', 'stagecoach', 'open carriage', 'horse and cart', 'haystack', 'swimming pool', 'balcony', 'sun', 'moon', 'crescent moon', 'eclipse', 'pond', 'picket fence', 'board fence', 'cornfield', 'hedge', 'open grave', 'bulldozer', 'hut on chicken legs', 'telephone box', 'traffic light', 'petrol pump', 'fifties car', 'taxi', 'great gun', 'window in a wall']);
 /** What has a door that people beside it could go in by. */
