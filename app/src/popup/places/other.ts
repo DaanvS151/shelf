@@ -640,6 +640,9 @@ const road: Place = {
     const [s, dry] = [sideOf(d), d() < 0.35];
     const green = dry ? '#c2a060' : pick(d, ['#6f9a48', '#86a344', '#5a9058']);
     const crop = dry ? '#b8803c' : '#d6b45c';
+    // In the snow the grass, the trees and the fields are white, and no flower stands there.
+    const snowy = mood.weather === 'snow';
+    const pale = (colour: string, much = 0.8) => (snowy ? blend(colour, '#f2f6fa', much) : colour);
     const way = '#ead3a2';
     const [p, q] = [between(d, 0, 7), between(d, 0, 7)];
     const near = (x: number) => 0.17 + 0.05 * sin(x * 3 + p) + 0.02 * sin(x * 7 + q);
@@ -652,7 +655,7 @@ const road: Place = {
     // Fields: furrows that follow the hill, in the colour of what grows there.
     const furrows = (from: number, to: number, hill: (x: number) => number, deep: number, rows: number): Ring[] => Array.from({ length: rows }, (_, k) => strip(line(14, (t) => { const x = from + (to - from) * t; return [x + (x - (from + to) / 2) * 0.1 * k, hill(x) - 0.018 - (deep * (k + 0.5)) / rows]; }), () => (deep / rows) * 0.46));
     const hedge = (hill: (x: number) => number, xs: number[], size: number) => xs.map((x) => leafy(d, x, hill(x) + size * 0.2, size * between(d, 0.9, 1.4), size, 7));
-    const woods = (z: number, spots: Spot[], y: number, far: number, n: number): Card[] => spots.flatMap(([x, h], k) => tree(d, mood, [x, y, h * between(d, 0.94, 1.06)], dry ? '#7f7f3c' : k % 2 ? '#4f8048' : '#3f7048', far, 0.018 + k * 0.004, `tree${n}${k}${z}`, 0.66));
+    const woods = (z: number, spots: Spot[], y: number, far: number, n: number): Card[] => spots.flatMap(([x, h], k) => tree(d, mood, [x, y, h * between(d, 0.94, 1.06)], pale(dry ? '#7f7f3c' : k % 2 ? '#4f8048' : '#3f7048', 0.82), far, 0.018 + k * 0.004, `tree${n}${k}${z}`, 0.66));
     const post = -s * 0.62;
     const board = (y: number, to: 1 | -1, long: number, k = 0): Ring => [[post - to * (0.05 - k), y + k], [post + to * long, y + k], [post + to * (long + 0.04 - k * 1.4), y + 0.028], [post + to * long, y + 0.056 - k], [post - to * (0.05 - k), y + 0.056 - k]];
     // A farm on the second hill, with smoke from its chimney.
@@ -660,7 +663,7 @@ const road: Place = {
     const farm = pile(0.02,
       [[smoke(d, fx + 0.035, fy + 0.13, 0.17, 0.06, s * 0.5)], mood.tone('#f0ebe0', 0.4), { move: { how: 'drift', far: 0.006, takes: 7 }, thick: 0.004 }],
       [[box(fx, fy, 0.13, 0.065), box(fx + 0.035, fy + 0.08, 0.018, 0.055), box(fx - s * 0.12, fy - 0.01, 0.09, 0.06)], mood.tone('#efe3c8', 0.26)],
-      [[[[fx - 0.078, fy + 0.062], [fx + 0.078, fy + 0.062], [fx + 0.05, fy + 0.118], [fx - 0.05, fy + 0.118]], [[fx - s * 0.12 - 0.054, fy + 0.046], [fx - s * 0.12 + 0.054, fy + 0.046], [fx - s * 0.12, fy + 0.1]]], mood.tone('#b0503a', 0.24)],
+      [[[[fx - 0.078, fy + 0.062], [fx + 0.078, fy + 0.062], [fx + 0.05, fy + 0.118], [fx - 0.05, fy + 0.118]], [[fx - s * 0.12 - 0.054, fy + 0.046], [fx - s * 0.12 + 0.054, fy + 0.046], [fx - s * 0.12, fy + 0.1]]], mood.tone(pale('#b0503a', 0.75), 0.24)],
       [[box(fx - 0.036, fy + 0.022, 0.02, 0.022), box(fx + 0.036, fy + 0.022, 0.02, 0.022), box(fx, fy, 0.02, 0.042)], lamp(mood, '#ffcf7a', 1.3, '#5a6a78'), shine(mood, [fx, fy + 0.04], 0.5, 0.45)]);
     const blooms = [-0.88, -0.78, -0.7, 0.74, 0.82, 0.9].map((x) => [x, between(d, 0.1, 0.17)] as Spot);
     const beside = blooms.map(([x, y]): Spot => [x * s > 0 ? x * 0.86 - s * 0.02 : x, y]);
@@ -674,22 +677,22 @@ const road: Place = {
       layers: [
         heaven(making, { more: [
           ...pile(0.026, [[land(HALF * 0.98, (x) => farther(x) + 0.09 + 0.05 * sin(x * 3.4 + q))], mood.tone(blend(green, '#6a90a0', 0.65), 0.76, { high: 0.6 })], [[land(HALF * 0.98, farther)], mood.tone(blend(green, '#5a8a80', 0.4), 0.55, { high: 0.5 })],
-            [[...furrows(s * 0.3, s * 0.72, farther, 0.075, 4)], mood.tone(crop, 0.56), { thick: 0.003 }], [hedge(farther, [-0.8, -0.72, -0.62, -0.3, 0.26, 0.86].map((x) => s * x), 0.05), mood.tone('#4a7058', 0.52)]),
+            [[...furrows(s * 0.3, s * 0.72, farther, 0.075, 4)], mood.tone(pale(crop, 0.6), 0.56), { thick: 0.003 }], [hedge(farther, [-0.8, -0.72, -0.62, -0.3, 0.26, 0.86].map((x) => s * x), 0.05), mood.tone(pale('#4a7058', 0.62), 0.52)]),
           ...roadTo([[x2, mid(x2) - 0.02], [x2 + s * 0.12, 0.4], [x3, farther(x3)]], 0.024, 0.007, 0.5, 0.056), ...flock(d, mood, -s * 0.1, 0.72, 0.06)] }),
-        sheet(-0.5, [...pile(0, [[land(HALF, mid)], mood.tone(shift(green, 0.03), 0.32, { high: 0.4 })], [[...furrows(-s * 0.9, -s * 0.6, mid, 0.09, 4), ...furrows(s * 0.42, s * 0.86, mid, 0.1, 5)], mood.tone(crop, 0.32), { thick: 0.003 }]), ...farm,
-          ...roadTo([[x1, near(x1) - 0.03], [x1 + s * 0.17, 0.23], [x2 + s * 0.02, 0.28], [x2, mid(x2)]], 0.055, 0.018, 0.3, 0.012), ...pile(0.034, [hedge(mid, [-0.3, 0.3, 0.36, 0.62, 0.9].map((x) => s * x), 0.075), mood.tone('#4a6f48', 0.3)], [hedge(mid, [-0.31, 0.29, 0.61].map((x) => s * x), 0.045), mood.tone('#628a55', 0.3)])]),
-        sheet(-0.34, [...pile(0, [[land(HALF, near)], mood.tone(green, 0.14, { high: 0.3 })], [leaves(d, Array.from({ length: 26 }, (): Spot => { const x = between(d, -0.88, 0.88); return [x, near(x) * between(d, 0.2, 0.85)]; }).filter(([x]) => abs(x) > 0.2), 0.014), mood.tone(shift(green, 0.07), 0.12), { thick: 0.003 }]), ...roadTo([[0, 0], [-s * 0.1, 0.05], [s * 0.13, 0.1], [x1, near(x1)]], 0.13, 0.045, 0.12, 0.014),
+        sheet(-0.5, [...pile(0, [[land(HALF, mid)], mood.tone(pale(shift(green, 0.03)), 0.32, { high: 0.4 })], [[...furrows(-s * 0.9, -s * 0.6, mid, 0.09, 4), ...furrows(s * 0.42, s * 0.86, mid, 0.1, 5)], mood.tone(pale(crop, 0.6), 0.32), { thick: 0.003 }]), ...farm,
+          ...roadTo([[x1, near(x1) - 0.03], [x1 + s * 0.17, 0.23], [x2 + s * 0.02, 0.28], [x2, mid(x2)]], 0.055, 0.018, 0.3, 0.012), ...pile(0.034, [hedge(mid, [-0.3, 0.3, 0.36, 0.62, 0.9].map((x) => s * x), 0.075), mood.tone(pale('#4a6f48', 0.62), 0.3)], [hedge(mid, [-0.31, 0.29, 0.61].map((x) => s * x), 0.045), mood.tone(pale('#628a55', 0.85), 0.3)])]),
+        sheet(-0.34, [...pile(0, [[land(HALF, near)], mood.tone(pale(green), 0.14, { high: 0.3 })], [leaves(d, Array.from({ length: 26 }, (): Spot => { const x = between(d, -0.88, 0.88); return [x, near(x) * between(d, 0.2, 0.85)]; }).filter(([x]) => abs(x) > 0.2), 0.014), mood.tone(pale(shift(green, 0.07), 0.62), 0.12), { thick: 0.003 }]), ...roadTo([[0, 0], [-s * 0.1, 0.05], [s * 0.13, 0.1], [x1, near(x1)]], 0.13, 0.045, 0.12, 0.014),
           ...woods(1, [[-0.82, 0.46], [-0.58, 0.36], [0.6, 0.38], [0.84, 0.48]], 0.1, 0.2, 0), ...pile(0.05, [[...rails(near, s * 0.24, s * 0.5, 0.05, 5), ...rails(near, -s * 0.46, -s * 0.26, 0.05, 4)], mood.tone('#e9dcc0', 0.12), { thick: 0.004 }])]),
         sheet(-0.02, [...woods(2, [[-s * 0.86, 0.6], [s * 0.82, 0.68]], 0, 0.05, 1), ...pile(0.056,
           [[bar([post, 0], [post, 0.44], 0.024, 0.02), [[post - 0.02, 0.436], [post + 0.02, 0.436], [post, 0.47]]], mood.tone('#6d4a30')],
           [[board(0.35, 1, 0.13), board(0.27, -1, 0.11), board(0.19, 1, 0.09)], mood.tone('#a8784c')], [[board(0.35, 1, 0.13, 0.006), board(0.27, -1, 0.11, 0.006), board(0.19, 1, 0.09, 0.006)], mood.tone('#f2e4c2'), { thick: 0.004 }],
           [[[0.35, 1, 0.11], [0.27, -1, 0.09], [0.19, 1, 0.07]].flatMap(([y, to, long]) => [box(post + to * long * 0.42, y + 0.024, long * 0.78, 0.008)]), mood.tone('#7a5a40'), { thick: 0.003 }],
-          [[grass(d, 0.012, 0.055, 46)], mood.tone(shift(green, -0.07), 0.06)])]),
+          [[grass(d, 0.012, 0.055, 46)], mood.tone(pale(shift(green, -0.07), 0.72), 0.06)])]),
         sheet(0.48, pile(0,
           // A milestone: short and stout, with a red cap, a band, and the miles in strokes.
           [[arch(mile, 0, 0.108, 0.17)], mood.tone('#ddd4bf')], [[capOf(mile, 0.127, 0.108, 0.17), box(mile, 0.115, 0.108, 0.006)], mood.tone('#b5402f')], [[-0.017, 0, 0.017].map((k) => box(mile + k, 0.072, 0.0065, 0.03)), mood.tone('#6a5f52')],
-          [[...one.green, ...two.green], mood.tone(shift(green, -0.02)), { thick: 0.004 }], [one.petals, mood.tone('#f6ead0')], [two.petals, mood.tone(pick(d, ['#d9574a', '#6f7fc0', '#c9707a']))], [[...one.hearts, ...two.hearts], mood.tone('#e0ac3c'), { thick: 0.004 }],
-          [[grass(d, 0.045, 0.1)], mood.tone(shift(green, -0.12))])),
+          [snowy ? [] : [...one.green, ...two.green], mood.tone(shift(green, -0.02)), { thick: 0.004 }], [snowy ? [] : one.petals, mood.tone('#f6ead0')], [snowy ? [] : two.petals, mood.tone(pick(d, ['#d9574a', '#6f7fc0', '#c9707a']))], [snowy ? [] : [...one.hearts, ...two.hearts], mood.tone('#e0ac3c'), { thick: 0.004 }],
+          [[grass(d, 0.045, 0.1)], mood.tone(pale(shift(green, -0.12), 0.76))])),
       ],
       ground: { colour: meadow(mood, green), far: meadow(mood, green, 0.3), drawn: 'path' },
       rows: {
