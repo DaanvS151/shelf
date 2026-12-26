@@ -186,6 +186,9 @@ in it.
 they can at that moment of the book: they may be ill, far away, dead or not there yet. What \
 somebody thinks they don't say.
 - The three tell three different things. No fact comes back in another one.
+- A name alone says nothing to somebody who hasn't read it: the first time, say in a word or two \
+who that is. "Then", "instead" and "until" are facts too: where you aren't sure what came first, \
+don't say it.
 - In each of the three somebody does or says something, in a quiet book as well. What goes on in \
 somebody's head can't be cut out of paper.
 - It sounds like the book: a funny one is told with a straight face, a frightening one quietly, a \
