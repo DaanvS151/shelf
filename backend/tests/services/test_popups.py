@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from pydantic_ai import ModelHTTPError
 from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.native_tools import WebSearchTool
 from sqlalchemy.orm import Session, sessionmaker
 from typer.testing import CliRunner
 
@@ -63,6 +64,9 @@ class Scissors:
     async def model_for(self, role: Role, pace: Any = None) -> FunctionModel:
         assert role == Role.POPUPS
         return FunctionModel(self._answer)
+
+    async def searcher_for(self, role: Role, pace: Any = None) -> FunctionModel | None:
+        return None
 
     async def _answer(self, messages: Any, info: Any) -> ModelResponse:
         self.asked.append(str(messages[0].parts[0].content))
@@ -118,6 +122,40 @@ async def test_what_is_known_about_the_book_goes_along(home: Home) -> None:
     assert "Kind: historical novel, love\n" in scissors.asked[0]
     assert "A doctor marries the wrong woman." in scissors.asked[0]
     assert "Kind: Slavery, Ohio\nWhat is known about it: nothing\n" in scissors.asked[1]
+
+
+class Readers(Scissors):
+    """Somebody who can search the web as well, and says this about every book."""
+
+    def __init__(self, found: str | Exception, *answers: Any) -> None:
+        super().__init__(*answers)
+        self.found, self.searched = found, []
+
+    async def searcher_for(self, role: Role, pace: Any = None) -> FunctionModel:
+        assert role == Role.POPUPS
+
+        async def answer(messages: Any, info: Any) -> ModelResponse:
+            self.searched.append(str(messages[0].parts[0].content))
+            if isinstance(self.found, Exception):
+                raise self.found
+            return ModelResponse([TextPart(self.found)])
+
+        return FunctionModel(answer, profile={"supported_native_tools": {WebSearchTool}})
+
+
+async def test_the_book_is_looked_up_first_if_somebody_can(home: Home) -> None:
+    book = work(home, TITLES[0])
+    readers = Readers("Yuri treats Lara's mother after she takes iodine.", GOOD)
+    await writer(home, readers).of(book)
+    assert f"{TITLES[0]}, by {BOOKS[0].author}" in readers.searched[0]
+    assert "after she takes iodine" in readers.asked[0]
+
+
+@pytest.mark.parametrize("found", ["Nothing.", ModelHTTPError(503, "readers")])
+async def test_a_search_that_finds_nothing_or_fails_is_no_matter(home: Home, found: Any) -> None:
+    readers = Readers(found, GOOD)
+    assert await writer(home, readers).of(work(home, TITLES[0])) == GOOD
+    assert "What is known about it: nothing\n" in readers.asked[0]
 
 
 async def test_at_night_a_few_that_have_none_and_a_mess_doesnt_come_back(home: Home) -> None:

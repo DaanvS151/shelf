@@ -15,11 +15,14 @@ rapunzel's tower | 4.4 | tower with a braid, rapunzel, tower without a door, tow
 window in a wall | 1.6 | lit window, window at night, upstairs window, wall with a window | lit dye #3f6b5a close
 church | 3 | chapel, cathedral, abbey, monastery | lit
 house | 1.9 | home, farmhouse, villa, country house, orphanage | lit
+burning house | 2.3 | house on fire, burning farmhouse, house in flames, blazing house, burning cottage | lit
+white villa | 1.8 | spanish house, whitewashed house, white village house, spanish village house, white farmhouse | lit
 greenhouse | 2.3 | glasshouse, glass house, conservatory, hothouse, orangery
 broken greenhouse | 2.3 | ruined greenhouse, overgrown greenhouse, greenhouse under creeper, fallen greenhouse | close
 wood cabin | 1.9 | cabin, cottage, log cabin, shack | lit
 hut | 1.6 | straw hut, rondavel, kraal
 haunted house | 2.5 | spooky house, ghost house | lit
+dark house | 2.35 | empty house, tower house, deserted house, unlit house, tall dark house, tall old house, abandoned house | close
 old town | 2.4 | inn, tavern, half-timbered house, saloon | lit
 village | 2.4 | town, houses | far lit
 city | 2.9 | skyscraper, skyline, skyscrapers, flats, office, office building, hotel | far lit
@@ -28,6 +31,7 @@ school | 2.4 | university, college, classroom | lit
 shop | 1.8 | store, bookshop, bakery, cafe | lit
 factory | 2.4 | mill, works, chimneys, power station | lit
 barn | 2 | farm, stable, shed
+burning barn | 2.3 | barn on fire, burning shed, burning stable, barn in flames, blazing barn | lit
 windmill | 2.4 | water mill, watermill, wind pump, windpump
 lighthouse | 3 | beacon | far lit
 watchtower | 2.5 | lookout, guard tower | lit
@@ -84,6 +88,7 @@ cave | 1.6 | cavern, den, grotto
 desert rocks | 2.4 | canyon, wild west, mesa | far
 island | 1.6 | desert island, tropical island | water
 iceberg | 1.6 | glacier, ice | water
+ice floes | 0.7 | floes, drift ice, broken ice, blocks of ice, ice on the river, floating ice | water
 crystal | 0.9 | crystals, quartz | lit
 rock | 0.7 | stone, boulder, meteorite, rocks, stones
 tree | 2 | trees, beech, elm, oak, old tree, oak tree, tree of life
@@ -158,8 +163,10 @@ covered wagon | 1.4 | wagon, ox wagon
 stagecoach | 2.35 | coach, coach and horses, mail coach, coach and four
 open carriage | 1.4 | carriage, horse and carriage, gig, landau, barouche, phaeton, buggy
 horse and cart | 1.95 | cart, hay cart, hay wagon, loaded wagon, farm cart
+loaded waggon | 1.5 | waggon of furniture, spring waggon, yellow waggon, waggon with chairs, removal waggon | dye #cf9a3a close
 red cart | 0.75 | handcart, pedlar's cart, toy cart, little cart, child's cart | dye #a8322d close
 chariot | 1.4 | charioteer
+winged chariot | 1.9 | chariot of the soul, chariot with winged horses, charioteer with winged horses, flying chariot | close
 sledge | 0.5 | sled, sleigh
 wheelchair | 0.8
 stretcher | 0.5 | hospital stretcher, litter
@@ -206,7 +213,9 @@ cat | 0.5 | kitten, tomcat, cheshire cat
 horse | 1.25 | pony, stallion, mare, foal
 rearing horse | 1.4 | horse on its hind legs, bucking horse, wild horse
 donkey | 0.8 | mule, ass
+animals on each other's backs | 1.9 | bremen musicians, musicians of bremen, town musicians, tower of animals, donkey dog cat and cock | close
 cow | 0.9 | cattle, bull, ox, oxen
+cow in a flannel suit | 1.2 | cow in flannel, cow in clothes, dressed cow, cow in a waistcoat | dye #7f858d close
 calf | 0.6 | young calf, newborn calf, veal calf | close
 pig | 0.5 | piglet, hog, boar, wild boar, warthog
 sheep | 0.6 | lamb, flock
@@ -219,7 +228,9 @@ pheasant | 0.5 | grouse, partridge, game bird | close
 goose | 0.5 | geese, gander
 flying goose | 0.7 | wild goose, goose in flight | air close
 geese in flight | 0.9 | flock of geese, wild geese, skein of geese | air close
-rabbit | 0.4 | hare, bunny, white rabbit | dye #94694a close
+rabbit | 0.4 | hare, bunny | dye #94694a close
+sleeping hare | 0.34 | hare asleep, sleeping rabbit, sleeping bunny | close
+white rabbit | 0.8 | rabbit in a waistcoat, rabbit with a watch, rabbit with a pocket watch | dye #b0463c close
 mouse | 0.35 | rat, mice, rats
 big mouse | 0.62 | large mouse, big rat, large rat, talking mouse | close
 hedgehog | 0.35 | porcupine, badger, mole
@@ -237,6 +248,7 @@ frog | 0.35 | toad
 butterfly | 0.5 | butterflies, moth, dragonfly | air
 caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom
 fly | 0.35 | flies, housefly, bluebottle | air
+flies round a plate | 1 | flies on a plate, flies round the food, plate with flies, flies over a plate | close
 giant fly | 1.2 | enormous fly, huge fly | close
 bee | 0.45 | bees, bumblebee, wasp, beehive, hive | air
 bees among flowers | 0.85 | swarm of bees, bees and flowers, bees at the flowers | close
@@ -248,6 +260,7 @@ scorpion | 0.4
 
 # Animals far from home
 elephant | 1.8 | elephants
+elephant pulling a tram | 1.75 | tram with an elephant, elephant and tram, herrie the elephant, elephant in harness | close
 lion | 0.95 | lions
 lioness | 0.85 | puma, cougar
 lion cub | 0.45 | cub, cubs
@@ -308,6 +321,7 @@ flying dragon | 1.3 | dragon in flight, dragon in the air | air dye #a8322d clos
 baby dragon | 0.5 | dragon hatchling, hatchling, young dragon, newborn dragon | dye #4f7f6a close
 sea serpent | 1.4 | loch ness monster, lake monster | water
 sea monster | 1.6 | leviathan, hydra, monster of the sea | water dye #3c6a74 close
+sandworm | 2.2 | worm of the desert, giant worm, sand worm, shai-hulud, worm in the sand | dye #c08a52
 griffin | 1.3 | gryphon
 unicorn | 1.2
 winged horse | 1.2 | pegasus | air
@@ -405,6 +419,7 @@ ladder | 1.3
 leaning ladder | 1.7 | ladder against a wall, ladder against the wall | close
 barrel | 0.6 | keg, cask, barrels, wine cellar
 wash tub | 0.65 | washtub, tub, washboard, laundry
+hanging tub | 1.9 | kneading tub, tub under the roof, tub hung from beams, tub on ropes | close
 bath | 0.62 | bathtub, bathroom, shower, claw-foot bath | dye #efe7d6 close
 boiler | 1.2 | iron boiler, steam boiler, rusty boiler | close
 sack | 0.6 | grain sack, flour sack
@@ -496,6 +511,7 @@ book | 0.6 | diary, secret diary
 open book | 0.5 | poem, poetry, story, bible
 spell book | 0.6 | book of spells, grimoire | lit
 scroll | 0.7 | parchment, manuscript, papyrus
+chinese scroll | 1.6 | chinese painting, hanging scroll, ink painting, chinese landscape, scroll painting | close
 letter | 0.4 | envelope, mail, love letter
 stack of letters | 0.45 | letters, bundle of letters, pile of letters, love letters, loose letters, envelopes | close
 heap of letters | 0.8 | mountain of letters, heap of envelopes, sacks of mail | close

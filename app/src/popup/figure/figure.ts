@@ -100,17 +100,17 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const cloth = SHOW[Math.floor(d() * SHOW.length)];
   const skin = told.skin ?? k.skin ?? 'light';
   // Whoever looks out through a telescope has no hand left for the sun.
-  const pose = told.does === 'looking out' && HELD[told.holds ?? '']?.touch === 'eyes' ? { ...POSES.standing, lean: 5 } : (told.pose ?? (BORNE.includes(told.holds ?? '') && !POSES[told.does ?? '']?.bears ? POSES['carrying somebody'] : POSES[told.does ?? ''] ?? POSES[does]));
+  const pose = told.does === 'looking out' && HELD[told.holds ?? '']?.touch === 'eyes' ? { ...POSES.standing, lean: 5 } : (told.pose ?? (BORNE.includes(told.holds ?? '') && POSES[told.does ?? '']?.lifts ? { ...POSES[told.does!], bears: POSES[told.does!].lifts, near: [44, 88], far: [62, 92], hands: ['flat', 'open'], full: true, busy: true } : BORNE.includes(told.holds ?? '') && !POSES[told.does ?? '']?.bears ? POSES['carrying somebody'] : POSES[told.does ?? ''] ?? POSES[does]));
   // A child is pulled along by a hand held low.
   const pullsChild = pose.bears?.by === 'arm' && ['boy', 'girl'].includes(told.holds ?? '');
   // Nobody lies in bed with a hat and a coat on.
-  const abed = pose.seat === 'bed';
+  const abed = pose.seat === 'bed' || pose.by === 'hung tub';
   // In the bath nobody has anything on, whatever they are known by; a hat only if somebody says so.
   const bathes = pose.seat === 'bath';
   const worn: Worn = bathes ? 'bare' : (said.find((l) => l in WARDROBE) as Worn | undefined) ?? (abed ? 'nightshirt' : usual);
   const given = (bathes ? { ...WARDROBE.bare, legs: 'bare' } : WARDROBE[worn === 'armour' ? (k.armour ?? worn) : worn]) as Outfit;
   const brought = abed || bathes ? [] : (given.brings ?? []).filter((l) => !clash(l, said));
-  const looks = [...said.filter((l) => !(bathes && l in EXTRAS)), ...brought, ...own.filter((l) => !clash(l, [...said, ...brought]) && !((abed || bathes || pose.seat === 'desk') && (l in HATS || l in EXTRAS)))];
+  const looks = [...said.filter((l) => !(bathes && l in EXTRAS)), ...brought, ...[pose.wears ?? ''].filter((l) => l && !clash(l, said)), ...own.filter((l) => !clash(l, [...said, ...brought]) && !((abed || bathes || pose.seat === 'desk') && (l in HATS || l in EXTRAS)))];
   const has = (w: string) => looks.includes(w);
   const outfit = wornBy(her, given, looks.map((l) => EXTRAS[l]?.dress ?? HATS[l]?.dress));
   const strange = said.find((l) => l in SKINS) ?? (told.skin ? undefined : looks.find((l) => l in SKINS));
@@ -124,6 +124,10 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   // Only who goes on a crusade has a cross on the shield, and in Africa it is of hide and as tall as a man's chest.
   if (asked === HELD.shield) asked = kind === 'crusader' || worn === 'crusader’s coat' ? TOOLS['shield with a cross'] : skin === 'dark' && worn !== 'armour' && !/armour/.test(worn) ? HELD['hide shield'] : asked;
 
+  // Who rides needs the hands: then a gun goes across the back.
+  const slung = asked === HELD.gun && pose.seat === 'horse' && !pose.prop;
+  if (slung) asked = undefined;
+
   const [round, large] = [(d() - 0.5) * 0.4, 0.98 + d() * 0.05];
   const build = buildOf(k.age, her, has('very stout') ? 1.6 : has('stout') ? 1 : has('thin') ? -0.7 : round);
   for (const [part, by] of Object.entries(k.build ?? {})) build[part as keyof Build] *= by;
@@ -136,6 +140,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const waits = !!outfit.belly && !!pose.plain && !thing && !pose.touch && !pose.away;
   const set: Pose = { ...pose, ...(pose.by === 'tower' && { braid: ['long', 'loose', 'plaits', 'ponytail'].includes(hair) }), coat: pose.seat === 'car' || pose.by?.startsWith('coach') || pose.by === 'sleigh' ? (['red', 'pink', 'brown'].includes(dye) ? 'blue' : 'red') : said.find((l) => HORSES.includes(l)) };
   if (pullsChild) set.near = [-34, -46];
+  if (slung) set.prop = 'slung gun';
   // Somebody with the tail of a fish sits on a rock, whatever else they do, and a statue doesn't leave its pedestal.
   if (outfit.perch && !set.rot && !['bed', 'sea', 'boat', 'bath', 'car', 'horse', 'throne'].includes(set.seat ?? '')) Object.assign(set, { seat: 'rock', by: undefined, up: 0, floor: undefined, lean: Math.min(4, set.lean ?? 0), legs: [[80, 20], [86, 28]] } satisfies Partial<Pose>);
   if (k.stone && !set.rot) set.up = 0;
@@ -230,9 +235,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
       return;
     }
     const who = [told.holds ?? '', k.age === 'child' && load.who === 'woman' ? 'girl' : k.age === 'child' && load.who === 'man' ? 'boy' : load.who].map((w) => Object.keys(KINDS).find((n) => n === w || KINDS[n].also?.includes(w))).find(Boolean)!;
-    const other = person(who, { pose: load.by === 'arm' ? { ...load.pose, touch: [undefined, pullsChild ? [104, (258 - ((ground - grip(b.near)[1]) * build.high) / 0.73) / 0.867] : [126, grip(b.near)[1] - ground + 296]] } : load.pose, colour: SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)] }, d, now);
+    const other = person(who, { pose: load.by === 'arm' ? { ...load.pose, touch: [undefined, pullsChild ? [104, (258 - ((ground - grip(b.near)[1]) * build.high) / 0.73) / 0.867] : [126, grip(b.near)[1] - ground + 296]] } : load.pose, colour: [SHOW.filter((c) => c !== (told.colour ?? k.colour ?? cloth))[Math.floor(d() * 6)]].map((c) => told.second ?? c)[0] }, d, now);
     const l = build.torso / 196;
-    const size = other.high / build.high;
+    const size = (other.high / build.high) * (load.size ?? 1);
     // On their feet behind, so far off that the wrist is where the hand is.
     const t: Turn = load.by === 'arm' ? { x: grip(b.near)[0] - other.far[0] * size - 6, y: ground, size } : load.by === 'hand' ? { x: grip(b.near)[0] + other.near[0] * size * (load.flip ? 1 : -1), y: ground, size, flip: load.flip } : { x: load.x * l, y: load.y * l, size, flip: load.flip };
     pen.pieces.push(...other.pieces.map((q) => ({ ...q, ring: moved(q.ring, t), holes: q.holes?.map((h) => moved(h, t)) })));
@@ -312,10 +317,13 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   if (set.rot) pieces = pieces.map((p) => ({ ...p, ring: turned(p.ring.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const), holes: p.holes?.map((h) => turned(h.map(([x, y]) => ({ x, y })), { rot: set.rot }).map(({ x, y }) => [x, y] as const)) }));
   if (set.mirror) pieces = pieces.map((p) => ({ ...p, ring: moved(p.ring, { flip: true }), holes: p.holes?.map((h) => moved(h, { flip: true })) }));
   if (set.flat) { const low = (ring: Ring): Ring => ring.map(([x, y]) => [x, y * set.flat!] as const); pieces = pieces.map((p) => ({ ...p, ring: low(p.ring), holes: p.holes?.map(low) })); }
+  const less = set.small ?? 1;
+  // They may come out over the top of the page, as long as the rope is where it belongs.
+  if (set.small) pieces = pieces.map((p) => ({ ...p, over: boxOf([p]).top < ground, ring: moved(p.ring, { size: less }), holes: p.holes?.map((h) => moved(h, { size: less })) }));
   const box = boxOf(pieces);
   // A spear that sticks out above somebody doesn't make them any taller.
   const crown = pieces.some((p) => p.over) ? boxOf(pieces.filter((p) => !p.over)).top : box.top;
-  const foot = (set.rot ? box.bottom : ground + below(set, b)) + (set.up ?? 0) + base;
+  const foot = (set.rot ? box.bottom : (ground + below(set, b)) * less) + (set.up ?? 0) + base;
   const middle = set.rot || set.seat || set.by || set.prop || Math.abs(set.lean ?? 0) > 40 ? (box.left + box.right) / 2 : (b.legs[0].ankle[0] + b.legs[1].ankle[0]) / 2;
   const at = (ring: readonly (readonly [number, number])[]) => ring.map(([x, y]) => [x - middle, y - foot] as const);
   const main = PAINT[dye];
@@ -327,7 +335,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   return {
     back: outfit.back,
     pieces: pieces.map(({ of, ring, holes }) => ({ of: paper(of), ring: at(ring), holes: holes?.map(at) })), arm, near, far,
-    wide: box.right - box.left, left: box.left - middle, top: foot - crown, high: build.high,
+    wide: box.right - box.left, left: box.left - middle, top: (foot - crown) / (set.large ?? 1), high: build.high * (set.large ?? 1),
   };
 }
 
@@ -485,16 +493,17 @@ const dyed = (of: string) => { const [, dye, sign] = /^(.*?)([-+]*)$/.exec(of)!;
 /** People who hold each other or sit in the same boat: one piece of paper. */
 function joined(name: string, told: Told, d: Dice): Figure {
   const pieces = JOINED[name]((kind, own) => person(kind, { skin: told.skin, ...own }, d, d), told);
-  const { left, right, top } = boxOf(pieces);
+  const { left, right } = boxOf(pieces);
+  const { top } = boxOf(name === 'two in a lift' ? pieces.filter((p) => !p.over) : pieces);
   const middle = (left + right) / 2;
   // Only who hold each other can do that together off the ground.
   if (name === 'embracing couple' && ['flying', 'floating'].includes(told.does ?? '')) return aloft(pieces, told.does === 'flying' ? 48 : 9, 120);
   const [t, up] = [{ x: -middle, y: name === 'men in a balloon' ? -FLOATS : 0 }, name === 'men in a balloon' ? FLOATS : 0];
-  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, t), holes: holes?.map((h) => moved(h, t)) })), 0.11), wide: right - left, left: left - middle, top: up - top, high: LARGER[name] ?? 1 };
+  return { leaves: leavesOf(pieces.map(({ of, ring, holes }) => ({ of: dyed(of), ring: moved(ring, t), holes: holes?.map((h) => moved(h, t)) })), 0.11), wide: right - left, left: left - middle, top: (up - top) / (name === 'two in a lift' ? 1.12 : 1), high: LARGER[name] ?? 1 };
 }
 const FLOATS = 90;
 /** So much of these is something else that the people in it would be dolls. */
-const LARGER: Record<string, number> = { 'men in a balloon': 1.6, 'two in a lift': 1.3 };
+const LARGER: Record<string, number> = { 'men in a balloon': 1.6, 'two in a lift': 1.3, 'boys with a pig on a pole': 1.1, 'tossed in a blanket': 1.1 };
 
 /** Turned so far, and so high above the ground. */
 function aloft(pieces: Piece[], rot: number, up: number): Figure {

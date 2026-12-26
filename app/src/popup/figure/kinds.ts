@@ -132,6 +132,8 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
   children: ['kids', 'schoolchildren', 'group of children', 'siblings', 'brothers and sisters', 'orphans', 'pupils', 'boys and girls', 'boys', 'girls'],
   'three witches': ['witches', 'weird sisters', 'the weird sisters', 'coven', 'witches round a cauldron'],
   'men in a balloon': ['people in a balloon', 'balloonists', 'aeronauts'],
+  'boys with a pig on a pole': ['hunters with a pig', 'boys with a dead pig', 'pig on a pole'],
+  'tossed in a blanket': ['boys tossing a boy in a blanket', 'blanket toss', 'boy tossed in a blanket'],
   'two in a lift': ['couple in a lift', 'people in a lift', 'two people in a lift'],
   'ladies of long ago': ['ladies', 'four ladies', 'four women', 'group of women', 'gossiping women', 'sisters of long ago'],
   'men with axes': ['woodcutters', 'lumberjacks', 'axemen', 'group of woodcutters'],

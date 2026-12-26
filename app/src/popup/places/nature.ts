@@ -101,7 +101,7 @@ function dune(mood: Mood, x: number, high: number, wide: number, side: number, c
   return [card({ ring: [...up, ...down.slice(1)] }, mood.tone(colour, far, { high: high * 1.1 }), lift), card({ ring: [...down, ...crest.reverse().slice(0, -1)] }, mood.tone(blend(colour, '#6a2f3c', 0.38), far, { high: high * 1.6 }), lift + 0.005)];
 }
 /** An aloe: a rosette of thick leaves on its skirt of dry ones, and candles in flower. */
-function aloe({ d, mood }: Making, x: number, high: number, lift: number, n: number): Card[] {
+export function aloe({ d, mood }: Making, x: number, high: number, lift: number, n: number): Card[] {
   const y = high * 0.32;
   const more = { part: `aloe${n}` };
   const star2 = (angles: number[], long: number, wide: number) => angles.map((a) => leaf(x, y, high * long * between(d, 0.9, 1.1), high * wide, a));
@@ -835,8 +835,6 @@ const garden: Place = {
     const [f1, f2, f3, f4] = [flowers(d, [...bed(0.6, 0.9, 5), ...bed(-0.9, -0.64, 4)], [0.09, 0.15], 0.036, 'daisy'), flowers(d, [...bed(-0.9, -0.52, 6), ...bed(0.52, 0.9, 6)], [0.06, 0.11], 0.03, 'tulip'), flowers(d, [...bed(-0.88, -0.72, 2), ...bed(0.72, 0.89, 2)], [0.18, 0.24], 0.032, 'bell'), flowers(d, bed(-0.88, 0.88, 13).filter(([x]) => Math.abs(x - gate) > 0.16), [0.08, 0.16], 0.024, 'daisy')];
     const cone = (x: number, n: number): Outline[] => (n % 2 ? [round(x, hedge + 0.05, 0.075), round(x, hedge + 0.15, 0.045)] : [{ ring: [[x - 0.07, hedge], [x - 0.012, hedge + 0.22], [x + 0.012, hedge + 0.22], [x + 0.07, hedge]] }, round(x, hedge + 0.235, 0.02)]);
     const hang = tree - side * 0.19;
-    const string = (t: number): Point => [gate + side * (0.16 + 0.74 * t), 0.5 + 0.06 * t - 0.09 * Math.sin(Math.PI * ((t * 2) % 1))];
-    const bulbs = times(15, (n) => string((n + 0.5) / 15)).filter(([x]) => Math.abs(x) > 0.02);
     return {
       layers: [
         heaven(making, { more: [card([...times(8, (n) => crown(d, (n - 3.5) * 0.235, 0.44 + d() * 0.12, 0.15, 0.15)), land(0.9, () => 0.44)], mood.tone('#86a88c', 0.8, { high: 0.6 }), 0.04), card(treeline(d, () => 0.4, 'mixed', 0.09), mood.tone('#6f9868', 0.6, { high: 0.6 }), 0.052)] }),
@@ -848,7 +846,6 @@ const garden: Place = {
           card(roses.map(([x, y]) => crown(d, x, y, 0.024, 0.024, 5)), mood.bare(c1, 0.14), 0.022),
           card(times(46, (n) => leaf(-0.88 + n * 0.038, 0.06 + 0.25 * ((n * 0.618) % 1), 0.05, 0.022, between(d, 0.5, 2.6))).filter((o) => Math.abs(o.ring[0][0] - gate) > 0.2 && Math.abs(o.ring[0][0]) > 0.05), mood.tone('#79a565', 0.24, { high: 0.4 }), 0.02),
         ]),
-        upright(-0.42, [card(strip(line(24, string), 0.005, 0.005, 1), mood.tone('#4a4038', 0.2), 0, { part: 'lamps' }), card(bulbs.map(([x, y]) => round(x, y - 0.014, 0.0125, 1.25)), mood.dark > 0.3 ? { top: '#ffdf94', glow: 1.4 } : mood.bare('#fdf3d6', 0.05), 0.006, { part: 'lamps', shine: { at: string(0.25), wide: 0.8, much: 0.35, colour: '#ffc873' } })]),
         upright(-0.38, [card([...times(5, (n) => { const x = gate - 0.08 + n * 0.04; const h = 0.15 + 0.035 * Math.sin((n / 4) * Math.PI); return { ring: [[x - 0.013, 0], [x - 0.013, h], [x, h + 0.02], [x + 0.013, h], [x + 0.013, 0]] } as Outline; }), { ring: box(gate, 0.04, 0.19, 0.016) }, { ring: box(gate, 0.115, 0.19, 0.016) }], mood.tone('#fbf4e4', 0.1, { high: 0.02 }), 0, { part: 'gate' })]),
         upright(-0.24, [card([...f4.green, ...times(12, (n) => tuft(d, -0.85 + n * 0.155, 0.01, 0.07)).filter((o) => Math.abs(o.ring[0][0] - gate) > 0.14)], mood.tone('#4f7f4a', 0.16, { high: 0.12 }), 0), card(f4.petals, mood.bare(c3, 0.1), 0.01), card(f4.hearts, mood.tone('#f6e3a0', 0.08), 0.016)]),
         upright(-0.03, [

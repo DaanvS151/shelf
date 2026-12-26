@@ -300,7 +300,7 @@ function Making() {
   }, []);
   return (
     <p className="popup__making" data-long={long || undefined}>
-      Making the pop-ups. The first time that takes about half a minute.
+      Making the pop-ups. The first time that takes a minute or two.
       <i aria-hidden />
     </p>
   );

@@ -229,7 +229,26 @@ const newCar: { behind: Draw; over: Draw } = {
     for (const x of [-262, 316]) q.at({ x, y: 64 }, (w) => w.add(deep, '-98,30! -92,-30 -56,-76 0,-92 56,-76 92,-30 98,30!').add(IRON, round(76)).add(STEEL, round(48)).line(IRON, ...spokes(46, 5, 9, 0.3)).dots(IRON, 11, [0, 0]));
   }),
 };
-const carOf = (pose: Pose) => (pose.mount === 'modern' ? newCar : oldCar);
+/** A small one of our own time with large windows, all of them down: whoever drives it is seen from the waist up. */
+const todaysCar: { behind: Draw; over: Draw } = {
+  behind: (p, b) => p.at({ size: legsOf(b) }, (q) => {
+    q.add('#c6dadd', '-268,-60! -246,-206 -192,-318! -40,-338 66,-328 100,-306! 206,-60!').add('#dfecec', '-220,-80! -176,-300! -142,-306! -186,-80!', '-160,-80! -118,-310! -104,-312! -146,-80!');
+    // The seat behind them, the wheel before them, and the mirror.
+    q.add('#3a3f4a', '-76,-40! -88,-200 -80,-226! -86,-262 -66,-274 -46,-262 -48,-228! -38,-200 -30,-40!').add('#525866', '-70,-60! -80,-196 -66,-214 -56,-196 -50,-60!').line('#3a3f4a', '84,-164,10 116,-96,10', '104,-126,10 150,-80,14').add('#3a3f4a', '92,-288! 122,-292! 124,-272! 96,-268!').line('#3a3f4a', '108,-304,5 108,-286,5');
+  }),
+  over: (p, b, _ground, pose) => p.at({ size: legsOf(b) }, (q) => {
+    const [paint, deep, light]: Paper[] = pose.coat === 'blue' ? ['#2f7285', '#1f4d5c', '#5b9aa8'] : ['#a83a34', '#742623', '#cb6456'];
+    const pillar = '#2b2f38';
+    q.open(paint, '-334,104! -342,30 -330,-54 -306,-86! -272,-214 -216,-338 -140,-358! -30,-366 70,-354 124,-326! 222,-92! 316,-66 350,-28 358,40 354,104!', '-70,-64! -70,-322! 60,-318 94,-300! 196,-68!', '-94,-64! -94,-322! -190,-312! -240,-202 -266,-64!');
+    q.line(pillar, '-82,-326,20 -82,-62,20').line(paint, '-82,-60,8 -82,-40,8');
+    q.add(light, '-300,-78! -200,-66 0,-62 220,-84! 226,-74! 0,-48 -210,-52 -306,-66!').add(deep, '-340,30! -180,42 150,42 357,34! 354,104! -334,104!').line(deep, '-82,-46,4 -86,36,4', '206,-62,4 190,-6,4 184,36,4', '-262,-52,4 -250,-10,4').line(light, '-66,-20,8 -34,-20,8', '-246,-22,8 -214,-22,8');
+    // The mirror outside, the lamps, the bumpers and the number.
+    q.add(pillar, '196,-96! 214,-116 234,-106! 232,-84! 202,-80!').add('#f7e6b0', '282,-62! 330,-46 344,-22! 300,-26 278,-44').add('#d8574a', '-330,-60! -300,-70! -304,-20! -338,-14!').add('#2b2f38', '-340,62! -300,62! -300,84! -338,84!', '312,54! 357,54! 355,82! 312,82!').add(PAGE, '322,60! 352,60! 352,76! 322,76!');
+    q.line(deep, '-44,-376,5 60,-370,5', '-40,-366,5 -40,-376,5', '54,-360,5 54,-370,5');
+    for (const x of [-212, 238]) q.at({ x, y: 76 }, (w) => { w.add('#23262e', '-90,28! -84,-34 -50,-74 0,-88 50,-74 84,-34 90,28!').add(IRON, round(70)).add(STEEL, round(46)); w.add('#4a505c', ...[0, 1, 2, 3, 4].map((n) => { const a = (n * 72 * Math.PI) / 180; const at = (r: number, t: number) => `${(Math.cos(a + t) * r).toFixed(1)},${(Math.sin(a + t) * r).toFixed(1)}`; return `${at(14, 0)}! ${at(38, -0.42)} ${at(42, 0)} ${at(38, 0.42)}`; })).dots(STEEL, 9, [0, 0]); });
+  }),
+};
+const carOf = (pose: Pose) => (pose.mount === 'today' ? todaysCar : pose.mount === 'modern' ? newCar : oldCar);
 const car: { behind: Draw; over: Draw } = {
   behind: (p, b, ground, pose) => carOf(pose).behind(p, b, ground, pose),
   over: (p, b, ground, pose) => carOf(pose).over(p, b, ground, pose),

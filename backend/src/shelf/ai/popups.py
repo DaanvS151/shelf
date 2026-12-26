@@ -25,6 +25,7 @@ from pydantic import (
     field_validator,
 )
 from pydantic_ai import Agent, ModelRetry, RunContext, TextOutput
+from pydantic_ai.capabilities import WebSearch
 from pydantic_ai.models import Model
 
 from shelf.ai.slips import wrong_with
@@ -108,10 +109,12 @@ A book that isn't a story, such as one about cooking, history, science or exerci
 things that are really in it: a dish and how it is made, something that happened, an experiment. \
 Take three that are far apart, so that they show how much there is in it.
 
-Everything is true. Most books that people have at home you know well enough: tell what happens in \
-them, with the names and the places. A detail you aren't sure of you leave out, and tell the scene \
-without it. If you really don't know the book, use only what is known about it above. Only if that \
-tells you nothing either, answer {{"openings": []}}.
+Everything is true. Somebody who loves the book will read this, and notices every thing that isn't \
+in it. What is known about it, above, goes before what you remember. Most books that people have \
+at home you know well enough to tell what happens in them, with the names and the places. A detail \
+you aren't sure of you leave out, and tell the scene without it. An empty answer, \
+{{"openings": []}}, is only for a book that you don't know and about which nothing useful is known \
+above either.
 
 # What is in a scene
 
@@ -172,9 +175,20 @@ worse, stranger or closer.
 one after the other. A long sentence may have a short one beside it.
 - Begin where something is happening. Who somebody is comes along the way, and never as "X is a Y \
 who lives in Z".
-- Tell the one detail that somebody who has read it would tell at table: what was said, how many \
-there were, what was in his pocket. Don't make up gestures or weather to round a scene off: \
-what you add yourself is not in the book.
+- Build each of the three on something that somebody in the book does or says to somebody else, \
+and that is known above or that you remember for certain. Tell the one detail that somebody who \
+has read it would tell at table: what was said, how many there were, what was in his pocket.
+- The hour, the weather and the candle you choose for the picture are not facts about the book. In \
+"say" they only come when they are in the book. No gestures, sounds or habits to round a scene off \
+either, and no reason why somebody does a thing, unless you know it: what you add yourself is not \
+in it.
+- Notes are not scenes. Before somebody speaks, walks or brings something, ask yourself whether \
+they can at that moment of the book: they may be ill, far away, dead or not there yet. What \
+somebody thinks they don't say.
+- The three tell three different things. No fact comes back in another one.
+- A name alone says nothing to somebody who hasn't read it: the first time, say in a word or two \
+who that is. "Then", "instead" and "until" are facts too: where you aren't sure what came first, \
+don't say it.
 - In each of the three somebody does or says something, in a quiet book as well. What goes on in \
 somebody's head can't be cut out of paper.
 - It sounds like the book: a funny one is told with a straight face, a frightening one quietly, a \
@@ -209,8 +223,30 @@ dash or semicolon, no row of three, no "in this book", no "soon", and nothing th
 like "but nothing is what it seems" or "and then everything changes"."""
 )
 
+LOOK_UP = """\
+What happens in the first half of the book {title}, by {author}?
+
+Look it up on the web: search for the title and the writer with the word "summary" or "plot", then \
+for the opening chapters, and for reviews if there is no summary. Of a book that isn't a story, \
+such as one about cooking, history or science, look for what is in it. Three or four searches are \
+enough. If you find nothing in one language, try the language the book is written in.
+
+Then write down, in plain notes in English and at most 350 words, what those pages say:
+- who is in it, with names, ages, what they do, and what they look like if a page says so
+- where and when it is set
+- how things stand when the book begins: who is ill, dead, away or can't speak, who knows whom
+- the first scene, and then what happens in the first half, in order, as exactly as the pages \
+tell it: who does or says what to whom. The small exact things are worth most. Of a book that \
+isn't a story: five or six things that are really in it, far apart, each with what is said about it.
+
+If pages disagree, say so, and which of them knows the book best. \
+Only what the pages say, or what you know for certain about this very book; no guesses, no praise. \
+Not how it ends. Another book with the same title is not the one. If you find nothing about the \
+book and don't know it either, answer with the one word: nothing"""
+
 NOTHING_KNOWN = "nothing"
 SOMEBODY = "an unknown writer"
+MOST_NOTES = 4000  # characters
 
 
 def _find(word: Any, names: Iterable[str]) -> str | None:
@@ -327,6 +363,8 @@ class Asked:
     author: str = ""
     kinds: str = ""
     about: str = ""
+    found: str = ""
+    """What was looked up about it: who is in it and what happens."""
 
 
 def words(asked: Asked) -> str:
@@ -335,7 +373,7 @@ def words(asked: Asked) -> str:
         title=asked.title,
         author=asked.author or SOMEBODY,
         kinds=asked.kinds or NOTHING_KNOWN,
-        about=asked.about or NOTHING_KNOWN,
+        about="\n\n".join(one for one in (asked.about, asked.found) if one) or NOTHING_KNOWN,
         places="\n".join(f"- {name}: {when}" for name, when in WORDS["places"].items()),
         things=", ".join(WORDS["things"]),
         **{kind: ", ".join(WORDS[kind]) for kind in ("people", "does", "holds", "looks")},
@@ -366,6 +404,22 @@ def _in_order(ctx: RunContext[None], recipe: Recipe) -> Recipe:
                 "JSON again."
             )
     return recipe
+
+
+_reader: Agent[None, str] = Agent(
+    capabilities=[WebSearch()],
+    name="popup-look-up",
+)
+
+
+async def look_up(asked: Asked, model: Model) -> str:
+    """What happens in the book, from the web. Only its title and its writer leave the house.
+
+    ``model`` has to be one that can search, see ``ModelRouter.searcher_for``.
+    """
+    question = LOOK_UP.format(title=asked.title, author=asked.author or SOMEBODY)
+    notes = (await _reader.run(question, model=model)).output.strip()
+    return "" if notes.strip(" .\"'").lower() == NOTHING_KNOWN else notes[:MOST_NOTES]
 
 
 async def write_popup(asked: Asked, model: Model) -> Recipe:

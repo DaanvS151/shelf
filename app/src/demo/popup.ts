@@ -1,6 +1,7 @@
 /**
  * The scenes of a book as a pop-up. Those of the books that were here when the preview was made travel with the page.
  * For any other book Claude is asked the same as on the server (backend ai/popups.py), and the account keeps the answer.
+ * It is asked once for each book, and a small model makes up the details, so this isn't left to the one that plays the librarians.
  */
 import type { Library } from '../data/library';
 import type { Id } from '../data/types';
@@ -8,12 +9,14 @@ import { missed } from '../lib/diary';
 import { kindsOf } from '../lib/kinds';
 import { recipeIn, type Recipe } from '../popup/recipe';
 import { account, soon } from './changes';
-import { claude, explain, inTime, Trouble } from './claude';
+import { canSearch, claude, explain, inTime, Trouble, type Sample } from './claude';
 import { fill, type Prompts } from './librarian';
 
 const LIST = 'lists/popups';
 const PATIENCE = 80; // seconds
+const LOOKING = 75; // seconds
 const ABOUT = 1500; // characters
+const NOTES = 4000;
 const NAMES: Record<string, string> = { space: 'science fiction', past: 'historical novel', lives: 'true story' };
 
 let shipped: Promise<Record<Id, Recipe>> | undefined;
@@ -39,14 +42,14 @@ export async function scenesOf(id: Id, library: Library, prompts: Prompts, signa
 }
 
 /** The question, with everything in it that can be cut from paper. */
-export async function popupWords(id: Id, library: Library, prompts: Prompts): Promise<string> {
+export async function popupWords(id: Id, library: Library, prompts: Prompts, found = ''): Promise<string> {
   const { WORDS } = await import('../popup');
   const { work, byline, ...book } = library.book(id)!;
   return fill(prompts.popup, {
     title: work.title,
     author: byline || 'an unknown writer',
     kinds: kindsOf({ work, byline, ...book }).map((key) => NAMES[key] ?? key).join(', ') || 'nothing',
-    about: work.about?.slice(0, ABOUT) ?? 'nothing',
+    about: [work.about?.slice(0, ABOUT), found].filter(Boolean).join('\n\n') || 'nothing',
     places: Object.entries(WORDS.places).map(([name, when]) => `- ${name}: ${when}`).join('\n'),
     things: WORDS.things.join(', '),
     ...Object.fromEntries((['people', 'does', 'holds', 'looks'] as const).map((kind) => [kind, WORDS[kind].join(', ')])),
@@ -57,11 +60,11 @@ async function written(id: Id, library: Library, prompts: Prompts, signal?: Abor
   if (!library.book(id) || !prompts.popup) return { openings: [] };
   try {
     const { PLACES } = await import('../popup');
-    const words = await popupWords(id, library, prompts);
     const sample = await claude();
+    const words = await popupWords(id, library, prompts, await lookedUp(id, library, prompts, sample, signal));
     return await inTime(PATIENCE, async (late) => {
       for (let n = 1; ; n++) {
-        const { text } = await sample(words, { cache: false, signal: late, modelTier: 'default', ...(prompts.model && { model: prompts.model }) });
+        const { text } = await sample(words, { cache: false, signal: late, modelTier: 'default' });
         const recipe = recipeIn(told(text), (name) => name in PLACES);
         if (recipe) return recipe;
         if (n === 2) throw new Trouble('garbled');
@@ -69,6 +72,20 @@ async function written(id: Id, library: Library, prompts: Prompts, signal?: Abor
     }, signal);
   } catch (error) {
     throw explain(error);
+  }
+}
+
+/** What happens in the book, from the web. Where nobody can search, or it goes wrong, the story is told from memory. */
+async function lookedUp(id: Id, library: Library, prompts: Prompts, sample: Sample, signal?: AbortSignal | null): Promise<string> {
+  if (!prompts.popupLookUp || !(await canSearch(sample))) return '';
+  const { work, byline } = library.book(id)!;
+  const question = fill(prompts.popupLookUp, { title: work.title, author: byline || 'an unknown writer' });
+  try {
+    const { text } = await inTime(LOOKING, (late) => sample(question, { cache: false, webSearch: true, signal: late, modelTier: 'default' }), signal);
+    return /^\W*nothing\W*$/i.test(text) ? '' : text.trim().slice(0, NOTES);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return ''; // it is in the diary already (claude.ts)
   }
 }
 

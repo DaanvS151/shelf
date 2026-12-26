@@ -1,6 +1,7 @@
 /** What belongs to what somebody does and isn't furniture: an anvil under the hammer, a rope to walk on. As in furniture.ts; `last` comes over the near hand. */
 import type { Body } from './body';
 import { dim, type Paper, type Pen } from './shape';
+import { TALE_PROPS } from './tales';
 
 const WOOD: Paper = '#7a5233';
 const PALE: Paper = '#b98a55';
@@ -85,5 +86,6 @@ const wound: Draw = (p, b) => { const [x, y] = b.near.wrist; p.add('#a3232a', `$
 const stone: Draw = (p, b, ground) => p.at({ x: b.legs[1].ankle[0] - 34, y: ground + 6 }, (q) => q.add('#827b74', '-52,0! -46,-22 -24,-34! 2,-32 20,-18! 26,0!').add('#a59d92', '-42,-18 -24,-32! 0,-30 12,-20! -8,-16 -20,-8!').add('#55794a', '-66,0! -60,-18 -52,-4! -44,-22 -38,0!', '22,0! 28,-14 34,-3! 42,-16 48,0!'));
 
 export const PROPS: Record<string, { behind?: Draw; over?: Draw; last?: Draw }> = {
+  ...TALE_PROPS,
   anvil: { over: anvil }, 'taut rope': { over: tautRope }, skates: { over: skates }, tightrope, hung: { over: hung }, 'dragged sack': { behind: sack }, 'stone in the way': { behind: stone }, 'bound hands': { last: boundHands }, wound: { over: wound },
 };

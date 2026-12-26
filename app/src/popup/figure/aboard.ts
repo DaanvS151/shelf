@@ -23,7 +23,7 @@ const ROPE: Paper = '#b28d57';
 const STEP: Paper = '#8a5c39';
 
 /** What sticks out above somebody without making them taller. */
-const above = (p: Pen, make: (q: Pen) => void): void => { const from = p.pieces.length; make(p); for (let n = from; n < p.pieces.length; n++) p.pieces[n].over = true; };
+export const above = (p: Pen, make: (q: Pen) => void): void => { const from = p.pieces.length; make(p); for (let n = from; n < p.pieces.length; n++) p.pieces[n].over = true; };
 /** With so many spokes from the hub to the rim. */
 const wheelAt = (q: Pen, x: number, y: number, r: number, of: Paper = '#c9a24a', turn = 12, many = 6): Pen => q.at({ x, y }, (w) => {
   w.line(of, ...Array.from({ length: many }, (_, n) => { const a = ((n * (180 / many) + turn) * Math.PI) / 180; const [c, s] = [Math.cos(a) * (r - 5), Math.sin(a) * (r - 5)]; return `${-c},${-s},${r * 0.085} ${c},${s},${r * 0.085}`; }));
@@ -138,26 +138,29 @@ const lattice = (x: number, y: number, u: number, v: number, wide: number): stri
   return all;
 };
 /** Of iron and brass, with a folding gate that stands open, and a rope to pull it up. */
+/** Just over their heads: the closer it is cut, the larger they are in it. */
+const CAGE_TOP = -350;
 export const cage = (from: number, to: number): { behind: (p: Pen, ground: number) => void; over: (p: Pen, ground: number) => void } => ({
   behind: (p, ground) => {
-    const [m, top] = [(from + to) / 2, -404];
-    above(p, (q) => q.line(IRON, `${m},${top - 250},10 ${m},${top - 40},10`));
+    const [m, top] = [(from + to) / 2, CAGE_TOP];
+    above(p, (q) => q.line(IRON, `${m},${top - 170},10 ${m},${top - 40},10`));
     p.add(CAGE, box(from, top, to, ground)).add(CAGE_LIGHT, box(from + 18, -96, m - 8, ground - 24), box(m + 8, -96, to - 18, ground - 24));
     p.add(BRASS, `${from + 14},${-118}! ${from + 14},${top + 66}! ${from + 40},${top + 30} ${m},${top + 18} ${to - 40},${top + 30} ${to - 14},${top + 66}! ${to - 14},${-118}!`).add(GLASS, `${from + 22},${-126}! ${from + 22},${top + 70}! ${from + 46},${top + 38} ${m},${top + 27} ${to - 46},${top + 38} ${to - 22},${top + 70}! ${to - 22},${-126}!`);
     p.add('#cfe0de', `${from + 40},-200! ${from + 100},${top + 40}! ${from + 130},${top + 34}! ${from + 60},-160!`, `${from + 74},-140! ${from + 150},${top + 40}! ${from + 160},${top + 40}! ${from + 86},-134!`);
   },
   over: (p, ground) => {
-    const [m, top] = [(from + to) / 2, -404];
+    const [m, top] = [(from + to) / 2, CAGE_TOP];
     p.line(BRASS, ...lattice(from + 6, top + 26, from + 66, ground, 30)).line(IRON, `${from + 68},${top + 14},9 ${from + 68},${ground},9`).dots(BRASS, 9, [from + 68, -60]);
     p.line(BRASS, ...lattice(to - 40, top + 26, to - 6, ground, 34));
-    p.add(IRON, box(from - 12, top, from + 6, ground), box(to - 6, top, to + 12, ground), `${from - 22},${top + 18}! ${from - 22},${top - 10}! ${from + 30},${top - 34} ${m},${top - 46} ${to - 30},${top - 34} ${to + 22},${top - 10}! ${to + 22},${top + 18}!`);
-    p.line(BRASS, `${from - 6},${top + 4},6 ${to + 6},${top + 4},6`, `${from - 3},${top + 24},5 ${from - 3},${ground - 4},5`, `${to + 3},${top + 24},5 ${to + 3},${ground - 4},5`).add(BRASS, `${m - 34},${top - 8}! ${m - 26},${top - 28} ${m},${top - 34} ${m + 26},${top - 28} ${m + 34},${top - 8}!`).line(IRON, `${m},${top - 10},5 ${m + 12},${top - 24},5`);
-    above(p, (q) => q.open(IRON, wheel(24, m, top - 58), wheel(15, m, top - 58)).dots(BRASS, 8, [m, top - 58]));
+    p.add(IRON, box(from - 12, top, from + 6, ground), box(to - 6, top, to + 12, ground));
+    above(p, (q) => q.add(IRON, `${from - 22},${top + 18}! ${from - 22},${top - 10}! ${from + 30},${top - 34} ${m},${top - 46} ${to - 30},${top - 34} ${to + 22},${top - 10}! ${to + 22},${top + 18}!`));
+    p.line(BRASS, `${from - 6},${top + 4},6 ${to + 6},${top + 4},6`, `${from - 3},${top + 24},5 ${from - 3},${ground - 4},5`, `${to + 3},${top + 24},5 ${to + 3},${ground - 4},5`);
+    above(p, (q) => q.add(BRASS, `${m - 34},${top - 8}! ${m - 26},${top - 28} ${m},${top - 34} ${m + 26},${top - 28} ${m + 34},${top - 8}!`).line(IRON, `${m},${top - 10},5 ${m + 12},${top - 24},5`).open(IRON, wheel(24, m, top - 58), wheel(15, m, top - 58)).dots(BRASS, 8, [m, top - 58]));
     p.add(IRON, box(from - 22, ground - 2, to + 22, ground + 24)).add(BRASS, box(from - 22, ground - 2, to + 22, ground + 6)).add('#4a4553', ...Array.from({ length: Math.floor((to - from + 30) / 26) }, (_, n) => leaf(from - 14 + n * 26, ground + 16, 0, 18)));
   },
 });
 export const CAGE_DROP = 24;
-const single = cage(-150, 164);
+const single = cage(-132, 150);
 const lift: Aboard = { drop: () => CAGE_DROP, behind: (p, _b, ground) => single.behind(p, ground), over: (p, _b, ground) => single.over(p, ground) };
 
 const [DEER, DEER_FAR, RUFF, ANTLER]: Paper[] = ['#8d6a4d', '#63472f', '#e4d6bb', '#96723f'];
