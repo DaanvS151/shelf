@@ -1,0 +1,16 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { Library } from '../data/library';
+import { asItIs, inOrder, solidsOf, sorted, spacesOf } from './arrange';
+it('poses', () => {
+  const lib = new Library(JSON.parse(readFileSync(process.env.LIB!, 'utf8')));
+  const out: Record<string, unknown> = {};
+  for (const unit of lib.data.units) {
+    const solids = solidsOf(lib, unit);
+    const real = asItIs(solids, unit).poses;
+    const orders: Record<string, unknown> = {};
+    for (const o of ['colour', 'height', 'author', 'year'] as const) orders[o] = Object.fromEntries(sorted(lib, solids, unit, o).poses);
+    out[unit.label] = { width: unit.width, height: unit.height, depth: unit.depth, spaces: spacesOf(unit).map(({ roof: _, ...s }) => s), solids: solids.map((s) => ({ id: s.id, size: s.size, faceOut: s.faceOut, colour: s.colour, flat: s.item.flat, art: s.item.art, shelf: s.item.where.label, image: s.item.art?.spine ?? s.item.image, order: s.item.order, title: lib.titleOf(s.item), pose: real.get(s.id) })), orders };
+  }
+  writeFileSync(process.env.OUT!, JSON.stringify(out));
+}, 60000);

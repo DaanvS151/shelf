@@ -29,18 +29,19 @@ There are two ways to run it:
 
 ## How far the library is
 
-The first library was read from ten photos: two of whole bookcases and eight close-ups. On 22
-December 2026 it held:
+Every shelf was photographed again on 27 December 2026. Since then the library holds:
 
 | | |
 |---|---|
-| Books seen | 827, on 45 shelves in two bookcases |
-| Known by title | 178 |
-| Waiting for somebody's answer | 15 |
-| Not readable in these photos | 634 |
+| Books seen | 857, on 45 shelves in two bookcases |
+| Known by title | 840 |
+| Without a title yet | 17, together on the page "Name books yourself" |
+| With their own spine from these photos | 848 |
+| With a front cover | 658 |
 
-So the next step is better photos. [The capture guide](docs/CAPTURE_GUIDE.md) is a plan for one
-evening with a phone. Installing it at home begins with [the handover](docs/HANDOVER.md).
+How the photos became the library is in [tools/scans](tools/scans/README.md). [The capture
+guide](docs/CAPTURE_GUIDE.md) is a plan for one evening with a phone. Installing it at home begins with
+[the handover](docs/HANDOVER.md).
 
 ## What it can do
 
@@ -297,6 +298,8 @@ cd ../backend && uv run shelf preview ../app/dist-demo/data
 
 For the librarians' own voices in the preview, put `own-voice/` beside `data/`. `app/scripts/own-voice.py` makes it
 and says what it needs; [ARCHITECTURE](docs/ARCHITECTURE.md#changing-a-voice) has how to change a voice.
+
+**Fill the preview from new photos,** spines, covers and places: see [tools/scans](tools/scans/README.md).
 
 **Make the 3D rooms again,** for example when a bookcase has been filled differently: see
 [ARCHITECTURE](docs/ARCHITECTURE.md#the-rooms-in-3d).
