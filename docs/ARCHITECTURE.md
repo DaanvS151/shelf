@@ -296,7 +296,12 @@ A spine that can't be read is not a question, because a person can't answer it f
 Those are counted on the drawing of the bookcase under Scan: the number on a shelf is what is still
 to be read there. Whoever knows the book can still name it: tap the spine, "I know this book".
 
-For many of them there is a round, from Home ("Name books yourself") or from a shelf: the same screen
+All of them are together on one page, from Home ("Name books yourself"). It goes along the bookcases
+shelf by shelf ([`UnnamedScreen.tsx`](../app/src/screens/UnnamedScreen.tsx)): on each shelf the books
+without a name are the bright ones, with a number, and below it stand the same spines large enough to
+read. Each is named there, confirmed, or said not to be a book, and the shelf can be photographed again.
+
+From there, or from a shelf, there is also a round, one at a time: the same screen
 as the questions, with a field for the title under each spine
 ([`lib/round.ts`](../app/src/lib/round.ts) has the order). Whatever is put off with "Later" comes last,
 also the next time. "Part of a set" names several spines at once: one title, and numbers in the order

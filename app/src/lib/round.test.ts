@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { Library } from '../data/library';
 import type { Item, Snapshot } from '../data/types';
 import { keep } from './keep';
-import { drop, guessOf, inLine, lacking, leave, readOn, setAround, toName } from './round';
+import { drop, guessOf, inLine, lacking, leave, nameless, readOn, setAround, toName } from './round';
 
 const round = ['a', 'b', 'c'].map((id) => ({ id }));
 const ids = (...steps: string[]) => inLine(round, steps.map((id) => ({ id }))).map((i) => i.id).join('');
@@ -88,4 +88,13 @@ test('a suggestion nobody was sure of is not made again as a missing volume, nor
   drop('a', true);
   expect(guessOf(library, item)?.title).toBe('Dune Messiah');
   expect(order(library)).toBe('a blank');
+});
+
+test('all books without a name come shelf by shelf, as they stand, without those that were just answered', () => {
+  const library = home([
+    spine('low', 'two', 0), spine('right', 'one', 2), spine('left', 'one', 0), spine('named', 'one', 1, { copy: 'c' }), spine('owl', 'two', 1, { kind: 'prop' }),
+  ]);
+  const seen = (...but: string[]) => nameless(library, but).map(({ place, books }) => `${place.shelf.id}: ${books.map((i) => i.id).join(' ')}`);
+  expect(seen()).toEqual(['one: left right', 'two: low']);
+  expect(seen('low', 'left')).toEqual(['one: right']); // a shelf without any is left out
 });

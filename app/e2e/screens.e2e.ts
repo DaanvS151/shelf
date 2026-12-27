@@ -49,6 +49,7 @@ async function walk(page: Page): Promise<Stop[]> {
     [`/scan/${scan.id}`, 'Take a closer photo'],
     ['/review', 'Shantaram'],
     ['/review', 'What do you know about it?', tap('Give a hint')],
+    ['/unnamed', 'Go through them one at a time'],
     ['/lens', 'Ask Nell'],
     ['/lens/type?q=the hobbit', 'You have it'],
     ['/lens/type', 'Vladimir Nabokov', (at) => at.getByRole('searchbox').fill('Lolita')],

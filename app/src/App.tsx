@@ -40,6 +40,7 @@ const YouScreen = lazy(rest.YouScreen);
 const ScanScreen = lazy(rest.ScanScreen);
 const ScanSessionScreen = lazy(loadScan);
 const ReviewScreen = lazy(rest.ReviewScreen);
+const UnnamedScreen = lazy(rest.UnnamedScreen);
 const NextScreen = lazy(rest.NextScreen);
 const TasteScreen = lazy(rest.TasteScreen);
 const NewPlaceScreen = lazy(rest.NewPlaceScreen);
@@ -153,6 +154,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ScanSessionScreen library={library} id={params.id} shelf={query.get('shelf') ?? undefined} near={query.get('near') ?? undefined} />;
     case 'review':
       return <ReviewScreen key={query.toString()} library={library} start={query.get('item') ?? undefined} only={query.get('only')?.split(',')} naming={query.has('all') || query.has('shelf')} shelf={query.get('shelf') ?? undefined} />;
+    case 'unnamed':
+      return <UnnamedScreen library={library} />;
     case 'popup':
       return <PopUpScreen key={params.id} library={library} id={params.id} />;
     case 'taste':
@@ -178,7 +181,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
 
 /** What isn't in here (a book, a shelf, a writer) opens from everywhere, and belongs to where you came from. */
 const TABS = [
-  { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series'] },
+  { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series', 'unnamed'] },
   { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
   { to: '/ask', label: 'Librarian', names: ['ask', 'librarians'] },
   { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'typed', 'scan'] },

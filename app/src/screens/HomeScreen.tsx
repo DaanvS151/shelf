@@ -548,7 +548,7 @@ function Front({ library }: { library: Library }) {
             </Link>
           )}
           {nameless.length > 0 && (
-            <Link to="/review?all" className="wide">
+            <Link to="/unnamed" className="wide">
               <span>
                 Name books yourself
                 <small>

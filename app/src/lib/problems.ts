@@ -24,6 +24,7 @@ const SCREENS: Record<string, string> = {
   scan: 'Scan',
   'scan-session': 'Scanning a shelf',
   review: 'Books to check',
+  unnamed: 'Books without a name',
   lens: 'Camera',
   typed: 'Do I have it?',
   taste: 'Tell your librarian what you like',

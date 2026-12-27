@@ -464,6 +464,7 @@ test('a book without a name gets one in the round from Home, as a volume of a se
   const nameless = phone.getByRole('link', { name: 'Name books yourself' });
   await phone.goto('/');
   await nameless.tap();
+  await phone.getByRole('link', { name: 'Go through them one at a time' }).tap();
   await expect(phone.getByText('2 to go')).toBeVisible();
   await phone.getByRole('button', { name: 'Later' }).tap(); // the one with a suggestion
   await phone.getByRole('button', { name: 'Part of a set' }).tap();
@@ -484,6 +485,20 @@ test('a book without a name gets one in the round from Home, as a volume of a se
   }).toPass();
   await phone.getByRole('link', { name: 'To the library' }).tap();
   await expect(nameless).toContainText('1 book without a name');
+});
+
+test('all books without a name are on one page, where one gets its name and the way back works', async ({ phone }) => {
+  await phone.goto('/unnamed');
+  const rows = phone.getByRole('button', { name: /^Name book \d/ });
+  await expect(rows).toHaveCount(2);
+  await rows.last().tap();
+  const sheet = phone.getByRole('dialog', { name: 'Which book is it?' });
+  await expect(sheet).toBeVisible();
+  await phone.keyboard.press('Escape');
+  await phone.getByRole('button', { name: /is not a book$/ }).first().tap();
+  await expect(rows).toHaveCount(1);
+  await phone.getByRole('status').getByRole('button', { name: 'Undo' }).tap();
+  await expect(rows).toHaveCount(2);
 });
 
 test.describe(() => {

@@ -1,5 +1,5 @@
 /** A round of questions, and the way back through what was done with them; and a round along the books without a name. */
-import { fold, type Library } from '../data/library';
+import { fold, type Library, type Place } from '../data/library';
 import type { Candidate, Id, Item } from '../data/types';
 import { along } from './along';
 import { sizeOf } from './geometry';
@@ -56,6 +56,15 @@ export function toName(library: Library, shelf?: Id): Item[] {
   const ease = (item: Item) => (guessOf(library, item) ? 0 : item.label ? 1 : 2);
   return inTurn([0, 1, 2].flatMap((n) => all.filter((i) => ease(i) === n)));
 }
+
+/** The shelves with books that have no name, as you walk past them: bookcase by bookcase, and on each shelf as they stand. */
+export const nameless = (library: Library, but: Id[] = []): { place: Place; books: Item[] }[] =>
+  library.data.units.flatMap((unit) =>
+    unit.compartments.flatMap(({ id }) => {
+      const books = along(library.itemsOn(id).filter((i) => i.kind === 'book')).filter((i) => !i.copy && !but.includes(i.id));
+      return books.length ? [{ place: library.shelves.get(id)!, books }] : [];
+    }),
+  );
 
 /** What can be filled in already: the title that was read, or only who wrote it. */
 export function readOn(item: Item): { title: string; author: string } {

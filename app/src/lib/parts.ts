@@ -29,6 +29,7 @@ export const rest = {
   YouScreen: part(() => import('../screens/YouScreen')),
   ScanScreen: part(() => import('../screens/ScanScreen')),
   ReviewScreen: part(() => import('../screens/ReviewScreen')),
+  UnnamedScreen: part(() => import('../screens/UnnamedScreen')),
   NextScreen: part(() => import('../screens/NextScreen')),
   TasteScreen: part(() => import('../screens/TasteScreen')),
   NewPlaceScreen: part(() => import('../screens/NewPlaceScreen')),

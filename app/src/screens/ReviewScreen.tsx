@@ -1,6 +1,6 @@
 /** The books nobody could settle: one at a time, with the photo, the spine, and a suggestion. Or those without a name, for whoever knows them. */
 import { ArrowLeft, BookCopy, Check, Clock, MessageCircleQuestion, Undo2, X } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { api, Offline } from '../api';
 import { Empty, Link } from '../components/Bits';
 import { Cover } from '../components/Cover';
@@ -10,11 +10,10 @@ import { SetSheet } from '../components/SetSheet';
 import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
-import { change, sync } from '../data/store';
 import type { Id, Item, Question } from '../data/types';
-import { tick } from '../lib/hooks';
+import { useAnswers } from '../lib/answers';
 import { goBack } from '../lib/router';
-import { drop, guessOf, inLine, lacking, leave, readOn, toName, type Step } from '../lib/round';
+import { guessOf, inLine, lacking, leave, readOn, toName, type Step } from '../lib/round';
 import { couldBe, isSame } from '../lib/same';
 import { capital, plural } from '../lib/text';
 
@@ -39,69 +38,14 @@ export default function ReviewScreen({
     const at = Math.max(0, open.findIndex((i) => i.id === start));
     return [...open.slice(at), ...open.slice(0, at)];
   });
-  /** What was done with them, the last one at the end: that is what is taken back first. */
-  const [steps, setSteps] = useState<Step[]>([]);
   const [changed, setChanged] = useState<Record<Id, Question>>({});
   /** The last answer was typed, so the next one will be too. */
   const [typing, setTyping] = useState(false);
-  const settled = steps.filter((s) => !s.later);
+  const { steps, setSteps, settled, answered, settle } = useAnswers((steps) => inLine(round, steps).length > 0);
   const later = steps.filter((s) => s.later);
-  const answered = settled.flatMap((s) => [s.id, ...(s.with ?? [])]);
   const queue = inLine(round, steps);
   const item = queue[0];
 
-  // The library is fetched again once the answers stop coming.
-  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const sending = useRef<Promise<unknown>>(Promise.resolve()); // one after another, or an Undo could be there before its answer
-  const fetchAgain = useRef(() => void sending.current.then(sync));
-  useEffect(() => {
-    if (!settled.length) return;
-    clearTimeout(waiting.current);
-    waiting.current = setTimeout(fetchAgain.current, item ? 2500 : 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [steps, item?.id]);
-  useEffect(() => fetchAgain.current, []);
-
-  /** One answer, or those of a whole set: they are taken back together. `dropped`: they don't know either. */
-  const settle = (said: string, answers: [Id, () => Promise<unknown>][], dropped = false) => {
-    tick();
-    if (dropped) drop(answers[0][0]);
-    const sent: Id[] = [];
-    const undo = () => {
-      if (!back()) return;
-      sending.current = sending.current.then(async () => {
-        for (const id of sent.reverse()) await change({ kind: 'reopen', item: id });
-      });
-    };
-    let step: Step = { id: answers[0][0], with: answers.slice(1).map(([id]) => id), undo };
-    let given = true;
-    /** It is the next question again. */
-    const back = () => {
-      const was = given;
-      given = false;
-      if (dropped) drop(answers[0][0], true);
-      setSteps((all) => all.filter((s) => s !== step));
-      hush();
-      return was;
-    };
-    setSteps((all) => [...all, step]);
-    const hush = toast(said, { action: { label: 'Undo', run: step.undo } });
-    const send = async () => {
-      for (const [id, answer] of answers) {
-        await answer();
-        sent.push(id);
-      }
-    };
-    sending.current = sending.current.then(send).catch((error) => {
-      if (sent.length) {
-        // What did arrive of a set stays done.
-        const part: Step = { ...step, id: sent[0], with: sent.slice(1) };
-        setSteps((all) => all.map((s) => (s === step ? part : s)));
-        step = part;
-      } else back();
-      toast(error instanceof Offline ? 'No connection. What is not saved is back in the list.' : (error as Error).message, { bad: true });
-    });
-  };
   const putOff = (id: Id) => {
     if (naming) leave(id);
     const step: Step = { id, later: true, undo: () => (naming && leave(id, true), setSteps((all) => all.filter((s) => s !== step))) };

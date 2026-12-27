@@ -2382,3 +2382,75 @@ details.more--tall > summary {
   align-items: center;
   gap: 8px;
 }
+
+/* ------------------------------------------------------------- all books without a name */
+
+.unnamed__sum,
+.unnamed__shelf > header > span {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.unnamed__shelf {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+  scroll-margin-top: 72px; /* the bar at the top stays in sight */
+  content-visibility: auto; /* there may be forty of them */
+  contain-intrinsic-size: auto 900px;
+}
+.unnamed__shelf > * {
+  min-width: 0;
+}
+.unnamed__shelf > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+.unnamed__shelf h3 {
+  font-size: 17px;
+}
+.unnamed__shelf ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unnamed__shelf li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.unnamed__book {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 24px auto minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 0;
+  text-align: left;
+}
+.unnamed__book > i {
+  color: var(--ink-2);
+  font: 700 13px/1 var(--ui);
+}
+.unnamed__spine {
+  display: grid;
+  width: 210px;
+}
+.unnamed__seen {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 479px) {
+  .unnamed__book {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+  .unnamed__seen {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+}
