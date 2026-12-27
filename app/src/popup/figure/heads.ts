@@ -26,6 +26,8 @@ export const ON_FACE: Record<string, Draw> = {
   eyepatch: (p) => p.line('dark', '-38,-4,3.6 -8,-14,3.6 30,-27,3.6', '-37,2,3 -6,2,3 12,2,3').add('dark', '7,-11! 18,-14.5 30,-13.5! 29.6,2 22,9 13,7 8,-1').line('second', '12,-8.6,1 19,-11,2.2 26,-10.4,1'),
   'bandaged eye': (p) => p.add('light', '-37,-30! -31,-39! 31,-12! 28,-1!', '-37,3! -35,-8! 14,-9! 14,5!', '5,-13 17,-18 29,-14 30,1 21,10 9,8 3,-1').line('#d9ccb0', '-30,-33,1.4 0,-20,2.4 24,-8,1.4', '-33,-3,1.4 -14,-3,2.4 6,-3,1.4', '9,-9,1.4 17,-3,2.6 25,3,1.4'),
   /** Over the eyes, with a hole to look through, tied behind. */
+  /** The brim keeps the light off it: there is nothing to be seen that is like a face, not even eyes. */
+  'face in shadow': (p) => p.add('#2f2630', '34,-34! 40,-12 45,6 37,14 36,30 24,46 4,53 -16,46 -34,30 -46,22 -55,8 -54,-10 -42,-20 -40,-40! 0,-46').line('#4a3d48', '-26,28,2 -8,42,4 14,42,2', '30,-6,2 36,4,3 32,12,2'),
   mask: (p) => p.add('dark', '-33,-12! -42,-6 -50,6! -42,6 -35,3!', '-34,-10! -44,-12 -54,-6! -44,-2 -35,0!').open('dark', '-34,-13! 2,-13 30,-16! 33,-6 34,3! 26,10 12,9 2,3 -34,1!', '9,-1! 14,-7 22,-8 27,-3! 24,3.6 14,3.6'),
 };
 
@@ -74,7 +76,7 @@ export function dress(p: Pen, h: Head): void {
   }
   const hair = hides === 'all' || h.looks.includes('spines') ? undefined : hides === 'top' ? underHat(h.hair) : HAIR[h.hair];
   hair?.on?.(p);
-  if ((hair?.ear || (hair && h.ears === 'pointed'))) ear(p, h);
+  if ((hair?.ear || (hair && h.ears === 'pointed')) && !h.looks.includes('face in shadow')) ear(p, h);
   if (hides !== 'all' || h.ears === 'none') h.mark?.(p);
   // Turned about the nape.
   if (h.back) p.at({ x: -36 * (1 - Math.cos(h.back / 57.3)) + 22 * Math.sin(h.back / 57.3), y: -22 * (1 - Math.cos(h.back / 57.3)) - 36 * Math.sin(h.back / 57.3), rot: -h.back }, (q) => { for (const t of hats) t.draw(q, h); });

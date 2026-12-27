@@ -202,6 +202,20 @@ export const JOINED: Record<string, (who: Who, told: Told) => Piece[]> = {
     });
     return [...back.flatMap((x) => [...x.body, ...x.arm]), ...cloth, ...front.flatMap((x) => [...x.body, ...x.arm]), ...up.body, ...up.arm];
   },
+  /** Five in a row with a bridge of planks on their shoulders; the first one sees where they are going. */
+  'men carrying a bridge': (who, told) => {
+    const hair = [['tousled hair', 'black hair'], ['short hair', 'brown hair', 'beard'], ['bald', 'thin'], ['long hair', 'red hair'], ['long hair', 'black hair', 'tall']];
+    const skins = ['brown', 'light', 'dark', 'light', 'light'] as const;
+    const steps: Pose['legs'][] = [[[-20, -46], [30, 4]], [[24, 2], [-22, -50]], [[-14, -40], [34, 6]], [[28, 4], [-18, -46]], [[-22, -50], [34, 8]]];
+    const men = hair.map((h, n) => placed(who('man', { looks: ['rags', 'barefoot', ...h, ...(n === 4 ? (told.looks ?? []) : [])], colour: n === 4 ? (told.colour ?? 'brown') : (['grey', 'brown', 'grey', 'brown'] as const)[n], skin: n === 4 ? (told.skin ?? 'brown') : skins[n], pose: { feels: n === 2 ? 'afraid' : 'stern', lean: 10, head: -4, near: [0, 0], far: [0, 0], legs: steps[n], hands: ['flat', 'flat'], touch: [[34, -214], [70, -208]], turn: [150, 150], full: true, busy: true } }), { x: -392 + n * 196, y: n % 2 ? -20 : 6, size: 0.94 }));
+    const bridge = drawn((p) => p.at({ y: -520 }, (q) => {
+      q.add(DEEP, '-540,2! 540,2! 540,30! -540,30!').add(WOOD, '-552,-30! 552,-30! 552,8! -552,8!').add(PALE, '-552,-38! 552,-38! 552,-26! -552,-26!');
+      q.line(DEEP, ...Array.from({ length: 13 }, (_, n) => `${-498 + n * 83},-26,5 ${-498 + n * 83},6,5`)).line(IRON, '-420,-34,9 -420,28,9', '0,-34,9 0,28,9', '420,-34,9 420,28,9');
+      // Arrows that were meant for them.
+      for (const [x, r] of [[-300, -22], [-120, 12], [214, -14], [332, 20]]) q.at({ x, y: -34, rot: r }, (a) => a.line('#8a6a44', '0,0,5 0,-84,5').add('#f1e6c8', '-9,-70! 0,-82! 9,-70! 9,-92! 0,-104! -9,-92!'));
+    }));
+    return [...men.flatMap((m) => m.body), ...bridge, ...men.flatMap((m) => m.arm)];
+  },
   'men in a balloon': (who, told) => {
     const men: [Told, Turn][] = [
       [{ looks: ['suit', 'beard', 'grey hair', 'short hair'], colour: told.colour ?? 'brown', pose: { ...IN_BASKET, near: [-20, 20], far: [116, 160], hands: ['flat', 'open'] } }, { x: 62, y: 62 }],

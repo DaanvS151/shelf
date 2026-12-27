@@ -843,7 +843,7 @@ const spanishVillage: Place = {
 
 /* ---- A room with many beds ---- */
 
-const dormitory = room('in a dormitory of a school, an orphanage, a convent or a camp hospital: two rows of iron beds with grey blankets, high bare windows, an iron stove with a long pipe, a lamp, boxes at the foot of the beds; homesick boys, girls who whisper at night (Tom Brown’s Schooldays, Jane Eyre, Oliver Twist, Madeline)', (k) => {
+const ward = (when: string, wounded: boolean) => room(when, (k) => {
   const { d, card, glows, lit, mood } = k;
   const wall = pick(d, ['#cfd3c4', '#d8cdb4', '#c4cdd0']);
   const lower = pick(d, ['#6f8a7c', '#7d8a94', '#8a7f6c']);
@@ -867,7 +867,8 @@ const dormitory = room('in a dormitory of a school, an orphanage, a convent or a
       ...(n % 2 ? [card('#8a5f42', [put([[-0.12, 0], [0.12, 0], [0.12, 0.115], [-0.12, 0.115]])], lift + 0.032, far, { part }), card('#5f4030', [put([[-0.125, 0.088], [0.125, 0.088], [0.125, 0.1], [-0.125, 0.1]]), put([[-0.02, 0.055], [0.02, 0.055], [0.02, 0.085], [-0.02, 0.085]]), bar(-0.095, 0, 0.115, 0.012), bar(0.095, 0, 0.115, 0.012)], lift + 0.0385, far, { part, thick: 0.003 })] : [card('#5a3d2c', [-0.05, 0.05].map((u) => put(soft([[u - 0.034, 0.0], [u - 0.034, 0.05], [u - 0.024, 0.1], [u + 0.024, 0.1], [u + 0.034, 0.05], [u + 0.034, 0.0]], 3) as Spot[])), lift + 0.032, far, { part }), card('#7d5a40', [-0.05, 0.05].map((u) => put([[u - 0.024, 0.088], [u + 0.024, 0.088], [u + 0.024, 0.1], [u - 0.024, 0.1]])), lift + 0.0385, far, { part, thick: 0.0015 })]),
     ];
   };
-  const depth = [[-0.42, 0.21, 0.56, 0.18], [-0.31, 0.375, 0.7, 0.11], [-0.18, 0.575, 0.87, 0.05], [-0.03, 0.815, 1.04, 0.0]] as const;
+  // With people of all sizes between them the rows are lower: somebody who stands looks over the beds.
+  const depth: readonly (readonly [number, number, number, number])[] = wounded ? [[-0.42, 0.24, 0.42, 0.18], [-0.31, 0.42, 0.5, 0.11], [-0.18, 0.62, 0.58, 0.05], [-0.03, 0.82, 0.66, 0]] : [[-0.42, 0.21, 0.56, 0.18], [-0.31, 0.375, 0.7, 0.11], [-0.18, 0.575, 0.87, 0.05], [-0.03, 0.815, 1.04, 0.0]];
   const [first, ...world] = k.outside({ sun: windows.map((w) => [(w[0][0] + w[1][0]) / 2, 0.78] as [number, number]), half: 0.86, high: 1.0, land: 'town', from: 0.5 });
   const lamps = [0];
   return {
@@ -889,8 +890,8 @@ const dormitory = room('in a dormitory of a school, an orphanage, a convent or a
       ...depth.map(([z, x, s, far], n) => stand(z, [...bed(-x, s, 0, far, n * 2), ...bed(x, s, 0.0004, far, n * 2 + 1),
         ...(n === 1 ? lamps.flatMap((lx): Card[] => [card('#4a4a52', [rect(lx - 0.002, 0.93, lx + 0.002, 1.06)], 0.002, 0.04, { part: 'lamp', thick: 0.0015 }), card('#5f7a6c', [[[lx - 0.075, 0.89], [lx + 0.075, 0.89], [lx + 0.022, 0.935], [lx - 0.022, 0.935]]], 0.008, 0.04, { part: 'lamp' }), glows('#ffd88a', [circle(lx, 0.885, 0.023, 14)], 0.002, [lx, 0.88, 1, 0.55, '#ffc070'], { part: 'lamp' })]) : [])])),
       stand(0.47, [
-        // A bear that somebody brought from home, and a candlestick.
-        ...k.piece('bear', -0.83, 0, 1, [['#9a6a42', 0, [circle(-0.03, 0.055, 0.02, 12), circle(0.03, 0.055, 0.02, 12), circle(-0.028, 0.142, 0.014, 12), circle(0.028, 0.142, 0.014, 12)]], ['#b98550', 0.004, [soft([[-0.036, 0.01], [-0.044, 0.05], [-0.026, 0.085], [0.026, 0.085], [0.044, 0.05], [0.036, 0.01]], 3), circle(0, 0.112, 0.036, 20), circle(-0.036, 0.015, 0.019, 12), circle(0.036, 0.015, 0.019, 12)]], ['#e3c08c', 0.0105, [circle(0, 0.1, 0.016, 12), circle(0, 0.045, 0.021, 14), circle(-0.037, 0.014, 0.01, 10), circle(0.037, 0.014, 0.01, 10)]], ['#33282a', 0.0135, [circle(-0.013, 0.122, 0.004, 7), circle(0.013, 0.122, 0.004, 7), circle(0, 0.106, 0.005, 7)]], ['#b5432f', 0.0136, [[[0, 0.08], [-0.02, 0.088], [-0.02, 0.071]], [[0, 0.08], [0.02, 0.088], [0.02, 0.071]]]]]),
+        // A bear that somebody brought from home; with soldiers a pair of crutches on the floor, and a box with a red cross.
+        ...(wounded ? [card('#efe6d2', [rect(-0.93, 0, -0.76, 0.095)], 0.004), card('#d8cbb0', [rect(-0.935, 0.088, -0.755, 0.102)], 0.008), card('#c4352f', [rect(-0.857, 0.022, -0.833, 0.078), rect(-0.873, 0.038, -0.817, 0.062)], 0.0095, 0, { thick: 0.002 }), card('#a87a4c', [ribbon([[-0.7, 0.012], [-0.5, 0.05]], 0.012), ribbon([[-0.51, 0.026], [-0.492, 0.074]], 0.014), ribbon([[-0.74, 0.02], [-0.55, 0.012]], 0.012), ribbon([[-0.555, -0.002 + 0.002], [-0.545, 0.034]], 0.014)], 0.012)] : k.piece('bear', -0.83, 0, 1, [['#9a6a42', 0, [circle(-0.03, 0.055, 0.02, 12), circle(0.03, 0.055, 0.02, 12), circle(-0.028, 0.142, 0.014, 12), circle(0.028, 0.142, 0.014, 12)]], ['#b98550', 0.004, [soft([[-0.036, 0.01], [-0.044, 0.05], [-0.026, 0.085], [0.026, 0.085], [0.044, 0.05], [0.036, 0.01]], 3), circle(0, 0.112, 0.036, 20), circle(-0.036, 0.015, 0.019, 12), circle(0.036, 0.015, 0.019, 12)]], ['#e3c08c', 0.0105, [circle(0, 0.1, 0.016, 12), circle(0, 0.045, 0.021, 14), circle(-0.037, 0.014, 0.01, 10), circle(0.037, 0.014, 0.01, 10)]], ['#33282a', 0.0135, [circle(-0.013, 0.122, 0.004, 7), circle(0.013, 0.122, 0.004, 7), circle(0, 0.106, 0.005, 7)]], ['#b5432f', 0.0136, [[[0, 0.08], [-0.02, 0.088], [-0.02, 0.071]], [[0, 0.08], [0.02, 0.088], [0.02, 0.071]]]]])),
         ...k.piece('basin', 0.82, 0, 1, [['#8a6242', 0, [...[-1, 1].map((q) => ribbon([[q * 0.06, 0], [q * 0.05, 0.1]], 0.012)), rect(-0.075, 0.095, 0.075, 0.108), rect(-0.055, 0.035, 0.055, 0.043)]], ['#f3efe4', 0.006, [turned(0, 0.108, [[0.03, 0], [0.066, 0.035], [0.07, 0.04]], 1, 2), turned(0.012, 0.148, [[0.02, 0], [0.03, 0.02], [0.016, 0.05], [0.022, 0.066]], 1, 3)]], ['#5f86a8', 0.0125, [rect(-0.064, 0.139, 0.064, 0.143), rect(-0.012, 0.168, 0.036, 0.171)]], ['#d9c7a0', 0.0126, [rect(-0.068, 0.02, -0.032, 0.095)]]]),
       ]),
     ],
@@ -899,6 +900,8 @@ const dormitory = room('in a dormitory of a school, an orphanage, a convent or a
     fire: lit ? k.burning([0, 0.7, -0.05], 0.85, '#ffc98a') : k.burning([0, 0.2, -0.3], mood.time === 'day' ? 0.1 : 0.3, '#ff9a50'),
   };
 });
+const dormitory = ward('in a dormitory of a school, an orphanage, a convent or a camp hospital: two rows of iron beds with grey blankets, high bare windows, an iron stove with a long pipe, a lamp, boxes at the foot of the beds; homesick boys, girls who whisper at night (Tom Brown’s Schooldays, Jane Eyre, Oliver Twist, Madeline)', false);
+const fieldHospital = ward('in a hospital for soldiers behind the front, in a school or a convent that was cleared for it: two rows of iron beds with grey blankets, high bare windows, an iron stove, a box with a red cross, crutches; a wounded comrade, the First World War (All Quiet on the Western Front, A Farewell to Arms)', true);
 
 /* ---- Rice ---- */
 
@@ -1611,7 +1614,7 @@ export const FURTHER: Record<string, Place> = Object.fromEntries(Object.entries(
   ...Object.fromEntries(Object.entries({ veranda, 'old china': oldChina, 'southern harbour': southernHarbour, warship, rome, 'spanish village': spanishVillage, 'rice fields': riceFields, 'cave of shadows': caveOfShadows, 'poor suburb': poorSuburb, 'watchtower inside': watchtowerInside }).map(([name, place]) => [name, finished(place)])),
   ...Object.fromEntries(Object.entries({ 'old karoo': oldKaroo, 'table bay': tableBay, 'frozen river': frozenRiver }).map(([name, place]) => [name, outside(place)])),
   'chinese house': chineseHouse,
-  dormitory,
+  dormitory, 'field hospital': fieldHospital,
   'ice garden': iceGarden,
   'domed library': domedLibrary,
   'laboratory without light': darkLaboratory,

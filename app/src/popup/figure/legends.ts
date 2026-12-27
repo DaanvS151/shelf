@@ -9,6 +9,8 @@ const beads: Kind['mark'] = (p) => void p
 /** Two tusks, and a ragged ear with a point. */
 const tusks: Kind['mark'] = (p) => void p.add('shade', '-4,12! -18,12 -32,-4 -58,-28! -46,-30! -42,-36! -26,-28 -8,-16 2,-4!').add('skin', '-6,9! -19,8 -32,-8 -54,-28! -43,-27! -38,-31! -24,-24 -8,-13 0,-3!').add('blush', '-12,2! -22,-2 -36,-19! -22,-15 -10,-6!').line('#d3a13a', '-22,6,3 -27,12,3 -21,16,3 -17,10,3')
   .add('#f3e9d0', '36,33! 36,20 43,3! 49,18 47,32!', '20,34! 20,24 24,13! 30,24 30,33!').add('#d5c49a', '42,33! 45,20 43,3! 49,18 47,32!', '26,34! 27.6,24 24,13! 30,24 30,33!');
+/** A forehead like a loaf, creases over it, warts, and a small nose that sits far too high. */
+const dome: Kind['mark'] = (p) => void p.add('skin', '-40,-8! -44,-40 -30,-68 2,-78 30,-64 38,-38 36,-16! 10,-30').line('shade', '-30,-52,2 -4,-64,4 22,-54,2', '-34,-38,2 -4,-50,4 30,-40,2', '-20,8,2 -26,22,4 -20,34,2').add('skin', '30,-30! 48,-28 54,-18 46,-10 32,-12!').line('shade', '48,-16,4 50,-14,4').dots('shade', 4, [-26, -20], [-14, -6], [-30, 4], [8, -68], [-6, 30]).dots('blush', 2.4, [-26, -21], [-14, -7], [-30, 3]);
 /** A fire behind the eyes, and a word on the forehead. */
 const fire: Kind['mark'] = (p) => void p.add('#5a3527', '9,-10! 18,-13 28,-10! 27,3 18,6 10,3').add('#f2a93b', '12,-6! 19,-9 26,-6! 25,1 18.6,3 13,1').add('#ffe7a0', '17,-6! 22,-6.6 24,-3 21,0 17,-1').line('#5a3527', '6,-17,4 18,-19,7 30,-13,5');
 
@@ -41,6 +43,10 @@ export const LEGENDS: Record<string, Kind> = {
   death: { feels: 'stern', age: 'grown', high: 1.1, wears: ['robe'], looks: [['skull'], ['hood']], holds: ['scythe'], does: ['standing', 'waiting', 'pointing'], colour: 'black', also: ['grim reaper', 'the grim reaper', 'reaper', 'angel of death', 'the angel of death'] },
   robot: { age: 'grown', high: 1.02, wears: ['metal body'], looks: [['metal head']], does: ['standing', 'walking', 'waving'], colour: 'grey', also: ['android', 'machine man', 'cyborg', 'automaton', 'tin man', 'mechanical man', 'droid'] },
   beast: { age: 'grown', high: 1.1, build: { wide: 1.14, thick: 1.12 }, wears: ['frock coat'], looks: [['beast’s head'], ['brown hair', 'black hair']], colour: 'blue', also: ['werewolf', 'wolf man', 'monster in a coat', 'man-beast'] },
+  /** Neither man nor animal: arms down to the knees, a back that is bent, fur all over. */
+  'ape-man': { age: 'grown', high: 1.2, build: { head: 0.98, torso: 1.06, thigh: 0.8, shin: 0.78, arm: 1.22, fore: 1.2, wide: 1.36, thick: 1.4, stoop: 1 }, wears: ['loincloth'], ears: 'none', looks: [['ape’s head'], ['shaggy fur'], ['brown hair', 'black hair']], colour: 'brown', also: ['raka', 'half-ape', 'wild man', 'wild man of the woods', 'caveman', 'yeti', 'abominable snowman', 'half-man', 'neanderthal'] },
+  /** Large, green and cross, with a dome for a head and a nose high up on it. */
+  'alien captain': { feels: 'angry', age: 'grown', high: 1.2, build: { head: 0.92, torso: 1.1, thigh: 0.74, shin: 0.74, arm: 1.02, fore: 1, wide: 1.5, thick: 1.42, stoop: 1 }, face: 'orc', ears: 'none', mark: dome, wears: ['uniform'], looks: [['green skin'], ['bald']], colour: 'grey', also: ['vogon', 'green alien', 'alien officer', 'alien commander', 'martian', 'extraterrestrial'] },
   ghost: { feels: 'sad', age: 'grown', her: true, pale: true, wears: ['robe'], looks: [['loose hair'], ['white hair', 'grey hair']], does: ['reaching out', 'flying', 'waiting'], colour: 'white', also: ['spirit', 'phantom', 'spectre', 'white lady', 'apparition', 'haunting', 'banshee', 'soul', 'shade', 'dead woman'] },
   angel: { age: 'grown', her: true, wears: ['robe'], looks: [['loose hair', 'curls', 'long hair'], ['blond hair', 'brown hair', 'blond hair'], ['wings'], ['barefoot']], colour: 'white', mark: (p) => void p.open('#d3a13a', '-48,-71 -34,-79 0,-83 34,-80 48,-72 34,-64 0,-61 -34,-64', '-38,-71 -26,-75 0,-77 26,-76 38,-72 26,-69 0,-67 -26,-68'), also: ['archangel', 'guardian angel', 'cherub', 'seraph'] },
 };

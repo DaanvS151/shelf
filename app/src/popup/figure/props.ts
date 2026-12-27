@@ -23,6 +23,12 @@ const twist = (p: Pen, [ax, ay]: [number, number], [bx, by]: [number, number], w
 const grips = (b: Body): [[number, number], [number, number]] => [[b.near.wrist[0] + 9, b.near.wrist[1]], [b.far.wrist[0] + 9, b.far.wrist[1]]];
 
 /** On its block, with a glowing bar on it. */
+/** What one chops wood on: a stump with a log upright on it, and what is done already. */
+const stump: Draw = (p, b, ground) => p.at({ x: 214 * (b.build.torso / 196), y: ground - 150 * (b.build.shin / 144) }, (q) => {
+  q.add('#54331f', '-62,8 -66,80 -74,150! 74,150! 66,80 62,8').add('#7a5233', '-54,14 -58,80 -62,146! 60,146! 56,80 52,14').line('#54331f', '-30,26,4 -34,120,4', '4,30,4 0,134,4', '32,26,4 36,110,4').add('#e2c48f', '-62,8 0,-10 62,8 0,26').line('#b98a55', '-34,8,3 0,-1,3 34,8,3 0,17,3 -34,8,3');
+  q.add('#8a5f3c', '-26,4! -26,-92! 24,-92! 24,4! 0,12').add('#e2c48f', '-26,-92 0,-101 24,-92 0,-83').line('#54331f', '-8,-76,3 -10,-10,3', '10,-74,3 12,-14,3');
+  for (const [x, y, r] of [[116, 132, 20], [158, 134, 18], [137, 98, 19]] as const) q.dots('#7a5233', r, [x, y]).dots('#e2c48f', r * 0.76, [x, y]).dots('#b98a55', r * 0.36, [x, y]).dots('#e2c48f', r * 0.24, [x, y]);
+});
 const anvil: Draw = (p, b, ground) => p.at({ x: 206 * (b.build.torso / 196), y: ground - 288 * (b.build.shin / 144) }, (q) => {
   const low = 288 * (b.build.shin / 144);
   q.add(WOOD, `-60,92! 62,92! 58,${(92 + low) / 2} 66,${low}! -64,${low}! -56,${(92 + low) / 2}`).add(dim(WOOD), `24,94! 62,94! 58,${(92 + low) / 2} 66,${low}! 26,${low}! 22,${(92 + low) / 2}`).line(PALE, `-30,108,3 -27,${low * 0.6},4 -34,${low - 12},3`, `4,112,3 8,${low * 0.7},4 4,${low - 16},3`, `38,106,3 34,${low * 0.6},4 40,${low - 14},3`);
@@ -87,5 +93,5 @@ const stone: Draw = (p, b, ground) => p.at({ x: b.legs[1].ankle[0] - 34, y: grou
 
 export const PROPS: Record<string, { behind?: Draw; over?: Draw; last?: Draw }> = {
   ...TALE_PROPS,
-  anvil: { over: anvil }, 'taut rope': { over: tautRope }, skates: { over: skates }, tightrope, hung: { over: hung }, 'dragged sack': { behind: sack }, 'stone in the way': { behind: stone }, 'bound hands': { last: boundHands }, wound: { over: wound },
+  anvil: { over: anvil }, stump: { over: stump }, 'taut rope': { over: tautRope }, skates: { over: skates }, tightrope, hung: { over: hung }, 'dragged sack': { behind: sack }, 'stone in the way': { behind: stone }, 'bound hands': { last: boundHands }, wound: { over: wound },
 };

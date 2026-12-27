@@ -54,7 +54,7 @@ export const PAINT: Record<Colour, `#${string}`> = {
 export const SHOW: Colour[] = ['red', 'blue', 'brown', 'teal', 'purple', 'gold', 'green'];
 const SKIN = { light: '#e7bd9a', brown: '#a9714a', dark: '#784a34' };
 /** What only creatures have. */
-const SKINS: Record<string, string> = { 'green skin': '#86a05c', 'grey skin': '#90959a', 'clay skin': '#b07a5c', 'blue skin': '#6b93b8' };
+const SKINS: Record<string, string> = { 'green skin': '#86a05c', 'grey skin': '#90959a', 'clay skin': '#b07a5c', 'blue skin': '#6b93b8', 'shaggy fur': '#5a3f31' };
 export const PAPER = '#f6e8cb';
 export const HAIR_COLOURS: Record<string, string> = { black: '#231d20', brown: '#5a3520', blond: '#d1a552', red: '#a4532a', grey: '#a29d98', white: '#efe9dc', dark: '#3b2519' };
 /** Words for what somebody looks like, next to the hats, the beards and the clothes. */

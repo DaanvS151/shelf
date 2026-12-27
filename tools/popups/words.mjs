@@ -12,6 +12,7 @@ export const STOCK = new RegExp([
   String.raw`\blittle (?:does|do|did) (?:he|she|they)\b`, String.raw`\bswept (?:up|into|away)\b`, String.raw`\b(?:bustling|vibrant|colou?rful,)\b`, String.raw`\bfor ever\.$`, String.raw`\bagainst all odds\b`, String.raw`\brace against time\b`,
   String.raw`\b(?:haunting|gripping|luminous|masterful|unflinching|unforgettable|heartwarming|page-turner|must-read|tapestry|testament)\b`, String.raw`\bnot (?:just|only|merely)\b`, String.raw`\bbut (?:soon|then) (?:everything|nothing)\b`,
 ].join('|'), 'i');
+const AGES = [['toddler', 'boy', 'teenage boy', 'young man', 'man', 'old man'], ['girl', 'teenage girl', 'young woman', 'woman', 'old woman']];
 const MARKS = /[!;\u2014\u2013\u2026]|\.\.\./;
 const AFRIKAANS = /\b(?:die|het|nie|sy|haar|wat|vir|maar|toe|hulle|ek|jy|hy|en|van|dat|om)\b/gi;
 const NIGHT = /\b(?:at night|one night|that night|by night|in the dark|midnight|moonlight|by the light of the moon|under the stars|tonight)\b/i;
@@ -116,7 +117,9 @@ export function wordsOf(book, source, elsewhere = new Map(), id = '') {
       const hair = [was, p].map((q) => (q.looks ?? []).filter((l) => /^(?:blond|red|black|brown|grey|white|fair|dark) hair$/.test(l)));
       const face = [was, p].map((q) => (q.looks ?? []).filter((l) => /beard|moustache|glasses|bald|stout|^tall$|thin|wooden leg|hook/.test(l)));
       if ((was.skin ?? '') !== (p.skin ?? '') && was.skin && p.skin) say('fail', n, `${p.who} has another skin than in opening ${was.n + 1}`);
-      if (was.what !== p.what) say('fail', n, `${p.who} is a ${was.what} in opening ${was.n + 1} and a ${p.what} here`);
+      // Somebody may grow up between two openings, when the words say so.
+      const older = AGES.some((of) => of.includes(was.what) && of.indexOf(p.what) > of.indexOf(was.what)) && /\b(?:years? later|turns|grown|when (?:he|she)(?:'s| is)|now (?:he|she)(?:'s| is))\b/.test(o.say);
+      if (was.what !== p.what && !older) say('fail', n, `${p.who} is a ${was.what} in opening ${was.n + 1} and a ${p.what} here`);
       // Clothes may change with the weather; hair and faces don't.
       else if (hair[0].length && hair[1].length && !hair[0].some((l) => hair[1].includes(l))) say('fail', n, `${p.who} has ${hair[1][0]} here and ${hair[0][0]} in opening ${was.n + 1}`);
       else if (face[0].length !== face[1].length && Math.abs(face[0].length - face[1].length) > 1) say('fail', n, `${p.who} has another face than in opening ${was.n + 1}`);

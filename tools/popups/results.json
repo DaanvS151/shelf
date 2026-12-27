@@ -55,7 +55,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -100,7 +100,8 @@
     "W5",
     "a language lesson that doesn't follow from the prizes"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "145e1c34-2552-4b9a-b675-b078dee12fdf": {
   "title": "A Connecticut Yankee in King Arthur's Court",
@@ -138,7 +139,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -183,14 +184,15 @@
     "W5",
     "ends on the scientists, not on the couple or the types"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "2748cb02-b217-4516-bd19-6e57d4a8e8d1": {
   "title": "Cinderella Man",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
    "P3": 3,
    "P4": 4,
@@ -227,7 +229,8 @@
     "P5",
     "Braddock without his cap, in a long blue coat, isn't known at once"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "1fbca6a3-f192-49a1-b121-2afcc91a126c": {
   "title": "Born Free",
@@ -236,7 +239,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -269,9 +272,10 @@
    [
     1,
     "script",
-    "only 20% of the lion cub can be seen"
+    "only 28% of the lion cub can be seen"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "4218554b-ceac-4ca3-8335-8057fe548b68": {
   "title": "After the Snow",
@@ -280,7 +284,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -315,7 +319,8 @@
     "P5",
     "no hat in 1, a fur hat in 2 and 3"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "49eac9ec-528c-431d-bb6a-bfd1d9f0f9ab": {
   "title": "Memories of Ice",
@@ -323,8 +328,8 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -374,7 +379,8 @@
     "W5",
     "three groups who don't know each other; nothing in 3 ties it to the army or the wagon"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "6cfefff7-66a9-4a1a-908c-219ce3a5b272": {
   "title": "Science in Seconds",
@@ -438,7 +444,8 @@
     "W5",
     "three loose notes: a satellite, a vaccine, a cell"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "7323a01c-d24c-48bb-a643-329566719fce": {
   "title": "Apocalypse Now Now",
@@ -487,7 +494,8 @@
     "W2",
     "says straight out that Ronin is telling the truth about the monsters"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "307e9871-e378-45a6-a902-aed788d2fd2e": {
   "title": "Anna Karenina",
@@ -541,7 +549,8 @@
     "W5",
     "jumps to other people, and nothing says how they belong to 1 until 3"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "34d627e8-0395-427f-b45a-c8504bcf279d": {
   "title": "Sense and Sensibility",
@@ -550,7 +559,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 3,
    "W1": 5,
@@ -585,7 +594,8 @@
     "P5",
     "Marianne has long black hair and a red skirt here; in 3 short brown curls and pink"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "708cf2ab-74b0-4d25-aff0-832d6771ae50": {
   "title": "The Man in the Iron Mask",
@@ -634,7 +644,8 @@
     "W3",
     "the last sentence is long and wants a second breath"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "626f4d51-1734-423a-ac37-a2eb77cb7f1b": {
   "title": "The Labyrinth of Dreaming Books",
@@ -678,7 +689,8 @@
     "P5",
     "a bare four-legged long-neck; Yarnspinner is an upright, dressed lindworm who writes"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "2af077ff-fd24-458a-a30a-d48f4bdb7287": {
   "title": "Tess of the d'Urbervilles",
@@ -775,7 +787,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -805,7 +817,8 @@
     "P4",
     "a log cabin for the keeper's stone cottage, and no yard"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "311a587d-91ba-57ad-ac1f-27c9ee37c6d4": {
   "title": "Phaedrus",
@@ -859,7 +872,8 @@
     "W5",
     "from the river straight into the sky; what it has to do with the speech read in 2 isn't said"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "1bd4682f-dd38-4b44-adbe-3a8b82fdc8fb": {
   "title": "The End of the Affair",
@@ -868,7 +882,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -913,16 +927,17 @@
     "W2",
     "comes near to what the book keeps back: why she left him"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "63695efc-8bd1-4f6b-9d7b-1b222de18499": {
   "title": "Tom Brown's Schooldays",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -952,7 +967,8 @@
     "P4",
     "deep snow; in the book it's a hard frost"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "4f39a1c6-6d91-4328-a4e2-1696748290f6": {
   "title": "King Lear",
@@ -961,7 +977,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -1011,7 +1027,8 @@
     "W5",
     "turns to another family, and 3 doesn't come back to it"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "2584531d-78b0-44da-9454-116b49380ffe": {
   "title": "The Marbury Lens",
@@ -1075,7 +1092,8 @@
     "W4",
     "the airport and 'forget all about it' could be any book"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "00442a15-0f65-465c-893f-24a950415d69": {
   "title": "Huisgenoot Wenresepte 1",
@@ -1084,7 +1102,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -1129,7 +1147,8 @@
     "W4",
     "a family with a pan could be any cookery book"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "23167235-53da-5c45-89ea-d44c1e8f0fde": {
   "title": "Crito",
@@ -1163,7 +1182,8 @@
     "P4",
     "another cell than in 1, a cellar with a skull, though they never leave the room"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "7de96628-b2ef-5ce3-87ab-e3174b99bc71": {
   "title": "The Hollow",
@@ -1202,16 +1222,17 @@
     "P5",
     "Poirot wears a flat cap and looks like a workman or gamekeeper, not the dandy"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "83cc1943-7da3-4d59-91a9-853a8e1261d7": {
   "title": "Middlemarch",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 5,
    "P5": 5,
    "W1": 5,
@@ -1246,7 +1267,8 @@
     "W5",
     "jumps to new people who have no tie in the words to Dorothea"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "80bd9ec8-c521-4336-aead-520e1d2be3e3": {
   "title": "The Reptile Room",
@@ -1255,7 +1277,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -1280,7 +1302,8 @@
     "P4",
     "open fields with a farm far off; he arrives at Uncle Monty's front door"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "387ee797-fe86-49d8-9fff-d85b85161f20": {
   "title": "George Orwell: Novels",
@@ -1324,7 +1347,8 @@
     "W5",
     "three separate novels, nothing leads from one to the next (it is a collection)"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "7a0e507c-e77d-423f-a492-2d5a05cf64c3": {
   "title": "An Introduction to Prehistoric Archeology",
@@ -1333,7 +1357,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -1383,7 +1407,8 @@
     "W5",
     "from digging to charcoal to rubbish: one subject, but no story that goes on"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "3bc9adfa-48a2-485f-ad4d-7036afb8032c": {
   "title": "The Book of Air and Shadows",
@@ -1451,7 +1476,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -1486,7 +1511,8 @@
     "P5",
     "Edmee is dressed as a plain nurse, nothing shows that she is his wife"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "3c7641a7-9a93-4040-b9eb-9737031b94de": {
   "title": "A Student's A-Z of Psychology",
@@ -1495,7 +1521,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -1530,7 +1556,8 @@
     "W5",
     "three loose subjects, nothing leads from one to the next (it is an alphabetical book)"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "7ecd5a56-6890-481d-809d-4c50dca262ee": {
   "title": "Die Dao van Daan van der Walt",
@@ -1574,7 +1601,8 @@
     "W2",
     "takes him as far as the monastery, though the blurb does that too"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "8ff0a725-44aa-4baf-969a-b0235c307fc1": {
   "title": "The Debutante",
@@ -1583,7 +1611,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 3,
+   "P3": 4,
    "P4": 3,
    "P5": 3,
    "W1": 5,
@@ -1623,7 +1651,8 @@
     "W5",
     "jumps from the shoebox to the 1930s, and Jack has dropped out of the story"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "53755e27-6888-4b66-88de-b2cd823eafd7": {
   "title": "Graham Greene",
@@ -1679,9 +1708,9 @@
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -1711,7 +1740,8 @@
     "P4",
     "a detective's office with a board of suspects, not a writer's room"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "34828dd6-f440-42f9-9f2c-056de6a732dd": {
   "title": "Little Women",
@@ -1755,7 +1785,8 @@
     "P5",
     "the poor woman and her child look well dressed and well fed"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "8430036a-7742-4063-80e1-97b9b96ad056": {
   "title": "The House of Mirth",
@@ -1794,7 +1825,8 @@
     "P4",
     "cards at the foot of the stairs beside a suit of armour, and no other guests"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "3451a890-c719-40e9-816a-8723f88ceee1": {
   "title": "Moctezuma: Aztec Ruler",
@@ -1803,7 +1835,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 3,
    "P5": 5,
    "W1": 5,
@@ -1833,16 +1865,17 @@
     "P4",
     "a northern brook with birches and an oak, not a city in a lake; in 2 a gothic throne room; in 3 no causeway"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "8951b3a7-7cab-44ab-ba80-3c8b0964c7ef": {
   "title": "The Man Who Loved Books Too Much",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -1872,7 +1905,8 @@
     "W2",
     "tells that he is caught, though the book itself starts from there"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "638245d6-9f14-5243-a717-1fc2dd7d8fe3": {
   "title": "A Pocket Full of Rye",
@@ -1916,7 +1950,8 @@
     "W2",
     "tells of a second murder and hints at the rhyme, though the blurb does too"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "050d0c79-6d80-4e42-93a8-0b9cf69ad381": {
   "title": "Man on Earth",
@@ -1925,7 +1960,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 3,
    "W1": 5,
@@ -1975,7 +2010,8 @@
     "W5",
     "a list of places; only the traveller holds the three together"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "36d1d4b7-e5e1-48b5-8f3b-a53f91690e5b": {
   "title": "Hoe om te skrywe",
@@ -2029,7 +2065,8 @@
     "W5",
     "a new 'you' comes in where there was a professor and a writer"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "351e0ca8-8e47-4f84-9f99-b82e3e482279": {
   "title": "Die uur van die engel",
@@ -2063,7 +2100,8 @@
     "P5",
     "nothing in the shepherd's or the elder's clothes tells of the time it happened in"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "518b35a2-d2f7-4f95-aa40-ac1596885b02": {
   "title": "A Midsummer Night's Dream",
@@ -2072,7 +2110,7 @@
   "scores": {
    "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 4,
@@ -2097,7 +2135,8 @@
     "W1",
     "they agree to run away tomorrow night, not tonight"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "3894dd24-3855-45f0-af4b-d95f58a03c02": {
   "title": "The Bourne Identity",
@@ -2106,7 +2145,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 5,
    "W1": 5,
@@ -2131,7 +2170,8 @@
     "P4",
     "New York with skyscrapers and yellow cabs where it should be Zurich"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "759a9700-dece-4299-9b87-687f94f347bc": {
   "title": "The Blinding Knife",
@@ -2165,7 +2205,8 @@
     "P4",
     "a lamp, a moon and an open curtain in a room that the words call pitch-dark; in 1 dusk and rain, where the book has a cloudless morning"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9a762ee3-9373-41d3-9be3-0d6725029ece": {
   "title": "Hotel K",
@@ -2174,7 +2215,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -2214,7 +2255,8 @@
     "W5",
     "jumps to a court case, and nobody says that Hotel K is where she was sent"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "7d1d4408-daae-42e8-ad47-1c5fd1cadcf2": {
   "title": "Kim",
@@ -2223,7 +2265,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -2258,7 +2300,8 @@
     "W3",
     "'him', 'he' and 'he's' change between the lama and Kim; you have to sort out who is afraid"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "1e780da4-302d-4b0c-ac37-7202553154a7": {
   "title": "Sons and Lovers",
@@ -2302,7 +2345,8 @@
     "P5",
     "Paul looks no different in age from the sixteen-year-old in 3"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "42cfb727-f188-4e62-9b65-b8a9bf084b97": {
   "title": "Huisgenoot Wenresepte 2",
@@ -2311,7 +2355,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 3,
@@ -2361,16 +2405,17 @@
     "W5",
     "begins anew each time; 3 only says that it is part two"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "3be12f29-98e9-465f-ab1b-3c96a796ce40": {
   "title": "Hockly's Insolvency Law",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -2410,7 +2455,8 @@
     "W5",
     "starts a new example ('Suppose a man') and doesn't go on from 2"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "f1602fe1-7a24-40a6-aa2a-23f3803ac4fa": {
   "title": "The Caine Mutiny",
@@ -2461,7 +2507,7 @@
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
    "P3": 4,
    "P4": 4,
@@ -2503,7 +2549,8 @@
     "W3",
     "'a picture of a black Mary that was Lily's mother's' makes you stumble"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "e0eb47ee-2897-4e74-ba91-4bf05c74931d": {
   "title": "Dune",
@@ -2547,7 +2594,8 @@
     "P5",
     "they wear tunic and uniform, no suit that keeps the water in"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "8dad210f-4c5c-41ee-98a8-3debba323722": {
   "title": "D. H. Lawrence: Novels and Stories",
@@ -2557,7 +2605,7 @@
    "P1": 4,
    "P2": 4,
    "P3": 3,
-   "P4": 4,
+   "P4": 5,
    "P5": 3,
    "W1": 5,
    "W2": 5,
@@ -2596,7 +2644,8 @@
     "W5",
     "three separate stories, as the volume is; nothing leads from one to the next"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "5f3561c9-7682-41fe-9654-159e4f1cc894": {
   "title": "Strange Case of Dr Jekyll and Mr Hyde",
@@ -2605,7 +2654,7 @@
   "scores": {
    "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -2635,7 +2684,8 @@
     "P5",
     "Utterson's bobbed grey hair makes him look like a woman"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "f696566c-e430-456e-a6c2-374584c14b9f": {
   "title": "Kidnapped",
@@ -2767,7 +2817,8 @@
     "W5",
     "1 and 3 are about Tom, 2 about somebody else; you have to jump back"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b369eb7b-1df0-41e5-bb7a-8536fc045225": {
   "title": "The Grapes of Wrath / The Moon Is Down / Cannery Row / East of Eden / Of Mice and Men",
@@ -2776,7 +2827,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -2821,7 +2872,8 @@
     "W5",
     "three separate novels; each starts afresh"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "9c7cb666-401c-47ba-a60b-0ae8ca81c063": {
   "title": "Othello",
@@ -2860,7 +2912,8 @@
     "P4",
     "Dutch gabled houses for Cyprus"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "336bdd20-82b8-4480-b565-bba7ba5bacb9": {
   "title": "Inheritance",
@@ -2919,7 +2972,8 @@
     "W5",
     "three loose examples; nothing leads from one to the next"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "c2a161ac-dcde-4d60-915c-37cb2b9d1ba5": {
   "title": "Fiela se Kind",
@@ -2948,7 +3002,8 @@
     "P4",
     "a log cabin among firs and open grass, not the dense Knysna forest"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ac77d849-db66-4330-86f3-d5ab86f3bf30": {
   "title": "Ivanhoe",
@@ -2992,7 +3047,8 @@
     "W3",
     "'as long as it's work' and 'when it's dinner' with the jester in between: read it twice"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "57d6adc7-2063-4995-967f-a96fc00ba75f": {
   "title": "Thomas Hardy: Treasury of World Masterpieces",
@@ -3041,16 +3097,17 @@
     "W5",
     "three novels, each begins again"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "48400661-5cb7-42be-8fc6-4725b395d2d9": {
   "title": "God, No!",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 3,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 4,
@@ -3095,16 +3152,17 @@
     "W5",
     "1 promises commandments; 2 and 3 are loose stories"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "880f9876-d2f6-462d-8355-2104e83d5e9b": {
   "title": "A Christmas Carol",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -3134,14 +3192,15 @@
     "P4",
     "both sit in one room, where the words give Scrooge his own"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a23414b7-ac80-494f-b0cc-e73428b5f850": {
   "title": "Aesop's Fables",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 5,
    "P3": 4,
    "P4": 5,
@@ -3173,7 +3232,8 @@
     "W5",
     "three separate fables, as the book is"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "49217a82-eb72-4aa3-a5ba-a68abe45303e": {
   "title": "Lord Jim",
@@ -3222,7 +3282,8 @@
     "W3",
     "'jumps in after them' can be the pilgrims or the officers"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "7e2db0e0-36aa-5884-b902-b0626106dae3": {
   "title": "Mark Twain: Treasury of World Masterpieces",
@@ -3325,7 +3386,8 @@
     "W5",
     "jumps thirty years and nothing of the work is told"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "c076be78-8c69-46f8-a062-1a93f45ef554": {
   "title": "We Remember the Battle of Britain",
@@ -3374,7 +3436,8 @@
     "W5",
     "after the grandparents the thread goes, and 2 and 3 are \"some\" and \"others\""
    ]
-  ]
+  ],
+  "byEye": true
  },
  "271a693e-e2c6-43a1-9f4b-e24f3e6d3b72": {
   "title": "The Autobiography of Benjamin Franklin",
@@ -3418,16 +3481,17 @@
     "W3",
     "the sentence goes on past the third roll to a doorway and a marriage; long for one breath"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9092cdb4-69c6-4b65-8a80-af6525631d7d": {
   "title": "The Last Wish",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
    "P4": 5,
    "P5": 4,
    "W1": 5,
@@ -3467,7 +3531,8 @@
     "W5",
     "three separate stories, held together by Geralt"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "028c3e2c-ab61-455d-a4fd-2d0c13c547f6": {
   "title": "Going Postal",
@@ -3516,7 +3581,8 @@
     "W1",
     "he buys a worn-out horse at the livery stable and changes it later; \"the first horse he can find\" is loose"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "c392bc69-bb9d-4f1d-8150-2aa2693588f8": {
   "title": "Classics Appreciation Society Condensations",
@@ -3525,7 +3591,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -3575,7 +3641,8 @@
     "script",
     "\"roll under each arm eating a third\" stands in another pop-up too"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "89cec7a9-8e5e-494b-a71f-269620bec831": {
   "title": "Brug van die esels",
@@ -3584,7 +3651,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -3619,7 +3686,8 @@
     "W5",
     "says what she wants, but the story stands still there instead of going on"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "57f2cb83-a980-4932-ab0d-f295e7ea61fe": {
   "title": "The French Revolution",
@@ -3678,7 +3746,8 @@
     "W5",
     "leaps from the king's bedroom to the road; the king in 1 is another one, which only 1 explains"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "8ceb229f-bf0f-44c6-9c3c-3e24efdec808": {
   "title": "Collected Works of Edgar Allan Poe",
@@ -3776,7 +3845,8 @@
     "W4",
     "lovers who write letters and quarrel; no line of theirs to make it these two"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "a9e8da69-af9b-494e-b9fc-8eb15c3f9996": {
   "title": "P.S. I Love You",
@@ -3820,7 +3890,8 @@
     "P4",
     "a cabaret with drums and a double bass rather than a Dublin pub"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f1ff2379-b625-5a61-8a3b-6f5018beb6ba": {
   "title": "Perelandra",
@@ -3884,7 +3955,8 @@
     "W5",
     "the man from Earth comes from nowhere, and 2 and 3 are the same place"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9adbf1d6-8777-4e2b-bb5c-64ee9fe97a48": {
   "title": "The Republic of Thieves",
@@ -3972,7 +4044,8 @@
     "W5",
     "three threads with three heroes, and nothing that ties them"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9ba371f8-7ca9-4cfa-8539-d54e834a77ae": {
   "title": "The Story of Edgar Sawtelle",
@@ -4011,7 +4084,8 @@
     "W2",
     "the father's collapse comes about a third of the way in; the blurb has it too"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "442af7be-f18b-4f87-be50-05ea86c72acc": {
   "title": "The Ingenious Edgar Jones",
@@ -4075,16 +4149,17 @@
     "W4",
     "\"full of ideas, and they keep getting him into trouble\" could be any clever boy; not one idea is told"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "55bd503d-5905-4e9c-9873-41c75cd2d518": {
   "title": "Miss Marple Omnibus Volume 3",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
-   "P2": 4,
-   "P3": 3,
+   "P1": 5,
+   "P2": 5,
+   "P3": 4,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -4139,7 +4214,8 @@
     "W5",
     "three loose stories; Miss Marple is in one of them only, and 1 doesn't say which book it is"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "c4562f0a-c876-4d77-9eca-32b59338993a": {
   "title": "The Uncollected Henry James",
@@ -4203,7 +4279,8 @@
     "W5",
     "2 and 3 are the same man with the same papers"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ade9245c-1548-450c-8359-17297624ab88": {
   "title": "The Horse and His Boy",
@@ -4212,7 +4289,7 @@
   "scores": {
    "P1": 3,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -4242,7 +4319,8 @@
     "P5",
     "Aravis has no more armour than a white blouse"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "5d9c4ee8-c54a-49ed-b74e-0a9e5f548e2d": {
   "title": "Robert Louis Stevenson: Seven Novels",
@@ -4251,7 +4329,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -4286,7 +4364,8 @@
     "W5",
     "three loose stories, and none is called by its name"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "587ea6fa-89f7-5930-9889-551b2a4fc2ee": {
   "title": "The Heart of the Matter",
@@ -4295,7 +4374,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -4340,16 +4419,17 @@
     "W2",
     "goes as far as the widow, about a third of the way in"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "60ba06f5-af04-47fd-9264-c5254c1b6a02": {
   "title": "Die Uile in die gimnasium",
-  "pass": false,
+  "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 4,
@@ -4404,7 +4484,8 @@
     "W5",
     "goes back to the writer and the earlier books instead of on with the story"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "c6d1e0d0-1f13-426a-a545-91ed05f780cc": {
   "title": "The Lord of the Rings",
@@ -4443,7 +4524,8 @@
     "W2",
     "goes on well into the first volume, though it gives no outcome away"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "8e4b155a-e327-45b8-82bb-29f7b6292692": {
   "title": "Great Expectations",
@@ -4452,7 +4534,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -4492,7 +4574,8 @@
     "W5",
     "jumps from the child at Miss Havisham's to the grown man in London"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "5bdc10a6-1c49-59ee-a9ac-b5ea70bb22a4": {
   "title": "Three Act Tragedy",
@@ -4501,7 +4584,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -4536,7 +4619,8 @@
     "W4",
     "no detail of the case, only who wants to solve it"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "61404c72-e8b2-4748-85e2-30c8ab19cdce": {
   "title": "Pudd'nhead Wilson",
@@ -4570,7 +4654,8 @@
     "W5",
     "goes back to Wilson and leaves the changed babies hanging"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "91a3bb63-9394-44a3-9b52-c64504f9dc60": {
   "title": "Romeo and Juliet",
@@ -4668,7 +4753,8 @@
     "W5",
     "steps out of the story to talk about the year it was published"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ed31e7d0-7a07-437f-9df0-ae92dd8c1adb": {
   "title": "The Sword of Shannara",
@@ -4722,7 +4808,8 @@
     "W5",
     "Flick's stranger has gone without a word"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "c44ae00e-707b-59b2-8882-f06f65824f6a": {
   "title": "Five Weeks in a Balloon",
@@ -4771,14 +4858,15 @@
     "P5",
     "the balloon has other colours than in 2"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "da9230f5-eb7a-4c68-9398-03823dc3bf4b": {
   "title": "Deadhouse Gates",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 4,
    "P3": 3,
    "P4": 4,
@@ -4825,7 +4913,8 @@
     "W5",
     "three sets of people who have nothing to do with each other; only the desert joins them"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "bd4bec96-096f-48a1-a808-4b3fd0620aaf": {
   "title": "The Winter Ghosts",
@@ -4864,7 +4953,8 @@
     "P4",
     "a calm evening with sun, no snow falling"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "b943681f-5a57-5d35-992a-fede1bb3638e": {
   "title": "Phaedo",
@@ -4967,16 +5057,17 @@
     "W3",
     "\"gluing brown paper into boots\" can be heard as lining boots; she makes boots out of paper"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ec6258cf-5c1b-4469-ba9a-c2d7e4f74a13": {
   "title": "Jamie at Home",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 3,
+   "P2": 5,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -5016,7 +5107,8 @@
     "W5",
     "recipes one after another, held together by the seasons only"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "63b8e231-ecfe-4b38-a7e0-1c638271ef26": {
   "title": "Duiwelskloof",
@@ -5070,7 +5162,8 @@
     "W4",
     "a cut-off valley of cousins, without one thing that happens there"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "bc3324a5-5e34-464f-9741-390326a61b22": {
   "title": "Hamlet",
@@ -5124,7 +5217,8 @@
     "script",
     "the torch is too small to see"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "6217ac61-1fed-461d-9b3f-8f26532c720a": {
   "title": "Sleeping Murder",
@@ -5163,7 +5257,8 @@
     "P4",
     "a stone manor for a small white house by the sea"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "d96229f9-95b6-4f74-8587-38108aee18eb": {
   "title": "The Lovely Bones",
@@ -5172,7 +5267,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -5202,16 +5297,17 @@
     "P4",
     "clouds and a fruit tree, little of a high school"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "9548bce6-c9bf-4bc8-b68a-00a8d8a3b0f8": {
   "title": "50 People Who Stuffed Up South Africa",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 3,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -5261,7 +5357,8 @@
     "W5",
     "three men from a list; the third leaves the thread for the cartoonist"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "62ed6dd6-e4a3-4176-99fc-f98e91260059": {
   "title": "At Home",
@@ -5310,7 +5407,8 @@
     "W5",
     "attic, glass hall and candle have no link that is told; three loose notes"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a14ff64b-9cd3-4497-ad8a-7db442b431a6": {
   "title": "The Signal and the Noise",
@@ -5359,7 +5457,8 @@
     "W5",
     "baseball, flood and chess: nothing says what joins them"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "e9a14c75-0a46-5cc4-b4e6-0f602f3a9f38": {
   "title": "The Third Man",
@@ -5403,7 +5502,8 @@
     "P5",
     "one of the readers wears the same hat and blue coat as Martins; there are children among them"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "fc2c8078-481a-454d-8651-551ebda738d2": {
   "title": "Ghost Knight",
@@ -5481,7 +5581,8 @@
     "P5",
     "the president looks far too young for the head of the club"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "61a4f5b4-ace4-48a8-967f-ef30252672e9": {
   "title": "Shantaram",
@@ -5490,7 +5591,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -5525,7 +5626,8 @@
     "P5",
     "Prabaker in a yellow jersey with bands, more a schoolboy than a guide"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "e8f3ffaa-b042-439b-9f87-abd74eacbb40": {
   "title": "The Hobbit",
@@ -5533,8 +5635,8 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 3,
+   "P2": 5,
+   "P3": 4,
    "P4": 4,
    "P5": 3,
    "W1": 5,
@@ -5574,7 +5676,8 @@
     "P4",
     "bright blue crystals and moonlight, where it should be pitch dark"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "67fc2146-c76f-4469-9a19-1aec7a172671": {
   "title": "Padmaker",
@@ -5583,7 +5686,7 @@
   "scores": {
    "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 5,
    "P5": 5,
    "W1": 4,
@@ -5613,7 +5716,8 @@
     "W4",
     "moving on with the work could be told of any roadworker's family; no detail from the camp itself"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "fc2cd0d7-74b2-418e-aff3-a69e4e12a214": {
   "title": "Never Let Me Go",
@@ -5667,7 +5771,8 @@
     "W3",
     "'Kathy begins to think about Norfolk' trails off"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "6488af2b-a3f6-56f1-9028-30d9a5f3f1b0": {
   "title": "Round the Moon",
@@ -5706,7 +5811,8 @@
     "P4",
     "a modern finned rocket, not a shell fired from a cannon"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "2209879e-a8ac-4a47-ad79-59ab58f48239": {
   "title": "Lorna Doone",
@@ -5740,7 +5846,8 @@
     "P4",
     "fog is what the words say, and the evening is clear"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "e60756a3-edfe-4202-9aed-fa17249033be": {
   "title": "St Mawr",
@@ -5799,7 +5906,8 @@
     "script",
     "only 26% of the rock can be seen"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f42fbfc4-0769-4da9-8e0c-5d148c2b4f6b": {
   "title": "Herman Melville: Treasury of World Masterpieces",
@@ -5867,12 +5975,12 @@
  },
  "d8ffc8b5-98fc-4d0b-9020-fdb2eaa7d332": {
   "title": "Les Rougon-Macquart",
-  "pass": false,
+  "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -5911,13 +6019,9 @@
     1,
     "W5",
     "three separate books, nothing leads from one to the next"
-   ],
-   [
-    3,
-    "script",
-    "only 59% of victorian crowd can be seen"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "f9dd0de8-d1bf-4cfe-80a7-bffc9b8c104b": {
   "title": "The Tempest",
@@ -5926,7 +6030,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -5966,7 +6070,8 @@
     "W3",
     "'he', 'the brother', 'him' follow each other quickly"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "7139e62e-62a6-4020-8622-7e83d04804b5": {
   "title": "The Divine Comedy",
@@ -6010,7 +6115,8 @@
     "W3",
     "'they tell him': Dante isn't named in this opening"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ddea4863-fbf0-4522-aae5-d813073c5cd7": {
   "title": "Northanger Abbey",
@@ -6049,7 +6155,8 @@
     "P4",
     "two lit table lamps with shades in 1800"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f47cf4b6-154e-43fd-a0b1-4a53166a3ab5": {
   "title": "Fight Club",
@@ -6093,7 +6200,8 @@
     "P5",
     "the men who watch wear caps and hats of a century ago"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "e935ccad-6fbc-4618-8ede-19c044a46f9a": {
   "title": "Vanity Fair",
@@ -6147,7 +6255,8 @@
     "W5",
     "a big jump: Amelia is suddenly married and we're in Brussels"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "6469b8cd-ff39-41b5-9566-ecb3e644b6a0": {
   "title": "At Bertram's Hotel",
@@ -6210,7 +6319,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -6260,7 +6369,8 @@
     "W5",
     "three loose notes, held together only by the words"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "393a0ec5-8a9f-45d0-ad4f-92c04c907142": {
   "title": "The Chronicles of Narnia",
@@ -6314,7 +6424,8 @@
     "W5",
     "three books, three groups of children, nothing links them"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ea0f3141-dfaf-488d-b01a-39d39647d6ea": {
   "title": "The Angel's Game",
@@ -6323,7 +6434,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 5,
    "W1": 4,
@@ -6358,7 +6469,8 @@
     "W3",
     "the first sentence is long, with 'it' and 'the boy' only at the end"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d5c7add0-635b-4432-af84-d3b6fd8ded63": {
   "title": "Cannery Row",
@@ -6397,7 +6509,8 @@
     "W5",
     "the Malloys stand apart from the story of Doc and Mack"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "cb9a1a7b-4fc4-5ee5-a872-25aadcd7f375": {
   "title": "A Burnt-Out Case",
@@ -6461,7 +6574,8 @@
     "W3",
     "'keeps going up' and 'stops for good' - the last sentence is needed to follow it"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "e2c73c50-86a5-44e6-8ed5-f9af7f209d52": {
   "title": "The Autumn Republic",
@@ -6520,7 +6634,8 @@
     "W5",
     "Tamas and Taniel have both gone"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "d5633e80-a5a1-46f6-b5cf-cd13ea121ea0": {
   "title": "Animal Farm",
@@ -6574,7 +6689,8 @@
     "W3",
     "long last sentence"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "64046054-5e0a-467b-a22f-78c964408e63": {
   "title": "Die nuwe kookboek in kleur",
@@ -6643,7 +6759,8 @@
     "W5",
     "a title, a word list and a dinner: loose notes"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "eb72ff40-b5b8-42e8-b9c5-157c61e3f034": {
   "title": "Alice's Adventures in Wonderland",
@@ -6692,7 +6809,8 @@
     "W3",
     "one 'then' after another"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "e03f11ba-6eec-4879-a466-5ac7c8e4b55d": {
   "title": "The Age of Radiance",
@@ -6701,7 +6819,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -6741,7 +6859,8 @@
     "W5",
     "from 1895 to a shed to 1942 without a link"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "f59a3351-4b8b-4cb5-a043-34a4a3e74a7e": {
   "title": "Brisingr",
@@ -6844,7 +6963,8 @@
     "W4",
     "a rented house in a village is the common start of many crime novels"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "77d3d765-ad6a-40e6-aa4a-41048106d070": {
   "title": "Shadow's Edge",
@@ -6853,7 +6973,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -6903,16 +7023,17 @@
     "W5",
     "leaves Kylar and jumps to somebody new"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "7a17d9cb-611f-4019-86f4-5e8f176df714": {
   "title": "A History of Anthropology",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 3,
    "W1": 5,
@@ -6952,7 +7073,8 @@
     "W5",
     "three men one after the other, no story running on"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "893b670f-7696-47d6-afaf-4fa10bdd27d5": {
   "title": "Eldest",
@@ -7001,7 +7123,8 @@
     "W2",
     "Roran's fight comes well into the book"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a9ab51ad-869f-44b8-880b-440b9d8d6a4d": {
   "title": "Die Ruiter in die Nag",
@@ -7010,7 +7133,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 4,
@@ -7060,7 +7183,8 @@
     "W4",
     "2 and 3 could be any spy story; no detail that is only here"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "8e7b9cdb-42aa-469d-9247-b0900a711721": {
   "title": "The Complete Illustrated Works of Oscar Wilde",
@@ -7182,7 +7306,7 @@
   "scores": {
    "P1": 4,
    "P2": 3,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -7227,7 +7351,8 @@
     "W5",
     "three places and three sets of people; nothing connects them"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "7319daec-cd71-44d8-a221-12e4b39eb379": {
   "title": "Freakonomics",
@@ -7236,7 +7361,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 3,
    "W1": 5,
@@ -7276,16 +7401,17 @@
     "W5",
     "three loose cases; nothing leads from one to the next"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "84ce5eb5-5c99-4f87-8e11-1a64d59fe794": {
   "title": "The Sports Book",
-  "pass": false,
+  "pass": true,
   "clean": false,
   "scores": {
    "P1": 3,
-   "P2": 4,
-   "P3": 3,
+   "P2": 5,
+   "P3": 4,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -7330,7 +7456,8 @@
     "W5",
     "three loose notes on three sports"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "6e2e5b60-e873-4b05-a049-2ab58e4d8487": {
   "title": "Lolita",
@@ -7374,7 +7501,8 @@
     "W2",
     "goes into the second half, though not to the end"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "aa17ad0b-b3a6-4ee1-8daf-e3aa0f643b3d": {
   "title": "Jonathan Strange & Mr Norrell",
@@ -7433,7 +7561,8 @@
     "W5",
     "the third begins again with somebody else"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9ca6e319-9328-4430-b0a2-90cbc3e7e13b": {
   "title": "Spud",
@@ -7556,16 +7685,17 @@
     "W5",
     "the third starts a new subject"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "816a7847-039b-4acb-863b-1e3e8e417633": {
   "title": "Mrs. Charles Darwin's Recipe Book",
-  "pass": false,
+  "pass": true,
   "clean": false,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 3,
    "W1": 4,
@@ -7604,13 +7734,9 @@
     3,
     "W1",
     "that amounts and heat were missing is likely, but could not be looked up"
-   ],
-   [
-    3,
-    "script",
-    "only 57% of Weslie Janeway can be seen"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a6074430-11e8-48f7-95be-14ef54fd8ac0": {
   "title": "Beaufort",
@@ -7664,7 +7790,8 @@
     "W5",
     "the third goes back to describing after the death"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "d719b923-c967-45d5-826a-49c3b40d950b": {
   "title": "Moerbeibos",
@@ -7718,7 +7845,8 @@
     "W2",
     "tells that the silk comes to nothing, as the blurb does"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "4e309f6e-e577-44f2-91cf-012fbd5b5c6c": {
   "title": "Jane Austen: Four Novels",
@@ -7727,7 +7855,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -7772,7 +7900,8 @@
     "W5",
     "three separate novels; nothing leads from one to the next"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "78528ba4-b599-44a6-8810-3840f3373659": {
   "title": "The Thirteenth Tale",
@@ -7816,7 +7945,8 @@
     "W2",
     "the twins come a good way into the book, though the blurb names them"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "848dd9d0-ed42-428d-8bf2-046b84751e41": {
   "title": "The Rose and the Thorn",
@@ -7929,7 +8059,8 @@
     "W5",
     "three separate stories; nothing leads from one to the next"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "816cb654-e7f3-4843-b26e-963e90c02309": {
   "title": "Talk with Your Mouth Full",
@@ -7988,7 +8119,8 @@
     "W5",
     "after the prize it stops being a story and gives advice"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "80475e16-5081-4cbe-a256-4461d6037e7e": {
   "title": "Kringe in 'n bos",
@@ -7997,7 +8129,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 3,
    "P5": 3,
    "W1": 5,
@@ -8042,7 +8174,8 @@
     "W3",
     "the first sentence is long, with an insertion on top of an insertion"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "76fb7dc8-e630-4bd7-b946-47be49a1ed65": {
   "title": "Moby Dick",
@@ -8091,7 +8224,8 @@
     "W2",
     "says in 2 who the stranger is, right after making us wonder"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9636b7ea-5d32-4b2f-97da-518c35f84eb6": {
   "title": "Rebecca of Sunnybrook Farm",
@@ -8140,7 +8274,8 @@
     "W2",
     "the soap sale is well into the book"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "db983445-cc26-4168-b93e-9df0445d60ad": {
   "title": "The Complete Illustrated Works of Edgar Allan Poe",
@@ -8252,7 +8387,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 3,
    "W1": 4,
@@ -8302,7 +8437,8 @@
     "W5",
     "the girls stand apart from the school story"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "98ea31dc-9f39-45a4-8b59-5c5373225cee": {
   "title": "Richard III",
@@ -8356,7 +8492,8 @@
     "W5",
     "jumps from Richard to Clarence's dream"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "92cd5124-fec6-4a91-8682-34724056792d": {
   "title": "The Chosen",
@@ -8410,7 +8547,8 @@
     "W2",
     "tells what Danny admits"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9deb6c7f-d7b8-4420-a002-352706f80ee1": {
   "title": "The Dwarves",
@@ -8474,7 +8612,8 @@
     "W4",
     "orcs on the march could be any fantasy"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "9c8b2687-64cb-41a7-b6b1-771ffb35e020": {
   "title": "The Holcroft Covenant",
@@ -8482,8 +8621,8 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 4,
@@ -8543,7 +8682,8 @@
     "W4",
     "money and a flight, could be any thriller"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "81ea37ad-1af9-4233-9ba7-5afc2173d796": {
   "title": "The Name of the Wind",
@@ -8552,9 +8692,9 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
-   "P4": 4,
-   "P5": 4,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
    "W1": 4,
    "W2": 4,
    "W3": 4,
@@ -8612,7 +8752,8 @@
     "W4",
     "an old teacher on the road could be another book"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "bcf5c349-57c9-44c6-9508-72d12ed5c445": {
   "title": "Guppies for Tea",
@@ -8676,7 +8817,8 @@
     "W4",
     "could be any story about a care home"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "babd72dc-4572-4837-82a6-2095d6285522": {
   "title": "The Bourne Supremacy",
@@ -8725,7 +8867,8 @@
     "W4",
     "quiet life of a former agent, could be another thriller"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d39085a5-4b25-4bba-96c4-25ae4703ba05": {
   "title": "The Adventures of Sherlock Holmes, and Other Stories",
@@ -8769,7 +8912,8 @@
     "W5",
     "three separate cases"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "bc78cb19-c64d-4bba-b709-260be5773f68": {
   "title": "The Premise of Non-Locality",
@@ -8926,7 +9070,8 @@
     "W3",
     "'a long way from anywhere' hangs behind"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a3dd241a-2d9f-4965-b9a7-9ae4a215a812": {
   "title": "The Dante Club",
@@ -8980,7 +9125,8 @@
     "W3",
     "'graves like that' takes a moment"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b923f703-3fbd-4d8b-91da-2200e0c919b5": {
   "title": "Na 'n plaas in Afrika",
@@ -9039,7 +9185,8 @@
     "W5",
     "jumps to a second story"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b01dd089-48fb-477a-8f0b-4d6efc0bf974": {
   "title": "Christy",
@@ -9088,7 +9235,8 @@
     "W1",
     "leaves out the night at the boarding house, reads as if she set off at once"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ea8daf84-9987-475d-bdde-b8df7777b666": {
   "title": "Angels and Demons",
@@ -9157,7 +9305,8 @@
     "script",
     "only 8% of the clock tower can be seen"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "8f3d7728-5b4a-4225-a729-6dba13d959bb": {
   "title": "Nemesis",
@@ -9216,7 +9365,8 @@
     "W3",
     "'wrote to them too' comes loose at the end"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "adee59b2-17c3-4933-89dc-40012b4b6fc0": {
   "title": "Billy Budd",
@@ -9339,7 +9489,8 @@
     "W5",
     "three separate works"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "e3cd2647-73e5-48bc-950b-8e179d63b9e0": {
   "title": "Die Suiderkruis",
@@ -9398,7 +9549,8 @@
     "W5",
     "an explanation of the title instead of story"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "af75edfd-ec51-4151-a1c9-a1603919b591": {
   "title": "The Crimes of Dr. Watson",
@@ -9452,7 +9604,8 @@
     "W5",
     "steps from the story to the reader"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b263449c-306f-4c0f-8bc1-8bb1875927c3": {
   "title": "Pieternella van die Kaap",
@@ -9486,7 +9639,8 @@
     "P3",
     "The shell in the girl's lap is nearly as big as she is"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "efe9d984-9aac-4a41-ba4d-5bcb51cd9f02": {
   "title": "The Complete Asian Cookbook: Sri Lanka & the Philippines",
@@ -9495,7 +9649,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -9545,7 +9699,8 @@
     "W5",
     "Three loose dishes, only the country ties them"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "653a5f1a-01b6-4b1f-970a-4c6e47e7a54d": {
   "title": "Symbols",
@@ -9587,14 +9742,10 @@
    [
     1,
     "script",
-    "only 0% of the flag can be seen"
-   ],
-   [
-    1,
-    "script",
-    "flag doesn't stand out from what is behind"
+    "only 20% of the flag can be seen"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ed42fe44-1d8f-42f3-b8cf-e9f935c2c7da": {
   "title": "Tales from King Arthur",
@@ -9643,7 +9794,8 @@
     "P5",
     "Fair Hands wears the same green tunic as young Arthur in 1"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "e322fa1d-4010-4d38-88be-16f4b26d372c": {
   "title": "English Prose",
@@ -9750,7 +9902,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -9790,7 +9942,8 @@
     "P5",
     "Jem has black hair, in the book brown"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "ba232038-0ba2-489b-9a45-49d4d943473a": {
   "title": "The Parsifal Mosaic",
@@ -9829,16 +9982,17 @@
     "P4",
     "A meadow with a little stone bridge, no border post"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "af8d1d63-bbbd-44b6-8850-3d55439989c1": {
   "title": "A Farewell to Arms",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -9878,7 +10032,8 @@
     "P4",
     "An open trench, not a dugout"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a5255f45-8aa0-4e58-a273-acf087dc7c2b": {
   "title": "The Wise Man's Fear",
@@ -9912,7 +10067,8 @@
     "P3",
     "Kvothe sits larger than the woman stands"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "d81f7d3d-2b74-4542-aefc-937e3d5ab855": {
   "title": "Die Uile Omnibus 1",
@@ -9976,14 +10132,15 @@
     "W5",
     "Three titles explained one after the other"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a5ad8b26-86a9-4ea4-bd89-e8ed4081d4f7": {
   "title": "The Last Battle",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 5,
    "P3": 4,
    "P4": 5,
@@ -10010,7 +10167,8 @@
     "P3",
     "The cheese is as big as the mice, and the post is hidden behind his back"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "de533566-be2b-4037-a017-6ff05a51399c": {
   "title": "The Moon is Down",
@@ -10019,7 +10177,7 @@
   "scores": {
    "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -10044,7 +10202,8 @@
     "P5",
     "The two soldiers of one little troop wear different uniforms, one like a policeman"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "de11e166-3457-509c-8da7-a0ab094fdb02": {
   "title": "Symposium",
@@ -10107,7 +10266,8 @@
     "P3",
     "A whole goose on a table that's too small for it"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "dce40f81-6c61-4811-b90d-42c43ba89f61": {
   "title": "A Year in Provence",
@@ -10141,7 +10301,8 @@
     "P1",
     "Husband and wife sit at two separate tables"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "de0ed513-bb9a-5341-8134-39e7efdeb910": {
   "title": "Out of the Silent Planet",
@@ -10175,7 +10336,8 @@
     "P5",
     "Weston is an old bald gentleman with a moustache, in the book a big strong man"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "f41e582d-78f3-4cb0-ab87-b70c9506d761": {
   "title": "The Hollow / The Moving Finger / Three Act Tragedy",
@@ -10219,7 +10381,8 @@
     "W5",
     "Three novels, so three separate stories"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f1b14648-da2f-4e5f-9993-750f443a0b6b": {
   "title": "The Quiet American",
@@ -10263,7 +10426,8 @@
     "W2",
     "This is from about the middle of the book"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a5ba0c40-c6e5-49b3-b442-cecc06da0c18": {
   "title": "Beowulf",
@@ -10272,7 +10436,7 @@
   "scores": {
    "P1": 3,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -10312,7 +10476,8 @@
     "P3",
     "The cabin is hardly higher than Grendel"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "c21d5652-2b9e-4115-8c4f-e3c9adae5c02": {
   "title": "The Immorality Engine",
@@ -10385,7 +10550,8 @@
     "P1",
     "No train to be seen"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a4b8510e-e8f4-4c92-9394-dd23912c5ace": {
   "title": "The Ludlum Triad",
@@ -10394,7 +10560,7 @@
   "scores": {
    "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -10424,14 +10590,15 @@
     "script",
     "all three begin with \"in the\""
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a84fc04f-9c52-49c1-9367-4e9b53888451": {
   "title": "A Memory of Light",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
    "P3": 4,
    "P4": 4,
@@ -10473,7 +10640,8 @@
     "P1",
     "One king and one queen for all the rulers"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d727ba79-1687-4f3c-81de-903a7a6d8c3c": {
   "title": "The Black Prism",
@@ -10522,7 +10690,8 @@
     "W4",
     "soldiers burning a village could be many fantasies"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "d39420de-48e3-451b-a895-628e2a777a67": {
   "title": "The Matarese Circle",
@@ -10561,7 +10730,8 @@
     "P2",
     "candle table stands against the bed and the teacher is small in the corner"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "bfbd9a88-a06f-4ae0-b2a0-8e9effaa0e3a": {
   "title": "Miljoen Spyskaarte",
@@ -10610,7 +10780,8 @@
     "W4",
     "the advice about the guests is general"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "d09f9b5d-0e89-497f-9cf1-26d519e067b0": {
   "title": "Corner Shop",
@@ -10654,11 +10825,11 @@
  "d9919254-2e16-4ab9-b407-e98da3fa7986": {
   "title": "The Midas Touch",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -10688,7 +10859,8 @@
     "W5",
     "three separate myths, as the book is a collection"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d7c5de28-2da4-4a84-b40d-adbd70594b05": {
   "title": "Odhams Concise English Dictionary",
@@ -10727,7 +10899,8 @@
     "W4",
     "camel, whale and zebra could be any English dictionary; only \"concise\" is this one"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "c20a304b-15cd-499e-8983-16dd04fb4c06": {
   "title": "Personology: From Individual to Ecosystem",
@@ -10776,7 +10949,8 @@
     "W5",
     "three loose notes: Freud, Skinner, African thought, nothing leads on"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "cad29411-8b64-4ce2-8248-1bb448ea11ab": {
   "title": "My Name Is Asher Lev",
@@ -10829,7 +11003,7 @@
   "scores": {
    "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 5,
    "P5": 5,
    "W1": 5,
@@ -10859,7 +11033,8 @@
     "W5",
     "three separate tales, as the book is a collection"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "fccef67e-3063-47b2-a526-ef3c01a422b5": {
   "title": "The Woman in White",
@@ -10903,7 +11078,8 @@
     "W2",
     "gives the likeness, though it comes early"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "fc72eff7-f946-46b3-a1c8-c88020e9e1f4": {
   "title": "F. R. Leavis",
@@ -10937,16 +11113,17 @@
     "P2",
     "boy, lamp posts and shop front run into each other"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "fd99877c-59fb-4b07-b2d5-ce31a3c4641a": {
   "title": "The Promise",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -10986,7 +11163,8 @@
     "W5",
     "Michael drops out"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "bf492ded-cd53-4892-a768-d1d675dfce01": {
   "title": "Prince Caspian",
@@ -11040,7 +11218,8 @@
     "W5",
     "jumps to Caspian without the four"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b5e0be71-1f94-40f7-9a7f-33f3e9c35763": {
   "title": "The Soloist",
@@ -11049,7 +11228,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -11079,7 +11258,8 @@
     "W2",
     "the room comes from well into the book"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d6e627de-d652-4bcc-931a-8473483dc611": {
   "title": "Fiela's Child",
@@ -11088,7 +11268,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -11118,7 +11298,8 @@
     "P4",
     "Alpine peaks and firs instead of the Outeniqua mountains"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "cdcda018-6563-4ab2-a210-6ed559825d9a": {
   "title": "Oliver Twist",
@@ -11167,7 +11348,8 @@
     "P5",
     "an undertaker in bright purple"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "cf018f06-6c02-47d2-903f-329c2a3dde8c": {
   "title": "The Confidence-Man",
@@ -11216,7 +11398,8 @@
     "W5",
     "that it may be the same man each time is never hinted at"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "f96f9e83-eb39-4fc5-a4ac-51d694c5a619": {
   "title": "The Iliad",
@@ -11275,7 +11458,8 @@
     "W5",
     "Achilles is dropped"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "dd819564-b904-4929-9776-a28ba89704fe": {
   "title": "Kommentaar sonder grense",
@@ -11329,7 +11513,8 @@
     "W5",
     "leaves the radio for the publisher"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "dd875eaa-aa72-44f9-b29b-c36c8c23d94a": {
   "title": "The Book of Loss",
@@ -11338,7 +11523,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -11378,15 +11563,16 @@
     "W5",
     "the ladies' friendship is told only after they are rivals"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "bb47e3e1-ab38-4e28-9521-484b891a4f47": {
   "title": "The Art of War",
-  "pass": false,
+  "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
-   "P2": 4,
+   "P1": 5,
+   "P2": 5,
    "P3": 3,
    "P4": 4,
    "P5": 3,
@@ -11431,22 +11617,18 @@
     3,
     "W5",
     "separate pieces of advice"
-   ],
-   [
-    2,
-    "script",
-    "only 22% of the flag can be seen"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "b7dad47b-fe02-4daf-823f-49bf73428239": {
   "title": "I Am David",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -11491,7 +11673,8 @@
     "W2",
     "comes from the middle of the book"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "c7044a1c-4b8f-4941-bd2e-0560e910c02e": {
   "title": "The Prince",
@@ -11530,7 +11713,8 @@
     "W5",
     "advice between two stories"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "dbe0cfd1-bf95-4876-9edd-6fa9f8ad9935": {
   "title": "An Introduction to Anthropology",
@@ -11584,7 +11768,8 @@
     "W5",
     "three subjects side by side"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "43f4008c-bb9e-585c-a0fb-17dbffa30985": {
   "title": "The Murder on the Links",
@@ -11633,7 +11818,8 @@
     "W5",
     "the body is suddenly there; who wrote the letter and is now dead is never said"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f4a701bf-e12f-4663-ac04-a661bdc8bbf7": {
   "title": "Reaper's Gale",
@@ -11736,7 +11922,8 @@
     "P4",
     "four-poster and a village church in the window, not a hotel in Casablanca"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f8ac43c7-36ee-4116-aabd-a6ef7eacb4b1": {
   "title": "The Book of Lights",
@@ -11745,7 +11932,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -11795,7 +11982,8 @@
     "W4",
     "tells the situation, no event that only this book has"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "fa1a14a1-66ac-47e1-bb4b-0b5a0cec85a6": {
   "title": "Treasure Island",
@@ -11839,7 +12027,8 @@
     "W3",
     "'it can't be him' - him is the man from the opening before, easy to lose"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ec48ee16-ed7a-5cc6-a16b-3b945bdb3087": {
   "title": "Loser Takes All",
@@ -11893,7 +12082,8 @@
     "W3",
     "'In Monte Carlo, says the great man at the top' is a broken-off sentence"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "078878df-2a94-5231-a782-19a82a412b57": {
   "title": "The Mysterious Island",
@@ -11996,7 +12186,8 @@
     "W4",
     "a wish, not yet anything that happens"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "9ff1a9da-9618-5b09-a5f9-6aba5b6d32e1": {
   "title": "Apology",
@@ -12004,7 +12195,7 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 3,
    "P4": 4,
    "P5": 3,
@@ -12050,7 +12241,8 @@
     "W5",
     "the kneeling man in the picture is nobody in the words, and the trial is left for a flashback"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "e2a75d4d-a4d3-41b0-8e25-5877bef760ba": {
   "title": "The Iliad and the Odyssey",
@@ -12094,7 +12286,8 @@
     "W5",
     "nothing says that the Iliad has ended and the Odyssey begins"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "0c661053-7716-53ad-b29d-30117a5f12c0": {
   "title": "Stamboul Train",
@@ -12153,7 +12346,8 @@
     "W5",
     "leaves the train and both people for somebody new"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "f4dd0dbb-6a8d-49ed-8d4a-b907a8de8623": {
   "title": "The Republic and Other Dialogues",
@@ -12207,7 +12401,8 @@
     "W5",
     "three dialogues side by side, each beginning anew with 'In the ...'"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f23d0619-be6d-473b-8993-c47602218057": {
   "title": "The Lion, the Witch and the Wardrobe",
@@ -12251,16 +12446,17 @@
     "W3",
     "one long sentence with four 'and's, too much for a breath"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f0564d4f-4d4f-4e63-9861-47cfd892a531": {
   "title": "Twenty Thousand Leagues Under the Sea",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 5,
-   "P3": 3,
+   "P3": 5,
    "P4": 5,
    "P5": 5,
    "W1": 5,
@@ -12295,7 +12491,8 @@
     "W5",
     "Ned is the one we follow, then he's gone"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "f072aaf9-1a60-430a-8778-a9543b734ecb": {
   "title": "Long Walk to Freedom",
@@ -12304,7 +12501,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 5,
    "P5": 5,
    "W1": 5,
@@ -12334,16 +12531,17 @@
     "W5",
     "jumps from the first school day to a lawyer of over thirty"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "ef41521f-535b-41fe-a3be-fd9b79f81a54": {
   "title": "The Odyssey",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -12393,7 +12591,8 @@
     "W5",
     "goes back in time after the raft"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "ed29355e-af1c-4617-9f40-7a189003e34f": {
   "title": "The Known World",
@@ -12402,7 +12601,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -12447,7 +12646,8 @@
     "W3",
     "'So, years ago, was his master' has to be read twice"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "00534d2f-09ab-56d7-b449-6f562fe35893": {
   "title": "Euthyphro",
@@ -12456,7 +12656,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -12496,7 +12696,8 @@
     "W5",
     "goes from the dead labourer to the family with nothing about how the talk went on"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "fde39d06-9a93-4d60-a1cb-8974cf9b0153": {
   "title": "House of Chains",
@@ -12545,7 +12746,8 @@
     "W5",
     "another place and other people, with nothing to tie them to Karsa"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "fa3a481a-9311-4c26-97f7-71372cc9adca": {
   "title": "Prince Otto",
@@ -12584,7 +12786,8 @@
     "W4",
     "what the Englishman wrote is not told, so it stays general"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "e244224c-3198-4d45-9b0e-7a02ea5c445b": {
   "title": "Johnny and the Bomb",
@@ -12593,7 +12796,7 @@
   "scores": {
    "P1": 4,
    "P2": 3,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -12633,7 +12836,8 @@
     "W2",
     "tells how the time travel works, but so does what we have about it"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "fe7a4a63-0796-4fbc-a515-eb8026ed8d3e": {
   "title": "Memoirs of a Geisha",
@@ -12677,7 +12881,8 @@
     "P5",
     "the older sister is the smaller one, and in a western dress"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "f37d153d-a34b-41a6-bece-462bb0fc0e74": {
   "title": "The Time Traveler's Wife",
@@ -12736,7 +12941,8 @@
     "W5",
     "explains at the end what was needed at the beginning"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "e8489277-823a-4475-ae42-eed93240947e": {
   "title": "House of Sand and Fog",
@@ -12745,7 +12951,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -12788,9 +12994,10 @@
    [
     3,
     "script",
-    "only 42% of the other carpenter can be seen"
+    "only 36% of the other carpenter can be seen"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "1651ee7f-e249-4859-a666-0ab254f39ed8": {
   "title": "Cranford",
@@ -12799,7 +13006,7 @@
   "scores": {
    "P1": 4,
    "P2": 3,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -12834,7 +13041,8 @@
     "W5",
     "Three separate anecdotes, though the same ladies link them"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "6c89b203-30ec-4356-bb76-a0b218949d3f": {
   "title": "A Town Like Alice",
@@ -12843,7 +13051,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -12878,7 +13086,8 @@
     "P5",
     "The Japanese soldier can only be told by his uniform"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "311bf1f1-bde7-4481-93d9-917d44d53478": {
   "title": "Emma",
@@ -12917,7 +13126,8 @@
     "P4",
     "The letter is written outdoors in the garden; in the book it is indoors"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "bff7976d-e9d4-454a-8352-c83a56980077": {
   "title": "Frankenstein",
@@ -12956,7 +13166,8 @@
     "P4",
     "Snowy pine trees and grass where there should be only sea ice"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "34f6fc7b-ccd8-4373-9a0b-c94823a154dd": {
   "title": "Ender's Game",
@@ -13000,7 +13211,8 @@
     "P5",
     "Colonel Graff looks like a policeman"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "3ee3454e-826c-4609-b085-76eda5afd246": {
   "title": "A Room with a View",
@@ -13093,7 +13305,8 @@
     "W5",
     "A new heroine, years later, with nothing about Mariam"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "3c4a9873-f058-46ec-83a7-e5a8d6e2ab29": {
   "title": "Julius Caesar",
@@ -13122,7 +13335,8 @@
     "P4",
     "A clear calm sky on the same night that is a storm in 2"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ffbbd7f6-38d2-5d3f-b955-64524ae0cfd9": {
   "title": "The Power and the Glory",
@@ -13161,7 +13375,8 @@
     "P4",
     "Reads as an English pub with a stuffed fish, not a hotel room in Mexico"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "d1f78a27-e226-45f2-b0a5-d64f405362d7": {
   "title": "Egg & Spoon",
@@ -13205,7 +13420,8 @@
     "P5",
     "Ekaterina walks through the snow in a thin gown"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "5b1df180-4e1d-400e-a83c-010133dc410d": {
   "title": "Chocolat",
@@ -13244,7 +13460,8 @@
     "P4",
     "A grocer's with hams and sausages on the wall, not a chocolate shop, and tower blocks outside instead of the church"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "3bee4172-3241-4069-b413-800b0ae1d399": {
   "title": "Adventures of Huckleberry Finn",
@@ -13288,7 +13505,8 @@
     "W1",
     "In the book Huck is in the canoe, away from the raft, when the two men stop him"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "8ff7591b-0090-4cce-a776-e51fbe1a2416": {
   "title": "Far from the Madding Crowd",
@@ -13332,7 +13550,8 @@
     "P4",
     "A sea cliff instead of a chalk pit inland"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "3be1c51b-408d-4af2-8f61-0ae8e40401ef": {
   "title": "And the Mountains Echoed",
@@ -13340,8 +13559,8 @@
   "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -13371,7 +13590,8 @@
     "P4",
     "A pine forest with a round straw hut, not Afghanistan"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "da20ea7e-cd27-47dd-b411-0ef180b42176": {
   "title": "Eragon",
@@ -13459,7 +13679,8 @@
     "W5",
     "Three examples side by side rather than one story"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "02c84307-fbcc-43b8-a2f3-2106dba65190": {
   "title": "Burmese Days",
@@ -13503,16 +13724,17 @@
     "P5",
     "Flory's birthmark, by which everybody knows him, is not there"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "261e89ec-3463-4d7a-a880-0ded6e24fc10": {
   "title": "Five Quarters of the Orange",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -13542,7 +13764,8 @@
     "P4",
     "Night, though she wants the day free"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "0f9b04e3-c1c1-4b22-99a4-88dfa62168d2": {
   "title": "A Clash of Kings",
@@ -13611,7 +13834,8 @@
     "W5",
     "Three separate threads, and the comet that joins 1 and 3 is missing here"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "20d9075d-5d40-4e98-a22a-1cfd107a9486": {
   "title": "Boesman and Lena and Other Plays",
@@ -13619,7 +13843,7 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 3,
    "P5": 4,
@@ -13665,7 +13889,8 @@
     "W5",
     "Three plays, three notes; 1 and 2 also begin in the same way"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "1ddd4466-55e8-4986-ba3c-266a7275d830": {
   "title": "Die Uile en die rampokkers",
@@ -13674,7 +13899,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 3,
@@ -13734,7 +13959,8 @@
     "P5",
     "The Owls grown up look just as they did at school"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "5edc5561-7a7e-4e15-9aa5-d4c1290480d1": {
   "title": "Alice's Adventures in Wonderland and Through the Looking-Glass",
@@ -13783,7 +14009,8 @@
     "P5",
     "The March Hare has no clothes and is no guest at the tea"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "acc2519f-c810-4cef-a909-904cae7affa0": {
   "title": "3 Willows",
@@ -13827,7 +14054,8 @@
     "P5",
     "Long gowns and aprons like Edwardian maids, for American girls in 2009"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "956b7c00-60c6-4c15-8a00-6062cc2bf501": {
   "title": "East of Eden",
@@ -13871,7 +14099,8 @@
     "P4",
     "A rich parlour for a poor Connecticut farm"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "0a28a338-77db-4aa0-abcc-b46837ea5d59": {
   "title": "Much Ado About Nothing",
@@ -13895,7 +14124,8 @@
     "P1",
     "Benedick crouches in the open lawn, the hedge is behind him and not between him and his friends, so he isn't hidden"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b1fc39bc-de09-4dca-b0c7-2a336f2f5dfe": {
   "title": "Her Fearful Symmetry",
@@ -13929,7 +14159,8 @@
     "P4",
     "snowman suburb is a guess, the season isn't in what we have"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "f32c3cae-ec91-4dcd-8421-5a8707982203": {
   "title": "Seven Elements That Have Changed the World",
@@ -13983,7 +14214,8 @@
     "W4",
     "the ransom room is told in many books"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "a17938a3-7314-4fd8-9462-7da4446ac078": {
   "title": "Journey to the Centre of the Earth",
@@ -14046,7 +14278,8 @@
     "P4",
     "an open beach; the abbey is only a small church on the cliff"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "07e5ac35-deb6-4466-8325-d261b9597ef6": {
   "title": "Stardust",
@@ -14085,7 +14318,8 @@
     "W2",
     "tells that the star is a young woman, which the book keeps for when he finds her"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "038d9668-2145-4a8b-8649-6599477b80d3": {
   "title": "Gray's Anatomy",
@@ -14134,7 +14368,8 @@
     "W5",
     "three facts about bones; only the theme connects them"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "59313cb3-9c30-4689-8a61-719e2d63b73f": {
   "title": "Public Enemies",
@@ -14142,8 +14377,8 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 3,
    "P5": 5,
    "W1": 5,
@@ -14188,7 +14423,8 @@
     "W5",
     "three gangs, one after the other, without a link"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "65efb981-f625-4012-b6cb-f3475ba245dd": {
   "title": "The Book Thief",
@@ -14227,7 +14463,8 @@
     "P3",
     "the bonfire is no higher than the girl beside it"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "32359c30-0d4f-4ef4-8224-c5ee65a46aec": {
   "title": "Labyrinth",
@@ -14236,7 +14473,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -14276,7 +14513,8 @@
     "W5",
     "leaves Alice and Alaïs, a lesson instead of what happens next"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "2f4267c2-bba6-47dd-9784-bcda045d69f4": {
   "title": "Love Among the Haystacks",
@@ -14340,7 +14578,8 @@
     "W2",
     "the night on the stack is well past the middle"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "029a1d03-757b-4715-93fe-312bbf046a09": {
   "title": "The Adventures of Tom Sawyer",
@@ -14379,7 +14618,8 @@
     "P4",
     "a Wild West street with a windmill"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "196d25cf-c774-4b01-bb8a-16fda116f899": {
   "title": "Possession",
@@ -14408,7 +14648,8 @@
     "W2",
     "leads right up to the hiding place of the letters"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "16a81d36-a93d-4b22-9845-389b857e67fd": {
   "title": "Howards End",
@@ -14417,7 +14658,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 5,
    "P5": 5,
    "W1": 5,
@@ -14442,7 +14683,8 @@
     "P3",
     "the suitcase hangs between Margaret and Mr Wilcox and is half as high as they are"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "620a172a-e678-4b44-8280-8ee6cf9e7944": {
   "title": "The Aquitaine Progression",
@@ -14451,7 +14693,7 @@
   "scores": {
    "P1": 5,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 3,
    "W1": 5,
@@ -14491,7 +14733,8 @@
     "W4",
     "without a name or a detail of what they want it could be any spy story"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "0e1c5db2-ec7f-4c20-a9c8-038b83c824fc": {
   "title": "Paradiso",
@@ -14559,16 +14802,17 @@
     "P3",
     "Bryson is taller than the lamp post behind him and nearly as long as the car"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "15867902-8749-4204-9fef-71975a7bfb90": {
   "title": "Men of Men",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -14603,7 +14847,8 @@
     "W2",
     "Jordan grown up and with Rhodes comes well into the book"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "360c9c97-76f7-4f17-ab40-47e85d96e1c5": {
   "title": "Life of Pi",
@@ -14642,14 +14887,15 @@
     "P3",
     "a neat raft with a mast and a sail, not oars and life jackets"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "161034ef-ecf9-48d3-8322-df586a30346d": {
   "title": "Tao Te Ching",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
    "P3": 4,
    "P4": 3,
@@ -14691,7 +14937,8 @@
     "W5",
     "three sayings side by side"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "0bb11537-a420-4d37-8ce7-5e87bd7eb443": {
   "title": "Guns, Germs and Steel",
@@ -14735,7 +14982,8 @@
     "W5",
     "jumps from the emperor to zebras without saying why"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "c45fd509-f8e6-4d93-a78a-49c467a4ff4d": {
   "title": "The Black Company",
@@ -14769,7 +15017,8 @@
     "P3",
     "the horse is loose and stands on the fire at the back"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "90855f9d-4c9e-472f-930f-611e912049f6": {
   "title": "How the Soldier Repairs the Gramophone",
@@ -14891,7 +15140,8 @@
     "W5",
     "stays outside the story after two strong openings"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "04457af9-cf58-484c-bbd8-34eccca81ec6": {
   "title": "The Da Vinci Code",
@@ -14999,7 +15249,8 @@
     "W5",
     "after the quarrel the fish is a step down"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "0c1b9b2c-f46e-4eb1-bdae-c2eb9124abec": {
   "title": "King Solomon's Mines",
@@ -15048,7 +15299,8 @@
     "W5",
     "Good comes in only now, as 'their friend'"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "4c68aa26-0096-4f62-8be7-7c73744adb72": {
   "title": "The Children's Book",
@@ -15102,7 +15354,8 @@
     "W3",
     "long last sentence"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "102e52ea-68df-43d0-ab19-3c9dd776623a": {
   "title": "Les Misérables",
@@ -15156,7 +15409,8 @@
     "W3",
     "'it' for silver has to be read back"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "36997b30-240b-4493-afe4-160231d24415": {
   "title": "The Complete Canterbury Tales",
@@ -15258,7 +15512,7 @@
   "scores": {
    "P1": 3,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -15303,7 +15557,8 @@
     "W5",
     "three facts about the school, no event that goes on"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a1301f15-e689-48ff-bf8a-316ee2621a6d": {
   "title": "My Traitor's Heart",
@@ -15312,7 +15567,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 3,
    "W1": 5,
@@ -15362,7 +15617,8 @@
     "W5",
     "opening 1 is two centuries away from the rest"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "5412556d-0348-4c9c-8b2a-80cd5941f292": {
   "title": "The Count of Monte Cristo",
@@ -15416,7 +15672,8 @@
     "W5",
     "leaps over the escape"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "0e0119e8-aa85-4e28-8c1f-fbb5f2cd2072": {
   "title": "The Curious Incident of the Dog in the Night-Time",
@@ -15425,7 +15682,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -15470,16 +15727,17 @@
     "W5",
     "2 is about his rules more than about what happens next"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "3a82c53c-7385-4649-82fc-67dd69d91a3c": {
   "title": "The Jewel Trader of Pegu",
   "pass": true,
   "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 5,
    "P5": 5,
    "W1": 4,
@@ -15514,7 +15772,8 @@
     "W4",
     "the voyage has no detail of its own"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a4dd6488-324f-45c3-9015-fb6f62398961": {
   "title": "Jules Verne: Seven Novels",
@@ -15568,7 +15827,8 @@
     "W5",
     "three separate novels, nothing joins them"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "46cc4776-83f2-4c4a-995f-8896eaf7f2dc": {
   "title": "Murder on the Links / A Pocket Full of Rye / Destination Unknown",
@@ -15577,7 +15837,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -15627,7 +15887,8 @@
     "W5",
     "three separate novels, nothing joins them"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "33965444-ead9-42cc-a290-d8007c0e16bb": {
   "title": "Lord of the Flies",
@@ -15676,7 +15937,8 @@
     "W3",
     "'It gets away from them' comes after the spectacles"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ad02a96a-04bd-4fb6-a385-ad1aadb65ad1": {
   "title": "The Catcher in the Rye",
@@ -15725,7 +15987,8 @@
     "W3",
     "'It's worse for the fish, he says' needs a second look"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "3a168952-6f1e-40c5-81d2-3cc3fcb1b0f9": {
   "title": "Macbeth",
@@ -15774,11 +16037,11 @@
  "97fd5e37-a07c-47dd-9b35-1c3ab1a82a45": {
   "title": "One Flew Over the Cuckoo's Nest",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -15833,14 +16096,15 @@
     "W5",
     "the Chief of opening 1 drops out of the words"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "ebf7b6a8-df62-45fe-a3c1-8ff5baf90738": {
   "title": "Nineteen Eighty-Four",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
    "P3": 3,
    "P4": 4,
@@ -15882,15 +16146,16 @@
     "W2",
     "tells that she's no spy"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "36cb623c-a80b-4638-b493-d10ba614d346": {
   "title": "Huisgenoot Koekboek: Wenresepte",
-  "pass": false,
+  "pass": true,
   "clean": false,
   "scores": {
    "P1": 3,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 4,
    "P5": 4,
@@ -15956,7 +16221,8 @@
     "W5",
     "the magazine and the prizes of opening 1 are forgotten"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "7dca1350-9ba7-4520-aeb2-04d3e5e4eb72": {
   "title": "Spud: Learning to Fly",
@@ -16020,7 +16286,8 @@
     "W5",
     "three separate notes, no story that goes on"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "c89676b8-b2d4-42ef-a6ea-1ec53159e9aa": {
   "title": "Pride and Prejudice",
@@ -16181,7 +16448,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -16211,7 +16478,8 @@
     "P4",
     "electric bulb and gramophone in an attic of about 1830; night for the Gypsies in 2"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "20820049-67e7-4f3d-9b11-99ec575059ac": {
   "title": "The Magician's Nephew",
@@ -16255,7 +16523,8 @@
     "P5",
     "Polly with her huge bow looks years younger than Digory"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "ebbc12b8-642b-413f-9d6a-f71580afd97a": {
   "title": "The Ladies of Grace Adieu and Other Stories",
@@ -16324,7 +16593,8 @@
     "W5",
     "three separate stories with nothing to join them"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "c4bd5eec-f8fe-49de-91f8-fe39ac2c6c53": {
   "title": "The Murder at the Vicarage",
@@ -16333,7 +16603,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -16368,7 +16638,8 @@
     "P5",
     "the inspector looks like a young man about town"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "b9892ff4-53af-46ab-9bc6-dfd5d7118037": {
   "title": "The Magicians",
@@ -16417,7 +16688,8 @@
     "W2",
     "comes from well into the college years"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "5f9e3dd1-3118-439b-9c62-42119de8e260": {
   "title": "The Piazza Tales",
@@ -16471,7 +16743,8 @@
     "W5",
     "three separate stories, and 3 does not say it is a new one"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "699e0b51-7663-44d4-b781-ea790f987a46": {
   "title": "The Great Hunt",
@@ -16480,7 +16753,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 3,
    "W1": 5,
@@ -16515,7 +16788,8 @@
     "P5",
     "Loial is an ordinary gentleman with a moustache, nothing of a giant"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "80846b30-0fbf-4774-8477-2aacc2eea614": {
   "title": "The Library of Shadows",
@@ -16554,7 +16828,8 @@
     "P4",
     "a grand country library, not the room under the shop"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "be231f77-35e2-424d-8607-442981bbc8b5": {
   "title": "The Illustrated Screwtape Letters",
@@ -16598,7 +16873,8 @@
     "P5",
     "Screwtape has changed from a red to a purple coat"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ad1f4df5-69d9-404f-8bf6-8e6805cd3b29": {
   "title": "The Eye of the World",
@@ -16693,9 +16969,9 @@
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -16735,7 +17011,8 @@
     "W3",
     "one long sentence with three times \"and\""
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "0f2b9fed-ce13-4ffd-9af0-d4007a67096d": {
   "title": "The Old Man and the Sea",
@@ -16743,8 +17020,8 @@
   "clean": false,
   "scores": {
    "P1": 3,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -16779,7 +17056,8 @@
     "P4",
     "a camp fire on the beach instead of his shack"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d788b8e7-4a54-4bce-a45e-2b85b5f75033": {
   "title": "The Last Dickens",
@@ -16833,7 +17111,8 @@
     "W4",
     "the crossing itself tells little"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "68451243-eb13-43dc-ab73-6d206ca2b300": {
   "title": "The Holy Qur'an: English Translation of the Meanings and Commentary",
@@ -16882,7 +17161,8 @@
     "W5",
     "three loose things, nothing leads from one to the next"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "8a6fc1bb-176d-4102-9ce8-64e8ace89d92": {
   "title": "The Electric Michelangelo",
@@ -16891,7 +17171,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -16931,7 +17211,8 @@
     "W2",
     "comes from the second half, though the blurb tells it too"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "cd3e02bd-c09a-4723-9bfd-e2afe2516900": {
   "title": "The Kalahari Typing School for Men",
@@ -17024,7 +17305,8 @@
     "W3",
     "\"her friend\" after an opening about Bootie: whose friend?"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "ae5b081c-1a44-4d25-9691-ce62594215de": {
   "title": "The Fires of Heaven",
@@ -17088,16 +17370,17 @@
     "W5",
     "three separate threads that do not touch"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "5a0ffe79-511d-4273-93ed-8f5fd1524a1c": {
   "title": "The History of Tom Jones",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 3,
+   "P2": 5,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
@@ -17137,7 +17420,8 @@
     "W3",
     "young Blifil is not introduced"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "5dd4cf56-a422-4ff7-90c6-e37d343a8ef4": {
   "title": "The Infinite Plan",
@@ -17176,7 +17460,8 @@
     "P5",
     "Gregory is still a small boy, by then he is in his teens"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a5c06cb7-74e4-449c-baaa-0981314d5be5": {
   "title": "The Mayor of Casterbridge",
@@ -17220,7 +17505,8 @@
     "P5",
     "Henchard has not aged in eighteen years"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "a41db89c-c14f-4495-a33e-4dbafee0472c": {
   "title": "The Master of Ballantrae",
@@ -17273,7 +17559,7 @@
   "scores": {
    "P1": 3,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -17323,7 +17609,8 @@
     "W5",
     "Three separate men; only \"Rand's friend\" and \"grew up with them both\" tie it together"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "41a21719-4c83-439b-bb0e-6d93fa4efa17": {
   "title": "The Space Trilogy",
@@ -17367,7 +17654,8 @@
     "W5",
     "Ransom, who carries the first two, is gone from the third"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "37fd07a0-50bd-40f9-860d-315173f92cc6": {
   "title": "Yesterday's Weather",
@@ -17375,8 +17663,8 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 4,
@@ -17426,7 +17714,8 @@
     "W5",
     "Three stories with not a word to tie them together or to say that they are separate"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "250a634f-5d2a-4475-b71b-21ee7d38a493": {
   "title": "The Scarlet Letter",
@@ -17460,7 +17749,8 @@
     "P5",
     "The crowd is colourful and unpuritan, and the girl in red in it looks like the later Pearl"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "43e2b0e0-0931-4387-99aa-077b14e38000": {
   "title": "The Shadow Rising",
@@ -17468,8 +17758,8 @@
   "clean": false,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -17519,14 +17809,15 @@
     "W5",
     "A new hero again; \"Their friend Rand\" is the only link"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "63c940a4-246a-4b2d-a550-d341063a4d09": {
   "title": "White Oleander",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 5,
    "P3": 4,
    "P4": 3,
@@ -17563,7 +17854,8 @@
     "W3",
     "\"she says\" at the end: Astrid or Ingrid, only the next words tell"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "c16f1e2d-8ffb-4677-bf25-beb181ab54ec": {
   "title": "The Voyage of the Dawn Treader",
@@ -17607,7 +17899,8 @@
     "P5",
     "Caspian is a big man with a beard and a crown all in gold; he is a boy king, hardly grown up"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "379fc134-e04c-478a-b6c4-53990c6891b4": {
   "title": "The Radleys",
@@ -17617,7 +17910,7 @@
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 4,
+   "P4": 5,
    "P5": 4,
    "W1": 5,
    "W2": 4,
@@ -17656,7 +17949,8 @@
     "W2",
     "Never says vampire but makes it plain; the summary does so too"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "8c54bb31-a581-4d7a-a815-15393ac9ac59": {
   "title": "The Story of an African Farm",
@@ -17695,7 +17989,8 @@
     "W5",
     "Waldo, whose story it was in 1 and 2, is not mentioned any more"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "9f51bb5f-6b67-49eb-8500-b547c786e359": {
   "title": "Through the Looking-Glass",
@@ -17704,7 +17999,7 @@
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
    "P5": 5,
    "W1": 5,
@@ -17734,7 +18029,8 @@
     "W5",
     "\"After that she's on a train\" jumps"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "2b8ce073-2be9-4fcc-9a74-1a6a6a1bb334": {
   "title": "Undeniable",
@@ -17778,7 +18074,8 @@
     "W5",
     "Nye himself is gone from the third"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "d71792e6-54ab-4394-b2f6-53392d9b1d27": {
   "title": "Triomf",
@@ -17817,7 +18114,8 @@
     "W5",
     "Same street as in opening 1, only at night"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "c028e5c3-ca70-4e74-a581-dabd4c508013": {
   "title": "The Technologists",
@@ -17861,7 +18159,8 @@
     "P5",
     "The student creeps with a lantern through a lit room like a burglar"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "b0916dcb-afdc-4413-aed4-81e9826c6923": {
   "title": "The Taming of the Shrew",
@@ -17915,7 +18214,8 @@
     "W5",
     "Sly is dropped after opening 1 and the lesson and the suitor are told a little out of order"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "7a502a96-cdaf-43b0-94c6-ecaa7d8ce4b8": {
   "title": "Waiting for the Barbarians",
@@ -18003,7 +18303,8 @@
     "W5",
     "Roman fort, Pliny, 1943: three loose notes with no sentence that ties them"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "4befa663-6da5-47e3-9490-baca47131ca0": {
   "title": "Thud!",
@@ -18091,7 +18392,8 @@
     "W3",
     "\"that soldier\" and \"Tom's rags\" lean on the openings before"
    ]
-  ]
+  ],
+  "sizes": "same"
  },
  "3fd8ca83-470f-49af-b706-9bbd2c3850ba": {
   "title": "The Night Circus",
@@ -18149,7 +18451,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -18184,7 +18486,8 @@
     "P5",
     "Puddleglum looks like a wizard; his webbed feet are in boots"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "e4375d1f-e68f-44ff-9ac3-86e2099a484b": {
   "title": "The Silmarillion",
@@ -18193,7 +18496,7 @@
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 3,
    "P5": 4,
    "W1": 5,
@@ -18233,7 +18536,8 @@
     "W2",
     "The theft of the jewels and the oath are the great turn of the book, though told early"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "1b5ab82f-6cb0-4e23-9734-2eddde9893d6": {
   "title": "The Republic",
@@ -18277,16 +18581,17 @@
     "W5",
     "The shepherd's tale stands between the two with Socrates; you need \"So\" to get back"
    ]
-  ]
+  ],
+  "byEye": true
  },
  "79baf4fd-1c07-48ba-bc76-9ec7f681aaa4": {
   "title": "The Picture of Dorian Gray",
   "pass": true,
   "clean": false,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
    "P4": 5,
    "P5": 3,
    "W1": 5,
@@ -18321,7 +18626,8 @@
     "W2",
     "The change in the picture is the heart of the book, but the summary gives it too"
    ]
-  ]
+  ],
+  "sizes": "new"
  },
  "a397aad8-7309-47f1-9654-a90afb2d7cbd": {
   "title": "The Wide Window",
@@ -18424,6 +18730,747 @@
     "W5",
     "Three novels, and nothing says so; they stand side by side"
    ]
-  ]
+  ],
+  "byEye": true
+ },
+ "42564540-6c00-5d1e-8562-8af9a8d4ede4": {
+  "title": "The Hitchhiker's Guide to the Galaxy",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "They are said to be strapped down, but sit at ease in two armchairs with no strap to be seen."
+   ],
+   [
+    1,
+    "P3",
+    "The bulldozer stands right against the house and points away from it, so Arthur lies on the side where it isn't going to the house."
+   ],
+   [
+    3,
+    "P4",
+    "Saturn in the window, while the ship is above the Earth. Otherwise right."
+   ],
+   [
+    3,
+    "P5",
+    "The captain is green and in uniform, but slim; a Vogon is a big heavy lump."
+   ],
+   [
+    3,
+    "W3",
+    "'the two hitch a lift' sounds clipped; 'the two of them hitch a lift'."
+   ]
+  ],
+  "wave": 1
+ },
+ "c6875bf6-76f3-585b-9b3e-8df96a665169": {
+  "title": "Harry Potter and the Goblet of Fire",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "only Mr Weasley is there of the Weasleys who come"
+   ],
+   [
+    2,
+    "P2",
+    "the goblet, which it is about, is small and stands low beside Harry's robe"
+   ],
+   [
+    3,
+    "P3",
+    "a low garden fence would not hold an enormous dragon"
+   ],
+   [
+    2,
+    "P4",
+    "fleurs-de-lis and a sleeping dog: any castle hall, not quite Hogwarts"
+   ],
+   [
+    2,
+    "P5",
+    "Harry in a red robe, where Hogwarts pupils wear black"
+   ],
+   [
+    3,
+    "W2",
+    "what the first task will be comes near the middle of the book"
+   ]
+  ],
+  "wave": 1
+ },
+ "bb53f187-3691-5c36-90ef-c1f766ff1f54": {
+  "title": "Thief of Time",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the fairy tale isn't in the picture, Jeremy holds up a watch"
+   ],
+   [
+    3,
+    "P4",
+    "a private study with a desk, where the words say a club"
+   ],
+   [
+    3,
+    "P5",
+    "Susan's hair is all white, without the black streak"
+   ],
+   [
+    3,
+    "W2",
+    "says straight out what the clock will do, which Jeremy isn't told; our description says it too"
+   ],
+   [
+    3,
+    "W3",
+    "'that clock' points back to opening 1, past the monks"
+   ],
+   [
+    3,
+    "W5",
+    "three groups of people, and only the clock ties them together"
+   ]
+  ],
+  "wave": 1
+ },
+ "9c73ff49-d013-59c4-abc5-94427d6804ca": {
+  "title": "The Way of Kings",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the jewels on Jasnah's hand can't be seen, though the words turn on them"
+   ],
+   [
+    1,
+    "P3",
+    "Szeth's feet end a little below the ceiling, against the wall"
+   ],
+   [
+    2,
+    "P3",
+    "the bridge is hardly more than a beam, too narrow for an army"
+   ],
+   [
+    1,
+    "P5",
+    "the guard is a European knight in full plate with a plume"
+   ],
+   [
+    2,
+    "W3",
+    "'runs at the enemy in front' has to be read twice"
+   ],
+   [
+    3,
+    "W5",
+    "a new main person in each opening; the murdered king holds them together"
+   ]
+  ],
+  "wave": 1
+ },
+ "0ad6f785-62a1-5120-9077-09472bb14c92": {
+  "title": "Assassin's Apprentice",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "The door in the bedroom wall isn't there: they are already in the tower, some way apart. The meeting itself is clear."
+   ],
+   [
+    3,
+    "P2",
+    "Fitz is only a tuft of hair and eyes above a crate, so you find him last."
+   ],
+   [
+    1,
+    "P3",
+    "The boy lies stiff on a thin strip of straw, on top of it rather than in it."
+   ],
+   [
+    3,
+    "P4",
+    "A burned village fits; the big glowing sun is prettier than the moment."
+   ],
+   [
+    2,
+    "P5",
+    "Chade is clean and stately; the pockmarks he is known for are missing (perhaps not on the list)."
+   ],
+   [
+    3,
+    "W1",
+    "The threat to give people back, and that they return without feeling for kin, were found. 'Not even their own children' was not found in so many words; it follows from the rest."
+   ],
+   [
+    3,
+    "W2",
+    "Tells what comes back from Forge, chapter 10 of 24; still first half, and 'about' hints at it."
+   ],
+   [
+    3,
+    "W3",
+    "'Threaten to give them back if nobody pays' makes you stop a moment, though that is the point of it."
+   ],
+   [
+    3,
+    "W5",
+    "Jumps from the first lesson to Forge without a word on what takes Fitz there."
+   ]
+  ],
+  "wave": 1
+ },
+ "3379f68f-24a6-5fc7-9fc5-79f01fb83051": {
+  "title": "The Shadow of the Wind",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "Daniel's hand reaches into empty air beside the ladder, not to a book or a shelf, so the choosing is only hinted at"
+   ],
+   [
+    2,
+    "P1",
+    "Clara's closed eyes and bowed head look like sleep; that she is blind and is telling him something comes only from the words"
+   ],
+   [
+    1,
+    "P2",
+    "the two stand far apart with an empty floor in the middle; the eye goes to the lit doorway first"
+   ],
+   [
+    1,
+    "P4",
+    "full daylight-blue sky with a white cloud over the glass dome, while the words say five in the morning"
+   ],
+   [
+    3,
+    "P4",
+    "steep northern gabled houses, not Barcelona; in the book he has walked down to the port that night. Near enough if the app has nothing better"
+   ],
+   [
+    3,
+    "P5",
+    "the stranger's missing face is a plain dark red-brown patch, which can be taken for a mask or dark skin beside his light hands"
+   ],
+   [
+    2,
+    "W3",
+    "'wants more by Julián Carax' brings in Carax without having said that he wrote the book Daniel chose; the listener has to work it out"
+   ]
+  ],
+  "wave": 1
+ },
+ "1e43f90d-a2d6-5fbf-9a09-4837a189e1c5": {
+  "title": "The Great Gatsby",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "He holds the clock out in the air beside the mantelpiece, as if he were bringing it; there is another one still on the mantelpiece."
+   ],
+   [
+    3,
+    "P3",
+    "Three clocks close together, and the one in question hangs from his fingertips."
+   ],
+   [
+    3,
+    "P4",
+    "It pours in the book and rain was asked for; the window shows blue sky, and a foreign village with a red spire."
+   ],
+   [
+    1,
+    "P5",
+    "Gatsby stretches out one arm, not both, and is in mid-stride; his looks are good and the same in 1 and 3."
+   ],
+   [
+    3,
+    "W2",
+    "The tea with Daisy is the hinge in the middle of the book, though 'about' says as much."
+   ]
+  ],
+  "wave": 1
+ },
+ "1ff4fcb6-81ed-5672-86e4-0d4755008836": {
+  "title": "Wuthering Heights",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the dog stands calmly beside Cathy instead of having her ankle, and no Linton is to be seen"
+   ],
+   [
+    3,
+    "P2",
+    "the gatepost stands in front of Cathy, so the main figure is partly covered"
+   ],
+   [
+    3,
+    "P3",
+    "the bulldog is very large next to the children"
+   ],
+   [
+    1,
+    "P4",
+    "a wide room with curtains and a rug; in the book he lies in a closed oak bed built against the window"
+   ],
+   [
+    2,
+    "P5",
+    "Cathy, about six here, looks like a small grown lady in a long fitted dress"
+   ],
+   [
+    1,
+    "W3",
+    "Lockwood isn't introduced: who he is and why he is there stays open"
+   ],
+   [
+    2,
+    "W5",
+    "from Lockwood's dream to 'It all begins' is a jump back; nothing says that the hand has to do with Cathy"
+   ]
+  ],
+  "wave": 1
+ },
+ "e671b782-7de4-51e8-b750-56fc2f865378": {
+  "title": "All Quiet on the Western Front",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Paul crawls towards an open-lying coffin, not under it, and nobody else of the group is there."
+   ],
+   [
+    1,
+    "P2",
+    "Kat and Paul stand close together at the edge with sunflowers in front of their legs."
+   ],
+   [
+    3,
+    "P3",
+    "The shell bursts right at Paul's face and he crawls on unharmed."
+   ],
+   [
+    3,
+    "P4",
+    "A whole church with lit windows and burning lanterns at the gate, in the middle of a bombardment. In 1 the red barn and flower beds look a bit too cheerful."
+   ],
+   [
+    2,
+    "W5",
+    "Steps back to the teacher and then on to the hospital in one breath; the link with the beans is loose."
+   ]
+  ],
+  "wave": 1
+ },
+ "6219860b-ecd6-5663-8ba8-ff7f68b3ce2e": {
+  "title": "The Jungle Book",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "The child sits beside the cubs, not in among them. In 2 the pack is only two wolves."
+   ],
+   [
+    3,
+    "P2",
+    "A big dark butterfly lies over the bear's side, and the monkeys with the boy are small and high in the corner."
+   ],
+   [
+    1,
+    "P3",
+    "The entrance is a loose boulder standing inside the cave, with blue showing under the tiger."
+   ],
+   [
+    2,
+    "P4",
+    "The council rock is only some low stones at the back."
+   ],
+   [
+    3,
+    "W1",
+    "In the book he weaves sticks into little huts, and the monkeys want that against the wind; 'plait a roof' is near, not exact."
+   ],
+   [
+    2,
+    "W3",
+    "'If two others, besides his wolf parents, speak up for him' needs a second look when read aloud."
+   ],
+   [
+    3,
+    "W5",
+    "'Years later' is a big step from the council to the monkeys."
+   ]
+  ],
+  "wave": 1
+ },
+ "af023b94-db01-558a-8fcf-6e04b0f804b1": {
+  "title": "David Copperfield",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Peggotty and her brother, who are in the words, aren't in the picture"
+   ],
+   [
+    3,
+    "P1",
+    "David sits at a little table with one bottle; you don't see that he washes them"
+   ],
+   [
+    2,
+    "P2",
+    "the two children are small in a lot of empty sand; the boat takes all the attention"
+   ],
+   [
+    1,
+    "P4",
+    "the standing lamp looks later than the 1820s"
+   ],
+   [
+    3,
+    "P4",
+    "coal, hams and a wine rack: the cellar of a house more than a warehouse by the river"
+   ],
+   [
+    1,
+    "P5",
+    "the doctor is as tall as Miss Betsey, while he is a very small man in the book"
+   ],
+   [
+    1,
+    "W3",
+    "'his head' can be taken for the baby's"
+   ],
+   [
+    3,
+    "W5",
+    "three new things in two sentences (marriage, warehouse, Micawber); it goes much faster than 1 and 2"
+   ],
+   [
+    3,
+    "P3",
+    "the rats behind the crate are nearly as big as David's head and lie there like dark lumps"
+   ]
+  ],
+  "wave": 1
+ },
+ "665492fb-4cbd-5528-8b50-a1c2fe886952": {
+  "title": "James and the Giant Peach",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P2",
+    "James is in front of the centipede's feet and gets a bit lost between the animals."
+   ],
+   [
+    3,
+    "P3",
+    "The sofa hangs on the wall rather than stands, and the grasshopper's knee runs into it."
+   ],
+   [
+    1,
+    "P4",
+    "A heath with purple heather instead of the bare garden on the hill."
+   ],
+   [
+    1,
+    "P5",
+    "Aunt Sponge is plump at most; in the book she is enormously fat."
+   ],
+   [
+    1,
+    "W3",
+    "'sit and boast, each about how beautiful she is' is a little stiff."
+   ]
+  ],
+  "wave": 1
+ },
+ "d0bf31f6-d026-5229-9c60-03d69e07cbd2": {
+  "title": "The Kite Runner",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Assef already has his hands up, and the brass knuckles from the words can't be seen"
+   ],
+   [
+    3,
+    "P1",
+    "no string runs from Amir's hand to the red kite, which hangs behind his back"
+   ],
+   [
+    3,
+    "P2",
+    "Amir's own kite is tiny and in the corner, the blue one much bigger"
+   ],
+   [
+    3,
+    "P3",
+    "jersey and thin kurta without a coat in the snow, and the falling kite is nearly as big as Hassan"
+   ],
+   [
+    2,
+    "P4",
+    "cracked desert with a cow's skull; the book has waste ground at the edge of Kabul"
+   ],
+   [
+    2,
+    "P5",
+    "nothing of Hassan's round Hazara face with narrow eyes, which is what Assef hates him for"
+   ],
+   [
+    2,
+    "W3",
+    "'and has brass knuckles on' hangs loosely on the sentence about Hazaras"
+   ],
+   [
+    3,
+    "W5",
+    "opening 3 doesn't follow from Assef; it begins afresh"
+   ]
+  ],
+  "wave": 1
+ },
+ "1cafd0cc-0a4a-5286-8446-ddc4813bb85d": {
+  "title": "Raka",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "Raka dances, but there are no presents to be seen."
+   ],
+   [
+    2,
+    "P4",
+    "Nothing found that says it's dawn; otherwise right."
+   ],
+   [
+    3,
+    "P5",
+    "Raka has a real ape's head and a loincloth; he is more beast than the half man of the words."
+   ],
+   [
+    3,
+    "W1",
+    "The zebra from his catch, the friendly gesture, the shudder and the turning away are all confirmed; that it is an invitation to eat is what the gift comes down to, not found in so many words."
+   ],
+   [
+    3,
+    "W2",
+    "Koki's refusal is the turn of the second part of five."
+   ],
+   [
+    2,
+    "W3",
+    "'saw' and 'Now they've made' go back and forth in time, after an opening in the present."
+   ],
+   [
+    3,
+    "W5",
+    "The women, the children and Koki are three meetings side by side; the link from 2 to 3 is thin."
+   ]
+  ],
+  "wave": 1
  }
 }

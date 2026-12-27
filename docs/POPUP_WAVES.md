@@ -1,27 +1,27 @@
 # Pop-ups to make
 
-384 books have no pop-up. 288 get a new one in 13 waves, 10 take over the one of the same book under another name, and
+384 books had no pop-up on 27 December 2026. 288 get a new one in 13 waves, 10 take over the one of the same book under another name, and
 86 get none. The order goes by how well known and loved a book is; stories come before everything else. A wave begins when
 the descriptions of its books are there and all of the wave before has passed [the check](../tools/popups/RUBRIC.md).
 
 ## Wave 1: the best known and most loved of all, one or two of each kind, so that every sort of scene is tried
 
-14 books.
+14 books. In the app since 27 December 2026, every one with nothing under a 4 from the readers.
 
-- [ ] The Hitchhiker's Guide to the Galaxy
-- [ ] Harry Potter and the Goblet of Fire
-- [ ] Thief of Time
-- [ ] The Way of Kings
-- [ ] Assassin's Apprentice
-- [ ] The Shadow of the Wind
-- [ ] The Great Gatsby
-- [ ] Wuthering Heights
-- [ ] All Quiet on the Western Front
-- [ ] The Jungle Book
-- [ ] David Copperfield
-- [ ] James and the Giant Peach
-- [ ] The Kite Runner
-- [ ] Raka
+- [x] The Hitchhiker's Guide to the Galaxy
+- [x] Harry Potter and the Goblet of Fire
+- [x] Thief of Time
+- [x] The Way of Kings
+- [x] Assassin's Apprentice
+- [x] The Shadow of the Wind
+- [x] The Great Gatsby
+- [x] Wuthering Heights
+- [x] All Quiet on the Western Front
+- [x] The Jungle Book
+- [x] David Copperfield
+- [x] James and the Giant Peach
+- [x] The Kite Runner
+- [x] Raka
 
 ## Wave 2: the fantasy and adventure that people read again: Rowling, Pratchett, Sanderson, Hobb, Pullman
 

@@ -1,9 +1,9 @@
 /** The way from a book to what stands up between its pages (screens/PopUpScreen.tsx). */
 import { ChevronRight } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { Id } from '../data/types';
 import { ahead } from '../lib/parts';
-import { loadPopUp } from '../lib/popup';
+import { loadPopUp, useHasPopUp } from '../lib/popup';
 import { Link } from './Bits';
 
 /** An open book with hills and a moon standing in it, for next to the other signs. */
@@ -15,11 +15,22 @@ export const PopUpSign = () => (
   </svg>
 );
 
+/** The same way in a row of buttons: only where there is a pop-up. */
+export function PopUpLink({ work, className, label, children }: { work: Id; className: string; label?: string; children: ReactNode }) {
+  return useHasPopUp(work) ? (
+    <Link to={`/popup/${work}`} className={className} aria-label={label}>
+      {children}
+    </Link>
+  ) : null;
+}
+
 export function PopUpRow({ work }: { work: Id }) {
+  const has = useHasPopUp(work);
   useEffect(() => {
     const soon = setTimeout(() => ahead(loadPopUp), 1500);
     return () => clearTimeout(soon);
   }, []);
+  if (has === false) return <p className="hint">There is no pop-up of this book yet.</p>;
   return (
     <Link to={`/popup/${work}`} className="poprow">
       <svg viewBox="0 0 96 64" aria-hidden>

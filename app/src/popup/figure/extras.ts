@@ -75,6 +75,11 @@ export const EXTRAS: Record<string, Extra> = {
     on: (p, b, o) => { if (o.sleeve?.to === 0) onChest((q) => q.line(BAKED, '54,40,2 34,52,5 38,74,5 18,92,4 24,112,2', '34,52,3 20,46,3 12,34,1.5', '18,92,3 2,96,3 -6,110,1.5', '-24,150,2 -14,136,4 -20,122,1.5'))(p, b); },
     last: (p, b) => void p.at(b.head, (q) => q.line(BAKED, '-6,-43,2 0,-28,4.5 -8,-14,4 0,2,3 -4,14,1.5', '0,-28,3 12,-24,1.5', '6,44,2 10,32,3.5 4,24,1.5')),
   },
+  /** All over, thickest on the shoulders and the arms: of an ape or a wild man of the woods. */
+  'shaggy fur': {
+    dress: (o) => ({ ...o, barefoot: true, plate: (p, b, arm, near) => { o.plate?.(p, b, arm, near); p.at({ x: arm.elbow[0], y: arm.elbow[1], rot: -arm.bend[1], size: b.build.thick }, (q) => q.add(near ? 'hair' : 'strand', '-16,-14! -26,4! -18,6! -28,24! -18,26! -26,46! -14,44! -16,60! -4,50! 2,62! 8,46! 18,54! 16,30! 24,28! 16,10! 22,2! 14,-14!').line('strand', '-6,2,1.5 -8,16,4 -10,28,1.5', '6,10,1.5 5,24,4 2,38,1.5')); } }),
+    on: (p, b) => onChest((q) => q.add('hair', '-60,-6! -74,18! -62,20! -76,46! -60,46! -70,70! -54,66! -52,86! -38,72! -28,96! -16,80! -4,104! 6,84! 18,106! 28,82! 42,96! 46,72! 62,80! 58,54! 70,48! 60,30! 72,18! 58,4! 44,-12! 8,2! -30,-14!').line('strand', '-40,20,2 -44,38,5 -42,54,2', '-14,34,2 -16,54,5 -12,72,2', '14,30,2 14,52,5 20,70,2', '40,16,2 44,34,5 42,52,2').add('#8a6a58', '2,8! 22,4 40,14 36,30 18,36 4,26'))(p, b),
+  },
   tail: { under: (p, b) => tail(p, b) },
   /** On the back and on the head: a hedgehog. */
   spines: { under: (p, b) => quills(p, b, 'back'), on: (p, b) => quills(p, b, 'over'), last: (p, b) => quills(p, b, 'head') },

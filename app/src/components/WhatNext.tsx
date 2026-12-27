@@ -11,7 +11,7 @@ import { Link, Mine } from './Bits';
 import { BookCover } from './Cover';
 import { PaperFigure, sits } from './PaperFigure';
 import { PlaceLink } from './PlaceLink';
-import { PopUpSign } from './PopUpRow';
+import { PopUpLink, PopUpSign } from './PopUpRow';
 import { toast } from './Toasts';
 
 const COVER = 86;
@@ -124,9 +124,9 @@ export function WhatNext({ library, next: { three, kind, kinds, more, kept }, on
                 Another
               </button>
             )}
-            <Link to={`/popup/${book.work.id}`} className="whatnext__pop" aria-label="Open it as a pop-up book">
+            <PopUpLink work={book.work.id} className="whatnext__pop" label="Open it as a pop-up book">
               <PopUpSign />
-            </Link>
+            </PopUpLink>
           </p>
         </div>
       </div>

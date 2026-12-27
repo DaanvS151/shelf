@@ -149,6 +149,8 @@ export const POSES: Record<string, Pose> = {
   waving: { feels: 'glad', lean: -3, head: 2, near: [-13, 5], far: [110, 150], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
   'arms up': { lean: -3, head: -12, near: [-142, -170], far: [146, 170], legs: WIDE, own: true },
   'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },
+  'reaching up': { lean: 6, head: -10, near: [-18, 2], far: [112, 124], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },
+  'reaching high': { lean: 4, head: -14, near: [-18, 2], far: [140, 148], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },
   'arms crossed': { feels: 'stern', lean: -4, head: 4, near: [6, 100], far: [18, -76], legs: STAND, hands: ['fist', 'fist'], busy: true, plain: true },
   'hands on hips': { lean: -2, head: 2, near: [-46, 46], far: [48, -42], legs: WIDE, hands: ['fist', 'fist'], plain: true },
   'hands behind the back': { lean: -3, head: 4, near: [-30, 34], far: [4, -52], legs: STAND, hands: ['fist', 'fist'], away: true, plain: true },
@@ -185,6 +187,8 @@ export const POSES: Record<string, Pose> = {
   'on a tightrope': { feels: 'amazed', near: [0, 0], far: [0, 0], legs: [[-16, -12], [17, 6]], hands: ['fist', 'fist'], touch: [[-70, -74], [104, -74]], prop: 'tightrope', up: 118, full: true, busy: true },
   'upside down': { feels: 'afraid', head: -6, near: [-138, -164], far: [142, 162], legs: [[-3, -2], [3, 2]], hands: ['open', 'open'], prop: 'hung', rot: 180, up: 40, full: true, busy: true },
   hitting: { feels: 'angry', lean: 12, head: 2, near: [-128, -176], far: [70, 100], legs: [[-26, -40], [36, -6]], hands: ['fist', 'fist'], turn: [-150, undefined], hand: 'near', strikes: true, busy: true },
+  /** With a stump before them, and an axe over the shoulder. */
+  'chopping wood': { feels: 'stern', lean: 10, head: 4, near: [-128, -176], far: [70, 100], legs: [[-18, -26], [24, -2]], hands: ['fist', 'fist'], turn: [-150, undefined], hand: 'near', strikes: true, busy: true, prop: 'stump', takes: 'axe' },
   floating: { lean: 10, head: -8, near: [-40, -22], far: [44, 28], legs: [[-20, -44], [-10, -30]], hands: ['open', 'open'], up: 110, own: true },
   sprawled: { feels: 'asleep', head: -10, near: [-104, -136], far: [116, 146], legs: [[-26, -32], [24, 34]], hands: ['open', 'open'], rot: -88, flat: 0.68, full: true, busy: true },
   'on their stomach': { lean: 74, head: -60, near: [22, 88], far: [38, 90], legs: [[-86, -88], [-92, -90]], hands: ['flat', 'flat'], rot: 0.1, own: true },
@@ -256,6 +260,8 @@ export const POSES: Record<string, Pose> = {
   'jumping over ice': { feels: 'afraid', lean: 15, head: -10, near: [-84, -40], far: [92, 118], legs: [[-52, -74], [72, 8]], hands: ['open', 'open'], prop: 'floes', up: 96, lifts: { who: 'boy', pose: CLINGS, x: 96, y: 92, size: 0.72 } },
   'crying at a window': { feels: 'crying', lean: 14, head: 22, near: [0, 0], far: [0, 0], legs: [[0, 0], [4, 2]], hands: ['flat', 'flat'], touch: ['eyes', [112, -70]], turn: [undefined, 84], front: true, full: true, busy: true, by: 'window', sunk: true, halo: true },
   'sleeping in a tub': { feels: 'asleep', lean: -52, head: 6, near: [30, 84], far: [44, 88], legs: [[88, 90], [92, 88]], hands: ['flat', 'flat'], by: 'hung tub', wears: 'nightcap', sunk: true, tucked: true, full: true, busy: true },
+  /** Upside down over everybody's head, for whoever can (compose.ts turns them round). */
+  'walking on the ceiling': { lean: 4, near: [-28, -10], far: [28, 48], legs: STRIDE, low: true, carries: [24, 36], plain: true },
   'at a lectern': { feels: 'sad', lean: 46, head: 44, near: [0, 0], far: [0, 0], legs: [[-10, -14], [12, 4]], hands: ['flat', 'flat'], touch: [[252, -58], [286, -96]], turn: [84, 100], by: 'lectern', full: true, busy: true },
   studying: { lean: 6, head: 22, near: [18, 104], far: [-14, 116], legs: STAND, hands: ['fist', 'fist'], holding: [[18, 104], [-14, 116]], takes: 'letter', own: true, hand: 'near' },
 };

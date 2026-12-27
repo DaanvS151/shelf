@@ -1,7 +1,7 @@
 /** A book as a pop-up: it lies on a table, opens, and what is in it stands up between the pages (popup/stage.ts). */
 import { ArrowLeft, ArrowRight, MapPin, Moon, RotateCcw, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { bytes, picture } from '../api';
+import { bytes, HttpError, picture } from '../api';
 import { Empty, Link, placeLine, statusLine, TopBar } from '../components/Bits';
 import { clothFor, inkOn } from '../components/Cover';
 import type { Book, Library } from '../data/library';
@@ -51,6 +51,7 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
   const [at, setAt] = useState(0);
   const [been, setBeen] = useState(false); // it has been open
   const [tries, setTries] = useState(0);
+  const [why, setWhy] = useState('');
   const [aloud, setAloud] = useState(false);
   const [fresh, setFresh] = useState(() => !keep.get('popped'));
   const sounds = useRef<Sounds>(undefined);
@@ -140,6 +141,7 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
       (error: unknown) => {
         if (gone) return;
         missed('the scenes of a pop-up', undefined)(error);
+        setWhy(whyNot(error));
         setPhase('failed');
       },
     );
@@ -229,8 +231,8 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
             <h2>{work.title}</h2>
             <p className="popup__by">{book.byline}</p>
             {phase === 'making' && <Making />}
-            {phase === 'unknown' && <p>There is too little to go on for a pop-up of this book.</p>}
-            {phase === 'failed' && <p>That didn’t work. The connection may have dropped.</p>}
+            {phase === 'unknown' && <p>There is no pop-up of this book yet.</p>}
+            {phase === 'failed' && <p>{why}</p>}
             {phase === 'failed' && (
               <button type="button" className="button" onClick={() => setTries((n) => n + 1)}>
                 Try again
@@ -289,6 +291,14 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
       </div>
     </main>
   );
+}
+
+/** What went wrong, and not a guess: what the server says itself, or that nothing came. */
+function whyNot(error: unknown): string {
+  if (navigator.onLine === false) return 'You are offline, so the pop-up can’t be fetched.';
+  if (error instanceof HttpError && error.message && error.status < 500) return error.message;
+  if ((error as Error | undefined)?.name === 'TimeoutError') return 'It took too long. It may be there if you try again.';
+  return 'The pop-up couldn’t be fetched.';
 }
 
 /** Mostly it is there at once. Written for the first time it takes a while, and then that is said. */

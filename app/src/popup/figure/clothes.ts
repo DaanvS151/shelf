@@ -293,6 +293,19 @@ export const OUTFITS = {
     },
     sleeve: { wide: [39, 32, 25], cuff: 'second' },
   },
+  /** Of a common soldier of 1914: a belt over a tunic, and boots to the knee. */
+  'field uniform': {
+    legs: 'boots', legOf: 'main-',
+    chest: (p, b) => {
+      bodice(p, b, 'main', long(b, 214), 0, null);
+      p.fold('main-', '4,18,1.6 6,120,2.6 5,140,2').at({ wide: b.her ? 0.76 : 1 }, (q) => q.add('main+', '14,54! 44,50! 44,59! 29,65! 14,62!', '-44,51! -18,54! -18,62! -31,66! -44,60!').add('main+', '14,168! 46,164! 46,176! 14,180!'));
+      buttons(p, GOLD, 10, 30, 124);
+      p.add('main-', '-17,-12! 0,-4 17,-13! 22,2 3,13 -20,3!');
+      belt(p, b.her, LEATHER, b.her ? 118 : 146);
+      p.at({ wide: b.her ? 0.76 : 1 }, (q) => q.add(LEATHER, '20,136! 44,133! 44,158! 20,161!', '-46,134! -22,137! -22,161! -46,157!'));
+    },
+    sleeve: { wide: [39, 33, 26], cuff: 'main-' },
+  },
   officer: {
     legs: 'boots', legOf: 'second',
     chest: (p, b) => {
@@ -604,6 +617,14 @@ export const OUTFITS = {
   bare: {
     legs: 'shorts', sockOf: 'skin', barefoot: true,
     chest: (p, b) => { p.add('skin', trunk(b.her, 198)).add('skin-', shade(b.her, 198, 0, 0.26)); if (!b.her) p.line('skin-', '-34,62,1.4 -16,72,3 0,66,1.4', '6,66,1.4 22,72,3 36,62,1.4', '3,96,1.4 4,130,2.4 3,150,1.4'); p.dots('skin-', 3, [3, 160]); if (b.her) p.add('main', '-43,44! -20,40 2,46 24,40 48,42! 43,82! 0,90 -37,82!'); p.add('main', '-49,174! 0,182 51,174! 54,206! 0,212 -54,206!'); },
+    sleeve: { to: 0 },
+  },
+  /** Nothing but a piece of hide round the hips. */
+  loincloth: {
+    legs: 'bare', barefoot: true,
+    chest: (p, b) => { p.add('skin', trunk(b.her, 198)).add('skin-', shade(b.her, 198, 0, 0.26)); if (!b.her) p.line('skin-', '-34,62,1.4 -16,72,3 0,66,1.4', '6,66,1.4 22,72,3 36,62,1.4', '3,96,1.4 4,130,2.4 3,150,1.4'); p.dots('skin-', 3, [3, 160]); },
+    skirt: { long: 0.24, flare: [12, 20], torn: true },
+    over: (p, b) => p.at(b.chest, (q) => rope(q, { ...b, bent: true }, '#c9a46a')),
     sleeve: { to: 0 },
   },
 } satisfies Record<string, Outfit>;

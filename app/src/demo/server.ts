@@ -363,7 +363,7 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     case 'POST club':
       return json(await inTheClub(body as unknown as ClubAsked, library, extra.prompts, init.signal));
     case 'GET works':
-      return json(await popups.scenesOf(id, library, extra.prompts, init.signal));
+      return json(await popups.scenesOf(id));
     case 'POST taste':
       return json(await theirTaste(String(body.who ?? ''), library, extra.prompts, init.signal));
     case 'GET scans':

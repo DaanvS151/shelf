@@ -214,7 +214,7 @@ const LOG = '/api/log';
 /** How long to wait for an answer. Without a limit a weak connection leaves the screen waiting forever. */
 const patience = (path: string, body: unknown) =>
   // What comes in piece by piece may take as long as it likes: for speech lib/incoming.ts watches that it goes on.
-  /^\/api\/(?:ask|voice\/speak)/.test(path) ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : path === '/api/taste' || path.endsWith('/popup') ? 90_000 : 30_000);
+  /^\/api\/(?:ask|voice\/speak)/.test(path) ? undefined : AbortSignal.timeout(body instanceof FormData ? 120_000 + Math.round(weight(body) / 125) : path.endsWith('/popup') ? 200_000 : path === '/api/taste' ? 90_000 : 30_000);
 /** How many bytes the files in it are. A photo of a whole bookcase can be 38 million, and some phones send a megabit in a second. */
 const weight = (body: FormData) => [...body.values()].reduce((sum, v) => sum + (v instanceof Blob ? v.size : 0), 0);
 

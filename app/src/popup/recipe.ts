@@ -43,6 +43,8 @@ export interface Opening {
   people?: Someone[];
   /** What is told under it. */
   say: string;
+  /** Put together by eye, before the things knew how large they really are: that arrangement stays as it was. */
+  byEye?: boolean;
 }
 /** A whole pop-up book: three openings, as a rule. */
 export interface Recipe {
@@ -76,7 +78,7 @@ export function recipeIn(told: unknown, isPlace: (name: string) => boolean): Rec
   const good = list(openings).flatMap((o): Opening[] => {
     const [place, say] = [text(o.place).toLowerCase(), text(o.say)];
     if (!isPlace(place) || say.length < 20) return [];
-    return [{ place, say, time: one(TIMES, o.time), weather: one(WEATHERS, o.weather), things: things(o.things, MOST.things).map((t) => t.thing), people: people(o.people) }];
+    return [{ place, say, ...(o.byEye === true && { byEye: true }), time: one(TIMES, o.time), weather: one(WEATHERS, o.weather), things: things(o.things, MOST.things).map((t) => t.thing), people: people(o.people) }];
   });
   return good.length < FEWEST ? undefined : { openings: good.slice(0, MOST.openings) };
 }

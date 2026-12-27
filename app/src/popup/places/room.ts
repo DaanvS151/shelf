@@ -589,7 +589,7 @@ export function mirrored(s: Setting): Setting {
         ...(c.move?.about && { move: { ...c.move, about: [-c.move.about[0], c.move.about[1]] as [number, number] } }),
       })),
     })),
-    rows: { back: turn(s.rows.back), middle: turn(s.rows.middle)!, front: turn(s.rows.front)!, air: turn(s.rows.air) },
+    rows: { back: turn(s.rows.back), middle: turn(s.rows.middle)!, front: turn(s.rows.front)!, air: turn(s.rows.air), ceiling: turn(s.rows.ceiling) },
     ground: { ...s.ground, flat: s.ground.flat?.map((f) => ({ ...f, shapes: f.shapes.map(({ ring, holes }) => ({ ring: mirror(ring), holes: holes?.map(mirror) })) })) },
     fire: s.fire && { ...s.fire, at: [-s.fire.at[0], s.fire.at[1], s.fire.at[2]] },
   };

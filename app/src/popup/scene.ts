@@ -77,7 +77,7 @@ export interface Row {
 export interface Setting {
   layers: Layer[];
   ground: Scene['ground'];
-  rows: { back?: Row; middle: Row; front: Row; /** In the air: birds, a balloon. `on` is how high. */ air?: Row };
+  rows: { back?: Row; middle: Row; front: Row; /** In the air: birds, a balloon. `on` is how high. */ air?: Row; /** Over their heads, where somebody can walk upside down. */ ceiling?: Row };
   falls?: Falls;
   fire?: Scene['fire'];
   /** The light of the place itself, where that isn't the light of the day (a cave, the sea floor). */

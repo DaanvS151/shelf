@@ -2,6 +2,7 @@
 #
 # The drawing is popup-things/<the word>.svg, with - for a space and without '.
 # What else: air, water or far for where it belongs; lit when it gives light at night;
+# real 0.2 for how high it really is, in metres, or else the number in front counts (1 is a grown-up);
 # close when its sheets lie close together where it stands small;
 # dye #rrggbb for the colour of the drawing that takes the one a book asks for (or else it is the one that covers most).
 # A dye that the drawing doesn't have keeps every colour as it is: the fish stays chalk on slate.
@@ -10,40 +11,40 @@
 castle | 3.2 | fortress, citadel, fairy-tale castle, ruins, ruined castle | far lit
 glass palace | 4.2 | crystal palace, great exhibition, palace of glass | far
 palace | 2.9 | mansion, manor, chateau | far lit
-tower | 4.6 | keep, stone tower | far lit close
+tower | 4.6 | keep, stone tower | far lit close real 20
 rapunzel's tower | 4.4 | tower with a braid, rapunzel, tower without a door, tower with a girl at the window | lit
-window in a wall | 1.6 | lit window, window at night, upstairs window, wall with a window | lit dye #3f6b5a close
-church | 3 | chapel, cathedral, abbey, monastery | lit
-house | 1.9 | home, farmhouse, villa, country house, orphanage | lit
-burning house | 2.3 | house on fire, burning farmhouse, house in flames, blazing house, burning cottage | lit
-white villa | 1.8 | spanish house, whitewashed house, white village house, spanish village house, white farmhouse | lit
-greenhouse | 2.3 | glasshouse, glass house, conservatory, hothouse, orangery
-broken greenhouse | 2.3 | ruined greenhouse, overgrown greenhouse, greenhouse under creeper, fallen greenhouse | close
-wood cabin | 1.9 | cabin, cottage, log cabin, shack | lit
-hut | 1.6 | straw hut, rondavel, kraal
-haunted house | 2.5 | spooky house, ghost house | lit
-dark house | 2.35 | empty house, tower house, deserted house, unlit house, tall dark house, tall old house, abandoned house | close
-old town | 2.4 | inn, tavern, half-timbered house, saloon | lit
+window in a wall | 1.6 | lit window, window at night, upstairs window, wall with a window | lit dye #3f6b5a close real 2.6
+church | 3 | chapel, cathedral, abbey, monastery | lit real 14
+house | 1.9 | home, farmhouse, villa, country house, orphanage | lit real 7
+burning house | 2.3 | house on fire, burning farmhouse, house in flames, blazing house, burning cottage | lit real 6
+white villa | 1.8 | spanish house, whitewashed house, white village house, spanish village house, white farmhouse | lit real 7
+greenhouse | 2.3 | glasshouse, glass house, conservatory, hothouse, orangery | real 5
+broken greenhouse | 2.3 | ruined greenhouse, overgrown greenhouse, greenhouse under creeper, fallen greenhouse | close real 5
+wood cabin | 1.9 | cabin, cottage, log cabin, shack | lit real 5
+hut | 1.6 | straw hut, rondavel, kraal | real 3
+haunted house | 2.5 | spooky house, ghost house | lit real 8
+dark house | 2.35 | empty house, tower house, deserted house, unlit house, tall dark house, tall old house, abandoned house | close real 8
+old town | 2.4 | inn, tavern, half-timbered house, saloon | lit real 9
 village | 2.4 | town, houses | far lit
 city | 2.9 | skyscraper, skyline, skyscrapers, flats, office, office building, hotel | far lit
-hospital | 2.6 | clinic, asylum | lit
-school | 2.4 | university, college, classroom | lit
-shop | 1.8 | store, bookshop, bakery, cafe | lit
-factory | 2.4 | mill, works, chimneys, power station | lit
-barn | 2 | farm, stable, shed
-burning barn | 2.3 | barn on fire, burning shed, burning stable, barn in flames, blazing barn | lit
-windmill | 2.4 | water mill, watermill, wind pump, windpump
+hospital | 2.6 | clinic, asylum | lit real 9
+school | 2.4 | university, college, classroom | lit real 9
+shop | 1.8 | store, bookshop, bakery, cafe | lit real 5
+factory | 2.4 | mill, works, chimneys, power station | lit real 9
+barn | 2 | farm, stable, shed | real 7
+burning barn | 2.3 | barn on fire, burning shed, burning stable, barn in flames, blazing barn | lit real 6
+windmill | 2.4 | water mill, watermill, wind pump, windpump | real 12
 lighthouse | 3 | beacon | far lit
-watchtower | 2.5 | lookout, guard tower | lit
+watchtower | 2.5 | lookout, guard tower | lit real 8
 clock tower | 3 | big ben, belfry | lit
-treehouse | 2.3 | tree house | lit
-hobbit house | 1.5 | hobbit hole, burrow | lit
+treehouse | 2.3 | tree house | lit real 6
+hobbit house | 1.5 | hobbit hole, burrow | lit real 3
 hut on chicken legs | 2 | baba yaga's hut, witch's hut | lit
-tent | 1.2 | camp, campsite, pavilion, army tent | lit
-circus tent | 2.4 | circus, big top | lit
-tepee | 1.8 | tipi, wigwam
-igloo | 1 |  | lit
-greek temple | 2.4 | temple, parthenon, acropolis, bank, museum, court, courthouse, parliament, library, columns, column, pillars, roman ruins
+tent | 1.2 | camp, campsite, pavilion, army tent | lit real 2
+circus tent | 2.4 | circus, big top | lit real 9
+tepee | 1.8 | tipi, wigwam | real 4
+igloo | 1 | | lit real 2.1
+greek temple | 2.4 | temple, parthenon, acropolis, bank, museum, court, courthouse, parliament, library, columns, column, pillars, roman ruins | real 9
 colosseum | 2.4 | arena, amphitheatre | far
 pyramid | 2.8 | pyramids, tomb of the pharaoh | far
 sphinx | 2.4 |  | far
@@ -51,129 +52,129 @@ ibis god | 1.9 | thoth, god with an ibis head, egyptian god | close
 aztec temple | 2.8 | mayan temple, ziggurat, inca temple | far
 stonehenge | 1.6 | dolmen, standing stones, stone circle
 pagoda | 2.8 | chinese temple, buddhist temple, japanese castle | lit
-japanese gate | 2 | torii, shrine
+japanese gate | 2 | torii, shrine | real 4
 mosque | 2.8 | taj mahal, sultan's palace, arabian palace | far lit
 russian cathedral | 2.9 | kremlin, saint basil | far lit
 eiffel tower | 3.2 | paris | far lit
 tower bridge | 2.6 | london, london bridge | far lit
 statue of liberty | 3 | new york, america | far
-statue | 1.1 | bust, philosopher, stone head, idol
+statue | 1.1 | bust, philosopher, stone head, idol | real 2
 stone falcon | 1.7 | carved falcon, stone bird, zimbabwe bird, falcon on a pillar | close
 drawn fish | 0.85 | fish drawn in chalk, chalk fish, fish sign, ichthys | dye #c9707a close
-bridge | 1.3 | venice, stone bridge, railway bridge, viaduct, rope bridge
+bridge | 1.3 | venice, stone bridge, railway bridge, viaduct, rope bridge | real 2.6
 great gun | 1.2 | zam-zammah, kim's gun, bronze gun, big gun | close
-well | 1.35 | wishing well
-fountain | 1.2
-gate | 1.5 | iron gate, garden gate, wall
-dyke | 0.95 | levee, sandbags, flood wall, dike, flood defences, breached dyke | close
-picket fence | 0.8 | fence, garden fence, white fence
-board fence | 0.95 | wooden fence, half-painted fence
-balcony | 2.3 | juliet's balcony
-swimming pool | 1 | swimming bath, lido
-telephone box | 1.45 | phone box, telephone booth, phone booth | lit
-traffic light | 1.6 | traffic lights, stop light | lit
-petrol pump | 1.3 | gas pump, petrol station, gas station, filling station
-ferris wheel | 2.8 | funfair, amusement park, big wheel, carousel, merry-go-round, fairground | far lit
-graveyard | 1.1 | cemetery, graves, churchyard, crypt, mausoleum, grave, tombstone, gravestone, headstone
-open grave | 1.0 | freshly dug grave, hole in the ground
+well | 1.35 | wishing well | real 2
+fountain | 1.2 | | real 2.2
+gate | 1.5 | iron gate, garden gate, wall | real 2.2
+dyke | 0.95 | levee, sandbags, flood wall, dike, flood defences, breached dyke | close real 1.6
+picket fence | 0.8 | fence, garden fence, white fence | real 0.95
+board fence | 0.95 | wooden fence, half-painted fence | real 1.7
+balcony | 2.3 | juliet's balcony | real 4
+swimming pool | 1 | swimming bath, lido | real 0.5
+telephone box | 1.45 | phone box, telephone booth, phone booth | lit real 2.4
+traffic light | 1.6 | traffic lights, stop light | lit real 2.8
+petrol pump | 1.3 | gas pump, petrol station, gas station, filling station | real 1.9
+ferris wheel | 2.8 | funfair, amusement park, big wheel, carousel, merry-go-round, fairground | far lit real 15
+graveyard | 1.1 | cemetery, graves, churchyard, crypt, mausoleum, grave, tombstone, gravestone, headstone | real 1.2
+open grave | 1.0 | freshly dug grave, hole in the ground | real 0.6
 pit | 1.35 | deep pit, great pit, shaft, mine shaft, round hole, deep hole | lit close
-tomb of a knight | 0.8 | tomb, stone tomb, knight's tomb, effigy
+tomb of a knight | 0.8 | tomb, stone tomb, knight's tomb, effigy | real 1.1
 
 # The land, trees and plants
 mountain | 3.1 | mountains, peak, alps, cliff, summit, everest | far close
 chalk horse | 3.8 | white horse on the hill, white horse hill, chalk figure, hill with a white horse | far
 volcano | 3 | eruption | far lit
-waterfall | 2.4 | falls
+waterfall | 2.4 | falls | real 8
 cave | 1.6 | cavern, den, grotto
 desert rocks | 2.4 | canyon, wild west, mesa | far
 island | 1.6 | desert island, tropical island | water
 iceberg | 1.6 | glacier, ice | water
-ice floes | 0.7 | floes, drift ice, broken ice, blocks of ice, ice on the river, floating ice | water
-crystal | 0.9 | crystals, quartz | lit
-rock | 0.7 | stone, boulder, meteorite, rocks, stones
-tree | 2 | trees, beech, elm, oak, old tree, oak tree, tree of life
-pine tree | 2.2 | fir, spruce, evergreen
+ice floes | 0.7 | floes, drift ice, broken ice, blocks of ice, ice on the river, floating ice | water real 0.5
+crystal | 0.9 | crystals, quartz | lit real 0.5
+rock | 0.7 | stone, boulder, meteorite, rocks, stones | real 0.7
+tree | 2 | trees, beech, elm, oak, old tree, oak tree, tree of life | real 7
+pine tree | 2.2 | fir, spruce, evergreen | real 9
 christmas tree | 1.6 | christmas | lit
-willow | 2 | weeping willow
+willow | 2 | weeping willow | real 7
 young willows | 1.9 | willow saplings, three willows, little willows, saplings, pussy willow | close
-fruit tree | 1.8 | apple tree, orchard, orange tree
-bare tree | 2 | dead tree, winter tree
-baobab | 2.2 | acacia, savanna tree
-palm tree | 2 | palm, coconut tree
-cactus | 1.2 | cactuses, aloe, succulent
+fruit tree | 1.8 | apple tree, orchard, orange tree | real 4
+bare tree | 2 | dead tree, winter tree | real 7
+baobab | 2.2 | acacia, savanna tree | real 9
+palm tree | 2 | palm, coconut tree | real 8
+cactus | 1.2 | cactuses, aloe, succulent | real 2.2
 reeds | 0.9 | bulrushes, cattail, swamp, grass, tall grass, weeds
-pond | 0.7 | pool, pool of water, lake, puddle, lily pond
-wheat | 0.8 | grain, harvest, barley, wheat field
-cornfield | 1.5 | corn field, corn, maize, maize field
-haystack | 1.6 | hay, hayrick, haycock, hay bale, stack of hay
-heap of flax | 0.85 | flax, heap of straw, straw, pile of straw, bundles of flax, sheaves | dye #cdb377 close
-hops | 0.7 | hop, hop garden
-hedge | 1 | bush, bushes, shrub, yew, yew hedge, box hedge
-sunflower | 0.9 | sunflowers
-rose | 0.7 | roses
-flowers | 0.7 | pot plant, flower pot, flower, wildflowers, daisy, bouquet, bunch of flowers, tulip, tulips, lotus, water lily
-leaf | 0.4 | leaves, maple leaf, autumn leaf
-seedling | 0.4 | sprout, plant, shoot, beanstalk, vine
-mushroom | 0.4 | toadstool, fly agaric, mushrooms, fungi
-scarecrow | 1.1
-coral | 0.6 | reef, coral reef
-seaweed | 0.8 | kelp, algae
-campfire | 0.7 | fire, bonfire, flames | lit
+pond | 0.7 | pool, pool of water, lake, puddle, lily pond | real 0.3
+wheat | 0.8 | grain, harvest, barley, wheat field | real 0.95
+cornfield | 1.5 | corn field, corn, maize, maize field | real 2
+haystack | 1.6 | hay, hayrick, haycock, hay bale, stack of hay | real 3
+heap of flax | 0.85 | flax, heap of straw, straw, pile of straw, bundles of flax, sheaves | dye #cdb377 close real 1
+hops | 0.7 | hop, hop garden | real 0.6
+hedge | 1 | bush, bushes, shrub, yew, yew hedge, box hedge | real 1
+sunflower | 0.9 | sunflowers | real 1.6
+rose | 0.7 | roses | real 0.4
+flowers | 0.7 | pot plant, flower pot, flower, wildflowers, daisy, bouquet, bunch of flowers, tulip, tulips, lotus, water lily | real 0.35
+leaf | 0.4 | leaves, maple leaf, autumn leaf | real 0.1
+seedling | 0.4 | sprout, plant, shoot, beanstalk, vine | real 0.15
+mushroom | 0.4 | toadstool, fly agaric, mushrooms, fungi | real 0.1
+scarecrow | 1.1 | | real 1.8
+coral | 0.6 | reef, coral reef | real 0.4
+seaweed | 0.8 | kelp, algae | real 0.8
+campfire | 0.7 | fire, bonfire, flames | lit real 0.6
 
 # On the water
 ship | 2.3 | sailing ship, galleon, pirate ship, caravel | water
 tall ship | 2.2 | schooner, clipper, whaler, frigate | water
-sailing boat | 1.5 | sailboat, yacht, dinghy, fishing boat, trawler | water
+sailing boat | 1.5 | sailboat, yacht, dinghy, fishing boat, trawler | water real 6
 viking ship | 1.9 | longship, drakkar, trireme, greek ship, roman galley, galley, argo | water
-steamboat | 1.8 | paddle steamer, riverboat, steamship | water lit
+steamboat | 1.8 | paddle steamer, riverboat, steamship | water lit real 8
 ocean liner | 2.1 | liner, cruise ship, titanic, ferry, freighter, cargo ship | water lit
 sinking ship | 1.8 | shipwreck, wreck | water
 sinking sailing ship | 1.8 | sailing ship going down, ship in a storm | water
 burning ship | 2.3 | ship on fire, ship in flames, blazing ship | water lit
 warship | 1.8 | battleship, destroyer, navy | water
-canoe | 0.8 | kayak | water
-rowing boat | 0.7 | rowboat, boat, small boat, skiff | water
-lifeboat | 0.9 | life boat | water
-raft | 1.4 |  | water
-tiger in a boat | 1.2 | tiger in a lifeboat, tiger in the lifeboat | water dye #a8322d close
-submarine | 0.9 | nautilus, u-boat | water
-paper boat | 0.6 | origami boat | water
-anchor | 0.8 | harbour, ship's wheel, helm
+canoe | 0.8 | kayak | water real 0.6
+rowing boat | 0.7 | rowboat, boat, small boat, skiff | water real 0.8
+lifeboat | 0.9 | life boat | water real 1.6
+raft | 1.4 | | water real 2.4
+tiger in a boat | 1.2 | tiger in a lifeboat, tiger in the lifeboat | water dye #a8322d close real 1.7
+submarine | 0.9 | nautilus, u-boat | water real 5
+paper boat | 0.6 | origami boat | water real 0.1
+anchor | 0.8 | harbour, ship's wheel, helm | real 1
 
 # On land
-steam train | 1.5 | train, locomotive, steam engine, railway | lit
-tram | 1.5 | streetcar, subway, metro, underground, railway carriage | lit
-car | 1 | automobile, motor car, racing car, sports car
-police car | 1
-taxi | 1.09 | cab, taxicab, yellow cab
-fifties car | 1.05 | 1950s car, american car, parked car, old car, cadillac, saloon car, sedan | dye #4d9a95
-modern car | 1 | hatchback, car of today, car of our time, family car, new car | dye #a8322d
-row of red cars | 1 | five red cars, red cars in a row, row of cars, line of cars
-jeep | 1.1 | land rover, safari car, suv
-bus | 1.4 | school bus | lit
-truck | 1.4 | lorry
-ambulance | 1.2
-fire engine | 1.3 | fire truck
-camper van | 1.2 | van, camper, road trip, caravan, trailer
-tractor | 1.2
-bulldozer | 1.3 | digger, excavator
-motorcycle | 0.8 | motorbike, scooter, vespa
-bicycle | 0.8 | bike, cycle, penny-farthing
-covered wagon | 1.4 | wagon, ox wagon
-stagecoach | 2.35 | coach, coach and horses, mail coach, coach and four
-open carriage | 1.4 | carriage, horse and carriage, gig, landau, barouche, phaeton, buggy
-horse and cart | 1.95 | cart, hay cart, hay wagon, loaded wagon, farm cart
-loaded waggon | 1.5 | waggon of furniture, spring waggon, yellow waggon, waggon with chairs, removal waggon | dye #cf9a3a close
-red cart | 0.75 | handcart, pedlar's cart, toy cart, little cart, child's cart | dye #a8322d close
-chariot | 1.4 | charioteer
+steam train | 1.5 | train, locomotive, steam engine, railway | lit real 3.6
+tram | 1.5 | streetcar, subway, metro, underground, railway carriage | lit real 3.3
+car | 1 | automobile, motor car, racing car, sports car | real 1.5
+police car | 1 | | real 1.6
+taxi | 1.09 | cab, taxicab, yellow cab | real 1.6
+fifties car | 1.05 | 1950s car, american car, parked car, old car, cadillac, saloon car, sedan | dye #4d9a95 real 1.5
+modern car | 1 | hatchback, car of today, car of our time, family car, new car | dye #a8322d real 1.5
+row of red cars | 1 | five red cars, red cars in a row, row of cars, line of cars | real 1.5
+jeep | 1.1 | land rover, safari car, suv | real 1.9
+bus | 1.4 | school bus | lit real 3
+truck | 1.4 | lorry | real 2.8
+ambulance | 1.2 | | real 2.3
+fire engine | 1.3 | fire truck | real 3
+camper van | 1.2 | van, camper, road trip, caravan, trailer | real 2.3
+tractor | 1.2 | | real 2.6
+bulldozer | 1.3 | digger, excavator | real 3
+motorcycle | 0.8 | motorbike, scooter, vespa | real 1.1
+bicycle | 0.8 | bike, cycle, penny-farthing | real 1.05
+covered wagon | 1.4 | wagon, ox wagon | real 2.8
+stagecoach | 2.35 | coach, coach and horses, mail coach, coach and four | real 2.6
+open carriage | 1.4 | carriage, horse and carriage, gig, landau, barouche, phaeton, buggy | real 2.4
+horse and cart | 1.95 | cart, hay cart, hay wagon, loaded wagon, farm cart | real 2.4
+loaded waggon | 1.5 | waggon of furniture, spring waggon, yellow waggon, waggon with chairs, removal waggon | dye #cf9a3a close real 3
+red cart | 0.75 | handcart, pedlar's cart, toy cart, little cart, child's cart | dye #a8322d close real 0.6
+chariot | 1.4 | charioteer | real 2.1
 winged chariot | 1.9 | chariot of the soul, chariot with winged horses, charioteer with winged horses, flying chariot | close
-sledge | 0.5 | sled, sleigh
-wheelchair | 0.8
-stretcher | 0.5 | hospital stretcher, litter
-shopping trolley | 0.8 | shopping cart, supermarket trolley, trolley
+sledge | 0.5 | sled, sleigh | real 0.45
+wheelchair | 0.8 | | real 0.95
+stretcher | 0.5 | hospital stretcher, litter | real 0.4
+shopping trolley | 0.8 | shopping cart, supermarket trolley, trolley | real 1
 
 # In the air
-aeroplane | 0.8 | propeller plane, old plane, biplane, double-decker plane, flying machine | air
+aeroplane | 0.8 | propeller plane, old plane, biplane, double-decker plane, flying machine | air real 3
 aeroplane on the ground | 1.7 | fighter on the ground, parked aeroplane, spitfire, hurricane fighter, fighter plane on the ground
 airliner | 0.9 | airplane, plane, jet, aircraft | air
 fighter jet | 0.9 | bomber, warplane | air
@@ -181,12 +182,12 @@ helicopter | 0.9 | chopper | air
 hot-air balloon | 1.5 | air balloon, hot air balloon | air
 airship | 0.9 | zeppelin, blimp | air
 parachute | 1 |  | air
-kite | 0.8 |  | air
-paper crane | 0.6 | origami | air
+kite | 0.8 | | air real 0.7
+paper crane | 0.6 | origami | air real 0.1
 rocket | 2.2 | spaceship, spacecraft, starship | lit
 space shuttle | 2.4 | launch, rocket launch | lit
 ufo | 1.6 | flying saucer, alien ship | air lit
-moon lander | 1.4 | lunar module, lander, space probe
+moon lander | 1.4 | lunar module, lander, space probe | real 5
 planet | 1 | saturn, planets | air lit
 sun | 1.4 | sunshine, sunrise, sunset | air lit
 moon | 1.3 | full moon | air lit
@@ -205,128 +206,128 @@ snowflake | 0.7 | frost, winter | air
 balloons | 0.9 | balloon, party | air
 
 # Animals of the house, the farm and the wood
-dog | 0.6 | hound, puppy, small dog, terrier
-lying dog | 0.3 | sleeping dog, dead dog, dog asleep | dye #a5683d close
-puppies | 0.5 | basket of puppies, litter of puppies | close
-sheep dog | 0.65 | sheepdog, collie, border collie | dye #3b353c close
-cat | 0.5 | kitten, tomcat, cheshire cat
-horse | 1.25 | pony, stallion, mare, foal
-rearing horse | 1.4 | horse on its hind legs, bucking horse, wild horse
-donkey | 0.8 | mule, ass
+dog | 0.6 | hound, puppy, small dog, terrier | real 0.6
+lying dog | 0.3 | sleeping dog, dead dog, dog asleep | dye #a5683d close real 0.3
+puppies | 0.5 | basket of puppies, litter of puppies | close real 0.3
+sheep dog | 0.65 | sheepdog, collie, border collie | dye #3b353c close real 0.65
+cat | 0.5 | kitten, tomcat, cheshire cat | real 0.35
+horse | 1.25 | pony, stallion, mare, foal | real 2.1
+rearing horse | 1.4 | horse on its hind legs, bucking horse, wild horse | real 2.6
+donkey | 0.8 | mule, ass | real 1.35
 animals on each other's backs | 1.9 | bremen musicians, musicians of bremen, town musicians, tower of animals, donkey dog cat and cock | close
-cow | 0.9 | cattle, bull, ox, oxen
+cow | 0.9 | cattle, bull, ox, oxen | real 1.5
 cow in a flannel suit | 1.2 | cow in flannel, cow in clothes, dressed cow, cow in a waistcoat | dye #7f858d close
-calf | 0.6 | young calf, newborn calf, veal calf | close
-pig | 0.5 | piglet, hog, boar, wild boar, warthog
-sheep | 0.6 | lamb, flock
-goat | 0.7 | billy goat
-chicken | 0.4 | hen, rooster, cockerel, cock
-black hens | 0.45 | three black hens, black hen, black chickens, hens | close
-chick | 0.25 | baby chick, chicks, little bird | dye #e2b64a close
-duck | 0.4 | duckling, mallard
-pheasant | 0.5 | grouse, partridge, game bird | close
-goose | 0.5 | geese, gander
-flying goose | 0.7 | wild goose, goose in flight | air close
+calf | 0.6 | young calf, newborn calf, veal calf | close real 0.9
+pig | 0.5 | piglet, hog, boar, wild boar, warthog | real 0.65
+sheep | 0.6 | lamb, flock | real 0.62
+goat | 0.7 | billy goat | real 0.85
+chicken | 0.4 | hen, rooster, cockerel, cock | real 0.4
+black hens | 0.45 | three black hens, black hen, black chickens, hens | close real 0.4
+chick | 0.25 | baby chick, chicks, little bird | dye #e2b64a close real 0.09
+duck | 0.4 | duckling, mallard | real 0.35
+pheasant | 0.5 | grouse, partridge, game bird | close real 0.5
+goose | 0.5 | geese, gander | real 0.7
+flying goose | 0.7 | wild goose, goose in flight | air close real 0.5
 geese in flight | 0.9 | flock of geese, wild geese, skein of geese | air close
-rabbit | 0.4 | hare, bunny | dye #94694a close
-sleeping hare | 0.34 | hare asleep, sleeping rabbit, sleeping bunny | close
-white rabbit | 0.8 | rabbit in a waistcoat, rabbit with a watch, rabbit with a pocket watch | dye #b0463c close
-mouse | 0.35 | rat, mice, rats
-big mouse | 0.62 | large mouse, big rat, large rat, talking mouse | close
-hedgehog | 0.35 | porcupine, badger, mole
-squirrel | 0.4 | chipmunk
-beaver | 0.45 | beavers, otter
-fox | 0.6 | vixen
-wolf | 0.8 | wolves, jackal, coyote, hyena
-bear | 0.85 | brown bear, grizzly
-polar bear | 0.9
-deer | 1.25 | stag, reindeer, elk, moose
-bat | 0.3 | bats | air
-snake | 0.45 | cobra, viper, serpent, mamba
-snake tank | 1.09 | snakes in a tank, glass case with snakes, terrarium, vivarium, reptile case | close
-frog | 0.35 | toad
-butterfly | 0.5 | butterflies, moth, dragonfly | air
-caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom
-fly | 0.35 | flies, housefly, bluebottle | air
+rabbit | 0.4 | hare, bunny | dye #94694a close real 0.3
+sleeping hare | 0.34 | hare asleep, sleeping rabbit, sleeping bunny | close real 0.18
+white rabbit | 0.8 | rabbit in a waistcoat, rabbit with a watch, rabbit with a pocket watch | dye #b0463c close real 0.9
+mouse | 0.35 | mice | real 0.05
+big mouse | 0.62 | large mouse, big rat, large rat, talking mouse | close real 0.7
+hedgehog | 0.35 | porcupine, badger, mole | real 0.14
+squirrel | 0.4 | chipmunk | real 0.25
+beaver | 0.45 | beavers, otter | real 0.35
+fox | 0.6 | vixen | real 0.5
+wolf | 0.8 | wolves, jackal, coyote, hyena | real 0.85
+bear | 0.85 | brown bear, grizzly | real 1.3
+polar bear | 0.9 | | real 1.5
+deer | 1.25 | stag, reindeer, elk, moose | real 1.6
+bat | 0.3 | bats | air real 0.25
+snake | 0.45 | cobra, viper, serpent, mamba | real 0.3
+snake tank | 1.09 | snakes in a tank, glass case with snakes, terrarium, vivarium, reptile case | close real 0.6
+frog | 0.35 | toad | real 0.08
+butterfly | 0.5 | butterflies, moth, dragonfly | air real 0.06
+caterpillar | 0.9 | caterpillar with a hookah, hookah, caterpillar on a mushroom | real 0.3
+fly | 0.35 | flies, housefly, bluebottle | air real 0.01
 flies round a plate | 1 | flies on a plate, flies round the food, plate with flies, flies over a plate | close
 giant fly | 1.2 | enormous fly, huge fly | close
-bee | 0.45 | bees, bumblebee, wasp, beehive, hive | air
-bees among flowers | 0.85 | swarm of bees, bees and flowers, bees at the flowers | close
-beetle | 0.4 | scarab, beetles, ladybird, ladybug, insect
-ant | 0.35 | ants
-spider | 0.5 | tarantula, spider web, cobweb, web
+bee | 0.45 | bees, bumblebee, wasp, beehive, hive | air real 0.015
+bees among flowers | 0.85 | swarm of bees, bees and flowers, bees at the flowers | close real 0.6
+beetle | 0.4 | scarab, beetles, insect | real 0.02
+ant | 0.35 | ants | real 0.01
+spider | 0.5 | tarantula, spider web, cobweb, web | real 0.04
 giant spider | 1.5 | enormous spider, huge spider, monstrous spider | dye #5e4750 close
-scorpion | 0.4
+scorpion | 0.4 | | real 0.05
 
 # Animals far from home
-elephant | 1.8 | elephants
-elephant pulling a tram | 1.75 | tram with an elephant, elephant and tram, herrie the elephant, elephant in harness | close
-lion | 0.95 | lions
-lioness | 0.85 | puma, cougar
-lion cub | 0.45 | cub, cubs
-rhino | 1.2 | rhinoceros
-giraffe | 2.2 | giraffes
-hippo | 0.9 | hippopotamus
-zebra | 1 | zebras
-leopard | 0.8 | cheetah, panther, jaguar
-tiger | 0.9 | tigers
-springbok | 0.85 | antelope, gazelle, impala, buck, kudu
-buffalo | 1.1 | bison, wildebeest
-water buffalo | 1.7 | asian buffalo, carabao | close
-baboon | 0.7 | monkey, ape, chimpanzee
-gorilla | 1.1 | orangutan
-camel | 1.3 | camels, dromedary
-kangaroo | 1 | wallaby
-crocodile | 0.42 | alligator
-lizard | 0.4 | gecko, chameleon, salamander
-tortoise | 0.45
-mammoth | 1.9 | mastodon
-penguin | 0.7 | penguins
-ostrich | 1.2 | emu
-flamingo | 0.9 | flamingos
+elephant | 1.8 | elephants | real 3.2
+elephant pulling a tram | 1.75 | tram with an elephant, elephant and tram, herrie the elephant, elephant in harness | close real 3.4
+lion | 0.95 | lions | real 1.25
+lioness | 0.85 | puma, cougar | real 1.05
+lion cub | 0.45 | cub, cubs | real 0.4
+rhino | 1.2 | rhinoceros | real 1.8
+giraffe | 2.2 | giraffes | real 5
+hippo | 0.9 | hippopotamus | real 1.6
+zebra | 1 | zebras | real 1.5
+leopard | 0.8 | cheetah, panther, jaguar | real 0.8
+tiger | 0.9 | tigers | real 1.05
+springbok | 0.85 | antelope, gazelle, impala, buck, kudu | real 0.95
+buffalo | 1.1 | bison, wildebeest | real 1.7
+water buffalo | 1.7 | asian buffalo, carabao | close real 1.8
+baboon | 0.7 | monkey, ape, chimpanzee | real 0.8
+gorilla | 1.1 | orangutan | real 1.6
+camel | 1.3 | camels, dromedary | real 2.3
+kangaroo | 1 | wallaby | real 1.6
+crocodile | 0.42 | alligator | real 0.4
+lizard | 0.4 | gecko, chameleon, salamander | real 0.1
+tortoise | 0.45 | | real 0.3
+mammoth | 1.9 | mastodon | real 3.4
+penguin | 0.7 | penguins | real 0.7
+ostrich | 1.2 | emu | real 2.2
+flamingo | 0.9 | flamingos | real 1.25
 
 # Birds
-bird | 0.4 | songbird, sparrow, robin, nightingale, mockingbird, hummingbird, kingfisher
-flying bird | 0.7 | swallow, falcon, hawk, seagull, albatross | air
-eagle | 0.8 | vulture, bird of prey | air
-dove | 0.6 | pigeon, peace | air
-raven | 0.5 | crow, blackbird, rook
-owl | 0.5 | owls
-parrot | 0.5 | macaw, budgie
-swan | 0.6 | swans, heron, stork | water
-nest | 0.3 | bird's nest, eggs
+bird | 0.4 | songbird, sparrow, robin, nightingale, mockingbird, hummingbird, kingfisher | real 0.15
+flying bird | 0.7 | swallow, falcon, hawk, seagull, albatross | air real 0.3
+eagle | 0.8 | vulture, bird of prey | air real 0.8
+dove | 0.6 | pigeon, peace | air real 0.2
+raven | 0.5 | crow, blackbird, rook | real 0.4
+owl | 0.5 | owls | real 0.4
+parrot | 0.5 | macaw, budgie | real 0.35
+swan | 0.6 | swans, heron, stork | water real 0.8
+nest | 0.3 | bird's nest, eggs | real 0.12
 
 # In the sea
 whale | 1.6 | sperm whale, moby dick, orca | water
 whale tail | 0.9 | whale's tail | water
-dolphin | 0.9 | dolphins, porpoise | water
-shark | 0.7 | great white shark, sharks, shark fin, fin | water
-fish | 0.5 | angelfish, goldfish, salmon, trout, cod, tuna | water
-marlin | 0.8 | swordfish, sailfish, pike | water
+dolphin | 0.9 | dolphins, porpoise | water real 1
+shark | 0.7 | great white shark, sharks, shark fin, fin | water real 0.9
+fish | 0.5 | angelfish, goldfish, salmon, trout, cod, tuna | water real 0.2
+marlin | 0.8 | swordfish, sailfish, pike | water real 1
 big fish | 1.6 | leaping fish, leaping marlin, great fish, giant fish | water dye #355f80 close
-octopus | 0.8 | kraken, squid, giant squid | water
-jellyfish | 0.7 |  | water lit
-turtle | 0.6 | sea turtle | water
-crab | 0.4 | crabs, lobster, crayfish
-seal | 0.6 | sea lion, walrus
-shell | 0.3 | seashell, ammonite, fossil
-starfish | 0.4 | sea star
+octopus | 0.8 | kraken, squid, giant squid | water real 0.8
+jellyfish | 0.7 | | water lit real 0.4
+turtle | 0.6 | sea turtle | water real 0.35
+crab | 0.4 | crabs, lobster, crayfish | real 0.1
+seal | 0.6 | sea lion, walrus | real 0.6
+shell | 0.3 | seashell, ammonite, fossil | real 0.1
+starfish | 0.4 | sea star | real 0.12
 
 # Long ago, and never at all
-tyrannosaurus | 1.9 | dinosaur, t-rex, raptor, dinosaurs, velociraptor
-long-necked dinosaur | 2.3 | brontosaurus, diplodocus, brachiosaurus
+tyrannosaurus | 1.9 | dinosaur, t-rex, raptor, dinosaurs, velociraptor | real 5
+long-necked dinosaur | 2.3 | brontosaurus, diplodocus, brachiosaurus | real 7
 pterodactyl | 0.9 | pterosaur | air
-dragon | 1.9 | dragons, wyvern
+dragon | 1.9 | dragons, wyvern | real 5
 flying dragon | 1.3 | dragon in flight, dragon in the air | air dye #a8322d close
-baby dragon | 0.5 | dragon hatchling, hatchling, young dragon, newborn dragon | dye #4f7f6a close
+baby dragon | 0.5 | dragon hatchling, hatchling, young dragon, newborn dragon | dye #4f7f6a close real 0.4
 sea serpent | 1.4 | loch ness monster, lake monster | water
 sea monster | 1.6 | leviathan, hydra, monster of the sea | water dye #3c6a74 close
 sandworm | 2.2 | worm of the desert, giant worm, sand worm, shai-hulud, worm in the sand | dye #c08a52
-griffin | 1.3 | gryphon
+griffin | 1.3 | gryphon | real 2.2
 unicorn | 1.2
 winged horse | 1.2 | pegasus | air
 winged horses | 2.1 | two winged horses, pair of winged horses, a white and a black winged horse
-centaur | 1.4 | faun
+centaur | 1.4 | faun | real 2.3
 minotaur | 1.4 | demon, devil, orc, satan
 mermaid | 1 | siren | water
 giant | 2.2 | ogre, troll, titan, cyclops, stone giant, golem
@@ -336,303 +337,331 @@ ghost | 0.9 | spirit, phantom, spook, ghosts | air lit
 skeleton | 1.05 | bones, bone | close
 grim reaper | 1.3 | death
 genie | 1.1 | djinn, jinn | air
-robot | 1.1 | android, machine man, cyborg, giant robot, mech
-alien | 0.8 | space invader, extraterrestrial
-snowman | 1
+robot | 1.1 | android, machine man, cyborg, giant robot, mech | real 1.7
+alien | 0.8 | space invader, extraterrestrial | real 1.4
+snowman | 1 | | real 1.5
 trojan horse | 2.8 | wooden horse, troy
 
 # War and weapons
-sword | 0.9 | blade, excalibur, longsword, katana, samurai sword
-sword in the stone | 1
-crossed swords | 0.8 | swords, duel, battle, sabre, sabres, cutlass, scimitar
-knife | 0.5 | carving knife, murder weapon, dagger
-floating dagger | 1.1 | dagger in the air, macbeth's dagger | air close
-bow and arrow | 0.9 | bow, archery, quiver, arrows
-arrow | 0.8 | black arrow
-spear | 1.2 | spears, lances, assegai, pikes
-club | 0.8 | wooden club, cudgel
-trident | 1.1 | poseidon
-battle axe | 0.8 | war axe
-axe | 0.7 | hatchet, chopping block
-shield | 0.7 | crusader shield, coat of arms
-knight's helmet | 0.6 | helmet, armour, armor, suit of armour
-greek helmet | 0.6 | roman helmet, spartan helmet
-viking helmet | 0.5 | horned helmet
-samurai helmet | 0.6
-flag | 1.3 | flags, banner, standard | dye #b0402f close
+sword | 0.9 | blade, excalibur, longsword, katana, samurai sword | real 1
+sword in the stone | 1 | | real 1.2
+crossed swords | 0.8 | swords, duel, battle, sabre, sabres, cutlass, scimitar | real 0.8
+knife | 0.5 | carving knife, murder weapon, dagger | real 0.3
+floating dagger | 1.1 | dagger in the air, macbeth's dagger | air close real 0.35
+bow and arrow | 0.9 | bow, archery, quiver, arrows | real 1.2
+arrow | 0.8 | black arrow | real 0.8
+spear | 1.2 | spears, lances, assegai, pikes | real 2
+club | 0.8 | wooden club, cudgel | real 0.7
+trident | 1.1 | poseidon | real 1.7
+battle axe | 0.8 | war axe | real 1
+axe | 0.7 | hatchet | real 0.8
+shield | 0.7 | crusader shield, coat of arms | real 0.8
+knight's helmet | 0.6 | helmet, armour, armor, suit of armour | real 0.35
+greek helmet | 0.6 | roman helmet, spartan helmet | real 0.35
+viking helmet | 0.5 | horned helmet | real 0.25
+samurai helmet | 0.6 | | real 0.35
+flag | 1.3 | flags, banner, standard | dye #b0402f close real 2
 bull flag | 1.6 | red bull flag, flag with a red bull, green flag with a red bull, red bull on a green field | dye #3f7048 close
-cannon | 0.7 | artillery, field gun, howitzer
-catapult | 1.4 | trebuchet, siege engine, siege
-tank | 1.5 | tanks, panzer
-rifle | 0.8 | gun, shotgun, musket, machine gun
-revolver | 0.4 | pistol, handgun
-bomb | 0.5 | explosive, dynamite, tnt, air raid, blitz
+cannon | 0.7 | artillery, field gun, howitzer | real 1
+catapult | 1.4 | trebuchet, siege engine, siege | real 2.5
+tank | 1.5 | tanks, panzer | real 2.6
+rifle | 0.8 | gun, shotgun, musket, machine gun | real 1.1
+revolver | 0.4 | pistol, handgun | real 0.15
+bomb | 0.5 | explosive, dynamite, tnt, air raid, blitz | real 0.3
 mushroom cloud | 3 | explosion, atomic bomb, nuclear explosion | far lit
-barbed wire | 0.6 | concentration camp, prison camp
-gas mask | 0.6
-steel helmet | 0.4 | soldier's helmet, army helmet
+barbed wire | 0.6 | concentration camp, prison camp | real 0.6
+gas mask | 0.6 | | real 0.25
+steel helmet | 0.4 | soldier's helmet, army helmet | real 0.18
 
 # In the house
-armchair | 0.7 | easy chair, rocking chair
-couch | 0.55 | sofa, settee, chesterfield
-chaise longue | 0.55 | daybed, divan, psychiatrist's couch
-bench | 0.55 | park bench, garden bench
-wooden chair | 0.75 | stool, table, chair, kitchen table
-throne | 1.1
-bed | 0.6 | bedroom
-cradle | 0.7 | crib, cot, baby in a cradle
-bookshelf | 1.1 | bookcase, shelf, books, pile of books
-fireplace | 1.1 | hearth, stove | lit
-coal scuttle | 0.42 | coal, coal bucket, bucket of coal, coal box, coals | close
-door | 1.35 | doorway, wooden door, prison door
-house door | 1.6 | front door, green door, black door
-door knocker | 0.6 | knocker
-window | 0.8 | windows | lit
-framed window | 1.65 | sash window, window frame, window with curtains, curtains | lit
-mirror | 1.5 | looking glass, tall mirror, standing mirror | close
+armchair | 0.7 | easy chair, rocking chair | real 1
+couch | 0.55 | sofa, settee, chesterfield | real 0.8
+chaise longue | 0.55 | daybed, divan, psychiatrist's couch | real 0.85
+bench | 0.55 | park bench, garden bench | real 0.8
+wooden chair | 0.75 | stool, table, chair, kitchen table | real 0.95
+throne | 1.1 | | real 1.7
+bed | 0.6 | bedroom | real 1
+cradle | 0.7 | crib, cot, baby in a cradle | real 0.7
+bookshelf | 1.1 | bookcase, shelf, books, pile of books | real 2
+fireplace | 1.1 | hearth, stove | lit real 1.3
+coal scuttle | 0.42 | coal, coal bucket, bucket of coal, coal box, coals | close real 0.4
+door | 1.35 | doorway, wooden door, prison door | real 2.1
+house door | 1.6 | front door, green door, black door | real 2.4
+door knocker | 0.6 | knocker | real 0.2
+window | 0.8 | windows | lit real 1.2
+framed window | 1.65 | sash window, window frame, window with curtains, curtains | lit real 2.6
+mirror | 1.5 | looking glass, tall mirror, standing mirror | close real 1.5
 lift | 2.2 | elevator, cage lift, lift cage | lit close
 glass wall | 1.8 | partition, glass partition, visiting room, prison visit | close
-folding screen | 1.5 | japanese screen, chinese screen
-painting | 0.8 | picture, landscape, landscape painting | close
-portrait of a man | 1.3 | portrait of a gentleman, portrait of a king | dye #2f3b46 close
-portrait of a woman | 1.3 | portrait, mona lisa, portrait of a lady | dye #a8453d close
-painting of a ship | 0.7 | ship painting, seascape
-easel | 1.35 | canvas, painter's easel, portrait on an easel | dye #3d5f7c close
-rolled canvas | 0.6 | roll of canvas, rolled painting, rolled-up painting, stolen painting | close
+folding screen | 1.5 | japanese screen, chinese screen | real 1.8
+painting | 0.8 | picture, landscape, landscape painting | close real 0.7
+portrait of a man | 1.3 | portrait of a gentleman, portrait of a king | dye #2f3b46 close real 0.9
+portrait of a woman | 1.3 | portrait, mona lisa, portrait of a lady | dye #a8453d close real 0.9
+painting of a ship | 0.7 | ship painting, seascape | real 0.7
+easel | 1.35 | canvas, painter's easel, portrait on an easel | dye #3d5f7c close real 1.8
+rolled canvas | 0.6 | roll of canvas, rolled painting, rolled-up painting, stolen painting | close real 0.3
 dust sheet | 1.1 | sheet, cloth, sheet over something
-covered easel | 1.3 | covered painting, hidden painting | dye #6d5a86 close
-clock | 0.5 | alarm clock, cuckoo clock, wall clock, pocket watch, watch
-hourglass | 0.5 | time, sand clock
-candle | 0.5 | candles, candlelight, chandelier | lit
-candlestick | 0.6 | candelabra, silver candlestick, three candles | lit close
-lantern | 0.6 | storm lantern | lit
-oil lamp | 0.5 | paraffin lamp, kerosene lamp, reading lamp | lit dye #4f7f76 close
-paper lantern | 0.7 | chinese lantern, lanterns | air lit
-light bulb | 0.6 | idea, bulb, lamp, table lamp | lit
-street lamp | 1.7 | street light, lamppost, lamp post, gaslight | lit
-neon sign | 1.6 | neon, neon lights | lit close
+covered easel | 1.3 | covered painting, hidden painting | dye #6d5a86 close real 1.8
+clock | 0.5 | alarm clock, cuckoo clock, wall clock, pocket watch, watch | real 0.3
+hourglass | 0.5 | time, sand clock | real 0.22
+candle | 0.5 | candles, candlelight, chandelier | lit real 0.42
+candlestick | 0.6 | candelabra, silver candlestick, three candles | lit close real 0.3
+lantern | 0.6 | storm lantern | lit real 0.35
+oil lamp | 0.5 | paraffin lamp, kerosene lamp, reading lamp | lit dye #4f7f76 close real 0.4
+paper lantern | 0.7 | chinese lantern, lanterns | air lit real 0.35
+light bulb | 0.6 | idea, bulb, lamp, table lamp | lit real 0.12
+street lamp | 1.7 | street light, lamppost, lamp post, gaslight | lit real 3.5
+neon sign | 1.6 | neon, neon lights | lit close real 2.6
 searchlight | 1.4 | search light, spotlight | lit close
-torch | 0.8 | flashlight | lit
-magic lamp | 0.5 | aladdin's lamp
-umbrella | 0.8 | parasol
-ladder | 1.3
-leaning ladder | 1.7 | ladder against a wall, ladder against the wall | close
-barrel | 0.6 | keg, cask, barrels, wine cellar
-wash tub | 0.65 | washtub, tub, washboard, laundry
+torch | 0.8 | flashlight | lit real 0.6
+magic lamp | 0.5 | aladdin's lamp | real 0.15
+umbrella | 0.8 | parasol | real 0.9
+ladder | 1.3 | | real 2
+leaning ladder | 1.7 | ladder against a wall, ladder against the wall | close real 3
+barrel | 0.6 | keg, cask, barrels, wine cellar | real 0.9
+wash tub | 0.65 | washtub, tub, washboard, laundry | real 0.6
 hanging tub | 1.9 | kneading tub, tub under the roof, tub hung from beams, tub on ropes | close
-bath | 0.62 | bathtub, bathroom, shower, claw-foot bath | dye #efe7d6 close
-boiler | 1.2 | iron boiler, steam boiler, rusty boiler | close
-sack | 0.6 | grain sack, flour sack
+bath | 0.62 | bathtub, bathroom, shower, claw-foot bath | dye #efe7d6 close real 0.7
+boiler | 1.2 | iron boiler, steam boiler, rusty boiler | close real 1.8
+sack | 0.6 | grain sack, flour sack | real 0.7
 black blocks | 1.2 | blocks, pile of blocks, bricks, reactor, nuclear reactor
-safe | 0.8 | strongbox, bank safe
-broom | 0.9 | broomstick
-sewing machine | 0.5 | sewing, tailor's machine, needle and thread, needle, thread
-scissors | 0.5
-spinning wheel | 0.9 | wool, yarn, knitting
-loom | 1.5 | weaving, tapestry
-telephone | 0.4 | phone, smartphone, mobile phone, cell phone
-typewriter | 0.45 | typing
-radio | 0.45 | wireless
-television | 0.6 | tv | lit
+safe | 0.8 | strongbox, bank safe | real 0.9
+broom | 0.9 | broomstick | real 1.3
+sewing machine | 0.5 | sewing, tailor's machine, needle and thread, needle, thread | real 0.3
+scissors | 0.5 | | real 0.2
+spinning wheel | 0.9 | wool, yarn, knitting | real 1.1
+loom | 1.5 | weaving, tapestry | real 1.9
+telephone | 0.4 | phone, smartphone, mobile phone, cell phone | real 0.2
+typewriter | 0.45 | typing | real 0.2
+radio | 0.45 | wireless | real 0.3
+television | 0.6 | tv | lit real 0.5
 wall screen | 1.8 | telescreen, big screen, big brother on a screen, face on a screen | close
-computer | 0.5 | pc, screen, laptop | lit
-suitcase | 0.6 | luggage, briefcase, bag
-rat trap | 0.25 | mousetrap, mouse trap | close
-handbag | 0.45 | purse
-backpack | 0.6 | rucksack, hiking, school bag, satchel
-postbox | 1 | mailbox, letterbox, post
-signpost | 1.3 | road sign, crossroads, sign
-bird cage | 0.8 | birdcage, cage, prison, jail
-empty bird cage | 0.8 | empty cage, open bird cage, open cage | close
+computer | 0.5 | pc, screen, laptop | lit real 0.45
+suitcase | 0.6 | luggage, briefcase, bag | real 0.5
+rat trap | 0.25 | mousetrap, mouse trap | close real 0.06
+handbag | 0.45 | purse | real 0.28
+backpack | 0.6 | rucksack, hiking, school bag, satchel | real 0.5
+postbox | 1 | mailbox, letterbox, post | real 1.5
+signpost | 1.3 | road sign, crossroads, sign | real 2.3
+bird cage | 0.8 | birdcage, cage, prison, jail | real 0.6
+empty bird cage | 0.8 | empty cage, open bird cage, open cage | close real 0.6
 
 # In the kitchen
-teapot | 0.45 | kettle, tea
-samovar | 0.6 | tea urn, russian tea urn | close
-cup | 0.45 | coffee, tea cup, teacup, mug
-smashed cups | 0.3 | broken cups, broken china, smashed china, broken crockery, broken cup, shards | close
-cooking pot | 0.45 | pot, pan, saucepan, soup
-cauldron | 0.8 | witch's pot, witches brew, cauldron of soup | dye #7f9c43 close
-knife and fork | 0.6 | cutlery, fork, restaurant
-chef's hat | 0.5 | cook's hat, cookery
-wine | 0.7 | wine bottle, bottle, wine glass, glass
-beer | 0.5 | ale, tankard, pub
-vase | 0.6 | amphora, greek vase, urn, jug, pitcher
-goblet | 0.5 | grail, chalice, holy grail
-bread | 0.4 | loaf, baguette, croissant, pastry
-roast goose | 0.4 | roast chicken, roast turkey, turkey, roast, ham, roast beef
-cheese | 0.35
-easter egg | 0.4 | easter, painted egg
-egg | 0.4 | plain egg, white egg, hen's egg, boiled egg
-blue stone | 0.55 | dragon egg, dragon stone, polished stone, oval stone, precious stone | dye #3d5f8c close
+teapot | 0.45 | kettle, tea | real 0.18
+samovar | 0.6 | tea urn, russian tea urn | close real 0.5
+cup | 0.45 | coffee, tea cup, teacup, mug | real 0.09
+smashed cups | 0.3 | broken cups, broken china, smashed china, broken crockery, broken cup, shards | close real 0.1
+cooking pot | 0.45 | pot, pan, saucepan, soup | real 0.25
+cauldron | 0.8 | witch's pot, witches brew, cauldron of soup | dye #7f9c43 close real 0.7
+knife and fork | 0.6 | cutlery, fork, restaurant | real 0.22
+chef's hat | 0.5 | cook's hat, cookery | real 0.25
+wine | 0.7 | wine bottle, bottle, wine glass, glass | real 0.32
+beer | 0.5 | ale, tankard, pub | real 0.18
+vase | 0.6 | amphora, greek vase, urn, jug, pitcher | real 0.62
+goblet | 0.5 | grail, chalice, holy grail | real 0.18
+bread | 0.4 | loaf, baguette, croissant, pastry | real 0.12
+roast goose | 0.4 | roast chicken, roast turkey, turkey, roast, ham, roast beef | real 0.18
+cheese | 0.35 | | real 0.1
+easter egg | 0.4 | easter, painted egg | real 0.08
+egg | 0.4 | plain egg, white egg, hen's egg, boiled egg | real 0.06
+blue stone | 0.55 | dragon egg, dragon stone, polished stone, oval stone, precious stone | dye #3d5f8c close real 0.3
 humpty dumpty | 1.4 | egg on a wall | dye #3d6f8e close
-pizza | 0.45
-noodles | 0.5 | ramen, pasta, rice, bowl
-hamburger | 0.45 | burger, fast food
-cake | 0.6 | birthday cake, birthday, cupcake, muffin, pie, tart, wedding cake | lit
-cake with spiders | 1.09 | miss havisham's cake, rotten wedding cake, old wedding cake, cake with cobwebs, bride-cake | dye #e2d2a8 close
-ice cream | 0.5
-sweets | 0.4 | candy, sweet, chocolate, chocolate bar
-apple | 0.4 | apples, pear, pears
-orange | 0.4 | citrus, grapefruit, lemon, lemons
-banana | 0.45 | bananas
-grapes | 0.5 | grape, vineyard
-fruit | 0.5 | fruit bowl, still life, watermelon, melon, cherries, cherry, berries
-pumpkin | 0.5 | squash
-jack-o'-lantern | 0.5 | halloween, halloween pumpkin | lit
-carrot | 0.45 | carrots, vegetables
-cabbages | 0.35 | row of cabbages, cabbage patch, vegetable bed, vegetable garden, lettuce, cabbage | dye #6d9a5b close
-tomato | 0.3 | tomatoes
-honey jar | 0.45 | honey, jar of honey, honey pot, jam jar
+pizza | 0.45 | | real 0.3
+noodles | 0.5 | ramen, pasta, rice, bowl | real 0.15
+hamburger | 0.45 | burger, fast food | real 0.1
+cake | 0.6 | birthday cake, birthday, cupcake, muffin, pie, tart, wedding cake | lit real 0.25
+cake with spiders | 1.09 | miss havisham's cake, rotten wedding cake, old wedding cake, cake with cobwebs, bride-cake | dye #e2d2a8 close real 0.6
+ice cream | 0.5 | | real 0.18
+sweets | 0.4 | candy, sweet, chocolate, chocolate bar | real 0.06
+apple | 0.4 | apples, pear, pears | real 0.08
+orange | 0.4 | citrus, grapefruit, lemon, lemons | real 0.08
+banana | 0.45 | bananas | real 0.15
+grapes | 0.5 | grape, vineyard | real 0.2
+fruit | 0.5 | fruit bowl, still life, watermelon, melon, cherries, cherry, berries | real 0.2
+pumpkin | 0.5 | squash | real 0.3
+jack-o'-lantern | 0.5 | halloween, halloween pumpkin | lit real 0.3
+carrot | 0.45 | carrots, vegetables | real 0.2
+cabbages | 0.35 | row of cabbages, cabbage patch, vegetable bed, vegetable garden, lettuce, cabbage | dye #6d9a5b close real 0.25
+tomato | 0.3 | tomatoes | real 0.08
+honey jar | 0.45 | honey, jar of honey, honey pot, jam jar | real 0.12
 
 # To wear
-crown | 0.5 | king's crown, royalty, tiara
-top hat | 0.35
-cowboy hat | 0.28 | hat, fedora
-witch's hat | 0.6 | wizard's hat, wizard hat
-pirate hat | 0.5 | tricorn
-jester's hat | 0.6 | fool's cap, jester
-dress | 0.9 | ball gown, gown, wedding dress, wedding
+crown | 0.5 | king's crown, royalty, tiara | real 0.15
+top hat | 0.35 | | real 0.15
+cowboy hat | 0.28 | hat, fedora | real 0.15
+witch's hat | 0.6 | wizard's hat, wizard hat | real 0.35
+pirate hat | 0.5 | tricorn | real 0.2
+jester's hat | 0.6 | fool's cap, jester | real 0.3
+dress | 0.9 | ball gown, gown, wedding dress, wedding | real 1.3
 baby clothes | 0.9 | children's clothes
-kimono | 0.8
-coat | 0.9 | jacket, overcoat, shirt
-washing line | 1.2 | drying washing, clothes line, washing, laundry line | close
+kimono | 0.8 | | real 1.4
+coat | 0.9 | jacket, overcoat, shirt | real 1.2
+washing line | 1.2 | drying washing, clothes line, washing, laundry line | close real 1.9
 lion skin | 1.1 | lion's skin, animal skin, fur, pelt, hide, fur rug | close
-boot | 0.5 | boots, cowboy boots
-shoe | 0.3 | glass slipper, high heel, slipper, running shoe, shoes
-man's shoe | 0.22 | men's shoe, old shoe, leather shoe
-sandals | 0.4 | sandal
-ballet shoes | 0.6 | ballet, dance
-spectacles | 0.2 | glasses, eyeglasses
-ring | 0.5 | engagement ring, wedding ring, necklace, pendant, amulet
-gold ring | 0.35 | one ring | lit
+boot | 0.5 | boots, cowboy boots | real 0.35
+shoe | 0.3 | glass slipper, high heel, slipper, running shoe, shoes | real 0.12
+man's shoe | 0.22 | men's shoe, old shoe, leather shoe | real 0.11
+sandals | 0.4 | sandal | real 0.08
+ballet shoes | 0.6 | ballet, dance | real 0.24
+spectacles | 0.2 | glasses, eyeglasses | real 0.06
+ring | 0.5 | engagement ring, wedding ring, necklace, pendant, amulet | real 0.03
+gold ring | 0.35 | one ring | lit real 0.02
 
 # Books, letters, keys and treasure
-book | 0.6 | diary, secret diary
-open book | 0.5 | poem, poetry, story, bible
-spell book | 0.6 | book of spells, grimoire | lit
-scroll | 0.7 | parchment, manuscript, papyrus
+book | 0.6 | diary, secret diary | real 0.24
+open book | 0.5 | poem, poetry, story, bible | real 0.12
+spell book | 0.6 | book of spells, grimoire | lit real 0.35
+scroll | 0.7 | parchment, manuscript, papyrus | real 0.35
 chinese scroll | 1.6 | chinese painting, hanging scroll, ink painting, chinese landscape, scroll painting | close
-letter | 0.4 | envelope, mail, love letter
-stack of letters | 0.45 | letters, bundle of letters, pile of letters, love letters, loose letters, envelopes | close
-heap of letters | 0.8 | mountain of letters, heap of envelopes, sacks of mail | close
-quill | 0.7 | ink, inkwell, pen, fountain pen, feather
-pencil | 0.6 | pencils
-newspaper | 0.5 | news
+letter | 0.4 | envelope, mail, love letter | real 0.12
+stack of letters | 0.45 | letters, bundle of letters, pile of letters, love letters, loose letters, envelopes | close real 0.12
+heap of letters | 0.8 | mountain of letters, heap of envelopes, sacks of mail | close real 0.4
+quill | 0.7 | ink, inkwell, pen, fountain pen, feather | real 0.25
+pencil | 0.6 | pencils | real 0.18
+newspaper | 0.5 | news | real 0.4
 newspaper cartoon | 1.3 | cartoon, political cartoon, caricature, comic drawing, drawing on an easel | close
-newspapers | 0.45 | bundle of newspapers, stack of newspapers, pile of newspapers | close
-printing press | 1.5 | press, printer, gutenberg
-map | 0.6 | atlas, world map
-treasure map | 0.6
-globe | 0.7
-compass | 0.6 | north, sextant, navigation
-spyglass | 0.4
-key | 0.6 | keys, skeleton key, padlock, lock
-treasure chest | 0.7 | treasure, chest of gold, chest, trunk | lit
-coins | 0.6 | coin, money, fortune, gold, gold bars, treasure hoard, money bag, loot
-diamond | 0.5 | jewel, gem, gemstone, jewels, emerald, ruby | lit
-gift | 0.5 | present, presents
+newspapers | 0.45 | bundle of newspapers, stack of newspapers, pile of newspapers | close real 0.25
+printing press | 1.5 | press, printer, gutenberg | real 2
+map | 0.6 | atlas, world map | real 0.4
+treasure map | 0.6 | | real 0.35
+globe | 0.7 | | real 0.45
+compass | 0.6 | north, sextant, navigation | real 0.1
+spyglass | 0.4 | | real 0.15
+key | 0.6 | keys, skeleton key, padlock, lock | real 0.1
+treasure chest | 0.7 | treasure, chest of gold, chest, trunk | lit real 0.6
+coins | 0.6 | coin, money, fortune, gold, gold bars, treasure hoard, money bag, loot | real 0.1
+diamond | 0.5 | jewel, gem, gemstone, jewels, emerald, ruby | lit real 0.04
+gift | 0.5 | present, presents | real 0.25
 
 # Music, theatre and art
-violin | 0.8 | fiddle, viola
-cello | 1 | double bass, contrabass
-guitar | 0.9 | banjo, ukulele
-harp | 1.1 | lyre
-piano | 1 | grand piano, organ, church organ
-accordion | 0.45
-trumpet | 0.45 | trombone, bugle, french horn, horn, tuba, flute, saxophone, jazz
-bagpipes | 0.8 | scotland
-drum | 0.6 | drums
-african drum | 0.7 | djembe
-bell | 0.6 | bells, church bell, gong
-old school bell | 0.5 | school bell, handbell, hand bell | close
-microphone | 0.8 | singer, singing
+violin | 0.8 | fiddle, viola | real 0.6
+cello | 1 | double bass, contrabass | real 1.2
+guitar | 0.9 | banjo, ukulele | real 1
+harp | 1.1 | lyre | real 1.7
+piano | 1 | grand piano, organ, church organ | real 1.3
+accordion | 0.45 | | real 0.35
+trumpet | 0.45 | trombone, bugle, french horn, horn, tuba, flute, saxophone, jazz | real 0.2
+bagpipes | 0.8 | scotland | real 0.7
+drum | 0.6 | drums | real 0.4
+african drum | 0.7 | djembe | real 0.6
+bell | 0.6 | bells, church bell, gong | real 0.35
+old school bell | 0.5 | school bell, handbell, hand bell | close real 0.25
+microphone | 0.8 | singer, singing | real 0.3
 music | 0.7 | notes, song, musical notes | air
-theatre masks | 0.7 | masks, drama, comedy, mask, masquerade, carnival mask
-african mask | 0.8 | tribal mask
+theatre masks | 0.7 | masks, drama, comedy, mask, masquerade, carnival mask | real 0.3
+african mask | 0.8 | tribal mask | real 0.5
 stage curtain | 2.2 | stage, curtain | dye #a8322d close
-puppet | 0.8 | marionette, pinocchio
-film camera | 0.9 | cinema, movie, film
-camera | 0.45 | photograph
-palette | 0.6 | paint, painter's palette, art, paintbrush, brush
+puppet | 0.8 | marionette, pinocchio | real 0.6
+film camera | 0.9 | cinema, movie, film | real 1.5
+camera | 0.45 | photograph | real 0.12
+palette | 0.6 | paint, painter's palette, art, paintbrush, brush | real 0.35
 
 # Tools and work
-hammer | 0.6 | nails, toolbox, tools, thor's hammer, mjolnir, spanner, wrench
-saw | 0.6 | carpenter's saw
-pickaxe | 0.7 | pick, mining
-spade | 0.8 | shovel, digging
-garden fork | 1 | pitchfork, hayfork, hay fork
-scythe | 1.2 | sickle
-watering can | 0.4 | garden, gardening
-anvil | 0.6 | forge, blacksmith's anvil
+hammer | 0.6 | nails, toolbox, tools, thor's hammer, mjolnir, spanner, wrench | real 0.3
+saw | 0.6 | carpenter's saw | real 0.5
+pickaxe | 0.7 | pick, mining | real 0.9
+spade | 0.8 | shovel, digging | real 1.05
+garden fork | 1 | pitchfork, hayfork, hay fork | real 1
+scythe | 1.2 | sickle | real 1.7
+watering can | 0.4 | garden, gardening | real 0.35
+anvil | 0.6 | forge, blacksmith's anvil | real 0.7
 furnace | 1.4 | blast furnace, molten iron, foundry, smelter | lit close
-fishing rod | 0.9 | angling, fishing
-cogs | 0.7 | gears, clockwork, machine, engine, cog, gear
-horseshoe | 0.4 | luck, saddle
+fishing rod | 0.9 | angling, fishing | real 1.6
+cogs | 0.7 | gears, clockwork, machine, engine, cog, gear | real 0.5
+horseshoe | 0.4 | luck, saddle | real 0.14
 
 # Learning, science and medicine
-microscope | 0.7 | laboratory, biology
-x-ray machine | 1.4 | x-ray, x ray machine
-telescope | 1.2 | astronomy, observatory
-flask | 0.6 | chemistry, experiment, test tubes, laboratory glass
-lever box | 0.8 | experiment box, skinner box, box with a lever, switch box | close
-potion | 0.5 | magic potion, elixir | lit
-poison | 0.5 | poison bottle
+microscope | 0.7 | laboratory, biology | real 0.4
+x-ray machine | 1.4 | x-ray, x ray machine | real 2.1
+telescope | 1.2 | astronomy, observatory | real 1.5
+flask | 0.6 | chemistry, experiment, test tubes, laboratory glass | real 0.2
+lever box | 0.8 | experiment box, skinner box, box with a lever, switch box | close real 0.25
+potion | 0.5 | magic potion, elixir | lit real 0.18
+poison | 0.5 | poison bottle | real 0.18
 atom | 0.8 | physics, atoms, quantum, molecule, molecules | lit
 dna | 1 | genes, genetics, evolution
-brain | 0.7 | mind, psychology, thinking
+brain | 0.7 | mind, psychology, thinking | real 0.15
 heart | 0.6 | love, romance, hearts, human heart
 broken heart | 0.6 | heartbreak
 eye | 0.6 | big brother, eyes, watching eye | lit
 hand | 0.6 | hands, palm of a hand
-skull | 0.6 | skulls, hamlet
-syringe | 0.6 | injection, vaccine, doctor's bag, stethoscope
-pills | 0.4 | medicine, pill, drugs, first aid kit, first aid
+skull | 0.6 | skulls, hamlet | real 0.18
+syringe | 0.6 | injection, vaccine, doctor's bag, stethoscope | real 0.15
+pills | 0.4 | medicine, pill, drugs, first aid kit, first aid | real 0.08
 satellite dish | 1.7 | radar
-graduation cap | 0.5 | student, education, mortarboard, mathematics
+graduation cap | 0.5 | student, education, mortarboard, mathematics | real 0.15
 
 # Crime, law and politics
-magnifying glass | 0.6 | clue, detective, mystery, investigation
+magnifying glass | 0.6 | clue, detective, mystery, investigation | real 0.2
 fingerprint | 0.7 | evidence
-handcuffs | 0.35 | arrest, chains, chain, slavery, shackles
-pipe | 0.28 | sherlock's pipe, tobacco
-gallows | 1.8 | noose, hanging
-scaffold | 1.9 | platform with steps, executioner's platform, platform with a post, pillory | close
-lead pipe | 0.4
-guillotine | 1.9 | french revolution, execution
-scales | 0.8 | justice, law, balance, gavel, judge's hammer, trial
+handcuffs | 0.35 | arrest, chains, chain, slavery, shackles | real 0.25
+pipe | 0.28 | sherlock's pipe, tobacco | real 0.06
+gallows | 1.8 | noose, hanging | real 3.4
+scaffold | 1.9 | platform with steps, executioner's platform, platform with a post, pillory | close real 3.4
+lead pipe | 0.4 | | real 0.3
+guillotine | 1.9 | french revolution, execution | real 3.4
+scales | 0.8 | justice, law, balance, gavel, judge's hammer, trial | real 0.45
 
 # Faith, magic and death
-cross | 1 | crucifix, wooden cross, rosary
+cross | 1 | crucifix, wooden cross, rosary | real 1.6
 angel wings | 1 | wings, angel, heaven | lit
-menorah | 0.8 | hanukkah, jewish candlestick | lit
+menorah | 0.8 | hanukkah, jewish candlestick | lit real 0.5
 yin and yang | 0.7 | balance of nature, tao, zen
 peace sign | 0.7 | peace symbol
 smiley face | 0.7 | smiley, smile
 eye of horus | 0.6 | hieroglyphs, hieroglyph, ancient egypt, ankh
-sarcophagus | 1.1 | mummy, mummies
+sarcophagus | 1.1 | mummy, mummies | real 1.9
 pharaoh | 0.9 | tutankhamun, pharaoh's mask
 totem pole | 2.3 | totem
-crystal ball | 0.5 | fortune teller, prophecy | lit
-magic wand | 0.7 | wand, magic | lit
-wizard's staff | 1.3 | staff
-coffin | 1.2 | casket, funeral
-coffin on trestles | 0.9 | lying coffin, bier, coffin with flowers, closed coffin | dye #7a4a30 close
+crystal ball | 0.5 | fortune teller, prophecy | lit real 0.22
+magic wand | 0.7 | wand, magic | lit real 0.35
+wizard's staff | 1.3 | staff | real 1.8
+coffin | 1.2 | casket, funeral | real 1.9
+coffin on trestles | 0.9 | lying coffin, bier, coffin with flowers, closed coffin | dye #7a4a30 close real 1.15
 
 # Games and sport
-chess knight | 0.7 | chess, knight piece, chess king, king piece, checkmate, pawn, chess piece
-dice | 0.5 | die, gambling, chance
-roulette wheel | 0.45 | roulette, casino
-gaming table | 0.75 | roulette table, casino table | dye #2f6b4c close
-playing cards | 0.6 | cards, poker, card game
-teddy bear | 0.6 | teddy, toy bear
-doll | 0.6 | russian doll, matryoshka, dolls
-football | 0.3 | soccer, soccer ball, ball, rugby, rugby ball, american football
-cricket bat | 0.7 | cricket game, baseball, baseball bat
-tennis racket | 0.7 | tennis, racket
+chess knight | 0.7 | chess, knight piece, chess king, king piece, checkmate, pawn, chess piece | real 0.1
+dice | 0.5 | die, gambling, chance | real 0.03
+roulette wheel | 0.45 | roulette, casino | real 0.25
+gaming table | 0.75 | roulette table, casino table | dye #2f6b4c close real 0.9
+playing cards | 0.6 | cards, poker, card game | real 0.1
+teddy bear | 0.6 | teddy, toy bear | real 0.35
+doll | 0.6 | russian doll, matryoshka, dolls | real 0.35
+football | 0.3 | soccer, soccer ball, ball, rugby, rugby ball, american football | real 0.22
+cricket bat | 0.7 | cricket game, baseball, baseball bat | real 0.85
+tennis racket | 0.7 | tennis, racket | real 0.68
 golf | 1.2 | golf course
-boxing gloves | 0.5 | boxing, boxing glove
-skis | 1.1 | skiing, ski
-ice skates | 0.5 | ice skating, skate
-trophy | 0.7 | cup of victory, prize, champion, medal, medals
-target | 0.9 | bullseye, aim
-diving helmet | 0.7 | diver, deep-sea diver
+boxing gloves | 0.5 | boxing, boxing glove | real 0.28
+skis | 1.1 | skiing, ski | real 1.7
+ice skates | 0.5 | ice skating, skate | real 0.25
+trophy | 0.7 | cup of victory, prize, champion, medal, medals | real 0.4
+target | 0.9 | bullseye, aim | real 1.2
+diving helmet | 0.7 | diver, deep-sea diver | real 0.45
+
+# What the first wave of the best loved books asked for
+flaming goblet | 0.6 | goblet of fire, burning goblet, cup of blue flames | lit close real 1.15
+dragon behind a fence | 2.1 | fenced dragon, dragon in a pen, chained dragon | lit close real 9
+six pints | 0.4 | pints of beer, tray of beer, pints | close real 0.26
+pair of boots | 0.4 | leather boots, riding boots, high boots, army boots | close real 0.42
+tiger in the entrance | 1.4 | tiger at the mouth of the cave, tiger stuck in the entrance | close real 2.3
+black panther | 0.8 | bagheera | real 0.8
+wolf cubs | 0.5 | wolf pups | close real 0.42
+bulldog | 0.6 | mastiff, guard dog | real 0.5
+field kitchen | 1.5 | army kitchen, stove on wheels, goulash cannon | lit close real 2.2
+coffin in a crater | 0.8 | open coffin, splintered coffin, coffin thrown up | close real 0.95
+shell burst | 1.8 | bombardment, blast | lit close real 3.4
+boat house | 2 | house in a boat, houseboat, ark, barge on the beach | lit close real 5.5
+rats | 0.3 | rat | close real 0.24
+chopping block | 0.5 | firewood, stump, woodpile, chopped wood | close real 0.6
+little green things | 0.3 | bag of crystals, magic crystals, bag of magic, green crystals | lit close real 0.24
+grasshopper | 0.6 | locust, cricket, grasshoppers | close real 0.95
+centipede | 0.6 | millipede | close real 0.9
+ladybird | 0.6 | ladybug, ladybirds | close real 0.75
+monkeys | 1.6 | troop of monkeys, langurs, monkeys in a tree | air close real 3.6
+monkeys with a boy | 1.6 | boy among the monkeys, boy stolen by monkeys | air close real 3.6
+falling kite | 1.5 | cut kite, kite that comes down, lost kite | close real 2.7
+pomegranate tree | 1.8 | pomegranate, pomegranates, tree with red fruit | close real 4
+clay animals | 0.3 | clay figures, clay toys, clay dolls | close real 0.3
+dead zebra | 0.8 | prey, carcass, dead antelope | close real 0.72
+great python | 0.8 | python, kaa, boa, anaconda, boa constrictor | close real 1.2
+crate of bottles | 0.5 | bottles, empty bottles, case of wine | close real 0.42

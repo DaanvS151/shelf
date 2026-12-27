@@ -1009,6 +1009,17 @@ const cave: Place = {
     };
   },
 };
+/** The same without anything that shines: where animals live, or people of long ago. */
+const den: Place = {
+  ...cave,
+  when: 'inside a plain cave of bare rock, closed all round: the den of wolves or a bear, a shelter from the rain, people of the stone age, a hermit (The Jungle Book); for a mine or a dragon with crystals take "cave"',
+  make: (making) => {
+    const made = cave.make(making);
+    // The far end is closed: whoever wants to come in has to come past the front.
+    return { ...made, layers: made.layers.map((l, n) => ({ ...l, cards: (n ? l.cards : l.cards.slice(0, 1).map((c) => ({ ...c, tone: { top: '#2a2028', low: '#43313a', high: 0.8 } }))).filter((c) => !/^(gems|glow)/.test(c.part ?? '')) })), fire: { at: [0.1, 0.7, 0.1], colour: '#ffd9a0', much: 1.1 } };
+  },
+};
+
 
 const underwater: Place = {
   when: 'under the sea: a reef, mermaids, a submarine, the sea floor',
@@ -1149,5 +1160,5 @@ export const outside = (place: Place): Place => place.inside ? place : {
   },
 };
 
-const ALL: Record<string, Place> = { sea, forest, coast, river, wood, jungle, mountains, desert, savanna, karoo, farm, 'cape farm': capeFarm, garden, snowfield, island, cave, underwater, moor, 'ship’s deck': deck, 'open sea': openSea, 'sea of long ago': oldSea, veld, 'old veld': oldVeld };
+const ALL: Record<string, Place> = { sea, forest, coast, river, wood, jungle, mountains, desert, savanna, karoo, farm, 'cape farm': capeFarm, garden, snowfield, island, cave, den, underwater, moor, 'ship’s deck': deck, 'open sea': openSea, 'sea of long ago': oldSea, veld, 'old veld': oldVeld };
 export const NATURE = Object.fromEntries(Object.entries(ALL).map(([name, place]) => [name, outside(place)]));

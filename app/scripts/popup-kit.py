@@ -189,8 +189,9 @@ def main(out: Path, only: set[str]) -> None:
         where = next((w for w in more.split() if w in ("air", "water", "far")), None)
         dye = next((w for w in more.split() if w.startswith("#")), None)
         said = {"also": others, "where": where, "lit": "lit" in more.split(), "close": "close" in more.split()}
+        real = more.split()[more.split().index("real") + 1] if "real" in more.split() else None
         drawing = here / "popup-things" / f"{word.replace(' ', '-').replace(chr(39), '')}.svg"
-        kit[word] = {"high": float(high), **{k: v for k, v in said.items() if v}, **art(painted(drawing.read_text()), dye)}
+        kit[word] = {"high": float(high), **({"real": float(real)} if real else {}), **{k: v for k, v in said.items() if v}, **art(painted(drawing.read_text()), dye)}
     if twice:
         raise SystemExit("Words that were there already: " + ", ".join(twice))
     out.write_text(json.dumps(kit, separators=(",", ":"), ensure_ascii=False) + "\n")

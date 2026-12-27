@@ -53,6 +53,8 @@ export const KINDS: Record<string, Kind> = {
   'young man': { age: 'grown', high: 0.98, wears: ['jersey', 'waistcoat', 'shirt', 'braces'], looks: [HIS_HAIR, ['', '', 'thin']], also: ['lad', 'youth', 'student', 'boyfriend', 'suitor', 'apprentice', 'brother'] },
   'teenage boy': { age: 'teen', wears: ['jersey', 'braces', 'shirt', 'waistcoat'], looks: [['short hair', 'tousled hair', 'curls', 'parted hair']], also: ['teenager', 'schoolboy', 'cabin boy', 'student', 'stowaway'] },
   boy: { age: 'child', wears: ['jersey', 'braces', 'shirt', 'waistcoat'], looks: [['short hair', 'tousled hair', 'curls', 'parted hair'], ['', '', 'cap', 'glasses']], also: ['son', 'child', 'kid', 'young boy', 'pupil', 'runaway child', 'runaway', 'orphan', 'lost child', 'little boy', 'brother'] },
+  /** Can only just walk: small, and most of it head. */
+  toddler: { age: 'child', high: 0.7, build: { head: 1.22 }, wears: ['shirt', 'jersey'], looks: [['short hair', 'tousled hair', 'curls']], also: ['small child', 'little child', 'infant', 'baby boy'] },
   woman: { age: 'grown', her: true, wears: ['dress', 'blouse', 'coat', 'long dress'], looks: [HER_HAIR, ['', '', '', 'glasses', 'stout', 'scarf']], also: ['mother', 'mom', 'mum', 'wife', 'lady friend', 'aunt', 'girlfriend', 'widow', 'heroine', 'parent', 'lady’s companion'] },
   'young woman': { age: 'grown', her: true, high: 0.98, wears: ['dress', 'blouse', 'long dress'], looks: [HER_HAIR], also: ['sister', 'fiancée'] },
   bride: { age: 'grown', her: true, high: 0.98, wears: ['wedding dress'], looks: [HER_HAIR], holds: ['flowers'], colour: 'white', also: ['young bride', 'woman in a wedding dress'] },
@@ -136,6 +138,7 @@ export const TOGETHER_ALSO: Record<string, string[]> = {
   'tossed in a blanket': ['boys tossing a boy in a blanket', 'blanket toss', 'boy tossed in a blanket'],
   'two in a lift': ['couple in a lift', 'people in a lift', 'two people in a lift'],
   'ladies of long ago': ['ladies', 'four ladies', 'four women', 'group of women', 'gossiping women', 'sisters of long ago'],
+  'men carrying a bridge': ['bridge crew', 'bridgemen', 'slaves with a bridge', 'men with a bridge'],
   'men with axes': ['woodcutters', 'lumberjacks', 'axemen', 'group of woodcutters'],
   schoolboys: ['group of schoolboys', 'boys in uniform', 'schoolfellows'],
   'praying people': ['people praying', 'worshippers', 'congregation', 'kneeling people', 'group of praying people'],
