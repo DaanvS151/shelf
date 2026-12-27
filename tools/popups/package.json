@@ -1,0 +1,14 @@
+{
+  "name": "shelf-popup-check",
+  "private": true,
+  "type": "module",
+  "description": "Draws every pop-up with the app's own code and checks what it shows and what it says",
+  "scripts": {
+    "bundle": "cd ../../app && cp ../tools/popups/entry.ts src/zz-popups.ts && node_modules/.bin/rolldown src/zz-popups.ts --format esm --platform node --file ../tools/popups/app.gen.mjs; rm -f src/zz-popups.ts",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "gl": "10.0.0-rc.3"
+  }
+}

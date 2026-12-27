@@ -316,4 +316,6 @@ and says what it needs; [ARCHITECTURE](docs/ARCHITECTURE.md#changing-a-voice) ha
 | [DECISIONS](docs/DECISIONS.md) | Why it works that way, and what was not chosen |
 | [CREDITS](docs/CREDITS.md) | Whose work the voices are made with |
 | [CALIBRATION](docs/CALIBRATION.md) | How the sizes of the bookcases were found, and how to correct them |
+| [GAPS](docs/GAPS.md) | What the books that were added last still lack, and in which order that is fixed |
+| [POPUP_WAVES](docs/POPUP_WAVES.md) | Which books get a pop-up, in which order, and how it is [checked](tools/popups/README.md) |
 | [ROADMAP](docs/ROADMAP.md) | What is waiting, what comes next, what each takes and gives |

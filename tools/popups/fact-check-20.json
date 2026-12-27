@@ -1,0 +1,211 @@
+[
+ {
+  "key": "13-5544",
+  "title": "Journey to the Centre of the Earth",
+  "claims": 14,
+  "confirmed": 14,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "12-3984",
+  "title": "A Room with a View",
+  "claims": 18,
+  "confirmed": 18,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "03-4420",
+  "title": "Kidnapped",
+  "claims": 16,
+  "confirmed": 14,
+  "known": 1,
+  "not_found": [],
+  "wrong": [
+   {
+    "claim": "Lightning shows David that there are no more stairs",
+    "what the source says": "The lightning only shows gaps in the wall, steps of unequal length and his foot two inches from the well. He finds the end of the stair by touch, in the dark: 'my hand slipped upon an edge and found nothing but emptiness beyond it.'",
+    "source": "https://gutenberg.org/cache/epub/421/pg421-images.html"
+   }
+  ]
+ },
+ {
+  "key": "11-1885",
+  "title": "The Odyssey",
+  "claims": 16,
+  "confirmed": 13,
+  "known": 3,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "02-3243",
+  "title": "Hoe om te skrywe",
+  "claims": 9,
+  "confirmed": 9,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "12-7426",
+  "title": "And the Mountains Echoed",
+  "claims": 15,
+  "confirmed": 12,
+  "known": 1,
+  "not_found": [
+   "that the shoes were his only pair",
+   "that the cart is little and red"
+  ],
+  "wrong": []
+ },
+ {
+  "key": "07-9724",
+  "title": "Eldest",
+  "claims": 14,
+  "confirmed": 8,
+  "known": 3,
+  "not_found": [
+   "dragon overhead while he is on the raft",
+   "neighbours drag carts across the road (a page has only felled trees and trenches)",
+   "he sits on a stump (the Inheritance wiki, chapter 'The Secret Lives of Ants', says a log)"
+  ],
+  "wrong": []
+ },
+ {
+  "key": "13-9171",
+  "title": "Of Mice and Men",
+  "claims": 13,
+  "confirmed": 13,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "02-7804",
+  "title": "The Bourne Identity",
+  "claims": 14,
+  "confirmed": 13,
+  "known": 0,
+  "not_found": [],
+  "wrong": [
+   {
+    "claim": "He is hauled out of a stormy sea",
+    "what the source says": "The storm is over when the fishing boat finds him: early sun on 'the calm waters of the Mediterranean', and the skipper is 'grateful for the sight of the smooth sea'. (The man was shot and went overboard during the storm.)",
+    "source": "https://biblio.co.nz/0553593544"
+   }
+  ]
+ },
+ {
+  "key": "06-2502",
+  "title": "Cannery Row",
+  "claims": 16,
+  "confirmed": 14,
+  "known": 1,
+  "not_found": [
+   "that they creep up on the pool (Course Hero's summary of chapter 15 describes a bold drive: a line of men wading through; the approach itself could not be read)"
+  ],
+  "wrong": []
+ },
+ {
+  "key": "03-1003",
+  "title": "Ivanhoe",
+  "claims": 13,
+  "confirmed": 13,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "01-5717",
+  "title": "Lady Chatterley's Lover",
+  "claims": 12,
+  "confirmed": 12,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "13-6946",
+  "title": "Her Fearful Symmetry",
+  "claims": 11,
+  "confirmed": 10,
+  "known": 0,
+  "not_found": [
+   "that she goes into the drawer when tired, to sleep (Time says 'for comfort')"
+  ],
+  "wrong": []
+ },
+ {
+  "key": "04-4297",
+  "title": "The Horse and His Boy",
+  "claims": 15,
+  "confirmed": 13,
+  "known": 2,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "07-5051",
+  "title": "Moby Dick",
+  "claims": 15,
+  "confirmed": 13,
+  "known": 1,
+  "not_found": [],
+  "wrong": [
+   {
+    "claim": "The head Queequeg is trying to sell is a shrunken head (small slip)",
+    "what the source says": "The landlord says 'balmed New Zealand heads': embalmed. Neither 'shrunk' nor 'shrunken' is in the chapter.",
+    "source": "https://etc.usf.edu/lit2go/42/moby-dick/622/chapter-3-the-spouter-inn/"
+   }
+  ]
+ },
+ {
+  "key": "08-1470",
+  "title": "The Complete Illustrated Works of Edgar Allan Poe",
+  "claims": 15,
+  "confirmed": 15,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "09-9198",
+  "title": "Symposium",
+  "claims": 15,
+  "confirmed": 15,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "03-7521",
+  "title": "Kim",
+  "claims": 12,
+  "confirmed": 12,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "09-2241",
+  "title": "The Amplified Bible",
+  "claims": 11,
+  "confirmed": 10,
+  "known": 1,
+  "not_found": [],
+  "wrong": []
+ },
+ {
+  "key": "01-9604",
+  "title": "The Man in the Iron Mask",
+  "claims": 13,
+  "confirmed": 13,
+  "known": 0,
+  "not_found": [],
+  "wrong": []
+ }
+]
