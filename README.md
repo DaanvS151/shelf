@@ -39,7 +39,8 @@ Every shelf was photographed again on 27 December 2026. Since then the library h
 | With their own spine from these photos | 848 |
 | With a front cover | 658 |
 
-How the photos became the library is in [tools/scans](tools/scans/README.md). [The capture
+The books, spines, covers and photos themselves are in a private repository, `shelf-library`; the build
+finds them when it is cloned beside this one, as [tools/scans](tools/scans/README.md) explains. [The capture
 guide](docs/CAPTURE_GUIDE.md) is a plan for one evening with a phone. Installing it at home begins with
 [the handover](docs/HANDOVER.md).
 
