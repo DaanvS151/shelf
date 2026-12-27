@@ -10,6 +10,11 @@ describe('which ornament it is', () => {
     expect(kindOf({ label: 'Something round, out of focus' })).toBeUndefined();
   });
 
+  it('tells the box that passes for books from the other boxes', () => {
+    expect(kindOf({ is: 'Decorative box made to look like four book spines', label: 'Box of books' })).toBe('bookbox');
+    expect(kindOf({ label: 'Dark wooden box' })).toBe('musicbox');
+  });
+
   it('goes by the name when nobody modelled what it is', () => {
     expect(kindOf({ is: 'Wooden figurine', label: 'Little owl' })).toBe('owl');
   });

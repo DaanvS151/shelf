@@ -806,6 +806,17 @@ svg.opinion,
   text-align: center;
   pointer-events: none;
 }
+.figure__leads {
+  position: absolute;
+  inset: auto 0 0;
+  margin: auto;
+  width: fit-content;
+  padding: 10px 14px;
+  color: var(--on-wall-2);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .figure__photo {
   display: block;
   max-height: 260px;

@@ -2,14 +2,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Item } from '../data/types';
 import { picture } from '../api';
+import { Link } from './Bits';
 import { specOf } from '../twin/decor';
 import { Figure as Stage } from '../twin/decor/figure';
+import { kindOf, LEADS } from '../twin/decor/kinds';
 
 export default function Figure({ item, name }: { item: Item; name: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'waiting' | 'ready' | 'none'>('waiting');
   const [line, setLine] = useState<string>();
+  const [met, setMet] = useState(false); // it has said something, so what it leads to gives nothing away
+  const leads = met ? LEADS[kindOf(item) ?? ''] : undefined;
   useEffect(() => {
+    setMet(false);
     const spec = specOf(item);
     if (!spec || !box.current) return setState('none');
     const canvas = document.createElement('canvas'); // one for each: a used one can't be drawn on again
@@ -18,7 +23,7 @@ export default function Figure({ item, name }: { item: Item; name: string }) {
     canvas.ariaLabel = `${name}. Tap it.`;
     try {
       const hour = new Date().getHours();
-      const stage = new Stage(canvas, spec, { say: setLine, ready: () => setState('ready') }, hour >= 7 && hour < 18 ? 'day' : 'evening');
+      const stage = new Stage(canvas, spec, { say: (text) => (setLine(text), text && setMet(true)), ready: () => setState('ready') }, hour >= 7 && hour < 18 ? 'day' : 'evening');
       box.current.prepend(canvas);
       return () => {
         stage.dispose();
@@ -33,6 +38,11 @@ export default function Figure({ item, name }: { item: Item; name: string }) {
   return (
     <div className={`figure${state === 'ready' ? ' is-ready' : ''}`} ref={box}>
       <p role="status">{line}</p>
+      {leads && !line && (
+        <Link className="figure__leads" to={`/?q=${encodeURIComponent(leads.q)}`}>
+          {leads.text}
+        </Link>
+      )}
     </div>
   );
 }

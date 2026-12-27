@@ -2,6 +2,7 @@
 import type { Item } from '../../data/types';
 
 const KINDS: [kind: string, name: RegExp][] = [
+  ['bookbox', /\bbox\b.*\bbooks?\b|\bbooks?\b.*\bbox\b|\bbook ?box\b/i], // before the other boxes: this one passes for a pile of books
   ['chess', /chess/i],
   ['owl', /\bowl\b/i],
   ['buddha', /buddha/i],
@@ -31,6 +32,9 @@ export function kindOf({ is, label }: Thing): string | undefined {
   const name = label ?? is;
   return figure(is) || figure(label) || (name && !UNSURE.test(name) ? 'standee' : undefined);
 }
+
+/** What somebody may want to see next, once they have seen what is in it: a search in the library. */
+export const LEADS: Record<string, { q: string; text: string } | undefined> = { bookbox: { q: 'Sherlock Holmes', text: 'Sherlock Holmes on your shelves' } };
 
 /** It gets another name, and stays what it is. */
 export function renamed({ is, label }: Thing, name: string): { label: string; is: string } {

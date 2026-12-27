@@ -2,6 +2,7 @@
 import { Box3, CanvasTexture, InstancedMesh, Matrix4, Mesh, PerspectiveCamera, ShaderMaterial, Texture, Vector3, type Object3D } from 'three';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { moods } from '../light';
+import bookbox from './bookbox';
 import butterflies from './butterflies';
 import clock from './clock';
 import flowers from './flowers';
@@ -65,6 +66,7 @@ function looks(thing: Ornament): string {
 }
 
 const ALL: [name: string, make: Maker, spec: Partial<Spec>][] = [
+  ['bookbox', bookbox, { size: [0.217, 0.149] }],
   ['butterflies', butterflies, { size: [0.115, 0.105] }],
   ['clock', clock, { size: [0.62, 0.93] }],
   ['flowers', flowers, { size: [0.143, 0.172] }],

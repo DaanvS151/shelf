@@ -467,6 +467,14 @@ describe('a spine nobody could read', () => {
     expect(lost.shelf.accept('i-unread', volume('3')).copy).not.toBe('c-7');
   });
 
+  it('takes a suggestion that is only a title', () => {
+    const { raw: _, ...bare } = suggestion.candidate!;
+    const { shelf } = open({ items: asked({ ...suggestion, candidate: bare as typeof suggestion.candidate }) });
+    const { copy } = shelf.accept('i-unread');
+    expect(shelf.data.works.find((w) => w.id === shelf.library.copies.get(copy)?.work)?.title).toBe(bare.title);
+    expect(shelf.library.unread).toEqual([]);
+  });
+
   it('is only settled once, and not without an answer', () => {
     const { shelf } = open();
     expect(() => shelf.accept('i-unread')).toThrow('There is no suggestion to accept. Search for the book');

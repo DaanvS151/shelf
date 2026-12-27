@@ -813,7 +813,8 @@ are the publisher's. Keep them in the storage of your own server, not in this re
 
 They are objects of their own ([`twin/decor`](../app/src/twin/decor)). Each kind is made in code, is
 only fetched when it is there, and does something when it is tapped: chess, an owl, a Buddha,
-flowers, keys, a pen, an air freshener, a music box, a clock, and two kinds of tin.
+flowers, keys, a pen, an air freshener, a music box, a clock, two kinds of tin, and a box that
+passes for four old books. What comes out of that one leads to the books it is from (`LEADS` in `kinds.ts`).
 On its own page an ornament can be turned round.
 
 You can sit down at the chess table in the loft and play

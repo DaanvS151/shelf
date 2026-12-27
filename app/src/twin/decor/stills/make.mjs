@@ -18,6 +18,7 @@ const SIZES = {
   flowers: [0.143, 0.172],
   freshener: [0.08, 0.176],
   musicbox: [0.197, 0.117],
+  bookbox: [0.217, 0.149],
   keys: [0.063, 0.03],
   pen: [0.139, 0.011],
 };

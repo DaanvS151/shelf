@@ -554,7 +554,9 @@ export class Shelf {
 
   private identify(id: Id, raw?: Raw): { copy: Id; title: string } {
     const item = this.open(id);
-    const chosen = raw ?? item.question?.candidate?.raw;
+    const guess = item.question?.candidate;
+    // A library that was put together by hand may have a title there and nothing from a catalogue.
+    const chosen = raw ?? guess?.raw ?? (guess && { source: 'manual', title: guess.title, authors: guess.authors });
     if (!chosen) throw new Refusal('There is no suggestion to accept. Search for the book');
     const book = found(chosen);
     const work = this.save(book);
