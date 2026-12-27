@@ -99,6 +99,18 @@ describe('as it is', () => {
     expect(boxes[1][1]).toBeCloseTo(0.02);
   });
 
+  it('leaves a book lying on a box, and lets none hang beside it', () => {
+    const lib = library([
+      { kind: 'prop', label: 'garden gnome', box: [100, 840, 300, 980] },
+      { box: [100, 806, 300, 840], flat: true },
+      { box: [280, 806, 480, 840], flat: true },
+    ]);
+    const solids = solidsOf(lib, unit);
+    const { poses } = asItIs(solids, unit);
+    const feet = solids.map((s) => Math.round((poses.get(s.id)!.y - s.size[0] / 2) * 1000));
+    expect(feet).toEqual([160, 20]);
+  });
+
   it('leaves out ornaments that are modelled, and those that are no box', () => {
     const lib = library([
       { kind: 'prop', label: 'clay owl', box: [0, 0, 50, 50] },

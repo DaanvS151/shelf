@@ -20,6 +20,8 @@ export interface Solid {
   /** Photographed from the front: its picture is the cover, not the spine. */
   faceOut: boolean;
   colour: string;
+  /** It lies on an ornament, such as a box: how high the top of that is, in metres from the floor. */
+  on?: number;
 }
 
 /** Where the middle of the spine is, and how the book is turned (radians). */
@@ -76,9 +78,11 @@ export const printed = (library: Library, item: Item) => library.bookOf(item)?.w
 
 /** Everything on a bookcase that has the shape of a book. Ornaments have their own shapes (decor/). */
 export function solidsOf(library: Library, unit: Unit): Solid[] {
-  return unit.compartments.flatMap((shelf) =>
-    library.itemsOn(shelf.id).flatMap((item) => {
-      if (item.kind === 'prop' && !isBoxy(item)) return [];
+  return unit.compartments.flatMap((shelf) => {
+    const all = library.itemsOn(shelf.id);
+    const ornaments = all.filter((item) => item.kind === 'prop' && !isBoxy(item));
+    return all.flatMap((item) => {
+      if (ornaments.includes(item)) return [];
       const [t, h] = sizeOf(item).map((mm) => Math.max(3, mm) * MM);
       const deepest = Math.max(0.12, (shelf.depth ?? unit.depth) * MM - 0.05);
       const faceOut = Boolean(item.front) && !item.flat;
@@ -90,9 +94,18 @@ export function solidsOf(library: Library, unit: Unit): Solid[] {
         size: faceOut ? [0.028, h, t] : [Math.min(t, Math.max(0.03, h * 0.36)), h, depth],
         faceOut,
         colour: item.colour ?? clothFor(library.titleOf(item)),
+        ...carriedBy(item, ornaments, unit.height),
       } satisfies Solid;
-    }),
+    });
+  });
+}
+
+/** The ornament right below a book, if it is one that a book can lie on: its top is where the book begins. */
+function carriedBy({ box }: Item, ornaments: Item[], tall: number): Pick<Solid, 'on'> {
+  const tops = ornaments.flatMap(({ box: o }) =>
+    box && o && Math.abs(o[1] - box[3]) < 14 && Math.min(box[2], o[2]) - Math.max(box[0], o[0]) > 0.6 * (box[2] - box[0]) ? (tall - o[1]) * MM : [],
   );
+  return tops.length ? { on: Math.max(...tops) } : {};
 }
 
 /** Without the things that are drawn as a book already, such as a notebook: each thing is there once. */
@@ -201,8 +214,9 @@ export function footOf(space: Space, below: Block[], left: number, right: number
 /** A photo doesn't show everything, which leaves gaps. Nothing hangs in the air: from the lowest up, each comes down onto what carries it. */
 function settle(space: Space, solids: Solid[], poses: Map<Id, Pose>) {
   const done: Block[] = [];
+  const on = new Map(solids.map((s) => [s.id, s.on]));
   for (const b of blocksOf(solids, poses, space.shelf).sort((a, c) => a.low - c.low)) {
-    const drop = b.low - footOf(space, done, b.left, b.right, b.low);
+    const drop = b.low - Math.max(footOf(space, done, b.left, b.right, b.low), on.get(b.id) ?? 0);
     if (drop > 0.002) {
       const pose = poses.get(b.id)!;
       poses.set(b.id, { ...pose, y: pose.y - drop });
