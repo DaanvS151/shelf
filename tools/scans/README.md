@@ -4,10 +4,8 @@ These scripts made the library of 27 December 2026: 857 books, 848 spines cut fr
 evening, a front cover for 658 of them, and every book in its place on the 3D shelves. They are the
 way that the preview on claude.ai is filled.
 
-**The data isn't here.** This repository is public. The photos of the rooms, the list of books, the
-spines and the covers of publishers stay out of it. They are in a private repository,
-`shelf-library`. Clone it beside this one, and every script finds it there. Is it somewhere else? Then name
-its folder in `SHELF_WORK`.
+The data is in [`library/`](../../library/README.md), and every script works there. To try something without touching it,
+put the name of a copy of that folder in `SHELF_WORK`.
 
 | In that folder | What |
 |---|---|
@@ -18,21 +16,20 @@ its folder in `SHELF_WORK`.
 | `before/` | The library and the packs of pictures of the version before |
 | `state/` | `good.pkl`, `r2.pkl`, `man.pkl`: how each photo lies on the front of its bookcase. The scripts write their results here too |
 | `covers/` | `need.json`: the copies without a cover. `eds.json`, `goog.json`: the editions that Open Library and Google Books know. `choice.py`, `choice2.py`: the cover that was picked for each. `pictures/`: those covers |
-| `ship/data/` | The result, for the live app. Not in Git: `live/data/` is what the live app has now |
+| `ship/data/` | The result, for the live app. Not in Git. `live/data/` is what the live app has now: copy it there after an update |
 
 ## Make the live app again
 
 Python is that of the backend (`cd backend && uv sync`), Node that of the app (`cd app && npm ci`).
 
 ```sh
-git clone https://github.com/DaanvS151/shelf-library ../shelf-library   # only for who may see it
 cd tools/scans
 python build3d.py     # cuts the spines out of the photos, and gives each book its size and place
 python ship.py        # adds the covers, and packs everything into ship/data
 cd ../../app
 VITE_ADDRESS=https://claude.ai/artifact/… npx vite build --mode demo   # the app itself, in dist-demo
 cd ../tools/scans
-python release.py ../../app/dist-demo ../../../shelf-library/ship/data live.json > send.json
+python release.py ../../app/dist-demo ../../library/ship/data live.json > send.json
 ```
 
 `live.json` is the list of files that the page has now, each with its `path` and `sha256`, as claude.ai gives it.

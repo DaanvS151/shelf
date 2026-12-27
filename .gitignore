@@ -28,3 +28,12 @@ backend/config/models.yaml
 
 # Captures live in their own repo
 captures/
+
+# Made by tools/scans
+/library/ship/
+/library/state/lib.json
+/library/state/pics.pkl
+/library/state/poses.json
+/library/state/fronts.json
+/library/state/*.jpg
+/library/covers/small/

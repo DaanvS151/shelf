@@ -1,0 +1,841 @@
+# Shelf: spines to photograph again, and where each front cover comes from
+
+Books are counted from the left (a pile from the top).
+
+## Spines that need one more photo
+
+
+### Blue room, black bookcase: left section, second shelf from the top
+
+- Mafeking Road and Other Stories (number 15): glare over the title
+
+### Blue room, black bookcase: left section, third shelf from the top, left half
+
+- Groot Verseboek (number 1): older picture used, the tin reflects
+- Die Afrikaanse Kortverhaalboek (number 2): flash over the title
+
+### Blue room, black bookcase: left section, fifth shelf from the top, left half
+
+- book without a title (number 14): worn, no title to read
+
+### Blue room, black bookcase: left section, sixth shelf from the top
+
+- A Crown of Swords (number 13): flash, shows your other copy
+
+### Blue room, black bookcase: left section, bottom shelf
+
+- Assassin's Apprentice (number 1): left ends dark or cut off
+- Royal Assassin (number 2): left ends dark or cut off
+- Assassin's Quest (number 3): left ends dark or cut off
+- Ship of Destiny (number 4): left ends dark or cut off
+- The Mad Ship (number 5): left ends dark or cut off
+
+### Blue room, black bookcase: middle section, third shelf from the top
+
+- book without a title (number 55): older picture used, no title to read
+
+### Blue room, black bookcase: middle section, fourth shelf from the top, left half
+
+- The View from Castle Rock (number 1): top cut off
+
+### Blue room, black bookcase: middle section, fifth shelf from the top
+
+- Last Argument of Kings (number 3): shows your other copy
+
+### Blue room, black bookcase: right section, top shelf, left half
+
+- The Crimes of Dr. Watson (number 4): older picture used
+
+### Blue room, black bookcase: right section, top shelf, right half
+
+- Huisgenoot Wenresepte 2 (number 1): tops cut off or too bright
+- Huisgenoot Wenresepte 1 (number 2): tops cut off or too bright
+- Huisgenoot Wenresepte 3 (number 3): tops cut off or too bright
+- Eenpotgeregte (number 6): tops cut off or too bright
+- Huisgenoot Koekboek: Wenresepte (number 4): older picture used
+- Bon Appétit (number 8): older picture used
+
+### Blue room, black bookcase: right section, sixth shelf from the top
+
+- The Soloist (number 1): left part hidden
+
+### Loft, built-in bookcase: left section, top shelf
+
+- book without a title (number 1): photo too coarse
+- Avonture in Wonderwereld (number 2): photo too coarse
+- book without a title (number 3): photo too coarse
+- book without a title (number 4): photo too coarse
+
+### Loft, built-in bookcase: left section, second shelf from the top
+
+- Sushi Made Easy (number 16): photo too coarse
+- book without a title (number 17): photo too coarse
+- The Art of War (number 23): photo too coarse
+- book without a title (number 24): photo too coarse
+- Die Bybel: 1983-vertaling (number 28): lower half hidden
+
+### Loft, built-in bookcase: left section, third shelf from the top
+
+- Personology: From Individual to Ecosystem (number 20): cut off
+- Cheesecakes, Pavlovas and Desserts (number 31): cut off
+- book without a title (number 23): title faint
+
+### Loft, built-in bookcase: left section, fifth shelf from the top
+
+- The Adventures of Sherlock Holmes, and Other Stories (number 11): right ends dark
+- Mark Twain (five novels, black CC edition) (number 12): right ends dark
+- Bulfinch's Mythology (number 13): right ends dark
+
+### Loft, built-in bookcase: left section, sixth shelf from the top
+
+- book without a title (number 12): shows its twin
+- book without a title (number 13): tassel hangs over the title
+- Short Stories (number 26): hidden, shows its other volume
+
+### Loft, built-in bookcase: right section, top shelf
+
+- The Sports Book (number 1): behind the photo frame, partly rebuilt
+- English-Zulu Dictionary (number 5): partly hidden
+
+### Loft, built-in bookcase: right section, second shelf from the top
+
+- Versamelde Werke 10 (number 2): half hidden
+- Versamelde Werke 13 (number 9): half hidden
+
+### Loft, built-in bookcase: right section, fifth shelf from the top
+
+- Buddhas (number 1): tops cut off
+- Gustav Klimt (number 22): tops cut off
+
+## Official cover of your own edition, or with the same art: 366 books
+
+- 'n Ander land
+- 'n Vurk in die pad
+- 3 Willows
+- A Child Called It
+- A Child's History of England
+- A Clash of Kings
+- A Curious History of Food and Drink
+- A Farewell to Arms
+- A History of Anthropology
+- A Man of the People
+- A Memory of Light (2 books)
+- A Passage to India
+- A Room with a View
+- A Student's A-Z of Psychology
+- A Tale of Two Cities
+- A Thousand Splendid Suns
+- A Town Like Alice (2 books)
+- Absalom, Absalom!
+- Aesop's Fables
+- Africa
+- After the Snow
+- Agatha Christie Crime Collection
+- American Notes; Pictures from Italy
+- An Introduction to Anthropology
+- An Introduction to Prehistoric Archeology
+- An Old Captivity
+- And the Mountains Echoed
+- Angels and Demons
+- Aphorisms on Love and Hate
+- Apocalypse Now Now
+- Artemis Fowl and the Arctic Incident
+- As I Lay Dying
+- Assassin's Quest
+- At Home (2 books)
+- Atonement
+- Bananas
+- Barnaby Rudge (2 books)
+- Beaufort
+- Beowulf
+- Beyond the Black Stump
+- Bhagavad-Gita As It Is
+- Bleak House (2 books)
+- Boesman and Lena and Other Plays
+- Brug van die esels
+- Buddhism for Sheep
+- Carpe Jugulum
+- Casa Alta
+- Catching Fire
+- Cheesecakes, Pavlovas and Desserts
+- Chocolat
+- Christmas Books
+- Christmas Stories (3 books)
+- Cinderella Man
+- Collins English Dictionary
+- Concise Oxford Thesaurus
+- Corner Shop
+- Crime Collection: The Murder of Roger Ackroyd; They Do It with Mirrors; Mrs McGinty's Dead
+- Dark Alchemy
+- David Copperfield (2 books)
+- Deadhouse Gates
+- Die Ambassadeur
+- Die Nag van Legio
+- Die SAW in die Grensoorlog
+- Die beste ding since popcorn
+- Die swye van Mario Salviati
+- Digital Fortress
+- Dombey & Son (2 books)
+- Down Under
+- Dust
+- Edwin Drood; Master Humphrey's Clock
+- Egg & Spoon
+- Elantris
+- Eldest
+- Ender's Game
+- Engineering Materials
+- Eragon
+- F. R. Leavis
+- Feet of Clay
+- Fight Club
+- Finding Faith: A Search for What Is Real
+- Finding Faith: A Search for What Makes Sense
+- Five Quarters of the Orange
+- Frankenstein
+- Gardens of the Moon
+- Girl in the Woods
+- Go as a River
+- God, No!
+- Going Postal
+- Grave Peril
+- Great Expectations (2 books)
+- Gulliver's Travels
+- Half of a Yellow Sun
+- Hamnet
+- Hard Times
+- Harry Potter and the Deathly Hallows
+- Harry Potter and the Goblet of Fire
+- Harry Potter and the Half-Blood Prince
+- Harry Potter and the Order of the Phoenix
+- Harry Potter en die Kamer van Geheimenisse
+- Her Fearful Symmetry
+- Hierdie lewe
+- Hockly's Insolvency Law
+- Holy Fools
+- Hotel K
+- House of Chains
+- House of Sand and Fog
+- How the Soldier Repairs the Gramophone
+- I Am David
+- In Cold Blood
+- Inferno
+- Inheritance
+- James and the Giant Peach
+- Jamie at Home
+- Johnny and the Bomb
+- Jonathan Strange & Mr Norrell
+- Journey to the Centre of the Earth
+- Jules Verne: Seven Novels
+- Kidnapped
+- King Solomon's Mines
+- Knife of Dreams
+- Korean Temples & Food
+- Labyrinth
+- Last Argument of Kings (2 books)
+- Life, the Universe and Everything
+- Little Dorrit (2 books)
+- Lolita
+- Lonely Road
+- Lord of the Flies
+- Malt Whisky Yearbook 2014
+- Marazan; So Disdained
+- Mark Twain: Five Novels
+- Martin Chuzzlewit (2 books)
+- Memoirs of a Geisha
+- Memories of Ice
+- Middlemarch
+- Miscellaneous Papers (2 books)
+- Moctezuma: Aztec Ruler
+- Moerbeibos
+- Mostly Harmless
+- Murder on the Links / A Pocket Full of Rye / Destination Unknown
+- My Brief History
+- My kat word herfs
+- Na 'n plaas in Afrika
+- Never Let Me Go
+- Nicholas Nickleby (2 books)
+- Northanger Abbey
+- Notes from Underground and The Double
+- Oliver Twist (2 books)
+- On the Beach
+- Ons wag op die kaptein
+- Ordinary Grace
+- Orlando
+- Our Mutual Friend (2 books)
+- P.S. I Love You
+- Paradiso
+- Pickwick Papers (2 books)
+- Pied Piper
+- Pieternella van die Kaap
+- Precious
+- Prince Caspian
+- Public Enemies
+- Q & A
+- Quicker Than the Eye
+- Reaper's Gale
+- Reprinted Pieces
+- Requiem for a Wren
+- Revolutionary Road
+- Robert Louis Stevenson: Seven Novels
+- Royal Assassin
+- Ruined City; Landfall
+- Sabbath's Theater
+- Science in Seconds
+- Seven Elements That Have Changed the World
+- Shadow's Edge
+- Shantaram
+- Ship of Destiny
+- Ship of Magic
+- Short Novels
+- Short Stories (2 books)
+- Sketches by Boz (2 books)
+- Sketches of Etruscan Places and Other Italian Essays
+- Slide Rule
+- Smartwoman
+- Socrates' Defence
+- Something to Declare
+- Sons and Lovers
+- South African Township Barbershops & Salons
+- Spud: The Madness Continues
+- Stephen Morris; Pilotage
+- Sushi Made Easy
+- Susters van Eva
+- Switch on Your Brain
+- Symbols
+- Talk with Your Mouth Full
+- Terminal
+- The Adventures of Sherlock Holmes, and Other Stories
+- The Age of Innocence
+- The Age of Radiance
+- The Alibi Club
+- The Angel's Game
+- The Austere Academy
+- The Autumn Republic
+- The Black Prism
+- The Blinding Knife
+- The Book Thief
+- The Book of Mormon
+- The Catcher in the Rye
+- The Chequer Board
+- The Children's Book
+- The Chosen (2 books)
+- The Chronicles of Narnia
+- The Colour of Magic
+- The Complete Canterbury Tales
+- The Complete Illustrated Short Stories: Sherlock Holmes
+- The Complete Illustrated Works of Edgar Allan Poe
+- The Complete Illustrated Works of Oscar Wilde
+- The Complete Illustrated Works of the Brothers Grimm
+- The Complete Roman Emperor
+- The Count of Monte Cristo
+- The Curious Incident of the Dog in the Night-Time (2 books)
+- The Da Vinci Code
+- The Dante Club (2 books)
+- The Dark Tower
+- The Dateable Rules
+- The Dolphin People
+- The Dragon Reborn
+- The Dwarves
+- The Emperor's Children
+- The Encyclopedia of Desserts
+- The End of the Affair
+- The Ersatz Elevator
+- The Fifth Elephant
+- The Fires of Heaven
+- The Gathering
+- The German-Jewish Dialogue
+- The God of Small Things
+- The Great Gatsby
+- The Great Hunt
+- The Hitchhiker's Guide to the Galaxy
+- The Hobbit (2 books)
+- The Hollow / The Moving Finger / Three Act Tragedy
+- The Iliad and the Odyssey
+- The Illustrated Screwtape Letters
+- The Immorality Engine
+- The Ingenious Edgar Jones
+- The Japanese Devil Fish Girl and Other Unnatural Attractions
+- The Jewel Trader of Pegu
+- The Joy Luck Club
+- The Kalahari Typing School for Men
+- The Kite Runner
+- The Known World
+- The Labyrinth of Dreaming Books
+- The Ladies of Grace Adieu and Other Stories
+- The Last Battle
+- The Last Continent
+- The Last Dickens
+- The Last King of Scotland
+- The Last Wish
+- The Library of Shadows
+- The Little Giant of Aberdeen County
+- The Long Earth
+- The Lord of the Rings
+- The Lost Symbol
+- The Lovely Bones
+- The Mad Ship
+- The Magician's Nephew
+- The Magicians
+- The Man Who Loved Books Too Much
+- The Marbury Lens
+- The Matarese Circle
+- The Mini Oxford School Dictionary
+- The Music of the Spheres
+- The Name of the Wind
+- The Night Circus
+- The Old Curiosity Shop (2 books)
+- The Osterman Weekend
+- The Path of Daggers
+- The Piano Teacher
+- The Pillars of the Earth
+- The Plumed Serpent
+- The Premise of Non-Locality
+- The Prisoner of Heaven
+- The Quiet American
+- The Radleys
+- The Rainbow
+- The Red Convertible
+- The Reptile Room
+- The Republic of Thieves
+- The Restaurant at the End of the Universe
+- The Rivals of Sherlock Holmes
+- The Rose and the Thorn
+- The Sauptikaparvan
+- The Scarlet Letter
+- The Screwtape Letters
+- The Shadow Rising
+- The Silver Chair
+- The Slippery Slope
+- The Soloist
+- The Space Trilogy
+- The Sports Book
+- The Story of Edgar Sawtelle (2 books)
+- The Swazi: A South African Kingdom
+- The Sword of Shannara
+- The Technologists
+- The Thing Around Your Neck
+- The Time Traveler's Wife
+- The Traveller's Daybook
+- The Truth
+- The Uncollected Henry James
+- The Uncommercial Traveller
+- The Various Flavours of Coffee
+- The View from Castle Rock
+- The Wandering Fire
+- The Way of Kings
+- The Way of Shadows
+- The Wide Window
+- The Wise Man's Fear
+- Thief of Time
+- Thirteen Cents
+- Thud!
+- Tigana
+- To Kill a Mockingbird
+- Trainspotting
+- Trustee from the Toolroom
+- Tuesdays with Morrie
+- Twilight in Italy; Sea and Sardinia
+- Undeniable
+- Vlam in die Sneeu
+- Vlerkdans
+- We Remember the Battle of Britain
+- What Happened to the Corbetts
+- Whisky
+- White Oleander
+- Wimpers op lakens
+- Winter's Heart
+- Words of Radiance
+- Worldscapes
+- Wyrd Sisters
+- Yesterday's Weather
+- Émigrés
+
+## Cover of another edition, as yours was not found: 292 books
+
+- 'n Ander land
+- 'n Pawpaw vir my darling
+- 50 People Who Stuffed Up South Africa
+- A Christmas Carol
+- A Crown of Swords (3 books)
+- A Dictionary of the Social Sciences
+- A Favourite of the Gods
+- A Footnote to History
+- A Midsummer Night's Dream
+- A Streetcar Named Desire
+- A Tale of Two Cities
+- A Town Like Alice
+- A Year in Provence
+- Adventures of Huckleberry Finn
+- Aku-Aku
+- Alice's Adventures in Wonderland and Through the Looking-Glass
+- All Quiet on the Western Front
+- Animal Farm
+- Anna Karenina
+- Assassin's Apprentice
+- Atomised
+- Before I Forget
+- Ben-Hur
+- Born Free
+- Bright Shiny Morning
+- Brisingr
+- Bulfinch's Mythology
+- Captains Courageous
+- Carmen
+- Christy
+- Cognitive Psychology
+- Collected Works of Edgar Allan Poe
+- Cordon Bleu Cookery
+- Cranford
+- Daily Devotional Bible
+- Darkness at Noon
+- Debits and Credits
+- Destination Wealth
+- Die Ruiter in die Nag
+- Doctor Zhivago
+- Don Quixote
+- Duiwelskloof
+- Dune (2 books)
+- Eat Right 4 Your Type
+- Emma
+- English Prose
+- English Traits
+- English-Zulu Dictionary
+- Europe and the French Imperium 1799-1814
+- Fairy Tales
+- Far from the Madding Crowd (2 books)
+- Fiela se Kind (2 books)
+- Fiela's Child
+- Frankenstein
+- Freakonomics
+- From Sea to Sea (2 books)
+- Ghost Knight
+- Gray's Anatomy
+- Great Expectations (3 books)
+- Green Mansions
+- Gulliver's Travels
+- Guns, Germs and Steel
+- Guppies for Tea
+- Gustav Klimt
+- Guy Mannering (2 books)
+- Hamlet (2 books)
+- Heidi
+- Howards End
+- Huckleberry Finn
+- In the South Seas
+- Ivanhoe (3 books)
+- Jules Verne: Seven Novels
+- Julius Caesar (2 books)
+- Just So Stories
+- Katherine Christian
+- Kenilworth (2 books)
+- Kidnapped (4 books)
+- Kim (2 books)
+- King Lear
+- King Solomon's Mines
+- Kipps
+- Kringe in 'n bos
+- Letters
+- Life of Pi
+- Life's Handicap (2 books)
+- Little Women
+- Long Walk to Freedom
+- Longfellow's Poetical Works
+- Lord Arthur Savile's Crime
+- Lord Jim
+- Lord of the Flies
+- Lorna Doone
+- Macbeth
+- Mafeking Road and Other Stories
+- Mahala
+- Mansfield Park
+- Memories and Portraits
+- Men of Men
+- Much Ado About Nothing
+- My Name Is Asher Lev (2 books)
+- My Traitor's Heart
+- Neither Here Nor There
+- New Arabian Nights
+- Nineteen Eighty-Four
+- Old Mortality (2 books)
+- Oliver Twist (2 books)
+- One Flew Over the Cuckoo's Nest
+- Othello (2 books)
+- Out of the Silent Planet
+- Persuasion
+- Plain Tales from the Hills
+- Possession
+- Pride and Prejudice (2 books)
+- Principles of Genetics
+- Puck of Pook's Hill
+- Rebecca of Sunnybrook Farm
+- Redgauntlet (2 books)
+- Richard III
+- Rob Roy (2 books)
+- Robinson Crusoe
+- Romeo and Juliet
+- Saturday
+- Sense and Sensibility
+- So Long, and Thanks for All the Fish
+- Soldiers Three
+- Spud
+- Spud: Learning to Fly
+- St Ives
+- Stalky & Co.
+- Stardust
+- Storm Front
+- Tales from King Arthur
+- Tao Te Ching
+- Tender Is the Night
+- Tess of the d'Urbervilles
+- The Adventures of Robinson Crusoe
+- The Adventures of Sherlock Holmes (2 books)
+- The Air We Breathe
+- The Amber Spyglass
+- The Amplified Bible
+- The Apocalypse Watch
+- The Aquitaine Progression
+- The Art of War (2 books)
+- The Black Company
+- The Book of Air and Shadows
+- The Book of Lights
+- The Book of Loss
+- The Bourne Identity
+- The Bourne Supremacy
+- The Bridge of San Luis Rey (2 books)
+- The Caine Mutiny
+- The Cellist of Sarajevo
+- The Chosen
+- The Communist Manifesto
+- The Complete Asian Cookbook: Sri Lanka & the Philippines
+- The Complete Works of William Shakespeare
+- The Coral Island
+- The Cosmic Trilogy
+- The Count of Monte Cristo
+- The Crimes of Dr. Watson
+- The Dante Club
+- The Day's Work
+- The Debutante
+- The Ebb-Tide
+- The Electric Michelangelo
+- The Elfstones of Shannara
+- The Enchanted Island (2 books)
+- The Eye of the World
+- The Fallen
+- The Glass Menagerie
+- The Good Earth
+- The Grapes of Wrath
+- The Grapes of Wrath / The Moon Is Down / Cannery Row / East of Eden / Of Mice and Men
+- The Great Hunt
+- The Heart of Midlothian (2 books)
+- The History of Mr Polly
+- The History of Tom Jones (2 books)
+- The Holy Qur'an: English Translation of the Meanings and Commentary
+- The Horse and His Boy
+- The House of Mirth
+- The Iliad and the Odyssey
+- The Infinite Plan
+- The Jungle Book
+- The Kon-Tiki Expedition
+- The Last of Chéri and Stories
+- The Last of the Mohicans (2 books)
+- The Lies of Locke Lamora
+- The Light That Failed
+- The Lion, the Witch and the Wardrobe
+- The Ludlum Triad
+- The Man in the Iron Mask
+- The Master of Ballantrae (2 books)
+- The Merchant of Venice
+- The Midas Touch
+- The Midnight Palace
+- The Mill on the Floss
+- The Night of the Mi'raj
+- The Notebooks of Leonardo da Vinci
+- The Old Curiosity Shop
+- The Old Man and the Sea
+- The Oregon Trail
+- The Parsifal Mosaic
+- The Picture of Dorian Gray
+- The Poe Shadow
+- The Prince (2 books)
+- The Prince of Mist
+- The Promise (2 books)
+- The Rains Came
+- The Republic
+- The Scorch Trials
+- The Second Jungle Book
+- The Secret Life of Bees
+- The Shadow of the Wind
+- The Signal and the Noise
+- The Silmarillion (2 books)
+- The Story of Esther Costello
+- The Story of an African Farm (2 books)
+- The Taming of the Shrew
+- The Tempest (2 books)
+- The Thirteenth Tale
+- The Treasured Writings of Kahlil Gibran
+- The Two Jungle Books
+- The Virgin and the Gipsy and Other Stories
+- The Voyage of the Dawn Treader
+- The Wave
+- The Way of All Flesh
+- The Wind in the Willows
+- The Winter Ghosts
+- The Woman in White
+- The Wrecker
+- Theft of Swords
+- Three Men in a Boat
+- Thus Spoke Zarathustra
+- To the Letter
+- Tom Brown's Schooldays
+- Tom Sawyer
+- Towers of Midnight
+- Treasure Island (5 books)
+- Triomf
+- Twenty Thousand Leagues Under the Sea (2 books)
+- Uncle Tom's Cabin (2 books)
+- Vanity Fair (2 books)
+- Vinnig en maklik: resepte uit Vrouekeur
+- Waiting for the Barbarians
+- Wuthering Heights (2 books)
+
+## Plain cover in the colour of the spine, as no cover was found: 182 books
+
+- 'n Seder val in Waterkloof
+- A Discourse on Method
+- A Maugham Twelve
+- A Tale of Two Cities and Christmas Stories
+- Abjater wat so lag
+- Agtervolger
+- Avonture in Wonderwereld
+- Bart Nel
+- Beginning in Archaeology
+- Bobaas kos uit Amerika
+- Bon Appétit
+- Bonsai: Success in Southern Africa
+- Bosman at His Best
+- Breek
+- Buddhas
+- By fakkellig
+- Catriona
+- Classics Appreciation Society Condensations
+- Custard vir die siel
+- D. H. Lawrence: Novels and Stories
+- Dauntless; Intruder; Going Wild; Dinah, Blow Your Horn
+- Die Afrikaanse Kortverhaalboek
+- Die Bybel
+- Die Bybel: 1983-vertaling
+- Die Bybel: Nuwe Vertaling
+- Die Dao van Daan van der Walt
+- Die Groot Anders-maak
+- Die Odusseia
+- Die Steenkoolster
+- Die Suiderkruis
+- Die Uile Omnibus 1
+- Die Uile en die rampokkers (2 books)
+- Die Uile in die gimnasium
+- Die Verminktes
+- Die Volledige Broodboek
+- Die nuwe kookboek in kleur
+- Die uur van die engel
+- Douspoor
+- Droomwa
+- Eenpotgeregte
+- Ek stamel, ek sterwe
+- Eva Perón
+- F. Scott Fitzgerald: Classic Works
+- Faan se Stasie
+- Flood; The Summer of the Spanish Woman; All the Green Year; The Twelfth Mile
+- From King Orry to Queen Victoria
+- Gedichten
+- George Orwell: Novels
+- Gerugte van reën
+- Globetrotter Travel Guide Thailand
+- Good Cooking
+- Graham Greene
+- Groot Verseboek (2 books)
+- Heldin uit die Vreemde
+- Herman Melville: Treasury of World Masterpieces
+- Hoe om te skrywe
+- Homer's Odyssey
+- Huisgenoot Koekboek: Wenresepte
+- Huisgenoot Wenresepte 1
+- Huisgenoot Wenresepte 2
+- Huisgenoot Wenresepte 3
+- Iemand om voor nag te sê
+- In Search of the Primitive
+- Jane Austen: Four Novels
+- John le Carré
+- Keur uit die Suid-Afrikaanse mikrogolfkookkuns
+- Kommentaar sonder grense
+- Kroniek van Perdepoort
+- Les Rougon-Macquart
+- Lisa se dagboek
+- Magersfontein, o Magersfontein!
+- Man on Earth
+- Mark Twain (five novels, black CC edition)
+- Mark Twain: Treasury of World Masterpieces
+- Miljoen Spyskaarte
+- Miss Marple Omnibus Volume 3
+- Modern South African Stories
+- Moerland
+- More New Arabian Nights
+- Mrs. Charles Darwin's Recipe Book
+- Na die geliefde land
+- Nagbrug
+- Neklis
+- Odhams Concise English Dictionary
+- Op soek na generaal Mannetjies Mentz
+- Out of Africa and Shadows on the Grass
+- Padmaker
+- Passi Kook 'n storie om te vertel
+- Personology: From Individual to Ecosystem
+- Raka
+- Reader's Digest Condensed Books: I Start Counting; Three in Hand; Winston Churchill; My Boy John That Went to Sea; Avalon
+- Reader's Digest Condensed Books: The Battle of the Villa Fiorita; The Edge of Sadness; On Safari; Of Good and Evil
+- Reader's Digest Condensed Books: The Three Faces of Eve; Sharks and Little Fish; Beyond This Place; Call Me Lucky; The Green Helmet
+- Rebecca
+- Reflex; One Child; Random Winds; In the Sign of the Bear
+- Ruimte-ark Kolonie
+- Ruth
+- Selections from Chaucer
+- Sielstories (2 books)
+- Siener in die Suburbs
+- Silas Marner, etc. (2 books)
+- Sindbad and Other Stories from the Arabian Nights
+- Skilpoppe
+- Smaartie is skeel
+- Smulkos wat die sak pas
+- Spreuke van Langenhoven
+- Stoep Zen
+- Storm Island; Does She Know She's There?; The Storrington Papers; Flight to Landfall
+- Tales from the Arabian Nights
+- Tales of Life and Adventure
+- Tales of the Arabian Nights
+- The Bedside Book of Adventure
+- The Bedside Book of Laughter
+- The Bedside Book of the Art of Living
+- The Complete Illustrated Stories, Plays and Poems of Oscar Wilde
+- The Constitution
+- The Divine Comedy
+- The Lord God Made Them All; Licence Renewed; The Cradle Will Fall; A Very Private War
+- The Marches of El Dorado
+- The Master Mariner; The Snow Tiger; Alone in the Wilderness; Overload
+- The North Runner; A Ship Must Die; Error of Judgment; The Olmec Head
+- The Outline of Natural History
+- The Reader's Digest Pocket Dictionary
+- The Republic and Other Dialogues
+- The Silver Falcon; Snowbound Six; Emma and I; The Dragon
+- The Survival Handbook
+- The Theory and Practice of Ice Cream Making
+- The Tigris Expedition; The Key to Rebecca; A Sporting Proposition; The Covenant
+- The Torrents of Spring
+- The Works of Shakespeare: Comedies, Memoir and Essays
+- The Works of Shakespeare: Histories, Poems and Sonnets
+- The Works of Shakespeare: Tragedies
+- The World of Ukridge
+- Thomas Hardy: Treasury of World Masterpieces
+- Thunder at Dawn; Tisha; The Long Long Dances; The R Document
+- To Catch a King; But There Are Always Miracles; Shadow of the Moon; The Tightrope Walker
+- Toy Soldiers; A Time to Die; The Bears and I; Landscape of Lies
+- Verkenning
+- Versamelde Werke (40 books)
