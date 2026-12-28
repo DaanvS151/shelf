@@ -84,30 +84,30 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 24 books.
 
-- [ ] The Pillars of the Earth
-- [ ] Out of Africa and Shadows on the Grass
-- [ ] Atonement
-- [ ] Hamnet
-- [ ] The God of Small Things
-- [ ] Half of a Yellow Sun
-- [ ] The Joy Luck Club
-- [ ] A Streetcar Named Desire
-- [ ] The Glass Menagerie
-- [ ] On the Beach
+- [x] The Pillars of the Earth
+- [x] Out of Africa and Shadows on the Grass
+- [x] Atonement
+- [x] Hamnet
+- [x] The God of Small Things
+- [x] Half of a Yellow Sun
+- [x] The Joy Luck Club
+- [x] A Streetcar Named Desire
+- [x] The Glass Menagerie
+- [x] On the Beach
 - [ ] The Good Earth
-- [ ] The Bridge of San Luis Rey
-- [ ] In Cold Blood
-- [ ] Revolutionary Road
-- [ ] The Cellist of Sarajevo
-- [ ] Orlando
-- [ ] A Passage to India
-- [ ] As I Lay Dying
-- [ ] Darkness at Noon
-- [ ] Tender Is the Night
-- [ ] Tuesdays with Morrie
-- [ ] Trainspotting
-- [ ] Down Under
-- [ ] The Kon-Tiki Expedition
+- [x] The Bridge of San Luis Rey
+- [x] In Cold Blood
+- [x] Revolutionary Road
+- [x] The Cellist of Sarajevo
+- [x] Orlando
+- [x] A Passage to India
+- [x] As I Lay Dying
+- [x] Darkness at Noon
+- [x] Tender Is the Night
+- [x] Tuesdays with Morrie
+- [x] Trainspotting
+- [x] Down Under
+- [x] The Kon-Tiki Expedition
 
 ## Wave 5: the rest of the fantasy, space and adventure series
 

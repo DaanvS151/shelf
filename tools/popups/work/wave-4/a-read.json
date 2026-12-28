@@ -1,0 +1,375 @@
+[
+ {
+  "key": "9727435d-26ac-585e-81cb-d0a06ab099dd",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no quarry to be seen, only one rock on a heath"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the sack has an ear of wheat on it, so it reads as grain and not as wool"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "in the book the sale is in Winchester, a big town; a village comes near"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "small: a study guide says 'more than 40' monks, so 'some forty' is safer"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'the Hamleighs' come out of nowhere: say in two words who they are (the lord's family who claim the quarry)"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Tom and Jack are gone after opening 1; the cathedral holds it together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "23db2a9c-9342-56aa-b824-8471c0e96273",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "'a young antelope' is drawn as a grown buck with long horns that stands loose on the road, and 'some children' is one boy"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "in the book this is indoors, at the table; the veranda comes near"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "robes to the ankles are more Roman than Masai; nearest there is"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "small: she wakes in the night and sends her people out at once, and the fawn is brought in next morning. 'and by the morning she has it fetched' or 'in the night she wakes everybody to find it' is exact"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "from part 3 of 5, about the middle; gives nothing away"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate memories, as in the book itself; Karen holds them together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "2e03d376-a808-5bee-8953-a2d7aac0c2f0",
+  "P1": 3,
+  "P2": 2,
+  "P3": 4,
+  "P4": 5,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Cecilia's face is entirely behind the vase: only hair is seen above it. The script counts the face as visible because the vase is in her own hand"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "so you can't see who she is or that she's angry"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "they don't both hold the vase: Robbie's hand ends well short of it, and they stand on the path before the front door with the fountain behind his back"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "a big Greek jar with black figures; in the book it's a porcelain vase for flowers"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "small: she runs with an open page, not an envelope"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0bea6894-ff2e-5b8c-a4bd-c5cbdf6d66db",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the bird is an eagle as broad as her chest, held like a hen; in the book it's a kestrel on her glove. Nearest there is"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "long hair and a long flowered dress: nobody would take her for a young man, but the words are already past that"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "a baboon for the monkey; nearest there is"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "small: 'nobody is there' while his sick sister lies upstairs; 'nobody else is about' is exact"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "it isn't said that Agnes is his mother, the one he is looking for in opening 1; that would tie the two together"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "jumps to Alexandria, but the last words bring it back to the illness"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "'Hamnet is eleven, and' begins like 'Briony is thirteen and has' (Atonement) and 'Ugwu is thirteen and has' (Half of a Yellow Sun) in the same batch"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "23654b9c-4ea1-5910-a326-95b8ed7451ea",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 3,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'the cement kangaroo, which is a rubbish bin': there are four of them. Right: 'the cement kangaroos, which are rubbish bins'"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "chapter 10 of 21, past the middle by pages, and it's the boat of the disaster with a warning about the river: this leans towards the ending. Take a scene from chapters 1 to 9"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Rahel, who sees and calls, isn't to be seen: the car is empty. And the marchers are a family with children standing still"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the kangaroo is a living one with a young, not cement"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Estha laughs; in the book the twins aren't on speaking terms there and he is anything but merry. Better without the laugh"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "a North American bark canoe with a melon in it for an old Kerala boat"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f3b06f56-486f-5de0-a8c2-9cb38658863d",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 3,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "an Englishman who writes a book, a party, lunches together: could stand under any book. Nothing of what is their own (the old roped pot of Igbo-Ukwu that he came for, her sharp tongue)"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "stands loose between 1 and 3: nobody says who Kainene is. She's the twin sister of Olanna, Odenigbo's great love; Olanna isn't named at all. With that the three are one story"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "'Ugwu is thirteen and has come' is the same beginning as 'Briony is thirteen and has written' (Atonement) in the same batch; opening 2 has 'who has come to Nigeria' once more"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a farmhouse kitchen with an open fire, where the book has a modern one with a refrigerator"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "a party of two"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the flag that gives the book its name is missing: in the book he waves it while he speaks"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an English brick school for the square at Nsukka; near enough"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f97e5a9d-690d-5f93-aea6-568f9e375c97",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no chess to be seen: Waverly sits at an empty little table, Lau Po on a chair two metres off, and the knight in his hand is a dark speck against his dark suit. Put the gaming table (it has a board) between them"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "ferns and toadstools make it a deep forest instead of a park in the middle of San Francisco"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the empty chair stands apart in the room and not at the table, and it's a low table with a draughts board"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "small: all the aunts tell her; one guide has An-mei start, another Ying-ying. 'Her mother's old friends have news' is safe"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the fisherman looks like an English gentleman with a boater"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "same bridge, willow and reeds as Atonement 3, and nearly the same picture in the evening light; 'old china' has a canal, a boat and a bridge"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the train is a toy: with roof and all it's lower than O-lan, just behind them, without carriages or rails on cracked mud. Nobody could get in. Try the place 'station', or the train truly far off"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the boy points away from the train; 'the whole family' lacks the old father and the other children"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "palms and a hut on poles are Vietnam or Java, not the wheat country of Wang Lung; the list has nothing nearer for a field"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "a buffalo right behind O-lan's back looks like something she carries, and the wheat grows on the path"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "barefoot before the Old Mistress on his wedding day; he has put on his best"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "small: 'goes on digging' stands for going on with her work"
+   }
+  ],
+  "looked_up": true
+ }
+]

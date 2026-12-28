@@ -1,0 +1,729 @@
+{
+ "2e03d376-a808-5bee-8953-a2d7aac0c2f0": {
+  "title": "Atonement",
+  "openings": [
+   {
+    "say": "Briony is thirteen and has written a play to welcome her brother home. Her cousins have to act in it, and the twins read out their lines so badly that she gets crosser and crosser.",
+    "place": "nursery",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Briony",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "does": "pointing",
+      "feels": "angry"
+     },
+     {
+      "who": "Jackson",
+      "what": "boy",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "shirt"
+      ],
+      "does": "standing",
+      "holds": "open book"
+     },
+     {
+      "who": "Pierrot",
+      "what": "boy",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "shirt"
+      ],
+      "does": "sitting on the ground",
+      "feels": "sad"
+     }
+    ]
+   },
+   {
+    "say": "Her sister Cecilia wants to fill a vase at the fountain, and Robbie, the cleaning woman's son, wants to do it for her. He reaches for it, she won't let go, and a piece breaks off into the water.",
+    "place": "garden",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fountain",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Cecilia",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "black hair",
+       "dress",
+       "thin"
+      ],
+      "does": "reaching out",
+      "holds": "vase",
+      "feels": "angry",
+      "faces": "right"
+     },
+     {
+      "who": "Robbie",
+      "what": "young man",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "waistcoat",
+       "tall"
+      ],
+      "does": "reaching out",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "That evening Robbie writes Cecilia a letter, and at the bridge he asks Briony to run ahead with it. Only when she has gone does he see that he has put the wrong page in the envelope.",
+    "place": "river",
+    "time": "dusk",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Briony",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "does": "running",
+      "holds": "letter",
+      "faces": "left"
+     },
+     {
+      "who": "Robbie",
+      "what": "young man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "waistcoat",
+       "tall"
+      ],
+      "does": "reaching out",
+      "feels": "afraid"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 2: garden with a large fountain behind them, the vase is held out between them and her face is free; 'he reaches for it, she won't let go' instead of 'they both hold on to it', because that is what can be seen.",
+  "stuck": "No line under 4 to my eye. Small: the only vase that can be cut is a Greek jar."
+ },
+ "23654b9c-4ea1-5910-a326-95b8ed7451ea": {
+  "title": "The God of Small Things",
+  "openings": [
+   {
+    "say": "On the way to the cinema a march with red flags holds up the family's car. From the back seat Rahel sees her friend Velutha go by. She calls his name, and he disappears into the crowd.",
+    "place": "indian street",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fifties car",
+      "at": "middle",
+      "colour": "blue"
+     },
+     {
+      "what": "flag",
+      "at": "right",
+      "colour": "red"
+     }
+    ],
+    "people": [
+     {
+      "who": "Velutha",
+      "what": "young man",
+      "at": "right",
+      "colour": "white",
+      "skin": "dark",
+      "looks": [
+       "curls",
+       "black hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "marching"
+     },
+     {
+      "who": "the marchers",
+      "what": "crowd of men",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "looks": [],
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Their English cousin lands today, so Rahel has to wear a stiff yellow frock to the airport. Her twin, Estha, says she looks stupid. She only has eyes for the cement kangaroos, which are rubbish bins.",
+    "place": "airport",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "kangaroo",
+      "at": "right",
+      "colour": "grey"
+     },
+     {
+      "what": "kangaroo",
+      "at": "middle",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Estha",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "shirt"
+      ],
+      "does": "talking"
+     },
+     {
+      "who": "Rahel",
+      "what": "girl",
+      "at": "left",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "ponytail",
+       "black hair",
+       "dress"
+      ],
+      "does": "arms crossed",
+      "feels": "sad",
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "Back home everybody has cake to welcome the cousin, but Rahel slips away to play with Velutha outside. She asks him about the march, and he tells her that he wasn't there at all.",
+    "place": "tropical town",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "white villa",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Rahel",
+      "what": "girl",
+      "at": "left",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "ponytail",
+       "black hair",
+       "dress"
+      ],
+      "does": "hands on hips",
+      "feels": "glad"
+     },
+     {
+      "who": "Velutha",
+      "what": "young man",
+      "at": "middle",
+      "colour": "white",
+      "skin": "dark",
+      "looks": [
+       "curls",
+       "black hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "crouching",
+      "feels": "laughing",
+      "faces": "left"
+     },
+     {
+      "who": "the family",
+      "what": "indian crowd",
+      "at": "right",
+      "colour": "green",
+      "skin": "brown",
+      "looks": [],
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 3 is new: at home, the same day (ch. 8), Rahel slips away from the cake to Velutha, who denies having been in the march. Opening 2: kangaroos in the plural in words and picture, Estha no longer laughs. Opening 1: the marchers are men on the march.",
+  "stuck": "No line under 4 to my eye. Small: Rahel still can't be seen in the car in 1; the kangaroos in 2 look alive rather than cement; the house in 3 has a southern European look."
+ },
+ "f3b06f56-486f-5de0-a8c2-9cb38658863d": {
+  "title": "Half of a Yellow Sun",
+  "openings": [
+   {
+    "say": "For a girl he likes at home Ugwu hides pieces of roast chicken in his pockets. He's thirteen and straight from his village, and he has just started to keep house for Odenigbo, a lecturer.",
+    "place": "kitchen",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "roast goose",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Ugwu",
+      "what": "boy",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "barefoot"
+      ],
+      "does": "sneaking",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Olanna, the woman Odenigbo loves, has a twin sister, Kainene, who has a sharp tongue. At a party she meets Richard, an Englishman who came to Nigeria because he fell in love with its old roped pots.",
+    "place": "bay lawn",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Richard",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "suit",
+       "thin"
+      ],
+      "does": "standing",
+      "holds": "glass"
+     },
+     {
+      "who": "Kainene",
+      "what": "young woman",
+      "at": "right",
+      "colour": "red",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "dress",
+       "tall",
+       "thin"
+      ],
+      "does": "hands on hips",
+      "holds": "glass"
+     },
+     {
+      "who": "guests",
+      "what": "couple",
+      "at": "middle",
+      "colour": "blue",
+      "looks": [],
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "In 1967 the east of Nigeria breaks away and calls itself Biafra. At a rally on a square Odenigbo climbs onto a platform. The new country will lead Black Africa, he says, and everybody cheers.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Odenigbo",
+      "what": "man",
+      "at": "left",
+      "colour": "white",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "glasses",
+       "shirt"
+      ],
+      "does": "standing on a platform",
+      "feels": "shouting"
+     },
+     {
+      "who": "the crowd",
+      "what": "african crowd",
+      "at": "right",
+      "colour": "orange",
+      "skin": "dark",
+      "looks": []
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 2 says that Kainene is the twin sister of Olanna, whom Odenigbo loves, and that Richard came for the roped pots; other guests at the party. Opening 1 begins differently.",
+  "stuck": "No line under 4 to my eye. Small: the Biafran flag in 3 can't be cut in its own colours, a held flag comes out white, so it is left out; the roped pot is only in the words."
+ },
+ "f97e5a9d-690d-5f93-aea6-568f9e375c97": {
+  "title": "The Joy Luck Club",
+  "openings": [
+   {
+    "say": "At the mahjong table in San Francisco one chair is empty, because Jing-mei's mother has died. Tonight Jing-mei has to sit in it. Her mother's old friends have news of two sisters in China.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gaming table",
+      "at": "middle"
+     },
+     {
+      "what": "wooden chair",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jing-mei",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "black hair",
+       "jersey"
+      ],
+      "does": "standing",
+      "feels": "sad"
+     },
+     {
+      "who": "An-mei",
+      "what": "old woman",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "grey hair",
+       "stout",
+       "blouse",
+       "glasses"
+      ],
+      "does": "sitting"
+     }
+    ]
+   },
+   {
+    "say": "Another friend, Ying-ying, still remembers the Moon Festival in China when she was four. In the night she fell off the family's boat into the lake, and a fisherman had to pull her out.",
+    "place": "sea of long ago",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "moon",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "sailing boat",
+      "at": "middle",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "the fisherman",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "grey hair",
+       "long beard",
+       "robe",
+       "thin"
+      ],
+      "does": "in a boat"
+     },
+     {
+      "who": "Ying-ying",
+      "what": "girl",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "plaits",
+       "black hair",
+       "small"
+      ],
+      "does": "swimming",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Waverly is the daughter of a third friend, and learned chess by watching her brothers. In the park old Lau Po beats her easily, but after that he teaches her all the secrets of the game.",
+    "place": "garden",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "gaming table",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Waverly",
+      "what": "girl",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "does": "sitting"
+     },
+     {
+      "who": "Lau Po",
+      "what": "old man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "beard",
+       "suit",
+       "thin"
+      ],
+      "does": "sitting",
+      "holds": "chess knight",
+      "faces": "left"
+     },
+     {
+      "who": "a man in the park",
+      "what": "old man",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "grey hair",
+       "jersey"
+      ],
+      "does": "hands behind the back",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 3: the gaming table with its board stands between Waverly and Lau Po, in a garden without ferns and toadstools, somebody looks on. Opening 2: open water with the family's boat instead of the bridge and willow. Opening 1: 'her mother's old friends have news'.",
+  "stuck": "No line under 4 to my eye, P1 of opening 3 is the closest: the table also has a small roulette wheel on it, there's no real chessboard in the list. The park is a garden with a hedge; the lake in 2 has sea waves; the empty chair in 1 stands beside the table, not right at it."
+ },
+ "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4": {
+  "title": "The Good Earth",
+  "openings": [
+   {
+    "say": "Wang Lung, a farmer, marries today and has never seen his bride. She's a slave in the great House of Hwang. He has to go before the old mistress there, and she hands O-lan over to him.",
+    "place": "chinese house",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the Old Mistress",
+      "what": "old woman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "white hair",
+       "robe",
+       "small"
+      ],
+      "does": "on a throne",
+      "feels": "stern"
+     },
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta"
+      ],
+      "does": "kneeling"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "O-lan doesn't say much. When the house is clean she comes out to the field and works beside him. One day she tells him there that she's going to have a child, and goes on digging.",
+    "place": "road",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wheat",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "holds": "rake",
+      "feels": "amazed"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "kurta"
+      ],
+      "does": "digging",
+      "holds": "spade",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "Then no rain falls, and there's nothing left to eat. So they sell the furniture, and the whole family goes south by train. Wang Lung doesn't trust that noisy thing, but he gets in.",
+    "place": "station",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta"
+      ],
+      "does": "looking out",
+      "holds": "bundle"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "holds": "baby"
+     },
+     {
+      "who": "his father",
+      "what": "old man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "beard",
+       "robe",
+       "thin"
+      ],
+      "does": "standing",
+      "holds": "walking stick"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 3: a station with a full-size train, O-lan carries a child and the old father is there. Opening 2: fields with wheat instead of palms and buffalo. Nobody is barefoot, both wear a long tunic with trousers and shoes.",
+  "stuck": "No line under 4 to my eye. Small: the station is a European one, the sons don't fit in with three people at most, and the fields in 2 have nothing Chinese about them except the people."
+ }
+}

@@ -1,0 +1,370 @@
+[
+ {
+  "key": "ba658cda-e826-54aa-a714-5737602a73df",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "they hold garden rakes for polo mallets; near enough"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "a black bird sits right against the hind leg of the soldier's horse and looks like part of it"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "an elephant with African ears, no taller than Aziz is with his arm up"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "African veld with springbok, anthills and a widowbird for the Maidan of an Indian town; I tried indian street, tropical town, english farm and football ground, and none is clearly better"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "the elephant is for the whole picnic, not only for Mrs Moore, and Adela Quested, who is as important, isn't named: 'to get it for his guests' would be right"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the same cracked plain with the ox skull and the dead tree, in the same violet and orange, as Down Under opening 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "06b45b1d-919c-513a-b86d-40b3badf65cb",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he is making the coffin, but it already stands there closed and finished, with a cross and a name plate; her window is far off behind it"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the horse in the front corner is as small as a dog, lower than Cash's knee and shorter than the saw"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the lantern seems to hang just above the ground, with its light below it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "fir trees and toadstools instead of new ground that is being cleared"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "told in section 32 of 59, so right at the middle; it is about something from years before and gives nothing of the journey away"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'He was clearing a field': after 'Cash went after him' you have to think for a moment who 'he' is; 'Jewel was clearing' is clearer"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "19cce2fb-2d97-5bbf-a6d2-c68e9ac84cce",
+  "P1": 4,
+  "P2": 3,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "when the light is changed (the .night picture, here the day version) the app puts everybody elsewhere: the dockers go left, and Loewy sits right in front of Rubashov, over his table, his beer and half his body, so the two run into each other. In the first picture it is all right. Give the three fixed, separate places, or let Rubashov sit without a table"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he listens in the middle of the cell, not at the wall"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Loewy sits right in front of the crowd and partly runs into it"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a medieval dungeon with chains and a rat for a modern prison with numbered cells"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Little Loewy has a crooked back in the book, which can't be seen"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "in the book he is 'the comrade from Over There', which means from the Soviet Union; 'from abroad' is right but loses that"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "the last sentence ends flat, and nothing says what Rubashov has come to do there"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "2 and 3 both begin with him remembering somebody, and both show two men on chairs opposite each other"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "3aa1f93f-84c9-51c0-8771-8a4acbbe57b0",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he carries the bottle but no glasses, and there is nobody else to hand a drink to"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "two men of the same size at both edges and an empty middle"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "they stand so close that they could hardly miss"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the duel was on a golf course by a wood, which the maker could not find; the olive grove is fine because the words name no place"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an old village churchyard, not the rows of a war cemetery"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "when the light is changed Dick stands at the back with his feet in the surf, as large as in front"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f2a01613-1592-59fa-a1be-4afa59226965",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a primary school's yard, with hopscotch chalked right between them, a football and children's satchels, for a graduation at a university (Brandeis, on the lawn of the campus). The place 'manor' was drawn as a test: a large stone building behind a lawn, and it looks like a college at once"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "in the book Mitch sits in his hired car with the phone and slides down in his seat; here he stands in full view of Morrie"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "hopscotch in the road again, and the car is newer than 1995"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "his hair is silver in the book, not white; 'silver hair' costs nothing"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c3ce4391-c3e2-55cd-81e6-f665ab8d9df2",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'a bucket' is wrong: he has three brown plastic buckets, half full of water and disinfectant, for a toilet. 'three buckets' or 'some buckets'"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "she isn't on the train yet: she rings him herself from King's Cross in London and gets on the Edinburgh train ten minutes later. 'Then she rings: she's about to take the train to Edinburgh'"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "an empty stairwell with one guest; no party to be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a detective's office with a wanted poster and a board of suspects; nothing better was found (corridor, classroom and study at night were tried)"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "a single interviewer; I could find a panel of three in the film script only"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three loose notes about three friends: Renton is trying to come off heroin in 1, isn't in 2, and hands out speed in 3 without a word about how it went"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "'Now he only has to stay inside' is the same turn as 'he only has to pick them up' in The Kon-Tiki Expedition, opening 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9a2f528c-2340-5bb3-964d-392c621a935e",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the words turn on the difference between the best class and the coaches where people sit up all night, and the picture shows the best class: panelling, armchairs, a table with a lamp, tea and a rose. The two passengers sit on kitchen chairs beside empty armchairs and look rather bored than hungry. You'd take them for his fellow passengers in first"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the two dogs are small, wear a collar and look friendly, where the words say big dogs that come after him"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the car drives over cracked mud without any road"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an elegant old saloon for an Australian train of the nineties"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "true, joke about being eaten included (ch. 3, so before the walk in Sydney), but he strays into the coach section by accident, together with the photographer Trevor, and the train manager is with them"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the same cracked plain with the ox skull and the dead tree, in the same violet and orange, as A Passage to India opening 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "cc2a7d89-bd34-5f7e-84da-413704016d4c",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the words are about flying fish that landed on the deck, and in the picture two fish are in the sea behind the raft and none lies on the deck: he looks like a man who has caught one. Without the two loose fish (tried) it is calmer and nothing contradicts the words; better still if some can lie on the raft"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "she holds up a grey stone for a coconut and stands on the quay with her back to the raft's side"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the raft is now hardly longer than Thor and has no cabin, where in 2 it is as long as a ship"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a Mediterranean harbour with a castle for Callao in Peru"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'he only has to pick them up' is the same turn as 'Now he only has to stay inside' in Trainspotting, opening 1"
+   }
+  ],
+  "looked_up": true
+ }
+]

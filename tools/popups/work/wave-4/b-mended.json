@@ -1,0 +1,930 @@
+{
+ "2f9be9a8-fc9e-54db-8845-4e7aa48ea1ba": {
+  "title": "The Bridge of San Luis Rey",
+  "openings": [
+   {
+    "say": "In Peru, in 1714, an old rope bridge breaks and five people fall. Brother Juniper, a monk, saw it happen. He goes from door to door in Lima with a notebook and asks who those five were.",
+    "place": "spanish village",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Brother Juniper",
+      "what": "monk",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "tonsure",
+       "red hair",
+       "habit"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "open book"
+     },
+     {
+      "who": "a woman of Lima",
+      "what": "old woman",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "bun",
+       "grey hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "teal",
+      "skin": "brown"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "One of them was the old Marquesa de Montemayor. She sat in her box in the theatre while a famous actress, the Perichole, made up a cruel song about her, and she never even noticed.",
+    "place": "theatre",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the Perichole",
+      "what": "lady",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "gown"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "feels": "laughing"
+     },
+     {
+      "who": "the Marquesa",
+      "what": "old woman",
+      "at": "left",
+      "does": "in a theatre box",
+      "looks": [
+       "pinned up hair",
+       "grey hair",
+       "gown",
+       "stout"
+      ],
+      "colour": "black",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Esteban was another of the five. He and his twin brother Manuel wrote letters for people. One night the Perichole came to dictate one to Manuel, and Esteban watched from his bed and felt shut out.",
+    "place": "poor room",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Manuel",
+      "what": "young man",
+      "at": "right",
+      "does": "at a desk",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt"
+      ],
+      "colour": "blue",
+      "skin": "brown"
+     },
+     {
+      "who": "the Perichole",
+      "what": "lady",
+      "at": "middle",
+      "does": "talking",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "gown"
+      ],
+      "colour": "red",
+      "skin": "brown"
+     },
+     {
+      "who": "Esteban",
+      "what": "young man",
+      "at": "left",
+      "does": "in bed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "nightshirt"
+      ],
+      "colour": "white",
+      "skin": "brown",
+      "feels": "sad"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Opening 3 is another moment: the Perichole comes at night to dictate a letter to Manuel while Esteban watches from bed and feels shut out (Part 3, by search summaries of LitCharts, SuperSummary, Wikisource)",
+  "stuck": ""
+ },
+ "9b966531-df5d-5f25-b540-932a7d889a14": {
+  "title": "In Cold Blood",
+  "openings": [
+   {
+    "say": "On a Saturday morning in November Herb Clutter walks round his farm in Kansas with his dog. Some hunters offer to pay him if they may shoot on his land. He tells them to keep their money.",
+    "place": "ranch",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Herb Clutter",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "glasses",
+       "shirt"
+      ],
+      "colour": "white",
+      "skin": "light"
+     },
+     {
+      "who": "a hunter",
+      "what": "hunter",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "cap",
+       "jersey"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "holds": "money"
+     }
+    ],
+    "things": [
+     {
+      "what": "dog",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "His daughter Nancy is sixteen and has far too much to do that day. But a neighbour's girl called Jolene wants to learn how to bake a cherry pie, so Nancy finds an hour to show her.",
+    "place": "kitchen",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Nancy Clutter",
+      "what": "teenage girl",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "pizza"
+     },
+     {
+      "who": "Jolene",
+      "what": "girl",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "plaits",
+       "blond hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Late that evening two men stop for petrol a few miles from the farm. Dick Hickock has driven more than four hundred miles across Kansas, and Perry Smith played his guitar beside him.",
+    "place": "road",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Perry Smith",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "flying jacket"
+      ],
+      "colour": "brown",
+      "skin": "brown",
+      "holds": "guitar"
+     },
+     {
+      "who": "Dick Hickock",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "petrol pump",
+      "at": "right"
+     },
+     {
+      "what": "car",
+      "at": "middle",
+      "colour": "black"
+     }
+    ]
+   }
+  ],
+  "changed": "Perry Smith has brown skin; in the kitchen Nancy holds a pie (cut as 'pizza') and Jolene reaches for it",
+  "stuck": ""
+ },
+ "f546e323-80b9-5e9c-93c2-e73bbca67f4c": {
+  "title": "The Cellist of Sarajevo",
+  "openings": [
+   {
+    "say": "In Sarajevo, in the war, a shell has killed twenty-two people who stood in a queue for bread. A cellist puts on his black suit, and every day at four he sits down on that spot in the street and plays.",
+    "place": "ruins",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "the cellist",
+      "what": "man",
+      "at": "middle",
+      "does": "playing the cello",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "flowers",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Every four days Kenan crosses the city to fetch water for his family. He has promised old Mrs Ristovski to fill her bottles too, and hers have no handles to carry them by.",
+    "place": "stairwell",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Kenan",
+      "what": "man",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "coat",
+       "thin"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "holds": "bucket"
+     },
+     {
+      "who": "Mrs Ristovski",
+      "what": "old woman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bun",
+       "grey hair",
+       "dress",
+       "shawl"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "bottle",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "A young woman who calls herself Arrow is one of the best shots in the city. She hides with her rifle in an empty flat above the street, and guards the cellist while he plays.",
+    "place": "broken-in room",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Arrow",
+      "what": "young woman",
+      "at": "right",
+      "does": "kneeling",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "gun"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Kenan no longer 'lives nearby' and carries a bucket; the cellist plays every day at four in his suit; Arrow kneels and aims towards the window",
+  "stuck": ""
+ },
+ "2609b11e-aa9b-59c5-977e-2cb913b6bd09": {
+  "title": "Orlando",
+  "openings": [
+   {
+    "say": "Queen Elizabeth has arrived, and young Orlando is late. He runs home, dresses as fast as he can and drops on his knees in front of her, so shy that he sees only her hand with its rings.",
+    "place": "castle hall",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Orlando",
+      "what": "young man",
+      "at": "left",
+      "does": "kneeling",
+      "looks": [
+       "curls",
+       "black hair",
+       "cloak"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     },
+     {
+      "who": "Queen Elizabeth",
+      "what": "old woman",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "curls",
+       "red hair",
+       "crown",
+       "gown"
+      ],
+      "colour": "gold",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "It's the hardest winter that anybody can remember, and people walk about on the frozen Thames. Orlando sees a skater in trousers and takes her for a boy, but she's a Russian princess.",
+    "place": "river",
+    "time": "dusk",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Orlando",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "black hair",
+       "cloak"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "the princess Sasha",
+      "what": "young woman",
+      "at": "right",
+      "does": "skating",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "fur hat",
+       "tunic"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "people on the ice",
+      "what": "crowd of long ago",
+      "at": "middle",
+      "does": "standing",
+      "looks": [],
+      "colour": "red",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Years later he is the King's ambassador in Constantinople, and he still looks like a young man. Every morning he looks out from his balcony and sees the domes of the city float above the mist.",
+    "place": "city of domes",
+    "time": "dawn",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Orlando",
+      "what": "young man",
+      "at": "right",
+      "does": "on a balcony",
+      "looks": [
+       "curls",
+       "black hair",
+       "cloak"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "The frozen Thames is 'river' with bridge and reeds; in Constantinople he stands on a balcony and the domes float above the mist, no Turkish cloak in the words",
+  "stuck": ""
+ },
+ "dfd0cc5e-1dda-50f4-9eca-e1316e859e41": {
+  "title": "Revolutionary Road",
+  "openings": [
+   {
+    "say": "Neighbours in a Connecticut suburb have started a theatre club, and April Wheeler has the biggest part in the first play. But the leading man is ill, so the director stands in, and it all goes wrong.",
+    "place": "stage",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "April Wheeler",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "bob",
+       "blond hair",
+       "dress",
+       "tall"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "the director",
+      "what": "man",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "waistcoat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "afraid"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The next day April isn't speaking to her husband Frank. She has mown the grass herself, which he had promised to do. Now he digs holes in it for a path of flat stones, and the children watch.",
+    "place": "garden",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Frank Wheeler",
+      "what": "man",
+      "at": "middle",
+      "does": "digging",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "skin": "light"
+     },
+     {
+      "who": "Jennifer",
+      "what": "girl",
+      "at": "right",
+      "does": "sitting on the ground",
+      "looks": [
+       "ponytail",
+       "blond hair",
+       "dress"
+      ],
+      "colour": "pink",
+      "skin": "light"
+     },
+     {
+      "who": "Michael",
+      "what": "boy",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Frank comes home from the office on the evening of his thirtieth birthday, and April has a plan. They'll move to Paris. She'll work as a secretary, and he can find out what he really wants to do.",
+    "place": "suburb",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "April Wheeler",
+      "what": "young woman",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "bob",
+       "blond hair",
+       "dress",
+       "tall"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "Frank Wheeler",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "briefcase"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Opening 1 on a small stage instead of the opera house; the leading man is ill and the director stands in",
+  "stuck": ""
+ },
+ "9137307e-8bb0-5af1-a74a-6de6aec791e1": {
+  "title": "On the Beach",
+  "openings": [
+   {
+    "say": "There has been a war in the north, and in Australia nobody has petrol any more. Early in the morning Peter Holmes, a naval officer, gets on his bicycle and rides to a farm for milk and cream.",
+    "place": "farm",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Peter Holmes",
+      "what": "man",
+      "at": "middle",
+      "does": "cycling",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "cow",
+      "at": "left",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "At the weekend Peter invites Dwight Towers, the captain of an American submarine. A friend called Moira comes along to cheer the captain up, but she drinks too much and ends the evening in tears.",
+    "place": "veranda",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Moira",
+      "what": "young woman",
+      "at": "left",
+      "does": "sitting",
+      "looks": [
+       "bob",
+       "blond hair",
+       "dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "glass",
+      "feels": "crying"
+     },
+     {
+      "who": "Dwight Towers",
+      "what": "officer",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "uniform",
+       "peaked cap"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Dwight takes his submarine up the empty north coast for nine days. They call to every town through a loudspeaker, and nobody answers. In Cairns the only thing alive is a dog by the water.",
+    "place": "island",
+    "time": "day",
+    "weather": "clear",
+    "people": [],
+    "things": [
+     {
+      "what": "dog",
+      "at": "left"
+     },
+     {
+      "what": "submarine",
+      "at": "right",
+      "far": true,
+      "colour": "grey"
+     }
+    ]
+   }
+  ],
+  "changed": "Dwight in a white naval uniform; clearer who cries",
+  "stuck": ""
+ },
+ "7c4d935a-dd37-5d19-afe4-a9d6bb0007fa": {
+  "title": "The Glass Menagerie",
+  "openings": [
+   {
+    "say": "Laura is polishing one of her little glass animals when she hears her mother come home. She has to put it away quickly and sit down at the typewriter, or her mother will ask questions.",
+    "place": "parlour",
+    "time": "dusk",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Laura",
+      "what": "young woman",
+      "at": "left",
+      "does": "sitting",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "dress",
+       "thin"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "feels": "afraid",
+      "holds": "little bird"
+     }
+    ],
+    "things": [
+     {
+      "what": "typewriter",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Then it comes out. Laura was so nervous at typing school that she was sick there, and she never went back. All these weeks she has been in the park, at the zoo and in the big greenhouse.",
+    "place": "glasshouse",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Laura",
+      "what": "young woman",
+      "at": "right",
+      "does": "on a bench",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "dress",
+       "thin"
+      ],
+      "colour": "teal",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Laura's brother Tom is bringing a man from work home to supper. Her mother is so happy that she calls Laura outside in the evening and tells her to make a wish on the new moon.",
+    "place": "rooftops",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Laura",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "dress",
+       "thin"
+      ],
+      "colour": "teal",
+      "skin": "light"
+     },
+     {
+      "who": "Amanda, her mother",
+      "what": "woman",
+      "at": "right",
+      "does": "reaching high",
+      "looks": [
+       "pinned up hair",
+       "grey hair",
+       "dress"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "crescent moon",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "Amanda reaches up to the moon instead of pointing at Laura",
+  "stuck": ""
+ },
+ "425907be-1272-5581-901d-78eede673101": {
+  "title": "A Streetcar Named Desire",
+  "openings": [
+   {
+    "say": "Blanche DuBois comes to New Orleans to stay with her sister Stella. She stands in the street with her suitcase, all in white, and can't believe that this shabby place is the right address.",
+    "place": "poor suburb",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Blanche",
+      "what": "lady",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "straw hat",
+       "dress"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "suitcase"
+     },
+     {
+      "who": "Eunice, who lives upstairs",
+      "what": "woman",
+      "at": "right",
+      "does": "sitting on a wall",
+      "looks": [
+       "curls",
+       "brown hair",
+       "dress",
+       "stout"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "While Blanche is in the bath, Stella's husband Stanley goes through her luggage. He finds fine dresses and jewels, and wants to know how a teacher could pay for them. Stella tells him to stop.",
+    "place": "poor room",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Stanley",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "dress",
+      "feels": "angry"
+     },
+     {
+      "who": "Stella",
+      "what": "young woman",
+      "at": "right",
+      "does": "hands on hips",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "suitcase",
+      "at": "left",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "Stanley got drunk at his poker game and hit Stella, and she ran up to the neighbours. Later that night he stands outside and shouts her name at the lit window, until she comes out to him.",
+    "place": "under a window",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Stanley",
+      "what": "man",
+      "at": "left",
+      "does": "shouting",
+      "looks": [
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "crying"
+     },
+     {
+      "who": "Stella",
+      "what": "young woman",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Stanley holds up a dress from the suitcase; 'Now he stands' taken out of opening 3",
+  "stuck": ""
+ }
+}

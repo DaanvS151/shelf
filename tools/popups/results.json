@@ -21612,5 +21612,860 @@
    ]
   ],
   "wave": 3
+ },
+ "9727435d-26ac-585e-81cb-d0a06ab099dd": {
+  "title": "The Pillars of the Earth",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "no quarry to be seen, only one rock on a heath"
+   ],
+   [
+    2,
+    "P1",
+    "the sack has an ear of wheat on it, so it reads as grain and not as wool"
+   ],
+   [
+    2,
+    "P4",
+    "in the book the sale is in Winchester, a big town; a village comes near"
+   ],
+   [
+    3,
+    "W1",
+    "small: a study guide says 'more than 40' monks, so 'some forty' is safer"
+   ],
+   [
+    3,
+    "W3",
+    "'the Hamleighs' come out of nowhere: say in two words who they are (the lord's family who claim the quarry)"
+   ],
+   [
+    3,
+    "W5",
+    "Tom and Jack are gone after opening 1; the cathedral holds it together"
+   ]
+  ],
+  "wave": 4
+ },
+ "23db2a9c-9342-56aa-b824-8471c0e96273": {
+  "title": "Out of Africa and Shadows on the Grass",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "'a young antelope' is drawn as a grown buck with long horns that stands loose on the road, and 'some children' is one boy"
+   ],
+   [
+    1,
+    "P4",
+    "in the book this is indoors, at the table; the veranda comes near"
+   ],
+   [
+    3,
+    "P5",
+    "robes to the ankles are more Roman than Masai; nearest there is"
+   ],
+   [
+    2,
+    "W1",
+    "small: she wakes in the night and sends her people out at once, and the fawn is brought in next morning. 'and by the morning she has it fetched' or 'in the night she wakes everybody to find it' is exact"
+   ],
+   [
+    3,
+    "W2",
+    "from part 3 of 5, about the middle; gives nothing away"
+   ],
+   [
+    3,
+    "W5",
+    "three separate memories, as in the book itself; Karen holds them together"
+   ]
+  ],
+  "wave": 4
+ },
+ "2e03d376-a808-5bee-8953-a2d7aac0c2f0": {
+  "title": "Atonement",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P4",
+    "a small cottage garden with a rose arch, not the park of a big house; near enough"
+   ]
+  ],
+  "wave": 4
+ },
+ "0bea6894-ff2e-5b8c-a4bd-c5cbdf6d66db": {
+  "title": "Hamnet",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P3",
+    "the bird is an eagle as broad as her chest, held like a hen; in the book it's a kestrel on her glove. Nearest there is"
+   ],
+   [
+    2,
+    "P5",
+    "long hair and a long flowered dress: nobody would take her for a young man, but the words are already past that"
+   ],
+   [
+    3,
+    "P1",
+    "a baboon for the monkey; nearest there is"
+   ],
+   [
+    1,
+    "W1",
+    "small: 'nobody is there' while his sick sister lies upstairs; 'nobody else is about' is exact"
+   ],
+   [
+    2,
+    "W3",
+    "it isn't said that Agnes is his mother, the one he is looking for in opening 1; that would tie the two together"
+   ],
+   [
+    3,
+    "W5",
+    "jumps to Alexandria, but the last words bring it back to the illness"
+   ],
+   [
+    1,
+    "W5",
+    "'Hamnet is eleven, and' begins like 'Briony is thirteen and has' (Atonement) and 'Ugwu is thirteen and has' (Half of a Yellow Sun) in the same batch"
+   ]
+  ],
+  "wave": 4
+ },
+ "23654b9c-4ea1-5910-a326-95b8ed7451ea": {
+  "title": "The God of Small Things",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "Rahel is not to be seen in the car, and the red flag stands on a pole behind Velutha; the march and the car do tell it"
+   ],
+   [
+    3,
+    "P4",
+    "the house is a Mediterranean villa between Kerala huts"
+   ],
+   [
+    1,
+    "P5",
+    "Velutha in long trousers and a striped shirt"
+   ],
+   [
+    2,
+    "W3",
+    "\"Their English cousin\": you only hear in the next sentence who \"they\" are"
+   ]
+  ],
+  "wave": 4
+ },
+ "f3b06f56-486f-5de0-a8c2-9cb38658863d": {
+  "title": "Half of a Yellow Sun",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the pieces of chicken in his pockets are not to be seen, only the roast bird and Ugwu sneaking to it"
+   ],
+   [
+    3,
+    "P4",
+    "an English school with a hopscotch instead of the square at Nsukka"
+   ],
+   [
+    2,
+    "W3",
+    "\"At a party she meets Richard\": for a moment it could be Olanna or Kainene"
+   ]
+  ],
+  "wave": 4
+ },
+ "f97e5a9d-690d-5f93-aea6-568f9e375c97": {
+  "title": "The Joy Luck Club",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "\"old friends\", and only one of them is there"
+   ],
+   [
+    1,
+    "P2",
+    "the empty chair stands a little away from the table"
+   ],
+   [
+    1,
+    "P4",
+    "a Victorian room with a hearth and a grandfather clock for a flat in San Francisco; 3 a rose garden for a city park"
+   ],
+   [
+    1,
+    "W2",
+    "the news of the two sisters comes at the end of the first story; it is in every description of the book"
+   ],
+   [
+    3,
+    "W5",
+    "three women with a story each; \"another friend\" and \"a third friend\" do tie them together"
+   ]
+  ],
+  "wave": 4
+ },
+ "425907be-1272-5581-901d-78eede673101": {
+  "title": "A Streetcar Named Desire",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P4",
+    "a shanty town with a dirt road, not a street in New Orleans; \"shabby place\" does fit it"
+   ]
+  ],
+  "wave": 4
+ },
+ "7c4d935a-dd37-5d19-afe4-a9d6bb0007fa": {
+  "title": "The Glass Menagerie",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P2",
+    "the two stand dark against dark roofs"
+   ],
+   [
+    1,
+    "P4",
+    "too well-to-do for the small flat of the Wingfields"
+   ],
+   [
+    1,
+    "W1",
+    "in the play she sits down in front of the chart of the typewriter keyboard; there is a typewriter too, so it is near enough"
+   ]
+  ],
+  "wave": 4
+ },
+ "9137307e-8bb0-5af1-a74a-6de6aec791e1": {
+  "title": "On the Beach",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P3",
+    "the submarine is a toy with big portholes"
+   ],
+   [
+    3,
+    "P4",
+    "a desert island for the harbour of Cairns"
+   ]
+  ],
+  "wave": 4
+ },
+ "2f9be9a8-fc9e-54db-8845-4e7aa48ea1ba": {
+  "title": "The Bridge of San Luis Rey",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 4,
+   "P4": 5,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P3",
+    "the box in which the Marquesa sits stands on the stage itself"
+   ],
+   [
+    3,
+    "W1",
+    "that Esteban lies in bed and feels shut out is in the summaries (he gets up from bed when she has gone); that he watches is likely, not found word for word"
+   ]
+  ],
+  "wave": 4
+ },
+ "9b966531-df5d-5f25-b540-932a7d889a14": {
+  "title": "In Cold Blood",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Nancy holds a pizza, and it looks like one; there is no pie among the things, so it is the nearest"
+   ],
+   [
+    3,
+    "P2",
+    "a dark car on a dark road, the men at the edges"
+   ],
+   [
+    1,
+    "P3",
+    "a tiny horse in the corner in front, smaller than the dog"
+   ],
+   [
+    3,
+    "P4",
+    "the pump stands on a country road among trees, without a filling station"
+   ],
+   [
+    1,
+    "W5",
+    "same ranch, windmill, house and little horse as opening 1 of As I Lay Dying; the people and the thing in the middle differ enough"
+   ]
+  ],
+  "wave": 4
+ },
+ "dfd0cc5e-1dda-50f4-9eca-e1316e859e41": {
+  "title": "Revolutionary Road",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P4",
+    "a fairy tale castle behind a play that is set in a roadside diner; 3 they talk in the street instead of at home"
+   ],
+   [
+    3,
+    "W3",
+    "three short sentences about the plan one after the other"
+   ]
+  ],
+  "wave": 4
+ },
+ "f546e323-80b9-5e9c-93c2-e73bbca67f4c": {
+  "title": "The Cellist of Sarajevo",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "no street and no cellist to be seen from her room; 2 a bucket instead of water canisters"
+   ],
+   [
+    1,
+    "P4",
+    "overgrown church ruins with tulips rather than a street in the city"
+   ]
+  ],
+  "wave": 4
+ },
+ "2609b11e-aa9b-59c5-977e-2cb913b6bd09": {
+  "title": "Orlando",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P2",
+    "the group in the middle draws the eye before the skater does"
+   ],
+   [
+    2,
+    "P4",
+    "the river looks like a field of snow; there is also a place called \"frozen river\""
+   ]
+  ],
+  "wave": 4
+ },
+ "ba658cda-e826-54aa-a714-5737602a73df": {
+  "title": "A Passage to India",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P3",
+    "the train is a toy beside the elephant"
+   ],
+   [
+    2,
+    "P4",
+    "an African plain with umbrella trees and a long-tailed widowbird for the maidan; 1 a square before a mosque instead of inside its courtyard"
+   ]
+  ],
+  "wave": 4
+ },
+ "06b45b1d-919c-513a-b86d-40b3badf65cb": {
+  "title": "As I Lay Dying",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the coffin stands there finished, with a cross on it, while he is making it; the window is far away"
+   ],
+   [
+    1,
+    "P3",
+    "a tiny horse beside a saw as long as itself"
+   ],
+   [
+    1,
+    "P4",
+    "a dry ranch with a windmill for a hill farm in Mississippi"
+   ],
+   [
+    3,
+    "W2",
+    "from section 32 of 59, about the middle of the book, and it tells what Jewel was up to; it gives nothing away of the journey"
+   ],
+   [
+    1,
+    "W5",
+    "same ranch, windmill, house and little horse as opening 1 of In Cold Blood; the coffin makes it another picture"
+   ]
+  ],
+  "wave": 4
+ },
+ "19cce2fb-2d97-5bbf-a6d2-c68e9ac84cce": {
+  "title": "Darkness at Noon",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "he stands in the middle of the cell with a hand to his ear, not at the wall"
+   ],
+   [
+    3,
+    "P2",
+    "the dockers in the middle take the eye, Loewy sits small behind them"
+   ]
+  ],
+  "wave": 4
+ },
+ "3aa1f93f-84c9-51c0-8771-8a4acbbe57b0": {
+  "title": "Tender Is the Night",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "he carries the bottle but no glasses, and there is nobody else to hand a drink to"
+   ],
+   [
+    2,
+    "P2",
+    "two men of the same size at both edges and an empty middle"
+   ],
+   [
+    2,
+    "P3",
+    "they stand so close that they could hardly miss"
+   ],
+   [
+    2,
+    "P4",
+    "the duel was on a golf course by a wood, which the maker could not find; the olive grove is fine because the words name no place"
+   ],
+   [
+    3,
+    "P4",
+    "an old village churchyard, not the rows of a war cemetery"
+   ],
+   [
+    1,
+    "P3",
+    "when the light is changed Dick stands at the back with his feet in the surf, as large as in front"
+   ]
+  ],
+  "wave": 4
+ },
+ "f2a01613-1592-59fa-a1be-4afa59226965": {
+  "title": "Tuesdays with Morrie",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Morrie sits in the street, not on the lawn; 1 a scarf for the towel"
+   ],
+   [
+    3,
+    "P5",
+    "sixteen years later Mitch looks as young as when he graduated"
+   ]
+  ],
+  "wave": 4
+ },
+ "c3ce4391-c3e2-55cd-81e6-f665ab8d9df2": {
+  "title": "Trainspotting",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "one bucket instead of three, and no tins of soup"
+   ],
+   [
+    2,
+    "P3",
+    "the bottle of pills is as big as the little table it stands on"
+   ],
+   [
+    3,
+    "P4",
+    "the office of a detective, with a wanted poster and a board of suspects; 1 a taxi with a chequered band"
+   ],
+   [
+    3,
+    "W3",
+    "\"They must seem keen, but not get the job\" has to be heard twice"
+   ]
+  ],
+  "wave": 4
+ },
+ "9a2f528c-2340-5bb3-964d-392c621a935e": {
+  "title": "Down Under",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "the stick is a staff longer than he is, and the dogs are small and calm"
+   ],
+   [
+    1,
+    "P3",
+    "a made bed and an armchair among stalagmites and puddles"
+   ],
+   [
+    1,
+    "P4",
+    "a dripping cave for a dry home dug out of the rock"
+   ],
+   [
+    1,
+    "W1",
+    "White Cliffs is not on the railway: he gets off at Broken Hill and drives more than 250 km from there; \"gets off to see\" just allows it"
+   ]
+  ],
+  "wave": 4
+ },
+ "cc2a7d89-bd34-5f7e-84da-413704016d4c": {
+  "title": "The Kon-Tiki Expedition",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "nobody else on board, and the flying fish is a big orange one"
+   ],
+   [
+    3,
+    "P3",
+    "the raft is hardly longer than he is and has no cabin, unlike the one in opening 2"
+   ],
+   [
+    1,
+    "P4",
+    "a waterfall and lotus flowers; 2 a Mediterranean harbour for Callao"
+   ]
+  ],
+  "wave": 4
  }
 }

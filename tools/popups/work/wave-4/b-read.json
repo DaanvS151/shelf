@@ -1,0 +1,323 @@
+[
+ {
+  "key": "425907be-1272-5581-901d-78eede673101",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "TV mast, a fridge outdoors and one-storey huts instead of a street of two-storey houses with outside stairs; nothing nearer can be cut"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the dress stands by itself behind Stanley and the case is shut, so the going through is told by the jewel in his hand only"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a villa with roses and cypresses, prettier than the shabby house of 1; the balcony is right"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "a small thing: \"Now he stands ...\" as a turn comes back in Revolutionary Road 2 and San Luis Rey 3"
+   }
+  ],
+  "looked_up": true,
+  "pass": true
+ },
+ {
+  "key": "7c4d935a-dd37-5d19-afe4-a9d6bb0007fa",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "gilt mirror, grandfather clock and family portraits: richer than the Wingfields; the poor room would be as far off on the other side"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Amanda points at Laura rather than up at the moon"
+   }
+  ],
+  "looked_up": true,
+  "pass": true
+ },
+ {
+  "key": "9137307e-8bb0-5af1-a74a-6de6aec791e1",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the bright blue uniform with a flat cap looks a little like a policeman"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "palms outside a house near Melbourne"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "a desert island with palms: nothing of the town of Cairns or its houses is to be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the submarine has big round portholes, as in a cartoon"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "\"But she drinks too much, and then she's the one who ...\" asks for a second look at who was to cry first"
+   }
+  ],
+  "looked_up": true,
+  "pass": true
+ },
+ {
+  "key": "2f9be9a8-fc9e-54db-8845-4e7aa48ea1ba",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "\"wonders where he is\" is not in the book. Esteban does sit up by a guttering candle, but he wonders why Manuel is so changed. When Manuel stays at the theatre Esteban has gone home early himself, and he never suspects that Manuel sees the Perichole. Right: \"Now Manuel can think only of the Perichole, and Esteban sits up by the candle and wonders why his brother is so changed.\""
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the candle that he sits up by stands on the floor in front, beside a chest, away from his desk"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "he is busy writing with a quill, not sitting up and worrying"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "top hats in the boxes and among the audience, a century too late"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the theatre box stands on a foot on the stage itself"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "the tense jumps: \"Another was Esteban. He and his twin brother earn ... Now Manuel stays out\""
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "the same red theatre at night with two people left and right as Revolutionary Road 1"
+   }
+  ],
+  "looked_up": true,
+  "pass": false
+ },
+ {
+  "key": "9b966531-df5d-5f25-b540-932a7d889a14",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Perry Smith is drawn with light skin. Capote says that he has his colouring from his mother, whom he calls a full-blooded Cherokee: \"iodine\" skin, dark eyes, black hair. Right: skin brown (in 3, the only opening with him)"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "no pie to be seen: Nancy stirs a pot and Jolene holds a tray with something small and blue"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an open fire and an iron stove in a farmhouse kitchen of 1959"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the horse at the front right is hardly larger than the dog; it belongs to the place"
+   }
+  ],
+  "looked_up": true,
+  "pass": false
+ },
+ {
+  "key": "dfd0cc5e-1dda-50f4-9eca-e1316e859e41",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an opera house with gilded boxes and top hats for an amateur play in a Connecticut suburb in 1955"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "true of the director, who stumbles through the part of the sick leading man, and of Shep, who forgets his cues; but April, who starts well, gets worse too"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "\"the others don't know theirs well enough\" needs a look back at \"part\""
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "the same red theatre at night with two people left and right as San Luis Rey 2"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "she tells him indoors when the children are asleep; here they meet in the street"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "trees in autumn colours, while it is late spring or summer"
+   }
+  ],
+  "looked_up": true,
+  "pass": true
+ },
+ {
+  "key": "f546e323-80b9-5e9c-93c2-e73bbca67f4c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "\"Kenan lives nearby\" can't be found: no summary says how near his flat is to the cellist's street, only that he hears the music farther along on a walk through the city. Take it out: \"Every four days Kenan crosses the city to fetch water for his family.\" The rest (four days, promise, bottles without handles) is confirmed"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "a crate of green beer bottles for the water containers; a bucket in his hand would say water"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the bulb on the stairs burns in a city without electricity"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "she aims along the floor at a wall, not out at the street; the street and the cellist can't be guessed"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a ruined church with a stained glass window and tulips rather than a street in the city"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "as it stands he puts on his suit at four o'clock; he plays at four"
+   }
+  ],
+  "looked_up": true,
+  "pass": false
+ },
+ {
+  "key": "2609b11e-aa9b-59c5-977e-2cb913b6bd09",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 3,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a snowfield with fir woods and mountain peaks, and footprints where she skates: Lapland, not the frozen Thames. Something nearer can be cut: place \"river\" with the same people, dusk and snow was drawn for a try and gives a white frozen river with a stone bridge, reeds and low hills. (\"frozen river\" is open water with floes, \"london\" has a clock tower and a letter box)"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "he wears the same purple cloak as at home, not a long Turkish one, and stands in the market instead of above the city"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "a good likeness of a city, but he is as tall as the gate beside him"
+   }
+  ],
+  "looked_up": true,
+  "pass": false
+ }
+]

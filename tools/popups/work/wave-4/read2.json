@@ -1,0 +1,607 @@
+[
+ {
+  "key": "2e03d376-a808-5bee-8953-a2d7aac0c2f0",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a small cottage garden with a rose arch, not the park of a big house; near enough"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "23654b9c-4ea1-5910-a326-95b8ed7451ea",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Rahel is not to be seen in the car, and the red flag stands on a pole behind Velutha; the march and the car do tell it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the house is a Mediterranean villa between Kerala huts"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Velutha in long trousers and a striped shirt"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "\"Their English cousin\": you only hear in the next sentence who \"they\" are"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f3b06f56-486f-5de0-a8c2-9cb38658863d",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the pieces of chicken in his pockets are not to be seen, only the roast bird and Ugwu sneaking to it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an English school with a hopscotch instead of the square at Nsukka"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "\"At a party she meets Richard\": for a moment it could be Olanna or Kainene"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f97e5a9d-690d-5f93-aea6-568f9e375c97",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "\"old friends\", and only one of them is there"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the empty chair stands a little away from the table"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a Victorian room with a hearth and a grandfather clock for a flat in San Francisco; 3 a rose garden for a city park"
+   },
+   {
+    "opening": 1,
+    "line": "W2",
+    "what": "the news of the two sisters comes at the end of the first story; it is in every description of the book"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three women with a story each; \"another friend\" and \"a third friend\" do tie them together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the two boys are missing from \"the whole family\""
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "drawn at dawn; in the book the sun is going down when she tells him. Also a European hill with red roofs and a milestone; make it dusk"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "\"and goes on digging\" is not found, and what is found says otherwise: she tells him at sunset, at the end of the day's work (LitCharts, BookRags), and Wang Lung tells her to stop working; then they go home and tell the old man. Right would be: she says it as calmly as if it were nothing out of the ordinary"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "2f9be9a8-fc9e-54db-8845-4e7aa48ea1ba",
+  "P1": 5,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the box in which the Marquesa sits stands on the stage itself"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "that Esteban lies in bed and feels shut out is in the summaries (he gets up from bed when she has gone); that he watches is likely, not found word for word"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9b966531-df5d-5f25-b540-932a7d889a14",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Nancy holds a pizza, and it looks like one; there is no pie among the things, so it is the nearest"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "a dark car on a dark road, the men at the edges"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "a tiny horse in the corner in front, smaller than the dog"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the pump stands on a country road among trees, without a filling station"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "same ranch, windmill, house and little horse as opening 1 of As I Lay Dying; the people and the thing in the middle differ enough"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f546e323-80b9-5e9c-93c2-e73bbca67f4c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no street and no cellist to be seen from her room; 2 a bucket instead of water canisters"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "overgrown church ruins with tulips rather than a street in the city"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "2609b11e-aa9b-59c5-977e-2cb913b6bd09",
+  "P1": 5,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the group in the middle draws the eye before the skater does"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the river looks like a field of snow; there is also a place called \"frozen river\""
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "dfd0cc5e-1dda-50f4-9eca-e1316e859e41",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a fairy tale castle behind a play that is set in a roadside diner; 3 they talk in the street instead of at home"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "three short sentences about the plan one after the other"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9137307e-8bb0-5af1-a74a-6de6aec791e1",
+  "P1": 5,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the submarine is a toy with big portholes"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a desert island for the harbour of Cairns"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7c4d935a-dd37-5d19-afe4-a9d6bb0007fa",
+  "P1": 5,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the two stand dark against dark roofs"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "too well-to-do for the small flat of the Wingfields"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "in the play she sits down in front of the chart of the typewriter keyboard; there is a typewriter too, so it is near enough"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "425907be-1272-5581-901d-78eede673101",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a shanty town with a dirt road, not a street in New Orleans; \"shabby place\" does fit it"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "c3ce4391-c3e2-55cd-81e6-f665ab8d9df2",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "one bucket instead of three, and no tins of soup"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the bottle of pills is as big as the little table it stands on"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the office of a detective, with a wanted poster and a board of suspects; 1 a taxi with a chequered band"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "\"They must seem keen, but not get the job\" has to be heard twice"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9a2f528c-2340-5bb3-964d-392c621a935e",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the stick is a staff longer than he is, and the dogs are small and calm"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "a made bed and an armchair among stalagmites and puddles"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a dripping cave for a dry home dug out of the rock"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "White Cliffs is not on the railway: he gets off at Broken Hill and drives more than 250 km from there; \"gets off to see\" just allows it"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "cc2a7d89-bd34-5f7e-84da-413704016d4c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "nobody else on board, and the flying fish is a big orange one"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the raft is hardly longer than he is and has no cabin, unlike the one in opening 2"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a waterfall and lotus flowers; 2 a Mediterranean harbour for Callao"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f2a01613-1592-59fa-a1be-4afa59226965",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Morrie sits in the street, not on the lawn; 1 a scarf for the towel"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "sixteen years later Mitch looks as young as when he graduated"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "19cce2fb-2d97-5bbf-a6d2-c68e9ac84cce",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he stands in the middle of the cell with a hand to his ear, not at the wall"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the dockers in the middle take the eye, Loewy sits small behind them"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ba658cda-e826-54aa-a714-5737602a73df",
+  "P1": 5,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the train is a toy beside the elephant"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an African plain with umbrella trees and a long-tailed widowbird for the maidan; 1 a square before a mosque instead of inside its courtyard"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "06b45b1d-919c-513a-b86d-40b3badf65cb",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the coffin stands there finished, with a cross on it, while he is making it; the window is far away"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "a tiny horse beside a saw as long as itself"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a dry ranch with a windmill for a hill farm in Mississippi"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "from section 32 of 59, about the middle of the book, and it tells what Jewel was up to; it gives nothing away of the journey"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "same ranch, windmill, house and little horse as opening 1 of In Cold Blood; the coffin makes it another picture"
+   }
+  ],
+  "looked_up": true
+ }
+]

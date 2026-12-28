@@ -1,0 +1,1051 @@
+{
+ "ba658cda-e826-54aa-a714-5737602a73df": {
+  "title": "A Passage to India",
+  "openings": [
+   {
+    "say": "Dr Aziz is resting in his favourite mosque when an old Englishwoman walks in. He shouts at her that she should have taken off her shoes. But she has, says Mrs Moore, and then they start to talk.",
+    "place": "city of domes",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "shoe",
+      "at": "middle",
+      "colour": "black"
+     }
+    ],
+    "people": [
+     {
+      "who": "Aziz",
+      "what": "man",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "moustache",
+       "small",
+       "kurta"
+      ],
+      "at": "left",
+      "does": "arguing",
+      "feels": "angry"
+     },
+     {
+      "who": "Mrs Moore",
+      "what": "old woman",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "pinned up hair",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "standing"
+     }
+    ]
+   },
+   {
+    "say": "One afternoon Aziz borrows a friend's pony to practise polo. He can't play, but the pony can. An English soldier is out there practising too, and for a while the two of them play together.",
+    "place": "old veld",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Aziz",
+      "what": "man",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "moustache",
+       "small",
+       "kurta",
+       "white horse"
+      ],
+      "at": "left",
+      "does": "riding",
+      "feels": "glad",
+      "holds": "rake"
+     },
+     {
+      "who": "the soldier",
+      "what": "soldier",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair"
+      ],
+      "at": "right",
+      "does": "riding",
+      "feels": "glad",
+      "holds": "rake"
+     }
+    ]
+   },
+   {
+    "say": "Now he's taking Mrs Moore to see some caves in the hills. The train stops on the plain, and there stands an elephant. Aziz went to a lot of trouble to get it for her.",
+    "place": "dry plain",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "elephant",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "steam train",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Aziz",
+      "what": "man",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "moustache",
+       "small",
+       "kurta"
+      ],
+      "at": "left",
+      "does": "waving",
+      "feels": "glad"
+     },
+     {
+      "who": "Mrs Moore",
+      "what": "old woman",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "pinned up hair",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   }
+  ],
+  "facts": "Part 1 ch. 2 (the mosque, the shoes), ch. 6 (the friend's pony on the Maidan, the English soldier who practises too), part 2 ch. 14 (the train halts beside the elephant): SparkNotes, LitCharts, Shmoop and lines of the text in search results.",
+  "stuck": "No polo sticks or ball: they hold rakes, which look like mallets, and the words name no ball. Adela, who comes along to the caves, is left out."
+ },
+ "06b45b1d-919c-513a-b86d-40b3badf65cb": {
+  "title": "As I Lay Dying",
+  "openings": [
+   {
+    "say": "Addie Bundren is dying on a poor farm in Mississippi. Her eldest son Cash is a good carpenter, so he's making the coffin himself. He does it right outside her window, and she can hear him at work.",
+    "place": "ranch",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "coffin",
+      "at": "middle",
+      "colour": "brown"
+     },
+     {
+      "what": "saw",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Cash",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "dungarees",
+       "thin"
+      ],
+      "at": "right",
+      "does": "kneeling",
+      "holds": "hammer"
+     }
+    ]
+   },
+   {
+    "say": "Vardaman, the youngest, has caught a fish nearly as big as he is, and he wants to show it to his mother. His father tells him to clean it instead. Behind them a storm is coming up.",
+    "place": "farm",
+    "time": "day",
+    "weather": "storm",
+    "things": [
+     {
+      "what": "fish",
+      "at": "middle",
+      "colour": "grey",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Vardaman",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "tousled hair",
+       "dungarees",
+       "barefoot"
+      ],
+      "at": "left",
+      "does": "pushing",
+      "feels": "glad"
+     },
+     {
+      "who": "Pa",
+      "what": "old man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "felt hat",
+       "braces",
+       "thin"
+      ],
+      "at": "right",
+      "does": "pointing",
+      "feels": "stern"
+     }
+    ]
+   },
+   {
+    "say": "Jewel, the third son, used to slip out every night. His brothers thought he was seeing a woman, until Cash went after him. He was clearing a field by the light of a lantern, to earn money for a horse.",
+    "place": "forest",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Cash",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "dungarees",
+       "thin"
+      ],
+      "at": "left",
+      "does": "crouching",
+      "feels": "amazed"
+     },
+     {
+      "who": "Jewel",
+      "what": "young man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "short hair",
+       "shirt",
+       "tall"
+      ],
+      "at": "right",
+      "does": "chopping wood",
+      "holds": "axe"
+     }
+    ]
+   }
+  ],
+  "facts": "Sections 1 and 11 (Cash and the coffin outside the window), 8 (Vardaman's fish, Anse, the coming rain), 32 (Jewel's nights with the lantern, just past the middle by number of sections): LitCharts, Shmoop, SparkNotes, SuperSummary.",
+  "stuck": "The coffin stands upright, already closed; the farm has a wind pump."
+ },
+ "19cce2fb-2d97-5bbf-a6d2-c68e9ac84cce": {
+  "title": "Darkness at Noon",
+  "openings": [
+   {
+    "say": "Rubashov helped to make the revolution, and now his own Party has locked him up. In his cell he hears somebody tapping on the wall. The taps stand for letters, and they ask him who he is.",
+    "place": "prison",
+    "time": "dawn",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "Rubashov",
+      "what": "man",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "glasses",
+       "grey hair",
+       "short hair",
+       "pointed beard",
+       "coat"
+      ],
+      "at": "left",
+      "does": "listening"
+     }
+    ]
+   },
+   {
+    "say": "Pacing up and down his cell, he thinks of a boy called Richard. They met in a German museum, among the paintings. Richard had printed pamphlets of his own, and Rubashov threw him out of the Party.",
+    "place": "art gallery",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Rubashov",
+      "what": "man",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "glasses",
+       "grey hair",
+       "short hair",
+       "pointed beard",
+       "coat"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "feels": "stern"
+     },
+     {
+      "who": "Richard",
+      "what": "young man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "parted hair",
+       "thin",
+       "jersey"
+      ],
+      "at": "right",
+      "does": "sitting",
+      "feels": "sad"
+     }
+    ]
+   },
+   {
+    "say": "Then he remembers Little Loewy, who smoked a pipe and led the Party men in a Belgian port. At night they drank with the dockers. Loewy told them only that Rubashov was a comrade from abroad.",
+    "place": "inn",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the dockers",
+      "what": "crowd of men",
+      "colour": "blue",
+      "skin": "light",
+      "at": "middle",
+      "does": "standing",
+      "far": true
+     },
+     {
+      "who": "Rubashov",
+      "what": "man",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "glasses",
+       "grey hair",
+       "short hair",
+       "pointed beard",
+       "coat"
+      ],
+      "at": "left",
+      "does": "at a table",
+      "holds": "beer"
+     },
+     {
+      "who": "Little Loewy",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "small",
+       "cap",
+       "black hair",
+       "jersey"
+      ],
+      "at": "right",
+      "does": "sitting",
+      "holds": "pipe",
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "facts": "The First Hearing, ch. 1-8 (cell 404, the tapping of 402), ch. 9 (Richard in the picture gallery), ch. 12 (Little Loewy and the dockers in the Belgian port): LitCharts, SuperSummary, EBSCO.",
+  "stuck": "The cell is an old dungeon more than a prison of the thirties; the book has one plush sofa in the gallery, here they are two chairs."
+ },
+ "3aa1f93f-84c9-51c0-8771-8a4acbbe57b0": {
+  "title": "Tender Is the Night",
+  "openings": [
+   {
+    "say": "Rosemary isn't eighteen yet, and already a film star. On a beach on the French Riviera she pretends to be asleep, and watches a man in a jockey cap who is handing out drinks from a bottle.",
+    "place": "coast",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "umbrella",
+      "at": "left",
+      "colour": "orange"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rosemary",
+      "what": "teenage girl",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "bob",
+       "swimming costume",
+       "barefoot"
+      ],
+      "at": "middle",
+      "does": "on their stomach",
+      "faces": "right"
+     },
+     {
+      "who": "Dick Diver",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "red hair",
+       "short hair",
+       "cap",
+       "swimming costume",
+       "barefoot"
+      ],
+      "at": "right",
+      "does": "walking",
+      "holds": "bottle",
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "The man is Dick Diver, and he asks her to dinner. On the way home two of the other guests quarrel in the car, and it ends in a duel. At dawn they face each other with pistols, and both of them miss.",
+    "place": "olive grove",
+    "time": "dawn",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "Tommy Barban",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "short hair",
+       "suit",
+       "tall"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "holds": "pistol",
+      "feels": "stern"
+     },
+     {
+      "who": "McKisco",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "glasses",
+       "suit",
+       "thin"
+      ],
+      "at": "right",
+      "does": "pointing",
+      "holds": "pistol",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Dick takes his friends to the old battlefields in the north. A girl from Tennessee can't find her brother's grave. He tells her to lay her flowers on any of them. Her brother would have liked that.",
+    "place": "graveyard",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Dick Diver",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "red hair",
+       "short hair",
+       "suit"
+      ],
+      "at": "left",
+      "does": "talking"
+     },
+     {
+      "who": "the girl",
+      "what": "young woman",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "red hair",
+       "bob",
+       "coat",
+       "thin"
+      ],
+      "at": "right",
+      "does": "crying",
+      "holds": "flowers"
+     }
+    ]
+   }
+  ],
+  "facts": "Book 1 ch. 1-2 (the beach, the jockey cap, the bottle), ch. 10-11 (the quarrel in the car, the duel at dawn, both miss), ch. 13 (the girl from Tennessee): LitCharts, GradeSaver, Shmoop, BookRags, SparkNotes.",
+  "stuck": "The girl brings a wreath in the book, flowers here. Where the duel was fought could not be found, so the words don't say."
+ },
+ "f2a01613-1592-59fa-a1be-4afa59226965": {
+  "title": "Tuesdays with Morrie",
+  "openings": [
+   {
+    "say": "Morrie Schwartz is a professor with white hair, and he loves to dance. Every Wednesday he goes to a church where students dance, with a towel round his neck, and does the lindy to Jimi Hendrix.",
+    "place": "church inside",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Morrie",
+      "what": "old man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "balding",
+       "small",
+       "thin",
+       "shirt",
+       "scarf"
+      ],
+      "at": "left",
+      "does": "dancing",
+      "feels": "glad"
+     },
+     {
+      "who": "a student",
+      "what": "young woman",
+      "colour": "orange",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "long hair",
+       "jersey"
+      ],
+      "at": "right",
+      "does": "dancing",
+      "far": true
+     },
+     {
+      "who": "another student",
+      "what": "young man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "dancing",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "On the day Mitch graduates he gives Morrie, his favourite professor, a briefcase with his initials on it. Morrie has tears in his eyes. Mitch promises to keep in touch, and then he doesn't.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mitch",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "curls",
+       "mortarboard",
+       "academic gown"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "holds": "briefcase",
+      "feels": "glad"
+     },
+     {
+      "who": "Morrie",
+      "what": "old man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "balding",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "reaching out",
+      "feels": "crying"
+     }
+    ]
+   },
+   {
+    "say": "Sixteen years later he sees Morrie on television, very ill, and goes to visit him. Morrie is already waiting on the lawn in his wheelchair. But Mitch is on the phone for work, and lets him wait.",
+    "place": "suburb",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "modern car",
+      "at": "left",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mitch",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "curls"
+      ],
+      "at": "left",
+      "does": "talking",
+      "holds": "phone"
+     },
+     {
+      "who": "Morrie",
+      "what": "old man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "balding",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "in a wheelchair",
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "facts": "The Syllabus (dancing on Wednesdays, the towel, the lindy to Hendrix), The Curriculum (graduation 1979, the briefcase), The Orientation (the lawn, the phone call): LitCharts, SparkNotes, GradeSaver, Mitch Albom's own site.",
+  "stuck": ""
+ },
+ "c3ce4391-c3e2-55cd-81e6-f665ab8d9df2": {
+  "title": "Trainspotting",
+  "openings": [
+   {
+    "say": "Mark Renton wants to come off heroin. He has rented a room where none of his friends can find him, and bought tins of soup, headache pills and a bucket. Now he only has to stay inside.",
+    "place": "poor room",
+    "time": "day",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "pills",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Renton",
+      "what": "young man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "red hair",
+       "short hair",
+       "thin",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "sitting on a bed",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "At a New Year party his friend Stevie can only think of Stella, who is in London and hasn't rung. Then he hears that she's on the train to Edinburgh, and he leaves the party to go and meet her.",
+    "place": "stairwell",
+    "time": "night",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "Stevie",
+      "what": "young man",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "jersey",
+       "scarf"
+      ],
+      "at": "right",
+      "does": "running",
+      "feels": "glad",
+      "faces": "right"
+     },
+     {
+      "who": "a guest",
+      "what": "young woman",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "bob",
+       "dress"
+      ],
+      "at": "left",
+      "does": "standing",
+      "holds": "beer",
+      "feels": "laughing"
+     }
+    ]
+   },
+   {
+    "say": "Spud has to go to a job interview, or he'll lose his dole money. He doesn't want the job, but nobody must notice. Renton gets him to take speed first, so he's very cheerful and never stops talking.",
+    "place": "office",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Spud",
+      "what": "young man",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "thin",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "arms up",
+      "feels": "laughing"
+     },
+     {
+      "who": "the interviewer",
+      "what": "businesswoman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "bob",
+       "skirt suit",
+       "glasses"
+      ],
+      "at": "right",
+      "does": "sitting",
+      "holds": "letter",
+      "feels": "amazed"
+     }
+    ]
+   }
+  ],
+  "facts": "Part 1, Kicking: ch. 3 (the rented room, the soup, the pails), Victory on New Year's Day (Stevie and Stella), Speedy Recruitment (Spud's interview): SuperSummary, Wikipedia, LitCharts, a review in the BJGP.",
+  "stuck": "The office looks more like a detective's. Three friends in three pages, as the book is told."
+ },
+ "9a2f528c-2340-5bb3-964d-392c621a935e": {
+  "title": "Down Under",
+  "openings": [
+   {
+    "say": "Bill Bryson is crossing Australia by train, in the best class. Then he takes a walk through the coaches where people have to sit up all night. They stare at him as if they'd like to eat him.",
+    "place": "train carriage",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Bill Bryson",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "glasses",
+       "stout",
+       "shirt"
+      ],
+      "at": "left",
+      "does": "walking",
+      "feels": "afraid"
+     },
+     {
+      "who": "a passenger",
+      "what": "man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "balding",
+       "grey hair",
+       "jersey",
+       "stout"
+      ],
+      "at": "right",
+      "does": "sitting",
+      "feels": "stern"
+     },
+     {
+      "who": "another passenger",
+      "what": "woman",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "blouse"
+      ],
+      "at": "middle",
+      "does": "sitting",
+      "feels": "stern",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "On a walk in Sydney he follows a path through the trees, all alone, until two big dogs come after him. He picks up a stone. A few yards further on he throws it away and takes a stick.",
+    "place": "wood",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "dog",
+      "at": "left",
+      "colour": "black"
+     },
+     {
+      "what": "sheep dog",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Bill Bryson",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "glasses",
+       "stout",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "staff",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Later he drives for hours through empty country. One by one the stations on his radio fade, until only the cricket is left. It's like listening to two men in a boat who aren't catching any fish.",
+    "place": "dry plain",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "kangaroo",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Bill Bryson",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "glasses",
+       "stout",
+       "shirt"
+      ],
+      "at": "left",
+      "does": "driving a modern car"
+     }
+    ]
+   }
+  ],
+  "facts": "The Indian Pacific and its sullen passengers (retold in Traveller), Walking around Sydney (the two dogs, the stone, the stick; Macmillan's reading), the cricket on the car radio (pp. 144-147): search summaries of excerpts and reviews.",
+  "stuck": "The train is older and finer than the real one. The order of the train and the Sydney walk in the book isn't certain, so the words don't tie them together."
+ },
+ "cc2a7d89-bd34-5f7e-84da-413704016d4c": {
+  "title": "The Kon-Tiki Expedition",
+  "openings": [
+   {
+    "say": "Thor Heyerdahl believes that people from Peru once crossed the Pacific on rafts, and he means to try it. The lightest wood is balsa, so he goes into the jungle of Ecuador and fells twelve great trees.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "rain",
+    "things": [],
+    "people": [
+     {
+      "who": "Thor Heyerdahl",
+      "what": "man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "shirt",
+       "thin"
+      ],
+      "at": "left",
+      "does": "chopping wood",
+      "holds": "axe"
+     },
+     {
+      "who": "Herman",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "hauling"
+     }
+    ]
+   },
+   {
+    "say": "The raft is ready in a harbour in Peru, and a green parrot is coming along. Experts say that everybody will drown. Gerd Vold, who runs the office, breaks a coconut on the raft and names it Kon-Tiki.",
+    "place": "southern harbour",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "raft",
+      "at": "middle",
+      "large": true,
+      "colour": "orange"
+     },
+     {
+      "what": "parrot",
+      "at": "left",
+      "colour": "green"
+     }
+    ],
+    "people": [
+     {
+      "who": "Gerd Vold",
+      "what": "young woman",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "bob"
+      ],
+      "at": "right",
+      "does": "reaching high",
+      "holds": "stone",
+      "feels": "glad"
+     },
+     {
+      "who": "Thor Heyerdahl",
+      "what": "man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "shirt",
+       "thin"
+      ],
+      "at": "left",
+      "does": "clapping",
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "They've been at sea nearly three weeks, and it's Thor's turn to cook. He doesn't have to go far for breakfast. In the night seven flying fish have landed on the deck, and he only has to pick them up.",
+    "place": "sea of long ago",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fish",
+      "at": "right",
+      "colour": "grey"
+     },
+     {
+      "what": "fish",
+      "at": "middle",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Thor Heyerdahl",
+      "what": "man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "shirt",
+       "thin"
+      ],
+      "at": "left",
+      "does": "on a raft",
+      "holds": "fish",
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "facts": "The twelve balsa trees in Ecuador, the christening with a coconut by Gerd Vold and the parrot (World History Encyclopedia, EBSCO, Wikipedia), Heyerdahl's diary of 17 May 1947 (cook, seven flying fish on deck).",
+  "stuck": "The raft in the harbour is seen from the side and looks a bit like a boat; the fish are ordinary fish, without wings."
+ }
+}

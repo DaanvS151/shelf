@@ -1,0 +1,1067 @@
+{
+ "9727435d-26ac-585e-81cb-d0a06ab099dd": {
+  "title": "The Pillars of the Earth",
+  "facts": "Fire: SuperSummary ch. 1-4, Wikipedia. Wool and Philip's fair price: SuperSummary ch. 5-7 (ch. 6), Wikipedia, Oprah's plot points. Quarry and more than forty monks: SuperSummary ch. 5-7, Wikipedia.",
+  "stuck": "",
+  "openings": [
+   {
+    "say": "Tom the builder has no work, and his family is hungry. One night a boy called Jack, who travels with them, creeps up to the roof of the old cathedral with a flame, so that Tom can build a new one.",
+    "place": "tower stair",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Jack",
+      "what": "boy",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "red hair",
+       "tunic"
+      ],
+      "does": "sneaking",
+      "holds": "candle",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "Aliena used to be an earl's daughter. Now she buys wool from farmers to sell it in town, and no merchant will give her a fair price. Then a monk, Prior Philip, pays her what it's worth.",
+    "place": "village",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "sheep",
+      "at": "middle"
+     },
+     {
+      "what": "sack",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Aliena",
+      "what": "young woman",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "long dress"
+      ],
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Prior Philip",
+      "what": "monk",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "habit",
+       "tonsure",
+       "black hair",
+       "thin"
+      ],
+      "does": "reaching out",
+      "holds": "purse"
+     }
+    ]
+   },
+   {
+    "say": "Philip needs stone for the cathedral, but the soldiers of the Hamleighs keep his masons out of the quarry. So he comes back with forty monks, and the soldiers don't dare to touch them.",
+    "place": "moor",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "rock",
+      "at": "middle",
+      "colour": "grey",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Philip and his monks",
+      "what": "monks",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "looks": []
+     },
+     {
+      "who": "the soldiers",
+      "what": "men at arms",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": []
+     }
+    ]
+   }
+  ]
+ },
+ "23db2a9c-9342-56aa-b824-8471c0e96273": {
+  "title": "Out of Africa and Shadows on the Grass",
+  "facts": "Part 1 ch. 3: failed rains, writing to pass the time (Shmoop), in the evenings (JSTOR Daily), loose pages (SparkNotes, EBSCO). Part 1 ch. 4: the children and the bushbuck (Shmoop). Part 3 ch. 8 'Wings': Lake Natron and the Masai warriors (Shmoop).",
+  "stuck": "Opening 3: the aeroplane can only be cut in the air, so it is drawn just before it lands. It is yellow in the picture; no source for the colour, so the words don't say it.",
+  "openings": [
+   {
+    "say": "The rains don't come to Karen's farm in Kenya, and in the evenings she types stories so as not to think of it. That can't be a book, says Kamante, a boy who works for her, because all the pages are loose.",
+    "place": "veranda",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Karen",
+      "what": "woman",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "typing"
+     },
+     {
+      "who": "Kamante",
+      "what": "boy",
+      "at": "right",
+      "colour": "teal",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "thin",
+       "barefoot"
+      ],
+      "does": "pointing"
+     }
+    ]
+   },
+   {
+    "say": "Along the road some children wave at her car, because they have a young antelope to sell. Karen drives on. But in the night she can't stop thinking of it, and in the morning she has it fetched.",
+    "place": "savanna",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "springbok",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Karen",
+      "what": "woman",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "driving an old car"
+     },
+     {
+      "who": "a Kikuyu boy",
+      "what": "boy",
+      "at": "right",
+      "colour": "orange",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "robe",
+       "barefoot"
+      ],
+      "does": "waving"
+     }
+    ]
+   },
+   {
+    "say": "Her friend Denys has a little aeroplane, and he takes her up in it to see Africa from above. When they come down on the shore of Lake Natron, some Masai warriors want to have a look at it.",
+    "place": "dry plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "aeroplane",
+      "at": "middle",
+      "colour": "yellow",
+      "large": true
+     },
+     {
+      "what": "flamingo",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "a Masai warrior",
+      "what": "man",
+      "at": "left",
+      "colour": "red",
+      "skin": "dark",
+      "looks": [
+       "toga",
+       "thin",
+       "short hair",
+       "black hair",
+       "tall"
+      ],
+      "does": "pointing",
+      "holds": "spear"
+     },
+     {
+      "who": "another warrior",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "dark",
+      "looks": [
+       "toga",
+       "thin",
+       "bald"
+      ],
+      "does": "looking out",
+      "holds": "spear"
+     }
+    ]
+   }
+  ]
+ },
+ "2e03d376-a808-5bee-8953-a2d7aac0c2f0": {
+  "title": "Atonement",
+  "facts": "Part 1 ch. 1: play for Leon, unwilling twins (SparkNotes and others). Ch. 2: vase at the fountain (LitCharts, GradeSaver); Robbie as the cleaning woman's son (Shmoop, LitCharts). Ch. 8: bridge, Briony runs, wrong letter (SparkNotes, GradeSaver).",
+  "stuck": "",
+  "openings": [
+   {
+    "say": "Briony is thirteen and has written a play to welcome her brother home. Her cousins have to act in it, and the twins read out their lines so badly that she gets crosser and crosser.",
+    "place": "nursery",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Briony",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "does": "pointing",
+      "feels": "angry"
+     },
+     {
+      "who": "Jackson",
+      "what": "boy",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "shirt"
+      ],
+      "does": "standing",
+      "holds": "open book"
+     },
+     {
+      "who": "Pierrot",
+      "what": "boy",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "shirt"
+      ],
+      "does": "sitting on the ground",
+      "feels": "sad"
+     }
+    ]
+   },
+   {
+    "say": "Her sister Cecilia wants to fill a vase at the fountain, and Robbie, the cleaning woman's son, wants to do it for her. They both hold on to it, and a piece breaks off and sinks to the bottom.",
+    "place": "manor",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fountain",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Cecilia",
+      "what": "young woman",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "black hair",
+       "dress",
+       "thin"
+      ],
+      "does": "arguing",
+      "holds": "vase",
+      "feels": "angry"
+     },
+     {
+      "who": "Robbie",
+      "what": "young man",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "waistcoat",
+       "tall"
+      ],
+      "does": "reaching out",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "That evening Robbie writes Cecilia a letter, and at the bridge he asks Briony to run ahead with it. Only when she has gone does he see that he has put the wrong page in the envelope.",
+    "place": "river",
+    "time": "dusk",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Briony",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "does": "running",
+      "holds": "letter",
+      "faces": "left"
+     },
+     {
+      "who": "Robbie",
+      "what": "young man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "waistcoat",
+       "tall"
+      ],
+      "does": "reaching out",
+      "feels": "afraid"
+     }
+    ]
+   }
+  ]
+ },
+ "0bea6894-ff2e-5b8c-a4bd-c5cbdf6d66db": {
+  "title": "Hamnet",
+  "facts": "Ch. 1: Judith ill, only the agitated grandfather at home (SuperSummary, ursummary). Ch. 2: tutor at the window takes Agnes with her kestrel for a man (LitCharts, the-bibliofile). Cabin boy, monkey and three fleas in a red neck scarf at Alexandria (LitCharts, the-bibliofile, ursummary).",
+  "stuck": "Opening 2: the kestrel is drawn as a larger bird of prey, so the words say bird of prey.",
+  "openings": [
+   {
+    "say": "Hamnet is eleven, and his twin sister has suddenly fallen ill. He runs through the house in Stratford to fetch his mother, but she's out. Nobody is there except his grandfather, who's in a bad temper.",
+    "place": "old farmhouse",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Hamnet",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "tunic"
+      ],
+      "does": "running",
+      "feels": "afraid"
+     },
+     {
+      "who": "his grandfather",
+      "what": "old man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "beard",
+       "stout",
+       "tunic"
+      ],
+      "does": "arms crossed",
+      "feels": "angry"
+     }
+    ]
+   },
+   {
+    "say": "Years before, his father teaches Latin on a farm. Through the window he sees somebody with a bird of prey on one arm. He takes it for a young man, but when he goes out to look it's a girl called Agnes.",
+    "place": "english farm",
+    "time": "dawn",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "the Latin tutor",
+      "what": "young man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "tunic"
+      ],
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Agnes",
+      "what": "young woman",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "plaits",
+       "black hair",
+       "long dress"
+      ],
+      "does": "standing",
+      "holds": "eagle"
+     }
+    ]
+   },
+   {
+    "say": "Far away, in the port of Alexandria, a cabin boy is playing with a monkey. When he goes back to his ship there are three fleas in his red scarf, and so the plague sets out for England.",
+    "place": "southern harbour",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "baboon",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "the cabin boy",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "bandana",
+       "barefoot",
+       "thin"
+      ],
+      "does": "kneeling",
+      "feels": "laughing"
+     }
+    ]
+   }
+  ]
+ },
+ "23654b9c-4ea1-5910-a326-95b8ed7451ea": {
+  "title": "The God of Small Things",
+  "facts": "Ch. 2: drive to the cinema (study guides), march, Rahel calls, he disappears into the crowd (encyclopedia.com, SparkNotes). Ch. 6: stiff yellow frock, 'looked stupid', cement kangaroos with rubbish (LitCharts, SparkNotes). Ch. 10: boat sinks (GradeSaver), Velutha says maybe, no games on the river (Shmoop).",
+  "stuck": "Opening 2: the airport is larger and newer than Cochin in 1969. Opening 1: Rahel is inside the car and can't be seen. Small 4s.",
+  "openings": [
+   {
+    "say": "On the way to the cinema a march with red flags holds up the family's car. From the back seat Rahel sees her friend Velutha go by. She calls his name, and he disappears into the crowd.",
+    "place": "indian street",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fifties car",
+      "at": "middle",
+      "colour": "blue"
+     },
+     {
+      "what": "flag",
+      "at": "right",
+      "colour": "red"
+     }
+    ],
+    "people": [
+     {
+      "who": "Velutha",
+      "what": "young man",
+      "at": "right",
+      "colour": "white",
+      "skin": "dark",
+      "looks": [
+       "curls",
+       "black hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "marching"
+     },
+     {
+      "who": "the marchers",
+      "what": "indian crowd",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "looks": [],
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Their English cousin lands today, so Rahel has to wear a stiff yellow frock to the airport. Her twin, Estha, says she looks stupid. She only has eyes for the cement kangaroo, which is a rubbish bin.",
+    "place": "airport",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "kangaroo",
+      "at": "right",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rahel",
+      "what": "girl",
+      "at": "middle",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "ponytail",
+       "black hair",
+       "dress"
+      ],
+      "does": "arms crossed",
+      "feels": "sad",
+      "faces": "right"
+     },
+     {
+      "who": "Estha",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "shirt"
+      ],
+      "does": "pointing",
+      "feels": "laughing"
+     }
+    ]
+   },
+   {
+    "say": "Down by the river the twins find an old boat, but it sinks as soon as they're in it. They ask Velutha, who is a carpenter, to mend it. Maybe, he says, but they mustn't play games on the river.",
+    "place": "stream",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "canoe",
+      "at": "middle",
+      "colour": "brown"
+     },
+     {
+      "what": "palm tree",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Rahel",
+      "what": "girl",
+      "at": "left",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "ponytail",
+       "black hair",
+       "dress"
+      ],
+      "does": "pointing"
+     },
+     {
+      "who": "Velutha",
+      "what": "young man",
+      "at": "right",
+      "colour": "white",
+      "skin": "dark",
+      "looks": [
+       "curls",
+       "black hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "kneeling",
+      "holds": "hammer"
+     },
+     {
+      "who": "Estha",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "shirt"
+      ],
+      "does": "standing"
+     }
+    ]
+   }
+  ]
+ },
+ "f3b06f56-486f-5de0-a8c2-9cb38658863d": {
+  "title": "Half of a Yellow Sun",
+  "facts": "Ch. 1: chicken in his pockets for Nnesinachi (SuperSummary, LitCharts). Ch. 3: party, Kainene, days of lunches (LitCharts); feels out of place (Storgy). Part 2 ch. 13: rally on Freedom Square, 'lead Black Africa', everyone cheers (LitCharts, Wikiquote).",
+  "stuck": "Opening 3: the campus square is a brick school with hopscotch chalked on the ground (nothing nearer can be cut), and Biafra's flag can't be cut, so it is left out. Place is a small 4.",
+  "openings": [
+   {
+    "say": "Ugwu is thirteen and has come from his village to keep house for Odenigbo, a lecturer. There's a whole chicken in the kitchen, and he hides some of it in his pockets for a girl he likes at home.",
+    "place": "kitchen",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "roast goose",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Ugwu",
+      "what": "boy",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "barefoot"
+      ],
+      "does": "sneaking",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Richard is a shy Englishman who has come to Nigeria to write a book. At a party where he feels out of place he's introduced to Kainene, and after that the two of them have lunch together for days.",
+    "place": "bay lawn",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Richard",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "suit",
+       "thin"
+      ],
+      "does": "standing",
+      "holds": "glass"
+     },
+     {
+      "who": "Kainene",
+      "what": "young woman",
+      "at": "right",
+      "colour": "red",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "dress",
+       "tall",
+       "thin"
+      ],
+      "does": "standing",
+      "holds": "glass"
+     }
+    ]
+   },
+   {
+    "say": "In 1967 the east of Nigeria breaks away and calls itself Biafra. At a rally on a square Odenigbo climbs onto a platform. The new country will lead Black Africa, he says, and everybody cheers.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Odenigbo",
+      "what": "man",
+      "at": "left",
+      "colour": "white",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "glasses",
+       "shirt"
+      ],
+      "does": "standing on a platform",
+      "feels": "shouting"
+     },
+     {
+      "who": "the crowd",
+      "what": "african crowd",
+      "at": "right",
+      "colour": "orange",
+      "skin": "dark",
+      "looks": []
+     }
+    ]
+   }
+  ]
+ },
+ "f97e5a9d-690d-5f93-aea6-568f9e375c97": {
+  "title": "The Joy Luck Club",
+  "facts": "Part 1 ch. 1: her mother's place at the mahjong table, the sisters (SparkNotes, LitCharts, Shmoop). Part 1 ch. 4: Ying-ying, four, falls in and a fisherman pulls her out (SparkNotes; LitCharts says an old couple). 'Rules of the Game': learns by watching her brothers, Lau Po (study guides).",
+  "stuck": "Opening 1: the mahjong table is the app's gaming table; close up it has a roulette wheel on it. Small 4.",
+  "openings": [
+   {
+    "say": "At the mahjong table in San Francisco one chair is empty, because Jing-mei's mother has died. Tonight Jing-mei has to sit in it. An-mei, her mother's old friend, has news of two sisters in China.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gaming table",
+      "at": "middle"
+     },
+     {
+      "what": "wooden chair",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jing-mei",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "black hair",
+       "jersey"
+      ],
+      "does": "standing",
+      "feels": "sad"
+     },
+     {
+      "who": "An-mei",
+      "what": "old woman",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "grey hair",
+       "stout",
+       "blouse",
+       "glasses"
+      ],
+      "does": "sitting"
+     }
+    ]
+   },
+   {
+    "say": "Another friend, Ying-ying, still remembers the Moon Festival in China when she was four. In the night she fell off the family's boat into the lake, and a fisherman had to pull her out.",
+    "place": "river",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "moon",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "the fisherman",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "straw hat",
+       "white hair",
+       "robe",
+       "thin"
+      ],
+      "does": "in a boat"
+     },
+     {
+      "who": "Ying-ying",
+      "what": "girl",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "plaits",
+       "black hair",
+       "small"
+      ],
+      "does": "swimming",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Waverly is the daughter of a third friend, and learned chess by watching her brothers. In the park old Lau Po beats her easily, but after that he teaches her all the secrets of the game.",
+    "place": "wood",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Waverly",
+      "what": "girl",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "does": "at a table"
+     },
+     {
+      "who": "Lau Po",
+      "what": "old man",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "beard",
+       "suit",
+       "thin"
+      ],
+      "does": "sitting",
+      "holds": "chess knight",
+      "faces": "left"
+     }
+    ]
+   }
+  ]
+ },
+ "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4": {
+  "title": "The Good Earth",
+  "facts": "Ch. 1: the Old Mistress hands O-lan over (study guides). Ch. 2: O-lan works in the field and tells him she is pregnant (Shmoop). Ch. 10: furniture money pays for the train that Wang Lung distrusts (study guides).",
+  "stuck": "Opening 2: the rice fields have palms, which is further south than the book. Small 4.",
+  "openings": [
+   {
+    "say": "Wang Lung, a farmer, marries today and has never seen his bride. She's a slave in the great House of Hwang. He has to go before the old mistress there, and she hands O-lan over to him.",
+    "place": "chinese house",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the Old Mistress",
+      "what": "old woman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "white hair",
+       "robe",
+       "small"
+      ],
+      "does": "on a throne",
+      "feels": "stern"
+     },
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "does": "kneeling"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "does": "standing",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "O-lan doesn't say much. When the house is clean she comes out to the field and works beside him. One day she tells him there that she's going to have a child, and goes on digging.",
+    "place": "rice fields",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wheat",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "does": "standing",
+      "holds": "rake",
+      "feels": "amazed"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "does": "digging",
+      "holds": "spade"
+     }
+    ]
+   },
+   {
+    "say": "Then no rain falls, and there's nothing left to eat. So they sell the furniture, and the whole family goes south by train. Wang Lung doesn't trust that noisy thing, but he gets in.",
+    "place": "dry plain",
+    "time": "dusk",
+    "weather": "wind",
+    "things": [
+     {
+      "what": "steam train",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "does": "walking",
+      "holds": "bundle"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "does": "walking",
+      "faces": "right"
+     },
+     {
+      "who": "their son",
+      "what": "boy",
+      "at": "middle",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic",
+       "small",
+       "barefoot"
+      ],
+      "does": "pointing"
+     }
+    ]
+   }
+  ]
+ }
+}
