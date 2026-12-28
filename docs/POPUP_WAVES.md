@@ -33,20 +33,20 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [ ] Harry Potter en die Kamer van Geheimenisse
 - [ ] The Colour of Magic
 - [ ] Wyrd Sisters
-- [ ] Feet of Clay
+- [x] Feet of Clay
 - [ ] The Truth
 - [ ] The Restaurant at the End of the Universe
 - [ ] Words of Radiance
 - [ ] Elantris
 - [ ] Royal Assassin
 - [ ] Ship of Magic
-- [ ] The Amber Spyglass
-- [ ] Catching Fire
+- [x] The Amber Spyglass
+- [x] Catching Fire
 - [ ] The Lies of Locke Lamora
-- [ ] Tigana
-- [ ] Storm Front
+- [x] Tigana
+- [x] Storm Front
 - [ ] The Dragon Reborn
-- [ ] The Elfstones of Shannara
+- [x] The Elfstones of Shannara
 - [ ] Digital Fortress
 - [ ] Artemis Fowl and the Arctic Incident
 - [ ] The Wind in the Willows
