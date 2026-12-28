@@ -135,7 +135,7 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [x] The Slippery Slope
 - [x] Terminal
 - [x] The Prince of Mist
-- [ ] The Midnight Palace
+- [x] The Midnight Palace
 - [x] The Prisoner of Heaven
 - [x] Dark Alchemy
 - [x] The Japanese Devil Fish Girl and Other Unnatural Attractions
@@ -146,30 +146,30 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 25 books.
 
-- [ ] Die swye van Mario Salviati
+- [x] Die swye van Mario Salviati
 - [ ] Magersfontein, o Magersfontein!
-- [ ] Hierdie lewe
-- [ ] Na die geliefde land
+- [x] Hierdie lewe
+- [x] Na die geliefde land
 - [ ] 'n Ander land
 - [ ] Siener in die Suburbs
 - [ ] Mahala
-- [ ] Kroniek van Perdepoort
-- [ ] Bart Nel
+- [x] Kroniek van Perdepoort
+- [x] Bart Nel
 - [ ] Op soek na generaal Mannetjies Mentz
-- [ ] Mafeking Road and Other Stories
-- [ ] Gerugte van reën
-- [ ] Die Ambassadeur
-- [ ] Before I Forget
+- [x] Mafeking Road and Other Stories
+- [x] Gerugte van reën
+- [x] Die Ambassadeur
+- [x] Before I Forget
 - [ ] Die Verminktes
 - [ ] Ek stamel, ek sterwe
-- [ ] Ons wag op die kaptein
-- [ ] 'n Pawpaw vir my darling
-- [ ] Die Nag van Legio
-- [ ] 'n Seder val in Waterkloof
+- [x] Ons wag op die kaptein
+- [x] 'n Pawpaw vir my darling
+- [x] Die Nag van Legio
+- [x] 'n Seder val in Waterkloof
 - [ ] Faan se Stasie
-- [ ] Verkenning
-- [ ] By fakkellig
-- [ ] Die Groot Anders-maak
+- [x] Verkenning
+- [x] By fakkellig
+- [x] Die Groot Anders-maak
 - [ ] Abjater wat so lag
 
 ## Wave 7: young readers in Afrikaans, and the other South African books

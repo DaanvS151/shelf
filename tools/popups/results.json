@@ -23471,5 +23471,680 @@
    ]
   ],
   "wave": 5
+ },
+ "89059838-db7d-5af5-8502-75ebe10ed1b8": {
+  "title": "Die swye van Mario Salviati",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "He sends her the feather, and he isn't in the picture; the feather and the gift do tell it."
+   ],
+   [
+    3,
+    "P4",
+    "A big city station for a village in the Karoo."
+   ],
+   [
+    3,
+    "W1",
+    "Amsterdam and the feather are right (chapter 9), and so are the stone and Karel. The train is only known from a photograph in the book, of the prisoners arriving at the station."
+   ],
+   [
+    2,
+    "W5",
+    "Goes back in time without a bridge from Ingi, except 'long before'."
+   ]
+  ],
+  "wave": 6
+ },
+ "2c05cd78-e62d-58c8-80ea-32c727f43bff": {
+  "title": "Hierdie lewe",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 5,
+   "W4": 4,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "nothing shows that these walks are secret"
+   ],
+   [
+    1,
+    "P2",
+    "the bed stands small at the right, the middle of the room is empty and the candle draws the eye to the left"
+   ],
+   [
+    1,
+    "P4",
+    "a very poor room with holes in the plaster, for the family's own farm; possible"
+   ],
+   [
+    3,
+    "P5",
+    "Sofie with loose hair and a bright red dress on a strict farm; possible"
+   ],
+   [
+    3,
+    "W1",
+    "Pieter's books and violin were found, and Sofie drawn to him; that evening itself, with Sussie in the room, is filled in"
+   ],
+   [
+    3,
+    "W2",
+    "a hint at what comes of Sofie and Pieter, no more than a hint"
+   ],
+   [
+    1,
+    "W4",
+    "the old woman who looks back could be other books too; the Roggeveld and Sussie help"
+   ]
+  ],
+  "wave": 6
+ },
+ "9981d4b3-81d6-58a5-a765-d9e270d598be": {
+  "title": "Na die geliefde land",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "W1",
+    "Checked: Switzerland, by mistake at the Hattinghs, spy, Carla on his mother, grandparents, ruin. Only 'hired' (the car) couldn't be found; 'stops his car' is safe."
+   ]
+  ],
+  "wave": 6
+ },
+ "32083b17-754b-5938-9923-7d77577e0bdb": {
+  "title": "Kroniek van Perdepoort",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "W1",
+    "'Sixteen years' stands in the Dutch review (Literair Nederland), but Kannemeyer says fifteen. 'Some fifteen years later' or 'years later' would be safe with both."
+   ],
+   [
+    1,
+    "W2",
+    "Tells that the graves were moved, but the book itself begins with that Sunday."
+   ],
+   [
+    3,
+    "W3",
+    "'that piece too' takes a moment: the piece with the graves."
+   ]
+  ],
+  "wave": 6
+ },
+ "963a96a6-012d-53f2-9451-7f848227508f": {
+  "title": "Bart Nel",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P2",
+    "Bart is small, between the two women; you find him second."
+   ],
+   [
+    3,
+    "W1",
+    "The horse and Bart's shout are right; that it is 'frightened' is filled in."
+   ],
+   [
+    3,
+    "W2",
+    "The fight is a good way into the rebellion, but gives no outcome away."
+   ]
+  ],
+  "wave": 6
+ },
+ "a4a01eec-10be-51cd-989c-f42c8bb824f7": {
+  "title": "Mafeking Road and Other Stories",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "A donkey, but no cart"
+   ],
+   [
+    1,
+    "P2",
+    "Grass and flowers in front hide the lower half of Jan"
+   ],
+   [
+    2,
+    "P4",
+    "A broad green tree where the withaak is a thorn tree"
+   ],
+   [
+    2,
+    "P3",
+    "In the test drawing with the light changed (.night.jpg) the leopard stands behind the grass at his hat, not at his feet; the app shows it by day, so it doesn't count"
+   ],
+   [
+    3,
+    "P4",
+    "The great stone hearth is more an inn in Europe than a farmhouse in the Marico"
+   ],
+   [
+    3,
+    "W5",
+    "Three stories of their own; 'Another time' and 'He tells about ... too' hold them together well enough"
+   ]
+  ],
+  "wave": 6
+ },
+ "b3d2447b-acd4-5910-9cee-cb787755dfad": {
+  "title": "Gerugte van reën",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 4,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "He walks in the rain; nothing shows that he is going to write"
+   ],
+   [
+    2,
+    "P3",
+    "The horse in the corner (it belongs to the place 'ranch') comes no higher than his hip; it passes for a foal"
+   ],
+   [
+    3,
+    "P4",
+    "A green garden behind the veranda, in the middle of a drought"
+   ]
+  ],
+  "wave": 6
+ },
+ "e2947bff-b09b-54d3-b91c-4413b822b261": {
+  "title": "Die Ambassadeur",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P4",
+    "A suit of armour and a palace staircase in a South African embassy of the 1960s."
+   ],
+   [
+    3,
+    "W1",
+    "All found (passport, Pigalle, the poor quarters as Dante's hell); only that he 'follows' her: the sources say that she leads him."
+   ],
+   [
+    3,
+    "W2",
+    "Near the middle, but gives no outcome away."
+   ],
+   [
+    1,
+    "W5",
+    "'turns up' comes back in this batch, and 'falls in love' too."
+   ]
+  ],
+  "wave": 6
+ },
+ "0586153a-df59-5d34-876b-626d70ddcab7": {
+  "title": "Before I Forget",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "Nothing shows that the car has stalled"
+   ],
+   [
+    2,
+    "P2",
+    "He sits at the other side of the room from the bed"
+   ],
+   [
+    3,
+    "P4",
+    "A television from the fifties, with an aerial, in 2003"
+   ],
+   [
+    1,
+    "P5",
+    "Rachel wears the same red dress with the white collar as Nicolette in 'Die Ambassadeur'"
+   ]
+  ],
+  "wave": 6
+ },
+ "9b62867a-0c0b-5f80-80b6-4c8db0b45ddd": {
+  "title": "Ons wag op die kaptein",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P2",
+    "The mother and her children stand in front of each other a little."
+   ],
+   [
+    2,
+    "P3",
+    "The suitcase comes up to her hip."
+   ],
+   [
+    3,
+    "P5",
+    "The two children are as dark as their mother, though Carlos is their father."
+   ],
+   [
+    3,
+    "W1",
+    "The children are right; that she finds them on the very day of her arrival is filled in."
+   ],
+   [
+    3,
+    "W2",
+    "A discovery, but one that lies before the story begins."
+   ]
+  ],
+  "wave": 6
+ },
+ "104ed30c-ecac-511b-89a3-089b5fa081b7": {
+  "title": "'n Pawpaw vir my darling",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Tango never stops talking to the family, but only he and Girla are there."
+   ],
+   [
+    1,
+    "P4",
+    "A smart veranda with a view of fields for a poor street in Pretoria."
+   ],
+   [
+    2,
+    "P5",
+    "Mignon is a poodle in the book, and here she's a white shepherd. The words rightly say just 'a dog'."
+   ],
+   [
+    1,
+    "W1",
+    "Mabeline lost her job and sits on the stoep: right. 'Never stops talking' is stronger than the sources, which call him a flashy fast talker."
+   ],
+   [
+    3,
+    "W3",
+    "'father Vleis's mother' has to be read twice; 'the mother of Vleis, the father' is easier."
+   ],
+   [
+    3,
+    "W5",
+    "'uninvited' comes back in this batch ('n Ander land 3, Seder 2)."
+   ]
+  ],
+  "wave": 6
+ },
+ "9f0dff62-ee46-5440-9f2c-b2c49b9ffa6a": {
+  "title": "Die Nag van Legio",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "Of the three other men only Claassens is there."
+   ],
+   [
+    3,
+    "W1",
+    "All found, but 'what that man can do to people with his talk' is an interpretation of why he is afraid."
+   ],
+   [
+    3,
+    "W2",
+    "Hints at what Dogoman is, which is what the play turns on; no more than that."
+   ]
+  ],
+  "wave": 6
+ },
+ "9555615e-b5f2-59f2-89e1-62330de9b864": {
+  "title": "'n Seder val in Waterkloof",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "She isn't refined: all she does is laugh."
+   ],
+   [
+    1,
+    "P5",
+    "The professor's grey suit is that of Frans in Die Verminktes 1."
+   ],
+   [
+    3,
+    "W1",
+    "Poppie is an Olivier like Oom Tampan and is counted among the Krugersdorp people; another source calls her a masseuse who is more than she seems. 'Come along' fits both."
+   ],
+   [
+    1,
+    "W4",
+    "Could be of any vain professor, until the relatives come."
+   ],
+   [
+    1,
+    "W5",
+    "The same library and grey man as Die Verminktes 1. That one fails anyway and had better change; if it doesn't, change this one."
+   ]
+  ],
+  "wave": 6
+ },
+ "0f543541-b719-5722-b5a5-c1da77eb30bc": {
+  "title": "Verkenning",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "The flogging is there, the theatre isn't."
+   ],
+   [
+    2,
+    "P4",
+    "The map has a pirate's cross on it."
+   ],
+   [
+    1,
+    "W4",
+    "Little happens in it; the nameless traveller saves it."
+   ],
+   [
+    3,
+    "W5",
+    "'One day' is a loose link after the order to go on a journey."
+   ]
+  ],
+  "wave": 6
+ },
+ "28213ac8-84d5-5526-aa35-b169e19cf9fd": {
+  "title": "By fakkellig",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P4",
+    "A suit of armour and a red staircase, as in Ambassadeur 1."
+   ],
+   [
+    2,
+    "W3",
+    "'a man called Liam ... But Liam is the schoolmaster': you have to work out that this is why it hurts."
+   ],
+   [
+    1,
+    "W5",
+    "The hall is the one of Ambassadeur 1; with two people dancing it does look different."
+   ]
+  ],
+  "wave": 6
+ },
+ "1d04933d-a1e8-5ecb-9192-e1d1deccbbc0": {
+  "title": "Die Groot Anders-maak",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "W1",
+    "The dance that makes her different is right; that it is at the new moon isn't said in so many words, only that it is a moon dance."
+   ],
+   [
+    3,
+    "W2",
+    "That Damoeb is drawn to her is about as far as it may go."
+   ],
+   [
+    1,
+    "W3",
+    "Two names for her in the first two sentences."
+   ]
+  ],
+  "wave": 6
+ },
+ "13b18c85-56ac-5b5f-b864-8569277a236c": {
+  "title": "The Midnight Palace",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P4",
+    "The orphanage looks like an English village school."
+   ],
+   [
+    3,
+    "W2",
+    "That Sheere is let into the club is still in the first part."
+   ],
+   [
+    2,
+    "W3",
+    "Three people and two 'with her's in the last two sentences; you have to keep them apart."
+   ]
+  ],
+  "wave": 6
  }
 }
