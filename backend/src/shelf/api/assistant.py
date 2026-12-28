@@ -21,6 +21,7 @@ from pydantic_ai import AgentRunResultEvent, BinaryContent, ModelMessage
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import (
     FunctionToolCallEvent,
+    FunctionToolResultEvent,
     ModelRequest,
     ModelResponse,
     PartDeltaEvent,
@@ -223,6 +224,7 @@ async def ask(
     who = company(persona)[0]
     if before and not talk.messages:
         _remember(talk, before, who)
+    ``{"found"}`` with what the web said and on which pages,
     deps = LibrarianDeps(
         view=edition.view,
         lookup=services.resolver.resolve,
@@ -270,7 +272,7 @@ async def ask(
                     message_history=earlier,
                     usage_limits=UsageLimits(request_limit=MAX_STEPS),
                 ) as events:
-                    async for event in _telling(events, talk, books):
+                    async for event in _telling(events, talk, books, deps.found):
                         if "text" in event:
                             said.content += event["text"]
                             talk.messages, talk.who = so_far, who
@@ -426,7 +428,10 @@ def _line(event: dict[str, Any]) -> str:
 
 
 async def _telling(
-    events: AsyncIterable[Any], talk: Conversation, books: list[str]
+    events: AsyncIterable[Any],
+    talk: Conversation,
+    books: list[str],
+    found: list[dict[str, Any]] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     """The events of a run as what a listener should get: the answer, without the working.
 
@@ -474,6 +479,9 @@ async def _telling(
 def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
     """What counts for the next question. Old photos and whole pages of the web aren't sent again,
     the model already said what was in them; and what is between us only belongs with the last
+        elif isinstance(event, FunctionToolResultEvent):
+            while found:
+                yield {"found": found.pop(0)}
     question."""
     for message in messages:
         for part in message.parts:

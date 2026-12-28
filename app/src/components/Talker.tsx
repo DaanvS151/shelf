@@ -1,8 +1,8 @@
 /** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
-import { BookUp, Box, Check, Heart, Keyboard, Mic, RotateCcw, Send, Undo2, Volume2, VolumeX } from "lucide-react";
+import { BookUp, Box, Check, Globe, Heart, Keyboard, Mic, RotateCcw, Send, Undo2, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import type { Named } from "../api";
+import type { Named, Page } from "../api";
 import type { Library } from "../data/library";
 import type { Id } from "../data/types";
 import { putOnList, takeOffList } from "../lib/listing";
@@ -317,6 +317,33 @@ export function Wished({ library, wishes = [] }: { library: Library; wishes?: Na
   );
 }
 
+const PAGES = 3;
+/** The site of a page, as people say it. */
+const siteOf = (url: string) => {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return /^https?:$/.test(protocol) ? hostname.replace(/^(?:(?:www|m|amp|[a-z]{2})\.)+(?=[^.]+\.)/, "") : "";
+  } catch {
+    return "";
+  }
+};
+
+/** Where it was looked up: one page of each site. */
+export function LookedUp({ pages }: { pages: Page[] }) {
+  const sites = new Map(pages.filter(({ url }) => siteOf(url)).reverse().map((page) => [siteOf(page.url), page]));
+  if (!sites.size) return null;
+  return (
+    <p className="lookedup">
+      <Globe aria-hidden /> Looked up on{" "}
+      {[...sites].reverse().slice(0, PAGES).map(([site, { url, title }]) => (
+        <a key={site} href={url} target="_blank" rel="noopener noreferrer" title={title}>
+          {site}
+        </a>
+      ))}
+    </p>
+  );
+}
+
 /** What they noted about you in this answer. It is saved already; Undo takes it back. */
 export function Noted({ library, notes }: { library: Library; notes: Note[] }) {
   const lines = notes.flatMap((note) => lineOf(library, note) ?? []);
@@ -458,6 +485,7 @@ export function Answer({
       </div>
       <Mentioned library={library} ids={last?.said.flatMap((s) => s.books).filter((id) => !lent.includes(id)) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} copy={inHand(library, last?.about)} onPick={onPick} />
       <Loaned library={library} told={told} onPick={onPick} />
+      {last && <LookedUp pages={last.said.flatMap((s) => s.pages ?? [])} />}
       {last && <Noted library={library} notes={last.said.flatMap((s) => s.notes ?? [])} />}
       {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last).flat()} />}
     </>

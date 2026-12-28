@@ -148,6 +148,7 @@ class Web:
         snippet: int = SNIPPET,
         given: str = "",
         or_else: bool = True,
+        found: list[dict[str, Any]] | None = None,
     ) -> FunctionToolset[Any]:
         """The web as tools for one answer, so many searches and pages at most.
 
@@ -158,6 +159,9 @@ class Web:
         When the service is silent the model hears that, and goes by what it knows. Without
         ``or_else`` the answer ends with ``WebSilent``: for a question that only the web can answer,
         or whose answer is kept for good.
+
+        What a search brings is added to ``found`` as well, for whoever wants to show the pages or
+        tell somebody else what was in them.
         """
         left = {"searches": searches, "pages": pages}
         known = {_ended(link) for link in _LINK.findall(given)}
@@ -170,8 +174,10 @@ class Web:
         @tools.tool_plain
         async def search_web(query: str) -> str:
             """Search the web. For a book, a writer or a series that you don't know well enough, one
-            that is new or little known, or a fact you aren't sure of. Not for what you know well,
-            and never for what stands in the house or where: the web doesn't know that.
+            that is new or little known, or a fact you aren't sure of; and always for what has
+            happened in the world: news about a writer, accusations, prizes, deaths, new books and
+            films. Not for books you know well, and never for what stands in the house or where:
+            the web doesn't know that.
 
             Args:
                 query: A few words, such as a title and its writer. Nothing about the people here.
@@ -179,16 +185,20 @@ class Web:
             if not may("searches"):
                 return ENOUGH
             try:
-                found = await self.search(_in_one_line(query)[:QUERY])
+                pages_ = await self.search(_in_one_line(query)[:QUERY])
             except WebSilent:
                 if not or_else:
                     raise
                 left.update(searches=0, pages=0)  # it won't be back within this answer
                 return NO_WEB
-            known.update(one["link"].rstrip("/") for one in found)
+            known.update(one["link"].rstrip("/") for one in pages_)
             told = [
-                f"{one['title']}\n{one['link']}\n{_cut(one['snippet'], snippet)}" for one in found
+                f"{one['title']}\n{one['link']}\n{_cut(one['snippet'], snippet)}" for one in pages_
             ]
+            if pages_ and found is not None:
+                notes = "\n".join(f"{one['title']}: {_cut(one['snippet'], 300)}" for one in pages_)
+                where = [{"url": one["link"], "title": one["title"]} for one in pages_]
+                found.append({"notes": notes, "pages": where})
             return "\n\n".join([STRANGERS, *told]) if told else NOTHING
 
         async def read_web_page(link: str) -> str:

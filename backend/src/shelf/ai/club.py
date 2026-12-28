@@ -131,9 +131,12 @@ SITTING = """\
 # This evening
 
 You are with {others}, who will speak for themselves. Say your own piece and no more than that: at \
-most forty words."""
+most forty words, or seventy when you had to look something up and have to tell them what it is."""
 # Right beside the question, where it isn't overlooked.
-SHORT = "(You are not alone tonight, so at most forty words this time.)"
+SHORT = (
+    "(You are not alone tonight, so at most forty words this time, or seventy when you had to look "
+    "something up.)"
+)
 THOUGHT = """
 
 What you made of this book when you were alone with it, as notes. Never say them as they stand:

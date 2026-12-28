@@ -1,7 +1,7 @@
 /** One conversation with the librarian, or with a book club: listen, think, answer aloud, listen again. */
 import { asThemselves } from './asthemselves';
 import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from 'react';
-import { api, Offline, type Loan, type Named } from '../api';
+import { api, Offline, type Loan, type Named, type Page } from '../api';
 import { library } from '../data/store';
 import type { Id } from '../data/types';
 import { whenBack } from './again';
@@ -32,6 +32,8 @@ export interface Said {
   wishes?: Named[];
   /** Books of ours they told were lent or have come back (see loans.ts). */
   loans?: Loan[];
+  /** The pages on the web it was looked up on. */
+  pages?: Page[];
   /** What they noted about you, once the answer was complete (see noting.ts). */
   notes?: Note[];
 }
@@ -417,6 +419,7 @@ export class Conversation {
     const wanted: [turn: number, book: Named][] = [];
     const loans: [turn: number, loan: Loan][] = [];
     const told: [turn: number, told: Told][] = [];
+    const pages: [turn: number, page: Page][] = [];
     let answer = '';
     let marked = 0; // up to where the marks in it were read
     let read: Promise<void> | undefined;
@@ -430,7 +433,7 @@ export class Conversation {
           if (!more || n < turns.length - 1) read = reader.finish();
         });
       const those = <T>(all: [number, T][], n: number) => all.flatMap(([at, one]) => (at === n ? [one] : []));
-      const said = turns.map((turn, n) => ({ ...turn, books: those(named, n), things: those(things, n), wishes: those(wanted, n), ...(loans.length && { loans: those(loans, n) }) }));
+      const said = turns.map((turn, n) => ({ ...turn, books: those(named, n), things: those(things, n), wishes: those(wanted, n), ...(loans.length && { loans: those(loans, n) }), ...(pages.length && { pages: those(pages, n) }) }));
       this.set((s) => ({ phase: said.length ? 'answering' : s.phase, doing: undefined, said }));
     };
     const place = () => Math.max(0, turnsOf(answer, room, true).length - 1);
@@ -489,6 +492,8 @@ export class Conversation {
           }
           wanted.push([place(), event.wish]);
           tell(true);
+        } else if ('found' in event) {
+          pages.push(...event.found.pages.map((page): [number, Page] => [place(), page]));
         } else if ('doing' in event) {
           this.set({ doing: event.doing });
         } else if ('error' in event) {

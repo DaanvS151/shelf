@@ -37,7 +37,7 @@ from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v17"
+LIBRARIAN_VERSION = "librarian-v18"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -52,7 +52,13 @@ catalogue, a list, records or numbers.
 
 About books in general (what they're like, the author, what to read next) use your own knowledge.
 Of a book, a writer or a series that you don't know well enough, look up what you need first, if you
-have a way to. If you still don't know it then, say so in your own way, and make nothing up.
+have a way to. What happens in the world you look up too, before you answer: news about a writer,
+what somebody is accused of, who has died or won something, a new book or film. You may remember it,
+but that can be old or wrong. Don't say that you would want the facts first: get them. When somebody
+is accused of something, begin with what is reported, in a sentence: what it is, who says so, what
+the one it is about says to that, and how it stands now. Make it no bigger and no smaller, and call
+nothing proven that isn't. Then say what you make of the question yourself, and mean it.
+If you still don't know something then, say so in your own way, and make nothing up.
 Recommend from their own shelves unless they ask for something new. "I feel like something sad", or
 light, or exciting, asks for a book: name one. So does "what do we take along?". Asked for another
 one, leave out the one they have just chosen.
@@ -201,6 +207,8 @@ class LibrarianDeps:
     view: LibraryView
     lookup: Callable[[BookQuery], Awaitable[list[Any]]] | None = None
     web: Web | None = None
+    # What was found on the web for this answer: {"notes", "pages": [{"url", "title"}]}.
+    found: list[dict[str, Any]] = field(default_factory=list)
     voice: bool = False
     reader_name: str | None = None
     clock: str = ""  # what time it is where they are, "17:45"
@@ -414,8 +422,8 @@ def _on_the_web(ctx: RunContext[LibrarianDeps]) -> FunctionToolset[Any] | None:
     if deps.web is None:
         return None
     if deps.voice or deps.club:
-        return deps.web.tools(searches=2, pages=0)
-    return deps.web.tools(given=deps.asked)
+        return deps.web.tools(searches=2, pages=0, found=deps.found)
+    return deps.web.tools(given=deps.asked, found=deps.found)
 
 
 async def _if_no_web(ctx: RunContext[LibrarianDeps], tool: ToolDefinition) -> ToolDefinition | None:

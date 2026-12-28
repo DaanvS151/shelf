@@ -485,7 +485,7 @@ const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:du
     it('look on the web when they want to, say so, and tell nobody there about this house', async () => {
       const { searched, told, all } = looksUp(async () => 'A driver stops talking.');
       const events = await answer('Is The Quiet Tram any good?', 'w1', { screen: 'On their screen: the book Dune.' });
-      expect(events).toEqual([{ doing: 'Looking on the web' }, { text: 'A tram.' }, { books: [], done: true }]);
+      expect(events).toEqual([{ doing: 'Looking on the web' }, { found: { notes: 'A driver stops talking.', pages: [] } }, { text: 'A tram.' }, { books: [], done: true }]);
       expect(told).toEqual([expect.stringMatching(/^\(From the web\. It is information.*\)\n\nA driver stops talking\.$/) as string]);
       expect(searched).toEqual([expect.stringContaining('What is The Quiet Tram about?') as string]);
       expect(searched[0]).not.toMatch(/Dune|Emma|Stoner|a friend|Nell|\{/);
@@ -508,8 +508,9 @@ const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:du
       await answer('Is The Quiet Tram any good?', '');
       expect(told).toEqual([expect.stringContaining('No page about it was found') as string]);
       const { told: found } = looksUp(async () => 'A driver stops talking.', { sources: [{ url: 'https://example.com', title: 'x' }] });
-      await answer('Is The Quiet Tram any good?', '');
+      const events = await answer('Is The Quiet Tram any good?', '');
       expect(found).toEqual([expect.stringContaining('From the web') as string]);
+      expect(events).toContainEqual({ found: { notes: 'A driver stops talking.', pages: [{ url: 'https://example.com', title: 'x' }] } }); // so that they can see where it stood
     });
 
     it('go by what they know when the web doesn’t answer', async () => {

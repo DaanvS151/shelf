@@ -370,6 +370,31 @@
 .said .mentioned .cover {
   zoom: 0.75;
 }
+/* Where it was looked up. */
+.lookedup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  padding: 0 var(--side);
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.said .lookedup {
+  padding-inline: 0;
+}
+.lookedup svg {
+  width: 16px;
+  height: 16px;
+}
+.lookedup a {
+  margin-block: -5px;
+  padding: 11px 2px; /* a finger is wider than a line */
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
 /* What they noted about you. It stands on the page itself, as small as it is important: there to check, not to read. */
 .noted {
   padding: 4px var(--side) 0;

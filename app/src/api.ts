@@ -170,9 +170,20 @@ export interface Mark {
   as: Done;
 }
 
+export interface Found {
+  notes: string;
+  pages: Page[];
+}
+export interface Page {
+  url: string;
+  title?: string;
+}
+
 export type LibrarianEvent =
   | { text: string }
   | { doing: string }
+  /** What the web said, in notes for whoever else is there, and the pages it stood on. */
+  | { found: Found }
   /** The book just named in the text. */
   | { book: Id }
   /** The ornament just named. */

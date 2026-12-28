@@ -110,7 +110,8 @@ async def test_the_web_is_only_offered_where_there_is_one():
     await ask(looker, Service().web())
     assert "look_up_book" not in looker.offered
     assert {"search_web", "read_web_page", "book_details"} <= looker.offered.keys()
-    assert "Not for what you know well" in looker.offered["search_web"]
+    assert "Not for books you know well" in looker.offered["search_web"]
+    assert "news about a writer" in looker.offered["search_web"]
 
 
 @pytest.mark.parametrize("quick", [{"voice": True}, {"club": (PERSONAS["vimes"],)}])

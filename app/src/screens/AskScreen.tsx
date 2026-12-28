@@ -9,7 +9,7 @@ import { ClubRoom } from '../components/ClubRoom';
 import { Company } from '../components/Company';
 import { Face, Faces, Host } from '../components/Faces';
 import { Written } from '../components/Slips';
-import { answeredAt, Loaned, Mentioned, Noted, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
+import { answeredAt, Loaned, LookedUp, Mentioned, Noted, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import type { Id } from '../data/types';
@@ -486,6 +486,7 @@ function Lines({ library, exchange, cards: above, later, more, topic, speaker, a
               )}
               <p>{exchange.slip ? <Written who={turn.who} text={turn.text} /> : turn.text ? <Words text={turn.text} /> : <i className="dots" aria-label={`${who.called} is about to speak`} />}</p>
             </div>
+            {!(more && n === said.length - 1) && <LookedUp pages={turn.pages ?? []} />}
             {cards && (
               <>
                 <Mentioned library={library} ids={anew(cards.flatMap((s) => s.books)).filter((id) => !lent.includes(id))} things={anew(cards.flatMap((s) => s.things ?? []))} />

@@ -53,6 +53,23 @@ describe('an evening with the book club', () => {
     expect(asked.filter((a) => a.what === 'reply').map((a) => a.who)).toEqual(['granny', 'poirot', 'nemo', 'vimes']);
   });
 
+  it('lets everybody hear what the first one looked up on the web', async () => {
+    played(({ what }) => (what === 'reply' ? { say: '', wants: 0 } : { left: [] }));
+    const found = { notes: 'He denies it.', pages: [{ url: 'https://example.com/a' }] };
+    const { events } = await talk('Vimes, what is he accused of?', {
+      answer: async function* () {
+        yield { doing: 'Looking on the web' };
+        yield { found };
+        yield { text: 'Bad things.' };
+        yield { books: [], done: true as const };
+      },
+    });
+    expect(events).toContainEqual({ found }); // the pages are shown under the answer
+    const replies = asked.filter((a) => a.what === 'reply');
+    expect(replies).toHaveLength(3);
+    for (const { talk: heard } of replies) expect(heard).toMatch(/^They: Vimes, what is he accused of\?\n\(Vimes has looked this up.*He denies it\.\)\nVimes: Bad things\.$/);
+  });
+
   it('gives whoever has said little lately the word before somebody who always has a lot to say', async () => {
     played(({ what, who }) => (what !== 'reply' ? { left: [] } : { say: `${who} says number ${asked.length}`, wants: who === 'granny' ? 5 : who === 'poirot' ? 2 : 0 }));
     const second = async () => (await talk('Vimes, any good?')).turns.slice(1).map((t) => t.who);

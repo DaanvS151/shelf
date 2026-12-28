@@ -361,6 +361,9 @@ async def test_who_looks_something_up_says_so_and_the_page_is_not_read_again(pho
         "Looking on the web",
         "Reading about it on the web",
     ]
+    (told,) = [e["found"] for e in events if "found" in e]
+    assert told["pages"] == [{"url": link, "title": "The Quiet Tram"}]
+    assert "By nobody we know." in told["notes"]
     assert "A tram driver stops talking." in phone.heard[-1]
     await phone.ask("And who wrote it?", conversation="tram")
     assert "By nobody we know." in phone.heard[-1]
