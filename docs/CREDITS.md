@@ -103,5 +103,13 @@ and they are only in the finished picture, not as models. The same list is in th
 | [Floor Globe](https://sketchfab.com/3d-models/0318ad51a7294885b452ff4f408353ba) | SneakyMrRed |
 | [Green banker's lamp](https://sketchfab.com/3d-models/70659923adc74413ba983516139e222d) | MAR.COS. |
 
+**Adventure**
+
+| What | By |
+|---|---|
+| [Vintage Sextant](https://sketchfab.com/3d-models/39a7bf5a9da94c2c9ca2d9a34d71435f) | Happymiel4 |
+| [Antique Telescope & Tripod](https://sketchfab.com/3d-models/096f3a6f0c11495a944fb7cf523318c1) | Alanna Smylie |
+| [Hourglass](https://sketchfab.com/3d-models/59538eb3cf054896b3aa97249746a53c) | Natalie Crabtree |
+
 The photographed materials, and some chairs, chests and stools, are CC0, from [Poly Haven](https://polyhaven.com) and
 [ambientCG](https://ambientcg.com). They ask for no credit; we name them with thanks.

@@ -121,6 +121,8 @@ export class GenreStage {
   private round = 0; // how far the stream has gone round while it waited
   private unwinds?: { from: number; to: number; t: number };
   private done = false;
+  /** The light of the room that has come; what is in the air gets it by and by. */
+  private turnsTo?: Vector3;
   private told = false;
   private kept = false;
   private near = new Set<number>();
@@ -296,14 +298,15 @@ export class GenreStage {
     const all = clamp(READS / usual, 1, 2.2);
     this.books.lift((n) => all * clamp((0.7 * READS) / (all * (falls[n] ?? 1)), 1, 3));
     const { lon, lat } = room.span;
-    seen.eye.value.set(...room.eye);
     seen.span.value.set(lon[0] / DEG, lat[1] / DEG, (lon[1] - lon[0]) / DEG, (lat[1] - lat[0]) / DEG);
     seen.glowMax.value = room.glowMax;
     seen.lightMax.value = room.lightMax;
-    seen.colour.value.set(...(new Color(room.colour).toArray() as [number, number, number]));
+    const colour = new Vector3(...(new Color(room.colour).toArray() as [number, number, number]));
+    if (this.how === 'first') this.turnsTo = colour;
+    else seen.colour.value.copy(colour);
     seen.depth.value = this.shell.depth;
     const fires = [...room.flames].sort((a, b) => b[2] - a[2]);
-    if (fires.length) wayTo(fires[0][0], fires[0][1], farAt(pack, fires[0][0], fires[0][1]) * 0.96, seen.lamp.value).add(seen.eye.value);
+    if (fires.length) wayTo(fires[0][0], fires[0][1], farAt(pack, fires[0][0], fires[0][1]) * 0.96, seen.lamp.value).add(new Vector3(...room.eye));
     else seen.lamp.value.set(room.eye[0], room.eye[1] + 0.8, room.eye[2] - 1.2);
     const soft = (image: ImageBitmap) => {
       const t = new Texture(image as unknown as HTMLCanvasElement);
@@ -368,8 +371,10 @@ export class GenreStage {
       this.draw();
     }
 
-    // From here on the eyes of the flight look into this room.
+    // From here on the eyes of the flight look into this room. All of it in one go: a camera that is there before the
+    // bookcase and the books sees nothing for as long as the rest takes.
     this.pack = pack;
+    seen.eye.value.set(...room.eye);
     const [a, b] = room.look;
     const look = held({ lon: a, lat: b, zoom: 1 }, room.span, this.width, this.height);
     this.gaze = this.kept ? held(this.gaze, room.span, this.width, this.height) : { ...look };
@@ -409,6 +414,7 @@ export class GenreStage {
 
   /** The bookcase could still be on its way when the room was there, and nobody waits for it: everything in its place. */
   private settle() {
+    if (this.turnsTo) this.seen.colour.value.copy(this.turnsTo);
     this.t = LONGEST + 1;
     this.done = true;
     this.seen.up.value = 1;
@@ -552,6 +558,7 @@ export class GenreStage {
     this.rate = mix(this.rate, rate, Math.min(1, dt * 14));
     this.t += dt * (this.pack ? this.rate : rate);
     const { t } = this;
+    if (this.turnsTo) seen.colour.value.lerp(this.turnsTo, 1 - Math.exp(-dt * 5));
     if (this.unwinds) {
       const u = this.unwinds;
       u.t = Math.min(1, u.t + dt / 1.15);

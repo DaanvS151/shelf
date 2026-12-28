@@ -42,6 +42,29 @@ test('the books of a genre fly into its room; one comes to your hand, and back l
   await expect(phone).toHaveURL(/\/genres$/);
 });
 
+test('the eyes stay where they are from the first moment, also while the new room is on its way', async ({ phone }) => {
+  test.slow();
+  await enchanted(phone);
+  await phone.addInitScript(() => {
+    // How far the eyes are from where everything that flies thinks they are, on every frame before the new room opens.
+    const seen = ((globalThis as Record<string, unknown>).strayed = [] as number[]);
+    (globalThis as Record<string, unknown>).genreStage = (stage: { t: number; camera: { matrixWorld: { elements: number[] } }; base: { elements: number[] } }) => {
+      const look = () => {
+        const [eye, base] = [stage.camera.matrixWorld.elements, stage.base.elements];
+        if (stage.t > 0 && stage.t < 2.2) seen.push(Math.hypot(...[12, 13, 14].map((n) => eye[n] - base[n])));
+        requestAnimationFrame(look);
+      };
+      look();
+    };
+  });
+  await phone.goto('/genres');
+  await phone.locator('a[href="/genre/fantasy"]').tap();
+  await expect(phone.locator('.genreroom')).toHaveClass(/is-here/, { timeout: 60_000 });
+  const strayed = await phone.evaluate(() => (globalThis as unknown as { strayed: number[] }).strayed);
+  expect(strayed.length).toBeGreaterThan(5);
+  expect(Math.max(...strayed)).toBeLessThan(0.01);
+});
+
 test.describe('without a connection to the rooms', () => {
   test.use({ forgiven: /ERR_FAILED/ });
   test('a room that does not come leaves the covers', async ({ phone }) => {
