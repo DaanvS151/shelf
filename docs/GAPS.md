@@ -8,7 +8,7 @@ description is behind most of it.
 
 | | What is missing | What you notice | How many | How to fix it | Size | Checked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **What a book is about** (nearly done, 28 December) | 26 titles still have no description, mostly cookery books and less known Afrikaans books of which nothing certain could be found | 26 | From the title page and the back of the book itself: a photo of each | Small | Every book page has one; asking for “the one with the monks of time” finds Thief of Time |
+| 1 | **What a book is about** (nearly done, 28 December) | 11 titles still have no description, mostly less known Afrikaans books of which nothing certain could be found. All others were read through and 236 mended | 11 | From the title page and the back of the book itself: a photo of each | Small | Every book page has one; asking for “the one with the monks of time” finds Thief of Time |
 | ~~2~~ done | **Kinds** (28 December) | Every book with a description has its kinds, from the same source | 6 titles have neither | With number 1 | Small | No story is without a kind |
 | ~~3~~ done | **Pop-up error** | Every failure says the connection dropped, also when that isn't so | all without one | Say what really happened, and say plainly when a book has no pop-up yet | Small | Each kind of failure shows its own words |
 | ~~4~~ done | **Pop-up waiting time** | The app gives up after 90 seconds while the work behind it may take 155 | all without one | Give both the same limit, or make them only beforehand | Small | A slow answer still arrives |
@@ -18,7 +18,7 @@ description is behind most of it.
 | 8 | **Writers without a full name** | Sinnott, Dunn and Dobzhansky; Sternberg and Sternberg; Sommer; William Hudson is W. H. Hudson | 4 books | Look up the names | Small | No writer with only a surname |
 | 9 | **Titles that aren't titles** | “Mark Twain (five novels, black CC edition)”, “John le Carré”, “Silas Marner, etc.” | 3 | Take the title from the title page. For the le Carré I need a photo of its contents | Small | The titles read like titles |
 | ~~10~~ done | **Language** (28 December) | Every copy has its language, but for two whose title is the same in more than one: Triomf and Paradiso | 2 copies | Look inside the book | Small | The Afrikaans list has about 90 |
-| 11 | **Year** (nearly done, 28 December) | 141 titles have no year: ancient works, collected works and cookery books, for which one year is hard to name | 141 | From the title page, when it matters | Small | Dickens reads from Pickwick to Edwin Drood |
+| 11 | **Year** (nearly done, 28 December) | 117 titles have no year: ancient works, collected works and cookery books, for which one year is hard to name | 141 | From the title page, when it matters | Small | Dickens reads from Pickwick to Edwin Drood |
 | 12 | **Picture on the first screen** | It still shows both bookcases as they stood before tonight, until you open the 3D view | 2 bookcases | Make the four pictures again and ship them | Small | The first screen shows the shelves as they are |
 | 13 | **Extra pop-up** | A pop-up for the Holmes box is still in the files, and the box is no longer a book | 1 | Take it out | Small | The number of pop-ups is the number of books with one |
 | 14 | **The making of the preview** | The old way to build the app from the server would put tonight's work back to how it was | all | Until the server knows the books, only build from the library folder. Write that down | Small | The guide says one way |

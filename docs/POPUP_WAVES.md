@@ -182,7 +182,6 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [ ] Vlerkdans
 - [ ] Droomwa
 - [ ] Breek
-- [ ] Smaartie is skeel
 - [ ] Die beste ding since popcorn
 - [ ] Lisa se dagboek
 - [ ] Custard vir die siel
@@ -362,6 +361,8 @@ the descriptions of its books are there and all of the wave before has passed [t
 **Cookbooks and food guides:** Smulkos wat die sak pas, Eenpotgeregte, Die Volledige Broodboek, Bobaas kos uit Amerika, Cheesecakes, Pavlovas and Desserts, Cordon Bleu Cookery, Good Cooking, Keur uit die Suid-Afrikaanse mikrogolfkookkuns, Passi Kook 'n storie om te vertel, Sushi Made Easy, Vinnig en maklik: resepte uit Vrouekeur, The Encyclopedia of Desserts, The Theory and Practice of Ice Cream Making, Bon Appétit, Malt Whisky Yearbook 2014, Whisky.
 
 **Dictionaries, textbooks and guides:** Collins English Dictionary, English-Zulu Dictionary, The Mini Oxford School Dictionary, The Reader's Digest Pocket Dictionary, Principles of Genetics, Engineering Materials, Cognitive Psychology, Beginning in Archaeology, Africa, Worldscapes, The Outline of Natural History, Globetrotter Travel Guide Thailand, Bonsai: Success in Southern Africa, The Constitution, Europe and the French Imperium 1799-1814, From King Orry to Queen Victoria, The German-Jewish Dialogue, Destination Wealth, Smartwoman, The Dateable Rules, Buddhas.
+
+**A subject that doesn't belong in a pop-up:** Smaartie is skeel (abuse in a family).
 
 **Bibles and other holy books:** Die Bybel, Die Bybel: 1983-vertaling, Die Bybel: Nuwe Vertaling, Daily Devotional Bible, The Book of Mormon, Bhagavad-Gita As It Is, The Sauptikaparvan, Ruth.
 
