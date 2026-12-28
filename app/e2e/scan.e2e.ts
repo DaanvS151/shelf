@@ -484,6 +484,7 @@ test('a book without a name gets one in the round from the bookcases, as a volum
     expect(copies.filter((c: { set?: string }) => c.set).map((c: { volume: string }) => c.volume)).toEqual(['4']);
   }).toPass();
   await phone.getByRole('link', { name: 'To the library' }).tap();
+  await phone.waitForTimeout(500); // sooner on the same spot is a double tap (lib/taps.ts)
   await phone.getByRole('link', { name: 'Bookcases' }).tap();
   await expect(nameless).toContainText('1 book without a name');
 });
