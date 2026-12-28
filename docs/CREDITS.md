@@ -88,5 +88,12 @@ and they are only in the finished picture, not as models. The same list is in th
 | [Kerosene Lamp (Vintage, WW2)](https://sketchfab.com/3d-models/8311e7e4233a429ab7e70c451d9c0367) | Warkarma |
 | [Vintage Radio](https://sketchfab.com/3d-models/b21a849e084345faad4316fa879088af) | Martin Trafas |
 
+**Thriller**
+
+| What | By |
+|---|---|
+| [Armchair Chesterfield](https://sketchfab.com/3d-models/c0e3ebb460d84e249e9043e0c4f6a648) | Medji |
+| [Bowler Hat](https://sketchfab.com/3d-models/3c3f5bfb98284924a70cf410ab532bc9) | Joycestick |
+
 The photographed materials, and some chairs, chests and stools, are CC0, from [Poly Haven](https://polyhaven.com) and
 [ambientCG](https://ambientcg.com). They ask for no credit; we name them with thanks.
