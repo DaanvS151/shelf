@@ -167,6 +167,9 @@ void main() {
   air += warm * vHas.z * (0.5 + 0.35 * vLocal.y);
   // In your hand you hold it to the light.
   if (vHeld > 0.5) air *= 1.55 + 0.35 * (vLocal.y - vLocal.z);
+  // The pictures of the spines were taken by daylight, and the tone of the room takes colour away: give some of both back.
+  float settled = there * (1.0 - step(0.5, vHeld));
+  base = max(mix(vec3(dot(base, vec3(0.2126, 0.7152, 0.0722))), base, 1.0 + 0.4 * settled), 0.0) * mix(vec3(1.0), vec3(1.08, 0.98, 0.8), settled);
   vec3 lightNow = mix(air, lit, there);
   vec3 seenNow = base * lightNow;
 
