@@ -17,6 +17,15 @@ interface ThingFile extends ShapeFile {
   rods?: [ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number][];
 }
 
+/** The preview may only have so many files, so there the two of a kind are one: how long the first is, the first, and the second (see vite.config.ts). */
+async function shapeOf(kind: string, signal: AbortSignal): Promise<[ThingFile, ArrayBuffer]> {
+  const at = `${import.meta.env.BASE_URL}rooms/things/${kind}`;
+  if (import.meta.env.MODE !== 'demo') return Promise.all([fetched(`${at}.json`, signal).then((r) => r.json() as Promise<ThingFile>), fetched(`${at}.bin`, signal).then((r) => r.arrayBuffer())]);
+  const both = await fetched(`${at}.all.bin`, signal).then((r) => r.arrayBuffer());
+  const end = 4 + new DataView(both).getUint32(0, true);
+  return [JSON.parse(new TextDecoder().decode(new Uint8Array(both, 4, end - 4))) as ThingFile, both.slice(end)];
+}
+
 /** Metres: what is lower only lies there. */
 export const FLAT = 0.02;
 
@@ -68,8 +77,7 @@ export class Things {
   }
 
   private async make(thing: ThingAt) {
-    const at = `${import.meta.env.BASE_URL}rooms/things/${thing.kind}`;
-    const [file, blob] = await Promise.all([fetched(`${at}.json`, this.signal).then((r) => r.json() as Promise<ThingFile>), fetched(`${at}.bin`, this.signal).then((r) => r.arrayBuffer())]);
+    const [file, blob] = await shapeOf(thing.kind, this.signal);
     const looks = await finishes(file);
     if (this.gone) return;
     const { mood, lamps, light, things } = this.room;

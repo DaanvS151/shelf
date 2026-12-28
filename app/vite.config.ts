@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -48,10 +50,27 @@ const describe: Plugin = {
   },
 };
 
+/** The page of the preview may have 512 files, so the two files of each thing in a room become one there. src/twin/things.ts reads it. */
+const together: Plugin = {
+  name: 'things-in-one-file',
+  writeBundle({ dir }) {
+    const at = join(dir!, 'rooms/things');
+    for (const name of readdirSync(at).filter((n) => n.endsWith('.json'))) {
+      const kind = join(at, name.replace(/\.json$/, ''));
+      const shape = readFileSync(`${kind}.json`);
+      const length = Buffer.alloc(4);
+      length.writeUInt32LE(shape.length);
+      writeFileSync(`${kind}.all.bin`, Buffer.concat([length, shape, readFileSync(`${kind}.bin`)]));
+      rmSync(`${kind}.json`);
+      rmSync(`${kind}.bin`);
+    }
+  },
+};
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
-    ...(mode === 'demo' ? [describe] : []),
+    ...(mode === 'demo' ? [describe, together] : []),
     VitePWA({
       disable: mode === 'demo',
       registerType: 'prompt', // src/main.tsx asks; a reload by itself would lose a note or a photo
