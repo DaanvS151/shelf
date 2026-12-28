@@ -27,6 +27,7 @@ from pydantic_ai.messages import (
     PartStartEvent,
     TextPart,
     TextPartDelta,
+    ToolReturnPart,
     UserPromptPart,
 )
 from pydantic_ai.usage import UsageLimits
@@ -59,6 +60,8 @@ _DOING = {
     "book_details": "Reading about it",
     "series_status": "Checking the series",
     "look_up_book": "Looking in the catalogue",
+    "search_web": "Looking on the web",
+    "read_web_page": "Reading about it on the web",
 }
 
 
@@ -223,6 +226,7 @@ async def ask(
     deps = LibrarianDeps(
         view=edition.view,
         lookup=services.resolver.resolve,
+        web=services.web,
         voice=voice,
         reader_name=name,
         clock=clock,
@@ -462,10 +466,13 @@ async def _telling(
 
 
 def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
-    """What counts for the next question. Old photos aren't sent again, the model already said
-    what was in them; and what is between us only belongs with the last question."""
+    """What counts for the next question. Old photos and whole pages of the web aren't sent again,
+    the model already said what was in them; and what is between us only belongs with the last
+    question."""
     for message in messages:
         for part in message.parts:
+            if isinstance(part, ToolReturnPart) and part.tool_name == "read_web_page":
+                part.content = "(a page that was read earlier)"
             content = getattr(part, "content", None)
             if isinstance(content, list):
                 part.content = [

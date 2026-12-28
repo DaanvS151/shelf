@@ -91,6 +91,7 @@ Notepad opens. Every line is explained there; change these, save, and close it:
 | `BACKUP_FOLDER` | A folder on another drive that is always connected, such as `D:/Shelf backups`, with that slash. The folder is made; the rest of the drive stays as it is. No other drive? Leave the line as it is |
 | `LOCAL_MODEL` | The name of your model. Start Strata and open `http://localhost:8080/v1/models` in a browser: it is the text behind `"id"` |
 | `OPENROUTER_API_KEY` | Leave it empty, and no photo or question leaves the house. With a key a cloud model steps in when yours doesn't answer; that costs money. You can add it later |
+| `WEB_SEARCH_URL`, `WEB_SEARCH_TOKEN` | Leave them empty for now. With them the librarians can look up a book they don't know; [how](#later-the-web-for-the-librarians) |
 
 ```powershell
 docker compose config --quiet
@@ -232,6 +233,20 @@ in the backup folder `shelf.zip` and `preview`. Leave the preview on claude.ai f
 are sure that you miss nothing.
 
 Then comes [the evening with the phone](CAPTURE_GUIDE.md), which gives the books their names.
+
+## Later: the web for the librarians
+
+The librarians search the web through the search router of Pitwall. That one only listens on its own machine
+now, so this comes first, in Pitwall:
+
+1. A way in over Tailscale to port 8091 of that machine: `tailscale serve`, or a bind on its address in the
+   tailnet.
+2. A grant in Pitwall's policy, for this server and that port only.
+
+Then put its address behind `WEB_SEARCH_URL` in `.env`, such as `http://search-host:8091`, and its token
+(`router_token`) behind `WEB_SEARCH_TOKEN`. After `docker compose up -d`, `docker compose exec app shelf models
+check` should say `UP` in front of `web search`. Until then everything works, and a librarian who doesn't know
+a book says so. Both repositories can be read by everybody: the address and the token belong in `.env` only.
 
 ## What to decide
 

@@ -17,6 +17,9 @@ Configuration lives in a YAML file (see ``config/models.example.yaml``)::
     roles:
       spine_reader: {chain: [local-qwen, muse-ember], when_local_down: fallback}
       verifier:     {chain: [local-qwen, muse-ember], when_local_down: fallback}
+    web_search:                        # optional: a service that searches the web (ai/web.py)
+      url: http://search-host:8091
+      token_env: WEB_SEARCH_TOKEN
 
 Secrets are never in the file: each endpoint names the environment variable holding its key.
 """
@@ -32,7 +35,7 @@ from typing import Any
 
 import httpx
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from pydantic_ai.exceptions import (
     AgentRunError,
     ContentFilterError,
@@ -102,7 +105,8 @@ class Endpoint(BaseModel):
     settings: dict[str, Any] = Field(default_factory=dict)  # temperature, max_tokens, extra_body
     # How to make this model think less when somebody is waiting; every server has its own switch.
     paces: dict[Pace, dict[str, Any]] = Field(default_factory=dict)
-    # Some endpoints can search the web themselves. That may cost extra, so only when asked for.
+    # Some endpoints can search the web themselves. That may cost extra, so only when asked for,
+    # and only when there is no search service (``ModelsConfig.web_search``).
     web_search: bool = False
 
 
@@ -112,12 +116,26 @@ class RoleConfig(BaseModel):
     output_mode: OutputMode = OutputMode.TOOL
 
 
+class WebSearchConfig(BaseModel):
+    """A service that searches the web, for whatever model there is (see ``shelf.ai.web``)."""
+
+    url: str = Field(pattern=r"^https?://[^/\s]")
+    token_env: str | None = None
+
+
 class ModelsConfig(BaseModel):
     endpoints: dict[str, Endpoint]
     roles: dict[Role, RoleConfig]
     # Spending guard: cloud models must be listed here by exact id or loading fails. Nothing
     # can be billed to the OpenRouter key by editing a role or passing another model name.
     allowed_cloud_models: list[str] = Field(default_factory=list)
+    web_search: WebSearchConfig | None = None
+
+    @field_validator("web_search", mode="before")
+    @classmethod
+    def _none_without_an_address(cls, given: Any) -> Any:
+        """In docker-compose.yml it stands there always, and is empty until somebody fills it in."""
+        return None if isinstance(given, dict) and not given.get("url") else given
 
     @classmethod
     def load(cls, path: str | Path) -> ModelsConfig:
@@ -254,13 +272,16 @@ class ModelRouter:
         return self._chain([build_endpoint_model(self.config, n, self.env, pace) for n in names])
 
     async def searcher_for(self, role: Role, pace: Pace | None = None) -> Model | None:
-        """Like ``model_for``, but only the endpoints that can search the web themselves.
+        """The model to look something up on the web with; None when there is none.
 
-        None when there are none. A role that waits for its local model stays at home, so it
+        With a search service that is any model of the role. Without one it has to be an endpoint
+        that can search the web itself. A role that waits for its local model stays at home, so it
         doesn't go to the cloud for this either.
         """
         rc, endpoints = self.config.roles[role], self.config.endpoints
         try:
+            if self.config.web_search:
+                return await self.model_for(role, pace)
             names = await self._available(role)
         except LocalModelUnavailable:
             return None

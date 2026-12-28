@@ -12,6 +12,7 @@ import httpx
 import typer
 
 from shelf.ai.models import ModelsConfig, build_endpoint_model, probe
+from shelf.ai.web import Web, WebSilent
 from shelf.eval.bakeoff import render_markdown, rescore, run_bakeoff
 from shelf.eval.scoring import LabelFile, total
 
@@ -28,7 +29,8 @@ DEFAULT_DATASET = REPO / "datasets" / "samples"
 def models_check(
     config: Annotated[Path, typer.Option(help="Model config YAML")] = DEFAULT_CONFIG,
 ) -> None:
-    """Check which endpoints answer (lists /models for OpenAI-compatible servers)."""
+    """Check which endpoints answer (lists /models for OpenAI-compatible servers), and whether
+    the web can be searched."""
     cfg = ModelsConfig.load(config)
 
     async def run() -> None:
@@ -39,6 +41,12 @@ def models_check(
                     typer.echo(f"{'UP  ' if ok else 'DOWN'}  {name:<16} {ep.base_url}  {ep.model}")
                 else:
                     typer.echo(f"n/a   {name:<16} {ep.kind}  {ep.model}")
+            if web := Web.of(cfg.web_search, client):
+                try:  # a real search, or a wrong token wouldn't show
+                    ok = bool(await web.search("Pride and Prejudice by Jane Austen", 1))
+                except WebSilent:
+                    ok = False
+                typer.echo(f"{'UP  ' if ok else 'DOWN'}  {'web search':<16} {cfg.web_search.url}")
 
     asyncio.run(run())
 

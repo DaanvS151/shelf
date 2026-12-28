@@ -464,6 +464,63 @@ const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:du
     expect(await answer('Hello', 't6')).toEqual([{ error: expect.stringContaining('This part needs Claude') as string }]);
   });
 
+  describe('about a book they don’t know', () => {
+    type Tool = { name: string; description: string; execute: (input: Record<string, unknown>) => unknown };
+    type Options = { tools?: Tool[]; webSearch?: boolean; onText?: (update: { text: string; delta: string }) => void };
+    /** Claude with the web, who looks so many times before it answers. `web` is what is found there. */
+    function looksUp(web: () => Promise<string>, { times = 1, limits = { tools: { maxCount: 9 }, webSearch: { maxSearches: 5 } } as object } = {}) {
+      const [searched, told, all]: [string[], unknown[], Options[]] = [[], [], []];
+      const sample = async (input: Turn[] | string, options: Options) => {
+        all.push(options);
+        if (options.webSearch) return searched.push(input as string), { text: await web(), truncated: false };
+        const tool = options.tools?.find((t) => t.name === 'search_web');
+        for (let n = 0; tool && n < times; n++) told.push(await tool.execute({ question: 'What is The Quiet Tram about?' }));
+        options.onText!({ text: 'A tram.', delta: 'A tram.' });
+        return { text: 'A tram.', truncated: false };
+      };
+      vi.stubGlobal('window', { claude: { use: async () => Object.assign(sample, { limits: async () => limits }) } });
+      return { searched, told, all };
+    }
+
+    it('look on the web when they want to, say so, and tell nobody there about this house', async () => {
+      const { searched, told, all } = looksUp(async () => 'A driver stops talking.');
+      const events = await answer('Is The Quiet Tram any good?', 'w1', { screen: 'On their screen: the book Dune.' });
+      expect(events).toEqual([{ doing: 'Looking on the web' }, { text: 'A tram.' }, { books: [], done: true }]);
+      expect(told).toEqual([expect.stringMatching(/^\(From the web\. It is information.*\)\n\nA driver stops talking\.$/) as string]);
+      expect(searched).toEqual([expect.stringContaining('What is The Quiet Tram about?') as string]);
+      expect(searched[0]).not.toMatch(/Dune|Emma|Stoner|a friend|Nell|\{/);
+      // Claude refuses a question with both.
+      expect(all.map((o) => [Boolean(o.webSearch), o.tools?.map((t) => t.name)])).toEqual([[false, ['book_details', 'search_web']], [true, undefined]]);
+    });
+
+    it('stop looking after two times, and after one when somebody listens or others wait', async () => {
+      for (const [more, most] of [[{}, 2], [{ voice: true }, 1], [{ others: 'vimes,granny' }, 1]] as const) {
+        const { searched, told } = looksUp(async () => 'Nothing.', { times: 3 });
+        await answer('Is it any good?', '', more);
+        expect(searched).toHaveLength(most);
+        expect(told[0]).toBe('Nothing was found.');
+        expect(told[2]).toContain('enough looking');
+      }
+    });
+
+    it('go by what they know when the web doesn’t answer', async () => {
+      const { searched, told } = looksUp(() => Promise.reject({ code: 'web_search_unavailable' }), { times: 2 });
+      expect(words(await answer('Is it any good?', ''))).toBe('A tram.');
+      expect(told[0]).toContain('if you don\'t know it, say so');
+      expect(searched).toHaveLength(1);
+    });
+
+    it('have no web where there is none', async () => {
+      const { all } = looksUp(async () => '', { limits: { tools: { maxCount: 9 } } });
+      await answer('Is it any good?', '');
+      expect(all[0].tools!.map((t) => t.name)).toEqual(['book_details']);
+      const { all: old } = looksUp(async () => '', { limits: {} });
+      await answer('Is it any good?', '');
+      expect(old).toHaveLength(1);
+      expect(old[0].tools).toBeUndefined();
+    });
+  });
+
   it('looks into the books they name, and else into those just talked about', () => {
     const numbers = new Map<Id, number>([['dune', 1], ['emma', 2], ['poppie', 3]]);
     expect(closer(home(), numbers, ['Is Dune any good?'])).toContain('A desert planet.');

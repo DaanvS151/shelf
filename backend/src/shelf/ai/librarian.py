@@ -2,7 +2,8 @@
 
 It knows the whole catalogue by heart: every title with its place stands in its instructions, so
 "where is Dune?" takes one step and a recommendation is made from what really is on the shelves.
-Tools are left for what doesn't fit there: a synopsis, the rest of a series, the open catalogue.
+Tools are left for what doesn't fit there: a synopsis, the rest of a series, and the web for a book
+it doesn't know (``shelf.ai.web``), or the open catalogue where there is no web.
 Pydantic AI runs the loop. Other programs get the same library over MCP (see ``shelf.mcp``).
 
 The model writes a book's number after its title, "Dune [b12]", and "[+Stoner | John Williams]"
@@ -24,18 +25,19 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from pydantic_ai import Agent, RunContext
+from pydantic_ai import Agent, FunctionToolset, RunContext
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.tools import ToolDefinition
 
 from shelf.ai.club import sitting_with
 from shelf.ai.personas import DEFAULT, Persona, briefing
 from shelf.ai.regards import knows
+from shelf.ai.web import Web
 from shelf.metadata.base import BookQuery
 from shelf.metadata.text import fold
 from shelf.services.library_view import LibraryView
 
-LIBRARIAN_VERSION = "librarian-v16"
+LIBRARIAN_VERSION = "librarian-v17"
 BY_HEART = 2000  # titles; about 80,000 tokens. Larger libraries are searched instead.
 
 INSTRUCTIONS = """\
@@ -49,6 +51,8 @@ unread, say it could be one of those. To them this is simply what you know: neve
 catalogue, a list, records or numbers.
 
 About books in general (what they're like, the author, what to read next) use your own knowledge.
+Of a book, a writer or a series that you don't know well enough, look up what you need first, if you
+have a way to. If you still don't know it then, say so in your own way, and make nothing up.
 Recommend from their own shelves unless they ask for something new. "I feel like something sad", or
 light, or exciting, asks for a book: name one. So does "what do we take along?". Asked for another
 one, leave out the one they have just chosen.
@@ -196,6 +200,7 @@ they ask for one."""
 class LibrarianDeps:
     view: LibraryView
     lookup: Callable[[BookQuery], Awaitable[list[Any]]] | None = None
+    web: Web | None = None
     voice: bool = False
     reader_name: str | None = None
     clock: str = ""  # what time it is where they are, "17:45"
@@ -379,7 +384,7 @@ def book_details(ctx: RunContext[LibrarianDeps], book: str) -> dict[str, Any] | 
     """The synopsis, the author, the edition and the reader's own notes for a book in the house.
 
     Only needed when you don't know the book well enough yourself, or when they ask about the
-    edition or their own notes.
+    edition or their own notes. Not every book has a synopsis here, and some have a poor one.
 
     Args:
         book: Its number in the catalogue, such as "b12".
@@ -401,7 +406,24 @@ def series_status(ctx: RunContext[LibrarianDeps], name: str) -> list[dict[str, A
     )
 
 
-@librarian.tool
+@librarian.toolset(per_run_step=False)
+def _on_the_web(ctx: RunContext[LibrarianDeps]) -> FunctionToolset[Any] | None:
+    """The web, where there is a service for it. Whoever listens, or waits for the others in the
+    club, gets an answer from what a search shows; no pages are read then."""
+    deps = ctx.deps
+    if deps.web is None:
+        return None
+    if deps.voice or deps.club:
+        return deps.web.tools(searches=2, pages=0)
+    return deps.web.tools(given=deps.asked)
+
+
+async def _if_no_web(ctx: RunContext[LibrarianDeps], tool: ToolDefinition) -> ToolDefinition | None:
+    """One way to look something up is enough to choose from."""
+    return None if ctx.deps.web else tool
+
+
+@librarian.tool(prepare=_if_no_web)
 async def look_up_book(
     ctx: RunContext[LibrarianDeps], title: str, author: str | None = None
 ) -> list[dict[str, Any]] | str:

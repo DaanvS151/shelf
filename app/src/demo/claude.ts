@@ -15,7 +15,7 @@ export interface SampleOptions {
   model?: string;
   effort?: 'low' | 'medium' | 'high';
   cache?: boolean;
-  /** Claude may look on the web. Not together with tools. What it looks for leaves the house, so nothing private goes in. */
+  /** Claude may look on the web. Not together with tools: a tool can ask for it (librarian.ts). What it looks for leaves the house, so nothing private goes in. */
   webSearch?: boolean;
 }
 

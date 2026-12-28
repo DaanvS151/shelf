@@ -50,6 +50,7 @@ services:
       # Those without a value here are passed on from .env, if they are in it.
       STRATA_API_KEY:
       OPENROUTER_API_KEY:
+      WEB_SEARCH_TOKEN:
       SHELF_CONTACT:
       SHELF_VOICE_URL: ${SHELF_VOICE_URL:-${COMPOSE_PROFILES:+http://voice:8000/v1}}
       SHELF_VOICE_KEY:
@@ -143,6 +144,7 @@ configs:
           paces:
             brisk: {openrouter_reasoning: {effort: low}}
             instant: {openrouter_reasoning: {effort: minimal}}
+      web_search: {url: "${WEB_SEARCH_URL:-}", token_env: WEB_SEARCH_TOKEN}
       roles:
         spine_reader: &order {chain: [local${OPENROUTER_API_KEY:+, muse-ember}]}
         verifier: *order

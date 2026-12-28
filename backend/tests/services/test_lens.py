@@ -12,6 +12,7 @@ from pydantic_ai import BinaryContent, ModelHTTPError, ModelResponse, TextPart, 
 from pydantic_ai.models.function import FunctionModel
 
 from shelf.ai.lens import LensBook, LensReading
+from shelf.ai.web import Web
 from shelf.api.app import create_app
 from shelf.api.deps import get_reading_room, get_services, get_visitor
 from shelf.config import Settings
@@ -459,6 +460,25 @@ async def test_a_number_is_looked_up_on_the_web_without_a_photo_too(lens):
     assert (answer["verdict"], answer["copies"]) == ("have", ["our-dune"])
     assert answer["book"]["isbn"] == WORKBOOK  # for whoever adds it as a second copy
     assert lens.router.photos == []
+
+
+async def test_with_a_search_service_any_model_looks_up_a_number(lens, http):
+    offered = []
+
+    class Home(Reader):
+        async def searcher_for(self, role, pace=None):
+            def search(messages, info):
+                offered.append({t.name for t in info.function_tools})
+                assert not info.model_request_parameters.native_tools
+                found = LensReading(books=[seen("Emma", "Jane Austen")])
+                return ModelResponse(parts=[TextPart(found.model_dump_json())])
+
+            return FunctionModel(search)
+
+    lens.router, lens.web = Home(), Web("http://search.test", http)
+    (answer,) = await lens.check_isbn(WORKBOOK, our_library())
+    assert answer["title"] == "Emma"
+    assert offered == [{"search_web", "read_web_page"}]
 
 
 async def test_a_page_about_another_number_is_no_answer(lens):

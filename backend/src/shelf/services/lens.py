@@ -18,6 +18,7 @@ import httpx
 
 from shelf.ai.lens import LensBook, read_barcode_side, read_lens, search_isbn
 from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
+from shelf.ai.web import Web
 from shelf.domain.types import BookCandidate
 from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
@@ -57,8 +58,10 @@ class LensService:
         resolver: Resolver,
         client: httpx.AsyncClient,
         cache: AsyncCache | None = None,
+        web: Web | None = None,
     ) -> None:
         self.router = router
+        self.web = web
         self.resolver = resolver
         self.wikidata = WikidataSource(
             client, cache=cache, retry=RetryPolicy(attempts=2, backoff_max=2)
@@ -178,7 +181,7 @@ class LensService:
                 model = await self.router.searcher_for(Role.LIBRARIAN, Pace.BRISK)
                 if model is None:
                     return []
-                found = (await search_isbn(isbn13, model, beside)).books
+                found = (await search_isbn(isbn13, model, beside, self.web)).books
         except (*MODEL_TROUBLE, TimeoutError) as exc:
             logger.warning("ISBN %s could not be looked up on the web: %r", isbn13, exc)
             return []

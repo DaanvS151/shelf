@@ -386,8 +386,13 @@ already, and the book that "the one with the dog and the mute boy" may be. That 
 the rarest words of the question in the descriptions, which don't stand in the catalogue. Preview and
 server are tested with the same `backend/tests/ai/pointers.json`.
 
-For more it has tools: the details of a book, the state of a series, and Open Library for books that
-aren't here.
+For more it has tools: the details of a book, the state of a series, and the web for a book, a writer or a
+fact it doesn't know. So a book needs no description here to be talked about. The model decides whether to
+look, and an answer that needs nothing takes no longer. It may look three times and read two pages; when
+somebody listens, or the book club waits, twice and no pages. What comes back is short, and marked as
+information from strangers. Only a page that a search found, or whose link the person gave, is read. If it
+still doesn't know the book it says so. In the book club only the one who answers first can look. Without a
+[search service](#models-and-how-to-swap-them) it has Open Library instead.
 
 **Books in the answer.** After a title the model writes its number, as in `[b12]`. The server takes
 those out while the answer streams by, and tells the app which book was just named. The app shows
@@ -546,8 +551,8 @@ The scenes are stored with the work, so they are the same for everybody and are 
 `GET /api/works/{id}/popup` gives `{"openings": [...]}`
 ([`services/popups.py`](../backend/src/shelf/services/popups.py)). For a book that has none yet they are
 thought up while somebody waits, and a second phone that opens the same book waits for the same answer.
-A model that can search the web looks the book up first, by title and writer only, and tells the story from
-those notes: a small model remembers how a book goes, and makes up the details.
+If the web can be searched the model looks the book up first, by title and writer only, and tells the story
+from those notes: a small model remembers how a book goes, and makes up the details.
 A book the model doesn't know keeps an empty list and isn't asked about again. Without a model for it
 the answer is empty as well, but nothing is stored; when the model doesn't answer it is a 409, as with
 the other questions. `shelf popups` makes some now, `--most` says how many, and
@@ -654,9 +659,10 @@ believed. School books and books of small publishers are often in no catalogue. 
 on looking, in this order:
 
 1. If there is a photo, the model reads which book the barcode is on, and that title is looked up.
-2. If that gives nothing, a model of the role `librarian` that may search the web (`web_search: true`)
-   looks for the number. Only the number goes along, and the name of the publisher or series beside
-   it. It gets 45 seconds. Without such a model this step is left out.
+2. If that gives nothing, the model of the role `librarian` looks for the number on the web, with the
+   [search service](#models-and-how-to-swap-them) or by itself. Only the number goes along, and the
+   name of the publisher or series beside it. It gets 45 seconds. Where the web can't be searched this
+   step is left out.
 3. If nobody knows, the answer is empty, and the app says so and asks for the front cover. The number
    is kept with what is read on that photo ([`services/looks.py`](../backend/src/shelf/services/looks.py)),
    so the same barcode is known the next time, also when the book wasn't added. If the model couldn't
@@ -876,7 +882,7 @@ example to start from; at home the same settings are part of
 | `detective` | Looks again at spines without a name, and the line-up. It takes many calls. May be left out | Vision, tools |
 | `librarian` | Conversations, the lens, and short notes about books nobody describes | Vision, tools |
 | `slips` | Writes the slips of paper in books, one call for each. May be left out | Structured answers |
-| `popups` | Thinks up the scenes of the pop-up books, one or two calls for each, now and then while somebody waits. May be left out | Searching the web, so that it can look the book up first. Without that it tells what it remembers, and makes up more |
+| `popups` | Thinks up the scenes of the pop-up books, one or two calls for each, now and then while somebody waits. May be left out | Structured answers. With the web to search it looks the book up first; without, it tells what it remembers, and makes up more |
 | `detector` | Nothing; it may be left out | |
 
 ```yaml
@@ -904,9 +910,30 @@ roles:
 A local model is asked first whether it is there, for two seconds at most, and the answer is
 remembered for half a minute. If it isn't, or gives an error, the next one in the chain takes over.
 
-**Some endpoints can search the web themselves,** those of `openrouter` for one. That costs a little
-extra for each search, so it is off until an endpoint has `web_search: true`. It is only used for the
-ISBN of a book that is in no catalogue.
+**The web is searched by a service of its own,** so that every model can do it, also the one at home:
+
+```yaml
+web_search:
+  url: http://search-host:8091
+  token_env: WEB_SEARCH_TOKEN          # the name of the variable, never the token
+```
+
+Any service will do that takes a bearer token and answers two questions
+([`ai/web.py`](../backend/src/shelf/ai/web.py)): `POST /search` with `{query, count}` gives
+`[{link, title, snippet}]`, and `POST /fetch` with `{urls}` gives
+`[{page_content, metadata: {source, title}}]`. The search router of Pitwall
+(`deploy/pitwall/search-router`), with Exa and Keenable behind it, is one. It is used by the librarians,
+for the ISBN of a book that is in no catalogue, and for a pop-up book before it is made. When it doesn't
+answer, everything goes on without it. `shelf models check` does one search to see whether it works.
+
+> **Still to do for Pitwall's router:** it listens only on the network of its own containers and on
+> `127.0.0.1:8091` of its machine. Shelf's server needs a way in over Tailscale: `tailscale serve` there, or
+> a bind on the address that machine has in the tailnet, and a grant for this server in Pitwall's policy.
+> And it needs the router's token.
+
+Some endpoints can search the web themselves, those of `openrouter` for one. That costs a little
+extra for each search, so it is off until an endpoint has `web_search: true`. It only counts where there is
+no search service, and only for that ISBN and the pop-up books.
 
 **A cloud model without a key is skipped,** as if it weren't in the chain. So without
 `OPENROUTER_API_KEY` nothing leaves the house and nothing breaks: photos wait for the model at home,
@@ -993,9 +1020,10 @@ What leaves the house:
   the phone;
 - photos, and questions together with the catalogue and what the librarians know about you, to the cloud model, but only when the local one
   doesn't answer;
-- with `web_search: true`, the ISBN of a scanned book that is in no catalogue, with the name of the
-  publisher or series beside it, to the cloud model that searches the web for it, also when the local
-  model does answer;
+- with `web_search`, what is looked up on the web: the words a librarian searches for, which are to be about
+  books and not about you, the ISBN of a scanned book that is in no catalogue with the name of the
+  publisher or series beside it, and title and writer for a pop-up book. It goes to the search service, or
+  without one to the cloud model that searches by itself, also when the local model does answer;
 - what you say to the librarian: recognising speech is done by the browser, and Chrome may send the
   recording to Google for that. Typing avoids it.
 
@@ -1028,6 +1056,12 @@ Reading photos, the lens and the librarian run on Claude, on the account of whoe
 gets the instructions of the real server. A page gets few images to work with, so a photo goes along
 as a whole and in up to three closer views, and there is no second look or checker. The real app
 reads more carefully.
+
+The librarians look things up on the web there too, if claude.ai offers it (`limits().webSearch`, and the
+page has to declare it). Claude can't search and use the tools of the page in one question. So the search is
+a tool, `search_web`, that asks Claude a second question with only what is looked for in it
+([`demo/librarian.ts`](../app/src/demo/librarian.ts)): other answers stay as quick as they were, and nothing
+about the house or the person goes along. It takes a while, and the talk says "Looking on the web".
 
 A page there may show no picture from elsewhere, so the cover of a book that isn't yours can't come
 from the catalogue as it does at home. Covers of books you may well come across travel with the page

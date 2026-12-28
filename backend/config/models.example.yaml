@@ -32,9 +32,17 @@ endpoints:
     paces:
       brisk: {openrouter_reasoning: {effort: low}}
       instant: {openrouter_reasoning: {effort: minimal}}
-    # Look up an ISBN that is in no catalogue on the web. Every search costs a little extra. Only the
-    # number goes along, and the name printed beside it.
+    # Only without a search service (below): look up an ISBN that is in no catalogue on the web, and a
+    # book before its pop-up book is made. Every search costs a little extra. Only the number goes
+    # along, and the name printed beside it, or a title and its writer.
     # web_search: true
+
+# Optional. A service that searches the web, so that the librarians can look up a book they don't
+# know, with any model. It answers POST /search {query, count} with [{link, title, snippet}] and POST
+# /fetch {urls} with [{page_content, metadata}], such as the search router of Pitwall.
+# web_search:
+#   url: http://search-host:8091
+#   token_env: WEB_SEARCH_TOKEN
 
 roles:
   spine_reader:

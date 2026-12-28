@@ -25,10 +25,10 @@ from pydantic import (
     field_validator,
 )
 from pydantic_ai import Agent, ModelRetry, RunContext, TextOutput
-from pydantic_ai.capabilities import WebSearch
 from pydantic_ai.models import Model
 
 from shelf.ai.slips import wrong_with
+from shelf.ai.web import Web, searching
 
 WORDS: dict[str, Any] = json.loads(Path(__file__).with_name("popup_words.json").read_text())
 # As in app/src/popup/recipe.ts and mood.ts.
@@ -406,19 +406,17 @@ def _in_order(ctx: RunContext[None], recipe: Recipe) -> Recipe:
     return recipe
 
 
-_reader: Agent[None, str] = Agent(
-    capabilities=[WebSearch()],
-    name="popup-look-up",
-)
+_reader: Agent[None, str] = Agent(name="popup-look-up")
 
 
-async def look_up(asked: Asked, model: Model) -> str:
+async def look_up(asked: Asked, model: Model, web: Web | None = None) -> str:
     """What happens in the book, from the web. Only its title and its writer leave the house.
 
-    ``model`` has to be one that can search, see ``ModelRouter.searcher_for``.
+    ``model`` comes from ``ModelRouter.searcher_for``: without ``web`` it searches by itself.
     """
     question = LOOK_UP.format(title=asked.title, author=asked.author or SOMEBODY)
-    notes = (await _reader.run(question, model=model)).output.strip()
+    how = searching(web, searches=4, pages=2)
+    notes = (await _reader.run(question, model=model, **how)).output.strip()
     return "" if notes.strip(" .\"'").lower() == NOTHING_KNOWN else notes[:MOST_NOTES]
 
 

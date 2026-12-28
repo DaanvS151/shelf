@@ -13,6 +13,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import ModelRouter, ModelsConfig
+from shelf.ai.web import Web
 from shelf.config import Settings, get_settings
 from shelf.db.session import make_engine, session_factory
 from shelf.jobs import Jobs
@@ -51,6 +52,7 @@ class Services:
     slips: SlipWriter
     popups: PopupWriter
     jobs: Jobs
+    web: Web | None = None  # to look something up, for a librarian who doesn't know a book
     working: bool = False  # whether this process is reading photos right now
 
 
@@ -71,6 +73,7 @@ async def running_services(
     router = router or ModelRouter(
         ModelsConfig.load(Path(settings.models_config)), replay_dir=settings.model_cache_dir
     )
+    web = Web.of(getattr(getattr(router, "config", None), "web_search", None), http)
     cache = PostgresCache(sessions)
 
     def look_up(attempts: int, *, urgent: bool) -> MetadataResolver:
@@ -104,10 +107,11 @@ async def running_services(
         detective=DetectiveService(sessions, storage, router, in_the_background),
         reviews=ReviewService(sessions, router, at_once),
         enricher=Enricher(sessions, storage, http, router=router, cache=cache),
-        lens=LensService(router, at_once, http, cache),
+        lens=LensService(router, at_once, http, cache, web),
         slips=SlipWriter(sessions, router),
-        popups=PopupWriter(sessions, router),
+        popups=PopupWriter(sessions, router, web),
         jobs=None,  # type: ignore[arg-type]  # needs the services themselves
+        web=web,
     )
     services.jobs = Jobs(services, connector)
     try:

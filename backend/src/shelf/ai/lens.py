@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, BinaryContent, PromptedOutput
-from pydantic_ai.capabilities import WebSearch
 from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 
 from shelf.ai.schemas import NormBox
+from shelf.ai.web import Web, searching
 
 LENS_VERSION = "lens-v1"
 MAX_BOOKS = 15
@@ -120,20 +120,23 @@ that shows the number, the list of books is empty."""
 _searcher: Agent[None, LensReading] = Agent(
     output_type=PromptedOutput(LensReading),
     instructions=SEARCH_INSTRUCTIONS,
-    capabilities=[WebSearch()],
     retries=2,
     name="isbn-search",
 )
 
 
-async def search_isbn(isbn: str, model: Model, beside: str | None = None) -> LensReading:
+async def search_isbn(
+    isbn: str, model: Model, beside: str | None = None, web: Web | None = None
+) -> LensReading:
     """Which book has this number, by looking on the web. Only the number leaves the house, and
     the name of the publisher or series ``beside`` it.
 
-    ``model`` has to be one that can search, see ``ModelRouter.searcher_for``.
+    ``model`` comes from ``ModelRouter.searcher_for``: without ``web`` it searches by itself.
     """
     name = " ".join((beside or "").split())[:80]
     asked = f"Which book has ISBN {isbn}?" + (
         f" Beside the number it says: {name}." if name else ""
     )
-    return (await _searcher.run(asked, model=model)).output
+    # The number may stand further down the page of a shop.
+    how = searching(web, searches=4, pages=1, snippet=1500)
+    return (await _searcher.run(asked, model=model, **how)).output

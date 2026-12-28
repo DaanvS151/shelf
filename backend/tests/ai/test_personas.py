@@ -14,7 +14,7 @@ import pytest
 from fastapi import FastAPI
 from PIL import Image
 from pydantic_ai.messages import ModelResponse, TextPart
-from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.models.function import DeltaToolCall, FunctionModel
 
 from shelf.ai import librarian as librarian_module
 from shelf.ai.lives import CHATS, LIVES
@@ -35,6 +35,7 @@ from shelf.ai.personas import (
     persona,
     told,
 )
+from shelf.ai.web import Web
 from shelf.api import assistant
 from shelf.api.deps import get_reading_room, get_services, get_visitor
 from shelf.services.library_view import LibraryView
@@ -62,6 +63,7 @@ class Phone:
         self.heard: list[str] = []
         self.name: str | None = None  # of the person asking
         self.answer = ["In the loft."]
+        self.calls: list[tuple[str, dict]] = []  # of tools, before the answer
         self.user = uuid.uuid4()
         model = FunctionModel(self._whole, stream_function=self._model)
         person = SimpleNamespace(get_one=lambda table, id: SimpleNamespace(display_name=self.name))
@@ -69,7 +71,9 @@ class Phone:
             router=SimpleNamespace(model_for=self._always(model)),
             resolver=SimpleNamespace(resolve=None),
             sessions=lambda: nullcontext(person),
+            web=None,
         )
+        self.services = services
         edition = SimpleNamespace(view=LibraryView(LIBRARY))
         app = FastAPI()
         app.include_router(assistant.router)
@@ -96,7 +100,11 @@ class Phone:
     async def _model(self, messages, info):
         self.told.append(info.instructions)
         self.tools.append({t.name for t in info.function_tools})
-        self.heard.append(str([p.content for m in messages for p in m.parts]))
+        self.heard.append(str([getattr(p, "content", "") for m in messages for p in m.parts]))
+        if self.calls:
+            name, args = self.calls.pop(0)
+            yield {0: DeltaToolCall(name=name, json_args=json.dumps(args))}
+            return
         for text in self.answer:
             yield text
             await asyncio.sleep(0)
@@ -335,6 +343,28 @@ async def test_a_library_too_large_to_know_by_heart_is_searched(phone, monkeypat
     assert "Frank Herbert" in by_heart and "Frank Herbert" not in searching
     assert "search_library" not in phone.tools[0]
     assert "search_library" in phone.tools[1]  # it would have nothing to go on otherwise
+
+
+async def test_who_looks_something_up_says_so_and_the_page_is_not_read_again(phone):
+    link = "https://books.example.com/tram"
+    found = [{"link": link, "title": "The Quiet Tram", "snippet": "By nobody we know."}]
+    page = [{"page_content": "A tram driver stops talking."}]
+    http = httpx.MockTransport(
+        lambda r: httpx.Response(200, json=found if r.url.path == "/search" else page)
+    )
+    phone.services.web = Web("http://search.test", httpx.AsyncClient(transport=http))
+    phone.calls = [("search_web", {"query": "The Quiet Tram"}), ("read_web_page", {"link": link})]
+    asked = {"text": "Is The Quiet Tram any good?", "conversation": "tram"}
+    answer = await phone.http.post("/api/ask", data=asked)
+    events = [json.loads(line) for line in answer.text.splitlines()]
+    assert [e["doing"] for e in events if "doing" in e] == [
+        "Looking on the web",
+        "Reading about it on the web",
+    ]
+    assert "A tram driver stops talking." in phone.heard[-1]
+    await phone.ask("And who wrote it?", conversation="tram")
+    assert "By nobody we know." in phone.heard[-1]
+    assert "A tram driver stops talking." not in phone.heard[-1]
 
 
 # --------------------------------------------------------------------------- who there is

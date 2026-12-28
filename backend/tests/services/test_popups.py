@@ -9,6 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelHTTPError
@@ -20,6 +21,7 @@ from typer.testing import CliRunner
 
 from shelf.ai.models import MODEL_TROUBLE, LocalModelUnavailable, Role
 from shelf.ai.popups import EXAMPLE, Recipe
+from shelf.ai.web import Web
 from shelf.cli import app
 from shelf.db.models import Work
 from shelf.services.popups import PopupWriter, put_in
@@ -149,6 +151,22 @@ async def test_the_book_is_looked_up_first_if_somebody_can(home: Home) -> None:
     await writer(home, readers).of(book)
     assert f"{TITLES[0]}, by {BOOKS[0].author}" in readers.searched[0]
     assert "after she takes iodine" in readers.asked[0]
+
+
+async def test_with_a_search_service_any_model_looks_the_book_up(home: Home) -> None:
+    class AtHome(Readers):
+        async def searcher_for(self, role: Role, pace: Any = None) -> FunctionModel:
+            async def answer(messages: Any, info: Any) -> ModelResponse:
+                self.searched += [t.name for t in info.function_tools]
+                return ModelResponse([TextPart("Yuri treats Lara's mother.")])
+
+            return FunctionModel(answer)
+
+    readers = AtHome("", GOOD)
+    web = Web("http://search.test", httpx.AsyncClient())
+    await PopupWriter(home.sessions, readers, web).of(work(home, TITLES[0]))  # type: ignore[arg-type]
+    assert readers.searched == ["search_web", "read_web_page"]
+    assert "Yuri treats Lara's mother." in readers.asked[0]
 
 
 @pytest.mark.parametrize("found", ["Nothing.", ModelHTTPError(503, "readers")])

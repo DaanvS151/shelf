@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
 from shelf.ai.popups import Asked, Recipe, look_up, write_popup
+from shelf.ai.web import Web
 from shelf.db.models import Copy, CopyStatus, Edition, Work
 from shelf.metadata.text import about_in
 from shelf.services.catalog import work_authors
@@ -47,8 +48,10 @@ def put_in(db: Session, recipes: Mapping[uuid.UUID, Recipe]) -> tuple[int, int]:
 
 
 class PopupWriter:
-    def __init__(self, sessions: sessionmaker[Session], router: ModelRouter) -> None:
-        self.sessions, self.router = sessions, router
+    def __init__(
+        self, sessions: sessionmaker[Session], router: ModelRouter, web: Web | None = None
+    ) -> None:
+        self.sessions, self.router, self.web = sessions, router, web
         self._busy: dict[uuid.UUID, asyncio.Task[dict[str, Any]]] = {}
 
     @property
@@ -99,7 +102,7 @@ class PopupWriter:
             return ""
         try:
             async with asyncio.timeout(LOOKING):
-                return await look_up(asked, model)
+                return await look_up(asked, model, self.web)
         except (*MODEL_TROUBLE, TimeoutError) as error:
             logger.warning("couldn't look up %s for its pop-up book: %r", asked.title, error)
             return ""

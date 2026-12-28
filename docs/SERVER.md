@@ -64,6 +64,7 @@ Every line in `.env` is explained in the file. These matter now:
 | `BACKUP_FOLDER` | Preferably a folder on another drive, such as `D:/Shelf backups`, with forward slashes. The folder is made; whatever else is on that drive stays as it is |
 | `LOCAL_MODEL_URL`, `LOCAL_MODEL` | Where Strata listens and what it calls the model |
 | `OPENROUTER_API_KEY` | Optional. With a key, Muse Ember steps in when the local model doesn't answer; that costs money, and the photo or question then leaves the house. Without one, photos wait for the local model |
+| `WEB_SEARCH_URL`, `WEB_SEARCH_TOKEN` | Optional. A service that searches the web, for a librarian who doesn't know a book; [what it has to answer](ARCHITECTURE.md#models-and-how-to-swap-them) |
 
 ## 3. Start
 
