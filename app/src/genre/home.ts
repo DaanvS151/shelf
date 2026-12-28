@@ -142,7 +142,10 @@ export function standing(library: Library, unit: Unit): Map<Id, { solid: Solid; 
 export function postsOf(unit: Unit): number[] {
   const spaces = spacesOf(unit);
   const ends = [...new Set(spaces.map((s) => Math.round(s.right * 100) / 100))];
-  return ends.filter((x) => spaces.every((s) => s.right <= x + 0.03 || s.left >= x - 0.03) && spaces.some((s) => s.left >= x - 0.03));
+  // The middle of the board between what ends there and what begins.
+  return ends
+    .filter((x) => spaces.every((s) => s.right <= x + 0.03 || s.left >= x - 0.03) && spaces.some((s) => s.left >= x - 0.03))
+    .map((x) => (x + Math.min(...spaces.flatMap((s) => (s.left >= x - 0.03 ? [s.left] : [])))) / 2);
 }
 
 /** A bookcase that has no picture yet, drawn from straight before it: its boards, and its books in their colours. */

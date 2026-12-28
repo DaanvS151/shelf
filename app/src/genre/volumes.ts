@@ -1,5 +1,5 @@
 /** All books of a genre in one draw: in their row at home, in the air, and on the boards of their new room. */
-import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, Quaternion, ShaderMaterial, Vector3, Vector4, CustomBlending, ZeroFactor, SrcColorFactor, AddEquation, Vector2, type Texture } from 'three';
+import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Quaternion, ShaderMaterial, Vector3, Vector4, CustomBlending, ZeroFactor, SrcColorFactor, AddEquation, Vector2, type Texture } from 'three';
 import { chance } from '../twin/arrange';
 import type { Placed } from './choose';
 import type { Look, Prints } from './prints';
@@ -19,10 +19,9 @@ attribute vec4 home, homeTurn; // where it stood; whether its spine is in the ke
 attribute vec4 homeDims; // and how much lighter it has to be in its new place to be read
 attribute vec4 held;   // 1 or 2: in your hand, from that half of the sheet; how far its sharp spine has come up; how far each cover is open, in radians, and how much it bends
 attribute vec4 fine;   // where that is
-uniform mat4 toCase; // from here to the bookcase as it stood
-varying vec3 vAt, vNormal, vLocal, vSize, vRest, vCase;
+varying vec3 vAt, vNormal, vLocal, vSize, vRest;
 varying vec4 vSpine, vCover, vCloth, vHas, vState;
-varying float vFace, vHeld, vFront, vNear;
+varying float vFace, vHeld, vNear;
 varying vec4 vFine;
 vec3 turned(vec3 p, vec4 q) { return p + 2.0 * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
 ${OPENED}
@@ -55,8 +54,6 @@ void main() {
   vState = vec4(place.w, dims.w, home.w, homeDims.w);
   vec3 rest = home.xyz + turned(p * homeDims.xyz, homeTurn);
   vRest = rest;
-  vFront = home.z + (abs(turned(vec3(0.0, 0.0, 1.0), homeTurn).z) > 0.5 ? homeDims.z : homeDims.x) * 0.5;
-  vCase = (toCase * vec4(at, 1.0)).xyz;
   gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
 }`;
 
@@ -76,11 +73,11 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D spines, covers, hand, sharp;
 uniform vec2 handHas; // how far the sharp cover on each half has come up
 uniform float homeLight, homeDim;
-varying vec3 vAt, vNormal, vLocal, vSize, vRest, vCase;
+varying vec3 vAt, vNormal, vLocal, vSize, vRest;
 varying vec4 vSpine, vCover, vCloth, vHas, vState;
 varying float vNear;
 varying vec4 vFine;
-varying float vFace, vHeld, vFront; // how far the front of it was behind that of the bookcase
+varying float vFace, vHeld;
 ${SEEN}
 ${TONE}
 ${STILLED}
@@ -89,8 +86,6 @@ vec2 shutTo(vec2 x, vec2 deep) { vec2 t = min(x / deep, 1.0); return deep * t * 
 
 void main() {
   float there = vState.x, out_ = vState.y;
-  // What is still in its row is behind the front of the bookcase, and the others hide it.
-  if (out_ < 0.999 && vCase.z < vFront - 0.012 && there < 0.01) discard;
   if (vFace > 0.5 && out_ < 0.01 && there < 0.01) discard; // of one that stands there still only the spine is new
   vec3 seen = vAt - eye;
   float far = length(seen);
@@ -200,7 +195,7 @@ void main() {
     vec3 was = texture2D(still, at.xy).rgb;
     float up_ = vHas.z;
     // Its lamp comes on in the picture of it: what is light on the spine lights up first.
-    was = was * mix(homeDim, 1.0, up_) * (1.0 + 2.6 * up_) * mix(vec3(1.0), warm, 0.5 * up_) + warm * up_ * 0.05 * smoothstep(0.02, 0.1, was.r + was.g);
+    was = was * mix(homeDim, 1.0, up_) * (1.0 + 0.9 * up_ * (1.0 - smoothstep(0.15, 0.7, max(was.r, max(was.g, was.b))))) * mix(vec3(1.0), warm, 0.6 * up_) + warm * up_ * 0.05 * smoothstep(0.02, 0.1, was.r + was.g);
     c = mix(min(was, vec3(1.0)), c, smoothstep(0.12, 0.75, out_));
   }
   // The lamp on one that is pointed at.
@@ -271,7 +266,6 @@ export class Volumes {
     stillEye: { value: new Vector4() },
     stillLay: { value: new Vector4() },
     handHas: { value: new Vector2() },
-    toCase: { value: new Matrix4() },
     homeLight: { value: 1 },
     homeDim: { value: 1 },
   };

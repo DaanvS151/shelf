@@ -94,7 +94,7 @@ export interface Unit {
   depth: number;
   outline?: Point[];
   /** `measured`: how its size is known. Empty means guessed from the photo's proportions. */
-  appearance?: { style?: string; board_mm?: number; scene?: string; measured?: '' | 'books' | 'tape' };
+  appearance?: { style?: string; board_mm?: number; board_colour?: string; scene?: string; measured?: '' | 'books' | 'tape' };
   photo?: { image: string; width: number; height: number; fromFace: Matrix };
   /** The 3D view of it, as pictures; `of` marks what stood there (lib/view.ts). */
   view?: Partial<Record<'day' | 'evening', { image: string; of: string }>>;

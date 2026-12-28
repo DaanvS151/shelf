@@ -7,11 +7,11 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer, Color } from 'three';
 import { tick } from '../lib/hooks';
 import { isSlow } from '../lib/parts';
-import { Case, type Hole } from './case';
+import { Case } from './case';
 import { bestFirst, forStands, place, type Placed, type Volume } from './choose';
 import { AGAIN, carried, LONGEST, OPENS, over, pathOf, sample, nowhere, timeFor, waves, type Now, type Path } from './flight';
 import { closer, edges, focal, gives, held, NEAREST, pulled, USUAL, type Gaze } from './gaze';
-import { layOn, type Eye, type Lay, type Walls } from './home';
+import { layOn, type Eye, type Home, type Lay, type Walls } from './home';
 import type { Pack } from './pack';
 import { Prints, type Print } from './prints';
 import { values } from './shading';
@@ -36,7 +36,8 @@ export interface From {
   eye: Eye;
   outline: [number, number][];
   walls?: Walls;
-  posts?: number[];
+  /** What it is made of, and where every book in it stands. */
+  home: Pick<Home, 'unit' | 'outline' | 'stands'>;
   /** It is dark outside: the picture is too. */
   evening: boolean;
 }
@@ -217,7 +218,7 @@ export class GenreStage {
     this.lay = from && layOn(from.seen, this.width, this.height);
     const { cast, books } = this;
     if (from && this.how === 'first') {
-      const { eye, seen, outline } = from;
+      const { eye, seen } = from;
       const still = new Texture(from.picture as HTMLCanvasElement);
       still.flipY = false;
       still.colorSpace = SRGBColorSpace;
@@ -229,8 +230,7 @@ export class GenreStage {
       books.home.stillEye.value.set(eye.x, eye.y, eye.z, eye.yaw);
       books.home.stillLay.value.set(F / STILL.width, F / STILL.height, 0.5, (middle + (F * (seen.low + seen.high)) / 2) / STILL.height);
       books.home.homeLight.value = from.evening ? 0.75 : 1.25;
-      const holes = cast.map(({ stands: s, thick, high, deep }): Hole | undefined => (s ? { x: s.yaw < -1 ? s.x + deep / 2 : s.x, y: s.y, wide: s.yaw < -1 ? deep : (s.thick ?? thick), high, roll: s.roll } : undefined));
-      this.case = new Case(outline, from.walls, holes, books, this.seen, from.posts);
+      this.case = new Case(this.renderer, from.home, from.walls, new Set(cast.flatMap((b) => (b.stands && b.item ? [b.item.id] : []))), books, this.seen);
       this.scene.add(this.case.group, this.case.flood);
       this.homeAway.copy(this.eyesAtHome(0)).invert();
     }
@@ -275,6 +275,7 @@ export class GenreStage {
       }
       return pathOf({ id: b.id, from, to, thick: b.thick, turn: turns.get(b.id) ?? 0.2 + 0.8 * ((n * 0.618) % 1), near: this.near.has(n), fronts: placed?.on === 'stand', last: this.closing.get(b.id) }, half);
     });
+    this.case?.leaves(new Map(cast.flatMap((b, n) => (b.item ? [[b.item.id, this.paths[n].at[1]]] : []))));
   }
 
   /** The room has come. */
@@ -567,20 +568,19 @@ export class GenreStage {
       const down = smooth(0.02, 0.5, t);
       books.home.homeDim.value = mix(1, this.from!.evening ? 0.5 : 0.3, down);
       const wait = this.pack ? 0 : 0.12 * Math.sin(this.round * 2.2);
-      const leak = 0.3 * smooth(0.35, 0.9, t) + 0.7 * smooth(0.8, OPENS + 0.2, t) + wait * smooth(HOLD, OPENS, t);
+      const leak = smooth(OPENS - 0.6, OPENS + 0.1, t) + wait * smooth(HOLD, OPENS, t);
       const s = clamp((t - OPENS) / 1.15, 0, 1);
-      const open = 1.82 * s * s * (3 - 2 * s);
+      const open = 1.66 * s * s * (3 - 2 * s);
       const walk = smooth(OPENS + 0.12, OPENS + 1.5, t) ** 1.15;
       const eyes = this.eyesAtHome(walk);
       shift = eyes.clone().invert();
       this.case.group.matrix.multiplyMatrices(this.base, shift);
       this.case.group.updateMatrixWorld(true);
-      books.home.toCase.value.copy(this.case.group.matrix).invert();
-      this.case.set(leak, open, smooth(OPENS + 0.95, OPENS + 1.4, t), this.v.setFromMatrixPosition(this.base).clone());
+      this.case.set(t, leak, open, smooth(OPENS + 0.95, OPENS + 1.4, t), smooth(0.06, 0.42, t));
       if (this.shell) this.shell.group.visible = t > OPENS;
       books.shades.visible = t > OPENS && Boolean(this.pack);
       const flood = this.case.flood.material.uniforms;
-      flood.much.value = 0.12 * leak * smooth(0.5, 1.3, t) + 0.3 * smooth(OPENS - 0.05, OPENS + 0.5, t) * (1 - smooth(OPENS + 0.55, OPENS + 1.5, t));
+      flood.much.value = 0.05 * leak + 0.3 * smooth(OPENS - 0.05, OPENS + 0.5, t) * (1 - smooth(OPENS + 0.55, OPENS + 1.5, t));
       flood.rays.value = 0.22;
       const wide = Math.max(...this.from!.outline.map((p) => p[0]));
       const tall = Math.max(...this.from!.outline.map((p) => p[1]));
@@ -596,7 +596,6 @@ export class GenreStage {
     }
     seen.up.value = Math.max(0.35 * smooth(0.6, 1.4, t), smooth(OPENS - 0.1, OPENS + 0.6, t));
 
-    const out = new Float32Array(this.cast.length);
     let ends = 0;
     this.paths.forEach((path, n) => {
       const own = timeFor(path, this.t, this.waited, !this.pack);
@@ -611,7 +610,6 @@ export class GenreStage {
         at.applyMatrix4(shift).sub(was).multiplyScalar(1 - now.out * now.out);
         for (let i = 0; i < 3; i++) now.p[i] += at.getComponent(i);
       }
-      out[n] = now.out;
       const p = this.v.set(...now.p).applyMatrix4(this.base);
       books.set(n, p, this.q.copy(now.q).premultiply(this.baseTurn), path.side && !now.out ? 1 : now.out, now.there, smooth(path.at[7], path.at[8], t), 1, now.open, now.bend);
       // Its lamp: on before it goes, off in the stream.
@@ -619,7 +617,6 @@ export class GenreStage {
       if (t >= path.land) ends++;
     });
     books.flush();
-    if (!past) this.case?.emptied((n) => out[n]);
     if (ends > this.landed && this.pack) {
       const ms = performance.now();
       if (ms - this.lastTick > TICKS && ends / this.paths.length > 0.05) (this.lastTick = ms), tick(ends > this.paths.length * 0.97 ? 14 : 4);

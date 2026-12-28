@@ -15,7 +15,7 @@ import { chance } from '../twin/arrange';
 import { room } from '../twin/kept';
 import { bestFirst, MOST } from '../genre/choose';
 import type { Gaze } from '../genre/gaze';
-import { drawn, before, eyeFrom, homeOf, layOn, pictureOn, postsOf, standing, toldOf, type Home } from '../genre/home';
+import { drawn, before, eyeFrom, homeOf, layOn, pictureOn, standing, toldOf, type Home } from '../genre/home';
 import { askPack, packAt, type Pack } from '../genre/pack';
 import { whileSeen } from '../genre/rooms';
 import { GenreStage, isLow, type Cast, type From, type How } from '../genre/stage';
@@ -308,7 +308,7 @@ export default function GenreRoom({ library, of, books, onFail }: Props) {
 /** The bookcase they leave from: its picture, and from where it was seen. */
 async function leaving(home: Home, time: 'day' | 'evening', signal: AbortSignal): Promise<From> {
   const { unit, seen: look, still, outline } = home;
-  const base = { seen: look, outline, posts: postsOf(unit), evening: time === 'evening' };
+  const base = { seen: look, outline, home, evening: time === 'evening' };
   if (!still) return { ...base, picture: drawn(unit, look, home.stands), eye: before(unit) };
   const told = Promise.race([toldOf(unit.appearance?.scene, signal).catch(() => ({})), pause(350)]);
   const image = await createImageBitmap(await bytes(picture(still), signal));
