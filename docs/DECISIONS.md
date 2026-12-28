@@ -340,3 +340,18 @@ People who had never seen the app were played by a model with a list of everyday
 and what they stumbled over was the list of changes.
 
 Lost: a short Home. It scrolls now, and the first screen has only the everyday things on it.
+
+## D44. Five genres have a room, drawn once
+
+Whoever picks fantasy sees those books leave their own shelves and fly into the common room of an inn. A room
+like that can't be lit well on a phone, so it is drawn beforehand in Blender, as one wide picture seen from one
+place, with a coarse map of how far everything is. The app stands the real books in it, at the right depth and
+in the right light, and moves only them, the flames and the weather. That looks like a film and costs a phone
+hardly anything.
+
+There are five: fantasy, Afrikaans, old classics, thrillers and adventure. The owner found twenty too many, and
+five can be made with care. The other genres are a wall of covers, as every genre is when the phone can't draw
+in 3D, saves data, or has waited six seconds.
+
+Lost: walking about in these rooms. You look round and come closer, and that is all. The rooms of the house
+itself are real 3D and stay so.

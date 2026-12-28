@@ -813,6 +813,22 @@ A spine and a cover that were made from the published cover can take the place o
 belong to the copy, so they stay with it when it moves or its shelf is scanned again. Such pictures
 are the publisher's. Keep them in the storage of your own server, not in this repository.
 
+### The room of a genre
+
+`/genre/fantasy` opens as a room when there is a file `app/public/genres/fantasy.bin`; without one, or with `?all`, it is the
+wall of covers. To give a genre a room is to add that file, and nothing else. `twin/genres` makes it: one Python file for each
+room, and `make.py <room> --fine`. The file holds, one after the other:
+
+- `room.webp`, the picture: 124 degrees wide and 82 high, seen from one place, at 22 dots a degree;
+- `glow.webp`, what the flames add when they flare, and `light.webp`, how light a white book would be at every spot;
+- `depth.bin`, how far away things are, one number for every degree, so that a book can stand behind a chair;
+- `room.json`: the boards for the books and the stands for covers, in metres; where the flames are; what falls or floats.
+
+In the app, `src/genre/choose.ts` gives every book its place, `flight.ts` is the way there, `stage.ts` draws it all in one
+WebGL scene and `src/components/GenreRoom.tsx` is what you touch. The books leave from where they stand in the kept picture of
+the bookcase (`home.ts`), so a moved book leaves from its new shelf. The room is never waited for with a still screen: the
+books go round until it is there.
+
 ### Ornaments
 
 They are objects of their own ([`twin/decor`](../app/src/twin/decor)). Each kind is made in code, is

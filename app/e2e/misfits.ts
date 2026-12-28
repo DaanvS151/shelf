@@ -74,8 +74,8 @@ async function lookBehind(page: Page, { n, name, ink, enough }: Doubt): Promise<
  * it (4.5 to 1, or 3 to 1 for large letters).
  */
 function measure(): { faults: string[]; doubts: Doubt[] } {
-  /** Spines, boards and marks on a photo are as big as they are. */
-  const TO_SCALE = '.row__book, .stage__shelf, .boardline, .mark, .rainbow__book';
+  /** Spines, boards and marks on a photo are as big as they are; the list of a genre's room is for a screen reader and keys. */
+  const TO_SCALE = '.row__book, .stage__shelf, .boardline, .mark, .rainbow__book, .genreroom__list a';
 
   const found: string[] = [];
   const doubts: Doubt[] = [];
