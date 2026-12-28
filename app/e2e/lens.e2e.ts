@@ -363,7 +363,7 @@ test('a number nobody knows: the front is photographed, and the next time the nu
   await expect(phone.getByRole('article')).toContainText('The Hobbit');
 });
 
-test('looking for a book: without a camera a drawing says where it stands, and a photo is looked at on the phone itself', async ({ phone }) => {
+test('looking for a book: without a camera a drawing says where it stands, and a photo is looked at on the phone itself', async ({ phone, partner }) => {
   await openBook(phone, 'The Hobbit');
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
   await expect(phone.getByRole('main')).toContainText('It should be in the Study');
@@ -377,6 +377,18 @@ test('looking for a book: without a camera a drawing says where it stands, and a
   expect(await phone.locator('.find__view').getAttribute('data-lit')).toBeTruthy();
   expect(await misfits(phone)).toEqual([]);
   expect(asked).toEqual([]); // nobody had to read it
+  // Something else changes in the library meanwhile: the light stays on.
+  await openBook(partner, 'Saturday');
+  const read = partner.getByRole('group', { name: 'Have you read it?' }).getByRole('button', { name: 'Read', exact: true });
+  await Promise.all([partner.waitForResponse('**/api/ops'), read.tap()]);
+  await phone.evaluate(() => {
+    const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
+    new MutationObserver(() => seen.push(document.querySelector('.sought h2')!.textContent!)).observe(document.querySelector('main')!, { subtree: true, childList: true, characterData: true, attributes: true });
+  });
+  await Promise.all([phone.waitForResponse('**/api/snapshot*'), phone.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))]);
+  await phone.waitForTimeout(1000);
+  expect(await phone.evaluate(() => (window as unknown as { seen: string[] }).seen.filter((said) => said !== 'There it is'))).toEqual([]);
+  expect(await phone.locator('.find__view').getAttribute('data-lit')).toBeTruthy();
   await phone.getByRole('button', { name: 'I’m taking it' }).tap();
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Off the shelf');

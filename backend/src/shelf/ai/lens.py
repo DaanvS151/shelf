@@ -132,11 +132,14 @@ async def search_isbn(
     the name of the publisher or series ``beside`` it.
 
     ``model`` comes from ``ModelRouter.searcher_for``: without ``web`` it searches by itself.
+
+    Raises:
+        WebSilent: If the web can't be reached. A guess would be kept as the book of this number.
     """
     name = " ".join((beside or "").split())[:80]
     asked = f"Which book has ISBN {isbn}?" + (
         f" Beside the number it says: {name}." if name else ""
     )
     # The number may stand further down the page of a shop.
-    how = searching(web, searches=4, pages=1, snippet=1500)
+    how = searching(web, searches=4, pages=1, snippet=1500, or_else=False)
     return (await _searcher.run(asked, model=model, **how)).output

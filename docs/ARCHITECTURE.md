@@ -928,6 +928,9 @@ answer, everything goes on without it. `shelf models check` does one search to s
 > `127.0.0.1:8091` of its machine. Shelf's server needs a way in over Tailscale: `tailscale serve` there, or
 > a bind on the address that machine has in the tailnet, and a grant for this server in Pitwall's policy.
 > And it needs the router's token.
+>
+> Its time for each provider has to be shorter too. It gives Exa twenty seconds before it asks Keenable, and
+> Shelf waits twelve for a search. With five or six seconds each, Keenable gets its turn when Exa is slow.
 
 Some endpoints can search the web themselves, those of `openrouter` for one. That costs a little
 extra for each search, so it is off until an endpoint has `web_search: true`. It only counts where there is

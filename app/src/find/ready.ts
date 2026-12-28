@@ -24,6 +24,9 @@ const looksOf = (library: Library, unit: Unit) =>
 
 let kept: { eye: Eye; looks: Map<Id, string>; coming: Map<Id, Promise<void>> } | undefined;
 
+/** What the bookcases look like now: when this is another one, they have to be learnt again. */
+export const looksOfAll = (library: Library) => [...library.units.values()].map((u) => looksOf(library, u)).join();
+
 /** Where the copies stand that somebody could take, by bookcase. The one that was asked for first. */
 export function placesOf(library: Library, copies: Copy[], asked?: Id): { copy: Copy; item: Item; unit: Unit }[] {
   const all = copies.flatMap((copy) => {
@@ -37,15 +40,19 @@ export function placesOf(library: Library, copies: Copy[], asked?: Id): { copy: 
   return (here.length ? [...here, ...all.filter((p) => p.copy.id === asked && p.copy.status === 'missing')] : all).sort((a, b) => rank(a) - rank(b));
 }
 
-/** The one who looks, with the bookcase that matters most learnt as soon as `first` is there. */
-export function eyeFor(library: Library, places: { item: Item; unit: Unit }[]): { eye: Eye; first: Promise<void> } {
+/**
+ * The one who looks, with the bookcase that matters most learnt as soon as `first` is there. `others` learns the rest: while it
+ * does, nothing is looked at, so only when the first one isn't in sight.
+ */
+export function eyeFor(library: Library, places: { item: Item; unit: Unit }[]): { eye: Eye; first: Promise<void>; others: () => Promise<void> } {
   const units = [...new Set([...places.map((p) => p.unit), ...library.units.values()])].filter((u) => u.width && u.height && u.compartments.length);
   const looks = new Map(units.map((u) => [u.id, looksOf(library, u)]));
-  if (kept && [...kept.looks].some(([id, was]) => looks.get(id) !== was)) {
+  const broken = Boolean(kept?.eye.broken);
+  if (kept && (broken || looks.size !== kept.looks.size || [...kept.looks].some(([id, was]) => looks.get(id) !== was))) {
     kept.eye.leave();
     kept = undefined;
   }
-  const { eye, coming } = (kept ??= { eye: new Eye(), looks, coming: new Map() });
+  const { eye, coming } = (kept ??= { eye: new Eye(broken), looks, coming: new Map() });
   const learn = (unit: Unit) => {
     const known = coming.get(unit.id);
     if (known) return known;
@@ -57,7 +64,7 @@ export function eyeFor(library: Library, places: { item: Item; unit: Unit }[]): 
     return work;
   };
   const first = units.length ? learn(units[0]) : Promise.resolve();
-  void first.then(() => units.slice(1).reduce<Promise<void>>((before, unit) => before.then(() => learn(unit)), Promise.resolve())).catch(() => undefined);
+  const others = () => units.slice(1).reduce<Promise<void>>((before, unit) => before.then(() => learn(unit)), first).catch(() => undefined);
   const wanted: Wanted = {};
   for (const { item, unit } of places) {
     const shape = shapeOf(item);
@@ -65,5 +72,5 @@ export function eyeFor(library: Library, places: { item: Item; unit: Unit }[]): 
   }
   eye.want(wanted);
   eye.forget();
-  return { eye, first };
+  return { eye, first, others };
 }

@@ -41,7 +41,11 @@ export class Work {
 
   do(what: ToEye): Seen | undefined {
     if (what.do === 'learn') this.finder.learn(what.front);
-    else if (what.do === 'want') [this.wanted, this.unsure] = [what.wanted, 0];
+    else if (what.do === 'want') this.wanted = what.wanted;
+    if (what.do === 'want' || what.do === 'forget') {
+      this.sure.clear(); // what was certain of one book says nothing about the next
+      this.unsure = 0;
+    }
     if (what.do === 'learn' || what.do === 'want') this.finder.first(Object.keys(this.wanted));
     else if (what.do === 'forget') this.finder.forget();
     else return this.see(what.n, 'data' in what.picture ? what.picture : this.read(what.picture));

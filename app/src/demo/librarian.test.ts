@@ -468,11 +468,11 @@ const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:du
     type Tool = { name: string; description: string; execute: (input: Record<string, unknown>) => unknown };
     type Options = { tools?: Tool[]; webSearch?: boolean; onText?: (update: { text: string; delta: string }) => void };
     /** Claude with the web, who looks so many times before it answers. `web` is what is found there. */
-    function looksUp(web: () => Promise<string>, { times = 1, limits = { tools: { maxCount: 9 }, webSearch: { maxSearches: 5 } } as object } = {}) {
+    function looksUp(web: () => Promise<string>, { sources,  times = 1, limits = { tools: { maxCount: 9 }, webSearch: { maxSearches: 5 } } as object }: { sources?: object[]; times?: number; limits?: object } = {}) {
       const [searched, told, all]: [string[], unknown[], Options[]] = [[], [], []];
       const sample = async (input: Turn[] | string, options: Options) => {
         all.push(options);
-        if (options.webSearch) return searched.push(input as string), { text: await web(), truncated: false };
+        if (options.webSearch) return searched.push(input as string), { text: await web(), truncated: false, sources };
         const tool = options.tools?.find((t) => t.name === 'search_web');
         for (let n = 0; tool && n < times; n++) told.push(await tool.execute({ question: 'What is The Quiet Tram about?' }));
         options.onText!({ text: 'A tram.', delta: 'A tram.' });
@@ -501,6 +501,15 @@ const before = JSON.stringify([{ front: 'On their screen: the book Dune [book:du
         expect(told[0]).toBe('Nothing was found.');
         expect(told[2]).toContain('enough looking');
       }
+    });
+
+    it('don’t say it is from the web when no page was used', async () => {
+      const { told } = looksUp(async () => 'It is a novel by somebody.', { sources: [] });
+      await answer('Is The Quiet Tram any good?', '');
+      expect(told).toEqual([expect.stringContaining('No page about it was found') as string]);
+      const { told: found } = looksUp(async () => 'A driver stops talking.', { sources: [{ url: 'https://example.com', title: 'x' }] });
+      await answer('Is The Quiet Tram any good?', '');
+      expect(found).toEqual([expect.stringContaining('From the web') as string]);
     });
 
     it('go by what they know when the web doesn’t answer', async () => {

@@ -13,7 +13,7 @@ import { SoundButton } from '../components/Talker';
 import type { Library } from '../data/library';
 import type { Copy, Id, Item, Unit } from '../data/types';
 import { shapeOf } from '../find/front';
-import { eyeFor, placesOf } from '../find/ready';
+import { eyeFor, looksOfAll, placesOf } from '../find/ready';
 import { hint, type Hint } from '../find/told';
 import type { Seen } from '../find/work';
 import { neighbours, whereToLook } from '../lib/finding';
@@ -31,6 +31,12 @@ const LONG_PHOTO = 800;
 /** What was seen stays on the screen for a moment when a picture is missed, or the words would flicker. */
 const STAYS = 700; // ms
 const DOUBTS = 1500; // ms
+/** When there is no answer at all for so long, the live picture comes back by itself. */
+const LATE = 1200; // ms
+/** Without the bookcase in sight for so long, it may be another one: then the others are learnt too. */
+const ELSEWHERE = 1500; // ms
+/** Until the pictures of the spines are asked for once more. */
+const AGAIN = 4000; // ms
 /** From here on the phone is too slow to show only the pictures that were looked at. */
 const SLOW = 90; // ms
 /** So many looks at a photo, each a little different, before it is given up. */
@@ -43,17 +49,28 @@ const fitted = (w: number, h: number, long: number) => {
 
 export default function FindScreen({ library, wanted, asked }: { library: Library; wanted: Id; asked?: Id }) {
   const book = library.book(wanted);
-  const places = useMemo(() => placesOf(library, book?.copies ?? [], asked), [library, book, asked]);
-  const [{ eye, first }] = useState(() => eyeFor(library, places));
-  const [knows, setKnows] = useState(false);
+  // The library is another one after every sync. Only when something changed about these books or bookcases it starts afresh.
+  const now = useMemo(() => placesOf(library, book?.copies ?? [], asked), [library, book, asked]);
+  const places = useSame(now, JSON.stringify(now.map(({ copy, item, unit }) => [copy.id, copy.status, item.id, item.box, item.lean, unit.id])));
+  const looks = useMemo(() => looksOfAll(library), [library]);
+  const [tries, setTries] = useState(0);
+  const broke = useRef(0);
+  const { eye, first, others } = useMemo(() => eyeFor(library, places), [places, looks, tries]);
+  const [known, setKnown] = useState<Promise<void>>();
+  const knows = known === first;
   useEffect(() => {
     let on = true;
-    void first.then(() => on && setKnows(true)).catch(() => undefined);
+    let later: ReturnType<typeof setTimeout> | undefined;
+    first.then(
+      () => on && setKnown(first),
+      () => on && (later = setTimeout(() => setTries((n) => n + 1), AGAIN)), // the spines couldn't be fetched
+    );
     return () => {
       on = false;
-      hush();
+      clearTimeout(later);
     };
   }, [first]);
+  useEffect(() => hush, []);
 
   const camera = useCamera();
   const { state, video } = camera;
@@ -61,16 +78,27 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
   const [photo, setPhoto] = useState<ImageBitmap>();
   const [told, setTold] = useState<Hint>({ is: 'nothing' });
   const [failed, setFailed] = useState(false);
+  const said = useRef(new Set<string>());
   /** The picture on the canvas is the one to look at, and not the video under it. */
   const [held, setHeld] = useState(false);
 
-  const certain = useRef(-Infinity);
+  const certain = useRef({ at: -Infinity, of: '' });
+  /** Nothing is seen, and nothing is left of what was. */
+  const clear = useCallback(() => {
+    certain.current = { at: -Infinity, of: '' };
+    const canvas = view.current;
+    canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    delete canvas?.dataset.lit;
+    setHeld(false);
+    setTold((was) => (was.is === 'nothing' ? was : { is: 'nothing' }));
+  }, []);
   const show = useCallback(
     (picture: ImageBitmap | undefined, size: { w: number; h: number }, seen: Seen, whole: boolean) => {
       const now = hint(seen, size, places[0]?.unit.id);
-      // One picture in which it isn't certain is no reason to take it back.
-      if (now.is === 'there') certain.current = performance.now();
-      else if (now.is === 'about' && performance.now() - certain.current < DOUBTS) now.is = 'there';
+      // One picture in which it isn't certain is no reason to take it back, as long as it is about the same book.
+      const of = 'n' in now ? `${now.on} ${now.n}` : '';
+      if (now.is === 'there') certain.current = { at: performance.now(), of };
+      else if (now.is === 'about' && certain.current.of === of && performance.now() - certain.current.at < DOUBTS) now.is = 'there';
       if (view.current) paint(view.current, picture, size, seen, now, whole);
       return now;
     },
@@ -83,8 +111,9 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
     let on = true;
     let last = 0;
     let usual = 30;
+    let missing = performance.now();
+    let late: ReturnType<typeof setTimeout> | undefined;
     eye.forget();
-    certain.current = -Infinity;
     const next = () => new Promise<void>((done) => {
       const v = video.current;
       if (v && 'requestVideoFrameCallback' in v) v.requestVideoFrameCallback(() => done());
@@ -100,30 +129,40 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
         const picture = await createImageBitmap(v).catch(() => undefined);
         if (!picture) continue;
         const to = fitted(picture.width, picture.height, LONG);
-        const small = await createImageBitmap(picture, to);
-        const seen = await eye.see(small);
+        const small = await createImageBitmap(picture, to).catch(() => undefined);
+        const seen = small && (await eye.see(small));
         const took = performance.now() - began;
-        if (!on) return picture.close();
+        if (!on || !seen) {
+          picture.close();
+          continue;
+        }
         if (seen.on) {
           usual += 0.1 * (Math.min(took, 300) - usual);
           const now = show(usual < SLOW ? picture : undefined, { w: to.resizeWidth, h: to.resizeHeight }, seen, false);
           setHeld(usual < SLOW);
           setTold((was) => (same(was, now) ? was : now));
-          last = performance.now();
-        } else if (performance.now() - last > STAYS) {
-          setHeld(false);
-          view.current?.getContext('2d')?.clearRect(0, 0, view.current.width, view.current.height);
-          setTold((was) => (was.is === 'nothing' ? was : { is: 'nothing' }));
+          missing = last = performance.now();
+          clearTimeout(late);
+          late = setTimeout(clear, LATE);
+        } else {
+          certain.current.of = '';
+          if (performance.now() - last > STAYS) clear();
+          if (performance.now() - missing > ELSEWHERE) {
+            missing = Infinity;
+            void others();
+          }
         }
         picture.close();
+        if (eye.broken) return broke.current++ < 3 ? setTries((n) => n + 1) : undefined;
       }
     };
     void run();
     return () => {
       on = false;
-      setHeld(false);
+      clearTimeout(late);
+      clear();
     };
-  }, [state, knows, photo, eye, video, show, places]);
+  }, [state, knows, photo, eye, others, video, show, clear, places]);
 
   // ----------------------------------------------------------------------- a photo
   useEffect(() => {
@@ -131,14 +170,15 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
     let on = true;
     const look = async () => {
       setFailed(false);
-      setTold({ is: 'nothing' });
+      clear();
+      said.current.clear();
       eye.forget();
-      certain.current = -Infinity;
       const to = fitted(photo.width, photo.height, LONG_PHOTO);
       const size = { w: to.resizeWidth, h: to.resizeHeight };
       show(photo, size, { n: 0, marks: [] }, true);
       let best: Seen | undefined;
       for (let n = 0, more = LOOKS; n < more && on; n++) {
+        if (n === 3 && !best) await others();
         const seen = await eye.see(await createImageBitmap(photo, to));
         if (seen.on && !best) more = Math.max(n + 9, more); // it gets more exact when it looks longer
         if (seen.on) best = seen;
@@ -148,14 +188,17 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
       if (!best) return setFailed(true);
       setTold(show(photo, size, best, true));
     };
-    void look();
+    look().catch(() => on && setFailed(true));
     return () => {
       on = false;
     };
-  }, [photo, knows, eye, show]);
+  }, [photo, knows, eye, others, show, clear]);
   const photographed = async ([file]: File[]) => {
     warmUp();
-    setPhoto(await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => undefined));
+    const picture = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => undefined);
+    if (!picture) clear();
+    setFailed(!picture);
+    setPhoto(picture);
   };
 
   // ------------------------------------------------------------------------ words
@@ -163,17 +206,21 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
   const at = 'n' in told ? here[told.n ?? 0] : undefined;
   const target = at ?? here[0] ?? places[0];
   const words = target ? wordsFor(library, wanted, told, target, told.on ? library.units.get(told.on) : undefined) : undefined;
-  const said = useRef('');
   useEffect(() => {
-    if (told.is !== 'there' && told.is !== 'about') return;
-    const key = `${told.is} ${at?.item.id}`;
-    if (said.current) return;
-    said.current = key;
+    if ((told.is !== 'there' && told.is !== 'about') || !at) return;
+    // Once that it is about here, once that it is there, and nothing when it begins to doubt again.
+    const there = `there ${at.item.id}`;
+    const key = `${told.is} ${at.item.id}`;
+    if (said.current.has(there) || said.current.has(key)) return;
+    said.current.add(key);
     tick(30);
+    hush();
     if (words) void speak(`${words.head}. ${words.line ?? ''}`);
   }, [told.is, at?.item.id]);
 
-  const take = (copy: Copy) => {
+  const take = ({ id }: Copy) => {
+    const copy = book?.copies.find((c) => c.id === id);
+    if (!copy) return;
     if (copy.status === 'on_shelf') takeOut(library, copy);
     else bringBack(library, copy, true);
     goBack(`/book/${wanted}?copy=${copy.id}`);
@@ -202,7 +249,7 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
         )}
         <div className="finder__top">
           {photo && (
-            <button type="button" className="round" aria-label="Back" onClick={() => (setPhoto(undefined), setTold({ is: 'nothing' }), setFailed(false))}>
+            <button type="button" className="round" aria-label="Back" onClick={() => (setPhoto(undefined), clear(), setFailed(false))}>
               <X />
             </button>
           )}
@@ -244,6 +291,13 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
       </div>
     </main>
   );
+}
+
+/** The same thing for as long as it says the same. */
+function useSame<T>(value: T, says: string): T {
+  const kept = useRef({ value, says });
+  if (kept.current.says !== says) kept.current = { value, says };
+  return kept.current.value;
 }
 
 const same = (a: Hint, b: Hint) => JSON.stringify(a) === JSON.stringify(b);

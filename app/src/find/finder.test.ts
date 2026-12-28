@@ -2,8 +2,9 @@
 // The black bookcase as its spines make it, and a photo of it from across the room, made months earlier with books that have moved since.
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { shapeOf } from './front';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { Eye } from './eye';
+import { frontOf, shapeOf } from './front';
 import { Finder } from './finder';
 import { warped, type Grey } from './picture';
 import { after, back, fit, put, scaled, type Pair, type Plane } from './plane';
@@ -117,7 +118,48 @@ describe('finding a bookcase in the picture of the camera', () => {
     const [x, y] = put(TRUE, 1015, 1400);
     const mark = seen!.marks[0].shape;
     expect(Math.hypot((mark[0][0] + mark[2][0]) / 2 - x, (mark[0][1] + mark[2][1]) / 2 - y)).toBeLessThan(5);
+
+    // Another book in the same place on the list has to pass the test for itself.
+    const sure = () => (work as unknown as { sure: Set<string> }).sure.size;
+    expect(sure()).toBe(1);
+    work.do({ do: 'want', wanted: { black: [shapeOf({ box: [300, 400, 330, 600] })!] } });
+    expect(sure()).toBe(0);
   }, 30_000);
+});
+
+describe('when something fails', () => {
+  const spines = (images: (string | undefined)[]) => {
+    const items = images.map((image, n) => ({ id: `${n}`, shelf: 's', image, colour: '#777', box: [n * 30, 0, n * 30 + 30, 200] }));
+    return [{ itemsOn: () => items }, { id: 'u', width: 300, height: 200, compartments: [{ id: 's', polygon: [] }] }] as unknown as Parameters<typeof frontOf>;
+  };
+
+  it('a front without its spines is not taken for the bookcase', async () => {
+    const [library, unit] = spines(['a', 'b', 'c', undefined]);
+    await expect(frontOf(library, unit, () => Promise.reject(new Error('offline')))).rejects.toThrow('3 of 3 spines');
+    await expect(frontOf(library, unit, async (item) => (item.image === 'a' ? ({} as ImageBitmap) : undefined))).rejects.toThrow('2 of 3 spines');
+  });
+
+  it('nobody waits for an eye that has stopped', async () => {
+    let worker!: { onmessage?: (event: unknown) => void; onerror?: (event: unknown) => void };
+    vi.stubGlobal('Worker', class {
+      constructor() {
+        worker = this as typeof worker;
+      }
+      postMessage(what: { do: string }) {
+        if (what.do === 'forget') queueMicrotask(() => worker.onmessage?.({ data: 'forget' }));
+      }
+      terminate() {}
+    });
+    const eye = new Eye();
+    const picture = { w: 1, h: 1, data: new Float32Array(1) };
+    const waits = eye.see(picture);
+    await new Promise((done) => setTimeout(done, 20));
+    worker.onerror!({ preventDefault() {}, message: 'out of memory' });
+    expect(await waits).toMatchObject({ marks: [] });
+    expect(eye.broken).toBe(true);
+    expect(await eye.see(picture)).toMatchObject({ marks: [] });
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('planes', () => {

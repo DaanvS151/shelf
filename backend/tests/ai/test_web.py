@@ -189,6 +189,31 @@ def test_only_ordinary_sites(link, is_public):
     assert public(link) is is_public
 
 
+async def test_a_link_with_brackets_is_read_whole():
+    theirs = "https://site.example.com/wiki/Dune_(novel)"
+    service, looker = Service(), Looker(("read_web_page", {"link": theirs}))
+    await ask(looker, service.web(), f"Is this right (see {theirs})?")
+    assert service.asked == [("/fetch", {"urls": [theirs]})]
+
+
+@pytest.mark.parametrize("token", ["secret\nOTHER=word", "secret word", "s\u00e9cret"])
+async def test_a_token_is_never_in_the_log(token, caplog):
+    def answer(request: httpx.Request) -> httpx.Response:
+        assert "authorization" not in request.headers
+        return httpx.Response(401)
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    with pytest.raises(WebSilent):
+        await Web.of(CONFIG, http, {"WEB_TOKEN": token}).search("x")
+    assert "WEB_TOKEN" in caplog.text and "401" in caplog.text
+    assert "cret" not in caplog.text
+
+
+async def test_a_token_with_a_line_end_behind_it_is_fine():
+    http = httpx.AsyncClient(transport=httpx.MockTransport(Service().answer))
+    assert await Web.of(CONFIG, http, {"WEB_TOKEN": "secret\n"}).search("x")
+
+
 async def test_an_answer_that_makes_no_sense_is_no_answer():
     def web(answer: httpx.Response) -> Web:
         http = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: answer))
@@ -239,3 +264,12 @@ async def test_with_the_service_the_model_at_home_searches_as_well():
     with pytest.raises(LocalModelUnavailable):
         await router.model_for(Role.LIBRARIAN)
     assert await router.searcher_for(Role.LIBRARIAN) is None
+
+
+async def test_what_only_the_web_can_tell_is_not_guessed():
+    with pytest.raises(WebSilent):
+        await search_isbn(
+            "9781485701156", Looker(SEARCH, says=EMMA).model(), web=Service(500).web()
+        )
+    with pytest.raises(WebSilent):
+        await look_up(Asked("The Quiet Tram"), Looker(SEARCH).model(), Service(0).web())

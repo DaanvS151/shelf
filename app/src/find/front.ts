@@ -31,8 +31,18 @@ export function shapeOf(item: Pick<Item, 'box' | 'lean' | 'flat' | 'size'>): Poi
 
 export type Picture = ImageBitmap | HTMLImageElement;
 
-/** `load` gives the picture of something on a shelf. What has none is drawn in its own colour. */
+/** Without so many of its pictures (a part of them) a bookcase isn't recognised, and it is better to try again. */
+const MISSING = 0.2;
+
+/**
+ * `load` gives the picture of something on a shelf. What has none is drawn in its own colour.
+ * Fails when too many pictures can't be fetched now.
+ */
 export async function frontOf(library: Library, unit: Unit, load: (item: Item) => Promise<Picture | undefined>): Promise<Front> {
+  const items = unit.compartments.flatMap((shelf) => library.itemsOn(shelf.id));
+  const pictures = await Promise.all(items.map((item) => load(item).catch(() => undefined)));
+  const [due, got] = [items.filter((i) => i.image).length, pictures.filter(Boolean).length];
+  if (got < (1 - MISSING) * due) throw new Error(`${due - got} of ${due} spines can't be fetched`);
   const [w, h] = [Math.round(unit.width * SCALE), Math.round(unit.height * SCALE)];
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [w, h];
@@ -49,8 +59,6 @@ export async function frontOf(library: Library, unit: Unit, load: (item: Item) =
   };
   for (const shelf of unit.compartments) fill(shelf.polygon, '#0e0e10'); // it is dark behind the books
 
-  const items = unit.compartments.flatMap((shelf) => library.itemsOn(shelf.id));
-  const pictures = await Promise.all(items.map((item) => load(item).catch(() => undefined)));
   items.forEach((item, n) => {
     const shape = shapeOf(item);
     const picture = pictures[n];

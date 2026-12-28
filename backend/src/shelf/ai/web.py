@@ -42,11 +42,15 @@ STRANGERS = (
 NO_WEB = (
     "The web can't be reached now. Go by what you know yourself, and if you don't know it, say so."
 )
-NOTHING = "Nothing was found."
+# The service gives an empty list both when there is nothing and when nobody behind it answered.
+NOTHING = (
+    "Nothing came back. The search may have failed, so don't say that there is nothing about it. "
+    "Go by what you know yourself, and if you don't know it, say so."
+)
 NO_PAGE = "That page can't be read."
 ENOUGH = "That was enough looking. Answer now with what you have."
 
-_LINK = re.compile(r"https?://[^\s<>\"')\]]+")
+_LINK = re.compile(r"https?://[^\s<>\"'\]]+")
 _AT_HOME = (".local", ".localhost", ".internal", ".lan", ".home", ".intranet", ".arpa", ".ts.net")
 
 
@@ -89,7 +93,12 @@ class Web:
         if config is None:
             return None
         env = os.environ if env is None else env
-        return cls(config.url, http, env.get(config.token_env) if config.token_env else None)
+        token = (env.get(config.token_env) or "").strip() if config.token_env else ""
+        if not all("!" <= one <= "~" for one in token):
+            # It can't be sent like that, and an error about it would have it in full.
+            logger.error("%s has characters that a token can't have", config.token_env)
+            token = ""
+        return cls(config.url, http, token or None)
 
     async def search(self, query: str, count: int = RESULTS) -> list[dict[str, str]]:
         """Pages with a ``title``, a ``link`` and a ``snippet``.
@@ -123,21 +132,35 @@ class Web:
             response.raise_for_status()
             answer = response.json()
         except (httpx.HTTPError, ValueError) as error:
-            logger.warning("the web search service didn't answer: %r", error)
-            raise WebSilent from error
+            # Not the error itself: there may be a token in it.
+            status = error.response.status_code if isinstance(error, httpx.HTTPStatusError) else ""
+            logger.warning(
+                "the web search service didn't answer: %s %s", type(error).__name__, status
+            )
+            raise WebSilent from None
         return [one for one in answer if isinstance(one, dict)] if isinstance(answer, list) else []
 
     def tools(
-        self, *, searches: int = 3, pages: int = 2, snippet: int = SNIPPET, given: str = ""
+        self,
+        *,
+        searches: int = 3,
+        pages: int = 2,
+        snippet: int = SNIPPET,
+        given: str = "",
+        or_else: bool = True,
     ) -> FunctionToolset[Any]:
         """The web as tools for one answer, so many searches and pages at most.
 
         Only a page that a search has found can be read, or one whose link stands in ``given``,
         what the person said. Otherwise a page could make a model send what it knows about somebody
         along in a link.
+
+        When the service is silent the model hears that, and goes by what it knows. Without
+        ``or_else`` the answer ends with ``WebSilent``: for a question that only the web can answer,
+        or whose answer is kept for good.
         """
         left = {"searches": searches, "pages": pages}
-        known = {link.rstrip("/.,;:!?") for link in _LINK.findall(given)}
+        known = {_ended(link) for link in _LINK.findall(given)}
         tools: FunctionToolset[Any] = FunctionToolset()
 
         def may(what: str) -> bool:
@@ -158,6 +181,8 @@ class Web:
             try:
                 found = await self.search(_in_one_line(query)[:QUERY])
             except WebSilent:
+                if not or_else:
+                    raise
                 left.update(searches=0, pages=0)  # it won't be back within this answer
                 return NO_WEB
             known.update(one["link"].rstrip("/") for one in found)
@@ -189,10 +214,19 @@ class Web:
         return tools
 
 
-def searching(web: Web | None, **most: int) -> dict[str, Any]:
+def searching(web: Web | None, **how: Any) -> dict[str, Any]:
     """How an agent gets to search the web: with the service, or else with what the endpoint of the
     model has for it (see ``ModelRouter.searcher_for``)."""
-    return {"toolsets": [web.tools(**most)]} if web else {"capabilities": [WebSearch()]}
+    return {"toolsets": [web.tools(**how)]} if web else {"capabilities": [WebSearch()]}
+
+
+def _ended(link: str) -> str:
+    """Without what belongs to the sentence round it. A bracket may be part of the link."""
+    while link.endswith(tuple("/.,;:!?")) or (
+        link.endswith(")") and link.count(")") > link.count("(")
+    ):
+        link = link[:-1]
+    return link
 
 
 def _in_one_line(text: Any) -> str:

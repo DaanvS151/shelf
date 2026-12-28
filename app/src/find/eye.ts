@@ -14,14 +14,17 @@ export class Eye {
   private ready: Promise<void>;
   /** The bookcases it knows. */
   readonly knows = new Set<string>();
+  /** It stopped by itself, and sees nothing any more: another one has to take over. */
+  broken = false;
 
-  constructor() {
-    this.ready = this.begin();
+  /** `plain`: on the page itself, for when the one beside it has failed. */
+  constructor(plain = false) {
+    this.ready = this.begin(plain);
   }
 
-  private async begin() {
+  private async begin(plain: boolean) {
     const onTheSpot = async () => URL.createObjectURL(new Blob([await (await fetch(address)).text()], { type: 'text/javascript' }));
-    for (const make of [async () => address, onTheSpot]) {
+    for (const make of plain ? [] : [async () => address, onTheSpot]) {
       try {
         const worker = new Worker(await make(), { type: 'module' });
         await new Promise<void>((done, fail) => {
@@ -31,6 +34,7 @@ export class Eye {
           worker.postMessage({ do: 'forget' } satisfies ToEye);
         });
         worker.onmessage = ({ data }: MessageEvent<Seen | string>) => typeof data !== 'string' && this.answer(data);
+        worker.onerror = (event) => (event.preventDefault(), this.stop());
         this.worker = worker;
         return;
       } catch {
@@ -45,11 +49,23 @@ export class Eye {
     this.asked.delete(seen.n);
   }
 
+  /** Nobody may go on waiting for an answer that never comes. */
+  private stop() {
+    this.broken = true;
+    this.worker?.terminate();
+    for (const n of [...this.asked.keys()]) this.answer({ n, marks: [] });
+  }
+
   private async tell(what: ToEye, give: Transferable[] = []) {
     await this.ready;
-    if (this.worker) return this.worker.postMessage(what, give);
-    const seen = this.here!.do(what);
-    if (seen) this.answer(seen);
+    if (this.broken) return what.do === 'see' ? this.answer({ n: what.n, marks: [] }) : undefined;
+    try {
+      if (this.worker) return this.worker.postMessage(what, give);
+      const seen = this.here!.do(what);
+      if (seen) this.answer(seen);
+    } catch {
+      this.stop();
+    }
   }
 
   async learn(front: Front) {
@@ -75,7 +91,6 @@ export class Eye {
   }
 
   leave() {
-    this.worker?.terminate();
-    this.worker = undefined;
+    this.stop();
   }
 }

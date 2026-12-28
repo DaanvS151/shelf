@@ -20,7 +20,7 @@ export interface SampleOptions {
 }
 
 export interface Sample {
-  (input: string | Turn[], options?: SampleOptions): Promise<{ text: string; truncated: boolean }>;
+  (input: string | Turn[], options?: SampleOptions): Promise<{ text: string; truncated: boolean; /** With `webSearch`: the pages it used, and none when it didn't search. */ sources?: { url: string; title?: string }[] }>;
   json: <T>(input: string | Turn[], options?: SampleOptions) => Promise<T>;
   limits: () => Promise<{ images?: { maxCount: number }; tools?: { maxCount: number }; webSearch?: unknown }>;
 }

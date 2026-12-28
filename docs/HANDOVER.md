@@ -242,6 +242,8 @@ now, so this comes first, in Pitwall:
 1. A way in over Tailscale to port 8091 of that machine: `tailscale serve`, or a bind on its address in the
    tailnet.
 2. A grant in Pitwall's policy, for this server and that port only.
+3. A shorter wait for each provider in `router.py`: 5 or 6 seconds instead of 20. Shelf gives up after 12, and
+   Keenable wouldn't get its turn when Exa is slow.
 
 Then put its address behind `WEB_SEARCH_URL` in `.env`, such as `http://search-host:8091`, and its token
 (`router_token`) behind `WEB_SEARCH_TOKEN`. After `docker compose up -d`, `docker compose exec app shelf models

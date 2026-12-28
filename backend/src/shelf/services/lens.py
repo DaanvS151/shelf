@@ -18,7 +18,7 @@ import httpx
 
 from shelf.ai.lens import LensBook, read_barcode_side, read_lens, search_isbn
 from shelf.ai.models import MODEL_TROUBLE, ModelRouter, Pace, Role
-from shelf.ai.web import Web
+from shelf.ai.web import Web, WebSilent
 from shelf.domain.types import BookCandidate
 from shelf.imaging import encode_jpeg, load_image
 from shelf.metadata.base import AsyncCache, BookQuery, MetadataSourceError, RetryPolicy
@@ -182,7 +182,7 @@ class LensService:
                 if model is None:
                     return []
                 found = (await search_isbn(isbn13, model, beside, self.web)).books
-        except (*MODEL_TROUBLE, TimeoutError) as exc:
+        except (*MODEL_TROUBLE, WebSilent, TimeoutError) as exc:
             logger.warning("ISBN %s could not be looked up on the web: %r", isbn13, exc)
             return []
         return [b for b in found if _may_have(b, isbn13)][:1]

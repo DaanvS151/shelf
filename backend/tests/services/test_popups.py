@@ -169,6 +169,14 @@ async def test_with_a_search_service_any_model_looks_the_book_up(home: Home) -> 
     assert "Yuri treats Lara's mother." in readers.asked[0]
 
 
+async def test_a_book_nobody_knows_is_asked_about_again_when_the_search_failed(home: Home) -> None:
+    book = work(home, TITLES[0])
+    assert await writer(home, Readers(ModelHTTPError(503, "readers"), NOBODY)).of(book) == NOBODY
+    assert stored(home, TITLES[0]) is None
+    assert await writer(home, Readers("Yuri is a doctor.", GOOD)).of(book) == GOOD
+    assert stored(home, TITLES[0]) == GOOD
+
+
 @pytest.mark.parametrize("found", ["Nothing.", ModelHTTPError(503, "readers")])
 async def test_a_search_that_finds_nothing_or_fails_is_no_matter(home: Home, found: Any) -> None:
     readers = Readers(found, GOOD)

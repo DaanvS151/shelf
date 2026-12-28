@@ -481,6 +481,22 @@ async def test_with_a_search_service_any_model_looks_up_a_number(lens, http):
     assert offered == [{"search_web", "read_web_page"}]
 
 
+async def test_a_number_is_not_guessed_when_the_search_service_is_away(lens):
+    class Home(Reader):
+        async def searcher_for(self, role, pace=None):
+            def search(messages, info):
+                if len(messages) == 1:
+                    return ModelResponse(parts=[ToolCallPart("search_web", {"query": WORKBOOK})])
+                found = LensReading(books=[seen("Emma", "Jane Austen")])
+                return ModelResponse(parts=[TextPart(found.model_dump_json())])
+
+            return FunctionModel(search)
+
+    away = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: httpx.Response(502)))
+    lens.router, lens.web = Home(), Web("http://search.test", away)
+    assert await lens.check_isbn(WORKBOOK, our_library()) == []
+
+
 async def test_a_page_about_another_number_is_no_answer(lens):
     lens.router = Reader(web=[seen("Emma", "Jane Austen", isbn=EMMA)])
     assert await lens.check_isbn(WORKBOOK, our_library()) == []

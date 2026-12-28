@@ -413,9 +413,12 @@ async def look_up(asked: Asked, model: Model, web: Web | None = None) -> str:
     """What happens in the book, from the web. Only its title and its writer leave the house.
 
     ``model`` comes from ``ModelRouter.searcher_for``: without ``web`` it searches by itself.
+
+    Raises:
+        WebSilent: If the web can't be reached.
     """
     question = LOOK_UP.format(title=asked.title, author=asked.author or SOMEBODY)
-    how = searching(web, searches=4, pages=2)
+    how = searching(web, searches=4, pages=2, or_else=False)
     notes = (await _reader.run(question, model=model, **how)).output.strip()
     return "" if notes.strip(" .\"'").lower() == NOTHING_KNOWN else notes[:MOST_NOTES]
 
