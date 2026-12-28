@@ -1,0 +1,147 @@
+/* Finding one book with the camera (screens/FindScreen.tsx). */
+.find__view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.find .finder {
+  touch-action: manipulation;
+}
+/* The four corners to put the bookcase in, until it is recognised. */
+.find__frame {
+  --edge: rgb(255 255 255 / 0.85);
+  position: absolute;
+  inset: calc(74px + env(safe-area-inset-top)) 18px 126px;
+  background:
+    linear-gradient(var(--edge) 0 0) 0 0 / 34px 3px,
+    linear-gradient(var(--edge) 0 0) 0 0 / 3px 34px,
+    linear-gradient(var(--edge) 0 0) 100% 0 / 34px 3px,
+    linear-gradient(var(--edge) 0 0) 100% 0 / 3px 34px,
+    linear-gradient(var(--edge) 0 0) 0 100% / 34px 3px,
+    linear-gradient(var(--edge) 0 0) 0 100% / 3px 34px,
+    linear-gradient(var(--edge) 0 0) 100% 100% / 34px 3px,
+    linear-gradient(var(--edge) 0 0) 100% 100% / 3px 34px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.find__way {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffd682;
+  pointer-events: none;
+}
+.find__way svg.lucide {
+  width: 104px;
+  height: 104px;
+  stroke-width: 1.8;
+  rotate: var(--turn);
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.7));
+}
+/* The bookcase needs the room: the words are one narrow strip at the bottom, with the button in it. */
+.find.is-live .lens__panel {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 14px 36px;
+}
+.find.is-live .sought {
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+  padding: 0;
+}
+.find .sought h2 {
+  font-size: 19px;
+}
+.find .sought p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+.find.is-live .find__controls {
+  flex: none;
+  padding: 0;
+}
+.find.is-live .find__controls .button {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.find.is-live .sought {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.find .sought > div {
+  min-width: 0;
+}
+.find .find__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px var(--side) 36px;
+}
+.find .find__controls .button {
+  flex: none;
+  white-space: nowrap;
+}
+.find .find__controls:empty {
+  display: none;
+}
+.find__none {
+  max-width: none;
+  padding: 62px 26px 12px;
+  container-type: size;
+}
+.find__map {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+}
+.find__map .drawing {
+  display: block;
+  width: auto;
+  height: min(100cqh, 380px);
+}
+.find__map .drawing__case {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: rgb(255 255 255 / 0.7);
+}
+.find__map > svg:last-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.find__map > svg:last-child polygon {
+  fill: #ffd682;
+  stroke: #ffd682;
+  stroke-width: 8;
+}
+.find__map > svg:last-child circle {
+  fill: none;
+  stroke: #ffd682;
+  stroke-width: 14;
+}
+.find__map circle.is-alive {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: find-ring 1.8s ease-in-out infinite alternate;
+}
+@keyframes find-ring {
+  from {
+    scale: 0.82;
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .find__map circle.is-alive {
+    animation: none;
+  }
+}

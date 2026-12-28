@@ -81,7 +81,7 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png}', '**/*-latin-*.woff2'],
-        maximumFileSizeToCacheInBytes: 4_000_000,
+        maximumFileSizeToCacheInBytes: 12_000_000, // the pop-ups are the largest, and they work without a connection too
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/media\//, /^\/mcp/, /^\/health/],
         runtimeCaching: [

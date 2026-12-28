@@ -318,5 +318,5 @@ and says what it needs; [ARCHITECTURE](docs/ARCHITECTURE.md#changing-a-voice) ha
 | [CALIBRATION](docs/CALIBRATION.md) | How the sizes of the bookcases were found, and how to correct them |
 | [GAPS](docs/GAPS.md) | What the books that were added last still lack, and in which order that is fixed |
 | [POPUP_WAVES](docs/POPUP_WAVES.md) | Which books get a pop-up, in which order, and how it is [checked](tools/popups/README.md) |
-| [LIVE_FINDER](docs/LIVE_FINDER.md) | Finding a book live through the camera: what was asked, not built yet |
+| [LIVE_FINDER](docs/LIVE_FINDER.md) | Finding a book live through the camera: how it works, what was measured, what isn't known yet |
 | [ROADMAP](docs/ROADMAP.md) | What is waiting, what comes next, what each takes and gives |

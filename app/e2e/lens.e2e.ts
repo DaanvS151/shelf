@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { atHome, choosePhoto, elsewhere, expect, menu, openAfresh, openBook, searchBox, secondHobbit, test, whereabouts } from './house';
+import { choosePhoto, expect, menu, openAfresh, openBook, searchBox, test, whereabouts } from './house';
 import { misfits } from './misfits';
 
 test('a photo of a book in the hand: we have it, and there it stands', async ({ phone }) => {
@@ -363,20 +363,32 @@ test('a number nobody knows: the front is photographed, and the next time the nu
   await expect(phone.getByRole('article')).toContainText('The Hobbit');
 });
 
-test('looking for a book: which way to go, and then which one it is', async ({ phone }) => {
+test('looking for a book: without a camera a drawing says where it stands, and a photo is looked at on the phone itself', async ({ phone }) => {
   await openBook(phone, 'The Hobbit');
   await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
   await expect(phone.getByRole('main')).toContainText('It should be in the Study');
-  await choosePhoto(phone.getByText('Choose a photo'), 'right-shelf');
-  await expect(phone.getByRole('heading', { name: 'Same height, to the left' })).toBeVisible();
-
-  await choosePhoto(phone.getByRole('button', { name: 'Another shelf' }), 'left-shelf');
-  await expect(phone.getByRole('heading', { name: 'There it is' })).toBeVisible();
+  await expect(phone.locator('.find__map polygon').last()).toBeInViewport({ ratio: 0.99 });
+  expect(await misfits(phone)).toEqual([]);
+  const asked: string[] = [];
+  phone.on('request', (r) => r.url().includes('/api/lens') && asked.push(r.url()));
+  await choosePhoto(phone.getByText('Choose a photo'), 'left-shelf');
+  await expect(phone.getByRole('heading', { name: 'There it is' })).toBeVisible({ timeout: 40_000 });
   await expect(phone.getByRole('main')).toContainText('Between Dune and Emma');
-  await expect(phone.locator('.pointer__line')).toBeInViewport({ ratio: 0.99 });
-  await phone.getByRole('button', { name: 'Take it out' }).tap();
+  expect(await phone.locator('.find__view').getAttribute('data-lit')).toBeTruthy();
+  expect(await misfits(phone)).toEqual([]);
+  expect(asked).toEqual([]); // nobody had to read it
+  await phone.getByRole('button', { name: 'I’m taking it' }).tap();
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Off the shelf');
+});
+
+test('a photo without the bookcase in it lights up nothing', async ({ phone }) => {
+  await openBook(phone, 'The Hobbit');
+  await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
+  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
+  await expect(phone.getByRole('heading', { name: 'I can’t place this photo' })).toBeVisible({ timeout: 40_000 });
+  await phone.getByRole('button', { name: 'Back', exact: true }).tap();
+  await expect(phone.getByText('Choose a photo')).toBeVisible();
 });
 
 test('the librarian answers bit by bit, and the book it names can be opened', async ({ phone, request }) => {
@@ -392,41 +404,6 @@ test('the librarian answers bit by bit, and the book it names can be opened', as
   await phone.getByRole('link', { name: 'Dune Messiah' }).tap();
   await expect(phone.getByRole('heading', { name: 'Dune Messiah', level: 1 })).toBeVisible();
   await expect(whereabouts(phone)).toContainText('Right section: far left');
-});
-
-test('of two copies the one that is in the photo is taken out', async ({ phone }) => {
-  const { page, first, second } = await secondHobbit(phone);
-  await phone.goto(`${page}?copy=${second}`);
-  await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
-  await expect(phone.getByRole('main')).toContainText('It should be in the Study · right');
-  await choosePhoto(phone.getByText('Choose a photo'), 'left-shelf');
-  await phone.getByRole('button', { name: 'Take it out' }).tap();
-  await expect(whereabouts(phone)).toContainText('Off the shelf');
-  await expect(whereabouts(phone)).toContainText('Left section');
-  await expect.poll(async () => Object.fromEntries((await atHome(phone, 'The Hobbit')).copies.map((c) => [c.id, c.status]))).toEqual({ [first]: 'out', [second]: 'on_shelf' });
-});
-
-test('a photo in which nothing can be read is not a no', async ({ phone }) => {
-  await openBook(phone, 'The Hobbit');
-  await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
-  await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
-  await expect(phone.getByRole('heading', { name: 'I couldn’t read this photo' })).toBeVisible();
-  await expect(phone.getByRole('main')).toContainText('It should be in the Study · left');
-});
-
-test('when the photo does not tell which copy it is, the person does', async ({ phone }) => {
-  const { page, first, second } = await secondHobbit(phone);
-  await elsewhere(phone, { kind: 'lend', copy: second, to: 'Sannie' });
-  await phone.goto(page);
-  await phone.getByRole('link', { name: 'Find it with the camera' }).tap();
-  await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
-  await phone.getByRole('button', { name: 'Which copy is it?' }).tap();
-  const sheet = phone.getByRole('dialog', { name: 'Which copy is it?' });
-  await expect(sheet.getByRole('button', { name: 'Left section' })).toBeVisible();
-  expect(await misfits(phone)).toEqual([]);
-  await sheet.getByRole('button', { name: 'Lent to Sannie' }).tap();
-  await expect(whereabouts(phone)).toContainText('Right section');
-  await expect.poll(async () => Object.fromEntries((await atHome(phone, 'The Hobbit')).copies.map((c) => [c.id, c.status]))).toEqual({ [first]: 'on_shelf', [second]: 'on_shelf' });
 });
 
 test('what was looked up is in the history of this person, and opens again with its photo', async ({ phone, partner }) => {

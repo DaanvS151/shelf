@@ -16,7 +16,7 @@ import { useHold } from './lib/hooks';
 import { keep } from './lib/keep';
 import { useLookWaits } from './lib/looking';
 import { loadLooks } from './lib/looks';
-import { ahead, isSlow, loadExplore, loadLens, loadScan, loadTyped, loadVoices, rest } from './lib/parts';
+import { ahead, isSlow, loadExplore, loadFind, loadLens, loadScan, loadTyped, loadVoices, rest } from './lib/parts';
 import { useRoom } from './lib/persona';
 import { loadPopUp } from './lib/popup';
 import { address, cameBack, depth, useRoute, type Route } from './lib/router';
@@ -33,6 +33,7 @@ import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 const ExploreScreen = lazy(loadExplore);
 const AskScreen = lazy(rest.AskScreen);
 const LensScreen = lazy(loadLens);
+const FindScreen = lazy(loadFind);
 const TypedScreen = lazy(loadTyped);
 const LibrariansScreen = lazy(rest.LibrariansScreen);
 const HistoryScreen = lazy(rest.HistoryScreen);
@@ -141,7 +142,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'explore':
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
-      return <LensScreen key={route.query.toString()} library={library} wanted={query.get('find') ?? undefined} asked={query.get('copy') ?? undefined} />;
+      return query.get('find') ? <FindScreen key={route.query.toString()} library={library} wanted={query.get('find')!} asked={query.get('copy') ?? undefined} /> : <LensScreen key={route.query.toString()} library={library} />;
     case 'typed':
       return <TypedScreen library={library} route={route} />;
     case 'ask':

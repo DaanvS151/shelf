@@ -18,6 +18,7 @@ export function isSlow(): boolean {
 
 export const loadExplore = part(() => import('../screens/ExploreScreen'));
 export const loadLens = part(() => import('../screens/LensScreen'));
+export const loadFind = part(() => import('../screens/FindScreen'));
 export const loadTyped = part(() => import('../screens/TypedScreen'));
 export const loadScan = part(() => import('../screens/ScanSessionScreen'));
 

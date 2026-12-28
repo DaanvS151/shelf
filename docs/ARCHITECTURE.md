@@ -698,11 +698,9 @@ bar for as long as nobody has seen the answer. A red dot on the eye says that on
 the eye means a new photo. As with every tab, tapping it while it is open leads to its start
 (`goToTab` in [`lib/router.ts`](../app/src/lib/router.ts)); what was looked up is in the history.
 
-**Find it with the camera,** on the page of a book, uses the same reading the other way round
-([`lib/finding.ts`](../app/src/lib/finding.ts)). The model hears which book somebody is looking for.
-If it is in the photo, the app points at it. If not, the other books in the photo tell which shelf
-this is, and so which way to go. A book inside another volume is looked for as that volume. Of two
-copies it is the one that belongs on this shelf; when the photo doesn't tell, the app asks.
+**Find it with the camera,** on the page of a book, asks no model at all. The phone holds the camera's picture against a drawing
+of the bookcase, made of the spines at their places, and lights up the book while somebody walks up to it. How that works, and
+what was measured: [LIVE_FINDER](LIVE_FINDER.md).
 
 ## The rooms in 3D
 

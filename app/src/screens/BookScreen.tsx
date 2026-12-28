@@ -352,7 +352,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
 /** The photo it stands on, what is beside it there, and the way to look for it. */
 function Spot({ library, work: { id, title }, copy, item }: { library: Library; work: Work; copy: Copy; item?: Item }) {
   const unit = item && library.shelves.get(item.shelf)?.unit;
-  const sought = copy.status === 'on_shelf' || copy.status === 'missing';
+  const sought = item?.box && (copy.status === 'on_shelf' || copy.status === 'missing');
   if (!item && !sought) return null;
   return (
     <div className="spot">
@@ -363,7 +363,7 @@ function Spot({ library, work: { id, title }, copy, item }: { library: Library; 
           <Camera aria-hidden />
           <span>
             Find it with the camera
-            <small>{item ? 'It lights up on your photo' : "Photograph a shelf and see if it's there"}</small>
+            <small>Point at the bookcase and it lights up</small>
           </span>
           <ChevronRight aria-hidden />
         </Link>

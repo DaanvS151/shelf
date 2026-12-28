@@ -27,8 +27,8 @@ in which they are worth doing.
   there is a way out (D1 in [DECISIONS](DECISIONS.md)).
 - [ ] Check the answer key of the sample photos, `datasets/samples/labels.yaml`, with the books in
   hand. It is a draft, and comparing models is only as good as that key.
-- [ ] Rebuild "find it on the shelf" so that the book lights up live in the camera, with the whole bookcase
-  in view: [LIVE_FINDER](LIVE_FINDER.md). Asked for, not started.
+- [x] Rebuild "find it on the shelf" so that the book lights up live in the camera, with the whole bookcase
+  in view: [LIVE_FINDER](LIVE_FINDER.md). Built; to be tried on the owner's phone.
 
 Synopses, covers and series follow by themselves, and so do the spines in the 3D rooms.
 
